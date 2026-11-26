@@ -18,3 +18,7 @@ Run: `node tools/ground/props/strip_cards.mjs --out=<tmp>` after the deck keys p
 | market_stalls#3-6 (food_cart -> market_stall) | 2.3 | 0.252 | 2.22 | 1.036 | 0.04 |
 
 Whole run summary after: `{"solid_cards":17,"flagged_by_flat":3,"confirmed":0,"not_confirmed":3,"strip_invisible_wall":0,"unmeasured":0}` (before: flagged 8, confirmed 5, strip_invisible_wall 5).
+
+## Look check (64 px/m, tilt 70, gauntlet street, live tree after 5c3f16139)
+
+`node tools/ground/props/rule_stills.mjs --rev=live --out=<build dir> --only=gauntlet` (wrapper `gauntlet_stills_64.tscn`, camera_ppm 64; the files are named `_32` by the dev scene): `evidence/n32-ground/g01_still_kiosk_plaza.png`, `evidence/n32-ground/g01_still_market_stalls.png`. The kiosk reads as a closed booth whose walls and plinth stand on the paving across the whole box; the four stalls read as wooden counters with crates and a striped awning, standing to the ground across the box, no wheels or post. The stall card is 1.42 m tall on the 1.8 m deep box, so the box's back 0.4 m shows as the hatched base pad above the awning (N side, not measured on a front card). Unit check: `run_unit.mjs --select=<19 gauntlet/PropCards test files>` 91 passed, 0 failed.
