@@ -291,6 +291,10 @@
       "art": "res://features/city/art/view/<art>/prop_mailbox.png",
       "cell_w_m": 0.75
     },
+    "market_stall": {
+      "art": "res://features/city/art/props/market_stall_card.png",
+      "cell_w_m": 2.5
+    },
     "newsstand": {
       "art": "res://features/city/art/view/<art>/prop_newsstand.png",
       "cell_w_m": 2.6,
@@ -312,6 +316,10 @@
     "sculpture_plinth": {
       "art": "res://features/city/art/view/<art>/prop_sculpture_plinth.png",
       "cell_w_m": 2.35
+    },
+    "street_kiosk": {
+      "art": "res://features/city/art/props/street_kiosk_card.png",
+      "cell_w_m": 2.6
     },
     "street_sign": {
       "art": "res://features/city/art/view/<art>/prop_street_sign.png",
