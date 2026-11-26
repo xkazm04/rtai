@@ -17,7 +17,12 @@ func _notification(what: int) -> void:
 
 
 static func core(s: Shot) -> Color:
-	return Ink.CREAM if s.from_rivet else enemy_ink(s.size if s.size_known else Shot.SMALL, false)
+	if s.from_rivet:
+		return Ink.CREAM
+	var look: EnemyRoundLook.Look = EnemyRoundLook.for_weapon(s.weapon)
+	if look != null:
+		return look.core
+	return enemy_ink(s.size if s.size_known else Shot.SMALL, false)
 
 
 static func cased_rocket(s: Shot) -> bool:
@@ -25,7 +30,12 @@ static func cased_rocket(s: Shot) -> bool:
 
 
 static func rim(s: Shot) -> Color:
-	return Ink.INK if s.from_rivet else enemy_ink(s.size if s.size_known else Shot.SMALL, true)
+	if s.from_rivet:
+		return Ink.INK
+	var look: EnemyRoundLook.Look = EnemyRoundLook.for_weapon(s.weapon)
+	if look != null:
+		return look.rim
+	return enemy_ink(s.size if s.size_known else Shot.SMALL, true)
 
 
 static func enemy_ink(size: StringName, casing: bool) -> Color:
@@ -98,11 +108,19 @@ static func tracer(ci: CanvasItem, s: Shot, tail: Vector2, head: Vector2, widths
 		return
 	var rid: RID = for_canvas(ci)._rid
 	var fill: Color = core(s)
+	var dot: bool = true
+	var look: EnemyRoundLook.Look = EnemyRoundLook.for_weapon(s.weapon)
+	if look != null:  # n32-melee: a cop's pistol and a SWAT rifle each draw their own round
+		var dir: Vector2 = s.vel.normalized()
+		tail = head - dir * look.length_m
+		widths = Vector2(look.rim_px, look.core_px)
+		dot = look.head_dot
 	RenderingServer.canvas_item_add_line(rid, Ink.px(tail), Ink.px(head), rim(s), widths.x)
 	RenderingServer.canvas_item_add_line(
 		rid, Ink.px(tail.lerp(head, 0.3)), Ink.px(head), fill, widths.y
 	)
-	RenderingServer.canvas_item_add_circle(rid, Ink.px(head), widths.y + 1.0, fill)
+	if dot:
+		RenderingServer.canvas_item_add_circle(rid, Ink.px(head), widths.y + 1.0, fill)
 
 
 ## Narrow flashes can snap to a degenerate polygon.

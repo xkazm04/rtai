@@ -93,4 +93,8 @@ static func shot_cue(s: Shot) -> StringName:
 		return &"shot_gloria"
 	if s.from_rivet and s.weapon == &"assault-rifle":
 		return RIVET_RIFLE_CUE
+	if not s.from_rivet and s.weapon == &"pistol":  # n32-melee: a patrol cop's pop
+		return &"shot_cop_pistol"
+	if not s.from_rivet and s.weapon == &"rifle":  # a SWAT rifle's heavier crack
+		return &"shot_swat_rifle"
 	return &"shot_assault_rifle"
