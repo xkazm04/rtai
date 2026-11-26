@@ -100,3 +100,12 @@ func test_draw_issues_without_error() -> void:
 	var n: Node2D = autofree(Node2D.new())
 	PropBase.draw(n, BOX)
 	assert_true(n.get_canvas_item().is_valid())
+
+
+func test_box_exactly_as_wide_as_the_rim_has_no_fill() -> void:
+	var edge: Rect2 = Rect2(Vector2(1.0, 1.0), Vector2(0.5, PropBase.EDGE_M))
+	assert_eq(PropBase.shapes(edge).size(), 4)
+	var edge_x: Rect2 = Rect2(Vector2(1.0, 1.0), Vector2(PropBase.EDGE_M, 0.5))
+	assert_eq(PropBase.shapes(edge_x).size(), 4)
+	var just_over: Rect2 = Rect2(Vector2(1.0, 1.0), Vector2(0.5, 0.31))
+	assert_eq(PropBase.shapes(just_over).size(), 5)
