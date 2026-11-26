@@ -24,7 +24,8 @@ const KNOWN: PackedStringArray = [
 	"--follow",
 	"--foe-moves",
 	"--foe-fire",
-	"--stalk"
+	"--stalk",
+	"--foe-cover"
 ]
 const FRAME: Vector2i = Vector2i(1920, 1080)
 const HZ: int = 60

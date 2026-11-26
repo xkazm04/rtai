@@ -273,6 +273,15 @@
           "minimum": 0,
           "type": "number"
         },
+        "cover_hold": {
+          "default": "legacy",
+          "description": "legacy = a token-less cop re-picks its cover every plan tick (12 ticks); sticky = it keeps its spot until an event (lost, near, panic, token, far). --foe-cover overrides (n32).",
+          "enum": [
+            "legacy",
+            "sticky"
+          ],
+          "type": "string"
+        },
         "fire_presets": {
           "additionalProperties": {
             "additionalProperties": false,

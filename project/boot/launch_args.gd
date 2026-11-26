@@ -144,6 +144,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--kill-card-fall",  # n30 combat: =grid, a killed card foe falls on the generic grid (before)
 	"--foe-moves",  # n31 foes: =legacy, ranged foes keep one gait (before); split = fight/travel
 	"--foe-fire",  # n31 foes: B is the default (owner, n31); =calm the old A, =hot B
+	"--foe-cover",  # n32 foes: =sticky a token-less cop keeps its cover spot; =legacy re-picks
 ]
 var _values: Dictionary[String, String] = {}
 var _unknown: Array[String] = []

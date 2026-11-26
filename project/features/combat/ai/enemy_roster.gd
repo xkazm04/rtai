@@ -84,6 +84,7 @@ var hearing_m: float = 22.0
 var gait_split: bool = true
 var gait_min_ticks: int = 36
 var gait_settle_ticks: int = 15
+var cover_sticky: bool = false  # n32 foes: squad.cover_hold "sticky" (SquadCoverHold)
 ## n31 lever 5: production squad members fire their own weapon (FoeOwnGun) at own_damage.
 var own_weapons: bool = false
 var own_damage: Dictionary[StringName, float] = {}
@@ -158,6 +159,7 @@ func _squad(t: DataTable, s: Dictionary) -> void:
 	gait_split = t.text(s, "gait") != "legacy" if s.has("gait") else true
 	gait_min_ticks = CombatTuning.ticks(t.num(s, "gait_min_mode_s"))
 	gait_settle_ticks = CombatTuning.ticks(t.num(s, "gait_settle_s"))
+	cover_sticky = SquadCoverHold.sticky(t.text(s, "cover_hold") if s.has("cover_hold") else "")
 	max_shooters_share = t.num(s, "max_shooters_share") if s.has("max_shooters_share") else 0.0
 	max_shooters_min = t.integer(s, "max_shooters_min") if s.has("max_shooters_min") else 0
 	own_weapons = s.get("own_weapons", false) == true
