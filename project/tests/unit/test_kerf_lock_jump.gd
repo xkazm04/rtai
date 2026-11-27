@@ -73,3 +73,20 @@ func test_beam_keeps_at_least_0_6_m_at_short_range() -> void:
 	var far: Vector2 = KerfSightLine.span(6.0, 0.4)
 	assert_almost_eq(far.x, KerfSightLine.START_M, 0.0001, "long range is unchanged")
 	assert_almost_eq(far.y, 6.0 - 0.4 - KerfSightLine.GAP_M, 0.0001)
+
+
+func test_active_from_tick_zero_until_cleared() -> void:
+	var jump: KerfLockJump = KerfLockJump.new()
+	assert_false(jump.active(), "idle before begin")
+	jump.begin(0, OLD, 0.4)
+	assert_true(jump.active(), "begin at tick 0 is active")
+	jump.clear()
+	assert_false(jump.active(), "clear ends it")
+
+
+func test_clear_restores_scale_after_no_pick_shrink() -> void:
+	var jump: KerfLockJump = _jump()
+	jump.step(10 + KerfLockJump.TRAVEL_TICKS, Vector2.ZERO, 0.0, false)
+	assert_eq(jump.scale, 0.0, "shrunk to nothing")
+	jump.clear()
+	assert_eq(jump.scale, 1.0, "clear restores full scale")
