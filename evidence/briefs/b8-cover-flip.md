@@ -21,3 +21,8 @@ main 71ef7a745 (`evidence/n32/foes/base-main/baseline.md`) | sticky at 26e1d1aa8
 
 ## Report
 Files, commits, what moved and was re-pinned, mutate scores, take paths + durations + the one-sentence player read, what you could not do. END.
+
+## Director's check of the seam (02:35, verify)
+- Writers of `max_shooters`: `boot/prologue/prologue_squad.gd:38`, `features/arena/arena_stage.gd:74` (the city/pit ArenaStage, not referenced from `dev/gauntlet/**`), and `EnemyRoster._squad` itself (`enemy_roster.gd:149`, which goes through the setter BEFORE line 160 reads `cover_hold`, so data order is fine).
+- Tests set it on squad arenas: `test_arena_squad.gd:35,106,137,154` and b3's `test_squad_cover_hold.gd` (`max_shooters = 1` after `_arena(sticky)`): with the seam, that sticky test silently runs legacy. Fix in the tests: set `roster.cover_sticky = sticky` after writing `max_shooters` (test-only edit), and add one assertion that the setter resets it.
+- Check whether quest 1's street squads go through ArenaStage (then they keep legacy too: say so in the decisions line).
