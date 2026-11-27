@@ -266,7 +266,8 @@
         "2026-11-27: n33 fight 01d hold by death (dev_loc 47765 -> 48253)",
         "2026-11-27: n33 fight 01d + 03a dev probes merged (last_kill hold, react matrix) (dev_loc 48687 -> 48766)",
         "2026-11-27: n33 fight 01f live hold (dev_loc 48766 -> 48882)",
-        "2026-11-27: n33 fight 01f live hold (dev_loc 48882 -> 48911)"
+        "2026-11-27: n33 fight 01f live hold (dev_loc 48882 -> 48911)",
+        "2026-11-27: n33 03i: the hit flash probe (dev/fight_n33/flash) measures the struck figure's luma on hit ticks (dev_loc 48911 -> 49144)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -278,7 +279,7 @@
         "project/dev/cast": 4195,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/fight_n33": 1094,
+        "project/dev/fight_n33": 1327,
         "project/dev/foes_n31": 1234,
         "project/dev/foes_n32": 217,
         "project/dev/frames": 1087,
@@ -317,7 +318,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 48911
+      "total": 49144
     },
     "direct_cmdline_reads": {
       "accepted": [
