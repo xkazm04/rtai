@@ -64,8 +64,11 @@ filled in as they land.
 - Films: `k2-kerf-relock-06b-vs-10-32ppm.mp4` (15.7 s, before | now, s29a then s20, 3.5x slow),
   reel `k2-kerf-relock-reel-10-32ppm.mp4` (18.6 s, 1920x1080, 8 windows), still
   `k2-kerf-relock-s29a-10-cut-crop3x-32ppm.png` (3x crop of 32 px/m: the gauntlet take has no
-  `--ppm`). Mutate `kerf_lock_jump.gd` 6/8 before pins (`768a36868` pinned both);
-  `kerf_redirect_mark.gd` not mutated.
+  `--ppm`). Mutate `kerf_lock_jump.gd` 6/8 before pins (`768a36868` pinned both).
+- Third pass `2923b7ad9` (for s42, both cops within 1 m of Rivet): the redirect streak is at least
+  0.8 m long (25.6 px at 32 px/m) with its tip on the new target; unit 19/19; mutate
+  `kerf_redirect_mark.gd` changed lines 4/8 (three survivors on the draw guard, one equivalent).
+  Not re-filmed yet: TODO.
 
 ### 3. Dent opens a path
 - Change `bf64624f5`: `ghost_attacks.json` deploy.dent `shove_dir side`, `shove_m 2.6` (was 0.4 along
