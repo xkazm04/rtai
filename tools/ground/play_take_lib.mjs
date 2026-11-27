@@ -6,11 +6,11 @@ export const SCENES = { 32: 'res://dev/gauntlet/gauntlet.tscn', 64: 'res://dev/g
 export const WRAPPER = 'project/dev/ground_n31/gauntlet_64.tscn';
 export const FPS = 60;
 export const BOTS = ['novice', 'average', 'expert'];
-const VALUE = new Set(['rev', 'scene', 'seed', 'ticks', 'out', 'from', 'ppm', 'bot', 'tree', 'side', 'layout', 'timeout', 'lock-wait', 'label', 'wave-timeout']);
+const VALUE = new Set(['rev', 'scene', 'seed', 'ticks', 'out', 'from', 'ppm', 'bot', 'tree', 'side', 'layout', 'timeout', 'lock-wait', 'label', 'wave-timeout', 'pick-filter']);
 const SWITCH = new Set(['native-donor', 'dry-run']);
 
 const USAGE = 'usage: node tools/ground/play_take.mjs --rev=<commit|HEAD> --scene=gauntlet --seed=<n> --ticks=<n> --out=<dir> '
-  + '[--from=<tick>] [--ppm=32|64] [--bot=average] [--wave-timeout=<s>] [--native-donor] [--dry-run]\n'
+  + '[--from=<tick>] [--ppm=32|64] [--bot=average] [--wave-timeout=<s>] [--pick-filter=<prefix>] [--native-donor] [--dry-run]\n'
   + '       node tools/ground/play_take.mjs --side=<dirA>,<dirB> --out=<file.mp4> [--layout=h|v]';
 
 /** {flags} or {error}. Defaults: scene gauntlet, ppm 32, from 0, bot average (the "human-like" profile; `human` is not a gauntlet flag value). */
@@ -38,10 +38,10 @@ export function parseArgv(argv) {
 }
 
 /** The Godot arguments after `--path project`: windowed d3d12 on the secondary screen, 1080p, fixed 60 Hz, a movie. */
-export function godotArgs({ scene, avi, ticks, seed, bot, waveTimeout }) {
+export function godotArgs({ scene, avi, ticks, seed, bot, waveTimeout, pickFilter }) {
   return ['--rendering-driver', 'd3d12', '--position', '0,1440', '--resolution', '1920x1080', '--fixed-fps', String(FPS),
     '--disable-vsync', '--write-movie', avi, '--quit-after', String(ticks), scene,
-    '--', '--pick-view', `--bot=${bot}`, '--controls=wheel', `--seed=${seed}`, ...(waveTimeout ? [`--wave-timeout=${waveTimeout}`] : [])];
+    '--', '--pick-view', `--bot=${bot}`, '--controls=wheel', `--seed=${seed}`, ...(pickFilter ? [`--pick-filter=${pickFilter}`] : []), ...(waveTimeout ? [`--wave-timeout=${waveTimeout}`] : [])];
 }
 
 /** Three sample frames of the kept window: a quarter, a half and three quarters in. */
