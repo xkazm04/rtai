@@ -37,7 +37,7 @@ var _hold: SquadCoverHold = SquadCoverHold.new()
 
 
 func _init(h: Fighter, arch: EnemyRoster.Archetype, roster: EnemyRoster = null) -> void:
-	sig = FoeSig.make(arch) if roster != null and FoeSig.on(roster, arch.id) else null
+	sig = FoeSig.make(arch, h) if roster != null and FoeSig.on(roster, arch.id) else null
 	walker = FoeWalker.new() if arch.id == &"war_machine" else null
 	shield = FoeShield.new() if arch.id == &"shield_robot" else null
 	turret = FoeTurret.new() if arch.weapon.id == &"turret_gun" else null
