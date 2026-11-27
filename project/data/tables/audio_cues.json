@@ -78,6 +78,21 @@
     {
       "bus": "sfx",
       "cooldown_ticks": 2,
+      "doc": "n32-melee: the robot gunner's heavy bolt (Shot.weapon cannon, not Rivet's): the rifle shot pitched far down and louder, so the slow bolt is the heaviest sound of the three hostile guns",
+      "gain_db": 0,
+      "id": "shot_gunner_cannon",
+      "loop": false,
+      "max_m": 70,
+      "max_voices": 6,
+      "pitch": 0.6,
+      "pitch_jitter": 0.04,
+      "priority": 3,
+      "sound": "rifle_shot",
+      "takes": 3
+    },
+    {
+      "bus": "sfx",
+      "cooldown_ticks": 2,
       "doc": "a round stops against a wall, car or its range",
       "gain_db": -9,
       "id": "projectile_end",

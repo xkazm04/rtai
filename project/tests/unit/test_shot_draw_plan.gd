@@ -43,8 +43,8 @@ func test_rifle_plan_has_no_dot_and_clamps_at_the_muzzle() -> void:
 	assert_almost_eq(far.tail.x, ORIGIN.x + 1.5, 0.001)
 
 
-func test_cannon_keeps_caller_geometry_size_colours_and_dot() -> void:
-	var s: Shot = _shot(&"cannon", false)
+func test_shotgun_keeps_caller_geometry_size_colours_and_dot() -> void:
+	var s: Shot = _shot(&"shotgun", false)
 	s.size = Shot.LARGE
 	s.size_known = true
 	var p: ShotDraw.Plan = _plan(s, 3.0)
@@ -66,3 +66,16 @@ func test_rivet_round_is_ink_and_cream_with_a_dot() -> void:
 	assert_eq(p.fill, Ink.CREAM)
 	assert_true(p.dot)
 	assert_eq(p.dot_r, 5.0)
+
+
+func test_gunner_cannon_plan_is_the_fattest_ice_blue_bolt() -> void:
+	var p: ShotDraw.Plan = _plan(_shot(&"cannon", false), 3.0)
+	assert_true(p.own_look)
+	assert_almost_eq(p.tail.x, ORIGIN.x + 3.0 - EnemyRoundLook.CANNON_LENGTH_M, 0.001)
+	assert_eq(p.widths, Vector2(EnemyRoundLook.CANNON_RIM_PX, EnemyRoundLook.CANNON_CORE_PX))
+	assert_true(p.dot)
+	assert_eq(p.rim, EnemyRoundLook.LARGE_RIM)
+	assert_eq(p.fill, EnemyRoundLook.LARGE_CORE)
+	var pistol: ShotDraw.Plan = _plan(_shot(&"pistol", false), 3.0)
+	assert_gt(p.head.x - p.tail.x, pistol.head.x - pistol.tail.x)
+	assert_gt(p.widths.x, pistol.widths.x)

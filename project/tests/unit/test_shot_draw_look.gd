@@ -38,6 +38,6 @@ func test_head_dot_and_widths() -> void:
 	assert_eq(Vector2(r.rim_px, r.core_px), Vector2(4.0, 2.0))
 
 
-func test_cannon_keeps_the_size_look() -> void:
-	assert_null(EnemyRoundLook.for_weapon(&"cannon"))
+func test_rocket_keeps_the_size_look() -> void:
+	assert_not_null(EnemyRoundLook.for_weapon(&"cannon"), "the gunner bolt has its own look")
 	assert_null(EnemyRoundLook.for_weapon(&"rocket"))

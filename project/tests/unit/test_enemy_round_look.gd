@@ -43,7 +43,7 @@ func test_shot_draw_colours_follow_the_weapon() -> void:
 
 
 func test_other_enemy_rounds_and_rivets_keep_today_s_look() -> void:
-	for id: StringName in [&"cannon", &"rocket", &"shotgun", &"assault-rifle", &""]:
+	for id: StringName in [&"rocket", &"shotgun", &"assault-rifle", &""]:
 		assert_null(EnemyRoundLook.for_weapon(id), String(id))
 	var big: Shot = _shot(&"cannon")
 	big.size = Shot.LARGE
@@ -79,7 +79,8 @@ func test_flash_is_found_by_its_round_and_draws() -> void:
 func test_cop_pistol_and_swat_rifle_cues() -> void:
 	assert_eq(StageAudio.shot_cue(_shot(&"pistol")), &"shot_cop_pistol")
 	assert_eq(StageAudio.shot_cue(_shot(&"rifle")), &"shot_swat_rifle")
-	assert_eq(StageAudio.shot_cue(_shot(&"cannon")), &"shot_assault_rifle")
+	assert_eq(StageAudio.shot_cue(_shot(&"cannon")), &"shot_gunner_cannon")
+	assert_eq(StageAudio.shot_cue(_shot(&"cannon", true)), &"shot_assault_rifle")
 	assert_eq(StageAudio.shot_cue(_shot(&"assault-rifle")), &"shot_assault_rifle")
 	var tables: AudioTables = AudioTables.shipped()
 	var pop: AudioCue = tables.cue(&"shot_cop_pistol")
@@ -87,3 +88,22 @@ func test_cop_pistol_and_swat_rifle_cues() -> void:
 	assert_eq(pop.sound, &"pistol_shot")
 	assert_eq(crack.sound, &"rifle_shot")
 	assert_lt(crack.pitch, pop.pitch, "the rifle cracks deeper")
+
+
+func test_gunner_bolt_is_the_heaviest_round() -> void:
+	var p: EnemyRoundLook.Look = EnemyRoundLook.for_weapon(&"pistol")
+	var r: EnemyRoundLook.Look = EnemyRoundLook.for_weapon(&"rifle")
+	var c: EnemyRoundLook.Look = EnemyRoundLook.for_weapon(&"cannon")
+	assert_gte(c.length_m / p.length_m, 1.6, "longer than the pistol slug")
+	assert_gte(c.rim_px / p.rim_px, 1.4, "fatter than the pistol slug")
+	assert_gt(c.rim_px, r.rim_px)
+	assert_gt(r.length_m, c.length_m, "the rifle is still the longest streak")
+	assert_gt(c.flash_m, p.flash_m)
+	assert_eq(c.rim, EnemyRoundLook.LARGE_RIM)
+	assert_eq(c.core, EnemyRoundLook.LARGE_CORE)
+	var tables: AudioTables = AudioTables.shipped()
+	var boom: AudioCue = tables.cue(&"shot_gunner_cannon")
+	var crack: AudioCue = tables.cue(&"shot_swat_rifle")
+	assert_eq(boom.sound, &"rifle_shot")
+	assert_lt(boom.pitch, crack.pitch, "deeper than the rifle")
+	assert_gt(boom.gain_db, crack.gain_db, "louder than the rifle")
