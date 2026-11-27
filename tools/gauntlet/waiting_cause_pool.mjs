@@ -83,7 +83,7 @@ export function baselineMarkdown(docs, { title = 'Foes baseline', note = '' } = 
   for (const k of Object.keys(heads[0])) out.push(`| ${k} | ${heads.map((h) => h[k]).join(' | ')} |`);
   out.push('', 'Per wave (all ranged archetypes):', '', '| profile | wave | reached | idle share | react p50 / p90 s | firing / s | dmg taken mean | deaths |', '|' + ' --- |'.repeat(8));
   for (const n of names) for (const w of [6, 7]) out.push(waveRow(n, w, summary.profiles[n].waves[w]));
-  out.push('', `TRAVEL by cause, ranged foes with a clear line inside attack_m, waves ${CAUSE_WAVES.join('-')}, pooled over seeds (ticks, share of TRAVEL):`, '',
+  out.push('', `TRAVEL by cause, ranged foes with a clear line inside attack_m, waves ${CAUSE_WAVES[0]}-${CAUSE_WAVES.at(-1)}, pooled over seeds (ticks, share of TRAVEL):`, '',
     ...causeRows(names, names.map((n) => poolCause(by(n)))), '');
   return out.join('\n');
 }
