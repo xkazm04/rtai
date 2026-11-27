@@ -23,7 +23,7 @@ test('shots parse out of a log and group into bursts', () => {
 });
 
 test('the crop box is around the frame centre', () => {
-  assert.equal(cropFilter(64), 'crop=330:460:1070:310');
+  assert.equal(cropFilter(64, 1280, 800), 'crop=470:160:730:320');
 });
 
 test('a painted bar measures its length, width and colours', () => {

@@ -72,6 +72,9 @@ function probe(mp4) {
   return { duration: Number(j.format.duration), audio: j.streams.some((s) => s.codec_type === 'audio') };
 }
 
+const avisize = (avi) => execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', avi],
+  { encoding: 'utf8' }).trim().split(',').map(Number);
+
 function cut() {
   const bursts = {};
   for (const s of shooters) {
@@ -87,9 +90,9 @@ function cut() {
     const name = `blind_${label}_${c.nn}`;
     const mp4 = join(blind, `${name}.mp4`);
     ff(['-ss', clipStart(tick).toFixed(3), '-t', '2', '-i', join(raw, `64_${c.shooter}.avi`), '-vf',
-      `${cropFilter(64)},scale=iw*2:ih*2:flags=neighbor`, '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p',
+      `${cropFilter(64, ...avisize(join(raw, `64_${c.shooter}.avi`)))},scale=iw*2:ih*2:flags=neighbor`, '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p',
       '-c:a', 'aac', '-b:a', '192k', mp4]);
-    ff(['-i', mp4, '-vf', 'fps=4,scale=330:460,tile=4x2', '-frames:v', '1', join(blind, `${name}.png`)]);
+    ff(['-i', mp4, '-vf', 'fps=4,scale=330:-1,tile=4x2', '-frames:v', '1', join(blind, `${name}.png`)]);
     writeFileSync(join(blind, `${name}.audio.json`), JSON.stringify({ clip: `${name}.mp4`, events: audioOf(mp4) }, null, 1));
     const p = probe(mp4);
     if (!p.audio || Math.abs(p.duration - 2) > 0.15) throw new Error(`${name}: ${JSON.stringify(p)}`);

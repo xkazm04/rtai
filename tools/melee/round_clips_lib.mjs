@@ -4,16 +4,18 @@ export const SHOOTERS = ['cop', 'swat', 'gunner'];
 export const TPS = 60;
 /** The blind mix: at least 3 cop and 3 swat, the rest gunner. */
 export const BLIND_MIX = { cop: 3, swat: 3, gunner: 4 };
-/** Crop (px from Rivet's screen centre) that holds the rounds and not the shooter, per px/m. */
+/** Crop (px from the screen centre, where the rounds fly; Rivet's sprite is up-left of it) that holds rounds
+ *  mid-path and neither body, per px/m. Tuned on the movie's real size (1280x800 on this machine, not the 1920x1080
+ *  asked for: the window is clamped), so `cropFilter` takes the avi's own width and height. */
 export const CROPS = {
-  64: { x0: 110, x1: 440, y: 230 },
-  32: { x0: 55, x1: 220, y: 120 },
+  64: { x0: 90, x1: 560, y: 80 },
+  32: { x0: 45, x1: 280, y: 40 },
 };
 
 /** The wider box the drawn round is measured in (lossless stills, no clip to keep the shooter out of). */
 export const LOOK_BOX = {
-  64: { x0: 110, x1: 520, y: 230 },
-  32: { x0: 55, x1: 270, y: 120 },
+  64: { x0: 110, x1: 700, y: 230 },
+  32: { x0: 55, x1: 350, y: 120 },
 };
 
 export function mulberry32(seed) {
