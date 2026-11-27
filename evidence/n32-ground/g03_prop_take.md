@@ -19,3 +19,8 @@ Film: `build/n32/g03/prop_side.mp4` (main left, HEAD right), 22.6 s, 1920x1080 p
 
 ## What a player feels (read from the stills, `still_00` kiosk W and `still_02` stall W of both takes)
 Rivet now stops against the kiosk and the stall instead of 0.9 to 1.5 m short of a drawing; but the HEAD art is plainer than main's: the kiosk is a flat grey shed (main's had a counter and stools) and the stall is a striped awning with no umbrella cart on top, so the contact is honest and the props are less readable at tilt 70.
+
+## Play take (real mode)
+Seed 10 puts kiosk_plaza (x 0-34), market_stalls (34-68) and a second kiosk on screen at once (found with a headless dump of the `gauntlet` rng stream: `build/n32/g03/seq.gd`). `play_take.mjs --seed=10 --ticks=1800` (pick-view, wheel, bot average, tilt 70, 32 px/m, 1920x1080) on main and HEAD: identical fight, Rivet runs past the stalls, stills at tick 900 confirm both props on screen. Film `build/n32/g03/play_side.mp4`, 30.0 s (main left, HEAD right); copied with the prop film and stills to `gtai-masters/n32/ground/item1/` with `frames.json`.
+In play the redrawn stalls read as flat striped awnings and the kiosk as a plain grey shed: they fill their box, but main's umbrella carts and stooled kiosk were richer at this distance.
+Not done: the 64 px/m stills (the lane lock was held by another builder for 15 min and the call ran out of time).
