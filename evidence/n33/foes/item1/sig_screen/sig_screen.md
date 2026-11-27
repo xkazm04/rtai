@@ -19,3 +19,11 @@ The observer sampled after every 60 Hz tick. A living carrier counted once if an
 The walk hook is `project/features/combat/squad/foe_shield.gd:51`. The target comes from `project/features/combat/squad/foe_sig_screen.gd:8`. The shield row sets tier 4, which unlocks at wave 9. The two seed-1 result files have the same SHA-256 for compact JSON of their first four wave records, `99c460a073d366f36f606c97fe18a7f7ce5c3cc97ff572deee6fb745fe4b68ec`. The off arm also reproduced the archived seed-1 full result byte for byte.
 
 Run `node evidence/n33/foes/item1/sig_screen/measure.mjs` with the lane's APPDATA and Godot binary. Per-seed counts, completed lifetimes in ticks and pooled totals are in `measurements.json`. The measured gameplay commit is `9c092f2e6`.
+
+## Paired take
+
+Seed 9, wave 9 spawned at tick 10,537 on both sides. At 32 px/m the cameras followed the shields from tick 10,540 for 20 seconds. The right camera stayed on carrier 105, which screened a ranged ally on 1,063 of its 1,210 living ticks in the headless run. The left camera followed 105 and then 96.
+
+The four inspected frames in `take_frames.jpg` are 0, 300, 600 and 1,199, in reading order. Both sides open on the same formation. At frames 300 and 600, the right carrier has moved beside the gunner at the upper kerb, while the left carrier advances into the road. The final frame shows the left carrier close to Rivet and the right carrier's orange slab through a translucent Tonnage effect.
+
+The masters are `sig_screen_shield_left.mp4`, `sig_screen_shield_right.mp4` and `sig_screen_shield_side.mp4` in the n33 foes masters directory, with one side-by-side entry in `frames.json`. All three passed ffprobe at 1920×1080, 60 fps, 1,200 frames and 20.000 s. The take runner used a build-only adapter to run both flag arms in this worktree, open three ticks after the wave started and write its summary locally. Its raw JPEG sequences were removed after encoding. It produced no AVIs.
