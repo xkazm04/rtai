@@ -3,7 +3,7 @@
 Run n32, 2026-11-26/27 night. Base `main` `71ef7a745`. Director: Opus; builders: Claude sub-agents.
 Last product commit `24f6234f4` (05:27).
 Gate 1 (`node tools/gate/run.mjs --rev=HEAD` on `2356d0778`, `build/gate/2356d0778fe6/gate.json`):
-FAIL on selftest only (look goldens 0/11, 109 actors): a git-ignored `project/override.cfg`
+FAIL on selftest only (look goldens 0/11, 109 actors): a git-ignored project override.cfg
 (1920x1080, left by a film call) was copied into the gate's snapshot. Lint 19/19, unit 4612 passed
 0 failed, scenarios 68 (CONTENDED rig_stress p50 1.017 ms, not judged), parity bit-exact,
 export-audit 1031/0 passed. The file is moved out; gate 2 was started at 06:14 on `eb2479fa6`
@@ -153,7 +153,7 @@ export-audit 1031/0 passed. The file is moved out; gate 2 was started at 06:14 o
 - Machine load, unmeasured minutes: frame cost (item 1) is CONTENDED (CPU 79-100 %), so wall p99 can
   not resolve 1 ms.
 - mem-budget: never waited.
-- A failed gate, about 40 min: a film call's git-ignored `project/override.cfg` (1920x1080) rode into
+- A failed gate, about 40 min: a film call's git-ignored project override.cfg (1920x1080) rode into
   the gate snapshot and moved every selftest look golden. Next time a film call writes it only in its
   own temp tree.
 - Rule breaks (mine to own): one early journal commit with `--no-verify` (00:16); three builder calls
