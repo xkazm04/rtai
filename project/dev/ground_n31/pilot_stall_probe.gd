@@ -2,9 +2,9 @@ extends Node
 ## n31-23: the prologue pilot (as scenario_prologue_pilot runs it: boot, the bot as input, no
 ## render) with a position log every 30 ticks: Rivet, every live foe, and the solid box nearest
 ## Rivet (index into arena.walls.boxes, kind, gap from his edge). --seed=<n> (default 7),
-## --result=<abs dir> gets pilot_ticks.jsonl and walls.json.
+## --result=<abs dir> gets pilot_ticks.jsonl and walls.json, --foe-moves=legacy passes through.
 
-const KNOWN_FLAGS: PackedStringArray = ["--result", "--seed"]
+const KNOWN_FLAGS: PackedStringArray = ["--foe-moves", "--result", "--seed"]
 const ENTRY: PackedScene = preload("res://boot/prologue/prologue.tscn")
 const PILOT: GDScript = preload("res://dev/bots/prologue_bot.gd")
 const EVERY: int = 30
@@ -22,7 +22,11 @@ func _ready() -> void:
 		return
 	@warning_ignore("return_value_discarded")
 	DirAccess.make_dir_recursive_absolute(out)
-	LaunchArgs.parse(["--seed=" + ("7" if seed_text.is_empty() else seed_text)])
+	var flags: PackedStringArray = ["--seed=" + ("7" if seed_text.is_empty() else seed_text)]
+	if LaunchArgs.has("--foe-moves"):
+		@warning_ignore("return_value_discarded")
+		flags.append("--foe-moves=" + LaunchArgs.value("--foe-moves"))
+	LaunchArgs.parse(flags)
 	var game: PrologueGame = ENTRY.instantiate() as PrologueGame
 	add_child(game)
 	game.boot()
