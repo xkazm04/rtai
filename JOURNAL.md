@@ -62,3 +62,9 @@ NEXT (session 3) supersedes points 1-3 of the 02:33 NEXT:
 - 02:42 MILESTONE novice 20 seeds sticky at 26e1d1aa8 (evidence/n32/foes/sticky-b5-nov/pool.md) vs main novice: cover-walk share of TRAVEL 17.4 % (34.2), idle 42.3 % (45), react p90 2.28 s (1.68), firing 1.25 vs 1.02 /s, damage w1-4 78.4 sd 30 vs 70.0 sd 31 (+12 %, inside noise, under the +15 % rail), deaths 20 vs 18 of 20, waves 6/7 reached 2/1 vs 2/2. More fire reaches the novice; a call for the owner if item 3 adds shooters on top (watch the novice rail there too).
 - 02:43 BUILDER RUNNING none; no detached measure running (dir-measure-s2/s2b both DONE). b3-only 20-seed arm: all seeds failed on the probe at that rev, dropped (see 02:32).
 NEXT (session 3): start with b8 (evidence/briefs/b8-cover-flip.md incl. the 02:35 seam check), then b4 (shooters; baseline rows sticky-b5-avg and sticky-b5-nov, rail on both profiles), then b6 (melee arc). Session 3 at ~03:00 has until ~04:30; b8 and b4 should both land in it.
+
+## Session 3 (2026-11-27 02:43 - 04:13)
+- 02:43 MILESTONE start; tree clean at 1c3a31775. No `NEED foes` in the ground/melee/ghost journals.
+- 02:47 BUILDER b8 (opus) launched: evidence/briefs/b8-cover-flip.md (flip sticky default, seam for fixed-cap stages, re-pin, decisions line, mutate, takes w1/w3 + 64 px/m), part 1 by 03:10, hard stop 03:37.
+- 02:48 BUILDER b6 (opus) launched: evidence/briefs/b6-melee-arc.md parts A+B (drawn arcs, sidestep before table, per-weapon hit_arc_deg), part A by 03:15, hard stop 03:40; its enemies.json edit waits for b8's commit.
+- 02:48 DECISION order: item 4's part A/B (b6) runs beside item 2's close (b8) because b4 (item 3) edits enemy_roster.gd, the same file as b8's seam; b4 starts after b8 lands. Disjoint files; the two share the lane Godot lock build/n31/godot.lock.
