@@ -1,4 +1,4 @@
-# RTAI n33, lane fight: running report (draft 1, 2026-11-27 15:05, session 4)
+# RTAI n33, lane fight: running report (draft 2, 2026-11-27 17:10, session 5)
 
 Lane `fight`, branch `n33-fight`, worktree `gtai-wt/n23-street`, base `int-n32` = `e4927ff3c`.
 Themes: Rivet's combat animations and how every enemy kind takes every weapon. This is the first running report.
@@ -36,21 +36,29 @@ each item is given honestly below.
 
 ## What does not (yet)
 
-- **Reach by facing (item 2).** 02a gave a radial stroke at hit reach, katana within ±10 % in 8 of 8 facings, but on
-  screen it drew a second, 2.7 m blade beside the sword. 02b replaced it with an arc smear at hit reach. That smear
-  has not yet been looked at or measured: brief 02c is ready.
-- **Size pop on hit (seen by me in the matrix).** Hit/flinch frames draw a cop or a robot thug about 1.4x smaller than
-  his stand frames, and a black pistol floats beside the hit cop. Brief 03e is ready (cause first).
-- The picked-up assault rifle bypasses the weapon path, so it has no push. That is a NEED director
-  (`arena_projectiles.gd:28` is not on the lane's list).
-- Items 4 (Rivet's move phases), 5 (plasma sword) and 6 (hygiene) have not started.
+- **Reach by facing (item 2), not merged.** 02c (branch `n33-fight-02c`, `6be0cb940`) puts the swoosh at hit reach
+  in all 8 facings. The katana is within ±10 % in 8 of 8 facings (spread 1 %; n32 had 3 of 8 and 86 %). The chainsaw
+  is 8 of 8, the electro baton and plasma sword 7 of 8, the claw 4 of 8 (it runs long between 135 and 270).
+  The look fails: in the 64 px/m still the cream swoosh is a wedge away from the sword, not on its path. The swoosh
+  follows the sim swing angle, not the blade drawn on that frame. Brief 02d drives the swoosh from the drawn blade.
+- **Cops change drawing when hit (item 3).** 03e fixed the height pop (`a820ef7b5`): the hit sprite inherited the
+  head's rotation on top of its own lean. Gloria hit frames went from 83-94 px to 92-94 px against a 92 px stand.
+  A style pop remains: the hit cells are a thin, small-headed cop, while the living cop (foes' redraw) is chunky. Brief
+  03g redraws the patrol cop's hit cells in the living style.
+- **The card hold in real play is the 36-tick floor.** The 40-seed probe gives 118 of 118, but in the Tonnage take
+  the hold was 36 ticks where the stomp needs about 75. Astra 01f is making the hold judge the last death live.
+- **The assault rifle has no push.** Its rounds carry no weapon spec and skip the shove. Brief 03f adds a listener
+  in fight code, with no edit to `arena_projectiles.gd`.
+- Items 4 (Rivet's move phases), 5 (plasma sword) and 6 (hygiene) have not started. Mutate scores still to raise:
+  `last_kill_hold.gd` 25 %, `rivet_swipe_view.gd` 32 %, `human_react.gd` 20 %, `fight_shove.gd` 3/4 scored.
 
 ## What blocked or slowed me (minutes)
 - Shared tree and the pre-commit hook: about 150 min. Builders edited paths while the director committed them, a
   stale index.lock was left behind, and `tools/merge/morning_run*.test.mjs` timing tests fail under machine load
   (they pass alone). From session 4 each builder works in its own worktree and branch.
 - One-slot lane Godot lock: two builder calls starved, about 70 min.
-- Astra asked permission and stopped: 4 min.
+- Astra asked permission and stopped: 4 min. Astra refused a brief that named its own worktree (its wrapper allows only this tree): 4 min; Astra now works in this tree with path commits.
+- Disk: C: fell to 9 GB free (shared machine); merged builder worktrees removed, about 10 min.
 
 ## Calls for the owner
 - The pick-card hold length: by death (36-150 ticks, usually about 1.1 s), against a fixed 1.6 s. A clip follows with
@@ -65,7 +73,7 @@ each item is given honestly below.
   `tools/debt/merge_baseline.mjs`.
 
 ## Next steps
-02c (reach look + table), 03e (size pop), 04a (move phases + pass-through count), the assault rifle NEED, the gate.
+01f (live hold + blade wave-end film), 02d (swoosh on the drawn blade), 03f (rifle push + the item 3 play take), 03g (cop hit cells redrawn), 04a (move phases + pass-through count), the plasma sword, hygiene. First gate running on `7f5b59a1a` (17:00).
 
 ## Builder ledger
 See JOURNAL `BUILDER` / `ASTRA` lines. Sessions 1-3 ended partial on shared-tree contention. Session 4 uses one
