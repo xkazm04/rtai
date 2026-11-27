@@ -46,3 +46,26 @@ that it circles.
 ## Disposition
 The old `sig_charge_thug_{left,right,side}.mp4` and their frames.json row are KEPT: take 2 has a fairer roster but
 does not show the circle better. frames.json has the new thug2 and thug64 rows added.
+
+## take 3 (stalk), b12d
+`play_takes.mjs --seed=3 --wave=7 --stalk --follow=robot_thug --left=flags:--foe-sig=none --right=flags:--foe-sig=robot_thug`,
+20 s at 32 px/m (`sig_charge_thug_stalk_*`: 1920x1080 60 fps 20.0 s 1200 frames, side 8.8 MB) and 15 s at 64 px/m
+(`sig_charge_thug_stalk64_*`: 15.0 s 900 frames, side 8.3 MB). `--stalk` reached both sides. Rivet's health reads 0
+at the last frame (about 16 s) on both sides, so both runs last past 12 s. Frame 0 (wave 6 still, no thug yet), the
+middle and the last frame show Rivet; the followed thug (id 79) is in frame in the middle ones but sits in a clump of
+2-3 thugs and cops, so it cannot be told apart by eye in every frame.
+
+Followed-thug distance per second (left none | right robot_thug), s 3..6: 3.0 2.1 1.6 1.7 | 2.9 2.0 0.8 1.6; second
+rush s 10..14: 4.0 2.3 1.8 1.5 3.1 | 5.3 2.7 2.2 2.1 2.6. Both arms hold at 2-3 m, then close; the right arm stays
+about 0.5 m farther in the second rush.
+
+Frames read (32 px/m at s 3, 5, 11, 13; 64 px/m at s 3, 5, 10): per frame, nearest thug stands / circles / strikes /
+closes. Left: close 7 of 7, circle 0, strike 0 (claws open on Rivet). Right: close 5 of 7, stand 2 (32 px/m s 11 and
+64 px/m s 10: Rivet alone, a stacked thug line 2-3 m off, claws not reaching), circle 0, strike 0. Sideways motion
+between frames cannot be read from stills a second apart.
+
+One sentence: right versus left, a player sees the thugs sometimes stop 2-3 m short in a line beside Rivet instead of
+all sitting on him, but no circling round him is visible in these stills.
+
+Disposition: the stalk take does NOT show circling, so its files and frames.json rows were deleted; thug, thug2 and
+thug64 rows stay unchanged.
