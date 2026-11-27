@@ -157,3 +157,11 @@ NEXT (REPORT phase, 07:30 freeze / 07:40 report):
 
 NEXT (for the Director / next run): merge `n32-melee` as is (REPORT.md Merge notes). `--plasma-wide` is off and waits for the owner's call; item 3's lever (crescent radius from hit reach + per-octant strike-cell scale) is in Next steps; mutate owed on `shot_draw.gd` and `melee_smear_view.gd`.
 - 07:33 Session 6 ends. No builder running, no Godot of mine running, lane lock free.
+
+## Session 7 (iteration 7, STABILIZE), 07:31 - 07:35
+
+- 07:31 START. Tree clean at e0cb86d79 (inert commits only since the gated 041b7551d); no builder, no Godot of mine, bench lock absent. cites `REPORT.md --tracked`: 14 paths, 14 ok. Nothing to stabilize: no product change since 06:00, the final gate PASS (`build/gate/041b7551d002/gate.json`) covers the delivered code.
+- 07:32 No new work (past freeze; mutates owed stay in REPORT Next steps).
+
+NEXT (Director): merge `n32-melee` as is per REPORT.md Merge notes; `--plasma-wide` waits for the owner's call; item 3 lever and the owed mutates (`shot_draw.gd`, `melee_smear_view.gd`) are in Next steps.
+- 07:35 Session 7 ends. No builder running, no Godot of mine running, lane lock free.
