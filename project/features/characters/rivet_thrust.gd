@@ -36,6 +36,12 @@ const LEFT: int = 2
 const CUT_LAG_TICKS: int = 1
 ## The recovery's steps after the cut (RECOVER, REWIND, SETTLE); a left strip has no SETTLE cell.
 const STEPS: Array[int] = [Stage.RECOVER, Stage.REWIND, Stage.SETTLE]
+## n33 04b: the equipped strip's REST cell draws his boots off the cell's middle (its blade
+## fills the right): the boots' middle per art key in cell px (the lowest 8 % of the figure's
+## alpha), so the settle stands on his ground point (the first 04b strip drew it 160 px left).
+const REST_BOOTS_X: Dictionary[String, float] = {
+	"p70/rivet_eq_katana.png": 73.5, "p55/rivet_eq_katana.png": 22.0
+}
 ## The camera cell's boots above the cell bottom (strip px): its blade reaches down the cell
 ## toward the viewer, below the boots (read at 2x/4x with a 10 px ruler: the planted boot's bottom
 ## at row 176 of 256 at p70, 124 of 141 at p55; it454's 250/134 were the blade's tip).
@@ -116,7 +122,11 @@ static func settle(rig: CutRig, card: Sprite2D, s: float, h_px: float) -> void:
 	RivetNoFlash.show(rig, card, RivetFrames.Eq.REST)
 	card.global_rotation = 0.0
 	card.global_scale = Vector2(s, s) / RivetWalk.res_of(card)
-	card.global_position = rig.global_position
+	var on: String = str(card.get_meta(RivetFrames.ON, ""))
+	var key: String = on.get_base_dir().get_file() + "/" + on.get_file()
+	var w: float = card.texture.get_width() / float(card.hframes) if card.texture != null else 0.0
+	var x: float = REST_BOOTS_X.get(key, w * 0.5)
+	card.global_position = rig.global_position + Vector2((w * 0.5 - x) * card.global_scale.x, 0.0)
 	rig.set_meta(RigCastShadows.CAST_HIP, h_px / RigCastShadows.BODY_IN_HIPS)
 
 

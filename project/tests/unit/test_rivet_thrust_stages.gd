@@ -86,12 +86,16 @@ func test_the_settle_poses_the_rest_cell_unmirrored() -> void:
 	card.texture = load(EQ) as Texture2D
 	card.hframes = RivetFrames.EQ_CELLS
 	card.flip_h = true
+	card.centered = false
+	card.offset = Vector2(-card.texture.get_width() / 16.0, 0.0)  # RivetFrames._set_strip's
 	card.set_meta(RivetFrames.ON, EQ)
 	assert_eq(RivetThrust.path_or(rig, "p70", &"katana", EQ), EQ, "the equipped strip")
 	assert_true(RivetThrust.settles(rig, card))
 	RivetThrust.settle(rig, card, 1.0, 100.0)
 	assert_eq(card.frame, RivetFrames.Eq.REST)
 	assert_false(card.flip_h)
+	var boots: float = card.to_global(card.offset + Vector2(73.5, 0.0)).x
+	assert_almost_eq(boots, rig.global_position.x, 0.5, "his boots on his ground point")
 	rig.clips.strike_t = h.windup * DT
 	assert_false(RivetThrust.settles(rig, card), "the wind-up: not the settle")
 
