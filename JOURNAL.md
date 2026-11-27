@@ -86,3 +86,7 @@ NEXT (session 4, from ~04:15; last code commit 06:00, final gate ~06:25):
 3. Item 4: launch b9 (opus, evidence/briefs/b9-melee-dodge.md) at the START of session 4; it is the biggest open item. Add to its prompt: b4's debt update already accepts project/dev/foes_n32, so part 2 can commit it in place.
 4. Mutate owed: squad_cover_hold.gd (b8 part 2), enemy_weapon.gd strikes (after b9), squad_fire_flags.gd.
 5. Quest 1's arena squads keep legacy cover (ArenaStage writes max_shooters): REPORT call/merge note.
+
+## Session 4 (2026-11-27 04:09 - 05:39)
+- 04:10 MILESTONE start; tree at 7b374fb9a (+ uncommitted project/dev/foes_n32 probe, b9 commits it). Only NEED-ish line for foes: ground 03:44 merge note (re-run prologue_pilot after merge; not a request tonight). Detached: dir-takes-s3 (right side scout at 04:08), dir-sweep-s3 (step 0.9 average started 04:08).
+- 04:12 BUILDER b9 (opus) launched: evidence/briefs/b9-melee-dodge.md (strike = drawn weapon capsule vs body; land probe in place; take optional), part 1 by 04:40, last commit start 04:52, hard stop 05:05.
