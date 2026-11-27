@@ -12,7 +12,7 @@
 //   [--out=C:/Users/kazda/kiro/gtai-masters/n32/melee/01-rounds] [--seed=32] [--no-render (re-cut the last avis)]
 // The film runs in a snapshot of --rev (tools/gauntlet/rev_tree.mjs) so the live tree can move meanwhile.
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from '../lib/repo.mjs';
 import { runGodot, SCRIPT_ERROR } from '../lib/godot.mjs';
@@ -38,6 +38,8 @@ for (const d of [out, raw, blind]) mkdirSync(d, { recursive: true });
 const ff = (args, opt = {}) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { stdio: 'inherit', ...opt });
 
 async function render(tree, shooter, ppm) {
+  const done = join(raw, `${ppm}_${shooter}.log`);
+  if (process.argv.includes('--keep') && existsSync(done) && readFileSync(done, 'utf8').includes('round_probe: done')) return;
   const avi = join(raw, `${ppm}_${shooter}.avi`);
   const stills = join(raw, `stills_${ppm}_${shooter}`);
   const movie = ppm === 64 ? ['--write-movie', avi] : [];
