@@ -2,16 +2,16 @@ class_name StreetPatrolAnchors
 extends RefCounted
 ## DO NOT EDIT. Measured from shipped alpha by tools/art/cast_patrol_soles.py.
 ## cop_patrol_planted8_armed_walk.png p70 SHA-256
-## b9eef78baf8f88a7533165b42547b466a15ffc78b46f4f450253d7359f412116
+## c95fd0dac5ae093f68fd262b22121005e3377fc8d16dd0d3dff88fc55e0fa052
 const WALK70: Array[Vector4] = [
-	Vector4(12, 1.5, 0.5, -117.5),
-	Vector4(6.5, 1.5, 0, -117.5),
-	Vector4(-8, -1.5, 0.5, -117.5),
-	Vector4(-18.5, -29.5, 0, -117.5),
-	Vector4(-11.5, 1.5, 0, -117.5),
-	Vector4(12, 1.5, -0.5, -117.5),
-	Vector4(11, -9.5, 0.5, -117.5),
-	Vector4(-18, -28.5, -0.5, -117.5),
+	Vector4(16, 30.5, 0.5, -119.5),
+	Vector4(18.5, 7.5, 2, -119.5),
+	Vector4(18.5, -12.5, 1.5, -119.5),
+	Vector4(15, -22.5, 1.5, -119.5),
+	Vector4(-15.5, 30.5, -2, -119.5),
+	Vector4(-16.5, 4.5, -1.5, -119.5),
+	Vector4(-20, -13.5, -2, -119.5),
+	Vector4(-20, -22.5, 0, -119.5),
 	Vector4(11, 0.5, 0.5, -117.5),
 	Vector4(9.5, 0.5, 0, -117.5),
 	Vector4(-5, 0.5, 0, -117.5),
@@ -36,14 +36,14 @@ const WALK70: Array[Vector4] = [
 	Vector4(-10.5, 0.5, 0, -116.5),
 	Vector4(-24, 2.5, 0, -116.5),
 	Vector4(-41.5, 1.5, 0, -116.5),
-	Vector4(-6, 1.5, 0, -124.5),
-	Vector4(0.5, -4.5, 0, -124.5),
-	Vector4(-8, -6.5, 0.5, -124.5),
-	Vector4(-9.5, 1.5, 0.5, -124.5),
-	Vector4(-7, 1.5, -0.5, -124.5),
-	Vector4(9.5, 0.5, 0.5, -124.5),
-	Vector4(-6, 0.5, 0.5, -124.5),
-	Vector4(-2.5, 1.5, 0.5, -124.5),
+	Vector4(-14.5, -43.5, -1.5, -139.5),
+	Vector4(-13, -32.5, 0.5, -139.5),
+	Vector4(-13, -9.5, -0.5, -139.5),
+	Vector4(-14.5, 3.5, 0, -139.5),
+	Vector4(14.5, -43.5, -1, -139.5),
+	Vector4(14, -26.5, 0.5, -139.5),
+	Vector4(14.5, -7.5, 0.5, -139.5),
+	Vector4(15, 10.5, -1.5, -139.5),
 ]
 ## cop_patrol_planted8_armed_walk.png p55 SHA-256
 ## 72f7016fefa212927209e2aaeec84bef9479651d6823fc4a318505d6958c8053
