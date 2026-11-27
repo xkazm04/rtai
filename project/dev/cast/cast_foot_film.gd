@@ -1,7 +1,9 @@
 extends "res://dev/cast/cast_lineup.gd"
 ## One foe walking right across a metre grid with its sole dots drawn per rendered frame.
-## GTAI_CAST_PPM 32|64, _SUBJECT, _SPEED (m/s), _TICKS, _DIR (right|downright), _STILL (png),
-## GTAI_CAST_SOLES (json from tools/art/cast_foe_film_soles.py).
+## GTAI_CAST_PPM 32|64, _SUBJECT, _SPEED (m/s), _TICKS, _STILL (png),
+## _DIR (right|downright|down|up),
+## GTAI_CAST_SOLES (json from tools/art/cast_foe_film_soles.py; a column other than the profile 2
+## reads the key "<pitch>c<col>", so a down walk (S, col 0) and an up walk (N, col 4) get dots).
 
 var _soles: Dictionary
 var _overlay: CastFootOverlay
@@ -87,8 +89,13 @@ func _advance() -> void:
 
 func _walk(host: ArenaRigs, subject: StringName, speed: float, ticks: int) -> void:
 	var dir: Vector2 = Vector2.RIGHT
-	if OS.get_environment("GTAI_CAST_DIR") == "downright":
-		dir = Vector2.ONE.normalized()
+	match OS.get_environment("GTAI_CAST_DIR"):
+		"downright":
+			dir = Vector2.ONE.normalized()
+		"down":
+			dir = Vector2.DOWN
+		"up":
+			dir = Vector2.UP
 	var foe: Fighter = _arena.squad_ai.spawn_member(_arena, MARK, subject)
 	@warning_ignore("return_value_discarded")
 	_arena.squad_ai.mind_for(foe)
@@ -113,10 +120,11 @@ func _mark(frame: Dictionary) -> void:
 	var card: Dictionary = frame.card
 	var path: String = card.path
 	var table: Dictionary = _soles.get(path.get_file(), {})
-	var rows: Array = table.get(str(_pitch), [])
 	var row: int = card.row
 	var col: int = card.col
-	if col != 2 or row >= rows.size() or rows[row] == null:
+	var key: String = str(_pitch) if col == 2 else "%dc%d" % [_pitch, col]
+	var rows: Array = table.get(key, [])
+	if row >= rows.size() or rows[row] == null:
 		return
 	var uv: Array = rows[row]
 	var xf: Array = card.xf
