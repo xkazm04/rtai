@@ -33,3 +33,7 @@ Across ten seed pairs, the shift arm changed waves 1–4 bot damage by +4.62 HP 
 On seed 3, the contractor fires three rounds from one side of the street, holds fire as it crosses 6.4 m, then fires again from the far side. Contractor 71's track records three release samples through tick 5958, flank movement through tick 6186 and the next release by tick 6198. Positions are sampled every six ticks. [Seed 3 track](on/runs/average-3.tracks.json)
 
 Code revision `a3c455fc2`. The production rifle spends a round in `project/features/combat/squad/foe_own_gun.gd:31`, and the squad records the release in `project/features/combat/squad/arena_squad.gd:193`. The signature checks that release and the remaining and paused rounds before choosing a new firing spot.
+
+## Verification
+
+The six contractor tests passed headlessly, and all 19 pre-commit checks passed. Mutation sampled 15 of 41 eligible faults in lines 1–83 of the new signature. The contractor suite killed 12 and three survived, for **12/(12+3) = 80%**, with zero timeouts or invalid mutants. The survivors changed the initial values of `_driving` and `ShiftGait.shifting`, and changed the arrival comparison from `>` to `>=` at exactly 0.5 m. [Mutation results](mutate.json)
