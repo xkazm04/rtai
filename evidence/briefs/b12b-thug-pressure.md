@@ -42,3 +42,12 @@ REPORT, `project/dev/gauntlet/**`, react/kills/decay, card views). No stash, ame
 ## End
 
 Report: commits, the round 2 table with PASS/MISS, mutate score, what you could not do. END.
+
+## Launch notes (director, 15:45)
+
+- `project/tests/unit/test_foe_sig_charge_pins.gd.uid` is staged but not committed: include it in your first commit.
+- After the round 2 evidence commit, the take: add `"--foe-sig"` to the declared flag list of
+  `project/dev/foes_n31/play_take.gd` (l.15-26; yours for this one line, commit alone), then
+  `node tools/gauntlet/play_takes.mjs --seed=5 --wave=8 --seconds=20 --follow=robot_thug --left=flags:--foe-sig=none
+  --right=flags:--foe-sig=robot_thug --out=C:/Users/kazda/kiro/gtai-masters/n33/foes --name=sig_charge_thug`;
+  ffprobe; look at 3 frames; say what the thug does each side.
