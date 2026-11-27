@@ -49,3 +49,18 @@ react/kills/decay, other sig files, card views). No stash, amend, rebase, `add -
 ## End
 
 Report: the cause split, commits, the round 2 table with PASS/MISS, mutate score, what you could not do. END.
+
+## Addendum (21:14, director): Astra, after b22
+
+You run on Astra after b15d (SWAT `run_k` in `foe_sig_row.gd`, `EnemyAgent.run_k`, the motor's `top` line) and b22
+(rocket `still` signature) have committed. `git status --short`: if `foe_sig_row.gd`, `enemies.json`, the schema or
+`foe_sig_plant.gd` are dirty, report a NEED and END. `e.run_k` is not yours: never write it for the gunner.
+
+## Take (only if close+back and dmg/min both pass)
+
+The highest-gunner-share wave both arms reach (pick from on2's results): `node tools/gauntlet/play_takes.mjs --seed=<s>
+--wave=<n> --seconds=20 --follow=robot_gunner --left=flags:--foe-sig=none --right=flags:--foe-sig=robot_gunner
+--out=C:/Users/kazda/kiro/gtai-masters/n33/foes --name=sig_plant_gunner2`. Find first the tick window where the followed
+gunner plants and fires a burst, start there; ffprobe; Read 4 frames yourself in that window; check frame 0 and the last
+show the followed gunner; one honest sentence: what a player sees right vs left; one `frames.json` row. Delete the raw avi.
+Owned in addition: `C:/Users/kazda/kiro/gtai-masters/n33/foes/sig_plant_gunner2*` + its frames.json row.

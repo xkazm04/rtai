@@ -1,4 +1,4 @@
-# REPORT lane foes, run n33 (draft 3, 2026-11-27 ~20:10)
+# REPORT lane foes, run n33 (draft 4, 2026-11-27 ~21:20)
 
 Branch `n33-foes`, worktree `gtai-wt/n23-prologue`, base `int-n32` = `e4927ff3c`. Owner's themes for this lane:
 enemy design and animations, AI of different enemies. Running draft: replaced every ~6 hours.
@@ -44,6 +44,14 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
   - **Take:** `gtai-masters/n33/foes/sig_wall_riot_side.mp4` (seed 9 wave 3): on the right, five shields stand in one rank
     across the street facing Rivet; on the left, a loose cluster.
   - **What a player feels:** riot cops come at him as one wall instead of one at a time.
+- **Cops walking toward or away from the camera step instead of gliding (item 3, S/N).** `816add609`, `ed1888036`;
+  `evidence/n33/foes/item3/cop_sn_film.md`.
+  - **Film:** `gtai-masters/n33/foes/cop_sn_walk{32,64}.mp4` (1080p60, 16.8 s, before | after, the camera follows the cop).
+    I looked at 4 s (S) and 12 s (N): the cop is whole and centred on both sides. The after side steps, with its sole
+    marks evenly spaced (about 0.9 m a step); the before side glides.
+  - **Number:** the drawn-boot slide per stance, read at 64 px/m and halved to 32 px/m, is S median 2.5 px (worst 4.0)
+    and N median 2.0 px (worst 3.6), against a bar of 4. PASS. I checked the tracker crop myself: it sits on the boots.
+  - **What a player feels:** a cop coming straight down the screen now walks with planted boots instead of sliding.
 - **SWAT pairs (numbers pass, not yet legible).** `89cbb58f9`, `62ff58c3c`, `cec0cc571`;
   `evidence/n33/foes/item1/sig_pair/sig_pair.md`.
   - **Behaviour:** SWAT pair up. One holds and fires; the other launches on its partner's shot and runs to a flank past
@@ -61,19 +69,24 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
 - **The SWAT pair does not read on screen.** In two takes (`sig_pair_swat_side.mp4`, `sig_pair_swat2_side.mp4`) the SWAT
   stand in a loose arc. The cause: the "run" is the SWAT's 3.4 m/s walk cap, so the mover never sprints. Round 3 gives
   the mover 1.6x speed while running (Astra b15c, queued).
-- **The patrol cop's hide-and-peek never engages.** After three rounds, cover is 3 % (bar 15-35). The cop has about 7 s
-  alive in the gauntlet street and never reaches a usable peek spot first
-  (`evidence/n33/foes/item1/sig_peek/cause.md`). The last attempt is running (Astra b7f: the box corner on Rivet's side).
-  If it misses, the patrol signature becomes "hold at cover and fire from it", and that becomes a call for the owner.
-- **The thug circling is not visible in normal play.** The bot kills a thug within about 1.5 s of contact. Take 2 (seed 3
-  wave 7) showed no difference. The next take uses a scripted Rivet who never attacks. No gauntlet wave has a majority of
-  any one kind: thugs top out at 4 of 12.
+- **The patrol cop's hide-and-peek is parked.** Four rounds: the corner peek on Rivet's side reached cover 4.7 % and the
+  hold at a visible box edge 7.1 % (bar 15). Every variant cut the cop's shots from 0.38 to 0.11-0.18 a second, so a
+  hiding patrol cop fires less, which is the owner's "AI is waiting to shoot too much" again
+  (`evidence/n33/foes/item1/sig_peek/sig_peek.md`, rounds 3 and 3b). Cause: the cop lives about 7 s against the bot,
+  and the gauntlet street has few boxes inside pistol reach (`cause.md`). Patrol cops keep the base close-and-fire plan;
+  `--foe-sig=patrol_cop` stays an off arm.
+- **The thug circling never shows on film.** Three takes failed to show it: normal play twice (the bot kills a thug within
+  about 1.5 s of contact) and a scripted Rivet who never attacks (take 3, `sig_charge/take2.md`: the thugs sometimes stop
+  2-3 m short in a line, 2 of 7 frames, but never circle). The circling stays in the code (hold 9 -> 2 %). For the owner,
+  the thug's film is the straight charge (take 1) and the claw tell take. No gauntlet wave has a majority of any one kind:
+  thugs top out at 4 of 12.
 - **Gunner misses 2 bars.** It still walks 56 % of its life (bar 50), and its damage per minute fell 32 % (noisy). Round
   2 is briefed.
-- **Item 3, the cop walk.**
-  - The diagonal columns missed in 10 Codex redraws and one offline leg build (slide 19-25 px, bar 4). They are parked.
-  - The S/N film from b20a did not keep the cop in frame, so its slide reading of 2 px or less is not trusted. A
-    re-film with a following camera is running.
+- **Item 3, the cop walk: the diagonals still glide.** The diagonal columns missed in 10 Codex redraws and one offline
+  leg build (slide 19-25 px, bar 4), so they are parked. A player sees the cops glide mostly while they close in on a
+  diagonal.
+- **Item 3: no trustworthy direct 32 px/m boot reading.** At 32 px/m the boots are 4 px wide and overlap, so the tracker
+  throws 10-14 px outliers. The pass below is the 64 px/m reading, halved.
 - **Not built yet:** rocket trooper (briefed: a still Rivet gets a 0.35 s tell instead of 0.8 s), contractor, shield
   robot screen.
 - **Not run yet:** the blind test after the signatures, and the silhouette test (item 4: the lineup must first draw all
@@ -95,6 +108,11 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
     the cops live 6.75 s.
   - At 0.5 (half damage from the front): bot damage 88.2 (+26 HP, over the rail of 71.2), the cops live 8.5 s.
   - Clip: `gtai-masters/n33/foes/sig_wall_riot_side.mp4`.
+- **Patrol cops: hide or press?** The brief's patrol signature ("hold cover and pop out to fire") cost shots in every
+  form tried. Corner peek: cover 4.7 %, 0.18 shots/s, bot damage 56.2 (paired -5.5, sd 27.9). Hold at cover: 7.1 %, 0.11
+  shots/s, 45.3 (paired -16.4, sd 18.1). Base: 1.3 %, 0.38 shots/s, 61.7. My pick: patrol cops keep pressing and firing
+  (base), because the owner said the AI waits to shoot too much. A hiding cop is one flag away (`--foe-sig=patrol_cop`).
+  No clip: neither arm reached the 12 % cover needed for a take to show anything.
 - **The default flip:** each signature that passes its bars ships on in one flip. That flip is listed here with its
   numbers as soon as the takes are in.
 
@@ -107,11 +125,12 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
 
 ## Next steps
 
-1. **Item 1 kinds:** b7f patrol peek (running), then b15c SWAT run, b9b gunner round 2, b22 rocket still, contractor,
-   shield screen. Then the default flip, and the blind test re-run with a fresh judge.
+1. **Item 1 kinds:** b15d SWAT run (Astra, running), then b22 rocket still and b9b gunner round 2 (queued on Astra),
+   contractor, shield screen. Then the default flip, and the blind test re-run with a fresh judge.
 2. **Item 2 tells:** the thug stalk take (b12d), then the sidestep takes at 64 px/m (riot baton and thug claw,
    main | HEAD), and a check of the riot baton tell in play.
-3. **Item 3 walk:** the S/N re-film with the slide read on the drawn boot (b20a2, running), then even S steps if it fails.
+3. **Item 3 walk:** S/N done (PASS at 64 px/m). The diagonals need a new approach (a redrawn leg cycle per diagonal from the
+   S/N cells as reference, one column a job).
 4. **Item 4 silhouettes:** the lineup of all 12 kinds, the pack, and a judge.
 5. **Item 5 cover and shooters:** mutate pins, `enemy_weapon.gd` mutate, the novice bot at 0.9.
 
@@ -149,6 +168,11 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
 | b15b-swat-pair-legible (Astra) | 36 | bounced (partial: no real run) |
 | b18b-riot-wall-fair (Astra) | 30 | accepted (5/5) |
 | b12c-thug-retake (sonnet) | 22 | bounced (take shows nothing new) |
+| b20a2-cop-sn-refilm (sonnet) | 80 | accepted (partial: film yes, boot slide no) |
+| b7f-peek-last-lever (Astra) | 51 | accepted (negative: both arms miss) |
+| b15c-swat-pair-run (Astra) | 1 | bounced (my allowlist left out the motor, which is ours) |
+| b12d-thug-stalk-take (sonnet) | 13 | bounced (negative: no circling on film) |
+| b20a3-cop-sn-boot-slide (sonnet) | 10 | accepted |
 
 What I would brief differently: name every caller of a changed signature; say that the subject stays in frame and check
 the first and last frame before any number; pick the take window from the track before filming; do not count on

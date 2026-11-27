@@ -72,3 +72,16 @@ reset, push.
 
 Report: files, commits, the counter's file:line, parity none, the table with PASS/MISS, mutate score, take + what it
 shows, what you could not do. END.
+
+## Addendum (21:13, director): you run on Astra after b15d
+
+b15d (SWAT pair, `foe_sig_row.gd` `run_k`, `enemy_motor.gd`, `enemy_agent.gd`) has finished and committed before you
+start: `git status --short` must show none of the shared files dirty; if they are, report a NEED and END. No other
+builder edits the three shared files during your call (the patch-hunk rule stays as a safety net).
+
+You are also the one builder that appends to `docs/decisions.md` this hour. Append these four lines (one commit, pathspec
+`docs/decisions.md`, at the end of the file, after your rocket result line):
+- `- [2026-11-27] DECISION foes n33 riot wall: under --foe-sig=riot_cop the wall formation ships with plate_front_mult 1.0 (in slot 75.6 %, close+back 65.7 %, dmg/min -5 %, life 6.75 s, waves 1-4 bot damage paired -1.8 sd 7.9); 0.5 (front blocks ranged) cost +26 HP and +25 % life: a call for the owner; the 0.2 plate stays for explicit spawns. Evidence evidence/n33/foes/item1/sig_wall/.`
+- `- [2026-11-27] DECISION foes n33 kind takes: no gauntlet wave is majority of one kind (thugs top out at 4 of 12), so a kind's take is the highest-share wave both arms reach with --follow=<kind>; the thug circling is filmed with the stalk pilot.`
+- `- [2026-11-27] DECISION foes n33 patrol signature: parked after four rounds (corner peek, hold at a visible edge): best cover 7 % (bar 15) and releases fell 0.38 -> 0.11-0.18 /s, against the owner's "AI is waiting to shoot too much"; patrol cops keep the base close-and-fire plan, --foe-sig=patrol_cop stays an off arm. Evidence evidence/n33/foes/item1/sig_peek/sig_peek.md.`
+- your rocket line: `- [2026-11-27] DECISION foes n33 rocket trooper: ...` with the numbers and PASS/MISS.
