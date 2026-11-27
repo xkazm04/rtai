@@ -75,8 +75,13 @@ func test_saved_player_controls_override_the_playback_launch_options() -> void:
 
 func test_replay_without_controls_metadata_uses_legacy() -> void:
 	var path: String = TestTmp.dir("controls_replay").path_join("old.json")
+	LaunchArgs.parse([])
 	assert_eq(ReplayLog.new(7).save(path), OK)
-	LaunchArgs.parse(["--controls=wheel", "--wheel-start=drawn"])
-	assert_not_null(ControlsReplay.load_for_playback(path))
+	LaunchArgs.parse(["--controls=wheel", "--wheel-start=drawn", "--foe-fire=hot"])
+	var loaded: ReplayLog = ControlsReplay.load_for_playback(path)
+	assert_not_null(loaded)
+	if loaded != null:
+		assert_false(loaded.to_dict().has("flags"), "loading keeps the original header")
 	assert_eq(ControlsMode.id(), &"legacy")
 	assert_false(ControlsMode.start_drawn())
+	assert_eq(LaunchArgs.value("--foe-fire"), "hot")
