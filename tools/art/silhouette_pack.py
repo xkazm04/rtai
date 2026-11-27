@@ -1,0 +1,201 @@
+"""Silhouette test pack from a CastPlate contact sheet (cast_lineup.gd). Run: python -I.
+
+  silhouette_pack.py --sheet=<png> --out=<dir> [--seed=33] [--facing=front|back] [--columns=a,b,..] [--skip=rivet]
+  silhouette_pack.py --score=answers.json --key=key.json
+  silhouette_pack.py --selftest
+
+Sheet layout (cast_plate.gd): paper matte = pixel (0,0); two rows (front, back), one column per
+portrait; titles/captions are text OUTSIDE the figure bands (rows end 19 px above the caption line
+486 / 981, titles sit at y 90 / 588), so cropping inside the bands cannot leak a label.
+Figure = pixel >= 12 levels from paper in any channel (as CastPlate._bounds) and NOT shadow.
+Shadow = the engine cast shadow: a low-chroma grey (r>=g>=b-1, r-g<=7, g-b<=8, green 30..97 % of
+paper) that is connected to the paper through such pixels (4-conn flood from the crop border).
+Measured on the old sheet: shadow greys are 172,167,160 / 136,132,128 / 102,98,98 (not exactly
+paper*k). Same-tint plates enclosed by outline never reach the paper and stay figure.
+"""
+import json, random, sys, tempfile
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageDraw
+
+BANDS = {"front": (100, 472), "back": (600, 967)}
+COLUMNS = ("rivet patrol_cop riot_cop swat robot_thug robot_gunner contractor rocket_trooper "
+           "sentry_turret shield_robot war_machine appliance_warden sergeant_mulroney").split()
+THRESH, GAP = 12, 12
+
+
+def figure_mask(rgb, paper):
+    """ink minus shadow. Shadow-coloured pixels count as shadow only when they connect to the
+    paper through other shadow/paper pixels: a grey plate ringed by dark outline stays figure."""
+    a = rgb.astype(int)
+    ink = np.abs(a - paper).max(2) >= THRESH
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    tint = (r >= g) & (g >= b - 1) & (r - g <= 7) & (g - b <= 8) & (g >= 0.30 * paper[1]) & (g <= 0.97 * paper[1])
+    free = ~ink | (ink & tint)  # paper or shadow-tinted
+    reach = np.zeros_like(free)
+    stack = [(y, x) for y in range(free.shape[0]) for x in (0, free.shape[1] - 1)]
+    stack += [(y, x) for x in range(free.shape[1]) for y in (0, free.shape[0] - 1)]
+    while stack:
+        y, x = stack.pop()
+        if 0 <= y < free.shape[0] and 0 <= x < free.shape[1] and free[y, x] and not reach[y, x]:
+            reach[y, x] = True
+            stack += [(y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)]
+    return ink & ~(tint & reach)
+
+
+def components(mask):
+    """8-connected components of a small mask, each a list of (y, x)."""
+    seen, out = np.zeros_like(mask), []
+    for y, x in zip(*np.nonzero(mask)):
+        if seen[y, x]:
+            continue
+        stack, comp = [(y, x)], []
+        seen[y, x] = True
+        while stack:
+            cy, cx = stack.pop()
+            comp.append((cy, cx))
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    ny, nx = cy + dy, cx + dx
+                    if 0 <= ny < mask.shape[0] and 0 <= nx < mask.shape[1] and mask[ny, nx] and not seen[ny, nx]:
+                        seen[ny, nx] = True
+                        stack.append((ny, nx))
+        out.append(comp)
+    return out
+
+
+def column_boxes(rgb, paper, band):
+    y0, y1 = band
+    ink = (np.abs(rgb[y0:y1].astype(int) - paper).max(2) >= THRESH).any(0)
+    xs = np.nonzero(ink)[0]
+    groups = np.split(xs, np.where(np.diff(xs) > GAP)[0] + 1) if len(xs) else []
+    return [(int(g[0]), int(g[-1]) + 1) for g in groups]
+
+
+def crop_figure(rgb, paper, band, xr):
+    sub = rgb[band[0]:band[1], xr[0]:xr[1]]
+    comps = [c for c in components(figure_mask(sub, paper)) if len(c) >= 6]  # drops shadow-edge specks
+    if not comps:
+        return None
+    keep = np.zeros(sub.shape[:2], bool)
+    for c in comps:
+        for y, x in c:
+            keep[y, x] = True
+    ys, xs = np.nonzero(keep)
+    sl = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
+    return keep[sl], sub[sl], len(comps), (band[0] + int(ys.min()), band[0] + int(ys.max()) + 1)
+
+
+def make_pack(sheet, out, seed, facing, columns, skip):
+    rgb = np.array(Image.open(sheet).convert("RGB"))
+    paper = rgb[0, 0].astype(int)
+    band = BANDS[facing]
+    boxes = column_boxes(rgb, paper, band)
+    if len(boxes) != len(columns):
+        sys.exit("found %d figures in the %s band, expected %d (%s): pass --columns" % (len(boxes), facing, len(columns), ",".join(columns)))
+    items = []
+    for kind, xr in zip(columns, boxes):
+        if kind in skip:
+            continue
+        got = crop_figure(rgb, paper, band, xr)
+        if got is None:
+            sys.exit("no figure for " + kind)
+        items.append((kind,) + got)
+        print("%-18s x %d-%d y %d-%d  %dx%d  parts %d" % (kind, xr[0], xr[1], got[3][0], got[3][1], got[0].shape[1], got[0].shape[0], got[2]))
+    order = list(range(len(items)))
+    random.Random(seed).shuffle(order)
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    key, flats = [], []
+    for n, i in enumerate(order, 1):
+        kind, mask, sub, _, _ = items[i]
+        name = "s%02d" % n
+        flat = np.where(mask, 0, 255).astype(np.uint8)
+        lum = (sub @ np.array([0.299, 0.587, 0.114])).astype(np.uint8)
+        Image.fromarray(flat, "L").save(out / (name + "_flat.png"))
+        Image.fromarray(np.where(mask, lum, 255).astype(np.uint8), "L").save(out / (name + "_grey.png"))
+        key.append({"img": name, "kind": kind})
+        flats.append(flat)
+    (out / "key.json").write_text(json.dumps(key, indent=1))
+    judge_sheet(flats, out / "judge_sheet.png")
+    print("wrote %d kinds to %s (seed %d, %s)" % (len(key), out, seed, facing))
+
+
+def judge_sheet(flats, path, per_row=4, scale=3, pad=6, head=14):
+    cw, ch = max(f.shape[1] for f in flats), max(f.shape[0] for f in flats)
+    cw, ch = (cw + 2 * pad) * scale, (ch + pad) * scale + head
+    rows = (len(flats) + per_row - 1) // per_row
+    sheet = Image.new("L", (cw * per_row, ch * rows), 255)
+    d = ImageDraw.Draw(sheet)
+    for i, f in enumerate(flats):
+        ox, oy = (i % per_row) * cw, (i // per_row) * ch
+        img = Image.fromarray(f, "L").resize((f.shape[1] * scale, f.shape[0] * scale), Image.NEAREST)
+        sheet.paste(img, (ox + (cw - img.width) // 2, oy + ch - pad * scale - img.height))  # shared foot line
+        d.text((ox + 4, oy + 2), str(i + 1), fill=0)
+        d.rectangle((ox, oy, ox + cw - 1, oy + ch - 1), outline=200)
+    sheet.save(path)
+
+
+def score(answers_path, key_path):
+    answers = json.load(open(answers_path))
+    key = json.load(open(key_path))
+    right = 0
+    for row in key:
+        said = answers.get(row["img"], "")
+        ok = said == row["kind"]
+        right += ok
+        print("%-18s %s  named %r" % (row["kind"], "OK  " if ok else "MISS", said))
+    bar = (10 * len(key) + 11) // 12
+    print("named %d of %d (bar %d): %s" % (right, len(key), bar, "PASS" if right >= bar else "FAIL"))
+    return 0 if right >= bar else 1
+
+
+def selftest():
+    paper = (214, 209, 197)
+    sheet = Image.new("RGB", (1920, 1080), paper)
+    d = ImageDraw.Draw(sheet)
+    d.text((24, 80), "Front three-quarter", fill=(38, 39, 50))
+    for i, kind in enumerate(COLUMNS[:3]):
+        cx = 300 + i * 500
+        for band, cap in ((BANDS["front"], 486), (BANDS["back"], 981)):
+            foot = band[1] - 5
+            d.ellipse((cx - 30, foot - 8, cx + 30, foot + 2), fill=(136, 132, 128))  # shadow
+            d.rectangle((cx - 8, foot - 40 - 10 * i, cx + 8, foot - 4), fill=(20, 20, 24))  # dark ink
+            d.rectangle((cx - 3, foot - 25, cx + 3, foot - 15), fill=(136, 132, 128))  # enclosed grey plate
+            d.rectangle((cx + 12, foot - 30, cx + 14, foot - 10), fill=(200, 60, 40))  # detached part
+            d.text((cx - 20, cap), kind, fill=(85, 86, 97))
+    with tempfile.TemporaryDirectory() as t:
+        p = Path(t)
+        sheet.save(p / "sheet.png")
+        make_pack(p / "sheet.png", p / "out", 7, "front", COLUMNS[:3], ["rivet"])
+        key = json.load(open(p / "out" / "key.json"))
+        assert {k["kind"] for k in key} == {"patrol_cop", "riot_cop"}, key
+        for k in key:
+            f = np.array(Image.open(p / "out" / (k["img"] + "_flat.png")))
+            assert set(np.unique(f)) == {0, 255}, "flat not binary"
+            h = {"patrol_cop": 47, "riot_cop": 57}[k["kind"]]  # body height; shadow must be cut
+            assert f.shape[0] == h, (k, f.shape)
+            assert (f[-22:-11, 5:12] == 0).all(), "enclosed grey plate must stay figure"
+            assert len(components(f == 0)) == 2, "body + detached part only (no caption, no shadow)"
+        good = {k["img"]: k["kind"] for k in key}
+        json.dump(good, open(p / "a.json", "w"))
+        assert score(p / "a.json", p / "out" / "key.json") == 0
+        json.dump({k["img"]: "swat" for k in key}, open(p / "b.json", "w"))
+        assert score(p / "b.json", p / "out" / "key.json") == 1
+    print("selftest ok")
+    return 0
+
+
+def main(argv):
+    a = dict(x.lstrip("-").split("=", 1) if "=" in x else (x.lstrip("-"), "1") for x in argv)
+    if "selftest" in a:
+        return selftest()
+    if "score" in a:
+        return score(a["score"], a["key"])
+    cols = a["columns"].split(",") if "columns" in a else COLUMNS
+    make_pack(a["sheet"], a["out"], int(a.get("seed", 33)), a.get("facing", "front"), cols, a.get("skip", "rivet").split(","))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
