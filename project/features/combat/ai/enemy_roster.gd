@@ -70,6 +70,7 @@ var max_shooters: int = 2:
 		max_shooters = value
 		max_shooters_share = 0.0
 		own_weapons = false
+		cover_sticky = SquadCoverHold.sticky("")  # and legacy cover unless --foe-cover=sticky (b8)
 var max_shooters_share: float = 0.0
 var max_shooters_min: int = 0
 var max_melee: int = 2
@@ -172,11 +173,9 @@ func _squad(t: DataTable, s: Dictionary) -> void:
 func _read_fire_presets(t: DataTable, presets: Dictionary) -> void:
 	for pid: String in presets:
 		var row: Dictionary = t.object(presets, pid)
-		_fire_share[pid] = (
-			t.num(row, "max_shooters_share")
-			if row.has("max_shooters_share")
-			else max_shooters_share
-		)
+		_fire_share[pid] = max_shooters_share
+		if row.has("max_shooters_share"):
+			_fire_share[pid] = t.num(row, "max_shooters_share")
 		var dmg: Dictionary = (
 			t.object(row, "own_weapon_damage") if row.has("own_weapon_damage") else {}
 		)

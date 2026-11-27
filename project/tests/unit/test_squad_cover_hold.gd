@@ -97,6 +97,7 @@ func test_sticky_holder_given_a_token_runs_the_peek_flow() -> void:
 	var arena: CombatArena = _arena(true)
 	var mind: SquadMind = _settle(arena)
 	arena.squad_ai.pit.roster.max_shooters = 1
+	arena.squad_ai.pit.roster.cover_sticky = true
 	var peeked: bool = false
 	for t: int in range(SETTLE, SETTLE + 60):
 		arena.step(t)
@@ -172,11 +173,10 @@ func test_flag_absent_reads_the_data_value() -> void:
 	assert_true(SquadCoverHold.sticky("sticky"))
 	assert_false(SquadCoverHold.sticky("legacy"))
 	assert_false(SquadCoverHold.sticky(""))
-	assert_false(EnemyRoster.shipped().cover_sticky, "shipped at legacy")
+	assert_true(EnemyRoster.shipped().cover_sticky, "shipped at sticky (n32 b8)")
 
 
-## Sticky walks back only to a hide within RETURN_M (legacy always): pushed 5 m off, it strafes
-## and is free for a token again within REST_TICKS + PLAN_TICKS (n32 b5).
+## Sticky walks back only within RETURN_M (legacy always); 5 m off it strafes, free again (b5).
 func test_sticky_holder_far_from_its_hide_strafes_out_the_blind() -> void:
 	var e: EnemyAgent = _agent(Vector2(-5, 0))
 	e.sees = true
@@ -186,6 +186,7 @@ func test_sticky_holder_far_from_its_hide_strafes_out_the_blind() -> void:
 		var arena: CombatArena = _arena(sticky)
 		var mind: SquadMind = _settle(arena)
 		arena.squad_ai.pit.roster.max_shooters = 1
+		arena.squad_ai.pit.roster.cover_sticky = sticky
 		var tick: int = _run(arena, SETTLE, 1)
 		while mind._return_until < 0 and tick < SETTLE + 600:
 			tick = _run(arena, tick, 1)
