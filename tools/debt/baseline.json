@@ -720,7 +720,6 @@
         "project/dev/audio": 1,
         "project/dev/cheats": 1,
         "project/dev/foes_n32": 1,
-        "project/dev/foes_n33": 1,
         "project/dev/ghost_n32": 1,
         "project/dev/ground_n32": 1,
         "project/dev/gunplay": 1,
@@ -728,7 +727,7 @@
         "project/dev/overlays": 1,
         "project/dev/weapon_art": 1
       },
-      "total": 10
+      "total": 9
     },
     "unused_class_names": {
       "accepted": [
