@@ -1,7 +1,7 @@
 extends GutTest
 ## n33 fight 04b: the shipped katana cut (katana_cut, a lunge) draws its wind-up cell from the
 ## press, the thrust from one tick before the sim's contact, then steps back through the recovery
-## cell, the wind-up cell and the REST cell, never one cell held over MAX_HOLD ticks.
+## cell, the wind-up cell and the facing's guard cell, never one cell held over MAX_HOLD ticks.
 
 const DT: float = SimClock.TICK_DT
 ## The view's clip on the press tick (ticks): pack_hit's late start plus the frame's own step
@@ -69,15 +69,15 @@ func test_the_recovery_steps_back_and_holds_no_cell_over_ten_ticks() -> void:
 		if seen.is_empty() or seen[-1] != st:
 			seen.append(st)
 	var want: Array[int] = [
-		RivetThrust.Stage.RECOVER, RivetThrust.Stage.REWIND, RivetThrust.Stage.SETTLE
+		RivetThrust.Stage.RECOVER, RivetThrust.Stage.REWIND, RivetThrust.Stage.GUARD
 	]
-	assert_eq(seen, want, "follow-through, wind-up, rest")
+	assert_eq(seen, want, "follow-through, wind-up, guard")
 	assert_lte(longest, MAX_HOLD, "no held cell")
 	var end: int = h.length() + RivetWindup.HOLD_TICKS
 	assert_eq(RivetThrust.stage(_rig(end, ph, 4), &"katana"), RivetThrust.Stage.REWIND, "left")
 
 
-func test_the_settle_poses_the_rest_cell_unmirrored() -> void:
+func test_the_settle_poses_the_facings_guard_cell_from_two_thirds_in() -> void:
 	var h: MeleeHit = _cut()
 	var rig: CutRig = _rig(h.length() + RivetWindup.HOLD_TICKS, _ph(h))
 	rig.gun_out = true
@@ -92,10 +92,14 @@ func test_the_settle_poses_the_rest_cell_unmirrored() -> void:
 	assert_eq(RivetThrust.path_or(rig, "p70", &"katana", EQ), EQ, "the equipped strip")
 	assert_true(RivetThrust.settles(rig, card))
 	RivetThrust.settle(rig, card, 1.0, 100.0)
-	assert_eq(card.frame, RivetFrames.Eq.REST)
+	assert_eq(card.frame, RivetFrames.EQ_OCT[0], "the guard the clip's end shows")
 	assert_false(card.flip_h)
-	var boots: float = card.to_global(card.offset + Vector2(73.5, 0.0)).x
-	assert_almost_eq(boots, rig.global_position.x, 0.5, "his boots on his ground point")
+	assert_eq(card.global_position, rig.global_position, "on his ground point")
+	var first: int = h.windup + h.active + ceili((h.recovery + RivetWindup.HOLD_TICKS) * 2.0 / 3.0)
+	rig.clips.strike_t = first * DT
+	assert_true(RivetThrust.settles(rig, card), "the guard from two thirds into the recovery")
+	rig.clips.strike_t = (first - 1) * DT
+	assert_false(RivetThrust.settles(rig, card), "the re-chamber before it")
 	rig.clips.strike_t = h.windup * DT
 	assert_false(RivetThrust.settles(rig, card), "the wind-up: not the settle")
 
@@ -117,4 +121,4 @@ func test_a_lunge_with_no_drawn_thrust_keeps_its_strips() -> void:
 	assert_eq(RivetThrust.path_or(rig, "p70", &"chainsaw", eq), eq, "its strike cell")
 	var card: Sprite2D = autoqfree(Sprite2D.new())
 	card.set_meta(RivetFrames.ON, eq)
-	assert_false(RivetThrust.settles(rig, card), "no REST settle")
+	assert_false(RivetThrust.settles(rig, card), "no guard settle")

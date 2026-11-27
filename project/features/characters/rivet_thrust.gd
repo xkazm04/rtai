@@ -20,11 +20,12 @@ extends RefCounted
 ## wind-up cell (RivetWindup.FILE / LEFT_FILE) until CUT_LAG_TICKS past the wind-up (the lunge
 ## has arrived: the sim's contact is one tick later), the thrust through the active ticks, then the
 ## recovery and hold step back: the recovery cell, the wind-up cell, and (octants with no left
-## strip) the equipped strip's Eq.REST cell (RivetStrike.placed -> settle), each a share of it.
+## strip) the facing's own guard cell, the rest pose (RivetStrike.placed -> settle), a third each;
+## director's look: the Eq.REST cell drew him from behind and a third larger, so the guard.
 ## Drawing only: damage, reach, the sweep's ticks and the combo are the sim's.
 ## staged=false = the before (no launch flag yet).
 
-enum Stage { NONE, WIND, CUT, RECOVER, REWIND, SETTLE }
+enum Stage { NONE, WIND, CUT, RECOVER, REWIND, GUARD }
 
 const FILE: String = "_thrust.png"
 const RECOVER_FILE: String = "_thrust_recover.png"
@@ -34,14 +35,8 @@ const CAM: int = 1
 const LEFT: int = 2
 ## The cut drawn this many ticks past the clip's wind-up (the view's clip leads the sim's tick_in).
 const CUT_LAG_TICKS: int = 1
-## The recovery's steps after the cut (RECOVER, REWIND, SETTLE); a left strip has no SETTLE cell.
-const STEPS: Array[int] = [Stage.RECOVER, Stage.REWIND, Stage.SETTLE]
-## n33 04b: the equipped strip's REST cell draws his boots off the cell's middle (its blade
-## fills the right): the boots' middle per art key in cell px (the lowest 8 % of the figure's
-## alpha), so the settle stands on his ground point (the first 04b strip drew it 160 px left).
-const REST_BOOTS_X: Dictionary[String, float] = {
-	"p70/rivet_eq_katana.png": 73.5, "p55/rivet_eq_katana.png": 22.0
-}
+## The recovery's steps after the cut; a left strip halves it (its facing turns the left strike).
+const STEPS: Array[int] = [Stage.RECOVER, Stage.REWIND, Stage.GUARD]
 ## The camera cell's boots above the cell bottom (strip px): its blade reaches down the cell
 ## toward the viewer, below the boots (read at 2x/4x with a 10 px ruler: the planted boot's bottom
 ## at row 176 of 256 at p70, 124 of 141 at p55; it454's 250/134 were the blade's tip).
@@ -72,7 +67,7 @@ static func path_or(rig: CutRig, art: String, weapon: StringName, path: String) 
 	return eq + file if file != "" and RivetStrips.has_file(eq + file) else path
 
 
-## The strip suffix a stage draws ("" = the equipped strip: none, or SETTLE's REST cell).
+## The strip suffix a stage draws ("" = the equipped strip: none, or GUARD's facing cell).
 static func file_of(st: int, left: bool) -> String:
 	match st:
 		Stage.WIND, Stage.REWIND:
@@ -103,7 +98,7 @@ static func stage(rig: CutRig, weapon: StringName) -> int:
 	return STEPS[clampi(int(floorf((t - end) / span * n)), 0, n - 1)]
 
 
-## True when `card` shows the weapon's equipped strip in a lunge's SETTLE stage (drawn octants).
+## True when `card` shows the weapon's equipped strip in a lunge's GUARD stage (drawn octants).
 static func settles(rig: CutRig, card: Sprite2D) -> bool:
 	var weapon: StringName = RivetFrames.weapon_of(rig)
 	if not (enabled and staged) or weapon == &"" or card == null:
@@ -113,20 +108,17 @@ static func settles(rig: CutRig, card: Sprite2D) -> bool:
 		return false
 	if not RivetStrips.has_file(on.trim_suffix(".png") + FILE):  # a lunge with no drawn thrust
 		return false
-	return RivetSwipe.blade_drawn(RivetFrames.oct_of(rig)) and stage(rig, weapon) == Stage.SETTLE
+	return RivetSwipe.blade_drawn(RivetFrames.oct_of(rig)) and stage(rig, weapon) == Stage.GUARD
 
 
-## Poses the equipped strip's REST cell (the blade raised, relaxed) on his ground point, upright.
+## Poses the facing's own guard cell (the rest pose the clip's end shows) on his ground point.
 static func settle(rig: CutRig, card: Sprite2D, s: float, h_px: float) -> void:
-	card.flip_h = false
-	RivetNoFlash.show(rig, card, RivetFrames.Eq.REST)
+	var o: int = RivetFrames.oct_of(rig)
+	card.flip_h = RivetFrames.LEFT[o] == 1
+	RivetNoFlash.show(rig, card, RivetFrames.EQ_OCT[o])
 	card.global_rotation = 0.0
 	card.global_scale = Vector2(s, s) / RivetWalk.res_of(card)
-	var on: String = str(card.get_meta(RivetFrames.ON, ""))
-	var key: String = on.get_base_dir().get_file() + "/" + on.get_file()
-	var w: float = card.texture.get_width() / float(card.hframes) if card.texture != null else 0.0
-	var x: float = REST_BOOTS_X.get(key, w * 0.5)
-	card.global_position = rig.global_position + Vector2((w * 0.5 - x) * card.global_scale.x, 0.0)
+	card.global_position = rig.global_position
 	rig.set_meta(RigCastShadows.CAST_HIP, h_px / RigCastShadows.BODY_IN_HIPS)
 
 
