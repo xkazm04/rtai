@@ -24,6 +24,11 @@ func active() -> bool:
 	return _since >= 0
 
 
+## Where the lock broke (the lost body's spot, m): the redirect streak's start.
+func lost_spot() -> Vector2:
+	return _from
+
+
 func clear() -> void:
 	_since = -1
 	scale = 1.0

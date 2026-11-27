@@ -5,6 +5,9 @@ extends Node2D
 ## following the target, plus KerfView's white lock brackets on it from the arrival's end.
 ## n32 ghost 02: when the lock breaks, the brackets travel to the pick the cut will make
 ## (KerfLockJump) and the beam swings with them; it also stays >= MIN_LINE_M at short range.
+## n32 ghost 10: a relock also draws KerfRedirectMark's streak from the lost body, the beam and
+## brackets (corner L ticks now) hold past the cut until cut + HOLD_TICKS, fading; z band fx
+## (z_band) keeps all of it above bodies, Rivet and the Kerf ghost sprite.
 
 const LINE_ALPHA: float = 0.6
 const START_M: float = 0.3
@@ -18,6 +21,11 @@ var _radius: float = 0.0
 var _k: float = 0.0
 var _locked: bool = false
 var _mark: float = 1.0
+## The streak's start (the lost body, m) and its opacity (0 = no redirect); the whole drawing's
+## opacity (the post-cut fade).
+var _lost: Vector2 = Vector2.ZERO
+var _redirect: float = 0.0
+var _alpha: float = 1.0
 var _jump: KerfLockJump = KerfLockJump.new()
 
 
@@ -31,14 +39,16 @@ func show_for(ghost: GhostDeploy, age: int) -> void:
 	_k = 0.0
 	_mark = 1.0
 	_locked = false
+	_redirect = 0.0
+	_alpha = 1.0
 	if ghost.form == KerfStage.GHOST and row != null and row.drops() and foe != null:
 		if ghost.dump.pending():
 			_wind_up(ghost, age, row, foe, stage)
 		elif stage != null:
-			_after_cut(ghost, age - row.charge_ticks, stage)
+			_after_cut(ghost, age, row.charge_ticks, stage)
 	else:
 		_jump.clear()
-	visible = _k > 0.0 or (_locked and _mark > 0.0)
+	visible = _k > 0.0 or (_locked and _mark > 0.0) or _redirect > 0.0
 	queue_redraw()
 
 
@@ -56,26 +66,35 @@ func _wind_up(
 		_jump.clear()
 		return
 	_jump.begin(stage.tick, foe.pos, foe.radius_m)
-	_step(stage.tick, _preview(stage, ghost, row))
+	var pick: Fighter = _preview(stage, ghost, row)
+	_step(stage.tick, pick)
+	_lost = _jump.lost_spot()
+	_redirect = 1.0 if pick != null else 0.0
 	_to = _jump.center
 	_radius = _jump.radius
 	_k *= _jump.scale
 
 
-## The relock found on the cut tick: the same travel, from the lost body.
-func _after_cut(ghost: GhostDeploy, struck: int, stage: CollectCallStage) -> void:
+## The relock found on the cut tick: the same travel, from the lost body; the beam keeps
+## swinging from Kerf's wind-up spot and everything holds until cut + HOLD_TICKS, fading.
+func _after_cut(ghost: GhostDeploy, age: int, charge: int, stage: CollectCallStage) -> void:
 	var lock: KerfDrop = ghost.dump.kerf
-	if struck < 0 or struck > KerfLockJump.TRAVEL_TICKS + KerfLockJump.FLASH_TICKS:
+	var struck: int = age - charge
+	if struck < 0 or not KerfRedirectMark.live(struck):
 		_jump.clear()
 		return
 	if not lock.relocked or lock.lost == null or lock.target == null:
 		return
 	_jump.begin(stage.tick - struck, lock.lost.pos, lock.lost.radius_m)
 	_step(stage.tick, lock.target)
-	_from = ghost.spot
+	_from = KerfDropBeats.at(ghost, age, -1)
 	_to = _jump.center
 	_radius = _jump.radius
 	_locked = true
+	_lost = _jump.lost_spot()
+	_alpha = KerfRedirectMark.fade(struck)
+	_redirect = _alpha
+	_k = after_cut_k(struck)
 
 
 func _step(tick: int, pick: Fighter) -> void:
@@ -93,6 +112,17 @@ func _preview(stage: CollectCallStage, ghost: GhostDeploy, row: GhostAttacks.Dep
 		return null
 	var lock: KerfDrop = ghost.dump.kerf
 	return GhostDeploySpot.kerf_target(stage, lock.aim_spot, lock.aim, ghost.strike.attacks)
+
+
+## The beam's grown share `struck` ticks after a relock's cut: full (it swings, never vanishes
+## at the cut) while the redirect lives.
+static func after_cut_k(struck: int) -> float:
+	return 1.0 if struck >= 0 and KerfRedirectMark.live(struck) else 0.0
+
+
+## The z band the line, brackets and redirect draw on: fx, above every body and the ghost.
+static func z_band() -> int:
+	return RenderLayers.z(&"fx")
 
 
 ## Mirror of KerfDrop._broken (the cut tick's own test; private there).
@@ -124,14 +154,10 @@ func _draw() -> void:
 		if s.y > s.x:
 			var a_px: Vector2 = (_from + dir * s.x) * ppm
 			var b_px: Vector2 = (_from + dir * lerpf(s.x, s.y, _k)) * ppm
-			draw_line(a_px, b_px, Color(KerfView.INK, 0.5), 4.0, true)
-			draw_line(a_px, b_px, Color(KerfView.TEAL, LINE_ALPHA), 2.0, true)
+			draw_line(a_px, b_px, Color(KerfView.INK, 0.5 * _alpha), 4.0, true)
+			draw_line(a_px, b_px, Color(KerfView.TEAL, LINE_ALPHA * _alpha), 2.0, true)
+	KerfRedirectMark.draw_streak(self, _lost, _to, _redirect)
 	if not _locked or _mark <= 0.0:
 		return
-	var c: Vector2 = _to * ppm
-	var r: float = (_radius + KerfView.SIGHT_LOCK_M) * ppm * _mark
-	var at: float = dir.rotated(deg_to_rad(KerfView.CUT_DEG)).angle()
-	for side: float in [at, at + PI]:  # the lock: two brackets at the cut line's ends
-		var arc: Vector2 = Vector2(side - KerfView.SIGHT_ARC, side + KerfView.SIGHT_ARC)
-		draw_arc(c, r, arc.x, arc.y, 8, Color(KerfView.INK, 0.6), 4.0, true)
-		draw_arc(c, r, arc.x, arc.y, 8, Color(KerfView.WHITE, 1.0), 1.8, true)
+	var half: float = (_radius + KerfView.SIGHT_LOCK_M) * ppm * _mark
+	KerfRedirectMark.draw_brackets(self, _to * ppm, half, dir.angle(), _alpha)
