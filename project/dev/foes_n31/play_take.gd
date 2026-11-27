@@ -25,6 +25,7 @@ const KNOWN: PackedStringArray = [
 	"--foe-fire",
 	"--foe-sig",
 	"--stalk",
+	"--dodge",
 	"--foe-cover"
 ]
 const FRAME: Vector2i = Vector2i(1920, 1080)
@@ -44,6 +45,7 @@ var _alive_peak: int = 0
 var _fired_ids: Dictionary[int, bool] = {}
 var _per_s: Array[Dictionary] = []
 var _stalk: bool = false
+var _dodge: bool = false
 var _track: StalkTrack = StalkTrack.new()
 
 
@@ -61,6 +63,7 @@ func _invalid_arg(args: ArenaArgs) -> String:
 	_frames_out = args.text("--frames-out")
 	_follow = StringName(args.text("--follow"))
 	_stalk = args.has("--stalk")
+	_dodge = args.has("--dodge")
 	camera_ppm = args.text("--zoom-ppm", "32").to_float()
 	return super._invalid_arg(rest)
 
@@ -136,6 +139,8 @@ func _observe() -> void:
 
 
 func _bot() -> GauntletPilot:
+	if _dodge:
+		return DodgePilot.new()
 	return StalkPilot.new() if _stalk else super._bot()
 
 
@@ -148,6 +153,8 @@ func _aim() -> void:
 	view.focus = foe.pos if foe != null else Vector2.INF
 	if pilot is StalkPilot:
 		(pilot as StalkPilot).target = view.focus
+	elif pilot is DodgePilot:
+		(pilot as DodgePilot).feed(session.stage.arena, foe)
 
 
 func _on_drawn() -> void:

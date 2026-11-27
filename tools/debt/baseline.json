@@ -264,7 +264,8 @@
         "2026-11-27: n33 foes tell_stills probe (dev_loc 48316 -> 48604)",
         "2026-11-27: n33 foes cop S/N film (dev_loc 48604 -> 48612)",
         "2026-11-27: cast_sn_film for n33 foes (dev_loc 48612 -> 48631)",
-        "2026-11-27: cast_sn_film for n33 foes (dev_loc 48631 -> 48632)"
+        "2026-11-27: cast_sn_film for n33 foes (dev_loc 48631 -> 48632)",
+        "2026-11-27: n33 foes dodge pilot (dev_loc 48632 -> 48686)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -276,9 +277,9 @@
         "project/dev/cast": 4223,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/foes_n31": 1234,
+        "project/dev/foes_n31": 1241,
         "project/dev/foes_n32": 217,
-        "project/dev/foes_n33": 839,
+        "project/dev/foes_n33": 886,
         "project/dev/frames": 1087,
         "project/dev/gauntlet": 2605,
         "project/dev/ghost-forms": 1939,
@@ -315,7 +316,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 48632
+      "total": 48686
     },
     "direct_cmdline_reads": {
       "accepted": [

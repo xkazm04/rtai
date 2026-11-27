@@ -22,6 +22,6 @@ static func valid(flag: String, s: String) -> bool:
 			ok = s in ["legacy", "sticky"]
 		"--foe-fire":
 			ok = s in ["hot"]
-		"--stalk":
+		"--stalk", "--dodge":
 			ok = s.is_empty()
 	return ok
