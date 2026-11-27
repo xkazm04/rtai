@@ -1,0 +1,52 @@
+# n32-g09a: S/N cop walk drop-in, glide off for them - probe bars (NOT shipped)
+
+Verdict: **head-travel bar missed, part (a) not committed product-side.** The redrawn sheet locks a
+planted boot (sole slide 0.0 px per steady stance), but the head under the foot lock travels
+4.7 px (S) / 4.3 px (N) against the bar of the glide + 1 px (glide 1.7 / 0.9 px steady, 2.0 / 2.8 px
+on the n31 metric, so the bar is <= 3.0 / 3.8, at most 3.9 px). Per the director: commit only what
+passes; nothing product-side passes on its own (the sheet without the gate glides a stepping
+drawing, unmeasured), so the working tree was restored to the shipped files and part (a) is parked
+as a patch for g09b: `build/n32/g09/part_a/part_a.patch` (git-ignored, this worktree) + the sheet
+(`gtai-art/ground-n32/walk/cop_patrol_planted8_armed_walk_p70_candidate.png`, SHA-256 `c95fd0da...`).
+
+## What part (a) was
+- Sheet: the g07 candidate dropped in as `project/features/characters/art/view/p70/cop_patrol_planted8_armed_walk.png` (S col 0, N col 4 redrawn; 1-3 shipped). `tools/dev/run.mjs` re-imported it before the after probe.
+- `tools/art/cast_patrol_soles.py`, walk p70 `WINDOWS`: col 0 and col 4 now take the **support** boot of each stance, not the lowest one (with the step drawn, the swing boot is lower than the planted one in S drawings 3-4 and 7-8, and N's toe-off boot is lowest in drawings 1-2 and 5-6). S: rows 0-3 `(5x,100)` right boot, rows 4-7 `(0,4x)` left boot; N: rows 0-3 `(12..14, 44..46)` left, rows 4-7 `(56..59, 87..89)` right (pixel windows x 122-175 / 60-117 for S, 90-116 / 125-150 for N, converted per cell). Read support soles (cell px, x, y): S 254.5 -> 231.5 -> 211.5 -> 201.5 both stances (matches g07 hip-split); N 180.5 -> 191.5 -> 214.5 -> 227.5 and 180.5 -> 197.5 -> 216.5 -> 234.5. The S contact boot at y 255 and N's stance centre at 210 are inside the windows (whole-height windows; only x is limited).
+- Same script: the S/N body point stands 30 % from the cap top to the foot line (224), not 30 % of the alpha height: the stepping drawings' lowest boot moves 30 cell px a stance, which moved `body_point` 6-8 texels between drawings (torso marks -110.5 .. -118.5 for S) and put a 2-3 px jerk into the lock's torso lerp. With it the torso travels 2.8 px (S) / 2.4 px (N) relative to the sim point. `WALK55`, `RUN*`, `WALK_M` regenerate unchanged (p55 and col 2 untouched).
+- `street_patrol_pose.gd`: `const STEP_COLUMNS: Array[int] = [SIDE_COLUMN, 0, 4]`, `glides()` = `glide_no_step and not flight and column not in STEP_COLUMNS`; `[SIDE_COLUMN]` = the old glide on S/N. Unit tests not touched (not reached: the bar failed first).
+
+## Probe (32 px/m, 3.2 m/s, 6 stances, `foe_place_probe.gd --share=1|0 --stances=6`, patrol p70 walk)
+Stats `build/n32/g09/stats2.py <jsonl> <skip>`: head = head-y minus sim-y range, head x range,
+planted sole to disc max, sole slide per stance (max spread of the registered sole inside a stance).
+"skip 1" is the n31 metric (`build/n31/n31-13/stats.py`: it keeps stance 2, where the landing ease
+ramps 0 -> 11.3 px in 6 ticks, so every lock row reads ~9.4 px slide and +8-9 px head from that ramp,
+not from the drawing); "skip 2" = steady state.
+
+| column | before glide (shipped, share 1) | before lock (share 0) | after lock (gate, new sheet + windows + cap body point) | bar (after lock) |
+|---|---|---|---|---|
+| S slide / stance, steady | 22.1 px | 0.0 px | **0.0 px** | <= 4: PASS |
+| N slide / stance, steady | 22.1 px | 0.0 px | **0.0 px** | <= 4: PASS |
+| S head travel, steady (skip 2) | 1.7 px | 9.4 px | **4.7 px** | <= 2.7 (glide + 1): FAIL |
+| N head travel, steady (skip 2) | 0.9 px | 16.6 px | **4.3 px** | <= 1.9: FAIL |
+| S head travel, n31 metric (skip 1) | 2.0 px | 12.4 px | 13.5 px (ease ramp) | <= 3.0: FAIL |
+| N head travel, n31 metric (skip 1) | 2.8 px | 19.2 px | 12.7 px (ease ramp) | <= 3.8: FAIL |
+| S head x range | 17.1 px | 17.1 px | 1.7 px | - |
+| N head x range | 5.9 px | 5.7 px | 0.9 px | - |
+| S planted sole to disc, max | 5.2 px | 12.2 px | 21.4 px | - |
+| N planted sole to disc, max | 2.9 px (2.3 steady) | 11.6 px | 25.4 px | - |
+| SE / NE (glide kept) head, slide | 1.5 / 24.4, 2.1 / 23.7 | 10.1 / 9.3, 13.3 / 9.3 | unchanged (bit-identical rows) | - |
+| E side (lock) head, slide | 0.6 / 9.8 | same | unchanged | - |
+
+A first after run with the stock body point (torso marks from 30 % of the alpha height) read S 5.3 / N 6.7 px
+steady head; the cap body point took it to 4.7 / 4.3. Raw: `build/n32/g09/{before,after,after2}_s{1,0}.jsonl`.
+
+## Cause of the miss
+- The slide bar is met by construction: the lock pins the measured support boot and the new drawings plant it (stance sole spacing 22.5-22.6 px = the stance length; boot x alternates +-5 px).
+- The head under the lock is a held drawing: each of the 4 drawings of a stance is held ~3.3 ticks while the sim point moves 5.6 px; the knot lerp/shear (`pose()` roll, MAX_STRETCH 0.12) carries the torso through it (torso 2.4-2.8 px), but the head sits ~1.4x the torso height above the sole and adds the drawn head bob and the uneven drawn steps (S support steps 23 / 20 / 10 cell px against 17.8 even: the third interval is 2.5 px short at 32 px/m; N 8 / 25 / 15 and 17 / 19 / 21). Per tick S head-at runs -46.9 .. -42.2 with a 2-3 px step at drawings 2 -> 3 and 6 -> 7 (the short interval).
+- The glide cannot show that error (it follows the sim point and skates the boot instead), so "glide + 1 px" asks the lock to be nearly as smooth as a skate. Levers not tried (time): an even S third interval in the art (g07 named it), a lower S/N blend (`glide_share` per column, e.g. 0.25, trading <= ~1-2 px of skate for head smoothness), or relaxing the bar to the torso (2.4-2.8 px, which passes).
+
+## Planted sole to disc (not a bar here, for g09b)
+Under the lock the planted boot sits up to 21.4 (S) / 25.4 px (N) from the disc: the new registration puts the S contact boot 30.5 cell px (9.7 px) below the foot line and N's stance start 43.5 cell px (13.8 px) above it, on top of the half-stance landing (11.3 px). The shipped lock read 12.2 / 11.6.
+
+## Not done (g09b or a director call)
+Unit tests / `run_unit --changed`, the gate commit, the delivered-frame take and crops, masters, decisions line, mutate. Nothing product-side changed in the tree; the `.import` is untouched.
