@@ -130,3 +130,5 @@ waves 1-4: 167 walks, 4580 walk-ticks, 672 bucket ticks (clear line, in range, c
 | end_near | 2 | 72 | 9 | 1.3 | 1.3 | 4.9 | 2 | 0 | 4.6 |
 | end_panic | 1 | 12 | 0 | 0.0 | 0.3 | 2.3 | 0 | 1 | 12.3 |
 
+
+Mutate (`node tools/mutate/mutate.mjs --file=project/features/combat/squad/squad_cover_hold.gd --max=20 --lines=16,61-62 --tests=test_squad_cover_hold`, at f95f3339f): score 100.0 % = killed 7 / (killed 7 + survived 0), 486 s. Tests: `run_unit.mjs --select=test_squad_cover_hold,test_arena_squad,test_foe_squad_map,test_squad_budget,test_squad_burst` 36 passed, 0 failed; `node tools/lint/lint.mjs` all 19 checks pass.
