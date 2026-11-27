@@ -19,6 +19,8 @@ static func front_plate(squad: ArenaSquad, arch: EnemyRoster.Archetype) -> bool:
 
 
 static func make(arch: EnemyRoster.Archetype, fighter: Fighter = null) -> FoeSig:
+	if arch.sig != null and arch.sig.kind == &"wall":
+		return FoeSigWall.new()
 	if arch.sig != null and arch.sig.kind == &"pair":
 		return FoeSigPair.new()
 	if arch.sig != null and arch.sig.kind == &"peek" and fighter != null:
