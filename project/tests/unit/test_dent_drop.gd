@@ -171,3 +171,21 @@ func test_lane_shove_is_the_before() -> void:
 	var knock: float = ghost.strike.attacks.num(&"dent", &"jab_knock_m")
 	assert_almost_eq(foe.pos, Vector2(4.0 + knock, 0.0), Vector2(0.05, 0.05), "along the lane")
 	assert_eq(squad.mind_for(foe).stun_until, 0, "no stagger")
+
+
+func test_reaches_needs_a_live_exposed_foe() -> void:
+	var from: Vector2 = Vector2.ZERO
+	var to: Vector2 = Vector2(10, 0)
+	var foe: Fighter = _spawn(Vector2(5, 0))
+	assert_true(DentLane.reaches(foe, from, to, 1.0, false))
+	foe.exposed = false
+	assert_false(DentLane.reaches(foe, from, to, 1.0, false), "a hidden live foe is not hit")
+	foe.exposed = true
+	foe.hp = 0.0
+	assert_false(DentLane.reaches(foe, from, to, 1.0, false), "a dead exposed foe is not hit")
+
+
+func test_a_body_on_the_line_in_the_open_goes_left_of_the_aim() -> void:
+	var foe: Fighter = _spawn(Vector2(5, 0))
+	var dir: Vector2 = DentLane.side_dir(stage, foe, Vector2.ZERO, Vector2(10, 0), row.shove_m)
+	assert_almost_eq(dir, Vector2.RIGHT.orthogonal(), Vector2(0.001, 0.001), "no wall: left")
