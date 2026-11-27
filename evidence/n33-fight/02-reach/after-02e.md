@@ -36,7 +36,7 @@ so the 135/225 excess is not in the swoosh's radius either. Next: split with the
 held view's left-diagonal pixels, or the mask clip window at those facings).
 
 ## The 135/225 excess, split with the tool's own mask (02e-b)
-`build/n33/02e/layer_split.mjs` reads the raw frames through blade_volume's own `read()` (clean mask + body cut,
+`evidence/n33-fight/02-reach/layer_split.mjs` reads the raw frames through blade_volume's own `read()` (clean mask + body cut,
 the mask `reach_rig_p95` is taken on) and splits each cut tick's mask by `cleanMask`'s layers: `layer`
 (k vs k_nw: the held view + the swoosh band) and the rest (the drawn strip cell). On label n33-02e-a:
 
@@ -65,7 +65,7 @@ much (k4 is in the tool's cut_ks 4..10, so the metric counts it).
   the "paper flag"); a fixed metre width (a short reach got a blob). Consequence: on the katana the drawn
   reach is now the drawn blade + 0.1 m, not hit reach + body (see the table). Re-check trigger: the owner
   wants the band to show the hit reach again, or a tip table lands for another weapon.
-- Area per look tile at 64 px/m (`build/n33/02e/area.py`: pixels where k differs from k_nw by > 30 =
+- Area per look tile at 64 px/m (`evidence/n33-fight/02-reach/area.py`: pixels where k differs from k_nw by > 30 =
   held view + band; raw labels n33-02d-look vs n33-02e-look, code as committed with this file):
 
 | tile | 02d px | 02e px | share (bar <= 45 %) | band max past the figure's farthest pixel (crude, m) |
@@ -89,3 +89,47 @@ much (k4 is in the tool's cut_ks 4..10, so the metric counts it).
 A player now sees a thin bright sliver leave the katana's tip and curve back along the way the blade
 came, fading out behind it, in every tile (at 90 only a short flick off the downward blade's point): a cut
 mark, no pale fan or blob.
+
+## Goal 5: five-weapon table (label n33-02e, code `0623c39af`, `reach_rig_p95`, 64 px/m)
+`blade_volume.mjs --facings=0,45,90,135,180,225,270,315 --weapons=katana,electro_baton,plasma_sword,chainsaw,hands
+--label=n33-02e`, then `reach_table.mjs --labels=n33-02e`:
+
+| weapon | 0 | 45 | 90 | 135 | 180 | 225 | 270 | 315 | hit reach_m | min | max | spread | within +-10 % |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| katana | 3.17 | 2.19 | 2.44 | 2.98 | 3.41 | 2.99 | 2.73 | 1.86 | 2.25 (+0.45 = 2.70) | 1.86 | 3.41 | 83 % | 2/8 |
+| electro_baton | 2.32 | 1.89 | 1.68 | 2.68 | 3.00 | 3.08 | 2.51 | 1.76 | 2.2 (+0.45 = 2.65) | 1.68 | 3.08 | 83 % | 2/8 |
+| plasma_sword | 2.72 | 2.94 | 1.89 | 3.02 | 3.02 | 3.09 | 2.90 | 2.58 | 2.2 (+0.45 = 2.65) | 1.89 | 3.09 | 63 % | 3/8 |
+| chainsaw | 2.11 | 2.15 | 1.73 | 2.23 | 2.23 | 2.25 | 2.13 | 2.11 | 1.65 (+0.45 = 2.10) | 1.73 | 2.25 | 30 % | 7/8 |
+| hands | 1.85 | 1.84 | 1.84 | 2.36 | 2.17 | 2.29 | 2.58 | 1.97 | 1.4 (+0.45 = 1.85) | 1.84 | 2.58 | 40 % | 4/8 |
+
+02d for comparison: katana 6/8, baton 7/8, plasma 8/8, chainsaw 8/8, hands 4/8.
+
+Verdict: the reach bar (+-10 % of hit reach + body) and the crescent bars cannot both hold with today's art.
+02d met the reach bar because its band's outer edge sat AT hit reach + body in every facing and its
+thousands of band pixels set the p95. The thin crescent has a few hundred pixels and sits on the drawn
+blade, so the p95 now follows the drawn figure (layer split, `evidence/n33-fight/02-reach/layer_split.mjs` on n33-02e):
+- katana 0 (3.17) and 180 (3.41): the drawn thrust cells' tips lie about 3.1-3.3 m off his ground point
+  (the band, 0.1 m past the tip, is the farthest layer: band p95 3.21 / 3.44, cell bulk 2.75 / 2.49):
+  the thrust art itself is longer than hit reach + body. 135/225 unchanged (2.98/2.99: the left
+  wind-up cell, above). 45 (2.19), 90 (2.44), 315 (1.86): the drawn blade is shorter than the reach, and the
+  band now stays on it (that is the director's look bar: no band past a short blade).
+- electro_baton / plasma_sword (no tip table: the band stays at hit reach + body but now thin): fewer band
+  pixels, so the p95 swings with the baked cell (baton 90: 1.68 at k1, the cell alone; baton 225: 3.08,
+  band 3.10 and cell 3.02 both long). chainsaw 7/8 (90: 1.73), hands 4/8 as in 02d.
+NEXT: either the art matches the hit (katana thrust cells about 0.4-0.7 m shorter at 0/180, the left
+wind-up cell 0.3 m shorter, the 45/90/315 strike cells' blades longer), or the reach metric measures the
+blade tip path rather than a mask p95 that the band's pixel count dominates. Goal 4 (tip tables for
+chainsaw, electro_baton, plasma_sword) not done: next.
+
+## Goal 6: tests and mutate (02e-b)
+- `run_unit --select=test_rivet_swipe_reach,test_rivet_swipe_frame,test_melee_sweep,test_plasma_wide`:
+  39 passed, 0 failed. New: the crescent's taper, width caps, trailing point and lead on the tip
+  (test_rivet_swipe_reach), `test_rivet_swipe_frame.gd` (a stub CharacterRigs + StagePilot drive
+  `_process`: angles kept per cutting frame, the drawn tip read, trail length, linger then clear, z by
+  octant; the pure unwrap/fade/alpha/side/hit helpers). Lint 19/19 on the tree before the commit.
+- `mutate.mjs --file=project/features/player/rivet_swipe_view.gd --max=20 --tests=<the four>` on `0623c39af`:
+  **8/20 = 40 %** (02d: 5/19), below the 50 % bar. Every `_process` mutant in the sample is now killed (68,
+  75, 90, 92, 93, 94; 02d's 79-97 survivors are pinned); the 12 survivors are `_draw` (102, 108, 117, 120,
+  126, 128: the trail, radius, alpha and ink-edge lines, which run only in a draw notification), the
+  `TAIL_A` literal (44), `_drawn_tip`'s subtraction (84) and `_sweep`'s arc fallback (176). NEXT: move
+  `_draw`'s polygon and colour arrays into a pure `RivetSwipeTip` builder a unit test can read, then re-run.
