@@ -67,3 +67,21 @@ art, `JOURNAL.md`, `REPORT.md`, `docs/decisions.md`. Any other path: stop and re
 
 Report: files, commits, commands and results, the per-kind headline (one line per kind), clip count,
 what you could not do and why. Then END.
+
+## Launch notes (director, session 3)
+
+- Other builders run beside you: Astra a4 edits `project/features/combat/squad/**`, `enemies.json`, schema,
+  `launch_args.gd` and commits; sub-agent b8 runs the base sweep through `kinds.mjs --rev=...` (it holds the lane
+  lock `build/n33/godot.lock` most of the time). Never touch their files.
+- **Godot: every Godot run of yours goes through the lane lock**: runs through `kinds.mjs` (it takes the lock),
+  the parse check through `node tools/gauntlet/kinds.mjs --check` (devCheck, under the lock; add your new .gd to
+  its `PROBE_RES` list). Do not run `run_unit.mjs` or a bare `check.mjs`: the lane is at its two-Godot limit.
+  Waiting for the lock is normal (b8 is ~140 s a seed); start your measurement run (step 3) as soon as the code is
+  committed and let it queue.
+- Put the mix override in a NEW file (`project/dev/foes_n33/kind_mix.gd` + `.uid`) with at most a few lines
+  changed in `kind_probe.gd`; `kinds.mjs` must still copy it into a `--rev` tree (its copy filter takes `kind_*`).
+- Step 3: run on the live tree (no `--rev`), 10 seeds; `--waves=3`. If the per-kind sweep (12 kinds x 10 seeds)
+  cannot finish by your hard stop, cut to `--seeds=5`, say so, and commit what finished.
+- Tool-tests in the pre-commit hook may fail on `tools/merge/morning_run.break.test.mjs:134` (a timing test,
+  not ours, fails under load). If that is the ONLY failure twice, commit the `project/dev` + `evidence` paths
+  alone and leave the `tools/gauntlet` files staged; report it.
