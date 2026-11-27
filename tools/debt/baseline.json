@@ -249,7 +249,8 @@
         "2026-11-26: ghost_n31_refusal probe for n31 ghost (dev_loc 41447 -> 41526)",
         "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (dev_loc 45851 -> 45864)",
         "2026-11-27: dev/melee_n32 round probe for n32 melee item 1 (dev_loc 45864 -> 45995)",
-        "2026-11-27: --plasma-wide for n32 melee; plasma_group probe for n32 melee (dev_loc 45995 -> 46158)"
+        "2026-11-27: --plasma-wide for n32 melee; plasma_group probe for n32 melee (dev_loc 45995 -> 46158)",
+        "2026-11-27: dev_loc +3: --plasma-wide in two dev probes KNOWN_FLAGS for n32 melee (dev_loc 46158 -> 46160)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -274,7 +275,7 @@
         "project/dev/held": 103,
         "project/dev/human_react": 412,
         "project/dev/melee_n31": 1869,
-        "project/dev/melee_n32": 294,
+        "project/dev/melee_n32": 296,
         "project/dev/moves": 1041,
         "project/dev/noir": 1216,
         "project/dev/perf": 160,
@@ -296,7 +297,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 46158
+      "total": 46160
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -443,7 +444,6 @@
         "project/features/characters/rig_input.gd": 1,
         "project/features/characters/rig_off_claw.gd": 1,
         "project/features/characters/rig_throw.gd": 2,
-        "project/features/characters/rivet_swipe.gd": 1,
         "project/features/combat/hit_feel/hit_feel.gd": 2,
         "project/features/combat/kills/kill_hole_fx.gd": 1,
         "project/features/combat/react/react_link.gd": 1,
@@ -481,7 +481,7 @@
         "project/tests/run_scenarios.gd": 1,
         "project/tests/unit/test_launch_args.gd": 1
       },
-      "total": 173
+      "total": 172
     },
     "files_near_cap": {
       "accepted": [

@@ -12,9 +12,6 @@ const BLADE_DRAWN: PackedByteArray = [1, 0, 1, 0, 1, 0, 0, 0]
 const PLASMA: StringName = &"plasma_sword"
 
 static var enabled: bool = true
-## n32 melee 02b (`--plasma-wide`, off): the plasma sword draws the swing crescent over its
-## strike cell and its hit clamps to `sweep_arc_wide_deg` (the crescent's range).
-static var plasma_wide: bool = OS.get_cmdline_user_args().has("--plasma-wide")
 
 
 static func claw_drawn(o: int) -> bool:
@@ -39,7 +36,7 @@ static func needs_arc(rig: CutRig, o: int) -> bool:
 	if not enabled or not RivetFrames.drawn(rig) or rig.clips.strike_t < 0.0:
 		return false
 	var weapon: StringName = RivetFrames.weapon_of(rig)
-	if plasma_wide and weapon == PLASMA:
+	if MeleeHit.plasma_wide and weapon == PLASMA:
 		return true
 	if weapon == &"":
 		return RivetStrike.shows(rig.head_card) or not claw_drawn(o)

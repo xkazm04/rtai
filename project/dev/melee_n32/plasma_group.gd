@@ -5,7 +5,9 @@ extends ArenaGame
 ## (and writes --result). With --melee-sweep the drawn sweep's sector, without it the old cone.
 ## Headless. Dummies as in sweep_clip: pinned, gun cold, unkillable.
 
-const KNOWN_FLAGS: PackedStringArray = ["--swings", "--melee-sweep", "--result", "--blade"]
+const KNOWN_FLAGS: PackedStringArray = [
+	"--swings", "--melee-sweep", "--plasma-wide", "--result", "--blade"
+]
 const DUMMY: StringName = &"patrol_cop"
 const FROM: Vector2 = Vector2(-24, 26)
 const DEGS: Array[float] = [-80.0, -27.0, 27.0, 80.0]

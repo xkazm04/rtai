@@ -50,7 +50,7 @@ func _process(_frame: float) -> void:
 	var on: bool = RivetSwipe.needs_arc(rig, o)
 	if on:
 		var w: StringName = RivetFrames.weapon_of(rig)
-		_plasma = RivetSwipe.plasma_wide and w == RivetSwipe.PLASMA
+		_plasma = MeleeHit.plasma_wide and w == RivetSwipe.PLASMA
 	on = on and MeleeSwing.cutting(rig.clips.strike_t, rig.clips.strike_ph)
 	z_index = rig.plan.head_z - 1 - _z_over_rigs() if o >= 5 else 0
 	_root = to_local(rig.global_position + ShotLift.up_m() * SimConst.PX_PER_M)

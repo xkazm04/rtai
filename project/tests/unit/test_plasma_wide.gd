@@ -7,7 +7,7 @@ var _was_sweep: bool = MeleeHit.sweep
 
 
 func after_each() -> void:
-	RivetSwipe.plasma_wide = false
+	MeleeHit.plasma_wide = false
 	MeleeHit.sweep = _was_sweep
 
 
@@ -26,7 +26,7 @@ func _rig(weapon: StringName) -> CutRig:
 
 
 func _arc(wide: bool) -> Vector2:
-	RivetSwipe.plasma_wide = wide
+	MeleeHit.plasma_wide = wide
 	MeleeHit.sweep = true
 	return MeleeTable.weapon(&"plasma_sword").hits[0].sweep_arc
 
@@ -48,11 +48,11 @@ func test_flag_on_uses_the_wide_range_and_covers_a_dummy_at_80() -> void:
 
 
 func test_flag_on_needs_arc_for_plasma_only() -> void:
-	RivetSwipe.plasma_wide = true
+	MeleeHit.plasma_wide = true
 	for o: int in [0, 2, 4]:
 		assert_true(RivetSwipe.needs_arc(_rig(&"plasma_sword"), o), "plasma %d" % o)
 		for w: StringName in [&"katana", &"chainsaw", &"electro_baton"]:
-			RivetSwipe.plasma_wide = false
+			MeleeHit.plasma_wide = false
 			var off: bool = RivetSwipe.needs_arc(_rig(w), o)
-			RivetSwipe.plasma_wide = true
+			MeleeHit.plasma_wide = true
 			assert_eq(RivetSwipe.needs_arc(_rig(w), o), off, "%s %d" % [w, o])

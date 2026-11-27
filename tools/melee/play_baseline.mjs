@@ -4,6 +4,7 @@
 // then per-weapon totals: swings, hits, kills, kills per swing, damage taken, deaths, wave reached.
 //   node tools/melee/play_baseline.mjs [--label=before] [--seeds=5] [--waves=4] [--weapons=a,b]
 //     [--out=evidence/n31-melee/01-baseline] [--from=<dir of run jsons>]   (--from only aggregates)
+//     [--plasma-wide]   (n32 melee 02c: every run also gets --plasma-wide)
 //     [--sweep]   (n31 melee 02: every run with --melee-sweep, the hit follows the drawn blade; without it
 //                 every run gets --melee-sweep=off, the before: the game default is on since 02p3)
 // Takes the lane Godot lock (build/n31/godot.lock) around every run.
@@ -18,9 +19,10 @@ const sum = (rows, key) => rows.reduce((t, r) => t + (r[key] ?? 0), 0);
 const ratio = (a, b) => (b > 0 ? Number((a / b).toFixed(3)) : null);
 
 export function parseArgs(argv) {
-  const o = { label: 'before', seeds: 5, waves: 4, weapons: WEAPONS, out: 'evidence/n31-melee/01-baseline', from: null, sweep: false };
+  const o = { label: 'before', seeds: 5, waves: 4, weapons: WEAPONS, out: 'evidence/n31-melee/01-baseline', from: null, sweep: false, plasmaWide: false };
   for (const a of argv) {
     if (a === '--sweep') { o.sweep = true; continue; }
+    if (a === '--plasma-wide') { o.plasmaWide = true; continue; }
     const m = /^--([\w-]+)=(.*)$/.exec(a);
     if (!m) throw new Error('bad argument ' + a);
     const [, k, v] = m;
@@ -84,15 +86,15 @@ function takeLock(tag) {
   }
 }
 
-export function runArgs(weapon, seed, waves, file, sweep = false) {
+export function runArgs(weapon, seed, waves, file, sweep = false, plasmaWide = false) {
   return ['tools/dev/run.mjs', 'play_baseline', `--weapon=${weapon}`, `--seed=${seed}`, `--waves=${waves}`,
-    `--result=${file}`, sweep ? '--melee-sweep' : '--melee-sweep=off'];
+    `--result=${file}`, sweep ? '--melee-sweep' : '--melee-sweep=off', ...(plasmaWide ? ['--plasma-wide'] : [])];
 }
 
-function runOne(weapon, seed, waves, file, sweep) {
+function runOne(weapon, seed, waves, file, sweep, plasmaWide) {
   takeLock(sweep ? '02p2' : '01b');
   try {
-    const r = spawnSync('node', runArgs(weapon, seed, waves, file, sweep), { cwd: ROOT, encoding: 'utf8' });
+    const r = spawnSync('node', runArgs(weapon, seed, waves, file, sweep, plasmaWide), { cwd: ROOT, encoding: 'utf8' });
     return r.stdout.trim().split('\n').at(-1);
   } finally { rmSync(LOCK, { force: true }); }
 }
@@ -107,7 +109,7 @@ export function main(argv) {
     for (const w of o.weapons) for (let s = 1; s <= o.seeds; s++) {
       const file = join(runs, `${w}-${s}.json`);
       rmSync(file, { force: true });
-      log.push(`${w} seed ${s}: ${runOne(w, s, o.waves, file, o.sweep)}`);
+      log.push(`${w} seed ${s}: ${runOne(w, s, o.waves, file, o.sweep, o.plasmaWide)}`);
       console.log(log.at(-1));
     }
   }
