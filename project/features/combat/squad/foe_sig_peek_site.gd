@@ -12,9 +12,23 @@ func _init(box: Rect2, hide: Vector2) -> void:
 	hide_spot = hide
 
 
-func sides(id: int, clearance: float) -> PackedVector2Array:
-	var side: Vector2 = cover_box.get_center().direction_to(hide_spot).orthogonal()
-	var offset: Vector2 = side * (cover_box.size.dot(side.abs()) * 0.5 + clearance)
-	if id % 2 != 0:
-		offset = -offset
-	return PackedVector2Array([hide_spot + offset, hide_spot - offset])
+func sides(id: int, clearance: float, rivet: Vector2) -> PackedVector2Array:
+	var center: Vector2 = cover_box.get_center()
+	var corners: Array[Vector2] = [
+		cover_box.position,
+		Vector2(cover_box.end.x, cover_box.position.y),
+		cover_box.end,
+		Vector2(cover_box.position.x, cover_box.end.y)
+	]
+	corners.sort_custom(
+		func(a: Vector2, b: Vector2) -> bool:
+			var da: float = a.distance_squared_to(rivet)
+			var db: float = b.distance_squared_to(rivet)
+			return a < b if da == db else da < db
+	)
+	var points: PackedVector2Array = PackedVector2Array()
+	for i: int in 2:
+		var corner: Vector2 = corners[(id + i) % 2]
+		@warning_ignore("return_value_discarded")
+		points.append(corner + center.direction_to(corner) * clearance)
+	return points

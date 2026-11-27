@@ -2,7 +2,8 @@ class_name FoeSigPeek
 extends FoeSig
 ## A patrol cop waits behind a box, then exposes its pistol for one complete burst.
 
-const ARRIVED_M: float = 0.3
+const ARRIVED_M: float = 0.6
+const FIRE_SPOT_M: float = 0.3
 
 var _fighter: Fighter
 var _site: FoeSigPeekSite
@@ -65,7 +66,7 @@ func may_fire(mind: SquadMind, tick: int) -> bool:
 	return (
 		_fire_from >= 0
 		and tick >= _fire_from
-		and mind.agent.pos.distance_to(_site.peek_spot) <= ARRIVED_M
+		and mind.agent.pos.distance_to(_site.peek_spot) <= FIRE_SPOT_M
 	)
 
 
@@ -85,12 +86,13 @@ static func pick(
 			if EnemySenses.cover_spot(box, pit.rivet_pos, e.radius()) != hide:
 				continue
 			var site: FoeSigPeekSite = FoeSigPeekSite.new(box, hide)
-			for point: Vector2 in site.sides(e.id, e.radius() + e.arch.sig.peek_out_m):
+			for point: Vector2 in site.sides(
+				e.id, e.radius() + e.arch.sig.peek_out_m, pit.rivet_pos
+			):
 				if not pit.bounds.has_point(point):
 					continue
 				if (
-					point.distance_to(pit.rivet_pos) <= e.arch.attack_m
-					and map.clear_line(hide, point)
+					point.distance_to(pit.rivet_pos) <= _site_range(e)
 					and map.sight_line(point, pit.rivet_pos)
 				):
 					site.peek_spot = point
@@ -102,6 +104,10 @@ static func pick(
 	return null
 
 
+static func _site_range(e: EnemyAgent) -> float:
+	return maxf(e.arch.attack_m, e.arch.weapon.reach_m)
+
+
 func _keeps(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> bool:
 	for claim: Vector2 in pit.claims(e):
 		if _site.hide_spot.distance_to(claim) < 1.0:
@@ -109,7 +115,7 @@ func _keeps(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> bool:
 	return (
 		EnemySenses.covers(_site.hide_spot, pit.rivet_pos, _site.cover_box, [])
 		and not map.sight_line(_site.hide_spot, pit.rivet_pos)
-		and _site.peek_spot.distance_to(pit.rivet_pos) <= e.arch.attack_m
+		and _site.peek_spot.distance_to(pit.rivet_pos) <= _site_range(e)
 		and map.sight_line(_site.peek_spot, pit.rivet_pos)
 	)
 
@@ -132,7 +138,7 @@ func _burst_finished(mind: SquadMind) -> bool:
 
 func _settle(e: EnemyAgent, pit: EnemyPit) -> void:
 	_gait.peek_tick = pit.tick
-	if not e.sees or e.pos.distance_to(_site.peek_spot) > ARRIVED_M:
+	if not e.sees or e.pos.distance_to(_site.peek_spot) > FIRE_SPOT_M:
 		_fire_from = -1
 	elif _fire_from < 0:
 		_fire_from = pit.tick + pit.roster.gait_settle_ticks
