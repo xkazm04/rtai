@@ -27,3 +27,7 @@ Seed 9, wave 9 spawned at tick 10,537 on both sides. At 32 px/m the cameras foll
 The four inspected frames in `take_frames.jpg` are 0, 300, 600 and 1,199, in reading order. Both sides open on the same formation. At frames 300 and 600, the right carrier has moved beside the gunner at the upper kerb, while the left carrier advances into the road. The final frame shows the left carrier close to Rivet and the right carrier's orange slab through a translucent Tonnage effect.
 
 The masters are `sig_screen_shield_left.mp4`, `sig_screen_shield_right.mp4` and `sig_screen_shield_side.mp4` in the n33 foes masters directory, with one side-by-side entry in `frames.json`. All three passed ffprobe at 1920×1080, 60 fps, 1,200 frames and 20.000 s. The take runner used a build-only adapter to run both flag arms in this worktree, open three ticks after the wave started and write its summary locally. Its raw JPEG sequences were removed after encoding. It produced no AVIs.
+
+## Checks
+
+The new screen tests and existing shield suite passed all 15 tests. The code commit passed all 19 pre-commit checks. Mutation sampled 8 of 17 eligible faults on lines 8–26 of `foe_sig_screen.gd`. The focused screen test killed 8/(8+0), with zero invalid mutants and zero timeouts. The per-mutant verdicts are in `mutate.json`. The runner used `--scratch --max=8 --lines=8-26 --tests=test_foe_sig_screen` and seeded the scratch project's import cache from this worktree before its headless import.

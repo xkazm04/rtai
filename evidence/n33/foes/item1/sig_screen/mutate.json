@@ -1,0 +1,110 @@
+{
+  "baseline_ms": 41197,
+  "counts": {
+    "invalid": 0,
+    "killed": 8,
+    "survived": 0,
+    "timeout": 0
+  },
+  "file": "features/combat/squad/foe_sig_screen.gd",
+  "first_import_ms": null,
+  "head": "3b93c16c1fc0c5c662eb3f1d1b8168fc40fbb07b",
+  "max": 8,
+  "mutants": [
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 9,
+      "id": 1,
+      "line": 10,
+      "ms": 23900,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "4 failing test(s)"
+    },
+    {
+      "after": ">",
+      "before": "<=",
+      "col": 38,
+      "id": 4,
+      "line": 12,
+      "ms": 23664,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "4 failing test(s)"
+    },
+    {
+      "after": "/",
+      "before": "*",
+      "col": 35,
+      "id": 7,
+      "line": 16,
+      "ms": 23526,
+      "op": "arith",
+      "verdict": "killed",
+      "via": "4 failing test(s)"
+    },
+    {
+      "after": "and",
+      "before": "or",
+      "col": 28,
+      "id": 9,
+      "line": 18,
+      "ms": 23067,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "",
+      "before": "not ",
+      "col": 31,
+      "id": 10,
+      "line": 18,
+      "ms": 22690,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "4 failing test(s)"
+    },
+    {
+      "after": "and",
+      "before": "or",
+      "col": 48,
+      "id": 11,
+      "line": 18,
+      "ms": 23320,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": ">",
+      "before": "<=",
+      "col": 14,
+      "id": 12,
+      "line": 21,
+      "ms": 25504,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "4 failing test(s)"
+    },
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 13,
+      "id": 17,
+      "line": 24,
+      "ms": 33039,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "5 failing test(s)"
+    }
+  ],
+  "mutants_total": 17,
+  "schema": "gtai.mutate/1",
+  "score": 1,
+  "tests": [
+    "test_foe_sig_screen"
+  ],
+  "total_ms": 333738
+}
