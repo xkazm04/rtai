@@ -144,3 +144,11 @@ NEXT (freeze 07:30, REPORT 07:40, end 08:00):
 3. Commit evidence/n31/foes/takes/*.json play_takes writes, JOURNAL.md, REPORT.md; `node tools/evidence/cites.mjs REPORT.md` first.
 4. Clean Temp: gtai-gate-815aeb3f259b (my killed gate snapshot) and gtai-foes-takes-* only if no process uses them.
 - 06:42 MILESTONE gate PASS at 6930aa90e: lint 19/19, unit 4613/0/2, scenarios 68, parity, selftest, export-audit 1031/0; build/gate/6930aa90e486/gate.json. Takes shooters_w3 + cover_hold64 rendering after it (dir-gate-s5b.sh).
+- 06:44 Temp cleaned (mine only, dead pids): gtai-gate-815aeb3f259b (killed gate), gtai-foes-takes-71ef7a745-{46264,51984}, gtai-foes-takes-f9b5a356f-10760, gtai-foes-waiting-71ef7a745-54160; gtai-foes-takes-71ef7a745-60744 is the running shooters_w3 take.
+- 06:50 MILESTONE item 3 take shooters_w3 (seed 3, wave 3, 30 s, 32 px/m, 1080p60, main 71ef7a745 | live 6930aa90e): ffprobe 30.0 s / 1800 frames. Looked at 6/14/22 s: at 6 s HEAD's cops stand at the barriers and fire tracers from two sides while main's crowd Rivet at arm's length; main clears wave 3 by 14 s, HEAD still fighting. This take's fired/s 0.8 main vs 0.7 HEAD (one seed): the fire claim rests on the 20-seed table, written so in REPORT. cover_hold64 rendering next (detached).
+- 06:51 BUILDER RUNNING none. Detached: dir-gate-s5b.sh at its last step, play_takes cover_hold64 (64 px/m, follow contractor, 20 s; log build/n32/dir-gate-s5b.log ends DONE).
+
+NEXT (freeze 07:30, REPORT 07:40, end 08:00; no code after 07:30, the gate PASS at 6930aa90e stands, only inert commits after it):
+1. `tail build/n32/dir-gate-s5b.log`: H64 EXIT 0 -> ffprobe gtai-masters/n32/foes/cover_hold64_side.mp4 (15-40 s), stills at 5/10/15 s, LOOK whether the followed contractor holds a spot and fires; add one line to REPORT's item 2 row/paragraph with what it shows (or that it does not show a hold). Commit evidence/n31/foes/takes/cover_hold64.json.
+2. masters frames.json best first: shooters_w3_side, cover_w1_side, cover_hold64_side (+ `before` left files). Delete nothing else.
+3. `node tools/evidence/cites.mjs REPORT.md`, then the final inert commit of JOURNAL.md, REPORT.md.
