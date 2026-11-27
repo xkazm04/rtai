@@ -32,7 +32,7 @@ func step(tick: int, foe: Fighter, rivet: Fighter, dodge_at: int) -> String:
 			"swing foe=%d start=%d strike=%d dodge=%d dist=%.2f hit=%d"
 			% [foe_id, _start, tick, dodged, dist_m, hit]
 		)
-		rows.append(row)
+		rows += PackedStringArray([row])
 	_prev_left = swing_left
 	_prev_hp = rivet_hp
 	return row

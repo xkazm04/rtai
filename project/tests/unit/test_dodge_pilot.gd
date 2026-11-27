@@ -43,6 +43,7 @@ func _fighter(id: int, left: int, hp: float, x: float) -> Fighter:
 func _run(log: SwingLog, lefts: Array[int], hps: Array[float], dodge_at: int) -> void:
 	for i: int in lefts.size():
 		var foe: Fighter = _fighter(7, lefts[i], 5.0, 0.0)
+		@warning_ignore("return_value_discarded")
 		log.step(100 + i, foe, _fighter(1, 0, hps[i], 1.5), dodge_at)
 
 
