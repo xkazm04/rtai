@@ -20,14 +20,14 @@ survivor is equivalent, say why in one line and skip it).
 For each: write the test, prove it fails on the mutant (apply the mutant by hand, run the one test, revert with
 `git checkout -- <that file>` only for the product file you mutated, never anything else), passes on HEAD. Then
 `node tools/mutate/mutate.mjs --file=<file> --max=8 --lines=<the survivor lines> --tests=<test basename>` and quote
-killed/(killed+survived). Write `evidence/n33/foes/item2/tells/claw_pins.md` and append "## Pins" to
+killed/(killed+survived). Write `evidence/n33/foes/item2/tells/claw_pins.md` and
 `evidence/n33/foes/item1/sig_wall/sig_wall.md` (survivor -> test name -> killed). Commit.
 
 ## Owned files
 
 `project/tests/unit/test_foe_thug_tell_row.gd`, `project/tests/unit/test_foe_sig_wall.gd` (Astra b18b may edit
 `test_foe_sig_plate.gd`, `foe_armor.gd`, `foe_sig_row.gd`, `enemies.json`: never touch those),
-`evidence/n33/foes/item2/tells/claw_pins.md`, `evidence/n33/foes/item1/sig_wall/sig_wall.md` (append only),
+`evidence/n33/foes/item2/tells/claw_pins.md`, `evidence/n33/foes/item1/sig_wall/pins.md`,
 `build/**`. Forbidden: everything else. Stage only your paths; on `index.lock exists` wait and retry, never delete it.
 No stash, amend, rebase, `add -A/./-u`, reset, push.
 
