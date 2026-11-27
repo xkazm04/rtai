@@ -169,3 +169,9 @@ NEXT: (1) `git log`, astra.lock, `gtai-n33/logs/foes/b18-sig-riot-wall.out` (cap
 - 18:10 BUILDER RUNNING b19b-thug-strike-row (sonnet) since 18:10: steps 1-2 only (view fix + test, commit by 18:20, hard stop 18:24); take/mutate/evidence = next session (same brief, steps 3-5). If `foe_thug_card_view.gd` / `test_foe_thug_tell_row.gd` are dirty at next start, b19b died before its commit: a builder finishes them.
 NEXT (amend to (2)): b19b steps 3-5 (take `claw_tell64`, mutate, `claw_tell.md`) as the first sub-agent call.
 - 18:20 BUILDER b19b-thug-strike-row 10 accepted (steps 1-2): `dfe90e885` `FoeThugCardView.strike_age` = tick - (swing_tick + telegraph) after a swing (sim untouched; `swing_tick` -1 falls back to shot_tick), test reaches `attack_row` on a real CombatArena (draw-back, strike row 2 on the end tick, recovery row 3, then -1): 4/0, lint 19/19. The thug now draws draw-back -> lock -> thrust -> recovery in play (code); the take that shows it is b19b steps 3-5 next session. Astra b18's `foe_sig_wall.gd` / `test_foe_sig_wall.gd` edits uncommitted in the tree (running).
+
+## Session 7 (18:20-)
+
+- 18:21 MILESTONE start. ASTRA b18-sig-riot-wall alive (astra.lock pid 50744, out empty), its `foe_sig_wall.gd` / test edits dirty in the tree. Fight JOURNAL: no `NEED foes`.
+- 18:22 BUILDER RUNNING b19c-claw-take (sonnet) since 18:21: b19b steps 3-5 (take `claw_tell64` main | dfe90e885, mutate, `claw_tell.md`); brief `evidence/briefs/b19c-claw-take.md`; hard stop 19:15.
+- 18:22 ASTRA QUEUED b15b-swat-pair-legible: waiter `gtai-n33/logs/foes/queue-b15b.ps1` (pid 6864) after b18 frees astra.lock. ASTRA QUEUED b7f-peek-last-lever behind it (`queue-b7f.ps1`, pid 35736; brief `evidence/briefs/b7f-peek-last-lever.md`: corner peek on Rivet's side, pistol reach, hide_s 0.6, arrival 0.6, survivor-71 patch; bar cover >= 15 %; if it misses, the hold-and-fire variant `peek_out_m 0` in the same call).
