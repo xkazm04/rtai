@@ -261,3 +261,4 @@ NEXT: (1) `git log`, astra.lock, `gtai-n33/logs/foes/b22-sig-rocket-still.out` (
 - 22:20 brief ready: b10d dodge table + uncrowded sidestep takes (`evidence/briefs/b10d-dodge-table-takes.md`: HEAD+dodge | HEAD plain bot, PID-only process rule).
 - 22:21 brief ready + ASTRA QUEUED b25-shield-screen (`evidence/briefs/b25-shield-screen.md`: walk target 1.5 m in front of the nearest ranged ally toward Rivet; late-wave measure, >= 40 robots; bar screen share >= 40 %) behind b24: waiter `queue-b25.ps1` (pid 13448). Astra chain now: b22 (running) -> b9b -> b24 -> b25.
 NEXT (amend (4)): shield screen is queued; write nothing new for Astra until b9b's verdict.
+- 22:25 b22 mutate `e769d8020` foe_sig_still 11/12 = 92 % (1 survivor, 0 invalid). Astra b22 finishing.
