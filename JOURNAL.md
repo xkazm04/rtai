@@ -160,3 +160,8 @@ NEXT (session 6): REPORT is complete; re-read it once, `node tools/evidence/cite
 - 07:32 Removed this lane's own Temp gate dirs (`gtai-gate-12764692bc10`, its `.gtai-snapshot`). Film snapshot dirs left in place (not certain which were mine; the Director's cleanup after merge).
 - 07:32 Gate stays PASS on `12764692b` (`build/gate/12764692bc10/gate.json`); every later commit is inert docs/evidence. Session 6 ledger: no builder calls. IMAGES 9/60.
 NEXT: lane done. The Director merges `n32-ground`; keep this lane's JOURNAL.md / REPORT.md on the add/add conflict. Open work is REPORT "Next steps" (diagonal cop walk redraw, an armed-Rivet loadout flag for a new-row take, the n31 mutate survivors).
+
+## Session 7 (07:31 - 07:40, STABILIZE, past freeze)
+- 07:31 MILESTONE start: HEAD 9a6cfbec3, product tree clean, no builder running, no lane Godot. Untracked root `frames.json`, `hs_err_pid*.log`, `bash.exe.stackdump` date from 2026-11-24/25 (earlier runs): left, not committed.
+- 07:32 `node tools/evidence/cites.mjs REPORT.md`: 21 paths, 19 ok, 2 pattern, 0 missing. REPORT unchanged (final in a6bb36ad1). Gate stays PASS on `12764692b` (`build/gate/12764692bc10/gate.json`). Ledger: no builder calls. IMAGES 9/60.
+NEXT: lane done; nothing to resume. The Director merges `n32-ground` (keep this lane's JOURNAL.md / REPORT.md on the add/add conflict). Open work = REPORT "Next steps".
