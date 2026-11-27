@@ -9,7 +9,7 @@ static func bind(loop: SimLoop, actions: PlayerActions) -> void:
 	if actions.wheel and ControlsMode.start_drawn():
 		controls["wheel_start"] = "drawn"
 	var options: Dictionary = {"controls": controls}
-	var flags: Array[String] = ReplayFlags.capture()
+	var flags: Array[String] = ReplayLog.launch_flags()
 	if not flags.is_empty():
 		options["flags"] = flags
 	loop.set_meta(&"record_options", options)

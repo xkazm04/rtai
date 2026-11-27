@@ -6,6 +6,31 @@ extends RefCounted
 
 const SCHEMA: String = "gtai.replay/1"
 const CHECKPOINT_EVERY: int = 60
+## Optional flags field of the v1 header. Only these keys may override the playback launch.
+const SIM_FLAGS: PackedStringArray = [
+	"--bikes",
+	"--car-doors",
+	"--cover",
+	"--enemy-brain",
+	"--foe-cover",
+	"--foe-fire",
+	"--foe-gun-damage",
+	"--foe-moves",
+	"--foe-shooters",
+	"--hit-shove",
+	"--kill-feed",
+	"--melee-sweep",
+	"--no-cover",
+	"--no-vault",
+	"--ohm-bolt-delay",
+	"--plasma-wide",
+	"--quest-blade",
+	"--quest-guns",
+	"--shard-pop",
+	"--sim-police",
+	"--traffic-yields",
+	"--vault",
+]
 
 var master_seed: int = 0
 var build: String = ""
@@ -15,11 +40,23 @@ var checkpoints: Array[String] = []
 var timeline: Array[String] = []
 var _change_ticks: Array[int] = []
 var _change_inputs: Array[int] = []
+var _unbound_flags: Array[String] = launch_flags()
 
 
 func _init(p_master_seed: int = 0, p_build: String = build_id()) -> void:
 	master_seed = p_master_seed
 	build = p_build
+
+
+## Snapshot the launch at record time for worlds with no player-controls binding (e.g. city).
+static func launch_flags() -> Array[String]:
+	var flags: Array[String] = []
+	for flag: String in SIM_FLAGS:
+		if LaunchArgs.has(flag):
+			var value: String = LaunchArgs.value(flag)
+			flags.append(flag if value.is_empty() else flag + "=" + value)
+	flags.sort()
+	return flags
 
 
 ## Engine build + game version. The export pipeline will stamp a git hash into the version.
@@ -45,12 +82,14 @@ static func load_file(path: String) -> ReplayLog:
 		Log.error("replay", "%s: input_ticks and inputs differ in length" % path)
 		return null
 	var log: ReplayLog = ReplayLog.new(_int(d.get("master_seed")), str(d.get("build", "")))
+	log._unbound_flags.clear()
 	var options: Dictionary = {"controls": d.controls} if d.has("controls") else {}
 	if d.has("flags"):
-		if not _string_array(d.flags):
+		var flags: Array = d.flags if d.flags is Array else []
+		if not d.flags is Array or not flags.all(func(arg: Variant) -> bool: return arg is String):
 			Log.error("replay", "%s: flags must be an array of strings" % path)
 			return null
-		options["flags"] = d.flags
+		options["flags"] = flags
 	log.set_meta(&"record_options", options)
 	log.ticks = _int(d.get("ticks"))
 	log.final_hash = str(d.get("final_hash", ""))
@@ -62,15 +101,6 @@ static func load_file(path: String) -> ReplayLog:
 		log._change_ticks.append(_int(input_ticks[i]))
 		log._change_inputs.append(_int(inputs[i]))
 	return log
-
-
-static func _string_array(value: Variant) -> bool:
-	if not value is Array:
-		return false
-	for item: Variant in value:
-		if not item is String:
-			return false
-	return true
 
 
 ## JSON numbers arrive as floats (DAT-05); anything that is not a number reads as -1.
@@ -156,6 +186,8 @@ func to_dict() -> Dictionary:
 		"inputs": _change_inputs,
 	}
 	var options: Dictionary = get_meta(&"record_options", {})
+	if options.is_empty() and not _unbound_flags.is_empty():
+		tape["flags"] = _unbound_flags
 	return tape.merged(options)
 
 
