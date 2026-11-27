@@ -165,3 +165,8 @@ NEXT: lane done. The Director merges `n32-ground`; keep this lane's JOURNAL.md /
 - 07:31 MILESTONE start: HEAD 9a6cfbec3, product tree clean, no builder running, no lane Godot. Untracked root `frames.json`, `hs_err_pid*.log`, `bash.exe.stackdump` date from 2026-11-24/25 (earlier runs): left, not committed.
 - 07:32 `node tools/evidence/cites.mjs REPORT.md`: 21 paths, 19 ok, 2 pattern, 0 missing. REPORT unchanged (final in a6bb36ad1). Gate stays PASS on `12764692b` (`build/gate/12764692bc10/gate.json`). Ledger: no builder calls. IMAGES 9/60.
 NEXT: lane done; nothing to resume. The Director merges `n32-ground` (keep this lane's JOURNAL.md / REPORT.md on the add/add conflict). Open work = REPORT "Next steps".
+
+## Session 8 (07:40 - 07:45, REPORT phase)
+- 07:40 MILESTONE start: HEAD d10cafee0, product tree clean, no builder running, no lane Godot. REPORT final since a6bb36ad1 (all sections present, no PENDING).
+- 07:41 `node tools/evidence/cites.mjs REPORT.md`: 21 paths, 19 ok, 2 pattern, 0 missing. Gate file `build/gate/12764692bc10/gate.json` present (PASS on `12764692b`). Ledger: no builder calls. IMAGES 9/60.
+NEXT: lane done. The Director merges `n32-ground` (keep this lane's JOURNAL.md / REPORT.md on the add/add conflict). Open work = REPORT "Next steps".
