@@ -96,3 +96,12 @@ Disc <= 6 needs share >= ~0.7 (slide ~16 px). The bars as set are incompatible; 
 lock reads 19.0 on the same metric. Parked: `build/n32/g09/part_b/part_b.patch` (part a + lever B,
 applies on HEAD with `--binary`) + the sheet. Not done: tests, gate, take/64 px/m look (nothing to
 commit; play_take films a commit). The tree was restored after the run.
+
+## g09c (04:56-05:12): ship attempt, NOT committed (NEED: test_cast_patrol_feet.gd)
+- Applied `build/n32/g09/part_b/part_b.patch` + the sheet into `project/features/characters/art/view/p70/`; `run_unit` re-imported it (the `.png.import` is unchanged). `street_patrol_pose.gd` comments compressed 209 -> 198 lines (soft cap 200, debt ratchet); no code change beyond part_b.
+- New `project/tests/unit/test_street_patrol_step.gd` (+ `.uid`): `share()` S/N 0.25, SE/NE GLIDE_SHARE, E side lock; `steps()` only on the p70 patrol walk (not p55, run, Mulroney); an S/N stance's contact sole sits at the stance point + STEP_SHARE x the drawn sole height (SE keeps the full foot-line registration). `run_unit --select=test_street_patrol_step,test_street_cop_walk`: 10 passed.
+- `run_unit --changed` ran FULL (a staged schema in the tree): 4586 passed, 2 FAILED, both in `project/tests/unit/test_cast_patrol_feet.gd` (outside the g09c allowlist):
+  - `test_idle_reused_rig_and_shared_uniform:98`: `card.position == rig.position` after a reset reads `(1, -21.48)`: lever B registers the S contact sole on the stance point, so a fresh S stance no longer puts the card origin on the rig.
+  - `test_mid_stance_sole_sits_on_the_ground_point_down_and_sideways:156`: walking DOWN, the mid-stance miss y is 3.09 / 3.02 / 2.95 against +-3.0 (lever B moves the contact; the test subtracts the drawing's own first-sole offset, which lever B now only partly applies).
+- `tools/gate/quick.mjs`: gdformat/size/CRLF clean after fixes; the Godot parse check fails `test_street_patrol_step.gd` with a dependency cascade and no cause. Not ours: `node tools/godot/check.mjs res://features/characters/cut_rig.gd` fails the same way with HEAD's `street_patrol_pose.gd` / `street_patrol_anchors.gd` restored (and `test_street_cop_walk.gd` cascades too).
+- Not done: the 64 px/m look (no time before 05:10), the product commit. Full work saved as `build/n32/g09c/g09c.patch` (6 paths, `git apply`); the tree still carries it, uncommitted.
