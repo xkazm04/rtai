@@ -87,6 +87,9 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
     spot is not clear in my stills (the track records the next release).
   - **What a player feels:** a contractor fires, then runs to a new angle, so cover against him from one side does not
     last.
+- **Item 5: the n32 mutate survivors are pinned, `enemy_weapon.gd` mutated.** `899b4cc79`, `c9ace6246`,
+  `evidence/n33/foes/item5/pins.md`: `squad_fire_flags.gd:22` 6/6 and `squad_cover_hold.gd:27` 1/1 killed;
+  `enemy_weapon.gd` 7/20 -> 12/20 after five pins (the 8 left are member initializers that `read()` always overwrites).
 
 ## What does not
 
@@ -115,7 +118,12 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
 - **The sidestep take does not show a clean dodge.** A dodge pilot now steps Rivet out of a drawn swing 0.4 s before
   the strike (`3eca422c7`). The thug take (`sidestep_thug64_side.mp4`, seed 3 wave 7) is a clump of 11 foes, so no single
   dodge or miss can be seen; the riot take was void (no riot cop in that wave).
-- **Not measured yet:** the shield robot screen (built `9c092f2e6`, Astra measuring). The warden and
+- **The shield robot screen is not in the flip.** With `--foe-sig=shield_robot` a shield stands in front of a ranged
+  ally 67 % of its life (base 39 %), and screened allies live 13.4 s instead of 9.1 s, but the shield's own damage per
+  minute halves (77 -> 38) and the take (`sig_screen_shield_side.mp4`, seed 9 wave 9) is a crowd under Tonnage's ghost
+  where I cannot pick out the screen (`evidence/n33/foes/item1/sig_screen/sig_screen.md`). Round 2 measures the late
+  waves' difficulty and films an uncrowded window.
+- **No signature for the warden and Mulroney.** The warden and
   Sergeant Mulroney get no signature: both are excluded from the gauntlet roster and fight only in the prologue, which is
   not this run's (decision line `e6cc0dfce`). Item 1's blind bar counts the 10 kinds the gauntlet spawns.
 - **Not run yet:** the blind test after the signatures, and the silhouette test (item 4: the lineup must first draw all
@@ -158,14 +166,14 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
 
 ## Next steps
 
-1. **Item 1 kinds:** gunner round 2 (Astra, running), contractor and shield screen (queued on Astra), rocket round 2
-   with a standing Rivet (b22b). Then the default flip (thug, riot, SWAT + whichever pass), and the blind test re-run.
+1. **Item 1 kinds:** the default flip (Astra, running: thug, riot, SWAT, gunner, contractor), shield round 2, rocket round 2
+   with a standing Rivet (b22b), then the blind test re-run on the flipped default.
 2. **Item 2 tells:** the dodge table and sidestep takes in an uncrowded wave (b10d), and a check of the riot baton
    tell in play.
 3. **Item 3 walk:** S/N done (PASS at 64 px/m). The diagonals need a new approach (a redrawn leg cycle per diagonal from the
    S/N cells as reference, one column a job).
 4. **Item 4 silhouettes:** the lineup of all 12 kinds, the pack, and a judge.
-5. **Item 5 cover and shooters:** mutate pins, `enemy_weapon.gd` mutate, the novice bot at 0.9.
+5. **Item 5 cover and shooters:** the novice bot at 0.9 (running), the firing bearing spread, quest 1 arenas.
 
 ## Builder ledger (so far)
 

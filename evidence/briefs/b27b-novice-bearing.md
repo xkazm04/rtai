@@ -40,3 +40,10 @@ worktrees. Any other path: stop and report a NEED. No stash, amend, rebase, `add
 ## End
 
 Report: commits, the novice table, the bearing table, the two sentences, what you could not do. END.
+
+## Addendum (00:50): this call is step 1 only (b27b1)
+
+Step 1 (the novice) only, with `--rev=e4927ff3c` (Astra is flipping the default in this tree right now: never stage,
+edit or revert its files: `enemies.json`, schema, `enemy_roster.gd`, tests, `docs/decisions.md`). **Hard stop 01:17
+local time** (`date`); write the novice half of `novice_bearing.md` and commit it (evidence only) by 01:14, even with
+fewer seeds (say how many). No observer, no debt change in this call. Never `git add -N`, never `git reset`.
