@@ -4,6 +4,8 @@ extends "res://dev/gauntlet/gauntlet.gd"
 ## (gtai.foes-waiting/1, written before the run result). The run itself is unchanged.
 
 const Tally = preload("res://dev/foes_n31/waiting_tally.gd")
+const Repicks = preload("res://dev/foes_n31/cover_repicks.gd")
+const Walks = preload("res://dev/foes_n31/cover_walks.gd")
 const OUT_FLAG: String = "--waiting-out"
 const KNOWN: PackedStringArray = [
 	"--seed",
@@ -18,13 +20,20 @@ const KNOWN: PackedStringArray = [
 	"--wave-timeout",
 	"--waiting-out",
 	"--foe-fire",
-	"--foe-moves"
+	"--foe-moves",
+	"--foe-cover",
+	"--foe-shooters",
+	"--foe-gun-damage"
 ]
 ## Game flags the gauntlet parent does not list: read by the game itself (LaunchArgs), checked here.
-const GAME_FLAGS: PackedStringArray = ["--foe-fire", "--foe-moves"]
+const GAME_FLAGS: PackedStringArray = [
+	"--foe-fire", "--foe-moves", "--foe-cover", "--foe-shooters", "--foe-gun-damage"
+]
 
 var _out_path: String = ""
 var _tally: Tally
+var _repicks: Repicks = Repicks.new()
+var _walks: Walks = Walks.new()
 
 
 func _invalid_arg(args: ArenaArgs) -> String:
@@ -46,6 +55,8 @@ func _run_headless() -> void:
 	while not waves.done and session.tick() < RUN_TICKS:
 		session.step()
 		_tally.observe(session.stage)
+		_repicks.observe(session.stage)
+		_walks.observe(session.stage, _tally.cause.marks, _tally.wave_of)
 		if pilot != null and (session.stage.arena as GauntletCombat).report_bot_freeze():
 			_result_path = ""
 			_write_waiting()
@@ -63,6 +74,8 @@ func _write_waiting() -> void:
 	var file: FileAccess = FileAccess.open(_out_path, FileAccess.WRITE) if dir_error == OK else null
 	var out: Dictionary = _tally.to_dict()
 	out["travel_cause"] = _tally.cause.to_dict()  # b4j: why in-range clear-line foes TRAVEL
+	out["cover_repicks"] = _repicks.to_dict()  # n32 b2: new cover spots per cop-second
+	out["cover_walks"] = _walks.to_dict()  # n32 b3: each cover walk and its start reason
 	if file == null or not file.store_string(JSON.stringify(out, "  ", true) + "\n"):
 		Log.error("foes-waiting", "cannot write %s" % _out_path)
 		return

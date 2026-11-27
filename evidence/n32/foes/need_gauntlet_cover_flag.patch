@@ -1,0 +1,21 @@
+diff --git a/project/dev/gauntlet/gauntlet.gd b/project/dev/gauntlet/gauntlet.gd
+index 37030150d..1ac258c37 100644
+--- a/project/dev/gauntlet/gauntlet.gd
++++ b/project/dev/gauntlet/gauntlet.gd
+@@ -11,6 +11,7 @@ const KNOWN_FLAGS: PackedStringArray = [
+ 	"--pick-view",
+ 	"--foe-fire",
+ 	"--foe-moves",
++	"--foe-cover",
+ 	"--gore",
+ 	"--kill-feed",
+ 	"--melee-sweep",
+@@ -191,6 +192,8 @@ func _invalid_arg(args: ArenaArgs) -> String:
+ 				valid = s in ["hot", "calm"]
+ 			"--foe-moves":
+ 				valid = s in ["legacy", "split"]
++			"--foe-cover":
++				valid = s in ["legacy", "sticky"]
+ 			"--gore":
+ 				valid = s in ["full", "reduced"]
+ 			"--kill-feed", "--melee-sweep":

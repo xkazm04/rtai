@@ -426,6 +426,7 @@
   "squad": {
     "aim_lead": 0.8,
     "aim_lock_s": 0.2,
+    "cover_hold": "sticky",
     "fire_presets": {
       "calm": {
         "max_shooters_share": 0.5,
@@ -436,11 +437,11 @@
         }
       },
       "hot": {
-        "max_shooters_share": 0.75,
+        "max_shooters_share": 0.9,
         "own_weapon_damage": {
           "cannon": 8,
-          "pistol": 1.5,
-          "rifle": 1.5
+          "pistol": 1.2,
+          "rifle": 1.2
         }
       }
     },
@@ -451,11 +452,11 @@
     "max_melee": 2,
     "max_shooters": 2,
     "max_shooters_min": 3,
-    "max_shooters_share": 0.75,
+    "max_shooters_share": 0.9,
     "own_weapon_damage": {
       "cannon": 8,
-      "pistol": 1.5,
-      "rifle": 1.5
+      "pistol": 1.2,
+      "rifle": 1.2
     },
     "own_weapons": true,
     "panic_s": 3,
@@ -470,6 +471,7 @@
       "burst_gap_s": 0,
       "cooldown_s": 1.2,
       "damage": 24,
+      "hit_half_width_m": 0.1,
       "melee": true,
       "reach_m": 1.6,
       "speed_mps": 0
@@ -489,6 +491,7 @@
       "burst_gap_s": 0,
       "cooldown_s": 1.6,
       "damage": 40,
+      "hit_half_width_m": 0.57,
       "lunge_m": 3,
       "lunge_mps": 9,
       "melee": true,

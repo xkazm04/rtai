@@ -8,6 +8,8 @@ extends RefCounted
 const SHORT_M: float = 3.0
 
 var counts: Dictionary[int, Dictionary] = {}
+## Foe id -> the cause counted this tick (n32 b3 cover walks read and clear it).
+var marks: Dictionary[int, String] = {}
 
 
 ## `mind` null (legacy gait or no mind) counts nothing.
@@ -18,6 +20,7 @@ func note(wave: int, mind: SquadMind, rivet: Vector2) -> void:
 	var row: Dictionary = counts.get(wave, {})
 	var cause: String = "fight" if e.gait.mode == FoeGait.Mode.FIGHT else cause_of(mind, rivet)
 	row[cause] = row.get(cause, 0) + 1
+	marks[e.id] = cause
 	counts[wave] = row
 
 

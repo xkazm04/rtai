@@ -25,6 +25,8 @@ class Foe:
 
 
 var cause: Cause = Cause.new()
+## Foe id -> wave, for the cover-walk probe (n32 b3).
+var wave_of: Dictionary[int, int] = {}
 var _run: GauntletRun
 var _foes: Dictionary[int, Foe] = {}
 var _waves: Dictionary[int, Wave] = {}
@@ -54,6 +56,7 @@ func observe(stage: ArenaStage) -> void:
 		var foe: Foe = _foes.get(h.id, null)
 		if foe == null:
 			foe = _enroll(h, stage)
+			wave_of[h.id] = foe.wave
 		if foe.done:
 			continue
 		if not h.alive():

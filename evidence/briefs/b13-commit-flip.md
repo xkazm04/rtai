@@ -1,0 +1,14 @@
+# b13 (sonnet, 15-20 min): commit the item 3 flip that sits on disk
+
+Worktree: C:\Users\kazda\kiro\gtai-wt\n23-prologue (branch n32-foes). Start 05:32. Commit STARTED by 05:52. Hard stop 05:58: report and END.
+Before every Godot run: `export APPDATA=C:/Users/kazda/kiro/gtai-n32/appdata/foes` and `export GODOT_BIN=C:/Users/kazda/kiro/gtai-spike/tools/godot/Godot_v4.7.2-stable_win64_console.exe`. One Godot at a time (only you run Godot in this lane now).
+
+On disk, uncommitted (keep them as they are; read the diff): enemies.json (setting B + `hot` preset: max_shooters_share 0.9, own pistol/rifle 1.2), test_enemy_ai.gd and test_enemy_roster_fire_preset.gd pins, docs/decisions.md two lines, evidence/n32/foes/shooters.md row.
+
+One red test: project/tests/unit/test_arena_squad.gd:71 `test_firing_bearings_spread_and_bursts_obey_token_limit` (spread 31.3 deg, pinned > 60). Cause: 4 cops in a line at x -7; at share 0.9 all four get a token at once and fire where they stand; at 0.75 one must flank first. Fix ONLY in that test: after `var arena: CombatArena = _arena()` set `arena.squad_ai.pit.roster.max_shooters_share = 0.75` (check the real field name in project/features/combat/ai/enemy_roster.gd; if the roster has no such field, set whatever the share is read from) with the comment `# the spread rule below the group size; the n32 default 0.9 lets a 4-cop line fire in place`. Do not change the assertions.
+
+Then: `node tools/tests/run_unit.mjs --select=test_enemy_ai,test_enemy_roster_fire_preset,test_foe_shooters_flag,test_squad_budget,test_arena_squad,test_squad_cover_seam` green, then `node tools/tests/run_unit.mjs --changed` green (if --changed names another red test that pins 0.75/1.5 or the bearing spread, fix it the same way: pin the old value in that test with a comment; at most two such tests, else stop and report). Run gdformat/gdlint on the test you edited (`node tools/lint/lint.mjs` if time). Then:
+`git commit -m "n32 foes b13: item 3 flip, setting B share 0.9 and own pistol/rifle 1.2 (+ test pins, decisions lines)" -- docs/decisions.md evidence/n32/foes/shooters.md project/data/tables/enemies.json project/tests/unit/test_enemy_ai.gd project/tests/unit/test_enemy_roster_fire_preset.gd project/tests/unit/test_arena_squad.gd` (+ any other test you pinned). Commit message ends with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. The pre-commit hook may take minutes; never skip it; if it fails on a stale class cache (`tools/film/kill_reel_*.break.test.mjs`), run `"$GODOT_BIN" --headless --path project --import` and commit again.
+
+Allowlist: the files above only. Any other path: stop and report a NEED. Forbidden: other lanes' files, amend, rebase, stash, `git add -A/./-u`, reset --hard, mutate. Fix lint and format findings in your own edit and go on.
+Report: commit hash, tests run with counts, anything left red.

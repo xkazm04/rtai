@@ -273,6 +273,15 @@
           "minimum": 0,
           "type": "number"
         },
+        "cover_hold": {
+          "default": "legacy",
+          "description": "legacy = a token-less cop re-picks its cover every plan tick (12 ticks); sticky = it keeps its spot until an event (lost, near, panic, token, far). --foe-cover overrides (n32).",
+          "enum": [
+            "legacy",
+            "sticky"
+          ],
+          "type": "string"
+        },
         "fire_presets": {
           "additionalProperties": {
             "additionalProperties": false,
@@ -424,6 +433,12 @@
           "damage": {
             "maximum": 100,
             "minimum": 0,
+            "type": "number"
+          },
+          "hit_half_width_m": {
+            "description": "Melee only: half the drawn weapon's width (m); the strike lands when Rivet's body circle overlaps the capsule along the locked aim from the striker to reach_m with that half-width. Absent = the legacy centre-within-60-deg test.",
+            "maximum": 3,
+            "minimum": 0.01,
             "type": "number"
           },
           "knockback_m": {

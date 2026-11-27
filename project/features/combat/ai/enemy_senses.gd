@@ -55,10 +55,15 @@ static func best_cover(
 		if d >= best_d or _taken(spot, taken):
 			continue
 		# The hiding spot is projected away from the threat through this box's centre.
-		if _segment_hits_rect(spot, threat, r) or blocked(spot, threat, cover):
+		if covers(spot, threat, r, cover):
 			best_d = d
 			best = spot
 	return best
+
+
+## The test best_cover accepts a spot with: its own `box` or any face in `cover` hides it.
+static func covers(spot: Vector2, threat: Vector2, box: Rect2, cover: Array[Rect2]) -> bool:
+	return _segment_hits_rect(spot, threat, box) or blocked(spot, threat, cover)
 
 
 ## Where to head for `to` from `from`: `to` itself when the line is clear, else the corner of

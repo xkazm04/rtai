@@ -50,6 +50,8 @@ func test_guard_claims_and_reaches_cover_behind_box() -> void:
 
 func test_firing_bearings_spread_and_bursts_obey_token_limit() -> void:
 	var arena: CombatArena = _arena()
+	# the spread rule below the group size; the n32 default 0.9 lets a 4-cop line fire in place
+	arena.squad_ai.pit.roster.max_shooters_share = 0.75
 	for i: int in 4:
 		@warning_ignore("return_value_discarded")
 		_spawn(arena, Vector2(-7.0, i - 1.5))

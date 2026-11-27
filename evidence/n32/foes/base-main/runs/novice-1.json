@@ -1,0 +1,722 @@
+{
+  "controls": "wheel",
+  "death_wave": 5,
+  "profile": "novice",
+  "schema": "gtai.foes-waiting/1",
+  "seed": 1,
+  "travel_cause": {
+    "1": {
+      "cover": 1309,
+      "cover_short": 290,
+      "far_unseen": 7,
+      "fight": 2611,
+      "hold": 91,
+      "route": 52,
+      "urgent_near": 327,
+      "urgent_panic": 542
+    },
+    "2": {
+      "cover": 141,
+      "fight": 955,
+      "hold": 3,
+      "urgent_near": 139,
+      "urgent_panic": 888
+    },
+    "3": {
+      "fight": 1392,
+      "flank": 24,
+      "hold": 25
+    },
+    "4": {
+      "cover": 129,
+      "cover_short": 337,
+      "far_unseen": 2,
+      "fight": 1673,
+      "flank": 36,
+      "hold": 64,
+      "route": 43,
+      "urgent_near": 340,
+      "urgent_panic": 169
+    },
+    "5": {
+      "fight": 654
+    }
+  },
+  "wave_reached": 5,
+  "waves": [
+    {
+      "archetypes": {
+        "patrol_cop": {
+          "alive_s": 128.27,
+          "attack_m": 14.0,
+          "clear_idle_s": 93.27,
+          "clear_in_idle_s": 78.12,
+          "clear_in_s": 87.15,
+          "clear_in_unengaged_s": 42.65,
+          "clear_s": 102.3,
+          "clear_unengaged_s": 55.2,
+          "fired_before_clear": 0,
+          "idle_speed_mps": 1.74,
+          "melee": false,
+          "n": 13,
+          "never_fired": 3,
+          "never_fired_clear": 3,
+          "never_fired_clear_in": 3,
+          "react_any_s": [
+            1.15,
+            1.47,
+            0.45,
+            1.77,
+            0.87,
+            0.48,
+            0.47,
+            2.13,
+            7.42,
+            6.83
+          ],
+          "react_s": [
+            0.58,
+            0.5,
+            0.45,
+            0.72,
+            0.87,
+            0.48,
+            0.47,
+            0.47,
+            6.07,
+            6.83
+          ],
+          "rounds": 41,
+          "shot_dist_m": [
+            9.3,
+            7.75,
+            10.43,
+            5.19,
+            9.55,
+            10.01,
+            4.99,
+            8.19,
+            8.41,
+            9.56,
+            5.18,
+            13.0,
+            8.31,
+            8.64,
+            5.87,
+            13.63,
+            7.79,
+            6.85,
+            7.81,
+            7.77,
+            9.47,
+            9.75,
+            5.43,
+            6.21,
+            5.73,
+            6.25,
+            5.85,
+            8.99,
+            8.08,
+            5.48,
+            7.2,
+            10.4,
+            10.79,
+            11.61,
+            12.96,
+            13.18,
+            7.32,
+            5.97,
+            10.22,
+            5.86,
+            4.4
+          ],
+          "token_s": 71.62
+        }
+      },
+      "damage_taken": 12.0,
+      "died": false,
+      "firing_per_s": [
+        0,
+        6,
+        5,
+        2,
+        1,
+        3,
+        3,
+        2,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        2,
+        1,
+        0,
+        0,
+        0
+      ],
+      "n": 1,
+      "observed_s": 19.13,
+      "press_eligible_s": 14.88,
+      "press_s": 11.03,
+      "ranged_alive_mean": 6.7,
+      "seconds": 19.1333333333333,
+      "shots_probe": 0,
+      "shots_result": 0
+    },
+    {
+      "archetypes": {
+        "patrol_cop": {
+          "alive_s": 56.92,
+          "attack_m": 14.0,
+          "clear_idle_s": 48.38,
+          "clear_in_idle_s": 32.72,
+          "clear_in_s": 35.43,
+          "clear_in_unengaged_s": 18.45,
+          "clear_s": 51.1,
+          "clear_unengaged_s": 34.12,
+          "fired_before_clear": 0,
+          "idle_speed_mps": 1.96,
+          "melee": false,
+          "n": 14,
+          "never_fired": 3,
+          "never_fired_clear": 3,
+          "never_fired_clear_in": 3,
+          "react_any_s": [
+            1.17,
+            1.3,
+            1.37,
+            1.38,
+            1.43,
+            1.6,
+            1.63,
+            1.97,
+            2.12,
+            2.28,
+            2.48
+          ],
+          "react_s": [
+            0.32,
+            0.6,
+            0.37,
+            0.72,
+            0.28,
+            0.38,
+            0.52,
+            0.85,
+            0.77,
+            0.65,
+            0.53
+          ],
+          "rounds": 17,
+          "shot_dist_m": [
+            11.4,
+            9.1,
+            10.96,
+            8.36,
+            11.99,
+            11.44,
+            9.48,
+            10.55,
+            11.03,
+            10.7,
+            9.63,
+            9.2,
+            10.5,
+            8.82,
+            11.4,
+            9.62,
+            11.76
+          ],
+          "token_s": 31.9
+        }
+      },
+      "damage_taken": 3.0,
+      "died": false,
+      "firing_per_s": [
+        0,
+        8,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "n": 2,
+      "observed_s": 8.02,
+      "press_eligible_s": 7.38,
+      "press_s": 4.17,
+      "ranged_alive_mean": 7.1,
+      "seconds": 8.01666666666667,
+      "shots_probe": 0,
+      "shots_result": 0
+    },
+    {
+      "archetypes": {
+        "contractor": {
+          "alive_s": 4.15,
+          "attack_m": 15.0,
+          "clear_idle_s": 3.57,
+          "clear_in_idle_s": 2.55,
+          "clear_in_s": 3.13,
+          "clear_in_unengaged_s": 0.5,
+          "clear_s": 4.15,
+          "clear_unengaged_s": 1.52,
+          "fired_before_clear": 0,
+          "idle_speed_mps": 0.46,
+          "melee": false,
+          "n": 1,
+          "never_fired": 0,
+          "never_fired_clear": 0,
+          "never_fired_clear_in": 0,
+          "react_any_s": [
+            1.78
+          ],
+          "react_s": [
+            0.77
+          ],
+          "rounds": 5,
+          "shot_dist_m": [
+            9.79,
+            9.49,
+            9.1,
+            7.19,
+            7.12
+          ],
+          "token_s": 4.13
+        },
+        "riot_cop": {
+          "alive_s": 16.6,
+          "attack_m": 1.5,
+          "clear_idle_s": 15.07,
+          "clear_in_idle_s": 1.52,
+          "clear_in_s": 1.73,
+          "clear_in_unengaged_s": 1.4,
+          "clear_s": 16.6,
+          "clear_unengaged_s": 14.67,
+          "fired_before_clear": 2,
+          "idle_speed_mps": 2.47,
+          "melee": true,
+          "n": 4,
+          "never_fired": 0,
+          "never_fired_clear": 0,
+          "never_fired_clear_in": 0,
+          "react_any_s": [
+            3.37,
+            3.4,
+            3.93,
+            3.97
+          ],
+          "react_s": [
+            0.73,
+            1.25
+          ],
+          "rounds": 4,
+          "shot_dist_m": [
+            2.14,
+            2.18,
+            1.32,
+            1.92
+          ],
+          "token_s": 8.2
+        },
+        "rocket_trooper": {
+          "alive_s": 16.87,
+          "attack_m": 20.0,
+          "clear_idle_s": 10.68,
+          "clear_in_idle_s": 8.88,
+          "clear_in_s": 13.75,
+          "clear_in_unengaged_s": 4.08,
+          "clear_s": 15.55,
+          "clear_unengaged_s": 5.88,
+          "fired_before_clear": 0,
+          "idle_speed_mps": 1.33,
+          "melee": false,
+          "n": 4,
+          "never_fired": 0,
+          "never_fired_clear": 0,
+          "never_fired_clear_in": 0,
+          "react_any_s": [
+            1.33,
+            1.4,
+            2.15,
+            2.9
+          ],
+          "react_s": [
+            1.25,
+            0.8,
+            2.02,
+            1.92
+          ],
+          "rounds": 5,
+          "shot_dist_m": [
+            11.56,
+            15.36,
+            7.92,
+            11.06,
+            7.4
+          ],
+          "token_s": 9.05
+        },
+        "swat": {
+          "alive_s": 8.3,
+          "attack_m": 20.0,
+          "clear_idle_s": 7.4,
+          "clear_in_idle_s": 6.23,
+          "clear_in_s": 7.13,
+          "clear_in_unengaged_s": 1.28,
+          "clear_s": 8.3,
+          "clear_unengaged_s": 2.45,
+          "fired_before_clear": 0,
+          "idle_speed_mps": 1.42,
+          "melee": false,
+          "n": 2,
+          "never_fired": 0,
+          "never_fired_clear": 0,
+          "never_fired_clear_in": 0,
+          "react_any_s": [
+            1.22,
+            1.57
+          ],
+          "react_s": [
+            0.8,
+            0.82
+          ],
+          "rounds": 9,
+          "shot_dist_m": [
+            13.97,
+            13.21,
+            12.51,
+            13.55,
+            12.68,
+            11.85,
+            5.87,
+            5.65,
+            5.65
+          ],
+          "token_s": 7.88
+        }
+      },
+      "damage_taken": 55.3792366663615,
+      "died": false,
+      "firing_per_s": [
+        0,
+        5,
+        3,
+        3,
+        1,
+        0,
+        0
+      ],
+      "n": 3,
+      "observed_s": 6.17,
+      "press_eligible_s": 4.15,
+      "press_s": 3.62,
+      "ranged_alive_mean": 4.75,
+      "seconds": 6.16666666666667,
+      "shots_probe": 0,
+      "shots_result": 0
+    },
+    {
+      "archetypes": {
+        "contractor": {
+          "alive_s": 32.08,
+          "attack_m": 15.0,
+          "clear_idle_s": 15.92,
+          "clear_in_idle_s": 12.97,
+          "clear_in_s": 13.23,
+          "clear_in_unengaged_s": 9.53,
+          "clear_s": 16.18,
+          "clear_unengaged_s": 12.48,
+          "fired_before_clear": 0,
+          "idle_speed_mps": 1.65,
+          "melee": false,
+          "n": 4,
+          "never_fired": 3,
+          "never_fired_clear": 3,
+          "never_fired_clear_in": 3,
+          "react_any_s": [
+            0.77
+          ],
+          "react_s": [
+            0.77
+          ],
+          "rounds": 3,
+          "shot_dist_m": [
+            5.37,
+            5.9,
+            6.54
+          ],
+          "token_s": 17.13
+        },
+        "patrol_cop": {
+          "alive_s": 14.65,
+          "attack_m": 14.0,
+          "clear_idle_s": 10.52,
+          "clear_in_idle_s": 9.27,
+          "clear_in_s": 9.57,
+          "clear_in_unengaged_s": 7.63,
+          "clear_s": 10.82,
+          "clear_unengaged_s": 8.88,
+          "fired_before_clear": 0,
+          "idle_speed_mps": 2.15,
+          "melee": false,
+          "n": 2,
+          "never_fired": 1,
+          "never_fired_clear": 1,
+          "never_fired_clear_in": 1,
+          "react_any_s": [
+            2.3
+          ],
+          "react_s": [
+            0.72
+          ],
+          "rounds": 2,
+          "shot_dist_m": [
+            8.52,
+            8.07
+          ],
+          "token_s": 7.15
+        },
+        "riot_cop": {
+          "alive_s": 6.3,
+          "attack_m": 1.5,
+          "clear_idle_s": 3.35,
+          "clear_in_idle_s": 0.0,
+          "clear_in_s": 0.0,
+          "clear_in_unengaged_s": 0.0,
+          "clear_s": 3.92,
+          "clear_unengaged_s": 2.6,
+          "fired_before_clear": 1,
+          "idle_speed_mps": 2.47,
+          "melee": true,
+          "n": 1,
+          "never_fired": 0,
+          "never_fired_clear": 0,
+          "never_fired_clear_in": 0,
+          "react_any_s": [
+            0.28
+          ],
+          "react_s": [],
+          "rounds": 1,
+          "shot_dist_m": [
+            2.13
+          ],
+          "token_s": 3.23
+        },
+        "rocket_trooper": {
+          "alive_s": 11.67,
+          "attack_m": 20.0,
+          "clear_idle_s": 8.57,
+          "clear_in_idle_s": 8.57,
+          "clear_in_s": 9.4,
+          "clear_in_unengaged_s": 8.57,
+          "clear_s": 9.4,
+          "clear_unengaged_s": 8.57,
+          "fired_before_clear": 0,
+          "idle_speed_mps": 2.71,
+          "melee": false,
+          "n": 2,
+          "never_fired": 2,
+          "never_fired_clear": 2,
+          "never_fired_clear_in": 2,
+          "react_any_s": [],
+          "react_s": [],
+          "rounds": 0,
+          "shot_dist_m": [],
+          "token_s": 8.23
+        },
+        "swat": {
+          "alive_s": 18.9,
+          "attack_m": 20.0,
+          "clear_idle_s": 13.27,
+          "clear_in_idle_s": 12.45,
+          "clear_in_s": 14.35,
+          "clear_in_unengaged_s": 2.03,
+          "clear_s": 15.17,
+          "clear_unengaged_s": 2.85,
+          "fired_before_clear": 0,
+          "idle_speed_mps": 1.73,
+          "melee": false,
+          "n": 3,
+          "never_fired": 0,
+          "never_fired_clear": 0,
+          "never_fired_clear_in": 0,
+          "react_any_s": [
+            0.43,
+            1.53,
+            1.47
+          ],
+          "react_s": [
+            0.43,
+            0.72,
+            1.47
+          ],
+          "rounds": 18,
+          "shot_dist_m": [
+            13.27,
+            12.4,
+            11.64,
+            14.18,
+            13.23,
+            12.29,
+            6.65,
+            6.69,
+            6.52,
+            7.12,
+            6.98,
+            6.95,
+            8.95,
+            8.52,
+            8.2,
+            6.38,
+            5.84,
+            5.91
+          ],
+          "token_s": 18.15
+        }
+      },
+      "damage_taken": 3.0,
+      "died": false,
+      "firing_per_s": [
+        0,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "n": 4,
+      "observed_s": 13.27,
+      "press_eligible_s": 8.35,
+      "press_s": 6.23,
+      "ranged_alive_mean": 5.83,
+      "seconds": 13.2666666666667,
+      "shots_probe": 0,
+      "shots_result": 0
+    },
+    {
+      "archetypes": {
+        "contractor": {
+          "alive_s": 4.4,
+          "attack_m": 15.0,
+          "clear_idle_s": 3.87,
+          "clear_in_idle_s": 2.03,
+          "clear_in_s": 2.57,
+          "clear_in_unengaged_s": 0.68,
+          "clear_s": 4.4,
+          "clear_unengaged_s": 2.52,
+          "fired_before_clear": 0,
+          "idle_speed_mps": 1.56,
+          "melee": false,
+          "n": 2,
+          "never_fired": 0,
+          "never_fired_clear": 0,
+          "never_fired_clear_in": 0,
+          "react_any_s": [
+            1.43,
+            1.62
+          ],
+          "react_s": [
+            0.82,
+            0.4
+          ],
+          "rounds": 6,
+          "shot_dist_m": [
+            8.28,
+            7.64,
+            11.3,
+            7.07,
+            10.25,
+            9.57
+          ],
+          "token_s": 4.37
+        },
+        "patrol_cop": {
+          "alive_s": 2.2,
+          "attack_m": 14.0,
+          "clear_idle_s": 1.6,
+          "clear_in_idle_s": 1.13,
+          "clear_in_s": 1.15,
+          "clear_in_unengaged_s": 0.88,
+          "clear_s": 1.62,
+          "clear_unengaged_s": 1.35,
+          "fired_before_clear": 0,
+          "idle_speed_mps": 1.69,
+          "melee": false,
+          "n": 1,
+          "never_fired": 1,
+          "never_fired_clear": 1,
+          "never_fired_clear_in": 1,
+          "react_any_s": [],
+          "react_s": [],
+          "rounds": 0,
+          "shot_dist_m": [],
+          "token_s": 2.18
+        },
+        "war_machine": {
+          "alive_s": 7.93,
+          "attack_m": 18.0,
+          "clear_idle_s": 5.08,
+          "clear_in_idle_s": 4.33,
+          "clear_in_s": 7.18,
+          "clear_in_unengaged_s": 1.93,
+          "clear_s": 7.93,
+          "clear_unengaged_s": 2.68,
+          "fired_before_clear": 0,
+          "idle_speed_mps": 0.87,
+          "melee": false,
+          "n": 1,
+          "never_fired": 0,
+          "never_fired_clear": 0,
+          "never_fired_clear_in": 0,
+          "react_any_s": [
+            3.88
+          ],
+          "react_s": [
+            3.13
+          ],
+          "rounds": 3,
+          "shot_dist_m": [
+            1.68,
+            1.86,
+            1.59
+          ],
+          "token_s": 3.32
+        }
+      },
+      "damage_taken": 89.2874300003057,
+      "died": true,
+      "firing_per_s": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "n": 5,
+      "observed_s": 7.93,
+      "press_eligible_s": 2.2,
+      "press_s": 0.52,
+      "ranged_alive_mean": 1.83,
+      "seconds": -1.0,
+      "shots_probe": 0,
+      "shots_result": 0
+    }
+  ]
+}

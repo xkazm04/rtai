@@ -1,0 +1,229 @@
+diff --git a/project/dev/foes_n31/waiting_cause.gd b/project/dev/foes_n31/waiting_cause.gd
+index 2eae1798d..38fb0c53e 100644
+--- a/project/dev/foes_n31/waiting_cause.gd
++++ b/project/dev/foes_n31/waiting_cause.gd
+@@ -8,6 +8,8 @@ extends RefCounted
+ const SHORT_M: float = 3.0
+ 
+ var counts: Dictionary[int, Dictionary] = {}
++## Foe id -> the cause counted this tick (n32 b3 cover walks read and clear it).
++var marks: Dictionary[int, String] = {}
+ 
+ 
+ ## `mind` null (legacy gait or no mind) counts nothing.
+@@ -18,6 +20,7 @@ func note(wave: int, mind: SquadMind, rivet: Vector2) -> void:
+ 	var row: Dictionary = counts.get(wave, {})
+ 	var cause: String = "fight" if e.gait.mode == FoeGait.Mode.FIGHT else cause_of(mind, rivet)
+ 	row[cause] = row.get(cause, 0) + 1
++	marks[e.id] = cause
+ 	counts[wave] = row
+ 
+ 
+diff --git a/project/dev/foes_n31/waiting_probe.gd b/project/dev/foes_n31/waiting_probe.gd
+index f693617d3..4e1e09c27 100644
+--- a/project/dev/foes_n31/waiting_probe.gd
++++ b/project/dev/foes_n31/waiting_probe.gd
+@@ -5,6 +5,7 @@ extends "res://dev/gauntlet/gauntlet.gd"
+ 
+ const Tally = preload("res://dev/foes_n31/waiting_tally.gd")
+ const Repicks = preload("res://dev/foes_n31/cover_repicks.gd")
++const Walks = preload("res://dev/foes_n31/cover_walks.gd")
+ const OUT_FLAG: String = "--waiting-out"
+ const KNOWN: PackedStringArray = [
+ 	"--seed",
+@@ -28,6 +29,7 @@ const GAME_FLAGS: PackedStringArray = ["--foe-fire", "--foe-moves", "--foe-cover
+ var _out_path: String = ""
+ var _tally: Tally
+ var _repicks: Repicks = Repicks.new()
++var _walks: Walks = Walks.new()
+ 
+ 
+ func _invalid_arg(args: ArenaArgs) -> String:
+@@ -50,6 +52,7 @@ func _run_headless() -> void:
+ 		session.step()
+ 		_tally.observe(session.stage)
+ 		_repicks.observe(session.stage)
++		_walks.observe(session.stage, _tally.cause.marks, _tally.wave_of)
+ 		if pilot != null and (session.stage.arena as GauntletCombat).report_bot_freeze():
+ 			_result_path = ""
+ 			_write_waiting()
+@@ -68,6 +71,7 @@ func _write_waiting() -> void:
+ 	var out: Dictionary = _tally.to_dict()
+ 	out["travel_cause"] = _tally.cause.to_dict()  # b4j: why in-range clear-line foes TRAVEL
+ 	out["cover_repicks"] = _repicks.to_dict()  # n32 b2: new cover spots per cop-second
++	out["cover_walks"] = _walks.to_dict()  # n32 b3: each cover walk and its start reason
+ 	if file == null or not file.store_string(JSON.stringify(out, "  ", true) + "\n"):
+ 		Log.error("foes-waiting", "cannot write %s" % _out_path)
+ 		return
+diff --git a/project/dev/foes_n31/waiting_tally.gd b/project/dev/foes_n31/waiting_tally.gd
+index 67d332c19..bea237719 100644
+--- a/project/dev/foes_n31/waiting_tally.gd
++++ b/project/dev/foes_n31/waiting_tally.gd
+@@ -25,6 +25,8 @@ class Foe:
+ 
+ 
+ var cause: Cause = Cause.new()
++## Foe id -> wave, for the cover-walk probe (n32 b3).
++var wave_of: Dictionary[int, int] = {}
+ var _run: GauntletRun
+ var _foes: Dictionary[int, Foe] = {}
+ var _waves: Dictionary[int, Wave] = {}
+@@ -54,6 +56,7 @@ func observe(stage: ArenaStage) -> void:
+ 		var foe: Foe = _foes.get(h.id, null)
+ 		if foe == null:
+ 			foe = _enroll(h, stage)
++			wave_of[h.id] = foe.wave
+ 		if foe.done:
+ 			continue
+ 		if not h.alive():
+diff --git a/project/dev/foes_n31/cover_walks.gd b/project/dev/foes_n31/cover_walks.gd
+new file mode 100644
+index 000000000..8c9becb54
+--- /dev/null
++++ b/project/dev/foes_n31/cover_walks.gd
+@@ -0,0 +1,138 @@
++extends RefCounted
++## n32 foes (b3): every cover walk of a ranged squad member, read-only. A walk is a stretch of ticks
++## in motion COVER, not strafing, more than FoeGait.ARRIVED_M from its destination; a new spot
++## (> SPOT_M away) starts a new walk. Its start reason: peek_return (token holder back to its hide),
++## end_<hold reason> (a hold event since the last walk start), first (first cover of this cop),
++## repick (was in COVER, new spot), resume (was in COVER, same spot) or redraw (came back to
++## COVER from strafe / flank / engage). `bucket`: ticks waiting_cause counted cover(_short).
++
++const SPOT_M: float = 0.5
++const FIELDS: Array[String] = [
++	"wave", "reason", "walked_m", "ticks", "bucket", "toward", "straight_m", "spot_rivet_m"
++]
++
++
++class Walk:
++	extends RefCounted
++	var to: Vector2 = Vector2.INF
++	var reason: String = ""
++	var wave: int = -1
++	var ticks: int = 0
++	var bucket: int = 0
++	var walked: float = 0.0
++	var last: Vector2 = Vector2.INF
++	var toward: bool = false
++	var straight: float = 0.0
++	var spot_rivet: float = 0.0
++
++
++## One row per walk, FIELDS order.
++var walks: Array = []
++var _open: Dictionary[int, Walk] = {}
++var _was_cover: Dictionary[int, bool] = {}
++var _seen: Dictionary[int, bool] = {}
++var _events: Dictionary[int, int] = {}
++var _last_to: Dictionary[int, Vector2] = {}
++var _rivet: Vector2 = Vector2.ZERO
++var _tick: int = 0
++
++
++## `marks` maps foe id -> the cause waiting_cause counted this tick; `waves` maps id -> wave.
++func observe(
++	stage: ArenaStage, marks: Dictionary[int, String], waves: Dictionary[int, int]
++) -> void:
++	var squad: ArenaSquad = stage.arena.squad_ai
++	if squad == null:
++		return
++	_rivet = stage.arena.rivet.pos
++	_tick = stage.arena.tick
++	for id: int in squad.minds:
++		var mind: SquadMind = squad.minds[id]
++		if mind.agent.melee():
++			continue
++		if not mind.agent.alive():
++			_close(id)
++			continue
++		var mark: String = marks.get(id, "")
++		var wave: int = waves.get(id, -1)
++		_step(id, mind, mark, wave)
++	marks.clear()
++
++
++func _step(id: int, mind: SquadMind, mark: String, wave: int) -> void:
++	var e: EnemyAgent = mind.agent
++	var cover: bool = mind.motion == EnemyAgent.State.COVER and not mind.strafing
++	var to: Vector2 = mind.destination()
++	var walking: bool = (
++		cover
++		and not mind.mobile_goal.is_finite()
++		and to.is_finite()
++		and e.pos.distance_to(to) > FoeGait.ARRIVED_M
++	)
++	var w: Walk = _open.get(id, null)
++	if not walking or (w != null and w.to.distance_to(to) > SPOT_M):
++		_close(id)
++		w = null
++	if walking and w == null:
++		w = _start(id, mind)
++		_open[id] = w
++	if walking:
++		w.ticks += 1
++		w.bucket += int(mark.begins_with("cover"))
++		w.walked += e.pos.distance_to(w.last)
++		w.last = e.pos
++		w.wave = wave if w.wave < 0 else w.wave
++	_was_cover[id] = cover
++	_seen[id] = _seen.get(id, false) or cover
++
++
++func _start(id: int, mind: SquadMind) -> Walk:
++	var e: EnemyAgent = mind.agent
++	var events: int = mind._hold.events
++	var w: Walk = Walk.new()
++	w.to = mind.destination()
++	w.reason = "redraw"
++	if _tick < mind._return_until:
++		w.reason = "peek_return"
++	elif not _seen.get(id, false):
++		w.reason = "first"
++	elif events > _events.get(id, 0):
++		w.reason = "end_" + String(mind._hold.last)
++	elif _was_cover.get(id, false):
++		var before: Vector2 = _last_to.get(id, Vector2.INF)
++		var again: bool = before.distance_to(w.to) <= SPOT_M
++		w.reason = "resume" if again else "repick"
++	_events[id] = events
++	_last_to[id] = w.to
++	w.last = e.pos
++	w.spot_rivet = w.to.distance_to(_rivet)
++	w.toward = w.spot_rivet < e.pos.distance_to(_rivet)
++	w.straight = e.pos.distance_to(w.to)
++	return w
++
++
++func _close(id: int) -> void:
++	var w: Walk = _open.get(id, null)
++	if w == null or not _open.erase(id):
++		return
++	(
++		walks
++		. append(
++			[
++				w.wave,
++				w.reason,
++				snappedf(w.walked, 0.01),
++				w.ticks,
++				w.bucket,
++				w.toward,
++				snappedf(w.straight, 0.01),
++				snappedf(w.spot_rivet, 0.01),
++			]
++		)
++	)
++
++
++func to_dict() -> Dictionary:
++	for id: int in _open.keys():
++		_close(id)
++	return {"fields": FIELDS, "walks": walks}
+diff --git a/project/dev/foes_n31/cover_walks.gd.uid b/project/dev/foes_n31/cover_walks.gd.uid
+new file mode 100644
+index 000000000..b882c0fe0
+--- /dev/null
++++ b/project/dev/foes_n31/cover_walks.gd.uid
+@@ -0,0 +1 @@
++uid://cv2t6klutvci4

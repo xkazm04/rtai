@@ -18,6 +18,8 @@ static func valid(flag: String, s: String) -> bool:
 			ok = not s.is_empty()
 		"--foe-moves":
 			ok = s in ["legacy", "split"]
+		"--foe-cover":
+			ok = s in ["legacy", "sticky"]
 		"--foe-fire":
 			ok = s in ["hot"]
 		"--stalk":

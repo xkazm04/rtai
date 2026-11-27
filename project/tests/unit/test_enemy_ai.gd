@@ -24,15 +24,15 @@ func test_at_most_max_shooters_hold_a_token() -> void:
 	for e: EnemyAgent in pit.agents:
 		e.sees = true
 	EnemySquad.assign(pit.agents, pit.rivet_pos, pit.roster)
-	# n31 verdict B: 5 ranged alive -> max(3, ceil(0.75 x 5)) = 4 tokens (share 0.75).
+	# n31 verdict B: 5 ranged alive -> max(3, ceil(0.9 x 5)) = 5 tokens (share 0.9, n32 b12).
 	assert_eq(EnemySquad.holders(pit.agents, false), EnemySquad.shooter_slots(pit.roster, 5))
-	assert_eq(EnemySquad.holders(pit.agents, false), 4)
+	assert_eq(EnemySquad.holders(pit.agents, false), 5)
 
 
 func test_shooter_slots_are_a_share_of_the_ranged_alive() -> void:
 	var r: EnemyRoster = EnemyRoster.shipped()
-	assert_eq(EnemySquad.shooter_slots(r, 13), 10, "ceil(0.75 x 13)")
-	assert_eq(EnemySquad.shooter_slots(r, 4), 3)
+	assert_eq(EnemySquad.shooter_slots(r, 13), 12, "ceil(0.9 x 13)")
+	assert_eq(EnemySquad.shooter_slots(r, 4), 4)
 	assert_eq(EnemySquad.shooter_slots(r, 2), 3, "the floor covers a small squad")
 	r.max_shooters_share = 0.0
 	assert_eq(EnemySquad.shooter_slots(r, 13), r.max_shooters, "no share: the fixed legacy cap")
@@ -45,16 +45,20 @@ func test_the_token_cap_counts_only_ranged_members_alive() -> void:
 	for e: EnemyAgent in pit.agents:
 		e.sees = true
 	EnemySquad.assign(pit.agents, pit.rivet_pos, pit.roster)
-	assert_eq(EnemySquad.holders(pit.agents, false), 10)
+	assert_eq(EnemySquad.holders(pit.agents, false), 12)
 	for e: EnemyAgent in pit.agents:
 		e.token = false
 		e.state = EnemyAgent.State.DEAD if e.id % 2 == 0 else e.state
 	EnemySquad.assign(pit.agents, pit.rivet_pos, pit.roster)
-	assert_eq(EnemySquad.holders(pit.agents, false), 6, "7 alive of 13: the dead do not count")
+	assert_eq(
+		EnemySquad.holders(pit.agents, false),
+		7,
+		"7 alive of 13: the dead do not count (ceil 0.9 x 7)"
+	)
 	for e: EnemyAgent in pit.agents:
 		e.token = false
 	EnemySquad.assign(pit.agents, pit.rivet_pos, pit.roster, 13)
-	assert_eq(EnemySquad.holders(pit.agents, false), 7, "10 slots, 7 alive")
+	assert_eq(EnemySquad.holders(pit.agents, false), 7, "12 slots, 7 alive")
 
 
 func test_a_hit_staggers_a_cop_and_cancels_the_windup() -> void:
