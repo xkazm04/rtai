@@ -1,4 +1,4 @@
-# RTAI n33, lane fight: running report (draft 7, 2026-11-27 23:20, session 10)
+# RTAI n33, lane fight: running report (draft 8, 2026-11-28 01:10, session 11)
 
 Lane `fight`, branch `n33-fight`, worktree `gtai-wt/n23-street`, base `int-n32` = `e4927ff3c`.
 Themes: Rivet's combat animations and how every enemy kind takes every weapon. This is the first running report.
@@ -91,8 +91,14 @@ each item is given honestly below.
    the crescent on the tip at the hit, follow-through, re-chamber, guard from 23. Anticipation **0 -> 5** ticks, drawn
    contact **0 -> 5** (sim contact 6), longest held cell **23 -> 8**; the other 13 moves unchanged; the sim is not
    touched. Strip `n33f-04b/evidence/n33-fight/04-moves/04b/strip_katana_after.png`; mutate `rivet_thrust.gd`
-   75 %. The play take (04d) comes next and decides the merge. What does not yet: the jump from the raised blade to
-   the guard, and the left facing, which still has no settle cell (art).
+   75 %. The crescent that rides the cut (04e, `eb3dc7c7d`) now trails on the side the sim cuts in 4 of 4 facings
+   (was 2 of 4), 11 frames in an empty street (was 3-4), mutate `rivet_swipe_tip.gd` **18/20 = 90 %**. Play take
+   (gauntlet, seed 15, wave 1, bot, katana, before | after, 25 s):
+   `gtai-masters/n33/fight/04-moves/katana_swing_32_before_after.mp4`. What a player now sees: a katana cut leaves
+   one thick tapered crescent on the side the blade moves toward, where it left an even thin hoop round his feet.
+   It still lives only about 2 frames in the fight and sits low (04e-c, cause being read). Merged into `n33-fight`
+   this session (Astra 04g step 0). Not yet: the jump from the raised blade to the guard, the left facing's settle
+   cell (art).
 
 9. **A riot cop takes a shot on his shield (item 3, 03m `e5d06480b`, 03j `b2b38bf12` `027cdb0bd`).** Our own 03d shove
    had sent every gun contact to the body, so the white sparks off the slab were gone, and a riot cop drawn as a far
@@ -107,6 +113,12 @@ each item is given honestly below.
    29-31 -> 37-38 px (standing 39) at 64 px/m, the planted boot moves 1 px on contact (was 14). Cells
    `evidence/n33-fight/03-matrix/03n/pistol_swat_{64,32}.png`. His pistol death sheet still draws a different,
    bare-headed man (cause `03o-cause.md`); a redraw passed on file (03p, 6 images) and is imported next.
+12. **A flagged take replays (item 6, 06b `63b6e28fc` `088dcc67f` `3c6a4a17d` `e7871f867` `6c6399464`).** On the
+   base a take made with `--melee-sweep=off` replayed with the sweep on and diverged at tick 60 (exit 1). The replay
+   header now records every sim flag (22, sorted, optional key under `gtai.replay/1`) and playback re-applies them,
+   the recorded set winning over the command line; old tapes replay as before. A 600-tick gauntlet take recorded
+   with the flag now replays identically without it (exit 0, 10 checkpoints, final hash); city and quest tapes
+   unchanged. Mutate of the replay code **12/12**. `evidence/n33-fight/06-hygiene/06b.md`.
 11. **Rivet's guns kick (item 4, 04c, on branch `n33-fight-04c`, not merged).** In the gauntlet every gun sent the
    same recoil and the only drawn kick was a 2.7 degree tip: 1.5-2.9 px at 32 px/m on the sides, **0** toward or away
    from the camera (`04c-cause.md`). Now a round throws the drawn figure back along the barrel, weighted per gun,
@@ -117,18 +129,24 @@ each item is given honestly below.
 
 ## What does not (yet)
 
-- **The owner's own complaint is still measurable (item 4).** 40 of 239 claw swings (16.7 %, 30 gauntlet waves) draw
-  the claw inside a living enemy who gets nothing. The cause (`evidence/n33-fight/04-moves/04f-cause.md`): after the
-  sim's last cut tick (9) the follow-through cell keeps the pincer pointed down the aim for 14 more ticks and enemies
-  walk into it (151 of 190 such ticks), and the claw's crescent sweeps the opposite way to the sim's cut in 158 of
-  239 swings. Fix briefed (04g, view only: retract to guard after the cut, crescent follows the sim), after the 04b merge.
-- **The katana crescent reads worse than the old swoosh at 32 px/m** (04d take: a thin 50 px arc for 3-4 frames, once
-  on the wrong side): the 04b wind-up is held off `n33-fight` until 04e (running) fixes it.
-- **The plasma sword fan** (`05-plasma/05a-cause.md`): drawn about the grip, so from Rivet it covers only +-55..79 deg
-  of a +-101 deg hit arc, a 65 %-thick amber wedge for 12 frames. A thin crescent over the full arc is being built
-  (05b, Astra); the flag stays off for the owner.
-- **Replays do not carry sim flags** (`06-hygiene/06a-cause.md`): a `--melee-sweep=off` take replays with the sweep on.
-  Fix chained (06b).
+- **The owner's own complaint is still measurable (item 4).** 40 of 239 claw swings (16.7 %, 30 gauntlet waves) drew
+  the claw inside a living enemy who got nothing. 04g (`e7bdb3e31`, `08907c4d4`) made the drawing follow the sim: the
+  claw retracts after its last cut and its crescent sweeps the side the sim cuts. That cut the overlap ticks
+  **190 -> 112** but not the swings: **40 -> 39** (bar 12), because 34 of them are cut ticks where the painted pincer
+  (about 2 m) reaches a body beyond the hit reach (1.4 m + body) (`evidence/n33-fight/04-moves/04g.md`). Next: a
+  no-damage graze for a body the drawn claw passes, behind `--claw-graze` (04g-b, briefed).
+- **The other blades hold the drawn weapon after the cut** (`04-moves/04h-cause.md`): one baked cell is drawn to the
+  end of the clip whatever the sim does, so after the last cut tick the katana holds 19 ticks, the baton 11, the plasma
+  sword 21 and the chainsaw 4; enemies walk into a blade that does nothing. The claw fix (04g) does not cover them.
+  Fix briefed (04h: ease to the guard 6 ticks after the last cut, view only).
+- **The katana crescent is brief in play**: about 2 frames at 30 fps in the gauntlet take against 11 in the probe.
+- **The plasma sword under `--plasma-wide`** (05b `6c1df6c36`): the fan is now a thin crescent about Rivet over
+  -102..+102 deg in all 8 facings (hit arc +-101; was -50..+180 scattered), 23 % of the blade wide (was 69 %), but in
+  play at 32 px/m the blade itself turned pale cream (05b cut its amber halo 0.95 -> 0.62) and the off arm's baked
+  swoosh still reads as the bigger swing. Mutate `melee_smear_view.gd` 5/15. 05c (amber back, pins) is briefed. The
+  flag stays off; my evidence says not yet.
+- **Replay limits** (06b): arena readers of `--shard-pop` / `--enemy-brain` and every reader of the raw OS arguments
+  (`HitFeel --feel/--wound-hold`, cast flags) are not restored from a tape (NEED director, low).
 - **Reach by facing (item 2), not merged.** On branch `n33-fight-02c` the swoosh is now a thin crescent that leaves
   the drawn blade tip and curves back along the cut (02e, `0623c39af`; area 2-40 % of the old band, at most 0.14 m
   past the tip): the paper flag and the fan are gone in all five facings I looked at
@@ -155,6 +173,9 @@ each item is given honestly below.
 - Disk: C: fell to 9 GB free (shared machine); merged builder worktrees removed, about 10 min.
 
 ## Gates
+- `6c6399464` (06b replay flags, 05b plasma, 03n-b SWAT, the load_all fix): `gate: PASS`,
+  `build/gate/6c63994641ef/gate.json`. Lint 19/19, unit 4734 passed / 0 failed, 68 scenarios, parity bit for bit
+  (planted fault caught at 629), look goldens 11/11, release-compile 1038/0.
 - `9421f0ec5` (03i flash, 03k cannon kill, 03m card block, 03j shield): `gate: FAIL`, `build/gate/9421f0ec5d99/gate.json`.
   Unit 4725 passed / 0 failed, but `load_all` failed one dev probe: `dev/fight_n33/flash/flash_take.gd:61` names
   `HIT_FRAMING`, which the 03i/03h merge left in `MatrixCrop`. Release-compile 1037/0 (a release export is unaffected),
@@ -170,6 +191,12 @@ each item is given honestly below.
 ## Calls for the owner
 - The pick-card hold length: by death (36-150 ticks, usually about 1.1 s), against a fixed 1.6 s. A clip follows with
   the films.
+- The plasma sword's wide sweep (`--plasma-wide`): off. The crescent now matches the hit arc in 8 of 8 facings,
+  but in play the blade lost its amber glow under the flag (05c is fixing it). Clip:
+  `gtai-masters/n33/fight/05-plasma/plasma_wide_off_on_32.mp4` (15 s, off | on, the same ticks).
+- The claw that passes through a body beyond its reach: I chose a no-damage graze (04g-b, behind a flag). The
+  alternative is one value: raise the claw's hit reach from 1.4 m to the drawn ~1.85 m. That raises claw DPS, so the
+  call is yours if it moves more than 15 %.
 
 ## Merge notes
 - `project/boot/launch_args.gd` KNOWN_FLAGS: fight appends `--hit-shove`; n33-foes appends its own flags at the same
@@ -180,10 +207,10 @@ each item is given honestly below.
   `tools/debt/merge_baseline.mjs`.
 
 ## Next steps
-In order: 04e crescent fix -> merge 04b (katana wind-up + crescent) -> 04g claw pass-through (bar 0) -> 04c-b gun-kick
-take + merge -> 03p-b SWAT death import -> 03t reaction matrix after, scored by the same rubric (the owner's before |
-after sheet) -> 05b plasma crescent -> 06b replay flags -> the other blades' held-after-window (katana 19, baton 11,
-plasma 21 ticks) -> the 64 px/m hit ring -> mutate hygiene (`blade_marks`, `shot_draw`, `melee_smear_view`, `rivet_swipe`).
+In order: 04g-b claw graze (flag, measured, take) -> 04e-c katana crescent held through the linger at blade height ->
+04h the other blades back to guard 6 ticks after the cut -> 05c plasma glow + pins -> 04c-b gun-kick take + merge ->
+03p-b SWAT death import -> 03t reaction matrix after, scored by the same rubric (the owner's before | after sheet) ->
+the 64 px/m hit ring (03q-b) -> mutate hygiene (`blade_marks`, `shot_draw`, `melee_smear_view`, `rivet_swipe`).
 
 ## Builder ledger
 See JOURNAL `BUILDER` / `ASTRA` lines. Sessions 1-3 ended partial on shared-tree contention. Session 4 uses one
