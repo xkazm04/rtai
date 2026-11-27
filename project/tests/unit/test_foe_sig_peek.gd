@@ -148,3 +148,49 @@ func test_claimed_hide_and_two_blind_sides_are_rejected() -> void:
 	assert_not_null(alternate)
 	if alternate != null:
 		assert_almost_eq(alternate.peek_spot.y, -first.peek_spot.y, 0.001)
+
+
+func test_skips_street_wall_with_hide_spot_outside_road() -> void:
+	var e: EnemyAgent = mind.agent
+	var pit: EnemyPit = squad.pit
+	pit.rivet_pos = Vector2(-8, 0)
+	pit.bounds = Rect2(-16, -4, 32, 8)
+	var wall: Rect2 = Rect2(-3, 3, 6, 1)
+	var wall_hide: Vector2 = EnemySenses.cover_spot(wall, pit.rivet_pos, e.radius())
+	e.pos = Vector2(wall_hide.x, 3.9)
+	assert_false(pit.bounds.has_point(wall_hide))
+	assert_lt(e.pos.distance_to(wall_hide), e.pos.distance_to(cop.pos))
+	var site: FoeSigPeekSite = FoeSigPeek.pick(e, pit, _map([wall, BOX]), e.arch.attack_m)
+	assert_not_null(site)
+	if site != null:
+		assert_eq(site.cover_box, BOX)
+		assert_true(pit.bounds.has_point(site.hide_spot))
+
+
+func test_patrol_plans_for_a_box_twelve_metres_away() -> void:
+	cop.pos = Vector2(13, 0)
+	assert_eq(mind.agent.arch.attack_m, 14.0)
+	assert_eq(cop.pos.distance_to(cop.pos.clamp(BOX.position, BOX.end)), 12.0)
+	assert_null(_step())
+	assert_eq(mind.motion, EnemyAgent.State.COVER)
+	assert_eq(mind.agent.goal, EnemySenses.cover_spot(BOX, arena.rivet.pos, mind.agent.radius()))
+	assert_false(mind.sig.may_fire(mind, arena.tick))
+
+
+func test_denied_search_waits_for_staggered_retry_even_when_budget_opens() -> void:
+	var pit: EnemyPit = squad.pit
+	var map: GuardRouteMap = arena.guard_map
+	pit.rivet_pos = arena.rivet.pos
+	pit.tick = 20
+	mind.cover_ceiling = map.cover_searches
+	var searches: int = map.cover_searches
+	assert_eq(mind.sig.velocity(mind, pit, map), Vector2.INF)
+	mind.cover_ceiling += 1
+	var retry: int = pit.tick + SquadMind.PLAN_TICKS / 2 + mind.agent.id % 5
+	while pit.tick + 1 < retry:
+		pit.tick += 1
+		assert_eq(mind.sig.velocity(mind, pit, map), Vector2.INF)
+		assert_eq(map.cover_searches, searches)
+	pit.tick = retry
+	assert_true(mind.sig.velocity(mind, pit, map).is_finite())
+	assert_eq(map.cover_searches, searches + 1)

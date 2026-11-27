@@ -28,8 +28,9 @@ func velocity(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 			_leave(mind)
 		if _site == null:
 			if map.cover_searches >= mind.cover_ceiling:
+				_next_plan = pit.tick + SquadMind.PLAN_TICKS / 2 + e.id % 5
 				return Vector2.INF
-			_site = pick(e, pit, map, SquadMind.COVER_RADIUS_M)
+			_site = pick(e, pit, map, e.arch.attack_m)
 		_next_plan = pit.tick + SquadMind.PLAN_TICKS
 	if _site == null:
 		return Vector2.INF
@@ -71,7 +72,10 @@ func may_fire(mind: SquadMind, tick: int) -> bool:
 static func pick(
 	e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap, radius_m: float
 ) -> FoeSigPeekSite:
-	var boxes: Array[Rect2] = map.boxes_near(e.pos, radius_m)
+	var boxes: Array[Rect2] = []
+	for box: Rect2 in map.boxes_near(e.pos, radius_m):
+		if pit.bounds.has_point(EnemySenses.cover_spot(box, pit.rivet_pos, e.radius())):
+			boxes.append(box)
 	var claims: Array[Vector2] = pit.claims(e)
 	while not boxes.is_empty():
 		var hide: Vector2 = EnemySenses.best_cover(e, pit.rivet_pos, boxes, claims)
@@ -82,7 +86,7 @@ static func pick(
 				continue
 			var site: FoeSigPeekSite = FoeSigPeekSite.new(box, hide)
 			for point: Vector2 in site.sides(e.id, e.radius() + e.arch.sig.peek_out_m):
-				if not pit.bounds.has_point(hide) or not pit.bounds.has_point(point):
+				if not pit.bounds.has_point(point):
 					continue
 				if (
 					point.distance_to(pit.rivet_pos) <= e.arch.attack_m
