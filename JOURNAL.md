@@ -95,3 +95,10 @@ NEXT (session 4):
 - 03:53 FEEL (item 1, look): "In wave 3 the SWAT line now fires long straw tracers, the patrol cops short amber slugs and the gunner a fat ice-blue bolt, so a player can see which gun is shooting at him before it lands." (Sound part not yet earned.)
 - 03:54 Session 3 ends. BUILDER RUNNING 01g since 03:06 (its END 03:58; code committed ad4b002d6; it only reports after2 look.json; if it dies nothing is lost). No other builder running. Lane lock: free at 03:51.
 - 03:58 BUILDER 01g 52 accepted: ad4b002d6; after2 look.json at 32 px/m: pistol 24x10, rifle 64x4, gunner 43x15 px (gunner now longer and wider than the pistol; rifle longest and thinnest; 64 px/m 50x21 / 130x7 / 85x31); gunner rim ice blue (176,215,244). Tests 73/0. It viewed sheets 01-05 only (the judge saw all 10: rounds visible). FRICTION rev worktree: `git worktree add` of the snapshot took ~18 min on the busy machine (round_clips 30 min total). Leftover temp worktree `AppData\Local\Temp\gtai-rounds-ad4b002d6-64384` (ours: remove it with `git worktree remove` next session if still there).
+
+## Session 4 (iteration 4, BUILD), 03:53 - 05:23
+
+- 03:55 START. No `NEED melee` in the other lanes' journals; lane lock free; no builder running. 01g's report is in (03:58 line above).
+- 03:58 DECISION order: item 1 is not finished while its sound fails ("look AND sound different"): 01h (sonnet, code-only, cue rows pistol/rifle + offline ffmpeg proof + ordering test) runs beside 02f (opus, the lane's one Godot builder: plasma held blade glow + grip + smear, LOOK before commit). After 01h the director renders after3 audio clips (round_clips) and a sound-only blind judge (bar 9/10 pistol vs rifle), then the wave-3 play take re-shoot.
+- 03:59 BUILDER RUNNING 02f (opus, END ~04:40) since 03:59
+- 03:59 BUILDER RUNNING 01h (sonnet, END ~04:30) since 03:59
