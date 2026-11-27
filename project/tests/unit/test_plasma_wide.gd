@@ -123,3 +123,70 @@ func test_smear_tint_is_amber_only_for_plasma_with_the_flag() -> void:
 	MeleeHit.plasma_wide = true
 	assert_eq(MeleeSmearView.tint_of(&"plasma_sword"), MeleeSmearView.PLASMA_AMBER)
 	assert_eq(MeleeSmearView.tint_of(&"katana"), MeleeSmearView.STEEL)
+
+
+## n32 melee 02f: the held plasma blade's glow (amber halo, white-hot core, the strip blade's width
+## within 20 %) and the grip shift per octant onto the strike grid's drawn claw.
+func test_glow_values_match_the_strip_blade() -> void:
+	assert_eq(RivetSwipe.GLOW_HALO.r, 1.0)
+	assert_almost_eq(RivetSwipe.GLOW_HALO.g, 0.8, 0.001)
+	assert_almost_eq(RivetSwipe.GLOW_HALO.b, 0.22, 0.001)
+	assert_eq(RivetSwipe.GLOW_CORE.to_html(false), "fff4d6")
+	var strip_px_64: float = 15.5  # look_64_off_on.png top row, across the blade
+	assert_almost_eq(RivetSwipe.GLOW_HALO_PX * 2.0, strip_px_64, strip_px_64 * 0.2)
+	assert_lt(RivetSwipe.GLOW_CORE_PX, RivetSwipe.GLOW_HALO_PX * 0.5)
+
+
+func _glow_rig(weapon: StringName) -> CutRig:
+	var rig: CutRig = _cut_rig(weapon)
+	rig.head_card.set_meta(RivetFrames.ON, RivetStrips.DIR + "p70/" + RivetStrike.STRIP)
+	rig.head_card.hframes = RivetStrike.COLS
+	rig.head_card.vframes = RivetStrike.ROWS
+	return rig
+
+
+func test_glow_draws_guard_to_tip_only_while_plasma_held() -> void:
+	var part: Sprite2D = add_child_autofree(Sprite2D.new())
+	part.offset = Vector2(-53, -50)
+	MeleeHit.plasma_wide = false
+	RivetSwipe.glow_held(_glow_rig(&"plasma_sword"), part, Vector2(531, 50))
+	assert_null(part.get_node_or_null(RivetSwipe.GLOW_NODE), "flag off: no glow node")
+	MeleeHit.plasma_wide = true
+	RivetSwipe.glow_held(_glow_rig(&"katana"), part, Vector2(531, 50))
+	assert_null(part.get_node_or_null(RivetSwipe.GLOW_NODE), "katana: no glow")
+	RivetSwipe.glow_held(_glow_rig(&"plasma_sword"), part, Vector2(531, 50))
+	var glow: Node2D = part.get_node(RivetSwipe.GLOW_NODE) as Node2D
+	assert_true(glow.visible)
+	assert_eq(glow.get_child_count(), 2)
+	var halo: Line2D = glow.get_child(0) as Line2D
+	assert_eq(halo.default_color, RivetSwipe.GLOW_HALO)
+	assert_eq((glow.get_child(1) as Line2D).default_color, RivetSwipe.GLOW_CORE)
+	assert_almost_eq(halo.points[1].x, 478.0, 0.01)  # the tip, grip at the origin
+	assert_almost_eq(halo.points[0].x, 478.0 * RivetSwipe.GLOW_GUARD_U, 0.01)
+	MeleeHit.plasma_wide = false
+	RivetSwipe.glow_held(_glow_rig(&"plasma_sword"), part, Vector2(531, 50))
+	assert_false(glow.visible)
+
+
+func test_claw_tables_have_one_point_per_octant_within_reach() -> void:
+	assert_eq(RivetSwipe.CLAW_AT.size(), 8)
+	assert_eq(RivetSwipe.CLAW_FOLLOW.size(), 8)
+	assert_eq(RivetSwipe.CLAW_WINDUP.size(), 8)
+	for o: int in 8:
+		assert_lt(RivetSwipe.CLAW_AT[o].length(), 80.0, "strike %d" % o)
+		assert_lt(RivetSwipe.CLAW_FOLLOW[o].length(), 80.0, "follow %d" % o)
+	assert_gt(RivetSwipe.CLAW_AT[0].x, 0.0, "facing 0: the claw reaches right")
+	assert_lt(RivetSwipe.CLAW_AT[2].x, 0.0, "facing 90: the drawn claw on screen left")
+	assert_lt(RivetSwipe.CLAW_AT[7].y, -30.0, "facing 315: the raised claw")
+
+
+func test_claw_at_follows_the_grid_column() -> void:
+	var rig: CutRig = _glow_rig(&"plasma_sword")
+	var ph: Vector3 = rig.clips.strike_ph
+	var o: int = RivetFrames.oct_of(rig)
+	rig.clips.strike_t = ph.x * 0.9
+	assert_eq(RivetSwipe.claw_at(rig), RivetSwipe.CLAW_WINDUP[o])
+	rig.clips.strike_t = ph.x + ph.y * 0.5
+	assert_eq(RivetSwipe.claw_at(rig), RivetSwipe.CLAW_AT[o])
+	rig.clips.strike_t = ph.x + ph.y + 0.01
+	assert_eq(RivetSwipe.claw_at(rig), RivetSwipe.CLAW_FOLLOW[o])

@@ -159,6 +159,7 @@ func _pose_melee(rig: CutRig) -> void:
 		var j: Vector2 = MeleeSwing.idle_judder(arena.tick)
 		_sprite.global_rotation += j.x
 		_sprite.global_position += Vector2.from_angle(_sprite.global_rotation + PI * 0.5) * j.y
+	RivetSwipe.glow_held(rig, _sprite, art.muzzle_px(_shown))  # n32 02f: the plasma blade's glow
 
 
 ## combat-notes: the cut's smear under the blade (MeleeSmearView), fed every shown frame.
