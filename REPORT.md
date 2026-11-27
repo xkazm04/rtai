@@ -63,12 +63,18 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
     is not drawn, and the two sides have drifted apart by then (not the same moment).
   - **What a player feels:** SWAT no longer stand in one clump: one of them sprints out to his side while the rest keep
     him under fire.
-- **Robot gunner plant (3 of 5 bars).** `e4c7c2d88`, `90e119705`, `6748dedc3`;
-  `evidence/n33/foes/item1/sig_plant/sig_plant.md`.
-  - **Behaviour:** the gunner stops, aims for 0.9 s (tell 0.3 -> 17 % of its life), fires a five-round stream that turns
-    at 50 deg/s, then sidesteps.
-  - **Take:** `gtai-masters/n33/foes/sig_plant_gunner_side.mp4`.
-  - **What a player feels:** the gunner warns before it fires, and its stream can be outrun sideways.
+- **Robot gunner plant (accepted for the default flip, round 2).** `e4c7c2d88`, `90e119705`, `6748dedc3`, `1a830ab6b`,
+  `49918ee21`, `eb87df907`, `09beef857`; `evidence/n33/foes/item1/sig_plant/sig_plant.md`.
+  - **Behaviour:** the gunner stops, aims for 0.9 s, fires a five-round stream that turns at 50 deg/s, then sidesteps.
+    Round 2 found that 83 % of its walking happened while it had no sight of Rivet; it now holds its last firing line
+    for 0.9 s after losing sight, and each round of the burst hits 1.45x harder.
+  - **Numbers (10 paired seeds):** tell 0.4 -> 16 % of its life, hold+tell+fire 14 -> 52 %, walking 86 -> 48 %, shots
+    0.23 -> 0.57 a second, life 9.3 -> 11.7 s; damage per minute 8.72 -> 4.68 (the stream is outrun sideways); the bot's
+    damage +4.3 HP (sd 57, noise). Mutate 12/14.
+  - **Take:** `gtai-masters/n33/foes/sig_plant_gunner2_side.mp4` (seed 3 wave 6). I read 4 s: on the right the gunners
+    stand planted beside the shelter with their aim lines on Rivet; on the left they mill about in the clump.
+  - **What a player feels:** a gunner stops, aims for a second and pours a long burst down one line that he can step out
+    of, instead of walking about.
 
 ## What does not
 
@@ -85,8 +91,6 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
   2-3 m short in a line, 2 of 7 frames, but never circle). The circling stays in the code (hold 9 -> 2 %). For the owner,
   the thug's film is the straight charge (take 1) and the claw tell take. No gauntlet wave has a majority of any one kind:
   thugs top out at 4 of 12.
-- **Gunner misses 2 bars.** It still walks 56 % of its life (bar 50), and its damage per minute fell 32 % (noisy). Round
-  2 is briefed.
 - **Item 3, the cop walk: the diagonals still glide.** The diagonal columns missed in 10 Codex redraws and one offline
   leg build (slide 19-25 px, bar 4), so they are parked. A player sees the cops glide mostly while they close in on a
   diagonal.
@@ -126,6 +130,10 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
   shots/s, 45.3 (paired -16.4, sd 18.1). Base: 1.3 %, 0.38 shots/s, 61.7. My pick: patrol cops keep pressing and firing
   (base), because the owner said the AI waits to shoot too much. A hiding cop is one flag away (`--foe-sig=patrol_cop`).
   No clip: neither arm reached the 12 % cover needed for a take to show anything.
+- **Robot gunner damage.** Under the plant signature a gunner deals 4.68 damage a minute instead of 8.72 (-46 %), because
+  its long stream can be outrun sideways; the bot's total damage does not change within noise (+4.3 HP, sd 57). My pick:
+  ship it (it reads and it fires twice as often). If gunners should hurt as much as before, it is one value (the burst
+  damage k on the row, 1.45 -> about 2.7 by a linear estimate, unmeasured). Clip: `gtai-masters/n33/foes/sig_plant_gunner2_side.mp4`.
 - **The default flip:** each signature that passes its bars ships on in one flip. That flip is listed here with its
   numbers as soon as the takes are in.
 
@@ -191,6 +199,8 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
 | b22-sig-rocket-still (Astra) | 32 | accepted (negative: still-hit x1.00) |
 | b15e-swat-pair-take (sonnet) | 15 | accepted (take 4 shows a runner) |
 | b26-decisions-masters (sonnet) | 4 | accepted |
+| b9b-gunner-round2 (Astra) | 46 | accepted |
+| b10d1-dodge-log (sonnet) | 9 | accepted (partial: not run in Godot) |
 
 What I would brief differently: name every caller of a changed signature; say that the subject stays in frame and check
 the first and last frame before any number; pick the take window from the track before filming; do not count on

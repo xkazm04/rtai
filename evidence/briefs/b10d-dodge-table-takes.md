@@ -44,3 +44,27 @@ Forbidden: game code and data, `docs/decisions.md`, JOURNAL, REPORT, other workt
 
 Report: commits, the table (per kind: swings, dodged, hit after dodge; plain bot hits), take paths + ffprobe, per-frame
 reading, sentences, what you could not do. END.
+
+## Addendum (23:05): this call is PART 1 only (b10d1)
+
+Do only the code of step 1: the per-swing dev log (strike tick, dodge start tick, distance at strike, attacker id, hit
+y/n) in `project/dev/foes_n33/**`, behind `--dodge` or an env var, with a GUT test if the pilot has one
+(`project/tests/**` test for the dodge pilot only: allowed), lint and format clean, committed. **No Godot until
+`C:/Users/kazda/kiro/gtai-n33/logs/foes/gate-2.log` has a `gate exit` line** (the lane gate holds the slot); then only
+`tools/godot/check.mjs` on your files, one short smoke run of one seed (<= 3 min) to see the log lines appear, and your
+unit test via `node tools/tests/run_unit.mjs --select=<your test basename>`. **Hard stop 23:48 local time** (check `date`):
+committed by 23:45 or report exactly what is uncommitted. Steps 1's table runs and step 2's takes are the next call.
+Never `taskkill /IM`, never `Stop-Process -Name`: free only a PID you started.
+
+## Addendum part 2 (b10d2, next call, 60 min)
+
+Part 1 landed `6abd6e43e` (`SwingLog`, untested in Godot). First, in order: (a) run a Godot `--import` through the repo
+runner and commit `project/dev/foes_n33/swing_log.gd.uid`; `tools/godot/check.mjs` on the three files;
+`node tools/tests/run_unit.mjs --select=test_dodge_pilot`. (b) **Tie the hit to the foe**: `hit` now means Rivet's hp
+dropped on the strike tick from ANY source (a round landing that tick counts). Read where the melee strike lands
+(`foe_attacks.gd`) and record the attacker (an event, a field, or the damage delta equal to the strike damage with no
+round hitting that tick); check in a smoke run that the strike lands on the tick `swing_left` returns to 0 and not one
+tick later (if later, read hp one tick on). (c) A no-dodge mode: the log also runs for the plain bot (an env var
+`GTAI_SWING_LOG=1` read in the dev take, `project/dev/foes_n31/play_take.gd` feeding the log without steering: allowed
+for this call, a few lines). Then step 1's table (3 seeds x thug and riot, dodge | plain) and step 2's takes, as above.
+Hard stop 60 min after launch; commit each part as it passes.
