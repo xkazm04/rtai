@@ -41,7 +41,7 @@ test('the real tables audit: every solid prop gets a verdict and the counts add 
   const sum = summarize(rows);
   assert.equal(sum.props, rows.length);
   assert.ok(sum.solid >= 50);
-  assert.equal(rows.filter((r) => r.arena === 'yard' && r.kind === 'cover_low').length, 26); // n31-19: + 12 arch supports
+  assert.equal(rows.filter((r) => r.arena === 'yard' && r.kind === 'cover_low').length, 31); // n31-19: + 12 arch supports; n32-g04: press 4 + forklift 3 solid rows for 2
   assert.ok(Object.values(sum.by_verdict).reduce((a, b) => a + b, 0) === rows.length);
 });
 

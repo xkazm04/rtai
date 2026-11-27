@@ -1,12 +1,16 @@
 class_name PrologueYard
 extends ArenaPlan
-## The floor art, Rivet's collision boxes and police navigation share one set of metre footprints.
+## The floor art, Rivet's collision boxes and police navigation share one set of metre footprints
+## (a cover row's `solid` rects trim its collision to the drawn machine, n32-g04).
 
 
 class Wreck:
 	extends RefCounted
 	var id: String
 	var footprint: Rect2
+	## What blocks Rivet, shots and police (m): the footprint, or the row's `solid` rects (each
+	## [x, y, w, h] from the footprint's north-west corner) where one box cannot follow the art.
+	var solids: Array[Rect2] = []
 	var art: String
 	var crop: Rect2 = Rect2(0, 0, 1, 1)
 	var shell: bool
@@ -50,7 +54,8 @@ static func from_stage(data: DataTable, dressings: DataTable = null) -> Prologue
 	for row: Dictionary in data.array(pieces, "cover"):
 		var wreck: Wreck = _piece(data, row)
 		plan.wrecks.append(wreck)
-		station.props.append(_prop(wreck.footprint, kind))
+		for solid: Rect2 in wreck.solids:
+			station.props.append(_prop(solid, kind))
 	for row: Dictionary in data.array(pieces, "debris"):
 		var mark: Wreck = _piece(data, row)
 		mark.rotation = (
@@ -101,6 +106,13 @@ static func _piece(data: DataTable, row: Dictionary) -> Wreck:
 	if row.has("crop"):
 		var crop: Dictionary = data.object(row, "crop")
 		piece.crop = Rect2(data.vec(crop, "origin"), data.vec(crop, "size"))
+	var boxes: Array = row.get("solid", [])
+	for box: Array in boxes:
+		var v: PackedFloat64Array = PackedFloat64Array(box)
+		var at: Vector2 = piece.footprint.position + Vector2(v[0], v[1])
+		piece.solids.append(Rect2(at, Vector2(v[2], v[3])))
+	if piece.solids.is_empty():
+		piece.solids.append(piece.footprint)
 	return piece
 
 

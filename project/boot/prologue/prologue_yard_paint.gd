@@ -97,7 +97,8 @@ func shadows(canvas: CanvasItem, plan: PrologueYard) -> void:
 ## when the dressing has one: its impression would hide a base on the floor canvas).
 func bases(canvas: CanvasItem, plan: PrologueYard) -> void:
 	for cover: PrologueYard.Wreck in plan.wrecks:
-		PropBase.draw(canvas, cover.footprint)
+		for solid: Rect2 in cover.solids:
+			PropBase.draw(canvas, solid)
 
 
 func span_shadows(canvas: CanvasItem, plan: PrologueYard) -> void:
