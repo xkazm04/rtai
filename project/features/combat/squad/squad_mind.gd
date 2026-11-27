@@ -126,11 +126,11 @@ func _plan(pit: EnemyPit, map: GuardRouteMap) -> void:
 		return
 	strafing = false
 	motion = S.ENGAGE
-	if pit.tick < _return_until:
+	if pit.tick < _return_until and SquadCoverHold.walks_back(pit.roster.cover_sticky, e, _hide):
 		motion = S.COVER
 		_set_goal(_hide, map)
 		return
-	if seek_cover:
+	if seek_cover and pit.tick >= _return_until:
 		var boxes: Array[Rect2] = map.boxes_near(e.pos, COVER_RADIUS_M)
 		var spot: Vector2 = EnemySenses.best_cover(e, target, boxes, pit.claims(e))
 		if spot != Vector2.INF:
@@ -144,7 +144,7 @@ func _plan(pit: EnemyPit, map: GuardRouteMap) -> void:
 		and not e.token
 		and e.arch.flanks
 		and pit.holder_centroid() != Vector2.INF
-		and _blind <= blind_limit
+		and (_blind <= blind_limit and pit.tick >= _return_until)
 	):
 		motion = S.FLANK
 		_set_goal(EnemyBrain.flank_spot(e, pit), map)

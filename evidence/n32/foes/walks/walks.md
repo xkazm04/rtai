@@ -93,3 +93,40 @@ waves 1-4: 96 walks, 3761 walk-ticks, 1583 bucket ticks (clear line, in range, c
 ## Probe commit status
 
 The probe (`cover_walks.gd` + 3 hook lines in `waiting_probe.gd` / `waiting_tally.gd` / `waiting_cause.gd`) grows `dev_loc` (debt-ratchet: project/dev/foes_n31 1082 -> 1230 lines), and the acceptance writes `tools/debt/baseline.json`, which is outside b3's allowlist: NEED director `node tools/debt/debt.mjs --update --accept-regression="n32 foes b3: cover-walk probe"`. The probe is kept as `evidence/n32/foes/walks/probe.patch` (see the b3 report).
+
+## Part B: the lever (sticky only) and its bucket before / after
+
+Lever (one const, `SquadCoverHold.RETURN_M = 3.0`): under `cover_hold` sticky, a token holder whose peek ended walks back to its hide only when the hide is within 3 m; farther, with a line (`e.sees`), it strafes out its blind (`SquadCoverHold.walks_back`, called from `SquadMind._plan`; seek-cover and flank wait for the blind to end as before). Legacy, or no line: walks back as before. The blind itself (BLIND_LIMIT, token eligibility) is unchanged.
+
+Same 4 runs (`build/n32/b3-runs.sh b`, dirs `build/n32/b3-<mode>-b-s<seed>`), waves 1-4, seeds 3 + 7, average:
+
+| | sticky before (a) | sticky with lever (b) | legacy before | legacy after |
+|---|---|---|---|---|
+| peek_return bucket ticks | 2607 | **312** | 2757 | 2757 |
+| all cover-walk bucket ticks | 2850 | 672 | 3205 | 3205 |
+| cover-walk share of TRAVEL (pool) | 31.7 % | **9.2 %** | 33.8 % | 33.8 % |
+| TRAVEL share of clear-line in-range | 42.3 % | 30.8 % | 37.5 % | 37.5 % |
+| idle share | 41.7 % | 45.4 % | 39.9 % | 39.9 % |
+| react in range p50 / p90 s | 0.70 / 2.08 | 0.62 / 2.25 | 0.68 / 2.83 | same |
+| firing / s | 1.14 | 0.95 | 1.18 | same |
+| damage w1-4 (mean of 2 seeds) | 42.3 | 63.0 | 64.6 | same |
+
+Legacy run results are byte-identical before and after (`cmp` of both seeds' `.result.json`). Pools: `node tools/gauntlet/waiting_cause_pool.mjs build/n32/b3-pool-<sticky-a|sticky-b|legacy-a>`.
+
+Read: the lever removes the walk (cover-walk share 31.7 -> 9.2 %, under the 18.9 % bar on these 2 seeds) but NOT the wait: the cop now strafes with a line through the same 6 s blind it used to walk through, so idle rises (41.7 -> 45.4 %) and firing drops (1.14 -> 0.95 /s). The blind (no token until BLIND_LIMIT unless the hide is reached) is the next lever: ending it early when the cop chooses not to walk back (as reaching the hide already does, `_return_until` -> tick + PLAN_TICKS) would let the strafer shoot again. Two seeds only: re-measure on 20 before any default flip.
+
+Sticky with lever, per start reason (both seeds):
+
+### sticky-lever
+
+waves 1-4: 167 walks, 4580 walk-ticks, 672 bucket ticks (clear line, in range, cause cover*; waiting_cause counts 672 of 7346 TRAVEL = 9.1 %)
+
+| start reason | walks | walk-ticks | bucket ticks | bucket % | median walked m | median straight m | > 3 m walks | toward Rivet | median spot-Rivet m |
+|---|---|---|---|---|---|---|---|---|---|
+| peek_return | 27 | 1498 | 312 | 46.4 | 1.2 | 5.5 | 17 | 6 | 11.4 |
+| first | 54 | 1437 | 258 | 38.4 | 0.6 | 7.4 | 49 | 19 | 18.4 |
+| end_token | 36 | 649 | 64 | 9.5 | 0.4 | 4.6 | 25 | 13 | 14.6 |
+| end_far | 47 | 912 | 29 | 4.3 | 0.6 | 7.9 | 44 | 15 | 21.1 |
+| end_near | 2 | 72 | 9 | 1.3 | 1.3 | 4.9 | 2 | 0 | 4.6 |
+| end_panic | 1 | 12 | 0 | 0.0 | 0.3 | 2.3 | 0 | 1 | 12.3 |
+

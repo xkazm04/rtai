@@ -178,3 +178,22 @@ func test_flag_absent_reads_the_data_value() -> void:
 	assert_false(SquadCoverHold.sticky("legacy"))
 	assert_false(SquadCoverHold.sticky(""))
 	assert_false(EnemyRoster.shipped().cover_sticky, "shipped at legacy")
+
+
+## Sticky walks back only to a hide within RETURN_M (legacy always): pushed 5 m off, it strafes.
+func test_sticky_holder_far_from_its_hide_strafes_out_the_blind() -> void:
+	var e: EnemyAgent = _agent(Vector2(-5, 0))
+	e.sees = true
+	assert_true(SquadCoverHold.walks_back(true, e, e.pos + Vector2(0, SquadCoverHold.RETURN_M)))
+	assert_false(SquadCoverHold.walks_back(true, e, e.pos + Vector2(0, 3.05)))
+	for sticky: bool in [true, false]:
+		var arena: CombatArena = _arena(sticky)
+		var mind: SquadMind = _settle(arena)
+		arena.squad_ai.pit.roster.max_shooters = 1
+		var tick: int = _run(arena, SETTLE, 1)
+		while mind._return_until < 0 and tick < SETTLE + 600:
+			tick = _run(arena, tick, 1)
+		arena.hostiles[0].pos = mind._hide + Vector2(0, 5)
+		@warning_ignore("return_value_discarded")
+		_run(arena, tick, SquadMind.PLAN_TICKS + 1)
+		assert_eq(mind.strafing, sticky, "sticky strafes, legacy walks back")

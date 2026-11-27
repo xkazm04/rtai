@@ -11,6 +11,9 @@ const NEAR: StringName = &"near"
 const PANIC: StringName = &"panic"
 const TOKEN: StringName = &"token"
 const FAR: StringName = &"far"
+## Sticky: a holder whose peek ended walks back to its hide only this close; farther, with a line,
+## it strafes out its blind (n32 b3: those return walks were 86-92 % of the cover-walk ticks).
+const RETURN_M: float = 3.0
 
 var spot: Vector2 = Vector2.INF
 ## The box the spot hides behind and the faces searched when it was taken (the lost test).
@@ -52,6 +55,11 @@ func take(at: Vector2, threat: Vector2, radius: float, faces: Array[Rect2]) -> v
 		if EnemySenses.cover_spot(r, threat, radius) == at:
 			box = r
 			return
+
+
+## Whether `e`, its peek over, walks back to `hide` (legacy, or no line: always).
+static func walks_back(sticky_on: bool, e: EnemyAgent, hide: Vector2) -> bool:
+	return not sticky_on or not e.sees or e.pos.distance_to(hide) <= RETURN_M
 
 
 func held() -> bool:
