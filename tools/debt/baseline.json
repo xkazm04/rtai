@@ -260,7 +260,8 @@
         "2026-11-27: dent path lab for n32 ghost (dev_loc 46369 -> 46734)",
         "2026-11-27: kerf_take probe for n32 ghost (dev_loc 46734 -> 46745)",
         "2026-11-27: ghost_cost_take probe for n32 ghost (dev_loc 46745 -> 46774)",
-        "2026-11-27: foes n33 kind probe (dev_loc 47765 -> 48316)"
+        "2026-11-27: foes n33 kind probe (dev_loc 47765 -> 48316)",
+        "2026-11-27: n33 foes tell_stills probe (dev_loc 48316 -> 48604)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -274,7 +275,7 @@
         "project/dev/enemy_ai": 2285,
         "project/dev/foes_n31": 1234,
         "project/dev/foes_n32": 217,
-        "project/dev/foes_n33": 551,
+        "project/dev/foes_n33": 839,
         "project/dev/frames": 1087,
         "project/dev/gauntlet": 2605,
         "project/dev/ghost-forms": 1939,
@@ -311,7 +312,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 48316
+      "total": 48604
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -519,12 +520,14 @@
         "2026-11-21: restore doc comments deleted in 8a8a0d93c/123ec794d (n22 guard) (files_near_cap 13 -> 13)",
         "2026-11-21: n22 merge: flag and rig lines from several lanes add up in launch_args.gd and arena_rigs.gd (files_near_cap 13 -> 13)",
         "2026-11-23: --skip-prologue for n25 path (files_near_cap 13 -> 13)",
-        "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (files_near_cap 13 -> 13)"
+        "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (files_near_cap 13 -> 13)",
+        "2026-11-27: n33 foes tell_stills probe (files_near_cap 13 -> 14)"
       ],
       "files": {
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/quest1_game.gd": 273,
         "project/dev/arena/arena_game.gd": 299,
+        "project/dev/foes_n33/tell_stills.gd": 288,
         "project/dev/showcase/city_fight.gd": 300,
         "project/features/arena/arena_rigs.gd": 292,
         "project/features/bosses/boss_hook.gd": 281,
@@ -536,7 +539,7 @@
         "project/features/fx/combat_blood.gd": 297,
         "project/features/player/rivet_held_view.gd": 282
       },
-      "total": 13
+      "total": 14
     },
     "files_past_soft_cap": {
       "accepted": [
@@ -624,7 +627,8 @@
         "2026-11-27: --plasma-wide for n32 melee; plasma_group probe for n32 melee (files_past_soft_cap 75 -> 75)",
         "2026-11-27: n32 merge: foes and melee each added KNOWN_FLAGS lines (--foe-* and --plasma-wide) (files_past_soft_cap 76 -> 76)",
         "2026-11-27: n32 ghost 03: Dent side shove re-pin in test_ghost_deploy_attacks (+1 line) (files_past_soft_cap 75 -> 75)",
-        "2026-11-27: --foe-sig for n33 foes (files_past_soft_cap 76 -> 76)"
+        "2026-11-27: --foe-sig for n33 foes (files_past_soft_cap 76 -> 76)",
+        "2026-11-27: n33 foes tell_stills probe (files_past_soft_cap 76 -> 77)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -643,6 +647,7 @@
         "project/dev/cast/cast_size_beside.gd": 204,
         "project/dev/enemy_ai/enemy_rig_fight.gd": 243,
         "project/dev/foes_n31/waiting_tally.gd": 203,
+        "project/dev/foes_n33/tell_stills.gd": 288,
         "project/dev/gauntlet/gauntlet.gd": 213,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
@@ -704,7 +709,7 @@
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 76
+      "total": 77
     },
     "lane_named_dev_dirs": {
       "accepted": [
