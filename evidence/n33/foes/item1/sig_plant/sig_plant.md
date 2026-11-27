@@ -53,8 +53,20 @@ The plant handler runs only when the gunner signature is selected. With `--foe-s
 
 ### Paired take
 
-The take uses the stated 3.92?6.54 damage band and ?50% close/back gate. Seed 3, wave 6 had four gunners among twelve enemies, the highest share in a wave reached by both arms. The right capture starts on gunner 63's tell at tick 5,345. Its five releases occur at ticks 5,399, 5,407, 5,415, 5,423 and 5,431. The left starts at tick 5,998 so it can show a gunner at both ends of the 20 seconds. No left-hand gunner lasted 20 seconds in that wave.
+The take uses the stated 3.92 to 6.54 damage band and 50% close/back ceiling. Seed 3, wave 6 had four gunners among twelve enemies, the highest share in a wave reached by both arms. The right capture starts on gunner 63's tell at tick 5,345. Its five releases occur at ticks 5,399, 5,407, 5,415, 5,423 and 5,431. The left starts at tick 5,998 so it can show a gunner at both ends of the 20 seconds. No left-hand gunner lasted 20 seconds in that wave.
 
-The right gunner stays beside the shelter and fires a five-round burst while the left gunner walks across the shelter front. Encoded frames 0, 54, 70, 86 and 1,199 were inspected. The right camera follows gunner 63 throughout. The left opens on 67, follows 57, loses its target between waves, then ends on 73. The left had no followed gunner in seconds 8?18.
+The right gunner stays beside the shelter and fires a five-round burst while the left gunner walks across the shelter front. Encoded frames 0, 54, 70, 86 and 1,199 were inspected. The right camera follows gunner 63 throughout. The left opens on 67, follows 57, loses its target between waves, then ends on 73. The left had no followed gunner in seconds 8 through 18.
 
-The three `sig_plant_gunner2` MP4s and their single index entry are in the n33 foes masters. Each file passed ffprobe at 1920?1080, 60 fps, 1,200 frames and 20.000 s. The take runner used both flags in this worktree, with a build-only adapter for the scouted start ticks and local summary path. It produced JPEG frames and removed them after encoding.
+The three `sig_plant_gunner2` MP4s and their single index entry are in the n33 foes masters. Each file passed ffprobe at 1920 by 1080, 60 fps, 1,200 frames and 20.000 s. The take runner used both flags in this worktree, with a build-only adapter for the scouted start ticks and local summary path. It produced JPEG frames and removed them after encoding.
+
+### Mutation and acceptance checks
+
+The mutation runner sampled the same 15 of 77 eligible faults before and after the test change. The initial score at `1a830ab6b` was 11/(11+3), or 78.6%, with one invalid mutant. An exclusive attack-range comparison survived. Commit `49918ee21` added an assertion that a visible gunner exactly 18 m away begins its tell. That mutant then failed the test.
+
+The final run at `eb87df907` scored **12/14 killed** (12/(12+2), 85.7%). It recorded 1 invalid and 0 timed out. See `mutate.json` for each individual fault and verdict. The command used `--scratch` to keep mutation inside this worktree.
+
+```sh
+node tools/mutate/mutate.mjs --file=project/features/combat/squad/foe_sig_plant.gd --max=15 --lines=10,14-40,52-82,114 --tests=test_foe_sig_plant --scratch --json
+```
+
+Godot parsed the plant and its unit test. Full lint passed all 19 checks. The final changed suite reported 4,735 passed, zero failed and two skipped. The unrelated audio-driving radio test passed on its isolated rerun and was reported flaky.
