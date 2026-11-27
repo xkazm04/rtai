@@ -94,3 +94,7 @@ NEXT (session 4, from ~03:56; commit last new work by 06:00, final gate in the g
 3. In parallel (Godot lock shared, no file overlap): call 05 (Tonnage 7 m measure, brief n32-05-tonnage-7m.md) - item 4 is untouched.
 4. Then, if time: 09b frame cost re-run UNDER the bench lock on the big dumps (seed 3 ticks 1100-1800: dumps of 8 and 9 kills), 3+ rounds; and Dent play take on a survivor (brief 07 part 3); Tonnage throw take where the dump does not end the wave.
 5. Before the gate: scenarios (Dent shove may move a digest), REPORT final, cites.mjs.
+- 03:37 BUILDER 10a-kerfjump 24 accepted: 03d9e3a96 (KerfRedirectMark + corner brackets + the beam held past the cut; decision line "ghost n32 10"; test_kerf_redirect_mark 8 tests), ddd40ca8c (report). Checks: unit select 24/24, lint 19/19, check.mjs ok, debt passed. My z concern answered: fx = z 400, already above actors (+60) and the Kerf victim (+61), so layering was never the cause; the cause was shape/weight and the line going to 0 at the cut. NOT yet seen on screen (no headless render): 10b's re-film is the first look. quick.mjs not run.
+- 03:37 No builder running. Lane lock free. No new builder in the last 20 min of the session.
+- IMAGES 0/25
+NEXT (session 4): as the NEXT block above, item 1 of it is done (10a landed at 03d9e3a96). Start 10b (re-film, brief 10 "Prove it", temp worktree at ddd40ca8c) and 05 (Tonnage 7 m) at once.
