@@ -80,7 +80,11 @@ func test_one_press_is_active_with_no_aiming_and_rams_only_on_its_tick() -> void
 	assert_eq(stage.tick, pressed + row.charge_ticks)
 	assert_eq(foe.max_hp - foe.hp, _jab())
 	assert_eq(ghost.strike.release_tick, stage.tick, "release_tick is the ram tick")
-	assert_almost_eq(foe.pos.x, 4.0 + ghost.strike.attacks.num(&"dent", &"jab_knock_m"), 0.05)
+	# n32 ghost 03: shipped side shove; the lane starts at Rivet's side (y = -radius), so a body
+	# on y = 0 is right of it and goes right (+y) by shove_m (was x + jab_knock_m along the lane).
+	assert_eq(row.shove_dir, &"side")
+	var right: Vector2 = -ghost.origin.direction_to(ghost.spot).orthogonal()
+	assert_almost_eq(foe.pos, Vector2(4, 0) + right * row.shove_m, Vector2(0.05, 0.05))
 	assert_eq(arena.rivet.hp, arena.rivet.max_hp, "Rivet stands on the lane unhurt")
 	_drive()
 	assert_eq(foe.max_hp - foe.hp, _jab(), "one ram only")
@@ -138,3 +142,50 @@ func test_hold_mode_keeps_the_centre_lane_at_the_release() -> void:
 	assert_eq(touching.hp, touching.max_hp, "hold mode counts the centre only")
 	assert_lt(inside.hp, inside.max_hp)
 	assert_eq(ghost.strike.release_tick, stage.tick)
+
+
+func test_side_shove_leaves_the_lane_on_its_own_side_and_staggers() -> void:
+	var left: Fighter = _spawn(Vector2(5, -1.2))
+	var right: Fighter = _spawn(Vector2(3, 0.6))
+	_press_and_wind_up()
+	_drive()
+	var side: Vector2 = ghost.origin.direction_to(ghost.spot).orthogonal() * row.shove_m
+	assert_almost_eq(left.pos, Vector2(5, -1.2) + side, Vector2(0.05, 0.05), "left of the aim")
+	assert_almost_eq(right.pos, Vector2(3, 0.6) - side, Vector2(0.05, 0.05), "its own side")
+	for foe: Fighter in [left, right]:
+		assert_eq(foe.max_hp - foe.hp, _jab(), "the hit stays jab_damage")
+		assert_eq(
+			squad.mind_for(foe).stun_until,
+			arena.tick + row.stagger_ticks,
+			"the stagger (the squad reads arena.tick)"
+		)
+		assert_eq(squad.mind_for(foe).agent.vel, Vector2.ZERO)
+
+
+func test_lane_shove_is_the_before() -> void:
+	row.shove_dir = &"lane"
+	row.stagger_ticks = 0
+	var foe: Fighter = _spawn(Vector2(4, 0))
+	_press_and_wind_up()
+	_drive()
+	var knock: float = ghost.strike.attacks.num(&"dent", &"jab_knock_m")
+	assert_almost_eq(foe.pos, Vector2(4.0 + knock, 0.0), Vector2(0.05, 0.05), "along the lane")
+	assert_eq(squad.mind_for(foe).stun_until, 0, "no stagger")
+
+
+func test_reaches_needs_a_live_exposed_foe() -> void:
+	var from: Vector2 = Vector2.ZERO
+	var to: Vector2 = Vector2(10, 0)
+	var foe: Fighter = _spawn(Vector2(5, 0))
+	assert_true(DentLane.reaches(foe, from, to, 1.0, false))
+	foe.exposed = false
+	assert_false(DentLane.reaches(foe, from, to, 1.0, false), "a hidden live foe is not hit")
+	foe.exposed = true
+	foe.hp = 0.0
+	assert_false(DentLane.reaches(foe, from, to, 1.0, false), "a dead exposed foe is not hit")
+
+
+func test_a_body_on_the_line_in_the_open_goes_left_of_the_aim() -> void:
+	var foe: Fighter = _spawn(Vector2(5, 0))
+	var dir: Vector2 = DentLane.side_dir(stage, foe, Vector2.ZERO, Vector2(10, 0), row.shove_m)
+	assert_almost_eq(dir, Vector2.RIGHT.orthogonal(), Vector2(0.001, 0.001), "no wall: left")

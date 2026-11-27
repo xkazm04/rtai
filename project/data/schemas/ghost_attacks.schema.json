@@ -155,6 +155,21 @@
             "range_m": {
               "exclusiveMinimum": 0,
               "type": "number"
+            },
+            "shove_dir": {
+              "enum": [
+                "lane",
+                "side"
+              ],
+              "type": "string"
+            },
+            "shove_m": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "stagger_ticks": {
+              "minimum": 0,
+              "type": "integer"
             }
           },
           "required": [

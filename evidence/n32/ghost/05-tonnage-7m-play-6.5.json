@@ -1,0 +1,638 @@
+{
+  "form": "tonnage",
+  "mode": "play",
+  "profile": "average",
+  "rows": [
+    {
+      "at": "spot",
+      "charge_ticks": 0,
+      "deploys": [
+        {
+          "hits": 3,
+          "kills": 3,
+          "near": 4,
+          "press_to_damage_ticks": 27,
+          "tick": 325,
+          "wave": 1,
+          "why": {}
+        },
+        {
+          "hits": 1,
+          "kills": 1,
+          "near": 2,
+          "press_to_damage_ticks": 27,
+          "tick": 836,
+          "wave": 1,
+          "why": {}
+        },
+        {
+          "hits": 11,
+          "kills": 11,
+          "near": 13,
+          "press_to_damage_ticks": 27,
+          "tick": 1347,
+          "wave": 2,
+          "why": {}
+        },
+        {
+          "hits": 3,
+          "kills": 3,
+          "near": 6,
+          "press_to_damage_ticks": 27,
+          "tick": 1859,
+          "wave": 3,
+          "why": {}
+        },
+        {
+          "hits": 5,
+          "kills": 5,
+          "near": 5,
+          "press_to_damage_ticks": 27,
+          "tick": 2400,
+          "wave": 3,
+          "why": {}
+        },
+        {
+          "hits": 6,
+          "kills": 6,
+          "near": 7,
+          "press_to_damage_ticks": 27,
+          "tick": 3174,
+          "wave": 4,
+          "why": {}
+        }
+      ],
+      "done": true,
+      "fit": "shipped",
+      "label": "full r6.5 at spot",
+      "opened": true,
+      "radius_m": 6.5,
+      "seed": 1,
+      "shape": "full",
+      "shipped": false,
+      "ticks": 3442,
+      "wave": 4
+    },
+    {
+      "at": "spot",
+      "charge_ticks": 0,
+      "deploys": [
+        {
+          "hits": 3,
+          "kills": 3,
+          "near": 5,
+          "press_to_damage_ticks": 27,
+          "tick": 364,
+          "wave": 1,
+          "why": {}
+        },
+        {
+          "hits": 2,
+          "kills": 2,
+          "near": 3,
+          "press_to_damage_ticks": 27,
+          "tick": 846,
+          "wave": 1,
+          "why": {}
+        },
+        {
+          "hits": 3,
+          "kills": 3,
+          "near": 3,
+          "press_to_damage_ticks": 27,
+          "tick": 1438,
+          "wave": 2,
+          "why": {}
+        },
+        {
+          "hits": 3,
+          "kills": 3,
+          "near": 6,
+          "press_to_damage_ticks": 27,
+          "tick": 2105,
+          "wave": 3,
+          "why": {}
+        },
+        {
+          "hits": 3,
+          "kills": 3,
+          "near": 4,
+          "press_to_damage_ticks": 27,
+          "tick": 2654,
+          "wave": 4,
+          "why": {}
+        },
+        {
+          "hits": 2,
+          "kills": 2,
+          "near": 3,
+          "press_to_damage_ticks": 27,
+          "tick": 3215,
+          "wave": 4,
+          "why": {}
+        }
+      ],
+      "done": true,
+      "fit": "shipped",
+      "label": "full r6.5 at spot",
+      "opened": true,
+      "radius_m": 6.5,
+      "seed": 2,
+      "shape": "full",
+      "shipped": false,
+      "ticks": 3404,
+      "wave": 4
+    },
+    {
+      "at": "spot",
+      "charge_ticks": 0,
+      "deploys": [
+        {
+          "hits": 3,
+          "kills": 3,
+          "near": 4,
+          "press_to_damage_ticks": 27,
+          "tick": 265,
+          "wave": 1,
+          "why": {}
+        },
+        {
+          "hits": 5,
+          "kills": 5,
+          "near": 5,
+          "press_to_damage_ticks": 27,
+          "tick": 746,
+          "wave": 1,
+          "why": {}
+        },
+        {
+          "hits": 10,
+          "kills": 10,
+          "near": 11,
+          "press_to_damage_ticks": 27,
+          "tick": 1227,
+          "wave": 2,
+          "why": {}
+        },
+        {
+          "hits": 11,
+          "kills": 11,
+          "near": 12,
+          "press_to_damage_ticks": 27,
+          "tick": 1708,
+          "wave": 3,
+          "why": {}
+        }
+      ],
+      "done": true,
+      "fit": "shipped",
+      "label": "full r6.5 at spot",
+      "opened": true,
+      "radius_m": 6.5,
+      "seed": 3,
+      "shape": "full",
+      "shipped": false,
+      "ticks": 2824,
+      "wave": 4
+    },
+    {
+      "at": "spot",
+      "charge_ticks": 0,
+      "deploys": [
+        {
+          "hits": 3,
+          "kills": 3,
+          "near": 4,
+          "press_to_damage_ticks": 27,
+          "tick": 353,
+          "wave": 1,
+          "why": {}
+        },
+        {
+          "hits": 1,
+          "kills": 1,
+          "near": 2,
+          "press_to_damage_ticks": 27,
+          "tick": 864,
+          "wave": 1,
+          "why": {}
+        },
+        {
+          "hits": 14,
+          "kills": 14,
+          "near": 14,
+          "press_to_damage_ticks": 27,
+          "tick": 1345,
+          "wave": 2,
+          "why": {}
+        },
+        {
+          "hits": 11,
+          "kills": 11,
+          "near": 12,
+          "press_to_damage_ticks": 27,
+          "tick": 1826,
+          "wave": 3,
+          "why": {}
+        },
+        {
+          "hits": 9,
+          "kills": 9,
+          "near": 10,
+          "press_to_damage_ticks": 27,
+          "tick": 2397,
+          "wave": 4,
+          "why": {}
+        }
+      ],
+      "done": true,
+      "fit": "shipped",
+      "label": "full r6.5 at spot",
+      "opened": true,
+      "radius_m": 6.5,
+      "seed": 4,
+      "shape": "full",
+      "shipped": false,
+      "ticks": 2522,
+      "wave": 4
+    },
+    {
+      "at": "spot",
+      "charge_ticks": 0,
+      "deploys": [
+        {
+          "hits": 3,
+          "kills": 3,
+          "near": 3,
+          "press_to_damage_ticks": 27,
+          "tick": 343,
+          "wave": 1,
+          "why": {}
+        },
+        {
+          "hits": 5,
+          "kills": 5,
+          "near": 5,
+          "press_to_damage_ticks": 27,
+          "tick": 854,
+          "wave": 1,
+          "why": {}
+        },
+        {
+          "hits": 8,
+          "kills": 8,
+          "near": 11,
+          "press_to_damage_ticks": 27,
+          "tick": 1395,
+          "wave": 2,
+          "why": {}
+        },
+        {
+          "hits": 3,
+          "kills": 3,
+          "near": 3,
+          "press_to_damage_ticks": 27,
+          "tick": 2316,
+          "wave": 3,
+          "why": {}
+        },
+        {
+          "hits": 5,
+          "kills": 5,
+          "near": 6,
+          "press_to_damage_ticks": 27,
+          "tick": 2947,
+          "wave": 3,
+          "why": {}
+        },
+        {
+          "hits": 7,
+          "kills": 7,
+          "near": 10,
+          "press_to_damage_ticks": 27,
+          "tick": 3625,
+          "wave": 4,
+          "why": {}
+        }
+      ],
+      "done": true,
+      "fit": "shipped",
+      "label": "full r6.5 at spot",
+      "opened": true,
+      "radius_m": 6.5,
+      "seed": 5,
+      "shape": "full",
+      "shipped": false,
+      "ticks": 3782,
+      "wave": 4
+    },
+    {
+      "at": "spot",
+      "charge_ticks": 0,
+      "deploys": [
+        {
+          "hits": 8,
+          "kills": 8,
+          "near": 9,
+          "press_to_damage_ticks": 27,
+          "tick": 450,
+          "wave": 1,
+          "why": {}
+        },
+        {
+          "hits": 3,
+          "kills": 3,
+          "near": 3,
+          "press_to_damage_ticks": 27,
+          "tick": 979,
+          "wave": 2,
+          "why": {}
+        },
+        {
+          "hits": 2,
+          "kills": 2,
+          "near": 3,
+          "press_to_damage_ticks": 27,
+          "tick": 1460,
+          "wave": 2,
+          "why": {}
+        },
+        {
+          "hits": 3,
+          "kills": 3,
+          "near": 7,
+          "press_to_damage_ticks": 27,
+          "tick": 2031,
+          "wave": 3,
+          "why": {}
+        },
+        {
+          "hits": 2,
+          "kills": 2,
+          "near": 3,
+          "press_to_damage_ticks": 27,
+          "tick": 2512,
+          "wave": 3,
+          "why": {}
+        },
+        {
+          "hits": 10,
+          "kills": 10,
+          "near": 11,
+          "press_to_damage_ticks": 27,
+          "tick": 3533,
+          "wave": 4,
+          "why": {}
+        }
+      ],
+      "done": true,
+      "fit": "shipped",
+      "label": "full r6.5 at spot",
+      "opened": true,
+      "radius_m": 6.5,
+      "seed": 6,
+      "shape": "full",
+      "shipped": false,
+      "ticks": 3900,
+      "wave": 4
+    },
+    {
+      "at": "spot",
+      "charge_ticks": 0,
+      "deploys": [
+        {
+          "hits": 6,
+          "kills": 6,
+          "near": 10,
+          "press_to_damage_ticks": 27,
+          "tick": 401,
+          "wave": 1,
+          "why": {}
+        },
+        {
+          "hits": 4,
+          "kills": 4,
+          "near": 8,
+          "press_to_damage_ticks": 27,
+          "tick": 920,
+          "wave": 2,
+          "why": {}
+        },
+        {
+          "hits": 6,
+          "kills": 6,
+          "near": 10,
+          "press_to_damage_ticks": 27,
+          "tick": 1584,
+          "wave": 3,
+          "why": {}
+        },
+        {
+          "hits": 5,
+          "kills": 5,
+          "near": 5,
+          "press_to_damage_ticks": 27,
+          "tick": 2095,
+          "wave": 3,
+          "why": {}
+        },
+        {
+          "hits": 7,
+          "kills": 7,
+          "near": 8,
+          "press_to_damage_ticks": 27,
+          "tick": 2699,
+          "wave": 4,
+          "why": {}
+        }
+      ],
+      "done": true,
+      "fit": "shipped",
+      "label": "full r6.5 at spot",
+      "opened": true,
+      "radius_m": 6.5,
+      "seed": 7,
+      "shape": "full",
+      "shipped": false,
+      "ticks": 2778,
+      "wave": 4
+    },
+    {
+      "at": "spot",
+      "charge_ticks": 0,
+      "deploys": [
+        {
+          "hits": 3,
+          "kills": 3,
+          "near": 4,
+          "press_to_damage_ticks": 27,
+          "tick": 343,
+          "wave": 1,
+          "why": {}
+        },
+        {
+          "hits": 7,
+          "kills": 7,
+          "near": 9,
+          "press_to_damage_ticks": 27,
+          "tick": 1066,
+          "wave": 2,
+          "why": {}
+        },
+        {
+          "hits": 2,
+          "kills": 2,
+          "near": 4,
+          "press_to_damage_ticks": 27,
+          "tick": 1794,
+          "wave": 3,
+          "why": {}
+        },
+        {
+          "hits": 5,
+          "kills": 5,
+          "near": 8,
+          "press_to_damage_ticks": 27,
+          "tick": 2375,
+          "wave": 4,
+          "why": {}
+        }
+      ],
+      "done": true,
+      "fit": "shipped",
+      "label": "full r6.5 at spot",
+      "opened": true,
+      "radius_m": 6.5,
+      "seed": 8,
+      "shape": "full",
+      "shipped": false,
+      "ticks": 2757,
+      "wave": 4
+    },
+    {
+      "at": "spot",
+      "charge_ticks": 0,
+      "deploys": [
+        {
+          "hits": 6,
+          "kills": 6,
+          "near": 11,
+          "press_to_damage_ticks": 27,
+          "tick": 367,
+          "wave": 1,
+          "why": {}
+        },
+        {
+          "hits": 3,
+          "kills": 3,
+          "near": 5,
+          "press_to_damage_ticks": 27,
+          "tick": 1202,
+          "wave": 2,
+          "why": {}
+        },
+        {
+          "hits": 2,
+          "kills": 2,
+          "near": 4,
+          "press_to_damage_ticks": 27,
+          "tick": 2099,
+          "wave": 3,
+          "why": {}
+        },
+        {
+          "hits": 3,
+          "kills": 3,
+          "near": 7,
+          "press_to_damage_ticks": 27,
+          "tick": 2708,
+          "wave": 4,
+          "why": {}
+        }
+      ],
+      "done": true,
+      "fit": "shipped",
+      "label": "full r6.5 at spot",
+      "opened": true,
+      "radius_m": 6.5,
+      "seed": 9,
+      "shape": "full",
+      "shipped": false,
+      "ticks": 2990,
+      "wave": 4
+    },
+    {
+      "at": "spot",
+      "charge_ticks": 0,
+      "deploys": [
+        {
+          "hits": 3,
+          "kills": 3,
+          "near": 3,
+          "press_to_damage_ticks": 27,
+          "tick": 348,
+          "wave": 1,
+          "why": {}
+        },
+        {
+          "hits": 4,
+          "kills": 4,
+          "near": 5,
+          "press_to_damage_ticks": 27,
+          "tick": 934,
+          "wave": 2,
+          "why": {}
+        },
+        {
+          "hits": 4,
+          "kills": 4,
+          "near": 5,
+          "press_to_damage_ticks": 27,
+          "tick": 1505,
+          "wave": 2,
+          "why": {}
+        },
+        {
+          "hits": 4,
+          "kills": 4,
+          "near": 7,
+          "press_to_damage_ticks": 27,
+          "tick": 1986,
+          "wave": 3,
+          "why": {}
+        },
+        {
+          "hits": 1,
+          "kills": 1,
+          "near": 1,
+          "press_to_damage_ticks": 27,
+          "tick": 2467,
+          "wave": 4,
+          "why": {}
+        },
+        {
+          "hits": 5,
+          "kills": 5,
+          "near": 6,
+          "press_to_damage_ticks": 27,
+          "tick": 2948,
+          "wave": 4,
+          "why": {}
+        }
+      ],
+      "done": true,
+      "fit": "shipped",
+      "label": "full r6.5 at spot",
+      "opened": true,
+      "radius_m": 6.5,
+      "seed": 10,
+      "shape": "full",
+      "shipped": false,
+      "ticks": 3110,
+      "wave": 4
+    }
+  ],
+  "schema": "gtai.ghost-n31-measure/1",
+  "tick_hz": 60,
+  "wall_s": 54.288
+}

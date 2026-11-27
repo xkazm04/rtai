@@ -1059,6 +1059,36 @@
       "weapon": "ram"
     },
     {
+      "bounce": 0.15,
+      "cone_deg": 30,
+      "doc": "Tonnage's dump shockwave (lane ghost-powers, n32 ghost 01; weapon stomp_wave: a dump or press-slam kill beyond ghost_attacks.json tonnage.crush_m, so most of the 7 m circle): a blunt throw, never a gib or a cut. The wave throws the body in one piece outward from the drop centre (TonnageDump.push_dir), low and fast with little tumble, and slams it flat on the street where it skids to a stop on a short smear, the cap knocked off. Blood only on a human; no scorch, no soul colour (the wave is the press's cold steel). Until n32 this kill fell as the standard thrown death (n31 merge).",
+      "flash_ticks": 0,
+      "ground_drag": 8,
+      "hitstop_ticks": 3,
+      "id": "tonnage_wave",
+      "launch_mps": [
+        4.5,
+        6
+      ],
+      "pieces": [
+        "body",
+        "hat"
+      ],
+      "scorch_radius_m": 0,
+      "spin_dps": [
+        30,
+        120
+      ],
+      "spray": 8,
+      "spray_cone_deg": 60,
+      "style": "blowback",
+      "up_mps": [
+        1.6,
+        2.2
+      ],
+      "weapon": "stomp_wave"
+    },
+    {
       "bounce": 0.35,
       "cone_deg": 75,
       "doc": "Dent's overloaded car bomb (lane ghost-powers, weapon dent_blast): the rocket's gib, thrown out of the car's blast: the body blown into its six rig parts with a red spray fan, ink splat and a scorch mark. hitstop_ticks 0 like the rocket (n11 combat it32): no upright victim in the fireball.",
@@ -1120,6 +1150,36 @@
         3.5
       ],
       "weapon": "dent_car"
+    },
+    {
+      "bounce": 0.1,
+      "cone_deg": 10,
+      "doc": "Dent's deploy jab (lane ghost-powers, n32 ghost 01; weapon deploy_dent, ghost_deploy_strike.gd): a shove kill, never a gib or a cut. The ram meets the body and throws it back in one piece along the lane the jab drove (the hit's direction), a low flight with almost no spin, and it lands flat on its back and slides on a short smear, the cap knocked off. Blood only on a human; no scorch, no exit wound, no soul colour (blowback draws no edge, so the soul's teal stays on Dent's own ram).",
+      "flash_ticks": 0,
+      "ground_drag": 6,
+      "hitstop_ticks": 3,
+      "id": "dent_shove",
+      "launch_mps": [
+        5,
+        6.5
+      ],
+      "pieces": [
+        "body",
+        "hat"
+      ],
+      "scorch_radius_m": 0,
+      "spin_dps": [
+        0,
+        60
+      ],
+      "spray": 6,
+      "spray_cone_deg": 30,
+      "style": "blowback",
+      "up_mps": [
+        1,
+        1.4
+      ],
+      "weapon": "deploy_dent"
     },
     {
       "also_weapons": [

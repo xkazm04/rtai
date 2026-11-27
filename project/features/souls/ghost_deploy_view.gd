@@ -41,7 +41,7 @@ func _ready() -> void:
 	_fx.stage = stage
 	_fx.body = _body
 	add_child(_fx)
-	_sight.z_index = RenderLayers.z(&"fx")
+	_sight.z_index = KerfSightLine.z_band()
 	add_child(_sight)
 	process_priority = 23
 

@@ -162,9 +162,14 @@ func _dent(stage: CollectCallStage, ghost: GhostDeploy) -> void:
 	for foe: Fighter in arena.hostiles:
 		if not DentLane.reaches(foe, ghost.origin, ghost.spot, row.ram_half_m, row.drops()):
 			continue
-		_hit(arena, foe, dir, attacks.num(ghost.form, &"jab_damage"), &"deploy_dent")
-		var pushed: Vector2 = foe.pos + dir * attacks.num(ghost.form, &"jab_knock_m")
-		foe.pos = DentStage.push_out(stage, pushed, foe.radius_m)
+		var shove: Vector2 = dir
+		var far: float = attacks.num(ghost.form, &"jab_knock_m")
+		if row.shove_dir == &"side":  # n32 ghost 03: out of the lane, to the body's own side
+			shove = DentLane.side_dir(stage, foe, ghost.origin, ghost.spot, row.shove_m)
+			far = row.shove_m
+		_hit(arena, foe, shove, attacks.num(ghost.form, &"jab_damage"), &"deploy_dent")
+		foe.pos = DentStage.push_out(stage, foe.pos + shove * far, foe.radius_m)
+		DentLane.stagger(arena, foe, row.stagger_ticks)
 
 
 ## Count living machines still held by this deployment's stun deadline.

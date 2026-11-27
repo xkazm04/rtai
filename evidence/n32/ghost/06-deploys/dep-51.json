@@ -1,0 +1,65 @@
+{
+  "deploys": [
+    {
+      "frame": 0,
+      "hits": 1,
+      "kills": 1,
+      "n": 1,
+      "near": 4,
+      "press_tick": 327,
+      "press_to_damage_ticks": 12,
+      "tick": 339,
+      "wave": 1,
+      "why": {}
+    },
+    {
+      "frame": 0,
+      "hits": 1,
+      "kills": 1,
+      "n": 2,
+      "near": 2,
+      "press_tick": 928,
+      "press_to_damage_ticks": 12,
+      "tick": 940,
+      "wave": 1,
+      "why": {
+        "cut_tick": 940,
+        "dist_m": 1.51418876647949,
+        "killed_by": "claw",
+        "killed_tick": 935,
+        "relocked": true,
+        "whiff_reason": "dead"
+      }
+    },
+    {
+      "frame": 0,
+      "hits": 1,
+      "kills": 1,
+      "n": 3,
+      "near": 1,
+      "press_tick": 1529,
+      "press_to_damage_ticks": 12,
+      "tick": 1541,
+      "wave": 2,
+      "why": {}
+    },
+    {
+      "frame": 0,
+      "hits": 1,
+      "kills": 1,
+      "n": 4,
+      "near": 4,
+      "press_tick": 2160,
+      "press_to_damage_ticks": 12,
+      "tick": 2172,
+      "wave": 3,
+      "why": {}
+    }
+  ],
+  "fit": "relaxed",
+  "form": "kerf",
+  "from": 0,
+  "profile": "average",
+  "schema": "gtai.ghost-n31-take/1",
+  "seed": 51
+}

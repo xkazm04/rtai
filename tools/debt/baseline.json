@@ -255,7 +255,11 @@
         "2026-11-27: --foe-shooters, --foe-gun-damage for n32 foes (dev_loc 46059 -> 46280)",
         "2026-11-27: dev/melee_n32 round probe for n32 melee item 1 (dev_loc 45864 -> 45995)",
         "2026-11-27: --plasma-wide for n32 melee; plasma_group probe for n32 melee (dev_loc 45995 -> 46158)",
-        "2026-11-27: dev_loc +3: --plasma-wide in two dev probes KNOWN_FLAGS for n32 melee (dev_loc 46158 -> 46160)"
+        "2026-11-27: dev_loc +3: --plasma-wide in two dev probes KNOWN_FLAGS for n32 melee (dev_loc 46158 -> 46160)",
+        "2026-11-26: n32 ghost 01: dev measure ghost_n32_kills (every gauntlet kill's played row, all four ghosts); dev-only, excluded from release (dev_loc 45864 -> 46369)",
+        "2026-11-27: dent path lab for n32 ghost (dev_loc 46369 -> 46734)",
+        "2026-11-27: kerf_take probe for n32 ghost (dev_loc 46734 -> 46745)",
+        "2026-11-27: ghost_cost_take probe for n32 ghost (dev_loc 46745 -> 46774)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -274,6 +278,7 @@
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1766,
+        "project/dev/ghost_n32": 910,
         "project/dev/ground_n31": 1425,
         "project/dev/ground_n32": 275,
         "project/dev/guard": 397,
@@ -304,7 +309,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 46855
+      "total": 47765
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -615,7 +620,8 @@
         "2026-11-27: n32 foes: cover-walk probe (files_past_soft_cap 75 -> 76)",
         "2026-11-27: --foe-shooters, --foe-gun-damage for n32 foes (files_past_soft_cap 76 -> 76)",
         "2026-11-27: --plasma-wide for n32 melee; plasma_group probe for n32 melee (files_past_soft_cap 75 -> 75)",
-        "2026-11-27: n32 merge: foes and melee each added KNOWN_FLAGS lines (--foe-* and --plasma-wide) (files_past_soft_cap 76 -> 76)"
+        "2026-11-27: n32 merge: foes and melee each added KNOWN_FLAGS lines (--foe-* and --plasma-wide) (files_past_soft_cap 76 -> 76)",
+        "2026-11-27: n32 ghost 03: Dent side shove re-pin in test_ghost_deploy_attacks (+1 line) (files_past_soft_cap 75 -> 75)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -690,7 +696,7 @@
         "project/tests/unit/test_cast_war_machine.gd": 209,
         "project/tests/unit/test_crowd_react.gd": 234,
         "project/tests/unit/test_foe_walker.gd": 212,
-        "project/tests/unit/test_ghost_deploy_attacks.gd": 203,
+        "project/tests/unit/test_ghost_deploy_attacks.gd": 204,
         "project/tests/unit/test_gun_fx.gd": 213,
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223
@@ -704,19 +710,21 @@
         "2026-11-22: --bot and --result for n23 prologue (lane_named_dev_dirs 7 -> 8)",
         "2026-11-22: ghost_deploy_film for n24 ghost (lane_named_dev_dirs 8 -> 9)",
         "2026-11-27: dev/ground_n32 probes for n32 ground (lane_named_dev_dirs 6 -> 7)",
-        "2026-11-27: --foe-shooters, --foe-gun-damage for n32 foes (lane_named_dev_dirs 6 -> 7)"
+        "2026-11-27: --foe-shooters, --foe-gun-damage for n32 foes (lane_named_dev_dirs 6 -> 7)",
+        "2026-11-26: n32 ghost 01: dev measure ghost_n32_kills (every gauntlet kill's played row, all four ghosts); dev-only, excluded from release (lane_named_dev_dirs 6 -> 7)"
       ],
       "files": {
         "project/dev/audio": 1,
         "project/dev/cheats": 1,
         "project/dev/foes_n32": 1,
+        "project/dev/ghost_n32": 1,
         "project/dev/ground_n32": 1,
         "project/dev/gunplay": 1,
         "project/dev/held": 1,
         "project/dev/overlays": 1,
         "project/dev/weapon_art": 1
       },
-      "total": 8
+      "total": 9
     },
     "unused_class_names": {
       "accepted": [
