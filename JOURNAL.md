@@ -153,3 +153,10 @@ NEXT (session 6 = report phase; freeze 07:30, report 07:40):
 - 06:30 BUILDER g18-cause 3 accepted: the bot took Speed (BotPick takes the top profile score once a prefix is excluded: Speed 5 > Electro Baton 3), Rivet ran with the claw on the bare grids (rows unchanged): identical arms are correct. No single prefix arms Rivet with a new-row weapon in wave 1; no loadout flag. REPORT item 4 Rivet + Next steps updated. No re-take tonight (a flag would be new code after the cut).
 - 06:31 Session 5 ledger: g09d 11 accepted, g16 10 accepted, g15 10 accepted (thin), g17 8 accepted (finding), g18-cause 3 accepted. IMAGES 9/60. No builder running at session end. Gate PASS `12764692b`.
 NEXT (session 6): REPORT is complete; re-read it once, `node tools/evidence/cites.mjs REPORT.md`, commit by path by 07:40. Temp cleanup of this lane's own gtai-gate-12764692bc10 after the report. No product change.
+
+## Session 6 (07:30 - 07:40, STABILIZE, past freeze)
+- 07:30 MILESTONE start: HEAD a6bb36ad1, product tree clean, no builder running, no lane Godot, no bench lock of mine. No product change (freeze).
+- 07:31 `node tools/evidence/cites.mjs REPORT.md`: 21 paths, 19 ok, 2 pattern, 0 missing. REPORT has no PENDING marks; final as committed in a6bb36ad1.
+- 07:32 Removed this lane's own Temp gate dirs (`gtai-gate-12764692bc10`, its `.gtai-snapshot`). Film snapshot dirs left in place (not certain which were mine; the Director's cleanup after merge).
+- 07:32 Gate stays PASS on `12764692b` (`build/gate/12764692bc10/gate.json`); every later commit is inert docs/evidence. Session 6 ledger: no builder calls. IMAGES 9/60.
+NEXT: lane done. The Director merges `n32-ground`; keep this lane's JOURNAL.md / REPORT.md on the add/add conflict. Open work is REPORT "Next steps" (diagonal cop walk redraw, an armed-Rivet loadout flag for a new-row take, the n31 mutate survivors).
