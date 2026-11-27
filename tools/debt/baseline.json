@@ -599,7 +599,8 @@
         "2026-11-25: --kill-feed for n31 melee (files_past_soft_cap 70 -> 70)",
         "2026-11-26: n31 merge: launch_args KNOWN_FLAGS of foes (--foe-moves, --foe-fire) and melee (--melee-sweep, --kill-feed) combine (files_past_soft_cap 73 -> 73)",
         "2026-11-25: n31 ghost measure dev tool (files_past_soft_cap 69 -> 70)",
-        "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (files_past_soft_cap 74 -> 75)"
+        "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (files_past_soft_cap 74 -> 75)",
+        "2026-11-27: n32 ghost 03: Dent side shove re-pin in test_ghost_deploy_attacks (+1 line) (files_past_soft_cap 75 -> 75)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -673,7 +674,7 @@
         "project/tests/unit/test_cast_war_machine.gd": 209,
         "project/tests/unit/test_crowd_react.gd": 234,
         "project/tests/unit/test_foe_walker.gd": 212,
-        "project/tests/unit/test_ghost_deploy_attacks.gd": 203,
+        "project/tests/unit/test_ghost_deploy_attacks.gd": 204,
         "project/tests/unit/test_gun_fx.gd": 213,
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223

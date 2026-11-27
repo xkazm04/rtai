@@ -37,6 +37,11 @@ class DeployRow:
 	var relock: StringName = &"none"
 	## Kerf's drop (n31 ghost 26): the cooldown a whiff (nobody cut) leaves; cooldown_ticks = before.
 	var whiff_cooldown_ticks: int = 0
+	## Dent's ram shove (n32 ghost 03): &"lane" = jab_knock_m along the aim (the before), &"side"
+	## = shove_m out of the lane; stagger_ticks holds the body after the shove (0 = none).
+	var shove_dir: StringName = &"lane"
+	var shove_m: float = 0.0
+	var stagger_ticks: int = 0
 
 	func drops() -> bool:
 		return press_mode == &"drop"
@@ -87,6 +92,10 @@ static func _dent(t: DataTable, row: Dictionary, def: DeployRow) -> void:
 	def.ram_half_m = t.num(row, "ram_half_m")
 	def.press_mode = StringName(t.text(row, "press_mode"))
 	def.charge_ticks = roundi(t.num(row, "charge_s") * SimClock.TICK_RATE)
+	if row.has("shove_dir"):
+		def.shove_dir = StringName(t.text(row, "shove_dir"))
+		def.shove_m = t.num(row, "shove_m")
+		def.stagger_ticks = t.integer(row, "stagger_ticks")
 
 
 ## Kerf's drop (n31 ghost 21): one press locks the target, the cut lands after the wind-up.

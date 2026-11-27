@@ -161,7 +161,8 @@ func test_dent_hits_the_swept_segment_and_knocks_along_it() -> void:
 	assert_false(first.alive())
 	assert_eq(last_weapon, &"deploy_dent")
 	assert_eq(last.max_hp - last.hp, pilot.ghosts.jab.num(&"jab_damage"))
-	assert_almost_eq(last.pos.distance_to(before), pilot.ghosts.jab.num(&"jab_knock_m"), 0.001)
+	var shove_m: float = ghost.strike.attacks.deploy[&"dent"].shove_m
+	assert_almost_eq(last.pos.distance_to(before), shove_m, 0.001, "n32 03: side, was jab_knock_m")
 	assert_eq(wide.hp, wide.max_hp)
 	assert_eq(beyond.hp, beyond.max_hp)
 	assert_eq(arena.rivet.pos, Vector2.ZERO)
