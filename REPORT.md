@@ -1,4 +1,4 @@
-# RTAI n33, lane fight: running report (draft 6, 2026-11-27 21:30, session 8)
+# RTAI n33, lane fight: running report (draft 7, 2026-11-27 23:20, session 10)
 
 Lane `fight`, branch `n33-fight`, worktree `gtai-wt/n23-street`, base `int-n32` = `e4927ff3c`.
 Themes: Rivet's combat animations and how every enemy kind takes every weapon. This is the first running report.
@@ -94,30 +94,56 @@ each item is given honestly below.
    75 %. The play take (04d) comes next and decides the merge. What does not yet: the jump from the raised blade to
    the guard, and the left facing, which still has no settle cell (art).
 
+9. **A riot cop takes a shot on his shield (item 3, 03m `e5d06480b`, 03j `b2b38bf12` `027cdb0bd`).** Our own 03d shove
+   had sent every gun contact to the body, so the white sparks off the slab were gone, and a riot cop drawn as a far
+   card skipped the block entirely (the foes lane's NEED). Now a frontal round on the shield throws a white spark fan
+   off the slab (visible card observer 0/5 -> 5/5 frontal hits, full rigs restored), and he leans back behind the
+   shield by **6.6 / 9.3 / 5.8 px** at +2 / +6 / +12 ticks at 32 px/m (was 0), upright by +24; white 26, red 0. The
+   `human_react` scenario digest moved once (decisions line `03j`). Film (gauntlet, seed 9, before | after, 15 s):
+   `gtai-masters/n33/fight/03-reaction/riot_shield_hit_before_after.mp4`. What a player now feels: shooting a riot
+   cop's shield rocks him back behind it with sparks, where before the round vanished into him.
+10. **The SWAT stays the same man when shot (item 3, 03n `03fa73c87`).** His hit cells were a thin small-helmeted
+   figure holding a rifle he never carries. Redrawn from the living SWAT (5 Codex edits): helmet width in hit frames
+   29-31 -> 37-38 px (standing 39) at 64 px/m, the planted boot moves 1 px on contact (was 14). Cells
+   `evidence/n33-fight/03-matrix/03n/pistol_swat_{64,32}.png`. His pistol death sheet still draws a different,
+   bare-headed man (cause `03o-cause.md`); a redraw passed on file (03p, 6 images) and is imported next.
+11. **Rivet's guns kick (item 4, 04c, on branch `n33-fight-04c`, not merged).** In the gauntlet every gun sent the
+   same recoil and the only drawn kick was a 2.7 degree tip: 1.5-2.9 px at 32 px/m on the sides, **0** toward or away
+   from the camera (`04c-cause.md`). Now a round throws the drawn figure back along the barrel, weighted per gun,
+   boots planted: pistol 2.8 -> **5.6** px (side), 0 -> **4.2** (away); hand cannon 2.6 -> **7.9** / 0 -> **7.5**;
+   rocket 1.9 -> **7.1** / 0 -> **8.2**; the gatling a 2.6 px shudder per round; upright again by +9 ticks. Mutate
+   `rivet_lean.gd` 86.7 % (both survivors equivalent). Toward the camera the probe still reads 0.5-2.5 px (it tracks
+   the painted flash at boot height); the chest moves 5-9 px by code, to be measured. The play take is next (04c-b).
+
 ## What does not (yet)
 
+- **The owner's own complaint is still measurable (item 4).** 40 of 239 claw swings (16.7 %, 30 gauntlet waves) draw
+  the claw inside a living enemy who gets nothing. The cause (`evidence/n33-fight/04-moves/04f-cause.md`): after the
+  sim's last cut tick (9) the follow-through cell keeps the pincer pointed down the aim for 14 more ticks and enemies
+  walk into it (151 of 190 such ticks), and the claw's crescent sweeps the opposite way to the sim's cut in 158 of
+  239 swings. Fix briefed (04g, view only: retract to guard after the cut, crescent follows the sim), after the 04b merge.
+- **The katana crescent reads worse than the old swoosh at 32 px/m** (04d take: a thin 50 px arc for 3-4 frames, once
+  on the wrong side): the 04b wind-up is held off `n33-fight` until 04e (running) fixes it.
+- **The plasma sword fan** (`05-plasma/05a-cause.md`): drawn about the grip, so from Rivet it covers only +-55..79 deg
+  of a +-101 deg hit arc, a 65 %-thick amber wedge for 12 frames. A thin crescent over the full arc is being built
+  (05b, Astra); the flag stays off for the owner.
+- **Replays do not carry sim flags** (`06-hygiene/06a-cause.md`): a `--melee-sweep=off` take replays with the sweep on.
+  Fix chained (06b).
 - **Reach by facing (item 2), not merged.** On branch `n33-fight-02c` the swoosh is now a thin crescent that leaves
   the drawn blade tip and curves back along the cut (02e, `0623c39af`; area 2-40 % of the old band, at most 0.14 m
   past the tip): the paper flag and the fan are gone in all five facings I looked at
   (`n33f-02c/evidence/n33-fight/02-reach/look_02e_katana.png`). That moved the reach question onto the ART: the
   katana's drawn blade is 3.2-3.4 m at facings 0 and 180 (thrust cells) and 1.9-2.4 m at 45, 90 and 315, against
   one hit reach. Katana 2/8 within +-10 %, baton 2/8, plasma 3/8, chainsaw 7/8, claw 4/8. The fix is a Codex edit
-  of the katana strike cells, blade length only, one facing row per job (02g). The crescent's play film (02f) decides
-  its merge: at 32 px/m it may be too small to read as a swing.
+  of the katana strike cells, blade length only, one facing row per job (02g). The crescent rides with 04b/04e.
 - **The hit flash at 64 px/m.** 03i fixed 32 px/m and the robots; at 64 px/m a struck cop still wears a thick dark
-  ring on the hit tick and the next. The riot cop's and SWAT's hit cells are not redrawn yet: only the patrol cop's are.
-- **The riot cop does not react to a shot on his shield** (cause, `03-matrix/03j-cause.md`): our 03d shove
-  registers every gun contact as a body hit, so the white sparks off the slab stopped; the shield reaction is a
-  0.15 m nudge with no drawn cell. Fix briefed (03j). The plate also does not reduce bullet damage (the foes lane's
-  balance, under their `--foe-sig`). A riot cop drawn as a card skips the blocked reaction entirely: 03m (running).
-- **The SWAT changes drawing when hit** (as the patrol cop did before 03g): 5 new cells are generated and pass the
-  size bars on file (`gtai-art/fight-n33/03n/compare.png`); import and in-game look next.
+  ring on the hit tick and the next. The patrol cop's and SWAT's hit cells are redrawn (03g, 03n); the riot cop keeps his.
 - **The assault rifle has no push, and the light-gun shove barely reads in play.** The rifle's hit path in
   `arena_projectiles.gd` (not a fight file) never reaches the shove: NEED director (JOURNAL 19:01). The play take
   of the light guns, shove off beside on (`gtai-masters/n33/fight/03-reaction/light_guns_shove_off_on.mp4`, 16.6 s,
   seed 38, machine pistol), shows the riot cop's step along the shot, but side by side at 32 px/m it is hard to
   see. I cannot honestly say a player feels it yet: the next step is a drawn-step bar (about 6 px at 32 px/m).
-- Item 4 is measured, not yet changed; items 5 (plasma sword) and 6 (hygiene) have not started. Mutate scores still to raise:
+- Mutate scores still to raise:
   `rivet_swipe_view.gd` 40 % (on 02c), `human_react.gd` 20 %, `ink_hit.gd` not yet mutated, `fight_shove.gd` 3/4 scored.
 
 ## What blocked or slowed me (minutes)
@@ -129,6 +155,11 @@ each item is given honestly below.
 - Disk: C: fell to 9 GB free (shared machine); merged builder worktrees removed, about 10 min.
 
 ## Gates
+- `9421f0ec5` (03i flash, 03k cannon kill, 03m card block, 03j shield): `gate: FAIL`, `build/gate/9421f0ec5d99/gate.json`.
+  Unit 4725 passed / 0 failed, but `load_all` failed one dev probe: `dev/fight_n33/flash/flash_take.gd:61` names
+  `HIT_FRAMING`, which the 03i/03h merge left in `MatrixCrop`. Release-compile 1037/0 (a release export is unaffected),
+  68 scenarios pass (city_chase, corpse_horde, rig_stress budgets CONTENDED with 7 other runs), parity bit for bit
+  (planted fault caught at 629), look goldens 11/11. The one-line fix is queued first in 06b; the gate re-runs at 00:40.
 - `7234bea71` (items 1, 3 shove + size, 03g cop hit art): `gate: PASS`, `build/gate/7234bea71346/gate.json`.
   Lint 19/19, unit 4712 passed / 0 failed, 68 scenarios (rig_stress p50 1.044 ms CONTENDED with 7 other runs),
   parity bit for bit with the planted fault caught at 629, look goldens 11/11, release-compile 1035/0.
@@ -149,7 +180,10 @@ each item is given honestly below.
   `tools/debt/merge_baseline.mjs`.
 
 ## Next steps
-01f (live hold + blade wave-end film), 02d (swoosh on the drawn blade), 03f (rifle push + the item 3 play take), 03g (cop hit cells redrawn), 04a (move phases + pass-through count), the plasma sword, hygiene. First gate running on `7f5b59a1a` (17:00).
+In order: 04e crescent fix -> merge 04b (katana wind-up + crescent) -> 04g claw pass-through (bar 0) -> 04c-b gun-kick
+take + merge -> 03p-b SWAT death import -> 03t reaction matrix after, scored by the same rubric (the owner's before |
+after sheet) -> 05b plasma crescent -> 06b replay flags -> the other blades' held-after-window (katana 19, baton 11,
+plasma 21 ticks) -> the 64 px/m hit ring -> mutate hygiene (`blade_marks`, `shot_draw`, `melee_smear_view`, `rivet_swipe`).
 
 ## Builder ledger
 See JOURNAL `BUILDER` / `ASTRA` lines. Sessions 1-3 ended partial on shared-tree contention. Session 4 uses one
