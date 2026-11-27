@@ -29,7 +29,7 @@ func _circle(e: EnemyAgent, rivet: Vector2) -> Vector2:
 	var side: float = 1.0 if e.id % 2 == 0 else -1.0
 	var tangent: Vector2 = out.orthogonal() * side
 	var ring: float = e.arch.attack_m + RING_OFFSET_M
-	var fix: float = clampf(ring - dist, -1.0, 1.0)
+	var fix: float = clampf(ring - dist, -1.0, 0.0)
 	return (tangent * RING_SPEED + out * fix * RING_SPEED) * e.arch.speed_mps
 
 
