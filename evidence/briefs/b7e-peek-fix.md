@@ -55,3 +55,9 @@ Then mutate `node tools/mutate/mutate.mjs --file=project/features/combat/squad/f
 ## End
 
 Report: the cause re-count, commits, the round 2 table PASS/MISS, mutate score, the take, what you could not do. END.
+
+## Launch notes (director, 17:00; Astra call queued behind b15)
+
+- First: `git status --short`. If `foe_sig_peek*.gd`, `enemies.json` or `test_foe_sig_peek.gd` show edits you did not
+  make, stop and report a NEED. The lane gate may be running (one lane Godot): queueing on the lane lock is normal.
+- `docs/decisions.md` is not yours this call: the decision line goes at the top of the round 2 section.
