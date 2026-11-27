@@ -38,6 +38,16 @@ each item is given honestly below.
    `evidence/n33-fight/03-matrix/before/`. Director scores 0-3 are in JOURNAL, 12:15. The worst cells: the war machine
    under everything (reaction 0) and machines under light guns, plasma and flame (reaction 0-1).
 
+4. **A shot cop keeps his drawing (item 3, `a820ef7b5`, `a581edc6a`, `412b6f7d9`).** On the base the patrol cop
+   changed drawing on every hit. In the hit frames he shrank to about 0.75 of his height, and the hit cells were a
+   thin, small-headed cop next to the chunky living one. 03e fixed the size: the hit sprite had inherited the
+   head's rotation. 03g redrew the patrol cop's shoulder-clutch, gut-fold and death-recoil sheets in the living
+   cop's style with Codex edits, one facing per job. At 64 px/m the cap width in hit frames went from
+   0.70-0.74 to 1.00-1.03 of the stand frame, shoulders 1.02-1.08, the feet within 1 px, and the ink 0.91 px against
+   0.93 standing (`evidence/n33-fight/03-matrix/after-03g/notes.md`, `pistol_64.png`, `gut_64.png`,
+   `gauntlet_32.png`). No sim field moved. What a player now feels: the cop he shoots stays the same man.
+   He clutches his shoulder or folds over and comes back up, instead of flickering into another drawing.
+
 ## What does not (yet)
 
 - **Reach by facing (item 2), not merged.** On branch `n33-fight-02c`, the swoosh now sits at hit reach in all
@@ -47,10 +57,9 @@ each item is given honestly below.
   electro baton 7/8, claw 4/8. The look still fails. At facing 90 the swoosh is a round pale blob past the blade,
   and at 135 a pale fan nearly as big as Rivet. A player sees a paper flag, not a cut. Brief 02e draws a thin
   crescent that tapers off, centred on his feet.
-- **Cops change drawing when hit (item 3).** 03e fixed the height pop (`a820ef7b5`): the hit sprite inherited the
-  head's rotation on top of its own lean. Gloria hit frames went from 83-94 px to 92-94 px against a 92 px stand.
-  A style pop remains: the hit cells are a thin, small-headed cop, while the living cop (foes' redraw) is chunky. Brief
-  03g redraws the patrol cop's hit cells in the living style.
+- **The first two frames of a gun hit hide the cop.** At 32 px/m the hit flash inks the whole figure dark for
+  2-4 ticks (`hit_feel.json` `flash_ticks`, `InkHit`). The hit reads, but the man disappears into a smudge. The
+  riot cop's and SWAT's hit cells are not redrawn yet: only the patrol cop's are.
 - **The assault rifle has no push.** Its rounds carry no weapon spec and skip the shove. Brief 03f adds a listener
   in fight code, with no edit to `arena_projectiles.gd`.
 - Items 4 (Rivet's move phases), 5 (plasma sword) and 6 (hygiene) have not started. Mutate scores still to raise:
