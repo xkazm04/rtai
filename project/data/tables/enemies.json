@@ -259,6 +259,12 @@
       "production_damage": 16,
       "reaction_s": 0.45,
       "shield_front_mult": 1,
+      "signature": {
+        "kind": "still",
+        "still_mps": 0.5,
+        "still_s": 0.4,
+        "still_tell_s": 0.35
+      },
       "speed_mps": 3.2,
       "stagger_s": 0.45,
       "strafe_mps": 1.6,

@@ -15,6 +15,7 @@ var _site_origin: Vector2 = Vector2.INF
 var _observed_tick: int = -2
 var _observed_target: Vector2
 var _had_pair: bool = false
+var _still: FoeSigStill = FoeSigStill.new()
 
 
 func forget_site() -> void:
@@ -42,6 +43,9 @@ func step(
 ) -> Shot:
 	var e: EnemyAgent = mind.agent
 	var pit: EnemyPit = squad.pit
+	var sig: FoeSigRow = e.arch.sig
+	var active: bool = sig != null and sig.kind == &"still" and FoeSig.on(pit.roster, e.arch.id)
+	_still.step(pit, sig if active else null)
 	h.cooldown = maxi(0, h.cooldown - 1)
 	if h.tell_left > 0:
 		return _windup(e, h, arena, squad, map)
@@ -52,6 +56,7 @@ func step(
 	elif e.token and h.cooldown == 0 and squad.rockets.count() < pit.roster.max_shooters:
 		e.vel = Vector2.ZERO
 		h.tell_left = e.arch.telegraph_ticks
+		_still.clamp_tell(h)
 		forget_site()
 		_track(e, pit)
 		e.aim = h.pos.direction_to(locked_point)
@@ -78,6 +83,7 @@ func _windup(
 		e.enter(EnemyAgent.State.ENGAGE)
 		return null
 	if tracking:
+		_still.clamp_tell(h)
 		_track(e, squad.pit)
 	e.aim = e.pos.direction_to(locked_point)
 	h.facing = e.aim

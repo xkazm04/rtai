@@ -249,6 +249,22 @@
                     "side_step_mps"
                   ]
                 }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "still"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "still_mps",
+                    "still_s",
+                    "still_tell_s"
+                  ]
+                }
               }
             ],
             "properties": {
@@ -318,6 +334,18 @@
               "side_step_mps": {
                 "maximum": 10,
                 "minimum": 0.1,
+                "type": "number"
+              },
+              "still_mps": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "still_s": {
+                "minimum": 0.01,
+                "type": "number"
+              },
+              "still_tell_s": {
+                "minimum": 0.01,
                 "type": "number"
               },
               "swap_s": {
