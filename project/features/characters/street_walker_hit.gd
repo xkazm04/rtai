@@ -100,8 +100,9 @@ const FILL: Dictionary[String, float] = {
 	"swat_hit.png": 1.11,
 	"thug_hit.png": 1.02,
 }
-## The card's tip at the family's peak (rad, away from the blow on screen).
-const LEAN: float = 0.22
+## Extra tip about the boot, in radians. The drawing already leans; at 0.22 the
+## side-on SWAT silhouette drops below 94% of its planted stand during a full flinch.
+const LEAN: float = 0.15
 ## How much of the parts' body travel the rigid card takes on.
 const SHOVE_GAIN: float = 1.0
 

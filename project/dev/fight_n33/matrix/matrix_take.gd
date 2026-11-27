@@ -7,6 +7,10 @@ const HIT: Array[int] = [0, 2, 6, 12, 24]
 const DEATH: Array[int] = [0, 6, 15, 30, 50]
 const READY_FRAMES: int = 5
 const MAX_CONTACT: int = 140
+## Ground anchor in the hit crop, leaving room for the thug's head and SWAT's rifle.
+const HIT_FRAMING: Dictionary[StringName, Vector2] = {
+	&"robot_thug": Vector2(0.49, 0.84), &"swat": Vector2(0.48, 0.70)
+}
 
 var weapon: StringName
 var kind: StringName
@@ -32,12 +36,11 @@ var _anchor: Vector2
 var _oil: int = 0
 var _blood: int = 0
 var _cast: ArenaRigs = ArenaRigs.new()
-var _start_ms: int
+var _start_ms: int = Time.get_ticks_msec()
 var _events: EventBus = EventBus.new()
 
 
 func start() -> void:
-	_start_ms = Time.get_ticks_msec()
 	var run: GauntletRun = GauntletRun.new()
 	run.seed = 1
 	run.controls = &"wheel"
@@ -91,7 +94,6 @@ func _place() -> void:
 		if not primed:
 			error = "first baton strike did not prime the machine"
 	facts.bind(session, victim, weapon)
-	endpoint = victim.pos
 
 
 func _add_view() -> void:
@@ -143,12 +145,12 @@ func capture() -> void:
 		return
 	var side: int = ppm * 3
 	var screen: Transform2D = _cast.rigs.get_canvas_transform()
-	var focus: Vector2 = facts.crop_focus(_anchor)
-	var at: Vector2 = screen * (focus * SimConst.PX_PER_M)
-	var feet_y: float = 0.84 if kind == &"war_machine" else 0.70
-	var top: Vector2i = Vector2i(at - Vector2(side * 0.5, side * feet_y))
+	var at: Vector2 = screen * (facts.crop_focus(_anchor) * SimConst.PX_PER_M)
+	var foot: Vector2 = Vector2(0.5, 0.84 if kind == &"war_machine" else 0.70)
+	if not lethal:
+		foot = HIT_FRAMING.get(kind, foot)
 	var im: Image = get_viewport().get_texture().get_image()
-	var rect: Rect2i = Rect2i(top, Vector2i(side, side))
+	var rect: Rect2i = Rect2i(Vector2i(at - side * foot), Vector2i(side, side))
 	if not Rect2i(Vector2i.ZERO, im.get_size()).encloses(rect):
 		error = "crop outside viewport: %s in %s" % [rect, im.get_size()]
 		return
@@ -166,8 +168,7 @@ func capture() -> void:
 
 func finish() -> Dictionary:
 	var fields: Dictionary = facts.readings(endpoint)
-	var last: int = session.stage.tick
-	var died_in_strip: bool = facts.death >= 0
+	fields["last_frame_tick"] = session.stage.tick
 	# Only sim state is needed after the last requested frame.
 	for i: int in 420:
 		if not lethal and not facts.held:
@@ -178,9 +179,8 @@ func finish() -> Dictionary:
 		if lethal and i > 24 and (facts.serial < 0 or facts.settle >= 0):
 			break
 	fields["stagger_ticks"] = facts.stagger
-	if died_in_strip:
+	if fields["death_tick"] >= 0:
 		fields["settle_ticks"] = facts.readings(victim.pos)["settle_ticks"]
-	fields["last_frame_tick"] = last
 	fields["angle"] = "rear" if flank else "front"
 	fields["primed_by_prior_contact"] = primed
 	fields["capture_seconds"] = float(Time.get_ticks_msec() - _start_ms) / 1000.0
