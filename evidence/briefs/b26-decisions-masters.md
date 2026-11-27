@@ -1,4 +1,4 @@
-# Brief b26 (foes n33): four owed decisions lines + masters clean-up (no Godot)
+# Brief b26 (foes n33): five owed decisions lines + masters clean-up (no Godot)
 
 Builder in lane `foes`, run n33 of RTAI. Worktree `C:\Users\kazda\kiro\gtai-wt\n23-prologue`, branch `n33-foes`. Read
 `AGENTS.md` first. **No Godot in this call** (the lane gate holds the slot). Hard stop 25 minutes after launch: report and
@@ -7,7 +7,7 @@ END; commit by 20 minutes in (pathspec commit `git commit -m "..." -- docs/decis
 machine: start the commit early). Astra edits code in this tree: never stage or revert its files. Never `taskkill /IM`,
 never `Stop-Process -Name`.
 
-## 1. Append four lines to `docs/decisions.md` (append-only, at the end, one line each, format of the lines above them)
+## 1. Append five lines to `docs/decisions.md` (append-only, at the end, one line each, format of the lines above them)
 
 Read the sources first; quote numbers from them, not from here if they disagree (then say so in the report).
 
@@ -30,6 +30,11 @@ Read the sources first; quote numbers from them, not from here if they disagree 
   press; bar releases/s >= base 0.62. Rejected: contractor peek+flank. Source: `evidence/briefs/b24-contractor-shift.md`
   (a design line: it is being built now, say "being measured").
 
+- `- [2026-11-27] DECISION foes n33 warden and Mulroney: ...` no lane signature: both rows are `explicit_spawn` and in
+  `gauntlet.json` `roster_exclude`, so they fight only in the prologue (`project/boot/prologue/**`, not this run's); their
+  rows keep their behaviour. Item 1's blind bar counts the 10 kinds the gauntlet spawns. Source: `enemies.json` rows,
+  `project/data/tables/gauntlet.json` `roster_exclude`.
+
 ## 2. Masters clean-up (`C:\Users\kazda\kiro\gtai-masters\n33\foes\`, not in the repo, no commit)
 
 - Remove the `frames.json` rows `sig_charge_thug2_side.mp4` and `sig_charge_thug64_side.mp4` and delete their files
@@ -49,4 +54,4 @@ reset, push.
 
 ## End
 
-Report: the four lines as committed, the commit sha, the frames.json rows before -> after, files deleted. END.
+Report: the five lines as committed, the commit sha, the frames.json rows before -> after, files deleted. END.

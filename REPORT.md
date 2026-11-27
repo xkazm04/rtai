@@ -1,9 +1,9 @@
-# REPORT lane foes, run n33 (draft 4, 2026-11-27 ~21:20)
+# REPORT lane foes, run n33 (draft 5, 2026-11-27 ~23:10)
 
 Branch `n33-foes`, worktree `gtai-wt/n23-prologue`, base `int-n32` = `e4927ff3c`. Owner's themes for this lane:
 enemy design and animations, AI of different enemies. Running draft: replaced every ~6 hours.
 Gate-1: PASS on `89cbb58f9` (17:25): lint 19/19, unit 4719/0, scenarios 68, parity bit-exact, selftest goldens 11/11 +
-5/5, export-audit 1043/0; `build/gate/89cbb58f9560/gate.json`. Next lane gate in the 23:00-23:59 slot.
+5/5, export-audit 1043/0; `build/gate/89cbb58f9560/gate.json`. Gate-2 running on `eb87df907` (23:00, odd slot).
 
 Every kind signature is behind `--foe-sig=<kind>|all` (default `none`, byte-identical to the base). The default flips once
 for every accepted kind, with one digest re-pin, when each has numbers and a take.
@@ -52,11 +52,17 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
   - **Number:** the drawn-boot slide per stance, read at 64 px/m and halved to 32 px/m, is S median 2.5 px (worst 4.0)
     and N median 2.0 px (worst 3.6), against a bar of 4. PASS. I checked the tracker crop myself: it sits on the boots.
   - **What a player feels:** a cop coming straight down the screen now walks with planted boots instead of sliding.
-- **SWAT pairs (numbers pass, not yet legible).** `89cbb58f9`, `62ff58c3c`, `cec0cc571`;
-  `evidence/n33/foes/item1/sig_pair/sig_pair.md`.
-  - **Behaviour:** SWAT pair up. One holds and fires; the other launches on its partner's shot and runs to a flank past
-    Rivet, then they swap.
-  - **Numbers:** flank 0.5 -> 17 %, hold+fire+cover 16 -> 26 %, walking toward or away 83 -> 45 %, damage unchanged.
+- **SWAT pairs (accepted for the default flip).** `89cbb58f9`, `62ff58c3c`, `cec0cc571`, `0c51d6065`, `a1e22382c`,
+  `e0e90570e`; `evidence/n33/foes/item1/sig_pair/sig_pair.md`.
+  - **Behaviour:** SWAT pair up. One holds and fires; the other launches on its partner's shot and runs (5.4 m/s, the
+    SWAT run sheet) to a flank past Rivet, then they swap.
+  - **Numbers (round 3, 10 paired seeds):** run-pair moments 0 -> 1898, close+back 51.7 %, damage per minute +7.5 %, the
+    bot's waves 1-4 damage 67.05 (paired +5.4, sd 17.2): 4 of 5 bars; flank 11 % misses its 20 % bar.
+  - **Take:** `gtai-masters/n33/foes/sig_pair_swat4_side.mp4` (seed 9 wave 4, 64 px/m). I read 2.7-3.3 s: on the right one
+    rifleman runs out ahead round the barrels while the group behind keeps firing; on the left one clump. The mover's id
+    is not drawn, and the two sides have drifted apart by then (not the same moment).
+  - **What a player feels:** SWAT no longer stand in one clump: one of them sprints out to his side while the rest keep
+    him under fire.
 - **Robot gunner plant (3 of 5 bars).** `e4c7c2d88`, `90e119705`, `6748dedc3`;
   `evidence/n33/foes/item1/sig_plant/sig_plant.md`.
   - **Behaviour:** the gunner stops, aims for 0.9 s (tell 0.3 -> 17 % of its life), fires a five-round stream that turns
@@ -66,11 +72,8 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
 
 ## What does not
 
-- **The SWAT pair does not read on screen yet.** Round 3 (`0c51d6065`, `a1e22382c`) made the mover really run (5.4 m/s
-  on its partner's shot, drawn with the SWAT run sheet): run-pair moments 0 -> 1898, close+back 51.7 %, damage +7.5 %,
-  the bot's early damage +5.4 HP (sd 17.2): 4 of 5 bars (flank 11 %, bar 20). Three takes have not shown the pair: in
-  take 3 (`sig_pair_swat3_side.mp4`, seed 9 wave 5) Tonnage's stomp covers it. One more take (seed 7 wave 5, 64 px/m)
-  decides whether it enters the default flip.
+- **The SWAT pair reads only once in four takes.** Takes 1-3 showed a clump (take 3 covered by Tonnage's stomp); take 4
+  shows a runner, not two partners named on screen.
 - **The patrol cop's hide-and-peek is parked.** Four rounds: the corner peek on Rivet's side reached cover 4.7 % and the
   hold at a visible box edge 7.1 % (bar 15). Every variant cut the cop's shots from 0.38 to 0.11-0.18 a second, so a
   hiding patrol cop fires less, which is the owner's "AI is waiting to shoot too much" again
@@ -91,12 +94,14 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
   throws 10-14 px outliers. The pass below is the 64 px/m reading, halved.
 - **The rocket trooper's signature does not show yet.** A trooper gives a Rivet that has stood still for 0.4 s a 0.35 s
   tell instead of 0.8 s (`fb7420cf8`, off by default). The average bot stood still for only 14 of 140 releases, so both
-  arms read 7 of 14 hits (`evidence/n33/foes/item1/sig_still/sig_still.md`). Next: measure it with a Rivet that stands.
+  arms read 7 of 14 hits (`evidence/n33/foes/item1/sig_still/sig_still.md`; mutate 11/12). Next: measure it with a Rivet
+  that stands (stalk pilot and novice bot).
 - **The sidestep take does not show a clean dodge.** A dodge pilot now steps Rivet out of a drawn swing 0.4 s before
   the strike (`3eca422c7`). The thug take (`sidestep_thug64_side.mp4`, seed 3 wave 7) is a clump of 11 foes, so no single
   dodge or miss can be seen; the riot take was void (no riot cop in that wave).
-- **Not built yet:** rocket trooper (briefed: a still Rivet gets a 0.35 s tell instead of 0.8 s), contractor, shield
-  robot screen.
+- **Not built yet:** contractor "fire, then shift" and the shield robot screen (both queued on Astra). The warden and
+  Sergeant Mulroney get no signature: both are excluded from the gauntlet roster and fight only in the prologue, which is
+  not this run's (decision line `e6cc0dfce`). Item 1's blind bar counts the 10 kinds the gauntlet spawns.
 - **Not run yet:** the blind test after the signatures, and the silhouette test (item 4: the lineup must first draw all
   12 kinds).
 
@@ -133,10 +138,10 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
 
 ## Next steps
 
-1. **Item 1 kinds:** b15d SWAT run (Astra, running), then b22 rocket still and b9b gunner round 2 (queued on Astra),
-   contractor, shield screen. Then the default flip, and the blind test re-run with a fresh judge.
-2. **Item 2 tells:** the thug stalk take (b12d), then the sidestep takes at 64 px/m (riot baton and thug claw,
-   main | HEAD), and a check of the riot baton tell in play.
+1. **Item 1 kinds:** gunner round 2 (Astra, running), contractor and shield screen (queued on Astra), rocket round 2
+   with a standing Rivet (b22b). Then the default flip (thug, riot, SWAT + whichever pass), and the blind test re-run.
+2. **Item 2 tells:** the dodge table and sidestep takes in an uncrowded wave (b10d), and a check of the riot baton
+   tell in play.
 3. **Item 3 walk:** S/N done (PASS at 64 px/m). The diagonals need a new approach (a redrawn leg cycle per diagonal from the
    S/N cells as reference, one column a job).
 4. **Item 4 silhouettes:** the lineup of all 12 kinds, the pack, and a judge.
@@ -183,6 +188,9 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
 | b15d-swat-pair-run-motor (Astra) | 41 | accepted (partial: 4/5, the mover really runs; take not legible) |
 | b10c-dodge-pilot-takes (sonnet) | 43 | accepted (partial: pilot + thug take, no hit table, riot take void) |
 | b20a3-cop-sn-boot-slide (sonnet) | 10 | accepted |
+| b22-sig-rocket-still (Astra) | 32 | accepted (negative: still-hit x1.00) |
+| b15e-swat-pair-take (sonnet) | 15 | accepted (take 4 shows a runner) |
+| b26-decisions-masters (sonnet) | 4 | accepted |
 
 What I would brief differently: name every caller of a changed signature; say that the subject stays in frame and check
 the first and last frame before any number; pick the take window from the track before filming; do not count on
