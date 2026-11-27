@@ -298,3 +298,14 @@ NEXT: (0) Astra 04a out tail; read `evidence/n33-fight/04-moves/{phases,pass_thr
 (3) 03k hand cannon (`n33-fight-03k-cannon-blowback.md`).
 (4) Re-capture the matrix AFTER 03i merge (label after-03i) and score it with the 03s rubric (scorer brief, label changed): that is the owner's before|after sheet.
 (5) Gate in the next fight slot (20:40-21:40 or 22:40-23:40) on the head with 03i (+02c) merged.
+## Session 8 (iteration 8, 20:14-21:44)
+- 20:15 START. HEAD 48dc3b791. Astra lock empty; ASTRA 04a-move-measure 26 accepted (n=12; `e56663ac1` `502e6d198` `60f105063`; phases 14 moves + 3 strips + claw pass-through over 30 waves: claw 239 swings, 58 with no event within +-3 ticks, 40 with the enemy untouched throughout, deepest overlaps all in RECOVERY; blades 0 swings in the bot (it only takes the claw: unmeasured); plasma sword + chainsaw hold ONE strike drawing (tip moves 1.06 / 0.17 px in follow-through); pistol flash gone at tick 3, recoil settles at 9).
+- 20:15 Foes NEED fight grep: one open: `react_link.gd:95` a visible riot cop outside the full-rig pool skips the blocked reaction (frontal plate hit, no feedback). QUEUE it (03m).
+- 20:17 MERGE n33-fight-03i started (`--no-ff`, baseline via merge_baseline); commit in the hook (log `build/n33/s8/merge03i.log`).
+- 20:22 BUILDER RUNNING 02f-crescent-take (sonnet) since 20:22 in `n33f-02c` (film only; hard stop 21:00).
+- 20:22 go file `evidence/briefs/n33-fight-03k-go.md` (Astra in-tree, hand cannon kill): launch after the merge commit.
+- 20:23 BUILDER RUNNING 04b-katana-windup (opus) since 20:23 in `n33f-04b` (new branch `n33-fight-04b` off `n33-fight-02c`; brief `evidence/briefs/n33-fight-04b-katana-windup.md`: cause from code without Godot until `build/n33/s8/slot_04b.ok` exists (I write it when 02f ends); bars katana anticipation >= 3 ticks, drawn contact +-1 of sim contact 6, no held cell > 10 ticks in recovery; hard stop 21:38).
+- 20:24 briefs ready: `n33-fight-03i-b-flash-take.md` (gauntlet film + mutate ink_hit, next session), `n33-fight-03m-card-block.md` + go `03m-go.md` (the foes NEED: card riot cop's blocked hit). CHAIN pid 23068 (`build/n33/s8/chain_03m.ps1`): after Astra 03k (pid from `chain_03k.log`) ends, launches ASTRA 03m in-tree; result `build/n33/s8/chain_03m.log`.
+- 20:28 FRICTION merge 03i hook failed debt-ratchet (dev_loc 49615 -> 49849: 03i flash probe + 04a move probe both landed): accepted with `--accept-regression` (dev probes), recommitting; ~12 min.
+- 20:33 MILESTONE MERGE `20e25eb70` n33-fight-03i (hit flash) into n33-fight; hook lint 19/19 green after the debt accept.
+- 20:33 ASTRA RUNNING 03k-cannon-blowback since 20:33 (pid 69540, in-tree, go `evidence/briefs/n33-fight-03k-go.md`, out `...03k-go.out.txt`, hard stop ~21:45). Chain pid 23068 then launches ASTRA 03m.

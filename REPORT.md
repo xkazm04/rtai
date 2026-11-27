@@ -1,4 +1,4 @@
-# RTAI n33, lane fight: running report (draft 4, 2026-11-27 19:25, session 7)
+# RTAI n33, lane fight: running report (draft 5, 2026-11-27 20:30, session 8)
 
 Lane `fight`, branch `n33-fight`, worktree `gtai-wt/n23-street`, base `int-n32` = `e4927ff3c`.
 Themes: Rivet's combat animations and how every enemy kind takes every weapon. This is the first running report.
@@ -54,25 +54,47 @@ each item is given honestly below.
    `gauntlet_32.png`). No sim field moved. What a player now feels: the cop he shoots stays the same man.
    He clutches his shoulder or folds over and comes back up, instead of flickering into another drawing.
 
+5. **A hit flashes the figure, it no longer blacks it out (item 3, 03i, merged into `n33-fight` this session).**
+   The cause, from the code (`evidence/n33-fight/03-matrix/03i-cause.md`): the hit tint went through the shared print
+   pass, which snaps any colour darker than about 0.55 luma to solid ink, so a struck robot became a black-and-white
+   cut-out for about 5 ticks (the whole flame under the flamethrower), and the ink ring around a struck human was
+   sized in screen pixels, so at 32 px/m it swallowed the cop. Now the card's own drawing is lifted toward cream
+   (`InkHit.flash_material`) and below 48 px/m there is no black ring. Near-black share of the struck figure at
+   32 px/m, ticks 0 to +2: patrol cop 0.84 -> 0.29, riot cop 0.46 -> 0.28-0.32, robot thug 0.84 -> 0.27-0.28
+   (standing is about 0.25; bar 1.3x standing, met). At 64 px/m the thug 0.72 -> 0.28. No digest moved.
+   Look: `evidence/n33-fight/03-matrix/03i/look_03i.png`. What a player now feels: the robot he shoots blinks pale
+   with its armour still drawn, instead of turning into a black hole for four frames. Play film: next (03i-b).
+
+6. **Rivet's moves are measured (item 4, `e56663ac1`, `502e6d198`, `60f105063`).** One press per move at 32 px/m
+   (`evidence/n33-fight/04-moves/phases.md`): the katana has **0** ticks of wind-up (the blade is fully out at the
+   press) while its hit lands on tick 6, then holds one pose for 23 ticks and jumps to guard; the plasma sword and
+   chainsaw hold a single strike drawing (the tip moves 1 px during the follow-through); every gun kicks only
+   1.7-2.9 px at 32 px/m and its flash is gone 6 ticks before the kick settles. The claw is the one move with
+   wind-up, contact and follow-through. Pass-through (`pass_through.md`, 30 gauntlet waves): of 239 claw swings,
+   58 had no hit or block within 3 ticks, and 40 overlapped an enemy that nothing happened to; the deepest overlaps
+   are all in the recovery pose (the lowered claw stays out for 19 ticks). Strips: `strip_katana.png`,
+   `strip_claw.png`, `strip_pistol.png`. These are the bars item 4 now moves (04b: the katana wind-up).
+
 ## What does not (yet)
 
-- **Reach by facing (item 2), not merged.** On branch `n33-fight-02c`, the swoosh now sits at hit reach in all
-  8 facings (02c). Since 02d (`654a9a73a`) it also starts on the drawn blade tip: the katana draws fixed cells,
-  a wind-up cell and then one strike or thrust cell, while the old band followed the sim's swing curve
-  up to 74 degrees past the blade. Reach within ±10 %: plasma sword 8/8, chainsaw 8/8, katana 6/8 (n32: 3/8),
-  electro baton 7/8, claw 4/8. The look still fails. At facing 90 the swoosh is a round pale blob past the blade,
-  and at 135 a pale fan nearly as big as Rivet. A player sees a paper flag, not a cut. Brief 02e draws a thin
-  crescent that tapers off, centred on his feet.
-- **The hit frame hides the victim.** Humans get a dark halo for 2-4 ticks at 32 px/m, robots turn into a
-  posterised silhouette at every zoom (the matrix's worst pattern, about 70 cells). Builder 03i is on the cause. The hit reads, but the man disappears into a smudge. The
-  riot cop's and SWAT's hit cells are not redrawn yet: only the patrol cop's are.
+- **Reach by facing (item 2), not merged.** On branch `n33-fight-02c` the swoosh is now a thin crescent that leaves
+  the drawn blade tip and curves back along the cut (02e, `0623c39af`; area 2-40 % of the old band, at most 0.14 m
+  past the tip): the paper flag and the fan are gone in all five facings I looked at
+  (`n33f-02c/evidence/n33-fight/02-reach/look_02e_katana.png`). That moved the reach question onto the ART: the
+  katana's drawn blade is 3.2-3.4 m at facings 0 and 180 (thrust cells) and 1.9-2.4 m at 45, 90 and 315, against
+  one hit reach. Katana 2/8 within +-10 %, baton 2/8, plasma 3/8, chainsaw 7/8, claw 4/8. The fix is a Codex edit
+  of the katana strike cells, blade length only, one facing row per job (02g). The crescent's play film (02f) decides
+  its merge: at 32 px/m it may be too small to read as a swing.
+- **The hit flash at 64 px/m.** 03i fixed 32 px/m and the robots; at 64 px/m a struck cop still wears a thick dark
+  ring on the hit tick and the next. The riot cop's and SWAT's hit cells are not redrawn yet: only the patrol cop's are.
+- **The hand cannon's kill leaves the man standing** and sliding away upright (death 0 on all five humans): 03k.
 - **The assault rifle has no push, and the light-gun shove barely reads in play.** The rifle's hit path in
   `arena_projectiles.gd` (not a fight file) never reaches the shove: NEED director (JOURNAL 19:01). The play take
   of the light guns, shove off beside on (`gtai-masters/n33/fight/03-reaction/light_guns_shove_off_on.mp4`, 16.6 s,
   seed 38, machine pistol), shows the riot cop's step along the shot, but side by side at 32 px/m it is hard to
   see. I cannot honestly say a player feels it yet: the next step is a drawn-step bar (about 6 px at 32 px/m).
-- Items 4 (Rivet's move phases), 5 (plasma sword) and 6 (hygiene) have not started. Mutate scores still to raise:
-  `last_kill_hold.gd` 25 %, `rivet_swipe_view.gd` 32 %, `human_react.gd` 20 %, `fight_shove.gd` 3/4 scored.
+- Item 4 is measured, not yet changed; items 5 (plasma sword) and 6 (hygiene) have not started. Mutate scores still to raise:
+  `rivet_swipe_view.gd` 40 % (on 02c), `human_react.gd` 20 %, `ink_hit.gd` not yet mutated, `fight_shove.gd` 3/4 scored.
 
 ## What blocked or slowed me (minutes)
 - Shared tree and the pre-commit hook: about 150 min. Builders edited paths while the director committed them, a
