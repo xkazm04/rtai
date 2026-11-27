@@ -267,7 +267,8 @@
         "2026-11-27: n33 fight 01d + 03a dev probes merged (last_kill hold, react matrix) (dev_loc 48687 -> 48766)",
         "2026-11-27: n33 fight 01f live hold (dev_loc 48766 -> 48882)",
         "2026-11-27: n33 fight 01f live hold (dev_loc 48882 -> 48911)",
-        "2026-11-27: n33 fight 03h matrix crop (dev_loc 48911 -> 49044)"
+        "2026-11-27: n33 fight 03h matrix crop (dev_loc 48911 -> 49044)",
+        "2026-11-27: n33 fight 04a move probe (dev_loc 49044 -> 49615)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -279,7 +280,7 @@
         "project/dev/cast": 4195,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/fight_n33": 1227,
+        "project/dev/fight_n33": 1798,
         "project/dev/foes_n31": 1234,
         "project/dev/foes_n32": 217,
         "project/dev/frames": 1087,
@@ -318,7 +319,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 49044
+      "total": 49615
     },
     "direct_cmdline_reads": {
       "accepted": [
