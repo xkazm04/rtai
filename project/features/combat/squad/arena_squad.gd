@@ -160,7 +160,8 @@ func step(h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
 		desired = Vector2.ZERO
 	if not plant_no_separation and not mind.mobile_goal.is_finite():
 		var gap: float = EnemyMotor.SEPARATION_GAP_M if e.melee() else SquadMind.SPACING_GAP_M
-		desired += EnemyMotor.separation(e, pit.agents, pit, gap, true)
+		var push: Vector2 = EnemyMotor.separation(e, pit.agents, pit, gap, true)
+		desired += mind.sig.separation(push, pit.rivet_pos - e.pos) if mind.sig else push
 	gaits.steer(mind, desired, pit)
 	h.pos = e.pos
 	h.facing = e.facing

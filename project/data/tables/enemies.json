@@ -127,6 +127,9 @@
       "production_weapon": "assault-rifle",
       "reaction_s": 0.6,
       "shield_front_mult": 1,
+      "signature": {
+        "kind": "charge"
+      },
       "speed_mps": 2.4,
       "stagger_s": 0,
       "strafe_mps": 0.8,

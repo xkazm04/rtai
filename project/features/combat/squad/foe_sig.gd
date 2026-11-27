@@ -14,7 +14,9 @@ static func on(roster: EnemyRoster, id: StringName) -> bool:
 	return mode == "all" or mode.split("+", false).has(String(id))
 
 
-static func make(_arch: EnemyRoster.Archetype) -> FoeSig:
+static func make(arch: EnemyRoster.Archetype) -> FoeSig:
+	if arch.sig != null and arch.sig.kind == &"charge":
+		return FoeSigCharge.new()
 	return null
 
 
@@ -28,3 +30,7 @@ func may_fire(_mind: SquadMind, _tick: int) -> bool:
 
 func turn_cap(_mind: SquadMind) -> float:
 	return -1.0
+
+
+func separation(push: Vector2, _toward: Vector2) -> Vector2:
+	return push
