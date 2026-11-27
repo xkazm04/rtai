@@ -112,7 +112,7 @@ static func tracer(ci: CanvasItem, s: Shot, tail: Vector2, head: Vector2, widths
 	var look: EnemyRoundLook.Look = EnemyRoundLook.for_weapon(s.weapon)
 	if look != null:  # n32-melee: a cop's pistol and a SWAT rifle each draw their own round
 		var dir: Vector2 = s.vel.normalized()
-		tail = head - dir * look.length_m
+		tail = EnemyRoundLook.streak(look, head, s.origin, dir)[0]
 		widths = Vector2(look.rim_px, look.core_px)
 		dot = look.head_dot
 	RenderingServer.canvas_item_add_line(rid, Ink.px(tail), Ink.px(head), rim(s), widths.x)

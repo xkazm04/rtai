@@ -64,3 +64,10 @@ static func _make(
 	l.flash = flash
 	l.flash_m = flash_m
 	return l
+
+
+## The streak a round draws: [tail, head], never longer than the way it has come from `origin`,
+## so a fresh round does not draw back through the shooter.
+static func streak(look: Look, head: Vector2, origin: Vector2, dir: Vector2) -> PackedVector2Array:
+	var len_m: float = minf(look.length_m, origin.distance_to(head))
+	return PackedVector2Array([head - dir * len_m, head])
