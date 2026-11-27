@@ -162,3 +162,8 @@ NEXT (session 6 / report phase, from ~06:30): 1. Gate 2 (detached, started 06:11
 
 - 07:30 MILESTONE GATE 2 PASS on eb2479fa6 (06:11-06:37, `build/gate/eb2479fa61a1/gate.json`): lint 19/19, unit 4612/0, scenarios 68, parity bit-exact, selftest goldens 11/11 + 5/5 at 100 actors (the override.cfg cause confirmed), export-audit 1031/0. REPORT header updated. No builder running, no Godot of mine running. No product change this session.
 NEXT: Director merges `n32-ghost`; HEAD's only changes after eb2479fa6 are JOURNAL/REPORT. Lane done.
+
+## Session 7 (2026-11-27 07:31 - 07:40, STABILIZE, iteration 7)
+
+- 07:31 MILESTONE checked: HEAD a1b0c0b37; no `NEED ghost` in n23-controls, n23-prologue or n23-street journals; no Godot running; project/override.cfg absent; `node tools/evidence/cites.mjs REPORT.md` 24 paths, 22 ok, 2 pattern (exit 0). REPORT holds gate 2 PASS (`build/gate/eb2479fa61a1/gate.json`) and every section. No builder, no product change.
+NEXT: none for this lane; the Director merges `n32-ghost` (changes after eb2479fa6 are JOURNAL/REPORT only).
