@@ -7,11 +7,18 @@ extends RefCounted
 ## its own material back after (one shared material per STEP_PX level: batching kept). ReactLink
 ## calls hit() on each landed hit and step() once a frame with the arena tick. Render only.
 ## 0 in a row, or `--feel=off`, draws the line as before; nothing at rest carries the material.
+## n33 03i: the press is screen px at 64 px/m and scales with the view (PartMaterials.view_px), so
+## a 46 px figure at 32 px/m gets half the line, not the same; while the rig is tinted the line's
+## material also lifts the card's own drawing toward cream (the hit flash, `flash_material()`).
 
 const SHADER: String = "res://features/combat/hit_feel/ink_line.gdshader"
 const STEP_PX: float = 0.5
 const MAX_LEVEL: int = 8
 const META: StringName = &"ink_hit_was"
+## PartMaterials.view_px at which ink_edge_px is drawn as written (64 px/m; 32 px/m is 0.1).
+const REF_VIEW_PX: float = 0.2
+## How far the hit flash lifts a card's drawing toward cream (ink_line.gdshader `flash`).
+const FLASH_LIFT: float = 0.5
 
 static var _rows: Dictionary[StringName, Vector2i] = {}  # class -> (level, ticks)
 static var _loaded: bool = false
@@ -27,7 +34,7 @@ static func hit(rig: CutRig, hit_class: StringName, tick: int) -> void:
 		return
 	var p: Pulse = Pulse.new()
 	p.rig = rig
-	p.level = row.x
+	p.level = at_view(row.x, PartMaterials.view_px)
 	p.start = tick
 	p.ticks = row.y
 	_live[rig.get_instance_id()] = p
@@ -40,7 +47,7 @@ static func step(tick: int) -> void:
 		var rig: CutRig = p.rig if is_instance_valid(p.rig) else null
 		var lvl: int = level_at(p.level, tick - p.start, p.ticks) if rig != null else 0
 		if rig != null:
-			_dress(rig.head_card, lvl)
+			_dress(rig.head_card, lvl, rig.is_tinted())
 		if lvl <= 0:
 			@warning_ignore("return_value_discarded")
 			_live.erase(id)
@@ -62,6 +69,16 @@ static func row_of(hit_class: StringName) -> Vector2i:
 	return _rows.get(hit_class, Vector2i.ZERO)
 
 
+## A class level drawn at `view_px` (screen px per part px): level x view_px / REF_VIEW_PX,
+## rounded, at least 1 (a hit always presses), at most MAX_LEVEL; an unknown view keeps it.
+static func at_view(level: int, view_px: float) -> int:
+	if level <= 0:
+		return 0
+	if view_px <= 0.0:
+		return mini(level, MAX_LEVEL)
+	return clampi(roundi(float(level) * view_px / REF_VIEW_PX), 1, MAX_LEVEL)
+
+
 static func px_of(level_n: int) -> float:
 	return float(clampi(level_n, 0, MAX_LEVEL)) * STEP_PX
 
@@ -77,14 +94,14 @@ static func live() -> int:
 	return _live.size()
 
 
-## The card wears level `lvl`'s material (keeping what it had), or gets it back at 0.
-static func _dress(card: Sprite2D, lvl: int) -> void:
+## The card wears level `lvl`'s material, lit while tinted (keeping what it had), or gets it back.
+static func _dress(card: Sprite2D, lvl: int, lit: bool) -> void:
 	if card == null:
 		return
 	if lvl > 0:
 		if not card.has_meta(META):
 			card.set_meta(META, card.material)
-		var m: ShaderMaterial = material(lvl, Vector2i(card.hframes, card.vframes))
+		var m: ShaderMaterial = material(lvl, Vector2i(card.hframes, card.vframes), lit)
 		if card.material != m:  # a level held over frames costs no re-assignment
 			card.material = m
 	elif card.has_meta(META):
@@ -93,7 +110,6 @@ static func _dress(card: Sprite2D, lvl: int) -> void:
 		card.remove_meta(META)
 
 
-## Level `lvl` for a card of frame grid `grid` (shared by every card of that grid).
 ## Compiles the line's shader behind the load (its first struck card cost a 100+ ms frame): a 4 px
 ## sprite at 1 % alpha wears the material under `parent` for a tenth of a second, then goes.
 static func warm(parent: Node) -> void:
@@ -110,13 +126,20 @@ static func warm(parent: Node) -> void:
 	parent.get_tree().create_timer(0.1).timeout.connect(s.queue_free)
 
 
-static func material(lvl: int, grid: Vector2i = Vector2i.ONE) -> ShaderMaterial:
-	var key: int = lvl * 10000 + grid.x * 100 + grid.y
+## The hit flash for a raw colour card (one shared material, no line): its own drawing lifted.
+static func flash_material() -> ShaderMaterial:
+	return material(0, Vector2i.ONE, true)
+
+
+## Level `lvl` for a card of frame grid `grid` (shared by every card of that grid), lit or not.
+static func material(lvl: int, grid: Vector2i = Vector2i.ONE, lit: bool = false) -> ShaderMaterial:
+	var key: int = lvl * 10000 + grid.x * 100 + grid.y + (1000000 if lit else 0)
 	if not _mats.has(key):
 		var m: ShaderMaterial = ShaderMaterial.new()
 		m.shader = load(SHADER) as Shader
 		m.set_shader_parameter("hit_edge", px_of(lvl))
 		m.set_shader_parameter("cells", Vector2(maxi(1, grid.x), maxi(1, grid.y)))
+		m.set_shader_parameter("flash", FLASH_LIFT if lit else 0.0)
 		_mats[key] = m
 	return _mats[key]
 
