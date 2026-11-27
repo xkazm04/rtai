@@ -259,7 +259,8 @@
         "2026-11-26: n32 ghost 01: dev measure ghost_n32_kills (every gauntlet kill's played row, all four ghosts); dev-only, excluded from release (dev_loc 45864 -> 46369)",
         "2026-11-27: dent path lab for n32 ghost (dev_loc 46369 -> 46734)",
         "2026-11-27: kerf_take probe for n32 ghost (dev_loc 46734 -> 46745)",
-        "2026-11-27: ghost_cost_take probe for n32 ghost (dev_loc 46745 -> 46774)"
+        "2026-11-27: ghost_cost_take probe for n32 ghost (dev_loc 46745 -> 46774)",
+        "2026-11-27: foes n33 kind probe (dev_loc 47765 -> 48316)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -273,6 +274,7 @@
         "project/dev/enemy_ai": 2285,
         "project/dev/foes_n31": 1234,
         "project/dev/foes_n32": 217,
+        "project/dev/foes_n33": 551,
         "project/dev/frames": 1087,
         "project/dev/gauntlet": 2605,
         "project/dev/ghost-forms": 1939,
@@ -309,7 +311,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 47765
+      "total": 48316
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -711,12 +713,14 @@
         "2026-11-22: ghost_deploy_film for n24 ghost (lane_named_dev_dirs 8 -> 9)",
         "2026-11-27: dev/ground_n32 probes for n32 ground (lane_named_dev_dirs 6 -> 7)",
         "2026-11-27: --foe-shooters, --foe-gun-damage for n32 foes (lane_named_dev_dirs 6 -> 7)",
-        "2026-11-26: n32 ghost 01: dev measure ghost_n32_kills (every gauntlet kill's played row, all four ghosts); dev-only, excluded from release (lane_named_dev_dirs 6 -> 7)"
+        "2026-11-26: n32 ghost 01: dev measure ghost_n32_kills (every gauntlet kill's played row, all four ghosts); dev-only, excluded from release (lane_named_dev_dirs 6 -> 7)",
+        "2026-11-27: foes n33 probe until its gauntlet runner lands in the next commit (lane_named_dev_dirs 9 -> 10)"
       ],
       "files": {
         "project/dev/audio": 1,
         "project/dev/cheats": 1,
         "project/dev/foes_n32": 1,
+        "project/dev/foes_n33": 1,
         "project/dev/ghost_n32": 1,
         "project/dev/ground_n32": 1,
         "project/dev/gunplay": 1,
@@ -724,7 +728,7 @@
         "project/dev/overlays": 1,
         "project/dev/weapon_art": 1
       },
-      "total": 9
+      "total": 10
     },
     "unused_class_names": {
       "accepted": [
