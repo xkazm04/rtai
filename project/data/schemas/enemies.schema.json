@@ -435,10 +435,10 @@
             "minimum": 0,
             "type": "number"
           },
-          "hit_arc_deg": {
-            "description": "Melee only: the drawn strike's full angle (deg) round the locked aim; the strike lands when Rivet's body circle touches that sector. Absent = the legacy centre-within-60-deg test.",
-            "maximum": 360,
-            "minimum": 1,
+          "hit_half_width_m": {
+            "description": "Melee only: half the drawn weapon's width (m); the strike lands when Rivet's body circle overlaps the capsule along the locked aim from the striker to reach_m with that half-width. Absent = the legacy centre-within-60-deg test.",
+            "maximum": 3,
+            "minimum": 0.01,
             "type": "number"
           },
           "knockback_m": {

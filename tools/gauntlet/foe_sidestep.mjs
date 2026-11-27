@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-// n32 foes b6: enemy melee strikes against a sidestepping / straight-on Rivet (post-processing).
-//   node tools/gauntlet/foe_sidestep.mjs --raw=<foe_sidestep.gd json> --arcs=baton:<deg>,claw:<deg> --label=<word>
+// n32 foes b6/b9: enemy melee strikes against a sidestepping / straight-on Rivet (post-processing).
+//   node tools/gauntlet/foe_sidestep.mjs --raw=<foe_sidestep.gd json> --widths=baton:<m>,claw:<m> --label=<word>
+//     [--before=<an earlier <label>.json>]
 // The probe (project/dev/foes_n32/foe_sidestep.gd, run under the lane Godot lock) records the strike
 // tick's geometry; this counts hits, sidestep hits, and "unfair" hits: Rivet's whole body outside
-// the drawn sector (full angle per weapon, radius reach_m) at the strike tick, yet hit.
+// the drawn weapon (a capsule along the locked aim out to reach_m, half-width per weapon) at the
+// strike tick, yet hit. Also a per delay x speed grid (H hit, . miss), before | after with --before.
 // Writes evidence/n32/foes/melee/<label>.json and <label>.md.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -11,14 +13,14 @@ import { pathToFileURL } from 'node:url';
 import { ROOT } from '../lib/repo.mjs';
 
 export function parseArgs(argv) {
-  const o = { raw: null, arcs: {}, label: 'before' };
+  const o = { raw: null, widths: {}, label: 'before', before: null };
   for (const a of argv) {
-    const m = /^--(raw|arcs|label)=(.+)$/.exec(a);
+    const m = /^--(raw|widths|label|before)=(.+)$/.exec(a);
     if (!m) throw new Error('bad argument ' + a);
-    if (m[1] === 'arcs') {
+    if (m[1] === 'widths') {
       for (const kv of m[2].split(',')) {
         const [k, v] = kv.split(':');
-        o.arcs[k] = Number(v);
+        o.widths[k] = Number(v);
       }
     } else o[m[1]] = m[2];
   }
@@ -27,27 +29,33 @@ export function parseArgs(argv) {
   return o;
 }
 
-/** Rivet's body (centre at forward/lateral, radius r) touches the sector (radius reach, half-angle deg). */
-export function touches(t, reach, r, halfDeg) {
-  const d = Math.hypot(t.forward_m, t.lateral_m);
-  if (d > reach + r) return false;
-  if (d <= r) return true;
-  const ang = Math.atan2(t.lateral_m, t.forward_m);
-  const half = (halfDeg * Math.PI) / 180;
-  if (ang <= half) return true;
-  const ex = Math.cos(half), ey = Math.sin(half);
-  const s = Math.min(Math.max(t.forward_m * ex + t.lateral_m * ey, 0), reach);
-  return Math.hypot(t.forward_m - ex * s, t.lateral_m - ey * s) <= r;
+/** Rivet's body (centre at forward/lateral, radius r) overlaps the capsule (aim line 0..reach, half-width w). */
+export function touches(t, reach, r, w) {
+  if (Math.hypot(t.forward_m, t.lateral_m) > reach + r) return false;
+  const s = Math.min(Math.max(t.forward_m, 0), reach);
+  return Math.hypot(t.forward_m - s, t.lateral_m) <= w + r;
 }
 
-export function verdict(foe, arcDeg, r) {
+/** One markdown row per mode@speed, one column per delay: H hit, . miss, - no strike; `prev` = before|after. */
+export function grid(foe, prev) {
+  const key = (t) => `${t.mode} ${t.speed_mps}`;
+  const mark = (t) => (!t ? '?' : !t.struck ? '-' : t.hit ? 'H' : '.');
+  const delays = [...new Set(foe.trials.map((t) => t.delay))];
+  const rows = [...new Set(foe.trials.map(key))];
+  const find = (f, k, d) => f?.trials.find((t) => key(t) === k && t.delay === d);
+  return `| ${foe.foe} (tell ${foe.telegraph_ticks}) | ${delays.join(' | ')} |\n|---|${delays.map(() => '---|').join('')}\n`
+    + rows.map((k) => `| ${k} | ${delays.map((d) => (prev ? mark(find(prev, k, d)) + '|' : '')
+      + mark(find(foe, k, d))).join(' | ')} |`).join('\n') + '\n';
+}
+
+export function verdict(foe, width, r) {
   const struck = foe.trials.filter((t) => t.struck);
   const hits = struck.filter((t) => t.hit);
   const side = hits.filter((t) => t.mode === 'side');
-  const unfair = side.filter((t) => !touches(t, foe.reach_m, r, arcDeg / 2));
+  const unfair = side.filter((t) => !touches(t, foe.reach_m, r, width));
   const on = foe.trials.filter((t) => t.mode === 'straight_on');
   return {
-    foe: foe.foe, weapon: foe.weapon, drawn_arc_deg: arcDeg, reach_m: foe.reach_m, trials: foe.trials.length,
+    foe: foe.foe, weapon: foe.weapon, half_width_m: width, reach_m: foe.reach_m, trials: foe.trials.length,
     hits: hits.length, side_trials: foe.trials.length - on.length, side_hits: side.length, unfair_hits: unfair.length,
     straight_on_trials: on.length, straight_on_hits: hits.length - side.length,
     max_side_hit_angle_deg: Number(Math.max(0, ...side.map((t) => t.angle_deg)).toFixed(1)),
@@ -55,17 +63,19 @@ export function verdict(foe, arcDeg, r) {
 }
 
 export function table(vs) {
-  return '| foe | weapon | drawn arc deg | trials | hits | sidestep trials | sidestep hits | unfair hits | '
+  return '| foe | weapon | half-width m | trials | hits | sidestep trials | sidestep hits | unfair hits | '
     + 'straight-on/standing trials | straight-on/standing hits | max sidestep hit angle deg |\n'
     + '|---|---|---|---|---|---|---|---|---|---|---|\n'
-    + vs.map((v) => `| ${v.foe} | ${v.weapon} | ${v.drawn_arc_deg} | ${v.trials} | ${v.hits} | ${v.side_trials} | `
+    + vs.map((v) => `| ${v.foe} | ${v.weapon} | ${v.half_width_m} | ${v.trials} | ${v.hits} | ${v.side_trials} | `
       + `${v.side_hits} | ${v.unfair_hits} | ${v.straight_on_trials} | ${v.straight_on_hits} | ${v.max_side_hit_angle_deg} |`).join('\n') + '\n';
 }
 
 export function main(argv) {
   const o = parseArgs(argv);
   const data = JSON.parse(readFileSync(resolve(o.raw), 'utf8'));
-  const vs = data.foes.map((f) => verdict(f, o.arcs[f.weapon] ?? 120, data.rivet_radius_m));
+  const vs = data.foes.map((f) => verdict(f, o.widths[f.weapon] ?? 0, data.rivet_radius_m));
+  const prev = o.before ? JSON.parse(readFileSync(resolve(o.before), 'utf8')).foes : [];
+  const grids = data.foes.map((f) => grid(f, prev.find((p) => p.foe === f.foe))).join('\n');
   const dir = join(ROOT, 'evidence/n32/foes/melee');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, `${o.label}.json`), JSON.stringify({ schema: 'gtai.foe-sidestep-report/1', label: o.label,
@@ -74,10 +84,11 @@ export function main(argv) {
     + 'Real CombatArena + ArenaSquad (FoeAttacks.swing), bare map, 60 Hz, Rivet straight on at the swing start distance. '
     + `From the tell start he waits 0..telegraph ticks (step ${data.step_ticks}), then sidesteps at 3 / 5 / 6.75 m/s, `
     + 'or walks at the foe at 3 m/s, or stands. Unfair = a sidestep hit with his whole body (radius '
-    + `${data.rivet_radius_m} m) outside the drawn sector (full angle = drawn arc, radius reach_m) at the strike tick.\n\n`
-    + table(vs);
+    + `${data.rivet_radius_m} m) outside the drawn weapon (a capsule along the aim to reach_m, that half-width) at the strike tick.\n\n`
+    + table(vs) + `\nPer delay (ticks after the tell start) x mode and speed: H hit, . miss`
+    + `${o.before ? ', before|after' : ''}.\n\n` + grids;
   writeFileSync(join(dir, `${o.label}.md`), md);
-  console.log(table(vs));
+  console.log(table(vs) + '\n' + grids);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2));
