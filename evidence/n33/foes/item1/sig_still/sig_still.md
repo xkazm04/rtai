@@ -1,0 +1,27 @@
+# Rocket trooper against a standing Rivet
+
+**MISS.** If Rivet stands still for 0.4 s before the trooper kneels, the same visible aim line gives him 0.35 s to dodge instead of 0.80 s. The average bot took 7 hits from 14 rockets fired at a still Rivet in each arm. The signature stays opt-in. The still-target result did not qualify for a take.
+
+| Measure | None | Rocket signature | Bar | Result |
+| --- | ---: | ---: | --- | --- |
+| Hits / releases at a still Rivet | 7/14 (50.00%) | 7/14 (50.00%) | ≥1.50× base | MISS · 1.00× |
+| Hits / releases at a moving Rivet | 50/126 (39.68%) | 54/126 (42.86%) | Within ±20% relative | PASS · +8.00% |
+| Releases per living trooper-second | 0.20233 | 0.19712 | ≥base | MISS · −2.57% |
+| Share of releases at a still Rivet | 14/140 (10.00%) | 14/140 (10.00%) | Descriptive | — |
+| Trooper distance to Rivet, p50 | 10.25 m | 10.25 m | ≥10 m | PASS |
+| Trooper distance to Rivet, p10 | 5.75 m | 5.75 m | Descriptive | — |
+| Waves 1–4 damage taken, mean per seed | 61.69 HP | 64.30 HP | ≤70.94 HP | PASS |
+
+Both arms fired 140 rockets across 85 troopers. Total living time rose from 41,517 to 42,613 ticks. Distances pool every living trooper-tick and report the centre of its 0.5 m histogram bin. [None runs](none/runs/) · [Signature runs](on/runs/)
+
+The mean paired increase in waves 1–4 was **2.61 HP**, with a **sample SD of 14.79 HP**. Each seed contributes the sum of its four waves. Only seeds 6, 7 and 8 changed that sum, by −13.35, +42.98 and −3.51 HP respectively. [None aggregate](none/kinds.md) · [Signature aggregate](on/kinds.md)
+
+## Measurement and checks
+
+The average bot played seeds 1–10 with greedy picks, wheel controls and a ten-wave limit. The baseline revision was `90b396e10` and the signature revision was `fb7420cf8`. The earlier charge baseline lacked release-time motion records. A read-only observer in private revision snapshots recorded the speed from `pit.rivet_vel` when each rocket launched. The hit-rate denominator uses speed below 0.5 m/s on the release tick. The gameplay trigger requires 24 consecutive slow ticks. A hit counts when that same rocket’s blast damages Rivet, even if he moves or its shooter dies before impact. [Observer](measure_rockets.mjs)
+
+The first baseline seed exposed a walker stomp on the shared burst signal. The observer now filters by rocket weapon. The corrected seed matched its uninstrumented pre-change run byte for byte. On all ten signature seeds, the observed gameplay results and per-kind tallies matched the ordinary `tools/gauntlet/kinds.mjs` runs byte for byte. The recorded launches matched the per-kind release counts on all 20 runs. [Recovery record](none/kinds.json) · [Ordinary signature run record](on/kinds.json)
+
+Seed 1 with `--foe-sig=none` produced identical before/after bytes for the gameplay result (10,193 bytes, SHA-256 `79edd0b51efe5bfad0fd96bcc01a55ebdbe195910a6fb59385a43c4c8c86d91d`) and the kind tally (9,032 bytes, SHA-256 `80145f91277f90c33931469bad431550d4cfc8615424809582f842b5e98bfd92`). [Before result](none/runs/average-1.result.json) · [After result](parity/average-1.result.json) · [After tally](parity/average-1.json)
+
+The 23 tests across the still signature, rocket cycle and firing sites passed. Each trooper owns its counter. Its step resets the count on movement or a gap in observations. The firing cycle applies the cap when a tell starts and while the aim line tracks. [Counter](../../../../../project/features/combat/squad/foe_sig_still.gd#L5) · [Per-tick call](../../../../../project/features/combat/squad/foe_rocket.gd#L48) · [Timing tests](../../../../../project/tests/unit/test_foe_sig_still.gd)
