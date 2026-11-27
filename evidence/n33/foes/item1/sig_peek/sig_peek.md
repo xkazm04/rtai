@@ -17,3 +17,32 @@ Parity after wiring: `--foe-sig=none` seed 1 `average-1.result.json` byte-identi
 Seed 1 explicit none matched the ten-wave base result byte for byte; `parity/average-1.result.json` SHA-256 `79edd0b51efe5bfad0fd96bcc01a55ebdbe195910a6fb59385a43c4c8c86d91d`.
 At `2d1fa455b` the five one-box and fallback tests pass with the Fighter supplied by the fixture. The live factory call now supplies the Fighter (`b8274d3bd`).
 Mutation score: 8/(8+7) = 53.3%, zero invalid or timed out. All 19 lint checks passed. The changed suite reported 4,696 passed, 1 failed (the existing token-less thug velocity assertion), 2 skipped and 1 flaky audio test.
+
+## Round 2
+
+- [2026-11-27] DECISION foes n33 item 1: MISS. Keep patrol peek opt-in. The ten-seed run passed the release and bot damage bars, but patrol cops spent only 3.21% of living ticks in cover and 76.36% closing or backing away.
+
+| Metric | None | Round 2 | Acceptance | Verdict |
+| --- | ---: | ---: | ---: | --- |
+| Patrol cover, % of living ticks | 1.26 | 3.21 | ≥25 | MISS |
+| Patrol close + back, % of living ticks | 75.31 | 76.36 | ≤55 | MISS |
+| Patrol releases per living second | 0.381 | 0.289 | ≥0.25 | PASS |
+| Mean bot damage taken in waves 1–4, HP | 61.69 | 67.93 | ≤70.94 | PASS |
+
+Seeds 1–10 used the average bot, greedy picks, wheel controls and a ten-wave limit. All ten runs exited cleanly on the first attempt at `b7ff6eded`. The round 2 arm recorded 371 patrol cops and 198,806 living patrol ticks. The damage row sums damage from all foes in waves 1–4 for each seed and averages the ten sums. Paired round 2 minus none was **+6.24 HP**, with a sample SD of **22.58 HP**. In seed order the differences were −21.60, +14.73, +1.83, +47.26, −10.93, −26.04, +4.98, +3.34, +28.49 and +20.34 HP. [Round 2 runs](on2/runs/) · [None runs](../sig_charge/none/runs/)
+
+### Four-seed cause recount
+
+| Signature state | Before, ticks | Before, % | Round 2, ticks | Round 2, % |
+| --- | ---: | ---: | ---: | ---: |
+| Walking to site | 5,256 | 9.36 | 6,739 | 13.32 |
+| Hiding within 0.3 m | 439 | 0.78 | 263 | 0.52 |
+| Peeking | 96 | 0.17 | 36 | 0.07 |
+| **Any driven tick** | **5,791** | **10.31** | **7,038** | **13.91** |
+| All living patrol ticks | 56,148 | 100 | 50,579 | 100 |
+
+The original cause report gives 10.4% by adding rounded shares. Pooling its raw counts gives 10.31%. The 3.60 percentage point gain came from walking. Hiding plus peeking fell to 0.59%. Driven share stayed below the 30% trigger, so the hide wait remains 1.2 s and the arrival distance remains 0.3 m. [Original recount](cause.md) · [Round 2 counts by seed](on2/recount/)
+
+The patrol now searches 14 m and screens out boxes whose hide spot falls outside the road before ranking cover. A denied search shares the existing budget and retries after half a plan interval plus the agent ID modulo five. The temporary probe replayed the new candidate filter and recognized the staggered retry. The all-hide-spots-outside exit accounted for 0.26% of living patrol ticks and budget denial for 6.16%. The most frequent remaining exits were no sight line from the peek spot (29.22%) and a peek beyond attack range (22.31%). For each of seeds 1–4, the four wave records matched the corresponding ten-wave run exactly.
+
+Cover fell below the 20% recording threshold, so this round has no video take.
