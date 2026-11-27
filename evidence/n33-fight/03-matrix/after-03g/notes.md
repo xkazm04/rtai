@@ -32,3 +32,11 @@ The live gauntlet used the pick view, wheel controls and a single pistol shot ag
 ## Gut fold
 
 A heavy-round stagger on the reaction board shows the patrol cop fold over his abdomen in profile. From behind, his back hides his hands. The rear generation exposed both hands at the belt, so the final cell uses the original folded back and rear equipment, simplified to the new ink palette, with the generated lower legs and boots. The two feet keep their original contact heights. [Heavy-round capture at 64 px/m](gut_64.png)
+
+## Death recoil
+
+The generic bullet death opens with the cop leaning back, arms open, one foot lifted. The 64 px/m reaction board shows that opening from the side and rear. In each of the five source cells, the planted sole and raised sole register at their original x and y pixels. The pistol and Gloria matrix deaths select their own signature animations, so the generic death evidence comes from the reaction board. [Generic death capture at 64 px/m](thrown_64.png)
+
+Each of the three atlases contains five 344 by 256 RGBA cells. The 15 original generations, their input references, prompts and deterministic assembly script are in the specified art round, `gtai-art/fight-n33/03g/`. The provenance manifest records each master's SHA-256 and shipping atlas.
+
+With all three atlases installed, a fresh capture reproduced both 64 px/m contact strips and all five 32 px/m gauntlet frames byte for byte. Damage, contact timing, stagger and the other recorded simulation fields matched the baseline in all four matrix takes.
