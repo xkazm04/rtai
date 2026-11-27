@@ -28,7 +28,8 @@ func _process(_delta: float) -> void:
 	for key: StringName in rig.get_meta_list():
 		var v: Variant = rig.get_meta(key)
 		if v is CanvasItem:
-			(v as CanvasItem).visible = false  # a card view standing in for the rig
+			var item: CanvasItem = v
+			item.visible = false  # a card view standing in for the rig
 
 
 func capture() -> void:

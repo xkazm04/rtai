@@ -9,7 +9,7 @@ const BLACK: float = 0.15
 ## The hit flash look under the arm `--tint` (dev only): `print` leaves the shipped tint material,
 ## `raw` makes it draw the card's own art (no flash), `card` the lifted drawing (InkHit flash).
 const LINE_SHADER: String = "res://features/combat/hit_feel/ink_line.gdshader"
-const CARD_LIFT: float = 0.6
+const CARD_LIFT: float = 0.5
 
 
 static func read(shown: Image, plate: Image) -> Dictionary:

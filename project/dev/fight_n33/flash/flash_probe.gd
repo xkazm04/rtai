@@ -95,7 +95,7 @@ func _done() -> void:
 			frames.append(r)
 		row["frames"] = frames
 		_rows.append(row)
-		_save_strip(fields["kind"])
+		_save_strip(str(fields["kind"]))
 		Log.info("flash", "%s %s" % [fields["kind"], JSON.stringify(frames)])
 	_take.close()
 	_take.free()
