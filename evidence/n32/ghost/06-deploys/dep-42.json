@@ -1,0 +1,102 @@
+{
+  "deploys": [
+    {
+      "frame": 0,
+      "hits": 1,
+      "kills": 1,
+      "n": 1,
+      "near": 3,
+      "press_tick": 395,
+      "press_to_damage_ticks": 12,
+      "tick": 407,
+      "wave": 1,
+      "why": {}
+    },
+    {
+      "frame": 0,
+      "hits": 1,
+      "kills": 1,
+      "n": 2,
+      "near": 1,
+      "press_tick": 996,
+      "press_to_damage_ticks": 12,
+      "tick": 1008,
+      "wave": 1,
+      "why": {}
+    },
+    {
+      "frame": 0,
+      "hits": 1,
+      "kills": 1,
+      "n": 3,
+      "near": 1,
+      "press_tick": 1597,
+      "press_to_damage_ticks": 12,
+      "tick": 1609,
+      "wave": 2,
+      "why": {
+        "cut_tick": 1609,
+        "dist_m": 1.03804266452789,
+        "killed_by": "claw",
+        "killed_tick": 1596,
+        "relocked": true,
+        "whiff_reason": "dead"
+      }
+    },
+    {
+      "frame": 0,
+      "hits": 1,
+      "kills": 1,
+      "n": 4,
+      "near": 3,
+      "press_tick": 2259,
+      "press_to_damage_ticks": 12,
+      "tick": 2271,
+      "wave": 3,
+      "why": {}
+    },
+    {
+      "frame": 0,
+      "hits": 0,
+      "kills": 0,
+      "n": 5,
+      "near": 1,
+      "press_tick": 2950,
+      "press_to_damage_ticks": 12,
+      "tick": 2962,
+      "wave": 3,
+      "why": {
+        "cut_tick": 2962,
+        "dist_m": 2.52472686767578,
+        "killed_by": "claw",
+        "killed_tick": 2960,
+        "miss": {
+          "clear": 0,
+          "in_cone": 0,
+          "in_range": 1,
+          "min_off_deg": -1.0
+        },
+        "relocked": false,
+        "whiff_reason": "dead"
+      }
+    },
+    {
+      "frame": 0,
+      "hits": 1,
+      "kills": 1,
+      "n": 6,
+      "near": 3,
+      "press_tick": 2996,
+      "press_to_damage_ticks": 12,
+      "tick": 3008,
+      "wave": 3,
+      "why": {}
+    }
+  ],
+  "fit": "relaxed",
+  "form": "kerf",
+  "from": 0,
+  "profile": "average",
+  "schema": "gtai.ghost-n31-take/1",
+  "seed": 42
+}

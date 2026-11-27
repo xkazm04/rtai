@@ -74,3 +74,41 @@ Dist_m = Rivet to the old target at the cut.
 - Seeds with the most relocks: 29 (2 in waves 1 and 2, death to cut 9 and 13 ticks, both claw kills at 1 m); seeds 1, 8, 20, 28, 32 hold one.
   A filming call should start from seed 29 (`--from=900`, windows cut-90..cut+45 at ticks 973 and 1604) and add 1, 20, 32.
 - main | HEAD and the 64 px/m clip: skipped (later call).
+
+## Seeds 41-60 (builder 06b, same scene and flags, HEAD 9ce7d4cde)
+Headless scan, about 10 s a seed. Rows of the seeds with a relock: `evidence/n32/ghost/06-deploys/dep-<seed>.json`.
+Seven more relocks in 20 seeds (so 14 in 60 seeds, one per ~4.3 seeds).
+
+| seed | wave | cut tick | death tick | reason | killed by | dist_m |
+|---|---|---|---|---|---|---|
+| 42 | 2 | 1609 | 1596 | dead | claw | 1.0 |
+| 44 | 3 | 2801 | 2792 | dead | claw | 1.3 |
+| 46 | 2 | 1821 | 1811 | dead | claw | 2.7 |
+| 49 | 2 | 1080 | 1068 | dead | pistol | 8.8 |
+| 51 | 1 | 940 | 935 | dead | claw | 1.5 |
+| 53 | 3 | 2561 | ? | wall | ? | 7.5 |
+| 58 | 3 | 2895 | 2884 | dead | claw | 0.6 |
+
+| seed | drops | broke | relocked |
+|---|---|---|---|
+| 41 | 5 | 0 | 0 |
+| 42 | 6 | 2 | 1 |
+| 43 | 5 | 0 | 0 |
+| 44 | 5 | 1 | 1 |
+| 45 | 5 | 0 | 0 |
+| 46 | 5 | 1 | 1 |
+| 47 | 5 | 0 | 0 |
+| 48 | 5 | 0 | 0 |
+| 49 | 5 | 1 | 1 |
+| 50 | 6 | 0 | 0 |
+| 51 | 4 | 1 | 1 |
+| 52 | 6 | 1 | 0 |
+| 53 | 7 | 1 | 1 |
+| 54 | 5 | 0 | 0 |
+| 55 | 6 | 0 | 0 |
+| 56 | 6 | 0 | 0 |
+| 57 | 6 | 0 | 0 |
+| 58 | 5 | 1 | 1 |
+| 59 | 5 | 0 | 0 |
+| 60 | 5 | 0 | 0 |
+
