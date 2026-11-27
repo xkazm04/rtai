@@ -52,3 +52,20 @@ Cover fell below the 20% recording threshold, so this round has no video take.
 The two committed signature test files killed **10 / (10 + 5) = 66.7%** of 15 mutations sampled from 112 at `60ebe3e49`, with zero invalid runs or timeouts. The mutation runner used `--scratch` inside the lane's build directory. [Per-mutant results](on2/mutation.json)
 
 A separate regression case pinned survivor 71, which changed the distance for respecting a teammate's cover claim from 1 m to 0 m. The cop first chooses the only box. A teammate then claims a position 0.5 m from its hide spot. On the next scheduled recheck the original signature yields movement to the normal squad AI. The mutant keeps driving toward the claimed spot. The same focused test passed on the original and failed on the mutant. The 15-mutant sweep finished after the code cutoff, so the follow-up test is supplied as a verified patch in evidence. [Test patch](on2/survivor-71.patch) · [Original result](on2/claim-original.xml) · [Mutant result](on2/claim-mutant-71.xml)
+
+## Round 3
+
+- [2026-11-27] DECISION foes n33 item 1: MISS. Measure the stationary hold-and-fire arm. The corner peek reached 4.71% cover and missed both the movement and release bars.
+
+| Metric | None | Round 3 | Bar | Verdict |
+| --- | ---: | ---: | ---: | --- |
+| Patrol cover, % of living ticks | 1.26 | 4.71 | ≥15 | MISS |
+| Patrol close + back, % of living ticks | 75.31 | 77.25 | ≤60 | MISS |
+| Patrol releases per living second | 0.381 | 0.175 | ≥0.25 | MISS |
+| Mean bot damage taken in waves 1–4, HP | 61.69 | 56.16 | ≤70.94 | PASS |
+
+Seeds 1–10 ran the average bot with greedy picks, wheel controls and a ten-wave limit. The arm recorded 362 patrol cops and 179,633 living patrol ticks. All ten seeds completed. [Round 3 runs](on3/runs/) · [None runs](../sig_charge/none/runs/)
+
+Per-seed differences in damage taken across waves 1–4 (arm minus none, HP) were -31.30, +1.39, -3.60, +13.61, -34.25, -35.73, +25.39, -41.33, +19.28, +31.20. The paired mean was **-5.54 HP** and the sample SD was **27.93 HP**.
+
+The site search and its recheck accept the patrol pistol's 20 m projectile reach. The pistol row sets this in `project/data/tables/enemies.json:535`, and a released round receives it in `project/features/combat/squad/foe_attacks.gd:44`. The shared squad trigger still requires a visible target within the 14 m attack distance at `project/features/combat/squad/arena_squad.gd:180` and `project/features/combat/ai/enemy_agent.gd:71`. A cop can therefore reserve a site while waiting for Rivet to enter firing range. The hide wait starts within 0.6 m and lasts 36 ticks. The firing settle still requires arrival within 0.3 m. Measured patrol implementation: `05bf78a26`.
