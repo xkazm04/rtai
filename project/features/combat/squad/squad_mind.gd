@@ -116,7 +116,6 @@ func _update_peek(tick: int, target: Vector2) -> void:
 
 func _plan(pit: EnemyPit, map: GuardRouteMap) -> void:
 	var e: EnemyAgent = agent
-	var target: Vector2 = pit.rivet_pos
 	var slot: int = (pit.tick + e.id) / PLAN_TICKS
 	var draw: float = float(hash(Vector2i(e.id, slot)) & 0xffff) / 65536.0
 	var blind_limit: float = BLIND_LIMIT * lerpf(1.0, 0.25, e.arch.aggression)
@@ -126,17 +125,18 @@ func _plan(pit: EnemyPit, map: GuardRouteMap) -> void:
 		return
 	strafing = false
 	motion = S.ENGAGE
+	_return_until = SquadCoverHold.rest(pit, e, _hide, _return_until)
 	if pit.tick < _return_until and SquadCoverHold.walks_back(pit.roster.cover_sticky, e, _hide):
 		motion = S.COVER
 		_set_goal(_hide, map)
 		return
 	if seek_cover and pit.tick >= _return_until:
 		var boxes: Array[Rect2] = map.boxes_near(e.pos, COVER_RADIUS_M)
-		var spot: Vector2 = EnemySenses.best_cover(e, target, boxes, pit.claims(e))
+		var spot: Vector2 = EnemySenses.best_cover(e, pit.rivet_pos, boxes, pit.claims(e))
 		if spot != Vector2.INF:
 			motion = S.COVER
 			_hide = spot
-			_hold.take(spot, target, e.radius(), boxes)
+			_hold.take(spot, pit.rivet_pos, e.radius(), boxes)
 			_set_goal(spot, map)
 			return
 	if (
@@ -153,7 +153,7 @@ func _plan(pit: EnemyPit, map: GuardRouteMap) -> void:
 		_destination = Vector2.INF
 		route_pending = false
 	else:
-		_set_goal(target, map, true)
+		_set_goal(pit.rivet_pos, map, true)
 
 
 ## n32 sticky cover: a token-less holder keeps its spot until SquadCoverHold names an event.

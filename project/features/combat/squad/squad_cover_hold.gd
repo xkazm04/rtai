@@ -14,6 +14,9 @@ const FAR: StringName = &"far"
 ## Sticky: a holder whose peek ended walks back to its hide only this close; farther, with a line,
 ## it strafes out its blind (n32 b3: those return walks were 86-92 % of the cover-walk ticks).
 const RETURN_M: float = 3.0
+## Sticky: a holder that does not walk back ends its blind this many ticks after the plan, as
+## arriving at the hide does (n32 b5: a strafing cop otherwise sat out the whole BLIND_LIMIT).
+const REST_TICKS: int = 12
 
 var spot: Vector2 = Vector2.INF
 ## The box the spot hides behind and the faces searched when it was taken (the lost test).
@@ -60,6 +63,14 @@ func take(at: Vector2, threat: Vector2, radius: float, faces: Array[Rect2]) -> v
 ## Whether `e`, its peek over, walks back to `hide` (legacy, or no line: always).
 static func walks_back(sticky_on: bool, e: EnemyAgent, hide: Vector2) -> bool:
 	return not sticky_on or not e.sees or e.pos.distance_to(hide) <= RETURN_M
+
+
+## The blind end `until` at a plan: sticky, a holder that does not walk back ends it REST_TICKS
+## on, as arriving at its hide does (n32 b5); otherwise `until` as it was.
+static func rest(pit: EnemyPit, e: EnemyAgent, hide: Vector2, until: int) -> int:
+	if pit.tick >= until or walks_back(pit.roster.cover_sticky, e, hide):
+		return until
+	return mini(until, pit.tick + REST_TICKS)
 
 
 func held() -> bool:

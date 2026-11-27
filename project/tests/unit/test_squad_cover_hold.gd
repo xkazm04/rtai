@@ -48,9 +48,8 @@ func _run(arena: CombatArena, from: int, ticks: int) -> int:
 func test_sticky_cop_keeps_its_spot_for_five_seconds() -> void:
 	var arena: CombatArena = _arena(true)
 	var mind: SquadMind = _settle(arena)
-	var tick: int = SETTLE
 	var spot: Vector2 = mind.destination()
-	for t: int in range(tick, tick + 300):
+	for t: int in range(SETTLE, SETTLE + 300):
 		arena.step(t)
 		assert_eq(mind.destination(), spot)
 		assert_lt(mind.agent.pos.distance_to(spot), FoeGait.ARRIVED_M)
@@ -62,11 +61,10 @@ func test_sticky_keeps_the_spot_when_rivet_shifts_but_legacy_re_picks() -> void:
 	for sticky: bool in [true, false]:
 		var arena: CombatArena = _arena(sticky)
 		var mind: SquadMind = _settle(arena)
-		var tick: int = SETTLE
 		var before: Vector2 = mind.destination()
 		arena.rivet.pos = RIVET + Vector2(0, 1.5)
 		@warning_ignore("return_value_discarded")
-		_run(arena, tick, 30)
+		_run(arena, SETTLE, 30)
 		spots.append(before)
 		spots.append(mind.destination())
 	assert_eq(spots[1], spots[0], "sticky holds")
@@ -76,11 +74,10 @@ func test_sticky_keeps_the_spot_when_rivet_shifts_but_legacy_re_picks() -> void:
 func test_sticky_re_picks_within_half_a_second_when_the_box_stops_covering() -> void:
 	var arena: CombatArena = _arena(true)
 	var mind: SquadMind = _settle(arena)
-	var tick: int = SETTLE
 	var spot: Vector2 = mind.destination()
 	arena.rivet.pos = Vector2(-3.5, 8)
 	@warning_ignore("return_value_discarded")
-	_run(arena, tick, 30)
+	_run(arena, SETTLE, 30)
 	assert_ne(mind.destination(), spot)
 	assert_eq(mind._hold.last, SquadCoverHold.LOST)
 
@@ -88,11 +85,10 @@ func test_sticky_re_picks_within_half_a_second_when_the_box_stops_covering() -> 
 func test_sticky_leaves_when_rivet_comes_inside_danger() -> void:
 	var arena: CombatArena = _arena(true)
 	var mind: SquadMind = _settle(arena)
-	var tick: int = SETTLE
 	var spot: Vector2 = mind.destination()
 	arena.rivet.pos = mind.agent.pos + Vector2(-2.5, 0)
 	@warning_ignore("return_value_discarded")
-	_run(arena, tick, 13)
+	_run(arena, SETTLE, 13)
 	assert_ne(mind.destination(), spot)
 	assert_eq(mind._hold.last, SquadCoverHold.NEAR)
 
@@ -100,10 +96,9 @@ func test_sticky_leaves_when_rivet_comes_inside_danger() -> void:
 func test_sticky_holder_given_a_token_runs_the_peek_flow() -> void:
 	var arena: CombatArena = _arena(true)
 	var mind: SquadMind = _settle(arena)
-	var tick: int = SETTLE
 	arena.squad_ai.pit.roster.max_shooters = 1
 	var peeked: bool = false
-	for t: int in range(tick, tick + 60):
+	for t: int in range(SETTLE, SETTLE + 60):
 		arena.step(t)
 		peeked = peeked or (mind.agent.token and mind.motion != EnemyAgent.State.COVER)
 	assert_true(peeked, "the holder leaves cover to get a line")
@@ -180,7 +175,8 @@ func test_flag_absent_reads_the_data_value() -> void:
 	assert_false(EnemyRoster.shipped().cover_sticky, "shipped at legacy")
 
 
-## Sticky walks back only to a hide within RETURN_M (legacy always): pushed 5 m off, it strafes.
+## Sticky walks back only to a hide within RETURN_M (legacy always): pushed 5 m off, it strafes
+## and is free for a token again within REST_TICKS + PLAN_TICKS (n32 b5).
 func test_sticky_holder_far_from_its_hide_strafes_out_the_blind() -> void:
 	var e: EnemyAgent = _agent(Vector2(-5, 0))
 	e.sees = true
@@ -194,6 +190,10 @@ func test_sticky_holder_far_from_its_hide_strafes_out_the_blind() -> void:
 		while mind._return_until < 0 and tick < SETTLE + 600:
 			tick = _run(arena, tick, 1)
 		arena.hostiles[0].pos = mind._hide + Vector2(0, 5)
-		@warning_ignore("return_value_discarded")
-		_run(arena, tick, SquadMind.PLAN_TICKS + 1)
-		assert_eq(mind.strafing, sticky, "sticky strafes, legacy walks back")
+		var free: bool = false
+		for t: int in range(tick, tick + SquadCoverHold.REST_TICKS + SquadMind.PLAN_TICKS):
+			arena.step(t)
+			free = free or mind.available(arena.hostiles[0], arena)
+			if t == tick + SquadMind.PLAN_TICKS:
+				assert_eq(mind.strafing, sticky, "sticky strafes, legacy walks back")
+		assert_eq(free, sticky, "b5: sticky ends the blind (REST_TICKS), legacy sits it out")
