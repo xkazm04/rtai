@@ -110,6 +110,32 @@ func test_full_rig_side_and_rear_each_throw_only_blood() -> void:
 	assert_signal_not_emitted(_link, "blocked")
 
 
+func test_shield_carries_the_drawn_boots_along_the_shot_then_releases() -> void:
+	_promote()
+	var rig: CutRig = _rigs.rig_for(_cop.id)
+	var dir: Vector2 = Vector2(0.4, 1.0).normalized()
+	_shoot(dir)
+	var r: HumanReact = rig.react
+	assert_eq(r.kind, &"shield")
+	assert_eq(r.carry, 1.0)
+	_rigs.feed.vel[0] = dir * 48.0
+	var peak: float = 0.0
+	for tick: int in 24:
+		_rigs.step_ticks(1)
+		peak = maxf(peak, r.last_carry.dot(dir))
+		assert_almost_eq(r.last_carry.cross(dir), 0.0, 0.001)
+		if tick == 5:
+			var card: Sprite2D = rig.head_card
+			assert_eq(StreetWalkerHit.grid_of(rig, "cop/head_helmet"), "")
+			if card.has_meta(StreetCopWalk.CONTACT):
+				var soles: StreetCopWalk.RigContact = card.get_meta(StreetCopWalk.CONTACT)
+				soles.pin()
+			assert_true(card.global_position.is_equal_approx(rig.global_position))
+			assert_gt(card.global_rotation, 0.0, "the raised slab tilts with the blow")
+	assert_gte(peak, 6.0, "drawn pixels at 32 px/m")
+	assert_almost_eq(r.last_carry.length(), 0.0, 0.001)
+
+
 func test_only_a_visible_riot_card_blocks_a_surviving_round() -> void:
 	_cards.hide()
 	_shoot(Vector2.DOWN)

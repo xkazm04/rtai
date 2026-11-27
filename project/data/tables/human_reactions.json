@@ -52,8 +52,8 @@
     {
       "doc": "Riot shield block from the front: recoils behind the shield.",
       "id": "shield",
-      "len_s": 0.3,
-      "travel_m": 0.15
+      "len_s": 0.4,
+      "travel_m": 0.3
     },
     {
       "doc": "Melee from the side: a half spin away from the blow.",

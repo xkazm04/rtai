@@ -173,8 +173,7 @@ static func face(card: Sprite2D, blow: Vector2) -> void:
 	card.flip_h = f.y == 1
 
 
-## The wound's push on the card this step, world px (x, y) and the tip in rad (z); none on the
-## drawn burning figure.
+## The wound's push in world px (x, y) and tip in radians (z). A burn supplies its own flail.
 static func shove(rig: CutRig) -> Vector3:
 	var r: HumanReact = rig.react
 	if not ON or r == null or r.dying or r.kind == &"" or r.off == Vector2.ZERO:
@@ -187,3 +186,15 @@ static func shove(rig: CutRig) -> Vector3:
 	if StreetMulroneyHit.living(rig):
 		world = Vector2.ZERO
 	return Vector3(world.x, world.y, side * LEAN * e)
+
+
+## A shield hit carries the boots with the rig. Give its walk sheet's pre-draw sole pin
+## the same braced pose, so walking a stride cannot pull the slab away from its sparks.
+static func shield_pose(rig: CutRig, sheet_scale: Vector2) -> Transform2D:
+	var r: HumanReact = rig.react
+	var tilt: float = LEAN * r.slide.rotated(rig.facing).x / maxf(r.travel, 1.0)
+	var pose: Transform2D = Transform2D(tilt, sheet_scale, 0.0, rig.global_position)
+	if rig.head_card.has_meta(StreetCopWalk.CONTACT):
+		var contact: StreetCopWalk.RigContact = rig.head_card.get_meta(StreetCopWalk.CONTACT)
+		contact.placed = pose
+	return pose

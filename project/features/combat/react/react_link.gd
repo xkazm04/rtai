@@ -6,9 +6,8 @@ extends RefCounted
 ## A riot shield took a round from the front. The sparks use the fighter id and world travel.
 signal blocked(victim: int, dir: Vector2)
 
-## The arena's HitLink knockback already slides the victim (sim), so the drawn carry is scaled
-## down where it would add up: wounds keep a little, deaths most of theirs (the corpse lands
-## where the blow threw it). DECISION human-reactions in docs/decisions.md.
+## HitLink supplies the physical knockback. Ordinary wounds add a partial drawn step,
+## shield blocks take their full bracing step and deaths carry the fallen body along the blow.
 const WOUND_CARRY: float = 0.4
 const DEATH_CARRY: float = 0.8
 ## Limp per hp lost: at 60 % of the hp gone the limp is full.
@@ -96,8 +95,8 @@ func apply(rigs: CharacterRigs) -> void:
 		var weapon: StringName = h[5]
 		var r: HumanReact = HumanReact.on(rig)
 		InkHit.hit(rig, hit_class, _arena.tick)  # n12: the struck figure's ink line, by class
-		r.carry = DEATH_CARRY if lethal else WOUND_CARRY
 		if lethal:
+			r.carry = DEATH_CARRY
 			var kind: StringName = pipe.kill(rig, hit_class, dir, weapon)
 			signatures += 1 if kind == &"signature" else 0
 			deaths += 0 if kind == &"signature" else 1
@@ -110,6 +109,7 @@ func apply(rigs: CharacterRigs) -> void:
 			r.blow = StreetHitClass.blow_of(hit_class, weapon, r.kind)  # n17: the drawn class
 			_ghost_blow = false
 			_heavy(rig, id, dir, weapon)
+			r.carry = 1.0 if r.kind == &"shield" else WOUND_CARRY
 	_pending.clear()
 	InkHit.step(_arena.tick)
 	near.apply(_arena, rigs, pipe)
@@ -205,7 +205,7 @@ func hold(rig: CutRig, fam: StringName, was: StringName, away: Vector2) -> void:
 	var r: HumanReact = HumanReact.on(rig)
 	if fam != &"":
 		if r.kind != fam:
-			r.carry = WOUND_CARRY
+			r.carry = 1.0 if fam == &"shield" else WOUND_CARRY
 			r.play(rig, fam, away if r.kind == &"" else r.dir.rotated(rig.facing), pipe.table)
 		var span: Vector3 = HOLD[fam]
 		if r.progress() > span.y:

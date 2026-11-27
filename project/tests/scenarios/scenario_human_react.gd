@@ -13,6 +13,7 @@ const WOUNDS: Array[StringName] = [
 const DIRS: Array[Vector2] = [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]
 const LIE_MIN_S: float = 1.3
 const LIE_MAX_S: float = 1.6
+const POSE_DIGEST: int = 3969202185
 
 
 func run(_tree: SceneTree) -> String:
@@ -75,6 +76,8 @@ func _judge_faults(o: Dictionary) -> String:
 		bad.append("burn kill char %.2f (planted %.2f)" % [burnt, planted_char])
 	if d[0] != d[1]:
 		bad.append("two runs of every family differ: %s" % [d])
+	if d[0] != POSE_DIGEST:
+		bad.append("pose digest %d, expected %d" % [d[0], POSE_DIGEST])
 	if not o["planted_signature_took"]:
 		bad.append("a signature kill did not replace the standard death")
 	return "; ".join(PackedStringArray(bad))
@@ -162,7 +165,8 @@ func _digest(table: ReactTable) -> int:
 			r.play(rig, kind, d, table)
 			for i: int in 40:
 				r.pre(rig, SimClock.TICK_DT)
-				acc.append_array([r.off.x, r.off.y, r.rot, rig.twist, rig.c_sprawl, r.head_rot])
+				var offset: Vector2 = r.slide if kind == &"shield" else r.off
+				acc.append_array([offset.x, offset.y, r.rot, rig.twist, rig.c_sprawl, r.head_rot])
 			rig.free()
 	return hash(acc.to_byte_array())
 
