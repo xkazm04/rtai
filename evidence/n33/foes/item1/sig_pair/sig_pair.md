@@ -40,3 +40,15 @@ node tools/gauntlet/kinds.mjs --out=evidence/n33/foes/item1/sig_pair/on --seeds=
 ```
 
 Godot checked all six changed scripts. Full lint passed all 19 checks. The changed suite passed 4,703 tests with zero failures and two skips. The audio-driving radio test passed on its isolated rerun and was marked flaky.
+
+## Seed 7, wave 3 take
+
+Both arms spawned five SWAT at tick 2254. Each camera follows SWAT from tick 2194, one second before the wave. Three matched frame pairs show the position changes against the same parked cars and curb.
+
+| Time | Left, none | Right, pair |
+| ---: | --- | --- |
+| 2.0 s | Three helmeted riflemen form a short diagonal in the lower lane. | One rifleman is already nearer the lower curb, while another stands at the parked car. |
+| 4.5 s | Three riflemen bunch in the lower lane. Another now stands in the street below the parking row. | A rifleman still holds the parked-car end. Two others have reached the lower curb. |
+| 7.0 s | Two riflemen have converged by the same fallen body. | The riflemen occupy the curb, middle of the street and parking row, with visible fire through the middle. |
+
+The frames show the difference in spacing. The arena tests verify which member can release a round and when roles swap. Scene flag commit `2720c897d` admits both named arms. The capture used the repo's play-take scout, windowed capture and encoder with a shared HEAD snapshot under `build/`. ffprobe verified the left, right and side-by-side files at 1920×1080, 60 fps, 20.00 s and 1,200 frames each. Masters stem `gtai-masters/n33/foes/sig_pair_swat`. [Take metadata](take.json)
