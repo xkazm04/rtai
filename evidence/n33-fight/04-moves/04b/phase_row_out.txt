@@ -1,0 +1,84 @@
+{
+ "before": {
+  "anticipation": 0,
+  "drawn_contact": 0,
+  "sim_contact": 6,
+  "follow_lunge": 5,
+  "cut_cell_ticks": 8,
+  "recovery": 26,
+  "longest_recovery_hold": 23,
+  "rest": 31,
+  "cells": [
+   [
+    0,
+    "_thrust",
+    0
+   ],
+   [
+    8,
+    "_thrust_recover",
+    0
+   ],
+   [
+    31,
+    "eq",
+    2
+   ]
+  ]
+ },
+ "after": {
+  "anticipation": 5,
+  "drawn_contact": 5,
+  "sim_contact": 6,
+  "follow_lunge": 0,
+  "cut_cell_ticks": 3,
+  "recovery": 26,
+  "longest_recovery_hold": 8,
+  "rest": 31,
+  "cells": [
+   [
+    0,
+    "_windup",
+    0
+   ],
+   [
+    5,
+    "_thrust",
+    0
+   ],
+   [
+    8,
+    "_thrust_recover",
+    0
+   ],
+   [
+    15,
+    "_windup",
+    0
+   ],
+   [
+    23,
+    "eq",
+    7
+   ],
+   [
+    31,
+    "eq",
+    2
+   ]
+  ]
+ }
+}
+assault-rifle: cells unchanged
+chainsaw: cells unchanged
+claw: cells unchanged
+electro_baton: cells unchanged
+flamethrower: cells unchanged
+gatling: cells unchanged
+gloria: cells unchanged
+hand_cannon: cells unchanged
+machine_pistol: cells unchanged
+pistol: cells unchanged
+plasma_rifle: cells unchanged
+plasma_sword: cells unchanged
+rocket_launcher: cells unchanged
