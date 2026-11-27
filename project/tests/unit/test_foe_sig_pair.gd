@@ -52,37 +52,60 @@ func _roles(holds: Fighter, moves: Fighter) -> void:
 	assert_gt(mover.agent.vel.length(), 0.0)
 
 
-func test_pair_runs_one_flank_and_keeps_one_live_rifle() -> void:
-	var origin: Vector2 = first.pos
-	for tick: int in range(1, 31):
-		_step(tick)
-	_roles(first, second)
-	assert_eq(first.pos, origin)
-	var holder: EnemyAgent = squad.mind_for(first).agent
-	var mover: EnemyAgent = squad.mind_for(second).agent
-	assert_almost_eq(mover.vel.length(), mover.arch.speed_mps, 0.0001)
-	assert_almost_eq(mover.goal.length(), mover.arch.preferred_m, 0.0001)
-	assert_gt(absf(rad_to_deg(origin.angle_to(mover.goal))), 60.0)
-	assert_gt(holder.shot_tick, 0)
-	assert_lt(mover.shot_tick, 0)
+func test_first_step_is_at_travel_speed_on_the_holders_first_round() -> void:
+	first.cooldown = 15
+	_assert_launch(first, second, 1)
 
 
-func test_swap_at_row_period_and_at_one_metre_arrival() -> void:
-	_step(1)
-	_roles(first, second)
+func test_later_id_holder_also_starts_the_run_on_its_first_round() -> void:
+	second.cooldown = 10
 	var period: int = squad.mind_for(first).agent.arch.sig.swap_ticks
-	assert_eq(period, 150)
-	_step(period - 1)
+	_assert_launch(second, first, period)
+
+
+func _assert_launch(holds: Fighter, moves: Fighter, start: int) -> void:
+	var origin: Vector2 = moves.pos
+	var cover_at: Vector2 = holds.pos
+	var holder: EnemyAgent = squad.mind_for(holds).agent
+	var mover: EnemyAgent = squad.mind_for(moves).agent
+	for tick: int in range(start, start + 40):
+		_step(tick)
+		assert_eq(holds.pos, cover_at)
+		if holder.shot_tick != tick:
+			assert_eq(moves.pos, origin, "runner waits through the holder's cooldown and windup")
+			continue
+		_roles(holds, moves)
+		var run: FoeGait = FoeGait.new()
+		run.mode = FoeGait.Mode.TRAVEL
+		assert_almost_eq(mover.vel.length(), run.speed_cap(mover.arch), 0.0001)
+		assert_almost_eq(moves.pos.distance_to(origin) / SimClock.TICK_DT, 3.4, 0.001)
+		assert_ne(mover.shot_tick, tick)
+		return
+	fail_test("the holder never released its opening round")
+
+
+func test_flank_crosses_rivets_x_inside_an_eight_metre_street() -> void:
+	squad.pit.bounds = Rect2(-30, -4, 60, 8)
+	arena.rivet.pos = Vector2(4, 1)
+	_step(1)
+	_step(2)
+	var goal: Vector2 = squad.mind_for(second).agent.goal
+	assert_true(squad.pit.bounds.has_point(goal))
+	assert_lt(goal.x, arena.rivet.pos.x)
+	var to_holder: Vector2 = first.pos - arena.rivet.pos
+	var to_goal: Vector2 = goal - arena.rivet.pos
+	assert_gte(absf(rad_to_deg(to_holder.angle_to(to_goal))), 60.0)
+
+
+func test_handoff_waits_for_the_crossing_then_the_new_holders_shot() -> void:
+	var period: int = squad.mind_for(first).agent.arch.sig.swap_ticks
+	_step(1)
+	_step(2)
+	_step(2 + period)
 	_roles(first, second)
-	_step(period)
-	_roles(second, first)
-	_step(period + 1)
-	_roles(second, first)
-	first.pos = squad.mind_for(first).agent.goal + Vector2(0, 0.9)
-	_step(period + 2)
-	_roles(first, second)
-	_step(period + 3)
-	_roles(first, second)
+	second.pos = squad.mind_for(second).agent.goal + Vector2(0, 0.9)
+	second.cooldown = 8
+	_assert_launch(second, first, 3 + period)
 
 
 func test_holder_uses_the_pairs_only_token() -> void:
@@ -105,12 +128,13 @@ func test_id_pairs_survive_an_interleaved_kind_and_a_death() -> void:
 	var fourth: Fighter = _spawn(Vector2(-11, -2))
 	var odd: Fighter = _spawn(Vector2(5, 12))
 	_step(1)
+	_step(2)
 	_roles(first, second)
 	_roles(fourth, third)
 	assert_null(squad.mind_for(patrol).sig)
 	assert_false(squad.mind_for(odd).agent.gait is FoeSigPairGait)
 	second.hp = 0
-	_step(2)
+	_step(3)
 	_roles(fourth, third)
 	var survivor: SquadMind = squad.mind_for(first)
 	assert_eq(survivor.sig.velocity(survivor, squad.pit, arena.guard_map), Vector2.INF)
