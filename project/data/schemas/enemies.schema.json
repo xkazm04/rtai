@@ -190,6 +190,21 @@
                 "if": {
                   "properties": {
                     "kind": {
+                      "const": "screen"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "ally_m",
+                    "screen_m"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
                       "const": "wall"
                     }
                   }
@@ -283,6 +298,10 @@
               }
             ],
             "properties": {
+              "ally_m": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
               "burst_damage_scale": {
                 "maximum": 3,
                 "minimum": 0.01,
@@ -340,6 +359,10 @@
                 "default": 1,
                 "description": "Pair mover's speed as a multiple of the archetype walk top.",
                 "minimum": 1,
+                "type": "number"
+              },
+              "screen_m": {
+                "exclusiveMinimum": 0,
                 "type": "number"
               },
               "shift_deg": {

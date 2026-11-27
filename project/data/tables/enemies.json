@@ -341,6 +341,11 @@
       "reaction_s": 0.6,
       "shield_arc_deg": 170,
       "shield_front_mult": 0.2,
+      "signature": {
+        "ally_m": 12,
+        "kind": "screen",
+        "screen_m": 1.5
+      },
       "speed_mps": 1.6,
       "stagger_s": 0,
       "strafe_mps": 0.8,

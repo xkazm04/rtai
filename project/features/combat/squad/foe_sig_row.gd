@@ -20,6 +20,8 @@ var still_ticks: int
 var still_tell_ticks: int
 var shift_deg: float
 var shift_mps: float
+var screen_m: float
+var ally_m: float
 
 
 static func from_row(t: DataTable, row: Dictionary) -> FoeSigRow:
@@ -53,4 +55,7 @@ static func from_row(t: DataTable, row: Dictionary) -> FoeSigRow:
 	if sig.kind == &"shift":
 		sig.shift_deg = t.num(row, "shift_deg")
 		sig.shift_mps = t.num(row, "shift_mps")
+	if sig.kind == &"screen":
+		sig.screen_m = t.num(row, "screen_m")
+		sig.ally_m = t.num(row, "ally_m")
 	return sig
