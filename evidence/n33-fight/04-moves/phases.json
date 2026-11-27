@@ -1,0 +1,647 @@
+{
+  "measured_commit": "46f2690aeab023275e826c019274e786c20dd01f",
+  "moves": {
+    "assault-rifle": {
+      "cells": [
+        [
+          -1,
+          "rivet_eq_assault_rifle.png",
+          2
+        ],
+        [
+          0,
+          "rivet_eq_assault_rifle_noflash.png",
+          5
+        ],
+        [
+          7,
+          "rivet_eq_assault_rifle.png",
+          2
+        ]
+      ],
+      "rest": 9,
+      "contact": 0,
+      "forward_end": 0,
+      "flash": [
+        0,
+        1,
+        2
+      ],
+      "kick": {
+        "dx_px": -1.55,
+        "dy_px": -2.24,
+        "length_px": 2.72
+      },
+      "net": {
+        "dx_px": 11.41,
+        "dy_px": 5.88,
+        "length_px": 12.84
+      },
+      "recoil_return": 9,
+      "bore_cell_px": [
+        288,
+        112
+      ],
+      "idle_bore_px": [
+        261,
+        94
+      ]
+    },
+    "chainsaw": {
+      "cells": [
+        [
+          -1,
+          "rivet_eq_chainsaw.png",
+          2
+        ],
+        [
+          0,
+          "rivet_eq_chainsaw_windup.png",
+          0
+        ],
+        [
+          10,
+          "rivet_eq_chainsaw.png",
+          5
+        ],
+        [
+          38,
+          "rivet_eq_chainsaw.png",
+          2
+        ]
+      ],
+      "rest": 38,
+      "tip_cell_px": [
+        257,
+        171
+      ],
+      "forward_px": 0.173,
+      "contact": 10,
+      "nominal": [
+        11,
+        22,
+        30
+      ],
+      "sweep": [
+        9,
+        33
+      ],
+      "forward_end": 20
+    },
+    "claw": {
+      "cells": [
+        [
+          -1,
+          "rivet_frames.png",
+          2
+        ],
+        [
+          0,
+          "rivet_strike.png",
+          6
+        ],
+        [
+          3,
+          "rivet_strike.png",
+          7
+        ],
+        [
+          6,
+          "rivet_strike.png",
+          8
+        ],
+        [
+          24,
+          "rivet_frames.png",
+          2
+        ]
+      ],
+      "rest": 24,
+      "contact": 3,
+      "nominal": [
+        4
+      ],
+      "sweep": [
+        2,
+        9
+      ],
+      "forward_end": 5
+    },
+    "electro_baton": {
+      "cells": [
+        [
+          -1,
+          "rivet_eq_electro_baton.png",
+          2
+        ],
+        [
+          0,
+          "rivet_eq_electro_baton_windup.png",
+          0
+        ],
+        [
+          2,
+          "rivet_eq_electro_baton.png",
+          5
+        ],
+        [
+          19,
+          "rivet_eq_electro_baton.png",
+          2
+        ]
+      ],
+      "rest": 19,
+      "tip_cell_px": [
+        198,
+        118
+      ],
+      "forward_px": 0.0,
+      "contact": 2,
+      "nominal": [
+        3
+      ],
+      "sweep": [
+        1,
+        7
+      ],
+      "forward_end": 2
+    },
+    "flamethrower": {
+      "cells": [
+        [
+          -1,
+          "rivet_eq_flamethrower.png",
+          2
+        ],
+        [
+          0,
+          "rivet_eq_flamethrower.png",
+          5
+        ],
+        [
+          7,
+          "rivet_eq_flamethrower.png",
+          2
+        ]
+      ],
+      "rest": 9,
+      "contact": 0,
+      "forward_end": 0,
+      "flash": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "kick": {
+        "dx_px": -0.89,
+        "dy_px": -2.06,
+        "length_px": 2.25
+      },
+      "net": {
+        "dx_px": 6.79,
+        "dy_px": 15.53,
+        "length_px": 16.95
+      },
+      "recoil_return": 9,
+      "bore_cell_px": [
+        345,
+        241
+      ],
+      "idle_bore_px": [
+        329,
+        202
+      ]
+    },
+    "gatling": {
+      "cells": [
+        [
+          -1,
+          "rivet_eq_gatling.png",
+          2
+        ],
+        [
+          29,
+          "rivet_eq_gatling.png",
+          5
+        ],
+        [
+          31,
+          "rivet_eq_gatling_noflash.png",
+          5
+        ],
+        [
+          36,
+          "rivet_eq_gatling.png",
+          2
+        ]
+      ],
+      "rest": 59,
+      "contact": 29,
+      "forward_end": 29,
+      "flash": [
+        29,
+        30
+      ],
+      "kick": {
+        "dx_px": -0.8,
+        "dy_px": -2.12,
+        "length_px": 2.26
+      },
+      "net": {
+        "dx_px": 6.4,
+        "dy_px": 15.47,
+        "length_px": 16.74
+      },
+      "recoil_return": 9,
+      "bore_cell_px": [
+        250,
+        152
+      ],
+      "idle_bore_px": [
+        235,
+        113
+      ]
+    },
+    "gloria": {
+      "cells": [
+        [
+          -1,
+          "rivet_eq_gloria.png",
+          2
+        ],
+        [
+          0,
+          "rivet_eq_gloria.png",
+          5
+        ],
+        [
+          2,
+          "rivet_eq_gloria_noflash.png",
+          5
+        ],
+        [
+          7,
+          "rivet_eq_gloria.png",
+          2
+        ]
+      ],
+      "rest": 9,
+      "contact": 0,
+      "forward_end": 0,
+      "flash": [
+        0,
+        1
+      ],
+      "kick": {
+        "dx_px": -1.42,
+        "dy_px": -2.53,
+        "length_px": 2.9
+      },
+      "net": {
+        "dx_px": 8.66,
+        "dy_px": -3.43,
+        "length_px": 9.31
+      },
+      "recoil_return": 9,
+      "bore_cell_px": [
+        262,
+        118
+      ],
+      "idle_bore_px": [
+        241,
+        120
+      ]
+    },
+    "hand_cannon": {
+      "cells": [
+        [
+          -1,
+          "rivet_eq_hand_cannon.png",
+          2
+        ],
+        [
+          0,
+          "rivet_eq_hand_cannon.png",
+          5
+        ],
+        [
+          4,
+          "rivet_eq_hand_cannon_noflash.png",
+          5
+        ],
+        [
+          7,
+          "rivet_eq_hand_cannon.png",
+          2
+        ]
+      ],
+      "rest": 9,
+      "contact": 0,
+      "forward_end": 0,
+      "flash": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "kick": {
+        "dx_px": -1.7,
+        "dy_px": -1.99,
+        "length_px": 2.62
+      },
+      "net": {
+        "dx_px": 17.02,
+        "dy_px": -18.68,
+        "length_px": 25.27
+      },
+      "recoil_return": 9,
+      "bore_cell_px": [
+        238,
+        105
+      ],
+      "idle_bore_px": [
+        199,
+        142
+      ]
+    },
+    "katana": {
+      "cells": [
+        [
+          -1,
+          "rivet_eq_katana.png",
+          2
+        ],
+        [
+          0,
+          "rivet_eq_katana_thrust.png",
+          0
+        ],
+        [
+          8,
+          "rivet_eq_katana_thrust_recover.png",
+          0
+        ],
+        [
+          31,
+          "rivet_eq_katana.png",
+          2
+        ]
+      ],
+      "rest": 31,
+      "contact": 0,
+      "nominal": [
+        6
+      ],
+      "sweep": [
+        4,
+        11
+      ],
+      "forward_end": 5
+    },
+    "machine_pistol": {
+      "cells": [
+        [
+          -1,
+          "rivet_eq_machine_pistol.png",
+          2
+        ],
+        [
+          0,
+          "rivet_eq_machine_pistol.png",
+          5
+        ],
+        [
+          2,
+          "rivet_eq_machine_pistol_noflash.png",
+          5
+        ],
+        [
+          7,
+          "rivet_eq_machine_pistol.png",
+          2
+        ]
+      ],
+      "rest": 9,
+      "contact": 0,
+      "forward_end": 0,
+      "flash": [
+        0,
+        1
+      ],
+      "kick": {
+        "dx_px": -1.65,
+        "dy_px": -1.73,
+        "length_px": 2.39
+      },
+      "net": {
+        "dx_px": 11.31,
+        "dy_px": -15.26,
+        "length_px": 18.99
+      },
+      "recoil_return": 9,
+      "bore_cell_px": [
+        210,
+        102
+      ],
+      "idle_bore_px": [
+        183,
+        132
+      ]
+    },
+    "pistol": {
+      "cells": [
+        [
+          -1,
+          "rivet_eq_pistol.png",
+          2
+        ],
+        [
+          0,
+          "rivet_eq_pistol.png",
+          5
+        ],
+        [
+          3,
+          "rivet_eq_pistol_noflash.png",
+          5
+        ],
+        [
+          7,
+          "rivet_eq_pistol.png",
+          2
+        ]
+      ],
+      "rest": 9,
+      "contact": 0,
+      "forward_end": 0,
+      "flash": [
+        0,
+        1,
+        2
+      ],
+      "kick": {
+        "dx_px": -1.45,
+        "dy_px": -2.1,
+        "length_px": 2.56
+      },
+      "net": {
+        "dx_px": 7.19,
+        "dy_px": -3.46,
+        "length_px": 7.97
+      },
+      "recoil_return": 9,
+      "bore_cell_px": [
+        242,
+        116
+      ],
+      "idle_bore_px": [
+        224,
+        119
+      ]
+    },
+    "plasma_rifle": {
+      "cells": [
+        [
+          -1,
+          "rivet_eq_plasma_rifle.png",
+          2
+        ],
+        [
+          0,
+          "rivet_eq_plasma_rifle.png",
+          5
+        ],
+        [
+          3,
+          "rivet_eq_plasma_rifle_noflash.png",
+          5
+        ],
+        [
+          7,
+          "rivet_eq_plasma_rifle.png",
+          2
+        ]
+      ],
+      "rest": 9,
+      "contact": 0,
+      "forward_end": 0,
+      "flash": [
+        0,
+        1,
+        2
+      ],
+      "kick": {
+        "dx_px": -1.41,
+        "dy_px": -2.19,
+        "length_px": 2.6
+      },
+      "net": {
+        "dx_px": 5.31,
+        "dy_px": 8.64,
+        "length_px": 10.14
+      },
+      "recoil_return": 9,
+      "bore_cell_px": [
+        276,
+        162
+      ],
+      "idle_bore_px": [
+        262,
+        138
+      ]
+    },
+    "plasma_sword": {
+      "cells": [
+        [
+          -1,
+          "rivet_eq_plasma_sword.png",
+          2
+        ],
+        [
+          0,
+          "rivet_eq_plasma_sword_windup.png",
+          0
+        ],
+        [
+          6,
+          "rivet_eq_plasma_sword.png",
+          5
+        ],
+        [
+          37,
+          "rivet_eq_plasma_sword.png",
+          2
+        ]
+      ],
+      "rest": 37,
+      "tip_cell_px": [
+        239,
+        132
+      ],
+      "forward_px": 1.06,
+      "contact": 6,
+      "nominal": [
+        7
+      ],
+      "sweep": [
+        5,
+        15
+      ],
+      "forward_end": 24
+    },
+    "rocket_launcher": {
+      "cells": [
+        [
+          -1,
+          "rivet_eq_rocket_launcher.png",
+          2
+        ],
+        [
+          0,
+          "rivet_eq_rocket_launcher.png",
+          5
+        ],
+        [
+          2,
+          "rivet_eq_rocket_launcher_noflash.png",
+          5
+        ],
+        [
+          7,
+          "rivet_eq_rocket_launcher.png",
+          2
+        ]
+      ],
+      "rest": 9,
+      "contact": 0,
+      "forward_end": 0,
+      "flash": [
+        0,
+        1
+      ],
+      "kick": {
+        "dx_px": -1.16,
+        "dy_px": -1.23,
+        "length_px": 1.69
+      },
+      "net": {
+        "dx_px": -2.6,
+        "dy_px": 2.38,
+        "length_px": 3.53
+      },
+      "recoil_return": 9,
+      "bore_cell_px": [
+        189,
+        118
+      ],
+      "idle_bore_px": [
+        192,
+        110
+      ]
+    }
+  }
+}
