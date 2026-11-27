@@ -39,8 +39,10 @@ async function locked(fn) {
       let age = 0;
       try { age = Date.now() - statSync(LOCK).mtimeMs; } catch { continue; }
       if (age > 30 * 60000) { rmSync(LOCK, { force: true }); continue; }
-      console.log(`lock busy: ${readFileSync(LOCK, 'utf8').trim()}; waiting 30 s`);
-      await sleep(30000);
+      const busy = readFileSync(LOCK, 'utf8').trim();
+      if (busy !== locked.last) console.log(`lock busy: ${busy}; polling every 2 s`);
+      locked.last = busy;
+      await sleep(2000); // n33 02a: a 30 s poll lost every race to a lane that re-takes the lock at once
     }
   }
   try { return await fn(); } finally { rmSync(LOCK, { force: true }); }

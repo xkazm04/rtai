@@ -1,0 +1,72 @@
+#!/usr/bin/env node
+// n33 fight 01b: one 1080p60 Movie Maker take of the gauntlet (--pick-view, bot, wheel controls), cut to a window.
+//   node tools/fight_n33/gauntlet_take.mjs --seed=1 --frames=2100 --from=1600 [--game-flags=--pick-hold=0]
+//     [--ppm=32] [--out=<mp4>] [--label=base] [--bot=average]
+// --frames = --quit-after (movie frames from tick 0); --from = first tick kept (the movie cannot start late).
+// Runs in a scratch project (stage_project.mjs) with a 1920x1080 viewport: the movie size follows the viewport. Takes the lane lock build/n31/godot.lock (first word 01b).
+import { mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { stageProject } from './stage_project.mjs';
+
+export const SCENE = 'res://dev/fight_n33/gauntlet_take.tscn';
+
+export function parseArgs(argv) {
+  const get = (k, d) => argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
+  const o = {
+    seed: get('seed', '1'), frames: Number(get('frames', '2100')), from: Number(get('from', '0')),
+    bot: get('bot', 'average'), ppm: get('ppm', '32'), label: get('label', 'take'), out: get('out'),
+    gameFlags: get('game-flags', '').split(',').map((f) => f.trim()).filter(Boolean),
+  };
+  if (!o.out) throw new Error('--out=<mp4> is required');
+  if (!Number.isInteger(o.frames) || o.frames < 1) throw new Error('--frames must be a positive integer');
+  if (!Number.isInteger(o.from) || o.from < 0 || o.from >= o.frames) throw new Error('--from must be in [0, frames)');
+  return o;
+}
+
+export function godotArgs(o, avi) {
+  return ['--rendering-driver', 'd3d12', '--windowed', '--position', '0,1440', '--resolution', '1920x1080', '--fixed-fps', '60',
+    '--audio-driver', 'Dummy', '--write-movie', avi, '--quit-after', String(o.frames), SCENE, '--', `--seed=${o.seed}`, `--bot=${o.bot}`,
+    '--pick-view', ...o.gameFlags];
+}
+
+export function cutArgs(o, avi) {
+  return ['-hide_banner', '-loglevel', 'error', '-y', '-ss', (o.from / 60).toFixed(3), '-i', avi, '-r', '60',
+    '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', '-an', o.out];
+}
+
+function takeLock(lock) {
+  for (;;) {
+    try { writeFileSync(lock, `01b ${process.pid} ${new Date().toTimeString().slice(0, 5)}\n`, { flag: 'wx' }); return; }
+    catch {
+      let age = 0;
+      try { age = Date.now() - statSync(lock).mtimeMs; } catch { continue; }
+      if (age > 60 * 60 * 1000) throw new Error('stale lane lock: not deleting one that is not ours');
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10000);
+    }
+  }
+}
+
+async function main() {
+  const { ROOT } = await import('../lib/repo.mjs');
+  const { runGodot, SCRIPT_ERROR } = await import('../lib/godot.mjs');
+  const o = parseArgs(process.argv.slice(2));
+  const scratch = join(ROOT, 'build/n33/01b');
+  mkdirSync(scratch, { recursive: true });
+  mkdirSync(dirname(o.out), { recursive: true });
+  const stage = stageProject(ROOT, join(ROOT, 'build/n33/stage'));
+  const avi = join(scratch, `${o.label}_s${o.seed}.avi`);
+  rmSync(avi, { force: true });
+  process.env.GTAI_TAKE_PPM = o.ppm;
+  const lock = join(ROOT, 'build/n31/godot.lock');
+  takeLock(lock);
+  try {
+    const r = await runGodot(godotArgs(o, avi), { headless: false, cwd: stage, ensure: false, timeoutMs: 90 * 60_000, stopOn: SCRIPT_ERROR, name: 'gauntlet-take' });
+    if (r.status !== 0 || SCRIPT_ERROR.test(r.out)) throw new Error(`take failed (status ${r.status}); see build/dev`);
+  } finally { rmSync(lock, { force: true }); }
+  execFileSync('ffmpeg', cutArgs(o, avi), { stdio: 'inherit' });
+  console.log(`take ${o.label}: ${o.out}`);
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) await main();
