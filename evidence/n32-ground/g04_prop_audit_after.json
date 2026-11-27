@@ -1347,18 +1347,18 @@
    "art": "forklift.png",
    "footprint_m": [
     1.05,
-    0.8
+    0.85
    ],
    "solid_m": [
     41.15,
     17.55,
     42.2,
-    18.35
+    18.4
    ],
-   "opaque_fraction": 0.596,
+   "opaque_fraction": 0.606,
    "drawn_base_m": [
     1.05,
-    0.8
+    0.85
    ],
    "mismatch_m": {
     "west": 0,
@@ -1538,24 +1538,24 @@
    "class": "blocks movement + shots",
    "art": "toppled_arm.png",
    "footprint_m": [
-    1.2,
-    0.25
+    1.05,
+    0.35
    ],
    "solid_m": [
-    12.05,
-    9.4,
+    12.2,
+    9.3,
     13.25,
     9.65
    ],
-   "opaque_fraction": 0.709,
+   "opaque_fraction": 0.657,
    "drawn_base_m": [
-    1.04,
-    0.25
+    0.85,
+    0.27
    ],
    "mismatch_m": {
     "west": 0.16,
-    "east": 0,
-    "north": 0,
+    "east": 0.04,
+    "north": 0.08,
     "south": 0
    },
    "verdict": "ok",
