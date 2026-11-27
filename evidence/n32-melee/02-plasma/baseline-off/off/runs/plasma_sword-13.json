@@ -1,0 +1,35 @@
+{
+  "alive": true,
+  "damage_taken": 62.0,
+  "death": "",
+  "finished": true,
+  "hits": 24,
+  "kills_all": 50,
+  "kills_by_weapon": {
+    "pistol": 5,
+    "plasma_sword": 28,
+    "rifle": 3,
+    "stomp": 1,
+    "stomp_wave": 13
+  },
+  "kills_own_weapon": 28,
+  "melee_all": {
+    "claw": {
+      "landed": 0,
+      "swings": 0,
+      "whiffs": 0
+    },
+    "plasma_sword": {
+      "landed": 24,
+      "swings": 25,
+      "whiffs": 0
+    }
+  },
+  "schema": "gtai.play-baseline-run/1",
+  "seed": 13,
+  "swings": 25,
+  "ticks": 3962,
+  "wave_reached": 4,
+  "weapon": "plasma_sword",
+  "whiffs": 0
+}
