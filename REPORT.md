@@ -1,4 +1,4 @@
-# RTAI n33, lane fight: running report (draft 2, 2026-11-27 17:10, session 5)
+# RTAI n33, lane fight: running report (draft 3, 2026-11-27 18:10, session 6)
 
 Lane `fight`, branch `n33-fight`, worktree `gtai-wt/n23-street`, base `int-n32` = `e4927ff3c`.
 Themes: Rivet's combat animations and how every enemy kind takes every weapon. This is the first running report.
@@ -7,16 +7,20 @@ each item is given honestly below.
 
 ## What works (item, evidence, number)
 
-1. **The last kill of a wave is seen (item 1, merged `1b3614b3a`).** On the base the pick cards
-   open and freeze the world **1 tick** after the wave's last death: **0 of 30** last deaths fully visible (seeds 1-10,
-   3 waves each, `evidence/n33-fight/01-last-kill/before.md`). A fixed 96-tick hold (1.6 s) showed **113 of 119** at 40
-   seeds. The misses were katana splits that need 107-112 ticks and a hand-cannon blowback at 99. The hold now waits for
-   the last death itself: its remaining ticks plus 10 grace, at least 36 and at most 150. The world keeps running
-   while it waits. Result: **118 of 118** last deaths fully visible, 40 of 40 seeds, hold mean 75 ticks (1.25 s), max
-   139 (`evidence/n33-fight/01-last-kill/after-01d.md`, commit `44e8f0a79`). Film (gauntlet `--pick-view`, bot,
-   32 px/m, 1080p60 side by side, 17.25 s): `gtai-masters/n33/fight/01-last-kill/wave_end_tonnage_seed1_before_after.mp4`.
-   Open fault: in that take the hold was the 36-tick floor where the probe gives 75 for the stomp (cause being checked).
-   What a player will feel: the wave's best death now plays out in full, and the cards come after it.
+1. **The last kill of a wave is seen (item 1, done: `1b3614b3a`, `4b946352e`, `517d1f6d5`, `88dfd8b2a`).** On the
+   base the pick cards open and freeze the world **1 tick** after the wave's last death: **0 of 30** last deaths fully
+   visible (seeds 1-10, 3 waves each, `evidence/n33-fight/01-last-kill/before.md`). Now the cards wait while the last
+   death still plays. The gauntlet watches the live gib pieces and the dying bodies' progress on the sim clock. When
+   everything has settled it adds 10 ticks of grace, with at least 36 ticks and at most 150. The world keeps running
+   while it waits. Result on the 40-seed probe: **118 of 118** last deaths fully visible, mean hold **69.5 ticks**
+   (1.16 s), max 132 (`evidence/n33-fight/01-last-kill/after-01f.md`). In the real take (seed 1, wave 2, five
+   Tonnage stomp deaths) the hold went from 37 to 73 ticks: the last pieces settle at 63. Mutate of
+   `last_kill_hold.gd`: **18/19 = 94.7 %**. `--pick-hold=0` gives the base, `--pick-hold=N` a fixed hold.
+   Films (gauntlet `--pick-view`, wheel controls, bot, 32 px/m, 1080p60, before | after):
+   `gtai-masters/n33/fight/01-last-kill/wave_end_blade_seed15_before_after.mp4` (katana split, 16.3 s),
+   `wave_end_tonnage_seed1_before_after.mp4` (15.5 s), still `wave_end_blade_seed15_mid_death_64ppm.png`.
+   What a player now feels: the wave's last blow lands on screen. He sees the split halves slide and the stomp's
+   pieces come down, and only then do the cards rise.
 2. **Gun hits move the body (item 3, merged `7f5b59a1a`; play film pending).** The cause on the base: the gauntlet never installed
    the hit push, so `knockback_mps` moved nothing. **43 of 43** first gun contacts in the reaction matrix moved
    0 m with 0 stagger (`evidence/n33-fight/03-matrix/03b-cause.md`). After the change (`after-03c/comparison.md`),
@@ -36,17 +40,17 @@ each item is given honestly below.
 
 ## What does not (yet)
 
-- **Reach by facing (item 2), not merged.** 02c (branch `n33-fight-02c`, `6be0cb940`) puts the swoosh at hit reach
-  in all 8 facings. The katana is within ±10 % in 8 of 8 facings (spread 1 %; n32 had 3 of 8 and 86 %). The chainsaw
-  is 8 of 8, the electro baton and plasma sword 7 of 8, the claw 4 of 8 (it runs long between 135 and 270).
-  The look fails: in the 64 px/m still the cream swoosh is a wedge away from the sword, not on its path. The swoosh
-  follows the sim swing angle, not the blade drawn on that frame. Brief 02d drives the swoosh from the drawn blade.
+- **Reach by facing (item 2), not merged.** On branch `n33-fight-02c`, the swoosh now sits at hit reach in all
+  8 facings (02c). Since 02d (`654a9a73a`) it also starts on the drawn blade tip: the katana draws fixed cells,
+  a wind-up cell and then one strike or thrust cell, while the old band followed the sim's swing curve
+  up to 74 degrees past the blade. Reach within ±10 %: plasma sword 8/8, chainsaw 8/8, katana 6/8 (n32: 3/8),
+  electro baton 7/8, claw 4/8. The look still fails. At facing 90 the swoosh is a round pale blob past the blade,
+  and at 135 a pale fan nearly as big as Rivet. A player sees a paper flag, not a cut. Brief 02e draws a thin
+  crescent that tapers off, centred on his feet.
 - **Cops change drawing when hit (item 3).** 03e fixed the height pop (`a820ef7b5`): the hit sprite inherited the
   head's rotation on top of its own lean. Gloria hit frames went from 83-94 px to 92-94 px against a 92 px stand.
   A style pop remains: the hit cells are a thin, small-headed cop, while the living cop (foes' redraw) is chunky. Brief
   03g redraws the patrol cop's hit cells in the living style.
-- **The card hold in real play is the 36-tick floor.** The 40-seed probe gives 118 of 118, but in the Tonnage take
-  the hold was 36 ticks where the stomp needs about 75. Astra 01f is making the hold judge the last death live.
 - **The assault rifle has no push.** Its rounds carry no weapon spec and skip the shove. Brief 03f adds a listener
   in fight code, with no edit to `arena_projectiles.gd`.
 - Items 4 (Rivet's move phases), 5 (plasma sword) and 6 (hygiene) have not started. Mutate scores still to raise:
@@ -59,6 +63,11 @@ each item is given honestly below.
 - One-slot lane Godot lock: two builder calls starved, about 70 min.
 - Astra asked permission and stopped: 4 min. Astra refused a brief that named its own worktree (its wrapper allows only this tree): 4 min; Astra now works in this tree with path commits.
 - Disk: C: fell to 9 GB free (shared machine); merged builder worktrees removed, about 10 min.
+
+## Gates
+- `e0e08dd4a` (item 1 fixed hold, item 3 shove and hit size): `gate: PASS`, `build/gate/e0e08dd4ac78/gate.json`.
+  Lint 19/19, unit 4711 passed / 0 failed, 68 scenarios (rig_stress p50 marked CONTENDED with 9 other runs on the
+  machine), parity bit for bit with the planted fault caught, release-compile 1035/0.
 
 ## Calls for the owner
 - The pick-card hold length: by death (36-150 ticks, usually about 1.1 s), against a fixed 1.6 s. A clip follows with
