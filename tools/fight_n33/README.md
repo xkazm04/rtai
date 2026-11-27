@@ -46,6 +46,8 @@ The chainsaw's first bite can leave its victim alive. The committed grind can su
 
 ## Reading cells.json
 
+The lethal hand-cannon strip also follows the visible body's bounds. This keeps both ends of a prone figure in frame at native resolution.
+
 Each weapon/kind row has independent `hit` and `death` records.
 
 | Field | Measurement |
@@ -55,6 +57,7 @@ Each weapon/kind row has independent `hit` and `death` records.
 | hp_before, hp_after, damage | Fighter.hp before the attack, HP at the end of its first contact tick, and the difference, in the arena's HP units. hp_final is HP at the last photographed frame. A saw bite or overload can make contact for zero damage. |
 | hit_direction | Normalized CombatArena.hit_dir on first contact, in ground-plane x/y coordinates. |
 | knockback_vector_m, knockback_m, along_hit_cos | Fighter.pos displacement from immediately before contact to the last sampled frame. Flame panic travel is removed. The cosine is the normalized displacement dotted with the actual hit direction, or null at zero displacement/direction. Burn panic movement is reported separately in burn_panic_vector_m. |
+| body_travel_m, body_along_hit_cos | Ground displacement from the pre-contact fighter position to the last photographed body position (+24 for a wound, +50 for a kill). A living rig includes its drawn reaction carry. A signature kill follows the mean simulated position of the body pieces, excluding the cap and equipment. |
 | stagger_ticks | Observed post-step ticks with an active SquadMind.stun_until, FighterFx stun, knockdown or rise timer on a living victim. The probe continues the sim beyond the pictures to count the full hold. A drawn flinch can therefore have zero sim stagger. |
 | blocked | The real MeleeLethal.BLOCK wound or the shield carrier's FoeShield.block_tick during the contact. Directional plate damage reduction alone is recorded in HP. |
 | death_style, signature_id, death_kind | SignatureKills.killed supplies SignatureKill.style and its row ID. A standard kill records generic plus the actual CombatArena.kill_landed damage kind. The standard animation itself is chosen in the view. |

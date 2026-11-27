@@ -24,7 +24,6 @@ var error: String = ""
 var flank: bool = false
 var primed: bool = false
 var snap: int = -1
-var endpoint: Vector2
 var _age: int = 0
 var _shooting: bool = true
 var _anchor: Vector2
@@ -157,13 +156,12 @@ func capture() -> void:
 		facts.blood_drops or (view.blood != null and view.blood.blood.drops > _blood)
 	)
 	if snap == frames.size() - 1:
-		endpoint = victim.pos
 		ended = true
 	snap = -1
 
 
 func finish() -> Dictionary:
-	var fields: Dictionary = facts.readings(endpoint)
+	var fields: Dictionary = facts.readings(_cast.rigs.rig_for(victim.id))
 	fields["last_frame_tick"] = session.stage.tick
 	# Only sim state is needed after the last requested frame.
 	for i: int in 420:
@@ -175,8 +173,7 @@ func finish() -> Dictionary:
 		if lethal and i > 24 and (facts.serial < 0 or facts.settle >= 0):
 			break
 	fields["stagger_ticks"] = facts.stagger
-	if fields["death_tick"] >= 0:
-		fields["settle_ticks"] = facts.readings(victim.pos)["settle_ticks"]
+	fields["settle_ticks"] = facts.settled()
 	fields["angle"] = "rear" if flank else "front"
 	fields["primed_by_prior_contact"] = primed
 	fields["capture_seconds"] = float(Time.get_ticks_msec() - _start_ms) / 1000.0

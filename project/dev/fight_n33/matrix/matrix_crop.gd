@@ -32,7 +32,7 @@ func put_attacker_behind(cast: ArenaRigs, attacker_id: int) -> void:
 func frame(cast: ArenaRigs, facts: MatrixFacts, anchor: Vector2, side: int, lethal: bool) -> Rect2i:
 	var size_px: Vector2i = Vector2i(side, side)
 	var kind: StringName = facts.victim.archetype
-	if facts.weapon in MeleeWound.MELEE_IDS:
+	if facts.weapon in MeleeWound.MELEE_IDS or (lethal and facts.style == &"blowback"):
 		var body: Rect2 = _body_bounds(cast, facts)
 		if body.has_area():
 			# Keep an oversized pose or separated halves at native resolution.

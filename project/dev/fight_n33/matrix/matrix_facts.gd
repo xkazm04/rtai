@@ -116,24 +116,20 @@ func observe() -> void:
 
 
 func _observe_rest(now: int) -> void:
-	if serial < 0 or settle >= 0:
-		return
 	var gibs: GibSim = session.kills_hook.kills.gibs
-	var pieces: int = 0
+	if serial < 0 or settle >= 0 or not gibs.kill_of.has(serial):
+		return
 	for i: int in GibSim.CAPACITY:
-		if gibs.kill_of[i] == serial:
-			pieces += 1
-			if gibs.wait[i] > 0 or not gibs.at_rest(i):
-				return
-	if pieces > 0:
-		settle = now - death
+		if gibs.kill_of[i] == serial and (gibs.wait[i] > 0 or not gibs.at_rest(i)):
+			return
+	settle = now - death
 
 
-func readings(hit_end: Vector2) -> Dictionary:
-	var delta_m: Vector2 = hit_end - origin - panic_motion
-	var cos_hit: Variant = null
-	if not delta_m.is_zero_approx() and not direction.is_zero_approx():
-		cos_hit = delta_m.normalized().dot(direction)
+func readings(rig: CutRig) -> Dictionary:
+	var delta_m: Vector2 = victim.pos - origin - panic_motion
+	var body_delta: Vector2 = body_position() - origin
+	if victim.alive() and rig != null and rig.react != null:
+		body_delta += rig.react.last_carry / SimConst.PX_PER_M
 	return {
 		"contact_tick": contact,
 		"death_tick": death,
@@ -145,40 +141,47 @@ func readings(hit_end: Vector2) -> Dictionary:
 		"knockback_m": delta_m.length(),
 		"knockback_vector_m": [delta_m.x, delta_m.y],
 		"burn_panic_vector_m": [panic_motion.x, panic_motion.y],
-		"along_hit_cos": cos_hit,
-		"stagger_ticks": stagger,
+		"along_hit_cos": _cosine(delta_m),
+		"body_travel_m": body_delta.length(),
+		"body_along_hit_cos": _cosine(body_delta),
 		"blocked": blocked,
 		"death_style": style,
 		"signature_id": signature_id,
 		"death_kind": death_kind,
-		"settle_ticks": _settled(),
 		"metal_spray_observed": oil_drops,
 		"blood_spray_observed": blood_drops,
 	}
 
 
-## Preserve small shoves in frame. Follow a fleeing victim or the centre of the physical
-## remains once it would drift out. Equipment and the hat cannot pull the crop off the body.
+## Follow the body once it travels past the first 0.35 m of shove.
 func crop_focus(anchor: Vector2) -> Vector2:
-	var body: Vector2 = victim.pos
-	if serial >= 0:
-		var gibs: GibSim = session.kills_hook.kills.gibs
-		var sum: Vector2 = Vector2.ZERO
-		var count: int = 0
-		for i: int in GibSim.CAPACITY:
-			if gibs.kill_of[i] == serial and gibs.piece[i] < SignatureKill.KIT:
-				if gibs.piece[i] == SignatureKill.HAT:
-					continue
-				sum += gibs.pos[i]
-				count += 1
-		if count > 0:
-			body = sum / float(count)
+	var body: Vector2 = body_position()
 	return body - (body - anchor).limit_length(0.35)
 
 
-func _settled() -> Variant:
+func body_position() -> Vector2:
+	if serial < 0:
+		return victim.pos
+	var gibs: GibSim = session.kills_hook.kills.gibs
+	var sum: Vector2 = Vector2.ZERO
+	var count: int = 0
+	for i: int in GibSim.CAPACITY:
+		var p: int = gibs.piece[i]
+		if gibs.kill_of[i] == serial and p < SignatureKill.KIT and p != SignatureKill.HAT:
+			sum += gibs.pos[i]
+			count += 1
+	return sum / float(count) if count > 0 else victim.pos
+
+
+func settled() -> Variant:
 	if death < 0:
 		return null
 	if serial >= 0 and session.kills_hook.kills.gibs.kill_of.has(serial):
 		return settle if settle >= 0 else null
 	return last_body_motion
+
+
+func _cosine(travel: Vector2) -> Variant:
+	if travel.is_zero_approx() or direction.is_zero_approx():
+		return null
+	return travel.normalized().dot(direction)
