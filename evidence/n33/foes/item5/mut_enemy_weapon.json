@@ -1,0 +1,22 @@
+mutate features/combat/ai/enemy_weapon.gd: 20 mutant(s) (sampled from 44), tests: test_foe_own_gun, test_foe_melee_arc, test_prologue_shotgun, test_foes_waiting_engaged
+  features/combat/ai/enemy_weapon.gd:8 literal  0.0 -> 1.0  survived
+  features/combat/ai/enemy_weapon.gd:10 literal  0 -> 1  survived
+  features/combat/ai/enemy_weapon.gd:11 literal  0.0 -> 1.0  survived
+  features/combat/ai/enemy_weapon.gd:13 literal  0 -> 1  survived
+  features/combat/ai/enemy_weapon.gd:14 literal  60 -> 61  survived
+  features/combat/ai/enemy_weapon.gd:15 literal  1 -> 0  survived
+  features/combat/ai/enemy_weapon.gd:18 literal  0.0 -> 1.0  survived
+  features/combat/ai/enemy_weapon.gd:23 literal  0.0 -> 1.0  survived
+  features/combat/ai/enemy_weapon.gd:34 literal  0.0 -> 1.0  survived
+  features/combat/ai/enemy_weapon.gd:35 boolean  false -> true  survived
+  features/combat/ai/enemy_weapon.gd:49 literal  0.0 -> 1.0  survived
+  features/combat/ai/enemy_weapon.gd:51 literal  0.0 -> 1.0  survived
+  features/combat/ai/enemy_weapon.gd:62 literal  0.0 -> 1.0  survived
+  features/combat/ai/enemy_weapon.gd:35 cmp_flip  == -> !=  killed
+  features/combat/ai/enemy_weapon.gd:44 literal  1 -> 0  killed
+  features/combat/ai/enemy_weapon.gd:59 boolean  false -> true  killed
+  features/combat/ai/enemy_weapon.gd:60 cmp_flip  <= -> >  killed
+  features/combat/ai/enemy_weapon.gd:61 return  aim.dot(to.normalized()) >= EnemyPit.MELEE_ARC_COS -> not (aim.dot(to.normalized()) >= EnemyPit.MELEE_ARC_COS)  killed
+  features/combat/ai/enemy_weapon.gd:62 arith  * -> /  killed
+  features/combat/ai/enemy_weapon.gd:63 cmp_flip  <= -> >  killed
+score 35.0% = killed 7 / (killed 7 + survived 13); timeout 0, invalid 0; 556 s

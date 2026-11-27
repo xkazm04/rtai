@@ -1,0 +1,8 @@
+mutate features/combat/ai/squad_fire_flags.gd: 6 mutant(s), tests: test_foe_shooters_flag
+  features/combat/ai/squad_fire_flags.gd:22 cmp_flip  == -> !=  killed
+  features/combat/ai/squad_fire_flags.gd:22 literal  2 -> 3  killed
+  features/combat/ai/squad_fire_flags.gd:22 boolean  and -> or  killed
+  features/combat/ai/squad_fire_flags.gd:22 literal  0 -> 1  killed
+  features/combat/ai/squad_fire_flags.gd:22 boolean  and -> or  killed
+  features/combat/ai/squad_fire_flags.gd:22 literal  1 -> 0  killed
+score 100.0% = killed 6 / (killed 6 + survived 0); timeout 0, invalid 0; 455 s
