@@ -54,7 +54,8 @@ func test_thug_closes_with_or_without_a_token_and_from_the_side() -> void:
 		assert_almost_eq(desired.length(), thug.speed_mps, 0.0001)
 		assert_lt(absf(rad_to_deg(desired.angle_to(toward))), 10.0)
 	pit.rivet_pos = Vector2.RIGHT * thug.attack_m
-	assert_eq(mind.velocity(pit, null, 0.0), Vector2.ZERO)
+	var orbit: Vector2 = mind.velocity(pit, null, 0.0)
+	assert_gt(absf(orbit.y), absf(orbit.x) * 2.0, "token-less thug circles at claw range")
 	assert_eq(mind.sig.separation(Vector2(-4, 3), Vector2(7, 0)), Vector2(0, 3))
 	LaunchArgs.parse(["--foe-sig=none"])
 	assert_null(SquadMind.new(Fighter.new(), thug, roster).sig)
