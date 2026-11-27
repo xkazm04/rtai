@@ -41,6 +41,8 @@ node tools/gauntlet/kinds.mjs --out=evidence/n33/foes/item1/sig_pair/on --seeds=
 
 Godot checked all six changed scripts. Full lint passed all 19 checks. The changed suite passed 4,703 tests with zero failures and two skips. The audio-driving radio test passed on its isolated rerun and was marked flaky.
 
+Mutation testing sampled 15 of 86 faults in `foe_sig_pair.gd` against `test_foe_sig_pair,test_foe_sig`, using an isolated `--scratch` snapshot under this worktree. The initial score was 7/(7+8), or 46.7%. Test commit `5d659b1d1` caught three former survivors: skipping the solo mover’s replan after a death, scheduling the next handoff in the past, and dropping the pair’s only firing token. Both signature test files passed all 12 tests after the additions. The identical mutation sample then scored **10/(10+5), or 66.7%**, with zero invalid mutants and zero timeouts. Five faults survived, involving the strafe flag, pair index and flank-side selection. [Initial sample](mutation.json) · [Final sample](mutation_pins.json)
+
 ## Seed 7, wave 3 take
 
 Both arms spawned five SWAT at tick 2254. Each camera follows SWAT from tick 2194, one second before the wave. Three matched frame pairs show the position changes against the same parked cars and curb.
