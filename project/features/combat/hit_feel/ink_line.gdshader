@@ -2,18 +2,25 @@
 // is (the card's own art) and inks every pixel whose ring at radius w crosses the alpha edge, on both sides,
 // so the outline thickens by about 2 w. w = hit_edge screen px, wobbling on a 3-texel lattice of the
 // figure itself (a pen line drawn on it, it moves with it). Only a struck card carries this material.
+// n33 03i: `flash` is the hit flash over the card's REAL drawing (a raw colour card must never go through the
+// parts' print pass, which posterises it to ink + cream): every pixel lifts toward cream by `flash`, its own
+// dark outline (luma under ~0.3) less, so the figure keeps its colours, stripes and line and reads lit.
 shader_type canvas_item;
 
 uniform float hit_edge = 0.0;
 uniform float alpha_cut = 0.45;
+uniform float flash = 0.0;
 uniform vec2 cells = vec2(1.0);  // the card's frame grid (hframes, vframes): the ring never reads a neighbour frame
 
 const vec3 INK = vec3(0.106, 0.082, 0.090);
+const vec3 CREAM = vec3(0.949, 0.910, 0.835);
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
 void fragment() {
 	vec4 c = COLOR;
+	float luma = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+	c.rgb = mix(c.rgb, CREAM, flash * smoothstep(0.08, 0.32, luma));
 	vec2 uvp = vec2(max(length(dFdx(UV)), length(dFdy(UV))));
 	vec2 texel = floor(UV / TEXTURE_PIXEL_SIZE / 3.0);
 	float w = hit_edge * (0.7 + 0.6 * hash(texel));
