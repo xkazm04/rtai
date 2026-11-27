@@ -22,7 +22,11 @@ that kind is the majority, or at least 3 of it with at most 3 others, followed w
 1. **Pick the wave (no Godot):** from `evidence/n33/foes/item1/sig_charge/on2b/runs/*.json` (or `on2`, whichever
    holds round 2; and the none arm `evidence/n33/foes/item1/sig_charge/none/runs/`), find a seed + wave where both
    arms reach the wave and it has >= 3 thugs and <= 3 others (read how the run JSON lists spawns per wave; if no
-   such wave exists in waves 6-10, take the wave with the highest thug share and say so). Write the pick and why.
+   such wave exists in waves 6-10, take the wave with the highest thug share and say so). Director's amended rule
+   (19:03): no gauntlet wave is majority thug (max 4 of 12), so take the highest-thug-share wave both arms reach.
+   Prefer an early window (the first 20 s of the wave) and Rivet not in a crowd. Write the pick and why.
+   Since `dfe90e885` the thug card draws its claw tell (draw-back -> lock -> thrust -> recovery) in play on both arms:
+   note in the per-frame notes when a wind-up is visible.
 2. **The take:** `node tools/gauntlet/play_takes.mjs --seed=<s> --wave=<n> --seconds=20 --follow=robot_thug
    --left=flags:--foe-sig=none --right=flags:--foe-sig=robot_thug --out=C:/Users/kazda/kiro/gtai-masters/n33/foes
    --name=sig_charge_thug2` (read the tool's header first; 32 px/m, tilt 70, 1080p60 are its defaults: check).
