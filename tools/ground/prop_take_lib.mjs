@@ -17,6 +17,17 @@ export function drawnEdge(box, mm, side) {
 
 const DIR = { W: [1, 0], E: [-1, 0], N: [0, 1], S: [0, -1] };
 
+/** The cover row's solid rects ([x, y, w, h] from the box's top-left, metres) as a mismatch (box side minus solid extent), so a walker's
+ *  stop edge is the outermost solid, not the box. Undefined when the row has no solid (main's tree: the box is the solid). */
+export function solidMismatch(c) {
+  if (!Array.isArray(c.solid) || c.solid.length === 0) return undefined;
+  const [w, h] = c.size_m;
+  return {
+    west: Math.min(...c.solid.map((q) => q[0])), east: r3(w - Math.max(...c.solid.map((q) => q[0] + q[2]))),
+    north: Math.min(...c.solid.map((q) => q[1])), south: r3(h - Math.max(...c.solid.map((q) => q[1] + q[3]))),
+  };
+}
+
 /** A stop probe walking at side `side` of `box` from `gap` metres out, along the box's centre line. */
 export function stopProbe({ id, segment, box, mm, side, gap = 3.5, arena, ticks = 420, base = false }) {
   const dir = DIR[side];
@@ -39,14 +50,14 @@ export function yardProbes(look, rows, base = false) {
   const cover = new Map(look.layout.cover.map((c) => [c.id, c]));
   const debris = new Map(look.layout.debris.map((c) => [c.id, c]));
   const row = (id) => A.get(id) ?? A.get(`${id} vs ${id.replace(/^conveyor_/, 'arch_')}`);
-  const stop = (id, side, gap) => { const c = cover.get(id); return stopProbe({ id, box: rect(c.at, c.size_m), mm: row(id)?.mismatch_m, side, gap, arena: 'yard', base }); };
+  const stop = (id, side, gap) => { const c = cover.get(id); return stopProbe({ id, box: rect(c.at, c.size_m), mm: solidMismatch(c) ?? row(id)?.mismatch_m, side, gap, arena: 'yard', base }); };
   const under = (id, x, startY, toY) => passProbe({ id: `${id} walk under at x ${x}`, prop: id, start: [x, startY], dir: [0, -1], passTo: Math.max(toY, 1.2), arena: 'yard' });
   const across = (id, startX, y, dir, toX) => passProbe({ id: `${id} walk along`, prop: id, start: [startX, y], dir: [dir, 0], passTo: toX, arena: 'yard' });
   const arch = debris.get('arch_feed');
   const span = debris.get('span_door_feed');
   return [
     stop('conveyor_door', 'S', 4.5), stop('conveyor_turn', 'W', 4), stop('conveyor_return', 'E', 5),
-    stop('fuel_vessel', 'N', 3.2),
+    stop('fuel_vessel', 'N', 3.2), stop('burnt_pickup', 'W', 4), stop('press_carcass', 'E', 4),
     under('arch_feed', arch.at[0] + 3.9, arch.at[1] + arch.size_m[1] / 2 + 1.0, arch.at[1]),
     under('span_door_feed', span.at[0] + 3.6, span.at[1] + span.size_m[1] / 2 + 3.2, span.at[1]),
     across('drag_door', debris.get('drag_door').at[0] - 4, debris.get('drag_door').at[1], 1, debris.get('drag_door').at[0] + 2.5),

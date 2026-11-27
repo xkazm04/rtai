@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { drawnEdge, gauntletProbes, judge, passProbe, stopProbe, stopsMarkdown, yardProbes } from './prop_take_lib.mjs';
+import { solidMismatch, drawnEdge, gauntletProbes, judge, passProbe, stopProbe, stopsMarkdown, yardProbes } from './prop_take_lib.mjs';
 import { godotArgs, parse } from './prop_take.mjs';
 
 const box = { x0: 10, x1: 14, y0: 2, y1: 4 };
@@ -30,10 +30,10 @@ test('passProbe uses its pass line as the edge', () => {
 });
 
 test('yardProbes and gauntletProbes build the briefed set', () => {
-  const cover = ['conveyor_door', 'conveyor_turn', 'conveyor_return', 'fuel_vessel'].map((id, i) => ({ id, at: [20 + i * 3, 10], size_m: [2, 1] }));
+  const cover = ['conveyor_door', 'conveyor_turn', 'conveyor_return', 'fuel_vessel', 'burnt_pickup', 'press_carcass'].map((id, i) => ({ id, at: [20 + i * 3, 10], size_m: [2, 1] }));
   const debris = ['arch_feed', 'span_door_feed', 'drag_door', 'belt_feed'].map((id, i) => ({ id, at: [30, 5 + i], size_m: [8, 4] }));
   const y = yardProbes({ layout: { cover, debris } }, []);
-  assert.equal(y.length, 8);
+  assert.equal(y.length, 10);
   assert.equal(y.filter((p) => p.mode === 'pass').length, 4);
   const props = [{ kind: 'wall_high', at: [1, 1], size: [3, 1] }, { kind: 'cover_high', at: [5, 1], size: [3, 1] }, { kind: 'cover_low', at: [9, 1], size: [3, 1] }, { kind: 'cover_low', at: [13, 1], size: [3, 1] }, { kind: 'cover_low', at: [17, 1], size: [3, 1] }, { kind: 'cover_low', at: [21, 1], size: [3, 1] }, { kind: 'cover_low', at: [25, 1], size: [3, 1] }];
   const fixtures = [{ art: 'payphone', at: [11, -6.7] }, { art: 'street_sign', at: [22, -6.6] }];
@@ -79,4 +79,17 @@ test('report table counts bar passes and skips n/a fixtures', async () => {
   const row = (bar) => ({ id: 'x', b: {}, a: {}, jb: { bar: 'FAIL', on: '' }, ja: { bar, on: 'stop_m' } });
   const md = table('yard', [row('pass'), row('FAIL'), row('n/a')]);
   assert.match(md, /before 0\/3, after 1\/2/);
+});
+
+test('a yard stop probe reads its edge from the solid rects when the row has them, else the box', () => {
+  const mk = (solid) => ({ id: 'burnt_pickup', at: [10, 5], size_m: [4, 2], ...(solid ? { solid } : {}) });
+  const cover = ['conveyor_door', 'conveyor_turn', 'conveyor_return', 'fuel_vessel', 'press_carcass'].map((id) => ({ id, at: [20, 10], size_m: [2, 1] }));
+  const debris = ['arch_feed', 'span_door_feed', 'drag_door', 'belt_feed'].map((id, i) => ({ id, at: [30, 5 + i], size_m: [8, 4] }));
+  const pick = (c) => yardProbes({ layout: { cover: [...cover, c], debris } }, []).find((p) => p.prop === 'burnt_pickup');
+  assert.equal(pick(mk()).edge, 8);
+  const p = pick(mk([[1.2, 0, 2, 2], [2, 0, 2, 1]]));
+  assert.equal(p.edge, 9.2);
+  assert.equal(p.box_edge, 8);
+  assert.deepEqual(solidMismatch(mk([[1.2, 0.5, 2, 1]])), { west: 1.2, east: 0.8, north: 0.5, south: 0.5 });
+  assert.equal(solidMismatch(mk()), undefined);
 });
