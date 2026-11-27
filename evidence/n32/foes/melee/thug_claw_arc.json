@@ -1,0 +1,22 @@
+{
+  "p55": {
+    "px": {
+      "front tell": 147.0,
+      "front strike": 30.0,
+      "side tell": 138.0,
+      "side strike": 204.0
+    },
+    "strike_half_deg": 8.4,
+    "tell_deg": 133.2
+  },
+  "p70": {
+    "px": {
+      "front tell": 150.0,
+      "front strike": 112.0,
+      "side tell": 119.0,
+      "side strike": 162.0
+    },
+    "strike_half_deg": 34.7,
+    "tell_deg": 128.4
+  }
+}
