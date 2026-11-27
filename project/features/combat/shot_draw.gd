@@ -96,31 +96,61 @@ static func bare(ci: CanvasItem, s: Shot, tail: Vector2) -> void:
 		tracer(ci, s, tail, s.pos, Vector2(9.0, 4.0))
 
 
+## What one round draws: a rim line tail->head, a core line from `core_from`, an optional head dot.
+class Plan:
+	extends RefCounted
+	var tail: Vector2 = Vector2.ZERO
+	var head: Vector2 = Vector2.ZERO
+	var core_from: Vector2 = Vector2.ZERO
+	var widths: Vector2 = Vector2.ZERO
+	var rim: Color = Color.WHITE
+	var fill: Color = Color.WHITE
+	var dot: bool = true
+	var dot_r: float = 0.0
+	var own_look: bool = false
+
+
+## Pure: the lines and dot of a non-rocket round (Rivet's, or a hostile one with its own look).
+static func plan(s: Shot, tail: Vector2, head: Vector2, widths: Vector2) -> Plan:
+	var p: Plan = Plan.new()
+	p.tail = tail
+	p.head = head
+	p.widths = widths
+	if s.from_rivet:
+		p.rim = Ink.INK
+		p.fill = Ink.CREAM
+	else:
+		p.rim = rim(s)
+		p.fill = core(s)
+		var look: EnemyRoundLook.Look = EnemyRoundLook.for_weapon(s.weapon)
+		if look != null:  # n32-melee: a cop's pistol and a SWAT rifle each draw their own round
+			p.own_look = true
+			p.tail = EnemyRoundLook.streak(look, head, s.origin, s.vel.normalized())[0]
+			p.widths = Vector2(look.rim_px, look.core_px)
+			p.dot = look.head_dot
+	p.core_from = p.tail.lerp(head, 0.3)
+	p.dot_r = p.widths.y + 1.0
+	return p
+
+
 static func tracer(ci: CanvasItem, s: Shot, tail: Vector2, head: Vector2, widths: Vector2) -> void:
 	if ci is FxView and cased_rocket(s):
 		var fx: FxView = ci
 		FightAreasArt._rocket(ci, s, s.vel.normalized(), s.origin.distance_to(s.pos), fx.stage.tick)
 		return
+	var p: Plan = plan(s, tail, head, widths)
 	if s.from_rivet:
-		ci.draw_line(Ink.px(tail), Ink.px(head), Ink.INK, widths.x)
-		ci.draw_line(Ink.px(tail.lerp(head, 0.3)), Ink.px(head), Ink.CREAM, widths.y)
-		ci.draw_circle(Ink.px(head), widths.y + 1.0, Ink.CREAM)
+		ci.draw_line(Ink.px(p.tail), Ink.px(p.head), p.rim, p.widths.x)
+		ci.draw_line(Ink.px(p.core_from), Ink.px(p.head), p.fill, p.widths.y)
+		ci.draw_circle(Ink.px(p.head), p.dot_r, p.fill)
 		return
 	var rid: RID = for_canvas(ci)._rid
-	var fill: Color = core(s)
-	var dot: bool = true
-	var look: EnemyRoundLook.Look = EnemyRoundLook.for_weapon(s.weapon)
-	if look != null:  # n32-melee: a cop's pistol and a SWAT rifle each draw their own round
-		var dir: Vector2 = s.vel.normalized()
-		tail = EnemyRoundLook.streak(look, head, s.origin, dir)[0]
-		widths = Vector2(look.rim_px, look.core_px)
-		dot = look.head_dot
-	RenderingServer.canvas_item_add_line(rid, Ink.px(tail), Ink.px(head), rim(s), widths.x)
+	RenderingServer.canvas_item_add_line(rid, Ink.px(p.tail), Ink.px(p.head), p.rim, p.widths.x)
 	RenderingServer.canvas_item_add_line(
-		rid, Ink.px(tail.lerp(head, 0.3)), Ink.px(head), fill, widths.y
+		rid, Ink.px(p.core_from), Ink.px(p.head), p.fill, p.widths.y
 	)
-	if dot:
-		RenderingServer.canvas_item_add_circle(rid, Ink.px(head), widths.y + 1.0, fill)
+	if p.dot:
+		RenderingServer.canvas_item_add_circle(rid, Ink.px(p.head), p.dot_r, p.fill)
 
 
 ## Narrow flashes can snap to a degenerate polygon.
