@@ -147,3 +147,13 @@ NEXT (REPORT phase, 07:30 freeze / 07:40 report):
 2. Films are allowed until 07:30: a 64 px/m clip of the plasma fan in play (the masters have the 32 px/m take + a 2x crop + the 64 px/m lab still) and the mutate owed (`shot_draw.gd` with --tests=test_enemy_round_look,test_shot_draw_look,test_shot_draw_plan --max=15; `melee_smear_view.gd` --lines of 82a54255e --tests=test_melee_smear_plasma,test_melee_smear_span --max=10), only if the lane Godot is free and a temp worktree adds in time; quote scores in REPORT "What does not".
 3. No product change after 06:00. No builder running.
 - 06:31 Session 5 ends. No builder running, no Godot of mine running, lane lock free.
+
+## Session 6 (iteration 6, STABILIZE), 07:30 - 07:40
+
+- 07:30 START at freeze. No builder running, no Godot of mine, lane lock free. HEAD 84f4160fc; final gate PASS on 041b7551d stands (`build/gate/041b7551d002/gate.json`); no product change since 06:00, so it covers the delivered code.
+- 07:31 cites `REPORT.md --tracked`: 14 paths, 14 ok.
+- 07:32 Committed the leftover inert evidence: brief 03b and the two plasma overlays (k8, k14) of `volumes-e`. Left untracked on purpose: the builders' `*.err` logs (stderr noise) and `evidence/n31-melee/01-volumes/n32-02a/` (a misplaced copy of 02a's volume output under the n31 folder; the cited set is `evidence/n32-melee/02-plasma/volumes-e/`).
+- 07:32 The owed mutates (`shot_draw.gd`, `melee_smear_view.gd`) were not run: past freeze, and a temp worktree takes ~18 min here. They stay in REPORT "What does not" / Next steps.
+
+NEXT (for the Director / next run): merge `n32-melee` as is (REPORT.md Merge notes). `--plasma-wide` is off and waits for the owner's call; item 3's lever (crescent radius from hit reach + per-octant strike-cell scale) is in Next steps; mutate owed on `shot_draw.gd` and `melee_smear_view.gd`.
+- 07:33 Session 6 ends. No builder running, no Godot of mine running, lane lock free.
