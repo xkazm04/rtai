@@ -190,6 +190,20 @@
                 "if": {
                   "properties": {
                     "kind": {
+                      "const": "pair"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "swap_s"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
                       "const": "peek"
                     }
                   }
@@ -278,6 +292,11 @@
               "side_step_mps": {
                 "maximum": 10,
                 "minimum": 0.1,
+                "type": "number"
+              },
+              "swap_s": {
+                "maximum": 10,
+                "minimum": 0.5,
                 "type": "number"
               }
             },

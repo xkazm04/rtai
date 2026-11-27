@@ -99,6 +99,10 @@
       "production_weapon": "assault-rifle",
       "reaction_s": 0.3,
       "shield_front_mult": 1,
+      "signature": {
+        "kind": "pair",
+        "swap_s": 2.5
+      },
       "speed_mps": 3.4,
       "stagger_s": 0.35,
       "strafe_mps": 1.8,

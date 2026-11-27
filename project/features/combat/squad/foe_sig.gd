@@ -15,6 +15,8 @@ static func on(roster: EnemyRoster, id: StringName) -> bool:
 
 
 static func make(arch: EnemyRoster.Archetype, fighter: Fighter = null) -> FoeSig:
+	if arch.sig != null and arch.sig.kind == &"pair":
+		return FoeSigPair.new()
 	if arch.sig != null and arch.sig.kind == &"peek" and fighter != null:
 		return FoeSigPeek.new(fighter)
 	if arch.sig != null and arch.sig.kind == &"charge":
