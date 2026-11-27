@@ -272,7 +272,11 @@
         "2026-11-27: n33 03i: the hit flash probe (dev/fight_n33/flash) measures the struck figure's luma on hit ticks (dev_loc 48911 -> 49144)",
         "2026-11-27: n33 03i: flash probe safe cast (+1 line) (dev_loc 49144 -> 49145)",
         "2026-11-27: n33 fight merge 03i: flash probe + 04a move probe dev code (dev_loc 49615 -> 49849)",
-        "2026-11-27: n33 fight 05b: keep the pivot-centred plasma trail in its existing renderer and add the two-scale pixel probe and tracked gauntlet take requested for this comparison. (dev_loc 49849 -> 50008)"
+        "2026-11-27: n33 fight 05b: keep the pivot-centred plasma trail in its existing renderer and add the two-scale pixel probe and tracked gauntlet take requested for this comparison. (dev_loc 49849 -> 50008)",
+        "2026-11-27: n33 04b carries the 04a move probe (project/dev/fight_n33/moves) to re-measure the katana (dev_loc 48766 -> 49337)",
+        "2026-11-27: n33 04b move probe finds 02c's ArenaRigs child (dev_loc 49337 -> 49345)",
+        "2026-11-27: n33 fight 04e merge: dev probes (dev_loc 49849 -> 50036)",
+        "2026-11-27: n33 fight 04b merge combines the 04e crescent probes with the 05b plasma probes already accepted on n33-fight (dev_loc 50036 -> 50195)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -284,7 +288,7 @@
         "project/dev/cast": 4195,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/fight_n33": 2191,
+        "project/dev/fight_n33": 2378,
         "project/dev/foes_n31": 1234,
         "project/dev/foes_n32": 217,
         "project/dev/frames": 1087,
@@ -323,7 +327,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 50008
+      "total": 50195
     },
     "direct_cmdline_reads": {
       "accepted": [

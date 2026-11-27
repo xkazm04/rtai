@@ -13,7 +13,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { hurtRadius } from './blade_volume_body.mjs';
 import { judge } from './blade_volume_pixels.mjs';
 import { plot } from './blade_volume_plot.mjs';
@@ -64,6 +64,14 @@ function clip(px, win) {
   return px;
 }
 
+/** n33 02e: the facing the hit side is judged on: 0 when rendered, else the first one asked for
+ * (`--facings=135,225` read `facings['0'].ticks` and crashed). */
+export function judgedFacing(px) {
+  const keys = Object.keys(px.facings);
+  if (!keys.length) throw new Error('blade_volume: no facing rendered');
+  return keys.includes('0') ? '0' : keys[0];
+}
+
 /** Per tick k of facing f: the mask's angle range off the aim and reach (Item 02 reads this). */
 function drawnTicks(px) {
   const out = {};
@@ -93,12 +101,13 @@ async function main() {
     if (!process.argv.includes('--no-render')) await locked(() => render(w, tree, scratch, extra, facings));
     const hit = JSON.parse(readFileSync(join(hitsDir, `${w}.json`), 'utf8'));
     const px = clip(read(scratch, radiusM), span([...hit.shown_ks, ...hit.pixel_ks]));
-    const f0 = px.facings['0'];
+    const fKey = judgedFacing(px);
+    const f0 = px.facings[fKey];
     const judged = judge(hit, f0.ticks);
     const drawnKs = Object.keys(f0.ticks).map(Number);
     const atK = hit.land_k + 1 in f0.ticks ? hit.land_k + 1 : drawnKs[Math.floor(drawnKs.length / 2)] ?? 0;
     const lastCut = Math.max(...f0.meta.cut_ks.filter((k) => k in f0.ticks), atK);
-    for (const k of new Set([atK, lastCut])) overlay(scratch, px, '0', k, join(out, `overlay_${radiusM ? 'body' : 'clean'}_${w}_k${k}.png`));
+    for (const k of new Set([atK, lastCut])) overlay(scratch, px, fKey, k, join(out, `overlay_${radiusM ? 'body' : 'clean'}_${w}_k${k}.png`));
     const cutTicks = Object.fromEntries(Object.entries(f0.ticks).filter(([k]) => hit.cut_ks.includes(Number(k))));
     const inCut = judge(hit, cutTicks).ring;
     plot(hit, judged, Object.values(f0.ticks).flat(), join(out, `${w}.png`));
@@ -129,4 +138,4 @@ function sheet(weapons, out) {
     `hstack=inputs=${weapons.length}`, join(out, 'sheet.png')], { windowsHide: true });
 }
 
-await main();
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await main();
