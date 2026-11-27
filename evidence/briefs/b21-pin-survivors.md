@@ -21,7 +21,7 @@ For each: write the test, prove it fails on the mutant (apply the mutant by hand
 `git checkout -- <that file>` only for the product file you mutated, never anything else), passes on HEAD. Then
 `node tools/mutate/mutate.mjs --file=<file> --max=8 --lines=<the survivor lines> --tests=<test basename>` and quote
 killed/(killed+survived). Write `evidence/n33/foes/item2/tells/claw_pins.md` and
-`evidence/n33/foes/item1/sig_wall/sig_wall.md` (survivor -> test name -> killed). Commit.
+`evidence/n33/foes/item1/sig_wall/pins.md` (survivor -> test name -> killed; never edit `sig_wall.md`: Astra b18b appends to it). Commit.
 
 ## Owned files
 
