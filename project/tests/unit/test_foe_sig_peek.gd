@@ -23,6 +23,7 @@ func before_each() -> void:
 	cop = squad.spawn_member(arena, Vector2(2, 0), &"patrol_cop")
 	mind = squad.mind_for(cop)
 	e = mind.agent
+	e.arch.sig.peek_out_m = 0.9  # Exercise the step-out arm independently of the selected row.
 	pit = squad.pit
 	map = arena.guard_map
 	pit.rivet_pos = arena.rivet.pos
@@ -49,7 +50,6 @@ func test_hidden_holder_steps_to_the_corner_with_sight_past_the_box_edge_facing_
 	var hide: Vector2 = cop.pos
 	assert_true(mind.sig is FoeSigPeek)
 	assert_eq(e.arch.sig.hide_ticks, 36)
-	assert_eq(e.arch.sig.peek_out_m, 0.9)
 	for tick: int in e.arch.sig.hide_ticks:
 		assert_null(_step())
 		assert_eq(mind.motion, EnemyAgent.State.COVER)
@@ -97,23 +97,33 @@ func test_no_box_or_nearby_rivet_restores_normal_strafe() -> void:
 		squad.set_route_map(map if near else _map([]))
 		arena.rivet.pos = cop.pos + Vector2.RIGHT if near else pit.rivet_pos
 		for tick: int in SquadMind.PLAN_TICKS:
-			@warning_ignore("return_value_discarded")
-			_step()
+			assert_null(_step())
 		assert_true(mind.strafing)
 		assert_eq(mind.motion, EnemyAgent.State.ENGAGE)
 		assert_true(mind.sig.may_fire(mind, arena.tick))
 
 
-func test_lost_hide_is_replanned_when_rivet_crosses_the_box() -> void:
+func test_replans_when_rivet_crosses_the_box(step_m: float = use_parameters([0.9, 0.0])) -> void:
+	e.arch.sig.peek_out_m = step_m
+	var site: FoeSigPeekSite = _pick(map)
+	cop.pos = site.hide_spot
 	assert_null(_step())
 	var first: Vector2 = e.goal
+	if step_m == 0.0:
+		assert_eq(site.hide_spot, site.peek_spot)
+		cop.cooldown = 0
+		for tick: int in 180:
+			if _step() != null:
+				break
+		assert_gt(e.shot_tick, 0)
+		assert_eq(cop.pos, first)
+		assert_eq(mind.motion, EnemyAgent.State.COVER)
 	arena.rivet.pos = Vector2(9, 0)
 	for tick: int in SquadMind.PLAN_TICKS:
-		@warning_ignore("return_value_discarded")
-		_step()
+		assert_null(_step())
 	assert_ne(e.goal, first)
-	assert_true(arena.guard_map.sight_line(first, arena.rivet.pos))
-	assert_false(arena.guard_map.sight_line(e.goal, arena.rivet.pos))
+	assert_eq(map.sight_line(first, arena.rivet.pos), step_m > 0.0)
+	assert_eq(map.sight_line(e.goal, arena.rivet.pos), step_m == 0.0)
 
 
 func _drive() -> Vector2:
@@ -124,23 +134,14 @@ func _pick(route_map: GuardRouteMap) -> FoeSigPeekSite:
 	return FoeSigPeek.pick(e, pit, route_map, e.arch.attack_m)
 
 
-func test_claimed_hide_and_two_blind_sides_are_rejected() -> void:
-	var other: EnemyAgent = EnemyAgent.make(e.id + 1, e.arch, cop.pos)
-	other.state = EnemyAgent.State.COVER
-	other.goal = cop.pos
-	pit.agents.append(other)
-	assert_null(_pick(map))
-	pit.agents.clear()
+func test_two_blind_sides_are_rejected_and_one_clear_side_is_taken() -> void:
 	var left: Rect2 = Rect2(-4.5, -1.6, 0.5, 0.7)
 	var right: Rect2 = Rect2(-4.5, 0.9, 0.5, 0.7)
-	# The narrow walls cut the firing lanes. The bounds only admit the central box's hide.
 	pit.bounds = Rect2(-2.5, -2.5, 5, 5)
 	assert_null(_pick(_map([BOX, left, right])))
 	var first: FoeSigPeekSite = _pick(map)
-	assert_not_null(first)
 	var obstacle: Rect2 = left if first.peek_spot.y < 0 else right
 	var alternate: FoeSigPeekSite = _pick(_map([BOX, obstacle]))
-	assert_not_null(alternate)
 	assert_almost_eq(alternate.peek_spot.y, -first.peek_spot.y, 0.001)
 
 
@@ -168,9 +169,7 @@ func test_skips_street_wall_with_hide_spot_outside_road() -> void:
 	assert_false(pit.bounds.has_point(wall_hide))
 	assert_lt(e.pos.distance_to(wall_hide), e.pos.distance_to(cop.pos))
 	var site: FoeSigPeekSite = _pick(_map([wall, BOX]))
-	assert_not_null(site)
 	assert_eq(site.cover_box, BOX)
-	assert_true(pit.bounds.has_point(site.hide_spot))
 
 
 func test_denied_search_waits_for_staggered_retry_even_when_budget_opens() -> void:

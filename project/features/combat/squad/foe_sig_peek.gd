@@ -1,6 +1,6 @@
 class_name FoeSigPeek
 extends FoeSig
-## A patrol cop waits behind a box, then exposes its pistol for one complete burst.
+## Patrols step out for a burst or hold a visible edge when the row specifies zero step-out.
 
 const ARRIVED_M: float = 0.6
 const FIRE_SPOT_M: float = 0.3
@@ -37,6 +37,26 @@ func velocity(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 		return Vector2.INF
 	_driven_tick = pit.tick
 	e.gait = _gait
+	var holds: bool = e.arch.sig.peek_out_m == 0.0
+	if not holds:
+		_cycle(mind, pit)
+	var outside: bool = _peek_since >= 0
+	var target: Vector2 = _site.peek_spot if outside else _site.hide_spot
+	mind.motion = EnemyAgent.State.ENGAGE if outside else EnemyAgent.State.COVER
+	e.state = mind.motion
+	mind.strafing = outside
+	e.goal = target
+	if outside or holds:
+		_settle(e, pit)
+	else:
+		_fighter.cooldown = maxi(0, _fighter.cooldown - 1)
+	if not map.clear_line(e.pos, target):
+		return mind.walk_to(target, map)
+	return EnemyMotor.arrive(e, target, e.arch.speed_mps, 0.03)
+
+
+func _cycle(mind: SquadMind, pit: EnemyPit) -> void:
+	var e: EnemyAgent = mind.agent
 	if _peek_since >= 0 and (not e.token or _burst_finished(mind)):
 		_peek_since = -1
 		_fire_from = -1
@@ -45,19 +65,6 @@ func velocity(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 		if _peek_since == pit.tick:
 			# Discard the approach path and the ordinary cover timer when the new leg starts.
 			mind.forget_route()
-	var outside: bool = _peek_since >= 0
-	var target: Vector2 = _site.peek_spot if outside else _site.hide_spot
-	mind.motion = EnemyAgent.State.ENGAGE if outside else EnemyAgent.State.COVER
-	e.state = mind.motion
-	mind.strafing = outside
-	e.goal = target
-	if outside:
-		_settle(e, pit)
-	else:
-		_fighter.cooldown = maxi(0, _fighter.cooldown - 1)
-	if not map.clear_line(e.pos, target):
-		return mind.walk_to(target, map)
-	return EnemyMotor.arrive(e, target, e.arch.speed_mps, 0.03)
 
 
 func may_fire(mind: SquadMind, tick: int) -> bool:
@@ -73,51 +80,67 @@ func may_fire(mind: SquadMind, tick: int) -> bool:
 static func pick(
 	e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap, radius_m: float
 ) -> FoeSigPeekSite:
-	var boxes: Array[Rect2] = []
-	for box: Rect2 in map.boxes_near(e.pos, radius_m):
-		if pit.bounds.has_point(EnemySenses.cover_spot(box, pit.rivet_pos, e.radius())):
-			boxes.append(box)
 	var claims: Array[Vector2] = pit.claims(e)
-	while not boxes.is_empty():
-		var hide: Vector2 = EnemySenses.best_cover(e, pit.rivet_pos, boxes, claims)
-		if not hide.is_finite():
-			break
-		for box: Rect2 in boxes:
-			if EnemySenses.cover_spot(box, pit.rivet_pos, e.radius()) != hide:
-				continue
-			var site: FoeSigPeekSite = FoeSigPeekSite.new(box, hide)
-			for point: Vector2 in site.sides(
-				e.id, e.radius() + e.arch.sig.peek_out_m, pit.rivet_pos
-			):
-				if not pit.bounds.has_point(point):
-					continue
-				if (
-					point.distance_to(pit.rivet_pos) <= _site_range(e)
-					and map.sight_line(point, pit.rivet_pos)
-				):
-					site.peek_spot = point
-					break
-			if site.peek_spot.is_finite():
-				return site
-			boxes.erase(box)
-			break
-	return null
+	var best: FoeSigPeekSite
+	var nearest: float = INF
+	for box: Rect2 in map.boxes_near(e.pos, radius_m):
+		var hide: Vector2 = EnemySenses.cover_spot(box, pit.rivet_pos, e.radius())
+		var site: FoeSigPeekSite = FoeSigPeekSite.new(box, hide)
+		if not _choose(site, e, pit, map, claims):
+			continue
+		var distance: float = e.pos.distance_squared_to(site.hide_spot)
+		if distance < nearest:
+			best = site
+			nearest = distance
+	return best
 
 
-static func _site_range(e: EnemyAgent) -> float:
-	return maxf(e.arch.attack_m, e.arch.weapon.reach_m)
+static func _choose(
+	site: FoeSigPeekSite, e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap, claims: Array[Vector2]
+) -> bool:
+	var points: PackedVector2Array
+	var holds: bool = e.arch.sig.peek_out_m == 0.0
+	if holds:
+		points = site.hold_spots(e.id, e.radius(), EnemySenses.COVER_GAP_M, pit.rivet_pos)
+	else:
+		if not pit.bounds.has_point(site.hide_spot) or _claimed(site.hide_spot, claims):
+			return false
+		if not EnemySenses.covers(site.hide_spot, pit.rivet_pos, site.cover_box, []):
+			return false
+		points = site.sides(e.id, e.radius() + e.arch.sig.peek_out_m, pit.rivet_pos)
+	for point: Vector2 in points:
+		if not pit.bounds.has_point(point) or (holds and _claimed(point, claims)):
+			continue
+		if _has_lane(point, e, pit, map):
+			site.peek_spot = point
+			if holds:
+				site.hide_spot = point
+			return true
+	return false
+
+
+static func _has_lane(point: Vector2, e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> bool:
+	var reach: float = maxf(e.arch.attack_m, e.arch.weapon.reach_m)
+	return point.distance_to(pit.rivet_pos) <= reach and map.sight_line(point, pit.rivet_pos)
+
+
+static func _claimed(point: Vector2, claims: Array[Vector2]) -> bool:
+	for claim: Vector2 in claims:
+		if point.distance_to(claim) < 1.0:
+			return true
+	return false
 
 
 func _keeps(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> bool:
 	for claim: Vector2 in pit.claims(e):
 		if _site.hide_spot.distance_to(claim) < 1.0:
 			return false
-	return (
-		EnemySenses.covers(_site.hide_spot, pit.rivet_pos, _site.cover_box, [])
-		and not map.sight_line(_site.hide_spot, pit.rivet_pos)
-		and _site.peek_spot.distance_to(pit.rivet_pos) <= _site_range(e)
-		and map.sight_line(_site.peek_spot, pit.rivet_pos)
-	)
+	if e.arch.sig.peek_out_m > 0.0:
+		if not EnemySenses.covers(_site.hide_spot, pit.rivet_pos, _site.cover_box, []):
+			return false
+		if map.sight_line(_site.hide_spot, pit.rivet_pos):
+			return false
+	return _has_lane(_site.peek_spot, e, pit, map)
 
 
 func _wait_in_cover(e: EnemyAgent, pit: EnemyPit) -> void:
@@ -137,7 +160,8 @@ func _burst_finished(mind: SquadMind) -> bool:
 
 
 func _settle(e: EnemyAgent, pit: EnemyPit) -> void:
-	_gait.peek_tick = pit.tick
+	if _peek_since >= 0 or e.pos.distance_to(_site.peek_spot) <= FIRE_SPOT_M:
+		_gait.peek_tick = pit.tick
 	if not e.sees or e.pos.distance_to(_site.peek_spot) > FIRE_SPOT_M:
 		_fire_from = -1
 	elif _fire_from < 0:

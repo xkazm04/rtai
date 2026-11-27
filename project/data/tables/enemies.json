@@ -29,7 +29,7 @@
       "signature": {
         "hide_s": 0.6,
         "kind": "peek",
-        "peek_out_m": 0.9
+        "peek_out_m": 0
       },
       "speed_mps": 3.2,
       "stagger_s": 0.45,

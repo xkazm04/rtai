@@ -32,3 +32,14 @@ func sides(id: int, clearance: float, rivet: Vector2) -> PackedVector2Array:
 		@warning_ignore("return_value_discarded")
 		points.append(corner + center.direction_to(corner) * clearance)
 	return points
+
+
+## The held spot is tucked along a side face, one body radius behind the Rivet-facing edge.
+func hold_spots(id: int, radius: float, cover_gap: float, rivet: Vector2) -> PackedVector2Array:
+	var points: PackedVector2Array = sides(id, 0.0, rivet)
+	var face: Vector2 = (points[0] + points[1]) * 0.5
+	var inset: Vector2 = (cover_box.get_center() - face).limit_length(radius)
+	for i: int in points.size():
+		var outward: Vector2 = face.direction_to(points[i])
+		points[i] += inset + outward * (radius + cover_gap)
+	return points
