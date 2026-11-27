@@ -181,7 +181,7 @@ func state_family(h: Fighter) -> StringName:
 	var e: FighterFx = _arena.areas.effect(h)
 	if e == null:
 		return &""
-	if e.stun_ticks > 0:
+	if e.stun_ticks > 0 and not _arena.areas.shove.holding_wound(h, e, _arena.tick):
 		return &"stun"
 	if e.burn_ticks > 0:
 		return &"burn"

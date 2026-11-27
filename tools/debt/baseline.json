@@ -274,11 +274,11 @@
         "project/dev/cast": 4195,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/fight_n33": 876,
+        "project/dev/fight_n33": 513,
         "project/dev/foes_n31": 1234,
         "project/dev/foes_n32": 217,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2638,
+        "project/dev/gauntlet": 2605,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1766,
@@ -313,7 +313,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 48674
+      "total": 48278
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -483,7 +483,6 @@
         "project/features/combat/weapons/art/weapon_fx_ray.gd": 1,
         "project/features/combat/weapons/art/weapon_fx_shell.gd": 2,
         "project/features/combat/weapons/art/weapon_fx_trail.gd": 1,
-        "project/features/combat/weapons/fight_shove.gd": 1,
         "project/features/combat/weapons/gunplay_hook.gd": 3,
         "project/features/player/arena_arsenal.gd": 1,
         "project/features/player/melee_hit.gd": 1,
@@ -501,7 +500,7 @@
         "project/tests/run_scenarios.gd": 1,
         "project/tests/unit/test_launch_args.gd": 1
       },
-      "total": 174
+      "total": 173
     },
     "files_near_cap": {
       "accepted": [
@@ -648,7 +647,7 @@
         "project/dev/cast/cast_size_beside.gd": 204,
         "project/dev/enemy_ai/enemy_rig_fight.gd": 243,
         "project/dev/foes_n31/waiting_tally.gd": 203,
-        "project/dev/gauntlet/gauntlet.gd": 226,
+        "project/dev/gauntlet/gauntlet.gd": 213,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,

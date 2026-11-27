@@ -82,6 +82,16 @@ func _on_struck(victim: Fighter, dir: Vector2, lethal: bool, weapon: StringName)
 	hits += 1
 	kills += 1 if lethal else 0
 	hold = maxi(hold, feel.land(victim.id, hit_class, dir, lethal, _arena.tick))
+	if (
+		not lethal
+		and knock_mps < FightAreas.KNOCKDOWN_MPS
+		and _arena.areas != null
+		and (
+			_arena.areas.shove.moving(victim.id)
+			or (FightShove.on and feel.shove["enabled"] and FightShove.mass_scale(victim) == 0.0)
+		)
+	):
+		return  # FightAreas already owns this living fighter's recoil.
 	var push: Vector2 = dir.normalized() * knock_mps * feel.knock_scale(hit_class)
 	if push != Vector2.ZERO:
 		_knock[victim] = _knock.get(victim, Vector2.ZERO) + push

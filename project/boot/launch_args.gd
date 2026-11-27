@@ -148,6 +148,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--foe-cover",  # n32 foes: =sticky a token-less cop keeps its cover spot; =legacy re-picks
 	"--foe-shooters",  # n32 foes: <share>[:<min>] squad shooter cap over the fire preset
 	"--foe-gun-damage",  # n32 foes: <pistol>:<rifle> own-gun damage over the fire preset
+	"--hit-shove",  # off restores the original living gun-hit reaction
 ]
 var _values: Dictionary[String, String] = {}
 var _unknown: Array[String] = []

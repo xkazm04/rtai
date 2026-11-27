@@ -6,6 +6,9 @@ extends RefCounted
 ## arena, the city block and the quest share one model. Every hp change goes through
 ## CombatArena.damage(). Deterministic: ticks, no RNG. Lane gunplay.
 
+## Actual panic displacement, separate from recoil on the same burning tick.
+signal panicked(victim: Fighter, travel: Vector2)
+
 ## Knockback at or above this speed knocks a human down (rocket blasts).
 const KNOCKDOWN_MPS: float = 4.0
 const DOWN_TICKS: int = 54
@@ -30,6 +33,7 @@ const BLAST_KILL_M: float = 6.0
 ## Table hp points -> Fighter hp (a human is 1; GunHand.hp_scale).
 var hp_scale: float = 0.01
 var fx: Dictionary[int, FighterFx] = {}
+var shove: FightShove = FightShove.new()
 ## Fire on the ground: x, y = centre, z = radius, w = Fighter hp per second.
 var patches: Array[Vector4] = []
 var patch_ticks: Array[int] = []
@@ -79,8 +83,12 @@ func step(arena: CombatArena) -> void:
 	_step_patches(arena)
 	for h: Fighter in arena.hostiles:
 		var e: FighterFx = fx.get(h.id, null)
-		if e == null or not h.alive():
+		if e == null:
 			continue
+		if not h.alive():
+			shove.forget(h.id)
+			continue
+		shove.step(h)
 		e.tick_timers()
 		if e.burn_ticks > 0:
 			e.burn_ticks -= 1
@@ -99,7 +107,9 @@ func holds(arena: CombatArena, h: Fighter) -> bool:
 		var run: Vector2 = e.flee.rotated(weave)
 		h.facing = run
 		e.flee = e.flee.rotated(PANIC_TURN_RAD if h.id % 2 == 0 else -PANIC_TURN_RAD)
+		var start: Vector2 = h.pos
 		h.pos += run * float(arena.tuning.human["walk_mps"]) * PANIC_SPEED_X * SimClock.TICK_DT
+		panicked.emit(h, h.pos - start)
 	return true
 
 
@@ -127,11 +137,13 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_32(patch_ticks[i])
 	out.put_32(knockdowns)
 	out.put_32(chain_hits)
+	shove.write_state(out)
 
 
 func _strike(arena: CombatArena, s: Shot, f: Fighter, amount: float, dir: Vector2) -> void:
 	var w: WeaponSpec = s.spec
 	var e: FighterFx = _fx(f)
+	var first_burn: bool = e.burn_ticks == 0
 	if w.dot_ticks > 0:
 		ignitions += 1 if e.burn_ticks == 0 else 0
 		e.burn_ticks = maxi(e.burn_ticks, w.dot_ticks)
@@ -139,13 +151,17 @@ func _strike(arena: CombatArena, s: Shot, f: Fighter, amount: float, dir: Vector
 		e.burn_by = s.shooter_id
 		e.flee = dir if dir != Vector2.ZERO else f.facing
 	if w.stun_ticks > 0:
+		e.hold_look_until = -1
 		e.stun_ticks = maxi(e.stun_ticks, w.stun_ticks)
 	if w.knockback_mps >= KNOCKDOWN_MPS:
 		knockdowns += 1 if e.down_ticks == 0 else 0
 		e.down_ticks = DOWN_TICKS
 	arena.hit_dir = dir
 	arena.hit_at = f.pos - dir * f.radius_m
+	var before: float = f.hp
 	arena.damage(f, amount, s.shooter_id, w.id, kind_of(w))
+	if f.alive() and f.hp < before:
+		shove.land(arena, f, w, dir, first_burn)
 	arena.struck.emit(f, dir, not f.alive(), w.id)
 
 

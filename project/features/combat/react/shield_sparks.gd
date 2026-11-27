@@ -20,25 +20,62 @@ const THUG_HIT: String = "thug_hit"
 const SAW: StringName = &"chainsaw"
 
 static var _through: Dictionary[StringName, bool] = {}
+static var _guns: WeaponTable
 
 ## Sprays thrown: [robot hits, slab bites].
 var thrown: PackedInt32Array = [0, 0]
 var _arena: CombatArena = null
 var _blood_of: Callable = Callable()
 var _gate: MeleeWound = MeleeWound.new()
+## A damaging round reached this body. Its shield pose must not add a second, metal spray.
+var _gun_bodies: Dictionary[int, bool] = {}
+var _gun_tick: int = -1
 
 
 ## Connects `link`'s blocks to the sparks; `blood_of`: Callable() -> CombatBlood (null = none yet).
 static func wire(link: ReactLink, arena: CombatArena, blood_of: Callable) -> void:
+	var impacts: ShieldSparks = melee(arena, blood_of)
+	@warning_ignore("return_value_discarded")
+	arena.wounded.connect(impacts._round)
 	var spark: Callable = func(victim: int, dir: Vector2) -> void:
+		if impacts._gun_tick == arena.tick and impacts._gun_bodies.has(victim):
+			return
 		var blood: CombatBlood = blood_of.call()
 		var at: Vector2 = face_of(arena, victim, dir)
 		if blood != null and at != Vector2.INF:
 			throw(blood, at, dir)
 	@warning_ignore("return_value_discarded")
 	link.blocked.connect(spark)
-	@warning_ignore("return_value_discarded")
-	melee(arena, blood_of)
+
+
+## Observe confirmed gun contacts, including cones and picked-up guns without a GunHand.
+## Share the tracked bullet flick's gate so an impact can only emit one material.
+func _round(victim: Fighter, weapon: StringName) -> void:
+	if not FightShove.on or victim == _arena.rivet or weapon == &"burn":
+		return
+	if _guns == null:
+		_guns = WeaponTable.shipped()
+	if weapon != &"assault-rifle" and not _guns.weapons.has(weapon):
+		return
+	if not FightShove.tuning().shove["enabled"]:
+		return
+	var blood: CombatBlood = _blood_of.call()
+	if blood == null or not blood.bleeds():
+		return
+	if _gun_tick != _arena.tick:
+		_gun_bodies.clear()
+		_gun_tick = _arena.tick
+	_gun_bodies[victim.id] = true
+	if not GunFxWound.admit(victim.id, _arena.tick, GunFxWound.GAP_TICKS):
+		return
+	var metal: bool = victim.machine or blood.victims.robot_ids.has(victim.id)
+	var fx: BloodFx = blood.oil if metal else blood.blood
+	if fx != null:
+		fx.splash(
+			_arena.hit_at * SimConst.PX_PER_M,
+			_arena.hit_dir,
+			THUG_HIT if metal else GunFxWound.KIND
+		)
 
 
 ## Rivet's melee sprays (robot hits, through-the-slab bites) on `arena`'s hits.
