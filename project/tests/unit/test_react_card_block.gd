@@ -75,12 +75,16 @@ func test_rear_and_side_rounds_keep_the_body_flick() -> void:
 	assert_gt(_blood.blood.drops, 0)
 
 
-func test_promotion_returns_the_shield_test_to_the_full_rig() -> void:
+func _promote() -> void:
 	var events: EventBus = autofree(EventBus.new())
 	var data: DataStore = autofree(DataStore.new())
 	_rigs.setup(World.build_context(events, data, 9))
 	_rigs.step_ticks(1)
 	_cards._process(0.0)
+
+
+func test_promotion_returns_the_shield_test_to_the_full_rig() -> void:
+	_promote()
 	assert_false(_cards.card_for(_cop.id).is_visible_in_tree())
 	assert_true(_link.shield_test(_cop, Vector2.DOWN))
 	assert_false(_link.shield_test(_cop, Vector2.UP))
@@ -88,8 +92,22 @@ func test_promotion_returns_the_shield_test_to_the_full_rig() -> void:
 	_shoot(Vector2.DOWN)
 	assert_signal_emit_count(_link, "blocked", 1)
 	assert_eq(_link.wounds, 1, "the full rig played the wound")
+	assert_gt(_blood.oil.drops, 0)
+	assert_eq(_blood.blood.drops, 0)
+	assert_false(GunFxWound.admit(_cop.id, _arena.tick, GunFxWound.GAP_TICKS))
 	_cop.hp = 0.0
 	assert_false(_link.shield_test(_cop, Vector2.DOWN))
+
+
+func test_full_rig_side_and_rear_each_throw_only_blood() -> void:
+	_promote()
+	for dir: Vector2 in [Vector2.RIGHT, Vector2.UP]:
+		var before: int = _blood.blood.drops
+		_arena.tick += GunFxWound.GAP_TICKS
+		_shoot(dir)
+		assert_gt(_blood.blood.drops, before)
+		assert_eq(_blood.oil.drops, 0)
+	assert_signal_not_emitted(_link, "blocked")
 
 
 func test_only_a_visible_riot_card_blocks_a_surviving_round() -> void:

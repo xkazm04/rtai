@@ -37,7 +37,7 @@ static func wire(link: ReactLink, arena: CombatArena, blood_of: Callable) -> voi
 	var impacts: ShieldSparks = melee(arena, blood_of)
 	var card: RiotCardShield = link.card_shield
 	@warning_ignore("return_value_discarded")
-	arena.wounded.connect(impacts._round.bind(card))
+	arena.wounded.connect(impacts._round.bind(link))
 	var spark: Callable = func(victim: int, dir: Vector2) -> void:
 		if impacts._gun_tick == arena.tick and impacts._gun_bodies.has(victim):
 			return
@@ -51,13 +51,17 @@ static func wire(link: ReactLink, arena: CombatArena, blood_of: Callable) -> voi
 
 ## Observe confirmed gun contacts, including cones and picked-up guns without a GunHand.
 ## Share the tracked bullet flick's gate so an impact can only emit one material.
-func _round(victim: Fighter, weapon: StringName, card: RiotCardShield) -> void:
+func _round(victim: Fighter, weapon: StringName, link: ReactLink) -> void:
 	if victim == _arena.rivet or weapon == &"burn":
 		return
 	if _guns == null:
 		_guns = WeaponTable.shipped()
-	if card.blocks(victim, _arena.hit_dir, weapon, _guns):
-		# The following struck emits the slab spray. Also claim the tracked bullet's body flick.
+	var dir: Vector2 = _arena.hit_dir
+	if (
+		link.card_shield.blocks(victim, dir, weapon, _guns)
+		or (RiotCardShield.is_round(weapon, _guns) and link.shield_test(victim, dir))
+	):
+		# The card or full rig emits blocked. Reserve the tracked bullet's flick for its slab.
 		@warning_ignore_start("return_value_discarded")
 		_gun_bodies.erase(victim.id)
 		GunFxWound.admit(victim.id, _arena.tick, GunFxWound.GAP_TICKS)
