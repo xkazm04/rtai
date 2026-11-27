@@ -1,7 +1,7 @@
-# n32 melee: REPORT (session 5; gate line filled when it ends)
+# n32 melee: REPORT (session 5)
 
 Lane `melee`, branch `n32-melee`, worktree `C:\Users\kazda\kiro\gtai-wt\n23-street`, cut from `main` `71ef7a745`.
-Gate: (pending, melee slot).
+Gate: PASS on `041b7551d` (see Gate).
 
 ## What works
 
@@ -52,7 +52,10 @@ Gate: (pending, melee slot).
 - What a player feels: nothing yet. The katana still looks a third longer to the right than down-right.
 
 ## Gate
-PENDING (started 06:03 in the melee slot, `build/n32/gate_final.out`).
+`node tools/gate/run.mjs --rev=HEAD` on `041b7551d` (06:03-06:29, melee slot, no reels): `gate: PASS;
+build/gate/041b7551d002/gate.json` - lint 19 checks over 2433 files, unit 4620 passed / 0 failed / 2 skipped, scenarios 68,
+parity bit for bit over 1200 steps (planted mutation caught at step 629), selftest pass, export-audit 1030 loaded / 0 failed.
+Later commits are REPORT/JOURNAL only (inert).
 
 ## What does not
 - `--plasma-wide` is OFF by default: the wide sweep (draw and hit) is only seen with the flag. In play at 32 px/m the

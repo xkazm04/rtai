@@ -139,3 +139,11 @@ NEXT (session 5, from ~05:23; commit the last new work by 06:00, final gate star
 - 05:52 DECISION item 3 stops at the before numbers and the cause tonight: a fix after 06:00 breaks the last-commit rule, and the lever is a look change that needs its own LOOK and play take. Next steps carry the lever.
 - 05:52 Ground's gate started 05:43 -> melee slot 06:03. All lane code committed (HEAD d1ae69efb + this journal/REPORT commit, inert).
 - 05:52 Final gate armed detached (Start-Process bash pid 35392, waits to 06:03 = melee slot): `build/n32/gate.sh` -> `build/n32/gate_final.out`, `node tools/gate/run.mjs --rev=HEAD` at 1cbaced84 (code d1ae69efb).
+- 06:29 MILESTONE final gate PASS on 041b7551d (06:03-06:29): `build/gate/041b7551d002/gate.json`; lint 19, unit 4620/0/2, scenarios 68, parity bit for bit (mutation caught at 629), selftest, export-audit 1030/0.
+- 06:31 No new work after the gate: a mutate needs a temp worktree (~18 min to add on this machine) and would end past the 06:44 stop. My gate snapshot `AppData\Local\Temp\gtai-gate-041b7551d002` is left for the Director's post-merge Temp cleanup.
+
+NEXT (REPORT phase, 07:30 freeze / 07:40 report):
+1. REPORT.md is filled (gate PASS line, items 1-3, calls, ledger); cites 14/14 ok. Re-run `node tools/evidence/cites.mjs REPORT.md` after any edit; commit REPORT + JOURNAL only (inert).
+2. Films are allowed until 07:30: a 64 px/m clip of the plasma fan in play (the masters have the 32 px/m take + a 2x crop + the 64 px/m lab still) and the mutate owed (`shot_draw.gd` with --tests=test_enemy_round_look,test_shot_draw_look,test_shot_draw_plan --max=15; `melee_smear_view.gd` --lines of 82a54255e --tests=test_melee_smear_plasma,test_melee_smear_span --max=10), only if the lane Godot is free and a temp worktree adds in time; quote scores in REPORT "What does not".
+3. No product change after 06:00. No builder running.
+- 06:31 Session 5 ends. No builder running, no Godot of mine running, lane lock free.
