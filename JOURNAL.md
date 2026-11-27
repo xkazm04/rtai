@@ -41,3 +41,7 @@ NEXT (session 2, start at once, two builders at a time, lane Godot lock build/n3
 - 01:11 BUILDER 02-kerfjump final: 768a36868 tests for the survivors (8/8); mutate not re-run after the pin. Left Temp gtai-mutate-612737eb (rm failed) - clean it at the merge, it is ours.
 - 01:12 CHECK running myself under the lane lock: run_unit --select=<test_map of signature_kills.json + kerf_sight_line + kerf_lock_jump> -> build/n32/unit-changed.log.
 - 01:12 CHECK green: 42 test files mapped from signature_kills.json + kerf_sight_line.gd + kerf_lock_jump.gd -> `unit-tests: 210 passed, 0 failed, 0 skipped` (56.6 s). OPEN item 0 of NEXT is closed.
+- 01:14 Other lanes: no `NEED ghost`. Temp gtai-mutate-612737eb already gone. No builder running. No Godot of ours running (lock free).
+- 01:14 Not started this session (rule: no new builder in the last 30 min): 03 Dent path, 04 item-1 films, 05 Tonnage 7 m, 06 Kerf relock take. Items 1 and 2 have their sim/view change and tables but NO play take yet - neither is done by the run's bar until 04 and 06 land.
+- IMAGES 0/25
+NEXT (session 2): launch 04 (item 1 films; add Tonnage wave clip since 133 of 136 kills changed) and 03 (Dent path) at once; then 06, then 05; item-1 frame cost still unmeasured. Gate slot ground +30 min, by 06:15.
