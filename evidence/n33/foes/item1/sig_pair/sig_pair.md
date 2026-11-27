@@ -1,4 +1,4 @@
-- [2026-11-27] DECISION foes n33 SWAT pair, round 2. Keep the pair opt-in. 3 of five bars passed. Seeds 1–4 recorded 849 → 890 pair moments (1.05×). Across ten seeds, flank reached 17.38% and close + back reached 44.57%. SWAT damage changed +5.54% against none. Early bot damage averaged 64.98 HP.
+- [2026-11-27] DECISION foes n33 SWAT pair, round 2. Keep the pair opt-in. Three of five bars passed. Seeds 1–4 recorded 849 → 890 pair moments (1.05×). Across ten seeds, flank reached 17.38% and close + back reached 44.57%. SWAT damage changed +5.54% against none. Early bot damage averaged 64.98 HP.
 
 - [2026-11-27] DECISION foes n33 swat pair: keep the pair opt-in. Flank rose from 0.49% to 17.03% (goal ≥20%), and close + back fell from 82.80% to 55.35% (goal ≤50%). Hold + fire + cover reached 26.10%, releases reached 0.617/s, damage rose 4.1%, and median life fell 5.2%. Waves 1–4 damage rose 1.25 HP per seed (sample SD 12.26), inside the +15% guard rail.
 
@@ -108,3 +108,13 @@ node evidence/n33/foes/item1/sig_pair/measure_moments.mjs --rev=bf08b196f1df3db0
 node evidence/n33/foes/item1/sig_pair/measure_moments.mjs --rev=cec0cc57102842da30705220a37b85d2a5b60126 --seeds=4 --waves=10 --game-flag=--foe-sig=swat --out=evidence/n33/foes/item1/sig_pair/moments2
 node tools/gauntlet/kinds.mjs --out=evidence/n33/foes/item1/sig_pair/on2 --seeds=10 --waves=10 --game-flag=--foe-sig=swat --tracks-seeds=3,4,7,8,9,10
 ```
+
+### Round 2 take and verification
+
+Zero of the 66 waves reached by both arms spawned at least three SWAT and at most three other enemies. Seed 7, wave 3 was the closest composition, tied with seed 8, wave 4 at five SWAT and seven others. Seed 7 repeats the director's original scene. Both arms spawned at tick 2254, one second into the recording.
+
+At 2.12 s on the right, a helmeted rifleman runs out from the parked cars while another fires down the lane stripe. The left-side riflemen stay bunched. The movement is easier to see than in the first take. A full crossing around Rivet is hard to pick out in these four frames. The comparison uses the decoded side-by-side frames at 1.85, 2.12, 4.43 and 5.02 s. [Four matched frames](take2_frames.jpg) · [Take settings and stream metadata](take2.json)
+
+The index in the masters folder now points to `sig_pair_swat2_side.mp4`. The stock play-take scout, capture and encoder used a shared revision snapshot under this worktree's `build/`. The index update followed frame review. ffprobe verified all three masters at 1920×1080, 60 fps, 20.000 s and 1,200 frames each.
+
+The final focused GUT run passed all 31 tests across the pair, signature, gait and own-gun suites. Both gameplay commit hooks passed all 18 applicable lint checks.
