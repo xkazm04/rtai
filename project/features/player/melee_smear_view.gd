@@ -25,6 +25,7 @@ const CORE_IN: float = 0.45
 const CORE_OUT: float = 0.92
 const STEEL: Color = Color(0.93, 0.91, 0.86, 0.55)
 const HOT: Color = Color(1.0, 0.96, 0.78, 0.7)
+const PLASMA_AMBER: Color = Color(1.0, 0.8, 0.22, 0.8)
 ## d8-weapons: under a tilted view (`bold`) the cut sits at hand height over Rivet's legs and the
 ## cop's body, not on the bare floor; the iteration-4 fan printed there as a faint grey wedge at
 ## 48 px/m, so it is drawn as a crescent (_crescent). Straight down (`top`) bold is false.
@@ -92,7 +93,7 @@ func fade() -> float:
 ## The weapon's smear colour by melee id (the plasma blade hot cream, the baton's spark).
 static func tint_of(weapon: StringName) -> Color:
 	if weapon == &"plasma_sword":
-		return HOT
+		return PLASMA_AMBER if MeleeHit.plasma_wide else HOT  # n32 02e: the blade's own amber
 	if weapon == &"electro_baton":
 		return SPARK
 	return STEEL

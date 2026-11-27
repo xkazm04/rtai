@@ -95,8 +95,8 @@ func _process(_delta: float) -> void:
 	var hand: Sprite2D = rig.sides[rig.plan.gun_arm].hand
 	var local: Vector2 = hand.texture.get_size() * Vector2(GRIP_U, 0.5) + hand.offset
 	_sprite.global_position = hand.global_transform * local
-	_sprite.global_rotation = _held_angle(rig, hand)
-	RivetFramesGrip.place(rig, _sprite, _place_long)
+	_sprite.global_rotation = RivetSwipe.held_line(rig, _held_angle(rig, hand))  # n32 02e
+	RivetSwipe.place_held(rig, _sprite, _place_long)  # n32 02e: the plasma cut's own carry
 	_pose_melee(rig)
 	_feed_smear(rig)
 	_sprite.visible = rig.grip != RigGrip.Kind.THROWN or rig.reload_k < 0.0 or rig.reload_k >= 1.0
@@ -145,8 +145,7 @@ func _place_long(rig: CutRig) -> void:
 ## The blade's angle off the aim line during a strike (MeleeSwing: anticipation, the cut,
 ## the follow-through; combat-notes); the combo's hits alternate the side.
 func _sweep(clips: RigClips) -> float:
-	var side: float = 1.0 if pilot.melee.combo.last_index % 2 == 1 else -1.0
-	return MeleeSwing.angle(clips.strike_t, clips.strike_ph, side, _sweep_arc)
+	return RivetSwipe.held_sweep(pilot, clips, _sweep_arc)  # n32 02e: the plasma's sweep style
 
 
 ## A melee weapon's pose this frame: the chainsaw's bite, a strike's swing, the idle judder.
