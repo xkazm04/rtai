@@ -32,9 +32,9 @@
   "sim_contact": 6,
   "follow_lunge": 0,
   "cut_cell_ticks": 3,
-  "recovery": 26,
+  "recovery": 18,
   "longest_recovery_hold": 8,
-  "rest": 31,
+  "rest": 23,
   "cells": [
    [
     0,
@@ -58,11 +58,6 @@
    ],
    [
     23,
-    "eq",
-    7
-   ],
-   [
-    31,
     "eq",
     2
    ]
