@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { moverSummary, span, summarize, table, weaponRow } from './blade_volume_lib.mjs';
+import { moverSummary, parseFacings, span, summarize, table, weaponRow } from './blade_volume_lib.mjs';
 
 const cell = (drawn, hit, drawn_ks = []) => ({ kind: 'ring', drawn, hit, drawn_ks });
 const result = {
@@ -34,4 +34,11 @@ test('table prints one row per weapon with windows', () => {
   const md = table(summarize([result], { label: 'before' }));
   assert.match(md, /\| katana \(katana\) \| 2 \| 1 \| 1 \| 1 \| 9 \| 7\.\.10 \| 1\.\.12 \| 8\.\.11 \| 1 \/ 2 \/ 1 \|/);
   assert.equal(md.trim().split('\n').length, 3);
+});
+
+test('parseFacings: empty keeps the probe default, a list is normalised, junk throws', () => {
+  assert.equal(parseFacings(''), '');
+  assert.equal(parseFacings('0, 45,315'), '0,45,315');
+  assert.throws(() => parseFacings('0,x'));
+  assert.throws(() => parseFacings('0,,90'));
 });

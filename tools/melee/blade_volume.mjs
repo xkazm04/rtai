@@ -1,7 +1,7 @@
 // n31 melee: "the blade passes through and nothing happens", measured.
 // Usage: node tools/melee/blade_volume.mjs [--label=before] [--weapons=hands,katana,...] [--tree=<checkout>]
 //          [--hits=<dir of 01a hit results>] [--no-render] [--out=<dir>] [--game-flags=--melee-sweep,...]
-//          [--raw=<label of build/n31/01d/raw>] [--body-cut=off]   (01e: Rivet's body cut by radius + head column)
+//          [--facings=0,45,90,135,180,225,270,315 (default 0,90,315)] [--raw=<label of build/n31/01d/raw>] [--body-cut=off]   (01e: Rivet's body cut by radius + head column)
 //        node tools/melee/blade_volume.mjs --model [--label=x]   (01a's node-read drawn side, headless)
 //        node tools/melee/blade_volume.mjs --overlay=<weapon>    (01a's model overlay, one GPU frame)
 // Default (01c): the DRAWN side from rendered pixels. One windowed d3d12 Godot run per weapon in
@@ -18,7 +18,7 @@ import { hurtRadius } from './blade_volume_body.mjs';
 import { judge } from './blade_volume_pixels.mjs';
 import { plot } from './blade_volume_plot.mjs';
 import { overlay, read, render } from './blade_volume_run.mjs';
-import { pixelTable, span } from './blade_volume_lib.mjs';
+import { parseFacings, pixelTable, span } from './blade_volume_lib.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const ALL = ['hands', 'chainsaw', 'electro_baton', 'katana', 'plasma_sword'];
@@ -80,6 +80,7 @@ async function main() {
   const weapons = arg('weapons', ALL.join(',')).split(',');
   const vol = join(ROOT, 'evidence/n31-melee/01-volumes');
   const out = resolve(arg('out', join(vol, label)));
+  const facings = parseFacings(arg('facings', ''));
   const extra = arg('game-flags', '') ? arg('game-flags', '').split(',') : [];
   mkdirSync(out, { recursive: true });
   const head = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: tree, encoding: 'utf8' }).trim();
@@ -87,7 +88,7 @@ async function main() {
   const rows = [], ticks = {};
   for (const w of weapons) {
     const scratch = join(ROOT, 'build/n31/01d/raw', arg('raw', label), w);
-    if (!process.argv.includes('--no-render')) await locked(() => render(w, tree, scratch, extra));
+    if (!process.argv.includes('--no-render')) await locked(() => render(w, tree, scratch, extra, facings));
     const hit = JSON.parse(readFileSync(join(hitsDir, `${w}.json`), 'utf8'));
     const px = clip(read(scratch, radiusM), span([...hit.shown_ks, ...hit.pixel_ks]));
     const f0 = px.facings['0'];

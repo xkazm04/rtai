@@ -14,10 +14,10 @@ const SCENE = 'res://dev/melee_n31/blade_pixels.tscn';
 const BASE = ['--enemy-brain=squad', '--silent', '--seed=20261109', '--cam-lock=5,-38'];
 
 /** One windowed Godot run for `weapon` in `tree` (a checkout with blade_pixels.*); raw crops land in `scratch`. */
-export async function render(weapon, tree, scratch, extra = []) {
+export async function render(weapon, tree, scratch, extra = [], facings = "") {
   rmSync(scratch, { recursive: true, force: true });
   mkdirSync(scratch, { recursive: true });
-  const env = { ...process.env, GTAI_BLADE_WEAPON: weapon, GTAI_BLADE_OUT: scratch };
+  const env = { ...process.env, GTAI_BLADE_WEAPON: weapon, GTAI_BLADE_OUT: scratch, GTAI_BLADE_FACINGS: facings };
   const args = ['--rendering-driver', 'd3d12', '--position', '0,1440', '--resolution', '1920x1080', '--fixed-fps', '60',
     SCENE, '--', ...BASE, '--ppm=64', '--clean', ...extra];
   const r = await runGodot(args, { name: 'blade-pixels', cwd: tree, headless: false, env, timeoutMs: 300000,

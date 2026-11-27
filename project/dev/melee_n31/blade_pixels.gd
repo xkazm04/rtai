@@ -1,22 +1,19 @@
 extends ArenaGame
-## n31 melee 01c/01d: the DRAWN swing from rendered pixels (arena, --ppm 64, tilt 70, no other body)
-## for tools/melee/blade_volume.mjs. Per facing (0, 90, 315) RGB8 crops: `<f>_bg` (Rivet hidden),
-## `<f>_idle`, each tick k (0 = press) twice, sim held: `<f>_k<k>` and `_nw` (held view hidden:
-## weapon, swipe, smear) + frames.json. Env GTAI_BLADE_WEAPON, GTAI_BLADE_OUT. d3d12, dev only.
+## n31 melee 01c/01d: the DRAWN swing from rendered pixels, for tools/melee/blade_volume.mjs
+## (arena, --ppm 64, tilt 70). Env GTAI_BLADE_WEAPON, _OUT, _FACINGS (default 0,90,315). Dev only.
 
 const FROM: Vector2 = Vector2(5, -38)
-const FACINGS: Array[float] = [0.0, 90.0, 315.0]
+const DEFAULT_FACINGS: Array[float] = [0.0, 90.0, 315.0]
 const WAIT: int = 12
-## The last tick of a swing kept (the chainsaw's strip stays drawn to k 48).
 const K_END: int = 56
 const WARM: int = 60
-## The crop around Rivet's ground point on screen: left/right, up, down (screen px).
 const HALF_W: int = 280
 const UP: int = 300
 const DOWN: int = 270
 
 var weapon: StringName = &"hands"
 var out_dir: String = ""
+var _facings: Array[float] = []
 var _fi: int = 0
 var _k: int = -WAIT - 1
 var _origin: Vector2 = Vector2.ZERO
@@ -37,6 +34,9 @@ func _ready() -> void:
 	session.live.viewport = null
 	weapon = StringName(OS.get_environment("GTAI_BLADE_WEAPON"))
 	out_dir = OS.get_environment("GTAI_BLADE_OUT")
+	_facings.assign(OS.get_environment("GTAI_BLADE_FACINGS").split_floats(",", false))
+	if _facings.is_empty():
+		_facings = DEFAULT_FACINGS.duplicate()
 	_meta = {"schema": "gtai.blade-pixels/1", "weapon": weapon, "facings": {}}
 	_meta["px_per_m"] = SimConst.PX_PER_M
 	@warning_ignore("return_value_discarded")
@@ -60,7 +60,7 @@ func _process(_delta: float) -> void:
 	if _k == -WAIT - 1:
 		_setup()
 	_k += 1
-	OpeningFilmPad.sticks(Vector2.ZERO, Vector2.from_angle(deg_to_rad(FACINGS[_fi])))
+	OpeningFilmPad.sticks(Vector2.ZERO, Vector2.from_angle(deg_to_rad(_facings[_fi])))
 	OpeningFilmPad.button(&"fire", 1.0 if _k == 0 else 0.0)
 	session.step()
 	_record()
@@ -98,7 +98,7 @@ func _setup() -> void:
 	session.stage.pit.standing.clear()
 	_origin = session.plan.base + FROM
 	arena.rivet.pos = _origin
-	arena.rivet.facing = Vector2.from_angle(deg_to_rad(FACINGS[_fi]))
+	arena.rivet.facing = Vector2.from_angle(deg_to_rad(_facings[_fi]))
 	_k = -WAIT
 	_cut = []
 	_land = []
@@ -135,7 +135,7 @@ func _capture() -> void:
 	var name: String = _name_of(_k)
 	if name == "":
 		return
-	var facing: String = str(int(FACINGS[_fi]))
+	var facing: String = str(int(_facings[_fi]))
 	var world_to_screen: Transform2D = (
 		_held.get_global_transform_with_canvas() * _held.get_global_transform().affine_inverse()
 	)
@@ -177,7 +177,7 @@ func _next(facing: String) -> void:
 	Log.info("blade_pixels", "%s facing %s cut %s land %s" % [weapon, facing, _cut, _land])
 	_fi += 1
 	_k = -WAIT - 1
-	if _fi < FACINGS.size():
+	if _fi < _facings.size():
 		return
 	set_process(false)
 	_write("frames.json", JSON.stringify(_meta, "\t").to_utf8_buffer())

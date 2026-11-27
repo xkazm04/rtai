@@ -64,3 +64,11 @@ export function pixelTable(summary) {
   const rows = summary.weapons.map((w) => `| ${w.weapon} (${w.weapon_id}) | ${w.drawn_no_hit} | ${w.drawn_no_hit_in_cut ?? '-'} | ${w.drawn_no_hit_after_test} | ${w.hit_not_drawn} | ${w.both} | ${w.hit_test_ks.join(', ')} | ${fmtSpan(w.cut_window)} | ${fmtSpan(w.drawn_window)} | ${fmtSpan(w.overlap_window)} | ${w.mover.hit} / ${w.mover.drawn} / ${w.mover.drawn_no_hit} |`);
   return [head, rule, ...rows].join('\n') + '\n';
 }
+
+/** `--facings=0,45,90` -> the env string for blade_pixels ("" = its default 0,90,315); throws on a non-number. */
+export function parseFacings(text) {
+  if (!text) return '';
+  const list = text.split(',').map((s) => s.trim());
+  if (list.some((s) => s === '' || !Number.isFinite(Number(s)))) throw Error(`--facings: not a list of degrees: ${text}`);
+  return list.map(Number).join(',');
+}
