@@ -59,9 +59,16 @@ static func attack_row(h: Fighter, arena: CombatArena) -> int:
 	var mind: SquadMind = arena.squad_ai.minds.get(h.id) if arena.squad_ai != null else null
 	if mind == null:
 		return FoeCastView.attack_row(h, arena)
-	return tell_row(
-		h.swing_left, mind.agent.arch.telegraph_ticks, arena.tick - mind.agent.shot_tick
-	)
+	var wind: int = mind.agent.arch.telegraph_ticks
+	return tell_row(h.swing_left, wind, strike_age(h, arena.tick, wind, mind.agent.shot_tick))
+
+
+## FoeAttacks.swing never writes shot_tick for a melee strike, so the strike lands on the tick
+## the wind-up that began at swing_tick runs out; a thug that never swung falls back to shot_tick.
+static func strike_age(h: Fighter, tick: int, telegraph_ticks: int, shot_tick: int) -> int:
+	if h.swing_left == 0 and h.swing_tick >= 0:
+		return tick - (h.swing_tick + telegraph_ticks)
+	return tick - shot_tick
 
 
 static func tell_row(swing_left: int, telegraph_ticks: int, shot_age: int) -> int:
