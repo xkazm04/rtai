@@ -10,6 +10,14 @@ Its base for "before" is `n33-fight` at `7234bea71` (old band): render it from a
 (`git -C C:/Users/kazda/kiro/gtai-wt/n23-street worktree add <Temp>/n33f-02f-base 7234bea71`, `tools/dev/wt_init.mjs`
 with `--donor=C:/Users/kazda/kiro/gtai-wt/n23-street`; remove it at the end).
 
+## Step 0 (new, after the first call failed on it)
+The branch predates the take tool you need. First, in `n33f-02c`: `git merge --no-edit n33-fight` (the lane head:
+01f take tool, 03i hit flash, 04a probe); a `tools/debt/baseline.json` conflict -> `node tools/debt/merge_baseline.mjs`
+then commit the merge (background, hook up to 12 min; a debt-ratchet FAIL on dev_loc only -> `node tools/debt/debt.mjs
+--update --accept-regression="merge n33-fight into 02c"`, stage the baseline, commit again). "Before" is then
+`n33-fight` at the commit you merged (temp worktree at that sha), not `7234bea71`. `--scratch=` must be an ABSOLUTE path.
+Do not edit the take tool; if it lacks something, say so in the report.
+
 ## Do
 1. `node tools/fight_n33/gauntlet_take.mjs --blade-primary --seed=15 --target-wave=1 --ppm=32` (read its header: it
    is the 01f take tool; pick `--frames/--from` so the window holds at least 6 katana swings on cops, 15-25 s) in both

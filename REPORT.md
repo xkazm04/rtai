@@ -1,4 +1,4 @@
-# RTAI n33, lane fight: running report (draft 5, 2026-11-27 20:30, session 8)
+# RTAI n33, lane fight: running report (draft 6, 2026-11-27 21:30, session 8)
 
 Lane `fight`, branch `n33-fight`, worktree `gtai-wt/n23-street`, base `int-n32` = `e4927ff3c`.
 Themes: Rivet's combat animations and how every enemy kind takes every weapon. This is the first running report.
@@ -75,6 +75,25 @@ each item is given honestly below.
    are all in the recovery pose (the lowered claw stays out for 19 ticks). Strips: `strip_katana.png`,
    `strip_claw.png`, `strip_pistol.png`. These are the bars item 4 now moves (04b: the katana wind-up).
 
+7. **A hand-cannon kill drops the man (item 3, 03k, `ee73e5f10`).** On the base the killing shot slid the body
+   away upright in its aim drawing (death score 0 on all five humans), while the wounding shot knocked him flat. The
+   renderer carried the victim's last aim frame through the whole throw (`evidence/n33-fight/03-matrix/03k-cause.md`).
+   Now the thrown body swaps to the victim's own fall sheet within 6 ticks: all five human kinds lie down by kill
+   +6 and slide 4.9 m along the shot (cosine 0.9997), settled at 102 ticks (`03k/look.md`, cells `03k/*.png`).
+   Mutate `kill_blowback.gd` 20/20; reaction and replay digests unchanged. Film (gauntlet, seed 29 wave 3, bot,
+   64 px/m, before | after, 20.0 s): `gtai-masters/n33/fight/03-reaction/hand_cannon_kill_before_after.mp4`. What a
+   player now feels: the riot cops he kills with the hand cannon go down along the shot instead of standing
+   bloodied where they died.
+
+8. **The katana cut winds up and lands on the hit (item 4, 04b, on branch `n33-fight-04b`, not merged yet).** On
+   the base the blade was fully out at the press, the hit came 6 ticks later, and one pose then froze for 23 ticks
+   before a jump to guard. Now, from existing cells: wind-up 0-4 (blade cocked over the shoulder), the cut 5-7 with
+   the crescent on the tip at the hit, follow-through, re-chamber, guard from 23. Anticipation **0 -> 5** ticks, drawn
+   contact **0 -> 5** (sim contact 6), longest held cell **23 -> 8**; the other 13 moves unchanged; the sim is not
+   touched. Strip `n33f-04b/evidence/n33-fight/04-moves/04b/strip_katana_after.png`; mutate `rivet_thrust.gd`
+   75 %. The play take (04d) comes next and decides the merge. What does not yet: the jump from the raised blade to
+   the guard, and the left facing, which still has no settle cell (art).
+
 ## What does not (yet)
 
 - **Reach by facing (item 2), not merged.** On branch `n33-fight-02c` the swoosh is now a thin crescent that leaves
@@ -87,7 +106,12 @@ each item is given honestly below.
   its merge: at 32 px/m it may be too small to read as a swing.
 - **The hit flash at 64 px/m.** 03i fixed 32 px/m and the robots; at 64 px/m a struck cop still wears a thick dark
   ring on the hit tick and the next. The riot cop's and SWAT's hit cells are not redrawn yet: only the patrol cop's are.
-- **The hand cannon's kill leaves the man standing** and sliding away upright (death 0 on all five humans): 03k.
+- **The riot cop does not react to a shot on his shield** (cause, `03-matrix/03j-cause.md`): our 03d shove
+  registers every gun contact as a body hit, so the white sparks off the slab stopped; the shield reaction is a
+  0.15 m nudge with no drawn cell. Fix briefed (03j). The plate also does not reduce bullet damage (the foes lane's
+  balance, under their `--foe-sig`). A riot cop drawn as a card skips the blocked reaction entirely: 03m (running).
+- **The SWAT changes drawing when hit** (as the patrol cop did before 03g): 5 new cells are generated and pass the
+  size bars on file (`gtai-art/fight-n33/03n/compare.png`); import and in-game look next.
 - **The assault rifle has no push, and the light-gun shove barely reads in play.** The rifle's hit path in
   `arena_projectiles.gd` (not a fight file) never reaches the shove: NEED director (JOURNAL 19:01). The play take
   of the light guns, shove off beside on (`gtai-masters/n33/fight/03-reaction/light_guns_shove_off_on.mp4`, 16.6 s,
