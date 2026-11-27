@@ -190,6 +190,21 @@
                 "if": {
                   "properties": {
                     "kind": {
+                      "const": "peek"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "hide_s",
+                    "peek_out_m"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
                       "const": "plant"
                     }
                   }
@@ -224,6 +239,11 @@
                 "minimum": 1,
                 "type": "integer"
               },
+              "hide_s": {
+                "maximum": 5,
+                "minimum": 0.01,
+                "type": "number"
+              },
               "kind": {
                 "enum": [
                   "peek",
@@ -234,6 +254,11 @@
                   "screen",
                   "still"
                 ]
+              },
+              "peek_out_m": {
+                "maximum": 6,
+                "minimum": 0,
+                "type": "number"
               },
               "plant_s": {
                 "maximum": 5,

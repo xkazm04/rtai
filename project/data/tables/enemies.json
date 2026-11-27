@@ -26,6 +26,11 @@
       "production_weapon": "assault-rifle",
       "reaction_s": 0.45,
       "shield_front_mult": 1,
+      "signature": {
+        "hide_s": 1.2,
+        "kind": "peek",
+        "peek_out_m": 0.9
+      },
       "speed_mps": 3.2,
       "stagger_s": 0.45,
       "strafe_mps": 1.6,

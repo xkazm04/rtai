@@ -29,7 +29,7 @@ func test_flag_selects_exact_kind_ids() -> void:
 
 
 func test_unsigned_rows_and_default_hooks_leave_the_squad_in_control() -> void:
-	assert_null(FoeSig.make(EnemyRoster.shipped().archetype(&"patrol_cop")))
+	assert_null(FoeSig.make(EnemyRoster.shipped().archetype(&"swat")))
 	var sig: FoeSig = FoeSig.new()
 	assert_eq(sig.velocity(null, null, null), Vector2.INF)
 	assert_true(sig.may_fire(null, 0))

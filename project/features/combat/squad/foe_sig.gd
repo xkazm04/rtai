@@ -14,7 +14,9 @@ static func on(roster: EnemyRoster, id: StringName) -> bool:
 	return mode == "all" or mode.split("+", false).has(String(id))
 
 
-static func make(arch: EnemyRoster.Archetype) -> FoeSig:
+static func make(arch: EnemyRoster.Archetype, fighter: Fighter = null) -> FoeSig:
+	if arch.sig != null and arch.sig.kind == &"peek" and fighter != null:
+		return FoeSigPeek.new(fighter)
 	if arch.sig != null and arch.sig.kind == &"charge":
 		return FoeSigCharge.new()
 	if arch.sig != null and arch.sig.kind == &"plant":

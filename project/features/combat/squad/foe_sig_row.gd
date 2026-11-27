@@ -2,6 +2,8 @@ class_name FoeSigRow
 extends RefCounted
 
 var kind: StringName
+var peek_out_m: float
+var hide_ticks: int
 var plant_ticks: int
 var planted_turn_rad_per_tick: float
 var side_step_m: float
@@ -14,6 +16,9 @@ var burst_damage_scale: float
 static func from_row(t: DataTable, row: Dictionary) -> FoeSigRow:
 	var sig: FoeSigRow = FoeSigRow.new()
 	sig.kind = StringName(t.text(row, "kind"))
+	if sig.kind == &"peek":
+		sig.peek_out_m = t.num(row, "peek_out_m")
+		sig.hide_ticks = CombatTuning.ticks(t.num(row, "hide_s"))
 	if sig.kind == &"plant":
 		sig.plant_ticks = CombatTuning.ticks(t.num(row, "plant_s"))
 		sig.planted_turn_rad_per_tick = (
