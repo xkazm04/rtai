@@ -4,6 +4,11 @@ extends ColorRect
 
 var waves: GauntletWaves
 var pilot: GauntletPilot
+## Ticks the world runs after the clear before the first offer's cards show (0 = at once).
+var hold_ticks: int = 0
+## When set, asked at each first offer for the hold in ticks (overrides hold_ticks).
+var hold_source: Callable = Callable()
+var _hold_left: int = 0
 var _frames: int
 var _cards: HBoxContainer
 var _caption: Label
@@ -31,6 +36,7 @@ func _present(ids: Array[StringName]) -> void:
 		child.queue_free()
 	_frames = 0
 	_selected_slot = -1
+	_hold_left = 0 if visible else _hold_for_offer()  # a stacked pick follows its own cards
 	_caption.text = tr("GAUNTLET__CLEARED").format({"wave": waves.pick_wave()})
 	if waves.owed_total > 1:
 		var count: Dictionary = {"index": waves.owed_index, "total": waves.owed_total}
@@ -47,6 +53,29 @@ func _present(ids: Array[StringName]) -> void:
 		else:
 			card.focus_mode = Control.FOCUS_NONE
 			card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _hold_left == 0:
+		_reveal()
+
+
+func _hold_for_offer() -> int:
+	if hold_source.is_null():
+		return hold_ticks
+	var ticks: int = hold_source.call()
+	return ticks
+
+
+## The cards wait while the last death plays: the gauntlet keeps stepping the world.
+func holding() -> bool:
+	return _hold_left > 0
+
+
+func hold_step() -> void:
+	_hold_left -= 1
+	if _hold_left == 0:
+		_reveal()
+
+
+func _reveal() -> void:
 	show()
 	if pilot == null:
 		(_cards.get_child(0) as Button).grab_focus()
