@@ -59,3 +59,16 @@ The standard measurement was `node tools/gauntlet/kinds.mjs --out=evidence/n33/f
 - On the final code, `node tools/tests/run_unit.mjs --changed` passed 4,721 tests with zero failures and two skips. The same audio-driving radio test passed on its isolated rerun.
 - Godot’s standalone checker passed six of the seven scripts directly. The direct `foe_armor.gd` check hit a null implicit initializer in `melee_table.gd:117` and `melee_lethal.gd:14`. Restoring the armor and factory from before the plate commit reproduced the same diagnostics. A scene preloading all seven final scripts passed the repository checker with exit 0. The armor entry points also executed in the passing plate and regression tests.
 - Mutation testing sampled 15 of 70 faults using `test_foe_sig_wall,test_foe_sig` in a worktree-local `--scratch` snapshot. Score **12/(12+3) = 80.0%**. No faults timed out or failed to parse. The three survivors changed the initial in-line flag, widened the behind-target sight suppression to non-token holders, or marked formation walking as strafing. [Mutation results](mutation.json)
+
+## Seed 9, wave 3 take
+
+Five of the eleven enemies were riot cops. Both captures follow a riot cop and open one second before the wave spawns at tick 2822. The left arm uses explicit none and the right arm enables riot_cop. Both use the project tree from `3646f845c`. [Take metadata and video probes](take.json)
+
+| Time | None (left) | Wall (right) |
+|---|---|---|
+| 2 s | Three shields are near the upper crosswalk and two are farther down the road. | The same three-plus-two split is visible around the planter as the wall forms. |
+| 5 s | Two cops reach the crossing ahead of the others. Blast smoke obscures the trailing group. | The shields draw into a shallow diagonal alongside the planter, above and to the right of the smoke. |
+| 8 s | Two cops sit at the crossing and three are staggered farther right. | The five shields span one shallow rank just right of the crossing. |
+
+All three masters are in `C:/Users/kazda/kiro/gtai-masters/n33/foes/`. The side-by-side file is `sig_wall_riot_side.mp4`.
+All three master files passed ffprobe at 1920 × 1080, 60 fps, 20.00 s and 1,200 frames each.
