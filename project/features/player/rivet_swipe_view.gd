@@ -30,8 +30,9 @@ const MIN_SPAN: float = 0.1
 ## n32 melee 02b (--plasma-wide): the plasma blade's own amber (its strike cell's glow), fuller.
 const PLASMA_AMBER: Color = Color(1.0, 0.8, 0.22, 1.0)
 const PLASMA_THICK: float = 0.18
-## n33 fight 02e: the trailing end's alpha share (the trail fades out to nothing).
-const TAIL_A: float = 0.0
+## n33 fight 02e: the trailing end's alpha share. 04e: 0.0 -> 0.5, a transparent trailing half
+## left a 50 px flicker at 32 px/m.
+const TAIL_A: float = 0.5
 const CAP: int = 6
 const CAP_K: float = 0.6
 

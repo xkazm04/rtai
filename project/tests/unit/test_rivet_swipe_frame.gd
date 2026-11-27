@@ -106,6 +106,13 @@ func test_the_trail_fades_toward_its_end() -> void:
 	assert_almost_eq(RivetSwipeTip.alpha_at(8), lerpf(RivetSwipeView.TAIL_A, 1.0, t), 0.0001)
 
 
+## n33 fight 04e: the trailing half stays visible (at 32 px/m a transparent tail left a flicker).
+func test_the_trail_keeps_half_its_alpha_at_the_end() -> void:
+	assert_almost_eq(RivetSwipeView.TAIL_A, 0.5, 0.05, "the trailing end about half")
+	assert_gte(RivetSwipeTip.alpha_at(8), 0.7, "the trail's middle")
+	assert_gt(RivetSwipeTip.LEN_K, 0.2, "the width grows with the arc fast enough to read")
+
+
 func test_the_swing_side_alternates_with_the_hit() -> void:
 	assert_eq(RivetSwipeTip.side_of(1), 1.0)
 	assert_eq(RivetSwipeTip.side_of(2), -1.0)

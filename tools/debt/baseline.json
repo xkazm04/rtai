@@ -273,7 +273,8 @@
         "2026-11-27: n33 fight 04a move probe (dev_loc 49044 -> 49615)",
         "2026-11-27: n33 03i: the hit flash probe (dev/fight_n33/flash) measures the struck figure's luma on hit ticks (dev_loc 48911 -> 49144)",
         "2026-11-27: n33 03i: flash probe safe cast (+1 line) (dev_loc 49144 -> 49145)",
-        "2026-11-27: n33 fight merge 03i: flash probe + 04a move probe dev code (dev_loc 49615 -> 49849)"
+        "2026-11-27: n33 fight merge 03i: flash probe + 04a move probe dev code (dev_loc 49615 -> 49849)",
+        "2026-11-27: n33 fight 04e merge: dev probes (dev_loc 49849 -> 50036)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -285,7 +286,7 @@
         "project/dev/cast": 4195,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/fight_n33": 2032,
+        "project/dev/fight_n33": 2219,
         "project/dev/foes_n31": 1234,
         "project/dev/foes_n32": 217,
         "project/dev/frames": 1087,
@@ -324,7 +325,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 49849
+      "total": 50036
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -544,7 +545,7 @@
         "project/features/bosses/boss_hook.gd": 281,
         "project/features/bosses/servo/servo_rig.gd": 287,
         "project/features/combat/kills/kill_view.gd": 286,
-        "project/features/combat/react/react_link.gd": 288,
+        "project/features/combat/react/react_link.gd": 283,
         "project/features/combat/weapons/art/weapon_art.gd": 274,
         "project/features/combat/weapons/art/weapon_fx_art.gd": 287,
         "project/features/fx/combat_blood.gd": 297,
@@ -659,7 +660,7 @@
         "project/dev/cast/cast_size_beside.gd": 204,
         "project/dev/enemy_ai/enemy_rig_fight.gd": 243,
         "project/dev/foes_n31/waiting_tally.gd": 203,
-        "project/dev/gauntlet/gauntlet.gd": 230,
+        "project/dev/gauntlet/gauntlet.gd": 229,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -692,7 +693,7 @@
         "project/features/combat/kills/kill_lab.gd": 213,
         "project/features/combat/kills/kill_view.gd": 286,
         "project/features/combat/react/crowd_react.gd": 235,
-        "project/features/combat/react/react_link.gd": 288,
+        "project/features/combat/react/react_link.gd": 283,
         "project/features/combat/squad/squad_mind.gd": 219,
         "project/features/combat/weapons/art/weapon_art.gd": 274,
         "project/features/combat/weapons/art/weapon_fx_art.gd": 287,

@@ -15,8 +15,9 @@ extends RefCounted
 const THIN: float = 0.24
 const TIP_OUT_M: float = 0.1
 const TAPER_POW: float = 1.4
-## The greatest width as a share of the arc's length (a short trail stays a sliver, not a comma).
-const LEN_K: float = 0.15
+## The greatest width as a share of the arc's length (a short trail stays a sliver, not a comma);
+## 04e: 0.15 -> 0.25, the 32 px/m band was ~1 px over its visible half.
+const LEN_K: float = 0.25
 ## Strip (under RivetStrips.DIR) -> cell -> tip (texture px from the cell's top-left, unmirrored).
 const TIPS: Dictionary[String, Dictionary] = {
 	"p70/rivet_eq_katana.png":
@@ -61,15 +62,18 @@ static func winding(card: Sprite2D) -> bool:
 	return path.ends_with(RivetWindup.FILE) or path.ends_with(RivetWindup.LEFT_FILE)
 
 
-## The trail's far angle for a band whose lead sits on the drawn tip (`lead`): back toward the
-## wind-up cell's tip (`from`, NAN when none was seen: the sim's own side, a0 -> a1) by the sim's
-## swept span |a1 - a0|, never past the wind-up tip.
+## The trail's far angle for a band whose lead sits on the drawn tip (`lead`): always back along
+## the sim's swing (a0 -> a1, the side the hit cuts) by its swept span |a1 - a0|. n33 fight 04e:
+## the wind-up cell's tip (`from`, NAN when none was seen) only shortens it, when it lies on that
+## side; the short way to it used to pick the far side of the cop (04e-cause.md section 3).
 static func trail_of(lead: float, from: float, a0: float, a1: float) -> float:
+	var dir: float = signf(a1 - a0)
 	var span: float = absf(a1 - a0)
-	if is_nan(from):
-		return lead - signf(a1 - a0) * span
-	var back: float = wrapf(from - lead, -PI, PI)
-	return lead + signf(back) * minf(span, absf(back))
+	if not is_nan(from):
+		var back: float = wrapf(from - lead, -PI, PI)
+		if signf(back) == -dir:
+			span = minf(span, absf(back))
+	return lead - dir * span
 
 
 ## n33 fight 02e: the crescent about `root` (px) from trailing angle `a0` to leading `a1`: the outer

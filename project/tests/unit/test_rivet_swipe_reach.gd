@@ -143,9 +143,10 @@ func test_the_band_rides_just_outside_the_drawn_tip_and_its_lead_is_round() -> v
 func test_the_trail_runs_back_toward_the_wind_up_tip() -> void:
 	assert_almost_eq(RivetSwipeTip.trail_of(0.0, -2.0, -0.7, 1.2), -1.9, 0.0001, "the sim span")
 	assert_almost_eq(RivetSwipeTip.trail_of(0.0, -1.0, -0.7, 1.2), -1.0, 0.0001, "never past it")
-	assert_almost_eq(RivetSwipeTip.trail_of(0.0, 2.0, -0.7, 1.2), 1.9, 0.0001, "the drawn side")
 	assert_almost_eq(RivetSwipeTip.trail_of(0.5, NAN, -0.7, 1.2), -1.4, 0.0001, "no wind-up seen")
-	assert_almost_eq(RivetSwipeTip.trail_of(3.0, -3.0, 0.0, 1.0), TAU - 3.0, 0.0001, "across +-PI")
+	var across: float = -3.0 - (TAU - 6.0)
+	assert_almost_eq(RivetSwipeTip.trail_of(-3.0, 3.0, 0.0, 1.0), across, 0.0001, "across +-PI")
+	assert_almost_eq(RivetSwipeTip.trail_of(3.0, -3.0, 0.0, 1.0), 2.0, 0.0001, "across, far side")
 
 
 func test_the_tip_is_the_drawn_cells_through_the_card() -> void:
