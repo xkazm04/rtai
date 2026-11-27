@@ -14,6 +14,8 @@ func velocity(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	var other: EnemyAgent = _partner(e, pit)
 	if other == null:
 		return _release(mind)
+	var gait: FoeSigPairGait = e.gait as FoeSigPairGait
+	gait.watch(mind)
 	var first: EnemyAgent = e if e.id < other.id else other
 	var second: EnemyAgent = other if first == e else e
 	var pair: FoeSigPairGait = first.gait as FoeSigPairGait
@@ -22,7 +24,6 @@ func velocity(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	if not pair.flank.is_finite():
 		return _release(mind)
 	var holds: bool = pair.suppressor_id == e.id
-	var gait: FoeSigPairGait = e.gait as FoeSigPairGait
 	gait.take_role(pit.tick, holds)
 	_drove = true
 	mind.strafing = false
@@ -35,11 +36,25 @@ func velocity(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 		e.vel = Vector2.ZERO
 		e.goal = e.pos
 		return Vector2.ZERO
+	return _run_to(mind, pair, pit, map)
+
+
+static func _run_to(
+	mind: SquadMind, pair: FoeSigPairGait, pit: EnemyPit, map: GuardRouteMap
+) -> Vector2:
+	var e: EnemyAgent = mind.agent
 	e.goal = pair.flank
-	var direction: Vector2 = e.pos.direction_to(e.goal)
-	if map != null and not map.clear_line(e.pos, e.goal):
-		direction = mind.walk_to(e.goal, map).normalized()
-	var run: Vector2 = direction * gait.speed_cap(e.arch)
+	var via: Vector2 = e.goal
+	# Round Rivet on the flanking lane before cutting across to the firing spot.
+	var ahead: float = e.pos.x - pit.rivet_pos.x
+	if ahead * (e.goal.x - pit.rivet_pos.x) < 0.0 and absf(e.pos.y - e.goal.y) > ARRIVAL_M:
+		var corner: Vector2 = Vector2(pit.rivet_pos.x + signf(ahead) * e.arch.danger_m, e.goal.y)
+		if absf(ahead) > e.arch.danger_m and (map == null or map.clear_line(e.pos, corner)):
+			via = corner
+	var direction: Vector2 = e.pos.direction_to(via)
+	if map != null and not map.clear_line(e.pos, via):
+		direction = mind.walk_to(via, map).normalized()
+	var run: Vector2 = direction * e.gait.speed_cap(e.arch)
 	if pair.run_tick == pit.tick:
 		e.vel = run
 	return run
@@ -66,26 +81,33 @@ func _release(mind: SquadMind) -> Vector2:
 
 ## ArenaSquad.assign supplies live agents in ID order. Match unpaired members only.
 static func _partner(e: EnemyAgent, pit: EnemyPit) -> EnemyAgent:
-	var gait: FoeSigPairGait = e.gait as FoeSigPairGait
-	var waiting: EnemyAgent
+	var buddy: EnemyAgent = _linked(e, pit)
+	if buddy != null:
+		return buddy
 	var rank: int = 0
 	for member: EnemyAgent in pit.agents:
 		if member.arch.id != e.arch.id or not member.alive():
 			continue
-		if gait != null:
-			if member.id == gait.partner_id:
+		if member != e and _linked(member, pit) == null:
+			# A nearby spare can cover a survivor. A distant orphan keeps its ordinary plan.
+			var orphan: bool = e.gait is FoeSigPairGait or member.gait is FoeSigPairGait
+			if not orphan or e.pos.distance_to(member.pos) <= e.arch.preferred_m:
+				var index: int = rank / 2
+				e.gait = FoeSigPairGait.new(e.gait, member.id, index)
+				member.gait = FoeSigPairGait.new(member.gait, e.id, index)
 				return member
-		elif not member.gait is FoeSigPairGait:
-			if waiting == null:
-				waiting = member
-			else:
-				if waiting == e or member == e:
-					var index: int = rank / 2
-					waiting.gait = FoeSigPairGait.new(waiting.gait, member.id, index)
-					member.gait = FoeSigPairGait.new(member.gait, waiting.id, index)
-					return member if waiting == e else waiting
-				waiting = null
 		rank += 1
+	return null
+
+
+static func _linked(e: EnemyAgent, pit: EnemyPit) -> EnemyAgent:
+	var gait: FoeSigPairGait = e.gait as FoeSigPairGait
+	if gait != null:
+		for member: EnemyAgent in pit.agents:
+			if member.id == gait.partner_id and member.alive():
+				var other: FoeSigPairGait = member.gait as FoeSigPairGait
+				if other != null and other.partner_id == e.id:
+					return member
 	return null
 
 
@@ -100,27 +122,18 @@ static func _decide(
 	var mover: EnemyAgent = second if holder == first else first
 	(first.gait as FoeSigPairGait).observe_trigger(first, pit)
 	(second.gait as FoeSigPairGait).observe_trigger(second, pit)
-	if holder.pos.distance_to(pit.rivet_pos) < holder.arch.danger_m:
-		pair.clear_run()
-		return
-	if (
-		pair.run_tick == FoeGait.NEVER
-		and mover.pos.distance_to(pit.rivet_pos) < mover.arch.danger_m
-	):
-		pair.clear_run()
-		return
-	if pair.run_tick != FoeGait.NEVER:
-		var arrived: bool = mover.pos.distance_to(pair.flank) <= ARRIVAL_M
-		var crossed: bool = (mover.pos.x - pit.rivet_pos.x) * (holder.pos.x - pit.rivet_pos.x) < 0
-		if (arrived or (pit.tick >= pair.swap_tick and crossed)) and _can_cover(mover, pit, map):
-			pair.change_holder(mover.id)
-			mover = holder
-			holder = _holder_for(first, second, pair)
-	if not _can_cover(holder, pit, map):
+	var underway: bool = pair.run_tick != FoeGait.NEVER
+	var can_hold: bool = _can_cover(holder, pit, map)
+	var handoff: bool = not can_hold or (underway and _finished_leg(mover, pair, pit))
+	if handoff and _can_cover(mover, pit, map):
+		pair.change_holder(mover.id)
+		mover = holder
+		holder = _holder_for(first, second, pair)
+	elif not can_hold:
 		pair.clear_run()
 		return
 	if pair.run_tick == FoeGait.NEVER:
-		pair.flank = _flank(holder, pit, pair.pair_index)
+		pair.flank = _flank(holder, mover, pit, map)
 	if not holder.token and mover.token:
 		holder.token = true
 		holder.token_ticks = 0
@@ -144,25 +157,40 @@ static func _running(holder: EnemyAgent, pair: FoeSigPairGait, tick: int) -> boo
 	return pair.run_tick != FoeGait.NEVER
 
 
-static func _flank(holder: EnemyAgent, pit: EnemyPit, index: int) -> Vector2:
+static func _finished_leg(mover: EnemyAgent, pair: FoeSigPairGait, pit: EnemyPit) -> bool:
+	if mover.pos.distance_to(pair.flank) <= ARRIVAL_M:
+		return true
+	return pit.tick >= pair.swap_tick
+
+
+static func _flank(
+	holder: EnemyAgent, mover: EnemyAgent, pit: EnemyPit, map: GuardRouteMap
+) -> Vector2:
 	var at: Vector2 = pit.rivet_pos
 	var behind: Vector2 = at - holder.pos
 	var along: float = signf(behind.x)
 	if along == 0.0:
-		along = 1.0 if index % 2 == 0 else -1.0
-	var across: float = signf(behind.y)
-	if across == 0.0:
-		across = 1.0 if index % 2 == 0 else -1.0
+		along = 1.0 if holder.id < mover.id else -1.0
+	var across: float = 1.0 if mover.pos.y >= at.y else -1.0
 	var bounds: Rect2 = pit.bounds.grow(-holder.radius())
-	var offset: Vector2 = Vector2(along * holder.arch.preferred_m, across * holder.arch.danger_m)
-	var goal: Vector2 = (at + offset).clamp(bounds.position, bounds.end)
-	if (goal.x - at.x) * along <= 0.0 or behind.dot(goal - at) < 0.0:
-		return Vector2.INF
-	return goal
+	var room: float = bounds.end.y - at.y if across > 0.0 else at.y - bounds.position.y
+	if room < holder.arch.danger_m and room < bounds.size.y * 0.5:
+		across = -across
+	var fallback: Vector2 = Vector2.INF
+	for lane: float in [across, -across, 0.0]:
+		var offset: Vector2 = Vector2(along * holder.arch.preferred_m, lane * holder.arch.danger_m)
+		var goal: Vector2 = (at + offset).clamp(bounds.position, bounds.end)
+		if (goal.x - at.x) * along <= 0.0 or behind.dot(goal - at) < 0.0:
+			continue
+		if not fallback.is_finite():
+			fallback = goal
+		if map == null or (map.clear_line(mover.pos, goal) and map.clear_line(goal, at)):
+			return goal
+	return fallback
 
 
 static func _can_cover(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> bool:
-	var distance: float = e.pos.distance_to(pit.rivet_pos)
-	if distance < e.arch.danger_m or distance > e.arch.attack_m:
+	var gait: FoeSigPairGait = e.gait as FoeSigPairGait
+	if gait.unavailable(pit.tick) or e.pos.distance_to(pit.rivet_pos) > e.arch.attack_m:
 		return false
 	return map.sight_line(e.pos, pit.rivet_pos) if map != null else e.sees
