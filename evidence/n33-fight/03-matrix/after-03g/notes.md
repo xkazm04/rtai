@@ -21,10 +21,14 @@ Each pair reads **before / after**. The +24 standing pose is the denominator for
 | Gloria | +12 | 38.85 / 38.85 | 39.44 / 39.44 | 1.06 / 1.06 | 224 / 224 | 1.040 / 1.040 | 0.998 / 0.998 |
 | Gloria | +24 | 37.35 / 37.35 | 39.51 / 39.51 | 0.93 / 0.93 | 221 / 221 | 1.000 / 1.000 | 1.000 / 1.000 |
 
-Head width is the screen-x span of the peaked cap's crown. Shoulder width runs between the outer edges of the visible jacket sleeves around the deltoids, excluding the hands and forearms. Both use landmarks on the source drawing projected by the sprite's actual flip and per-frame canvas transform. Ink is the mean thickness of the crown's upper outline over 13 samples between the crown flanks, projected perpendicular to the local contour using the recorded canvas transform. The cap crown offers a continuous visible line in both drawings.
+Head width is the screen-x span of the peaked cap's crown. Shoulder width runs between the outer edges of the visible jacket sleeves around the deltoids, excluding the hands and forearms. Both use landmarks on the source drawing projected by the sprite's actual flip and per-frame canvas transform. Ink is the mean thickness of the crown's upper outline over 13 samples between the crown flanks, projected perpendicular to the local contour using the recorded canvas transform. The cap crown offers a continuous visible line in both drawings. [Landmarks on the rendered figure](landmarks_64.png)
 
 The observer photographed the game viewport, then drew the same texture cell and transform to a transparent viewport. Sole y is the last nonzero alpha row in its 320 px crop. The +12 Gloria recovery uses a living walk cell and lies three pixels below the different planted cell at +24. Both recovery frames reproduced before and after. The matrix contact strips and live gauntlet strip retain native pixel density.
 
 [Pistol at 64 px/m](pistol_64.png) · [Gloria at 64 px/m](gloria_64.png) · [Live gauntlet at 32 px/m](gauntlet_32.png)
 
 The live gauntlet used the pick view, wheel controls and a single pistol shot against a spawned patrol cop. Contact occurred at tick 53. The five samples use offsets from that contact.
+
+## Gut fold
+
+A heavy-round stagger on the reaction board shows the patrol cop fold over his abdomen in profile. From behind, his back hides his hands. The rear generation exposed both hands at the belt, so the final cell uses the original folded back and rear equipment, simplified to the new ink palette, with the generated lower legs and boots. The two feet keep their original contact heights. [Heavy-round capture at 64 px/m](gut_64.png)
