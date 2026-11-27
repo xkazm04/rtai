@@ -1,7 +1,7 @@
 # n32-g09 (ground lane, item 4 part 2): ship the redrawn S and N cop walk columns, glide off for them
 
 You are a builder in the RTAI repo worktree `C:\Users\kazda\kiro\gtai-wt\n23-controls` (branch `n32-ground`). Work ONLY there.
-Read `AGENTS.md` first. Note the time. **Commit the drop-in by +30 min. Hard stop: report and END 55 minutes after you start.** Never end uncommitted; never end with a commit sitting in the pre-commit hook.
+Read `AGENTS.md` first. Note the time. **SPLIT (director, 04:10): this call (g09a) does steps 1-3 and the probe half of step 4 (bars), commits part (a) with the before/after probe numbers in `evidence/n32-ground/g09_walk.md`, and ENDS. Commit by +25 min, hard stop report and END at +35 min, never later than 05:25 local. The delivered-frame take, crops, masters, decisions line and mutate are the next call (g09b).** Never end uncommitted; never end with a commit sitting in the pre-commit hook.
 
 ## Why (owner, verbatim)
 "Cops walking toward the camera: Glide (built) until the walk is redrawn". The S (column 0) and N (column 4) columns of the p70 patrol walk are redrawn with a forward step (g07, `884ff189e`, `evidence/n32-ground/g07_walk_before.md` + `g07_walk_after.md`, READ BOTH): offline slide per stance at 32 px/m S 22.6/19.6 -> 0.2/0.2, N 22.6/23.4 -> 2.3/1.5. SE/NE (1, 3) stay shipped and keep the glide.
