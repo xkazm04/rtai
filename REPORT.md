@@ -1,4 +1,4 @@
-# RTAI n33, lane fight: running report (draft 3, 2026-11-27 18:10, session 6)
+# RTAI n33, lane fight: running report (draft 4, 2026-11-27 19:25, session 7)
 
 Lane `fight`, branch `n33-fight`, worktree `gtai-wt/n23-street`, base `int-n32` = `e4927ff3c`.
 Themes: Rivet's combat animations and how every enemy kind takes every weapon. This is the first running report.
@@ -33,10 +33,16 @@ each item is given honestly below.
    Humans bleed, machines spray metal, 35 and 35 contacts. Off with `--hit-shove=off`. Being committed now (03d), and
    that shove moves the prologue yard fight 2 ticks (pump shot 5744, 5742 with `--hit-shove=off`): pilot digests re-pinned once with a decisions line; quest 1 and city parity unchanged. Robots heavier, turrets bolted (no push).
    What a player will feel: a cop he shoots rocks back a step instead of standing through the round.
-3. **The reaction matrix tool (item 3).** `project/dev/fight_n33/matrix/**` + `tools/fight_n33/**` capture every
-   gauntlet weapon x enemy kind at 64 px/m: hit frame, reaction, death. The before sheet is
-   `evidence/n33-fight/03-matrix/before/`. Director scores 0-3 are in JOURNAL, 12:15. The worst cells: the war machine
-   under everything (reaction 0) and machines under light guns, plasma and flame (reaction 0-1).
+3. **The reaction matrix tool and the scored base (item 3, `1b4d11657`).** `project/dev/fight_n33/matrix/**` +
+   `tools/fight_n33/**` capture every gauntlet weapon x enemy kind at 64 px/m: hit frame, reaction, death. The base
+   sheet `evidence/n33-fight/03-matrix/before/` is now scored 0-3 per cell (140 cells, 125 complete, 15 deaths not
+   judgeable because the crop loses the body; `scores_before.json`, `scores_before_notes.md`; a scorer by my
+   rubric, checked by me on cells). Means: hit **1.32**, reaction **1.11**, death **1.96**. Best weapon: claw 6.2/9;
+   worst: hand cannon 3.6, assault rifle 3.7; worst kinds: the five robots, 3.9-4.1. What is wrong, in the order I
+   fix it: (a) every robot becomes a black-and-white posterised silhouette on the hit frame, and under the
+   flamethrower it stays like that for the whole hit; (b) the hand cannon's killing shot leaves a human standing in
+   his aim drawing and slides him away upright, while the wounding shot knocks him flat; (c) gun hits on humans
+   draw a black halo and blood on the ground, no mark on the body; (d) the riot cop never moves under bullets.
 
 4. **A shot cop keeps his drawing (item 3, `a820ef7b5`, `a581edc6a`, `412b6f7d9`).** On the base the patrol cop
    changed drawing on every hit. In the hit frames he shrank to about 0.75 of his height, and the hit cells were a
@@ -57,11 +63,14 @@ each item is given honestly below.
   electro baton 7/8, claw 4/8. The look still fails. At facing 90 the swoosh is a round pale blob past the blade,
   and at 135 a pale fan nearly as big as Rivet. A player sees a paper flag, not a cut. Brief 02e draws a thin
   crescent that tapers off, centred on his feet.
-- **The first two frames of a gun hit hide the cop.** At 32 px/m the hit flash inks the whole figure dark for
-  2-4 ticks (`hit_feel.json` `flash_ticks`, `InkHit`). The hit reads, but the man disappears into a smudge. The
+- **The hit frame hides the victim.** Humans get a dark halo for 2-4 ticks at 32 px/m, robots turn into a
+  posterised silhouette at every zoom (the matrix's worst pattern, about 70 cells). Builder 03i is on the cause. The hit reads, but the man disappears into a smudge. The
   riot cop's and SWAT's hit cells are not redrawn yet: only the patrol cop's are.
-- **The assault rifle has no push.** Its rounds carry no weapon spec and skip the shove. Brief 03f adds a listener
-  in fight code, with no edit to `arena_projectiles.gd`.
+- **The assault rifle has no push, and the light-gun shove barely reads in play.** The rifle's hit path in
+  `arena_projectiles.gd` (not a fight file) never reaches the shove: NEED director (JOURNAL 19:01). The play take
+  of the light guns, shove off beside on (`gtai-masters/n33/fight/03-reaction/light_guns_shove_off_on.mp4`, 16.6 s,
+  seed 38, machine pistol), shows the riot cop's step along the shot, but side by side at 32 px/m it is hard to
+  see. I cannot honestly say a player feels it yet: the next step is a drawn-step bar (about 6 px at 32 px/m).
 - Items 4 (Rivet's move phases), 5 (plasma sword) and 6 (hygiene) have not started. Mutate scores still to raise:
   `last_kill_hold.gd` 25 %, `rivet_swipe_view.gd` 32 %, `human_react.gd` 20 %, `fight_shove.gd` 3/4 scored.
 
@@ -74,6 +83,9 @@ each item is given honestly below.
 - Disk: C: fell to 9 GB free (shared machine); merged builder worktrees removed, about 10 min.
 
 ## Gates
+- `7234bea71` (items 1, 3 shove + size, 03g cop hit art): `gate: PASS; ...uild\gateǓ4bea71346\gate.json`.
+  Lint 19/19, unit 4712 passed / 0 failed, 68 scenarios (rig_stress p50 1.044 ms CONTENDED with 7 other runs),
+  parity bit for bit with the planted fault caught at 629, look goldens 11/11, release-compile 1035/0.
 - `e0e08dd4a` (item 1 fixed hold, item 3 shove and hit size): `gate: PASS`, `build/gate/e0e08dd4ac78/gate.json`.
   Lint 19/19, unit 4711 passed / 0 failed, 68 scenarios (rig_stress p50 marked CONTENDED with 9 other runs on the
   machine), parity bit for bit with the planted fault caught, release-compile 1035/0.
