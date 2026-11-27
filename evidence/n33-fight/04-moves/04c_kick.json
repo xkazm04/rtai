@@ -1,0 +1,1246 @@
+{
+  "before": {
+    "0.0": {
+      "assault-rifle": {
+        "shot": 0,
+        "peak_px": 2.88,
+        "peak_xy": [
+          -1.7763,
+          -2.2673
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 7,
+        "cell": [
+          "rivet_eq_assault_rifle_noflash.png",
+          5,
+          false
+        ]
+      },
+      "flamethrower": {
+        "shot": 0,
+        "peak_px": 2.36,
+        "peak_xy": [
+          -0.8807,
+          -2.1915
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_flamethrower.png",
+          5,
+          false
+        ]
+      },
+      "gatling": {
+        "shot": 29,
+        "peak_px": 2.33,
+        "peak_xy": [
+          -0.779,
+          -2.1937
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_gatling.png",
+          5,
+          false
+        ]
+      },
+      "gloria": {
+        "shot": 0,
+        "peak_px": 5.06,
+        "peak_xy": [
+          -0.0138,
+          -5.0594
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 7,
+        "cell": [
+          "rivet_eq_gloria.png",
+          5,
+          false
+        ]
+      },
+      "hand_cannon": {
+        "shot": 0,
+        "peak_px": 2.58,
+        "peak_xy": [
+          -1.5338,
+          -2.0707
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 7,
+        "cell": [
+          "rivet_eq_hand_cannon.png",
+          5,
+          false
+        ]
+      },
+      "machine_pistol": {
+        "shot": 0,
+        "peak_px": 2.79,
+        "peak_xy": [
+          -1.6293,
+          -2.2706
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 7,
+        "cell": [
+          "rivet_eq_machine_pistol.png",
+          5,
+          false
+        ]
+      },
+      "pistol": {
+        "shot": 0,
+        "peak_px": 2.81,
+        "peak_xy": [
+          -1.5407,
+          -2.3469
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 7,
+        "cell": [
+          "rivet_eq_pistol.png",
+          5,
+          false
+        ]
+      },
+      "plasma_rifle": {
+        "shot": 0,
+        "peak_px": 2.81,
+        "peak_xy": [
+          -1.6853,
+          -2.2481
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 7,
+        "cell": [
+          "rivet_eq_plasma_rifle.png",
+          5,
+          false
+        ]
+      },
+      "rocket_launcher": {
+        "shot": 0,
+        "peak_px": 1.94,
+        "peak_xy": [
+          -1.3913,
+          -1.351
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 7,
+        "cell": [
+          "rivet_eq_rocket_launcher.png",
+          5,
+          false
+        ]
+      }
+    },
+    "90.0": {
+      "assault-rifle": {
+        "shot": 0,
+        "peak_px": 0.0,
+        "peak_xy": [
+          0.0,
+          0.0
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 1,
+        "cell": [
+          "rivet_eq_assault_rifle_noflash.png",
+          6,
+          false
+        ]
+      },
+      "flamethrower": {
+        "shot": 0,
+        "peak_px": 0.0,
+        "peak_xy": [
+          0.0,
+          0.0
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 1,
+        "cell": [
+          "rivet_eq_flamethrower.png",
+          6,
+          false
+        ]
+      },
+      "gatling": {
+        "shot": 29,
+        "peak_px": 0.0,
+        "peak_xy": [
+          0.0,
+          0.0
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 1,
+        "cell": [
+          "rivet_eq_gatling.png",
+          6,
+          false
+        ]
+      },
+      "gloria": {
+        "shot": 0,
+        "peak_px": 0.0,
+        "peak_xy": [
+          0.0,
+          0.0
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 1,
+        "cell": [
+          "rivet_eq_gloria.png",
+          6,
+          false
+        ]
+      },
+      "hand_cannon": {
+        "shot": 0,
+        "peak_px": 0.0,
+        "peak_xy": [
+          0.0,
+          0.0
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 1,
+        "cell": [
+          "rivet_eq_hand_cannon.png",
+          6,
+          false
+        ]
+      },
+      "machine_pistol": {
+        "shot": 0,
+        "peak_px": 0.0,
+        "peak_xy": [
+          0.0,
+          0.0
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 1,
+        "cell": [
+          "rivet_eq_machine_pistol.png",
+          6,
+          false
+        ]
+      },
+      "pistol": {
+        "shot": 0,
+        "peak_px": 0.0,
+        "peak_xy": [
+          0.0,
+          0.0
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 1,
+        "cell": [
+          "rivet_eq_pistol.png",
+          6,
+          false
+        ]
+      },
+      "plasma_rifle": {
+        "shot": 0,
+        "peak_px": 0.0,
+        "peak_xy": [
+          0.0,
+          0.0
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 1,
+        "cell": [
+          "rivet_eq_plasma_rifle.png",
+          6,
+          false
+        ]
+      },
+      "rocket_launcher": {
+        "shot": 0,
+        "peak_px": 0.0,
+        "peak_xy": [
+          0.0,
+          0.0
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 1,
+        "cell": [
+          "rivet_eq_rocket_launcher.png",
+          6,
+          false
+        ]
+      }
+    },
+    "180.0": {
+      "assault-rifle": {
+        "shot": 0,
+        "peak_px": 2.44,
+        "peak_xy": [
+          1.2404,
+          -2.0985
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_assault_rifle_left.png",
+          1,
+          false
+        ]
+      },
+      "flamethrower": {
+        "shot": 0,
+        "peak_px": 2.37,
+        "peak_xy": [
+          0.881,
+          -2.2021
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_flamethrower_left_fire.png",
+          0,
+          false
+        ]
+      },
+      "gatling": {
+        "shot": 29,
+        "peak_px": 2.34,
+        "peak_xy": [
+          0.7792,
+          -2.2043
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_gatling_left_fire.png",
+          0,
+          false
+        ]
+      },
+      "gloria": {
+        "shot": 0,
+        "peak_px": 2.81,
+        "peak_xy": [
+          1.8848,
+          -2.0842
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_gloria_left.png",
+          1,
+          false
+        ]
+      },
+      "hand_cannon": {
+        "shot": 0,
+        "peak_px": 2.56,
+        "peak_xy": [
+          1.6663,
+          -1.9402
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_hand_cannon_left.png",
+          1,
+          false
+        ]
+      },
+      "machine_pistol": {
+        "shot": 0,
+        "peak_px": 2.78,
+        "peak_xy": [
+          1.6955,
+          -2.2053
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_machine_pistol_left.png",
+          1,
+          false
+        ]
+      },
+      "pistol": {
+        "shot": 0,
+        "peak_px": 2.51,
+        "peak_xy": [
+          1.7088,
+          -1.833
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_pistol_left.png",
+          1,
+          false
+        ]
+      },
+      "plasma_rifle": {
+        "shot": 0,
+        "peak_px": 2.8,
+        "peak_xy": [
+          1.685,
+          -2.2374
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_plasma_rifle_left_fire.png",
+          0,
+          false
+        ]
+      },
+      "rocket_launcher": {
+        "shot": 0,
+        "peak_px": 2.04,
+        "peak_xy": [
+          1.3316,
+          -1.5516
+        ],
+        "peak_tick": 1,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_rocket_launcher_left_fire.png",
+          0,
+          false
+        ]
+      }
+    },
+    "270.0": {
+      "assault-rifle": {
+        "shot": 0,
+        "peak_px": 0.0,
+        "peak_xy": [
+          0.0,
+          0.0
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 1,
+        "cell": [
+          "rivet_eq_assault_rifle.png",
+          4,
+          false
+        ]
+      },
+      "flamethrower": {
+        "shot": 0,
+        "peak_px": 0.0,
+        "peak_xy": [
+          0.0,
+          0.0
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 1,
+        "cell": [
+          "rivet_eq_flamethrower.png",
+          4,
+          false
+        ]
+      },
+      "gatling": {
+        "shot": 29,
+        "peak_px": 0.0,
+        "peak_xy": [
+          0.0,
+          0.0
+        ],
+        "peak_tick": 0,
+        "muzzle_point": false,
+        "feet_px": 0.0,
+        "rest_tick": 1,
+        "cell": [
+          "rivet_eq_gatling.png",
+          4,
+          false
+        ]
+      },
+      "gloria": {
+        "shot": 0,
+        "peak_px": 0.0,
+        "peak_xy": [
+          0.0,
+          0.0
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 1,
+        "cell": [
+          "rivet_eq_gloria.png",
+          4,
+          false
+        ]
+      },
+      "hand_cannon": {
+        "shot": 0,
+        "peak_px": 0.0,
+        "peak_xy": [
+          0.0,
+          0.0
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 1,
+        "cell": [
+          "rivet_eq_hand_cannon.png",
+          4,
+          false
+        ]
+      },
+      "machine_pistol": {
+        "shot": 0,
+        "peak_px": 0.0,
+        "peak_xy": [
+          0.0,
+          0.0
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 1,
+        "cell": [
+          "rivet_eq_machine_pistol.png",
+          4,
+          false
+        ]
+      },
+      "pistol": {
+        "shot": 0,
+        "peak_px": 0.0,
+        "peak_xy": [
+          0.0,
+          0.0
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 1,
+        "cell": [
+          "rivet_eq_pistol.png",
+          4,
+          false
+        ]
+      },
+      "plasma_rifle": {
+        "shot": 0,
+        "peak_px": 0.0,
+        "peak_xy": [
+          0.0,
+          0.0
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 1,
+        "cell": [
+          "rivet_eq_plasma_rifle.png",
+          4,
+          false
+        ]
+      },
+      "rocket_launcher": {
+        "shot": 0,
+        "peak_px": 0.0,
+        "peak_xy": [
+          0.0,
+          0.0
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 1,
+        "cell": [
+          "rivet_eq_rocket_launcher.png",
+          4,
+          false
+        ]
+      }
+    }
+  },
+  "after": {
+    "0.0": {
+      "assault-rifle": {
+        "shot": 0,
+        "peak_px": 6.53,
+        "peak_xy": [
+          -6.1932,
+          -2.0716
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_assault_rifle_noflash.png",
+          5,
+          false
+        ]
+      },
+      "flamethrower": {
+        "shot": 0,
+        "peak_px": 2.56,
+        "peak_xy": [
+          -1.3521,
+          -2.1706
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_flamethrower.png",
+          5,
+          false
+        ]
+      },
+      "gatling": {
+        "shot": 29,
+        "peak_px": 2.63,
+        "peak_xy": [
+          -1.5022,
+          -2.1617
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_gatling.png",
+          5,
+          false
+        ]
+      },
+      "gloria": {
+        "shot": 0,
+        "peak_px": 5.08,
+        "peak_xy": [
+          0.2607,
+          -5.0716
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_gloria.png",
+          5,
+          false
+        ]
+      },
+      "hand_cannon": {
+        "shot": 0,
+        "peak_px": 7.88,
+        "peak_xy": [
+          -7.6668,
+          -1.7989
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 9,
+        "cell": [
+          "rivet_eq_hand_cannon.png",
+          5,
+          false
+        ]
+      },
+      "machine_pistol": {
+        "shot": 0,
+        "peak_px": 5.63,
+        "peak_xy": [
+          -5.2196,
+          -2.1115
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_machine_pistol.png",
+          5,
+          false
+        ]
+      },
+      "pistol": {
+        "shot": 0,
+        "peak_px": 5.58,
+        "peak_xy": [
+          -5.1359,
+          -2.1876
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_pistol.png",
+          5,
+          false
+        ]
+      },
+      "plasma_rifle": {
+        "shot": 0,
+        "peak_px": 6.22,
+        "peak_xy": [
+          -5.8697,
+          -2.0626
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_plasma_rifle.png",
+          5,
+          false
+        ]
+      },
+      "rocket_launcher": {
+        "shot": 0,
+        "peak_px": 7.1,
+        "peak_xy": [
+          -7.0093,
+          -1.1021
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 9,
+        "cell": [
+          "rivet_eq_rocket_launcher.png",
+          5,
+          false
+        ]
+      }
+    },
+    "90.0": {
+      "assault-rifle": {
+        "shot": 0,
+        "peak_px": 0.56,
+        "peak_xy": [
+          0.0,
+          -0.5638
+        ],
+        "peak_tick": 7,
+        "muzzle_point": false,
+        "feet_px": 0.0,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_assault_rifle_noflash.png",
+          6,
+          false
+        ]
+      },
+      "flamethrower": {
+        "shot": 0,
+        "peak_px": 1.61,
+        "peak_xy": [
+          0.0,
+          -1.6098
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 2,
+        "cell": [
+          "rivet_eq_flamethrower.png",
+          6,
+          false
+        ]
+      },
+      "gatling": {
+        "shot": 29,
+        "peak_px": 0.32,
+        "peak_xy": [
+          0.0,
+          -0.3189
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 1,
+        "cell": [
+          "rivet_eq_gatling.png",
+          6,
+          false
+        ]
+      },
+      "gloria": {
+        "shot": 0,
+        "peak_px": 2.43,
+        "peak_xy": [
+          0.0,
+          2.4269
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_gloria.png",
+          6,
+          false
+        ]
+      },
+      "hand_cannon": {
+        "shot": 0,
+        "peak_px": 2.47,
+        "peak_xy": [
+          0.0,
+          -2.4664
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_hand_cannon.png",
+          6,
+          false
+        ]
+      },
+      "machine_pistol": {
+        "shot": 0,
+        "peak_px": 0.78,
+        "peak_xy": [
+          0.0,
+          -0.7776
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_machine_pistol.png",
+          6,
+          false
+        ]
+      },
+      "pistol": {
+        "shot": 0,
+        "peak_px": 0.53,
+        "peak_xy": [
+          0.0,
+          -0.5325
+        ],
+        "peak_tick": 7,
+        "muzzle_point": false,
+        "feet_px": 0.0,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_pistol.png",
+          6,
+          false
+        ]
+      },
+      "plasma_rifle": {
+        "shot": 0,
+        "peak_px": 0.56,
+        "peak_xy": [
+          0.0,
+          -0.5638
+        ],
+        "peak_tick": 7,
+        "muzzle_point": false,
+        "feet_px": 0.0,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_plasma_rifle.png",
+          6,
+          false
+        ]
+      },
+      "rocket_launcher": {
+        "shot": 0,
+        "peak_px": 2.25,
+        "peak_xy": [
+          0.0,
+          -2.2461
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_rocket_launcher.png",
+          6,
+          false
+        ]
+      }
+    },
+    "180.0": {
+      "assault-rifle": {
+        "shot": 0,
+        "peak_px": 4.72,
+        "peak_xy": [
+          4.2915,
+          -1.9633
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_assault_rifle_left.png",
+          1,
+          false
+        ]
+      },
+      "flamethrower": {
+        "shot": 0,
+        "peak_px": 2.57,
+        "peak_xy": [
+          1.3524,
+          -2.1812
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_flamethrower_left_fire.png",
+          0,
+          false
+        ]
+      },
+      "gatling": {
+        "shot": 29,
+        "peak_px": 2.64,
+        "peak_xy": [
+          1.5025,
+          -2.1723
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_gatling_left_fire.png",
+          0,
+          false
+        ]
+      },
+      "gloria": {
+        "shot": 0,
+        "peak_px": 6.61,
+        "peak_xy": [
+          6.3308,
+          -1.8872
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_gloria_left.png",
+          1,
+          false
+        ]
+      },
+      "hand_cannon": {
+        "shot": 0,
+        "peak_px": 8.52,
+        "peak_xy": [
+          8.361,
+          -1.6435
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 9,
+        "cell": [
+          "rivet_eq_hand_cannon_left.png",
+          1,
+          false
+        ]
+      },
+      "machine_pistol": {
+        "shot": 0,
+        "peak_px": 5.81,
+        "peak_xy": [
+          5.4409,
+          -2.0393
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_machine_pistol_left.png",
+          1,
+          false
+        ]
+      },
+      "pistol": {
+        "shot": 0,
+        "peak_px": 5.98,
+        "peak_xy": [
+          5.7431,
+          -1.6542
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_pistol_left.png",
+          1,
+          false
+        ]
+      },
+      "plasma_rifle": {
+        "shot": 0,
+        "peak_px": 6.22,
+        "peak_xy": [
+          5.8695,
+          -2.052
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_plasma_rifle_left_fire.png",
+          0,
+          false
+        ]
+      },
+      "rocket_launcher": {
+        "shot": 0,
+        "peak_px": 7.49,
+        "peak_xy": [
+          7.3724,
+          -1.3137
+        ],
+        "peak_tick": 1,
+        "muzzle_point": true,
+        "feet_px": 0.35,
+        "rest_tick": 9,
+        "cell": [
+          "rivet_eq_rocket_launcher_left_fire.png",
+          0,
+          false
+        ]
+      }
+    },
+    "270.0": {
+      "assault-rifle": {
+        "shot": 0,
+        "peak_px": 4.4,
+        "peak_xy": [
+          0.0,
+          4.4012
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_assault_rifle.png",
+          4,
+          false
+        ]
+      },
+      "flamethrower": {
+        "shot": 0,
+        "peak_px": 1.15,
+        "peak_xy": [
+          0.0,
+          1.1542
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 2,
+        "cell": [
+          "rivet_eq_flamethrower.png",
+          4,
+          false
+        ]
+      },
+      "gatling": {
+        "shot": 29,
+        "peak_px": 1.4,
+        "peak_xy": [
+          0.0,
+          1.4033
+        ],
+        "peak_tick": 0,
+        "muzzle_point": false,
+        "feet_px": 0.0,
+        "rest_tick": 2,
+        "cell": [
+          "rivet_eq_gatling.png",
+          4,
+          false
+        ]
+      },
+      "gloria": {
+        "shot": 0,
+        "peak_px": 2.3,
+        "peak_xy": [
+          0.0,
+          2.2978
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 7,
+        "cell": [
+          "rivet_eq_gloria.png",
+          4,
+          false
+        ]
+      },
+      "hand_cannon": {
+        "shot": 0,
+        "peak_px": 7.49,
+        "peak_xy": [
+          0.0,
+          7.4872
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_hand_cannon.png",
+          4,
+          false
+        ]
+      },
+      "machine_pistol": {
+        "shot": 0,
+        "peak_px": 3.74,
+        "peak_xy": [
+          0.0,
+          3.7421
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_machine_pistol.png",
+          4,
+          false
+        ]
+      },
+      "pistol": {
+        "shot": 0,
+        "peak_px": 4.23,
+        "peak_xy": [
+          0.0,
+          4.2341
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_pistol.png",
+          4,
+          false
+        ]
+      },
+      "plasma_rifle": {
+        "shot": 0,
+        "peak_px": 4.35,
+        "peak_xy": [
+          0.0,
+          4.3465
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_plasma_rifle.png",
+          4,
+          false
+        ]
+      },
+      "rocket_launcher": {
+        "shot": 0,
+        "peak_px": 8.19,
+        "peak_xy": [
+          0.0,
+          8.1918
+        ],
+        "peak_tick": 0,
+        "muzzle_point": true,
+        "feet_px": 0.0,
+        "rest_tick": 8,
+        "cell": [
+          "rivet_eq_rocket_launcher.png",
+          4,
+          false
+        ]
+      }
+    }
+  }
+}
