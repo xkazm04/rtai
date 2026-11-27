@@ -17,7 +17,9 @@ straw tracer + star flash + deeper crack `shot_swat_rifle`). Read both commits (
    body pixel of the shooter or Rivet is in frame (rounds in flight only, mid-path), view EVERY contact sheet
    yourself with the Read tool to confirm, re-cut the before clips from the existing raw AVIs
    (`build/n32/01-rounds/before/raw`) and fill the gunner's `look.json` row (use the +30 tick stills). Commit.
-1. `node tools/melee/round_clips.mjs --rev=HEAD --label=after` (same seed, same shooters, same crop as before).
+1. **Wait first** until `git log --oneline -5` shows builder 01d's commit with "rifle tail" in it (01d runs in
+   parallel, ~25 min; it clamps the rifle tracer to the muzzle; do step 0 meanwhile). Then
+   `node tools/melee/round_clips.mjs --rev=<that commit sha> --label=after` (same seed, same shooters, same crop as before).
    Check every clip with `ffprobe` (2.0 s, audio stream). Look at `look.json` after vs before: the pistol and
    rifle must now differ (length ratio >= 3, width ratio >= 2 at 32 px/m, measured on frames).
 2. **The play take** (the owner's mode): `node tools/gauntlet/play_takes.mjs --seed=<pick one where wave 3 has
@@ -45,10 +47,12 @@ straw tracer + star flash + deeper crack `shot_swat_rifle`). Read both commits (
 - `export APPDATA=C:/Users/kazda/kiro/gtai-n32/appdata/melee` before every Godot run. Lane lock is
   `build/n31/godot.lock` (the tools take it themselves; do not hold it yourself around a tool that takes it;
   for your own direct runs: create exclusively `01c <pid> <HH:MM>`, wait while another tag holds it < 30 min,
-  remove only yours). Rendering `--rendering-driver d3d12`; windowed `--position 0,1440`. Never kill a process you
+  remove only yours; a lock whose pid is dead (`tasklist /FI "PID eq <pid>"`) and older than 10 min may be
+  removed). Builder 01d holds the lock around its unit tests for a few minutes: wait, do not race it. Rendering `--rendering-driver d3d12`; windowed `--position 0,1440`. Never kill a process you
   did not start (print its CommandLine first). `mem-budget: waiting` = machine full, wait.
 - **Allowlist**: `tools/melee/play_takes_audio*.mjs`, `tools/melee/round_clips*.mjs` (fix-only),
-  `project/dev/melee_n32/**` (fix-only), `docs/decisions.md` (one appended line), `build/n32/**`,
+  `project/dev/melee_n32/**` (fix-only), `docs/decisions.md` (one appended line), `tools/debt/baseline.json` (only through
+  `node tools/debt/debt.mjs --update --accept-regression="dev_loc for n32 melee 01c"` if the ratchet names your files), `build/n32/**`,
   `C:\Users\kazda\kiro\gtai-masters\n32\melee\**`. Anything else: stop and report a NEED. Forbidden: other
   lanes' files (`features/combat/ai/**`, `features/combat/squad/**`, `tools/gauntlet/**`, `features/souls/**`,
   `boot/prologue/**`, `project/dev/gauntlet/**`), `JOURNAL.md`, `REPORT.md`.

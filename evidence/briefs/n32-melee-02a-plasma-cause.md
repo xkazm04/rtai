@@ -56,3 +56,12 @@ arc went from the old 203 deg cone (`cone_dot` -0.2) to the drawn ~89 deg (`swee
 
 ## End with a report
 The cause, the numbers table, the strip paths, the recommendation, commits. Then END.
+
+## Added 01:34 (director)
+- Builder 01c is rendering item 1's after and play take in this tree and has PRIORITY on the lane Godot lock.
+  Do deliverable 1 (the cause, code reading only) first. Take the lock only when it is free, and keep each of
+  your Godot runs short (under ~5 min) so 01c is never blocked long; release between runs. If the lock is held
+  by 01c when you need it, keep reading/writing and retry.
+- A lock whose pid is dead (`tasklist /FI "PID eq <pid>"`) and older than 10 min may be removed.
+- Commit `evidence/n32-melee/02-plasma/before.md` as soon as the cause and the first numbers are in (by minute 25),
+  then add numbers in a second commit. The pre-commit hook can take ~10 minutes; never end with a commit in the hook.

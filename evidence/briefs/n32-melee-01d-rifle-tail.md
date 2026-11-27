@@ -18,14 +18,14 @@ shooter for the first ticks after the shot. Clamp the tail to the round's start:
    testable without a canvas.
 2. `node tools/tests/run_unit.mjs --select=test_enemy_round_look,test_shot_draw`, `node tools/lint/lint.mjs`,
    commit (stage per path).
-3. `node tools/mutate/mutate.mjs --file=project/features/combat/shot_draw.gd --lines=<the lines changed in
-   596ab6dd2 and yours> --tests=test_enemy_round_look,test_shot_draw --max=15` (time budget: stop it at the hard
-   stop); quote killed/(killed+survived) and list survivors.
+3. NO mutate in this call (the director runs it after the lane's renders: one Godot per lane). Commit
+   message must contain the words "rifle tail" (builder 01c waits on `git log` for them).
 
 ## Rules
 - `export APPDATA=C:/Users/kazda/kiro/gtai-n32/appdata/melee` before every Godot run. Lane lock
   `build/n31/godot.lock` (`01d <pid> <HH:MM>`, exclusive create; wait while another tag holds it < 30 min; remove
-  only yours, in a trap so it goes even on failure; the test runner and mutate launch Godot: hold the lock around
+  only yours, in a trap so it goes even on failure; a lock whose pid is dead (check `tasklist /FI "PID eq <pid>"`) and
+  older than 10 min may be removed; the test runner and mutate launch Godot: hold the lock around
   them). Never kill a process you did not start.
 - **Allowlist**: `project/features/combat/shot_draw.gd`, `project/features/combat/enemy_round_look.gd`,
   `project/features/combat/enemy_muzzle_art.gd`, `project/tests/unit/test_enemy_round_look.gd`, a new
