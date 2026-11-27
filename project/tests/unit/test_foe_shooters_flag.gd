@@ -52,3 +52,12 @@ func test_fixed_cap_roster_stays_fixed() -> void:
 	SquadFireFlags.apply(r, "1.0:4", "")
 	r.max_shooters = 2
 	assert_eq(EnemySquad.shooter_slots(r, 9), 2, "a stage's own cap turns the share off")
+
+
+func test_gun_damage_with_one_bad_field_changes_nothing() -> void:
+	var r: EnemyRoster = _roster()
+	var dmg: Dictionary = r.own_damage.duplicate()
+	SquadFireFlags.apply(r, "", "abc:1.3")
+	assert_eq(r.own_damage, dmg, "a bad first field leaves both damages")
+	SquadFireFlags.apply(r, "", "1.2:abc")
+	assert_eq(r.own_damage, dmg, "a bad second field leaves both damages")
