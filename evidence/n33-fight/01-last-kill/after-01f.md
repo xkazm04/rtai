@@ -15,3 +15,15 @@ The clear signal runs inside a simulation step. The old countdown began on the f
 The 40-seed probe with the average bot and three waves found **118/118 wave ends fully visible across 40/40 seeds**. Mean hold was **69.5 simulation ticks**, maximum **132**. The previous predictor measured 75.0 and 139 on the same probe. Its fixture inherits the legacy controls from `GauntletRun`. The windowed entry explicitly selects wheel controls.
 
 With the stock wheel bot, seed 15 ended wave 2 with a claw rake. The take-only `--blade-primary` option sends the bot's close-range attack through primary when it has selected a katana or chainsaw in base form. Its movement, aim, card choice and weapon selection still come from the bot. Both blade arms use this input translation. On seed 15 the game emitted `katana_split_patrol_cop` at tick 1767, serial 26. Its halves settled at age 110 and the cards opened at age 120. The Tonnage take uses the stock bot input.
+
+## Matched takes
+
+The masters and their `frames.json` are in `C:/Users/kazda/kiro/gtai-masters/n33/fight/01-last-kill/`. Each film pairs two 960×1080 centre crops at native 32 px/m. Both sides run at 60 fps, share their history through wave 1 and land the same final strike at film frame 450. The left arm uses `--pick-hold=0` for wave 2. The right arm uses the live hold.
+
+| Master | Verified format | Frames inspected | What plays before the offer |
+| --- | --- | --- | --- |
+| `wave_end_blade_seed15_before_after.mp4` | 1920×1080, 980 frames, 16.33 s | 450, 473, 583 | On the right, the katana flashes and the two halves separate and slide. The left offer covers the strike immediately. |
+| `wave_end_tonnage_seed1_before_after.mp4` | 1920×1080, 927 frames, 15.45 s | 450, 473, 530 | The right side shows Tonnage over the cracked pavement and the scattered pieces coming to rest before the cards rise. |
+| `wave_end_blade_seed15_mid_death_64ppm.png` | 1920×1080, native 64 px/m | Take frame 2036, clear +23 | The same presentation frame shows the frozen left offer at sim tick 1768 and the moving right split at tick 1785. |
+
+The old 11-second Tonnage comparison and its manifest entry were removed. The two replacement films and the PNG were checked against their master copies with SHA-256.
