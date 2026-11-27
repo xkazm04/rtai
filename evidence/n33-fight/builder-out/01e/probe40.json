@@ -1,0 +1,2011 @@
+{
+  "ends": [
+    {
+      "cards": 1041,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 969,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 969,
+      "seed": 1,
+      "wave": 1
+    },
+    {
+      "cards": 1894,
+      "hold": 75,
+      "kill": {
+        "full": true,
+        "needed": 67,
+        "row": "tonnage_wave",
+        "settle": 67,
+        "table": 3,
+        "tick": 1819,
+        "visible": 75,
+        "weapon": "stomp_wave"
+      },
+      "offered": 1819,
+      "seed": 1,
+      "wave": 2
+    },
+    {
+      "cards": 2505,
+      "hold": 37,
+      "kill": {
+        "full": true,
+        "needed": 17,
+        "row": "smg_stitch",
+        "settle": 17,
+        "table": 14,
+        "tick": 2468,
+        "visible": 37,
+        "weapon": "machine_pistol"
+      },
+      "offered": 2468,
+      "seed": 1,
+      "wave": 3
+    },
+    {
+      "cards": 2073,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 52,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 52,
+        "table": 19,
+        "tick": 2001,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2001,
+      "seed": 2,
+      "wave": 1
+    },
+    {
+      "cards": 3260,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 47,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 47,
+        "table": 19,
+        "tick": 3188,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 3188,
+      "seed": 2,
+      "wave": 2
+    },
+    {
+      "cards": 4712,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 4640,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 4640,
+      "seed": 2,
+      "wave": 3
+    },
+    {
+      "cards": 1286,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1214,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1214,
+      "seed": 3,
+      "wave": 1
+    },
+    {
+      "cards": 2627,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 2555,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2555,
+      "seed": 3,
+      "wave": 2
+    },
+    {
+      "cards": 3697,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 3625,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 3625,
+      "seed": 3,
+      "wave": 3
+    },
+    {
+      "cards": 1036,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 964,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 964,
+      "seed": 4,
+      "wave": 1
+    },
+    {
+      "cards": 2105,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 57,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 57,
+        "table": 19,
+        "tick": 2033,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2033,
+      "seed": 4,
+      "wave": 2
+    },
+    {
+      "cards": 3625,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 3553,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 3553,
+      "seed": 4,
+      "wave": 3
+    },
+    {
+      "cards": 1459,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1387,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1387,
+      "seed": 5,
+      "wave": 1
+    },
+    {
+      "cards": 2690,
+      "hold": 91,
+      "kill": {
+        "full": true,
+        "needed": 80,
+        "row": "nail_pin",
+        "settle": 80,
+        "table": 80,
+        "tick": 2599,
+        "visible": 91,
+        "weapon": "gloria"
+      },
+      "offered": 2599,
+      "seed": 5,
+      "wave": 2
+    },
+    {
+      "cards": 3543,
+      "hold": 91,
+      "kill": {
+        "full": true,
+        "needed": 80,
+        "row": "nail_pin",
+        "settle": 80,
+        "table": 80,
+        "tick": 3452,
+        "visible": 91,
+        "weapon": "gloria"
+      },
+      "offered": 3452,
+      "seed": 5,
+      "wave": 3
+    },
+    {
+      "cards": 1223,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1151,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1151,
+      "seed": 6,
+      "wave": 1
+    },
+    {
+      "cards": 2705,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 2633,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2633,
+      "seed": 6,
+      "wave": 2
+    },
+    {
+      "cards": 4252,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 4180,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 4180,
+      "seed": 6,
+      "wave": 3
+    },
+    {
+      "cards": 1715,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1643,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1643,
+      "seed": 7,
+      "wave": 1
+    },
+    {
+      "cards": 3174,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 3102,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 3102,
+      "seed": 7,
+      "wave": 2
+    },
+    {
+      "cards": 4669,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 4597,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 4597,
+      "seed": 7,
+      "wave": 3
+    },
+    {
+      "cards": 1905,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1833,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1833,
+      "seed": 8,
+      "wave": 1
+    },
+    {
+      "cards": 2930,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 2858,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2858,
+      "seed": 8,
+      "wave": 2
+    },
+    {
+      "cards": 3734,
+      "hold": 64,
+      "kill": {
+        "full": true,
+        "needed": 54,
+        "row": "claw_rake_kill_contractor",
+        "settle": 54,
+        "table": 19,
+        "tick": 3670,
+        "visible": 64,
+        "weapon": "claw"
+      },
+      "offered": 3670,
+      "seed": 8,
+      "wave": 3
+    },
+    {
+      "cards": 1383,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1311,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1311,
+      "seed": 9,
+      "wave": 1
+    },
+    {
+      "cards": 2704,
+      "hold": 59,
+      "kill": {
+        "full": true,
+        "needed": 48,
+        "row": "baton_overload_patrol_cop",
+        "settle": 48,
+        "table": 48,
+        "tick": 2645,
+        "visible": 59,
+        "weapon": "electro_baton"
+      },
+      "offered": 2645,
+      "seed": 9,
+      "wave": 2
+    },
+    {
+      "cards": 5145,
+      "hold": 104,
+      "kill": {
+        "full": true,
+        "needed": 79,
+        "row": "hand_cannon_blowback",
+        "settle": 79,
+        "table": 3,
+        "tick": 5041,
+        "visible": 104,
+        "weapon": "hand_cannon"
+      },
+      "offered": 5041,
+      "seed": 9,
+      "wave": 3
+    },
+    {
+      "cards": 1116,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 41,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 41,
+        "table": 19,
+        "tick": 1044,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1044,
+      "seed": 10,
+      "wave": 1
+    },
+    {
+      "cards": 2562,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 2490,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2490,
+      "seed": 10,
+      "wave": 2
+    },
+    {
+      "cards": 3971,
+      "hold": 64,
+      "kill": {
+        "full": true,
+        "needed": 54,
+        "row": "claw_rake_kill_contractor",
+        "settle": 54,
+        "table": 19,
+        "tick": 3907,
+        "visible": 64,
+        "weapon": "claw"
+      },
+      "offered": 3907,
+      "seed": 10,
+      "wave": 3
+    },
+    {
+      "cards": 1548,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 44,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 44,
+        "table": 19,
+        "tick": 1476,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1476,
+      "seed": 11,
+      "wave": 1
+    },
+    {
+      "cards": 2639,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 2567,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2567,
+      "seed": 11,
+      "wave": 2
+    },
+    {
+      "cards": 3282,
+      "hold": 91,
+      "kill": {
+        "full": true,
+        "needed": 80,
+        "row": "nail_pin",
+        "settle": 80,
+        "table": 80,
+        "tick": 3191,
+        "visible": 91,
+        "weapon": "gloria"
+      },
+      "offered": 3191,
+      "seed": 11,
+      "wave": 3
+    },
+    {
+      "cards": 1962,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1890,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1890,
+      "seed": 12,
+      "wave": 1
+    },
+    {
+      "cards": 2956,
+      "hold": 91,
+      "kill": {
+        "full": true,
+        "needed": 80,
+        "row": "nail_pin",
+        "settle": 80,
+        "table": 80,
+        "tick": 2865,
+        "visible": 91,
+        "weapon": "gloria"
+      },
+      "offered": 2865,
+      "seed": 12,
+      "wave": 2
+    },
+    {
+      "cards": 3730,
+      "hold": 91,
+      "kill": {
+        "full": true,
+        "needed": 80,
+        "row": "nail_pin",
+        "settle": 80,
+        "table": 80,
+        "tick": 3639,
+        "visible": 91,
+        "weapon": "gloria"
+      },
+      "offered": 3639,
+      "seed": 12,
+      "wave": 3
+    },
+    {
+      "cards": 1261,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1189,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1189,
+      "seed": 13,
+      "wave": 1
+    },
+    {
+      "cards": 2198,
+      "hold": 37,
+      "kill": {
+        "full": true,
+        "needed": 26,
+        "row": "pistol_snap",
+        "settle": 26,
+        "table": 26,
+        "tick": 2161,
+        "visible": 37,
+        "weapon": "pistol"
+      },
+      "offered": 2161,
+      "seed": 13,
+      "wave": 2
+    },
+    {
+      "cards": 2746,
+      "hold": 37,
+      "kill": {
+        "full": true,
+        "needed": 26,
+        "row": "pistol_snap",
+        "settle": 26,
+        "table": 26,
+        "tick": 2709,
+        "visible": 37,
+        "weapon": "pistol"
+      },
+      "offered": 2709,
+      "seed": 13,
+      "wave": 3
+    },
+    {
+      "cards": 1423,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 42,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 42,
+        "table": 19,
+        "tick": 1351,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1351,
+      "seed": 14,
+      "wave": 1
+    },
+    {
+      "cards": 3222,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 3150,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 3150,
+      "seed": 14,
+      "wave": 2
+    },
+    {
+      "cards": 3734,
+      "hold": 37,
+      "kill": {
+        "full": true,
+        "needed": 17,
+        "row": "smg_stitch",
+        "settle": 17,
+        "table": 14,
+        "tick": 3697,
+        "visible": 37,
+        "weapon": "machine_pistol"
+      },
+      "offered": 3697,
+      "seed": 14,
+      "wave": 3
+    },
+    {
+      "cards": 1221,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 42,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 42,
+        "table": 19,
+        "tick": 1149,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1149,
+      "seed": 15,
+      "wave": 1
+    },
+    {
+      "cards": 2482,
+      "hold": 122,
+      "kill": {
+        "full": true,
+        "needed": 112,
+        "row": "katana_split_patrol_cop",
+        "settle": 112,
+        "table": 6,
+        "tick": 2360,
+        "visible": 122,
+        "weapon": "katana"
+      },
+      "offered": 2360,
+      "seed": 15,
+      "wave": 2
+    },
+    {
+      "cards": 3094,
+      "hold": 37,
+      "kill": {
+        "full": true,
+        "needed": 26,
+        "row": "pistol_snap",
+        "settle": 26,
+        "table": 26,
+        "tick": 3057,
+        "visible": 37,
+        "weapon": "pistol"
+      },
+      "offered": 3057,
+      "seed": 15,
+      "wave": 3
+    },
+    {
+      "cards": 1722,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1650,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1650,
+      "seed": 16,
+      "wave": 1
+    },
+    {
+      "cards": 3559,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 45,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 45,
+        "table": 19,
+        "tick": 3487,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 3487,
+      "seed": 16,
+      "wave": 2
+    },
+    {
+      "cards": 914,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 842,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 842,
+      "seed": 17,
+      "wave": 1
+    },
+    {
+      "cards": 2121,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 54,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 54,
+        "table": 19,
+        "tick": 2049,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2049,
+      "seed": 17,
+      "wave": 2
+    },
+    {
+      "cards": 2687,
+      "hold": 37,
+      "kill": {
+        "full": true,
+        "needed": 26,
+        "row": "pistol_snap",
+        "settle": 26,
+        "table": 26,
+        "tick": 2650,
+        "visible": 37,
+        "weapon": "pistol"
+      },
+      "offered": 2650,
+      "seed": 17,
+      "wave": 3
+    },
+    {
+      "cards": 1654,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 49,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 49,
+        "table": 19,
+        "tick": 1582,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1582,
+      "seed": 18,
+      "wave": 1
+    },
+    {
+      "cards": 3544,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 3472,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 3472,
+      "seed": 18,
+      "wave": 2
+    },
+    {
+      "cards": 4450,
+      "hold": 127,
+      "kill": {
+        "full": true,
+        "needed": 107,
+        "row": "katana_split_contractor",
+        "settle": 107,
+        "table": 6,
+        "tick": 4323,
+        "visible": 127,
+        "weapon": "katana"
+      },
+      "offered": 4323,
+      "seed": 18,
+      "wave": 3
+    },
+    {
+      "cards": 1265,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1193,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1193,
+      "seed": 19,
+      "wave": 1
+    },
+    {
+      "cards": 2552,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 42,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 42,
+        "table": 19,
+        "tick": 2480,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2480,
+      "seed": 19,
+      "wave": 2
+    },
+    {
+      "cards": 3845,
+      "hold": 105,
+      "kill": {
+        "full": true,
+        "needed": 88,
+        "row": "hand_cannon_blowback",
+        "settle": 88,
+        "table": 3,
+        "tick": 3740,
+        "visible": 105,
+        "weapon": "hand_cannon"
+      },
+      "offered": 3740,
+      "seed": 19,
+      "wave": 3
+    },
+    {
+      "cards": 1309,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 47,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 47,
+        "table": 19,
+        "tick": 1237,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1237,
+      "seed": 20,
+      "wave": 1
+    },
+    {
+      "cards": 2373,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 38,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 38,
+        "table": 19,
+        "tick": 2301,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2301,
+      "seed": 20,
+      "wave": 2
+    },
+    {
+      "cards": 3578,
+      "hold": 103,
+      "kill": {
+        "full": true,
+        "needed": 93,
+        "row": "hand_cannon_blowback",
+        "settle": 93,
+        "table": 3,
+        "tick": 3475,
+        "visible": 103,
+        "weapon": "hand_cannon"
+      },
+      "offered": 3475,
+      "seed": 20,
+      "wave": 3
+    },
+    {
+      "cards": 1473,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1401,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1401,
+      "seed": 21,
+      "wave": 1
+    },
+    {
+      "cards": 2058,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1986,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1986,
+      "seed": 21,
+      "wave": 2
+    },
+    {
+      "cards": 2553,
+      "hold": 64,
+      "kill": {
+        "full": true,
+        "needed": 54,
+        "row": "claw_rake_kill_contractor",
+        "settle": 54,
+        "table": 19,
+        "tick": 2489,
+        "visible": 64,
+        "weapon": "claw"
+      },
+      "offered": 2489,
+      "seed": 21,
+      "wave": 3
+    },
+    {
+      "cards": 1415,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1343,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1343,
+      "seed": 22,
+      "wave": 1
+    },
+    {
+      "cards": 2411,
+      "hold": 59,
+      "kill": {
+        "full": true,
+        "needed": 48,
+        "row": "baton_overload_patrol_cop",
+        "settle": 48,
+        "table": 48,
+        "tick": 2352,
+        "visible": 59,
+        "weapon": "electro_baton"
+      },
+      "offered": 2352,
+      "seed": 22,
+      "wave": 2
+    },
+    {
+      "cards": 4833,
+      "hold": 59,
+      "kill": {
+        "full": true,
+        "needed": 48,
+        "row": "baton_overload_patrol_cop",
+        "settle": 48,
+        "table": 48,
+        "tick": 4774,
+        "visible": 59,
+        "weapon": "electro_baton"
+      },
+      "offered": 4774,
+      "seed": 22,
+      "wave": 3
+    },
+    {
+      "cards": 1522,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1450,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1450,
+      "seed": 23,
+      "wave": 1
+    },
+    {
+      "cards": 2593,
+      "hold": 91,
+      "kill": {
+        "full": true,
+        "needed": 80,
+        "row": "nail_pin",
+        "settle": 80,
+        "table": 80,
+        "tick": 2502,
+        "visible": 91,
+        "weapon": "gloria"
+      },
+      "offered": 2502,
+      "seed": 23,
+      "wave": 2
+    },
+    {
+      "cards": 3497,
+      "hold": 91,
+      "kill": {
+        "full": true,
+        "needed": 80,
+        "row": "nail_pin",
+        "settle": 80,
+        "table": 80,
+        "tick": 3406,
+        "visible": 91,
+        "weapon": "gloria"
+      },
+      "offered": 3406,
+      "seed": 23,
+      "wave": 3
+    },
+    {
+      "cards": 2068,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1996,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1996,
+      "seed": 24,
+      "wave": 1
+    },
+    {
+      "cards": 3557,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 3485,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 3485,
+      "seed": 24,
+      "wave": 2
+    },
+    {
+      "cards": 5545,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 5473,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 5473,
+      "seed": 24,
+      "wave": 3
+    },
+    {
+      "cards": 1654,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 42,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 42,
+        "table": 19,
+        "tick": 1582,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1582,
+      "seed": 25,
+      "wave": 1
+    },
+    {
+      "cards": 2790,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 42,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 42,
+        "table": 19,
+        "tick": 2718,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2718,
+      "seed": 25,
+      "wave": 2
+    },
+    {
+      "cards": 3448,
+      "hold": 37,
+      "kill": {
+        "full": true,
+        "needed": 26,
+        "row": "pistol_snap",
+        "settle": 26,
+        "table": 26,
+        "tick": 3411,
+        "visible": 37,
+        "weapon": "pistol"
+      },
+      "offered": 3411,
+      "seed": 25,
+      "wave": 3
+    },
+    {
+      "cards": 1607,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 49,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 49,
+        "table": 19,
+        "tick": 1535,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1535,
+      "seed": 26,
+      "wave": 1
+    },
+    {
+      "cards": 2903,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 2831,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2831,
+      "seed": 26,
+      "wave": 2
+    },
+    {
+      "cards": 6660,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 59,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 59,
+        "table": 19,
+        "tick": 6588,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 6588,
+      "seed": 26,
+      "wave": 3
+    },
+    {
+      "cards": 2082,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 2010,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2010,
+      "seed": 27,
+      "wave": 1
+    },
+    {
+      "cards": 3086,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 3014,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 3014,
+      "seed": 27,
+      "wave": 2
+    },
+    {
+      "cards": 4323,
+      "hold": 108,
+      "kill": {
+        "full": true,
+        "needed": 56,
+        "row": "hand_cannon_blowback",
+        "settle": 56,
+        "table": 3,
+        "tick": 4215,
+        "visible": 108,
+        "weapon": "hand_cannon"
+      },
+      "offered": 4215,
+      "seed": 27,
+      "wave": 3
+    },
+    {
+      "cards": 1443,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1371,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1371,
+      "seed": 28,
+      "wave": 1
+    },
+    {
+      "cards": 2591,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 60,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 60,
+        "table": 19,
+        "tick": 2519,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2519,
+      "seed": 28,
+      "wave": 2
+    },
+    {
+      "cards": 4431,
+      "hold": 64,
+      "kill": {
+        "full": true,
+        "needed": 54,
+        "row": "claw_rake_kill_contractor",
+        "settle": 54,
+        "table": 19,
+        "tick": 4367,
+        "visible": 64,
+        "weapon": "claw"
+      },
+      "offered": 4367,
+      "seed": 28,
+      "wave": 3
+    },
+    {
+      "cards": 2234,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 2162,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2162,
+      "seed": 29,
+      "wave": 1
+    },
+    {
+      "cards": 3133,
+      "hold": 121,
+      "kill": {
+        "full": true,
+        "needed": 111,
+        "row": "katana_split_patrol_cop",
+        "settle": 111,
+        "table": 6,
+        "tick": 3012,
+        "visible": 121,
+        "weapon": "katana"
+      },
+      "offered": 3012,
+      "seed": 29,
+      "wave": 2
+    },
+    {
+      "cards": 4502,
+      "hold": 104,
+      "kill": {
+        "full": true,
+        "needed": 81,
+        "row": "hand_cannon_blowback",
+        "settle": 81,
+        "table": 3,
+        "tick": 4398,
+        "visible": 104,
+        "weapon": "hand_cannon"
+      },
+      "offered": 4398,
+      "seed": 29,
+      "wave": 3
+    },
+    {
+      "cards": 1852,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 57,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 57,
+        "table": 19,
+        "tick": 1780,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1780,
+      "seed": 30,
+      "wave": 1
+    },
+    {
+      "cards": 2827,
+      "hold": 91,
+      "kill": {
+        "full": true,
+        "needed": 80,
+        "row": "nail_pin",
+        "settle": 80,
+        "table": 80,
+        "tick": 2736,
+        "visible": 91,
+        "weapon": "gloria"
+      },
+      "offered": 2736,
+      "seed": 30,
+      "wave": 2
+    },
+    {
+      "cards": 3679,
+      "hold": 91,
+      "kill": {
+        "full": true,
+        "needed": 80,
+        "row": "nail_pin",
+        "settle": 80,
+        "table": 80,
+        "tick": 3588,
+        "visible": 91,
+        "weapon": "gloria"
+      },
+      "offered": 3588,
+      "seed": 30,
+      "wave": 3
+    },
+    {
+      "cards": 1602,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 39,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 39,
+        "table": 19,
+        "tick": 1530,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1530,
+      "seed": 31,
+      "wave": 1
+    },
+    {
+      "cards": 2709,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 2637,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2637,
+      "seed": 31,
+      "wave": 2
+    },
+    {
+      "cards": 4459,
+      "hold": 64,
+      "kill": {
+        "full": true,
+        "needed": 54,
+        "row": "claw_rake_kill_contractor",
+        "settle": 54,
+        "table": 19,
+        "tick": 4395,
+        "visible": 64,
+        "weapon": "claw"
+      },
+      "offered": 4395,
+      "seed": 31,
+      "wave": 3
+    },
+    {
+      "cards": 1963,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1891,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1891,
+      "seed": 32,
+      "wave": 1
+    },
+    {
+      "cards": 3006,
+      "hold": 91,
+      "kill": {
+        "full": true,
+        "needed": 80,
+        "row": "nail_pin",
+        "settle": 80,
+        "table": 80,
+        "tick": 2915,
+        "visible": 91,
+        "weapon": "gloria"
+      },
+      "offered": 2915,
+      "seed": 32,
+      "wave": 2
+    },
+    {
+      "cards": 3858,
+      "hold": 91,
+      "kill": {
+        "full": true,
+        "needed": 80,
+        "row": "nail_pin",
+        "settle": 80,
+        "table": 80,
+        "tick": 3767,
+        "visible": 91,
+        "weapon": "gloria"
+      },
+      "offered": 3767,
+      "seed": 32,
+      "wave": 3
+    },
+    {
+      "cards": 1003,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 931,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 931,
+      "seed": 33,
+      "wave": 1
+    },
+    {
+      "cards": 2394,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 2322,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2322,
+      "seed": 33,
+      "wave": 2
+    },
+    {
+      "cards": 3539,
+      "hold": 64,
+      "kill": {
+        "full": true,
+        "needed": 48,
+        "row": "claw_rake_kill_contractor",
+        "settle": 48,
+        "table": 19,
+        "tick": 3475,
+        "visible": 64,
+        "weapon": "claw"
+      },
+      "offered": 3475,
+      "seed": 33,
+      "wave": 3
+    },
+    {
+      "cards": 2403,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 42,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 42,
+        "table": 19,
+        "tick": 2331,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2331,
+      "seed": 34,
+      "wave": 1
+    },
+    {
+      "cards": 4136,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 4064,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 4064,
+      "seed": 34,
+      "wave": 2
+    },
+    {
+      "cards": 6446,
+      "hold": 139,
+      "kill": {
+        "full": true,
+        "needed": 129,
+        "row": "katana_split_contractor",
+        "settle": 129,
+        "table": 6,
+        "tick": 6307,
+        "visible": 139,
+        "weapon": "katana"
+      },
+      "offered": 6307,
+      "seed": 34,
+      "wave": 3
+    },
+    {
+      "cards": 2166,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 2094,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2094,
+      "seed": 35,
+      "wave": 1
+    },
+    {
+      "cards": 3365,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 3293,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 3293,
+      "seed": 35,
+      "wave": 2
+    },
+    {
+      "cards": 4214,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 4142,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 4142,
+      "seed": 35,
+      "wave": 3
+    },
+    {
+      "cards": 1341,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1269,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1269,
+      "seed": 36,
+      "wave": 1
+    },
+    {
+      "cards": 2587,
+      "hold": 122,
+      "kill": {
+        "full": true,
+        "needed": 112,
+        "row": "katana_split_patrol_cop",
+        "settle": 112,
+        "table": 6,
+        "tick": 2465,
+        "visible": 122,
+        "weapon": "katana"
+      },
+      "offered": 2465,
+      "seed": 36,
+      "wave": 2
+    },
+    {
+      "cards": 3903,
+      "hold": 121,
+      "kill": {
+        "full": true,
+        "needed": 111,
+        "row": "katana_split_patrol_cop",
+        "settle": 111,
+        "table": 6,
+        "tick": 3782,
+        "visible": 121,
+        "weapon": "katana"
+      },
+      "offered": 3782,
+      "seed": 36,
+      "wave": 3
+    },
+    {
+      "cards": 1559,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1487,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1487,
+      "seed": 37,
+      "wave": 1
+    },
+    {
+      "cards": 1952,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1880,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1880,
+      "seed": 37,
+      "wave": 2
+    },
+    {
+      "cards": 2723,
+      "hold": 59,
+      "kill": {
+        "full": true,
+        "needed": 48,
+        "row": "baton_overload_contractor",
+        "settle": 48,
+        "table": 48,
+        "tick": 2664,
+        "visible": 59,
+        "weapon": "electro_baton"
+      },
+      "offered": 2664,
+      "seed": 37,
+      "wave": 3
+    },
+    {
+      "cards": 1191,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 38,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 38,
+        "table": 19,
+        "tick": 1119,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1119,
+      "seed": 38,
+      "wave": 1
+    },
+    {
+      "cards": 2437,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 47,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 47,
+        "table": 19,
+        "tick": 2365,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2365,
+      "seed": 38,
+      "wave": 2
+    },
+    {
+      "cards": 3027,
+      "hold": 37,
+      "kill": {
+        "full": true,
+        "needed": 17,
+        "row": "smg_stitch",
+        "settle": 17,
+        "table": 14,
+        "tick": 2990,
+        "visible": 37,
+        "weapon": "machine_pistol"
+      },
+      "offered": 2990,
+      "seed": 38,
+      "wave": 3
+    },
+    {
+      "cards": 1341,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1269,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1269,
+      "seed": 39,
+      "wave": 1
+    },
+    {
+      "cards": 2396,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 36,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 36,
+        "table": 19,
+        "tick": 2324,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2324,
+      "seed": 39,
+      "wave": 2
+    },
+    {
+      "cards": 1496,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 1424,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 1424,
+      "seed": 40,
+      "wave": 1
+    },
+    {
+      "cards": 2882,
+      "hold": 72,
+      "kill": {
+        "full": true,
+        "needed": 62,
+        "row": "claw_rake_kill_patrol_cop",
+        "settle": 62,
+        "table": 19,
+        "tick": 2810,
+        "visible": 72,
+        "weapon": "claw"
+      },
+      "offered": 2810,
+      "seed": 40,
+      "wave": 2
+    },
+    {
+      "cards": 4816,
+      "hold": 108,
+      "kill": {
+        "full": true,
+        "needed": 54,
+        "row": "hand_cannon_blowback",
+        "settle": 54,
+        "table": 3,
+        "tick": 4708,
+        "visible": 108,
+        "weapon": "hand_cannon"
+      },
+      "offered": 4708,
+      "seed": 40,
+      "wave": 3
+    }
+  ],
+  "hold": -1
+}

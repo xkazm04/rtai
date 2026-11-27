@@ -266,7 +266,14 @@
         "2026-11-27: n33 fight 01d hold by death (dev_loc 47765 -> 48253)",
         "2026-11-27: n33 fight 01d + 03a dev probes merged (last_kill hold, react matrix) (dev_loc 48687 -> 48766)",
         "2026-11-27: n33 04b carries the 04a move probe (project/dev/fight_n33/moves) to re-measure the katana (dev_loc 48766 -> 49337)",
-        "2026-11-27: n33 04b move probe finds 02c's ArenaRigs child (dev_loc 49337 -> 49345)"
+        "2026-11-27: n33 04b move probe finds 02c's ArenaRigs child (dev_loc 49337 -> 49345)",
+        "2026-11-27: n33 fight 01f live hold (dev_loc 48766 -> 48882)",
+        "2026-11-27: n33 fight 01f live hold (dev_loc 48882 -> 48911)",
+        "2026-11-27: n33 fight 03h matrix crop (dev_loc 48911 -> 49044)",
+        "2026-11-27: n33 fight 04a move probe (dev_loc 49044 -> 49615)",
+        "2026-11-27: n33 03i: the hit flash probe (dev/fight_n33/flash) measures the struck figure's luma on hit ticks (dev_loc 48911 -> 49144)",
+        "2026-11-27: n33 03i: flash probe safe cast (+1 line) (dev_loc 49144 -> 49145)",
+        "2026-11-27: n33 fight merge 03i: flash probe + 04a move probe dev code (dev_loc 49615 -> 49849)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -278,11 +285,11 @@
         "project/dev/cast": 4195,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/fight_n33": 1534,
+        "project/dev/fight_n33": 2032,
         "project/dev/foes_n31": 1234,
         "project/dev/foes_n32": 217,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2651,
+        "project/dev/gauntlet": 2657,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1766,
@@ -317,7 +324,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 49345
+      "total": 49849
     },
     "direct_cmdline_reads": {
       "accepted": [

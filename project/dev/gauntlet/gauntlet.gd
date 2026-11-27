@@ -29,7 +29,6 @@ const BOT_PATH: String = "res://features/gauntlet/bot/gauntlet_bot.gd"
 @export var camera_ppm: float = 32.0
 
 var pick_hold: int = PICK_HOLD_TICKS
-var hold_est: LastKillHold = LastKillHold.new()
 
 var run: GauntletRun = GauntletRun.new()
 var session: GauntletSession
@@ -38,6 +37,7 @@ var waves: GauntletWaves
 var view: GauntletView
 var hud: GauntletHud
 var pick_view: GauntletPickView
+var cast: ArenaRigs
 var _rockets: GauntletRocketProbe = GauntletRocketProbe.new()
 var _result_path: String = ""
 
@@ -137,15 +137,14 @@ func _open_view(film: bool) -> void:
 		pick_view.waves = waves
 		pick_view.pilot = pilot
 		pick_view.hold_ticks = pick_hold
-		if pick_hold < 0:
-			hold_est.attach(session)
-			pick_view.hold_source = hold_est.ticks
 		hud.add_child(pick_view)
 		hud.move_child(hud.get_node(^"Status"), -1)
-	var cast: ArenaRigs = ArenaRigs.new()
+	cast = ArenaRigs.new()
 	add_child(cast)
 	@warning_ignore("return_value_discarded")
 	cast.attach(session.stage, view, session.world.context())
+	if pick_view != null and pick_hold < 0:
+		pick_view.watch_deaths(session, cast)
 	if cast.ghost_view != null:
 		view.style_ghost_meter(cast.ghost_view.hud)
 	session.live.viewport = get_viewport()

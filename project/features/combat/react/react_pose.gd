@@ -109,7 +109,7 @@ static func _knockdown(r: HumanReact, rig: CutRig, k: float) -> void:
 
 ## Recoils behind the shield: shoved straight back, hands braced, head tucked.
 static func _shield(r: HumanReact, rig: CutRig, e: float) -> void:
-	r.off = Vector2(-r.travel * e, 0.0)
+	r.slide = r.dir * r.travel * e
 	rig.c_hands_up = maxf(rig.c_hands_up, 0.35 * e)
 	r.head_off = Vector2(-30.0 * e, 0.0)
 	r.head_s = 1.0 - 0.08 * e

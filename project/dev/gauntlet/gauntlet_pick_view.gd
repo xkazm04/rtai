@@ -6,8 +6,8 @@ var waves: GauntletWaves
 var pilot: GauntletPilot
 ## Ticks the world runs after the clear before the first offer's cards show (0 = at once).
 var hold_ticks: int = 0
-## When set, asked at each first offer for the hold in ticks (overrides hold_ticks).
-var hold_source: Callable = Callable()
+## Negative hold_ticks samples the wave's death state until it releases the offer.
+var live_hold: LastKillHold
 var _hold_left: int = 0
 var _frames: int
 var _cards: HBoxContainer
@@ -30,13 +30,22 @@ func _ready() -> void:
 	hide()
 
 
+func watch_deaths(session: GauntletSession, cast: ArenaRigs = null) -> void:
+	live_hold = LastKillHold.new()
+	live_hold.attach(session)
+	if cast != null:
+		live_hold.rig_lookup = func(id: int) -> CutRig: return RobotShutdownFx.rig_for(cast, id)
+
+
 func _present(ids: Array[StringName]) -> void:
 	for child: Node in _cards.get_children():
 		_cards.remove_child(child)
 		child.queue_free()
 	_frames = 0
 	_selected_slot = -1
-	_hold_left = 0 if visible else _hold_for_offer()  # a stacked pick follows its own cards
+	_hold_left = 0 if visible else hold_ticks  # a stacked pick follows its own cards
+	if _hold_left < 0:
+		live_hold.begin()
 	_caption.text = tr("GAUNTLET__CLEARED").format({"wave": waves.pick_wave()})
 	if waves.owed_total > 1:
 		var count: Dictionary = {"index": waves.owed_index, "total": waves.owed_total}
@@ -57,20 +66,18 @@ func _present(ids: Array[StringName]) -> void:
 		_reveal()
 
 
-func _hold_for_offer() -> int:
-	if hold_source.is_null():
-		return hold_ticks
-	var ticks: int = hold_source.call()
-	return ticks
-
-
 ## The cards wait while the last death plays: the gauntlet keeps stepping the world.
 func holding() -> bool:
-	return _hold_left > 0
+	return _hold_left != 0
 
 
 func hold_step() -> void:
-	_hold_left -= 1
+	if _hold_left < 0:
+		if not live_hold.ready_to_show():
+			return
+		_hold_left = 0
+	else:
+		_hold_left -= 1
 	if _hold_left == 0:
 		_reveal()
 

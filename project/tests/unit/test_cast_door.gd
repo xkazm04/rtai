@@ -76,7 +76,7 @@ func test_door_and_gunner_cards_flash_with_their_rig() -> void:
 		assert_null(card.material)
 		rig.set_tint(true)
 		card.sync_tint(rig.is_tinted())
-		assert_eq(card.material, PartMaterials.get_mat(PartMaterials.PartKind.PART, true, 0))
+		assert_eq(card.material, InkHit.flash_material(), "the card's own drawing, lifted")
 		rig.set_tint(false)
 		card.sync_tint(rig.is_tinted())
 		assert_null(card.material)

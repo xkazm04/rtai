@@ -119,6 +119,21 @@ func pre(rig: CutRig, dt: float) -> void:
 func post(rig: CutRig) -> void:
 	if kind == &"" and limp <= 0.0:
 		return
+	# A whole-figure wound already has its scale, lean and shove about the boot.
+	# The socket below animates the separate head and would apply that motion a second time.
+	var card: Sprite2D = rig.head_card
+	var bracing: bool = kind == &"shield" and StreetWalkerCards.hides_parts(rig)
+	var keep_pose: bool = (
+		bracing
+		or (
+			kind in [&"flinch", &"stagger"]
+			and card != null
+			and StreetWalkerHit.is_grid(str(card.get_meta(StreetWalkerCards.ON, "")))
+		)
+	)
+	var placed: Transform2D = card.global_transform if keep_pose else Transform2D.IDENTITY
+	if bracing:
+		placed = StreetWalkerHit.shield_pose(rig, placed.get_scale())
 	var b: Transform2D = Transform2D(rot, scl, 0.0, off)
 	rig.body.transform = b * rig.body.transform
 	var h: Transform2D = (
@@ -128,6 +143,8 @@ func post(rig: CutRig) -> void:
 	rig.head.transform = h
 	rig.modulate = Color.WHITE.lerp(CHAR, tint)
 	rig.rotation += turn
+	if keep_pose:
+		card.global_transform = placed
 
 
 func _rest() -> void:

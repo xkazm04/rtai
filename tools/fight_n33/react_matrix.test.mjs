@@ -54,3 +54,10 @@ test('native-size 64 sheets group by body, 32 fits on one page', () => {
     for (const cols of sheets) assert.ok(152 + (15 * ppm + 8) * cols.length <= 8000);
   }
 });
+
+test('a wide melee pose splits a body group without resizing the frames', () => {
+  const kinds = ['one', 'two', 'three', 'four'];
+  const groups = Object.fromEntries(kinds.map(k => [k, 'machine']));
+  const rows = kinds.map(kind => ({ kind, hit: {}, death: { tile_px: [450, 192] } }));
+  assert.deepEqual(sheetGroups(kinds, groups, 64, rows), [['one', 'two', 'three'], ['four']]);
+});

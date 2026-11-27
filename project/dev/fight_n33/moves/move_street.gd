@@ -23,16 +23,8 @@ func _invalid_arg(args: ArenaArgs) -> String:
 
 func _run_headless() -> void:
 	_open_view(true)
-	trace.bind(session, _cast(), view)
+	trace.bind(session, cast, view)
 	process_priority = 999
-
-
-## 04b: n33-fight-02c's gauntlet keeps its ArenaRigs local (a child), not the later `cast` field.
-func _cast() -> ArenaRigs:
-	for n: Node in get_children():
-		if n is ArenaRigs:
-			return n as ArenaRigs
-	return null
 
 
 func _process(_delta: float) -> void:

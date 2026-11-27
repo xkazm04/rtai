@@ -28,65 +28,134 @@ func after_each() -> void:
 	entry.free()
 
 
-func _clear() -> void:
+func _clear(weapon: StringName = &"claw") -> void:
 	var s: GauntletSession = entry.session
 	s.stage.arena.rivet.pos.x = s.street.current().end_x() + 0.1
 	s.step()
 	for foe: Fighter in s.stage.arena.hostiles:
-		s.stage.arena.damage(foe, foe.max_hp * 10, s.stage.arena.rivet.id, &"claw")
+		s.stage.arena.damage(foe, foe.max_hp * 10, s.stage.arena.rivet.id, weapon)
 	s.step()
 
 
-func test_default_hold_follows_the_death_length() -> void:
-	assert_eq(entry.pick_hold, Entry.PICK_HOLD_TICKS)
-	assert_lt(Entry.PICK_HOLD_TICKS, 0)
+func _live() -> LastKillHold:
+	view.hold_ticks = entry.pick_hold
+	view.watch_deaths(entry.session)
+	return view.live_hold
 
 
-func test_hold_is_the_owed_ticks_plus_grace() -> void:
-	assert_eq(LastKillHold.clamp_hold(62), 62 + LastKillHold.GRACE_TICKS)
-	assert_gt(LastKillHold.clamp_hold(112), LastKillHold.clamp_hold(62))
-
-
-func test_hold_has_a_floor_and_a_cap() -> void:
-	assert_eq(LastKillHold.clamp_hold(0), LastKillHold.FLOOR_TICKS)
-	assert_eq(LastKillHold.clamp_hold(-40), LastKillHold.FLOOR_TICKS)
-	assert_eq(LastKillHold.clamp_hold(139), 149)
-	assert_eq(LastKillHold.clamp_hold(140), LastKillHold.CAP_TICKS)
-	assert_eq(LastKillHold.clamp_hold(900), LastKillHold.CAP_TICKS)
-
-
-func test_a_longer_death_holds_the_cards_longer() -> void:
-	var est: LastKillHold = LastKillHold.new()
-	est.attach(entry.session)
-	var tick: int = entry.session.tick()
-	est.need.record(1, tick).table = 40
-	assert_eq(est.ticks(), 40 + LastKillHold.GRACE_TICKS)
-	est.need.record(2, tick).table = 112
-	assert_eq(est.ticks(), 112 + LastKillHold.GRACE_TICKS)
-	est.need.record(3, tick).table = 400
-	assert_eq(est.ticks(), LastKillHold.CAP_TICKS)
-
-
-func test_the_view_asks_the_source_for_its_hold() -> void:
-	view.hold_source = func() -> int: return 7
-	_clear()
-	assert_true(view.holding())
-	for i: int in 6:
+func _steps(count: int) -> void:
+	for i: int in count:
 		entry._physics_process(SimClock.TICK_DT)
+
+
+func _dying_rig() -> CutRig:
+	var hold: LastKillHold = _live()
+	var rig: CutRig = autofree(CutRig.new())
+	rig.react = HumanReact.new()
+	rig.react.dying = true
+	hold.rig_lookup = func(_id: int) -> CutRig: return rig
+	entry.session.kills_hook.kills.table.gore_full = false
+	return rig
+
+
+func test_dying_body_holds_until_ten_ticks_after_its_last_pose() -> void:
+	var rig: CutRig = _dying_rig()
+	_clear()
+	_steps(80)
 	assert_false(view.visible)
-	entry._physics_process(SimClock.TICK_DT)
+	rig.react.settle()
+	_steps(10)
+	assert_false(view.visible)
+	_steps(1)
+	assert_true(view.visible)
+
+
+func test_settled_body_shows_at_floor_even_if_authored_clip_is_longer() -> void:
+	_dying_rig().react.settle()
+	_clear()
+	_steps(LastKillHold.FLOOR_TICKS - 2)  # the clear step already advanced the clock once
+	assert_false(view.visible)
+	_steps(1)
+	assert_true(view.visible)
+
+
+func test_moving_piece_caps_at_150_sim_ticks() -> void:
+	var hold: LastKillHold = _live()
+	_clear()
+	var pool: GibSim = entry.session.kills_hook.kills.gibs
+	pool.z[0] = 10000.0
+	_steps(LastKillHold.CAP_TICKS - 2)
+	assert_false(view.visible)
+	_steps(1)
+	assert_true(view.visible)
+	assert_false(pool.at_rest(0))
+	# Once released, this wave's pieces cannot hold a later offer.
+	hold.begin()
+	assert_false(_advance_clock(LastKillHold.FLOOR_TICKS - 1))
+	assert_true(_advance_clock(1))
+
+
+func _advance_clock(count: int) -> bool:
+	var ready: bool = false
+	for i: int in count:
+		entry.session.world.context().clock.complete_tick()
+		ready = view.live_hold.ready_to_show()
+	return ready
+
+
+func test_any_piece_of_the_wave_can_restart_the_grace() -> void:
+	var hold: LastKillHold = _live()
+	var pool: GibSim = entry.session.kills_hook.kills.gibs
+	pool.kills = 2
+	pool.kill_of[0] = 0
+	pool.kill_of[1] = 1
+	pool.z[0] = 1.0
+	hold.begin()
+	assert_false(_advance_clock(44))
+	pool.z[0] = 0.0
+	assert_false(hold.ready_to_show())
+	assert_false(_advance_clock(9))
+	pool.vel[1] = Vector2.RIGHT
+	assert_false(hold.ready_to_show())
+	pool.vel[1] = Vector2.ZERO
+	assert_false(hold.ready_to_show())
+	assert_false(_advance_clock(9))
+	assert_true(_advance_clock(1))
+
+
+func test_standard_body_without_a_rig_uses_its_death_duration() -> void:
+	@warning_ignore("return_value_discarded")
+	_live()
+	entry.session.kills_hook.kills.table.gore_full = false
+	_clear()
+	_steps(LastKillNeed.GENERIC_TICKS + LastKillHold.GRACE_TICKS - 2)
+	assert_false(view.visible)
+	_steps(1)
+	assert_true(view.visible)
+
+
+func test_nail_pin_plays_its_track_after_the_pieces_stop() -> void:
+	@warning_ignore("return_value_discarded")
+	_live()
+	_clear(&"gloria")
+	var pool: GibSim = entry.session.kills_hook.kills.gibs
+	pool.z.fill(0.0)
+	pool.vz.fill(0.0)
+	pool.vel.fill(Vector2.ZERO)
+	_steps(80 + LastKillHold.GRACE_TICKS - 2)
+	assert_false(view.visible)
+	_steps(1)
 	assert_true(view.visible)
 
 
 func test_hold_keeps_the_world_stepping_with_the_cards_hidden() -> void:
 	view.hold_ticks = 5
 	_clear()
-	assert_eq(entry.waves.pending.size() > 0, true)
+	assert_false(entry.waves.pending.is_empty())
 	assert_false(view.visible)
 	assert_true(view.holding())
 	var tick: int = entry.session.tick()
-	for i: int in 4:
-		entry._physics_process(SimClock.TICK_DT)
+	_steps(4)
 	assert_eq(entry.session.tick(), tick + 4)
 	assert_false(view.visible)
 	entry._physics_process(SimClock.TICK_DT)
@@ -125,7 +194,6 @@ func test_the_waves_do_not_advance_while_the_cards_are_held() -> void:
 	view.hold_ticks = 4
 	_clear()
 	var wave: int = entry.run.wave
-	for i: int in 4:
-		entry._physics_process(SimClock.TICK_DT)
+	_steps(4)
 	assert_eq(entry.run.wave, wave)
 	assert_false(entry.waves.pending.is_empty())

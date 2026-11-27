@@ -1,0 +1,124 @@
+{
+  "feel": "on",
+  "offsets": [
+    -1,
+    0,
+    1,
+    2,
+    4
+  ],
+  "ppm": 32,
+  "rows": [
+    {
+      "contact_tick": 53,
+      "frames": [
+        {
+          "black": 0.365,
+          "luma": 0.181,
+          "offset": -1,
+          "px": 801
+        },
+        {
+          "black": 0.843,
+          "luma": 0.114,
+          "offset": 0,
+          "px": 1621
+        },
+        {
+          "black": 0.844,
+          "luma": 0.115,
+          "offset": 1,
+          "px": 1656
+        },
+        {
+          "black": 0.646,
+          "luma": 0.157,
+          "offset": 2,
+          "px": 1346
+        },
+        {
+          "black": 0.34,
+          "luma": 0.229,
+          "offset": 4,
+          "px": 1055
+        }
+      ],
+      "kind": "patrol_cop"
+    },
+    {
+      "contact_tick": 53,
+      "frames": [
+        {
+          "black": 0.316,
+          "luma": 0.236,
+          "offset": -1,
+          "px": 970
+        },
+        {
+          "black": 0.462,
+          "luma": 0.222,
+          "offset": 0,
+          "px": 1412
+        },
+        {
+          "black": 0.473,
+          "luma": 0.219,
+          "offset": 1,
+          "px": 1400
+        },
+        {
+          "black": 0.41,
+          "luma": 0.233,
+          "offset": 2,
+          "px": 1313
+        },
+        {
+          "black": 0.333,
+          "luma": 0.242,
+          "offset": 4,
+          "px": 1263
+        }
+      ],
+      "kind": "riot_cop"
+    },
+    {
+      "contact_tick": 53,
+      "frames": [
+        {
+          "black": 0.359,
+          "luma": 0.3,
+          "offset": -1,
+          "px": 2619
+        },
+        {
+          "black": 0.387,
+          "luma": 0.266,
+          "offset": 0,
+          "px": 1926
+        },
+        {
+          "black": 0.838,
+          "luma": 0.151,
+          "offset": 1,
+          "px": 2291
+        },
+        {
+          "black": 0.833,
+          "luma": 0.153,
+          "offset": 2,
+          "px": 2289
+        },
+        {
+          "black": 0.826,
+          "luma": 0.158,
+          "offset": 4,
+          "px": 2299
+        }
+      ],
+      "kind": "robot_thug"
+    }
+  ],
+  "schema": "gtai.flash-probe/1",
+  "tint": "print",
+  "weapon": "pistol"
+}
