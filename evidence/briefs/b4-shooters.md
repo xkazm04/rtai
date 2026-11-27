@@ -16,3 +16,9 @@ The director gives the cover setting to run on (a `--game-flag`) in the launch p
 
 ## Report
 Files, commits, the table, which step holds the rail, what you could not do. END.
+
+## Director's addendum (02:44)
+- After b8 the default is sticky cover: no cover game flag needed when running at a commit with `squad.cover_hold` "sticky"; before b8 lands, use `--game-flag=--foe-cover=sticky`.
+- The cover row to beat (20 seeds, sticky at 26e1d1aa8): average `evidence/n32/foes/sticky-b5-avg/pool.md` idle 39.6 %, firing 1.21 /s, react p90 2.47 s, damage w1-4 65.5 sd 24.3, deaths 13/20; novice `evidence/n32/foes/sticky-b5-nov/pool.md` idle 42.3 %, damage 78.4 sd 30, deaths 20/20.
+- The damage rail (+15 % of the MAIN baseline, w1-4): average <= 81.4 (70.8 x 1.15), novice <= 80.5 (70.0 x 1.15). Novice already sits at 78.4 with sticky: run each step on BOTH profiles (`--profiles=average,novice`) and report the rail per profile; if novice breaks it while average holds, report the step as "holds for average, breaks novice" (a call for the owner), do not stop the sweep on novice alone.
+- Use `--rev=<commit>` for every sweep run (two builders may share the tree).
