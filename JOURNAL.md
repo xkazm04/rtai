@@ -69,3 +69,11 @@ NEXT (session 3, from 02:44; commit last new work by 06:00, final gate in the gh
 3. Call 07 part 3 (Dent play take on a survivor), then 05 (Tonnage 7 m measure).
 4. Item 1 frame cost (<= 1 ms p99, wave 6) still unmeasured; mutate ghost_deploy_strike.gd changed lines still open.
 5. REPORT.md skeleton by 06:30; cites.mjs before the final commit.
+
+## Session 3 (2026-11-27 02:27 - 03:56)
+
+- 02:28 MILESTONE read journal, git log (head 0baca4a5c). No `NEED ghost` in n23-controls, n23-prologue, n23-street journals. Lane lock free. kerf_take scene still untracked (06b commits it).
+- 02:32 BUILDER RUNNING 06b-relockfilm (sonnet) since 02:32, brief evidence/briefs/n32-06b-kerf-relock-film.md, part 1 by 02:55, hard stop 03:30. Temp worktrees build/n32/wt06-*.
+- 02:32 BUILDER RUNNING 08-closeups (sonnet) since 02:32, brief evidence/briefs/n32-08-kill-closeups.md (scope cut: Tonnage + Dent 64 px/m main|c81235e, Tonnage 32 px/m re-cut; Ohm/Kerf only if before 03:15), hard stop 03:30. Temp worktrees build/n32/wt08-*.
+- 02:32 DECISION item 2's bar "a take of 10 relocks": 40 seeds held 7; 06b scans 41-60 for more; if the reel holds fewer than 10, REPORT says so with the count, no forced lab relocks tonight.
+- IMAGES 0/25
