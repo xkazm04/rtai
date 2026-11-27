@@ -97,7 +97,7 @@ const FILL: Dictionary[String, float] = {
 	"ped_shopper_hit.png": 1.06,
 	"ped_suit_hit.png": 1.10,
 	"ped_worker_hit.png": 1.02,
-	"swat_hit.png": 1.11,
+	"swat_hit.png": 1.19,
 	"thug_hit.png": 1.02,
 }
 ## Extra tip about the boot, in radians. The drawing already leans; at 0.22 the
