@@ -16,11 +16,13 @@ from cast_soles import ROOT, VIEW, band, body_point
 FULL = (0, 100)
 WINDOWS = {
     ('walk', 70): [
-        [FULL, FULL, FULL, (15,44), FULL, FULL, FULL, (15,45)],
+        # n32-g09: S and N redrawn with a planted forward step (g07): the window is the
+        # support boot of each stance (S right then left, N left then right), not the lowest.
+        [(52,100),(50,100),(51,100),(51,100),(0,48),(0,48),(0,48),(0,46)],
         [FULL, FULL, FULL, (5,29), FULL, FULL, FULL, (8,33)],
         [(32,73),(16,56),(15,56),(2,27),(36,75),(16,59),(10,41),(1,25)],
         [(40,80),(24,60),(35,75),(0,27),(45,82),(21,55),(2,38),(0,30)],
-        [FULL,FULL,FULL,(16,48),FULL,FULL,FULL,(35,70)],
+        [(14,46),(12,44),(13,45),(12,44),(58,89),(56,87),(56,87),(59,89)],
     ],
     ('walk', 55): [
         [FULL,FULL,FULL,(15,45),FULL,FULL,FULL,(43,70)],
@@ -42,9 +44,23 @@ WINDOWS = {
 }
 
 
+# n32-g09: the redrawn S and N walk columns step, so the lowest boot (and with it 30 % of the
+# alpha height) moves 30 cell px a stance. Their body point stands 30 % from the cap top to the foot line.
+CAP_TO_FOOT = {('walk', 70): (0, 4)}
+FOOT_Y = 224
+
+
+def cap_body_point(mask):
+    top = int(np.flatnonzero(mask.any(axis=1))[0])
+    height = top + round((FOOT_Y-top-1)*.30)
+    xs = np.flatnonzero(mask[height])
+    return np.array([(xs[0]+xs[-1]+1)/2, height+.5])
+
+
 def marks(mask, gait, pitch, col, row):
     limits = WINDOWS[gait, pitch][col][row]
-    return band(mask, limits), body_point(mask)
+    steps = col in CAP_TO_FOOT.get((gait, pitch), ())
+    return band(mask, limits), cap_body_point(mask) if steps else body_point(mask)
 
 
 def measure(path, gait, pitch):

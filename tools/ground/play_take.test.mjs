@@ -53,3 +53,11 @@ test('wave-timeout is passed to the gauntlet scene only when given', () => {
   assert.ok(godotArgs({ ...base, waveTimeout: '5' }).includes('--wave-timeout=5'));
   assert.equal(parseArgv(['--rev=HEAD', '--seed=7', '--ticks=9', '--out=o', '--wave-timeout=5']).flags['wave-timeout'], '5');
 });
+
+test('pick-filter is passed after --seed only when given', () => {
+  const base = { scene: SCENES[32], avi: 'a.avi', ticks: 99, seed: 7, bot: 'average' };
+  assert.ok(!godotArgs(base).some((x) => x.startsWith('--pick-filter')));
+  const a = godotArgs({ ...base, pickFilter: 'ghost_' });
+  assert.equal(a.indexOf('--pick-filter=ghost_'), a.indexOf('--seed=7') + 1);
+  assert.equal(parseArgv(['--rev=HEAD', '--seed=7', '--ticks=9', '--out=o', '--pick-filter=ghost_']).flags['pick-filter'], 'ghost_');
+});

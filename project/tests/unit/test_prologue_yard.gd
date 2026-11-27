@@ -12,19 +12,22 @@ func test_yard_loads_and_wrecks_stop_rivet_and_shots() -> void:
 	assert_gte(plan.wrecks.size(), 2)
 	assert_eq(stage.arena.walls, stage.walls)
 	for wreck: PrologueYard.Wreck in plan.wrecks:
-		var box: Rect2 = wreck.footprint
-		var middle: Vector2 = box.get_center()
 		assert_not_null(load(wreck.art) as Texture2D, wreck.id)
-		assert_eq(
-			stage.walls.push_out(middle, stage.arena.rivet.radius_m), stage.collide_preview(middle)
-		)
-		assert_false(box.has_point(stage.collide_preview(middle)), wreck.id)
-		assert_true(stage.arena.walls.blocks(middle - box.size, middle + box.size), wreck.id)
+		assert_false(wreck.solids.is_empty(), wreck.id)
+		for box: Rect2 in wreck.solids:
+			assert_true(wreck.footprint.grow(0.001).encloses(box), wreck.id)
+			var middle: Vector2 = box.get_center()
+			assert_eq(
+				stage.walls.push_out(middle, stage.arena.rivet.radius_m),
+				stage.collide_preview(middle)
+			)
+			assert_false(box.has_point(stage.collide_preview(middle)), wreck.id)
+			assert_true(stage.arena.walls.blocks(middle - box.size, middle + box.size), wreck.id)
 	# The first wreck with clear floor 1 m west of it (n31-19: arch supports flank the belt boxes).
-	var first: Rect2 = plan.wrecks[0].footprint
+	var first: Rect2 = plan.wrecks[0].solids[0]
 	var west: Vector2 = Vector2(first.position.x - 1.0, first.get_center().y)
 	for wreck: PrologueYard.Wreck in plan.wrecks:
-		first = wreck.footprint
+		first = wreck.solids[0]
 		west = Vector2(first.position.x - 1.0, first.get_center().y)
 		if stage.walls.push_out(west, stage.arena.rivet.radius_m) == west:
 			break
@@ -138,3 +141,41 @@ func test_opening_cast_feeds_rivet_and_three_downed_cops_to_the_shared_rigs() ->
 			down += 1
 	assert_eq(down, 3)
 	PlayerActions.shipped().install()
+
+
+## n32-g04: the toppled press arm and the forklift block on their drawn machine, not on the empty
+## floor corners of their art box (metres from the box's north-west corner).
+func test_press_and_forklift_solids_follow_the_drawing() -> void:
+	LaunchArgs.parse()
+	var data: DataTable = DataTable.open(PrologueGame.TABLE, PrologueGame.SCHEMA)
+	var plan: PrologueYard = PrologueYard.from_stage(data)
+	var marks: Dictionary = {
+		"press_carcass":
+		[
+			[Vector2(1.0, 1.0), Vector2(2.0, 2.3), Vector2(1.3, 3.0)],
+			[Vector2(2.35, 0.15), Vector2(0.3, 2.5)]
+		],
+		"burnt_pickup":
+		[
+			[Vector2(3.0, 1.7), Vector2(0.6, 1.6), Vector2(2.5, 0.5)],
+			[Vector2(0.3, 0.3), Vector2(4.2, 0.3)]
+		],
+	}
+	var seen: int = 0
+	for wreck: PrologueYard.Wreck in plan.wrecks:
+		if not marks.has(wreck.id):
+			continue
+		seen += 1
+		assert_gt(wreck.solids.size(), 1, wreck.id)
+		for at: Vector2 in marks[wreck.id][0]:
+			assert_true(_solid_at(wreck, at), "%s body %s" % [wreck.id, at])
+		for at: Vector2 in marks[wreck.id][1]:
+			assert_false(_solid_at(wreck, at), "%s floor %s" % [wreck.id, at])
+	assert_eq(seen, 2)
+
+
+func _solid_at(wreck: PrologueYard.Wreck, at: Vector2) -> bool:
+	for box: Rect2 in wreck.solids:
+		if box.has_point(wreck.footprint.position + at):
+			return true
+	return false

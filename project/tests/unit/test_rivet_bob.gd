@@ -84,3 +84,20 @@ func test_unknown_strips_and_the_off_switch_draw_as_cut() -> void:
 	var off: Vector2 = RivetBob.fit(PISTOL, 35, 8, true, CELL_H)
 	RivetBob.enabled = true
 	assert_eq(off, Vector2(1.0, 0.0))
+
+
+func test_every_shipped_p70_run_and_walk_sheet_has_a_row_and_keeps_its_travel_down() -> void:
+	var dir: String = "res://features/characters/art/view/p70"
+	var checked: int = 0
+	for file: String in DirAccess.get_files_at(dir):
+		if not file.ends_with(".png") or not file.begins_with("rivet_"):
+			continue
+		var run: bool = file.begins_with("rivet_run")
+		if not run and not file.begins_with("rivet_walk"):
+			continue
+		var key: String = "p70/" + file
+		assert_true(_grids().has(key), "%s has a bob row" % key)
+		if _grids().has(key):
+			assert_lt(_travel(key, run), 5.0, key)
+			checked += 1
+	assert_gt(checked, 30, "run and walk sheets seen")

@@ -86,6 +86,9 @@ func test_idle_reused_rig_and_shared_uniform() -> void:
 	var rig: CutRig = autofree(CutRig.new())
 	var card: Sprite2D = autofree(Sprite2D.new())
 	StreetCopWalk.bind(card, StreetCopWalk.PLANTED)
+	# n32-g09d: the side column keeps the first-sole registration (S/N: test_street_patrol_step).
+	card.hframes = 5
+	card.frame_coords.x = StreetPatrolPose.SIDE_COLUMN
 	var held: StreetCopWalk.RigContact = card.get_meta(StreetCopWalk.CONTACT)
 	assert_true(RenderingServer.frame_pre_draw.is_connected(held.pin))
 	rig.speed_now = 64.0
@@ -178,7 +181,9 @@ func _mid_stance_misses(path: String, direction: Vector2, stances: int) -> Array
 			var flip: float = -1.0 if face.y else 1.0
 			var own: Vector2 = Vector2(first.x * flip, first.y) * TEXEL
 			var sole: Vector2 = Vector2(ink.x * flip, ink.y)
-			if contact.registered.glides(face.x):  # n31-13: registered on the foot line
+			if contact.registered.steps(face.x):  # n32-g09d: contact on the stance point
+				own.y = 0.0
+			elif contact.registered.glides(face.x):  # n31-13: registered on the foot line
 				own.y = 0.0
 				sole.y = 0.0
 			misses.append(xf * sole - at - own)

@@ -1,0 +1,18 @@
+{
+  "runs": [
+    {
+      "cleared_tick": 6415,
+      "deaths": 0,
+      "first_in_8_tick": 2195,
+      "first_round_tick": 2212,
+      "foe_moves": "legacy",
+      "in_4": 22,
+      "mid": 28,
+      "past_gap": 44,
+      "pistol_rounds": 94,
+      "seed": 1,
+      "total": 94
+    }
+  ],
+  "schema": "gtai.yard-rounds/1"
+}

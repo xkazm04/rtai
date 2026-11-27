@@ -7,29 +7,27 @@ const PILOT: GDScript = preload("res://dev/bots/prologue_bot.gd")
 const Watch = preload("res://dev/prologue_yard/yard_motion_watch.gd")
 const BUDGET: int = 300 * SimClock.TICK_RATE
 ## SHA-256 over PrologueGame's sorted result JSON at the end card (torn_line and plain), measured
-## before line_fire; re-pinned in n31 melee 02p3b (the melee hit follows the drawn blade).
+## before line_fire; re-pinned in n32 ground g05b (yard footprint trim + the patrol's FIGHT/TRAVEL).
 const LEGACY: Dictionary[int, String] = {
-	7: "34263b7abd8a43dd995c9752c41d606cbe1cd39eb989bc44dad49917e1db3d7e",
-	3: "4a9e9741a6c6f9245ac37dd7a6027c00fc2160de92cd810d038e276eb6d49dc6",
-	11: "37516f5d82a98c75091ccc26302107b8893daed1ad145e9c18fac2e8ad1080b6",
-	21: "cc779316abfe0865722c4aec07cd01e38bf06856249ab9b52fa2e7060743d36e",
-	42: "f00023e7f663761d256aae5643a305f9c1827793751a239d02f7d0eee9a54178",
+	7: "e3ad272d43b191464b9c7f10665feb4997b0da7037f9767acaefda891fdfd49c",
+	3: "bd5bb7591d261693b3c82521cb1a33525db4cecb4d3ccee01b48cc3b74dcba07",
+	11: "83b5ce895c53710d2549beeaffd5e3d241ad7a28b15761418e2a5025b2b3a978",
+	21: "0961c82b1001be630a13747c5696aa59e28ec5c3189c840c1ab1f8c094f9f428",
+	42: "760c1734f579410ee0b5d5144e881e2bcce4822e2666abfdf5a515be4b4483c5",
 }
-## Finish ticks per seed, re-pinned in n31 melee 02p3b (melee sweep on).
-const LINE_FIRE_TICKS: Dictionary[int, int] = {7: 11123, 3: 9956, 11: 10616, 21: 10168, 42: 10333}
+## Finish ticks per seed, re-pinned in n32 ground g05b (items 2+3).
+const LINE_FIRE_TICKS: Dictionary[int, int] = {7: 10715, 3: 11883, 11: 9997, 21: 9476, 42: 8913}
 ## The shipped default is arched_line: raised_line's collision, so these ticks (raised_line one
 ## flag away). Since the melee sweep (n31 melee 02p3b) they no longer share line_fire's run.
-const RAISED_LINE_TICKS: Dictionary[int, int] = {7: 11717, 3: 11210, 11: 10031, 21: 9576, 42: 10029}
+const RAISED_LINE_TICKS: Dictionary[int, int] = {7: 10715, 3: 11247, 11: 9614, 21: 9476, 42: 8913}
 ## Seed 7's sorted result bytes per collision (raised_line, arched_line and line_fire),
-## re-pinned on the n31 merge (melee sweep on + ground's yard footprints).
-const COVER_SEED_7: String = "2285282b2739e400e99967142b2c2be6bb908fad224f1df965596879e300efa1"
-const LINE_FIRE_SEED_7: String = "30fca0d8671cede4c9babb875db20e9b8c4b71076b0a80ccc097a52307c5ab0a"
+## re-pinned in n32 ground g05b (items 2+3: raised_line and line_fire now share seed 7's run).
+const COVER_SEED_7: String = "4f85445215b1410626fd22b78e92d4adab9118275695c83d2d9b6583021f8321"
+const LINE_FIRE_SEED_7: String = "4f85445215b1410626fd22b78e92d4adab9118275695c83d2d9b6583021f8321"
 ## arched_line since n31-19: its conveyor boxes on the drawn machines' base, 12 solid arch supports;
-## re-measured on the n31 merge (those footprints + the swept melee together).
-const ARCHED_LINE_TICKS: Dictionary[int, int] = {
-	7: 11552, 3: 10051, 11: 13383, 21: 12466, 42: 10451
-}
-const ARCHED_SEED_7: String = "b4a113db5829b7416312d6f43164b682a3a5701816c5b695f98efa7f7684dedf"
+## re-measured in n32 ground g05b (item 2's trimmed press/forklift + item 3's FIGHT/TRAVEL patrol).
+const ARCHED_LINE_TICKS: Dictionary[int, int] = {7: 10442, 3: 9040, 11: 8320, 21: 10952, 42: 10358}
+const ARCHED_SEED_7: String = "c48a1e5c4f759a178c3e188e6d5be1b276c8bf1ced8bb295c614cec7a3ae5ad3"
 
 
 func run(tree: SceneTree) -> String:

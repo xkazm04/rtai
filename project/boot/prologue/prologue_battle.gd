@@ -79,7 +79,8 @@ func _fallen_pistol(stage: ArenaStage) -> Vector2:
 		if score < nearest:
 			at = h.pos
 			nearest = score
-	return at
+	# A cop can fall into a trimmed row's pocket Rivet cannot reach (n32-g06, seed 7's forklift).
+	return yard.clear_spot(at, stage.arena.rivet.radius_m)
 
 
 func step(stage: ArenaStage, tick: int) -> bool:

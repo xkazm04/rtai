@@ -247,7 +247,9 @@
         "2026-11-26: n31 ghost 24: Kerf cause log in the dev measure (kill weapon per victim, broke reason) (dev_loc 41391 -> 41423)",
         "2026-11-26: n31 ghost 24b: the Kerf measure logs why a relock found nobody (dev only) (dev_loc 41423 -> 41447)",
         "2026-11-26: ghost_n31_refusal probe for n31 ghost (dev_loc 41447 -> 41526)",
-        "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (dev_loc 45851 -> 45864)"
+        "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (dev_loc 45851 -> 45864)",
+        "2026-11-27: dev/ground_n32 probes for n32 ground (dev_loc 45864 -> 46010)",
+        "2026-11-27: n32 ground g05b: continue_probe (handover replay divergence) + pilot_stall_probe --foe-moves (dev_loc 46010 -> 46143)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -265,7 +267,8 @@
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1766,
-        "project/dev/ground_n31": 1421,
+        "project/dev/ground_n31": 1425,
+        "project/dev/ground_n32": 275,
         "project/dev/guard": 397,
         "project/dev/gunplay": 674,
         "project/dev/handheld": 247,
@@ -293,7 +296,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 45864
+      "total": 46143
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -318,7 +321,8 @@
         "2026-11-26: foes_n31 dev helpers (stalk track, b5 yard rounds) (direct_cmdline_reads 168 -> 169)",
         "2026-11-25: --melee-sweep for n31 melee (direct_cmdline_reads 168 -> 169)",
         "2026-11-25: --melee-sweep for n31 melee: the flag read moves to MeleeHit (leaf class, MeleeTable load cycle) (direct_cmdline_reads 169 -> 169)",
-        "2026-11-26: ghost_n31_refusal probe for n31 ghost (direct_cmdline_reads 168 -> 169)"
+        "2026-11-26: ghost_n31_refusal probe for n31 ghost (direct_cmdline_reads 168 -> 169)",
+        "2026-11-27: dev/ground_n32 probes for n32 ground (direct_cmdline_reads 172 -> 173)"
       ],
       "files": {
         "project/core/render/view_mode.gd": 1,
@@ -348,6 +352,7 @@
         "project/dev/ghost-powers/quest_hauler_rec.gd": 1,
         "project/dev/ghost_n31/ghost_n31_refusal.gd": 1,
         "project/dev/ground_n31/foe_place_probe.gd": 1,
+        "project/dev/ground_n32/yard_rounds.gd": 1,
         "project/dev/gunplay/blood_dirs.gd": 1,
         "project/dev/gunplay/dodge_view.gd": 2,
         "project/dev/gunplay/pistol_fight.gd": 1,
@@ -476,7 +481,7 @@
         "project/tests/run_scenarios.gd": 1,
         "project/tests/unit/test_launch_args.gd": 1
       },
-      "total": 172
+      "total": 173
     },
     "files_near_cap": {
       "accepted": [
@@ -682,17 +687,19 @@
         "2026-11-21: guard film dev scene (n22 guard) (lane_named_dev_dirs 6 -> 7)",
         "2026-11-22: RivetSelfBlast call site in fight_areas + dev/controls film for n23 controls (lane_named_dev_dirs 7 -> 8)",
         "2026-11-22: --bot and --result for n23 prologue (lane_named_dev_dirs 7 -> 8)",
-        "2026-11-22: ghost_deploy_film for n24 ghost (lane_named_dev_dirs 8 -> 9)"
+        "2026-11-22: ghost_deploy_film for n24 ghost (lane_named_dev_dirs 8 -> 9)",
+        "2026-11-27: dev/ground_n32 probes for n32 ground (lane_named_dev_dirs 6 -> 7)"
       ],
       "files": {
         "project/dev/audio": 1,
         "project/dev/cheats": 1,
+        "project/dev/ground_n32": 1,
         "project/dev/gunplay": 1,
         "project/dev/held": 1,
         "project/dev/overlays": 1,
         "project/dev/weapon_art": 1
       },
-      "total": 6
+      "total": 7
     },
     "unused_class_names": {
       "accepted": [

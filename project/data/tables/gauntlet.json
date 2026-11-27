@@ -622,7 +622,7 @@
           }
         ],
         "front": "arcade",
-        "high": "coffee_kiosk",
+        "high": "street_kiosk",
         "high_scale": 1.7,
         "landmark": "square",
         "lots": 2,
@@ -875,7 +875,7 @@
         "high_scale": 1.35,
         "landmark": "market",
         "lots": 3,
-        "low": "food_cart",
+        "low": "market_stall",
         "low_scale": 0.98,
         "sidewalk_m": 2.9
       },

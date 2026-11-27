@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { readPng } from '../../film/png.mjs';
 import { auditYardStructures } from './yard_structures.mjs';
+import { solidRows } from './yard_solids.mjs';
 
 export const PX_PER_M = 48; // boot/collect_call/view/ink.gd
 export const TOL_M = 0.25; export const ALPHA = 32; export const BAND_M = 0.15; // gauntlet base = the lowest 15 cm of opaque art
@@ -146,6 +147,7 @@ export function auditYard() {
     const kx = (box.x1 - box.x0) / region.w;
     const ky = (box.y1 - box.y0) / region.h;
     const base = { x0: box.x0 + (o.x0 - region.x) * kx, x1: box.x0 + (o.x1 - region.x) * kx, y0: box.y0 + (o.y0 - region.y) * ky, y1: box.y0 + (o.y1 - region.y) * ky };
+    if (c.solid) { rows.push(...solidRows(c, png, region, box)); continue; }
     const mm = mismatch(box, base);
     rows.push({ ...row, drawn_base_m: [r3(base.x1 - base.x0), r3(base.y1 - base.y0)], opaque_fraction: r3(o.fraction), mismatch_m: mm, ...verdict(mm, ['west', 'east', 'north', 'south']) });
   }
