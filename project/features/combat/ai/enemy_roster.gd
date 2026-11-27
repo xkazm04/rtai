@@ -65,13 +65,13 @@ class Archetype:
 
 var archetypes: Dictionary[StringName, Archetype] = {}
 var weapons: Dictionary[StringName, Weapon] = {}
-## A stage that writes its own cap (prologue, pit rules) keeps the fixed cap and the shared rifle.
 var max_shooters: int = 2:
 	set(value):
 		max_shooters = value
 		max_shooters_share = 0.0
 		own_weapons = false
 		cover_sticky = SquadCoverHold.sticky("")  # and legacy cover unless --foe-cover=sticky (b8)
+		signature = "none"  # The prologue and pit keep legacy squad rules unless --foe-sig is set.
 var max_shooters_share: float = 0.0
 var max_shooters_min: int = 0
 var max_melee: int = 2

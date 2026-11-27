@@ -616,7 +616,8 @@
         "signature": {
           "enum": [
             "none",
-            "all"
+            "all",
+            "robot_thug+riot_cop+swat+robot_gunner+contractor"
           ],
           "type": "string"
         },

@@ -5,18 +5,36 @@ func after_each() -> void:
 	LaunchArgs.parse()
 
 
-func test_flag_overrides_the_squad_default() -> void:
-	var roster: EnemyRoster = EnemyRoster.shipped()
-	assert_eq(roster.signature, "none")
+func test_stage_cap_clears_the_shipped_signature() -> void:
 	LaunchArgs.parse([])
-	assert_false(FoeSig.on(roster, &"robot_thug"))
-	roster.signature = "all"
-	assert_true(FoeSig.on(roster, &"swat"))
+	var roster: EnemyRoster = EnemyRoster.shipped(EnemyRoster.TABLE, true)
+	assert_eq(roster.signature, "robot_thug+riot_cop+swat+robot_gunner+contractor")
+	var stage_cap: int = roster.max_shooters
+	roster.max_shooters = stage_cap
+	assert_eq(roster.signature, "none")
+	assert_false(FoeSig.on(roster, &"riot_cop"))
+	LaunchArgs.parse(["--foe-sig=riot_cop"])
+	assert_true(FoeSig.on(roster, &"riot_cop"))
+
+
+func test_flag_overrides_the_squad_default() -> void:
+	LaunchArgs.parse([])
+	var bus: EventBus = autofree(EventBus.new())
+	var data: DataStore = autofree(DataStore.new())
+	var session: GauntletSession = GauntletSession.open_street(bus, data, GauntletRun.new())
+	var roster: EnemyRoster = session.stage.arena.squad_ai.pit.roster
+	assert_eq(roster.max_shooters_share, 0.9)
+	assert_true(roster.cover_sticky)
+	for kind: StringName in [&"robot_thug", &"riot_cop", &"swat", &"robot_gunner", &"contractor"]:
+		assert_true(FoeSig.on(roster, kind), kind)
+	for kind: StringName in [&"patrol_cop", &"rocket_trooper", &"shield_robot"]:
+		assert_false(FoeSig.on(roster, kind), kind)
 	LaunchArgs.parse(["--foe-sig=none"])
-	assert_false(FoeSig.on(roster, &"swat"))
-	roster.signature = "none"
+	for kind: StringName in roster.archetypes:
+		assert_false(FoeSig.on(roster, kind), kind)
 	LaunchArgs.parse(["--foe-sig=all"])
-	assert_true(FoeSig.on(roster, &"swat"))
+	assert_true(FoeSig.on(roster, &"patrol_cop"))
+	session.close()
 
 
 func test_flag_selects_exact_kind_ids() -> void:
