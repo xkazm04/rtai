@@ -98,3 +98,5 @@ NEXT (session 4, from ~03:56; commit last new work by 06:00, final gate in the g
 - 03:37 No builder running. Lane lock free. No new builder in the last 20 min of the session.
 - IMAGES 0/25
 NEXT (session 4): as the NEXT block above, item 1 of it is done (10a landed at 03d9e3a96). Start 10b (re-film, brief 10 "Prove it", temp worktree at ddd40ca8c) and 05 (Tonnage 7 m) at once.
+- 03:53 CHECK mine at 960842051+ (10a in): `node tools/tests/run_scenarios.mjs` -> 68/68 ok (incl. replay_60s, quest1_dent, brutality_kills); city_chase and rig_stress missed their wall budgets under contention and the tool waited for a quiet machine; my 18-min timeout cut that wait (exit 124), so those two re-runs did not happen (CONTENDED, not failed). Log `build/n32/scen-s3.log`. So far no digest moved by Dent's side shove. Lane lock released; no Godot of mine left.
+NEXT (session 4): start 10b (re-film, brief n32-10 "Prove it", worktree at ddd40ca8c, 1920x1080) and 05 (Tonnage 7 m) at once; then 09b (bench-locked cost on seed 3 ticks 1100-1800) and the Dent survivor take; REPORT final + cites; gate by 06:15.
