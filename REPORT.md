@@ -1,4 +1,4 @@
-# n32 melee: REPORT (DRAFT, session 4; finalised at 07:40)
+# n32 melee: REPORT (session 5; gate line filled when it ends)
 
 Lane `melee`, branch `n32-melee`, worktree `C:\Users\kazda\kiro\gtai-wt\n23-street`, cut from `main` `71ef7a745`.
 Gate: (pending, melee slot).
@@ -39,23 +39,68 @@ Gate: (pending, melee slot).
 - What a player feels, honestly: with the flag on, a plasma swing now throws a wide amber crescent he can see at play
   zoom and cuts the cops on both sides of his aim; with the flag off (the default tonight) nothing changed.
 
-### 3. One reach in every facing: not started (measurement brief `evidence/briefs/n32-melee-03a-reach-facings.md`).
+### 3. One reach in every facing: measured and caused, not fixed
+- Before numbers at `d1ae69efb` (`evidence/n32-melee/03-reach/before.md`, 5 weapons x 8 facings, 64 px/m, tilt 70): drawn
+  reach spread (max/min - 1) katana 86 % (1.82 m at 45 deg, 3.38 m at 0 deg; hit reach + body 2.55 m), electro_baton 86 %,
+  plasma_sword 53 %, hands 46 %, chainsaw 28 %. Every weapon exceeds the 15 % line; none is within +-10 % of its hit
+  reach in all eight facings (best chainsaw 5/8).
+- Cause, from the code: which view draws a facing decides its length. Only octants 0/2/4 show the baked strike cell
+  (`RivetSwipe.BLADE_DRAWN`, `project/features/characters/rivet_swipe.gd:11`) with whatever blade its art has; the others
+  draw the crescent at `clampf(reach_m, 1.1, reach_max_m)` (`project/features/player/rivet_swipe_view.gd:57`); the hit
+  is one disc (`project/features/player/melee_sweep.gd:79`). Not the tilt (the pixel -> ground step undoes it).
+- Tool: `blade_volume.mjs --facings=` (`f367fc36c`).
+- What a player feels: nothing yet. The katana still looks a third longer to the right than down-right.
+
+## Gate
+PENDING (started 06:03 in the melee slot, `build/n32/gate_final.out`).
 
 ## What does not
-- (to fill)
+- `--plasma-wide` is OFF by default: the wide sweep (draw and hit) is only seen with the flag. In play at 32 px/m the
+  fan reads as a wide amber flash in a crowd rather than a clean crescent; only facing 0 was looked at at 64 px/m.
+  Its drawn arc (02e: f0 -124..+36) was never re-measured with the fan against the hit arc +-101 (bar within 10 deg).
+- Item 3 is not fixed (see above). Item 4 (amber print patch, `blade_marks.gd` mutate) and item 5 not started.
+- Replays do not record sim flags (`--melee-sweep`, `--plasma-wide`): a replay of a flagged run diverges (NEED Director).
+- The sound blind test was an analysing sub-agent, not ears; the burst rhythm (foes' cadence) helps it too.
+- Mutate owed: `shot_draw.gd` was 40 % before the `ShotDraw.plan` split (`3558fdbdf`) and not re-run;
+  `melee_smear_view.gd` (02h) and `rivet_swipe.gd` (02e/02f) not mutated.
+- Plasma takes are 1280x800 (play_take's movie window on this machine), not 1080p.
 
 ## What blocked or slowed you (minutes each)
-- lane lock contention, session 2: ~25 min; snapshot worktree add ~18 min per rev on the busy machine.
+- Lane lock contention, session 2: ~25 min (three builders wanted the one lane Godot).
+- Snapshot worktree add for a `--rev` render: ~18 min per rev on the busy machine (round_clips ~30 min a run).
+- The first blind test after the redraw named 0/10 (the gunner round was smaller than the pistol's): one more round
+  (01g) ~50 min.
+- The 02b/02c crescent approach for the plasma sword did not read as a sweep: ~30 min spent before the held-blade sweep.
 
 ## Calls for the owner
-- The plasma sword's new arc (+-101 deg) and what it does to DPS: (02g numbers + clip).
+- **Plasma sword wide sweep on by default?** With `--plasma-wide` the blade sweeps +-101 deg (202 deg) about the aim and
+  hits that arc (group of 4 in front: 4.0 hits/swing vs 2.0); kills/swing over 20 seeds 1.227 vs 1.207 (+1.7 %, inside
+  noise); the amber fan stands ~0.3 s. Clip `gtai-masters/n32/melee/02-plasma/play_plasma_fan_side.mp4`, stills
+  `evidence/n32-melee/02-plasma/h/plasma_fan_32ppm_f0_k8_k12_k14_k16_k18_k20.png`. Flip = `MeleeHit.default_plasma_wide`
+  (one value); it moves gauntlet digests with plasma runs.
+- Item 1 needed no new sound: all three cues are pitch/gain variants of the existing bank.
 
 ## Merge notes
 - `audio_cues.json` rows `shot_cop_pistol`, `shot_swat_rifle`, `shot_gunner_cannon` are new or changed (melee).
-- `--plasma-wide` declared in `KNOWN_FLAGS`; replays do not record sim flags (NEED Director, only matters if it ships on).
+- `--plasma-wide` declared in `KNOWN_FLAGS` (debt accepted); `MeleeHit.plasma_wide` static, off.
+- `project/dev/melee_n31/blade_pixels.gd` reads `GTAI_BLADE_FACINGS` (dev only).
+- Expect add/add on root `JOURNAL.md` / `REPORT.md`: keep each lane's own.
 
 ## Next steps
-- (to fill)
+1. Item 3 fix, smallest lever first: the crescent radius from hit reach + body in every facing (`rivet_swipe_view.gd:57`,
+   one line, octants 1/3/5/6/7), then a per-octant scale on the strike cell card for 0/2/4 (`rivet_strike.gd:64`),
+   re-run `blade_volume.mjs --facings=0,45,90,135,180,225,270,315` to the +-10 % bar, LOOK, play take.
+2. Plasma: re-measure the drawn arc with the fan (all 8 facings) against +-101; consider a fan all round Rivet rather than
+   on the grip side; then the owner's flip.
+3. Item 4: the amber print patch (`evidence/n31-melee/05-amber/look_d4_item.patch`), `blade_marks.gd` stroke tests to
+   mutate > 60 %; mutate `shot_draw.gd` (plan split) and `melee_smear_view.gd`.
+4. Record sim flags in the replay header (Director).
 
 ## Builder ledger
-- (to fill from JOURNAL `BUILDER` lines)
+23 calls. Code/film builders (minutes, verdict): 01a 52 partial, 01b 50, 01c 58 partial, 01d 14, 01e 23, 01f 4, 01g 52,
+01h 17, 02a 32 partial, 02b 13, 02c 13, 02d 4, 02e 20 (opus) partial, 02f 33 (opus) partial, 02g 26, 02h 15 (opus),
+03b 35, decisions 3. Judges/readers: explore-plasma 1, blind-judge 1, blind-judge-after 1, blind-judge-after2 1,
+blind-sound-judge 2. All accepted; none bounced; partials were continued by the next brief.
+What I would brief differently: name the bar a player sees (32 px/m in play) in the first plasma brief instead of a
+64 px/m lab still (02b-02g passed lab bars and failed at play zoom); give the "heaviest gun throws the biggest round"
+rule in the first round brief; run only one Godot builder per lane at a time from the start.
