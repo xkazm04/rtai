@@ -33,7 +33,7 @@ Gate: `node tools/gate/run.mjs --rev=HEAD` on `12764692b` (every code commit of 
 - **Cause (`d772bcb6b`, `evidence/n32-ground/g10_run_cause.md`):** the run hop is not drawn (0 of 912 planted cells over 4 px). 13 of 19 armed p70 run sheets and their walk sheets had no `rivet_bob.json` row, so the drawn body pump showed undamped.
 - **Change:** `f09b42d73` 26 rows (26 -> 52 grids, the old ones unchanged), a test that every shipped p70 run/walk sheet has a row. No images.
 - **Delivered frames (lift probe, sprint, 8 octants, 32 px/m):** worst helmet travel gloria 19.0 -> **3.0** px, molotov 19.0 -> **3.0** px, bare control 3.0 -> 3.0; planted lift about 0 (`evidence/n32-ground/g12_bob.md`).
-- **Play take:** gauntlet seed 7 with `--pick-filter=ghost_` (`28e13cd43`; wave 1 offers Speed / Kerf / Electro Baton), ticks 700-1900, before `d772bcb6b` | after `f09b42d73`: `item4/rivet_armed_side.mp4` (20 s) (`evidence/n32-ground/g17_rivet_armed_take.md`). **The two arms are byte-identical** (stills at 1000 / 1300 / 1600, helmet range 6 px in both). I looked at the crops: Rivet runs holding a short weapon, same pose in both. So the take does not show the change; why is open (cause call g18, `build/n32/g18/cause.md`, untracked): the bot may have taken Speed, the grid may be withheld while the bot strikes, or the snapshot served one table to both arms. g14 found no armed seed before the passthrough (`evidence/n32-ground/g14_rivet_take.md`).
+- **Play take:** gauntlet seed 7 with `--pick-filter=ghost_` (`28e13cd43`; wave 1 offers Speed / Kerf / Electro Baton), ticks 700-1900, before `d772bcb6b` | after `f09b42d73`: `item4/rivet_armed_side.mp4` (20 s) (`evidence/n32-ground/g17_rivet_armed_take.md`). **The two arms are byte-identical** (stills at 1000 / 1300 / 1600, helmet range 6 px in both). I looked at the crops: Rivet runs holding a short weapon, same pose in both. So the take does not show the change. Cause (g18, read-only, `build/n32/g18/cause.md`, untracked): with a prefix excluded, `BotPick` takes the highest profile score (`test_player.json` `pick_values`), and +10 % Speed (4 + 1) beats Electro Baton (3 + 0), so Rivet kept the starting claw, which runs on the bare grids whose rows did not change. The "short weapon" in the crops is the claw spike. Each arm had its own table (separate snapshots), so the take is honest, just of the wrong weapon. With one prefix, no wave 1 offer lets the bot pick a weapon that has a new row (stats score 5-7, ghosts 6-9, those weapons 3), and there is no loadout flag. g14 found no armed seed either (`evidence/n32-ground/g14_rivet_take.md`).
 - **What a player feels:** not shown in play. The lab says an armed sprint no longer pumps the whole figure up and down (19 -> 3 px). The play take does not confirm it, so I do not claim it.
 
 ### Item 4: walks that plant (cops' S and N columns)
@@ -70,6 +70,7 @@ Gate: `node tools/gate/run.mjs --rev=HEAD` on `12764692b` (every code commit of 
 - A `down` direction in `project/dev/cast/cast_foot_film.gd` (2 lines) for a scripted S/N cop film at 32 and 64 px/m, main | HEAD: the 64 px/m look the decisions line asks for.
 - Mutate owed: `street_patrol_pose.gd` after `4349a6b6a` (`--tests=test_street_patrol_step,test_cast_patrol_feet,test_street_cop_walk --max=20`), `prologue_panic.gd` (item 3), and the n31 survivors of item 5 (`print_stage.gd`, `rivet_bob.gd`, `rig_cast_shadows.gd`), not started tonight.
 - Item 1: a 64 px/m main | HEAD still pair of the kiosk and a stall (only 32 px/m pairs exist). Item 2: a prop-walk probe beside the forklift cab (the 1.22 -> 0.16 m gain is measured on the rects, not walked).
+- Armed Rivet in play: a dev flag that gives Rivet a weapon at start (or lets `--pick-filter` keep only `weapon_`), then the gauntlet take before | after `f09b42d73` with gloria or molotov. Expect less than the lab's 19 -> 3 px on screen: `RivetWalk.path_of` withholds the armed grid while Rivet strikes, rolls or fires.
 - After the merge: re-run `prologue_pilot` (foes' sticky cover default must not reach the prologue squad).
 
 ## Builder ledger
@@ -100,5 +101,7 @@ All Claude sub-agents (sonnet / opus), briefs `evidence/briefs/n32-g*.md`. IMAGE
 | g09d | 11 | accepted | cop S/N walk shipped |
 | g16 | 10 | accepted | play_take `--pick-filter` |
 | g15 | 10 | accepted (thin) | wave 1 cop take (shows side/diagonal columns) |
+| g17 | 8 | accepted (finding) | armed Rivet take: arms identical (bot took Speed) |
+| g18-cause | 3 | accepted | cause of the identical armed take |
 
 What I would brief differently: give the play-take window a check against the change ("the crop must show a cop on the S or N column") before filming; put every test that pins a default (here `test_cast_patrol_feet.gd`) in the first ship brief's allowlist; say how the bot gets a weapon before asking for an armed take.
