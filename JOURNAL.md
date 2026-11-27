@@ -49,3 +49,13 @@ NEXT (session 3, from ~03:00):
 4. Item 3: launch b4 (evidence/briefs/b4-shooters.md) with the chosen cover flag/default and the cover row numbers in the prompt.
 5. Item 4: b6 (evidence/briefs/b6-melee-arc.md) after item 3 has its take; if the clock is short (past 04:30), run b6 part A beside b4's sweep wait only if the lane Godot is free.
 Clock: last code commit 06:00, final gate `node tools/gate/run.mjs --rev=HEAD` at ~06:25 (foes slot = ground +10), films and REPORT after.
+- 02:31 MILESTONE item 2 bars met at 20 seeds (average, `--foe-cover=sticky` at 26e1d1aa8, evidence/n32/foes/sticky-b5-avg/pool.md, 240d2ac88) vs main: cover-walk share of TRAVEL 18.5 % (37.7; bar <= 18.9), idle 39.6 % (43.1; bar < 40), react p90 2.47 s (2.8; bar <= 2.5), firing 1.21 vs 1.04 /s, damage w1-4 65.5 sd 24.3 vs 70.8 sd 39.6 (inside noise), deaths 13 vs 13 of 20, never fired 229 vs 275 of ~1065. Narrow margins on all three: b7 (close cover only) is the quality raise after the flip, if time. TRAVEL is now panic 35.5 % / near 27.6 % / cover 18.5 % / hold 12.8 %.
+- 02:32 FRICTION probe-at-rev: the f95f3339f arm (b3 lever alone) fails every seed with SCRIPT ERROR at waiting_probe.gd:8 (the live probe copied in needs cover_walks.gd hooks the rev lacks). Dropped: b5 meets the bars, the b3-only arm is history.
+- 02:33 brief evidence/briefs/b8-cover-flip.md written (flip squad.cover_hold sticky; fixed-cap stages keep legacy through the max_shooters setter, so the prologue stays as is without touching ground's files; re-pin, one decisions line, mutate, play takes w1/w3 + 64 px/m).
+- 02:34 started (director, detached): build/n32/dir-measure-s2b.sh -> after DONE in dir-measure-s2.log, 20 seeds NOVICE sticky at 26e1d1aa8 -> build/n32/sticky-b5-nov/pool.md; log build/n32/dir-measure-s2b.log (ends DONE).
+
+NEXT (session 3) supersedes points 1-3 of the 02:33 NEXT:
+1. Copy build/n32/sticky-b5-nov/{pool,waiting}.md to evidence/n32/foes/sticky-b5-nov/ and commit (novice main: idle 45 %, damage 70.0 sd 31, deaths 18/20, cover-walk 34.2 %).
+2. Launch b8 (opus, 50 min, evidence/briefs/b8-cover-flip.md) FIRST: it closes item 2 (flip, seam, re-pin, decisions line, mutate, takes). Watch the max_shooters setter seam: if the gauntlet goes through it, b8 stops; then the seam must be an explicit `cover_sticky = false` in prologue_squad.gd -> NEED ground.
+3. After b8: b4 (item 3 sweep) with the default now sticky (no cover game flag needed; tell it the baseline row is sticky-b5-avg). b7 only if item 3 and item 4 are done.
+4. Item 4 b6 after item 3's take.
