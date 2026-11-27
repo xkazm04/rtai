@@ -250,7 +250,8 @@
         "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (dev_loc 45851 -> 45864)",
         "2026-11-26: n32 ghost 01: dev measure ghost_n32_kills (every gauntlet kill's played row, all four ghosts); dev-only, excluded from release (dev_loc 45864 -> 46369)",
         "2026-11-27: dent path lab for n32 ghost (dev_loc 46369 -> 46734)",
-        "2026-11-27: kerf_take probe for n32 ghost (dev_loc 46734 -> 46745)"
+        "2026-11-27: kerf_take probe for n32 ghost (dev_loc 46734 -> 46745)",
+        "2026-11-27: ghost_cost_take probe for n32 ghost (dev_loc 46745 -> 46774)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -268,7 +269,7 @@
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1766,
-        "project/dev/ghost_n32": 881,
+        "project/dev/ghost_n32": 910,
         "project/dev/ground_n31": 1421,
         "project/dev/guard": 397,
         "project/dev/gunplay": 674,
@@ -297,7 +298,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 46745
+      "total": 46774
     },
     "direct_cmdline_reads": {
       "accepted": [
