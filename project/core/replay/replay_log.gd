@@ -45,7 +45,13 @@ static func load_file(path: String) -> ReplayLog:
 		Log.error("replay", "%s: input_ticks and inputs differ in length" % path)
 		return null
 	var log: ReplayLog = ReplayLog.new(_int(d.get("master_seed")), str(d.get("build", "")))
-	log.set_meta(&"record_options", {"controls": d.controls} if d.has("controls") else {})
+	var options: Dictionary = {"controls": d.controls} if d.has("controls") else {}
+	if d.has("flags"):
+		if not _string_array(d.flags):
+			Log.error("replay", "%s: flags must be an array of strings" % path)
+			return null
+		options["flags"] = d.flags
+	log.set_meta(&"record_options", options)
 	log.ticks = _int(d.get("ticks"))
 	log.final_hash = str(d.get("final_hash", ""))
 	var saved_checkpoints: Array = d.get("checkpoints", [])
@@ -56,6 +62,15 @@ static func load_file(path: String) -> ReplayLog:
 		log._change_ticks.append(_int(input_ticks[i]))
 		log._change_inputs.append(_int(inputs[i]))
 	return log
+
+
+static func _string_array(value: Variant) -> bool:
+	if not value is Array:
+		return false
+	for item: Variant in value:
+		if not item is String:
+			return false
+	return true
 
 
 ## JSON numbers arrive as floats (DAT-05); anything that is not a number reads as -1.

@@ -8,7 +8,11 @@ static func bind(loop: SimLoop, actions: PlayerActions) -> void:
 	var controls: Dictionary = {"mode": "wheel" if actions.wheel else "legacy"}
 	if actions.wheel and ControlsMode.start_drawn():
 		controls["wheel_start"] = "drawn"
-	loop.set_meta(&"record_options", {"controls": controls})
+	var options: Dictionary = {"controls": controls}
+	var flags: Array[String] = ReplayFlags.capture()
+	if not flags.is_empty():
+		options["flags"] = flags
+	loop.set_meta(&"record_options", options)
 
 
 ## Apply the tape's options before constructing the replay world. A CLI replay exits afterwards.
@@ -28,10 +32,7 @@ static func load_for_playback(path: String) -> ReplayLog:
 	if mode not in ["wheel", "legacy"] or start not in ["hands", "drawn"]:
 		Log.error("replay", "invalid recorded controls in %s" % path)
 		return null
-	var args: PackedStringArray = LaunchArgs.unknown()
-	for flag: String in LaunchArgs.KNOWN_FLAGS:
-		if LaunchArgs.has(flag):
-			@warning_ignore("return_value_discarded")
-			args.append(flag + "=" + LaunchArgs.value(flag))
-	LaunchArgs.parse(args + PackedStringArray(["--controls=" + mode, "--wheel-start=" + start]))
+	if not ReplayFlags.restore(header, ["--controls=" + mode, "--wheel-start=" + start]):
+		Log.error("replay", "invalid recorded simulation flag in %s" % path)
+		return null
 	return log
