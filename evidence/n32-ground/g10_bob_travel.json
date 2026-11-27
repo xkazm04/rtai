@@ -1,0 +1,895 @@
+{
+ "rivet_run8.png": {
+  "in_bob_table": true,
+  "rows": [
+   {
+    "drawn_px": 13.44,
+    "shown_px": 1.19,
+    "shown_planted_px": 0.93
+   },
+   {
+    "drawn_px": 12.48,
+    "shown_px": 1.35,
+    "shown_planted_px": 1.14
+   },
+   {
+    "drawn_px": 7.68,
+    "shown_px": 1.32,
+    "shown_planted_px": 1.32
+   },
+   {
+    "drawn_px": 15.36,
+    "shown_px": 1.27,
+    "shown_planted_px": 1.03
+   },
+   {
+    "drawn_px": 19.2,
+    "shown_px": 2.27,
+    "shown_planted_px": 1.25
+   },
+   {
+    "drawn_px": 15.84,
+    "shown_px": 1.81,
+    "shown_planted_px": 0.56
+   },
+   {
+    "drawn_px": 11.52,
+    "shown_px": 1.21,
+    "shown_planted_px": 1.05
+   },
+   {
+    "drawn_px": 9.6,
+    "shown_px": 1.15,
+    "shown_planted_px": 1.01
+   }
+  ],
+  "shown_worst_px": 2.27,
+  "shown_mean_px": 1.45
+ },
+ "rivet_run8_eq_assault_rifle.png": {
+  "in_bob_table": false,
+  "rows": [
+   {
+    "drawn_px": 9.6,
+    "shown_px": 9.6,
+    "shown_planted_px": 4.32
+   },
+   {
+    "drawn_px": 12.0,
+    "shown_px": 12.0,
+    "shown_planted_px": 6.24
+   },
+   {
+    "drawn_px": 3.84,
+    "shown_px": 3.84,
+    "shown_planted_px": 2.4
+   },
+   {
+    "drawn_px": 12.0,
+    "shown_px": 12.0,
+    "shown_planted_px": 5.28
+   },
+   {
+    "drawn_px": 9.6,
+    "shown_px": 9.6,
+    "shown_planted_px": 3.36
+   },
+   {
+    "drawn_px": 8.64,
+    "shown_px": 8.64,
+    "shown_planted_px": 5.28
+   },
+   {
+    "drawn_px": 5.76,
+    "shown_px": 5.76,
+    "shown_planted_px": 2.4
+   },
+   {
+    "drawn_px": 8.64,
+    "shown_px": 8.64,
+    "shown_planted_px": 5.76
+   }
+  ],
+  "shown_worst_px": 12.0,
+  "shown_mean_px": 8.76
+ },
+ "rivet_run8_eq_chainsaw.png": {
+  "in_bob_table": false,
+  "rows": [
+   {
+    "drawn_px": 12.48,
+    "shown_px": 12.48,
+    "shown_planted_px": 9.12
+   },
+   {
+    "drawn_px": 3.84,
+    "shown_px": 3.84,
+    "shown_planted_px": 2.4
+   },
+   {
+    "drawn_px": 5.28,
+    "shown_px": 5.28,
+    "shown_planted_px": 5.28
+   },
+   {
+    "drawn_px": 10.56,
+    "shown_px": 10.56,
+    "shown_planted_px": 4.32
+   },
+   {
+    "drawn_px": 7.2,
+    "shown_px": 7.2,
+    "shown_planted_px": 5.76
+   },
+   {
+    "drawn_px": 10.56,
+    "shown_px": 10.56,
+    "shown_planted_px": 2.4
+   },
+   {
+    "drawn_px": 4.32,
+    "shown_px": 4.32,
+    "shown_planted_px": 2.88
+   },
+   {
+    "drawn_px": 4.8,
+    "shown_px": 4.8,
+    "shown_planted_px": 3.84
+   }
+  ],
+  "shown_worst_px": 12.48,
+  "shown_mean_px": 7.38
+ },
+ "rivet_run8_eq_electro_baton.png": {
+  "in_bob_table": false,
+  "rows": [
+   {
+    "drawn_px": 11.04,
+    "shown_px": 11.04,
+    "shown_planted_px": 7.2
+   },
+   {
+    "drawn_px": 10.08,
+    "shown_px": 10.08,
+    "shown_planted_px": 7.2
+   },
+   {
+    "drawn_px": 7.2,
+    "shown_px": 7.2,
+    "shown_planted_px": 5.76
+   },
+   {
+    "drawn_px": 9.12,
+    "shown_px": 9.12,
+    "shown_planted_px": 3.36
+   },
+   {
+    "drawn_px": 17.76,
+    "shown_px": 17.76,
+    "shown_planted_px": 10.08
+   },
+   {
+    "drawn_px": 11.52,
+    "shown_px": 11.52,
+    "shown_planted_px": 4.8
+   },
+   {
+    "drawn_px": 8.64,
+    "shown_px": 8.64,
+    "shown_planted_px": 4.8
+   },
+   {
+    "drawn_px": 7.2,
+    "shown_px": 7.2,
+    "shown_planted_px": 4.8
+   }
+  ],
+  "shown_worst_px": 17.76,
+  "shown_mean_px": 10.32
+ },
+ "rivet_run8_eq_electro_gun.png": {
+  "in_bob_table": false,
+  "rows": [
+   {
+    "drawn_px": 12.96,
+    "shown_px": 12.96,
+    "shown_planted_px": 8.64
+   },
+   {
+    "drawn_px": 6.72,
+    "shown_px": 6.72,
+    "shown_planted_px": 3.84
+   },
+   {
+    "drawn_px": 5.76,
+    "shown_px": 5.76,
+    "shown_planted_px": 5.28
+   },
+   {
+    "drawn_px": 9.6,
+    "shown_px": 9.6,
+    "shown_planted_px": 4.8
+   },
+   {
+    "drawn_px": 9.6,
+    "shown_px": 9.6,
+    "shown_planted_px": 2.88
+   },
+   {
+    "drawn_px": 9.12,
+    "shown_px": 9.12,
+    "shown_planted_px": 3.84
+   },
+   {
+    "drawn_px": 6.24,
+    "shown_px": 6.24,
+    "shown_planted_px": 4.32
+   },
+   {
+    "drawn_px": 5.76,
+    "shown_px": 5.76,
+    "shown_planted_px": 4.8
+   }
+  ],
+  "shown_worst_px": 12.96,
+  "shown_mean_px": 8.22
+ },
+ "rivet_run8_eq_flamethrower.png": {
+  "in_bob_table": true,
+  "rows": [
+   {
+    "drawn_px": 12.48,
+    "shown_px": 1.34,
+    "shown_planted_px": 0.7
+   },
+   {
+    "drawn_px": 11.52,
+    "shown_px": 1.74,
+    "shown_planted_px": 1.32
+   },
+   {
+    "drawn_px": 8.64,
+    "shown_px": 1.17,
+    "shown_planted_px": 1.17
+   },
+   {
+    "drawn_px": 12.96,
+    "shown_px": 1.58,
+    "shown_planted_px": 1.05
+   },
+   {
+    "drawn_px": 17.28,
+    "shown_px": 1.84,
+    "shown_planted_px": 1.1
+   },
+   {
+    "drawn_px": 12.48,
+    "shown_px": 1.25,
+    "shown_planted_px": 0.57
+   },
+   {
+    "drawn_px": 9.12,
+    "shown_px": 1.49,
+    "shown_planted_px": 0.89
+   },
+   {
+    "drawn_px": 9.6,
+    "shown_px": 1.14,
+    "shown_planted_px": 0.72
+   }
+  ],
+  "shown_worst_px": 1.84,
+  "shown_mean_px": 1.44
+ },
+ "rivet_run8_eq_gatling.png": {
+  "in_bob_table": true,
+  "rows": [
+   {
+    "drawn_px": 18.24,
+    "shown_px": 1.84,
+    "shown_planted_px": 1.46
+   },
+   {
+    "drawn_px": 8.64,
+    "shown_px": 0.8,
+    "shown_planted_px": 0.22
+   },
+   {
+    "drawn_px": 8.16,
+    "shown_px": 0.98,
+    "shown_planted_px": 0.98
+   },
+   {
+    "drawn_px": 15.84,
+    "shown_px": 1.82,
+    "shown_planted_px": 0.39
+   },
+   {
+    "drawn_px": 16.8,
+    "shown_px": 1.71,
+    "shown_planted_px": 1.51
+   },
+   {
+    "drawn_px": 14.4,
+    "shown_px": 1.85,
+    "shown_planted_px": 0.49
+   },
+   {
+    "drawn_px": 8.64,
+    "shown_px": 0.94,
+    "shown_planted_px": 0.86
+   },
+   {
+    "drawn_px": 9.12,
+    "shown_px": 1.27,
+    "shown_planted_px": 0.95
+   }
+  ],
+  "shown_worst_px": 1.85,
+  "shown_mean_px": 1.4
+ },
+ "rivet_run8_eq_gloria.png": {
+  "in_bob_table": false,
+  "rows": [
+   {
+    "drawn_px": 15.36,
+    "shown_px": 15.36,
+    "shown_planted_px": 10.56
+   },
+   {
+    "drawn_px": 12.48,
+    "shown_px": 12.48,
+    "shown_planted_px": 7.2
+   },
+   {
+    "drawn_px": 8.16,
+    "shown_px": 8.16,
+    "shown_planted_px": 7.68
+   },
+   {
+    "drawn_px": 16.32,
+    "shown_px": 16.32,
+    "shown_planted_px": 7.2
+   },
+   {
+    "drawn_px": 19.2,
+    "shown_px": 19.2,
+    "shown_planted_px": 10.56
+   },
+   {
+    "drawn_px": 13.92,
+    "shown_px": 13.92,
+    "shown_planted_px": 3.84
+   },
+   {
+    "drawn_px": 11.52,
+    "shown_px": 11.52,
+    "shown_planted_px": 4.32
+   },
+   {
+    "drawn_px": 11.04,
+    "shown_px": 11.04,
+    "shown_planted_px": 8.64
+   }
+  ],
+  "shown_worst_px": 19.2,
+  "shown_mean_px": 13.5
+ },
+ "rivet_run8_eq_hand_cannon.png": {
+  "in_bob_table": false,
+  "rows": [
+   {
+    "drawn_px": 12.96,
+    "shown_px": 12.96,
+    "shown_planted_px": 8.64
+   },
+   {
+    "drawn_px": 9.6,
+    "shown_px": 9.6,
+    "shown_planted_px": 6.72
+   },
+   {
+    "drawn_px": 7.2,
+    "shown_px": 7.2,
+    "shown_planted_px": 6.72
+   },
+   {
+    "drawn_px": 11.04,
+    "shown_px": 11.04,
+    "shown_planted_px": 4.32
+   },
+   {
+    "drawn_px": 16.8,
+    "shown_px": 16.8,
+    "shown_planted_px": 8.64
+   },
+   {
+    "drawn_px": 11.04,
+    "shown_px": 11.04,
+    "shown_planted_px": 3.84
+   },
+   {
+    "drawn_px": 5.76,
+    "shown_px": 5.76,
+    "shown_planted_px": 1.92
+   },
+   {
+    "drawn_px": 8.64,
+    "shown_px": 8.64,
+    "shown_planted_px": 7.68
+   }
+  ],
+  "shown_worst_px": 16.8,
+  "shown_mean_px": 10.38
+ },
+ "rivet_run8_eq_homing_shard.png": {
+  "in_bob_table": false,
+  "rows": [
+   {
+    "drawn_px": 16.8,
+    "shown_px": 16.8,
+    "shown_planted_px": 9.12
+   },
+   {
+    "drawn_px": 13.92,
+    "shown_px": 13.92,
+    "shown_planted_px": 8.16
+   },
+   {
+    "drawn_px": 8.64,
+    "shown_px": 8.64,
+    "shown_planted_px": 8.16
+   },
+   {
+    "drawn_px": 14.88,
+    "shown_px": 14.88,
+    "shown_planted_px": 8.64
+   },
+   {
+    "drawn_px": 18.24,
+    "shown_px": 18.24,
+    "shown_planted_px": 11.04
+   },
+   {
+    "drawn_px": 13.92,
+    "shown_px": 13.92,
+    "shown_planted_px": 5.28
+   },
+   {
+    "drawn_px": 9.6,
+    "shown_px": 9.6,
+    "shown_planted_px": 5.76
+   },
+   {
+    "drawn_px": 10.56,
+    "shown_px": 10.56,
+    "shown_planted_px": 9.6
+   }
+  ],
+  "shown_worst_px": 18.24,
+  "shown_mean_px": 13.32
+ },
+ "rivet_run8_eq_katana.png": {
+  "in_bob_table": true,
+  "rows": [
+   {
+    "drawn_px": 12.96,
+    "shown_px": 1.26,
+    "shown_planted_px": 0.8
+   },
+   {
+    "drawn_px": 12.0,
+    "shown_px": 1.35,
+    "shown_planted_px": 0.56
+   },
+   {
+    "drawn_px": 8.64,
+    "shown_px": 1.5,
+    "shown_planted_px": 1.18
+   },
+   {
+    "drawn_px": 15.36,
+    "shown_px": 1.69,
+    "shown_planted_px": 1.34
+   },
+   {
+    "drawn_px": 18.72,
+    "shown_px": 1.45,
+    "shown_planted_px": 0.71
+   },
+   {
+    "drawn_px": 11.52,
+    "shown_px": 1.28,
+    "shown_planted_px": 0.89
+   },
+   {
+    "drawn_px": 11.52,
+    "shown_px": 1.28,
+    "shown_planted_px": 1.07
+   },
+   {
+    "drawn_px": 10.56,
+    "shown_px": 0.89,
+    "shown_planted_px": 0.89
+   }
+  ],
+  "shown_worst_px": 1.69,
+  "shown_mean_px": 1.34
+ },
+ "rivet_run8_eq_machine_pistol.png": {
+  "in_bob_table": false,
+  "rows": [
+   {
+    "drawn_px": 10.08,
+    "shown_px": 10.08,
+    "shown_planted_px": 5.76
+   },
+   {
+    "drawn_px": 9.12,
+    "shown_px": 9.12,
+    "shown_planted_px": 4.32
+   },
+   {
+    "drawn_px": 5.76,
+    "shown_px": 5.76,
+    "shown_planted_px": 5.76
+   },
+   {
+    "drawn_px": 8.64,
+    "shown_px": 8.64,
+    "shown_planted_px": 2.88
+   },
+   {
+    "drawn_px": 10.56,
+    "shown_px": 10.56,
+    "shown_planted_px": 6.72
+   },
+   {
+    "drawn_px": 12.0,
+    "shown_px": 12.0,
+    "shown_planted_px": 2.4
+   },
+   {
+    "drawn_px": 8.16,
+    "shown_px": 8.16,
+    "shown_planted_px": 3.36
+   },
+   {
+    "drawn_px": 2.88,
+    "shown_px": 2.88,
+    "shown_planted_px": 0.96
+   }
+  ],
+  "shown_worst_px": 12.0,
+  "shown_mean_px": 8.4
+ },
+ "rivet_run8_eq_mini_nuke.png": {
+  "in_bob_table": false,
+  "rows": [
+   {
+    "drawn_px": 17.28,
+    "shown_px": 17.28,
+    "shown_planted_px": 9.12
+   },
+   {
+    "drawn_px": 14.4,
+    "shown_px": 14.4,
+    "shown_planted_px": 8.64
+   },
+   {
+    "drawn_px": 10.56,
+    "shown_px": 10.56,
+    "shown_planted_px": 9.6
+   },
+   {
+    "drawn_px": 13.44,
+    "shown_px": 13.44,
+    "shown_planted_px": 7.68
+   },
+   {
+    "drawn_px": 16.8,
+    "shown_px": 16.8,
+    "shown_planted_px": 10.08
+   },
+   {
+    "drawn_px": 15.36,
+    "shown_px": 15.36,
+    "shown_planted_px": 6.24
+   },
+   {
+    "drawn_px": 11.52,
+    "shown_px": 11.52,
+    "shown_planted_px": 5.28
+   },
+   {
+    "drawn_px": 11.52,
+    "shown_px": 11.52,
+    "shown_planted_px": 8.64
+   }
+  ],
+  "shown_worst_px": 17.28,
+  "shown_mean_px": 13.86
+ },
+ "rivet_run8_eq_molotov.png": {
+  "in_bob_table": false,
+  "rows": [
+   {
+    "drawn_px": 16.32,
+    "shown_px": 16.32,
+    "shown_planted_px": 11.52
+   },
+   {
+    "drawn_px": 13.92,
+    "shown_px": 13.92,
+    "shown_planted_px": 8.64
+   },
+   {
+    "drawn_px": 8.16,
+    "shown_px": 8.16,
+    "shown_planted_px": 7.2
+   },
+   {
+    "drawn_px": 13.44,
+    "shown_px": 13.44,
+    "shown_planted_px": 8.16
+   },
+   {
+    "drawn_px": 19.68,
+    "shown_px": 19.68,
+    "shown_planted_px": 10.08
+   },
+   {
+    "drawn_px": 14.88,
+    "shown_px": 14.88,
+    "shown_planted_px": 1.92
+   },
+   {
+    "drawn_px": 11.52,
+    "shown_px": 11.52,
+    "shown_planted_px": 4.32
+   },
+   {
+    "drawn_px": 11.04,
+    "shown_px": 11.04,
+    "shown_planted_px": 7.2
+   }
+  ],
+  "shown_worst_px": 19.68,
+  "shown_mean_px": 13.62
+ },
+ "rivet_run8_eq_pistol.png": {
+  "in_bob_table": true,
+  "rows": [
+   {
+    "drawn_px": 15.36,
+    "shown_px": 1.85,
+    "shown_planted_px": 1.43
+   },
+   {
+    "drawn_px": 12.48,
+    "shown_px": 1.76,
+    "shown_planted_px": 0.84
+   },
+   {
+    "drawn_px": 8.16,
+    "shown_px": 1.2,
+    "shown_planted_px": 1.2
+   },
+   {
+    "drawn_px": 15.84,
+    "shown_px": 1.45,
+    "shown_planted_px": 1.32
+   },
+   {
+    "drawn_px": 20.64,
+    "shown_px": 3.0,
+    "shown_planted_px": 2.23
+   },
+   {
+    "drawn_px": 14.88,
+    "shown_px": 1.38,
+    "shown_planted_px": 0.87
+   },
+   {
+    "drawn_px": 11.52,
+    "shown_px": 1.05,
+    "shown_planted_px": 1.05
+   },
+   {
+    "drawn_px": 11.52,
+    "shown_px": 1.33,
+    "shown_planted_px": 1.33
+   }
+  ],
+  "shown_worst_px": 3.0,
+  "shown_mean_px": 1.63
+ },
+ "rivet_run8_eq_plasma_rifle.png": {
+  "in_bob_table": true,
+  "rows": [
+   {
+    "drawn_px": 15.36,
+    "shown_px": 1.66,
+    "shown_planted_px": 1.07
+   },
+   {
+    "drawn_px": 13.44,
+    "shown_px": 1.61,
+    "shown_planted_px": 1.05
+   },
+   {
+    "drawn_px": 7.68,
+    "shown_px": 1.33,
+    "shown_planted_px": 1.33
+   },
+   {
+    "drawn_px": 14.88,
+    "shown_px": 1.33,
+    "shown_planted_px": 1.33
+   },
+   {
+    "drawn_px": 19.2,
+    "shown_px": 2.06,
+    "shown_planted_px": 1.5
+   },
+   {
+    "drawn_px": 14.88,
+    "shown_px": 2.22,
+    "shown_planted_px": 0.56
+   },
+   {
+    "drawn_px": 11.04,
+    "shown_px": 1.24,
+    "shown_planted_px": 0.57
+   },
+   {
+    "drawn_px": 10.08,
+    "shown_px": 1.0,
+    "shown_planted_px": 0.86
+   }
+  ],
+  "shown_worst_px": 2.22,
+  "shown_mean_px": 1.56
+ },
+ "rivet_run8_eq_plasma_sword.png": {
+  "in_bob_table": false,
+  "rows": [
+   {
+    "drawn_px": 12.96,
+    "shown_px": 12.96,
+    "shown_planted_px": 10.08
+   },
+   {
+    "drawn_px": 11.52,
+    "shown_px": 11.52,
+    "shown_planted_px": 7.2
+   },
+   {
+    "drawn_px": 9.12,
+    "shown_px": 9.12,
+    "shown_planted_px": 9.12
+   },
+   {
+    "drawn_px": 16.32,
+    "shown_px": 16.32,
+    "shown_planted_px": 8.16
+   },
+   {
+    "drawn_px": 16.8,
+    "shown_px": 16.8,
+    "shown_planted_px": 11.04
+   },
+   {
+    "drawn_px": 11.04,
+    "shown_px": 11.04,
+    "shown_planted_px": 4.8
+   },
+   {
+    "drawn_px": 12.96,
+    "shown_px": 12.96,
+    "shown_planted_px": 6.24
+   },
+   {
+    "drawn_px": 11.04,
+    "shown_px": 11.04,
+    "shown_planted_px": 7.68
+   }
+  ],
+  "shown_worst_px": 16.8,
+  "shown_mean_px": 12.72
+ },
+ "rivet_run8_eq_ray_gun.png": {
+  "in_bob_table": false,
+  "rows": [
+   {
+    "drawn_px": 16.8,
+    "shown_px": 16.8,
+    "shown_planted_px": 10.56
+   },
+   {
+    "drawn_px": 13.92,
+    "shown_px": 13.92,
+    "shown_planted_px": 8.16
+   },
+   {
+    "drawn_px": 8.64,
+    "shown_px": 8.64,
+    "shown_planted_px": 8.16
+   },
+   {
+    "drawn_px": 14.4,
+    "shown_px": 14.4,
+    "shown_planted_px": 6.24
+   },
+   {
+    "drawn_px": 18.72,
+    "shown_px": 18.72,
+    "shown_planted_px": 12.0
+   },
+   {
+    "drawn_px": 13.92,
+    "shown_px": 13.92,
+    "shown_planted_px": 2.88
+   },
+   {
+    "drawn_px": 12.0,
+    "shown_px": 12.0,
+    "shown_planted_px": 4.32
+   },
+   {
+    "drawn_px": 10.08,
+    "shown_px": 10.08,
+    "shown_planted_px": 7.68
+   }
+  ],
+  "shown_worst_px": 18.72,
+  "shown_mean_px": 13.56
+ },
+ "rivet_run8_eq_rocket_launcher.png": {
+  "in_bob_table": false,
+  "rows": [
+   {
+    "drawn_px": 12.0,
+    "shown_px": 12.0,
+    "shown_planted_px": 9.6
+   },
+   {
+    "drawn_px": 10.56,
+    "shown_px": 10.56,
+    "shown_planted_px": 6.24
+   },
+   {
+    "drawn_px": 5.76,
+    "shown_px": 5.76,
+    "shown_planted_px": 3.84
+   },
+   {
+    "drawn_px": 11.04,
+    "shown_px": 11.04,
+    "shown_planted_px": 5.28
+   },
+   {
+    "drawn_px": 9.6,
+    "shown_px": 9.6,
+    "shown_planted_px": 4.32
+   },
+   {
+    "drawn_px": 9.6,
+    "shown_px": 9.6,
+    "shown_planted_px": 2.88
+   },
+   {
+    "drawn_px": 7.68,
+    "shown_px": 7.68,
+    "shown_planted_px": 1.44
+   },
+   {
+    "drawn_px": 5.28,
+    "shown_px": 5.28,
+    "shown_planted_px": 3.84
+   }
+  ],
+  "shown_worst_px": 12.0,
+  "shown_mean_px": 8.94
+ }
+}
