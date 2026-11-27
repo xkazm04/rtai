@@ -21,6 +21,7 @@ func _ready() -> void:
 	if OS.has_environment(PPM_ENV):
 		ppm = float(OS.get_environment(PPM_ENV))
 	_entry.camera_ppm = ppm
+	RivetLean.snap = OS.get_environment("GTAI_TAKE_NO_SNAP") != "1"  # n33 04c: the before arm
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	get_window().size = Vector2i(1920, 1080)
 	add_child(_entry)

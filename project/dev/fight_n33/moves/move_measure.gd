@@ -2,8 +2,20 @@ extends Node
 ## Samples the preceding frame before advancing the next fixed tick. Window mode additionally
 ## saves the three crops after RenderingServer draws that same sampled pose.
 
+## n33 04c: --facing=<deg> aims the press (0 east, 90 toward the camera, 180, 270), --moves=<a,b>
+## takes only those, --no-snap draws the kick without RivetLean's snap (the before).
 const KNOWN_FLAGS: PackedStringArray = [
-	"--out", "--commit", "--strips", "--pick-view", "--bot", "--controls", "--waves", "--pick"
+	"--out",
+	"--commit",
+	"--strips",
+	"--pick-view",
+	"--bot",
+	"--controls",
+	"--waves",
+	"--pick",
+	"--facing",
+	"--moves",
+	"--no-snap",
 ]
 const RUN_TICKS: int = 216000
 const MOVES: Array[StringName] = [
@@ -33,6 +45,7 @@ var _moves: Array[StringName] = []
 var _samples: Dictionary[StringName, Array] = {}
 var _street: MoveStreet
 var _seeds: bool
+var _facing: float = 0.0
 
 
 func _ready() -> void:
@@ -51,6 +64,12 @@ func _ready() -> void:
 		_fail("strip capture requires a renderer")
 		return
 	_moves.assign(FILM if _film else MOVES)
+	if args.has("--moves"):
+		_moves.clear()
+		for m: String in args.text("--moves").split(","):
+			_moves.append(StringName(m))
+	_facing = args.number("--facing", 0.0)
+	RivetLean.snap = not args.has("--no-snap")
 	ViewMode.select("tilt70")
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	process_priority = -1000
@@ -68,6 +87,7 @@ func _process(_dt: float) -> void:
 			_finish()
 			return
 		_take = MoveTake.new()
+		_take.aim = Vector2.from_angle(deg_to_rad(_facing))
 		add_child(_take)
 		if not _take.open(_moves[_index], 64 if _film else 32):
 			_fail("cannot open empty take for %s" % _moves[_index])
@@ -118,7 +138,11 @@ func _capture() -> void:
 
 func _finish() -> void:
 	var doc: Dictionary = {
-		"measured_commit": _commit, "ppm": 64 if _film else 32, "moves": _samples
+		"measured_commit": _commit,
+		"ppm": 64 if _film else 32,
+		"moves": _samples,
+		"facing_deg": _facing,
+		"snap": RivetLean.snap,
 	}
 	var file: FileAccess = FileAccess.open(_out.path_join("phase_ticks.json"), FileAccess.WRITE)
 	if file == null or not file.store_string(JSON.stringify(doc) + "\n"):

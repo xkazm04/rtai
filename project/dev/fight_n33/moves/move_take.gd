@@ -7,6 +7,8 @@ var cast: ArenaRigs = ArenaRigs.new()
 var input: MatrixInput = MatrixInput.new()
 var view: GauntletView
 var weapon: StringName
+## n33 04c: the press's aim (world; the probe's --facing).
+var aim: Vector2 = Vector2.RIGHT
 var age: int = -10
 var rows: Array[Dictionary] = []
 var _events: EventBus = EventBus.new()
@@ -23,6 +25,7 @@ func open(id: StringName, ppm: int) -> bool:
 	add_child(_events)
 	session = GauntletSession.open_street(_events, Data, run, input)
 	input.actions = session.actions
+	input.aim = aim
 	add_child(session.world)
 	session.world.set_process(false)
 	session.step()
@@ -80,6 +83,7 @@ func record() -> bool:
 	row["press"] = input.pressing
 	row["stage_tick"] = session.stage.tick
 	row["flash_fx"] = MoveReading.flash(view.fx_view, session.stage)
+	row["kick"] = MoveReading.kick(rig)
 	var xf: Transform2D = rig.get_canvas_transform()
 	row["zoom"] = MoveReading.vec(Vector2(xf.x.length(), xf.y.length()))
 	var shapes: Dictionary = MoveShape.layers(rig, _swipe, _held)

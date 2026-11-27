@@ -128,6 +128,7 @@ static func place(rig: CutRig, card: Sprite2D) -> void:
 	var h: float = HEIGHT_BY_ART.get(art, HEIGHT_M) * height_k * PlayerScale.k()
 	var s: float = h * CharacterRigs.PX_PER_M / FIG_PX
 	rig.set_meta(RigCastShadows.CAST_LIFT, 0.0)  # a pose or a strike places the card itself
+	card.skew = 0.0  # n33 04c: only a fire cell's snap shears it (RivetLean.snap_card below)
 	if MotionRigPose.draw(rig, s) or RivetStrike.placed(rig, card, s, h * CharacterRigs.PX_PER_M):
 		return
 	var drawn_walk: bool = RivetWalk.is_grid(card)
@@ -140,6 +141,7 @@ static func place(rig: CutRig, card: Sprite2D) -> void:
 	var stride: float = sin(TAU * rig.phase)
 	card.global_rotation = stride * SWAY * walk + _roll_spin(rig, c.x) + RivetLean.rad(rig)
 	card.global_scale = Vector2(s, s * RivetBob.stretch(card)) / RivetWalk.res_of(card)
+	RivetLean.snap_card(rig, card, h)  # n33 04c: the round snaps him back along the barrel
 	var k: float = ROLL_SHADOW if c.x == Cell.ROLL else RigTilt.hip_h(rig) / rig.plan.hip_z
 	var hip: float = h * CharacterRigs.PX_PER_M * k / RigCastShadows.BODY_IN_HIPS
 	rig.set_meta(RigCastShadows.CAST_HIP, hip)

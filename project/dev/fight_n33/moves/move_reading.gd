@@ -38,6 +38,34 @@ static func pose(rig: CutRig, session: GauntletSession) -> Dictionary:
 	}
 
 
+## n33 04c: the kick alone, in screen px: the gun point (the cell's measured muzzle, else his axis
+## at RivetLean.SNAP_REF of his height) and the boot line's ends through the posed card, against
+## the same card unrotated, unsheared and unsquashed (a standing fire cell's rest).
+static func kick(rig: CutRig) -> Dictionary:
+	var card: Sprite2D = rig.head_card
+	var path: String = card.get_meta(RivetFrames.ON, "")
+	var now: Transform2D = card.get_global_transform()
+	var sx: float = absf(card.global_scale.x)
+	var rest: Transform2D = Transform2D(0.0, Vector2(sx, sx), 0.0, now.origin)
+	var rect: Rect2 = card.get_rect()
+	var fig: float = RivetFrames.HEIGHT_M * CharacterRigs.PX_PER_M / sx
+	var gun: Vector2 = Vector2(rect.get_center().x, -RivetLean.SNAP_REF * fig)
+	var p: Vector2 = RivetMuzzle.point(path, card.frame) * RivetRes.of(path)
+	if p.x >= 0.0:
+		gun = rect.position + Vector2(rect.size.x - p.x if card.flip_h else p.x, p.y)
+	var view: Transform2D = rig.get_canvas_transform()
+	var feet: float = 0.0
+	for side: float in [-0.15, 0.15]:
+		var foot: Vector2 = Vector2(rect.get_center().x + side * fig, 0.0)
+		feet = maxf(feet, view.basis_xform(now * foot - rest * foot).length())
+	return {
+		"gun_px": vec(view.basis_xform(now * gun - rest * gun)),
+		"gun_muzzle": p.x >= 0.0,
+		"feet_px": snappedf(feet, 0.0001),
+		"skew": snappedf(card.global_skew, 0.0001),
+	}
+
+
 static func vec(v: Vector2) -> Array[float]:
 	return [snappedf(v.x, 0.0001), snappedf(v.y, 0.0001)]
 
