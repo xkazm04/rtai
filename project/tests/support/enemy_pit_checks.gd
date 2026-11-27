@@ -23,6 +23,8 @@ static func flank_spread() -> Dictionary:
 static func cover_hidden() -> Dictionary:
 	var pit: EnemyPit = PitLayout.build(19)
 	PitLayout.squad(pit, PitLayout.many(&"swat", 4))
+	# pins the n31 share: at the n32 default 0.9 every ranged foe of a group under 10 holds a token
+	pit.roster.max_shooters_share = 0.75
 	pit.rivet_hp = 100000.0
 	var dummy: PitDummy = PitDummy.new(PitDummy.Mode.STAND, PitLayout.RIVET_START)
 	var hidden: int = 0

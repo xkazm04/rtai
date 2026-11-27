@@ -45,9 +45,11 @@ func _archetypes() -> Dictionary:
 func _squad_cap(plant: bool) -> Dictionary:
 	var pit: EnemyPit = PitLayout.build(11, false)
 	PitLayout.squad(pit, PitLayout.many(&"patrol_cop", 6))
+	# pins the n31 share: at the n32 default 0.9 six cops get six slots and the cap is not testable
+	pit.roster.max_shooters_share = 0.75
 	pit.plant_no_squad = plant
 	var r: Dictionary = PitLayout.fight(pit, PitDummy.new(PitDummy.Mode.STAND), 15.0)
-	# n31 foes lever 1: the cap is the share rule for the 6 ranged (max(3, ceil(0.35 x 6)) = 3).
+	# n31 foes lever 1: the cap is the share rule for the 6 ranged (max(3, ceil(0.75 x 6)) = 5).
 	r["max_shooters"] = EnemySquad.shooter_slots(pit.roster, 6)
 	return r
 
