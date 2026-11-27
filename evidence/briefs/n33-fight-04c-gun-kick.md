@@ -52,3 +52,15 @@ Forbidden: locomotion (`rivet_motion.json`, walk/run cells, bob, stride, shadows
 Godot run. ONE Godot at a time, repo tools only. Windowed at `--position 0,1440`. Close what you start by PID.
 
 ## Report: commits, cause, fix, the table, look sentence, film path + duration, tests, mutate, what is left. END.
+
+## Where (session 9 addendum, overrides the above where they differ)
+Work ONLY in the worktree `C:/Users/kazda/kiro/gtai-wt/n33f-04c` (branch `n33-fight-04c`, = n33-fight `96b084748`,
+already initialised with DLLs/bake/import cache). Never touch `C:/Users/kazda/kiro/gtai-wt/n23-street` (Astra works
+there) or `n33f-04b`. Paths in this brief are relative to n33f-04c (evidence, build, tools).
+**Godot slot:** the lane has two Godot slots and both are busy when you start. Do step 1 (cause, from code) and write
+the fix + tests WITHOUT Godot first. Before your FIRST Godot run (import, tests, probe, take), poll for the file
+`C:/Users/kazda/kiro/gtai-wt/n23-street/build/n33/s9/slot_04c.ok` (check every 60 s with a short `ls`, never a long
+sleep). If it does not exist by +35, commit the code you have with the cause file (pathspec; the pre-commit hook runs
+Godot: in that case commit ONLY the cause + 04c.md design notes, which are evidence and do not need the hook's Godot
+... the hook still runs lint; that is fine) and report "waiting for slot" and END at +40.
+New hard stop: **22:40** wall clock. Commit fix + tests by 22:20 at the latest. Report and END.
