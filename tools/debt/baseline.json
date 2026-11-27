@@ -259,7 +259,10 @@
         "2026-11-26: n32 ghost 01: dev measure ghost_n32_kills (every gauntlet kill's played row, all four ghosts); dev-only, excluded from release (dev_loc 45864 -> 46369)",
         "2026-11-27: dent path lab for n32 ghost (dev_loc 46369 -> 46734)",
         "2026-11-27: kerf_take probe for n32 ghost (dev_loc 46734 -> 46745)",
-        "2026-11-27: ghost_cost_take probe for n32 ghost (dev_loc 46745 -> 46774)"
+        "2026-11-27: ghost_cost_take probe for n32 ghost (dev_loc 46745 -> 46774)",
+        "2026-11-27: n33 fight dev probes (last_kill, react matrix) (dev_loc 47765 -> 48639)",
+        "2026-11-27: n33 fight dev probes (last_kill, react matrix, gauntlet take) (dev_loc 48639 -> 48654)",
+        "2026-11-27: --hit-shove for n33 fight (dev_loc 48654 -> 48674)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -271,10 +274,11 @@
         "project/dev/cast": 4195,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
+        "project/dev/fight_n33": 876,
         "project/dev/foes_n31": 1234,
         "project/dev/foes_n32": 217,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2605,
+        "project/dev/gauntlet": 2638,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1766,
@@ -309,7 +313,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 47765
+      "total": 48674
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -336,7 +340,8 @@
         "2026-11-25: --melee-sweep for n31 melee: the flag read moves to MeleeHit (leaf class, MeleeTable load cycle) (direct_cmdline_reads 169 -> 169)",
         "2026-11-26: ghost_n31_refusal probe for n31 ghost (direct_cmdline_reads 168 -> 169)",
         "2026-11-27: dev/ground_n32 probes for n32 ground (direct_cmdline_reads 172 -> 173)",
-        "2026-11-27: --plasma-wide for n32 melee; plasma_group probe for n32 melee (direct_cmdline_reads 172 -> 173)"
+        "2026-11-27: --plasma-wide for n32 melee; plasma_group probe for n32 melee (direct_cmdline_reads 172 -> 173)",
+        "2026-11-27: --hit-shove for n33 fight (direct_cmdline_reads 173 -> 174)"
       ],
       "files": {
         "project/core/render/view_mode.gd": 1,
@@ -478,6 +483,7 @@
         "project/features/combat/weapons/art/weapon_fx_ray.gd": 1,
         "project/features/combat/weapons/art/weapon_fx_shell.gd": 2,
         "project/features/combat/weapons/art/weapon_fx_trail.gd": 1,
+        "project/features/combat/weapons/fight_shove.gd": 1,
         "project/features/combat/weapons/gunplay_hook.gd": 3,
         "project/features/player/arena_arsenal.gd": 1,
         "project/features/player/melee_hit.gd": 1,
@@ -495,7 +501,7 @@
         "project/tests/run_scenarios.gd": 1,
         "project/tests/unit/test_launch_args.gd": 1
       },
-      "total": 173
+      "total": 174
     },
     "files_near_cap": {
       "accepted": [
@@ -621,7 +627,9 @@
         "2026-11-27: --foe-shooters, --foe-gun-damage for n32 foes (files_past_soft_cap 76 -> 76)",
         "2026-11-27: --plasma-wide for n32 melee; plasma_group probe for n32 melee (files_past_soft_cap 75 -> 75)",
         "2026-11-27: n32 merge: foes and melee each added KNOWN_FLAGS lines (--foe-* and --plasma-wide) (files_past_soft_cap 76 -> 76)",
-        "2026-11-27: n32 ghost 03: Dent side shove re-pin in test_ghost_deploy_attacks (+1 line) (files_past_soft_cap 75 -> 75)"
+        "2026-11-27: n32 ghost 03: Dent side shove re-pin in test_ghost_deploy_attacks (+1 line) (files_past_soft_cap 75 -> 75)",
+        "2026-11-27: n33 fight dev probes (last_kill, react matrix) (files_past_soft_cap 76 -> 76)",
+        "2026-11-27: --hit-shove for n33 fight (files_past_soft_cap 76 -> 76)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -630,7 +638,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 236,
+        "project/boot/launch_args.gd": 237,
         "project/boot/prologue/prologue_command_view.gd": 255,
         "project/boot/quest1_game.gd": 273,
         "project/dev/arena/arena_game.gd": 299,
@@ -640,7 +648,7 @@
         "project/dev/cast/cast_size_beside.gd": 204,
         "project/dev/enemy_ai/enemy_rig_fight.gd": 243,
         "project/dev/foes_n31/waiting_tally.gd": 203,
-        "project/dev/gauntlet/gauntlet.gd": 213,
+        "project/dev/gauntlet/gauntlet.gd": 226,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -668,7 +676,7 @@
         "project/features/combat/ai/enemy_pit.gd": 244,
         "project/features/combat/ai/enemy_roster.gd": 244,
         "project/features/combat/combat_arena.gd": 255,
-        "project/features/combat/hit_feel/hit_feel.gd": 220,
+        "project/features/combat/hit_feel/hit_feel.gd": 227,
         "project/features/combat/kills/kill_char_fx.gd": 203,
         "project/features/combat/kills/kill_lab.gd": 213,
         "project/features/combat/kills/kill_view.gd": 286,
@@ -677,7 +685,7 @@
         "project/features/combat/squad/squad_mind.gd": 219,
         "project/features/combat/weapons/art/weapon_art.gd": 274,
         "project/features/combat/weapons/art/weapon_fx_art.gd": 287,
-        "project/features/combat/weapons/fight_areas.gd": 227,
+        "project/features/combat/weapons/fight_areas.gd": 243,
         "project/features/combat/weapons/fight_areas_art.gd": 250,
         "project/features/combat/weapons/gun_fx.gd": 223,
         "project/features/combat/weapons/gun_fx_art.gd": 201,
