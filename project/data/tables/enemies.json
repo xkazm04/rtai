@@ -173,7 +173,7 @@
         "plant_s": 0.9,
         "planted_turn_deg_s": 50,
         "side_step_m": 2.5,
-        "side_step_mps": 4.4
+        "side_step_mps": 2.8
       },
       "speed_mps": 2.2,
       "stagger_s": 0.25,

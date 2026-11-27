@@ -156,3 +156,19 @@ func test_barrel_tracks_the_cannons_flight_time() -> void:
 			squad.pit.rivet_pos + squad.pit.rivet_vel * seconds * squad.pit.roster.aim_lead
 		)
 		assert_almost_eq(shot.vel.angle_to(ahead), 0.0, 0.0001)
+
+
+func test_recovery_finishes_when_a_visible_target_leaves_range() -> void:
+	var e: EnemyAgent = mind.agent
+	var last: int = 1 + e.arch.sig.plant_ticks + 4 * e.arch.sig.burst_gap_ticks
+	while arena.tick < last:
+		@warning_ignore("return_value_discarded")
+		_step()
+	squad.pit.rivet_pos = Vector2.UP * (e.arch.attack_m + 2.0)
+	for tick: int in e.arch.weapon.cooldown_ticks - 1:
+		assert_null(_step())
+		assert_eq(e.state, EnemyAgent.State.RECOVER)
+		assert_eq(gunner.tell_left, 0)
+	assert_almost_eq(gunner.pos.length(), e.arch.sig.side_step_m, 0.0001)
+	assert_null(_step())
+	assert_ne(e.state, EnemyAgent.State.RECOVER)

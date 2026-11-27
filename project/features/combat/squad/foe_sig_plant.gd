@@ -13,10 +13,11 @@ var _side_left: float = 0.0
 func engages(mind: SquadMind, h: Fighter, squad: ArenaSquad) -> bool:
 	var e: EnemyAgent = mind.agent
 	var pit: EnemyPit = squad.pit
-	var in_lane: bool = (
-		e.has_shot_at(pit.rivet_pos) and e.pos.distance_to(pit.rivet_pos) >= e.arch.danger_m
-	)
 	h.cooldown = maxi(0, h.cooldown - 1)
+	var distance: float = e.pos.distance_to(pit.rivet_pos)
+	var can_reach: bool = distance <= e.arch.attack_m
+	var recovering: bool = e.shot_tick >= 0 and (h.cooldown > 0 or _side_left > 0.0)
+	var in_lane: bool = e.sees and distance >= e.arch.danger_m and (can_reach or recovering)
 	if in_lane and squad.gaits.uses(e):
 		e.gait.update(
 			pit.tick,
@@ -25,7 +26,7 @@ func engages(mind: SquadMind, h: Fighter, squad: ArenaSquad) -> bool:
 			pit.roster.gait_min_ticks,
 			pit.roster.gait_settle_ticks
 		)
-	_can_arm = in_lane and e.token and squad.gaits.may_fire(mind, pit.tick)
+	_can_arm = in_lane and can_reach and e.token and squad.gaits.may_fire(mind, pit.tick)
 	if not _can_arm:
 		_planted = false
 		h.tell_left = 0
@@ -97,7 +98,11 @@ func _release(e: EnemyAgent, h: Fighter, pit: EnemyPit) -> Shot:
 func _recover(e: EnemyAgent, h: Fighter, pit: EnemyPit, map: GuardRouteMap) -> void:
 	e.state = EnemyAgent.State.RECOVER
 	var distance: float = minf(_side_left, e.arch.sig.side_step_mps * SimClock.TICK_DT)
-	if distance > 0.0 and not map.clear_line(e.pos, e.pos + _side_dir * distance):
+	var next: Vector2 = e.pos + _side_dir * distance
+	if (
+		distance > 0.0
+		and (not map.clear_line(e.pos, next) or not map.sight_line(next, pit.rivet_pos))
+	):
 		_side_left = 0.0
 		distance = 0.0
 	EnemyMotor.dash(e, _side_dir * distance * SimClock.TICK_RATE, pit)
