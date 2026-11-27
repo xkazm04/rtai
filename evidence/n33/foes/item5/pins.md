@@ -28,7 +28,6 @@ producer): :8 splash_damage, :10 relocate_after_shots, :11 aim_lead, :13 burst_g
 :15 pellets (1; read() sets 1 when absent), :18 knockback_m, :23 lunge_mps. Hand-built `EnemyWeapon.new()` in a test
 would see them, but no shipped path does; pinning them would test the initializer, not behaviour.
 
-Re-run on survivor lines only (16 mutants, test_foe_melee_arc alone): killed 8 / (8 + 8); the 8 left are the equivalents.
-Adjusted enemy_weapon score over the sampled 20: 15 killed / 20 = 75%, with the 8 equivalents excluded 15/(20-8) = 100%
-of the non-equivalent mutants... (sample counted per line: 7 killed before + 8 newly killed; 5 equivalent in-sample are
-a subset of the 8 above).
+Re-run on the survivor lines only (16 mutants, test_foe_melee_arc alone): killed 8 / (8 + 8); the 8 left are the equivalents.
+Of the 20 sampled: 7 killed before, 5 more killed by the new pins (:34, :35, :49, :51, :62) = 12/20 = 60%; the 8
+equivalents excluded, 12/12 of the non-equivalent mutants are killed.
