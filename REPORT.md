@@ -3,7 +3,7 @@
 Branch `n32-ground` (worktree `gtai-wt/n23-controls`), cut from `main` `71ef7a745`. Run n32, 2026-11-26 23:59 to 2026-11-27 08:00.
 Director: Opus (this session); builders: Claude sub-agents (sonnet / opus), briefs `evidence/briefs/n32-g*.md`. IMAGES 9/60.
 Films and stills: `C:\Users\kazda\kiro\gtai-masters\n32\ground\` (`frames.json`, per-item folders `item1` to `item4`).
-Gate: DRAFT, filled in at the gate (session 5).
+Gate: `node tools/gate/run.mjs --rev=HEAD` on `12764692b` (every code commit of the lane; the commits after it are docs and evidence only), 05:43-06:13: `gate: PASS; C:\Users\kazda\kiro\gtai-wt\n23-controls\build\gate\12764692bc10\gate.json` (lint 19/19, unit 4608 passed 0 failed, scenarios 68 passed, parity bit-exact, selftest, export-audit 1029 loaded 0 failed).
 
 ## What works
 
@@ -33,11 +33,19 @@ Gate: DRAFT, filled in at the gate (session 5).
 - **Cause (`d772bcb6b`, `evidence/n32-ground/g10_run_cause.md`):** the run hop is not drawn (0 of 912 planted cells over 4 px). 13 of 19 armed p70 run sheets and their walk sheets had no `rivet_bob.json` row, so the drawn body pump showed undamped.
 - **Change:** `f09b42d73` 26 rows (26 -> 52 grids, the old ones unchanged), a test that every shipped p70 run/walk sheet has a row. No images.
 - **Delivered frames (lift probe, sprint, 8 octants, 32 px/m):** worst helmet travel gloria 19.0 -> **3.0** px, molotov 19.0 -> **3.0** px, bare control 3.0 -> 3.0; planted lift about 0 (`evidence/n32-ground/g12_bob.md`).
-- **Play take:** PENDING (g14).
-- **What a player feels:** PENDING.
+- **Play take:** PENDING (g17, after the gate: `--pick-filter=ghost_` so the bot takes a weapon card, `28e13cd43`). g14 found no armed seed without it (`evidence/n32-ground/g14_rivet_take.md`).
+- **What a player feels:** PENDING (after g17).
+
+### Item 4: walks that plant (cops' S and N columns)
+- **Before:** the p70 patrol walk's S and N columns had no forward step, so a cop walking straight up or down the screen glided and its boots skated **22.1 px a stance** at 32 px/m (`evidence/n32-ground/g09_walk.md`).
+- **Change:** `4349a6b6a` the S and N columns redrawn with a step (g07, Codex edit of the shipped sheet, one column a job), `StreetPatrolPose` glides them at share 0.25 (was full glide) and puts an S/N stance's contact sole on the stance point. E/W and the four diagonals are bit-identical. Two `test_cast_patrol_feet.gd` expectations moved to the new registration (cause `build/n32/g09d/cause.md`; no tolerance widened); new `test_street_patrol_step.gd`; full unit 4592 pass. Decisions line in `e658d412e`.
+- **Delivered frames (probe, 32 px/m, 3.2 m/s, 6 stances):** boot slide per stance S/N 22.1 -> **5.5 / 5.3 px**, head travel 3.5 / 3.3 px, planted boot to contact disc max 21.4 / 25.4 -> **9.7 / 9.8 px** (the shipped side walk reads 19 on that metric). Rejected: share 0 (boot planted 0.0 px but head 4.7 px and the boot 21-25 px off its disc: worse than the glide), share 0.5 (slide 11 px).
+- **Play take:** gauntlet seed 7 wave 1, main | HEAD, 25 s, `item4/cops_w1_side.mp4`, crops `item4/pair_00322.png`, `item4/pair_00334.png` (`evidence/n32-ground/g15_cop_take.md`). I looked at the crops: the four cops there face and walk west / south-west, on the side and diagonal columns, which this change does not touch, so main and HEAD look the same (g15's md says "toward the camera": they move down-left, the card shows the side). I did not find a straight S/N walk in the 25 s (sampled every 2 s, tile scale, so a short one can hide): in the horizontal gauntlet street a cop mostly closes in sideways or on a diagonal.
+- **What a player feels:** almost nothing yet in the gauntlet street: a cop that walks straight at the camera now steps instead of sliding, but most cops close in sideways or on a diagonal, and those columns still glide. The diagonals are the next redraw.
 
 ## What does not
-- **Cops' S/N walk:** PENDING (g09b). g09a (`evidence/n32-ground/g09_walk.md`): the redrawn S/N columns plant the boot (slide 22.1 -> 0.0 px a stance) but under the foot lock the head travels 4.7 / 4.3 px (glide 1.7 / 0.9) and the planted boot sits 21-25 px from its contact disc. Causes: the drawn S steps are uneven (23 / 20 / 10 cell px), the landing ease, the new registration.
+- **Cops' walk:** only S and N are redrawn; the four diagonals (what a cop mostly shows while closing in on the gauntlet street) still glide at `GLIDE_SHARE`, so the owner's "cops glide" is fixed for a small share of what he sees. The S/N step is a blend (share 0.25), not a full plant: the full foot lock (share 0) planted the boot but made the head jump 4.7 px and left the boot 21-25 px off its shadow, because the drawn S steps are uneven (23 / 20 / 10 cell px).
+- No 64 px/m look at the S/N step in play (the re-check trigger of the decisions line), and no delivered-frame slide measure on a cop in play (g15's tracker drifted; the 5.5 px is the probe's).
 - Item 1's new props are plainer than main's at 32 px/m (no goods on the counter, no stools); they read as low cover the size they block.
 - Item 2's prop take walks the centre line only; the 1.22 m -> 0.16 m cab-side gain is measured on the rects, not walked.
 
@@ -45,6 +53,8 @@ Gate: DRAFT, filled in at the gate (session 5).
 - Lane Godot shared by two builders: about 15 min of lock wait in session 1 (g03), and the g11b 64 px/m take timed out waiting.
 - g11 filmed the opening dialogue instead of the fight (`--limit` is the end tick): one bounced call, 16 min.
 - The prologue handover leak (bot route budget) took one extra call (29 min).
+- The cop S/N walk took five calls (g09a-d, 53 min): the full foot lock failed a head bar, then the ship hit two test expectations outside its brief's allowlist (13 min bounced).
+- No armed seed for the Rivet take (g14, 19 min bounced) until a `--pick-filter` passthrough landed (g16, 10 min).
 
 ## Calls for the owner
 - **Prologue difficulty after items 2+3:** scripted pilot deaths main 2/5 -> HEAD 0/5; yard rounds 303 -> 139 on 5 seeds; quest 1 seed 1 first wave cleared 35 s sooner. You keep the difficulty and judge it in play: `item3/` film. A harder yard is one value away (`--foe-moves=legacy` restores the old fire).
@@ -55,7 +65,40 @@ Gate: DRAFT, filled in at the gate (session 5).
 - `JOURNAL.md` / `REPORT.md`: add/add conflicts, keep each lane's own.
 
 ## Next steps
-- PENDING.
+- Cops: redraw the patrol walk's four diagonal columns with a step (the g07 method: Codex edit of the shipped sheet, one column a job, the shipped cells as reference), then the same share 0.25 + stance-point contact; those are the columns a player sees while cops close in on the street.
+- Cops S/N: redraw the S steps at even intervals (now 23 / 20 / 10 cell px) so the full foot lock (share 0) plants without the head jump; then share 0.
+- A `down` direction in `project/dev/cast/cast_foot_film.gd` (2 lines) for a scripted S/N cop film at 32 and 64 px/m, main | HEAD: the 64 px/m look the decisions line asks for.
+- Mutate owed: `street_patrol_pose.gd` after `4349a6b6a` (`--tests=test_street_patrol_step,test_cast_patrol_feet,test_street_cop_walk --max=20`), `prologue_panic.gd` (item 3), and the n31 survivors of item 5 (`print_stage.gd`, `rivet_bob.gd`, `rig_cast_shadows.gd`), not started tonight.
+- Item 1: a 64 px/m main | HEAD still pair of the kiosk and a stall (only 32 px/m pairs exist). Item 2: a prop-walk probe beside the forklift cab (the 1.22 -> 0.16 m gain is measured on the rects, not walked).
+- After the merge: re-run `prologue_pilot` (foes' sticky cover default must not reach the prologue squad).
 
 ## Builder ledger
-- PENDING.
+All Claude sub-agents (sonnet / opus), briefs `evidence/briefs/n32-g*.md`. IMAGES 9/60.
+
+| call | min | verdict | what |
+|---|---|---|---|
+| g01 | 30 | accepted | item 1 prop art (kiosk, stall) |
+| g02 | 27 | accepted | item 1 `PropBase.shapes()` pin, mutate 0 -> 76.5 % |
+| g03 | 36 | accepted | item 1 prop take + play take (64 px/m pair not done) |
+| g04 | 33 | accepted (partial) | item 2 yard footprints |
+| g06 | 20 | accepted | seed-7 pilot stall cause + `clear_spot` |
+| g07 | 34 | accepted (staged) | item 4 cop S/N column art |
+| g08 | 17 | accepted (thin) | item 2 yard prop take |
+| g05a0 | 4 | accepted | item 3 foes patch applied |
+| g05a1 | 12 | accepted | item 3 yard rounds table |
+| g10 | 6 | accepted | item 4 Rivet run hop cause (data, 0 images) |
+| g05b | 22 | accepted | items 2+3 pilot re-pin, deaths table |
+| g13 | 29 | accepted | pilot bot route leak fix |
+| g11 | 16 | bounced | quest 1 take filmed the dialogue (wrong window) |
+| g11b | 32 | accepted | quest 1 yard fight take |
+| g12 | 40 | accepted (partial) | item 4 rivet_bob 26 rows (no play take) |
+| g09a | 18 | accepted (parked) | cop S/N drop-in under the lock: head bar missed |
+| g09b | 7 | accepted (measure) | share 0.25 + stance-point contact |
+| g14 | 19 | bounced | no armed seed |
+| g09c | 13 | bounced | ship blocked by 2 test reds outside its allowlist |
+| g09d-cause | 4 | accepted | cause of the 2 reds (test expectations) |
+| g09d | 11 | accepted | cop S/N walk shipped |
+| g16 | 10 | accepted | play_take `--pick-filter` |
+| g15 | 10 | accepted (thin) | wave 1 cop take (shows side/diagonal columns) |
+
+What I would brief differently: give the play-take window a check against the change ("the crop must show a cop on the S or N column") before filming; put every test that pins a default (here `test_cast_patrol_feet.gd`) in the first ship brief's allowlist; say how the bot gets a weapon before asking for an armed take.
