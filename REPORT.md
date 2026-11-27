@@ -33,8 +33,8 @@ Gate: `node tools/gate/run.mjs --rev=HEAD` on `12764692b` (every code commit of 
 - **Cause (`d772bcb6b`, `evidence/n32-ground/g10_run_cause.md`):** the run hop is not drawn (0 of 912 planted cells over 4 px). 13 of 19 armed p70 run sheets and their walk sheets had no `rivet_bob.json` row, so the drawn body pump showed undamped.
 - **Change:** `f09b42d73` 26 rows (26 -> 52 grids, the old ones unchanged), a test that every shipped p70 run/walk sheet has a row. No images.
 - **Delivered frames (lift probe, sprint, 8 octants, 32 px/m):** worst helmet travel gloria 19.0 -> **3.0** px, molotov 19.0 -> **3.0** px, bare control 3.0 -> 3.0; planted lift about 0 (`evidence/n32-ground/g12_bob.md`).
-- **Play take:** PENDING (g17, after the gate: `--pick-filter=ghost_` so the bot takes a weapon card, `28e13cd43`). g14 found no armed seed without it (`evidence/n32-ground/g14_rivet_take.md`).
-- **What a player feels:** PENDING (after g17).
+- **Play take:** gauntlet seed 7 with `--pick-filter=ghost_` (`28e13cd43`; wave 1 offers Speed / Kerf / Electro Baton), ticks 700-1900, before `d772bcb6b` | after `f09b42d73`: `item4/rivet_armed_side.mp4` (20 s) (`evidence/n32-ground/g17_rivet_armed_take.md`). **The two arms are byte-identical** (stills at 1000 / 1300 / 1600, helmet range 6 px in both). I looked at the crops: Rivet runs holding a short weapon, same pose in both. So the take does not show the change; why is open (cause call g18, `build/n32/g18/cause.md`, untracked): the bot may have taken Speed, the grid may be withheld while the bot strikes, or the snapshot served one table to both arms. g14 found no armed seed before the passthrough (`evidence/n32-ground/g14_rivet_take.md`).
+- **What a player feels:** not shown in play. The lab says an armed sprint no longer pumps the whole figure up and down (19 -> 3 px). The play take does not confirm it, so I do not claim it.
 
 ### Item 4: walks that plant (cops' S and N columns)
 - **Before:** the p70 patrol walk's S and N columns had no forward step, so a cop walking straight up or down the screen glided and its boots skated **22.1 px a stance** at 32 px/m (`evidence/n32-ground/g09_walk.md`).
