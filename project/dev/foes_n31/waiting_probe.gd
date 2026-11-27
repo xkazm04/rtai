@@ -21,10 +21,14 @@ const KNOWN: PackedStringArray = [
 	"--waiting-out",
 	"--foe-fire",
 	"--foe-moves",
-	"--foe-cover"
+	"--foe-cover",
+	"--foe-shooters",
+	"--foe-gun-damage"
 ]
 ## Game flags the gauntlet parent does not list: read by the game itself (LaunchArgs), checked here.
-const GAME_FLAGS: PackedStringArray = ["--foe-fire", "--foe-moves", "--foe-cover"]
+const GAME_FLAGS: PackedStringArray = [
+	"--foe-fire", "--foe-moves", "--foe-cover", "--foe-shooters", "--foe-gun-damage"
+]
 
 var _out_path: String = ""
 var _tally: Tally

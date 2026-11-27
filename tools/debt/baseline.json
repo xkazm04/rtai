@@ -249,7 +249,8 @@
         "2026-11-26: ghost_n31_refusal probe for n31 ghost (dev_loc 41447 -> 41526)",
         "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (dev_loc 45851 -> 45864)",
         "2026-11-26: --foe-cover for n32 foes (dev_loc 45864 -> 45911)",
-        "2026-11-27: n32 foes: cover-walk probe (dev_loc 45911 -> 46059)"
+        "2026-11-27: n32 foes: cover-walk probe (dev_loc 45911 -> 46059)",
+        "2026-11-27: --foe-shooters, --foe-gun-damage for n32 foes (dev_loc 46059 -> 46280)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -261,7 +262,8 @@
         "project/dev/cast": 4195,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/foes_n31": 1230,
+        "project/dev/foes_n31": 1234,
+        "project/dev/foes_n32": 217,
         "project/dev/frames": 1087,
         "project/dev/gauntlet": 2605,
         "project/dev/ghost-forms": 1939,
@@ -295,7 +297,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 46059
+      "total": 46280
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -600,7 +602,8 @@
         "2026-11-25: n31 ghost measure dev tool (files_past_soft_cap 69 -> 70)",
         "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (files_past_soft_cap 74 -> 75)",
         "2026-11-26: --foe-cover for n32 foes (files_past_soft_cap 75 -> 75)",
-        "2026-11-27: n32 foes: cover-walk probe (files_past_soft_cap 75 -> 76)"
+        "2026-11-27: n32 foes: cover-walk probe (files_past_soft_cap 75 -> 76)",
+        "2026-11-27: --foe-shooters, --foe-gun-damage for n32 foes (files_past_soft_cap 76 -> 76)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -609,7 +612,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 233,
+        "project/boot/launch_args.gd": 235,
         "project/boot/prologue/prologue_command_view.gd": 255,
         "project/boot/quest1_game.gd": 273,
         "project/dev/arena/arena_game.gd": 299,
@@ -687,17 +690,19 @@
         "2026-11-21: guard film dev scene (n22 guard) (lane_named_dev_dirs 6 -> 7)",
         "2026-11-22: RivetSelfBlast call site in fight_areas + dev/controls film for n23 controls (lane_named_dev_dirs 7 -> 8)",
         "2026-11-22: --bot and --result for n23 prologue (lane_named_dev_dirs 7 -> 8)",
-        "2026-11-22: ghost_deploy_film for n24 ghost (lane_named_dev_dirs 8 -> 9)"
+        "2026-11-22: ghost_deploy_film for n24 ghost (lane_named_dev_dirs 8 -> 9)",
+        "2026-11-27: --foe-shooters, --foe-gun-damage for n32 foes (lane_named_dev_dirs 6 -> 7)"
       ],
       "files": {
         "project/dev/audio": 1,
         "project/dev/cheats": 1,
+        "project/dev/foes_n32": 1,
         "project/dev/gunplay": 1,
         "project/dev/held": 1,
         "project/dev/overlays": 1,
         "project/dev/weapon_art": 1
       },
-      "total": 6
+      "total": 7
     },
     "unused_class_names": {
       "accepted": [

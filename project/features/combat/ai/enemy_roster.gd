@@ -117,6 +117,7 @@ static func shipped(path: String = TABLE, production: bool = false) -> EnemyRost
 	var fire: String = LaunchArgs.value("--foe-fire")
 	if production and not fire.is_empty():
 		r.fire_preset_known = r.apply_fire_preset(fire)
+	SquadFireFlags.from_launch(r, production)
 	r._errors.append_array(t.errors())
 	if not r.ok():
 		Log.error("enemy-ai", str(r._errors))
