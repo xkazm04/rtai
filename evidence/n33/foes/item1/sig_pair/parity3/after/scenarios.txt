@@ -1,0 +1,5 @@
+run_scenarios: [1/3] arena_squad ok, 52.1 s
+run_scenarios: [2/3] enemy_pit ok, 1.0 s
+[INFO] scenario: replay_60s: 3600 ticks, 184 events, 142 input changes, 60 checkpoints, final cbeb734ff9b97c41
+run_scenarios: [3/3] replay_60s ok, 0.3 s
+run_scenarios: 3 ran, 0 failed

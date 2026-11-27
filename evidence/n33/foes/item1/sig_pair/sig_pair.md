@@ -157,6 +157,8 @@ The cop walk renderer passes the rig's measured speed to the SWAT card selector.
 
 The seed-1 ten-wave result with explicit `--foe-sig=none` matched before (`24d92860c`) and after, all 10,193 bytes. The plain gauntlet accepts the roster's default `none` and produced the same SHA-256, `79edd0b51efe5bfad0fd96bcc01a55ebdbe195910a6fb59385a43c4c8c86d91d`. The final changed suite passed 4,726 tests, with zero failures and two skips. The audio-driving radio test passed its isolated rerun. All 19 commit-hook checks passed. [Before](parity3/before/runs/average-1.result.json) · [After](parity3/after/runs/average-1.result.json) · [Plain gauntlet](parity3/plain-default.result.json)
 
+With the roster's shipped `none` default, the arena squad, enemy pit and 60-second replay scenarios passed at both revisions. The complete squad and pit evidence files were byte-identical across revisions. The replay matched its pinned final hash over 3,600 ticks and 60 checkpoints. [Baseline scenario results](parity3/before/scenarios.txt) · [Round 3 scenario results](parity3/after/scenarios.txt) · [Squad evidence](parity3/after/arena-squad.json) · [Pit evidence](parity3/after/enemy-pit.json)
+
 ### Reproduce the ten-seed comparison
 
 ```powershell
