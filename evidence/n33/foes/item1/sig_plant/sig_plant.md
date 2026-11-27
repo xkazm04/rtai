@@ -50,3 +50,11 @@ Damage taken by the bot includes all attributed damage to Rivet and unattributed
 In earlier ten-seed trials with the same hold, 1.18× yielded 3.58 damage/min, 48.46% close/back and 11.68 s lifetime p50, 1.72× yielded 10.50 damage/min, 46.74% close/back and 11.68 s lifetime p50, 1.35× yielded 3.98 damage/min, 47.85% close/back and 12.30 s lifetime p50.
 
 The plant handler runs only when the gunner signature is selected. With `--foe-sig=none`, seed 1 reproduced the archived 10,193-byte base result (SHA-256 `79edd0b51efe5bfad0fd96bcc01a55ebdbe195910a6fb59385a43c4c8c86d91d`).
+
+### Paired take
+
+The take uses the stated 3.92?6.54 damage band and ?50% close/back gate. Seed 3, wave 6 had four gunners among twelve enemies, the highest share in a wave reached by both arms. The right capture starts on gunner 63's tell at tick 5,345. Its five releases occur at ticks 5,399, 5,407, 5,415, 5,423 and 5,431. The left starts at tick 5,998 so it can show a gunner at both ends of the 20 seconds. No left-hand gunner lasted 20 seconds in that wave.
+
+The right gunner stays beside the shelter and fires a five-round burst while the left gunner walks across the shelter front. Encoded frames 0, 54, 70, 86 and 1,199 were inspected. The right camera follows gunner 63 throughout. The left opens on 67, follows 57, loses its target between waves, then ends on 73. The left had no followed gunner in seconds 8?18.
+
+The three `sig_plant_gunner2` MP4s and their single index entry are in the n33 foes masters. Each file passed ffprobe at 1920?1080, 60 fps, 1,200 frames and 20.000 s. The take runner used both flags in this worktree, with a build-only adapter for the scouted start ticks and local summary path. It produced JPEG frames and removed them after encoding.
