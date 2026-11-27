@@ -15,3 +15,77 @@
   `node tools/godot/check.mjs` FAILS on these files in this worktree, but the same way on an untouched file
   (`rivet_swipe_tip.gd`: `implicit_initializer is null` / `Array[StringName]` Nil), so it is the tool's
   environment here, not this edit; the GUT run compiles and runs both files.
+
+## Katana re-measure after the centre (label n33-02e-a, code `1aa829143`, 64 px/m, `reach_rig_p95`)
+`blade_volume.mjs --facings=135,225` crashes (the tool reads facing 0 unconditionally: `f0.ticks`
+undefined), so it ran with `--facings=0,135,225 --weapons=katana --label=n33-02e-a`, then
+`reach_table.mjs --labels=n33-02e-a`:
+
+| weapon | 0 | 135 | 225 | bar 2.70 +-10 % |
+|---|---|---|---|---|
+| katana 02d | 2.73 | 2.98 | 2.99 | 135/225 over |
+| katana 02e-a | 2.69 | **2.98** | **2.99** | 135/225 still over (+10.4 %, +10.7 %) |
+
+Verdict: the feet centre moved facing 0 (2.73 -> 2.69) but NOT 135/225, so 02d's guess (the gun-height
+centre makes the band lift-longer where it points up) does not explain the excess there. Crude split on
+the raw frames (`build/n33/02e/split.py`: `k - k_nw` = held view + swoosh, `k_nw - bg` = figure, ground
+ellipse 64 x 60.1 px/m about `rivet_screen`; not the tool's metric, so only compare across facings): the
+swoosh+held layer reaches the same at 0, 135 and 225 (p95 3.06-3.14 in that crude scale, every cut tick),
+so the 135/225 excess is not in the swoosh's radius either. Next: split with the tool's own mask
+(blade_volume_clean / reach_rig_p95 per layer) to find which pixels set 135/225's p95 (candidates: the
+held view's left-diagonal pixels, or the mask clip window at those facings).
+
+## The 135/225 excess, split with the tool's own mask (02e-b)
+`build/n33/02e/layer_split.mjs` reads the raw frames through blade_volume's own `read()` (clean mask + body cut,
+the mask `reach_rig_p95` is taken on) and splits each cut tick's mask by `cleanMask`'s layers: `layer`
+(k vs k_nw: the held view + the swoosh band) and the rest (the drawn strip cell). On label n33-02e-a:
+
+| facing | drawn reach (max over cut ks) | at k | band's p95 there | cell's p95 there | band's best tick |
+|---|---|---|---|---|---|
+| 0 | 2.69 | k7 | 2.54 | 2.88 | 2.55 (k4) |
+| 135 | **2.98** | **k4** | none drawn | **2.98** | 2.70 (k8) |
+| 225 | **2.99** | **k4** | none drawn | **2.99** | 2.67 (k8) |
+
+Verdict: the 135/225 excess is the **baked strip cell**, not the band. At k4 the drawn figure shows the
+katana's left wind-up cell (the blade cocked up behind him; the band is not drawn on a wind-up cell,
+`RivetSwipeTip.winding`), and that cell alone reaches 2.98/2.99 m off his ground point, +0.28/+0.29 m
+(+10.4/+10.7 %) past hit reach + body (2.70). Every band tick at 135/225 stays at 2.62-2.70. Per the brief
+the art is not redrawn here. NEXT (art): the left-facing wind-up cell (`p70/rivet_eq_katana_left_windup.png`,
+octants of facings 135 and 225) overshoots by about 0.3 m at 64 px/m; shorten its raised blade by that
+much (k4 is in the tool's cut_ks 4..10, so the metric counts it).
+
+## Goal 2: the crescent (02e-b)
+- [2026-11-27] DECISION swoosh shape: the band is a thin crescent (`RivetSwipeTip.crescent`): outer edge a
+  circle about his feet just past the drawn tip (`out_of_tip`: tip + `TIP_OUT_M` 0.1 m; no tip known: the
+  hit reach + body radius as before), width 0 at the trailing end growing as `pow(t, 1.4)` to its greatest
+  just behind the tip, at most `THIN` 0.24 of the radius and `LEN_K` 0.15 of the arc's length (a short
+  trail stays a sliver: facing 0's short thrust trail was a fat comma at 94 % of 02d's area without it),
+  rounded lead; alpha fades from 0 at the trailing end (`TAIL_A` 0) to full at the lead. Rejected: keeping
+  the outer edge at hit reach + body on the drawn blade (02d: the band hung up to 1.5 m past a short blade:
+  the "paper flag"); a fixed metre width (a short reach got a blob). Consequence: on the katana the drawn
+  reach is now the drawn blade + 0.1 m, not hit reach + body (see the table). Re-check trigger: the owner
+  wants the band to show the hit reach again, or a tip table lands for another weapon.
+- Area per look tile at 64 px/m (`build/n33/02e/area.py`: pixels where k differs from k_nw by > 30 =
+  held view + band; raw labels n33-02d-look vs n33-02e-look, code as committed with this file):
+
+| tile | 02d px | 02e px | share (bar <= 45 %) | band max past the figure's farthest pixel (crude, m) |
+|---|---|---|---|---|
+| 0 k7 | 3559 | 1424 | 40 % | 0.14 |
+| 0 k8 | 3282 | 375 | 11 % | 0.13 |
+| 45 k7 | 8916 | 472 | 5 % | -0.13 |
+| 45 k8 | 5864 | 172 | 3 % | -0.13 |
+| 90 k7 | 8799 | 339 | 4 % | -0.26 |
+| 90 k8 | 6265 | 136 | 2 % | -0.51 |
+| 135 k7 | 7778 | 637 | 8 % | 0.06 |
+| 135 k8 | 4978 | 259 | 5 % | 0.06 |
+| 315 k7 | 7425 | 451 | 6 % | -0.09 |
+| 315 k8 | 4760 | 177 | 4 % | -0.09 |
+
+  Radially past the drawn tip: by construction 0.1 m + the 2 px ink edge (0.03 m) = 0.13 m (bar 0.3 m);
+  the crude pixel check (band's farthest pixel vs the figure's farthest, ground ellipse 64 x 60.1 px/m)
+  agrees: at most 0.14 m in any tile.
+
+## Goal 3: LOOK (`evidence/n33-fight/02-reach/look_02e_katana.png`, katana 0/45/90/135/315, top k7, bottom k8)
+A player now sees a thin bright sliver leave the katana's tip and curve back along the way the blade
+came, fading out behind it, in every tile (at 90 only a short flick off the downward blade's point): a cut
+mark, no pale fan or blob.

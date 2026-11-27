@@ -57,28 +57,46 @@ func _strike_rig(weapon: StringName) -> CutRig:
 	return rig
 
 
-func test_the_band_reaches_the_radius_and_starts_at_the_blade_tip() -> void:
-	var px: float = SimConst.PX_PER_M
-	var r: float = 2.7 * px
-	var band: PackedVector2Array = RivetSwipeTip.smear_band(Vector2.ZERO, r, -0.6, 0.4)
+## n33 fight 02e: a thin crescent, not a filled fan: the outer edge on its radius, the width at
+## most 30 % of it (greatest at the lead), tapering to a point at the trailing end.
+func test_the_band_is_a_thin_crescent_tapering_to_the_trail() -> void:
+	var r: float = 2.7 * SimConst.PX_PER_M
+	var band: PackedVector2Array = RivetSwipeTip.crescent(Vector2.ZERO, r, -0.6, 0.4, r)
 	var n: int = RivetSwipeView.STEPS + 1
 	var c: int = RivetSwipeView.CAP
-	assert_eq(band.size(), n * 2 + c)
+	assert_eq(band.size(), n * 2 - 1 + c, "the trailing end is one point")
+	assert_lte(RivetSwipeTip.THIN, 0.3, "at most 30 % of the radius")
 	for s: int in n:
-		assert_almost_eq(band[s].length(), r, 0.01, "outer %d at the reach" % s)
-		assert_lt(band[n + c + s].length(), r - 0.5, "inner %d inside the reach" % s)
+		assert_almost_eq(band[s].length(), r, 0.01, "outer %d on the radius" % s)
+	assert_almost_eq(band[0].angle(), -0.6, 0.0001, "the trailing point")
 	assert_almost_eq(band[n - 1].angle(), 0.4, 0.0001, "the outer edge ends on the lead")
-	assert_almost_eq(band[n + c].length(), RivetSwipeView.IN_M * px, 0.01, "the lead's inner edge")
-	var tail_w: float = r - band[2 * n + c - 1].length()
-	assert_almost_eq(tail_w, RivetSwipeView.MIN_BAND_M * px, 0.01, "thin at the trailing end")
-	assert_almost_eq(band[2 * n + c - 1].angle(), -0.6, 0.0001)
+	var last_w: float = 0.0
+	for s: int in n - 1:  # the inner edge from the trailing end (last) to the lead (first)
+		var p: Vector2 = band[band.size() - 1 - s]
+		var w: float = r - p.length()
+		assert_gt(w, last_w, "inner %d: wider toward the lead" % s)
+		assert_lte(w, r * 0.3 + 0.01, "inner %d: no sector toward the body" % s)
+		last_w = w
+	var cap: float = minf(RivetSwipeTip.THIN, RivetSwipeTip.LEN_K * 1.0)
+	assert_almost_eq(last_w, r * cap, 0.01, "greatest at the lead, capped")
+	var long: PackedVector2Array = RivetSwipeTip.crescent(Vector2.ZERO, r, -2.0, 2.0, r)
+	assert_almost_eq(r - long[n + c].length(), r * RivetSwipeTip.THIN, 0.01, "a long arc: THIN")
+	assert_lt(r - band[band.size() - 1].length(), r * 0.02, "about nothing at the trailing end")
 
 
-func test_the_band_stays_a_band_when_the_reach_is_short() -> void:
-	var px: float = SimConst.PX_PER_M
-	var band: PackedVector2Array = RivetSwipeTip.smear_band(Vector2.ZERO, 1.1 * px, 0.0, 1.0)
+func test_the_taper_grows_from_nothing_to_full() -> void:
+	assert_almost_eq(RivetSwipeTip.width_at(0.0), 0.0, 0.0001)
+	assert_almost_eq(RivetSwipeTip.width_at(1.0), 1.0, 0.0001)
+	assert_lt(RivetSwipeTip.width_at(0.5), 0.5, "thin for most of the trail")
+	assert_gt(RivetSwipeTip.width_at(0.5), 0.2, "not a hairline either")
+	assert_almost_eq(RivetSwipeTip.width_at(2.0), 1.0, 0.0001, "clamped")
+
+
+func test_the_band_keeps_a_narrower_asked_width() -> void:
+	var r: float = 1.1 * SimConst.PX_PER_M
+	var thin: PackedVector2Array = RivetSwipeTip.crescent(Vector2.ZERO, r, 0.0, 1.0, 0.1 * r)
 	var n: int = RivetSwipeView.STEPS + 1 + RivetSwipeView.CAP
-	assert_almost_eq(band[n].length(), (1.1 - RivetSwipeView.MIN_BAND_M) * px, 0.01)
+	assert_almost_eq(thin[n].length(), r * 0.9, 0.01, "the asked width under the cap")
 
 
 func test_the_smear_draws_in_every_facing_of_a_strike() -> void:
@@ -102,23 +120,24 @@ func test_plasma_wide_keeps_its_own_fan() -> void:
 	RivetSwipe.enabled = true
 
 
-## n33 fight 02d: the band rides the drawn blade: its lead on the tip, its inner edge on the
-## blade's outer third, its leading end rounded forward, its trail back toward the wind-up.
-func test_the_band_touches_the_drawn_blade_and_its_lead_is_round() -> void:
+## n33 fight 02d/02e: the band rides the drawn blade: its outer edge just past the drawn tip (at
+## most 0.3 m), the tip inside its width at the lead, the leading end rounded forward.
+func test_the_band_rides_just_outside_the_drawn_tip_and_its_lead_is_round() -> void:
 	var px: float = SimConst.PX_PER_M
-	var r: float = 2.7 * px
 	var tip_r: float = 1.5 * px
-	var in_px: float = tip_r * RivetSwipeView.TIP_IN
-	var band: PackedVector2Array = RivetSwipeTip.smear_band(Vector2.ZERO, r, -0.9, 0.3, in_px)
+	var r: float = RivetSwipeTip.out_of_tip(tip_r)
+	assert_gt(r, tip_r, "past the tip")
+	assert_lte(r - tip_r, 0.3 * px, "never more than 0.3 m past the tip")
+	var band: PackedVector2Array = RivetSwipeTip.crescent(Vector2.ZERO, r, -0.9, 0.3, r)
 	var n: int = RivetSwipeView.STEPS + 1
 	var c: int = RivetSwipeView.CAP
 	assert_almost_eq(band[n + c].angle(), 0.3, 0.0001, "the inner lead on the blade's angle")
-	assert_almost_eq(band[n + c].length(), in_px, 0.01, "the inner edge on the blade's outer third")
-	assert_lt(band[n + c].length(), tip_r, "the band overlaps the blade: no gap to the tip")
+	assert_lt(band[n + c].length(), tip_r, "the tip inside the band: no gap to the blade")
+	assert_gt(band[n + c].length(), tip_r * 0.7, "thin: not reaching in to his body")
 	for i: int in c:
 		var p: Vector2 = band[n + i]
 		assert_gt(p.angle(), 0.3, "cap %d ahead of the lead, along the travel" % i)
-		assert_between(p.length(), in_px, r, "cap %d between the edges" % i)
+		assert_between(p.length(), band[n + c].length(), r, "cap %d between the edges" % i)
 
 
 func test_the_trail_runs_back_toward_the_wind_up_tip() -> void:

@@ -7,10 +7,16 @@ extends RefCounted
 ## texture px (measured on the art, build/n33/02d/cell_tips.py + by hand where the head read
 ## brighter); the card's own transform (offset, flip, lean, scale) puts it on screen, as
 ## RivetMuzzle does for a gun's muzzle. A cell without an entry: Vector2.INF (the sim curve stands).
-## The band's polygon lives here too (smear_band), the view's size cap.
+## The band's polygon lives here too (crescent), the view's size cap.
 
-## The band's default inner radius at the lead (RivetSwipeView.IN_M, px).
-const IN_PX: float = RivetSwipeView.IN_M * SimConst.PX_PER_M
+## n33 fight 02e: the crescent's greatest radial thickness as a share of its outer radius (the bar:
+## <= 0.30), how far its outer edge runs past the drawn tip (m, the bar: <= 0.3), and how its width
+## grows from 0 at the trailing end to the greatest just behind the tip (pow of the trail share).
+const THIN: float = 0.24
+const TIP_OUT_M: float = 0.1
+const TAPER_POW: float = 1.4
+## The greatest width as a share of the arc's length (a short trail stays a sliver, not a comma).
+const LEN_K: float = 0.15
 ## Strip (under RivetStrips.DIR) -> cell -> tip (texture px from the cell's top-left, unmirrored).
 const TIPS: Dictionary[String, Dictionary] = {
 	"p70/rivet_eq_katana.png":
@@ -66,30 +72,41 @@ static func trail_of(lead: float, from: float, a0: float, a1: float) -> float:
 	return lead + signf(back) * minf(span, absf(back))
 
 
-## The smear band about `root` (px) from trailing angle `a0` to leading `a1` (RivetSwipeView's
-## STEPS, MIN_BAND_M, LEAD_POW): the outer edge at `r_px` (trailing to leading), CAP points rounding
-## the lead, then the inner edge back (leading to trailing), its width growing from MIN_BAND_M at
-## the trailing end to r_px - `in_px` (the inner radius at the lead; 02d: on the drawn blade).
-static func smear_band(
-	root: Vector2, r_px: float, a0: float, a1: float, in_px: float = IN_PX
+## n33 fight 02e: the crescent about `root` (px) from trailing angle `a0` to leading `a1`: the outer
+## edge at `r_px` (trailing to leading, RivetSwipeView.STEPS + 1 points), CAP points rounding the
+## lead, then the inner edge back (leading to trailing, STEPS points: the trailing end is a point).
+## Its width is `w_px` (at most THIN of r_px, LEN_K of the arc length) just behind the lead and
+## tapers as pow(t, TAPER_POW) to 0 at the trailing end, so the inner edge curves with the outer
+## one: no sector toward the body.
+static func crescent(
+	root: Vector2, r_px: float, a0: float, a1: float, w_px: float
 ) -> PackedVector2Array:
 	var steps: int = RivetSwipeView.STEPS
-	var w0: float = RivetSwipeView.MIN_BAND_M * SimConst.PX_PER_M
-	var lead_in: float = clampf(in_px, 0.0, r_px - w0)
+	var w_max: float = clampf(w_px, 0.0, r_px * minf(THIN, LEN_K * absf(a1 - a0)))
 	var outer: PackedVector2Array = PackedVector2Array()
 	var inner: PackedVector2Array = PackedVector2Array()
 	for s: int in steps + 1:
 		var t: float = float(s) / steps
 		var d: Vector2 = Vector2.from_angle(lerpf(a0, a1, t))
-		var w: float = lerpf(w0, r_px - lead_in, pow(t, RivetSwipeView.LEAD_POW))
 		@warning_ignore("return_value_discarded")
 		outer.append(root + d * r_px)
-		@warning_ignore("return_value_discarded")
-		inner.append(root + d * (r_px - w))
+		if s > 0:
+			@warning_ignore("return_value_discarded")
+			inner.append(root + d * (r_px - w_max * width_at(t)))
 	inner.reverse()
-	outer.append_array(_cap(root, a1, signf(a1 - a0), r_px, lead_in))
+	outer.append_array(_cap(root, a1, signf(a1 - a0), r_px, r_px - w_max))
 	outer.append_array(inner)
 	return outer
+
+
+## The crescent's width share at trail share `t` (0 trailing end .. 1 the lead): 0 -> 1.
+static func width_at(t: float) -> float:
+	return pow(clampf(t, 0.0, 1.0), TAPER_POW)
+
+
+## The crescent's outer radius (px) for a drawn tip `tip_px` from the root: just past the tip.
+static func out_of_tip(tip_px: float) -> float:
+	return tip_px + TIP_OUT_M * SimConst.PX_PER_M
 
 
 ## The rounded lead: CAP points from the outer edge to the inner one at angle `a`, bulging along
@@ -108,3 +125,34 @@ static func _cap(
 		@warning_ignore("return_value_discarded")
 		out.append(root + d * (mid + half * cos(th)) + fwd * half * sin(th))
 	return out
+
+
+## n33 fight 02e: the view's per-frame numbers, pure (RivetSwipeView._process/_draw), so a unit test
+## pins them. The angle `a` taken the short way round from the trail's last one `prev`.
+static func unwrap(prev: float, a: float) -> float:
+	return prev + wrapf(a - prev, -PI, PI)
+
+
+## The finished arc's alpha `after` frames past its cut: full, then out by LINGER + 1.
+static func fade_of(after: int) -> float:
+	var n: float = float(RivetSwipeView.LINGER + 1)
+	return clampf(1.6 - float(after) / n * 1.6, 0.0, 1.0)
+
+
+## The band's alpha share at outer point `s` (0 trailing .. STEPS the lead, the cap past it: full).
+static func alpha_at(s: int) -> float:
+	var t: float = minf(float(s) / RivetSwipeView.STEPS, 1.0)
+	return lerpf(RivetSwipeView.TAIL_A, 1.0, t)
+
+
+## The swing's side for the combo's last hit index (odd: +1, even: -1).
+static func side_of(last_index: int) -> float:
+	return 1.0 if last_index % 2 == 1 else -1.0
+
+
+## The current hit, or the one that just ended (its follow-through still draws), or null.
+static func hit_of(c: MeleeCombo) -> MeleeHit:
+	if c.current() != null:
+		return c.current()
+	var i: int = c.last_index
+	return c.table.hits[i - 1] if i > 0 and i <= c.table.hits.size() else null
