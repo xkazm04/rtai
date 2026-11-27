@@ -24,6 +24,7 @@ Mutate: `squad_fire_flags.gd` 10/11 = 90.9 %, `squad_cover_hold.gd` 10/11 = 90.9
 - The claw: its drawn sweep is wide (half 0.57 m at p70), so the honest drawn volume leaves a claw sidestep about as dangerous as before (16 of 51 lab sidesteps still hit). A narrower claw needs a narrower drawing (melee's file).
 - No 64 px/m take of the sidestep in play: the probe exists (`project/dev/foes_n32/foe_sidestep.gd`), the film was not made (the lane Godot was held by the sweeps).
 - Quest 1's arena squads and the prologue keep legacy cover and the 0.75 share tonight: every stage that writes its own shooter cap through `EnemyRoster.max_shooters` (ArenaStage, PrologueSquad) resets `cover_sticky`.
+- At share 0.9 the cap is gone for any ranged group under 10: `shooter_slots` = max(3, ceil(0.9 x N)) = N for N <= 9, so every gun of such a group holds a token and nobody hides without one (the pit scenario's "SWAT use cover" check with 4 SWAT now pins 0.75, as does its planted cap fault). The 20-seed numbers above already include this; token-less cover hiding now happens only in the big waves.
 - At share 0.9 a small group fires from where it stands more often: in `test_arena_squad`'s 4-cop line the firing bearing spread is 31 deg instead of > 60 (the test now pins 0.75 to keep testing the spread rule). The bearing spread in the gauntlet at 0.9 is unmeasured.
 - Novice bot not measured at the final step (0.9 + 1.2); at sticky 0.75 the novice took 78.4 vs 70.0 on main (inside noise).
 - Mutate survivors not pinned: `squad_fire_flags.gd` l.22, `squad_cover_hold.gd` l.27; `enemy_weapon.gd` strikes not mutated.
@@ -34,10 +35,11 @@ Mutate: `squad_fire_flags.gd` 10/11 = 90.9 %, `squad_cover_hold.gd` 10/11 = 90.9
 - lock-mutate ~15: a mutate run holds the lane Godot lock for its whole run, so a 20-seed sweep queued behind it (05:00-05:14).
 - probe-at-rev ~20: the live probe does not compile at older revs; the b3-only 20-seed arm was lost.
 - clock bounce 8: b12 ran out of time with the flip on disk; b13 committed it.
+- red gate ~30: the share flip silently removed the cap for groups under 10, which two pit-scenario checks (planted cap fault, SWAT use cover) caught only in the gate (06:07); b14 pinned them, the gate ran again.
 
 ## Calls for the owner
 
-- Shooter share 0.9 (was 0.75) with each pistol and rifle round 1.2 (you set 1.5): the street fires 1.43 instead of 1.21 times a second, idle 33 %, damage taken the same (66.0 vs 65.5). Tried and rejected for the damage rail: 0.9 at 1.5 (damage 84.6, +29 %) and 1.0 at 1.5 (96.7, +48 %). One data value each in `enemies.json` squad.
+- Shooter share 0.9 (was 0.75) with each pistol and rifle round 1.2 (you set 1.5): the street fires 1.43 instead of 1.21 times a second, idle 33 %, damage taken the same (66.0 vs 65.5). Tried and rejected for the damage rail: 0.9 at 1.5 (damage 84.6, +29 %) and 1.0 at 1.5 (96.7, +48 %). One data value each in `enemies.json` squad. Know that 0.9 means "every gun may fire" for groups under 10 ranged; if you want a group of 4-8 to keep one or two cops hidden, the lever is a lower share with weaker rounds kept (0.75 at 1.2 not measured).
 - Enemy melee hit shape: baton capsule half-width 0.1 m to 1.6 m, claw 0.57 m to 2.0 m (before: anything within +-60 deg of the aim). If the claw should be dodgeable too, the claw sweep needs a narrower drawing or a smaller half-width than it draws.
 - Quest 1's arena fights keep the old cover and share tonight: switch them too (one seam in `enemy_roster.gd`'s setter)?
 
@@ -71,6 +73,6 @@ Mutate: `squad_fire_flags.gd` 10/11 = 90.9 %, `squad_cover_hold.gd` 10/11 = 90.9
 | b10 | sonnet | 20 | accepted | mutate two files, shooters.md |
 | b11 | sonnet | 25 | accepted | test_squad_budget legacy pin |
 | b12 | sonnet | 8 | bounced (clock) | flip edits left on disk |
-| b13 | sonnet | B13MIN | B13V | committed the flip + test_arena_squad pin |
+| b13 | sonnet | 15 | accepted | committed the flip + test_arena_squad pin |
 
 Brief differently: give a builder the cause first (b6's sector rule was built before the late-step finding; b9 then fixed it), keep mutate out of the hours when the lane's 20-seed sweeps run, and give takes their own slot before the gate instead of queuing them behind the sweeps.

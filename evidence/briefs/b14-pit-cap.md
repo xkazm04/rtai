@@ -1,0 +1,12 @@
+# b14 (sonnet, 15 min): the gate is red on scenario_enemy_pit's planted squad-cap fault
+
+Worktree C:\Users\kazda\kiro\gtai-wt\n23-prologue (branch n32-foes). Start 06:10. Commit STARTED by 06:22. Hard stop 06:28: report and END.
+Every Godot shell: `export APPDATA=C:/Users/kazda/kiro/gtai-n32/appdata/foes GODOT_BIN=C:/Users/kazda/kiro/gtai-spike/tools/godot/Godot_v4.7.2-stable_win64_console.exe`. You are the only Godot in this lane now.
+
+Gate log (build/gate/815aeb3f259b/evidence.log:23): `FAIL scenario_enemy_pit.gd: planted fault (squad cap off) not caught ... "max_attackers": 6.0, "max_shooters": 6`. Cause: 815aeb3f2 raised the default `max_shooters_share` 0.75 -> 0.9, so for the 6 patrol cops of `_squad_cap` the share rule gives ceil(0.9 x 6) = 6 slots: the cap on and the cap off look the same, and the planted fault cannot be caught.
+
+Fix ONLY in project/tests/scenarios/scenario_enemy_pit.gd `_squad_cap`: right after `PitLayout.squad(...)` set `pit.roster.max_shooters_share = 0.75` (check the field name in project/features/combat/ai/enemy_roster.gd; if `squad()` re-reads the roster, set it after) with the comment `# pins the n31 share: at the n32 default 0.9 six cops get six slots and the cap is not testable`; update the l.50 comment if it names the numbers. Do not change what the scenario asserts.
+Check: `"$GODOT_BIN" --headless --path project -s res://tests/run_scenarios.gd -- --only=enemy_pit` (if `--only` is not accepted by run_scenarios.gd, use `node tools/tests/run_scenarios.mjs --only=enemy_pit`) -> ok, and check whether its digest is pinned anywhere (grep the scenario's other outputs for a pinned digest; if a pinned digest moved, report it, do not re-pin). Then `node tools/godot/check.mjs res://tests/scenarios/scenario_enemy_pit.gd`, gdformat/gdlint on the file.
+Commit: `git commit -m "n32 foes b14: scenario_enemy_pit pins share 0.75 for the planted cap fault (n32 default 0.9 gives 6 of 6 slots)" -- project/tests/scenarios/scenario_enemy_pit.gd` with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` at the end. Never skip the hook; if it fails on a stale class cache run `"$GODOT_BIN" --headless --path project --import` and commit again.
+Allowlist: that one file. Any other path: stop and report a NEED. Forbidden: amend, rebase, stash, add -A/./-u, reset --hard, mutate, other lanes' files. Fix lint and format findings in your own edit and go on.
+Report: commit hash, the scenario line, anything red.
