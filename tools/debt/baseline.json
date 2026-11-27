@@ -247,7 +247,8 @@
         "2026-11-26: n31 ghost 24: Kerf cause log in the dev measure (kill weapon per victim, broke reason) (dev_loc 41391 -> 41423)",
         "2026-11-26: n31 ghost 24b: the Kerf measure logs why a relock found nobody (dev only) (dev_loc 41423 -> 41447)",
         "2026-11-26: ghost_n31_refusal probe for n31 ghost (dev_loc 41447 -> 41526)",
-        "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (dev_loc 45851 -> 45864)"
+        "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (dev_loc 45851 -> 45864)",
+        "2026-11-27: dev/melee_n32 round probe for n32 melee item 1 (dev_loc 45864 -> 45995)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -272,6 +273,7 @@
         "project/dev/held": 103,
         "project/dev/human_react": 412,
         "project/dev/melee_n31": 1869,
+        "project/dev/melee_n32": 131,
         "project/dev/moves": 1041,
         "project/dev/noir": 1216,
         "project/dev/perf": 160,
@@ -293,7 +295,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 45864
+      "total": 45995
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -654,7 +656,7 @@
         "project/features/combat/weapons/fight_areas.gd": 227,
         "project/features/combat/weapons/fight_areas_art.gd": 250,
         "project/features/combat/weapons/gun_fx.gd": 223,
-        "project/features/combat/weapons/gun_fx_art.gd": 214,
+        "project/features/combat/weapons/gun_fx_art.gd": 201,
         "project/features/fx/combat_blood.gd": 297,
         "project/features/fx/corpse_stains.gd": 245,
         "project/features/fx/noir/blood_fx.gd": 269,
