@@ -2,7 +2,6 @@ extends "res://dev/gauntlet/gauntlet.gd"
 ## n31 foes: a gauntlet take for before|after films (no caption box). Headless: print the tick wave
 ## --take-wave first spawns. Windowed: step undrawn to --take-tick, then write --take-s seconds of
 ## 1920x1080 frames to --frames-out/%04d.jpg; --follow=<archetype> centres on the nearest such foe.
-
 ## KNOWN[OWN_FIRST..] are this scene's own flags; the rest pass through to the gauntlet.
 const OWN_FIRST: int = 10
 const KNOWN: PackedStringArray = [
@@ -24,6 +23,7 @@ const KNOWN: PackedStringArray = [
 	"--follow",
 	"--foe-moves",
 	"--foe-fire",
+	"--foe-sig",
 	"--stalk",
 	"--foe-cover"
 ]
