@@ -9,6 +9,9 @@ var _guard_until: int = -1
 var _rolled: bool = false
 var _clawed: bool = false
 var _skip_lines: bool = LaunchArgs.value("--bot") == "skipper"
+## Own grid (same bounds, walls, cells, radius): routes on arena.guard_map spend the squad budget.
+var _map: GuardRouteMap
+var _map_of: GuardRouteMap
 
 
 func _init(stage: ArenaStage, encounter: PrologueEncounter) -> void:
@@ -20,17 +23,14 @@ func sample(tick: int) -> TickInput:
 	var input: TickInput = _decide(tick)
 	if _skip_lines and _encounter.lines.current != "" and tick % 2 == 0:
 		var opened: int = _encounter.lines.events.back()["tick"]
-		if (
-			_encounter.phase == PrologueEncounter.Phase.STREET
-			or tick - opened >= SimClock.TICK_RATE
-		):
+		var late: bool = tick - opened >= SimClock.TICK_RATE
+		if _encounter.phase == PrologueEncounter.Phase.STREET or late:
 			input.buttons |= _bit(&"interact")
 	return input
 
 
 func _decide(tick: int) -> TickInput:
-	var arena: CombatArena = _stage.arena
-	if not arena.rivet.alive():
+	if not _stage.arena.rivet.alive():
 		return TickInput.new()
 	if _encounter.phase == PrologueEncounter.Phase.STREET:
 		return _street(tick)
@@ -41,7 +41,7 @@ func _decide(tick: int) -> TickInput:
 	if _encounter.phase == PrologueEncounter.Phase.TALK:
 		if patrol.approaching == 0:
 			return TickInput.new()
-		var to: Vector2 = patrol.dale.pos - arena.rivet.pos
+		var to: Vector2 = patrol.dale.pos - _stage.arena.rivet.pos
 		var gap: float = STRIKE_M if patrol.approaching >= 2 else 3.8
 		if to.length() > gap:
 			_stage.intent.move_to = _waypoint(patrol.dale.pos)
@@ -73,9 +73,8 @@ func _street(tick: int) -> TickInput:
 			goal = phone + Vector2.RIGHT * 4.0
 		_:
 			return TickInput.new()
-	var walk: Vector2 = (
-		at.direction_to(_waypoint(goal)) if at.distance_to(goal) > 0.12 else Vector2.ZERO
-	)
+	var near: bool = at.distance_to(goal) <= 0.12
+	var walk: Vector2 = Vector2.ZERO if near else at.direction_to(_waypoint(goal))
 	return _command(walk, walk, buttons)
 
 
@@ -119,7 +118,7 @@ func _ranged(tick: int) -> TickInput:
 	if not blasts.is_empty() and tick == blasts[-1] + 1 and _stage.pilot.motion.can_roll():
 		var toward: Vector2 = at.direction_to(battle.formation.boss.pos)
 		var side: Vector2 = toward.orthogonal()
-		if not arena.guard_map.clear_line(at, at + side * _stage.pilot.motion.roll_m):
+		if not _own_map().clear_line(at, at + side * _stage.pilot.motion.roll_m):
 			side = -side
 		return _command(toward, side, _bit(&"roll"))
 	if not carry.ground.items.is_empty():
@@ -129,9 +128,8 @@ func _ranged(tick: int) -> TickInput:
 		return _command(Vector2.ZERO, Vector2.ZERO, _bit(&"weapon_next"))
 	var line: PrologueFormation = battle.formation
 	var target: Fighter = _gun_target(line, at)
-	var window: bool = (
-		tick + 8 < battle.exposed_until or battle.fire.shotgun.pump_progress(tick) >= 0
-	)
+	var pumping: bool = battle.fire.shotgun.pump_progress(tick) >= 0
+	var window: bool = tick + 8 < battle.exposed_until or pumping
 	if target == null or (window and line.boss.hurt_tick < 0):
 		target = line.boss
 	var aim: Vector2 = target.pos - at
@@ -150,11 +148,8 @@ func _gun_target(line: PrologueFormation, at: Vector2) -> Fighter:
 	for h: Fighter in line.members:
 		if not h.alive() or h == line.boss:
 			continue
-		var cost: float = at.distance_to(h.pos)
-		if h in line.shields:
-			cost += 7.0
-		if not _stage.arena.guard_map.sight_line(at, h.pos):
-			cost += 12.0
+		var cost: float = at.distance_to(h.pos) + (7.0 if h in line.shields else 0.0)
+		cost += 0.0 if _own_map().clear_line(at, h.pos) else 12.0
 		if cost < distance:
 			best = h
 			distance = cost
@@ -162,34 +157,39 @@ func _gun_target(line: PrologueFormation, at: Vector2) -> Fighter:
 
 
 func _strafe(at: Vector2, target: Vector2) -> Vector2:
-	var map: GuardRouteMap = _stage.arena.guard_map
 	var to: Vector2 = at.direction_to(target)
-	if at.distance_to(target) > 8.0 or not map.sight_line(at, target):
+	if at.distance_to(target) > 8.0 or not _own_map().clear_line(at, target):
 		return at.direction_to(_waypoint(target))
 	var radial: float = clampf((at.distance_to(target) - 5.0) / 2.0, -0.8, 0.8)
 	var side: Vector2 = to.orthogonal()
-	if not map.clear_line(at, at + side * 2.0):
+	if not _map.clear_line(at, at + side * 2.0):
 		side = -side
 	return (side + to * radial).normalized()
 
 
 func _waypoint(goal: Vector2) -> Vector2:
 	var at: Vector2 = _stage.arena.rivet.pos
-	var map: GuardRouteMap = _stage.arena.guard_map
-	if map.clear_line(at, goal):
+	if _own_map().clear_line(at, goal):
 		return goal
-	var path: PackedVector2Array = map.route(at, goal)
-	for point: Vector2 in path:
+	for point: Vector2 in _map.route(at, goal):
 		if at.distance_to(point) > 0.35:
 			return point
 	return goal
 
 
+func _own_map() -> GuardRouteMap:
+	var shared: GuardRouteMap = _stage.arena.guard_map
+	if _map_of != shared:
+		_map_of = shared
+		var r: float = _stage.arena.tuning.human.radius_m
+		_map = GuardRouteMap.new(shared.region().grow(-4.0), _stage.walls.boxes, _stage.cells, r)
+	return _map
+
+
 func _command(aim: Vector2, walk: Vector2, buttons: int) -> TickInput:
 	var packed: int = buttons | PlayerCommand.pack_aim(aim.normalized(), _stage.pilot.actions)
-	return TickInput.new(
-		packed, roundi(walk.x * TickInput.AXIS_MAX), roundi(walk.y * TickInput.AXIS_MAX)
-	)
+	var x: int = roundi(walk.x * TickInput.AXIS_MAX)
+	return TickInput.new(packed, x, roundi(walk.y * TickInput.AXIS_MAX))
 
 
 func _bit(action: StringName) -> int:

@@ -83,3 +83,24 @@ bot on a path where that matters; legacy happens not to. A real player sends no 
 a harness leak, not a game desync. Fix (not in this lane's allowlist): the bot routes on its own
 `GuardRouteMap` (or a query that does not count/cache), in `project/dev/bots/prologue_bot.gd`.
 The scenario was not weakened.
+
+## g13: bot route leak fixed
+
+`project/dev/bots/prologue_bot.gd` now routes (and runs every `clear_line` / sight test) on its own
+`GuardRouteMap`, built lazily from the arena map's own inputs (`region().grow(-4)` = the same bounds,
+`stage.walls.boxes`, `stage.cells`, `tuning.human.radius_m`) and rebuilt only when `arena.guard_map` is
+replaced. The arena's map (`searches`, `sight_checks`, `_paths` / `_destination`) is no longer touched by
+the bot; `_waypoint`'s logic is unchanged. No `features/**` change.
+
+- Probe `res://dev/ground_n32/continue_probe.tscn` (`build/n32/g13/probe*.log`): seed 7 checkpoint tick
+  7763, first divergent tick -1 (was 7947 / 7509); seed 3 checkpoint 8864, -1; seed 42 checkpoint 12737, -1.
+- Scenarios (`build/n32/g13/scen1.log`, again after a first line trim in `build/n32/g13/scen2.log`; the final 196-line trim for the dev/bots line ratchet is semantics-preserving and re-checked in `build/n32/g13/scen3.log`): `prologue_checkpoint ok`, `prologue_handover ok`,
+  `prologue_pilot ok`, `replay_60s ok`.
+- Pins b2b297a42 -> g13: **unchanged**. Every arched_line / raised_line / line_fire tick, the seed-7
+  digests, the torn_line / plain digests and the seed-7 pump tell (5742) measure identical with the fixed
+  bot (`build/test-results/prologue-yard-pilots.json`), so no re-pin was needed: in the pilot scenario's
+  own run the bot's queries never changed an outcome; only the Continue tape replay (no bot) differed.
+- Unit `--select=test_prologue_panic_gait,test_prologue_pump_tell,test_prologue_yard_clear_spot,
+  test_prologue_spawns,test_foe_gait,test_prologue_encounter,test_prologue_game`: 31 passed, 0 failed.
+- Deaths HEAD (arched_line, seeds 7/3/11/21/42): 0/0/0/0/0 = **0/5** (ticks 10442/9040/8320/10952/10358,
+  lowest hp 36/1.3/44/76/36); main stays 2/5 (g05b).
