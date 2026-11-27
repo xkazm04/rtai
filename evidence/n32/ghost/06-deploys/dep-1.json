@@ -1,0 +1,89 @@
+{
+  "deploys": [
+    {
+      "frame": 0,
+      "hits": 1,
+      "kills": 1,
+      "n": 1,
+      "near": 1,
+      "press_tick": 314,
+      "press_to_damage_ticks": 12,
+      "tick": 326,
+      "wave": 1,
+      "why": {}
+    },
+    {
+      "frame": 0,
+      "hits": 1,
+      "kills": 1,
+      "n": 2,
+      "near": 0,
+      "press_tick": 945,
+      "press_to_damage_ticks": 12,
+      "tick": 957,
+      "wave": 1,
+      "why": {
+        "cut_tick": 957,
+        "dist_m": 3.95682239532471,
+        "killed_by": "claw",
+        "killed_tick": 953,
+        "relocked": true,
+        "whiff_reason": "dead"
+      }
+    },
+    {
+      "frame": 0,
+      "hits": 1,
+      "kills": 1,
+      "n": 3,
+      "near": 6,
+      "press_tick": 1576,
+      "press_to_damage_ticks": 12,
+      "tick": 1588,
+      "wave": 2,
+      "why": {}
+    },
+    {
+      "frame": 0,
+      "hits": 1,
+      "kills": 1,
+      "n": 4,
+      "near": 2,
+      "press_tick": 2246,
+      "press_to_damage_ticks": 12,
+      "tick": 2258,
+      "wave": 2,
+      "why": {}
+    },
+    {
+      "frame": 0,
+      "hits": 1,
+      "kills": 1,
+      "n": 5,
+      "near": 5,
+      "press_tick": 2907,
+      "press_to_damage_ticks": 12,
+      "tick": 2919,
+      "wave": 3,
+      "why": {}
+    },
+    {
+      "frame": 0,
+      "hits": 1,
+      "kills": 1,
+      "n": 6,
+      "near": 7,
+      "press_tick": 3538,
+      "press_to_damage_ticks": 12,
+      "tick": 3550,
+      "wave": 3,
+      "why": {}
+    }
+  ],
+  "fit": "relaxed",
+  "form": "kerf",
+  "from": 0,
+  "profile": "average",
+  "schema": "gtai.ghost-n31-take/1",
+  "seed": 1
+}
