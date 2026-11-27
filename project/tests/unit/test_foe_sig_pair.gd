@@ -76,11 +76,27 @@ func test_swap_at_row_period_and_at_one_metre_arrival() -> void:
 	_roles(first, second)
 	_step(period)
 	_roles(second, first)
-	first.pos = squad.mind_for(first).agent.goal + Vector2(0, 0.9)
 	_step(period + 1)
-	_roles(first, second)
+	_roles(second, first)
+	first.pos = squad.mind_for(first).agent.goal + Vector2(0, 0.9)
 	_step(period + 2)
 	_roles(first, second)
+	_step(period + 3)
+	_roles(first, second)
+
+
+func test_holder_uses_the_pairs_only_token() -> void:
+	arena.tick = 1
+	@warning_ignore("return_value_discarded")
+	squad.assign(arena)
+	var holder: SquadMind = squad.mind_for(first)
+	var mover: SquadMind = squad.mind_for(second)
+	holder.agent.token = false
+	mover.agent.token = true
+	@warning_ignore("return_value_discarded")
+	squad.step(first, arena, rng)
+	assert_true(holder.agent.token)
+	assert_false(mover.agent.token)
 
 
 func test_id_pairs_survive_an_interleaved_kind_and_a_death() -> void:
@@ -108,6 +124,19 @@ func test_lone_member_has_no_override() -> void:
 	assert_eq(solo.sig.velocity(solo, squad.pit, arena.guard_map), Vector2.INF)
 	assert_true(solo.sig.may_fire(solo, arena.tick))
 	assert_eq(solo.sig.separation(Vector2.LEFT, Vector2.UP), Vector2.LEFT)
+
+
+func test_mover_abandons_its_flank_as_soon_as_the_holder_dies() -> void:
+	_step(1)
+	var mover: SquadMind = squad.mind_for(second)
+	assert_eq(mover.motion, EnemyAgent.State.FLANK)
+	first.hp = 0
+	# Between ordinary plan slots the survivor still drops the pair's goal immediately.
+	var tick: int = 2 if (2 + second.id) % SquadMind.PLAN_TICKS != 0 else 3
+	_step(tick)
+	assert_eq(mover.motion, EnemyAgent.State.ENGAGE)
+	assert_true(mover.strafing)
+	assert_true(mover.sig.may_fire(mover, tick))
 
 
 func test_either_member_in_danger_or_holder_behind_wall_releases_both() -> void:
