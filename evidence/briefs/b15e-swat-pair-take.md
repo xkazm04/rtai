@@ -39,3 +39,9 @@ worktrees). No stash, amend, rebase, `add -A/./-u`, reset, push.
 
 Report: the windows, the take + ffprobe, per-frame reading, the sentence, the frames.json change, commit, what you could
 not do. END.
+
+## Addendum (22:30, launch)
+
+Launched 22:30: **hard stop 23:02** (report and END), commit by 22:58. The lane's gate starts at 23:03 and needs your
+Godot slot: be out of Godot by 23:00. **Never `taskkill /IM`, never `Stop-Process -Name`: free only the PID you started.**
+Fix lint and format findings in your own edit and go on. Mutate: none in this call.
