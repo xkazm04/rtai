@@ -5,6 +5,7 @@ var kind: StringName
 var plant_ticks: int
 var planted_turn_rad_per_tick: float
 var side_step_m: float
+var side_step_mps: float
 var burst_rounds: int
 var burst_gap_ticks: int
 var burst_damage_scale: float
@@ -19,6 +20,7 @@ static func from_row(t: DataTable, row: Dictionary) -> FoeSigRow:
 			deg_to_rad(t.num(row, "planted_turn_deg_s")) * SimClock.TICK_DT
 		)
 		sig.side_step_m = t.num(row, "side_step_m")
+		sig.side_step_mps = t.num(row, "side_step_mps")
 		sig.burst_rounds = t.integer(row, "burst_rounds")
 		sig.burst_gap_ticks = CombatTuning.ticks(t.num(row, "burst_gap_s"))
 		sig.burst_damage_scale = t.num(row, "burst_damage_scale")

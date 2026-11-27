@@ -130,6 +130,8 @@ func test_token_range_and_danger_gate_the_plant() -> void:
 	e.token = false
 	assert_null(_step())
 	assert_eq(gunner.tell_left, 0)
+	assert_eq(gunner.burst_left, 0)
+	assert_eq(e.vel, Vector2.ZERO)
 	e.token = true
 	squad.pit.rivet_pos = Vector2.UP * (e.arch.attack_m + 1.0)
 	assert_null(_step())
@@ -138,3 +140,19 @@ func test_token_range_and_danger_gate_the_plant() -> void:
 	assert_null(_step())
 	assert_eq(gunner.tell_left, 0)
 	assert_ne(e.vel, Vector2.ZERO)
+
+
+func test_barrel_tracks_the_cannons_flight_time() -> void:
+	var e: EnemyAgent = mind.agent
+	squad.pit.rivet_pos = Vector2.RIGHT * 10
+	squad.pit.rivet_vel = Vector2.UP * 3
+	for tick: int in e.arch.sig.plant_ticks:
+		assert_null(_step())
+	var shot: Shot = _step()
+	assert_not_null(shot)
+	if shot != null:
+		var seconds: float = 10.0 / e.arch.weapon.speed_mps
+		var ahead: Vector2 = (
+			squad.pit.rivet_pos + squad.pit.rivet_vel * seconds * squad.pit.roster.aim_lead
+		)
+		assert_almost_eq(shot.vel.angle_to(ahead), 0.0, 0.0001)

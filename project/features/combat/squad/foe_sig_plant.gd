@@ -3,28 +3,36 @@ extends FoeSig
 ## The gunner tracks with its barrel through the tell and burst, then crosses its firing line.
 
 var _planted: bool = false
+var _can_arm: bool = false
 var _side: float = 1.0
 var _side_dir: Vector2 = Vector2.ZERO
 var _side_left: float = 0.0
 
 
-## Before movement: losing the firing opportunity immediately gives control back to the squad.
+## In a clear firing lane the gunner waits for a token and settles its gait on the spot.
 func engages(mind: SquadMind, h: Fighter, squad: ArenaSquad) -> bool:
 	var e: EnemyAgent = mind.agent
-	var target: Vector2 = squad.pit.rivet_pos
+	var pit: EnemyPit = squad.pit
+	var in_lane: bool = (
+		e.has_shot_at(pit.rivet_pos) and e.pos.distance_to(pit.rivet_pos) >= e.arch.danger_m
+	)
 	h.cooldown = maxi(0, h.cooldown - 1)
-	if (
-		not e.token
-		or not e.has_shot_at(target)
-		or e.pos.distance_to(target) < e.arch.danger_m
-		or not squad.gaits.may_fire(mind, squad.pit.tick)
-	):
+	if in_lane and squad.gaits.uses(e):
+		e.gait.update(
+			pit.tick,
+			FoeGait.Mode.FIGHT,
+			false,
+			pit.roster.gait_min_ticks,
+			pit.roster.gait_settle_ticks
+		)
+	_can_arm = in_lane and e.token and squad.gaits.may_fire(mind, pit.tick)
+	if not _can_arm:
 		_planted = false
 		h.tell_left = 0
 		h.burst_left = 0
+	if not in_lane:
 		_side_left = 0.0
-		return false
-	return true
+	return in_lane
 
 
 ## The normal ranged trigger must also stay closed on ticks when the squad does the walking.
@@ -39,7 +47,7 @@ func turn_cap(mind: SquadMind) -> float:
 func step(mind: SquadMind, h: Fighter, pit: EnemyPit, map: GuardRouteMap) -> Shot:
 	var e: EnemyAgent = mind.agent
 	var row: FoeSigRow = e.arch.sig
-	if not _planted and (_side_left > 0.0 or h.cooldown > 0):
+	if not _can_arm or (not _planted and (_side_left > 0.0 or h.cooldown > 0)):
 		_recover(e, h, pit, map)
 		return null
 	if not _planted or h.burst_left == 0:
@@ -51,7 +59,11 @@ func step(mind: SquadMind, h: Fighter, pit: EnemyPit, map: GuardRouteMap) -> Sho
 	elif h.tell_left > 0:
 		h.tell_left -= 1
 	e.vel = Vector2.ZERO
-	EnemyMotor.turn_toward(e, pit.rivet_pos - e.pos, turn_cap(mind))
+	var to: Vector2 = pit.rivet_pos - e.pos
+	var flight: float = to.length() / e.arch.weapon.speed_mps
+	EnemyMotor.turn_toward(
+		e, EnemyBrain.led_offset(to, pit.rivet_vel, flight, pit.roster.aim_lead), turn_cap(mind)
+	)
 	h.facing = e.facing
 	e.aim = e.facing
 	e.timer = h.tell_left
@@ -84,7 +96,7 @@ func _release(e: EnemyAgent, h: Fighter, pit: EnemyPit) -> Shot:
 
 func _recover(e: EnemyAgent, h: Fighter, pit: EnemyPit, map: GuardRouteMap) -> void:
 	e.state = EnemyAgent.State.RECOVER
-	var distance: float = minf(_side_left, e.arch.speed_mps * SimClock.TICK_DT)
+	var distance: float = minf(_side_left, e.arch.sig.side_step_mps * SimClock.TICK_DT)
 	if distance > 0.0 and not map.clear_line(e.pos, e.pos + _side_dir * distance):
 		_side_left = 0.0
 		distance = 0.0

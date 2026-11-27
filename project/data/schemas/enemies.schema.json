@@ -202,7 +202,8 @@
                     "kind",
                     "plant_s",
                     "planted_turn_deg_s",
-                    "side_step_m"
+                    "side_step_m",
+                    "side_step_mps"
                   ]
                 }
               }
@@ -247,6 +248,11 @@
               "side_step_m": {
                 "maximum": 6,
                 "minimum": 0,
+                "type": "number"
+              },
+              "side_step_mps": {
+                "maximum": 10,
+                "minimum": 0.1,
                 "type": "number"
               }
             },
