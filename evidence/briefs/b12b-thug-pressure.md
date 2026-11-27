@@ -51,3 +51,7 @@ Report: commits, the round 2 table with PASS/MISS, mutate score, what you could 
   `node tools/gauntlet/play_takes.mjs --seed=5 --wave=8 --seconds=20 --follow=robot_thug --left=flags:--foe-sig=none
   --right=flags:--foe-sig=robot_thug --out=C:/Users/kazda/kiro/gtai-masters/n33/foes --name=sig_charge_thug`;
   ffprobe; look at 3 frames; say what the thug does each side.
+- 15:50: Astra b7 (patrol peek) works in the same tree on `foe_sig_peek*.gd`, `foe_sig.gd`, `foe_sig_row.gd`,
+  `enemies.json`, `enemies.schema.json`, `test_foe_sig.gd`: do NOT touch any of those (no new row fields: keep the
+  ring numbers as consts in `foe_sig_charge.gd`). Stage per path, `git commit -- <paths>`.
+- Hard stop: code commit by 16:15, evidence by 16:40, take + report and END by 16:55.
