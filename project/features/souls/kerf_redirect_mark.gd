@@ -46,9 +46,14 @@ static func px(metres: float, ppm: float) -> float:
 	return metres * ppm
 
 
+## True when the streak is drawn: visible (alpha above 0) and the two points differ.
+static func draws(from: Vector2, to: Vector2, alpha: float) -> bool:
+	return alpha > 0.0 and not from.is_equal_approx(to)
+
+
 ## The streak from `from` (the lost body, m) to `to` (the brackets' centre, m) with its chevron.
 static func draw_streak(canvas: CanvasItem, from: Vector2, to: Vector2, alpha: float) -> void:
-	if alpha <= 0.0 or from.is_equal_approx(to):
+	if not draws(from, to, alpha):
 		return
 	var ppm: float = SimConst.PX_PER_M
 	var dir: Vector2 = from.direction_to(to)

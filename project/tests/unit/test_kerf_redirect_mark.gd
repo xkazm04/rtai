@@ -107,3 +107,14 @@ func test_line_swings_after_the_cut_instead_of_vanishing() -> void:
 func test_line_and_marks_draw_above_bodies_and_the_ghost() -> void:
 	var body: int = RenderLayers.z(&"actors") + GhostFormView.Z_OVER_RIGS + 1
 	assert_gt(KerfSightLine.z_band(), body, "above bodies, Rivet, the ghost and its victim")
+
+
+func test_streak_draw_guard() -> void:
+	var a: Vector2 = Vector2(1.0, 1.0)
+	var b: Vector2 = Vector2(3.0, 1.0)
+	assert_true(KerfRedirectMark.draws(a, b, 1.0))
+	assert_true(KerfRedirectMark.draws(a, b, 0.01), "any positive alpha draws")
+	assert_false(KerfRedirectMark.draws(a, b, 0.0), "alpha 0 draws nothing")
+	assert_false(KerfRedirectMark.draws(a, b, -0.1), "negative alpha draws nothing")
+	assert_false(KerfRedirectMark.draws(a, a, 1.0), "equal points draw nothing")
+	assert_true(KerfRedirectMark.draws(a, a + Vector2(0.001, 0.0), 1.0), "1 mm apart is a streak")
