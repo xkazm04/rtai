@@ -50,3 +50,14 @@ Under the lock the planted boot sits up to 21.4 (S) / 25.4 px (N) from the disc:
 
 ## Not done (g09b or a director call)
 Unit tests / `run_unit --changed`, the gate commit, the delivered-frame take and crops, masters, decisions line, mutate. Nothing product-side changed in the tree; the `.import` is untouched.
+
+## Addendum (04:47): the blend lever on the new sheet, probe only
+New sheet + windows + cap body point, no gate, S/N gliding at `--share` (steady, skip 2; head / sole to disc / slide per stance, px):
+
+| share | S | N | bars (slide <= 4, head <= 3.9) |
+|---|---|---|---|
+| 0 (lock) | 4.7 / 21.4 / 0.0 | 4.3 / 25.4 / 0.0 | slide pass, head fail |
+| 0.25 | 3.5 / 16.3 / 5.6 | 3.2 / 19.5 / 5.4 | head pass, slide fail |
+| 0.5 | 2.4 / 11.5 / 11.0 | 2.2 / 13.6 / 10.8 | head pass, slide fail |
+
+Slide grows ~22 px x share, head falls ~1.2 px per 0.25: the two bars cross near share 0.15-0.18 (slide ~3.5, head ~3.9-4.0 by interpolation, unmeasured), so no share passes both with margin. A pass needs the art (even S third interval) or a bar decision. Raw `build/n32/g09/blend_s{0.25,0.5}.jsonl`; the tree was restored after the run.
