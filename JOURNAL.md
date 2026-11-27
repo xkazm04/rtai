@@ -155,3 +155,8 @@ NEXT (freeze 07:30, REPORT 07:40, end 08:00; no code after 07:30, the gate PASS 
 - 06:55 take cover_hold64 (64 px/m, 20 s, 1200 frames) looked at 4/10 s: no visible hold; the bot walks into the cops and at 10 s HEAD's group surrounds Rivet at arm's length (near ends the hold). Written into REPORT What does not; scripted hold clip owed. frames.json in masters: shooters_w3, cover_w1, cover_hold64.
 - 06:56 BUILDER RUNNING none; nothing detached (dir-gate-s5b DONE).
 NEXT (07:00-08:00): only REPORT polish and inert commits: re-run `node tools/evidence/cites.mjs REPORT.md`; masters frames.json order (shooters_w3 first); nothing after 07:30 but REPORT.
+
+## Session 6 (2026-11-27 07:30 - 07:40, STABILIZE past freeze)
+- 07:30 MILESTONE start: tree clean at da777c22e, gate PASS at 6930aa90e stands (build/gate/6930aa90e486/gate.json); no code after it. REPORT has no placeholders; `cites.mjs REPORT.md` 15/15 ok. Masters frames.json 3 rows (shooters_w3, cover_w1, cover_hold64), written into REPORT What does not.
+- 07:32 BUILDER RUNNING none; nothing detached; no Godot of mine running.
+NEXT (next run): 1. scripted-input 64 px/m clip of one cop holding cover, peeking, firing; 2. sidestep take in play at 64 px/m (project/dev/foes_n32/foe_sidestep.gd), main | HEAD; 3. bearing spread at share 0.9 in the gauntlet (unmeasured); 4. REPORT Next steps list the rest.
