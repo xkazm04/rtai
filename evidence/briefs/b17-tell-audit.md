@@ -38,3 +38,16 @@ Other builders work in the same tree: stage only your paths.
 ## End
 
 Report: the table, the contact sheet paths, READS/WEAK/NONE per kind, commits, what you could not do. END.
+
+## Launch notes (17:02)
+
+- The lane's Godot slots are full until the lane gate ends: do step 1 (reading) first; start your first Godot run only
+  after `C:/Users/kazda/kiro/gtai-n33/logs/foes/gate-1.log` has a `gate exit` line (check with `tail -2`; expect
+  ~17:20-17:35). Astra (b15 then b7e) holds the other slot the whole time: one Godot of yours at a time.
+- A new dev probe raises the `dev_loc` debt metric: lint's `debt-ratchet` then fails. Run
+  `node tools/debt/debt.mjs --update --accept-regression="n33 foes tell_stills probe"` and commit
+  `tools/debt/baseline.json` in the same commit as the probe (the shared rule allows it, one line of reason).
+- Astra works in the same tree on `foe_sig_pair*`, `foe_sig_peek*`, `enemies.json`, `test_foe_sig_pair.gd`: never stage
+  them; the dirty `project/tests/unit/test_foe_sig_pair.gd` is Astra's.
+- The robot gunner's tell only exists with `--foe-sig=robot_gunner` (`FoeSigPlant`); render it both ways and label it.
+- Hard stop 17:50: report and END. Commit by 17:40.
