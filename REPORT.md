@@ -22,6 +22,7 @@ Mutate: `squad_fire_flags.gd` 10/11 = 90.9 %, `squad_cover_hold.gd` 10/11 = 90.9
 ## What does not
 
 - The claw: its drawn sweep is wide (half 0.57 m at p70), so the honest drawn volume leaves a claw sidestep about as dangerous as before (16 of 51 lab sidesteps still hit). A narrower claw needs a narrower drawing (melee's file).
+- The 64 px/m cover clip (`cover_hold64_side.mp4`, seed 3 wave 1, the killing bot, 20 s) does NOT show a cop holding a spot and peeking: the bot walks into the group, so at 10 s HEAD's cops stand round Rivet at arm's length with guns drawn (the `near` reason ends the hold, as designed). A scripted-input clip of one cop holding cover is still owed.
 - No 64 px/m take of the sidestep in play: the probe exists (`project/dev/foes_n32/foe_sidestep.gd`), the film was not made (the lane Godot was held by the sweeps).
 - Quest 1's arena squads and the prologue keep legacy cover and the 0.75 share tonight: every stage that writes its own shooter cap through `EnemyRoster.max_shooters` (ArenaStage, PrologueSquad) resets `cover_sticky`.
 - At share 0.9 the cap is gone for any ranged group under 10: `shooter_slots` = max(3, ceil(0.9 x N)) = N for N <= 9, so every gun of such a group holds a token and nobody hides without one (the pit scenario's "SWAT use cover" check with 4 SWAT now pins 0.75, as does its planted cap fault). The 20-seed numbers above already include this; token-less cover hiding now happens only in the big waves.

@@ -152,3 +152,6 @@ NEXT (freeze 07:30, REPORT 07:40, end 08:00; no code after 07:30, the gate PASS 
 1. `tail build/n32/dir-gate-s5b.log`: H64 EXIT 0 -> ffprobe gtai-masters/n32/foes/cover_hold64_side.mp4 (15-40 s), stills at 5/10/15 s, LOOK whether the followed contractor holds a spot and fires; add one line to REPORT's item 2 row/paragraph with what it shows (or that it does not show a hold). Commit evidence/n31/foes/takes/cover_hold64.json.
 2. masters frames.json best first: shooters_w3_side, cover_w1_side, cover_hold64_side (+ `before` left files). Delete nothing else.
 3. `node tools/evidence/cites.mjs REPORT.md`, then the final inert commit of JOURNAL.md, REPORT.md.
+- 06:55 take cover_hold64 (64 px/m, 20 s, 1200 frames) looked at 4/10 s: no visible hold; the bot walks into the cops and at 10 s HEAD's group surrounds Rivet at arm's length (near ends the hold). Written into REPORT What does not; scripted hold clip owed. frames.json in masters: shooters_w3, cover_w1, cover_hold64.
+- 06:56 BUILDER RUNNING none; nothing detached (dir-gate-s5b DONE).
+NEXT (07:00-08:00): only REPORT polish and inert commits: re-run `node tools/evidence/cites.mjs REPORT.md`; masters frames.json order (shooters_w3 first); nothing after 07:30 but REPORT.
