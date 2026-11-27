@@ -13,3 +13,11 @@ Seed 1, tilt 70 degrees, one primary press per strip. The five PNGs in this dire
 | Rocket trooper | 0.342 | 4.906 | 0.9997 | 102 |
 
 Travel is measured in the street plane from the pre-contact position. For a survivor it includes the rig's reaction carry. For a blowback kill it uses the simulated body piece. The cap is excluded from travel and included in the all-pieces-rest check. The shipped knockdown's full authored travel is 0.90 m. Each kill exceeds even that full distance by +50.
+
+## Matched gauntlet take
+
+The fixed cells were rendered again with the matrix pinned to `ee73e5f10154c34aab28d8aaa78bf003f08d4197`. All five lethal strips reproduced the pre-commit look pixel for pixel. Only the first non-lethal riot-cop frame differed between captures. The five PNGs here are the pinned capture.
+
+The side-by-side film is `C:/Users/kazda/kiro/gtai-masters/n33/fight/03-reaction/hand_cannon_kill_before_after.mp4`. The average bot naturally drew the hand cannon in seed 29, wave 3. Both takes use movie frames 3420 through 4619 at 64 px/m. At 16.88 seconds the last shot kills on simulation tick 3949 (movie frame 4433). Both runs recorded 60 ticks to settle and opened the cards at frame 4508. The film uses the same native-resolution crop on each side. FFprobe measured 1920 ? 1080, 60 fps, 1,200 frames and 20.000 seconds.
+
+The reaction digest held at 1400046892. The brutality scenario report matched the starting revision byte for byte and the 3,600-tick replay retained its pinned final hash. All three scenarios passed on each revision.
