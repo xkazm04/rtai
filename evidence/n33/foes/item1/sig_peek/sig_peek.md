@@ -46,3 +46,9 @@ The original cause report gives 10.4% by adding rounded shares. Pooling its raw 
 The patrol now searches 14 m and screens out boxes whose hide spot falls outside the road before ranking cover. A denied search shares the existing budget and retries after half a plan interval plus the agent ID modulo five. The temporary probe replayed the new candidate filter and recognized the staggered retry. The all-hide-spots-outside exit accounted for 0.26% of living patrol ticks and budget denial for 6.16%. The most frequent remaining exits were no sight line from the peek spot (29.22%) and a peek beyond attack range (22.31%). For each of seeds 1–4, the four wave records matched the corresponding ten-wave run exactly.
 
 Cover fell below the 20% recording threshold, so this round has no video take.
+
+### Mutation
+
+The two committed signature test files killed **10 / (10 + 5) = 66.7%** of 15 mutations sampled from 112 at `60ebe3e49`, with zero invalid runs or timeouts. The mutation runner used `--scratch` inside the lane's build directory. [Per-mutant results](on2/mutation.json)
+
+A separate regression case pinned survivor 71, which changed the distance for respecting a teammate's cover claim from 1 m to 0 m. The cop first chooses the only box. A teammate then claims a position 0.5 m from its hide spot. On the next scheduled recheck the original signature yields movement to the normal squad AI. The mutant keeps driving toward the claimed spot. The same focused test passed on the original and failed on the mutant. The 15-mutant sweep finished after the code cutoff, so the follow-up test is supplied as a verified patch in evidence. [Test patch](on2/survivor-71.patch) · [Original result](on2/claim-original.xml) · [Mutant result](on2/claim-mutant-71.xml)
