@@ -1,0 +1,22 @@
+# n32-g03 (ground lane, item 1 part 3): the redrawn gauntlet props, in play, before | after
+
+You are a builder in the RTAI repo worktree `C:\Users\kazda\kiro\gtai-wt\n23-controls` (branch `n32-ground`). Work ONLY there.
+Read `AGENTS.md` first. Note the time. **Commit the first finished part by +25 min. Hard stop: report and END 40 min after you start (the session that owns you stops at 01:32: be committed by 01:25).** Never end uncommitted.
+
+## Context
+Commit(s) ``5c3f16139` (+ stills `7a945ac00`)` redrew the gauntlet kiosk (`kiosk_plaza#2`, box 4x4 m) and the market stall (`market_stalls#3-6`, box 2.3x1.8 m) to fill their collision box (new art ids, deck keys in `project/data/tables/gauntlet.json`). main = `71ef7a745` is the before. Before numbers (n31 evidence): prop take stop gap Rivet-to-art kiosk 1.48 / 2.05 m (W/E), stalls 1.20 / 1.22 m; strip audit `evidence/n32-ground/g01_strip_before.md` / `_after.md`.
+
+## Do (in this order, commit after each step that produces evidence)
+1. **Prop take, main | HEAD** (`tools/ground/prop_take.mjs --rev=71ef7a745 --arena=gauntlet --out=build/n32/g03/prop_main` and `--rev=<HEAD sha>` ..., then `node tools/ground/prop_take_report.mjs --arena=gauntlet --before=.. --after=..`; read their headers; it already has kiosk_plaza#2 W/E and market_stalls#3 W, #6 E probes). The drawn base edges must come from the HEAD art: if the report reads main's committed audit (`evidence/n31-ground/prop_audit_*.json`) for HEAD, regenerate the audit on HEAD first (`tools/ground/props/audit.mjs`) so the art edge is the new one. **Bar: stop_m (Rivet's stop to the drawn art edge) within radius 0.6 +- 0.15 m on every kiosk/stall probe** (gap <= 0.15 m). Write `evidence/n32-ground/g03_prop_take.md` (the table + reading). Side film `--side=<main>,<head> --out=...mp4`.
+2. **Play take in the real mode**: `tools/ground/play_take.mjs` (the gauntlet `--pick-view`, default wheel controls, bot, tilt 70, 32 px/m, 1920x1080 60 fps). First find a seed and tick window where the street shows `market_stalls` and/or `kiosk_plaza` and Rivet runs past or takes cover at the stalls (read how the gauntlet picks its street decks per seed; look at stills to confirm the stall is on screen). Take main and HEAD at the same seed and ticks, stack with `--side`; 15-40 s (check with `ffprobe`). If no bot seed brings Rivet to the stalls, say so and use the prop_take film as the play clip, and write why.
+3. **64 px/m still per prop** (kiosk, one stall), main | HEAD, same tick (`play_take.mjs --ppm=64` or `prop_take.mjs --ppm=64 --only=<probe>`).
+4. Copy the films and stills to `C:\Users\kazda\kiro\gtai-masters\n32\ground\item1\` and write `C:\Users\kazda\kiro\gtai-masters\n32\ground\frames.json` (array, best first: `{ "file": "item1/<name>", "title", "ppm", "before": "main 71ef7a745", "note" }`; create it, or append to it if it exists). Masters hold films and stills only.
+5. Look at every still yourself and write in `g03_prop_take.md` one honest sentence: what a player now feels differently (e.g. "Rivet now stops against the stall's counter instead of 1.2 m short of a cart on wheels").
+6. Append ONE line to `docs/decisions.md`: `- [2026-11-27] DECISION ground n32 item 1: ...` (new art ids, gauntlet-only, collision unchanged, before -> after strip base and stop gap numbers, PropBase TINT kept/changed). Only you append to decisions.md during this call.
+7. Report: files, commits, the take table, film paths + durations, what you could not do.
+
+## Repo law (binding)
+- Before EVERY Godot run: `export APPDATA=C:/Users/kazda/kiro/gtai-n32/appdata/ground`. The take tools hold the lane lock `build/n31-godot.lock` themselves; another builder may hold it: wait, never delete a lock that is not yours. Godot only through the repo tools. Windowed runs `--position 0,1440`. Never `--reels`.
+- If `prop_take.mjs` leaves `project/override.cfg` in the tree after a run, delete it (it broke the n31 gate) and never commit it.
+- Stage per path. No `git add -A/./-u`, no `git stash`, no amend, no rebase, no `reset --hard`. Fix lint and format findings in your own edit and go on. Pre-commit hook may take ~12 min; never skip it.
+- Allowlist: `tools/ground/**` (only a fix the takes need), `evidence/n32-ground/**`, `build/n32/**`, `C:\Users\kazda\kiro\gtai-masters\n32\ground\**`, `docs/decisions.md` (one appended line). Any other path: stop and report a NEED. Never touch art, tables or game code in this call.
