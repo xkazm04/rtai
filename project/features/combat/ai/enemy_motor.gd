@@ -47,11 +47,12 @@ static func dash(e: EnemyAgent, v: Vector2, pit: EnemyPit) -> void:
 	e.pos = e.pos.clamp(pit.bounds.position, pit.bounds.end)
 
 
-static func turn_toward(e: EnemyAgent, dir: Vector2) -> void:
+static func turn_toward(e: EnemyAgent, dir: Vector2, cap: float = INF) -> void:
 	if dir.length() < 0.001:
 		return
 	var delta: float = e.facing.angle_to(dir)
-	var step: float = clampf(delta, -e.arch.turn_rad_per_tick, e.arch.turn_rad_per_tick)
+	var limit: float = minf(cap, e.arch.turn_rad_per_tick)
+	var step: float = clampf(delta, -limit, limit)
 	e.facing = e.facing.rotated(step).normalized()
 
 

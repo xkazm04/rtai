@@ -185,7 +185,44 @@
           },
           "signature": {
             "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "plant"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "burst_damage_scale",
+                    "burst_gap_s",
+                    "burst_rounds",
+                    "kind",
+                    "plant_s",
+                    "planted_turn_deg_s",
+                    "side_step_m"
+                  ]
+                }
+              }
+            ],
             "properties": {
+              "burst_damage_scale": {
+                "maximum": 3,
+                "minimum": 0.01,
+                "type": "number"
+              },
+              "burst_gap_s": {
+                "maximum": 2,
+                "minimum": 0.01,
+                "type": "number"
+              },
+              "burst_rounds": {
+                "maximum": 30,
+                "minimum": 1,
+                "type": "integer"
+              },
               "kind": {
                 "enum": [
                   "peek",
@@ -196,6 +233,21 @@
                   "screen",
                   "still"
                 ]
+              },
+              "plant_s": {
+                "maximum": 5,
+                "minimum": 0.01,
+                "type": "number"
+              },
+              "planted_turn_deg_s": {
+                "maximum": 720,
+                "minimum": 0,
+                "type": "number"
+              },
+              "side_step_m": {
+                "maximum": 6,
+                "minimum": 0,
+                "type": "number"
               }
             },
             "required": [
