@@ -1,0 +1,33 @@
+# JOURNAL - n32 lane melee (branch n32-melee, worktree gtai-wt/n23-street)
+
+Lane Godot lock: `build/n31/godot.lock` (the shipped tools rev_tree.mjs / play_take.mjs take that path) (one line `<tag> <pid> <HH:MM>`, created exclusively, removed by
+its owner only: `grep -q "^<tag> " lock && rm`; older than 30 min = stale). APPDATA for every Godot:
+`C:/Users/kazda/kiro/gtai-n32/appdata/melee`. Scratch: `build/n32/`. Masters: `C:\Users\kazda\kiro\gtai-masters\n32\melee\`.
+IMAGES 0/25.
+
+## Session 1 (iteration 1, BUILD), 00:03 - 01:33
+
+- 00:06 START. Tree at 71ef7a745 (= main), only old n26-n28 brief .err files untracked. No other lane JOURNAL yet, no `NEED melee`.
+- 00:12 Read: n31 melee REPORT (What does not / Next steps), shot_draw.gd (enemy round = size only: SMALL amber
+  #ffe6a8/#e08a1e, LARGE ice blue), StageAudio.shot_cue (no row cue -> every enemy gun plays `shot_assault_rifle`
+  = sound `rifle_shot`; the bank also has `pistol_shot`, used by the riot cue `shot`). Item 1 is a view + audio change, no sim digest should move.
+- 00:14 DECISION melee n32 item 1 look (director, colour law): cop pistol = short fat slug (~0.45 m, 9/5 px, head dot, amber rim #e08a1e on cream #ffe6a8 = today's small round), small round puff; SWAT rifle = long thin tracer (~1.5 m, 4/2 px, pointed, straw rim #d8b45a on straw-white #fff4d6), long star muzzle flash; every other enemy round unchanged (cannon stays ice blue). Sound: `shot_cop_pistol` = bank `pistol_shot`; `shot_swat_rifle` = `rifle_shot` pitch 0.9; no new sounds. Rejected: a blue cop tracer (blue = the cops' bodies, a round must not read as a cop), vermilion (danger only).
+- 00:14 BUILDER RUNNING 01a (sonnet, before kit: probe scene dev/melee_n32/round_probe, tools/melee/round_clips.mjs, before from 71ef7a745 snapshot, 10 blind clips + key; commit 00:45, END 01:05) since 00:15
+- 00:15 BUILDER RUNNING 01b (sonnet, the change: shot_draw/enemy_round_look/stage_audio/audio_cues + tests; commit 00:55/01:10, END 01:20) since 00:18
+- 00:16 FRICTION lock path: briefs 01a/01b named build/n32/godot.lock, but rev_tree.mjs/play_take.mjs take build/n31/godot.lock; both builders told by message (00:16). Next briefs: build/n31/godot.lock.
+- 00:16 Read-only Explore call (sonnet) on how the plasma sword swing is drawn (cells vs a rotated part, the arc lever) to size item 2; no edits.
+- 00:17 Explore result (item 2 sizing): the blade angle is code (MeleeSwing.angle, sweep shape +-1.0 x acos(cone_dot -0.2) = +-101 deg); the hit arc is a hand data clamp sweep_arc_deg [-48,41]; the baked windup/strike cells and RivetSwipeView crescent decide what shows per octant. So the drawn ~89 deg is a drawing/gating question, likely a code lever before any Codex cell. Briefs drafted: 01c (after + wave-3 play take with sound), 02a (plasma cause + before numbers, 20-seed band). Waiting on 01a/01b.
+- 01:08 BUILDER 01b 50 accepted: 596ab6dd2 (pistol slug 0.45 m 9/5 px amber + puff; rifle tracer 1.5 m 4/2 px straw + 3-point star; cues shot_cop_pistol / shot_swat_rifle; unit 270/0, scenarios 68 pass, no digest moved). Director looked at `build/n32/01-rounds/after/look_64.png`: the two rounds read as different objects at 64 px/m (fat amber slug with a head dot vs a long thin straw line). Open: (a) the rifle tail is head - dir*1.5 m with no clamp to `s.origin`, so for the first ticks it draws back through the shooter: clamp; (b) mutate on shot_draw.gd not scored (baseline 273 s, then ENOENT in the temp worktree); (c) enemy flash matches its round by nearest live round within 2.5 m (GunFxRounds carries no weapon id; foes/shared file not edited).
+- 01:08 BUILDER 01a 52 accepted-partial: probe `project/dev/melee_n32/round_probe.tscn` + `tools/melee/round_clips.mjs` work (dev verdict ok exit 0); before takes `gtai-masters/n32/melee/01-rounds/before_64_{cop,swat,gunner}.mp4` 7 s with sound; 10 blind clips + key; look.json before: cop 16x8 px / swat 15x8 px at 32 px/m, same colours = the complaint measured (the two rounds are the same drawing). Gunner row empty (round outside the +12 tick still). It could not commit: debt-ratchet dev_loc 45864 -> 45995 outside its allowlist. Director ran `debt.mjs --update --accept-regression` and commits its files (first try failed: the files were unstaged; staged per path, re-committing).
+- 01:08 FRICTION lock: 01b's lock `01b 37250 00:32` stayed after its pid died and blocked 01a's gunner re-render ~25 min. Next briefs: the tag holder removes the lock in a `finally`/trap, and a lock whose pid is dead and > 10 min old may be removed by the director.
+- 01:09 Blind judge (sonnet, sees only build/n32/01-rounds/before/blind/, no key) started on the before clips.
+- 01:10 MILESTONE item 1 BEFORE number (blind judge vs key, `build/n32/01-rounds/before/`): 4/10 named; the 4 gunners right (ice-blue bolt), cop vs SWAT 0/6; judge: "by LOOK alone: No, the orange bullets look identical", "by SOUND alone: No, centroids vary within each weapon as much as between". Fault in the kit: the crop still shows the shooter's edge (the judge leaned on the sprite and still swapped cop/SWAT). The after test must re-cut BOTH sides with a shooter-free crop (checked by eye on every sheet) and re-judge both. Bar: after 9/10.
+- 01:10 BUILDER blind-judge 1 accepted (read-only, before clips). BUILDER explore-plasma 1 accepted (read-only). No builder launched after 01:05: none fits before the 01:33 session stop (rule: no new call in the last 30 min).
+- 01:10 DECISION order: item 1 still lacks its after blind test and its play take (wave 3, main | HEAD, with sound); item 2 waits for it (brief rule). Briefs ready: 01c (after kit: fix the crop, after clips, blind re-judge both sides, play take wave 3 with audio via a melee copy of play_takes, 64 px/m before|after still, frames.json, decisions line), 01d (rifle tail clamp to the muzzle + pin tests + mutate shot_draw), 02a (plasma cause + before numbers).
+
+NEXT:
+1. 01a kit committed 3a99b8c4b (01:16, director, hook green).
+2. Launch 01c (sonnet, 60 min) and 01d (sonnet, 30 min) in parallel at session start: different files (01c tools/melee/round_clips*, play_takes_audio, decisions; 01d shot_draw/enemy_round_look/tests). 01d must commit before 01c renders the after (01c: wait for 01d's commit, or render after 01d lands; tell 01c to `git log` for "rifle tail" first).
+3. After 01c: re-run the blind judge on both re-cut sides (fresh sonnet, sees only the blind dir; prompt in this session: no key, no code). Bar 9/10. Then look at the play take myself and write the one-sentence feel line.
+4. Then item 2: 02a (cause + before numbers), then the change.
+- 01:16 MILESTONE 01a kit committed 3a99b8c4b. Session 1 ends; no builder running.
