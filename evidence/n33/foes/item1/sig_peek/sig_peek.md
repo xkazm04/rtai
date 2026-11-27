@@ -90,3 +90,7 @@ The standard rear hide spot lies on a line through the box center (`project/feat
 The restored round-2 claim test passed at `05bf78a26`. With only the one-metre claim radius changed to zero in memory, the same test failed because the cop kept walking to a claimed hide. [Original JUnit](on3/claim-original.xml) · [Mutant JUnit](on3/claim-mutant-71.xml)
 
 The damage ceiling passed. Damage fell 26.6% from the paired baseline. Cover remained below the 12% recording threshold, so there is no patrol take or frames manifest entry for this round.
+
+### Mutation
+
+At `de31314bb`, the two signature test files killed **11 / (11 + 4) = 73.3%** of the valid, completed mutations. The runner sampled 15 of 137 changes in `foe_sig_peek.gd` using an isolated snapshot under the lane’s build directory. Invalid runs: 0. Timeouts: 0. [Per-mutant results](on3b/mutation.json)
