@@ -14,4 +14,7 @@ Commands (APPDATA=gtai-n32/appdata/ghost, GODOT_BIN=spike godot console 4.7.2):
   from the existing 10b frames.
 Both runs had the relocked row at the cut tick, as in 10b.
 
-Could not do / notes: see Part 3 below if present. Scratch in `build/n32/s10d/` (not committed).
+Part 3 done: `C:SERSKAZDAKIROGTAI-MASTERS
+32GHOSTK2-KERF-RELOCK-CLOSE-10D-32PPM.MP4` (1920X1080, 60 FPS H264, 17.5 S; S42 THEN S29A, JUMP AT 1/12 SPEED; FFPROBE CHECKED) AND ONE ENTRY AT THE FRONT OF THAT FOLDER'S `FRAMES.JSON` (VALID JSON). THE MASTERS FOLDER IS NOT A GIT REPO, SO THAT FILE IS UNCOMMITTED BY NATURE.
+
+COULD NOT DO: NOTHING OUTSTANDING. THE `./TOOLS/DEV/RUN.MJS` FRONT DOOR WAS NOT USABLE (SEE ABOVE). Scratch in `build/n32/s10d/` (not committed).
