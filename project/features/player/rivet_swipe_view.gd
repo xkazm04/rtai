@@ -1,17 +1,23 @@
 class_name RivetSwipeView
 extends Node2D
 ## n11 (the owner's "melee attack follows always only one direction"): the arc of a strike whose
-## drawn cell cannot show it (RivetSwipe.needs_arc): one tapered ink-edged crescent trailing the
-## swing's lead angle about the aim (RivetHeldView's MeleeSwing), at gun height, thin at both ends
-## like the arcs the strike cells draw. A child of RivetHeldView (its z, its process order); away
-## from the camera it draws under his figure, otherwise over it. Render only.
+## drawn cell cannot show it (RivetSwipe.needs_arc), at gun height, a child of RivetHeldView (its
+## z, its process order); away from the camera it draws under his figure, otherwise over it.
+## n33 fight 02b: one blade on screen. The reach is the blade's sweep, a swing smear band over the
+## swing's last angles: outer edge at the hit reach plus body (radius_m), inner edge near the held
+## blade's tip (IN_M), thick and full at the leading angle, thinning and fading to the trailing one.
+## Drawn in every facing a strike draws (smears), the baked blade cells too. Render only.
 
 const ARM_MIN_M: float = 1.1
 const REACH_MAX_M: float = 1.35
+## n33 fight 02a: the hurt body's radius the sweep adds to the hit's reach (MeleeSweep.crosses:
+## `reach_m + f.radius_m`; Fighter.radius_m, combat.json human.radius_m): the crescent reaches the
+## edge of the farthest body the hit can strike, in every facing.
+const BODY_M: float = 0.45
 ## Angles kept in the trail, the frames the finished arc lingers fading, the polygon's steps.
 const LINGER: int = 6
 const STEPS: int = 16
-## The crescent's width at its middle (a share of the reach) and its ink edge (px).
+## The before's crescent width share (blade_probe's model); the ink edge (px).
 const THICK: float = 0.1
 const EDGE_PX: float = 2.0
 const CREAM: Color = Color(0.98, 0.95, 0.84, 1.0)
@@ -19,6 +25,12 @@ const MIN_SPAN: float = 0.1
 ## n32 melee 02b (--plasma-wide): the plasma blade's own amber (its strike cell's glow), fuller.
 const PLASMA_AMBER: Color = Color(1.0, 0.8, 0.22, 1.0)
 const PLASMA_THICK: float = 0.18
+## n33 fight 02b: the band's inner edge at the leading angle (about the held blade's tip), the
+## band's least width (m), the trailing end's alpha share and how fast the width grows to the lead.
+const IN_M: float = 0.9
+const MIN_BAND_M: float = 0.3
+const TAIL_A: float = 0.12
+const LEAD_POW: float = 0.6
 
 var _rigs: CharacterRigs = null
 var _pilot: StagePilot = null
@@ -47,14 +59,14 @@ func _process(_frame: float) -> void:
 	if rig == null or rig.head_card == null:
 		return
 	var o: int = RivetFrames.oct_of(rig)
-	var on: bool = RivetSwipe.needs_arc(rig, o)
+	var on: bool = smears(rig, o)
 	if on:
 		var w: StringName = RivetFrames.weapon_of(rig)
 		_plasma = MeleeHit.plasma_wide and w == RivetSwipe.PLASMA
 	on = on and MeleeSwing.cutting(rig.clips.strike_t, rig.clips.strike_ph)
 	z_index = rig.plan.head_z - 1 - _z_over_rigs() if o >= 5 else 0
 	_root = to_local(rig.global_position + ShotLift.up_m() * SimConst.PX_PER_M)
-	_r = clampf(_reach_m(), ARM_MIN_M, reach_max_m(_reach_m())) * SimConst.PX_PER_M
+	_r = radius_m(_reach_m()) * SimConst.PX_PER_M
 	if on:
 		_after = 0
 		var a: float = rig.face_to + _sweep(rig) - global_rotation
@@ -79,30 +91,63 @@ func _draw() -> void:
 	if absf(a1 - a0) < MIN_SPAN:
 		return
 	var fade: float = clampf(1.6 - float(_after) / float(LINGER + 1) * 1.6, 0.0, 1.0)
+	var fill: Color = PLASMA_AMBER if _plasma else CREAM
+	var band: PackedVector2Array = smear_band(_root, _r, a0, a1)
+	var cols: PackedColorArray = PackedColorArray()
+	var edge: PackedColorArray = PackedColorArray()
+	for s: int in STEPS + 1:  # the outer edge, trailing to leading
+		var k: float = lerpf(TAIL_A, 1.0, float(s) / STEPS) * fade
+		@warning_ignore("return_value_discarded")
+		cols.append(Color(fill, fill.a * k))
+		@warning_ignore("return_value_discarded")
+		edge.append(Color(Ink.INK, k))
+	for s: int in STEPS + 1:  # the inner edge, leading back to trailing
+		@warning_ignore("return_value_discarded")
+		cols.append(cols[STEPS - s])
+	if not Geometry2D.triangulate_polygon(band).is_empty():
+		draw_polygon(band, cols)
+	draw_polyline_colors(band.slice(0, STEPS + 1), edge, EDGE_PX, true)
+
+
+## The smear band about `root` (px) from trailing angle `a0` to leading `a1`: the outer edge at
+## `r_px` (trailing to leading), then the inner edge back (leading to trailing), its width growing
+## from MIN_BAND_M at the trailing end to r_px - IN_M at the leading one.
+static func smear_band(root: Vector2, r_px: float, a0: float, a1: float) -> PackedVector2Array:
+	var px: float = SimConst.PX_PER_M
+	var lead_in: float = minf(IN_M * px, r_px - MIN_BAND_M * px)
 	var outer: PackedVector2Array = PackedVector2Array()
 	var inner: PackedVector2Array = PackedVector2Array()
-	var thick: float = PLASMA_THICK if _plasma else THICK
 	for s: int in STEPS + 1:
 		var t: float = float(s) / STEPS
-		var a: float = lerpf(a0, a1, t)
-		var taper: float = sin(PI * t)
+		var d: Vector2 = Vector2.from_angle(lerpf(a0, a1, t))
+		var w: float = lerpf(MIN_BAND_M * px, r_px - lead_in, pow(t, LEAD_POW))
 		@warning_ignore("return_value_discarded")
-		outer.append(_root + Vector2.from_angle(a) * _r * (1.0 + 0.04 * taper))
+		outer.append(root + d * r_px)
 		@warning_ignore("return_value_discarded")
-		inner.append(_root + Vector2.from_angle(a) * _r * (1.0 - thick * taper))
-	var band: PackedVector2Array = outer.duplicate()
+		inner.append(root + d * (r_px - w))
 	inner.reverse()
-	band.append_array(inner)
-	if not Geometry2D.triangulate_polygon(band).is_empty():
-		var fill: Color = PLASMA_AMBER if _plasma else CREAM
-		draw_colored_polygon(band, Color(fill, fill.a * fade))
-	draw_polyline(outer, Color(Ink.INK, fade), EDGE_PX, true)
+	outer.append_array(inner)
+	return outer
 
 
-## The crescent's largest radius: REACH_MAX_M; with --melee-sweep (n31 melee 02) the hit's own
-## reach, so the drawn arc reaches as far as the sweep that tests it.
-static func reach_max_m(reach_m: float) -> float:
-	return maxf(REACH_MAX_M, reach_m) if MeleeSweep.on else REACH_MAX_M
+## n33 fight 02b: the smear draws wherever a strike is drawn: the octants whose cell has no swing
+## (needs_arc) and the baked blade or claw cells, beyond their tip, so the drawn reach is one in
+## every facing. --plasma-wide's held plasma blade keeps its own fan (needs_arc as before).
+static func smears(rig: CutRig, o: int) -> bool:
+	if RivetSwipe.needs_arc(rig, o):
+		return true
+	if not RivetSwipe.enabled or not RivetFrames.drawn(rig) or rig.clips.strike_t < 0.0:
+		return false
+	return not (MeleeHit.plasma_wide and RivetFrames.weapon_of(rig) == RivetSwipe.PLASMA)
+
+
+## The crescent's radius (m) for a hit of `reach_m`: with the sweep (the default) the hit's reach
+## plus the body it tests (n33 02a: one reach in all facings); --melee-sweep=off keeps the before
+## (the reach clamped to ARM_MIN_M..REACH_MAX_M).
+static func radius_m(reach_m: float) -> float:
+	if MeleeSweep.on:
+		return maxf(ARM_MIN_M, reach_m + BODY_M)
+	return clampf(reach_m, ARM_MIN_M, REACH_MAX_M)
 
 
 func _sweep(rig: CutRig) -> float:
