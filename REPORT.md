@@ -66,9 +66,11 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
 
 ## What does not
 
-- **The SWAT pair does not read on screen.** In two takes (`sig_pair_swat_side.mp4`, `sig_pair_swat2_side.mp4`) the SWAT
-  stand in a loose arc. The cause: the "run" is the SWAT's 3.4 m/s walk cap, so the mover never sprints. Round 3 gives
-  the mover 1.6x speed while running (Astra b15c, queued).
+- **The SWAT pair does not read on screen yet.** Round 3 (`0c51d6065`, `a1e22382c`) made the mover really run (5.4 m/s
+  on its partner's shot, drawn with the SWAT run sheet): run-pair moments 0 -> 1898, close+back 51.7 %, damage +7.5 %,
+  the bot's early damage +5.4 HP (sd 17.2): 4 of 5 bars (flank 11 %, bar 20). Three takes have not shown the pair: in
+  take 3 (`sig_pair_swat3_side.mp4`, seed 9 wave 5) Tonnage's stomp covers it. One more take (seed 7 wave 5, 64 px/m)
+  decides whether it enters the default flip.
 - **The patrol cop's hide-and-peek is parked.** Four rounds: the corner peek on Rivet's side reached cover 4.7 % and the
   hold at a visible box edge 7.1 % (bar 15). Every variant cut the cop's shots from 0.38 to 0.11-0.18 a second, so a
   hiding patrol cop fires less, which is the owner's "AI is waiting to shoot too much" again
@@ -87,6 +89,12 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
   diagonal.
 - **Item 3: no trustworthy direct 32 px/m boot reading.** At 32 px/m the boots are 4 px wide and overlap, so the tracker
   throws 10-14 px outliers. The pass below is the 64 px/m reading, halved.
+- **The rocket trooper's signature does not show yet.** A trooper gives a Rivet that has stood still for 0.4 s a 0.35 s
+  tell instead of 0.8 s (`fb7420cf8`, off by default). The average bot stood still for only 14 of 140 releases, so both
+  arms read 7 of 14 hits (`evidence/n33/foes/item1/sig_still/sig_still.md`). Next: measure it with a Rivet that stands.
+- **The sidestep take does not show a clean dodge.** A dodge pilot now steps Rivet out of a drawn swing 0.4 s before
+  the strike (`3eca422c7`). The thug take (`sidestep_thug64_side.mp4`, seed 3 wave 7) is a clump of 11 foes, so no single
+  dodge or miss can be seen; the riot take was void (no riot cop in that wave).
 - **Not built yet:** rocket trooper (briefed: a still Rivet gets a 0.35 s tell instead of 0.8 s), contractor, shield
   robot screen.
 - **Not run yet:** the blind test after the signatures, and the silhouette test (item 4: the lineup must first draw all
@@ -172,6 +180,8 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
 | b7f-peek-last-lever (Astra) | 51 | accepted (negative: both arms miss) |
 | b15c-swat-pair-run (Astra) | 1 | bounced (my allowlist left out the motor, which is ours) |
 | b12d-thug-stalk-take (sonnet) | 13 | bounced (negative: no circling on film) |
+| b15d-swat-pair-run-motor (Astra) | 41 | accepted (partial: 4/5, the mover really runs; take not legible) |
+| b10c-dodge-pilot-takes (sonnet) | 43 | accepted (partial: pilot + thug take, no hit table, riot take void) |
 | b20a3-cop-sn-boot-slide (sonnet) | 10 | accepted |
 
 What I would brief differently: name every caller of a changed signature; say that the subject stays in frame and check
