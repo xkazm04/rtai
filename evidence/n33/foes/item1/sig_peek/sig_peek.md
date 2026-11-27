@@ -69,3 +69,24 @@ Seeds 1–10 ran the average bot with greedy picks, wheel controls and a ten-wav
 Per-seed differences in damage taken across waves 1–4 (arm minus none, HP) were -31.30, +1.39, -3.60, +13.61, -34.25, -35.73, +25.39, -41.33, +19.28, +31.20. The paired mean was **-5.54 HP** and the sample SD was **27.93 HP**.
 
 The site search and its recheck accept the patrol pistol's 20 m projectile reach. The pistol row sets this in `project/data/tables/enemies.json:535`, and a released round receives it in `project/features/combat/squad/foe_attacks.gd:44`. The shared squad trigger still requires a visible target within the 14 m attack distance at `project/features/combat/squad/arena_squad.gd:180` and `project/features/combat/ai/enemy_agent.gd:71`. A cop can therefore reserve a site while waiting for Rivet to enter firing range. The hide wait starts within 0.6 m and lasts 36 ticks. The firing settle still requires arrival within 0.3 m. Measured patrol implementation: `05bf78a26`.
+
+## Round 3b
+
+- [2026-11-27] DECISION foes n33 item 1: MISS. Keep the stationary hold as the opt-in patrol row (peek_out_m = 0). It gained 2.34 percentage points of cover over the corner arm and reduced close + back by 1.23 points, but released fewer shots.
+
+| Metric | None | Round 3b | Bar | Verdict |
+| --- | ---: | ---: | ---: | --- |
+| Patrol cover, % of living ticks | 1.26 | 7.05 | ≥15 | MISS |
+| Patrol close + back, % of living ticks | 75.31 | 76.01 | ≤60 | MISS |
+| Patrol releases per living second | 0.381 | 0.113 | ≥0.25 | MISS |
+| Mean bot damage taken in waves 1–4, HP | 61.69 | 45.29 | ≤70.94 | PASS |
+
+Seeds 1–10 ran the average bot with greedy picks, wheel controls and a ten-wave limit. The arm recorded 366 patrol cops and 169,350 living patrol ticks. All ten seeds completed. [Round 3b runs](on3b/runs/) · [None runs](../sig_charge/none/runs/)
+
+Per-seed differences in damage taken across waves 1–4 (arm minus none, HP) were -45.09, -14.99, +1.66, -27.17, -21.34, -16.83, +18.60, -28.59, -26.73, -3.49. The paired mean was **-16.40 HP** and the sample SD was **18.07 HP**.
+
+The standard rear hide spot lies on a line through the box center (`project/features/combat/ai/enemy_senses.gd:42`). For the zero-step row, the common picker instead tests a stationary hold spot along either side, one body radius behind the edge facing Rivet. The chosen spot has a clear sight line and serves as both the hide and firing position. The test holds there for a release and checks the next plan after the line breaks. The measured implementation is `de31314bb`.
+
+The restored round-2 claim test passed at `05bf78a26`. With only the one-metre claim radius changed to zero in memory, the same test failed because the cop kept walking to a claimed hide. [Original JUnit](on3/claim-original.xml) · [Mutant JUnit](on3/claim-mutant-71.xml)
+
+The damage ceiling passed. Damage fell 26.6% from the paired baseline. Cover remained below the 12% recording threshold, so there is no patrol take or frames manifest entry for this round.
