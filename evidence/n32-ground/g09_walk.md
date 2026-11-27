@@ -61,3 +61,38 @@ New sheet + windows + cap body point, no gate, S/N gliding at `--share` (steady,
 | 0.5 | 2.4 / 11.5 / 11.0 | 2.2 / 13.6 / 10.8 | head pass, slide fail |
 
 Slide grows ~22 px x share, head falls ~1.2 px per 0.25: the two bars cross near share 0.15-0.18 (slide ~3.5, head ~3.9-4.0 by interpolation, unmeasured), so no share passes both with margin. A pass needs the art (even S third interval) or a bar decision. Raw `build/n32/g09/blend_s{0.25,0.5}.jsonl`; the tree was restored after the run.
+
+## n32-g09b (04:48-05:00): share 0.25 + lever B (contact registration), probe only, NOT shipped
+Director call 04:50: share 0.25 on S/N, lever B = the disc. Bars (32 px/m, steady, S and N):
+slide <= 6 px/stance, head <= 4.0 px, planted sole to disc <= 6 px; SE/NE/E bit-identical.
+
+Lever B as built (`StreetPatrolPose`, parked): `STEP_COLUMNS = [0, 4]`, `STEP_SHARE = 0.25` via
+`share(column)` (other columns keep `glide_share`), `steps()` true only on the p70 patrol walk sheet
+(`stepped`, set in `configure`); in `_ground` a step column registers its stance's contact sole on
+the stance point (`contact = 0` instead of `foot_y(first.y)`). Cause it fixes: the planted sole sat at
+the stance point + the first mark's sole offset x (1 - share), i.e. S 30.5 cell px x 0.75 x 0.317 =
+7.3 px ahead, N -43.5 -> 10.3 px ahead (measured stance centres 7.25 / 10.55 px).
+
+Probe `foe_place_probe.gd --share=1 --stances=6` (S/N run at STEP_SHARE), stats
+`build/n32/g09/stats3.py` (skip 2 stances; "foot" = the registered point the g09a numbers use,
+"sole" = the drawn sole through the placed transform). Raw `build/n32/g09/regB_s1.jsonl`.
+
+| S / N, steady | g09a lock | share 0.25 (g09a addendum) | share 0.25 + lever B | bar |
+|---|---|---|---|---|
+| head travel | 4.7 / 4.3 | 3.5 / 3.2 | **3.5 / 3.3** | <= 4.0: PASS |
+| slide / stance, foot | 0.0 / 0.0 | 5.6 / 5.4 | **5.5 / 5.3** | <= 6: PASS |
+| slide / stance, drawn sole | - | 1.9 / 1.8 | 1.8 / 1.8 | - |
+| foot to disc, max (mean) | 21.4 / 25.4 | 16.3 (9.6) / 19.5 (11.8) | **9.7 (6.9) / 9.8 (6.6)** | <= 6: FAIL |
+| foot to disc, dy range | -1.3..20.8 / -25.0..-2.9 | -1.0..15.5 / -18.9..-2.2 | -8.3..8.3 / -8.6..8.2 | - |
+| drawn sole to disc, max (mean) | - | 18.7 (10.1) / 22.7 (13.3) | 11.9 (7.9) / 12.7 (7.7) | - |
+| SE / NE / E / SW / NW / W rows vs shipped | - | - | bit-identical (both passes) | PASS |
+
+Verdict: **disc bar missed, nothing shipped.** Lever B centres the planted boot on the disc (dy
+symmetric, max 21-25 -> 9.7-9.8 px), and the head and slide bars pass, but <= 6 px cannot be met by
+registration at any share that also passes the slide bar: the disc rides the sim point 22.5 px a
+stance while the boot holds, so a centred boot is at least (1 - share) x 22.5 / 2 from the disc
+(8.4 px at 0.25; the drawn boot, 1.8 px slide, 10.4 px), plus the drawn +-5 px lateral boot offset.
+Disc <= 6 needs share >= ~0.7 (slide ~16 px). The bars as set are incompatible; the shipped E side
+lock reads 19.0 on the same metric. Parked: `build/n32/g09/part_b/part_b.patch` (part a + lever B,
+applies on HEAD with `--binary`) + the sheet. Not done: tests, gate, take/64 px/m look (nothing to
+commit; play_take films a commit). The tree was restored after the run.
