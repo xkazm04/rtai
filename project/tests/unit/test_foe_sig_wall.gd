@@ -53,7 +53,7 @@ func test_slots_follow_the_slowest_depth_and_lateral_order_across_ticks() -> voi
 		var arch: EnemyRoster.Archetype = squad.minds[upper.id].agent.arch
 		assert_eq(arch.sig.wall_gap_m, 1.1)
 		var step: float = arch.speed_mps * SimClock.TICK_DT
-		var depth: float = upper.pos.distance_to(arena.rivet.pos) - step
+		var depth: float = upper.pos.distance_to(arena.rivet.pos) - step * arch.reaction_ticks
 		var centre: Vector2 = arena.rivet.pos - outward * depth
 		var index: int = -1
 		for h: Fighter in [lower, middle, upper]:
@@ -79,6 +79,20 @@ func test_equal_lateral_offsets_break_by_id_and_share_one_tick_snapshot() -> voi
 	assert_almost_eq(
 		second_slot - first_slot, Vector2.RIGHT.orthogonal() * 1.1, Vector2.ONE * 0.001
 	)
+
+
+func test_an_already_formed_rank_advances_together_inside_six_metres() -> void:
+	var rank: Array[Fighter] = [
+		_spawn(Vector2(4.5, -1.1)), _spawn(Vector2(4.5, 0)), _spawn(Vector2(4.5, 1.1))
+	]
+	for tick: int in 20:
+		_assign()
+		for h: Fighter in rank:
+			assert_null(squad.step(h, arena, rng))
+	for i: int in rank.size():
+		assert_gt(rank[i].pos.x, 5.0)
+		assert_almost_eq(rank[i].pos.y, (i - 1) * 1.1, 0.001)
+		assert_almost_eq(rank[i].pos.x, rank[0].pos.x, 0.001)
 
 
 func test_solo_releases_the_slot_after_its_only_partner_dies() -> void:

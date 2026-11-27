@@ -34,7 +34,10 @@ class Line:
 				var y: float = b.pos.dot(lateral)
 				return a.id < b.id if x == y else x < y
 		)
-		var depth: float = maxf(0.0, farthest - arch.speed_mps * SimClock.TICK_DT)
+		# Aim one walking step ahead. A single physics tick is shorter than the extra
+		# distance from Rivet to an outer slot and can send a formed rank backwards.
+		var step_m: float = arch.speed_mps * arch.reaction_ticks * SimClock.TICK_DT
+		var depth: float = maxf(0.0, farthest - step_m)
 		var mid: Vector2 = pit.rivet_pos - forward * depth
 		for i: int in members.size():
 			var offset: float = (i - (members.size() - 1) * 0.5) * arch.sig.wall_gap_m
@@ -57,7 +60,8 @@ func velocity(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 		return _release(mind)
 	if e.facing.dot(to) < 0.0 or to.length() <= e.arch.danger_m:
 		# A fresh swing locks the fighter's facing immediately. Reacquire sight next tick.
-		e.sees = false
+		if e.token and to.length() <= e.arch.weapon.reach_m + pit.rivet_radius:
+			e.sees = false
 		return _release(mind)
 	_in_line = true
 	mind.strafing = false
