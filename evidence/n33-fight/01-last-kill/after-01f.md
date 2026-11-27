@@ -27,3 +27,7 @@ The masters and their `frames.json` are in `C:/Users/kazda/kiro/gtai-masters/n33
 | `wave_end_blade_seed15_mid_death_64ppm.png` | 1920×1080, native 64 px/m | Take frame 2036, clear +23 | The same presentation frame shows the frozen left offer at sim tick 1768 and the moving right split at tick 1785. |
 
 The old 11-second Tonnage comparison and its manifest entry were removed. The two replacement films and the PNG were checked against their master copies with SHA-256.
+
+## Verification
+
+The selected GUT suite passed 10/10 with 38 assertions. All 19 lint checks passed. Mutation testing sampled 20 of 48 candidates in `last_kill_hold.gd` against `test_gauntlet_pick_hold` in an isolated scratch snapshot. It killed **18/(18 + 1) = 94.7%**, with one invalid mutant and zero timeouts. Removing the cleanup of the previous wave's kill records survived. The mutation that removed the signature-kill callback body was invalid.
