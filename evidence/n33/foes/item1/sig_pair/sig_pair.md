@@ -171,3 +171,11 @@ $r3 = git rev-parse 0c51d6065
 node "$dir/measure_moments.mjs" --rev=$r2 --out=$dir/moments2_run --seeds=10 --waves=10 --game-flag=--foe-sig=swat
 node "$dir/measure_moments.mjs" --rev=$r3 --out=$dir/moments3 --seeds=10 --waves=10 --game-flag=--foe-sig=swat
 ```
+
+### Round 3 take
+
+Among the 66 waves reached by both arms, wave 5 on seeds 7 and 9 tied at the highest SWAT share, two of four enemies. Seed 9 kept both partners within the comparison crop. Its wave spawned at tick 5,330 on the right. The holder (53) stood at (175.57, 3.10) while the mover (54) ran left along the car. From track ticks 5,484 to 5,490 the mover covered 0.48 m in 0.10 s. The exact counter records the continuous >4.0 m/s window from **5,483 through 5,494**. [Ordinary track](on3/runs/average-9.tracks.json) · [Pair windows and releases](moments3/runs/average-9.json)
+
+The 20-second take opens 153 ticks into wave 5 in both arms, at tick 5,739 on the left and 5,483 on the right. Both sides use the average bot, greedy picks, wheel controls and the SWAT-follow camera at 32 px/m. The play-take runner used one revision snapshot inside the lane's build directory at `a1e22382c`, with the same project files as `0c51d6065`. The capture passed each scout's spawn tick + 152 to `--take-tick` so the next tick became the first frame. ffprobe verified all three masters at 1920×1080, 60 fps, 20.000 s and 1,200 frames each. [Take settings and stream metadata](take3.json)
+
+At 0, 50, 117 and 183 ms, the right-hand rifleman crosses the car roofline toward his stationary partner while the left-hand riflemen stay on opposite sides of the car. The turquoise war machine and expanding shockwave obscure the pair's feet and firing lane. Round 2 shows the roles more clearly, so the masters index retains `sig_pair_swat2_side.mp4`. The new comparison is available as `sig_pair_swat3_side.mp4`. [Four matched frames](take3_frames.jpg) · [Round 2 frames](take2_frames.jpg)
