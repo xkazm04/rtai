@@ -76,5 +76,6 @@ Mutate: `squad_fire_flags.gd` 10/11 = 90.9 %, `squad_cover_hold.gd` 10/11 = 90.9
 | b11 | sonnet | 25 | accepted | test_squad_budget legacy pin |
 | b12 | sonnet | 8 | bounced (clock) | flip edits left on disk |
 | b13 | sonnet | 15 | accepted | committed the flip + test_arena_squad pin |
+| b14 | sonnet | 10 | accepted | scenario_enemy_pit cap fault + SWAT cover check pin share 0.75 (red gate fix) |
 
 Brief differently: give a builder the cause first (b6's sector rule was built before the late-step finding; b9 then fixed it), keep mutate out of the hours when the lane's 20-seed sweeps run, and give takes their own slot before the gate instead of queuing them behind the sweeps.

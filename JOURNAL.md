@@ -162,3 +162,8 @@ NEXT (07:00-08:00): only REPORT polish and inert commits: re-run `node tools/evi
 NEXT (next run): 1. scripted-input 64 px/m clip of one cop holding cover, peeking, firing; 2. sidestep take in play at 64 px/m (project/dev/foes_n32/foe_sidestep.gd), main | HEAD; 3. bearing spread at share 0.9 in the gauntlet (unmeasured); 4. REPORT Next steps list the rest.
 - 07:33 MILESTONE iteration 7 STABILIZE check: tree clean at 3bee3c676; `cites.mjs REPORT.md` 15/15 ok; build/gate/6930aa90e486/gate.json present (PASS); no REPORT placeholders; masters n32/foes holds 3 takes (left/right/side) + frames.json. Nothing to fix; no code, no Godot, no builder.
 NEXT: lane done for n32; the Director merges n32-foes and runs the reels. Next run: the scripted cover-hold clip, the in-play sidestep take, bearing spread at share 0.9 (REPORT Next steps).
+
+## Session 7 (2026-11-27 07:40 - 07:58, REPORT)
+- 07:41 MILESTONE REPORT phase: REPORT.md already final; added the missing b14 row to the builder ledger. `cites.mjs REPORT.md` 15/15 ok; build/gate/6930aa90e486/gate.json present (PASS); masters n32/foes 3 takes + frames.json. No code, no Godot, no builder.
+- 07:42 BUILDER RUNNING none; nothing detached.
+NEXT: lane done for n32; the Director merges n32-foes and runs the reels. Next run: scripted-input 64 px/m cover-hold clip, the in-play sidestep take (project/dev/foes_n32/foe_sidestep.gd) main | HEAD, novice at 0.9 + 1.2, bearing spread at 0.9, the two mutate survivors, quest 1 arenas' cover call.
