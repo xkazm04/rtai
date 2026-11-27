@@ -92,7 +92,7 @@ waves 1-4: 96 walks, 3761 walk-ticks, 1583 bucket ticks (clear line, in range, c
 
 ## Probe commit status
 
-The probe (`cover_walks.gd` + 3 hook lines in `waiting_probe.gd` / `waiting_tally.gd` / `waiting_cause.gd`) grows `dev_loc` (debt-ratchet: project/dev/foes_n31 1082 -> 1230 lines), and the acceptance writes `tools/debt/baseline.json`, which is outside b3's allowlist: NEED director `node tools/debt/debt.mjs --update --accept-regression="n32 foes b3: cover-walk probe"`. The probe is kept as `evidence/n32/foes/walks/probe.patch` (see the b3 report).
+The probe (`cover_walks.gd` + 3 hook lines in `waiting_probe.gd` / `waiting_tally.gd` / `waiting_cause.gd`) grows `dev_loc` (debt-ratchet: project/dev/foes_n31 1082 -> 1230 lines), and the acceptance writes `tools/debt/baseline.json`, which is outside b3's allowlist: NEED director `node tools/debt/debt.mjs --update --accept-regression="n32 foes b3: cover-walk probe"`. The probe is kept as `evidence/n32/foes/walks/probe.patch` (`git apply` it, then accept the ratchet: dev_loc +148, and `waiting_tally.gd` becomes 203 lines, files_past_soft_cap +1); the run script and table tool are `evidence/n32/foes/walks/tools/b3-runs.sh` and `b3-walks.mjs` (copies of `build/n32/`). The working tree is back at the committed probe.
 
 ## Part B: the lever (sticky only) and its bucket before / after
 
