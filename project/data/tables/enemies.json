@@ -226,6 +226,11 @@
       "production_weapon": "assault-rifle",
       "reaction_s": 0.3,
       "shield_front_mult": 1,
+      "signature": {
+        "kind": "shift",
+        "shift_deg": 40,
+        "shift_mps": 2.4
+      },
       "speed_mps": 3,
       "stagger_s": 0.35,
       "strafe_mps": 2.4,

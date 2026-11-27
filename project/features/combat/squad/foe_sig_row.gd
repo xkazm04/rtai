@@ -18,6 +18,8 @@ var burst_damage_scale: float
 var still_mps: float
 var still_ticks: int
 var still_tell_ticks: int
+var shift_deg: float
+var shift_mps: float
 
 
 static func from_row(t: DataTable, row: Dictionary) -> FoeSigRow:
@@ -48,4 +50,7 @@ static func from_row(t: DataTable, row: Dictionary) -> FoeSigRow:
 		sig.still_mps = t.num(row, "still_mps")
 		sig.still_ticks = CombatTuning.ticks(t.num(row, "still_s"))
 		sig.still_tell_ticks = CombatTuning.ticks(t.num(row, "still_tell_s"))
+	if sig.kind == &"shift":
+		sig.shift_deg = t.num(row, "shift_deg")
+		sig.shift_mps = t.num(row, "shift_mps")
 	return sig

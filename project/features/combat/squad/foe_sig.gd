@@ -29,6 +29,8 @@ static func make(arch: EnemyRoster.Archetype, fighter: Fighter = null) -> FoeSig
 		return FoeSigCharge.new()
 	if arch.sig != null and arch.sig.kind == &"plant":
 		return FoeSigPlant.new()
+	if arch.sig != null and arch.sig.kind == &"shift" and fighter != null:
+		return FoeSigShift.new(fighter)
 	return null
 
 

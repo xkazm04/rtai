@@ -254,6 +254,21 @@
                 "if": {
                   "properties": {
                     "kind": {
+                      "const": "shift"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "shift_deg",
+                    "shift_mps"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
                       "const": "still"
                     }
                   }
@@ -296,6 +311,7 @@
                   "charge",
                   "plant",
                   "screen",
+                  "shift",
                   "still"
                 ]
               },
@@ -324,6 +340,15 @@
                 "default": 1,
                 "description": "Pair mover's speed as a multiple of the archetype walk top.",
                 "minimum": 1,
+                "type": "number"
+              },
+              "shift_deg": {
+                "exclusiveMinimum": 0,
+                "maximum": 180,
+                "type": "number"
+              },
+              "shift_mps": {
+                "exclusiveMinimum": 0,
                 "type": "number"
               },
               "side_step_m": {
