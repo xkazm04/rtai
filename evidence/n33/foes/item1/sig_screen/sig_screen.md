@@ -1,0 +1,21 @@
+# Shield robot screen — MISS
+
+Shield robots screened a ranged ally on 67.18% of their living ticks, above the 40% target, but their damage per minute fell 50.92%, beyond the allowed 25% drop.
+
+| Measure | Signature off | Shield screen | Result |
+|---|---:|---:|---|
+| Shield robots observed | 48 | 40 | PASS ≥40 per arm |
+| Living shield ticks with a ranged ally behind the slab | 20,099 / 51,638 (38.92%) | 32,132 / 47,830 (67.18%) | PASS ≥40% on |
+| Median lifetime of a ranged ally screened at least once | 9.07 s | 13.38 s | Descriptive |
+| Shield damage to Rivet per living shield minute | 77.34 | 37.96 | MISS (allowed 58.00–96.67) |
+| Seed 1, waves 1–4, total damage taken | 72.20 | 72.20 | PASS, all four wave records identical |
+
+## Runs and counting
+
+The original 20-seed, ten-wave baseline saw 16 shields. The take runner plays forward to the selected wave and the kinds runner sets a wave cap. Both measured arms started at wave 1 with the average bot, greedy picks, wheel controls and a cap of 30 waves. We replayed the eight historical seeds that reached tier four (1, 9, 13, 18, 3, 12, 20, 5), then consecutive new seeds 21–59, ending after the first completed pair with at least 40 shields per arm. The off arm reached wave 17 and the screen arm reached wave 14.
+
+The observer sampled after every 60 Hz tick. A living carrier counted once if any living ranged squadmate was within 3 m behind its facing, the carrier lay within 30° of the ally-to-Rivet direction, and its projection lay strictly between them. All living carrier ticks entered the denominator, including lone carriers, tells and lunges. Lifetime is the nearest-rank median from spawn to an observed death among allies screened at least once. There were 111 completed lives of 133 such allies off and 96 of 111 on. Damage uses the gauntlet kind tally's attributed HP loss divided by living carrier minutes.
+
+The walk hook is `project/features/combat/squad/foe_shield.gd:51`. The target comes from `project/features/combat/squad/foe_sig_screen.gd:8`. The shield row sets tier 4, which unlocks at wave 9. The two seed-1 result files have the same SHA-256 for compact JSON of their first four wave records, `99c460a073d366f36f606c97fe18a7f7ce5c3cc97ff572deee6fb745fe4b68ec`. The off arm also reproduced the archived seed-1 full result byte for byte.
+
+Run `node evidence/n33/foes/item1/sig_screen/measure.mjs` with the lane's APPDATA and Godot binary. Per-seed counts, completed lifetimes in ticks and pooled totals are in `measurements.json`. The measured gameplay commit is `9c092f2e6`.

@@ -1,0 +1,2140 @@
+{
+  "commit": "9c092f2e6",
+  "off": {
+    "seeds": 47,
+    "robots": 48,
+    "living": 51638,
+    "placed": 20099,
+    "share_pct": 38.92288624656261,
+    "screened_allies": 133,
+    "known_deaths": 111,
+    "screened_life_p50_s": 9.066666666666666,
+    "damage": 1109.324,
+    "dmg_per_min": 77.33774352221234,
+    "max_wave": 17
+  },
+  "on": {
+    "seeds": 47,
+    "robots": 40,
+    "living": 47830,
+    "placed": 32132,
+    "share_pct": 67.17959439682208,
+    "screened_allies": 111,
+    "known_deaths": 96,
+    "screened_life_p50_s": 13.383333333333333,
+    "damage": 504.297,
+    "dmg_per_min": 37.9567049968639,
+    "max_wave": 14
+  },
+  "damage_change_pct": -50.9208527839162,
+  "samples": [
+    {
+      "seed": 1,
+      "signature": "none",
+      "wave": 9,
+      "robots": 2,
+      "living": 2414,
+      "placed": 957,
+      "damage": 62.372,
+      "screened_allies": 8,
+      "completed_lives_ticks": [
+        198,
+        753,
+        555,
+        753,
+        555,
+        753
+      ],
+      "placed_by_wave": {
+        "9": 957
+      },
+      "robot_spans": {
+        "99": [
+          8485,
+          9691,
+          9,
+          602
+        ],
+        "101": [
+          8485,
+          9691,
+          9,
+          355
+        ]
+      }
+    },
+    {
+      "seed": 1,
+      "signature": "shield_robot",
+      "wave": 9,
+      "robots": 2,
+      "living": 2278,
+      "placed": 1685,
+      "damage": 64.937,
+      "screened_allies": 8,
+      "completed_lives_ticks": [
+        554,
+        901,
+        554,
+        554,
+        884,
+        554,
+        554,
+        1081
+      ],
+      "placed_by_wave": {
+        "9": 1685
+      },
+      "robot_spans": {
+        "99": [
+          8485,
+          9623,
+          9,
+          1052
+        ],
+        "101": [
+          8485,
+          9623,
+          9,
+          633
+        ]
+      }
+    },
+    {
+      "seed": 9,
+      "signature": "none",
+      "wave": 11,
+      "robots": 4,
+      "living": 4690,
+      "placed": 1927,
+      "damage": 84,
+      "screened_allies": 12,
+      "completed_lives_ticks": [
+        1959,
+        294,
+        757,
+        1111,
+        570,
+        570,
+        570,
+        540,
+        639,
+        540,
+        639,
+        540
+      ],
+      "placed_by_wave": {
+        "9": 896,
+        "10": 473,
+        "11": 558
+      },
+      "robot_spans": {
+        "96": [
+          10537,
+          12137,
+          9,
+          625
+        ],
+        "105": [
+          10537,
+          11314,
+          9,
+          271
+        ],
+        "112": [
+          12599,
+          13498,
+          10,
+          473
+        ],
+        "127": [
+          13872,
+          15282,
+          11,
+          558
+        ]
+      }
+    },
+    {
+      "seed": 9,
+      "signature": "shield_robot",
+      "wave": 9,
+      "robots": 2,
+      "living": 2420,
+      "placed": 2101,
+      "damage": 91.506,
+      "screened_allies": 3,
+      "completed_lives_ticks": [
+        306,
+        1111
+      ],
+      "placed_by_wave": {
+        "9": 2101
+      },
+      "robot_spans": {
+        "96": [
+          10537,
+          11746,
+          9,
+          1038
+        ],
+        "105": [
+          10537,
+          11746,
+          9,
+          1063
+        ]
+      }
+    },
+    {
+      "seed": 13,
+      "signature": "none",
+      "wave": 17,
+      "robots": 13,
+      "living": 12209,
+      "placed": 3988,
+      "damage": 89.266,
+      "screened_allies": 32,
+      "completed_lives_ticks": [
+        491,
+        398,
+        398,
+        879,
+        480,
+        266,
+        385,
+        385,
+        385,
+        438,
+        438,
+        438,
+        412,
+        438,
+        238,
+        238,
+        238,
+        238,
+        238,
+        238,
+        568,
+        829,
+        370,
+        1411,
+        370,
+        800,
+        800,
+        950,
+        800,
+        666,
+        151
+      ],
+      "placed_by_wave": {
+        "9": 1024,
+        "10": 385,
+        "11": 321,
+        "12": 395,
+        "13": 164,
+        "14": 628,
+        "16": 706,
+        "17": 365
+      },
+      "robot_spans": {
+        "98": [
+          9512,
+          10463,
+          9,
+          465
+        ],
+        "105": [
+          9512,
+          11380,
+          9,
+          559
+        ],
+        "108": [
+          11780,
+          12888,
+          10,
+          385
+        ],
+        "117": [
+          13244,
+          13745,
+          11,
+          321
+        ],
+        "130": [
+          14128,
+          15223,
+          12,
+          395
+        ],
+        "156": [
+          15338,
+          15688,
+          13,
+          164
+        ],
+        "163": [
+          16067,
+          16436,
+          14,
+          27
+        ],
+        "166": [
+          16067,
+          16895,
+          14,
+          111
+        ],
+        "168": [
+          16067,
+          17893,
+          14,
+          490
+        ],
+        "194": [
+          19895,
+          20556,
+          16,
+          57
+        ],
+        "202": [
+          19895,
+          21164,
+          16,
+          649
+        ],
+        "214": [
+          21723,
+          22408,
+          17,
+          241
+        ],
+        "223": [
+          21723,
+          22408,
+          17,
+          124
+        ]
+      }
+    },
+    {
+      "seed": 13,
+      "signature": "shield_robot",
+      "wave": 10,
+      "robots": 3,
+      "living": 4764,
+      "placed": 3485,
+      "damage": 93.408,
+      "screened_allies": 8,
+      "completed_lives_ticks": [
+        849,
+        1357,
+        846,
+        1357,
+        1357,
+        1357
+      ],
+      "placed_by_wave": {
+        "9": 2066,
+        "10": 1419
+      },
+      "robot_spans": {
+        "98": [
+          9512,
+          10469,
+          9,
+          812
+        ],
+        "105": [
+          9512,
+          11879,
+          9,
+          1254
+        ],
+        "108": [
+          12141,
+          13578,
+          10,
+          1419
+        ]
+      }
+    },
+    {
+      "seed": 18,
+      "signature": "none",
+      "wave": 12,
+      "robots": 4,
+      "living": 4623,
+      "placed": 1328,
+      "damage": 28,
+      "screened_allies": 17,
+      "completed_lives_ticks": [
+        852,
+        1006,
+        717,
+        1655,
+        611,
+        986,
+        340,
+        340,
+        266,
+        266,
+        174,
+        266,
+        266,
+        266
+      ],
+      "placed_by_wave": {
+        "9": 812,
+        "10": 279,
+        "12": 237
+      },
+      "robot_spans": {
+        "101": [
+          9894,
+          11008,
+          9,
+          467
+        ],
+        "102": [
+          9894,
+          11448,
+          9,
+          345
+        ],
+        "105": [
+          12198,
+          13778,
+          10,
+          279
+        ],
+        "138": [
+          15518,
+          15889,
+          12,
+          237
+        ]
+      }
+    },
+    {
+      "seed": 18,
+      "signature": "shield_robot",
+      "wave": 12,
+      "robots": 4,
+      "living": 4299,
+      "placed": 1817,
+      "damage": 16.8,
+      "screened_allies": 13,
+      "completed_lives_ticks": [
+        478,
+        1099,
+        1147,
+        478,
+        517,
+        519,
+        707,
+        852
+      ],
+      "placed_by_wave": {
+        "9": 827,
+        "10": 599,
+        "12": 391
+      },
+      "robot_spans": {
+        "101": [
+          9894,
+          10760,
+          9,
+          382
+        ],
+        "102": [
+          9894,
+          11725,
+          9,
+          445
+        ],
+        "105": [
+          11956,
+          13131,
+          10,
+          599
+        ],
+        "138": [
+          15032,
+          15455,
+          12,
+          391
+        ]
+      }
+    },
+    {
+      "seed": 3,
+      "signature": "none",
+      "wave": 9,
+      "robots": 1,
+      "living": 1266,
+      "placed": 460,
+      "damage": 95.155,
+      "screened_allies": 3,
+      "completed_lives_ticks": [
+        508,
+        508,
+        508
+      ],
+      "placed_by_wave": {
+        "9": 460
+      },
+      "robot_spans": {
+        "100": [
+          8679,
+          9944,
+          9,
+          460
+        ]
+      }
+    },
+    {
+      "seed": 3,
+      "signature": "shield_robot",
+      "wave": 10,
+      "robots": 2,
+      "living": 4078,
+      "placed": 3553,
+      "damage": 0,
+      "screened_allies": 6,
+      "completed_lives_ticks": [
+        1043,
+        3041,
+        422,
+        422
+      ],
+      "placed_by_wave": {
+        "9": 2631,
+        "10": 922
+      },
+      "robot_spans": {
+        "100": [
+          8679,
+          11888,
+          9,
+          2975
+        ],
+        "110": [
+          11379,
+          12246,
+          10,
+          578
+        ]
+      }
+    },
+    {
+      "seed": 12,
+      "signature": "none",
+      "wave": 10,
+      "robots": 2,
+      "living": 1281,
+      "placed": 212,
+      "damage": 8.4,
+      "screened_allies": 2,
+      "completed_lives_ticks": [
+        226,
+        164
+      ],
+      "placed_by_wave": {
+        "9": 192,
+        "10": 20
+      },
+      "robot_spans": {
+        "106": [
+          8638,
+          8941,
+          9,
+          192
+        ],
+        "110": [
+          9674,
+          10650,
+          10,
+          20
+        ]
+      }
+    },
+    {
+      "seed": 12,
+      "signature": "shield_robot",
+      "wave": 14,
+      "robots": 4,
+      "living": 2987,
+      "placed": 2361,
+      "damage": 0,
+      "screened_allies": 15,
+      "completed_lives_ticks": [
+        232,
+        69,
+        232,
+        232,
+        341,
+        191,
+        713,
+        1319,
+        939,
+        1409,
+        366,
+        767,
+        366,
+        366,
+        366
+      ],
+      "placed_by_wave": {
+        "9": 71,
+        "10": 278,
+        "11": 977,
+        "12": 1035
+      },
+      "robot_spans": {
+        "106": [
+          8638,
+          8965,
+          9,
+          71
+        ],
+        "110": [
+          9641,
+          9956,
+          10,
+          278
+        ],
+        "127": [
+          10496,
+          11746,
+          11,
+          977
+        ],
+        "137": [
+          11997,
+          13088,
+          12,
+          1035
+        ]
+      }
+    },
+    {
+      "seed": 20,
+      "signature": "none",
+      "wave": 9,
+      "robots": 2,
+      "living": 1652,
+      "placed": 926,
+      "damage": 56,
+      "screened_allies": 3,
+      "completed_lives_ticks": [
+        788,
+        788
+      ],
+      "placed_by_wave": {
+        "9": 926
+      },
+      "robot_spans": {
+        "96": [
+          11467,
+          12292,
+          9,
+          481
+        ],
+        "100": [
+          11467,
+          12292,
+          9,
+          445
+        ]
+      }
+    },
+    {
+      "seed": 20,
+      "signature": "shield_robot",
+      "wave": 10,
+      "robots": 4,
+      "living": 3310,
+      "placed": 1581,
+      "damage": 0,
+      "screened_allies": 5,
+      "completed_lives_ticks": [
+        803,
+        803,
+        1048,
+        537
+      ],
+      "placed_by_wave": {
+        "9": 1288,
+        "10": 293
+      },
+      "robot_spans": {
+        "96": [
+          11467,
+          12291,
+          9,
+          650
+        ],
+        "100": [
+          11467,
+          12366,
+          9,
+          638
+        ],
+        "110": [
+          12797,
+          13333,
+          10,
+          53
+        ],
+        "113": [
+          12797,
+          13844,
+          10,
+          240
+        ]
+      }
+    },
+    {
+      "seed": 5,
+      "signature": "none",
+      "wave": 10,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 5,
+      "signature": "shield_robot",
+      "wave": 10,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 21,
+      "signature": "none",
+      "wave": 6,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 21,
+      "signature": "shield_robot",
+      "wave": 6,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 22,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 22,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 23,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 23,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 24,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 24,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 25,
+      "signature": "none",
+      "wave": 4,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 25,
+      "signature": "shield_robot",
+      "wave": 4,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 26,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 26,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 27,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 27,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 28,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 28,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 29,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 29,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 30,
+      "signature": "none",
+      "wave": 9,
+      "robots": 3,
+      "living": 2877,
+      "placed": 1278,
+      "damage": 87.646,
+      "screened_allies": 6,
+      "completed_lives_ticks": [
+        139,
+        139
+      ],
+      "placed_by_wave": {
+        "9": 1278
+      },
+      "robot_spans": {
+        "100": [
+          11538,
+          11976,
+          9,
+          44
+        ],
+        "102": [
+          11538,
+          12756,
+          9,
+          51
+        ],
+        "104": [
+          11538,
+          12756,
+          9,
+          1183
+        ]
+      }
+    },
+    {
+      "seed": 30,
+      "signature": "shield_robot",
+      "wave": 9,
+      "robots": 3,
+      "living": 3018,
+      "placed": 1755,
+      "damage": 41.646,
+      "screened_allies": 7,
+      "completed_lives_ticks": [
+        139,
+        680,
+        875,
+        680,
+        680,
+        139,
+        680
+      ],
+      "placed_by_wave": {
+        "9": 1755
+      },
+      "robot_spans": {
+        "100": [
+          11538,
+          12360,
+          9,
+          463
+        ],
+        "102": [
+          11538,
+          12309,
+          9,
+          654
+        ],
+        "104": [
+          11538,
+          12960,
+          9,
+          638
+        ]
+      }
+    },
+    {
+      "seed": 31,
+      "signature": "none",
+      "wave": 10,
+      "robots": 1,
+      "living": 725,
+      "placed": 4,
+      "damage": 28,
+      "screened_allies": 1,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {
+        "10": 4
+      },
+      "robot_spans": {
+        "107": [
+          11516,
+          12240,
+          10,
+          4
+        ]
+      }
+    },
+    {
+      "seed": 31,
+      "signature": "shield_robot",
+      "wave": 10,
+      "robots": 1,
+      "living": 725,
+      "placed": 606,
+      "damage": 0,
+      "screened_allies": 1,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {
+        "10": 606
+      },
+      "robot_spans": {
+        "107": [
+          11516,
+          12240,
+          10,
+          606
+        ]
+      }
+    },
+    {
+      "seed": 32,
+      "signature": "none",
+      "wave": 8,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 32,
+      "signature": "shield_robot",
+      "wave": 8,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 33,
+      "signature": "none",
+      "wave": 9,
+      "robots": 1,
+      "living": 1604,
+      "placed": 952,
+      "damage": 133.9,
+      "screened_allies": 2,
+      "completed_lives_ticks": [
+        390
+      ],
+      "placed_by_wave": {
+        "9": 952
+      },
+      "robot_spans": {
+        "106": [
+          10532,
+          12135,
+          9,
+          952
+        ]
+      }
+    },
+    {
+      "seed": 33,
+      "signature": "shield_robot",
+      "wave": 10,
+      "robots": 1,
+      "living": 1117,
+      "placed": 693,
+      "damage": 0,
+      "screened_allies": 4,
+      "completed_lives_ticks": [
+        636,
+        636,
+        1182,
+        1117
+      ],
+      "placed_by_wave": {
+        "9": 693
+      },
+      "robot_spans": {
+        "106": [
+          10532,
+          11648,
+          9,
+          693
+        ]
+      }
+    },
+    {
+      "seed": 34,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 34,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 35,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 35,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 36,
+      "signature": "none",
+      "wave": 9,
+      "robots": 2,
+      "living": 2120,
+      "placed": 1324,
+      "damage": 50.72,
+      "screened_allies": 6,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {
+        "9": 1324
+      },
+      "robot_spans": {
+        "99": [
+          9192,
+          10015,
+          9,
+          108
+        ],
+        "100": [
+          9192,
+          10487,
+          9,
+          1216
+        ]
+      }
+    },
+    {
+      "seed": 36,
+      "signature": "shield_robot",
+      "wave": 10,
+      "robots": 4,
+      "living": 5471,
+      "placed": 3634,
+      "damage": 28,
+      "screened_allies": 9,
+      "completed_lives_ticks": [
+        2247,
+        2247,
+        2247,
+        1997,
+        2409,
+        647,
+        390,
+        881
+      ],
+      "placed_by_wave": {
+        "9": 2437,
+        "10": 1197
+      },
+      "robot_spans": {
+        "99": [
+          9192,
+          10015,
+          9,
+          225
+        ],
+        "100": [
+          9192,
+          11600,
+          9,
+          2212
+        ],
+        "109": [
+          12034,
+          13152,
+          10,
+          415
+        ],
+        "110": [
+          12034,
+          13152,
+          10,
+          782
+        ]
+      }
+    },
+    {
+      "seed": 37,
+      "signature": "none",
+      "wave": 11,
+      "robots": 4,
+      "living": 3169,
+      "placed": 2115,
+      "damage": 71.23,
+      "screened_allies": 12,
+      "completed_lives_ticks": [
+        864,
+        864,
+        864,
+        864,
+        864,
+        205,
+        205,
+        205,
+        205
+      ],
+      "placed_by_wave": {
+        "9": 837,
+        "11": 1278
+      },
+      "robot_spans": {
+        "99": [
+          6000,
+          6863,
+          9,
+          837
+        ],
+        "117": [
+          8555,
+          8829,
+          11,
+          120
+        ],
+        "118": [
+          8555,
+          9569,
+          11,
+          974
+        ],
+        "119": [
+          8555,
+          9569,
+          11,
+          184
+        ]
+      }
+    },
+    {
+      "seed": 37,
+      "signature": "shield_robot",
+      "wave": 10,
+      "robots": 1,
+      "living": 864,
+      "placed": 837,
+      "damage": 0,
+      "screened_allies": 4,
+      "completed_lives_ticks": [
+        394,
+        864,
+        864,
+        864
+      ],
+      "placed_by_wave": {
+        "9": 837
+      },
+      "robot_spans": {
+        "99": [
+          6000,
+          6863,
+          9,
+          837
+        ]
+      }
+    },
+    {
+      "seed": 38,
+      "signature": "none",
+      "wave": 13,
+      "robots": 4,
+      "living": 6349,
+      "placed": 1852,
+      "damage": 53.2,
+      "screened_allies": 14,
+      "completed_lives_ticks": [
+        815,
+        815,
+        634,
+        453,
+        1162,
+        538,
+        523,
+        463,
+        509,
+        544,
+        544,
+        544,
+        544,
+        544
+      ],
+      "placed_by_wave": {
+        "9": 1075,
+        "12": 351,
+        "13": 426
+      },
+      "robot_spans": {
+        "102": [
+          11511,
+          13630,
+          9,
+          364
+        ],
+        "103": [
+          11511,
+          13342,
+          9,
+          711
+        ],
+        "132": [
+          16479,
+          17918,
+          12,
+          351
+        ],
+        "151": [
+          18054,
+          19010,
+          13,
+          426
+        ]
+      }
+    },
+    {
+      "seed": 38,
+      "signature": "shield_robot",
+      "wave": 10,
+      "robots": 2,
+      "living": 3850,
+      "placed": 1290,
+      "damage": 0,
+      "screened_allies": 5,
+      "completed_lives_ticks": [
+        930,
+        790,
+        635,
+        635,
+        1065
+      ],
+      "placed_by_wave": {
+        "9": 1290
+      },
+      "robot_spans": {
+        "102": [
+          11511,
+          13206,
+          9,
+          579
+        ],
+        "103": [
+          11511,
+          13664,
+          9,
+          711
+        ]
+      }
+    },
+    {
+      "seed": 39,
+      "signature": "none",
+      "wave": 7,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 39,
+      "signature": "shield_robot",
+      "wave": 7,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 40,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 40,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 41,
+      "signature": "none",
+      "wave": 10,
+      "robots": 2,
+      "living": 3390,
+      "placed": 723,
+      "damage": 56,
+      "screened_allies": 5,
+      "completed_lives_ticks": [
+        2924,
+        770,
+        770,
+        770,
+        770
+      ],
+      "placed_by_wave": {
+        "9": 723
+      },
+      "robot_spans": {
+        "99": [
+          10508,
+          11041,
+          9,
+          0
+        ],
+        "102": [
+          10508,
+          13363,
+          9,
+          723
+        ]
+      }
+    },
+    {
+      "seed": 41,
+      "signature": "shield_robot",
+      "wave": 10,
+      "robots": 2,
+      "living": 2515,
+      "placed": 1741,
+      "damage": 0,
+      "screened_allies": 5,
+      "completed_lives_ticks": [
+        1659,
+        1775,
+        1659,
+        1775,
+        1775
+      ],
+      "placed_by_wave": {
+        "9": 1741
+      },
+      "robot_spans": {
+        "99": [
+          10508,
+          10935,
+          9,
+          0
+        ],
+        "102": [
+          10508,
+          12594,
+          9,
+          1741
+        ]
+      }
+    },
+    {
+      "seed": 42,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 42,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 43,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 43,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 44,
+      "signature": "none",
+      "wave": 4,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 44,
+      "signature": "shield_robot",
+      "wave": 4,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 45,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 45,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 46,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 46,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 47,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 47,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 48,
+      "signature": "none",
+      "wave": 9,
+      "robots": 1,
+      "living": 1193,
+      "placed": 928,
+      "damage": 111.342,
+      "screened_allies": 4,
+      "completed_lives_ticks": [
+        508,
+        1019,
+        1019,
+        508
+      ],
+      "placed_by_wave": {
+        "9": 928
+      },
+      "robot_spans": {
+        "97": [
+          8525,
+          9717,
+          9,
+          928
+        ]
+      }
+    },
+    {
+      "seed": 48,
+      "signature": "shield_robot",
+      "wave": 10,
+      "robots": 2,
+      "living": 2276,
+      "placed": 2117,
+      "damage": 84,
+      "screened_allies": 6,
+      "completed_lives_ticks": [
+        1530,
+        1019,
+        1530,
+        1019
+      ],
+      "placed_by_wave": {
+        "9": 1444,
+        "10": 673
+      },
+      "robot_spans": {
+        "97": [
+          8525,
+          10056,
+          9,
+          1444
+        ],
+        "114": [
+          10739,
+          11482,
+          10,
+          673
+        ]
+      }
+    },
+    {
+      "seed": 49,
+      "signature": "none",
+      "wave": 4,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 49,
+      "signature": "shield_robot",
+      "wave": 4,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 50,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 50,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 51,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 51,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 52,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 52,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 53,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 53,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 54,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 54,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 55,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 55,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 56,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 56,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 57,
+      "signature": "none",
+      "wave": 4,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 57,
+      "signature": "shield_robot",
+      "wave": 4,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 58,
+      "signature": "none",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 58,
+      "signature": "shield_robot",
+      "wave": 5,
+      "robots": 0,
+      "living": 0,
+      "placed": 0,
+      "damage": 0,
+      "screened_allies": 0,
+      "completed_lives_ticks": [],
+      "placed_by_wave": {},
+      "robot_spans": {}
+    },
+    {
+      "seed": 59,
+      "signature": "none",
+      "wave": 9,
+      "robots": 2,
+      "living": 2076,
+      "placed": 1125,
+      "damage": 94.093,
+      "screened_allies": 6,
+      "completed_lives_ticks": [
+        899,
+        899,
+        899,
+        163,
+        899,
+        899
+      ],
+      "placed_by_wave": {
+        "9": 1125
+      },
+      "robot_spans": {
+        "101": [
+          6986,
+          8162,
+          9,
+          862
+        ],
+        "102": [
+          6986,
+          7884,
+          9,
+          263
+        ]
+      }
+    },
+    {
+      "seed": 59,
+      "signature": "shield_robot",
+      "wave": 11,
+      "robots": 3,
+      "living": 3858,
+      "placed": 2876,
+      "damage": 84,
+      "screened_allies": 12,
+      "completed_lives_ticks": [
+        1540,
+        1243,
+        450,
+        1086,
+        1559,
+        1567,
+        799,
+        666,
+        666,
+        666,
+        666,
+        666
+      ],
+      "placed_by_wave": {
+        "9": 2762,
+        "11": 114
+      },
+      "robot_spans": {
+        "101": [
+          6986,
+          8802,
+          9,
+          1477
+        ],
+        "102": [
+          6986,
+          8360,
+          9,
+          1285
+        ],
+        "116": [
+          9985,
+          10650,
+          11,
+          114
+        ]
+      }
+    }
+  ]
+}
