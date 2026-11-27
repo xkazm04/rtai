@@ -2,7 +2,8 @@ extends GutTest
 ## n31 merge (ghost's NEED on melee's feed): in the gauntlet street a kill by Tonnage's dump
 ## (weapon `stomp`, test_tonnage_dump_kills pins the dump -> stomp half) plays `tonnage_crush`,
 ## and Ohm's and Kerf's deploy kills play their own rows (`also_weapons`), through the street's
-## BrutalityHook. A dump kill beyond crush_m (`stomp_wave`) keeps the thrown standard death.
+## BrutalityHook. n32 ghost 01: a dump kill beyond crush_m (`stomp_wave`) plays `tonnage_wave`
+## (was the thrown standard death) and Dent's deploy jab (`deploy_dent`) plays `dent_shove`.
 
 var session: GauntletSession
 var arena: CombatArena
@@ -48,10 +49,10 @@ func test_a_dump_kill_inside_the_crush_ring_is_flattened() -> void:
 	assert_true(_row_starts("tonnage_crush"), "rows %s" % str(rows))
 
 
-func test_a_dump_kill_by_the_wave_keeps_the_thrown_death() -> void:
+func test_a_dump_kill_by_the_wave_is_thrown_by_its_own_row() -> void:
 	var cop: Fighter = _kill(&"stomp_wave")
 	assert_false(cop.alive())
-	assert_true(rows.is_empty(), "the wave has no signature row: %s" % str(rows))
+	assert_true(_row_starts("tonnage_wave"), "rows %s" % str(rows))
 
 
 func test_ohm_and_kerf_deploy_kills_play_their_rows() -> void:
@@ -60,3 +61,8 @@ func test_ohm_and_kerf_deploy_kills_play_their_rows() -> void:
 	rows.clear()
 	assert_false(_kill(&"deploy_kerf", KerfStage.KILL_KIND).alive())
 	assert_true(_row_starts("kerf_split"), "rows %s" % str(rows))
+
+
+func test_a_dent_deploy_kill_is_shoved_by_its_own_row() -> void:
+	assert_false(_kill(&"deploy_dent").alive())
+	assert_true(_row_starts("dent_shove"), "rows %s" % str(rows))
