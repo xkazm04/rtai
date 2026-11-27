@@ -66,6 +66,7 @@
       "shield_front_mult": 0.2,
       "signature": {
         "kind": "wall",
+        "plate_front_mult": 1,
         "wall_gap_m": 1.1
       },
       "speed_mps": 2.8,

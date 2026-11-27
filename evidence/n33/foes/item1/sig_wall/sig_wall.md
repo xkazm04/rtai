@@ -72,3 +72,21 @@ Five of the eleven enemies were riot cops. Both captures follow a riot cop and o
 
 All three masters are in `C:/Users/kazda/kiro/gtai-masters/n33/foes/`. The side-by-side file is `sig_wall_riot_side.mp4`.
 All three master files passed ffprobe at 1920 × 1080, 60 fps, 20.00 s and 1,200 frames each.
+
+## Round 2
+
+- [2026-11-27] DECISION foes n33 riot wall round 2: Keep `plate_front_mult = 1.0`. The wall held its slots on 75.63% of eligible ticks and passed all five bars. At 0.5 it passed three, with longer riot lifetimes and higher early damage to Rivet. Explicit spawns retain the row's 0.20 frontal multiplier.
+
+| Riot metric | Bar | 1.0 (k100) | 0.5 (k050) |
+|---|---|---:|---:|
+| Within 1 m of assigned slot | ≥50% | 75.63% (23,185/30,656) PASS | 75.67% (27,401/36,213) PASS |
+| Close | ≤70% | 65.65% PASS | 58.38% PASS |
+| Damage/min | 7.261 ±25% | 6.892 (−5.1%) PASS | 8.647 (+19.1%) PASS |
+| Median life | ≤8.43 s | 6.75 s PASS | 8.47 s MISS |
+| Mean waves 1–4 damage to Rivet | ≤71.2 HP | 59.86 HP PASS | 88.17 HP MISS |
+| Paired damage difference vs none (sample SD) | Report, HP | −1.83 (7.85) | +26.48 (37.09) |
+| Side or rear among claw kills | Report | 5/38 (13.16%) | 4/33 (12.12%) |
+
+Each arm used the average bot on seeds 1–10, greedy picks, wheel controls and up to ten waves. The archived none mean was 61.69 HP. Each paired difference subtracts that seed’s unrounded waves 1–4 damage in none. All 20 slot-observer replays reproduced the corresponding gauntlet result byte for byte. [None runs](../sig_charge/none/runs/) · [1.0 results](k100/kinds.md) · [0.5 results](k050/kinds.md) · [1.0 slot counts](k100/counts/) · [0.5 slot counts](k050/counts/)
+
+To reproduce either arm, set the riot signature multiplier to its value, run the command in its results file, then run `node evidence/n33/foes/item1/sig_wall/count_wall.mjs --arm=k100` or `--arm=k050` with that same value.

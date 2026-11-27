@@ -2,14 +2,19 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { runGodot, SCRIPT_ERROR } from '../../../../../tools/lib/godot.mjs';
 import { withLaneLockAsync } from '../../../../../tools/gauntlet/rev_tree.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
+const { values, positionals } = parseArgs({ options: { arm: { type: 'string' } }, allowPositionals: true });
+const arm = values.arm ?? 'on';
+if (!['on', 'k100', 'k050'].includes(arm)) throw Error('expected --arm=on, k100 or k050');
+const countsDir = join(here, arm === 'on' ? '' : arm, 'counts');
 const root = resolve(here, '../../../../..');
-const scratch = join(root, 'build/n33/sig_wall_counts');
+const scratch = join(root, 'build/n33/sig_wall_counts', arm);
 mkdirSync(scratch, { recursive: true });
-mkdirSync(join(here, 'counts'), { recursive: true });
+mkdirSync(countsDir, { recursive: true });
 const slash = (p) => p.replaceAll('\\', '/');
 const launch = slash(join(scratch, 'launch.gd'));
 const observer = JSON.stringify(slash(join(here, 'count_wall.gd')));
@@ -28,12 +33,12 @@ func _start() -> void:
 	root.add_child(node)
 `);
 
-const seeds = process.argv.length > 2 ? process.argv.slice(2).map(Number) : Array.from({ length: 10 }, (_, i) => i + 1);
+const seeds = positionals.length ? positionals.map(Number) : Array.from({ length: 10 }, (_, i) => i + 1);
 for (const seed of seeds) {
   const stem = 'average-' + seed;
   const result = slash(join(scratch, stem + '.result.json'));
-  const counts = slash(join(here, 'counts', stem + '.json'));
-  const original = join(here, 'on/runs', stem + '.result.json');
+  const counts = slash(join(countsDir, stem + '.json'));
+  const original = join(here, arm, 'runs', stem + '.result.json');
   const args = ['-s', launch, '--', '--seed=' + seed, '--bot=average', '--pick=greedy', '--controls=wheel',
     '--waves=10', '--foe-sig=riot_cop', '--result=' + result, '--kinds-out=' + counts];
   const run = await withLaneLockAsync('riot-wall-counts', () => runGodot(args, {
