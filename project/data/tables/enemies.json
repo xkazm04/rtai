@@ -471,6 +471,7 @@
       "burst_gap_s": 0,
       "cooldown_s": 1.2,
       "damage": 24,
+      "hit_arc_deg": 124,
       "melee": true,
       "reach_m": 1.6,
       "speed_mps": 0
@@ -490,6 +491,7 @@
       "burst_gap_s": 0,
       "cooldown_s": 1.6,
       "damage": 40,
+      "hit_arc_deg": 70,
       "lunge_m": 3,
       "lunge_mps": 9,
       "melee": true,

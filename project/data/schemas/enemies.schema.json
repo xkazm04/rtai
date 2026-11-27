@@ -435,6 +435,12 @@
             "minimum": 0,
             "type": "number"
           },
+          "hit_arc_deg": {
+            "description": "Melee only: the drawn strike's full angle (deg) round the locked aim; the strike lands when Rivet's body circle touches that sector. Absent = the legacy centre-within-60-deg test.",
+            "maximum": 360,
+            "minimum": 1,
+            "type": "number"
+          },
           "knockback_m": {
             "minimum": 0,
             "type": "number"

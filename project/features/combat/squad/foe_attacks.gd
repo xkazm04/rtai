@@ -55,7 +55,7 @@ static func melee_hit(e: EnemyAgent, arena: CombatArena, map: GuardRouteMap) -> 
 			arena.rivet.pos = end
 
 
-## Plant for the row's tell, then resolve the locked arc against Rivet's current position.
+## Plant for the row's tell, then resolve the locked arc (EnemyWeapon.strikes) against Rivet now.
 static func swing(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -> void:
 	var e: EnemyAgent = mind.agent
 	e.cooldown = maxi(0, e.cooldown - 1)
@@ -63,8 +63,8 @@ static func swing(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRou
 		h.swing_left = 0
 		return
 	var to: Vector2 = arena.rivet.pos - h.pos
-	var reach: float = e.arch.weapon.reach_m + arena.rivet.radius_m
 	if h.swing_left == 0:
+		var reach: float = e.arch.weapon.reach_m + arena.rivet.radius_m
 		if not e.sees or to.length() > reach or e.cooldown > 0:
 			return
 		h.swing_tick = arena.tick
@@ -80,6 +80,6 @@ static func swing(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRou
 	e.state = EnemyAgent.State.FIRE
 	e.cooldown = e.arch.weapon.cooldown_ticks
 	e.token = false
-	if to.length() <= reach and e.aim.dot(to.normalized()) >= EnemyPit.MELEE_ARC_COS:
+	if e.arch.weapon.strikes(e.aim, to, arena.rivet.radius_m):
 		if map.sight_line(h.pos, arena.rivet.pos):
 			FoeAttacks.melee_hit(e, arena, map)

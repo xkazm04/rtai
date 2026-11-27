@@ -21,6 +21,9 @@ var speed_mps: float = 20.0
 ## melee only: the dash after the windup (0 = none), along the locked aim
 var lunge_m: float = 0.0
 var lunge_mps: float = 0.0
+## melee only: the drawn strike's full angle (deg) round the locked aim; 0 = the row has none, the
+## legacy test (Rivet's centre within +-60 deg, EnemyPit.MELEE_ARC_COS) stays bit for bit.
+var hit_arc_deg: float = 0.0
 
 
 func read(t: DataTable, weapon_id: StringName, row: Dictionary) -> void:
@@ -45,3 +48,21 @@ func read(t: DataTable, weapon_id: StringName, row: Dictionary) -> void:
 	speed_mps = t.num(row, "speed_mps")
 	lunge_m = t.num(row, "lunge_m") if row.has("lunge_m") else 0.0
 	lunge_mps = t.num(row, "lunge_mps") if row.has("lunge_mps") else 0.0
+	hit_arc_deg = t.num(row, "hit_arc_deg") if row.has("hit_arc_deg") else 0.0
+
+
+## A melee strike along `aim` lands on a body of `body_r` at `to` (from the striker): within
+## reach_m + body_r, and with hit_arc_deg, the body circle touches the drawn sector.
+func strikes(aim: Vector2, to: Vector2, body_r: float) -> bool:
+	var d: float = to.length()
+	if d > reach_m + body_r:
+		return false
+	if hit_arc_deg <= 0.0:
+		return aim.dot(to.normalized()) >= EnemyPit.MELEE_ARC_COS
+	if d <= body_r:
+		return true
+	var half: float = deg_to_rad(hit_arc_deg * 0.5)
+	if absf(aim.angle_to(to)) <= half:
+		return true
+	var edge: Vector2 = aim.rotated(half * signf(aim.cross(to)))
+	return to.distance_to(edge * clampf(to.dot(edge), 0.0, reach_m)) <= body_r
