@@ -4,6 +4,7 @@ extends RefCounted
 var kind: StringName
 var swap_ticks: int
 var wall_gap_m: float
+var plate_front_mult: float = -1.0  # A missing override inherits the archetype's shield.
 var peek_out_m: float
 var hide_ticks: int
 var plant_ticks: int
@@ -20,6 +21,8 @@ static func from_row(t: DataTable, row: Dictionary) -> FoeSigRow:
 	sig.kind = StringName(t.text(row, "kind"))
 	if sig.kind == &"wall":
 		sig.wall_gap_m = t.num(row, "wall_gap_m")
+		if row.has("plate_front_mult"):
+			sig.plate_front_mult = t.num(row, "plate_front_mult")
 	if sig.kind == &"pair":
 		sig.swap_ticks = CombatTuning.ticks(t.num(row, "swap_s"))
 	if sig.kind == &"peek":

@@ -20,8 +20,9 @@ func after_each() -> void:
 
 func test_directional_plate_requires_the_selected_wall_row() -> void:
 	var arch: EnemyRoster.Archetype = squad.pit.roster.archetype(riot.archetype)
+	arch.sig = FoeSigRow.from_row(DataTable.new(), {"kind": "wall", "wall_gap_m": 1.1})
 	arch.rear_mult = 1.5
-	assert_eq(FoeArmor.k(riot, Vector2.LEFT, &"shot", squad), 0.2)
+	assert_eq(FoeArmor.k(riot, Vector2.LEFT, &"shot", squad), arch.shield_front_mult)
 	assert_eq(FoeArmor.k(riot, Vector2.RIGHT, &"shot", squad), arch.rear_mult)
 	assert_eq(FoeArmor.k(riot, Vector2.UP, &"shot", squad), 1.0)
 	assert_eq(FoeArmor.k(riot, Vector2.LEFT, &"blown", squad), 1.0)
@@ -33,12 +34,26 @@ func test_directional_plate_requires_the_selected_wall_row() -> void:
 
 
 func test_front_round_and_blast_apply_their_damage_to_the_body() -> void:
+	var arch: EnemyRoster.Archetype = squad.pit.roster.archetype(riot.archetype)
+	arch.sig = FoeSigRow.from_row(
+		DataTable.new(), {"kind": "wall", "wall_gap_m": 1.1, "plate_front_mult": 0.5}
+	)
 	var hp: float = riot.hp
 	arena.hit_dir = Vector2.LEFT
 	arena.damage(riot, hp, arena.rivet.id, &"pistol", &"shot")
-	assert_almost_eq(riot.hp, hp * 0.8, 0.0001)
+	assert_almost_eq(riot.hp, hp * 0.5, 0.0001)
 	arena.damage(riot, hp, arena.rivet.id, &"rocket_launcher", &"blown")
 	assert_false(riot.alive())
+
+
+func test_explicit_spawn_uses_its_shield_with_the_signature_enabled() -> void:
+	var arch: EnemyRoster.Archetype = squad.pit.roster.archetype(riot.archetype)
+	arch.explicit_spawn = true
+	arch.sig.plate_front_mult = 0.5
+	var hp: float = riot.hp
+	arena.hit_dir = Vector2.LEFT
+	arena.damage(riot, hp, arena.rivet.id, &"pistol", &"shot")
+	assert_almost_eq(riot.hp, hp - hp * arch.shield_front_mult, 0.0001)
 
 
 func test_claw_blocks_first_front_hit_and_finishes_an_open_side_or_rear() -> void:

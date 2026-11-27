@@ -61,5 +61,7 @@ static func k(
 			var mind: SquadMind = squad.minds.get(h.id)
 			if TonnageCrack.is_open(mind, row, squad.pit.tick if tick < 0 else tick):
 				return row.open_front_k
+		if not arch.explicit_spawn and arch.sig.plate_front_mult >= 0.0:
+			return arch.sig.plate_front_mult
 		return arch.shield_front_mult
 	return arch.rear_mult if bearing <= REAR_COS else 1.0

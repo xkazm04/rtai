@@ -298,6 +298,12 @@
                 "minimum": 0,
                 "type": "number"
               },
+              "plate_front_mult": {
+                "description": "Front damage multiplier for the wall signature. Defaults to shield_front_mult.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
               "side_step_m": {
                 "maximum": 6,
                 "minimum": 0,
