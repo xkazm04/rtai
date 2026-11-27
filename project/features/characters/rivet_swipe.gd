@@ -13,9 +13,9 @@ const PLASMA: StringName = &"plasma_sword"
 ## n32 melee 02f: the held plasma blade's code-drawn glow (world px, 32 per m; x2 at 64 px/m).
 ## The strip blade measures 15.5 px across at 64 px/m (look_64_off_on.png top row), its white
 ## centre about 5 px: an amber halo and a white-hot core from the guard to the tip.
-const GLOW_HALO: Color = Color(1.0, 0.8, 0.22, 0.62)
+const GLOW_HALO: Color = Color(1.0, 0.8, 0.22, 0.95)
 const GLOW_CORE: Color = Color(1.0, 0.957, 0.839)  # #fff4d6
-const GLOW_HALO_PX: float = 6.4
+const GLOW_HALO_PX: float = 8.0
 const GLOW_CORE_PX: float = 2.6
 ## The guard's share of the grip-to-tip line (the held art's hilt before it).
 const GLOW_GUARD_U: float = 0.3
