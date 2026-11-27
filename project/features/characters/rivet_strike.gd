@@ -13,6 +13,9 @@ const FOOT_PX: Dictionary[String, float] = {"p70": 26.0, "p55": 14.0}
 ## A punch clip has no phases of its own: the share of it spent on wind-up, and the strike's end.
 const PUNCH_WINDUP: float = 0.25
 const PUNCH_CUT: float = 0.6
+## Reel in through the wind-up cell for two ticks, then resume the ordinary facing or gait.
+const REEL_TICKS: int = 2
+static var _last_cut: Dictionary[Vector3, int] = {}
 
 
 ## The strike grid under `art` while a bare claw strikes, else `path`.
@@ -35,12 +38,38 @@ static func shows(card: Sprite2D) -> bool:
 
 
 ## The grid's column (0 wind-up, 1 strike, 2 follow-through) for the clip's progress.
-static func col_of(clips: RigClips) -> int:
+static func col_of(clips: RigClips, bare: bool = false) -> int:
 	if clips.strike_t >= 0.0:
 		var ph: Vector3 = clips.strike_ph
+		if bare and MeleeSweep.on and _past_cut(clips) > 0:
+			return 0
 		return 0 if clips.strike_t < ph.x else (1 if clips.strike_t < ph.x + ph.y else 2)
 	var k: float = 1.0 - clips.punch_t / maxf(clips.punch_len, 0.001)
 	return 0 if k < PUNCH_WINDUP else (1 if k < PUNCH_CUT else 2)
+
+
+## The packed clip carries the hit's three phase lengths. RigInput.pack_hit starts a synced
+## clip one tick ahead and RigClips.sample advances it once before the card is posed.
+static func _past_cut(clips: RigClips) -> int:
+	var ph: Vector3 = clips.strike_ph
+	var dt: float = SimClock.TICK_DT
+	if not _last_cut.has(ph):
+		var h: MeleeHit = MeleeHit.new()
+		h.windup = roundi(ph.x / dt)
+		h.active = roundi(ph.y / dt)
+		h.recovery = roundi(ph.z / dt)
+		_last_cut[ph] = MeleeSweep.window(h).y
+	var tick: int = roundi(clips.strike_t / dt) - (2 if RigInput.strike_sync else 0)
+	return tick - _last_cut[ph]
+
+
+static func reeled_in(rig: CutRig) -> bool:
+	return (
+		MeleeSweep.on
+		and shows(rig.head_card)
+		and RivetFrames.weapon_of(rig) == &""
+		and _past_cut(rig.clips) > REEL_TICKS
+	)
 
 
 ## Poses a drawn whole-figure strip (a knock, a strike); false: the caller poses a facing strip.
@@ -58,7 +87,8 @@ static func placed(rig: CutRig, card: Sprite2D, s: float, h_px: float) -> bool:
 		return false
 	card.hframes = COLS
 	card.vframes = ROWS
-	card.frame = RivetFrames.BASE_OCT[RivetFrames.oct_of(rig)] * COLS + col_of(rig.clips)
+	var col: int = col_of(rig.clips, RivetFrames.weapon_of(rig) == &"")
+	card.frame = RivetFrames.BASE_OCT[RivetFrames.oct_of(rig)] * COLS + col
 	card.flip_h = false
 	var cell: Vector2 = card.texture.get_size() / Vector2(COLS, ROWS)
 	var foot: float = FOOT_PX.get(ViewMode.shared().art, RivetFrames.PAD_PX)
