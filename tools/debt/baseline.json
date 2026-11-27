@@ -264,7 +264,9 @@
         "2026-11-27: n33 fight dev probes (last_kill, react matrix, gauntlet take) (dev_loc 48639 -> 48654)",
         "2026-11-27: --hit-shove for n33 fight (dev_loc 48654 -> 48674)",
         "2026-11-27: n33 fight 01d hold by death (dev_loc 47765 -> 48253)",
-        "2026-11-27: n33 fight 01d + 03a dev probes merged (last_kill hold, react matrix) (dev_loc 48687 -> 48766)"
+        "2026-11-27: n33 fight 01d + 03a dev probes merged (last_kill hold, react matrix) (dev_loc 48687 -> 48766)",
+        "2026-11-27: n33 fight 01f live hold (dev_loc 48766 -> 48882)",
+        "2026-11-27: n33 fight 01f live hold (dev_loc 48882 -> 48911)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -276,11 +278,11 @@
         "project/dev/cast": 4195,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/fight_n33": 955,
+        "project/dev/fight_n33": 1094,
         "project/dev/foes_n31": 1234,
         "project/dev/foes_n32": 217,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2651,
+        "project/dev/gauntlet": 2657,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1766,
@@ -315,7 +317,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 48766
+      "total": 48911
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -485,7 +487,6 @@
         "project/features/combat/weapons/art/weapon_fx_ray.gd": 1,
         "project/features/combat/weapons/art/weapon_fx_shell.gd": 2,
         "project/features/combat/weapons/art/weapon_fx_trail.gd": 1,
-        "project/features/combat/weapons/fight_shove.gd": 1,
         "project/features/combat/weapons/gunplay_hook.gd": 3,
         "project/features/player/arena_arsenal.gd": 1,
         "project/features/player/melee_hit.gd": 1,
@@ -503,7 +504,7 @@
         "project/tests/run_scenarios.gd": 1,
         "project/tests/unit/test_launch_args.gd": 1
       },
-      "total": 174
+      "total": 173
     },
     "files_near_cap": {
       "accepted": [
@@ -651,7 +652,7 @@
         "project/dev/cast/cast_size_beside.gd": 204,
         "project/dev/enemy_ai/enemy_rig_fight.gd": 243,
         "project/dev/foes_n31/waiting_tally.gd": 203,
-        "project/dev/gauntlet/gauntlet.gd": 230,
+        "project/dev/gauntlet/gauntlet.gd": 229,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,

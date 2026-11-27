@@ -1,43 +1,78 @@
 class_name LastKillHold
 extends RefCounted
-## n33 fight 01d (dev only): how many ticks the pick cards wait so the wave's last death finishes.
-## It watches the session's kills like the probe's LastKillNeed and, when the cards are due, answers
-## with that death's ticks still owed plus a grace, clamped to [FLOOR_TICKS, CAP_TICKS].
+## Dev gauntlet pick timing. Sample all deaths since the previous offer on the sim clock.
 
 const GRACE_TICKS: int = 10
 const FLOOR_TICKS: int = 36
 const CAP_TICKS: int = 150
 
-var need: LastKillNeed = null
-var _session: GauntletSession = null
-
-
-static func clamp_hold(owed: int) -> int:
-	return clampi(owed + GRACE_TICKS, FLOOR_TICKS, CAP_TICKS)
+var rig_lookup: Callable
+var _session: GauntletSession
+var _need: LastKillNeed
+var _gibs: GibSim
+var _first_serial: int = 0
+var _clear: int
+var _settled: int
 
 
 func attach(session: GauntletSession) -> void:
 	_session = session
-	var hooks: SignatureKills = session.kills_hook.kills
-	need = LastKillNeed.new(hooks.gibs)
+	if session.kills_hook != null:
+		var kills: SignatureKills = session.kills_hook.kills
+		_gibs = kills.gibs
+		_first_serial = _gibs.kills
+		@warning_ignore("return_value_discarded")
+		kills.killed.connect(_killed)
+	_need = LastKillNeed.new(_gibs)
 	@warning_ignore("return_value_discarded")
-	hooks.killed.connect(
-		func(v: int, ser: int, row: SignatureKill, _a: Vector2, _d: Vector2) -> void:
-			need.on_killed(v, ser, row, _session.tick())
-	)
-	@warning_ignore("return_value_discarded")
-	session.stage.arena.kill_landed.connect(
-		func(v: Fighter, w: StringName, _d: Vector2, _a: Vector2, _k: StringName) -> void:
-			need.on_landed(v, w, _session.tick())
-	)
+	session.stage.arena.kill_landed.connect(_landed)
 
 
-## Ticks to hold from now (the clear tick).
-func ticks() -> int:
+func begin() -> void:
+	_clear = _session.tick()
+	_settled = -1
+
+
+func ready_to_show() -> bool:
 	var now: int = _session.tick()
-	var last: LastKillRec = need.last_before(now)
-	if last == null:
-		return FLOOR_TICKS
-	if last.serial >= 0:
-		need.settle_ahead(last, now, _session.kills_hook.kills.hold)
-	return clamp_hold(last.needed() - (now - last.tick))
+	var elapsed: int = now - _clear
+	if elapsed < CAP_TICKS:
+		if _playing(now):
+			_settled = -1
+			return false
+		if _settled < 0:
+			_settled = now
+		if elapsed < FLOOR_TICKS or now - _settled < GRACE_TICKS:
+			return false
+	_need.records.clear()
+	if _gibs != null:
+		_first_serial = _gibs.kills
+	return true
+
+
+func _playing(now: int) -> bool:
+	if _gibs != null:
+		for i: int in GibSim.CAPACITY:
+			if _gibs.kill_of[i] >= _first_serial and not _gibs.at_rest(i):
+				return true
+	for r: LastKillRec in _need.records:
+		if r.serial < 0 and rig_lookup.is_valid():
+			var rig: CutRig = rig_lookup.call(r.victim)
+			if rig != null and rig.react != null and rig.react.dying:
+				if rig.react.progress() < 1.0:
+					return true
+				continue
+		# Signature tracks and bodies without a full rig only expose their authored duration.
+		if now - r.tick < r.table:
+			return true
+	return false
+
+
+func _killed(v: int, serial: int, row: SignatureKill, _at: Vector2, _dir: Vector2) -> void:
+	_need.on_killed(v, serial, row, _session.tick())
+
+
+func _landed(
+	v: Fighter, weapon: StringName, _dir: Vector2, _at: Vector2, _kind: StringName
+) -> void:
+	_need.on_landed(v, weapon, _session.tick())

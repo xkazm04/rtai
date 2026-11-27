@@ -58,9 +58,7 @@ func _open(seed_id: int, profile: StringName, waves_cap: int) -> Entry:
 	view.pilot = entry.pilot
 	view.hold_ticks = hold
 	if hold < 0:
-		var est: LastKillHold = LastKillHold.new()
-		est.attach(entry.session)
-		view.hold_source = est.ticks
+		view.watch_deaths(entry.session)
 	view_parent.add_child(view)
 	entry.pick_view = view
 	_hooks = entry.session.kills_hook.kills

@@ -3,7 +3,8 @@
 //   node tools/fight_n33/gauntlet_take.mjs --seed=1 --frames=2100 --from=1600 [--game-flags=--pick-hold=0]
 //     [--ppm=32] [--out=<mp4>] [--label=base] [--bot=average]
 // --frames = --quit-after (movie frames from tick 0); --from = first tick kept (the movie cannot start late).
-// Runs in a scratch project (stage_project.mjs) with a 1920x1080 viewport: the movie size follows the viewport. Takes the lane lock build/n31/godot.lock (first word 01b).
+// --target-wave=N uses the default hold until that wave, so both arms enter the filmed fight on the same tick.
+// --scratch=<dir> keeps the staged project, Movie Maker intermediates and log together.
 import { mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
@@ -17,9 +18,12 @@ export function parseArgs(argv) {
   const o = {
     seed: get('seed', '1'), frames: Number(get('frames', '2100')), from: Number(get('from', '0')),
     bot: get('bot', 'average'), ppm: get('ppm', '32'), label: get('label', 'take'), out: get('out'),
+    targetWave: Number(get('target-wave', '1')), scratch: get('scratch'),
+    bladePrimary: argv.includes('--blade-primary'),
     gameFlags: get('game-flags', '').split(',').map((f) => f.trim()).filter(Boolean),
   };
   if (!o.out) throw new Error('--out=<mp4> is required');
+  if (!Number.isSafeInteger(o.targetWave) || o.targetWave < 1) throw new Error('--target-wave must be a positive integer');
   if (!Number.isInteger(o.frames) || o.frames < 1) throw new Error('--frames must be a positive integer');
   if (!Number.isInteger(o.from) || o.from < 0 || o.from >= o.frames) throw new Error('--from must be in [0, frames)');
   return o;
@@ -52,18 +56,22 @@ async function main() {
   const { ROOT } = await import('../lib/repo.mjs');
   const { runGodot, SCRIPT_ERROR } = await import('../lib/godot.mjs');
   const o = parseArgs(process.argv.slice(2));
-  const scratch = join(ROOT, 'build/n33/01b');
+  const scratch = o.scratch ?? join(ROOT, 'build/n33/01b');
   mkdirSync(scratch, { recursive: true });
   mkdirSync(dirname(o.out), { recursive: true });
-  const stage = stageProject(ROOT, join(ROOT, 'build/n33/stage'));
+  const stage = stageProject(ROOT, join(scratch, 'stage'));
   const avi = join(scratch, `${o.label}_s${o.seed}.avi`);
   rmSync(avi, { force: true });
   process.env.GTAI_TAKE_PPM = o.ppm;
-  const lock = join(ROOT, 'build/n31/godot.lock');
+  process.env.GTAI_TAKE_WAVE = String(o.targetWave);
+  process.env.GTAI_TAKE_BLADE_PRIMARY = o.bladePrimary ? '1' : '0';
+  const lock = o.scratch ? join(scratch, 'godot.lock') : join(ROOT, 'build/n31/godot.lock');
   takeLock(lock);
   try {
     const r = await runGodot(godotArgs(o, avi), { headless: false, cwd: stage, ensure: false, timeoutMs: 90 * 60_000, stopOn: SCRIPT_ERROR, name: 'gauntlet-take' });
-    if (r.status !== 0 || SCRIPT_ERROR.test(r.out)) throw new Error(`take failed (status ${r.status}); see build/dev`);
+    const log = join(scratch, `${o.label}_s${o.seed}.log`);
+    writeFileSync(log, r.out);
+    if (r.status !== 0 || SCRIPT_ERROR.test(r.out)) throw new Error(`take failed (status ${r.status}); see ${log}`);
   } finally { rmSync(lock, { force: true }); }
   execFileSync('ffmpeg', cutArgs(o, avi), { stdio: 'inherit' });
   console.log(`take ${o.label}: ${o.out}`);
