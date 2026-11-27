@@ -101,3 +101,16 @@ func test_staged_off_is_the_before() -> void:
 	RivetThrust.staged = false
 	var cut: String = EQ.trim_suffix(".png") + RivetThrust.FILE
 	assert_eq(_path(PRESS_CLIP, _ph(h)), cut, "before: the thrust at the press")
+
+
+func test_a_lunge_with_no_drawn_thrust_keeps_its_strips() -> void:
+	var saw: MeleeHit = MeleeTable.weapon(&"chainsaw").hits[0]
+	var ph: Vector3 = _ph(saw)
+	var eq: String = RivetStrips.DIR + "p70/rivet_eq_chainsaw.png"
+	var rig: CutRig = _rig(saw.length(), ph)
+	rig.gun_out = true
+	rig.set_meta(RivetFrames.WEAPON, "chainsaw")
+	assert_eq(RivetThrust.path_or(rig, "p70", &"chainsaw", eq), eq, "its strike cell")
+	var card: Sprite2D = autoqfree(Sprite2D.new())
+	card.set_meta(RivetFrames.ON, eq)
+	assert_false(RivetThrust.settles(rig, card), "no REST settle")

@@ -59,7 +59,7 @@ static func path_or(rig: CutRig, art: String, weapon: StringName, path: String) 
 	if path != eq + ".png" and path != eq + "_left.png":
 		return path
 	var file: String = ""
-	if staged:
+	if staged and RivetStrips.has_file(eq + FILE):  # 04b: only a weapon with a drawn thrust
 		file = file_of(stage(rig, weapon), path == eq + "_left.png")
 	else:
 		file = FILE if thrusting(rig, weapon) else (RECOVER_FILE if recovering(rig, weapon) else "")
@@ -104,6 +104,8 @@ static func settles(rig: CutRig, card: Sprite2D) -> bool:
 		return false
 	var on: String = str(card.get_meta(RivetFrames.ON, ""))
 	if not on.ends_with("/rivet_eq_" + String(weapon) + ".png"):
+		return false
+	if not RivetStrips.has_file(on.trim_suffix(".png") + FILE):  # a lunge with no drawn thrust
 		return false
 	return RivetSwipe.blade_drawn(RivetFrames.oct_of(rig)) and stage(rig, weapon) == Stage.SETTLE
 

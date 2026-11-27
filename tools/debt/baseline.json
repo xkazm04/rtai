@@ -265,7 +265,8 @@
         "2026-11-27: --hit-shove for n33 fight (dev_loc 48654 -> 48674)",
         "2026-11-27: n33 fight 01d hold by death (dev_loc 47765 -> 48253)",
         "2026-11-27: n33 fight 01d + 03a dev probes merged (last_kill hold, react matrix) (dev_loc 48687 -> 48766)",
-        "2026-11-27: n33 04b carries the 04a move probe (project/dev/fight_n33/moves) to re-measure the katana (dev_loc 48766 -> 49337)"
+        "2026-11-27: n33 04b carries the 04a move probe (project/dev/fight_n33/moves) to re-measure the katana (dev_loc 48766 -> 49337)",
+        "2026-11-27: n33 04b move probe finds 02c's ArenaRigs child (dev_loc 49337 -> 49345)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -277,7 +278,7 @@
         "project/dev/cast": 4195,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/fight_n33": 1526,
+        "project/dev/fight_n33": 1534,
         "project/dev/foes_n31": 1234,
         "project/dev/foes_n32": 217,
         "project/dev/frames": 1087,
@@ -316,7 +317,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 49337
+      "total": 49345
     },
     "direct_cmdline_reads": {
       "accepted": [
