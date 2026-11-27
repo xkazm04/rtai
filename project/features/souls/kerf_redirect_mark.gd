@@ -24,6 +24,8 @@ const BRACKET_COLOR: Color = KerfView.WHITE
 const STREAK_COLOR: Color = KerfView.TEAL
 ## The streak starts this far off the lost body's centre toward the new one (m).
 const START_M: float = 0.15
+## A close relock still draws at least this long a streak, tip on the new target (m, 25.6 px at 32).
+const MIN_STREAK_M: float = 0.8
 
 
 ## True while the mark is still drawn, `struck` ticks after the cut (< 0 = before the cut).
@@ -46,11 +48,11 @@ static func px(metres: float, ppm: float) -> float:
 
 ## The streak from `from` (the lost body, m) to `to` (the brackets' centre, m) with its chevron.
 static func draw_streak(canvas: CanvasItem, from: Vector2, to: Vector2, alpha: float) -> void:
-	if alpha <= 0.0 or from.distance_to(to) <= START_M:
+	if alpha <= 0.0 or from.is_equal_approx(to):
 		return
 	var ppm: float = SimConst.PX_PER_M
 	var dir: Vector2 = from.direction_to(to)
-	var a: Vector2 = (from + dir * START_M) * ppm
+	var a: Vector2 = streak_start(from, to) * ppm
 	var b: Vector2 = to * ppm
 	var legs: PackedVector2Array = chevron(b, dir, px(CHEVRON_M, ppm))
 	for pass_i: int in 2:
@@ -60,6 +62,15 @@ static func draw_streak(canvas: CanvasItem, from: Vector2, to: Vector2, alpha: f
 			col = Color(STREAK_COLOR, STREAK_ALPHA * alpha)
 		canvas.draw_line(a, b, col, w, true)
 		canvas.draw_polyline(legs, col, w, true)
+
+
+## Where the streak starts (m): START_M off `from` toward `to`, or, when that leaves less than
+## MIN_STREAK_M, MIN_STREAK_M behind `to` along the same direction (the tip stays on `to`).
+static func streak_start(from: Vector2, to: Vector2) -> Vector2:
+	var dir: Vector2 = from.direction_to(to)
+	if from.distance_to(to) - START_M < MIN_STREAK_M:
+		return to - dir * MIN_STREAK_M
+	return from + dir * START_M
 
 
 ## The chevron's three points: one leg back on each side of the tip at `tip`.

@@ -53,6 +53,32 @@ func test_chevron_points_back_from_the_tip() -> void:
 	assert_almost_eq(legs[0].y, -legs[2].y, 0.0001, "symmetric about the streak")
 
 
+func test_far_pair_streak_starts_off_the_lost_body() -> void:
+	var from: Vector2 = Vector2(1.0, 1.0)
+	var to: Vector2 = Vector2(3.0, 1.0)
+	var a: Vector2 = KerfRedirectMark.streak_start(from, to)
+	assert_almost_eq(a.x, 1.0 + KerfRedirectMark.START_M, 0.0001)
+	assert_almost_eq(a.y, 1.0, 0.0001)
+
+
+func test_close_pair_streak_is_min_long_behind_the_tip() -> void:
+	var from: Vector2 = Vector2(1.0, 1.0)
+	var to: Vector2 = Vector2(1.0, 1.3)
+	var a: Vector2 = KerfRedirectMark.streak_start(from, to)
+	assert_almost_eq(a.x, 1.0, 0.0001, "same direction")
+	assert_almost_eq(a.y, 1.3 - KerfRedirectMark.MIN_STREAK_M, 0.0001)
+	assert_almost_eq(a.distance_to(to), 0.8, 0.0001)
+
+
+func test_streak_is_never_shorter_than_min() -> void:
+	var from: Vector2 = Vector2(2.0, -1.0)
+	for d: float in [0.01, 0.3, 0.8, 0.9, 0.95, 1.0, 2.0, 9.0]:
+		var to: Vector2 = from + Vector2.from_angle(0.7) * d
+		var a: Vector2 = KerfRedirectMark.streak_start(from, to)
+		assert_gte(a.distance_to(to), KerfRedirectMark.MIN_STREAK_M - 0.0001, "d=%s" % d)
+		assert_almost_eq(a.direction_to(to).dot(from.direction_to(to)), 1.0, 0.0001)
+
+
 func test_brackets_are_four_corner_ticks_of_a_square() -> void:
 	var c: Vector2 = Vector2(50.0, 40.0)
 	var pts: PackedVector2Array = KerfRedirectMark.corners(c, 20.0, 0.3)
