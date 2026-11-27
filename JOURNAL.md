@@ -390,3 +390,9 @@ NEXT: (0) Gate result: `tail build/n33/s9/gate_9421f0ec5.log` + gate.json; quote
 (4) Matrix re-capture after 03j/03k/03m/03n (label after-03n) + score with the 03s rubric -> the owner's before|after sheet; REPORT draft 7 (~03:30).
 (5) Then 03i-b flash take + mutate ink_hit; hygiene (replay header flags first).
 - 22:38 ASTRA RUNNING 03n-b-swat-import since 22:38 (pid 68396, in-tree, go `evidence/briefs/n33-fight-03n-b-go.md`, out `...03n-b-go.out.txt`, hard stop ~23:18). Lane Godot: gate + Astra = 2: NEXT (1) becomes "05b after 03n-b"; (2) 04e waits for the gate to end.
+
+## Session 10 (iteration 10, 22:39-00:09)
+- 22:39 START. HEAD `5a3d99b4f`. GATE RUNNING `9421f0ec5` (pid 9016, since 22:35, evidence phase started). ASTRA RUNNING 03n-b-swat-import (pid 68396, lock held, since 22:38; `swat_hit.png` modified in tree = its work). Foes NEED fight: only the react_link:95 one (served by 03m). Lane Godot: gate + Astra = 2.
+- 22:45 CHAIN pid 32144 (`build/n33/s10/slot_04e.ps1`): writes `build/n33/s10/slot_04e.ok` when the gate ends.
+- 22:46 BUILDER RUNNING 04e-crescent-fix (opus) since 22:46 in `n33f-04b`: merge n33-fight + levers code without Godot until the slot file; hard stop 23:58, merge commit by 23:30.
+- 22:48 BUILDER RUNNING 06a-replay-flags-cause (sonnet, no Godot, read-only, n23-street, one evidence file) since 22:48, hard stop 23:13.

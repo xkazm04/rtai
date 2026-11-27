@@ -53,3 +53,11 @@ itself, `tools/debt/baseline.json` (tool only), `evidence/n33-fight/04-moves/04e
 a time, repo tools only; windowed at `--position 0,1440`; close what you start by PID.
 
 ## Report: commits, bars table, look sentence, film path + duration, tests, mutate, what is left. END.
+
+## Session 10 amendment (22:45): Godot slot
+The lane's two Godots are taken now (the gate, pid 9016, and Astra in n23-street). Until the file
+`C:/Users/kazda/kiro/gtai-wt/n23-street/build/n33/s10/slot_04e.ok` exists, run NO Godot (no `--import`, no
+`run_unit`, no check.mjs): do step 0's git merge and conflict resolution (do not commit the merge yet), read the cause,
+write the lever code and the tests. Poll for the slot file every 2 minutes (it is written when the gate ends, about
+23:10-23:20). Then `--import`, `run_unit --changed`, commit the merge, then the levers, probe, strips, take.
+Hard stop 23:58 whatever happens: commit what passes, report and END. Commit the merge by 23:30.
