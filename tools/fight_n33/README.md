@@ -32,7 +32,7 @@ Each take opens a fresh seed-1 GauntletSession with the wheel, GauntletView, Are
 
 Rivet aims east and sends one primary press through StagePilot. The Gatling holds the same press until its first shot. Melee starts 1.15 m from the victim, the flamethrower 1.45 m, and other firearms 3.2 m. The closer hose placement keeps its first seeded puff inside the target despite spread and sway. The survival take starts with at least 8 HP. The lethal take starts with 0.001 HP. Where a front-facing riot shield blocks a finisher, the lethal take uses a rear attack. For a shield robot or sentry turret, a real preliminary baton strike primes overload before the measured lethal press. Those conditions are recorded per take.
 
-Each cell PNG has five columns. The upper strip is timed from the first real contact (+0, +2, +6, +12, +24). The lower strip is timed from the actual kill (+0, +6, +15, +30, +50), including delayed saw finishes. Each crop spans three metres in screen x and holds the first 0.35 m of displacement in view, then follows the fleeing victim or the centre of its simulated body pieces. A first-contact execution is labelled in the upper strip. The non-lethal outcome is unavailable whenever the shipped attack deals all remaining HP, at any starting HP. The table and cells.json identify each such contact, and the upper strip shows its actual frames.
+Each cell PNG has five columns. The upper strip is timed from the first real contact (+0, +2, +6, +12, +24). The lower strip is timed from the actual kill (+0, +6, +15, +30, +50), including delayed saw finishes. Ranged crops span three metres in screen x and hold the first 0.35 m of displacement in view, then follow the fleeing victim or the centre of its simulated body pieces. Melee crops follow the screen bounds of the current victim drawing, including the posed body pieces after a signature kill. In sampled melee frames Rivet and his held weapon draw behind the victim so the contact pose stays visible. Each strip starts with a three-metre square and expands at native resolution when a pose or its separated body pieces need more room. The two strips share column centres, with pale padding around the narrower or shorter strip. A first-contact execution is labelled in the upper strip. The non-lethal outcome is unavailable whenever the shipped attack deals all remaining HP, at any starting HP. The table and cells.json identify each such contact, and the upper strip shows its actual frames.
 
 ### First contacts that cannot leave a survivor
 
@@ -50,6 +50,7 @@ Each weapon/kind row has independent `hit` and `death` records.
 
 | Field | Measurement |
 |---|---|
+| tile_px | Native width and height of each frame in this strip. |
 | contact_tick, death_tick | ArenaStage tick when CombatArena.wounded or kill_landed fires, or PlayerMelee.last_land_tick advances on a silent overload. Death tick is −1 if no death occurred in the strip. |
 | hp_before, hp_after, damage | Fighter.hp before the attack, HP at the end of its first contact tick, and the difference, in the arena's HP units. hp_final is HP at the last photographed frame. A saw bite or overload can make contact for zero damage. |
 | hit_direction | Normalized CombatArena.hit_dir on first contact, in ground-plane x/y coordinates. |

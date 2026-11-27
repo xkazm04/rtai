@@ -86,13 +86,28 @@ export function mergeScores(plan, saved = {}) {
   return cells;
 }
 
-export function sheetGroups(kinds, groups, ppm) {
-  const limit = Math.max(1, Math.floor((8000 - 152) / (15 * ppm + 8)));
-  if (kinds.length <= limit) return [kinds];
+export function sheetGroups(kinds, groups, ppm, rows = []) {
+  const widths = Object.fromEntries(kinds.map(kind => [kind, 15 * ppm + 8]));
+  for (const { kind, hit, death } of rows) {
+    for (const take of [hit, death]) {
+      if (take.tile_px) widths[kind] = Math.max(widths[kind], 5 * take.tile_px[0] + 8);
+    }
+  }
+  const limit = 8000 - 152;
+  if (kinds.reduce((sum, id) => sum + widths[id], 0) <= limit) return [kinds];
   const sheets = [];
   for (const body of new Set(kinds.map(id => groups[id]))) {
-    const ids = kinds.filter(id => groups[id] === body);
-    for (let i = 0; i < ids.length; i += limit) sheets.push(ids.slice(i, i + limit));
+    let page = [], used = 0;
+    for (const id of kinds.filter(id => groups[id] === body)) {
+      if (page.length && used + widths[id] > limit) {
+        sheets.push(page);
+        page = [];
+        used = 0;
+      }
+      page.push(id);
+      used += widths[id];
+    }
+    sheets.push(page);
   }
   return sheets;
 }
@@ -168,7 +183,7 @@ async function main() {
   await mkdir(opts.out, { recursive: true });
   await save(scoresPath, cells);
   const doc = { schema: 'gtai.react-matrix/1', label: opts.label, rev, ppm: opts.ppm, tilt: 70,
-    seed: 1, weapons: opts.weapons, kinds: opts.kinds, sheets: sheetGroups(opts.kinds, catalog.groups, opts.ppm),
+    seed: 1, weapons: opts.weapons, kinds: opts.kinds, sheets: sheetGroups(opts.kinds, catalog.groups, opts.ppm, rows),
     hit_offsets: [0, 2, 6, 12, 24], death_offsets: [0, 6, 15, 30, 50], weapon_seconds: timings, cells: rows };
   await save(join(opts.out, 'cells.json'), doc);
   compose(opts.out, scoresPath, work);

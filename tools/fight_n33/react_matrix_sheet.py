@@ -54,23 +54,30 @@ def table(doc, out):
     (out / "table.md").write_text("\n".join(lines), encoding="utf-8")
 
 
+def tile_size(row, side):
+    hit, death = (row[p].get("tile_px", (side, side)) for p in ("hit", "death"))
+    return max(hit[0], death[0]), max(hit[1], death[1])
+
+
 def cells(doc, out, strips):
     target = out / "cells"
     target.mkdir(exist_ok=True)
     side = 3 * doc["ppm"]
     for row in doc["cells"]:
         name = row["weapon"] + "_" + row["kind"]
-        with Image.new("RGB", (side * 5, side * 2)) as cell:
+        w, h = tile_size(row, side)
+        with Image.new("RGB", (w * 5, h * 2), "#e3e8df") as cell:
             for n, phase in enumerate(("hit", "death")):
                 with Image.open(strips / f"{name}_{phase}.png") as im:
-                    if im.size != (side * 5, side):
+                    tw, th = row[phase].get("tile_px", (side, side))
+                    if im.size != (tw * 5, th):
                         raise ValueError(f"Incorrectly sized strip: {name} {phase}")
                     for i in range(5):
-                        tile = im.crop((i * side, 0, (i + 1) * side, side))
+                        tile = im.crop((i * tw, 0, (i + 1) * tw, th))
                         low, high = tile.convert("L").getextrema()
                         if low == high:
                             raise ValueError(f"Empty frame: {name} {phase} {i}")
-                    cell.paste(im, (0, n * side))
+                        cell.paste(tile, (i * w + (w - tw) // 2, n * h + (h - th) // 2))
             cell.save(target / (name + ".png"))
 
 
@@ -78,12 +85,15 @@ def sheet(doc, out, scores, group, index):
     start = perf_counter()
     side = doc["ppm"] * 3
     left, top, pad, bar = 152, 96, 8, 28
-    col, height = side * 5 + pad, side * 2 + bar + pad
-    narrow = left + col * len(group) < 1000
+    rows = [r for r in doc["cells"] if r["kind"] in group]
+    widths = {k: 5 * max(tile_size(r, side)[0] for r in rows if r["kind"] == k) + pad for k in group}
+    heights = {w: 2 * max(tile_size(r, side)[1] for r in rows if r["weapon"] == w) + bar + pad
+               for w in doc["weapons"]}
+    narrow = left + sum(widths.values()) < 1000
     if narrow:
         top += 18
     ink, muted, paper, accent = "#202725", "#53615e", "#f3f2e9", "#005e56"
-    design = Image.new("RGB", (left + col * len(group), top + height * len(doc["weapons"])), paper)
+    design = Image.new("RGB", (left + sum(widths.values()), top + sum(heights.values())), paper)
     draw = ImageDraw.Draw(design)
     title, heading, small = font(24), font(17), font(14)
     draw.text((12, 6), f'RTAI   /   Gauntlet reactions   ·   {doc["label"]}   ·   {doc["ppm"]} px/m   ·   tilt 70°',
@@ -94,13 +104,16 @@ def sheet(doc, out, scores, group, index):
     if narrow:
         draw.text((12, 58), legend, font=small, fill=muted)
     lookup = {(r["weapon"], r["kind"]): r for r in doc["cells"]}
-    for x, k in enumerate(group):
-        draw.text((left + x * col, top - 27), k.replace("_", " "), font=heading, fill=accent)
-    for y, w in enumerate(doc["weapons"]):
-        y0 = top + y * height
+    x0 = left
+    for k in group:
+        draw.text((x0, top - 27), k.replace("_", " "), font=heading, fill=accent)
+        x0 += widths[k]
+    y0 = top
+    for w in doc["weapons"]:
         draw.text((12, y0 + bar), w.replace("_", " "), font=heading, fill=ink)
-        for i, k in enumerate(group):
-            x0, r = left + col * i, lookup[w, k]
+        x0 = left
+        for k in group:
+            col, r = widths[k], lookup[w, k]
             with Image.open(out / "cells" / f"{w}_{k}.png") as im:
                 design.paste(im, (x0, y0 + bar))
             draw.rectangle((x0, y0, x0 + col - pad - 1, y0 + bar - 1), fill="#e3e8df")
@@ -121,6 +134,8 @@ def sheet(doc, out, scores, group, index):
             box = int(draw.textlength(marks, font=small)) + 16
             draw.rectangle((right - box, y0, right - 1, y0 + bar - 1), fill=accent)
             draw.text((right - box + 8, y0 + 3), marks, font=small, fill="white")
+            x0 += col
+        y0 += heights[w]
     path = out / ("sheet.png" if len(doc["sheets"]) == 1 else f"sheet_{index + 1}.png")
     design.save(path)
     design.close()

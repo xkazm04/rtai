@@ -7,10 +7,6 @@ const HIT: Array[int] = [0, 2, 6, 12, 24]
 const DEATH: Array[int] = [0, 6, 15, 30, 50]
 const READY_FRAMES: int = 5
 const MAX_CONTACT: int = 140
-## Ground anchor in the hit crop, leaving room for the thug's head and SWAT's rifle.
-const HIT_FRAMING: Dictionary[StringName, Vector2] = {
-	&"robot_thug": Vector2(0.49, 0.84), &"swat": Vector2(0.48, 0.70)
-}
 
 var weapon: StringName
 var kind: StringName
@@ -28,7 +24,6 @@ var error: String = ""
 var flank: bool = false
 var primed: bool = false
 var snap: int = -1
-var strip: Image
 var endpoint: Vector2
 var _age: int = 0
 var _shooting: bool = true
@@ -36,6 +31,7 @@ var _anchor: Vector2
 var _oil: int = 0
 var _blood: int = 0
 var _cast: ArenaRigs = ArenaRigs.new()
+var _crop: MatrixCrop = MatrixCrop.new()
 var _start_ms: int = Time.get_ticks_msec()
 var _events: EventBus = EventBus.new()
 
@@ -65,7 +61,8 @@ func start() -> void:
 	_place()
 	_add_view()
 	frames = DEATH if lethal else HIT
-	strip = Image.create_empty(ppm * 15, ppm * 3, false, Image.FORMAT_RGB8)
+	process_priority = 101  # After RigDepthSort poses overlapping fighters.
+	set_process(weapon in MeleeWound.MELEE_IDS)
 
 
 func _place() -> void:
@@ -140,22 +137,21 @@ func advance() -> void:
 		)
 
 
+func _process(_delta: float) -> void:
+	if snap >= 0:
+		_crop.put_attacker_behind(_cast, session.stage.arena.rivet.id)
+
+
 func capture() -> void:
 	if snap < 0:
 		return
 	var side: int = ppm * 3
-	var screen: Transform2D = _cast.rigs.get_canvas_transform()
-	var at: Vector2 = screen * (facts.crop_focus(_anchor) * SimConst.PX_PER_M)
-	var foot: Vector2 = Vector2(0.5, 0.84 if kind == &"war_machine" else 0.70)
-	if not lethal:
-		foot = HIT_FRAMING.get(kind, foot)
 	var im: Image = get_viewport().get_texture().get_image()
-	var rect: Rect2i = Rect2i(Vector2i(at - side * foot), Vector2i(side, side))
+	var rect: Rect2i = _crop.frame(_cast, facts, _anchor, side, lethal)
 	if not Rect2i(Vector2i.ZERO, im.get_size()).encloses(rect):
 		error = "crop outside viewport: %s in %s" % [rect, im.get_size()]
 		return
-	im.convert(Image.FORMAT_RGB8)
-	strip.blit_rect(im, rect, Vector2i(side * snap, 0))
+	_crop.keep(im, rect)
 	facts.oil_drops = facts.oil_drops or _drops() > _oil
 	facts.blood_drops = (
 		facts.blood_drops or (view.blood != null and view.blood.blood.drops > _blood)
@@ -187,7 +183,8 @@ func finish() -> Dictionary:
 	fields["status"] = "instant_kill" if not lethal and facts.contact == facts.death else "ok"
 	var mode: String = "death" if lethal else "hit"
 	var path: String = out.path_join("%s_%s_%s.png" % [weapon, kind, mode])
-	if strip.save_png(path) != OK:
+	fields["tile_px"] = [_crop.tile.x, _crop.tile.y]
+	if _crop.strip().save_png(path) != OK:
 		error = "could not save %s" % path
 	return fields
 
