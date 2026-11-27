@@ -132,3 +132,34 @@ waves 1-4: 167 walks, 4580 walk-ticks, 672 bucket ticks (clear line, in range, c
 
 
 Mutate (`node tools/mutate/mutate.mjs --file=project/features/combat/squad/squad_cover_hold.gd --max=20 --lines=16,61-62 --tests=test_squad_cover_hold`, at f95f3339f): score 100.0 % = killed 7 / (killed 7 + survived 0), 486 s. Tests: `run_unit.mjs --select=test_squad_cover_hold,test_arena_squad,test_foe_squad_map,test_squad_budget,test_squad_burst` 36 passed, 0 failed; `node tools/lint/lint.mjs` all 19 checks pass.
+
+## Part C (b5): the strafer ends its blind (REST_TICKS)
+
+Lever (`10fc18acd`, one const `SquadCoverHold.REST_TICKS = 12`): under sticky, at a plan where the holder does not walk back (`walks_back` false), `SquadCoverHold.rest` ends the blind the way arriving at the hide does: `_return_until = min(_return_until, tick + REST_TICKS)`. Legacy: seed 3 `.result.json` byte-identical to b3's (`build/n32/b5-legacy-s3` vs `b3-legacy-a-s3` and `b3-legacy-b-s3`).
+
+Runs: the b3 commands with `--tag=b5 --game-flag=--foe-cover=sticky --out=build/n32/b5-sticky-s<3|7>`, probe applied (`probe.patch`); pool `node tools/gauntlet/waiting_cause_pool.mjs build/n32/b5-pool-sticky`, walks `node evidence/n32/foes/walks/tools/b3-walks.mjs sticky-b5=build/n32/b5-sticky-s3,build/n32/b5-sticky-s7`. Waves 1-4, seeds 3 + 7, average, all exit 0.
+
+| sticky | b3 before (a) | b3 lever (b) | b5 |
+|---|---|---|---|
+| cover-walk share of TRAVEL (pool) | 31.7 % | 9.2 % | **15.4 %** |
+| TRAVEL share of clear-line in-range | 42.3 % | 30.8 % | 39.1 % |
+| idle share | 41.7 % | 45.4 % | **44.4 %** |
+| firing / s | 1.14 | 0.95 | **1.03** |
+| react in range p50 / p90 s | 0.70 / 2.08 | 0.62 / 2.25 | 0.65 / 2.05 |
+| damage w1-4 (mean of 2 seeds) | 42.3 | 63.0 | 59.2 |
+
+Read: ending the blind gives back part of the fire (0.95 -> 1.03 /s, idle 45.4 -> 44.4 %) but not all of b3-before's 1.14, and the cover walks come back by another door: `end_token` walks rise from 36 walks / 64 bucket ticks (b3 lever) to **91 / 760** (54 % of the bucket), median straight 7.1 m, while `peek_return` falls to 6 / 222. Reading of the code (not probed): once the blind ends early, the next plan without a token passes `seek_cover and tick >= _return_until` and picks a fresh cover spot (median 7 m away) instead of staying on its line; the probe files that walk under `end_token` because the last hold event before it was the token grant that started the peek (the blind is over, so it is not `peek_return`). Still under the 18.9 % bar on these 2 seeds, but the next lever is what a strafer does when its blind ends without a token (keep strafing on the line, or prefer a spot within RETURN_M), not the blind length. Two seeds only.
+
+### sticky-b5
+
+waves 1-4: 214 walks, 4837 walk-ticks, 1398 bucket ticks (clear line, in range, cause cover*; waiting_cause counts 1398 of 9072 TRAVEL = 15.4 %)
+
+| start reason | walks | walk-ticks | bucket ticks | bucket % | median walked m | median straight m | > 3 m walks | toward Rivet | median spot-Rivet m |
+|---|---|---|---|---|---|---|---|---|---|
+| end_token | 91 | 1694 | 760 | 54.4 | 0.4 | 7.1 | 82 | 19 | 12.2 |
+| first | 60 | 1632 | 286 | 20.5 | 0.6 | 7.4 | 55 | 26 | 17.8 |
+| peek_return | 6 | 490 | 222 | 15.9 | 2.7 | 2.7 | 1 | 2 | 6.8 |
+| end_far | 48 | 906 | 122 | 8.7 | 0.6 | 8.1 | 45 | 12 | 19.2 |
+| end_near | 6 | 84 | 8 | 0.6 | 0.5 | 3.5 | 3 | 0 | 6.0 |
+| end_panic | 3 | 31 | 0 | 0.0 | 0.4 | 8.2 | 3 | 1 | 17.2 |
+
