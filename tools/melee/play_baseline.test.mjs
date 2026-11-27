@@ -26,6 +26,12 @@ test('parseArgs defaults and refusals', () => {
   assert.throws(() => parseArgs(['--nope=1']));
 });
 
+test('--plasma-wide passes --plasma-wide to every run, off by default', () => {
+  assert.equal(parseArgs(['--plasma-wide']).plasmaWide, true);
+  assert.ok(runArgs('plasma_sword', 1, 4, 'f.json', true, true).includes('--plasma-wide'));
+  assert.ok(!runArgs('plasma_sword', 1, 4, 'f.json', true).includes('--plasma-wide'));
+});
+
 test('table has one line per weapon', () => {
   assert.equal(table({ claw: summarize([row({})]) }).trim().split('\n').length, 3);
 });

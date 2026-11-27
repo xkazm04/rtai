@@ -1,0 +1,33 @@
+{
+  "alive": false,
+  "damage_taken": 138.5,
+  "death": "riot_cop",
+  "finished": true,
+  "hits": 20,
+  "kills_all": 29,
+  "kills_by_weapon": {
+    "pistol": 3,
+    "plasma_sword": 24,
+    "rifle": 2
+  },
+  "kills_own_weapon": 24,
+  "melee_all": {
+    "claw": {
+      "landed": 0,
+      "swings": 0,
+      "whiffs": 0
+    },
+    "plasma_sword": {
+      "landed": 20,
+      "swings": 20,
+      "whiffs": 0
+    }
+  },
+  "schema": "gtai.play-baseline-run/1",
+  "seed": 9,
+  "swings": 20,
+  "ticks": 3850,
+  "wave_reached": 3,
+  "weapon": "plasma_sword",
+  "whiffs": 0
+}

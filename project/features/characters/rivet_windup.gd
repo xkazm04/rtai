@@ -67,7 +67,9 @@ static func path_or(rig: CutRig, art: String, weapon: StringName, path: String) 
 	if not enabled or weapon == &"" or thrust != path:
 		return thrust
 	var eq: String = RivetStrips.DIR + art + "/rivet_eq_" + String(weapon)
-	var w: String = ""
+	var w: String = _plasma_grid(rig, weapon, path, eq)  # n32 02e
+	if w != "":
+		return w if RivetStrips.has_file(w) else path
 	if not winding(rig):
 		if left_strike and path == eq + "_left.png" and struck(rig) and _strikes_left(rig, weapon):
 			w = eq + LEFT_STRIKE_FILE
@@ -76,6 +78,14 @@ static func path_or(rig: CutRig, art: String, weapon: StringName, path: String) 
 	elif path == eq + "_left.png":
 		w = eq + LEFT_FILE
 	return w if w != "" and RivetStrips.has_file(w) else path
+
+
+## n32 melee 02e (--plasma-wide): the bladeless claw strike grid (RivetStrike.STRIP) for the
+## plasma sword's equipped strips from its cut on (RivetSwipe.plasma_held), else "".
+static func _plasma_grid(rig: CutRig, weapon: StringName, path: String, eq: String) -> String:
+	if not RivetSwipe.plasma_held(rig, weapon) or not path in [eq + ".png", eq + "_left.png"]:
+		return ""
+	return eq.get_base_dir() + "/" + RivetStrike.STRIP
 
 
 ## n15: a blade's drawn left strike only where its strike is drawn (BLADE_LEFT).

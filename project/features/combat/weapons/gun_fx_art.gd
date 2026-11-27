@@ -64,8 +64,7 @@ static func draw_over(
 			var at: Vector2 = ShotLift.hit_at(fx.follow.drawn_at(im), int(im.z) % GunFx.SCORCH)
 			GunFxMarks.impact(ci, fx, at, fx.impact_dir[i], int(im.z) % GunFx.SCORCH, age)
 			GunFxMarks.over(ci, at, age, int(im.z), row)
-	for ef: Vector4 in fx.enemy_flashes:
-		_star(ci, ShotLift.star_at(ef), ef.w, 0.45 - 0.1 * float(tick - int(ef.z)), tick)
+	EnemyMuzzleArt.draw_all(ci, fx.enemy_flashes, arena.shots, tick)
 	var flash: int = row.get("muzzle_ticks", 2)
 	if muzzle and tick - fx.fired_tick < flash and fx.fired_count > 0:
 		_muzzle(ci, fx, arena.rivet, row, tick - fx.fired_tick)
@@ -142,18 +141,6 @@ static func _muzzle(ci: CanvasItem, fx: GunFx, r: Fighter, row: Dictionary, age:
 		pts.append(Ink.px(at + Vector2.from_angle(f.angle() + a.x) * a.y))
 	ShotDraw.flash(ci, pts, 3.5)
 	ci.draw_circle(Ink.px(at), 0.16 * Ink.PX_PER_M, Ink.CREAM)
-
-
-## A hostile's muzzle flashes a four-point amber star along its aim.
-static func _star(ci: CanvasItem, at: Vector2, ang: float, r: float, tick: int) -> void:
-	var pts: PackedVector2Array = PackedVector2Array()
-	for i: int in 8:
-		var k: float = r if i % 2 == 0 else r * 0.3
-		@warning_ignore("return_value_discarded")
-		pts.append(
-			Ink.px(at + Vector2.from_angle(ang + TAU * float(i) / 8.0 + 0.1 * float(tick % 2)) * k)
-		)
-	ShotDraw.flash(ci, pts, 3.0, true)
 
 
 ## A plasma bolt: a cream teardrop (fat hot head, tail tapering back to a point) in an ink rim

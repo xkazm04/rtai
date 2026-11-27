@@ -88,6 +88,16 @@
           "minItems": 2,
           "type": "array"
         },
+        "sweep_arc_wide_deg": {
+          "items": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
         "sweep_lunge_ticks": {
           "maximum": 30,
           "minimum": 0,

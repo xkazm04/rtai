@@ -1,0 +1,42 @@
+{
+ "10": {
+  "shooter": "swat",
+  "burst_tick": 352
+ },
+ "01": {
+  "shooter": "swat",
+  "burst_tick": 92
+ },
+ "02": {
+  "shooter": "swat",
+  "burst_tick": 222
+ },
+ "03": {
+  "shooter": "cop",
+  "burst_tick": 92
+ },
+ "04": {
+  "shooter": "cop",
+  "burst_tick": 221
+ },
+ "05": {
+  "shooter": "gunner",
+  "burst_tick": 93
+ },
+ "06": {
+  "shooter": "gunner",
+  "burst_tick": 227
+ },
+ "07": {
+  "shooter": "gunner",
+  "burst_tick": 361
+ },
+ "08": {
+  "shooter": "cop",
+  "burst_tick": 350
+ },
+ "09": {
+  "shooter": "gunner",
+  "burst_tick": 495
+ }
+}

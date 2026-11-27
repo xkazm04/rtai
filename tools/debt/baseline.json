@@ -252,7 +252,10 @@
         "2026-11-27: n32 ground g05b: continue_probe (handover replay divergence) + pilot_stall_probe --foe-moves (dev_loc 46010 -> 46143)",
         "2026-11-26: --foe-cover for n32 foes (dev_loc 45864 -> 45911)",
         "2026-11-27: n32 foes: cover-walk probe (dev_loc 45911 -> 46059)",
-        "2026-11-27: --foe-shooters, --foe-gun-damage for n32 foes (dev_loc 46059 -> 46280)"
+        "2026-11-27: --foe-shooters, --foe-gun-damage for n32 foes (dev_loc 46059 -> 46280)",
+        "2026-11-27: dev/melee_n32 round probe for n32 melee item 1 (dev_loc 45864 -> 45995)",
+        "2026-11-27: --plasma-wide for n32 melee; plasma_group probe for n32 melee (dev_loc 45995 -> 46158)",
+        "2026-11-27: dev_loc +3: --plasma-wide in two dev probes KNOWN_FLAGS for n32 melee (dev_loc 46158 -> 46160)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -279,6 +282,7 @@
         "project/dev/held": 103,
         "project/dev/human_react": 412,
         "project/dev/melee_n31": 1869,
+        "project/dev/melee_n32": 296,
         "project/dev/moves": 1041,
         "project/dev/noir": 1216,
         "project/dev/perf": 160,
@@ -300,7 +304,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 46559
+      "total": 46855
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -326,7 +330,8 @@
         "2026-11-25: --melee-sweep for n31 melee (direct_cmdline_reads 168 -> 169)",
         "2026-11-25: --melee-sweep for n31 melee: the flag read moves to MeleeHit (leaf class, MeleeTable load cycle) (direct_cmdline_reads 169 -> 169)",
         "2026-11-26: ghost_n31_refusal probe for n31 ghost (direct_cmdline_reads 168 -> 169)",
-        "2026-11-27: dev/ground_n32 probes for n32 ground (direct_cmdline_reads 172 -> 173)"
+        "2026-11-27: dev/ground_n32 probes for n32 ground (direct_cmdline_reads 172 -> 173)",
+        "2026-11-27: --plasma-wide for n32 melee; plasma_group probe for n32 melee (direct_cmdline_reads 172 -> 173)"
       ],
       "files": {
         "project/core/render/view_mode.gd": 1,
@@ -608,7 +613,9 @@
         "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (files_past_soft_cap 74 -> 75)",
         "2026-11-26: --foe-cover for n32 foes (files_past_soft_cap 75 -> 75)",
         "2026-11-27: n32 foes: cover-walk probe (files_past_soft_cap 75 -> 76)",
-        "2026-11-27: --foe-shooters, --foe-gun-damage for n32 foes (files_past_soft_cap 76 -> 76)"
+        "2026-11-27: --foe-shooters, --foe-gun-damage for n32 foes (files_past_soft_cap 76 -> 76)",
+        "2026-11-27: --plasma-wide for n32 melee; plasma_group probe for n32 melee (files_past_soft_cap 75 -> 75)",
+        "2026-11-27: n32 merge: foes and melee each added KNOWN_FLAGS lines (--foe-* and --plasma-wide) (files_past_soft_cap 76 -> 76)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -617,7 +624,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 235,
+        "project/boot/launch_args.gd": 236,
         "project/boot/prologue/prologue_command_view.gd": 255,
         "project/boot/quest1_game.gd": 273,
         "project/dev/arena/arena_game.gd": 299,
@@ -667,7 +674,7 @@
         "project/features/combat/weapons/fight_areas.gd": 227,
         "project/features/combat/weapons/fight_areas_art.gd": 250,
         "project/features/combat/weapons/gun_fx.gd": 223,
-        "project/features/combat/weapons/gun_fx_art.gd": 214,
+        "project/features/combat/weapons/gun_fx_art.gd": 201,
         "project/features/fx/combat_blood.gd": 297,
         "project/features/fx/corpse_stains.gd": 245,
         "project/features/fx/noir/blood_fx.gd": 269,

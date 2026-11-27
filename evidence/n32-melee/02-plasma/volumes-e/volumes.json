@@ -1,0 +1,438 @@
+{
+	"schema": "gtai.blade-volumes/2",
+	"source": "pixels",
+	"label": "n32-02e",
+	"head": "05f56748e",
+	"tree": "C:\\Users\\kazda\\kiro\\gtai-wt\\n23-street",
+	"hits": "C:\\Users\\kazda\\kiro\\gtai-wt\\n23-street\\build\\n32\\02-plasma\\hit-on",
+	"ppm": 64,
+	"pitch_deg": 70,
+	"weapons": [
+		{
+			"weapon": "plasma_sword",
+			"weapon_id": "plasma_sword",
+			"drawn_no_hit": 9,
+			"hit_not_drawn": 7,
+			"both": 21,
+			"neither": 23,
+			"drawn_no_hit_after_test": 7,
+			"drawn_no_hit_in_cut": 5,
+			"repeats": [
+				{
+					"k": 40,
+					"strike_t": -1,
+					"prev_strike_t": -1
+				},
+				{
+					"k": 41,
+					"strike_t": -1,
+					"prev_strike_t": -1
+				},
+				{
+					"k": 42,
+					"strike_t": -1,
+					"prev_strike_t": -1
+				},
+				{
+					"k": 43,
+					"strike_t": -1,
+					"prev_strike_t": -1
+				},
+				{
+					"k": 44,
+					"strike_t": -1,
+					"prev_strike_t": -1
+				},
+				{
+					"k": 45,
+					"strike_t": -1,
+					"prev_strike_t": -1
+				},
+				{
+					"k": 46,
+					"strike_t": -1,
+					"prev_strike_t": -1
+				},
+				{
+					"k": 47,
+					"strike_t": -1,
+					"prev_strike_t": -1
+				},
+				{
+					"k": 48,
+					"strike_t": -1,
+					"prev_strike_t": -1
+				},
+				{
+					"k": 49,
+					"strike_t": -1,
+					"prev_strike_t": -1
+				},
+				{
+					"k": 50,
+					"strike_t": -1,
+					"prev_strike_t": -1
+				},
+				{
+					"k": 51,
+					"strike_t": -1,
+					"prev_strike_t": -1
+				},
+				{
+					"k": 52,
+					"strike_t": -1,
+					"prev_strike_t": -1
+				},
+				{
+					"k": 53,
+					"strike_t": -1,
+					"prev_strike_t": -1
+				},
+				{
+					"k": 54,
+					"strike_t": -1,
+					"prev_strike_t": -1
+				},
+				{
+					"k": 55,
+					"strike_t": -1,
+					"prev_strike_t": -1
+				},
+				{
+					"k": 56,
+					"strike_t": -1,
+					"prev_strike_t": -1
+				}
+			],
+			"body_cut_m": 0.6,
+			"body_cut_px": {
+				"0": {
+					"radius": 0,
+					"head": 0,
+					"floor": 57,
+					"left": 1758
+				},
+				"1": {
+					"radius": 0,
+					"head": 0,
+					"floor": 57,
+					"left": 1897
+				},
+				"2": {
+					"radius": 0,
+					"head": 0,
+					"floor": 57,
+					"left": 1982
+				},
+				"3": {
+					"radius": 101,
+					"head": 242,
+					"floor": 96,
+					"left": 2876
+				},
+				"4": {
+					"radius": 154,
+					"head": 242,
+					"floor": 61,
+					"left": 2880
+				},
+				"5": {
+					"radius": 73,
+					"head": 242,
+					"floor": 48,
+					"left": 6425
+				},
+				"6": {
+					"radius": 22,
+					"head": 173,
+					"floor": 72,
+					"left": 8762
+				},
+				"7": {
+					"radius": 22,
+					"head": 173,
+					"floor": 99,
+					"left": 6482
+				},
+				"8": {
+					"radius": 22,
+					"head": 173,
+					"floor": 85,
+					"left": 5793
+				},
+				"9": {
+					"radius": 22,
+					"head": 173,
+					"floor": 111,
+					"left": 4852
+				},
+				"10": {
+					"radius": 22,
+					"head": 173,
+					"floor": 141,
+					"left": 3770
+				},
+				"11": {
+					"radius": 22,
+					"head": 173,
+					"floor": 141,
+					"left": 3182
+				},
+				"12": {
+					"radius": 37,
+					"head": 93,
+					"floor": 146,
+					"left": 3056
+				},
+				"13": {
+					"radius": 37,
+					"head": 93,
+					"floor": 137,
+					"left": 3046
+				},
+				"14": {
+					"radius": 37,
+					"head": 93,
+					"floor": 134,
+					"left": 3030
+				},
+				"15": {
+					"radius": 37,
+					"head": 93,
+					"floor": 127,
+					"left": 3012
+				},
+				"16": {
+					"radius": 37,
+					"head": 93,
+					"floor": 138,
+					"left": 3252
+				},
+				"17": {
+					"radius": 37,
+					"head": 93,
+					"floor": 146,
+					"left": 2968
+				},
+				"18": {
+					"radius": 37,
+					"head": 93,
+					"floor": 134,
+					"left": 3030
+				},
+				"19": {
+					"radius": 37,
+					"head": 93,
+					"floor": 130,
+					"left": 3063
+				},
+				"20": {
+					"radius": 37,
+					"head": 101,
+					"floor": 141,
+					"left": 3011
+				},
+				"21": {
+					"radius": 37,
+					"head": 93,
+					"floor": 145,
+					"left": 2945
+				},
+				"22": {
+					"radius": 37,
+					"head": 93,
+					"floor": 136,
+					"left": 2985
+				},
+				"23": {
+					"radius": 37,
+					"head": 93,
+					"floor": 97,
+					"left": 3526
+				},
+				"24": {
+					"radius": 55,
+					"head": 93,
+					"floor": 83,
+					"left": 3334
+				},
+				"25": {
+					"radius": 84,
+					"head": 93,
+					"floor": 79,
+					"left": 3340
+				},
+				"26": {
+					"radius": 111,
+					"head": 93,
+					"floor": 76,
+					"left": 3316
+				},
+				"27": {
+					"radius": 141,
+					"head": 93,
+					"floor": 91,
+					"left": 3263
+				},
+				"28": {
+					"radius": 155,
+					"head": 93,
+					"floor": 101,
+					"left": 3162
+				},
+				"29": {
+					"radius": 168,
+					"head": 93,
+					"floor": 109,
+					"left": 3150
+				},
+				"30": {
+					"radius": 164,
+					"head": 93,
+					"floor": 110,
+					"left": 3368
+				},
+				"31": {
+					"radius": 171,
+					"head": 93,
+					"floor": 106,
+					"left": 3146
+				},
+				"39": {
+					"radius": 0,
+					"head": 0,
+					"floor": 0,
+					"left": 0
+				},
+				"40": {
+					"radius": 0,
+					"head": 0,
+					"floor": 0,
+					"left": 0
+				},
+				"41": {
+					"radius": 0,
+					"head": 0,
+					"floor": 0,
+					"left": 0
+				},
+				"42": {
+					"radius": 0,
+					"head": 0,
+					"floor": 0,
+					"left": 0
+				},
+				"43": {
+					"radius": 0,
+					"head": 0,
+					"floor": 0,
+					"left": 0
+				},
+				"44": {
+					"radius": 0,
+					"head": 0,
+					"floor": 0,
+					"left": 0
+				},
+				"45": {
+					"radius": 0,
+					"head": 0,
+					"floor": 0,
+					"left": 0
+				},
+				"46": {
+					"radius": 0,
+					"head": 0,
+					"floor": 0,
+					"left": 0
+				},
+				"47": {
+					"radius": 0,
+					"head": 0,
+					"floor": 0,
+					"left": 0
+				},
+				"48": {
+					"radius": 0,
+					"head": 0,
+					"floor": 0,
+					"left": 0
+				},
+				"49": {
+					"radius": 0,
+					"head": 0,
+					"floor": 0,
+					"left": 0
+				},
+				"50": {
+					"radius": 0,
+					"head": 0,
+					"floor": 0,
+					"left": 0
+				},
+				"51": {
+					"radius": 0,
+					"head": 0,
+					"floor": 0,
+					"left": 0
+				},
+				"52": {
+					"radius": 0,
+					"head": 0,
+					"floor": 0,
+					"left": 0
+				},
+				"53": {
+					"radius": 0,
+					"head": 0,
+					"floor": 0,
+					"left": 0
+				},
+				"54": {
+					"radius": 0,
+					"head": 0,
+					"floor": 0,
+					"left": 0
+				},
+				"55": {
+					"radius": 0,
+					"head": 0,
+					"floor": 0,
+					"left": 0
+				},
+				"56": {
+					"radius": 0,
+					"head": 0,
+					"floor": 0,
+					"left": 0
+				}
+			},
+			"overlays": [
+				8,
+				14
+			],
+			"hit_test_ks": [
+				7
+			],
+			"cut_window": [
+				4,
+				13
+			],
+			"drawn_window": [
+				0,
+				31
+			],
+			"overlay_k": 8,
+			"overlap_window": [
+				0,
+				31
+			],
+			"mover": {
+				"trials": 14,
+				"hit": 14,
+				"drawn": 14,
+				"drawn_no_hit": 0
+			}
+		}
+	]
+}

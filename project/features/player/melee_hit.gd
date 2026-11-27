@@ -9,6 +9,10 @@ extends RefCounted
 ## since 02p3 (director, 2026-11-26); `--melee-sweep=off` restores the one-tick before, and the
 ## old `--melee-sweep` is still accepted (a no-op).
 static var sweep: bool = default_sweep()
+## n32 melee 02b (`--plasma-wide`, off; `--plasma-wide=off` is the explicit off): the plasma sword
+## draws the swing crescent over its strike cell (RivetSwipe, RivetSwipeView read this) and its hit
+## clamps to `sweep_arc_wide_deg`, the crescent's range. Sim-side so the sim names no view class.
+static var plasma_wide: bool = default_plasma_wide()
 
 var id: StringName = &""
 var windup: int = 1
@@ -34,9 +38,18 @@ var grind_min_ticks: int = 0
 var sweep_arc: Vector2 = Vector2(-TAU, TAU)
 
 
+static func _user_args() -> PackedStringArray:
+	return OS.get_cmdline_user_args()
+
+
 ## The launch default: on unless `--melee-sweep=off`.
 static func default_sweep() -> bool:
-	return not OS.get_cmdline_user_args().has("--melee-sweep=off")
+	return not _user_args().has("--melee-sweep=off")
+
+
+## The launch default: off unless `--plasma-wide` (a bare flag; `--plasma-wide=off` stays off).
+static func default_plasma_wide() -> bool:
+	return _user_args().has("--plasma-wide")
 
 
 func length() -> int:
@@ -54,5 +67,7 @@ func adopt_sweep(t: DataTable, row: Dictionary) -> void:
 		lunge_ticks = mini(t.integer(row, "sweep_lunge_ticks"), maxi(windup - 1, 0))
 	if row.has("sweep_arc_deg"):
 		sweep_arc = t.vec(row, "sweep_arc_deg") * (PI / 180.0)
+	if plasma_wide and row.has("sweep_arc_wide_deg"):
+		sweep_arc = t.vec(row, "sweep_arc_wide_deg") * (PI / 180.0)
 	if row.has("sweep_recovery_ticks"):
 		recovery = t.integer(row, "sweep_recovery_ticks")
