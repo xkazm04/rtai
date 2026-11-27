@@ -51,3 +51,43 @@ centred and the ground moves under it.
 
 ## Not done
 Drawn-boot slide (step 5), the 5.5 px reconciliation, N 32 dot read.
+
+## b20a3 drawn boot slide
+Takes (after, no dots, 480 ticks, same as b20a2; `build/n33/sn3/after_{down,up}_{32,64}.avi` + `.cam.json`; the avi are deleted after
+extraction, git-ignored): S = `down`, N = `up`. Tracker `tools/art/cast_sn_bootslide.py` (usage in its header). Per frame it takes
+the strong luminance edges (Sobel) of the cop's lower leg rows, drops the grid-line rows and columns, splits left/right of the cop's
+centre column and records each boot's lowest edge band (the drawn boot, not the registered sole, not the shadow). Ground y = screen
+y + cam shift (the cam log sign is the opposite of the brief's "minus": checked on the grid lines, which move up the screen at the
+shift rate). Support boot per frame = the one with the smaller ground speed over +-3 frames; a stance = a run of >= 6 frames of the
+same support boot; slide = fitted line travel start to end along the walk axis. I read the tracker marks on 3 strips of frames
+(64 px/m S and N, 32 px/m N) before using the numbers: at 64 the marks sit on the boots; at 32 the boots are about 4 px wide and
+often overlap, so the 32 reading is noisy (marks right on the leg pair, sometimes off by a boot).
+
+Slide per stance, px as measured / (64 px/m readings divided by 2 to compare at 32 px/m); first 6 stances from frame 50:
+
+| take | stances (boot, start frame, slide px) | per stance at 32 px/m | median at 32 px/m |
+|---|---|---|---|
+| S 64 | R51 +5.2, L68 +8.0, R78 +3.1, L94 +5.0, R104 +4.9, L121 +8.1 | 2.6, 4.0, 1.6, 2.5, 2.5, 4.0 | 2.5 |
+| N 64 | L55 -1.2, R68 -7.2, L81 -0.7, R94 -6.9, L108 -1.1, R121 -7.1 | 0.6, 3.6, 0.3, 3.5, 0.6, 3.5 | 2.0 |
+| S 32 | L68 +0.5, R81 +0.1, L94 +0.5, R101 +12.4, R134 +0.1, R154 +9.8 | 0.5, 0.1, 0.5, 12.4, 0.1, 9.8 | 0.5 (noisy, outliers) |
+| N 32 | L81 -7.6, R92 -11.8, L106 -6.6, R120 -4.9, R145 -14.0, L160 -6.8 | 7.6, 11.8, 6.6, 4.9, 14.0, 6.8 | 7.2 (noisy) |
+
+Verdict against <= 4 px at 32 px/m: S 64/2 PASS (max 4.0 at the bar), N 64/2 PASS (max 3.6). The 32 px/m direct readings do NOT
+agree with the 64 readings (S median 0.5 vs 2.5, N 7.2 vs 2.0, with 10 to 14 px outliers): I trust the 64 reading, because the boots
+there are 10+ px wide and the marks sit on them in the strips I read, while at 32 the two boots are about 4 px wide, overlap and
+the tracker swaps them, so I do not claim a 32 result; the 32 table is a MISS-or-unknown, not a measurement of the sprite.
+The N 64 take shows the same asymmetry every stance (left boot ~1 px, right boot ~7 px at 64), so one boot of the back view
+slides about 3.5 px at 32 against the bar of 4: PASS but with little margin. Crops (4x, 64 px/m, right boot mid-stance):
+`cop_sn_boot_S64_f82_R.png`, `cop_sn_boot_N64_f97_R.png`.
+
+Reconciliation: the n32 probe (5.5 / 5.3) reads the registered sole position per animation frame at 32 px/m, a table point that
+is not the drawn boot and that can move even when the pixels the player sees are planted; the film dots (<= 2) were boxes laid
+at those same registered soles and read from only 2 to 4 boxes with a +-2 px outline, so both are readings of the table, not of the
+art. The drawn boot is smoothed by the sprite's own outline and by the cop being re-centred each frame, which is why it differs
+from either; I did not re-run the n32 probe, so this is the likely cause, not a proven one.
+
+What a player sees: at 32 px/m a boot of the cop slides roughly 2 to 4 px per step (about a third of a boot length), which on a
+walking cop seen from the front or back is below what I could pick out in the 64 px/m strips by eye; I would not expect a player
+to call it skating, but the N take's right boot is the one to watch.
+
+Not done: a trustworthy 32 px/m direct reading (needs the boot tracker to separate overlapping boots), the n32 probe re-run.
