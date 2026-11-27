@@ -25,3 +25,17 @@ partials still show moving brackets on the new cop.
 - s42: old and new target within about 1 m of Rivet; the arrow is 20 px long and the cyan ghost sprite is drawn over the new cop.
   One value to look at for a 10c: STREAK length has no minimum (`KerfRedirectMark` takes the real distance), so a min streak length of about 0.8 m would give the viewer more to see.
 - s08: not a view fault, the 480x270 crop of Rivet cuts the target; the full frame shows it.
+
+## 10d (after 10c, MIN_STREAK_M 0.8 at `2923b7ad9`)
+
+Re-filmed at HEAD `882c2708a` in the lane worktree through `runGodot` (`build/n32/s10d/film.mjs`), same seeds, flags and
+`--from` as 10b. Both runs reproduced the cut-tick row as relocked (s42 tick 1609, dist 1.04 m, whiff "dead"; s29a tick 973).
+Sheets: `evidence/n32/ghost/10d-sheets/` (s42, s29a as 10b's crop; s08 re-cropped wider, 1000x562 round Rivet).
+
+| window | 10b | 10d (after 10c) | why |
+|---|---|---|---|
+| s42 (1596, 1609) | partly | yes | Frames 4-6: square brackets and a teal arrow with a chevron now run from Rivet's old cop down-left to the new spot, the streak is visibly longer than the bracket and the brackets end up on the new body beside the cyan ghost smear (frame 6). One can point at old body, arrow, new body. The ghost sprite still partly overlaps the new target. |
+| s29a (964, 973) | yes | yes | Unchanged: brackets and arrow move from the old cop to the next cop, ghost lands there. |
+| s08 wall (1706, 7.27 m) | partly (crop) | yes | Wider crop: a long teal line from Rivet across the pavement to the brackets round a cop on the road (frames 2-6), the brackets stay on it as the ghost reaches it. Target fully in frame. |
+
+Result with 10d: s42, s29a and s08 yes; with 10b's other five yes, all 8 windows read.
