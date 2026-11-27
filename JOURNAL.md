@@ -54,3 +54,6 @@ NEXT (session 3, in this order):
 4. Item 1 leftover: the 64 px/m main | HEAD still pair of kiosk + stall (only HEAD stills exist). Item 2 leftover: a lane probe beside the forklift cab (placer change in dev/ground_n31/prop_walk_place.gd).
 5. Item 5 survivors (prop_base :32 thin box, print_stage, street_patrol_pose :155/:177, rivet_bob, rig_cast_shadows).
 - Commit last new work by 06:00; gate `node tools/gate/run.mjs --rev=HEAD` started by 06:15 (ground = first slot).
+- 02:26 BUILDER RUNNING g05a1 (sonnet) since 02:26: yard rounds table legacy | HEAD, probe restored into dev/ground_n32, commit started by 02:44, END 02:53 (brief n32-g05a1-rounds.md). Session 3: check git log for 'g05a1' and build/n32/g05/rounds_*.json before redoing it; if committed, NEXT step 1 starts at g05b.
+- 02:38 BUILDER g05a1 12 accepted: `7ad8f0db1` yard rounds legacy | HEAD 5 seeds (evidence/n32-ground/g05_rounds.md): rounds inside 4 m 5/4/34/6/18 -> 0/0/0/0/0 (bar met); total 303 -> 139 (HEAD/legacy 17-88 %, seed 11 108 -> 18); yard cleared earlier on 4 of 5 seeds; legacy 1 Rivet death (seed 11) -> 0. The yard fires about half as often: a difficulty move -> Calls for the owner (he keeps the difficulty and judges in play), with the deaths table from g05b.
+NEXT (session 3) update: step 1 starts at g05b (rounds table done). Then the quest 1 play take, g09 cop walk ship.
