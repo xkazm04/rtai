@@ -13,6 +13,9 @@ var target: Vector2 = Vector2.INF
 var aim: Vector2 = Vector2.RIGHT
 var swing_left: int = 0
 var dodges: int = 0
+var swings: SwingLog = SwingLog.new()
+var dodge_tick: int = -1
+var _tick: int = 0
 var _dodge_left: int = 0
 var _side: Vector2 = Vector2.ZERO
 
@@ -31,6 +34,7 @@ func plan(me: Vector2) -> Vector2:
 		_dodge_left = DODGE_TICKS
 		_side = aim.orthogonal().normalized()
 		dodges += 1
+		dodge_tick = _tick
 	if _dodge_left > 0:
 		_dodge_left -= 1
 		return _side
@@ -42,6 +46,11 @@ func plan(me: Vector2) -> Vector2:
 func feed(arena: CombatArena, foe: Fighter) -> void:
 	target = foe.pos if foe != null else Vector2.INF
 	swing_left = foe.swing_left if foe != null else 0
+	_tick = arena.tick
+	if foe != null:
+		var row: String = swings.step(_tick, foe, arena.rivet, dodge_tick)
+		if row != "":
+			Log.info("swing", row)
 	var squad: ArenaSquad = arena.squad_ai
 	if foe != null and squad != null and squad.minds.has(foe.id):
 		aim = squad.minds[foe.id].agent.aim
