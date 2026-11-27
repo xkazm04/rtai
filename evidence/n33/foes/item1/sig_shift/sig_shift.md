@@ -37,3 +37,13 @@ Code revision `a3c455fc2`. The production rifle spends a round in `project/featu
 ## Verification
 
 The six contractor tests passed headlessly, and all 19 pre-commit checks passed. Mutation sampled 15 of 41 eligible faults in lines 1–83 of the new signature. The contractor suite killed 12 and three survived, for **12/(12+3) = 80%**, with zero timeouts or invalid mutants. The survivors changed the initial values of `_driving` and `ShiftGait.shifting`, and changed the arrival comparison from `>` to `>=` at exactly 0.5 m. [Mutation results](mutate.json)
+
+## Take
+
+Window: seed 4, wave 5, contractor 55 (the seed 3 window had 10 other foes within 14 m; this one has 3). The wave opens at tick 5304 with `--foe-sig=contractor` (5131 with `--foe-sig=none`); the track has the contractor fire, then flank for 8.4 m over ticks 6084 to 6294, which is 13 to 16.5 s into the clip. Command: `node tools/gauntlet/play_takes.mjs --seed=4 --wave=5 --seconds=24 --ppm=32 --lead=0 --follow=contractor --left=flags:--foe-sig=none --right=flags:--foe-sig=contractor --name=sig_shift_contractor` (masters `n33/foes/sig_shift_contractor_{left,right,side}.mp4`; summary `evidence/n31/foes/takes/sig_shift_contractor.json`). A first 20 s take ended before the second burst, so the one allowed retry ran 24 s.
+
+ffprobe, all three mp4: 1920x1080, 60/1 fps, 24.000 s, 1440 frames.
+
+Frames read (right side, 8, 13.2 to 21.6 s every 1.2 s, [contact sheet](take_frames.jpg)): 13.2 s the contractor, white helmet, fires a burst at Rivet from the top of the crosswalk (tracer streak); 14.4 s it is still at that spot; 15.6 s it has crossed about 6 m south and is not firing; 16.8 s it stands at the new spot; 18.0 s bright tracers leave it from the new spot; 19.2, 20.4 and 21.6 s it stays there and keeps fighting. The camera follows the contractor, so Rivet is mostly at the frame edge and the move reads through the scrolling street.
+
+Right against left: with the contractor signature a player sees a contractor fire, run across to a new angle without firing, and fire again from there, while the left (`--foe-sig=none`) side's contractor stays planted; the left run diverges from the right after the wave opens, so it is not a matched replay.
