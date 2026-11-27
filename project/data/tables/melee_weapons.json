@@ -315,7 +315,7 @@
         "chain_hops": 0,
         "cone_dot": -0.2,
         "damage": 3,
-        "doc": "Wind the blade across the body, sweep across Rivet's front and hold the far shoulder before lowering. The six active ticks retain the deflect.",
+        "doc": "Wind the blade across the body, sweep across Rivet's front and hold the far shoulder before lowering. The six active ticks retain the deflect. sweep_arc_wide_deg (read only with --plasma-wide) is the drawn crescent: MeleeSwing.angle of the sweep style over the cut, +-acos(cone_dot -0.2) = +-101.5 deg, rounded to +-101.",
         "id": "plasma_sword_sweep",
         "knockback_m": 0.5,
         "lunge_m": 0,
@@ -325,6 +325,10 @@
         "sweep_arc_deg": [
           -48,
           41
+        ],
+        "sweep_arc_wide_deg": [
+          -101,
+          101
         ],
         "sweep_reach_m": 2.2,
         "windup_ticks": 8

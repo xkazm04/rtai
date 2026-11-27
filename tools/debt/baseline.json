@@ -248,7 +248,8 @@
         "2026-11-26: n31 ghost 24b: the Kerf measure logs why a relock found nobody (dev only) (dev_loc 41423 -> 41447)",
         "2026-11-26: ghost_n31_refusal probe for n31 ghost (dev_loc 41447 -> 41526)",
         "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (dev_loc 45851 -> 45864)",
-        "2026-11-27: dev/melee_n32 round probe for n32 melee item 1 (dev_loc 45864 -> 45995)"
+        "2026-11-27: dev/melee_n32 round probe for n32 melee item 1 (dev_loc 45864 -> 45995)",
+        "2026-11-27: --plasma-wide for n32 melee; plasma_group probe for n32 melee (dev_loc 45995 -> 46158)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -273,7 +274,7 @@
         "project/dev/held": 103,
         "project/dev/human_react": 412,
         "project/dev/melee_n31": 1869,
-        "project/dev/melee_n32": 131,
+        "project/dev/melee_n32": 294,
         "project/dev/moves": 1041,
         "project/dev/noir": 1216,
         "project/dev/perf": 160,
@@ -295,7 +296,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 45995
+      "total": 46158
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -320,7 +321,8 @@
         "2026-11-26: foes_n31 dev helpers (stalk track, b5 yard rounds) (direct_cmdline_reads 168 -> 169)",
         "2026-11-25: --melee-sweep for n31 melee (direct_cmdline_reads 168 -> 169)",
         "2026-11-25: --melee-sweep for n31 melee: the flag read moves to MeleeHit (leaf class, MeleeTable load cycle) (direct_cmdline_reads 169 -> 169)",
-        "2026-11-26: ghost_n31_refusal probe for n31 ghost (direct_cmdline_reads 168 -> 169)"
+        "2026-11-26: ghost_n31_refusal probe for n31 ghost (direct_cmdline_reads 168 -> 169)",
+        "2026-11-27: --plasma-wide for n32 melee; plasma_group probe for n32 melee (direct_cmdline_reads 172 -> 173)"
       ],
       "files": {
         "project/core/render/view_mode.gd": 1,
@@ -441,6 +443,7 @@
         "project/features/characters/rig_input.gd": 1,
         "project/features/characters/rig_off_claw.gd": 1,
         "project/features/characters/rig_throw.gd": 2,
+        "project/features/characters/rivet_swipe.gd": 1,
         "project/features/combat/hit_feel/hit_feel.gd": 2,
         "project/features/combat/kills/kill_hole_fx.gd": 1,
         "project/features/combat/react/react_link.gd": 1,
@@ -478,7 +481,7 @@
         "project/tests/run_scenarios.gd": 1,
         "project/tests/unit/test_launch_args.gd": 1
       },
-      "total": 172
+      "total": 173
     },
     "files_near_cap": {
       "accepted": [
@@ -598,7 +601,8 @@
         "2026-11-25: --kill-feed for n31 melee (files_past_soft_cap 70 -> 70)",
         "2026-11-26: n31 merge: launch_args KNOWN_FLAGS of foes (--foe-moves, --foe-fire) and melee (--melee-sweep, --kill-feed) combine (files_past_soft_cap 73 -> 73)",
         "2026-11-25: n31 ghost measure dev tool (files_past_soft_cap 69 -> 70)",
-        "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (files_past_soft_cap 74 -> 75)"
+        "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (files_past_soft_cap 74 -> 75)",
+        "2026-11-27: --plasma-wide for n32 melee; plasma_group probe for n32 melee (files_past_soft_cap 75 -> 75)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -607,7 +611,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 232,
+        "project/boot/launch_args.gd": 233,
         "project/boot/prologue/prologue_command_view.gd": 255,
         "project/boot/quest1_game.gd": 273,
         "project/dev/arena/arena_game.gd": 299,

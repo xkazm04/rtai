@@ -16,6 +16,9 @@ const THICK: float = 0.1
 const EDGE_PX: float = 2.0
 const CREAM: Color = Color(0.98, 0.95, 0.84, 1.0)
 const MIN_SPAN: float = 0.1
+## n32 melee 02b (--plasma-wide): the plasma blade's own amber (its strike cell's glow), fuller.
+const PLASMA_AMBER: Color = Color(1.0, 0.8, 0.22, 1.0)
+const PLASMA_THICK: float = 0.18
 
 var _rigs: CharacterRigs = null
 var _pilot: StagePilot = null
@@ -24,6 +27,7 @@ var _angles: PackedFloat32Array = PackedFloat32Array()
 var _after: int = 0
 var _root: Vector2 = Vector2.ZERO
 var _r: float = 0.0
+var _plasma: bool = false
 
 
 static func make(rigs: CharacterRigs, pilot: StagePilot, rivet_id: int) -> RivetSwipeView:
@@ -44,6 +48,9 @@ func _process(_frame: float) -> void:
 		return
 	var o: int = RivetFrames.oct_of(rig)
 	var on: bool = RivetSwipe.needs_arc(rig, o)
+	if on:
+		var w: StringName = RivetFrames.weapon_of(rig)
+		_plasma = RivetSwipe.plasma_wide and w == RivetSwipe.PLASMA
 	on = on and MeleeSwing.cutting(rig.clips.strike_t, rig.clips.strike_ph)
 	z_index = rig.plan.head_z - 1 - _z_over_rigs() if o >= 5 else 0
 	_root = to_local(rig.global_position + ShotLift.up_m() * SimConst.PX_PER_M)
@@ -74,6 +81,7 @@ func _draw() -> void:
 	var fade: float = clampf(1.6 - float(_after) / float(LINGER + 1) * 1.6, 0.0, 1.0)
 	var outer: PackedVector2Array = PackedVector2Array()
 	var inner: PackedVector2Array = PackedVector2Array()
+	var thick: float = PLASMA_THICK if _plasma else THICK
 	for s: int in STEPS + 1:
 		var t: float = float(s) / STEPS
 		var a: float = lerpf(a0, a1, t)
@@ -81,12 +89,13 @@ func _draw() -> void:
 		@warning_ignore("return_value_discarded")
 		outer.append(_root + Vector2.from_angle(a) * _r * (1.0 + 0.04 * taper))
 		@warning_ignore("return_value_discarded")
-		inner.append(_root + Vector2.from_angle(a) * _r * (1.0 - THICK * taper))
+		inner.append(_root + Vector2.from_angle(a) * _r * (1.0 - thick * taper))
 	var band: PackedVector2Array = outer.duplicate()
 	inner.reverse()
 	band.append_array(inner)
 	if not Geometry2D.triangulate_polygon(band).is_empty():
-		draw_colored_polygon(band, Color(CREAM, CREAM.a * fade))
+		var fill: Color = PLASMA_AMBER if _plasma else CREAM
+		draw_colored_polygon(band, Color(fill, fill.a * fade))
 	draw_polyline(outer, Color(Ink.INK, fade), EDGE_PX, true)
 
 

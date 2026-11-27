@@ -54,5 +54,7 @@ func adopt_sweep(t: DataTable, row: Dictionary) -> void:
 		lunge_ticks = mini(t.integer(row, "sweep_lunge_ticks"), maxi(windup - 1, 0))
 	if row.has("sweep_arc_deg"):
 		sweep_arc = t.vec(row, "sweep_arc_deg") * (PI / 180.0)
+	if RivetSwipe.plasma_wide and row.has("sweep_arc_wide_deg"):
+		sweep_arc = t.vec(row, "sweep_arc_wide_deg") * (PI / 180.0)
 	if row.has("sweep_recovery_ticks"):
 		recovery = t.integer(row, "sweep_recovery_ticks")
