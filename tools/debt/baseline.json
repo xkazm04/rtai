@@ -271,7 +271,8 @@
         "2026-11-27: n33 fight 04a move probe (dev_loc 49044 -> 49615)",
         "2026-11-27: n33 03i: the hit flash probe (dev/fight_n33/flash) measures the struck figure's luma on hit ticks (dev_loc 48911 -> 49144)",
         "2026-11-27: n33 03i: flash probe safe cast (+1 line) (dev_loc 49144 -> 49145)",
-        "2026-11-27: n33 fight merge 03i: flash probe + 04a move probe dev code (dev_loc 49615 -> 49849)"
+        "2026-11-27: n33 fight merge 03i: flash probe + 04a move probe dev code (dev_loc 49615 -> 49849)",
+        "2026-11-27: n33 fight 05b: keep the pivot-centred plasma trail in its existing renderer and add the two-scale pixel probe and tracked gauntlet take requested for this comparison. (dev_loc 49849 -> 50008)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -283,7 +284,7 @@
         "project/dev/cast": 4195,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/fight_n33": 2032,
+        "project/dev/fight_n33": 2191,
         "project/dev/foes_n31": 1234,
         "project/dev/foes_n32": 217,
         "project/dev/frames": 1087,
@@ -322,7 +323,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 49849
+      "total": 50008
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -638,7 +639,8 @@
         "2026-11-27: n32 ghost 03: Dent side shove re-pin in test_ghost_deploy_attacks (+1 line) (files_past_soft_cap 75 -> 75)",
         "2026-11-27: n33 fight dev probes (last_kill, react matrix) (files_past_soft_cap 76 -> 76)",
         "2026-11-27: --hit-shove for n33 fight (files_past_soft_cap 76 -> 76)",
-        "2026-11-27: n33 fight 01d hold by death (files_past_soft_cap 76 -> 76)"
+        "2026-11-27: n33 fight 01d hold by death (files_past_soft_cap 76 -> 76)",
+        "2026-11-27: n33 fight 05b: keep the pivot-centred plasma trail in its existing renderer and add the two-scale pixel probe and tracked gauntlet take requested for this comparison. (files_past_soft_cap 76 -> 77)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -701,6 +703,7 @@
         "project/features/fx/combat_blood.gd": 297,
         "project/features/fx/corpse_stains.gd": 245,
         "project/features/fx/noir/blood_fx.gd": 269,
+        "project/features/player/melee_smear_view.gd": 237,
         "project/features/player/player_melee.gd": 207,
         "project/features/player/rivet_held_view.gd": 282,
         "project/features/quest/quest_objective.gd": 206,
@@ -718,7 +721,7 @@
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 76
+      "total": 77
     },
     "lane_named_dev_dirs": {
       "accepted": [

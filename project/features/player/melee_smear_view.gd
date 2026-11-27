@@ -17,7 +17,7 @@ const CORE_IN: float = 0.45
 const CORE_OUT: float = 0.92
 const STEEL: Color = Color(0.93, 0.91, 0.86, 0.55)
 const HOT: Color = Color(1.0, 0.96, 0.78, 0.7)
-const PLASMA_AMBER: Color = Color(1.0, 0.8, 0.22, 0.8)
+const PLASMA_AMBER: Color = Color(1.0, 0.8, 0.22, 0.65)
 ## d8-weapons: under a tilt (`bold`) the cut is drawn as a crescent (_crescent), not a grey wedge.
 const BOLD_IN: float = 0.6
 const BOLD_OUT: float = 1.04
@@ -26,15 +26,10 @@ const BOLD_RIM_A: float = 0.95
 const BOLD_EDGE_PX: float = 3.0
 const BOLD_CORE_K: float = 1.5
 const SPARK: Color = Color(0.9, 0.93, 1.0, 0.6)
-## n32 02h (plasma(): --plasma-wide plasma_sword): the whole cut <= PLASMA_MAX_SPAN out to the tip,
-## inner edge PLASMA_IN.x (newest) to .y (trailing), alpha to PLASMA_TAIL_A; LINGER, then WIPE.
-const PLASMA_KEEP: int = 40
-const PLASMA_MAX_SPAN: float = deg_to_rad(210.0)
-const PLASMA_LINGER: int = 8
-const PLASMA_WIPE: int = 4
-const PLASMA_IN: Vector2 = Vector2(0.35, 0.7)
-const PLASMA_OUT: float = 1.0
-const PLASMA_TAIL_A: float = 0.45
+## The wide cut travels across the hit sector. Only its last MAX_SPAN is on screen at once.
+const PLASMA_LINGER: int = 3
+const PLASMA_IN: Vector2 = Vector2(0.82, 0.94)
+const PLASMA_TAIL_A: float = 0.1
 const TRAIL: Dictionary[StringName, int] = {&"drive": 2, &"crack": 3, &"sweep": 6}
 
 var tint: Color = STEEL
@@ -44,29 +39,60 @@ var _len: float = 0.0
 var _angles: PackedFloat32Array = PackedFloat32Array()
 var _after: int = 0
 var _n7: int = -1
+var _plasma_cut: bool = false
+var _held_view: RivetHeldView
+
+
+func _ready() -> void:
+	_held_view = get_parent() as RivetHeldView
 
 
 ## This frame's blade: `grip`, `rot` (global, +x along the blade), `len_px`; `on` while cutting.
 func feed(grip: Vector2, rot: float, len_px: float, on: bool) -> void:
-	_grip = to_local(grip)
 	_len = len_px
 	bold = ShotLift.up_m() != Vector2.ZERO
-	var p: bool = plasma()
+	if plasma():
+		_feed_plasma(rot - global_rotation, on)
+		_grip = to_local(grip)
+		queue_redraw()
+		return
+	_grip = to_local(grip)
+	_plasma_cut = false
 	if on:
-		if p and _after > 0:
-			_angles.clear()  # a new plasma cut starts its own fan
 		_after = 0
 		@warning_ignore("return_value_discarded")
 		_angles.append(rot - global_rotation)
-		while _angles.size() > (PLASMA_KEEP if p else KEEP):
+		while _angles.size() > KEEP:
 			_angles.remove_at(0)
 	elif not _angles.is_empty():
 		_after += 1
-		if p and _after > PLASMA_LINGER + PLASMA_WIPE:
-			_angles.clear()
-		elif not p and _after > LINGER:
+		if _after > LINGER:
 			_angles.remove_at(0)
 	queue_redraw()
+
+
+func _feed_plasma(rot: float, on: bool) -> void:
+	var first: bool = on and not _plasma_cut
+	_plasma_cut = on
+	if first:
+		_angles.clear()
+	if _held_view != null and _held_view.rigs != null:
+		var rig: CutRig = _held_view.rigs.rig_for(_held_view.rivet_id)
+		if rig != null:
+			global_position = rig.global_position
+			if first:
+				# The first sampled pose can already be a tick into the cut.
+				var start: float = rig.face_to + _held_view._sweep_arc - global_rotation
+				@warning_ignore("return_value_discarded")
+				_angles.append(start)
+	if on and (_angles.is_empty() or absf(angle_difference(_angles[-1], rot)) > 0.001):
+		@warning_ignore("return_value_discarded")
+		_angles.append(rot)
+		_after = 0
+	elif not _angles.is_empty():
+		_after += 1
+		if _after >= PLASMA_LINGER:
+			_angles.clear()
 
 
 ## Angles in the fan now (0 = nothing drawn).
@@ -87,8 +113,7 @@ func plasma() -> bool:
 ## The fan's alpha share: 1 while cutting, fading through the linger and the wipe.
 func fade() -> float:
 	if plasma():
-		var hold: float = 1.0 - 0.3 * minf(float(_after), PLASMA_LINGER) / PLASMA_LINGER
-		return hold * clampf(1.0 - float(_after - PLASMA_LINGER) / PLASMA_WIPE, 0.0, 1.0)
+		return clampf(1.0 - float(_after) / PLASMA_LINGER, 0.0, 1.0)
 	return clampf(1.0 - float(_after) / float(LINGER + KEEP + 1), 0.0, 1.0)
 
 
@@ -109,6 +134,7 @@ func ink_share() -> float:
 func clear() -> void:
 	_angles.clear()
 	_after = 0
+	_plasma_cut = false
 	queue_redraw()
 
 
@@ -116,14 +142,13 @@ func clear() -> void:
 func fan() -> PackedFloat32Array:
 	if _n7 < 0:
 		_n7 = 1 if ArenaArgs.parse().text("--melee-smear") == "n7" else 0
-	if _n7 == 1 or _angles.size() < 2:
+	if (_n7 == 1 and not plasma()) or _angles.size() < 2:
 		return _angles
 	var out: PackedFloat32Array = PackedFloat32Array([_angles[-1]])
 	var span: float = 0.0
-	var cap: float = PLASMA_MAX_SPAN if plasma() else MAX_SPAN
 	for i: int in range(_angles.size() - 2, -1, -1):
 		var d: float = angle_difference(_angles[i + 1], _angles[i])
-		var room: float = cap - span
+		var room: float = MAX_SPAN - span
 		if absf(d) >= room:
 			@warning_ignore("return_value_discarded")
 			out.insert(0, out[0] + signf(d) * room)
@@ -169,16 +194,28 @@ func _crescent(a0: float, a1: float, a: float) -> void:
 	draw_polyline(core.slice(0, core.size() / 2), rim, BOLD_EDGE_PX, true)
 
 
-## n32 02h: one band per step, inner edge and alpha by its age (0 newest, 1 trailing), HOT rim.
+## Continuous taper along the outer arc. The ink sits inside the band's silhouette.
 func _plasma_fan(fan_a: PackedFloat32Array) -> void:
 	var span: float = maxf(absf(fan_a[-1] - fan_a[0]), 0.0001)
 	for i: int in range(1, fan_a.size()):
-		var age: float = absf(fan_a[-1] - fan_a[i - 1]) / span
-		var u0: float = lerpf(PLASMA_IN.x, PLASMA_IN.y, age)
-		var a: float = PLASMA_AMBER.a * lerpf(1.0, PLASMA_TAIL_A, age) * fade()
-		_fill(_band(fan_a[i - 1], fan_a[i], u0, PLASMA_OUT), Color(PLASMA_AMBER, a))
-	var lead: PackedVector2Array = _band(fan_a[-2], fan_a[-1], PLASMA_IN.x, PLASMA_OUT)
-	draw_polyline(lead.slice(0, lead.size() / 2), Color(HOT, HOT.a * fade()), BOLD_EDGE_PX, true)
+		var n: int = _steps(fan_a[i - 1], fan_a[i])
+		for j: int in n:
+			var a0: float = lerpf(fan_a[i - 1], fan_a[i], float(j) / n)
+			var a1: float = lerpf(fan_a[i - 1], fan_a[i], float(j + 1) / n)
+			var age: float = absf(fan_a[-1] - (a0 + a1) * 0.5) / span
+			var strength: float = lerpf(1.0, PLASMA_TAIL_A, age) * fade()
+			var band: PackedVector2Array = _plasma_band(a0, a1, age)
+			draw_colored_polygon(band, Color(PLASMA_AMBER, PLASMA_AMBER.a * strength))
+			draw_line(band[0], band[1], Color(Ink.INK, BOLD_RIM_A * strength), EDGE_PX, true)
+
+
+## The outer radius clears the actor. Thickness is a share of the drawn blade length.
+func _plasma_band(a0: float, a1: float, age: float) -> PackedVector2Array:
+	var r: float = _len * 1.35
+	var inner: float = r - _len * (1.0 - lerpf(PLASMA_IN.x, PLASMA_IN.y, age))
+	var start: Vector2 = Vector2.from_angle(a0)
+	var end: Vector2 = Vector2.from_angle(a1)
+	return PackedVector2Array([start * r, end * r, end * inner, start * inner])
 
 
 ## A near-zero-width band fails to triangulate (an engine error a frame): skipped, it draws nothing.
