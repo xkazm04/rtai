@@ -11,6 +11,9 @@ var suppressor_id: int = -1
 var flank: Vector2 = Vector2.INF
 var role_tick: int = NEVER
 var round_due: bool = false
+## The higher ID keeps the lower ID's leg available even if that partner drops out.
+var lead: FoeSigPairGait
+var _runner: WeakRef
 var _gap: int = 0
 var _armed: bool = false
 var _shared_gap: int = -1
@@ -26,6 +29,16 @@ func _init(previous: FoeGait, other_id: int, index: int) -> void:
 	panic = previous.panic
 
 
+static func link(a: EnemyAgent, b: EnemyAgent, index: int) -> void:
+	var first: EnemyAgent = a if a.id < b.id else b
+	var second: EnemyAgent = b if a.id < b.id else a
+	var primary := FoeSigPairGait.new(first.gait, second.id, index)
+	var partner := FoeSigPairGait.new(second.gait, first.id, index)
+	partner.lead = primary
+	first.gait = primary
+	second.gait = partner
+
+
 func take_role(tick: int, holds: bool) -> void:
 	role_tick = tick
 	var role: Mode = Mode.FIGHT if holds else Mode.TRAVEL
@@ -37,7 +50,15 @@ func take_role(tick: int, holds: bool) -> void:
 
 func update(tick: int, want: Mode, now: bool, min_ticks: int, settle_ticks: int) -> void:
 	if role_tick != tick:
+		clear_run()
 		super.update(tick, want, now, min_ticks, settle_ticks)
+
+
+func speed_cap(arch: EnemyRoster.Archetype) -> float:
+	var mind: SquadMind = _mind_ref.get_ref() if _mind_ref != null else null
+	if mode == Mode.TRAVEL and not panic and mind != null:
+		return arch.speed_mps * mind.agent.run_k
+	return super.speed_cap(arch)
 
 
 func watch(mind: SquadMind) -> void:
@@ -69,7 +90,22 @@ func observe_trigger(e: EnemyAgent, pit: EnemyPit) -> void:
 	round_due = _armed and _gap == 0
 
 
+func start_run(e: EnemyAgent, tick: int) -> void:
+	_runner = weakref(e)
+	e.run_k = e.arch.sig.run_k
+	run_tick = tick
+	swap_tick = tick + e.arch.sig.swap_ticks
+
+
 func clear_run() -> void:
+	if lead != null:
+		lead.clear_run()
+		return
+	if _runner != null:
+		var e: EnemyAgent = _runner.get_ref()
+		if e != null:
+			e.run_k = 1.0
+		_runner = null
 	run_tick = NEVER
 	flank = Vector2.INF
 

@@ -304,6 +304,12 @@
                 "minimum": 0,
                 "type": "number"
               },
+              "run_k": {
+                "default": 1,
+                "description": "Pair mover's speed as a multiple of the archetype walk top.",
+                "minimum": 1,
+                "type": "number"
+              },
               "side_step_m": {
                 "maximum": 6,
                 "minimum": 0,

@@ -106,6 +106,7 @@
       "shield_front_mult": 1,
       "signature": {
         "kind": "pair",
+        "run_k": 1.6,
         "swap_s": 2.5
       },
       "speed_mps": 3.4,

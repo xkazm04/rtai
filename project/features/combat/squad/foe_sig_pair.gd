@@ -29,7 +29,7 @@ func velocity(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	mind.strafing = false
 	mind.motion = EnemyAgent.State.ENGAGE if holds else EnemyAgent.State.FLANK
 	e.state = mind.motion
-	if holds or not _running(other, pair, pit.tick):
+	if holds or not _running(other, e, pair, pit.tick):
 		if _pit_ref == null:
 			_pit_ref = weakref(pit)
 		_held_tick = pit.tick
@@ -93,8 +93,7 @@ static func _partner(e: EnemyAgent, pit: EnemyPit) -> EnemyAgent:
 			var orphan: bool = e.gait is FoeSigPairGait or member.gait is FoeSigPairGait
 			if not orphan or e.pos.distance_to(member.pos) <= e.arch.preferred_m:
 				var index: int = rank / 2
-				e.gait = FoeSigPairGait.new(e.gait, member.id, index)
-				member.gait = FoeSigPairGait.new(member.gait, e.id, index)
+				FoeSigPairGait.link(e, member, index)
 				return member
 		rank += 1
 	return null
@@ -108,6 +107,7 @@ static func _linked(e: EnemyAgent, pit: EnemyPit) -> EnemyAgent:
 				var other: FoeSigPairGait = member.gait as FoeSigPairGait
 				if other != null and other.partner_id == e.id:
 					return member
+		gait.clear_run()
 	return null
 
 
@@ -118,18 +118,23 @@ static func _decide(
 	if pair.suppressor_id < 0:
 		var slot: int = pit.tick / first.arch.sig.swap_ticks
 		pair.suppressor_id = first.id if (slot + pair.pair_index) % 2 == 0 else second.id
-	var holder: EnemyAgent = _holder_for(first, second, pair)
+	var holder: EnemyAgent = first if pair.suppressor_id == first.id else second
 	var mover: EnemyAgent = second if holder == first else first
 	(first.gait as FoeSigPairGait).observe_trigger(first, pit)
 	(second.gait as FoeSigPairGait).observe_trigger(second, pit)
+	for member: EnemyAgent in [holder, mover]:
+		if member.pos.distance_to(pit.rivet_pos) < member.arch.danger_m:
+			pair.clear_run()
+			return
 	var underway: bool = pair.run_tick != FoeGait.NEVER
 	var can_hold: bool = _can_cover(holder, pit, map)
 	var handoff: bool = not can_hold or (underway and _finished_leg(mover, pair, pit))
 	if handoff and _can_cover(mover, pit, map):
 		pair.change_holder(mover.id)
-		mover = holder
-		holder = _holder_for(first, second, pair)
-	elif not can_hold:
+		var previous: EnemyAgent = holder
+		holder = mover
+		mover = previous
+	elif handoff or (mover.gait as FoeSigPairGait).unavailable(pit.tick):
 		pair.clear_run()
 		return
 	if pair.run_tick == FoeGait.NEVER:
@@ -140,11 +145,9 @@ static func _decide(
 		mover.token = false
 
 
-static func _holder_for(first: EnemyAgent, second: EnemyAgent, pair: FoeSigPairGait) -> EnemyAgent:
-	return first if pair.suppressor_id == first.id else second
-
-
-static func _running(holder: EnemyAgent, pair: FoeSigPairGait, tick: int) -> bool:
+static func _running(
+	holder: EnemyAgent, mover: EnemyAgent, pair: FoeSigPairGait, tick: int
+) -> bool:
 	if pair.run_tick == FoeGait.NEVER:
 		var gun: FoeSigPairGait = holder.gait as FoeSigPairGait
 		# A lower-ID holder already stepped. A higher-ID holder steps just after the mover.
@@ -152,8 +155,7 @@ static func _running(holder: EnemyAgent, pair: FoeSigPairGait, tick: int) -> boo
 		if holder.id > gun.partner_id:
 			released = holder.token and gun.round_due
 		if released:
-			pair.run_tick = tick
-			pair.swap_tick = tick + holder.arch.sig.swap_ticks
+			pair.start_run(mover, tick)
 	return pair.run_tick != FoeGait.NEVER
 
 

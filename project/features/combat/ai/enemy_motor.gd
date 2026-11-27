@@ -23,7 +23,7 @@ static func steer(
 		e.vel = Vector2.ZERO
 		turn_toward(e, look_at - e.pos)
 		return
-	var top: float = arch.speed_mps * (1.6 if e.state == EnemyAgent.State.PANIC else 1.0)
+	var top: float = arch.speed_mps * (1.6 if e.state == EnemyAgent.State.PANIC else e.run_k)
 	want = want.limit_length(minf(top, cap))
 	e.vel = e.vel.move_toward(want, arch.accel_mps2 * SimClock.TICK_DT)
 	if cap < top:
