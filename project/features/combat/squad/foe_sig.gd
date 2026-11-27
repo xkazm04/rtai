@@ -14,6 +14,10 @@ static func on(roster: EnemyRoster, id: StringName) -> bool:
 	return mode == "all" or mode.split("+", false).has(String(id))
 
 
+static func front_plate(squad: ArenaSquad, arch: EnemyRoster.Archetype) -> bool:
+	return arch.sig != null and arch.sig.kind == &"wall" and on(squad.pit.roster, arch.id)
+
+
 static func make(arch: EnemyRoster.Archetype, fighter: Fighter = null) -> FoeSig:
 	if arch.sig != null and arch.sig.kind == &"pair":
 		return FoeSigPair.new()

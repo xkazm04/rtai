@@ -50,7 +50,7 @@ static func k(
 	if squad == null or h.archetype == &"" or kind == &"blown" or hit_dir.is_zero_approx():
 		return 1.0
 	var arch: EnemyRoster.Archetype = squad.pit.roster.archetype(h.archetype)
-	if arch == null or not arch.explicit_spawn:
+	if arch == null or not (arch.explicit_spawn or FoeSig.front_plate(squad, arch)):
 		return 1.0
 	if OhmShortCircuit.held(squad, h) and squad.shield_cover.carriers.has(h):
 		return 1.0

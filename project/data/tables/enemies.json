@@ -64,6 +64,10 @@
       "production_weapon": "assault-rifle",
       "reaction_s": 0.35,
       "shield_front_mult": 0.2,
+      "signature": {
+        "kind": "wall",
+        "wall_gap_m": 1.1
+      },
       "speed_mps": 2.8,
       "stagger_s": 0.3,
       "strafe_mps": 1.2,

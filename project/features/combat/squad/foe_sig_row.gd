@@ -3,6 +3,7 @@ extends RefCounted
 
 var kind: StringName
 var swap_ticks: int
+var wall_gap_m: float
 var peek_out_m: float
 var hide_ticks: int
 var plant_ticks: int
@@ -17,6 +18,8 @@ var burst_damage_scale: float
 static func from_row(t: DataTable, row: Dictionary) -> FoeSigRow:
 	var sig: FoeSigRow = FoeSigRow.new()
 	sig.kind = StringName(t.text(row, "kind"))
+	if sig.kind == &"wall":
+		sig.wall_gap_m = t.num(row, "wall_gap_m")
 	if sig.kind == &"pair":
 		sig.swap_ticks = CombatTuning.ticks(t.num(row, "swap_s"))
 	if sig.kind == &"peek":

@@ -190,6 +190,20 @@
                 "if": {
                   "properties": {
                     "kind": {
+                      "const": "wall"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "wall_gap_m"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
                       "const": "pair"
                     }
                   }
@@ -297,6 +311,11 @@
               "swap_s": {
                 "maximum": 10,
                 "minimum": 0.5,
+                "type": "number"
+              },
+              "wall_gap_m": {
+                "maximum": 3,
+                "minimum": 0.6,
                 "type": "number"
               }
             },
