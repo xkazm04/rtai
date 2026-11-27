@@ -16,6 +16,7 @@ func after_each() -> void:
 	RivetThrust._hits.clear()
 	RivetThrust.enabled = true
 	RivetThrust.recover = true
+	RivetThrust.staged = true
 
 
 func _rig(tick_in: int, ph_ticks: Vector3) -> CutRig:
@@ -42,6 +43,7 @@ func test_it_spans_the_lunge_and_the_contact() -> void:
 
 
 func test_path_swaps_only_the_equipped_strip_and_off_keeps_it() -> void:
+	RivetThrust.staged = false  # n33 04b: the lunge-long thrust (staged: test_rivet_thrust_stages)
 	var eq: String = RivetStrips.DIR + "p70/rivet_eq_katana.png"
 	var rig: CutRig = _rig(4, Vector3(7, 5, 22))
 	var o: int = RivetFrames.oct_of(rig)

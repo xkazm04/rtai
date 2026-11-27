@@ -51,6 +51,9 @@ static func placed(rig: CutRig, card: Sprite2D, s: float, h_px: float) -> bool:
 	if RivetThrust.shows(card):  # n17: the lunge's drawn thrust
 		RivetThrust.place(rig, card, s, h_px)
 		return true
+	if RivetThrust.settles(rig, card):  # n33 04b: the lunge's settle, the REST cell
+		RivetThrust.settle(rig, card, s, h_px)
+		return true
 	if not shows(card):
 		return false
 	card.hframes = COLS
