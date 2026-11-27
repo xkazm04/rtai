@@ -111,18 +111,24 @@ func test_settling_gun_waits_and_finishes_its_step_before_rearming() -> void:
 	assert_almost_eq(gunner.pos.distance_to(planted_at), e.arch.sig.side_step_m, 0.0001)
 
 
-func test_blind_gunner_drops_armed_rounds_and_resumes_squad_movement() -> void:
+func test_blind_gunner_drops_rounds_and_holds_the_last_line_for_one_tell() -> void:
 	assert_null(_step())
+	var last_line: Vector2 = squad.pit.rivet_pos
 	squad.set_route_map(
 		GuardRouteMap.new(Rect2(-30, -30, 60, 60), [Rect2(-1, 4, 2, 2)], null, 0.45)
 	)
-	assert_null(_step())
-	assert_false(mind.agent.sees)
-	assert_eq(gunner.tell_left, 0)
-	assert_eq(gunner.burst_left, 0)
-	assert_ne(mind.agent.state, EnemyAgent.State.WINDUP)
+	squad.pit.rivet_pos += Vector2.RIGHT
+	for tick: int in mind.agent.arch.sig.plant_ticks:
+		assert_null(_step())
+		assert_false(mind.agent.sees)
+		assert_eq(gunner.pos, Vector2.ZERO)
+		assert_eq(mind.agent.state, EnemyAgent.State.RECOVER)
+		assert_eq(gunner.tell_left, 0)
+		assert_eq(gunner.burst_left, 0)
 	assert_eq(mind.sig.turn_cap(mind), -1.0)
-	assert_true(mind.route_pending or mind.destination().is_finite())
+	assert_almost_eq(gunner.facing.angle_to(last_line), 0.0, 0.0001)
+	assert_null(_step())
+	assert_ne(gunner.pos, Vector2.ZERO)
 
 
 func test_token_range_and_danger_gate_the_plant() -> void:

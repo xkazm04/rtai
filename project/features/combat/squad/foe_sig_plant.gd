@@ -7,6 +7,7 @@ var _can_arm: bool = false
 var _side: float = 1.0
 var _side_dir: Vector2 = Vector2.ZERO
 var _side_left: float = 0.0
+var _hold_until: int = -1
 
 
 ## In a clear firing lane the gunner waits for a token and settles its gait on the spot.
@@ -18,6 +19,9 @@ func engages(mind: SquadMind, h: Fighter, squad: ArenaSquad) -> bool:
 	var can_reach: bool = distance <= e.arch.attack_m
 	var recovering: bool = e.shot_tick >= 0 and (h.cooldown > 0 or _side_left > 0.0)
 	var in_lane: bool = e.sees and distance >= e.arch.danger_m and (can_reach or recovering)
+	if e.sees:
+		e.last_seen = pit.rivet_pos
+		_hold_until = pit.tick + e.arch.sig.plant_ticks if in_lane else -1
 	if in_lane and squad.gaits.uses(e):
 		e.gait.update(
 			pit.tick,
@@ -33,7 +37,7 @@ func engages(mind: SquadMind, h: Fighter, squad: ArenaSquad) -> bool:
 		h.burst_left = 0
 	if not in_lane:
 		_side_left = 0.0
-	return in_lane
+	return in_lane or (not e.sees and pit.tick <= _hold_until)
 
 
 ## The normal ranged trigger must also stay closed on ticks when the squad does the walking.
@@ -107,6 +111,6 @@ func _recover(e: EnemyAgent, h: Fighter, pit: EnemyPit, map: GuardRouteMap) -> v
 		distance = 0.0
 	EnemyMotor.dash(e, _side_dir * distance * SimClock.TICK_RATE, pit)
 	_side_left = maxf(0.0, _side_left - distance)
-	EnemyMotor.turn_toward(e, pit.rivet_pos - e.pos)
+	EnemyMotor.turn_toward(e, e.last_seen - e.pos)
 	h.pos = e.pos
 	h.facing = e.facing
