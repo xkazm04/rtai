@@ -262,7 +262,9 @@
         "2026-11-27: ghost_cost_take probe for n32 ghost (dev_loc 46745 -> 46774)",
         "2026-11-27: foes n33 kind probe (dev_loc 47765 -> 48316)",
         "2026-11-27: n33 foes tell_stills probe (dev_loc 48316 -> 48604)",
-        "2026-11-27: n33 foes cop S/N film (dev_loc 48604 -> 48612)"
+        "2026-11-27: n33 foes cop S/N film (dev_loc 48604 -> 48612)",
+        "2026-11-27: cast_sn_film for n33 foes (dev_loc 48612 -> 48631)",
+        "2026-11-27: cast_sn_film for n33 foes (dev_loc 48631 -> 48632)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -271,7 +273,7 @@
         "project/dev/bench": 2269,
         "project/dev/bosses": 55,
         "project/dev/bots": 692,
-        "project/dev/cast": 4203,
+        "project/dev/cast": 4223,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
         "project/dev/foes_n31": 1234,
@@ -313,7 +315,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 48612
+      "total": 48632
     },
     "direct_cmdline_reads": {
       "accepted": [

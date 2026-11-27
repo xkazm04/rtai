@@ -1,41 +1,53 @@
-# n33 foes item 3 (b20a): the patrol cop's S/N walk on delivered frames
+# n33 foes item 3 (b20a2, PARTIAL): the patrol cop's S/N walk, re-filmed with the cop in frame
 
-Scripted film `project/dev/cast/cast_foot_film.tscn` (commit `1622f9bee`: `GTAI_CAST_DIR=down|up`, sole dots for any column
-via the soles key `<pitch>c<col>`). patrol_cop, 3.2 m/s (`enemies.json` speed_mps), 480 ticks (8.4 s on the movie), tilt 70,
-1920x1080, 60 fps, d3d12, static camera, `--write-movie`. S = column 0 (walk `down`), N = column 4 (`up`).
-Driver (not committed, `build/n33/film.mjs`): stages the project at 1920x1080 as `cast_foot_films.mjs` does and runs `runGodot`;
-soles from `build/n33/soles.py` (`cast_patrol_soles.marks`, the support boot per stance, cols 0 and 4, p70).
-Before = a detached worktree at `28e13cd43` (`4349a6b6a^`, the n31 glide), the same scene file copied in, film with NO dots
-(its sheet is the old art; the dot table is for the redrawn sheet). After = HEAD of `n33-foes`.
+STATUS: films delivered and checked, cop in frame; the slide on the DRAWN boots (brief step 5) was NOT measured
+(time ran out: the gate wait, a 6 min import of the before worktree and a 10 min commit hook ate the slot). Only the
+film's dot spread was re-read, below.
 
-## Films (`C:/Users/kazda/kiro/gtai-masters/n33/foes/`)
-Each: before | after side by side (3840x1080, two full-size takes, not scaled), S take then N take back to back.
-- `cop_sn_walk32.mp4`: 3840x1080, 60 fps, 16.83 s (ffprobe)
-- `cop_sn_walk64.mp4`: 3840x1080, 60 fps, 16.83 s (ffprobe)
-`frames.json` has 2 new rows. At 64 px/m the cop leaves the 1080 px screen after ~5 s of the 8.4 s (static camera, as the tool's other films).
+## b20a (replaced)
+`42e9765dc` filmed with a static camera: at 64 px/m the cop left the screen after about 5 s, and its slide table was read
+from dot boxes on the last frame, not from boots. Two further defects found now: the foe was walking away from Rivet, and
+past a few metres the foe lost its full rig (the cop vanished at about 8 s even on a screen that held it); and the grid
+was only +-12 m tall.
 
-## Slide per stance (HEAD, planted boot)
-Method: the sole dots the film itself draws (support boot's measured sole, rendered card transform) per stance, boxed;
-the box extent minus its 6 px margin and 2 px line = the dot spread, read from the last frame of each take by colour
-labelling (`build/n33/meas.py`). Resolution is about +-2 px (line anti-aliasing). Boxes cut by the screen edge skipped.
+## What changed
+- `project/dev/cast/cast_foot_film.gd`: the camera follows the cop (`print_stage.place(foe.pos)` every tick, the cop stays
+  centred at about y 500 of 1080); Rivet is moved with it (3 m behind) so the cop stays in the full-rig pool; the dots are
+  stored in frame-0 screen space and the overlay moved by the canvas shift, so each box stays on the ground; grid +-24 m;
+  `GTAI_CAST_CAMLOG` writes the per-frame canvas shift (px) for ground-space measurement.
+- Driver `tools/art/cast_sn_film.mjs`, soles `tools/art/cast_sn_soles.py` (usage in their headers).
+- Before = detached worktree at `28e13cd43` with the same `cast_foot_film.gd` copied in and NO dots (old art); after = HEAD.
 
-| direction | ppm | stances read | spread along travel per stance (px) | at 32 px/m |
-|---|---|---|---|---|
-| S (down) | 64 | 7 | -4..+2 (0 +- 2) | <= 1 |
-| N (up) | 64 | 6 | 0..+2 | <= 1 |
-| S (down) | 32 | 5 | -2..+2 | <= 2 |
-| N (up) | 32 | 0 read | the late frame had no clean boxes | not read |
+## Films (`C:/Users/kazda/kiro/gtai-masters/n33/foes/`), ffprobe
+- `cop_sn_walk32.mp4`: 1920x1080, 60 fps, 16.83 s
+- `cop_sn_walk64.mp4`: 1920x1080, 60 fps, 16.83 s
+Layout: S take then N take; each take is before (left) | after (right), each half the centre 960 px of the 1920x1080 take at
+full resolution (cropped, not scaled, so boots keep their pixels), labelled `before 28e13cd43` / `after HEAD`.
+Frames read (Read of the png, at 0.5 s, 8.0 s, 16.7 s of each film = S start, S end / N start, N end): in all six, the
+cop's whole body is visible in both halves (centred, Rivet below or behind it); the right half shows the dot boxes laid on
+the ground, passing under the cop. Raw takes and cam logs: `build/n33/sn/` (git-ignored).
 
-Bar (item 3): <= 4 px per stance at 32 px/m: met (<= 2 px) for S at both zoom levels and N at 64 (6 stances each read at 64;
-fewer than 6 clean boxes per take at 32). Before: NOT measured here (the before film has no dots); n32 probe for the shipped
-glide: 22.1 px per stance, after redraw at share 0.25: 5.5 / 5.3 px (`evidence/n32-ground/g09_walk.md`). My delivered-frame
-reading is lower than that probe (<= 2 px vs 5.5 at 32); I did not reconcile the two (the dots read the drawn support boot
-per frame, the probe read the registered sole), so treat 4 px bar as passed on the film's own measure only.
+## Slide per stance
+Drawn boot (brief bar, <= 4 px at 32 px/m): NOT MEASURED. Dot spread, read with `build/n33/meas.py` from the last frame of
+the after takes (only the 2 to 4 boxes with a clean outline; spread = box extent minus 6 px margin and 2 px line, +-2 px):
 
-## What a player sees (frames read: 3 per direction at 4.0 / 4.12 / 4.24 s, 64 px/m, before and after, `build/n33/strip_{down,up}.png`)
-Walking toward the camera the redrawn cop's boot now stays on its box while the body carries over it and the next boot lands
-ahead; walking away the boot stays put the same way (the planted boot is visibly behind the shadow while the body moves up),
-where the n31 glide has both boots travelling with the body. No obvious bob of the head in three frames (not a bob measurement).
+| take | boxes read | spread along travel (px) |
+|---|---|---|
+| S 64 | 3 | -4..0 (i.e. <= 2 within noise) |
+| N 64 | 4 | -4..0 |
+| S 32 | 4 | -4..0 |
+| N 32 | 0 | not read (Rivet overlaps the boxes in the last frame) |
+Negative values are the box outline being narrower than the margin estimate: the dots barely move, as in b20a.
+
+## Reconciliation with n32's 5.5 / 5.3 px
+Not done on measurements. What can be said: the n32 probe reads the registered sole (the numbers in the sole table, per
+frame) at 32 px/m; the film's dots are those same registered soles drawn per frame, so both are registered-sole
+readings and they should agree in principle; they do not (<= 2 vs 5.5), and I could not find out why in the time left.
+A drawn-boot reading is the missing third number.
+
+## What a player sees
+Not newly measured; the b20a reading stands but is only 3 frames. The new films let the director judge it: the cop is
+centred and the ground moves under it.
 
 ## Not done
-Before slide numbers; N at 32 px/m dot read; a numeric body-bob measure.
+Drawn-boot slide (step 5), the 5.5 px reconciliation, N 32 dot read.
