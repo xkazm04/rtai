@@ -96,7 +96,7 @@ func test_vector_dress_tracks_the_live_bar_and_receives_the_shotgun_progress() -
 	var cycle: PrologueShotgun = game.encounter.battle.fire.shotgun
 	while cycle.shot_ticks.is_empty() and game.stage.tick < 12000:
 		game.world.loop().step()
-	assert_eq(cycle.shot_ticks, [5742])  # n32-g05b yard FIGHT/TRAVEL (g06 6371, g04 6366)
+	assert_eq(cycle.shot_ticks, [5744])  # n33 gun-hit shove (5742 with shove off)
 	for elapsed: int in 25:
 		if elapsed > 0:
 			game.world.loop().step()
@@ -104,8 +104,8 @@ func test_vector_dress_tracks_the_live_bar_and_receives_the_shotgun_progress() -
 		assert_true(command._bar.visible)
 		assert_true(command._dress.visible)
 		assert_eq(command._dress.pump, cycle.pump_progress(game.stage.tick))
-		assert_eq(command._heard_shot, 5742)
-		assert_eq(command._heard_pump, 5742 if elapsed == 24 else -1)
+		assert_eq(command._heard_shot, 5744)
+		assert_eq(command._heard_pump, 5744 if elapsed == 24 else -1)
 	var boss: Fighter = game.encounter.battle.formation.boss
 	assert_same(command._meter.body, boss)
 	assert_same(command._bar.fight, command._meter)
