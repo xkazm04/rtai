@@ -90,3 +90,11 @@ All three master files passed ffprobe at 1920 × 1080, 60 fps, 20.00 s and 1,200
 Each arm used the average bot on seeds 1–10, greedy picks, wheel controls and up to ten waves. The archived none mean was 61.69 HP. Each paired difference subtracts that seed’s unrounded waves 1–4 damage in none. All 20 slot-observer replays reproduced the corresponding gauntlet result byte for byte. [None runs](../sig_charge/none/runs/) · [1.0 results](k100/kinds.md) · [0.5 results](k050/kinds.md) · [1.0 slot counts](k100/counts/) · [0.5 slot counts](k050/counts/)
 
 To reproduce either arm, set the riot signature multiplier to its value, run the command in its results file, then run `node evidence/n33/foes/item1/sig_wall/count_wall.mjs --arm=k100` or `--arm=k050` with that same value.
+
+### Seed 2, wave 5 take
+
+None of the ten none-arm runs had a wave with at least three riot cops and at most three others. Seed 2, wave 5 had the highest riot share in waves 2–8, with two riot cops, one patrol cop and one war machine. Both cameras follow a riot cop and start one second before the wave spawns. The spawn ticks are 3441 on the left (none) and 4032 on the right (wall).
+
+At 1.5 s both pairs are spread across the road, at 3 s the right-hand shields have drawn into a short diagonal beside the cracked pavement, and at 4.5 s both are still upright while the two more widely spaced cops on the left are down.
+
+The take uses the project from `a4b4c3ed3`. All three masters passed ffprobe at 1920 × 1080, 60 fps, 20.00 s and 1,200 frames. The side-by-side master is `C:/Users/kazda/kiro/gtai-masters/n33/foes/round2/sig_wall_riot_side.mp4`. Its entry in the foes frame index sits alongside the round 1 take.
