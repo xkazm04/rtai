@@ -183,6 +183,26 @@
             "minimum": 0,
             "type": "number"
           },
+          "signature": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "peek",
+                  "pair",
+                  "wall",
+                  "charge",
+                  "plant",
+                  "screen",
+                  "still"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
           "speed_mps": {
             "maximum": 10,
             "minimum": 0,
@@ -383,6 +403,13 @@
           "maximum": 100,
           "minimum": 1,
           "type": "number"
+        },
+        "signature": {
+          "enum": [
+            "none",
+            "all"
+          ],
+          "type": "string"
         },
         "token_hold_s": {
           "maximum": 30,

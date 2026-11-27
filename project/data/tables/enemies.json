@@ -463,6 +463,7 @@
     "recover_s": 0.5,
     "sight_deg": 120,
     "sight_m": 24,
+    "signature": "none",
     "token_hold_s": 2.5
   },
   "weapons": {

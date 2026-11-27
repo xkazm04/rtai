@@ -8,6 +8,7 @@ const COVER_RADIUS_M: float = 8.0
 const SPACING_GAP_M: float = 1.5
 
 var walker: FoeWalker
+var sig: FoeSig
 var turret: FoeTurret
 var shield: FoeShield
 var mobile_goal: Vector2 = Vector2.INF
@@ -35,7 +36,8 @@ var _plan_offset: int = 0
 var _hold: SquadCoverHold = SquadCoverHold.new()
 
 
-func _init(h: Fighter, arch: EnemyRoster.Archetype) -> void:
+func _init(h: Fighter, arch: EnemyRoster.Archetype, roster: EnemyRoster = null) -> void:
+	sig = FoeSig.make(arch) if roster != null and FoeSig.on(roster, arch.id) else null
 	walker = FoeWalker.new() if arch.id == &"war_machine" else null
 	shield = FoeShield.new() if arch.id == &"shield_robot" else null
 	turret = FoeTurret.new() if arch.weapon.id == &"turret_gun" else null
@@ -75,6 +77,10 @@ func velocity(pit: EnemyPit, map: GuardRouteMap, fallen: float) -> Vector2:
 		motion = S.ENGAGE
 		_destination = Vector2.INF
 	_update_peek(pit.tick, pit.rivet_pos)
+	if sig != null:
+		var desired: Vector2 = sig.velocity(self, pit, map)
+		if desired.is_finite():
+			return desired
 	if plan_pending or (pit.tick + e.id - _plan_offset) % PLAN_TICKS == 0:
 		var overdue: bool = plan_pending
 		if not (pit.roster.cover_sticky and _keeps(pit)):
@@ -187,6 +193,11 @@ func retry_route(map: GuardRouteMap) -> void:
 		_next = 0
 		_route = map.route(agent.pos, agent.goal)
 		route_pending = false
+
+
+func walk_to(target: Vector2, map: GuardRouteMap) -> Vector2:
+	_set_goal(target, map, true)
+	return _walk()
 
 
 func _walk() -> Vector2:

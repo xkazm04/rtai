@@ -75,7 +75,7 @@ func owns(h: Fighter) -> bool:
 ## A bolt can land on a newly spawned member before the first squad assignment.
 func mind_for(h: Fighter) -> SquadMind:
 	if not minds.has(h.id):
-		minds[h.id] = SquadMind.new(h, pit.roster.archetype(h.archetype))
+		minds[h.id] = SquadMind.new(h, pit.roster.archetype(h.archetype), pit.roster)
 	return minds[h.id]
 
 
@@ -177,6 +177,7 @@ func _ranged(mind: SquadMind, h: Fighter, arena: CombatArena, rng: RandomNumberG
 	if e.arch.explicit_spawn:
 		return FoeAttacks.trigger(e, h, arena, gaits.may_fire(mind, pit.tick))
 	var ready: bool = e.token and e.has_shot_at(pit.rivet_pos) and gaits.may_fire(mind, pit.tick)
+	ready = ready and (mind.sig == null or mind.sig.may_fire(mind, pit.tick))
 	if not ready or not _map.sight_line(h.pos, pit.rivet_pos):
 		if h.burst_left > 0:
 			mind.paused_rounds = h.burst_left
