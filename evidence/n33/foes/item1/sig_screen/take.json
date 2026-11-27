@@ -7,7 +7,7 @@
     "profile": "average",
     "ppm": 32,
     "lead": 0,
-    "out": "C:/Users/kazda/kiro/gtai-wt/n23-prologue/build/n33/sig_screen/movie",
+    "out": "C:/Users/kazda/kiro/gtai-wt/n23-prologue/build/n33/sig_screen/confirmed",
     "name": "sig_screen_shield",
     "follow": "shield_robot",
     "stalk": false,
@@ -304,7 +304,7 @@
     },
     {
       "key": "right",
-      "rev": "46cd82ec2da3424225be6751c587134d71294ec6",
+      "rev": "558d20622119d537c999868d6a76954ce219f5ab",
       "flags": [
         "--foe-sig=shield_robot"
       ],
