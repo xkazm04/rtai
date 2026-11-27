@@ -389,3 +389,4 @@ NEXT: (0) Gate result: `tail build/n33/s9/gate_9421f0ec5.log` + gate.json; quote
 (3) Sub-agent sonnet 04c-b: the gun-kick take (`gauntlet_take.mjs` with `GTAI_TAKE_NO_SNAP=1` as before, same build; first gun wave; halves 2x around Rivet) + machine pistol weight 0.18 + a chest-point measure at 90; then MERGE `n33-fight-04c` (debt via merge_baseline).
 (4) Matrix re-capture after 03j/03k/03m/03n (label after-03n) + score with the 03s rubric -> the owner's before|after sheet; REPORT draft 7 (~03:30).
 (5) Then 03i-b flash take + mutate ink_hit; hygiene (replay header flags first).
+- 22:38 ASTRA RUNNING 03n-b-swat-import since 22:38 (pid 68396, in-tree, go `evidence/briefs/n33-fight-03n-b-go.md`, out `...03n-b-go.out.txt`, hard stop ~23:18). Lane Godot: gate + Astra = 2: NEXT (1) becomes "05b after 03n-b"; (2) 04e waits for the gate to end.
