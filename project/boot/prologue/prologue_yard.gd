@@ -97,6 +97,37 @@ func _perimeter(data: DataTable, layout: Dictionary) -> void:
 	areas.append(area_row)
 
 
+## A spot inside a cover row's drawn footprint (a pocket a trimmed row's `solid` rects leave)
+## moved `radius` clear of that row's solids, so a body that size can stand on it (n32-g06).
+func clear_spot(at: Vector2, radius: float) -> Vector2:
+	for wreck: Wreck in wrecks:
+		if wreck.footprint.has_point(at):
+			for _pass: int in 2:
+				for solid: Rect2 in wreck.solids:
+					at = _out_of(solid, at, radius)
+	return at
+
+
+static func _out_of(box: Rect2, at: Vector2, radius: float) -> Vector2:
+	var near: Vector2 = at.clamp(box.position, box.end)
+	var away: Vector2 = at - near
+	if away.length() >= radius:
+		return at
+	if away.is_zero_approx():
+		var exits: Array[Vector2] = [
+			Vector2(box.position.x - radius, at.y),
+			Vector2(box.end.x + radius, at.y),
+			Vector2(at.x, box.position.y - radius),
+			Vector2(at.x, box.end.y + radius),
+		]
+		var best: Vector2 = exits[0]
+		for exit: Vector2 in exits:
+			if at.distance_to(exit) < at.distance_to(best):
+				best = exit
+		return best
+	return near + away.normalized() * radius
+
+
 static func _piece(data: DataTable, row: Dictionary) -> Wreck:
 	var piece: Wreck = Wreck.new()
 	piece.id = data.text(row, "id")
