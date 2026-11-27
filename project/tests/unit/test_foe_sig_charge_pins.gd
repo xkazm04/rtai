@@ -16,13 +16,13 @@ func test_sighting_rivet_drops_the_blind_route() -> void:
 		Rect2(-10, -10, 20, 20), [Rect2(-1, -2, 2, 4)], null, 0.45
 	)
 	pit.rivet_pos = Vector2(4, 0)
-	var ignored: Vector2 = mind.velocity(pit, map, 0.0)
+	assert_not_null(mind.velocity(pit, map, 0.0))
 	mind.search_ceiling = 1
 	mind.retry_route(map)
-	ignored = mind.velocity(pit, map, 0.0)
+	assert_not_null(mind.velocity(pit, map, 0.0))
 	assert_true(mind.destination().is_finite(), "blind thug holds a route")
 	mind.agent.sees = true
-	ignored = mind.velocity(pit, map, 0.0)
+	assert_not_null(mind.velocity(pit, map, 0.0))
 	assert_false(mind.destination().is_finite(), "sighted thug forgets the route")
 
 
