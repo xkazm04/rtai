@@ -7,6 +7,9 @@ extends Node2D
 ## swing's last angles: outer edge at the hit reach plus body (radius_m), inner edge near the held
 ## blade's tip (IN_M), thick and full at the leading angle, thinning and fading to the trailing one.
 ## Drawn in every facing a strike draws (smears), the baked blade cells too. Render only.
+## n33 fight 02d: where the drawn cell's blade tip is known (RivetSwipeTip) the band rides it: its
+## leading angle on the tip, its inner edge on the blade's outer third (TIP_IN), trailing back
+## toward the wind-up cell's tip by the sim's swept span; the leading end rounded (CAP points).
 
 const ARM_MIN_M: float = 1.1
 const REACH_MAX_M: float = 1.35
@@ -31,6 +34,11 @@ const IN_M: float = 0.9
 const MIN_BAND_M: float = 0.3
 const TAIL_A: float = 0.12
 const LEAD_POW: float = 0.6
+## n33 fight 02d: the band's inner edge at the lead as a share of the root-to-tip length (the
+## blade's outer third under it), the rounded lead's points and how far it bulges (of half width).
+const TIP_IN: float = 0.67
+const CAP: int = 6
+const CAP_K: float = 0.6
 
 var _rigs: CharacterRigs = null
 var _pilot: StagePilot = null
@@ -40,6 +48,12 @@ var _after: int = 0
 var _root: Vector2 = Vector2.ZERO
 var _r: float = 0.0
 var _plasma: bool = false
+## 02d: the drawn tip's angle and length about _root (NAN: no tip, the sim's angles stand), the
+## wind-up cell's tip angle, and whether the wind-up cell shows now (no band yet).
+var _lead: float = NAN
+var _tip_r: float = 0.0
+var _from: float = NAN
+var _wind: bool = false
 
 
 static func make(rigs: CharacterRigs, pilot: StagePilot, rivet_id: int) -> RivetSwipeView:
@@ -68,7 +82,10 @@ func _process(_frame: float) -> void:
 	_root = to_local(rig.global_position + ShotLift.up_m() * SimConst.PX_PER_M)
 	_r = radius_m(_reach_m()) * SimConst.PX_PER_M
 	if on:
+		if _angles.is_empty():
+			_from = NAN
 		_after = 0
+		_drawn_tip(rig.head_card)
 		var a: float = rig.face_to + _sweep(rig) - global_rotation
 		if not _angles.is_empty():  # one sweep, not the long way round when the aim crosses +-PI
 			a = _angles[_angles.size() - 1] + wrapf(a - _angles[_angles.size() - 1], -PI, PI)
@@ -84,19 +101,24 @@ func _process(_frame: float) -> void:
 
 
 func _draw() -> void:
-	if _angles.size() < 2:
+	if _angles.size() < 2 or _wind:
 		return
 	var a0: float = _angles[0]
 	var a1: float = _angles[_angles.size() - 1]
+	var lead_in: float = IN_M * SimConst.PX_PER_M
+	if not is_nan(_lead):  # 02d: on the drawn blade
+		a0 = RivetSwipeTip.trail_of(_lead, _from, a0, a1)
+		a1 = _lead
+		lead_in = _tip_r * TIP_IN
 	if absf(a1 - a0) < MIN_SPAN:
 		return
 	var fade: float = clampf(1.6 - float(_after) / float(LINGER + 1) * 1.6, 0.0, 1.0)
 	var fill: Color = PLASMA_AMBER if _plasma else CREAM
-	var band: PackedVector2Array = smear_band(_root, _r, a0, a1)
+	var band: PackedVector2Array = RivetSwipeTip.smear_band(_root, _r, a0, a1, lead_in)
 	var cols: PackedColorArray = PackedColorArray()
 	var edge: PackedColorArray = PackedColorArray()
-	for s: int in STEPS + 1:  # the outer edge, trailing to leading
-		var k: float = lerpf(TAIL_A, 1.0, float(s) / STEPS) * fade
+	for s: int in STEPS + 1 + CAP:  # the outer edge, trailing to leading, then the rounded lead
+		var k: float = lerpf(TAIL_A, 1.0, minf(float(s) / STEPS, 1.0)) * fade
 		@warning_ignore("return_value_discarded")
 		cols.append(Color(fill, fill.a * k))
 		@warning_ignore("return_value_discarded")
@@ -106,28 +128,23 @@ func _draw() -> void:
 		cols.append(cols[STEPS - s])
 	if not Geometry2D.triangulate_polygon(band).is_empty():
 		draw_polygon(band, cols)
-	draw_polyline_colors(band.slice(0, STEPS + 1), edge, EDGE_PX, true)
+	draw_polyline_colors(band.slice(0, STEPS + 1 + CAP), edge, EDGE_PX, true)
 
 
-## The smear band about `root` (px) from trailing angle `a0` to leading `a1`: the outer edge at
-## `r_px` (trailing to leading), then the inner edge back (leading to trailing), its width growing
-## from MIN_BAND_M at the trailing end to r_px - IN_M at the leading one.
-static func smear_band(root: Vector2, r_px: float, a0: float, a1: float) -> PackedVector2Array:
-	var px: float = SimConst.PX_PER_M
-	var lead_in: float = minf(IN_M * px, r_px - MIN_BAND_M * px)
-	var outer: PackedVector2Array = PackedVector2Array()
-	var inner: PackedVector2Array = PackedVector2Array()
-	for s: int in STEPS + 1:
-		var t: float = float(s) / STEPS
-		var d: Vector2 = Vector2.from_angle(lerpf(a0, a1, t))
-		var w: float = lerpf(MIN_BAND_M * px, r_px - lead_in, pow(t, LEAD_POW))
-		@warning_ignore("return_value_discarded")
-		outer.append(root + d * r_px)
-		@warning_ignore("return_value_discarded")
-		inner.append(root + d * (r_px - w))
-	inner.reverse()
-	outer.append_array(inner)
-	return outer
+## 02d: the drawn cell's blade tip about _root this frame (RivetSwipeTip), or NAN (no tip known).
+func _drawn_tip(card: Sprite2D) -> void:
+	var tip: Vector2 = RivetSwipeTip.tip_of(card)
+	_wind = false
+	if not tip.is_finite():
+		_lead = NAN
+		return
+	var d: Vector2 = to_local(tip) - _root
+	if RivetSwipeTip.winding(card):
+		_from = d.angle()
+		_wind = true
+		return
+	_lead = d.angle()
+	_tip_r = d.length()
 
 
 ## n33 fight 02b: the smear draws wherever a strike is drawn: the octants whose cell has no swing
