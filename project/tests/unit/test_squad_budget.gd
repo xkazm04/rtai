@@ -184,6 +184,7 @@ func test_melee_token_respects_cooldown_then_hits_at_reach_and_arc_boundaries() 
 	h.pos = Vector2(5, 0)
 	arena.rivet.radius_m = 0.5
 	mind.agent.arch.weapon.reach_m = 1.5
+	mind.agent.arch.weapon.hit_half_width_m = 0.0  # legacy +-60 deg rule (capsule: test_foe_melee_arc)
 	arena.rivet.pos = h.pos + Vector2(0.5, sqrt(0.75))
 	mind.agent.sees = true
 	mind.agent.token = true
