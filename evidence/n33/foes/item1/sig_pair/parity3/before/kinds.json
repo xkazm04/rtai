@@ -1,0 +1,671 @@
+{
+  "schema": "gtai.foes-kinds-pool/1",
+  "runs": 1,
+  "unattributed_damage": 0,
+  "waves": {
+    "reached": {
+      "1": 1,
+      "2": 1,
+      "3": 1,
+      "4": 1,
+      "5": 1,
+      "6": 1,
+      "7": 1,
+      "8": 1,
+      "9": 1
+    },
+    "died": [
+      {
+        "seed": 1,
+        "wave": 9
+      }
+    ]
+  },
+  "per_run": [
+    {
+      "seed": 1,
+      "profile": "average",
+      "wave_reached": 9,
+      "alive": false,
+      "ticks": 9692
+    }
+  ],
+  "kinds": [
+    {
+      "kind": "patrol_cop",
+      "n": 40,
+      "alive_s": 302.1,
+      "seeds": 1,
+      "shares": {
+        "flee": 0.127,
+        "tell": 0.0035,
+        "fire": 0.076,
+        "cover": 0.0589,
+        "flank": 0,
+        "close": 0.4429,
+        "back": 0.2613,
+        "hold": 0.0304
+      },
+      "share_sd": {
+        "flee": 0,
+        "tell": 0,
+        "fire": 0,
+        "cover": 0,
+        "flank": 0,
+        "close": 0,
+        "back": 0,
+        "hold": 0
+      },
+      "side_share": 0.0638,
+      "stun_share": 0,
+      "dist_m": {
+        "p10": 3.75,
+        "p50": 9.25,
+        "p90": 17.25
+      },
+      "first_release_p50_s": 1.97,
+      "released_any": 35,
+      "never_released": 5,
+      "releases_per_s": 0.377,
+      "damage_per_min": 4.648,
+      "life_p50_s": 8.43,
+      "deaths": 40,
+      "survived": 0,
+      "removed": 0,
+      "death_causes": {
+        "ghost": 22,
+        "pistol": 12,
+        "claw": 6
+      },
+      "death_m_p50": 5.83,
+      "per_seed": [
+        {
+          "seed": 1,
+          "shares": {
+            "flee": 0.12700689655172415,
+            "tell": 0.0035310344827586206,
+            "fire": 0.07597241379310345,
+            "cover": 0.05892413793103448,
+            "flank": 0,
+            "close": 0.44286896551724136,
+            "back": 0.2612965517241379,
+            "hold": 0.0304
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rocket_trooper",
+      "n": 13,
+      "alive_s": 122.7,
+      "seeds": 1,
+      "shares": {
+        "flee": 0,
+        "tell": 0.243,
+        "fire": 0.0038,
+        "cover": 0,
+        "flank": 0,
+        "close": 0.2165,
+        "back": 0.3185,
+        "hold": 0.2181
+      },
+      "share_sd": {
+        "flee": 0,
+        "tell": 0,
+        "fire": 0,
+        "cover": 0,
+        "flank": 0,
+        "close": 0,
+        "back": 0,
+        "hold": 0
+      },
+      "side_share": 0.1011,
+      "stun_share": 0,
+      "dist_m": {
+        "p10": 5.25,
+        "p50": 9.25,
+        "p90": 17.75
+      },
+      "first_release_p50_s": 2.58,
+      "released_any": 13,
+      "never_released": 0,
+      "releases_per_s": 0.228,
+      "damage_per_min": 61.36,
+      "life_p50_s": 9.25,
+      "deaths": 13,
+      "survived": 0,
+      "removed": 0,
+      "death_causes": {
+        "ghost": 8,
+        "claw": 5
+      },
+      "death_m_p50": 4.46,
+      "per_seed": [
+        {
+          "seed": 1,
+          "shares": {
+            "flee": 0,
+            "tell": 0.24300461831024178,
+            "fire": 0.0038033143167617496,
+            "cover": 0,
+            "flank": 0,
+            "close": 0.2165172507470796,
+            "back": 0.3185275740287965,
+            "hold": 0.21814724259712034
+          }
+        }
+      ]
+    },
+    {
+      "kind": "swat",
+      "n": 11,
+      "alive_s": 86.1,
+      "seeds": 1,
+      "shares": {
+        "flee": 0,
+        "tell": 0.0033,
+        "fire": 0.0542,
+        "cover": 0.0966,
+        "flank": 0.0023,
+        "close": 0.4276,
+        "back": 0.3926,
+        "hold": 0.0234
+      },
+      "share_sd": {
+        "flee": 0,
+        "tell": 0,
+        "fire": 0,
+        "cover": 0,
+        "flank": 0,
+        "close": 0,
+        "back": 0,
+        "hold": 0
+      },
+      "side_share": 0.0594,
+      "stun_share": 0,
+      "dist_m": {
+        "p10": 3.75,
+        "p50": 8.75,
+        "p90": 19.75
+      },
+      "first_release_p50_s": 2.1,
+      "released_any": 11,
+      "never_released": 0,
+      "releases_per_s": 0.557,
+      "damage_per_min": 3.762,
+      "life_p50_s": 7.8,
+      "deaths": 11,
+      "survived": 0,
+      "removed": 0,
+      "death_causes": {
+        "ghost": 11
+      },
+      "death_m_p50": 6.98,
+      "per_seed": [
+        {
+          "seed": 1,
+          "shares": {
+            "flee": 0,
+            "tell": 0.003289473684210526,
+            "fire": 0.05417956656346749,
+            "cover": 0.09655572755417957,
+            "flank": 0.0023219814241486067,
+            "close": 0.4276315789473684,
+            "back": 0.3926083591331269,
+            "hold": 0.02341331269349845
+          }
+        }
+      ]
+    },
+    {
+      "kind": "robot_gunner",
+      "n": 7,
+      "alive_s": 86.1,
+      "seeds": 1,
+      "shares": {
+        "flee": 0,
+        "tell": 0.0037,
+        "fire": 0.0037,
+        "cover": 0,
+        "flank": 0,
+        "close": 0.4004,
+        "back": 0.3538,
+        "hold": 0.2384
+      },
+      "share_sd": {
+        "flee": 0,
+        "tell": 0,
+        "fire": 0,
+        "cover": 0,
+        "flank": 0,
+        "close": 0,
+        "back": 0,
+        "hold": 0
+      },
+      "side_share": 0.0824,
+      "stun_share": 0,
+      "dist_m": {
+        "p10": 4.25,
+        "p50": 8.25,
+        "p90": 19.25
+      },
+      "first_release_p50_s": 1.72,
+      "released_any": 6,
+      "never_released": 1,
+      "releases_per_s": 0.221,
+      "damage_per_min": 3.344,
+      "life_p50_s": 10.3,
+      "deaths": 5,
+      "survived": 2,
+      "removed": 0,
+      "death_causes": {
+        "ghost": 3,
+        "claw": 2
+      },
+      "death_m_p50": 1.27,
+      "per_seed": [
+        {
+          "seed": 1,
+          "shares": {
+            "flee": 0,
+            "tell": 0.0036771821172827557,
+            "fire": 0.0036771821172827557,
+            "cover": 0,
+            "flank": 0,
+            "close": 0.40042577898200116,
+            "back": 0.35378362686278303,
+            "hold": 0.23843622992065028
+          }
+        }
+      ]
+    },
+    {
+      "kind": "contractor",
+      "n": 13,
+      "alive_s": 79,
+      "seeds": 1,
+      "shares": {
+        "flee": 0,
+        "tell": 0.0025,
+        "fire": 0.0374,
+        "cover": 0,
+        "flank": 0,
+        "close": 0.6563,
+        "back": 0.2521,
+        "hold": 0.0517
+      },
+      "share_sd": {
+        "flee": 0,
+        "tell": 0,
+        "fire": 0,
+        "cover": 0,
+        "flank": 0,
+        "close": 0,
+        "back": 0,
+        "hold": 0
+      },
+      "side_share": 0.1022,
+      "stun_share": 0,
+      "dist_m": {
+        "p10": 3.25,
+        "p50": 10.75,
+        "p90": 20.75
+      },
+      "first_release_p50_s": 4.85,
+      "released_any": 10,
+      "never_released": 3,
+      "releases_per_s": 0.418,
+      "damage_per_min": 3.009,
+      "life_p50_s": 6.68,
+      "deaths": 13,
+      "survived": 0,
+      "removed": 0,
+      "death_causes": {
+        "ghost": 12,
+        "claw": 1
+      },
+      "death_m_p50": 7.47,
+      "per_seed": [
+        {
+          "seed": 1,
+          "shares": {
+            "flee": 0,
+            "tell": 0.00253324889170361,
+            "fire": 0.037365421152628246,
+            "cover": 0,
+            "flank": 0,
+            "close": 0.6563225670255436,
+            "back": 0.2520582647245092,
+            "hold": 0.05172049820561537
+          }
+        }
+      ]
+    },
+    {
+      "kind": "sentry_turret",
+      "n": 3,
+      "alive_s": 55,
+      "seeds": 1,
+      "shares": {
+        "flee": 0,
+        "tell": 0.3226,
+        "fire": 0.0827,
+        "cover": 0,
+        "flank": 0,
+        "close": 0,
+        "back": 0.0145,
+        "hold": 0.5801
+      },
+      "share_sd": {
+        "flee": 0,
+        "tell": 0,
+        "fire": 0,
+        "cover": 0,
+        "flank": 0,
+        "close": 0,
+        "back": 0,
+        "hold": 0
+      },
+      "side_share": 0,
+      "stun_share": 0,
+      "dist_m": {
+        "p10": 1.25,
+        "p50": 12.75,
+        "p90": 22.75
+      },
+      "first_release_p50_s": 14.13,
+      "released_any": 3,
+      "never_released": 0,
+      "releases_per_s": 1.036,
+      "damage_per_min": 17.449,
+      "life_p50_s": 17.18,
+      "deaths": 3,
+      "survived": 0,
+      "removed": 0,
+      "death_causes": {
+        "claw": 3
+      },
+      "death_m_p50": 1.16,
+      "per_seed": [
+        {
+          "seed": 1,
+          "shares": {
+            "flee": 0,
+            "tell": 0.32262950621023934,
+            "fire": 0.08270221145107544,
+            "cover": 0,
+            "flank": 0,
+            "close": 0,
+            "back": 0.014541048167222055,
+            "hold": 0.5801272341714632
+          }
+        }
+      ]
+    },
+    {
+      "kind": "riot_cop",
+      "n": 12,
+      "alive_s": 51.3,
+      "seeds": 1,
+      "shares": {
+        "flee": 0,
+        "tell": 0.0494,
+        "fire": 0.001,
+        "cover": 0,
+        "flank": 0,
+        "close": 0.907,
+        "back": 0.0244,
+        "hold": 0.0182
+      },
+      "share_sd": {
+        "flee": 0,
+        "tell": 0,
+        "fire": 0,
+        "cover": 0,
+        "flank": 0,
+        "close": 0,
+        "back": 0,
+        "hold": 0
+      },
+      "side_share": 0.0257,
+      "stun_share": 0,
+      "dist_m": {
+        "p10": 2.25,
+        "p50": 9.25,
+        "p90": 22.25
+      },
+      "first_release_p50_s": 4.53,
+      "released_any": 3,
+      "never_released": 9,
+      "releases_per_s": 0.059,
+      "damage_per_min": 3.653,
+      "life_p50_s": 5.03,
+      "deaths": 12,
+      "survived": 0,
+      "removed": 0,
+      "death_causes": {
+        "ghost": 10,
+        "rifle": 1,
+        "claw": 1
+      },
+      "death_m_p50": 2.72,
+      "per_seed": [
+        {
+          "seed": 1,
+          "shares": {
+            "flee": 0,
+            "tell": 0.04943089430894309,
+            "fire": 0.000975609756097561,
+            "cover": 0,
+            "flank": 0,
+            "close": 0.9069918699186992,
+            "back": 0.024390243902439025,
+            "hold": 0.018211382113821138
+          }
+        }
+      ]
+    },
+    {
+      "kind": "shield_robot",
+      "n": 2,
+      "alive_s": 40.2,
+      "seeds": 1,
+      "shares": {
+        "flee": 0,
+        "tell": 0.2585,
+        "fire": 0.0862,
+        "cover": 0,
+        "flank": 0,
+        "close": 0.4938,
+        "back": 0.0058,
+        "hold": 0.1558
+      },
+      "share_sd": {
+        "flee": 0,
+        "tell": 0,
+        "fire": 0,
+        "cover": 0,
+        "flank": 0,
+        "close": 0,
+        "back": 0,
+        "hold": 0
+      },
+      "side_share": 0.0178,
+      "stun_share": 0,
+      "dist_m": {
+        "p10": 1.25,
+        "p50": 2.25,
+        "p90": 6.75
+      },
+      "first_release_p50_s": 4.75,
+      "released_any": 2,
+      "never_released": 0,
+      "releases_per_s": 0.298,
+      "damage_per_min": 93.015,
+      "life_p50_s": null,
+      "deaths": 0,
+      "survived": 2,
+      "removed": 0,
+      "death_causes": {},
+      "death_m_p50": null,
+      "per_seed": [
+        {
+          "seed": 1,
+          "shares": {
+            "flee": 0,
+            "tell": 0.25849212924606463,
+            "fire": 0.08616404308202154,
+            "cover": 0,
+            "flank": 0,
+            "close": 0.49378624689312345,
+            "back": 0.00579950289975145,
+            "hold": 0.15575807787903895
+          }
+        }
+      ]
+    },
+    {
+      "kind": "robot_thug",
+      "n": 4,
+      "alive_s": 31.1,
+      "seeds": 1,
+      "shares": {
+        "flee": 0,
+        "tell": 0.2405,
+        "fire": 0.0037,
+        "cover": 0,
+        "flank": 0,
+        "close": 0.661,
+        "back": 0.0873,
+        "hold": 0.0075
+      },
+      "share_sd": {
+        "flee": 0,
+        "tell": 0,
+        "fire": 0,
+        "cover": 0,
+        "flank": 0,
+        "close": 0,
+        "back": 0,
+        "hold": 0
+      },
+      "side_share": 0.0498,
+      "stun_share": 0,
+      "dist_m": {
+        "p10": 1.25,
+        "p50": 3.25,
+        "p90": 15.25
+      },
+      "first_release_p50_s": 3.58,
+      "released_any": 4,
+      "never_released": 0,
+      "releases_per_s": 0.225,
+      "damage_per_min": 20.825,
+      "life_p50_s": 7.17,
+      "deaths": 4,
+      "survived": 0,
+      "removed": 0,
+      "death_causes": {
+        "ghost": 4
+      },
+      "death_m_p50": 1.33,
+      "per_seed": [
+        {
+          "seed": 1,
+          "shares": {
+            "flee": 0,
+            "tell": 0.24049276914836637,
+            "fire": 0.003749330476700589,
+            "cover": 0,
+            "flank": 0,
+            "close": 0.660953401178361,
+            "back": 0.08730583824317087,
+            "hold": 0.007498660953401178
+          }
+        }
+      ]
+    },
+    {
+      "kind": "war_machine",
+      "n": 1,
+      "alive_s": 18.4,
+      "seeds": 1,
+      "shares": {
+        "flee": 0,
+        "tell": 0.3706,
+        "fire": 0.0073,
+        "cover": 0,
+        "flank": 0,
+        "close": 0.0808,
+        "back": 0.099,
+        "hold": 0.4423
+      },
+      "share_sd": {
+        "flee": 0,
+        "tell": 0,
+        "fire": 0,
+        "cover": 0,
+        "flank": 0,
+        "close": 0,
+        "back": 0,
+        "hold": 0
+      },
+      "side_share": 0.0018,
+      "stun_share": 0,
+      "dist_m": {
+        "p10": 0.75,
+        "p50": 3.25,
+        "p90": 10.25
+      },
+      "first_release_p50_s": 3.75,
+      "released_any": 1,
+      "never_released": 0,
+      "releases_per_s": 0.436,
+      "damage_per_min": 0,
+      "life_p50_s": 18.35,
+      "deaths": 1,
+      "survived": 0,
+      "removed": 0,
+      "death_causes": {
+        "claw": 1
+      },
+      "death_m_p50": 1,
+      "per_seed": [
+        {
+          "seed": 1,
+          "shares": {
+            "flee": 0,
+            "tell": 0.37057220708446864,
+            "fire": 0.007266121707538601,
+            "cover": 0,
+            "flank": 0,
+            "close": 0.08083560399636694,
+            "back": 0.09900090826521345,
+            "hold": 0.44232515894641233
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "argv": [
+      "--rev=24d92860cef3aea85e9502752edf87fb963d5558",
+      "--out=evidence/n33/foes/item1/sig_pair/parity3/before",
+      "--seeds=1",
+      "--waves=10",
+      "--game-flag=--foe-sig=none"
+    ],
+    "rev": "24d92860cef3aea85e9502752edf87fb963d5558",
+    "waves": 10,
+    "started": "2026-11-27T20:24:01.973Z",
+    "runs": [
+      {
+        "profile": "average",
+        "seed": 1,
+        "seconds": 24,
+        "status": 0
+      }
+    ],
+    "ended": "2026-11-27T20:24:25.558Z"
+  }
+}

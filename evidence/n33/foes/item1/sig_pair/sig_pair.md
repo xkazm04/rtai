@@ -118,3 +118,54 @@ At 2.12 s on the right, a helmeted rifleman runs out from the parked cars while 
 The index in the masters folder now points to `sig_pair_swat2_side.mp4`. The stock play-take scout, capture and encoder used a shared revision snapshot under this worktree's `build/`. The index update followed frame review. ffprobe verified all three masters at 1920×1080, 60 fps, 20.000 s and 1,200 frames each.
 
 The final focused GUT run passed all 31 tests across the pair, signature, gait and own-gun suites. Both gameplay commit hooks passed all 18 applicable lint checks.
+
+## Round 3 — the mover runs at 5.44 m/s
+
+**Four of five bars passed.** The same ten seeds produced 1,898 run-pair moments above 4.0 m/s, up from zero in round 2. At the original 2.5 m/s threshold, moments were nearly level across ten seeds. Flank fell to 11.23% of living SWAT ticks. The signature remains opt-in.
+
+| Measure, seeds 1–10 | None | Round 2 | Round 3 | Bar | Result |
+| --- | ---: | ---: | ---: | --- | --- |
+| Pair moments above 2.5 m/s | — | 2,457 | 2,439 | Historical comparison | — |
+| Run-pair moments above 4.0 m/s | — | 0 | 1,898 | ≥300 | PASS |
+| Flank | 0.49% | 17.38% | 11.23% | ≥20% | MISS |
+| Close + back | 82.80% | 44.57% | 51.67% | ≤55% | PASS |
+| SWAT damage per living minute | 10.652 | 11.242 | 11.445 (+7.45% vs none) | ±25% of none | PASS |
+| Mean bot damage, waves 1–4 | 61.69 HP | 64.98 HP | 67.05 HP | ≤70.94 HP | PASS |
+
+The counter uses actual per-tick displacement. Each living, reciprocally linked pair counts once per tick and threshold if its partner released a round within the last 30 ticks. As in round 2, fallback movement qualifies. On the original four seeds the 2.5 m/s count rose from 890 to 1,036 and the 4.0 m/s count rose from 0 to 770. All 20 instrumented result files matched their uninstrumented rounds and seeds byte for byte. [Round 2 remeasurement](moments2_run/runs/) · [Round 3 measurement and tick windows](moments3/runs/) · [Round 3 ordinary runs and tracks](on3/runs/) · [Counter](measure_moments.mjs)
+
+| Seed | R2 >2.5 | R3 >2.5 | R2 >4.0 | R3 >4.0 | None early HP | R3 early HP | Paired Δ HP |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 260 | 379 | 0 | 287 | 72.20 | 62.45 | −9.74 |
+| 2 | 194 | 174 | 0 | 152 | 29.39 | 46.18 | +16.78 |
+| 3 | 245 | 225 | 0 | 150 | 26.40 | 25.20 | −1.20 |
+| 4 | 191 | 258 | 0 | 181 | 63.40 | 74.38 | +10.99 |
+| 5 | 95 | 218 | 0 | 170 | 100.95 | 141.30 | +40.35 |
+| 6 | 88 | 121 | 0 | 55 | 69.17 | 88.62 | +19.44 |
+| 7 | 473 | 208 | 0 | 166 | 62.40 | 58.80 | −3.60 |
+| 8 | 159 | 261 | 0 | 259 | 76.93 | 61.62 | −15.31 |
+| 9 | 454 | 399 | 0 | 329 | 83.67 | 71.83 | −11.84 |
+| 10 | 298 | 196 | 0 | 149 | 32.40 | 40.13 | +7.73 |
+
+Early damage sums waves 1–4 per seed before rounding. The paired round-3 minus none difference averaged **+5.36 HP**, with a sample SD of **17.21 HP**. [None results](../sig_charge/none/runs/) · [Round 3 aggregate](on3/kinds.md)
+
+### Gameplay, animation and verification
+
+Gameplay commit `0c51d6065` gives the live mover its row factor of 1.6 and clears the factor to 1.0 when the leg ends. Either member can clear the shared leg when the squad drops a dead partner. The holder stays at 1.0 and panic keeps its existing speed. [Run start, line 95](../../../../../project/features/combat/squad/foe_sig_pair_gait.gd#L95) · [Run reset, line 107](../../../../../project/features/combat/squad/foe_sig_pair_gait.gd#L107) · [Motor cap, line 26](../../../../../project/features/combat/ai/enemy_motor.gd#L26)
+
+The cop walk renderer passes the rig's measured speed to the SWAT card selector. Above 4.0 m/s it selects the eight-drawing `swat_planted8_run.png` strip. The p55 and p70 views use their own boot anchors and advance one drawing per 0.472 m of ground travel. [Renderer](../../../../../project/features/characters/street_cop_walk.gd#L192) · [Run selection](../../../../../project/features/characters/cast_card_kinds.gd#L134) · [Run stride](../../../../../project/features/characters/cast_swat_anchors.gd#L182)
+
+The seed-1 ten-wave result with explicit `--foe-sig=none` matched before (`24d92860c`) and after, all 10,193 bytes. The plain gauntlet accepts the roster's default `none` and produced the same SHA-256, `79edd0b51efe5bfad0fd96bcc01a55ebdbe195910a6fb59385a43c4c8c86d91d`. The final changed suite passed 4,726 tests, with zero failures and two skips. The audio-driving radio test passed its isolated rerun. All 19 commit-hook checks passed. [Before](parity3/before/runs/average-1.result.json) · [After](parity3/after/runs/average-1.result.json) · [Plain gauntlet](parity3/plain-default.result.json)
+
+### Reproduce the ten-seed comparison
+
+```powershell
+$env:APPDATA = 'C:/Users/kazda/kiro/gtai-n33/appdata/foes'
+$env:GODOT_BIN = 'C:/Users/kazda/kiro/gtai-spike/tools/godot/Godot_v4.7.2-stable_win64_console.exe'
+$dir = 'evidence/n33/foes/item1/sig_pair'
+node tools/gauntlet/kinds.mjs --out=$dir/on3 --seeds=10 --waves=10 --game-flag=--foe-sig=swat --tracks-seeds=1-10
+$r2 = git rev-parse cec0cc571
+$r3 = git rev-parse 0c51d6065
+node "$dir/measure_moments.mjs" --rev=$r2 --out=$dir/moments2_run --seeds=10 --waves=10 --game-flag=--foe-sig=swat
+node "$dir/measure_moments.mjs" --rev=$r3 --out=$dir/moments3 --seeds=10 --waves=10 --game-flag=--foe-sig=swat
+```

@@ -39,6 +39,7 @@ try {
 				snappedf(absf(rad_to_deg(to_holder.angle_to(to_goal))), 0.01)])
 ` : '';
   const observe = `	var moments: Dictionary[int, bool] = {}
+	var running: Dictionary[int, bool] = {}
 	for h: Fighter in arena.hostiles:
 		if not h.alive() or h.archetype != &"swat" or not squad.minds.has(h.id):
 			continue
@@ -53,15 +54,36 @@ try {
 ${launch}		var foe: Foe = _foes.get(h.id, null)
 		if foe == null or not live.has(other.id) or arena.tick - other.shot_tick >= 30:
 			continue
-		if h.pos.distance_to(foe.last_pos) > 2.5 * SimClock.TICK_DT:
-			moments[mini(e.id, other.id)] = true
+		var distance: float = h.pos.distance_to(foe.last_pos)
+		var id: int = mini(e.id, other.id)
+		if distance > 2.5 * SimClock.TICK_DT:
+			moments[id] = true
+		if distance > 4.0 * SimClock.TICK_DT and not running.has(id):
+			running[id] = true
+			var window: Array = _last_window.get(e.id, [])
+			if not window.is_empty() and window[1] == arena.tick - 1 and window[3] == other.id:
+				window[1] = arena.tick
+			else:
+				window = [arena.tick, arena.tick, e.id, other.id, _run.wave]
+				_last_window[e.id] = window
+				_run_windows.append(window)
 	_pair_moments += moments.size()
+	_run_moments += running.size()
 `;
   const anchor = '\tvar seen: Dictionary[int, bool] = {}';
   if (!source.includes(anchor)) throw Error('kind tally observer changed');
-  writeFileSync(tally, source.replace('var _ticks: int', 'var _pair_moments: int = 0\nvar _launches: Array = []\nvar _crossfires: Dictionary[Vector2i, bool] = {}\nvar _ticks: int')
+  const counters = [
+    'var _pair_moments: int = 0', 'var _run_moments: int = 0',
+    'var _launches: Array = []', 'var _crossfires: Dictionary[Vector2i, bool] = {}',
+    'var _run_windows: Array = []', 'var _last_window: Dictionary[int, Array] = {}', 'var _ticks: int',
+  ];
+  writeFileSync(tally, source.replace('var _ticks: int', counters.join('\n'))
     .replace(anchor, '\tvar live: Dictionary[int, bool] = {}\n\tfor h: Fighter in arena.hostiles:\n\t\tif h.alive():\n\t\t\tlive[h.id] = true\n' + observe + anchor)
-    .replace('"ticks": _ticks,', '"crossfire_legs": _crossfires.size(),\n\t\t"pair_launches": _launches,\n\t\t"pair_moments": _pair_moments,\n\t\t"ticks": _ticks,'));
+    .replace('"ticks": _ticks,', [
+      '"crossfire_legs": _crossfires.size(),', '"pair_launches": _launches,',
+      '"pair_moments": _pair_moments,', '"run_moments": _run_moments,',
+      '"run_windows": _run_windows,', '"ticks": _ticks,',
+    ].join('\n\t\t')));
   // kinds' revision has already been checked out inside build/. Keep the real job loop,
   // run metadata and lane lock, replacing only its external worktree checkout.
   const kinds = join(tree, 'tools/gauntlet/kinds.mjs');
