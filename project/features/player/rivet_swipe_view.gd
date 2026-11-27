@@ -73,7 +73,13 @@ func _process(_frame: float) -> void:
 	if on:
 		var w: StringName = RivetFrames.weapon_of(rig)
 		_plasma = MeleeHit.plasma_wide and w == RivetSwipe.PLASMA
-	on = on and MeleeSwing.cutting(rig.clips.strike_t, rig.clips.strike_ph)
+	var c: MeleeCombo = _pilot.melee.combo
+	var h: MeleeHit = c.current()
+	var claw: bool = MeleeSweep.on and c.table.id == MeleeTable.CLAW
+	if claw:
+		on = on and MeleeSwing.sharp and h != null and MeleeSweep.cuts(h, c.tick_in)
+	else:
+		on = on and MeleeSwing.cutting(rig.clips.strike_t, rig.clips.strike_ph)
 	z_index = rig.plan.head_z - 1 - _z_over_rigs() if o >= 5 else 0
 	_root = band_root(self, rig)
 	_r = radius_m(_reach_m()) * SimConst.PX_PER_M
@@ -82,12 +88,13 @@ func _process(_frame: float) -> void:
 			_from = NAN
 		_after = 0
 		_drawn_tip(rig.head_card)
-		var a: float = rig.face_to + _sweep(rig) - global_rotation
+		var sweep: float = MeleeSweep.span(c, h).y if claw else _sweep(rig)
+		var a: float = rig.face_to + sweep - global_rotation
 		if not _angles.is_empty():  # one sweep, not the long way round when the aim crosses +-PI
 			a = RivetSwipeTip.unwrap(_angles[_angles.size() - 1], a)
 		@warning_ignore("return_value_discarded")
 		_angles.append(a)
-		if _angles.size() > MeleeSmearView.trail_frames(_pilot.melee.combo.table):
+		if _angles.size() > MeleeSmearView.trail_frames(c.table):
 			_angles.remove_at(0)
 	elif not _angles.is_empty():
 		_after += 1
@@ -172,7 +179,7 @@ static func radius_m(reach_m: float) -> float:
 func _sweep(rig: CutRig) -> float:
 	var c: MeleeCombo = _pilot.melee.combo
 	var side: float = RivetSwipeTip.side_of(c.last_index)
-	var h: MeleeHit = _hit()
+	var h: MeleeHit = RivetSwipeTip.hit_of(c)
 	var arc: float = (
 		maxf(RivetHeldView.SWEEP_MIN, acos(clampf(h.cone_dot, -1.0, 1.0))) if h else 1.0
 	)
@@ -181,13 +188,8 @@ func _sweep(rig: CutRig) -> float:
 
 
 func _reach_m() -> float:
-	var h: MeleeHit = _hit()
+	var h: MeleeHit = RivetSwipeTip.hit_of(_pilot.melee.combo)
 	return h.reach_m if h != null else ARM_MIN_M
-
-
-## The current hit, or the one that just ended (its follow-through still draws).
-func _hit() -> MeleeHit:
-	return RivetSwipeTip.hit_of(_pilot.melee.combo)
 
 
 func _z_over_rigs() -> int:
