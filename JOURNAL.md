@@ -259,3 +259,26 @@ QUEUE add: 03j light-gun shove reads in play (measure the cop's drawn step px at
 QUEUE (re-plan 19:06, from the scored sheet): 1. 03i robot posterise / human black halo (running). 2. 03k hand cannon kill leaves the human standing (cause first). 3. 02e-b crescent (running). 4. 03h matrix after (Astra, running) -> score with the same rubric. 5. 03j light-gun shove reads (incl. riot cop reaction 0). 6. 04a move measure (Astra chained). 7. rifle shove (NEED director). 8. plasma sword, hygiene.
 - 19:22 MILESTONE GATE PASS on `7234bea71` (items 1, 3 shove + size, 03g cop hit art): lint 19/19, unit 4712/0/2 skipped, scenarios 68 (rig_stress p50 1.044 ms CONTENDED, 7 other runs), parity 1200 steps + fault at 629, selftest goldens 11/11, release-compile 1035/0. `build/gate/7234bea71346/gate.json`. Gate snapshot `Temp/gtai-gate-7234bea71346` is mine (left for the gate tool's reuse; remove at merge cleanup). Lane Godot now: Astra 03h + 02e-b.
 - 19:23 brief ready `evidence/briefs/n33-fight-03k-cannon-blowback.md` (hand-cannon kill slides the man upright: cause first, fallen drawing from kill +6, take).
+- 19:45 BUILDER 02e-b-crescent 54 accepted-partial (opus). On `n33-fight-02c`: `1c163dd4e` (blade_volume facing-0 crash fixed + test), `0623c39af` (crescent code, tests, look), `abdf074b0` (table, split, mutate). Band area 2-40 % of 02d per tile (bar <= 45 %), <= 0.14 m past the tip (bar 0.3). The 135/225 excess = the baked LEFT WIND-UP cell (tick k4, no band drawn), ~0.3 m over. Reach table now follows the ART: katana 2/8 (0: 3.17, 180: 3.41 thrust cells long; 45/90/315: 2.19/2.44/1.86 short), baton 2/8, plasma 3/8, chainsaw 7/8, hands 4/8. Mutate rivet_swipe_view 8/20 = 40 % (bar 50; survivors = polygon/colour lines).
+  LOOK `n33f-02c/evidence/n33-fight/02-reach/look_02e_katana.png`: PASS on shape: a thin cream hook leaves the blade tip and curves back along the cut in all 5 facings; no fan, no blob. Concern: at 32 px/m it may be too small to read as a swing: needs the play take before merge.
+  DECISION fight n33 02e: the swoosh rides the drawn blade (no band reaching past the art); the reach bar is now an ART bar: the drawn blade length per octant (strike/thrust/wind-up cells) must match hit reach + body. Lever = Codex edits of the katana strike cells, blade length only, one octant row per job (rejected: scaling the whole cell, it scales Rivet; rejected: a band projected to hit reach, it read as a detached wedge in 02c).
+- 19:45 `build/n33/s7/slot_03i.ok` written: 03i may use the lane's second Godot now.
+- 19:46 briefs ready: `evidence/briefs/n33-fight-02f-crescent-take.md` (sonnet, film only: gauntlet katana seed 15 old band | crescent, 32 + 64 px/m, swoosh visible frames/length; decides the merge of `n33-fight-02c`), `n33-fight-02g-katana-blade-art.md` (opus, images <= 12: blade length per octant to hit reach + body, katana >= 6/8, non-blade diff < 1 %).
+
+### Session 7 ledger
+- ASTRA 03f-rifle-shove 18 accepted-partial (n=10): play film shove off|on, rifle BLOCKED (NEED director).
+- BUILDER 03s-score-before 7 accepted (opus): 140 cells scored, `1b4d11657`.
+- BUILDER 02e-b-crescent 54 accepted-partial (opus): crescent passes look + area; reach now an art bar; mutate 40 %.
+- BUILDER 03i-hit-flash running (opus, since 19:06, hard stop 20:15, `n33f-03i`).
+- ASTRA 03h-matrix-after running (n=11, since 19:01, hard stop ~20:11); chain 04a after it (pid 58700).
+- GATE PASS `7234bea71`.
+- Brief better next time: a reach bar measured as a mask p95 rewarded a big band; bars on a drawn effect need a shape bar AND a measure that cannot be gamed by pixel count (tip path).
+
+BUILDER RUNNING 03i-hit-flash since 19:06 (opus sub-agent in `n33f-03i`, branch `n33-fight-03i`; dies with this session at 20:19 if not done; its commits land on that branch).
+ASTRA RUNNING 03h-matrix-after since 19:01 (pid 19436, in n23-street; out `evidence/briefs/n33-fight-03h-go.out.txt`).
+CHAIN pid 58700 launches ASTRA 04a-move-measure after 03h (`build/n33/s7/chain_04a.log`).
+NEXT: (0) `git -C ../n33f-03i log --oneline -5` + `status` + `evidence/n33-fight/03-matrix/03i-cause.md` there: what 03i committed; LOOK `03i/look_03i.png`; if partial, a fresh 03i-b call from its cause file. Astra 03h out tail: score `after-03h` with the 03s rubric (a scorer sub-agent, same brief with the label changed) -> before/after means. `build/n33/s7/chain_04a.log`.
+(1) Godot slots: Astra (03h then 04a) holds one; the other: 02f take (sonnet, 35 min) first, it decides the `n33-fight-02c` merge; then 03k hand cannon (`n33-fight-03k-cannon-blowback.md`) or 03i-b; 02g art after 02f.
+(2) Merge `n33-fight-02c` (crescent) into n33-fight `--no-ff` once 02f's take reads as good or better; merge `n33-fight-03i` after review + look.
+(3) Gate: next fight slot (even run hours: 20:40-21:40 or 22:40-23:40) on the head with 02c/03i merged.
+(4) QUEUE: 03i robot posterise -> 03k cannon kill -> 02f/02g reach art -> 03h after scores -> 03j light-gun shove reads + riot cop -> 04a/04b moves -> plasma sword -> hygiene (rivet_swipe_view 40 %, human_react 20 %, blade_marks, shot_draw, melee_smear_view, replay header flags). NEED director: rifle shove line (19:01).

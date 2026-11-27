@@ -83,7 +83,7 @@ each item is given honestly below.
 - Disk: C: fell to 9 GB free (shared machine); merged builder worktrees removed, about 10 min.
 
 ## Gates
-- `7234bea71` (items 1, 3 shove + size, 03g cop hit art): `gate: PASS; ...uild\gateǓ4bea71346\gate.json`.
+- `7234bea71` (items 1, 3 shove + size, 03g cop hit art): `gate: PASS`, `build/gate/7234bea71346/gate.json`.
   Lint 19/19, unit 4712 passed / 0 failed, 68 scenarios (rig_stress p50 1.044 ms CONTENDED with 7 other runs),
   parity bit for bit with the planted fault caught at 629, look goldens 11/11, release-compile 1035/0.
 - `e0e08dd4a` (item 1 fixed hold, item 3 shove and hit size): `gate: PASS`, `build/gate/e0e08dd4ac78/gate.json`.
