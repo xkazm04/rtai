@@ -1,4 +1,4 @@
-# REPORT lane foes, run n33 (draft 5, 2026-11-27 ~23:10)
+# REPORT lane foes, run n33 (draft 6, 2026-11-28 ~00:30)
 
 Branch `n33-foes`, worktree `gtai-wt/n23-prologue`, base `int-n32` = `e4927ff3c`. Owner's themes for this lane:
 enemy design and animations, AI of different enemies. Running draft: replaced every ~6 hours.
@@ -75,6 +75,18 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
     stand planted beside the shelter with their aim lines on Rivet; on the left they mill about in the clump.
   - **What a player feels:** a gunner stops, aims for a second and pours a long burst down one line that he can step out
     of, instead of walking about.
+- **Contractor: fire, then shift (accepted for the default flip).** `a3c455fc2`, `ed3516ce4`, `4974c3be9`, `ced3b8593`;
+  `evidence/n33/foes/item1/sig_shift/sig_shift.md`.
+  - **Behaviour:** after each burst the contractor stops firing, runs about 40 degrees round Rivet at its preferred range
+    (2.4 m/s) and fires again from the new angle.
+  - **Numbers (10 paired seeds):** strafe+flank 11.9 -> 29.3 % (bar 30, missed by 0.7 points, per-seed sd about 8),
+    close+back 83 -> 51 %, shots 0.60 -> 0.67 a second, damage per minute 11.1 -> 10.9, life 7.1 -> 7.6 s, the bot's
+    waves 1-4 damage 66.3 (paired +4.6, sd 20.0): 5 of 6 bars. Mutate `foe_sig_shift.gd` 12/15.
+  - **Take:** `gtai-masters/n33/foes/sig_shift_contractor_side.mp4` (seed 4 wave 5, 24 s). I read the right side: it
+    fires from the top of a zebra crossing at 13.2 s, crosses it and stands at the far end by 16.8 s. A burst from the new
+    spot is not clear in my stills (the track records the next release).
+  - **What a player feels:** a contractor fires, then runs to a new angle, so cover against him from one side does not
+    last.
 
 ## What does not
 
@@ -103,7 +115,7 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
 - **The sidestep take does not show a clean dodge.** A dodge pilot now steps Rivet out of a drawn swing 0.4 s before
   the strike (`3eca422c7`). The thug take (`sidestep_thug64_side.mp4`, seed 3 wave 7) is a clump of 11 foes, so no single
   dodge or miss can be seen; the riot take was void (no riot cop in that wave).
-- **Not built yet:** contractor "fire, then shift" and the shield robot screen (both queued on Astra). The warden and
+- **Not measured yet:** the shield robot screen (built `9c092f2e6`, Astra measuring). The warden and
   Sergeant Mulroney get no signature: both are excluded from the gauntlet roster and fight only in the prologue, which is
   not this run's (decision line `e6cc0dfce`). Item 1's blind bar counts the 10 kinds the gauntlet spawns.
 - **Not run yet:** the blind test after the signatures, and the silhouette test (item 4: the lineup must first draw all

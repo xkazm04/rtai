@@ -43,3 +43,12 @@ Write the two pins now; **no Godot until `C:/Users/kazda/kiro/gtai-n33/logs/foes
 (the lane gate holds the slot). Then the by-hand mutant proof and the one-test runs. **Hard stop 23:48 local time**
 (check `date`); commit each pin as it passes (by 23:45). Steps 3-5 (mutate runs, pins.md) are the next call: write what
 you proved into `evidence/n33/foes/item5/pins.md` only if there is time.
+
+## Addendum (00:20): this call is steps 3-5 only (b27a2)
+
+Steps 1-2 landed in `899b4cc79` (both pins proven by hand). Run steps 3, 4 and 5 now. **Hard stop 00:58 local time**
+(check `date`); commit `evidence/n33/foes/item5/pins.md` + the mutate json(s) by 00:55. Astra runs the lane's other Godot
+(b25 shield screen): one Godot of yours at a time; mutate runs its own Godot in a temp worktree, so run the three mutate
+calls one after another, never in parallel. Step 4 budget 15 min: if `test_map` names more than ~6 test files, pass the 3-4
+that name `EnemyWeapon` directly. If you pin a survivor (step 4), check the test file with `node tools/godot/check.mjs`
+before its commit. Never `core.hooksPath` tricks or `--no-verify`.

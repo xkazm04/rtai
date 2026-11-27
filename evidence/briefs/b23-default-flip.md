@@ -45,3 +45,20 @@ push.
 
 Report: commits, every moved pin and why, the reach check for quest 1 / prologue / parity, the rail and per-kind table,
 what you could not do. END.
+
+## Addendum (23:53, director): the flip's scope, decided
+
+Read before step 1. The prologue loads the same roster and fights a `riot_cop` formation
+(`project/boot/prologue/prologue_formation.gd:95`, squad brain set in `prologue_game.gd:84`): a top-level `signature`
+alone would change the prologue, which is not ours tonight. Decision: **a stage that writes its own `max_shooters`
+keeps the legacy squad rules, the signature included**, the same rule n32 used for share and sticky cover
+(`EnemyRoster.max_shooters` setter, `project/features/combat/ai/enemy_roster.gd:69-74`, resets `max_shooters_share` and
+`cover_sticky`). So: in that setter also set `signature = "none"`; this file is yours for that one line plus its comment
+(and a GUT test in `project/tests/unit/` that a roster with `signature` set reads `"none"` after `max_shooters` is
+written, and keeps it otherwise). `--foe-sig=<x>` still wins over the roster (an explicit flag reaches every stage, as
+today). Then in step 2 report, with file:line, which stages write `max_shooters` (prologue `prologue_squad.gd:38`, arena
+pit `features/arena/arena_stage.gd:74`, quest 1?) and confirm the gauntlet does not (its share 0.9 and sticky cover must
+survive: check `--foe-sig` unset gives the list on in a gauntlet smoke, e.g. one `kinds.mjs` seed). Quest 1 arenas:
+whatever the rule gives them, say it in the report; they are measured in a later call (item 5), not here.
+Decisions line gets one more clause: "stages that write their own max_shooters (prologue, arena pit<, quest 1>) keep
+the legacy rules incl. signature none".
