@@ -176,3 +176,21 @@ NEXT (replaces (0)/(1) above): merges done. Start sonnet 02c at once (one Godot 
   LOOK `after-03e/cells/gloria_patrol_cop.png`: the height pop is gone, but a STYLE pop remains: the hit/clutch cells (+0..+6) are a thin, small-headed figure in a finer line, the alive aim cells (+12/+24, foes' p70 redraw) a chunky, big-headed one. A player still sees the cop change drawing on every hit. QUEUE 03g: redraw the patrol cop (then riot/swat) hit + clutch cells in the alive p70 style, Codex edits with the alive sheet as reference, one row per job (hit cells are ours).
 - 17:05 ASTRA RUNNING 01f-hold-live since 17:05 (n=8 fresh, pid 10660, in n23-street on n33-fight, go brief `evidence/briefs/n33-fight-01f-go.md`; hard stop 18:15).
 - 17:10 REPORT.md draft 2 (what does not: 02c look fail, style pop, hold floor, rifle; next steps). brief ready: `evidence/briefs/n33-fight-03g-cop-hit-style.md` (Codex edits of `cop_patrol_{shoulder_hit,gut_hit,hit}.png` in the living p70 style, one row per job, <= 15 images, look at 64 px/m before commit; opus).
+- 17:04 `cad9e1207` journal + REPORT draft 2 + briefs + builder results (hook 1 min). (Earlier 17:10 stamp on the REPORT line was my estimate; the clock said 17:03.)
+
+### Session 5 ledger
+- BUILDER 02c-one-blade 46 bounced-partial (sonnet; table + commits on `n33-fight-02c`, look fails, not merged).
+- ASTRA 03e-size-pop n=6 3 bounced (worktree conflict), n=7 49 accepted (`a820ef7b5`, `e0e08dd4a`).
+- ASTRA 01f-hold-live running (n=8).
+- Director: first gate started on `7f5b59a1a`; disk cleanup; briefs 01f, 02d, 03f, 03g.
+
+GATE RUNNING since 16:59 (Start-Process pid 66888, `node tools/gate/run.mjs --rev=7f5b59a1a`, log `build/n33/s5/gate.log`, gate.json path in its last lines).
+ASTRA RUNNING 01f-hold-live since 17:05 (pid 10660, in n23-street on n33-fight; out `evidence/briefs/n33-fight-01f-hold-live.out.txt`; hard stop 18:15).
+NEXT: (0) gate result: quote its line + gate.json in REPORT; a red step -> read it; a tool-test timing flake alone -> re-run. Astra 01f out tail + `git log` (its commits land on n33-fight directly); LOOK at its films/stills in `gtai-masters/n33/fight/01-last-kill/`.
+(1) Start at once (two Godot = the lane cap; the gate counts while it runs): opus 02d (brief `evidence/briefs/n33-fight-02d-swoosh-on-blade.md`, works in `n33f-02c`) and, when Astra or the gate frees a slot, sonnet 03f (`n33-fight-03f-rifle-shove-take.md`). Then opus 03g (`n33-fight-03g-cop-hit-style.md`, images), 04a (`n33-fight-04a-move-measure.md`).
+(2) Merge each finished `n33-fight-<tag>` branch with `--no-ff` (baseline conflicts via `tools/debt/merge_baseline.mjs`); never merge `n33-fight-02c` until its look passes.
+(3) Hygiene queue: mutate `human_react.gd` 20 %, `last_kill_hold.gd` 25 % (01f should raise it), `rivet_swipe_view.gd` 32 %, `fight_shove.gd` line 32.
+(4) Next gate in the fight slot 18:40-19:40 on the latest code commit.
+- 17:32 FRICTION gate 33 min lost: the first gate (16:59) died at once, "snapshot ... exists without its marker": my killed nohup launch (16:58) left a half-made `Temp/gtai-gate-7f5b59a1a8fc`. Removed (mine), pruned. Lesson: never kill a gate in its first seconds; launch it with Start-Process the first time.
+- 17:32 GATE RUNNING since 17:31 (Start-Process pid 67968) `node tools/gate/run.mjs --rev=e0e08dd4a` (items 1, 3 shove, 03e size fix), log `build/n33/s5/gate2.log`, evidence log `build/gate/e0e08dd4ac78/evidence.log` (~25 min). Snapshot made OK.
+NEXT (0) above: read `build/n33/s5/gate2.log` (not gate.log).
