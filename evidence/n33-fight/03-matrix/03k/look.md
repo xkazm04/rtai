@@ -18,6 +18,12 @@ Travel is measured in the street plane from the pre-contact position. For a surv
 
 The fixed cells were rendered again with the matrix pinned to `ee73e5f10154c34aab28d8aaa78bf003f08d4197`. All five lethal strips reproduced the pre-commit look pixel for pixel. Only the first non-lethal riot-cop frame differed between captures. The five PNGs here are the pinned capture.
 
-The side-by-side film is `C:/Users/kazda/kiro/gtai-masters/n33/fight/03-reaction/hand_cannon_kill_before_after.mp4`. The average bot naturally drew the hand cannon in seed 29, wave 3. Both takes use movie frames 3420 through 4619 at 64 px/m. At 16.88 seconds the last shot kills on simulation tick 3949 (movie frame 4433). Both runs recorded 60 ticks to settle and opened the cards at frame 4508. The film uses the same native-resolution crop on each side. FFprobe measured 1920 ? 1080, 60 fps, 1,200 frames and 20.000 seconds.
+The side-by-side film is `C:/Users/kazda/kiro/gtai-masters/n33/fight/03-reaction/hand_cannon_kill_before_after.mp4`. The average bot naturally drew the hand cannon in seed 29, wave 3. Both takes use movie frames 3420 through 4619 at 64 px/m. At 16.88 seconds the last shot kills on simulation tick 3949 (movie frame 4433). Both runs recorded 60 ticks to settle and opened the cards at frame 4508. The film uses the same native-resolution crop on each side. FFprobe measured 1920 x 1080, 60 fps, 1,200 frames and 20.000 seconds.
 
 The reaction digest held at 1400046892. The brutality scenario report matched the starting revision byte for byte and the 3,600-tick replay retained its pinned final hash. All three scenarios passed on each revision.
+
+## Checks
+
+The three focused blowback tests passed. The changed suite passed 4,703 tests and skipped two. The radio-station test in `test_audio_driving.gd` passed on its isolated retry in both runs. Full lint passed all 19 checks, and all 13 fight-tool tests passed.
+
+At `ee73e5f10`, mutation testing sampled 20 of 29 candidates in `kill_blowback.gd` with `test_kill_blowback` as the oracle. The score was 20 killed / (20 killed + 0 survived), 100%. No timeouts or invalid mutants.
