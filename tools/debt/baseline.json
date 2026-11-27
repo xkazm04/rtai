@@ -248,7 +248,8 @@
         "2026-11-26: n31 ghost 24b: the Kerf measure logs why a relock found nobody (dev only) (dev_loc 41423 -> 41447)",
         "2026-11-26: ghost_n31_refusal probe for n31 ghost (dev_loc 41447 -> 41526)",
         "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (dev_loc 45851 -> 45864)",
-        "2026-11-26: --foe-cover for n32 foes (dev_loc 45864 -> 45911)"
+        "2026-11-26: --foe-cover for n32 foes (dev_loc 45864 -> 45911)",
+        "2026-11-27: n32 foes: cover-walk probe (dev_loc 45911 -> 46059)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -260,7 +261,7 @@
         "project/dev/cast": 4195,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/foes_n31": 1082,
+        "project/dev/foes_n31": 1230,
         "project/dev/frames": 1087,
         "project/dev/gauntlet": 2605,
         "project/dev/ghost-forms": 1939,
@@ -294,7 +295,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 45911
+      "total": 46059
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -598,7 +599,8 @@
         "2026-11-26: n31 merge: launch_args KNOWN_FLAGS of foes (--foe-moves, --foe-fire) and melee (--melee-sweep, --kill-feed) combine (files_past_soft_cap 73 -> 73)",
         "2026-11-25: n31 ghost measure dev tool (files_past_soft_cap 69 -> 70)",
         "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (files_past_soft_cap 74 -> 75)",
-        "2026-11-26: --foe-cover for n32 foes (files_past_soft_cap 75 -> 75)"
+        "2026-11-26: --foe-cover for n32 foes (files_past_soft_cap 75 -> 75)",
+        "2026-11-27: n32 foes: cover-walk probe (files_past_soft_cap 75 -> 76)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -616,6 +618,7 @@
         "project/dev/bench/node_spans.gd": 263,
         "project/dev/cast/cast_size_beside.gd": 204,
         "project/dev/enemy_ai/enemy_rig_fight.gd": 243,
+        "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/gauntlet/gauntlet.gd": 213,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
@@ -677,7 +680,7 @@
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 75
+      "total": 76
     },
     "lane_named_dev_dirs": {
       "accepted": [
