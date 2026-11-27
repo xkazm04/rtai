@@ -58,7 +58,7 @@ func _crop_now() -> Image:
 	var side: int = ppm * 3
 	var screen: Transform2D = _cast.rigs.get_canvas_transform()
 	var at: Vector2 = screen * (facts.crop_focus(_anchor) * SimConst.PX_PER_M)
-	var foot: Vector2 = HIT_FRAMING.get(kind, Vector2(0.5, 0.70))
+	var foot: Vector2 = MatrixCrop.HIT_FRAMING.get(kind, Vector2(0.5, 0.70))
 	var im: Image = get_viewport().get_texture().get_image()
 	var rect: Rect2i = Rect2i(Vector2i(at - side * foot), Vector2i(side, side))
 	if not Rect2i(Vector2i.ZERO, im.get_size()).encloses(rect):
