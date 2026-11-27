@@ -28,3 +28,25 @@ The pre-change probe replayed average seed 3, the round-one seed with the most l
 | In lane and moving during recovery | 575 | 12.2% |
 
 The counts sum to 3,832 close and 893 back ticks. All 575 moving in-lane ticks had recovery motion above the classifier's 0.25 m/s threshold.
+
+Average bot, greedy picks, wheel controls, seeds 1–10, ten-wave limit. The none arm is the archived ten-seed pool in `../sig_charge/none`. The final signature arm is in `on2`. Each share pools living gunner ticks. Each lifetime median uses the same nearest-rank calculation as the gauntlet aggregate.
+
+The gunner holds its last visible firing line for one tell (54 ticks, 0.90 s). It cancels the burst and side step on sight loss, tracks the last visible position, then resumes squad movement if the line stays blocked. The final burst scale is 1.45.
+
+| Per living gunner | None | Round 2 | Bar | Verdict |
+| --- | ---: | ---: | --- | --- |
+| Tell | 0.39% | 16.21% | ≥15% | PASS |
+| Hold + tell + fire | 14.05% | 52.03% | ≥45% | PASS |
+| Close + back | 85.95% | 47.97% | ≤50% | PASS |
+| Releases/s | 0.233 | 0.573 | ≥0.12 | PASS |
+| Damage/min, stated band | 8.72 | 4.68 | 3.92–6.54 | PASS |
+| Damage/min, ten-seed baseline | 8.72 | 4.68 | 6.5411–10.9018 (±25%) | MISS |
+| Lifetime p50 | 9.32 s | 11.65 s | 6.52–12.12 s (±30%) | PASS |
+
+Exposure was 28 gunners across 322.5 alive-seconds with none and 28 across 345.4 with the signature. The six-seed reference was 5.23 damage/min. The ten-seed baseline is 8.7214, so its lower limit exceeds the stated 6.54 cap. Both checks use unrounded measurements.
+
+Damage taken by the bot includes all attributed damage to Rivet and unattributed damage. Paired differences (signature minus none, seeds 1–10) were +18.26, 0, -57.44, 0, -87.84, 0, +41.25, 0, +128.81, 0 HP. Mean +4.30 HP, sample SD 57.21 HP (10 pairs).
+
+In earlier ten-seed trials with the same hold, 1.18× yielded 3.58 damage/min, 48.46% close/back and 11.68 s lifetime p50, 1.72× yielded 10.50 damage/min, 46.74% close/back and 11.68 s lifetime p50, 1.35× yielded 3.98 damage/min, 47.85% close/back and 12.30 s lifetime p50.
+
+The plant handler runs only when the gunner signature is selected. With `--foe-sig=none`, seed 1 reproduced the archived 10,193-byte base result (SHA-256 `79edd0b51efe5bfad0fd96bcc01a55ebdbe195910a6fb59385a43c4c8c86d91d`).

@@ -181,7 +181,7 @@
       "reaction_s": 0.5,
       "shield_front_mult": 1,
       "signature": {
-        "burst_damage_scale": 1.05,
+        "burst_damage_scale": 1.45,
         "burst_gap_s": 0.12,
         "burst_rounds": 5,
         "kind": "plant",
