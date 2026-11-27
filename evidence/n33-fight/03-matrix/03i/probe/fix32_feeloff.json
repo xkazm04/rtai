@@ -1,0 +1,52 @@
+{
+  "feel": "off",
+  "offsets": [
+    -1,
+    0,
+    1,
+    2,
+    4
+  ],
+  "ppm": 32,
+  "rows": [
+    {
+      "contact_tick": 53,
+      "frames": [
+        {
+          "black": 0.342,
+          "luma": 0.184,
+          "offset": -1,
+          "px": 927
+        },
+        {
+          "black": 0.323,
+          "luma": 0.23,
+          "offset": 0,
+          "px": 1018
+        },
+        {
+          "black": 0.33,
+          "luma": 0.232,
+          "offset": 1,
+          "px": 1038
+        },
+        {
+          "black": 0.324,
+          "luma": 0.232,
+          "offset": 2,
+          "px": 1044
+        },
+        {
+          "black": 0.34,
+          "luma": 0.229,
+          "offset": 4,
+          "px": 1055
+        }
+      ],
+      "kind": "patrol_cop"
+    }
+  ],
+  "schema": "gtai.flash-probe/1",
+  "tint": "print",
+  "weapon": "pistol"
+}

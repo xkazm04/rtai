@@ -19,6 +19,9 @@ const META: StringName = &"ink_hit_was"
 const REF_VIEW_PX: float = 0.2
 ## How far the hit flash lifts a card's drawing toward cream (ink_line.gdshader `flash`).
 const FLASH_LIFT: float = 0.5
+## Below this share of REF_VIEW_PX (32 px/m) the pulse draws no ink ring, only the flash: the
+## ring inked the hit cells' soft edges into a black halo there (03i probe: 0.84 near-black).
+const RING_FROM: float = 0.75
 
 static var _rows: Dictionary[StringName, Vector2i] = {}  # class -> (level, ticks)
 static var _loaded: bool = false
@@ -35,6 +38,7 @@ static func hit(rig: CutRig, hit_class: StringName, tick: int) -> void:
 	var p: Pulse = Pulse.new()
 	p.rig = rig
 	p.level = at_view(row.x, PartMaterials.view_px)
+	p.lift = lifts(PartMaterials.view_px)
 	p.start = tick
 	p.ticks = row.y
 	_live[rig.get_instance_id()] = p
@@ -47,7 +51,7 @@ static func step(tick: int) -> void:
 		var rig: CutRig = p.rig if is_instance_valid(p.rig) else null
 		var lvl: int = level_at(p.level, tick - p.start, p.ticks) if rig != null else 0
 		if rig != null:
-			_dress(rig.head_card, lvl, rig.is_tinted())
+			_dress(rig.head_card, lvl, rig.is_tinted() or p.lift, 0 if p.lift else lvl)
 		if lvl <= 0:
 			@warning_ignore("return_value_discarded")
 			_live.erase(id)
@@ -79,6 +83,11 @@ static func at_view(level: int, view_px: float) -> int:
 	return clampi(roundi(float(level) * view_px / REF_VIEW_PX), 1, MAX_LEVEL)
 
 
+## True when a pulse at `view_px` flashes the drawing instead of pressing the ring.
+static func lifts(view_px: float) -> bool:
+	return view_px > 0.0 and view_px < REF_VIEW_PX * RING_FROM
+
+
 static func px_of(level_n: int) -> float:
 	return float(clampi(level_n, 0, MAX_LEVEL)) * STEP_PX
 
@@ -94,14 +103,15 @@ static func live() -> int:
 	return _live.size()
 
 
-## The card wears level `lvl`'s material, lit while tinted (keeping what it had), or gets it back.
-static func _dress(card: Sprite2D, lvl: int, lit: bool) -> void:
+## While `lvl` > 0 the card wears ring level `edge`'s material, lit or not (keeping what it had);
+## at 0 it gets its own back.
+static func _dress(card: Sprite2D, lvl: int, lit: bool, edge: int) -> void:
 	if card == null:
 		return
 	if lvl > 0:
 		if not card.has_meta(META):
 			card.set_meta(META, card.material)
-		var m: ShaderMaterial = material(lvl, Vector2i(card.hframes, card.vframes), lit)
+		var m: ShaderMaterial = material(edge, Vector2i(card.hframes, card.vframes), lit)
 		if card.material != m:  # a level held over frames costs no re-assignment
 			card.material = m
 	elif card.has_meta(META):
@@ -163,5 +173,6 @@ static func _load() -> void:
 class Pulse:
 	var rig: CutRig = null
 	var level: int = 0
+	var lift: bool = false
 	var start: int = 0
 	var ticks: int = 0

@@ -9,6 +9,7 @@ var _view_px: float = PartMaterials.view_px
 
 func before_each() -> void:
 	InkHit.reset()
+	PartMaterials.view_px = InkHit.REF_VIEW_PX  # the ring's own view (64 px/m)
 	_rig = CutRig.new()
 	_card = Sprite2D.new()
 	_card.hframes = 5
@@ -140,18 +141,26 @@ func test_the_press_scales_with_the_view_and_64_px_per_m_keeps_the_table() -> vo
 	assert_eq(InkHit.at_view(6, 0.8), InkHit.MAX_LEVEL, "capped")
 
 
-func test_a_hit_at_32_px_per_m_draws_half_the_line_of_64() -> void:
+func test_a_hit_at_32_px_per_m_flashes_and_at_64_presses_the_line() -> void:
 	PartMaterials.view_px = 0.1
 	InkHit.hit(_rig, &"heavy", 10)
 	InkHit.step(10)
 	var at_32: float = (_card.material as ShaderMaterial).get_shader_parameter("hit_edge")
+	assert_eq(_param(_card.material as ShaderMaterial, "flash"), InkHit.FLASH_LIFT, "32: lit")
+	InkHit.step(10 + InkHit.row_of(&"heavy").y)
+	assert_null(_card.material, "its own material back after the flash")
 	InkHit.reset()
 	PartMaterials.view_px = 0.2
 	InkHit.hit(_rig, &"heavy", 10)
 	InkHit.step(10)
 	var at_64: float = (_card.material as ShaderMaterial).get_shader_parameter("hit_edge")
 	assert_eq(at_64, 2.0, "heavy: 2 px at 64 px/m, today's look")
-	assert_eq(at_32, 1.0, "heavy: 1 px at 32 px/m")
+	assert_eq(_param(_card.material as ShaderMaterial, "flash"), 0.0, "64: the line alone")
+	assert_eq(at_32, 0.0, "32 px/m: no ink ring (it inked a black halo), the flash instead")
+	assert_true(InkHit.lifts(0.1))
+	assert_false(InkHit.lifts(InkHit.REF_VIEW_PX * InkHit.RING_FROM), "48 px/m presses")
+	assert_false(InkHit.lifts(0.2))
+	assert_false(InkHit.lifts(-1.0), "an unknown view presses as before")
 
 
 func test_the_flash_lifts_the_real_drawing_and_never_draws_a_line() -> void:
