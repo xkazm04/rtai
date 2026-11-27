@@ -165,3 +165,10 @@ NEXT (for the Director / next run): merge `n32-melee` as is (REPORT.md Merge not
 
 NEXT (Director): merge `n32-melee` as is per REPORT.md Merge notes; `--plasma-wide` waits for the owner's call; item 3 lever and the owed mutates (`shot_draw.gd`, `melee_smear_view.gd`) are in Next steps.
 - 07:35 Session 7 ends. No builder running, no Godot of mine running, lane lock free.
+
+## Session 8 (iteration 8, REPORT), 07:40 - 07:42
+
+- 07:40 START. Tree clean at 9613fe6b0 (inert since the gated 041b7551d); no builder, no Godot of mine. REPORT.md already holds every section; header retitled final, gate note says inert-only since. cites `REPORT.md --tracked`: 14 paths, 14 ok; the four masters files it names (`play_wave3_b_side.mp4`, `rounds_64_main_vs_n32.png`, `play_plasma_fan_side.mp4`, `play_fan_zoom2x_t19.8-20.2.png`) and `frames.json` exist; `build/gate/041b7551d002/gate.json` exists.
+
+NEXT (Director): merge `n32-melee` per REPORT.md Merge notes; `--plasma-wide` waits for the owner's call; item 3 lever and owed mutates (`shot_draw.gd`, `melee_smear_view.gd`) in Next steps.
+- 07:42 Session 8 ends. No builder running, no Godot of mine running, lane lock free.

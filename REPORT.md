@@ -1,4 +1,4 @@
-# n32 melee: REPORT (session 5)
+# n32 melee: REPORT (final, iteration 8, 07:40)
 
 Lane `melee`, branch `n32-melee`, worktree `C:\Users\kazda\kiro\gtai-wt\n23-street`, cut from `main` `71ef7a745`.
 Gate: PASS on `041b7551d` (see Gate).
@@ -55,7 +55,7 @@ Gate: PASS on `041b7551d` (see Gate).
 `node tools/gate/run.mjs --rev=HEAD` on `041b7551d` (06:03-06:29, melee slot, no reels): `gate: PASS;
 build/gate/041b7551d002/gate.json` - lint 19 checks over 2433 files, unit 4620 passed / 0 failed / 2 skipped, scenarios 68,
 parity bit for bit over 1200 steps (planted mutation caught at step 629), selftest pass, export-audit 1030 loaded / 0 failed.
-Later commits are REPORT/JOURNAL only (inert).
+Later commits are REPORT/JOURNAL and evidence only (inert); no product change after 06:00. Masters films cited above checked present at 07:40.
 
 ## What does not
 - `--plasma-wide` is OFF by default: the wide sweep (draw and hit) is only seen with the flag. In play at 32 px/m the
