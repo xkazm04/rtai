@@ -1,0 +1,95 @@
+# n32 foes b3: where the cover walks come from (part A, measure only)
+
+Probe: `project/dev/foes_n31/cover_walks.gd` (read-only, beside `waiting_cause.gd`), at 0a9eb00fd plus this probe.
+Runs: `node tools/gauntlet/waiting.mjs --profiles=average --seeds=1 --seed0=<3|7> --waves=4 --tag=b3 --game-flag=--foe-cover=<sticky|legacy> --out=build/n32/b3-<mode>-a-s<seed>` (script `build/n32/b3-runs.sh`), tables by `node build/n32/b3-walks.mjs`. 19-42 s a run, all exit 0.
+
+A **walk** is a stretch of ticks in motion COVER, not strafing, more than FoeGait.ARRIVED_M from its destination (a new spot > 0.5 m away starts a new walk). **Bucket ticks** are its ticks that `waiting_cause` counted `cover`/`cover_short` (clear line, inside attack_m, TRAVEL): the bucket totals equal waiting_cause's cover counts exactly (sticky s3 1579 = 1579), so the table explains the whole "cover-walk share of TRAVEL" number.
+
+Start reasons: `peek_return` = token holder walking back to its hide after its peek (`_return_until`, BLIND_LIMIT 6 s); `first` = first cover of this cop; `end_<reason>` = a SquadCoverHold event since the last walk start (sticky: far/token/panic/near/lost; legacy only panic); `repick` = was in COVER, new spot (legacy 12-tick re-pick); `resume` = same spot again; `redraw` = back to COVER from strafe/flank/engage. Lengths: walked = path walked in the stretch; straight = cop-to-spot at the start; spot-Rivet = spot's distance to Rivet at the start. Toward = spot nearer Rivet than the cop.
+
+## Headline (waves 1-4, seeds 3 + 7, average)
+
+| mode | bucket ticks | of TRAVEL | peek_return bucket | first | repick | end_far | end_token | redraw |
+|---|---|---|---|---|---|---|---|---|
+| sticky | 2850 | 31.7 % | **2607 (91.5 %)** | 177 (6.2 %) | 0 | 26 (0.9 %) | 40 (1.4 %) | 0 |
+| legacy | 3205 | 33.8 % | **2757 (86.0 %)** | 256 (8.0 %) | 146 (4.6 %) | - | - | 41 (1.3 %) |
+
+**The cover walks the complaint counts are the token holder's return to its hide**, not re-picks and not `far`: 86-92 % of the bucket ticks, both modes, both seeds (80-92 %). The returns are long (median 5-5.7 m straight, 27 of 34 sticky / 36 of 46 legacy > 3 m), mostly AWAY from Rivet (4 of 34 / 7 of 46 toward), and slow to finish (~135 ticks each). `end_far` walks are many (43 sticky) but start out of range (median spot 21 m from Rivet) so they are almost never in the bucket (26 ticks). That is why sticky did not move the number: it removes the re-pick walks (legacy 146 + 41 bucket ticks), which were never the big part.
+
+## Per mode and seed
+
+### sticky
+
+waves 1-4: 146 walks, 7042 walk-ticks, 2850 bucket ticks (clear line, in range, cause cover*; waiting_cause counts 2850 of 8982 TRAVEL = 31.7 %)
+
+| start reason | walks | walk-ticks | bucket ticks | bucket % | median walked m | median straight m | > 3 m walks | toward Rivet | median spot-Rivet m |
+|---|---|---|---|---|---|---|---|---|---|
+| peek_return | 34 | 4582 | 2607 | 91.5 | 3.5 | 5.0 | 27 | 4 | 12.3 |
+| first | 50 | 1290 | 177 | 6.2 | 0.6 | 7.9 | 47 | 20 | 18.8 |
+| end_token | 16 | 355 | 40 | 1.4 | 0.4 | 4.9 | 12 | 8 | 14.8 |
+| end_far | 43 | 755 | 26 | 0.9 | 0.6 | 7.8 | 38 | 11 | 21.1 |
+| redraw | 1 | 12 | 0 | 0.0 | 0.2 | 9.2 | 1 | 0 | 12.8 |
+| repick | 2 | 48 | 0 | 0.0 | 0.7 | 3.6 | 1 | 1 | 7.0 |
+
+### legacy
+
+waves 1-4: 192 walks, 8928 walk-ticks, 3205 bucket ticks (clear line, in range, cause cover*; waiting_cause counts 3205 of 9473 TRAVEL = 33.8 %)
+
+| start reason | walks | walk-ticks | bucket ticks | bucket % | median walked m | median straight m | > 3 m walks | toward Rivet | median spot-Rivet m |
+|---|---|---|---|---|---|---|---|---|---|
+| peek_return | 46 | 6043 | 2757 | 86.0 | 3.5 | 5.7 | 36 | 7 | 10.6 |
+| first | 54 | 1397 | 256 | 8.0 | 0.5 | 7.6 | 51 | 18 | 18.4 |
+| repick | 63 | 1034 | 146 | 4.6 | 0.6 | 8.3 | 58 | 27 | 16.8 |
+| redraw | 27 | 418 | 41 | 1.3 | 0.3 | 5.7 | 21 | 12 | 13.4 |
+| end_panic | 2 | 36 | 5 | 0.2 | 0.6 | 5.1 | 1 | 0 | 9.3 |
+
+### sticky-s3
+
+waves 1-4: 78 walks, 3869 walk-ticks, 1579 bucket ticks (clear line, in range, cause cover*; waiting_cause counts 1579 of 4150 TRAVEL = 38.0 %)
+
+| start reason | walks | walk-ticks | bucket ticks | bucket % | median walked m | median straight m | > 3 m walks | toward Rivet | median spot-Rivet m |
+|---|---|---|---|---|---|---|---|---|---|
+| peek_return | 18 | 2596 | 1455 | 92.1 | 3.6 | 4.4 | 14 | 2 | 12.3 |
+| first | 23 | 654 | 88 | 5.6 | 0.7 | 7.7 | 22 | 10 | 18.3 |
+| end_token | 13 | 259 | 36 | 2.3 | 0.4 | 4.9 | 10 | 5 | 17.1 |
+| end_far | 23 | 348 | 0 | 0.0 | 0.6 | 7.5 | 22 | 4 | 21.5 |
+| redraw | 1 | 12 | 0 | 0.0 | 0.2 | 9.2 | 1 | 0 | 12.8 |
+
+### sticky-s7
+
+waves 1-4: 68 walks, 3173 walk-ticks, 1271 bucket ticks (clear line, in range, cause cover*; waiting_cause counts 1271 of 4832 TRAVEL = 26.3 %)
+
+| start reason | walks | walk-ticks | bucket ticks | bucket % | median walked m | median straight m | > 3 m walks | toward Rivet | median spot-Rivet m |
+|---|---|---|---|---|---|---|---|---|---|
+| peek_return | 16 | 1986 | 1152 | 90.6 | 3.3 | 6.0 | 13 | 2 | 11.7 |
+| first | 27 | 636 | 89 | 7.0 | 0.5 | 8.0 | 25 | 10 | 19.2 |
+| end_far | 20 | 407 | 26 | 2.0 | 0.6 | 9.2 | 16 | 7 | 19.0 |
+| end_token | 3 | 96 | 4 | 0.3 | 1.4 | 11.1 | 2 | 3 | 12.4 |
+| repick | 2 | 48 | 0 | 0.0 | 0.7 | 3.6 | 1 | 1 | 7.0 |
+
+### legacy-s3
+
+waves 1-4: 96 walks, 5167 walk-ticks, 1622 bucket ticks (clear line, in range, cause cover*; waiting_cause counts 1622 of 4213 TRAVEL = 38.5 %)
+
+| start reason | walks | walk-ticks | bucket ticks | bucket % | median walked m | median straight m | > 3 m walks | toward Rivet | median spot-Rivet m |
+|---|---|---|---|---|---|---|---|---|---|
+| peek_return | 24 | 3700 | 1486 | 91.6 | 3.7 | 5.1 | 19 | 2 | 11.7 |
+| first | 24 | 653 | 48 | 3.0 | 0.6 | 6.8 | 23 | 9 | 19.8 |
+| repick | 27 | 480 | 47 | 2.9 | 0.6 | 7.7 | 27 | 7 | 20.8 |
+| redraw | 19 | 298 | 36 | 2.2 | 0.4 | 5.2 | 15 | 7 | 16.4 |
+| end_panic | 2 | 36 | 5 | 0.3 | 0.6 | 5.1 | 1 | 0 | 9.3 |
+
+### legacy-s7
+
+waves 1-4: 96 walks, 3761 walk-ticks, 1583 bucket ticks (clear line, in range, cause cover*; waiting_cause counts 1583 of 5260 TRAVEL = 30.1 %)
+
+| start reason | walks | walk-ticks | bucket ticks | bucket % | median walked m | median straight m | > 3 m walks | toward Rivet | median spot-Rivet m |
+|---|---|---|---|---|---|---|---|---|---|
+| peek_return | 22 | 2343 | 1271 | 80.3 | 3.0 | 7.6 | 17 | 5 | 9.1 |
+| first | 30 | 744 | 208 | 13.1 | 0.4 | 8.2 | 28 | 9 | 16.8 |
+| repick | 36 | 554 | 99 | 6.3 | 0.6 | 9.0 | 31 | 20 | 13.4 |
+| redraw | 8 | 120 | 5 | 0.3 | 0.3 | 10.6 | 6 | 5 | 9.4 |
+
+## Probe commit status
+
+The probe (`cover_walks.gd` + 3 hook lines in `waiting_probe.gd` / `waiting_tally.gd` / `waiting_cause.gd`) grows `dev_loc` (debt-ratchet: project/dev/foes_n31 1082 -> 1230 lines), and the acceptance writes `tools/debt/baseline.json`, which is outside b3's allowlist: NEED director `node tools/debt/debt.mjs --update --accept-regression="n32 foes b3: cover-walk probe"`. The probe is kept as `evidence/n32/foes/walks/probe.patch` (see the b3 report).
