@@ -144,3 +144,9 @@ NEXT (session 5, 05:28 -; commit cut 06:00, gate by 06:15, ground first slot):
 - 06:22 BUILDER g17 8 accepted (as finding): `806fb2888` seed 7 + `--pick-filter=ghost_` arms Rivet (short weapon in hand by 1125), take 700-1900 d772bcb6b | f09b42d73: BYTE-IDENTICAL arms (stills, helmet range 6 px both). Masters item4 + frames.json +4 entries. I looked at pair 410: same pose and weapon in both.
 - 06:28 Code read: electro_baton has its own p70 run sheet and a new row in f09b42d73; `RivetWalk.path_of` returns "" while striking / fire-latched / rolling; RivetBob keys on the card's meta path. So identical arms mean the eq sheet was not drawn in that window, or the bot took Speed, or the snapshot served one table. Not claimed in REPORT.
 - 06:29 BUILDER RUNNING g18-cause (opus, read-only, no Godot) since 06:29: why the armed take arms are identical -> build/n32/g18/cause.md (untracked), END 06:45.
+- 06:26 masters frames.json 16 -> 15 entries (dropped item2 forklift 32 px HEAD still), item4 notes say what the takes do not show.
+
+NEXT (session 6 = report phase; freeze 07:30, report 07:40):
+1. Read `build/n32/g18/cause.md` (g18 cause of the identical armed take). If it names a cheap check (e.g. the bot took Speed, or the grid is withheld while striking), write the cause into REPORT item 4 Rivet + Next steps. No product change after the freeze; an evidence-only re-take before 07:20 only if the cause is "the bot took Speed" and another seed is named (play_take `--pick-filter=ghost_`, d772bcb6b | f09b42d73).
+2. REPORT is complete apart from that; re-run `node tools/evidence/cites.mjs REPORT.md`, commit REPORT + JOURNAL by path.
+3. Gate stays `12764692b` PASS (later commits inert). Clean Temp: only gtai-gate-12764692bc10 and snapshot dirs this lane created (`gtai-film-*` of d772bcb6b/f09b42d73/71ef7a745/e658d412e made tonight), after the report is final.
