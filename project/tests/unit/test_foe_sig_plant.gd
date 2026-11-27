@@ -139,6 +139,9 @@ func test_token_range_and_danger_gate_the_plant() -> void:
 	assert_eq(gunner.burst_left, 0)
 	assert_eq(e.vel, Vector2.ZERO)
 	e.token = true
+	squad.pit.rivet_pos = Vector2.UP * e.arch.attack_m
+	assert_null(_step())
+	assert_eq(gunner.tell_left, e.arch.sig.plant_ticks)
 	squad.pit.rivet_pos = Vector2.UP * (e.arch.attack_m + 1.0)
 	assert_null(_step())
 	assert_eq(gunner.tell_left, 0)
