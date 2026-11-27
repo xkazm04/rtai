@@ -153,3 +153,19 @@ func test_the_tip_is_the_drawn_cells_through_the_card() -> void:
 	card.set_meta(RivetFrames.ON, RivetStrips.DIR + "p70/rivet_eq_chainsaw.png")
 	card.frame = 0
 	assert_false(RivetSwipeTip.tip_of(card).is_finite(), "no table: the sim curve stands")
+
+
+## n33 fight 02e: the band's arc centre is Rivet's feet (the rig root), where the hit reach is
+## measured, in the view's own space; not the gun-height point ShotLift lifts it to.
+func test_the_band_is_centred_on_his_feet() -> void:
+	var rig: Node2D = add_child_autofree(Node2D.new())
+	rig.position = Vector2(300.0, 200.0)
+	var view: Node2D = Node2D.new()
+	rig.add_child(view)
+	view.position = Vector2(12.0, -40.0)
+	view.rotation = 0.7
+	var root: Vector2 = RivetSwipeView.band_root(view, rig)
+	assert_almost_eq(view.to_global(root), rig.global_position, Vector2(0.01, 0.01), "at his feet")
+	assert_almost_eq(root.length(), Vector2(12.0, -40.0).length(), 0.01, "the view's offset back")
+	var lifted: Vector2 = view.to_local(rig.global_position + Vector2(0.0, -23.0))
+	assert_gt(root.distance_to(lifted), 22.0, "not at gun height")

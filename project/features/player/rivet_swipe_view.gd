@@ -1,8 +1,8 @@
 class_name RivetSwipeView
 extends Node2D
 ## n11 (the owner's "melee attack follows always only one direction"): the arc of a strike whose
-## drawn cell cannot show it (RivetSwipe.needs_arc), at gun height, a child of RivetHeldView (its
-## z, its process order); away from the camera it draws under his figure, otherwise over it.
+## drawn cell cannot show it (RivetSwipe.needs_arc), a child of RivetHeldView (its z, its process
+## order); away from the camera it draws under his figure, otherwise over it.
 ## n33 fight 02b: one blade on screen. The reach is the blade's sweep, a swing smear band over the
 ## swing's last angles: outer edge at the hit reach plus body (radius_m), inner edge near the held
 ## blade's tip (IN_M), thick and full at the leading angle, thinning and fading to the trailing one.
@@ -79,7 +79,7 @@ func _process(_frame: float) -> void:
 		_plasma = MeleeHit.plasma_wide and w == RivetSwipe.PLASMA
 	on = on and MeleeSwing.cutting(rig.clips.strike_t, rig.clips.strike_ph)
 	z_index = rig.plan.head_z - 1 - _z_over_rigs() if o >= 5 else 0
-	_root = to_local(rig.global_position + ShotLift.up_m() * SimConst.PX_PER_M)
+	_root = band_root(self, rig)
 	_r = radius_m(_reach_m()) * SimConst.PX_PER_M
 	if on:
 		if _angles.is_empty():
@@ -158,9 +158,13 @@ static func smears(rig: CutRig, o: int) -> bool:
 	return not (MeleeHit.plasma_wide and RivetFrames.weapon_of(rig) == RivetSwipe.PLASMA)
 
 
-## The crescent's radius (m) for a hit of `reach_m`: with the sweep (the default) the hit's reach
-## plus the body it tests (n33 02a: one reach in all facings); --melee-sweep=off keeps the before
-## (the reach clamped to ARM_MIN_M..REACH_MAX_M).
+## n33 fight 02e: the arc's centre, his feet (rig root) in `view`'s space, where reach is measured.
+static func band_root(view: Node2D, rig: Node2D) -> Vector2:
+	return view.to_local(rig.global_position)
+
+
+## The crescent's radius (m) for a hit of `reach_m`: with the sweep the hit's reach plus the body
+## it tests (n33 02a); --melee-sweep=off keeps the before (clamped to ARM_MIN_M..REACH_MAX_M).
 static func radius_m(reach_m: float) -> float:
 	if MeleeSweep.on:
 		return maxf(ARM_MIN_M, reach_m + BODY_M)
