@@ -3,7 +3,7 @@
 Branch `n33-foes`, worktree `gtai-wt/n23-prologue`, base `int-n32` = `e4927ff3c`. Owner's themes for this lane:
 enemy design and animations, AI of different enemies. Running draft: replaced every ~6 hours.
 Gate-1: PASS on `89cbb58f9` (17:25): lint 19/19, unit 4719/0, scenarios 68, parity bit-exact, selftest goldens 11/11 +
-5/5, export-audit 1043/0; `build/gate/89cbb58f9560/gate.json`. Gate-2 running on `eb87df907` (23:00, odd slot).
+5/5, export-audit 1043/0; `build/gate/89cbb58f9560/gate.json`. Gate-2: PASS on `eb87df907` (23:39): lint 19/19, unit 4751/0 (2 skipped), scenarios 68, parity bit-exact, selftest, export-audit 1045/0; `build/gate/eb87df907bac/gate.json`. Next lane gate in the 05:00-05:59 odd slot.
 
 Every kind signature is behind `--foe-sig=<kind>|all` (default `none`, byte-identical to the base). The default flips once
 for every accepted kind, with one digest re-pin, when each has numbers and a take.
