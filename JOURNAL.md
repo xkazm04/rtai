@@ -143,3 +143,4 @@ NEXT (freeze 07:30, REPORT 07:40, end 08:00):
 2. Takes (after the gate, same script): gtai-masters/n32/foes/shooters_w3_side.mp4 and cover_hold64_side.mp4: ffprobe 15-40 s, extract stills at 6/12/18/24 s, LOOK, then replace HONEST_TAKE in REPORT with one sentence from what the frames show (or "the takes did not land" if they did not); frames.json rows are written by play_takes; reorder best first if needed (masters only, not the repo).
 3. Commit evidence/n31/foes/takes/*.json play_takes writes, JOURNAL.md, REPORT.md; `node tools/evidence/cites.mjs REPORT.md` first.
 4. Clean Temp: gtai-gate-815aeb3f259b (my killed gate snapshot) and gtai-foes-takes-* only if no process uses them.
+- 06:42 MILESTONE gate PASS at 6930aa90e: lint 19/19, unit 4613/0/2, scenarios 68, parity, selftest, export-audit 1031/0; build/gate/6930aa90e486/gate.json. Takes shooters_w3 + cover_hold64 rendering after it (dir-gate-s5b.sh).

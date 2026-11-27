@@ -2,7 +2,7 @@
 
 Branch `n32-foes`, worktree `C:\Users\kazda\kiro\gtai-wt\n23-prologue`, cut from `main` `71ef7a745`.
 Films: `C:\Users\kazda\kiro\gtai-masters\n32\foes\` (`frames.json`, best first).
-Gate: GATE_LINE
+Gate: `node tools/gate/run.mjs --rev=HEAD` at `6930aa90e` (06:19-06:42): `gate: PASS` (lint 19/19 over 2435 files, unit 4613 passed 0 failed 2 skipped, scenarios 68 passed, parity bit for bit + planted mutation caught at step 629, selftest, export-audit release-compile 1031 loaded 0 failed); `build/gate/6930aa90e486/gate.json` (git-ignored). The first gate at `815aeb3f2` was red on `scenario_enemy_pit` (see blocked).
 
 ## What a player now meets (one paragraph)
 
