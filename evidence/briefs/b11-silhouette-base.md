@@ -45,3 +45,12 @@ everything else. No stash, amend, rebase, `add -A/./-u`, reset; never push.
 
 Report: the commands and their verdict lines, kinds present/missing, how the silhouette was cut (threshold,
 shadow), the commit, what you could not do. END.
+
+## Launch notes (director, 15:12): b11b = steps 1, 3, 4 with the tool that exists
+
+Step 2 is done: `tools/art/silhouette_pack.py` (`959fb65bc`, read its header; `--columns`, `--facing`, `--skip`).
+The old lineup drew only 4 figures: make `project/dev/cast/cast_lineup.gd` draw all 12 kinds + Rivet (13 columns,
+roster order, then appliance_warden, sergeant_mulroney: the tool's default `--columns`), which is yours for this
+(`project/dev/cast/**`; keep its other callers working, commit with check + lint). Check that a wide figure
+(war_machine) and a figure with detached parts still split into 13 columns. Then pack into
+`evidence/n33/foes/item4/base/` and commit; the judge is a separate call.
