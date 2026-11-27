@@ -6,8 +6,12 @@ Gate 1 (`node tools/gate/run.mjs --rev=HEAD` on `2356d0778`, `build/gate/2356d07
 FAIL on selftest only (look goldens 0/11, 109 actors): a git-ignored project override.cfg
 (1920x1080, left by a film call) was copied into the gate's snapshot. Lint 19/19, unit 4612 passed
 0 failed, scenarios 68 (CONTENDED rig_stress p50 1.017 ms, not judged), parity bit-exact,
-export-audit 1031/0 passed. The file is moved out; gate 2 was started at 06:14 on `eb2479fa6`
-(output `build/n32/gate.out`): its line goes here when it lands.
+export-audit 1031/0 passed. The file is moved out (`build/n32/override.cfg.from-project-0428`).
+**Gate 2 PASS** (`node tools/gate/run.mjs --rev=HEAD` on `eb2479fa6`, 06:11-06:37,
+`build/gate/eb2479fa61a1/gate.json`): `gate: PASS`; lint 19/19 over 2438 files, unit 4612 passed
+0 failed 2 skipped, scenarios 68 passed, parity bit-exact (mutation caught at step 629), selftest
+look goldens 11/11 (worst 2.06), block goldens 5/5, 100 actors at 32 px/m, export-audit 1031/0.
+Commits after `eb2479fa6` are JOURNAL/REPORT only (inert).
 
 ## What works
 
