@@ -167,3 +167,8 @@ NEXT: Director merges `n32-ghost`; HEAD's only changes after eb2479fa6 are JOURN
 
 - 07:31 MILESTONE checked: HEAD a1b0c0b37; no `NEED ghost` in n23-controls, n23-prologue or n23-street journals; no Godot running; project/override.cfg absent; `node tools/evidence/cites.mjs REPORT.md` 24 paths, 22 ok, 2 pattern (exit 0). REPORT holds gate 2 PASS (`build/gate/eb2479fa61a1/gate.json`) and every section. No builder, no product change.
 NEXT: none for this lane; the Director merges `n32-ghost` (changes after eb2479fa6 are JOURNAL/REPORT only).
+
+## Session 8 (2026-11-27 07:40, REPORT, iteration 8)
+
+- 07:41 MILESTONE REPORT phase: REPORT.md already holds every section (header with gate 2 PASS `build/gate/eb2479fa61a1/gate.json`, What works, What does not, What blocked, Calls for the owner, Merge notes, Next steps, Builder ledger). `node tools/evidence/cites.mjs REPORT.md` 24 paths, 22 ok, 2 pattern (exit 0); gate.json and the masters folder (frames.json + clips) checked present. No builder, no Godot, no product change.
+NEXT: none for this lane; the Director merges `n32-ghost` (changes after eb2479fa6 are JOURNAL/REPORT only).
