@@ -179,14 +179,16 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 (why rocket troope
   its long stream can be outrun sideways; the bot's total damage does not change within noise (+4.3 HP, sd 57). My pick:
   ship it (it reads and it fires twice as often). If gunners should hurt as much as before, it is one value (the burst
   damage k on the row, 1.45 -> about 2.7 by a linear estimate, unmeasured). Clip: `gtai-masters/n33/foes/sig_plant_gunner2_side.mp4`.
-- **The default flip (in progress).** `a8114c6f7` turned five signatures on for the gauntlet (thug, riot, SWAT,
+- **The default flip: harder by about 14 HP in waves 1-4.** `a8114c6f7` turned five signatures on for the gauntlet (thug, riot, SWAT,
   gunner, contractor); the prologue and quest 1 stay byte-identical, parity kept. Each passed alone. Together, after the
   seed-14 fix, the average bot takes 75.5 HP in waves 1-4 against 61.9 at base (20 seeds, paired +13.6, sd 36.8; rail
   71.2: MISS by 4.3; without the riot wall it is the same 75.5). The extra damage is almost all rocket troopers, whose
   own signature is off: they live 38 % longer under the flip (the bot is busier with the flipped kinds) and so fire 9.2
-  rockets a seed instead of 6.5, at the same hit rate (`evidence/n33/foes/item1/flip/round3/seeds.csv`). Round 3 reads the
-  cause in the code; if it is play itself and not a fault, the call is: keep the five (harder by about 14 HP in waves
-  1-4) or leave one off.
+  rockets a seed instead of 6.5, at the same hit rate (`evidence/n33/foes/item1/flip/round3/seeds.csv`). Round 3 found no
+  fault: the troopers simply live longer in longer fights (8.7 -> 12.3 s). Without the SWAT pair the rail passes
+  (71.0), but that is 4.5 HP from the full default, far inside the noise. My pick: keep all five (the owner asked for
+  the SWAT pair by name); waves 1-4 are about 14 HP harder for the average bot. The passing arm is one flag:
+  `--foe-sig=robot_thug+riot_cop+robot_gunner+contractor` (`evidence/n33/foes/item1/flip/flip.md`, Round 3).
 - **Novice difficulty (n32's share 0.9 + rounds 1.2, before tonight's flip).** A novice takes 89.1 HP in waves 1-4 against
   70.0 on main (+27 %; +13.7 % over n32's 0.75 step, inside its +15 % bar): shooters idle 35 % instead of 42 % and fire
   1.5 instead of 1.25 a second (`evidence/n33/foes/item5/novice_bearing.md`). My pick: keep it (the owner asked for less
@@ -206,14 +208,15 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 (why rocket troope
 
 ## Next steps
 
-1. **Item 1 kinds:** the default flip (Astra, running: thug, riot, SWAT, gunner, contractor), shield round 2, rocket round 2
-   with a standing Rivet (b22b), then the blind test re-run on the flipped default.
-2. **Item 2 tells:** the dodge table and sidestep takes in an uncrowded wave (b10d), and a check of the riot baton
+1. **Item 1 kinds:** the owner's film of the flipped default (gauntlet, base | now, running), rocket round 2 with a
+   standing Rivet (b22b), shield round 2 (b25b), then the blind dot test with the squad partners marked (both packs).
+2. **Item 2 tells:** the dodge table and sidestep takes in an uncrowded wave (b10d2, Astra, running), and the riot baton
    tell in play.
 3. **Item 3 walk:** S/N done (PASS at 64 px/m). The diagonals need a new approach (a redrawn leg cycle per diagonal from the
    S/N cells as reference, one column a job).
-4. **Item 4 silhouettes:** the lineup of all 12 kinds, the pack, and a judge.
-5. **Item 5 cover and shooters:** the novice bot at 0.9 (running), the firing bearing spread, quest 1 arenas.
+4. **Item 4 silhouettes:** PASS on the grey sheet. If time is left: the flat-black weak side (SWAT's rifle outside the
+   body outline, Mulroney's cap and shotgun apart from the patrol cop).
+5. **Item 5 cover and shooters:** done except the owner's calls (novice +13.7 %, quest 1 left as it is).
 
 ## Builder ledger (so far)
 
