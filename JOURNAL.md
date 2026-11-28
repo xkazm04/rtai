@@ -801,3 +801,10 @@ NEXT: (Director/merge) final gate PASS `build/gate/775504c6dd90/gate.json` on `7
 - No builder, no Astra, no Godot started. IMAGES 28/120.
 NEXT: (Director/merge) as session 18 NEXT: merge on final gate `build/gate/775504c6dd90/gate.json`; then REPORT Next steps 1-6, first the foes NEED fight `react_link.gd:95`.
 - 10:08 SESSION 19 END.
+
+## Session 20 (10:15-10:18, REPORT phase, report window)
+- 10:15 Head `8e85cc7e4`. astra.lock free, no builder, no `project/override.cfg`. REPORT.md FINAL (session 18) has every section: header, What works, What does not, blocked, Gates, Calls for the owner, Merge notes, Next steps, Builder ledger. cites 12 paths, 11 ok, 1 pattern.
+- 10:16 Foes NEED fight: still the same 3 (`react_link.gd:95` riot cop off the rig pool, dark-red ring beside Rivet, dashed red aim line); already in REPORT "What does not" + Next steps. Not served: code frozen since 08:35.
+- No builder, no Astra, no Godot started. IMAGES 28/120.
+NEXT: (Director/merge) merge on final gate PASS `build/gate/775504c6dd90/gate.json` (`775504c6d`); clean Temp `gtai-gate-775504c6dd90` after it. Lane work after merge: REPORT Next steps 1-6, first the foes NEED fight `react_link.gd:95`.
+- 10:18 SESSION 20 END.
