@@ -19,6 +19,20 @@ Verdict (a): **PASS**. 89.1 vs 78.4 is +13.7 %, under the +15 % line (limit 90.2
 
 What a player feels: a novice takes about a fifth more hits across the first four waves than on main, because shooters wait less (idle 35 % vs 42 %) and fire 20 % more often; it reads as busier, not as a wall, and the novice still dies in the same waves (19 of 20 runs die).
 
-## (b) Bearing spread at share 0.75 vs 0.9
+## (b) Bearing spread at share 0.75 vs 0.9 (b27b2)
 
-Not done in this call (addendum b27b1: step 1 only).
+Method: no new GDScript. `node tools/gauntlet/kinds.mjs --rev=e4927ff3c --profiles=average --seeds=10 --seed0=1 --waves=6 --tracks-seeds=1-10 --game-flag=--foe-shooters=<0.9|0.75> --out=build/n33/bear_<share>` (average bot, seeds 1-10, waves 1-6, 20 of 20 exit 0, 2026-11-28 01:36-01:47). The tracks (`gtai.foes-tracks/1`) hold every foe's position and class every 6 ticks (0.1 s) plus Rivet's; a foe in class `fire` (shot this tick or inside a burst) is a firing moment. `bearing_spread.mjs` (same folder) takes each foe's bearing from Rivet. Spread = the arc left after removing the largest empty gap (circular spread); `max pair` = largest angle between any two shooters, the rule `test_arena_squad` uses (it takes each shooter's last firing bearing, pairwise max). Windows: the last firing bearing of each distinct shooter inside a window of N samples, windows with at least 2 distinct shooters; wave is not recorded in the tracks, so the table pools waves 1-6. Share 0.75 is the pre-n32 value, 0.9 the shipped one. The dev flag only changes the cap at that rev. Not measured: the 4-cop test line, wave-by-wave split.
+
+| spread, degrees | share 0.75 | share 0.9 | 0.9 / 0.75 |
+| --- | --- | --- | --- |
+| window 1 s (10 samples): max pair, mean / p50 | 50.2 / 36.5 | 62.1 / 49.9 | 1.24 / 1.37 |
+| window 1 s: circular arc, mean / p50 | 50.5 / 36.5 | 62.2 / 49.9 | 1.23 / 1.37 |
+| window 0.5 s: arc mean / p50 | 45.1 / 31.7 | 51.1 / 36.2 | 1.13 / 1.14 |
+| window 2 s: arc mean / p50 | 62.7 / 49.9 | 77.6 / 63.8 | 1.24 / 1.28 |
+| same-sample shooters (>= 2 firing at once), arc mean | 42.3 | 47.0 | 1.11 |
+| windows counted (1 s) / distinct shooters per window | 198 / 3.07 | 289 / 3.26 | |
+| firing moments with >= 2 shooters at once | 358 | 657 | 1.84 |
+
+Verdict (b): **PASS**. At 0.9 the spread is not smaller than at 0.75 on any cut; in the 1 s window it is 1.24x (mean) and 1.37x (p50), far above the 0.8x line. More shooters fire together at 0.9 (657 vs 358 moments), so the arc is not a single clump. Caveat: the typical arc is 37-64 degrees, not a ring; from the gauntlet bot's line, shooters come from one side of Rivet to wide, at both shares. The earlier 31 degrees in the 4-cop test line was a small standing group, not the gauntlet.
+
+What a player feels: shots at 0.9 come from as wide an arc as before, about a quarter wider, with nearly twice as many simultaneous shooters, so the pressure is heavier but not more one-sided.
