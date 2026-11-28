@@ -1,12 +1,13 @@
-# REPORT lane foes, run n33 (draft 9, 2026-11-28 ~04:45)
+# REPORT lane foes, run n33 (draft 10, 2026-11-28 ~05:15)
 
 Branch `n33-foes`, worktree `gtai-wt/n23-prologue`, base `int-n32` = `e4927ff3c`. Owner's themes for this lane:
 enemy design and animations, AI of different enemies. Running draft: replaced every ~6 hours.
 Gate-1: PASS on `89cbb58f9` (17:25): lint 19/19, unit 4719/0, scenarios 68, parity bit-exact, selftest goldens 11/11 +
-5/5, export-audit 1043/0; `build/gate/89cbb58f9560/gate.json`. Gate-2: PASS on `eb87df907` (23:39): lint 19/19, unit 4751/0 (2 skipped), scenarios 68, parity bit-exact, selftest, export-audit 1045/0; `build/gate/eb87df907bac/gate.json`. Next lane gate in the 05:00-05:59 odd slot.
+5/5, export-audit 1043/0; `build/gate/89cbb58f9560/gate.json`. Gate-2: PASS on `eb87df907` (23:39): lint 19/19, unit 4751/0 (2 skipped), scenarios 68, parity bit-exact, selftest, export-audit 1045/0; `build/gate/eb87df907bac/gate.json`. Gate-3: PASS on `b83e1bb1d` (05:17, rocket k=0.65 + shield screen in the default): lint 19/19, unit 4776/0 (2 skipped), scenarios 68, parity bit-exact, selftest goldens 11/11 + 5/5, export-audit 1047/0; `build/gate/b83e1bb1d357/gate.json`. Final gate in the foes slot after 08:50.
 
 Every kind signature has an arm `--foe-sig=<kind>|all|none` (`none` = byte-identical to the base). Since `a8114c6f7` the
-gauntlet's default is thug + riot + SWAT + gunner + contractor (the prologue and quest 1 keep the base rules). Round 2
+gauntlet's default is thug + riot + SWAT + gunner + contractor, and since `7b9285e7f` the shield robot's screen as the
+sixth (the prologue and quest 1 keep the base rules). Round 2
 fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket troopers hit more under the flip: play, not a fault (longer fights give them more volleys).
 
 ## What works
@@ -88,6 +89,20 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
     spot is not clear in my stills (the track records the next release).
   - **What a player feels:** a contractor fires, then runs to a new angle, so cover against him from one side does not
     last.
+- **Shield robots screen the shooters (sixth signature, in the default since `7b9285e7f`).** `393408b94`, `84f5e0ac6`,
+  `7b9285e7f`, `208e3ab20`; `evidence/n33/foes/item1/sig_screen/sig_screen.md`, `evidence/n33/foes/item1/flip/flip.md`
+  ("Six signatures").
+  - **Behaviour:** a shield robot stands between Rivet and a ranged ally (contractor, gunner) instead of walking at him.
+  - **Numbers:** in front of a ranged ally 39 -> 67 % of its life; screened allies live 13.4 s instead of 9.1 s; its own
+    damage a minute halves (77 -> 38), because it stands in front instead of attacking. Over 47 paired seeds the bot takes
+    8 % less a late wave (waves 9-14, paired -6.8 HP, sd 34.9: inside noise, under the +15 % bar).
+  - **Six-signature default, 20 seeds (average bot):** median wave 8, waves 1-4 65.85 HP (rail 71.18: PASS; shields spawn
+    from wave 9, so waves 1-4 are byte-identical to the five-signature run), waves 9-10 60.69 HP a wave, 20 of 20 runs end.
+    Unit 4760/0, scenarios 68, parity bit-exact, quest 1 replay identical, no digest re-pinned.
+  - **Take:** `gtai-masters/n33/foes/sig_screen_shield2_side.mp4` (seed 3 wave 9): the shield stands at a stall corner with
+    two rifle contractors firing from behind it for 12 s.
+  - **What a player feels:** in the late waves the contractors hide behind a shield robot, so he has to get round the shield
+    to reach the guns.
 - **The flip back inside the difficulty rail through the rocket's damage.** `ad60bf394`, `89c482dcb`, `e8498b132`,
   `4f153cf63`; `evidence/n33/foes/item1/flip/flip.md` ("Rail with rocket damage k").
   - **Cause (round 3):** under the flip, rocket troopers live longer (8.7 -> 12.3 s) and fire more; no fault.
@@ -179,14 +194,6 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
   standing Rivet 84 % of the time (signature 97 %, x1.15 against a 1.5 bar whose ceiling here is x1.19), and every stalker
   dies in wave 3 (still releases 32 / 33, bar 40). It would remove the one warning a player gets, from the kind that
   already pushed the waves 1-4 rail over, so it stays an off arm.
-- **The shield robot screen passed round 2 but is not in the default yet.** With `--foe-sig=shield_robot` a shield
-  stands in front of a ranged ally 67 % of its life (base 39 %), screened allies live 13.4 s instead of 9.1 s, and its
-  own damage per minute halves (77 -> 38) because it stands in front instead of attacking. Round 2 (`393408b94`,
-  `84f5e0ac6`, `evidence/n33/foes/item1/sig_screen/sig_screen.md`): over 47 paired seeds the bot takes 8 % less a late
-  wave (waves 9-14, paired -6.8 HP, sd 34.9; inside noise, under the +15 % bar), and the take
-  `gtai-masters/n33/foes/sig_screen_shield2_side.mp4` (seed 3 wave 9) shows the shield at a stall corner with two rifle
-  contractors firing from behind it for 12 s. My decision: it joins the default; the switch lands after the rocket rail
-  call, because both edit `enemies.json`.
 - **Blind test: the flipped default does not read better as dots; it reads worse (bar 8 of 10 kinds, MISS).** Protocol
   j3 (`d2013d217`, `evidence/n33/foes/blind/j3_score.md`): 8 s clips, same-kind partners drawn in a second colour, three
   fresh judges a pack. Base: judges 7, 8, 6 of 18, kinds named by 2 of 3: **7 of 9**. Flip: judges 4, 7, 2 of 18, **3 of
@@ -249,9 +256,9 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
 
 ## Next steps
 
-1. **Item 1 kinds:** the rocket damage step for the waves 1-4 rail (Astra b40, k 0.75 missed by 1.4 HP inside a paired
-   sd of 37; k 0.65 running), then the shield screen switched on in the default (sixth signature) with its digest
-   re-pin. The SWAT pair still reads in one take of four: a fifth try only with a single-pair window from the tracks.
+1. **Item 1 kinds:** done for six kinds (rocket k=0.65 inside the rail, shield screen in the default). The SWAT pair
+   reads in one take of four: round 4 (Astra b44, running) looks for why a leg is a 0.7 s dash and makes the flank last.
+   Owner films of the final default (a rocket wave and a shield wave, main | HEAD) next.
 2. **Item 2 tells:** an in-game 32 px/m still of a real war machine stomp ring (wave 5); the ring widths pulled into a
    pure function so mutate can see them (0/10 now: canvas draw calls).
 3. **Item 3 walk:** done (S/N and diagonals, delivered frames <= 4 px). Two new pose survivors (roll sign l.186, landing
