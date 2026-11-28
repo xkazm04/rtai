@@ -80,6 +80,22 @@ func hit_class_of(weapon: StringName) -> StringName:
 	return spec.hit_class if spec != null else &"light"
 
 
+## The pincer brushed a living body. Shorten the existing flinch and keep the feet planted.
+func graze(f: Fighter, dir: Vector2) -> void:
+	var rigs: CharacterRigs = card_shield.rigs
+	var rig: CutRig = rigs.rig_for(f.id) if rigs != null else null
+	if rig == null:
+		return
+	var r: HumanReact = HumanReact.on(rig)
+	if r.dying:
+		return
+	r.play(rig, &"flinch", dir, pipe.table)
+	r.length = 6.0 * SimClock.TICK_DT
+	r.travel = 0.08 * HumanReact.PX_M
+	r.snap_px = 0.0
+	r.carry = 0.0
+
+
 ## Plays every hit since the last call on its victim's rig (skipped when it has no full rig).
 func apply(rigs: CharacterRigs) -> void:
 	card_shield.rigs = rigs

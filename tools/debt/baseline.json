@@ -536,7 +536,8 @@
         "2026-11-21: restore doc comments deleted in 8a8a0d93c/123ec794d (n22 guard) (files_near_cap 13 -> 13)",
         "2026-11-21: n22 merge: flag and rig lines from several lanes add up in launch_args.gd and arena_rigs.gd (files_near_cap 13 -> 13)",
         "2026-11-23: --skip-prologue for n25 path (files_near_cap 13 -> 13)",
-        "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (files_near_cap 13 -> 13)"
+        "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (files_near_cap 13 -> 13)",
+        "2026-11-28: --claw-graze for n33 fight (files_near_cap 13 -> 13)"
       ],
       "files": {
         "project/boot/collect_call/view/fx_view.gd": 270,
@@ -547,7 +548,7 @@
         "project/features/bosses/boss_hook.gd": 281,
         "project/features/bosses/servo/servo_rig.gd": 287,
         "project/features/combat/kills/kill_view.gd": 286,
-        "project/features/combat/react/react_link.gd": 283,
+        "project/features/combat/react/react_link.gd": 299,
         "project/features/combat/weapons/art/weapon_art.gd": 274,
         "project/features/combat/weapons/art/weapon_fx_art.gd": 287,
         "project/features/fx/combat_blood.gd": 297,
@@ -644,7 +645,8 @@
         "2026-11-27: n33 fight dev probes (last_kill, react matrix) (files_past_soft_cap 76 -> 76)",
         "2026-11-27: --hit-shove for n33 fight (files_past_soft_cap 76 -> 76)",
         "2026-11-27: n33 fight 01d hold by death (files_past_soft_cap 76 -> 76)",
-        "2026-11-27: n33 fight 05b: keep the pivot-centred plasma trail in its existing renderer and add the two-scale pixel probe and tracked gauntlet take requested for this comparison. (files_past_soft_cap 76 -> 77)"
+        "2026-11-27: n33 fight 05b: keep the pivot-centred plasma trail in its existing renderer and add the two-scale pixel probe and tracked gauntlet take requested for this comparison. (files_past_soft_cap 76 -> 77)",
+        "2026-11-28: --claw-graze for n33 fight (files_past_soft_cap 77 -> 78)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -653,9 +655,10 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 237,
+        "project/boot/launch_args.gd": 238,
         "project/boot/prologue/prologue_command_view.gd": 255,
         "project/boot/quest1_game.gd": 273,
+        "project/core/replay/replay_log.gd": 201,
         "project/dev/arena/arena_game.gd": 299,
         "project/dev/audio/audio_riot.gd": 201,
         "project/dev/bench/fight_frames.gd": 246,
@@ -696,7 +699,7 @@
         "project/features/combat/kills/kill_lab.gd": 213,
         "project/features/combat/kills/kill_view.gd": 286,
         "project/features/combat/react/crowd_react.gd": 235,
-        "project/features/combat/react/react_link.gd": 283,
+        "project/features/combat/react/react_link.gd": 299,
         "project/features/combat/squad/squad_mind.gd": 219,
         "project/features/combat/weapons/art/weapon_art.gd": 274,
         "project/features/combat/weapons/art/weapon_fx_art.gd": 287,
@@ -708,7 +711,7 @@
         "project/features/fx/corpse_stains.gd": 245,
         "project/features/fx/noir/blood_fx.gd": 269,
         "project/features/player/melee_smear_view.gd": 237,
-        "project/features/player/player_melee.gd": 207,
+        "project/features/player/player_melee.gd": 209,
         "project/features/player/rivet_held_view.gd": 282,
         "project/features/quest/quest_objective.gd": 206,
         "project/features/quest/quest_runner.gd": 228,
@@ -725,7 +728,7 @@
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 77
+      "total": 78
     },
     "lane_named_dev_dirs": {
       "accepted": [

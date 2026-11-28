@@ -35,6 +35,8 @@ var _gun_tick: int = -1
 ## Connects `link`'s blocks to the sparks; `blood_of`: Callable() -> CombatBlood (null = none yet).
 static func wire(link: ReactLink, arena: CombatArena, blood_of: Callable) -> void:
 	var impacts: ShieldSparks = melee(arena, blood_of)
+	@warning_ignore("return_value_discarded")
+	ClawGraze.of(arena).grazed.connect(impacts._graze.bind(link))
 	var card: RiotCardShield = link.card_shield
 	@warning_ignore("return_value_discarded")
 	arena.wounded.connect(impacts._round.bind(card, link.shield_test))
@@ -47,6 +49,16 @@ static func wire(link: ReactLink, arena: CombatArena, blood_of: Callable) -> voi
 			throw(blood, at + card.face_lift(victim), dir)
 	@warning_ignore("return_value_discarded")
 	link.blocked.connect(spark)
+
+
+func _graze(victim: Fighter, dir: Vector2, link: ReactLink) -> void:
+	var blood: CombatBlood = _blood_of.call()
+	if victim.machine or (blood != null and blood.victims.robot_ids.has(victim.id)):
+		if blood != null and blood.oil != null:
+			var at: Vector2 = victim.pos - dir * victim.radius_m + ShotLift.up_m()
+			blood.oil.splash(Ink.px(at), -dir, GunFxWound.KIND)
+	else:
+		link.graze(victim, dir)
 
 
 ## Observe confirmed gun contacts, including cones and picked-up guns without a GunHand.

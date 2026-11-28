@@ -128,6 +128,8 @@ func _sweep_tick(arena: CombatArena, facing: Vector2) -> void:
 		if not f.alive() or not f.exposed or _sweep.struck.has(f.id):
 			continue
 		if not MeleeSweep.crosses(f, at, facing, span, h.reach_m + EDGE_SLACK_M):
+			if weapon_id == MeleeTable.CLAW and ClawGraze.enabled():
+				ClawGraze.of(arena).brush(_sweep, f, at, facing, span)
 			continue
 		_sweep.struck[f.id] = true
 		var to: Vector2 = f.pos - at

@@ -10,6 +10,7 @@ const CHECKPOINT_EVERY: int = 60
 const SIM_FLAGS: PackedStringArray = [
 	"--bikes",
 	"--car-doors",
+	"--claw-graze",
 	"--cover",
 	"--enemy-brain",
 	"--foe-cover",
