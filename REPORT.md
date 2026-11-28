@@ -1,355 +1,194 @@
-# RTAI n33, lane fight: running report (draft 13, 2026-11-28 07:10, session 16)
+# RTAI n33, lane fight: report (draft 14, 2026-11-28 07:45, session 17; final at 10:15)
 
-## Since draft 12 (session 16)
-- **The katana's drawn reach now matches its hit reach in all 8 facings** (02g-e, `89997ebc1`; merge into the head
-  in progress). Drawn reach in m, facings 0..315: 2.68/2.71/2.44/2.73/2.73/2.73/2.73/2.64 (target 2.70 +-10 %; before
-  this run 2/8, after 02g-c 6/8). At 45 the blade cell is 34 px longer. At 90 the crescent now follows the live lunge
-  tip instead of a short arc held from the first cut tick. 90 sits at the edge of the bar (2.44 against 2.43).
-  Still at 64 px/m: `n33f-04e-before/evidence/n33-fight/02-reach/02g-e/look_katana_45_90.png`. At 45 it shows one long
-  curved katana, and the crescent ends on its tip.
-  For a player: the katana now cuts exactly as far as it looks in every direction he swings it.
-- **A robot you hit now flinches as itself** (03u-c; on by default from this session; `--machine-jolt=off` is the
-  before). Before, the thug, gunner and shield robot swapped to a different drawing for 0.2 s on every hit. That
-  drawing faced backwards with an arm raised, and the shield's foot jumped 17 px. Now the robot keeps its own drawing,
-  flashes, and tips away along the blow, by weapon class (light, heavy, blast). The helmet moves 13.8 / 11.6 px at
-  +2 ticks at 32 px/m (bar 6) and is upright by +15.
-  Film: `gtai-masters/n33/fight/03-reaction/machine_jolt_off_on.mp4` (16.5 s, wave 8, the same 17 machine-pistol
-  hits off | on). Still: `machine_jolt_64_off_on.png`.
-  For a player: shooting a robot now looks like the robot took the round, not like the sprite blinked.
-- **Folded into the head** (`00a855fcc`): blades back to guard (04h-b), the katana art (02g), and the per-gun kick (04c).
-  `--changed` 4805/0, load_all 0 failed, lint 19/19. One scenario digest moved on purpose: `human_react`, moved by
-  03x-a's gun flinch (traced by A/B on its table). It is being re-pinned with a decisions line.
-- **The gun kick does not read at 32 px/m yet** (04c-c, a granted-gun take; `gun_kick_32_before_after.mp4`, 24 s). The
-  before and after halves look the same. At 64 px/m the hand cannon's lean back is there and settles in about 3
-  frames. Cause: peaks of 5.6 px (pistol) and 7.9 px (hand cannon), held at full for only 1-2 ticks. 04c-d (running)
-  makes the push 1.5-1.7x larger and holds it 3-5 ticks. Bars: pistol >= 8 px, hand cannon >= 13 px.
+Lane `fight`, branch `n33-fight`, worktree `gtai-wt/n23-street`, base `int-n32` = `e4927ff3c` (236 commits on top).
+Themes: Rivet's combat animations, and how every enemy kind takes every weapon. Films for the owner:
+`C:\Users\kazda\kiro\gtai-masters\n33\fight\` (`frames.json` lists them, best first; every one is real play in the
+gauntlet `--pick-view` with the wheel controls, the default, at 32 px/m, unless it says lab or 64 px/m).
 
-## Since draft 11 (session 15)
-- **A pistol hit now stays on the cop** (03x-a, `17a0fa02f`, on `n33-fight-03x`, folds into the head in session 16).
-  Before, every light gun played one identical flinch, and the cop was back aiming 12 ticks after the hit while his
-  body drifted back toward the shooter. Now the drawn knock rides over to the moving body and never reverses, and it
-  is weighted per gun. Peak drawn knock at 32 px/m: machine pistol 6.6 px, gatling 7.6, pistol **9.7** (bar 8),
-  gloria **13.3** (bar 11). Patrol cop and SWAT reactions score 2 under every light gun (all 16 before cells scored 1).
-  Still: `gtai-masters/n33/fight/03-reaction/gun_knock_64.png`. Before, the cop is back aiming at +12. After, he holds
-  the clutch at 22 px through +12 and aims at +24.
-  For a player: a cop you shoot visibly takes the round and staggers off it instead of snapping straight back to aim.
-  The contractor and the rocket trooper still pop back (a foes card-pose line, posted as NEED foes).
-- **Blades no longer hang out after the cut** (04h-b, `71be37d0c`, branch `n33-fight-04h-b`). The drawn weapon now
-  returns to guard 6 ticks after the last cut, where it used to hold until the clip ended. Ticks held out after the
-  last cut: katana 19 -> 6, baton 11 -> 6, plasma sword 21 -> 6, chainsaw (early release) 20 -> 6. The follow-through
-  is kept. This is view only.
-  For a player: enemies no longer walk into a sword that is still drawn out and does nothing.
-- **The matrix crop no longer hides the travel** (03v-a, merged). Re-scored 50 melee cells: the katana slides the
-  riot cop 40 px and the claw 43 px at 64 px/m (before 2 and 5), and the claw kills keep body, shield and pool in view.
-  23 of 50 cells changed.
-- **The gun kick take failed as evidence** (04c-b): no seed hands the bot a pistol early. 04c-c grants the gun in
-  the take.
-- **The katana's drawn reach now matches its hit reach in 6 of 8 facings, up from 2 of 8** (02g-c, `d45b6fae6`, branch
-  `n33-fight-02g`). The redrawn blade cells were finally imported. Drawn reach in m, facings 0..315: before
-  3.17/2.19/2.44/2.98/3.41/2.99/2.73/1.86, after 2.68/2.19/2.20/2.73/2.73/2.73/2.73/2.64 (target 2.70 +-10 %).
-  The lunge at 0 and 180 no longer draws a sword 0.5-0.7 m longer than it cuts, and at 315 the sword no longer
-  falls short. Still out: 45 (2.19) needs that blade 34 px longer. 90 (2.20) is the crescent, not the blade: the
-  blade still reaches 2.44, but the held crescent is short there (`02-reach/02g-d-cause.md`). Look and take still owed.
-
-
-## Since draft 10 (sessions 13-14)
-- **The claw no longer passes through bodies unanswered: the graze is ON by default** (`8d920b01e`). A body the drawn
-  pincer reaches beyond the hit reach (band 2.25 m) flinches or sparks, with no damage and no push. Over 30 waves the
-  swings that drew the claw inside a living enemy who got nothing fell **39 -> 8** (bar 12). Swings with no answer
-  under the reaction rule: **14** (bar 25). Film: `gtai-masters/n33/fight/04-moves/claw_graze_off_on.mp4` (15 s,
-  1080p60). For a player: when the claw visibly touches a cop, the cop twists away; before, he walked on into it.
-  Old tapes still replay with the graze off. 68/68 scenarios pass and no digest moved. `--claw-graze=off` is the off
-  switch.
-- **The black blob round a struck human at 64 px/m is gone** (`840ffc36b`). It was a bug: the outline's 1 px tap
-  reached 7 px at 64 px/m. It is now at most 1.4 px median, and 32 px/m frames are identical
-  (`gtai-masters/n33/fight/03-reaction/ink_ring_64_before_after.png`).
-- **Reaction matrix after-03n:** mean **1.45 -> 1.70** over 140 cells. Hit 1.32 -> 1.87, reaction 1.11 -> 1.16,
-  death 1.96 -> 2.07 (`gtai-masters/n33/fight/03-reaction/matrix_{before,after}_sheet_{1,2}.png`). The reaction axis is
-  the gap. Its causes are now all read, and each has a fix briefed:
-  - **Light guns on humans (20 cells):** every gun plays one identical flinch. The drawn knock comes back while the
-    body still drifts, so the cop moves back toward the shooter just as he snaps to aim (`03-matrix/03x-cause.md`).
-    Fix 03x-a: a one-way knock with an eased return, weighted per gun (machine pistol 0.7 to gloria 1.4).
-  - **Robots:** they pop to another drawing on a hit. 03u-a/b keep the drawing and jolt it (behind `--machine-jolt`).
-    The blow-class thresholds were in the wrong units, so every hit read light; that is fixed and pinned, mutate
-    84.6 %. Two takes in play were lost to the AVI 2 GB limit. Next: an `.ogv` movie.
-  - **Rocket:** the blast card covers the victim for 9 ticks.
-  - **Chainsaw:** the bite star sits at chest height, and the grind restarts the reaction before it peaks.
-  - **Flamethrower:** flames draw under robot cards.
-  - **The matrix itself:** its kill strip ends before the saw split and the char crumble (`03-matrix/03y-cause.md`).
-- **The katana crescent holds at blade height** (merged `fb42de350`). On a swing down the screen it stays low because
-  the blade is low there (decided: no change). **Plasma glow back, crescent on the grip** (merged `29c8925b1`).
-  `--plasma-wide` stays off.
-
-Lane `fight`, branch `n33-fight`, worktree `gtai-wt/n23-street`, base `int-n32` = `e4927ff3c`.
-Themes: Rivet's combat animations and how every enemy kind takes every weapon. This is the first running report.
-Most of the work so far exists as builder output in worktrees and is not yet committed to `n33-fight`. The state of
-each item is given honestly below.
+**In one paragraph for a player:** the wave's last kill now plays out before the cards rise. A cop you shoot staggers
+off the round and stays the same man in the same drawing. A robot you shoot flinches as itself, not as a blinking
+other sprite. A riot cop's shield throws sparks and rocks him back. A hand-cannon kill drops the man along the shot.
+The katana winds up, cuts as far as it looks in every direction, leaves one long arc, and goes back to guard instead of
+hanging in the air. The claw no longer passes through a cop who does nothing. Still weak: the gun kick on Rivet
+(built and measured, but weak in play), the other blades' reach by facing, and the reaction axis of the matrix
+(86 of 140 cells still under 2).
 
 ## What works (item, evidence, number)
 
-1. **The last kill of a wave is seen (item 1, done: `1b3614b3a`, `4b946352e`, `517d1f6d5`, `88dfd8b2a`).** On the
-   base the pick cards open and freeze the world **1 tick** after the wave's last death: **0 of 30** last deaths fully
-   visible (seeds 1-10, 3 waves each, `evidence/n33-fight/01-last-kill/before.md`). Now the cards wait while the last
-   death still plays. The gauntlet watches the live gib pieces and the dying bodies' progress on the sim clock. When
-   everything has settled it adds 10 ticks of grace, with at least 36 ticks and at most 150. The world keeps running
-   while it waits. Result on the 40-seed probe: **118 of 118** last deaths fully visible, mean hold **69.5 ticks**
-   (1.16 s), max 132 (`evidence/n33-fight/01-last-kill/after-01f.md`). In the real take (seed 1, wave 2, five
-   Tonnage stomp deaths) the hold went from 37 to 73 ticks: the last pieces settle at 63. Mutate of
-   `last_kill_hold.gd`: **18/19 = 94.7 %**. `--pick-hold=0` gives the base, `--pick-hold=N` a fixed hold.
-   Films (gauntlet `--pick-view`, wheel controls, bot, 32 px/m, 1080p60, before | after):
-   `gtai-masters/n33/fight/01-last-kill/wave_end_blade_seed15_before_after.mp4` (katana split, 16.3 s),
-   `wave_end_tonnage_seed1_before_after.mp4` (15.5 s), still `wave_end_blade_seed15_mid_death_64ppm.png`.
-   What a player now feels: the wave's last blow lands on screen. He sees the split halves slide and the stomp's
-   pieces come down, and only then do the cards rise.
-2. **Gun hits move the body (item 3, merged `7f5b59a1a`; play film pending).** The cause on the base: the gauntlet never installed
-   the hit push, so `knockback_mps` moved nothing. **43 of 43** first gun contacts in the reaction matrix moved
-   0 m with 0 stagger (`evidence/n33-fight/03-matrix/03b-cause.md`). After the change (`after-03c/comparison.md`),
-   33 of those 43 push the body along the shot (cosine >= 0.99999) and hold a short stagger:
-   - pistol 0.20 m / 6 ticks on a patrol cop
-   - gloria 0.32 m / 10 ticks
-   - plasma rifle 0.27 m / 10 ticks
-   - war machine about a quarter of that
+### Item 1. The last kill of a wave is seen (done)
+- On the base the pick cards froze the world 1 tick after the wave's last death: **0 of 30** last deaths fully seen
+  (seeds 1-10, 3 waves each, `evidence/n33-fight/01-last-kill/before.md`).
+- Now the cards wait until the last death has settled (live gib pieces and dying bodies tracked on the sim clock),
+  plus 10 ticks of grace, at least 36 and at most 150 ticks, with the world running. 40-seed probe: **118 of 118**
+  last deaths fully seen, mean hold **69.5 ticks (1.16 s)**, max 132 (`evidence/n33-fight/01-last-kill/after-01f.md`).
+  Mutate `last_kill_hold.gd` **94.7 %** (18/19). `--pick-hold=0` is the base, `--pick-hold=N` a fixed hold.
+- Films: `01-last-kill/wave_end_blade_seed15_before_after.mp4` (katana split, 16.3 s),
+  `wave_end_tonnage_seed1_before_after.mp4` (Tonnage stomp, 15.5 s; hold 37 -> 73 ticks, pieces settle at 63),
+  still `wave_end_blade_seed15_mid_death_64ppm.png`.
+- **A player now feels:** the wave's last blow lands on screen; he sees the halves slide and the pieces come down,
+  and only then do the cards rise.
 
-   Humans bleed, machines spray metal, 35 and 35 contacts. Off with `--hit-shove=off`. Being committed now (03d), and
-   that shove moves the prologue yard fight 2 ticks (pump shot 5744, 5742 with `--hit-shove=off`): pilot digests re-pinned once with a decisions line; quest 1 and city parity unchanged. Robots heavier, turrets bolted (no push).
-   What a player will feel: a cop he shoots rocks back a step instead of standing through the round.
-3. **The reaction matrix tool and the scored base (item 3, `1b4d11657`).** `project/dev/fight_n33/matrix/**` +
-   `tools/fight_n33/**` capture every gauntlet weapon x enemy kind at 64 px/m: hit frame, reaction, death. The base
-   sheet `evidence/n33-fight/03-matrix/before/` is now scored 0-3 per cell (140 cells, 125 complete, 15 deaths not
-   judgeable because the crop loses the body; `scores_before.json`, `scores_before_notes.md`; a scorer by my
-   rubric, checked by me on cells). Means: hit **1.32**, reaction **1.11**, death **1.96**. Best weapon: claw 6.2/9;
-   worst: hand cannon 3.6, assault rifle 3.7; worst kinds: the five robots, 3.9-4.1. What is wrong, in the order I
-   fix it: (a) every robot becomes a black-and-white posterised silhouette on the hit frame, and under the
-   flamethrower it stays like that for the whole hit; (b) the hand cannon's killing shot leaves a human standing in
-   his aim drawing and slides him away upright, while the wounding shot knocks him flat; (c) gun hits on humans
-   draw a black halo and blood on the ground, no mark on the body; (d) the riot cop never moves under bullets.
+### Item 2. One reach in every facing (katana done; four blades open)
+- The swoosh is a thin crescent that leaves the drawn blade tip (02c/02e; area 2-40 % of the old band, at most 0.14 m
+  past the tip). That moved the reach question onto the art.
+- **Katana drawn reach 8 of 8 facings within +-10 % of its hit reach** (was 2 of 8). Metres, facings 0..315:
+  before 3.17/2.19/2.44/2.98/3.41/2.99/2.73/1.86, now **2.68/2.71/2.44/2.73/2.73/2.73/2.73/2.64** (target 2.70;
+  `evidence/n33-fight/02-reach/02g-c.md`, `02g-e.md`). The blade cells were redrawn by Codex edits (2 images) and
+  lengthened 34 px at 45; at 90 the crescent now follows the live lunge tip (`89997ebc1`, merged `48db29acc`). Facing
+  90 sits on the edge of the bar (2.44 against 2.43). Look: `02-reach/02g-e/look_katana_45_90.png` (64 px/m).
+- Take: PENDING (02g-f, after the freeze: the katana in play before `bf0d3acd9` | after the head, 32 and 64 px/m).
+- **A player now feels:** the katana cuts exactly as far as it looks, in every direction he swings it.
 
-4. **A shot cop keeps his drawing (item 3, `a820ef7b5`, `a581edc6a`, `412b6f7d9`).** On the base the patrol cop
-   changed drawing on every hit. In the hit frames he shrank to about 0.75 of his height, and the hit cells were a
-   thin, small-headed cop next to the chunky living one. 03e fixed the size: the hit sprite had inherited the
-   head's rotation. 03g redrew the patrol cop's shoulder-clutch, gut-fold and death-recoil sheets in the living
-   cop's style with Codex edits, one facing per job. At 64 px/m the cap width in hit frames went from
-   0.70-0.74 to 1.00-1.03 of the stand frame, shoulders 1.02-1.08, the feet within 1 px, and the ink 0.91 px against
-   0.93 standing (`evidence/n33-fight/03-matrix/after-03g/notes.md`, `pistol_64.png`, `gut_64.png`,
-   `gauntlet_32.png`). No sim field moved. What a player now feels: the cop he shoots stays the same man.
-   He clutches his shoulder or folds over and comes back up, instead of flickering into another drawing.
+### Item 3. The reaction matrix (tool done; raised from 1.45 to 1.70 mean, reaction still the gap)
+- Tool and sheets: `project/dev/fight_n33/matrix/**`, `tools/fight_n33/react_matrix.mjs`, 14 gauntlet weapons x 10
+  enemy kinds at 64 px/m, hit / reaction / death each scored 0-3. Sheets for the owner:
+  `gtai-masters/n33/fight/03-reaction/matrix_{before,after}_sheet_{1,2}.png`.
+- Scores, 140 cells: base mean **1.45** (hit 1.32, reaction 1.11, death 1.96) -> after-03v **1.70** (hit **1.83**,
+  reaction **1.26**, death **2.01**; `evidence/n33-fight/03-matrix/scores_after-03v.json`). 03x-a then lifted 11
+  gun-on-human reaction cells from 1 to 2 (`03x-a.md`); robot cells under the jolt are not re-scored yet. Cells with a
+  reaction under 2: **97 -> 86** of 140 with 03x-a.
+- What changed, each in play:
+  - **Gun hits push the body** (03b-d). On the base the gauntlet never installed the hit push: 43 of 43 first gun
+    contacts moved 0 m. Now 33 of 43 push along the shot with a short stagger (pistol 0.20 m / 6 ticks, gloria
+    0.32 m / 10, plasma rifle 0.27 m / 10, war machine about a quarter). Metal sprays, flesh bleeds.
+  - **A shot cop keeps his drawing** (03e, 03g, 03n): the hit cells were a thinner, smaller-headed man; redrawn from
+    the living cop and SWAT (Codex edits). Cap width in hit frames 0.70-0.74 -> 1.00-1.03 of standing; SWAT helmet
+    29-31 -> 37-38 px (standing 39) at 64 px/m.
+  - **A pistol hit stays on him** (03x-a): the knock now holds and eases out, weighted per gun. Peak drawn knock at
+    32 px/m: pistol **9.7 px**, gloria **13.3**, machine pistol 6.6, gatling 7.6. Still
+    `03-reaction/gun_knock_64.png`: before, the knock falls back 20 -> 11 px by +12 (he slides back toward the shooter
+    as he aims again); after it holds 22.4 px through +12, so the step off the round stays.
+  - **A hit flashes the figure, no longer blacks it out** (03i, 03q-b): near-black share of a struck robot at
+    32 px/m 0.84 -> 0.28 (standing 0.25); the 7 px black ring round a struck human at 64 px/m was a shader bug, now
+    at most 1.4 px (`03-reaction/ink_ring_64_before_after.png`).
+  - **A robot flinches as itself** (03u, on by default from `751165e5c`; `--machine-jolt=off` is the before): before,
+    thug, gunner and shield robot swapped to a back-turned drawing for 0.2 s per hit. Helmet moves 13.8 / 11.6 px at
+    +2 ticks at 32 px/m (bar 6), upright by +15. Film `03-reaction/machine_jolt_off_on.mp4` (16.5 s, wave 8, the
+    same 17 hits), still `machine_jolt_64_off_on.png`.
+  - **A riot cop takes a round on his shield** (03j, 03m): white sparks off the slab (0/5 -> 5/5 frontal hits) and he
+    leans back 6.6 / 9.3 / 5.8 px at +2 / +6 / +12. Film `03-reaction/riot_shield_hit_before_after.mp4` (15 s).
+  - **A hand-cannon kill drops the man** (03k): before, the body slid away upright in its aim drawing (death 0 on all
+    five humans); now all five lie down by +6 and slide 4.9 m along the shot. Mutate `kill_blowback.gd` 20/20. Film
+    `03-reaction/hand_cannon_kill_before_after.mp4` (20 s).
+  - **The matrix crop shows the travel** (03v-a): katana slides the riot cop 40 px, claw 43 px (were 2 and 5).
+  - **A rocket victim is seen being thrown** (03y-a, `d6cd5ddd7`): the blast card used to cover the victim for about
+    9 ticks. Now the core is small and the body is drawn over the smoke: victim at least 60 % visible on **400 of 400**
+    measured frames at 64 px/m (was 283 of 400; worst 94.1 %). Burning machines carry amber fire over their own card.
+    Matrix means rocket hit/reaction/death 1.00/0.90/2.40 -> **2.40/1.40/2.40**, flamethrower 1.90/1.80/1.90 ->
+    2.60/1.80/1.90. Still `03-reaction/rocket_blast_64.png`. Play take: owed.
+- **A player now feels:** what he shoots rocks back off the round and stays itself; a robot he shoots takes it like a
+  machine (pale flash, tip, sparks), a riot cop hides behind sparks, a heavy kill drops the man, and a rocket shows
+  the man it hit instead of a paper star.
 
-5. **A hit flashes the figure, it no longer blacks it out (item 3, 03i, merged into `n33-fight` this session).**
-   The cause, from the code (`evidence/n33-fight/03-matrix/03i-cause.md`): the hit tint went through the shared print
-   pass, which snaps any colour darker than about 0.55 luma to solid ink, so a struck robot became a black-and-white
-   cut-out for about 5 ticks (the whole flame under the flamethrower), and the ink ring around a struck human was
-   sized in screen pixels, so at 32 px/m it swallowed the cop. Now the card's own drawing is lifted toward cream
-   (`InkHit.flash_material`) and below 48 px/m there is no black ring. Near-black share of the struck figure at
-   32 px/m, ticks 0 to +2: patrol cop 0.84 -> 0.29, riot cop 0.46 -> 0.28-0.32, robot thug 0.84 -> 0.27-0.28
-   (standing is about 0.25; bar 1.3x standing, met). At 64 px/m the thug 0.72 -> 0.28. No digest moved.
-   Look: `evidence/n33-fight/03-matrix/03i/look_03i.png`. What a player now feels: the robot he shoots blinks pale
-   with its armour still drawn, instead of turning into a black hole for four frames. Play film: next (03i-b).
+### Item 4. Rivet's combat animations (measured; katana, claw and blades fixed; gun kick measured, take pending)
+- Measured first (`evidence/n33-fight/04-moves/phases.md`): on the base the katana had **0** ticks of wind-up (blade
+  fully out at the press, hit on tick 6, one pose held 23 ticks, jump to guard); every gun kicked 1.7-2.9 px at
+  32 px/m; of 239 claw swings, **40** drew the claw inside a living enemy who got nothing (`pass_through.md`).
+- **Katana wind-up and contact** (04b): anticipation 0 -> **5** ticks, drawn contact on the sim contact, longest held
+  cell 23 -> 8. **Its crescent holds** (04e, 04e-c): frames of a readable arc per swing 4/1/4/3 -> **10/10/10/10**.
+  Films `04-moves/katana_swing_32_before_after.mp4`, `katana_crescent_hold_before_after.mp4` (25 s).
+- **Blades go back to guard** (04h-b): ticks held out after the last cut katana 19 -> **6**, baton 11 -> 6, plasma 21
+  -> 6, chainsaw 20 -> 6 (bar 6). Mutate `rivet_windup.gd` 70 %, survivors pinned (`8e4ca33f6`, 10/10 sampled).
+- **The claw answers what it touches** (04g, 04g-b..e; graze ON, `--claw-graze=off` is the before): a body the drawn
+  pincer reaches beyond the hit reach flinches or sparks with no damage. Swings drawing the claw inside an untouched
+  living enemy, 30 waves: **40 -> 8** (bar 12). Film `04-moves/claw_graze_off_on.mp4` (15 s).
+- **Gun kick** (04c, 04c-d, 04c-e): every gun sent the same 2.7 degree tip, 0 px toward or away from the camera. Now
+  the figure is thrown back along the barrel, weighted per gun, boots planted. Peaks at 32 px/m: pistol **8.2** px,
+  shotgun 10.5, hand cannon **13.3 / 14.4** (bars 8 / 13), feet 0.35 px; it eases out by tick 9 (largest one-frame
+  drop 9.1 -> 2.7 px, no pop back; `f74d210d5`). Take in play (04c-f, seed 1, a granted gun, wave 1 ticks 300-900,
+  no cards, before `GTAI_TAKE_NO_SNAP=1` left | after right, centre crops on Rivet, 1080p60, 20 s):
+  `04-moves/gun_kick_32_before_after.mp4`. My read of its frames: on a hand-cannon shot the after half shifts Rivet
+  back a little; at play speed it reads as a slightly heavier shot, not a throw, and the pistol halves look the same.
+  So the gun kick is measured and built, but **it does not yet read in play** (What does not).
+- **A player now feels:** the katana is cocked, then cuts; enemies no longer walk into a sword left hanging in the
+  air or a claw that does nothing.
 
-6. **Rivet's moves are measured (item 4, `e56663ac1`, `502e6d198`, `60f105063`).** One press per move at 32 px/m
-   (`evidence/n33-fight/04-moves/phases.md`): the katana has **0** ticks of wind-up (the blade is fully out at the
-   press) while its hit lands on tick 6, then holds one pose for 23 ticks and jumps to guard; the plasma sword and
-   chainsaw hold a single strike drawing (the tip moves 1 px during the follow-through); every gun kicks only
-   1.7-2.9 px at 32 px/m and its flash is gone 6 ticks before the kick settles. The claw is the one move with
-   wind-up, contact and follow-through. Pass-through (`pass_through.md`, 30 gauntlet waves): of 239 claw swings,
-   58 had no hit or block within 3 ticks, and 40 overlapped an enemy that nothing happened to; the deepest overlaps
-   are all in the recovery pose (the lowered claw stays out for 19 ticks). Strips: `strip_katana.png`,
-   `strip_claw.png`, `strip_pistol.png`. These are the bars item 4 now moves (04b: the katana wind-up).
+### Item 5. The plasma sword (measured; stays off)
+- Under `--plasma-wide` the drawn crescent now matches the hit arc +-101 deg in 8 of 8 facings, sits on the blade tip
+  with the amber glow back (05b, 05c). Mutate `melee_smear_view.gd` 29 -> 57 %, `plasma_crescent.gd` 93 %.
+- In play it is a thin amber arc gone in about 8 frames, while the flag-off swoosh reads as the heavier cut
+  (`05-plasma/plasma_wide_off_on_32_05c.mp4`, 15 s, off | on, the same ticks). **It stays off** (call below).
 
-7. **A hand-cannon kill drops the man (item 3, 03k, `ee73e5f10`).** On the base the killing shot slid the body
-   away upright in its aim drawing (death score 0 on all five humans), while the wounding shot knocked him flat. The
-   renderer carried the victim's last aim frame through the whole throw (`evidence/n33-fight/03-matrix/03k-cause.md`).
-   Now the thrown body swaps to the victim's own fall sheet within 6 ticks: all five human kinds lie down by kill
-   +6 and slide 4.9 m along the shot (cosine 0.9997), settled at 102 ticks (`03k/look.md`, cells `03k/*.png`).
-   Mutate `kill_blowback.gd` 20/20; reaction and replay digests unchanged. Film (gauntlet, seed 29 wave 3, bot,
-   64 px/m, before | after, 20.0 s): `gtai-masters/n33/fight/03-reaction/hand_cannon_kill_before_after.mp4`. What a
-   player now feels: the riot cops he kills with the hand cannon go down along the shot instead of standing
-   bloodied where they died.
-
-8. **The katana cut winds up and lands on the hit (item 4, 04b, on branch `n33-fight-04b`, not merged yet).** On
-   the base the blade was fully out at the press, the hit came 6 ticks later, and one pose then froze for 23 ticks
-   before a jump to guard. Now, from existing cells: wind-up 0-4 (blade cocked over the shoulder), the cut 5-7 with
-   the crescent on the tip at the hit, follow-through, re-chamber, guard from 23. Anticipation **0 -> 5** ticks, drawn
-   contact **0 -> 5** (sim contact 6), longest held cell **23 -> 8**; the other 13 moves unchanged; the sim is not
-   touched. Strip `n33f-04b/evidence/n33-fight/04-moves/04b/strip_katana_after.png`; mutate `rivet_thrust.gd`
-   75 %. The crescent that rides the cut (04e, `eb3dc7c7d`) now trails on the side the sim cuts in 4 of 4 facings
-   (was 2 of 4), 11 frames in an empty street (was 3-4), mutate `rivet_swipe_tip.gd` **18/20 = 90 %**. Play take
-   (gauntlet, seed 15, wave 1, bot, katana, before | after, 25 s):
-   `gtai-masters/n33/fight/04-moves/katana_swing_32_before_after.mp4`. What a player now sees: a katana cut leaves
-   one thick tapered crescent on the side the blade moves toward, where it left an even thin hoop round his feet.
-   It still lives only about 2 frames in the fight and sits low (04e-c, cause being read). Merged into `n33-fight`
-   this session (Astra 04g step 0). Not yet: the jump from the raised blade to the guard, the left facing's settle
-   cell (art).
-
-9. **A riot cop takes a shot on his shield (item 3, 03m `e5d06480b`, 03j `b2b38bf12` `027cdb0bd`).** Our own 03d shove
-   had sent every gun contact to the body, so the white sparks off the slab were gone, and a riot cop drawn as a far
-   card skipped the block entirely (the foes lane's NEED). Now a frontal round on the shield throws a white spark fan
-   off the slab (visible card observer 0/5 -> 5/5 frontal hits, full rigs restored), and he leans back behind the
-   shield by **6.6 / 9.3 / 5.8 px** at +2 / +6 / +12 ticks at 32 px/m (was 0), upright by +24; white 26, red 0. The
-   `human_react` scenario digest moved once (decisions line `03j`). Film (gauntlet, seed 9, before | after, 15 s):
-   `gtai-masters/n33/fight/03-reaction/riot_shield_hit_before_after.mp4`. What a player now feels: shooting a riot
-   cop's shield rocks him back behind it with sparks, where before the round vanished into him.
-10. **The SWAT stays the same man when shot (item 3, 03n `03fa73c87`).** His hit cells were a thin small-helmeted
-   figure holding a rifle he never carries. Redrawn from the living SWAT (5 Codex edits): helmet width in hit frames
-   29-31 -> 37-38 px (standing 39) at 64 px/m, the planted boot moves 1 px on contact (was 14). Cells
-   `evidence/n33-fight/03-matrix/03n/pistol_swat_{64,32}.png`. His pistol death sheet still draws a different,
-   bare-headed man (cause `03o-cause.md`); a redraw passed on file (03p, 6 images) and is imported next.
-12. **A flagged take replays (item 6, 06b `63b6e28fc` `088dcc67f` `3c6a4a17d` `e7871f867` `6c6399464`).** On the
-   base a take made with `--melee-sweep=off` replayed with the sweep on and diverged at tick 60 (exit 1). The replay
-   header now records every sim flag (22, sorted, optional key under `gtai.replay/1`) and playback re-applies them,
-   the recorded set winning over the command line; old tapes replay as before. A 600-tick gauntlet take recorded
-   with the flag now replays identically without it (exit 0, 10 checkpoints, final hash); city and quest tapes
-   unchanged. Mutate of the replay code **12/12**. `evidence/n33-fight/06-hygiene/06b.md`.
-13. **Rivet's guns kick (item 4, 04c, on branch `n33-fight-04c`, not merged).** In the gauntlet every gun sent the
-   same recoil and the only drawn kick was a 2.7 degree tip: 1.5-2.9 px at 32 px/m on the sides, **0** toward or away
-   from the camera (`04c-cause.md`). Now a round throws the drawn figure back along the barrel, weighted per gun,
-   boots planted: pistol 2.8 -> **5.6** px (side), 0 -> **4.2** (away); hand cannon 2.6 -> **7.9** / 0 -> **7.5**;
-   rocket 1.9 -> **7.1** / 0 -> **8.2**; the gatling a 2.6 px shudder per round; upright again by +9 ticks. Mutate
-   `rivet_lean.gd` 86.7 % (both survivors equivalent). Toward the camera the probe still reads 0.5-2.5 px (it tracks
-   the painted flash at boot height); the chest moves 5-9 px by code, to be measured. The play take is next (04c-b).
-
-14. **The reaction matrix after (item 3, `c264bc9ff` capture, `7bc7594ee` scores).** The same 140 cells (14 weapons x
-   10 kinds at 64 px/m), scored by eye with the same rubric as the base: mean **1.45 -> 1.70** (hit **1.32 -> 1.87**,
-   reaction **1.11 -> 1.16**, death **1.96 -> 2.07**); cells with any score under 2: **128 -> 115** (hit 109 -> 36,
-   death 15 -> 8). Fixed: the hand cannon now kills humans (death 0 -> 2 on all five), katana and plasma sword split
-   humans inside the frame, robots flash pale instead of a black smudge, the flamethrower shoves three robot kinds.
-   Sheets for the owner: `gtai-masters/n33/fight/03-reaction/matrix_{before,after}_sheet_{1,2}.png`; notes
-   `evidence/n33-fight/03-matrix/scores_after-03n_notes.md`. The gain is on the hit frame; the reaction is the gap (below).
-15. **The katana crescent holds (item 4, 04e-c, branch `n33-fight-04e-c`, not merged).** The cut's longest arc is kept
-   through the linger and lifted to the blade's height: frames of arc >= 60 px per swing (probe, 32 px/m, facings
-   0/90/180/270) **4/1/4/3 -> 10/10/10/10**; in the gauntlet take about 3 -> 11 frames a swing. Film:
-   `gtai-masters/n33/fight/04-moves/katana_crescent_hold_before_after.mp4` (25 s, seed 15 wave 1, before | after).
-   What a player now feels: the katana's cut stays on screen as one long white arc for about a fifth of a second
-   after the hit, and a sideways cut sits at the blade, where before it flicked for 3 frames round his feet.
+### Item 6. Hygiene
+- **A flagged take replays** (06b): the replay header records every sim flag (22, sorted, optional key under
+  `gtai.replay/1`); a `--melee-sweep=off` take that diverged at tick 60 now replays identically. Mutate 12/12.
+- Not done: the amber print patch, `blade_marks.gd` / `shot_draw.gd` / `rivet_swipe.gd` mutate (Next steps).
 
 ## What does not (yet)
-
-- **The owner's own complaint is still measurable (item 4).** 40 of 239 claw swings (16.7 %, 30 gauntlet waves) drew
-  the claw inside a living enemy who got nothing. 04g (`e7bdb3e31`, `08907c4d4`) made the drawing follow the sim: the
-  claw retracts after its last cut (guard by r12, where it held the reach pose to r23: `04-moves/04g/strip_64.png`)
-  and its crescent sweeps the side the sim cuts. That cut the overlap ticks **190 -> 112** but not the swings:
-  **40 -> 39** (bar 12), because most are cut ticks where the painted pincer (about 2 m) reaches a body beyond the hit
-  reach (1.4 m + body). 04g-b (`423bd0bcd`, behind `--claw-graze`, off) makes a body the drawn claw brushes flinch
-  (humans) or spark (metal) with no damage and no sim push: untouched swings **39 -> 18**, no event within 3 ticks
-  **55 -> 39**, 29 grazes, damage hits unchanged (`04-moves/04g-b.md`). Bars 12 / 25 still missed; the cause of the
-  18 left is being read (04g-c). Film of 04g: `gtai-masters/n33/fight/04-moves/claw_pass_through_before_after.mp4`.
-- ~~The other blades hold the drawn weapon after the cut~~: fixed by 04h-b (held 19/11/21/20 -> 6 ticks, merged).
-  Its take in play is still owed.
-- **Reactions in the matrix are still weak (item 3): 109 of 140 cells score under 2 on the reaction.** Causes read
-  this session: (a) robots (thug, gunner, shield) pop to a different drawing for 0.2 s on every hit (a back view, a
-  thinner robot; the shield's foot jumps 17 px at 64 px/m) and never flinch, because the shove moves a hidden rig
-  (`03-matrix/03u-cause.md`); the fix is in build (03u-a: the robot keeps its own drawing and leans back along the
-  blow, behind `--machine-jolt` until its take). (b) The riot cop's block has no drawing and a fixed 0.3 m slide for
-  every weapon, and since 03h the matrix crop re-centres melee cells on the victim, hiding his travel and the claw
-  kills' blood pool (`03-matrix/03v-cause.md`): the claw's death 3 -> 2 on four humans is that crop, not a game
-  change. (c) Light guns on humans: a black ink ring for 2 frames at 64 px/m (03q-b, in build) and a pose that pops
-  back. (d) Same-weapon inconsistencies: the assault rifle draws no electric bolts on the war machine where the other
-  guns do; the plasma sword kills through the riot shield with no block (a table rule); rocket, chainsaw and
-  flamethrower kills are unchanged.
-- **The katana crescent on a swing down the screen still sits low** round his feet (04e-c take, swing B), though it
-  now reads as a cut, not a hoop.
-- **The plasma sword under `--plasma-wide` stays off (item 5).** 05b drew the fan as a crescent over -102..+102 deg in
-  all 8 facings (hit arc +-101); 05c gave the blade its amber glow back (`39c550a74`) and put the crescent on the
-  blade tip (`a271a7838`: it had been drawn about Rivet's feet at 1.35 blade lengths, a separate floor ring), with
-  pins (`melee_smear_view.gd` mutate 29 -> **57 %**, the split-out `plasma_crescent.gd` 93 %). In play at 32 px/m
-  (`gtai-masters/n33/fight/05-plasma/plasma_wide_off_on_32_05c.mp4`, 15 s, seed 1, off | on at the same ticks) the
-  flag-on cut is now one amber arc leaving the glowing blade, but thin and gone in about 8 frames, while the flag-off
-  cream swoosh is a big half-ring that reads as the heavier swing (`n33f-03i/evidence/n33-fight/05-plasma/05c/take_k5.png`).
-  So it stays off. On branch `n33-fight-05c`, not merged yet.
-- **Replay limits** (06b): arena readers of `--shard-pop` / `--enemy-brain` and every reader of the raw OS arguments
-  (`HitFeel --feel/--wound-hold`, cast flags) are not restored from a tape (NEED director, low).
-- **Reach by facing (item 2): the katana is fixed (8/8, see draft 13); the baton (2/8), plasma sword (3/8) and claw
-  (4/8) are not.** The history follows. Since 02c (merged) the swoosh is now a thin crescent that leaves
-  the drawn blade tip and curves back along the cut (02e, `0623c39af`; area 2-40 % of the old band, at most 0.14 m
-  past the tip): the paper flag and the fan are gone in all five facings I looked at
-  (`n33f-02c/evidence/n33-fight/02-reach/look_02e_katana.png`). That moved the reach question onto the ART: the
-  katana's drawn blade is 3.2-3.4 m at facings 0 and 180 (thrust cells) and 1.9-2.4 m at 45, 90 and 315, against
-  one hit reach. Katana 2/8 within +-10 %, baton 2/8, plasma 3/8, chainsaw 7/8, claw 4/8. The fix is a Codex edit
-  of the katana strike cells, blade length only: drawn and packed (02g-a/b, 2 images), the import and its 8-facing
-  measure (02g-c) are queued for session 16.
-- **The hit flash at 64 px/m.** 03i fixed 32 px/m and the robots; at 64 px/m a struck cop still wears a thick dark
-  ring on the hit tick and the next. The patrol cop's and SWAT's hit cells are redrawn (03g, 03n); the riot cop keeps his.
-- **The assault rifle has no push, and the light-gun shove barely reads in play.** The rifle's hit path in
-  `arena_projectiles.gd` (not a fight file) never reaches the shove: NEED director (JOURNAL 19:01). The play take
-  of the light guns, shove off beside on (`gtai-masters/n33/fight/03-reaction/light_guns_shove_off_on.mp4`, 16.6 s,
-  seed 38, machine pistol), shows the riot cop's step along the shot, but side by side at 32 px/m it is hard to
-  see. I cannot honestly say a player feels it yet: the next step is a drawn-step bar (about 6 px at 32 px/m).
-- Mutate scores still to raise:
-  `rivet_swipe_view.gd` 40 % (on 02c), `human_react.gd` 20 %, `ink_hit.gd` not yet mutated, `fight_shove.gd` 3/4 scored.
+- **The gun kick on Rivet does not read in play.** The probe bars are met (pistol 8.2 px, hand cannon 13.3 px at
+  32 px/m), but in the 04c-f take the hand cannon only looks slightly heavier and the pistol looks unchanged. A body
+  shift of a quarter of his height for 2 ticks is lost in the muzzle flash and his walk. Next: a drawn recoil on the
+  arms and weapon (the gun rising, the arms folding) rather than a larger body push.
+- **Reach by facing for the other blades** (02e table, drawn vs hit, within +-10 %): baton 2/8, plasma sword 3/8,
+  claw 4/8, chainsaw 7/8. Each needs the katana's treatment (Codex edits of the strike cells).
+- **Reaction axis of the matrix: 86 of 140 cells under 2.** Open causes, all read: the riot cop's block has one
+  fixed 0.3 m slide for every weapon (03v-b, weight by weapon); the chainsaw bite sits at chest height and the grind
+  restarts the reaction before it peaks (03y-b); the assault rifle never reaches the shove (its hit path is in
+  `arena_projectiles.gd`, not a fight file: NEED director); robot cells not re-scored since the jolt.
+- The contractor and rocket trooper still pop back to aim after a gun hit (their card pose is the foes lane's; NEED
+  foes posted with the lines).
+- The katana crescent on a swing down the screen sits low round his feet (decided: it follows the blade's height).
+- The hit flash at 64 px/m: a struck riot cop keeps his old hit cells (patrol cop and SWAT redrawn).
+- Replays: arena readers of `--shard-pop` / `--enemy-brain` and the raw OS argument readers (`HitFeel`, cast flags)
+  are not restored from a tape (NEED director, low).
+- Mutate still owed: `rivet_swipe_view.gd` 40 %, `human_react.gd` 20 %, `blade_marks.gd` 5 %, `shot_draw.gd` after its
+  split, `rivet_swipe.gd`, `ink_hit.gd`.
 
 ## What blocked or slowed me (minutes)
-- Shared tree and the pre-commit hook: about 150 min. Builders edited paths while the director committed them, a
-  stale index.lock was left behind, and `tools/merge/morning_run*.test.mjs` timing tests fail under machine load
-  (they pass alone). From session 4 each builder works in its own worktree and branch.
-- One-slot lane Godot lock: two builder calls starved, about 70 min.
-- Astra asked permission and stopped: 4 min. Astra refused a brief that named its own worktree (its wrapper allows only this tree): 4 min; Astra now works in this tree with path commits.
-- Disk: C: fell to 9 GB free (shared machine); merged builder worktrees removed, about 10 min.
+- Shared tree and the pre-commit hook: about 150. Builders edited paths the director was committing, stale
+  `index.lock`, machine-load timing tests. From session 4 every builder had its own worktree and branch.
+- The lane's two-Godot limit: builder calls starved for a slot, about 70.
+- The take tools: the AVI 2 GB limit lost two robot takes (fixed with an `.ogv` path, 03u-c), a relative
+  `--scratch` threw (fixed `efcf119ad`), no seed gave the bot an early pistol (fixed with `--gun=<id>`, 04c-c): about 90.
+- Astra: asked permission once (4), refused a brief naming another worktree (4), works only in the lane tree, which
+  put the lane tree on a side branch for an hour (10); one bounce from my own edit of its tracked brief (1).
+- Disk: C: fell to 9 GB free; merged builder worktrees removed (10).
+- `mem-budget: waiting`: <fill at final>.
 
 ## Gates
-- `6bd05fd65` (claw graze on, 03q-b ink ring, 04e-c + 05c merges): `gate: PASS`, `build/gate/6bd05fd655ce/gate.json`.
-  Unit 4789 passed / 0 failed, 68 scenarios, parity bit for bit (planted fault caught at 629), look goldens 11/11,
-  release-compile 1041/0.
-- `6c6399464` (06b replay flags, 05b plasma, 03n-b SWAT, the load_all fix): `gate: PASS`,
-  `build/gate/6c63994641ef/gate.json`. Lint 19/19, unit 4734 passed / 0 failed, 68 scenarios, parity bit for bit
-  (planted fault caught at 629), look goldens 11/11, release-compile 1038/0.
-- `9421f0ec5` (03i flash, 03k cannon kill, 03m card block, 03j shield): `gate: FAIL`, `build/gate/9421f0ec5d99/gate.json`.
-  Unit 4725 passed / 0 failed, but `load_all` failed one dev probe: `dev/fight_n33/flash/flash_take.gd:61` names
-  `HIT_FRAMING`, which the 03i/03h merge left in `MatrixCrop`. Release-compile 1037/0 (a release export is unaffected),
-  68 scenarios pass (city_chase, corpse_horde, rig_stress budgets CONTENDED with 7 other runs), parity bit for bit
-  (planted fault caught at 629), look goldens 11/11. The one-line fix is queued first in 06b; the gate re-runs at 00:40.
-- `7234bea71` (items 1, 3 shove + size, 03g cop hit art): `gate: PASS`, `build/gate/7234bea71346/gate.json`.
-  Lint 19/19, unit 4712 passed / 0 failed, 68 scenarios (rig_stress p50 1.044 ms CONTENDED with 7 other runs),
-  parity bit for bit with the planted fault caught at 629, look goldens 11/11, release-compile 1035/0.
-- `e0e08dd4a` (item 1 fixed hold, item 3 shove and hit size): `gate: PASS`, `build/gate/e0e08dd4ac78/gate.json`.
-  Lint 19/19, unit 4711 passed / 0 failed, 68 scenarios (rig_stress p50 marked CONTENDED with 9 other runs on the
-  machine), parity bit for bit with the planted fault caught, release-compile 1035/0.
+- FINAL: PENDING (started by 08:50 on the head).
+- `6bd05fd65`: `gate: PASS`, `build/gate/6bd05fd655ce/gate.json`. Unit 4789 / 0 failed, 68 scenarios, parity bit for
+  bit (planted fault caught at 629), look goldens 11/11, release-compile 1041/0.
+- `6c6399464`: PASS (`build/gate/6c63994641ef/gate.json`). `9421f0ec5`: FAIL on one dev probe in `load_all` (fixed
+  in 06b). `7234bea71`, `e0e08dd4a`: PASS.
 
 ## Calls for the owner
-- The pick-card hold length: by death (36-150 ticks, usually about 1.1 s), against a fixed 1.6 s. A clip follows with
-  the films.
-- The plasma sword's wide sweep (`--plasma-wide`): I keep it off. Under the flag the hit arc is +-101 deg and the
-  drawn crescent matches it in 8 of 8 facings, but the flag-off swoosh reads as the bigger cut. Clip:
-  `gtai-masters/n33/fight/05-plasma/plasma_wide_off_on_32_05c.mp4` (15 s, off | on, the same ticks).
-- The claw that passes through a body beyond its reach: I chose a no-damage graze (04g-b; ON by default since 04g-e). The
-  alternative is one value: raise the claw's hit reach from 1.4 m to the drawn ~1.85 m. That raises claw DPS, so the
-  call is yours if it moves more than 15 %.
-- The plasma sword kills a riot cop through his shield on the first frontal hit (`melee_weapons.json` "through"),
-  while the katana is blocked. I keep the mechanic and will draw a burn-through on the shield; the alternative is one
-  value (its first frontal hit a block). A still pair follows with that change.
+1. **The pick-card hold:** by death (36-150 ticks, mean 1.16 s; what ships) against a fixed 1.6 s (`--pick-hold=96`).
+   Clips: `01-last-kill/wave_end_*_before_after.mp4`.
+2. **The plasma sword's wide sweep** (`--plasma-wide`, off): the drawn arc now matches its hit arc in 8/8 facings, but
+   the flag-off swoosh reads as the bigger cut. Clip `05-plasma/plasma_wide_off_on_32_05c.mp4`. On is one flag.
+3. **The claw that touches beyond its reach:** I ship a no-damage graze (on). The alternative is one value: the
+   claw's hit reach 1.4 -> about 1.85 m, which raises claw DPS by more than 15 %, so it is yours.
+   Clip `04-moves/claw_graze_off_on.mp4`.
+4. **The plasma sword through a riot shield:** it kills on the first frontal hit (table rule "through") where the katana
+   is blocked. I keep it; the alternative is one value.
+- No weapon's reach or DPS moved more than 15 % (the katana's hit reach is unchanged; its drawing moved to it).
 
 ## Merge notes
-- `project/boot/launch_args.gd` KNOWN_FLAGS: fight appends `--hit-shove`; n33-foes appends its own flags at the same
-  place. The conflict is append-only, so keep both lines.
-- The gun-hit shove re-pins `test_prologue_pump_tell.gd` (5742 -> 5744) and `scenario_prologue_pilot.gd` digests. This
-  is deliberate; see the decisions line `DECISION fight n33 03d`.
-- Lane branches `n33-fight-<tag>` are merged into `n33-fight` with `--no-ff`. Baseline conflicts go through
-  `tools/debt/merge_baseline.mjs`.
+- `project/boot/launch_args.gd` KNOWN_FLAGS and `docs/decisions.md`: append-only lines from both lanes; keep both.
+- `tools/debt/baseline.json`: `node tools/debt/merge_baseline.mjs`, then `--update`.
+- Digests moved on purpose, each with a dated decisions line: `test_prologue_pump_tell.gd` 5742 -> 5744 and the
+  prologue pilot digests (03d gun shove); `human_react` scenario POSE_DIGEST (03j, then 03x-a gun flinch,
+  `f91d54b18`). Quest 1's script, the city sim and its parity digest did not move.
+- Root `JOURNAL.md` / `REPORT.md`: keep the lane's own on an add/add conflict.
+- Defaults that changed: `--claw-graze` on, `--machine-jolt` on, `--hit-shove` on, pick hold by death. Each has an
+  `=off` (or `--pick-hold=0`) for the before.
 
 ## Next steps
-Draft 13 order: (1) 03y-a: the rocket blast stops hiding its victim, flames draw over burning robots, the matrix
-kill columns at +70/+90 (Astra, running). (2) 04c-d: the gun kick reads at 32 px/m (running). (3) The final gate on
-the head by 08:50. (4) After the freeze: the baton, plasma sword and claw reach by facing (art edits, like the
-katana); 03v-b riot block by weight; 03y-b chainsaw bite; the 04h-b take; mutate `rivet_swipe_view.gd` after 02g-e.
-
-Draft 11 order, done items struck in draft 13: 1-4 and 8 done or running; 5-7, 9 (re-take in 04c-d), 10 open.
-In order (draft 11):
-1. 03v-a matrix crop that shows travel, plus a melee re-score (Astra, from 04:36).
-2. 03x-a gun knock on humans (Astra, chained).
-3. 03u-c robot jolt take through `.ogv`, then `--machine-jolt` on and merge 03u.
-4. 03y-a matrix kill columns, rocket blast core, flames over robots.
-5. 03v-b riot block by weight.
-6. 03y-b chainsaw bite.
-7. 03w-a rifle shove (patch for the director).
-8. 04h blades back to guard.
-9. 04c-b gun-kick take.
-10. Mutate hygiene, plus trimming `replay_log.gd`.
-
-The gate runs at 04:40 on the head.
-
-## Other notes
-- The foes lane asked about a dark-red ring in its contractor take: it is the war machine's vermilion stomp warning
-  (`foe_walker_view.gd:66-70`, foes' file), lawful; its ink under-stroke darkens it at 32 px/m
-  (`evidence/n33-fight/07-colour/07a-cause.md`).
+1. The baton, plasma sword and claw reach by facing, the katana way (Codex edits of the strike cells, one row per
+   job; measure 8 facings with `tools/melee/blade_volume.mjs`).
+2. 03v-b riot block by weapon weight; 03y-b chainsaw bite; re-score the robot cells under the jolt.
+3. The assault rifle shove (NEED director, `arena_projectiles.gd`).
+4. Mutate hygiene (list above) and the amber print patch decision.
+5. Rivet's armed walk and run (item 4's last part; the arms and weapon over his cells).
 
 ## Builder ledger
-See JOURNAL `BUILDER` / `ASTRA` lines. Sessions 1-3 ended partial on shared-tree contention. Session 4 uses one
-worktree per builder.
+- Claude sub-agents: about 64 calls, about 1490 minutes; 59 accepted (many partial), 4 bounced, 1 abandoned.
+- Astra (GPT-6.2): 33 calls (34 at final), about 1020 minutes; 27 accepted, 3 bounced, 1 abandoned.
+- Images: 28 of 120.
+- Best value: short single-point calls (6-35 min), the read-only cause calls (opus, no Godot, 4-6 min), and Astra on
+  self-contained packages (folds, matrix captures, a tool with tests).
+- What I would brief differently: name every test that pins an old default before a flip; say "camera-centred crop,
+  no pick cards, 1920x1080" in every take brief; never name another worktree in an Astra brief; never edit a tracked
+  brief while its builder checks a clean tree; give mutate its own call with a test subset.
+- Per-call lines: `JOURNAL.md` (`BUILDER` / `ASTRA`).
