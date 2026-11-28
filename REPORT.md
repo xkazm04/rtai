@@ -20,8 +20,12 @@
   23 of 50 cells changed.
 - **The gun kick take failed as evidence** (04c-b): no seed hands the bot a pistol early. 04c-c grants the gun in
   the take.
-- **Item 2's fix (the katana blade art, drawn and packed at 23:48) had never been imported.** The import and its
-  8-facing measure are running now (02g-c).
+- **The katana's drawn reach now matches its hit reach in 6 of 8 facings, up from 2 of 8** (02g-c, `d45b6fae6`, branch
+  `n33-fight-02g`). The redrawn blade cells were finally imported. Drawn reach in m, facings 0..315: before
+  3.17/2.19/2.44/2.98/3.41/2.99/2.73/1.86, after 2.68/2.19/2.20/2.73/2.73/2.73/2.73/2.64 (target 2.70 +-10 %).
+  The lunge at 0 and 180 no longer draws a sword 0.5-0.7 m longer than it cuts, and at 315 the sword no longer
+  falls short. Still out: 45 (2.19) needs that blade 34 px longer. 90 (2.20) is the crescent, not the blade: the
+  blade still reaches 2.44, but the held crescent is short there (`02-reach/02g-d-cause.md`). Look and take still owed.
 
 
 ## Since draft 10 (sessions 13-14)

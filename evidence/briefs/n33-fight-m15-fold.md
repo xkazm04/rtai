@@ -13,7 +13,7 @@ The director has put the tree on `n33-fight` (fast-forwarded to `n33-fight-03x`:
 
 ## Do, in this order, one `git merge --no-ff <branch>` commit each
 1. `n33-fight-04h-b` (blades back to guard: `rivet_strips/windup/thrust/swipe.gd`, `test_rivet_follow.gd`).
-2. `n33-fight-02g` (katana blade cells + `rivet_swipe_tip.gd` TIPS) - only if its tip commit exists; else skip, say so.
+2. `n33-fight-02g` (katana blade cells + `rivet_swipe_tip.gd` TIPS) - YES, fold it (director 06:09: the 90 drop is the 04e-c crescent code, not the art: `02g-d-cause.md` on that branch).
 3. `n33-fight-04c` (gun kick: `rivet_lean.gd`, `rivet_frames.gd`, take tool gun log, `move_measure.gd`).
 Conflicts: `tools/debt/baseline.json` -> `node tools/debt/merge_baseline.mjs` then, after the merge commit,
 `node tools/debt/debt.mjs --update` (a rise: `--accept-regression="n33 fight m15 fold"`); `project/dev/fight_n33/**` and
