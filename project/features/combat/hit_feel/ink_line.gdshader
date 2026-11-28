@@ -1,4 +1,4 @@
-// n12 C1: the struck figure's ink line, pressed harder for a few ticks (InkHit). Draws its texture as it
+// n12 C1: the struck figure's ink line, pressed on the contact tick (InkHit). Draws its texture as it
 // is (the card's own art) and inks every pixel whose ring at radius w crosses the alpha edge, on both sides,
 // so the outline thickens by about 2 w. w = hit_edge screen px, wobbling on a 3-texel lattice of the
 // figure itself (a pen line drawn on it, it moves with it). Only a struck card carries this material.
@@ -21,7 +21,8 @@ void fragment() {
 	vec4 c = COLOR;
 	float luma = dot(c.rgb, vec3(0.299, 0.587, 0.114));
 	c.rgb = mix(c.rgb, CREAM, flash * smoothstep(0.08, 0.32, luma));
-	vec2 uvp = vec2(max(length(dFdx(UV)), length(dFdy(UV))));
+	// Map a screen-space tap into atlas UV, preserving both axes under scaling, rotation and flip.
+	mat2 uv_per_px = mat2(dFdx(UV), dFdy(UV));
 	vec2 texel = floor(UV / TEXTURE_PIXEL_SIZE / 3.0);
 	float w = hit_edge * (0.7 + 0.6 * hash(texel));
 	float in_k = 0.0;
@@ -31,7 +32,7 @@ void fragment() {
 	vec2 hi = lo + cell - TEXTURE_PIXEL_SIZE;
 	for (int k = 0; k < 8; k++) {
 		float an = float(k) * 0.785398;
-		vec2 at = clamp(UV + vec2(cos(an), sin(an)) * uvp * w, lo, hi);
+		vec2 at = clamp(UV + uv_per_px * vec2(cos(an), sin(an)) * w, lo, hi);
 		float a = texture(TEXTURE, at).a;
 		in_k = max(in_k, step(alpha_cut, a));
 		out_k = max(out_k, step(a, alpha_cut));

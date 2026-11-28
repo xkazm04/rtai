@@ -11,6 +11,7 @@ var death: int = -1
 var hp_before: float
 var hp_after: float
 var origin: Vector2
+var contact_ground: Vector2
 var direction: Vector2
 var blocked: bool = false
 var stagger: int = 0
@@ -52,6 +53,7 @@ func _touch() -> void:
 		contact = session.stage.tick
 		direction = session.stage.arena.hit_dir.normalized()
 		origin = _prev
+		contact_ground = victim.pos
 
 
 func _wounded(f: Fighter, by: StringName) -> void:

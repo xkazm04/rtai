@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/fight_n33/flash/flash_probe.gd" id="1"]
+[ext_resource type="PackedScene" path="res://dev/fight_n33/ink/ink_take.tscn" id="2"]
+
+[node name="InkProbe" type="Node"]
+script = ExtResource("1")
+take_scene = ExtResource("2")

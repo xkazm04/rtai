@@ -33,30 +33,32 @@ func bind(s: GauntletSession, cast: ArenaRigs, view: GauntletView) -> void:
 	@warning_ignore("return_value_discarded")
 	arena.wounded.connect(_wound)
 	@warning_ignore("return_value_discarded")
+	ClawGraze.of(arena).grazed.connect(_graze)
+	@warning_ignore("return_value_discarded")
 	arena.kill_landed.connect(_kill)
 	@warning_ignore("return_value_discarded")
 	(arena as GauntletCombat).rivet_contact.connect(_contact)
 
 
 func _event(f: Fighter, kind: StringName, at: Vector2) -> void:
-	(
-		_events
-		. append(
-			{
-				"id": f.id,
-				"kind": f.archetype,
-				"event": kind,
-				"at": MoveReading.vec(at),
-				"r": f.radius_m,
-				"tick": _session.stage.tick,
-			}
-		)
-	)
+	var event: Dictionary = {
+		"id": f.id,
+		"kind": f.archetype,
+		"event": kind,
+		"at": MoveReading.vec(at),
+		"r": f.radius_m,
+		"tick": _session.stage.tick,
+	}
+	_events.append(event)
 
 
 func _wound(f: Fighter, by: StringName) -> void:
 	if by == _session.pilot.melee.weapon_id or by == MeleeLethal.BLOCK:
 		_event(f, by, f.pos)
+
+
+func _graze(f: Fighter, _dir: Vector2) -> void:
+	_event(f, &"graze", f.pos)
 
 
 func _kill(f: Fighter, by: StringName, _dir: Vector2, at: Vector2, _kind: StringName) -> void:
@@ -85,7 +87,6 @@ func sample() -> void:
 		return
 	_tick = _session.stage.tick
 	var m: PlayerMelee = _session.pilot.melee
-	var c: MeleeCombo = m.combo
 	if m.busy() and (_prior != m or _start_count != m.starts):
 		_struck.clear()
 		var arena: GauntletCombat = _session.stage.arena as GauntletCombat
@@ -100,7 +101,7 @@ func sample() -> void:
 		swings.append(_current)
 	_prior = m
 	_start_count = m.starts
-	_observe(m, c)
+	_observe(m, m.combo)
 	_events.clear()
 
 
@@ -133,13 +134,18 @@ func _frame(rig: CutRig, c: MeleeCombo) -> void:
 	if h != null:
 		_last_span = MeleeSweep.span(c, h)
 	var targets: Array[Array] = []
+	var reactions: Dictionary[int, Array] = {}
 	for f: Fighter in arena.hostiles:
 		if f.alive() and arena.rivet.pos.distance_to(f.pos) < 8.0:
 			targets.append([f.id, f.archetype, f.radius_m, MoveReading.vec(f.pos)])
+			var body: CutRig = _cast.rigs.rig_for(f.id)
+			if body != null and body.react != null and body.react.active():
+				reactions[f.id] = [body.react.kind, body.react.t]
 	var frame: Dictionary = {
 		"tick": _tick,
 		"rivet": MoveReading.vec(arena.rivet.pos),
 		"targets": targets,
+		"reactions": reactions,
 		"yaw": arena.rivet.facing.angle(),
 		"span": MoveReading.vec(_last_span),
 		"lift": MoveReading.vec(ShotLift.up_m()),

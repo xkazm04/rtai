@@ -5,6 +5,7 @@ extends GutTest
 
 func after_each() -> void:
 	RivetSwipe.enabled = true
+	MeleeSweep.on = MeleeHit.default_sweep()
 
 
 func _rig(o: int, weapon: StringName = &"") -> CutRig:
@@ -105,6 +106,51 @@ func test_the_column_steps_through_the_phases() -> void:
 	assert_eq(RivetStrike.col_of(clips), 1, "strike")
 	clips.strike_t = 0.2
 	assert_eq(RivetStrike.col_of(clips), 2, "follow-through")
+
+
+func test_the_claw_retracts_on_the_tick_after_the_last_cut() -> void:
+	var sync: bool = RigInput.strike_sync
+	for mode: bool in [true, false]:
+		RigInput.strike_sync = mode
+		_assert_claw_retracts()
+	RigInput.strike_sync = sync
+
+
+func _assert_claw_retracts() -> void:
+	var rig: CutRig = _rig(0)
+	var card: Sprite2D = rig.head_card
+	card.texture = load(_grid_path()) as Texture2D
+	card.set_meta(RivetFrames.ON, _grid_path())
+	var h: MeleeHit = MeleeTable.shipped().hits[0]
+	var last: int = MeleeSweep.window(h).y
+	RigInput.strike(rig, int(RigInput.pack_hit(h, BodyPlan.L, 1)))
+	for tick: int in range(1, last + 4):
+		rig.clips.sample(rig, SimClock.TICK_DT)
+		if tick == last + 3:
+			assert_lt(rig.clips.strike_t, 0.0)
+			assert_eq(RivetStrike.path_or(rig, "p70", &"", "facing.png"), "facing.png")
+			break
+		assert_eq(RivetStrike.path_or(rig, "p70", &"", "facing.png"), _grid_path())
+		assert_true(RivetStrike.placed(rig, card, 1.0, 110.0))
+		if tick >= last - 1:
+			var col: int = 2 if tick <= last else 0
+			assert_eq(card.frame, RivetFrames.BASE_OCT[0] * 3 + col, "tick %d" % tick)
+
+
+func test_a_plasma_grip_and_sweep_off_keep_the_follow_through() -> void:
+	var rig: CutRig = _rig(0, RivetSwipe.PLASMA)
+	var card: Sprite2D = rig.head_card
+	card.texture = load(_grid_path()) as Texture2D
+	card.set_meta(RivetFrames.ON, _grid_path())
+	rig.clips.strike_t = 0.23
+	assert_true(RivetStrike.placed(rig, card, 1.0, 110.0))
+	assert_eq(card.frame % RivetStrike.COLS, 2)
+	assert_false(RivetStrike.reeled_in(rig))
+	rig.gun_out = false
+	MeleeSweep.on = false
+	assert_true(RivetStrike.placed(rig, card, 1.0, 110.0))
+	assert_eq(card.frame % RivetStrike.COLS, 2)
+	assert_false(RivetStrike.reeled_in(rig))
 
 
 func test_the_punch_clip_has_all_three_columns() -> void:

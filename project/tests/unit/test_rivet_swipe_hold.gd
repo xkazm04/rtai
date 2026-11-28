@@ -1,0 +1,88 @@
+extends GutTest
+## n33 fight 04e-c: the katana crescent holds its longest arc through the linger (RivetSwipeView
+## _keep_peak/_held), on a stub rig as test_rivet_swipe_frame.
+
+const ID: int = 7
+
+
+func after_each() -> void:
+	MeleeSweep.on = MeleeHit.default_sweep()
+	RivetSwipe.enabled = true
+
+
+func _view() -> RivetSwipeView:
+	var rig: CutRig = add_child_autofree(CutRig.new())
+	rig.plan = RivetPlan.build()
+	var card: Sprite2D = Sprite2D.new()
+	rig.add_child(card)
+	rig.head_card = card
+	card.texture = ImageTexture.create_from_image(
+		Image.create_empty(3784, 256, false, Image.FORMAT_RGBA8)
+	)
+	card.hframes = 8
+	card.set_meta(RivetFrames.ON, RivetStrips.DIR + "p70/rivet_eq_katana.png")
+	rig.gun_out = true
+	rig.set_meta(RivetFrames.WEAPON, &"katana")
+	rig.clips.strike_ph = Vector3(0.1, 0.05, 0.1)
+	rig.clips.strike_t = 0.12
+	var rigs: CharacterRigs = autofree(CharacterRigs.new())
+	rigs._by_actor[ID] = rig
+	var pilot: StagePilot = StagePilot.new(PlayerActions.new(false))
+	pilot.melee = PlayerMelee.new(MeleeTable.weapon(&"katana"))
+	var v: RivetSwipeView = RivetSwipeView.make(rigs, pilot, ID)
+	rig.add_child(v)
+	return v
+
+
+func _arc(v: RivetSwipeView, steps: Array[float], tip_r: float) -> void:
+	v._angles = PackedFloat32Array(steps)
+	v._lead = steps[steps.size() - 1]
+	v._from = NAN
+	v._tip_r = tip_r
+	v._wind = false
+	v._keep_peak()
+
+
+func test_the_peak_keeps_the_longest_arc_of_the_cut() -> void:
+	var v: RivetSwipeView = _view()
+	_arc(v, [0.0, 0.4, 0.8, 1.2], 40.0)
+	var long: float = RivetSwipeTip.arc_px(v._peak)
+	assert_gt(long, 40.0, "a real arc was kept")
+	_arc(v, [1.2, 1.22, 1.24, 1.25], 40.0)
+	assert_almost_eq(
+		RivetSwipeTip.arc_px(v._peak), long, 0.001, "the eased-out stub does not replace it"
+	)
+	_arc(v, [0.0, 0.6, 1.2, 1.8], 40.0)
+	assert_gt(RivetSwipeTip.arc_px(v._peak), long, "a longer one does")
+
+
+func test_the_arc_never_shrinks_back_while_cutting_or_lingering() -> void:
+	var v: RivetSwipeView = _view()
+	_arc(v, [0.0, 0.4, 0.8, 1.2], 40.0)
+	var peak: Vector3 = v._peak
+	_arc(v, [1.2, 1.22, 1.24, 1.25], 40.0)
+	assert_eq(v._held(), peak, "the eased-out cut keeps the longest arc")
+	v._after = 2
+	assert_eq(v._held(), peak, "past the cut: the same arc, fading")
+	v._peak = Vector3.ZERO
+	assert_eq(v._held(), v._shape(), "no peak kept: the live shape")
+
+
+func test_a_new_cut_forgets_the_last_peak() -> void:
+	var v: RivetSwipeView = _view()
+	_arc(v, [0.0, 0.6, 1.2, 1.8], 400.0)
+	var old: float = RivetSwipeTip.arc_px(v._peak)
+	v._after = 3
+	v._process(0.0)
+	assert_eq(v._after, 0, "cutting again")
+	assert_lt(RivetSwipeTip.arc_px(v._peak), old, "the old peak is gone")
+
+
+func test_a_wind_up_frame_keeps_no_peak() -> void:
+	var v: RivetSwipeView = _view()
+	v._wind = true
+	v._angles = PackedFloat32Array([0.0, 0.5, 1.0, 1.5])
+	v._lead = 1.5
+	v._tip_r = 40.0
+	v._keep_peak()
+	assert_eq(v._peak, Vector3.ZERO)

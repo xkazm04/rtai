@@ -5,7 +5,7 @@ extends Node
 ## --pick-view, --pick-hold ...) goes on to gauntlet.gd.
 
 const PPM_ENV: String = "GTAI_TAKE_PPM"
-const Entry = preload("res://dev/gauntlet/gauntlet.gd")
+const Entry = preload("res://dev/fight_n33/plasma/plasma_take.gd")
 
 var _entry: Entry
 var _need: LastKillNeed
@@ -13,6 +13,7 @@ var _offered: int = -1
 var _last: LastKillRec
 var _target_wave: int
 var _target_hold: int
+var _track: FileAccess
 
 
 func _ready() -> void:
@@ -29,6 +30,7 @@ func _ready() -> void:
 		return
 	if OS.get_environment("GTAI_TAKE_BLADE_PRIMARY") == "1" and _entry.pilot != null:
 		_entry.session.world.loop().set_input(BladePrimary.new(_entry))
+	_open_track()
 	_target_wave = OS.get_environment("GTAI_TAKE_WAVE").to_int()
 	_target_hold = _entry.pick_hold
 	if _target_wave > 1 and _target_hold >= 0:
@@ -44,6 +46,38 @@ func _ready() -> void:
 	_entry.session.stage.arena.kill_landed.connect(_landed)
 	@warning_ignore("return_value_discarded")
 	_entry.waves.pick_offered.connect(_offer)
+
+
+func _open_track() -> void:
+	if not OS.has_environment("GTAI_TAKE_TRACK"):
+		return
+	_track = FileAccess.open(OS.get_environment("GTAI_TAKE_TRACK"), FileAccess.WRITE)
+	if _track == null:
+		Log.error("take", "could not open the requested frame track")
+		get_tree().quit(1)
+		return
+	@warning_ignore("return_value_discarded")
+	RenderingServer.frame_post_draw.connect(_track_rivet)
+
+
+## One row per rendered frame for the 2x crop. Mark active plasma cuts for choosing a still.
+func _track_rivet() -> void:
+	var rig: CutRig = _entry.cast.rigs.rig_for(_entry.session.stage.arena.rivet.id)
+	var at: Vector2 = get_viewport().get_visible_rect().get_center()
+	var cut: bool = false
+	if rig != null:
+		at = rig.get_global_transform_with_canvas().origin
+		cut = (
+			RivetFrames.weapon_of(rig) == RivetSwipe.PLASMA
+			and MeleeSwing.cutting(rig.clips.strike_t, rig.clips.strike_ph)
+		)
+	@warning_ignore("return_value_discarded")
+	_track.store_line(
+		(
+			"%d,%d,%.2f,%.2f,%d"
+			% [Engine.get_process_frames(), _entry.session.tick(), at.x, at.y, int(cut)]
+		)
+	)
 
 
 func _killed(v: int, serial: int, row: SignatureKill, _at: Vector2, _dir: Vector2) -> void:
@@ -107,20 +141,37 @@ class BladePrimary:
 	var entry: Entry
 	var melee_bit: int
 	var fire_bit: int
+	var plasma: bool
+	var switch_mask: int
+	var granted: bool = false
 
 	func _init(game: Entry) -> void:
 		entry = game
 		melee_bit = game.session.actions.bit(&"melee")
 		fire_bit = game.session.actions.bit(&"fire")
+		plasma = OS.get_environment("GTAI_TAKE_PLASMA") == "1"
+		if plasma:
+			var switches: Array[StringName] = RivetCarry.SLOT_ACTIONS.duplicate()
+			switches.append_array([&"weapon_next", &"weapon_prev"])
+			for action: StringName in switches:
+				switch_mask |= 1 << game.session.actions.bit(action)
 
 	func sample(tick: int) -> TickInput:
 		var command: TickInput = entry.pilot.sample(tick)
 		var pilot: StagePilot = entry.session.pilot
+		if plasma and tick >= 2:
+			# Grant through the ordinary pickup path once the wheel is bound.
+			if not granted:
+				granted = entry.session.bonuses.apply({"kind": "weapon", "ref": RivetSwipe.PLASMA})
+			command.buttons &= ~switch_mask
 		if (
 			command.is_pressed(melee_bit)
 			and pilot.ghosts.forms.to_id == GhostForms.BASE
 			and pilot.wheel != null
-			and pilot.wheel.selected() in [&"katana", &"chainsaw"]
+			and (
+				pilot.wheel.selected() in [&"katana", &"chainsaw"]
+				or (plasma and pilot.wheel.selected() == RivetSwipe.PLASMA)
+			)
 		):
 			command.buttons = (command.buttons & ~(1 << melee_bit)) | (1 << fire_bit)
 		return command

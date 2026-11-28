@@ -1,24 +1,28 @@
 class_name RivetSwipeView
 extends Node2D
-## n11 (the owner's "melee attack follows always only one direction"): the arc of a strike whose
-## drawn cell cannot show it (RivetSwipe.needs_arc): one tapered ink-edged crescent trailing the
-## swing's lead angle about the aim (RivetHeldView's MeleeSwing), at gun height, thin at both ends
-## like the arcs the strike cells draw. A child of RivetHeldView (its z, its process order); away
-## from the camera it draws under his figure, otherwise over it. Render only.
+## n11: the arc of a strike, a child of RivetHeldView (its z, its process order); away from the
+## camera it draws under his figure, otherwise over it. n33 fight 02b-02e, 04e-c: one blade on
+## screen: a thin crescent (RivetSwipeTip.crescent) over the swing's last angles, in every facing a
+## strike draws (smears), its lead on the drawn blade tip just outside the arc the tip traced,
+## widest behind it, 0 at the trailing end; no tip known: at radius_m. It holds its longest arc
+## through the linger and is centred at the blade's height. Render only.
 
 const ARM_MIN_M: float = 1.1
 const REACH_MAX_M: float = 1.35
+const BODY_M: float = 0.45  # 02a: the hurt body's radius the sweep adds to the reach
 ## Angles kept in the trail, the frames the finished arc lingers fading, the polygon's steps.
 const LINGER: int = 6
 const STEPS: int = 16
-## The crescent's width at its middle (a share of the reach) and its ink edge (px).
+## The before's crescent width share (blade_probe's model); the ink edge (px).
 const THICK: float = 0.1
 const EDGE_PX: float = 2.0
 const CREAM: Color = Color(0.98, 0.95, 0.84, 1.0)
 const MIN_SPAN: float = 0.1
-## n32 melee 02b (--plasma-wide): the plasma blade's own amber (its strike cell's glow), fuller.
 const PLASMA_AMBER: Color = Color(1.0, 0.8, 0.22, 1.0)
 const PLASMA_THICK: float = 0.18
+const TAIL_A: float = 0.5
+const CAP: int = 6
+const CAP_K: float = 0.6
 
 var _rigs: CharacterRigs = null
 var _pilot: StagePilot = null
@@ -28,6 +32,13 @@ var _after: int = 0
 var _root: Vector2 = Vector2.ZERO
 var _r: float = 0.0
 var _plasma: bool = false
+## 02d: the drawn tip's angle and length about _root (NAN: none), the wind-up tip's angle, shown.
+var _lead: float = NAN
+var _tip_r: float = 0.0
+var _from: float = NAN
+var _wind: bool = false
+## 04e-c: the longest crescent of this cut (RivetSwipeTip.shape_of; z 0: none).
+var _peak: Vector3 = Vector3.ZERO
 
 
 static func make(rigs: CharacterRigs, pilot: StagePilot, rivet_id: int) -> RivetSwipeView:
@@ -47,23 +58,36 @@ func _process(_frame: float) -> void:
 	if rig == null or rig.head_card == null:
 		return
 	var o: int = RivetFrames.oct_of(rig)
-	var on: bool = RivetSwipe.needs_arc(rig, o)
+	var on: bool = smears(rig, o)
 	if on:
 		var w: StringName = RivetFrames.weapon_of(rig)
 		_plasma = MeleeHit.plasma_wide and w == RivetSwipe.PLASMA
-	on = on and MeleeSwing.cutting(rig.clips.strike_t, rig.clips.strike_ph)
+	var c: MeleeCombo = _pilot.melee.combo
+	var h: MeleeHit = c.current()
+	var claw: bool = MeleeSweep.on and c.table.id == MeleeTable.CLAW
+	if claw:
+		on = on and MeleeSwing.sharp and h != null and MeleeSweep.cuts(h, c.tick_in)
+	else:
+		on = on and MeleeSwing.cutting(rig.clips.strike_t, rig.clips.strike_ph)
 	z_index = rig.plan.head_z - 1 - _z_over_rigs() if o >= 5 else 0
-	_root = to_local(rig.global_position + ShotLift.up_m() * SimConst.PX_PER_M)
-	_r = clampf(_reach_m(), ARM_MIN_M, reach_max_m(_reach_m())) * SimConst.PX_PER_M
+	_root = band_root(self, rig)
+	_r = radius_m(_reach_m()) * SimConst.PX_PER_M
 	if on:
+		if _angles.is_empty():
+			_from = NAN
+		if _after > 0:
+			_peak = Vector3.ZERO
 		_after = 0
-		var a: float = rig.face_to + _sweep(rig) - global_rotation
+		_drawn_tip(rig.head_card)
+		var sweep: float = MeleeSweep.span(c, h).y if claw else _sweep(rig)
+		var a: float = rig.face_to + sweep - global_rotation
 		if not _angles.is_empty():  # one sweep, not the long way round when the aim crosses +-PI
-			a = _angles[_angles.size() - 1] + wrapf(a - _angles[_angles.size() - 1], -PI, PI)
+			a = RivetSwipeTip.unwrap(_angles[_angles.size() - 1], a)
 		@warning_ignore("return_value_discarded")
 		_angles.append(a)
-		if _angles.size() > MeleeSmearView.trail_frames(_pilot.melee.combo.table):
+		if _angles.size() > MeleeSmearView.trail_frames(c.table):
 			_angles.remove_at(0)
+		_keep_peak()
 	elif not _angles.is_empty():
 		_after += 1
 		if _after > LINGER:
@@ -72,43 +96,94 @@ func _process(_frame: float) -> void:
 
 
 func _draw() -> void:
-	if _angles.size() < 2:
+	if _angles.size() < 2 or _wind:
 		return
-	var a0: float = _angles[0]
-	var a1: float = _angles[_angles.size() - 1]
+	var shape: Vector3 = _held()
+	var a0: float = shape.x
+	var a1: float = shape.y
+	var r_out: float = shape.z
 	if absf(a1 - a0) < MIN_SPAN:
 		return
-	var fade: float = clampf(1.6 - float(_after) / float(LINGER + 1) * 1.6, 0.0, 1.0)
-	var outer: PackedVector2Array = PackedVector2Array()
-	var inner: PackedVector2Array = PackedVector2Array()
-	var thick: float = PLASMA_THICK if _plasma else THICK
-	for s: int in STEPS + 1:
-		var t: float = float(s) / STEPS
-		var a: float = lerpf(a0, a1, t)
-		var taper: float = sin(PI * t)
+	var fade: float = RivetSwipeTip.fade_of(_after)
+	var fill: Color = PLASMA_AMBER if _plasma else CREAM
+	var band: PackedVector2Array = RivetSwipeTip.crescent(
+		_root, r_out, a0, a1, r_out * RivetSwipeTip.THIN
+	)
+	var cols: PackedColorArray = PackedColorArray()
+	var edge: PackedColorArray = PackedColorArray()
+	for s: int in STEPS + 1 + CAP:  # the outer edge, trailing to leading, then the rounded lead
+		var k: float = RivetSwipeTip.alpha_at(s) * fade
 		@warning_ignore("return_value_discarded")
-		outer.append(_root + Vector2.from_angle(a) * _r * (1.0 + 0.04 * taper))
+		cols.append(Color(fill, fill.a * k))
 		@warning_ignore("return_value_discarded")
-		inner.append(_root + Vector2.from_angle(a) * _r * (1.0 - thick * taper))
-	var band: PackedVector2Array = outer.duplicate()
-	inner.reverse()
-	band.append_array(inner)
+		edge.append(Color(Ink.INK, k))
+	for s: int in STEPS:  # the inner edge, leading back to trailing (the tail is one point)
+		@warning_ignore("return_value_discarded")
+		cols.append(cols[STEPS - s])
 	if not Geometry2D.triangulate_polygon(band).is_empty():
-		var fill: Color = PLASMA_AMBER if _plasma else CREAM
-		draw_colored_polygon(band, Color(fill, fill.a * fade))
-	draw_polyline(outer, Color(Ink.INK, fade), EDGE_PX, true)
+		draw_polygon(band, cols)
+	draw_polyline_colors(band.slice(0, STEPS + 1 + CAP), edge, EDGE_PX, true)
 
 
-## The crescent's largest radius: REACH_MAX_M; with --melee-sweep (n31 melee 02) the hit's own
-## reach, so the drawn arc reaches as far as the sweep that tests it.
-static func reach_max_m(reach_m: float) -> float:
-	return maxf(REACH_MAX_M, reach_m) if MeleeSweep.on else REACH_MAX_M
+func _shape() -> Vector3:
+	return RivetSwipeTip.shape_of(_angles, _lead, _from, _r, _tip_r)
+
+
+## 04e-c: what draws now: the cut's longest crescent so far (no shrinking), else the live one.
+func _held() -> Vector3:
+	return _peak if _peak.z > 0.0 else _shape()
+
+
+func _keep_peak() -> void:
+	if _angles.size() >= 2 and not _wind and RivetSwipeTip.longer(_shape(), _peak):
+		_peak = _shape()
+
+
+## 02d: the drawn cell's blade tip about _root this frame (RivetSwipeTip), or NAN (no tip known).
+func _drawn_tip(card: Sprite2D) -> void:
+	var tip: Vector2 = RivetSwipeTip.tip_of(card)
+	_wind = false
+	if not tip.is_finite():
+		_lead = NAN
+		return
+	var d: Vector2 = to_local(tip) - _root
+	if RivetSwipeTip.winding(card):
+		_from = d.angle()
+		_wind = true
+		return
+	_lead = d.angle()
+	_tip_r = d.length()
+
+
+## n33 fight 02b: the smear draws wherever a strike is drawn (needs_arc octants, the baked blade and
+## claw cells); --plasma-wide's held plasma blade keeps its own fan.
+static func smears(rig: CutRig, o: int) -> bool:
+	if RivetSwipe.needs_arc(rig, o):
+		return true
+	if not RivetSwipe.enabled or not RivetFrames.drawn(rig) or rig.clips.strike_t < 0.0:
+		return false
+	return not (MeleeHit.plasma_wide and RivetFrames.weapon_of(rig) == RivetSwipe.PLASMA)
+
+
+## n33 fight 04e-c: the arc's centre, his feet lifted to the blade's height (ShotLift.GUN_H_M, the
+## height the held blade and gun ride at) in `view`'s space, so the arc passes through the drawn
+## blade instead of the floor under it. 02e had the feet, where reach is measured.
+static func band_root(view: Node2D, rig: Node2D) -> Vector2:
+	return view.to_local(rig.global_position + ShotLift.up_m() * SimConst.PX_PER_M)
+
+
+## The crescent's radius (m) for a hit of `reach_m`: with the sweep the hit's reach plus the body
+## it tests (n33 02a); --melee-sweep=off keeps the before (clamped to ARM_MIN_M..REACH_MAX_M).
+static func radius_m(reach_m: float) -> float:
+	if MeleeSweep.on:
+		return maxf(ARM_MIN_M, reach_m + BODY_M)
+	return clampf(reach_m, ARM_MIN_M, REACH_MAX_M)
 
 
 func _sweep(rig: CutRig) -> float:
 	var c: MeleeCombo = _pilot.melee.combo
-	var side: float = 1.0 if c.last_index % 2 == 1 else -1.0
-	var h: MeleeHit = _hit()
+	var side: float = RivetSwipeTip.side_of(c.last_index)
+	var h: MeleeHit = RivetSwipeTip.hit_of(c)
 	var arc: float = (
 		maxf(RivetHeldView.SWEEP_MIN, acos(clampf(h.cone_dot, -1.0, 1.0))) if h else 1.0
 	)
@@ -117,17 +192,8 @@ func _sweep(rig: CutRig) -> float:
 
 
 func _reach_m() -> float:
-	var h: MeleeHit = _hit()
+	var h: MeleeHit = RivetSwipeTip.hit_of(_pilot.melee.combo)
 	return h.reach_m if h != null else ARM_MIN_M
-
-
-## The current hit, or the one that just ended (its follow-through still draws).
-func _hit() -> MeleeHit:
-	var c: MeleeCombo = _pilot.melee.combo
-	if c.current() != null:
-		return c.current()
-	var i: int = c.last_index
-	return c.table.hits[i - 1] if i > 0 and i <= c.table.hits.size() else null
 
 
 func _z_over_rigs() -> int:

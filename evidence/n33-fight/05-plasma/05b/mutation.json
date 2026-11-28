@@ -1,0 +1,187 @@
+{
+  "baseline_ms": 269938,
+  "counts": {
+    "invalid": 0,
+    "killed": 5,
+    "survived": 10,
+    "timeout": 0
+  },
+  "file": "features/player/melee_smear_view.gd",
+  "first_import_ms": null,
+  "head": "a37e2dd85547a407909edcbf7eafa0121ac29212",
+  "max": 15,
+  "mutants": [
+    {
+      "after": ">=",
+      "before": ">",
+      "col": 13,
+      "id": 22,
+      "line": 69,
+      "ms": 183145,
+      "op": "boundary",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "",
+      "before": "not ",
+      "col": 27,
+      "id": 27,
+      "line": 75,
+      "ms": 125318,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": "==",
+      "before": "!=",
+      "col": 44,
+      "id": 31,
+      "line": 79,
+      "ms": 135520,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "or",
+      "before": "and",
+      "col": 8,
+      "id": 36,
+      "line": 88,
+      "ms": 82173,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "-=",
+      "before": "+=",
+      "col": 10,
+      "id": 45,
+      "line": 93,
+      "ms": 160747,
+      "op": "arith",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "true",
+      "before": "false",
+      "col": 16,
+      "id": 70,
+      "line": 137,
+      "ms": 36794,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "",
+      "before": "not ",
+      "col": 19,
+      "id": 81,
+      "line": 145,
+      "ms": 32557,
+      "op": "boolean",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "+",
+      "before": "-",
+      "col": 34,
+      "id": 159,
+      "line": 203,
+      "ms": 41586,
+      "op": "arith",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "*",
+      "before": "/",
+      "col": 63,
+      "id": 166,
+      "line": 204,
+      "ms": 37797,
+      "op": "arith",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "0",
+      "before": "1",
+      "col": 33,
+      "id": 167,
+      "line": 205,
+      "ms": 33184,
+      "op": "literal",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "-",
+      "before": "+",
+      "col": 42,
+      "id": 169,
+      "line": 205,
+      "ms": 34968,
+      "op": "arith",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "/",
+      "before": "*",
+      "col": 48,
+      "id": 170,
+      "line": 205,
+      "ms": 39139,
+      "op": "arith",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "1.5",
+      "before": "0.5",
+      "col": 50,
+      "id": 171,
+      "line": 205,
+      "ms": 34854,
+      "op": "literal",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "pass",
+      "before": "draw_line(band[0], band[1], Color(Ink.INK, BOLD_RIM_A * strength), EDGE_PX, true)",
+      "col": 4,
+      "id": 177,
+      "line": 209,
+      "ms": 28385,
+      "op": "delete",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "false",
+      "before": "true",
+      "col": 80,
+      "id": 181,
+      "line": 209,
+      "ms": 28310,
+      "op": "boolean",
+      "verdict": "survived",
+      "via": "all tests passed"
+    }
+  ],
+  "mutants_total": 83,
+  "schema": "gtai.mutate/1",
+  "score": 0.3333333333333333,
+  "tests": [
+    "test_melee_smear_plasma"
+  ],
+  "total_ms": 1487573
+}

@@ -272,7 +272,14 @@
         "2026-11-27: n33 03i: the hit flash probe (dev/fight_n33/flash) measures the struck figure's luma on hit ticks (dev_loc 48911 -> 49144)",
         "2026-11-27: n33 03i: flash probe safe cast (+1 line) (dev_loc 49144 -> 49145)",
         "2026-11-27: n33 fight merge 03i: flash probe + 04a move probe dev code (dev_loc 49615 -> 49849)",
-        "2026-11-27: n33 04c: the gun kick's shear reset + snap call in RivetFrames.place (2 lines; the lane owns only its fire lines) and the 04a probe's facing/kick reading (dev_loc 49849 -> 49906)"
+        "2026-11-27: n33 04c: the gun kick's shear reset + snap call in RivetFrames.place (2 lines; the lane owns only its fire lines) and the 04a probe's facing/kick reading (dev_loc 49849 -> 49906)",
+        "2026-11-27: n33 fight 05b: keep the pivot-centred plasma trail in its existing renderer and add the two-scale pixel probe and tracked gauntlet take requested for this comparison. (dev_loc 49849 -> 50008)",
+        "2026-11-27: n33 04b carries the 04a move probe (project/dev/fight_n33/moves) to re-measure the katana (dev_loc 48766 -> 49337)",
+        "2026-11-27: n33 04b move probe finds 02c's ArenaRigs child (dev_loc 49337 -> 49345)",
+        "2026-11-27: n33 fight 04e merge: dev probes (dev_loc 49849 -> 50036)",
+        "2026-11-27: n33 fight 04b merge combines the 04e crescent probes with the 05b plasma probes already accepted on n33-fight (dev_loc 50036 -> 50195)",
+        "2026-11-28: --claw-graze for n33 fight (dev_loc 50195 -> 50213)",
+        "2026-11-28: n33 fight 04c kick (dev_loc 50210 -> 50260)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -284,7 +291,7 @@
         "project/dev/cast": 4195,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/fight_n33": 2089,
+        "project/dev/fight_n33": 2443,
         "project/dev/foes_n31": 1234,
         "project/dev/foes_n32": 217,
         "project/dev/frames": 1087,
@@ -323,7 +330,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 49906
+      "total": 50260
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -532,7 +539,8 @@
         "2026-11-21: restore doc comments deleted in 8a8a0d93c/123ec794d (n22 guard) (files_near_cap 13 -> 13)",
         "2026-11-21: n22 merge: flag and rig lines from several lanes add up in launch_args.gd and arena_rigs.gd (files_near_cap 13 -> 13)",
         "2026-11-23: --skip-prologue for n25 path (files_near_cap 13 -> 13)",
-        "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (files_near_cap 13 -> 13)"
+        "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (files_near_cap 13 -> 13)",
+        "2026-11-28: --claw-graze for n33 fight (files_near_cap 13 -> 13)"
       ],
       "files": {
         "project/boot/collect_call/view/fx_view.gd": 270,
@@ -543,7 +551,7 @@
         "project/features/bosses/boss_hook.gd": 281,
         "project/features/bosses/servo/servo_rig.gd": 287,
         "project/features/combat/kills/kill_view.gd": 286,
-        "project/features/combat/react/react_link.gd": 288,
+        "project/features/combat/react/react_link.gd": 299,
         "project/features/combat/weapons/art/weapon_art.gd": 274,
         "project/features/combat/weapons/art/weapon_fx_art.gd": 287,
         "project/features/fx/combat_blood.gd": 297,
@@ -640,7 +648,10 @@
         "2026-11-27: n33 fight dev probes (last_kill, react matrix) (files_past_soft_cap 76 -> 76)",
         "2026-11-27: --hit-shove for n33 fight (files_past_soft_cap 76 -> 76)",
         "2026-11-27: n33 fight 01d hold by death (files_past_soft_cap 76 -> 76)",
-        "2026-11-27: n33 04c: the gun kick's shear reset + snap call in RivetFrames.place (2 lines; the lane owns only its fire lines) and the 04a probe's facing/kick reading (files_past_soft_cap 76 -> 77)"
+        "2026-11-27: n33 04c: the gun kick's shear reset + snap call in RivetFrames.place (2 lines; the lane owns only its fire lines) and the 04a probe's facing/kick reading (files_past_soft_cap 76 -> 77)",
+        "2026-11-27: n33 fight 05b: keep the pivot-centred plasma trail in its existing renderer and add the two-scale pixel probe and tracked gauntlet take requested for this comparison. (files_past_soft_cap 76 -> 77)",
+        "2026-11-28: --claw-graze for n33 fight (files_past_soft_cap 77 -> 78)",
+        "2026-11-28: 04g-e: replay_log names the claw graze (+2 lines) (files_past_soft_cap 78 -> 78)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -649,9 +660,10 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 237,
+        "project/boot/launch_args.gd": 238,
         "project/boot/prologue/prologue_command_view.gd": 255,
         "project/boot/quest1_game.gd": 273,
+        "project/core/replay/replay_log.gd": 203,
         "project/dev/arena/arena_game.gd": 299,
         "project/dev/audio/audio_riot.gd": 201,
         "project/dev/bench/fight_frames.gd": 246,
@@ -693,7 +705,7 @@
         "project/features/combat/kills/kill_lab.gd": 213,
         "project/features/combat/kills/kill_view.gd": 286,
         "project/features/combat/react/crowd_react.gd": 235,
-        "project/features/combat/react/react_link.gd": 288,
+        "project/features/combat/react/react_link.gd": 299,
         "project/features/combat/squad/squad_mind.gd": 219,
         "project/features/combat/weapons/art/weapon_art.gd": 274,
         "project/features/combat/weapons/art/weapon_fx_art.gd": 287,
@@ -704,7 +716,8 @@
         "project/features/fx/combat_blood.gd": 297,
         "project/features/fx/corpse_stains.gd": 245,
         "project/features/fx/noir/blood_fx.gd": 269,
-        "project/features/player/player_melee.gd": 207,
+        "project/features/player/melee_smear_view.gd": 227,
+        "project/features/player/player_melee.gd": 209,
         "project/features/player/rivet_held_view.gd": 282,
         "project/features/quest/quest_objective.gd": 206,
         "project/features/quest/quest_runner.gd": 228,
@@ -721,7 +734,7 @@
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 77
+      "total": 79
     },
     "lane_named_dev_dirs": {
       "accepted": [

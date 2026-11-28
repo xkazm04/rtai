@@ -15,7 +15,7 @@ func _open_street(args: ArenaArgs) -> GauntletSession:
 func _invalid_arg(args: ArenaArgs) -> String:
 	var game: ArenaArgs = ArenaArgs.new()
 	game.values = args.values.duplicate()
-	for key: String in ["--out", "--commit"]:
+	for key: String in ["--out", "--commit", "--claw-graze"]:
 		@warning_ignore("return_value_discarded")
 		game.values.erase(key)
 	return super._invalid_arg(game)

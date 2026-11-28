@@ -101,7 +101,7 @@ static func snap_on() -> bool:
 func reaction_for(
 	hit_class: StringName, local_dir: Vector2, shielded: bool, in_cover: bool
 ) -> StringName:
-	if shielded and local_dir.x < 0.0:
+	if shielded and hits_front(local_dir.x):
 		return &"shield"
 	if in_cover:
 		return &"cover"
@@ -109,6 +109,11 @@ func reaction_for(
 	if kind == &"spin" and absf(local_dir.y) < absf(local_dir.x):
 		return &"fold"
 	return kind
+
+
+## Rotating an exactly side-on round into rig space can leave a tiny negative x.
+static func hits_front(along_facing: float) -> bool:
+	return along_facing < 0.0 and not is_zero_approx(along_facing)
 
 
 ## The family `weapon`'s wounding hit plays over its hit class's (&"" when the class decides).

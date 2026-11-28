@@ -166,7 +166,6 @@ func test_katana_lunge_has_arrived_at_contact_with_the_flag() -> void:
 
 func test_the_crescent_reaches_the_claw_reach_only_with_the_flag() -> void:
 	MeleeSweep.on = false
-	assert_almost_eq(RivetSwipeView.reach_max_m(1.4), RivetSwipeView.REACH_MAX_M, 0.0001)
-	MeleeSweep.on = true
-	assert_almost_eq(RivetSwipeView.reach_max_m(1.4), 1.4, 0.0001)
-	assert_almost_eq(RivetSwipeView.reach_max_m(1.2), RivetSwipeView.REACH_MAX_M, 0.0001)
+	assert_almost_eq(RivetSwipeView.radius_m(1.4), RivetSwipeView.REACH_MAX_M, 0.0001)
+	MeleeSweep.on = true  # n33 02a: the reach plus the body the sweep tests
+	assert_almost_eq(RivetSwipeView.radius_m(1.4), 1.4 + RivetSwipeView.BODY_M, 0.0001)

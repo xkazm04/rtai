@@ -16,6 +16,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--facing",
 	"--moves",
 	"--no-snap",
+	"--claw-graze",
 ]
 const RUN_TICKS: int = 216000
 const MOVES: Array[StringName] = [

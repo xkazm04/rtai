@@ -61,7 +61,7 @@ static func _smear_bands(v: MeleeSmearView) -> Array[Array]:
 		if v.plasma():
 			var age: float = absf(a[-1] - a[i - 1]) / maxf(absf(a[-1] - a[0]), 0.0001)
 			lo = lerpf(MeleeSmearView.PLASMA_IN.x, MeleeSmearView.PLASMA_IN.y, age)
-			hi = MeleeSmearView.PLASMA_OUT
+			hi = 1.0  # MeleeSmearView._plasma_band: grip-centred, outer radius one blade length.
 		var poly: Array[Array] = []
 		for p: Vector2 in v._band(a[i - 1], a[i], lo, hi):
 			poly.append(MoveReading.vec(v.to_global(p)))

@@ -50,6 +50,19 @@ func test_divergence_is_reported() -> void:
 	assert_string_starts_with(a.first_divergence(b), "build ")
 
 
+func test_world_without_controls_binding_takes_its_flags_at_creation() -> void:
+	LaunchArgs.parse(["--traffic-yields", "--look=ink", "--bikes=0", "--bikes=1"])
+	var tape: ReplayLog = ReplayLog.new(7)
+	LaunchArgs.parse()
+	var expected: Array[String] = ["--bikes=1", "--claw-graze", "--traffic-yields"]
+	var flags: Array = tape.to_dict().get("flags", [])
+	assert_eq(flags, expected)
+	assert_eq(tape.save(_path), OK)
+	assert_eq(ReplayLog.load_file(_path).to_dict(), tape.to_dict())
+	tape.set_meta(&"record_options", {"controls": {"mode": "wheel"}})
+	assert_false(tape.to_dict().has("flags"), "an explicitly bound unflagged session wins")
+
+
 func test_foreign_schema_is_refused() -> void:
 	var file: FileAccess = FileAccess.open(_path, FileAccess.WRITE)
 	assert_true(file.store_string('{"schema": "gtai.other/1", "tick_rate": 60}'))
