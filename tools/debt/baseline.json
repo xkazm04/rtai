@@ -277,7 +277,8 @@
         "2026-11-27: n33 04b move probe finds 02c's ArenaRigs child (dev_loc 49337 -> 49345)",
         "2026-11-27: n33 fight 04e merge: dev probes (dev_loc 49849 -> 50036)",
         "2026-11-27: n33 fight 04b merge combines the 04e crescent probes with the 05b plasma probes already accepted on n33-fight (dev_loc 50036 -> 50195)",
-        "2026-11-28: --claw-graze for n33 fight (dev_loc 50195 -> 50213)"
+        "2026-11-28: --claw-graze for n33 fight (dev_loc 50195 -> 50213)",
+        "2026-11-28: --machine-jolt in the gauntlet dev flag list for n33 fight (dev_loc 50213 -> 50214)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -289,11 +290,11 @@
         "project/dev/cast": 4195,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/fight_n33": 2393,
+        "project/dev/fight_n33": 2396,
         "project/dev/foes_n31": 1234,
         "project/dev/foes_n32": 217,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2657,
+        "project/dev/gauntlet": 2658,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1766,
@@ -328,7 +329,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 50210
+      "total": 50214
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -648,7 +649,9 @@
         "2026-11-27: n33 fight 01d hold by death (files_past_soft_cap 76 -> 76)",
         "2026-11-27: n33 fight 05b: keep the pivot-centred plasma trail in its existing renderer and add the two-scale pixel probe and tracked gauntlet take requested for this comparison. (files_past_soft_cap 76 -> 77)",
         "2026-11-28: --claw-graze for n33 fight (files_past_soft_cap 77 -> 78)",
-        "2026-11-28: 04g-e: replay_log names the claw graze (+2 lines) (files_past_soft_cap 78 -> 78)"
+        "2026-11-28: 04g-e: replay_log names the claw graze (+2 lines) (files_past_soft_cap 78 -> 78)",
+        "2026-11-28: --machine-jolt for n33 fight (files_past_soft_cap 78 -> 78)",
+        "2026-11-28: --machine-jolt in the gauntlet dev flag list for n33 fight (files_past_soft_cap 78 -> 78)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -657,7 +660,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 238,
+        "project/boot/launch_args.gd": 239,
         "project/boot/prologue/prologue_command_view.gd": 255,
         "project/boot/quest1_game.gd": 273,
         "project/core/replay/replay_log.gd": 203,
@@ -668,7 +671,7 @@
         "project/dev/cast/cast_size_beside.gd": 204,
         "project/dev/enemy_ai/enemy_rig_fight.gd": 243,
         "project/dev/foes_n31/waiting_tally.gd": 203,
-        "project/dev/gauntlet/gauntlet.gd": 229,
+        "project/dev/gauntlet/gauntlet.gd": 230,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -712,7 +715,7 @@
         "project/features/fx/combat_blood.gd": 297,
         "project/features/fx/corpse_stains.gd": 245,
         "project/features/fx/noir/blood_fx.gd": 269,
-        "project/features/player/melee_smear_view.gd": 227,
+        "project/features/player/melee_smear_view.gd": 237,
         "project/features/player/player_melee.gd": 209,
         "project/features/player/rivet_held_view.gd": 282,
         "project/features/quest/quest_objective.gd": 206,

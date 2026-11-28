@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 // n33 fight 01b: one 1080p60 Movie Maker take of the gauntlet (--pick-view, bot, wheel controls), cut to a window.
 //   node tools/fight_n33/gauntlet_take.mjs --seed=1 --frames=2100 --from=1600 [--game-flags=--pick-hold=0]
-//     [--ppm=32] [--out=<mp4>] [--label=base] [--bot=average]
+//     [--ppm=32] [--out=<mp4>] [--label=base] [--bot=average] [--mjpeg-quality=<0..1>]
+// --mjpeg-quality sets editor/movie_writer/mjpeg_quality in the STAGED project copy only (a long take must keep the AVI
+// under 2 GB; 03u-b: the setting did NOT shrink the AVI in 4.7.2, 0.35 gave 449 KB/frame as 0.75 did). An AVI over 1.9 GB
+// is cut as a bare MJPEG stream (select by frame number) because its index cannot be trusted.
 // --frames = --quit-after (movie frames from tick 0); --from = first tick kept (the movie cannot start late).
 // --target-wave=N uses the default hold until that wave, so both arms enter the filmed fight on the same tick.
 // --scratch=<dir> keeps the staged project, Movie Maker intermediates and log together.
-import { mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -20,14 +23,28 @@ export function parseArgs(argv) {
     bot: get('bot', 'average'), ppm: get('ppm', '32'), label: get('label', 'take'), out: get('out'),
     targetWave: Number(get('target-wave', '1')), scratch: get('scratch'),
     bladePrimary: argv.includes('--blade-primary'),
+    mjpegQuality: get('mjpeg-quality') === undefined ? undefined : Number(get('mjpeg-quality')),
     gameFlags: get('game-flags', '').split(',').map((f) => f.trim()).filter(Boolean),
   };
   if (!o.out) throw new Error('--out=<mp4> is required');
   if (!Number.isSafeInteger(o.targetWave) || o.targetWave < 1) throw new Error('--target-wave must be a positive integer');
   if (!Number.isInteger(o.frames) || o.frames < 1) throw new Error('--frames must be a positive integer');
   if (!Number.isInteger(o.from) || o.from < 0 || o.from >= o.frames) throw new Error('--from must be in [0, frames)');
+  if (o.mjpegQuality !== undefined && !(o.mjpegQuality > 0 && o.mjpegQuality <= 1)) throw new Error('--mjpeg-quality must be in (0, 1]');
   return o;
 }
+
+export const AVI_LIMIT_BYTES = 1.9 * 1024 ** 3;
+
+/** The staged project.godot tail that sets the Movie Maker JPEG quality (never written to project/). */
+export function mjpegConfig(q) {
+  return `
+[editor]
+movie_writer/mjpeg_quality=${q}
+`;
+}
+
+export function aviTooBig(bytes) { return bytes > AVI_LIMIT_BYTES; }
 
 export function godotArgs(o, avi) {
   return ['--rendering-driver', 'd3d12', '--windowed', '--position', '0,1440', '--resolution', '1920x1080', '--fixed-fps', '60',
@@ -35,7 +52,13 @@ export function godotArgs(o, avi) {
     '--pick-view', ...o.gameFlags];
 }
 
-export function cutArgs(o, avi) {
+/** `big`: an AVI over the 2 GB index limit is read as a bare MJPEG stream (the AVI index is not trusted). */
+export function cutArgs(o, avi, big = false) {
+  if (big) {
+    return ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'mjpeg', '-framerate', '60', '-i', avi,
+      '-vf', `select=gte(n\,${o.from}),setpts=N/60/TB`, '-r', '60',
+      '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', '-an', o.out];
+  }
   return ['-hide_banner', '-loglevel', 'error', '-y', '-ss', (o.from / 60).toFixed(3), '-i', avi, '-r', '60',
     '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', '-an', o.out];
 }
@@ -60,6 +83,7 @@ async function main() {
   mkdirSync(scratch, { recursive: true });
   mkdirSync(dirname(o.out), { recursive: true });
   const stage = stageProject(ROOT, join(scratch, 'stage'));
+  if (o.mjpegQuality !== undefined) appendFileSync(join(stage, 'project', 'project.godot'), mjpegConfig(o.mjpegQuality));
   const avi = join(scratch, `${o.label}_s${o.seed}.avi`);
   rmSync(avi, { force: true });
   process.env.GTAI_TAKE_PPM = o.ppm;
@@ -73,7 +97,11 @@ async function main() {
     writeFileSync(log, r.out);
     if (r.status !== 0 || SCRIPT_ERROR.test(r.out)) throw new Error(`take failed (status ${r.status}); see ${log}`);
   } finally { rmSync(lock, { force: true }); }
-  execFileSync('ffmpeg', cutArgs(o, avi), { stdio: 'inherit' });
+  const bytes = statSync(avi).size;
+  console.log(`avi ${avi}: ${(bytes / 1024 ** 3).toFixed(2)} GB`);
+  const big = aviTooBig(bytes);
+  if (big) console.log('the AVI is over 1.9 GB: cutting it as a bare MJPEG stream');
+  execFileSync('ffmpeg', cutArgs(o, avi, big), { stdio: 'inherit' });
   console.log(`take ${o.label}: ${o.out}`);
 }
 

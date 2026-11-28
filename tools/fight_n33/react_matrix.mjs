@@ -48,7 +48,7 @@ export async function roster() {
 export function parseArgs(argv, catalog) {
   const opts = {};
   for (const arg of argv) {
-    const match = /^--(weapons|kinds|ppm|label|rev|out)=(.+)$/.exec(arg);
+    const match = /^--(weapons|kinds|ppm|label|rev|out|game-flags)=(.+)$/.exec(arg);
     if (!match || Object.hasOwn(opts, match[1])) throw Error('Invalid or repeated option ' + arg);
     opts[match[1]] = match[2];
   }
@@ -68,7 +68,7 @@ export function parseArgs(argv, catalog) {
   if (![evidence, join(ROOT, 'build')].some(root => out.startsWith(root + sep))) {
     throw Error('Output must be under the worktree build/ or matrix evidence directory');
   }
-  return { label, ppm: Number(ppm), out, rev: opts.rev, weapons: select('weapons'), kinds: select('kinds') };
+  return { label, ppm: Number(ppm), out, rev: opts.rev, gameFlags: (opts['game-flags'] ?? '').split(',').filter(Boolean), weapons: select('weapons'), kinds: select('kinds') };
 }
 
 export const planCells = (weapons, kinds) => weapons.flatMap(weapon => kinds.map(kind => ({ weapon, kind })));
@@ -157,7 +157,7 @@ async function main() {
     const res = await withLaneLock(() => runGodot([
       '--rendering-driver', 'd3d12', '--windowed', '--position', '0,1440', '--resolution', '800x480',
       '--fixed-fps', '60', '--disable-vsync', 'res://dev/fight_n33/matrix/react_matrix.tscn', '--',
-      '--weapon=' + weapon, '--kinds=' + opts.kinds.join(','), '--ppm=' + opts.ppm, '--out=' + work,
+      '--weapon=' + weapon, '--kinds=' + opts.kinds.join(','), '--ppm=' + opts.ppm, '--out=' + work, ...opts.gameFlags,
     ], { cwd, name: 'react-matrix-' + weapon, headless: false, timeoutMs: 12 * 60000, stopOn: SCRIPT_ERROR }));
     await writeFile(join(work, weapon + '.log'), res.out);
     if (res.status !== 0 || SCRIPT_ERROR.test(res.out)) {
