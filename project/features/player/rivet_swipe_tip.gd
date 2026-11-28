@@ -137,6 +137,29 @@ static func unwrap(prev: float, a: float) -> float:
 	return prev + wrapf(a - prev, -PI, PI)
 
 
+## 04e-c: the crescent now as (trailing angle, leading angle, outer radius px) from the view's
+## last angles: on the drawn tip (`lead`, its length `tip_r`, the wind-up tip `from`) when known,
+## else the sim's angles at `r_px`.
+static func shape_of(
+	angles: PackedFloat32Array, lead: float, from: float, r_px: float, tip_r: float
+) -> Vector3:
+	var a0: float = angles[0]
+	var a1: float = angles[angles.size() - 1]
+	if is_nan(lead):
+		return Vector3(a0, a1, r_px)
+	return Vector3(trail_of(lead, from, a0, a1), lead, out_of_tip(tip_r))
+
+
+## 04e-c: whether `s` is a real arc (at least MIN_SPAN) longer than `than`.
+static func longer(s: Vector3, than: Vector3) -> bool:
+	return absf(s.y - s.x) >= RivetSwipeView.MIN_SPAN and arc_px(s) > arc_px(than)
+
+
+## 04e-c: the arc length (px) of a crescent shape (trailing angle, leading angle, radius px).
+static func arc_px(shape: Vector3) -> float:
+	return absf(shape.y - shape.x) * shape.z
+
+
 ## The finished arc's alpha `after` frames past its cut: full, then out by LINGER + 1.
 static func fade_of(after: int) -> float:
 	var n: float = float(RivetSwipeView.LINGER + 1)

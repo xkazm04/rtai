@@ -15,13 +15,10 @@ static func of(v: RivetSwipeView) -> Dictionary:
 		return out
 	var s0: float = v._angles[0]
 	var s1: float = v._angles[v._angles.size() - 1]
-	var a0: float = s0
-	var a1: float = s1
-	var r_out: float = v._r
-	if not is_nan(v._lead):
-		a0 = RivetSwipeTip.trail_of(v._lead, v._from, s0, s1)
-		a1 = v._lead
-		r_out = RivetSwipeTip.out_of_tip(v._tip_r)
+	var shape: Vector3 = v._held()  # 04e-c: the longest arc of the cut
+	var a0: float = shape.x
+	var a1: float = shape.y
+	var r_out: float = shape.z
 	var span: float = absf(a1 - a0)
 	if span < RivetSwipeView.MIN_SPAN:
 		return out
