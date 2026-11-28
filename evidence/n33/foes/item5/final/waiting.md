@@ -41,3 +41,34 @@ Idle share pools the time ranged foes had a clear shot in weapon range and were 
 - The capture used the stock waiting runner with `--profiles=novice,average --seeds=20 --waves=7`, wheel/greedy defaults and no gameplay override. The added observer source is in `waiting_b46.gd.txt`. It uses the five kind-tally scripts from `2d8f974d0` at base, whose Git blobs match final. Set the copied waiting scene’s script to this observer to repeat the combined capture. The per-revision summaries are `base/waiting.json` and `head/waiting.json`. The stock `--compare` output is in `compare.md` and labels its broader waiting and death windows.
 
 - The project tree at `7b9285e7f` is `92eac236dd4e8dc4cc4a02640d9abdeac3139313`. It differs from final in enemy data and SWAT pair scripts, so the archived `item1/flip/on6` telemetry did not enter the comparison.
+
+## Damage dealt by enemy kind
+
+Rates pool attributed HP across seeds and divide by total living enemy-minutes or total foes spawned. Ratios are final/base. Nine kinds use all seven waves from Part A, including wave 5, pooling both profiles. The shield robot has zero exposure in that window. Its row uses the average bot, seeds 1–20 and a ten-wave cap in both arms. Shield exposure was 16 foes across 7 seeds at base and 13 across 6 seeds at final. Neither named boss (sergeant_mulroney or appliance_warden) spawned in these cohorts.
+
+| Kind | HP/living min, base → final | Ratio [95% CI] | Call | HP/spawn, base → final | Ratio [95% CI] | Call |
+|---|---:|---:|---|---:|---:|---|
+| contractor | 12.15 → 11.67 | 0.961 [0.780, 1.197] | within band | 1.71 → 1.60 | 0.936 [0.757, 1.171] | within band |
+| patrol_cop | 6.36 → 6.16 | 0.969 [0.929, 1.008] | within band | 0.86 → 0.86 | 1.004 [0.950, 1.064] | within band |
+| riot_cop | 15.32 → 13.31 | 0.869 [0.602, 1.276] | within band | 1.66 → 1.56 | 0.936 [0.597, 1.505] | within band |
+| robot_gunner | 5.01 → 6.95 | 1.387 [0.533, 7.641] | noise | 0.92 → 1.51 | 1.645 [0.721, 9.844] | noise |
+| robot_thug | 13.62 → 9.67 | 0.710 [0.296, 1.473] | noise | 2.10 → 1.74 | 0.827 [0.323, 1.974] | noise |
+| rocket_trooper | 37.07 → 23.87 | 0.644 [0.468, 0.895] | noise | 5.23 → 4.31 | 0.823 [0.556, 1.180] | noise |
+| sentry_turret | 75.77 → 45.64 | 0.602 [0.247, 1.756] | noise | 16.04 → 13.28 | 0.828 [0.384, 2.101] | noise |
+| shield_robot (wave 9+) | 50.90 → 58.64 | 1.152 [0.239, 6.006] | noise | 16.15 → 13.60 | 0.842 [0.214, 3.280] | noise |
+| swat | 12.46 → 10.50 | 0.843 [0.726, 0.986] | noise | 1.68 → 1.42 | 0.844 [0.702, 1.042] | noise |
+| war_machine | 312.20 → 318.35 | 1.020 [0.831, 1.257] | within band | 74.91 → 80.10 | 1.069 [0.933, 1.207] | within band |
+
+Each pointwise 95% interval uses 2,000 paired seed-bootstrap draws with fixed RNG seed 460033. Each draw resamples seed IDs with replacement, carries both revisions and all available profiles for each ID, then recomputes the two pooled rates and their ratio. Absent kinds contribute zero damage and zero exposure. The reported endpoints are the nearest-rank 2.5th and 97.5th percentiles. A draw without an identifiable ratio is bounded by zero and infinity for the interval calculation.
+
+A **real** move has a 95% interval wholly below 0.85 or above 1.15. **Noise** marks a point outside the band whose interval still overlaps it. The within-band label describes the point estimate alone. Calls use unrounded values.
+
+All 20 intervals in the table overlap 0.85–1.15. Six kinds have a point estimate outside that band on both rates and receive the noise flag — robot gunner, robot thug, rocket trooper, sentry turret, shield robot and SWAT. Rocket trooper damage per living minute fell 35.6%, with the interval allowing reductions from 10.5% to 53.2%.
+
+The kind probe splits observed drops in Rivet’s HP among plausible weapon or melee sources. Unattributed HP stays out of both rates. Within the seven-wave runs this was 0.00 HP at base and 0.00 at final. The living-minute rate conditions on how long foes survived. The spawn rate also reflects changes in their lifetime.
+
+For the late-wave comparison, the archived ten-wave base comes from `evidence/n33/foes/item1/base/runs/`. Seeds 4–20 match all 34 telemetry and result files of the recorded `--rev=e4927ff3c` batch byte for byte. Seeds 1–3 were replayed at that same explicit SHA and all six files matched the archive. All 20 final ten-wave runs are fresh at `--rev=fcc29e720`. Both arms used average, greedy, wheel and seeds 1–20, with trajectory capture for seeds 1–10. `late/provenance.json` records the base file hashes and the final batch metadata is in `late/head/kinds.json`.
+
+Reproduce the seven-wave rows with `node tools/gauntlet/kind_ratio.mjs evidence/n33/foes/item5/final/base evidence/n33/foes/item5/final/head`. For the shield row, pass `evidence/n33/foes/item1/base` and `evidence/n33/foes/item5/final/late/head` as the two input directories.
+
+Across the complete ten-wave average-only cohort, no kind clears the 15% threshold on either rate. [Ten-wave average results](late/average.md)
