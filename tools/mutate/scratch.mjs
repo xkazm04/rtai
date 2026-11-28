@@ -1,8 +1,8 @@
 // An isolated HEAD snapshot for lanes that must keep mutation inside their own build/.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { copyRuntime } from './worktree.mjs';
+import { LOCK, copyRuntime } from './worktree.mjs';
 
 export function createScratch(root) {
   let base = realpathSync.native(root);
@@ -12,6 +12,7 @@ export function createScratch(root) {
     if (realpathSync.native(base) !== base) throw new Error(`scratch parent is a link: ${base}`);
   }
   const path = mkdtempSync(join(base, 'scratch-'));
+  writeFileSync(join(path, LOCK), String(process.pid)); // a killed run's copy is swept by the next (sweep.mjs)
   const release = () => {
     if (dirname(path) !== base || realpathSync.native(path) !== path) throw new Error(`unsafe scratch: ${path}`);
     rmSync(path, { recursive: true, force: true });

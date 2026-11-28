@@ -122,7 +122,8 @@ the worktree. `GODOT_BIN` is passed on from the main checkout's discovery.
 - The only removal is `git worktree remove --force <exact path>` + `git worktree prune`
   (`--remove-worktree`), and only if the marker exists and belongs to this checkout, the real path is
   strictly under the OS temp dir, and it is not the repo root, not inside it, not under `gtai-wt`.
-  Every refusal is proved in `worktree.test.mjs` with fixture paths. No `rm -rf` anywhere.
+  Every refusal is proved in `worktree.test.mjs` with fixture paths. The one `rmSync` is a `--scratch` copy
+  directly in `<root>/build/mutate` (its own release, and the startup sweep below).
 - Restoring a mutated file rewrites it from the original bytes (kept in memory and in a
   `<file>.gtai-orig` sidecar), then byte-compares. A hard crash (kill -9, power) leaves the sidecar;
   the next run restores it first and prints `REPAIRED a crashed run`. Tracked changes in the worktree
@@ -134,6 +135,12 @@ the worktree. `GODOT_BIN` is passed on from the main checkout's discovery.
   both `%TEMP%\gtai-mutate-874f1762` and `-a1e1f612`). There is one per checkout root that ran mutate
   (the suffix hashes that root), so mutating from several lane worktrees keeps several. Pass
   `--remove-worktree` on your last run of the night; the run prints the path at its start.
+- Startup sweep (`sweep.mjs`, n33 disk incident 2026-11-27/28: kept worktrees from every sub-agent root and
+  `--scratch` copies of runs killed by an outer `timeout` took C: from 94 GB to 9 GB free). Every run first removes
+  other checkouts' `%TEMP%/gtai-mutate-*` worktrees with no live lock that sat idle over `GTAI_MUTATE_STALE_H` hours
+  (default 2; `git worktree remove --force` after `assertSafe` with that worktree's own marker root), and
+  `build/mutate/scratch-*` copies whose pid lock is dead or that are idle past the same limit. Its own worktree is
+  never swept. Each removal is a `removed a stale mutation copy` note.
 
 ## How a lane uses it
 

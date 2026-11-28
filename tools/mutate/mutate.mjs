@@ -15,7 +15,8 @@ import { OPS, applyMutant, generateMutants, sampleMutants } from './operators.mj
 import { baseline, judgeMutant, ORACLES, oracleRunners } from './oracles.mjs';
 import { buildJson, formatReport, mutantLine } from './report.mjs';
 import { createScratch } from './scratch.mjs';
-import { ensureWorktree, removeWorktree, restoreFile, slugOf, stemOf, writeSidecar }
+import { sweepStale } from './sweep.mjs';
+import { defaultWorktreePath, ensureWorktree, removeWorktree, restoreFile, slugOf, stemOf, writeSidecar }
   from './worktree.mjs';
 
 export class UsageError extends Error {}
@@ -133,6 +134,9 @@ export async function withMutationFile(o, run) {
   const g = resolveGodot();
   if (!g.ok) throw new Error(g.message);
   const t0 = Date.now();
+  const swept = sweepStale({ root: ROOT, self: o.scratch ? null : (o.worktree ?? defaultWorktreePath(ROOT)) });
+  for (const p of swept.removed) note(`removed a stale mutation copy: ${p}`);
+  for (const f of swept.failed) note(`could not remove a stale mutation copy: ${f}`);
   const wtInfo = o.scratch ? createScratch(ROOT) : ensureWorktree({ root: ROOT, path: o.worktree ?? undefined });
   const wt = wtInfo.path;
   note(`${o.scratch ? 'scratch' : 'worktree'} ${wt} at ${wtInfo.head.slice(0, 8)} (${wtInfo.created ? 'created' : 'reused'})`);
