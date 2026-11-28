@@ -105,7 +105,7 @@
       "reaction_s": 0.3,
       "shield_front_mult": 1,
       "signature": {
-        "flank_deg": 75,
+        "flank_deg": 0,
         "kind": "pair",
         "run_k": 1.6,
         "swap_s": 2.5

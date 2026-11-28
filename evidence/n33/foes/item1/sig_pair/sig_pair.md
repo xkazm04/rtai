@@ -225,6 +225,10 @@ Trial minus baseline early damage averaged **-6.56 HP**, paired sample SD **26.0
 
 The seed-1 zero-field-value control produced the same 7,827 bytes as the six-signature baseline (SHA-256 `b51c2840e097599810186940f8e9954bee882a50f72dfe851ec45fd0acf23a68`). [Control result](zero4/average-1.result.json)
 
+Two further controls reached wave 10. With only the three new pair/row scripts and the zero field applied to the original round-3 revision `0c51d6065`, SWAT-only seed 3 reproduced all 10,905 bytes of its archived result. At `988f578f0` with the field set to zero, seed 5 completed all ten waves and reproduced the six-signature baseline's 11,819 bytes. [Round-3 seed 3](zero4/round3-seed3.result.json) and [six-signature seed 5](zero4/average-5.result.json)
+
+Seven of the 14 trial legs lasted at most two ticks. Only one arrived, on seed 3, wave 7, after 1.68 s and a 64.2-degree change in bearing.
+
 The revision runner uses a private snapshot under `build/`. Add `--observe-legs` for the 60 Hz leg records or `--zero` for the old-value control. [Revision runner and leg calculation](measure_round4.mjs)
 
 ```powershell
