@@ -109,3 +109,19 @@ func test_off_a_throw_or_a_strike_draws_no_snap() -> void:
 	var throw: CutRig = _rig(&"molotov", 0)
 	throw.clips.shoot(-1.6)
 	assert_eq(RivetLean.push_m(throw), Vector2.ZERO, "a throw swings forward instead")
+
+
+func test_the_kick_eases_out_before_the_clock_ends_not_pops() -> void:
+	for gun: StringName in [&"pistol", &"hand_cannon"]:
+		var rig: CutRig = _rig(gun, 0)
+		var peak: float = _shot(rig).length()
+		var last: float = peak
+		var tick: int = 0
+		while rig.clips.recoil > 0.0:
+			tick += 1
+			rig.clips.sample(rig, SimClock.TICK_DT)
+			var now: float = RivetLean.push_m(rig).length()
+			assert_true(now <= last + 1e-5, "%s never rises at %d" % [gun, tick])
+			if rig.clips.recoil > 0.0:
+				last = now
+		assert_lt(last, peak * 0.05, "%s is eased out on the last live tick" % gun)
