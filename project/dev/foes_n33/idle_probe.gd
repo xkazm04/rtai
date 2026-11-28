@@ -7,15 +7,21 @@ const PANIC_FLAG: String = "--foe-ranged-panic"
 var _panic_scale: float = -1.0
 
 
+static func read_scale(args: ArenaArgs) -> float:
+	var value: String = args.text(PANIC_FLAG)
+	var scale: float = value.to_float()
+	if not value.is_valid_float() or not is_finite(scale) or scale < 0.0 or scale > 1.0:
+		return -1.0
+	@warning_ignore("return_value_discarded")
+	args.values.erase(PANIC_FLAG)
+	return scale
+
+
 func _invalid_arg(args: ArenaArgs) -> String:
 	if args.has(PANIC_FLAG):
-		var value: String = args.text(PANIC_FLAG)
-		var scale: float = value.to_float()
-		if not value.is_valid_float() or not is_finite(scale) or scale < 0.0 or scale > 1.0:
-			return "%s=%s" % [PANIC_FLAG, value]
-		_panic_scale = scale
-		@warning_ignore("return_value_discarded")
-		args.values.erase(PANIC_FLAG)
+		_panic_scale = read_scale(args)
+		if _panic_scale < 0.0:
+			return "%s=%s" % [PANIC_FLAG, args.text(PANIC_FLAG)]
 	return super._invalid_arg(args)
 
 

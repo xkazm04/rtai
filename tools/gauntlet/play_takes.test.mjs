@@ -59,6 +59,16 @@ test('plan: the scout and the take share the run flags; the take opens lead s be
   assert.ok(takeArgs(a, right, 10, 'C:/x').includes('--take-tick=0'));
 });
 
+test('panic arms apply the idle trial value in both the scout and the filmed scene', () => {
+  const a = parse([...BASE, '--left=flags:--foe-ranged-panic=1', '--right=flags:--foe-ranged-panic=0.166667']);
+  for (const side of sides(a, { head: HEAD, mainSha: MAIN_SHA })) {
+    for (const args of [scoutArgs(a, side), takeArgs(a, side, 42, 'frames')]) {
+      assert.ok(args.includes('res://dev/foes_n33/panic_take.tscn'));
+      assert.ok(args.slice(args.indexOf('--') + 1).includes(side.flags[0]));
+    }
+  }
+});
+
 test('encode: crf 28 slow for all, labelled side by side of the centre 960 px', () => {
   const e = encodeArgs(parse(BASE), { left: 'L', right: 'R' });
   assert.equal(e.left.at(-1), 'wave6_side_left.mp4');

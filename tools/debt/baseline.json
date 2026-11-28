@@ -274,7 +274,8 @@
         "2026-11-28: cast diag film for n33 foes (dev_loc 48865 -> 48879)",
         "2026-11-28: Per-tick ranged idle observer for n33 foes (dev_loc 48879 -> 49055)",
         "2026-11-28: n33 foes b50 ring_ticks observer (dev_loc 49055 -> 49121) (dev_loc 49055 -> 49121)",
-        "2026-11-28: --foe-ranged-panic for n33 foes (dev_loc 49121 -> 49138)"
+        "2026-11-28: --foe-ranged-panic for n33 foes (dev_loc 49121 -> 49138)",
+        "2026-11-28: Record frame-indexed patrol retreat, regroup and released rounds in the paired n33 gauntlet take. (dev_loc 49138 -> 49207)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -288,7 +289,7 @@
         "project/dev/enemy_ai": 2285,
         "project/dev/foes_n31": 1271,
         "project/dev/foes_n32": 217,
-        "project/dev/foes_n33": 1290,
+        "project/dev/foes_n33": 1359,
         "project/dev/frames": 1087,
         "project/dev/gauntlet": 2605,
         "project/dev/ghost-forms": 1939,
@@ -325,7 +326,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 49138
+      "total": 49207
     },
     "direct_cmdline_reads": {
       "accepted": [

@@ -16,6 +16,8 @@ import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from '../lib/repo.mjs';
 import { runGodot, SCRIPT_ERROR } from '../lib/godot.mjs';
+import { createScratch } from '../mutate/scratch.mjs';
+import { seedImportCache } from './prepare_worktree.mjs';
 import { inRevTreeAsync, resolveRev, withLaneLockAsync } from './rev_tree.mjs';
 
 export const MAIN = 'ba8e470b0';
@@ -69,8 +71,13 @@ function common(a, side) {
     '--take-wave=' + a.wave, ...(a.stalk ? ['--stalk'] : []), ...(a.dodge ? ['--dodge'] : []), ...side.flags];
 }
 
+function scene(side) {
+  return side.flags.some((f) => f.startsWith('--foe-ranged-panic='))
+    ? 'res://dev/foes_n33/panic_take.tscn' : SCENE;
+}
+
 export function scoutArgs(a, side) {
-  return [SCENE, '--', ...common(a, side)];
+  return [scene(side), '--', ...common(a, side)];
 }
 
 /** The windowed take: first drawn tick = spawn - lead (the step after --take-tick). */
@@ -78,7 +85,7 @@ export function takeArgs(a, side, spawnTick, framesDir) {
   const frames = a.seconds * 60;
   const takeTick = Math.max(0, spawnTick - Math.round(a.lead * 60) - 1);
   return ['--rendering-driver', 'd3d12', '--position', '0,1440', '--resolution', '1920x1080', '--fixed-fps', '60',
-    '--disable-vsync', '--quit-after', String(frames + 600), SCENE, '--', ...common(a, side), '--take-tick=' + takeTick,
+    '--disable-vsync', '--quit-after', String(frames + 600), scene(side), '--', ...common(a, side), '--take-tick=' + takeTick,
     '--take-s=' + a.seconds, '--frames-out=' + framesDir.replaceAll('\\', '/'), '--zoom-ppm=' + a.ppm,
     ...(a.follow ? ['--follow=' + a.follow] : [])];
 }
@@ -135,6 +142,16 @@ async function shoot(a, side, tree, scratch, log) {
 
 async function shootAll(a, list, scratch, log) {
   const done = [];
+  // Both panic arms share one clean launch-HEAD snapshot inside this lane's build directory.
+  if (list.every((s) => scene(s) !== SCENE)) {
+    const tree = createScratch(ROOT);
+    try {
+      if (list.some((s) => s.rev !== tree.head)) throw new Error('HEAD moved before the take snapshot');
+      seedImportCache(ROOT, tree.path);
+      for (const side of list) done.push(await shoot(a, side, tree.path, scratch, log));
+      return done;
+    } finally { tree.release(); }
+  }
   for (const side of list) {
     if (side.rev === 'live') {
       done.push(await shoot(a, side, ROOT, scratch, log));
