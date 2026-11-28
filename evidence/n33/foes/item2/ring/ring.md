@@ -39,3 +39,19 @@ lines 66-67.
 **killed 1 / (1 + 3 survived) = 25%**, 1 invalid (delete of the draw_arc line). Killed: 82 `*`->`/` (radius scale).
 Survivors, all in the `draw_arc` call at line 76: `0.0`->`1.0` (start angle), `96`->`97` (segments), `true`->`false`
 (antialias). These are arguments to the canvas call itself, which no unit test can observe; only a rendered-pixel check would.
+
+## In-game still (b47)
+
+Gauntlet seed 1, wave 5, 32 px/m, `--follow=war_machine`, left `rev:e4927ff3c`, right `rev:52b52d84a`
+(`tools/gauntlet/play_takes.mjs`, take summary `evidence/n31/foes/takes/stomp_ring_wave5.json`; mp4s in
+`gtai-masters/n33/foes/stomp_ring_wave5_*`). Wave 5 spawns at tick 3682 (left) and 3161 (right), so the take timelines differ.
+Stills: `ring_ingame_32_left.png` (take t 4.0 s, about tick 3862) and `ring_ingame_32_right.png` (take t 4.5 s, about tick 3371),
+both while the war machine winds up its stomp; `ring_ingame_32_right_crop2x.png` is a 2x nearest-neighbour crop of the right ring.
+
+- Left: a thin red ring, about 2 px, around the war machine, over old stomp cracks. Red reads against the dark asphalt but
+  gets busy where it crosses the black crack lines. No dark rim is visible at this size. The white-helmeted figure and a
+  hostile sit near or on the ring edge.
+- Right: the same thin red ring, clean on bare asphalt and the road marking, easy to follow all the way round. Again no
+  dark rim visible at 32 px/m (video crf 28 may swallow a 1 px rim). One white-helmeted figure stands inside the ring,
+  lower right of the machine; the war machine's body is in the upper part of the ring, so Rivet is not on the stomp point.
+- I did not identify Rivet by sprite; "white-helmeted figure" is what is on screen. No frames.json row added.
