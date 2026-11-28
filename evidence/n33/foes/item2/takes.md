@@ -53,3 +53,33 @@ For each seed and kind the wave came from the lowest total enemy count containin
 All 57 completed swings resolved on the tick the followed fighter's `swing_left` reached zero. The claw and baton both use `FoeAttacks.swing`. The contact observer reads the melee attacker ID at the guard check and measures Rivet's HP loss before the next damage call or tick end. At tick 7769 on seed 11 the plain bot took a hit from riot cop 56 at 1.17 m. The dodge bot stepped on tick 7746 and the same attacker missed at 2.25 m. Every swing in the dodge arm had a recorded sidestep.
 
 The per-swing file records the observed fighter, wind-up start, first dodge input, zero tick, release, end-of-tick centre distance in metres, hit, damaging attacker and number of other living foes within 8 m of the followed fighter at release. A value of `-1` means no dodge or no damaging attacker. [Per-swing CSV](b10d_swings.csv)
+
+### b10d film windows
+
+Left plays the plain bot on main `e4927ff3c`. Right plays `--dodge` on the five-signature build `85edf1c4b`. Both use the seed and wave from the table, average bot, greedy picks, wheel and 64 px/m. The wave-entry CSV identifies two sparse encounters on the plain arm, thug 62 at tick 10496 with one other foe and riot cop 34 at tick 2999 with three. Opening-specific swing probes on each revision supplied the releases below. The right pilot starts steering at its film opening, so its film totals describe a different input history from the wave-entry table.
+
+The two cameras open at different simulation ticks to put the measured releases on the same video frame. Each master contains 1,200 consecutive combat ticks at 60 fps. Repeated draws while the simulation pauses for a pick or hit-stop are omitted. Frame numbers start at zero. The left and right MP4s preserve the full-width image. The split uses a 960-pixel crop from each source at native scale. Each take's JSON includes both opening ticks, the observed swings, the camera's per-second follow IDs and the three ffprobe results. The films are in `gtai-masters/n33/foes`.
+
+The six dodge-pilot tests passed. They killed 3/3 targeted comparison mutations in the guard observer's source and HP checks. [Mutation run](b10d_mutation.json)
+
+#### Riot cop · seed 18, wave 3
+
+| Track | Opening tick | Tell | Dodge input | Release | Distance | Other foes within 8 m | Result |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Main, cop 36 | 2901 | 2933 | — | 2966 | 1.36 m | 3 | Hit |
+| HEAD, cop 34 | 2930 | 2962 | 2972 | 2995 | 2.14 m | 3 | Miss |
+
+At frame 32 the officers square up among the shields. At frame 42 Rivet begins stepping down on the right, by frame 52 he is passing the officer's shoulder, and at frame 65 the baton misses while the left Rivet stays in reach and takes damage. Tracers cross both shots. The right officer misses all eleven releases in the film.
+
+Rivet and an officer are visible on both sides at frames 0 and 600. On main the camera has reacquired a wave 4 officer by the midpoint, where the turquoise slam covers part of Rivet. At frame 1199 the last followed main officer lies beside Rivet and the HEAD officer is still on his feet. The midpoint and ending therefore show different states of the plain fight. [Seven checked frames](sidestep_riot64b_frames.jpg) · [Swing log and media probes](sidestep_riot64b.json)
+
+#### Robot thug · seed 11, wave 6
+
+| Track | Opening tick | Tell | Dodge input | Release | Distance | Other foes within 8 m | Result |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Main, thug 63 | 7192 | 7721 | — | 7769 | 1.96 m | 3 | Hit |
+| HEAD, thug 61 | 10493 | 11022 | 11047 | 11070 | 2.29 m | 1 | Miss |
+
+At frame 529 the right thug has its claw raised beside the kerb. Rivet starts moving down and right on frame 554, is past the thug's shoulder by 566, and clears the extended claw at 577 while the left claw connects. Two right-hand swings land later in the same film. This is a visible dodge and miss in a fight where a dodge can still fail.
+
+Rivet and a living thug are visible on both sides at frames 0, 600 and 1199. The main camera reacquires a wave 7 thug across the crosswalk at the end. Its split crop starts 180 pixels from the left edge so Rivet stays in shot. All three thug masters replace the b10c comparison. [Seven checked frames](sidestep_thug64b_frames.jpg) · [Swing log and media probes](sidestep_thug64b.json)

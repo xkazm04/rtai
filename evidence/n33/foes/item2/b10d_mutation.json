@@ -1,0 +1,55 @@
+{
+  "baseline_ms": 167078,
+  "counts": {
+    "invalid": 0,
+    "killed": 3,
+    "survived": 0,
+    "timeout": 0
+  },
+  "file": "dev/foes_n33/swing_log.gd",
+  "first_import_ms": null,
+  "head": "45fc2ff40110bf29846c7d03867824de7a80a476",
+  "max": 0,
+  "mutants": [
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 28,
+      "id": 2,
+      "line": 20,
+      "ms": 27809,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "<",
+      "before": ">=",
+      "col": 14,
+      "id": 3,
+      "line": 28,
+      "ms": 28773,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": ">=",
+      "before": "<",
+      "col": 26,
+      "id": 4,
+      "line": 28,
+      "ms": 29960,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    }
+  ],
+  "mutants_total": 3,
+  "schema": "gtai.mutate/1",
+  "score": 1,
+  "tests": [
+    "test_dodge_pilot"
+  ],
+  "total_ms": 268395
+}
