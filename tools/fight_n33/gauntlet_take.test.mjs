@@ -22,3 +22,7 @@ test('cutArgs seeks from tick / 60', () => {
   const a = cutArgs(parseArgs(['--out=a.mp4', '--from=90']), 'x.avi');
   assert.equal(a[a.indexOf('-ss') + 1], '1.500');
 });
+test('parseArgs reads --gun', () => {
+  assert.equal(parseArgs(['--out=a.mp4', '--gun=pistol']).gun, 'pistol');
+  assert.equal(parseArgs(['--out=a.mp4']).gun, '');
+});

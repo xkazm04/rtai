@@ -31,7 +31,8 @@ func _ready() -> void:
 	add_child(_entry)
 	if _entry.pick_view == null:
 		return
-	if OS.get_environment("GTAI_TAKE_BLADE_PRIMARY") == "1" and _entry.pilot != null:
+	var armed: bool = OS.get_environment("GTAI_TAKE_BLADE_PRIMARY") == "1"
+	if armed and _entry.pilot != null:
 		_entry.session.world.loop().set_input(BladePrimary.new(_entry))
 	_open_track()
 	_target_wave = OS.get_environment("GTAI_TAKE_WAVE").to_int()
@@ -161,6 +162,7 @@ class BladePrimary:
 	var melee_bit: int
 	var fire_bit: int
 	var plasma: bool
+	var gun: StringName
 	var switch_mask: int
 	var granted: bool = false
 
@@ -168,7 +170,9 @@ class BladePrimary:
 		entry = game
 		melee_bit = game.session.actions.bit(&"melee")
 		fire_bit = game.session.actions.bit(&"fire")
-		plasma = OS.get_environment("GTAI_TAKE_PLASMA") == "1"
+		gun = StringName(OS.get_environment("GTAI_TAKE_GUN"))
+		plasma = OS.get_environment("GTAI_TAKE_PLASMA") == "1" or gun != &""
+		gun = gun if gun != &"" else RivetSwipe.PLASMA
 		if plasma:
 			var switches: Array[StringName] = RivetCarry.SLOT_ACTIONS.duplicate()
 			switches.append_array([&"weapon_next", &"weapon_prev"])
@@ -181,7 +185,7 @@ class BladePrimary:
 		if plasma and tick >= 2:
 			# Grant through the ordinary pickup path once the wheel is bound.
 			if not granted:
-				granted = entry.session.bonuses.apply({"kind": "weapon", "ref": RivetSwipe.PLASMA})
+				granted = entry.session.bonuses.apply({"kind": "weapon", "ref": gun})
 			command.buttons &= ~switch_mask
 		if (
 			command.is_pressed(melee_bit)
@@ -189,7 +193,7 @@ class BladePrimary:
 			and pilot.wheel != null
 			and (
 				pilot.wheel.selected() in [&"katana", &"chainsaw"]
-				or (plasma and pilot.wheel.selected() == RivetSwipe.PLASMA)
+				or (plasma and pilot.wheel.selected() == gun)
 			)
 		):
 			command.buttons = (command.buttons & ~(1 << melee_bit)) | (1 << fire_bit)
