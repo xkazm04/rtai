@@ -1,13 +1,12 @@
 extends GutTest
 ## n33 fight 04b: the shipped katana cut (katana_cut, a lunge) draws its wind-up cell from the
-## press, the thrust from one tick before the sim's contact, then steps back through the recovery
-## cell, the wind-up cell and the facing's guard cell, never one cell held over MAX_HOLD ticks.
+## press, the thrust from one tick before the sim's contact, then holds the recovery cell to
+## the last cut + 6 ticks and draws the facing's guard cell (04h).
 
 const DT: float = SimClock.TICK_DT
 ## The view's clip on the press tick (ticks): pack_hit's late start plus the frame's own step
 ## (evidence/n33-fight/04-moves/phase_ticks.json: clip_t 0.05 s at tick 0).
 const PRESS_CLIP: int = 3
-const MAX_HOLD: int = 10
 const EQ: String = RivetStrips.DIR + "p70/rivet_eq_katana.png"
 
 
@@ -56,28 +55,24 @@ func test_tick_0_draws_the_wind_up_and_the_sim_contact_the_cut() -> void:
 	assert_eq(_path(PRESS_CLIP, _ph(h), 4), left, "turned left: the drawn left wind-up")
 
 
-func test_the_recovery_steps_back_and_holds_no_cell_over_ten_ticks() -> void:
+func test_the_recovery_holds_six_ticks_past_the_last_cut_then_the_guard() -> void:
 	var h: MeleeHit = _cut()
 	var ph: Vector3 = _ph(h)
+	var last: int = RivetWindup.last_cut_tick(_rig(0, ph))
 	var seen: Array[int] = []
-	var run: int = 0
-	var longest: int = 0
 	for clip: int in range(h.windup + h.active, h.length() + RivetWindup.HOLD_TICKS + 1):
 		var st: int = RivetThrust.stage(_rig(clip, ph), &"katana")
-		run = run + 1 if not seen.is_empty() and seen[-1] == st else 1
-		longest = maxi(longest, run)
 		if seen.is_empty() or seen[-1] != st:
 			seen.append(st)
-	var want: Array[int] = [
-		RivetThrust.Stage.RECOVER, RivetThrust.Stage.REWIND, RivetThrust.Stage.GUARD
-	]
-	assert_eq(seen, want, "follow-through, wind-up, guard")
-	assert_lte(longest, MAX_HOLD, "no held cell")
+		assert_eq(
+			st == RivetThrust.Stage.GUARD, clip >= last + 7, "guard from last cut + 7 at %d" % clip
+		)
+	assert_eq(seen, [RivetThrust.Stage.RECOVER, RivetThrust.Stage.GUARD], "follow-through, guard")
 	var end: int = h.length() + RivetWindup.HOLD_TICKS
-	assert_eq(RivetThrust.stage(_rig(end, ph, 4), &"katana"), RivetThrust.Stage.REWIND, "left")
+	assert_eq(RivetThrust.stage(_rig(end, ph, 4), &"katana"), RivetThrust.Stage.GUARD, "left")
 
 
-func test_the_settle_poses_the_facings_guard_cell_from_two_thirds_in() -> void:
+func test_the_settle_poses_the_facings_guard_cell_from_the_guard_stage() -> void:
 	var h: MeleeHit = _cut()
 	var rig: CutRig = _rig(h.length() + RivetWindup.HOLD_TICKS, _ph(h))
 	rig.gun_out = true
@@ -95,11 +90,11 @@ func test_the_settle_poses_the_facings_guard_cell_from_two_thirds_in() -> void:
 	assert_eq(card.frame, RivetFrames.EQ_OCT[0], "the guard the clip's end shows")
 	assert_false(card.flip_h)
 	assert_eq(card.global_position, rig.global_position, "on his ground point")
-	var first: int = h.windup + h.active + ceili((h.recovery + RivetWindup.HOLD_TICKS) * 2.0 / 3.0)
+	var first: int = RivetWindup.last_cut_tick(rig) + RivetWindup.FOLLOW_KEEP + 1
 	rig.clips.strike_t = first * DT
-	assert_true(RivetThrust.settles(rig, card), "the guard from two thirds into the recovery")
+	assert_true(RivetThrust.settles(rig, card), "the guard by last cut + 7")
 	rig.clips.strike_t = (first - 1) * DT
-	assert_false(RivetThrust.settles(rig, card), "the re-chamber before it")
+	assert_false(RivetThrust.settles(rig, card), "the recovery before it")
 	rig.clips.strike_t = h.windup * DT
 	assert_false(RivetThrust.settles(rig, card), "the wind-up: not the settle")
 
