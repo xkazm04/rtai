@@ -1,6 +1,7 @@
 """Silhouette test pack from a CastPlate contact sheet (cast_lineup.gd). Run: python -I.
 
   silhouette_pack.py --sheet=<png> --out=<dir> [--seed=33] [--facing=front|back] [--columns=a,b,..] [--skip=rivet]
+  silhouette_pack.py --grey-sheet=<pack dir>   (judge_sheet_grey.png from the existing sNN_grey.png, nothing else touched)
   silhouette_pack.py --score=answers.json --key=key.json
   silhouette_pack.py --selftest
 
@@ -122,6 +123,7 @@ def make_pack(sheet, out, seed, facing, columns, skip, flat=SHADOWLESS):
         flats.append(flat)
     (out / "key.json").write_text(json.dumps(key, indent=1))
     judge_sheet(flats, out / "judge_sheet.png")
+    grey_sheet(out)
     print("wrote %d kinds to %s (seed %d, %s)" % (len(key), out, seed, facing))
 
 
@@ -138,6 +140,16 @@ def judge_sheet(flats, path, per_row=4, scale=3, pad=6, head=14):
         d.text((ox + 4, oy + 2), str(i + 1), fill=0)
         d.rectangle((ox, oy, ox + cw - 1, oy + ch - 1), outline=200)
     sheet.save(path)
+
+
+def grey_sheet(pack):
+    """judge_sheet_grey.png: the same grid, numbering and upscale from the existing sNN_grey.png."""
+    pack = Path(pack)
+    names = sorted(p for p in pack.glob("s[0-9][0-9]_grey.png"))
+    if not names:
+        sys.exit("no sNN_grey.png in %s" % pack)
+    judge_sheet([np.array(Image.open(p).convert("L")) for p in names], pack / "judge_sheet_grey.png")
+    return pack / "judge_sheet_grey.png"
 
 
 def score(answers_path, key_path):
@@ -181,6 +193,9 @@ def selftest():
             assert f.shape[0] == h, (k, f.shape)
             assert (f[-22:-11, 5:12] == 0).all(), "enclosed grey plate must stay figure"
             assert len(components(f == 0)) == 2, "body + detached part only (no caption, no shadow)"
+        with Image.open(p / "out" / "judge_sheet.png") as a, Image.open(grey_sheet(p / "out")) as b:
+            same = a.size == b.size
+        assert same, "grey sheet must share the flat sheet's grid"
         good = {k["img"]: k["kind"] for k in key}
         json.dump(good, open(p / "a.json", "w"))
         assert score(p / "a.json", p / "out" / "key.json") == 0
@@ -194,6 +209,9 @@ def main(argv):
     a = dict(x.lstrip("-").split("=", 1) if "=" in x else (x.lstrip("-"), "1") for x in argv)
     if "selftest" in a:
         return selftest()
+    if "grey-sheet" in a:
+        print(grey_sheet(a["grey-sheet"]))
+        return 0
     if "score" in a:
         return score(a["score"], a["key"])
     cols = a["columns"].split(",") if "columns" in a else COLUMNS
