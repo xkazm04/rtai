@@ -94,3 +94,24 @@ The damage ceiling passed. Damage fell 26.6% from the paired baseline. Cover rem
 ### Mutation
 
 At `de31314bb`, the two signature test files killed **11 / (11 + 4) = 73.3%** of the valid, completed mutations. The runner sampled 15 of 137 changes in `foe_sig_peek.gd` using an isolated snapshot under the lane’s build directory. Invalid runs: 0. Timeouts: 0. [Per-mutant results](on3b/mutation.json)
+
+## Owner-call take (b56)
+
+Question: patrol cops, hide or press? Variant at HEAD (`00389ce75`): the patrol_cop row's signature is `kind: peek`, `hide_s` 0.6, `peek_out_m` 0, so the right arm hides each shooter (step back out of sight, come out to fire), while the left arm (shipped default) keeps the base close-and-fire plan.
+
+Window: seed 3, wave 1 (the brief's fallback; I did not count cops per seed). Command, flags sides run at the HEAD sha at launch:
+`node tools/gauntlet/play_takes.mjs --seed=3 --wave=1 --seconds=20 --ppm=32 --follow=patrol_cop --left=flags:--foe-sig=robot_thug+riot_cop+swat+robot_gunner+contractor+shield_robot --right=flags:--foe-sig=robot_thug+riot_cop+swat+robot_gunner+contractor+shield_robot+patrol_cop --name=patrol_call --out=C:/Users/kazda/kiro/gtai-masters/n33/foes`
+Spawn ticks (`evidence/n31/foes/takes/patrol_call.json`): wave 1 spawns at tick 238 on both sides, takes start at tick 178. ffprobe `patrol_call_side.mp4`: 1920x1080, 60 fps, 20.000 s, 1200 frames. Tool figures, mean foes alive / that fired per second: press 6.3 / 0.8, hide 5.8 / 0.1.
+
+Frames (`call_frames.jpg`, road band at full size; rows 2, 5, 8, 11, 14, 17 s). The tool draws no marker on the followed cop, so I could not single one out; the table says what the patrol cops in view do. No frame had the cops out of frame on either side.
+
+| t | press (left) | hide (right) |
+| --- | --- | --- |
+| 2 s | cops enter from the north kerb and right edge, in the open; rounds in flight toward Rivet | same: cops in the open, a cluster at the right edge; rounds in flight |
+| 5 s | one cop beside Rivet in the open, one at the right edge; no muzzle flash seen | two cops near Rivet and three at the right edge, all in the open, pistols raised; no flash seen |
+| 8 s | about 8 cops in the open around Rivet, several muzzle flashes and rounds visible | about 8 cops in the open, pistols raised, no muzzle flash or round visible |
+| 11 s | two cops near Rivet in the open, bodies on the road | two cops near Rivet in the open, bodies on the road |
+| 14 s | one cop beside Rivet in the open, aiming | one cop at Rivet in the open |
+| 17 s | wave cleared, upgrade cards shown | one cop still beside Rivet, bodies around; wave not cleared |
+
+I saw no cop standing at a box or wall on either side at any of the six times. What a player sees differently: the press side shoots in volleys and the wave is cleared by 17 s, while the hide side shows the same cops standing in the open with raised pistols and almost no fire (0.1 versus 0.8 shooters a second), and the wave is still running at 17 s.
