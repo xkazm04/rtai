@@ -98,3 +98,22 @@ None of the ten none-arm runs had a wave with at least three riot cops and at mo
 At 1.5 s both pairs are spread across the road, at 3 s the right-hand shields have drawn into a short diagonal beside the cracked pavement, and at 4.5 s both are still upright while the two more widely spaced cops on the left are down.
 
 The take uses the project from `a4b4c3ed3`. All three masters passed ffprobe at 1920 × 1080, 60 fps, 20.00 s and 1,200 frames. The side-by-side master is `C:/Users/kazda/kiro/gtai-masters/n33/foes/round2/sig_wall_riot_side.mp4`. Its entry in the foes frame index sits alongside the round 1 take.
+
+## Final-default retake (b48)
+
+The first seed 9, wave 3 clip was lost in a frames.json prune. It was re-filmed with:
+
+`node tools/gauntlet/play_takes.mjs --seed=9 --wave=3 --seconds=20 --ppm=32 --follow=riot_cop --left=rev:e4927ff3c --right=rev:677458adb --name=sig_wall_riot --out=C:/Users/kazda/kiro/gtai-masters/n33/foes`
+
+Left is `e4927ff3c` (label e4927ff3c), right is `677458adb` (label HEAD). Wave 3 spawns at tick 2822 on both sides (take starts at tick 2762, 1,200 frames each; summary in `evidence/n31/foes/takes/sig_wall_riot.json`). ffprobe of `sig_wall_riot_side.mp4`: 1920x1080, 60/1 fps, 20.000000 s, 1,200 frames. Frames are in `retake_frames.jpg` (columns 2 s, 5 s, 8 s, 11 s, 14 s, 17 s, each a left and right pair, at about half size, so counts are approximate).
+
+| Time | Left (e4927ff3c) | Right (HEAD) |
+|---|---|---|
+| 2 s | Loose cluster of riot cops right of the crossing, a few more scattered below it. No rank. | Tighter cluster near the manhole, upper middle. No rank across the street. |
+| 5 s | A small group near the top of the road and a few at the right. Loose. | A tight group beside the player's character. No rank. |
+| 8 s | Mostly fallen figures and blood at the centre. Few cops upright. | A small group by the player's character, with a few farther away. |
+| 11 s | Crater at the crossing, two or three cops by it, the rest scattered. | Crater, with a cluster of blue figures just upper right of it. |
+| 14 s | A cluster around the player's character in melee. | A cluster at the crossing around the player's character. |
+| 17 s | Upgrade screen ("Wave 3 cleared"): the wave is over. | Still fighting, a cluster around the player's character at the crossing. |
+
+Not seen at any of the six sampled times on either side: a rank spanning the street. The right side clears later than the left (upgrade screen on the left at 17 s, none on the right).
