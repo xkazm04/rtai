@@ -266,12 +266,18 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
   the body's outline), the riot cop 1 of 3 (the shield merges into the body), and the gunner, shield robot and war machine
   swap among themselves (`evidence/n33/foes/item4/base3/score_3judges.md`). Two earlier packs carried artefacts (the
   robots' contact shadows, then the war machine's rings), and pack tooling cost about 35 minutes.
+## What blocked or slowed you (minutes)
+
 - **Pre-commit hook on a loaded machine: ~145.** The b1 commit was killed at 20 min with a stale index lock. a2's 70-minute
   call landed nothing because of a timing flake in `tools/merge/morning_run.break.test.mjs:134`.
 - **Briefs: ~60.** My allowlists missed callers (b7) and missed film framing (b20a, 31 min).
 - **Gauntlet waves are mixed crowds: ~50.** The rule "film a wave where one kind is the majority" cannot be met, so two
   takes did not show their kind.
 - **Side worktree: ~12.** Astra's working directory is fixed, so one call was abandoned.
+- **frames.json prunes deleted cited clips: ~25.** Two riot wall clips were deleted by a row prune and re-filmed (b48,
+  b49). Rule since 06:07: a prune drops rows, never files.
+- **A take tool that could not run at the base rev: ~10.** b42 bounced because `rev_tree` did not copy two probe deps
+  into the base tree (fixed in `3f520316f`).
 
 ## Calls for the owner
 
@@ -285,7 +291,11 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
   form tried. Corner peek: cover 4.7 %, 0.18 shots/s, bot damage 56.2 (paired -5.5, sd 27.9). Hold at cover: 7.1 %, 0.11
   shots/s, 45.3 (paired -16.4, sd 18.1). Base: 1.3 %, 0.38 shots/s, 61.7. My pick: patrol cops keep pressing and firing
   (base), because the owner said the AI waits to shoot too much. A hiding cop is one flag away (`--foe-sig=patrol_cop`).
-  No clip: neither arm reached the 12 % cover needed for a take to show anything.
+  Clip: `gtai-masters/n33/foes/patrol_call_side.mp4` (`737b92541`, `evidence/n33/foes/item1/sig_peek/sig_peek.md`
+  "Owner-call take (b56)"; seed 3 wave 1, 20 s 1080p60, left press | right hide). Left, the cops fire in volleys
+  (0.8 foes firing a second) and the wave is cleared by 17 s; right, the same cops stand in the open with pistols up and
+  hardly fire (0.1 a second), and at 17 s one is still on Rivet. Neither side puts a cop behind a box: the hide variant
+  costs shots without showing a hiding cop. I looked at `call_frames.jpg`: that is what it shows.
 - **Robot gunner damage.** Under the plant signature a gunner deals 4.68 damage a minute instead of 8.72 (-46 %), because
   its long stream can be outrun sideways; the bot's total damage does not change within noise (+4.3 HP, sd 57). My pick:
   ship it (it reads and it fires twice as often). If gunners should hurt as much as before, it is one value (the burst
@@ -358,7 +368,7 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
    tick (a gun reloads while its holder moves), measured against the same bars, together with the ranged retreat at
    1.5 s (`--foe-ranged-panic=0.5`).
 
-## Builder ledger (so far)
+## Builder ledger
 
 | call | min | verdict |
 |---|---|---|
@@ -452,7 +462,8 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
 | b52-ring-width (sonnet) | 17 | accepted |
 | b53, b55 decisions lines (sonnet) | 1 / 1 | accepted |
 | b51-shooter-idle (Astra) | 65 | accepted (cause found; lever missed its idle bar, left off) |
-| b54-idle-take-flip (Astra) | ~30 | accepted (take + recovery cause; no flip, bar missed) |
+| b54-idle-take-flip (Astra) | 25 | accepted (take + recovery cause; no flip, bar missed) |
+| b56-patrol-call-take (sonnet) | 18 | accepted (the patrol call's clip) |
 
 What I would brief differently: name every caller of a changed signature; say that the subject stays in frame and check
 the first and last frame before any number; pick the take window from the track before filming; do not count on
