@@ -115,8 +115,6 @@ func _capture_wave() -> bool:
 		_arena.squad_ai.mind_for(foe)
 		if not await _portrait(foe, String(id)):
 			return false
-		if id == &"patrol_cop":
-			await _far_patrol(foe)
 	return true
 
 
@@ -132,36 +130,14 @@ func _capture_prologue() -> bool:
 			_view = child
 	if not _studio():
 		return false
-	await _far_patrol(_game.encounter.patrol.dale)
 	var warden: Fighter
 	for officer: ProloguePatrol.Officer in _game.encounter.patrol.officers:
-		if officer.body.archetype == &"appliance_warden":
-			warden = officer.body
-			break
+		warden = officer.body if officer.body.archetype == &"appliance_warden" else warden
 	if warden == null or not await _portrait(warden, "appliance_warden"):
 		return false
 	var formation: PrologueFormation = _game.encounter.battle.formation
 	formation.enter(_arena)
 	return await _portrait(formation.boss, "sergeant_mulroney")
-
-
-func _far_patrol(foe: Fighter) -> void:
-	for other: Fighter in _arena.hostiles:
-		other.pos = PARK
-	_arena.rivet.pos = MARK
-	foe.pos = MARK + Vector2.RIGHT * 26
-	for t: int in 8:
-		_clock.complete_tick()
-		await get_tree().process_frame
-	var full: bool = false
-	var far: bool = false
-	for node: Node in _scene.find_children("*", "", true, false):
-		if node is ArenaRigs:
-			full = (node as ArenaRigs).rigs.rig_for(foe.id) != null
-		if node is ArenaWaveCards:
-			var card: Sprite2D = (node as ArenaWaveCards).card_for(foe.id)
-			far = far or (card != null and card.is_visible_in_tree())
-	Log.info("cast", "26 m patrol id %d: full rig %s, far card %s" % [foe.id, full, far])
 
 
 func _portrait(subject: Fighter, id: String) -> bool:
@@ -187,12 +163,30 @@ func _portrait(subject: Fighter, id: String) -> bool:
 		_shadow.show()
 		if not _board.add_portrait(id, i, photo, body, Vector2i(960, 540) - crop.position):
 			return false
+	Log.info("cast", "%s drawn by view %s" % [id, _view_of(subject)])
 	if OS.get_environment("GTAI_CAST_STRIDE") == "1" and id not in ["Rivet", "sentry_turret"]:
 		for child: Node in _scene.get_children():
 			if child is ArenaRigs:
 				await CastStride.new().measure(subject, child as ArenaRigs, _clock, id)
 	subject.pos = PARK
 	return true
+
+
+func _view_of(foe: Fighter) -> String:
+	var views: Array[String] = []
+	for node: Node in _scene.find_children("*", "", true, false):
+		if node is ArenaRigs and (node as ArenaRigs).rigs.rig_for(foe.id) != null:
+			views.append("rig")
+		if node is ArenaRobotRigs:
+			var robot: CutRig = (node as ArenaRobotRigs).rig_for(foe.id)
+			if robot != null:
+				views.append("robot rig" if robot.visible else "robot card over hidden rig")
+		var card: Sprite2D = (
+			(node as ArenaWaveCards).card_for(foe.id) if node is ArenaWaveCards else null
+		)
+		if card != null and card.is_visible_in_tree():
+			views.append("card")
+	return "+".join(PackedStringArray(views)) if views else "none"
 
 
 func _fail(message: String) -> void:
