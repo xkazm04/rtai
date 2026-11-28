@@ -24,6 +24,22 @@ func _rig(ph: Vector3, clip: int) -> CutRig:
 	return rig
 
 
+func test_last_cut_tick_rounds_fractional_and_exact_recovery_endpoints() -> void:
+	# The baton's 14 recovery ticks contribute 1.68 ticks after wind-up and active.
+	assert_eq(RivetWindup.last_cut_tick(_rig(SWINGS[&"electro_baton"], 0)), 10)
+	# With 25 recovery ticks the window ends exactly at tick 10, so the last cut is 11.
+	assert_eq(RivetWindup.last_cut_tick(_rig(Vector3(4, 3, 25), 0)), 11)
+
+
+func test_baton_returns_to_guard_at_the_half_tick_before_tick_seventeen() -> void:
+	var rig: CutRig = _rig(SWINGS[&"electro_baton"], 16)
+	assert_false(RivetWindup.past_follow(rig))
+	rig.clips.strike_t = 16.5 * DT
+	assert_true(RivetWindup.past_follow(rig))
+	rig.clips.strike_t = 17 * DT
+	assert_true(RivetWindup.past_follow(rig))
+
+
 func test_every_blade_is_back_in_guard_by_its_last_cut_plus_seven() -> void:
 	for weapon: StringName in SWINGS:
 		var ph: Vector3 = SWINGS[weapon]
