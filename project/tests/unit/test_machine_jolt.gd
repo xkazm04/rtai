@@ -2,13 +2,17 @@ extends GutTest
 
 const PPM: float = 32.0
 
+var _original_view: String
+
 
 func before_each() -> void:
+	_original_view = ViewMode.shared().id
 	ViewMode.select("combo")
 
 
 func after_each() -> void:
 	MachineJolt.forced = -1
+	ViewMode.select(_original_view)
 
 
 func _machine(alive: bool = true) -> Fighter:
@@ -62,30 +66,51 @@ func test_class_scales_the_numbers() -> void:
 	assert_gt(b, a)
 
 
-## Per-hit hp lost on a robot (table damage / 100; melee rows as listed) and the class it lands in.
-func test_each_weapon_lands_in_its_class() -> void:
-	var rows: Dictionary[String, Array] = {
-		"pistol": [1.0, &"light"],
-		"machine_pistol": [0.5, &"light"],
-		"gatling": [0.5, &"light"],
-		"claw_jab": [1.0, &"light"],
-		"claw_finisher": [2.0, &"heavy"],
-		"chainsaw_tick": [0.34, &"light"],
-		"chainsaw_rip": [2.0, &"heavy"],
-		"katana_cut": [1.5, &"heavy"],
-		"katana_finisher": [3.0, &"blast"],
-		"plasma_rifle": [1.5, &"heavy"],
-		"shotgun_group": [2.4, &"heavy"],
-		"hand_cannon": [4.0, &"blast"],
-		"plasma_sword": [3.0, &"blast"],
-		"rocket": [3.0, &"blast"],
-		"mini_nuke": [20.0, &"blast"],
+func test_weapons_select_the_jolt_even_when_their_hp_overlaps() -> void:
+	var classes: Dictionary[StringName, StringName] = {
+		&"pistol": &"light",
+		&"machine_pistol": &"light",
+		&"gatling": &"light",
+		&"plasma_rifle": &"light",
+		&"gloria": &"light",
+		&"homing_shard": &"light",
+		&"claw": &"light",
+		&"chainsaw": &"heavy",
+		&"katana": &"heavy",
+		&"plasma_sword": &"heavy",
+		&"shotgun": &"heavy",
+		&"hand_cannon": &"heavy",
+		&"rocket_launcher": &"blast",
+		&"mini_nuke": &"blast",
 	}
-	for id: String in rows:
-		var row: Array = rows[id]
-		var hp: float = row[0]
-		var want: StringName = row[1]
-		assert_eq(MachineJolt.class_of(hp), want, id)
+	for weapon: StringName in classes:
+		for hp: float in [0.34, 1.5, 3.0, 4.0]:
+			assert_eq(MachineJolt.class_of(hp, weapon), classes[weapon], weapon)
+	assert_eq(MachineJolt.class_of(2.0, &"unknown"), MachineJolt.HEAVY)
+
+
+func test_card_reads_only_its_own_wound_and_falls_back_on_an_unreported_hit() -> void:
+	MachineJolt.forced = 1
+	var host: ArenaRobotRigs = add_child_autofree(ArenaRobotRigs.new())
+	host.arena = CombatArena.new(
+		CombatTuning.shipped(), Events, RngRegistry.new(5).stream(&"combat")
+	)
+	var card: CastFarCard = CastFarCard.new()
+	host.add_child(card)
+	var h: Fighter = _machine()
+	var pose: CastCardPose = _pose()
+	card.draw_pose(pose, h, false, 9)
+	host.arena.tick = 10
+	host.arena.hit_dir = Vector2.RIGHT
+	host.arena.damage(h, 0.34, host.arena.rivet.id, &"chainsaw")
+	host.arena.damage(_machine(), 3.0, host.arena.rivet.id, &"rocket_launcher")
+	card.draw_pose(pose, h, false, 11)
+	card.settle_jolt()
+	assert_almost_eq(card.rotation, deg_to_rad(14.0), 0.0001)
+	h.take(0.34, 12, Vector2.RIGHT)
+	card.draw_pose(pose, h, false, 13)
+	card.settle_jolt()
+	assert_almost_eq(card.rotation, deg_to_rad(9.0), 0.0001)
 
 
 func test_class_boundaries_are_inclusive() -> void:

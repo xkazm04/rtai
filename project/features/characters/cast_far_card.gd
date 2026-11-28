@@ -4,12 +4,28 @@ extends Sprite2D
 
 var _contact: StreetCopWalk.Contact
 var _base_scale: Vector2
+var _fighter: Fighter
+var _source_weapon: StringName
+var _source_tick: int = -1
 var _hp_seen: float = -1.0
 var _hurt_seen: int = -1000000
 var _blow_class: StringName = MachineJolt.LIGHT
 var _jolt_age: int = -1
 var _jolt_blow: Vector2 = Vector2.ZERO
 var _jolt_at: Vector2 = Vector2.ZERO
+
+
+func _ready() -> void:
+	var robots: ArenaRobotRigs = get_parent() as ArenaRobotRigs
+	if MachineJolt.on() and robots != null and robots.arena != null:
+		@warning_ignore("return_value_discarded")
+		robots.arena.wounded.connect(_read_weapon)
+
+
+func _read_weapon(victim: Fighter, weapon: StringName) -> void:
+	if victim == _fighter:
+		_source_weapon = weapon
+		_source_tick = (get_parent() as ArenaRobotRigs).arena.tick
 
 
 ## The hit flash of the rig it stands in for (rig.is_tinted()): tint material while lit, raw after.
@@ -65,10 +81,12 @@ func draw_pose(pose: CastCardPose, h: Fighter, moving: bool, tick: int) -> void:
 
 ## The ticks since this machine's latest blow, and its class once per new blow (-1 = none).
 func _watch_blow(h: Fighter, tick: int) -> int:
+	_fighter = h
 	if h.hurt_tick != _hurt_seen:
 		_hurt_seen = h.hurt_tick
 		_blow_class = MachineJolt.class_of(
-			maxf(_hp_seen - h.hp, 0.0) if _hp_seen >= 0.0 else h.max_hp - h.hp
+			maxf(_hp_seen - h.hp, 0.0) if _hp_seen >= 0.0 else h.max_hp - h.hp,
+			_source_weapon if _source_tick == h.hurt_tick else &""
 		)
 	_hp_seen = h.hp
 	return tick - h.hurt_tick

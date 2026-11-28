@@ -11,15 +11,13 @@ const HEAVY: StringName = &"heavy"
 const BLAST: StringName = &"blast"
 const TILT_DEG: Dictionary[StringName, float] = {LIGHT: 9.0, HEAVY: 14.0, BLAST: 18.0}
 const PUSH_M: Dictionary[StringName, float] = {LIGHT: 0.08, HEAVY: 0.14, BLAST: 0.20}
-## The blow's class from the hp it took in one hit (the card sees no weapon). Fighter hp is in
-## nail hits (a pistol round is 1.0, weapons.json damage / 100): below 1.5 light (pistol, machine
-## pistol, gatling, claw jab), from 1.5 heavy (katana, plasma rifle, chainsaw rip, hand cannon),
-## from 3.0 blast (rocket, nuke, plasma sword and a katana finisher read as blast too).
+## Unknown weapon or damage without a wound event: hp is measured in nail hits.
 const HEAVY_FROM_HP: float = 1.5
 const BLAST_FROM_HP: float = 3.0
 
 ## Tests: 1 forces on, 0 forces off, -1 reads the launch flag.
 static var forced: int = -1
+static var _weapons: WeaponTable
 
 
 static func on() -> bool:
@@ -28,7 +26,22 @@ static func on() -> bool:
 	return LaunchArgs.has(FLAG)
 
 
-static func class_of(hp_lost: float) -> StringName:
+static func class_of(hp_lost: float, weapon: StringName = &"") -> StringName:
+	match weapon:
+		&"claw":
+			return LIGHT
+		&"chainsaw", &"katana", &"plasma_sword", &"shotgun":
+			return HEAVY
+	if weapon != &"":
+		if _weapons == null:
+			_weapons = WeaponTable.shipped()
+		var spec: WeaponSpec = _weapons.weapons.get(weapon)
+		if spec != null:
+			match spec.hit_class:
+				LIGHT, &"medium":
+					return LIGHT
+				HEAVY, BLAST:
+					return spec.hit_class
 	if hp_lost >= BLAST_FROM_HP:
 		return BLAST
 	return HEAVY if hp_lost >= HEAVY_FROM_HP else LIGHT
