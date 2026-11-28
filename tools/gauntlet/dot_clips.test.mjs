@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { decodePng } from '../film/png.mjs';
-import { contactSheet, encodePng, isPartner, pickWindows, positionAt, renderWindow, scoreAnswers, widenStart } from './dot_clips.mjs';
+import { contactSheet, encodePng, isPartner, pickWindows, positionAt, renderWindow, scoreAnswers, widenWindow } from './dot_clips.mjs';
 
 const samples = (fn, length = 40) => Array.from({ length }, (_, i) => [6 * i, ...fn(i)]);
 const actor = (uid, kind, extra = {}) => ({
@@ -139,12 +139,13 @@ test('an 8 s window is centred on the 4 s one, falls back at the edges, and shee
   const foe = actor(1, 'cop', { s: samples(() => [0, 0, 'hold', 0], 100) });
   const recording = track(1, [foe]);
   recording.rivet = samples(() => [0, 0], 100);
-  assert.equal(widenStart(recording, foe, 120, 480), 0);
-  assert.equal(widenStart(recording, foe, 200, 480), 80);
-  assert.equal(widenStart(recording, foe, 200, 240), 200);
-  assert.equal(widenStart(recording, foe, 40, 480), 40);
-  assert.equal(widenStart(recording, foe, 480, 480), 480);
-  assert.equal(widenStart(recording, { ...foe, death: 300 }, 100, 480), 100);
+  const win = (f, t0, ticks = 480) => Object.values(widenWindow(recording, f, t0, ticks));
+  assert.deepEqual(win(foe, 200), [80, 480]);
+  assert.deepEqual(win(foe, 200, 240), [200, 240]);
+  assert.deepEqual(win(foe, 40), [0, 480]); // slides in from the start of the recording
+  assert.deepEqual(win(foe, 480), [120, 480]); // and back from its end (600)
+  assert.deepEqual(win({ ...foe, death: 300 }, 40), [0, 300]); // short life: the whole of it
+  assert.deepEqual(win({ ...foe, spawn: 7 }, 40), [7, 480]);
   const frames = renderWindow(recording, foe, 0, { ticks: 480 });
   assert.equal(frames.length, 80);
   const sheet = decodePng(contactSheet(frames));

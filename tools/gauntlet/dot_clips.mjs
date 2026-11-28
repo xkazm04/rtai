@@ -157,12 +157,17 @@ function background(props, project) {
   return frame;
 }
 
-/** Start tick of a longer window centred on the original one; falls back to t0 where the data would run out. */
-export function widenStart(tracks, foe, t0, ticks) {
-  const start = t0 - (ticks - TICKS) / 2;
+/**
+ * A window of up to `ticks` containing the original 4 s one [t0, t0 + TICKS), centred on it where the data allows.
+ * It slides to stay inside the subject's life and both tracks, and is cut short only when they are shorter than that.
+ */
+export function widenWindow(tracks, foe, t0, ticks) {
+  if (ticks <= TICKS) return { start: t0, ticks: TICKS };
+  const first = Math.max(foe.spawn, foe.s[0][0], tracks.rivet[0][0]);
   const end = Math.min(foe.death ?? Infinity, foe.s.at(-1)[0] + tracks.step, tracks.rivet.at(-1)[0] + tracks.step);
-  const covered = start >= foe.spawn && start >= foe.s[0][0] && start >= tracks.rivet[0][0] && start + ticks <= end;
-  return ticks <= TICKS || covered ? Math.max(0, start) : t0;
+  const length = Math.min(ticks, Math.floor((end - first) / STEP) * STEP);
+  const start = Math.max(first, Math.min(t0 - (ticks - TICKS) / 2, end - length));
+  return { start, ticks: length };
 }
 
 /** A same-kind enemy alive and within PARTNER_M metres of the subject at this tick. */
@@ -301,8 +306,8 @@ function writeClips(windows, out, kinds, { ticks = TICKS, partners = false } = {
   if (!ffmpeg) console.error('ffmpeg missing; writing PNG sheets only.');
   for (const [i, { tracks, foe, t0 }] of windows.entries()) {
     const clip = `clip_${String(i + 1).padStart(2, '0')}`;
-    const start = widenStart(tracks, foe, t0, ticks);
-    const frames = renderWindow(tracks, foe, start, { ticks, partners });
+    const { start, ticks: length } = widenWindow(tracks, foe, t0, ticks);
+    const frames = renderWindow(tracks, foe, start, { ticks: length, partners });
     const links = [`[contact sheet](${clip}.png)`];
     if (ffmpeg) {
       const result = spawnSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'rawvideo',
