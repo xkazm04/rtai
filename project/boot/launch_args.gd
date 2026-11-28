@@ -75,7 +75,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--melee-dir",
 	# n31 melee 02: hit on every drawn cutting tick, blade sector; default on, =off is the before
 	"--melee-sweep",
-	"--claw-graze",  # n33 fight 04g-b: react where the painted pincer extends beyond damage reach
+	"--claw-graze",  # n33 fight 04g-b/e: the claw graze; on by default, =off
 	"--plasma-wide",  # n32 melee 02b: the plasma sword draws and hits its full swing arc
 	# n7-melee: --kerf-glide=off snaps the camera with each Kerf blink (the before)
 	"--kerf-glide",

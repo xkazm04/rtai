@@ -58,7 +58,9 @@ func test_flags_round_trip_sorted_with_bare_switches_and_last_value() -> void:
 			"--look=ink"
 		]
 	)
-	var expected: Array[String] = ["--foe-fire=calm", "--foe-shooters=0.5:2", "--plasma-wide"]
+	var expected: Array[String] = [
+		"--claw-graze", "--foe-fire=calm", "--foe-shooters=0.5:2", "--plasma-wide"
+	]
 	var flags: Array = tape.to_dict().get("flags", [])
 	assert_eq(flags, expected)
 	LaunchArgs.parse(["--bot=novice"])
@@ -116,7 +118,9 @@ func test_playback_restores_defaults_and_quest_settings_before_world_setup() -> 
 
 
 func test_absent_flags_keep_launch_options_and_existing_statics() -> void:
-	var tape: ReplayLog = _record(["--seed=123", "--look=ink", "--wound-hold=off"])
+	var tape: ReplayLog = _record(
+		["--seed=123", "--look=ink", "--wound-hold=off", "--claw-graze=off"]
+	)
 	assert_false(tape.to_dict().has("flags"))
 	assert_eq(tape.save(_path), OK)
 	LaunchArgs.parse(["--melee-sweep=off", "--foe-fire=hot"])
@@ -151,3 +155,30 @@ func test_tape_cannot_override_tooling_or_controls_through_flags() -> void:
 		assert_false(LaunchArgs.has("--record"))
 		assert_eq(ControlsMode.id(), &"wheel")
 		assert_false(MeleeHit.plasma_wide)
+
+
+func _graze_after(header: Dictionary) -> bool:
+	LaunchArgs.parse([])
+	assert_true(ReplayFlags.restore(header, PackedStringArray()))
+	return ClawGraze.enabled()
+
+
+func test_a_tape_from_before_the_flip_replays_with_the_graze_off() -> void:
+	assert_false(_graze_after({}), "no flags field")
+	assert_false(_graze_after({"flags": []}), "empty flags")
+	assert_false(_graze_after({"flags": ["--plasma-wide", "--foe-fire=calm"]}), "other flags only")
+	assert_true(LaunchArgs.has("--plasma-wide"), "other switches still restored as recorded")
+	assert_eq(LaunchArgs.value("--foe-fire"), "calm")
+
+
+func test_a_tape_from_after_the_flip_replays_as_recorded() -> void:
+	assert_true(_graze_after({"flags": ["--claw-graze", "--plasma-wide"]}))
+	assert_true(_graze_after({"flags": ["--claw-graze"]}))
+	assert_false(_graze_after({"flags": ["--claw-graze=off"]}))
+
+
+func test_a_fresh_launch_records_the_graze_and_off_records_nothing() -> void:
+	LaunchArgs.parse([])
+	assert_eq(ReplayLog.launch_flags(), ["--claw-graze"])
+	LaunchArgs.parse(["--claw-graze=off"])
+	assert_eq(ReplayLog.launch_flags(), [])

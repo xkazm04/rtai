@@ -53,8 +53,10 @@ func _init(p_master_seed: int = 0, p_build: String = build_id()) -> void:
 static func launch_flags() -> Array[String]:
 	var flags: Array[String] = []
 	for flag: String in SIM_FLAGS:
-		if LaunchArgs.has(flag):
-			var value: String = LaunchArgs.value(flag)
+		var value: String = LaunchArgs.value(flag)
+		if flag == "--claw-graze":  # 04g-e: on unless =off; a tape names it when on
+			flags.append_array([] if value == "off" else [flag])
+		elif LaunchArgs.has(flag):
 			flags.append(flag if value.is_empty() else flag + "=" + value)
 	flags.sort()
 	return flags

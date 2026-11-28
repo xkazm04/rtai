@@ -142,14 +142,23 @@ func test_on_first_cut_the_body_radius_widens_the_sector() -> void:
 	assert_eq(outside.hp, outside.max_hp)
 
 
-func test_graze_only_during_a_claw_cut_and_off_by_default() -> void:
+func test_on_by_default_and_off_with_the_flag() -> void:
 	var f: Fighter = _body(Vector2(2.1, 0.0))
 	LaunchArgs.parse([])
+	assert_true(ClawGraze.enabled())
 	_swing()
-	assert_eq(victims.size(), 0)
+	assert_eq(victims, [f])
+	victims.clear()
 	LaunchArgs.parse(["--claw-graze=off"])
+	assert_false(ClawGraze.enabled())
 	_swing()
 	assert_eq(victims.size(), 0)
+	var off: Array = ReplayLog.new(51).to_dict().get("flags", [])
+	assert_eq(off, [])
+
+
+func test_graze_only_during_a_claw_cut() -> void:
+	var f: Fighter = _body(Vector2(2.1, 0.0))
 	LaunchArgs.parse(["--claw-graze"])
 	var flags: Array = ReplayLog.new(51).to_dict().get("flags", [])
 	assert_eq(flags, ["--claw-graze"])

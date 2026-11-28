@@ -25,7 +25,11 @@ static func restore(header: Dictionary, controls: PackedStringArray) -> bool:
 			return false
 	if has_flags and flags != PackedStringArray(ReplayLog.launch_flags()):
 		Log.info("replay", "recorded flags win: %s" % str(flags))
-	LaunchArgs.parse(_cli(not has_flags) + controls + flags)
+	# A tape recorded before the 04g-e flip names no graze: it replays with the graze off.
+	var graze: PackedStringArray = PackedStringArray(
+		[] if flags.has("--claw-graze") else ["--claw-graze=off"]
+	)
+	LaunchArgs.parse(_cli(not has_flags) + controls + flags + graze)
 	if has_flags:
 		_apply_statics(flags)
 	return true

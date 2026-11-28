@@ -75,7 +75,7 @@ func test_saved_player_controls_override_the_playback_launch_options() -> void:
 
 func test_replay_without_controls_metadata_uses_legacy() -> void:
 	var path: String = TestTmp.dir("controls_replay").path_join("old.json")
-	LaunchArgs.parse([])
+	LaunchArgs.parse(["--claw-graze=off"])
 	assert_eq(ReplayLog.new(7).save(path), OK)
 	LaunchArgs.parse(["--controls=wheel", "--wheel-start=drawn", "--foe-fire=hot"])
 	var loaded: ReplayLog = ControlsReplay.load_for_playback(path)

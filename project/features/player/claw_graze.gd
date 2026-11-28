@@ -14,7 +14,7 @@ var _seen: Dictionary[int, bool] = {}
 
 
 static func enabled() -> bool:
-	return LaunchArgs.has("--claw-graze") and LaunchArgs.value("--claw-graze") != "off"
+	return not (LaunchArgs.has("--claw-graze") and LaunchArgs.value("--claw-graze") == "off")
 
 
 static func of(arena: CombatArena) -> ClawGraze:

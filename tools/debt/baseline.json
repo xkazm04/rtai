@@ -289,7 +289,7 @@
         "project/dev/cast": 4195,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/fight_n33": 2396,
+        "project/dev/fight_n33": 2393,
         "project/dev/foes_n31": 1234,
         "project/dev/foes_n32": 217,
         "project/dev/frames": 1087,
@@ -328,7 +328,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 50213
+      "total": 50210
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -647,7 +647,8 @@
         "2026-11-27: --hit-shove for n33 fight (files_past_soft_cap 76 -> 76)",
         "2026-11-27: n33 fight 01d hold by death (files_past_soft_cap 76 -> 76)",
         "2026-11-27: n33 fight 05b: keep the pivot-centred plasma trail in its existing renderer and add the two-scale pixel probe and tracked gauntlet take requested for this comparison. (files_past_soft_cap 76 -> 77)",
-        "2026-11-28: --claw-graze for n33 fight (files_past_soft_cap 77 -> 78)"
+        "2026-11-28: --claw-graze for n33 fight (files_past_soft_cap 77 -> 78)",
+        "2026-11-28: 04g-e: replay_log names the claw graze (+2 lines) (files_past_soft_cap 78 -> 78)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -659,7 +660,7 @@
         "project/boot/launch_args.gd": 238,
         "project/boot/prologue/prologue_command_view.gd": 255,
         "project/boot/quest1_game.gd": 273,
-        "project/core/replay/replay_log.gd": 201,
+        "project/core/replay/replay_log.gd": 203,
         "project/dev/arena/arena_game.gd": 299,
         "project/dev/audio/audio_riot.gd": 201,
         "project/dev/bench/fight_frames.gd": 246,
@@ -711,7 +712,7 @@
         "project/features/fx/combat_blood.gd": 297,
         "project/features/fx/corpse_stains.gd": 245,
         "project/features/fx/noir/blood_fx.gd": 269,
-        "project/features/player/melee_smear_view.gd": 237,
+        "project/features/player/melee_smear_view.gd": 227,
         "project/features/player/player_melee.gd": 209,
         "project/features/player/rivet_held_view.gd": 282,
         "project/features/quest/quest_objective.gd": 206,
