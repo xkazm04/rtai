@@ -647,7 +647,8 @@
         "2026-11-27: --hit-shove for n33 fight (files_past_soft_cap 76 -> 76)",
         "2026-11-27: n33 fight 01d hold by death (files_past_soft_cap 76 -> 76)",
         "2026-11-27: n33 fight 05b: keep the pivot-centred plasma trail in its existing renderer and add the two-scale pixel probe and tracked gauntlet take requested for this comparison. (files_past_soft_cap 76 -> 77)",
-        "2026-11-28: --claw-graze for n33 fight (files_past_soft_cap 77 -> 78)"
+        "2026-11-28: --claw-graze for n33 fight (files_past_soft_cap 77 -> 78)",
+        "2026-11-28: --machine-jolt for n33 fight (files_past_soft_cap 78 -> 78)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -656,7 +657,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 238,
+        "project/boot/launch_args.gd": 239,
         "project/boot/prologue/prologue_command_view.gd": 255,
         "project/boot/quest1_game.gd": 273,
         "project/core/replay/replay_log.gd": 201,

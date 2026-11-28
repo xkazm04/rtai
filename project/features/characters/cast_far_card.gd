@@ -4,6 +4,12 @@ extends Sprite2D
 
 var _contact: StreetCopWalk.Contact
 var _base_scale: Vector2
+var _hp_seen: float = -1.0
+var _hurt_seen: int = -1000000
+var _blow_class: StringName = MachineJolt.LIGHT
+var _jolt_age: int = -1
+var _jolt_blow: Vector2 = Vector2.ZERO
+var _jolt_at: Vector2 = Vector2.ZERO
 
 
 ## The hit flash of the rig it stands in for (rig.is_tinted()): tint material while lit, raw after.
@@ -25,6 +31,7 @@ func draw_pose(pose: CastCardPose, h: Fighter, moving: bool, tick: int) -> void:
 	var angle: float = h.facing.angle()
 	var since_hit: float = (tick - h.hurt_tick) * SimClock.TICK_DT
 	var blow: Vector2 = h.hurt_dir if h.hurt_dir != Vector2.ZERO else -h.facing
+	var jolt: bool = h.machine and h.alive() and MachineJolt.on()
 	if not h.alive():
 		var progress: float = clampf(since_hit / pose.death_length, 0.0, 1.0)
 		if progress < StreetWalkerFall.FALL_AT[1] and pose.opens_on_hit:
@@ -35,7 +42,7 @@ func draw_pose(pose: CastCardPose, h: Fighter, moving: bool, tick: int) -> void:
 			path = pose.sheets.fall
 			row = StreetWalkerFall.fall_frame(progress)
 			angle = blow.angle()
-	elif since_hit >= 0.0 and since_hit < pose.hit_hold:
+	elif since_hit >= 0.0 and since_hit < pose.hit_hold and not jolt:
 		path = pose.sheets.hit
 		row = 0
 		angle = (-blow).angle()
@@ -50,7 +57,37 @@ func draw_pose(pose: CastCardPose, h: Fighter, moving: bool, tick: int) -> void:
 	if path.get_file() == StreetMulroneyHit.HIT and h.alive():
 		StreetMulroneyHit.anchor(self)
 	_place(h.pos * SimConst.PX_PER_M, face, moving)
+	_jolt_age = _watch_blow(h, tick) if jolt else -1
+	_jolt_blow = blow
+	_jolt_at = h.pos * SimConst.PX_PER_M
 	show()
+
+
+## The ticks since this machine's latest blow, and its class once per new blow (-1 = none).
+func _watch_blow(h: Fighter, tick: int) -> int:
+	if h.hurt_tick != _hurt_seen:
+		_hurt_seen = h.hurt_tick
+		_blow_class = MachineJolt.class_of(
+			maxf(_hp_seen - h.hp, 0.0) if _hp_seen >= 0.0 else h.max_hp - h.hp
+		)
+	_hp_seen = h.hp
+	return tick - h.hurt_tick
+
+
+## After the view's own placement (a halted card restores its planted transform in the view):
+## the jolt of the blow just drawn, applied once to the placed transform.
+func _process(_delta: float) -> void:
+	settle_jolt()
+
+
+func settle_jolt() -> void:
+	if _jolt_age < 0 or _jolt_age >= MachineJolt.TICKS:
+		_jolt_age = -1
+		return
+	transform = MachineJolt.jolted(
+		transform, _jolt_at, _blow_class, _jolt_blow, _jolt_age, SimConst.PX_PER_M
+	)
+	_jolt_age = -1
 
 
 func _place(at: Vector2, face: Vector2i, moving: bool) -> void:

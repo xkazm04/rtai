@@ -2,7 +2,7 @@ extends Node
 ## One Godot process per weapon. Dedicate a fresh gauntlet street to each strip so floor
 ## marks, shots, fighter ids, random streams and signature pieces cannot cross cells.
 
-const KNOWN_FLAGS: PackedStringArray = ["--weapon", "--kinds", "--out", "--ppm"]
+const KNOWN_FLAGS: PackedStringArray = ["--weapon", "--kinds", "--out", "--ppm", "--machine-jolt"]
 const NEEDS_WINDOW: bool = true
 var _weapon: StringName
 var _kinds: PackedStringArray

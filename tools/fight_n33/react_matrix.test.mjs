@@ -61,3 +61,8 @@ test('a wide melee pose splits a body group without resizing the frames', () => 
   const rows = kinds.map(kind => ({ kind, hit: {}, death: { tile_px: [450, 192] } }));
   assert.deepEqual(sheetGroups(kinds, groups, 64, rows), [['one', 'two', 'three'], ['four']]);
 });
+
+test('game flags pass through to the game and default to none', () => {
+  assert.deepEqual(parseArgs([], catalog).gameFlags, []);
+  assert.deepEqual(parseArgs(['--game-flags=--machine-jolt'], catalog).gameFlags, ['--machine-jolt']);
+});
