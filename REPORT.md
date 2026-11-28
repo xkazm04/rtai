@@ -169,12 +169,29 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
 - **The war machine's stomp ring reads vermilion.** `c40d3886d`; `evidence/n33/foes/item2/ring/ring.md`. Fight found the
   ring's 7 px ink under-stroke pulled it toward blood red at 32 px/m; now 5 px. Mean colour of the core at 32 px/m
   (blurred): distance to vermilion 59 -> 51, to blood red 68 -> 79. Measured on a standalone render of the real draw call;
-  an in-game still of a stomp is owed.
+  an in-game still of a stomp is owed. The ring's strokes are now a pure function pinned by a test (`b934bc164`).
+
+- **Owner films of the final default (six signatures, rocket k=0.65), base | final, real gauntlet play.**
+  `3f520316f` lets play takes run at the base rev; `43289f1ce`, `677458adb`;
+  `evidence/n33/foes/item1/final/takes.md`.
+  - `gtai-masters/n33/foes/final_shield_wave9_side.mp4` (seed 3, wave 9, 30 s): foes alive 3.6 -> 4.6 on average, shots
+    fired a second 0.23 -> 0.70. The camera follows Rivet; the shield robot cannot be picked out at 32 px/m in it (the
+    shield's own clip is `sig_screen_shield2_side.mp4` at 64 px/m).
+  - `gtai-masters/n33/foes/final_rocket_wave4_side.mp4` (seed 3, wave 4, five rocket troopers): rockets fly and burst on
+    both sides at the same rate (0.67 -> 0.70 shots a second); the change is the damage a hit costs.
+  - **What a player feels:** in a late wave three times as many shots come at him a second, from more foes standing at
+    once; a rocket wave looks the same and costs about a third less per hit.
 
 ## What does not
 
 - **The SWAT pair reads only once in four takes.** Takes 1-3 showed a clump (take 3 covered by Tonnage's stomp); take 4
-  shows a runner, not two partners named on screen.
+  shows a runner, not two partners named on screen. Round 4 (`bd38870b0`, `988f578f0`, `59d4d0b11`;
+  `evidence/n33/foes/item1/sig_pair/round4_cause.md`, `sig_pair.md` "Round 4") found the cause: a mover leg is a 3.4 m,
+  0.75 s dash that gains 7 degrees round Rivet, because its fixed street-offset goal lies on his approach line. A goal on
+  a ring 75 degrees round Rivet, checked against the street, missed every bar on 10 seeds (flank 10.2 -> 1.4 %, legs
+  started 89 -> 14): the gauntlet street is too narrow to hold a clear flank point 5-12 m from Rivet most of the time.
+  Round 3 stays the default; the ring goal is one field (`swat.signature.flank_deg`, 0 = off). This is the weakest of
+  the six signatures.
 - **The patrol cop's hide-and-peek is parked.** Four rounds: the corner peek on Rivet's side reached cover 4.7 % and the
   hold at a visible box edge 7.1 % (bar 15). Every variant cut the cop's shots from 0.38 to 0.11-0.18 a second, so a
   hiding patrol cop fires less, which is the owner's "AI is waiting to shoot too much" again
@@ -256,13 +273,13 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
 
 ## Next steps
 
-1. **Item 1 kinds:** done for six kinds (rocket k=0.65 inside the rail, shield screen in the default). The SWAT pair
-   reads in one take of four: round 4 (Astra b44, running) looks for why a leg is a 0.7 s dash and makes the flank last.
-   Owner films of the final default (a rocket wave and a shield wave, main | HEAD) next.
-2. **Item 2 tells:** an in-game 32 px/m still of a real war machine stomp ring (wave 5); the ring widths pulled into a
-   pure function so mutate can see them (0/10 now: canvas draw calls).
-3. **Item 3 walk:** done (S/N and diagonals, delivered frames <= 4 px). Two new pose survivors (roll sign l.186, landing
-   ease l.189) to pin.
+1. **Item 1 kinds:** done for six kinds (rocket k=0.65 inside the rail, shield screen in the default). The SWAT flank
+   is the weak one: round 4's ring goal found no clear flank point in the gauntlet street. A next try needs a goal that
+   uses cover boxes or side alleys as the flank point, not open street; or a wider arena to test the pair in.
+2. **Item 2 tells:** an in-game 32 px/m still of a real war machine stomp ring (wave 5). The ring's draw-call arguments
+   (start angle, segments, antialias) are only visible in pixels: a look golden would pin them.
+3. **Item 3 walk:** done (S/N and diagonals, delivered frames <= 4 px); l.186 and l.189 pinned (`e9377b030`). The
+   stance-shift block (l.181-184) still survives mutate: a test that drives a new stance through `settle`.
 4. **Item 4 silhouettes:** PASS on the grey sheet. If time is left: the flat-black weak side (SWAT's rifle outside the
    body outline, Mulroney's cap and shotgun apart from the patrol cop).
 5. **Item 5 cover and shooters:** done except the owner's calls (novice +13.7 %, quest 1 left as it is).
