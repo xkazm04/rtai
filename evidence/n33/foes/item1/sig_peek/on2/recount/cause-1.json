@@ -1,0 +1,23 @@
+{
+  "box_samples": 1853,
+  "boxes_total": 9,
+  "boxes_within_radius_mean": 3.15434430652995,
+  "exits": {
+    "ceiling": 607,
+    "driven_hiding": 73,
+    "driven_peeking": 11,
+    "driven_walking_to_site": 1605,
+    "keeps_false": 94,
+    "no_best_cover": 2489,
+    "side_beyond_attack_m": 1273,
+    "side_hide_out_of_bounds": 60,
+    "side_no_sight_line": 3145,
+    "urgent": 1711
+  },
+  "keeps_drops": 9,
+  "nearest_box_p50_m": 1.85152435302734,
+  "nearest_box_p90_m": 4.00630044937134,
+  "pit_bounds": "[P: (0.0, -5.55), S: (60.0, 11.1)]",
+  "schema": "gtai.foes-peek-cause/1",
+  "walking_dist_p50_m": 9.48340511322021
+}

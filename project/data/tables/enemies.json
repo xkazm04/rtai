@@ -26,6 +26,11 @@
       "production_weapon": "assault-rifle",
       "reaction_s": 0.45,
       "shield_front_mult": 1,
+      "signature": {
+        "hide_s": 0.6,
+        "kind": "peek",
+        "peek_out_m": 0
+      },
       "speed_mps": 3.2,
       "stagger_s": 0.45,
       "strafe_mps": 1.6,
@@ -59,6 +64,11 @@
       "production_weapon": "assault-rifle",
       "reaction_s": 0.35,
       "shield_front_mult": 0.2,
+      "signature": {
+        "kind": "wall",
+        "plate_front_mult": 1,
+        "wall_gap_m": 1.1
+      },
       "speed_mps": 2.8,
       "stagger_s": 0.3,
       "strafe_mps": 1.2,
@@ -94,6 +104,12 @@
       "production_weapon": "assault-rifle",
       "reaction_s": 0.3,
       "shield_front_mult": 1,
+      "signature": {
+        "flank_deg": 0,
+        "kind": "pair",
+        "run_k": 1.6,
+        "swap_s": 2.5
+      },
       "speed_mps": 3.4,
       "stagger_s": 0.35,
       "strafe_mps": 1.8,
@@ -127,6 +143,9 @@
       "production_weapon": "assault-rifle",
       "reaction_s": 0.6,
       "shield_front_mult": 1,
+      "signature": {
+        "kind": "charge"
+      },
       "speed_mps": 2.4,
       "stagger_s": 0,
       "strafe_mps": 0.8,
@@ -162,6 +181,16 @@
       "production_weapon": "assault-rifle",
       "reaction_s": 0.5,
       "shield_front_mult": 1,
+      "signature": {
+        "burst_damage_scale": 1.45,
+        "burst_gap_s": 0.12,
+        "burst_rounds": 5,
+        "kind": "plant",
+        "plant_s": 0.9,
+        "planted_turn_deg_s": 50,
+        "side_step_m": 2.5,
+        "side_step_mps": 2.8
+      },
       "speed_mps": 2.2,
       "stagger_s": 0.25,
       "strafe_mps": 1.4,
@@ -198,6 +227,11 @@
       "production_weapon": "assault-rifle",
       "reaction_s": 0.3,
       "shield_front_mult": 1,
+      "signature": {
+        "kind": "shift",
+        "shift_deg": 40,
+        "shift_mps": 2.4
+      },
       "speed_mps": 3,
       "stagger_s": 0.35,
       "strafe_mps": 2.4,
@@ -231,6 +265,12 @@
       "production_damage": 16,
       "reaction_s": 0.45,
       "shield_front_mult": 1,
+      "signature": {
+        "kind": "still",
+        "still_mps": 0.5,
+        "still_s": 0.4,
+        "still_tell_s": 0.35
+      },
       "speed_mps": 3.2,
       "stagger_s": 0.45,
       "strafe_mps": 1.6,
@@ -302,6 +342,11 @@
       "reaction_s": 0.6,
       "shield_arc_deg": 170,
       "shield_front_mult": 0.2,
+      "signature": {
+        "ally_m": 12,
+        "kind": "screen",
+        "screen_m": 1.5
+      },
       "speed_mps": 1.6,
       "stagger_s": 0,
       "strafe_mps": 0.8,
@@ -460,9 +505,11 @@
     },
     "own_weapons": true,
     "panic_s": 3,
+    "ranged_panic_scale": 1,
     "recover_s": 0.5,
     "sight_deg": 120,
     "sight_m": 24,
+    "signature": "robot_thug+riot_cop+swat+robot_gunner+contractor+shield_robot",
     "token_hold_s": 2.5
   },
   "weapons": {
@@ -491,7 +538,7 @@
       "burst_gap_s": 0,
       "cooldown_s": 1.6,
       "damage": 40,
-      "hit_half_width_m": 0.57,
+      "hit_half_width_m": 0.25,
       "lunge_m": 3,
       "lunge_mps": 9,
       "melee": true,
@@ -521,14 +568,14 @@
       "burst": 1,
       "burst_gap_s": 0,
       "cooldown_s": 1.1,
-      "damage": 32,
+      "damage": 21,
       "lead_model": "orbit",
       "melee": false,
       "reach_m": 24,
       "relocate_after_shots": 2,
       "round": "large",
       "speed_mps": 13,
-      "splash_damage": 20,
+      "splash_damage": 13,
       "splash_radius_m": 3
     },
     "shotgun": {

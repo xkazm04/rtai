@@ -1,0 +1,3 @@
+controls,death,mods,picks,profile,schema,seed,wave_reached,waves
+rail paired diff -6.58 sd 20.81 0,0,0,0,0,0,0,-65.82278280258191,0,0
+none mean 88.3378818798067 on mean 81.7556035995485

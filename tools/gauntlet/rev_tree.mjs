@@ -11,6 +11,16 @@ import { seedImportCache } from './prepare_worktree.mjs';
 
 export const LANE_LOCK = join(ROOT, 'build', 'n31', 'godot.lock');
 export const PROBE_DIR = 'project/dev/foes_n31';
+/** The foes_n33 scripts play_take.gd names (exactly these, with their .uid: other foes_n33 files may not parse at the base). */
+export const PROBE_DEPS = [
+  'project/dev/foes_n33/swing_log.gd',
+  'project/dev/foes_n33/swing_log.gd.uid',
+  'project/dev/foes_n33/dodge_pilot.gd',
+  'project/dev/foes_n33/dodge_pilot.gd.uid',
+  'project/dev/foes_n33/ring_ticks.gd',
+  'project/dev/foes_n33/ring_ticks.gd.uid',
+  'project/dev/foes_n33/ring_ticks.tscn',
+];
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -48,6 +58,10 @@ export async function inRevTreeAsync(rev, action, { root = ROOT, prefix = 'gtai-
     copyRuntime(root, tree);
     seedImportCache(root, tree);
     cpSync(join(root, PROBE_DIR), join(tree, PROBE_DIR), { recursive: true });
+    for (const dep of PROBE_DEPS) {
+      mkdirSync(join(tree, dep, '..'), { recursive: true });
+      cpSync(join(root, dep), join(tree, dep));
+    }
     return await action(tree, sha);
   } finally {
     removeWorktree({ root, path: tree });

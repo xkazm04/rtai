@@ -12,6 +12,7 @@ var id: int = 0
 var arch: EnemyRoster.Archetype = null
 var pos: Vector2 = Vector2.ZERO
 var vel: Vector2 = Vector2.ZERO
+var run_k: float = 1.0  # a signature's run factor; 1.0 = walk top
 var facing: Vector2 = Vector2.RIGHT
 ## The locked or tracking aim direction while winding up.
 var aim: Vector2 = Vector2.RIGHT

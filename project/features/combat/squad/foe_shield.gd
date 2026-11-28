@@ -26,13 +26,7 @@ func step(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -
 		return
 	e.cooldown = maxi(0, e.cooldown - 1)
 	var pit: EnemyPit = arena.squad_ai.pit
-	var walk: Vector2 = mind.velocity(pit, map, 0.0)
-	if e.sees:
-		var approach: Vector2 = EnemyMotor.arrive(
-			e, pit.rivet_pos, e.arch.speed_mps, e.arch.preferred_m
-		)
-		walk = e.facing * maxf(0.0, approach.dot(e.facing))
-	EnemyMotor.steer(e, walk, pit.rivet_pos, pit)
+	EnemyMotor.steer(e, _walk(mind, pit, map), pit.rivet_pos, pit)
 	if map.clear_line(h.pos, e.pos):
 		h.pos = e.pos
 	e.pos = h.pos
@@ -48,6 +42,21 @@ func step(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -
 	h.swing_left = e.arch.telegraph_ticks
 	e.enter(EnemyAgent.State.WINDUP, h.swing_left)
 	arena.announce_tell(e.arch.weapon.id)
+
+
+func _walk(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
+	var e: EnemyAgent = mind.agent
+	var walk: Vector2 = mind.velocity(pit, map, 0.0)
+	if FoeSig.on(pit.roster, e.arch.id):
+		var screen: Vector2 = FoeSigScreen.target(e, pit)
+		if screen.is_finite():
+			return EnemyMotor.arrive(e, screen, e.arch.speed_mps)
+	if not e.sees:
+		return walk
+	var approach: Vector2 = EnemyMotor.arrive(
+		e, pit.rivet_pos, e.arch.speed_mps, e.arch.preferred_m
+	)
+	return e.facing * maxf(0.0, approach.dot(e.facing))
 
 
 func _lunge(e: EnemyAgent, h: Fighter, arena: CombatArena, map: GuardRouteMap) -> void:

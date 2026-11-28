@@ -1,0 +1,19 @@
+--- a/project/tests/unit/test_foe_sig_peek.gd
++++ b/project/tests/unit/test_foe_sig_peek.gd
+@@ -196,0 +197,16 @@
++
++
++func test_new_claim_releases_existing_patrol_hide_on_recheck() -> void:
++	var e: EnemyAgent = mind.agent
++	var pit: EnemyPit = squad.pit
++	var map: GuardRouteMap = arena.guard_map
++	pit.rivet_pos = arena.rivet.pos
++	pit.tick = 1
++	mind.cover_ceiling = map.cover_searches + 2
++	assert_true(mind.sig.velocity(mind, pit, map).is_finite())
++	var other: EnemyAgent = EnemyAgent.make(e.id + 1, e.arch, e.pos)
++	other.state = EnemyAgent.State.COVER
++	other.goal = e.goal + Vector2.RIGHT * 0.5
++	pit.agents.append(other)
++	pit.tick += SquadMind.PLAN_TICKS
++	assert_eq(mind.sig.velocity(mind, pit, map), Vector2.INF)

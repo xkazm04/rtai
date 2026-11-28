@@ -1,0 +1,46 @@
+{
+  "arrivals": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "flank_closest_m": [
+    -1.0,
+    -1.0,
+    -1.0,
+    -1.0,
+    2.97
+  ],
+  "flanks": [
+    0,
+    0,
+    0,
+    0,
+    444
+  ],
+  "live": {
+    "cleared": 5,
+    "cover": 0.653319502074689,
+    "crowded": 0.00539419087136929,
+    "flank_arrivals": 0,
+    "flank_closest_m": -1.0,
+    "flank_ticks": 0,
+    "flankers": 0,
+    "replayed": true,
+    "spawned": 5,
+    "ticks": 2526
+  },
+  "no_separation": {
+    "cleared": 5,
+    "cover": 0.627998345740281,
+    "crowded": 0.188172043010753,
+    "flank_arrivals": 0,
+    "flank_closest_m": -1.0,
+    "flank_ticks": 0,
+    "flankers": 1,
+    "spawned": 5,
+    "ticks": 2507
+  }
+}

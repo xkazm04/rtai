@@ -53,3 +53,35 @@ func test_absent_width_is_the_legacy_test() -> void:
 				and aim.dot(to.normalized()) >= EnemyPit.MELEE_ARC_COS
 			)
 			assert_eq(w.strikes(aim, to, BODY_R), old, "deg %d d %.1f" % [deg, d])
+
+
+func test_body_behind_the_striker_measures_to_the_shaft_root() -> void:
+	# b27a2: the capsule starts at the striker (clamp floor 0), not 1 m out.
+	var w: EnemyWeapon = _weapon(HALF_W)
+	assert_true(w.strikes(Vector2.RIGHT, Vector2(0.5, 0.65), BODY_R))
+	assert_true(w.strikes(Vector2.RIGHT, Vector2(-0.3, 0.2), BODY_R), "behind the root")
+
+
+func test_a_row_with_only_required_keys_reads_the_optional_defaults() -> void:
+	# b27a2: every optional key absent -> 0 / false / 1, never a stray default.
+	var t: DataTable = DataTable.parse("{}", "x", "t")
+	var row: Dictionary = {
+		"burst": 1,
+		"burst_gap_s": 0.0,
+		"cooldown_s": 1.0,
+		"damage": 2.0,
+		"reach_m": 1.5,
+		"speed_mps": 3.0,
+	}
+	var w: EnemyWeapon = EnemyWeapon.new()
+	w.read(t, &"w", row)
+	assert_false(w.melee)
+	assert_eq(w.splash_radius_m, 0.0)
+	assert_eq(w.splash_damage, 0.0)
+	assert_eq(w.lunge_m, 0.0)
+	assert_eq(w.lunge_mps, 0.0)
+	assert_eq(w.hit_half_width_m, 0.0)
+	assert_eq(w.knockback_m, 0.0)
+	assert_eq(w.spread_rad, 0.0)
+	assert_eq(w.pellets, 1)
+	assert_eq(w.round, &"small")

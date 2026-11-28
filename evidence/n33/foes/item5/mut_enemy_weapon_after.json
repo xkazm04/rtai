@@ -1,0 +1,18 @@
+mutate features/combat/ai/enemy_weapon.gd: 16 mutant(s), tests: test_foe_melee_arc
+  features/combat/ai/enemy_weapon.gd:8 literal  0.0 -> 1.0  survived
+  features/combat/ai/enemy_weapon.gd:10 literal  0 -> 1  survived
+  features/combat/ai/enemy_weapon.gd:11 literal  0.0 -> 1.0  survived
+  features/combat/ai/enemy_weapon.gd:13 literal  0 -> 1  survived
+  features/combat/ai/enemy_weapon.gd:14 literal  60 -> 61  survived
+  features/combat/ai/enemy_weapon.gd:15 literal  1 -> 0  survived
+  features/combat/ai/enemy_weapon.gd:18 literal  0.0 -> 1.0  survived
+  features/combat/ai/enemy_weapon.gd:23 literal  0.0 -> 1.0  survived
+  features/combat/ai/enemy_weapon.gd:34 literal  0.0 -> 1.0  killed
+  features/combat/ai/enemy_weapon.gd:35 boolean  false -> true  killed
+  features/combat/ai/enemy_weapon.gd:35 cmp_flip  == -> !=  killed
+  features/combat/ai/enemy_weapon.gd:35 boolean  true -> false  killed
+  features/combat/ai/enemy_weapon.gd:49 literal  0.0 -> 1.0  killed
+  features/combat/ai/enemy_weapon.gd:51 literal  0.0 -> 1.0  killed
+  features/combat/ai/enemy_weapon.gd:62 arith  * -> /  killed
+  features/combat/ai/enemy_weapon.gd:62 literal  0.0 -> 1.0  killed
+score 50.0% = killed 8 / (killed 8 + survived 8); timeout 0, invalid 0; 428 s

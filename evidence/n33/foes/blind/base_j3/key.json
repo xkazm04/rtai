@@ -1,0 +1,146 @@
+[
+  {
+    "clip": "clip_01",
+    "kind": "war_machine",
+    "seed": 1,
+    "uid": 51,
+    "t0": 3876,
+    "start": 3756
+  },
+  {
+    "clip": "clip_02",
+    "kind": "sentry_turret",
+    "seed": 3,
+    "uid": 89,
+    "t0": 8106,
+    "start": 7986
+  },
+  {
+    "clip": "clip_03",
+    "kind": "swat",
+    "seed": 1,
+    "uid": 68,
+    "t0": 6330,
+    "start": 6168
+  },
+  {
+    "clip": "clip_04",
+    "kind": "patrol_cop",
+    "seed": 1,
+    "uid": 23,
+    "t0": 1524,
+    "start": 1356
+  },
+  {
+    "clip": "clip_05",
+    "kind": "robot_gunner",
+    "seed": 3,
+    "uid": 73,
+    "t0": 7158,
+    "start": 7022
+  },
+  {
+    "clip": "clip_06",
+    "kind": "war_machine",
+    "seed": 3,
+    "uid": 52,
+    "t0": 3954,
+    "start": 3834
+  },
+  {
+    "clip": "clip_07",
+    "kind": "riot_cop",
+    "seed": 3,
+    "uid": 68,
+    "t0": 7116,
+    "start": 6952
+  },
+  {
+    "clip": "clip_08",
+    "kind": "rocket_trooper",
+    "seed": 3,
+    "uid": 95,
+    "t0": 8940,
+    "start": 8707
+  },
+  {
+    "clip": "clip_09",
+    "kind": "robot_thug",
+    "seed": 3,
+    "uid": 99,
+    "t0": 9054,
+    "start": 8821
+  },
+  {
+    "clip": "clip_10",
+    "kind": "rocket_trooper",
+    "seed": 1,
+    "uid": 35,
+    "t0": 2106,
+    "start": 2046
+  },
+  {
+    "clip": "clip_11",
+    "kind": "contractor",
+    "seed": 3,
+    "uid": 50,
+    "t0": 2916,
+    "start": 2892
+  },
+  {
+    "clip": "clip_12",
+    "kind": "robot_thug",
+    "seed": 1,
+    "uid": 83,
+    "t0": 7536,
+    "start": 7360
+  },
+  {
+    "clip": "clip_13",
+    "kind": "robot_gunner",
+    "seed": 1,
+    "uid": 63,
+    "t0": 5214,
+    "start": 5094
+  },
+  {
+    "clip": "clip_14",
+    "kind": "swat",
+    "seed": 3,
+    "uid": 72,
+    "t0": 6990,
+    "start": 6948
+  },
+  {
+    "clip": "clip_15",
+    "kind": "riot_cop",
+    "seed": 1,
+    "uid": 100,
+    "t0": 8556,
+    "start": 8490
+  },
+  {
+    "clip": "clip_16",
+    "kind": "contractor",
+    "seed": 1,
+    "uid": 69,
+    "t0": 6306,
+    "start": 6168
+  },
+  {
+    "clip": "clip_17",
+    "kind": "sentry_turret",
+    "seed": 1,
+    "uid": 74,
+    "t0": 6648,
+    "start": 6472
+  },
+  {
+    "clip": "clip_18",
+    "kind": "patrol_cop",
+    "seed": 3,
+    "uid": 80,
+    "t0": 7182,
+    "start": 7022
+  }
+]

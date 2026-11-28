@@ -1,8 +1,8 @@
 class_name StreetPatrolAnchors
 extends RefCounted
-## DO NOT EDIT. Measured from shipped alpha by tools/art/cast_patrol_soles.py.
+## DO NOT EDIT. Measured from shipped art by tools/art/cast_patrol_soles.py.
 ## cop_patrol_planted8_armed_walk.png p70 SHA-256
-## c95fd0dac5ae093f68fd262b22121005e3377fc8d16dd0d3dff88fc55e0fa052
+## 53d523e26964930bb6cca946c2c1f9f17a6929bd0984fab979761f9c2683331b
 const WALK70: Array[Vector4] = [
 	Vector4(16, 30.5, 0.5, -119.5),
 	Vector4(18.5, 7.5, 2, -119.5),
@@ -12,14 +12,14 @@ const WALK70: Array[Vector4] = [
 	Vector4(-16.5, 4.5, -1.5, -119.5),
 	Vector4(-20, -13.5, -2, -119.5),
 	Vector4(-20, -22.5, 0, -119.5),
-	Vector4(11, 0.5, 0.5, -117.5),
-	Vector4(9.5, 0.5, 0, -117.5),
-	Vector4(-5, 0.5, 0, -117.5),
-	Vector4(-27.5, -45.5, -0.5, -117.5),
-	Vector4(12.5, -0.5, 0.5, -117.5),
-	Vector4(15.5, 0.5, 0, -117.5),
-	Vector4(-11, -10.5, -0.5, -117.5),
-	Vector4(-23.5, -32.5, 0, -117.5),
+	Vector4(26.5, 0.5, 5, -167.5),
+	Vector4(13.5, -15.5, 5, -167.5),
+	Vector4(7, -27.5, 5.5, -167.5),
+	Vector4(-14.5, -41.5, 5.5, -167.5),
+	Vector4(22, 7.5, 4.5, -167.5),
+	Vector4(-4.5, 1.5, 5, -167.5),
+	Vector4(-13.5, -16.5, 4.5, -163.5),
+	Vector4(-19, -35.5, 5.5, -167.5),
 	Vector4(19, 0.5, 0, -116.5),
 	Vector4(1.5, -0.5, 0, -116.5),
 	Vector4(0, -0.5, -0.5, -116.5),
@@ -28,14 +28,14 @@ const WALK70: Array[Vector4] = [
 	Vector4(9.5, 0.5, 0, -116.5),
 	Vector4(-10, -1.5, 0, -116.5),
 	Vector4(-27.5, -27.5, 0, -116.5),
-	Vector4(-1.5, -31.5, 0, -116.5),
-	Vector4(-7, -1.5, 0.5, -116.5),
-	Vector4(6.5, -28.5, 0.5, -116.5),
-	Vector4(-37, 1.5, 0, -116.5),
-	Vector4(15.5, -23.5, 0.5, -116.5),
-	Vector4(-10.5, 0.5, 0, -116.5),
-	Vector4(-24, 2.5, 0, -116.5),
-	Vector4(-41.5, 1.5, 0, -116.5),
+	Vector4(3.5, -34.5, 1, -167.5),
+	Vector4(-9, -13.5, 0.5, -165.5),
+	Vector4(-31.5, -7.5, 0.5, -164.5),
+	Vector4(-37.5, 1.5, 1, -167.5),
+	Vector4(2.5, -37.5, 1, -164.5),
+	Vector4(-6, -22.5, 0, -166.5),
+	Vector4(-32, -19.5, 0.5, -167.5),
+	Vector4(-38, -8.5, 1.5, -167.5),
 	Vector4(-14.5, -43.5, -1.5, -139.5),
 	Vector4(-13, -32.5, 0.5, -139.5),
 	Vector4(-13, -9.5, -0.5, -139.5),

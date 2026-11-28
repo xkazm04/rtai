@@ -1,0 +1,13 @@
+# Judge b, grey crops
+- s01 sergeant_mulroney 0.2: dark figure, diagonal long gun, no other cue
+- s02 contractor 0.35: capped/hatted head, rifle held across body
+- s03 swat 0.35: armoured grey body, helmet, long item hanging below
+- s04 riot_cop 0.8: big front shield, helmet, baton
+- s05 appliance_warden 0.45: long pole held upright with head at the top
+- s06 war_machine 0.6: huge bulky mass, heavy cannon block
+- s07 patrol_cop 0.3: light plain human figure
+- s08 sentry_turret 0.8: domed base, no limbs
+- s09 shield_robot 0.3: blocky upright robot, wide front plate
+- s10 robot_thug 0.75: big hunched body, large claw arms
+- s11 rocket_trooper 0.35: low crouched dark figure
+- s12 robot_gunner 0.5: stocky robot with legs and cannon

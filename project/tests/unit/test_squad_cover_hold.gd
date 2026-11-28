@@ -121,7 +121,7 @@ func _agent(at: Vector2) -> EnemyAgent:
 func test_reason_keeps_a_covering_spot_in_range() -> void:
 	var e: EnemyAgent = _agent(Vector2(-5, 0))
 	var hold: SquadCoverHold = _hold(e, RIVET)
-	assert_true(hold.held())
+	assert_true(hold.held() and hold.events == 0)
 	assert_eq(hold.box, BOX)
 	assert_eq(SquadCoverHold.reason(hold, e, RIVET, false), SquadCoverHold.KEEP)
 

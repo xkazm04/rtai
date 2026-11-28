@@ -1,0 +1,13 @@
+- s01 patrol_cop 0.5: plain dark uniform, cap, small gun, least gear
+- s02 sergeant_mulroney 0.5: peaked cap, longer gun (shotgun), more badges/kit
+- s03 appliance_warden 0.95: loop on a stick
+- s04 riot_cop 0.95: tall shield and raised baton
+- s05 rocket_trooper 0.95: shoulder launcher tube
+- s06 shield_robot 0.9: wide hazard-striped slab in front of bulky robot
+- s07 contractor 0.7: white hard hat, pale work clothes (outline-only, washed out)
+- s08 sentry_turret 0.95: domed base with gun, hazard-striped plinth
+- s09 robot_gunner 0.8: stocky box-head robot with long cannon
+- s10 robot_thug 0.95: huge striped arms, claw
+- s11 swat 0.6: helmet, armour, rifle
+- s12 war_machine 0.9: big boxy walker with cannon and stomp feet
+Hardest pairs: s01/s02 (patrol_cop vs sergeant), s11/s01 (swat vs patrol), s09/s12.

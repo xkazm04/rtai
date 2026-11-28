@@ -1,0 +1,11 @@
+# res://dev/foes_n33/kind_probe.tscn -- --seed=14 --bot=average --pick=greedy --controls=wheel --waves=10 --kinds-out=C:\Users\kazda\kiro\gtai-wt\n23-prologue\evidence\n33\foes\item1\flip\on\runs\average-14.json --result=C:\Users\kazda\kiro\gtai-wt\n23-prologue\evidence\n33\foes\item1\flip\on\runs\average-14.result.json
+# exit 1, 12.1 s
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[INFO] gauntlet: test player bound: average, greedy picks, seed 14
+[INFO] gauntlet: wave 1 tick 255 block 1, 1 alive
+[INFO] gauntlet: wave 2 tick 1447 block 2, 1 alive
+[INFO] gauntlet: wave 3 tick 2372 block 3, 1 alive
+[ERROR] gauntlet: combat freeze: wave 3 tick 6463, last damage or entry 2863
+[INFO] foes-kinds: wrote C:\Users\kazda\kiro\gtai-wt\n23-prologue\evidence\n33\foes\item1\flip\on\runs\average-14.json
+[INFO] gauntlet: tick 6464, segment 3

@@ -4,29 +4,17 @@ extends RefCounted
 ## planted boot between pose centres. The airborne run passes translate as a whole.
 const MAX_LEAN: float = 0.22
 const MAX_STRETCH: float = 0.12
-## n31-09: every anchored walk lands half a stance ahead after the settle easing: mid-soles =
-## the sim ground point (the disc). false = the old placement (disc 0..21 px ahead of the boot).
+## Centre the planted half-stride on the contact disc and ease in after a turn.
 const LAND_MID_STANCE: bool = true
 const LANDING_EASE: float = 0.06
-## n31-10: the footfall shortening keeps only its part across the travel (along it, it compounded
-## 3.4 px a stance walking up, to 14.4 px). false = the old shift.
 const SHIFT_ACROSS_TRAVEL: bool = true
-## n31-10: a side-view walk toe-off mark (the lifting heel) higher than TOE_OFF_PX registers on
-## the foot line (else the head pumped 8 px a stride). false = the old registration. Runs and
-## the toward/away and three-quarter columns keep every mark.
 const HOLD_TOE_OFF: bool = true
 const TOE_OFF_PX: float = 13.0
 const SIDE_COLUMN: int = 2
-## n31-13: a walk column that draws no forward step GLIDES: the stance origin follows the sim
-## point, every mark registers on the foot line (head 1.4-2.9 px from 10-36; the boot skates
-## 22-33 px). false = the foot lock on every column.
 const GLIDE_NO_STEP: bool = true
-## n31-15: how far a gliding column follows the sim point: 1.0 = the full glide, 0.0 = the foot
-## lock; between, the stand point, the stride and the registered sole blend linearly.
 const GLIDE_SHARE: float = 1.0
-## n32-g09b: S/N are redrawn with a step (g07): they glide at STEP_SHARE and register the stance's
-## contact sole on the stance point (the boot centres on the disc). [] = the full glide on S/N.
-const STEP_COLUMNS: Array[int] = [0, 4]
+## Redrawn p70 columns register their contact sole on the stance point.
+const STEP_COLUMNS: Array[int] = [0, 1, 3, 4]
 const STEP_SHARE: float = 0.25
 
 ## On the sergeant sheet the drawn touchdown is near the pelvis. Centre the ground
@@ -48,6 +36,7 @@ var stride: Vector2
 var glide_no_step: bool = GLIDE_NO_STEP
 var glide_share: float = GLIDE_SHARE
 var stepped: bool
+var actor_position: Vector2
 
 
 func configure(path: String, drawings: int, running: bool) -> float:
@@ -129,6 +118,10 @@ func _ground(phase: int) -> Vector2:
 	var ink: Vector4 = marks[face * count + draw]
 	var contact: float = 0.0 if steps(face) else foot_y(first.y)
 	var delta: Vector2 = Vector2(first.x - ink.x + ink.z, contact - foot_y(ink.y) + ink.w)
+	if steps(face) and glides(face) and face in [1, 3]:
+		var last: Vector4 = marks[face * count + draw - posmod(draw, half) + half - 1]
+		delta.x -= first.x
+		delta.y -= (first.y + last.y) * 0.5 * share(face)
 	if centre_stance:
 		var left: Vector4 = marks[face * count]
 		var right: Vector4 = marks[face * count + half]
@@ -147,6 +140,7 @@ func foot_y(sole_y: float) -> float:
 ## Where the stance stands (and its stride): a gliding column on the sim point, less the eased
 ## landing settle adds back; any other on the locked stance origin.
 func stand_at(origin: Vector2, at: Vector2, step: Vector2, column: int) -> Vector2:
+	actor_position = at
 	if not glides(column):
 		stride = step * half
 		return origin
@@ -195,4 +189,12 @@ func settle(placed: Transform2D, ppm: float, continuous: bool) -> Transform2D:
 	var reach: float = ppm * LANDING_EASE if continuous else INF
 	eased_landing = eased_landing.move_toward(landing, reach)
 	placed.origin += eased_landing if LAND_MID_STANCE else Vector2.ZERO
+	if steps(face) and glides(face) and face in [1, 3]:
+		# The cap stays over the travelling rig while this drawing rolls about its support boot.
+		var cap: Vector2 = actor_position + Vector2(ink.z, ink.w) * texel
+		var tilt: Vector2 = (cap - placed * local) / (ink.w - ink.y)
+		var limit: Vector2 = Vector2(MAX_LEAN, MAX_STRETCH) * texel.abs()
+		tilt = tilt.clamp(-limit, limit)
+		placed.y += tilt
+		placed.origin -= tilt * ink.y
 	return placed

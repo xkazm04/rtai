@@ -1,0 +1,110 @@
+[
+ {
+  "clip": "clip_01",
+  "kind": "robot_thug",
+  "confidence": 0.2,
+  "why": "weaves among others, one late shot"
+ },
+ {
+  "clip": "clip_02",
+  "kind": "shield_robot",
+  "confidence": 0.2,
+  "why": "slow steady advance, no fire"
+ },
+ {
+  "clip": "clip_03",
+  "kind": "patrol_cop",
+  "confidence": 0.3,
+  "why": "moves away from Rivet, keeps distance"
+ },
+ {
+  "clip": "clip_04",
+  "kind": "robot_thug",
+  "confidence": 0.8,
+  "why": "stays on top of Rivet, circles"
+ },
+ {
+  "clip": "clip_05",
+  "kind": "sentry_turret",
+  "confidence": 0.5,
+  "why": "fixed in place, one early flash"
+ },
+ {
+  "clip": "clip_06",
+  "kind": "riot_cop",
+  "confidence": 0.3,
+  "why": "steady advance in a crowd"
+ },
+ {
+  "clip": "clip_07",
+  "kind": "war_machine",
+  "confidence": 0.3,
+  "why": "planted, no fire, far"
+ },
+ {
+  "clip": "clip_08",
+  "kind": "contractor",
+  "confidence": 0.3,
+  "why": "fires, drifts sideways"
+ },
+ {
+  "clip": "clip_09",
+  "kind": "rocket_trooper",
+  "confidence": 0.4,
+  "why": "planted, fires about every 3.5 s"
+ },
+ {
+  "clip": "clip_10",
+  "kind": "riot_cop",
+  "confidence": 0.5,
+  "why": "close to Rivet, melee flashes"
+ },
+ {
+  "clip": "clip_11",
+  "kind": "shield_robot",
+  "confidence": 0.2,
+  "why": "slow lateral walk"
+ },
+ {
+  "clip": "clip_12",
+  "kind": "swat",
+  "confidence": 0.3,
+  "why": "fast diagonal movement"
+ },
+ {
+  "clip": "clip_13",
+  "kind": "rocket_trooper",
+  "confidence": 0.2,
+  "why": "slow, planted"
+ },
+ {
+  "clip": "clip_14",
+  "kind": "war_machine",
+  "confidence": 0.3,
+  "why": "stationary heavy"
+ },
+ {
+  "clip": "clip_15",
+  "kind": "swat",
+  "confidence": 0.4,
+  "why": "fast sprint across"
+ },
+ {
+  "clip": "clip_16",
+  "kind": "patrol_cop",
+  "confidence": 0.4,
+  "why": "fires then retreats"
+ },
+ {
+  "clip": "clip_17",
+  "kind": "robot_gunner",
+  "confidence": 0.4,
+  "why": "planted, single long fire"
+ },
+ {
+  "clip": "clip_18",
+  "kind": "contractor",
+  "confidence": 0.3,
+  "why": "fires, sidesteps"
+ }
+]

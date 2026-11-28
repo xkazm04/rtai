@@ -47,10 +47,32 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	pose.travel(h.pos)
 	pose.hit_hold = HIT_HOLD_S
 	pose.opens_on_hit = false
-	pose.attack = FoeCastView.attack_row(h, arena)
+	pose.attack = attack_row(h, arena)
 	draw_pose(pose, h, moved, arena.tick)
 	_hold_stop(moved, h)
 	_shadow.follow(self, h.pos * SimConst.PX_PER_M)
+
+
+## The claw is a melee swing: its wind-up counts down in swing_left (not tell_left), so the
+## sheet's draw-back (0), lock (1) and strike (2) rows follow it as the shield robot's lunge does.
+static func attack_row(h: Fighter, arena: CombatArena) -> int:
+	var mind: SquadMind = arena.squad_ai.minds.get(h.id) if arena.squad_ai != null else null
+	if mind == null:
+		return FoeCastView.attack_row(h, arena)
+	var wind: int = mind.agent.arch.telegraph_ticks
+	return tell_row(h.swing_left, wind, strike_age(h, arena.tick, wind, mind.agent.shot_tick))
+
+
+## FoeAttacks.swing never writes shot_tick for a melee strike, so the strike lands on the tick
+## the wind-up that began at swing_tick runs out; a thug that never swung falls back to shot_tick.
+static func strike_age(h: Fighter, tick: int, telegraph_ticks: int, shot_tick: int) -> int:
+	if h.swing_left == 0 and h.swing_tick >= 0:
+		return tick - (h.swing_tick + telegraph_ticks)
+	return tick - shot_tick
+
+
+static func tell_row(swing_left: int, telegraph_ticks: int, shot_age: int) -> int:
+	return CastCardPose.attack_frame(swing_left, ceili(telegraph_ticks * 0.5), shot_age)
 
 
 ## The rings belong on the ground point, not on the card's transform origin: the walk placement

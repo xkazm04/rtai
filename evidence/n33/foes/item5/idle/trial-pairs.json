@@ -1,0 +1,4519 @@
+{
+  "schema": "gtai.foes-idle-trial/1",
+  "arms": {
+    "average": {
+      "default": {
+        "rev": "62c5a6e9afc858a5196afe23b8a6320cc343504e",
+        "flags": [],
+        "profile": "average",
+        "waves": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "controls": "wheel",
+        "pick": "greedy",
+        "ticks_per_second": 60,
+        "seeds": [
+          {
+            "seed": 1,
+            "hp_by_wave": {
+              "1": 13.2,
+              "2": 2.40000000000001,
+              "3": 10.1356386184693,
+              "4": 1.74877926508586
+            },
+            "damage": 27.48441788355517,
+            "n": 45,
+            "rounds": 103,
+            "alive": 15663,
+            "clear": 9344,
+            "idle": 3257,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 55,
+                "cover_walk": 175,
+                "danger_retreat": 179,
+                "flank_route": 42,
+                "gait_hold": 76,
+                "late_cooldown": 319,
+                "morale_retreat": 628,
+                "opening_cooldown": 540,
+                "range_changed": 10,
+                "sight_changed": 7
+              },
+              "contractor": {
+                "late_cooldown": 17,
+                "opening_cooldown": 85,
+                "sight_changed": 2,
+                "danger_retreat": 36
+              },
+              "rocket_trooper": {
+                "opening_cooldown": 54,
+                "other": 2,
+                "rocket_min_range": 625,
+                "rockets_in_flight": 23,
+                "token_cap": 2,
+                "ineligible": 1
+              },
+              "swat": {
+                "danger_retreat": 134,
+                "opening_cooldown": 55,
+                "pair_mover": 141,
+                "range_changed": 1,
+                "flank_route": 11,
+                "gait_hold": 35,
+                "late_cooldown": 1,
+                "sight_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "hp_by_wave": {
+              "1": 7.20000000000002,
+              "2": 3.60000000000001,
+              "3": 20.7575311819713,
+              "4": 35.1492257674535
+            },
+            "damage": 66.70675694942483,
+            "n": 42,
+            "rounds": 130,
+            "alive": 17672,
+            "clear": 11870,
+            "idle": 4407,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 29,
+                "cover_walk": 63,
+                "danger_retreat": 387,
+                "flank_route": 33,
+                "gait_hold": 100,
+                "late_cooldown": 171,
+                "morale_retreat": 874,
+                "opening_cooldown": 989,
+                "range_changed": 7,
+                "sight_changed": 7,
+                "token_cap": 26,
+                "unstepped": 5
+              },
+              "contractor": {
+                "danger_retreat": 206,
+                "late_cooldown": 250,
+                "morale_retreat": 190,
+                "opening_cooldown": 74,
+                "shift_run": 4,
+                "sight_changed": 2,
+                "gait_hold": 13
+              },
+              "rocket_trooper": {
+                "ineligible": 3,
+                "opening_cooldown": 1,
+                "rocket_min_range": 916,
+                "unstepped": 1
+              },
+              "swat": {
+                "flank_route": 8,
+                "opening_cooldown": 48
+              }
+            }
+          },
+          {
+            "seed": 3,
+            "hp_by_wave": {
+              "1": 7.20000000000002,
+              "2": 8.40000000000002,
+              "3": 6.00000000000001,
+              "4": 18.3055087645849
+            },
+            "damage": 39.90550876458495,
+            "n": 46,
+            "rounds": 106,
+            "alive": 19003,
+            "clear": 9460,
+            "idle": 3565,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 35,
+                "danger_retreat": 334,
+                "flank_route": 65,
+                "late_cooldown": 535,
+                "morale_retreat": 1471,
+                "opening_cooldown": 476,
+                "other": 79,
+                "range_changed": 9,
+                "sight_changed": 9,
+                "unstepped": 4,
+                "cover_walk": 17,
+                "gait_hold": 35
+              },
+              "contractor": {
+                "opening_cooldown": 37,
+                "sight_changed": 2,
+                "late_cooldown": 37
+              },
+              "rocket_trooper": {
+                "rocket_min_range": 205,
+                "token_cap": 15,
+                "ineligible": 6,
+                "other": 2,
+                "rockets_in_flight": 9,
+                "sight_changed": 4
+              },
+              "swat": {
+                "late_cooldown": 29,
+                "opening_cooldown": 65,
+                "pair_mover": 75,
+                "flank_route": 8,
+                "sight_changed": 2
+              }
+            }
+          },
+          {
+            "seed": 4,
+            "hp_by_wave": {
+              "1": 4.80000000000001,
+              "2": 19.2,
+              "3": 14.5188198407491,
+              "4": 19.1286289850871
+            },
+            "damage": 57.64744882583621,
+            "n": 48,
+            "rounds": 272,
+            "alive": 32550,
+            "clear": 23871,
+            "idle": 7190,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 111,
+                "danger_retreat": 946,
+                "flank_route": 220,
+                "gait_hold": 150,
+                "late_cooldown": 1000,
+                "morale_retreat": 734,
+                "opening_cooldown": 880,
+                "range_changed": 8,
+                "sight_changed": 25,
+                "cover_walk": 49
+              },
+              "contractor": {
+                "danger_retreat": 518,
+                "late_cooldown": 204,
+                "opening_cooldown": 87,
+                "shift_run": 55,
+                "cover_return": 37,
+                "gait_hold": 64,
+                "morale_retreat": 2,
+                "other": 4,
+                "sight_changed": 2
+              },
+              "rocket_trooper": {
+                "opening_cooldown": 30,
+                "rocket_min_range": 1006,
+                "token_cap": 38,
+                "ineligible": 1,
+                "sight_changed": 2
+              },
+              "swat": {
+                "danger_retreat": 225,
+                "gait_hold": 14,
+                "late_cooldown": 127,
+                "opening_cooldown": 118,
+                "pair_mover": 517,
+                "range_changed": 2,
+                "sight_changed": 2,
+                "flank_route": 12
+              }
+            }
+          },
+          {
+            "seed": 5,
+            "hp_by_wave": {
+              "1": 14.4,
+              "2": 26.4000000000001,
+              "3": 13.1045643011729,
+              "4": 46.5312306284905
+            },
+            "damage": 100.4357949296635,
+            "n": 45,
+            "rounds": 212,
+            "alive": 39629,
+            "clear": 23757,
+            "idle": 8444,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 69,
+                "danger_retreat": 823,
+                "flank_route": 292,
+                "late_cooldown": 1422,
+                "morale_retreat": 1157,
+                "opening_cooldown": 700,
+                "range_changed": 12,
+                "sight_changed": 31,
+                "unstepped": 4,
+                "cover_walk": 20,
+                "gait_hold": 262,
+                "other": 9,
+                "token_cap": 8
+              },
+              "contractor": {
+                "danger_retreat": 204,
+                "late_cooldown": 11,
+                "opening_cooldown": 28,
+                "sight_changed": 3,
+                "gait_hold": 24
+              },
+              "rocket_trooper": {
+                "ineligible": 28,
+                "rocket_min_range": 1947,
+                "sight_changed": 17,
+                "unstepped": 1,
+                "opening_cooldown": 26,
+                "other": 10,
+                "rocket_site": 193,
+                "rockets_in_flight": 505,
+                "token_cap": 30
+              },
+              "swat": {
+                "danger_retreat": 278,
+                "flank_route": 26,
+                "gait_hold": 42,
+                "late_cooldown": 149,
+                "opening_cooldown": 51,
+                "other": 13,
+                "pair_mover": 45,
+                "range_changed": 1,
+                "sight_changed": 3
+              }
+            }
+          },
+          {
+            "seed": 6,
+            "hp_by_wave": {
+              "1": 16.8,
+              "2": 10.8,
+              "3": 15.1715407927831,
+              "4": 43.0565278689067
+            },
+            "damage": 85.8280686616898,
+            "n": 46,
+            "rounds": 198,
+            "alive": 27042,
+            "clear": 17211,
+            "idle": 5007,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 18,
+                "danger_retreat": 697,
+                "flank_route": 111,
+                "gait_hold": 95,
+                "late_cooldown": 758,
+                "morale_retreat": 1344,
+                "opening_cooldown": 1095,
+                "range_changed": 13,
+                "sight_changed": 27,
+                "token_cap": 5,
+                "cover_walk": 99,
+                "unstepped": 3
+              },
+              "contractor": {
+                "danger_retreat": 50,
+                "gait_hold": 24,
+                "morale_retreat": 18,
+                "opening_cooldown": 69,
+                "shift_run": 38,
+                "unstepped": 2,
+                "late_cooldown": 6,
+                "range_changed": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 3,
+                "rocket_min_range": 166,
+                "rocket_site": 50,
+                "sight_changed": 2,
+                "token_cap": 26
+              },
+              "swat": {
+                "late_cooldown": 34,
+                "opening_cooldown": 24,
+                "pair_mover": 135,
+                "sight_changed": 4,
+                "danger_retreat": 90
+              }
+            }
+          },
+          {
+            "seed": 7,
+            "hp_by_wave": {
+              "1": 7.20000000000002,
+              "2": 14.4,
+              "3": 27.8161822716395,
+              "4": 21.6000000000001
+            },
+            "damage": 71.01618227163962,
+            "n": 46,
+            "rounds": 207,
+            "alive": 24394,
+            "clear": 16241,
+            "idle": 5862,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 82,
+                "cover_walk": 125,
+                "danger_retreat": 449,
+                "flank_route": 123,
+                "gait_hold": 154,
+                "late_cooldown": 362,
+                "morale_retreat": 969,
+                "opening_cooldown": 869,
+                "range_changed": 8,
+                "sight_changed": 22,
+                "token_cap": 2
+              },
+              "contractor": {
+                "late_cooldown": 442,
+                "opening_cooldown": 102,
+                "range_changed": 4,
+                "shift_run": 72,
+                "danger_retreat": 344,
+                "gait_hold": 111,
+                "morale_retreat": 63,
+                "sight_changed": 4
+              },
+              "rocket_trooper": {
+                "ineligible": 3,
+                "sight_changed": 2,
+                "token_cap": 71,
+                "rocket_min_range": 3
+              },
+              "swat": {
+                "danger_retreat": 395,
+                "flank_route": 12,
+                "gait_hold": 34,
+                "late_cooldown": 371,
+                "morale_retreat": 86,
+                "opening_cooldown": 63,
+                "pair_mover": 510,
+                "range_changed": 1,
+                "sight_changed": 2,
+                "unstepped": 2
+              }
+            }
+          },
+          {
+            "seed": 8,
+            "hp_by_wave": {
+              "1": 18.0,
+              "2": 9.60000000000002,
+              "3": 14.2879951635997,
+              "4": 17.5097717603048
+            },
+            "damage": 59.39776692390452,
+            "n": 47,
+            "rounds": 150,
+            "alive": 21197,
+            "clear": 13746,
+            "idle": 4941,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 42,
+                "cover_walk": 61,
+                "danger_retreat": 732,
+                "flank_route": 135,
+                "gait_hold": 77,
+                "late_cooldown": 640,
+                "morale_retreat": 766,
+                "opening_cooldown": 451,
+                "range_changed": 5,
+                "sight_changed": 21,
+                "token_cap": 10,
+                "unstepped": 3
+              },
+              "contractor": {
+                "danger_retreat": 89,
+                "gait_hold": 17,
+                "late_cooldown": 14,
+                "opening_cooldown": 74,
+                "range_changed": 1,
+                "shift_run": 329,
+                "unstepped": 2
+              },
+              "rocket_trooper": {
+                "ineligible": 1,
+                "rocket_min_range": 377,
+                "sight_changed": 1,
+                "unstepped": 1,
+                "opening_cooldown": 14,
+                "rocket_site": 45,
+                "token_cap": 47
+              },
+              "swat": {
+                "danger_retreat": 116,
+                "gait_hold": 27,
+                "late_cooldown": 20,
+                "opening_cooldown": 116,
+                "pair_mover": 586,
+                "sight_changed": 1,
+                "morale_retreat": 120
+              }
+            }
+          },
+          {
+            "seed": 9,
+            "hp_by_wave": {
+              "1": 20.4,
+              "2": 6.00000000000001,
+              "3": 29.708237306277,
+              "4": 13.2
+            },
+            "damage": 69.30823730627701,
+            "n": 43,
+            "rounds": 155,
+            "alive": 27396,
+            "clear": 17922,
+            "idle": 7061,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 257,
+                "cover_walk": 154,
+                "danger_retreat": 908,
+                "flank_route": 178,
+                "gait_hold": 301,
+                "late_cooldown": 863,
+                "morale_retreat": 1164,
+                "opening_cooldown": 595,
+                "range_changed": 4,
+                "sight_changed": 26,
+                "unstepped": 5
+              },
+              "contractor": {
+                "danger_retreat": 147,
+                "gait_hold": 46,
+                "late_cooldown": 147,
+                "morale_retreat": 137,
+                "opening_cooldown": 72,
+                "range_changed": 1,
+                "shift_run": 111,
+                "cover_return": 131,
+                "sight_changed": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 6,
+                "other": 9,
+                "rocket_min_range": 1116,
+                "rockets_in_flight": 83,
+                "sight_changed": 3,
+                "token_cap": 60
+              },
+              "swat": {
+                "danger_retreat": 67,
+                "gait_hold": 6,
+                "late_cooldown": 84,
+                "opening_cooldown": 66,
+                "pair_mover": 312,
+                "range_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 10,
+            "hp_by_wave": {
+              "1": 9.60000000000002,
+              "2": 4.80000000000001,
+              "3": 9.60000000000002,
+              "4": 72.8792542775473
+            },
+            "damage": 96.87925427754735,
+            "n": 43,
+            "rounds": 85,
+            "alive": 19283,
+            "clear": 9199,
+            "idle": 4298,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "danger_retreat": 703,
+                "flank_route": 123,
+                "gait_hold": 78,
+                "late_cooldown": 119,
+                "morale_retreat": 1097,
+                "opening_cooldown": 555,
+                "sight_changed": 23,
+                "token_cap": 1,
+                "unstepped": 3,
+                "cover_return": 6,
+                "cover_walk": 12,
+                "range_changed": 3
+              },
+              "contractor": {
+                "opening_cooldown": 89,
+                "shift_run": 50,
+                "unstepped": 3,
+                "danger_retreat": 104
+              },
+              "rocket_trooper": {
+                "rocket_min_range": 996,
+                "unstepped": 1,
+                "ineligible": 4,
+                "sight_changed": 3
+              },
+              "swat": {
+                "danger_retreat": 105,
+                "flank_route": 13,
+                "late_cooldown": 31,
+                "opening_cooldown": 88,
+                "range_changed": 1,
+                "pair_mover": 87
+              }
+            }
+          },
+          {
+            "seed": 11,
+            "hp_by_wave": {
+              "1": 13.2,
+              "2": 10.8,
+              "3": 53.5181693792344,
+              "4": 4.80000000000001
+            },
+            "damage": 82.3181693792344,
+            "n": 48,
+            "rounds": 191,
+            "alive": 29749,
+            "clear": 17693,
+            "idle": 6165,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 55,
+                "danger_retreat": 973,
+                "flank_route": 92,
+                "gait_hold": 58,
+                "late_cooldown": 987,
+                "morale_retreat": 1106,
+                "opening_cooldown": 700,
+                "range_changed": 16,
+                "sight_changed": 16,
+                "cover_walk": 12
+              },
+              "contractor": {
+                "danger_retreat": 131,
+                "gait_hold": 191,
+                "late_cooldown": 131,
+                "opening_cooldown": 34,
+                "range_changed": 1,
+                "shift_run": 64
+              },
+              "rocket_trooper": {
+                "ineligible": 8,
+                "rocket_min_range": 923,
+                "sight_changed": 13,
+                "other": 1,
+                "rockets_in_flight": 120,
+                "token_cap": 9
+              },
+              "swat": {
+                "danger_retreat": 170,
+                "flank_route": 29,
+                "gait_hold": 28,
+                "late_cooldown": 93,
+                "opening_cooldown": 44,
+                "pair_mover": 150,
+                "range_changed": 1,
+                "sight_changed": 9
+              }
+            }
+          },
+          {
+            "seed": 12,
+            "hp_by_wave": {
+              "1": 24.0000000000001,
+              "2": 4.80000000000001,
+              "3": 13.2,
+              "4": 19.1894828160604
+            },
+            "damage": 61.18948281606051,
+            "n": 46,
+            "rounds": 146,
+            "alive": 21737,
+            "clear": 13617,
+            "idle": 4770,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 68,
+                "cover_walk": 91,
+                "danger_retreat": 744,
+                "flank_route": 108,
+                "gait_hold": 162,
+                "late_cooldown": 718,
+                "morale_retreat": 1257,
+                "opening_cooldown": 579,
+                "range_changed": 7,
+                "sight_changed": 21,
+                "token_cap": 8,
+                "unstepped": 4
+              },
+              "contractor": {
+                "opening_cooldown": 8,
+                "range_changed": 1,
+                "late_cooldown": 31,
+                "morale_retreat": 172
+              },
+              "swat": {
+                "danger_retreat": 158,
+                "opening_cooldown": 82,
+                "pair_mover": 166,
+                "sight_changed": 2,
+                "unstepped": 2,
+                "flank_route": 3,
+                "gait_hold": 23,
+                "late_cooldown": 41
+              },
+              "rocket_trooper": {
+                "ineligible": 1,
+                "other": 1,
+                "rocket_min_range": 311,
+                "sight_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 13,
+            "hp_by_wave": {
+              "1": 9.60000000000002,
+              "2": 10.8,
+              "3": 20.8641254107158,
+              "4": 14.4545724074046
+            },
+            "damage": 55.71869781812042,
+            "n": 44,
+            "rounds": 153,
+            "alive": 21466,
+            "clear": 13575,
+            "idle": 4512,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 36,
+                "cover_walk": 46,
+                "danger_retreat": 402,
+                "flank_route": 134,
+                "gait_hold": 51,
+                "late_cooldown": 333,
+                "morale_retreat": 681,
+                "opening_cooldown": 444,
+                "range_changed": 2,
+                "sight_changed": 14,
+                "unstepped": 4
+              },
+              "contractor": {
+                "opening_cooldown": 68,
+                "danger_retreat": 87,
+                "gait_hold": 52,
+                "late_cooldown": 31,
+                "range_changed": 1,
+                "shift_run": 209,
+                "sight_changed": 2
+              },
+              "rocket_trooper": {
+                "ineligible": 1,
+                "rocket_min_range": 242,
+                "opening_cooldown": 14,
+                "sight_changed": 1,
+                "token_cap": 55
+              },
+              "swat": {
+                "danger_retreat": 522,
+                "late_cooldown": 114,
+                "morale_retreat": 179,
+                "opening_cooldown": 135,
+                "pair_mover": 646,
+                "sight_changed": 3,
+                "range_changed": 3
+              }
+            }
+          },
+          {
+            "seed": 14,
+            "hp_by_wave": {
+              "1": 12.0,
+              "2": 9.60000000000002,
+              "3": 6.01851278940838,
+              "4": 29.9753545562427
+            },
+            "damage": 57.5938673456511,
+            "n": 42,
+            "rounds": 134,
+            "alive": 19751,
+            "clear": 13138,
+            "idle": 4323,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 90,
+                "cover_walk": 211,
+                "danger_retreat": 594,
+                "flank_route": 113,
+                "gait_hold": 133,
+                "late_cooldown": 600,
+                "morale_retreat": 1065,
+                "opening_cooldown": 533,
+                "range_changed": 8,
+                "sight_changed": 16
+              },
+              "contractor": {
+                "late_cooldown": 48,
+                "morale_retreat": 107,
+                "danger_retreat": 57,
+                "opening_cooldown": 44,
+                "range_changed": 1,
+                "sight_changed": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 4,
+                "opening_cooldown": 3,
+                "rocket_min_range": 262,
+                "unstepped": 1,
+                "sight_changed": 12
+              },
+              "swat": {
+                "opening_cooldown": 59,
+                "danger_retreat": 51,
+                "flank_route": 3,
+                "gait_hold": 10,
+                "late_cooldown": 167,
+                "pair_mover": 124,
+                "range_changed": 3,
+                "sight_changed": 3
+              }
+            }
+          },
+          {
+            "seed": 15,
+            "hp_by_wave": {
+              "1": 8.40000000000002,
+              "2": 24.0000000000001,
+              "3": 9.60000000000002,
+              "4": 21.4
+            },
+            "damage": 63.400000000000134,
+            "n": 47,
+            "rounds": 135,
+            "alive": 23557,
+            "clear": 12263,
+            "idle": 3701,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_walk": 20,
+                "danger_retreat": 432,
+                "flank_route": 115,
+                "gait_hold": 148,
+                "late_cooldown": 467,
+                "morale_retreat": 1161,
+                "opening_cooldown": 456,
+                "range_changed": 4,
+                "sight_changed": 17,
+                "unstepped": 3,
+                "cover_return": 8,
+                "token_cap": 12
+              },
+              "contractor": {
+                "danger_retreat": 192,
+                "gait_hold": 4,
+                "late_cooldown": 7,
+                "morale_retreat": 41,
+                "opening_cooldown": 110,
+                "sight_changed": 3,
+                "unstepped": 1
+              },
+              "rocket_trooper": {
+                "rocket_min_range": 79,
+                "unstepped": 1,
+                "ineligible": 20,
+                "opening_cooldown": 14,
+                "sight_changed": 98,
+                "token_cap": 26
+              },
+              "swat": {
+                "flank_route": 3,
+                "morale_retreat": 111,
+                "opening_cooldown": 72,
+                "pair_mover": 47,
+                "danger_retreat": 28,
+                "sight_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 16,
+            "hp_by_wave": {
+              "1": 7.20000000000002,
+              "2": 12.0,
+              "3": 24.0551471233368,
+              "4": 3.60000000000001
+            },
+            "damage": 46.85514712333683,
+            "n": 47,
+            "rounds": 159,
+            "alive": 26132,
+            "clear": 17971,
+            "idle": 5964,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "danger_retreat": 441,
+                "flank_route": 56,
+                "gait_hold": 113,
+                "late_cooldown": 677,
+                "morale_retreat": 1207,
+                "opening_cooldown": 492,
+                "range_changed": 8,
+                "sight_changed": 8,
+                "cover_return": 34,
+                "cover_walk": 12
+              },
+              "contractor": {
+                "danger_retreat": 58,
+                "late_cooldown": 110,
+                "opening_cooldown": 7,
+                "shift_run": 17,
+                "token_cap": 11,
+                "unstepped": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 10,
+                "other": 10,
+                "rocket_min_range": 1505,
+                "rockets_in_flight": 829,
+                "sight_changed": 3,
+                "token_cap": 71,
+                "unstepped": 1
+              },
+              "swat": {
+                "danger_retreat": 25,
+                "flank_route": 5,
+                "gait_hold": 22,
+                "opening_cooldown": 101,
+                "sight_changed": 4,
+                "pair_mover": 125,
+                "unstepped": 1
+              }
+            }
+          },
+          {
+            "seed": 17,
+            "hp_by_wave": {
+              "1": 1.2,
+              "2": 15.6,
+              "3": 82.0122691114744,
+              "4": 15.6
+            },
+            "damage": 114.4122691114744,
+            "n": 47,
+            "rounds": 199,
+            "alive": 32860,
+            "clear": 21113,
+            "idle": 9250,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "danger_retreat": 923,
+                "flank_route": 110,
+                "gait_hold": 174,
+                "morale_retreat": 1345,
+                "opening_cooldown": 706,
+                "range_changed": 5,
+                "sight_changed": 20,
+                "token_cap": 2,
+                "cover_walk": 290,
+                "late_cooldown": 552,
+                "disabled": 301
+              },
+              "contractor": {
+                "cover_return": 210,
+                "danger_retreat": 314,
+                "gait_hold": 117,
+                "late_cooldown": 267,
+                "opening_cooldown": 63,
+                "sight_changed": 9,
+                "disabled": 128,
+                "shift_run": 80
+              },
+              "rocket_trooper": {
+                "ineligible": 10,
+                "other": 1,
+                "rocket_min_range": 864,
+                "rocket_site": 74,
+                "rockets_in_flight": 4,
+                "sight_changed": 5,
+                "token_cap": 5,
+                "disabled": 126
+              },
+              "swat": {
+                "danger_retreat": 1034,
+                "flank_route": 50,
+                "gait_hold": 78,
+                "late_cooldown": 522,
+                "opening_cooldown": 157,
+                "pair_mover": 386,
+                "range_changed": 2,
+                "sight_changed": 15,
+                "disabled": 301
+              }
+            }
+          },
+          {
+            "seed": 18,
+            "hp_by_wave": {
+              "1": 6.00000000000001,
+              "2": 16.8,
+              "3": 20.4,
+              "4": 28.4457660595576
+            },
+            "damage": 71.6457660595576,
+            "n": 44,
+            "rounds": 180,
+            "alive": 23062,
+            "clear": 14259,
+            "idle": 4236,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 56,
+                "cover_walk": 59,
+                "danger_retreat": 529,
+                "flank_route": 116,
+                "gait_hold": 124,
+                "late_cooldown": 595,
+                "morale_retreat": 1002,
+                "opening_cooldown": 598,
+                "range_changed": 8,
+                "sight_changed": 13,
+                "unstepped": 4
+              },
+              "contractor": {
+                "danger_retreat": 119,
+                "opening_cooldown": 102,
+                "gait_hold": 46,
+                "shift_run": 25,
+                "unstepped": 1
+              },
+              "swat": {
+                "danger_retreat": 226,
+                "flank_route": 23,
+                "gait_hold": 2,
+                "late_cooldown": 339,
+                "morale_retreat": 53,
+                "opening_cooldown": 90,
+                "pair_mover": 66,
+                "unstepped": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 3,
+                "rocket_min_range": 35,
+                "sight_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 19,
+            "hp_by_wave": {
+              "1": 15.6,
+              "2": 9.60000000000002,
+              "3": 11.8234082380931,
+              "4": 1.2
+            },
+            "damage": 38.22340823809312,
+            "n": 43,
+            "rounds": 113,
+            "alive": 18050,
+            "clear": 10202,
+            "idle": 2827,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 64,
+                "cover_walk": 64,
+                "danger_retreat": 516,
+                "flank_route": 98,
+                "gait_hold": 135,
+                "late_cooldown": 276,
+                "morale_retreat": 730,
+                "opening_cooldown": 507,
+                "range_changed": 7,
+                "sight_changed": 9,
+                "unstepped": 7,
+                "token_cap": 4
+              },
+              "contractor": {
+                "danger_retreat": 62,
+                "late_cooldown": 22,
+                "morale_retreat": 35,
+                "opening_cooldown": 49,
+                "sight_changed": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 12,
+                "rocket_min_range": 221,
+                "sight_changed": 8
+              }
+            }
+          },
+          {
+            "seed": 20,
+            "hp_by_wave": {
+              "1": 15.6,
+              "2": 9.60000000000002,
+              "3": 12.0,
+              "4": 13.9289260387421
+            },
+            "damage": 51.12892603874212,
+            "n": 51,
+            "rounds": 202,
+            "alive": 25921,
+            "clear": 17844,
+            "idle": 5237,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 153,
+                "cover_walk": 78,
+                "danger_retreat": 292,
+                "flank_route": 103,
+                "gait_hold": 212,
+                "late_cooldown": 238,
+                "morale_retreat": 1009,
+                "opening_cooldown": 911,
+                "range_changed": 4,
+                "sight_changed": 21,
+                "unstepped": 5
+              },
+              "contractor": {
+                "gait_hold": 94,
+                "opening_cooldown": 107,
+                "sight_changed": 4,
+                "danger_retreat": 44,
+                "late_cooldown": 108,
+                "morale_retreat": 76,
+                "range_changed": 4,
+                "shift_run": 68
+              },
+              "rocket_trooper": {
+                "ineligible": 16,
+                "other": 1,
+                "rocket_min_range": 775,
+                "rocket_site": 3,
+                "rockets_in_flight": 19,
+                "sight_changed": 26,
+                "token_cap": 26
+              },
+              "swat": {
+                "danger_retreat": 191,
+                "flank_route": 40,
+                "gait_hold": 13,
+                "late_cooldown": 307,
+                "opening_cooldown": 96,
+                "pair_mover": 186,
+                "sight_changed": 6,
+                "unstepped": 1
+              }
+            }
+          }
+        ]
+      },
+      "trial": {
+        "rev": "4aa0291557dba77f684f721b64a84aed0527cfee",
+        "flags": [
+          "--foe-ranged-panic=0.166667"
+        ],
+        "profile": "average",
+        "waves": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "controls": "wheel",
+        "pick": "greedy",
+        "ticks_per_second": 60,
+        "seeds": [
+          {
+            "seed": 1,
+            "hp_by_wave": {
+              "1": 14.4,
+              "2": 8.40000000000002,
+              "3": 17.030667980512,
+              "4": 23.7999993801117
+            },
+            "damage": 63.63066736062372,
+            "n": 45,
+            "rounds": 140,
+            "alive": 17040,
+            "clear": 11105,
+            "idle": 3065,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 77,
+                "cover_walk": 187,
+                "danger_retreat": 395,
+                "flank_route": 71,
+                "gait_hold": 77,
+                "late_cooldown": 435,
+                "morale_retreat": 58,
+                "opening_cooldown": 521,
+                "range_changed": 5,
+                "sight_changed": 9
+              },
+              "contractor": {
+                "opening_cooldown": 91,
+                "shift_run": 87,
+                "danger_retreat": 62,
+                "late_cooldown": 32,
+                "range_changed": 1,
+                "sight_changed": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 2,
+                "opening_cooldown": 53,
+                "rocket_min_range": 456,
+                "rockets_in_flight": 17,
+                "sight_changed": 3
+              },
+              "swat": {
+                "opening_cooldown": 70,
+                "pair_mover": 86,
+                "danger_retreat": 196,
+                "flank_route": 11,
+                "gait_hold": 3,
+                "late_cooldown": 57,
+                "sight_changed": 2
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "hp_by_wave": {
+              "1": 8.40000000000002,
+              "2": 7.20000000000002,
+              "3": 9.50283174514772,
+              "4": 8.40000000000002
+            },
+            "damage": 33.50283174514778,
+            "n": 42,
+            "rounds": 118,
+            "alive": 15136,
+            "clear": 9643,
+            "idle": 2825,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 73,
+                "cover_walk": 159,
+                "danger_retreat": 217,
+                "flank_route": 72,
+                "gait_hold": 83,
+                "late_cooldown": 305,
+                "morale_retreat": 106,
+                "opening_cooldown": 690,
+                "range_changed": 5,
+                "sight_changed": 12,
+                "token_cap": 26,
+                "unstepped": 5
+              },
+              "contractor": {
+                "danger_retreat": 158,
+                "late_cooldown": 174,
+                "opening_cooldown": 85,
+                "sight_changed": 2,
+                "gait_hold": 4
+              },
+              "rocket_trooper": {
+                "ineligible": 6,
+                "opening_cooldown": 1,
+                "rocket_min_range": 587,
+                "sight_changed": 18,
+                "unstepped": 1
+              },
+              "swat": {
+                "flank_route": 7,
+                "opening_cooldown": 28,
+                "sight_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 3,
+            "hp_by_wave": {
+              "1": 7.20000000000002,
+              "2": 14.4,
+              "3": 3.60000000000001,
+              "4": 6.00000000000001
+            },
+            "damage": 31.20000000000004,
+            "n": 46,
+            "rounds": 106,
+            "alive": 18345,
+            "clear": 8792,
+            "idle": 2608,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 37,
+                "cover_walk": 27,
+                "danger_retreat": 836,
+                "flank_route": 59,
+                "gait_hold": 104,
+                "late_cooldown": 550,
+                "morale_retreat": 152,
+                "opening_cooldown": 433,
+                "other": 200,
+                "range_changed": 5,
+                "sight_changed": 9,
+                "unstepped": 4
+              },
+              "contractor": {
+                "gait_hold": 4,
+                "late_cooldown": 3,
+                "opening_cooldown": 30
+              },
+              "rocket_trooper": {
+                "rocket_min_range": 1,
+                "token_cap": 2,
+                "ineligible": 12,
+                "sight_changed": 4
+              },
+              "swat": {
+                "opening_cooldown": 58,
+                "pair_mover": 77,
+                "sight_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 4,
+            "hp_by_wave": {
+              "1": 6.00000000000001,
+              "2": 14.4,
+              "3": 16.410631608963,
+              "4": 16.8
+            },
+            "damage": 53.61063160896301,
+            "n": 48,
+            "rounds": 157,
+            "alive": 22104,
+            "clear": 14609,
+            "idle": 5156,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 76,
+                "cover_walk": 297,
+                "danger_retreat": 886,
+                "flank_route": 165,
+                "gait_hold": 118,
+                "late_cooldown": 559,
+                "morale_retreat": 319,
+                "opening_cooldown": 645,
+                "range_changed": 11,
+                "sight_changed": 13
+              },
+              "contractor": {
+                "danger_retreat": 501,
+                "gait_hold": 20,
+                "late_cooldown": 149,
+                "morale_retreat": 38,
+                "opening_cooldown": 87,
+                "shift_run": 57,
+                "range_changed": 1,
+                "sight_changed": 4
+              },
+              "rocket_trooper": {
+                "ineligible": 3,
+                "opening_cooldown": 29,
+                "rocket_min_range": 369,
+                "token_cap": 38,
+                "sight_changed": 1
+              },
+              "swat": {
+                "danger_retreat": 242,
+                "late_cooldown": 121,
+                "opening_cooldown": 114,
+                "pair_mover": 264,
+                "sight_changed": 6,
+                "flank_route": 10,
+                "gait_hold": 13
+              }
+            }
+          },
+          {
+            "seed": 5,
+            "hp_by_wave": {
+              "1": 14.4,
+              "2": 10.8,
+              "3": 17.0256294250489,
+              "4": 98.2340513308843
+            },
+            "damage": 140.4596807559332,
+            "n": 45,
+            "rounds": 199,
+            "alive": 31670,
+            "clear": 21764,
+            "idle": 6768,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 42,
+                "danger_retreat": 890,
+                "flank_route": 206,
+                "gait_hold": 137,
+                "late_cooldown": 1177,
+                "morale_retreat": 100,
+                "opening_cooldown": 952,
+                "other": 77,
+                "range_changed": 6,
+                "sight_changed": 32,
+                "unstepped": 4,
+                "cover_walk": 12
+              },
+              "contractor": {
+                "danger_retreat": 48,
+                "late_cooldown": 47,
+                "opening_cooldown": 28,
+                "range_changed": 1,
+                "shift_run": 5
+              },
+              "rocket_trooper": {
+                "ineligible": 15,
+                "rocket_min_range": 2529,
+                "unstepped": 1,
+                "opening_cooldown": 25,
+                "other": 7,
+                "rocket_site": 54,
+                "rockets_in_flight": 104,
+                "sight_changed": 7,
+                "token_cap": 12
+              },
+              "swat": {
+                "danger_retreat": 106,
+                "gait_hold": 31,
+                "opening_cooldown": 15,
+                "pair_mover": 97,
+                "sight_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 6,
+            "hp_by_wave": {
+              "1": 22.8000000000001,
+              "2": 12.0,
+              "3": 32.2491089661917,
+              "4": 18.5311639626821
+            },
+            "damage": 85.5802729288739,
+            "n": 46,
+            "rounds": 223,
+            "alive": 27418,
+            "clear": 18292,
+            "idle": 4222,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 84,
+                "danger_retreat": 722,
+                "flank_route": 178,
+                "gait_hold": 128,
+                "late_cooldown": 754,
+                "morale_retreat": 122,
+                "opening_cooldown": 1006,
+                "range_changed": 13,
+                "sight_changed": 30,
+                "token_cap": 8,
+                "cover_walk": 98,
+                "unstepped": 3
+              },
+              "contractor": {
+                "danger_retreat": 105,
+                "late_cooldown": 65,
+                "opening_cooldown": 69,
+                "shift_run": 82,
+                "unstepped": 2,
+                "range_changed": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 7,
+                "rocket_min_range": 242,
+                "rocket_site": 35,
+                "sight_changed": 9,
+                "token_cap": 16
+              },
+              "swat": {
+                "danger_retreat": 57,
+                "flank_route": 10,
+                "late_cooldown": 223,
+                "opening_cooldown": 17,
+                "pair_mover": 131,
+                "range_changed": 1,
+                "sight_changed": 4
+              }
+            }
+          },
+          {
+            "seed": 7,
+            "hp_by_wave": {
+              "1": 12.0,
+              "2": 13.2,
+              "3": 9.90830909411115,
+              "4": 8.40000000000002
+            },
+            "damage": 43.50830909411117,
+            "n": 46,
+            "rounds": 161,
+            "alive": 19048,
+            "clear": 12532,
+            "idle": 3518,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 37,
+                "cover_walk": 108,
+                "danger_retreat": 473,
+                "flank_route": 117,
+                "gait_hold": 134,
+                "late_cooldown": 459,
+                "morale_retreat": 121,
+                "opening_cooldown": 823,
+                "range_changed": 12,
+                "sight_changed": 23,
+                "token_cap": 2
+              },
+              "contractor": {
+                "danger_retreat": 313,
+                "late_cooldown": 62,
+                "opening_cooldown": 134,
+                "shift_run": 72,
+                "gait_hold": 24,
+                "morale_retreat": 26,
+                "range_changed": 2
+              },
+              "rocket_trooper": {
+                "ineligible": 3,
+                "sight_changed": 3,
+                "token_cap": 55,
+                "rocket_min_range": 71
+              },
+              "swat": {
+                "danger_retreat": 131,
+                "late_cooldown": 64,
+                "opening_cooldown": 63,
+                "pair_mover": 181,
+                "sight_changed": 2,
+                "unstepped": 2,
+                "flank_route": 1
+              }
+            }
+          },
+          {
+            "seed": 8,
+            "hp_by_wave": {
+              "1": 16.8,
+              "2": 15.6,
+              "3": 13.2,
+              "4": 10.8
+            },
+            "damage": 56.4,
+            "n": 47,
+            "rounds": 111,
+            "alive": 15534,
+            "clear": 8845,
+            "idle": 2653,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 49,
+                "cover_walk": 76,
+                "danger_retreat": 547,
+                "flank_route": 132,
+                "gait_hold": 109,
+                "late_cooldown": 364,
+                "morale_retreat": 56,
+                "opening_cooldown": 575,
+                "range_changed": 3,
+                "sight_changed": 16,
+                "token_cap": 10,
+                "unstepped": 3
+              },
+              "contractor": {
+                "opening_cooldown": 51,
+                "range_changed": 1,
+                "unstepped": 2
+              },
+              "rocket_trooper": {
+                "rocket_min_range": 27,
+                "unstepped": 1,
+                "opening_cooldown": 17,
+                "token_cap": 47
+              },
+              "swat": {
+                "danger_retreat": 100,
+                "flank_route": 11,
+                "opening_cooldown": 77,
+                "pair_mover": 335,
+                "range_changed": 1,
+                "sight_changed": 1,
+                "cover_return": 12,
+                "late_cooldown": 30
+              }
+            }
+          },
+          {
+            "seed": 9,
+            "hp_by_wave": {
+              "1": 24.0000000000001,
+              "2": 9.60000000000002,
+              "3": 30.6739915490151,
+              "4": 35.2960403283438
+            },
+            "damage": 99.57003187735901,
+            "n": 43,
+            "rounds": 209,
+            "alive": 29258,
+            "clear": 19271,
+            "idle": 6493,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 203,
+                "cover_walk": 151,
+                "danger_retreat": 928,
+                "flank_route": 188,
+                "gait_hold": 379,
+                "late_cooldown": 1139,
+                "morale_retreat": 138,
+                "opening_cooldown": 599,
+                "range_changed": 2,
+                "sight_changed": 40,
+                "unstepped": 5
+              },
+              "contractor": {
+                "danger_retreat": 62,
+                "gait_hold": 59,
+                "late_cooldown": 78,
+                "opening_cooldown": 65,
+                "range_changed": 3,
+                "shift_run": 215
+              },
+              "rocket_trooper": {
+                "other": 3,
+                "rocket_min_range": 868,
+                "rockets_in_flight": 16,
+                "token_cap": 47
+              },
+              "swat": {
+                "danger_retreat": 240,
+                "late_cooldown": 340,
+                "opening_cooldown": 66,
+                "pair_mover": 656,
+                "sight_changed": 3
+              }
+            }
+          },
+          {
+            "seed": 10,
+            "hp_by_wave": {
+              "1": 12.0,
+              "2": 14.4,
+              "3": 13.2,
+              "4": 20.2341939926148
+            },
+            "damage": 59.8341939926148,
+            "n": 43,
+            "rounds": 129,
+            "alive": 22275,
+            "clear": 11894,
+            "idle": 4410,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "danger_retreat": 833,
+                "flank_route": 191,
+                "gait_hold": 195,
+                "late_cooldown": 509,
+                "morale_retreat": 34,
+                "opening_cooldown": 555,
+                "sight_changed": 20,
+                "token_cap": 1,
+                "unstepped": 3,
+                "cover_return": 43,
+                "cover_walk": 13,
+                "range_changed": 5
+              },
+              "contractor": {
+                "danger_retreat": 125,
+                "opening_cooldown": 90,
+                "shift_run": 16,
+                "unstepped": 3
+              },
+              "rocket_trooper": {
+                "rocket_min_range": 836,
+                "unstepped": 1,
+                "ineligible": 4,
+                "sight_changed": 1
+              },
+              "swat": {
+                "danger_retreat": 160,
+                "flank_route": 20,
+                "opening_cooldown": 105,
+                "late_cooldown": 292,
+                "pair_mover": 353,
+                "range_changed": 1,
+                "sight_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 11,
+            "hp_by_wave": {
+              "1": 13.2,
+              "2": 14.4,
+              "3": 33.6000000000001,
+              "4": 95.783333333334
+            },
+            "damage": 156.9833333333341,
+            "n": 48,
+            "rounds": 221,
+            "alive": 34673,
+            "clear": 23908,
+            "idle": 7927,
+            "death_wave": 4,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 18,
+                "danger_retreat": 1037,
+                "flank_route": 116,
+                "gait_hold": 192,
+                "late_cooldown": 1363,
+                "morale_retreat": 192,
+                "opening_cooldown": 641,
+                "range_changed": 16,
+                "sight_changed": 22,
+                "cover_walk": 2
+              },
+              "contractor": {
+                "danger_retreat": 180,
+                "gait_hold": 48,
+                "late_cooldown": 98,
+                "opening_cooldown": 34,
+                "shift_run": 2
+              },
+              "rocket_trooper": {
+                "ineligible": 22,
+                "rocket_min_range": 2262,
+                "sight_changed": 23,
+                "other": 18,
+                "rocket_site": 425,
+                "rockets_in_flight": 367,
+                "token_cap": 9
+              },
+              "swat": {
+                "danger_retreat": 324,
+                "flank_route": 33,
+                "gait_hold": 26,
+                "late_cooldown": 315,
+                "opening_cooldown": 50,
+                "pair_mover": 84,
+                "sight_changed": 8
+              }
+            }
+          },
+          {
+            "seed": 12,
+            "hp_by_wave": {
+              "1": 25.2000000000001,
+              "2": 12.0,
+              "3": 8.40000000000002,
+              "4": 9.58786285718284
+            },
+            "damage": 55.18786285718296,
+            "n": 46,
+            "rounds": 162,
+            "alive": 22130,
+            "clear": 13572,
+            "idle": 3486,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 78,
+                "cover_walk": 130,
+                "danger_retreat": 752,
+                "flank_route": 103,
+                "gait_hold": 306,
+                "late_cooldown": 962,
+                "morale_retreat": 110,
+                "opening_cooldown": 583,
+                "range_changed": 11,
+                "sight_changed": 20,
+                "token_cap": 6,
+                "unstepped": 4
+              },
+              "contractor": {
+                "opening_cooldown": 8
+              },
+              "swat": {
+                "danger_retreat": 47,
+                "late_cooldown": 27,
+                "opening_cooldown": 100,
+                "pair_mover": 194,
+                "unstepped": 2,
+                "sight_changed": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 1,
+                "sight_changed": 1,
+                "token_cap": 40
+              }
+            }
+          },
+          {
+            "seed": 13,
+            "hp_by_wave": {
+              "1": 8.40000000000002,
+              "2": 21.6000000000001,
+              "3": 30.0000000000001,
+              "4": 22.774820804596
+            },
+            "damage": 82.77482080459622,
+            "n": 44,
+            "rounds": 190,
+            "alive": 23162,
+            "clear": 16072,
+            "idle": 4332,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 87,
+                "cover_walk": 47,
+                "danger_retreat": 915,
+                "flank_route": 160,
+                "gait_hold": 149,
+                "late_cooldown": 640,
+                "morale_retreat": 105,
+                "opening_cooldown": 464,
+                "range_changed": 5,
+                "sight_changed": 19,
+                "unstepped": 4
+              },
+              "contractor": {
+                "opening_cooldown": 68,
+                "range_changed": 3,
+                "danger_retreat": 109,
+                "gait_hold": 27,
+                "late_cooldown": 72,
+                "shift_run": 149
+              },
+              "rocket_trooper": {
+                "rocket_min_range": 529,
+                "opening_cooldown": 14,
+                "other": 1,
+                "token_cap": 29
+              },
+              "swat": {
+                "flank_route": 5,
+                "opening_cooldown": 140,
+                "sight_changed": 10,
+                "danger_retreat": 47,
+                "late_cooldown": 54,
+                "pair_mover": 479,
+                "range_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 14,
+            "hp_by_wave": {
+              "1": 16.8,
+              "2": 8.40000000000002,
+              "3": 2.40000000000001,
+              "4": 25.2661659399669
+            },
+            "damage": 52.86616593996693,
+            "n": 42,
+            "rounds": 159,
+            "alive": 20504,
+            "clear": 13294,
+            "idle": 3859,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 119,
+                "cover_walk": 201,
+                "danger_retreat": 932,
+                "flank_route": 133,
+                "gait_hold": 115,
+                "late_cooldown": 551,
+                "morale_retreat": 154,
+                "opening_cooldown": 499,
+                "range_changed": 6,
+                "sight_changed": 15,
+                "token_cap": 2
+              },
+              "contractor": {
+                "gait_hold": 13,
+                "sight_changed": 2,
+                "danger_retreat": 19,
+                "opening_cooldown": 44,
+                "range_changed": 1,
+                "shift_run": 9
+              },
+              "rocket_trooper": {
+                "ineligible": 6,
+                "rocket_min_range": 158,
+                "unstepped": 1,
+                "sight_changed": 7,
+                "token_cap": 10
+              },
+              "swat": {
+                "flank_route": 10,
+                "late_cooldown": 123,
+                "opening_cooldown": 71,
+                "danger_retreat": 125,
+                "pair_mover": 532,
+                "sight_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 15,
+            "hp_by_wave": {
+              "1": 8.40000000000002,
+              "2": 19.2,
+              "3": 4.80000000000001,
+              "4": 3.84690295855205
+            },
+            "damage": 36.24690295855208,
+            "n": 47,
+            "rounds": 130,
+            "alive": 18439,
+            "clear": 9967,
+            "idle": 2671,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_walk": 145,
+                "danger_retreat": 304,
+                "flank_route": 144,
+                "gait_hold": 235,
+                "late_cooldown": 526,
+                "morale_retreat": 137,
+                "opening_cooldown": 522,
+                "range_changed": 9,
+                "sight_changed": 21,
+                "unstepped": 3,
+                "cover_return": 26
+              },
+              "contractor": {
+                "danger_retreat": 125,
+                "opening_cooldown": 126,
+                "shift_run": 2,
+                "unstepped": 1,
+                "gait_hold": 9,
+                "sight_changed": 2
+              },
+              "rocket_trooper": {
+                "rocket_min_range": 76,
+                "unstepped": 1,
+                "ineligible": 3,
+                "opening_cooldown": 14,
+                "sight_changed": 3
+              },
+              "swat": {
+                "danger_retreat": 37,
+                "flank_route": 28,
+                "morale_retreat": 29,
+                "opening_cooldown": 99,
+                "sight_changed": 2,
+                "late_cooldown": 42
+              }
+            }
+          },
+          {
+            "seed": 16,
+            "hp_by_wave": {
+              "1": 10.8,
+              "2": 14.4,
+              "3": 52.5428220510483,
+              "4": 2.40000000000001
+            },
+            "damage": 80.14282205104831,
+            "n": 47,
+            "rounds": 206,
+            "alive": 30102,
+            "clear": 20908,
+            "idle": 5676,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "danger_retreat": 865,
+                "flank_route": 118,
+                "gait_hold": 299,
+                "late_cooldown": 862,
+                "morale_retreat": 151,
+                "opening_cooldown": 569,
+                "range_changed": 7,
+                "sight_changed": 21,
+                "cover_return": 33,
+                "cover_walk": 33,
+                "token_cap": 3
+              },
+              "contractor": {
+                "danger_retreat": 48,
+                "gait_hold": 35,
+                "late_cooldown": 92,
+                "opening_cooldown": 7,
+                "shift_run": 53,
+                "unstepped": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 7,
+                "other": 12,
+                "rocket_min_range": 1181,
+                "rockets_in_flight": 730,
+                "sight_changed": 2,
+                "token_cap": 40,
+                "unstepped": 1
+              },
+              "swat": {
+                "danger_retreat": 99,
+                "flank_route": 49,
+                "gait_hold": 81,
+                "late_cooldown": 112,
+                "opening_cooldown": 92,
+                "sight_changed": 10,
+                "morale_retreat": 23,
+                "pair_mover": 38,
+                "range_changed": 1,
+                "unstepped": 1
+              }
+            }
+          },
+          {
+            "seed": 17,
+            "hp_by_wave": {
+              "1": 4.80000000000001,
+              "2": 22.8000000000001,
+              "3": 14.0212188561758,
+              "4": 13.2
+            },
+            "damage": 54.82121885617591,
+            "n": 47,
+            "rounds": 209,
+            "alive": 29157,
+            "clear": 19179,
+            "idle": 6229,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 93,
+                "cover_walk": 54,
+                "danger_retreat": 965,
+                "flank_route": 177,
+                "gait_hold": 313,
+                "late_cooldown": 1172,
+                "morale_retreat": 115,
+                "opening_cooldown": 511,
+                "range_changed": 5,
+                "sight_changed": 25,
+                "token_cap": 2,
+                "disabled": 115
+              },
+              "contractor": {
+                "danger_retreat": 120,
+                "late_cooldown": 140,
+                "opening_cooldown": 63,
+                "range_changed": 1,
+                "disabled": 107,
+                "gait_hold": 25,
+                "other": 29,
+                "sight_changed": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 7,
+                "opening_cooldown": 1,
+                "rocket_min_range": 631,
+                "sight_changed": 2,
+                "token_cap": 96,
+                "disabled": 187
+              },
+              "swat": {
+                "danger_retreat": 190,
+                "flank_route": 76,
+                "late_cooldown": 274,
+                "opening_cooldown": 188,
+                "pair_mover": 335,
+                "sight_changed": 8,
+                "disabled": 192,
+                "gait_hold": 9
+              }
+            }
+          },
+          {
+            "seed": 18,
+            "hp_by_wave": {
+              "1": 4.80000000000001,
+              "2": 14.4,
+              "3": 25.2000000000001,
+              "4": 40.329703783989
+            },
+            "damage": 84.72970378398911,
+            "n": 44,
+            "rounds": 158,
+            "alive": 19744,
+            "clear": 12324,
+            "idle": 3111,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 47,
+                "cover_walk": 43,
+                "danger_retreat": 433,
+                "flank_route": 159,
+                "gait_hold": 163,
+                "late_cooldown": 534,
+                "morale_retreat": 97,
+                "opening_cooldown": 740,
+                "range_changed": 6,
+                "sight_changed": 16,
+                "unstepped": 4,
+                "token_cap": 21
+              },
+              "contractor": {
+                "danger_retreat": 256,
+                "gait_hold": 7,
+                "late_cooldown": 126,
+                "morale_retreat": 29,
+                "opening_cooldown": 92,
+                "range_changed": 1,
+                "sight_changed": 2,
+                "unstepped": 1
+              },
+              "swat": {
+                "danger_retreat": 139,
+                "flank_route": 19,
+                "opening_cooldown": 53,
+                "pair_mover": 40,
+                "range_changed": 1,
+                "sight_changed": 1,
+                "unstepped": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 1,
+                "rocket_min_range": 77,
+                "sight_changed": 2
+              }
+            }
+          },
+          {
+            "seed": 19,
+            "hp_by_wave": {
+              "1": 15.6,
+              "2": 8.40000000000002,
+              "3": 26.3533754984538,
+              "4": 0.0
+            },
+            "damage": 50.35337549845382,
+            "n": 43,
+            "rounds": 123,
+            "alive": 17659,
+            "clear": 10613,
+            "idle": 3220,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 83,
+                "cover_walk": 56,
+                "danger_retreat": 669,
+                "flank_route": 161,
+                "gait_hold": 254,
+                "late_cooldown": 693,
+                "morale_retreat": 152,
+                "opening_cooldown": 489,
+                "sight_changed": 14,
+                "unstepped": 7,
+                "other": 69,
+                "range_changed": 7
+              },
+              "contractor": {
+                "danger_retreat": 53,
+                "gait_hold": 28,
+                "late_cooldown": 137,
+                "morale_retreat": 2,
+                "opening_cooldown": 26,
+                "shift_run": 55,
+                "sight_changed": 3
+              },
+              "rocket_trooper": {
+                "ineligible": 5,
+                "rocket_min_range": 253,
+                "sight_changed": 4
+              }
+            }
+          },
+          {
+            "seed": 20,
+            "hp_by_wave": {
+              "1": 19.2,
+              "2": 12.0,
+              "3": 18.0892372926076,
+              "4": 22.0931085745494
+            },
+            "damage": 71.382345867157,
+            "n": 51,
+            "rounds": 234,
+            "alive": 27467,
+            "clear": 17944,
+            "idle": 4106,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 144,
+                "cover_walk": 67,
+                "danger_retreat": 643,
+                "flank_route": 124,
+                "gait_hold": 165,
+                "late_cooldown": 489,
+                "morale_retreat": 22,
+                "opening_cooldown": 598,
+                "range_changed": 2,
+                "sight_changed": 15,
+                "other": 281,
+                "unstepped": 5
+              },
+              "contractor": {
+                "gait_hold": 49,
+                "opening_cooldown": 116,
+                "danger_retreat": 86,
+                "late_cooldown": 87,
+                "shift_run": 197,
+                "sight_changed": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 6,
+                "other": 1,
+                "rocket_min_range": 558,
+                "sight_changed": 5,
+                "token_cap": 38
+              },
+              "swat": {
+                "danger_retreat": 127,
+                "late_cooldown": 69,
+                "morale_retreat": 3,
+                "opening_cooldown": 73,
+                "pair_mover": 126,
+                "range_changed": 2,
+                "sight_changed": 5,
+                "flank_route": 2
+              }
+            }
+          }
+        ]
+      }
+    },
+    "novice": {
+      "default": {
+        "rev": "62c5a6e9afc858a5196afe23b8a6320cc343504e",
+        "flags": [],
+        "profile": "novice",
+        "waves": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "controls": "wheel",
+        "pick": "greedy",
+        "ticks_per_second": 60,
+        "seeds": [
+          {
+            "seed": 1,
+            "hp_by_wave": {
+              "1": 12.0,
+              "2": 9.60000000000002,
+              "3": 0.942456277211505,
+              "4": 2.40000000000001
+            },
+            "damage": 24.942456277211534,
+            "n": 45,
+            "rounds": 92,
+            "alive": 14250,
+            "clear": 9516,
+            "idle": 3996,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 22,
+                "cover_walk": 66,
+                "flank_route": 26,
+                "gait_hold": 2,
+                "late_cooldown": 162,
+                "morale_retreat": 1205,
+                "opening_cooldown": 503,
+                "range_changed": 6,
+                "sight_changed": 6,
+                "danger_retreat": 162
+              },
+              "contractor": {
+                "gait_hold": 34,
+                "opening_cooldown": 71,
+                "danger_retreat": 55,
+                "range_changed": 1,
+                "sight_changed": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 3,
+                "opening_cooldown": 52,
+                "other": 1,
+                "rocket_min_range": 1292,
+                "rockets_in_flight": 40,
+                "sight_changed": 3,
+                "token_cap": 28
+              },
+              "swat": {
+                "danger_retreat": 82,
+                "opening_cooldown": 55,
+                "pair_mover": 113,
+                "flank_route": 5
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "hp_by_wave": {
+              "1": 18.0,
+              "2": 4.80000000000001,
+              "3": 5.17710297902426,
+              "4": 45.9442777395249
+            },
+            "damage": 73.92138071854917,
+            "n": 42,
+            "rounds": 143,
+            "alive": 17316,
+            "clear": 12084,
+            "idle": 4024,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 37,
+                "cover_walk": 267,
+                "danger_retreat": 387,
+                "flank_route": 79,
+                "gait_hold": 67,
+                "late_cooldown": 303,
+                "morale_retreat": 1113,
+                "opening_cooldown": 587,
+                "range_changed": 5,
+                "sight_changed": 16,
+                "token_cap": 21,
+                "unstepped": 5
+              },
+              "contractor": {
+                "danger_retreat": 253,
+                "opening_cooldown": 62,
+                "gait_hold": 3,
+                "late_cooldown": 120,
+                "range_changed": 1,
+                "shift_run": 1,
+                "sight_changed": 2
+              },
+              "rocket_trooper": {
+                "ineligible": 3,
+                "opening_cooldown": 1,
+                "rocket_min_range": 487,
+                "unstepped": 1,
+                "sight_changed": 2
+              },
+              "swat": {
+                "danger_retreat": 60,
+                "gait_hold": 30,
+                "morale_retreat": 62,
+                "opening_cooldown": 48,
+                "sight_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 3,
+            "hp_by_wave": {
+              "1": 7.20000000000002,
+              "2": 10.8,
+              "3": 9.60000000000002,
+              "4": 54.1125175158183
+            },
+            "damage": 81.71251751581833,
+            "n": 46,
+            "rounds": 113,
+            "alive": 21421,
+            "clear": 11261,
+            "idle": 4053,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 40,
+                "danger_retreat": 455,
+                "flank_route": 120,
+                "late_cooldown": 774,
+                "morale_retreat": 1509,
+                "opening_cooldown": 454,
+                "range_changed": 6,
+                "unstepped": 4,
+                "gait_hold": 37,
+                "sight_changed": 8
+              },
+              "contractor": {
+                "opening_cooldown": 58,
+                "range_changed": 2,
+                "danger_retreat": 81,
+                "sight_changed": 1
+              },
+              "rocket_trooper": {
+                "rocket_min_range": 306,
+                "ineligible": 10,
+                "sight_changed": 5
+              },
+              "swat": {
+                "flank_route": 22,
+                "late_cooldown": 83,
+                "opening_cooldown": 78
+              }
+            }
+          },
+          {
+            "seed": 4,
+            "hp_by_wave": {
+              "1": 6.00000000000001,
+              "2": 12.0,
+              "3": 14.4,
+              "4": 33.4
+            },
+            "damage": 65.80000000000001,
+            "n": 48,
+            "rounds": 158,
+            "alive": 21446,
+            "clear": 14062,
+            "idle": 4939,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 30,
+                "danger_retreat": 873,
+                "flank_route": 132,
+                "gait_hold": 85,
+                "morale_retreat": 1346,
+                "opening_cooldown": 981,
+                "range_changed": 6,
+                "sight_changed": 17,
+                "cover_walk": 15,
+                "late_cooldown": 178,
+                "other": 10
+              },
+              "contractor": {
+                "late_cooldown": 131,
+                "opening_cooldown": 87,
+                "range_changed": 1,
+                "shift_run": 2,
+                "danger_retreat": 62,
+                "gait_hold": 27,
+                "morale_retreat": 47,
+                "other": 2,
+                "sight_changed": 3
+              },
+              "rocket_trooper": {
+                "ineligible": 1,
+                "opening_cooldown": 29,
+                "rocket_min_range": 330,
+                "token_cap": 70
+              },
+              "swat": {
+                "danger_retreat": 179,
+                "opening_cooldown": 112,
+                "pair_mover": 153,
+                "range_changed": 1,
+                "sight_changed": 5,
+                "flank_route": 14,
+                "gait_hold": 6,
+                "late_cooldown": 4
+              }
+            }
+          },
+          {
+            "seed": 5,
+            "hp_by_wave": {
+              "1": 10.8,
+              "2": 8.40000000000002,
+              "3": 52.4272649288178,
+              "4": 85.7060684045162
+            },
+            "damage": 157.33333333333402,
+            "n": 45,
+            "rounds": 197,
+            "alive": 34081,
+            "clear": 25917,
+            "idle": 11961,
+            "death_wave": 4,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 40,
+                "danger_retreat": 846,
+                "flank_route": 154,
+                "gait_hold": 129,
+                "late_cooldown": 1348,
+                "morale_retreat": 1542,
+                "opening_cooldown": 679,
+                "sight_changed": 24,
+                "unstepped": 4,
+                "range_changed": 8,
+                "cover_walk": 21,
+                "other": 26
+              },
+              "contractor": {
+                "morale_retreat": 3,
+                "opening_cooldown": 86,
+                "shift_run": 15,
+                "danger_retreat": 115,
+                "gait_hold": 62,
+                "late_cooldown": 93,
+                "sight_changed": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 3,
+                "rocket_min_range": 6179,
+                "rocket_site": 23,
+                "unstepped": 1,
+                "opening_cooldown": 26,
+                "other": 3,
+                "rockets_in_flight": 29,
+                "sight_changed": 2,
+                "token_cap": 14
+              },
+              "swat": {
+                "danger_retreat": 259,
+                "flank_route": 5,
+                "gait_hold": 38,
+                "late_cooldown": 54,
+                "opening_cooldown": 17,
+                "pair_mover": 110,
+                "sight_changed": 2
+              }
+            }
+          },
+          {
+            "seed": 6,
+            "hp_by_wave": {
+              "1": 10.8,
+              "2": 3.60000000000001,
+              "3": 31.5511671702067,
+              "4": 10.8
+            },
+            "damage": 56.75116717020671,
+            "n": 46,
+            "rounds": 131,
+            "alive": 22864,
+            "clear": 13124,
+            "idle": 4841,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 92,
+                "cover_walk": 77,
+                "danger_retreat": 675,
+                "flank_route": 122,
+                "gait_hold": 98,
+                "late_cooldown": 322,
+                "morale_retreat": 1323,
+                "opening_cooldown": 763,
+                "range_changed": 8,
+                "sight_changed": 12,
+                "token_cap": 13,
+                "unstepped": 3
+              },
+              "contractor": {
+                "danger_retreat": 99,
+                "late_cooldown": 20,
+                "morale_retreat": 179,
+                "opening_cooldown": 69,
+                "range_changed": 3,
+                "shift_run": 90,
+                "sight_changed": 3,
+                "unstepped": 2
+              },
+              "rocket_trooper": {
+                "ineligible": 3,
+                "rocket_min_range": 272,
+                "sight_changed": 2,
+                "token_cap": 26
+              },
+              "swat": {
+                "danger_retreat": 229,
+                "late_cooldown": 153,
+                "opening_cooldown": 20,
+                "pair_mover": 142,
+                "sight_changed": 4,
+                "gait_hold": 17
+              }
+            }
+          },
+          {
+            "seed": 7,
+            "hp_by_wave": {
+              "1": 12.0,
+              "2": 13.2,
+              "3": 13.2,
+              "4": 42.2375066439311
+            },
+            "damage": 80.63750664393109,
+            "n": 46,
+            "rounds": 180,
+            "alive": 23829,
+            "clear": 15704,
+            "idle": 5519,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "danger_retreat": 514,
+                "flank_route": 100,
+                "gait_hold": 94,
+                "late_cooldown": 372,
+                "morale_retreat": 778,
+                "opening_cooldown": 767,
+                "range_changed": 8,
+                "sight_changed": 21,
+                "cover_return": 71,
+                "cover_walk": 501,
+                "token_cap": 2
+              },
+              "contractor": {
+                "danger_retreat": 366,
+                "opening_cooldown": 132,
+                "range_changed": 1,
+                "shift_run": 23,
+                "gait_hold": 17,
+                "late_cooldown": 206,
+                "morale_retreat": 59,
+                "sight_changed": 7
+              },
+              "rocket_trooper": {
+                "ineligible": 2,
+                "rocket_min_range": 70,
+                "sight_changed": 1,
+                "token_cap": 105
+              },
+              "swat": {
+                "danger_retreat": 406,
+                "flank_route": 20,
+                "late_cooldown": 111,
+                "opening_cooldown": 85,
+                "pair_mover": 676,
+                "sight_changed": 3,
+                "unstepped": 1
+              }
+            }
+          },
+          {
+            "seed": 8,
+            "hp_by_wave": {
+              "1": 15.6,
+              "2": 8.40000000000002,
+              "3": 10.8,
+              "4": 7.1641208489736
+            },
+            "damage": 41.96412084897362,
+            "n": 47,
+            "rounds": 96,
+            "alive": 16370,
+            "clear": 9108,
+            "idle": 3635,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 84,
+                "cover_walk": 52,
+                "danger_retreat": 562,
+                "flank_route": 88,
+                "gait_hold": 65,
+                "late_cooldown": 179,
+                "morale_retreat": 706,
+                "opening_cooldown": 434,
+                "range_changed": 5,
+                "sight_changed": 12,
+                "token_cap": 10,
+                "unstepped": 3
+              },
+              "contractor": {
+                "danger_retreat": 151,
+                "morale_retreat": 293,
+                "opening_cooldown": 74,
+                "range_changed": 1,
+                "sight_changed": 1,
+                "unstepped": 2
+              },
+              "rocket_trooper": {
+                "other": 1,
+                "rocket_min_range": 338,
+                "unstepped": 1,
+                "opening_cooldown": 16,
+                "token_cap": 47
+              },
+              "swat": {
+                "danger_retreat": 25,
+                "opening_cooldown": 77,
+                "pair_mover": 324,
+                "range_changed": 2,
+                "sight_changed": 1,
+                "morale_retreat": 81
+              }
+            }
+          },
+          {
+            "seed": 9,
+            "hp_by_wave": {
+              "1": 28.8000000000001,
+              "2": 7.20000000000002,
+              "3": 19.2,
+              "4": 43.0000000000001
+            },
+            "damage": 98.20000000000022,
+            "n": 43,
+            "rounds": 165,
+            "alive": 22502,
+            "clear": 15159,
+            "idle": 4686,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 44,
+                "cover_walk": 53,
+                "danger_retreat": 420,
+                "flank_route": 109,
+                "gait_hold": 167,
+                "late_cooldown": 735,
+                "morale_retreat": 1096,
+                "opening_cooldown": 649,
+                "sight_changed": 19,
+                "range_changed": 1,
+                "unstepped": 5
+              },
+              "contractor": {
+                "danger_retreat": 83,
+                "opening_cooldown": 65,
+                "gait_hold": 23,
+                "morale_retreat": 12,
+                "range_changed": 1,
+                "shift_run": 138
+              },
+              "rocket_trooper": {
+                "other": 2,
+                "rocket_min_range": 777,
+                "rockets_in_flight": 38,
+                "token_cap": 41
+              },
+              "swat": {
+                "danger_retreat": 74,
+                "opening_cooldown": 41,
+                "pair_mover": 92,
+                "sight_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 10,
+            "hp_by_wave": {
+              "1": 7.20000000000002,
+              "2": 8.40000000000002,
+              "3": 9.60000000000002,
+              "4": 33.7503599325816
+            },
+            "damage": 58.95035993258166,
+            "n": 43,
+            "rounds": 105,
+            "alive": 20138,
+            "clear": 10588,
+            "idle": 4380,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 50,
+                "danger_retreat": 721,
+                "flank_route": 138,
+                "gait_hold": 102,
+                "late_cooldown": 228,
+                "morale_retreat": 1086,
+                "opening_cooldown": 486,
+                "range_changed": 2,
+                "sight_changed": 16,
+                "unstepped": 3,
+                "cover_walk": 45,
+                "token_cap": 2
+              },
+              "contractor": {
+                "danger_retreat": 128,
+                "opening_cooldown": 92,
+                "shift_run": 14,
+                "unstepped": 3
+              },
+              "rocket_trooper": {
+                "rocket_min_range": 618,
+                "unstepped": 1,
+                "ineligible": 2,
+                "sight_changed": 2
+              },
+              "swat": {
+                "danger_retreat": 181,
+                "flank_route": 17,
+                "gait_hold": 17,
+                "opening_cooldown": 111,
+                "late_cooldown": 94,
+                "pair_mover": 217,
+                "range_changed": 1,
+                "sight_changed": 3
+              }
+            }
+          },
+          {
+            "seed": 11,
+            "hp_by_wave": {
+              "1": 25.2000000000001,
+              "2": 9.60000000000002,
+              "3": 46.1290228803953,
+              "4": 50.4043104529387
+            },
+            "damage": 131.3333333333341,
+            "n": 48,
+            "rounds": 231,
+            "alive": 44983,
+            "clear": 33907,
+            "idle": 16654,
+            "death_wave": 4,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 129,
+                "cover_walk": 141,
+                "danger_retreat": 754,
+                "flank_route": 166,
+                "late_cooldown": 665,
+                "morale_retreat": 867,
+                "opening_cooldown": 658,
+                "range_changed": 9,
+                "sight_changed": 44,
+                "gait_hold": 274,
+                "token_cap": 21
+              },
+              "contractor": {
+                "danger_retreat": 163,
+                "gait_hold": 61,
+                "late_cooldown": 128,
+                "morale_retreat": 63,
+                "opening_cooldown": 34,
+                "range_changed": 1,
+                "shift_run": 3
+              },
+              "rocket_trooper": {
+                "ineligible": 8,
+                "rocket_min_range": 10063,
+                "sight_changed": 11,
+                "other": 4,
+                "rockets_in_flight": 141,
+                "token_cap": 121
+              },
+              "swat": {
+                "danger_retreat": 1439,
+                "flank_route": 22,
+                "opening_cooldown": 83,
+                "pair_mover": 284,
+                "sight_changed": 14,
+                "late_cooldown": 282,
+                "range_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 12,
+            "hp_by_wave": {
+              "1": 16.8,
+              "2": 7.20000000000002,
+              "3": 13.2,
+              "4": 18.974241844813
+            },
+            "damage": 56.17424184481302,
+            "n": 46,
+            "rounds": 94,
+            "alive": 15915,
+            "clear": 8212,
+            "idle": 3332,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 18,
+                "danger_retreat": 588,
+                "flank_route": 78,
+                "gait_hold": 26,
+                "late_cooldown": 87,
+                "morale_retreat": 1517,
+                "opening_cooldown": 515,
+                "range_changed": 7,
+                "sight_changed": 9,
+                "unstepped": 4
+              },
+              "contractor": {
+                "opening_cooldown": 8,
+                "morale_retreat": 55
+              },
+              "swat": {
+                "opening_cooldown": 204,
+                "pair_mover": 66,
+                "unstepped": 2,
+                "danger_retreat": 92,
+                "sight_changed": 2
+              },
+              "rocket_trooper": {
+                "ineligible": 2,
+                "rocket_min_range": 40,
+                "sight_changed": 1,
+                "token_cap": 11
+              }
+            }
+          },
+          {
+            "seed": 13,
+            "hp_by_wave": {
+              "1": 14.4,
+              "2": 6.00000000000001,
+              "3": 26.4000000000001,
+              "4": 31.195801615715
+            },
+            "damage": 77.99580161571511,
+            "n": 44,
+            "rounds": 119,
+            "alive": 18935,
+            "clear": 11314,
+            "idle": 4636,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 21,
+                "danger_retreat": 718,
+                "flank_route": 98,
+                "gait_hold": 53,
+                "late_cooldown": 408,
+                "morale_retreat": 711,
+                "opening_cooldown": 461,
+                "range_changed": 5,
+                "sight_changed": 11,
+                "token_cap": 2,
+                "unstepped": 4
+              },
+              "contractor": {
+                "opening_cooldown": 68,
+                "danger_retreat": 163,
+                "shift_run": 251
+              },
+              "rocket_trooper": {
+                "other": 1,
+                "rocket_min_range": 685,
+                "opening_cooldown": 14,
+                "token_cap": 71
+              },
+              "swat": {
+                "flank_route": 17,
+                "gait_hold": 12,
+                "late_cooldown": 142,
+                "opening_cooldown": 140,
+                "sight_changed": 4,
+                "danger_retreat": 68,
+                "morale_retreat": 108,
+                "pair_mover": 399,
+                "range_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 14,
+            "hp_by_wave": {
+              "1": 7.20000000000002,
+              "2": 3.60000000000001,
+              "3": 15.5935994942983,
+              "4": 18.7994733730952
+            },
+            "damage": 45.19307286739353,
+            "n": 42,
+            "rounds": 93,
+            "alive": 13897,
+            "clear": 7830,
+            "idle": 2824,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "danger_retreat": 346,
+                "flank_route": 71,
+                "gait_hold": 34,
+                "late_cooldown": 48,
+                "morale_retreat": 527,
+                "opening_cooldown": 534,
+                "range_changed": 5,
+                "sight_changed": 8,
+                "token_cap": 1
+              },
+              "contractor": {
+                "danger_retreat": 62,
+                "late_cooldown": 2,
+                "morale_retreat": 25,
+                "opening_cooldown": 44,
+                "sight_changed": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 3,
+                "rocket_min_range": 274,
+                "unstepped": 1,
+                "sight_changed": 2
+              },
+              "swat": {
+                "danger_retreat": 309,
+                "late_cooldown": 86,
+                "opening_cooldown": 59,
+                "sight_changed": 2,
+                "flank_route": 4,
+                "morale_retreat": 159,
+                "pair_mover": 217
+              }
+            }
+          },
+          {
+            "seed": 15,
+            "hp_by_wave": {
+              "1": 6.00000000000001,
+              "2": 16.8,
+              "3": 10.8,
+              "4": 15.1829005877177
+            },
+            "damage": 48.78290058771771,
+            "n": 47,
+            "rounds": 139,
+            "alive": 22454,
+            "clear": 11620,
+            "idle": 3595,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 52,
+                "cover_walk": 459,
+                "danger_retreat": 521,
+                "flank_route": 134,
+                "gait_hold": 76,
+                "late_cooldown": 136,
+                "morale_retreat": 794,
+                "opening_cooldown": 527,
+                "sight_changed": 20,
+                "unstepped": 3,
+                "range_changed": 2
+              },
+              "contractor": {
+                "danger_retreat": 162,
+                "gait_hold": 7,
+                "late_cooldown": 45,
+                "opening_cooldown": 128,
+                "sight_changed": 5,
+                "unstepped": 1,
+                "range_changed": 1
+              },
+              "rocket_trooper": {
+                "rocket_min_range": 78,
+                "unstepped": 1,
+                "ineligible": 1,
+                "opening_cooldown": 14,
+                "rocket_site": 17,
+                "sight_changed": 1
+              },
+              "swat": {
+                "danger_retreat": 65,
+                "flank_route": 4,
+                "morale_retreat": 86,
+                "opening_cooldown": 97,
+                "pair_mover": 81,
+                "late_cooldown": 76,
+                "sight_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 16,
+            "hp_by_wave": {
+              "1": 9.60000000000002,
+              "2": 13.2,
+              "3": 27.4818364699682,
+              "4": 34.0289880752564
+            },
+            "damage": 84.31082454522462,
+            "n": 47,
+            "rounds": 156,
+            "alive": 22530,
+            "clear": 14661,
+            "idle": 4953,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 5,
+                "cover_walk": 65,
+                "danger_retreat": 866,
+                "flank_route": 65,
+                "gait_hold": 68,
+                "late_cooldown": 634,
+                "morale_retreat": 1325,
+                "opening_cooldown": 478,
+                "range_changed": 7,
+                "sight_changed": 11
+              },
+              "contractor": {
+                "opening_cooldown": 7,
+                "unstepped": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 7,
+                "other": 2,
+                "rocket_min_range": 878,
+                "rockets_in_flight": 41,
+                "sight_changed": 4,
+                "token_cap": 2,
+                "unstepped": 1
+              },
+              "swat": {
+                "danger_retreat": 120,
+                "flank_route": 26,
+                "opening_cooldown": 110,
+                "late_cooldown": 41,
+                "pair_mover": 187,
+                "sight_changed": 1,
+                "unstepped": 1
+              }
+            }
+          },
+          {
+            "seed": 17,
+            "hp_by_wave": {
+              "1": 4.80000000000001,
+              "2": 14.4,
+              "3": 17.0416048367819,
+              "4": 14.4
+            },
+            "damage": 50.64160483678191,
+            "n": 47,
+            "rounds": 146,
+            "alive": 21634,
+            "clear": 13444,
+            "idle": 5304,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "danger_retreat": 896,
+                "flank_route": 84,
+                "late_cooldown": 509,
+                "morale_retreat": 1102,
+                "opening_cooldown": 469,
+                "range_changed": 7,
+                "sight_changed": 14,
+                "token_cap": 3,
+                "cover_return": 34,
+                "cover_walk": 47,
+                "gait_hold": 95,
+                "disabled": 18
+              },
+              "contractor": {
+                "danger_retreat": 122,
+                "gait_hold": 51,
+                "late_cooldown": 98,
+                "opening_cooldown": 63,
+                "shift_run": 1,
+                "disabled": 280,
+                "other": 69,
+                "sight_changed": 2,
+                "token_cap": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 4,
+                "other": 1,
+                "rocket_min_range": 348,
+                "sight_changed": 1,
+                "token_cap": 19,
+                "disabled": 160
+              },
+              "swat": {
+                "danger_retreat": 56,
+                "flank_route": 6,
+                "late_cooldown": 173,
+                "opening_cooldown": 188,
+                "pair_mover": 254,
+                "range_changed": 1,
+                "sight_changed": 3,
+                "disabled": 125
+              }
+            }
+          },
+          {
+            "seed": 18,
+            "hp_by_wave": {
+              "1": 4.80000000000001,
+              "2": 14.4,
+              "3": 7.20000000000002,
+              "4": 32.5391977945964
+            },
+            "damage": 58.939197794596424,
+            "n": 44,
+            "rounds": 151,
+            "alive": 20929,
+            "clear": 13279,
+            "idle": 4009,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 27,
+                "cover_walk": 111,
+                "danger_retreat": 482,
+                "flank_route": 129,
+                "gait_hold": 148,
+                "late_cooldown": 546,
+                "morale_retreat": 756,
+                "opening_cooldown": 621,
+                "range_changed": 11,
+                "sight_changed": 12,
+                "unstepped": 4
+              },
+              "contractor": {
+                "danger_retreat": 126,
+                "late_cooldown": 18,
+                "morale_retreat": 77,
+                "opening_cooldown": 102,
+                "sight_changed": 3,
+                "shift_run": 58,
+                "unstepped": 1
+              },
+              "swat": {
+                "danger_retreat": 141,
+                "flank_route": 10,
+                "gait_hold": 7,
+                "late_cooldown": 204,
+                "morale_retreat": 79,
+                "opening_cooldown": 80,
+                "pair_mover": 32,
+                "range_changed": 2,
+                "sight_changed": 1,
+                "unstepped": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 2,
+                "rocket_min_range": 217,
+                "sight_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 19,
+            "hp_by_wave": {
+              "1": 12.0,
+              "2": 10.8,
+              "3": 29.6180730660757,
+              "4": 19.2
+            },
+            "damage": 71.6180730660757,
+            "n": 43,
+            "rounds": 139,
+            "alive": 21791,
+            "clear": 14548,
+            "idle": 5422,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 57,
+                "cover_walk": 100,
+                "danger_retreat": 712,
+                "flank_route": 74,
+                "gait_hold": 46,
+                "late_cooldown": 1152,
+                "morale_retreat": 1069,
+                "opening_cooldown": 530,
+                "range_changed": 5,
+                "sight_changed": 10,
+                "unstepped": 7
+              },
+              "contractor": {
+                "late_cooldown": 163,
+                "morale_retreat": 128,
+                "opening_cooldown": 49,
+                "shift_run": 35,
+                "sight_changed": 4,
+                "danger_retreat": 226,
+                "gait_hold": 25
+              },
+              "rocket_trooper": {
+                "ineligible": 8,
+                "rocket_min_range": 1016,
+                "sight_changed": 6
+              }
+            }
+          },
+          {
+            "seed": 20,
+            "hp_by_wave": {
+              "1": 19.2,
+              "2": 7.20000000000002,
+              "3": 18.8279782772064,
+              "4": 12.0
+            },
+            "damage": 57.22797827720642,
+            "n": 51,
+            "rounds": 155,
+            "alive": 21649,
+            "clear": 14535,
+            "idle": 5430,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 76,
+                "cover_walk": 98,
+                "danger_retreat": 330,
+                "flank_route": 86,
+                "gait_hold": 115,
+                "late_cooldown": 685,
+                "morale_retreat": 1528,
+                "opening_cooldown": 538,
+                "range_changed": 8,
+                "sight_changed": 15,
+                "unstepped": 5
+              },
+              "contractor": {
+                "danger_retreat": 279,
+                "late_cooldown": 29,
+                "opening_cooldown": 102,
+                "sight_changed": 2,
+                "gait_hold": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 6,
+                "other": 1,
+                "rocket_min_range": 520,
+                "sight_changed": 10,
+                "opening_cooldown": 2,
+                "token_cap": 7
+              },
+              "swat": {
+                "danger_retreat": 407,
+                "flank_route": 15,
+                "late_cooldown": 211,
+                "opening_cooldown": 96,
+                "pair_mover": 250,
+                "range_changed": 1,
+                "sight_changed": 6,
+                "unstepped": 1
+              }
+            }
+          }
+        ]
+      },
+      "trial": {
+        "rev": "4aa0291557dba77f684f721b64a84aed0527cfee",
+        "flags": [
+          "--foe-ranged-panic=0.166667"
+        ],
+        "profile": "novice",
+        "waves": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "controls": "wheel",
+        "pick": "greedy",
+        "ticks_per_second": 60,
+        "seeds": [
+          {
+            "seed": 1,
+            "hp_by_wave": {
+              "1": 12.0,
+              "2": 10.8,
+              "3": 18.8007027308146,
+              "4": 18.0902939478557
+            },
+            "damage": 59.6909966786703,
+            "n": 45,
+            "rounds": 119,
+            "alive": 13824,
+            "clear": 8872,
+            "idle": 2190,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 22,
+                "cover_walk": 54,
+                "danger_retreat": 302,
+                "flank_route": 56,
+                "gait_hold": 40,
+                "late_cooldown": 175,
+                "morale_retreat": 83,
+                "opening_cooldown": 536,
+                "range_changed": 5,
+                "sight_changed": 9
+              },
+              "contractor": {
+                "opening_cooldown": 93,
+                "danger_retreat": 77,
+                "other": 13,
+                "sight_changed": 8
+              },
+              "rocket_trooper": {
+                "ineligible": 2,
+                "opening_cooldown": 54,
+                "other": 2,
+                "rocket_min_range": 221,
+                "rockets_in_flight": 23,
+                "sight_changed": 2,
+                "token_cap": 1
+              },
+              "swat": {
+                "danger_retreat": 149,
+                "opening_cooldown": 70,
+                "pair_mover": 177,
+                "flank_route": 6,
+                "late_cooldown": 9,
+                "sight_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "hp_by_wave": {
+              "1": 19.2,
+              "2": 12.0,
+              "3": 47.6437518835068,
+              "4": 11.3369875272115
+            },
+            "damage": 90.1807394107183,
+            "n": 42,
+            "rounds": 149,
+            "alive": 17422,
+            "clear": 12439,
+            "idle": 3333,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 58,
+                "cover_walk": 332,
+                "danger_retreat": 595,
+                "flank_route": 75,
+                "gait_hold": 151,
+                "late_cooldown": 475,
+                "morale_retreat": 108,
+                "opening_cooldown": 775,
+                "range_changed": 9,
+                "sight_changed": 16,
+                "token_cap": 21,
+                "unstepped": 5
+              },
+              "contractor": {
+                "danger_retreat": 88,
+                "late_cooldown": 30,
+                "opening_cooldown": 85,
+                "range_changed": 1,
+                "shift_run": 28,
+                "sight_changed": 2,
+                "gait_hold": 11,
+                "morale_retreat": 29
+              },
+              "rocket_trooper": {
+                "ineligible": 3,
+                "opening_cooldown": 1,
+                "rocket_min_range": 397,
+                "sight_changed": 9,
+                "unstepped": 1
+              },
+              "swat": {
+                "opening_cooldown": 28
+              }
+            }
+          },
+          {
+            "seed": 3,
+            "hp_by_wave": {
+              "1": 7.20000000000002,
+              "2": 14.4,
+              "3": 4.80000000000001,
+              "4": 70.9181436777115
+            },
+            "damage": 97.31814367771153,
+            "n": 46,
+            "rounds": 145,
+            "alive": 19996,
+            "clear": 11807,
+            "idle": 2429,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 35,
+                "cover_walk": 18,
+                "danger_retreat": 459,
+                "flank_route": 98,
+                "gait_hold": 26,
+                "late_cooldown": 521,
+                "morale_retreat": 131,
+                "opening_cooldown": 409,
+                "range_changed": 8,
+                "sight_changed": 6,
+                "unstepped": 4,
+                "token_cap": 2
+              },
+              "contractor": {
+                "danger_retreat": 82,
+                "late_cooldown": 26,
+                "opening_cooldown": 51,
+                "range_changed": 1,
+                "sight_changed": 1,
+                "shift_run": 9
+              },
+              "rocket_trooper": {
+                "ineligible": 8,
+                "rocket_min_range": 120,
+                "token_cap": 8,
+                "other": 1,
+                "rocket_site": 49,
+                "rockets_in_flight": 47,
+                "sight_changed": 2
+              },
+              "swat": {
+                "danger_retreat": 40,
+                "late_cooldown": 150,
+                "opening_cooldown": 69,
+                "pair_mover": 29,
+                "sight_changed": 1,
+                "flank_route": 18
+              }
+            }
+          },
+          {
+            "seed": 4,
+            "hp_by_wave": {
+              "1": 3.60000000000001,
+              "2": 7.20000000000002,
+              "3": 35.8,
+              "4": 28.3965885003408
+            },
+            "damage": 74.99658850034083,
+            "n": 48,
+            "rounds": 157,
+            "alive": 22498,
+            "clear": 14284,
+            "idle": 5076,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 12,
+                "danger_retreat": 961,
+                "flank_route": 148,
+                "gait_hold": 80,
+                "late_cooldown": 302,
+                "morale_retreat": 204,
+                "opening_cooldown": 824,
+                "range_changed": 8,
+                "sight_changed": 12,
+                "cover_walk": 37
+              },
+              "contractor": {
+                "danger_retreat": 450,
+                "late_cooldown": 373,
+                "morale_retreat": 29,
+                "opening_cooldown": 87,
+                "shift_run": 57,
+                "sight_changed": 5,
+                "gait_hold": 24,
+                "other": 14
+              },
+              "rocket_trooper": {
+                "opening_cooldown": 28,
+                "rocket_min_range": 707,
+                "token_cap": 33
+              },
+              "swat": {
+                "danger_retreat": 303,
+                "flank_route": 17,
+                "gait_hold": 1,
+                "late_cooldown": 48,
+                "opening_cooldown": 104,
+                "pair_mover": 202,
+                "range_changed": 1,
+                "sight_changed": 5
+              }
+            }
+          },
+          {
+            "seed": 5,
+            "hp_by_wave": {
+              "1": 12.0,
+              "2": 14.4,
+              "3": 44.309694035848,
+              "4": 60.8123712778092
+            },
+            "damage": 131.5220653136572,
+            "n": 45,
+            "rounds": 189,
+            "alive": 25693,
+            "clear": 17697,
+            "idle": 5637,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 41,
+                "danger_retreat": 766,
+                "flank_route": 229,
+                "gait_hold": 236,
+                "late_cooldown": 1326,
+                "morale_retreat": 257,
+                "opening_cooldown": 669,
+                "sight_changed": 32,
+                "unstepped": 4,
+                "range_changed": 6,
+                "cover_walk": 4
+              },
+              "contractor": {
+                "late_cooldown": 64,
+                "opening_cooldown": 28,
+                "range_changed": 1,
+                "danger_retreat": 39
+              },
+              "rocket_trooper": {
+                "ineligible": 2,
+                "rocket_min_range": 1249,
+                "unstepped": 1,
+                "opening_cooldown": 23,
+                "other": 3,
+                "rockets_in_flight": 28,
+                "sight_changed": 4,
+                "token_cap": 15
+              },
+              "swat": {
+                "danger_retreat": 153,
+                "gait_hold": 4,
+                "late_cooldown": 99,
+                "opening_cooldown": 51,
+                "pair_mover": 299,
+                "sight_changed": 4
+              }
+            }
+          },
+          {
+            "seed": 6,
+            "hp_by_wave": {
+              "1": 12.0,
+              "2": 8.40000000000002,
+              "3": 13.2,
+              "4": 26.4394309043885
+            },
+            "damage": 60.039430904388524,
+            "n": 46,
+            "rounds": 179,
+            "alive": 25714,
+            "clear": 15592,
+            "idle": 4732,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 102,
+                "cover_walk": 60,
+                "danger_retreat": 1218,
+                "flank_route": 180,
+                "gait_hold": 150,
+                "late_cooldown": 546,
+                "morale_retreat": 236,
+                "opening_cooldown": 795,
+                "range_changed": 10,
+                "sight_changed": 29,
+                "unstepped": 3
+              },
+              "contractor": {
+                "danger_retreat": 133,
+                "gait_hold": 1,
+                "late_cooldown": 135,
+                "opening_cooldown": 55,
+                "sight_changed": 5,
+                "unstepped": 2
+              },
+              "rocket_trooper": {
+                "ineligible": 2,
+                "rocket_min_range": 265,
+                "rocket_site": 14,
+                "sight_changed": 3,
+                "token_cap": 26
+              },
+              "swat": {
+                "danger_retreat": 259,
+                "opening_cooldown": 21,
+                "pair_mover": 404,
+                "sight_changed": 4,
+                "flank_route": 1,
+                "late_cooldown": 73
+              }
+            }
+          },
+          {
+            "seed": 7,
+            "hp_by_wave": {
+              "1": 13.2,
+              "2": 19.2,
+              "3": 26.51319668293,
+              "4": 10.8
+            },
+            "damage": 69.71319668293,
+            "n": 46,
+            "rounds": 192,
+            "alive": 23234,
+            "clear": 15708,
+            "idle": 4797,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "danger_retreat": 815,
+                "flank_route": 99,
+                "gait_hold": 186,
+                "late_cooldown": 583,
+                "morale_retreat": 202,
+                "opening_cooldown": 736,
+                "range_changed": 9,
+                "sight_changed": 18,
+                "cover_return": 31,
+                "cover_walk": 18,
+                "other": 10,
+                "token_cap": 2
+              },
+              "contractor": {
+                "danger_retreat": 287,
+                "gait_hold": 84,
+                "late_cooldown": 71,
+                "opening_cooldown": 110,
+                "range_changed": 3,
+                "shift_run": 81,
+                "morale_retreat": 29,
+                "sight_changed": 3
+              },
+              "rocket_trooper": {
+                "ineligible": 2,
+                "sight_changed": 2,
+                "token_cap": 82
+              },
+              "swat": {
+                "danger_retreat": 258,
+                "flank_route": 24,
+                "gait_hold": 2,
+                "late_cooldown": 180,
+                "morale_retreat": 26,
+                "opening_cooldown": 100,
+                "pair_mover": 741,
+                "range_changed": 1,
+                "unstepped": 2
+              }
+            }
+          },
+          {
+            "seed": 8,
+            "hp_by_wave": {
+              "1": 13.2,
+              "2": 3.60000000000001,
+              "3": 9.60000000000002,
+              "4": 14.5062348047893
+            },
+            "damage": 40.90623480478933,
+            "n": 47,
+            "rounds": 94,
+            "alive": 15797,
+            "clear": 8550,
+            "idle": 3224,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 23,
+                "cover_walk": 175,
+                "danger_retreat": 941,
+                "flank_route": 45,
+                "gait_hold": 36,
+                "late_cooldown": 224,
+                "morale_retreat": 203,
+                "opening_cooldown": 408,
+                "range_changed": 4,
+                "sight_changed": 18,
+                "token_cap": 10,
+                "other": 23,
+                "unstepped": 3
+              },
+              "contractor": {
+                "gait_hold": 7,
+                "morale_retreat": 29,
+                "opening_cooldown": 70,
+                "range_changed": 1,
+                "shift_run": 151,
+                "sight_changed": 1,
+                "unstepped": 2
+              },
+              "rocket_trooper": {
+                "ineligible": 1,
+                "rocket_min_range": 236,
+                "unstepped": 1,
+                "opening_cooldown": 17,
+                "token_cap": 47
+              },
+              "swat": {
+                "opening_cooldown": 60,
+                "range_changed": 1,
+                "danger_retreat": 124,
+                "late_cooldown": 27,
+                "pair_mover": 336
+              }
+            }
+          },
+          {
+            "seed": 9,
+            "hp_by_wave": {
+              "1": 27.6000000000001,
+              "2": 12.0,
+              "3": 48.185341890653,
+              "4": 42.0165905197462
+            },
+            "damage": 129.8019324103993,
+            "n": 43,
+            "rounds": 168,
+            "alive": 22023,
+            "clear": 14724,
+            "idle": 4014,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 56,
+                "cover_walk": 85,
+                "danger_retreat": 601,
+                "flank_route": 123,
+                "gait_hold": 258,
+                "late_cooldown": 950,
+                "morale_retreat": 114,
+                "opening_cooldown": 677,
+                "sight_changed": 18,
+                "other": 13,
+                "range_changed": 2,
+                "unstepped": 5
+              },
+              "contractor": {
+                "danger_retreat": 87,
+                "late_cooldown": 51,
+                "morale_retreat": 46,
+                "opening_cooldown": 69,
+                "shift_run": 131,
+                "range_changed": 2
+              },
+              "rocket_trooper": {
+                "other": 3,
+                "rocket_min_range": 390,
+                "rockets_in_flight": 14,
+                "token_cap": 38
+              },
+              "swat": {
+                "danger_retreat": 78,
+                "flank_route": 2,
+                "late_cooldown": 33,
+                "opening_cooldown": 43,
+                "pair_mover": 124,
+                "sight_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 10,
+            "hp_by_wave": {
+              "1": 7.20000000000002,
+              "2": 8.40000000000002,
+              "3": 15.6,
+              "4": 8.7760519663493
+            },
+            "damage": 39.97605196634934,
+            "n": 43,
+            "rounds": 100,
+            "alive": 18131,
+            "clear": 8694,
+            "idle": 3395,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 55,
+                "cover_walk": 12,
+                "danger_retreat": 863,
+                "flank_route": 103,
+                "gait_hold": 54,
+                "late_cooldown": 549,
+                "morale_retreat": 102,
+                "opening_cooldown": 489,
+                "sight_changed": 13,
+                "unstepped": 3,
+                "range_changed": 6
+              },
+              "contractor": {
+                "danger_retreat": 131,
+                "late_cooldown": 50,
+                "opening_cooldown": 91,
+                "unstepped": 3
+              },
+              "rocket_trooper": {
+                "rocket_min_range": 174,
+                "unstepped": 1,
+                "ineligible": 2
+              },
+              "swat": {
+                "flank_route": 18,
+                "late_cooldown": 178,
+                "opening_cooldown": 114,
+                "danger_retreat": 182,
+                "morale_retreat": 2,
+                "pair_mover": 196,
+                "range_changed": 1,
+                "sight_changed": 3
+              }
+            }
+          },
+          {
+            "seed": 11,
+            "hp_by_wave": {
+              "1": 24.0000000000001,
+              "2": 20.4,
+              "3": 71.542646487554,
+              "4": 61.1452325185138
+            },
+            "damage": 177.0878790060679,
+            "n": 48,
+            "rounds": 271,
+            "alive": 31947,
+            "clear": 24475,
+            "idle": 6510,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 69,
+                "cover_walk": 76,
+                "danger_retreat": 928,
+                "flank_route": 85,
+                "gait_hold": 118,
+                "late_cooldown": 1166,
+                "morale_retreat": 128,
+                "opening_cooldown": 625,
+                "range_changed": 12,
+                "sight_changed": 10,
+                "token_cap": 2
+              },
+              "contractor": {
+                "danger_retreat": 110,
+                "late_cooldown": 100,
+                "opening_cooldown": 34,
+                "range_changed": 1,
+                "shift_run": 184
+              },
+              "rocket_trooper": {
+                "ineligible": 10,
+                "rocket_min_range": 1546,
+                "sight_changed": 4,
+                "other": 5,
+                "rockets_in_flight": 69,
+                "token_cap": 21
+              },
+              "swat": {
+                "danger_retreat": 262,
+                "flank_route": 29,
+                "gait_hold": 58,
+                "late_cooldown": 231,
+                "opening_cooldown": 68,
+                "pair_mover": 539,
+                "sight_changed": 20
+              }
+            }
+          },
+          {
+            "seed": 12,
+            "hp_by_wave": {
+              "1": 20.4,
+              "2": 7.20000000000002,
+              "3": 15.6,
+              "4": 27.3853420615196
+            },
+            "damage": 70.58534206151963,
+            "n": 46,
+            "rounds": 125,
+            "alive": 18557,
+            "clear": 10561,
+            "idle": 3374,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 39,
+                "cover_walk": 32,
+                "danger_retreat": 1000,
+                "flank_route": 75,
+                "gait_hold": 82,
+                "late_cooldown": 463,
+                "morale_retreat": 241,
+                "opening_cooldown": 536,
+                "range_changed": 7,
+                "sight_changed": 16,
+                "unstepped": 4
+              },
+              "contractor": {
+                "danger_retreat": 55,
+                "late_cooldown": 89,
+                "opening_cooldown": 8,
+                "range_changed": 1
+              },
+              "swat": {
+                "danger_retreat": 65,
+                "flank_route": 11,
+                "opening_cooldown": 104,
+                "pair_mover": 164,
+                "sight_changed": 2,
+                "unstepped": 2,
+                "late_cooldown": 77
+              },
+              "rocket_trooper": {
+                "ineligible": 1,
+                "other": 1,
+                "rocket_min_range": 295,
+                "sight_changed": 1,
+                "token_cap": 3
+              }
+            }
+          },
+          {
+            "seed": 13,
+            "hp_by_wave": {
+              "1": 14.4,
+              "2": 15.6,
+              "3": 15.6,
+              "4": 27.5645695368449
+            },
+            "damage": 73.1645695368449,
+            "n": 44,
+            "rounds": 147,
+            "alive": 18308,
+            "clear": 12045,
+            "idle": 3666,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 27,
+                "cover_walk": 76,
+                "danger_retreat": 450,
+                "flank_route": 163,
+                "gait_hold": 96,
+                "late_cooldown": 476,
+                "morale_retreat": 117,
+                "opening_cooldown": 496,
+                "range_changed": 5,
+                "sight_changed": 12,
+                "token_cap": 2,
+                "unstepped": 4
+              },
+              "contractor": {
+                "opening_cooldown": 68,
+                "danger_retreat": 101,
+                "gait_hold": 26,
+                "other": 5,
+                "range_changed": 1,
+                "shift_run": 152
+              },
+              "rocket_trooper": {
+                "rocket_min_range": 487,
+                "opening_cooldown": 14,
+                "token_cap": 69
+              },
+              "swat": {
+                "flank_route": 5,
+                "opening_cooldown": 140,
+                "danger_retreat": 92,
+                "late_cooldown": 41,
+                "pair_mover": 540,
+                "range_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 14,
+            "hp_by_wave": {
+              "1": 7.20000000000002,
+              "2": 4.80000000000001,
+              "3": 33.1808574120204,
+              "4": 14.1052057266236
+            },
+            "damage": 59.28606313864403,
+            "n": 42,
+            "rounds": 125,
+            "alive": 17858,
+            "clear": 10818,
+            "idle": 3016,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "danger_retreat": 604,
+                "flank_route": 120,
+                "gait_hold": 83,
+                "late_cooldown": 409,
+                "morale_retreat": 83,
+                "opening_cooldown": 577,
+                "range_changed": 7,
+                "sight_changed": 14,
+                "token_cap": 1
+              },
+              "contractor": {
+                "danger_retreat": 57,
+                "gait_hold": 1,
+                "late_cooldown": 116,
+                "shift_run": 46,
+                "opening_cooldown": 17,
+                "sight_changed": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 5,
+                "rocket_min_range": 527,
+                "rocket_site": 44,
+                "sight_changed": 3,
+                "unstepped": 1
+              },
+              "swat": {
+                "danger_retreat": 60,
+                "flank_route": 29,
+                "gait_hold": 10,
+                "late_cooldown": 54,
+                "opening_cooldown": 47,
+                "sight_changed": 6,
+                "pair_mover": 94
+              }
+            }
+          },
+          {
+            "seed": 15,
+            "hp_by_wave": {
+              "1": 6.00000000000001,
+              "2": 9.60000000000002,
+              "3": 9.60000000000002,
+              "4": 9.24516731897991
+            },
+            "damage": 34.445167318979955,
+            "n": 47,
+            "rounds": 108,
+            "alive": 17365,
+            "clear": 9050,
+            "idle": 3145,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 88,
+                "cover_walk": 397,
+                "danger_retreat": 784,
+                "flank_route": 160,
+                "gait_hold": 136,
+                "late_cooldown": 87,
+                "morale_retreat": 177,
+                "opening_cooldown": 486,
+                "sight_changed": 16,
+                "unstepped": 3,
+                "range_changed": 7,
+                "other": 12
+              },
+              "contractor": {
+                "danger_retreat": 227,
+                "late_cooldown": 110,
+                "morale_retreat": 35,
+                "opening_cooldown": 109,
+                "unstepped": 1,
+                "gait_hold": 3,
+                "range_changed": 1,
+                "sight_changed": 1
+              },
+              "rocket_trooper": {
+                "rocket_min_range": 96,
+                "unstepped": 1,
+                "ineligible": 1,
+                "opening_cooldown": 14,
+                "sight_changed": 8
+              },
+              "swat": {
+                "danger_retreat": 29,
+                "flank_route": 30,
+                "gait_hold": 10,
+                "late_cooldown": 19,
+                "opening_cooldown": 96,
+                "sight_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 16,
+            "hp_by_wave": {
+              "1": 10.8,
+              "2": 24.0000000000001,
+              "3": 45.4342318693797,
+              "4": 26.2158186594645
+            },
+            "damage": 106.4500505288443,
+            "n": 47,
+            "rounds": 169,
+            "alive": 24147,
+            "clear": 16141,
+            "idle": 4741,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 66,
+                "cover_walk": 103,
+                "danger_retreat": 643,
+                "flank_route": 76,
+                "gait_hold": 131,
+                "late_cooldown": 764,
+                "morale_retreat": 162,
+                "opening_cooldown": 478,
+                "range_changed": 8,
+                "sight_changed": 25,
+                "other": 48,
+                "token_cap": 10
+              },
+              "contractor": {
+                "danger_retreat": 68,
+                "gait_hold": 3,
+                "late_cooldown": 51,
+                "opening_cooldown": 7,
+                "token_cap": 31,
+                "unstepped": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 7,
+                "other": 2,
+                "rocket_min_range": 1810,
+                "rockets_in_flight": 38,
+                "sight_changed": 2,
+                "token_cap": 45,
+                "rocket_site": 7,
+                "unstepped": 1
+              },
+              "swat": {
+                "danger_retreat": 69,
+                "flank_route": 18,
+                "opening_cooldown": 64,
+                "sight_changed": 2,
+                "unstepped": 1
+              }
+            }
+          },
+          {
+            "seed": 17,
+            "hp_by_wave": {
+              "1": 4.80000000000001,
+              "2": 15.6,
+              "3": 41.2181432326635,
+              "4": 29.6110560894013
+            },
+            "damage": 91.2291993220648,
+            "n": 47,
+            "rounds": 176,
+            "alive": 23356,
+            "clear": 15331,
+            "idle": 4695,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "danger_retreat": 952,
+                "flank_route": 113,
+                "late_cooldown": 661,
+                "morale_retreat": 81,
+                "opening_cooldown": 623,
+                "range_changed": 6,
+                "sight_changed": 20,
+                "token_cap": 2,
+                "cover_return": 14,
+                "cover_walk": 34,
+                "gait_hold": 104
+              },
+              "contractor": {
+                "danger_retreat": 6,
+                "late_cooldown": 19,
+                "opening_cooldown": 134,
+                "range_changed": 1,
+                "other": 1,
+                "sight_changed": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 1,
+                "opening_cooldown": 1,
+                "sight_changed": 2,
+                "token_cap": 14,
+                "disabled": 235,
+                "rocket_min_range": 369
+              },
+              "swat": {
+                "danger_retreat": 297,
+                "late_cooldown": 178,
+                "opening_cooldown": 188,
+                "pair_mover": 555,
+                "range_changed": 1,
+                "sight_changed": 6,
+                "disabled": 67,
+                "flank_route": 9
+              }
+            }
+          },
+          {
+            "seed": 18,
+            "hp_by_wave": {
+              "1": 4.80000000000001,
+              "2": 18.0,
+              "3": 28.8000000000001,
+              "4": 24.5387722015381
+            },
+            "damage": 76.13877220153822,
+            "n": 44,
+            "rounds": 191,
+            "alive": 21823,
+            "clear": 14982,
+            "idle": 3781,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 119,
+                "cover_walk": 123,
+                "danger_retreat": 723,
+                "flank_route": 117,
+                "gait_hold": 150,
+                "late_cooldown": 383,
+                "morale_retreat": 124,
+                "opening_cooldown": 631,
+                "range_changed": 8,
+                "sight_changed": 11,
+                "unstepped": 4,
+                "token_cap": 30
+              },
+              "contractor": {
+                "danger_retreat": 332,
+                "late_cooldown": 175,
+                "opening_cooldown": 102,
+                "shift_run": 49,
+                "gait_hold": 24,
+                "range_changed": 1,
+                "unstepped": 1
+              },
+              "swat": {
+                "danger_retreat": 196,
+                "flank_route": 47,
+                "gait_hold": 34,
+                "late_cooldown": 48,
+                "opening_cooldown": 52,
+                "pair_mover": 38,
+                "sight_changed": 4,
+                "range_changed": 1,
+                "unstepped": 1
+              },
+              "rocket_trooper": {
+                "ineligible": 1,
+                "rocket_min_range": 251,
+                "sight_changed": 1
+              }
+            }
+          },
+          {
+            "seed": 19,
+            "hp_by_wave": {
+              "1": 12.0,
+              "2": 18.0,
+              "3": 42.5544437249502,
+              "4": 18.0
+            },
+            "damage": 90.5544437249502,
+            "n": 43,
+            "rounds": 118,
+            "alive": 17947,
+            "clear": 11162,
+            "idle": 3611,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 20,
+                "cover_walk": 88,
+                "danger_retreat": 1040,
+                "flank_route": 100,
+                "gait_hold": 111,
+                "late_cooldown": 596,
+                "morale_retreat": 128,
+                "opening_cooldown": 698,
+                "range_changed": 5,
+                "sight_changed": 7,
+                "unstepped": 7
+              },
+              "contractor": {
+                "danger_retreat": 159,
+                "gait_hold": 9,
+                "late_cooldown": 137,
+                "opening_cooldown": 49,
+                "sight_changed": 5
+              },
+              "rocket_trooper": {
+                "ineligible": 6,
+                "rocket_min_range": 442,
+                "sight_changed": 4
+              }
+            }
+          },
+          {
+            "seed": 20,
+            "hp_by_wave": {
+              "1": 15.6,
+              "2": 7.20000000000002,
+              "3": 4.61959417661032,
+              "4": 26.8500813206037
+            },
+            "damage": 54.26967549721404,
+            "n": 51,
+            "rounds": 138,
+            "alive": 19115,
+            "clear": 11432,
+            "idle": 3596,
+            "death_wave": null,
+            "ended": true,
+            "causes": {
+              "patrol_cop": {
+                "cover_return": 95,
+                "cover_walk": 127,
+                "danger_retreat": 791,
+                "flank_route": 80,
+                "gait_hold": 102,
+                "late_cooldown": 500,
+                "morale_retreat": 163,
+                "opening_cooldown": 445,
+                "range_changed": 5,
+                "sight_changed": 16,
+                "unstepped": 5
+              },
+              "contractor": {
+                "opening_cooldown": 95,
+                "sight_changed": 3,
+                "danger_retreat": 204,
+                "gait_hold": 17,
+                "late_cooldown": 80,
+                "shift_run": 24
+              },
+              "rocket_trooper": {
+                "ineligible": 4,
+                "other": 1,
+                "rocket_min_range": 321,
+                "sight_changed": 4,
+                "token_cap": 56,
+                "opening_cooldown": 25,
+                "rocket_site": 2,
+                "unstepped": 1
+              },
+              "swat": {
+                "danger_retreat": 112,
+                "opening_cooldown": 117,
+                "pair_mover": 136,
+                "range_changed": 2,
+                "sight_changed": 7,
+                "late_cooldown": 54,
+                "unstepped": 2
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

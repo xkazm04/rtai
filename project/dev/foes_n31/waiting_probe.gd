@@ -49,10 +49,19 @@ func _invalid_arg(args: ArenaArgs) -> String:
 	return super._invalid_arg(rest)
 
 
+func _make_tally() -> Tally:
+	return Tally.new(run)
+
+
+func _before_step() -> void:
+	pass
+
+
 func _run_headless() -> void:
-	_tally = Tally.new(run)
+	_tally = _make_tally()
 	# The parent's loop, observed after each step; a freeze ends the run the way it does there.
 	while not waves.done and session.tick() < RUN_TICKS:
+		_before_step()
 		session.step()
 		_tally.observe(session.stage)
 		_repicks.observe(session.stage)

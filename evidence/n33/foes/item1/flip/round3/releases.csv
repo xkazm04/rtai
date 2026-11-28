@@ -1,0 +1,313 @@
+arm,seed,tick,wave,id,speed_mps,distance_m,live,slots,holders,bot_target,act,hit,impact_m
+none,1,2124,3,35,6.74992895126343,11.5288887023926,4,7,contractor#29 swat#30 swat#31 rocket_trooper#35 rocket_trooper#36 rocket_trooper#37 rocket_trooper#38,rocket_trooper,ADVANCE,True,3.05893754959106
+none,1,2127,3,36,6.73132228851318,15.3621311187744,4,7,contractor#29 swat#30 swat#31 rocket_trooper#36 rocket_trooper#37 rocket_trooper#38,rocket_trooper,ADVANCE,False,5.07914257049561
+none,1,2200,3,37,6.75008821487427,11.935848236084,4,7,contractor#29 swat#30 swat#31 rocket_trooper#35 rocket_trooper#36 rocket_trooper#37 rocket_trooper#38,rocket_trooper,ADVANCE,False,7.14285755157471
+none,1,2200,3,38,6.75008821487427,8.29672527313232,4,7,contractor#29 swat#30 swat#31 rocket_trooper#35 rocket_trooper#36 rocket_trooper#38,rocket_trooper,ADVANCE,False,5.041823387146
+none,1,2241,3,36,2.16328907012939,9.58252048492432,4,7,contractor#29 swat#30 swat#31 rocket_trooper#35 rocket_trooper#36,rocket_trooper,ADVANCE,True,0.649915456771851
+none,1,2267,3,35,1.58477783203125,11.6012363433838,4,7,contractor#29 swat#30 swat#31 rocket_trooper#35 rocket_trooper#37 rocket_trooper#38,rocket_trooper,ROLL,True,1.78810358047485
+none,1,2314,3,37,1.27532958984375,14.2813711166382,4,7,contractor#29 swat#30 swat#31 rocket_trooper#36 rocket_trooper#37 rocket_trooper#38,rocket_trooper,ADVANCE,False,3.79927635192871
+none,1,2314,3,38,1.27532958984375,11.9808216094971,4,7,contractor#29 swat#30 swat#31 rocket_trooper#36 rocket_trooper#38,rocket_trooper,ADVANCE,False,3.7262659072876
+none,1,2911,4,41,4.19588279724121,11.4558029174805,2,10,swat#40 rocket_trooper#41 contractor#42 contractor#44 contractor#45 rocket_trooper#46 patrol_cop#47 patrol_cop#48 contractor#49 swat#50,rocket_trooper,TONNAGE,False,3.64363145828247
+none,1,2979,4,46,4.19600057601929,10.8914890289307,2,10,swat#39 swat#40 rocket_trooper#41 contractor#42 contractor#44 contractor#45 rocket_trooper#46 patrol_cop#47 swat#50,rocket_trooper,COVER,True,2.26623725891113
+none,1,3048,4,41,10.7107534408569,8.54470920562744,2,10,swat#39 swat#40 rocket_trooper#41 contractor#42 contractor#44 contractor#45 patrol_cop#47 patrol_cop#48 contractor#49 swat#50,rocket_trooper,ROLL,False,4.10884809494019
+none,1,3129,4,46,6.74492692947388,10.250940322876,1,3,rocket_trooper#46,rocket_trooper,ADVANCE,True,2.26923894882202
+none,2,2149,3,30,6.7417573928833,12.8650884628296,2,6,rocket_trooper#30 contractor#32 contractor#34 contractor#37 patrol_cop#38,rocket_trooper,ADVANCE,True,2.97112035751343
+none,2,2853,4,47,6.04027318954468,7.16194295883179,2,8,patrol_cop#40 contractor#41 swat#43 swat#44 contractor#45 rocket_trooper#47 patrol_cop#49 rocket_trooper#50,rocket_trooper,ADVANCE,False,4.10601615905762
+none,2,3029,4,50,9.12406063079834,11.1724729537964,2,8,patrol_cop#40 contractor#41 swat#43 swat#44 contractor#45 rocket_trooper#47 patrol_cop#49 rocket_trooper#50,rocket_trooper,ROLL,False,6.94892692565918
+none,2,3038,4,47,1.98351955413818,10.4008378982544,2,8,patrol_cop#40 contractor#41 swat#43 swat#44 contractor#45 rocket_trooper#47 patrol_cop#49,rocket_trooper,ROLL,False,5.48025465011597
+none,3,2981,4,49,2.38953161239624,18.1799545288086,5,9,swat#40 patrol_cop#41 rocket_trooper#44 patrol_cop#46 rocket_trooper#48 rocket_trooper#49 contractor#50 rocket_trooper#51,rocket_trooper,ATTACK 1,False,9.23727130889893
+none,3,3223,4,51,2.0196533203125,10.467601776123,3,6,swat#40 patrol_cop#41 patrol_cop#46 rocket_trooper#48 rocket_trooper#49 rocket_trooper#51,rocket_trooper,ROLL,False,8.54008388519287
+none,3,3255,4,48,0.27099609375,12.6991186141968,3,6,swat#40 patrol_cop#41 patrol_cop#46 rocket_trooper#48 rocket_trooper#49,rocket_trooper,ATTACK 1,False,3.73580265045166
+none,4,2879,3,34,0.0,15.7023973464966,2,10,patrol_cop#28 contractor#29 swat#30 patrol_cop#31 contractor#32 rocket_trooper#34 contractor#35 swat#36 rocket_trooper#38 patrol_cop#39,rocket_trooper,GUARD,False,4.61122035980225
+none,4,2887,3,38,0.0,10.6383838653564,2,10,patrol_cop#28 contractor#29 swat#30 patrol_cop#31 contractor#32 swat#33 contractor#35 swat#36 rocket_trooper#38 patrol_cop#39,rocket_trooper,GUARD,False,4.09823560714722
+none,4,2999,3,34,7.42211532592773,7.72014570236206,2,9,patrol_cop#28 swat#30 patrol_cop#31 contractor#32 rocket_trooper#34 contractor#35 swat#36 rocket_trooper#38 patrol_cop#39,rocket_trooper,ADVANCE,False,4.72524881362915
+none,4,3094,3,38,9.91737079620361,9.51313400268555,2,9,patrol_cop#28 swat#30 contractor#32 swat#33 rocket_trooper#34 contractor#35 swat#36 rocket_trooper#38 patrol_cop#39,rocket_trooper,ROLL,False,4.60905075073242
+none,4,3133,3,34,7.41060876846313,10.940749168396,2,9,patrol_cop#28 swat#30 patrol_cop#31 contractor#32 swat#33 rocket_trooper#34 contractor#35 swat#36 patrol_cop#39,rocket_trooper,ADVANCE,True,3.58143496513367
+none,4,4495,4,47,7.42166662216187,7.57872295379639,1,8,swat#40 contractor#42 contractor#44 swat#45 contractor#46 rocket_trooper#47 contractor#48 patrol_cop#51,rocket_trooper,ADVANCE,True,3.28918313980103
+none,5,2872,3,38,7.65505409240723,18.6365261077881,1,7,swat#28 swat#29 patrol_cop#30 patrol_cop#31 contractor#34 rocket_trooper#38 patrol_cop#39,rocket_trooper,ROLL,True,2.22627258300781
+none,5,3031,3,38,0.0,15.5539970397949,1,7,swat#28 swat#29 patrol_cop#30 patrol_cop#31 contractor#34 rocket_trooper#38 patrol_cop#39,rocket_trooper,GUARD,False,3.41098523139954
+none,5,4013,4,50,12.2975044250488,11.4251375198364,5,9,rocket_trooper#40 rocket_trooper#43 patrol_cop#44 contractor#46 rocket_trooper#48 rocket_trooper#49 rocket_trooper#50 patrol_cop#51 patrol_cop#52,rocket_trooper,ROLL,False,3.76415634155273
+none,5,4014,4,40,11.5041189193726,16.8061580657959,5,9,rocket_trooper#40 patrol_cop#41 rocket_trooper#43 patrol_cop#44 contractor#46 rocket_trooper#48 rocket_trooper#49 patrol_cop#51 patrol_cop#52,rocket_trooper,ROLL,False,6.36221790313721
+none,5,4119,4,43,7.42518138885498,11.0149583816528,5,9,rocket_trooper#40 patrol_cop#41 rocket_trooper#43 patrol_cop#44 contractor#46 rocket_trooper#48 rocket_trooper#49 rocket_trooper#50 patrol_cop#52,rocket_trooper,ADVANCE,False,6.55317687988281
+none,5,4119,4,48,7.42518138885498,7.32286787033081,5,9,rocket_trooper#40 patrol_cop#41 patrol_cop#44 contractor#46 rocket_trooper#48 rocket_trooper#49 rocket_trooper#50 patrol_cop#52,rocket_trooper,ADVANCE,False,4.68728733062744
+none,5,4136,4,40,4.36364269256592,11.8070726394653,5,9,rocket_trooper#40 patrol_cop#41 patrol_cop#44 contractor#46 rocket_trooper#49 patrol_cop#52,rocket_trooper,ROLL,False,8.57603645324707
+none,5,4316,4,43,6.64911031723022,13.2437744140625,5,9,rocket_trooper#40 rocket_trooper#43 patrol_cop#44 contractor#46 rocket_trooper#48 rocket_trooper#49 rocket_trooper#50 patrol_cop#51 patrol_cop#52,rocket_trooper,ADVANCE,False,4.22934436798096
+none,5,4323,4,40,7.42240858078003,8.83297157287598,5,9,rocket_trooper#40 patrol_cop#41 patrol_cop#44 contractor#46 rocket_trooper#48 rocket_trooper#49 rocket_trooper#50 patrol_cop#51 patrol_cop#52,rocket_trooper,ADVANCE,True,3.21557950973511
+none,5,4554,4,43,2.26789784431458,9.5676097869873,5,9,rocket_trooper#40 patrol_cop#41 rocket_trooper#43 patrol_cop#44 contractor#46 rocket_trooper#48 rocket_trooper#49 rocket_trooper#50 patrol_cop#51,rocket_trooper,ADVANCE,False,6.27393674850464
+none,5,4668,4,43,1.77043318748474,14.2635812759399,5,9,rocket_trooper#40 patrol_cop#41 rocket_trooper#43 patrol_cop#44 contractor#46 rocket_trooper#48 rocket_trooper#49 rocket_trooper#50 patrol_cop#51,rocket_trooper,ADVANCE,False,7.4446439743042
+none,5,4892,4,43,0.21240234375,18.6409072875977,2,6,patrol_cop#41 rocket_trooper#43 patrol_cop#44 contractor#46 patrol_cop#51,rocket_trooper,ROLL,True,0.600001394748688
+none,5,5006,4,43,7.42401123046875,10.8680238723755,2,5,rocket_trooper#43 contractor#46,rocket_trooper,ADVANCE,True,3.29335427284241
+none,5,5288,4,40,7.42151594161987,14.0043592453003,1,3,rocket_trooper#40,rocket_trooper,ADVANCE,True,3.06243896484375
+none,6,3041,3,29,2.00010347366333,18.9937000274658,1,9,patrol_cop#28 rocket_trooper#29 swat#30 contractor#31 swat#33 patrol_cop#34 contractor#35 contractor#37 patrol_cop#39,rocket_trooper,ADVANCE,False,1.69289815425873
+none,6,3265,3,29,4.01246881484985,9.30827140808105,1,8,patrol_cop#28 rocket_trooper#29 swat#30 contractor#31 swat#33 patrol_cop#34 contractor#35 patrol_cop#39,rocket_trooper,COVER,True,2.84965634346008
+none,6,3398,3,29,2.30737328529358,10.2036724090576,1,8,patrol_cop#28 rocket_trooper#29 swat#30 contractor#31 swat#33 patrol_cop#34 contractor#35 patrol_cop#39,rocket_trooper,COVER,False,3.81120610237122
+none,6,4867,4,45,6.93969106674194,8.65992736816406,1,9,patrol_cop#41 patrol_cop#42 patrol_cop#43 patrol_cop#44 rocket_trooper#45 swat#47 patrol_cop#50 swat#51,rocket_trooper,COVER,True,3.40975689888
+none,6,4981,4,45,7.42151594161987,6.97682189941406,1,9,patrol_cop#41 patrol_cop#42 patrol_cop#43 patrol_cop#44 rocket_trooper#45 swat#47 patrol_cop#50 swat#51 contractor#52,rocket_trooper,ADVANCE,False,4.69201612472534
+none,6,5095,4,45,2.8570294380188,13.2502059936523,1,9,patrol_cop#41 patrol_cop#42 patrol_cop#43 patrol_cop#44 rocket_trooper#45 swat#47 patrol_cop#50 swat#51 contractor#52,rocket_trooper,ADVANCE,False,8.4329137802124
+none,6,5209,4,45,7.38815641403198,10.2425165176392,1,7,patrol_cop#41 patrol_cop#42 patrol_cop#43 patrol_cop#44 rocket_trooper#45 patrol_cop#50 swat#51,rocket_trooper,ADVANCE,True,2.44484519958496
+none,7,2417,3,33,6.36418581008911,13.2314739227295,1,10,patrol_cop#28 swat#29 contractor#31 swat#32 rocket_trooper#33 contractor#34 patrol_cop#35 swat#37 swat#38 patrol_cop#39,rocket_trooper,COVER,False,11.0102643966675
+none,7,2549,3,33,3.5702440738678,13.5606336593628,1,10,patrol_cop#28 swat#29 contractor#31 swat#32 rocket_trooper#33 contractor#34 patrol_cop#35 swat#36 swat#37 swat#38,rocket_trooper,ROLL,False,7.19925308227539
+none,7,2698,3,33,2.35471224784851,8.80503845214844,1,9,patrol_cop#28 swat#29 rocket_trooper#33 contractor#34 patrol_cop#35 swat#36 swat#38 patrol_cop#39,rocket_trooper,ADVANCE,False,4.12190628051758
+none,7,3605,4,41,2.36332011222839,14.0773124694824,1,7,rocket_trooper#41 swat#42 contractor#43 contractor#44 contractor#47 contractor#48 contractor#51,rocket_trooper,ADVANCE,True,3.42013001441956
+none,8,2622,3,30,3.03729891777039,14.0313348770142,1,8,contractor#28 swat#29 rocket_trooper#30 contractor#32 patrol_cop#33 swat#34 contractor#35 contractor#38,rocket_trooper,ADVANCE,False,5.42267036437988
+none,8,2741,3,30,0.499807357788086,8.1724271774292,1,8,contractor#28 swat#29 rocket_trooper#30 contractor#32 patrol_cop#33 swat#34 contractor#35 contractor#38,rocket_trooper,ADVANCE,True,3.33863949775696
+none,8,3474,4,47,2.58902716636658,17.3946571350098,2,9,patrol_cop#40 swat#41 contractor#42 patrol_cop#43 swat#44 swat#45 rocket_trooper#47 swat#48 rocket_trooper#49,rocket_trooper,COVER,False,7.93910312652588
+none,8,3570,4,49,0.0,13.2193145751953,2,9,patrol_cop#40 swat#41 contractor#42 patrol_cop#43 swat#44 swat#45 swat#48 rocket_trooper#49 swat#50,rocket_trooper,GUARD,True,1.84581410884857
+none,8,3619,4,47,6.74806499481201,9.76656246185303,2,9,patrol_cop#40 swat#41 contractor#42 patrol_cop#43 swat#44 swat#45 rocket_trooper#47 swat#48 swat#50,rocket_trooper,ADVANCE,True,3.43558263778687
+none,9,2899,3,33,1.49873030185699,18.8211765289307,4,6,rocket_trooper#30 rocket_trooper#31 rocket_trooper#33 contractor#36 rocket_trooper#37 patrol_cop#38,rocket_trooper,ADVANCE,False,4.04987812042236
+none,9,2921,3,30,10.7107772827148,18.7731914520264,4,6,rocket_trooper#30 rocket_trooper#31 contractor#36 rocket_trooper#37 patrol_cop#38,rocket_trooper,ROLL,False,5.11406660079956
+none,9,3016,3,31,6.74281358718872,12.2652730941772,4,6,rocket_trooper#30 rocket_trooper#31 rocket_trooper#33 contractor#36 rocket_trooper#37 patrol_cop#38,rocket_trooper,ADVANCE,True,2.87181115150452
+none,9,3016,3,33,6.74281358718872,11.7593469619751,4,6,rocket_trooper#30 rocket_trooper#33 contractor#36 rocket_trooper#37 patrol_cop#38,rocket_trooper,ADVANCE,True,2.93076324462891
+none,9,4232,4,49,12.2975225448608,8.19435787200928,1,7,swat#40 contractor#41 contractor#42 swat#45 swat#47 patrol_cop#48 rocket_trooper#49,rocket_trooper,ROLL,True,3.28067564964294
+none,9,4346,4,49,6.7491888999939,7.39170789718628,1,6,swat#40 contractor#41 contractor#42 swat#47 patrol_cop#48 rocket_trooper#49,rocket_trooper,ADVANCE,False,3.81979942321777
+none,9,4460,4,49,6.74583673477173,8.90282726287842,1,6,swat#40 contractor#41 contractor#42 swat#47 patrol_cop#48 rocket_trooper#49,rocket_trooper,ADVANCE,False,4.74361944198608
+none,9,4574,4,49,2.36168146133423,7.74691915512085,1,6,swat#40 contractor#41 contractor#42 swat#47 patrol_cop#48 rocket_trooper#49,rocket_trooper,ADVANCE,True,3.55095195770264
+none,9,4688,4,49,2.35924768447876,9.33691692352295,1,6,swat#40 contractor#41 contractor#42 swat#47 patrol_cop#48 rocket_trooper#49,rocket_trooper,ADVANCE,True,2.17492914199829
+none,9,4838,4,49,6.72362232208252,7.57111024856567,1,6,swat#40 contractor#41 contractor#42 swat#47 patrol_cop#48 rocket_trooper#49,rocket_trooper,ADVANCE,False,4.09844303131104
+none,9,5015,4,49,5.15736818313599,9.20293521881104,1,6,swat#40 contractor#41 contractor#42 swat#47 patrol_cop#48 rocket_trooper#49,rocket_trooper,ROLL,False,6.97350215911865
+none,10,3204,4,41,1.77191281318665,16.7700004577637,2,7,swat#40 rocket_trooper#41 patrol_cop#42 swat#46 swat#48 swat#50,rocket_trooper,COVER,False,5.48182964324951
+none,10,3266,4,45,3.22285151481628,13.2992238998413,2,7,swat#40 patrol_cop#42 rocket_trooper#45 swat#46 swat#48 swat#50,rocket_trooper,COVER,False,4.67786931991577
+none,10,3342,4,41,2.362060546875,16.5051364898682,2,7,swat#40 rocket_trooper#41 patrol_cop#42 rocket_trooper#45 swat#46 swat#48 swat#50,rocket_trooper,ADVANCE,False,4.40765428543091
+none,10,3380,4,45,9.9173641204834,10.0513944625854,2,7,swat#40 patrol_cop#42 rocket_trooper#45 swat#46 swat#48 swat#50,rocket_trooper,ROLL,False,5.7019739151001
+none,11,2516,3,30,4.25875997543335,12.5624074935913,1,9,contractor#28 rocket_trooper#30 patrol_cop#31 patrol_cop#32 swat#33 patrol_cop#35 swat#37 contractor#38 swat#39,rocket_trooper,COVER,False,11.3385314941406
+none,11,3898,4,46,2.01442408561707,18.5820960998535,6,11,rocket_trooper#40 swat#41 rocket_trooper#42 rocket_trooper#43 patrol_cop#44 rocket_trooper#45 rocket_trooper#46 patrol_cop#47 swat#48 patrol_cop#50 rocket_trooper#51,rocket_trooper,COVER,False,5.41083192825317
+none,11,3906,4,40,5.73746156692505,19.9256572723389,6,11,rocket_trooper#40 swat#41 rocket_trooper#42 rocket_trooper#43 patrol_cop#44 rocket_trooper#45 patrol_cop#47 swat#48 patrol_cop#50 rocket_trooper#51 patrol_cop#52,rocket_trooper,COVER,False,6.34960317611694
+none,12,3557,4,50,6.74565362930298,14.5989561080933,2,9,swat#40 swat#42 patrol_cop#44 patrol_cop#45 patrol_cop#46 patrol_cop#49 rocket_trooper#50 contractor#51 swat#52,rocket_trooper,ADVANCE,True,3.10187578201294
+none,12,3671,4,50,10.7107582092285,8.70873832702637,2,9,swat#40 patrol_cop#44 patrol_cop#45 patrol_cop#46 rocket_trooper#48 patrol_cop#49 rocket_trooper#50 contractor#51 swat#52,rocket_trooper,ROLL,False,4.96759223937988
+none,13,2595,3,37,6.00009441375732,16.087589263916,1,7,swat#28 swat#30 swat#32 swat#33 contractor#35 patrol_cop#36 rocket_trooper#37,rocket_trooper,ADVANCE,False,6.68065643310547
+none,13,3364,4,48,2.01173210144043,18.6306266784668,2,9,swat#39 rocket_trooper#40 swat#41 swat#42 contractor#43 contractor#44 contractor#45 swat#46 rocket_trooper#48,rocket_trooper,COVER,True,1.1292337179184
+none,13,3382,4,40,2.49664306640625,15.7060403823853,2,9,swat#39 rocket_trooper#40 swat#41 swat#42 contractor#43 contractor#44 contractor#45 swat#46 swat#50,rocket_trooper,ROLL,False,4.75083541870117
+none,13,3496,4,48,5.73749828338623,20.4844398498535,1,5,swat#42 contractor#45 swat#46 rocket_trooper#48 swat#50,rocket_trooper,COVER,False,5.06652450561523
+none,13,3610,4,48,1.98344767093658,16.2805824279785,1,3,swat#42 contractor#45 rocket_trooper#48,rocket_trooper,ROLL,False,10.6090564727783
+none,13,3724,4,48,2.36172127723694,11.2746858596802,1,3,swat#42 contractor#45 rocket_trooper#48,rocket_trooper,ADVANCE,False,3.73383975028992
+none,14,2461,3,29,7.01215219497681,17.029317855835,2,5,patrol_cop#28 rocket_trooper#29 swat#30 rocket_trooper#31 contractor#33,rocket_trooper,COVER,False,8.07248783111572
+none,14,2612,3,29,2.00006127357483,13.4543828964233,1,4,patrol_cop#28 rocket_trooper#29 swat#30 contractor#33,rocket_trooper,ADVANCE,False,3.79701900482178
+none,14,2726,3,29,2.2890260219574,9.18538761138916,1,4,patrol_cop#28 rocket_trooper#29 swat#30 contractor#33,rocket_trooper,ADVANCE,False,3.76882648468018
+none,14,2840,3,29,6.7437858581543,15.3436727523804,1,4,patrol_cop#28 rocket_trooper#29 swat#30 contractor#33,rocket_trooper,ROLL,False,13.7800827026367
+none,14,2954,3,29,1.79337084293365,14.054349899292,1,4,rocket_trooper#29 swat#30 contractor#33,rocket_trooper,COVER,True,1.43461692333221
+none,14,3593,4,42,0.0,16.4349155426025,2,9,swat#39 contractor#40 contractor#41 rocket_trooper#42 swat#43 swat#45 swat#46 swat#48 patrol_cop#49,rocket_trooper,GUARD,True,3.42480945587158
+none,14,3652,4,50,0.6573486328125,16.9813098907471,2,9,contractor#40 contractor#41 swat#43 swat#45 swat#46 swat#48 patrol_cop#49 rocket_trooper#50,rocket_trooper,ROLL,False,3.74780559539795
+none,14,3715,4,42,1.1782865524292,16.9850025177002,2,9,contractor#40 contractor#41 rocket_trooper#42 swat#43 swat#45 swat#46 swat#48 patrol_cop#49,rocket_trooper,ADVANCE,False,15.1863050460815
+none,14,3768,4,50,7.42518138885498,9.93285655975342,2,9,contractor#40 contractor#41 swat#43 swat#45 swat#46 swat#48 patrol_cop#49 rocket_trooper#50,rocket_trooper,ADVANCE,True,3.58881711959839
+none,14,3930,4,50,6.99961137771606,7.63309383392334,2,6,rocket_trooper#42 swat#43 swat#45 swat#46 patrol_cop#49 rocket_trooper#50,rocket_trooper,ADVANCE,True,0.600000202655792
+none,14,3982,4,42,7.42199850082397,7.48427486419678,2,6,rocket_trooper#42 swat#43 swat#45 swat#46 patrol_cop#49,rocket_trooper,ADVANCE,True,1.26002359390259
+none,15,3193,4,45,2.01173257827759,18.4369621276855,2,9,contractor#39 swat#43 rocket_trooper#45 patrol_cop#46 contractor#47 patrol_cop#48 patrol_cop#49 rocket_trooper#50 patrol_cop#51,rocket_trooper,COVER,False,3.75012016296387
+none,16,2084,3,33,2.36628413200378,18.1532115936279,6,11,rocket_trooper#28 patrol_cop#29 rocket_trooper#30 patrol_cop#31 swat#32 rocket_trooper#33 rocket_trooper#34 patrol_cop#35 rocket_trooper#37 patrol_cop#38 contractor#39,rocket_trooper,ADVANCE,False,3.72656655311584
+none,16,2087,3,28,3.86659550666809,17.7944717407227,6,11,rocket_trooper#28 patrol_cop#29 rocket_trooper#30 patrol_cop#31 swat#32 rocket_trooper#34 patrol_cop#35 rocket_trooper#37 patrol_cop#38 contractor#39,rocket_trooper,ADVANCE,False,4.36558532714844
+none,16,2189,3,30,1.57524061203003,16.3611106872559,6,11,rocket_trooper#28 patrol_cop#29 rocket_trooper#30 patrol_cop#31 swat#32 rocket_trooper#33 rocket_trooper#34 patrol_cop#35 rocket_trooper#37 patrol_cop#38 contractor#39,rocket_trooper,COVER,False,4.12926721572876
+none,16,2189,3,34,1.57524061203003,15.6825170516968,6,11,rocket_trooper#28 patrol_cop#29 patrol_cop#31 swat#32 rocket_trooper#33 rocket_trooper#34 patrol_cop#35 rocket_trooper#37 patrol_cop#38 contractor#39,rocket_trooper,COVER,False,6.0138692855835
+none,16,2279,3,28,2.3667106628418,10.621057510376,6,10,rocket_trooper#28 patrol_cop#29 rocket_trooper#30 rocket_trooper#33 rocket_trooper#34 patrol_cop#35 rocket_trooper#36 rocket_trooper#37 patrol_cop#38 contractor#39,rocket_trooper,ADVANCE,False,6.4032096862793
+none,16,2279,3,33,2.3667106628418,11.9213991165161,6,10,patrol_cop#29 rocket_trooper#30 rocket_trooper#33 rocket_trooper#34 patrol_cop#35 rocket_trooper#36 rocket_trooper#37 patrol_cop#38 contractor#39,rocket_trooper,ADVANCE,False,6.93928861618042
+none,16,2374,3,30,2.3623161315918,8.5025634765625,6,10,rocket_trooper#28 patrol_cop#29 rocket_trooper#30 patrol_cop#31 rocket_trooper#33 rocket_trooper#34 patrol_cop#35 rocket_trooper#36 rocket_trooper#37 contractor#39,rocket_trooper,ADVANCE,False,3.63030028343201
+none,16,2374,3,34,2.3623161315918,9.66863346099854,6,10,rocket_trooper#28 patrol_cop#29 patrol_cop#31 rocket_trooper#33 rocket_trooper#34 patrol_cop#35 rocket_trooper#36 rocket_trooper#37 contractor#39,rocket_trooper,ADVANCE,False,3.64155244827271
+none,16,2761,3,34,3.57020854949951,8.59591102600098,3,7,rocket_trooper#28 patrol_cop#29 rocket_trooper#30 rocket_trooper#34 patrol_cop#35 patrol_cop#38,rocket_trooper,ROLL,False,8.98166275024414
+none,16,2762,3,28,2.77687215805054,8.64437198638916,3,7,rocket_trooper#28 patrol_cop#29 rocket_trooper#30 patrol_cop#35 patrol_cop#38,rocket_trooper,ROLL,False,8.80033016204834
+none,17,1863,3,34,6.74936437606812,15.4616289138794,2,11,patrol_cop#28 contractor#29 rocket_trooper#30 patrol_cop#32 patrol_cop#33 rocket_trooper#34 swat#35 swat#36 swat#37 patrol_cop#38 swat#39,rocket_trooper,COVER,False,9.14870643615723
+none,17,1894,3,30,1.6897120475769,18.3549633026123,2,11,patrol_cop#28 contractor#29 rocket_trooper#30 swat#31 patrol_cop#32 patrol_cop#33 swat#35 swat#36 swat#37 patrol_cop#38 swat#39,rocket_trooper,ADVANCE,False,4.96297597885132
+none,17,1977,3,34,1.99990892410278,15.8911981582642,2,9,contractor#29 swat#31 patrol_cop#32 patrol_cop#33 rocket_trooper#34 swat#35 swat#36 swat#37 swat#39,rocket_trooper,ADVANCE,True,1.4940265417099
+none,17,2034,3,30,1.33102989196777,16.4404945373535,2,9,contractor#29 rocket_trooper#30 patrol_cop#32 patrol_cop#33 swat#35 swat#36 swat#37 swat#39,rocket_trooper,COVER,False,8.53322219848633
+none,17,2096,3,34,7.42360353469849,10.6235618591309,2,9,contractor#29 patrol_cop#33 rocket_trooper#34 swat#35 swat#36 swat#37 swat#39,rocket_trooper,ADVANCE,False,4.07272481918335
+none,17,2148,3,30,2.46131420135498,10.5550832748413,2,9,contractor#29 rocket_trooper#30 patrol_cop#32 patrol_cop#33 swat#35 swat#36 swat#37 swat#39,rocket_trooper,ADVANCE,False,4.47914171218872
+none,17,2216,3,34,7.39828729629517,7.37809562683105,2,9,contractor#29 rocket_trooper#30 patrol_cop#32 patrol_cop#33 rocket_trooper#34 swat#35 swat#36 swat#37 swat#39,rocket_trooper,ADVANCE,True,1.28782033920288
+none,17,3242,4,49,1.7402116060257,17.8004131317139,2,8,rocket_trooper#41 contractor#42 patrol_cop#43 swat#45 contractor#46 patrol_cop#47 rocket_trooper#49 swat#51,rocket_trooper,COVER,False,6.21237468719482
+none,17,3327,4,41,7.40451049804688,7.76993274688721,2,7,rocket_trooper#41 contractor#42 patrol_cop#43 swat#45 contractor#46 patrol_cop#47,rocket_trooper,ADVANCE,True,3.20841908454895
+none,18,3621,4,48,2.01278853416443,15.5872459411621,1,8,patrol_cop#39 patrol_cop#41 contractor#43 contractor#44 swat#47 rocket_trooper#48 patrol_cop#49 patrol_cop#51,rocket_trooper,COVER,False,6.18916702270508
+none,18,3759,4,48,2.36932277679443,10.7186918258667,1,8,patrol_cop#39 patrol_cop#41 contractor#43 contractor#44 swat#47 rocket_trooper#48 patrol_cop#49 patrol_cop#51,rocket_trooper,ADVANCE,True,2.36195611953735
+none,18,3873,4,48,2.35876154899597,10.4182033538818,1,7,patrol_cop#39 patrol_cop#41 contractor#43 contractor#44 swat#47 rocket_trooper#48 patrol_cop#51,rocket_trooper,ADVANCE,False,5.40571546554565
+none,19,2562,3,34,4.19695901870728,15.3665409088135,2,5,rocket_trooper#34 contractor#37 contractor#38 patrol_cop#39,rocket_trooper,COVER,False,8.28603172302246
+none,19,2810,3,29,3.35842537879944,12.6986627578735,2,4,rocket_trooper#29 rocket_trooper#34 contractor#37 contractor#38,rocket_trooper,ADVANCE,True,0.600000619888306
+none,19,2924,3,29,6.73801755905151,7.7455358505249,2,4,rocket_trooper#29 contractor#37 contractor#38,rocket_trooper,ADVANCE,False,5.46177577972412
+none,19,3212,3,34,2.36251831054688,9.4617919921875,2,3,rocket_trooper#34 contractor#37,rocket_trooper,ADVANCE,True,0.600000619888306
+none,19,4257,4,45,15.4710502624512,7.54447841644287,3,9,contractor#41 rocket_trooper#42 contractor#44 rocket_trooper#45 patrol_cop#48 patrol_cop#49 patrol_cop#50 rocket_trooper#51 patrol_cop#52,rocket_trooper,ROLL,False,4.74545526504517
+none,19,4654,4,42,2.04509830474854,9.74352931976318,3,8,contractor#41 rocket_trooper#42 contractor#44 rocket_trooper#45 patrol_cop#48 patrol_cop#49 rocket_trooper#51 patrol_cop#52,rocket_trooper,COVER,False,
+none,19,4654,4,51,2.04509830474854,9.77773857116699,3,8,contractor#41 contractor#44 rocket_trooper#45 patrol_cop#48 patrol_cop#49 rocket_trooper#51 patrol_cop#52,rocket_trooper,COVER,False,
+none,20,2420,3,38,6.42811298370361,16.3701019287109,3,10,rocket_trooper#28 patrol_cop#29 patrol_cop#30 patrol_cop#32 swat#33 swat#34 contractor#35 swat#36 swat#37 rocket_trooper#38,rocket_trooper,COVER,False,12.640643119812
+none,20,2431,3,28,1.15993773937225,18.3200492858887,3,10,rocket_trooper#28 patrol_cop#29 patrol_cop#30 patrol_cop#32 swat#33 swat#34 contractor#35 swat#36 swat#37,rocket_trooper,ADVANCE,False,11.2797164916992
+none,20,2534,3,38,2.59089183807373,9.54190063476563,3,10,rocket_trooper#28 patrol_cop#29 patrol_cop#30 patrol_cop#32 swat#33 swat#34 contractor#35 swat#37 rocket_trooper#38 rocket_trooper#39,rocket_trooper,ADVANCE,False,3.71539831161499
+none,20,2545,3,28,15.4710655212402,11.0523872375488,3,10,rocket_trooper#28 patrol_cop#29 patrol_cop#30 patrol_cop#32 swat#33 swat#34 contractor#35 swat#36 swat#37 rocket_trooper#39,rocket_trooper,ROLL,True,3.5328905582428
+none,20,2659,3,28,7.2441577911377,8.45149803161621,2,7,rocket_trooper#28 patrol_cop#30 swat#33 swat#34 swat#36 swat#37 rocket_trooper#39,rocket_trooper,COVER,True,3.40243768692017
+none,20,3292,4,48,7.42422819137573,8.91617202758789,2,12,patrol_cop#40 contractor#41 contractor#42 contractor#43 patrol_cop#44 swat#45 patrol_cop#46 swat#47 rocket_trooper#48 contractor#49 swat#51 patrol_cop#52,rocket_trooper,ADVANCE,True,2.90824007987976
+none,20,3592,4,48,6.83213710784912,10.5863904953003,1,6,contractor#42 contractor#43 rocket_trooper#48 contractor#49 swat#51,rocket_trooper,ADVANCE,False,3.96495008468628
+default,1,2124,3,35,6.74992895126343,11.5288887023926,4,7,contractor#29 swat#30 swat#31 rocket_trooper#35 rocket_trooper#36 rocket_trooper#37 rocket_trooper#38,rocket_trooper,ADVANCE,True,3.05893754959106
+default,1,2127,3,36,6.73132228851318,15.3621311187744,4,7,contractor#29 swat#30 swat#31 rocket_trooper#36 rocket_trooper#37 rocket_trooper#38,rocket_trooper,ADVANCE,False,5.07914257049561
+default,1,2200,3,37,6.75008821487427,11.935848236084,4,7,contractor#29 swat#30 swat#31 rocket_trooper#35 rocket_trooper#36 rocket_trooper#37 rocket_trooper#38,rocket_trooper,ADVANCE,True,3.49834775924683
+default,1,2200,3,38,6.75008821487427,8.29672527313232,4,7,contractor#29 swat#30 swat#31 rocket_trooper#35 rocket_trooper#36 rocket_trooper#38,rocket_trooper,ADVANCE,True,2.73449039459229
+default,1,2813,4,41,2.50028300285339,11.2453947067261,2,10,swat#39 swat#40 rocket_trooper#41 contractor#44 contractor#45 rocket_trooper#46 patrol_cop#47 patrol_cop#48 contractor#49 swat#50,rocket_trooper,ADVANCE,True,3.47335863113403
+default,2,2149,3,30,6.7417573928833,12.8650884628296,2,6,rocket_trooper#30 contractor#32 contractor#34 contractor#37 patrol_cop#38,rocket_trooper,ADVANCE,True,2.96364665031433
+default,3,2776,4,44,3.17203950881958,10.3365621566772,5,9,swat#40 patrol_cop#41 rocket_trooper#44 patrol_cop#46 contractor#50,rocket_trooper,ATTACK 1,True,1.59103643894196
+default,3,3053,4,49,1.12183392047882,13.4420928955078,3,5,rocket_trooper#42 rocket_trooper#48 rocket_trooper#49,rocket_trooper,ATTACK 1,False,6.00289011001587
+default,3,3080,4,42,11.5041904449463,8.54246616363525,3,5,rocket_trooper#42 rocket_trooper#48,rocket_trooper,ROLL,False,4.73194074630737
+default,3,3217,4,48,3.18636107444763,10.1787719726563,2,4,patrol_cop#41 patrol_cop#46 rocket_trooper#48,rocket_trooper,ATTACK 1,False,3.9816415309906
+default,4,2879,3,34,0.0,15.8230924606323,2,10,patrol_cop#28 contractor#29 swat#30 patrol_cop#31 contractor#32 rocket_trooper#34 contractor#35 swat#36 rocket_trooper#38 patrol_cop#39,rocket_trooper,GUARD,True,3.20413661003113
+default,4,2887,3,38,0.499791920185089,10.7537851333618,2,10,patrol_cop#28 contractor#29 swat#30 patrol_cop#31 contractor#32 swat#33 contractor#35 swat#36 rocket_trooper#38 patrol_cop#39,rocket_trooper,ADVANCE,True,3.41459727287292
+default,4,2993,3,34,7.39389133453369,8.18098163604736,2,9,patrol_cop#28 swat#30 patrol_cop#31 contractor#32 rocket_trooper#34 contractor#35 swat#36 rocket_trooper#38 patrol_cop#39,rocket_trooper,ADVANCE,False,5.28732776641846
+default,4,4121,4,47,7.42462205886841,11.6011295318604,1,9,swat#40 contractor#42 contractor#44 contractor#46 rocket_trooper#47 contractor#48 patrol_cop#49 swat#50 patrol_cop#51,rocket_trooper,ADVANCE,True,3.37682437896729
+default,4,4355,4,47,7.42306089401245,8.62638282775879,1,9,swat#40 contractor#44 swat#45 contractor#46 rocket_trooper#47 contractor#48 patrol_cop#49 swat#50 patrol_cop#51,rocket_trooper,ADVANCE,True,1.79781472682953
+default,5,3072,3,38,2.60753607749939,10.9696779251099,1,7,swat#28 swat#29 patrol_cop#30 patrol_cop#31 contractor#34 rocket_trooper#38 patrol_cop#39,rocket_trooper,ADVANCE,True,3.37125039100647
+default,5,3186,3,38,5.9504542350769,10.2087049484253,1,7,swat#28 swat#29 patrol_cop#30 patrol_cop#31 contractor#34 rocket_trooper#38 patrol_cop#39,rocket_trooper,ROLL,False,9.20158576965332
+default,5,3300,3,38,12.2975740432739,16.2218570709229,1,7,swat#28 swat#29 patrol_cop#30 patrol_cop#31 contractor#34 rocket_trooper#38 patrol_cop#39,rocket_trooper,ROLL,False,10.5103788375854
+default,5,3441,3,38,1.35955810546875,13.5128889083862,1,5,swat#28 patrol_cop#30 patrol_cop#31 rocket_trooper#38 patrol_cop#39,rocket_trooper,ADVANCE,True,3.57385015487671
+default,5,4301,4,50,2.76920509338379,12.3748445510864,5,9,rocket_trooper#40 rocket_trooper#43 patrol_cop#44 contractor#46 rocket_trooper#48 rocket_trooper#49 rocket_trooper#50 patrol_cop#51 patrol_cop#52,rocket_trooper,COVER,False,4.98420906066895
+default,5,4302,4,40,2.47603130340576,17.2698860168457,5,9,rocket_trooper#40 patrol_cop#41 rocket_trooper#43 patrol_cop#44 contractor#46 rocket_trooper#48 rocket_trooper#49 patrol_cop#51 patrol_cop#52,rocket_trooper,COVER,False,3.73861193656921
+default,5,4411,4,43,2.24798536300659,16.8378639221191,5,9,rocket_trooper#40 rocket_trooper#43 patrol_cop#44 contractor#46 rocket_trooper#48 rocket_trooper#49 rocket_trooper#50 patrol_cop#51 patrol_cop#52,rocket_trooper,COVER,False,4.25401639938354
+default,5,4411,4,48,2.24798536300659,14.0821056365967,5,9,rocket_trooper#40 patrol_cop#44 contractor#46 rocket_trooper#48 rocket_trooper#49 rocket_trooper#50 patrol_cop#51 patrol_cop#52,rocket_trooper,COVER,False,4.21878242492676
+default,5,4522,4,40,2.21354532241821,15.0902423858643,5,9,rocket_trooper#40 patrol_cop#41 rocket_trooper#43 patrol_cop#44 contractor#46 rocket_trooper#48 rocket_trooper#50 patrol_cop#51 patrol_cop#52,rocket_trooper,COVER,False,5.07206535339355
+default,5,4522,4,50,2.21354532241821,11.0192241668701,5,9,patrol_cop#41 rocket_trooper#43 patrol_cop#44 contractor#46 rocket_trooper#48 rocket_trooper#50 patrol_cop#51 patrol_cop#52,rocket_trooper,COVER,False,5.35197639465332
+default,5,4619,4,43,2.27557897567749,16.7092628479004,5,9,rocket_trooper#43 patrol_cop#44 contractor#46 rocket_trooper#48 rocket_trooper#49 patrol_cop#51 patrol_cop#52,rocket_trooper,COVER,False,6.71022844314575
+default,5,4619,4,48,2.27557897567749,13.9291934967041,5,9,patrol_cop#44 contractor#46 rocket_trooper#48 rocket_trooper#49 patrol_cop#51 patrol_cop#52,rocket_trooper,COVER,True,3.12643122673035
+default,5,4732,4,49,2.06377077102661,17.1083660125732,5,9,rocket_trooper#40 patrol_cop#41 rocket_trooper#43 patrol_cop#44 contractor#46 rocket_trooper#48 rocket_trooper#49 patrol_cop#51 patrol_cop#52,rocket_trooper,ADVANCE,False,8.53547382354736
+default,5,4736,4,48,4.0390567779541,15.0708284378052,5,9,rocket_trooper#40 patrol_cop#41 patrol_cop#44 contractor#46 rocket_trooper#48 rocket_trooper#50 patrol_cop#51 patrol_cop#52,rocket_trooper,ADVANCE,False,8.78722858428955
+default,5,5052,4,43,0.511145830154419,9.61949729919434,5,8,rocket_trooper#40 patrol_cop#41 rocket_trooper#43 patrol_cop#44 rocket_trooper#49 rocket_trooper#50 patrol_cop#51,rocket_trooper,ADVANCE,True,3.16803002357483
+default,5,5165,4,50,1.07673227787018,8.46467208862305,5,8,rocket_trooper#40 patrol_cop#41 rocket_trooper#43 patrol_cop#44 rocket_trooper#49 rocket_trooper#50 patrol_cop#51,rocket_trooper,ADVANCE,True,0.53312873840332
+default,5,5166,4,49,1.10246789455414,11.1167697906494,5,8,rocket_trooper#40 patrol_cop#41 rocket_trooper#43 patrol_cop#44 rocket_trooper#49 patrol_cop#51,rocket_trooper,ADVANCE,True,3.55322527885437
+default,5,5372,4,43,7.41224908828735,7.48317670822144,4,7,patrol_cop#41 rocket_trooper#43 patrol_cop#44 rocket_trooper#48 rocket_trooper#49 rocket_trooper#50 patrol_cop#51,rocket_trooper,ADVANCE,True,2.58356785774231
+default,5,5420,4,48,0.363149642944336,9.63027095794678,4,7,patrol_cop#41 patrol_cop#44 rocket_trooper#48 patrol_cop#51,rocket_trooper,ROLL,False,10.1834287643433
+default,5,5536,4,43,2.41818356513977,10.3847637176514,4,7,patrol_cop#41 rocket_trooper#43 patrol_cop#44 rocket_trooper#48 rocket_trooper#49 rocket_trooper#50 patrol_cop#51,rocket_trooper,ADVANCE,False,6.02550983428955
+default,5,5624,4,49,1.63841509819031,10.159405708313,4,7,patrol_cop#41 rocket_trooper#43 patrol_cop#44 rocket_trooper#48 rocket_trooper#49 rocket_trooper#50 patrol_cop#51,rocket_trooper,ADVANCE,False,4.78686285018921
+default,5,5650,4,43,6.00797986984253,11.0070447921753,4,7,patrol_cop#41 rocket_trooper#43 patrol_cop#44 rocket_trooper#48 patrol_cop#51,rocket_trooper,COVER,False,2.99490690231323
+default,5,5738,4,49,2.13412046432495,10.2385768890381,4,7,patrol_cop#41 rocket_trooper#43 patrol_cop#44 rocket_trooper#48 rocket_trooper#49 patrol_cop#51,rocket_trooper,ADVANCE,False,4.70268297195435
+default,5,5763,4,48,4.36366701126099,8.01175594329834,4,7,patrol_cop#41 rocket_trooper#43 patrol_cop#44 rocket_trooper#48 patrol_cop#51,rocket_trooper,ROLL,False,7.06562376022339
+default,5,5999,4,50,2.11280608177185,9.54828071594238,3,6,rocket_trooper#48 rocket_trooper#50,rocket_trooper,ADVANCE,True,0.600000083446503
+default,5,6063,4,48,2.45832300186157,15.3037719726563,3,6,rocket_trooper#48 rocket_trooper#49,rocket_trooper,ADVANCE,False,6.56690406799316
+default,5,6093,4,49,0.17852783203125,14.4208641052246,3,6,rocket_trooper#49 rocket_trooper#50,rocket_trooper,ROLL,False,10.6740045547485
+default,6,3138,3,29,2.00664091110229,11.1181735992432,1,8,patrol_cop#28 rocket_trooper#29 swat#30 swat#33 patrol_cop#34 contractor#35 contractor#37 patrol_cop#39,rocket_trooper,COVER,False,3.96864819526672
+default,6,3252,3,29,2.00837182998657,12.0161838531494,1,8,patrol_cop#28 rocket_trooper#29 swat#30 swat#33 patrol_cop#34 contractor#35 contractor#37 patrol_cop#39,rocket_trooper,COVER,True,1.48349058628082
+default,6,4426,4,45,7.42056465148926,8.59408473968506,1,9,patrol_cop#41 patrol_cop#42 patrol_cop#43 patrol_cop#44 rocket_trooper#45 swat#47 contractor#48 patrol_cop#50 swat#51,rocket_trooper,ADVANCE,True,3.19601440429688
+default,6,4540,4,45,2.40786528587341,9.25187301635742,1,8,patrol_cop#41 patrol_cop#42 patrol_cop#43 rocket_trooper#45 swat#47 contractor#48 patrol_cop#50 swat#51,rocket_trooper,ADVANCE,True,1.7755560874939
+default,6,4654,4,45,6.50465393066406,11.8761367797852,1,8,patrol_cop#41 patrol_cop#42 patrol_cop#43 rocket_trooper#45 swat#47 contractor#48 patrol_cop#50 swat#51,rocket_trooper,ADVANCE,True,0.583960354328156
+default,7,2496,3,33,5.95042610168457,14.7223253250122,1,9,patrol_cop#28 swat#29 contractor#31 rocket_trooper#33 contractor#34 swat#36 swat#37 swat#38 patrol_cop#39,rocket_trooper,ROLL,False,10.846905708313
+default,7,2610,3,33,2.35938620567322,11.2480792999268,1,9,patrol_cop#28 swat#29 contractor#31 rocket_trooper#33 contractor#34 swat#36 swat#37 swat#38 patrol_cop#39,rocket_trooper,ADVANCE,False,4.65105581283569
+default,7,2724,3,33,6.72692823410034,13.971396446228,1,9,patrol_cop#28 swat#29 contractor#31 rocket_trooper#33 contractor#34 swat#36 swat#37 swat#38 patrol_cop#39,rocket_trooper,ADVANCE,True,1.33472716808319
+default,7,3947,4,41,1.03792667388916,7.95063352584839,1,7,rocket_trooper#41 swat#42 contractor#43 contractor#44 contractor#47 contractor#48 contractor#51,rocket_trooper,GUARD,False,3.73212742805481
+default,8,2609,3,30,5.73749542236328,17.2160053253174,1,7,contractor#28 swat#29 rocket_trooper#30 patrol_cop#33 swat#34 contractor#35 contractor#38,rocket_trooper,COVER,False,4.89853191375732
+default,8,2723,3,30,2.35300064086914,12.9305057525635,1,7,contractor#28 swat#29 rocket_trooper#30 patrol_cop#33 swat#34 contractor#35 contractor#38,rocket_trooper,ADVANCE,True,2.79507803916931
+default,8,2837,3,30,0.0,11.0120649337769,1,7,contractor#28 swat#29 rocket_trooper#30 patrol_cop#33 swat#34 contractor#35 contractor#38,rocket_trooper,GUARD,False,5.05057144165039
+default,8,3002,3,30,2.35370922088623,9.96103954315186,1,6,contractor#28 rocket_trooper#30 patrol_cop#33 swat#34 contractor#35 contractor#38,rocket_trooper,ADVANCE,False,4.93641424179077
+default,8,3250,4,47,6.74300003051758,14.3956022262573,2,9,patrol_cop#40 swat#41 contractor#42 patrol_cop#43 swat#44 swat#45 rocket_trooper#47 swat#48 swat#50,rocket_trooper,ADVANCE,False,5.31999969482422
+default,8,3299,4,49,0.0,13.264856338501,2,9,patrol_cop#40 swat#41 contractor#42 patrol_cop#43 swat#44 swat#45 swat#48 rocket_trooper#49 swat#50,rocket_trooper,GUARD,True,3.58210110664368
+default,8,3364,4,47,6.35448789596558,10.4859809875488,2,8,patrol_cop#40 contractor#42 patrol_cop#43 swat#44 swat#45 rocket_trooper#47 swat#50,rocket_trooper,ADVANCE,False,3.9920597076416
+default,8,3413,4,49,3.85981464385986,8.85398387908936,2,8,patrol_cop#40 contractor#42 patrol_cop#43 swat#44 swat#45 rocket_trooper#49 swat#50,rocket_trooper,ADVANCE,False,6.14737701416016
+default,8,3563,4,47,6.74805784225464,10.0846843719482,2,7,patrol_cop#40 contractor#42 patrol_cop#43 swat#45 rocket_trooper#47 rocket_trooper#49 swat#50,rocket_trooper,ADVANCE,False,3.98143076896667
+default,8,3569,4,49,5.58892774581909,7.1983814239502,2,7,patrol_cop#40 contractor#42 patrol_cop#43 swat#45 rocket_trooper#49 swat#50,rocket_trooper,ADVANCE,True,2.90025925636292
+default,8,3677,4,47,2.36311936378479,14.160792350769,1,3,rocket_trooper#47 swat#50,rocket_trooper,ADVANCE,False,7.93321895599365
+default,9,2899,3,33,1.49873030185699,18.8211765289307,4,6,rocket_trooper#30 rocket_trooper#31 rocket_trooper#33 contractor#36 rocket_trooper#37 patrol_cop#38,rocket_trooper,ADVANCE,False,4.05519342422485
+default,9,2921,3,30,10.7107772827148,18.7731914520264,4,6,rocket_trooper#30 rocket_trooper#31 contractor#36 rocket_trooper#37 patrol_cop#38,rocket_trooper,ROLL,False,5.09611225128174
+default,9,3016,3,31,6.74974489212036,12.2701168060303,4,6,rocket_trooper#30 rocket_trooper#31 rocket_trooper#33 contractor#36 rocket_trooper#37 patrol_cop#38,rocket_trooper,ADVANCE,True,2.79539656639099
+default,9,3016,3,33,6.74974489212036,11.7530746459961,4,6,rocket_trooper#30 rocket_trooper#33 contractor#36 rocket_trooper#37 patrol_cop#38,rocket_trooper,ADVANCE,True,2.81863260269165
+default,9,3093,3,30,2.36978793144226,8.74739646911621,4,6,rocket_trooper#30 rocket_trooper#31 rocket_trooper#33 contractor#36 rocket_trooper#37 patrol_cop#38,rocket_trooper,ADVANCE,False,5.76186227798462
+default,9,3093,3,37,2.36978793144226,12.1015586853027,4,6,rocket_trooper#31 rocket_trooper#33 contractor#36 rocket_trooper#37 patrol_cop#38,rocket_trooper,ADVANCE,False,7.39127588272095
+default,9,3182,3,33,6.73150539398193,7.41193294525146,4,6,rocket_trooper#30 rocket_trooper#31 rocket_trooper#33 contractor#36 rocket_trooper#37 patrol_cop#38,rocket_trooper,ADVANCE,True,1.90611660480499
+default,9,3212,3,30,6.74382829666138,6.68804883956909,4,6,rocket_trooper#30 rocket_trooper#31 contractor#36 rocket_trooper#37 patrol_cop#38,rocket_trooper,ADVANCE,True,3.07026100158691
+default,9,3326,3,30,4.06265258789063,8.27926158905029,4,6,rocket_trooper#30 rocket_trooper#31 rocket_trooper#33 contractor#36 rocket_trooper#37 patrol_cop#38,rocket_trooper,ROLL,False,4.39091014862061
+default,9,4417,4,49,2.01079988479614,9.3685827255249,1,8,contractor#39 contractor#41 contractor#42 patrol_cop#43 swat#46 swat#47 patrol_cop#48 rocket_trooper#49,rocket_trooper,COVER,False,0.599995613098145
+default,10,3116,4,41,2.01152276992798,18.3008937835693,2,7,swat#40 rocket_trooper#41 patrol_cop#42 swat#46 swat#48 swat#50,rocket_trooper,COVER,False,7.39794969558716
+default,10,3286,4,41,6.41300630569458,8.19621467590332,1,3,rocket_trooper#41 swat#48,rocket_trooper,COVER,True,2.01247978210449
+default,11,2516,3,30,6.74160766601563,12.1218881607056,1,9,contractor#28 rocket_trooper#30 patrol_cop#31 patrol_cop#32 swat#33 patrol_cop#35 swat#37 contractor#38 swat#39,rocket_trooper,ADVANCE,True,1.17360460758209
+default,11,2896,3,30,0.0,10.468186378479,1,9,contractor#28 rocket_trooper#30 patrol_cop#31 patrol_cop#32 swat#33 patrol_cop#35 swat#37 contractor#38 swat#39,rocket_trooper,GUARD,True,2.78049564361572
+default,11,3032,3,30,6.74643087387085,9.57365417480469,1,8,contractor#28 rocket_trooper#30 patrol_cop#31 patrol_cop#32 patrol_cop#35 swat#37 contractor#38 swat#39,rocket_trooper,ADVANCE,True,2.66633629798889
+default,11,3146,3,30,5.73750877380371,10.0266017913818,1,8,contractor#28 rocket_trooper#30 patrol_cop#31 patrol_cop#32 patrol_cop#35 swat#37 contractor#38 swat#39,rocket_trooper,COVER,True,2.62921667098999
+default,11,4041,4,46,2.01324510574341,18.4103031158447,6,11,rocket_trooper#40 swat#41 rocket_trooper#42 rocket_trooper#43 patrol_cop#44 rocket_trooper#45 rocket_trooper#46 patrol_cop#47 swat#48 patrol_cop#50 rocket_trooper#51,rocket_trooper,COVER,False,3.93929219245911
+default,11,4048,4,40,5.51336336135864,19.2080459594727,6,11,rocket_trooper#40 swat#41 rocket_trooper#42 rocket_trooper#43 patrol_cop#44 rocket_trooper#45 patrol_cop#47 swat#48 patrol_cop#50 rocket_trooper#51 patrol_cop#52,rocket_trooper,COVER,False,4.13592481613159
+default,11,4414,4,42,1.05264317989349,9.65596103668213,6,9,swat#41 rocket_trooper#42 rocket_trooper#43 patrol_cop#44 rocket_trooper#45 patrol_cop#47 rocket_trooper#51 patrol_cop#52,rocket_trooper,ADVANCE,False,4.11572313308716
+default,11,4414,4,51,1.05264317989349,9.64954471588135,6,9,swat#41 rocket_trooper#43 patrol_cop#44 rocket_trooper#45 patrol_cop#47 rocket_trooper#51 patrol_cop#52,rocket_trooper,ADVANCE,False,4.11357069015503
+default,11,4989,4,42,0.375823974609375,9.73072052001953,4,6,rocket_trooper#40 rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,False,4.8390064239502
+default,11,4996,4,40,2.36043000221252,10.406346321106,4,6,rocket_trooper#40 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,False,3.75987339019775
+default,11,5088,4,46,2.36745834350586,9.89506149291992,4,6,rocket_trooper#40 rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,False,5.15021133422852
+default,11,5103,4,42,6.74495983123779,7.42746591567993,4,6,rocket_trooper#40 rocket_trooper#42 patrol_cop#44 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,False,3.83046197891235
+default,11,5177,4,40,2.35802388191223,16.3526802062988,4,6,rocket_trooper#40 rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,False,3.88405299186707
+default,11,5202,4,46,4.36366176605225,16.0224876403809,4,6,rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ROLL,False,16.8331699371338
+default,11,5303,4,40,1.98578822612762,13.0744390487671,4,6,rocket_trooper#40 rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,False,9.53346157073975
+default,11,5303,4,42,1.98578822612762,12.3328523635864,4,6,rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,True,3.01940679550171
+default,11,5370,4,46,1.47437489032745,14.7478551864624,4,6,rocket_trooper#40 rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,False,4.44170951843262
+default,11,5417,4,40,2.23857712745667,15.1100950241089,4,6,rocket_trooper#40 rocket_trooper#42 patrol_cop#44 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,True,2.16544604301453
+default,11,5504,4,42,1.82897412776947,11.4016313552856,4,6,rocket_trooper#40 rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,False,3.94609594345093
+default,11,5504,4,46,1.82897412776947,15.7137622833252,4,6,rocket_trooper#40 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,False,4.42694902420044
+default,11,5602,4,40,1.475830078125,15.0195455551147,4,6,rocket_trooper#40 rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,False,5.43333959579468
+default,11,5618,4,42,2.65594482421875,12.2451124191284,4,6,rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ROLL,False,4.78899192810059
+default,11,5716,4,40,1.8316638469696,16.8479824066162,4,6,rocket_trooper#40 rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,COVER,False,3.96439719200134
+default,11,5716,4,46,1.8316638469696,15.8299627304077,4,6,rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,COVER,False,3.79592299461365
+default,11,5835,4,40,2.35921573638916,11.5955953598022,4,6,rocket_trooper#40 rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,False,3.95618987083435
+default,11,5835,4,46,2.35921573638916,12.8914546966553,4,6,rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,False,3.99811291694641
+default,11,5933,4,51,1.85424745082855,14.87668800354,4,6,rocket_trooper#40 rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,False,6.08900594711304
+default,11,5949,4,40,6.74476289749146,11.7222175598145,4,6,rocket_trooper#40 rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47,rocket_trooper,ADVANCE,False,0.976187944412231
+default,11,6047,4,51,4.81801414489746,15.9505310058594,4,6,rocket_trooper#40 rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,False,9.17222690582275
+default,11,6097,4,40,9.91726970672607,10.1298751831055,4,6,rocket_trooper#40 rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47,rocket_trooper,ROLL,False,4.54749250411987
+default,11,6175,4,42,2.36278414726257,9.47374153137207,4,6,rocket_trooper#40 rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,False,4.33493709564209
+default,11,6175,4,51,2.36278414726257,15.8983583450317,4,6,rocket_trooper#40 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,True,1.91503715515137
+default,11,6268,4,40,2.1754891872406,9.977952003479,4,6,rocket_trooper#40 rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,False,7.48876667022705
+default,11,6285,4,46,6.10301733016968,10.4430227279663,4,6,rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,False,4.12176561355591
+default,11,6363,4,51,1.53543138504028,15.8724927902222,3,5,rocket_trooper#42 rocket_trooper#46 rocket_trooper#51,rocket_trooper,ATTACK CLAW,False,10.6208381652832
+default,11,6399,4,46,2.35484051704407,8.64965343475342,3,5,rocket_trooper#42 rocket_trooper#46,rocket_trooper,ADVANCE,False,6.09637594223022
+default,11,6477,4,51,1.36573028564453,17.0967960357666,3,5,rocket_trooper#42 rocket_trooper#46 rocket_trooper#51,rocket_trooper,ADVANCE,False,6.84625291824341
+default,11,6480,4,42,2.34384536743164,9.1492977142334,3,5,rocket_trooper#42 rocket_trooper#46,rocket_trooper,ADVANCE,True,0.53091424703598
+default,11,6572,4,46,6.75010967254639,11.3709135055542,3,5,rocket_trooper#42 patrol_cop#44 rocket_trooper#46 patrol_cop#47 rocket_trooper#51,rocket_trooper,ADVANCE,True,2.17744207382202
+default,11,6591,4,51,6.7485089302063,12.8660545349121,3,5,rocket_trooper#42 patrol_cop#44 rocket_trooper#51,rocket_trooper,ADVANCE,True,2.75788140296936
+default,12,3452,4,50,6.74901485443115,14.4562664031982,2,9,swat#40 swat#42 patrol_cop#44 patrol_cop#45 patrol_cop#46 patrol_cop#49 rocket_trooper#50 contractor#51 swat#52,rocket_trooper,ADVANCE,True,3.05283880233765
+default,12,3561,4,48,6.23467111587524,6.85831117630005,2,7,swat#40 swat#42 rocket_trooper#48 patrol_cop#49 rocket_trooper#50 contractor#51 swat#52,rocket_trooper,COVER,True,1.93420362472534
+default,13,2595,3,37,0.0,16.5969200134277,1,7,swat#28 swat#30 swat#32 swat#33 contractor#35 patrol_cop#36 rocket_trooper#37,rocket_trooper,GUARD,False,5.67995738983154
+default,13,2709,3,37,0.0,9.9495906829834,1,5,swat#28 swat#30 swat#33 patrol_cop#36 rocket_trooper#37,rocket_trooper,GUARD,True,2.10827875137329
+default,13,3759,4,48,2.36272001266479,18.1866054534912,2,9,swat#39 rocket_trooper#40 swat#41 swat#42 contractor#43 contractor#44 swat#46 rocket_trooper#48 swat#50,rocket_trooper,ADVANCE,False,7.78893423080444
+default,13,3791,4,40,6.74748706817627,11.0031967163086,2,9,swat#39 rocket_trooper#40 swat#41 swat#42 contractor#43 contractor#44 contractor#45 swat#46 swat#50,rocket_trooper,ADVANCE,True,2.52571988105774
+default,13,3873,4,48,4.95321273803711,8.36931800842285,1,9,swat#39 swat#41 swat#42 contractor#43 contractor#44 contractor#45 swat#46 rocket_trooper#48 swat#50,swat,REST,False,4.92479467391968
+default,13,3987,4,48,0.370995581150055,9.10122966766357,1,8,swat#39 swat#41 contractor#43 contractor#44 contractor#45 swat#46 rocket_trooper#48 swat#50,rocket_trooper,GUARD,False,4.20386695861816
+default,13,4150,4,48,0.0,9.54832077026367,1,7,swat#39 swat#41 contractor#43 contractor#44 swat#46 rocket_trooper#48 swat#50,rocket_trooper,GUARD,True,3.55399417877197
+default,14,2568,3,29,7.42407178878784,6.85827922821045,1,4,patrol_cop#28 rocket_trooper#29 swat#30 contractor#33,rocket_trooper,ADVANCE,True,3.31880474090576
+default,14,3085,4,42,2.2125198841095,17.4720001220703,2,9,swat#39 contractor#40 contractor#41 rocket_trooper#42 swat#43 swat#45 swat#46 swat#48 patrol_cop#49,rocket_trooper,COVER,False,3.64257311820984
+default,14,3147,4,50,2.77687096595764,15.9675951004028,2,8,swat#39 contractor#40 contractor#41 swat#45 swat#48 patrol_cop#49 rocket_trooper#50,rocket_trooper,ROLL,False,15.4752826690674
+default,14,3208,4,42,0.0,14.9184331893921,2,8,swat#39 contractor#40 contractor#41 rocket_trooper#42 swat#45 swat#48 patrol_cop#49,rocket_trooper,GUARD,True,2.21667218208313
+default,14,3322,4,42,16.2646179199219,12.0114412307739,2,5,contractor#40 rocket_trooper#42 swat#45 patrol_cop#49 rocket_trooper#50,rocket_trooper,ROLL,True,3.28131914138794
+default,14,3360,4,50,6.22467851638794,11.4518041610718,2,5,contractor#40 swat#45 patrol_cop#49 rocket_trooper#50,rocket_trooper,ADVANCE,True,0.600003778934479
+default,15,3805,4,50,0.10345458984375,12.5177297592163,3,8,contractor#39 swat#44 rocket_trooper#45 patrol_cop#46 patrol_cop#48 rocket_trooper#50 patrol_cop#51,rocket_trooper,ATTACK 1,True,0.599998891353607
+default,15,3813,4,45,0.223388671875,12.8812665939331,3,8,contractor#39 swat#44 rocket_trooper#45 patrol_cop#46 patrol_cop#48 patrol_cop#51,rocket_trooper,ADVANCE,False,0.600003898143768
+default,15,4366,4,45,1.01055014133453,13.9970541000366,1,3,rocket_trooper#45 patrol_cop#46,rocket_trooper,COVER,False,
+default,16,2084,3,33,2.36628413200378,18.1532115936279,6,11,rocket_trooper#28 patrol_cop#29 rocket_trooper#30 patrol_cop#31 swat#32 rocket_trooper#33 rocket_trooper#34 patrol_cop#35 rocket_trooper#37 patrol_cop#38 contractor#39,rocket_trooper,ADVANCE,True,3.52389788627625
+default,16,2087,3,28,3.86659550666809,17.7944717407227,6,11,rocket_trooper#28 patrol_cop#29 rocket_trooper#30 patrol_cop#31 swat#32 rocket_trooper#34 patrol_cop#35 rocket_trooper#37 patrol_cop#38 contractor#39,rocket_trooper,ADVANCE,False,4.36558532714844
+default,16,2189,3,30,0.995289742946625,16.4047031402588,6,11,rocket_trooper#28 patrol_cop#29 rocket_trooper#30 patrol_cop#31 swat#32 rocket_trooper#33 rocket_trooper#34 patrol_cop#35 rocket_trooper#37 patrol_cop#38 contractor#39,rocket_trooper,COVER,False,4.26598644256592
+default,16,2189,3,34,0.995289742946625,15.7254133224487,6,11,rocket_trooper#28 patrol_cop#29 patrol_cop#31 swat#32 rocket_trooper#33 rocket_trooper#34 patrol_cop#35 rocket_trooper#37 patrol_cop#38 contractor#39,rocket_trooper,COVER,False,5.96403217315674
+default,16,2279,3,28,2.37336182594299,10.595555305481,6,10,rocket_trooper#28 patrol_cop#29 rocket_trooper#30 rocket_trooper#33 rocket_trooper#34 patrol_cop#35 rocket_trooper#36 rocket_trooper#37 patrol_cop#38 contractor#39,rocket_trooper,ADVANCE,True,3.06337332725525
+default,16,2279,3,33,2.37336182594299,11.9370918273926,6,10,patrol_cop#29 rocket_trooper#30 rocket_trooper#33 rocket_trooper#34 patrol_cop#35 rocket_trooper#36 rocket_trooper#37 patrol_cop#38 contractor#39,rocket_trooper,ADVANCE,False,4.4864935874939
+default,16,2374,3,30,2.0028829574585,15.428071975708,6,10,rocket_trooper#28 patrol_cop#29 rocket_trooper#30 patrol_cop#31 rocket_trooper#33 rocket_trooper#34 patrol_cop#35 rocket_trooper#36 rocket_trooper#37 contractor#39,rocket_trooper,COVER,False,4.32443428039551
+default,16,2374,3,34,2.0028829574585,15.1078481674194,6,10,rocket_trooper#28 patrol_cop#29 patrol_cop#31 rocket_trooper#33 rocket_trooper#34 patrol_cop#35 rocket_trooper#36 rocket_trooper#37 contractor#39,rocket_trooper,COVER,False,4.21770668029785
+default,16,2480,3,28,5.73750591278076,14.070198059082,6,10,rocket_trooper#28 patrol_cop#29 rocket_trooper#30 patrol_cop#31 rocket_trooper#33 rocket_trooper#34 patrol_cop#35 rocket_trooper#36 rocket_trooper#37 contractor#39,rocket_trooper,COVER,False,7.42239284515381
+default,16,2480,3,33,5.73750591278076,13.2036914825439,6,10,patrol_cop#29 rocket_trooper#30 patrol_cop#31 rocket_trooper#33 rocket_trooper#34 patrol_cop#35 rocket_trooper#36 rocket_trooper#37 contractor#39,rocket_trooper,COVER,False,7.9625940322876
+default,16,2633,3,28,2.36481237411499,12.1561422348022,6,10,rocket_trooper#28 patrol_cop#29 rocket_trooper#30 patrol_cop#31 rocket_trooper#33 rocket_trooper#34 patrol_cop#35 rocket_trooper#36 patrol_cop#38 contractor#39,rocket_trooper,ADVANCE,False,6.71411657333374
+default,16,2633,3,34,2.36481237411499,10.5182085037231,6,10,patrol_cop#29 rocket_trooper#30 patrol_cop#31 rocket_trooper#33 rocket_trooper#34 patrol_cop#35 rocket_trooper#36 patrol_cop#38 contractor#39,rocket_trooper,ADVANCE,False,5.73654937744141
+default,16,2860,3,28,6.74881172180176,8.45388221740723,4,8,rocket_trooper#28 patrol_cop#29 patrol_cop#31 rocket_trooper#33 patrol_cop#35 rocket_trooper#36 rocket_trooper#37 patrol_cop#38,rocket_trooper,ADVANCE,False,4.24534177780151
+default,16,2860,3,33,6.74881172180176,8.44732856750488,4,8,patrol_cop#29 patrol_cop#31 rocket_trooper#33 patrol_cop#35 rocket_trooper#36 rocket_trooper#37 patrol_cop#38,rocket_trooper,ADVANCE,False,4.24634408950806
+default,16,2935,3,36,2.92582583427429,9.70106887817383,4,8,rocket_trooper#28 patrol_cop#29 patrol_cop#31 rocket_trooper#33 patrol_cop#35 rocket_trooper#36 rocket_trooper#37 patrol_cop#38,rocket_trooper,ADVANCE,False,6.28769063949585
+default,16,2974,3,28,0.793310582637787,8.80685615539551,4,8,rocket_trooper#28 patrol_cop#29 patrol_cop#31 rocket_trooper#33 patrol_cop#35 rocket_trooper#37 patrol_cop#38,rocket_trooper,ROLL,True,0.600002527236938
+default,17,1863,3,34,6.74936437606812,15.4616289138794,2,11,patrol_cop#28 contractor#29 rocket_trooper#30 patrol_cop#32 patrol_cop#33 rocket_trooper#34 swat#35 swat#36 swat#37 patrol_cop#38 swat#39,rocket_trooper,COVER,False,9.14682292938232
+default,17,1893,3,30,1.41962945461273,18.3814334869385,2,11,patrol_cop#28 contractor#29 rocket_trooper#30 swat#31 patrol_cop#32 patrol_cop#33 swat#35 swat#36 swat#37 patrol_cop#38 swat#39,rocket_trooper,ADVANCE,False,8.09304714202881
+default,17,1977,3,34,1.23276591300964,14.8243818283081,2,11,patrol_cop#28 contractor#29 rocket_trooper#30 swat#31 patrol_cop#33 rocket_trooper#34 swat#35 swat#36 swat#37 patrol_cop#38 swat#39,rocket_trooper,COVER,False,4.16445636749268
+default,17,2010,3,30,0.0,15.8624086380005,2,11,patrol_cop#28 contractor#29 rocket_trooper#30 swat#31 patrol_cop#32 patrol_cop#33 swat#35 swat#36 swat#37 patrol_cop#38 swat#39,rocket_trooper,GUARD,False,3.0359218120575
+default,17,2103,3,34,2.21424913406372,12.2969856262207,2,10,contractor#29 swat#31 patrol_cop#32 patrol_cop#33 rocket_trooper#34 swat#35 swat#36 swat#37 patrol_cop#38 swat#39,rocket_trooper,COVER,True,0.599999368190765
+default,17,2167,3,30,0.999927699565887,12.1995334625244,2,10,contractor#29 rocket_trooper#30 swat#31 patrol_cop#32 patrol_cop#33 swat#35 swat#36 swat#37 patrol_cop#38 swat#39,rocket_trooper,ADVANCE,True,0.599998831748962
+default,17,2217,3,34,4.09066200256348,8.93123340606689,2,10,contractor#29 swat#31 patrol_cop#33 rocket_trooper#34 swat#35 swat#36 swat#37 patrol_cop#38 swat#39,rocket_trooper,ADVANCE,True,3.35310816764832
+default,17,2331,3,34,2.2056713104248,10.0077571868896,2,10,contractor#29 rocket_trooper#30 swat#31 patrol_cop#33 rocket_trooper#34 swat#35 swat#36 swat#37 patrol_cop#38 swat#39,rocket_trooper,COVER,False,4.03275680541992
+default,17,2392,3,30,10.7107105255127,8.56744480133057,2,10,contractor#29 rocket_trooper#30 swat#31 patrol_cop#33 swat#35 swat#36 swat#37 patrol_cop#38 swat#39,rocket_trooper,ROLL,False,4.47751522064209
+default,17,2445,3,34,13.8843727111816,9.21147155761719,2,10,contractor#29 swat#31 patrol_cop#33 rocket_trooper#34 swat#35 swat#36 swat#37 patrol_cop#38 swat#39,rocket_trooper,ROLL,False,7.40431070327759
+default,17,2603,3,30,2.52845764160156,9.62201881408691,2,10,contractor#29 rocket_trooper#30 swat#31 patrol_cop#32 patrol_cop#33 rocket_trooper#34 swat#36 swat#37 patrol_cop#38 swat#39,rocket_trooper,ADVANCE,True,2.42445039749146
+default,17,2642,3,34,2.02228546142578,9.23799228668213,2,10,contractor#29 swat#31 patrol_cop#33 rocket_trooper#34 swat#35 swat#36 swat#37 patrol_cop#38 swat#39,rocket_trooper,ADVANCE,True,0.600002348423004
+default,18,3798,4,48,5.36905527114868,16.241979598999,1,8,patrol_cop#39 patrol_cop#41 contractor#43 contractor#44 swat#47 rocket_trooper#48 patrol_cop#49 patrol_cop#51,rocket_trooper,COVER,False,6.34605073928833
+default,18,3950,4,48,0.0,9.43908023834229,1,8,patrol_cop#39 patrol_cop#41 contractor#43 contractor#44 swat#47 rocket_trooper#48 patrol_cop#49 patrol_cop#51,rocket_trooper,GUARD,True,0.600003838539124
+default,18,4064,4,48,2.36937379837036,8.88210296630859,1,8,patrol_cop#39 patrol_cop#41 contractor#43 contractor#44 swat#47 rocket_trooper#48 patrol_cop#49 patrol_cop#51,rocket_trooper,ADVANCE,True,2.25097322463989
+default,19,2562,3,34,4.19695901870728,15.3665409088135,2,5,rocket_trooper#34 contractor#37 contractor#38 patrol_cop#39,rocket_trooper,COVER,False,8.28603172302246
+default,19,2836,3,29,2.35461854934692,11.1943969726563,2,3,rocket_trooper#29 rocket_trooper#34 contractor#37,rocket_trooper,ADVANCE,False,3.66326665878296
+default,19,2837,3,34,2.85461068153381,8.52703285217285,2,3,rocket_trooper#34 contractor#37,rocket_trooper,ADVANCE,True,3.59455466270447
+default,19,2950,3,29,1.50634551048279,9.7947359085083,2,3,rocket_trooper#29 rocket_trooper#34 contractor#37,rocket_trooper,COVER,False,4.59826183319092
+default,19,2976,3,34,3.57027649879456,9.82095909118652,2,3,rocket_trooper#34 contractor#37,rocket_trooper,ROLL,False,8.45040321350098
+default,19,3064,3,29,2.01506018638611,11.9962453842163,2,3,rocket_trooper#29 contractor#37,rocket_trooper,COVER,False,3.67852330207825
+default,19,3178,3,29,3.34432148933411,8.89969539642334,2,3,rocket_trooper#29 rocket_trooper#34 contractor#37,rocket_trooper,COVER,False,4.21792936325073
+default,19,3408,3,29,6.74068212509155,7.24575662612915,2,3,rocket_trooper#29 rocket_trooper#34 contractor#37,rocket_trooper,ADVANCE,True,2.2615818977356
+default,19,3420,3,34,5.79798746109009,8.94156551361084,2,3,rocket_trooper#34 contractor#37,rocket_trooper,ADVANCE,False,1.65400445461273
+default,19,3995,4,51,2.36293983459473,8.90838432312012,3,8,contractor#41 rocket_trooper#42 contractor#44 rocket_trooper#45 patrol_cop#48 patrol_cop#50 rocket_trooper#51 patrol_cop#52,rocket_trooper,ADVANCE,False,4.37046480178833
+default,19,3996,4,42,2.86342406272888,8.53428268432617,3,8,contractor#41 rocket_trooper#42 contractor#44 rocket_trooper#45 patrol_cop#48 patrol_cop#50 patrol_cop#52,rocket_trooper,ADVANCE,False,3.81841325759888
+default,20,2420,3,38,6.42811298370361,16.3701019287109,3,10,rocket_trooper#28 patrol_cop#29 patrol_cop#30 patrol_cop#32 swat#33 swat#34 contractor#35 swat#36 swat#37 rocket_trooper#38,rocket_trooper,COVER,False,12.640643119812
+default,20,2431,3,28,1.15993773937225,18.3200492858887,3,10,rocket_trooper#28 patrol_cop#29 patrol_cop#30 patrol_cop#32 swat#33 swat#34 contractor#35 swat#36 swat#37,rocket_trooper,ADVANCE,False,11.2797164916992
+default,20,2534,3,38,1.19011771678925,10.5398473739624,3,10,rocket_trooper#28 patrol_cop#29 patrol_cop#30 patrol_cop#32 swat#33 swat#34 contractor#35 swat#36 swat#37 rocket_trooper#38,rocket_trooper,ROLL,False,5.32360315322876
+default,20,2545,3,28,2.51662611961365,11.7650508880615,3,10,rocket_trooper#28 patrol_cop#29 patrol_cop#30 patrol_cop#32 swat#33 swat#34 contractor#35 swat#36 swat#37 rocket_trooper#39,rocket_trooper,ADVANCE,False,4.66853523254395
+default,20,2587,3,39,2.08328247070313,8.37711620330811,3,9,patrol_cop#30 patrol_cop#32 swat#33 swat#34 swat#36 swat#37 rocket_trooper#39,swat,REST,False,4.39013385772705
+default,20,2659,3,28,2.53829956054688,7.97075414657593,3,8,rocket_trooper#28 patrol_cop#30 patrol_cop#32 swat#34 swat#36 swat#37,rocket_trooper,COVER,False,4.43598937988281
+default,20,2727,3,38,1.86298382282257,11.7386465072632,3,8,rocket_trooper#28 patrol_cop#30 patrol_cop#32 swat#34 swat#36 swat#37 rocket_trooper#38 rocket_trooper#39,rocket_trooper,ADVANCE,False,5.69422578811646
+default,20,2727,3,39,1.86298382282257,11.3090009689331,3,8,rocket_trooper#28 patrol_cop#30 patrol_cop#32 swat#34 swat#36 swat#37 rocket_trooper#39,rocket_trooper,ADVANCE,False,5.53308248519897
+default,20,3784,4,50,0.0,10.0175437927246,1,9,patrol_cop#40 contractor#41 contractor#42 contractor#43 patrol_cop#44 patrol_cop#46 swat#47 rocket_trooper#50 patrol_cop#52,rocket_trooper,GUARD,True,3.43178629875183

@@ -182,6 +182,8 @@ func test_live_shadow_tracks_the_shot_and_disappears_with_the_carrier() -> void:
 
 
 func test_swat_chooses_and_follows_a_moving_shield() -> void:
+	# Give SWAT an advancing carrier to follow. A screening carrier follows SWAT back.
+	arena.squad_ai.pit.roster.signature = "swat"
 	var mate: Fighter = arena.squad_ai.spawn_member(arena, Vector2(-3, 2), &"swat")
 	for tick: int in 180:
 		_tick()

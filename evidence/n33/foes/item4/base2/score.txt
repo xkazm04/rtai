@@ -1,0 +1,13 @@
+patrol_cop         OK    named 'patrol_cop'
+sergeant_mulroney  MISS  named 'contractor'
+appliance_warden   OK    named 'appliance_warden'
+riot_cop           MISS  named 'sergeant_mulroney'
+rocket_trooper     OK    named 'rocket_trooper'
+shield_robot       MISS  named 'war_machine'
+contractor         MISS  named 'swat'
+sentry_turret      MISS  named 'riot_cop'
+robot_gunner       OK    named 'robot_gunner'
+robot_thug         OK    named 'robot_thug'
+swat               MISS  named 'shield_robot'
+war_machine        MISS  named 'sentry_turret'
+named 5 of 12 (bar 10): FAIL

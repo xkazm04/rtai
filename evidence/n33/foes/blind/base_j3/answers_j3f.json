@@ -1,0 +1,20 @@
+[
+{"clip":"clip_01","kind":"war_machine","confidence":0.3,"why":"planted all clip, flashes only when Rivet is on top (stomp)"},
+{"clip":"clip_02","kind":"sentry_turret","confidence":0.25,"why":"never moves, never flashes, Rivet walks up"},
+{"clip":"clip_03","kind":"contractor","confidence":0.3,"why":"runs fast, keeps ~10 m, two late shots from a standing spot"},
+{"clip":"clip_04","kind":"patrol_cop","confidence":0.3,"why":"loose squad, two early shots then drifts along wall, Rivet far"},
+{"clip":"clip_05","kind":"rocket_trooper","confidence":0.3,"why":"nearly still, rare single flashes, small shift of site"},
+{"clip":"clip_06","kind":"war_machine","confidence":0.35,"why":"stands still, strike flashes at point blank"},
+{"clip":"clip_07","kind":"robot_thug","confidence":0.35,"why":"walks straight in, melee swings at Rivet at end"},
+{"clip":"clip_08","kind":"contractor","confidence":0.2,"why":"fast mover, away from Rivet, 20+ m"},
+{"clip":"clip_09","kind":"riot_cop","confidence":0.25,"why":"steady walk toward Rivet, no ranged flashes"},
+{"clip":"clip_10","kind":"swat","confidence":0.25,"why":"holds spot with partner, one burst flash"},
+{"clip":"clip_11","kind":"patrol_cop","confidence":0.3,"why":"fires then walks, keeps ~10 m from Rivet"},
+{"clip":"clip_12","kind":"robot_thug","confidence":0.3,"why":"steady straight walk onto Rivet, tracks his path"},
+{"clip":"clip_13","kind":"swat","confidence":0.3,"why":"circles behind cover box, no fire"},
+{"clip":"clip_14","kind":"patrol_cop","confidence":0.2,"why":"lingers by cover with partners at 13 m"},
+{"clip":"clip_15","kind":"riot_cop","confidence":0.4,"why":"with partner closes steadily to Rivet, melee range at end"},
+{"clip":"clip_16","kind":"swat","confidence":0.3,"why":"sprints out to Rivet's side with partner, fires at the end"},
+{"clip":"clip_17","kind":"shield_robot","confidence":0.3,"why":"stationary, Rivet walks up and shield bash at end"},
+{"clip":"clip_18","kind":"robot_gunner","confidence":0.3,"why":"two shots early, then slow sideways reposition"}
+]

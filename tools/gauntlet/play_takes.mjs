@@ -2,7 +2,7 @@
 // n31 foes: play takes of the real gauntlet (bot, --pick-view, wheel, tilt 70), before beside after.
 //   node tools/gauntlet/play_takes.mjs --seed=<n> --wave=<n> --seconds=<15..40> --out=<abs masters dir>
 //     --name=<stem> [--profile=average] [--left=rev:<commit>|flags:<extra flags>]
-//     [--right=HEAD|live|rev:<commit>|flags:<extra flags>] [--ppm=32|64] [--follow=<archetype>] [--stalk] [--lead=1.0]
+//     [--right=HEAD|live|rev:<commit>|flags:<extra flags>] [--ppm=32|64] [--follow=<archetype>] [--stalk] [--dodge] [--lead=1.0]
 // Each side: a headless scout of res://dev/foes_n31/play_take.tscn finds the tick wave n first spawns,
 // then a windowed take fast-forwards to `lead` s before it and writes the frames. Revs run in a temp
 // worktree (rev_tree.mjs); flags: sides run at the HEAD sha taken at launch. Every Godot run goes through
@@ -16,6 +16,8 @@ import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from '../lib/repo.mjs';
 import { runGodot, SCRIPT_ERROR } from '../lib/godot.mjs';
+import { createScratch } from '../mutate/scratch.mjs';
+import { seedImportCache } from './prepare_worktree.mjs';
 import { inRevTreeAsync, resolveRev, withLaneLockAsync } from './rev_tree.mjs';
 
 export const MAIN = 'ba8e470b0';
@@ -25,7 +27,7 @@ const TAG = 'b3';
 
 export function parse(argv) {
   const opts = ['seed', 'wave', 'seconds', 'profile', 'out', 'name', 'left', 'right', 'ppm', 'follow', 'lead'];
-  const { values: v } = parseArgs({ args: argv, options: { ...Object.fromEntries(opts.map((k) => [k, { type: 'string' }])), stalk: { type: 'boolean' } } });
+  const { values: v } = parseArgs({ args: argv, options: { ...Object.fromEntries(opts.map((k) => [k, { type: 'string' }])), stalk: { type: 'boolean' }, dodge: { type: 'boolean' } } });
   const int = (name, min, max) => {
     const x = v[name];
     if (!/^\d+$/.test(x ?? '') || Number(x) < min || Number(x) > max) throw new Error(`--${name} must be an integer in ${min}..${max}`);
@@ -40,7 +42,7 @@ export function parse(argv) {
   const lead = Number(v.lead ?? '1.0');
   if (!(lead >= 0 && lead <= 10)) throw new Error('--lead must be 0..10 s');
   return { seed: int('seed', 0, 2 ** 31), wave: int('wave', 1, 30), seconds: int('seconds', 15, 40), profile, ppm, lead,
-    out: v.out, name: v.name, follow: v.follow ?? '', stalk: v.stalk === true, left: sideSpec(v.left ?? 'rev:' + MAIN, 'left'),
+    out: v.out, name: v.name, follow: v.follow ?? '', stalk: v.stalk === true, dodge: v.dodge === true, left: sideSpec(v.left ?? 'rev:' + MAIN, 'left'),
     right: sideSpec(v.right ?? 'HEAD', 'right') };
 }
 
@@ -66,11 +68,16 @@ export function sides(a, { head, mainSha, resolve = (r) => r }) {
 
 function common(a, side) {
   return ['--seed=' + a.seed, '--bot=' + a.profile, '--pick=greedy', '--controls=wheel', '--pick-view',
-    '--take-wave=' + a.wave, ...(a.stalk ? ['--stalk'] : []), ...side.flags];
+    '--take-wave=' + a.wave, ...(a.stalk ? ['--stalk'] : []), ...(a.dodge ? ['--dodge'] : []), ...side.flags];
+}
+
+function scene(side) {
+  return side.flags.some((f) => f.startsWith('--foe-ranged-panic='))
+    ? 'res://dev/foes_n33/panic_take.tscn' : SCENE;
 }
 
 export function scoutArgs(a, side) {
-  return [SCENE, '--', ...common(a, side)];
+  return [scene(side), '--', ...common(a, side)];
 }
 
 /** The windowed take: first drawn tick = spawn - lead (the step after --take-tick). */
@@ -78,7 +85,7 @@ export function takeArgs(a, side, spawnTick, framesDir) {
   const frames = a.seconds * 60;
   const takeTick = Math.max(0, spawnTick - Math.round(a.lead * 60) - 1);
   return ['--rendering-driver', 'd3d12', '--position', '0,1440', '--resolution', '1920x1080', '--fixed-fps', '60',
-    '--disable-vsync', '--quit-after', String(frames + 600), SCENE, '--', ...common(a, side), '--take-tick=' + takeTick,
+    '--disable-vsync', '--quit-after', String(frames + 600), scene(side), '--', ...common(a, side), '--take-tick=' + takeTick,
     '--take-s=' + a.seconds, '--frames-out=' + framesDir.replaceAll('\\', '/'), '--zoom-ppm=' + a.ppm,
     ...(a.follow ? ['--follow=' + a.follow] : [])];
 }
@@ -135,6 +142,16 @@ async function shoot(a, side, tree, scratch, log) {
 
 async function shootAll(a, list, scratch, log) {
   const done = [];
+  // Both panic arms share one clean launch-HEAD snapshot inside this lane's build directory.
+  if (list.every((s) => scene(s) !== SCENE)) {
+    const tree = createScratch(ROOT);
+    try {
+      if (list.some((s) => s.rev !== tree.head)) throw new Error('HEAD moved before the take snapshot');
+      seedImportCache(ROOT, tree.path);
+      for (const side of list) done.push(await shoot(a, side, tree.path, scratch, log));
+      return done;
+    } finally { tree.release(); }
+  }
   for (const side of list) {
     if (side.rev === 'live') {
       done.push(await shoot(a, side, ROOT, scratch, log));

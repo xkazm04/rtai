@@ -151,6 +151,8 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--foe-gun-damage",  # n32 foes: <pistol>:<rifle> own-gun damage over the fire preset
 	"--hit-shove",  # off restores the original living gun-hit reaction
 	"--machine-jolt",  # n33 fight: robot card jolt on by default, =off uses the hit cell
+	"--foe-sig",  # n33 foes: none|all|kind+kind per-kind signature (FoeSig)
+	"--foe-ranged-panic",  # n33 idle probe: fraction of the squad morale retreat duration
 ]
 var _values: Dictionary[String, String] = {}
 var _unknown: Array[String] = []

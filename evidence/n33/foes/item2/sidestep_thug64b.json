@@ -1,0 +1,757 @@
+{
+  "schema": "gtai.foes-play-takes/1",
+  "seed": 11,
+  "wave": 6,
+  "kind": "robot_thug",
+  "ppm": 64,
+  "fps": 60,
+  "controls": "wheel",
+  "profile": "average",
+  "pick": "greedy",
+  "sides": {
+    "left": {
+      "game_revision": "e4927ff3cdab12744925e073416e83847d61bc0f",
+      "pilot": "plain",
+      "take_tick": 7192,
+      "last_arena_tick": 8391,
+      "release_frame_zero_based": 577,
+      "frames_per_advanced_tick": 1,
+      "split_crop_x": 180,
+      "selected": {
+        "foe": 63,
+        "start": 7721,
+        "zero": 7769,
+        "strike": 7769,
+        "dodge": -1,
+        "dist": 1.96,
+        "hit": 1,
+        "attacker": 63,
+        "near": 3
+      },
+      "swings_during_capture": [
+        {
+          "foe": 67,
+          "start": 7178,
+          "zero": 7226,
+          "strike": 7226,
+          "dodge": -1,
+          "dist": 1.32,
+          "hit": 1,
+          "attacker": 67,
+          "near": 7
+        },
+        {
+          "foe": 67,
+          "start": 7382,
+          "zero": 7430,
+          "strike": 7430,
+          "dodge": -1,
+          "dist": 2.6,
+          "hit": 0,
+          "attacker": -1,
+          "near": 7
+        },
+        {
+          "foe": 67,
+          "start": 7527,
+          "zero": 7575,
+          "strike": 7575,
+          "dodge": -1,
+          "dist": 1.24,
+          "hit": 0,
+          "attacker": -1,
+          "near": 7
+        },
+        {
+          "foe": 63,
+          "start": 7721,
+          "zero": 7769,
+          "strike": 7769,
+          "dodge": -1,
+          "dist": 1.96,
+          "hit": 1,
+          "attacker": 63,
+          "near": 3
+        }
+      ],
+      "take": {
+        "first_tick": 7193,
+        "frames": 1200,
+        "mode": "take",
+        "per_s": [
+          {
+            "alive": 8,
+            "fired": 2,
+            "followed": {
+              "dist_m": 1.4,
+              "fight_ticks": 60,
+              "id": 67,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 1.04,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 8,
+            "fired": 0,
+            "followed": {
+              "dist_m": 1.8,
+              "fight_ticks": 60,
+              "id": 67,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 0.96,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 8,
+            "fired": 0,
+            "followed": {
+              "dist_m": 2.0,
+              "fight_ticks": 60,
+              "id": 67,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 0.25,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 8,
+            "fired": 4,
+            "followed": {
+              "dist_m": 2.3,
+              "fight_ticks": 60,
+              "id": 67,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 0.95,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 8,
+            "fired": 0,
+            "followed": {
+              "dist_m": 2.2,
+              "fight_ticks": 60,
+              "id": 67,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 0.98,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 8,
+            "fired": 2,
+            "followed": {
+              "dist_m": 1.3,
+              "fight_ticks": 60,
+              "id": 67,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 1.01,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 8,
+            "fired": 2,
+            "followed": {
+              "dist_m": 1.1,
+              "fight_ticks": 60,
+              "id": 67,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 1.08,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 8,
+            "fired": 0,
+            "followed": {
+              "dist_m": 1.8,
+              "fight_ticks": 60,
+              "id": 63,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 0.9,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 7,
+            "fired": 3,
+            "followed": {
+              "dist_m": 1.7,
+              "fight_ticks": 60,
+              "id": 63,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 1.03,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 7,
+            "fired": 1,
+            "followed": {
+              "dist_m": 1.7,
+              "fight_ticks": 60,
+              "id": 63,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 0.75,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 5,
+            "fired": 0,
+            "followed": {
+              "dist_m": 1.3,
+              "fight_ticks": 25,
+              "id": 63,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 4.18,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 3,
+            "fired": 0,
+            "followed": {
+              "dist_m": 0.0,
+              "fight_ticks": 0,
+              "id": 63,
+              "mode": "none",
+              "rounds": 0,
+              "speed_mps": 0.0,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 3,
+            "fired": 0,
+            "followed": {
+              "dist_m": 0.0,
+              "fight_ticks": 0,
+              "id": 63,
+              "mode": "none",
+              "rounds": 0,
+              "speed_mps": 0.0,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 0,
+            "followed": {
+              "dist_m": 0.0,
+              "fight_ticks": 0,
+              "id": 63,
+              "mode": "none",
+              "rounds": 0,
+              "speed_mps": 0.0,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 0,
+            "fired": 0,
+            "followed": {
+              "dist_m": 0.0,
+              "fight_ticks": 0,
+              "id": 63,
+              "mode": "none",
+              "rounds": 0,
+              "speed_mps": 0.0,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 0,
+            "fired": 0,
+            "followed": {
+              "dist_m": 0.0,
+              "fight_ticks": 0,
+              "id": 63,
+              "mode": "none",
+              "rounds": 0,
+              "speed_mps": 0.0,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 12,
+            "fired": 0,
+            "followed": {
+              "dist_m": 26.4,
+              "fight_ticks": 22,
+              "id": 69,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 1.12,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 12,
+            "fired": 1,
+            "followed": {
+              "dist_m": 21.0,
+              "fight_ticks": 60,
+              "id": 69,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 2.37,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 11,
+            "fired": 2,
+            "followed": {
+              "dist_m": 13.7,
+              "fight_ticks": 60,
+              "id": 69,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 2.4,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 11,
+            "fired": 2,
+            "followed": {
+              "dist_m": 10.3,
+              "fight_ticks": 60,
+              "id": 69,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 2.4,
+              "travel_ticks": 0
+            }
+          }
+        ],
+        "seed": 11,
+        "spawn_tick": 6762,
+        "wave": 6,
+        "wave_reached": 7
+      }
+    },
+    "right": {
+      "game_revision": "85edf1c4b2c7afd5613d5538aaa5aff51477b880",
+      "pilot": "dodge",
+      "take_tick": 10493,
+      "last_arena_tick": 11692,
+      "release_frame_zero_based": 577,
+      "frames_per_advanced_tick": 1,
+      "split_crop_x": 480,
+      "selected": {
+        "foe": 61,
+        "start": 11022,
+        "zero": 11070,
+        "strike": 11070,
+        "dodge": 11047,
+        "dist": 2.29,
+        "hit": 0,
+        "attacker": -1,
+        "near": 1
+      },
+      "swings_during_capture": [
+        {
+          "foe": 61,
+          "start": 10587,
+          "zero": 10635,
+          "strike": 10635,
+          "dodge": 10612,
+          "dist": 2.48,
+          "hit": 0,
+          "attacker": -1,
+          "near": 1
+        },
+        {
+          "foe": 61,
+          "start": 10732,
+          "zero": 10780,
+          "strike": 10780,
+          "dodge": 10757,
+          "dist": 2.29,
+          "hit": 0,
+          "attacker": -1,
+          "near": 1
+        },
+        {
+          "foe": 61,
+          "start": 10877,
+          "zero": 10925,
+          "strike": 10925,
+          "dodge": 10902,
+          "dist": 2.29,
+          "hit": 0,
+          "attacker": -1,
+          "near": 1
+        },
+        {
+          "foe": 61,
+          "start": 11022,
+          "zero": 11070,
+          "strike": 11070,
+          "dodge": 11047,
+          "dist": 2.29,
+          "hit": 0,
+          "attacker": -1,
+          "near": 1
+        },
+        {
+          "foe": 61,
+          "start": 11167,
+          "zero": 11215,
+          "strike": 11215,
+          "dodge": 11192,
+          "dist": 2.26,
+          "hit": 0,
+          "attacker": -1,
+          "near": 1
+        },
+        {
+          "foe": 61,
+          "start": 11312,
+          "zero": 11360,
+          "strike": 11360,
+          "dodge": 11337,
+          "dist": 1.54,
+          "hit": 0,
+          "attacker": -1,
+          "near": 1
+        },
+        {
+          "foe": 61,
+          "start": 11457,
+          "zero": 11505,
+          "strike": 11505,
+          "dodge": 11482,
+          "dist": 1.59,
+          "hit": 1,
+          "attacker": 61,
+          "near": 1
+        },
+        {
+          "foe": 61,
+          "start": 11602,
+          "zero": 11650,
+          "strike": 11650,
+          "dodge": 11627,
+          "dist": 1.38,
+          "hit": 1,
+          "attacker": 61,
+          "near": 1
+        }
+      ],
+      "take": {
+        "first_tick": 10494,
+        "frames": 1200,
+        "mode": "take",
+        "per_s": [
+          {
+            "alive": 2,
+            "fired": 0,
+            "followed": {
+              "dist_m": 1.2,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 1.36,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 2,
+            "followed": {
+              "dist_m": 1.2,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 0.95,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 0,
+            "followed": {
+              "dist_m": 2.6,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 1.14,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 1,
+            "followed": {
+              "dist_m": 0.9,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 1.52,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 1,
+            "followed": {
+              "dist_m": 1.4,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 0.28,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 0,
+            "followed": {
+              "dist_m": 1.9,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 1.9,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 2,
+            "followed": {
+              "dist_m": 0.8,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 0.71,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 0,
+            "followed": {
+              "dist_m": 2.5,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 1.44,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 2,
+            "followed": {
+              "dist_m": 0.8,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 1.34,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 0,
+            "followed": {
+              "dist_m": 1.9,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 0.54,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 0,
+            "followed": {
+              "dist_m": 1.4,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 1.77,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 2,
+            "followed": {
+              "dist_m": 0.9,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 0.47,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 0,
+            "followed": {
+              "dist_m": 1.9,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 1.44,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 2,
+            "followed": {
+              "dist_m": 1.2,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 1.07,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 0,
+            "followed": {
+              "dist_m": 1.6,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 0.65,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 0,
+            "followed": {
+              "dist_m": 1.3,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 0.96,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 2,
+            "followed": {
+              "dist_m": 1.3,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 0.06,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 0,
+            "followed": {
+              "dist_m": 1.5,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 0.02,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 2,
+            "followed": {
+              "dist_m": 1.4,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 0.01,
+              "travel_ticks": 0
+            }
+          },
+          {
+            "alive": 2,
+            "fired": 0,
+            "followed": {
+              "dist_m": 1.4,
+              "fight_ticks": 60,
+              "id": 61,
+              "mode": "FIGHT",
+              "rounds": 0,
+              "speed_mps": 0.02,
+              "travel_ticks": 0
+            }
+          }
+        ],
+        "seed": 11,
+        "spawn_tick": 9474,
+        "wave": 6,
+        "wave_reached": 6
+      }
+    }
+  },
+  "probes": {
+    "sidestep_thug64b_left.mp4": {
+      "codec_name": "h264",
+      "width": 1920,
+      "height": 1080,
+      "avg_frame_rate": "60/1",
+      "duration": "20.000000",
+      "nb_frames": "1200"
+    },
+    "sidestep_thug64b_right.mp4": {
+      "codec_name": "h264",
+      "width": 1920,
+      "height": 1080,
+      "avg_frame_rate": "60/1",
+      "duration": "20.000000",
+      "nb_frames": "1200"
+    },
+    "sidestep_thug64b_side.mp4": {
+      "codec_name": "h264",
+      "width": 1920,
+      "height": 1080,
+      "avg_frame_rate": "60/1",
+      "duration": "20.000000",
+      "nb_frames": "1200"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+extends SceneTree
+const PAVE: Color = Color("#CFC3AE")
+const ASPHALT: Color = Color("#4A4650")
+var out: String = ""
+var tag: String = ""
+
+func _initialize() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			out = a.substr(6)
+		if a.begins_with("--tag="):
+			tag = a.substr(6)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	root.size = Vector2i(640, 640)
+	var src: GDScript = GDScript.new()
+	src.source_code = "extends Node2D\nvar ppm: float = 32.0\nfunc _draw() -> void:\n\tdraw_rect(Rect2(-400,-400,400,800), Color('#CFC3AE'))\n\tdraw_rect(Rect2(0,-400,400,800), Color('#4A4650'))\n\tdraw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * ppm / Ink.PX_PER_M)\n\tFoeWalkerView.danger_ring(self, Vector2.ZERO, 3.0)\n"
+	var _r: int = src.reload()
+	for ppm: float in [32.0, 64.0]:
+		var n: Node2D = src.new()
+		n.set("ppm", ppm)
+		root.add_child(n)
+		n.position = Vector2(300, 300)
+		await process_frame
+		await RenderingServer.frame_post_draw
+		var img: Image = root.get_texture().get_image()
+		var _s: int = img.get_region(Rect2i(0, 0, 600, 600)).save_png("%s/ring_%s_%d.png" % [out, tag, int(ppm)])
+		n.queue_free()
+	quit(0)

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="GutTests" failures="0" tests="1" >
+  <testsuite name="tests/unit/test_foe_sig_peek.gd" tests="1" failures="0" skipped="0" time="0.01499" >
+      <testcase name="test_new_claim_releases_existing_patrol_hide_on_recheck" assertions="2" status="pass" classname="tests/unit/test_foe_sig_peek.gd" time="0.01499" >
+      </testcase>
+  </testsuite>
+</testsuites>

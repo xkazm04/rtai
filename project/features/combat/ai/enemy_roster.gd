@@ -54,6 +54,7 @@ class Archetype:
 	var acc_far: float = 0.3
 	var fight_speed_k: float = 1.0
 	var danger_m: float = 0.0
+	var sig: FoeSigRow
 
 	## The chance a shot at a standing target `dist_m` away hits (the accuracy curve).
 	func accuracy(dist_m: float) -> float:
@@ -64,13 +65,13 @@ class Archetype:
 
 var archetypes: Dictionary[StringName, Archetype] = {}
 var weapons: Dictionary[StringName, Weapon] = {}
-## A stage that writes its own cap (prologue, pit rules) keeps the fixed cap and the shared rifle.
 var max_shooters: int = 2:
 	set(value):
 		max_shooters = value
 		max_shooters_share = 0.0
 		own_weapons = false
 		cover_sticky = SquadCoverHold.sticky("")  # and legacy cover unless --foe-cover=sticky (b8)
+		signature = "none"  # The prologue and pit keep legacy squad rules unless --foe-sig is set.
 var max_shooters_share: float = 0.0
 var max_shooters_min: int = 0
 var max_melee: int = 2
@@ -79,10 +80,12 @@ var aim_lock_ticks: int = 12
 var aim_lead: float = 0.0
 var recover_ticks: int = 30
 var panic_ticks: int = 180
+var ranged_panic_scale: float = 1.0
 var sight_m: float = 24.0
 var sight_cos: float = 0.5
 var hearing_m: float = 22.0
 var gait_split: bool = true
+var signature: String = "none"
 var gait_min_ticks: int = 36
 var gait_settle_ticks: int = 15
 var cover_sticky: bool = false  # n32 foes: squad.cover_hold "sticky" (SquadCoverHold)
@@ -150,11 +153,13 @@ func apply_fire_preset(preset: String) -> bool:
 func _squad(t: DataTable, s: Dictionary) -> void:
 	max_shooters = t.integer(s, "max_shooters")
 	max_melee = t.integer(s, "max_melee")
+	signature = t.text(s, "signature") if s.has("signature") else "none"
 	token_hold_ticks = CombatTuning.ticks(t.num(s, "token_hold_s"))
 	aim_lock_ticks = CombatTuning.ticks(t.num(s, "aim_lock_s"))
 	aim_lead = t.num(s, "aim_lead")
 	recover_ticks = CombatTuning.ticks(t.num(s, "recover_s"))
 	panic_ticks = CombatTuning.ticks(t.num(s, "panic_s"))
+	ranged_panic_scale = t.num(s, "ranged_panic_scale") if s.has("ranged_panic_scale") else 1.0
 	sight_m = t.num(s, "sight_m")
 	sight_cos = cos(deg_to_rad(t.num(s, "sight_deg")) * 0.5)
 	hearing_m = t.num(s, "hearing_m")
@@ -224,6 +229,8 @@ func _archetype(t: DataTable, row: Dictionary) -> Archetype:
 
 
 func _read_foe(t: DataTable, row: Dictionary, a: Archetype) -> void:
+	if row.has("signature"):
+		a.sig = FoeSigRow.from_row(t, t.object(row, "signature"))
 	var tier: float = t.num(row, "tier")
 	a.tier = int(tier)
 	if tier != a.tier or a.tier < 1 or a.tier > 5:

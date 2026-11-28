@@ -1,8 +1,6 @@
 class_name ArenaSquad
 extends RefCounted
-## Mirrors the living members of the current pit or street wave in fighter ID order. Each hostile
-## checks sight at most twice and scans its living neighbours once per tick. The wave shares its
-## planning slots. GuardBrain owns every real projectile.
+## Steps living wave members in fighter ID order under the shared planning budget.
 
 const ROUTES_PER_TICK: int = 2
 
@@ -75,7 +73,7 @@ func owns(h: Fighter) -> bool:
 ## A bolt can land on a newly spawned member before the first squad assignment.
 func mind_for(h: Fighter) -> SquadMind:
 	if not minds.has(h.id):
-		minds[h.id] = SquadMind.new(h, pit.roster.archetype(h.archetype))
+		minds[h.id] = SquadMind.new(h, pit.roster.archetype(h.archetype), pit.roster)
 	return minds[h.id]
 
 
@@ -152,23 +150,26 @@ func step(h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
 		return mind.turret.step(e, h, arena)
 	if mind.rocket != null:
 		return mind.rocket.step(mind, h, arena, self, _map)
+	var shot: Shot
 	if mind.shield != null:
 		mind.shield.step(mind, h, arena, _map)
-		return null
-	var desired: Vector2 = shield_cover.velocity(mind, self, _map, _fallen)
-	if h.swing_left > 0:
-		desired = Vector2.ZERO
-	if not plant_no_separation and not mind.mobile_goal.is_finite():
-		var gap: float = EnemyMotor.SEPARATION_GAP_M if e.melee() else SquadMind.SPACING_GAP_M
-		desired += EnemyMotor.separation(e, pit.agents, pit, gap, true)
-	gaits.steer(mind, desired, pit)
-	h.pos = e.pos
-	h.facing = e.facing
-	var shot: Shot
-	if e.melee():
-		mind.swing(h, arena, _map)
+	elif mind.sig is FoeSigPlant and (mind.sig as FoeSigPlant).engages(mind, h, self):
+		shot = (mind.sig as FoeSigPlant).step(mind, h, pit, _map)
 	else:
-		shot = _ranged(mind, h, arena, rng)
+		var desired: Vector2 = shield_cover.velocity(mind, self, _map, _fallen)
+		if h.swing_left > 0:
+			desired = Vector2.ZERO
+		if not plant_no_separation and not mind.mobile_goal.is_finite():
+			var gap: float = EnemyMotor.SEPARATION_GAP_M if e.melee() else SquadMind.SPACING_GAP_M
+			var push: Vector2 = EnemyMotor.separation(e, pit.agents, pit, gap, true)
+			desired += mind.sig.separation(push, pit.rivet_pos - e.pos) if mind.sig else push
+		gaits.steer(mind, desired, pit)
+		h.pos = e.pos
+		h.facing = e.facing
+		if e.melee():
+			mind.swing(h, arena, _map)
+		else:
+			shot = _ranged(mind, h, arena, rng)
 	return shot
 
 
@@ -177,6 +178,7 @@ func _ranged(mind: SquadMind, h: Fighter, arena: CombatArena, rng: RandomNumberG
 	if e.arch.explicit_spawn:
 		return FoeAttacks.trigger(e, h, arena, gaits.may_fire(mind, pit.tick))
 	var ready: bool = e.token and e.has_shot_at(pit.rivet_pos) and gaits.may_fire(mind, pit.tick)
+	ready = ready and (mind.sig == null or mind.sig.may_fire(mind, pit.tick))
 	if not ready or not _map.sight_line(h.pos, pit.rivet_pos):
 		if h.burst_left > 0:
 			mind.paused_rounds = h.burst_left

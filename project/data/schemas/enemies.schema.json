@@ -183,6 +183,242 @@
             "minimum": 0,
             "type": "number"
           },
+          "signature": {
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "screen"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "ally_m",
+                    "screen_m"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "wall"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "wall_gap_m"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "pair"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "swap_s"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "peek"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "hide_s",
+                    "peek_out_m"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "plant"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "burst_damage_scale",
+                    "burst_gap_s",
+                    "burst_rounds",
+                    "kind",
+                    "plant_s",
+                    "planted_turn_deg_s",
+                    "side_step_m",
+                    "side_step_mps"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "shift"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "shift_deg",
+                    "shift_mps"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "still"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "still_mps",
+                    "still_s",
+                    "still_tell_s"
+                  ]
+                }
+              }
+            ],
+            "properties": {
+              "ally_m": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "burst_damage_scale": {
+                "maximum": 3,
+                "minimum": 0.01,
+                "type": "number"
+              },
+              "burst_gap_s": {
+                "maximum": 2,
+                "minimum": 0.01,
+                "type": "number"
+              },
+              "burst_rounds": {
+                "maximum": 30,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "flank_deg": {
+                "default": 0,
+                "description": "Pair mover bearing change around Rivet in degrees. The goal also clears the holder by this angle. Zero uses the street offset.",
+                "maximum": 180,
+                "minimum": 0,
+                "type": "number"
+              },
+              "hide_s": {
+                "maximum": 5,
+                "minimum": 0.01,
+                "type": "number"
+              },
+              "kind": {
+                "enum": [
+                  "peek",
+                  "pair",
+                  "wall",
+                  "charge",
+                  "plant",
+                  "screen",
+                  "shift",
+                  "still"
+                ]
+              },
+              "peek_out_m": {
+                "maximum": 6,
+                "minimum": 0,
+                "type": "number"
+              },
+              "plant_s": {
+                "maximum": 5,
+                "minimum": 0.01,
+                "type": "number"
+              },
+              "planted_turn_deg_s": {
+                "maximum": 720,
+                "minimum": 0,
+                "type": "number"
+              },
+              "plate_front_mult": {
+                "description": "Front damage multiplier for the wall signature. Defaults to shield_front_mult.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "run_k": {
+                "default": 1,
+                "description": "Pair mover's speed as a multiple of the archetype walk top.",
+                "minimum": 1,
+                "type": "number"
+              },
+              "screen_m": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "shift_deg": {
+                "exclusiveMinimum": 0,
+                "maximum": 180,
+                "type": "number"
+              },
+              "shift_mps": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "side_step_m": {
+                "maximum": 6,
+                "minimum": 0,
+                "type": "number"
+              },
+              "side_step_mps": {
+                "maximum": 10,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "still_mps": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "still_s": {
+                "minimum": 0.01,
+                "type": "number"
+              },
+              "still_tell_s": {
+                "minimum": 0.01,
+                "type": "number"
+              },
+              "swap_s": {
+                "maximum": 10,
+                "minimum": 0.5,
+                "type": "number"
+              },
+              "wall_gap_m": {
+                "maximum": 3,
+                "minimum": 0.6,
+                "type": "number"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
           "speed_mps": {
             "maximum": 10,
             "minimum": 0,
@@ -369,6 +605,13 @@
           "minimum": 0,
           "type": "number"
         },
+        "ranged_panic_scale": {
+          "default": 1,
+          "description": "Fraction of the squad morale retreat duration used by ranged wave members.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
         "recover_s": {
           "maximum": 5,
           "minimum": 0,
@@ -383,6 +626,15 @@
           "maximum": 100,
           "minimum": 1,
           "type": "number"
+        },
+        "signature": {
+          "enum": [
+            "none",
+            "all",
+            "robot_thug+riot_cop+swat+robot_gunner+contractor",
+            "robot_thug+riot_cop+swat+robot_gunner+contractor+shield_robot"
+          ],
+          "type": "string"
         },
         "token_hold_s": {
           "maximum": 30,

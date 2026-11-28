@@ -1,0 +1,4 @@
+still none 27/32 (84.38%) on 32/33 (96.97%) ratio 1.15
+moving none 16/21 (76.19%) on 13/18 (72.22%) rel -5.2%
+median tell->launch still (s) none 0.8 n 32 on 0.35 n 33
+waves reached none 3,3,3,3,3,3,3,3,3,3 on 3,3,3,3,3,3,3,3,3,3

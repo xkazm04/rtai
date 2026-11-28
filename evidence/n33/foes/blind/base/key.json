@@ -1,0 +1,128 @@
+[
+  {
+    "clip": "clip_01",
+    "kind": "swat",
+    "seed": 1,
+    "uid": 68,
+    "t0": 6330
+  },
+  {
+    "clip": "clip_02",
+    "kind": "contractor",
+    "seed": 3,
+    "uid": 50,
+    "t0": 2916
+  },
+  {
+    "clip": "clip_03",
+    "kind": "riot_cop",
+    "seed": 3,
+    "uid": 68,
+    "t0": 7116
+  },
+  {
+    "clip": "clip_04",
+    "kind": "war_machine",
+    "seed": 3,
+    "uid": 52,
+    "t0": 3954
+  },
+  {
+    "clip": "clip_05",
+    "kind": "sentry_turret",
+    "seed": 3,
+    "uid": 89,
+    "t0": 8106
+  },
+  {
+    "clip": "clip_06",
+    "kind": "robot_thug",
+    "seed": 1,
+    "uid": 83,
+    "t0": 7536
+  },
+  {
+    "clip": "clip_07",
+    "kind": "rocket_trooper",
+    "seed": 3,
+    "uid": 95,
+    "t0": 8940
+  },
+  {
+    "clip": "clip_08",
+    "kind": "patrol_cop",
+    "seed": 1,
+    "uid": 23,
+    "t0": 1524
+  },
+  {
+    "clip": "clip_09",
+    "kind": "robot_gunner",
+    "seed": 3,
+    "uid": 73,
+    "t0": 7158
+  },
+  {
+    "clip": "clip_10",
+    "kind": "robot_thug",
+    "seed": 3,
+    "uid": 99,
+    "t0": 9054
+  },
+  {
+    "clip": "clip_11",
+    "kind": "war_machine",
+    "seed": 1,
+    "uid": 51,
+    "t0": 3876
+  },
+  {
+    "clip": "clip_12",
+    "kind": "patrol_cop",
+    "seed": 3,
+    "uid": 80,
+    "t0": 7182
+  },
+  {
+    "clip": "clip_13",
+    "kind": "rocket_trooper",
+    "seed": 1,
+    "uid": 35,
+    "t0": 2106
+  },
+  {
+    "clip": "clip_14",
+    "kind": "riot_cop",
+    "seed": 1,
+    "uid": 100,
+    "t0": 8556
+  },
+  {
+    "clip": "clip_15",
+    "kind": "swat",
+    "seed": 3,
+    "uid": 72,
+    "t0": 6990
+  },
+  {
+    "clip": "clip_16",
+    "kind": "robot_gunner",
+    "seed": 1,
+    "uid": 63,
+    "t0": 5214
+  },
+  {
+    "clip": "clip_17",
+    "kind": "contractor",
+    "seed": 1,
+    "uid": 69,
+    "t0": 6306
+  },
+  {
+    "clip": "clip_18",
+    "kind": "sentry_turret",
+    "seed": 1,
+    "uid": 74,
+    "t0": 6648
+  }
+]

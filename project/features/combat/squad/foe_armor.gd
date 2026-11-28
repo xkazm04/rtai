@@ -50,7 +50,7 @@ static func k(
 	if squad == null or h.archetype == &"" or kind == &"blown" or hit_dir.is_zero_approx():
 		return 1.0
 	var arch: EnemyRoster.Archetype = squad.pit.roster.archetype(h.archetype)
-	if arch == null or not arch.explicit_spawn:
+	if arch == null or not (arch.explicit_spawn or FoeSig.front_plate(squad, arch)):
 		return 1.0
 	if OhmShortCircuit.held(squad, h) and squad.shield_cover.carriers.has(h):
 		return 1.0
@@ -61,5 +61,7 @@ static func k(
 			var mind: SquadMind = squad.minds.get(h.id)
 			if TonnageCrack.is_open(mind, row, squad.pit.tick if tick < 0 else tick):
 				return row.open_front_k
+		if not arch.explicit_spawn and arch.sig.plate_front_mult >= 0.0:
+			return arch.sig.plate_front_mult
 		return arch.shield_front_mult
 	return arch.rear_mult if bearing <= REAR_COS else 1.0

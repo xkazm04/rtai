@@ -282,7 +282,23 @@
         "2026-11-27: n33 04c: the gun kick's shear reset + snap call in RivetFrames.place (2 lines; the lane owns only its fire lines) and the 04a probe's facing/kick reading (dev_loc 49849 -> 49906)",
         "2026-11-28: n33 fight 04c kick (dev_loc 50210 -> 50260)",
         "2026-11-28: n33 fight 04c take gun log (dev_loc 50260 -> 50279)",
-        "2026-11-28: n33 04c-c: --gun grant in the dev take script, +4 dev lines (dev_loc 50279 -> 50283)"
+        "2026-11-28: n33 04c-c: --gun grant in the dev take script, +4 dev lines (dev_loc 50279 -> 50283)",
+        "2026-11-27: foes n33 kind probe (dev_loc 47765 -> 48316)",
+        "2026-11-27: n33 foes tell_stills probe (dev_loc 48316 -> 48604)",
+        "2026-11-27: n33 foes cop S/N film (dev_loc 48604 -> 48612)",
+        "2026-11-27: cast_sn_film for n33 foes (dev_loc 48612 -> 48631)",
+        "2026-11-27: cast_sn_film for n33 foes (dev_loc 48631 -> 48632)",
+        "2026-11-27: n33 foes dodge pilot (dev_loc 48632 -> 48686)",
+        "2026-11-27: n33 foes dodge log (dev_loc 48686 -> 48733)",
+        "2026-11-28: n33 foes b11c card shadow env (dev_loc 48727 -> 48733)",
+        "2026-11-28: n33 foes b11d war rings (dev_loc 48733 -> 48737)",
+        "2026-11-28: n33 foes dodge log (dev_loc 48737 -> 48809)",
+        "2026-11-28: kind_probe --stalk for n33 foes (dev_loc 48809 -> 48865)",
+        "2026-11-28: cast diag film for n33 foes (dev_loc 48865 -> 48879)",
+        "2026-11-28: Per-tick ranged idle observer for n33 foes (dev_loc 48879 -> 49055)",
+        "2026-11-28: n33 foes b50 ring_ticks observer (dev_loc 49055 -> 49121) (dev_loc 49055 -> 49121)",
+        "2026-11-28: --foe-ranged-panic for n33 foes (dev_loc 49121 -> 49138)",
+        "2026-11-28: Record frame-indexed patrol retreat, regroup and released rounds in the paired n33 gauntlet take. (dev_loc 49138 -> 49207)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -291,12 +307,13 @@
         "project/dev/bench": 2269,
         "project/dev/bosses": 55,
         "project/dev/bots": 692,
-        "project/dev/cast": 4195,
+        "project/dev/cast": 4241,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
         "project/dev/fight_n33": 2466,
-        "project/dev/foes_n31": 1234,
+        "project/dev/foes_n31": 1271,
         "project/dev/foes_n32": 217,
+        "project/dev/foes_n33": 1359,
         "project/dev/frames": 1087,
         "project/dev/gauntlet": 2658,
         "project/dev/ghost-forms": 1939,
@@ -333,7 +350,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 50284
+      "total": 51726
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -543,12 +560,14 @@
         "2026-11-21: n22 merge: flag and rig lines from several lanes add up in launch_args.gd and arena_rigs.gd (files_near_cap 13 -> 13)",
         "2026-11-23: --skip-prologue for n25 path (files_near_cap 13 -> 13)",
         "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (files_near_cap 13 -> 13)",
-        "2026-11-28: --claw-graze for n33 fight (files_near_cap 13 -> 13)"
+        "2026-11-28: --claw-graze for n33 fight (files_near_cap 13 -> 13)",
+        "2026-11-27: n33 foes tell_stills probe (files_near_cap 13 -> 14)"
       ],
       "files": {
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/quest1_game.gd": 273,
         "project/dev/arena/arena_game.gd": 299,
+        "project/dev/foes_n33/tell_stills.gd": 288,
         "project/dev/showcase/city_fight.gd": 300,
         "project/features/arena/arena_rigs.gd": 292,
         "project/features/bosses/boss_hook.gd": 281,
@@ -560,7 +579,7 @@
         "project/features/fx/combat_blood.gd": 297,
         "project/features/player/rivet_held_view.gd": 282
       },
-      "total": 13
+      "total": 14
     },
     "files_past_soft_cap": {
       "accepted": [
@@ -656,7 +675,13 @@
         "2026-11-28: 04g-e: replay_log names the claw graze (+2 lines) (files_past_soft_cap 78 -> 78)",
         "2026-11-28: --machine-jolt for n33 fight (files_past_soft_cap 78 -> 78)",
         "2026-11-28: --machine-jolt in the gauntlet dev flag list for n33 fight (files_past_soft_cap 78 -> 78)",
-        "2026-11-27: n33 04c: the gun kick's shear reset + snap call in RivetFrames.place (2 lines; the lane owns only its fire lines) and the 04a probe's facing/kick reading (files_past_soft_cap 76 -> 77)"
+        "2026-11-27: n33 04c: the gun kick's shear reset + snap call in RivetFrames.place (2 lines; the lane owns only its fire lines) and the 04a probe's facing/kick reading (files_past_soft_cap 76 -> 77)",
+        "2026-11-27: --foe-sig for n33 foes (files_past_soft_cap 76 -> 76)",
+        "2026-11-27: n33 foes tell_stills probe (files_past_soft_cap 76 -> 77)",
+        "2026-11-28: n33 foes b11d war rings (files_past_soft_cap 77 -> 78)",
+        "2026-11-28: n33 foes dodge log (files_past_soft_cap 78 -> 79)",
+        "2026-11-28: --foe-ranged-panic for n33 foes (files_past_soft_cap 79 -> 79)",
+        "2026-11-28: KNOWN_FLAGS: n33 fight --hit-shove/--machine-jolt and n33 foes --foe-sig/--foe-ranged-panic meet at merge (files_past_soft_cap 82 -> 82)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -665,7 +690,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 239,
+        "project/boot/launch_args.gd": 241,
         "project/boot/prologue/prologue_command_view.gd": 255,
         "project/boot/quest1_game.gd": 273,
         "project/core/replay/replay_log.gd": 203,
@@ -673,9 +698,12 @@
         "project/dev/audio/audio_riot.gd": 201,
         "project/dev/bench/fight_frames.gd": 246,
         "project/dev/bench/node_spans.gd": 263,
+        "project/dev/cast/cast_lineup.gd": 204,
         "project/dev/cast/cast_size_beside.gd": 204,
         "project/dev/enemy_ai/enemy_rig_fight.gd": 243,
+        "project/dev/foes_n31/play_take.gd": 217,
         "project/dev/foes_n31/waiting_tally.gd": 203,
+        "project/dev/foes_n33/tell_stills.gd": 288,
         "project/dev/gauntlet/gauntlet.gd": 230,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
@@ -703,7 +731,7 @@
         "project/features/city/sim/sim_people.gd": 202,
         "project/features/city/view/city_view.gd": 259,
         "project/features/combat/ai/enemy_pit.gd": 244,
-        "project/features/combat/ai/enemy_roster.gd": 244,
+        "project/features/combat/ai/enemy_roster.gd": 251,
         "project/features/combat/combat_arena.gd": 255,
         "project/features/combat/hit_feel/hit_feel.gd": 227,
         "project/features/combat/kills/kill_char_fx.gd": 203,
@@ -711,7 +739,7 @@
         "project/features/combat/kills/kill_view.gd": 286,
         "project/features/combat/react/crowd_react.gd": 235,
         "project/features/combat/react/react_link.gd": 299,
-        "project/features/combat/squad/squad_mind.gd": 219,
+        "project/features/combat/squad/squad_mind.gd": 233,
         "project/features/combat/weapons/art/weapon_art.gd": 274,
         "project/features/combat/weapons/art/weapon_fx_art.gd": 287,
         "project/features/combat/weapons/fight_areas.gd": 243,
@@ -739,7 +767,7 @@
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 79
+      "total": 82
     },
     "lane_named_dev_dirs": {
       "accepted": [
@@ -749,7 +777,8 @@
         "2026-11-22: ghost_deploy_film for n24 ghost (lane_named_dev_dirs 8 -> 9)",
         "2026-11-27: dev/ground_n32 probes for n32 ground (lane_named_dev_dirs 6 -> 7)",
         "2026-11-27: --foe-shooters, --foe-gun-damage for n32 foes (lane_named_dev_dirs 6 -> 7)",
-        "2026-11-26: n32 ghost 01: dev measure ghost_n32_kills (every gauntlet kill's played row, all four ghosts); dev-only, excluded from release (lane_named_dev_dirs 6 -> 7)"
+        "2026-11-26: n32 ghost 01: dev measure ghost_n32_kills (every gauntlet kill's played row, all four ghosts); dev-only, excluded from release (lane_named_dev_dirs 6 -> 7)",
+        "2026-11-27: foes n33 probe until its gauntlet runner lands in the next commit (lane_named_dev_dirs 9 -> 10)"
       ],
       "files": {
         "project/dev/audio": 1,

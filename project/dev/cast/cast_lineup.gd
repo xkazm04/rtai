@@ -1,7 +1,6 @@
 extends Node
 ## Native-scale portraits from the wave spawner and the two prologue-only officers.
 ## GTAI_CAST_OUT is an absolute directory. GTAI_CAST_PITCH is 55 or 70, GTAI_CAST_PPM 32 or 64.
-
 const MARK: Vector2 = Vector2(12, -100)
 const PARK: Vector2 = Vector2(100, 40)
 const FACE: Array[Vector2] = [Vector2(1, 1), Vector2.UP]
@@ -115,8 +114,6 @@ func _capture_wave() -> bool:
 		_arena.squad_ai.mind_for(foe)
 		if not await _portrait(foe, String(id)):
 			return false
-		if id == &"patrol_cop":
-			await _far_patrol(foe)
 	return true
 
 
@@ -132,36 +129,14 @@ func _capture_prologue() -> bool:
 			_view = child
 	if not _studio():
 		return false
-	await _far_patrol(_game.encounter.patrol.dale)
 	var warden: Fighter
 	for officer: ProloguePatrol.Officer in _game.encounter.patrol.officers:
-		if officer.body.archetype == &"appliance_warden":
-			warden = officer.body
-			break
+		warden = officer.body if officer.body.archetype == &"appliance_warden" else warden
 	if warden == null or not await _portrait(warden, "appliance_warden"):
 		return false
 	var formation: PrologueFormation = _game.encounter.battle.formation
 	formation.enter(_arena)
 	return await _portrait(formation.boss, "sergeant_mulroney")
-
-
-func _far_patrol(foe: Fighter) -> void:
-	for other: Fighter in _arena.hostiles:
-		other.pos = PARK
-	_arena.rivet.pos = MARK
-	foe.pos = MARK + Vector2.RIGHT * 26
-	for t: int in 8:
-		_clock.complete_tick()
-		await get_tree().process_frame
-	var full: bool = false
-	var far: bool = false
-	for node: Node in _scene.find_children("*", "", true, false):
-		if node is ArenaRigs:
-			full = (node as ArenaRigs).rigs.rig_for(foe.id) != null
-		if node is ArenaWaveCards:
-			var card: Sprite2D = (node as ArenaWaveCards).card_for(foe.id)
-			far = far or (card != null and card.is_visible_in_tree())
-	Log.info("cast", "26 m patrol id %d: full rig %s, far card %s" % [foe.id, full, far])
 
 
 func _portrait(subject: Fighter, id: String) -> bool:
@@ -174,6 +149,7 @@ func _portrait(subject: Fighter, id: String) -> bool:
 		for t: int in 32:
 			_clock.complete_tick()
 			await get_tree().process_frame
+		_card_shadows()
 		await RenderingServer.frame_post_draw
 		var zoom: float = get_viewport().get_canvas_transform().x.length()
 		if not is_equal_approx(zoom * SimConst.PX_PER_M, _ppm):
@@ -187,12 +163,40 @@ func _portrait(subject: Fighter, id: String) -> bool:
 		_shadow.show()
 		if not _board.add_portrait(id, i, photo, body, Vector2i(960, 540) - crop.position):
 			return false
+	Log.info("cast", "%s drawn by view %s" % [id, _view_of(subject)])
 	if OS.get_environment("GTAI_CAST_STRIDE") == "1" and id not in ["Rivet", "sentry_turret"]:
 		for child: Node in _scene.get_children():
 			if child is ArenaRigs:
 				await CastStride.new().measure(subject, child as ArenaRigs, _clock, id)
 	subject.pos = PARK
 	return true
+
+
+func _card_shadows() -> void:
+	var keep: float = float(OS.get_environment("GTAI_CAST_CARD_SHADOW") != "0")
+	for s: Node in _scene.find_children("*", "CardContactShadow", true, false):
+		(s as CardContactShadow).modulate.a = keep
+	for w: Node in _scene.find_children("*", "FoeWarCardView", true, false):
+		for r: Node in w.get_children():  # the war card's own contact rings
+			if r is Node2D and (r as Node2D).show_behind_parent:
+				(r as Node2D).modulate.a = keep
+
+
+func _view_of(foe: Fighter) -> String:
+	var views: Array[String] = []
+	for node: Node in _scene.find_children("*", "", true, false):
+		if node is ArenaRigs and (node as ArenaRigs).rigs.rig_for(foe.id) != null:
+			views.append("rig")
+		if node is ArenaRobotRigs:
+			var robot: CutRig = (node as ArenaRobotRigs).rig_for(foe.id)
+			if robot != null:
+				views.append("robot rig" if robot.visible else "robot card over hidden rig")
+		var card: Sprite2D = (
+			(node as ArenaWaveCards).card_for(foe.id) if node is ArenaWaveCards else null
+		)
+		if card != null and card.is_visible_in_tree():
+			views.append("card")
+	return "+".join(PackedStringArray(views)) if views else "none"
 
 
 func _fail(message: String) -> void:

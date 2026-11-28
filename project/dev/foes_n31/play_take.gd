@@ -1,8 +1,6 @@
 extends "res://dev/gauntlet/gauntlet.gd"
-## n31 foes: a gauntlet take for before|after films (no caption box). Headless: print the tick wave
-## --take-wave first spawns. Windowed: step undrawn to --take-tick, then write --take-s seconds of
-## 1920x1080 frames to --frames-out/%04d.jpg; --follow=<archetype> centres on the nearest such foe.
-
+## Scout a wave or record its followed foe. Both modes fast-forward to the same opening tick.
+## Windowed takes write --take-s seconds of 1920x1080 frames to --frames-out/%04d.jpg.
 ## KNOWN[OWN_FIRST..] are this scene's own flags; the rest pass through to the gauntlet.
 const OWN_FIRST: int = 10
 const KNOWN: PackedStringArray = [
@@ -24,7 +22,9 @@ const KNOWN: PackedStringArray = [
 	"--follow",
 	"--foe-moves",
 	"--foe-fire",
+	"--foe-sig",
 	"--stalk",
+	"--dodge",
 	"--foe-cover"
 ]
 const FRAME: Vector2i = Vector2i(1920, 1080)
@@ -44,7 +44,9 @@ var _alive_peak: int = 0
 var _fired_ids: Dictionary[int, bool] = {}
 var _per_s: Array[Dictionary] = []
 var _stalk: bool = false
+var _dodge: bool = false
 var _track: StalkTrack = StalkTrack.new()
+var _swings: SwingLog
 
 
 func _invalid_arg(args: ArenaArgs) -> String:
@@ -61,21 +63,41 @@ func _invalid_arg(args: ArenaArgs) -> String:
 	_frames_out = args.text("--frames-out")
 	_follow = StringName(args.text("--follow"))
 	_stalk = args.has("--stalk")
+	_dodge = args.has("--dodge")
+	if _dodge or OS.get_environment("GTAI_SWING_LOG") == "1":
+		_swings = SwingLog.new()
 	camera_ppm = args.text("--zoom-ppm", "32").to_float()
 	return super._invalid_arg(rest)
 
 
-func _run_headless() -> void:
-	# The scout: the parent's loop, stopped on the tick the wave's first member spawns.
-	while not waves.done and session.tick() < RUN_TICKS and run.wave < _wave:
+func _open_street(args: ArenaArgs) -> GauntletSession:
+	var street: GauntletSession = super._open_street(args)
+	if street != null and _swings != null and street.pilot.guard != null:
+		street.pilot.guard = _swings.damage
+	return street
+
+
+func _seek(target: int) -> void:
+	var limit: int = mini(target, RUN_TICKS) if target >= 0 else RUN_TICKS
+	while not waves.done and session.tick() < limit and (target >= 0 or run.wave < _wave):
 		session.step()
-	_note_spawn()
+		_note_spawn()
+
+
+func _run_headless() -> void:
+	_seek(_take_tick if _swings != null else -1)
+	if _swings != null and _follow != &"":
+		var end: int = session.tick() + _frames_total
+		_aim()
+		while not waves.done and run.wave <= _wave and session.tick() < end:
+			session.step()
+			_note_spawn()
+			_aim()
 	_result_path = ""
 	_summary("scout")
-	var ok: bool = _spawn_tick >= 0
 	@warning_ignore("return_value_discarded")
 	_finish()
-	get_tree().quit(0 if ok else 1)
+	get_tree().quit(0 if _spawn_tick >= 0 else 1)
 
 
 func _open_view(film: bool) -> void:
@@ -83,11 +105,9 @@ func _open_view(film: bool) -> void:
 		Log.error("play-take", "windowed takes need a writable --frames-out=<abs dir>")
 		get_tree().quit(2)
 		return
-	# Stepped before the world joins the tree and with auto picks, exactly as the headless scout.
-	var target: int = mini(_take_tick, RUN_TICKS) if _take_tick >= 0 else RUN_TICKS
-	while not waves.done and session.tick() < target and (_take_tick >= 0 or run.wave < _wave):
-		session.step()
-		_note_spawn()
+	_seek(_take_tick)
+	if _swings != null:
+		_aim()
 	super._open_view(film)
 	get_window().size = FRAME
 	_last_tick = session.tick()
@@ -136,18 +156,26 @@ func _observe() -> void:
 
 
 func _bot() -> GauntletPilot:
+	if _dodge:
+		return DodgePilot.new()
 	return StalkPilot.new() if _stalk else super._bot()
 
 
 func _aim() -> void:
-	if _follow == &"" or view == null:
+	if _follow == &"":
 		return
 	var foe: Fighter = _track.follow(
 		session.stage.arena, _follow, _capturing and _written < _frames_total
 	)
-	view.focus = foe.pos if foe != null else Vector2.INF
-	if pilot is StalkPilot:
+	if view != null:
+		view.focus = foe.pos if foe != null else Vector2.INF
+	if _swings != null:
+		var dodge_at: int = (pilot as DodgePilot).dodge_tick if pilot is DodgePilot else -1
+		_swings.observe(session.stage.arena, foe, dodge_at)
+	if pilot is StalkPilot and view != null:
 		(pilot as StalkPilot).target = view.focus
+	elif pilot is DodgePilot:
+		(pilot as DodgePilot).feed(session.stage.arena, foe)
 
 
 func _on_drawn() -> void:

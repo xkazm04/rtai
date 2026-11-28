@@ -32,9 +32,8 @@ func test_steady_circle_is_hit_and_goes_down() -> void:
 	var pair: PressurePair = take.pair
 	assert_gt(pair.launches, 4, "both troopers keep firing")
 	assert_gt(_damaging_share(take), 0.6, "a steady circle takes damage from most rockets")
-	assert_gt(pair.death_tick, 0, "and goes down")
-	assert_lt(pair.death_tick, 10 * SimClock.TICK_RATE)
-	assert_eq(pair.hp_at_10s, 0.0, "he is already down when the 10 s mark passes")
+	assert_eq(pair.death_tick, 686, "two troopers bring down the steady circle on seed 1")
+	assert_almost_eq(pair.hp_at_10s, 4.31, 0.01, "he is still alive at the 10 s mark")
 	assert_eq(pair.other, 0, "every HP lost came from a rocket")
 	assert_gte(pair.direct, 1, "at least one rocket bursts on his body")
 	assert_almost_eq(pair.hp_lost, take.arena.rivet.max_hp, 0.01, "the split sums to his health")

@@ -1,0 +1,110 @@
+[
+ {
+  "clip": "clip_01",
+  "kind": "sentry_turret",
+  "confidence": 0.5,
+  "why": "fixed in place, small shots at close range"
+ },
+ {
+  "clip": "clip_02",
+  "kind": "war_machine",
+  "confidence": 0.25,
+  "why": "rooted, never fires, Rivet walks up to it"
+ },
+ {
+  "clip": "clip_03",
+  "kind": "robot_gunner",
+  "confidence": 0.3,
+  "why": "runs in, plants late and fires once at range"
+ },
+ {
+  "clip": "clip_04",
+  "kind": "patrol_cop",
+  "confidence": 0.55,
+  "why": "with squad, fires twice then runs away along the wall"
+ },
+ {
+  "clip": "clip_05",
+  "kind": "rocket_trooper",
+  "confidence": 0.35,
+  "why": "nearly still at 10+ m, rare shots, small drifts"
+ },
+ {
+  "clip": "clip_06",
+  "kind": "war_machine",
+  "confidence": 0.3,
+  "why": "stays put, one close shot when Rivet is adjacent"
+ },
+ {
+  "clip": "clip_07",
+  "kind": "robot_thug",
+  "confidence": 0.35,
+  "why": "walks straight in alone and ends on top of Rivet"
+ },
+ {
+  "clip": "clip_08",
+  "kind": "shield_robot",
+  "confidence": 0.3,
+  "why": "slow steady walk, never fires"
+ },
+ {
+  "clip": "clip_09",
+  "kind": "shield_robot",
+  "confidence": 0.3,
+  "why": "slow steady advance, no fire"
+ },
+ {
+  "clip": "clip_10",
+  "kind": "rocket_trooper",
+  "confidence": 0.4,
+  "why": "kneels, tracks far Rivet, single shot, dies early"
+ },
+ {
+  "clip": "clip_11",
+  "kind": "contractor",
+  "confidence": 0.3,
+  "why": "walks, fires early, then steady strafing walk"
+ },
+ {
+  "clip": "clip_12",
+  "kind": "riot_cop",
+  "confidence": 0.4,
+  "why": "closes through crowd with a partner, melee range"
+ },
+ {
+  "clip": "clip_13",
+  "kind": "swat",
+  "confidence": 0.45,
+  "why": "moves around cover, partner holds, ends hugging the box"
+ },
+ {
+  "clip": "clip_14",
+  "kind": "swat",
+  "confidence": 0.35,
+  "why": "goes to cover box with partners, holds, no fire"
+ },
+ {
+  "clip": "clip_15",
+  "kind": "riot_cop",
+  "confidence": 0.5,
+  "why": "with partner walks steadily to Rivet, close in"
+ },
+ {
+  "clip": "clip_16",
+  "kind": "swat",
+  "confidence": 0.4,
+  "why": "moves to cover, one burst from behind the box"
+ },
+ {
+  "clip": "clip_17",
+  "kind": "sentry_turret",
+  "confidence": 0.4,
+  "why": "fixed, rare close shots, partner stationary far"
+ },
+ {
+  "clip": "clip_18",
+  "kind": "patrol_cop",
+  "confidence": 0.4,
+  "why": "fires, keeps distance, strafes then retreats"
+ }
+]

@@ -6,6 +6,11 @@ extends RefCounted
 const THIGH: Texture2D = preload("res://features/characters/art/thug/l_thigh.png")
 const FOOT: Texture2D = preload("res://features/characters/art/thug/l_foot.png")
 const LOOK_SCALE: float = 1.72
+## Ring ink rim: world px, drawn at zoom 0.5 at 32 px/m. 11 px under the 7 px vermilion is a
+## 3.5 px core with a 1.5 px dark edge each side on screen, so the ring reads vermilion
+## (danger), not blood red (b52; b50 measured the old 3.5/2.5 px at about 2 px).
+const RING_INK_PX: float = 11.0
+const RING_CORE_PX: float = 7.0
 
 
 static func draw_machine(view: Node2D, h: Fighter, mind: SquadMind, arena: CombatArena) -> void:
@@ -64,7 +69,19 @@ static func _legs(view: Node2D, h: Fighter, speed: float, tick: int) -> void:
 
 
 static func danger_ring(view: Node2D, centre: Vector2, radius_m: float) -> void:
+	for s: Dictionary in ring_strokes(centre, radius_m):
+		var at: Vector2 = s.at
+		var radius: float = s.radius
+		var colour: Color = s.colour
+		var width: float = s.width
+		view.draw_arc(at, radius, 0.0, TAU, 96, colour, width, true)
+
+
+## The ring's strokes in draw order: the ink under-stroke, then the vermilion core.
+static func ring_strokes(centre: Vector2, radius_m: float) -> Array[Dictionary]:
 	var at: Vector2 = Ink.px(centre)
 	var radius: float = radius_m * Ink.PX_PER_M
-	view.draw_arc(at, radius, 0.0, TAU, 96, Ink.INK, 7.0, true)
-	view.draw_arc(at, radius, 0.0, TAU, 96, Ink.VERMILION, 3.5, true)
+	return [
+		{"at": at, "radius": radius, "colour": Ink.INK, "width": RING_INK_PX},
+		{"at": at, "radius": radius, "colour": Ink.VERMILION, "width": RING_CORE_PX},
+	]

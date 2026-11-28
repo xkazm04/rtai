@@ -1,0 +1,154 @@
+{
+  "baseline_ms": 35768,
+  "counts": {
+    "invalid": 0,
+    "killed": 8,
+    "survived": 4,
+    "timeout": 0
+  },
+  "file": "features/combat/squad/squad_mind.gd",
+  "first_import_ms": null,
+  "head": "19fb346c2ab224d47e31438c4d9479dbcc4a3763",
+  "max": 12,
+  "mutants": [
+    {
+      "after": "",
+      "before": "not ",
+      "col": 5,
+      "id": 41,
+      "line": 69,
+      "ms": 21096,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "/",
+      "before": "*",
+      "col": 36,
+      "id": 42,
+      "line": 70,
+      "ms": 22625,
+      "op": "arith",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "<=",
+      "before": ">",
+      "col": 12,
+      "id": 43,
+      "line": 71,
+      "ms": 24324,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": ">=",
+      "before": ">",
+      "col": 12,
+      "id": 44,
+      "line": 71,
+      "ms": 21498,
+      "op": "boundary",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "or",
+      "before": "and",
+      "col": 28,
+      "id": 45,
+      "line": 71,
+      "ms": 25420,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 15,
+      "id": 53,
+      "line": 77,
+      "ms": 23727,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "+",
+      "before": "-",
+      "col": 30,
+      "id": 54,
+      "line": 77,
+      "ms": 22200,
+      "op": "arith",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "0",
+      "before": "1",
+      "col": 32,
+      "id": 55,
+      "line": 77,
+      "ms": 23406,
+      "op": "literal",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "and",
+      "before": "or",
+      "col": 34,
+      "id": 56,
+      "line": 77,
+      "ms": 23761,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "-",
+      "before": "+",
+      "col": 47,
+      "id": 57,
+      "line": 77,
+      "ms": 20486,
+      "op": "arith",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 68,
+      "id": 58,
+      "line": 77,
+      "ms": 22601,
+      "op": "cmp_flip",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "1",
+      "before": "0",
+      "col": 71,
+      "id": 59,
+      "line": 77,
+      "ms": 20840,
+      "op": "literal",
+      "verdict": "survived",
+      "via": "all tests passed"
+    }
+  ],
+  "mutants_total": 12,
+  "schema": "gtai.mutate/1",
+  "score": 0.6666666666666666,
+  "tests": [
+    "test_foe_ranged_panic"
+  ],
+  "total_ms": 313533
+}
