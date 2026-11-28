@@ -20,7 +20,7 @@ export function parseArgs(argv) {
     seed: get('seed', '1'), frames: Number(get('frames', '2100')), from: Number(get('from', '0')),
     bot: get('bot', 'average'), ppm: get('ppm', '32'), label: get('label', 'take'), out: get('out'),
     targetWave: Number(get('target-wave', '1')), scratch: get('scratch'),
-    bladePrimary: argv.includes('--blade-primary'),
+    bladePrimary: argv.includes('--blade-primary'), gun: get('gun', ''),
     gameFlags: get('game-flags', '').split(',').map((f) => f.trim()).filter(Boolean),
   };
   if (!o.out) throw new Error('--out=<mp4> is required');
@@ -84,7 +84,8 @@ async function main() {
   if (track) process.env.GTAI_TAKE_TRACK = track;
   process.env.GTAI_TAKE_PPM = o.ppm;
   process.env.GTAI_TAKE_WAVE = String(o.targetWave);
-  process.env.GTAI_TAKE_BLADE_PRIMARY = o.bladePrimary ? '1' : '0';
+  process.env.GTAI_TAKE_BLADE_PRIMARY = o.bladePrimary || o.gun ? '1' : '0';
+  process.env.GTAI_TAKE_GUN = o.gun;
   const lock = o.scratch ? join(scratch, 'godot.lock') : join(ROOT, 'build/n31/godot.lock');
   takeLock(lock);
   try {

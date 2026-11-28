@@ -14,9 +14,33 @@ extends RefCounted
 ## drawn figure back about his feet by KICK_DEG per unit when no strike plays: the fire cell's arm
 ## and body kick with the round (before, one held pose). `--rivet-kick=off` (CastFlags) = before.
 const KICK_DEG: float = 3.0
+## n33 04c (item 4): that tip is 1.5 px at 32 px/m for every gun (the gauntlet sends each round as
+## 1.0) and none firing up or down the screen (a tip about the feet seen end-on). A round now also
+## snaps the drawn figure back along the barrel, opposite the aim's screen octant: SNAP[weapon].x
+## metres at SNAP_REF of his height (a shear for the sideways part, a stretch or squash for the
+## up/down part, both about the boot line, so the feet stay), full for .y ticks, eased out by .z.
+## recoil only clocks it (its decay); the weight is this table's. `snap` false = the before.
+const SNAP_REF: float = 0.6
+const SNAP_DEFAULT: Vector3 = Vector3(0.17, 1.0, 9.0)
+const SNAP: Dictionary[StringName, Vector3] = {
+	&"pistol": Vector3(0.17, 1.0, 9.0),
+	&"machine_pistol": Vector3(0.18, 1.0, 9.0),
+	&"gloria": Vector3(0.17, 1.0, 9.0),
+	&"plasma_rifle": Vector3(0.18, 1.0, 9.0),
+	&"assault-rifle": Vector3(0.18, 1.0, 9.0),
+	&"shotgun": Vector3(0.23, 2.0, 9.0),
+	&"hand_cannon": Vector3(0.29, 2.0, 9.0),
+	&"rocket_launcher": Vector3(0.29, 2.0, 9.0),
+	&"mini_nuke": Vector3(0.29, 2.0, 9.0),
+	&"gatling": Vector3(0.07, 0.0, 3.0),
+	&"flamethrower": Vector3(0.04, 0.0, 3.0),
+}
+const PEAK: StringName = &"rivet_kick_peak"
+const LAST: StringName = &"rivet_kick_last"
 
 static var enabled: bool = true
 static var kick: bool = true
+static var snap: bool = true
 ## n17: a strike cell stands planted (no walk bob or sway on it); false = the before (it bobbed
 ## 1.4 world px with the gait while he moved: 2.8 px at 64 px/m). `--rivet-lean=off` clears both.
 static var plant: bool = true
@@ -64,3 +88,46 @@ static func of(weapon: StringName) -> Vector2:
 			var m: MeleeTable = MeleeTable.weapon(id)
 			_by[id] = Vector2(m.lean_back_deg, m.lean_in_deg)
 	return _by.get(weapon, Vector2.ZERO)
+
+
+## The snap's push (m, screen axes: + = right / toward the camera) on `rig` this frame; ZERO at
+## rest, through a strike, on a throw (negative recoil) and with the kick off.
+static func push_m(rig: CutRig) -> Vector2:
+	var age: float = age_ticks(rig)
+	if not (snap and kick) or rig.dead or rig.clips.strike_t >= 0.0:
+		return Vector2.ZERO
+	var w: Vector3 = snap_of(RivetFrames.weapon_of(rig))
+	var e: float = 1.0 if age <= w.y else 1.0 - smoothstep(w.y, maxf(w.z, w.y + 0.001), age)
+	var o: int = RivetFrames.oct_of(rig)
+	return Vector2.ZERO if e <= 0.0 else -Vector2.from_angle(o * PI * 0.25) * w.x * e
+
+
+## Ticks since the round that set `rig`'s recoil (its rise is the round; its decay the clock),
+## INF with no recoil up. Call once per pose: it keeps the last reading on the rig.
+static func age_ticks(rig: CutRig) -> float:
+	var r: float = rig.clips.recoil
+	var last: float = rig.get_meta(LAST, 0.0)
+	if r > last + 0.01:
+		rig.set_meta(PEAK, r)
+	rig.set_meta(LAST, r)
+	if r <= 0.0:
+		return INF
+	var peak: float = rig.get_meta(PEAK, r)
+	peak = maxf(peak, r)
+	return (peak - r) / RigClips.RECOIL_DECAY * SimClock.TICK_RATE
+
+
+## A weapon's snap (metres, full ticks, rest tick); SNAP_DEFAULT for a gun the table lacks.
+static func snap_of(weapon: StringName) -> Vector3:
+	return SNAP.get(weapon, SNAP_DEFAULT)
+
+
+## Shears and stretches the posed `card` (rotation and scale set) by the snap about its boot line,
+## the card's origin; `h_m` = his standing height. Unsheared at rest.
+static func snap_card(rig: CutRig, card: Sprite2D, h_m: float) -> void:
+	var d: Vector2 = push_m(rig) / maxf(SNAP_REF * h_m, 0.01)
+	var sk: float = atan(clampf(d.x, -0.6, 0.6))
+	card.global_skew = sk
+	if d != Vector2.ZERO:
+		var gs: Vector2 = card.global_scale
+		card.global_scale = Vector2(gs.x, gs.y * (1.0 - d.y) / cos(sk))

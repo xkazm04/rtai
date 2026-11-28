@@ -14,6 +14,9 @@ var _last: LastKillRec
 var _target_wave: int
 var _target_hold: int
 var _track: FileAccess
+var _shots: Dictionary[StringName, int] = {}
+var _gun_tick: int = -1
+var _gun_log: int = -1
 
 
 func _ready() -> void:
@@ -22,12 +25,14 @@ func _ready() -> void:
 	if OS.has_environment(PPM_ENV):
 		ppm = float(OS.get_environment(PPM_ENV))
 	_entry.camera_ppm = ppm
+	RivetLean.snap = OS.get_environment("GTAI_TAKE_NO_SNAP") != "1"  # n33 04c: the before arm
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	get_window().size = Vector2i(1920, 1080)
 	add_child(_entry)
 	if _entry.pick_view == null:
 		return
-	if OS.get_environment("GTAI_TAKE_BLADE_PRIMARY") == "1" and _entry.pilot != null:
+	var armed: bool = OS.get_environment("GTAI_TAKE_BLADE_PRIMARY") == "1"
+	if armed and _entry.pilot != null:
 		_entry.session.world.loop().set_input(BladePrimary.new(_entry))
 	_open_track()
 	_target_wave = OS.get_environment("GTAI_TAKE_WAVE").to_int()
@@ -110,10 +115,26 @@ func _offer(_ids: Array[StringName]) -> void:
 	)
 
 
+func _log_gun(now: int) -> void:
+	var rig: CutRig = _entry.cast.rigs.rig_for(_entry.session.stage.arena.rivet.id)
+	if rig == null:
+		return
+	var w: StringName = RivetFrames.weapon_of(rig)
+	if RivetLean.push_m(rig) != Vector2.ZERO and now != _gun_tick:
+		_gun_tick = now
+		_shots[w] = _shots.get(w, 0) + 1
+	if now / 300 != _gun_log:
+		_gun_log = now / 300
+		Log.info("take", "gun tick %d holds %s shots %s" % [now, w, JSON.stringify(_shots)])
+
+
 func _process(_delta: float) -> void:
-	if _need == null:
+	if _entry.session == null:
 		return
 	var now: int = _entry.session.tick()
+	_log_gun(now)
+	if _need == null:
+		return
 	_need.sample(now)
 	if _offered >= 0 and _entry.pick_view.visible:
 		var data: Dictionary = {} if _last == null else _last.to_dict(now)
@@ -141,6 +162,7 @@ class BladePrimary:
 	var melee_bit: int
 	var fire_bit: int
 	var plasma: bool
+	var gun: StringName
 	var switch_mask: int
 	var granted: bool = false
 
@@ -148,7 +170,9 @@ class BladePrimary:
 		entry = game
 		melee_bit = game.session.actions.bit(&"melee")
 		fire_bit = game.session.actions.bit(&"fire")
-		plasma = OS.get_environment("GTAI_TAKE_PLASMA") == "1"
+		gun = StringName(OS.get_environment("GTAI_TAKE_GUN"))
+		plasma = OS.get_environment("GTAI_TAKE_PLASMA") == "1" or gun != &""
+		gun = gun if gun != &"" else RivetSwipe.PLASMA
 		if plasma:
 			var switches: Array[StringName] = RivetCarry.SLOT_ACTIONS.duplicate()
 			switches.append_array([&"weapon_next", &"weapon_prev"])
@@ -161,7 +185,7 @@ class BladePrimary:
 		if plasma and tick >= 2:
 			# Grant through the ordinary pickup path once the wheel is bound.
 			if not granted:
-				granted = entry.session.bonuses.apply({"kind": "weapon", "ref": RivetSwipe.PLASMA})
+				granted = entry.session.bonuses.apply({"kind": "weapon", "ref": gun})
 			command.buttons &= ~switch_mask
 		if (
 			command.is_pressed(melee_bit)
@@ -169,7 +193,7 @@ class BladePrimary:
 			and pilot.wheel != null
 			and (
 				pilot.wheel.selected() in [&"katana", &"chainsaw"]
-				or (plasma and pilot.wheel.selected() == RivetSwipe.PLASMA)
+				or (plasma and pilot.wheel.selected() == gun)
 			)
 		):
 			command.buttons = (command.buttons & ~(1 << melee_bit)) | (1 << fire_bit)

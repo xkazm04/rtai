@@ -41,3 +41,7 @@ test('cut starts on the first rendered frame at the requested simulation tick', 
   const args = cutArgs(parseArgs(['--out=a.mp4', '--from=2']), 'a.ogv', 2);
   assert.equal(args[args.indexOf('-ss') + 1], '0.033333');
 });
+test('parseArgs reads --gun', () => {
+  assert.equal(parseArgs(['--out=a.mp4', '--gun=pistol']).gun, 'pistol');
+  assert.equal(parseArgs(['--out=a.mp4']).gun, '');
+});
