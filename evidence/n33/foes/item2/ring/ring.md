@@ -1,0 +1,21 @@
+# Stomp ring ink (b31): FoeWalkerView.danger_ring
+
+Change: ink under-stroke `7.0 -> 5.0` px (`RING_INK_PX`; vermilion core stays `RING_CORE_PX = 3.5`), so the dark rim is 0.75 px a side.
+
+Stills: `ring_{before,after}_{32,64}.png`, made by `ring_still.gd.txt` (a `-s` script that calls the real `FoeWalkerView.danger_ring`, radius 3 m, over pale pavement #CFC3AE and asphalt #4A4650, canvas scaled to the px/m). Measured by `measure.py`: mean RGB of the core band (|r - R| <= 1.2 px at 48 px/m scale) in the still; `blur` = gaussian 0.8 px as a stand-in for the h264 soften. Vermilion #E8502A, blood #A30509 (`KillMarkArt.BLOOD`). Distances are RGB euclidean.
+
+| still | px/m | read | mean RGB | to vermilion | to blood |
+|---|---|---|---|---|---|
+| before | 32 | raw | 207,73,40 | 26 | 87 |
+| before | 32 | blur | 175,65,40 | 59 | 68 |
+| before | 64 | blur | 211,74,41 | 22 | 90 |
+| after | 32 | raw | 207,73,40 | 26 | 87 |
+| after | 32 | blur | 182,72,46 | 51 | 79 |
+| after | 64 | blur | 212,75,41 | 21 | 91 |
+
+Caveats: not the in-game war machine still: `tell_stills` (war_stomp row, forced state) draws no ring on the card rig, so the ring was photographed alone. Real h264 darkens more than the blur stand-in; the margin to blood at 32 px/m went from 9 to 28. The alpha-0.6 fallback was not tried (time).
+
+One sentence: at 32 px/m the ring's mean colour was nearly a tie between vermilion and blood red (59 vs 68) and is now clearly nearer vermilion (51 vs 79), and the 0.75 px dark rim still separates it from the pale pavement and the asphalt.
+
+Line for docs/decisions.md (not appended, another builder owns the file):
+`- [2026-11-28] DECISION foes n33 stomp ring: ink under-stroke 7.0 -> 5.0 so the war machine's stomp ring reads vermilion (danger) at 32 px/m, not blood red; numbers in evidence/n33/foes/item2/ring/ring.md.`

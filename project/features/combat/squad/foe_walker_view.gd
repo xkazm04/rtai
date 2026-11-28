@@ -6,6 +6,10 @@ extends RefCounted
 const THIGH: Texture2D = preload("res://features/characters/art/thug/l_thigh.png")
 const FOOT: Texture2D = preload("res://features/characters/art/thug/l_foot.png")
 const LOOK_SCALE: float = 1.72
+## Ring ink rim: 5 px under the 3.5 px vermilion leaves a 0.75 px dark edge each side, so the
+## ring reads vermilion (danger), not blood red, at 32 px/m.
+const RING_INK_PX: float = 5.0
+const RING_CORE_PX: float = 3.5
 
 
 static func draw_machine(view: Node2D, h: Fighter, mind: SquadMind, arena: CombatArena) -> void:
@@ -66,5 +70,5 @@ static func _legs(view: Node2D, h: Fighter, speed: float, tick: int) -> void:
 static func danger_ring(view: Node2D, centre: Vector2, radius_m: float) -> void:
 	var at: Vector2 = Ink.px(centre)
 	var radius: float = radius_m * Ink.PX_PER_M
-	view.draw_arc(at, radius, 0.0, TAU, 96, Ink.INK, 7.0, true)
-	view.draw_arc(at, radius, 0.0, TAU, 96, Ink.VERMILION, 3.5, true)
+	view.draw_arc(at, radius, 0.0, TAU, 96, Ink.INK, RING_INK_PX, true)
+	view.draw_arc(at, radius, 0.0, TAU, 96, Ink.VERMILION, RING_CORE_PX, true)
