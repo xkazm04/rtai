@@ -116,3 +116,114 @@ Disabling the riot-cop signature changed the mean by −0.007 HP versus the fixe
 | 18 | 65.85 | 81.79 | 15.94 | 45.60 | -20.25 |
 | 19 | 89.20 | 41.36 | -47.84 | 142.20 | 53.00 |
 | 20 | 42.38 | 51.52 | 9.15 | 51.52 | 9.15 |
+
+## Round 3 (rockets)
+
+**The altered fights leave rocket packs alive longer, giving them more volleys at a moving Rivet.** Across 20 seeds the fixed default added 280.73 living trooper-seconds and 54 launches. At the base firing rate, that extra living time accounts for 48.8 of the 54 launches. Hits increased by 23, including 17 against a Rivet who was moving at release. Rocket damage rose from 305.95 to 516.75 HP (+10.54 HP per seed, paired SD 27.74). Round 2’s 254.32 and 535.38 HP compared the earlier flip on 19 seeds, excluding seed 14.
+
+| Waves 1–4, seeds 1–20 | Base | Fixed default |
+| --- | ---: | ---: |
+| Rockets released | 129 | 183 |
+| Damaging hits / releases | 41/129 (31.78%) | 64/183 (34.97%) |
+| Still releases / all releases | 8/129 (6.20%) | 18/183 (9.84%) |
+| Hits at a still / moving Rivet | 4 / 37 | 10 / 54 |
+| Mean Rivet speed at release (m/s) | 4.64 | 3.55 |
+| Mean trooper distance at release (m) | 12.43 | 12.07 |
+| Troopers observed / deaths | 85 / 85 | 83 / 81 |
+| Mean observed life / median completed life (s) | 8.73 / 8.42 | 12.33 / 9.78 |
+| Mean troopers alive at release / highest simultaneous count | 2.52 / 6 | 3.05 / 6 |
+| Releases per living trooper-second | 0.174 | 0.179 |
+| Rocket HP per damaging hit | 7.46 | 8.07 |
+| Potentially ready without a token, end-of-tick samples | 650/44,540 (1.46%) | 625/61,384 (1.02%) |
+| Ranged holders at release, summed by kind | Rocket 263, patrol 258, SWAT 249, contractor 184 | Rocket 441, patrol 385, SWAT 252, contractor 173 |
+
+Seed 11 supplied 37 of the 54 extra launches and 94.10 of the 210.80 extra rocket HP. Wave 4 contained six troopers in both arms. Base Rivet cleared it in 12.03 s with three rolls and took 2.40 HP from all enemies. Fixed-default Rivet took 51.38 s, rolled 32 times and lost 84.97 HP. The troopers fired 2 and 36 rockets in that wave respectively. Across the seed, six troopers died to the claw in each arm. [Base seed 11](../base/runs/average-11.result.json) · [Fixed seed 11](on2/runs/average-11.result.json) · [Release records](round3/releases.csv)
+
+### Which signature changes rocket damage?
+
+| Signature selection | Rocket HP, 10 seeds | HP/seed | Paired Δ HP/seed | Paired SD |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| none | 147.83 | 14.78 | +0.00 | 0.00 |
+| swat | 199.86 | 19.99 | +5.20 | 16.05 |
+| contractor | 198.60 | 19.86 | +5.08 | 17.48 |
+| riot_cop | 195.14 | 19.51 | +4.73 | 13.88 |
+| robot_gunner | 147.83 | 14.78 | +0.00 | 0.00 |
+| robot_thug | 147.83 | 14.78 | +0.00 | 0.00 |
+| default | 210.93 | 21.09 | +6.31 | 20.18 |
+
+All three kinds present in these waves raised mean rocket HP in isolation. Their lifts were within 0.48 HP per seed of one another, much smaller than the paired SDs. Neither robot type spawned, and each of its ten result files matched base byte for byte. The five individual effects do not add up to the combined result. SWAT had the largest measured lift, so the rail removes SWAT alone. [Rocket HP by seed and selection](round3/single-kind-rocket-hp.csv)
+
+Seed 5 shows how this carries into a later wave. With only SWAT enabled, the two SWAT members held at track tick 2730 while their base counterparts closed. Rivet’s recorded path first differed at tick 2946. Both SWAT members had died by tick 3580. Wave 4 opened with five rocket troopers and zero SWAT in both arms, yet launches rose from 12 to 21 and hits from 4 to 6. Nine of the seed’s ten extra launches happened after the pair had gone. The SWAT signature holds a suppressor and moves its partner, and its token handoff transfers an existing token between those two members. Rivet’s bot chooses targets by threat and distance, then chases, strafes or evades according to their positions and tells. [Base track](../base/runs/average-5.tracks.json) · [SWAT-only track](../sig_pair/on3/runs/average-5.tracks.json) · [Pair movement](../../../../../project/features/combat/squad/foe_sig_pair.gd#L32) · [Token handoff](../../../../../project/features/combat/squad/foe_sig_pair.gd#L142) · [Target choice and movement](../../../../../project/features/gauntlet/bot/bot_brain.gd#L130) · [Evasion](../../../../../project/features/gauntlet/bot/bot_defence.gd#L129)
+
+The contractor provides a matched release. On seed 9, troopers 31 and 33 fired at tick 3016 with identical distances, Rivet speed and token holders in base and contractor-only. The contractor held its firing position and shifted after its burst. Rivet’s tracks separated by tick 3036. Those two shots hit in base and missed with the shift, then six later wave-3 shots hit with the shift. Rocket HP across the seed rose from 21.27 to 61.23. The riot wall likewise changes its members’ destinations. The rocket path checks its own signature, locks a point from Rivet’s motion and applies blast falloff at impact. These observations support leaving the gameplay code and balance values as shipped. [Base track](../base/runs/average-9.tracks.json) · [Contractor-only track](../sig_shift/on/runs/average-9.tracks.json) · [Contractor shift](../../../../../project/features/combat/squad/foe_sig_shift.gd#L29) · [Riot slots](../../../../../project/features/combat/squad/foe_sig_wall.gd#L70) · [Rocket signature check](../../../../../project/features/combat/squad/foe_rocket.gd#L47) · [Rocket aim](../../../../../project/features/combat/squad/foe_rocket.gd#L123) · [Blast falloff](../../../../../project/features/combat/rivet_blast.gd#L32)
+
+### Paired rocket measurements
+
+Each cell reads base → fixed default. Still means speed below 0.5 m/s on the release tick, using the same velocity as the still-target experiment. Speed and distance are means across releases. Observed life divides all living trooper-ticks by 60 and by the observed trooper count. Two troopers were still alive when Rivet died on fixed-default seed 17. Peak counts include living troopers that never fired. [Seed totals and completed lifetimes](round3/seeds.csv) · [Individual releases, fighter IDs and token holders](round3/releases.csv)
+
+| Seed | Hits/releases | Hit % | Still % | Speed (m/s) | Observed life (s) | Release distance (m) | Peak alive |
+| ---: | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 5/12 → 4/5 | 41.7 → 80.0 | 0.0 → 0.0 | 4.9 → 5.9 | 7.0 → 4.8 | 11.3 → 11.7 | 4 → 4 |
+| 2 | 1/4 → 1/1 | 25.0 → 100.0 | 0.0 → 0.0 | 6.0 → 6.7 | 5.1 → 5.6 | 10.4 → 12.9 | 2 → 2 |
+| 3 | 0/3 → 1/4 | 0.0 → 25.0 | 33.3 → 0.0 | 1.6 → 4.7 | 6.0 → 6.7 | 13.8 → 10.6 | 5 → 5 |
+| 4 | 2/6 → 4/5 | 33.3 → 80.0 | 33.3 → 40.0 | 5.4 → 4.5 | 10.7 → 9.4 | 10.3 → 11.0 | 2 → 2 |
+| 5 | 5/14 → 8/27 | 35.7 → 29.6 | 14.3 → 7.4 | 6.0 → 2.9 | 14.6 → 25.9 | 13.0 → 12.4 | 5 → 5 |
+| 6 | 3/7 → 4/5 | 42.9 → 80.0 | 0.0 → 0.0 | 4.7 → 4.1 | 12.2 → 9.2 | 11.1 → 10.6 | 1 → 1 |
+| 7 | 1/4 → 1/4 | 25.0 → 25.0 | 0.0 → 0.0 | 3.7 → 4.0 | 7.3 → 5.8 | 12.4 → 12.0 | 1 → 1 |
+| 8 | 3/5 → 3/11 | 60.0 → 27.3 | 40.0 → 18.2 | 2.6 → 3.8 | 4.5 → 8.1 | 12.5 → 11.8 | 2 → 2 |
+| 9 | 5/11 → 4/10 | 45.5 → 40.0 | 0.0 → 0.0 | 6.2 → 5.0 | 11.0 → 11.4 | 10.9 → 11.4 | 4 → 4 |
+| 10 | 0/4 → 1/2 | 0.0 → 50.0 | 0.0 → 0.0 | 4.3 → 4.2 | 9.6 → 11.4 | 14.2 → 13.2 | 2 → 2 |
+| 11 | 0/3 → 10/40 | 0.0 → 25.0 | 0.0 → 5.0 | 4.0 → 3.2 | 7.8 → 32.2 | 17.0 → 12.7 | 6 → 6 |
+| 12 | 1/2 → 2/2 | 50.0 → 100.0 | 0.0 → 0.0 | 8.7 → 6.5 | 3.8 → 6.2 | 11.7 → 10.7 | 2 → 2 |
+| 13 | 1/6 → 3/7 | 16.7 → 42.9 | 0.0 → 57.1 | 3.4 → 2.1 | 7.3 → 7.9 | 16.4 → 11.8 | 2 → 2 |
+| 14 | 5/11 → 4/6 | 45.5 → 66.7 | 9.1 → 16.7 | 4.0 → 5.8 | 9.3 → 5.9 | 13.1 → 13.1 | 2 → 2 |
+| 15 | 0/1 → 1/3 | 0.0 → 33.3 | 0.0 → 66.7 | 2.0 → 0.4 | 3.2 → 10.2 | 18.4 → 13.1 | 3 → 3 |
+| 16 | 0/10 → 3/16 | 0.0 → 18.8 | 0.0 → 0.0 | 2.5 → 3.1 | 9.8 → 13.9 | 12.6 → 12.9 | 6 → 6 |
+| 17 | 3/9 → 5/12 | 33.3 → 41.7 | 0.0 → 8.3 | 4.2 → 4.0 | 14.2 → 14.9 | 13.4 → 12.1 | 2 → 2 |
+| 18 | 1/3 → 2/3 | 33.3 → 66.7 | 0.0 → 33.3 | 2.2 → 2.6 | 8.6 → 9.5 | 12.2 → 11.5 | 1 → 1 |
+| 19 | 2/7 → 2/11 | 28.6 → 18.2 | 0.0 → 0.0 | 5.2 → 3.4 | 11.7 → 9.4 | 10.3 → 9.9 | 3 → 3 |
+| 20 | 3/7 → 1/9 | 42.9 → 11.1 | 0.0 → 11.1 | 6.7 → 2.2 | 6.5 → 9.0 | 11.9 → 11.8 | 3 → 3 |
+
+The average bot used greedy picks and wheel controls on a four-wave copy of revision `b703a077b`. Every recorded wave in all 40 paired runs matched its archived ten-wave-limit counterpart. Each launch recorded the shooter before any later fighter stepped. The holder list includes the firing trooper, which surrenders its token immediately before launch. The ready-without-token proxy counts living, unstunned troopers with sight, range, zero cooldown, an available flight slot, and no outstanding tell or relocation. [Observer and replay command](round3/measure.mjs) · [Sampling code](round3/rocket_trace.gd.inc)
+
+Each damaging blast was matched to its launched projectile and checked against the gauntlet’s hit counter. Two base rounds and one default round had no recorded burst by run end and count as launches with zero hits. Default seed 3 had four observed launches and three in the older end-of-tick tally. Trooper 44 launched and died at tick 2776. Its tracked replay reproduced the same result byte for byte. HP uses the Round 2 per-kind tally, which splits simultaneous tick damage across recorded causes. Unattributed HP was zero in both 20-seed arms. The riot-only run had 2.40 unattributed HP on seed 5, excluded from its rocket total. [Launch and death sampling](../../../../../project/dev/foes_n33/kind_tally.gd#L82) · [HP attribution](../../../../../project/dev/foes_n33/kind_damage.gd)
+
+### Twenty-seed rail with SWAT disabled
+
+**PASS at 71.02 HP.** The fixed default took 75.50 HP. Keeping the other four signatures reduced the mean by 4.48 HP (paired SD 24.21). The margin to 115% of the unrounded base mean was 0.15 HP. These are all-source wave totals from the ordinary results, summed through wave 4 or death. The average bot used greedy picks, wheel controls and a ten-wave limit. All 20 runs completed on their first attempt. [Leave-one-out results](round3/minus_swat/runs/) · [Per-seed rails](round3/rail.csv)
+
+| Arm, seeds 1–20 | Mean HP | SD | Paired Δ vs base | Paired SD | Rail |
+| --- | ---: | ---: | ---: | ---: | --- |
+| base | 61.89 | 22.94 | +0.00 | 0.00 | PASS |
+| default | 75.50 | 32.63 | +13.61 | 36.79 | MISS |
+| minus riot cop | 75.49 | 35.18 | +13.60 | 29.06 | MISS |
+| minus swat | 71.02 | 30.13 | +9.13 | 34.64 | PASS |
+
+With SWAT disabled, 57 of 192 rockets hit (29.69%) for 395.02 HP, or 6.93 HP per hit. The full default landed 64 of 183 (34.97%) for 516.75 HP, or 8.07 HP per hit. Removing SWAT therefore accounts for 121.73 HP of the combined 210.80 HP increase on these seeds, even as the launch count rises by nine. This comparison establishes a SWAT contribution in the combined fight. The isolated lifts overlap, so adding them would overstate what removing individual signatures can recover. [Early rockets from the same rail runs](round3/rail-rockets.csv)
+
+| Seed | Base HP | Fixed HP | Fixed Δ vs base | Minus SWAT HP | Minus SWAT Δ vs base |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 72.20 | 31.30 | -40.90 | 53.83 | -18.36 |
+| 2 | 29.39 | 48.64 | +19.25 | 45.04 | +15.65 |
+| 3 | 26.40 | 44.59 | +18.19 | 72.95 | +46.55 |
+| 4 | 63.40 | 72.58 | +9.18 | 110.87 | +47.48 |
+| 5 | 100.95 | 119.62 | +18.68 | 132.29 | +31.34 |
+| 6 | 69.17 | 102.97 | +33.79 | 56.09 | -13.09 |
+| 7 | 62.40 | 77.50 | +15.10 | 90.68 | +28.28 |
+| 8 | 76.93 | 62.95 | -13.98 | 56.77 | -20.16 |
+| 9 | 83.67 | 78.20 | -5.48 | 88.15 | +4.47 |
+| 10 | 32.40 | 100.58 | +68.18 | 41.36 | +8.96 |
+| 11 | 49.20 | 174.50 | +125.30 | 151.48 | +102.28 |
+| 12 | 52.52 | 66.35 | +13.83 | 60.35 | +7.83 |
+| 13 | 58.47 | 61.81 | +3.34 | 49.20 | -9.27 |
+| 14 | 95.68 | 69.22 | -26.46 | 45.95 | -49.72 |
+| 15 | 49.20 | 70.40 | +21.20 | 63.20 | +14.00 |
+| 16 | 30.00 | 52.88 | +22.88 | 54.08 | +24.08 |
+| 17 | 88.46 | 101.20 | +12.74 | 71.66 | -16.81 |
+| 18 | 65.85 | 81.79 | +15.94 | 69.11 | +3.26 |
+| 19 | 89.20 | 41.36 | -47.84 | 41.36 | -47.84 |
+| 20 | 42.38 | 51.52 | +9.15 | 66.05 | +23.68 |
+
+For a player, the longer fights leave time for a surviving pack to kneel and fire again while Rivet is still trying to reach it with the claw.
+
+Mutation score is N/A. The investigation changed evidence instrumentation only. There was no gameplay fix or new GUT regression to mutate.
