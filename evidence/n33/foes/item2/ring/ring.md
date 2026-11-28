@@ -83,3 +83,24 @@ frame before the blast), `ring_ingame_32_right.png` = right mp4 frame 416 (tick 
   and is about to be hit. No dark rim visible.
 - Why the ring looks thin: configured widths are 5 px ink and 3.5 px vermilion (7 and 3.5 on the left rev); on screen the core
   measures about 2 px after crf 28 / jpg, so the ink rim (about 0.75 px each side) is lost. Not a bug in the draw call.
+
+## Width (b52)
+
+Real gauntlet play, `play_takes` seed 1 wave 5, `--follow=war_machine`, left `rev:b5c66eefb` (ring 5.0/3.5 world px), right `rev:c61763667` (core 7.0, ink 11.0), name `stomp_ring_width` (32 px/m) and `stomp_ring_width64` (64 px/m). Both sides: wave 5 spawns at tick 3161, take first tick 3101, 1200 frames. Frame used: mp4 frame 416 (stomp 1, 4 frames before the blast) on every side; looked at both: the same scene (same machine pose, same cop, same blood, same dropped rifle), only the ring differs. Files: `width_32_{before,after}.png`, `width_32_{before,after}_crop2x.png` (320x320 at 800,380, 2x nearest), `width_64_{before,after}.png`. Zoom at 32 px/m is 0.5 (the old 3.5 px core measures about 1.75 px), so 7/11 world px give a 3.5 px core and 1.5 px rim each side as the brief asked; no scaling needed.
+
+Measured on the delivered mp4 frames with `measure_width.py` (bilinear radial profile at 0.25 px steps at 4 angles of the ring, 0/25/50/75 deg from screen right of the player at (960,540), away from sprites; core = pixels with R-G >= 60 and R >= 150, so anti-aliased edges count and the numbers run a little wide; rim = samples within 4 px outside the core darker than the asphalt 9 px out by 8 luma). Vermilion `E8502A`; blood red = a blood decal pixel in the same frame, (161,7,9) before / (167,4,9) after at 32 px/m, (163,4,8) at 64 px/m.
+
+| 32 px/m | before core px | after core px | before rim in/out px | after rim in/out px | before RGB dist vermilion / blood | after RGB dist vermilion / blood |
+|---|---|---|---|---|---|---|
+| 0 deg | 1.50 | 5.00 | 1.50 / 3.00 | 2.50 / 2.75 | 94 / 130 | 39 / 102 |
+| 25 deg | 2.00 | 4.75 | 3.75 / 0.25 | 1.00 / 1.75 | 44 / 97 | 41 / 101 |
+| 50 deg | 1.75 | 4.50 | 0.00 / 0.50 | 1.50 / 0.75 | 71 / 97 | 45 / 102 |
+| 75 deg | 1.50 | 4.25 | 0.00 / 0.00 | 1.25 / 0.75 | 69 / 102 | 45 / 100 |
+
+Rim darkness (minimum luma next to the core vs the asphalt, 32 px/m): before 35-72 vs asphalt 66-95 (no rim at 50 and 75 deg: min equals asphalt), after 22-45 vs 62-98 (darker than the asphalt on all 8 sides). The rim width counts are noisy (the video blur and asphalt hatching sit in the same 4 px window); 3 of the 8 sides in the after row read 0.75 px, the other 5 read 1.0 px or more. Bars at 32 px/m: core >= 3 px met (4.25-5.0), core nearer vermilion than blood met (distance about 41 vs 101), rim darker than the asphalt on both sides met on 8 of 8, rim >= 1 px on both sides met on 2 of 4 angles (25 deg is 1.0 / 1.75; 50 and 75 deg have one side at 0.75).
+
+| 64 px/m | before core | after core | after dark rim in/out | after dist vermilion / blood |
+|---|---|---|---|---|
+| 0 / 30 / 60 / 100 deg | 4.0 / 3.5 / 3.5 / 3.5 | 9.75 / 9.25 / 9.0 / 8.5 | 2.0-2.75 / 2.0-3.0 (60 deg inner 0, asphalt there is already dark) | 19-20 / about 140 |
+
+What a player now sees: at 32 px/m the stomp ring is a solid vermilion-orange band about 4.5 px wide with a dark edge, clearly a different red from the blood decal beside it (before: a 1.75 px red hairline), and at 64 px/m it is a bold band about 9 px wide.
