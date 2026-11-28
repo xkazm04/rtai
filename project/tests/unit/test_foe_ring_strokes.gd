@@ -13,8 +13,8 @@ func test_ring_strokes_are_ink_then_vermilion_core_at_the_scaled_centre() -> voi
 	var core_width: float = core.width
 	assert_eq(ink_colour, Ink.INK)
 	assert_eq(core_colour, Ink.VERMILION)
-	assert_eq(ink_width, 5.0)
-	assert_eq(core_width, 3.5)
+	assert_eq(ink_width, 11.0)
+	assert_eq(core_width, 7.0)
 	assert_gt(ink_width, core_width)
 	for s: Dictionary in strokes:
 		var at: Vector2 = s.at

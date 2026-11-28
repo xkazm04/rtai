@@ -6,10 +6,11 @@ extends RefCounted
 const THIGH: Texture2D = preload("res://features/characters/art/thug/l_thigh.png")
 const FOOT: Texture2D = preload("res://features/characters/art/thug/l_foot.png")
 const LOOK_SCALE: float = 1.72
-## Ring ink rim: 5 px under the 3.5 px vermilion leaves a 0.75 px dark edge each side, so the
-## ring reads vermilion (danger), not blood red, at 32 px/m.
-const RING_INK_PX: float = 5.0
-const RING_CORE_PX: float = 3.5
+## Ring ink rim: world px, drawn at zoom 0.5 at 32 px/m. 11 px under the 7 px vermilion is a
+## 3.5 px core with a 1.5 px dark edge each side on screen, so the ring reads vermilion
+## (danger), not blood red (b52; b50 measured the old 3.5/2.5 px at about 2 px).
+const RING_INK_PX: float = 11.0
+const RING_CORE_PX: float = 7.0
 
 
 static func draw_machine(view: Node2D, h: Fighter, mind: SquadMind, arena: CombatArena) -> void:
