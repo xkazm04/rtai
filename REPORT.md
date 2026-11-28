@@ -298,6 +298,21 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
   move more than 15 % but their intervals span 1. My pick: keep it. One value each if a kind should bite harder
   (`weapons.rocket` damage, the gunner's burst k).
 
+- **Shorter morale retreat for ranged foes ("AI is waiting to shoot too much"), built, default off.** At the final
+  default, ranged foes still idle 34.5 % of the time they have a clear shot in range (average bot, waves 1-4, 20 seeds).
+  Every idle tick was traced to its blocker (`8bf8492f6`, `evidence/n33/foes/item5/idle/cause.md`): the 3 s morale
+  retreat after losses 21 % (mostly patrol cops), stepping back out of a danger radius 18 %, the opening cooldown 15 %,
+  a recovery counter that outlasts the weapon's cooldown 15 %, the rocket's minimum range 12 %; the shooter cap only
+  0.5 %. The lever (`4aa029155`, `70c6a4137`, `0121c60a1`, `evidence/n33/foes/item5/idle/lever.md`) cuts a ranged
+  foe's retreat from 3.0 s to 0.5 s (`enemies.json` squad `ranged_panic_scale` 1 -> 0.1667; melee keep 3 s):
+  - average: idle 34.5 -> 29.3 % (my bar was 26 %: MISS by 3.3 points), waves 1-4 HP 65.85 -> 69.64 (rail 71.18),
+    20/20 runs end, rounds a living foe-second +9 %;
+  - novice: idle 38.7 -> 29.9 %, HP 71.1 -> 81.4 (base 89.1), 20/20 end: every bar met.
+  - My pick: leave it off this run, because it missed its own bar and a 0.5 s retreat all but removes a cop's visible
+    break after Rivet kills its mates. Turning it on is one value. Half (1.5 s) is the middle I would try next, together
+    with the over-long recovery counter (15 %, which looks like a fault).
+  - Clip: `gtai-masters/n33/foes/ranged_panic_side.mp4` (b54, if it landed: see Merge notes).
+
 - **Quest 1's fights are not on the gauntlet's rules.** Quest 1's Dock 9 waves (48 guards in five waves, then the
   quartermaster) are plain guards: no cover, no shooter share, every guard fires on its own cooldown. Making them squad
   foes would change quest 1's fights, and quest 1's stage code is not this lane's. My pick: leave quest 1 as it is this
