@@ -31,9 +31,10 @@
   },
   "reactions": [
     {
-      "doc": "Light round: head and torso snap away from the hit, an arm comes up.",
+      "doc": "Light rounds in weapon_k hold their knock while the body catches up, then ease out. Set len_s to 0.24 to restore the original unweighted flinch.",
       "id": "flinch",
-      "len_s": 0.24,
+      "len_s": 0.42,
+      "snap_m": 0.1,
       "travel_m": 0.25
     },
     {
@@ -144,6 +145,13 @@
     "full": 2,
     "sparks": 1,
     "spits": 1
+  },
+  "weapon_k": {
+    "assault-rifle": 1.1,
+    "gatling": 0.8,
+    "gloria": 1.4,
+    "machine_pistol": 0.7,
+    "pistol": 1
   },
   "weapon_wound": {
     "plasma_rifle": "stagger"

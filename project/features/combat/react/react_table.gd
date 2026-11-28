@@ -7,6 +7,7 @@ extends RefCounted
 const TABLE: String = "res://data/tables/human_reactions.json"
 const SCHEMA: String = "gtai.human_reactions/1"
 
+var _weight: Dictionary[StringName, float] = {}
 var _len: Dictionary[StringName, float] = {}
 var _travel: Dictionary[StringName, float] = {}
 ## snap_m (n7-ranged): how far the hit throws the body along the blow on its first frames.
@@ -39,6 +40,9 @@ static func shipped(path: String = TABLE) -> ReactTable:
 	var w: Dictionary = t.object(t.raw, "weapon_wound") if t.raw.has("weapon_wound") else {}
 	for k: Variant in w:
 		rt._weapon[StringName(str(k))] = StringName(str(w[k]))
+	var weights: Dictionary = t.object(t.raw, "weapon_k") if t.raw.has("weapon_k") else {}
+	for k: String in weights:
+		rt._weight[StringName(k)] = t.num(weights, k)
 	var g: Dictionary = t.object(t.raw, "ghost_wound") if t.raw.has("ghost_wound") else {}
 	if HitFeel.feel_flag() == "off":
 		g = {}
@@ -60,6 +64,10 @@ func length(kind: StringName) -> float:
 
 func travel(kind: StringName) -> float:
 	return _travel.get(kind, 0.0)
+
+
+func weapon_k(weapon: StringName) -> float:
+	return _weight.get(weapon, 0.0)
 
 
 ## The hit snap of `kind` (m; 0 when the family has none or `--react-snap=off`).

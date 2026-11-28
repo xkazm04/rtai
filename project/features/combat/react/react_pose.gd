@@ -8,6 +8,7 @@ extends RefCounted
 ## The hit snap's attack and release (s): on the hit frame (2 ticks), gone in a third of a second.
 const SNAP_IN_S: float = 0.034
 const SNAP_OUT_S: float = 0.3
+const FLINCH_RELEASE_S: float = 10.0 * SimClock.TICK_DT
 
 
 static func pre(r: HumanReact, rig: CutRig) -> void:
@@ -17,7 +18,11 @@ static func pre(r: HumanReact, rig: CutRig) -> void:
 		return
 	match r.kind:
 		&"flinch":
-			_flinch(r, rig, snap(k, 0.15), 1.0)
+			if r.hold_s > 0.0:
+				_gun_knock(r, rig)
+			else:
+				_flinch(r, rig, snap(k, 0.15), 1.0)
+			return
 		&"cover":
 			_flinch(r, rig, snap(k, 0.15), 0.5)
 			r.scl = Vector2.ONE * lerpf(1.0, 0.78, snap(k, 0.1))
@@ -52,6 +57,21 @@ static func _flinch(r: HumanReact, rig: CutRig, e: float, amt: float) -> void:
 	rig.c_hands_up = maxf(rig.c_hands_up, 0.75 * e * amt)
 	r.head_rot = r.side * 0.55 * e * amt
 	r.head_off = r.dir * 40.0 * e * amt
+
+
+## Keep the boot on the shot line as the fighter turns. Travel and snap share the hold,
+## so the short snap cannot pull the boot back while the hit drawing is still on screen.
+static func _gun_knock(r: HumanReact, rig: CutRig) -> void:
+	var e: float = smoothstep(0.0, 2.0 * SimClock.TICK_DT, r.t)
+	e *= 1.0 - smoothstep(r.hold_s, r.hold_s + FLINCH_RELEASE_S, r.t)
+	r.dir = r.shot_dir.rotated(-rig.facing)
+	_flinch(r, rig, e, 1.0)
+	var moved: float = (rig.position - r.hit_position).dot(r.shot_dir) / rig.scale.x
+	r.off = r.dir * maxf(0.0, (r.travel + r.snap_px) * e - moved)
+	r.head_off += r.dir * r.snap_px * 0.5 * e
+	if r.progress() < 0.7:
+		rig.aiming = false
+		rig.gun_out = false
 
 
 ## Startled by a bang: a glance back at it, then crouches (drawn smaller from above), both

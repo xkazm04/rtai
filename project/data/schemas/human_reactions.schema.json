@@ -452,6 +452,13 @@
       ],
       "type": "object"
     },
+    "weapon_k": {
+      "additionalProperties": {
+        "exclusiveMinimum": 0,
+        "type": "number"
+      },
+      "type": "object"
+    },
     "weapon_wound": {
       "additionalProperties": {
         "enum": [
