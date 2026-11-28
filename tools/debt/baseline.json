@@ -290,7 +290,7 @@
         "project/dev/cast": 4195,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/fight_n33": 2396,
+        "project/dev/fight_n33": 2393,
         "project/dev/foes_n31": 1234,
         "project/dev/foes_n32": 217,
         "project/dev/frames": 1087,
@@ -329,7 +329,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 50214
+      "total": 50211
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -715,7 +715,7 @@
         "project/features/fx/combat_blood.gd": 297,
         "project/features/fx/corpse_stains.gd": 245,
         "project/features/fx/noir/blood_fx.gd": 269,
-        "project/features/player/melee_smear_view.gd": 237,
+        "project/features/player/melee_smear_view.gd": 227,
         "project/features/player/player_melee.gd": 209,
         "project/features/player/rivet_held_view.gd": 282,
         "project/features/quest/quest_objective.gd": 206,
