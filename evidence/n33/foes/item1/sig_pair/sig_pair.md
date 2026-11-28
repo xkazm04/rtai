@@ -189,3 +189,47 @@ Wave 4 spawns at tick 3,889 in the ordinary run, with four SWAT among 12 foes (4
 Frames 172, 185, 200 and 210 on the right side (2.87, 3.08, 3.33 and 3.50 s) are in [take4_frames.jpg](take4_frames.jpg). Across all four a single rifleman is out front on the left, near the barrels where Rivet (rolling ball) sits, in a run stride with his rifle up and moving left between frames; the clump to the right keeps a SWAT standing and firing, with a muzzle flash in each of frames 172, 185 and 200 and rounds in flight toward Rivet. The unit ids are not drawn, and 46/47 stand in a clump of four SWAT, so which figure is 47 is inferred from the window, not read off the frame.
 
 What a player sees: on the right a rifleman breaks away from the clump toward Rivet while the others keep shooting; on the left (frames of the same ticks) the squad is a single clump around the same corpse with no one out front, though the two arms had already drifted apart, so this is not a clean A/B of the same moment. This is a fair view of the pair behaviour, not a decisive one.
+
+## Round 4
+
+The 75° trial missed the adoption bars. The shipped SWAT row keeps `signature.flank_deg = 0`. [Cause and every original leg](round4_cause.md) · [Trial tracks and results](on4/runs/) · [Trial legs](on4/legs.json)
+
+| Measure | Six-signature default | 75° trial | Bar | Result |
+| --- | ---: | ---: | --- | --- |
+| Flank, share of living SWAT ticks | 10.21% | 1.43% | ≥20% | MISS |
+| Median mover leg | 0.750 s | 0.250 s | ≥1.2 s | MISS |
+| Median bearing gained around Rivet at launch | 7.3° | 9.3° | ≥45° | MISS |
+| SWAT damage per living minute | 7.970 HP | 10.091 HP (+26.61%) | 5.978–9.963 HP | MISS |
+| Mean bot damage in waves 1–4 | 67.46 HP | 60.90 HP | ≤71.18 HP | PASS |
+
+In the trial tracks the holder stops while its partner cuts across the street, but across ten runs this starts only 14 times, down from 89. On seed 2, wave 4, mover 44 covers 2.54 m in 0.47 s and gains 25.2° while paired with holder 43 (launch tick 3196).
+
+The switch rotates the mover’s bearing about Rivet by the row angle and requires at least that separation from the holder. It tries the 12 m preferred radius, then 8.5 m and 5 m, testing both sides against the street bounds, the mover’s path and its sight line back to Rivet. If neither side is clear, ordinary squad movement resumes. A zero or absent field selects the original street-offset goal and corner. The opening shot and handoff conditions are shared by both modes.
+
+Average profile, seeds 1–10, greedy picks, wheel controls, ten-wave cap. The baseline reuses seeds 1–10 of [flip/on6](../flip/on6/runs/). Revisions `7b9285e7f`, `9706a7b11` and the cause-run HEAD `208e3ab20` have the same project tree (`92eac236d`), and all ten cause-run result files matched the reused files byte for byte. The trial runs at `988f578f0` used the same flags with tracks enabled. All ten observer gameplay results matched the ordinary trial results byte for byte. Flank totals were 5,108/50,017 and 672/46,836 ticks. The leg medians include every mover launch, including interrupted legs.
+
+Trial minus baseline early damage averaged **-6.56 HP**, paired sample SD **26.09 HP**. The trial mean was 10.28 HP below the bar, outside the 5 HP extension band.
+
+| Seed | Default HP | Trial HP | Paired difference (HP) | Trial legs |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 27.48 | 31.11 | +3.62 | 1 |
+| 2 | 66.71 | 36.36 | -30.35 | 1 |
+| 3 | 39.91 | 60.86 | +20.95 | 1 |
+| 4 | 57.65 | 60.75 | +3.10 | 1 |
+| 5 | 100.44 | 133.09 | +32.65 | 1 |
+| 6 | 85.83 | 38.40 | -47.43 | 5 |
+| 7 | 71.02 | 58.03 | -12.98 | 0 |
+| 8 | 59.40 | 54.54 | -4.86 | 1 |
+| 9 | 69.31 | 78.72 | +9.41 | 0 |
+| 10 | 96.88 | 57.14 | -39.74 | 3 |
+
+The seed-1 zero-field-value control produced the same 7,827 bytes as the six-signature baseline (SHA-256 `b51c2840e097599810186940f8e9954bee882a50f72dfe851ec45fd0acf23a68`). [Control result](zero4/average-1.result.json)
+
+The revision runner uses a private snapshot under `build/`. Add `--observe-legs` for the 60 Hz leg records or `--zero` for the old-value control. [Revision runner and leg calculation](measure_round4.mjs)
+
+```powershell
+$rev = '988f578f0b0701f8c24a25c19b881e51a4c7a171'
+$pair = 'evidence/n33/foes/item1/sig_pair'
+node "$pair/measure_round4.mjs" --rev=$rev --out=build/b44/repeat --waves=10 --seeds=10 --tracks-seeds=1-10
+node "$pair/measure_round4.mjs" --rev=$rev --observe-legs --out=build/b44/repeat-legs --waves=10 --seeds=10
+```
