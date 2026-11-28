@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { decodePng } from '../film/png.mjs';
-import { contactSheet, encodePng, pickWindows, positionAt, renderWindow, scoreAnswers } from './dot_clips.mjs';
+import { contactSheet, encodePng, isPartner, pickWindows, positionAt, renderWindow, scoreAnswers, widenStart } from './dot_clips.mjs';
 
 const samples = (fn, length = 40) => Array.from({ length }, (_, i) => [6 * i, ...fn(i)]);
 const actor = (uid, kind, extra = {}) => ({
@@ -113,4 +113,40 @@ test('scoring matches clip ids, counts missing answers in the denominator, and g
   assert.deepEqual(scoreAnswers(key, answers), {
     byKind: { cop: { named: 1, total: 2 }, drone: { named: 1, total: 2 } }, overall: { named: 2, total: 4 },
   });
+});
+
+test('partners off by default; on, only same-kind enemies within 12 m are filled and the rest stay rings', () => {
+  const foe = actor(1, 'cop', { s: samples(() => [0, 0, 'hold', 0]) });
+  const near = actor(2, 'cop', { s: samples(() => [3, 0, 'hold', 0]) });
+  const far = actor(3, 'cop', { s: samples(() => [0, 13, 'hold', 0]) });
+  const other = actor(4, 'drone', { s: samples(() => [-3, 0, 'hold', 0]) });
+  const recording = track(1, [foe, near, far, other]);
+  const plain = renderWindow(recording, foe, 0);
+  assert.ok(plain[0].equals(renderWindow(recording, foe, 0, { partners: false })[0]));
+  const marked = renderWindow(recording, foe, 0, { partners: true })[0];
+  // Camera sits on the midpoint of subject and Rivet (both at 0,0): world (x, y) -> (320 + 32x, 200 + 32y).
+  assert.deepEqual(rgb(marked, 640, 416, 200), [150, 170, 200]);
+  assert.deepEqual(rgb(plain[0], 640, 416, 200), ground);
+  assert.deepEqual(rgb(marked, 640, 224 - 11, 200), [144, 144, 144]);
+  assert.deepEqual(rgb(marked, 640, 320, 399), ground);
+  assert.equal(isPartner(foe, near, [0, 0], [11.9, 0], 0), true);
+  assert.equal(isPartner(foe, near, [0, 0], [12.1, 0], 0), false);
+  assert.equal(isPartner(foe, other, [0, 0], [1, 0], 0), false);
+  assert.equal(isPartner(foe, { ...near, death: 0 }, [0, 0], [1, 0], 0), false);
+});
+
+test('an 8 s window is centred on the 4 s one, falls back at the edges, and sheets 16 panels', () => {
+  const foe = actor(1, 'cop', { s: samples(() => [0, 0, 'hold', 0], 100) });
+  const recording = track(1, [foe]);
+  recording.rivet = samples(() => [0, 0], 100);
+  assert.equal(widenStart(recording, foe, 120, 480), 0);
+  assert.equal(widenStart(recording, foe, 200, 480), 80);
+  assert.equal(widenStart(recording, foe, 200, 240), 200);
+  assert.equal(widenStart(recording, foe, 40, 480), 40);
+  assert.equal(widenStart(recording, foe, 480, 480), 480);
+  assert.equal(widenStart(recording, { ...foe, death: 300 }, 100, 480), 100);
+  const frames = renderWindow(recording, foe, 0, { ticks: 480 });
+  assert.equal(frames.length, 80);
+  const sheet = decodePng(contactSheet(frames));
+  assert.deepEqual([sheet.width, sheet.height], [1292, 812]);
 });

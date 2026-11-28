@@ -10,6 +10,7 @@ const WIDTH = 640, HEIGHT = 400, PPM = 32;
 const HZ = 60, STEP = 6, TICKS = 240, FPS = HZ / STEP;
 const GROUND = 0x2a, PROP = 0x5a;
 const SUBJECT = [184, 192, 64], RING = [144, 144, 144], FLASH = [240, 160, 48];
+const PARTNER = [150, 170, 200], PARTNER_M = 12;
 
 function randomSource(seed) {
   return () => {
@@ -156,11 +157,25 @@ function background(props, project) {
   return frame;
 }
 
-/** Forty independent, tightly packed RGB24 buffers. +y on the street maps to +y on screen. */
-export function renderWindow(tracks, foe, t0) {
+/** Start tick of a longer window centred on the original one; falls back to t0 where the data would run out. */
+export function widenStart(tracks, foe, t0, ticks) {
+  const start = t0 - (ticks - TICKS) / 2;
+  const end = Math.min(foe.death ?? Infinity, foe.s.at(-1)[0] + tracks.step, tracks.rivet.at(-1)[0] + tracks.step);
+  const covered = start >= foe.spawn && start >= foe.s[0][0] && start >= tracks.rivet[0][0] && start + ticks <= end;
+  return ticks <= TICKS || covered ? Math.max(0, start) : t0;
+}
+
+/** A same-kind enemy alive and within PARTNER_M metres of the subject at this tick. */
+export function isPartner(foe, other, subject, otherPos, tick) {
+  return other.kind === foe.kind && tick >= other.spawn && tick < (other.death ?? Infinity) &&
+    Math.hypot(otherPos[0] - subject[0], otherPos[1] - subject[1]) <= PARTNER_M;
+}
+
+/** One independent, tightly packed RGB24 buffer per step. +y on the street maps to +y on screen. */
+export function renderWindow(tracks, foe, t0, { ticks = TICKS, partners = false } = {}) {
   const steps = [];
   let cx = 0, cy = 0;
-  for (let tick = t0; tick < t0 + TICKS; tick += STEP) {
+  for (let tick = t0; tick < t0 + ticks; tick += STEP) {
     const subject = positionAt(foe.s, tick), rivet = positionAt(tracks.rivet, tick);
     if (!subject || !rivet) throw new Error(`recording does not cover tick ${tick}`);
     steps.push({ tick, subject, rivet });
@@ -184,7 +199,9 @@ export function renderWindow(tracks, foe, t0) {
     for (const other of tracks.foes) {
       if (other.uid === foe.uid || tick < other.spawn || tick >= (other.death ?? Infinity)) continue;
       const pos = positionAt(other.s, tick);
-      if (pos) circle(frame, project(pos), 0.35 * PPM, RING, 0.35 * PPM - 2);
+      if (!pos) continue;
+      if (partners && isPartner(foe, other, subject, pos, tick)) circle(frame, project(pos), 0.3 * PPM, PARTNER);
+      else circle(frame, project(pos), 0.35 * PPM, RING, 0.35 * PPM - 2);
     }
     circle(frame, project(rivet), 0.6 * PPM, [24, 24, 24]);
     circle(frame, project(rivet), 0.6 * PPM - 1, [255, 255, 255]);
@@ -223,11 +240,12 @@ export function encodePng(width, height, rgb) {
 }
 
 export function contactSheet(frames) {
-  const w = WIDTH / 2, h = HEIGHT / 2, gap = 4;
-  const width = w * 4 + gap * 3, height = h * 2 + gap;
+  // 8 panels in 2 rows for a 4 s clip; 16 in a 4x4 grid once the clip is 8 s or longer (still 0.5 s apart).
+  const w = WIDTH / 2, h = HEIGHT / 2, gap = 4, panels = frames.length >= FPS * 8 ? 16 : 8;
+  const width = w * 4 + gap * 3, height = h * (panels / 4) + gap * (panels / 4 - 1);
   const sheet = Buffer.alloc(width * height * 3);
-  for (let panel = 0; panel < 8; panel++) {
-    const src = frames[panel * FPS / 2];
+  for (let panel = 0; panel < panels; panel++) {
+    const src = frames[Math.floor(panel * frames.length / panels)];
     const left = panel % 4 * (w + gap), top = Math.floor(panel / 4) * (h + gap);
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
@@ -276,14 +294,15 @@ function findFfmpeg() {
   return spawnSync('ffmpeg', ['-version'], { windowsHide: true }).status === 0 ? 'ffmpeg' : null;
 }
 
-function writeClips(windows, out, kinds) {
+function writeClips(windows, out, kinds, { ticks = TICKS, partners = false } = {}) {
   mkdirSync(out, { recursive: true });
   const key = [], lines = ['# Enemy blind test', '', `Candidate kinds: ${kinds.join(', ')}`, ''];
   const ffmpeg = findFfmpeg();
   if (!ffmpeg) console.error('ffmpeg missing; writing PNG sheets only.');
   for (const [i, { tracks, foe, t0 }] of windows.entries()) {
     const clip = `clip_${String(i + 1).padStart(2, '0')}`;
-    const frames = renderWindow(tracks, foe, t0);
+    const start = widenStart(tracks, foe, t0, ticks);
+    const frames = renderWindow(tracks, foe, start, { ticks, partners });
     const links = [`[contact sheet](${clip}.png)`];
     if (ffmpeg) {
       const result = spawnSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'rawvideo',
@@ -294,7 +313,7 @@ function writeClips(windows, out, kinds) {
     }
     writeFileSync(join(out, `${clip}.png`), contactSheet(frames));
     lines.push(`- ${clip} · ${links.join(' · ')} · Answer: __________`);
-    key.push({ clip, kind: foe.kind, seed: tracks.seed, uid: foe.uid, t0 });
+    key.push({ clip, kind: foe.kind, seed: tracks.seed, uid: foe.uid, t0, ...(start === t0 ? {} : { start }) });
   }
   writeFileSync(join(out, 'key.json'), JSON.stringify(key, null, 2) + '\n');
   writeFileSync(join(out, 'judge_sheet.md'), lines.join('\n') + '\n');
@@ -302,9 +321,9 @@ function writeClips(windows, out, kinds) {
 }
 
 function main() {
-  const options = Object.fromEntries(['tracks', 'out', 'per-kind', 'seed', 'kinds', 'score', 'key']
+  const options = Object.fromEntries(['tracks', 'out', 'per-kind', 'seed', 'kinds', 'score', 'key', 'seconds', 'shuffle-seed']
     .map(name => [name, { type: 'string' }]));
-  const { values } = parseArgs({ options });
+  const { values } = parseArgs({ options: { ...options, partners: { type: 'boolean' } } });
   if (values.score || values.key) {
     if (!values.score || !values.key) throw new Error('supply both --score=<answers.json> and --key=<key.json>');
     const { byKind, overall } = scoreAnswers(readJson(values.key), readJson(values.score));
@@ -319,7 +338,12 @@ function main() {
   }
   const tracks = readTracks(values.tracks);
   const kinds = [...new Set(tracks.flatMap(track => track.foes.map(foe => foe.kind)))].sort();
-  writeClips(pickWindows(tracks, { perKind, seed, kinds: values.kinds?.split(',') }), values.out, kinds);
+  // Picks always use the 4 s eligibility, so a longer --seconds clip keeps the original subjects.
+  const seconds = Number(values.seconds ?? 4), shuffleSeed = values['shuffle-seed'];
+  if (!(seconds >= 4) || seconds * HZ % STEP) throw new Error('--seconds must be a number of at least 4');
+  const windows = pickWindows(tracks, { perKind, seed, kinds: values.kinds?.split(',') });
+  if (shuffleSeed !== undefined) shuffle(windows, randomSource(Number(shuffleSeed)));
+  writeClips(windows, values.out, kinds, { ticks: seconds * HZ, partners: values.partners ?? false });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
