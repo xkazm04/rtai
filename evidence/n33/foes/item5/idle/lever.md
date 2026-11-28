@@ -21,6 +21,8 @@ Novice morale-retreat idle fell from 23,416 to 3,269 foe-ticks (-86.0%). The tri
 
 The novice trial met all four bars. The average trial missed its idle target by 3.31 percentage points and met the HP, completion and firing-rate bars.
 
+The gauntlet keeps the shipped scale of **1**. The paired take shows the shorter retreat bringing one cop's next round forward by 117 ticks. [Seed 12 play take](take.md)
+
 **Player feel.** After the player breaks a squad’s morale, its surviving ranged foes start regrouping after half a second, leaving less time to advance before fire resumes.
 
 [Per-seed pairs and cause counts](trial-pairs.json)
