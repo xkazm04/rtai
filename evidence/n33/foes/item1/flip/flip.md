@@ -237,3 +237,9 @@ Contact sheet `play_take_frames.jpg`: 6 side-by-side frames at t=0,5,10,15,20,25
 Seen: both halves show the same mixed squad (blue SWAT/riot figures, tan contractors) fighting around Rivet in the road, the base half with the tonnage ghost (cyan) at t=0 and an upgrade picker ("Wave 7 cleared") at t=15 while the right half is still fighting, i.e. the flipped wave runs longer; the right half has more bodies/blood spread along the road by t=10-15 and the ghost reappears at t=20.
 
 NOT seen: at 6 stills 5 s apart and this scale I could not identify any single signature (thug charge line, riot shield line, SWAT side runner, gunner aim line, contractor crossing) with a time. Needs the video watched or a 64 px/m still. Step 4 (64 px/m still, frames.json row first) was not done.
+
+## Rail with rocket damage k
+
+Weapon scope. `EnemyRoster.shipped` reads `enemies.json` and binds the rocket row to the trooper. `FoeRocketFlight.launch` uses `FoeAttacks.equip_round` for shot damage, and `RivetBlast.burst` reads the row's splash damage through `EnemyRounds` and applies distance falloff.
+
+Spawn scope. The gauntlet draws the tier-2 trooper from wave 3, and explicit developer encounters can request it. Quest 1's collect-call stage spawns ordinary guards. The prologue groups in `prologue_stage.json` and the city arena's inherited squad mixes in `arena.json` contain no rocket troopers. The native city sim has no reference to the trooper or this table.
