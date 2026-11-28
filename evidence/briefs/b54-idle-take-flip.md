@@ -56,6 +56,15 @@ retreating: a new behaviour with no tell tonight). Commit.
 
 If a bar missed: no flip. Write the miss in `lever.md` and stop after A.
 
+## C. Cause of the "extended cooldown" (read-only, after A; no product change)
+
+`cause.md` puts 15.2 % of ranged idle in "extended cooldown": a positive recovery counter after the weapon's full
+burst, cooldown and a six-tick allowance have elapsed (patrol cop 17.5 %, SWAT 17.9 %, contractor 20.2 %). Find in the
+code what sets that counter and why it outlasts the weapon (a second timer added on top, a reset on a move or a sight
+change, a per-kind recover value, the gait's settle). Name file:line for each writer, give the typical extra ticks per
+kind from `cause-average.json` or one probe run, and say in one sentence whether it is a fault or a rule. Write
+`evidence/n33/foes/item5/idle/recovery_cause.md` and commit it. No fix tonight.
+
 ## Owned files
 
 `project/data/tables/enemies.json` + schema, `project/features/combat/ai/**`, `project/features/combat/squad/**` (not
@@ -70,4 +79,4 @@ native, `REPORT.md`, `JOURNAL.md`. Any other path: stop and report a NEED.
 ## End
 
 Report: commits; the trial table against the bars; the take's seed/wave/ticks and what the frames show; flipped or
-not, and why; digests re-pinned; what a player would feel. END.
+not, and why; digests re-pinned; the recovery cause (part C); what a player would feel. END.
