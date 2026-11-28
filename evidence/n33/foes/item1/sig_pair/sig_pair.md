@@ -237,3 +237,7 @@ $pair = 'evidence/n33/foes/item1/sig_pair'
 node "$pair/measure_round4.mjs" --rev=$rev --out=build/b44/repeat --waves=10 --seeds=10 --tracks-seeds=1-10
 node "$pair/measure_round4.mjs" --rev=$rev --observe-legs --out=build/b44/repeat-legs --waves=10 --seeds=10
 ```
+
+### Round 4 mutation check
+
+At the restored-default commit `59d4d0b11`, the changed lines (14, 50-54, 143-144 and 168-195) offered 38 faults. The two signature suites killed **9/(9+6), or 60.0%**, in the deterministic 15-fault sample. All 15 produced a verdict, with zero timeouts and zero invalid mutants. The run used `--scratch --max=15 --tests=test_foe_sig_pair,test_foe_sig` and verified the requested revision against the report. [Per-fault results](round4_mutation.json)

@@ -1,0 +1,188 @@
+{
+  "baseline_ms": 166986,
+  "counts": {
+    "invalid": 0,
+    "killed": 9,
+    "survived": 6,
+    "timeout": 0
+  },
+  "file": "features/combat/squad/foe_sig_pair.gd",
+  "first_import_ms": null,
+  "head": "59d4d0b11d15575ba5e21b15f0259859d9124847",
+  "max": 15,
+  "mutants": [
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 24,
+      "id": 19,
+      "line": 51,
+      "ms": 30140,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "1.0",
+      "before": "0.0",
+      "col": 27,
+      "id": 20,
+      "line": 51,
+      "ms": 22098,
+      "op": "literal",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "+",
+      "before": "-",
+      "col": 25,
+      "id": 23,
+      "line": 52,
+      "ms": 21450,
+      "op": "arith",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "<=",
+      "before": "<",
+      "col": 44,
+      "id": 25,
+      "line": 52,
+      "ms": 21552,
+      "op": "boundary",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "or",
+      "before": "and",
+      "col": 3,
+      "id": 27,
+      "line": 53,
+      "ms": 25841,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": ">=",
+      "before": ">",
+      "col": 31,
+      "id": 98,
+      "line": 143,
+      "ms": 25211,
+      "op": "boundary",
+      "verdict": "killed",
+      "via": "5 failing test(s)"
+    },
+    {
+      "after": "1.0",
+      "before": "0.0",
+      "col": 13,
+      "id": 144,
+      "line": 175,
+      "ms": 38192,
+      "op": "literal",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 37,
+      "id": 147,
+      "line": 177,
+      "ms": 26034,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "+",
+      "before": "-",
+      "col": 47,
+      "id": 149,
+      "line": 177,
+      "ms": 21859,
+      "op": "arith",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "-",
+      "before": "+",
+      "col": 36,
+      "id": 152,
+      "line": 182,
+      "ms": 23083,
+      "op": "arith",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "1.5",
+      "before": "0.5",
+      "col": 46,
+      "id": 154,
+      "line": 182,
+      "ms": 23048,
+      "op": "literal",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": ">=",
+      "before": "<",
+      "col": 22,
+      "id": 156,
+      "line": 186,
+      "ms": 23872,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": "<=",
+      "before": "<",
+      "col": 22,
+      "id": 157,
+      "line": 186,
+      "ms": 20966,
+      "op": "boundary",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 11,
+      "id": 163,
+      "line": 191,
+      "ms": 23332,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": "and",
+      "before": "or",
+      "col": 19,
+      "id": 164,
+      "line": 191,
+      "ms": 25439,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "4 failing test(s)"
+    }
+  ],
+  "mutants_total": 38,
+  "schema": "gtai.mutate/1",
+  "score": 0.6,
+  "tests": [
+    "test_foe_sig_pair",
+    "test_foe_sig"
+  ],
+  "total_ms": 547648
+}
