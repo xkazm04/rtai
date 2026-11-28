@@ -240,6 +240,17 @@ NOT seen: at 6 stills 5 s apart and this scale I could not identify any single s
 
 ## Rail with rocket damage k
 
-Weapon scope. `EnemyRoster.shipped` reads `enemies.json` and binds the rocket row to the trooper. `FoeRocketFlight.launch` uses `FoeAttacks.equip_round` for shot damage, and `RivetBlast.burst` reads the row's splash damage through `EnemyRounds` and applies distance falloff.
+Weapon scope. `EnemyRoster.shipped` reads `enemies.json` and binds the rocket row to the trooper. `FoeRocketFlight.launch` uses `FoeAttacks.equip_round` for shot damage, the standalone `EnemyPit` reads the archetype weapon's damage for its shots, and `RivetBlast.burst` reads the row's splash damage through `EnemyRounds` and applies distance falloff.
 
-Spawn scope. The gauntlet draws the tier-2 trooper from wave 3, and explicit developer encounters can request it. Quest 1's collect-call stage spawns ordinary guards. The prologue groups in `prologue_stage.json` and the city arena's inherited squad mixes in `arena.json` contain no rocket troopers. The native city sim has no reference to the trooper or this table.
+Spawn scope. The gauntlet draws the tier-2 trooper from wave 3, and explicit developer encounters can request it. Quest 1's collect-call stage spawns ordinary guards and scripted bosses. The prologue groups in `prologue_stage.json` and the city arena's inherited squad mixes in `arena.json` contain no rocket troopers. The native city sim has no reference to the trooper or this table.
+
+The average bot played seeds 1-20 with greedy picks, wheel controls and the shipped signatures. Each observation sums damage taken in waves 1-4 or through death. Paired differences subtract the same seed's unrounded Round 3 base, and both SD columns use the sample denominator. The two limits are a mean of at most 71.18 HP and a rocket hit share from 31.97% to 37.97%. [Round 3 per-seed base](round3/rail.csv)
+
+| k (direct / splash) | Mean HP | SD | Paired change vs base | Paired SD | Launches | Hits | Rocket HP | Hit share | Verdict |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 1.00 (32 / 20), Round 3 default | 75.50 | 32.63 | +13.61 | 36.79 | 183 | 64 | 516.75 | 34.97% | MISS on HP |
+| 0.75 (24 / 15) | 72.62 | 31.91 | +10.72 | 37.57 | 211 | 81 | 460.94 | 38.39% | MISS on both |
+
+At `89c482dcb`, k=0.75 missed the damage limit by 1.44 HP and the upper hit-share limit by 0.42 percentage points. All 20 ordinary runs completed on their first attempt. The launch observer reproduced every result and kind tally byte for byte. Its per-seed hit counts matched the gauntlet's wave counters. The trooper's share of HP comes from the per-kind tally, with 0.00 HP unattributed across these seeds. [Per-seed pairs and rocket counts](rail_rocket_k0.75/rail.csv) / [Run results and launch traces](rail_rocket_k0.75/runs/)
+
+Each rail uses a commit snapshot exported with a private Git index under this lane's `build/`. The ordinary pass runs `tools/gauntlet/kinds.mjs --seeds=20 --waves=4` in the snapshot. A second pass installs the Round 3 launch observer in that copy, so a trooper that dies during its firing tick still counts. [Round 3 observer](round3/rocket_trace.gd.inc) / [Snapshot and observer method](round3/measure.mjs)
