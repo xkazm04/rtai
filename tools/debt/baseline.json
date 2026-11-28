@@ -266,7 +266,8 @@
         "2026-11-27: cast_sn_film for n33 foes (dev_loc 48612 -> 48631)",
         "2026-11-27: cast_sn_film for n33 foes (dev_loc 48631 -> 48632)",
         "2026-11-27: n33 foes dodge pilot (dev_loc 48632 -> 48686)",
-        "2026-11-27: n33 foes dodge log (dev_loc 48686 -> 48733)"
+        "2026-11-27: n33 foes dodge log (dev_loc 48686 -> 48733)",
+        "2026-11-28: n33 foes b11c card shadow env (dev_loc 48727 -> 48733)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -275,7 +276,7 @@
         "project/dev/bench": 2269,
         "project/dev/bosses": 55,
         "project/dev/bots": 692,
-        "project/dev/cast": 4217,
+        "project/dev/cast": 4223,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
         "project/dev/foes_n31": 1241,
@@ -317,7 +318,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 48727
+      "total": 48733
     },
     "direct_cmdline_reads": {
       "accepted": [

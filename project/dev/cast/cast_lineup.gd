@@ -1,7 +1,6 @@
 extends Node
 ## Native-scale portraits from the wave spawner and the two prologue-only officers.
 ## GTAI_CAST_OUT is an absolute directory. GTAI_CAST_PITCH is 55 or 70, GTAI_CAST_PPM 32 or 64.
-
 const MARK: Vector2 = Vector2(12, -100)
 const PARK: Vector2 = Vector2(100, 40)
 const FACE: Array[Vector2] = [Vector2(1, 1), Vector2.UP]
@@ -150,6 +149,7 @@ func _portrait(subject: Fighter, id: String) -> bool:
 		for t: int in 32:
 			_clock.complete_tick()
 			await get_tree().process_frame
+		_card_shadows()
 		await RenderingServer.frame_post_draw
 		var zoom: float = get_viewport().get_canvas_transform().x.length()
 		if not is_equal_approx(zoom * SimConst.PX_PER_M, _ppm):
@@ -170,6 +170,12 @@ func _portrait(subject: Fighter, id: String) -> bool:
 				await CastStride.new().measure(subject, child as ArenaRigs, _clock, id)
 	subject.pos = PARK
 	return true
+
+
+func _card_shadows() -> void:
+	var keep: float = float(OS.get_environment("GTAI_CAST_CARD_SHADOW") != "0")
+	for s: Node in _scene.find_children("*", "CardContactShadow", true, false):
+		(s as CardContactShadow).modulate.a = keep
 
 
 func _view_of(foe: Fighter) -> String:
