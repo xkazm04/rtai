@@ -2,6 +2,10 @@ extends GutTest
 ## Robot gunner A: the card replaces his robot rig's drawing only; sim state is only read.
 
 
+func after_each() -> void:
+	MachineJolt.forced = -1
+
+
 func test_gunner_card_walks_the_eight_at_both_pitches() -> void:
 	CastMulroneyPreview.enable(FoeGunnerCardView.ID)
 	var cards: CastCards = CastCards.shipped()
@@ -18,6 +22,7 @@ func test_gunner_card_walks_the_eight_at_both_pitches() -> void:
 
 
 func test_gunner_card_draws_walk_hit_fall_and_leaves_other_robots_alone() -> void:
+	MachineJolt.forced = 0
 	var previous: ViewMode = ViewMode.shared()
 	CastMulroneyPreview.enable(FoeGunnerCardView.ID)
 	ViewMode.select("combo")

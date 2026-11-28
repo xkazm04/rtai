@@ -1,6 +1,10 @@
 extends GutTest
 
 
+func after_each() -> void:
+	MachineJolt.forced = -1
+
+
 func test_door_overlay_requires_both_robot_ownership_and_an_active_card() -> void:
 	var previous: ViewMode = ViewMode.shared()
 	ViewMode.select("combo")
@@ -17,6 +21,7 @@ func test_door_overlay_requires_both_robot_ownership_and_an_active_card() -> voi
 
 
 func test_robot_card_uses_ground_position_damage_ticks_and_the_render_switch() -> void:
+	MachineJolt.forced = 0
 	var previous: ViewMode = ViewMode.shared()
 	ViewMode.select("combo")
 	var host: ArenaRobotRigs = add_child_autofree(ArenaRobotRigs.new())

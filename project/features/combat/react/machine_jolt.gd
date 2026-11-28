@@ -2,7 +2,7 @@ class_name MachineJolt
 extends RefCounted
 ## n33 03u-a: a robot's whole-sprite card keeps its own drawing through a hit and flinches as a
 ## body instead: a tilt away from the blow and a push along it, rising in RISE_TICKS and easing
-## back to nothing by TICKS. View only (no sim state). Off (the default) = the hit-cell drawing.
+## back to nothing by TICKS. View only and on by default. --machine-jolt=off uses the hit cell.
 const FLAG: String = "--machine-jolt"
 const TICKS: int = 14
 const RISE_TICKS: int = 2
@@ -23,7 +23,7 @@ static var _weapons: WeaponTable
 static func on() -> bool:
 	if forced >= 0:
 		return forced == 1
-	return LaunchArgs.has(FLAG)
+	return LaunchArgs.value(FLAG) != "off"
 
 
 static func class_of(hp_lost: float, weapon: StringName = &"") -> StringName:

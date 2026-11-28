@@ -32,6 +32,17 @@ func _pose() -> CastCardPose:
 	return pose
 
 
+func test_jolt_is_on_by_default_and_can_be_disabled() -> void:
+	var saved: PackedStringArray = ReplayFlags._cli(true)
+	LaunchArgs.parse([])
+	assert_true(MachineJolt.on())
+	LaunchArgs.parse(["--machine-jolt"])
+	assert_true(MachineJolt.on())
+	LaunchArgs.parse(["--machine-jolt=off"])
+	assert_false(MachineJolt.on())
+	LaunchArgs.parse(saved)
+
+
 func test_peak_is_the_class_tilt_and_push() -> void:
 	var peak: int = MachineJolt.RISE_TICKS - 1
 	assert_eq(MachineJolt.envelope(peak), 1.0)

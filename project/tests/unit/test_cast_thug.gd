@@ -3,6 +3,7 @@ extends GutTest
 
 
 func after_each() -> void:
+	MachineJolt.forced = -1
 	CastCards._library = null
 
 
@@ -69,6 +70,7 @@ func test_thug_walk_is_selectable_by_one_value() -> void:
 
 
 func test_thug_card_shows_hides_his_rig_and_draws_walk_hit_fall() -> void:
+	MachineJolt.forced = 0
 	var previous: ViewMode = ViewMode.shared()
 	CastMulroneyPreview.enable(FoeThugCardView.ID)
 	ViewMode.select("combo")

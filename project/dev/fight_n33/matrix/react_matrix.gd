@@ -1,5 +1,5 @@
 extends Node
-## Each pair of strips uses fresh streets so effects and simulation state cannot cross takes.
+## Each strip uses a fresh street. Pass --game-flags=--machine-jolt=off for the before sheet.
 
 const KNOWN_FLAGS: PackedStringArray = ["--weapon", "--kinds", "--out", "--ppm", "--machine-jolt"]
 const NEEDS_WINDOW: bool = true
