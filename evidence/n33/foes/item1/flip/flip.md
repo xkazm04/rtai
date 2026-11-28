@@ -227,3 +227,13 @@ With SWAT disabled, 57 of 192 rockets hit (29.69%) for 395.02 HP, or 6.93 HP per
 For a player, the longer fights leave time for a surviving pack to kneel and fire again while Rivet is still trying to reach it with the claw.
 
 Mutation score is N/A. The investigation changed evidence instrumentation only. There was no gameplay fix or new GUT regression to mutate.
+
+## Owner take
+
+Seed 3, wave 7, average bot, wheel, `--pick-view`, 32 px/m, 30 s. Spawn: robot_thug 3, riot_cop 1, swat 3, robot_gunner 1, contractor 3 (all five flipped kinds; same counts at base). Both arms live (run hp end base 97, flipped 99). Wave 7 starts at tick 6947 (left, e4927ff3c) and 6361 (right, a449da904). Files in gtai-masters/n33/foes: `flip_play_wave7_{left,right,side}.mp4`, each 1920x1080, 60 fps, 30.000 s. Run from a clean worktree at a449da904 (the live tree's play_take.gd needed DodgePilot, absent from the left rev).
+
+Contact sheet `play_take_frames.jpg`: 6 side-by-side frames at t=0,5,10,15,20,25 s (left base, right flipped).
+
+Seen: both halves show the same mixed squad (blue SWAT/riot figures, tan contractors) fighting around Rivet in the road, the base half with the tonnage ghost (cyan) at t=0 and an upgrade picker ("Wave 7 cleared") at t=15 while the right half is still fighting, i.e. the flipped wave runs longer; the right half has more bodies/blood spread along the road by t=10-15 and the ghost reappears at t=20.
+
+NOT seen: at 6 stills 5 s apart and this scale I could not identify any single signature (thug charge line, riot shield line, SWAT side runner, gunner aim line, contractor crossing) with a time. Needs the video watched or a 64 px/m still. Step 4 (64 px/m still, frames.json row first) was not done.

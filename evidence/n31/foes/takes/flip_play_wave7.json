@@ -1,0 +1,326 @@
+{
+  "schema": "gtai.foes-play-takes/1",
+  "args": {
+    "seed": 3,
+    "wave": 7,
+    "seconds": 30,
+    "profile": "average",
+    "ppm": 32,
+    "lead": 1,
+    "out": "C:/Users/kazda/kiro/gtai-masters/n33/foes",
+    "name": "flip_play_wave7",
+    "follow": "",
+    "stalk": false,
+    "dodge": false,
+    "left": {
+      "kind": "rev",
+      "value": "e4927ff3c"
+    },
+    "right": {
+      "kind": "rev",
+      "value": "HEAD"
+    }
+  },
+  "sides": [
+    {
+      "key": "left",
+      "rev": "e4927ff3cdab12744925e073416e83847d61bc0f",
+      "flags": [],
+      "label": "e4927ff3c",
+      "scout_spawn_tick": 6947,
+      "take": {
+        "first_tick": 6887,
+        "frames": 1800,
+        "mode": "take",
+        "per_s": [
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 13,
+            "fired": 0
+          },
+          {
+            "alive": 13,
+            "fired": 5
+          },
+          {
+            "alive": 12,
+            "fired": 1
+          },
+          {
+            "alive": 11,
+            "fired": 3
+          },
+          {
+            "alive": 10,
+            "fired": 3
+          },
+          {
+            "alive": 10,
+            "fired": 2
+          },
+          {
+            "alive": 9,
+            "fired": 5
+          },
+          {
+            "alive": 9,
+            "fired": 0
+          },
+          {
+            "alive": 9,
+            "fired": 4
+          },
+          {
+            "alive": 7,
+            "fired": 2
+          },
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 13,
+            "fired": 0
+          },
+          {
+            "alive": 13,
+            "fired": 1
+          },
+          {
+            "alive": 13,
+            "fired": 2
+          },
+          {
+            "alive": 13,
+            "fired": 1
+          },
+          {
+            "alive": 13,
+            "fired": 1
+          },
+          {
+            "alive": 12,
+            "fired": 1
+          },
+          {
+            "alive": 11,
+            "fired": 0
+          },
+          {
+            "alive": 4,
+            "fired": 0
+          },
+          {
+            "alive": 3,
+            "fired": 0
+          },
+          {
+            "alive": 2,
+            "fired": 1
+          },
+          {
+            "alive": 2,
+            "fired": 0
+          },
+          {
+            "alive": 1,
+            "fired": 0
+          },
+          {
+            "alive": 1,
+            "fired": 0
+          },
+          {
+            "alive": 1,
+            "fired": 0
+          },
+          {
+            "alive": 1,
+            "fired": 0
+          }
+        ],
+        "seed": 3,
+        "spawn_tick": 6947,
+        "wave": 7,
+        "wave_reached": 8
+      }
+    },
+    {
+      "key": "right",
+      "rev": "a449da904733e217100b76db77c51c2866f8fe45",
+      "flags": [],
+      "label": "HEAD",
+      "scout_spawn_tick": 6361,
+      "take": {
+        "first_tick": 6301,
+        "frames": 1800,
+        "mode": "take",
+        "per_s": [
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 13,
+            "fired": 0
+          },
+          {
+            "alive": 13,
+            "fired": 2
+          },
+          {
+            "alive": 11,
+            "fired": 1
+          },
+          {
+            "alive": 11,
+            "fired": 5
+          },
+          {
+            "alive": 11,
+            "fired": 1
+          },
+          {
+            "alive": 10,
+            "fired": 3
+          },
+          {
+            "alive": 8,
+            "fired": 1
+          },
+          {
+            "alive": 7,
+            "fired": 3
+          },
+          {
+            "alive": 7,
+            "fired": 2
+          },
+          {
+            "alive": 7,
+            "fired": 1
+          },
+          {
+            "alive": 1,
+            "fired": 0
+          },
+          {
+            "alive": 1,
+            "fired": 0
+          },
+          {
+            "alive": 1,
+            "fired": 0
+          },
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 13,
+            "fired": 0
+          },
+          {
+            "alive": 13,
+            "fired": 1
+          },
+          {
+            "alive": 11,
+            "fired": 2
+          },
+          {
+            "alive": 11,
+            "fired": 1
+          },
+          {
+            "alive": 9,
+            "fired": 3
+          },
+          {
+            "alive": 9,
+            "fired": 1
+          },
+          {
+            "alive": 9,
+            "fired": 1
+          },
+          {
+            "alive": 7,
+            "fired": 4
+          },
+          {
+            "alive": 7,
+            "fired": 0
+          },
+          {
+            "alive": 6,
+            "fired": 3
+          },
+          {
+            "alive": 6,
+            "fired": 0
+          }
+        ],
+        "seed": 3,
+        "spawn_tick": 6361,
+        "wave": 7,
+        "wave_reached": 8
+      }
+    }
+  ],
+  "ticks": "wave 7 starts at tick 6947 (e4927ff3c) and 6361 (HEAD), -586 ticks apart",
+  "probes": {
+    "flip_play_wave7_left.mp4": {
+      "width": 1920,
+      "height": 1080,
+      "avg_frame_rate": "60/1",
+      "duration": "30.000000",
+      "nb_frames": "1800"
+    },
+    "flip_play_wave7_right.mp4": {
+      "width": 1920,
+      "height": 1080,
+      "avg_frame_rate": "60/1",
+      "duration": "30.000000",
+      "nb_frames": "1800"
+    },
+    "flip_play_wave7_side.mp4": {
+      "width": 1920,
+      "height": 1080,
+      "avg_frame_rate": "60/1",
+      "duration": "30.000000",
+      "nb_frames": "1800"
+    }
+  }
+}
