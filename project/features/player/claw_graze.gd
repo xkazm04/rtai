@@ -5,7 +5,7 @@ extends RefCounted
 
 signal grazed(victim: Fighter, direction: Vector2)
 
-const DRAWN_REACH_M: float = 2.0
+const DRAWN_REACH_M: float = 2.25
 const SLOT: StringName = &"claw_graze"
 
 var _source: MeleeSweep

@@ -55,7 +55,7 @@ func _swing() -> void:
 
 func test_each_body_can_graze_once_per_swing_without_hp_loss_or_shove() -> void:
 	var a: Fighter = _body(Vector2(2.1, 0.0))
-	var b: Fighter = _body(Vector2(2.5, 0.0))  # Drawn reach includes the rim.
+	var b: Fighter = _body(Vector2(2.75, 0.0))  # Drawn reach includes the rim.
 	_swing()
 	assert_eq(victims, [a, b])
 	assert_eq(directions, [Vector2.RIGHT, Vector2.RIGHT])
@@ -67,14 +67,14 @@ func test_each_body_can_graze_once_per_swing_without_hp_loss_or_shove() -> void:
 	assert_eq(a.hp, a.max_hp)
 	assert_eq(b.hp, b.max_hp)
 	assert_eq(a.pos, Vector2(2.1, 0.0))
-	assert_eq(b.pos, Vector2(2.5, 0.0))
+	assert_eq(b.pos, Vector2(2.75, 0.0))
 	assert_eq(hands.landed, 0)
 	assert_eq(hands.whiffs, 2)
 
 
 func test_a_hit_body_never_grazes_and_ineligible_bodies_stay_quiet() -> void:
 	var hit: Fighter = _body(Vector2(1.89, 0.0))
-	var far: Fighter = _body(Vector2(2.51, 0.0))
+	var far: Fighter = _body(Vector2(2.76, 0.0))
 	var behind: Fighter = _body(Vector2(-2.2, 0.0))
 	var dead: Fighter = _body(Vector2(2.1, 0.0))
 	dead.hp = 0.0
