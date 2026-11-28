@@ -795,3 +795,9 @@ NEXT (session 18, report window, films and REPORT only):
 - No builder, no Astra, no Godot started this session. IMAGES 28/120.
 NEXT: (Director/merge) final gate PASS `build/gate/775504c6dd90/gate.json` on `775504c6d`; the gate snapshot `gtai-gate-775504c6dd90` in Temp is kept for a re-gate, clean it after the merge. Lane work after merge: REPORT Next steps 1-6 (first the foes NEED fight `react_link.gd:95`).
 - 10:11 SESSION 18 END.
+
+## Session 19 (10:06-10:10, STABILIZE, report window)
+- 10:06 Head `38e076a80` (REPORT final committed in session 18). astra.lock free, no builder, no override.cfg in project/. cites 12 paths, 11 ok, 1 pattern. Nothing to fix: code frozen since 08:35, final gate PASS `775504c6d` stands.
+- No builder, no Astra, no Godot started. IMAGES 28/120.
+NEXT: (Director/merge) as session 18 NEXT: merge on final gate `build/gate/775504c6dd90/gate.json`; then REPORT Next steps 1-6, first the foes NEED fight `react_link.gd:95`.
+- 10:08 SESSION 19 END.
