@@ -17,6 +17,9 @@ export const PROBE_DEPS = [
   'project/dev/foes_n33/swing_log.gd.uid',
   'project/dev/foes_n33/dodge_pilot.gd',
   'project/dev/foes_n33/dodge_pilot.gd.uid',
+  'project/dev/foes_n33/ring_ticks.gd',
+  'project/dev/foes_n33/ring_ticks.gd.uid',
+  'project/dev/foes_n33/ring_ticks.tscn',
 ];
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));

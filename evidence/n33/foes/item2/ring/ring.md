@@ -55,3 +55,31 @@ both while the war machine winds up its stomp; `ring_ingame_32_right_crop2x.png`
   dark rim visible at 32 px/m (video crf 28 may swallow a 1 px rim). One white-helmeted figure stands inside the ring,
   lower right of the machine; the war machine's body is in the upper part of the ring, so Rivet is not on the stomp point.
 - I did not identify Rivet by sprite; "white-helmeted figure" is what is on screen. No frames.json row added.
+
+## In-game still (b50)
+
+Same run as b47 (seed 1, profile average, wave 5, 32 px/m, `--follow=war_machine`; left `rev:e4927ff3c`, right `rev:52b52d84a`).
+Observer: `project/dev/foes_n33/ring_ticks.gd` (+ `.tscn`, copied into rev trees via `PROBE_DEPS`) steps the same headless run and
+writes `ring_ticks.json`. Wave 5 spawn tick matches the take summary on both sides (3682 left, 3161 right). The war machine (id 51)
+has 8 WINDUP windows per side inside 20 s of take: left 1 cannon (ticks 3835-3906, ring 5 m at Rivet) then 7 stomps (47 ticks each,
+last tick 4027, 4148, 4269, 4390, 4511, 4632, 4753, ring 3.5 m around the machine); right 1 cannon (3307-3378) then 6 full stomps
+(last tick 3508, 3629, 3750, 3871, 3992, 4113) and a 7th stomp cut short at 4216 (28 ticks, ring 2.5 m).
+
+**The b47 circle WAS the stomp ring.** The thin red circle with the machine's small walker body at its centre is the foot ring; the
+"straight red line" was a road marking or blood. A burst follows the ring on the same spot (stomp blast, then dust ring), which is
+how the frame was identified. Tick to frame: the naive `frame = tick - first_tick` is early by 19 (left) and 13 (right) frames:
+the left blast is on video frame 424 (0-based, tick 4027), the right on frame 420 (tick 3508). Use the blast as the anchor.
+
+Stills (replaced): `ring_ingame_32_left.png` = left mp4 frame 420 (tick about 4023, stomp 2, the ring at full 3.5 m width, one
+frame before the blast), `ring_ingame_32_right.png` = right mp4 frame 416 (tick about 3504, stomp 1), plus
+`ring_ingame_32_right_crop2x.png` (320x320 at 800,380, 2x nearest).
+
+- Left: red ring about 2 px of red pixels at 1080p (radius about 107 px = 3.4 m) around the war machine, which sits at the centre
+  of the frame (a small walker, blue and yellow, with a big brown foe overlapping its left). Red reads on the asphalt; over the old
+  crack lines it gets busy. No dark rim is visible at 32 px/m. Rivet is outside the ring (ring_ticks: 6.2 m from the machine, ring 3.5 m),
+  so this stomp misses.
+- Right: the same ring around the war machine, clean on the asphalt, white road dashes crossing it. The big cyan Tonnage form (Rivet
+  in the mech) overlaps the ring's left edge, so Rivet is inside the ring (ring_ticks: Rivet 2.6 m from the machine, ring 3.5 m)
+  and is about to be hit. No dark rim visible.
+- Why the ring looks thin: configured widths are 5 px ink and 3.5 px vermilion (7 and 3.5 on the left rev); on screen the core
+  measures about 2 px after crf 28 / jpg, so the ink rim (about 0.75 px each side) is lost. Not a bug in the draw call.
