@@ -4,12 +4,20 @@ extends RefCounted
 ## Keep the source and transform separate so the sole can be verified against the art.
 
 
-static func sample(host: ArenaRigs, h: Fighter) -> Dictionary:
+static func sample(host: ArenaRigs, h: Fighter, include_disc: bool = false) -> Dictionary:
 	var rig: CutRig = host.rigs.rig_for(h.id)
 	if rig == null and host.robots != null:
 		rig = host.robots.rig_for(h.id)
 	if rig == null:
 		return {"error": "actor was outside the full rig pool"}
+	var result: Dictionary = _drawing(rig)
+	if include_disc:
+		var disc: Vector2 = rig.get_global_transform_with_canvas().origin
+		result["disc"] = [disc.x, disc.y]
+	return result
+
+
+static func _drawing(rig: CutRig) -> Dictionary:
 	for key: StringName in [
 		FoeShieldCardView.CARD,
 		FoeWarCardView.CARD,

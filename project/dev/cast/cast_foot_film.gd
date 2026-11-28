@@ -1,13 +1,23 @@
 extends "res://dev/cast/cast_lineup.gd"
-## One foe walking right across a metre grid with its sole dots drawn per rendered frame.
+## One foe walking across a metre grid, with optional dots on the support sole.
 ## GTAI_CAST_PPM 32|64, _SUBJECT, _SPEED (m/s), _TICKS, _STILL (png),
-## _DIR (right|downright|down|up),
+## _DIR (right|down|up|downright|upright|downleft|upleft),
 ## The camera follows the subject (print_stage.place on its position each frame), so the cop stays
 ## centred and the ground, grid and sole dots slide under it; the dots are stored in the frame-0
 ## screen space and the overlay is moved by the camera shift, so each box stays on the ground.
-## GTAI_CAST_CAMLOG (json path, optional): per movie frame the canvas shift in px, to subtract it.
+## GTAI_CAST_CAMLOG: [movie frame, ground shift x/y, drawn card, disc centre in screen pixels].
 ## GTAI_CAST_SOLES (json from tools/art/cast_foe_film_soles.py; a column other than the profile 2
 ## reads the key "<pitch>c<col>", so a down walk (S, col 0) and an up walk (N, col 4) get dots).
+
+const DIRECTIONS: Dictionary[String, Vector2] = {
+	"right": Vector2.RIGHT,
+	"down": Vector2.DOWN,
+	"up": Vector2.UP,
+	"downright": Vector2(1, 1),
+	"upright": Vector2(1, -1),
+	"downleft": Vector2(-1, 1),
+	"upleft": Vector2(-1, -1),
+}
 
 var _soles: Dictionary
 var _overlay: CastFootOverlay
@@ -95,14 +105,8 @@ func _advance() -> void:
 
 
 func _walk(host: ArenaRigs, subject: StringName, speed: float, ticks: int) -> void:
-	var dir: Vector2 = Vector2.RIGHT
-	match OS.get_environment("GTAI_CAST_DIR"):
-		"downright":
-			dir = Vector2.ONE.normalized()
-		"down":
-			dir = Vector2.DOWN
-		"up":
-			dir = Vector2.UP
+	var dir: Vector2 = DIRECTIONS.get(OS.get_environment("GTAI_CAST_DIR"), Vector2.RIGHT)
+	dir = dir.normalized()
 	var foe: Fighter = _arena.squad_ai.spawn_member(_arena, MARK, subject)
 	@warning_ignore("return_value_discarded")
 	_arena.squad_ai.mind_for(foe)
@@ -125,8 +129,10 @@ func _walk(host: ArenaRigs, subject: StringName, speed: float, ticks: int) -> vo
 		_shift = _origin0 - get_viewport().get_canvas_transform().origin
 		_overlay.position = -_shift
 		await _advance()
-		_camlog.append([Engine.get_frames_drawn(), _shift.x, _shift.y])
-		_mark(CastFeetFrame.sample(host, foe))
+		var sample: Dictionary = CastFeetFrame.sample(host, foe, true)
+		var disc: Array = sample.get("disc", [])
+		_camlog.append([Engine.get_frames_drawn(), _shift.x, _shift.y, sample, disc])
+		_mark(sample)
 	var log_path: String = OS.get_environment("GTAI_CAST_CAMLOG")
 	if not log_path.is_empty():
 		var file: FileAccess = FileAccess.open(log_path, FileAccess.WRITE)

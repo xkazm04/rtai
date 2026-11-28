@@ -1,9 +1,9 @@
-// The patrol cop's S/N walk film (n33 foes, b20a2): one take of cast_foot_film.tscn with the camera following the cop.
-// node tools/art/cast_sn_film.mjs <projectRoot> <tag> <ppm 32|64> <down|up> <ticks> <soles.json|none> [--out=<dir>]
-//   projectRoot: a worktree whose `project/` is filmed (HEAD, or a detached one for "before"); the scene file
-//   project/dev/cast/cast_foot_film.tscn must exist there (copy it in for an old commit).
+// The patrol cop's directional walk film (n33 foes, b20a2): one take of cast_foot_film.tscn with the camera following the cop.
+// node tools/art/cast_sn_film.mjs <projectRoot> <tag> <ppm 32|64> <down|up|downright|upright|downleft|upleft|right> <ticks> <soles.json|none> [--out=<dir>]
+//   projectRoot: a worktree whose `project/` is filmed (HEAD, or a detached one for "before").
+//   Copy cast_foot_film.{gd,tscn} and cast_feet_frame.gd into an old commit for identical capture.
 //   soles.json: from `python tools/art/cast_sn_soles.py <out.json>`; `none` films without dots (old art).
-// Writes <out>/<tag>_<dir>_<ppm>.avi and <tag>_<dir>_<ppm>.cam.json (per frame canvas shift, px).
+// Writes <out>/<tag>_<dir>_<ppm>.avi and .cam.json (one drawing, camera shift and disc per tick).
 // Needs APPDATA and GODOT_BIN as in AGENTS.md. Stage = the project at 1920x1080 (dirs junctioned, project.godot rewritten).
 import { existsSync, mkdirSync, mkdtempSync, symlinkSync, readdirSync, copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -11,6 +11,10 @@ import { describe, runGodot } from '../lib/godot.mjs';
 
 const opts = process.argv.slice(2).filter((a) => a.startsWith('--'));
 const [root, tag, ppm, dir, ticks, solesArg] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+if (!['down', 'up', 'downright', 'upright', 'downleft', 'upleft', 'right'].includes(dir)
+    || !['32', '64'].includes(ppm) || !Number.isInteger(+ticks) || +ticks <= 0) {
+  throw new Error('Expected a walk direction, 32 or 64 px/m and a positive tick count');
+}
 const out = resolve((opts.find((a) => a.startsWith('--out=')) ?? '--out=build/n33').slice(6));
 mkdirSync(out, { recursive: true });
 const source = join(resolve(root), 'project');
@@ -35,5 +39,13 @@ const r = await runGodot(args, { cwd: stage, name: 'cast-foot-film', ensure: fal
   stopOn: /SCRIPT ERROR|SHADER ERROR/i,
   env: { ...process.env, GTAI_CAST_PPM: ppm, GTAI_CAST_SUBJECT: 'patrol_cop', GTAI_CAST_SPEED: '3.2', GTAI_CAST_DIR: dir,
     GTAI_CAST_TICKS: ticks, GTAI_CAST_SOLES: resolve(soles), GTAI_CAST_STILL: '', GTAI_CAST_CAMLOG: `${base}.cam.json` } });
-console.log(tag, ppm, dir, describe(r), existsSync(`${base}.avi`));
-if (!existsSync(`${base}.avi`)) writeFileSync(`${base}.fail.log`, r.out);
+const log = `${base}.cam.json`;
+let samples = 0;
+if (existsSync(log)) {
+  try { samples = JSON.parse(readFileSync(log, 'utf8')).length; } catch { /* partial take */ }
+}
+console.log(tag, ppm, dir, describe(r), `${samples}/${ticks} camera samples`);
+if (r.status !== 0 || r.stopped || samples !== Number(ticks) || !existsSync(`${base}.avi`)) {
+  writeFileSync(`${base}.fail.log`, r.out);
+  process.exitCode = 1;
+}
