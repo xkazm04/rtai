@@ -379,6 +379,10 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
 | b44-swat-pair4 (Astra) | 43 | accepted (negative: round 4 MISS) |
 | b42-owner-film-six (sonnet) | 4 | bounced (tool fault, base rev could not run the take) |
 | b42b-rev-tree-films (sonnet) | 22 | accepted |
+| b46-final-difficulty (Astra) | 41 | accepted |
+| b48-riot-wall-retake (sonnet) | 8 | accepted (negative: no rank in the full default) |
+| b49-riot-wall-iso (sonnet) | 7 | accepted |
+| b47B-stomp-still (sonnet) | 9 | accepted as a take (the ring filmed is probably not the stomp ring) |
 
 What I would brief differently: name every caller of a changed signature; say that the subject stays in frame and check
 the first and last frame before any number; pick the take window from the track before filming; do not count on
