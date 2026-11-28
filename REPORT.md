@@ -1,4 +1,32 @@
-# RTAI n33, lane fight: running report (draft 10, 2026-11-28 03:10, session 13)
+# RTAI n33, lane fight: running report (draft 11, 2026-11-28 04:40, session 14)
+
+## Since draft 10 (sessions 13-14)
+- **The claw no longer passes through bodies unanswered: the graze is ON by default** (`8d920b01e`). A body the drawn
+  pincer reaches beyond the hit reach (band 2.25 m) flinches or sparks, with no damage and no push. Over 30 waves the
+  swings that drew the claw inside a living enemy who got nothing fell **39 -> 8** (bar 12). Swings with no answer
+  under the reaction rule: **14** (bar 25). Film: `gtai-masters/n33/fight/04-moves/claw_graze_off_on.mp4` (15 s,
+  1080p60). For a player: when the claw visibly touches a cop, the cop twists away; before, he walked on into it.
+  Old tapes still replay with the graze off. 68/68 scenarios pass and no digest moved. `--claw-graze=off` is the off
+  switch.
+- **The black blob round a struck human at 64 px/m is gone** (`840ffc36b`). It was a bug: the outline's 1 px tap
+  reached 7 px at 64 px/m. It is now at most 1.4 px median, and 32 px/m frames are identical
+  (`gtai-masters/n33/fight/03-reaction/ink_ring_64_before_after.png`).
+- **Reaction matrix after-03n:** mean **1.45 -> 1.70** over 140 cells. Hit 1.32 -> 1.87, reaction 1.11 -> 1.16,
+  death 1.96 -> 2.07 (`gtai-masters/n33/fight/03-reaction/matrix_{before,after}_sheet_{1,2}.png`). The reaction axis is
+  the gap. Its causes are now all read, and each has a fix briefed:
+  - **Light guns on humans (20 cells):** every gun plays one identical flinch. The drawn knock comes back while the
+    body still drifts, so the cop moves back toward the shooter just as he snaps to aim (`03-matrix/03x-cause.md`).
+    Fix 03x-a: a one-way knock with an eased return, weighted per gun (machine pistol 0.7 to gloria 1.4).
+  - **Robots:** they pop to another drawing on a hit. 03u-a/b keep the drawing and jolt it (behind `--machine-jolt`).
+    The blow-class thresholds were in the wrong units, so every hit read light; that is fixed and pinned, mutate
+    84.6 %. Two takes in play were lost to the AVI 2 GB limit. Next: an `.ogv` movie.
+  - **Rocket:** the blast card covers the victim for 9 ticks.
+  - **Chainsaw:** the bite star sits at chest height, and the grind restarts the reaction before it peaks.
+  - **Flamethrower:** flames draw under robot cards.
+  - **The matrix itself:** its kill strip ends before the saw split and the char crumble (`03-matrix/03y-cause.md`).
+- **The katana crescent holds at blade height** (merged `fb42de350`). On a swing down the screen it stays low because
+  the blade is low there (decided: no change). **Plasma glow back, crescent on the grip** (merged `29c8925b1`).
+  `--plasma-wide` stays off.
 
 Lane `fight`, branch `n33-fight`, worktree `gtai-wt/n23-street`, base `int-n32` = `e4927ff3c`.
 Themes: Rivet's combat animations and how every enemy kind takes every weapon. This is the first running report.
@@ -226,7 +254,7 @@ each item is given honestly below.
 - The plasma sword's wide sweep (`--plasma-wide`): I keep it off. Under the flag the hit arc is +-101 deg and the
   drawn crescent matches it in 8 of 8 facings, but the flag-off swoosh reads as the bigger cut. Clip:
   `gtai-masters/n33/fight/05-plasma/plasma_wide_off_on_32_05c.mp4` (15 s, off | on, the same ticks).
-- The claw that passes through a body beyond its reach: I chose a no-damage graze (04g-b, behind a flag). The
+- The claw that passes through a body beyond its reach: I chose a no-damage graze (04g-b; ON by default since 04g-e). The
   alternative is one value: raise the claw's hit reach from 1.4 m to the drawn ~1.85 m. That raises claw DPS, so the
   call is yours if it moves more than 15 %.
 - The plasma sword kills a riot cop through his shield on the first frontal hit (`melee_weapons.json` "through"),
@@ -242,11 +270,19 @@ each item is given honestly below.
   `tools/debt/merge_baseline.mjs`.
 
 ## Next steps
-In order: 03u-a robot jolt (running) and its take, then on -> 03q-b the 64 px/m ink ring (Astra, chained) -> merge
-04e-c + 05c (premerge brief ready) -> 03v-a matrix crop that shows travel + re-score -> 03v-b a weight-scaled shield
-block -> the assault rifle on humans -> 04g-d claw graze band (Astra, running) and the flag on or off -> 04h the blades
-back to guard -> 04e-c-c the down-screen crescent + mutate -> 04c-b gun-kick take + merge -> gate 04:40 -> 06c amber
-print -> mutate hygiene.
+In order (draft 11):
+1. 03v-a matrix crop that shows travel, plus a melee re-score (Astra, from 04:36).
+2. 03x-a gun knock on humans (Astra, chained).
+3. 03u-c robot jolt take through `.ogv`, then `--machine-jolt` on and merge 03u.
+4. 03y-a matrix kill columns, rocket blast core, flames over robots.
+5. 03v-b riot block by weight.
+6. 03y-b chainsaw bite.
+7. 03w-a rifle shove (patch for the director).
+8. 04h blades back to guard.
+9. 04c-b gun-kick take.
+10. Mutate hygiene, plus trimming `replay_log.gd`.
+
+The gate runs at 04:40 on the head.
 
 ## Other notes
 - The foes lane asked about a dark-red ring in its contractor take: it is the war machine's vermilion stomp warning
