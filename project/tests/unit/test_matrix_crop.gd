@@ -3,6 +3,11 @@ extends GutTest
 const FIRST: Rect2i = Rect2i(-48, -70, 96, 96)
 
 
+func test_lethal_take_keeps_the_first_five_samples_and_follows_the_late_collapse() -> void:
+	assert_eq(MatrixTake.HIT, [0, 2, 6, 12, 24])
+	assert_eq(MatrixTake.DEATH, [0, 6, 15, 30, 50, 70, 90])
+
+
 func test_still_or_missing_body_keeps_the_first_ground_frame() -> void:
 	var bodies: Array[Rect2i] = [Rect2i(), Rect2i(-20, -60, 40, 60)]
 	assert_eq(MatrixCrop.strip_rect(FIRST, bodies, false), FIRST)

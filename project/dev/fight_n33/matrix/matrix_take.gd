@@ -4,7 +4,7 @@ extends Node
 ## step, keeping squad enrollment, armour, stun, area effects, shoves and kill processing.
 
 const HIT: Array[int] = [0, 2, 6, 12, 24]
-const DEATH: Array[int] = [0, 6, 15, 30, 50]
+const DEATH: Array[int] = [0, 6, 15, 30, 50, 70, 90]
 const READY_FRAMES: int = 5
 const MAX_CONTACT: int = 140
 

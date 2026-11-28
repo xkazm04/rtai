@@ -8,6 +8,8 @@ import { runGodot, SCRIPT_ERROR } from '../lib/godot.mjs';
 
 const evidence = join(ROOT, 'evidence/n33-fight/03-matrix');
 const scratch = join(ROOT, 'build/fight_n33');
+const hitOffsets = [0, 2, 6, 12, 24];
+const deathOffsets = [0, 6, 15, 30, 50, 70, 90];
 const json = async (file) => JSON.parse(await readFile(file, 'utf8'));
 const save = (file, doc) => writeFile(file, JSON.stringify(doc, null, 2) + '\n');
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
@@ -29,8 +31,11 @@ async function pinnedProject(work, rev) {
   return cwd;
 }
 
-export async function roster() {
-  const table = (name) => json(join(ROOT, 'project/data/tables', name + '.json'));
+export async function roster(rev) {
+  const table = (name) => {
+    const path = 'project/data/tables/' + name + '.json';
+    return rev ? JSON.parse(git('show', rev + ':' + path)) : json(join(ROOT, path));
+  };
   const [bonuses, rules, enemies, guns] = await Promise.all([
     table('gauntlet_bonuses'), table('gauntlet'), table('enemies'), table('weapons'),
   ]);
@@ -87,10 +92,11 @@ export function mergeScores(plan, saved = {}) {
 }
 
 export function sheetGroups(kinds, groups, ppm, rows = []) {
-  const widths = Object.fromEntries(kinds.map(kind => [kind, 15 * ppm + 8]));
+  const columns = Math.max(hitOffsets.length, deathOffsets.length);
+  const widths = Object.fromEntries(kinds.map(kind => [kind, columns * 3 * ppm + 8]));
   for (const { kind, hit, death } of rows) {
     for (const take of [hit, death]) {
-      if (take.tile_px) widths[kind] = Math.max(widths[kind], 5 * take.tile_px[0] + 8);
+      if (take.tile_px) widths[kind] = Math.max(widths[kind], columns * take.tile_px[0] + 8);
     }
   }
   const limit = 8000 - 152;
@@ -139,18 +145,21 @@ function compose(...args) {
 }
 
 async function main() {
-  const catalog = await roster();
-  const opts = parseArgs(process.argv.slice(2), catalog);
-  const rev = git('rev-parse', 'HEAD');
-  if (opts.rev && git('rev-parse', '--verify', '--end-of-options', opts.rev + '^{commit}') !== rev) {
-    throw Error('--rev must identify the checked-out HEAD to render');
-  }
+  const argv = process.argv.slice(2);
+  const pin = argv.find(arg => arg.startsWith('--rev='))?.slice('--rev='.length);
+  const rev = git('rev-parse', '--verify', '--end-of-options', (pin ?? 'HEAD') + '^{commit}');
+  const catalog = await roster(pin ? rev : undefined);
+  const opts = parseArgs(argv, catalog);
   process.env.APPDATA = 'C:/Users/kazda/kiro/gtai-n33/appdata/fight';
   process.env.GODOT_BIN = 'C:/Users/kazda/kiro/gtai-spike/tools/godot/Godot_v4.7.2-stable_win64_console.exe';
   await mkdir(scratch, { recursive: true });
   const work = await mkdtemp(join(scratch, opts.label + '-'));
   const started = Date.now();
   const cwd = opts.rev ? await pinnedProject(work, rev) : ROOT;
+  if (opts.rev && rev !== git('rev-parse', 'HEAD')) {
+    const result = await withLaneLock(() => runGodot(['--import'], { cwd, name: 'react-matrix-import' }));
+    if (result.status !== 0 || SCRIPT_ERROR.test(result.out)) throw Error(result.out);
+  }
   const rows = [];
   const timings = {};
   for (const weapon of opts.weapons) {
@@ -166,8 +175,8 @@ async function main() {
     const captured = await json(join(work, weapon + '.json'));
     if (captured.length !== opts.kinds.length || captured.some((r, i) =>
       r.weapon !== weapon || r.kind !== opts.kinds[i] || !r.hit || !r.death ||
-      r.hit.contact_tick < 0 || r.hit.last_frame_tick !== r.hit.contact_tick + 24 ||
-      r.death.death_tick < 0 || r.death.last_frame_tick !== r.death.death_tick + 50 ||
+      r.hit.contact_tick < 0 || r.hit.last_frame_tick !== r.hit.contact_tick + hitOffsets.at(-1) ||
+      r.death.death_tick < 0 || r.death.last_frame_tick !== r.death.death_tick + deathOffsets.at(-1) ||
       r.death.hp_final !== 0)) {
       throw Error('Incomplete capture ' + weapon);
     }
@@ -184,7 +193,7 @@ async function main() {
   await save(scoresPath, cells);
   const doc = { schema: 'gtai.react-matrix/1', label: opts.label, rev, ppm: opts.ppm, tilt: 70,
     seed: 1, weapons: opts.weapons, kinds: opts.kinds, sheets: sheetGroups(opts.kinds, catalog.groups, opts.ppm, rows),
-    hit_offsets: [0, 2, 6, 12, 24], death_offsets: [0, 6, 15, 30, 50], weapon_seconds: timings, cells: rows };
+    hit_offsets: hitOffsets, death_offsets: deathOffsets, weapon_seconds: timings, cells: rows };
   await save(join(opts.out, 'cells.json'), doc);
   compose(opts.out, scoresPath, work);
   doc.total_seconds = (Date.now() - started) / 1000;

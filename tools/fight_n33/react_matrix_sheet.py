@@ -63,16 +63,18 @@ def cells(doc, out, strips):
     target = out / "cells"
     target.mkdir(exist_ok=True)
     side = 3 * doc["ppm"]
+    columns = max(len(doc["hit_offsets"]), len(doc["death_offsets"]))
     for row in doc["cells"]:
         name = row["weapon"] + "_" + row["kind"]
         w, h = tile_size(row, side)
-        with Image.new("RGB", (w * 5, h * 2), "#e3e8df") as cell:
+        with Image.new("RGB", (w * columns, h * 2), "#e3e8df") as cell:
             for n, phase in enumerate(("hit", "death")):
+                count = len(doc[f"{phase}_offsets"])
                 with Image.open(strips / f"{name}_{phase}.png") as im:
                     tw, th = row[phase].get("tile_px", (side, side))
-                    if im.size != (tw * 5, th):
+                    if im.size != (tw * count, th):
                         raise ValueError(f"Incorrectly sized strip: {name} {phase}")
-                    for i in range(5):
+                    for i in range(count):
                         tile = im.crop((i * tw, 0, (i + 1) * tw, th))
                         low, high = tile.convert("L").getextrema()
                         if low == high:
@@ -86,7 +88,8 @@ def sheet(doc, out, scores, group, index):
     side = doc["ppm"] * 3
     left, top, pad, bar = 152, 96, 8, 28
     rows = [r for r in doc["cells"] if r["kind"] in group]
-    widths = {k: 5 * max(tile_size(r, side)[0] for r in rows if r["kind"] == k) + pad for k in group}
+    columns = max(len(doc["hit_offsets"]), len(doc["death_offsets"]))
+    widths = {k: columns * max(tile_size(r, side)[0] for r in rows if r["kind"] == k) + pad for k in group}
     heights = {w: 2 * max(tile_size(r, side)[1] for r in rows if r["weapon"] == w) + bar + pad
                for w in doc["weapons"]}
     narrow = left + sum(widths.values()) < 1000
@@ -98,7 +101,8 @@ def sheet(doc, out, scores, group, index):
     title, heading, small = font(24), font(17), font(14)
     draw.text((12, 6), f'RTAI   /   Gauntlet reactions   ·   {doc["label"]}   ·   {doc["ppm"]} px/m   ·   tilt 70°',
               font=title, fill=ink)
-    offsets = "TOP   Hit +0, +2, +6, +12, +24 ticks     /     BOTTOM   Death +0, +6, +15, +30, +50 ticks"
+    clocks = [", ".join(f"+{tick}" for tick in doc[f"{phase}_offsets"]) for phase in ("hit", "death")]
+    offsets = f"TOP   Hit {clocks[0]} ticks     /     BOTTOM   Death {clocks[1]} ticks"
     legend = "H  hit     R  reaction     D  death"
     draw.text((12, 40), offsets if narrow else offsets + "     /     " + legend, font=small, fill=muted)
     if narrow:
