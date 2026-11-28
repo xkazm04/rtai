@@ -181,7 +181,8 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
     `cop_diag_play32_side.mp4` and `cop_diag_play64_side.mp4` (20 s 1080p60; left = the parent of the redraw, because the
     base `e4927ff3c` cannot run the probe scene). In my 8-frame strip HEAD's lead boot is planted and wider; the
     difference is small at play zoom, because the camera follows Rivet and the cop is in a crowd for most of the take.
-  - Mutate `street_patrol_pose.gd` 15/19 -> 17/19 after four pins (`2734a6498`).
+  - Mutate `street_patrol_pose.gd` 15/19 -> 17/19 after four pins (`2734a6498`); the stance-shift block 6/9 after
+    three more (`a907cca8d`, `evidence/n33/foes/item3/cop_diag_film.md` "Mutate (b47)").
   - **What a player feels:** a cop closing in on a diagonal plants its boots instead of skating; it is a small change at
     32 px/m, clear in the lab films, faint in the crowded play take.
 - **The war machine's stomp ring reads vermilion.** `c40d3886d`; `evidence/n33/foes/item2/ring/ring.md`. Fight found the
@@ -302,8 +303,9 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
    uses cover boxes or side alleys as the flank point, not open street; or a wider arena to test the pair in.
 2. **Item 2 tells:** an in-game 32 px/m still of a real war machine stomp ring (wave 5). The ring's draw-call arguments
    (start angle, segments, antialias) are only visible in pixels: a look golden would pin them.
-3. **Item 3 walk:** done (S/N and diagonals, delivered frames <= 4 px); l.186 and l.189 pinned (`e9377b030`). The
-   stance-shift block (l.181-184) still survives mutate: a test that drives a new stance through `settle`.
+3. **Item 3 walk:** done (S/N and diagonals, delivered frames <= 4 px); l.186 and l.189 pinned (`e9377b030`), the
+   stance-shift block pinned (`a907cca8d`: four hand mutants each fail a test; mutate l.175-184 6/9, two survivors
+   equivalent, l.184's `body - placed * local` sign open).
 4. **Item 4 silhouettes:** PASS on the grey sheet. If time is left: the flat-black weak side (SWAT's rifle outside the
    body outline, Mulroney's cap and shotgun apart from the patrol cop).
 5. **Item 5 cover and shooters:** done except the owner's calls (final default: novice -18 HP, average +4 HP in waves
@@ -398,6 +400,7 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
 | b48-riot-wall-retake (sonnet) | 8 | accepted (negative: no rank in the full default) |
 | b49-riot-wall-iso (sonnet) | 7 | accepted |
 | b47B-stomp-still (sonnet) | 9 | accepted as a take (the ring filmed is probably not the stomp ring) |
+| b47A-stance-pin (sonnet) | 13 | accepted |
 
 What I would brief differently: name every caller of a changed signature; say that the subject stays in frame and check
 the first and last frame before any number; pick the take window from the track before filming; do not count on
