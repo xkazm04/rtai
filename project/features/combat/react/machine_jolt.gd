@@ -11,10 +11,12 @@ const HEAVY: StringName = &"heavy"
 const BLAST: StringName = &"blast"
 const TILT_DEG: Dictionary[StringName, float] = {LIGHT: 9.0, HEAVY: 14.0, BLAST: 18.0}
 const PUSH_M: Dictionary[StringName, float] = {LIGHT: 0.08, HEAVY: 0.14, BLAST: 0.20}
-## The blow's class from the hp it took in one hit (the card sees no weapon): a pistol, claw or
-## shotgun round is light, a rifle round or katana cut heavy, a rocket or nuke blast.
-const HEAVY_FROM_HP: float = 150.0
-const BLAST_FROM_HP: float = 500.0
+## The blow's class from the hp it took in one hit (the card sees no weapon). Fighter hp is in
+## nail hits (a pistol round is 1.0, weapons.json damage / 100): below 1.5 light (pistol, machine
+## pistol, gatling, claw jab), from 1.5 heavy (katana, plasma rifle, chainsaw rip, hand cannon),
+## from 3.0 blast (rocket, nuke, plasma sword and a katana finisher read as blast too).
+const HEAVY_FROM_HP: float = 1.5
+const BLAST_FROM_HP: float = 3.0
 
 ## Tests: 1 forces on, 0 forces off, -1 reads the launch flag.
 static var forced: int = -1

@@ -56,12 +56,51 @@ func test_leans_and_slides_away_from_the_blow() -> void:
 
 
 func test_class_scales_the_numbers() -> void:
-	assert_eq(MachineJolt.class_of(100.0), MachineJolt.LIGHT)
-	assert_eq(MachineJolt.class_of(400.0), MachineJolt.HEAVY)
-	assert_eq(MachineJolt.class_of(2000.0), MachineJolt.BLAST)
+	assert_eq(MachineJolt.class_of(0.5), MachineJolt.LIGHT)
 	var a: float = absf(MachineJolt.tilt(MachineJolt.LIGHT, Vector2.RIGHT, 1))
 	var b: float = absf(MachineJolt.tilt(MachineJolt.BLAST, Vector2.RIGHT, 1))
 	assert_gt(b, a)
+
+
+## Per-hit hp lost on a robot (table damage / 100; melee rows as listed) and the class it lands in.
+func test_each_weapon_lands_in_its_class() -> void:
+	var rows: Dictionary[String, Array] = {
+		"pistol": [1.0, &"light"],
+		"machine_pistol": [0.5, &"light"],
+		"gatling": [0.5, &"light"],
+		"claw_jab": [1.0, &"light"],
+		"claw_finisher": [2.0, &"heavy"],
+		"chainsaw_tick": [0.34, &"light"],
+		"chainsaw_rip": [2.0, &"heavy"],
+		"katana_cut": [1.5, &"heavy"],
+		"katana_finisher": [3.0, &"blast"],
+		"plasma_rifle": [1.5, &"heavy"],
+		"shotgun_group": [2.4, &"heavy"],
+		"hand_cannon": [4.0, &"blast"],
+		"plasma_sword": [3.0, &"blast"],
+		"rocket": [3.0, &"blast"],
+		"mini_nuke": [20.0, &"blast"],
+	}
+	for id: String in rows:
+		var row: Array = rows[id]
+		var hp: float = row[0]
+		var want: StringName = row[1]
+		assert_eq(MachineJolt.class_of(hp), want, id)
+
+
+func test_class_boundaries_are_inclusive() -> void:
+	assert_eq(MachineJolt.class_of(MachineJolt.HEAVY_FROM_HP), MachineJolt.HEAVY)
+	assert_eq(MachineJolt.class_of(MachineJolt.HEAVY_FROM_HP - 0.01), MachineJolt.LIGHT)
+	assert_eq(MachineJolt.class_of(MachineJolt.BLAST_FROM_HP), MachineJolt.BLAST)
+	assert_eq(MachineJolt.class_of(MachineJolt.BLAST_FROM_HP - 0.01), MachineJolt.HEAVY)
+
+
+func test_ease_is_between_zero_and_peak_and_falls_each_tick() -> void:
+	var mid: float = MachineJolt.envelope(7)
+	assert_gt(mid, 0.0)
+	assert_lt(mid, 1.0)
+	for age: int in range(MachineJolt.RISE_TICKS, MachineJolt.TICKS - 1):
+		assert_gt(MachineJolt.envelope(age), MachineJolt.envelope(age + 1))
 
 
 func test_jolted_is_identity_outside_the_window() -> void:
@@ -76,7 +115,7 @@ func _hit_card(on: bool) -> CastFarCard:
 	MachineJolt.forced = 1 if on else 0
 	var card: CastFarCard = autofree(CastFarCard.new())
 	var h: Fighter = _machine()
-	h.take(100.0, 10, Vector2.RIGHT)
+	h.take(1.0, 10, Vector2.RIGHT)
 	card.draw_pose(_pose(), h, false, 11)
 	return card
 
@@ -99,6 +138,6 @@ func test_humans_are_untouched() -> void:
 	var card: CastFarCard = autofree(CastFarCard.new())
 	var h: Fighter = _machine()
 	h.machine = false
-	h.take(100.0, 10, Vector2.RIGHT)
+	h.take(1.0, 10, Vector2.RIGHT)
 	card.draw_pose(_pose(), h, false, 11)
 	assert_eq(card.texture.resource_path, CastCards.current(&"robot_thug").hit)
