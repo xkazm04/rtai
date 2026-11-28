@@ -68,7 +68,19 @@ static func _legs(view: Node2D, h: Fighter, speed: float, tick: int) -> void:
 
 
 static func danger_ring(view: Node2D, centre: Vector2, radius_m: float) -> void:
+	for s: Dictionary in ring_strokes(centre, radius_m):
+		var at: Vector2 = s.at
+		var radius: float = s.radius
+		var colour: Color = s.colour
+		var width: float = s.width
+		view.draw_arc(at, radius, 0.0, TAU, 96, colour, width, true)
+
+
+## The ring's strokes in draw order: the ink under-stroke, then the vermilion core.
+static func ring_strokes(centre: Vector2, radius_m: float) -> Array[Dictionary]:
 	var at: Vector2 = Ink.px(centre)
 	var radius: float = radius_m * Ink.PX_PER_M
-	view.draw_arc(at, radius, 0.0, TAU, 96, Ink.INK, RING_INK_PX, true)
-	view.draw_arc(at, radius, 0.0, TAU, 96, Ink.VERMILION, RING_CORE_PX, true)
+	return [
+		{"at": at, "radius": radius, "colour": Ink.INK, "width": RING_INK_PX},
+		{"at": at, "radius": radius, "colour": Ink.VERMILION, "width": RING_CORE_PX},
+	]
