@@ -76,6 +76,8 @@ func _draw() -> void:
 		return
 	var light: Dictionary[int, bool] = StunCrowd.light_of(arena)  # n7-melee: the crowd cap
 	for h: Fighter in arena.hostiles:
+		var e: FighterFx = arena.areas.effect(h)
+		MachineBurnArt.over(self, h, e)
 		if h.alive() and MeleeShutdown.primed(h, arena.tick):
 			RobotShutdownFx.overload(self, h.pos, arena.tick + h.id)
 			continue
@@ -87,7 +89,6 @@ func _draw() -> void:
 			else:
 				_lay(_drops[h.id], h.id)
 			continue
-		var e: FighterFx = arena.areas.effect(h)
 		var c: Vector2 = to_local(rig.torso.global_position)
 		var ppm: float = Ink.PX_PER_M * rig.global_transform.get_scale().x / CutRig.SC
 		if e != null and h.alive() and e.burn_ticks > 0 and FightBurnArt.OVER:  # it32: over the body
