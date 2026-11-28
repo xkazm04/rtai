@@ -23,7 +23,7 @@ const TIPS: Dictionary[String, Dictionary] = {
 	"p70/rivet_eq_katana.png":
 	{
 		0: Vector2(324, 209),
-		1: Vector2(354, 161),
+		1: Vector2(384, 145),
 		2: Vector2(314, 146),
 		3: Vector2(330, 92),
 		4: Vector2(329, 148),
@@ -60,6 +60,15 @@ static func tip_of(card: Sprite2D) -> Vector2:
 static func winding(card: Sprite2D) -> bool:
 	var path: String = str(card.get_meta(RivetFrames.ON, "")) if card != null else ""
 	return path.ends_with(RivetWindup.FILE) or path.ends_with(RivetWindup.LEFT_FILE)
+
+
+## 02g-e: true while `card` shows the lunge's camera cell (thrust or its recovery, cell 1: the 90
+## facing, whose blade is drawn longer than the cut's k5-7 cell).
+static func lunge_camera(card: Sprite2D) -> bool:
+	if card == null or card.frame != 1:
+		return false
+	var path: String = str(card.get_meta(RivetFrames.ON, ""))
+	return path.contains("_thrust")
 
 
 ## The trail's far angle for a band whose lead sits on the drawn tip (`lead`): always back along

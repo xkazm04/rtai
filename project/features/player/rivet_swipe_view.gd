@@ -1,11 +1,9 @@
 class_name RivetSwipeView
 extends Node2D
 ## n11: the arc of a strike, a child of RivetHeldView (its z, its process order); away from the
-## camera it draws under his figure, otherwise over it. n33 fight 02b-02e, 04e-c: one blade on
-## screen: a thin crescent (RivetSwipeTip.crescent) over the swing's last angles, in every facing a
-## strike draws (smears), its lead on the drawn blade tip just outside the arc the tip traced,
-## widest behind it, 0 at the trailing end; no tip known: at radius_m. It holds its longest arc
-## through the linger and is centred at the blade's height. Render only.
+## camera it draws under his figure, otherwise over it. n33 fight 02b-02e, 04e-c: a thin crescent
+## (RivetSwipeTip.crescent) over the swing's last angles in every facing a strike draws (smears),
+## its lead on the drawn blade tip (none known: radius_m); holds its longest arc. Render only.
 
 const ARM_MIN_M: float = 1.1
 const REACH_MAX_M: float = 1.35
@@ -13,7 +11,7 @@ const BODY_M: float = 0.45  # 02a: the hurt body's radius the sweep adds to the 
 ## Angles kept in the trail, the frames the finished arc lingers fading, the polygon's steps.
 const LINGER: int = 6
 const STEPS: int = 16
-## The before's crescent width share (blade_probe's model); the ink edge (px).
+## The before's crescent width share; the ink edge (px).
 const THICK: float = 0.1
 const EDGE_PX: float = 2.0
 const CREAM: Color = Color(0.98, 0.95, 0.84, 1.0)
@@ -37,8 +35,9 @@ var _lead: float = NAN
 var _tip_r: float = 0.0
 var _from: float = NAN
 var _wind: bool = false
-## 04e-c: the longest crescent of this cut (RivetSwipeTip.shape_of; z 0: none).
+## 04e-c: the longest crescent of this cut (z 0: none); 02g-e: _live, the lunge's camera cell (90).
 var _peak: Vector3 = Vector3.ZERO
+var _live: bool = false
 
 
 static func make(rigs: CharacterRigs, pilot: StagePilot, rivet_id: int) -> RivetSwipeView:
@@ -129,9 +128,9 @@ func _shape() -> Vector3:
 	return RivetSwipeTip.shape_of(_angles, _lead, _from, _r, _tip_r)
 
 
-## 04e-c: what draws now: the cut's longest crescent so far (no shrinking), else the live one.
+## 04e-c: what draws: the cut's longest crescent so far, else the live one (02g-e: the lunge cell).
 func _held() -> Vector3:
-	return _peak if _peak.z > 0.0 else _shape()
+	return _peak if _peak.z > 0.0 and not _live else _shape()
 
 
 func _keep_peak() -> void:
@@ -139,10 +138,11 @@ func _keep_peak() -> void:
 		_peak = _shape()
 
 
-## 02d: the drawn cell's blade tip about _root this frame (RivetSwipeTip), or NAN (no tip known).
+## 02d: the drawn cell's blade tip about _root this frame, or NAN (no tip known).
 func _drawn_tip(card: Sprite2D) -> void:
 	var tip: Vector2 = RivetSwipeTip.tip_of(card)
 	_wind = false
+	_live = RivetSwipeTip.lunge_camera(card)
 	if not tip.is_finite():
 		_lead = NAN
 		return
