@@ -562,3 +562,8 @@ NEXT: none (run ends 10:35). Director: merge `n33-foes` at HEAD; reels on the me
 
 - 10:08 MILESTONE re-check: `git log 00389ce75..HEAD` = evidence (`737b92541`) + JOURNAL/REPORT only, so FINAL GATE PASS on `00389ce75` (`build/gate/00389ce7594e/gate.json`) stands for HEAD. `git diff` empty (the two M files are stat-only), no `project/override.cfg`, cites 43/43 ok, REPORT title final. Astra idle (last call b54, 07:10Z), no builder, no Godot started. Nothing to fix.
 NEXT: none (run ends 10:35). Director: merge `n33-foes` at HEAD; reels on the merge; owner calls in REPORT.
+
+## Session 21 (10:15, REPORT phase)
+
+- 10:16 MILESTONE REPORT re-check: `git log 00389ce75..HEAD` = evidence + JOURNAL/REPORT only, so FINAL GATE PASS on `00389ce75` (`build/gate/00389ce7594e/gate.json`) stands for HEAD. `git diff` empty, no `project/override.cfg`, no astra.lock, cites 43/43 ok, REPORT title final with every required section. No builder, no Astra, no Godot started. Untracked .err logs, `bash.exe.stackdump`, `sig_plant/parity/` and brief b56 left unstaged (inert).
+NEXT: none (run ends 10:35). Director: merge `n33-foes` at HEAD; reels on the merge; owner calls in REPORT.
