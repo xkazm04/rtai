@@ -1,4 +1,4 @@
-# RTAI n33, lane fight: report (draft 14, 2026-11-28 07:45, session 17; final at 10:15)
+# RTAI n33, lane fight: report (draft 15, 2026-11-28 08:45, session 17; final gate PASS; final at 10:15)
 
 Lane `fight`, branch `n33-fight`, worktree `gtai-wt/n23-street`, base `int-n32` = `e4927ff3c` (236 commits on top).
 Themes: Rivet's combat animations, and how every enemy kind takes every weapon. Films for the owner:
@@ -36,7 +36,11 @@ hanging in the air. The claw no longer passes through a cop who does nothing. St
   `evidence/n33-fight/02-reach/02g-c.md`, `02g-e.md`). The blade cells were redrawn by Codex edits (2 images) and
   lengthened 34 px at 45; at 90 the crescent now follows the live lunge tip (`89997ebc1`, merged `48db29acc`). Facing
   90 sits on the edge of the bar (2.44 against 2.43). Look: `02-reach/02g-e/look_katana_45_90.png` (64 px/m).
-- Take: PENDING (02g-f, after the freeze: the katana in play before `bf0d3acd9` | after the head, 32 and 64 px/m).
+- Take in play (02g-f, gauntlet seed 15, katana primary, bot, wheel controls; before `bf0d3acd9` | after the head
+  `d6cd5ddd7`, tick-matched): `02-reach/katana_reach_32_aligned_before_after.mp4` (1080p60, 12.3 s) and the same swing
+  at 64 px/m `02-reach/katana_reach_64_before_after.png`. Before, the crescent ends about 1.4 m short of the cop the
+  blade hits; after, crescent and blade run to his shoulder. The faster return to guard (04h-b) is not cleanly seen
+  in this take (chained swings hide it); it rests on the tick table.
 - **A player now feels:** the katana cuts exactly as far as it looks, in every direction he swings it.
 
 ### Item 3. The reaction matrix (tool done; raised from 1.45 to 1.70 mean, reaction still the gap)
@@ -75,10 +79,14 @@ hanging in the air. The claw no longer passes through a cop who does nothing. St
     9 ticks. Now the core is small and the body is drawn over the smoke: victim at least 60 % visible on **400 of 400**
     measured frames at 64 px/m (was 283 of 400; worst 94.1 %). Burning machines carry amber fire over their own card.
     Matrix means rocket hit/reaction/death 1.00/0.90/2.40 -> **2.40/1.40/2.40**, flamethrower 1.90/1.80/1.90 ->
-    2.60/1.80/1.90. Still `03-reaction/rocket_blast_64.png`. Play take: owed.
+    2.60/1.80/1.90. Still `03-reaction/rocket_blast_64.png`. **In play it is only partly better**: the take
+    (`03-reaction/rocket_32_before_after.mp4`, seed 1, granted rocket launcher, tick-matched, 1080p60, 12 s; strip
+    `rocket_32_strip.png`) shows the small core and the dark crater, but the white spike ring and grey shards are as
+    large as before and still hide most of a cluster of cops for about 6 frames; the thrown bodies show from about +9.
+    Next: shrink the spike ring and shards too, or draw the bodies over them.
 - **A player now feels:** what he shoots rocks back off the round and stays itself; a robot he shoots takes it like a
-  machine (pale flash, tip, sparks), a riot cop hides behind sparks, a heavy kill drops the man, and a rocket shows
-  the man it hit instead of a paper star.
+  machine (pale flash, tip, sparks), a riot cop hides behind sparks, a heavy kill drops the man; a rocket's core no
+  longer blanks its victim on the matrix cell, though in play its spike ring still hides a crowd for about 6 frames.
 
 ### Item 4. Rivet's combat animations (measured; katana, claw and blades fixed; gun kick measured, take pending)
 - Measured first (`evidence/n33-fight/04-moves/phases.md`): on the base the katana had **0** ticks of wind-up (blade
@@ -95,7 +103,7 @@ hanging in the air. The claw no longer passes through a cop who does nothing. St
 - **Gun kick** (04c, 04c-d, 04c-e): every gun sent the same 2.7 degree tip, 0 px toward or away from the camera. Now
   the figure is thrown back along the barrel, weighted per gun, boots planted. Peaks at 32 px/m: pistol **8.2** px,
   shotgun 10.5, hand cannon **13.3 / 14.4** (bars 8 / 13), feet 0.35 px; it eases out by tick 9 (largest one-frame
-  drop 9.1 -> 2.7 px, no pop back; `f74d210d5`). Take in play (04c-f, seed 1, a granted gun, wave 1 ticks 300-900,
+  drop 9.1 -> 2.7 px, no pop back; `f74d210d5`; mutate `rivet_lean.gd` 83.3 %, one survivor equivalent). Take in play (04c-f, seed 1, a granted gun, wave 1 ticks 300-900,
   no cards, before `GTAI_TAKE_NO_SNAP=1` left | after right, centre crops on Rivet, 1080p60, 20 s):
   `04-moves/gun_kick_32_before_after.mp4`. My read of its frames: on a hand-cannon shot the after half shifts Rivet
   back a little; at play speed it reads as a slightly heavier shot, not a throw, and the pistol halves look the same.
@@ -125,6 +133,8 @@ hanging in the air. The claw no longer passes through a cop who does nothing. St
   fixed 0.3 m slide for every weapon (03v-b, weight by weapon); the chainsaw bite sits at chest height and the grind
   restarts the reaction before it peaks (03y-b); the assault rifle never reaches the shove (its hit path is in
   `arena_projectiles.gd`, not a fight file: NEED director); robot cells not re-scored since the jolt.
+- **The rocket in play**: its spike ring and shards still hide a cluster of victims for about 6 frames at 32 px/m
+  (03y-c take); only the core was shrunk.
 - The contractor and rocket trooper still pop back to aim after a gun hit (their card pose is the foes lane's; NEED
   foes posted with the lines).
 - The katana crescent on a swing down the screen sits low round his feet (decided: it follows the blade's height).
@@ -146,7 +156,9 @@ hanging in the air. The claw no longer passes through a cop who does nothing. St
 - `mem-budget: waiting`: <fill at final>.
 
 ## Gates
-- FINAL: PENDING (started by 08:50 on the head).
+- **FINAL `775504c6d`** (code head `e8797fd01`: 03y-a, 04c-d/e/f merged): `gate: PASS`,
+  `build/gate/775504c6dd90/gate.json`. Lint 19/19, unit 4832 passed / 0 failed, 68 scenarios, parity bit for bit
+  (planted fault caught at 629), look goldens 11/11 (worst 2.06), block goldens 5/5, release-compile 1045/0.
 - `6bd05fd65`: `gate: PASS`, `build/gate/6bd05fd655ce/gate.json`. Unit 4789 / 0 failed, 68 scenarios, parity bit for
   bit (planted fault caught at 629), look goldens 11/11, release-compile 1041/0.
 - `6c6399464`: PASS (`build/gate/6c63994641ef/gate.json`). `9421f0ec5`: FAIL on one dev probe in `load_all` (fixed
