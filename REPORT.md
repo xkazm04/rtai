@@ -1,4 +1,28 @@
-# RTAI n33, lane fight: running report (draft 12, 2026-11-28 06:20, session 15)
+# RTAI n33, lane fight: running report (draft 13, 2026-11-28 07:10, session 16)
+
+## Since draft 12 (session 16)
+- **The katana's drawn reach now matches its hit reach in all 8 facings** (02g-e, `89997ebc1`; merge into the head
+  in progress). Drawn reach in m, facings 0..315: 2.68/2.71/2.44/2.73/2.73/2.73/2.73/2.64 (target 2.70 +-10 %; before
+  this run 2/8, after 02g-c 6/8). At 45 the blade cell is 34 px longer. At 90 the crescent now follows the live lunge
+  tip instead of a short arc held from the first cut tick. 90 sits at the edge of the bar (2.44 against 2.43).
+  Still at 64 px/m: `n33f-04e-before/evidence/n33-fight/02-reach/02g-e/look_katana_45_90.png`. At 45 it shows one long
+  curved katana, and the crescent ends on its tip.
+  For a player: the katana now cuts exactly as far as it looks in every direction he swings it.
+- **A robot you hit now flinches as itself** (03u-c; on by default from this session; `--machine-jolt=off` is the
+  before). Before, the thug, gunner and shield robot swapped to a different drawing for 0.2 s on every hit. That
+  drawing faced backwards with an arm raised, and the shield's foot jumped 17 px. Now the robot keeps its own drawing,
+  flashes, and tips away along the blow, by weapon class (light, heavy, blast). The helmet moves 13.8 / 11.6 px at
+  +2 ticks at 32 px/m (bar 6) and is upright by +15.
+  Film: `gtai-masters/n33/fight/03-reaction/machine_jolt_off_on.mp4` (16.5 s, wave 8, the same 17 machine-pistol
+  hits off | on). Still: `machine_jolt_64_off_on.png`.
+  For a player: shooting a robot now looks like the robot took the round, not like the sprite blinked.
+- **Folded into the head** (`00a855fcc`): blades back to guard (04h-b), the katana art (02g), and the per-gun kick (04c).
+  `--changed` 4805/0, load_all 0 failed, lint 19/19. One scenario digest moved on purpose: `human_react`, moved by
+  03x-a's gun flinch (traced by A/B on its table). It is being re-pinned with a decisions line.
+- **The gun kick does not read at 32 px/m yet** (04c-c, a granted-gun take; `gun_kick_32_before_after.mp4`, 24 s). The
+  before and after halves look the same. At 64 px/m the hand cannon's lean back is there and settles in about 3
+  frames. Cause: peaks of 5.6 px (pistol) and 7.9 px (hand cannon), held at full for only 1-2 ticks. 04c-d (running)
+  makes the push 1.5-1.7x larger and holds it 3-5 ticks. Bars: pistol >= 8 px, hand cannon >= 13 px.
 
 ## Since draft 11 (session 15)
 - **A pistol hit now stays on the cop** (03x-a, `17a0fa02f`, on `n33-fight-03x`, folds into the head in session 16).
@@ -208,10 +232,8 @@ each item is given honestly below.
   (humans) or spark (metal) with no damage and no sim push: untouched swings **39 -> 18**, no event within 3 ticks
   **55 -> 39**, 29 grazes, damage hits unchanged (`04-moves/04g-b.md`). Bars 12 / 25 still missed; the cause of the
   18 left is being read (04g-c). Film of 04g: `gtai-masters/n33/fight/04-moves/claw_pass_through_before_after.mp4`.
-- **The other blades hold the drawn weapon after the cut** (`04-moves/04h-cause.md`): one baked cell is drawn to the
-  end of the clip whatever the sim does, so after the last cut tick the katana holds 19 ticks, the baton 11, the plasma
-  sword 21 and the chainsaw 4; enemies walk into a blade that does nothing. The claw fix (04g) does not cover them.
-  Fix briefed (04h: ease to the guard 6 ticks after the last cut, view only).
+- ~~The other blades hold the drawn weapon after the cut~~: fixed by 04h-b (held 19/11/21/20 -> 6 ticks, merged).
+  Its take in play is still owed.
 - **Reactions in the matrix are still weak (item 3): 109 of 140 cells score under 2 on the reaction.** Causes read
   this session: (a) robots (thug, gunner, shield) pop to a different drawing for 0.2 s on every hit (a back view, a
   thinner robot; the shield's foot jumps 17 px at 64 px/m) and never flinch, because the shove moves a hidden rig
@@ -235,7 +257,8 @@ each item is given honestly below.
   So it stays off. On branch `n33-fight-05c`, not merged yet.
 - **Replay limits** (06b): arena readers of `--shard-pop` / `--enemy-brain` and every reader of the raw OS arguments
   (`HitFeel --feel/--wound-hold`, cast flags) are not restored from a tape (NEED director, low).
-- **Reach by facing (item 2): the crescent is merged, the katana's drawn blade is not fixed yet.** Since 02c (merged) the swoosh is now a thin crescent that leaves
+- **Reach by facing (item 2): the katana is fixed (8/8, see draft 13); the baton (2/8), plasma sword (3/8) and claw
+  (4/8) are not.** The history follows. Since 02c (merged) the swoosh is now a thin crescent that leaves
   the drawn blade tip and curves back along the cut (02e, `0623c39af`; area 2-40 % of the old band, at most 0.14 m
   past the tip): the paper flag and the fan are gone in all five facings I looked at
   (`n33f-02c/evidence/n33-fight/02-reach/look_02e_katana.png`). That moved the reach question onto the ART: the
@@ -302,6 +325,12 @@ each item is given honestly below.
   `tools/debt/merge_baseline.mjs`.
 
 ## Next steps
+Draft 13 order: (1) 03y-a: the rocket blast stops hiding its victim, flames draw over burning robots, the matrix
+kill columns at +70/+90 (Astra, running). (2) 04c-d: the gun kick reads at 32 px/m (running). (3) The final gate on
+the head by 08:50. (4) After the freeze: the baton, plasma sword and claw reach by facing (art edits, like the
+katana); 03v-b riot block by weight; 03y-b chainsaw bite; the 04h-b take; mutate `rivet_swipe_view.gd` after 02g-e.
+
+Draft 11 order, done items struck in draft 13: 1-4 and 8 done or running; 5-7, 9 (re-take in 04c-d), 10 open.
 In order (draft 11):
 1. 03v-a matrix crop that shows travel, plus a melee re-score (Astra, from 04:36).
 2. 03x-a gun knock on humans (Astra, chained).
