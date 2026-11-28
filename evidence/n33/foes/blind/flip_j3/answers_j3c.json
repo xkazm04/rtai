@@ -1,0 +1,20 @@
+[
+{"clip":"clip_01","kind":"robot_thug","confidence":0.4,"why":"walks straight at Rivet and ends on top of him, no ranged fire; partner trails behind"},
+{"clip":"clip_02","kind":"robot_gunner","confidence":0.25,"why":"alone, walks then stops dead for long stretches far from Rivet, no visible flash"},
+{"clip":"clip_03","kind":"contractor","confidence":0.2,"why":"alone among other kinds, wanders and fires a single round"},
+{"clip":"clip_04","kind":"swat","confidence":0.3,"why":"moves with one partner, fires a couple of times, lateral repositioning"},
+{"clip":"clip_05","kind":"rocket_trooper","confidence":0.4,"why":"squad nearly static far from Rivet, one flash every ~2.5 s, aim stays fixed"},
+{"clip":"clip_06","kind":"riot_cop","confidence":0.5,"why":"partner walks about 1 m beside it toward Rivet, strike flashes up close"},
+{"clip":"clip_07","kind":"patrol_cop","confidence":0.35,"why":"alone, runs steadily away in a straight line from Rivet, no fire"},
+{"clip":"clip_08","kind":"sentry_turret","confidence":0.4,"why":"completely fixed, no trail at all, Rivet walks by"},
+{"clip":"clip_09","kind":"robot_thug","confidence":0.3,"why":"mostly stays put, melee flashes only when Rivet is on top of it"},
+{"clip":"clip_10","kind":"swat","confidence":0.2,"why":"early shots, partner nearby, then slow advance and stands by Rivet"},
+{"clip":"clip_11","kind":"riot_cop","confidence":0.3,"why":"slow steady forward walk at Rivet with a partner alongside, no shots"},
+{"clip":"clip_12","kind":"rocket_trooper","confidence":0.25,"why":"stands in a big group, mostly planted, fires about every 2 s"},
+{"clip":"clip_13","kind":"patrol_cop","confidence":0.45,"why":"squad around it dies off, it fires once then runs away"},
+{"clip":"clip_14","kind":"shield_robot","confidence":0.2,"why":"alone, steady plodding walk, never fires"},
+{"clip":"clip_15","kind":"war_machine","confidence":0.2,"why":"fully stationary, no fire during clip, others around"},
+{"clip":"clip_16","kind":"contractor","confidence":0.3,"why":"fires, then slides sideways and breaks away to a new spot, partner nearby"},
+{"clip":"clip_17","kind":"contractor","confidence":0.2,"why":"in a large group, small shifting moves with occasional shots, ends sidestepping near Rivet"},
+{"clip":"clip_18","kind":"shield_robot","confidence":0.2,"why":"alone, slow curving walk, no fire"}
+]

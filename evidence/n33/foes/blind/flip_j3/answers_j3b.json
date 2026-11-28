@@ -1,0 +1,20 @@
+[
+{"clip":"clip_01","kind":"robot_thug","confidence":0.5,"why":"walks straight at Rivet with trailing partner, ends on top of him, no fire"},
+{"clip":"clip_02","kind":"war_machine","confidence":0.25,"why":"planted almost the whole clip, no visible fire, alone"},
+{"clip":"clip_03","kind":"robot_gunner","confidence":0.25,"why":"slow wander among other kinds, stops, one flash, then moves off"},
+{"clip":"clip_04","kind":"contractor","confidence":0.3,"why":"one partner, several single flashes with slow sideways drift"},
+{"clip":"clip_05","kind":"rocket_trooper","confidence":0.35,"why":"planted by cover with squad, rare spaced flashes"},
+{"clip":"clip_06","kind":"riot_cop","confidence":0.5,"why":"partner side by side about 1 m, walk in together to Rivet, strike up close"},
+{"clip":"clip_07","kind":"patrol_cop","confidence":0.3,"why":"alone, runs fast past Rivet away, no fire (panic run)"},
+{"clip":"clip_08","kind":"sentry_turret","confidence":0.5,"why":"never moves, no visible fire, alone"},
+{"clip":"clip_09","kind":"shield_robot","confidence":0.35,"why":"slow shuffle then sticks to Rivet, no fire, alone"},
+{"clip":"clip_10","kind":"contractor","confidence":0.35,"why":"early flashes then slow sideways move to new spot beside cover"},
+{"clip":"clip_11","kind":"shield_robot","confidence":0.25,"why":"slow steady walk toward Rivet with partner, no fire"},
+{"clip":"clip_12","kind":"patrol_cop","confidence":0.3,"why":"squad of same kind lingering at range, occasional single shots"},
+{"clip":"clip_13","kind":"swat","confidence":0.25,"why":"moves fast, stops, fires once, then drifts away"},
+{"clip":"clip_14","kind":"swat","confidence":0.3,"why":"fast mover, no fire, far from Rivet"},
+{"clip":"clip_15","kind":"sentry_turret","confidence":0.5,"why":"completely static, no visible fire"},
+{"clip":"clip_16","kind":"swat","confidence":0.25,"why":"pair, two shots then partner moves around"},
+{"clip":"clip_17","kind":"rocket_trooper","confidence":0.4,"why":"squad, planted, rare flashes, relocates at end"},
+{"clip":"clip_18","kind":"patrol_cop","confidence":0.3,"why":"alone, steady strafing-like walk at distance, no fire"}
+]
