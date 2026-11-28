@@ -268,7 +268,8 @@
         "2026-11-27: n33 foes dodge pilot (dev_loc 48632 -> 48686)",
         "2026-11-27: n33 foes dodge log (dev_loc 48686 -> 48733)",
         "2026-11-28: n33 foes b11c card shadow env (dev_loc 48727 -> 48733)",
-        "2026-11-28: n33 foes b11d war rings (dev_loc 48733 -> 48737)"
+        "2026-11-28: n33 foes b11d war rings (dev_loc 48733 -> 48737)",
+        "2026-11-28: n33 foes dodge log (dev_loc 48737 -> 48809)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -280,9 +281,9 @@
         "project/dev/cast": 4227,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/foes_n31": 1241,
+        "project/dev/foes_n31": 1262,
         "project/dev/foes_n32": 217,
-        "project/dev/foes_n33": 933,
+        "project/dev/foes_n33": 984,
         "project/dev/frames": 1087,
         "project/dev/gauntlet": 2605,
         "project/dev/ghost-forms": 1939,
@@ -319,7 +320,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 48737
+      "total": 48809
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -636,7 +637,8 @@
         "2026-11-27: n32 ghost 03: Dent side shove re-pin in test_ghost_deploy_attacks (+1 line) (files_past_soft_cap 75 -> 75)",
         "2026-11-27: --foe-sig for n33 foes (files_past_soft_cap 76 -> 76)",
         "2026-11-27: n33 foes tell_stills probe (files_past_soft_cap 76 -> 77)",
-        "2026-11-28: n33 foes b11d war rings (files_past_soft_cap 77 -> 78)"
+        "2026-11-28: n33 foes b11d war rings (files_past_soft_cap 77 -> 78)",
+        "2026-11-28: n33 foes dodge log (files_past_soft_cap 78 -> 79)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -655,6 +657,7 @@
         "project/dev/cast/cast_lineup.gd": 204,
         "project/dev/cast/cast_size_beside.gd": 204,
         "project/dev/enemy_ai/enemy_rig_fight.gd": 243,
+        "project/dev/foes_n31/play_take.gd": 217,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_stills.gd": 288,
         "project/dev/gauntlet/gauntlet.gd": 213,
@@ -718,7 +721,7 @@
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 78
+      "total": 79
     },
     "lane_named_dev_dirs": {
       "accepted": [

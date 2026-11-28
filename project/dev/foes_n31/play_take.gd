@@ -47,6 +47,7 @@ var _per_s: Array[Dictionary] = []
 var _stalk: bool = false
 var _dodge: bool = false
 var _track: StalkTrack = StalkTrack.new()
+var _swings: SwingLog
 
 
 func _invalid_arg(args: ArenaArgs) -> String:
@@ -64,8 +65,17 @@ func _invalid_arg(args: ArenaArgs) -> String:
 	_follow = StringName(args.text("--follow"))
 	_stalk = args.has("--stalk")
 	_dodge = args.has("--dodge")
+	if _dodge or OS.get_environment("GTAI_SWING_LOG") == "1":
+		_swings = SwingLog.new()
 	camera_ppm = args.text("--zoom-ppm", "32").to_float()
 	return super._invalid_arg(rest)
+
+
+func _open_street(args: ArenaArgs) -> GauntletSession:
+	var street: GauntletSession = super._open_street(args)
+	if street != null and _swings != null and street.pilot.guard != null:
+		street.pilot.guard = _swings.damage
+	return street
 
 
 func _run_headless() -> void:
@@ -73,6 +83,11 @@ func _run_headless() -> void:
 	while not waves.done and session.tick() < RUN_TICKS and run.wave < _wave:
 		session.step()
 	_note_spawn()
+	if _swings != null and _spawn_tick >= 0 and _follow != &"":
+		_aim()
+		while not waves.done and run.wave == _wave and session.tick() - _spawn_tick < _frames_total:
+			session.step()
+			_aim()
 	_result_path = ""
 	_summary("scout")
 	var ok: bool = _spawn_tick >= 0
@@ -91,6 +106,8 @@ func _open_view(film: bool) -> void:
 	while not waves.done and session.tick() < target and (_take_tick >= 0 or run.wave < _wave):
 		session.step()
 		_note_spawn()
+		if _swings != null and run.wave == _wave:
+			_aim()
 	super._open_view(film)
 	get_window().size = FRAME
 	_last_tick = session.tick()
@@ -145,13 +162,17 @@ func _bot() -> GauntletPilot:
 
 
 func _aim() -> void:
-	if _follow == &"" or view == null:
+	if _follow == &"":
 		return
 	var foe: Fighter = _track.follow(
 		session.stage.arena, _follow, _capturing and _written < _frames_total
 	)
-	view.focus = foe.pos if foe != null else Vector2.INF
-	if pilot is StalkPilot:
+	if view != null:
+		view.focus = foe.pos if foe != null else Vector2.INF
+	if _swings != null:
+		var dodge_at: int = (pilot as DodgePilot).dodge_tick if pilot is DodgePilot else -1
+		_swings.observe(session.stage.arena, foe, dodge_at)
+	if pilot is StalkPilot and view != null:
 		(pilot as StalkPilot).target = view.focus
 	elif pilot is DodgePilot:
 		(pilot as DodgePilot).feed(session.stage.arena, foe)
