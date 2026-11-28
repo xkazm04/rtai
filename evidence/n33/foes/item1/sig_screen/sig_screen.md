@@ -31,3 +31,27 @@ The masters are `sig_screen_shield_left.mp4`, `sig_screen_shield_right.mp4` and 
 ## Checks
 
 The new screen tests and existing shield suite passed all 15 tests. The code commit passed all 19 pre-commit checks. Mutation sampled 8 of 17 eligible faults on lines 8–26 of `foe_sig_screen.gd`. The focused screen test killed 8/(8+0), with zero invalid mutants and zero timeouts. The per-mutant verdicts are in `mutate.json`. The runner used `--scratch --max=8 --lines=8-26 --tests=test_foe_sig_screen` and seeded the scratch project's import cache from this worktree before its headless import.
+
+## Round 2
+
+### Difficulty
+
+**PASS.** The average bot took 6.79 fewer HP of damage per late wave with the shield screen enabled (−8.06%). The allowed increase was 12.64 HP (+15% of the off mean). The median wave reached was **5 in both arms** across all 47 seed pairs.
+
+| Waves 9–14, HP per wave | Seed pairs | Off mean ± SD | On mean ± SD | Paired change ± SD | Change |
+|---|---:|---:|---:|---:|---:|
+| All waves each arm reached | 17 | 84.25 ± 32.43 | 77.46 ± 20.41 | −6.79 ± 34.89 | −8.06% |
+| Only wave numbers both arms reached | 17 | 81.62 ± 35.24 | 66.32 ± 31.02 | −15.30 ± 55.99 | −18.75% |
+
+For each seed and arm, we averaged Rivet’s recorded `damage_taken` across waves 9–14 that the bot entered, including the wave of death. Each seed then received equal weight. Both arms reached wave 9 on the same 17 seeds. The other 30 contribute to the progression median. SD is the sample standard deviation across seeds, and paired change is on minus off. The second row uses the 27 matched seed-and-wave observations to check how survival affects the comparison. Every seed’s inputs are in [round2_damage.csv](round2_damage.csv). Empty cells mean the bot died before that wave.
+
+| Wave | Seeds reaching it, off / on | Matched seeds | Off mean HP ± SD | On mean HP ± SD | Paired change HP ± SD |
+|---:|---:|---:|---:|---:|---:|
+| 9 | 17 / 17 | 17 | 76.83 ± 41.83 | 51.83 ± 36.21 | −25.00 ± 52.04 |
+| 10 | 9 / 14 | 8 | 65.46 ± 37.95 | 88.22 ± 36.49 | +22.75 ± 66.42 |
+| 11 | 5 / 3 | 1 | 16.76 | 33.60 | +16.84 |
+| 12 | 3 / 2 | 1 | 110.00 | 97.51 | −12.49 |
+| 13 | 2 / 1 | 0 | — | — | — |
+| 14 | 1 / 1 | 0 | — | — | — |
+
+These are the 94 completed Round 1 runs at `9c092f2e6`, with the signature list set to `none` or `shield_robot`. Each seed, arm and terminal wave was checked against the archived observer record. The screen made wave 9 easier for the average bot on this sample. Wave 10 cost more among its eight matched survivors, and waves 11–14 had too few matched survivors for a difficulty verdict of their own.
