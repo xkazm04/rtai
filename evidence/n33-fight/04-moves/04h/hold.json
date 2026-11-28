@@ -1,0 +1,74 @@
+[
+	{
+		"after": 6,
+		"before": 19,
+		"facing": 0,
+		"weapon": "katana"
+	},
+	{
+		"after": 6,
+		"before": 19,
+		"facing": 90,
+		"weapon": "katana"
+	},
+	{
+		"after": 6,
+		"before": 19,
+		"facing": 180,
+		"weapon": "katana"
+	},
+	{
+		"after": 6,
+		"before": 11,
+		"facing": 0,
+		"weapon": "electro_baton"
+	},
+	{
+		"after": 6,
+		"before": 11,
+		"facing": 90,
+		"weapon": "electro_baton"
+	},
+	{
+		"after": 6,
+		"before": 11,
+		"facing": 180,
+		"weapon": "electro_baton"
+	},
+	{
+		"after": 6,
+		"before": 21,
+		"facing": 0,
+		"weapon": "plasma_sword"
+	},
+	{
+		"after": 6,
+		"before": 21,
+		"facing": 90,
+		"weapon": "plasma_sword"
+	},
+	{
+		"after": 6,
+		"before": 21,
+		"facing": 180,
+		"weapon": "plasma_sword"
+	},
+	{
+		"after": 6,
+		"before": 20,
+		"facing": 0,
+		"weapon": "chainsaw"
+	},
+	{
+		"after": 6,
+		"before": 20,
+		"facing": 90,
+		"weapon": "chainsaw"
+	},
+	{
+		"after": 6,
+		"before": 20,
+		"facing": 180,
+		"weapon": "chainsaw"
+	}
+]
