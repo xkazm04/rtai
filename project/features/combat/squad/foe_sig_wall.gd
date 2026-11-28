@@ -73,7 +73,8 @@ func velocity(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 			return Vector2.ZERO
 		return to.normalized() * e.arch.speed_mps
 	if map != null and not map.clear_line(e.pos, e.goal):
-		return mind.walk_to(e.goal, map)
+		# A slot can lie inside the prop hiding Rivet. Route around it to regain sight.
+		return mind.walk_to(e.goal if e.sees else pit.rivet_pos, map)
 	return ((e.goal - e.pos) * SimClock.TICK_RATE).limit_length(e.arch.speed_mps)
 
 

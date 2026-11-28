@@ -95,6 +95,31 @@ func test_an_already_formed_rank_advances_together_inside_six_metres() -> void:
 		assert_almost_eq(rank[i].pos.x, rank[0].pos.x, 0.001)
 
 
+func test_blind_rank_rounds_a_planter_to_reach_rivet() -> void:
+	# Wave 3, seed 14: the planter and kerb leave the rank facing blocked slots.
+	var walls: ArenaWalls = ArenaWalls.new()
+	walls.boxes = [Rect2(-21, 6, 32, 1), Rect2(-1.15, 3.1, 2.3, 2)]
+	map = GuardRouteMap.new(Rect2(-24, -7, 32, 14), walls.boxes, null, 0.45)
+	squad.set_route_map(map)
+	arena.rivet.pos = Vector2(-1.66, 5.42)
+	var rank: Array[Fighter] = [
+		_spawn(Vector2(1.60, 3.64)), _spawn(Vector2(1.26, 5.55)), _spawn(Vector2(1.60, 4.66))
+	]
+	for h: Fighter in rank:
+		h.facing = h.pos.direction_to(arena.rivet.pos)
+		assert_false(map.clear_line(h.pos, arena.rivet.pos))
+	var initial_hp: float = arena.rivet.hp
+	for tick: int in 600:
+		arena.tick += 1
+		for h: Fighter in squad.assign(arena):
+			@warning_ignore("return_value_discarded")
+			squad.step(h, arena, rng)
+			h.pos = walls.push_out(h.pos, h.radius_m)
+		if arena.rivet.hp < initial_hp:
+			break
+	assert_lt(arena.rivet.hp, initial_hp, "the rank must find a lane and land a baton hit")
+
+
 func test_solo_releases_the_slot_after_its_only_partner_dies() -> void:
 	var h: Fighter = _spawn(Vector2.ZERO)
 	var partner: Fighter = _spawn(Vector2(0, 2))
