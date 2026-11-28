@@ -250,7 +250,16 @@ The average bot played seeds 1-20 with greedy picks, wheel controls and the ship
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | 1.00 (32 / 20), Round 3 default | 75.50 | 32.63 | +13.61 | 36.79 | 183 | 64 | 516.75 | 34.97% | MISS on HP |
 | 0.75 (24 / 15) | 72.62 | 31.91 | +10.72 | 37.57 | 211 | 81 | 460.94 | 38.39% | MISS on both |
+| 0.65 (21 / 13) | 65.85 | 21.83 | +3.96 | 27.92 | 161 | 62 | 328.31 | 38.51% | MISS on hit share |
 
 At `89c482dcb`, k=0.75 missed the damage limit by 1.44 HP and the upper hit-share limit by 0.42 percentage points. All 20 ordinary runs completed on their first attempt. The launch observer reproduced every result and kind tally byte for byte. Its per-seed hit counts matched the gauntlet's wave counters. The trooper's share of HP comes from the per-kind tally, with 0.00 HP unattributed across these seeds. [Per-seed pairs and rocket counts](rail_rocket_k0.75/rail.csv) / [Run results and launch traces](rail_rocket_k0.75/runs/)
 
 Each rail uses a commit snapshot exported with a private Git index under this lane's `build/`. The ordinary pass runs `tools/gauntlet/kinds.mjs --seeds=20 --waves=4` in the snapshot. A second pass installs the Round 3 launch observer in that copy, so a trooper that dies during its firing tick still counts. [Round 3 observer](round3/rocket_trace.gd.inc) / [Snapshot and observer method](round3/measure.mjs)
+
+**Final verdict at `e8498b132`: MISS on hit share.** Mean damage cleared the 71.18 HP limit by 5.33 HP. The 62 hits in 161 launches put hit share 3.54 percentage points above the full default's 34.97%, exceeding the allowed shift by 0.54 points. All 20 seeds completed on their first attempt. The observer reproduced every ordinary result and kind tally byte for byte, and each seed's hits matched the gauntlet's counter. Unattributed damage was 0.00 HP. [Per-seed pairs and rocket counts](rail_rocket_k0.65/rail.csv) / [Run results and launch traces](rail_rocket_k0.65/runs/)
+
+Rivet gets the same warning and the trooper has the same firing cooldown, but a rocket that lands now costs about a third less health on these seeds (5.30 HP per hit against 8.07 in Round 3).
+
+The only forced test update was `test_pressure_takes.gd`: the seed-1 steady circle survives the 10 s mark with 4.31 HP and falls at tick 686. Both final changed suites passed after the audio-driving test retried. The full suites passed with 4,772 tests at k=0.75 and 4,776 at k=0.65, with two skips each. No replay or tape digest needed re-pinning. The single native parity run at k=0.75 matched the previous digest `94b2865f7f17d778` bit for bit over 1,200 steps (40 checks, 3,502 floats) and caught the planted mutation at step 629.
+
+Quest 1 replayed identically at k=0.65 with its existing hash `1111b382a4df6c875c9e75718faa4c281cbd340b947ab5905982691691f8bbb2` (19,109 ticks, 49 kills, 64 shots). The city replay and 60 s replay scenarios also passed.
