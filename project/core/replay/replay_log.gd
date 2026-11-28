@@ -6,6 +6,32 @@ extends RefCounted
 
 const SCHEMA: String = "gtai.replay/1"
 const CHECKPOINT_EVERY: int = 60
+## Optional flags field of the v1 header. Only these keys may override the playback launch.
+const SIM_FLAGS: PackedStringArray = [
+	"--bikes",
+	"--car-doors",
+	"--claw-graze",
+	"--cover",
+	"--enemy-brain",
+	"--foe-cover",
+	"--foe-fire",
+	"--foe-gun-damage",
+	"--foe-moves",
+	"--foe-shooters",
+	"--hit-shove",
+	"--kill-feed",
+	"--melee-sweep",
+	"--no-cover",
+	"--no-vault",
+	"--ohm-bolt-delay",
+	"--plasma-wide",
+	"--quest-blade",
+	"--quest-guns",
+	"--shard-pop",
+	"--sim-police",
+	"--traffic-yields",
+	"--vault",
+]
 
 var master_seed: int = 0
 var build: String = ""
@@ -15,11 +41,25 @@ var checkpoints: Array[String] = []
 var timeline: Array[String] = []
 var _change_ticks: Array[int] = []
 var _change_inputs: Array[int] = []
+var _unbound_flags: Array[String] = launch_flags()
 
 
 func _init(p_master_seed: int = 0, p_build: String = build_id()) -> void:
 	master_seed = p_master_seed
 	build = p_build
+
+
+## Snapshot the launch at record time for worlds with no player-controls binding (e.g. city).
+static func launch_flags() -> Array[String]:
+	var flags: Array[String] = []
+	for flag: String in SIM_FLAGS:
+		var value: String = LaunchArgs.value(flag)
+		if flag == "--claw-graze":  # 04g-e: on unless =off; a tape names it when on
+			flags.append_array([] if value == "off" else [flag])
+		elif LaunchArgs.has(flag):
+			flags.append(flag if value.is_empty() else flag + "=" + value)
+	flags.sort()
+	return flags
 
 
 ## Engine build + game version. The export pipeline will stamp a git hash into the version.
@@ -45,7 +85,15 @@ static func load_file(path: String) -> ReplayLog:
 		Log.error("replay", "%s: input_ticks and inputs differ in length" % path)
 		return null
 	var log: ReplayLog = ReplayLog.new(_int(d.get("master_seed")), str(d.get("build", "")))
-	log.set_meta(&"record_options", {"controls": d.controls} if d.has("controls") else {})
+	log._unbound_flags.clear()
+	var options: Dictionary = {"controls": d.controls} if d.has("controls") else {}
+	if d.has("flags"):
+		var flags: Array = d.flags if d.flags is Array else []
+		if not d.flags is Array or not flags.all(func(arg: Variant) -> bool: return arg is String):
+			Log.error("replay", "%s: flags must be an array of strings" % path)
+			return null
+		options["flags"] = flags
+	log.set_meta(&"record_options", options)
 	log.ticks = _int(d.get("ticks"))
 	log.final_hash = str(d.get("final_hash", ""))
 	var saved_checkpoints: Array = d.get("checkpoints", [])
@@ -141,6 +189,8 @@ func to_dict() -> Dictionary:
 		"inputs": _change_inputs,
 	}
 	var options: Dictionary = get_meta(&"record_options", {})
+	if options.is_empty() and not _unbound_flags.is_empty():
+		tape["flags"] = _unbound_flags
 	return tape.merged(options)
 
 

@@ -61,9 +61,10 @@ static func step(rig: CutRig) -> void:
 static func on_tint(rig: CutRig, on: bool) -> void:
 	if rig.head_card == null:
 		return
-	var raw: bool = rows()[_key(rig)][4] == true
-	var mat: ShaderMaterial = PartMaterials.get_mat(PartMaterials.PartKind.PART, on, 0)
-	rig.head_card.material = null if raw and not on else mat
+	if rows()[_key(rig)][4] == true:  # n33 03i: a raw card flashes its own drawing, never the print
+		rig.head_card.material = CastFarCard.tint_of(on)
+		return
+	rig.head_card.material = PartMaterials.get_mat(PartMaterials.PartKind.PART, on, 0)
 
 
 ## A variant swap (CutRig.apply_variant) or an art change drops the card; renamed first, so a card
@@ -149,8 +150,10 @@ static func _build(rig: CutRig) -> void:
 	var cell: Vector2 = Vector2(card.texture.get_width() / float(FRAMES), card.texture.get_height())
 	var anchor_y: float = row[1]
 	card.offset = Vector2(-cell.x * 0.5, -cell.y * anchor_y)
-	if row[4] != true or rig.is_tinted():
+	if row[4] != true:
 		card.material = PartMaterials.get_mat(PartMaterials.PartKind.PART, rig.is_tinted(), 0)
+	elif rig.is_tinted():
+		card.material = CastFarCard.tint_of(true)
 	card.z_index = rig.plan.head_z
 	card.set_meta(&"art", ViewMode.shared().art)
 	rig.head.add_child(card)

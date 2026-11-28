@@ -37,10 +37,14 @@ const BLADE_LEFT: Array[StringName] = [&"katana", &"plasma_sword", &"chainsaw"]
 ## the strike, not from one upright facing frame (the boss blade film's t308). View only.
 ## --rivet-strike-hold=off (CastFlags) = the clip ends with its recovery (the before).
 const HOLD_TICKS: int = 6
+## n33 fight 04h (the drawing follows the sim): a blade's drawn strike cell eases to the facing's
+## guard this many clip ticks past the last cut tick, whatever the clip's own hold does.
+const FOLLOW_KEEP: int = 6
 static var enabled: bool = true
 static var left_strike: bool = true
 static var blade_left: bool = true
 static var hold: bool = true
+static var follow: bool = true
 
 
 ## True when `weapon` turned left draws its drawn left strip (never mirrored): a one-handed hold
@@ -71,7 +75,8 @@ static func path_or(rig: CutRig, art: String, weapon: StringName, path: String) 
 	if w != "":
 		return w if RivetStrips.has_file(w) else path
 	if not winding(rig):
-		if left_strike and path == eq + "_left.png" and struck(rig) and _strikes_left(rig, weapon):
+		var on: bool = struck(rig) and not past_follow(rig)  # 04h: back in guard by last cut + 7
+		if left_strike and path == eq + "_left.png" and on and _strikes_left(rig, weapon):
 			w = eq + LEFT_STRIKE_FILE
 	elif path == eq + ".png":
 		w = eq + FILE
@@ -110,6 +115,29 @@ static func winding(rig: CutRig) -> bool:
 static func struck(rig: CutRig) -> bool:
 	var t: float = rig.clips.strike_t
 	return t >= 0.0 and t >= rig.clips.strike_ph.x
+
+
+## n33 04h: the clip tick of the strike's last cut (MeleeSweep.window's last, rebuilt from the
+## clip's phases: ceil(w + a + 0.12 r) + 1 in ticks, the view clip leading the sim by two).
+static func last_cut_tick(rig: CutRig) -> int:
+	var ph: Vector3 = rig.clips.strike_ph
+	var dt: float = SimClock.TICK_DT
+	return int(ceilf((ph.x + ph.y + 0.12 * ph.z) / dt - 0.001)) + 1
+
+
+## n33 04h: true from the tick after last cut + FOLLOW_KEEP ticks: the drawn weapon is back in guard
+## (view only; `struck` and the clip's hold stay for the next swing and the reach).
+static func past_follow(rig: CutRig) -> bool:
+	var t: float = rig.clips.strike_t
+	if not follow or t < 0.0:
+		return false
+	var from: int = last_cut_tick(rig) + FOLLOW_KEEP + 1
+	return t >= (float(from) - 0.5) * SimClock.TICK_DT
+
+
+## n33 04h: a strike clip is running and its drawn weapon is still in follow-through.
+static func striking(rig: CutRig) -> bool:
+	return rig.clips.strike_t >= 0.0 and not past_follow(rig)
 
 
 ## True for a strip this slot owns (a wind-up strip or the drawn left strike).

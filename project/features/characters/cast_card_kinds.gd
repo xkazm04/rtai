@@ -33,6 +33,7 @@ static func padded(path: String) -> bool:
 			file.begins_with("appliance_warden_")
 			or file.begins_with("robot_gunner_")
 			or file.begins_with("robot_thug_")
+			or file == "shield_robot_hit.png"
 			or file == "contractor_attack.png"
 			or file == "contractor_cast_hit.png"
 		)

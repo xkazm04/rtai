@@ -16,12 +16,20 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--melee-sweep",
 	"--bot-salt",
 	"--pick-filter",
-	"--wave-timeout"
+	"--wave-timeout",
+	"--pick-hold",
+	"--machine-jolt"
 ]
+## Ticks the world keeps running after a wave's last kill before the pick cards open: -1 = as long
+## as that death needs (LastKillHold), 0 = the old behaviour (cards on the clear tick, world frozen
+## behind them), more = a fixed hold. See evidence/n33-fight/01-last-kill.
+const PICK_HOLD_TICKS: int = -1
 const RUN_TICKS: int = 216000
 const BOT_PATH: String = "res://features/gauntlet/bot/gauntlet_bot.gd"
 
 @export var camera_ppm: float = 32.0
+
+var pick_hold: int = PICK_HOLD_TICKS
 
 var run: GauntletRun = GauntletRun.new()
 var session: GauntletSession
@@ -30,6 +38,7 @@ var waves: GauntletWaves
 var view: GauntletView
 var hud: GauntletHud
 var pick_view: GauntletPickView
+var cast: ArenaRigs
 var _rockets: GauntletRocketProbe = GauntletRocketProbe.new()
 var _result_path: String = ""
 
@@ -42,6 +51,7 @@ func _ready() -> void:
 		get_tree().quit(2)
 		return
 	run.seed = args.text("--seed", "0").to_int()
+	pick_hold = args.text("--pick-hold", str(PICK_HOLD_TICKS)).to_int()
 	run.profile = StringName(args.text("--bot", "human"))
 	if args.has("--bot"):
 		pilot = _bot()
@@ -95,8 +105,11 @@ func _process(_delta: float) -> void:
 func _physics_process(_delta: float) -> void:
 	if session == null or waves.done:
 		return
-	if waves.pending.is_empty():
+	var holding: bool = pick_view != null and pick_view.holding()
+	if waves.pending.is_empty() or holding:
 		session.world.loop().frame(SimClock.TICK_DT)
+		if holding:
+			pick_view.hold_step()
 	elif pick_view != null and pilot != null:
 		pick_view.advance()
 
@@ -124,12 +137,15 @@ func _open_view(film: bool) -> void:
 		pick_view = GauntletPickView.new()
 		pick_view.waves = waves
 		pick_view.pilot = pilot
+		pick_view.hold_ticks = pick_hold
 		hud.add_child(pick_view)
 		hud.move_child(hud.get_node(^"Status"), -1)
-	var cast: ArenaRigs = ArenaRigs.new()
+	cast = ArenaRigs.new()
 	add_child(cast)
 	@warning_ignore("return_value_discarded")
 	cast.attach(session.stage, view, session.world.context())
+	if pick_view != null and pick_hold < 0:
+		pick_view.watch_deaths(session, cast)
 	if cast.ghost_view != null:
 		view.style_ghost_meter(cast.ghost_view.hud)
 	session.live.viewport = get_viewport()
@@ -138,7 +154,8 @@ func _open_view(film: bool) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if session != null and waves != null and waves.pending.is_empty():
+	var held: bool = pick_view != null and pick_view.holding()
+	if session != null and waves != null and (waves.pending.is_empty() or held):
 		session.live.note_event(event)
 
 

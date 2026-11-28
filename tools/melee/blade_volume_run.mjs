@@ -76,7 +76,8 @@ export function read(scratch, radiusM = 0) {
       if (pts.length === 0) continue;
       ticks[k] = pts;
       masks[k] = mask;
-      const p = polar(pts, Number(facing));
+      const pose = meta.poses?.[String(k)];
+      const p = polar(pts, Number(facing), 0.3, pose ? [pose[0], pose[1]] : [0, 0]);
       if (p) pol[k] = p;
     }
     out.facings[facing] = { meta, ticks, polar: pol, masks, body, bodies, cuts, repeats: repeats(scratch, facing, m) };

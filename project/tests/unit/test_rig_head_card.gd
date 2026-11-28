@@ -39,6 +39,9 @@ func test_a_raw_card_flashes_on_a_hit_then_draws_raw() -> void:
 	rig.head_card = autofree(Sprite2D.new())
 	RigHeadCard.on_tint(rig, true)
 	assert_not_null(rig.head_card.material, "the hit flash reaches the card")
+	assert_same(
+		rig.head_card.material, InkHit.flash_material(), "its own drawing lifted, not printed"
+	)
 	RigHeadCard.on_tint(rig, false)
 	assert_null(rig.head_card.material, "a pre-printed card draws raw again")
 

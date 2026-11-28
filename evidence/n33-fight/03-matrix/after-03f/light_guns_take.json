@@ -1,0 +1,68 @@
+{
+  "source_revision": "7234bea71346dac0e0dac90fdb03cb46914ebb6c",
+  "masters_directory": "C:/Users/kazda/kiro/gtai-masters/n33/fight/03-reaction",
+  "scene": "res://dev/fight_n33/gauntlet_take.tscn",
+  "runner": "tools/fight_n33/gauntlet_take.mjs",
+  "seed": 38,
+  "wave": 8,
+  "bot": "average",
+  "pick": "random",
+  "controls": "wheel",
+  "pick_view": true,
+  "tilt_degrees": 70,
+  "starting_tick": 6700,
+  "capture": "Each process warmed up the real bot independently through tick 6700 with default shove. The left process then applied --hit-shove=off. A capture-only adapter accepted that flag at the gauntlet entry and recorded the simulation tick after each draw.",
+  "comparison": "Each pair shows one simulation tick. Where either take lingered on a tick, its counterpart held the same tick until both advanced. The 32 px/m movie uses an unscaled 960 px crop from each 1080p view.",
+  "movie": {
+    "file": "light_guns_shove_off_on.mp4",
+    "title": "Machine pistol against riot cops and robot thugs",
+    "ppm": 32,
+    "before": "left",
+    "note": "Seed 38, wave 8, average bot with random picks and wheel controls. Both sides run from the same seed, switching the left side off at tick 6700. Matched simulation ticks 6745 through 7675. 993 frames at 60 fps, 16.55 seconds.",
+    "width": 1920,
+    "height": 1080,
+    "fps": 60,
+    "frames": 993,
+    "first_tick": 6745,
+    "last_tick": 7675,
+    "sha256": "5b629d0621534c387bd08b22d194a75a5d1d95f13258df9a9981d7a78edb3a83"
+  },
+  "contacts": {
+    "off": {
+      "machine_pistol_contacts_by_target": {
+        "riot_cop": 1,
+        "robot_gunner": 2,
+        "robot_thug": 18,
+        "rocket_trooper": 4,
+        "sentry_turret": 13
+      },
+      "struck_events_on_hostiles": 38
+    },
+    "on": {
+      "machine_pistol_contacts_by_target": {
+        "riot_cop": 1,
+        "robot_gunner": 2,
+        "robot_thug": 18,
+        "rocket_trooper": 4,
+        "sentry_turret": 6,
+        "swat": 1
+      },
+      "struck_events_on_hostiles": 33
+    }
+  },
+  "still": {
+    "file": "light_guns_shove_off_on_64ppm.png",
+    "title": "First machine-pistol hit on the riot cop",
+    "ppm": 64,
+    "before": "left",
+    "note": "Seed 38, wave 8, tick 6998. Both native 64 px/m views show the same surviving riot cop at contact. Left has shove off and right uses the default.",
+    "width": 1920,
+    "height": 1080,
+    "tick": 6998,
+    "fighter_id": 92,
+    "sha256": "d0dd4d177c6f49dbdc453ce6174e98258a099e49c3a4d40bcc2cfd96c339eda7"
+  },
+  "entry_script": "res://dev/gauntlet/gauntlet.gd",
+  "frame_review": "At ticks 6998, 7000 and 7004 the riot cop gives a short step along the shot and briefly holds his footing. The movement is subtle at 32 px/m.",
+  "capture_diagnostics": "All four final runs exited successfully. Godot logged retained resources at shutdown after recording the frames."
+}

@@ -21,6 +21,7 @@ var enabled: bool = true
 var kill_kick_scale: float = 1.5
 ## The restraint (hit_feel.json `cap`): kicks per tick, shakes and hit-stop ticks per second.
 var cap: Dictionary = {}
+var shove: Dictionary = {}
 var _weapons: Dictionary[StringName, Dictionary] = {}
 var _rows: Dictionary[StringName, Dictionary] = {}
 var _flash_until: Dictionary[int, int] = {}
@@ -51,6 +52,7 @@ static func shipped(rig: CameraRig = null, path: String = TABLE) -> HitFeel:
 		}
 	hf.kill_kick_scale = t.num(t.raw, "kill_kick_scale")
 	hf.cap = t.object(t.raw, "cap")
+	hf.shove = t.object(t.raw, "shove")
 	for row: Variant in t.array(t.raw, "weapons"):
 		var w: Dictionary = row if row is Dictionary else {}
 		var id: String = t.text(w, "id")
@@ -112,6 +114,11 @@ func land(target_id: int, hit_class: StringName, dir: Vector2, lethal: bool, tic
 func knock_scale(hit_class: StringName) -> float:
 	var row: Dictionary = _rows.get(hit_class, {})
 	return row.get("knock", 1.0)
+
+
+func stagger_ticks(hit_class: StringName) -> int:
+	var row: Dictionary = _rows.get(hit_class, {})
+	return row.get("stagger", 0)
 
 
 ## The victim's hit flash at `tick`, 1 on the hit fading to 0 (views tint the sprite with it).

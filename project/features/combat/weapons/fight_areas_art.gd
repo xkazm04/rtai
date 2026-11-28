@@ -10,10 +10,7 @@ const TRAIL_M: float = 4.0
 const LOB_M: float = 2.2
 ## A fire patch this wide or wider burns as a ring (see _patch).
 const RING_PATCH_M: float = 4.0
-## Over a body that fell in the fire the flames thin out (showcase REQUEST 27: the molotov's
-## victim was never seen): from CLEAR_AFTER ticks after the kill, over CLEAR_RAMP ticks, a flame
-## within CLEAR_M of the corpse shrinks, fades and is pushed off it: the fire opens round the
-## body, so the char corpse reads inside a ring of flames.
+## After the kill, nearby flames shrink and move outward so the charred body shows through.
 const CLEAR_AFTER: int = 6
 const CLEAR_RAMP: int = 18
 const CLEAR_M: float = 2.2
@@ -23,6 +20,7 @@ const CLEAR_PUSH_M: float = 1.0
 
 static func draw(ci: CanvasItem, arena: CombatArena, tick: int) -> void:
 	var a: FightAreas = arena.areas
+	RocketBlastView.sync(ci, a, tick)
 	var dead: Array[Vector3] = corpses(arena.hostiles, tick)
 	for i: int in a.patches.size():
 		_patch(ci, a.patches[i], a.patch_ticks[i], tick, dead)
@@ -36,6 +34,8 @@ static func draw(ci: CanvasItem, arena: CombatArena, tick: int) -> void:
 			if StunCrowd.electric(e, tick) and not WeaponFxElectro.stun(ci, h.pos, tick + h.id, n):
 				_stun(ci, h.pos, tick + h.id)
 	for i: int in a.blasts.size():
+		if RocketBlastView.behind(a.blasts[i], tick - a.blast_ticks[i], a):
+			continue
 		if FightShardArt.own_pop and a.blasts[i].z < FightScorch.MIN_BLAST_M:  # the shard's pop
 			FightShardArt.pop(ci, a.blasts[i], tick - a.blast_ticks[i])
 		elif not WeaponFxArt.blast(ci, a.blasts[i], tick - a.blast_ticks[i], a):

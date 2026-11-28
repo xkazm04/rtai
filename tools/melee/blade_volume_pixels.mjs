@@ -88,7 +88,9 @@ export function offAim(p, facingDeg) {
 }
 
 /** {deg: [min, max] off the aim, reach_m: max distance} of ground points, null when empty. */
-export function polar(points, facingDeg, minReach = 0.3) {
+/** n33 02a: `at` = Rivet's ground point at that tick (poses[k], his lunge) adds reach_rig_p95, the bulk reach off
+ * HIM (the sweep tests reach + body from where he stands, MeleeSweep.crosses), next to reach_p95 off his start. */
+export function polar(points, facingDeg, minReach = 0.3, at = null) {
   const far = points.filter((p) => Math.hypot(p[0], p[1]) >= minReach);
   if (far.length === 0) return null;
   let lo = Infinity, hi = -Infinity, reach = 0;
@@ -104,7 +106,8 @@ export function polar(points, facingDeg, minReach = 0.3) {
   const q = (xs, f) => xs[Math.min(xs.length - 1, Math.floor(f * xs.length))];
   // deg_p5_p95 / reach_p95: the bulk of the mask (stray specks of arena motion do not widen it)
   return { deg: [r1(lo), r1(hi)], reach_m: Math.round(reach * 100) / 100, points: far.length,
-    deg_p5_p95: [r1(q(angs, 0.05)), r1(q(angs, 0.95))], reach_p95: Math.round(q(dists, 0.95) * 100) / 100 };
+    deg_p5_p95: [r1(q(angs, 0.05)), r1(q(angs, 0.95))], reach_p95: Math.round(q(dists, 0.95) * 100) / 100,
+    ...(at ? { reach_rig_p95: Math.round(q(far.map((p) => Math.hypot(p[0] - at[0], p[1] - at[1])).sort((a, b) => a - b), 0.95) * 100) / 100 } : {}) };
 }
 
 /** True when any ground point lies within r of the centre c (a body circle the drawn swing touches). */

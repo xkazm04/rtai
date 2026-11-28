@@ -75,6 +75,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--melee-dir",
 	# n31 melee 02: hit on every drawn cutting tick, blade sector; default on, =off is the before
 	"--melee-sweep",
+	"--claw-graze",  # n33 fight 04g-b/e: the claw graze; on by default, =off
 	"--plasma-wide",  # n32 melee 02b: the plasma sword draws and hits its full swing arc
 	# n7-melee: --kerf-glide=off snaps the camera with each Kerf blink (the before)
 	"--kerf-glide",
@@ -148,6 +149,8 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--foe-cover",  # n32 foes: =sticky a token-less cop keeps its cover spot; =legacy re-picks
 	"--foe-shooters",  # n32 foes: <share>[:<min>] squad shooter cap over the fire preset
 	"--foe-gun-damage",  # n32 foes: <pistol>:<rifle> own-gun damage over the fire preset
+	"--hit-shove",  # off restores the original living gun-hit reaction
+	"--machine-jolt",  # n33 fight: robot card jolt on by default, =off uses the hit cell
 ]
 var _values: Dictionary[String, String] = {}
 var _unknown: Array[String] = []

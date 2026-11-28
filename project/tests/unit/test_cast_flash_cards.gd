@@ -1,8 +1,6 @@
 extends GutTest
 ## The turret and war machine cards flash with their rig like the gunner, shield and thug cards.
 
-const LIT: PartMaterials.PartKind = PartMaterials.PartKind.PART
-
 var _previous_mode: ViewMode
 var _previous_cards: CastCards
 
@@ -14,7 +12,7 @@ func test_turret_card_flashes_with_its_rig() -> void:
 	assert_null(card.material)
 	rig.set_tint(true)
 	card.sync_tint(rig.is_tinted())
-	assert_eq(card.material, PartMaterials.get_mat(LIT, true, 0))
+	assert_eq(card.material, InkHit.flash_material())
 	rig.set_tint(false)
 	card.sync_tint(rig.is_tinted())
 	assert_null(card.material)
@@ -36,7 +34,7 @@ func test_war_card_flashes_with_its_rig_and_the_vent_keeps_its_glow() -> void:
 	assert_null(card.material)
 	rig.set_tint(true)
 	card.sync_tint(rig.is_tinted())
-	assert_eq(card.material, PartMaterials.get_mat(LIT, true, 0))
+	assert_eq(card.material, InkHit.flash_material())
 	assert_eq(card._vent.material, glow)
 	rig.set_tint(false)
 	card.sync_tint(rig.is_tinted())
@@ -47,7 +45,7 @@ func test_war_card_flashes_with_its_rig_and_the_vent_keeps_its_glow() -> void:
 func test_far_card_sync_tint_follows_the_rig() -> void:
 	var card: CastFarCard = add_child_autofree(CastFarCard.new())
 	card.sync_tint(true)
-	assert_eq(card.material, PartMaterials.get_mat(LIT, true, 0))
+	assert_eq(card.material, InkHit.flash_material())
 	card.sync_tint(false)
 	assert_null(card.material)
 
@@ -59,7 +57,7 @@ func test_turret_show_rig_lights_and_clears_the_card_with_the_rig() -> void:
 	rig.set_tint(true)
 	assert_false(FoeTurretCardView.show_rig(host, h, rig, true))
 	var card: FoeTurretCardView = rig.get_meta(FoeTurretCardView.CARD)
-	assert_eq(card.material, PartMaterials.get_mat(LIT, true, 0))
+	assert_eq(card.material, InkHit.flash_material())
 	rig.set_tint(false)
 	assert_false(FoeTurretCardView.show_rig(host, h, rig, true))
 	assert_null(card.material)
@@ -73,7 +71,7 @@ func test_war_show_rig_lights_and_clears_the_card_with_the_rig() -> void:
 	rig.set_tint(true)
 	assert_false(FoeWarCardView.show_rig(host, h, rig, true))
 	var card: FoeWarCardView = rig.get_meta(FoeWarCardView.CARD)
-	assert_eq(card.material, PartMaterials.get_mat(LIT, true, 0))
+	assert_eq(card.material, InkHit.flash_material())
 	rig.set_tint(false)
 	assert_false(FoeWarCardView.show_rig(host, h, rig, true))
 	assert_null(card.material)

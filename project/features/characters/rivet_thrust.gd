@@ -14,6 +14,18 @@ extends RefCounted
 ## (RECOVER_FILE, the asset lane's it458 cells in the same order: the blade drawn back level toward
 ## the guard, both feet planted, no arc) draws it instead of the slash strike cell, whose swing arc
 ## read wrong after a straight thrust. `--rivet-thrust-recover=off` (CastFlags) = the strike cell.
+## n33 fight 04b (staged, on): the cut follows the sim. The press drew the thrust at full reach
+## (the lunge's first tick was already past when the late clip started) and held one recovery cell
+## 23 ticks, then jumped to the guard (evidence/n33-fight/04-moves/04b-cause.md). Staged: the
+## wind-up cell (RivetWindup.FILE / LEFT_FILE) until CUT_LAG_TICKS past the wind-up (the lunge
+## has arrived: the sim's contact is one tick later), the thrust through the active ticks, then the
+## recovery and hold step back: the recovery cell, the wind-up cell, and (octants with no left
+## strip) the facing's own guard cell, the rest pose (RivetStrike.placed -> settle), a third each;
+## director's look: the Eq.REST cell drew him from behind and a third larger, so the guard.
+## Drawing only: damage, reach, the sweep's ticks and the combo are the sim's.
+## staged=false = the before (no launch flag yet).
+
+enum Stage { NONE, WIND, CUT, RECOVER, REWIND, GUARD }
 
 const FILE: String = "_thrust.png"
 const RECOVER_FILE: String = "_thrust_recover.png"
@@ -21,6 +33,8 @@ const CELLS: int = 3
 const SIDE: int = 0
 const CAM: int = 1
 const LEFT: int = 2
+## The cut drawn this many ticks past the clip's wind-up (the view's clip leads the sim's tick_in).
+const CUT_LAG_TICKS: int = 1
 ## The camera cell's boots above the cell bottom (strip px): its blade reaches down the cell
 ## toward the viewer, below the boots (read at 2x/4x with a 10 px ruler: the planted boot's bottom
 ## at row 176 of 256 at p70, 124 of 141 at p55; it454's 250/134 were the blade's tip).
@@ -31,6 +45,7 @@ const RECOVER_CAM_FEET: Dictionary[String, float] = {"p70": 67.0, "p55": 16.0}
 
 static var enabled: bool = true
 static var recover: bool = true
+static var staged: bool = true
 static var _hits: Dictionary[StringName, Array] = {}
 
 
@@ -42,10 +57,65 @@ static func path_or(rig: CutRig, art: String, weapon: StringName, path: String) 
 	var eq: String = RivetStrips.DIR + art + "/rivet_eq_" + String(weapon)
 	if path != eq + ".png" and path != eq + "_left.png":
 		return path
-	var file: String = (
-		FILE if thrusting(rig, weapon) else (RECOVER_FILE if recovering(rig, weapon) else "")
-	)
+	var file: String = ""
+	if staged and RivetStrips.has_file(eq + FILE):  # 04b: only a weapon with a drawn thrust
+		file = file_of(stage(rig, weapon), path == eq + "_left.png")
+	else:
+		file = FILE if thrusting(rig, weapon) else (RECOVER_FILE if recovering(rig, weapon) else "")
 	return eq + file if file != "" and RivetStrips.has_file(eq + file) else path
+
+
+## The strip suffix a stage draws ("" = the equipped strip: none, or GUARD's facing cell).
+static func file_of(st: int, left: bool) -> String:
+	match st:
+		Stage.WIND, Stage.REWIND:
+			return RivetWindup.LEFT_FILE if left else RivetWindup.FILE
+		Stage.CUT:
+			return FILE
+		Stage.RECOVER:
+			return RECOVER_FILE
+	return ""
+
+
+## n33 04b: the lunging hit's drawn stage at the rig's clip time (Stage.NONE: not a lunge).
+static func stage(rig: CutRig, weapon: StringName) -> int:
+	var t: float = rig.clips.strike_t
+	var ph: Vector3 = rig.clips.strike_ph
+	if t < 0.0 or lunge_ticks(weapon, ph) <= 0:
+		return Stage.NONE
+	var dt: float = SimClock.TICK_DT
+	var end: float = ph.x + ph.y - dt * 0.5
+	if t < minf(ph.x + CUT_LAG_TICKS * dt, ph.x + ph.y - dt) - dt * 0.5:
+		return Stage.WIND
+	if t < end:
+		return Stage.CUT
+	if not recover:
+		return Stage.NONE
+	return Stage.GUARD if RivetWindup.past_follow(rig) else Stage.RECOVER  # n33 04h
+
+
+## True when `card` shows the weapon's equipped strip in a lunge's GUARD stage (drawn octants).
+static func settles(rig: CutRig, card: Sprite2D) -> bool:
+	var weapon: StringName = RivetFrames.weapon_of(rig)
+	if not (enabled and staged) or weapon == &"" or card == null:
+		return false
+	var on: String = str(card.get_meta(RivetFrames.ON, ""))
+	if not on.ends_with("/rivet_eq_" + String(weapon) + ".png"):
+		return false
+	if not RivetStrips.has_file(on.trim_suffix(".png") + FILE):  # a lunge with no drawn thrust
+		return false
+	return RivetSwipe.blade_drawn(RivetFrames.oct_of(rig)) and stage(rig, weapon) == Stage.GUARD
+
+
+## Poses the facing's own guard cell (the rest pose the clip's end shows) on his ground point.
+static func settle(rig: CutRig, card: Sprite2D, s: float, h_px: float) -> void:
+	var o: int = RivetFrames.oct_of(rig)
+	card.flip_h = RivetFrames.LEFT[o] == 1
+	RivetNoFlash.show(rig, card, RivetFrames.EQ_OCT[o])
+	card.global_rotation = 0.0
+	card.global_scale = Vector2(s, s) / RivetWalk.res_of(card)
+	card.global_position = rig.global_position
+	rig.set_meta(RigCastShadows.CAST_HIP, h_px / RigCastShadows.BODY_IN_HIPS)
 
 
 ## True from the lunge's first tick to the end of the contact (the active ticks).

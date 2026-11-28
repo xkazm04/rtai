@@ -195,25 +195,46 @@
   "kill_hitstop": "kill",
   "kill_kick_scale": 1.5,
   "schema": "gtai.hit_feel/1",
+  "shove": {
+    "burst_m": 0.38,
+    "cap_mps": 2.8,
+    "decay": 0.88,
+    "doc": "Living bodies recoil at weapon knockback speed times class, weapon and inverse mass scales. Decay multiplies velocity each tick, stop_mps ends the burst, cap_mps limits combined velocity and burst_m limits travel across uninterrupted fire. Set enabled false to restore the original hit reaction. Unlisted bodies use unit mass.",
+    "enabled": true,
+    "mass_scale": {
+      "appliance_warden": 0.24,
+      "boss": 0.24,
+      "robot_gunner": 0.65,
+      "robot_thug": 0.65,
+      "sentry_turret": 0,
+      "sergeant_mulroney": 0.24,
+      "shield_robot": 0.45,
+      "war_machine": 0.24
+    },
+    "stop_mps": 0.035
+  },
   "weapons": [
     {
-      "doc": "Rivet's picked-up rifle (quest 1, combat.json's assault-rifle; the loader matches the hyphen). n7-ranged it26: its hits are light class, whose 1 px kick measured 1 px on film and did not read at 32 px/m (audit I 2), so kick_px 2 over 6 ticks pushes the frame along each round that lands, and fire_kick_px 1.2 over 4 ticks kicks it back against the aim on each round of the 4-round burst (recoil; the 1-kick-per-tick cap holds it). No stop, no shake (a burst would stutter). View only; --feel=off = before.",
+      "doc": "Rivet's picked-up rifle (quest 1, combat.json's assault-rifle; the loader matches the hyphen). n7-ranged it26: its hits are light class, whose 1 px kick measured 1 px on film and did not read at 32 px/m (audit I 2), so kick_px 2 over 6 ticks pushes the frame along each round that lands, and fire_kick_px 1.2 over 4 ticks kicks it back against the aim on each round of the 4-round burst (recoil; the 1-kick-per-tick cap holds it). No stop, no shake (a burst would stutter). View only; --feel=off = before. The picked-up rifle gives a light 1.5 m/s shove.",
       "fire_kick_px": 1.2,
       "fire_kick_ticks": 4,
       "id": "assault_rifle",
       "kick_px": 2,
-      "kick_ticks": 6
+      "kick_ticks": 6,
+      "shove_mps": 1.5
     },
     {
-      "doc": "The flamer lighting up (brief item 5, the ignition read): its puffs do not kick (about 20 a second would blur), but the first puff after the trigger has rested (FeelCam.IGNITE_IDLE_TICKS) kicks the camera back against the stream, a whump as it lights; the same round draws the nozzle lick as a flare (ignite_flare_k, the stream's lick is 0.45) shrinking back over ignite_flare_ticks (WeaponFxIgnite).",
+      "doc": "The flamer lighting up (brief item 5, the ignition read): its puffs do not kick (about 20 a second would blur), but the first puff after the trigger has rested (FeelCam.IGNITE_IDLE_TICKS) kicks the camera back against the stream, a whump as it lights; the same round draws the nozzle lick as a flare (ignite_flare_k, the stream's lick is 0.45) shrinking back over ignite_flare_ticks (WeaponFxIgnite). Only ignition recoils at 1.5 m/s and holds for six ticks before panic.",
       "fire_kick_ticks": 9,
       "id": "flamethrower",
       "ignite_flare_k": 1.1,
       "ignite_flare_ticks": 10,
-      "ignite_kick_px": 3
+      "ignite_kick_px": 3,
+      "shove_mps": 1.5,
+      "shove_ticks": 6
     },
     {
-      "doc": "About 15 rounds a second: no stop and no shake per round (the class's 3-tick stop would stutter at the cooldown); a small kick each, held steady by the cap. Fire: a 1.8 px kick against the aim per round (4 ticks; 0.7 measured +0.07 px rms, unreadable), so sustained fire is a steady rumble under the 1-kick-per-tick cap, never a blur. Spin-up: a tremor growing to 1.5 px while the barrels come up to speed (0.5 s), the anticipation before the first round; it fades the same way on the wind-down. Whirl (n7-ranged it9): the 0.5 s spin-up showed nothing on the gun, so spin_whirl_m draws three ink-and-cream arcs turning about the barrel at the muzzle, growing with the spin, gone when the first round's flash takes over (WeaponFxSpin; 0 or --feel=off = before). Wound-hold (n7-ranged it21): hold_delay_ticks 2 starts a kill's stop 2 ticks after the hit, so the hold shows the blood (medium class keeps 0: the plasma rifle's dissolve is already on the contact frame; --wound-hold=off = before).",
+      "doc": "About 15 rounds a second: no stop and no shake per round (the class's 3-tick stop would stutter at the cooldown); a small kick each, held steady by the cap. Fire: a 1.8 px kick against the aim per round (4 ticks; 0.7 measured +0.07 px rms, unreadable), so sustained fire is a steady rumble under the 1-kick-per-tick cap, never a blur. Spin-up: a tremor growing to 1.5 px while the barrels come up to speed (0.5 s), the anticipation before the first round; it fades the same way on the wind-down. Whirl (n7-ranged it9): the 0.5 s spin-up showed nothing on the gun, so spin_whirl_m draws three ink-and-cream arcs turning about the barrel at the muzzle, growing with the spin, gone when the first round's flash takes over (WeaponFxSpin; 0 or --feel=off = before). Wound-hold (n7-ranged it21): hold_delay_ticks 2 starts a kill's stop 2 ticks after the hit, so the hold shows the blood (medium class keeps 0: the plasma rifle's dissolve is already on the contact frame; --wound-hold=off = before). Each bullet applies 56% of the range impulse and a six-tick hold.",
       "fire_kick_px": 1.8,
       "fire_kick_ticks": 4,
       "hitstop": "",
@@ -221,15 +242,19 @@
       "id": "gatling",
       "kick_px": 0.8,
       "shake": "",
+      "shove_scale": 0.56,
+      "shove_ticks": 6,
       "spin_rumble_px": 1.5,
       "spin_whirl_m": 0.8
     },
     {
-      "doc": "Gloria, the heavy sidearm (audit: anticipation 1, nothing of its own before the tracer): a 1.5 px recoil kick against the aim per round, between the pistol's none and the hand cannon's 2 px. Muzzle (n7-ranged it7): its flash draws the pistol's cell, a 15 px speck at 32 px/m smaller than a cop's flash star; muzzle_k 1.8 (one notch over the pistol's 1.6, the heavier sidearm; 1 or --feel=off = before). Shot trail (n7-ranged it24): trail_ticks 8, the round's path from the held gun to the wound stays that long as an ink line with a cream core when it stops in a body, the tail drawing in as it fades (WeaponFxTrail; 0, --shot-trail=off or --feel=off = before).",
+      "doc": "Gloria, the heavy sidearm (audit: anticipation 1, nothing of its own before the tracer): a 1.5 px recoil kick against the aim per round, between the pistol's none and the hand cannon's 2 px. Muzzle (n7-ranged it7): its flash draws the pistol's cell, a 15 px speck at 32 px/m smaller than a cop's flash star; muzzle_k 1.8 (one notch over the pistol's 1.6, the heavier sidearm; 1 or --feel=off = before). Shot trail (n7-ranged it24): trail_ticks 8, the round's path from the held gun to the wound stays that long as an ink line with a cream core when it stops in a body, the tail drawing in as it fades (WeaponFxTrail; 0, --shot-trail=off or --feel=off = before). The heavier sidearm shoves a survivor at 2.4 times range speed and holds for ten ticks.",
       "fire_kick_px": 1.5,
       "fire_kick_ticks": 6,
       "id": "gloria",
       "muzzle_k": 1.8,
+      "shove_scale": 2.4,
+      "shove_ticks": 10,
       "trail_ticks": 4
     },
     {
@@ -242,15 +267,17 @@
       "trail_ticks": 4
     },
     {
-      "doc": "Several shards land together: no per-shard stop (the kill still stops).",
+      "doc": "Several shards land together: no per-shard stop (the kill still stops). A surviving shard contact recoils at 2 m/s.",
       "hitstop": "",
-      "id": "homing_shard"
+      "id": "homing_shard",
+      "shove_mps": 2
     },
     {
-      "doc": "Rate of fire: a smaller kick than the pistol. Muzzle (n7-ranged it9): at 14 rounds a second its flash_smg cell is up 3 ticks of every 4, a 6-8 px flicker at 32 px/m that hardly reads; muzzle_k 1.3 (under the pistol's 1.6: a burst is a steady flicker, a bigger cell every round would be noise; 1 or --feel=off = before). Shot trail (n7-ranged it24): trail_ticks 4, the round's path from the held gun to the wound stays that long as an ink line with a cream core when it stops in a body, the tail drawing in as it fades (WeaponFxTrail; 0, --shot-trail=off or --feel=off = before).",
+      "doc": "Rate of fire: a smaller kick than the pistol. Muzzle (n7-ranged it9): at 14 rounds a second its flash_smg cell is up 3 ticks of every 4, a 6-8 px flicker at 32 px/m that hardly reads; muzzle_k 1.3 (under the pistol's 1.6: a burst is a steady flicker, a bigger cell every round would be noise; 1 or --feel=off = before). Shot trail (n7-ranged it24): trail_ticks 4, the round's path from the held gun to the wound stays that long as an ink line with a cream core when it stops in a body, the tail drawing in as it fades (WeaponFxTrail; 0, --shot-trail=off or --feel=off = before). A surviving target takes twice its range impulse per round.",
       "id": "machine_pistol",
       "kick_px": 0.6,
       "muzzle_k": 1.3,
+      "shove_scale": 2,
       "trail_ticks": 4
     },
     {
@@ -347,11 +374,12 @@
       "shake": ""
     },
     {
-      "doc": "n12 B2: a 10 Hz stream on the shock class (the electro gun's single-bolt grammar): every hit asked a 4-tick stop and a shake, so a stream on armour froze every 18 ticks and the stop cooldown ate the kill's own stop (filmed: stops at 332 and 350, none on the 361 kill). Like the Gatling: no per-hit stop or shake, a 1 px kick; a kill still takes kill_hitstop. Remove the row for the before.",
+      "doc": "n12 B2: a 10 Hz stream on the shock class (the electro gun's single-bolt grammar): every hit asked a 4-tick stop and a shake, so a stream on armour froze every 18 ticks and the stop cooldown ate the kill's own stop (filmed: stops at 332 and 350, none on the 361 kill). Like the Gatling: no per-hit stop or shake, a 1 px kick; a kill still takes kill_hitstop. Remove the row for the before. A surviving ray contact recoils at 1.5 m/s.",
       "hitstop": "",
       "id": "ray_gun",
       "kick_px": 1,
-      "shake": ""
+      "shake": "",
+      "shove_mps": 1.5
     },
     {
       "doc": "n15 hero h-4: Dent arm jab with no car seized (DentJab, weapon dent_jab): the claw jab row, the same strength of blow.",

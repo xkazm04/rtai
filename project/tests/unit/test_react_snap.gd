@@ -34,7 +34,7 @@ func _along(table: ReactTable, from: int, to: int, kind: StringName = &"stun") -
 func test_the_stun_has_a_snap_in_the_table() -> void:
 	assert_true(_table.ok())
 	assert_gt(_table.snap(&"stun"), 0.1, "the electro stun is thrown along the bolt")
-	assert_eq(_table.snap(&"flinch"), 0.0, "families without snap_m are untouched")
+	assert_eq(_table.snap(&"shield"), 0.0, "families without snap_m are untouched")
 
 
 func test_the_body_is_thrown_along_the_bolt_on_the_hit_frames() -> void:

@@ -1,13 +1,14 @@
 extends GutTest
-## n12 C1: a struck figure's card wears the heavier ink line for its class's flash window, eased
-## back, and gets its own material back after; nothing at rest carries it.
+## The contact tick presses the line. The flash keeps its own window and restores the card.
 
 var _rig: CutRig
 var _card: Sprite2D
+var _view_px: float = PartMaterials.view_px
 
 
 func before_each() -> void:
 	InkHit.reset()
+	PartMaterials.view_px = InkHit.REF_VIEW_PX  # the ring's own view (64 px/m)
 	_rig = CutRig.new()
 	_card = Sprite2D.new()
 	_card.hframes = 5
@@ -17,6 +18,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	InkHit.reset()
+	PartMaterials.view_px = _view_px
 	_card.free()
 	_rig.free()
 
@@ -29,11 +31,19 @@ func test_every_class_has_a_line_and_a_window() -> void:
 	assert_gt(InkHit.row_of(&"blast").x, InkHit.row_of(&"light").x, "a blast presses harder")
 
 
-func test_the_line_is_full_on_the_hit_tick_and_gone_by_the_window_end() -> void:
-	assert_eq(InkHit.level_at(4, 0, 6), 4)
-	assert_lt(InkHit.level_at(4, 3, 6), 4, "it eases back")
-	assert_eq(InkHit.level_at(4, 6, 6), 0)
-	assert_eq(InkHit.level_at(4, -1, 6), 0, "nothing before the hit")
+func test_the_ring_is_drawn_on_plus_zero_only() -> void:
+	InkHit.hit(_rig, &"light", 10)
+	InkHit.step(9)
+	assert_null(_card.material)
+	_rig.set("_tint", true)
+	InkHit.hit(_rig, &"light", 10)
+	for age: int in [0, 0, 1, 2, 3]:
+		InkHit.step(10 + age)
+		var m: ShaderMaterial = _card.material as ShaderMaterial
+		assert_eq(_param(m, "hit_edge"), 1.0 if age == 0 else 0.0)
+		assert_eq(_param(m, "flash"), InkHit.FLASH_LIFT, "flash lasts through +3")
+	InkHit.step(14)
+	assert_null(_card.material)
 
 
 func test_the_struck_card_wears_the_line_then_gets_its_own_back() -> void:
@@ -124,3 +134,67 @@ func test_the_warm_needs_a_parent_in_the_tree_and_cleans_up() -> void:
 	assert_eq(parent.get_child_count(), 1)
 	await wait_seconds(0.3)
 	assert_eq(parent.get_child_count(), 0, "the warm sprite is gone after its tenth of a second")
+
+
+func test_the_press_scales_with_the_view_and_64_px_per_m_keeps_the_table() -> void:
+	assert_eq(InkHit.at_view(2, InkHit.REF_VIEW_PX), 2, "64 px/m: light as written")
+	assert_eq(InkHit.at_view(5, InkHit.REF_VIEW_PX), 5, "64 px/m: blast as written")
+	assert_eq(InkHit.at_view(4, 0.1), 2, "32 px/m: heavy at half")
+	assert_eq(InkHit.at_view(2, 0.1), 1, "32 px/m: light at half")
+	assert_eq(InkHit.at_view(5, 0.1), 3, "32 px/m: blast 2.5 levels rounds up")
+	assert_eq(InkHit.at_view(1, 0.01), 1, "a hit always presses")
+	assert_eq(InkHit.at_view(0, 0.2), 0, "no line stays no line")
+	assert_eq(InkHit.at_view(3, -1.0), 3, "an unknown view keeps the level")
+	assert_eq(InkHit.at_view(6, 0.8), InkHit.MAX_LEVEL, "capped")
+
+
+func test_a_hit_at_32_px_per_m_flashes_and_at_64_presses_the_line() -> void:
+	PartMaterials.view_px = 0.1
+	InkHit.hit(_rig, &"heavy", 10)
+	InkHit.step(10)
+	var at_32: float = (_card.material as ShaderMaterial).get_shader_parameter("hit_edge")
+	assert_eq(_param(_card.material as ShaderMaterial, "flash"), InkHit.FLASH_LIFT, "32: lit")
+	InkHit.step(10 + InkHit.row_of(&"heavy").y)
+	assert_null(_card.material, "its own material back after the flash")
+	InkHit.reset()
+	PartMaterials.view_px = 0.2
+	InkHit.hit(_rig, &"heavy", 10)
+	InkHit.step(10)
+	var at_64: float = (_card.material as ShaderMaterial).get_shader_parameter("hit_edge")
+	assert_eq(at_64, 2.0, "heavy: 2 px at 64 px/m, today's look")
+	assert_eq(_param(_card.material as ShaderMaterial, "flash"), 0.0, "64: the line alone")
+	assert_eq(at_32, 0.0, "32 px/m: no ink ring (it inked a black halo), the flash instead")
+	assert_true(InkHit.lifts(0.1))
+	assert_false(InkHit.lifts(InkHit.REF_VIEW_PX * InkHit.RING_FROM), "48 px/m presses")
+	assert_false(InkHit.lifts(0.2))
+	assert_false(InkHit.lifts(-1.0), "an unknown view presses as before")
+
+
+func test_the_flash_lifts_the_real_drawing_and_never_draws_a_line() -> void:
+	var lit: ShaderMaterial = InkHit.flash_material()
+	assert_same(lit, InkHit.flash_material(), "one shared flash material")
+	assert_eq(_param(lit, "hit_edge"), 0.0, "the flash alone: no ring")
+	assert_eq(_param(lit, "flash"), InkHit.FLASH_LIFT)
+	assert_gt(InkHit.FLASH_LIFT, 0.3, "it reads as a flash")
+	assert_lt(InkHit.FLASH_LIFT, 0.9, "and the drawing stays under it")
+	assert_eq(_param(InkHit.material(2, Vector2i(5, 8)), "flash"), 0.0)
+	assert_ne(InkHit.material(2, Vector2i(5, 8), true), InkHit.material(2, Vector2i(5, 8)))
+
+
+func test_tint_and_line_can_end_independently() -> void:
+	InkHit.hit(_rig, &"heavy", 10)
+	_rig.set("_tint", true)
+	InkHit.step(10)
+	var m: ShaderMaterial = _card.material as ShaderMaterial
+	assert_eq(_param(m, "flash"), InkHit.FLASH_LIFT, "lit while tinted")
+	assert_gt(_param(m, "hit_edge"), 0.0, "with its line")
+	_rig.set("_tint", false)
+	InkHit.step(11)
+	m = _card.material as ShaderMaterial
+	assert_eq(_param(m, "flash"), 0.0, "the tint ended")
+	assert_eq(_param(m, "hit_edge"), 0.0, "the opening tick ended")
+
+
+func _param(m: ShaderMaterial, key: String) -> float:
+	var v: float = m.get_shader_parameter(key)
+	return v

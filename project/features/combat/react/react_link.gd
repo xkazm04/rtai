@@ -1,19 +1,13 @@
 class_name ReactLink
 extends RefCounted
-## Wires one CombatArena's landed hits (CombatArena.struck) into the human reaction layer of
-## the cast rigs that draw it (CharacterRigs): a wound family on a hit, the standard death by
-## damage class on a kill, unless a signature kill (lane brutality) takes it through
-## DeathPipe.add_signature. The host calls apply() once per frame after it filled the rig feed
-## and before CharacterRigs poses (ArenaRigs does). Rivet (the arena's player) never reacts here.
-## Render only: it reads the arena's signal and writes nothing back.
+## Render-only reactions to arena hits. Full rigs play wound and death families in apply(),
+## after the host fills the rig feed. A visible riot card can report a shield hit at contact.
 
-## A round from the front stopped on a riot shield (the `shield` family played): `victim` is
-## the fighter id, `dir` the round's travel. For the hit FX (sparks off the slab, no blood).
+## A riot shield took a round from the front. The sparks use the fighter id and world travel.
 signal blocked(victim: int, dir: Vector2)
 
-## The arena's HitLink knockback already slides the victim (sim), so the drawn carry is scaled
-## down where it would add up: wounds keep a little, deaths most of theirs (the corpse lands
-## where the blow threw it). DECISION human-reactions in docs/decisions.md.
+## HitLink supplies the physical knockback. Ordinary wounds add a partial drawn step,
+## shield blocks take their full bracing step and deaths carry the fallen body along the blow.
 const WOUND_CARRY: float = 0.4
 const DEATH_CARRY: float = 0.8
 ## Limp per hp lost: at 60 % of the hp gone the limp is full.
@@ -41,11 +35,11 @@ var wounds: int = 0
 var blocks: int = 0
 var deaths: int = 0
 var signatures: int = 0
-## combat-notes: the scorch marks of the non-lethal weapon_wound hits, by fighter id
-## (PlasmaScorchView draws and keeps them).
+## Scorch marks of non-lethal weapon_wound hits, by fighter id (PlasmaScorchView).
 var scorched: Dictionary[int, Array] = {}
 ## n7-melee: the non-lethal melee wound, once per strike (CombatArena.wounded).
 var melee_wound: MeleeWound = MeleeWound.new()
+var card_shield: RiotCardShield = RiotCardShield.new()
 var _arena: CombatArena
 var _weapons: WeaponTable
 ## Hits since the last apply(): [victim id, dir, lethal, hit class, in cover, weapon]. Cover is
@@ -59,7 +53,6 @@ var _kill_kind: Dictionary[int, StringName] = {}
 ## The state family each fighter held last frame (released when its state ends).
 var _held: Dictionary[int, StringName] = {}
 var _ghost_blow: bool = false
-var _rigs: CharacterRigs = null
 
 
 static func make(arena: CombatArena, p_pipe: DeathPipe = null) -> ReactLink:
@@ -86,9 +79,25 @@ func hit_class_of(weapon: StringName) -> StringName:
 	return spec.hit_class if spec != null else &"light"
 
 
+## The pincer brushed a living body. Shorten the existing flinch and keep the feet planted.
+func graze(f: Fighter, dir: Vector2) -> void:
+	var rigs: CharacterRigs = card_shield.rigs
+	var rig: CutRig = rigs.rig_for(f.id) if rigs != null else null
+	if rig == null:
+		return
+	var r: HumanReact = HumanReact.on(rig)
+	if r.dying:
+		return
+	r.play(rig, &"flinch", dir, pipe.table)
+	r.length = 6.0 * SimClock.TICK_DT
+	r.travel = 0.08 * HumanReact.PX_M
+	r.snap_px = 0.0
+	r.carry = 0.0
+
+
 ## Plays every hit since the last call on its victim's rig (skipped when it has no full rig).
 func apply(rigs: CharacterRigs) -> void:
-	_rigs = rigs
+	card_shield.rigs = rigs
 	for h: Array in _pending:
 		var id: int = h[0]
 		var rig: CutRig = rigs.rig_for(id)
@@ -101,8 +110,8 @@ func apply(rigs: CharacterRigs) -> void:
 		var weapon: StringName = h[5]
 		var r: HumanReact = HumanReact.on(rig)
 		InkHit.hit(rig, hit_class, _arena.tick)  # n12: the struck figure's ink line, by class
-		r.carry = DEATH_CARRY if lethal else WOUND_CARRY
 		if lethal:
+			r.carry = DEATH_CARRY
 			var kind: StringName = pipe.kill(rig, hit_class, dir, weapon)
 			signatures += 1 if kind == &"signature" else 0
 			deaths += 0 if kind == &"signature" else 1
@@ -112,9 +121,11 @@ func apply(rigs: CharacterRigs) -> void:
 		elif _held.get(id, &"") != &"knockdown":
 			_ghost_blow = pipe.table.ghost_wound(weapon) != &""
 			_wound(rig, id, hit_class, dir, cover)
+			GunKnock.apply(r, pipe.table.weapon_k(weapon))
 			r.blow = StreetHitClass.blow_of(hit_class, weapon, r.kind)  # n17: the drawn class
 			_ghost_blow = false
 			_heavy(rig, id, dir, weapon)
+			r.carry = 1.0 if r.kind == &"shield" else WOUND_CARRY
 	_pending.clear()
 	InkHit.step(_arena.tick)
 	near.apply(_arena, rigs, pipe)
@@ -148,17 +159,14 @@ func _heavy(rig: CutRig, id: int, dir: Vector2, weapon: StringName) -> void:
 		PlasmaScorchView.mark(scorched, id, dir.rotated(-rig.facing), _arena.tick)
 
 
-## gunplay's GunFx.shield_test (render side; wire `gun_fx.shield_test = link.shield_test`): true
-## when a riot shield stops a round along `dir` (world) into `f`: alive, on a full rig with the
-## shield look, hit from its front. The same test that plays the shield family and emits blocked.
+## The GunFx shield test for a living fighter on a full rig.
 func shield_test(f: Fighter, dir: Vector2) -> bool:
-	if _rigs == null or f == null or not f.alive():
+	if card_shield.rigs == null or f == null or not f.alive():
 		return false
-	return blocks_round(_rigs.rig_for(f.id), dir, pipe.table)
+	return blocks_round(card_shield.rigs.rig_for(f.id), dir, pipe.table)
 
 
-## True when `rig` (null = no full rig) wears the riot shield and a round along `dir` (world)
-## comes at its front: the shield family, never a body hit.
+## A full rig wearing the riot shield takes a round along world direction `dir` at its front.
 static func blocks_round(rig: CutRig, dir: Vector2, table: ReactTable) -> bool:
 	if rig == null or not shielded(rig):
 		return false
@@ -166,8 +174,7 @@ static func blocks_round(rig: CutRig, dir: Vector2, table: ReactTable) -> bool:
 	return table.reaction_for(&"light", local, true, false) == &"shield"
 
 
-## True when the rig carries the riot shield (its look): a round from the front then recoils
-## behind the shield (ReactTable decides by the hit's side; render only, the sim's hp is untouched).
+## Whether the rig's look carries the riot shield.
 static func shielded(rig: CutRig) -> bool:
 	return rig.variant != null and rig.variant.shield
 
@@ -181,7 +188,7 @@ func state_family(h: Fighter) -> StringName:
 	var e: FighterFx = _arena.areas.effect(h)
 	if e == null:
 		return &""
-	if e.stun_ticks > 0:
+	if e.stun_ticks > 0 and not _arena.areas.shove.holding_wound(h, e, _arena.tick):
 		return &"stun"
 	if e.burn_ticks > 0:
 		return &"burn"
@@ -214,7 +221,7 @@ func hold(rig: CutRig, fam: StringName, was: StringName, away: Vector2) -> void:
 	var r: HumanReact = HumanReact.on(rig)
 	if fam != &"":
 		if r.kind != fam:
-			r.carry = WOUND_CARRY
+			r.carry = 1.0 if fam == &"shield" else WOUND_CARRY
 			r.play(rig, fam, away if r.kind == &"" else r.dir.rotated(rig.facing), pipe.table)
 		var span: Vector3 = HOLD[fam]
 		if r.progress() > span.y:
@@ -278,6 +285,10 @@ func _on_wounded(victim: Fighter, weapon: StringName) -> void:
 
 func _on_struck(victim: Fighter, dir: Vector2, lethal: bool, weapon: StringName) -> void:
 	if victim == _arena.rivet:
+		return
+	if not lethal and card_shield.blocks(victim, dir, weapon, _weapons):
+		blocks += 1
+		blocked.emit(victim.id, dir)
 		return
 	var d: Vector2 = dir if dir != Vector2.ZERO else -victim.facing
 	var hit_class: StringName = hit_class_of(weapon)

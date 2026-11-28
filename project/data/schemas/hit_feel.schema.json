@@ -142,6 +142,52 @@
     "schema": {
       "const": "gtai.hit_feel/1"
     },
+    "shove": {
+      "additionalProperties": false,
+      "properties": {
+        "burst_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "cap_mps": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "decay": {
+          "exclusiveMaximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "doc": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "mass_scale": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "stop_mps": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "burst_m",
+        "cap_mps",
+        "decay",
+        "doc",
+        "enabled",
+        "mass_scale",
+        "stop_mps"
+      ],
+      "type": "object"
+    },
     "weapons": {
       "items": {
         "additionalProperties": false,
@@ -218,6 +264,18 @@
           "shake": {
             "type": "string"
           },
+          "shove_mps": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "shove_scale": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "shove_ticks": {
+            "minimum": 1,
+            "type": "integer"
+          },
           "spin_rumble_px": {
             "minimum": 0,
             "type": "number"
@@ -249,6 +307,7 @@
     "kill_hitstop",
     "kill_kick_scale",
     "schema",
+    "shove",
     "weapons"
   ],
   "type": "object"

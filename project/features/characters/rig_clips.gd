@@ -140,7 +140,10 @@ func sample(rig: CutRig, dt: float) -> void:
 	if strike_t >= 0.0:
 		rig.c_reach = _strike_reach(StrikeDepth.depth(rig.hold))
 		strike_t += dt
-		if strike_t > strike_ph.x + strike_ph.y + strike_ph.z + strike_hold:
+		if (
+			strike_t > strike_ph.x + strike_ph.y + strike_ph.z + strike_hold
+			or RivetStrike.reeled_in(rig)
+		):
 			strike_t = -1.0
 			rig.strike_arm = -1
 	rig.c_lean = maxf(0.6 * rig.c_reach, -THROW_LEAN * recoil)

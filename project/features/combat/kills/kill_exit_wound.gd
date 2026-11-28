@@ -39,10 +39,8 @@ static func off() -> bool:
 	return _off == 1
 
 
-## Puts the row's wound on `body` (a rig's whole-body group) at its chest, the tongue out to the
-## shot's side (the thrown body is an upright card: mirrored, never turned; the body turns from
-## this pose on, so the wound turns with it), the hole `wound_m` wide at
-## `ppm`. Returns the wound (null: none); the caller sets its `kills` and `tick0`.
+## Places the wound on the impact drawing's chest, with the tongue mirrored toward the shot
+## and the hole `wound_m` wide at `ppm`. KillBlowback carries it onto the falling figure.
 static func attach(
 	body: Node2D, rig: CutRig, row: SignatureKill, dir: Vector2, ppm: float
 ) -> KillExitWound:

@@ -1,0 +1,56 @@
+--- a/project/features/characters/cast_far_card.gd
++++ b/project/features/characters/cast_far_card.gd
+@@ -13,11 +13,10 @@
+ 		material = want
+ 
+ 
+-## The one hit-flash rule every card view shares: the tint material while lit, null (raw) after.
++## The one hit-flash rule every card view shares: the card's own drawing lifted toward cream while
++## lit (InkHit.flash_material; n33 03i: the parts' print pass posterised a raw card), null after.
+ static func tint_of(on: bool) -> Material:
+-	if on:
+-		return PartMaterials.get_mat(PartMaterials.PartKind.PART, true, 0)
+-	return null
++	return InkHit.flash_material() if on else null
+ 
+ 
+ func draw_pose(pose: CastCardPose, h: Fighter, moving: bool, tick: int) -> void:
+--- a/project/features/characters/rig_head_card.gd
++++ b/project/features/characters/rig_head_card.gd
+@@ -61,9 +61,10 @@
+ static func on_tint(rig: CutRig, on: bool) -> void:
+ 	if rig.head_card == null:
+ 		return
+-	var raw: bool = rows()[_key(rig)][4] == true
+-	var mat: ShaderMaterial = PartMaterials.get_mat(PartMaterials.PartKind.PART, on, 0)
+-	rig.head_card.material = null if raw and not on else mat
++	if rows()[_key(rig)][4] == true:  # n33 03i: a raw card flashes its own drawing, never the print
++		rig.head_card.material = CastFarCard.tint_of(on)
++		return
++	rig.head_card.material = PartMaterials.get_mat(PartMaterials.PartKind.PART, on, 0)
+ 
+ 
+ ## A variant swap (CutRig.apply_variant) or an art change drops the card; renamed first, so a card
+@@ -149,8 +150,10 @@
+ 	var cell: Vector2 = Vector2(card.texture.get_width() / float(FRAMES), card.texture.get_height())
+ 	var anchor_y: float = row[1]
+ 	card.offset = Vector2(-cell.x * 0.5, -cell.y * anchor_y)
+-	if row[4] != true or rig.is_tinted():
++	if row[4] != true:
+ 		card.material = PartMaterials.get_mat(PartMaterials.PartKind.PART, rig.is_tinted(), 0)
++	elif rig.is_tinted():
++		card.material = CastFarCard.tint_of(true)
+ 	card.z_index = rig.plan.head_z
+ 	card.set_meta(&"art", ViewMode.shared().art)
+ 	rig.head.add_child(card)
+--- a/project/tests/unit/test_cast_door.gd
++++ b/project/tests/unit/test_cast_door.gd
+@@ -76,7 +76,7 @@
+ 		assert_null(card.material)
+ 		rig.set_tint(true)
+ 		card.sync_tint(rig.is_tinted())
+-		assert_eq(card.material, PartMaterials.get_mat(PartMaterials.PartKind.PART, true, 0))
++		assert_eq(card.material, InkHit.flash_material(), "the card's own drawing, lifted")
+ 		rig.set_tint(false)
+ 		card.sync_tint(rig.is_tinted())
+ 		assert_null(card.material)

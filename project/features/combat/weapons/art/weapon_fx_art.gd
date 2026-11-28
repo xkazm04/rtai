@@ -1,16 +1,11 @@
 class_name WeaponFxArt
 extends RefCounted
-## weapon-art: the lane's inked FX cells (data/tables/weapon_art.json `fx`) in the live fight.
-## Quest 1's FxView and gunplay's FightAreasArt ask here first and fall back to their procedural
-## shapes when this answers false: Rivet's rounds (tracer, Gloria's nail, the rocket with its
-## smoke puffs, flame puffs, the electro arc, the spinning molotov bottle), the muzzle flash
-## frames on the gun, and the rocket blast (paper burst, vermilion fireball, smoke ring, a dying
-## ring) over its scorch decal. Render only. `enabled` false (`--weapon-fx=shapes`) = the before.
-
-const BLAST_FRAMES: PackedInt32Array = [0, 4, 10, 20, 30]
-## A bottle's burst (its fire patch is the splash) holds only the star frame this long, fading
-## over the last half: the rocket's smoke and bead rings read as debug over the fire (REQUEST 31).
-## `--fire-burst=off` = a bottle plays the rocket's four frames (the before).
+## Inked projectile, muzzle and blast cells for the live fight. FxView and FightAreasArt draw
+## their procedural shapes when this renderer is disabled.
+const BLAST_FRAMES: PackedInt32Array = [0, 2, 5, 15, 25]
+const OTHER_BLAST_FRAMES: PackedInt32Array = [0, 4, 10, 20, 30]
+const BLAST_CORE_M: float = 1.2
+## A bottle holds the star over its fire patch, fading over the last half of these ticks.
 const FIRE_BURST_TICKS: int = 10
 ## Smoke puffs behind the rocket: count and spacing (m).
 const PUFFS: int = 6
@@ -130,7 +125,8 @@ static func muzzle(ci: CanvasItem, r: Fighter, gun: GunHand, tick: int) -> bool:
 static func blast(ci: CanvasItem, b: Vector3, age: int, areas: FightAreas = null) -> bool:
 	if not enabled:
 		return false
-	if fire_burst and is_fire_burst(b, areas):
+	var bottle: bool = is_fire_burst(b, areas)
+	if fire_burst and bottle:
 		if age < FIRE_BURST_TICKS:
 			var k: float = 2.0 * b.z * Ink.PX_PER_M / 480.0 / cell_scale()
 			var fade: float = clampf(
@@ -139,30 +135,34 @@ static func blast(ci: CanvasItem, b: Vector3, age: int, areas: FightAreas = null
 			_cell(ci, &"blast", 0, Vector2(b.x, b.y), b.y * 0.9, k, fade)
 		WeaponFxShell.glass(ci, b, age)
 		return true
-	_blast_cells(ci, b, age)
+	var rocket: bool = not bottle and b.z >= FightScorch.MIN_BLAST_M and b.z < FightNukeArt.NUKE_M
+	_blast_cells(ci, b, age, rocket)
 	if b.z < FightNukeArt.NUKE_M:
 		WeaponFxDebris.draw(ci, b, age)  # n5-look (r2_w4): slabs flung over the fireball
 	return true
 
 
-## The rocket blast's cells over its scorch decal (the burst, fireball, smoke ring).
-static func _blast_cells(ci: CanvasItem, b: Vector3, age: int) -> void:
+## Only the opaque rocket frames use the fixed core. The open ring spans the splash.
+static func blast_radius(frame: int, splash_m: float, rocket: bool) -> float:
+	return BLAST_CORE_M if rocket and frame < 2 else splash_m
+
+
+static func _blast_cells(ci: CanvasItem, b: Vector3, age: int, rocket: bool) -> void:
 	var at: Vector2 = Vector2(b.x, b.y)
-	# the scorch decal stays under it for the whole VFX life, fading out
 	var keep: float = float(FightAreas.VFX_KEEP_TICKS)
 	var s_scale: float = 2.0 * b.z * Ink.PX_PER_M / 400.0 / cell_scale()
 	_cell(ci, &"scorch", 0, at, b.x * 1.7, s_scale, clampf(1.0 - float(age) / keep, 0.0, 0.85))
-	var f: int = BLAST_FRAMES.size() - 2
-	while f > 0 and age < BLAST_FRAMES[f]:
+	var ticks: PackedInt32Array = BLAST_FRAMES if rocket else OTHER_BLAST_FRAMES
+	var f: int = ticks.size() - 2
+	while f > 0 and age < ticks[f]:
 		f -= 1
 	if not blast_beads and WeaponFxShell.wisps(ci, b, age):
 		return
-	if age >= BLAST_FRAMES[-1]:
+	if age >= ticks[-1]:
 		return
-	var into: float = float(age - BLAST_FRAMES[f]) / float(BLAST_FRAMES[f + 1] - BLAST_FRAMES[f])
+	var into: float = float(age - ticks[f]) / float(ticks[f + 1] - ticks[f])
 	var fade: float = 1.0 - into * 0.6 if f == 3 else 1.0
-	# frame sizes grow 300 -> 480 part px; the last frame spans the splash diameter
-	var size_k: float = 2.0 * b.z * Ink.PX_PER_M / 480.0 / cell_scale()
+	var size_k: float = 2.0 * blast_radius(f, b.z, rocket) * Ink.PX_PER_M / 480.0 / cell_scale()
 	var grow: float = 1.0 + 0.08 * into
 	if f == 3 and not blast_beads:
 		f = 2
