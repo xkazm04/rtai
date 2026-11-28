@@ -47,3 +47,16 @@ Step 1 (the novice) only, with `--rev=e4927ff3c` (Astra is flipping the default 
 edit or revert its files: `enemies.json`, schema, `enemy_roster.gd`, tests, `docs/decisions.md`). **Hard stop 01:17
 local time** (`date`); write the novice half of `novice_bearing.md` and commit it (evidence only) by 01:14, even with
 fewer seeds (say how many). No observer, no debt change in this call. Never `git add -N`, never `git reset`.
+
+## Addendum (01:09): this call is step 2 only (b27b2), bearing spread
+
+Step 2 only. Hard stop **35 minutes after launch** (check `date` at start): write the bearing half of
+`evidence/n33/foes/item5/novice_bearing.md` and commit it by 30 minutes in, even with fewer seeds (say how many).
+- Measure at `--rev=e4927ff3c` if the tool you use supports `--rev` (it runs from a snapshot, so Astra's dirty tree
+  cannot touch it); a new observer under `project/dev/foes_n33/` must then exist at that rev too: if `--rev` cannot
+  carry a new file, measure in this tree at HEAD with `--foe-sig=none` and say so (HEAD's flip does not change share).
+- First read `tools/gauntlet/kinds.mjs` and `project/dev/foes_n33/kind_tally.gd`: if the tally already writes per-tick
+  foe positions and a firing flag into its tracks (`tracks` json), compute the bearing spread in Node from those
+  tracks (no new GDScript at all) and say so. **Do not edit `kind_tally.gd`: Astra has it dirty right now.**
+- If a new .gd is needed: `node tools/godot/check.mjs <file>` before its commit, `--import` once, commit the `.uid`.
+- Never `git add -N`, never `git reset`, never `git stash`, pathspec commits only.
