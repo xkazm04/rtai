@@ -1,4 +1,4 @@
-# REPORT lane foes, run n33 (draft 7, 2026-11-28 ~02:00)
+# REPORT lane foes, run n33 (draft 8, 2026-11-28 ~03:40)
 
 Branch `n33-foes`, worktree `gtai-wt/n23-prologue`, base `int-n32` = `e4927ff3c`. Owner's themes for this lane:
 enemy design and animations, AI of different enemies. Running draft: replaced every ~6 hours.
@@ -7,7 +7,7 @@ Gate-1: PASS on `89cbb58f9` (17:25): lint 19/19, unit 4719/0, scenarios 68, pari
 
 Every kind signature has an arm `--foe-sig=<kind>|all|none` (`none` = byte-identical to the base). Since `a8114c6f7` the
 gauntlet's default is thug + riot + SWAT + gunner + contractor (the prologue and quest 1 keep the base rules). Round 2
-fixed a wave that never ended (seed 14, `2169754dc`); round 3 (why rocket troopers hit more under the flip) is running.
+fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket troopers hit more under the flip: play, not a fault (longer fights give them more volleys).
 
 ## What works
 
@@ -112,6 +112,31 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 (why rocket troope
   to wall slots inside the planter, and wave 3 never ended. They now walk round to Rivet (`2169754dc`, a test that fails
   on the old code); seed 14 clears wave 3 in 9 s (`evidence/n33/foes/item1/flip/flip.md`, Round 2).
 
+- **A sidestep out of a raised claw or baton is safe in play (item 2, owner's n31 verdict).** `ee1349d60`, `85edf1c4b`,
+  `2da80db16`, `ca2d5a4a4`, `f6b77ffbd`; `evidence/n33/foes/item2/takes.md` ("b10d dodge table").
+  - **Numbers (flipped default, 3 seeds a kind, the dodge pilot sidesteps when the followed foe's swing is drawn):** after a
+    dodge the thug hits 0 of 11 (plain bot 3 of 12), the riot cop 3 of 28 (plain 4 of 6); all 57 strikes land on the tick
+    the drawn swing ends.
+  - **Takes:** `gtai-masters/n33/foes/sidestep_thug64b_side.mp4` (seed 11 wave 6) and `sidestep_riot64b_side.mp4` (seed 18
+    wave 3), 64 px/m, main plain | HEAD dodge, 20 s 1080p60. I read 4 frames of each: on the left Rivet stays in the clump
+    and is hit; on the right he steps out past the thug, and away from the riot cops.
+  - **What a player feels:** stepping sideways when a claw or baton comes up keeps Rivet clean about 9 times in 10.
+- **Item 3, diagonals redrawn with real steps (adoption in game running).** `e71482fc0`, `3d00d8a09`;
+  `evidence/n33/foes/item3/b33_cop_diag_lever3.md`, contact sheets `b33_contact.png` (SE), `b33_contact_ne.png` (NE).
+  - **How:** one Codex edit per drawing (16 drawings, 19 images), each with the two boot targets marked on the shipped
+    cell; the model redraws the whole figure (no leg pasting, which left seams in the earlier offline try).
+  - **Number (sheet, continuity boot tracker):** planted-boot slide SE 2.1 / 2.5 px, NE 0.4 / 1.8 px a stance at 32 px/m
+    (bar 4; shipped about 24); steps even. The older hip-split finder cannot read a diagonal step (it reads 25 px on a
+    synthetic perfect plant), so the bar is read on delivered frames next.
+  - **Look:** I read both sheets: the shipped SE legs stay together, the new ones stride and alternate; planted boots stay
+    in their rings on the world track; same cop (cap, navy, pistol, badge).
+  - In game since `3d00d8a09` (`STEP_COLUMNS` 0, 1, 3, 4 at share 0.25). The delivered-frame slide table and the
+    main | HEAD film are running (Astra b34b).
+- **The war machine's stomp ring reads vermilion.** `c40d3886d`; `evidence/n33/foes/item2/ring/ring.md`. Fight found the
+  ring's 7 px ink under-stroke pulled it toward blood red at 32 px/m; now 5 px. Mean colour of the core at 32 px/m
+  (blurred): distance to vermilion 59 -> 51, to blood red 68 -> 79. Measured on a standalone render of the real draw call;
+  an in-game still of a stomp is owed.
+
 ## What does not
 
 - **The SWAT pair reads only once in four takes.** Takes 1-3 showed a clump (take 3 covered by Tonnage's stomp); take 4
@@ -127,27 +152,26 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 (why rocket troope
   2-3 m short in a line, 2 of 7 frames, but never circle). The circling stays in the code (hold 9 -> 2 %). For the owner,
   the thug's film is the straight charge (take 1) and the claw tell take. No gauntlet wave has a majority of any one kind:
   thugs top out at 4 of 12.
-- **Item 3, the cop walk: the diagonals still glide.** The diagonal columns missed in 10 Codex redraws and one offline
-  leg build (slide 19-25 px, bar 4), so they are parked. A player sees the cops glide mostly while they close in on a
-  diagonal.
 - **Item 3: no trustworthy direct 32 px/m boot reading.** At 32 px/m the boots are 4 px wide and overlap, so the tracker
   throws 10-14 px outliers. The pass below is the 64 px/m reading, halved.
-- **The rocket trooper's signature does not show yet.** A trooper gives a Rivet that has stood still for 0.4 s a 0.35 s
-  tell instead of 0.8 s (`fb7420cf8`, off by default). The average bot stood still for only 14 of 140 releases, so both
-  arms read 7 of 14 hits (`evidence/n33/foes/item1/sig_still/sig_still.md`; mutate 11/12). Next: measure it with a Rivet
-  that stands (stalk pilot and novice bot).
-- **The sidestep take does not show a clean dodge.** A dodge pilot now steps Rivet out of a drawn swing 0.4 s before
-  the strike (`3eca422c7`). The thug take (`sidestep_thug64_side.mp4`, seed 3 wave 7) is a clump of 11 foes, so no single
-  dodge or miss can be seen; the riot take was void (no riot cop in that wave).
+- **The rocket trooper's signature stays off: the base already punishes a Rivet who stands.** With a scripted Rivet
+  who stalks the nearest trooper and stands in front of it (`7006976a9`, `862e5c449`, 10 seeds; `sig_still.md` round 3),
+  the signature is live: from aim start to launch at a still Rivet 0.80 -> 0.35 s. But the base trooper already hits a
+  standing Rivet 84 % of the time (signature 97 %, x1.15 against a 1.5 bar whose ceiling here is x1.19), and every stalker
+  dies in wave 3 (still releases 32 / 33, bar 40). It would remove the one warning a player gets, from the kind that
+  already pushed the waves 1-4 rail over, so it stays an off arm.
 - **The shield robot screen is not in the flip.** With `--foe-sig=shield_robot` a shield stands in front of a ranged
   ally 67 % of its life (base 39 %), and screened allies live 13.4 s instead of 9.1 s, but the shield's own damage per
   minute halves (77 -> 38) and the take (`sig_screen_shield_side.mp4`, seed 9 wave 9) is a crowd under Tonnage's ghost
   where I cannot pick out the screen (`evidence/n33/foes/item1/sig_screen/sig_screen.md`). Round 2 measures the late
   waves' difficulty and films an uncrowded window.
-- **Blind test after the flip: 1 of 18 (base 4 of 18; bar 8 of 10 kinds).** A fresh judge watching 4 s single-dot paths
-  (`evidence/n33/foes/blind/flip/answers.json`) took a riot cop of the wall for a charging thug and confused the planted
-  kinds. The wall and the pair are group behaviours that one dot does not carry; the per-kind numbers moved, the dots did
-  not separate.
+- **Blind test: the flipped default does not read better as dots; it reads worse (bar 8 of 10 kinds, MISS).** Protocol
+  j3 (`d2013d217`, `evidence/n33/foes/blind/j3_score.md`): 8 s clips, same-kind partners drawn in a second colour, three
+  fresh judges a pack. Base: judges 7, 8, 6 of 18, kinds named by 2 of 3: **7 of 9**. Flip: judges 4, 7, 2 of 18, **3 of
+  9** (riot cop, war machine, turret). The thug and the gunner were never named in either pack. The judges matched the
+  base's plain kind lines better than the flip's signature lines (wall, pair, shift, plant): the signatures move the
+  per-kind numbers and show in the takes, but not in a dot's path. Per-judge spread 2-8 of 18: a weak proxy; I stopped
+  investing in it after four protocols and 12 judges.
 - **No signature for the warden and Mulroney.** The warden and
   Sergeant Mulroney get no signature: both are excluded from the gauntlet roster and fight only in the prologue, which is
   not this run's (decision line `e6cc0dfce`). Item 1's blind bar counts the 10 kinds the gauntlet spawns.
