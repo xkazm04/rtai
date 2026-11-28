@@ -137,7 +137,7 @@ func test_hit_direction_and_blast_choose_the_armour_at_impact() -> void:
 
 func test_placement_and_legacy_archetypes() -> void:
 	var legacy: Array[StringName] = [
-		&"patrol_cop", &"riot_cop", &"swat", &"robot_thug", &"robot_gunner", &"contractor"
+		&"patrol_cop", &"swat", &"robot_thug", &"robot_gunner", &"contractor"
 	]
 	assert_eq(squad.pit.roster.archetype(TURRET).placement, &"far")
 	for id: StringName in legacy:
@@ -146,6 +146,9 @@ func test_placement_and_legacy_archetypes() -> void:
 		for degrees: int in range(0, 360, 15):
 			var dir: Vector2 = Vector2.from_angle(deg_to_rad(degrees))
 			assert_eq(FoeArmor.k(gun, dir, &"shot", squad), 1.0)
+	gun.archetype = &"riot_cop"  # owner n33: the wall's shield halves frontal rounds
+	assert_eq(FoeArmor.k(gun, -gun.facing, &"shot", squad), 0.5)
+	assert_eq(FoeArmor.k(gun, gun.facing, &"shot", squad), 1.0)
 	gun.archetype = &"shield_robot"
 	assert_eq(FoeArmor.k(gun, -gun.facing, &"shot", squad), 0.2)
 	assert_eq(FoeArmor.k(gun, -gun.facing, &"blown", squad), 1.0)

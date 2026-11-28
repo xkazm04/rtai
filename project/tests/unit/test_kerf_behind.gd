@@ -127,8 +127,8 @@ func test_ohm_lowered_shield_does_not_redirect_the_blink() -> void:
 	_legacy(h, 1.0)
 
 
-func test_riot_cop_takes_the_ordinary_slice() -> void:
-	_legacy(_spawn(&"riot_cop"), 1.0)
+func test_riot_cop_behind_the_wall_shield_takes_the_rear_slice() -> void:
+	_rear(_spawn(&"riot_cop"), 1.0)  # owner n33: the wall's shield halves frontal rounds
 
 
 func test_unarmoured_target_keeps_the_original_blink() -> void:
