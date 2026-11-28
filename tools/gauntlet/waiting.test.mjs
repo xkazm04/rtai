@@ -1,11 +1,13 @@
 import { strict as assert } from 'node:assert';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { aggregate, markdown, pct } from './waiting_agg.mjs';
 import { main, parse, plan, resultDiff, withLaneLock } from './waiting.mjs';
+import { withWaitingSnapshot } from './waiting_snapshot.mjs';
 import { compareMarkdown, damageSum, headline } from './waiting_compare.mjs';
 
 const FIXTURE = fileURLToPath(new URL('./fixtures/waiting/', import.meta.url));
@@ -76,6 +78,34 @@ test('probe argv mirrors a gauntlet bot run and adds --waiting-out', () => {
 test('result diff names the differing keys', () => {
   assert.equal(resultDiff({ a: 1, b: [1] }, { a: 1, b: [1] }), '');
   assert.equal(resultDiff({ a: 1, b: 2 }, { a: 1, b: 3 }), 'differs in b');
+});
+
+test('idle runs load the selected commit inside the lane and pass both result paths', () => {
+  const args = ['--idle', '--profiles=average', '--out=x'];
+  assert.throws(() => parse(args), /--rev/);
+  const root = mkdtempSync(join(tmpdir(), 'gtai-waiting-test-'));
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+  try {
+    git('init', '--quiet');
+    git('config', 'core.autocrlf', 'input');
+    mkdirSync(join(root, 'project'));
+    const file = join(root, 'project', 'observer.gd');
+    writeFileSync(file, 'first observer\n');
+    git('add', '--', 'project/observer.gd');
+    git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '--quiet', '-m', 'first');
+    const sha = git('rev-parse', 'HEAD');
+    writeFileSync(file, 'uncommitted observer\n');
+    const [job] = plan(parse([...args, '--rev=' + sha]));
+    assert.deepEqual(job.argv.slice(0, 3), ['idle_probe', '--result=' + job.result, '--']);
+    assert.ok(job.argv.slice(3).includes('--result=' + job.result));
+    const snapshot = withWaitingSnapshot(sha, (tree, resolved) => {
+      assert.equal(resolved, sha);
+      assert.equal(readFileSync(join(tree, 'project', 'observer.gd'), 'utf8'), 'first observer\n');
+      return tree;
+    }, root);
+    assert.equal(existsSync(snapshot), false);
+    assert.equal(readFileSync(file, 'utf8'), 'uncommitted observer\n');
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
 test('lane lock is exclusive and only its owner removes it', () => {
