@@ -1,0 +1,1991 @@
+{
+  "units": "native screen px at 64 px/m",
+  "base_revision": "39ad14453bcac943167325732a7c5ed72c529e10",
+  "fix_revision": "840ffc36b1ac447e8f2a7319ab2e3fce99b09470",
+  "samples": {
+    "before": [
+      {
+        "weapon": "pistol",
+        "kind": "patrol_cop",
+        "arm": "shown",
+        "age": 0,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 1,
+        "flash": 0,
+        "basis": [
+          0.393136888742447,
+          0.0268255528062582,
+          -0.0285471566021442,
+          0.36942782998085
+        ],
+        "screen_px_per_texel": [
+          0.39405104183779605,
+          0.37052916445865247
+        ],
+        "scalar_uvp": 0.010518937457278875,
+        "scalar_uvp_screen_px": [
+          7.129397014195855,
+          0.9977787154018212
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 1366,
+        "median_px": 5.0,
+        "max_px": 10.44030650891055
+      },
+      {
+        "weapon": "pistol",
+        "kind": "patrol_cop",
+        "arm": "shown",
+        "age": 1,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 1,
+        "flash": 0,
+        "basis": [
+          0.389230877161026,
+          0.058464165776968,
+          -0.0622162669897079,
+          0.365757375955582
+        ],
+        "screen_px_per_texel": [
+          0.3935971727738126,
+          0.37101121538849413
+        ],
+        "scalar_uvp": 0.010416766108727936,
+        "scalar_uvp_screen_px": [
+          7.052016666527183,
+          0.9893726859307075
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 1346,
+        "median_px": 5.0,
+        "max_px": 10.198039027185569
+      },
+      {
+        "weapon": "pistol",
+        "kind": "patrol_cop",
+        "arm": "shown",
+        "age": 2,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 0.5,
+        "flash": 0,
+        "basis": [
+          0.388935923576355,
+          0.0601725839078426,
+          -0.0640343278646469,
+          0.365480214357376
+        ],
+        "screen_px_per_texel": [
+          0.3935630730929143,
+          0.3710474123771659
+        ],
+        "scalar_uvp": 0.01040905107560921,
+        "scalar_uvp_screen_px": [
+          7.046183182392329,
+          0.9887363755280775
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 710,
+        "median_px": 2.23606797749979,
+        "max_px": 5.830951894845301
+      },
+      {
+        "weapon": "pistol",
+        "kind": "swat",
+        "arm": "shown",
+        "age": 0,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 1,
+        "flash": 0,
+        "basis": [
+          0.467832922935486,
+          0.0319224074482918,
+          -0.0339711159467697,
+          0.439619153738022
+        ],
+        "screen_px_per_texel": [
+          0.4689207650335557,
+          0.4409297416278511
+        ],
+        "scalar_uvp": 0.008839442523706999,
+        "scalar_uvp_screen_px": [
+          7.1293968191813475,
+          0.997778715676766
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 1538,
+        "median_px": 5.0,
+        "max_px": 9.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "swat",
+        "arm": "shown",
+        "age": 1,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 1,
+        "flash": 0,
+        "basis": [
+          0.463184833526611,
+          0.0695723593235016,
+          -0.0740373581647873,
+          0.435251355171204
+        ],
+        "screen_px_per_texel": [
+          0.46838072461504304,
+          0.441503423069845
+        ],
+        "scalar_uvp": 0.008753583473500085,
+        "scalar_uvp_screen_px": [
+          7.052016804909525,
+          0.9893726893255453
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 1514,
+        "median_px": 5.0,
+        "max_px": 9.055385138137417
+      },
+      {
+        "weapon": "pistol",
+        "kind": "swat",
+        "arm": "shown",
+        "age": 2,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 0.5,
+        "flash": 0,
+        "basis": [
+          0.462833732366562,
+          0.071605384349823,
+          -0.076200857758522,
+          0.434921443462372
+        ],
+        "screen_px_per_texel": [
+          0.46834004193987966,
+          0.44154641059182864
+        ],
+        "scalar_uvp": 0.008747101910540865,
+        "scalar_uvp_screen_px": [
+          7.046183090092389,
+          0.9887363716301428
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 801,
+        "median_px": 2.23606797749979,
+        "max_px": 5.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "patrol_cop",
+        "arm": "zero",
+        "age": 0,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.393136888742447,
+          0.0268255528062582,
+          -0.0285471566021442,
+          0.36942782998085
+        ],
+        "screen_px_per_texel": [
+          0.39405104183779605,
+          0.37052916445865247
+        ],
+        "scalar_uvp": 0.010518937457278875,
+        "scalar_uvp_screen_px": [
+          7.129397014195855,
+          0.9977787154018212
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "patrol_cop",
+        "arm": "zero",
+        "age": 1,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.389230877161026,
+          0.058464165776968,
+          -0.0622162669897079,
+          0.365757375955582
+        ],
+        "screen_px_per_texel": [
+          0.3935971727738126,
+          0.37101121538849413
+        ],
+        "scalar_uvp": 0.010416766108727936,
+        "scalar_uvp_screen_px": [
+          7.052016666527183,
+          0.9893726859307075
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "patrol_cop",
+        "arm": "zero",
+        "age": 2,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.388935923576355,
+          0.0601725839078426,
+          -0.0640343278646469,
+          0.365480214357376
+        ],
+        "screen_px_per_texel": [
+          0.3935630730929143,
+          0.3710474123771659
+        ],
+        "scalar_uvp": 0.01040905107560921,
+        "scalar_uvp_screen_px": [
+          7.046183182392329,
+          0.9887363755280775
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "swat",
+        "arm": "zero",
+        "age": 0,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.467832922935486,
+          0.0319224074482918,
+          -0.0339711159467697,
+          0.439619153738022
+        ],
+        "screen_px_per_texel": [
+          0.4689207650335557,
+          0.4409297416278511
+        ],
+        "scalar_uvp": 0.008839442523706999,
+        "scalar_uvp_screen_px": [
+          7.1293968191813475,
+          0.997778715676766
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "swat",
+        "arm": "zero",
+        "age": 1,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.463184833526611,
+          0.0695723593235016,
+          -0.0740373581647873,
+          0.435251355171204
+        ],
+        "screen_px_per_texel": [
+          0.46838072461504304,
+          0.441503423069845
+        ],
+        "scalar_uvp": 0.008753583473500085,
+        "scalar_uvp_screen_px": [
+          7.052016804909525,
+          0.9893726893255453
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "swat",
+        "arm": "zero",
+        "age": 2,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.462833732366562,
+          0.071605384349823,
+          -0.076200857758522,
+          0.434921443462372
+        ],
+        "screen_px_per_texel": [
+          0.46834004193987966,
+          0.44154641059182864
+        ],
+        "scalar_uvp": 0.008747101910540865,
+        "scalar_uvp_screen_px": [
+          7.046183090092389,
+          0.9887363716301428
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      }
+    ],
+    "after": [
+      {
+        "weapon": "pistol",
+        "kind": "patrol_cop",
+        "arm": "shown",
+        "age": 0,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 1,
+        "flash": 0,
+        "basis": [
+          0.393136888742447,
+          0.0268255528062582,
+          -0.0285471566021442,
+          0.36942782998085
+        ],
+        "screen_px_per_texel": [
+          0.39405104183779605,
+          0.37052916445865247
+        ],
+        "scalar_uvp": 0.010518937457278875,
+        "scalar_uvp_screen_px": [
+          7.129397014195855,
+          0.9977787154018212
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 290,
+        "median_px": 1.0,
+        "max_px": 2.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "patrol_cop",
+        "arm": "shown",
+        "age": 1,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.389230877161026,
+          0.058464165776968,
+          -0.0622162669897079,
+          0.365757375955582
+        ],
+        "screen_px_per_texel": [
+          0.3935971727738126,
+          0.37101121538849413
+        ],
+        "scalar_uvp": 0.010416766108727936,
+        "scalar_uvp_screen_px": [
+          7.052016666527183,
+          0.9893726859307075
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "patrol_cop",
+        "arm": "shown",
+        "age": 2,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.388935923576355,
+          0.0601725839078426,
+          -0.0640343278646469,
+          0.365480214357376
+        ],
+        "screen_px_per_texel": [
+          0.3935630730929143,
+          0.3710474123771659
+        ],
+        "scalar_uvp": 0.01040905107560921,
+        "scalar_uvp_screen_px": [
+          7.046183182392329,
+          0.9887363755280775
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "contractor",
+        "arm": "shown",
+        "age": 0,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/contractor_cast_hit.png",
+        "frame": 2,
+        "hit_edge": 1,
+        "flash": 0,
+        "basis": [
+          0.565178573131561,
+          0.0385647006332874,
+          -0.0410396978259087,
+          0.531094133853912
+        ],
+        "screen_px_per_texel": [
+          0.5664927675283792,
+          0.5326774219090564
+        ],
+        "scalar_uvp": 0.007318229970316006,
+        "scalar_uvp_screen_px": [
+          3.56532294039236,
+          0.9979535036225333
+        ],
+        "fringe": 0.023055959302325582,
+        "outside_pixels": 341,
+        "median_px": 1.0,
+        "max_px": 2.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "contractor",
+        "arm": "shown",
+        "age": 1,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/contractor_cast_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.559563279151917,
+          0.0840488150715828,
+          -0.0894428789615631,
+          0.525817453861237
+        ],
+        "screen_px_per_texel": [
+          0.5658403190743686,
+          0.5333704372966755
+        ],
+        "scalar_uvp": 0.007252023571455317,
+        "scalar_uvp_screen_px": [
+          3.5289991051821223,
+          0.9902118357997878
+        ],
+        "fringe": 0.023055959302325582,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "contractor",
+        "arm": "shown",
+        "age": 2,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/contractor_cast_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.559139370918274,
+          0.0865049362182617,
+          -0.0920566320419312,
+          0.525419116020203
+        ],
+        "screen_px_per_texel": [
+          0.565791428090784,
+          0.5334226007419961
+        ],
+        "scalar_uvp": 0.007247024275803941,
+        "scalar_uvp_screen_px": [
+          3.526261624397494,
+          0.989625993430968
+        ],
+        "fringe": 0.023055959302325582,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "swat",
+        "arm": "shown",
+        "age": 0,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 1,
+        "flash": 0,
+        "basis": [
+          0.467832922935486,
+          0.0319224074482918,
+          -0.0339711159467697,
+          0.439619153738022
+        ],
+        "screen_px_per_texel": [
+          0.4689207650335557,
+          0.4409297416278511
+        ],
+        "scalar_uvp": 0.008839442523706999,
+        "scalar_uvp_screen_px": [
+          7.1293968191813475,
+          0.997778715676766
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 357,
+        "median_px": 1.0,
+        "max_px": 2.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "swat",
+        "arm": "shown",
+        "age": 1,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.463184833526611,
+          0.0695723593235016,
+          -0.0740373581647873,
+          0.435251355171204
+        ],
+        "screen_px_per_texel": [
+          0.46838072461504304,
+          0.441503423069845
+        ],
+        "scalar_uvp": 0.008753583473500085,
+        "scalar_uvp_screen_px": [
+          7.052016804909525,
+          0.9893726893255453
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "swat",
+        "arm": "shown",
+        "age": 2,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.462833732366562,
+          0.071605384349823,
+          -0.076200857758522,
+          0.434921443462372
+        ],
+        "screen_px_per_texel": [
+          0.46834004193987966,
+          0.44154641059182864
+        ],
+        "scalar_uvp": 0.008747101910540865,
+        "scalar_uvp_screen_px": [
+          7.046183090092389,
+          0.9887363716301428
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "patrol_cop",
+        "arm": "zero",
+        "age": 0,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.393136888742447,
+          0.0268255528062582,
+          -0.0285471566021442,
+          0.36942782998085
+        ],
+        "screen_px_per_texel": [
+          0.39405104183779605,
+          0.37052916445865247
+        ],
+        "scalar_uvp": 0.010518937457278875,
+        "scalar_uvp_screen_px": [
+          7.129397014195855,
+          0.9977787154018212
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "patrol_cop",
+        "arm": "zero",
+        "age": 1,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.389230877161026,
+          0.058464165776968,
+          -0.0622162669897079,
+          0.365757375955582
+        ],
+        "screen_px_per_texel": [
+          0.3935971727738126,
+          0.37101121538849413
+        ],
+        "scalar_uvp": 0.010416766108727936,
+        "scalar_uvp_screen_px": [
+          7.052016666527183,
+          0.9893726859307075
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "patrol_cop",
+        "arm": "zero",
+        "age": 2,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.388935923576355,
+          0.0601725839078426,
+          -0.0640343278646469,
+          0.365480214357376
+        ],
+        "screen_px_per_texel": [
+          0.3935630730929143,
+          0.3710474123771659
+        ],
+        "scalar_uvp": 0.01040905107560921,
+        "scalar_uvp_screen_px": [
+          7.046183182392329,
+          0.9887363755280775
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "contractor",
+        "arm": "zero",
+        "age": 0,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/contractor_cast_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.565178573131561,
+          0.0385647006332874,
+          -0.0410396978259087,
+          0.531094133853912
+        ],
+        "screen_px_per_texel": [
+          0.5664927675283792,
+          0.5326774219090564
+        ],
+        "scalar_uvp": 0.007318229970316006,
+        "scalar_uvp_screen_px": [
+          3.56532294039236,
+          0.9979535036225333
+        ],
+        "fringe": 0.023055959302325582,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "contractor",
+        "arm": "zero",
+        "age": 1,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/contractor_cast_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.559563279151917,
+          0.0840488150715828,
+          -0.0894428789615631,
+          0.525817453861237
+        ],
+        "screen_px_per_texel": [
+          0.5658403190743686,
+          0.5333704372966755
+        ],
+        "scalar_uvp": 0.007252023571455317,
+        "scalar_uvp_screen_px": [
+          3.5289991051821223,
+          0.9902118357997878
+        ],
+        "fringe": 0.023055959302325582,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "contractor",
+        "arm": "zero",
+        "age": 2,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/contractor_cast_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.559139370918274,
+          0.0865049362182617,
+          -0.0920566320419312,
+          0.525419116020203
+        ],
+        "screen_px_per_texel": [
+          0.565791428090784,
+          0.5334226007419961
+        ],
+        "scalar_uvp": 0.007247024275803941,
+        "scalar_uvp_screen_px": [
+          3.526261624397494,
+          0.989625993430968
+        ],
+        "fringe": 0.023055959302325582,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "swat",
+        "arm": "zero",
+        "age": 0,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.467832922935486,
+          0.0319224074482918,
+          -0.0339711159467697,
+          0.439619153738022
+        ],
+        "screen_px_per_texel": [
+          0.4689207650335557,
+          0.4409297416278511
+        ],
+        "scalar_uvp": 0.008839442523706999,
+        "scalar_uvp_screen_px": [
+          7.1293968191813475,
+          0.997778715676766
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "swat",
+        "arm": "zero",
+        "age": 1,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.463184833526611,
+          0.0695723593235016,
+          -0.0740373581647873,
+          0.435251355171204
+        ],
+        "screen_px_per_texel": [
+          0.46838072461504304,
+          0.441503423069845
+        ],
+        "scalar_uvp": 0.008753583473500085,
+        "scalar_uvp_screen_px": [
+          7.052016804909525,
+          0.9893726893255453
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "pistol",
+        "kind": "swat",
+        "arm": "zero",
+        "age": 2,
+        "contact": 53,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.462833732366562,
+          0.071605384349823,
+          -0.076200857758522,
+          0.434921443462372
+        ],
+        "screen_px_per_texel": [
+          0.46834004193987966,
+          0.44154641059182864
+        ],
+        "scalar_uvp": 0.008747101910540865,
+        "scalar_uvp_screen_px": [
+          7.046183090092389,
+          0.9887363716301428
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "gatling",
+        "kind": "patrol_cop",
+        "arm": "shown",
+        "age": 0,
+        "contact": 81,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 1.5,
+        "flash": 0,
+        "basis": [
+          0.39314791560173,
+          0.0266831777989864,
+          -0.0283956453204155,
+          0.369438201189041
+        ],
+        "screen_px_per_texel": [
+          0.3940523766194506,
+          0.3705278628807248
+        ],
+        "scalar_uvp": 0.010519222800511914,
+        "scalar_uvp_screen_px": [
+          7.1296145609377195,
+          0.9978022767206073
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 420,
+        "median_px": 1.0,
+        "max_px": 3.1622776601683795
+      },
+      {
+        "weapon": "gatling",
+        "kind": "patrol_cop",
+        "arm": "shown",
+        "age": 1,
+        "contact": 81,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.389275193214417,
+          0.0582034066319466,
+          -0.0619387701153755,
+          0.36579903960228
+        ],
+        "screen_px_per_texel": [
+          0.393602353391955,
+          0.37100586062400115
+        ],
+        "scalar_uvp": 0.010417921453761076,
+        "scalar_uvp_screen_px": [
+          7.052891650842982,
+          0.9894681382056635
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "gatling",
+        "kind": "patrol_cop",
+        "arm": "shown",
+        "age": 2,
+        "contact": 81,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.388998687267303,
+          0.0598129369318485,
+          -0.0636515989899635,
+          0.365539193153381
+        ],
+        "screen_px_per_texel": [
+          0.39357028104278696,
+          0.3710396579682607
+        ],
+        "scalar_uvp": 0.01041069546342847,
+        "scalar_uvp_screen_px": [
+          7.0474253837549465,
+          0.9888719062943291
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "gatling",
+        "kind": "contractor",
+        "arm": "shown",
+        "age": 0,
+        "contact": 81,
+        "atlas": "res://features/characters/art/view/p70/contractor_cast_hit.png",
+        "frame": 2,
+        "hit_edge": 1.5,
+        "flash": 0,
+        "basis": [
+          0.565194427967072,
+          0.0383600331842899,
+          -0.0408218950033188,
+          0.531109035015106
+        ],
+        "screen_px_per_texel": [
+          0.5664946897817539,
+          0.5326755430713326
+        ],
+        "scalar_uvp": 0.00731841494659121,
+        "scalar_uvp_screen_px": [
+          3.5654251561824704,
+          0.9979752079607884
+        ],
+        "fringe": 0.023055959302325582,
+        "outside_pixels": 501,
+        "median_px": 1.4142135623730951,
+        "max_px": 2.23606797749979
+      },
+      {
+        "weapon": "gatling",
+        "kind": "contractor",
+        "arm": "shown",
+        "age": 1,
+        "contact": 81,
+        "atlas": "res://features/characters/art/view/p70/contractor_cast_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.559626996517181,
+          0.083673968911171,
+          -0.0890439748764038,
+          0.525877356529236
+        ],
+        "screen_px_per_texel": [
+          0.565847778385838,
+          0.533362750454104
+        ],
+        "scalar_uvp": 0.007252771680354573,
+        "scalar_uvp_screen_px": [
+          3.5294096785227866,
+          0.9902997124734844
+        ],
+        "fringe": 0.023055959302325582,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "gatling",
+        "kind": "contractor",
+        "arm": "shown",
+        "age": 2,
+        "contact": 81,
+        "atlas": "res://features/characters/art/view/p70/contractor_cast_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.559229493141174,
+          0.0859878808259964,
+          -0.0915063917636871,
+          0.525503814220428
+        ],
+        "screen_px_per_texel": [
+          0.565801680492273,
+          0.5334113595470455
+        ],
+        "scalar_uvp": 0.007248090764271437,
+        "scalar_uvp_screen_px": [
+          3.52684446391536,
+          0.9897507708647454
+        ],
+        "fringe": 0.023055959302325582,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "gatling",
+        "kind": "swat",
+        "arm": "shown",
+        "age": 0,
+        "contact": 81,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 1.5,
+        "flash": 0,
+        "basis": [
+          0.467845886945724,
+          0.0317529700696468,
+          -0.0337908044457436,
+          0.439631313085556
+        ],
+        "screen_px_per_texel": [
+          0.46892219508173744,
+          0.4409280098955164
+        ],
+        "scalar_uvp": 0.008839685974438181,
+        "scalar_uvp_screen_px": [
+          7.129614915662895,
+          0.997802277071446
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 504,
+        "median_px": 1.4142135623730951,
+        "max_px": 2.23606797749979
+      },
+      {
+        "weapon": "gatling",
+        "kind": "swat",
+        "arm": "shown",
+        "age": 1,
+        "contact": 81,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.463237434625626,
+          0.0692620351910591,
+          -0.0737071186304092,
+          0.435300797224045
+        ],
+        "screen_px_per_texel": [
+          0.46838675296952903,
+          0.4414969121077591
+        ],
+        "scalar_uvp": 0.008754557107227372,
+        "scalar_uvp_screen_px": [
+          7.052891952681732,
+          0.9894681420062518
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "gatling",
+        "kind": "swat",
+        "arm": "shown",
+        "age": 2,
+        "contact": 81,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.462908446788788,
+          0.0711773931980133,
+          -0.0757454037666321,
+          0.434991657733917
+        ],
+        "screen_px_per_texel": [
+          0.46834864301167006,
+          0.44153721076470026
+        ],
+        "scalar_uvp": 0.008748483239529871,
+        "scalar_uvp_screen_px": [
+          7.047425236267946,
+          0.9888719073289596
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "gatling",
+        "kind": "patrol_cop",
+        "arm": "zero",
+        "age": 0,
+        "contact": 81,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.39314791560173,
+          0.0266831777989864,
+          -0.0283956453204155,
+          0.369438201189041
+        ],
+        "screen_px_per_texel": [
+          0.3940523766194506,
+          0.3705278628807248
+        ],
+        "scalar_uvp": 0.010519222800511914,
+        "scalar_uvp_screen_px": [
+          7.1296145609377195,
+          0.9978022767206073
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "gatling",
+        "kind": "patrol_cop",
+        "arm": "zero",
+        "age": 1,
+        "contact": 81,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.389275193214417,
+          0.0582034066319466,
+          -0.0619387701153755,
+          0.36579903960228
+        ],
+        "screen_px_per_texel": [
+          0.393602353391955,
+          0.37100586062400115
+        ],
+        "scalar_uvp": 0.010417921453761076,
+        "scalar_uvp_screen_px": [
+          7.052891650842982,
+          0.9894681382056635
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "gatling",
+        "kind": "patrol_cop",
+        "arm": "zero",
+        "age": 2,
+        "contact": 81,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.388998687267303,
+          0.0598129369318485,
+          -0.0636515989899635,
+          0.365539193153381
+        ],
+        "screen_px_per_texel": [
+          0.39357028104278696,
+          0.3710396579682607
+        ],
+        "scalar_uvp": 0.01041069546342847,
+        "scalar_uvp_screen_px": [
+          7.0474253837549465,
+          0.9888719062943291
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "gatling",
+        "kind": "contractor",
+        "arm": "zero",
+        "age": 0,
+        "contact": 81,
+        "atlas": "res://features/characters/art/view/p70/contractor_cast_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.565194427967072,
+          0.0383600331842899,
+          -0.0408218950033188,
+          0.531109035015106
+        ],
+        "screen_px_per_texel": [
+          0.5664946897817539,
+          0.5326755430713326
+        ],
+        "scalar_uvp": 0.00731841494659121,
+        "scalar_uvp_screen_px": [
+          3.5654251561824704,
+          0.9979752079607884
+        ],
+        "fringe": 0.023055959302325582,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "gatling",
+        "kind": "contractor",
+        "arm": "zero",
+        "age": 1,
+        "contact": 81,
+        "atlas": "res://features/characters/art/view/p70/contractor_cast_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.559626996517181,
+          0.083673968911171,
+          -0.0890439748764038,
+          0.525877356529236
+        ],
+        "screen_px_per_texel": [
+          0.565847778385838,
+          0.533362750454104
+        ],
+        "scalar_uvp": 0.007252771680354573,
+        "scalar_uvp_screen_px": [
+          3.5294096785227866,
+          0.9902997124734844
+        ],
+        "fringe": 0.023055959302325582,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "gatling",
+        "kind": "contractor",
+        "arm": "zero",
+        "age": 2,
+        "contact": 81,
+        "atlas": "res://features/characters/art/view/p70/contractor_cast_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.559229493141174,
+          0.0859878808259964,
+          -0.0915063917636871,
+          0.525503814220428
+        ],
+        "screen_px_per_texel": [
+          0.565801680492273,
+          0.5334113595470455
+        ],
+        "scalar_uvp": 0.007248090764271437,
+        "scalar_uvp_screen_px": [
+          3.52684446391536,
+          0.9897507708647454
+        ],
+        "fringe": 0.023055959302325582,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "gatling",
+        "kind": "swat",
+        "arm": "zero",
+        "age": 0,
+        "contact": 81,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.467845886945724,
+          0.0317529700696468,
+          -0.0337908044457436,
+          0.439631313085556
+        ],
+        "screen_px_per_texel": [
+          0.46892219508173744,
+          0.4409280098955164
+        ],
+        "scalar_uvp": 0.008839685974438181,
+        "scalar_uvp_screen_px": [
+          7.129614915662895,
+          0.997802277071446
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "gatling",
+        "kind": "swat",
+        "arm": "zero",
+        "age": 1,
+        "contact": 81,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.463237434625626,
+          0.0692620351910591,
+          -0.0737071186304092,
+          0.435300797224045
+        ],
+        "screen_px_per_texel": [
+          0.46838675296952903,
+          0.4414969121077591
+        ],
+        "scalar_uvp": 0.008754557107227372,
+        "scalar_uvp_screen_px": [
+          7.052891952681732,
+          0.9894681420062518
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "gatling",
+        "kind": "swat",
+        "arm": "zero",
+        "age": 2,
+        "contact": 81,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.462908446788788,
+          0.0711773931980133,
+          -0.0757454037666321,
+          0.434991657733917
+        ],
+        "screen_px_per_texel": [
+          0.46834864301167006,
+          0.44153721076470026
+        ],
+        "scalar_uvp": 0.008748483239529871,
+        "scalar_uvp_screen_px": [
+          7.047425236267946,
+          0.9888719073289596
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "assault-rifle",
+        "kind": "patrol_cop",
+        "arm": "shown",
+        "age": 0,
+        "contact": 55,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 1,
+        "flash": 0,
+        "basis": [
+          0.393295973539352,
+          0.0246806927025318,
+          -0.0262646451592445,
+          0.369577318429947
+        ],
+        "screen_px_per_texel": [
+          0.3940696123713974,
+          0.3705094140277835
+        ],
+        "scalar_uvp": 0.010523099242533446,
+        "scalar_uvp_screen_px": [
+          7.13255385985555,
+          0.9981202775314635
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 316,
+        "median_px": 1.0,
+        "max_px": 2.0
+      },
+      {
+        "weapon": "assault-rifle",
+        "kind": "patrol_cop",
+        "arm": "shown",
+        "age": 1,
+        "contact": 55,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.389883041381836,
+          0.0544921867549419,
+          -0.0579893738031387,
+          0.36637020111084
+        ],
+        "screen_px_per_texel": [
+          0.3936726868535407,
+          0.37093111454295324
+        ],
+        "scalar_uvp": 0.010433822962897488,
+        "scalar_uvp_screen_px": [
+          7.064919126327802,
+          0.9907787726262846
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "assault-rifle",
+        "kind": "patrol_cop",
+        "arm": "shown",
+        "age": 2,
+        "contact": 55,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.389864236116409,
+          0.0546111613512039,
+          -0.0581159852445126,
+          0.366352558135986
+        ],
+        "screen_px_per_texel": [
+          0.39367054950397085,
+          0.37093350427498645
+        ],
+        "scalar_uvp": 0.010433327866021058,
+        "scalar_uvp_screen_px": [
+          7.064545532375154,
+          0.9907381418478227
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "assault-rifle",
+        "kind": "contractor",
+        "arm": "shown",
+        "age": 0,
+        "contact": 55,
+        "atlas": "res://features/characters/art/view/p70/contractor_cast_hit.png",
+        "frame": 2,
+        "hit_edge": 1,
+        "flash": 0,
+        "basis": [
+          0.565407395362854,
+          0.0354813374578953,
+          -0.0377584509551525,
+          0.531309127807617
+        ],
+        "screen_px_per_texel": [
+          0.5665195919284767,
+          0.5326491245747272
+        ],
+        "scalar_uvp": 0.007320926314259225,
+        "scalar_uvp_screen_px": [
+          3.5668054417596213,
+          0.9982681580457627
+        ],
+        "fringe": 0.023055959302325582,
+        "outside_pixels": 341,
+        "median_px": 1.0,
+        "max_px": 2.0
+      },
+      {
+        "weapon": "assault-rifle",
+        "kind": "contractor",
+        "arm": "shown",
+        "age": 1,
+        "contact": 55,
+        "atlas": "res://features/characters/art/view/p70/contractor_cast_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.560500681400299,
+          0.0783386379480362,
+          -0.0833662375807762,
+          0.526698350906372
+        ],
+        "screen_px_per_texel": [
+          0.5659487220992313,
+          0.5332551757047147
+        ],
+        "scalar_uvp": 0.007263074606688855,
+        "scalar_uvp_screen_px": [
+          3.535053901263564,
+          0.9915064641398571
+        ],
+        "fringe": 0.023055959302325582,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "assault-rifle",
+        "kind": "contractor",
+        "arm": "shown",
+        "age": 2,
+        "contact": 55,
+        "atlas": "res://features/characters/art/view/p70/contractor_cast_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.560473620891571,
+          0.078509695827961,
+          -0.0835482701659203,
+          0.526672899723053
+        ],
+        "screen_px_per_texel": [
+          0.565945626411502,
+          0.5332585271239519
+        ],
+        "scalar_uvp": 0.007262754873476171,
+        "scalar_uvp_screen_px": [
+          3.534878946454689,
+          0.991469047473205
+        ],
+        "fringe": 0.023055959302325582,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "assault-rifle",
+        "kind": "swat",
+        "arm": "shown",
+        "age": 0,
+        "contact": 55,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 1,
+        "flash": 0,
+        "basis": [
+          0.46802219748497,
+          0.0293700322508812,
+          -0.0312549360096455,
+          0.439797013998032
+        ],
+        "screen_px_per_texel": [
+          0.46894282821371525,
+          0.4409062083329653
+        ],
+        "scalar_uvp": 0.008842940416857703,
+        "scalar_uvp_screen_px": [
+          7.132553600747389,
+          0.9981202764060317
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 359,
+        "median_px": 1.0,
+        "max_px": 2.0
+      },
+      {
+        "weapon": "assault-rifle",
+        "kind": "swat",
+        "arm": "shown",
+        "age": 1,
+        "contact": 55,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.463960826396942,
+          0.0648456886410713,
+          -0.0690073445439339,
+          0.435980558395386
+        ],
+        "screen_px_per_texel": [
+          0.4684705025572775,
+          0.4414080435376748
+        ],
+        "scalar_uvp": 0.008767918151221066,
+        "scalar_uvp_screen_px": [
+          7.064918959015807,
+          0.9907787768394132
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "assault-rifle",
+        "kind": "swat",
+        "arm": "shown",
+        "age": 2,
+        "contact": 55,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.463938415050507,
+          0.0649872869253159,
+          -0.0691580250859261,
+          0.43595951795578
+        ],
+        "screen_px_per_texel": [
+          0.4684679289145521,
+          0.4414108445994747
+        ],
+        "scalar_uvp": 0.008767502892427479,
+        "scalar_uvp_screen_px": [
+          7.064545545440695,
+          0.9907381393343363
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "assault-rifle",
+        "kind": "patrol_cop",
+        "arm": "zero",
+        "age": 0,
+        "contact": 55,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.393295973539352,
+          0.0246806927025318,
+          -0.0262646451592445,
+          0.369577318429947
+        ],
+        "screen_px_per_texel": [
+          0.3940696123713974,
+          0.3705094140277835
+        ],
+        "scalar_uvp": 0.010523099242533446,
+        "scalar_uvp_screen_px": [
+          7.13255385985555,
+          0.9981202775314635
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "assault-rifle",
+        "kind": "patrol_cop",
+        "arm": "zero",
+        "age": 1,
+        "contact": 55,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.389883041381836,
+          0.0544921867549419,
+          -0.0579893738031387,
+          0.36637020111084
+        ],
+        "screen_px_per_texel": [
+          0.3936726868535407,
+          0.37093111454295324
+        ],
+        "scalar_uvp": 0.010433822962897488,
+        "scalar_uvp_screen_px": [
+          7.064919126327802,
+          0.9907787726262846
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "assault-rifle",
+        "kind": "patrol_cop",
+        "arm": "zero",
+        "age": 2,
+        "contact": 55,
+        "atlas": "res://features/characters/art/view/p70/cop_patrol_shoulder_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.389864236116409,
+          0.0546111613512039,
+          -0.0581159852445126,
+          0.366352558135986
+        ],
+        "screen_px_per_texel": [
+          0.39367054950397085,
+          0.37093350427498645
+        ],
+        "scalar_uvp": 0.010433327866021058,
+        "scalar_uvp_screen_px": [
+          7.064545532375154,
+          0.9907381418478227
+        ],
+        "fringe": 0.020998364825581397,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "assault-rifle",
+        "kind": "contractor",
+        "arm": "zero",
+        "age": 0,
+        "contact": 55,
+        "atlas": "res://features/characters/art/view/p70/contractor_cast_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.565407395362854,
+          0.0354813374578953,
+          -0.0377584509551525,
+          0.531309127807617
+        ],
+        "screen_px_per_texel": [
+          0.5665195919284767,
+          0.5326491245747272
+        ],
+        "scalar_uvp": 0.007320926314259225,
+        "scalar_uvp_screen_px": [
+          3.5668054417596213,
+          0.9982681580457627
+        ],
+        "fringe": 0.023055959302325582,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "assault-rifle",
+        "kind": "contractor",
+        "arm": "zero",
+        "age": 1,
+        "contact": 55,
+        "atlas": "res://features/characters/art/view/p70/contractor_cast_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.560500681400299,
+          0.0783386379480362,
+          -0.0833662375807762,
+          0.526698350906372
+        ],
+        "screen_px_per_texel": [
+          0.5659487220992313,
+          0.5332551757047147
+        ],
+        "scalar_uvp": 0.007263074606688855,
+        "scalar_uvp_screen_px": [
+          3.535053901263564,
+          0.9915064641398571
+        ],
+        "fringe": 0.023055959302325582,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "assault-rifle",
+        "kind": "contractor",
+        "arm": "zero",
+        "age": 2,
+        "contact": 55,
+        "atlas": "res://features/characters/art/view/p70/contractor_cast_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.560473620891571,
+          0.078509695827961,
+          -0.0835482701659203,
+          0.526672899723053
+        ],
+        "screen_px_per_texel": [
+          0.565945626411502,
+          0.5332585271239519
+        ],
+        "scalar_uvp": 0.007262754873476171,
+        "scalar_uvp_screen_px": [
+          3.534878946454689,
+          0.991469047473205
+        ],
+        "fringe": 0.023055959302325582,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "assault-rifle",
+        "kind": "swat",
+        "arm": "zero",
+        "age": 0,
+        "contact": 55,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.46802219748497,
+          0.0293700322508812,
+          -0.0312549360096455,
+          0.439797013998032
+        ],
+        "screen_px_per_texel": [
+          0.46894282821371525,
+          0.4409062083329653
+        ],
+        "scalar_uvp": 0.008842940416857703,
+        "scalar_uvp_screen_px": [
+          7.132553600747389,
+          0.9981202764060317
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "assault-rifle",
+        "kind": "swat",
+        "arm": "zero",
+        "age": 1,
+        "contact": 55,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.463960826396942,
+          0.0648456886410713,
+          -0.0690073445439339,
+          0.435980558395386
+        ],
+        "screen_px_per_texel": [
+          0.4684705025572775,
+          0.4414080435376748
+        ],
+        "scalar_uvp": 0.008767918151221066,
+        "scalar_uvp_screen_px": [
+          7.064918959015807,
+          0.9907787768394132
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      },
+      {
+        "weapon": "assault-rifle",
+        "kind": "swat",
+        "arm": "zero",
+        "age": 2,
+        "contact": 55,
+        "atlas": "res://features/characters/art/view/p70/swat_hit.png",
+        "frame": 2,
+        "hit_edge": 0,
+        "flash": 0,
+        "basis": [
+          0.463938415050507,
+          0.0649872869253159,
+          -0.0691580250859261,
+          0.43595951795578
+        ],
+        "screen_px_per_texel": [
+          0.4684679289145521,
+          0.4414108445994747
+        ],
+        "scalar_uvp": 0.008767502892427479,
+        "scalar_uvp_screen_px": [
+          7.064545545440695,
+          0.9907381393343363
+        ],
+        "fringe": 0.019201944040697673,
+        "outside_pixels": 0,
+        "median_px": 0.0,
+        "max_px": 0.0
+      }
+    ]
+  }
+}

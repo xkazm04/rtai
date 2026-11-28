@@ -1,0 +1,154 @@
+{
+  "baseline_ms": 166691,
+  "counts": {
+    "invalid": 0,
+    "killed": 12,
+    "survived": 0,
+    "timeout": 0
+  },
+  "file": "features/combat/hit_feel/ink_hit.gd",
+  "first_import_ms": null,
+  "head": "840ffc36b1ac447e8f2a7319ab2e3fce99b09470",
+  "max": 12,
+  "mutants": [
+    {
+      "after": "+",
+      "before": "-",
+      "col": 23,
+      "id": 11,
+      "line": 45,
+      "ms": 26937,
+      "op": "arith",
+      "verdict": "killed",
+      "via": "6 failing test(s)"
+    },
+    {
+      "after": "or",
+      "before": "and",
+      "col": 34,
+      "id": 13,
+      "line": 46,
+      "ms": 29420,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "5 failing test(s)"
+    },
+    {
+      "after": ">",
+      "before": ">=",
+      "col": 42,
+      "id": 15,
+      "line": 46,
+      "ms": 31160,
+      "op": "boundary",
+      "verdict": "killed",
+      "via": "6 failing test(s)"
+    },
+    {
+      "after": "1",
+      "before": "0",
+      "col": 45,
+      "id": 16,
+      "line": 46,
+      "ms": 33926,
+      "op": "literal",
+      "verdict": "killed",
+      "via": "6 failing test(s)"
+    },
+    {
+      "after": ">=",
+      "before": "<",
+      "col": 55,
+      "id": 18,
+      "line": 46,
+      "ms": 30790,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "6 failing test(s)"
+    },
+    {
+      "after": "<=",
+      "before": "<",
+      "col": 55,
+      "id": 19,
+      "line": 46,
+      "ms": 31357,
+      "op": "boundary",
+      "verdict": "killed",
+      "via": "5 failing test(s)"
+    },
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 35,
+      "id": 21,
+      "line": 48,
+      "ms": 50849,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "4 failing test(s)"
+    },
+    {
+      "after": "1",
+      "before": "0",
+      "col": 38,
+      "id": 22,
+      "line": 48,
+      "ms": 60916,
+      "op": "literal",
+      "verdict": "killed",
+      "via": "4 failing test(s)"
+    },
+    {
+      "after": "",
+      "before": "not ",
+      "col": 44,
+      "id": 24,
+      "line": 48,
+      "ms": 34101,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "4 failing test(s)"
+    },
+    {
+      "after": "1",
+      "before": "0",
+      "col": 60,
+      "id": 25,
+      "line": 48,
+      "ms": 45021,
+      "op": "literal",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": "and",
+      "before": "or",
+      "col": 50,
+      "id": 27,
+      "line": 49,
+      "ms": 45735,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": "",
+      "before": "not ",
+      "col": 6,
+      "id": 28,
+      "line": 50,
+      "ms": 51073,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "6 failing test(s)"
+    }
+  ],
+  "mutants_total": 17,
+  "schema": "gtai.mutate/1",
+  "score": 1,
+  "tests": [
+    "test_ink_hit"
+  ],
+  "total_ms": 650415
+}
