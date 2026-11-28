@@ -8,7 +8,7 @@ Sheet layout (cast_plate.gd): paper matte = pixel (0,0); two rows (front, back),
 portrait; titles/captions are text OUTSIDE the figure bands (rows end 19 px above the caption line
 486 / 981, titles sit at y 90 / 588), so cropping inside the bands cannot leak a label.
 Figure = pixel >= 12 levels from paper in any channel (as CastPlate._bounds) and NOT shadow.
-Shadow = the engine cast shadow: a low-chroma grey (r>=g>=b-1, r-g<=7, g-b<=8, green 30..97 % of
+Shadow = the engine cast shadow: a low-chroma grey (r>=g>=b-3, r-g<=7, g-b<=12, green 20..97 % of
 paper) that is connected to the paper through such pixels (4-conn flood from the crop border).
 Measured on the old sheet: shadow greys are 172,167,160 / 136,132,128 / 102,98,98 (not exactly
 paper*k). Same-tint plates enclosed by outline never reach the paper and stay figure.
@@ -22,15 +22,19 @@ BANDS = {"front": (100, 472), "back": (600, 967)}
 COLUMNS = ("rivet patrol_cop riot_cop swat robot_thug robot_gunner contractor rocket_trooper "
            "sentry_turret shield_robot war_machine appliance_warden sergeant_mulroney").split()
 THRESH, GAP = 12, 12
+# Cards drawn with no cast shadow (cast_lineup: "shadow pixels 0"): their grey plates would read as shadow.
+SHADOWLESS = "robot_thug robot_gunner sentry_turret shield_robot war_machine".split()
 
 
-def figure_mask(rgb, paper):
+def figure_mask(rgb, paper, shadow=True):
     """ink minus shadow. Shadow-coloured pixels count as shadow only when they connect to the
     paper through other shadow/paper pixels: a grey plate ringed by dark outline stays figure."""
     a = rgb.astype(int)
     ink = np.abs(a - paper).max(2) >= THRESH
+    if not shadow:
+        return ink
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    tint = (r >= g) & (g >= b - 1) & (r - g <= 7) & (g - b <= 8) & (g >= 0.30 * paper[1]) & (g <= 0.97 * paper[1])
+    tint = (r >= g) & (g >= b - 3) & (r - g <= 7) & (g - b <= 12) & (g >= 0.20 * paper[1]) & (g <= 0.97 * paper[1])
     free = ~ink | (ink & tint)  # paper or shadow-tinted
     reach = np.zeros_like(free)
     stack = [(y, x) for y in range(free.shape[0]) for x in (0, free.shape[1] - 1)]
@@ -72,9 +76,9 @@ def column_boxes(rgb, paper, band):
     return [(int(g[0]), int(g[-1]) + 1) for g in groups]
 
 
-def crop_figure(rgb, paper, band, xr):
+def crop_figure(rgb, paper, band, xr, shadow=True):
     sub = rgb[band[0]:band[1], xr[0]:xr[1]]
-    comps = [c for c in components(figure_mask(sub, paper)) if len(c) >= 6]  # drops shadow-edge specks
+    comps = [c for c in components(figure_mask(sub, paper, shadow)) if len(c) >= 6]  # drops shadow-edge specks
     if not comps:
         return None
     keep = np.zeros(sub.shape[:2], bool)
@@ -86,7 +90,7 @@ def crop_figure(rgb, paper, band, xr):
     return keep[sl], sub[sl], len(comps), (band[0] + int(ys.min()), band[0] + int(ys.max()) + 1)
 
 
-def make_pack(sheet, out, seed, facing, columns, skip):
+def make_pack(sheet, out, seed, facing, columns, skip, flat=SHADOWLESS):
     rgb = np.array(Image.open(sheet).convert("RGB"))
     paper = rgb[0, 0].astype(int)
     band = BANDS[facing]
@@ -97,7 +101,7 @@ def make_pack(sheet, out, seed, facing, columns, skip):
     for kind, xr in zip(columns, boxes):
         if kind in skip:
             continue
-        got = crop_figure(rgb, paper, band, xr)
+        got = crop_figure(rgb, paper, band, xr, kind not in flat)
         if got is None:
             sys.exit("no figure for " + kind)
         items.append((kind,) + got)
@@ -193,7 +197,8 @@ def main(argv):
     if "score" in a:
         return score(a["score"], a["key"])
     cols = a["columns"].split(",") if "columns" in a else COLUMNS
-    make_pack(a["sheet"], a["out"], int(a.get("seed", 33)), a.get("facing", "front"), cols, a.get("skip", "rivet").split(","))
+    make_pack(a["sheet"], a["out"], int(a.get("seed", 33)), a.get("facing", "front"), cols, a.get("skip", "rivet").split(","),
+              a["shadowless"].split(",") if "shadowless" in a else SHADOWLESS)
     return 0
 
 
