@@ -209,13 +209,13 @@ func _plasma_fan(fan_a: PackedFloat32Array) -> void:
 			draw_line(band[0], band[1], Color(Ink.INK, BOLD_RIM_A * strength), EDGE_PX, true)
 
 
-## The outer radius clears the actor. Thickness is a share of the drawn blade length.
+## About the grip: the outer edge is the blade tip's path. Thickness is a share of the blade length.
 func _plasma_band(a0: float, a1: float, age: float) -> PackedVector2Array:
-	var r: float = _len * 1.35
-	var inner: float = r - _len * (1.0 - lerpf(PLASMA_IN.x, PLASMA_IN.y, age))
-	var start: Vector2 = Vector2.from_angle(a0)
-	var end: Vector2 = Vector2.from_angle(a1)
-	return PackedVector2Array([start * r, end * r, end * inner, start * inner])
+	var r: Vector2 = Vector2(1.0, lerpf(PLASMA_IN.x, PLASMA_IN.y, age)) * _len
+	var d0: Vector2 = Vector2.from_angle(a0)
+	var d1: Vector2 = Vector2.from_angle(a1)
+	var g: Vector2 = _grip
+	return PackedVector2Array([g + d0 * r.x, g + d1 * r.x, g + d1 * r.y, g + d0 * r.y])
 
 
 ## A near-zero-width band fails to triangulate (an engine error a frame): skipped, it draws nothing.

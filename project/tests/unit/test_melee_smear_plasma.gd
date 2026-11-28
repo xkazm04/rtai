@@ -58,8 +58,8 @@ func test_band_is_thinner_than_a_quarter_blade_and_tapers_to_the_tail() -> void:
 			var width: float = band[0].distance_to(band[3])
 			assert_almost_eq(width / blade, lerpf(0.18, 0.06, age), 0.001)
 			assert_lt(width + MeleeSmearView.EDGE_PX * 0.5, blade * 0.25)
-			assert_almost_eq(band[0].length(), blade * 1.35, 0.01)
-			assert_almost_eq(band[1].angle(), 0.4, 0.001)
+			assert_almost_eq((band[0] - v._grip).length(), blade, 0.01)
+			assert_almost_eq((band[1] - v._grip).angle(), 0.4, 0.001)
 
 
 func _rig_view(rig: CutRig) -> RivetHeldView:
@@ -92,7 +92,7 @@ func test_drawn_endpoints_follow_the_moving_pivot_in_all_eight_facings() -> void
 		v.feed(grip, rig.face_to - held._sweep_arc, 50.0, true)
 		var end: float = v.fan()[-1]
 		var band: PackedVector2Array = v._plasma_band(start, end, 0.0)
-		var at: Vector2 = rig.global_position
+		var at: Vector2 = grip
 		assert_almost_eq(
 			angle_difference(rig.face_to, at.angle_to_point(v.to_global(band[0]))),
 			held._sweep_arc,
