@@ -155,3 +155,44 @@ func test_cap_tilt_limit_scales_with_the_texel_magnitude() -> void:
 			# The sole sits below the cap, so ink.w - ink.y is negative and the tilt opposes the offset.
 			var xf: Transform2D = _settled(pose, 1, flip, Vector2(1000, 1000) * sign)
 			assert_almost_eq(xf.y - base.y, limit * -sign, Vector2.ONE * 0.0005, "flip %d" % flip)
+
+
+func _eased(pose: StreetPatrolPose, landing: Vector2) -> Transform2D:
+	var ink: Vector4 = pose.marks[0]
+	var placed: Transform2D = Transform2D(Vector2(0.25, 0.0), Vector2(0.0, 0.3), Vector2(10, 20))
+	@warning_ignore("return_value_discarded")
+	pose.pose(AT, 0, Vector2i(0, 0), TEXEL, 0.5)
+	var local: Vector2 = Vector2(-ink.z if pose.texel.x < 0.0 else ink.z, ink.w)
+	pose.new_stance = false
+	pose.stance_shift = Vector2.ZERO
+	pose.landing = landing
+	pose.eased_landing = Vector2.ZERO
+	pose.previous_body = placed * local
+	return pose.settle(placed, 32.0, true)
+
+
+func test_landing_eases_by_exactly_one_ease_step_per_continuous_call() -> void:
+	var pose: StreetPatrolPose = _pose("p70", StreetCopWalk.EIGHT, false)
+	var still: Transform2D = _eased(pose, Vector2.ZERO)
+	var moved: Transform2D = _eased(pose, Vector2(100, 0))
+	var step: float = 32.0 * StreetPatrolPose.LANDING_EASE
+	assert_almost_eq(moved.origin - still.origin, Vector2(step, 0.0), Vector2.ONE * 0.0005)
+
+
+func test_roll_keeps_the_support_point_fixed() -> void:
+	var pose: StreetPatrolPose = _pose("p70", StreetCopWalk.EIGHT, false)
+	var ink: Vector4 = pose.marks[0]
+	var placed: Transform2D = Transform2D(Vector2(0.25, 0.0), Vector2(0.0, 0.3), Vector2(10, 20))
+	@warning_ignore("return_value_discarded")
+	pose.pose(AT, 0, Vector2i(0, 0), TEXEL, 0.5)
+	var local: Vector2 = Vector2(-ink.z if pose.texel.x < 0.0 else ink.z, ink.w)
+	pose.new_stance = false
+	pose.stance_shift = Vector2.ZERO
+	pose.landing = Vector2.ZERO
+	pose.eased_landing = Vector2.ZERO
+	pose.previous_body = placed * local + Vector2(40, 30)
+	var support: Vector2 = Vector2(ink.x, ink.y)
+	var before: Vector2 = placed * support
+	var after: Transform2D = pose.settle(placed, 32.0, true)
+	assert_ne(after.y, placed.y, "the roll is not zero")
+	assert_almost_eq(after * support, before, Vector2.ONE * 0.0005)
