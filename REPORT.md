@@ -1,4 +1,4 @@
-# REPORT lane foes, run n33 (draft 8, 2026-11-28 ~03:40)
+# REPORT lane foes, run n33 (draft 9, 2026-11-28 ~04:45)
 
 Branch `n33-foes`, worktree `gtai-wt/n23-prologue`, base `int-n32` = `e4927ff3c`. Owner's themes for this lane:
 enemy design and animations, AI of different enemies. Running draft: replaced every ~6 hours.
@@ -130,8 +130,18 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
     synthetic perfect plant), so the bar is read on delivered frames next.
   - **Look:** I read both sheets: the shipped SE legs stay together, the new ones stride and alternate; planted boots stay
     in their rings on the world track; same cop (cap, navy, pistol, badge).
-  - In game since `3d00d8a09` (`STEP_COLUMNS` 0, 1, 3, 4 at share 0.25). The delivered-frame slide table and the
-    main | HEAD film are running (Astra b34b).
+  - In game since `3d00d8a09` (`STEP_COLUMNS` 0, 1, 3, 4 at share 0.25; share 0 broke the disc and NE head limits).
+  - **Delivered frames (`d19e795cc`, `evidence/n33/foes/item3/cop_diag_film.md`):** 64 px/m frames halved to 32, all 72
+    stances <= 4 px: worst boot slide SE 14.73 -> 2.98 px, NE 17.75 -> 3.91 px (bar 4). Head bob SE 2.1 -> 3.1 px, NE
+    2.0 -> 2.8 px. Films `gtai-masters/n33/foes/cop_diag_walk{32,64}_side.mp4` (glide | steps, 15.9 s 1080p60). I read 16
+    consecutive frames: legs alternate contact / passing / other leg forward, no size or colour pop between drawings.
+  - **Play take (`bc35076d1`, `evidence/n33/foes/item3/play_take.md`):** gauntlet seed 6 wave 1, following patrol cop 11,
+    `cop_diag_play32_side.mp4` and `cop_diag_play64_side.mp4` (20 s 1080p60; left = the parent of the redraw, because the
+    base `e4927ff3c` cannot run the probe scene). In my 8-frame strip HEAD's lead boot is planted and wider; the
+    difference is small at play zoom, because the camera follows Rivet and the cop is in a crowd for most of the take.
+  - Mutate `street_patrol_pose.gd` 15/19 -> 17/19 after four pins (`2734a6498`).
+  - **What a player feels:** a cop closing in on a diagonal plants its boots instead of skating; it is a small change at
+    32 px/m, clear in the lab films, faint in the crowded play take.
 - **The war machine's stomp ring reads vermilion.** `c40d3886d`; `evidence/n33/foes/item2/ring/ring.md`. Fight found the
   ring's 7 px ink under-stroke pulled it toward blood red at 32 px/m; now 5 px. Mean colour of the core at 32 px/m
   (blurred): distance to vermilion 59 -> 51, to blood red 68 -> 79. Measured on a standalone render of the real draw call;
@@ -160,11 +170,14 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
   standing Rivet 84 % of the time (signature 97 %, x1.15 against a 1.5 bar whose ceiling here is x1.19), and every stalker
   dies in wave 3 (still releases 32 / 33, bar 40). It would remove the one warning a player gets, from the kind that
   already pushed the waves 1-4 rail over, so it stays an off arm.
-- **The shield robot screen is not in the flip.** With `--foe-sig=shield_robot` a shield stands in front of a ranged
-  ally 67 % of its life (base 39 %), and screened allies live 13.4 s instead of 9.1 s, but the shield's own damage per
-  minute halves (77 -> 38) and the take (`sig_screen_shield_side.mp4`, seed 9 wave 9) is a crowd under Tonnage's ghost
-  where I cannot pick out the screen (`evidence/n33/foes/item1/sig_screen/sig_screen.md`). Round 2 measures the late
-  waves' difficulty and films an uncrowded window.
+- **The shield robot screen passed round 2 but is not in the default yet.** With `--foe-sig=shield_robot` a shield
+  stands in front of a ranged ally 67 % of its life (base 39 %), screened allies live 13.4 s instead of 9.1 s, and its
+  own damage per minute halves (77 -> 38) because it stands in front instead of attacking. Round 2 (`393408b94`,
+  `84f5e0ac6`, `evidence/n33/foes/item1/sig_screen/sig_screen.md`): over 47 paired seeds the bot takes 8 % less a late
+  wave (waves 9-14, paired -6.8 HP, sd 34.9; inside noise, under the +15 % bar), and the take
+  `gtai-masters/n33/foes/sig_screen_shield2_side.mp4` (seed 3 wave 9) shows the shield at a stall corner with two rifle
+  contractors firing from behind it for 12 s. My decision: it joins the default; the switch lands after the rocket rail
+  call, because both edit `enemies.json`.
 - **Blind test: the flipped default does not read better as dots; it reads worse (bar 8 of 10 kinds, MISS).** Protocol
   j3 (`d2013d217`, `evidence/n33/foes/blind/j3_score.md`): 8 s clips, same-kind partners drawn in a second colour, three
   fresh judges a pack. Base: judges 7, 8, 6 of 18, kinds named by 2 of 3: **7 of 9**. Flip: judges 4, 7, 2 of 18, **3 of
@@ -232,12 +245,13 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
 
 ## Next steps
 
-1. **Item 1 kinds:** the owner's film of the flipped default (gauntlet, base | now, running), rocket round 2 with a
-   standing Rivet (b22b), shield round 2 (b25b), then the blind dot test with the squad partners marked (both packs).
-2. **Item 2 tells:** the dodge table and sidestep takes in an uncrowded wave (b10d2, Astra, running), and the riot baton
-   tell in play.
-3. **Item 3 walk:** S/N done (PASS at 64 px/m). The diagonals need a new approach (a redrawn leg cycle per diagonal from the
-   S/N cells as reference, one column a job).
+1. **Item 1 kinds:** the rocket damage step for the waves 1-4 rail (Astra b40, k 0.75 missed by 1.4 HP inside a paired
+   sd of 37; k 0.65 running), then the shield screen switched on in the default (sixth signature) with its digest
+   re-pin. The SWAT pair still reads in one take of four: a fifth try only with a single-pair window from the tracks.
+2. **Item 2 tells:** an in-game 32 px/m still of a real war machine stomp ring (wave 5); the ring widths pulled into a
+   pure function so mutate can see them (0/10 now: canvas draw calls).
+3. **Item 3 walk:** done (S/N and diagonals, delivered frames <= 4 px). Two new pose survivors (roll sign l.186, landing
+   ease l.189) to pin.
 4. **Item 4 silhouettes:** PASS on the grey sheet. If time is left: the flat-black weak side (SWAT's rifle outside the
    body outline, Mulroney's cap and shotgun apart from the patrol cop).
 5. **Item 5 cover and shooters:** done except the owner's calls (novice +13.7 %, quest 1 left as it is).
