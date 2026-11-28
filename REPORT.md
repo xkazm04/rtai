@@ -1,4 +1,4 @@
-# RTAI n33, lane fight: report (draft 15, 2026-11-28 08:45, session 17; final gate PASS; final at 10:15)
+# RTAI n33, lane fight: report (FINAL, 2026-11-28 10:10, session 18; final gate PASS on `775504c6d`)
 
 Lane `fight`, branch `n33-fight`, worktree `gtai-wt/n23-street`, base `int-n32` = `e4927ff3c` (236 commits on top).
 Themes: Rivet's combat animations, and how every enemy kind takes every weapon. Films for the owner:
@@ -141,6 +141,10 @@ hanging in the air. The claw no longer passes through a cop who does nothing. St
 - The hit flash at 64 px/m: a struck riot cop keeps his old hit cells (patrol cop and SWAT redrawn).
 - Replays: arena readers of `--shard-pop` / `--enemy-brain` and the raw OS argument readers (`HitFeel`, cast flags)
   are not restored from a tape (NEED director, low).
+- Open NEED fight from the foes lane, not served (code frozen): `project/features/combat/react/react_link.gd:95` lets a
+  visible riot cop outside the full-rig pool skip the blocked reaction (a frontal plate hit with no feedback); a thin
+  dark-red ring (~0.9 m) beside Rivet in a foes take and the gunner/rocket dashed red aim line (red is blood only:
+  vermilion if it is a danger marker) are still to be traced to their drawing file.
 - Mutate still owed: `rivet_swipe_view.gd` 40 %, `human_react.gd` 20 %, `blade_marks.gd` 5 %, `shot_draw.gd` after its
   split, `rivet_swipe.gd`, `ink_hit.gd`.
 
@@ -153,7 +157,7 @@ hanging in the air. The claw no longer passes through a cop who does nothing. St
 - Astra: asked permission once (4), refused a brief naming another worktree (4), works only in the lane tree, which
   put the lane tree on a side branch for an hour (10); one bounce from my own edit of its tracked brief (1).
 - Disk: C: fell to 9 GB free; merged builder worktrees removed (10).
-- `mem-budget: waiting`: <fill at final>.
+- `mem-budget: waiting`: none seen by me or my builders (0 FRICTION lines).
 
 ## Gates
 - **FINAL `775504c6d`** (code head `e8797fd01`: 03y-a, 04c-d/e/f merged): `gate: PASS`,
@@ -192,11 +196,12 @@ hanging in the air. The claw no longer passes through a cop who does nothing. St
 2. 03v-b riot block by weapon weight; 03y-b chainsaw bite; re-score the robot cells under the jolt.
 3. The assault rifle shove (NEED director, `arena_projectiles.gd`).
 4. Mutate hygiene (list above) and the amber print patch decision.
-5. Rivet's armed walk and run (item 4's last part; the arms and weapon over his cells).
+5. The foes lane's NEED fight lines (riot block on the non-rig path, the red rings and aim line).
+6. Rivet's armed walk and run (item 4's last part; the arms and weapon over his cells).
 
 ## Builder ledger
-- Claude sub-agents: about 64 calls, about 1490 minutes; 59 accepted (many partial), 4 bounced, 1 abandoned.
-- Astra (GPT-6.2): 33 calls (34 at final), about 1020 minutes; 27 accepted, 3 bounced, 1 abandoned.
+- Claude sub-agents: 68 logged call lines (JOURNAL grep, incl. re-logs), about 64 distinct calls, about 1490 minutes; 59 accepted (many partial), 4 bounced, 1 abandoned.
+- Astra (GPT-6.2): 32 logged call lines, 33 calls with 03y-a, about 1020 minutes; 27 accepted, 3 bounced, 1 abandoned.
 - Images: 28 of 120.
 - Best value: short single-point calls (6-35 min), the read-only cause calls (opus, no Godot, 4-6 min), and Astra on
   self-contained packages (folds, matrix captures, a tool with tests).

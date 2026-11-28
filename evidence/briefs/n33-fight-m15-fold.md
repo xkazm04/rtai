@@ -8,8 +8,8 @@ commit in the hook; when it fails on `tools/film/kill_reel_*.break.test.mjs` run
 `export GODOT_BIN=C:/Users/kazda/kiro/gtai-spike/tools/godot/Godot_v4.7.2-stable_win64_console.exe`. ONE Godot at a time.
 
 ## State
-The director has put the tree on `n33-fight` (fast-forwarded to `n33-fight-03x`: 03x-a gun knock + the 03u merge +
-03u-c). `git status --short` must show no tracked edits (else stop and report).
+The director has put the tree on `n33-fight` at `a637bb8f8` (fast-forwarded to `n33-fight-03x`: 03x-a gun knock + the 03u merge +
+03u-c). `git status --short` must show no tracked edits outside `JOURNAL.md`, `REPORT.md` and `evidence/briefs/**` (those are the director's live files: ignore them, NEVER stage or commit them; else stop and report).
 
 ## Do, in this order, one `git merge --no-ff <branch>` commit each
 1. `n33-fight-04h-b` (blades back to guard: `rivet_strips/windup/thrust/swipe.gd`, `test_rivet_follow.gd`).

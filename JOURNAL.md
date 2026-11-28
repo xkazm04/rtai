@@ -787,3 +787,11 @@ NEXT (session 18, report window, films and REPORT only):
 (2) Optional film only if Godot is free and time allows before 10:05: none owed; do NOT start code.
 (3) Masters: `gtai-masters/n33/fight/frames.json` has 15 entries (best first); check each file exists (`ls`).
 - 08:46 SESSION 17 END.
+
+## Session 18 (10:05-10:15, STABILIZE, report window)
+- 10:05 Head `bbef726b5`, astra.lock free, no builder running. Masters `frames.json` 15/15 files exist. cites 11/11 ok.
+- 10:08 Foes journal NEED fight (3, low/medium): `react_link.gd:95` riot cop off the rig pool skips the blocked reaction; dark-red ring beside Rivet; dashed red aim line. Not served (code frozen since 08:35): REPORT "What does not" + Next steps 5.
+- 10:10 REPORT FINAL: header, mem-budget (none: 0 FRICTION lines), ledger counts from JOURNAL grep (BUILDER 68 lines, ASTRA 32 lines). cites 12 paths, 11 ok, 1 pattern.
+- No builder, no Astra, no Godot started this session. IMAGES 28/120.
+NEXT: (Director/merge) final gate PASS `build/gate/775504c6dd90/gate.json` on `775504c6d`; the gate snapshot `gtai-gate-775504c6dd90` in Temp is kept for a re-gate, clean it after the merge. Lane work after merge: REPORT Next steps 1-6 (first the foes NEED fight `react_link.gd:95`).
+- 10:11 SESSION 18 END.
