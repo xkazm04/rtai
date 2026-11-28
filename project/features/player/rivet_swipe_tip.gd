@@ -23,9 +23,9 @@ const TIPS: Dictionary[String, Dictionary] = {
 	"p70/rivet_eq_katana.png":
 	{
 		0: Vector2(324, 209),
-		1: Vector2(323, 179),
+		1: Vector2(354, 161),
 		2: Vector2(314, 146),
-		3: Vector2(311, 141),
+		3: Vector2(330, 92),
 		4: Vector2(329, 148),
 		5: Vector2(432, 161),
 		6: Vector2(206, 253),
@@ -33,11 +33,11 @@ const TIPS: Dictionary[String, Dictionary] = {
 	},
 	"p70/rivet_eq_katana_windup.png": {0: Vector2(61, 33), 1: Vector2(170, 37)},
 	"p70/rivet_eq_katana_left.png": {0: Vector2(7, 161), 1: Vector2(29, 161), 2: Vector2(35, 162)},
-	"p70/rivet_eq_katana_left_windup.png": {0: Vector2(279, 6)},
+	"p70/rivet_eq_katana_left_windup.png": {0: Vector2(261, 15)},
 	"p70/rivet_eq_katana_left_strike.png": {0: Vector2(5, 119)},
 	# the lunge's drawn thrust and its recovery (RivetThrust: 0 side, 1 camera, 2 left)
 	"p70/rivet_eq_katana_thrust.png":
-	{0: Vector2(440, 184), 1: Vector2(229, 251), 2: Vector2(38, 180)},
+	{0: Vector2(402, 184), 1: Vector2(229, 251), 2: Vector2(76, 180)},
 	"p70/rivet_eq_katana_thrust_recover.png":
 	{0: Vector2(393, 176), 1: Vector2(229, 253), 2: Vector2(73, 176)},
 }
