@@ -233,6 +233,9 @@ each item is given honestly below.
 - Disk: C: fell to 9 GB free (shared machine); merged builder worktrees removed, about 10 min.
 
 ## Gates
+- `6bd05fd65` (claw graze on, 03q-b ink ring, 04e-c + 05c merges): `gate: PASS`, `build/gate/6bd05fd655ce/gate.json`.
+  Unit 4789 passed / 0 failed, 68 scenarios, parity bit for bit (planted fault caught at 629), look goldens 11/11,
+  release-compile 1041/0.
 - `6c6399464` (06b replay flags, 05b plasma, 03n-b SWAT, the load_all fix): `gate: PASS`,
   `build/gate/6c63994641ef/gate.json`. Lint 19/19, unit 4734 passed / 0 failed, 68 scenarios, parity bit for bit
   (planted fault caught at 629), look goldens 11/11, release-compile 1038/0.
