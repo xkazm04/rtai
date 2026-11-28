@@ -207,13 +207,14 @@ each item is given honestly below.
   So it stays off. On branch `n33-fight-05c`, not merged yet.
 - **Replay limits** (06b): arena readers of `--shard-pop` / `--enemy-brain` and every reader of the raw OS arguments
   (`HitFeel --feel/--wound-hold`, cast flags) are not restored from a tape (NEED director, low).
-- **Reach by facing (item 2), not merged.** On branch `n33-fight-02c` the swoosh is now a thin crescent that leaves
+- **Reach by facing (item 2): the crescent is merged, the katana's drawn blade is not fixed yet.** Since 02c (merged) the swoosh is now a thin crescent that leaves
   the drawn blade tip and curves back along the cut (02e, `0623c39af`; area 2-40 % of the old band, at most 0.14 m
   past the tip): the paper flag and the fan are gone in all five facings I looked at
   (`n33f-02c/evidence/n33-fight/02-reach/look_02e_katana.png`). That moved the reach question onto the ART: the
   katana's drawn blade is 3.2-3.4 m at facings 0 and 180 (thrust cells) and 1.9-2.4 m at 45, 90 and 315, against
   one hit reach. Katana 2/8 within +-10 %, baton 2/8, plasma 3/8, chainsaw 7/8, claw 4/8. The fix is a Codex edit
-  of the katana strike cells, blade length only, one facing row per job (02g). The crescent rides with 04b/04e.
+  of the katana strike cells, blade length only: drawn and packed (02g-a/b, 2 images), the import and its 8-facing
+  measure (02g-c) are queued for session 16.
 - **The hit flash at 64 px/m.** 03i fixed 32 px/m and the robots; at 64 px/m a struck cop still wears a thick dark
   ring on the hit tick and the next. The patrol cop's and SWAT's hit cells are redrawn (03g, 03n); the riot cop keeps his.
 - **The assault rifle has no push, and the light-gun shove barely reads in play.** The rifle's hit path in
