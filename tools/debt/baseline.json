@@ -269,7 +269,8 @@
         "2026-11-27: n33 foes dodge log (dev_loc 48686 -> 48733)",
         "2026-11-28: n33 foes b11c card shadow env (dev_loc 48727 -> 48733)",
         "2026-11-28: n33 foes b11d war rings (dev_loc 48733 -> 48737)",
-        "2026-11-28: n33 foes dodge log (dev_loc 48737 -> 48809)"
+        "2026-11-28: n33 foes dodge log (dev_loc 48737 -> 48809)",
+        "2026-11-28: kind_probe --stalk for n33 foes (dev_loc 48809 -> 48865)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -283,7 +284,7 @@
         "project/dev/enemy_ai": 2285,
         "project/dev/foes_n31": 1262,
         "project/dev/foes_n32": 217,
-        "project/dev/foes_n33": 984,
+        "project/dev/foes_n33": 1040,
         "project/dev/frames": 1087,
         "project/dev/gauntlet": 2605,
         "project/dev/ghost-forms": 1939,
@@ -320,7 +321,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 48809
+      "total": 48865
     },
     "direct_cmdline_reads": {
       "accepted": [

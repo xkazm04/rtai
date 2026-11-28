@@ -25,16 +25,20 @@ const KNOWN: PackedStringArray = [
 	"--foe-cover",
 	"--foe-shooters",
 	"--foe-sig",
-	"--foe-gun-damage"
+	"--foe-gun-damage",
+	"--stalk",
+	"--stalk-s"
 ]
 const GAME_FLAGS: PackedStringArray = [
 	"--foe-fire", "--foe-moves", "--foe-cover", "--foe-shooters", "--foe-gun-damage", "--foe-sig"
 ]
 const OUT_FLAGS: PackedStringArray = ["--kinds-out", "--tracks-out"]
+const STALK_DEFAULT_S: String = "75"
 
 var _kinds_path: String = ""
 var _tracks_path: String = ""
 var _tally: Tally
+var _stalk: KindStalk
 
 
 func _invalid_arg(args: ArenaArgs) -> String:
@@ -44,11 +48,26 @@ func _invalid_arg(args: ArenaArgs) -> String:
 			return "%s=%s" % [flag, args.text(flag)]
 		if OUT_FLAGS.has(flag) and not args.text(flag).is_absolute_path():
 			return "%s=%s" % [flag, args.text(flag)]
-		if not OUT_FLAGS.has(flag) and not GAME_FLAGS.has(flag):
+		if flag == "--stalk-s" and not args.text(flag).is_valid_float():
+			return "%s=%s" % [flag, args.text(flag)]
+		if not OUT_FLAGS.has(flag) and not GAME_FLAGS.has(flag) and not flag.begins_with("--stalk"):
 			rest.values[flag] = args.values[flag]
 	_kinds_path = args.text(KINDS_FLAG)
 	_tracks_path = args.text(TRACKS_FLAG)
+	if args.has("--stalk"):
+		_stalk = KindStalk.new(args.text("--stalk-s", STALK_DEFAULT_S).to_float())
 	return super._invalid_arg(rest)
+
+
+func _bot() -> GauntletPilot:
+	return StalkPilot.new() if _stalk != null else super._bot()
+
+
+func _stalk_over() -> bool:
+	var stalker: StalkPilot = pilot as StalkPilot
+	if _stalk == null or stalker == null:
+		return false
+	return _stalk.feed(stalker, session.stage.arena, session.tick())
 
 
 func _run_headless() -> void:
@@ -65,12 +84,19 @@ func _run_headless() -> void:
 		_tally.observe(session.stage)
 		if pilot != null and (session.stage.arena as GauntletCombat).report_bot_freeze():
 			_result_path = ""
-			_write_all()
-			var written: bool = _finish()
-			get_tree().quit(0 if waves.done and written else 1)
+			_end_run(false)
+			return
+		if _stalk_over():
+			_end_run(true)
 			return
 	_write_all()
 	super._run_headless()
+
+
+func _end_run(window_over: bool) -> void:
+	_write_all()
+	var written: bool = _finish()
+	get_tree().quit(0 if written and (window_over or waves.done) else 1)
 
 
 func _write_all() -> void:
