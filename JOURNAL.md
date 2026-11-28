@@ -769,3 +769,21 @@ NEXT: (0) FIRST, a 10-min sonnet call in `n33f-04c`: `node tools/lint/lint.mjs` 
 - 08:30 MUTATE (director, tool run) `rivet_lean.gd` @ `0d260a9bb` (n33f-04c), lines 27-41,101-108, max 12, tests test_rivet_kick+test_rivet_lean, log `n33f-04c/build/n33/04c-f/mutate_s17.log` (Godot slot 2). Masters frames.json: rocket film replaces the rocket still entry (15).
 - 08:36 MUTATE rivet_lean.gd @ `0d260a9bb`: **83.3 %** (10/12 sampled of 23, 484 s). Survivors: `:105` `<=`->`<` (equivalent: smoothstep(w.y, end, w.y) = 0, e = 1 either way), `:101` `strike_t >= 0.0`->`>` (strike tick 0 boundary; pin in a hygiene call, code frozen now).
 - 08:42 FINAL GATE `775504c6d`: **gate: PASS** `build/gate/775504c6dd90/gate.json` (lint 19/19, unit 4832/0, scenarios 68, parity bit for bit (629), look goldens 11/11 worst 2.06, block 5/5, release-compile 1045/0). ~25 min, no mem-budget wait.
+- 08:45 CLEANUP: removed my Temp leftovers `gtai-mutate-1061261d` and `gtai-gate-6bd05fd655ce` (+ .gtai-snapshot) via `git worktree remove`; kept `gtai-gate-775504c6dd90` (the final gate's snapshot, for a re-gate; the Director cleans it after the merge). C: 50 GB free.
+
+### Session 17 ledger
+- BUILDER 04c-f-commit-retake 18 accepted (sonnet): 04c-e committed; gun kick take 1080p, kick weak in play.
+- BUILDER 02g-f-katana-take 20 accepted-partial (sonnet): raw takes + 64 still; director re-cut aligned (offset 221 frames).
+- BUILDER m17-merge 6 accepted (sonnet): merge 04c, two decisions lines, full unit 4816/0.
+- BUILDER 03y-c-rocket-take 8 accepted (sonnet): tick-matched rocket take; fix partial in play.
+- ASTRA 03y-a-blast-flame 65 accepted (n=33): rocket core + flames, matrix kill columns, scores.
+- MUTATE rivet_lean.gd 83.3 %. FINAL GATE PASS `775504c6d`. IMAGES 28/120 (none).
+- Brief better next time: a take tool whose two arms start the cut at different movie frames must print the offset (the 02g-f builder called matched arms "diverged"); a lab fix (03y-a, 400/400 on one victim) must be checked in a crowd in play before it is called done.
+
+NO BUILDER RUNNING. NO ASTRA RUNNING (lock free). Code frozen since 08:35: nothing new after it.
+NEXT (session 18, report window, films and REPORT only):
+(0) `git log --oneline -5` (head `1aabcba9a` or later), astra.lock empty; grep `../n23-prologue/JOURNAL.md` for `NEED fight`.
+(1) REPORT final by 10:15: rename header to final; recount the builder ledger from JOURNAL (`grep -oE "(BUILDER|ASTRA) [a-z0-9-]+ [0-9]+ (accepted[a-z-]*|bounced|abandoned)" JOURNAL.md | sort -u`); fill "mem-budget" in blocked (none seen in s17); keep "What does not" honest (gun kick weak in play; rocket ring hides a crowd ~6 frames; reaction axis 86/140 under 2; other blades' reach); `node tools/evidence/cites.mjs REPORT.md`; commit JOURNAL + REPORT by path.
+(2) Optional film only if Godot is free and time allows before 10:05: none owed; do NOT start code.
+(3) Masters: `gtai-masters/n33/fight/frames.json` has 15 entries (best first); check each file exists (`ls`).
+- 08:46 SESSION 17 END.
