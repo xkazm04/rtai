@@ -279,7 +279,8 @@
         "2026-11-27: n33 fight 04e merge: dev probes (dev_loc 49849 -> 50036)",
         "2026-11-27: n33 fight 04b merge combines the 04e crescent probes with the 05b plasma probes already accepted on n33-fight (dev_loc 50036 -> 50195)",
         "2026-11-28: --claw-graze for n33 fight (dev_loc 50195 -> 50213)",
-        "2026-11-28: n33 fight 04c kick (dev_loc 50210 -> 50260)"
+        "2026-11-28: n33 fight 04c kick (dev_loc 50210 -> 50260)",
+        "2026-11-28: n33 fight 04c take gun log (dev_loc 50260 -> 50279)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -291,7 +292,7 @@
         "project/dev/cast": 4195,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/fight_n33": 2443,
+        "project/dev/fight_n33": 2462,
         "project/dev/foes_n31": 1234,
         "project/dev/foes_n32": 217,
         "project/dev/frames": 1087,
@@ -330,7 +331,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 50260
+      "total": 50279
     },
     "direct_cmdline_reads": {
       "accepted": [

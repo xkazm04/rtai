@@ -24,7 +24,7 @@ const SNAP_REF: float = 0.6
 const SNAP_DEFAULT: Vector3 = Vector3(0.17, 1.0, 9.0)
 const SNAP: Dictionary[StringName, Vector3] = {
 	&"pistol": Vector3(0.17, 1.0, 9.0),
-	&"machine_pistol": Vector3(0.16, 1.0, 9.0),
+	&"machine_pistol": Vector3(0.18, 1.0, 9.0),
 	&"gloria": Vector3(0.17, 1.0, 9.0),
 	&"plasma_rifle": Vector3(0.18, 1.0, 9.0),
 	&"assault-rifle": Vector3(0.18, 1.0, 9.0),

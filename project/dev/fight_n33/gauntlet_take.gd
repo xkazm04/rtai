@@ -14,6 +14,9 @@ var _last: LastKillRec
 var _target_wave: int
 var _target_hold: int
 var _track: FileAccess
+var _shots: Dictionary[StringName, int] = {}
+var _gun_tick: int = -1
+var _gun_log: int = -1
 
 
 func _ready() -> void:
@@ -111,10 +114,26 @@ func _offer(_ids: Array[StringName]) -> void:
 	)
 
 
+func _log_gun(now: int) -> void:
+	var rig: CutRig = _entry.cast.rigs.rig_for(_entry.session.stage.arena.rivet.id)
+	if rig == null:
+		return
+	var w: StringName = RivetFrames.weapon_of(rig)
+	if RivetLean.push_m(rig) != Vector2.ZERO and now != _gun_tick:
+		_gun_tick = now
+		_shots[w] = _shots.get(w, 0) + 1
+	if now / 300 != _gun_log:
+		_gun_log = now / 300
+		Log.info("take", "gun tick %d holds %s shots %s" % [now, w, JSON.stringify(_shots)])
+
+
 func _process(_delta: float) -> void:
-	if _need == null:
+	if _entry.session == null:
 		return
 	var now: int = _entry.session.tick()
+	_log_gun(now)
+	if _need == null:
+		return
 	_need.sample(now)
 	if _offered >= 0 and _entry.pick_view.visible:
 		var data: Dictionary = {} if _last == null else _last.to_dict(now)
