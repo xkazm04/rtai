@@ -7,7 +7,7 @@
 // --scratch=<dir> keeps the staged project, Movie Maker intermediates and log together.
 import { mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { stageProject } from './stage_project.mjs';
 
@@ -27,6 +27,12 @@ export function parseArgs(argv) {
   if (!Number.isInteger(o.frames) || o.frames < 1) throw new Error('--frames must be a positive integer');
   if (!Number.isInteger(o.from) || o.from < 0 || o.from >= o.frames) throw new Error('--from must be in [0, frames)');
   return o;
+}
+
+// Godot runs in the stage dir: a relative movie path would land there (and ffmpeg would not find it).
+export function absolutePaths(o, root) {
+  o.out = resolve(o.out);
+  return resolve(o.scratch ?? join(root, 'build/n33/01b'));
 }
 
 export function godotArgs(o, avi) {
@@ -56,7 +62,7 @@ async function main() {
   const { ROOT } = await import('../lib/repo.mjs');
   const { runGodot, SCRIPT_ERROR } = await import('../lib/godot.mjs');
   const o = parseArgs(process.argv.slice(2));
-  const scratch = o.scratch ?? join(ROOT, 'build/n33/01b');
+  const scratch = absolutePaths(o, ROOT);
   mkdirSync(scratch, { recursive: true });
   mkdirSync(dirname(o.out), { recursive: true });
   const stage = stageProject(ROOT, join(scratch, 'stage'));
