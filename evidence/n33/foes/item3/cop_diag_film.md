@@ -124,3 +124,11 @@ New tests in `test_street_patrol_step.gd`: `test_landing_eases_by_exactly_one_ea
 invalid (184 `*`->`/`, 195 `*`->`/`). Killed: 181 `*`->`/`, 184 `/`->`*`, 185, 186, 191, 192 (three), 194.
 Survivors: 181 `-=`->`+=`, 182 `false`->`true`, 183 `+=`->`-=`, 184 `-`->`+`; all in the stance-shift block (178-184: the
 across-travel strip and the `new_stance` reset), which these tests do not drive. 186 and 189 are now killed.
+
+## Mutate (b47)
+
+Tests `test_street_patrol_stance` (new, 3 tests) + `test_street_patrol_step`, lines 175-184, `--max=10`: score 66.7% = killed 6 / (6 + 3 survived), 1 invalid.
+The four b43b survivors (`stance_shift -=` to `+=`, `new_stance = false` to `true`, `placed.origin +=` to `-=`, `body - target` to `+`) are
+killed by hand mutants in `test_new_stance_stores_the_limited_shift_across_the_travel` and `test_new_stance_moves_the_origin_by_the_shift`.
+Survivors: l.179 `and -> or` twice: with both constants true the `landing` guard only skips a zero `along`, and `Vector2.ZERO.normalized()`
+is zero, so the shift is unchanged (equivalent). l.184 `- -> +` (the `body - placed * local` operand, 2nd of two): not pinned by these tests; left open.
