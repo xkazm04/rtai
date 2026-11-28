@@ -88,6 +88,15 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
     spot is not clear in my stills (the track records the next release).
   - **What a player feels:** a contractor fires, then runs to a new angle, so cover against him from one side does not
     last.
+- **The flip back inside the difficulty rail through the rocket's damage.** `ad60bf394`, `89c482dcb`, `e8498b132`,
+  `4f153cf63`; `evidence/n33/foes/item1/flip/flip.md` ("Rail with rocket damage k").
+  - **Cause (round 3):** under the flip, rocket troopers live longer (8.7 -> 12.3 s) and fire more; no fault.
+  - **Change:** `weapons.rocket` damage 32 -> 21, splash 20 -> 13; cadence unchanged (the owner wants less waiting).
+    Rockets spawn only in the gauntlet (wave 3 on); quest 1, the prologue and the city do not move; parity bit-exact.
+  - **Numbers (20 seeds, waves 1-4, average bot):** 75.50 -> 65.85 HP (base 61.89, rail 71.18: PASS); k 0.75 gave 72.62.
+    Rocket hit share 38.5 % (34.97 % at full damage; 62 hits of 161, inside noise).
+  - **What a player feels:** the five new enemy behaviours stay, and a rocket that lands takes about a third less, so the
+    first four waves cost about what they did before the flip.
 - **Item 5: the n32 mutate survivors are pinned, `enemy_weapon.gd` mutated.** `899b4cc79`, `c9ace6246`,
   `evidence/n33/foes/item5/pins.md`: `squad_fire_flags.gd:22` 6/6 and `squad_cover_hold.gd:27` 1/1 killed;
   `enemy_weapon.gd` 7/20 -> 12/20 after five pins (the 8 left are member initializers that `read()` always overwrites).
@@ -216,16 +225,11 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
   its long stream can be outrun sideways; the bot's total damage does not change within noise (+4.3 HP, sd 57). My pick:
   ship it (it reads and it fires twice as often). If gunners should hurt as much as before, it is one value (the burst
   damage k on the row, 1.45 -> about 2.7 by a linear estimate, unmeasured). Clip: `gtai-masters/n33/foes/sig_plant_gunner2_side.mp4`.
-- **The default flip: harder by about 14 HP in waves 1-4.** `a8114c6f7` turned five signatures on for the gauntlet (thug, riot, SWAT,
-  gunner, contractor); the prologue and quest 1 stay byte-identical, parity kept. Each passed alone. Together, after the
-  seed-14 fix, the average bot takes 75.5 HP in waves 1-4 against 61.9 at base (20 seeds, paired +13.6, sd 36.8; rail
-  71.2: MISS by 4.3; without the riot wall it is the same 75.5). The extra damage is almost all rocket troopers, whose
-  own signature is off: they live 38 % longer under the flip (the bot is busier with the flipped kinds) and so fire 9.2
-  rockets a seed instead of 6.5, at the same hit rate (`evidence/n33/foes/item1/flip/round3/seeds.csv`). Round 3 found no
-  fault: the troopers simply live longer in longer fights (8.7 -> 12.3 s). Without the SWAT pair the rail passes
-  (71.0), but that is 4.5 HP from the full default, far inside the noise. My pick: keep all five (the owner asked for
-  the SWAT pair by name); waves 1-4 are about 14 HP harder for the average bot. The passing arm is one flag:
-  `--foe-sig=robot_thug+riot_cop+robot_gunner+contractor` (`evidence/n33/foes/item1/flip/flip.md`, Round 3).
+- **Rocket damage, a third lower (decided, one value).** To keep the five signatures inside the brief's +15 % rail, the
+  rocket's direct hit is 21 instead of 32 and its splash 13 instead of 20 (`e8498b132`); troopers fire as often as before.
+  Waves 1-4 for the average bot: 65.85 HP against 61.89 at base (paired +3.96, sd 27.9; full damage gave 75.50). If
+  rockets should keep their old bite, it is one value pair in `enemies.json` `weapons.rocket`, and the flip is then
+  about 14 HP (+22 %) harder in waves 1-4.
 - **Novice difficulty (n32's share 0.9 + rounds 1.2, before tonight's flip).** A novice takes 89.1 HP in waves 1-4 against
   70.0 on main (+27 %; +13.7 % over n32's 0.75 step, inside its +15 % bar): shooters idle 35 % instead of 42 % and fire
   1.5 instead of 1.25 a second (`evidence/n33/foes/item5/novice_bearing.md`). My pick: keep it (the owner asked for less
