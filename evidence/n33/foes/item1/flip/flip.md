@@ -59,3 +59,60 @@ Each cell reads base (20 complete runs) → flip (19 complete runs plus seed 14 
 - robot_gunner close moved from 57.05% to 30.97% (-26.08 percentage points).
 - riot_cop close moved from 81.75% to 58.85% (-22.90 percentage points).
 - robot_gunner hold moved from 10.21% to 30.77% (+20.56 percentage points).
+
+## Round 2
+
+Three riot cops kept routing to formation slots blocked by the wave 3 planter while Rivet was out of sight. The old blocked-slot branch in `FoeSigWall.velocity` kept the slot as the route destination on every attempt. At tick 6463 all three were in ENGAGE without sight or a token, with Rivet at (113.34, 5.42) on the other side of the planter. Across the last 3,462 ticks, none released a strike or moved more than 0.15 m along either axis. [Seed 14 trace and geometry](seed14-stall.txt) · [Blocked-slot branch](../../../../../project/features/combat/squad/foe_sig_wall.gd#L75)
+
+Each of the five signatures cleared wave 3 alone on seed 14. The final observer ticks were 3,444 for riot cop, 3,127 for contractor and 3,295 each for thug, SWAT and gunner. Enabling only riot cop and contractor reproduced the full default's freeze at tick 6463 and its entire partial kind tally.
+
+Fix `2169754dc` routes a cop toward Rivet when both the slot and sight are blocked. The GUT regression uses the planter, kerb, three cops and a stationary Rivet. The old code left Rivet at 100 HP after 600 ticks. The fix landed a baton hit within that window, and all seven riot-wall tests passed. Seed 14 then cleared wave 3 in 9.05 s and ended at tick 8008 with a sentry-turret death in wave 7. Seed 1 with `--foe-sig=none` matched the archived ten-wave-limit result byte for byte (SHA-256 `79edd0b51efe5bfad0fd96bcc01a55ebdbe195910a6fb59385a43c4c8c86d91d`). [Regression test](../../../../../project/tests/unit/test_foe_sig_wall.gd#L98) · [Seed 14 result](on2/runs/average-14.result.json) · [Seed 1 base result](../base/runs/average-1.result.json)
+
+### Which kinds dealt the extra damage?
+
+The original per-kind table pools whole runs. To isolate waves 1–4, the same observer replayed base (`--foe-sig=none`) and the original five signatures with a four-wave cap. Every recorded wave matched its archived ten-wave-limit counterpart on the 19 paired seeds. The b23 seed 14 replay matched its archived frozen tally and is excluded on both sides. The HP below are sums of each run's `damage_to_rivet`, equivalent to unrounded damage/min × living minutes. [Per-seed HP and living ticks](round2-attribution.csv) · [Original flip runs](on/runs/) · [Base runs](../base/runs/)
+
+| Kind | Base HP | b23 HP | Change across 19 seeds | Change per seed |
+| --- | ---: | ---: | ---: | ---: |
+| Rocket trooper | 254.32 | 535.38 | +281.06 | +14.79 |
+| Riot cop | 117.60 | 139.20 | +21.60 | +1.14 |
+| Patrol cop | 512.36 | 532.40 | +20.04 | +1.05 |
+| SWAT | 128.36 | 126.02 | −2.34 | −0.12 |
+| Contractor | 130.76 | 117.62 | −13.14 | −0.69 |
+
+Rocket troopers accounted for the largest increase. Their signature was already off. Riot cop had the largest increase among the five enabled signatures. Robot thugs and gunners did not spawn in these waves. The observer recorded zero unattributed HP. On base seed 6 its whole-run HP-drop tally is 1.20 HP higher than the gauntlet's sum of wave damage. The rail below uses the gauntlet's `waves[].damage_taken` throughout.
+
+### Twenty-seed rail after the fix
+
+**Both arms missed 71.2 HP.** All 40 runs produced a result on the first attempt. Each row sums Rivet's damage from wave 1 through wave 4 or death, with greedy picks, wheel controls and a ten-wave limit. Differences use the same seed in both arms. SD is the sample standard deviation across seeds. [Fixed default runs](on2/runs/) · [Runs with the riot-cop signature disabled](minus_riot_cop/runs/) · [Base rail](../base/rail.md)
+
+| Arm, seeds 1–20 | Mean HP | SD | Mean paired change vs base | Paired SD |
+| --- | ---: | ---: | ---: | ---: |
+| Base | 61.89 | 22.94 | — | — |
+| Fixed default | 75.50 | 32.63 | +13.61 | 36.79 |
+| Fixed default minus riot cop | 75.49 | 35.18 | +13.60 | 29.06 |
+
+Disabling the riot-cop signature changed the mean by −0.007 HP versus the fixed default (paired SD 37.65). Seed 11 took 100.28 HP less with the signature disabled, while seed 19 took 100.84 HP more. The default retains all five signatures.
+
+| Seed | Base HP | Fixed HP | Fixed − base | Minus riot HP | Minus riot − base |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 72.20 | 31.30 | -40.90 | 33.70 | -38.50 |
+| 2 | 29.39 | 48.64 | 19.25 | 29.39 | 0.00 |
+| 3 | 26.40 | 44.59 | 18.19 | 32.40 | 6.00 |
+| 4 | 63.40 | 72.58 | 9.18 | 70.80 | 7.40 |
+| 5 | 100.95 | 119.62 | 18.68 | 157.20 | 56.25 |
+| 6 | 69.17 | 102.97 | 33.79 | 86.46 | 17.29 |
+| 7 | 62.40 | 77.50 | 15.10 | 70.30 | 7.90 |
+| 8 | 76.93 | 62.95 | -13.98 | 57.15 | -19.78 |
+| 9 | 83.67 | 78.20 | -5.48 | 108.38 | 24.71 |
+| 10 | 32.40 | 100.58 | 68.18 | 97.66 | 65.26 |
+| 11 | 49.20 | 174.50 | 125.30 | 74.22 | 25.02 |
+| 12 | 52.52 | 66.35 | 13.83 | 48.92 | -3.60 |
+| 13 | 58.47 | 61.81 | 3.34 | 47.09 | -11.38 |
+| 14 | 95.68 | 69.22 | -26.46 | 78.90 | -16.77 |
+| 15 | 49.20 | 70.40 | 21.20 | 105.60 | 56.40 |
+| 16 | 30.00 | 52.88 | 22.88 | 71.13 | 41.13 |
+| 17 | 88.46 | 101.20 | 12.74 | 101.20 | 12.74 |
+| 18 | 65.85 | 81.79 | 15.94 | 45.60 | -20.25 |
+| 19 | 89.20 | 41.36 | -47.84 | 142.20 | 53.00 |
+| 20 | 42.38 | 51.52 | 9.15 | 51.52 | 9.15 |

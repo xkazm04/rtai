@@ -1,0 +1,35 @@
+Seed 14, average bot, greedy picks, wheel controls, three-wave limit, b23 default.
+Read-only samples after the arena step. Positions and goals are in metres. Plan 2 is ENGAGE.
+The planter spans x=113.85..116.15, y=3.10..5.10. The kerb begins at y=6.00.
+From tracks sampled every six ticks, ticks 3000..6462:
+  #34 x=116.60, y=3.61..3.64; #35 x=116.12..116.27, y=5.55; #38 x=116.60, y=4.64..4.66.
+  Zero releases by these three riot cops during that interval.
+
+[INFO] gauntlet: test player bound: average, greedy picks, seed 14
+[INFO] gauntlet: wave 1 tick 255 block 1, 1 alive
+[INFO] gauntlet: wave 2 tick 1447 block 2, 1 alive
+[INFO] gauntlet: wave 3 tick 2372 block 3, 1 alive
+[INFO] stall: 2863 patrol_cop#28 pos=(107.8767, 5.503845) vel=(-1.94866, 1.227677) plan=8 sees=true token=false goal=(105.0351, 7.148196) rivet=(109.0347, 4.818518)
+[INFO] stall: 2863 riot_cop#34 pos=(116.6, 3.202224) vel=(-1.672028, 0.143268) plan=2 sees=false token=false goal=(115.7043, 3.276587) rivet=(109.0347, 4.818518)
+[INFO] stall: 2863 riot_cop#35 pos=(115.6117, 5.55) vel=(0.667708, -0.210158) plan=2 sees=false token=false goal=(115.8489, 5.471825) rivet=(109.0347, 4.818518)
+[INFO] stall: 2863 riot_cop#38 pos=(116.6, 4.278913) vel=(-1.537004, 0.183591) plan=2 sees=false token=false goal=(115.7766, 4.374206) rivet=(109.0347, 4.818518)
+[INFO] stall: 3000 riot_cop#34 pos=(116.6, 3.612768) vel=(-1.643943, 0.049661) plan=2 sees=false token=false goal=(115.7193, 3.672134) rivet=(113.3435, 5.421714)
+[INFO] stall: 3000 riot_cop#35 pos=(116.2459, 5.55) vel=(0.05946, 0.684085) plan=2 sees=false token=false goal=(116.3125, 5.790657) rivet=(113.3435, 5.421714)
+[INFO] stall: 3000 riot_cop#38 pos=(116.6, 4.641448) vel=(-1.007486, 0.024506) plan=2 sees=false token=false goal=(116.0159, 4.731396) rivet=(113.3435, 5.421714)
+[INFO] stall: 3300 riot_cop#34 pos=(116.6, 3.636575) vel=(-1.653058, 0.018226) plan=2 sees=false token=false goal=(115.7144, 3.684205) rivet=(113.3435, 5.421703)
+[INFO] stall: 3300 riot_cop#35 pos=(116.2182, 5.55) vel=(0.118668, 0.894087) plan=2 sees=false token=false goal=(116.2996, 5.80496) rivet=(113.3435, 5.421703)
+[INFO] stall: 3300 riot_cop#38 pos=(116.6, 4.662406) vel=(-1.005581, -0.006903) plan=2 sees=false token=false goal=(116.007, 4.744583) rivet=(113.3435, 5.421703)
+[INFO] stall: 3600 riot_cop#34 pos=(116.6, 3.63016) vel=(-1.655009, -0.029889) plan=2 sees=false token=false goal=(115.7134, 3.657573) rivet=(113.0188, 5.4)
+[INFO] stall: 3600 riot_cop#35 pos=(116.2305, 5.55) vel=(-0.178738, 0.922114) plan=2 sees=false token=false goal=(116.2023, 5.802553) rivet=(113.0188, 5.4)
+[INFO] stall: 3600 riot_cop#38 pos=(116.6, 4.653875) vel=(-1.104221, -0.00441) plan=2 sees=false token=false goal=(115.9579, 4.730063) rivet=(113.0188, 5.4)
+[INFO] stall: 4200 riot_cop#34 pos=(116.6, 3.632264) vel=(-1.652588, 0.037738) plan=2 sees=false token=false goal=(115.7147, 3.68103) rivet=(113.3435, 5.421707)
+[INFO] stall: 4200 riot_cop#35 pos=(116.1931, 5.55) vel=(0.193454, 0.83841) plan=2 sees=false token=false goal=(116.3022, 5.801139) rivet=(113.3435, 5.421707)
+[INFO] stall: 4200 riot_cop#38 pos=(116.6, 4.663426) vel=(-1.009486, -0.003223) plan=2 sees=false token=false goal=(116.0084, 4.741085) rivet=(113.3435, 5.421707)
+[INFO] stall: 5400 riot_cop#34 pos=(116.6, 3.636348) vel=(-1.650096, -0.007263) plan=2 sees=false token=false goal=(115.716, 3.682342) rivet=(113.3399, 5.415948)
+[INFO] stall: 5400 riot_cop#35 pos=(116.2603, 5.55) vel=(-0.025682, 0.95788) plan=2 sees=false token=false goal=(116.2879, 5.806726) rivet=(113.3399, 5.415948)
+[INFO] stall: 5400 riot_cop#38 pos=(116.6, 4.655443) vel=(-1.014679, -0.003723) plan=2 sees=false token=false goal=(116.0019, 4.744534) rivet=(113.3399, 5.415948)
+[INFO] stall: 6463 riot_cop#34 pos=(116.6, 3.637502) vel=(-1.651847, -0.002477) plan=2 sees=false token=false goal=(115.7151, 3.686011) rivet=(113.3435, 5.421696)
+[INFO] stall: 6463 riot_cop#35 pos=(116.2589, 5.55) vel=(0.007218, 0.954074) plan=2 sees=false token=false goal=(116.2987, 5.807182) rivet=(113.3435, 5.421696)
+[INFO] stall: 6463 riot_cop#38 pos=(116.6, 4.656514) vel=(-1.004427, -0.002753) plan=2 sees=false token=false goal=(116.0069, 4.746597) rivet=(113.3435, 5.421696)
+[ERROR] gauntlet: combat freeze: wave 3 tick 6463, last damage or entry 2863
+[INFO] gauntlet: tick 6464, segment 3
