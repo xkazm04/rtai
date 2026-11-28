@@ -14,10 +14,10 @@ const HIT_FRAMING: Dictionary[StringName, Vector2] = {
 	&"robot_thug": Vector2(0.49, 0.84), &"swat": Vector2(0.48, 0.70)
 }
 
-var tile: Vector2i = Vector2i.ZERO
 var _cells: Dictionary[Texture2D, Dictionary] = {}
 var _images: Array[Image] = []
-var _rects: Array[Rect2i] = []
+var _grounds: Array[Vector2i] = []
+var _bounds_at_contact: Array[Rect2i] = []
 
 
 func put_attacker_behind(cast: ArenaRigs, attacker_id: int) -> void:
@@ -29,52 +29,55 @@ func put_attacker_behind(cast: ArenaRigs, attacker_id: int) -> void:
 			(node as Node2D).z_index = cast.rigs.z_index - 3 * RigDepthSort.STEP
 
 
-func frame(cast: ArenaRigs, facts: MatrixFacts, anchor: Vector2, side: int, lethal: bool) -> Rect2i:
-	var size_px: Vector2i = Vector2i(side, side)
-	var kind: StringName = facts.victim.archetype
-	if facts.weapon in MeleeWound.MELEE_IDS or (lethal and facts.style == &"blowback"):
-		var body: Rect2 = _body_bounds(cast, facts)
+func keep(im: Image, cast: ArenaRigs, facts: MatrixFacts) -> void:
+	# The camera follows the body. Register every column to the same point on the street.
+	var canvas: Transform2D = cast.rigs.get_canvas_transform()
+	var ground: Vector2i = Vector2i((canvas * (facts.contact_ground * SimConst.PX_PER_M)).round())
+	var body: Rect2 = _body_bounds(cast, facts)
+	if body.has_area():
+		var corner: Vector2i = Vector2i(body.position.floor())
+		var bounds: Rect2i = Rect2i(corner - ground, Vector2i(body.end.ceil()) - corner)
+		_bounds_at_contact.append(bounds.grow(2))
+	_images.append(im)
+	_grounds.append(ground)
+
+
+static func strip_rect(first: Rect2i, bodies: Array[Rect2i], lethal: bool) -> Rect2i:
+	var whole: Rect2i = first
+	for body: Rect2i in bodies:
 		if body.has_area():
-			# Keep an oversized pose or separated halves at native resolution.
-			size_px = size_px.max(Vector2i(body.size.ceil()) + Vector2i(4, 4))
-			return Rect2i(Vector2i((body.get_center() - Vector2(size_px) * 0.5).round()), size_px)
-	var at: Vector2 = (
-		cast.rigs.get_canvas_transform() * (facts.crop_focus(anchor) * SimConst.PX_PER_M)
-	)
+			whole = whole.merge(body)
+	if lethal:
+		return whole
+	var size_px: Vector2i = whole.size.min(first.size * 2)
+	# At the cap, keep the first frame and as much travel on either side as fits.
+	var corner: Vector2i = whole.position.clamp(first.end - size_px, first.position)
+	return Rect2i(corner, size_px)
+
+
+func strip(kind: StringName, side: int, lethal: bool) -> Image:
 	var foot: Vector2 = Vector2(0.5, 0.84 if kind == &"war_machine" else 0.70)
 	if not lethal:
 		foot = HIT_FRAMING.get(kind, foot)
-	return Rect2i(Vector2i(at - side * foot), size_px)
-
-
-func keep(im: Image, rect: Rect2i) -> void:
-	tile = tile.max(rect.size)
-	_images.append(im)
-	_rects.append(rect)
-
-
-func strip() -> Image:
-	var out: Image = Image.create_empty(tile.x * _images.size(), tile.y, false, Image.FORMAT_RGB8)
+	var first: Rect2i = Rect2i(-Vector2i((side * foot).round()), Vector2i(side, side))
+	var rect: Rect2i = strip_rect(first, _bounds_at_contact, lethal)
+	var width: int = rect.size.x * _images.size()
+	var out: Image = Image.create_empty(width, rect.size.y, false, Image.FORMAT_RGB8)
+	out.fill(Color("#e3e8df"))
 	for i: int in _images.size():
 		var im: Image = _images[i]
-		var corner: Vector2i = _rects[i].get_center() - tile / 2
-		corner = corner.clamp(Vector2i.ZERO, im.get_size() - tile)
+		var corner: Vector2i = rect.position + _grounds[i]
+		var viewport: Rect2i = Rect2i(Vector2i.ZERO, im.get_size())
+		var src: Rect2i = Rect2i(corner, rect.size).intersection(viewport)
 		im.convert(Image.FORMAT_RGB8)
-		out.blit_rect(im, Rect2i(corner, tile), Vector2i(i * tile.x, 0))
+		out.blit_rect(im, src, Vector2i(i * rect.size.x, 0) + src.position - corner)
 	return out
 
 
 func _body_bounds(cast: ArenaRigs, facts: MatrixFacts) -> Rect2:
 	var hook: BrutalityHook = facts.session.kills_hook
-	if facts.serial >= 0:
-		var remains: Rect2 = Rect2()
-		var gibs: GibSim = hook.kills.gibs
-		for i: int in GibSim.CAPACITY:
-			if gibs.kill_of[i] != facts.serial or gibs.piece[i] >= SignatureKill.KIT:
-				continue
-			var part: Node2D = hook.view._node(i)
-			if part != null and gibs.piece[i] != SignatureKill.HAT:
-				remains = _union(remains, _bounds(part))
+	if facts.serial >= 0 and hook.view._holders.has(facts.serial):
+		var remains: Rect2 = _bounds(hook.view._holders[facts.serial])
 		if remains.has_area():
 			return remains
 	var rig: CutRig = RobotShutdownFx.rig_for(cast, facts.victim.id)

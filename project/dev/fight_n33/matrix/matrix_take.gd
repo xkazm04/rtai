@@ -144,13 +144,7 @@ func _process(_delta: float) -> void:
 func capture() -> void:
 	if snap < 0:
 		return
-	var side: int = ppm * 3
-	var im: Image = get_viewport().get_texture().get_image()
-	var rect: Rect2i = _crop.frame(_cast, facts, _anchor, side, lethal)
-	if not Rect2i(Vector2i.ZERO, im.get_size()).encloses(rect):
-		error = "crop outside viewport: %s in %s" % [rect, im.get_size()]
-		return
-	_crop.keep(im, rect)
+	_crop.keep(get_viewport().get_texture().get_image(), _cast, facts)
 	facts.oil_drops = facts.oil_drops or _drops() > _oil
 	facts.blood_drops = (
 		facts.blood_drops or (view.blood != null and view.blood.blood.drops > _blood)
@@ -180,8 +174,9 @@ func finish() -> Dictionary:
 	fields["status"] = "instant_kill" if not lethal and facts.contact == facts.death else "ok"
 	var mode: String = "death" if lethal else "hit"
 	var path: String = out.path_join("%s_%s_%s.png" % [weapon, kind, mode])
-	fields["tile_px"] = [_crop.tile.x, _crop.tile.y]
-	if _crop.strip().save_png(path) != OK:
+	var strip: Image = _crop.strip(kind, ppm * 3, lethal)
+	fields["tile_px"] = [strip.get_width() / frames.size(), strip.get_height()]
+	if strip.save_png(path) != OK:
 		error = "could not save %s" % path
 	return fields
 
