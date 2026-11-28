@@ -187,8 +187,13 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
     32 px/m, clear in the lab films, faint in the crowded play take.
 - **The war machine's stomp ring reads vermilion.** `c40d3886d`; `evidence/n33/foes/item2/ring/ring.md`. Fight found the
   ring's 7 px ink under-stroke pulled it toward blood red at 32 px/m; now 5 px. Mean colour of the core at 32 px/m
-  (blurred): distance to vermilion 59 -> 51, to blood red 68 -> 79. Measured on a standalone render of the real draw call;
-  an in-game still of a stomp is owed. The ring's strokes are now a pure function pinned by a test (`b934bc164`).
+  (blurred): distance to vermilion 59 -> 51, to blood red 68 -> 79. Measured on a standalone render of the real draw call.
+  The ring's strokes are now a pure function pinned by a test (`b934bc164`).
+  - **In play (`b5c66eefb`, `evidence/n33/foes/item2/ring/ring.md` "In-game still (b50)"):** gauntlet seed 1 wave 5, the
+    war machine winds up 7 stomps in 20 s (47 ticks each, 3.5 m ring, `ring_ticks.json`). In
+    `ring_ingame_32_right_crop2x.png` the ring circles the machine with Rivet (Tonnage) inside it one frame before the
+    blast. I looked at it: the ring is right, but only about 2 px wide on screen and plain red, no dark rim: easy to miss
+    in a crowd. Widening it is the next call (b52).
 
 - **Owner films of the final default (six signatures, rocket k=0.65), base | final, real gauntlet play.**
   `3f520316f` lets play takes run at the base rev; `43289f1ce`, `677458adb`;
@@ -401,6 +406,7 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
 | b49-riot-wall-iso (sonnet) | 7 | accepted |
 | b47B-stomp-still (sonnet) | 9 | accepted as a take (the ring filmed is probably not the stomp ring) |
 | b47A-stance-pin (sonnet) | 13 | accepted |
+| b50-stomp-ring-ingame (sonnet) | 22 | accepted (the b47 circle was the stomp ring; 2 px on screen) |
 
 What I would brief differently: name every caller of a changed signature; say that the subject stays in frame and check
 the first and last frame before any number; pick the take window from the track before filming; do not count on
