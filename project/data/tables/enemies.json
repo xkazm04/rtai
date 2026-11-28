@@ -505,6 +505,7 @@
     },
     "own_weapons": true,
     "panic_s": 3,
+    "ranged_panic_scale": 1,
     "recover_s": 0.5,
     "sight_deg": 120,
     "sight_m": 24,

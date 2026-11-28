@@ -65,13 +65,16 @@ func destination() -> Vector2:
 func velocity(pit: EnemyPit, map: GuardRouteMap, fallen: float) -> Vector2:
 	var e: EnemyAgent = agent
 	_blind = 0 if e.sees else _blind + 1
-	if fallen > e.arch.morale and EnemyBrain.break_morale(e, fallen, pit.roster.panic_ticks):
+	var panic_ticks: int = pit.roster.panic_ticks
+	if not e.melee():
+		panic_ticks = roundi(panic_ticks * pit.roster.ranged_panic_scale)
+	if fallen > e.arch.morale and EnemyBrain.break_morale(e, fallen, panic_ticks):
 		motion = S.PANIC
 		_hold.clear(SquadCoverHold.PANIC)
 	if motion == S.PANIC:
 		e.timer -= 1
 		if e.timer > 0:
-			if e.timer == pit.roster.panic_ticks - 1 or (pit.tick + e.id) % PLAN_TICKS == 0:
+			if e.timer == panic_ticks - 1 or (pit.tick + e.id) % PLAN_TICKS == 0:
 				_set_goal(e.pos + pit.rivet_pos.direction_to(e.pos) * 4.0, map)
 			return _walk()
 		motion = S.ENGAGE

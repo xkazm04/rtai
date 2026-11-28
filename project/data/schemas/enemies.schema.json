@@ -605,6 +605,13 @@
           "minimum": 0,
           "type": "number"
         },
+        "ranged_panic_scale": {
+          "default": 1,
+          "description": "Fraction of the squad morale retreat duration used by ranged wave members.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
         "recover_s": {
           "maximum": 5,
           "minimum": 0,

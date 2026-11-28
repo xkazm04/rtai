@@ -80,6 +80,7 @@ var aim_lock_ticks: int = 12
 var aim_lead: float = 0.0
 var recover_ticks: int = 30
 var panic_ticks: int = 180
+var ranged_panic_scale: float = 1.0
 var sight_m: float = 24.0
 var sight_cos: float = 0.5
 var hearing_m: float = 22.0
@@ -158,6 +159,7 @@ func _squad(t: DataTable, s: Dictionary) -> void:
 	aim_lead = t.num(s, "aim_lead")
 	recover_ticks = CombatTuning.ticks(t.num(s, "recover_s"))
 	panic_ticks = CombatTuning.ticks(t.num(s, "panic_s"))
+	ranged_panic_scale = t.num(s, "ranged_panic_scale") if s.has("ranged_panic_scale") else 1.0
 	sight_m = t.num(s, "sight_m")
 	sight_cos = cos(deg_to_rad(t.num(s, "sight_deg")) * 0.5)
 	hearing_m = t.num(s, "hearing_m")

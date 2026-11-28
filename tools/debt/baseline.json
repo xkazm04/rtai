@@ -273,7 +273,8 @@
         "2026-11-28: kind_probe --stalk for n33 foes (dev_loc 48809 -> 48865)",
         "2026-11-28: cast diag film for n33 foes (dev_loc 48865 -> 48879)",
         "2026-11-28: Per-tick ranged idle observer for n33 foes (dev_loc 48879 -> 49055)",
-        "2026-11-28: n33 foes b50 ring_ticks observer (dev_loc 49055 -> 49121) (dev_loc 49055 -> 49121)"
+        "2026-11-28: n33 foes b50 ring_ticks observer (dev_loc 49055 -> 49121) (dev_loc 49055 -> 49121)",
+        "2026-11-28: --foe-ranged-panic for n33 foes (dev_loc 49121 -> 49138)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -287,7 +288,7 @@
         "project/dev/enemy_ai": 2285,
         "project/dev/foes_n31": 1271,
         "project/dev/foes_n32": 217,
-        "project/dev/foes_n33": 1273,
+        "project/dev/foes_n33": 1290,
         "project/dev/frames": 1087,
         "project/dev/gauntlet": 2605,
         "project/dev/ghost-forms": 1939,
@@ -324,7 +325,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 49121
+      "total": 49138
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -642,7 +643,8 @@
         "2026-11-27: --foe-sig for n33 foes (files_past_soft_cap 76 -> 76)",
         "2026-11-27: n33 foes tell_stills probe (files_past_soft_cap 76 -> 77)",
         "2026-11-28: n33 foes b11d war rings (files_past_soft_cap 77 -> 78)",
-        "2026-11-28: n33 foes dodge log (files_past_soft_cap 78 -> 79)"
+        "2026-11-28: n33 foes dodge log (files_past_soft_cap 78 -> 79)",
+        "2026-11-28: --foe-ranged-panic for n33 foes (files_past_soft_cap 79 -> 79)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -651,7 +653,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 237,
+        "project/boot/launch_args.gd": 238,
         "project/boot/prologue/prologue_command_view.gd": 255,
         "project/boot/quest1_game.gd": 273,
         "project/dev/arena/arena_game.gd": 299,
@@ -690,7 +692,7 @@
         "project/features/city/sim/sim_people.gd": 202,
         "project/features/city/view/city_view.gd": 259,
         "project/features/combat/ai/enemy_pit.gd": 244,
-        "project/features/combat/ai/enemy_roster.gd": 249,
+        "project/features/combat/ai/enemy_roster.gd": 251,
         "project/features/combat/combat_arena.gd": 255,
         "project/features/combat/hit_feel/hit_feel.gd": 220,
         "project/features/combat/kills/kill_char_fx.gd": 203,
@@ -698,7 +700,7 @@
         "project/features/combat/kills/kill_view.gd": 286,
         "project/features/combat/react/crowd_react.gd": 235,
         "project/features/combat/react/react_link.gd": 288,
-        "project/features/combat/squad/squad_mind.gd": 230,
+        "project/features/combat/squad/squad_mind.gd": 233,
         "project/features/combat/weapons/art/weapon_art.gd": 274,
         "project/features/combat/weapons/art/weapon_fx_art.gd": 287,
         "project/features/combat/weapons/fight_areas.gd": 227,
