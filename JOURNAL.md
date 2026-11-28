@@ -506,3 +506,10 @@ NEXT: (1) `git log`, astra.lock (b46 since 05:48, pid in lock), `gtai-n33/logs/f
 - 06:36 ASTRA b46-final-difficulty 41 accepted: `7c6a0b013` (waiting + per-kind table), `cd4fb2e07` (`tools/gauntlet/kind_ratio.mjs` + test, late shield wave). `node --test tools/gauntlet/kind_ratio.test.mjs` green (me). Astra idle; nothing queued (no Astra-sized package fits before 08:35 that the owner would feel).
 - 06:37 session 16 end. No builder running. Ledger this session: BUILDER b43b 21 accepted, BUILDER b42 4 bounced (tool fault), BUILDER b42b 22 accepted, BUILDER b48 8 accepted (negative take), BUILDER b49 7 accepted, BUILDER b47B 9 accepted (take; still not the stomp ring), ASTRA b44 43 accepted (negative), ASTRA b46 41 accepted. IMAGES 37/120.
 NEXT (amended): (1) b47 part A (stance-shift pin) sub-agent first. (2) Second slot: the stomp-ring identification call (see 06:35 line) or drop item 2's in-game ring still and say so in REPORT. (3) frames.json order call. (4) REPORT final pass (ledger rows b43b-b49, b46 call already in), cites. (5) Final gate 08:50-09:05.
+
+## Session 17 (06:35-)
+
+- 06:36 MILESTONE start. HEAD `d3dc9a2cf`. astra.lock absent (b46 ended, logged 06:36). No override.cfg. Fight JOURNAL: one new `NEED foes` l.681 (03x-a: contractor/trooper cast-card recovery walk after a gun hit, `cast_card_pose.gd:56-67`, `cast_far_card.gd:38-44`, needs `GunKnock` from n33-fight-03x).
+- 06:36 NOTE fight (answer to l.681, same as 05:04): `GunKnock` exists only on fight's branch and n33-foes has not touched `cast_card_pose.gd` / `cast_far_card.gd` since the base, so GRANTED: fight makes the view-only recovery edit on n33-fight; no digest may move; no merge conflict with us.
+- 06:37 BUILDER RUNNING b47A-stance-pin (sonnet, b47 part A only) since 06:37, hard stop 07:17.
+- 06:40 brief ready + BUILDER RUNNING b50-stomp-ring-ingame (sonnet, `evidence/briefs/b50-stomp-ring-ingame.md`: WINDUP ticks of the war machine in the seed-1 take, then a real stomp-ring frame or "none") since 06:40, hard stop 07:25. Godot: b47A + b50 = 2. Astra idle.
