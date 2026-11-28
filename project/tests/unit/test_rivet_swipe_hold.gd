@@ -86,3 +86,28 @@ func test_a_wind_up_frame_keeps_no_peak() -> void:
 	v._tip_r = 40.0
 	v._keep_peak()
 	assert_eq(v._peak, Vector3.ZERO)
+
+
+func test_the_lunge_camera_cell_rides_the_live_tip_not_the_held_peak() -> void:
+	var v: RivetSwipeView = _view()
+	_arc(v, [0.0, 0.4, 0.8], 140.0)
+	var peak: Vector3 = v._peak
+	v._tip_r = 170.0  # the drawn thrust blade is longer than the k5-7 cell's
+	v._live = false
+	assert_eq(v._held(), peak, "a slash or side cell: the held peak stays")
+	v._live = true
+	assert_eq(v._held(), v._shape(), "the lunge's camera cell: the live crescent")
+	assert_gt(v._held().z, peak.z, "and it reaches the longer tip")
+
+
+func test_only_the_thrust_files_cell_one_is_the_lunge_camera() -> void:
+	var v: RivetSwipeView = _view()
+	var card: Sprite2D = v._rigs.rig_for(ID).head_card
+	card.frame = 1
+	assert_false(RivetSwipeTip.lunge_camera(card), "the facing sheet's c1 (45) is not")
+	card.set_meta(RivetFrames.ON, RivetStrips.DIR + "p70/rivet_eq_katana_thrust.png")
+	assert_true(RivetSwipeTip.lunge_camera(card))
+	card.set_meta(RivetFrames.ON, RivetStrips.DIR + "p70/rivet_eq_katana_thrust_recover.png")
+	assert_true(RivetSwipeTip.lunge_camera(card))
+	card.frame = 0
+	assert_false(RivetSwipeTip.lunge_camera(card), "thrust c0 (0 facing) keeps its held arc")
