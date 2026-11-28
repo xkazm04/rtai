@@ -13,7 +13,7 @@ const WOUNDS: Array[StringName] = [
 const DIRS: Array[Vector2] = [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]
 const LIE_MIN_S: float = 1.3
 const LIE_MAX_S: float = 1.6
-const POSE_DIGEST: int = 3969202185
+const POSE_DIGEST: int = 3905891007
 
 
 func run(_tree: SceneTree) -> String:
