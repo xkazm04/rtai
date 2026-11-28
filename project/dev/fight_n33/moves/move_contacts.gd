@@ -33,6 +33,8 @@ func bind(s: GauntletSession, cast: ArenaRigs, view: GauntletView) -> void:
 	@warning_ignore("return_value_discarded")
 	arena.wounded.connect(_wound)
 	@warning_ignore("return_value_discarded")
+	ClawGraze.of(arena).grazed.connect(_graze)
+	@warning_ignore("return_value_discarded")
 	arena.kill_landed.connect(_kill)
 	@warning_ignore("return_value_discarded")
 	(arena as GauntletCombat).rivet_contact.connect(_contact)
@@ -57,6 +59,10 @@ func _event(f: Fighter, kind: StringName, at: Vector2) -> void:
 func _wound(f: Fighter, by: StringName) -> void:
 	if by == _session.pilot.melee.weapon_id or by == MeleeLethal.BLOCK:
 		_event(f, by, f.pos)
+
+
+func _graze(f: Fighter, _dir: Vector2) -> void:
+	_event(f, &"graze", f.pos)
 
 
 func _kill(f: Fighter, by: StringName, _dir: Vector2, at: Vector2, _kind: StringName) -> void:

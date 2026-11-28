@@ -3,7 +3,15 @@ extends Node
 ## saves the three crops after RenderingServer draws that same sampled pose.
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--out", "--commit", "--strips", "--pick-view", "--bot", "--controls", "--waves", "--pick"
+	"--out",
+	"--commit",
+	"--strips",
+	"--pick-view",
+	"--bot",
+	"--controls",
+	"--waves",
+	"--pick",
+	"--claw-graze"
 ]
 const RUN_TICKS: int = 216000
 const MOVES: Array[StringName] = [

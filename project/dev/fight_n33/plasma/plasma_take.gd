@@ -1,9 +1,13 @@
 extends "res://dev/gauntlet/gauntlet.gd"
-## Movie Maker also accepts the product's wide-plasma switch. MeleeHit reads the original
-## engine arguments; leave all gauntlet-specific options to the gauntlet's own validator.
+## Movie Maker forwards product switches to their readers. The gauntlet validates its own options.
 
 
 func _invalid_arg(args: ArenaArgs) -> String:
+	if args.has("--claw-graze"):
+		if args.text("--claw-graze") not in ["", "on", "off"]:
+			return "--claw-graze=" + args.text("--claw-graze")
+		@warning_ignore("return_value_discarded")
+		args.values.erase("--claw-graze")
 	if args.has("--plasma-wide"):
 		if args.text("--plasma-wide") not in ["", "off"]:
 			return "--plasma-wide=" + args.text("--plasma-wide")

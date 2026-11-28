@@ -276,7 +276,8 @@
         "2026-11-27: n33 04b carries the 04a move probe (project/dev/fight_n33/moves) to re-measure the katana (dev_loc 48766 -> 49337)",
         "2026-11-27: n33 04b move probe finds 02c's ArenaRigs child (dev_loc 49337 -> 49345)",
         "2026-11-27: n33 fight 04e merge: dev probes (dev_loc 49849 -> 50036)",
-        "2026-11-27: n33 fight 04b merge combines the 04e crescent probes with the 05b plasma probes already accepted on n33-fight (dev_loc 50036 -> 50195)"
+        "2026-11-27: n33 fight 04b merge combines the 04e crescent probes with the 05b plasma probes already accepted on n33-fight (dev_loc 50036 -> 50195)",
+        "2026-11-28: --claw-graze for n33 fight (dev_loc 50195 -> 50213)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -288,7 +289,7 @@
         "project/dev/cast": 4195,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/fight_n33": 2378,
+        "project/dev/fight_n33": 2396,
         "project/dev/foes_n31": 1234,
         "project/dev/foes_n32": 217,
         "project/dev/frames": 1087,
@@ -327,7 +328,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 50195
+      "total": 50213
     },
     "direct_cmdline_reads": {
       "accepted": [

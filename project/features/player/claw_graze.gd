@@ -24,15 +24,20 @@ static func of(arena: CombatArena) -> ClawGraze:
 	return graze
 
 
-## The caller already rejected this target at hit reach using this same padded sector.
-func brush(sweep: MeleeSweep, f: Fighter, at: Vector2, facing: Vector2, span: Vector2) -> void:
-	if not MeleeSweep.crosses(f, at, facing, span, DRAWN_REACH_M):
-		return
+## Exposure protects HP. A living body's painted edge can still brush the pincer.
+func cut(
+	arena: CombatArena, sweep: MeleeSweep, facing: Vector2, span: Vector2, reach: float
+) -> void:
 	if _source != sweep or _swing != sweep.swing:
 		_seen.clear()
 		_source = sweep
 		_swing = sweep.swing
-	if _seen.has(f.id):
-		return
-	_seen[f.id] = true
-	grazed.emit(f, at.direction_to(f.pos))
+	var at: Vector2 = arena.rivet.pos
+	for f: Fighter in arena.hostiles:
+		if not f.alive() or sweep.struck.has(f.id) or _seen.has(f.id):
+			continue
+		if at.distance_to(f.pos) <= reach + f.radius_m:
+			continue
+		if MeleeSweep.crosses(f, at, facing, span, DRAWN_REACH_M):
+			_seen[f.id] = true
+			grazed.emit(f, at.direction_to(f.pos))
