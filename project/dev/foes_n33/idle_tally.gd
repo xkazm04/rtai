@@ -42,7 +42,7 @@ func before_tick(stage: ArenaStage) -> void:
 			continue
 		if not _before.has(h.id):
 			_before[h.id] = Previous.new()
-		_before[h.id].capture(h, squad.minds.get(h.id))
+		_before[h.id].capture(h, squad.minds[h.id] if squad.minds.has(h.id) else null)
 
 
 func _sample(foe: Foe, h: Fighter, arena: CombatArena, mind: SquadMind) -> bool:
