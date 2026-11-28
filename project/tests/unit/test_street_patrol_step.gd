@@ -91,3 +91,67 @@ func test_diagonal_cap_bob_stays_within_the_front_walk_range() -> void:
 				low = minf(low, cap.y - at.y)
 				high = maxf(high, cap.y - at.y)
 			assert_lte(high - low, 3.5, "cap range at 32 px/m, face %s" % face)
+
+
+func test_diagonal_sole_registers_on_the_stance_mean_for_every_row() -> void:
+	var pose: StreetPatrolPose = _pose("p70", StreetCopWalk.EIGHT, false)
+	for col: int in [1, 3]:
+		for row: int in 8:
+			var base: int = col * 8 + row - posmod(row, 4)
+			var mean: float = (pose.marks[base].y + pose.marks[base + 3].y) * 0.5
+			var ink: Vector4 = pose.marks[col * 8 + row]
+			var xf: Transform2D = pose.pose(AT, row, Vector2i(col, 0), TEXEL, 0.5)
+			var sole: Vector2 = xf * Vector2(ink.x, ink.y)
+			var want: float = AT.y + (ink.y - mean) * TEXEL.y * pose.share(col)
+			assert_almost_eq(sole.y, want, 0.001, "col %d row %d" % [col, row])
+			assert_almost_eq(sole.x, AT.x, 0.001, "col %d row %d x" % [col, row])
+
+
+func _settled(pose: StreetPatrolPose, col: int, flip: int, offset: Vector2) -> Transform2D:
+	var ink: Vector4 = pose.marks[col * 8]
+	@warning_ignore("return_value_discarded")
+	pose.pose(AT, 0, Vector2i(col, flip), TEXEL, 0.5)
+	var placed: Transform2D = Transform2D(Vector2(0.25, 0.0), Vector2(0.0, 0.3), Vector2(10, 20))
+	var local: Vector2 = Vector2(-ink.z if pose.texel.x < 0.0 else ink.z, ink.w)
+	pose.actor_position = placed * local - Vector2(ink.z, ink.w) * pose.texel + offset
+	return pose.settle(placed, 32.0, false)
+
+
+func test_cap_shear_only_on_stepping_gliding_diagonals() -> void:
+	var offset: Vector2 = Vector2(0.01, 0.01)
+	var pose: StreetPatrolPose = _pose("p70", StreetCopWalk.EIGHT, false)
+	for col: int in [0, 2, 4]:
+		var near: Transform2D = _settled(pose, col, 0, Vector2.ZERO)
+		assert_eq(_settled(pose, col, 0, offset * 9.0), near, "column %d is not sheared" % col)
+	assert_ne(_settled(pose, 1, 0, offset * 9.0), _settled(pose, 1, 0, Vector2.ZERO))
+	var still: StreetPatrolPose = _pose("p70", StreetCopWalk.EIGHT, false)
+	still.glide_no_step = false
+	assert_true(still.steps(1) and not still.glides(1))
+	var plain: Transform2D = _settled(still, 1, 0, Vector2.ZERO)
+	assert_eq(_settled(still, 1, 0, offset * 9.0), plain, "steps without gliding: no shear")
+	var low: StreetPatrolPose = _pose("p55", StreetCopWalk.EIGHT, false)
+	assert_eq(_settled(low, 1, 0, offset * 9.0), _settled(low, 1, 0, Vector2.ZERO), "p55")
+
+
+func test_cap_tilt_follows_the_offset_in_sign_and_size() -> void:
+	var pose: StreetPatrolPose = _pose("p70", StreetCopWalk.EIGHT, false)
+	for col: int in [1, 3]:
+		var ink: Vector4 = pose.marks[col * 8]
+		var span: float = ink.w - ink.y
+		var base: Transform2D = _settled(pose, col, 0, Vector2.ZERO)
+		for sign: float in [1.0, -1.0]:
+			var tilt: Vector2 = Vector2(0.02, 0.01) * sign
+			var xf: Transform2D = _settled(pose, col, 0, tilt * span)
+			var change: Vector2 = xf.y - base.y
+			assert_almost_eq(change, tilt, Vector2.ONE * 0.0005, "col %d sign %s" % [col, sign])
+
+
+func test_cap_tilt_limit_scales_with_the_texel_magnitude() -> void:
+	var pose: StreetPatrolPose = _pose("p70", StreetCopWalk.EIGHT, false)
+	var limit: Vector2 = Vector2(StreetPatrolPose.MAX_LEAN, StreetPatrolPose.MAX_STRETCH) * TEXEL
+	for flip: int in 2:
+		var base: Transform2D = _settled(pose, 1, flip, Vector2.ZERO)
+		for sign: float in [1.0, -1.0]:
+			# The sole sits below the cap, so ink.w - ink.y is negative and the tilt opposes the offset.
+			var xf: Transform2D = _settled(pose, 1, flip, Vector2(1000, 1000) * sign)
+			assert_almost_eq(xf.y - base.y, limit * -sign, Vector2.ONE * 0.0005, "flip %d" % flip)
