@@ -1,7 +1,7 @@
 // Four-wave rocket attribution using the Round 2 kinds runner and a release-level observer.
 // node <this file> prepare, then node <this file> <default|none|kind|kind+kind> <seeds> [first]
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from '../../../../../../tools/lib/repo.mjs';
 import { copyRuntime } from '../../../../../../tools/mutate/worktree.mjs';
@@ -56,6 +56,7 @@ func _open_street(args: ArenaArgs) -> GauntletSession:
 const [arm, n, first = '1'] = process.argv.slice(2);
 if (arm === 'prepare') prepare();
 else if (arm === 'install') install();
+else if (arm === 'verify') verify(join(parent, 'data', n));
 else {
   if (!/^[a-z_]+(\+[a-z_]+)*$/.test(arm) || !/^\d+$/.test(n) || !/^\d+$/.test(first)) {
     throw Error('expected <arm> <seeds> [first]');
@@ -63,14 +64,29 @@ else {
   const out = join(parent, 'data', arm);
   node(['tools/gauntlet/kinds.mjs', '--out=' + out, '--waves=4', '--seed0=' + first, '--seeds=' + n,
     ...(arm === 'default' ? [] : ['--game-flag=--foe-sig=' + arm])]);
+  verify(out);
+}
+function verify(out) {
+  const dir = join(tree, 'build/dev');
+  const hits = new Map();
+  for (const name of readdirSync(dir).filter(name => name.startsWith('kind_probe-')).sort()) {
+    const log = readFileSync(join(dir, name), 'utf8');
+    const result = /^# .* --result=(\S+)/.exec(log)?.[1];
+    const waves = [...log.matchAll(/rocket-probe: wave \d+ rocket_hits (\d+)/g)];
+    if (result && waves.length) hits.set(result, waves.reduce((sum, m) => sum + Number(m[1]), 0));
+  }
   const meta = JSON.parse(readFileSync(join(out, 'kinds.json'), 'utf8')).meta;
   for (const r of meta.runs) {
     if ((r.rerun_status ?? r.status) !== 0) throw Error('failed ' + arm + ' seed ' + r.seed);
     const file = join(out, 'runs', 'average-' + r.seed);
     const tally = JSON.parse(readFileSync(file + '.json', 'utf8'));
     const obs = JSON.parse(readFileSync(file + '.rockets.json', 'utf8'));
-    if (obs.seed !== r.seed || obs.shots.length !== (tally.kinds.rocket_trooper?.releases ?? 0)) {
-      throw Error('release mismatch ' + file);
+    // The end-of-tick tally sees only surviving, unstunned shooters. launch() sees every round.
+    const launches = new Set(obs.shots.map(s => s.id + '/' + s.tick));
+    if (obs.seed !== r.seed || launches.size !== obs.shots.length ||
+        launches.size < (tally.kinds.rocket_trooper?.releases ?? 0) ||
+        obs.shots.filter(s => s.hit).length !== hits.get(file + '.result.json')) {
+      throw Error('rocket trace mismatch ' + file);
     }
   }
 }
