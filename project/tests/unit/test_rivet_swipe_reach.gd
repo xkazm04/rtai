@@ -175,9 +175,10 @@ func test_the_tip_is_the_drawn_cells_through_the_card() -> void:
 	assert_false(RivetSwipeTip.tip_of(card).is_finite(), "no table: the sim curve stands")
 
 
-## n33 fight 02e: the band's arc centre is Rivet's feet (the rig root), where the hit reach is
-## measured, in the view's own space; not the gun-height point ShotLift lifts it to.
-func test_the_band_is_centred_on_his_feet() -> void:
+## n33 fight 04e-c: the band's arc centre is the blade's height above his feet (the held blade's
+## ShotLift.GUN_H_M) in the view's own space, so the arc passes through the drawn blade.
+func test_the_band_is_centred_at_the_blade_height() -> void:
+	ViewMode.select("tilt70")
 	var rig: Node2D = add_child_autofree(Node2D.new())
 	rig.position = Vector2(300.0, 200.0)
 	var view: Node2D = Node2D.new()
@@ -185,7 +186,14 @@ func test_the_band_is_centred_on_his_feet() -> void:
 	view.position = Vector2(12.0, -40.0)
 	view.rotation = 0.7
 	var root: Vector2 = RivetSwipeView.band_root(view, rig)
-	assert_almost_eq(view.to_global(root), rig.global_position, Vector2(0.01, 0.01), "at his feet")
-	assert_almost_eq(root.length(), Vector2(12.0, -40.0).length(), 0.01, "the view's offset back")
-	var lifted: Vector2 = view.to_local(rig.global_position + Vector2(0.0, -23.0))
-	assert_gt(root.distance_to(lifted), 22.0, "not at gun height")
+	var lift: Vector2 = ShotLift.up_m() * SimConst.PX_PER_M
+	assert_almost_eq(
+		view.to_global(root), rig.global_position + lift, Vector2(0.01, 0.01), "the blade's height"
+	)
+	var feet: Vector2 = view.to_local(rig.global_position)
+	assert_almost_eq(
+		root.distance_to(feet), lift.length(), 0.01, "lifted by gun height, not at the feet"
+	)
+	assert_gt(lift.length(), 1.0, "the tilt view really lifts")
+	assert_gt(root.distance_to(feet), 1.0)
+	ViewMode.select("top")

@@ -1,24 +1,15 @@
 class_name RivetSwipeView
 extends Node2D
-## n11 (the owner's "melee attack follows always only one direction"): the arc of a strike whose
-## drawn cell cannot show it (RivetSwipe.needs_arc), a child of RivetHeldView (its z, its process
-## order); away from the camera it draws under his figure, otherwise over it.
-## n33 fight 02b: one blade on screen. The reach is the blade's sweep, a swing smear band over the
-## swing's last angles: outer edge at the hit reach plus body (radius_m), inner edge near the held
-## blade's tip, thick and full at the leading angle, thinning and fading to the trailing one.
-## Drawn in every facing a strike draws (smears), the baked blade cells too. Render only.
-## n33 fight 02d: where the drawn cell's blade tip is known (RivetSwipeTip) the band rides it: its
-## leading angle on the tip, its inner edge on the blade's outer third, trailing back
-## toward the wind-up cell's tip by the sim's swept span; the leading end rounded (CAP points).
-## n33 fight 02e: a thin crescent (RivetSwipeTip.crescent) just outside the arc the tip traced, its
-## width greatest behind the tip, tapering to 0 at the trailing end; no tip known: at radius_m.
+## n11: the arc of a strike, a child of RivetHeldView (its z, its process order); away from the
+## camera it draws under his figure, otherwise over it. n33 fight 02b-02e, 04e-c: one blade on
+## screen: a thin crescent (RivetSwipeTip.crescent) over the swing's last angles, in every facing a
+## strike draws (smears), its lead on the drawn blade tip just outside the arc the tip traced,
+## widest behind it, 0 at the trailing end; no tip known: at radius_m. It holds its longest arc
+## through the linger and is centred at the blade's height. Render only.
 
 const ARM_MIN_M: float = 1.1
 const REACH_MAX_M: float = 1.35
-## n33 fight 02a: the hurt body's radius the sweep adds to the hit's reach (MeleeSweep.crosses:
-## `reach_m + f.radius_m`; Fighter.radius_m, combat.json human.radius_m): the crescent reaches the
-## edge of the farthest body the hit can strike, in every facing.
-const BODY_M: float = 0.45
+const BODY_M: float = 0.45  # 02a: the hurt body's radius the sweep adds to the reach
 ## Angles kept in the trail, the frames the finished arc lingers fading, the polygon's steps.
 const LINGER: int = 6
 const STEPS: int = 16
@@ -27,11 +18,8 @@ const THICK: float = 0.1
 const EDGE_PX: float = 2.0
 const CREAM: Color = Color(0.98, 0.95, 0.84, 1.0)
 const MIN_SPAN: float = 0.1
-## n32 melee 02b (--plasma-wide): the plasma blade's own amber (its strike cell's glow), fuller.
 const PLASMA_AMBER: Color = Color(1.0, 0.8, 0.22, 1.0)
 const PLASMA_THICK: float = 0.18
-## n33 fight 02e: the trailing end's alpha share. 04e: 0.0 -> 0.5, a transparent trailing half
-## left a 50 px flicker at 32 px/m.
 const TAIL_A: float = 0.5
 const CAP: int = 6
 const CAP_K: float = 0.6
@@ -44,12 +32,13 @@ var _after: int = 0
 var _root: Vector2 = Vector2.ZERO
 var _r: float = 0.0
 var _plasma: bool = false
-## 02d: the drawn tip's angle and length about _root (NAN: no tip, the sim's angles stand), the
-## wind-up cell's tip angle, and whether the wind-up cell shows now (no band yet).
+## 02d: the drawn tip's angle and length about _root (NAN: none), the wind-up tip's angle, shown.
 var _lead: float = NAN
 var _tip_r: float = 0.0
 var _from: float = NAN
 var _wind: bool = false
+## 04e-c: the longest crescent of this cut (RivetSwipeTip.shape_of; z 0: none).
+var _peak: Vector3 = Vector3.ZERO
 
 
 static func make(rigs: CharacterRigs, pilot: StagePilot, rivet_id: int) -> RivetSwipeView:
@@ -86,6 +75,8 @@ func _process(_frame: float) -> void:
 	if on:
 		if _angles.is_empty():
 			_from = NAN
+		if _after > 0:
+			_peak = Vector3.ZERO
 		_after = 0
 		_drawn_tip(rig.head_card)
 		var sweep: float = MeleeSweep.span(c, h).y if claw else _sweep(rig)
@@ -96,6 +87,7 @@ func _process(_frame: float) -> void:
 		_angles.append(a)
 		if _angles.size() > MeleeSmearView.trail_frames(c.table):
 			_angles.remove_at(0)
+		_keep_peak()
 	elif not _angles.is_empty():
 		_after += 1
 		if _after > LINGER:
@@ -106,13 +98,10 @@ func _process(_frame: float) -> void:
 func _draw() -> void:
 	if _angles.size() < 2 or _wind:
 		return
-	var a0: float = _angles[0]
-	var a1: float = _angles[_angles.size() - 1]
-	var r_out: float = _r
-	if not is_nan(_lead):  # 02d: on the drawn blade
-		a0 = RivetSwipeTip.trail_of(_lead, _from, a0, a1)
-		a1 = _lead
-		r_out = RivetSwipeTip.out_of_tip(_tip_r)
+	var shape: Vector3 = _held()
+	var a0: float = shape.x
+	var a1: float = shape.y
+	var r_out: float = shape.z
 	if absf(a1 - a0) < MIN_SPAN:
 		return
 	var fade: float = RivetSwipeTip.fade_of(_after)
@@ -136,6 +125,20 @@ func _draw() -> void:
 	draw_polyline_colors(band.slice(0, STEPS + 1 + CAP), edge, EDGE_PX, true)
 
 
+func _shape() -> Vector3:
+	return RivetSwipeTip.shape_of(_angles, _lead, _from, _r, _tip_r)
+
+
+## 04e-c: what draws now: the cut's longest crescent so far (no shrinking), else the live one.
+func _held() -> Vector3:
+	return _peak if _peak.z > 0.0 else _shape()
+
+
+func _keep_peak() -> void:
+	if _angles.size() >= 2 and not _wind and RivetSwipeTip.longer(_shape(), _peak):
+		_peak = _shape()
+
+
 ## 02d: the drawn cell's blade tip about _root this frame (RivetSwipeTip), or NAN (no tip known).
 func _drawn_tip(card: Sprite2D) -> void:
 	var tip: Vector2 = RivetSwipeTip.tip_of(card)
@@ -152,9 +155,8 @@ func _drawn_tip(card: Sprite2D) -> void:
 	_tip_r = d.length()
 
 
-## n33 fight 02b: the smear draws wherever a strike is drawn: the octants whose cell has no swing
-## (needs_arc) and the baked blade or claw cells, beyond their tip, so the drawn reach is one in
-## every facing. --plasma-wide's held plasma blade keeps its own fan (needs_arc as before).
+## n33 fight 02b: the smear draws wherever a strike is drawn (needs_arc octants, the baked blade and
+## claw cells); --plasma-wide's held plasma blade keeps its own fan.
 static func smears(rig: CutRig, o: int) -> bool:
 	if RivetSwipe.needs_arc(rig, o):
 		return true
@@ -163,9 +165,11 @@ static func smears(rig: CutRig, o: int) -> bool:
 	return not (MeleeHit.plasma_wide and RivetFrames.weapon_of(rig) == RivetSwipe.PLASMA)
 
 
-## n33 fight 02e: the arc's centre, his feet (rig root) in `view`'s space, where reach is measured.
+## n33 fight 04e-c: the arc's centre, his feet lifted to the blade's height (ShotLift.GUN_H_M, the
+## height the held blade and gun ride at) in `view`'s space, so the arc passes through the drawn
+## blade instead of the floor under it. 02e had the feet, where reach is measured.
 static func band_root(view: Node2D, rig: Node2D) -> Vector2:
-	return view.to_local(rig.global_position)
+	return view.to_local(rig.global_position + ShotLift.up_m() * SimConst.PX_PER_M)
 
 
 ## The crescent's radius (m) for a hit of `reach_m`: with the sweep the hit's reach plus the body

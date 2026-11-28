@@ -50,7 +50,7 @@ func test_a_cutting_frame_keeps_an_angle_and_the_drawn_tip() -> void:
 	assert_eq(v._after, 0)
 	assert_false(is_nan(v._lead), "the drawn tip read this frame")
 	assert_gt(v._tip_r, 0.0)
-	assert_almost_eq(v._root, Vector2.ZERO, Vector2(0.01, 0.01), "about his feet")
+	assert_almost_eq(v._root, RivetSwipeView.band_root(v, rig), Vector2(0.01, 0.01), "blade height")
 
 
 func test_the_trail_keeps_its_frames_then_lingers_and_clears() -> void:
