@@ -566,14 +566,14 @@
       "burst": 1,
       "burst_gap_s": 0,
       "cooldown_s": 1.1,
-      "damage": 24,
+      "damage": 21,
       "lead_model": "orbit",
       "melee": false,
       "reach_m": 24,
       "relocate_after_shots": 2,
       "round": "large",
       "speed_mps": 13,
-      "splash_damage": 15,
+      "splash_damage": 13,
       "splash_radius_m": 3
     },
     "shotgun": {
