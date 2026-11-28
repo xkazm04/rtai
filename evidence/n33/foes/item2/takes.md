@@ -34,3 +34,22 @@ Counts: swings checked 1 (8.5 s), tell visible y, Rivet moved out before strike 
 The riot take; a single-swing table; a left side from `rev:e4927ff3c`; an isolated 1-thug scene that would show hit yes/no per swing (a dev
 run logging dodge tick, strike tick, hit would do it: the pilot already has `dodges`, only the logging is missing).
 Also: one `taskkill` by image name on a Godot at about 21:53 may have killed another lane's Godot process; none was running afterwards.
+
+## b10d dodge table
+
+With all five gauntlet signatures enabled, the thug hit on **0/11** dodged swings. The riot cop hit on **3/28 (10.71%)**, just above the 10% limit. All three baton hits came from foe 56 on seed 11. The plain bot took 3/12 claws and 4/6 batons. Combining both kinds gives 3/39 (7.69%) after a dodge.
+
+| Followed kind | Seed | Wave | Foes in base wave | Dodge hits / swings | Plain hits / swings |
+|---|---:|---:|---:|---:|---:|
+| Robot thug | 5 | 6 | 11 | 0/2 | 1/5 |
+| Robot thug | 11 | 6 | 12 | 0/6 | 2/4 |
+| Robot thug | 18 | 6 | 11 | 0/3 | 0/3 |
+| Riot cop | 5 | 10 | 8 | 0/4 | 0/0 |
+| Riot cop | 11 | 5 | 4 | 3/7 | 1/2 |
+| Riot cop | 18 | 3 | 11 | 0/17 | 3/4 |
+
+For each seed and kind the wave came from the lowest total enemy count containing that kind in the item 1 base result, taking the earlier wave on a tie. Both arms played average, greedy, wheel from tick zero. Observation and dodge steering began at wave entry and stopped on death, wave change or the 120-second cap. The plain arm kept the standard bot's movement, attacks and guard. Seed 5's plain bot reached wave 11 without a completed swing from its followed riot cop.
+
+All 57 completed swings resolved on the tick the followed fighter's `swing_left` reached zero. The claw and baton both use `FoeAttacks.swing`. The contact observer reads the melee attacker ID at the guard check and measures Rivet's HP loss before the next damage call or tick end. At tick 7769 on seed 11 the plain bot took a hit from riot cop 56 at 1.17 m. The dodge bot stepped on tick 7746 and the same attacker missed at 2.25 m. Every swing in the dodge arm had a recorded sidestep.
+
+The per-swing file records the observed fighter, wind-up start, first dodge input, zero tick, release, end-of-tick centre distance in metres, hit, damaging attacker and number of other living foes within 8 m of the followed fighter at release. A value of `-1` means no dodge or no damaging attacker. [Per-swing CSV](b10d_swings.csv)
