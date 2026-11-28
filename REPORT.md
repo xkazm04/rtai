@@ -339,6 +339,10 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
    body outline, Mulroney's cap and shotgun apart from the patrol cop).
 5. **Item 5 cover and shooters:** done except the owner's calls (final default: novice -18 HP, average +4 HP in waves
    1-4; quest 1 left as it is).
+6. **"Waiting to shoot":** ranged foes still idle 34.5 % of their clear in-range time. The causes are measured
+   (`evidence/n33/foes/item5/idle/cause.md`). Next: the recovery counter that outlasts the weapon's cooldown (15 % of
+   idle; `recovery_cause.md` if b54 wrote it), then the ranged retreat at 1.5 s (`--foe-ranged-panic=0.5`) against the
+   same bars.
 
 ## Builder ledger (so far)
 
