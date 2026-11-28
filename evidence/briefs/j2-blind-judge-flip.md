@@ -41,4 +41,4 @@ which behaviour cue helped most. END.
 
 ## Director notes
 
-The kind lines above describe the shipped behaviour at the flipped default (the director fills in the shield line from b25's verdict before launch). Kinds whose line did not change behave as in the base test.
+The kind lines above describe the shipped behaviour at the flipped default (shield_robot's screen is off at this default, so its line is the base one). Kinds whose line did not change behave as in the base test.

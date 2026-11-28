@@ -5,8 +5,9 @@ enemy design and animations, AI of different enemies. Running draft: replaced ev
 Gate-1: PASS on `89cbb58f9` (17:25): lint 19/19, unit 4719/0, scenarios 68, parity bit-exact, selftest goldens 11/11 +
 5/5, export-audit 1043/0; `build/gate/89cbb58f9560/gate.json`. Gate-2: PASS on `eb87df907` (23:39): lint 19/19, unit 4751/0 (2 skipped), scenarios 68, parity bit-exact, selftest, export-audit 1045/0; `build/gate/eb87df907bac/gate.json`. Next lane gate in the 05:00-05:59 odd slot.
 
-Every kind signature is behind `--foe-sig=<kind>|all` (default `none`, byte-identical to the base). The default flips once
-for every accepted kind, with one digest re-pin, when each has numbers and a take.
+Every kind signature has an arm `--foe-sig=<kind>|all|none` (`none` = byte-identical to the base). Since `a8114c6f7` the
+gauntlet's default is thug + riot + SWAT + gunner + contractor (the prologue and quest 1 keep the base rules); round 2 of
+that flip (a seed-14 stall, the combined damage rail) is running.
 
 ## What works
 
@@ -123,10 +124,14 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
   minute halves (77 -> 38) and the take (`sig_screen_shield_side.mp4`, seed 9 wave 9) is a crowd under Tonnage's ghost
   where I cannot pick out the screen (`evidence/n33/foes/item1/sig_screen/sig_screen.md`). Round 2 measures the late
   waves' difficulty and films an uncrowded window.
+- **Blind test after the flip: 1 of 18 (base 4 of 18; bar 8 of 10 kinds).** A fresh judge watching 4 s single-dot paths
+  (`evidence/n33/foes/blind/flip/answers.json`) took a riot cop of the wall for a charging thug and confused the planted
+  kinds. The wall and the pair are group behaviours that one dot does not carry; the per-kind numbers moved, the dots did
+  not separate.
 - **No signature for the warden and Mulroney.** The warden and
   Sergeant Mulroney get no signature: both are excluded from the gauntlet roster and fight only in the prologue, which is
   not this run's (decision line `e6cc0dfce`). Item 1's blind bar counts the 10 kinds the gauntlet spawns.
-- **Not run yet:** the blind test after the signatures, and the silhouette test (item 4: the lineup must first draw all
+- **Not run yet:** the silhouette test (item 4: the lineup must first draw all
   12 kinds).
 
 ## What blocked or slowed you (minutes)
@@ -154,8 +159,15 @@ for every accepted kind, with one digest re-pin, when each has numbers and a tak
   its long stream can be outrun sideways; the bot's total damage does not change within noise (+4.3 HP, sd 57). My pick:
   ship it (it reads and it fires twice as often). If gunners should hurt as much as before, it is one value (the burst
   damage k on the row, 1.45 -> about 2.7 by a linear estimate, unmeasured). Clip: `gtai-masters/n33/foes/sig_plant_gunner2_side.mp4`.
-- **The default flip:** each signature that passes its bars ships on in one flip. That flip is listed here with its
-  numbers as soon as the takes are in.
+- **The default flip (in progress).** `a8114c6f7` turned five signatures on for the gauntlet (thug, riot, SWAT,
+  gunner, contractor); the prologue and quest 1 stay byte-identical, parity kept. Each passed alone, but together the
+  average bot takes 76.4 HP in waves 1-4 against 60.1 at base (19 seeds, paired +16.2, sd 37; rail 71.2: MISS), and seed
+  14 stalls in wave 3 (`evidence/n33/foes/item1/flip/flip.md`). Round 2 fixes the stall first; if the rail still misses,
+  the call is which kind to leave off, with both rails.
+- **Novice difficulty (n32's share 0.9 + rounds 1.2, before tonight's flip).** A novice takes 89.1 HP in waves 1-4 against
+  70.0 on main (+27 %; +13.7 % over n32's 0.75 step, inside its +15 % bar): shooters idle 35 % instead of 42 % and fire
+  1.5 instead of 1.25 a second (`evidence/n33/foes/item5/novice_bearing.md`). My pick: keep it (the owner asked for less
+  waiting); one value (`max_shooters_share`) if a novice should be spared.
 
 ## Merge notes
 
