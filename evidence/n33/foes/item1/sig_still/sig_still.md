@@ -42,3 +42,16 @@ Mutation testing sampled 12 of 20 faults in the helper at `fb7420cf8`. The signa
 Totals: 59 releases (none), 56 (signature). Files: `r2/none`, `r2/on`, `r2/analyze.mjs` (reads the `.rockets.json` sidecars), `r2/analysis.txt`.
 
 A player who stops in front of a trooper may well feel the shorter tell, but this run cannot say so: a bot that rarely stands still gives 3 to 4 still releases per arm, and a stalk run needs `kind_probe` to accept `--stalk` before it can be measured.
+
+## Round 3 (stalk pilot)
+
+**MISS on the sample bar and on the hit-rate bar; the signature is live.** `kind_probe --stalk --stalk-s=75` (commit `7006976a9`) plays the average bot until the first rocket trooper exists, then a `StalkPilot` walks to 6 m of the nearest living trooper, holds 4 s, rushes, walks away, and never presses a button; each seed ends 75 s after the first trooper was seen, or at Rivet's death. Seeds 1-10, profile average, greedy picks, wheel controls, same revision and rocket observer as round 1 plus a per-trooper tell-start record (`measure_rockets3.mjs`; `--foe-sig=none` vs `--foe-sig=rocket_trooper`). Every seed died in wave 3, the first trooper wave, so a stalker lives about 20 s. Files: `r3/none`, `r3/rocket_trooper`, `r3/analyze.mjs`, `r3/analysis.txt`.
+
+| Measure | None | Rocket signature | Bar | Result |
+| --- | ---: | ---: | --- | --- |
+| Still releases (speed under 0.5 m/s) | 32 | 33 | at least 40 per arm | MISS (close) |
+| Hits / releases at a still Rivet | 27/32 (84.38%) | 32/33 (96.97%) | at least 1.50x base | MISS, 1.15x (ceiling: base is already 84%, 1.19x is the most possible) |
+| Hits / releases at a moving Rivet | 16/21 (76.19%) | 13/18 (72.22%) | within +-20% | PASS, -5.2% (small sample) |
+| Median aim start to launch, still Rivet | 0.80 s (n 32) | 0.35 s (n 33) | about 0.8 to about 0.35 | PASS, the signature is live |
+
+A player who stops in front of a trooper gets a 0.35 s warning instead of 0.8 s, but a rocket's blast already caught a standing Rivet 84% of the time, so the shorter tell turns a likely hit into an almost certain one and the player has to keep moving, which the opt-in signature does not yet earn over the base. The 0.35 s median is the read time of the tell; hit-rate differences are inside what 32 releases can show. No take was filmed: the still bar failed, take owed.
