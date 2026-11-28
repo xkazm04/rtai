@@ -1,4 +1,28 @@
-# RTAI n33, lane fight: running report (draft 11, 2026-11-28 04:40, session 14)
+# RTAI n33, lane fight: running report (draft 12, 2026-11-28 06:20, session 15)
+
+## Since draft 11 (session 15)
+- **A pistol hit now stays on the cop** (03x-a, `17a0fa02f`, on `n33-fight-03x`, folds into the head in session 16).
+  Before, every light gun played one identical flinch, and the cop was back aiming 12 ticks after the hit while his
+  body drifted back toward the shooter. Now the drawn knock rides over to the moving body and never reverses, and it
+  is weighted per gun. Peak drawn knock at 32 px/m: machine pistol 6.6 px, gatling 7.6, pistol **9.7** (bar 8),
+  gloria **13.3** (bar 11). Patrol cop and SWAT reactions score 2 under every light gun (all 16 before cells scored 1).
+  Still: `gtai-masters/n33/fight/03-reaction/gun_knock_64.png`. Before, the cop is back aiming at +12. After, he holds
+  the clutch at 22 px through +12 and aims at +24.
+  For a player: a cop you shoot visibly takes the round and staggers off it instead of snapping straight back to aim.
+  The contractor and the rocket trooper still pop back (a foes card-pose line, posted as NEED foes).
+- **Blades no longer hang out after the cut** (04h-b, `71be37d0c`, branch `n33-fight-04h-b`). The drawn weapon now
+  returns to guard 6 ticks after the last cut, where it used to hold until the clip ended. Ticks held out after the
+  last cut: katana 19 -> 6, baton 11 -> 6, plasma sword 21 -> 6, chainsaw (early release) 20 -> 6. The follow-through
+  is kept. This is view only.
+  For a player: enemies no longer walk into a sword that is still drawn out and does nothing.
+- **The matrix crop no longer hides the travel** (03v-a, merged). Re-scored 50 melee cells: the katana slides the
+  riot cop 40 px and the claw 43 px at 64 px/m (before 2 and 5), and the claw kills keep body, shield and pool in view.
+  23 of 50 cells changed.
+- **The gun kick take failed as evidence** (04c-b): no seed hands the bot a pistol early. 04c-c grants the gun in
+  the take.
+- **Item 2's fix (the katana blade art, drawn and packed at 23:48) had never been imported.** The import and its
+  8-facing measure are running now (02g-c).
+
 
 ## Since draft 10 (sessions 13-14)
 - **The claw no longer passes through bodies unanswered: the graze is ON by default** (`8d920b01e`). A body the drawn
