@@ -1,4 +1,4 @@
-# REPORT lane foes, run n33 (draft 10, 2026-11-28 ~05:15)
+# REPORT lane foes, run n33 (draft 11, 2026-11-28 ~06:50)
 
 Branch `n33-foes`, worktree `gtai-wt/n23-prologue`, base `int-n32` = `e4927ff3c`. Owner's themes for this lane:
 enemy design and animations, AI of different enemies. Running draft: replaced every ~6 hours.
@@ -9,6 +9,19 @@ Every kind signature has an arm `--foe-sig=<kind>|all|none` (`none` = byte-ident
 gauntlet's default is thug + riot + SWAT + gunner + contractor, and since `7b9285e7f` the shield robot's screen as the
 sixth (the prologue and quest 1 keep the base rules). Round 2
 fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket troopers hit more under the flip: play, not a fault (longer fights give them more volleys).
+
+## In short: what a player now feels (gauntlet, wheel controls, 32 px/m)
+
+- A pack of robot thugs charges straight in and stays on top of Rivet; each thug rears its claw before it hits, and a
+  sidestep when the claw comes up keeps him clean about 9 times in 10 (riot baton the same).
+- Riot cops come at him as one shield rank while he keeps his distance; robot gunners stop, aim for a second and pour a
+  long burst down one line he can step out of; contractors fire, then run to a new angle; in the late waves the
+  contractors hide behind a shield robot; one SWAT rifleman sprints out to his side while the rest keep firing.
+- Cops walk with planted boots in every direction instead of skating (small at play zoom, clear close up).
+- Rockets hit a third softer, so with all of the above the first four waves cost the average player what they did on
+  the base (+4 HP, inside noise); a novice takes 18 HP less.
+- Not done: SWAT flanking is weak (the street is too narrow for a flank point), patrol cops do not hide (hiding cost
+  their shots), and the shield rank breaks into a crowd once Rivet wades in.
 
 ## What works
 
@@ -244,7 +257,8 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
   - At 1.0 (shipped under the signature: the shield does not cut frontal ranged damage): bot damage in waves 1-4 is 59.9,
     the cops live 6.75 s.
   - At 0.5 (half damage from the front): bot damage 88.2 (+26 HP, over the rail of 71.2), the cops live 8.5 s.
-  - Clip: `gtai-masters/n33/foes/sig_wall_riot_side.mp4`.
+  - Clip: `gtai-masters/n33/foes/sig_wall_riot_iso_side.mp4` (wall only, the rank shows) and
+    `gtai-masters/n33/foes/sig_wall_riot_side.mp4` (full default).
 - **Patrol cops: hide or press?** The brief's patrol signature ("hold cover and pop out to fire") cost shots in every
   form tried. Corner peek: cover 4.7 %, 0.18 shots/s, bot damage 56.2 (paired -5.5, sd 27.9). Hold at cover: 7.1 %, 0.11
   shots/s, 45.3 (paired -16.4, sd 18.1). Base: 1.3 %, 0.38 shots/s, 61.7. My pick: patrol cops keep pressing and firing
@@ -292,7 +306,8 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
    stance-shift block (l.181-184) still survives mutate: a test that drives a new stance through `settle`.
 4. **Item 4 silhouettes:** PASS on the grey sheet. If time is left: the flat-black weak side (SWAT's rifle outside the
    body outline, Mulroney's cap and shotgun apart from the patrol cop).
-5. **Item 5 cover and shooters:** done except the owner's calls (novice +13.7 %, quest 1 left as it is).
+5. **Item 5 cover and shooters:** done except the owner's calls (final default: novice -18 HP, average +4 HP in waves
+   1-4; quest 1 left as it is).
 
 ## Builder ledger (so far)
 
