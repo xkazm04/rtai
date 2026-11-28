@@ -38,6 +38,7 @@ func bind(s: GauntletSession, f: Fighter, w: StringName) -> void:
 	hp_after = f.hp
 	_prev = f.pos
 	origin = f.pos
+	contact_ground = f.pos
 	var arena: CombatArena = s.stage.arena
 	_mind = arena.squad_ai.mind_for(f)
 	@warning_ignore("return_value_discarded")
@@ -156,9 +157,9 @@ func readings(rig: CutRig) -> Dictionary:
 
 
 ## Follow the body once it travels past the first 0.35 m of shove.
-func crop_focus(anchor: Vector2) -> Vector2:
+func crop_focus() -> Vector2:
 	var body: Vector2 = body_position()
-	return body - (body - anchor).limit_length(0.35)
+	return body - (body - contact_ground).limit_length(0.35)
 
 
 func body_position() -> Vector2:

@@ -21,3 +21,16 @@ func test_surviving_strip_caps_each_axis_and_keeps_the_first_ground_frame() -> v
 func test_kill_strip_keeps_the_contact_and_distant_halves_without_a_cap() -> void:
 	var bodies: Array[Rect2i] = [Rect2i(65, -220, 92, 110), Rect2i(218, -50, 78, 120)]
 	assert_eq(MatrixCrop.strip_rect(FIRST, bodies, true), Rect2i(-48, -220, 344, 290))
+
+
+func test_procedurally_drawn_wreck_contributes_its_transformed_bounds() -> void:
+	var holder: Node2D = Node2D.new()
+	add_child_autofree(holder)
+	var mount: Node2D = Node2D.new()
+	holder.add_child(mount)
+	mount.position = Vector2(23, 61)
+	mount.rotation = PI * 0.25
+	var plate: Rect2 = Rect2(-40, -30, 80, 60)
+	RenderingServer.canvas_item_add_rect(mount.get_canvas_item(), plate, Color.WHITE)
+	var expected: Rect2 = mount.get_global_transform_with_canvas() * plate
+	assert_true(MatrixCrop.new()._bounds(holder).is_equal_approx(expected))
