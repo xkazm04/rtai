@@ -27,3 +27,18 @@ Seed 1 with `--foe-sig=none` produced identical before/after bytes for the gamep
 The 23 tests across the still signature, rocket cycle and firing sites passed. Each trooper owns its counter. Its step resets the count on movement or a gap in observations. The firing cycle applies the cap when a tell starts and while the aim line tracks. [Counter](../../../../../project/features/combat/squad/foe_sig_still.gd#L5) · [Per-tick call](../../../../../project/features/combat/squad/foe_rocket.gd#L48) · [Timing tests](../../../../../project/tests/unit/test_foe_sig_still.gd)
 
 Mutation testing sampled 12 of 20 faults in the helper at `fb7420cf8`. The signature tests killed **11/12 (91.7%)**, with zero invalid mutants or timeouts. The survivor initialized the cap to one tick. Each production step resets the cap before the firing cycle can read it. [Mutation results](mutation.json)
+
+## Round 2 (standing Rivet)
+
+**MISS, sample too small.** The stalk pilot (`project/dev/foes_n31/stalk_pilot.gd`) is wired only into `play_take.gd`; `tools/gauntlet/kinds.mjs` runs the `kind_probe` entry, which has no `--stalk`, and a pass-through flag cannot reach it. Only the `novice` profile ran (seeds 1-10, ten waves, same revisions and observer as round 1, `--profiles=novice`). The novice bot dies early (waves reached 1-5), so it fired few rockets and stood still for almost none of them. No take was filmed because the still bar failed.
+
+| Measure | None | Rocket signature | Bar | Result |
+| --- | ---: | ---: | --- | --- |
+| Still releases (speed under 0.5 m/s) | 3 | 4 | at least 40 per arm | MISS, sample too small |
+| Hits / releases at a still Rivet | 1/3 (33.33%) | 1/4 (25.00%) | at least 1.50x base | MISS, not measurable |
+| Hits / releases at a moving Rivet | 22/56 (39.29%) | 20/52 (38.46%) | within +-20% | PASS, -2.1% |
+| Waves 1-4 damage taken, paired diff | 88.34 HP mean | 81.76 HP mean | report only | -6.58 HP, sample SD 20.81 (one seed, 8, moved it by -65.8) |
+
+Totals: 59 releases (none), 56 (signature). Files: `r2/none`, `r2/on`, `r2/analyze.mjs` (reads the `.rockets.json` sidecars), `r2/analysis.txt`.
+
+A player who stops in front of a trooper may well feel the shorter tell, but this run cannot say so: a bot that rarely stands still gives 3 to 4 still releases per arm, and a stalk run needs `kind_probe` to accept `--stalk` before it can be measured.
