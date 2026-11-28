@@ -317,6 +317,13 @@
                 "minimum": 1,
                 "type": "integer"
               },
+              "flank_deg": {
+                "default": 0,
+                "description": "Pair mover bearing change around Rivet in degrees. The goal also clears the holder by this angle. Zero uses the street offset.",
+                "maximum": 180,
+                "minimum": 0,
+                "type": "number"
+              },
               "hide_s": {
                 "maximum": 5,
                 "minimum": 0.01,

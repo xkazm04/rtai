@@ -39,6 +39,38 @@ static func link(a: EnemyAgent, b: EnemyAgent, index: int) -> void:
 	second.gait = partner
 
 
+## ArenaSquad.assign supplies live agents in ID order. Match unpaired members only.
+static func partner_for(e: EnemyAgent, pit: EnemyPit) -> EnemyAgent:
+	var buddy: EnemyAgent = _linked(e, pit)
+	if buddy != null:
+		return buddy
+	var rank: int = 0
+	for member: EnemyAgent in pit.agents:
+		if member.arch.id != e.arch.id or not member.alive():
+			continue
+		if member != e and _linked(member, pit) == null:
+			# A nearby spare can cover a survivor. A distant orphan keeps its ordinary plan.
+			var orphan: bool = e.gait is FoeSigPairGait or member.gait is FoeSigPairGait
+			if not orphan or e.pos.distance_to(member.pos) <= e.arch.preferred_m:
+				var index: int = rank / 2
+				FoeSigPairGait.link(e, member, index)
+				return member
+		rank += 1
+	return null
+
+
+static func _linked(e: EnemyAgent, pit: EnemyPit) -> EnemyAgent:
+	var gait: FoeSigPairGait = e.gait as FoeSigPairGait
+	if gait != null:
+		for member: EnemyAgent in pit.agents:
+			if member.id == gait.partner_id and member.alive():
+				var other: FoeSigPairGait = member.gait as FoeSigPairGait
+				if other != null and other.partner_id == e.id:
+					return member
+		gait.clear_run()
+	return null
+
+
 func take_role(tick: int, holds: bool) -> void:
 	role_tick = tick
 	var role: Mode = Mode.FIGHT if holds else Mode.TRAVEL

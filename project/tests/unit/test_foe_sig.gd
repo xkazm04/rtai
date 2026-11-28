@@ -102,3 +102,92 @@ func test_blind_charge_uses_the_minds_route_budget() -> void:
 	assert_eq(map.searches, 1)
 	assert_false(mind.route_pending)
 	assert_ne(routed.y, 0.0)
+
+
+class PairArena:
+	extends GutTest
+
+	var rng: RandomNumberGenerator
+	var arena: CombatArena
+	var squad: ArenaSquad
+	var first: Fighter
+	var second: Fighter
+
+	func before_each() -> void:
+		LaunchArgs.parse(["--foe-sig=swat"])
+		rng = RngRegistry.new(33).stream(&"combat")
+		arena = CombatArena.new(CombatTuning.shipped(), Events, rng)
+		arena.guard_map = GuardRouteMap.new(Rect2(-30, -30, 60, 60), [], null, 0.45)
+		squad = ArenaSquad.new(arena.guard_map)
+		arena.squad_ai = squad
+		first = _spawn(Vector2(12, 0))
+		second = _spawn(Vector2(11, 2))
+
+	func after_each() -> void:
+		LaunchArgs.parse()
+
+	func _spawn(at: Vector2) -> Fighter:
+		var h: Fighter = squad.spawn_member(arena, at, &"swat")
+		h.pos = at
+		h.cooldown = 0
+		return h
+
+	func _step(tick: int) -> void:
+		arena.tick = tick
+		for h: Fighter in squad.assign(arena):
+			if h.alive() and squad.owns(h):
+				@warning_ignore("return_value_discarded")
+				squad.step(h, arena, rng)
+
+	func _roles(holds: Fighter, moves: Fighter) -> void:
+		var holder: SquadMind = squad.mind_for(holds)
+		var mover: SquadMind = squad.mind_for(moves)
+		assert_eq(holder.agent.vel, Vector2.ZERO)
+		assert_eq(holder.agent.run_k, 1.0)
+		assert_eq(holder.agent.gait.mode, FoeGait.Mode.FIGHT)
+		assert_true(holder.agent.gait.may_fire(arena.tick))
+		assert_true(holder.sig.may_fire(holder, arena.tick))
+		assert_eq(mover.motion, EnemyAgent.State.FLANK)
+		assert_eq(mover.agent.gait.mode, FoeGait.Mode.TRAVEL)
+		assert_false(mover.sig.may_fire(mover, arena.tick))
+		assert_gt(mover.agent.vel.length(), 0.0)
+		assert_eq(mover.agent.run_k, mover.agent.arch.sig.run_k)
+
+	func _assert_launch(holds: Fighter, moves: Fighter, start: int) -> void:
+		var origin: Vector2 = moves.pos
+		var cover_at: Vector2 = holds.pos
+		var holder: EnemyAgent = squad.mind_for(holds).agent
+		var mover: EnemyAgent = squad.mind_for(moves).agent
+		for tick: int in range(start, start + 40):
+			_step(tick)
+			assert_eq(holds.pos, cover_at)
+			if holder.shot_tick != tick:
+				assert_eq(mover.run_k, 1.0)
+				assert_eq(
+					moves.pos, origin, "runner waits through the holder's cooldown and windup"
+				)
+				continue
+			_roles(holds, moves)
+			assert_almost_eq(mover.vel.length(), mover.gait.speed_cap(mover.arch), 0.0001)
+			var top: float = mover.arch.speed_mps * mover.arch.sig.run_k
+			assert_almost_eq(moves.pos.distance_to(origin) / SimClock.TICK_DT, top, 0.001)
+			assert_ne(mover.shot_tick, tick)
+			return
+		fail_test("the holder never released its opening round")
+
+
+class TestPairFire:
+	extends PairArena
+
+	func test_holder_uses_the_pairs_only_token() -> void:
+		arena.tick = 1
+		@warning_ignore("return_value_discarded")
+		squad.assign(arena)
+		var holder: SquadMind = squad.mind_for(first)
+		var mover: SquadMind = squad.mind_for(second)
+		holder.agent.token = false
+		mover.agent.token = true
+		@warning_ignore("return_value_discarded")
+		squad.step(first, arena, rng)
+		assert_true(holder.agent.token)
+		assert_false(mover.agent.token)

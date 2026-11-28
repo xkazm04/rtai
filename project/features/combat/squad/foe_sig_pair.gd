@@ -11,7 +11,7 @@ var _drove: bool = false
 
 func velocity(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	var e: EnemyAgent = mind.agent
-	var other: EnemyAgent = _partner(e, pit)
+	var other: EnemyAgent = FoeSigPairGait.partner_for(e, pit)
 	if other == null:
 		return _release(mind)
 	var gait: FoeSigPairGait = e.gait as FoeSigPairGait
@@ -47,7 +47,11 @@ static func _run_to(
 	var via: Vector2 = e.goal
 	# Round Rivet on the flanking lane before cutting across to the firing spot.
 	var ahead: float = e.pos.x - pit.rivet_pos.x
-	if ahead * (e.goal.x - pit.rivet_pos.x) < 0.0 and absf(e.pos.y - e.goal.y) > ARRIVAL_M:
+	if (
+		e.arch.sig.flank_deg == 0.0
+		and ahead * (e.goal.x - pit.rivet_pos.x) < 0.0
+		and absf(e.pos.y - e.goal.y) > ARRIVAL_M
+	):
 		var corner: Vector2 = Vector2(pit.rivet_pos.x + signf(ahead) * e.arch.danger_m, e.goal.y)
 		if absf(ahead) > e.arch.danger_m and (map == null or map.clear_line(e.pos, corner)):
 			via = corner
@@ -77,38 +81,6 @@ func _release(mind: SquadMind) -> Vector2:
 		mind.motion = EnemyAgent.State.ENGAGE
 		_drove = false
 	return Vector2.INF
-
-
-## ArenaSquad.assign supplies live agents in ID order. Match unpaired members only.
-static func _partner(e: EnemyAgent, pit: EnemyPit) -> EnemyAgent:
-	var buddy: EnemyAgent = _linked(e, pit)
-	if buddy != null:
-		return buddy
-	var rank: int = 0
-	for member: EnemyAgent in pit.agents:
-		if member.arch.id != e.arch.id or not member.alive():
-			continue
-		if member != e and _linked(member, pit) == null:
-			# A nearby spare can cover a survivor. A distant orphan keeps its ordinary plan.
-			var orphan: bool = e.gait is FoeSigPairGait or member.gait is FoeSigPairGait
-			if not orphan or e.pos.distance_to(member.pos) <= e.arch.preferred_m:
-				var index: int = rank / 2
-				FoeSigPairGait.link(e, member, index)
-				return member
-		rank += 1
-	return null
-
-
-static func _linked(e: EnemyAgent, pit: EnemyPit) -> EnemyAgent:
-	var gait: FoeSigPairGait = e.gait as FoeSigPairGait
-	if gait != null:
-		for member: EnemyAgent in pit.agents:
-			if member.id == gait.partner_id and member.alive():
-				var other: FoeSigPairGait = member.gait as FoeSigPairGait
-				if other != null and other.partner_id == e.id:
-					return member
-		gait.clear_run()
-	return null
 
 
 static func _decide(
@@ -168,6 +140,8 @@ static func _finished_leg(mover: EnemyAgent, pair: FoeSigPairGait, pit: EnemyPit
 static func _flank(
 	holder: EnemyAgent, mover: EnemyAgent, pit: EnemyPit, map: GuardRouteMap
 ) -> Vector2:
+	if holder.arch.sig.flank_deg > 0.0:
+		return _angular_flank(holder, mover, pit, map)
 	var at: Vector2 = pit.rivet_pos
 	var behind: Vector2 = at - holder.pos
 	var along: float = signf(behind.x)
@@ -189,6 +163,34 @@ static func _flank(
 		if map == null or (map.clear_line(mover.pos, goal) and map.clear_line(goal, at)):
 			return goal
 	return fallback
+
+
+static func _angular_flank(
+	holder: EnemyAgent, mover: EnemyAgent, pit: EnemyPit, map: GuardRouteMap
+) -> Vector2:
+	var at: Vector2 = pit.rivet_pos
+	var ray: Vector2 = at.direction_to(mover.pos)
+	var cover: Vector2 = at.direction_to(holder.pos)
+	var side: float = signf(cover.cross(ray))
+	if side == 0.0:
+		var gait: FoeSigPairGait = mover.gait as FoeSigPairGait
+		side = 1.0 if gait.pair_index % 2 == 0 else -1.0
+	var angle: float = deg_to_rad(mover.arch.sig.flank_deg)
+	var ring: float = mover.arch.preferred_m
+	var near: float = mover.arch.danger_m + ARRIVAL_M
+	var bounds: Rect2 = pit.bounds.grow(-mover.radius())
+	for radius: float in [ring, (ring + near) * 0.5, near]:
+		for turn: float in [side, -side]:
+			var arm: Vector2 = ray.rotated(turn * angle)
+			var separation_rad: float = absf(cover.angle_to(arm))
+			if separation_rad < angle and not is_equal_approx(separation_rad, angle):
+				continue
+			var goal: Vector2 = at + arm * radius
+			if not bounds.has_point(goal):
+				continue
+			if map == null or (map.clear_line(mover.pos, goal) and map.clear_line(goal, at)):
+				return goal
+	return Vector2.INF
 
 
 static func _can_cover(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> bool:

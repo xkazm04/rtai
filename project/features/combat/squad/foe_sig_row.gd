@@ -3,6 +3,7 @@ extends RefCounted
 
 var kind: StringName
 var swap_ticks: int
+var flank_deg: float = 0.0
 var run_k: float = 1.0
 var wall_gap_m: float
 var plate_front_mult: float = -1.0  # A missing override inherits the archetype's shield.
@@ -33,6 +34,8 @@ static func from_row(t: DataTable, row: Dictionary) -> FoeSigRow:
 			sig.plate_front_mult = t.num(row, "plate_front_mult")
 	if sig.kind == &"pair":
 		sig.swap_ticks = CombatTuning.ticks(t.num(row, "swap_s"))
+		if row.has("flank_deg"):
+			sig.flank_deg = t.num(row, "flank_deg")
 		if row.has("run_k"):
 			sig.run_k = t.num(row, "run_k")
 	if sig.kind == &"peek":
