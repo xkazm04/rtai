@@ -1,0 +1,326 @@
+{
+  "schema": "gtai.foes-play-takes/1",
+  "args": {
+    "seed": 3,
+    "wave": 4,
+    "seconds": 30,
+    "profile": "average",
+    "ppm": 32,
+    "lead": 1,
+    "out": "C:/Users/kazda/kiro/gtai-masters/n33/foes",
+    "name": "final_rocket_wave4",
+    "follow": "",
+    "stalk": false,
+    "dodge": false,
+    "left": {
+      "kind": "rev",
+      "value": "e4927ff3c"
+    },
+    "right": {
+      "kind": "rev",
+      "value": "fcc29e720"
+    }
+  },
+  "sides": [
+    {
+      "key": "left",
+      "rev": "e4927ff3cdab12744925e073416e83847d61bc0f",
+      "flags": [],
+      "label": "e4927ff3c",
+      "scout_spawn_tick": 2891,
+      "take": {
+        "first_tick": 2831,
+        "frames": 1800,
+        "mode": "take",
+        "per_s": [
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 12,
+            "fired": 0
+          },
+          {
+            "alive": 12,
+            "fired": 1
+          },
+          {
+            "alive": 11,
+            "fired": 2
+          },
+          {
+            "alive": 11,
+            "fired": 0
+          },
+          {
+            "alive": 10,
+            "fired": 2
+          },
+          {
+            "alive": 9,
+            "fired": 3
+          },
+          {
+            "alive": 7,
+            "fired": 3
+          },
+          {
+            "alive": 6,
+            "fired": 0
+          },
+          {
+            "alive": 6,
+            "fired": 0
+          },
+          {
+            "alive": 3,
+            "fired": 0
+          },
+          {
+            "alive": 3,
+            "fired": 0
+          },
+          {
+            "alive": 3,
+            "fired": 0
+          },
+          {
+            "alive": 1,
+            "fired": 0
+          },
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 4,
+            "fired": 0
+          },
+          {
+            "alive": 4,
+            "fired": 0
+          },
+          {
+            "alive": 4,
+            "fired": 2
+          },
+          {
+            "alive": 3,
+            "fired": 0
+          },
+          {
+            "alive": 3,
+            "fired": 3
+          },
+          {
+            "alive": 2,
+            "fired": 0
+          },
+          {
+            "alive": 2,
+            "fired": 0
+          },
+          {
+            "alive": 2,
+            "fired": 1
+          },
+          {
+            "alive": 2,
+            "fired": 1
+          },
+          {
+            "alive": 2,
+            "fired": 0
+          },
+          {
+            "alive": 2,
+            "fired": 1
+          },
+          {
+            "alive": 2,
+            "fired": 1
+          }
+        ],
+        "seed": 3,
+        "spawn_tick": 2891,
+        "wave": 4,
+        "wave_reached": 5
+      }
+    },
+    {
+      "key": "right",
+      "rev": "fcc29e7208871bd47f3cfee480cd2cf26dd0b326",
+      "flags": [],
+      "label": "fcc29e720",
+      "scout_spawn_tick": 2654,
+      "take": {
+        "first_tick": 2594,
+        "frames": 1800,
+        "mode": "take",
+        "per_s": [
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 12,
+            "fired": 0
+          },
+          {
+            "alive": 12,
+            "fired": 1
+          },
+          {
+            "alive": 12,
+            "fired": 2
+          },
+          {
+            "alive": 11,
+            "fired": 0
+          },
+          {
+            "alive": 10,
+            "fired": 3
+          },
+          {
+            "alive": 8,
+            "fired": 2
+          },
+          {
+            "alive": 7,
+            "fired": 0
+          },
+          {
+            "alive": 5,
+            "fired": 2
+          },
+          {
+            "alive": 5,
+            "fired": 0
+          },
+          {
+            "alive": 4,
+            "fired": 1
+          },
+          {
+            "alive": 4,
+            "fired": 1
+          },
+          {
+            "alive": 3,
+            "fired": 1
+          },
+          {
+            "alive": 3,
+            "fired": 1
+          },
+          {
+            "alive": 3,
+            "fired": 0
+          },
+          {
+            "alive": 3,
+            "fired": 1
+          },
+          {
+            "alive": 2,
+            "fired": 1
+          },
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 0,
+            "fired": 0
+          },
+          {
+            "alive": 4,
+            "fired": 0
+          },
+          {
+            "alive": 4,
+            "fired": 0
+          },
+          {
+            "alive": 2,
+            "fired": 0
+          },
+          {
+            "alive": 2,
+            "fired": 0
+          },
+          {
+            "alive": 2,
+            "fired": 2
+          },
+          {
+            "alive": 2,
+            "fired": 0
+          },
+          {
+            "alive": 2,
+            "fired": 1
+          },
+          {
+            "alive": 2,
+            "fired": 1
+          },
+          {
+            "alive": 2,
+            "fired": 1
+          },
+          {
+            "alive": 2,
+            "fired": 0
+          }
+        ],
+        "seed": 3,
+        "spawn_tick": 2654,
+        "wave": 4,
+        "wave_reached": 5
+      }
+    }
+  ],
+  "ticks": "wave 4 starts at tick 2891 (e4927ff3c) and 2654 (fcc29e720), -237 ticks apart",
+  "probes": {
+    "final_rocket_wave4_left.mp4": {
+      "width": 1920,
+      "height": 1080,
+      "avg_frame_rate": "60/1",
+      "duration": "30.000000",
+      "nb_frames": "1800"
+    },
+    "final_rocket_wave4_right.mp4": {
+      "width": 1920,
+      "height": 1080,
+      "avg_frame_rate": "60/1",
+      "duration": "30.000000",
+      "nb_frames": "1800"
+    },
+    "final_rocket_wave4_side.mp4": {
+      "width": 1920,
+      "height": 1080,
+      "avg_frame_rate": "60/1",
+      "duration": "30.000000",
+      "nb_frames": "1800"
+    }
+  }
+}

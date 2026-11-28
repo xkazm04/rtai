@@ -26,4 +26,23 @@ TickInput, CombatArena, Fighter, ArenaSquad, SquadMind, EnemyAgent).
 
 ## Rocket take
 
-See the section below if it was made.
+- Seed 3, wave 4, average bot, 30 s, 32 px/m. Wave 4 starts at tick 2891 (base) and 2654 (fcc29e720); the 237 ticks differ
+  because the two builds play waves 1-3 differently. Wave 4 (same table): contractor 1, patrol_cop 2, riot_cop 3,
+  rocket_trooper 5, swat 1.
+- ffprobe: `final_rocket_wave4_side.mp4` 1920x1080 60/1 30.000000 s 1800 frames.
+- Mean foes alive / fired per second (`evidence/n31/foes/takes/final_rocket_wave4.json`): base 4.20 / 0.67, fcc29e720 4.27 / 0.70.
+- Frames read: 8 across the side video, one per 3.75 s (`take_frames_rocket.jpg`).
+  - Base: the foes (riot cops with shields, rocket troopers with tubes, SWAT) crowd in from the right of the road; one
+    rocket lands as a smoke burst near the kerb and a rocket flies past Rivet at the third frame; Rivet kills most of
+    them, the wave is cleared, the upgrade picker shows, then wave 5 begins with a lone cop and a rocket that bursts
+    into a large explosion beside a foe at the end.
+  - fcc29e720: the same crowd, the rocket troopers standing in a line on the right and one rocket in flight toward
+    Rivet at the second frame; many bodies on the road after the fight, the upgrade picker appears later than at base,
+    and a danger ring marks a rocket trooper on the last frame. I did not see a rocket land on Rivet in either side.
+- A player feels: nearly the same wave (4.27 vs 4.20 foes alive, 0.70 vs 0.67 fired per second); the k=0.65 rocket change
+  is a damage number, not something these frames show.
+
+## Not done
+
+- No 64 px/m shield still (the 32 px/m `take_frames_shield.jpg` is what exists). The shield robot was not visible in the
+  wave 9 frames I read, so the shield-in-front-of-a-shooter question is open.
