@@ -1,6 +1,5 @@
 extends GutTest
-## n12 C1: a struck figure's card wears the heavier ink line for its class's flash window, eased
-## back, and gets its own material back after; nothing at rest carries it.
+## The contact tick presses the line. The flash keeps its own window and restores the card.
 
 var _rig: CutRig
 var _card: Sprite2D
@@ -32,11 +31,19 @@ func test_every_class_has_a_line_and_a_window() -> void:
 	assert_gt(InkHit.row_of(&"blast").x, InkHit.row_of(&"light").x, "a blast presses harder")
 
 
-func test_the_line_is_full_on_the_hit_tick_and_gone_by_the_window_end() -> void:
-	assert_eq(InkHit.level_at(4, 0, 6), 4)
-	assert_lt(InkHit.level_at(4, 3, 6), 4, "it eases back")
-	assert_eq(InkHit.level_at(4, 6, 6), 0)
-	assert_eq(InkHit.level_at(4, -1, 6), 0, "nothing before the hit")
+func test_the_ring_is_drawn_on_plus_zero_only() -> void:
+	InkHit.hit(_rig, &"light", 10)
+	InkHit.step(9)
+	assert_null(_card.material)
+	_rig.set("_tint", true)
+	InkHit.hit(_rig, &"light", 10)
+	for age: int in [0, 0, 1, 2, 3]:
+		InkHit.step(10 + age)
+		var m: ShaderMaterial = _card.material as ShaderMaterial
+		assert_eq(_param(m, "hit_edge"), 1.0 if age == 0 else 0.0)
+		assert_eq(_param(m, "flash"), InkHit.FLASH_LIFT, "flash lasts through +3")
+	InkHit.step(14)
+	assert_null(_card.material)
 
 
 func test_the_struck_card_wears_the_line_then_gets_its_own_back() -> void:
@@ -174,7 +181,7 @@ func test_the_flash_lifts_the_real_drawing_and_never_draws_a_line() -> void:
 	assert_ne(InkHit.material(2, Vector2i(5, 8), true), InkHit.material(2, Vector2i(5, 8)))
 
 
-func test_a_tinted_struck_card_wears_the_lit_line_then_the_plain_one() -> void:
+func test_tint_and_line_can_end_independently() -> void:
 	InkHit.hit(_rig, &"heavy", 10)
 	_rig.set("_tint", true)
 	InkHit.step(10)
@@ -184,7 +191,8 @@ func test_a_tinted_struck_card_wears_the_lit_line_then_the_plain_one() -> void:
 	_rig.set("_tint", false)
 	InkHit.step(11)
 	m = _card.material as ShaderMaterial
-	assert_eq(_param(m, "flash"), 0.0, "the line alone once the tint is off")
+	assert_eq(_param(m, "flash"), 0.0, "the tint ended")
+	assert_eq(_param(m, "hit_edge"), 0.0, "the opening tick ended")
 
 
 func _param(m: ShaderMaterial, key: String) -> float:

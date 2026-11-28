@@ -1,7 +1,7 @@
 extends "res://dev/fight_n33/matrix/react_matrix.gd"
 ## Measure the real flash against the same crop with the victim hidden.
 
-const KNOWN_FLAGS: PackedStringArray = ["--weapon", "--kinds", "--out", "--ppm", "--tint", "--feel"]
+const KNOWN: PackedStringArray = ["--weapon", "--kinds", "--out", "--ppm", "--tint", "--feel"]
 @export var take_scene: PackedScene
 var _tint: String
 var _shown: Array[Image] = []
@@ -14,7 +14,7 @@ func _ready() -> void:
 		_fail("bad --tint")
 		return
 	FlashStats.dress_tint(_tint)
-	_setup(args, KNOWN_FLAGS, "pistol", 32)
+	_setup(args, KNOWN, "pistol", 32)
 
 
 func _new_take(second: bool) -> MatrixTake:

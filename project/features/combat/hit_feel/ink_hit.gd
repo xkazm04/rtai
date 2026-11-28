@@ -1,15 +1,8 @@
 class_name InkHit
 extends RefCounted
-## n12 C1 (ink line weight on impact): a struck figure's ink line is pressed harder for its hit
-## class's `flash_ticks`: `ink_edge_px` (hit_feel.json classes, screen px) on the hit tick, easing
-## back to the plain line by the window's end, with a hand wobble (ink_line.gdshader). Under a card
-## view the figure is its drawn card, so the card carries the line material while it lasts and gets
-## its own material back after (one shared material per STEP_PX level: batching kept). ReactLink
-## calls hit() on each landed hit and step() once a frame with the arena tick. Render only.
-## 0 in a row, or `--feel=off`, draws the line as before; nothing at rest carries the material.
-## n33 03i: the press is screen px at 64 px/m and scales with the view (PartMaterials.view_px), so
-## a 46 px figure at 32 px/m gets half the line, not the same; while the rig is tinted the line's
-## material also lifts the card's own drawing toward cream (the hit flash, `flash_material()`).
+## ReactLink starts a pulse on each landed hit. At 48 px/m and above the hit tick presses the
+## card's outline by its class's ink_edge_px, scaled to the view. The card keeps its lifted
+## drawing while tinted, or throughout flash_ticks at smaller views. Render only.
 
 const SHADER: String = "res://features/combat/hit_feel/ink_line.gdshader"
 const STEP_PX: float = 0.5
@@ -44,26 +37,19 @@ static func hit(rig: CutRig, hit_class: StringName, tick: int) -> void:
 	_live[rig.get_instance_id()] = p
 
 
-## Once a frame: each pulsing card at its level for `tick`; a finished pulse gives the card back.
+## Dress the contact tick and the remaining flash ticks, then restore the card's material.
 static func step(tick: int) -> void:
 	for id: int in _live.keys():
 		var p: Pulse = _live[id]
 		var rig: CutRig = p.rig if is_instance_valid(p.rig) else null
-		var lvl: int = level_at(p.level, tick - p.start, p.ticks) if rig != null else 0
+		var age: int = tick - p.start
+		var active: bool = rig != null and age >= 0 and age < p.ticks
 		if rig != null:
-			_dress(rig.head_card, lvl, rig.is_tinted() or p.lift, 0 if p.lift else lvl)
-		if lvl <= 0:
+			var edge: int = p.level if age == 0 and not p.lift else 0
+			_dress(rig.head_card, active, rig.is_tinted() or p.lift, edge)
+		if not active:
 			@warning_ignore("return_value_discarded")
 			_live.erase(id)
-
-
-## The level `age` ticks into a pulse of `ticks` that starts at `level`: full on the hit tick,
-## eased back (quadratic) to 0 by the end.
-static func level_at(level: int, age: int, ticks: int) -> int:
-	if age < 0 or age >= ticks:
-		return 0
-	var k: float = 1.0 - float(age) / float(ticks)
-	return clampi(ceili(float(level) * k * k), 0, MAX_LEVEL)
 
 
 ## (level, ticks) of a class (0, 0 when none or the feel is off).
@@ -103,12 +89,10 @@ static func live() -> int:
 	return _live.size()
 
 
-## While `lvl` > 0 the card wears ring level `edge`'s material, lit or not (keeping what it had);
-## at 0 it gets its own back.
-static func _dress(card: Sprite2D, lvl: int, lit: bool, edge: int) -> void:
+static func _dress(card: Sprite2D, active: bool, lit: bool, edge: int) -> void:
 	if card == null:
 		return
-	if lvl > 0:
+	if active:
 		if not card.has_meta(META):
 			card.set_meta(META, card.material)
 		var m: ShaderMaterial = material(edge, Vector2i(card.hframes, card.vframes), lit)

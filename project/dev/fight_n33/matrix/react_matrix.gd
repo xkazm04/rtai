@@ -1,7 +1,7 @@
 extends Node
 ## Each pair of strips uses fresh streets so effects and simulation state cannot cross takes.
 
-const KNOWN: PackedStringArray = ["--weapon", "--kinds", "--out", "--ppm"]
+const KNOWN_FLAGS: PackedStringArray = ["--weapon", "--kinds", "--out", "--ppm"]
 const NEEDS_WINDOW: bool = true
 var _weapon: StringName
 var _kinds: PackedStringArray
@@ -13,7 +13,7 @@ var _rows: Array[Dictionary] = []
 
 
 func _ready() -> void:
-	_setup(ArenaArgs.parse(), KNOWN, "", 64)
+	_setup(ArenaArgs.parse(), KNOWN_FLAGS, "", 64)
 
 
 func _setup(args: ArenaArgs, flags: PackedStringArray, default_weapon: String, ppm: int) -> void:
