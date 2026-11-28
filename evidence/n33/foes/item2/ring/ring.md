@@ -19,3 +19,12 @@ One sentence: at 32 px/m the ring's mean colour was nearly a tie between vermili
 
 Line for docs/decisions.md (not appended, another builder owns the file):
 `- [2026-11-28] DECISION foes n33 stomp ring: ink under-stroke 7.0 -> 5.0 so the war machine's stomp ring reads vermilion (danger) at 32 px/m, not blood red; numbers in evidence/n33/foes/item2/ring/ring.md.`
+
+## Mutate (b38)
+
+`mutate.mjs --file=project/features/combat/squad/foe_walker_view.gd --lines=66-75 --max=10 --tests=test_foe_walker`:
+**killed 0 / (0 + 10 survived) = 0%**. `danger_ring` (the two `draw_arc` calls, lines 73-74) and the leg draws are canvas draw
+calls inside `_draw`; no unit test observes them (GDScript cannot intercept `draw_arc`), so no cheap pin exists. A pin needs a
+rendered-pixel check (a viewport render of `danger_ring` sampling the ink and vermilion rings), a showcase-tier test, not a
+unit test. Survivors: delete of the ink arc (73), segment count 96->97, start angle 0->1, antialias flag (74), plus leg
+lines 66-67.

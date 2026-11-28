@@ -101,3 +101,15 @@ Only p70 columns 1 and 3 changed. SW and NW use those same columns flipped horiz
 Godot imported the sheet and parsed the changed scripts. The quick gate and all 19 lint checks passed. The changed unit run finished with 4,755 passes and two skips. The driving-radio test passed on its isolated retry. The focused patrol suite passed all 17 tests. The city replay matched all 20 checkpoints over 1,200 ticks. The 3,600-tick replay retained its pinned final digest, `cbeb734ff9b97c41645f735114692ea3b9e7cc6578750f32d8d9f31d69844e85`.
 
 The focused patrol suite killed 15 of 19 valid mutants on the changed pose lines (78.9%). The four survivors changed the stance index subtraction at line 122, a boolean in the diagonal guard at line 192, the tilt subtraction at line 195 and the limit multiplication at line 196. One additional mutant was invalid, and none timed out.
+
+## Mutate (b38, after the pins)
+
+Commit `2734a6498` adds four tests to `project/tests/unit/test_street_patrol_step.gd`: the diagonal sole on the stance mean for
+all 8 rows (kills the line 122 index subtraction and the line 124 mean), the cap shear only on stepping, gliding diagonals
+(`glide_no_step=false` for the `glides` half, columns 0/2/4 and p55 for the rest: line 192), the cap tilt sign and size
+(tilt equals offset / (ink.w - ink.y), line 195), and the tilt limit scaling with |texel| for both flips (line 196).
+Mutate over lines 116-124,186-198 (20 sampled of 43): **killed 17 / (17 + 2 survived) = 89.5%**, 1 invalid.
+Killed: 122 (`*`->`/`, both `-`->`+`), 192 (`and`->`or`, `3`->`4`), 195 (`-`->`+`). The sampler did not draw the 196 `*`->`/`
+mutant this run; the limit test fails on it by hand-reasoning only (negative texel.x makes the clamp bounds cross). New survivors, not
+among the four: line 186 (`placed.origin -= roll * ink.y` -> `+=`) and line 189 (`ppm * LANDING_EASE` -> `/`), both in the
+roll/landing-ease path that `settle` tests here never drive with a non-zero roll or a continuous step; left for a later brief.
