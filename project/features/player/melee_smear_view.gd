@@ -196,26 +196,16 @@ func _crescent(a0: float, a1: float, a: float) -> void:
 
 ## Continuous taper along the outer arc. The ink sits inside the band's silhouette.
 func _plasma_fan(fan_a: PackedFloat32Array) -> void:
-	var span: float = maxf(absf(fan_a[-1] - fan_a[0]), 0.0001)
-	for i: int in range(1, fan_a.size()):
-		var n: int = _steps(fan_a[i - 1], fan_a[i])
-		for j: int in n:
-			var a0: float = lerpf(fan_a[i - 1], fan_a[i], float(j) / n)
-			var a1: float = lerpf(fan_a[i - 1], fan_a[i], float(j + 1) / n)
-			var age: float = absf(fan_a[-1] - (a0 + a1) * 0.5) / span
-			var strength: float = lerpf(1.0, PLASMA_TAIL_A, age) * fade()
-			var band: PackedVector2Array = _plasma_band(a0, a1, age)
-			draw_colored_polygon(band, Color(PLASMA_AMBER, PLASMA_AMBER.a * strength))
-			draw_line(band[0], band[1], Color(Ink.INK, BOLD_RIM_A * strength), EDGE_PX, true)
+	for op: Dictionary in plasma_ops(fan_a):
+		var band: PackedVector2Array = op["band"]
+		var fill: Color = op["fill"]
+		var rim: Color = op["rim"]
+		draw_colored_polygon(band, fill)
+		draw_line(band[0], band[1], rim, EDGE_PX, true)
 
 
-## The outer radius clears the actor. Thickness is a share of the drawn blade length.
-func _plasma_band(a0: float, a1: float, age: float) -> PackedVector2Array:
-	var r: float = _len * 1.35
-	var inner: float = r - _len * (1.0 - lerpf(PLASMA_IN.x, PLASMA_IN.y, age))
-	var start: Vector2 = Vector2.from_angle(a0)
-	var end: Vector2 = Vector2.from_angle(a1)
-	return PackedVector2Array([start * r, end * r, end * inner, start * inner])
+func plasma_ops(fan_a: PackedFloat32Array) -> Array[Dictionary]:
+	return PlasmaCrescent.ops(fan_a, _grip, _len, fade(), _n7 == 1)
 
 
 ## A near-zero-width band fails to triangulate (an engine error a frame): skipped, it draws nothing.
