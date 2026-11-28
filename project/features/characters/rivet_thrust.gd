@@ -35,8 +35,6 @@ const CAM: int = 1
 const LEFT: int = 2
 ## The cut drawn this many ticks past the clip's wind-up (the view's clip leads the sim's tick_in).
 const CUT_LAG_TICKS: int = 1
-## The recovery's steps after the cut; a left strip halves it (its facing turns the left strike).
-const STEPS: Array[int] = [Stage.RECOVER, Stage.REWIND, Stage.GUARD]
 ## The camera cell's boots above the cell bottom (strip px): its blade reaches down the cell
 ## toward the viewer, below the boots (read at 2x/4x with a 10 px ruler: the planted boot's bottom
 ## at row 176 of 256 at p70, 124 of 141 at p55; it454's 250/134 were the blade's tip).
@@ -93,9 +91,7 @@ static func stage(rig: CutRig, weapon: StringName) -> int:
 		return Stage.CUT
 	if not recover:
 		return Stage.NONE
-	var n: int = STEPS.size() - RivetFrames.LEFT[RivetFrames.oct_of(rig)]
-	var span: float = maxf(ph.z + rig.clips.strike_hold, dt)
-	return STEPS[clampi(int(floorf((t - end) / span * n)), 0, n - 1)]
+	return Stage.GUARD if RivetWindup.past_follow(rig) else Stage.RECOVER  # n33 04h
 
 
 ## True when `card` shows the weapon's equipped strip in a lunge's GUARD stage (drawn octants).

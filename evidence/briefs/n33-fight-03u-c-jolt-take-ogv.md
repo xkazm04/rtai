@@ -1,7 +1,12 @@
 # n33 fight 03u-c: the robot jolt take (through an .ogv movie) and the blow class from the weapon (item 3)
 
-You are a builder in the RTAI game repo (Godot 4.7, `gtai`). Worktree `C:/Users/kazda/kiro/gtai-wt/n33f-02c`, branch
-`n33-fight-03u` (checked out, head `20ecea832`; do NOT switch). Read `AGENTS.md`.
+You are a builder in the RTAI game repo (Godot 4.7, `gtai`). Worktree: YOUR cwd `C:/Users/kazda/kiro/gtai-wt/n23-street`
+(the lane tree; do not touch any other worktree). It is on branch `n33-fight-03x` (03x-a's work, which the director folds
+into `n33-fight`): STAY on it. **Step 0 (by +10): `git merge --no-ff n33-fight-03u`** (03u-a/b: `MachineJolt`, the
+class fix, the take tool; everything behind `--machine-jolt`, off). Conflicts: `tools/debt/baseline.json` -> `node
+tools/debt/merge_baseline.mjs`, commit, then `node tools/debt/debt.mjs --update`; any other conflict: keep both sides'
+intent, say how. Then `"$GODOT_BIN" --headless --path project --import` once, `node tools/tests/run_unit.mjs --changed`
+green, commit the merge. Read `evidence/n33-fight/03-matrix/03u-b.md` from the merged tree. Read `AGENTS.md`.
 **Unattended: never ask, decide and go on.** Hard stop 50 minutes from your start; commit each part as its checks pass
 (pathspec only: `git add <paths>` then `git commit -m "..." -- <paths>`; the hook takes up to 12 min, wait; never END
 with a commit in the hook; never amend/rebase/stash/reset/`add -A`/`commit -a`; never skip the hook; when the hook fails
@@ -46,7 +51,7 @@ Write `evidence/n33-fight/03-matrix/03u-c.md` (the movie format result, the take
 the class path). COMMIT the evidence.
 
 ## Owned files (allowlist)
-`tools/fight_n33/gauntlet_take.mjs` + `.test.mjs`, `project/features/combat/react/machine_jolt.gd`,
+The merge itself, `tools/debt/baseline.json` (tool only), `tools/fight_n33/gauntlet_take.mjs` + `.test.mjs`, `project/features/combat/react/machine_jolt.gd`,
 `project/features/characters/cast_far_card.gd` (the class read only), `project/tests/unit/test_machine_jolt.gd`,
 `evidence/n33-fight/03-matrix/03u-c*`, `build/n33/03u-c/**`, `C:/Users/kazda/kiro/gtai-masters/n33/fight/03-reaction/**`.
 Forbidden: `combat_arena.gd` (patch file only), `features/combat/ai/**`, `squad/**`, every `foe_*_card_view.gd`,

@@ -26,7 +26,6 @@ var primed: bool = false
 var snap: int = -1
 var _age: int = 0
 var _shooting: bool = true
-var _anchor: Vector2
 var _oil: int = 0
 var _blood: int = 0
 var _cast: ArenaRigs = ArenaRigs.new()
@@ -84,7 +83,6 @@ func _place() -> void:
 	victim.facing = Vector2.RIGHT if flank else Vector2.LEFT
 	victim.max_hp = maxf(victim.max_hp, 8.0)
 	victim.hp = 0.001 if lethal else victim.max_hp
-	_anchor = at
 	if lethal and weapon == &"electro_baton" and kind in [&"shield_robot", &"sentry_turret"]:
 		primed = pilot.prime(session, victim)
 		if not primed:
@@ -95,7 +93,7 @@ func _place() -> void:
 func _add_view() -> void:
 	view = GauntletView.new(session.street)
 	view.px_per_m = ppm
-	view.focus = _anchor
+	view.focus = facts.contact_ground
 	view.bind(session.stage, CollectCallWorld.new(session.stage), null)
 	add_child(view)
 	view.hud_view.visible = false
@@ -124,9 +122,7 @@ func advance() -> void:
 	var event: int = facts.death if lethal else facts.contact
 	if event >= 0:
 		var elapsed: int = session.stage.tick - event
-		if elapsed == 0:
-			_anchor = victim.pos
-		view.focus = facts.crop_focus(_anchor)
+		view.focus = facts.crop_focus()
 		if elapsed in frames:
 			snap = frames.find(elapsed)
 	elif _age > MAX_CONTACT:

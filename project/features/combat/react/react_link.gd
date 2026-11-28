@@ -35,8 +35,7 @@ var wounds: int = 0
 var blocks: int = 0
 var deaths: int = 0
 var signatures: int = 0
-## combat-notes: the scorch marks of the non-lethal weapon_wound hits, by fighter id
-## (PlasmaScorchView draws and keeps them).
+## Scorch marks of non-lethal weapon_wound hits, by fighter id (PlasmaScorchView).
 var scorched: Dictionary[int, Array] = {}
 ## n7-melee: the non-lethal melee wound, once per strike (CombatArena.wounded).
 var melee_wound: MeleeWound = MeleeWound.new()
@@ -122,6 +121,7 @@ func apply(rigs: CharacterRigs) -> void:
 		elif _held.get(id, &"") != &"knockdown":
 			_ghost_blow = pipe.table.ghost_wound(weapon) != &""
 			_wound(rig, id, hit_class, dir, cover)
+			GunKnock.apply(r, pipe.table.weapon_k(weapon))
 			r.blow = StreetHitClass.blow_of(hit_class, weapon, r.kind)  # n17: the drawn class
 			_ghost_blow = false
 			_heavy(rig, id, dir, weapon)

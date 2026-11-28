@@ -16,6 +16,11 @@ var length: float = 0.3
 var travel: float = 0.0
 ## The hit snap (part px): thrown this far along `dir` on the hit frame, eased back (ReactPose).
 var snap_px: float = 0.0
+## Light-gun flinches hand their drawn displacement to the moving rig along the original shot.
+var hit_position: Vector2
+var shot_dir: Vector2
+var hold_s: float = 0.0
+var lean_k: float = 1.0
 ## The hit direction in rig space (+x = the way the body faced when hit), unit length.
 var dir: Vector2 = Vector2.LEFT
 var side: float = 1.0
@@ -66,8 +71,13 @@ func play(rig: CutRig, p_kind: StringName, world_dir: Vector2, table: ReactTable
 	length = maxf(table.length(p_kind), 0.05)
 	travel = table.travel(p_kind) * PX_M
 	snap_px = table.snap(p_kind) * PX_M
-	var d: Vector2 = world_dir.normalized().rotated(-rig.facing)
-	dir = d if d != Vector2.ZERO else Vector2.LEFT
+	hit_position = rig.position
+	shot_dir = (
+		world_dir.normalized() if world_dir != Vector2.ZERO else Vector2.LEFT.rotated(rig.facing)
+	)
+	dir = shot_dir.rotated(-rig.facing)
+	hold_s = 0.0
+	lean_k = 1.0
 	side = 1.0 if dir.y >= 0.0 else -1.0
 
 
@@ -125,6 +135,7 @@ func post(rig: CutRig) -> void:
 	var bracing: bool = kind == &"shield" and StreetWalkerCards.hides_parts(rig)
 	var keep_pose: bool = (
 		bracing
+		or (kind == &"flinch" and hold_s > 0.0 and StreetWalkerCards.hides_parts(rig))
 		or (
 			kind in [&"flinch", &"stagger"]
 			and card != null
@@ -134,6 +145,8 @@ func post(rig: CutRig) -> void:
 	var placed: Transform2D = card.global_transform if keep_pose else Transform2D.IDENTITY
 	if bracing:
 		placed = StreetWalkerHit.shield_pose(rig, placed.get_scale())
+	elif kind == &"flinch" and hold_s > 0.0 and card != null:
+		placed = GunKnock.place_card(rig, placed)
 	var b: Transform2D = Transform2D(rot, scl, 0.0, off)
 	rig.body.transform = b * rig.body.transform
 	var h: Transform2D = (

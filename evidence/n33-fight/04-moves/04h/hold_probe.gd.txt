@@ -1,0 +1,65 @@
+extends Node
+## n33 fight 04h: ticks the drawn blade stays out of guard after the last cut, per weapon and facing
+## (0 / 90 / 180), with the follow gate off (the before) and on (the after). Writes JSON to --out.
+
+const KNOWN_FLAGS: PackedStringArray = ["--out"]
+const SWINGS: Dictionary[StringName, Vector3] = {
+	&"katana": Vector3(7, 4, 16),
+	&"electro_baton": Vector3(4, 3, 14),
+	&"plasma_sword": Vector3(8, 6, 19),
+	&"chainsaw": Vector3(12, 4, 18),
+}
+const OCTS: Array[int] = [0, 2, 4]
+
+
+func _ready() -> void:
+	ViewMode.select("tilt70")
+	var rows: Array[Dictionary] = []
+	for weapon: StringName in SWINGS:
+		for o: int in OCTS:
+			var row: Dictionary = {"weapon": weapon, "facing": o * 45}
+			RivetWindup.follow = false
+			row["before"] = _hold(weapon, o)
+			RivetWindup.follow = true
+			row["after"] = _hold(weapon, o)
+			rows.append(row)
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var path: String = ""
+	for a: String in args:
+		if a.begins_with("--out="):
+			path = a.substr(6)
+	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if f != null:
+		@warning_ignore("return_value_discarded")
+		f.store_string(JSON.stringify(rows, "\t") + "\n")
+	print(JSON.stringify(rows))
+	get_tree().quit()
+
+
+func _hold(weapon: StringName, o: int) -> int:
+	var ph: Vector3 = SWINGS[weapon]
+	var dt: float = SimClock.TICK_DT
+	var rig: CutRig = CutRig.new()
+	rig.face_to = o * PI * 0.25
+	rig.gun_out = true
+	rig.set_meta(RivetFrames.WEAPON, String(weapon))
+	rig.clips.strike_ph = ph * dt
+	rig.clips.strike_hold = RivetWindup.hold_s(rig)
+	var last: int = RivetWindup.last_cut_tick(rig)
+	var end: int = int(ph.x + ph.y + ph.z + rig.clips.strike_hold / dt + 0.5)
+	var eq: String = RivetStrips.DIR + "p70/rivet_eq_" + String(weapon)
+	var path: String = eq + ("_left.png" if o == 4 else ".png")
+	var out: int = 0
+	for clip: int in range(last + 1, end + 1):
+		rig.clips.strike_t = clip * dt
+		var p: String = RivetThrust.path_or(rig, "p70", weapon, path)
+		p = RivetWindup.path_or(rig, "p70", weapon, p)
+		var drawn: bool = RivetStrips.draws_fire(rig, weapon, o, RivetStrips.fire_latched(rig))
+		if p != path or (drawn and RivetSwipe.blade_drawn(o) and not _thrust_guard(rig, weapon)):
+			out += 1
+	rig.free()
+	return out
+
+
+func _thrust_guard(rig: CutRig, weapon: StringName) -> bool:
+	return RivetThrust.stage(rig, weapon) == RivetThrust.Stage.GUARD

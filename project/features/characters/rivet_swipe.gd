@@ -97,7 +97,8 @@ static func plasma_held(rig: CutRig, weapon: StringName) -> bool:
 	if not enabled or not MeleeHit.plasma_wide or weapon != PLASMA:
 		return false
 	var t: float = rig.clips.strike_t  # the cut's first tick, its float noise under half a tick
-	return t >= 0.0 and t >= MeleeSwing.cut_start(rig.clips.strike_ph) - SimClock.TICK_DT * 0.5
+	var from: float = MeleeSwing.cut_start(rig.clips.strike_ph) - SimClock.TICK_DT * 0.5
+	return t >= 0.0 and t >= from and not RivetWindup.past_follow(rig)  # 04h: ends at last cut + 6
 
 
 ## RivetHeldView's placement: the cutout claw's carry while plasma_held (the strike grid has no

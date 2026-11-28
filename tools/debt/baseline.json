@@ -272,13 +272,14 @@
         "2026-11-27: n33 03i: the hit flash probe (dev/fight_n33/flash) measures the struck figure's luma on hit ticks (dev_loc 48911 -> 49144)",
         "2026-11-27: n33 03i: flash probe safe cast (+1 line) (dev_loc 49144 -> 49145)",
         "2026-11-27: n33 fight merge 03i: flash probe + 04a move probe dev code (dev_loc 49615 -> 49849)",
-        "2026-11-27: n33 04c: the gun kick's shear reset + snap call in RivetFrames.place (2 lines; the lane owns only its fire lines) and the 04a probe's facing/kick reading (dev_loc 49849 -> 49906)",
         "2026-11-27: n33 fight 05b: keep the pivot-centred plasma trail in its existing renderer and add the two-scale pixel probe and tracked gauntlet take requested for this comparison. (dev_loc 49849 -> 50008)",
         "2026-11-27: n33 04b carries the 04a move probe (project/dev/fight_n33/moves) to re-measure the katana (dev_loc 48766 -> 49337)",
         "2026-11-27: n33 04b move probe finds 02c's ArenaRigs child (dev_loc 49337 -> 49345)",
         "2026-11-27: n33 fight 04e merge: dev probes (dev_loc 49849 -> 50036)",
         "2026-11-27: n33 fight 04b merge combines the 04e crescent probes with the 05b plasma probes already accepted on n33-fight (dev_loc 50036 -> 50195)",
         "2026-11-28: --claw-graze for n33 fight (dev_loc 50195 -> 50213)",
+        "2026-11-28: --machine-jolt in the gauntlet dev flag list for n33 fight (dev_loc 50213 -> 50214)",
+        "2026-11-27: n33 04c: the gun kick's shear reset + snap call in RivetFrames.place (2 lines; the lane owns only its fire lines) and the 04a probe's facing/kick reading (dev_loc 49849 -> 49906)",
         "2026-11-28: n33 fight 04c kick (dev_loc 50210 -> 50260)",
         "2026-11-28: n33 fight 04c take gun log (dev_loc 50260 -> 50279)",
         "2026-11-28: n33 04c-c: --gun grant in the dev take script, +4 dev lines (dev_loc 50279 -> 50283)"
@@ -297,7 +298,7 @@
         "project/dev/foes_n31": 1234,
         "project/dev/foes_n32": 217,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2657,
+        "project/dev/gauntlet": 2658,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1766,
@@ -332,7 +333,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 50283
+      "total": 50284
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -650,10 +651,12 @@
         "2026-11-27: n33 fight dev probes (last_kill, react matrix) (files_past_soft_cap 76 -> 76)",
         "2026-11-27: --hit-shove for n33 fight (files_past_soft_cap 76 -> 76)",
         "2026-11-27: n33 fight 01d hold by death (files_past_soft_cap 76 -> 76)",
-        "2026-11-27: n33 04c: the gun kick's shear reset + snap call in RivetFrames.place (2 lines; the lane owns only its fire lines) and the 04a probe's facing/kick reading (files_past_soft_cap 76 -> 77)",
         "2026-11-27: n33 fight 05b: keep the pivot-centred plasma trail in its existing renderer and add the two-scale pixel probe and tracked gauntlet take requested for this comparison. (files_past_soft_cap 76 -> 77)",
         "2026-11-28: --claw-graze for n33 fight (files_past_soft_cap 77 -> 78)",
-        "2026-11-28: 04g-e: replay_log names the claw graze (+2 lines) (files_past_soft_cap 78 -> 78)"
+        "2026-11-28: 04g-e: replay_log names the claw graze (+2 lines) (files_past_soft_cap 78 -> 78)",
+        "2026-11-28: --machine-jolt for n33 fight (files_past_soft_cap 78 -> 78)",
+        "2026-11-28: --machine-jolt in the gauntlet dev flag list for n33 fight (files_past_soft_cap 78 -> 78)",
+        "2026-11-27: n33 04c: the gun kick's shear reset + snap call in RivetFrames.place (2 lines; the lane owns only its fire lines) and the 04a probe's facing/kick reading (files_past_soft_cap 76 -> 77)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -662,7 +665,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 238,
+        "project/boot/launch_args.gd": 239,
         "project/boot/prologue/prologue_command_view.gd": 255,
         "project/boot/quest1_game.gd": 273,
         "project/core/replay/replay_log.gd": 203,
@@ -673,7 +676,7 @@
         "project/dev/cast/cast_size_beside.gd": 204,
         "project/dev/enemy_ai/enemy_rig_fight.gd": 243,
         "project/dev/foes_n31/waiting_tally.gd": 203,
-        "project/dev/gauntlet/gauntlet.gd": 229,
+        "project/dev/gauntlet/gauntlet.gd": 230,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,

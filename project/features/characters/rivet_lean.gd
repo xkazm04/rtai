@@ -21,17 +21,17 @@ const KICK_DEG: float = 3.0
 ## up/down part, both about the boot line, so the feet stay), full for .y ticks, eased out by .z.
 ## recoil only clocks it (its decay); the weight is this table's. `snap` false = the before.
 const SNAP_REF: float = 0.6
-const SNAP_DEFAULT: Vector3 = Vector3(0.17, 1.0, 9.0)
+const SNAP_DEFAULT: Vector3 = Vector3(0.30, 3.0, 12.0)
 const SNAP: Dictionary[StringName, Vector3] = {
-	&"pistol": Vector3(0.17, 1.0, 9.0),
-	&"machine_pistol": Vector3(0.18, 1.0, 9.0),
-	&"gloria": Vector3(0.17, 1.0, 9.0),
-	&"plasma_rifle": Vector3(0.18, 1.0, 9.0),
-	&"assault-rifle": Vector3(0.18, 1.0, 9.0),
-	&"shotgun": Vector3(0.23, 2.0, 9.0),
-	&"hand_cannon": Vector3(0.29, 2.0, 9.0),
-	&"rocket_launcher": Vector3(0.29, 2.0, 9.0),
-	&"mini_nuke": Vector3(0.29, 2.0, 9.0),
+	&"pistol": Vector3(0.30, 3.0, 12.0),
+	&"machine_pistol": Vector3(0.30, 1.0, 4.0),
+	&"gloria": Vector3(0.30, 3.0, 12.0),
+	&"plasma_rifle": Vector3(0.30, 3.0, 10.0),
+	&"assault-rifle": Vector3(0.30, 3.0, 12.0),
+	&"shotgun": Vector3(0.42, 4.0, 14.0),
+	&"hand_cannon": Vector3(0.55, 5.0, 18.0),
+	&"rocket_launcher": Vector3(0.55, 5.0, 18.0),
+	&"mini_nuke": Vector3(0.55, 5.0, 18.0),
 	&"gatling": Vector3(0.07, 0.0, 3.0),
 	&"flamethrower": Vector3(0.04, 0.0, 3.0),
 }

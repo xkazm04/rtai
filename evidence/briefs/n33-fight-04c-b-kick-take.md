@@ -43,3 +43,11 @@ a time, repo tools only; windowed at `--position 0,1440`; close what you start b
 your own edit and go on.
 
 ## Report: commits, the 270 and 90 rows, film path + duration, still, look sentence, tests, what is left. END.
+
+## Addendum (session 15, 05:02): lessons from the last two takes
+- Always pass `--scratch=build/n33/04c-b/take-<arm>` and keep `--frames` <= 2500 (the AVI breaks at 2 GB, ~2500 frames at
+  1080p): pick a seed where Rivet fires a pistol-class gun or the hand cannon BEFORE tick ~2000 (wave 1-2). Probe the
+  seed first with a short headless/plain run and its take log, not with a full movie.
+- Delete each raw `.avi` as soon as its mp4 is encoded (disk: C: had 9 GB free on 2026-11-27).
+- Order if time runs short: Step 0 merge -> 3 (the take) -> 1 -> 2. The take is the point of the call.
+- Hard stop 05:47; last commit started by 05:35.

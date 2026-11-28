@@ -17,7 +17,8 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--bot-salt",
 	"--pick-filter",
 	"--wave-timeout",
-	"--pick-hold"
+	"--pick-hold",
+	"--machine-jolt"
 ]
 ## Ticks the world keeps running after a wave's last kill before the pick cards open: -1 = as long
 ## as that death needs (LastKillHold), 0 = the old behaviour (cards on the clear tick, world frozen

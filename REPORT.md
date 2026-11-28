@@ -1,4 +1,32 @@
-# RTAI n33, lane fight: running report (draft 11, 2026-11-28 04:40, session 14)
+# RTAI n33, lane fight: running report (draft 12, 2026-11-28 06:20, session 15)
+
+## Since draft 11 (session 15)
+- **A pistol hit now stays on the cop** (03x-a, `17a0fa02f`, on `n33-fight-03x`, folds into the head in session 16).
+  Before, every light gun played one identical flinch, and the cop was back aiming 12 ticks after the hit while his
+  body drifted back toward the shooter. Now the drawn knock rides over to the moving body and never reverses, and it
+  is weighted per gun. Peak drawn knock at 32 px/m: machine pistol 6.6 px, gatling 7.6, pistol **9.7** (bar 8),
+  gloria **13.3** (bar 11). Patrol cop and SWAT reactions score 2 under every light gun (all 16 before cells scored 1).
+  Still: `gtai-masters/n33/fight/03-reaction/gun_knock_64.png`. Before, the cop is back aiming at +12. After, he holds
+  the clutch at 22 px through +12 and aims at +24.
+  For a player: a cop you shoot visibly takes the round and staggers off it instead of snapping straight back to aim.
+  The contractor and the rocket trooper still pop back (a foes card-pose line, posted as NEED foes).
+- **Blades no longer hang out after the cut** (04h-b, `71be37d0c`, branch `n33-fight-04h-b`). The drawn weapon now
+  returns to guard 6 ticks after the last cut, where it used to hold until the clip ended. Ticks held out after the
+  last cut: katana 19 -> 6, baton 11 -> 6, plasma sword 21 -> 6, chainsaw (early release) 20 -> 6. The follow-through
+  is kept. This is view only.
+  For a player: enemies no longer walk into a sword that is still drawn out and does nothing.
+- **The matrix crop no longer hides the travel** (03v-a, merged). Re-scored 50 melee cells: the katana slides the
+  riot cop 40 px and the claw 43 px at 64 px/m (before 2 and 5), and the claw kills keep body, shield and pool in view.
+  23 of 50 cells changed.
+- **The gun kick take failed as evidence** (04c-b): no seed hands the bot a pistol early. 04c-c grants the gun in
+  the take.
+- **The katana's drawn reach now matches its hit reach in 6 of 8 facings, up from 2 of 8** (02g-c, `d45b6fae6`, branch
+  `n33-fight-02g`). The redrawn blade cells were finally imported. Drawn reach in m, facings 0..315: before
+  3.17/2.19/2.44/2.98/3.41/2.99/2.73/1.86, after 2.68/2.19/2.20/2.73/2.73/2.73/2.73/2.64 (target 2.70 +-10 %).
+  The lunge at 0 and 180 no longer draws a sword 0.5-0.7 m longer than it cuts, and at 315 the sword no longer
+  falls short. Still out: 45 (2.19) needs that blade 34 px longer. 90 (2.20) is the crescent, not the blade: the
+  blade still reaches 2.44, but the held crescent is short there (`02-reach/02g-d-cause.md`). Look and take still owed.
+
 
 ## Since draft 10 (sessions 13-14)
 - **The claw no longer passes through bodies unanswered: the graze is ON by default** (`8d920b01e`). A body the drawn
@@ -207,13 +235,14 @@ each item is given honestly below.
   So it stays off. On branch `n33-fight-05c`, not merged yet.
 - **Replay limits** (06b): arena readers of `--shard-pop` / `--enemy-brain` and every reader of the raw OS arguments
   (`HitFeel --feel/--wound-hold`, cast flags) are not restored from a tape (NEED director, low).
-- **Reach by facing (item 2), not merged.** On branch `n33-fight-02c` the swoosh is now a thin crescent that leaves
+- **Reach by facing (item 2): the crescent is merged, the katana's drawn blade is not fixed yet.** Since 02c (merged) the swoosh is now a thin crescent that leaves
   the drawn blade tip and curves back along the cut (02e, `0623c39af`; area 2-40 % of the old band, at most 0.14 m
   past the tip): the paper flag and the fan are gone in all five facings I looked at
   (`n33f-02c/evidence/n33-fight/02-reach/look_02e_katana.png`). That moved the reach question onto the ART: the
   katana's drawn blade is 3.2-3.4 m at facings 0 and 180 (thrust cells) and 1.9-2.4 m at 45, 90 and 315, against
   one hit reach. Katana 2/8 within +-10 %, baton 2/8, plasma 3/8, chainsaw 7/8, claw 4/8. The fix is a Codex edit
-  of the katana strike cells, blade length only, one facing row per job (02g). The crescent rides with 04b/04e.
+  of the katana strike cells, blade length only: drawn and packed (02g-a/b, 2 images), the import and its 8-facing
+  measure (02g-c) are queued for session 16.
 - **The hit flash at 64 px/m.** 03i fixed 32 px/m and the robots; at 64 px/m a struck cop still wears a thick dark
   ring on the hit tick and the next. The patrol cop's and SWAT's hit cells are redrawn (03g, 03n); the riot cop keeps his.
 - **The assault rifle has no push, and the light-gun shove barely reads in play.** The rifle's hit path in

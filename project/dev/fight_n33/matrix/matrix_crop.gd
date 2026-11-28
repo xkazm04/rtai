@@ -99,6 +99,9 @@ func _bounds(node: Node) -> Rect2:
 		return Rect2()
 	var box: Rect2 = Rect2()
 	var sprite: Sprite2D = node as Sprite2D
+	if item != null and sprite == null:
+		var drawn: Rect2 = RenderingServer.debug_canvas_item_get_rect(item.get_canvas_item())
+		box = item.get_global_transform_with_canvas() * drawn
 	for child: Node in node.get_children():
 		box = _union(box, _bounds(child))
 	if sprite == null or sprite.texture == null:

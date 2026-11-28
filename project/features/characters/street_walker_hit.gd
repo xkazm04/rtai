@@ -185,7 +185,7 @@ static func shove(rig: CutRig) -> Vector3:
 	var side: float = signf(world.x) if absf(world.x) > 0.01 else 1.0
 	if StreetMulroneyHit.living(rig):
 		world = Vector2.ZERO
-	return Vector3(world.x, world.y, side * LEAN * e)
+	return Vector3(world.x, world.y, side * LEAN * r.lean_k * e)
 
 
 ## A shield hit carries the boots with the rig. Give its walk sheet's pre-draw sole pin
