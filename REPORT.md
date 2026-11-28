@@ -18,6 +18,7 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
   long burst down one line he can step out of; contractors fire, then run to a new angle; in the late waves the
   contractors hide behind a shield robot; one SWAT rifleman sprints out to his side while the rest keep firing.
 - Cops walk with planted boots in every direction instead of skating (small at play zoom, clear close up).
+- The war machine's stomp warning is a bold vermilion ring (was a 2 px hairline), so it can be seen and stepped out of.
 - Rockets hit a third softer, so with all of the above the first four waves cost the average player what they did on
   the base (+4 HP, inside noise); a novice takes 18 HP less.
 - Not done: SWAT flanking is weak (the street is too narrow for a flank point), patrol cops do not hide (hiding cost
@@ -193,7 +194,15 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
     war machine winds up 7 stomps in 20 s (47 ticks each, 3.5 m ring, `ring_ticks.json`). In
     `ring_ingame_32_right_crop2x.png` the ring circles the machine with Rivet (Tonnage) inside it one frame before the
     blast. I looked at it: the ring is right, but only about 2 px wide on screen and plain red, no dark rim: easy to miss
-    in a crowd. Widening it is the next call (b52).
+    in a crowd.
+  - **Widened (`c61763667`, `4bc486bbc`, `ring.md` "Width (b52)"):** core 3.5 -> 7 and rim 5 -> 11 world px (zoom 0.5 at
+    32 px/m). Same seed, tick and frame both sides, measured on the delivered mp4 at four angles: core 1.5-2.0 -> 4.25-5.0
+    px, RGB distance to vermilion 44-94 -> 39-45 (to blood about 101), dark rim darker than the asphalt on 8 of 8 sides
+    (none at two angles before). Take `gtai-masters/n33/foes/stomp_ring_width_side.mp4` (seed 1 wave 5, 20 s 1080p60,
+    before | after); crops `width_32_{before,after}_crop2x.png`. I looked at both crops: a red hairline before, a
+    vermilion band with a dark edge after, plainly not the blood beside it.
+  - **What a player feels:** the war machine's stomp now shows a bold orange-red ring on the ground he can see from the
+    edge of a crowd and step out of before the blast.
 
 - **Owner films of the final default (six signatures, rocket k=0.65), base | final, real gauntlet play.**
   `3f520316f` lets play takes run at the base rev; `43289f1ce`, `677458adb`;
@@ -306,8 +315,8 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
 1. **Item 1 kinds:** done for six kinds (rocket k=0.65 inside the rail, shield screen in the default). The SWAT flank
    is the weak one: round 4's ring goal found no clear flank point in the gauntlet street. A next try needs a goal that
    uses cover boxes or side alleys as the flank point, not open street; or a wider arena to test the pair in.
-2. **Item 2 tells:** an in-game 32 px/m still of a real war machine stomp ring (wave 5). The ring's draw-call arguments
-   (start angle, segments, antialias) are only visible in pixels: a look golden would pin them.
+2. **Item 2 tells:** done (claw, baton, stomp ring in play). The ring's draw-call arguments (start angle, segments,
+   antialias) are only visible in pixels: a look golden would pin them.
 3. **Item 3 walk:** done (S/N and diagonals, delivered frames <= 4 px); l.186 and l.189 pinned (`e9377b030`), the
    stance-shift block pinned (`a907cca8d`: four hand mutants each fail a test; mutate l.175-184 6/9, two survivors
    equivalent, l.184's `body - placed * local` sign open).
@@ -407,6 +416,7 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
 | b47B-stomp-still (sonnet) | 9 | accepted as a take (the ring filmed is probably not the stomp ring) |
 | b47A-stance-pin (sonnet) | 13 | accepted |
 | b50-stomp-ring-ingame (sonnet) | 22 | accepted (the b47 circle was the stomp ring; 2 px on screen) |
+| b52-ring-width (sonnet) | 17 | accepted |
 
 What I would brief differently: name every caller of a changed signature; say that the subject stays in frame and check
 the first and last frame before any number; pick the take window from the track before filming; do not count on
