@@ -263,3 +263,15 @@ Rivet gets the same warning and the trooper has the same firing cooldown, but a 
 The only forced test update was `test_pressure_takes.gd`: the seed-1 steady circle survives the 10 s mark with 4.31 HP and falls at tick 686. Both final changed suites passed after the audio-driving test retried. The full suites passed with 4,772 tests at k=0.75 and 4,776 at k=0.65, with two skips each. No replay or tape digest needed re-pinning. The single native parity run at k=0.75 matched the previous digest `94b2865f7f17d778` bit for bit over 1,200 steps (40 checks, 3,502 floats) and caught the planted mutation at step 629.
 
 Quest 1 replayed identically at k=0.65 with its existing hash `1111b382a4df6c875c9e75718faa4c281cbd340b947ab5905982691691f8bbb2` (19,109 ticks, 49 kills, 64 shots). The city replay and 60 s replay scenarios also passed.
+
+## Six signatures
+
+The average bot played seeds 1-20 with greedy picks, wheel controls and a ten-wave limit at switch commit `7b9285e7f`. All 20 runs finished on the first attempt. The bot died in 17 runs and cleared wave 10 in three. Three waves triggered the timer that starts an overlapping wave. Every run reached a terminal state before the simulation tick limit. [Per-seed results](on6/runs/)
+
+| Measure | Result | Sample |
+| --- | ---: | --- |
+| Median wave reached | 8 | 20 seeds, range 5-10 |
+| Waves 1-4, mean total HP lost per seed | 65.85 | All 20 seeds |
+| Waves 9-14, mean HP lost per reached wave, weighted equally by seed | 60.69 | 7 seeds, 12 wave records across waves 9 and 10 |
+
+All 20 seeds reproduced their five-signature wave 1-4 records exactly. The ten-wave limit leaves waves 11-14 unobserved. The kinds runner used a private-index export under this lane's `build/`. Its project files, tools and version manifest matched the switch commit after the run. [Five-signature rail](rail_rocket_k0.65/runs/) / [Six-signature run summary](on6/kinds.md)
