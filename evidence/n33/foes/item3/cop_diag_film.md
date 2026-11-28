@@ -113,3 +113,14 @@ Killed: 122 (`*`->`/`, both `-`->`+`), 192 (`and`->`or`, `3`->`4`), 195 (`-`->`+
 mutant this run; the limit test fails on it by hand-reasoning only (negative texel.x makes the clamp bounds cross). New survivors, not
 among the four: line 186 (`placed.origin -= roll * ink.y` -> `+=`) and line 189 (`ppm * LANDING_EASE` -> `/`), both in the
 roll/landing-ease path that `settle` tests here never drive with a non-zero roll or a continuous step; left for a later brief.
+
+## Mutate (b43b)
+
+New tests in `test_street_patrol_step.gd`: `test_landing_eases_by_exactly_one_ease_step_per_continuous_call`,
+`test_roll_keeps_the_support_point_fixed`. Hand mutants in `street_patrol_pose.gd`, each reverted (diff empty): l.186
+`placed.origin -= roll * ink.y` -> `+=` FAILS `test_roll_keeps_the_support_point_fixed`; l.189 `ppm * LANDING_EASE` -> `/` FAILS
+`test_landing_eases_by_exactly_one_ease_step_per_continuous_call`. Both previously survived.
+`mutate --lines=180-198 --max=15 --tests=test_street_patrol_step`: 15 sampled of 25, **killed 9 / (9 + 4 survived) = 69.2%**, 2
+invalid (184 `*`->`/`, 195 `*`->`/`). Killed: 181 `*`->`/`, 184 `/`->`*`, 185, 186, 191, 192 (three), 194.
+Survivors: 181 `-=`->`+=`, 182 `false`->`true`, 183 `+=`->`-=`, 184 `-`->`+`; all in the stance-shift block (178-184: the
+across-travel strip and the `new_stance` reset), which these tests do not drive. 186 and 189 are now killed.

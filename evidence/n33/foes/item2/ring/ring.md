@@ -28,3 +28,14 @@ calls inside `_draw`; no unit test observes them (GDScript cannot intercept `dra
 rendered-pixel check (a viewport render of `danger_ring` sampling the ink and vermilion rings), a showcase-tier test, not a
 unit test. Survivors: delete of the ink arc (73), segment count 96->97, start angle 0->1, antialias flag (74), plus leg
 lines 66-67.
+
+## Mutate after the static (b43b)
+
+`ring_strokes()` is now a static returning the two strokes; `danger_ring` loops over it. Pin:
+`test_foe_ring_strokes.gd` (ink first, vermilion core second, widths 5.0/3.5, scaled centre and radius; a new file because
+`test_foe_walker.gd` is past the soft cap and the debt ratchet forbids growth). Hand mutant: `RING_INK_PX` -> `RING_CORE_PX` in
+`ring_strokes` fails it (`[3.5] expected to equal [5.0]`), reverted.
+`mutate --file=foe_walker_view.gd --lines=70-86 --max=10 --tests=test_foe_ring_strokes,test_foe_walker`: 5 mutants,
+**killed 1 / (1 + 3 survived) = 25%**, 1 invalid (delete of the draw_arc line). Killed: 82 `*`->`/` (radius scale).
+Survivors, all in the `draw_arc` call at line 76: `0.0`->`1.0` (start angle), `96`->`97` (segments), `true`->`false`
+(antialias). These are arguments to the canvas call itself, which no unit test can observe; only a rendered-pixel check would.
