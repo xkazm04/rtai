@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseArgs, godotArgs, cutArgs, frameForTick, movieFormat } from './gauntlet_take.mjs';
+import { resolve } from 'node:path';
+import { parseArgs, godotArgs, cutArgs, frameForTick, movieFormat, trackPath } from './gauntlet_take.mjs';
 
 test('parseArgs defaults and flags', () => {
   const o = parseArgs(['--out=a.mp4', '--game-flags=--pick-hold=0,--x=1', '--from=100', '--frames=500']);
@@ -23,6 +24,12 @@ test('long takes use Theora beyond the short AVI range', () => {
   assert.equal(movieFormat(4001), 'ogv');
   const args = godotArgs(parseArgs(['--out=x', '--frames=7700']), 'long.ogv');
   assert.equal(args[args.indexOf('--write-movie') + 1], 'long.ogv');
+});
+
+test('whole takes need no draw callback unless the caller requests a track', () => {
+  assert.equal(trackPath('take', 0), null);
+  assert.equal(trackPath('take', 0, 'clock.csv'), resolve('clock.csv'));
+  assert.equal(trackPath('take', 2), 'take_track.csv');
 });
 
 test('cut starts on the first rendered frame at the requested simulation tick', () => {

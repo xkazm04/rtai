@@ -34,6 +34,11 @@ export function movieFormat(frames) {
   return frames > 4000 ? 'ogv' : 'avi';
 }
 
+export function trackPath(stem, from, requested) {
+  if (requested) return resolve(requested);
+  return from > 0 ? `${stem}_track.csv` : null;
+}
+
 export function frameForTick(track, tick) {
   for (const line of track.trim().split(/\r?\n/)) {
     const match = /^(\d+),(\d+),/.exec(line);
@@ -75,8 +80,8 @@ async function main() {
   mkdirSync(dirname(o.out), { recursive: true });
   const stem = join(scratch, `${o.label}_s${o.seed}`);
   const movie = `${stem}.${movieFormat(o.frames)}`;
-  const track = resolve(process.env.GTAI_TAKE_TRACK || `${stem}_track.csv`);
-  process.env.GTAI_TAKE_TRACK = track;
+  const track = trackPath(stem, o.from, process.env.GTAI_TAKE_TRACK);
+  if (track) process.env.GTAI_TAKE_TRACK = track;
   process.env.GTAI_TAKE_PPM = o.ppm;
   process.env.GTAI_TAKE_WAVE = String(o.targetWave);
   process.env.GTAI_TAKE_BLADE_PRIMARY = o.bladePrimary ? '1' : '0';
@@ -85,13 +90,13 @@ async function main() {
   try {
     const stage = stageProject(ROOT, join(scratch, 'stage'));
     rmSync(movie, { force: true });
-    rmSync(track, { force: true });
+    if (track) rmSync(track, { force: true });
     const r = await runGodot(godotArgs(o, movie), { headless: false, cwd: stage, ensure: false, timeoutMs: 90 * 60_000, stopOn: SCRIPT_ERROR, name: 'gauntlet-take' });
     const log = join(scratch, `${o.label}_s${o.seed}.log`);
     writeFileSync(log, r.out);
     if (r.status !== 0 || SCRIPT_ERROR.test(r.out)) throw new Error(`take failed (status ${r.status}); see ${log}`);
-    const frame = frameForTick(readFileSync(track, 'utf8'), o.from);
-    console.log(`cut ${movie} at frame ${frame} for tick ${o.from} (${track})`);
+    const frame = o.from > 0 ? frameForTick(readFileSync(track, 'utf8'), o.from) : 0;
+    console.log(`cut ${movie} at frame ${frame} for tick ${o.from}`);
     execFileSync('ffmpeg', cutArgs(o, movie, frame), { stdio: 'inherit' });
   } finally { rmSync(lock, { force: true }); }
   console.log(`take ${o.label}: ${o.out}`);
