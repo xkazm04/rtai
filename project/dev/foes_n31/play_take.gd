@@ -1,7 +1,6 @@
 extends "res://dev/gauntlet/gauntlet.gd"
-## n31 foes: a gauntlet take for before|after films (no caption box). Headless: print the tick wave
-## --take-wave first spawns. Windowed: step undrawn to --take-tick, then write --take-s seconds of
-## 1920x1080 frames to --frames-out/%04d.jpg; --follow=<archetype> centres on the nearest such foe.
+## Scout a wave or record its followed foe. Both modes fast-forward to the same opening tick.
+## Windowed takes write --take-s seconds of 1920x1080 frames to --frames-out/%04d.jpg.
 ## KNOWN[OWN_FIRST..] are this scene's own flags; the rest pass through to the gauntlet.
 const OWN_FIRST: int = 10
 const KNOWN: PackedStringArray = [
@@ -78,22 +77,27 @@ func _open_street(args: ArenaArgs) -> GauntletSession:
 	return street
 
 
-func _run_headless() -> void:
-	# The scout: the parent's loop, stopped on the tick the wave's first member spawns.
-	while not waves.done and session.tick() < RUN_TICKS and run.wave < _wave:
+func _seek(target: int) -> void:
+	var limit: int = mini(target, RUN_TICKS) if target >= 0 else RUN_TICKS
+	while not waves.done and session.tick() < limit and (target >= 0 or run.wave < _wave):
 		session.step()
-	_note_spawn()
-	if _swings != null and _spawn_tick >= 0 and _follow != &"":
+		_note_spawn()
+
+
+func _run_headless() -> void:
+	_seek(_take_tick if _swings != null else -1)
+	if _swings != null and _follow != &"":
+		var end: int = session.tick() + _frames_total
 		_aim()
-		while not waves.done and run.wave == _wave and session.tick() - _spawn_tick < _frames_total:
+		while not waves.done and run.wave <= _wave and session.tick() < end:
 			session.step()
+			_note_spawn()
 			_aim()
 	_result_path = ""
 	_summary("scout")
-	var ok: bool = _spawn_tick >= 0
 	@warning_ignore("return_value_discarded")
 	_finish()
-	get_tree().quit(0 if ok else 1)
+	get_tree().quit(0 if _spawn_tick >= 0 else 1)
 
 
 func _open_view(film: bool) -> void:
@@ -101,13 +105,9 @@ func _open_view(film: bool) -> void:
 		Log.error("play-take", "windowed takes need a writable --frames-out=<abs dir>")
 		get_tree().quit(2)
 		return
-	# Stepped before the world joins the tree and with auto picks, exactly as the headless scout.
-	var target: int = mini(_take_tick, RUN_TICKS) if _take_tick >= 0 else RUN_TICKS
-	while not waves.done and session.tick() < target and (_take_tick >= 0 or run.wave < _wave):
-		session.step()
-		_note_spawn()
-		if _swings != null and run.wave == _wave:
-			_aim()
+	_seek(_take_tick)
+	if _swings != null:
+		_aim()
 	super._open_view(film)
 	get_window().size = FRAME
 	_last_tick = session.tick()
