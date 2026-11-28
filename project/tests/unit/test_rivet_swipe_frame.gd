@@ -119,6 +119,39 @@ func test_the_swing_side_alternates_with_the_hit() -> void:
 	assert_eq(RivetSwipeTip.side_of(3), 1.0)
 
 
+func test_claw_crescent_leads_at_the_tested_sector_for_both_sides() -> void:
+	for previous: int in [0, 1]:
+		var rig: CutRig = _rig()
+		rig.gun_out = false
+		rig.face_to = 0.35
+		rig.head_card.set_meta(RivetFrames.ON, RivetStrips.DIR + "p70/" + RivetStrike.STRIP)
+		rig.head_card.hframes = RivetStrike.COLS
+		rig.head_card.vframes = RivetStrike.ROWS
+		var view: RivetSwipeView = _view(rig)
+		view._pilot.melee = PlayerMelee.new()
+		var combo: MeleeCombo = view._pilot.melee.combo
+		combo.last_index = previous
+		combo.press()
+		var h: MeleeHit = combo.current()
+		var side: float = MeleeSweep.side(combo)
+		var window: Vector2i = MeleeSweep.window(h)
+		for tick: int in range(1, window.y + 2):
+			combo.step()
+			view._process(0.0)
+			if tick < window.x:
+				assert_true(view._angles.is_empty())
+			elif tick <= window.y:
+				var angle: float = MeleeSweep.drawn(combo, h, tick) * side
+				var lead: float = rig.face_to + clampf(angle, h.sweep_arc.x, h.sweep_arc.y) * side
+				assert_false(view._angles.is_empty())
+				if not view._angles.is_empty():
+					assert_almost_eq(
+						view._angles[-1], lead, 0.0001, "side %s tick %d" % [side, tick]
+					)
+			else:
+				assert_eq(view._after, 1, "the trail starts fading after the last cut")
+
+
 func test_the_hit_is_the_current_or_the_one_just_ended() -> void:
 	var c: MeleeCombo = MeleeCombo.new(MeleeTable.weapon(&"katana"))
 	var n: int = c.table.hits.size()
