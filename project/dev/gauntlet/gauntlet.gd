@@ -11,6 +11,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--pick-view",
 	"--foe-fire",
 	"--foe-moves",
+	"--foe-sig",
 	"--gore",
 	"--kill-feed",
 	"--melee-sweep",
