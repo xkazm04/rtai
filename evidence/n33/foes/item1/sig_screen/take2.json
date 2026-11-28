@@ -1,0 +1,156 @@
+{
+  "seed": 3,
+  "wave": 9,
+  "hz": 60,
+  "camera_ppm": 64,
+  "bot": "average",
+  "spawn_tick": 8657,
+  "take_tick_argument": 9500,
+  "first_recorded_tick": 9501,
+  "frames_per_arm": 1200,
+  "arms": {
+    "left": {
+      "revision": "393408b9467a137f13a7a5d65e0b196e199f970b",
+      "flags": [
+        "--foe-sig=robot_thug+riot_cop+swat+robot_gunner+contractor"
+      ],
+      "followed_id_each_second": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ]
+    },
+    "right": {
+      "revision": "393408b9467a137f13a7a5d65e0b196e199f970b",
+      "flags": [
+        "--foe-sig=robot_thug+riot_cop+swat+robot_gunner+contractor+shield_robot"
+      ],
+      "followed_id_each_second": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    }
+  },
+  "right_window": {
+    "shield_id": 100,
+    "shooter_id": 104,
+    "shooter_kind": "contractor",
+    "inclusive_ticks": [
+      9512,
+      10252
+    ],
+    "consecutive_ticks": 741,
+    "duration_s": 12.35,
+    "inclusive_frames": [
+      11,
+      751
+    ],
+    "shield_to_shooter_m_min_max": [
+      1.2067,
+      2.381
+    ],
+    "foes_within_12m_of_shield_min_max": [
+      3,
+      4
+    ],
+    "foes_within_12m_of_rivet_min_max": [
+      3,
+      3
+    ],
+    "bot_forms": [
+      "base"
+    ],
+    "active_ghost_deployments": [],
+    "shooter_shot_ticks": [
+      10034,
+      10041,
+      10048,
+      10164,
+      10171,
+      10178
+    ],
+    "frames_read": [
+      {
+        "frame": 270,
+        "tick": 9771,
+        "time_s": 4.5
+      },
+      {
+        "frame": 400,
+        "tick": 9901,
+        "time_s": 6.6667
+      },
+      {
+        "frame": 533,
+        "tick": 10034,
+        "time_s": 8.8833
+      },
+      {
+        "frame": 720,
+        "tick": 10221,
+        "time_s": 12.0
+      }
+    ]
+  },
+  "ffprobe": {
+    "sig_screen_shield2_left.mp4": {
+      "codec_name": "h264",
+      "width": 1920,
+      "height": 1080,
+      "avg_frame_rate": "60/1",
+      "duration": "20.000000",
+      "nb_frames": "1200"
+    },
+    "sig_screen_shield2_right.mp4": {
+      "codec_name": "h264",
+      "width": 1920,
+      "height": 1080,
+      "avg_frame_rate": "60/1",
+      "duration": "20.000000",
+      "nb_frames": "1200"
+    },
+    "sig_screen_shield2_side.mp4": {
+      "codec_name": "h264",
+      "width": 1920,
+      "height": 1080,
+      "avg_frame_rate": "60/1",
+      "duration": "20.000000",
+      "nb_frames": "1200"
+    }
+  }
+}

@@ -55,3 +55,20 @@ For each seed and arm, we averaged Rivet’s recorded `damage_taken` across wave
 | 14 | 1 / 1 | 0 | — | — | — |
 
 These are the 94 completed Round 1 runs at `9c092f2e6`, with the signature list set to `none` or `shield_robot`. Each seed, arm and terminal wave was checked against the archived observer record. The screen made wave 9 easier for the average bot on this sample. Wave 10 cost more among its eight matched survivors, and waves 11–14 had too few matched survivors for a difficulty verdict of their own.
+
+### The 64 px/m take
+
+**Keep the take.** A player can see the striped slab turn toward Rivet while a white-helmeted contractor aims from behind it, clearest when the two riflemen spread apart along the kerb.
+
+Seed 3, wave 9, average bot, greedy picks and wheel controls. Both arms used the five shipped signatures (`robot_thug+riot_cop+swat+robot_gunner+contractor`). The right arm added `shield_robot`. Both spawned wave 9 at tick 8,657. The recorder sought to `--take-tick=9500`, then captured tick 9,501 as frame 0. The right camera followed shield 100. By frame 533, the left arm had cleared the wave and opened its upgrade picker.
+
+From tick **9,512 through 10,252** (frames **11–751**, 12.35 s), shield 100 stayed between contractor 104 and Rivet on all 741 simulation ticks. The observer used the Round 1 facing, projection and 30° checks on the same squadmate throughout. The contractor stayed 1.21–2.38 m behind the shield and fired six rounds. The count of living foes within 12 m was 3–4 around the shield and 3 around Rivet. Rivet stayed in base form throughout the window, with no active ghost deployment.
+
+| Right frame | Time | What is visible in the encoded master |
+|---:|---:|---|
+| 270 | 4.50 s | Rivet is left of the kiosk. The slab is edge-on at the kerb with a white helmet just behind the carrier’s right shoulder. |
+| 400 | 6.67 s | Rivet has moved down into the road. The broad, striped face of the slab turns toward him and the rifle points left from behind it. |
+| 533 | 8.88 s | Two white helmets are distinguishable. A yellow muzzle flash appears beside the slab as the nearer rifleman fires. |
+| 720 | 12.00 s | The riflemen have separated. One is on the pavement and one is in the road. Both are to the right of the shield, with Rivet to its left. |
+
+The contact sheet uses the central 960 × 520 pixels from each right-hand frame at native scale. The three `sig_screen_shield2` masters (left, right and side-by-side) each passed ffprobe as H.264, 1920 × 1080, 60 fps, 1,200 frames, 20.000 s. The n33 foes master index contains one side-by-side entry. This was the first capture. [Four frames](take2_frames.jpg) · [Observer window, camera IDs and ffprobe results](take2.json)
