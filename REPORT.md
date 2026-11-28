@@ -1,9 +1,9 @@
-# REPORT lane foes, run n33 (draft 11, 2026-11-28 ~06:50)
+# REPORT lane foes, run n33 (draft 12, 2026-11-28 ~08:15)
 
 Branch `n33-foes`, worktree `gtai-wt/n23-prologue`, base `int-n32` = `e4927ff3c`. Owner's themes for this lane:
 enemy design and animations, AI of different enemies. Running draft: replaced every ~6 hours.
 Gate-1: PASS on `89cbb58f9` (17:25): lint 19/19, unit 4719/0, scenarios 68, parity bit-exact, selftest goldens 11/11 +
-5/5, export-audit 1043/0; `build/gate/89cbb58f9560/gate.json`. Gate-2: PASS on `eb87df907` (23:39): lint 19/19, unit 4751/0 (2 skipped), scenarios 68, parity bit-exact, selftest, export-audit 1045/0; `build/gate/eb87df907bac/gate.json`. Gate-3: PASS on `b83e1bb1d` (05:17, rocket k=0.65 + shield screen in the default): lint 19/19, unit 4776/0 (2 skipped), scenarios 68, parity bit-exact, selftest goldens 11/11 + 5/5, export-audit 1047/0; `build/gate/b83e1bb1d357/gate.json`. Final gate in the foes slot after 08:50.
+5/5, export-audit 1043/0; `build/gate/89cbb58f9560/gate.json`. Gate-2: PASS on `eb87df907` (23:39): lint 19/19, unit 4751/0 (2 skipped), scenarios 68, parity bit-exact, selftest, export-audit 1045/0; `build/gate/eb87df907bac/gate.json`. Gate-3: PASS on `b83e1bb1d` (05:17, rocket k=0.65 + shield screen in the default): lint 19/19, unit 4776/0 (2 skipped), scenarios 68, parity bit-exact, selftest goldens 11/11 + 5/5, export-audit 1047/0; `build/gate/b83e1bb1d357/gate.json`. Gate-4: PASS on `9189484bb` (08:11, + stomp ring width and the ranged retreat lever, off): lint 19/19, unit 4790/0 (2 skipped), scenarios 68, parity bit-exact (planted mutation caught at step 629), selftest goldens 11/11 + 5/5, export-audit 1047/0; `build/gate/9189484bb778/gate.json`. Final gate in the foes slot after 08:50.
 
 Every kind signature has an arm `--foe-sig=<kind>|all|none` (`none` = byte-identical to the base). Since `a8114c6f7` the
 gauntlet's default is thug + riot + SWAT + gunner + contractor, and since `7b9285e7f` the shield robot's screen as the
@@ -225,6 +225,13 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
   started 89 -> 14): the gauntlet street is too narrow to hold a clear flank point 5-12 m from Rivet most of the time.
   Round 3 stays the default; the ring goal is one field (`swat.signature.flank_deg`, 0 = off). This is the weakest of
   the six signatures.
+- **The riot rank breaks once Rivet wades in.** With the wall the only signature, five shields hold one diagonal rank
+  across the crossing at 8 s (`gtai-masters/n33/foes/sig_wall_riot_iso_side.mp4`, `5517d8a3e`). In the full six-signature
+  default at the same seed and wave (`b6da44385`) no rank shows at any of six sampled times: the bot charges in, the
+  other kinds crowd the crossing, and the riot cops fall into melee round him.
+- **Shooters still wait too long.** At the final default, ranged foes idle 34.5 % of the time they have a clear shot
+  in range (average bot). The causes are measured, and the one lever built (a shorter ranged retreat) missed its own
+  bar, so it is off (see Calls for the owner).
 - **The patrol cop's hide-and-peek is parked.** Four rounds: the corner peek on Rivet's side reached cover 4.7 % and the
   hold at a visible box edge 7.1 % (bar 15). Every variant cut the cop's shots from 0.38 to 0.11-0.18 a second, so a
   hiding patrol cop fires less, which is the owner's "AI is waiting to shoot too much" again
@@ -311,7 +318,10 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
   - My pick: leave it off this run, because it missed its own bar and a 0.5 s retreat all but removes a cop's visible
     break after Rivet kills its mates. Turning it on is one value. Half (1.5 s) is the middle I would try next, together
     with the over-long recovery counter (15 %, which looks like a fault).
-  - Clip: `gtai-masters/n33/foes/ranged_panic_side.mp4` (b54, if it landed: see Merge notes).
+  - Clip: `gtai-masters/n33/foes/ranged_panic_side.mp4` (`2a8a7d322`, `evidence/n33/foes/item5/idle/take.md`; seed 12
+    wave 1, 20 s 1080p60, left shipped | right 0.5 s). The same patrol cop breaks on the same tick on both sides; shipped,
+    it walks 8.7 m off the crossing to the far pavement and fires again 3.4 s later; at 0.5 s it steps 1 m, regroups by
+    its fallen partner and fires 1.95 s sooner. I looked at the frames (`take_frames.jpg`): that is what they show.
 
 - **Quest 1's fights are not on the gauntlet's rules.** Quest 1's Dock 9 waves (48 guards in five waves, then the
   quartermaster) are plain guards: no cover, no shooter share, every guard fires on its own cooldown. Making them squad
@@ -340,9 +350,13 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
 5. **Item 5 cover and shooters:** done except the owner's calls (final default: novice -18 HP, average +4 HP in waves
    1-4; quest 1 left as it is).
 6. **"Waiting to shoot":** ranged foes still idle 34.5 % of their clear in-range time. The causes are measured
-   (`evidence/n33/foes/item5/idle/cause.md`). Next: the recovery counter that outlasts the weapon's cooldown (15 % of
-   idle; `recovery_cause.md` if b54 wrote it), then the ranged retreat at 1.5 s (`--foe-ranged-panic=0.5`) against the
-   same bars.
+   (`evidence/n33/foes/item5/idle/cause.md`). The "recovery that outlasts the cooldown" (15 % of idle) is not a fault:
+   a foe's gun cooldown only counts down on ticks its trigger may run (`foe_own_gun.gd:38-41`; the squad gates token,
+   range, sight and gait first, `arena_squad.gd:180-191`), so a cop that moved or waited for a slot for a second still
+   owes its full cooldown when it can shoot again (median 82-104 extra ticks on the intervals that run long;
+   `evidence/n33/foes/item5/idle/recovery_cause.md`, `00389ce75`). Next: a lever that lets the cooldown run on every
+   tick (a gun reloads while its holder moves), measured against the same bars, together with the ranged retreat at
+   1.5 s (`--foe-ranged-panic=0.5`).
 
 ## Builder ledger (so far)
 
@@ -438,6 +452,7 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
 | b52-ring-width (sonnet) | 17 | accepted |
 | b53, b55 decisions lines (sonnet) | 1 / 1 | accepted |
 | b51-shooter-idle (Astra) | 65 | accepted (cause found; lever missed its idle bar, left off) |
+| b54-idle-take-flip (Astra) | ~30 | accepted (take + recovery cause; no flip, bar missed) |
 
 What I would brief differently: name every caller of a changed signature; say that the subject stays in frame and check
 the first and last frame before any number; pick the take window from the track before filming; do not count on
