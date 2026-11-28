@@ -432,6 +432,8 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
 | b47A-stance-pin (sonnet) | 13 | accepted |
 | b50-stomp-ring-ingame (sonnet) | 22 | accepted (the b47 circle was the stomp ring; 2 px on screen) |
 | b52-ring-width (sonnet) | 17 | accepted |
+| b53, b55 decisions lines (sonnet) | 1 / 1 | accepted |
+| b51-shooter-idle (Astra) | 65 | accepted (cause found; lever missed its idle bar, left off) |
 
 What I would brief differently: name every caller of a changed signature; say that the subject stays in frame and check
 the first and last frame before any number; pick the take window from the track before filming; do not count on
