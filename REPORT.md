@@ -43,9 +43,14 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
   - **Behaviour:** riot cops take slots in one rank across Rivet's line, 1.1 m apart, and walk forward together.
   - **Round 2 (10 paired seeds, front plate off under the signature):** in slot 75.6 % of their life, close 83 -> 66 %,
     damage per minute -5 %, life 6.75 s, the bot's waves 1-4 damage 59.9 (paired -1.8, sd 7.9). 5 of 5 bars.
-  - **Take:** `gtai-masters/n33/foes/sig_wall_riot_side.mp4` (seed 9 wave 3): on the right, five shields stand in one rank
-    across the street facing Rivet; on the left, a loose cluster.
-  - **What a player feels:** riot cops come at him as one wall instead of one at a time.
+  - **Take:** `gtai-masters/n33/foes/sig_wall_riot_side.mp4` (seed 9 wave 3, base | the final default, re-filmed
+    `b6da44385` after a prune deleted the round-1 clip): in the full default the riot cops bunch round Rivet at the
+    crossing once he closes in; no rank shows at 32 px/m at any of six times read. The rank showed in round 1 with the
+    wall as the only signature; re-made at HEAD with only the wall on (`5517d8a3e`,
+    `gtai-masters/n33/foes/sig_wall_riot_iso_side.mp4`, `--foe-sig=none` | `--foe-sig=riot_cop`): at 8 s five shields
+    stand in one diagonal rank along the crossing and at 11 s three in a row, where the left side is a loose clump.
+  - **What a player feels:** riot cops come at him as one wall instead of one at a time while he keeps his distance; once
+    he wades in, the wall breaks into a crowd round him, as before.
 - **Cops walking toward or away from the camera step instead of gliding (item 3, S/N).** `816add609`, `ed1888036`;
   `evidence/n33/foes/item3/cop_sn_film.md`.
   - **Film:** `gtai-masters/n33/foes/cop_sn_walk{32,64}.mp4` (1080p60, 16.8 s, before | after, the camera follows the cop).
@@ -254,10 +259,15 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
   Waves 1-4 for the average bot: 65.85 HP against 61.89 at base (paired +3.96, sd 27.9; full damage gave 75.50). If
   rockets should keep their old bite, it is one value pair in `enemies.json` `weapons.rocket`, and the flip is then
   about 14 HP (+22 %) harder in waves 1-4.
-- **Novice difficulty (n32's share 0.9 + rounds 1.2, before tonight's flip).** A novice takes 89.1 HP in waves 1-4 against
-  70.0 on main (+27 %; +13.7 % over n32's 0.75 step, inside its +15 % bar): shooters idle 35 % instead of 42 % and fire
-  1.5 instead of 1.25 a second (`evidence/n33/foes/item5/novice_bearing.md`). My pick: keep it (the owner asked for less
-  waiting); one value (`max_shooters_share`) if a novice should be spared.
+- **Difficulty of the final default (six signatures + rocket k=0.65) against the base, 20 paired seeds a profile**
+  (`7c6a0b013`, `evidence/n33/foes/item5/final/waiting.md`). Novice waves 1-4: 89.1 -> 71.1 HP (paired -18.0, sd 36.2);
+  average: 61.9 -> 65.9 (paired +4.0, sd 27.9). Shooters' idle share 35.1 -> 38.7 % (novice) and 33.7 -> 34.5 %
+  (average); first shot after spawn about 2.1 s on both. So the base's novice step (n32's share 0.9 + rounds 1.2, +27 %
+  over main) is mostly given back by the signatures: a novice now takes about what main gave him (70.0). Per kind (damage
+  per living minute, seed bootstrap 95 % interval of final/base): no kind moves more than 15 % beyond its noise band.
+  Rocket troopers deal 0.64x [0.47, 0.90] (the k=0.65 cut, by design); thug 0.71x, turret 0.60x and gunner 1.39x points
+  move more than 15 % but their intervals span 1. My pick: keep it. One value each if a kind should bite harder
+  (`weapons.rocket` damage, the gunner's burst k).
 
 - **Quest 1's fights are not on the gauntlet's rules.** Quest 1's Dock 9 waves (48 guards in five waves, then the
   quartermaster) are plain guards: no cover, no shooter share, every guard fires on its own cooldown. Making them squad
@@ -330,7 +340,47 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
 | b26-decisions-masters (sonnet) | 4 | accepted |
 | b9b-gunner-round2 (Astra) | 46 | accepted |
 | b10d1-dodge-log (sonnet) | 9 | accepted (partial: not run in Godot) |
+| b11b-lineup12 (sonnet) | 25 | accepted |
+| j4, j4b silhouette judges (sonnet) | 1 + 1 | accepted |
+| b11c-silhouette-robot-shadow (sonnet) | 15 | accepted (partial) |
+| b11c2-commit (sonnet) | 7 | accepted (bounced once) |
+| b11d-silhouette-war-shadow (sonnet) | 8 | accepted |
+| j5a-c, j6a-c silhouette judges (sonnet) | 1 each | accepted (j6: negative, native crops) |
+| b11e-grey-sheet (sonnet) | 3 | accepted |
+| j7a-c grey-sheet judges (sonnet) | 1 each | accepted (item 4 PASS) |
+| b23-default-flip (Astra) | 26 | accepted (partial) |
+| b23b-flip-stall-rail (Astra) | 27 | accepted |
+| b23c-flip-rocket-cause (Astra) | 33 | accepted (evidence only) |
+| b24-contractor-shift (Astra) | 34 | accepted |
+| b24t-contractor-take (sonnet) | 12 + 25 | bounced, then accepted |
+| b25-shield-screen (Astra) | 50 | accepted (negative for the flip) |
+| b25b-shield-round2 (Astra) | 16 | accepted |
+| b26-decisions-masters, b30-decisions, b37-decisions-owed (sonnet) | 4 / 2 / 2 | accepted |
+| b27a1-pins, b27a2-mutate (sonnet) | 30 / 27 | accepted |
+| b27b1-novice, b27b2-bearing (sonnet) | 15 / 11 | accepted |
+| b28-owner-film-flip (sonnet) | 25 | accepted (partial) |
+| j2 blind judge (sonnet) | 2 | accepted |
+| b10d2-dodge-table (Astra) | 50 | accepted |
+| b22b-rocket-standing (sonnet) | 8 | accepted (negative) |
+| b22c-rocket-stalk (sonnet) | 40 | accepted |
+| b31-danger-ring (sonnet) | 11 | accepted (partial) |
+| b33-cop-diag-lever3 (opus, art) | 19 | accepted |
+| b34-cop-diag-adopt (Astra) | 1 | bounced (correct NEED: provenance line) |
+| b34b-cop-diag-adopt (Astra) | 44 | accepted |
+| b35-blind-j3 (sonnet) | 16 | accepted |
+| j3a-f blind judges + j3-score (sonnet) | 1-2 each | accepted |
+| b36-cop-diag-play (sonnet) | 24 | accepted (weak take) |
+| b38-pose-pins (sonnet) | 26 | accepted (partial) |
+| b40-rail-rocket (Astra) | 40 | accepted |
+| b41-shield-flip (Astra) | 25 | accepted |
+| rocket-director-line (sonnet) | 1 | accepted |
+| b43-ring-pose-pins (sonnet) | ~10 | abandoned (session ended; work finished by b43b) |
+| b43b-ring-pose-finish (sonnet) | 21 | accepted |
+| b44-swat-pair4 (Astra) | 43 | accepted (negative: round 4 MISS) |
+| b42-owner-film-six (sonnet) | 4 | bounced (tool fault, base rev could not run the take) |
+| b42b-rev-tree-films (sonnet) | 22 | accepted |
 
 What I would brief differently: name every caller of a changed signature; say that the subject stays in frame and check
 the first and last frame before any number; pick the take window from the track before filming; do not count on
-single-kind waves in the gauntlet.
+single-kind waves in the gauntlet; check that a take tool runs at the base rev before a film call (b42); and a
+frames.json prune drops rows, never files a REPORT cites (two riot wall clips were lost that way).
