@@ -1,0 +1,13 @@
+# Judge a, grey crops
+- s01 patrol_cop 0.4 - slim dark human, small sidearm
+- s02 contractor 0.4 - stocky, cap/hat, rifle held across
+- s03 swat 0.4 - armoured helmeted human, long gun
+- s04 riot_cop 0.6 - human head, big shield in front
+- s05 appliance_warden 0.4 - long pole held upright
+- s06 war_machine 0.4 - large heavy blocky mass
+- s07 rocket_trooper 0.3 - light human, crouched pose
+- s08 sentry_turret 0.5 - domed fixed body, no legs
+- s09 shield_robot 0.3 - boxy robot, flat front plate
+- s10 robot_thug 0.6 - hunched, long heavy arms
+- s11 sergeant_mulroney 0.25 - dark human, bent, shotgun-like
+- s12 robot_gunner 0.5 - stocky robot, cannon

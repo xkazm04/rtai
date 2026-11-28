@@ -1,0 +1,12 @@
+- s01 patrol_cop 0.5: cap, plain dark uniform, short weapon
+- s02 sergeant_mulroney 0.45: cap with peak, long gun, more gear/insignia
+- s03 appliance_warden 0.95: loop on a pole
+- s04 riot_cop 0.95: tall shield and raised baton
+- s05 rocket_trooper 0.9: long tube launcher on shoulder
+- s06 shield_robot 0.85: wide hazard-striped slab in front of boxy robot
+- s07 contractor 0.5: white hard hat, pale work clothes (mostly outline)
+- s08 sentry_turret 0.97: dome on striped base, no legs
+- s09 robot_gunner 0.7: stocky robot with heavy cannon and ammo belt
+- s10 robot_thug 0.9: huge, big claw arm
+- s11 swat 0.55: helmet, armour, rifle
+- s12 war_machine 0.85: big walker with cannons, stomp feet

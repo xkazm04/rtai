@@ -91,6 +91,13 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 (why rocket troope
 - **Item 5: the n32 mutate survivors are pinned, `enemy_weapon.gd` mutated.** `899b4cc79`, `c9ace6246`,
   `evidence/n33/foes/item5/pins.md`: `squad_fire_flags.gd:22` 6/6 and `squad_cover_hold.gd:27` 1/1 killed;
   `enemy_weapon.gd` 7/20 -> 12/20 after five pins (the 8 left are member initializers that `read()` always overwrites).
+- **Item 4: every kind is named at a glance with colour removed (base, no drawing change).** The lineup draws all
+  13 figures (`7c86dc5fd`; colour sheet `gtai-masters/n33/foes/lineup12_64.png`). From the 32 px/m grey sheet, with
+  colour removed and the robots' contact shadows hidden, three fresh judges each named **12 of 12** (bar 10;
+  `evidence/n33/foes/item4/base3/results.md`, `eaf139bde`). Their least sure calls were patrol cop, Sergeant Mulroney and
+  SWAT (capped or helmeted humans with a gun, 0.45-0.6), and gunner against war machine. Sizes at 64 px/m: Rivet 154 px,
+  humans 94-106, thug 166, war machine 171, so no kind outgrows Rivet except the thug and war machine by about 10 %.
+  - **What a player feels:** nothing new: the kinds already read apart by shape and gear; the work here was proving it.
 - **Item 5: shooters come from a wider arc at share 0.9.** `10a4df8dd`, `evidence/n33/foes/item5/novice_bearing.md`
   (10 seeds, waves 1-6, from the kind tracks at the base `e4927ff3c`): the arc the shooters fire from in a 1 s window is
   50.5 deg at share 0.75 and 62.2 deg at 0.9 (x1.23; bar >= 0.8x: PASS), and moments with two or more shooters firing
@@ -144,15 +151,11 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 (why rocket troope
 - **No signature for the warden and Mulroney.** The warden and
   Sergeant Mulroney get no signature: both are excluded from the gauntlet roster and fight only in the prologue, which is
   not this run's (decision line `e6cc0dfce`). Item 1's blind bar counts the 10 kinds the gauntlet spawns.
-- **Item 4, silhouettes at base: two single judges gave 9 and 5 of 12 (bar 10).** The lineup now draws all 13 figures
-  (`7c86dc5fd`; colour sheet `gtai-masters/n33/foes/lineup12_64.png`). Pack 1 (`evidence/n33/foes/item4/base/`) left the
-  robots standing on their contact-shadow ellipse, which reads as a turret base: 9/12. Pack 2 without the card shadows
-  (`base2/`): 5/12, and the war machine still had its own rings. Over both, the shield robot and the sentry turret were
-  never named, and the four plain humans (patrol, riot, SWAT, contractor) were guessed at confidence 0.15-0.4. One judge
-  is noise: the next pack (no shadow at all) gets three judges, and the drawing fixes go to the kinds that fail.
-
-## What blocked or slowed you (minutes)
-
+- **Item 4, the silhouettes are flat-black-weak for the capped humans.** In the strict form (flat black, no grey
+  inside), three judges named 6, 7 and 7 of 12, and only 6 kinds passed 2 of 3: SWAT 0 of 3 (its rifle stays inside
+  the body's outline), the riot cop 1 of 3 (the shield merges into the body), and the gunner, shield robot and war machine
+  swap among themselves (`evidence/n33/foes/item4/base3/score_3judges.md`). Two earlier packs carried artefacts (the
+  robots' contact shadows, then the war machine's rings), and pack tooling cost about 35 minutes.
 - **Pre-commit hook on a loaded machine: ~145.** The b1 commit was killed at 20 min with a stale index lock. a2's 70-minute
   call landed nothing because of a timing flake in `tools/merge/morning_run.break.test.mjs:134`.
 - **Briefs: ~60.** My allowlists missed callers (b7) and missed film framing (b20a, 31 min).

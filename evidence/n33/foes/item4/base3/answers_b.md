@@ -1,0 +1,13 @@
+# Judge b
+- s01 riot_cop 0.2: compact upright block, no distinct weapon
+- s02 swat 0.4: long thin rifle barrel to the right
+- s03 appliance_warden 0.9: thin pole with a loop
+- s04 contractor 0.2: medium human lump, hat-like top
+- s05 rocket_trooper 0.3: spiky diagonal launcher, kneeling
+- s06 shield_robot 0.5: very wide round slab
+- s07 patrol_cop 0.3: small, thin, light human
+- s08 sentry_turret 0.6: flat base, dome, no legs
+- s09 robot_gunner 0.3: stocky, heavy
+- s10 robot_thug 0.6: big with long arm hooking forward
+- s11 sergeant_mulroney 0.15: medium human, no clear cue
+- s12 war_machine 0.5: large with two heavy feet
