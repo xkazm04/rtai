@@ -117,3 +117,24 @@ Left is `e4927ff3c` (label e4927ff3c), right is `677458adb` (label HEAD). Wave 3
 | 17 s | Upgrade screen ("Wave 3 cleared"): the wave is over. | Still fighting, a cluster around the player's character at the crossing. |
 
 Not seen at any of the six sampled times on either side: a rank spanning the street. The right side clears later than the left (upgrade screen on the left at 17 s, none on the right).
+
+## Wall-only retake (b49)
+
+Command (flags sides run at the HEAD sha at launch, `7c6a0b0135daf5c7f02a50737938b0b157bf082f`, both sides):
+`node tools/gauntlet/play_takes.mjs --seed=9 --wave=3 --seconds=20 --ppm=32 --follow=riot_cop --left=flags:--foe-sig=none --right=flags:--foe-sig=riot_cop --name=sig_wall_riot_iso --out=C:/Users/kazda/kiro/gtai-masters/n33/foes`
+
+Spawn ticks (`evidence/n31/foes/takes/sig_wall_riot_iso.json`): first tick 2762, wave 3 spawns at tick 2822 on both sides, 1200 frames each.
+ffprobe `sig_wall_riot_iso_side.mp4`: 1920x1080, 60 fps, 20.000000 s, 1200 frames (left half `--foe-sig=none`, right half `--foe-sig=riot_cop`).
+
+Frames: `iso_frames.jpg`, rows 2, 5, 8, 11, 14, 17 s, each half cropped to the road band at full size (960x500 per side, not shrunk). Counts are shields I could see.
+
+| t | none (left) | riot_cop only (right) |
+|---|---|---|
+| 2 s | about 5 shields: 2 together beside the crosswalk, 1 apart, 2 at the bottom edge; loose, no line | about 5 shields in two small clumps (3 and 2) at the top of the road beside the kerb, a loose cluster |
+| 5 s | 2 shields visible beside the crosswalk, the rest hidden by the rocket crater | about 5 shields clumped at the top kerb (3 and 2); a cluster, not a rank across the street |
+| 8 s | 5 shields in a loose clump by the crosswalk (3 + 2) | 5 shields in one diagonal line along the crosswalk edge, running from the top kerb down the road, plus one unshielded cop at its head; a single rank, shields in step |
+| 11 s | about 4 shields: 2 near the player, 2 below; loose | 6 shields in two groups, 3 side by side in a short horizontal row and 3 at the top kerb |
+| 14 s | 2 shields standing at the bottom; others down | no shield standing; dropped shields and downed cops on the road, 1 cop standing |
+| 17 s | upgrade menu covers the frame; no cops readable | no shield standing; downed cops and dropped shields only |
+
+Read: with the wall signature alone (and it only), the five shields form one rank at 8 s, the same as the lost round-1 clip; at 2, 5 and 11 s they are clumps near the kerb, not a rank across the street. With none, they stay a loose clump. The rank is one moment (8 s), not a held formation. I did not compare against the b48 six-signature take frame by frame.
