@@ -22,7 +22,8 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
 - Rockets hit a third softer, so with all of the above the first four waves cost the average player what they did on
   the base (+4 HP, inside noise); a novice takes 18 HP less.
 - Not done: SWAT flanking is weak (the street is too narrow for a flank point), patrol cops do not hide (hiding cost
-  their shots), and the shield rank breaks into a crowd once Rivet wades in.
+  their shots), and the shield rank breaks into a crowd once Rivet wades in. Shooters still spend about a third of
+  their clear-shot time not shooting; a shorter retreat after losses is built, off, and is a call below with its clip.
 
 ## What works
 
@@ -342,6 +343,15 @@ fixed a wave that never ended (seed 14, `2169754dc`); round 3 found why rocket t
 
 - `NEED director`: `project/dev/gauntlet/gauntlet.gd` declared `KNOWN_FLAGS`: append `"--foe-sig"`.
 - `NEED director`: `tools/merge/morning_run.break.test.mjs:134` is a timing test that fails under load.
+- Shared append-only files (keep both sides on a conflict): `project/boot/launch_args.gd` `KNOWN_FLAGS` gains
+  `--foe-sig` and `--foe-ranged-panic`; `docs/decisions.md` gains 29 `foes n33` lines; `steam/ai-provenance/2026-11.jsonl`
+  one line (the cop diagonal walk edit); `tools/debt/baseline.json` moved only through the debt tool (after a conflict:
+  `node tools/debt/merge_baseline.mjs`, then `--update`).
+- Digests: the gauntlet's default now runs six signatures, so gauntlet runs differ from the base; no replay, tape,
+  golden or parity digest was re-pinned (each decisions line says so), and quest 1, the prologue and the city replay
+  stay identical (final gate: scenarios 68, parity bit-exact).
+- Off by default, one value each: `--foe-sig=patrol_cop` / `rocket_trooper` (arms), `swat.signature.flank_deg`
+  (0), `enemies.json` squad `ranged_panic_scale` (1).
 - `NEED fight`: `project/features/combat/react/react_link.gd:95`: a visible riot cop outside the full-rig pool skips the
   blocked reaction, so a frontal plate hit there has no feedback.
 
