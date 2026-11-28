@@ -84,6 +84,12 @@ def pile_points(card, mask, pitch):
     return {key: project(card, band(mask, window)) for key, window in planted}
 
 
+@lru_cache(maxsize=16)
+def patrol_marks(path, gait, pitch):
+    from cast_patrol_soles import measure
+    return measure(ROOT / 'project' / path.removeprefix('res://'), gait, pitch)
+
+
 def read_frame(frame, take):
     if 'error' in frame:
         raise ValueError(frame['error'])
@@ -104,11 +110,10 @@ def read_frame(frame, take):
     if not path.endswith(('_walk.png', '_run.png')):
         raise ValueError('equipped drawing is not locomotion')
     if 'cop_patrol_planted8_armed_' in path:
-        from cast_patrol_soles import marks
         gait = 'run' if path.endswith('_run.png') else 'walk'
         if gait == 'run' and card['row'] % 4 == 3:
             return {}
-        sole, _ = marks(cell(path, rect), gait, take['pitch'], card['col'], card['row'])
+        sole, _ = patrol_marks(path, gait, take['pitch'])[card['col']][card['row']]
         points = {str(card['row']//4): project(card, sole)}
     elif foe_sheet(path):
         if foe_sheet(path) == 'thug':

@@ -1,12 +1,12 @@
-"""Measured patrol registration. Windows identify a shoe, all coordinates come from its alpha.
+"""Measured patrol registration. Windows identify a shoe in the shipped artwork.
 
 Columns are down, down-right, right, up-right and up. Four and eight show the trailing
 toe in the walk. The run is airborne at those two drawings and has no planted point.
 """
 import hashlib
-from pathlib import Path
 from statistics import mean
 
+import cv2
 import numpy as np
 from PIL import Image
 
@@ -57,17 +57,51 @@ def cap_body_point(mask):
     return np.array([(xs[0]+xs[-1]+1)/2, height+.5])
 
 
-def marks(mask, gait, pitch, col, row):
-    limits = WINDOWS[gait, pitch][col][row]
+def cap_point(mask):
+    top = np.flatnonzero(mask.any(axis=1))[0]
+    xs = np.flatnonzero(mask[top])
+    return np.array([(xs[0]+xs[-1]+1)/2, top+.5])
+
+
+# Search windows follow the supporting shoe through the crossing. Alpha alone cannot
+# distinguish the boot from the trouser leg or from the other boot behind it.
+DIAGONAL_WINDOWS = {
+    1: [(146,224),(134,209),(127,197),(106,183),(142,232),(116,226),(107,208),(101,189)],
+    3: [(124,190),(111,210),(88,216),(82,226),(122,186),(114,202),(88,204),(82,216)],
+}
+
+
+def diagonal_sole(cell, col, row):
+    x, y = DIAGONAL_WINDOWS[col][row]
+    # The toe may touch a trouser or the other shoe. Select its leather blob
+    # from the intact drawing before reading the centre of its lowest band.
+    rgb = cell[:, :, :3].astype(float)
+    peak = rgb.max(axis=2)
+    leather = ((cell[:, :, 3] > 128) & (peak < 140.25)
+               & (peak - rgb.min(axis=2) < .28 * peak))
+    opened = cv2.morphologyEx(leather.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    _, labels = cv2.connectedComponents(opened)
+    ys, xs = np.nonzero(opened)
+    nearest = np.argmin((xs-x)**2 + (ys-(y-3))**2)
+    by, bx = np.where(labels == labels[ys[nearest], xs[nearest]])
+    band_x = bx[by >= by.max()-2]
+    return np.array([(band_x.min()+band_x.max()+1)/2, by.max()+.5])
+
+
+def marks(cell, gait, pitch, col, row):
+    mask = cell[:, :, 3] > 128
+    if (gait, pitch) == ('walk', 70) and col in DIAGONAL_WINDOWS:
+        return diagonal_sole(cell, col, row), cap_point(mask)
+    sole = band(mask, WINDOWS[gait, pitch][col][row])
     steps = col in CAP_TO_FOOT.get((gait, pitch), ())
-    return band(mask, limits), cap_body_point(mask) if steps else body_point(mask)
+    return sole, cap_body_point(mask) if steps else body_point(mask)
 
 
 def measure(path, gait, pitch):
     with Image.open(path) as im:
-        mask = np.asarray(im)[:, :, 3] > 128
-    h, w = mask.shape[0]//8, mask.shape[1]//5
-    return [[marks(mask[r*h:(r+1)*h, c*w:(c+1)*w], gait, pitch, c, r)
+        rgba = np.asarray(im.convert('RGBA'))
+    h, w = rgba.shape[0]//8, rgba.shape[1]//5
+    return [[marks(rgba[r*h:(r+1)*h, c*w:(c+1)*w], gait, pitch, c, r)
              for r in range(8)] for c in range(5)]
 
 
@@ -86,7 +120,7 @@ def measure_step(tables):
 
 def generate():
     lines = ['class_name StreetPatrolAnchors', 'extends RefCounted',
-             '## DO NOT EDIT. Measured from shipped alpha by tools/art/cast_patrol_soles.py.']
+             '## DO NOT EDIT. Measured from shipped art by tools/art/cast_patrol_soles.py.']
     for gait in ('walk','run'):
         tables = {}
         for pitch in (70,55):
