@@ -176,6 +176,10 @@ func _card_shadows() -> void:
 	var keep: float = float(OS.get_environment("GTAI_CAST_CARD_SHADOW") != "0")
 	for s: Node in _scene.find_children("*", "CardContactShadow", true, false):
 		(s as CardContactShadow).modulate.a = keep
+	for w: Node in _scene.find_children("*", "FoeWarCardView", true, false):
+		for r: Node in w.get_children():  # the war card's own contact rings
+			if r is Node2D and (r as Node2D).show_behind_parent:
+				(r as Node2D).modulate.a = keep
 
 
 func _view_of(foe: Fighter) -> String:

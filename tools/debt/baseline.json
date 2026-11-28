@@ -267,7 +267,8 @@
         "2026-11-27: cast_sn_film for n33 foes (dev_loc 48631 -> 48632)",
         "2026-11-27: n33 foes dodge pilot (dev_loc 48632 -> 48686)",
         "2026-11-27: n33 foes dodge log (dev_loc 48686 -> 48733)",
-        "2026-11-28: n33 foes b11c card shadow env (dev_loc 48727 -> 48733)"
+        "2026-11-28: n33 foes b11c card shadow env (dev_loc 48727 -> 48733)",
+        "2026-11-28: n33 foes b11d war rings (dev_loc 48733 -> 48737)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -276,7 +277,7 @@
         "project/dev/bench": 2269,
         "project/dev/bosses": 55,
         "project/dev/bots": 692,
-        "project/dev/cast": 4223,
+        "project/dev/cast": 4227,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
         "project/dev/foes_n31": 1241,
@@ -318,7 +319,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 48733
+      "total": 48737
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -634,7 +635,8 @@
         "2026-11-27: n32 merge: foes and melee each added KNOWN_FLAGS lines (--foe-* and --plasma-wide) (files_past_soft_cap 76 -> 76)",
         "2026-11-27: n32 ghost 03: Dent side shove re-pin in test_ghost_deploy_attacks (+1 line) (files_past_soft_cap 75 -> 75)",
         "2026-11-27: --foe-sig for n33 foes (files_past_soft_cap 76 -> 76)",
-        "2026-11-27: n33 foes tell_stills probe (files_past_soft_cap 76 -> 77)"
+        "2026-11-27: n33 foes tell_stills probe (files_past_soft_cap 76 -> 77)",
+        "2026-11-28: n33 foes b11d war rings (files_past_soft_cap 77 -> 78)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -650,6 +652,7 @@
         "project/dev/audio/audio_riot.gd": 201,
         "project/dev/bench/fight_frames.gd": 246,
         "project/dev/bench/node_spans.gd": 263,
+        "project/dev/cast/cast_lineup.gd": 204,
         "project/dev/cast/cast_size_beside.gd": 204,
         "project/dev/enemy_ai/enemy_rig_fight.gd": 243,
         "project/dev/foes_n31/waiting_tally.gd": 203,
@@ -715,7 +718,7 @@
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 77
+      "total": 78
     },
     "lane_named_dev_dirs": {
       "accepted": [
