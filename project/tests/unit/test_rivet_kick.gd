@@ -1,7 +1,7 @@
 extends GutTest
 ## n33 04c: a round snaps Rivet's drawn figure back along the barrel in every facing, harder for
-## a heavier gun, about his boot line, and back to rest inside 10 ticks (RivetLean.push_m,
-## snap_card). The tip of n17 (RivetLean.rad) is test_rivet_lean's.
+## a heavier gun, about his boot line, and back to rest on its rest tick (12 to 18)
+## (RivetLean.push_m, snap_card). The tip of n17 (RivetLean.rad) is test_rivet_lean's.
 
 const H_M: float = 1.65
 
@@ -43,21 +43,24 @@ func test_a_heavier_gun_kicks_harder() -> void:
 	assert_gt(cannon, pistol * 1.5, "the hand cannon over the pistol")
 	assert_gt(rocket, pistol * 1.5, "the rocket over the pistol")
 	assert_lt(gatling, pistol * 0.6, "a gatling round is a shudder")
+	assert_almost_eq(RivetLean.snap_of(&"hand_cannon").x, 0.55, 1e-4, "the hand cannon pin")
+	assert_almost_eq(RivetLean.snap_of(&"pistol").x, 0.30, 1e-4, "the pistol pin")
 	assert_eq(RivetLean.snap_of(&"ray_gun"), RivetLean.SNAP_DEFAULT, "a gun the table lacks")
 
 
-func test_it_holds_then_eases_to_rest_inside_ten_ticks() -> void:
+func test_it_holds_then_eases_to_rest_by_its_rest_tick() -> void:
 	var rig: CutRig = _rig(&"hand_cannon", 4)
 	var last: float = _shot(rig).length()
 	var hold: int = int(RivetLean.snap_of(&"hand_cannon").y)
-	for t: int in range(1, 11):
+	var rest: int = int(RivetLean.snap_of(&"hand_cannon").z)
+	for t: int in range(1, rest + 1):
 		rig.clips.sample(rig, SimClock.TICK_DT)
 		var now: float = RivetLean.push_m(rig).length()
 		if t <= hold:
 			assert_almost_eq(now, last, 1e-4, "held at %d" % t)
 		assert_true(now <= last + 1e-5, "never grows back at %d" % t)
 		last = now
-	assert_eq(RivetLean.push_m(rig), Vector2.ZERO, "at rest by shot +10")
+	assert_eq(RivetLean.push_m(rig), Vector2.ZERO, "at rest by the rest tick")
 
 
 func test_a_new_round_restarts_the_snap() -> void:
@@ -106,3 +109,19 @@ func test_off_a_throw_or_a_strike_draws_no_snap() -> void:
 	var throw: CutRig = _rig(&"molotov", 0)
 	throw.clips.shoot(-1.6)
 	assert_eq(RivetLean.push_m(throw), Vector2.ZERO, "a throw swings forward instead")
+
+
+func test_the_kick_eases_out_before_the_clock_ends_not_pops() -> void:
+	for gun: StringName in [&"pistol", &"hand_cannon"]:
+		var rig: CutRig = _rig(gun, 0)
+		var peak: float = _shot(rig).length()
+		var last: float = peak
+		var tick: int = 0
+		while rig.clips.recoil > 0.0:
+			tick += 1
+			rig.clips.sample(rig, SimClock.TICK_DT)
+			var now: float = RivetLean.push_m(rig).length()
+			assert_true(now <= last + 1e-5, "%s never rises at %d" % [gun, tick])
+			if rig.clips.recoil > 0.0:
+				last = now
+		assert_lt(last, peak * 0.05, "%s is eased out on the last live tick" % gun)

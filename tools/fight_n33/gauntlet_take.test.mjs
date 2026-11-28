@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolve } from 'node:path';
-import { parseArgs, godotArgs, cutArgs, frameForTick, movieFormat, trackPath } from './gauntlet_take.mjs';
+import { isAbsolute, resolve } from 'node:path';
+import { parseArgs, godotArgs, cutArgs, absolutePaths, frameForTick, movieFormat, trackPath } from './gauntlet_take.mjs';
 
 test('parseArgs defaults and flags', () => {
   const o = parseArgs(['--out=a.mp4', '--game-flags=--pick-hold=0,--x=1', '--from=100', '--frames=500']);
@@ -44,4 +44,10 @@ test('cut starts on the first rendered frame at the requested simulation tick', 
 test('parseArgs reads --gun', () => {
   assert.equal(parseArgs(['--out=a.mp4', '--gun=pistol']).gun, 'pistol');
   assert.equal(parseArgs(['--out=a.mp4']).gun, '');
+});
+test('absolutePaths makes scratch and out absolute (Godot runs in the stage dir)', () => {
+  const o = parseArgs(['--out=rel/a.mp4', '--scratch=rel/s']);
+  const scratch = absolutePaths(o, process.cwd());
+  assert.ok(isAbsolute(scratch));
+  assert.ok(isAbsolute(o.out));
 });

@@ -21,20 +21,24 @@ const KICK_DEG: float = 3.0
 ## up/down part, both about the boot line, so the feet stay), full for .y ticks, eased out by .z.
 ## recoil only clocks it (its decay); the weight is this table's. `snap` false = the before.
 const SNAP_REF: float = 0.6
-const SNAP_DEFAULT: Vector3 = Vector3(0.17, 1.0, 9.0)
+const SNAP_DEFAULT: Vector3 = Vector3(0.30, 3.0, 12.0)
 const SNAP: Dictionary[StringName, Vector3] = {
-	&"pistol": Vector3(0.17, 1.0, 9.0),
-	&"machine_pistol": Vector3(0.18, 1.0, 9.0),
-	&"gloria": Vector3(0.17, 1.0, 9.0),
-	&"plasma_rifle": Vector3(0.18, 1.0, 9.0),
-	&"assault-rifle": Vector3(0.18, 1.0, 9.0),
-	&"shotgun": Vector3(0.23, 2.0, 9.0),
-	&"hand_cannon": Vector3(0.29, 2.0, 9.0),
-	&"rocket_launcher": Vector3(0.29, 2.0, 9.0),
-	&"mini_nuke": Vector3(0.29, 2.0, 9.0),
+	&"pistol": Vector3(0.30, 3.0, 12.0),
+	&"machine_pistol": Vector3(0.30, 1.0, 4.0),
+	&"gloria": Vector3(0.30, 3.0, 12.0),
+	&"plasma_rifle": Vector3(0.30, 3.0, 10.0),
+	&"assault-rifle": Vector3(0.30, 3.0, 12.0),
+	&"shotgun": Vector3(0.42, 4.0, 14.0),
+	&"hand_cannon": Vector3(0.55, 2.0, 18.0),
+	&"rocket_launcher": Vector3(0.55, 2.0, 18.0),
+	&"mini_nuke": Vector3(0.55, 2.0, 18.0),
 	&"gatling": Vector3(0.07, 0.0, 3.0),
 	&"flamethrower": Vector3(0.04, 0.0, 3.0),
 }
+## n33 04c-e: the recoil clock (RigClips.RECOIL_DECAY 6/s, one round = 10 ticks) has its last live
+## tick at 9, then age_ticks is INF; an ease that ran on to tick 12 or 18 popped back from 9 px.
+## The ease now ends here, so it reaches 0 on the clock's last live tick.
+const REST_MAX: float = 9.0
 const PEAK: StringName = &"rivet_kick_peak"
 const LAST: StringName = &"rivet_kick_last"
 
@@ -97,7 +101,8 @@ static func push_m(rig: CutRig) -> Vector2:
 	if not (snap and kick) or rig.dead or rig.clips.strike_t >= 0.0:
 		return Vector2.ZERO
 	var w: Vector3 = snap_of(RivetFrames.weapon_of(rig))
-	var e: float = 1.0 if age <= w.y else 1.0 - smoothstep(w.y, maxf(w.z, w.y + 0.001), age)
+	var end: float = maxf(minf(w.z, REST_MAX), w.y + 0.001)
+	var e: float = 1.0 if age <= w.y else 1.0 - smoothstep(w.y, end, age)
 	var o: int = RivetFrames.oct_of(rig)
 	return Vector2.ZERO if e <= 0.0 else -Vector2.from_angle(o * PI * 0.25) * w.x * e
 
