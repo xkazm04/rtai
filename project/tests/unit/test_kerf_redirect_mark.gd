@@ -118,3 +118,24 @@ func test_streak_draw_guard() -> void:
 	assert_false(KerfRedirectMark.draws(a, b, -0.1), "negative alpha draws nothing")
 	assert_false(KerfRedirectMark.draws(a, a, 1.0), "equal points draw nothing")
 	assert_true(KerfRedirectMark.draws(a, a + Vector2(0.001, 0.0), 1.0), "1 mm apart is a streak")
+
+
+func test_frame_stays_base_size_when_rivet_is_clear_of_it() -> void:
+	var base: float = 0.45 + KerfView.SIGHT_LOCK_M
+	var far: Vector2 = Vector2(base + 0.45 + 0.01, 0.0)
+	assert_almost_eq(KerfRedirectMark.frame_half_m(0.45, Vector2.ZERO, far, 0.45), base, 0.0001)
+
+
+func test_frame_holds_rivet_whole_plus_a_ring_at_claw_range() -> void:
+	for gap: float in [0.0, 0.3, 0.8, 1.04, 1.2]:
+		var rivet: Vector2 = Vector2.from_angle(0.9) * gap
+		var half: float = KerfRedirectMark.frame_half_m(0.45, Vector2.ZERO, rivet, 0.45)
+		assert_gte(half, gap + 0.45 + KerfRedirectMark.RING_M - 0.0001, "gap %s" % gap)
+		assert_gte(half, 0.45 + KerfView.SIGHT_LOCK_M, "never smaller than the base frame")
+
+
+func test_frame_ring_off_is_the_before() -> void:
+	KerfRedirectMark.ring_on = false
+	var half: float = KerfRedirectMark.frame_half_m(0.45, Vector2.ZERO, Vector2(0.5, 0.0), 0.45)
+	KerfRedirectMark.ring_on = true
+	assert_almost_eq(half, 0.45 + KerfView.SIGHT_LOCK_M, 0.0001)

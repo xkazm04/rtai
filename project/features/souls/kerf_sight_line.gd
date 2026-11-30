@@ -27,6 +27,9 @@ var _lost: Vector2 = Vector2.ZERO
 var _redirect: float = 0.0
 var _alpha: float = 1.0
 var _jump: KerfLockJump = KerfLockJump.new()
+## Rivet's spot and body radius (m) this tick: the claw-range frame (KerfRedirectMark.frame_half_m).
+var _rivet: Vector2 = Vector2(1.0e6, 1.0e6)
+var _rivet_r: float = 0.0
 
 
 ## Read the deploy this tick; nothing shows outside a Kerf drop's wind-up (or the relock's
@@ -41,6 +44,9 @@ func show_for(ghost: GhostDeploy, age: int) -> void:
 	_locked = false
 	_redirect = 0.0
 	_alpha = 1.0
+	if stage != null:
+		_rivet = stage.arena.rivet.pos
+		_rivet_r = stage.arena.rivet.radius_m
 	if ghost.form == KerfStage.GHOST and row != null and row.drops() and foe != null:
 		if ghost.dump.pending():
 			_wind_up(ghost, age, row, foe, stage)
@@ -159,5 +165,5 @@ func _draw() -> void:
 	KerfRedirectMark.draw_streak(self, _lost, _to, _redirect)
 	if not _locked or _mark <= 0.0:
 		return
-	var half: float = (_radius + KerfView.SIGHT_LOCK_M) * ppm * _mark
+	var half: float = KerfRedirectMark.frame_half_m(_radius, _to, _rivet, _rivet_r) * ppm * _mark
 	KerfRedirectMark.draw_brackets(self, _to * ppm, half, dir.angle(), _alpha)

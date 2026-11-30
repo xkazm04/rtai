@@ -310,7 +310,8 @@
         "2026-11-30: n34 react take lab flags (dev/fight_n33/take_lab.gd: one cmdline read, dev loc) (dev_loc 51941 -> 51955)",
         "2026-11-30: n34 merge: foes + recoil + react flag lines in launch_args and the gauntlet (dev_loc 52508 -> 52509)",
         "2026-11-30: --baton-arc flag line in launch_args/gauntlet and one smear-view line for n34 reach (dev_loc 51727 -> 51728)",
-        "2026-11-30: n34 merge: reach --baton-arc flag line in launch_args and the gauntlet (dev_loc 52509 -> 52510)"
+        "2026-11-30: n34 merge: reach --baton-arc flag line in launch_args and the gauntlet (dev_loc 52509 -> 52510)",
+        "2026-11-30: --kerf-ring and --ppm for n34 chores (dev_loc 52510 -> 52518)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -328,10 +329,10 @@
         "project/dev/foes_n33": 1370,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2666,
+        "project/dev/gauntlet": 2667,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
-        "project/dev/ghost_n31": 1766,
+        "project/dev/ghost_n31": 1773,
         "project/dev/ghost_n32": 910,
         "project/dev/ground_n31": 1425,
         "project/dev/ground_n32": 275,
@@ -364,7 +365,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 52510
+      "total": 52518
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -394,7 +395,8 @@
         "2026-11-27: --plasma-wide for n32 melee; plasma_group probe for n32 melee (direct_cmdline_reads 172 -> 173)",
         "2026-11-27: --hit-shove for n33 fight (direct_cmdline_reads 173 -> 174)",
         "2026-11-30: n34 react take lab flags (dev/fight_n33/take_lab.gd: one cmdline read, dev loc) (direct_cmdline_reads 173 -> 174)",
-        "2026-11-30: BatonArc reads its flag at static init, as MeleeHit does (LaunchArgs is an autoload; n34 reach) (direct_cmdline_reads 173 -> 174)"
+        "2026-11-30: BatonArc reads its flag at static init, as MeleeHit does (LaunchArgs is an autoload; n34 reach) (direct_cmdline_reads 173 -> 174)",
+        "2026-11-30: --kerf-ring and --ppm for n34 chores (direct_cmdline_reads 175 -> 176)"
       ],
       "files": {
         "project/core/render/view_mode.gd": 1,
@@ -548,6 +550,7 @@
         "project/features/souls/dent_view.gd": 1,
         "project/features/souls/ghost_form_view.gd": 5,
         "project/features/souls/kerf_glide.gd": 1,
+        "project/features/souls/kerf_redirect_mark.gd": 1,
         "project/features/souls/ohm_seams.gd": 1,
         "project/features/souls/tonnage_hook.gd": 1,
         "project/features/souls/tonnage_view.gd": 1,
@@ -555,7 +558,7 @@
         "project/tests/run_scenarios.gd": 1,
         "project/tests/unit/test_launch_args.gd": 1
       },
-      "total": 175
+      "total": 176
     },
     "files_near_cap": {
       "accepted": [
@@ -711,7 +714,8 @@
         "2026-11-30: n34 merge: foes + recoil + react flag lines in launch_args and the gauntlet (files_past_soft_cap 83 -> 83)",
         "2026-11-30: --baton-arc flag line in launch_args/gauntlet and one smear-view line for n34 reach (files_past_soft_cap 82 -> 82)",
         "2026-11-30: rivet_strips.gd FOOT_PX entry for the taller chainsaw sheet (n34 reach) (files_past_soft_cap 82 -> 83)",
-        "2026-11-30: n34 merge: reach --baton-arc flag line in launch_args and the gauntlet (files_past_soft_cap 84 -> 84)"
+        "2026-11-30: n34 merge: reach --baton-arc flag line in launch_args and the gauntlet (files_past_soft_cap 84 -> 84)",
+        "2026-11-30: --kerf-ring and --ppm for n34 chores (files_past_soft_cap 84 -> 84)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -720,7 +724,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 250,
+        "project/boot/launch_args.gd": 251,
         "project/boot/prologue/prologue_command_view.gd": 255,
         "project/boot/quest1_game.gd": 273,
         "project/core/replay/replay_log.gd": 203,
@@ -734,7 +738,7 @@
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_stills.gd": 288,
-        "project/dev/gauntlet/gauntlet.gd": 238,
+        "project/dev/gauntlet/gauntlet.gd": 239,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,

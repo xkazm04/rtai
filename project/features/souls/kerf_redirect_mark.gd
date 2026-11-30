@@ -24,8 +24,14 @@ const BRACKET_COLOR: Color = KerfView.WHITE
 const STREAK_COLOR: Color = KerfView.TEAL
 ## The streak starts this far off the lost body's centre toward the new one (m).
 const START_M: float = 0.15
+## n34 chores C1: when Rivet stands in the lock frame (claw range) the frame is drawn one ring
+## (RING_M, 0.3 m: 10 px at 32 px/m) wider than Rivet's drawn body, so it reads around both.
+## `--kerf-ring=off` is the before.
+const RING_M: float = 0.3
 ## A close relock still draws at least this long a streak, tip on the new target (m, 25.6 px at 32).
 const MIN_STREAK_M: float = 0.8
+
+static var ring_on: bool = not OS.get_cmdline_user_args().has("--kerf-ring=off")
 
 
 ## True while the mark is still drawn, `struck` ticks after the cut (< 0 = before the cut).
@@ -39,6 +45,17 @@ static func fade(struck: int) -> float:
 	if left <= 0:
 		return 0.0
 	return clampf(float(left) / float(FADE_TICKS), 0.0, 1.0)
+
+
+## Half size (m) of the lock frame on a target of `radius` at `to`: SIGHT_LOCK_M clear of the
+## target, but when Rivet's body (`rivet`, `rivet_r`) reaches the frame, wide enough to hold it
+## plus RING_M.
+static func frame_half_m(radius: float, to: Vector2, rivet: Vector2, rivet_r: float) -> float:
+	var base: float = radius + KerfView.SIGHT_LOCK_M
+	var gap: float = to.distance_to(rivet)
+	if not ring_on or gap >= base + rivet_r:
+		return base
+	return maxf(base, gap + rivet_r + RING_M)
 
 
 ## A width in metres as px at `ppm`.

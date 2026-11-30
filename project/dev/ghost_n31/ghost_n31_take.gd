@@ -8,7 +8,7 @@ extends "res://dev/test_player/gauntlet_bot_film.gd"
 ## starts near the filmed deploys; bodies and stains of earlier kills are then not drawn).
 ## --form=<tonnage|ohm|dent|kerf> grants and logs that form instead (default tonnage);
 ## --fit=relaxed swaps the bot's spot scorer for GhostN31BotSpot (Ohm at 3+ bodies, Kerf at
-## any target).
+## any target). --ppm=32|48|64 sets the camera's pixels per metre (default 32).
 
 const KNOWN: PackedStringArray = [
 	"--seed",
@@ -24,7 +24,9 @@ const KNOWN: PackedStringArray = [
 	"--from",
 	"--deploys",
 	"--form",
-	"--fit"
+	"--fit",
+	"--ppm",
+	"--kerf-ring"
 ]
 const FORMS: Dictionary = {
 	"tonnage": HaulerStage.GHOST,
@@ -59,7 +61,12 @@ func _invalid_arg(args: ArenaArgs) -> String:
 	_relaxed = args.text("--fit", "shipped") == "relaxed"
 	if not _relaxed and args.text("--fit", "shipped") != "shipped":
 		return "--fit=%s" % args.text("--fit")
-	for own: String in ["--from", "--deploys", "--form", "--fit"]:
+	if args.has("--ppm"):
+		var ppm: String = args.text("--ppm")
+		if ppm not in ["32", "48", "64"]:
+			return "--ppm=%s" % ppm
+		camera_ppm = ppm.to_float()
+	for own: String in ["--from", "--deploys", "--form", "--fit", "--ppm"]:
 		@warning_ignore("return_value_discarded")
 		args.values.erase(own)
 	return super._invalid_arg(args)
