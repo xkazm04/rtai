@@ -7,8 +7,7 @@ extends RefCounted
 ## fire cell's last tick (REST_TICK), no pop back. The boots and body stay put (the weight is 0
 ## at the shoulder). Clocked by the same recoil decay as the kick (RivetLean.age_ticks); weighted
 ## per gun in DRAW. Only on a cell with a measured muzzle (rivet_muzzle.json). View only: no sim.
-## OFF by default (n34: the gauntlet pistol take drew Rivet transparent on the warped frames, cause
-## open); `--gun-recoil-draw=on` (CastFlags) turns it on, `=off` = the before.
+## Enabled by default. `--gun-recoil-draw=off` keeps the body kick alone.
 
 const SHADER: String = "res://features/characters/rivet_recoil.gdshader"
 ## The shoulder above the boot line, in drawn figure heights (RivetFrames.FIG_PX).
@@ -49,7 +48,7 @@ const DRAW: Dictionary[StringName, Vector4] = {
 const MAT: StringName = &"rivet_recoil_mat"
 const NOW: StringName = &"rivet_recoil_now"
 
-static var enabled: bool = false
+static var enabled: bool = true
 static var _shader: Shader = null
 
 
