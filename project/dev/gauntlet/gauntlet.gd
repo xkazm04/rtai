@@ -23,6 +23,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--bot-salt",
 	"--pick-filter",
 	"--gun-recoil-draw",
+	"--gun-cadence",
 	"--wave-timeout",
 	"--pick-hold",
 	"--machine-jolt"
@@ -211,6 +212,8 @@ func _invalid_arg(args: ArenaArgs) -> String:
 				valid = s in ["random", "greedy"]
 			"--controls":
 				valid = s in ["legacy", "wheel"]
+			"--gun-cadence":
+				valid = s in ["old", "new"]
 			"--foe-fire":
 				valid = s in ["hot", "calm"]
 			"--foe-moves":
