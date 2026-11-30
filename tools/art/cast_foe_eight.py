@@ -16,6 +16,7 @@ from cast_patrol_eight import review as review_patrol
 from cast_soles import VIEW, body_point, bounds
 
 ART = Path('C:/Users/kazda/kiro/gtai-art/foes-n26')
+SCALE = [1.0] * 5  # per-column body scale on top of the shipped-height match (--scale)
 TAG = ['t3']  # the source stem suffix; --tag n34 reads the looks-n34 round (set in main)
 FACES = ('down', 'dr', 'right', 'ur', 'up')
 # folder, source stem, shipped sheet, output name, layout, cell width
@@ -77,7 +78,7 @@ def pack(job, pitch):
     heights = shipped_heights(reference)
     grid = Image.new('RGBA', (cell[0] * 5, cell[1] * 8))
     for col, strip in enumerate(sources(job, pitch)):
-        factor = heights[col] / np.mean([im.height for im in strip])
+        factor = heights[col] / np.mean([im.height for im in strip]) * SCALE[col]
         tiles = [im.resize(tuple(round(v * factor) for v in im.size), Image.Resampling.LANCZOS)
                  for im in strip]
         bodies = [body_point(np.asarray(im)[:, :, 3] > 128) for im in tiles]
@@ -123,8 +124,10 @@ if __name__ == '__main__':
     parser.add_argument('--art', help='round folder holding <folder>/out (default: foes-n26)')
     parser.add_argument('--tag', default='t3', help='source stem suffix (n34: the looks round)')
     parser.add_argument('--pitches', default='70,55')
+    parser.add_argument('--scale', default='1,1,1,1,1', help='per-facing scale (down,dr,right,ur,up): a long weapon adds height')
     args = parser.parse_args()
     TAG[0] = args.tag
+    SCALE[:] = [float(v) for v in args.scale.split(',')]
     if args.art:
         ART = Path(args.art)
     for pitch in [int(v) for v in args.pitches.split(',')]:
