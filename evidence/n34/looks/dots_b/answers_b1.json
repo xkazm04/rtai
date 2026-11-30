@@ -1,0 +1,122 @@
+[
+ {
+  "clip": "clip_01",
+  "kind": "patrol_cop",
+  "confidence": 0.35,
+  "why": "steady approach, one shot, partner nearby"
+ },
+ {
+  "clip": "clip_02",
+  "kind": "rocket_trooper",
+  "confidence": 0.3,
+  "why": "mostly planted, single shot, slow shuffle"
+ },
+ {
+  "clip": "clip_03",
+  "kind": "sentry_turret",
+  "confidence": 0.8,
+  "why": "never moves, no trail"
+ },
+ {
+  "clip": "clip_04",
+  "kind": "contractor",
+  "confidence": 0.35,
+  "why": "arcs round Rivet with squad"
+ },
+ {
+  "clip": "clip_05",
+  "kind": "riot_cop",
+  "confidence": 0.7,
+  "why": "large slow rank moving together"
+ },
+ {
+  "clip": "clip_06",
+  "kind": "rocket_trooper",
+  "confidence": 0.3,
+  "why": "kneels, fires spaced shots, repositions"
+ },
+ {
+  "clip": "clip_07",
+  "kind": "swat",
+  "confidence": 0.6,
+  "why": "pair, fast sprint then swap"
+ },
+ {
+  "clip": "clip_08",
+  "kind": "patrol_cop",
+  "confidence": 0.35,
+  "why": "short strafing loops at range"
+ },
+ {
+  "clip": "clip_09",
+  "kind": "war_machine",
+  "confidence": 0.45,
+  "why": "very slow steady advance to Rivet"
+ },
+ {
+  "clip": "clip_10",
+  "kind": "shield_robot",
+  "confidence": 0.35,
+  "why": "slow, partner glued alongside"
+ },
+ {
+  "clip": "clip_11",
+  "kind": "swat",
+  "confidence": 0.5,
+  "why": "pair sprinting, fast ticks"
+ },
+ {
+  "clip": "clip_12",
+  "kind": "war_machine",
+  "confidence": 0.45,
+  "why": "planted, close-range strike"
+ },
+ {
+  "clip": "clip_13",
+  "kind": "robot_thug",
+  "confidence": 0.6,
+  "why": "squad charges and sticks on Rivet"
+ },
+ {
+  "clip": "clip_14",
+  "kind": "shield_robot",
+  "confidence": 0.25,
+  "why": "planted, shuffles, Rivet passes"
+ },
+ {
+  "clip": "clip_15",
+  "kind": "robot_thug",
+  "confidence": 0.5,
+  "why": "charges alone onto Rivet"
+ },
+ {
+  "clip": "clip_16",
+  "kind": "riot_cop",
+  "confidence": 0.6,
+  "why": "many mates packed together"
+ },
+ {
+  "clip": "clip_17",
+  "kind": "robot_gunner",
+  "confidence": 0.3,
+  "why": "walks, stops, planted wiggle"
+ },
+ {
+  "clip": "clip_18",
+  "kind": "robot_gunner",
+  "confidence": 0.3,
+  "why": "planted, aims in place"
+ },
+ {
+  "clip": "clip_19",
+  "kind": "sentry_turret",
+  "confidence": 0.7,
+  "why": "fixed, no motion"
+ },
+ {
+  "clip": "clip_20",
+  "kind": "contractor",
+  "confidence": 0.35,
+  "why": "strolls then sidesteps near Rivet"
+ }
+]

@@ -1,0 +1,122 @@
+[
+ {
+  "clip": "clip_01",
+  "kind": "patrol_cop",
+  "confidence": 0.4,
+  "why": "slow approach, single shot"
+ },
+ {
+  "clip": "clip_02",
+  "kind": "robot_gunner",
+  "confidence": 0.4,
+  "why": "moves then planted, rare fire"
+ },
+ {
+  "clip": "clip_03",
+  "kind": "sentry_turret",
+  "confidence": 0.8,
+  "why": "never moves"
+ },
+ {
+  "clip": "clip_04",
+  "kind": "swat",
+  "confidence": 0.5,
+  "why": "fast sprint with partners"
+ },
+ {
+  "clip": "clip_05",
+  "kind": "riot_cop",
+  "confidence": 0.4,
+  "why": "big pack walking together"
+ },
+ {
+  "clip": "clip_06",
+  "kind": "rocket_trooper",
+  "confidence": 0.4,
+  "why": "planted, rare shots, small site shifts"
+ },
+ {
+  "clip": "clip_07",
+  "kind": "robot_thug",
+  "confidence": 0.3,
+  "why": "zigzag then on top of Rivet with partners"
+ },
+ {
+  "clip": "clip_08",
+  "kind": "patrol_cop",
+  "confidence": 0.6,
+  "why": "strafing loops at mid range"
+ },
+ {
+  "clip": "clip_09",
+  "kind": "shield_robot",
+  "confidence": 0.3,
+  "why": "slow steady advance, no partners"
+ },
+ {
+  "clip": "clip_10",
+  "kind": "shield_robot",
+  "confidence": 0.3,
+  "why": "slow with mate beside it"
+ },
+ {
+  "clip": "clip_11",
+  "kind": "swat",
+  "confidence": 0.5,
+  "why": "fast paired run"
+ },
+ {
+  "clip": "clip_12",
+  "kind": "sentry_turret",
+  "confidence": 0.7,
+  "why": "never moves, no trail"
+ },
+ {
+  "clip": "clip_13",
+  "kind": "robot_thug",
+  "confidence": 0.6,
+  "why": "partners charge and stay on top"
+ },
+ {
+  "clip": "clip_14",
+  "kind": "war_machine",
+  "confidence": 0.3,
+  "why": "near-still beside Rivet, rotating"
+ },
+ {
+  "clip": "clip_15",
+  "kind": "contractor",
+  "confidence": 0.4,
+  "why": "approach then arc around Rivet"
+ },
+ {
+  "clip": "clip_16",
+  "kind": "riot_cop",
+  "confidence": 0.4,
+  "why": "big pack in formation"
+ },
+ {
+  "clip": "clip_17",
+  "kind": "robot_gunner",
+  "confidence": 0.4,
+  "why": "walks, stops, sidesteps"
+ },
+ {
+  "clip": "clip_18",
+  "kind": "rocket_trooper",
+  "confidence": 0.3,
+  "why": "kneeling jitter, no partners"
+ },
+ {
+  "clip": "clip_19",
+  "kind": "war_machine",
+  "confidence": 0.4,
+  "why": "very slow traverse"
+ },
+ {
+  "clip": "clip_20",
+  "kind": "contractor",
+  "confidence": 0.3,
+  "why": "steady walk then sideways arc"
+ }
+]
