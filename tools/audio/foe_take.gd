@@ -11,6 +11,24 @@ var heard: Dictionary = {}
 
 func _open_view(film: bool) -> void:
 	camera_ppm = OS.get_environment("GTAI_TAKE_PPM").to_float()
+	if target == &"street":
+		while run.wave < 5 and not waves.done and session.tick() < RUN_TICKS:
+			session.step()
+		if run.wave != 5:
+			Log.error("foe-audio", "bot did not reach wave five")
+			get_tree().quit(1)
+			return
+		Log.info("foe-roster", JSON.stringify(run.waves.back()["enemies"]))
+		super._open_view(film)
+		sound = StageAudio.attach(self, session.stage, null, Events, run.seed)
+		return
+	_place_subject()
+	super._open_view(film)
+	view.focus = session.street.current().road_bounds(1.0).get_center()
+	sound = StageAudio.attach(self, session.stage, null, Events, run.seed)
+
+
+func _place_subject() -> void:
 	var composer: GauntletComposer = waves._composer
 	composer.tiers.clear()
 	composer.tiers[target] = 1
@@ -29,9 +47,6 @@ func _open_view(film: bool) -> void:
 		arena.squad_ai.mounts.pin(subject)
 	arena.rivet.pos = centre - Vector2.RIGHT * distance_m * 0.5
 	arena.rivet.facing = Vector2.RIGHT
-	super._open_view(film)
-	view.focus = centre
-	sound = StageAudio.attach(self, session.stage, null, Events, run.seed)
 
 
 func _process(_delta: float) -> void:

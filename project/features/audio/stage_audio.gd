@@ -11,7 +11,7 @@ const STAGE_BED_TRIM_DB: float = -3.0
 const RIVET_RIFLE_CUE: StringName = &"shot_rivet_rifle"
 
 var service: AudioService
-var hooks: AudioHooks = AudioHooks.new()
+var hooks: AudioHooks = StageHooks.new()
 var voice: QuestVoice = QuestVoice.new()
 ## n7-melee: the melee and ghost hits' own sounds (null under `--hit-cues=off`).
 var hit_cues: HitCues = null
@@ -24,12 +24,23 @@ var _shots: Dictionary[Shot, Vector2] = {}
 var _squad_tick: int = -1
 
 
+class StageHooks:
+	extends AudioHooks
+
+	func _on_telegraph(weapon: StringName) -> void:
+		# The positional wind-up replaces the generic, non-positional servo warning.
+		if weapon in [&"baton", &"war_cannon"] and TellCues.enabled():
+			return
+		super._on_telegraph(weapon)
+
+
 ## Builds it all under `parent`: `bus` is the EventBus of the play (or the Events autoload).
 static func attach(
 	parent: Node, stage: CollectCallStage, system: QuestSystem, bus: EventBus, seed_value: int
 ) -> StageAudio:
 	var a: StageAudio = StageAudio.new()
 	a._stage = stage
+	a._squad_tick = stage.arena.tick - 1
 	a.service = AudioService.new(AudioTables.shipped(), seed_value)
 	parent.add_child(a)
 	a.add_child(a.service)
