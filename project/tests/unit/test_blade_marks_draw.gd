@@ -86,6 +86,7 @@ func test_sear_is_an_ember_rim_a_char_line_and_an_ember_core_while_hot() -> void
 	var b: BladeMarks = _row(&"plasma_sword")
 	var lines: Array[DrawRecorder.Op] = _drawn(b, 0, true).of_kind(&"line")
 	assert_eq(lines.size(), 3, "rim, char, core")
+	assert_true(lines[0].aa and lines[1].aa and lines[2].aa, "every sear stroke is antialiased")
 	assert_almost_eq(lines[0].width, b.edge_px + BladeMarks.SEAR_RIM_PX * 2.0, 0.001)
 	assert_eq(lines[0].color.to_html(), KillHoleFx.EMBER.to_html())
 	assert_almost_eq(lines[1].width, b.edge_px, 0.001)
@@ -174,7 +175,7 @@ func test_a_baton_slab_flick_is_an_ink_zigzag_under_amber() -> void:
 
 func test_a_plasma_slab_spit_is_four_fanned_strokes_back_toward_rivet() -> void:
 	var rec: DrawRecorder = DrawRecorder.new()
-	BladeMarks.slab_to(rec, AT, BLOW, 0.0, false)
+	BladeMarks.slab_to(rec, AT, BLOW, 0.5, false)
 	var lines: Array[DrawRecorder.Op] = rec.of_kind(&"line")
 	assert_eq(lines.size(), 8, "ink then ember for each of four rays")
 	var back: Vector2 = Vector2.from_angle(BLOW + PI)
@@ -182,7 +183,7 @@ func test_a_plasma_slab_spit_is_four_fanned_strokes_back_toward_rivet() -> void:
 		var d: Vector2 = back.rotated(deg_to_rad(-45.0 + 30.0 * float(i)))
 		var from: Vector2 = lines[i * 2].from
 		var to: Vector2 = lines[i * 2].to
-		assert_almost_eq(from.distance_to(Ink.px(AT + d * 0.3 * 0.45)), 0.0, 0.001)
-		assert_almost_eq(to.distance_to(Ink.px(AT + d * 0.3)), 0.0, 0.001)
-		assert_almost_eq(lines[i * 2].width, 6.0, 0.001)
-		assert_almost_eq(lines[i * 2 + 1].width, 3.0, 0.001)
+		assert_almost_eq(from.distance_to(Ink.px(AT + d * 0.5 * 0.45)), 0.0, 0.001)
+		assert_almost_eq(to.distance_to(Ink.px(AT + d * 0.5)), 0.0, 0.001)
+		assert_almost_eq(lines[i * 2].width, 6.0 * 0.7, 0.001)
+		assert_almost_eq(lines[i * 2 + 1].width, 3.0 * 0.7, 0.001)
