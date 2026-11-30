@@ -716,7 +716,8 @@
         "2026-11-30: --baton-arc flag line in launch_args/gauntlet and one smear-view line for n34 reach (files_past_soft_cap 82 -> 82)",
         "2026-11-30: rivet_strips.gd FOOT_PX entry for the taller chainsaw sheet (n34 reach) (files_past_soft_cap 82 -> 83)",
         "2026-11-30: n34 merge: reach --baton-arc flag line in launch_args and the gauntlet (files_past_soft_cap 84 -> 84)",
-        "2026-11-30: --kerf-ring and --ppm for n34 chores (files_past_soft_cap 84 -> 84)"
+        "2026-11-30: --kerf-ring and --ppm for n34 chores (files_past_soft_cap 84 -> 84)",
+        "2026-11-30: n35 survival shared wave driver accepts independent placement, field progression and timeout hooks (files_past_soft_cap 84 -> 86)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -786,6 +787,7 @@
         "project/features/fx/combat_blood.gd": 297,
         "project/features/fx/corpse_stains.gd": 245,
         "project/features/fx/noir/blood_fx.gd": 269,
+        "project/features/gauntlet/gauntlet_waves.gd": 223,
         "project/features/player/melee_smear_view.gd": 228,
         "project/features/player/player_melee.gd": 209,
         "project/features/player/rivet_held_view.gd": 282,
@@ -799,12 +801,13 @@
         "project/tests/unit/test_cast_war_machine.gd": 209,
         "project/tests/unit/test_crowd_react.gd": 234,
         "project/tests/unit/test_foe_walker.gd": 212,
+        "project/tests/unit/test_gauntlet_waves.gd": 209,
         "project/tests/unit/test_ghost_deploy_attacks.gd": 204,
         "project/tests/unit/test_gun_fx.gd": 213,
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 84
+      "total": 86
     },
     "lane_named_dev_dirs": {
       "accepted": [
