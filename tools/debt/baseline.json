@@ -311,7 +311,8 @@
         "2026-11-30: n34 merge: foes + recoil + react flag lines in launch_args and the gauntlet (dev_loc 52508 -> 52509)",
         "2026-11-30: --baton-arc flag line in launch_args/gauntlet and one smear-view line for n34 reach (dev_loc 51727 -> 51728)",
         "2026-11-30: n34 merge: reach --baton-arc flag line in launch_args and the gauntlet (dev_loc 52509 -> 52510)",
-        "2026-11-30: --kerf-ring and --ppm for n34 chores (dev_loc 52510 -> 52518)"
+        "2026-11-30: --kerf-ring and --ppm for n34 chores (dev_loc 52510 -> 52518)",
+        "2026-11-30: dev_loc: pick_cards_still dev proof for n34 chores C2 (dev_loc 52518 -> 52557)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -329,7 +330,7 @@
         "project/dev/foes_n33": 1370,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2667,
+        "project/dev/gauntlet": 2706,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -365,7 +366,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 52518
+      "total": 52557
     },
     "direct_cmdline_reads": {
       "accepted": [

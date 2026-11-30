@@ -29,6 +29,8 @@ func _ready() -> void:
 			_number = tr("GAUNTLET__GAIN").format({"percent": roundi((k - 1.0) * 100.0)})
 		"weapon":
 			_illustration = feed.icon_of(ref)
+		"effect":
+			_illustration = GauntletEffectIcon.icon(ref)
 		"ghost", "mastery":
 			_mount_ghost(ref)
 	var title: String = _title
