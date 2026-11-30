@@ -1,0 +1,632 @@
+{
+  "seeds": 10,
+  "flank_share": "12.67 %",
+  "alive_ticks": 39216,
+  "flank_ticks": 4967,
+  "legs": 76,
+  "median_leg_s": "1.083",
+  "arrived": 13,
+  "hp14_mean": "78.68",
+  "hp14": [
+    27.48441788355517,
+    42.357531181971325,
+    48.172302929560445,
+    55.2474488258362,
+    73.98321735064201,
+    85.7729273001354,
+    149.41618227163943,
+    59.39776692390452,
+    110.98352721929561,
+    134.00000000000006
+  ],
+  "legs_all": [
+    {
+      "seed": 1,
+      "arrived": false,
+      "goal_m": 32.8674926757813,
+      "start": 2090,
+      "ticks": 94,
+      "wave": 3
+    },
+    {
+      "seed": 1,
+      "arrived": false,
+      "goal_m": 20.691011428833,
+      "start": 2769,
+      "ticks": 60,
+      "wave": 4
+    },
+    {
+      "seed": 1,
+      "arrived": false,
+      "goal_m": 29.2498970031738,
+      "start": 5614,
+      "ticks": 129,
+      "wave": 7
+    },
+    {
+      "seed": 1,
+      "arrived": false,
+      "goal_m": 23.6001129150391,
+      "start": 5749,
+      "ticks": 15,
+      "wave": 7
+    },
+    {
+      "seed": 2,
+      "arrived": false,
+      "goal_m": 36.6648139953613,
+      "start": 2888,
+      "ticks": 150,
+      "wave": 4
+    },
+    {
+      "seed": 2,
+      "arrived": true,
+      "goal_m": 12.4285840988159,
+      "start": 3151,
+      "ticks": 128,
+      "wave": 4
+    },
+    {
+      "seed": 2,
+      "arrived": false,
+      "goal_m": 25.6783199310303,
+      "start": 3281,
+      "ticks": 80,
+      "wave": 4
+    },
+    {
+      "seed": 3,
+      "arrived": false,
+      "goal_m": 22.0682010650635,
+      "start": 2042,
+      "ticks": 109,
+      "wave": 3
+    },
+    {
+      "seed": 3,
+      "arrived": false,
+      "goal_m": 26.2517604827881,
+      "start": 2056,
+      "ticks": 98,
+      "wave": 3
+    },
+    {
+      "seed": 3,
+      "arrived": false,
+      "goal_m": 27.5141506195068,
+      "start": 2172,
+      "ticks": 78,
+      "wave": 3
+    },
+    {
+      "seed": 3,
+      "arrived": false,
+      "goal_m": 18.2948932647705,
+      "start": 2299,
+      "ticks": 59,
+      "wave": 3
+    },
+    {
+      "seed": 3,
+      "arrived": false,
+      "goal_m": 25.7546291351318,
+      "start": 6399,
+      "ticks": 128,
+      "wave": 7
+    },
+    {
+      "seed": 3,
+      "arrived": false,
+      "goal_m": 25.5979080200195,
+      "start": 6616,
+      "ticks": 150,
+      "wave": 7
+    },
+    {
+      "seed": 3,
+      "arrived": true,
+      "goal_m": 3.73209691047668,
+      "start": 6767,
+      "ticks": 32,
+      "wave": 7
+    },
+    {
+      "seed": 3,
+      "arrived": false,
+      "goal_m": 10.6493215560913,
+      "start": 6799,
+      "ticks": 79,
+      "wave": 7
+    },
+    {
+      "seed": 4,
+      "arrived": false,
+      "goal_m": 27.7345905303955,
+      "start": 2860,
+      "ticks": 150,
+      "wave": 3
+    },
+    {
+      "seed": 4,
+      "arrived": false,
+      "goal_m": 9.99510192871094,
+      "start": 3120,
+      "ticks": 70,
+      "wave": 3
+    },
+    {
+      "seed": 4,
+      "arrived": false,
+      "goal_m": 14.0103979110718,
+      "start": 3251,
+      "ticks": 69,
+      "wave": 3
+    },
+    {
+      "seed": 4,
+      "arrived": false,
+      "goal_m": 28.921236038208,
+      "start": 4105,
+      "ticks": 37,
+      "wave": 4
+    },
+    {
+      "seed": 4,
+      "arrived": false,
+      "goal_m": 19.4672203063965,
+      "start": 4268,
+      "ticks": 31,
+      "wave": 4
+    },
+    {
+      "seed": 5,
+      "arrived": false,
+      "goal_m": 30.3668460845947,
+      "start": 2779,
+      "ticks": 9,
+      "wave": 3
+    },
+    {
+      "seed": 5,
+      "arrived": false,
+      "goal_m": 22.4202327728271,
+      "start": 2838,
+      "ticks": 7,
+      "wave": 3
+    },
+    {
+      "seed": 5,
+      "arrived": false,
+      "goal_m": 15.6541442871094,
+      "start": 3194,
+      "ticks": 1,
+      "wave": 3
+    },
+    {
+      "seed": 5,
+      "arrived": false,
+      "goal_m": 8.76226997375488,
+      "start": 3238,
+      "ticks": 17,
+      "wave": 3
+    },
+    {
+      "seed": 5,
+      "arrived": false,
+      "goal_m": 33.9334907531738,
+      "start": 7162,
+      "ticks": 150,
+      "wave": 6
+    },
+    {
+      "seed": 5,
+      "arrived": false,
+      "goal_m": 29.4022254943848,
+      "start": 7340,
+      "ticks": 150,
+      "wave": 6
+    },
+    {
+      "seed": 6,
+      "arrived": false,
+      "goal_m": 25.6114826202393,
+      "start": 3095,
+      "ticks": 150,
+      "wave": 3
+    },
+    {
+      "seed": 6,
+      "arrived": false,
+      "goal_m": 25.1208686828613,
+      "start": 3249,
+      "ticks": 31,
+      "wave": 3
+    },
+    {
+      "seed": 6,
+      "arrived": false,
+      "goal_m": 23.1541156768799,
+      "start": 4478,
+      "ticks": 129,
+      "wave": 4
+    },
+    {
+      "seed": 7,
+      "arrived": false,
+      "goal_m": 32.1721305847168,
+      "start": 2274,
+      "ticks": 107,
+      "wave": 3
+    },
+    {
+      "seed": 7,
+      "arrived": false,
+      "goal_m": 32.3805313110352,
+      "start": 2305,
+      "ticks": 107,
+      "wave": 3
+    },
+    {
+      "seed": 7,
+      "arrived": false,
+      "goal_m": 20.6486339569092,
+      "start": 2404,
+      "ticks": 15,
+      "wave": 3
+    },
+    {
+      "seed": 7,
+      "arrived": false,
+      "goal_m": 22.1677093505859,
+      "start": 2435,
+      "ticks": 87,
+      "wave": 3
+    },
+    {
+      "seed": 7,
+      "arrived": false,
+      "goal_m": 22.9281444549561,
+      "start": 2468,
+      "ticks": 65,
+      "wave": 3
+    },
+    {
+      "seed": 7,
+      "arrived": false,
+      "goal_m": 12.9462776184082,
+      "start": 2585,
+      "ticks": 38,
+      "wave": 3
+    },
+    {
+      "seed": 7,
+      "arrived": false,
+      "goal_m": 17.1005516052246,
+      "start": 2728,
+      "ticks": 4,
+      "wave": 3
+    },
+    {
+      "seed": 7,
+      "arrived": false,
+      "goal_m": 9.45245552062988,
+      "start": 2791,
+      "ticks": 5,
+      "wave": 3
+    },
+    {
+      "seed": 7,
+      "arrived": false,
+      "goal_m": 25.861234664917,
+      "start": 2808,
+      "ticks": 78,
+      "wave": 3
+    },
+    {
+      "seed": 7,
+      "arrived": true,
+      "goal_m": 11.6242389678955,
+      "start": 2823,
+      "ticks": 119,
+      "wave": 3
+    },
+    {
+      "seed": 7,
+      "arrived": true,
+      "goal_m": 1.17037081718445,
+      "start": 2953,
+      "ticks": 3,
+      "wave": 3
+    },
+    {
+      "seed": 7,
+      "arrived": true,
+      "goal_m": 1.1624538898468,
+      "start": 2960,
+      "ticks": 3,
+      "wave": 3
+    },
+    {
+      "seed": 7,
+      "arrived": false,
+      "goal_m": 4.28231334686279,
+      "start": 2967,
+      "ticks": 8,
+      "wave": 3
+    },
+    {
+      "seed": 8,
+      "arrived": false,
+      "goal_m": 30.1156558990479,
+      "start": 2560,
+      "ticks": 48,
+      "wave": 3
+    },
+    {
+      "seed": 8,
+      "arrived": false,
+      "goal_m": 19.8398952484131,
+      "start": 2727,
+      "ticks": 43,
+      "wave": 3
+    },
+    {
+      "seed": 8,
+      "arrived": false,
+      "goal_m": 27.6071529388428,
+      "start": 3236,
+      "ticks": 72,
+      "wave": 4
+    },
+    {
+      "seed": 8,
+      "arrived": false,
+      "goal_m": 31.0604362487793,
+      "start": 3253,
+      "ticks": 94,
+      "wave": 4
+    },
+    {
+      "seed": 8,
+      "arrived": false,
+      "goal_m": 17.5533695220947,
+      "start": 3358,
+      "ticks": 9,
+      "wave": 4
+    },
+    {
+      "seed": 8,
+      "arrived": false,
+      "goal_m": 15.1718797683716,
+      "start": 3488,
+      "ticks": 8,
+      "wave": 4
+    },
+    {
+      "seed": 8,
+      "arrived": false,
+      "goal_m": 16.9184455871582,
+      "start": 3624,
+      "ticks": 13,
+      "wave": 4
+    },
+    {
+      "seed": 8,
+      "arrived": false,
+      "goal_m": 34.2471733093262,
+      "start": 9364,
+      "ticks": 76,
+      "wave": 8
+    },
+    {
+      "seed": 8,
+      "arrived": false,
+      "goal_m": 30.2215270996094,
+      "start": 9557,
+      "ticks": 117,
+      "wave": 8
+    },
+    {
+      "seed": 9,
+      "arrived": false,
+      "goal_m": 33.0206489562988,
+      "start": 4237,
+      "ticks": 38,
+      "wave": 4
+    },
+    {
+      "seed": 9,
+      "arrived": false,
+      "goal_m": 34.1881103515625,
+      "start": 4222,
+      "ticks": 56,
+      "wave": 4
+    },
+    {
+      "seed": 9,
+      "arrived": false,
+      "goal_m": 21.0695762634277,
+      "start": 4334,
+      "ticks": 75,
+      "wave": 4
+    },
+    {
+      "seed": 9,
+      "arrived": false,
+      "goal_m": 19.9519672393799,
+      "start": 4354,
+      "ticks": 87,
+      "wave": 4
+    },
+    {
+      "seed": 9,
+      "arrived": false,
+      "goal_m": 16.8643474578857,
+      "start": 4495,
+      "ticks": 45,
+      "wave": 4
+    },
+    {
+      "seed": 9,
+      "arrived": false,
+      "goal_m": 27.7863521575928,
+      "start": 4614,
+      "ticks": 147,
+      "wave": 4
+    },
+    {
+      "seed": 9,
+      "arrived": false,
+      "goal_m": 21.8665542602539,
+      "start": 4797,
+      "ticks": 79,
+      "wave": 4
+    },
+    {
+      "seed": 9,
+      "arrived": false,
+      "goal_m": 14.2739849090576,
+      "start": 4933,
+      "ticks": 11,
+      "wave": 4
+    },
+    {
+      "seed": 9,
+      "arrived": false,
+      "goal_m": 21.5915279388428,
+      "start": 5894,
+      "ticks": 19,
+      "wave": 5
+    },
+    {
+      "seed": 9,
+      "arrived": false,
+      "goal_m": 29.5574607849121,
+      "start": 7986,
+      "ticks": 129,
+      "wave": 7
+    },
+    {
+      "seed": 9,
+      "arrived": false,
+      "goal_m": 20.9725685119629,
+      "start": 8181,
+      "ticks": 150,
+      "wave": 7
+    },
+    {
+      "seed": 9,
+      "arrived": false,
+      "goal_m": 8.37541675567627,
+      "start": 8343,
+      "ticks": 72,
+      "wave": 7
+    },
+    {
+      "seed": 10,
+      "arrived": false,
+      "goal_m": 21.9364471435547,
+      "start": 3112,
+      "ticks": 68,
+      "wave": 4
+    },
+    {
+      "seed": 10,
+      "arrived": false,
+      "goal_m": 20.1925563812256,
+      "start": 3125,
+      "ticks": 150,
+      "wave": 4
+    },
+    {
+      "seed": 10,
+      "arrived": true,
+      "goal_m": 8.58609771728516,
+      "start": 3256,
+      "ticks": 85,
+      "wave": 4
+    },
+    {
+      "seed": 10,
+      "arrived": true,
+      "goal_m": 2.2470817565918,
+      "start": 3385,
+      "ticks": 15,
+      "wave": 4
+    },
+    {
+      "seed": 10,
+      "arrived": true,
+      "goal_m": 3.59752655029297,
+      "start": 3370,
+      "ticks": 47,
+      "wave": 4
+    },
+    {
+      "seed": 10,
+      "arrived": false,
+      "goal_m": 5.99953603744507,
+      "start": 3416,
+      "ticks": 3,
+      "wave": 4
+    },
+    {
+      "seed": 10,
+      "arrived": true,
+      "goal_m": 2.71143698692322,
+      "start": 3448,
+      "ticks": 20,
+      "wave": 4
+    },
+    {
+      "seed": 10,
+      "arrived": true,
+      "goal_m": 3.38916063308716,
+      "start": 3550,
+      "ticks": 28,
+      "wave": 4
+    },
+    {
+      "seed": 10,
+      "arrived": true,
+      "goal_m": 4.1716365814209,
+      "start": 3551,
+      "ticks": 36,
+      "wave": 4
+    },
+    {
+      "seed": 10,
+      "arrived": false,
+      "goal_m": 8.2849235534668,
+      "start": 3582,
+      "ticks": 32,
+      "wave": 4
+    },
+    {
+      "seed": 10,
+      "arrived": true,
+      "goal_m": 1.71771132946014,
+      "start": 3753,
+      "ticks": 9,
+      "wave": 4
+    },
+    {
+      "seed": 10,
+      "arrived": false,
+      "goal_m": 0.65498274564743,
+      "start": 3775,
+      "ticks": 1,
+      "wave": 4
+    },
+    {
+      "seed": 10,
+      "arrived": true,
+      "goal_m": 5.28217363357544,
+      "start": 3721,
+      "ticks": 65,
+      "wave": 4
+    }
+  ]
+}

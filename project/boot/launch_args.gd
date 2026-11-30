@@ -154,6 +154,8 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--foe-sig",  # n33 foes: none|all|kind+kind per-kind signature (FoeSig)
 	"--foe-ranged-panic",  # n33 idle probe: fraction of the squad morale retreat duration
 	"--foe-press",  # n34 foes: =off gun reloads only when it may fire + 3 s ranged retreat (before)
+	"--foe-wall",  # n34 foes: =off the n33 riot line (before), =hold FoeSigWallHold
+	"--foe-flank",  # n34 foes: =off the SWAT street flank (before), =cover FoeSigPairCover
 ]
 var _values: Dictionary[String, String] = {}
 var _unknown: Array[String] = []

@@ -9,8 +9,13 @@ class Line:
 	extends RefCounted
 	var tick: int = -1
 	var slots: Dictionary[int, Vector2] = {}
+	var kept: Array[int] = []
+	## n34 F3: the paced rank (centre, facing), empty when it must be re-formed.
+	var rank: Array[Vector2] = []
 
-	func update(pit: EnemyPit, arch: EnemyRoster.Archetype) -> void:
+	func update(pit: EnemyPit, arch: EnemyRoster.Archetype, map: GuardRouteMap = null) -> void:
+		if pit.tick != tick + 1:
+			rank = []
 		tick = pit.tick
 		slots.clear()
 		var members: Array[EnemyAgent] = []
@@ -22,11 +27,22 @@ class Line:
 				centre += e.pos
 				farthest = maxf(farthest, e.pos.distance_to(pit.rivet_pos))
 		if members.size() < 2:
+			rank = []
 			return
 		centre /= members.size()
 		var forward: Vector2 = centre.direction_to(pit.rivet_pos)
 		if forward == Vector2.ZERO:
 			return
+		# Aim one walking step ahead. A single physics tick is shorter than the extra
+		# distance from Rivet to an outer slot and can send a formed rank backwards.
+		var step_m: float = arch.speed_mps * arch.reaction_ticks * SimClock.TICK_DT
+		var mid: Vector2 = pit.rivet_pos - forward * maxf(0.0, farthest - step_m)
+		var hold: bool = FoeSigWallHold.on(arch.sig)
+		if hold:
+			var paced: Array[Vector2] = FoeSigWallHold.pace(rank, [mid, forward], arch.speed_mps)
+			mid = paced[0]
+			forward = paced[1]
+			rank = paced
 		var lateral: Vector2 = forward.orthogonal()
 		members.sort_custom(
 			func(a: EnemyAgent, b: EnemyAgent) -> bool:
@@ -34,14 +50,16 @@ class Line:
 				var y: float = b.pos.dot(lateral)
 				return a.id < b.id if x == y else x < y
 		)
-		# Aim one walking step ahead. A single physics tick is shorter than the extra
-		# distance from Rivet to an outer slot and can send a formed rank backwards.
-		var step_m: float = arch.speed_mps * arch.reaction_ticks * SimClock.TICK_DT
-		var depth: float = maxf(0.0, farthest - step_m)
-		var mid: Vector2 = pit.rivet_pos - forward * depth
-		for i: int in members.size():
-			var offset: float = (i - (members.size() - 1) * 0.5) * arch.sig.wall_gap_m
-			slots[members[i].id] = mid + lateral * offset
+		var n: int = members.size()
+		var slot_at: Callable = func(i: int) -> Vector2:
+			return mid + lateral * ((i - (n - 1) * 0.5) * arch.sig.wall_gap_m)
+		if hold:
+			members = FoeSigWallHold.order(members, kept, slot_at)
+		kept.clear()
+		for i: int in n:
+			var slot: Vector2 = slot_at.call(i)
+			slots[members[i].id] = FoeSigWallHold.nudge(slot, pit.rivet_pos, map) if hold else slot
+			kept.append(members[i].id)
 
 
 var _in_line: bool = false
@@ -54,7 +72,7 @@ func velocity(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 		line = Line.new()
 		pit.set_meta(LINE, line)
 	if line.tick != pit.tick:
-		line.update(pit, e.arch)
+		line.update(pit, e.arch, map)
 	var to: Vector2 = pit.rivet_pos - e.pos
 	if not line.slots.has(e.id):
 		return _release(mind)

@@ -317,6 +317,11 @@
                 "minimum": 1,
                 "type": "integer"
               },
+              "flank_cover": {
+                "default": false,
+                "description": "n34 foes: the pair mover's flank point is a box corner on Rivet's side that sees him (FoeSigPairCover); false keeps the street offset.",
+                "type": "boolean"
+              },
               "flank_deg": {
                 "default": 0,
                 "description": "Pair mover bearing change around Rivet in degrees. The goal also clears the holder by this angle. Zero uses the street offset.",
@@ -361,6 +366,11 @@
                 "maximum": 1,
                 "minimum": 0,
                 "type": "number"
+              },
+              "rank_hold": {
+                "default": false,
+                "description": "n34 foes: the wall keeps its member order, slides slots out of props and damps body shoves in line (FoeSigWallHold).",
+                "type": "boolean"
               },
               "run_k": {
                 "default": 1,

@@ -110,7 +110,8 @@ static func _decide(
 		pair.clear_run()
 		return
 	if pair.run_tick == FoeGait.NEVER:
-		pair.flank = _flank(holder, mover, pit, map)
+		var cover: Vector2 = FoeSigPairCover.goal(holder, mover, pit, map)
+		pair.flank = cover if cover.is_finite() else _flank(holder, mover, pit, map)
 	if not holder.token and mover.token:
 		holder.token = true
 		holder.token_ticks = 0

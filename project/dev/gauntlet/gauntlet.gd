@@ -13,6 +13,8 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--foe-moves",
 	"--foe-sig",
 	"--foe-press",
+	"--foe-wall",
+	"--foe-flank",
 	"--gore",
 	"--kill-feed",
 	"--melee-sweep",
@@ -210,6 +212,8 @@ func _invalid_arg(args: ArenaArgs) -> String:
 				valid = s in ["hot", "calm"]
 			"--foe-moves":
 				valid = s in ["legacy", "split"]
+			"--foe-press", "--foe-wall", "--foe-flank":
+				valid = s in ["off", "on", "hold", "cover"]
 			"--gore":
 				valid = s in ["full", "reduced"]
 			"--kill-feed", "--melee-sweep":
