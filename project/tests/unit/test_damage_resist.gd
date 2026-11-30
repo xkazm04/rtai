@@ -37,8 +37,8 @@ func _taken(f: Fighter, amount: float, weapon: StringName) -> float:
 
 
 func test_k_reads_rows_and_defaults_to_one() -> void:
-	assert_almost_eq(DamageResist.k(&"robot_thug", DamageTypes.REND), 2.5, 1e-6)
-	assert_almost_eq(DamageResist.k(&"robot_thug", DamageTypes.PIERCE), 0.6, 1e-6)
+	assert_almost_eq(DamageResist.k(&"robot_thug", DamageTypes.REND), 3.0, 1e-6)
+	assert_almost_eq(DamageResist.k(&"robot_thug", DamageTypes.PIERCE), 0.75, 1e-6)
 	assert_eq(DamageResist.k(&"robot_thug", DamageTypes.ELECTRIC), 1.0)
 	assert_eq(DamageResist.k(&"robot_thug", DamageTypes.NONE), 1.0)
 	assert_eq(DamageResist.k(&"patrol_cop", DamageTypes.REND), 1.0)
@@ -48,7 +48,7 @@ func test_k_reads_rows_and_defaults_to_one() -> void:
 func test_resisted_and_weak_hits_on_a_thug() -> void:
 	var thug: Fighter = _foe(&"robot_thug", true)
 	assert_almost_eq(_taken(thug, 1.5, &"katana"), 1.2, 1e-5)  # slash 0.8
-	assert_almost_eq(_taken(thug, 0.34, &"chainsaw"), 0.85, 1e-5)  # rend 2.5
+	assert_almost_eq(_taken(thug, 0.34, &"chainsaw"), 1.02, 1e-5)  # rend 3.0
 	assert_almost_eq(_taken(thug, 1.0, &"kerf_slice"), 1.0, 1e-5)  # untyped
 
 

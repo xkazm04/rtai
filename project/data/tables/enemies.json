@@ -146,9 +146,9 @@
         "blast": 1.5,
         "blunt": 1.2,
         "fire": 0.5,
-        "pierce": 0.6,
-        "plasma": 2,
-        "rend": 2.5,
+        "pierce": 0.75,
+        "plasma": 0.7,
+        "rend": 3,
         "slash": 0.8
       },
       "shield_front_mult": 1,
@@ -192,9 +192,10 @@
       "resist": {
         "blast": 1.5,
         "fire": 0.6,
-        "pierce": 0.6,
-        "plasma": 2,
-        "rend": 2
+        "pierce": 0.8,
+        "plasma": 1.2,
+        "rend": 1.5,
+        "slash": 1.5
       },
       "shield_front_mult": 1,
       "signature": {
@@ -329,7 +330,7 @@
         "blunt": 0.8,
         "fire": 0.3,
         "pierce": 0.4,
-        "plasma": 2,
+        "plasma": 1.5,
         "rend": 3,
         "slash": 0.4
       },
@@ -431,7 +432,7 @@
         "blunt": 0.8,
         "fire": 0.3,
         "pierce": 0.35,
-        "plasma": 1.5,
+        "plasma": 1.2,
         "rend": 3,
         "slash": 0.3
       },

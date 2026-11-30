@@ -1,0 +1,100 @@
+class_name TypeSparks
+extends RefCounted
+## n35 types T3: a hit reads its type on a robot. A resisted hit (TypeStagger.read -1: the type's
+## k <= 0.5) draws a thin deflect ping, two short cream glints glancing off the near side; an
+## effective one (k >= 1.5) a bigger bite spark, a cream starburst edged in ink with flung chips.
+## Cream and ink only (colour law: no red, vermilion, amber or teal on a plain hit). Listens to
+## CombatArena.wounded and kill_landed; FxView draws it on the print layer. View only, never read
+## by the sim. Nothing with --damage-types off (TypeStagger.read is 0) or --feel=off.
+
+const PING_TICKS: int = 7
+const BITE_TICKS: int = 11
+const PING_M: float = 0.32
+const BITE_M: float = 0.78
+## A victim sparks at most once per this many ticks (the gatling and the saw land every few).
+const GAP_TICKS: int = 6
+const KEEP: int = 16
+const RAYS: int = 7
+
+var arena: CombatArena
+var enabled: bool = true
+## (at.x, at.y, glance angle, tick) and the read (-1 ping, 1 bite) per spark, oldest first.
+var marks: Array[Vector4] = []
+var reads: Array[int] = []
+var _last: Dictionary[int, int] = {}
+
+
+static func attach(p_arena: CombatArena) -> TypeSparks:
+	var s: TypeSparks = TypeSparks.new()
+	s.arena = p_arena
+	s.enabled = HitFeel.feel_flag() != "off"
+	@warning_ignore("return_value_discarded")
+	p_arena.wounded.connect(s.on_hit)
+	@warning_ignore("return_value_discarded")
+	p_arena.kill_landed.connect(
+		func(v: Fighter, w: StringName, _d: Vector2, _a: Vector2, _k: StringName) -> void:
+			s.on_hit(v, w)
+	)
+	return s
+
+
+## One landed hit: records a ping or a bite; returns the read it drew (0 = none).
+func on_hit(victim: Fighter, weapon: StringName) -> int:
+	if not enabled or victim == null or victim == arena.rivet:
+		return 0
+	var read: int = TypeStagger.read(victim, weapon)
+	if read == 0 or arena.tick - _last.get(victim.id, -GAP_TICKS) < GAP_TICKS:
+		return 0
+	_last[victim.id] = arena.tick
+	var dir: Vector2 = victim.pos - arena.rivet.pos
+	dir = dir.normalized() if dir.length() > 0.001 else -victim.facing
+	var at: Vector2 = victim.pos - dir * victim.radius_m * 0.8
+	marks.append(Vector4(at.x, at.y, (-dir).angle(), arena.tick))
+	reads.append(read)
+	if marks.size() > KEEP:
+		marks.remove_at(0)
+		reads.remove_at(0)
+	return read
+
+
+func draw(ci: CanvasItem, tick: int) -> void:
+	for i: int in marks.size():
+		var m: Vector4 = marks[i]
+		var age: int = tick - int(m.w)
+		var at: Vector2 = Vector2(m.x, m.y)
+		if reads[i] < 0 and age >= 0 and age < PING_TICKS:
+			_ping(ci, at, m.z, float(age) / float(PING_TICKS))
+		elif reads[i] > 0 and age >= 0 and age < BITE_TICKS:
+			_bite(ci, at, m.z, float(age) / float(BITE_TICKS))
+
+
+## Two thin glints leaving the plate at +-55 degrees off the way back to Rivet, running out.
+func _ping(ci: CanvasItem, at: Vector2, back: float, t: float) -> void:
+	var a: float = 1.0 - t * t
+	for side: float in [-1.0, 1.0]:
+		var dir: Vector2 = Vector2.from_angle(back + side * deg_to_rad(55.0))
+		var head: Vector2 = at + dir * PING_M * minf(1.0, 0.35 + t * 1.3)
+		var tail: Vector2 = at + dir * PING_M * t
+		ci.draw_line(Ink.px(tail), Ink.px(head), Color(Ink.INK, a), 4.0, true)
+		ci.draw_line(Ink.px(tail), Ink.px(head), Color(Ink.CREAM, a), 1.6, true)
+
+
+## A starburst biting into the body, full on the hit frame and shrinking, with three chips flung.
+func _bite(ci: CanvasItem, at: Vector2, back: float, t: float) -> void:
+	var r: float = BITE_M * 0.5 * (1.0 - 0.45 * t)
+	var pts: PackedVector2Array = PackedVector2Array()
+	for i: int in RAYS * 2:
+		var k: float = 1.0 if i % 2 == 0 else 0.42
+		var ray: Vector2 = Vector2.from_angle(back + TAU * i / (RAYS * 2)) * r * k
+		@warning_ignore("return_value_discarded")
+		pts.push_back(Ink.px(at + ray))
+	var ring: PackedVector2Array = pts.duplicate()
+	@warning_ignore("return_value_discarded")
+	ring.push_back(pts[0])
+	ci.draw_colored_polygon(pts, Color(Ink.CREAM, 1.0 - t * t))
+	ci.draw_polyline(ring, Color(Ink.INK, 1.0 - t), 3.0, true)
+	for c: int in 3:
+		var dir: Vector2 = Vector2.from_angle(back + deg_to_rad(-40.0 + 40.0 * c))
+		var chip: Vector2 = at + dir * BITE_M * (0.45 + 0.9 * t)
+		ci.draw_circle(Ink.px(chip), 3.5 * (1.0 - t), Color(Ink.INK, 1.0 - t))
+		ci.draw_circle(Ink.px(chip), 2.0 * (1.0 - t), Color(Ink.CREAM, 1.0 - t))

@@ -193,6 +193,8 @@ func damage(
 	elif victim.kind != Fighter.Kind.RIVET:
 		wounded.emit(victim, weapon)
 	MoveCarry.take(self, victim, amount, killer_id, weapon)
+	@warning_ignore("return_value_discarded")  # n35 T3: an effective typed hit holds a robot
+	TypeStagger.after_hit(self, victim, weapon)
 
 
 func write_state(out: StreamPeerBuffer) -> void:
