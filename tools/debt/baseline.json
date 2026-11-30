@@ -308,7 +308,9 @@
         "2026-11-30: --gun-recoil-draw in the gauntlet flags + recoil census for n34 recoil (dev_loc 51883 -> 51973)",
         "2026-11-30: 4 n34 react flags in launch_args (--block-weight --chain-bite --rifle-shove --blast-ring) and the plate probe under dev/fight_n33 (dev_loc 51727 -> 51941)",
         "2026-11-30: n34 react take lab flags (dev/fight_n33/take_lab.gd: one cmdline read, dev loc) (dev_loc 51941 -> 51955)",
-        "2026-11-30: n34 merge: foes + recoil + react flag lines in launch_args and the gauntlet (dev_loc 52508 -> 52509)"
+        "2026-11-30: n34 merge: foes + recoil + react flag lines in launch_args and the gauntlet (dev_loc 52508 -> 52509)",
+        "2026-11-30: --baton-arc flag line in launch_args/gauntlet and one smear-view line for n34 reach (dev_loc 51727 -> 51728)",
+        "2026-11-30: n34 merge: reach --baton-arc flag line in launch_args and the gauntlet (dev_loc 52509 -> 52510)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -326,7 +328,7 @@
         "project/dev/foes_n33": 1370,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2665,
+        "project/dev/gauntlet": 2666,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1766,
@@ -362,7 +364,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 52509
+      "total": 52510
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -391,7 +393,8 @@
         "2026-11-27: dev/ground_n32 probes for n32 ground (direct_cmdline_reads 172 -> 173)",
         "2026-11-27: --plasma-wide for n32 melee; plasma_group probe for n32 melee (direct_cmdline_reads 172 -> 173)",
         "2026-11-27: --hit-shove for n33 fight (direct_cmdline_reads 173 -> 174)",
-        "2026-11-30: n34 react take lab flags (dev/fight_n33/take_lab.gd: one cmdline read, dev loc) (direct_cmdline_reads 173 -> 174)"
+        "2026-11-30: n34 react take lab flags (dev/fight_n33/take_lab.gd: one cmdline read, dev loc) (direct_cmdline_reads 173 -> 174)",
+        "2026-11-30: BatonArc reads its flag at static init, as MeleeHit does (LaunchArgs is an autoload; n34 reach) (direct_cmdline_reads 173 -> 174)"
       ],
       "files": {
         "project/core/render/view_mode.gd": 1,
@@ -536,6 +539,7 @@
         "project/features/combat/weapons/art/weapon_fx_trail.gd": 1,
         "project/features/combat/weapons/gunplay_hook.gd": 3,
         "project/features/player/arena_arsenal.gd": 1,
+        "project/features/player/baton_arc.gd": 1,
         "project/features/player/melee_hit.gd": 1,
         "project/features/player/melee_swing.gd": 1,
         "project/features/player/pickups_view.gd": 1,
@@ -551,7 +555,7 @@
         "project/tests/run_scenarios.gd": 1,
         "project/tests/unit/test_launch_args.gd": 1
       },
-      "total": 174
+      "total": 175
     },
     "files_near_cap": {
       "accepted": [
@@ -704,7 +708,10 @@
         "2026-11-30: --gun-recoil-draw flag + RivetRecoilDraw hook + recoil probe for n34 recoil (files_past_soft_cap 82 -> 82)",
         "2026-11-30: --gun-recoil-draw in the gauntlet flags + recoil census for n34 recoil (files_past_soft_cap 82 -> 82)",
         "2026-11-30: 4 n34 react flags in launch_args (--block-weight --chain-bite --rifle-shove --blast-ring) and the plate probe under dev/fight_n33 (files_past_soft_cap 82 -> 82)",
-        "2026-11-30: n34 merge: foes + recoil + react flag lines in launch_args and the gauntlet (files_past_soft_cap 83 -> 83)"
+        "2026-11-30: n34 merge: foes + recoil + react flag lines in launch_args and the gauntlet (files_past_soft_cap 83 -> 83)",
+        "2026-11-30: --baton-arc flag line in launch_args/gauntlet and one smear-view line for n34 reach (files_past_soft_cap 82 -> 82)",
+        "2026-11-30: rivet_strips.gd FOOT_PX entry for the taller chainsaw sheet (n34 reach) (files_past_soft_cap 82 -> 83)",
+        "2026-11-30: n34 merge: reach --baton-arc flag line in launch_args and the gauntlet (files_past_soft_cap 84 -> 84)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -713,7 +720,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 249,
+        "project/boot/launch_args.gd": 250,
         "project/boot/prologue/prologue_command_view.gd": 255,
         "project/boot/quest1_game.gd": 273,
         "project/core/replay/replay_log.gd": 203,
@@ -727,7 +734,7 @@
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_stills.gd": 288,
-        "project/dev/gauntlet/gauntlet.gd": 237,
+        "project/dev/gauntlet/gauntlet.gd": 238,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -751,6 +758,7 @@
         "project/features/bosses/servo/servo_swarm.gd": 208,
         "project/features/characters/cut_rig.gd": 263,
         "project/features/characters/rivet_frames.gd": 203,
+        "project/features/characters/rivet_strips.gd": 204,
         "project/features/city/sim/sim_people.gd": 202,
         "project/features/city/view/city_view.gd": 259,
         "project/features/combat/ai/enemy_pit.gd": 244,
@@ -773,7 +781,7 @@
         "project/features/fx/combat_blood.gd": 297,
         "project/features/fx/corpse_stains.gd": 245,
         "project/features/fx/noir/blood_fx.gd": 269,
-        "project/features/player/melee_smear_view.gd": 227,
+        "project/features/player/melee_smear_view.gd": 228,
         "project/features/player/player_melee.gd": 209,
         "project/features/player/rivet_held_view.gd": 282,
         "project/features/quest/quest_objective.gd": 206,
@@ -791,7 +799,7 @@
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 83
+      "total": 84
     },
     "lane_named_dev_dirs": {
       "accepted": [

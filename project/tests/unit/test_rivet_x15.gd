@@ -96,7 +96,9 @@ func test_the_chainsaw_strip_is_its_110_cut_times_res() -> void:
 	var path: String = RivetStrips.DIR + "p70/rivet_eq_chainsaw.png"
 	assert_eq(RivetRes.of(path), RivetWalk.RES)
 	var tex: Texture2D = load(path) as Texture2D
-	assert_almost_eq(tex.get_height() / RivetWalk.RES, 145.0, 2.0, "the 110 cut's cell was 145 px")
+	# n34: the 145 px cell and 43 more rows of canvas under it (the longer camera saw)
+	var h: float = tex.get_height() / RivetWalk.RES
+	assert_almost_eq(h, 145.0 + 43.0 / RivetWalk.RES, 2.0, "145 px + pad")
 
 
 ## n15 hero it16: the p70 reload strips (and their drawn left strips) cut at x1.5, each from its

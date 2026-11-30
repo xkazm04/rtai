@@ -1,9 +1,9 @@
 class_name RivetSwipeView
 extends Node2D
-## n11: the arc of a strike, a child of RivetHeldView (its z, its process order); away from the
-## camera it draws under his figure, otherwise over it. n33 fight 02b-02e, 04e-c: a thin crescent
-## (RivetSwipeTip.crescent) over the swing's last angles in every facing a strike draws (smears),
-## its lead on the drawn blade tip (none known: radius_m); holds its longest arc. Render only.
+## n11: the arc of a strike, a child of RivetHeldView (its z, its process order); under his figure
+## away from the camera, else over it. n33 02b-02e, 04e-c: a thin crescent (RivetSwipeTip.crescent)
+## over the swing's last angles in every facing a strike draws, its lead on the drawn blade tip
+## (none known: radius_m); holds its longest arc. n34: the baton's arc (BatonArc). Render only.
 
 const ARM_MIN_M: float = 1.1
 const REACH_MAX_M: float = 1.35
@@ -38,6 +38,7 @@ var _wind: bool = false
 ## 04e-c: the longest crescent of this cut (z 0: none); 02g-e: _live, the lunge's camera cell (90).
 var _peak: Vector3 = Vector3.ZERO
 var _live: bool = false
+var _baton: bool = false  # n34: the baton's arc to the lead (BatonArc)
 
 
 static func make(rigs: CharacterRigs, pilot: StagePilot, rivet_id: int) -> RivetSwipeView:
@@ -59,8 +60,8 @@ func _process(_frame: float) -> void:
 	var o: int = RivetFrames.oct_of(rig)
 	var on: bool = smears(rig, o)
 	if on:
-		var w: StringName = RivetFrames.weapon_of(rig)
-		_plasma = MeleeHit.plasma_wide and w == RivetSwipe.PLASMA
+		_plasma = MeleeHit.plasma_wide and RivetFrames.weapon_of(rig) == RivetSwipe.PLASMA
+		_baton = BatonArc.applies(RivetFrames.weapon_of(rig))
 	var c: MeleeCombo = _pilot.melee.combo
 	var h: MeleeHit = c.current()
 	var claw: bool = MeleeSweep.on and c.table.id == MeleeTable.CLAW
@@ -122,6 +123,7 @@ func _draw() -> void:
 	if not Geometry2D.triangulate_polygon(band).is_empty():
 		draw_polygon(band, cols)
 	draw_polyline_colors(band.slice(0, STEPS + 1 + CAP), edge, EDGE_PX, true)
+	BatonArc.draw(self, _baton, _root, a1, r_out, fade)
 
 
 func _shape() -> Vector3:
@@ -155,8 +157,7 @@ func _drawn_tip(card: Sprite2D) -> void:
 	_tip_r = d.length()
 
 
-## n33 fight 02b: the smear draws wherever a strike is drawn (needs_arc octants, the baked blade and
-## claw cells); --plasma-wide's held plasma blade keeps its own fan.
+## n33 fight 02b: the smear draws wherever a strike is drawn; --plasma-wide's blade keeps its fan.
 static func smears(rig: CutRig, o: int) -> bool:
 	if RivetSwipe.needs_arc(rig, o):
 		return true
@@ -165,9 +166,8 @@ static func smears(rig: CutRig, o: int) -> bool:
 	return not (MeleeHit.plasma_wide and RivetFrames.weapon_of(rig) == RivetSwipe.PLASMA)
 
 
-## n33 fight 04e-c: the arc's centre, his feet lifted to the blade's height (ShotLift.GUN_H_M, the
-## height the held blade and gun ride at) in `view`'s space, so the arc passes through the drawn
-## blade instead of the floor under it. 02e had the feet, where reach is measured.
+## n33 fight 04e-c: the arc's centre, his feet lifted to the blade's height (ShotLift.GUN_H_M) in
+## `view`'s space, so the arc passes through the drawn blade, not the floor under it.
 static func band_root(view: Node2D, rig: Node2D) -> Vector2:
 	return view.to_local(rig.global_position + ShotLift.up_m() * SimConst.PX_PER_M)
 
