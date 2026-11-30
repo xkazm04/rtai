@@ -26,11 +26,22 @@ const KNOWN: PackedStringArray = [
 	"--foe-shooters",
 	"--foe-sig",
 	"--foe-gun-damage",
+	"--foe-press",
+	"--foe-wall",
+	"--foe-flank",
 	"--stalk",
 	"--stalk-s"
 ]
 const GAME_FLAGS: PackedStringArray = [
-	"--foe-fire", "--foe-moves", "--foe-cover", "--foe-shooters", "--foe-gun-damage", "--foe-sig"
+	"--foe-fire",
+	"--foe-moves",
+	"--foe-cover",
+	"--foe-shooters",
+	"--foe-gun-damage",
+	"--foe-sig",
+	"--foe-press",
+	"--foe-wall",
+	"--foe-flank",
 ]
 const OUT_FLAGS: PackedStringArray = ["--kinds-out", "--tracks-out"]
 const STALK_DEFAULT_S: String = "75"
