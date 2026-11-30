@@ -157,6 +157,10 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--foe-press",  # n34 foes: =off gun reloads only when it may fire + 3 s ranged retreat (before)
 	"--foe-wall",  # n34 foes: =off the n33 riot line (before), =hold FoeSigWallHold
 	"--foe-flank",  # n34 foes: =off the SWAT street flank (before), =cover FoeSigPairCover
+	"--block-weight",  # n34 react: =off draws every riot shield block at the fixed 0.3 m slide
+	"--chain-bite",  # n34 react: =off keeps the chainsaw bite at the chest and the grind restart
+	"--rifle-shove",  # n34 react: =off keeps the assault rifle round without a shove
+	"--blast-ring",  # n34 react: =off keeps the rocket spike ring and shards at full size
 ]
 var _values: Dictionary[String, String] = {}
 var _unknown: Array[String] = []

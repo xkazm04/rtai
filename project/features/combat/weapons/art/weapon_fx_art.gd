@@ -138,13 +138,13 @@ static func blast(ci: CanvasItem, b: Vector3, age: int, areas: FightAreas = null
 	var rocket: bool = not bottle and b.z >= FightScorch.MIN_BLAST_M and b.z < FightNukeArt.NUKE_M
 	_blast_cells(ci, b, age, rocket)
 	if b.z < FightNukeArt.NUKE_M:
-		WeaponFxDebris.draw(ci, b, age)  # n5-look (r2_w4): slabs flung over the fireball
+		WeaponFxDebris.draw(ci, b, age, BlastRing.k(rocket))  # n5-look r2_w4: flung slabs
 	return true
 
 
 ## Only the opaque rocket frames use the fixed core. The open ring spans the splash.
 static func blast_radius(frame: int, splash_m: float, rocket: bool) -> float:
-	return BLAST_CORE_M if rocket and frame < 2 else splash_m
+	return BLAST_CORE_M if rocket and frame < 2 else splash_m * BlastRing.k(rocket)
 
 
 static func _blast_cells(ci: CanvasItem, b: Vector3, age: int, rocket: bool) -> void:

@@ -20,11 +20,9 @@ var _gun_log: int = -1
 
 
 func _ready() -> void:
+	TakeLab.apply()
 	_entry = Entry.new()
-	var ppm: float = 32.0
-	if OS.has_environment(PPM_ENV):
-		ppm = float(OS.get_environment(PPM_ENV))
-	_entry.camera_ppm = ppm
+	_entry.camera_ppm = float(OS.get_environment(PPM_ENV)) if OS.has_environment(PPM_ENV) else 32.0
 	RivetLean.snap = OS.get_environment("GTAI_TAKE_NO_SNAP") != "1"  # n33 04c: the before arm
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	get_window().size = Vector2i(1920, 1080)

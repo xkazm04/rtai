@@ -62,7 +62,7 @@ static func fly(r_m: float, k: float, h: float) -> float:
 
 
 ## Draws blast `b` (x, y, radius m) `age` ticks old: the slabs, then the specks over them.
-static func draw(ci: CanvasItem, b: Vector3, age: int) -> void:
+static func draw(ci: CanvasItem, b: Vector3, age: int, reach_k: float = 1.0) -> void:
 	var r: WeaponFxDebris = rules()
 	if not enabled or age >= r.ticks or r.chunks <= 0:
 		return
@@ -70,16 +70,17 @@ static func draw(ci: CanvasItem, b: Vector3, age: int) -> void:
 	var fade: float = clampf((1.0 - k) / 0.3, 0.0, 1.0)
 	var key: float = b.x * 1.37 + b.y * 0.71
 	var c: Vector2 = Vector2(b.x, b.y)
+	var reach: float = b.z * reach_k
 	for i: int in r.chunks:
 		var h: float = hash01(key, i)
 		var dir: Vector2 = Vector2.from_angle(TAU * (float(i) + 0.6 * h) / float(r.chunks))
 		var size: float = lerpf(r.chunk_m.x, r.chunk_m.y, _size_k(r, i, hash01(key, i + 40)))
-		_slab(ci, c + dir * fly(b.z, k, h), size, h * TAU + k * (3.0 + 4.0 * h), key + i, fade)
+		_slab(ci, c + dir * fly(reach, k, h), size, h * TAU + k * (3.0 + 4.0 * h), key + i, fade)
 	var ink: Color = Color(Ink.INK, fade)
 	for j: int in r.specks:
 		var h: float = hash01(key, j + 80)
 		var dir: Vector2 = Vector2.from_angle(TAU * h)
-		var at: Vector2 = c + dir * fly(b.z, k, hash01(key, j + 120)) * 1.1
+		var at: Vector2 = c + dir * fly(reach, k, hash01(key, j + 120)) * 1.1
 		ci.draw_circle(Ink.px(at), r.speck_px * (0.6 + 0.8 * hash01(key, j + 160)), ink)
 
 

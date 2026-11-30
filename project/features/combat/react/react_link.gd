@@ -10,8 +10,6 @@ signal blocked(victim: int, dir: Vector2)
 ## shield blocks take their full bracing step and deaths carry the fallen body along the blow.
 const WOUND_CARRY: float = 0.4
 const DEATH_CARRY: float = 0.8
-## Limp per hp lost: at 60 % of the hp gone the limp is full.
-const LIMP_GAIN: float = 1.6
 ## gunplay's death kinds (CombatArena.kill_landed) over the weapon's hit class: a fire kill
 ## chars, a blast kill throws; `shot` keeps the weapon's own class.
 const KILL_KIND_CLASS: Dictionary[StringName, StringName] = {&"burned": &"burn", &"blown": &"blast"}
@@ -53,6 +51,7 @@ var _kill_kind: Dictionary[int, StringName] = {}
 ## The state family each fighter held last frame (released when its state ends).
 var _held: Dictionary[int, StringName] = {}
 var _ghost_blow: bool = false
+var _hit_weapon: StringName = &""  # the hit being played: the shield block is weighed by it
 
 
 static func make(arena: CombatArena, p_pipe: DeathPipe = null) -> ReactLink:
@@ -120,6 +119,7 @@ func apply(rigs: CharacterRigs) -> void:
 				Log.info("react", "%s on %d, frame %d" % [kind, id, Engine.get_process_frames()])
 		elif _held.get(id, &"") != &"knockdown":
 			_ghost_blow = pipe.table.ghost_wound(weapon) != &""
+			_hit_weapon = weapon
 			_wound(rig, id, hit_class, dir, cover)
 			GunKnock.apply(r, pipe.table.weapon_k(weapon))
 			r.blow = StreetHitClass.blow_of(hit_class, weapon, r.kind)  # n17: the drawn class
@@ -131,18 +131,20 @@ func apply(rigs: CharacterRigs) -> void:
 	near.apply(_arena, rigs, pipe)
 	_relay(rigs)
 	_hold_states(rigs)
-	_limps(rigs)
+	ReactLimp.apply(_arena, rigs)
 
 
 ## A wound family on `rig` (fighter `id`); a round stopped on the shield is announced (blocked).
 ## Rivet's own blow (melee, or a ghost attack's: _ghost_blow) reaches past the slab.
 func _wound(rig: CutRig, id: int, hit_class: StringName, dir: Vector2, cover: bool) -> void:
-	var own: bool = hit_class == &"melee" or _ghost_blow
+	var own: bool = hit_class == &"melee" or _ghost_blow or _hit_weapon in MELEE_IDS
 	var slab: bool = shielded(rig) and not (own and MeleeWound.past_slab)
 	var kind: StringName = pipe.wound(rig, hit_class, dir, slab, cover)
 	wounds += 1
 	if kind == &"shield":
 		blocks += 1
+		var by: StringName = ShieldBlock.weapon_for(_hit_weapon, card_shield.rigs, _arena)
+		ShieldBlock.weigh(HumanReact.on(rig), pipe.table, by)
 		blocked.emit(id, dir)
 
 
@@ -188,7 +190,8 @@ func state_family(h: Fighter) -> StringName:
 	var e: FighterFx = _arena.areas.effect(h)
 	if e == null:
 		return &""
-	if e.stun_ticks > 0 and not _arena.areas.shove.holding_wound(h, e, _arena.tick):
+	var held: bool = _arena.areas.shove.holding_wound(h, e, _arena.tick)
+	if e.stun_ticks > 0 and not held and not melee_wound.sawing(h.id, _arena.tick):
 		return &"stun"
 	if e.burn_ticks > 0:
 		return &"burn"
@@ -230,17 +233,6 @@ func hold(rig: CutRig, fam: StringName, was: StringName, away: Vector2) -> void:
 		r.t = maxf(r.t, r.length * HOLD[was].z)
 
 
-## A human that took a hit and lives (gunplay's armored hp) limps by how hurt it is.
-func _limps(rigs: CharacterRigs) -> void:
-	for h: Fighter in _arena.hostiles:
-		var rig: CutRig = rigs.rig_for(h.id)
-		if rig == null:
-			continue
-		var hurt: float = 1.0 - h.hp / h.max_hp if h.alive() and h.max_hp > 0.0 else 0.0
-		if hurt > 0.0 or rig.react != null:
-			HumanReact.on(rig).limp = clampf(hurt * LIMP_GAIN, 0.0, 1.0)
-
-
 func _relay(rigs: CharacterRigs) -> void:
 	for id: int in _corpses:
 		var rig: CutRig = rigs.rig_for(id)
@@ -277,6 +269,13 @@ func _melee_kill(victim: Fighter, weapon: StringName) -> void:
 ## its human_reactions.json ghost_wound class (CombatArena.struck only carries rounds).
 func _on_wounded(victim: Fighter, weapon: StringName) -> void:
 	var cls: StringName = MeleeWound.hit_class_of(weapon, pipe.table)
+	var swing: Vector2 = (
+		card_shield.swing_block(victim, _arena) if cls == MeleeLethal.BLOCK else Vector2.ZERO
+	)
+	if swing != Vector2.ZERO:  # n34: a riot cop on a wave card has no rig to play the block
+		blocks += 1
+		blocked.emit(victim.id, swing)
+		return
 	if cls != &"" and melee_deaths:
 		var h: Array = melee_wound.hit(_arena, victim, weapon, cls)
 		if not h.is_empty():

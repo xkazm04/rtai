@@ -8,6 +8,8 @@ const TABLE: String = "res://data/tables/human_reactions.json"
 const SCHEMA: String = "gtai.human_reactions/1"
 
 var _weight: Dictionary[StringName, float] = {}
+## block_k (n34 react): how hard a weapon's blow is drawn on a riot shield (ShieldBlock).
+var _block: Dictionary[StringName, float] = {}
 var _len: Dictionary[StringName, float] = {}
 var _travel: Dictionary[StringName, float] = {}
 ## snap_m (n7-ranged): how far the hit throws the body along the blow on its first frames.
@@ -43,6 +45,10 @@ static func shipped(path: String = TABLE) -> ReactTable:
 	var weights: Dictionary = t.object(t.raw, "weapon_k") if t.raw.has("weapon_k") else {}
 	for k: String in weights:
 		rt._weight[StringName(k)] = t.num(weights, k)
+	var blocks: Dictionary = t.object(t.raw, "block_k") if t.raw.has("block_k") else {}
+	for k: String in blocks:
+		if blocks[k] is float or blocks[k] is int:
+			rt._block[StringName(k)] = t.num(blocks, k)
 	var g: Dictionary = t.object(t.raw, "ghost_wound") if t.raw.has("ghost_wound") else {}
 	if HitFeel.feel_flag() == "off":
 		g = {}
@@ -68,6 +74,11 @@ func travel(kind: StringName) -> float:
 
 func weapon_k(weapon: StringName) -> float:
 	return _weight.get(weapon, 0.0)
+
+
+## The weight of `weapon`'s blow on a riot shield (1 = the shield family's own travel).
+func block_k(weapon: StringName) -> float:
+	return _block.get(weapon, _block.get(&"default", 1.0))
 
 
 ## The hit snap of `kind` (m; 0 when the family has none or `--react-snap=off`).

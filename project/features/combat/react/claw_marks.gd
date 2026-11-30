@@ -22,6 +22,11 @@ const KEEP: int = 8
 const SLAB_TICKS: int = 9
 ## The blade mark rides the torso: the gun-height lift times this, so the line crosses his body.
 const TORSO_K: float = 3.0
+## n34 react 03y-b: the saw's bite sat at chest height, off the bar at the hip. It draws at this
+## share of the gun height on a human (machines are lower: MACHINE_SAW_K). `--chain-bite=off`
+## = TORSO_K.
+const SAW_LIFT_K: float = 1.4
+const MACHINE_SAW_K: float = 0.8
 
 var arena: CombatArena
 var enabled: bool = true
@@ -100,6 +105,13 @@ func _add(victim: Fighter, weapon: StringName) -> void:
 		_weapon.remove_at(0)
 
 
+## The height (gun heights) a weapon's mark sits at on `f`.
+static func lift_k(weapon: StringName, f: Fighter) -> float:
+	if weapon != MeleeWound.SAW or not MeleeWound.saw_stagger():
+		return TORSO_K
+	return MACHINE_SAW_K if f.machine else SAW_LIFT_K
+
+
 ## A through-the-slab blow on a shield's front: its flick off the face (one a hit, oldest dropped).
 func _slab(victim: Fighter, dir: Vector2, weapon: StringName) -> void:
 	if not ShieldSparks.fronts(victim, dir):
@@ -140,7 +152,7 @@ func draw(ci: CanvasItem, tick: int) -> void:
 		else:
 			var f: Fighter = _who[i]
 			(blades[w] as BladeMarks).draw(
-				ci, f.pos + ShotLift.up_m() * TORSO_K, m.z, age, not f.machine
+				ci, f.pos + ShotLift.up_m() * lift_k(w, f), m.z, age, not f.machine
 			)
 
 

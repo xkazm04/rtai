@@ -149,3 +149,24 @@ func test_only_a_visible_riot_card_blocks_a_surviving_round() -> void:
 	assert_false(_cop.alive())
 	assert_signal_not_emitted(_link, "blocked")
 	assert_eq(_link.blocks, 0)
+
+
+func test_a_blocked_swing_on_a_visible_card_throws_the_slab_sparks() -> void:
+	assert_null(_rigs.rig_for(_cop.id))
+	_arena.rivet.pos = _cop.pos + Vector2.UP * 1.0
+	_arena.wounded.emit(_cop, MeleeLethal.BLOCK)
+	_link.apply(_rigs)
+	assert_signal_emit_count(_link, "blocked", 1)
+	assert_signal_emitted_with_parameters(_link, "blocked", [_cop.id, Vector2.DOWN])
+	assert_eq(_link.blocks, 1)
+	assert_gt(_blood.oil.drops, 0, "metal sparks, not blood")
+
+
+func test_a_swing_blocked_from_behind_or_on_another_cop_is_no_block() -> void:
+	_arena.rivet.pos = _cop.pos + Vector2.DOWN * 1.0
+	_arena.wounded.emit(_cop, MeleeLethal.BLOCK)
+	_cop.archetype = &"patrol_cop"
+	_arena.rivet.pos = _cop.pos + Vector2.UP * 1.0
+	_arena.wounded.emit(_cop, MeleeLethal.BLOCK)
+	_link.apply(_rigs)
+	assert_signal_not_emitted(_link, "blocked")

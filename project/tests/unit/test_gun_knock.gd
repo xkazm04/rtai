@@ -138,7 +138,7 @@ func test_riot_front_and_melee_families_keep_their_own_offsets() -> void:
 	r.pre(_rig, DT)
 	assert_eq(r.off, Vector2.ZERO)
 	assert_gt(r.slide.length(), 0.0)
-	assert_eq(r.length, 0.4)
+	assert_almost_eq(r.length, 0.4, 0.02, "gloria weighs the block a hair longer, not slower")
 	for family: StringName in [&"fold", &"spin", &"stagger", &"stun"]:
 		r.play(_rig, family, SHOT, _link.pipe.table)
 		GunKnock.apply(r, 1.4)
