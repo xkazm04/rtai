@@ -159,8 +159,12 @@ def unpack(plan_path, art, dest, shift):
         else:
             info['kept_shipped'] = True
         report.append(info)
+    names = [Path(path).name for path in sheets]
     for path, arr in sheets.items():
-        Image.fromarray(arr).save(dest / Path(path).name)
+        # Two pitches' sheets of one name go to <dest>/<pitch dir>/<name>.
+        out = dest / Path(path).parent.name if names.count(Path(path).name) > 1 else dest
+        out.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(arr).save(out / Path(path).name)
     (dest / 'fit.json').write_text(json.dumps(report, indent=1))
     low = [r for r in report if r.get('kept_shipped')]
     print('fitted %d figures into %d sheet(s); min body IoU %.3f; kept shipped: %s' % (
