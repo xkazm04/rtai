@@ -3,6 +3,7 @@ edited figures back into the same cells (same sheet size, same cell, same feet).
 
   kit_redraw.py pack --sheet=<png>:<cols>:<rows>[:<row0>-<row1>][,...] --out=<dir> [--width=1774] [--height=887] [--pad=0.18]
   kit_redraw.py unpack --plan=<dir>/plan.json --art=<codex png> --dest=<dir> [--shift=10]
+  kit_redraw.py specks --new=<png> --old=<shipped png> --out=<png>
   kit_redraw.py --selftest
 
 pack: every non-empty cell is cut to its alpha box plus `pad` of its longer side (clamped to the cell),
@@ -13,7 +14,7 @@ unpack: the Codex image is resized to the plate, keyed (green distance, soft edg
 into the ink), every plate box is scaled back to its crop and slid by at most `shift` px to the
 position whose alpha best overlaps the shipped figure's body (the bottom 75 % of the crop: the head
 is what the edit changes). The crop box of the shipped cell is cleared and the fitted figure laid in.
-Small specks the edit adds far from the shipped figure are dropped. Writes <dest>/<sheet name>
+Writes <dest>/<sheet name>
 (a full sheet, same size as the shipped one) and fit.json (per crop: shift, body IoU before
 and after the slide). A crop whose body IoU stays under 0.55 keeps the shipped pixels (reported).
 """
@@ -166,6 +167,26 @@ def unpack(plan_path, art, dest, shift):
         len(report), len(sheets), min(r['iou'] for r in report), [(r['sheet'], r['cell']) for r in low]))
 
 
+def specks(new, old, out, area=25, reach=7):
+    """Drop specks the edit added: components under `area` px that touch no shipped pixel within `reach`."""
+    import cv2
+    a = np.asarray(Image.open(new).convert('RGBA')).copy()
+    near = cv2.dilate((np.asarray(Image.open(old).convert('RGBA'))[..., 3] > 16).astype(np.uint8),
+                      np.ones((2 * reach + 1, 2 * reach + 1), np.uint8)) > 0
+    n, lab, st, _ = cv2.connectedComponentsWithStats((a[..., 3] > 16).astype(np.uint8), connectivity=8)
+    gone = 0
+    for i in range(1, n):
+        x, y, w, h, size = st[i]
+        if size >= area:
+            continue
+        box = lab[y:y + h, x:x + w] == i
+        if not near[y:y + h, x:x + w][box].any():
+            a[y:y + h, x:x + w, 3][box] = 0
+            gone += 1
+    Image.fromarray(a).save(out)
+    return gone
+
+
 def selftest():
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
@@ -205,6 +226,9 @@ def main(argv):
         return 0
     if argv and argv[0] == 'unpack':
         unpack(a['plan'], a['art'], a['dest'], int(a.get('shift', 10)))
+        return 0
+    if argv and argv[0] == 'specks':
+        print('dropped %d specks -> %s' % (specks(a['new'], a['old'], a['out']), a['out']))
         return 0
     print(__doc__)
     return 2
