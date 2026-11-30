@@ -9,9 +9,8 @@ extends RefCounted
 ## weapon (the before). Sim state: it moves quest 1's replay (DECISION 2026-11-05).
 
 var table: WeaponTable
-## A held fire re-taps a semi gun as soon as it is ready: the quest's evening path fired Gloria
-## every cooldown while held, and its recorded inputs hold the button.
-var tap: bool = true
+## Scripted holds can re-tap when ready. Live semi guns require a new press.
+var tap: bool = GunCadence.legacy_trigger() or LaunchArgs.has("--bot")
 var _rng: RandomNumberGenerator
 var _weapon: StringName = &""
 
