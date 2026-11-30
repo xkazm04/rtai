@@ -45,7 +45,7 @@ func _ready() -> void:
 			_moves.append(StringName(m))
 	_facing = args.number("--facing", 0.0)
 	_ppm = int(args.number("--ppm", 32.0))
-	RivetRecoilDraw.enabled = args.text("--gun-recoil-draw") != "off"
+	RivetRecoilDraw.enabled = args.text("--gun-recoil-draw") != "off"  # the probe: on unless =off
 	ViewMode.select("tilt70")
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	process_priority = -1000
@@ -92,7 +92,11 @@ func _record() -> bool:
 		"draw_feet_px": snappedf(RecoilReading.feet_px(rig), 0.0001),
 		"warped": card.has_meta(RivetRecoilDraw.NOW),
 		"kick": MoveReading.kick(rig),
+		"grid": [card.hframes, card.vframes],
 	}
+	if card.has_meta(RivetRecoilDraw.NOW):
+		var w: RivetRecoilDraw.Warp = card.get_meta(RivetRecoilDraw.NOW)
+		row["warp"] = [w.cell_px, w.tex_px, w.pivot, w.muzzle, w.theta, w.fold]
 	if not _rows.has(_take.weapon):
 		_rows[_take.weapon] = []
 	_rows[_take.weapon].append(row)

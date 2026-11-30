@@ -12,6 +12,8 @@ uniform vec2 muzzle = vec2(1.0, 0.0); // the gun's measured muzzle, cell texels
 uniform float theta = 0.0;           // radians, + = clockwise on screen
 uniform float fold = 0.0;            // texels back along the barrel
 uniform float radius = 30.0;         // the arm/gun capsule's half width, texels
+uniform vec4 feet = vec4(-1000.0);   // the boot line's two ends (xy, zw), cell texels: held still
+uniform float foot_guard = 20.0;     // no warp within this of a boot, texels (eased from 0.4 of it)
 
 
 varying vec4 tint;
@@ -27,7 +29,9 @@ float weight(vec2 q) {
 	float len2 = max(dot(d, d), 1.0);
 	float t = dot(q - pivot, d) / len2;
 	float off = length(q - (pivot + d * clamp(t, 0.0, 1.6)));
-	return smoothstep(0.2, 0.7, t) * (1.0 - smoothstep(radius * 0.6, radius, off));
+	float foot = min(length(q - feet.xy), length(q - feet.zw));
+	float planted = smoothstep(foot_guard * 0.4, foot_guard, foot);
+	return smoothstep(0.2, 0.7, t) * (1.0 - smoothstep(radius * 0.6, radius, off)) * planted;
 }
 
 

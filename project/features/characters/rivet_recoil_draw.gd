@@ -7,13 +7,18 @@ extends RefCounted
 ## fire cell's last tick (REST_TICK), no pop back. The boots and body stay put (the weight is 0
 ## at the shoulder). Clocked by the same recoil decay as the kick (RivetLean.age_ticks); weighted
 ## per gun in DRAW. Only on a cell with a measured muzzle (rivet_muzzle.json). View only: no sim.
-## `--gun-recoil-draw=off` (CastFlags) = the before.
+## OFF by default (n34: the gauntlet pistol take drew Rivet transparent on the warped frames, cause
+## open); `--gun-recoil-draw=on` (CastFlags) turns it on, `=off` = the before.
 
 const SHADER: String = "res://features/characters/rivet_recoil.gdshader"
 ## The shoulder above the boot line, in drawn figure heights (RivetFrames.FIG_PX).
 const SHOULDER_K: float = 0.45
 ## The arm + gun capsule's half width (110-space px).
 const RADIUS_PX: float = 26.0
+## The boot line's ends (+- this share of the figure height) stay put: no warp within FOOT_GUARD_PX
+## of them (110-space px; the camera fire cell draws the gun between his boots).
+const FOOT_K: float = 0.15
+const FOOT_GUARD_PX: float = 14.0
 ## The rise: full this many ticks after the round (half on the round's own frame).
 const RISE_TICKS: float = 1.0
 ## The fire cell holds FIRE_TICKS after a round (RivetFrames); the rest cell after it has no
@@ -44,7 +49,7 @@ const DRAW: Dictionary[StringName, Vector4] = {
 const MAT: StringName = &"rivet_recoil_mat"
 const NOW: StringName = &"rivet_recoil_now"
 
-static var enabled: bool = true
+static var enabled: bool = false
 static var _shader: Shader = null
 
 
@@ -107,6 +112,9 @@ static func warp_of(rig: CutRig, card: Sprite2D) -> Warp:
 	w.pivot = Vector2(size.x * 0.5, -card.offset.y - SHOULDER_K * RivetFrames.FIG_PX * res)
 	w.muzzle = at * res
 	w.radius = RADIUS_PX * res
+	var half: float = FOOT_K * RivetFrames.FIG_PX * res
+	w.feet = Vector4(size.x * 0.5 - half, -card.offset.y, size.x * 0.5 + half, -card.offset.y)
+	w.foot_guard = FOOT_GUARD_PX * res
 	var k: Vector4 = draw_of(weapon)
 	var d: Vector2 = w.muzzle - w.pivot
 	var side: float = clampf(2.0 * d.x / maxf(d.length(), 1.0), -1.0, 1.0)
@@ -137,13 +145,19 @@ class Warp:
 	var theta: float
 	var fold: float
 	var radius: float
+	var feet: Vector4
+	var foot_guard: float
 
 	## The push (cell texels) the warp gives the point `q` (cell texels): rivet_recoil.gdshader.
 	func moved(q: Vector2) -> Vector2:
 		var d: Vector2 = muzzle - pivot
 		var t: float = (q - pivot).dot(d) / maxf(d.length_squared(), 1.0)
 		var off: float = q.distance_to(pivot + d * clampf(t, 0.0, 1.6))
+		var foot: float = minf(
+			q.distance_to(Vector2(feet.x, feet.y)), q.distance_to(Vector2(feet.z, feet.w))
+		)
 		var wt: float = smoothstep(0.2, 0.7, t) * (1.0 - smoothstep(radius * 0.6, radius, off))
+		wt *= smoothstep(foot_guard * 0.4, foot_guard, foot)
 		var turned: Vector2 = (q - pivot).rotated(theta) + pivot
 		return (turned - q - d.normalized() * fold) * wt
 
@@ -155,3 +169,5 @@ class Warp:
 		mat.set_shader_parameter("theta", theta)
 		mat.set_shader_parameter("fold", fold)
 		mat.set_shader_parameter("radius", radius)
+		mat.set_shader_parameter("feet", feet)
+		mat.set_shader_parameter("foot_guard", foot_guard)

@@ -300,7 +300,8 @@
         "2026-11-28: --foe-ranged-panic for n33 foes (dev_loc 49121 -> 49138)",
         "2026-11-28: Record frame-indexed patrol retreat, regroup and released rounds in the paired n33 gauntlet take. (dev_loc 49138 -> 49207)",
         "2026-11-28: --foe-sig in the gauntlet KNOWN_FLAGS for n33 foes (dev_loc 51726 -> 51727)",
-        "2026-11-30: --gun-recoil-draw flag + RivetRecoilDraw hook + recoil probe for n34 recoil (dev_loc 51727 -> 51883)"
+        "2026-11-30: --gun-recoil-draw flag + RivetRecoilDraw hook + recoil probe for n34 recoil (dev_loc 51727 -> 51883)",
+        "2026-11-30: --gun-recoil-draw in the gauntlet flags + recoil census for n34 recoil (dev_loc 51883 -> 51973)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -317,7 +318,7 @@
         "project/dev/foes_n32": 217,
         "project/dev/foes_n33": 1359,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2659,
+        "project/dev/gauntlet": 2660,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1766,
@@ -338,7 +339,7 @@
         "project/dev/prologue_yard": 827,
         "project/dev/quest1_city_fit.gd": 18,
         "project/dev/quest1_city_fit_run.gd": 74,
-        "project/dev/recoil_n34": 156,
+        "project/dev/recoil_n34": 245,
         "project/dev/rivet_arsenal": 1183,
         "project/dev/rivet_motion": 2603,
         "project/dev/save_crash_loop.gd": 14,
@@ -353,7 +354,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 51883
+      "total": 51973
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -686,7 +687,8 @@
         "2026-11-28: --foe-ranged-panic for n33 foes (files_past_soft_cap 79 -> 79)",
         "2026-11-28: KNOWN_FLAGS: n33 fight --hit-shove/--machine-jolt and n33 foes --foe-sig/--foe-ranged-panic meet at merge (files_past_soft_cap 82 -> 82)",
         "2026-11-28: --foe-sig in the gauntlet KNOWN_FLAGS for n33 foes (files_past_soft_cap 82 -> 82)",
-        "2026-11-30: --gun-recoil-draw flag + RivetRecoilDraw hook + recoil probe for n34 recoil (files_past_soft_cap 82 -> 82)"
+        "2026-11-30: --gun-recoil-draw flag + RivetRecoilDraw hook + recoil probe for n34 recoil (files_past_soft_cap 82 -> 82)",
+        "2026-11-30: --gun-recoil-draw in the gauntlet flags + recoil census for n34 recoil (files_past_soft_cap 82 -> 82)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -709,7 +711,7 @@
         "project/dev/foes_n31/play_take.gd": 217,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_stills.gd": 288,
-        "project/dev/gauntlet/gauntlet.gd": 231,
+        "project/dev/gauntlet/gauntlet.gd": 232,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,

@@ -6,8 +6,12 @@ extends GutTest
 const STRIP: String = "res://features/characters/art/view/p70/rivet_eq_pistol.png"
 
 
-func after_each() -> void:
+func before_each() -> void:
 	RivetRecoilDraw.enabled = true
+
+
+func after_each() -> void:
+	RivetRecoilDraw.enabled = false
 
 
 func _rig(weapon: StringName) -> CutRig:
@@ -110,3 +114,17 @@ func test_apply_lends_the_card_its_material_and_gives_it_back() -> void:
 		RivetRecoilDraw.apply(rig, card)
 	assert_null(card.material, "its own (raw) material at rest")
 	assert_eq(RivetRecoilDraw.muzzle_push(card), Vector2.ZERO, "the muzzle back on the drawing")
+
+
+func test_the_camera_cell_keeps_its_boots_and_is_off_by_default() -> void:
+	var rig: CutRig = _rig(&"hand_cannon")
+	_shot(rig)
+	rig.clips.sample(rig, SimClock.TICK_DT)
+	var card: Sprite2D = _card(RivetFrames.Eq.FIRE_CAM)
+	var w: RivetRecoilDraw.Warp = RivetRecoilDraw.warp_of(rig, card)
+	assert_not_null(w, "the camera fire cell warps")
+	assert_lt(w.moved(w.muzzle).y, -2.0, "its gun folds up toward him")
+	assert_almost_eq(w.moved(Vector2(w.feet.x, w.feet.y)).length(), 0.0, 1e-3, "left boot")
+	assert_almost_eq(w.moved(Vector2(w.feet.z, w.feet.w)).length(), 0.0, 1e-3, "right boot")
+	RivetRecoilDraw.enabled = false
+	assert_null(RivetRecoilDraw.warp_of(rig, card), "off: the shipped default (n34)")
