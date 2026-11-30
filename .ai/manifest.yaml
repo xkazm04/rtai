@@ -1,0 +1,40 @@
+# .ai/manifest.yaml - the agent-facing contract for this repo (ai-manifest spec; unknown or
+# missing fields are ignored by readers). Written by the ai-registry onboarding of 2026-11-30.
+schema: ai-manifest
+schemaVersion: 0.1.0
+generatedAt: "2026-11-30"
+
+repo:
+  name: gtai
+  purpose: "RTAI: Uprising - a top-down open-city action game in Godot over a deterministic native city simulation"
+
+# The organization's AI registry - knowledge bundles this repo consumes. Unknown fields MUST
+# be ignored by a reader.
+registry:
+  remote: github:xkazm04/ai-registry
+  local: ../ai-registry
+knowledge:
+  domains: [game-production, software-engineering]
+
+# Scope - what this project does and deliberately does not do. Read by the registry's
+# scripts/build-fleet-map.mjs to classify subjects this project has NO context for. DRAFT
+# written by the registry on 2026-11-30 from the README and AGENTS.md - the owner edits this
+# block, the registry only reads it. Decisions on proposed directions live in the ledger.
+scope:
+  does:
+    - a single-player top-down action game with a living, deterministic city simulation
+    - real-time combat, bosses and police escalation judged by headless fight and gauntlet runs
+    - a narrative campaign voiced through four companion ghosts
+    - shipping on PC with a handheld profile and controller-first input
+  does_not:
+    - multiplayer or online services
+    - racing as a career mode
+    - VR, couch or TV-remote play
+    - a hosted service
+  out_of_scope_categories:
+    - game-production/couch-and-tv-play
+    - game-production/racing-vehicles
+  out_of_scope_subjects:
+    - game-production/racing-career-economy
+    - game-production/visual-script-to-code-transpilation
+  directions_ledger: .ai/directions/ledger.jsonl
