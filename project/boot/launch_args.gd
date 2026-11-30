@@ -164,6 +164,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--rifle-shove",  # n34 react: =off keeps the assault rifle round without a shove
 	"--blast-ring",  # n34 react: =off keeps the rocket spike ring and shards at full size
 	"--damage-types",  # n35 types: =off untyped hits, no resist (before); =on DamageResist
+	"--bot-switch",  # n35 types T5: =on the gauntlet bot switches to its target counter weapon
 ]
 var _values: Dictionary[String, String] = {}
 var _unknown: Array[String] = []

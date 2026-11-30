@@ -27,6 +27,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--pick-hold",
 	"--machine-jolt",
 	"--damage-types",  # n35 types: =off untyped hits (before), =on per-type resists
+	"--bot-switch",  # n35 types T5: =on the bot holds the weapon its target is weakest to
 ]
 ## Ticks the world keeps running after a wave's last kill before the pick cards open: -1 = as long
 ## as that death needs (LastKillHold), 0 = the old behaviour (cards on the clear tick, world frozen

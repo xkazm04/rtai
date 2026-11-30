@@ -51,8 +51,8 @@ func test_an_effective_hit_holds_a_thug_once_per_tell() -> void:
 
 func test_plain_resisted_off_and_humans_do_not_stagger() -> void:
 	var thug: Fighter = _foe(&"robot_thug")
-	assert_false(TypeStagger.after_hit(arena, thug, &"katana"))  # slash 0.8
-	assert_false(TypeStagger.after_hit(arena, thug, &"pistol"))  # pierce 0.75
+	assert_false(TypeStagger.after_hit(arena, thug, &"katana"))  # slash (no row: 1.0)
+	assert_false(TypeStagger.after_hit(arena, thug, &"pistol"))  # pierce 0.85
 	assert_false(TypeStagger.after_hit(arena, thug, &"kerf_slice"))  # untyped
 	var cop: Fighter = _foe(&"patrol_cop")
 	assert_false(TypeStagger.after_hit(arena, cop, &"chainsaw"))
@@ -84,10 +84,10 @@ func test_a_dead_robot_is_not_held() -> void:
 func test_read_names_the_ping_and_the_bite() -> void:
 	var sentry: Fighter = _foe(&"sentry_turret")
 	var thug: Fighter = _foe(&"robot_thug")
-	assert_eq(TypeStagger.read(sentry, &"pistol"), -1)  # pierce 0.4
+	assert_eq(TypeStagger.read(sentry, &"pistol"), -1)  # pierce 0.5
 	assert_eq(TypeStagger.read(thug, &"chainsaw"), 1)  # rend 3.0
-	assert_eq(TypeStagger.read(thug, &"katana"), 0)  # slash 0.8
-	assert_eq(TypeStagger.read(thug, &"pistol"), 0)  # pierce 0.75
+	assert_eq(TypeStagger.read(thug, &"katana"), 0)  # slash (no row: 1.0)
+	assert_eq(TypeStagger.read(thug, &"pistol"), 0)  # pierce 0.85
 	assert_eq(TypeStagger.read(thug, &"no_gun"), 0)
 	DamageResist.mode = &"off"
 	assert_eq(TypeStagger.read(sentry, &"pistol"), 0)

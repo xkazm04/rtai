@@ -38,7 +38,7 @@ func _taken(f: Fighter, amount: float, weapon: StringName) -> float:
 
 func test_k_reads_rows_and_defaults_to_one() -> void:
 	assert_almost_eq(DamageResist.k(&"robot_thug", DamageTypes.REND), 3.0, 1e-6)
-	assert_almost_eq(DamageResist.k(&"robot_thug", DamageTypes.PIERCE), 0.75, 1e-6)
+	assert_almost_eq(DamageResist.k(&"robot_thug", DamageTypes.PIERCE), 0.85, 1e-6)
 	assert_eq(DamageResist.k(&"robot_thug", DamageTypes.ELECTRIC), 1.0)
 	assert_eq(DamageResist.k(&"robot_thug", DamageTypes.NONE), 1.0)
 	assert_eq(DamageResist.k(&"patrol_cop", DamageTypes.REND), 1.0)
@@ -47,7 +47,7 @@ func test_k_reads_rows_and_defaults_to_one() -> void:
 
 func test_resisted_and_weak_hits_on_a_thug() -> void:
 	var thug: Fighter = _foe(&"robot_thug", true)
-	assert_almost_eq(_taken(thug, 1.5, &"katana"), 1.2, 1e-5)  # slash 0.8
+	assert_almost_eq(_taken(thug, 1.5, &"plasma_sword"), 1.2, 1e-5)  # plasma 0.8
 	assert_almost_eq(_taken(thug, 0.34, &"chainsaw"), 1.02, 1e-5)  # rend 3.0
 	assert_almost_eq(_taken(thug, 1.0, &"kerf_slice"), 1.0, 1e-5)  # untyped
 
@@ -65,7 +65,7 @@ func test_plasma_skips_the_shield_front_and_a_blade_does_not() -> void:
 	var shield: Fighter = _foe(&"shield_robot")
 	assert_almost_eq(_taken(shield, 3.0, &"plasma_sword"), 7.5, 1e-5)  # 3 x 1.0 x 2.5
 	var other: Fighter = _foe(&"shield_robot")
-	assert_almost_eq(_taken(other, 1.5, &"katana"), 0.12, 1e-5)  # 1.5 x 0.2 x 0.4
+	assert_almost_eq(_taken(other, 1.5, &"katana"), 0.21, 1e-5)  # 1.5 x 0.2 x 0.7
 
 
 func test_rear_hits_keep_the_rear_mult() -> void:
