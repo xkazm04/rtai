@@ -804,10 +804,9 @@
         "project/tests/unit/test_ghost_deploy_attacks.gd": 204,
         "project/tests/unit/test_gun_fx.gd": 213,
         "project/tests/unit/test_prologue_command_view.gd": 221,
-        "project/tests/unit/test_signature_kills.gd": 223,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 85
+      "total": 84
     },
     "lane_named_dev_dirs": {
       "accepted": [

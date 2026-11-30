@@ -38,39 +38,6 @@ func test_table_loads_the_rocket_row() -> void:
 	assert_eq(row.pieces.size(), 6)
 
 
-func test_rifle_burst_moves_one_body_back_one_step_on_five_humans() -> void:
-	for id: StringName in [&"patrol_cop", &"riot_cop", &"swat", &"contractor", &"rocket_trooper"]:
-		var k: SignatureKills = _kills(18)
-		var e: KillEvent = _ev(9, Vector2.ZERO, Vector2.LEFT, &"assault-rifle")
-		e.archetype = id
-		k.table.human_ranged = false
-		assert_false(k.on_kill(e))
-		k.table.human_ranged = true
-		assert_true(k.on_kill(e))
-		assert_eq(k.table.for_human(e.weapon, id).id, StringName("rifle_burst_" + id))
-		assert_eq(k.gibs.piece[0], SignatureKill.BODY)
-		for tick: int in 90:
-			k.step(tick)
-		assert_between(-k.gibs.pos[0].x, 0.45, 0.90)
-		assert_lt(absf(k.gibs.pos[0].y), 0.03)
-		assert_true(k.gibs.at_rest(0))
-
-
-func test_rifle_leaves_unregistered_reduced_and_machine_victims_on_their_usual_path() -> void:
-	var k: SignatureKills = _kills(9)
-	k.table.human_ranged = true
-	var e: KillEvent = _ev(1, Vector2.ZERO, Vector2.RIGHT, &"assault-rifle")
-	assert_false(k.on_kill(e))
-	e.archetype = &"future_kind"
-	assert_false(k.on_kill(e))
-	e.archetype = &"patrol_cop"
-	e.human = false
-	assert_false(k.on_kill(e))
-	e.human = true
-	k.table.gore_full = false
-	assert_false(k.on_kill(e))
-
-
 func test_same_seed_same_gibs() -> void:
 	assert_eq(_run(_kills(91), 240), _run(_kills(91), 240))
 

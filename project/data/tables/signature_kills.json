@@ -425,6 +425,44 @@
         2.2,
         2.8
       ],
+      "variants": {
+        "contractor": {
+          "cells": {
+            "at": [
+              0,
+              3,
+              7,
+              12
+            ],
+            "grids": {
+              "p55": {
+                "*": "contractor_cannon_blowback.png"
+              },
+              "p70": {
+                "*": "contractor_cannon_blowback.png"
+              }
+            }
+          }
+        },
+        "rocket_trooper": {
+          "cells": {
+            "at": [
+              0,
+              3,
+              7,
+              12
+            ],
+            "grids": {
+              "p55": {
+                "*": "rocket_trooper_cannon_blowback.png"
+              },
+              "p70": {
+                "*": "rocket_trooper_cannon_blowback.png"
+              }
+            }
+          }
+        }
+      },
       "weapon": "hand_cannon",
       "wound_m": 0.2
     },
@@ -1320,6 +1358,44 @@
         0,
         0
       ],
+      "variants": {
+        "contractor": {
+          "cells": {
+            "at": [
+              0,
+              8,
+              14,
+              21
+            ],
+            "grids": {
+              "p55": {
+                "*": "contractor_pistol_snap.png"
+              },
+              "p70": {
+                "*": "contractor_pistol_snap.png"
+              }
+            }
+          }
+        },
+        "rocket_trooper": {
+          "cells": {
+            "at": [
+              0,
+              8,
+              14,
+              21
+            ],
+            "grids": {
+              "p55": {
+                "*": "rocket_trooper_pistol_snap.png"
+              },
+              "p70": {
+                "*": "rocket_trooper_pistol_snap.png"
+              }
+            }
+          }
+        }
+      },
       "weapon": "pistol"
     },
     {
@@ -1435,6 +1511,46 @@
         0,
         0
       ],
+      "variants": {
+        "contractor": {
+          "cells": {
+            "at": [
+              0,
+              4,
+              7,
+              10,
+              18
+            ],
+            "grids": {
+              "p55": {
+                "*": "contractor_smg_stitch.png"
+              },
+              "p70": {
+                "*": "contractor_smg_stitch.png"
+              }
+            }
+          }
+        },
+        "rocket_trooper": {
+          "cells": {
+            "at": [
+              0,
+              4,
+              7,
+              10,
+              18
+            ],
+            "grids": {
+              "p55": {
+                "*": "rocket_trooper_smg_stitch.png"
+              },
+              "p70": {
+                "*": "rocket_trooper_smg_stitch.png"
+              }
+            }
+          }
+        }
+      },
       "weapon": "machine_pistol"
     },
     {
@@ -1696,6 +1812,48 @@
         0,
         0
       ],
+      "variants": {
+        "contractor": {
+          "cells": {
+            "at": [
+              0,
+              12,
+              24
+            ],
+            "grids": {
+              "p55": {
+                "*": "contractor_gatling_shred.png"
+              },
+              "p70": {
+                "*": "contractor_gatling_shred.png"
+              }
+            }
+          },
+          "fx": {
+            "cells_turn_from": -1
+          }
+        },
+        "rocket_trooper": {
+          "cells": {
+            "at": [
+              0,
+              12,
+              24
+            ],
+            "grids": {
+              "p55": {
+                "*": "rocket_trooper_gatling_shred.png"
+              },
+              "p70": {
+                "*": "rocket_trooper_gatling_shred.png"
+              }
+            }
+          },
+          "fx": {
+            "cells_turn_from": -1
+          }
+        }
+      },
       "weapon": "gatling"
     },
     {
@@ -2445,7 +2603,7 @@
       "cone_deg": 4,
       "doc": "The short burst rocks the equipped chest twice, forces one step back along the shot and drops the victim. The five wave humans each keep their own four drawings.",
       "ground_drag": 9,
-      "hitstop_ticks": 1,
+      "hitstop_ticks": 3,
       "id": "rifle_burst",
       "launch_mps": [
         1.9,
