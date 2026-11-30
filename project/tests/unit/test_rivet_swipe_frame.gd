@@ -164,3 +164,16 @@ func test_the_hit_is_the_current_or_the_one_just_ended() -> void:
 	assert_null(RivetSwipeTip.hit_of(c), "past the table")
 	c.hit_index = 1
 	assert_eq(RivetSwipeTip.hit_of(c), c.table.hits[0], "the current one first")
+
+
+## n34 chores C4 (mutate survivor): the stored angle is in the view's own frame, so a rotated view
+## subtracts its global rotation (- not +).
+func test_the_angle_is_taken_in_the_views_own_rotation() -> void:
+	var rig: CutRig = _rig()
+	var v: RivetSwipeView = _view(rig)
+	rig.rotation = 0.6
+	assert_almost_eq(v.global_rotation, 0.6, 0.0001, "the view turns with its rig")
+	v._process(0.0)
+	var want: float = rig.face_to + v._sweep(rig) - v.global_rotation
+	assert_eq(v._angles.size(), 1)
+	assert_almost_eq(v._angles[0], want, 0.0001)

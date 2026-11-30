@@ -111,3 +111,31 @@ func test_only_the_thrust_files_cell_one_is_the_lunge_camera() -> void:
 	assert_true(RivetSwipeTip.lunge_camera(card))
 	card.frame = 0
 	assert_false(RivetSwipeTip.lunge_camera(card), "thrust c0 (0 facing) keeps its held arc")
+
+
+## n34 chores C4 (mutate survivors): two angles are enough for a peak (>= 2, not > 2).
+func test_two_angles_already_keep_a_peak() -> void:
+	var v: RivetSwipeView = _view()
+	_arc(v, [0.0, 1.0], 40.0)
+	assert_gt(v._peak.z, 0.0, "a two-angle arc is kept")
+	v._peak = Vector3.ZERO
+	_arc(v, [0.5], 40.0)
+	assert_eq(v._peak, Vector3.ZERO, "one angle is no arc")
+
+
+## A wind-up cell records where the blade starts (`_from`), flags `_wind`, and keeps the lead.
+func test_a_wind_up_cell_sets_from_and_wind_not_the_lead() -> void:
+	var v: RivetSwipeView = _view()
+	var card: Sprite2D = (v._rigs.rig_for(ID) as CutRig).head_card
+	card.centered = false
+	card.frame = 1
+	card.offset = Vector2(-236.5, -250.0)
+	card.set_meta(RivetFrames.ON, RivetStrips.DIR + "p70/rivet_eq_katana_windup.png")
+	assert_true(RivetSwipeTip.winding(card))
+	v._lead = 1.25
+	v._root = Vector2.ZERO
+	v._drawn_tip(card)
+	assert_true(RivetSwipeTip.tip_of(card).is_finite(), "wind-up cell 1 has a tip")
+	assert_true(v._wind, "winding")
+	assert_false(is_nan(v._from), "the wind-up tip's angle is kept")
+	assert_eq(v._lead, 1.25, "the lead is untouched by a wind-up cell")

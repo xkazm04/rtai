@@ -64,3 +64,34 @@ func test_an_arc_is_only_asked_for_where_no_cell_shows_one() -> void:
 	assert_false(RivetSwipe.needs_arc(away, 2), "toward: the cell draws its own")
 	away.clips.strike_t = -1.0
 	assert_false(RivetSwipe.needs_arc(away, 6), "no strike")
+
+
+## n34 chores C4 (mutate survivors): the held blade's side flips with the combo's last hit, and the
+## glow line's width curve is flat to 0.9 then narrows to GLOW_TIP_K.
+func test_the_held_sweep_takes_its_side_from_the_combos_last_hit() -> void:
+	var pilot: StagePilot = StagePilot.new(PlayerActions.new(false))
+	pilot.melee = PlayerMelee.new(MeleeTable.weapon(&"katana"))
+	var clips: RigClips = RigClips.new()
+	clips.strike_t = 0.02
+	clips.strike_ph = Vector3(0.1, 0.05, 0.1)
+	var arc: float = 1.0
+	pilot.melee.combo.last_index = 1
+	var odd: float = RivetSwipe.held_sweep(pilot, clips, arc)
+	assert_almost_eq(odd, MeleeSwing.angle(clips.strike_t, clips.strike_ph, 1.0, arc, &""), 0.0001)
+	pilot.melee.combo.last_index = 2
+	var even: float = RivetSwipe.held_sweep(pilot, clips, arc)
+	assert_almost_eq(
+		even, MeleeSwing.angle(clips.strike_t, clips.strike_ph, -1.0, arc, &""), 0.0001
+	)
+	assert_ne(odd, even, "the two sides swing opposite ways")
+
+
+func test_the_glow_line_is_flat_then_narrows_at_the_tip() -> void:
+	var line: Line2D = autofree(RivetSwipe.glow_line(Color.WHITE, 6.0))
+	var c: Curve = line.width_curve
+	assert_eq(c.point_count, 3)
+	assert_almost_eq(c.sample(0.0), 1.0, 0.0001)
+	assert_almost_eq(c.sample(0.9), 1.0, 0.0001, "full width to 0.9")
+	assert_almost_eq(c.sample(1.0), RivetSwipe.GLOW_TIP_K, 0.0001, "narrow at the tip")
+	assert_lt(c.sample(0.95), 1.0)
+	assert_gt(c.sample(0.95), RivetSwipe.GLOW_TIP_K)
