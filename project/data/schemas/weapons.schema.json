@@ -148,6 +148,19 @@
             "minimum": 0,
             "type": "number"
           },
+          "damage_type": {
+            "description": "n35 types: the DamageTypes type of every round, splash and lingering fire of this gun; enemies.json resist rows scale it.",
+            "enum": [
+              "pierce",
+              "slash",
+              "rend",
+              "blunt",
+              "electric",
+              "plasma",
+              "fire",
+              "blast"
+            ]
+          },
           "doc": {
             "minLength": 1,
             "type": "string"
@@ -336,7 +349,8 @@
           "spread_recover_dps",
           "stun_s",
           "tier",
-          "tracer_len_m"
+          "tracer_len_m",
+          "damage_type"
         ],
         "type": "object"
       },

@@ -174,6 +174,19 @@
           "minimum": 0,
           "type": "integer"
         },
+        "damage_type": {
+          "description": "n35 types: the DamageTypes type of every contact of this weapon.",
+          "enum": [
+            "pierce",
+            "slash",
+            "rend",
+            "blunt",
+            "electric",
+            "plasma",
+            "fire",
+            "blast"
+          ]
+        },
         "deflect_m": {
           "maximum": 6,
           "minimum": 0,
@@ -282,7 +295,8 @@
         "length_m",
         "move_mult",
         "shield_break_ticks",
-        "vs_shield"
+        "vs_shield",
+        "damage_type"
       ],
       "type": "object"
     }

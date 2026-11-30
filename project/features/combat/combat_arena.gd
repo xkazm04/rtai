@@ -181,7 +181,7 @@ func damage(
 		return
 	if guard != null and guard.blocks_melee(self, victim, killer_id, weapon, kind):
 		return
-	amount *= MeleeLethal.damage_scale(self, victim, kind, killer_id, weapon)
+	amount *= DamageResist.scale(self, victim, kind, killer_id, weapon)  # n35: armour + type
 	kind = MeleeLethal.death_kind(kind)
 	if victim.hp - amount <= 0.0 and victim.kind != Fighter.Kind.RIVET:
 		_events.actor_killed.emit(killer_id, victim.id, kind)

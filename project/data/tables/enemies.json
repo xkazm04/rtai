@@ -142,6 +142,15 @@
       "production_damage": 3.6,
       "production_weapon": "assault-rifle",
       "reaction_s": 0.6,
+      "resist": {
+        "blast": 1.5,
+        "blunt": 1.2,
+        "fire": 0.5,
+        "pierce": 0.6,
+        "plasma": 2,
+        "rend": 2.5,
+        "slash": 0.8
+      },
       "shield_front_mult": 1,
       "signature": {
         "kind": "charge"
@@ -180,6 +189,13 @@
       "production_damage": 0,
       "production_weapon": "assault-rifle",
       "reaction_s": 0.5,
+      "resist": {
+        "blast": 1.5,
+        "fire": 0.6,
+        "pierce": 0.6,
+        "plasma": 2,
+        "rend": 2
+      },
       "shield_front_mult": 1,
       "signature": {
         "burst_damage_scale": 1.45,
@@ -302,9 +318,21 @@
       "morale": 1,
       "peek_s": 0,
       "placement": "far",
+      "plate_ignore": [
+        "rend"
+      ],
       "preferred_m": 11,
       "production_damage": 4,
       "reaction_s": 0.5,
+      "resist": {
+        "blast": 2,
+        "blunt": 0.8,
+        "fire": 0.3,
+        "pierce": 0.4,
+        "plasma": 2,
+        "rend": 3,
+        "slash": 0.4
+      },
       "shield_arc_deg": 120,
       "shield_front_mult": 0.25,
       "speed_mps": 0,
@@ -337,9 +365,21 @@
       "machine": true,
       "morale": 1,
       "peek_s": 0,
+      "plate_ignore": [
+        "plasma"
+      ],
       "preferred_m": 1.5,
       "production_damage": 28,
       "reaction_s": 0.6,
+      "resist": {
+        "blast": 1.5,
+        "blunt": 0.8,
+        "fire": 0.4,
+        "pierce": 0.5,
+        "plasma": 2.5,
+        "rend": 2.5,
+        "slash": 0.4
+      },
       "shield_arc_deg": 170,
       "shield_front_mult": 0.2,
       "signature": {
@@ -379,10 +419,22 @@
       "machine": true,
       "morale": 1,
       "peek_s": 0,
+      "plate_ignore": [
+        "rend"
+      ],
       "preferred_m": 11,
       "production_damage": 28,
       "reaction_s": 0.5,
       "rear_mult": 1.5,
+      "resist": {
+        "blast": 2,
+        "blunt": 0.8,
+        "fire": 0.3,
+        "pierce": 0.35,
+        "plasma": 1.5,
+        "rend": 3,
+        "slash": 0.3
+      },
       "shield_arc_deg": 120,
       "shield_front_mult": 0.5,
       "speed_mps": 1.8,
