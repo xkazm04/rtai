@@ -67,6 +67,14 @@ func test_last_partial_burst_finishes_the_magazine_and_returns_gloria() -> void:
 	assert_eq(arena.rivet.weapon, &"gloria")
 
 
+func test_rifle_bursts_count_from_full_even_with_an_odd_capacity() -> void:
+	var w: CombatTuning.Weapon = CombatTuning.shipped().weapon(&"assault-rifle")
+	w.magazine = 7
+	for remaining: int in [6, 5, 4, 2, 1, 0]:
+		assert_eq(GunCadence.rifle_delay(w, remaining, false), 6)
+	assert_eq(GunCadence.rifle_delay(w, 3, false), 37)
+
+
 func test_a_single_round_burst_always_uses_the_full_recovery() -> void:
 	var w: CombatTuning.Weapon = CombatTuning.shipped().weapon(&"assault-rifle")
 	w.burst = 1
