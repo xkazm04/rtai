@@ -22,6 +22,10 @@ func circle(at: Vector2, radius: float, color: Color) -> void:
 	_canvas.draw_circle(at, radius, color)
 
 
+func polygon(points: PackedVector2Array, color: Color) -> void:
+	_canvas.draw_colored_polygon(points, color)
+
+
 func polyline(points: PackedVector2Array, color: Color, width: float, aa: bool = false) -> void:
 	_canvas.draw_polyline(points, color, width, aa)
 

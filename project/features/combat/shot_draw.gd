@@ -68,16 +68,28 @@ func cased_round(head: Vector2, dir: Vector2, went: float, tick: int) -> void:
 ## The ink shader maps amber to vermilion. Draw the hot jet on the round-colour canvas.
 static func launcher_exhaust(ci: CanvasItem, nozzle: Vector2, dir: Vector2, tick: int) -> void:
 	var rid: RID = for_canvas(ci)._rid
+	var pts: PackedVector2Array = exhaust_points(nozzle, dir, tick)
+	var flame: PackedVector2Array = pts.slice(0, 3)
+	RenderingServer.canvas_item_add_polygon(rid, flame, PackedColorArray([EXHAUST]))
+	RenderingServer.canvas_item_add_line(rid, pts[3], pts[3].lerp(pts[1], 0.55), EXHAUST_CORE, 3.0)
+
+
+## The jet's points (px): the flame triangle's two roots and its tip (21 to 27 px back, flickering
+## every 3 ticks), then the nozzle itself.
+static func exhaust_points(nozzle: Vector2, dir: Vector2, tick: int) -> PackedVector2Array:
 	var base: Vector2 = Ink.px(nozzle)
 	var side: Vector2 = dir.orthogonal() * 4.5
 	var end: Vector2 = base - dir * (21.0 + 3.0 * float(tick % 3))
-	var flame: PackedVector2Array = PackedVector2Array([base + side, end, base - side])
-	RenderingServer.canvas_item_add_polygon(rid, flame, PackedColorArray([EXHAUST]))
-	RenderingServer.canvas_item_add_line(rid, base, base.lerp(end, 0.55), EXHAUST_CORE, 3.0)
+	return PackedVector2Array([base + side, end, base - side, base])
 
 
 ## Original ink puffs for the war cannon and the procedural launcher.
 static func rocket_smoke(ci: CanvasItem, s: Shot, dir: Vector2, went: float, tick: int) -> void:
+	smoke_to(DrawSink.of(ci), s, dir, went, tick)
+
+
+## rocket_smoke() on any sink (a test's DrawRecorder reads the puffs).
+static func smoke_to(ci: DrawSink, s: Shot, dir: Vector2, went: float, tick: int) -> void:
 	var ink: Color = FightAreasArt.SMOKE if s.from_rivet else Color(rim(s), FightAreasArt.SMOKE.a)
 	for k: int in 9:
 		var back: float = 0.9 + float(k) * 0.5
@@ -86,7 +98,7 @@ static func rocket_smoke(ci: CanvasItem, s: Shot, dir: Vector2, went: float, tic
 		var wob: Vector2 = dir.orthogonal() * sin(float(tick - k * 3) * 0.9) * 0.1 * float(k)
 		var r: float = (0.16 + 0.08 * float(k)) * Ink.PX_PER_M
 		var c: Color = Color(ink, ink.a * (1.0 - float(k) / 9.0))
-		ci.draw_circle(Ink.px(s.pos - dir * back + wob), r, c)
+		ci.circle(Ink.px(s.pos - dir * back + wob), r, c)
 
 
 static func bare(ci: CanvasItem, s: Shot, tail: Vector2) -> void:
@@ -153,15 +165,21 @@ static func tracer(ci: CanvasItem, s: Shot, tail: Vector2, head: Vector2, widths
 		RenderingServer.canvas_item_add_circle(rid, Ink.px(p.head), p.dot_r, p.fill)
 
 
+## `pts` with its first point repeated at the end (the outline's closing segment).
+static func closed(pts: PackedVector2Array) -> PackedVector2Array:
+	var ring: PackedVector2Array = pts.duplicate()
+	@warning_ignore("return_value_discarded")
+	ring.append(pts[0])
+	return ring
+
+
 ## Narrow flashes can snap to a degenerate polygon.
 static func flash(
 	ci: CanvasItem, pts: PackedVector2Array, width: float, hostile: bool = false
 ) -> void:
 	if Geometry2D.triangulate_polygon(pts).is_empty():
 		return
-	var ring: PackedVector2Array = pts.duplicate()
-	@warning_ignore("return_value_discarded")
-	ring.append(pts[0])
+	var ring: PackedVector2Array = closed(pts)
 	if not hostile:
 		ci.draw_colored_polygon(pts, Ink.CREAM)
 		ci.draw_polyline(ring, Ink.INK, width, true)
