@@ -6,16 +6,16 @@ const FOUR: String = "swat_armed_walk.png"
 ## Select FOUR to restore the shipped four-drawing walk.
 const WALK: String = EIGHT
 const RUN_EIGHT: String = "swat_planted8_run.png"
-## p70 SHA-256 698193c3835d0c5116672b21b2d45c4b85e6356d5063f6b1ac293b386596fdb9
+## p70 SHA-256 585fc7147cc654b92fdb0846d80f7696c6324185f0a5309f9f7a08ff959bb9cf
 const WALK70: Array[Vector4] = [
-	Vector4(9.5, -2.5, 4.5, -114.5),
-	Vector4(9, -1.5, 4.5, -113.5),
-	Vector4(9, -2.5, 4.5, -115.5),
-	Vector4(12, 3.5, 5, -116.5),
-	Vector4(-11, -1.5, 4, -114.5),
-	Vector4(-10, -1.5, 4, -115.5),
-	Vector4(-0.5, -0.5, 3, -115.5),
-	Vector4(-13, 4.5, 6, -118.5),
+	Vector4(12.5, -3.5, 5, -114.5),
+	Vector4(11.5, -2.5, 5, -113.5),
+	Vector4(12.5, -6.5, 5.5, -116.5),
+	Vector4(12, 2.5, 4.5, -117.5),
+	Vector4(-14.5, -1.5, 4.5, -113.5),
+	Vector4(-12, -1.5, 4, -114.5),
+	Vector4(-3.5, -21.5, 6, -121.5),
+	Vector4(-12.5, 3.5, 5.5, -117.5),
 	Vector4(25.5, 0.5, 8.5, -117.5),
 	Vector4(26.5, 2.5, 9, -114.5),
 	Vector4(10, 0.5, 9, -113.5),
