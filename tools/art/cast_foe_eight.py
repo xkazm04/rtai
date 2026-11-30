@@ -16,6 +16,7 @@ from cast_patrol_eight import review as review_patrol
 from cast_soles import VIEW, body_point, bounds
 
 ART = Path('C:/Users/kazda/kiro/gtai-art/foes-n26')
+TAG = ['t3']  # the source stem suffix; --tag n34 reads the looks-n34 round (set in main)
 FACES = ('down', 'dr', 'right', 'ur', 'up')
 # folder, source stem, shipped sheet, output name, layout, cell width
 JOBS = {
@@ -50,7 +51,8 @@ def sources(job, pitch):
     folder, stem, _, _, layout, _ = JOBS[job]
     out = ART / folder / 'out'
     if layout == 'grid':
-        return [grid_strip(out / (stem.format(p=pitch, f=f) + '.png')) for f in FACES]
+        return [grid_strip(out / (stem.format(p=pitch, f=f).replace('_t3', '_' + TAG[0]) + '.png'))
+                for f in FACES]
     base = out / stem.format(p=pitch, f='')
     return [*figures(Path(str(base) + 'a.png'), 3), *figures(Path(str(base) + 'b.png'), 2)]
 
@@ -118,6 +120,12 @@ def review_patrol_cell(path, dest, cell):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('job', choices=sorted(JOBS))
+    parser.add_argument('--art', help='round folder holding <folder>/out (default: foes-n26)')
+    parser.add_argument('--tag', default='t3', help='source stem suffix (n34: the looks round)')
+    parser.add_argument('--pitches', default='70,55')
     args = parser.parse_args()
-    for pitch in (70, 55):
+    TAG[0] = args.tag
+    if args.art:
+        ART = Path(args.art)
+    for pitch in [int(v) for v in args.pitches.split(',')]:
         pack(args.job, pitch)
