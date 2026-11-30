@@ -313,7 +313,8 @@
         "2026-11-30: n34 merge: reach --baton-arc flag line in launch_args and the gauntlet (dev_loc 52509 -> 52510)",
         "2026-11-30: --kerf-ring and --ppm for n34 chores (dev_loc 52510 -> 52518)",
         "2026-11-30: dev_loc: pick_cards_still dev proof for n34 chores C2 (dev_loc 52518 -> 52557)",
-        "2026-11-30: react matrix accepts --robot-deaths/--robot-death-as for n35 deaths (dev_loc 52557 -> 52559)"
+        "2026-11-30: react matrix accepts --robot-deaths/--robot-death-as for n35 deaths (dev_loc 52557 -> 52559)",
+        "2026-11-30: n35 deaths robot kill census dev probe (dev/deaths_n35) (dev_loc 52559 -> 52642)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -324,6 +325,7 @@
         "project/dev/bots": 692,
         "project/dev/cast": 4241,
         "project/dev/controls": 978,
+        "project/dev/deaths_n35": 83,
         "project/dev/enemy_ai": 2285,
         "project/dev/fight_n33": 2696,
         "project/dev/foes_n31": 1280,
@@ -367,7 +369,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 52559
+      "total": 52642
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -819,11 +821,13 @@
         "2026-11-26: n32 ghost 01: dev measure ghost_n32_kills (every gauntlet kill's played row, all four ghosts); dev-only, excluded from release (lane_named_dev_dirs 6 -> 7)",
         "2026-11-27: foes n33 probe until its gauntlet runner lands in the next commit (lane_named_dev_dirs 9 -> 10)",
         "2026-11-30: --foe-wall/--foe-flank for n34 foes-shoot (lane_named_dev_dirs 9 -> 10)",
-        "2026-11-30: --gun-recoil-draw flag + RivetRecoilDraw hook + recoil probe for n34 recoil (lane_named_dev_dirs 9 -> 10)"
+        "2026-11-30: --gun-recoil-draw flag + RivetRecoilDraw hook + recoil probe for n34 recoil (lane_named_dev_dirs 9 -> 10)",
+        "2026-11-30: n35 deaths robot kill census dev probe (dev/deaths_n35) (lane_named_dev_dirs 11 -> 12)"
       ],
       "files": {
         "project/dev/audio": 1,
         "project/dev/cheats": 1,
+        "project/dev/deaths_n35": 1,
         "project/dev/foes_n32": 1,
         "project/dev/foes_n34": 1,
         "project/dev/ghost_n32": 1,
@@ -834,7 +838,7 @@
         "project/dev/recoil_n34": 1,
         "project/dev/weapon_art": 1
       },
-      "total": 11
+      "total": 12
     },
     "unused_class_names": {
       "accepted": [

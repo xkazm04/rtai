@@ -126,6 +126,10 @@ func _die(h: Fighter, rig: CutRig) -> void:
 	_dead[h.id] = true
 	var away: Vector2 = (h.pos - arena.rivet.pos).normalized()
 	var kind: StringName = pipe.kill_robot(rig, away, deaths.type_of(h.id))
+	Log.info(
+		"robot_deaths",
+		"%s %s by %s at tick %d" % [kind, h.archetype, deaths.weapon_of(h.id), arena.tick]
+	)
 	if not consumed.has(h.id):
 		@warning_ignore("return_value_discarded")
 		deaths.play(h, rig, kind, away)
