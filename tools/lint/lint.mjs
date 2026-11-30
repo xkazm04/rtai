@@ -14,6 +14,7 @@ import { check as constantsCheck } from '../gen_constants/gen.mjs';
 import { validate } from '../lib/mini_schema.mjs';
 import { check as layersCheck } from './layers.mjs';
 import { check as debtCheck } from '../debt/debt.mjs';
+import { lintCheck as enemyRegisterCheck } from '../enemy/register.mjs';
 import { narrow, readScope, toolTestInputs } from './scope.mjs';
 
 // Windows caps a command line at 32767 chars and the gdtoolkit launchers fail silently past it
@@ -161,7 +162,7 @@ function autoloadBudget() {
  *  shared config (it did, n11 tools 01:39: core.bare=true broke the main checkout). */
 export const withoutGitEnv = (env = process.env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^GIT_/i.test(k)));
 
-const TOOL_TEST_GLOBS = ['tools/film/*.test.mjs', 'tools/merge/*.test.mjs', 'tools/codex/*.test.mjs', 'tools/gate/*.test.mjs'];
+const TOOL_TEST_GLOBS = ['tools/film/*.test.mjs', 'tools/merge/*.test.mjs', 'tools/codex/*.test.mjs', 'tools/gate/*.test.mjs', 'tools/enemy/*.test.mjs'];
 
 /** The scope a `--scope=<file>` names (null: the full lint), with a line saying which. */
 export function scopeOf(argv) {
@@ -193,6 +194,7 @@ export function runLint(scope = null) {
     constantsCheck(),
     layersCheck(),
     debtCheck(),
+    enemyRegisterCheck(),
     tool('achievements-validate', node, [gen, 'validate']),
     tool('achievements-drift', node, [gen, '--check']),
     ...(scope && !scope.toolTests ? [] : [tool('tool-tests', node, ['--test', '--test-reporter=spec', ...TOOL_TEST_GLOBS], null, withoutGitEnv())]),

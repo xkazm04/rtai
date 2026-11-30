@@ -646,12 +646,7 @@
           "type": "number"
         },
         "signature": {
-          "enum": [
-            "none",
-            "all",
-            "robot_thug+riot_cop+swat+robot_gunner+contractor",
-            "robot_thug+riot_cop+swat+robot_gunner+contractor+shield_robot"
-          ],
+          "pattern": "^(none|all|[a-z][a-z0-9_]*([+][a-z][a-z0-9_]*)*)$",
           "type": "string"
         },
         "token_hold_s": {

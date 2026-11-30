@@ -1,0 +1,256 @@
+{
+  "$defs": {
+    "kind": {
+      "additionalProperties": false,
+      "properties": {
+        "art": {
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "death_routes": {
+          "additionalProperties": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "doc": {
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "stages": {
+          "additionalProperties": false,
+          "properties": {
+            "audio": {
+              "$ref": "#/$defs/record"
+            },
+            "behaviour": {
+              "$ref": "#/$defs/record"
+            },
+            "data": {
+              "$ref": "#/$defs/record"
+            },
+            "deaths_by_type": {
+              "$ref": "#/$defs/record"
+            },
+            "dots": {
+              "$ref": "#/$defs/record"
+            },
+            "facings": {
+              "$ref": "#/$defs/record"
+            },
+            "fatality": {
+              "$ref": "#/$defs/record"
+            },
+            "feet_scale": {
+              "$ref": "#/$defs/record"
+            },
+            "hit_react": {
+              "$ref": "#/$defs/record"
+            },
+            "react_matrix": {
+              "$ref": "#/$defs/record"
+            },
+            "sheets": {
+              "$ref": "#/$defs/record"
+            },
+            "silhouette": {
+              "$ref": "#/$defs/record"
+            },
+            "tells": {
+              "$ref": "#/$defs/record"
+            },
+            "ttk_band": {
+              "$ref": "#/$defs/record"
+            }
+          },
+          "required": [
+            "audio",
+            "behaviour",
+            "data",
+            "deaths_by_type",
+            "dots",
+            "facings",
+            "fatality",
+            "feet_scale",
+            "hit_react",
+            "react_matrix",
+            "sheets",
+            "silhouette",
+            "tells",
+            "ttk_band"
+          ],
+          "type": "object"
+        },
+        "status": {
+          "enum": [
+            "deployed",
+            "in_pipeline",
+            "retired"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "art",
+        "id",
+        "stages",
+        "status"
+      ],
+      "type": "object"
+    },
+    "record": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "fail",
+            "pass",
+            "waived"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "type": "object"
+    },
+    "spawner": {
+      "additionalProperties": false,
+      "properties": {
+        "doc": {
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "rule": {
+          "enum": [
+            "roster"
+          ],
+          "type": "string"
+        },
+        "table": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "table"
+      ],
+      "type": "object"
+    },
+    "stage": {
+      "additionalProperties": false,
+      "properties": {
+        "how": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "judge": {
+          "enum": [
+            "evidence",
+            "hand",
+            "table"
+          ],
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "how",
+        "id",
+        "judge",
+        "title"
+      ],
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "type": "string"
+    },
+    "kinds": {
+      "items": {
+        "$ref": "#/$defs/kind"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "route_types": {
+      "additionalProperties": {
+        "enum": [
+          "blast",
+          "blunt",
+          "electric",
+          "fire",
+          "pierce",
+          "plasma",
+          "rend",
+          "slash"
+        ],
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.enemy_register/1",
+      "type": "string"
+    },
+    "spawners": {
+      "items": {
+        "$ref": "#/$defs/spawner"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "stages": {
+      "items": {
+        "$ref": "#/$defs/stage"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "kinds",
+    "schema",
+    "spawners",
+    "stages"
+  ],
+  "type": "object"
+}
