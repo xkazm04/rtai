@@ -153,6 +153,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--machine-jolt",  # n33 fight: robot card jolt on by default, =off uses the hit cell
 	"--foe-sig",  # n33 foes: none|all|kind+kind per-kind signature (FoeSig)
 	"--foe-ranged-panic",  # n33 idle probe: fraction of the squad morale retreat duration
+	"--foe-press",  # n34 foes: =off gun reloads only when it may fire + 3 s ranged retreat (before)
 ]
 var _values: Dictionary[String, String] = {}
 var _unknown: Array[String] = []

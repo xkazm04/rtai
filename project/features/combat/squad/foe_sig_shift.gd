@@ -58,8 +58,10 @@ func _shift(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	e.goal = _spot
 	e.gait = _gait
 	_gait.shift_tick = pit.tick
-	# The ordinary trigger is gated for this entire step, so spend its recovery here.
-	_fighter.cooldown = maxi(0, _fighter.cooldown - 1)
+	# The ordinary trigger is gated for this entire step, so spend its recovery here (FoePress
+	# spends it in the gated trigger instead).
+	if not FoePress.reload_always(pit.roster):
+		_fighter.cooldown = maxi(0, _fighter.cooldown - 1)
 	var dir: Vector2 = e.pos.direction_to(_spot)
 	if not map.clear_line(e.pos, _spot):
 		dir = mind.walk_to(_spot, map).normalized()

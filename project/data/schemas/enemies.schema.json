@@ -562,6 +562,14 @@
           "minimum": 0,
           "type": "number"
         },
+        "gun_reload": {
+          "description": "n34 foes: trigger = a squad gun's cooldown counts only on ticks its trigger may run; always = it also reloads while its holder moves or waits (FoePress).",
+          "enum": [
+            "always",
+            "trigger"
+          ],
+          "type": "string"
+        },
         "hearing_m": {
           "maximum": 100,
           "minimum": 0,

@@ -67,7 +67,7 @@ func velocity(pit: EnemyPit, map: GuardRouteMap, fallen: float) -> Vector2:
 	_blind = 0 if e.sees else _blind + 1
 	var panic_ticks: int = pit.roster.panic_ticks
 	if not e.melee():
-		panic_ticks = roundi(panic_ticks * pit.roster.ranged_panic_scale)
+		panic_ticks = roundi(panic_ticks * FoePress.panic_scale(pit.roster))
 	if fallen > e.arch.morale and EnemyBrain.break_morale(e, fallen, panic_ticks):
 		motion = S.PANIC
 		_hold.clear(SquadCoverHold.PANIC)

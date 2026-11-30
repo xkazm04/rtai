@@ -48,7 +48,7 @@ func velocity(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	e.goal = target
 	if outside or holds:
 		_settle(e, pit)
-	else:
+	elif not FoePress.reload_always(pit.roster):
 		_fighter.cooldown = maxi(0, _fighter.cooldown - 1)
 	if not map.clear_line(e.pos, target):
 		return mind.walk_to(target, map)

@@ -180,9 +180,7 @@ func _ranged(mind: SquadMind, h: Fighter, arena: CombatArena, rng: RandomNumberG
 	var ready: bool = e.token and e.has_shot_at(pit.rivet_pos) and gaits.may_fire(mind, pit.tick)
 	ready = ready and (mind.sig == null or mind.sig.may_fire(mind, pit.tick))
 	if not ready or not _map.sight_line(h.pos, pit.rivet_pos):
-		if h.burst_left > 0:
-			mind.paused_rounds = h.burst_left
-		h.burst_left = 0
+		FoePress.gate(h, mind, pit.roster)
 		return null
 	if mind.paused_rounds > 0:
 		h.burst_left = mind.paused_rounds

@@ -493,6 +493,7 @@
     "gait": "split",
     "gait_min_mode_s": 0.6,
     "gait_settle_s": 0.25,
+    "gun_reload": "trigger",
     "hearing_m": 22,
     "max_melee": 2,
     "max_shooters": 2,
