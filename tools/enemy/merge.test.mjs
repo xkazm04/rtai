@@ -10,7 +10,10 @@ test('cell: a recorded pass the tool computes as fail is a contradiction', () =>
 });
 
 test('cell: a recorded fail that now passes must be recorded pass', () => {
-  assert.match(cell('k', 'in_pipeline', { state: 'fail', stage: 'data' }, got('pass')).issue, /record pass/);
+  assert.match(cell('k', 'deployed', { state: 'fail', stage: 'data' }, got('pass')).issue, /record pass/);
+  const ahead = cell('k', 'in_pipeline', { state: 'fail', stage: 'data' }, got('pass'));
+  assert.equal(ahead.issue, undefined, 'a kind in the pipeline may be ahead of its record');
+  assert.match(ahead.stale, /record pass/);
 });
 
 test('cell: a waiver on a computed fail is waived; on a computed pass it is stale, not an issue', () => {

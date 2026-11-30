@@ -7,6 +7,8 @@
 //   node tools/enemy/register.mjs --sync       record every computed pass/fail into enemy_register.json (never adds a waiver)
 //   node tools/enemy/register.mjs --update     tighten the waiver baseline (tools/enemy/waivers.json) to the waivers recorded now
 //   node tools/enemy/register.mjs --accept-waiver="why"   take today's waivers, new ones included, into the baseline
+//   node tools/enemy/register.mjs --kind=<id>  one kind's stages, each open one with its command and bar
+//   node tools/enemy/register.mjs --new=<id> [--art=<prefix>]   add an in_pipeline row (every stage fail)
 // lintCheck() is lint's `enemy-register`: the same rules over the table stages only (see sources.mjs).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -15,6 +17,7 @@ import { canonicalJson } from '../lib/canonical_json.mjs';
 import { ROOT } from '../lib/repo.mjs';
 import { evaluate, STAGE_IDS } from './merge.mjs';
 import { renderPage } from './page.mjs';
+import { addKind, kindLines } from './scaffold.mjs';
 import { loadEvidence, loadTables, REGISTER } from './sources.mjs';
 
 export const PAGE = 'docs/enemies/register.md';
@@ -74,14 +77,25 @@ function writeBaseline(root, waived, accepted) {
 
 function main(argv) {
   const arg = (name) => argv.find((a) => a === name || a.startsWith(`${name}=`));
+  const value = (name) => arg(name)?.split('=').slice(1).join('=');
   const { inp, result, page } = full();
+  if (arg('--new')) {
+    const order = inp.enemies.map((r) => r.id);
+    writeFileSync(join(ROOT, REGISTER), canonicalJson(addKind(inp.register, value('--new'), value('--art') || value('--new'), order)));
+    console.log(`register: ${value('--new')} added in_pipeline; hold it out of every wave table (gauntlet.json roster_exclude) until it deploys`);
+    return 0;
+  }
+  if (arg('--kind')) {
+    for (const line of kindLines(inp.register, result, value('--kind'))) console.log(line);
+    return 0;
+  }
   if (arg('--sync')) {
     writeFileSync(join(ROOT, REGISTER), canonicalJson(sync(inp.register, result)));
     console.log('register: computed states recorded; re-run to see the result');
     return 0;
   }
   if (arg('--update') || arg('--accept-waiver')) {
-    const why = arg('--accept-waiver')?.split('=').slice(1).join('=');
+    const why = value('--accept-waiver');
     if (arg('--accept-waiver') && !why) return console.error('--accept-waiver needs ="<why>"'), 2;
     const base = loadBaseline(ROOT);
     const prior = new Set(base?.waivers ?? []);

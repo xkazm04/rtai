@@ -63,8 +63,21 @@ names a row of that table's `weapons`, `doc` and `hit_fx`. Lint's `data-tables` 
 against `enemies.schema.json`.
 
 While the kind is `in_pipeline`, add it to `gauntlet.json` `roster_exclude`. Otherwise the gauntlet
-composer spawns it at once and lint fails. Then add the register row with `status: "in_pipeline"`
-and `art: "<sheet prefix>"`.
+composer spawns it at once and lint fails. Then add the register row:
+
+```
+node tools/enemy/register.mjs --new=<id> --art=<sheet prefix>
+```
+
+This writes an `in_pipeline` row with every stage at `fail`. Read where the kind stands, with each
+open stage's command and bar, with:
+
+```
+node tools/enemy/register.mjs --kind=<id>
+```
+
+A stage that passes ahead of its record is reported as a note for an `in_pipeline` kind (an error
+once it is deployed). Run `--sync` to record it.
 
 **Pass:** the fields are present and the weapon resolves.
 

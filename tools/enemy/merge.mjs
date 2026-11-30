@@ -16,7 +16,10 @@ export function cell(kind, status, rec, got) {
   out.effective = got ? (got.state === 'fail' && rec.state === 'waived' ? 'waived' : got.state) : rec.state;
   if (rec.state === 'waived' && !rec.reason) out.issue = 'waived without a reason';
   if (got?.state === 'fail' && rec.state === 'pass') out.issue = `recorded pass, computed fail: ${got.detail}`;
-  if (got?.state === 'pass' && rec.state === 'fail') out.issue = `recorded fail, computed pass (${got.detail}): record pass`;
+  if (got?.state === 'pass' && rec.state === 'fail') {
+    // a kind still in the pipeline may be ahead of its record: a note, so --sync can catch it up
+    out[status === 'deployed' ? 'issue' : 'stale'] = `recorded fail, computed pass (${got.detail}): record pass`;
+  }
   if (got?.state === 'pass' && rec.state === 'waived') out.stale = `waiver no longer needed (${got.detail}): record pass`;
   if (!got && rec.state === 'pass' && judgeOf(rec.stage) === 'hand' && !rec.evidence) out.issue = 'hand pass without evidence';
   if (status === 'deployed' && out.effective === 'fail' && !out.issue) out.issue = `deployed with an unwaived fail: ${out.detail}`;
