@@ -116,6 +116,32 @@ func test_apply_lends_the_card_its_material_and_gives_it_back() -> void:
 	assert_eq(RivetRecoilDraw.muzzle_push(card), Vector2.ZERO, "the muzzle back on the drawing")
 
 
+func test_guard_uses_its_own_sheet_on_a_shot_and_still_inherits_the_hit_flash() -> void:
+	var rig: CutRig = _rig(&"pistol")
+	var card: Sprite2D = _card(RivetFrames.Eq.FIRE_SIDE)
+	_shot(rig)
+	RivetRecoilDraw.apply(rig, card)
+	var recoil: Material = card.material
+	PlayerGuardPose.apply(card, "p70", PlayerGuardPose.Phase.LOW, 0)
+	var guard: Sprite2D = card.get_node(PlayerGuardPose.CHILD)
+	assert_eq(card.self_modulate.a, 0.0, "the guard is the only visible body")
+	assert_true(guard.visible)
+	assert_eq(guard.self_modulate.a, 1.0)
+	assert_not_null(recoil)
+	assert_false(guard.use_parent_material, "the gun's cell rect would clip the guard sheet")
+	assert_null(guard.material)
+	card.material = InkHit.flash_material()
+	PlayerGuardPose.apply(card, "p70", PlayerGuardPose.Phase.HELD, 0)
+	assert_true(guard.use_parent_material, "the raised guard still flashes")
+	card.material = recoil
+	PlayerGuardPose.apply(card, "p70", PlayerGuardPose.Phase.MID, 0)
+	assert_false(guard.use_parent_material, "lowering the same guard during recoil")
+	PlayerGuardPose.apply(card, "p70", PlayerGuardPose.Phase.REST, 0)
+	assert_false(guard.visible)
+	assert_eq(card.self_modulate.a, 1.0)
+	assert_eq(card.material, recoil, "the revealed weapon still recoils")
+
+
 func test_the_camera_cell_keeps_its_boots_and_is_off_by_default() -> void:
 	var rig: CutRig = _rig(&"hand_cannon")
 	_shot(rig)
