@@ -53,8 +53,14 @@ Gauntlet census, gun out, seed 1, 1800 ticks (`evidence/n34-recoil/r1.md`):
   folding while the shoulder and boots stay, heavier guns bending harder, the no-warp cases, the material
   lend/return, the camera cell's boots, and off by default.
 - `run_unit --changed`: 4919 passed, 0 failed (1 flaky re-run, not mine). Lint 19/19.
-- Mutation `rivet_recoil_draw.gd` (`--max=20 --tests=test_rivet_recoil_draw`): running at report time, about
-  2.5 min per mutant. Result in `build/n34/mutate.out`. Not quoted.
+- Mutation `rivet_recoil_draw.gd` @ `15b74c533` (`--max=20 --tests=test_rivet_recoil_draw`): **60 %**
+  (killed 12 of 20, 661 s). The 8 survivors are not pinned yet:
+  - :59 `or`->`and`, the tint/rest gate;
+  - :102, the rise edge (`< 0.0`);
+  - :116, the cell row/origin arithmetic (row 0 only in the tests);
+  - :124, the 2.0 side factor and the headroom clamp;
+  - :166, the `tex_px` uniform feed (a shader input that no test reads).
+  Next: tests on a two-row grid, a near-top muzzle, a tinted rig, and the material's uniforms.
 
 ## Digests, decisions, flags
 - No digest moved. View only; quest 1, city sim and parity are untouched.
