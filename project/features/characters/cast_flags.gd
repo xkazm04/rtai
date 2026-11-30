@@ -68,6 +68,8 @@ static func apply(args: PackedStringArray = OS.get_cmdline_user_args()) -> void:
 			RivetKnock.enabled = false
 		elif arg == "--rivet-reload=off":
 			RivetReload.enabled = false
+		elif arg == "--gun-recoil-draw=off":  # n34 recoil R1: no drawn arm/gun recoil (before)
+			RivetRecoilDraw.enabled = false
 		elif arg in WINDUP_FLAGS:
 			_windup(arg)
 		elif arg.begins_with("--ghost-"):

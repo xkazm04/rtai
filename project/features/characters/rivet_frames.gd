@@ -58,6 +58,7 @@ static func step(rig: CutRig) -> void:
 	var hid: Array[CanvasItem] = rig.body.get_meta(HID)
 	StreetView.hide_all(hid)
 	place(rig, card)
+	RivetRecoilDraw.apply(rig, card)  # n34 R1: the round bends his arm and gun
 
 
 ## The weapon out (RivetHeldView publishes the held id while the gun is up), &"" = none.

@@ -299,7 +299,8 @@
         "2026-11-28: n33 foes b50 ring_ticks observer (dev_loc 49055 -> 49121) (dev_loc 49055 -> 49121)",
         "2026-11-28: --foe-ranged-panic for n33 foes (dev_loc 49121 -> 49138)",
         "2026-11-28: Record frame-indexed patrol retreat, regroup and released rounds in the paired n33 gauntlet take. (dev_loc 49138 -> 49207)",
-        "2026-11-28: --foe-sig in the gauntlet KNOWN_FLAGS for n33 foes (dev_loc 51726 -> 51727)"
+        "2026-11-28: --foe-sig in the gauntlet KNOWN_FLAGS for n33 foes (dev_loc 51726 -> 51727)",
+        "2026-11-30: --gun-recoil-draw flag + RivetRecoilDraw hook + recoil probe for n34 recoil (dev_loc 51727 -> 51883)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -337,6 +338,7 @@
         "project/dev/prologue_yard": 827,
         "project/dev/quest1_city_fit.gd": 18,
         "project/dev/quest1_city_fit_run.gd": 74,
+        "project/dev/recoil_n34": 156,
         "project/dev/rivet_arsenal": 1183,
         "project/dev/rivet_motion": 2603,
         "project/dev/save_crash_loop.gd": 14,
@@ -351,7 +353,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 51727
+      "total": 51883
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -683,7 +685,8 @@
         "2026-11-28: n33 foes dodge log (files_past_soft_cap 78 -> 79)",
         "2026-11-28: --foe-ranged-panic for n33 foes (files_past_soft_cap 79 -> 79)",
         "2026-11-28: KNOWN_FLAGS: n33 fight --hit-shove/--machine-jolt and n33 foes --foe-sig/--foe-ranged-panic meet at merge (files_past_soft_cap 82 -> 82)",
-        "2026-11-28: --foe-sig in the gauntlet KNOWN_FLAGS for n33 foes (files_past_soft_cap 82 -> 82)"
+        "2026-11-28: --foe-sig in the gauntlet KNOWN_FLAGS for n33 foes (files_past_soft_cap 82 -> 82)",
+        "2026-11-30: --gun-recoil-draw flag + RivetRecoilDraw hook + recoil probe for n34 recoil (files_past_soft_cap 82 -> 82)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -692,7 +695,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 241,
+        "project/boot/launch_args.gd": 242,
         "project/boot/prologue/prologue_command_view.gd": 255,
         "project/boot/quest1_game.gd": 273,
         "project/core/replay/replay_log.gd": 203,
@@ -729,7 +732,7 @@
         "project/features/bosses/servo/servo_rig.gd": 287,
         "project/features/bosses/servo/servo_swarm.gd": 208,
         "project/features/characters/cut_rig.gd": 263,
-        "project/features/characters/rivet_frames.gd": 202,
+        "project/features/characters/rivet_frames.gd": 203,
         "project/features/city/sim/sim_people.gd": 202,
         "project/features/city/view/city_view.gd": 259,
         "project/features/combat/ai/enemy_pit.gd": 244,
@@ -780,7 +783,8 @@
         "2026-11-27: dev/ground_n32 probes for n32 ground (lane_named_dev_dirs 6 -> 7)",
         "2026-11-27: --foe-shooters, --foe-gun-damage for n32 foes (lane_named_dev_dirs 6 -> 7)",
         "2026-11-26: n32 ghost 01: dev measure ghost_n32_kills (every gauntlet kill's played row, all four ghosts); dev-only, excluded from release (lane_named_dev_dirs 6 -> 7)",
-        "2026-11-27: foes n33 probe until its gauntlet runner lands in the next commit (lane_named_dev_dirs 9 -> 10)"
+        "2026-11-27: foes n33 probe until its gauntlet runner lands in the next commit (lane_named_dev_dirs 9 -> 10)",
+        "2026-11-30: --gun-recoil-draw flag + RivetRecoilDraw hook + recoil probe for n34 recoil (lane_named_dev_dirs 9 -> 10)"
       ],
       "files": {
         "project/dev/audio": 1,
@@ -791,9 +795,10 @@
         "project/dev/gunplay": 1,
         "project/dev/held": 1,
         "project/dev/overlays": 1,
+        "project/dev/recoil_n34": 1,
         "project/dev/weapon_art": 1
       },
-      "total": 9
+      "total": 10
     },
     "unused_class_names": {
       "accepted": [
