@@ -24,9 +24,8 @@ func test_timing_only_variant_keeps_the_gear_that_belongs_to_its_grid() -> void:
 	var row: Dictionary = SignatureKillTable.variant_data(
 		{"id": "snap", "cells": cells}, "patrol_cop", {"cells": {"at": [0, 4]}}
 	)
-	assert_eq(row.cells.at, [0, 4])
-	assert_eq(row.cells.grids, cells.grids)
-	assert_eq(row.cells.loose, cells.loose)
+	var resolved: Dictionary = row["cells"]
+	assert_eq(resolved, cells.merged({"at": [0, 4]}, true))
 
 
 func test_rifle_burst_moves_one_body_back_one_step_on_five_humans() -> void:
