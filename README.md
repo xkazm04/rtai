@@ -73,22 +73,25 @@ the street. AI concept art.*
 
 ## Where it stands
 
-Measured on rtai `main` at `3982af1a` (2026-11-07, after the n8 merge), on the owner's machine:
+Measured on `0839b04ae` (the n34 integration gate, 2026-11-30), merged to `main` as `30769039f`, on the owner's
+machine. The gate's own file is `gate.json` (`gtai.gate/1`); its outcome was pass:
 
 | What | Result |
 |---|---|
-| Lint (format, size, layers, banned APIs, debt ratchet) | 15 of 15 checks pass |
-| Unit and integration tests (GUT, headless) | 1,691 pass, 0 fail |
-| Scenario suite (incl. the 60 s replay) | 52 pass |
-| Native sim vs the GDScript reference (1,200 steps) | bit-exact |
+| Lint (format, size, layers, banned APIs, debt ratchet) | 19 of 19 checks pass over 2,589 GDScript files |
+| Unit and integration tests (GUT, headless) | 4,991 pass, 0 fail, 2 skipped |
+| Scenario suite (incl. the 60 s replay) | 68 pass |
+| Native sim vs the GDScript reference (1,200 steps) | bit-exact; a planted fault is caught at step 629 |
 | Look goldens / block goldens | 11 of 11 / 5 of 5 |
-| Release compile (what an export ships) | 597 scripts, 0 errors |
-| Director reel, 19 combat chapters, in `top`, `tilt70` and `combo` | 19 of 19 in each view, 0 script errors |
+| Release compile (what an export ships) | 1,067 scripts loaded, 0 failed |
+| Director reels in `top`, `tilt70` and `combo` | run in all three views by the same gate (reels "all") |
 
-**Playable today:** quest 1 (`collect-call`) from start to "paid"; the King and Servo arenas; the city with
-traffic, a reacting crowd and the police heat ladder; Rivet's arsenal of guns and melee weapons; the four ghost
-powers. **Views:** `top` (straight down) is the default. `combo` (a 70-degree view in play that eases to 55 when a
-boss engages) replaces it once Rivet's drawn whole-figure frames are in the game.
+**Playable today:** quest 1 (`collect-call`) from start to "paid"; the gauntlet (`res://dev/gauntlet/gauntlet.tscn`,
+with `--pick-view` for the between-wave pick cards: stats, weapons, ghosts, mastery and weapon-effect upgrades);
+the King and Servo arenas; the city with traffic, a reacting crowd and the police heat ladder; Rivet's arsenal of
+guns and melee weapons; the four ghost powers. **Views:** `combo` (a 70-degree view in play that eases to 55 when a
+boss engages) is the default (`"default": "combo"` in [`view.json`](project/data/tables/view.json)); `top`
+(straight down) and `tilt70` are one `--view=` away.
 
 ## Run it
 
