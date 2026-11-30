@@ -38,7 +38,7 @@ export function floorReport(before, neutral) {
     ...(embedded ? [embedded + ' comparisons used serialized embedded results because the original digests were unavailable.'] : []),
     '', '| Profile / controls / pick | Metric | Null-salt floor | Pairs | Cross-seed floor | Pairs |',
     '|---|---|---:|---:|---:|---:|'];
-  const value = (floor) => fmt(floor.estimate) + (Number.isFinite(floor.estimate) && floor.aa_pairs < MIN_AA_PAIRS ? '*' : '');
+  const value = (floor) => floor.all_censored ? 'all censored' : fmt(floor.estimate) + (Number.isFinite(floor.estimate) && floor.aa_pairs < MIN_AA_PAIRS ? '*' : '');
   for (const [stratum, base] of Map.groupBy(beforeRows, (row) => row.stratum)) {
     const matched = nullGroups.get(stratum) ?? [];
     const profile = base[0].a.profile;
