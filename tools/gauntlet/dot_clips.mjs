@@ -131,15 +131,15 @@ function circle(frame, [x, y], radius, colour, inner = 0) {
   });
 }
 
-function trailSegment(frame, a, b, age) {
+function trailSegment(frame, a, b, age, colour = SUBJECT, span = HZ) {
   const dx = b[0] - a[0], dy = b[1] - a[1], length2 = dx * dx + dy * dy;
   if (!length2) return;
   const bounds = [Math.min(a[0], b[0]) - 2, Math.min(a[1], b[1]) - 2,
     Math.max(a[0], b[0]) + 2, Math.max(a[1], b[1]) + 2];
-  paint(frame, bounds, SUBJECT, (x, y) => {
+  paint(frame, bounds, colour, (x, y) => {
     const f = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / length2));
     if ((x - a[0] - f * dx) ** 2 + (y - a[1] - f * dy) ** 2 > 4) return 0;
-    return 1 - 0.7 * (age - f * STEP) / HZ;
+    return 1 - 0.7 * (age - f * STEP) / span;
   });
 }
 
@@ -176,8 +176,20 @@ export function isPartner(foe, other, subject, otherPos, tick) {
     Math.hypot(otherPos[0] - subject[0], otherPos[1] - subject[1]) <= PARTNER_M;
 }
 
+function partnerTrail(frame, other, tick, project, span) {
+  let last = null;
+  for (let t = tick - Math.min(span, 2 * HZ); t <= tick; t += STEP) {
+    const pos = t >= other.spawn && positionAt(other.s, t);
+    if (!pos) continue;
+    const point = project(pos);
+    if (last) trailSegment(frame, last, point, tick - t + STEP, PARTNER, Math.min(span, 2 * HZ));
+    last = point;
+  }
+}
+
 /** One independent, tightly packed RGB24 buffer per step. +y on the street maps to +y on screen. */
-export function renderWindow(tracks, foe, t0, { ticks = TICKS, partners = false } = {}) {
+export function renderWindow(tracks, foe, t0, { ticks = TICKS, partners = false, trail = 1, marks = false } = {}) {
+  const span = Math.round(trail * HZ);
   const steps = [];
   let cx = 0, cy = 0;
   for (let tick = t0; tick < t0 + ticks; tick += STEP) {
@@ -194,18 +206,24 @@ export function renderWindow(tracks, foe, t0, { ticks = TICKS, partners = false 
   return steps.map(({ tick, subject, rivet }) => {
     const frame = Buffer.from(ground);
     let last = null;
-    for (let t = tick - HZ; t <= tick; t += STEP) {
+    for (let t = tick - span; t <= tick; t += STEP) {
       const pos = t >= foe.spawn && positionAt(foe.s, t);
       if (!pos) continue;
       const point = project(pos);
-      if (last) trailSegment(frame, last, point, tick - t + STEP);
+      if (last) trailSegment(frame, last, point, tick - t + STEP, SUBJECT, span);
+      // A bright tick every half second along the trail: their spacing is the speed (a charge is
+      // wide apart, a plant is a pile).
+      if (marks && (tick - t) % (HZ / 2) === 0) circle(frame, point, 3.5, [255, 255, 255]);
       last = point;
     }
     for (const other of tracks.foes) {
       if (other.uid === foe.uid || tick < other.spawn || tick >= (other.death ?? Infinity)) continue;
       const pos = positionAt(other.s, tick);
       if (!pos) continue;
-      if (partners && isPartner(foe, other, subject, pos, tick)) circle(frame, project(pos), 0.3 * PPM, PARTNER);
+      if (partners && isPartner(foe, other, subject, pos, tick)) {
+        if (marks) partnerTrail(frame, other, tick, project, span);
+        circle(frame, project(pos), 0.3 * PPM, PARTNER);
+      }
       else circle(frame, project(pos), 0.35 * PPM, RING, 0.35 * PPM - 2);
     }
     circle(frame, project(rivet), 0.6 * PPM, [24, 24, 24]);
@@ -299,7 +317,7 @@ function findFfmpeg() {
   return spawnSync('ffmpeg', ['-version'], { windowsHide: true }).status === 0 ? 'ffmpeg' : null;
 }
 
-function writeClips(windows, out, kinds, { ticks = TICKS, partners = false } = {}) {
+function writeClips(windows, out, kinds, { ticks = TICKS, partners = false, trail = 1, marks = false } = {}) {
   mkdirSync(out, { recursive: true });
   const key = [], lines = ['# Enemy blind test', '', `Candidate kinds: ${kinds.join(', ')}`, ''];
   const ffmpeg = findFfmpeg();
@@ -307,7 +325,7 @@ function writeClips(windows, out, kinds, { ticks = TICKS, partners = false } = {
   for (const [i, { tracks, foe, t0 }] of windows.entries()) {
     const clip = `clip_${String(i + 1).padStart(2, '0')}`;
     const { start, ticks: length } = widenWindow(tracks, foe, t0, ticks);
-    const frames = renderWindow(tracks, foe, start, { ticks: length, partners });
+    const frames = renderWindow(tracks, foe, start, { ticks: length, partners, trail, marks });
     const links = [`[contact sheet](${clip}.png)`];
     if (ffmpeg) {
       const result = spawnSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'rawvideo',
@@ -326,9 +344,9 @@ function writeClips(windows, out, kinds, { ticks = TICKS, partners = false } = {
 }
 
 function main() {
-  const options = Object.fromEntries(['tracks', 'out', 'per-kind', 'seed', 'kinds', 'score', 'key', 'seconds', 'shuffle-seed']
+  const options = Object.fromEntries(['tracks', 'out', 'per-kind', 'seed', 'kinds', 'score', 'key', 'seconds', 'shuffle-seed', 'trail']
     .map(name => [name, { type: 'string' }]));
-  const { values } = parseArgs({ options: { ...options, partners: { type: 'boolean' } } });
+  const { values } = parseArgs({ options: { ...options, partners: { type: 'boolean' }, marks: { type: 'boolean' } } });
   if (values.score || values.key) {
     if (!values.score || !values.key) throw new Error('supply both --score=<answers.json> and --key=<key.json>');
     const { byKind, overall } = scoreAnswers(readJson(values.key), readJson(values.score));
@@ -348,7 +366,10 @@ function main() {
   if (!(seconds >= 4) || seconds * HZ % STEP) throw new Error('--seconds must be a number of at least 4');
   const windows = pickWindows(tracks, { perKind, seed, kinds: values.kinds?.split(',') });
   if (shuffleSeed !== undefined) shuffle(windows, randomSource(Number(shuffleSeed)));
-  writeClips(windows, values.out, kinds, { ticks: seconds * HZ, partners: values.partners ?? false });
+  const trail = Number(values.trail ?? 1);
+  if (!(trail >= 1 && trail <= 8)) throw new Error('--trail must be 1 to 8 seconds');
+  writeClips(windows, values.out, kinds,
+    { ticks: seconds * HZ, partners: values.partners ?? false, trail, marks: values.marks ?? false });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
