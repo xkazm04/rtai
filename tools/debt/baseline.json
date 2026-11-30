@@ -687,7 +687,8 @@
         "2026-11-28: --foe-ranged-panic for n33 foes (files_past_soft_cap 79 -> 79)",
         "2026-11-28: KNOWN_FLAGS: n33 fight --hit-shove/--machine-jolt and n33 foes --foe-sig/--foe-ranged-panic meet at merge (files_past_soft_cap 82 -> 82)",
         "2026-11-28: --foe-sig in the gauntlet KNOWN_FLAGS for n33 foes (files_past_soft_cap 82 -> 82)",
-        "2026-11-30: --baton-arc flag line in launch_args/gauntlet and one smear-view line for n34 reach (files_past_soft_cap 82 -> 82)"
+        "2026-11-30: --baton-arc flag line in launch_args/gauntlet and one smear-view line for n34 reach (files_past_soft_cap 82 -> 82)",
+        "2026-11-30: rivet_strips.gd FOOT_PX entry for the taller chainsaw sheet (n34 reach) (files_past_soft_cap 82 -> 83)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -734,6 +735,7 @@
         "project/features/bosses/servo/servo_swarm.gd": 208,
         "project/features/characters/cut_rig.gd": 263,
         "project/features/characters/rivet_frames.gd": 202,
+        "project/features/characters/rivet_strips.gd": 204,
         "project/features/city/sim/sim_people.gd": 202,
         "project/features/city/view/city_view.gd": 259,
         "project/features/combat/ai/enemy_pit.gd": 244,
@@ -773,7 +775,7 @@
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 82
+      "total": 83
     },
     "lane_named_dev_dirs": {
       "accepted": [

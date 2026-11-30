@@ -37,7 +37,11 @@ const NO_ARC: Dictionary[String, Array] = {"p55": [&"electro_baton"]}
 const LEFT_NO_SWING: Array[StringName] = [&"electro_baton"]
 ## n10: a strip whose weapon hangs below his feet is cut with its feet this far above the cell
 ## bottom (tools/art/rivet_frames.py body_band prints it), keyed "<art key>/<file>".
-const FOOT_PX: Dictionary[String, float] = {"p70/rivet_eq_electro_baton_left.png": 35.0}
+## n34: the chainsaw sheet's canvas grows 43 rows under its cells: (2 + 43) / RES (x1.5).
+const FOOT_PX: Dictionary[String, float] = {
+	"p70/rivet_eq_electro_baton_left.png": 35.0,
+	"p70/rivet_eq_chainsaw.png": 30.0,
+}
 ## n9 it5: a stream's drawn DIAGONAL fire cells (tools/art/rivet_flame_diag.py: the library's
 ## fire_diag cells, the left ones drawn): rivet_eq_<weapon>_diag.png, 4 cells (3/4 toward right,
 ## 3/4 away right, 3/4 toward left, 3/4 away left) by octant. A toward flame reaches below his

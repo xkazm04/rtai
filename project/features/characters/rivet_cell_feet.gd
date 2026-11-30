@@ -16,8 +16,9 @@ const FEET: Dictionary[String, float] = {
 	"p70/rivet_eq_katana.png:6": 120.0,
 	"p70/rivet_eq_plasma_sword.png:5": 23.0,
 	"p70/rivet_eq_plasma_sword.png:6": 78.0,
-	"p70/rivet_eq_chainsaw.png:5": 29.0,
-	"p70/rivet_eq_chainsaw.png:6": 75.0,
+	# n34 reach: 43 more rows below the cells (cell 6's saw is longer): 29 -> 72, 75 -> 118
+	"p70/rivet_eq_chainsaw.png:5": 72.0,
+	"p70/rivet_eq_chainsaw.png:6": 118.0,
 	"p70/rivet_eq_electro_baton.png:5": 18.0,
 	"p70/rivet_eq_electro_baton.png:6": 57.0,
 	"p55/rivet_eq_katana.png:6": 46.0,

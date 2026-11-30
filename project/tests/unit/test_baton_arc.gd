@@ -60,3 +60,21 @@ func test_end_meets_the_crescent_inside_its_outer_edge() -> void:
 func test_start_is_from_m_but_never_past_half_the_end() -> void:
 	assert_almost_eq(BatonArc.start_px(100.0, 20.0), BatonArc.FROM_M * SimConst.PX_PER_M, 0.001)
 	assert_almost_eq(BatonArc.start_px(20.0, 4.0), 9.0, 0.001)
+
+
+func test_the_throw_is_sideways_of_the_angle() -> void:
+	var pts: PackedVector2Array = BatonArc.bolt(Vector2.ZERO, PI * 0.5, 0.0, 80.0, 1)
+	var thrown: bool = false
+	for i: int in range(1, BatonArc.SEGMENTS):
+		assert_almost_eq(pts[i].y, 10.0 * i, 0.001)  # along the angle: straight steps
+		thrown = thrown or absf(pts[i].x) > 0.1
+	assert_true(thrown)
+
+
+func test_points_run_from_start_to_end_for_a_swing_radius() -> void:
+	var root: Vector2 = Vector2(5.0, 5.0)
+	var pts: PackedVector2Array = BatonArc.points(root, 0.0, 100.0, 0)
+	var thick: float = 100.0 * RivetSwipeTip.THIN
+	assert_almost_eq(pts[0].x - root.x, BatonArc.start_px(100.0, thick), 0.001)
+	assert_almost_eq(pts[BatonArc.SEGMENTS].x - root.x, BatonArc.end_px(100.0, thick), 0.001)
+	assert_lt(BatonArc.end_px(100.0, thick), 100.0)

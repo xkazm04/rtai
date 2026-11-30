@@ -65,6 +65,12 @@ static func start_px(r_out: float, thick: float) -> float:
 	return minf(FROM_M * SimConst.PX_PER_M, end_px(r_out, thick) * 0.5)
 
 
+## The arc for a swing of outer radius `r_out` (px) leading at `angle`: its polyline about `root`.
+static func points(root: Vector2, angle: float, r_out: float, phase: int) -> PackedVector2Array:
+	var thick: float = r_out * RivetSwipeTip.THIN
+	return bolt(root, angle, start_px(r_out, thick), end_px(r_out, thick), phase)
+
+
 ## Draws the arc on `canvas` (from its _draw) when `on`: ink under a pale edge under a white
 ## core, to the crescent's lead at `angle`.
 static func draw(
@@ -72,10 +78,7 @@ static func draw(
 ) -> void:
 	if not on:
 		return
-	var thick: float = r_out * RivetSwipeTip.THIN
-	var pts: PackedVector2Array = bolt(
-		root, angle, start_px(r_out, thick), end_px(r_out, thick), Engine.get_process_frames() >> 1
-	)
+	var pts: PackedVector2Array = points(root, angle, r_out, Engine.get_process_frames() >> 1)
 	canvas.draw_polyline(pts, Color(Ink.INK, fade), INK_PX, true)
 	canvas.draw_polyline(pts, Color(EDGE, EDGE.a * fade), EDGE_PX, true)
 	canvas.draw_polyline(pts, Color(CORE, fade), CORE_PX, true)
