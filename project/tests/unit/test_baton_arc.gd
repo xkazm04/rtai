@@ -78,3 +78,19 @@ func test_points_run_from_start_to_end_for_a_swing_radius() -> void:
 	assert_almost_eq(pts[0].x - root.x, BatonArc.start_px(100.0, thick), 0.001)
 	assert_almost_eq(pts[BatonArc.SEGMENTS].x - root.x, BatonArc.end_px(100.0, thick), 0.001)
 	assert_lt(BatonArc.end_px(100.0, thick), 100.0)
+
+
+func test_the_throw_values_at_known_points() -> void:
+	assert_almost_eq(BatonArc.offset_of(3, 0), -1.6, 0.0001)
+	assert_almost_eq(BatonArc.offset_of(2, 1), 0.0, 0.0001)
+	assert_almost_eq(BatonArc.offset_of(4, 2), 3.2, 0.0001)
+	assert_almost_eq(BatonArc.offset_of(1, 1), -3.2, 0.0001)
+	assert_eq(BatonArc.offset_of(0, 3), 0.0)
+	assert_eq(BatonArc.offset_of(BatonArc.SEGMENTS, 3), 0.0)
+
+
+func test_a_throw_is_clockwise_of_the_angle() -> void:
+	var pts: PackedVector2Array = BatonArc.bolt(Vector2.ZERO, 0.0, 0.0, 80.0, 0)
+	for i: int in range(1, BatonArc.SEGMENTS):
+		assert_almost_eq(pts[i].y, BatonArc.offset_of(i, 0), 0.0001)
+		assert_almost_eq(pts[i].x, 10.0 * i, 0.0001)
