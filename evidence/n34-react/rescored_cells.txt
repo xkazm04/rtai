@@ -1,0 +1,15 @@
+assault-rifle/patrol_cop 1 2
+assault-rifle/swat 1 2
+assault-rifle/contractor 1 2
+pistol/robot_thug 1 2
+machine_pistol/robot_thug 1 2
+gatling/robot_thug 1 2
+gloria/robot_thug 1 2
+plasma_rifle/robot_thug 1 2
+assault-rifle/robot_thug 1 2
+pistol/robot_gunner 1 2
+machine_pistol/robot_gunner 1 2
+gatling/robot_gunner 1 2
+gloria/robot_gunner 1 2
+plasma_rifle/robot_gunner 1 2
+assault-rifle/robot_gunner 1 2

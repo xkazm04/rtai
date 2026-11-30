@@ -1,0 +1,66 @@
+{
+  "seeds": [
+    {
+      "rig": 15,
+      "seed": 1,
+      "skipped_by_weapon": {},
+      "ticks": 9000
+    },
+    {
+      "rig": 21,
+      "seed": 2,
+      "skipped_by_weapon": {},
+      "ticks": 6580
+    },
+    {
+      "rig": 9,
+      "seed": 3,
+      "skipped_by_weapon": {},
+      "ticks": 6379
+    },
+    {
+      "rig": 8,
+      "seed": 4,
+      "skipped_by_weapon": {},
+      "ticks": 6010
+    },
+    {
+      "rig": 9,
+      "seed": 5,
+      "skipped_by_weapon": {},
+      "ticks": 9000
+    },
+    {
+      "rig": 21,
+      "seed": 6,
+      "skipped_by_weapon": {},
+      "ticks": 9000
+    },
+    {
+      "rig": 4,
+      "seed": 7,
+      "skipped_by_weapon": {},
+      "ticks": 9000
+    },
+    {
+      "seed": 8,
+      "skipped_by_weapon": {},
+      "ticks": 7612
+    },
+    {
+      "rig": 6,
+      "seed": 9,
+      "skipped_by_weapon": {},
+      "ticks": 9000
+    },
+    {
+      "seed": 10,
+      "skipped_by_weapon": {},
+      "ticks": 3010
+    }
+  ],
+  "total": {
+    "rig": 93,
+    "skipped_by_weapon": {}
+  }
+}

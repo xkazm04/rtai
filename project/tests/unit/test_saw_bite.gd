@@ -47,3 +47,31 @@ func test_chain_bite_off_is_the_old_spin_gap_and_chest_height() -> void:
 	assert_eq(MeleeWound.hit_class_of(&"chainsaw", ReactTable.shipped()), &"melee")
 	assert_eq(MeleeWound.gap_of(&"chainsaw"), MeleeWound.GAP_TICKS)
 	assert_eq(ClawMarks.lift_k(&"chainsaw", man), ClawMarks.TORSO_K)
+
+
+func test_a_saw_grind_plays_one_stagger_on_a_full_rig_and_does_not_restart_it() -> void:
+	var events: EventBus = autofree(EventBus.new())
+	var rng: RngRegistry = RngRegistry.new(9)
+	var arena: CombatArena = CombatArena.new(CombatTuning.shipped(), events, rng.stream(&"combat"))
+	var cop: Fighter = Fighter.make(Fighter.Kind.GUARD, 9, Vector2(4.0, 0.0), 8.0)
+	cop.archetype = &"patrol_cop"
+	arena.hostiles.append(cop)
+	var rigs: CharacterRigs = add_child_autofree(CharacterRigs.new())
+	@warning_ignore("return_value_discarded")
+	rigs.feed.put(0, cop.id, BodyPlan.Kind.COP, cop.pos * SimConst.PX_PER_M, Vector2.ZERO)
+	var ctx_events: EventBus = autofree(EventBus.new())
+	var data: DataStore = autofree(DataStore.new())
+	rigs.setup(World.build_context(ctx_events, data, 9))
+	rigs.step_ticks(1)
+	var link: ReactLink = ReactLink.make(arena)
+	arena.rivet.pos = Vector2.ZERO
+	arena.wounded.emit(cop, &"chainsaw")
+	link.apply(rigs)
+	var r: HumanReact = rigs.rig_for(cop.id).react
+	assert_eq(r.kind, &"stagger", "the grind staggers him, a drawn hit cell")
+	r.t = r.length * 0.5
+	for tick: int in range(1, MeleeWound.SAW_GAP_TICKS):
+		arena.tick = tick
+		arena.wounded.emit(cop, &"chainsaw")
+		link.apply(rigs)
+	assert_gte(r.t, r.length * 0.5, "a grind tick inside the gap did not restart the family")
