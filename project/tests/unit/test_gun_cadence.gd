@@ -20,11 +20,13 @@ func _shot_ticks(arena: CombatArena, ticks: int, release: int = -1) -> Array[int
 
 
 func _quest_pistol(profile: String, bot: bool = false) -> CombatArena:
-	LaunchArgs.parse(["--gun-cadence=" + profile])
+	var flags: PackedStringArray = ["--gun-cadence=" + profile]
+	if bot:
+		@warning_ignore("return_value_discarded")
+		flags.append("--bot=average")
+	LaunchArgs.parse(flags)
 	var arena: CombatArena = _arena()
 	var guns: StageGuns = StageGuns.make(RngRegistry.new(9).stream(&"quest_guns"))
-	if bot:
-		guns.tap = true
 	arena.rivet.weapon = &"pistol"
 	guns.sync(arena)
 	return arena
@@ -51,6 +53,48 @@ func test_rifle_held_shot_ticks_and_a_fresh_pickup() -> void:
 		assert_eq(arena.rifle_ammo, 30)
 		arena.rivet.cooldown = 0
 		assert_eq(_shot_ticks(arena, 19), [0, 6, 12, 18])
+
+
+func test_last_partial_burst_finishes_the_magazine_and_returns_gloria() -> void:
+	LaunchArgs.parse(["--gun-cadence=new"])
+	var arena: CombatArena = _arena()
+	arena.rifle_drops.append(arena.rivet.pos)
+	assert_true(arena.grab_rifle(1.0))
+	var shots: Array[int] = _shot_ticks(arena, 392)
+	assert_eq(shots.size(), 30)
+	assert_eq(shots.slice(-2), [385, 391])
+	assert_eq(arena.rifle_ammo, 0)
+	assert_eq(arena.rivet.weapon, &"gloria")
+
+
+func test_a_single_round_burst_always_uses_the_full_recovery() -> void:
+	var w: CombatTuning.Weapon = CombatTuning.shipped().weapon(&"assault-rifle")
+	w.burst = 1
+	assert_eq(GunCadence.rifle_delay(w, 29, false), 37)
+	assert_eq(GunCadence.rifle_delay(w, 29, true), 37)
+
+
+func test_machine_pistol_keeps_firing_while_held_at_its_selected_rate() -> void:
+	for profile: String in ["old", "new"]:
+		LaunchArgs.parse(["--gun-cadence=" + profile])
+		var arena: CombatArena = _arena()
+		arena.gun = GunHand.make(WeaponTable.shipped(), &"machine_pistol", arena._rng)
+		assert_eq(_shot_ticks(arena, 60).size(), 15 if profile == "old" else 10)
+
+
+func test_default_arena_rifle_waits_after_four_rounds() -> void:
+	LaunchArgs.parse([])
+	var arena: CombatArena = _arena()
+	arena.rifle_drops.append(arena.rivet.pos)
+	assert_true(arena.grab_rifle(1.0))
+	assert_eq(_shot_ticks(arena, 56), [0, 6, 12, 18, 55])
+
+
+func test_default_uses_the_measured_light_rates() -> void:
+	LaunchArgs.parse([])
+	var table: WeaponTable = WeaponTable.shipped()
+	assert_eq(table.weapon(&"pistol").interval_ticks, 24)
+	assert_eq(table.weapon(&"machine_pistol").interval_ticks, 6)
 
 
 func test_only_the_two_light_guns_change_their_table_intervals() -> void:

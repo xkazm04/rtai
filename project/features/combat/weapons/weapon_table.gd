@@ -29,7 +29,7 @@ var _errors: Array[String] = []
 static func shipped(path: String = TABLE) -> WeaponTable:
 	var t: DataTable = DataTable.open(path, SCHEMA)
 	var table: WeaponTable = from_table(t)
-	if path == TABLE and table.ok() and GunCadence.legacy():
+	if path == TABLE and table.ok() and GunCadence.old_profile():
 		GunCadence.restore_light_rates(table)
 	return table
 

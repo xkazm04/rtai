@@ -80,6 +80,8 @@ func setup(ctx: WorldContext) -> void:
 	router = PayphoneRouter.new()
 	wallet = Wallet.new(ctx.events)
 	arena = CombatArena.new(CombatTuning.shipped(), ctx.events, ctx.rng.stream(&"combat"))
+	if _quest != null and not LaunchArgs.has("--gun-cadence"):
+		arena.legacy_rifle = true  # Historical quest tapes contain no cadence flag.
 	arena.metal = layout.metal
 	arena.rivet.pos = layout.rivet_start
 	heat.set_level(layout.start_heat)

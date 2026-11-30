@@ -32,6 +32,7 @@ var boss: Fighter = null
 var tazer: RoboTazer = null
 var boss_anchor: Vector2 = Vector2.ZERO
 var rifle_ammo: int = 0
+var legacy_rifle: bool = GunCadence.old_profile()
 var kills: int = 0
 var kills_now: int = 0
 var kill_weapon: StringName = &""
@@ -135,7 +136,7 @@ func rivet_fire(at: Vector2) -> bool:
 	rivet.cooldown = w.cooldown_ticks
 	if rivet.weapon == &"assault-rifle":
 		rifle_ammo -= 1
-		rivet.cooldown = GunCadence.rifle_delay(w, rifle_ammo, GunCadence.legacy())
+		rivet.cooldown = GunCadence.rifle_delay(w, rifle_ammo, legacy_rifle)
 		if rifle_ammo <= 0:
 			rivet.weapon = &"gloria"
 	return true

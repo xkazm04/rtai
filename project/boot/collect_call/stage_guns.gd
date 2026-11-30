@@ -10,7 +10,7 @@ extends RefCounted
 
 var table: WeaponTable
 ## Scripted holds can re-tap when ready. Live semi guns require a new press.
-var tap: bool = GunCadence.legacy() or LaunchArgs.has("--bot")
+var tap: bool = GunCadence.legacy_trigger() or LaunchArgs.has("--bot")
 var _rng: RandomNumberGenerator
 var _weapon: StringName = &""
 
