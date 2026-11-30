@@ -44,6 +44,16 @@ func test_ring_spreads_a_seeded_rotation_and_clamps_to_the_interior() -> void:
 		assert_almost_eq(at.angle_to(next), TAU / 8, 0.0001)
 
 
+func test_seeded_rosters_can_open_in_each_octant() -> void:
+	var octants: Dictionary[int, bool] = {}
+	for _draw_index: int in 128:
+		var placement: Callable = yard.ring.for_roster(4)
+		var first: Vector2 = placement.call(0)
+		var angle: float = fposmod(first.angle(), TAU)
+		octants[floori(angle / (TAU / 8.0))] = true
+	assert_eq(octants.size(), 8)
+
+
 func test_yard_spawns_without_moving_and_staggers_the_same_composed_roster() -> void:
 	var arena: CombatArena = yard.stage.arena
 	assert_null(yard.street)
@@ -60,6 +70,7 @@ func test_yard_spawns_without_moving_and_staggers_the_same_composed_roster() -> 
 	for i: int in range(1, roster.size()):
 		waves.step(yard.stage, 1 + 5 * i)
 	assert_eq(arena.hostiles.size(), roster.size())
+	assert_eq(run.waves[0]["spawn_delayed"], roster.size() - 1)
 	for i: int in roster.size():
 		var foe: Fighter = arena.hostiles[i]
 		assert_eq(foe.archetype, roster[i])
@@ -129,6 +140,7 @@ func test_walls_match_the_floor_and_stop_shots_on_every_side() -> void:
 
 
 func test_default_deadlines_and_restarting_after_a_pick() -> void:
+	var arena: GauntletCombat = yard.stage.arena as GauntletCombat
 	waves.manual_picks = true
 	waves._limit = 10
 	run.wave = 4
@@ -137,7 +149,13 @@ func test_default_deadlines_and_restarting_after_a_pick() -> void:
 	assert_eq(waves.seconds_left(0), 90.0)
 	for tick: int in range(1, 120):
 		waves.step(yard.stage, tick)
-	for foe: Fighter in yard.stage.arena.hostiles:
+	var departed: Fighter = arena.hostiles[0]
+	var shot: Shot = Shot.new()
+	shot.from_rivet = false
+	shot.shooter_id = departed.id
+	shot.weapon = &"assault-rifle"
+	arena.shots.append(shot)
+	for foe: Fighter in arena.hostiles:
 		foe.hp = 0
 	waves.step(yard.stage, 120)
 	assert_false(waves.pending.is_empty())
@@ -147,4 +165,7 @@ func test_default_deadlines_and_restarting_after_a_pick() -> void:
 	waves.step(yard.stage, 122)
 	assert_eq(run.wave, 6)
 	assert_eq(waves.seconds_left(122), 45.0)
-	assert_eq(yard.stage.arena.hostiles.size(), 1)
+	assert_eq(arena.hostiles.size(), 1)
+	assert_false(arena.squad_ai.owns(departed))
+	arena.damage(arena.rivet, arena.rivet.max_hp, shot.shooter_id, shot.weapon)
+	assert_eq(run.death_by, departed.archetype)
