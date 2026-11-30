@@ -9,6 +9,7 @@ const SCHEMA: String = "gtai.signature_kills/1"
 
 var leftover_budget: int = 12
 var gore_full: bool = true
+var human_ranged: bool = LaunchArgs.value("--human-ranged") == "on"
 var problems: Array[String] = []
 var _by_victim: Dictionary[StringName, Dictionary] = {}
 var _by_weapon: Dictionary[StringName, SignatureKill] = {}
@@ -71,7 +72,15 @@ static func gore_from_args(value: String) -> bool:
 func for_weapon(weapon: StringName, victim: StringName = &"") -> SignatureKill:
 	if not gore_full:
 		return null
-	return _lookup(weapon, victim)
+	return _lookup(WeaponArtKey.of(weapon), victim)
+
+
+## Only the five enrolled humans take the rifle burst. An untyped quest guard keeps its death.
+func for_human(weapon: StringName, victim: StringName) -> SignatureKill:
+	var row: SignatureKill = for_weapon(weapon, victim)
+	if row != null and row.weapon == &"assault_rifle":
+		return row if human_ranged and not row.victim.is_empty() else null
+	return row
 
 
 ## Mechanical shutdown leaves the chassis whole at either gore setting.

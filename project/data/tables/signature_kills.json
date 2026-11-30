@@ -2438,6 +2438,126 @@
         }
       },
       "weapon": "claw_discharge_shutdown"
+    },
+    {
+      "blot_m": 0.16,
+      "bounce": 0.08,
+      "cone_deg": 4,
+      "doc": "The short burst rocks the equipped chest twice, forces one step back along the shot and drops the victim. The five wave humans each keep their own four drawings.",
+      "ground_drag": 9,
+      "hitstop_ticks": 1,
+      "id": "rifle_burst",
+      "launch_mps": [
+        1.9,
+        2.1
+      ],
+      "pieces": [
+        "body"
+      ],
+      "spin_dps": [
+        0,
+        0
+      ],
+      "spray": 6,
+      "spray_cone_deg": 20,
+      "style": "blowback",
+      "up_mps": [
+        0,
+        0
+      ],
+      "variants": {
+        "contractor": {
+          "cells": {
+            "at": [
+              0,
+              4,
+              10,
+              19
+            ],
+            "grids": {
+              "p55": {
+                "*": "contractor_rifle_burst.png"
+              },
+              "p70": {
+                "*": "contractor_rifle_burst.png"
+              }
+            }
+          }
+        },
+        "patrol_cop": {
+          "cells": {
+            "at": [
+              0,
+              4,
+              10,
+              19
+            ],
+            "grids": {
+              "p55": {
+                "*": "cop_patrol_rifle_burst.png"
+              },
+              "p70": {
+                "*": "cop_patrol_rifle_burst.png"
+              }
+            }
+          }
+        },
+        "riot_cop": {
+          "cells": {
+            "at": [
+              0,
+              4,
+              10,
+              19
+            ],
+            "grids": {
+              "p55": {
+                "*": "cop_riot_rifle_burst.png"
+              },
+              "p70": {
+                "*": "cop_riot_rifle_burst.png"
+              }
+            }
+          }
+        },
+        "rocket_trooper": {
+          "cells": {
+            "at": [
+              0,
+              4,
+              10,
+              19
+            ],
+            "grids": {
+              "p55": {
+                "*": "rocket_trooper_rifle_burst.png"
+              },
+              "p70": {
+                "*": "rocket_trooper_rifle_burst.png"
+              }
+            }
+          }
+        },
+        "swat": {
+          "cells": {
+            "at": [
+              0,
+              4,
+              10,
+              19
+            ],
+            "grids": {
+              "p55": {
+                "*": "swat_rifle_burst.png"
+              },
+              "p70": {
+                "*": "swat_rifle_burst.png"
+              }
+            }
+          }
+        }
+      },
+      "weapon": "assault_rifle"
     }
   ],
   "leftover_budget": 12,
