@@ -40,6 +40,7 @@ static func motion_path(rig: CutRig, art: String, weapon: StringName) -> String:
 
 
 ## Query the weapon's own drawing first. Without a fallback this answers only for its own art.
+## n35: a shot's latch leaves the grid only where RivetArmedRun does not keep it.
 static func path_of(
 	rig: CutRig, art: String, weapon: StringName, fallback: StringName = &""
 ) -> String:
@@ -47,10 +48,15 @@ static func path_of(
 		return ""
 	if rig.dead or rig.clips.rolling() or rig.clips.hit_t > 0.0 or rig.clips.strike_t >= 0.0:
 		return ""
-	if rig.clips.active() == RigClips.Clip.PUNCH:
+	if rig.clips.active() == RigClips.Clip.PUNCH or (weapon != &"" and not armed):
 		return ""
-	if weapon != &"" and (not armed or RivetStrips.fire_latched(rig)):
+	var path: String = _drawn(rig, art, weapon, fallback)
+	if weapon != &"" and RivetStrips.fire_latched(rig) and not RivetArmedRun.keeps(rig, path):
 		return ""
+	return path
+
+
+static func _drawn(rig: CutRig, art: String, weapon: StringName, fallback: StringName) -> String:
 	var dir: String = RivetStrips.DIR + art + "/"
 	var fast: bool = run and frames == 8 and rig.speed_now > RUN_FROM_MPS * CharacterRigs.PX_PER_M
 	var own: String = ""

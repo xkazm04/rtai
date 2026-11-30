@@ -1,0 +1,111 @@
+extends GutTest
+## n35 armedrun: a shot while Rivet moves keeps his armed walk/run grid (RivetArmedRun) and the
+## round leaves the muzzle drawn in the grid frame (data/tables/rivet_grid_muzzle.json).
+
+const P70: String = "res://features/characters/art/view/p70/"
+const PISTOL_RUN: String = P70 + "rivet_run8_eq_pistol.png"
+
+
+func after_each() -> void:
+	RivetArmedRun.enabled = false
+	HeldMuzzle.reset()
+
+
+func _runner(weapon: StringName, shot: bool) -> CutRig:
+	var rig: CutRig = autofree(CutRig.new())
+	rig.speed_now = 4.0 * CharacterRigs.PX_PER_M  # a run: over RivetWalk.RUN_FROM_MPS
+	rig.set_meta(RivetFrames.FIRE, shot)
+	rig.set_meta(RivetFrames.WEAPON, String(weapon))
+	return rig
+
+
+func test_the_before_a_shot_leaves_the_run_for_the_fire_cell() -> void:
+	var rig: CutRig = _runner(&"pistol", true)
+	assert_eq(RivetWalk.path_of(rig, "p70", &"pistol"), "", "--armed-run=off: the latch")
+	rig.set_meta(RivetFrames.FIRE, false)
+	assert_eq(RivetWalk.path_of(rig, "p70", &"pistol"), PISTOL_RUN, "no shot: the run")
+
+
+func test_a_shot_keeps_the_run_grid() -> void:
+	RivetArmedRun.enabled = true
+	assert_eq(RivetWalk.path_of(_runner(&"pistol", true), "p70", &"pistol"), PISTOL_RUN)
+	var rifle: String = RivetWalk.path_of(_runner(&"plasma_rifle", true), "p70", &"plasma_rifle")
+	assert_eq(rifle, P70 + "rivet_run8_eq_plasma_rifle.png", "a two-handed gun too")
+
+
+func test_a_grid_without_drawn_muzzles_keeps_the_latch() -> void:
+	RivetArmedRun.enabled = true
+	assert_eq(RivetWalk.path_of(_runner(&"mini_nuke", true), "p70", &"mini_nuke"), "")
+	assert_false(RivetArmedRun.keeps(_runner(&"pistol", true), ""), "no grid")
+	assert_false(RivetArmedRun.keeps(_runner(&"pistol", true), P70 + "rivet_run8.png"), "bare")
+
+
+func test_standing_still_keeps_the_fire_cell() -> void:
+	RivetArmedRun.enabled = true
+	var rig: CutRig = _runner(&"pistol", true)
+	rig.speed_now = 0.0
+	assert_eq(RivetWalk.path_of(rig, "p70", &"pistol"), "")
+
+
+func test_the_measured_muzzle_of_a_run_frame() -> void:
+	assert_eq(RivetArmedRun.point(PISTOL_RUN, 16), RivetArmedRun.NONE, "off: no point")
+	RivetArmedRun.enabled = true
+	assert_eq(RivetArmedRun.point(PISTOL_RUN, 16), Vector2(150, 129), "row 2 (right), frame 0")
+	assert_eq(RivetArmedRun.point(PISTOL_RUN, 48), Vector2(36, 121), "row 6 (left), frame 0")
+	assert_eq(RivetArmedRun.point(PISTOL_RUN, 64), RivetArmedRun.NONE, "past the grid")
+	var gatling: String = P70 + "rivet_run8_eq_gatling.png"
+	assert_eq(RivetArmedRun.point(gatling, 32), RivetArmedRun.NONE, "away: the back hides it")
+
+
+func test_every_point_lies_on_its_side_of_the_figure_inside_its_cell() -> void:
+	RivetArmedRun.enabled = true
+	var left: PackedInt32Array = [5, 6, 7]  # rows facing left: the muzzle left of the centre
+	var right: PackedInt32Array = [2, 3]
+	# The library's one-hand walks draw the right facing's gun foreshortened at his left hip.
+	var toward: PackedStringArray = ["rivet_walk_eq_pistol.png/2", "rivet_walk_eq_gloria.png/2"]
+	for path: String in RivetArmedRun._table():
+		var tex: Texture2D = load(path) as Texture2D
+		var cols: int = RivetWalk.cols_of(path)
+		assert_gt(cols, 0, path)
+		var w: float = tex.get_width() / float(cols)
+		var h: float = tex.get_height() / float(RivetWalk.ROWS)
+		for f: int in RivetArmedRun._table()[path]:
+			var p: Vector2 = RivetArmedRun.point(path, f)
+			var row: int = f / cols
+			assert_between(p.y, h * 0.2, h * 0.85, "%s %d: the arm's height" % [path, f])
+			if row in left:
+				assert_lt(p.x, w * 0.5, "%s %d: left of the body" % [path, f])
+			elif row in right and not toward.has("%s/%d" % [path.get_file(), row]):
+				assert_gt(p.x, w * 0.5, "%s %d: right of the body" % [path, f])
+
+
+func test_a_grid_frame_publishes_its_drawn_muzzle() -> void:
+	RivetArmedRun.enabled = true
+	var rig: CutRig = _runner(&"pistol", true)
+	var card: Sprite2D = Sprite2D.new()
+	add_child_autofree(card)
+	rig.head_card = card
+	card.texture = load(PISTOL_RUN) as Texture2D
+	card.hframes = 8
+	card.vframes = RivetWalk.ROWS
+	card.frame = 16
+	card.offset = Vector2(-97.0, -190.0)
+	card.set_meta(RivetFrames.ON, PISTOL_RUN)
+	RivetMuzzle.publish(rig)
+	assert_true(HeldMuzzle.fresh(), "published")
+	var at: Vector2 = HeldMuzzle.at_m(card, Vector2.ZERO) * Ink.PX_PER_M
+	assert_almost_eq(at, card.offset + Vector2(150, 129), Vector2(0.01, 0.01))
+	HeldMuzzle.reset()
+	RivetArmedRun.enabled = false
+	RivetMuzzle.publish(rig)
+	assert_false(HeldMuzzle.fresh(), "--armed-run=off: a grid frame publishes nothing (the before)")
+
+
+func test_the_flag_reaches_its_switch() -> void:
+	CastFlags._read = false
+	CastFlags.apply(PackedStringArray(["--armed-run=on"]))
+	assert_true(RivetArmedRun.enabled)
+	CastFlags._read = false
+	CastFlags.apply(PackedStringArray(["--armed-run=off"]))
+	assert_false(RivetArmedRun.enabled)
+	CastFlags._read = true

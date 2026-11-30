@@ -1,0 +1,56 @@
+{
+  "$id": "gtai.rivet-grid-muzzle/1",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "grids": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "additionalProperties": false,
+          "properties": {
+            "cols": {
+              "enum": [
+                4,
+                8
+              ],
+              "type": "integer"
+            },
+            "frames": {
+              "additionalProperties": {
+                "items": {
+                  "maximum": 1024,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "cols",
+            "frames"
+          ],
+          "type": "object"
+        },
+        "type": "object"
+      },
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.rivet-grid-muzzle/1",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "doc",
+    "grids"
+  ],
+  "type": "object"
+}

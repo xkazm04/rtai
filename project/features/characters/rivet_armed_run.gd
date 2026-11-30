@@ -1,0 +1,52 @@
+class_name RivetArmedRun
+extends RefCounted
+## n35 armedrun (owner's n34 pick): a shot fired while Rivet walks or runs keeps his armed
+## walk/run grid. Before, every round latched the equipped strip's standing fire cell
+## (RivetStrips.fire_latched) for RivetFrames.FIRE_TICKS: his legs froze mid-stride and he glided,
+## then snapped back to the grid. Now the grid keeps stepping on the ground walked, and the round
+## and its flash leave the muzzle drawn in the current grid frame (data/tables/
+## rivet_grid_muzzle.json, tools/art/rivet_grid_muzzle.py), published as HeldMuzzle by
+## RivetMuzzle. A grid with no measured muzzle (the mini nuke, every blade) keeps the latch; a
+## facing whose gun the drawn back hides has no point and the round leaves the caller's fallback
+## spot. Standing still keeps the fire cell. View only: no sim. `--armed-run=off` = the latch.
+
+const TABLE: String = "res://data/tables/rivet_grid_muzzle.json"
+const SCHEMA: String = "gtai.rivet-grid-muzzle/1"
+const NONE: Vector2 = Vector2(-1.0, -1.0)
+static var enabled: bool = false
+static var _points: Dictionary[String, Dictionary] = {}
+static var _loaded: bool = false
+
+
+## True while a shot's latch must NOT swap the moving figure off grid `path` (the switch is on, the
+## latch is a shot, not a strike, and the grid has measured muzzles).
+static func keeps(rig: CutRig, path: String) -> bool:
+	if not enabled or path.is_empty() or RivetWindup.striking(rig):
+		return false
+	return _table().has(path)
+
+
+## The drawn muzzle of grid `path`'s frame `frame` in the grid cell's texels (from its top-left),
+## NONE when the switch is off, the grid is not measured or the frame hides the gun.
+static func point(path: String, frame: int) -> Vector2:
+	if not enabled:
+		return NONE
+	var by_frame: Dictionary = _table().get(path, {})
+	return by_frame.get(frame, NONE)
+
+
+static func _table() -> Dictionary[String, Dictionary]:
+	if _loaded:
+		return _points
+	_loaded = true
+	var t: DataTable = DataTable.open(TABLE, SCHEMA)
+	var grids: Dictionary = t.object(t.raw, "grids")
+	for art: String in grids:
+		var rows: Dictionary = t.object(grids, art)
+		for name: String in rows:
+			var frames: Dictionary = t.object(t.object(rows, name), "frames")
+			var by_frame: Dictionary = {}
+			for f: String in frames:
+				by_frame[int(f)] = t.vec(frames, f)
+			_points[RivetStrips.DIR + art + "/" + name + ".png"] = by_frame
+	return _points
