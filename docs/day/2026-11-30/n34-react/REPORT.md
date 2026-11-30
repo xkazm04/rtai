@@ -1,7 +1,7 @@
 # n34 react: report (builder, slot n23-controls, branch n34-react, base 2e64c1baf)
 
 Films and stills: `C:\Users\kazda\kiro\gtai-masters\n34\react\` (`frames.json`, best first). Evidence: `evidence/n34-react/`.
-Commits: `7cb59fb10` (items 1-5 + probes) and the follow-up commit with decisions, evidence, the saw test.
+Commits on `n34-react`: `7cb59fb10` (items 1-5 + probes), `1e5b7ec47` (decisions, evidence, report), `024c3188c` (saw stun stands aside), `db23db723` (test pins). Nothing pushed.
 
 ## What landed (item, before -> after)
 
@@ -27,7 +27,7 @@ Robot cells: I re-scored thug and gunner (pale flash, tip, sparks, return: 2). I
 - Lint: all 19 checks pass over 2574 files on the committed snapshot.
 - Scenarios (all 68) pass; **quest 1, the city replay, parity digests did not move**.
 - Digests moved on purpose: `test_pressure_takes` guard6 arrival gap 9 -> 8 and blade6 18 -> 17 ticks (rifle shove moves a shooter). `test_gun_knock` length assertion loosened (gloria block 0.408 s vs 0.4). No scenario, replay or golden re-pinned. DECISION lines: 6 in `docs/decisions.md` (2026-11-30, `react n34 ...`).
-- Mutation: see below (shield_block.gd, bare_shove.gd).
+- Mutation (`mutate.mjs --max=20`, mapped tests, at the committed head): `shield_block.gd` first run 14/(14+3) = 82.4 % (survivors: the length clamp and `weapon_for`'s null-rig guard), pinned with 2 tests, rerun **17/17 = 100 %**; `bare_shove.gd` **12/(12+2) = 85.7 %** (1 invalid). `melee_wound.gd`, `react_limp.gd`, `blast_ring.gd`, `riot_card_shield.gd` additions not mutated (time).
 - Flags added (all default ON, `=off` is the before): `--block-weight`, `--chain-bite`, `--rifle-shove`, `--blast-ring`; debt baseline moved with `--accept-regression` (launch_args, take_lab, dev loc).
 
 ## What did NOT work
