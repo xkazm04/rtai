@@ -299,7 +299,8 @@
         "2026-11-28: n33 foes b50 ring_ticks observer (dev_loc 49055 -> 49121) (dev_loc 49055 -> 49121)",
         "2026-11-28: --foe-ranged-panic for n33 foes (dev_loc 49121 -> 49138)",
         "2026-11-28: Record frame-indexed patrol retreat, regroup and released rounds in the paired n33 gauntlet take. (dev_loc 49138 -> 49207)",
-        "2026-11-28: --foe-sig in the gauntlet KNOWN_FLAGS for n33 foes (dev_loc 51726 -> 51727)"
+        "2026-11-28: --foe-sig in the gauntlet KNOWN_FLAGS for n33 foes (dev_loc 51726 -> 51727)",
+        "2026-11-30: --baton-arc flag line in launch_args/gauntlet and one smear-view line for n34 reach (dev_loc 51727 -> 51728)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -316,7 +317,7 @@
         "project/dev/foes_n32": 217,
         "project/dev/foes_n33": 1359,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2659,
+        "project/dev/gauntlet": 2660,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1766,
@@ -351,7 +352,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 51727
+      "total": 51728
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -379,7 +380,8 @@
         "2026-11-26: ghost_n31_refusal probe for n31 ghost (direct_cmdline_reads 168 -> 169)",
         "2026-11-27: dev/ground_n32 probes for n32 ground (direct_cmdline_reads 172 -> 173)",
         "2026-11-27: --plasma-wide for n32 melee; plasma_group probe for n32 melee (direct_cmdline_reads 172 -> 173)",
-        "2026-11-27: --hit-shove for n33 fight (direct_cmdline_reads 173 -> 174)"
+        "2026-11-27: --hit-shove for n33 fight (direct_cmdline_reads 173 -> 174)",
+        "2026-11-30: BatonArc reads its flag at static init, as MeleeHit does (LaunchArgs is an autoload; n34 reach) (direct_cmdline_reads 173 -> 174)"
       ],
       "files": {
         "project/core/render/view_mode.gd": 1,
@@ -523,6 +525,7 @@
         "project/features/combat/weapons/art/weapon_fx_trail.gd": 1,
         "project/features/combat/weapons/gunplay_hook.gd": 3,
         "project/features/player/arena_arsenal.gd": 1,
+        "project/features/player/baton_arc.gd": 1,
         "project/features/player/melee_hit.gd": 1,
         "project/features/player/melee_swing.gd": 1,
         "project/features/player/pickups_view.gd": 1,
@@ -538,7 +541,7 @@
         "project/tests/run_scenarios.gd": 1,
         "project/tests/unit/test_launch_args.gd": 1
       },
-      "total": 173
+      "total": 174
     },
     "files_near_cap": {
       "accepted": [
@@ -683,7 +686,8 @@
         "2026-11-28: n33 foes dodge log (files_past_soft_cap 78 -> 79)",
         "2026-11-28: --foe-ranged-panic for n33 foes (files_past_soft_cap 79 -> 79)",
         "2026-11-28: KNOWN_FLAGS: n33 fight --hit-shove/--machine-jolt and n33 foes --foe-sig/--foe-ranged-panic meet at merge (files_past_soft_cap 82 -> 82)",
-        "2026-11-28: --foe-sig in the gauntlet KNOWN_FLAGS for n33 foes (files_past_soft_cap 82 -> 82)"
+        "2026-11-28: --foe-sig in the gauntlet KNOWN_FLAGS for n33 foes (files_past_soft_cap 82 -> 82)",
+        "2026-11-30: --baton-arc flag line in launch_args/gauntlet and one smear-view line for n34 reach (files_past_soft_cap 82 -> 82)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -692,7 +696,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 241,
+        "project/boot/launch_args.gd": 242,
         "project/boot/prologue/prologue_command_view.gd": 255,
         "project/boot/quest1_game.gd": 273,
         "project/core/replay/replay_log.gd": 203,
@@ -706,7 +710,7 @@
         "project/dev/foes_n31/play_take.gd": 217,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_stills.gd": 288,
-        "project/dev/gauntlet/gauntlet.gd": 231,
+        "project/dev/gauntlet/gauntlet.gd": 232,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -751,7 +755,7 @@
         "project/features/fx/combat_blood.gd": 297,
         "project/features/fx/corpse_stains.gd": 245,
         "project/features/fx/noir/blood_fx.gd": 269,
-        "project/features/player/melee_smear_view.gd": 227,
+        "project/features/player/melee_smear_view.gd": 228,
         "project/features/player/player_melee.gd": 209,
         "project/features/player/rivet_held_view.gd": 282,
         "project/features/quest/quest_objective.gd": 206,

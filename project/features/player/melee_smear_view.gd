@@ -51,6 +51,7 @@ func _ready() -> void:
 func feed(grip: Vector2, rot: float, len_px: float, on: bool) -> void:
 	_len = len_px
 	bold = ShotLift.up_m() != Vector2.ZERO
+	on = on and not (BatonArc.enabled and tint == SPARK)  # n34: the baton's arc is its smear
 	if plasma():
 		_feed_plasma(rot - global_rotation, on)
 		_grip = to_local(grip)

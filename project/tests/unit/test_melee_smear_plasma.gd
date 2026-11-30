@@ -107,6 +107,7 @@ func test_drawn_endpoints_follow_the_moving_pivot_in_all_eight_facings() -> void
 
 
 func test_flag_off_and_other_blades_keep_the_old_fan() -> void:
+	BatonArc.enabled = false  # n34: with the arc on the baton's fan is dropped (next test)
 	for c: Array in [[false, &"plasma_sword"], [true, &"katana"], [true, &"electro_baton"]]:
 		var wide: bool = c[0]
 		var weapon: StringName = c[1]
@@ -114,6 +115,14 @@ func test_flag_off_and_other_blades_keep_the_old_fan() -> void:
 		assert_false(v.plasma(), str(c))
 		assert_eq(v.steps(), MeleeSmearView.KEEP, str(c))
 		assert_almost_eq(_span(v), 60.6, 0.01, str(c))
+	BatonArc.enabled = true
 	assert_eq(MeleeSmearView.KEEP, 4)
 	assert_eq(MeleeSmearView.LINGER, 4)
 	assert_almost_eq(MeleeSmearView.MAX_SPAN, deg_to_rad(150.0), 0.0001)
+
+
+func test_the_baton_arc_replaces_the_batons_fan_only() -> void:
+	var baton: MeleeSmearView = _cut(false, &"electro_baton", _sweep())
+	assert_eq(baton.steps(), 0)
+	var katana: MeleeSmearView = _cut(false, &"katana", _sweep())
+	assert_eq(katana.steps(), MeleeSmearView.KEEP)
