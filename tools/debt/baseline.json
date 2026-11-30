@@ -303,7 +303,9 @@
         "2026-11-30: --foe-press for n34 foes-shoot (dev_loc 51727 -> 51728)",
         "2026-11-30: --foe-wall/--foe-flank for n34 foes-shoot (dev_loc 51728 -> 51999)",
         "2026-11-30: foes_n34 probes for n34 foes-shoot (dev_loc 51999 -> 52015)",
-        "2026-11-30: take and kind probes accept the n34 foes flags (dev_loc 52015 -> 52035)"
+        "2026-11-30: take and kind probes accept the n34 foes flags (dev_loc 52015 -> 52035)",
+        "2026-11-30: --gun-recoil-draw flag + RivetRecoilDraw hook + recoil probe for n34 recoil (dev_loc 51727 -> 51883)",
+        "2026-11-30: --gun-recoil-draw in the gauntlet flags + recoil census for n34 recoil (dev_loc 51883 -> 51973)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -342,6 +344,7 @@
         "project/dev/prologue_yard": 827,
         "project/dev/quest1_city_fit.gd": 18,
         "project/dev/quest1_city_fit_run.gd": 74,
+        "project/dev/recoil_n34": 245,
         "project/dev/rivet_arsenal": 1183,
         "project/dev/rivet_motion": 2603,
         "project/dev/save_crash_loop.gd": 14,
@@ -356,7 +359,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 52035
+      "total": 52280
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -692,7 +695,9 @@
         "2026-11-30: --foe-press for n34 foes-shoot (files_past_soft_cap 82 -> 82)",
         "2026-11-30: --foe-wall/--foe-flank for n34 foes-shoot (files_past_soft_cap 82 -> 83)",
         "2026-11-30: stage cap resets ranged_panic_scale, n34 foes-shoot (files_past_soft_cap 83 -> 83)",
-        "2026-11-30: take and kind probes accept the n34 foes flags (files_past_soft_cap 83 -> 83)"
+        "2026-11-30: take and kind probes accept the n34 foes flags (files_past_soft_cap 83 -> 83)",
+        "2026-11-30: --gun-recoil-draw flag + RivetRecoilDraw hook + recoil probe for n34 recoil (files_past_soft_cap 82 -> 82)",
+        "2026-11-30: --gun-recoil-draw in the gauntlet flags + recoil census for n34 recoil (files_past_soft_cap 82 -> 82)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -738,7 +743,7 @@
         "project/features/bosses/servo/servo_rig.gd": 287,
         "project/features/bosses/servo/servo_swarm.gd": 208,
         "project/features/characters/cut_rig.gd": 263,
-        "project/features/characters/rivet_frames.gd": 202,
+        "project/features/characters/rivet_frames.gd": 203,
         "project/features/city/sim/sim_people.gd": 202,
         "project/features/city/view/city_view.gd": 259,
         "project/features/combat/ai/enemy_pit.gd": 244,
@@ -791,7 +796,8 @@
         "2026-11-27: --foe-shooters, --foe-gun-damage for n32 foes (lane_named_dev_dirs 6 -> 7)",
         "2026-11-26: n32 ghost 01: dev measure ghost_n32_kills (every gauntlet kill's played row, all four ghosts); dev-only, excluded from release (lane_named_dev_dirs 6 -> 7)",
         "2026-11-27: foes n33 probe until its gauntlet runner lands in the next commit (lane_named_dev_dirs 9 -> 10)",
-        "2026-11-30: --foe-wall/--foe-flank for n34 foes-shoot (lane_named_dev_dirs 9 -> 10)"
+        "2026-11-30: --foe-wall/--foe-flank for n34 foes-shoot (lane_named_dev_dirs 9 -> 10)",
+        "2026-11-30: --gun-recoil-draw flag + RivetRecoilDraw hook + recoil probe for n34 recoil (lane_named_dev_dirs 9 -> 10)"
       ],
       "files": {
         "project/dev/audio": 1,
@@ -803,9 +809,10 @@
         "project/dev/gunplay": 1,
         "project/dev/held": 1,
         "project/dev/overlays": 1,
+        "project/dev/recoil_n34": 1,
         "project/dev/weapon_art": 1
       },
-      "total": 10
+      "total": 11
     },
     "unused_class_names": {
       "accepted": [

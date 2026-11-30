@@ -30,6 +30,7 @@ static func publish(rig: CutRig) -> void:
 	var p: Vector2 = point(on, card.frame) * RivetRes.of(on)
 	if p.x < 0.0:
 		return
+	p += RivetRecoilDraw.muzzle_push(card)  # n34 R1: the flash rides the drawn recoil
 	var w: float = card.texture.get_width() / float(card.hframes)
 	HeldMuzzle.publish(card, card.offset + Vector2(w - p.x if card.flip_h else p.x, p.y))
 

@@ -20,6 +20,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--melee-sweep",
 	"--bot-salt",
 	"--pick-filter",
+	"--gun-recoil-draw",
 	"--wave-timeout",
 	"--pick-hold",
 	"--machine-jolt"
