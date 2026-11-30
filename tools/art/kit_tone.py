@@ -6,7 +6,8 @@ The plate edits can drift the navy toward teal (riot heavy/shock hits: mean hue 
 the shipped 209; teal is the souls' colour). Uniform pixels (hue 150-260 deg, saturation > .2,
 value .08-.6, alpha > .5, not the pale blue riot slab) of <edited> are moved so their mean hue,
 saturation and value equal the same mask's on <shipped>: hue shifted, saturation and value scaled
-(shading kept). Everything else is untouched. Deterministic.
+(shading kept). Then every uniform pixel still under 205 deg (teal shading the edit left) is pulled
+80 % of the way to the shipped mask's median hue. Everything else is untouched. Deterministic.
 """
 import sys
 
@@ -27,8 +28,11 @@ def tone(edited, shipped):
     rgba, h, s, v, mask = uniform(edited)
     _, h0, s0, v0, m0 = uniform(shipped)
     dh = h0[m0].mean() - h[mask].mean()
+    target = float(np.median(h0[m0]))
     ks, kv = s0[m0].mean() / s[mask].mean(), v0[m0].mean() / v[mask].mean()
-    hsv = np.stack([np.where(mask, (h + dh) % 360 / 360 * 255, h / 360 * 255),
+    hue = (h + dh) % 360
+    hue = np.where(hue < 205, hue + (target - hue) * 0.8, hue)
+    hsv = np.stack([np.where(mask, hue / 360 * 255, h / 360 * 255),
                     np.where(mask, np.clip(s * ks, 0, 1) * 255, s * 255),
                     np.where(mask, np.clip(v * kv, 0, 1) * 255, v * 255)], -1)
     rgb = np.asarray(Image.fromarray(np.rint(hsv).astype(np.uint8), 'HSV').convert('RGB')).astype(int)
