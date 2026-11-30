@@ -30,7 +30,7 @@ function deathTable(ledger) {
     const a = before.profiles.find((v) => v.profile === p.profile), b = after.profiles.find((v) => v.profile === p.profile);
     lines.push(row(p.profile, p.metric.target, fmt(a.median), spread(a), fmt(b.median), spread(b),
       a.censored + ' → ' + b.censored, fmt(p.floor) + ' (' + p.aa_pairs + ')', p.verdict,
-      p.verdict === 'too few pairs' ? 'undetermined' : p.beyond_floor_away ? 'yes' : 'no'));
+      ['too few pairs', 'all censored'].includes(p.verdict) ? 'undetermined' : p.beyond_floor_away ? 'yes' : 'no'));
   }
   return lines;
 }

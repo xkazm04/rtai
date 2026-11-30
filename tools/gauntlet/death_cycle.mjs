@@ -19,6 +19,8 @@ export function deathProfiles(rows, selection, options) {
 
 function cycleVerdict(profiles, served, mode) {
   if (profiles.some((p) => p.verdicts[mode] === 'too few pairs')) return 'too few pairs';
+  const own = profiles.filter((p) => served.includes(p.profile));
+  if (own.length && own.every((p) => p.verdicts[mode] === 'all censored')) return 'all censored';
   if (profiles.some((p) => p.beyond_floor_away)) return 'reverted';
   return profiles.some((p) => served.includes(p.profile) && p.verdicts[mode] === 'kept') ? 'kept' : 'noise';
 }
