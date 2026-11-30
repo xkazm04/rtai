@@ -40,3 +40,20 @@ func test_the_pathological_every_tick_tape_still_reads() -> void:
 	for t: int in 72000:
 		every.append(t)
 	assert_not_null(CheckpointSlot.read(_body(72000, every)))
+
+
+func test_another_builds_checkpoint_is_refused_as_a_build_mismatch_before_replay() -> void:
+	var body: Dictionary = _body(5669, [0, 40] as Array[int])
+	body["build"] = "0.9.0+0123456789ab"
+	assert_null(CheckpointSlot.read(body), "another build's tape is never replayed")
+	assert_string_contains(Log.recent()[-1], "build mismatch")
+
+
+func test_a_checkpoint_from_before_the_build_field_reads_as_an_unknown_build() -> void:
+	var body: Dictionary = _body(5669, [0, 40] as Array[int])
+	@warning_ignore("return_value_discarded")
+	body.erase("build")
+	var cp: Checkpoint = CheckpointSlot.read(body)
+	assert_not_null(cp, "judged by its hash alone, as before")
+	var build: String = str(cp.to_dict().get("build")) if cp != null else ""
+	assert_eq(build, "unknown")

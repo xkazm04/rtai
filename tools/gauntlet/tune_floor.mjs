@@ -21,7 +21,7 @@ function noiseFloor(rows, metric, mode) {
     }
     const left = [], right = [];
     for (let i = 1; i < group.length; i += 2) {
-      pairs.push({ a: group[i - 1].a, b: group[i].a });
+      pairs.push({ a: group[i - 1].a, b: group[i].a, censoredA: group[i - 1].censoredA, censoredB: group[i].censoredA });
       left.push(seedOf(group[i - 1]));
       right.push(seedOf(group[i]));
     }
@@ -31,8 +31,11 @@ function noiseFloor(rows, metric, mode) {
     ? interval(pairs, (values) => measured(metric.type, values))
     : paired(pairs).ci95;
   const estimate = Math.max(...ci.map(Math.abs));
-  return { aa_pairs: pairs.length, aa_groups: groups, estimate,
-    floor: pairs.length >= MIN_AA_PAIRS ? estimate : NaN };
+  // A pair censored on either side holds only a lower bound (docs/gauntlet-loop.md, Censored runs).
+  // When every pair is censored the zero spread is the cap, not noise: there is no floor to judge by.
+  const allCensored = pairs.length > 0 && pairs.every((p) => p.censoredA || p.censoredB);
+  return { aa_pairs: pairs.length, aa_groups: groups, estimate, all_censored: allCensored,
+    floor: pairs.length >= MIN_AA_PAIRS && !allCensored ? estimate : NaN };
 }
 
 export function floorsFor(beforeRows, nullRows, metric) {

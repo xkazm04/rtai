@@ -5,10 +5,13 @@ extends RefCounted
 ## there. Loading re-simulates the tape on a fresh world and must land on the same hash, so a
 ## load is exact or refused, never approximate. Read with the JSON class only (SEC-02); every
 ## field validated before use. Written tmp -> rename so a crash never leaves half a file.
+## `build` names the build that wrote it (`ReplayLog.build_id()`); a file from before the field
+## existed reads as UNKNOWN_BUILD and is judged by its hash alone.
 
 const SCHEMA: String = "gtai.checkpoint/1"
 const VERSION: int = 1
 const DEFAULT_PATH: String = "user://saves/quest1_checkpoint.json"
+const UNKNOWN_BUILD: String = "unknown"
 
 var quest: String = ""
 var beat: String = ""
@@ -17,12 +20,14 @@ var master_seed: int = 0
 var state_hash: String = ""
 var input_ticks: Array[int] = []
 var inputs: Array[int] = []
+var build: String = ReplayLog.build_id()
 
 
 func to_dict() -> Dictionary:
 	return {
 		"schema": SCHEMA,
 		"version": VERSION,
+		"build": build,
 		"quest": quest,
 		"beat": beat,
 		"tick": tick,
@@ -44,6 +49,7 @@ static func from_json(text: String) -> Checkpoint:
 	var c: Checkpoint = Checkpoint.new()
 	c.quest = str(d.get("quest", ""))
 	c.beat = str(d.get("beat", ""))
+	c.build = str(d.get("build", UNKNOWN_BUILD))
 	c.tick = _int(d.get("tick"))
 	c.master_seed = _int(d.get("master_seed"))
 	c.state_hash = str(d.get("state_hash", ""))

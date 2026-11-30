@@ -87,10 +87,9 @@ export function confirmChange(rows, change, { beforeRows = rows, nullRows = null
     statistic = 'paired reduction in aggregate miss';
   }
   const enough = samples.length >= 2 && noise.aa_pairs >= MIN_AA_PAIRS;
-  const verdicts = {
-    point: enough ? verdictFor(improvement, ci, floor, 'point') : 'too few pairs',
-    strict: enough ? verdictFor(improvement, ci, floor, 'strict') : 'too few pairs'
-  };
+  const judge = (rule) => !enough ? 'too few pairs' : noise.all_censored ? 'all censored'
+    : verdictFor(improvement, ci, floor, rule);
+  const verdicts = { point: judge('point'), strict: judge('strict') };
   return { ...change, measured_before: before, measured_after: after, pairs: samples.length,
     ...(metric.type === 'death' && { censored_before: samples.filter((r) => r.censoredA).length,
       censored_after: samples.filter((r) => r.censoredB).length, median_uses_censored_lower_bounds: true }),
