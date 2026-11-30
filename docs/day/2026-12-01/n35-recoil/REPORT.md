@@ -24,7 +24,7 @@ The control render suppresses the head card and its children at the renderer, le
 
 ## Visibility and recoil
 
-All 2,375 shot-window frames contain Rivet after the fix. All 35 missing baseline frames had zero pixels from the card or its children. The smallest positive count in either arm was 1,004. On two other plasma-rifle frames the wrong cell rectangle stretched the helmet while some of it remained visible. Both frames draw the intact guard after the fix.
+All 2,375 shot-window frames contain Rivet after the fix. All 35 missing baseline frames had zero pixels from the card or its children. The smallest positive count in either arm was 1,004. On two other plasma-rifle frames the wrong cell rectangle stretched the helmet while some of it remained visible. Both frames draw the intact guard after the fix. The other 2,338 rendered shot crops are byte-identical across builds.
 
 | Weapon | Rounds | Shot frames | Missing before | Missing after | Fewest body pixels after |
 |---|---:|---:|---:|---:|---:|
@@ -67,3 +67,10 @@ The unflagged 32 px/m pistol replay reproduced the explicit-on arm byte for byte
 - `node tools/tests/run_unit.mjs --changed` reported 5,023 passed, zero failed and two skipped. The radio-action test in test_audio_driving passed on its isolated rerun.
 - `node tools/lint/lint.mjs` passed all 19 checks over 2,600 GDScript files.
 - All rendered takes exited successfully. The gauntlet emitted resource-leak diagnostics at engine shutdown on both builds after writing the captures.
+- Mutation runs used lane-local scratch snapshots. On the full guard file (`--max=20 --tests=test_guard_view,test_rivet_recoil_draw`) the tests killed 19/(19+1) faults, including removal of the material ownership check. The survivor removed the initial hide when constructing the child. On the default initializer (`--lines=51 --max=20 --tests=test_rivet_recoil_draw`) the tests killed 1/(1+0). Neither run had invalid mutants or timeouts.
+- `node tools/tests/run_scenarios.mjs` passed all 68 scenarios, including Quest 1, city_parity_ref and replay_60s. No scenario, replay or parity digest was re-pinned.
+- The final unfiltered GUT run passed 5,039 tests with zero failures and skipped two pending ghost-card tests. The radio-action test passed in this run.
+
+## Handoff
+
+P1 through P3 are complete. The owner condition for enabling the default passed on the unflagged take. The lane has no open director dependencies or owner calls. Elapsed time was about 74 minutes, including captures and verification.
