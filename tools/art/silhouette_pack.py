@@ -20,8 +20,17 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 BANDS = {"front": (100, 472), "back": (600, 967)}
-COLUMNS = ("rivet patrol_cop riot_cop swat robot_thug robot_gunner contractor rocket_trooper "
-           "sentry_turret shield_robot war_machine appliance_warden sergeant_mulroney").split()
+TABLES = Path(__file__).resolve().parents[2] / "project/data/tables"
+
+
+def lineup_columns(enemies, gauntlet):
+    """The cast_lineup.gd portrait order: Rivet, every enemies.json kind but the prologue-only
+    ones (gauntlet.json roster_exclude) in table order, then those (warden, then Mulroney)."""
+    late = list(gauntlet["roster_exclude"])
+    return ["rivet"] + [r["id"] for r in enemies["archetypes"] if r["id"] not in late] + late
+
+
+COLUMNS = lineup_columns(*(json.loads((TABLES / f"{n}.json").read_text(encoding="utf-8")) for n in ("enemies", "gauntlet")))
 THRESH, GAP = 12, 12
 # Cards drawn with no cast shadow (cast_lineup: "shadow pixels 0"): their grey plates would read as shadow.
 SHADOWLESS = "robot_thug robot_gunner sentry_turret shield_robot war_machine".split()
