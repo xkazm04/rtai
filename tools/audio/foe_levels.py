@@ -36,7 +36,7 @@ def main(out):
             levels = meter(path, [f"asetrate=44100*{cue['pitch']}", "aresample=48000",
                                   f"volume={cue['gain_db']}dB", "apad=pad_dur=0.4"])
             rows.append(dict(cue=cue["id"], take=take, gain_db=cue["gain_db"],
-                             wav_peak_dbfs=round(db(abs(samples).max()), 2), **levels))
+                             wav_peak_dbfs=round(float(db(abs(samples).max())), 2), **levels))
     mixes = {p.name: meter(p, []) for p in sorted(out.glob("*.mp4"))}
     print(json.dumps(mixes, indent=2))
     (out / "levels.json").write_text(json.dumps(dict(cues=rows, mixes=mixes), indent=2) + "\n")
