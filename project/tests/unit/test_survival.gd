@@ -70,7 +70,8 @@ func test_yard_spawns_without_moving_and_staggers_the_same_composed_roster() -> 
 	for i: int in range(1, roster.size()):
 		waves.step(yard.stage, 1 + 5 * i)
 	assert_eq(arena.hostiles.size(), roster.size())
-	assert_eq(run.waves[0]["spawn_delayed"], roster.size() - 1)
+	var delayed: int = run.waves[0]["spawn_delayed"]
+	assert_eq(delayed, roster.size() - 1)
 	for i: int in roster.size():
 		var foe: Fighter = arena.hostiles[i]
 		assert_eq(foe.archetype, roster[i])
