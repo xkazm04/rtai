@@ -39,4 +39,5 @@ func test_rank_two_shares_the_rank_one_file() -> void:
 	var two: String = GauntletEffectIcon.path_of(&"overkill_carry_2")
 	assert_eq(two, GauntletEffectIcon.path_of(&"overkill_carry"))
 	assert_eq(GauntletEffectIcon.base_of(&"a_b_3"), "a_b")
+	assert_eq(GauntletEffectIcon.base_of(&"a_2"), "a", "a one-letter base still loses its rank")
 	assert_eq(GauntletEffectIcon.base_of(&"_2"), "_2", "no base left: unchanged")

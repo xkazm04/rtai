@@ -139,3 +139,10 @@ func test_frame_ring_off_is_the_before() -> void:
 	var half: float = KerfRedirectMark.frame_half_m(0.45, Vector2.ZERO, Vector2(0.5, 0.0), 0.45)
 	KerfRedirectMark.ring_on = true
 	assert_almost_eq(half, 0.45 + KerfView.SIGHT_LOCK_M, 0.0001)
+
+
+func test_frame_widens_at_exactly_the_reach_of_the_frame() -> void:
+	var base: float = 0.45 + KerfView.SIGHT_LOCK_M
+	var rivet: Vector2 = Vector2(base + 0.45, 0.0)
+	var half: float = KerfRedirectMark.frame_half_m(0.45, Vector2.ZERO, rivet, 0.45)
+	assert_almost_eq(half, base + 0.45 + 0.45 + KerfRedirectMark.RING_M, 0.0001, "touching: wide")
