@@ -7,13 +7,14 @@ extends RefCounted
 ## deviation from armour-as-reduction: the owner wants per-type counters). Untyped hits (NONE:
 ## ghosts, scripted, unknown ids) and the human finisher are never resisted.
 ## `--damage-types=off` is the before: plate x damage_k only, exactly MeleeLethal.damage_scale.
+## Default on since the n35 T4 bars passed (docs/decisions.md).
 
 const FLAG: String = "--damage-types"
 const TABLE: String = "res://data/tables/enemies.json"
 const MIN_K: float = 0.1
 const MAX_K: float = 4.0
 ## Shipped default of the flag (n35 T4 flip; see docs/decisions.md).
-const DEFAULT_ON: bool = false
+const DEFAULT_ON: bool = true
 
 ## Tests and dev trials: &"on" / &"off" overrides the launch flag; &"" reads it.
 static var mode: StringName = &""

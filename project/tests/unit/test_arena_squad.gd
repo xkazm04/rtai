@@ -189,3 +189,13 @@ func test_thug_survives_five_rifle_hits() -> void:
 		assert_true(h.alive())
 		arena.damage(h, arena.tuning.weapon(&"assault-rifle").damage, 0, &"assault-rifle")
 	assert_false(h.alive())
+
+
+## n35 types: these figures pin the armour meaning (plate, cover, damage_k) with --damage-types=off;
+## per-type resists are pinned in test_damage_resist.gd.
+func before_all() -> void:
+	DamageResist.mode = &"off"
+
+
+func after_all() -> void:
+	DamageResist.mode = &""

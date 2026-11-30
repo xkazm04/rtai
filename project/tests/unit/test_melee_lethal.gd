@@ -144,3 +144,13 @@ func test_changing_one_weapon_value_changes_the_live_outcome() -> void:
 	row.vs_shield = &"through"
 	_click(PlayerMelee.new(row))
 	assert_false(riot.alive())
+
+
+## n35 types: these figures pin the armour meaning (plate, cover, damage_k) with --damage-types=off;
+## per-type resists are pinned in test_damage_resist.gd.
+func before_all() -> void:
+	DamageResist.mode = &"off"
+
+
+func after_all() -> void:
+	DamageResist.mode = &""

@@ -176,3 +176,13 @@ func test_sidearm_replaces_slot_zero_and_an_unknown_grant_preserves_it() -> void
 	assert_false(session.bonuses.apply({"kind": "weapon", "ref": &"unknown_sidearm"}))
 	assert_eq(carry.weapon(), &"hand_cannon")
 	assert_eq(session.stage.arena.rivet.weapon, &"hand_cannon")
+
+
+## n35 types: these figures pin the armour meaning (plate, cover, damage_k) with --damage-types=off;
+## per-type resists are pinned in test_damage_resist.gd.
+func before_all() -> void:
+	DamageResist.mode = &"off"
+
+
+func after_all() -> void:
+	DamageResist.mode = &""

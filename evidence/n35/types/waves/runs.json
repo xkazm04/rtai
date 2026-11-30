@@ -1,0 +1,2573 @@
+{
+ "schema": "gtai.n35-types-waves/1",
+ "bot": "average",
+ "pick": "greedy",
+ "controls": "wheel",
+ "arms": {
+  "off": "--damage-types=off",
+  "on": "--damage-types=on",
+  "sw2": "--damage-types=on --bot-switch=on"
+ },
+ "runs": [
+  {
+   "arm": "off",
+   "seed": 1,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 19.5,
+     "damage_taken": 15.6
+    },
+    {
+     "n": 2,
+     "seconds": 9.95,
+     "damage_taken": 6.0
+    },
+    {
+     "n": 3,
+     "seconds": 13.0666666666667,
+     "damage_taken": 17.17
+    },
+    {
+     "n": 4,
+     "seconds": 6.3,
+     "damage_taken": 8.4
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 95.83
+    }
+   ]
+  },
+  {
+   "arm": "off",
+   "seed": 2,
+   "wave_reached": 10,
+   "death": null,
+   "weapons": [
+    "weapon_gatling",
+    "weapon_chainsaw",
+    "weapon_katana"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 18.1833333333333,
+     "damage_taken": 8.4
+    },
+    {
+     "n": 2,
+     "seconds": 8.48333333333333,
+     "damage_taken": 8.4
+    },
+    {
+     "n": 3,
+     "seconds": 8.66666666666667,
+     "damage_taken": 3.65
+    },
+    {
+     "n": 4,
+     "seconds": 8.61666666666667,
+     "damage_taken": 10.8
+    },
+    {
+     "n": 5,
+     "seconds": 18.1833333333333,
+     "damage_taken": 84.0
+    },
+    {
+     "n": 6,
+     "seconds": 23.6166666666667,
+     "damage_taken": 17.28
+    },
+    {
+     "n": 7,
+     "seconds": 12.6333333333333,
+     "damage_taken": 10.2
+    },
+    {
+     "n": 8,
+     "seconds": 29.4333333333333,
+     "damage_taken": 55.03
+    },
+    {
+     "n": 9,
+     "seconds": 29.9333333333333,
+     "damage_taken": 9.21
+    },
+    {
+     "n": 10,
+     "seconds": 26.7666666666667,
+     "damage_taken": 99.41
+    }
+   ]
+  },
+  {
+   "arm": "off",
+   "seed": 3,
+   "wave_reached": 10,
+   "death": {
+    "by": "stomp",
+    "wave": 10
+   },
+   "weapons": [
+    "weapon_pistol",
+    "weapon_gloria",
+    "weapon_rocket_launcher"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 12.3666666666667,
+     "damage_taken": 8.4
+    },
+    {
+     "n": 2,
+     "seconds": 17.95,
+     "damage_taken": 18.0
+    },
+    {
+     "n": 3,
+     "seconds": 10.7833333333333,
+     "damage_taken": 1.2
+    },
+    {
+     "n": 4,
+     "seconds": 13.6666666666667,
+     "damage_taken": 26.2
+    },
+    {
+     "n": 5,
+     "seconds": 22.7666666666667,
+     "damage_taken": 89.24
+    },
+    {
+     "n": 6,
+     "seconds": 21.05,
+     "damage_taken": 8.32
+    },
+    {
+     "n": 7,
+     "seconds": 13.1333333333333,
+     "damage_taken": 10.8
+    },
+    {
+     "n": 8,
+     "seconds": 15.6666666666667,
+     "damage_taken": 14.38
+    },
+    {
+     "n": 9,
+     "seconds": 35.9333333333333,
+     "damage_taken": 3.6
+    },
+    {
+     "n": 10,
+     "seconds": null,
+     "damage_taken": 110.0
+    }
+   ]
+  },
+  {
+   "arm": "off",
+   "seed": 4,
+   "wave_reached": 6,
+   "death": {
+    "by": "sentry_turret",
+    "wave": 6
+   },
+   "weapons": [
+    "weapon_rocket_launcher"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 10.95,
+     "damage_taken": 12.0
+    },
+    {
+     "n": 2,
+     "seconds": 10.6166666666667,
+     "damage_taken": 10.8
+    },
+    {
+     "n": 3,
+     "seconds": 18.85,
+     "damage_taken": 42.95
+    },
+    {
+     "n": 4,
+     "seconds": 19.2833333333333,
+     "damage_taken": 53.56
+    },
+    {
+     "n": 5,
+     "seconds": 25.6666666666667,
+     "damage_taken": 87.6
+    },
+    {
+     "n": 6,
+     "seconds": null,
+     "damage_taken": 98.57
+    }
+   ]
+  },
+  {
+   "arm": "off",
+   "seed": 5,
+   "wave_reached": 6,
+   "death": {
+    "by": "sentry_turret",
+    "wave": 6
+   },
+   "weapons": [
+    "weapon_pistol"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 12.1666666666667,
+     "damage_taken": 9.6
+    },
+    {
+     "n": 2,
+     "seconds": 24.3333333333333,
+     "damage_taken": 26.4
+    },
+    {
+     "n": 3,
+     "seconds": 14.4833333333333,
+     "damage_taken": 10.66
+    },
+    {
+     "n": 4,
+     "seconds": 25.15,
+     "damage_taken": 18.95
+    },
+    {
+     "n": 5,
+     "seconds": 17.7666666666667,
+     "damage_taken": 40.8
+    },
+    {
+     "n": 6,
+     "seconds": null,
+     "damage_taken": 81.87
+    }
+   ]
+  },
+  {
+   "arm": "off",
+   "seed": 6,
+   "wave_reached": 7,
+   "death": {
+    "by": "sentry_turret",
+    "wave": 7
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 14.0,
+     "damage_taken": 15.6
+    },
+    {
+     "n": 2,
+     "seconds": 18.5833333333333,
+     "damage_taken": 10.8
+    },
+    {
+     "n": 3,
+     "seconds": 19.25,
+     "damage_taken": 10.8
+    },
+    {
+     "n": 4,
+     "seconds": 22.7,
+     "damage_taken": 67.7
+    },
+    {
+     "n": 5,
+     "seconds": 51.55,
+     "damage_taken": 34.85
+    },
+    {
+     "n": 6,
+     "seconds": 14.5333333333333,
+     "damage_taken": 52.16
+    },
+    {
+     "n": 7,
+     "seconds": null,
+     "damage_taken": 82.16
+    }
+   ]
+  },
+  {
+   "arm": "off",
+   "seed": 7,
+   "wave_reached": 4,
+   "death": {
+    "by": "riot_cop",
+    "wave": 4
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 23.2833333333333,
+     "damage_taken": 36.0
+    },
+    {
+     "n": 2,
+     "seconds": 13.7,
+     "damage_taken": 19.2
+    },
+    {
+     "n": 3,
+     "seconds": 15.2666666666667,
+     "damage_taken": 13.2
+    },
+    {
+     "n": 4,
+     "seconds": null,
+     "damage_taken": 100.0
+    }
+   ]
+  },
+  {
+   "arm": "off",
+   "seed": 8,
+   "wave_reached": 10,
+   "death": {
+    "by": "stomp",
+    "wave": 10
+   },
+   "weapons": [
+    "weapon_electro_baton",
+    "weapon_flamethrower",
+    "weapon_gatling"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 19.8,
+     "damage_taken": 33.6
+    },
+    {
+     "n": 2,
+     "seconds": 18.4833333333333,
+     "damage_taken": 21.6
+    },
+    {
+     "n": 3,
+     "seconds": 10.15,
+     "damage_taken": 2.4
+    },
+    {
+     "n": 4,
+     "seconds": 6.2,
+     "damage_taken": 13.87
+    },
+    {
+     "n": 5,
+     "seconds": 27.5833333333333,
+     "damage_taken": 7.9
+    },
+    {
+     "n": 6,
+     "seconds": 25.3,
+     "damage_taken": 50.2
+    },
+    {
+     "n": 7,
+     "seconds": 24.0,
+     "damage_taken": 55.29
+    },
+    {
+     "n": 8,
+     "seconds": 24.1833333333333,
+     "damage_taken": 4.49
+    },
+    {
+     "n": 9,
+     "seconds": 19.65,
+     "damage_taken": 59.35
+    },
+    {
+     "n": 10,
+     "seconds": null,
+     "damage_taken": 95.94
+    }
+   ]
+  },
+  {
+   "arm": "off",
+   "seed": 9,
+   "wave_reached": 8,
+   "death": {
+    "by": "sentry_turret",
+    "wave": 8
+   },
+   "weapons": [
+    "weapon_rocket_launcher"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 18.6833333333333,
+     "damage_taken": 25.2
+    },
+    {
+     "n": 2,
+     "seconds": 14.3333333333333,
+     "damage_taken": 12.0
+    },
+    {
+     "n": 3,
+     "seconds": 21.4166666666667,
+     "damage_taken": 40.4
+    },
+    {
+     "n": 4,
+     "seconds": 10.6333333333333,
+     "damage_taken": 13.39
+    },
+    {
+     "n": 5,
+     "seconds": 19.7833333333333,
+     "damage_taken": 49.2
+    },
+    {
+     "n": 6,
+     "seconds": 11.8333333333333,
+     "damage_taken": 35.6
+    },
+    {
+     "n": 7,
+     "seconds": 12.0666666666667,
+     "damage_taken": 18.0
+    },
+    {
+     "n": 8,
+     "seconds": null,
+     "damage_taken": 137.5
+    }
+   ]
+  },
+  {
+   "arm": "off",
+   "seed": 10,
+   "wave_reached": 4,
+   "death": {
+    "by": "swat",
+    "wave": 4
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 14.35,
+     "damage_taken": 9.6
+    },
+    {
+     "n": 2,
+     "seconds": 14.4333333333333,
+     "damage_taken": 10.8
+    },
+    {
+     "n": 3,
+     "seconds": 8.45,
+     "damage_taken": 14.4
+    },
+    {
+     "n": 4,
+     "seconds": null,
+     "damage_taken": 105.43
+    }
+   ]
+  },
+  {
+   "arm": "off",
+   "seed": 11,
+   "wave_reached": 10,
+   "death": null,
+   "weapons": [
+    "weapon_machine_pistol",
+    "weapon_plasma_sword"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 15.0166666666667,
+     "damage_taken": 16.8
+    },
+    {
+     "n": 2,
+     "seconds": 13.7333333333333,
+     "damage_taken": 15.6
+    },
+    {
+     "n": 3,
+     "seconds": 18.0166666666667,
+     "damage_taken": 22.54
+    },
+    {
+     "n": 4,
+     "seconds": 18.05,
+     "damage_taken": 42.93
+    },
+    {
+     "n": 5,
+     "seconds": 29.9,
+     "damage_taken": 108.0
+    },
+    {
+     "n": 6,
+     "seconds": 14.45,
+     "damage_taken": 31.6
+    },
+    {
+     "n": 7,
+     "seconds": 16.2166666666667,
+     "damage_taken": 30.07
+    },
+    {
+     "n": 8,
+     "seconds": 17.6833333333333,
+     "damage_taken": 80.4
+    },
+    {
+     "n": 9,
+     "seconds": 26.6,
+     "damage_taken": 18.0
+    },
+    {
+     "n": 10,
+     "seconds": 20.6166666666667,
+     "damage_taken": 69.24
+    }
+   ]
+  },
+  {
+   "arm": "off",
+   "seed": 12,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 27.5833333333333,
+     "damage_taken": 28.8
+    },
+    {
+     "n": 2,
+     "seconds": 10.4666666666667,
+     "damage_taken": 18.0
+    },
+    {
+     "n": 3,
+     "seconds": 9.46666666666667,
+     "damage_taken": 4.8
+    },
+    {
+     "n": 4,
+     "seconds": 8.48333333333333,
+     "damage_taken": 10.72
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 121.37
+    }
+   ]
+  },
+  {
+   "arm": "off",
+   "seed": 13,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 14.75,
+     "damage_taken": 12.0
+    },
+    {
+     "n": 2,
+     "seconds": 24.1333333333333,
+     "damage_taken": 26.4
+    },
+    {
+     "n": 3,
+     "seconds": 5.9,
+     "damage_taken": 4.81
+    },
+    {
+     "n": 4,
+     "seconds": 6.68333333333333,
+     "damage_taken": 5.04
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 136.96
+    }
+   ]
+  },
+  {
+   "arm": "off",
+   "seed": 14,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 19.1,
+     "damage_taken": 19.2
+    },
+    {
+     "n": 2,
+     "seconds": 12.2166666666667,
+     "damage_taken": 12.0
+    },
+    {
+     "n": 3,
+     "seconds": 8.31666666666667,
+     "damage_taken": 4.8
+    },
+    {
+     "n": 4,
+     "seconds": 16.6666666666667,
+     "damage_taken": 49.59
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 100.0
+    }
+   ]
+  },
+  {
+   "arm": "off",
+   "seed": 15,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [
+    "weapon_machine_pistol"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 11.0166666666667,
+     "damage_taken": 10.8
+    },
+    {
+     "n": 2,
+     "seconds": 18.4,
+     "damage_taken": 30.0
+    },
+    {
+     "n": 3,
+     "seconds": 12.7166666666667,
+     "damage_taken": 18.0
+    },
+    {
+     "n": 4,
+     "seconds": 10.3333333333333,
+     "damage_taken": 4.8
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 100.0
+    }
+   ]
+  },
+  {
+   "arm": "off",
+   "seed": 16,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [
+    "weapon_pistol"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 11.3333333333333,
+     "damage_taken": 4.8
+    },
+    {
+     "n": 2,
+     "seconds": 14.55,
+     "damage_taken": 8.4
+    },
+    {
+     "n": 3,
+     "seconds": 30.6,
+     "damage_taken": 32.19
+    },
+    {
+     "n": 4,
+     "seconds": 10.1333333333333,
+     "damage_taken": 1.2
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 110.0
+    }
+   ]
+  },
+  {
+   "arm": "off",
+   "seed": 17,
+   "wave_reached": 7,
+   "death": {
+    "by": "robot_gunner",
+    "wave": 7
+   },
+   "weapons": [
+    "weapon_flamethrower"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 16.1166666666667,
+     "damage_taken": 7.2
+    },
+    {
+     "n": 2,
+     "seconds": 18.85,
+     "damage_taken": 32.4
+    },
+    {
+     "n": 3,
+     "seconds": 19.4833333333333,
+     "damage_taken": 16.52
+    },
+    {
+     "n": 4,
+     "seconds": 22.3333333333333,
+     "damage_taken": 32.14
+    },
+    {
+     "n": 5,
+     "seconds": 27.05,
+     "damage_taken": 18.36
+    },
+    {
+     "n": 6,
+     "seconds": 26.8833333333333,
+     "damage_taken": 14.4
+    },
+    {
+     "n": 7,
+     "seconds": null,
+     "damage_taken": 137.5
+    }
+   ]
+  },
+  {
+   "arm": "off",
+   "seed": 18,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 16.4833333333333,
+     "damage_taken": 7.2
+    },
+    {
+     "n": 2,
+     "seconds": 15.9333333333333,
+     "damage_taken": 14.4
+    },
+    {
+     "n": 3,
+     "seconds": 12.3333333333333,
+     "damage_taken": 18.0
+    },
+    {
+     "n": 4,
+     "seconds": 9.48333333333333,
+     "damage_taken": 15.21
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 94.79
+    }
+   ]
+  },
+  {
+   "arm": "off",
+   "seed": 19,
+   "wave_reached": 3,
+   "death": {
+    "by": "contractor",
+    "wave": 3
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 14.8166666666667,
+     "damage_taken": 12.0
+    },
+    {
+     "n": 2,
+     "seconds": 17.95,
+     "damage_taken": 21.6
+    },
+    {
+     "n": 3,
+     "seconds": null,
+     "damage_taken": 84.23
+    }
+   ]
+  },
+  {
+   "arm": "off",
+   "seed": 20,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 12.8833333333333,
+     "damage_taken": 19.2
+    },
+    {
+     "n": 2,
+     "seconds": 10.95,
+     "damage_taken": 9.6
+    },
+    {
+     "n": 3,
+     "seconds": 11.9666666666667,
+     "damage_taken": 9.58
+    },
+    {
+     "n": 4,
+     "seconds": 16.1666666666667,
+     "damage_taken": 17.09
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 123.24
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 1,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 19.5,
+     "damage_taken": 15.6
+    },
+    {
+     "n": 2,
+     "seconds": 9.95,
+     "damage_taken": 6.0
+    },
+    {
+     "n": 3,
+     "seconds": 13.0666666666667,
+     "damage_taken": 17.17
+    },
+    {
+     "n": 4,
+     "seconds": 6.3,
+     "damage_taken": 8.4
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 95.83
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 2,
+   "wave_reached": 10,
+   "death": null,
+   "weapons": [
+    "weapon_gatling",
+    "weapon_chainsaw",
+    "weapon_katana"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 18.1833333333333,
+     "damage_taken": 8.4
+    },
+    {
+     "n": 2,
+     "seconds": 8.48333333333333,
+     "damage_taken": 8.4
+    },
+    {
+     "n": 3,
+     "seconds": 8.66666666666667,
+     "damage_taken": 3.65
+    },
+    {
+     "n": 4,
+     "seconds": 8.61666666666667,
+     "damage_taken": 10.8
+    },
+    {
+     "n": 5,
+     "seconds": 18.1833333333333,
+     "damage_taken": 84.0
+    },
+    {
+     "n": 6,
+     "seconds": 31.2666666666667,
+     "damage_taken": 69.28
+    },
+    {
+     "n": 7,
+     "seconds": 17.1,
+     "damage_taken": 7.8
+    },
+    {
+     "n": 8,
+     "seconds": 25.0333333333333,
+     "damage_taken": 82.73
+    },
+    {
+     "n": 9,
+     "seconds": 21.2833333333333,
+     "damage_taken": 21.73
+    },
+    {
+     "n": 10,
+     "seconds": 18.4833333333333,
+     "damage_taken": 39.45
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 3,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [
+    "weapon_pistol"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 12.3666666666667,
+     "damage_taken": 8.4
+    },
+    {
+     "n": 2,
+     "seconds": 17.95,
+     "damage_taken": 18.0
+    },
+    {
+     "n": 3,
+     "seconds": 10.7833333333333,
+     "damage_taken": 1.2
+    },
+    {
+     "n": 4,
+     "seconds": 13.6666666666667,
+     "damage_taken": 26.2
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 103.97
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 4,
+   "wave_reached": 6,
+   "death": {
+    "by": "sentry_turret",
+    "wave": 6
+   },
+   "weapons": [
+    "weapon_rocket_launcher"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 10.95,
+     "damage_taken": 12.0
+    },
+    {
+     "n": 2,
+     "seconds": 10.6166666666667,
+     "damage_taken": 10.8
+    },
+    {
+     "n": 3,
+     "seconds": 18.85,
+     "damage_taken": 42.95
+    },
+    {
+     "n": 4,
+     "seconds": 19.2833333333333,
+     "damage_taken": 53.56
+    },
+    {
+     "n": 5,
+     "seconds": 25.6666666666667,
+     "damage_taken": 87.6
+    },
+    {
+     "n": 6,
+     "seconds": null,
+     "damage_taken": 98.57
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 5,
+   "wave_reached": 6,
+   "death": {
+    "by": "sentry_turret",
+    "wave": 6
+   },
+   "weapons": [
+    "weapon_pistol"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 12.1666666666667,
+     "damage_taken": 9.6
+    },
+    {
+     "n": 2,
+     "seconds": 24.3333333333333,
+     "damage_taken": 26.4
+    },
+    {
+     "n": 3,
+     "seconds": 14.4833333333333,
+     "damage_taken": 10.66
+    },
+    {
+     "n": 4,
+     "seconds": 25.15,
+     "damage_taken": 18.95
+    },
+    {
+     "n": 5,
+     "seconds": 17.7666666666667,
+     "damage_taken": 40.8
+    },
+    {
+     "n": 6,
+     "seconds": null,
+     "damage_taken": 81.87
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 6,
+   "wave_reached": 6,
+   "death": {
+    "by": "sentry_turret",
+    "wave": 6
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 14.0,
+     "damage_taken": 15.6
+    },
+    {
+     "n": 2,
+     "seconds": 18.5833333333333,
+     "damage_taken": 10.8
+    },
+    {
+     "n": 3,
+     "seconds": 19.25,
+     "damage_taken": 10.8
+    },
+    {
+     "n": 4,
+     "seconds": 22.7,
+     "damage_taken": 67.7
+    },
+    {
+     "n": 5,
+     "seconds": 51.55,
+     "damage_taken": 34.85
+    },
+    {
+     "n": 6,
+     "seconds": null,
+     "damage_taken": 81.61
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 7,
+   "wave_reached": 4,
+   "death": {
+    "by": "riot_cop",
+    "wave": 4
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 23.2833333333333,
+     "damage_taken": 36.0
+    },
+    {
+     "n": 2,
+     "seconds": 13.7,
+     "damage_taken": 19.2
+    },
+    {
+     "n": 3,
+     "seconds": 15.2666666666667,
+     "damage_taken": 13.2
+    },
+    {
+     "n": 4,
+     "seconds": null,
+     "damage_taken": 100.0
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 8,
+   "wave_reached": 10,
+   "death": null,
+   "weapons": [
+    "weapon_electro_baton",
+    "weapon_flamethrower",
+    "weapon_gatling"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 19.8,
+     "damage_taken": 33.6
+    },
+    {
+     "n": 2,
+     "seconds": 18.4833333333333,
+     "damage_taken": 21.6
+    },
+    {
+     "n": 3,
+     "seconds": 10.15,
+     "damage_taken": 2.4
+    },
+    {
+     "n": 4,
+     "seconds": 6.2,
+     "damage_taken": 13.87
+    },
+    {
+     "n": 5,
+     "seconds": 27.5833333333333,
+     "damage_taken": 7.9
+    },
+    {
+     "n": 6,
+     "seconds": 27.05,
+     "damage_taken": 42.2
+    },
+    {
+     "n": 7,
+     "seconds": 22.4666666666667,
+     "damage_taken": 30.9
+    },
+    {
+     "n": 8,
+     "seconds": 27.3833333333333,
+     "damage_taken": 7.12
+    },
+    {
+     "n": 9,
+     "seconds": 32.2333333333333,
+     "damage_taken": 13.94
+    },
+    {
+     "n": 10,
+     "seconds": 37.9833333333333,
+     "damage_taken": 76.66
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 9,
+   "wave_reached": 8,
+   "death": {
+    "by": "sentry_turret",
+    "wave": 8
+   },
+   "weapons": [
+    "weapon_rocket_launcher"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 18.6833333333333,
+     "damage_taken": 25.2
+    },
+    {
+     "n": 2,
+     "seconds": 14.3333333333333,
+     "damage_taken": 12.0
+    },
+    {
+     "n": 3,
+     "seconds": 21.4166666666667,
+     "damage_taken": 40.4
+    },
+    {
+     "n": 4,
+     "seconds": 10.6333333333333,
+     "damage_taken": 13.39
+    },
+    {
+     "n": 5,
+     "seconds": 19.7833333333333,
+     "damage_taken": 49.2
+    },
+    {
+     "n": 6,
+     "seconds": 12.7,
+     "damage_taken": 35.6
+    },
+    {
+     "n": 7,
+     "seconds": 16.0833333333333,
+     "damage_taken": 37.0
+    },
+    {
+     "n": 8,
+     "seconds": null,
+     "damage_taken": 137.5
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 10,
+   "wave_reached": 4,
+   "death": {
+    "by": "swat",
+    "wave": 4
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 14.35,
+     "damage_taken": 9.6
+    },
+    {
+     "n": 2,
+     "seconds": 14.4333333333333,
+     "damage_taken": 10.8
+    },
+    {
+     "n": 3,
+     "seconds": 8.45,
+     "damage_taken": 14.4
+    },
+    {
+     "n": 4,
+     "seconds": null,
+     "damage_taken": 105.43
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 11,
+   "wave_reached": 7,
+   "death": {
+    "by": "sentry_turret",
+    "wave": 7
+   },
+   "weapons": [
+    "weapon_machine_pistol"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 15.0166666666667,
+     "damage_taken": 16.8
+    },
+    {
+     "n": 2,
+     "seconds": 13.7333333333333,
+     "damage_taken": 15.6
+    },
+    {
+     "n": 3,
+     "seconds": 18.0166666666667,
+     "damage_taken": 22.54
+    },
+    {
+     "n": 4,
+     "seconds": 18.05,
+     "damage_taken": 42.93
+    },
+    {
+     "n": 5,
+     "seconds": 29.9,
+     "damage_taken": 108.0
+    },
+    {
+     "n": 6,
+     "seconds": 19.75,
+     "damage_taken": 46.8
+    },
+    {
+     "n": 7,
+     "seconds": null,
+     "damage_taken": 110.0
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 12,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 27.5833333333333,
+     "damage_taken": 28.8
+    },
+    {
+     "n": 2,
+     "seconds": 10.4666666666667,
+     "damage_taken": 18.0
+    },
+    {
+     "n": 3,
+     "seconds": 9.46666666666667,
+     "damage_taken": 4.8
+    },
+    {
+     "n": 4,
+     "seconds": 8.48333333333333,
+     "damage_taken": 10.72
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 121.37
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 13,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 14.75,
+     "damage_taken": 12.0
+    },
+    {
+     "n": 2,
+     "seconds": 24.1333333333333,
+     "damage_taken": 26.4
+    },
+    {
+     "n": 3,
+     "seconds": 5.9,
+     "damage_taken": 4.81
+    },
+    {
+     "n": 4,
+     "seconds": 6.68333333333333,
+     "damage_taken": 5.04
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 136.96
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 14,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 19.1,
+     "damage_taken": 19.2
+    },
+    {
+     "n": 2,
+     "seconds": 12.2166666666667,
+     "damage_taken": 12.0
+    },
+    {
+     "n": 3,
+     "seconds": 8.31666666666667,
+     "damage_taken": 4.8
+    },
+    {
+     "n": 4,
+     "seconds": 16.6666666666667,
+     "damage_taken": 49.59
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 100.0
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 15,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [
+    "weapon_machine_pistol"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 11.0166666666667,
+     "damage_taken": 10.8
+    },
+    {
+     "n": 2,
+     "seconds": 18.4,
+     "damage_taken": 30.0
+    },
+    {
+     "n": 3,
+     "seconds": 12.7166666666667,
+     "damage_taken": 18.0
+    },
+    {
+     "n": 4,
+     "seconds": 10.3333333333333,
+     "damage_taken": 4.8
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 100.0
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 16,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [
+    "weapon_pistol"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 11.3333333333333,
+     "damage_taken": 4.8
+    },
+    {
+     "n": 2,
+     "seconds": 14.55,
+     "damage_taken": 8.4
+    },
+    {
+     "n": 3,
+     "seconds": 30.6,
+     "damage_taken": 32.19
+    },
+    {
+     "n": 4,
+     "seconds": 10.1333333333333,
+     "damage_taken": 1.2
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 110.0
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 17,
+   "wave_reached": 7,
+   "death": {
+    "by": "swat",
+    "wave": 7
+   },
+   "weapons": [
+    "weapon_flamethrower"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 16.1166666666667,
+     "damage_taken": 7.2
+    },
+    {
+     "n": 2,
+     "seconds": 18.85,
+     "damage_taken": 32.4
+    },
+    {
+     "n": 3,
+     "seconds": 19.4833333333333,
+     "damage_taken": 16.52
+    },
+    {
+     "n": 4,
+     "seconds": 22.3333333333333,
+     "damage_taken": 32.14
+    },
+    {
+     "n": 5,
+     "seconds": 31.7,
+     "damage_taken": 66.36
+    },
+    {
+     "n": 6,
+     "seconds": 42.35,
+     "damage_taken": 70.11
+    },
+    {
+     "n": 7,
+     "seconds": null,
+     "damage_taken": 137.5
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 18,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 16.4833333333333,
+     "damage_taken": 7.2
+    },
+    {
+     "n": 2,
+     "seconds": 15.9333333333333,
+     "damage_taken": 14.4
+    },
+    {
+     "n": 3,
+     "seconds": 12.3333333333333,
+     "damage_taken": 18.0
+    },
+    {
+     "n": 4,
+     "seconds": 9.48333333333333,
+     "damage_taken": 15.21
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 94.79
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 19,
+   "wave_reached": 3,
+   "death": {
+    "by": "contractor",
+    "wave": 3
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 14.8166666666667,
+     "damage_taken": 12.0
+    },
+    {
+     "n": 2,
+     "seconds": 17.95,
+     "damage_taken": 21.6
+    },
+    {
+     "n": 3,
+     "seconds": null,
+     "damage_taken": 84.23
+    }
+   ]
+  },
+  {
+   "arm": "on",
+   "seed": 20,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 12.8833333333333,
+     "damage_taken": 19.2
+    },
+    {
+     "n": 2,
+     "seconds": 10.95,
+     "damage_taken": 9.6
+    },
+    {
+     "n": 3,
+     "seconds": 11.9666666666667,
+     "damage_taken": 9.58
+    },
+    {
+     "n": 4,
+     "seconds": 16.1666666666667,
+     "damage_taken": 17.09
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 123.24
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 1,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 19.5,
+     "damage_taken": 15.6
+    },
+    {
+     "n": 2,
+     "seconds": 9.95,
+     "damage_taken": 6.0
+    },
+    {
+     "n": 3,
+     "seconds": 13.0666666666667,
+     "damage_taken": 17.17
+    },
+    {
+     "n": 4,
+     "seconds": 6.3,
+     "damage_taken": 8.4
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 95.83
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 2,
+   "wave_reached": 9,
+   "death": {
+    "by": "shield_robot",
+    "wave": 9
+   },
+   "weapons": [
+    "weapon_gatling",
+    "weapon_chainsaw",
+    "weapon_katana"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 18.1833333333333,
+     "damage_taken": 8.4
+    },
+    {
+     "n": 2,
+     "seconds": 8.48333333333333,
+     "damage_taken": 8.4
+    },
+    {
+     "n": 3,
+     "seconds": 8.66666666666667,
+     "damage_taken": 3.65
+    },
+    {
+     "n": 4,
+     "seconds": 8.61666666666667,
+     "damage_taken": 10.8
+    },
+    {
+     "n": 5,
+     "seconds": 18.1833333333333,
+     "damage_taken": 84.0
+    },
+    {
+     "n": 6,
+     "seconds": 31.2666666666667,
+     "damage_taken": 69.28
+    },
+    {
+     "n": 7,
+     "seconds": 17.1,
+     "damage_taken": 7.8
+    },
+    {
+     "n": 8,
+     "seconds": 25.5833333333333,
+     "damage_taken": 85.05
+    },
+    {
+     "n": 9,
+     "seconds": null,
+     "damage_taken": 91.5
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 3,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [
+    "weapon_pistol"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 12.3666666666667,
+     "damage_taken": 8.4
+    },
+    {
+     "n": 2,
+     "seconds": 17.95,
+     "damage_taken": 18.0
+    },
+    {
+     "n": 3,
+     "seconds": 10.7833333333333,
+     "damage_taken": 1.2
+    },
+    {
+     "n": 4,
+     "seconds": 13.6666666666667,
+     "damage_taken": 26.2
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 103.97
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 4,
+   "wave_reached": 6,
+   "death": {
+    "by": "sentry_turret",
+    "wave": 6
+   },
+   "weapons": [
+    "weapon_rocket_launcher"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 10.95,
+     "damage_taken": 12.0
+    },
+    {
+     "n": 2,
+     "seconds": 10.6166666666667,
+     "damage_taken": 10.8
+    },
+    {
+     "n": 3,
+     "seconds": 18.85,
+     "damage_taken": 42.95
+    },
+    {
+     "n": 4,
+     "seconds": 19.2833333333333,
+     "damage_taken": 53.56
+    },
+    {
+     "n": 5,
+     "seconds": 25.6666666666667,
+     "damage_taken": 87.6
+    },
+    {
+     "n": 6,
+     "seconds": null,
+     "damage_taken": 98.57
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 5,
+   "wave_reached": 6,
+   "death": {
+    "by": "sentry_turret",
+    "wave": 6
+   },
+   "weapons": [
+    "weapon_pistol"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 12.1666666666667,
+     "damage_taken": 9.6
+    },
+    {
+     "n": 2,
+     "seconds": 24.3333333333333,
+     "damage_taken": 26.4
+    },
+    {
+     "n": 3,
+     "seconds": 14.4833333333333,
+     "damage_taken": 10.66
+    },
+    {
+     "n": 4,
+     "seconds": 25.15,
+     "damage_taken": 18.95
+    },
+    {
+     "n": 5,
+     "seconds": 17.7666666666667,
+     "damage_taken": 40.8
+    },
+    {
+     "n": 6,
+     "seconds": null,
+     "damage_taken": 81.87
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 6,
+   "wave_reached": 6,
+   "death": {
+    "by": "sentry_turret",
+    "wave": 6
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 14.0,
+     "damage_taken": 15.6
+    },
+    {
+     "n": 2,
+     "seconds": 18.5833333333333,
+     "damage_taken": 10.8
+    },
+    {
+     "n": 3,
+     "seconds": 19.25,
+     "damage_taken": 10.8
+    },
+    {
+     "n": 4,
+     "seconds": 22.7,
+     "damage_taken": 67.7
+    },
+    {
+     "n": 5,
+     "seconds": 51.55,
+     "damage_taken": 34.85
+    },
+    {
+     "n": 6,
+     "seconds": null,
+     "damage_taken": 81.61
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 7,
+   "wave_reached": 4,
+   "death": {
+    "by": "riot_cop",
+    "wave": 4
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 23.2833333333333,
+     "damage_taken": 36.0
+    },
+    {
+     "n": 2,
+     "seconds": 13.7,
+     "damage_taken": 19.2
+    },
+    {
+     "n": 3,
+     "seconds": 15.2666666666667,
+     "damage_taken": 13.2
+    },
+    {
+     "n": 4,
+     "seconds": null,
+     "damage_taken": 100.0
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 8,
+   "wave_reached": 10,
+   "death": null,
+   "weapons": [
+    "weapon_electro_baton",
+    "weapon_flamethrower",
+    "weapon_gatling"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 19.8,
+     "damage_taken": 33.6
+    },
+    {
+     "n": 2,
+     "seconds": 18.4833333333333,
+     "damage_taken": 21.6
+    },
+    {
+     "n": 3,
+     "seconds": 10.15,
+     "damage_taken": 2.4
+    },
+    {
+     "n": 4,
+     "seconds": 6.2,
+     "damage_taken": 13.87
+    },
+    {
+     "n": 5,
+     "seconds": 27.5833333333333,
+     "damage_taken": 7.9
+    },
+    {
+     "n": 6,
+     "seconds": 27.05,
+     "damage_taken": 42.2
+    },
+    {
+     "n": 7,
+     "seconds": 22.4666666666667,
+     "damage_taken": 30.9
+    },
+    {
+     "n": 8,
+     "seconds": 29.5833333333333,
+     "damage_taken": 36.72
+    },
+    {
+     "n": 9,
+     "seconds": 23.25,
+     "damage_taken": 61.75
+    },
+    {
+     "n": 10,
+     "seconds": 16.5333333333333,
+     "damage_taken": 96.0
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 9,
+   "wave_reached": 8,
+   "death": {
+    "by": "sentry_turret",
+    "wave": 8
+   },
+   "weapons": [
+    "weapon_rocket_launcher"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 18.6833333333333,
+     "damage_taken": 25.2
+    },
+    {
+     "n": 2,
+     "seconds": 14.3333333333333,
+     "damage_taken": 12.0
+    },
+    {
+     "n": 3,
+     "seconds": 21.4166666666667,
+     "damage_taken": 40.4
+    },
+    {
+     "n": 4,
+     "seconds": 10.6333333333333,
+     "damage_taken": 13.39
+    },
+    {
+     "n": 5,
+     "seconds": 19.7833333333333,
+     "damage_taken": 49.2
+    },
+    {
+     "n": 6,
+     "seconds": 12.7,
+     "damage_taken": 35.6
+    },
+    {
+     "n": 7,
+     "seconds": 16.0833333333333,
+     "damage_taken": 37.0
+    },
+    {
+     "n": 8,
+     "seconds": null,
+     "damage_taken": 137.5
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 10,
+   "wave_reached": 4,
+   "death": {
+    "by": "swat",
+    "wave": 4
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 14.35,
+     "damage_taken": 9.6
+    },
+    {
+     "n": 2,
+     "seconds": 14.4333333333333,
+     "damage_taken": 10.8
+    },
+    {
+     "n": 3,
+     "seconds": 8.45,
+     "damage_taken": 14.4
+    },
+    {
+     "n": 4,
+     "seconds": null,
+     "damage_taken": 105.43
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 11,
+   "wave_reached": 7,
+   "death": {
+    "by": "sentry_turret",
+    "wave": 7
+   },
+   "weapons": [
+    "weapon_machine_pistol"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 15.0166666666667,
+     "damage_taken": 16.8
+    },
+    {
+     "n": 2,
+     "seconds": 13.7333333333333,
+     "damage_taken": 15.6
+    },
+    {
+     "n": 3,
+     "seconds": 18.0166666666667,
+     "damage_taken": 22.54
+    },
+    {
+     "n": 4,
+     "seconds": 18.05,
+     "damage_taken": 42.93
+    },
+    {
+     "n": 5,
+     "seconds": 29.9,
+     "damage_taken": 108.0
+    },
+    {
+     "n": 6,
+     "seconds": 19.75,
+     "damage_taken": 46.8
+    },
+    {
+     "n": 7,
+     "seconds": null,
+     "damage_taken": 110.0
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 12,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 27.5833333333333,
+     "damage_taken": 28.8
+    },
+    {
+     "n": 2,
+     "seconds": 10.4666666666667,
+     "damage_taken": 18.0
+    },
+    {
+     "n": 3,
+     "seconds": 9.46666666666667,
+     "damage_taken": 4.8
+    },
+    {
+     "n": 4,
+     "seconds": 8.48333333333333,
+     "damage_taken": 10.72
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 121.37
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 13,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 14.75,
+     "damage_taken": 12.0
+    },
+    {
+     "n": 2,
+     "seconds": 24.1333333333333,
+     "damage_taken": 26.4
+    },
+    {
+     "n": 3,
+     "seconds": 5.9,
+     "damage_taken": 4.81
+    },
+    {
+     "n": 4,
+     "seconds": 6.68333333333333,
+     "damage_taken": 5.04
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 136.96
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 14,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 19.1,
+     "damage_taken": 19.2
+    },
+    {
+     "n": 2,
+     "seconds": 12.2166666666667,
+     "damage_taken": 12.0
+    },
+    {
+     "n": 3,
+     "seconds": 8.31666666666667,
+     "damage_taken": 4.8
+    },
+    {
+     "n": 4,
+     "seconds": 16.6666666666667,
+     "damage_taken": 49.59
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 100.0
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 15,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [
+    "weapon_machine_pistol"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 11.0166666666667,
+     "damage_taken": 10.8
+    },
+    {
+     "n": 2,
+     "seconds": 18.4,
+     "damage_taken": 30.0
+    },
+    {
+     "n": 3,
+     "seconds": 12.7166666666667,
+     "damage_taken": 18.0
+    },
+    {
+     "n": 4,
+     "seconds": 10.3333333333333,
+     "damage_taken": 4.8
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 100.0
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 16,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [
+    "weapon_pistol"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 11.3333333333333,
+     "damage_taken": 4.8
+    },
+    {
+     "n": 2,
+     "seconds": 14.55,
+     "damage_taken": 8.4
+    },
+    {
+     "n": 3,
+     "seconds": 30.6,
+     "damage_taken": 32.19
+    },
+    {
+     "n": 4,
+     "seconds": 10.1333333333333,
+     "damage_taken": 1.2
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 110.0
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 17,
+   "wave_reached": 7,
+   "death": {
+    "by": "swat",
+    "wave": 7
+   },
+   "weapons": [
+    "weapon_flamethrower"
+   ],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 16.1166666666667,
+     "damage_taken": 7.2
+    },
+    {
+     "n": 2,
+     "seconds": 18.85,
+     "damage_taken": 32.4
+    },
+    {
+     "n": 3,
+     "seconds": 19.4833333333333,
+     "damage_taken": 16.52
+    },
+    {
+     "n": 4,
+     "seconds": 22.3333333333333,
+     "damage_taken": 32.14
+    },
+    {
+     "n": 5,
+     "seconds": 31.7,
+     "damage_taken": 66.36
+    },
+    {
+     "n": 6,
+     "seconds": 42.35,
+     "damage_taken": 70.11
+    },
+    {
+     "n": 7,
+     "seconds": null,
+     "damage_taken": 137.5
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 18,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 16.4833333333333,
+     "damage_taken": 7.2
+    },
+    {
+     "n": 2,
+     "seconds": 15.9333333333333,
+     "damage_taken": 14.4
+    },
+    {
+     "n": 3,
+     "seconds": 12.3333333333333,
+     "damage_taken": 18.0
+    },
+    {
+     "n": 4,
+     "seconds": 9.48333333333333,
+     "damage_taken": 15.21
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 94.79
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 19,
+   "wave_reached": 3,
+   "death": {
+    "by": "contractor",
+    "wave": 3
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 14.8166666666667,
+     "damage_taken": 12.0
+    },
+    {
+     "n": 2,
+     "seconds": 17.95,
+     "damage_taken": 21.6
+    },
+    {
+     "n": 3,
+     "seconds": null,
+     "damage_taken": 84.23
+    }
+   ]
+  },
+  {
+   "arm": "sw2",
+   "seed": 20,
+   "wave_reached": 5,
+   "death": {
+    "by": "stomp",
+    "wave": 5
+   },
+   "weapons": [],
+   "waves": [
+    {
+     "n": 1,
+     "seconds": 12.8833333333333,
+     "damage_taken": 19.2
+    },
+    {
+     "n": 2,
+     "seconds": 10.95,
+     "damage_taken": 9.6
+    },
+    {
+     "n": 3,
+     "seconds": 11.9666666666667,
+     "damage_taken": 9.58
+    },
+    {
+     "n": 4,
+     "seconds": 16.1666666666667,
+     "damage_taken": 17.09
+    },
+    {
+     "n": 5,
+     "seconds": null,
+     "damage_taken": 123.24
+    }
+   ]
+  }
+ ]
+}

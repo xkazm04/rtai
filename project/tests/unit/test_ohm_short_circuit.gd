@@ -195,3 +195,13 @@ func test_short_circuit_interrupts_the_shields_locked_lunge() -> void:
 	_before(stage.tick + 120)
 	assert_eq(h.pos, at)
 	assert_eq(arena.rivet.hp, arena.rivet.max_hp)
+
+
+## n35 types: these figures pin the armour meaning (plate, cover, damage_k) with --damage-types=off;
+## per-type resists are pinned in test_damage_resist.gd.
+func before_all() -> void:
+	DamageResist.mode = &"off"
+
+
+func after_all() -> void:
+	DamageResist.mode = &""

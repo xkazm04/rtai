@@ -47,7 +47,7 @@ func test_k_reads_rows_and_defaults_to_one() -> void:
 
 func test_resisted_and_weak_hits_on_a_thug() -> void:
 	var thug: Fighter = _foe(&"robot_thug", true)
-	assert_almost_eq(_taken(thug, 1.5, &"plasma_sword"), 1.2, 1e-5)  # plasma 0.8
+	assert_almost_eq(_taken(thug, 1.0, &"pistol"), 0.85, 1e-5)  # pierce 0.85
 	assert_almost_eq(_taken(thug, 0.34, &"chainsaw"), 1.02, 1e-5)  # rend 3.0
 	assert_almost_eq(_taken(thug, 1.0, &"kerf_slice"), 1.0, 1e-5)  # untyped
 

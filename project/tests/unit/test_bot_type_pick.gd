@@ -40,8 +40,24 @@ func test_close_picks_the_counter_blade() -> void:
 
 func test_far_picks_a_reaching_gun_only() -> void:
 	var slots: Array[BotView.Slot] = _slots()
+	slots.remove_at(2)  # no plasma sword: the chainsaw (2.5) is under 2 x the plasma rifle (5.0)
+	assert_eq(BotTypePick.pick(slots, slots[2], 10.0, 1.6, &"shield_robot").id, &"plasma_rifle")
+	# out of the rifle's reach only the pistol (0.6) shoots: the chainsaw (2.5) is worth the run
+	assert_eq(BotTypePick.pick(slots, slots[2], 35.0, 1.6, &"shield_robot").id, &"chainsaw")
+	slots.remove_at(1)
+	assert_eq(BotTypePick.pick(slots, slots[1], 35.0, 1.6, &"shield_robot").id, &"pistol")
+
+
+func test_a_counter_blade_wins_at_range() -> void:
+	var slots: Array[BotView.Slot] = _slots()
+	# shield robot: the plasma rifle (5.0) skips the plate as the sword does: keep shooting
 	assert_eq(BotTypePick.pick(slots, slots[3], 10.0, 1.6, &"shield_robot").id, &"plasma_rifle")
-	assert_eq(BotTypePick.pick(slots, slots[3], 35.0, 1.6, &"shield_robot").id, &"pistol")
+	# war machine: chainsaw 6.0 >= 2 x the plasma rifle 1.2: close in
+	assert_eq(BotTypePick.pick(slots, slots[3], 10.0, 1.6, &"war_machine").id, &"chainsaw")
+	# thug: chainsaw 3.0 >= 2 x the plasma rifle 1.0 (the pistol 0.85 is no better)
+	assert_eq(BotTypePick.pick(slots, slots[4], 10.0, 1.6, &"robot_thug").id, &"chainsaw")
+	# gunner: the plasma rifle 1.2 beats the pistol 0.9; the katana 1.5 is under 2 x 1.2
+	assert_eq(BotTypePick.pick(slots, slots[3], 10.0, 1.6, &"robot_gunner").id, &"plasma_rifle")
 
 
 func test_a_small_edge_keeps_the_reach_rule() -> void:

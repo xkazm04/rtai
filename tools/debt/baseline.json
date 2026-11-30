@@ -724,7 +724,8 @@
         "2026-11-30: --damage-types for n35 types (files_past_soft_cap 84 -> 84)",
         "2026-11-30: n35 types: TypeStagger hook in CombatArena.damage + the type TTK matrix runner (files_past_soft_cap 84 -> 84)",
         "2026-11-30: n35 types: TypeSparks drawn in FxView (3 lines) (files_past_soft_cap 84 -> 84)",
-        "2026-11-30: --bot-switch for n35 types (files_past_soft_cap 84 -> 84)"
+        "2026-11-30: --bot-switch for n35 types (files_past_soft_cap 84 -> 84)",
+        "2026-11-30: n35 types: armour tests pinned with --damage-types=off (before_all/after_all) (files_past_soft_cap 84 -> 88)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -804,15 +805,19 @@
         "project/features/souls/kerf_stage.gd": 208,
         "project/tests/scenarios/scenario_arena_squad.gd": 224,
         "project/tests/scenarios/scenario_vehicle_drive.gd": 213,
+        "project/tests/unit/test_arena_squad.gd": 201,
         "project/tests/unit/test_cast_war_machine.gd": 209,
         "project/tests/unit/test_crowd_react.gd": 234,
-        "project/tests/unit/test_foe_walker.gd": 212,
+        "project/tests/unit/test_foe_shield.gd": 204,
+        "project/tests/unit/test_foe_walker.gd": 222,
         "project/tests/unit/test_ghost_deploy_attacks.gd": 204,
         "project/tests/unit/test_gun_fx.gd": 213,
+        "project/tests/unit/test_ohm_short_circuit.gd": 207,
+        "project/tests/unit/test_overkill_carry.gd": 208,
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 84
+      "total": 88
     },
     "lane_named_dev_dirs": {
       "accepted": [
