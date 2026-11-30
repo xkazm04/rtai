@@ -1,5 +1,7 @@
 # Wave cast audit against the patrol cop
 
+> Per-kind stage states now live in the generated enemy register: [docs/enemies/register.md](../enemies/register.md) (`node tools/enemy/register.mjs`; pipeline: [docs/enemies/pipeline.md](../enemies/pipeline.md)). This audit stays the dated history behind its hand stages.
+
 Reviewed 2026-11-22. The gauntlet has ten spawnable archetypes and the prologue adds two officers. The first review covered the equipped lancer, door carrier and clamshell cards and the original walker renderer. The [after table](#after-the-four-redraws) records the four completed redraws. The patrol reference measured 43 px and Rivet 77 px in the 32 px/m, 70-degree lineup.
 
 ## Which renderer receives the spawn

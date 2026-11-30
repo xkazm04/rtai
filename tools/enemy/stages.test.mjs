@@ -31,6 +31,10 @@ test('sheets: a mobile kind needs walk and run; a fixed one only attack, hit (p7
   inp.art.p55.delete('cop_run.png');
   inp.art.p70.delete('cop_attack.png');
   assert.equal(run('sheets', 'cop', inp).detail, 'missing run p55, attack p70');
+  const other = inputs();
+  other.art.p55.delete('bot_fall.png');
+  other.art.p55.add('cop_fall.png');
+  assert.equal(run('sheets', 'bot', other).detail, 'missing fall p55', "another kind's fall sheet does not count");
   assert.equal(compute('sheets', 'cop', { id: 'cop' }, inputs()).detail, 'no `art` sheet prefix in the register row');
 });
 
@@ -61,8 +65,9 @@ test('hit_react counts cells under 2 by hit and by reaction; react_matrix needs 
   assert.equal(run('hit_react', 'bot', inputs(), ev()).state, 'pass');
   assert.equal(run('hit_react', 'nobody', inputs(), ev()).detail, 'not in the react matrix');
   assert.equal(run('hit_react', 'cop'), null, 'no evidence loaded: not judged');
-  assert.equal(run('react_matrix', 'cop', inputs(), ev()).detail, '2 of 2 weapons scored');
-  assert.equal(run('react_matrix', 'bot', inputs(), ev()).detail, '1 of 2 weapons scored');
+  assert.equal(run('hit_react', 'bot', inputs(), ev()).detail, '2 weapons: hit and reaction >= 2');
+  assert.deepEqual(run('react_matrix', 'cop', inputs(), ev()), { state: 'pass', detail: '2 of 2 weapons scored', evidence: 'm.json' });
+  assert.deepEqual(run('react_matrix', 'bot', inputs(), ev()), { state: 'fail', detail: '1 of 2 weapons scored', evidence: 'm.json' });
 });
 
 test('routeTypes: a human takes every row but the shutdowns, a robot only rows naming it, plus death_routes', () => {

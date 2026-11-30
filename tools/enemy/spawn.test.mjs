@@ -8,12 +8,13 @@ test('pick walks objects, arrays (b[]) and every value (*)', () => {
   assert.deepEqual(pick(doc, 'pit.mix[]'), ['z']);
   assert.deepEqual(pick(doc, 'pit.none[]'), []);
   assert.deepEqual(pick(doc, 'nothing.at.all'), []);
+  assert.deepEqual(pick({ a: 'xy' }, 'a.*'), [], 'a string is a leaf, not a node to walk');
 });
 
 test('gauntletRoster mirrors GauntletComposer: exclude, row tier before tier_map, 1..unlocks', () => {
-  const rules = { roster_exclude: ['boss2'], tier_map: { old: 2, late: 9 }, tier_unlock_wave: [1, 3, 6] };
+  const rules = { roster_exclude: ['boss2'], tier_map: { late: 9, old: 2, zero: 1 }, tier_unlock_wave: [1, 3, 6] };
   const rows = [{ id: 'a', tier: 1 }, { id: 'old' }, { id: 'late' }, { id: 'boss2', tier: 1 }, { id: 'over', tier: 4 }, { id: 'zero', tier: 0 }];
-  assert.deepEqual(gauntletRoster(rules, rows), ['a', 'old']);
+  assert.deepEqual(gauntletRoster(rules, rows), ['a', 'old'], 'a row tier of 0 wins over tier_map');
 });
 
 test('spawnSets sorts and dedupes, and names a missing table', () => {
