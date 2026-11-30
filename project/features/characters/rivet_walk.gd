@@ -158,7 +158,7 @@ static func row_k(card: Sprite2D, art: String, rig: CutRig) -> float:
 	if not file.begins_with(ARMED_RUN):
 		return 1.0
 	var weapon: String = file.trim_prefix(ARMED_RUN).get_basename()
-	var row: int = RivetStride.row(rig, RivetFrames.oct_of(rig))
+	var row: int = RivetArmedRun.row(rig, RivetFrames.oct_of(rig))
 	var key: String = "%s/%s/%d" % [art, weapon, row]
 	return RivetGridStride.shared().run_row_k.get(key, 1.0)
 

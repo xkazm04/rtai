@@ -83,7 +83,11 @@ func test_a_weapon_out_walks_its_drawn_armed_grid_until_it_fires() -> void:
 			assert_eq(tex.get_width() % 4 + tex.get_height() % RivetWalk.ROWS, 0, "whole cells")
 	assert_eq(RivetWalk.path_of(rig, "p55", &"chainsaw"), "", "no drawn walk: the facing card")
 	rig.set_meta(RivetFrames.FIRE, true)
-	assert_eq(RivetWalk.path_of(rig, "p70", &"pistol"), "", "a shot latches the fire cell")
+	var walk: String = RivetStrips.DIR + "p70/" + RivetWalk.ARMED + "pistol.png"
+	assert_eq(RivetWalk.path_of(rig, "p70", &"pistol"), walk, "n35: a shot keeps the walk")
+	RivetArmedRun.enabled = false
+	assert_eq(RivetWalk.path_of(rig, "p70", &"pistol"), "", "--armed-run=off: the fire cell")
+	RivetArmedRun.enabled = RivetArmedRun.DEFAULT
 	rig.set_meta(RivetFrames.FIRE, false)
 	RivetWalk.armed = false
 	assert_eq(RivetWalk.path_of(rig, "p70", &"pistol"), "", "--rivet-walk-armed=off")
@@ -167,7 +171,11 @@ func test_a_weapon_out_runs_on_its_drawn_armed_run_above_the_run_speed() -> void
 	assert_true(RivetWalk.path_of(rig, "p70", &"pistol").get_file().begins_with(RivetWalk.ARMED))
 	rig.set_meta(RivetFrames.FIRE, true)
 	RivetWalk.run = true
-	assert_eq(RivetWalk.path_of(rig, "p70", &"pistol"), "", "a shot latches the fire cell")
+	var run: String = RivetStrips.DIR + "p70/" + RivetWalk.ARMED_RUN + "pistol.png"
+	assert_eq(RivetWalk.path_of(rig, "p70", &"pistol"), run, "n35: a shot keeps the run")
+	RivetArmedRun.enabled = false
+	assert_eq(RivetWalk.path_of(rig, "p70", &"pistol"), "", "--armed-run=off: the fire cell")
+	RivetArmedRun.enabled = RivetArmedRun.DEFAULT
 
 
 func test_a_short_drawn_run_row_steps_on_its_own_stride() -> void:

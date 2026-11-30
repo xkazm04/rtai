@@ -6,9 +6,17 @@ const P70: String = "res://features/characters/art/view/p70/"
 const PISTOL_RUN: String = P70 + "rivet_run8_eq_pistol.png"
 
 
+func before_each() -> void:
+	RivetArmedRun.enabled = false  # each test turns it on: off is the before
+
+
 func after_each() -> void:
-	RivetArmedRun.enabled = false
+	RivetArmedRun.enabled = RivetArmedRun.DEFAULT
 	HeldMuzzle.reset()
+
+
+func test_on_by_default() -> void:
+	assert_true(RivetArmedRun.DEFAULT, "n35: on after the bar")
 
 
 func _runner(weapon: StringName, shot: bool) -> CutRig:
@@ -109,3 +117,18 @@ func test_the_flag_reaches_its_switch() -> void:
 	CastFlags.apply(PackedStringArray(["--armed-run=off"]))
 	assert_false(RivetArmedRun.enabled)
 	CastFlags._read = true
+
+
+func test_a_kept_shot_draws_the_aims_own_row_not_the_strides_twist() -> void:
+	var rig: CutRig = _runner(&"plasma_rifle", true)
+	var card: Sprite2D = Sprite2D.new()
+	add_child_autofree(card)
+	rig.head_card = card
+	card.vframes = RivetWalk.ROWS
+	card.set_meta(RivetFrames.ON, P70 + "rivet_run8_eq_plasma_rifle.png")
+	rig.set_meta(RivetStride.META_ROW, 3)  # the stride twisted the row one octant off aim 2
+	assert_eq(RivetArmedRun.row(rig, 2), 3, "off: the stride's row")
+	RivetArmedRun.enabled = true
+	assert_eq(RivetArmedRun.row(rig, 2), 2, "a kept shot: the aim's row")
+	rig.set_meta(RivetFrames.FIRE, false)
+	assert_eq(RivetArmedRun.row(rig, 2), 3, "no shot: the stride's row")

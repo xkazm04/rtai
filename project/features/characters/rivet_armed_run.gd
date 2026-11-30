@@ -13,7 +13,9 @@ extends RefCounted
 const TABLE: String = "res://data/tables/rivet_grid_muzzle.json"
 const SCHEMA: String = "gtai.rivet-grid-muzzle/1"
 const NONE: Vector2 = Vector2(-1.0, -1.0)
-static var enabled: bool = false
+## n35: on after the bar (docs/decisions.md rivet/armed-run); --armed-run=off is the before.
+const DEFAULT: bool = true
+static var enabled: bool = DEFAULT
 static var _points: Dictionary[String, Dictionary] = {}
 static var _loaded: bool = false
 
@@ -24,6 +26,15 @@ static func keeps(rig: CutRig, path: String) -> bool:
 	if not enabled or path.is_empty() or RivetWindup.striking(rig):
 		return false
 	return _table().has(path)
+
+
+## The grid row drawn for a figure aiming along octant `o`: while a kept shot is up, the aim's own
+## row (the fire cell's facing), not the stride's twist toward the travel: a twisted row drew the
+## gun up to 135 deg off the shot (the toward-camera row holds a rifle pointing right while the
+## round left down-left). Else RivetStride.row.
+static func row(rig: CutRig, o: int) -> int:
+	var shot: bool = enabled and RivetWalk.is_armed(rig.head_card) and RivetStrips.fire_latched(rig)
+	return o if shot and not RivetWindup.striking(rig) else RivetStride.row(rig, o)
 
 
 ## The drawn muzzle of grid `path`'s frame `frame` in the grid cell's texels (from its top-left),
