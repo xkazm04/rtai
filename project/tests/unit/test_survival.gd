@@ -115,3 +115,36 @@ func test_mobile_foes_walk_in_from_all_four_quadrants() -> void:
 		if foe.pos.length() < start.length() - 0.5:
 			approaching[start.sign()] = true
 	assert_eq(approaching.size(), 4)
+
+
+func test_walls_match_the_floor_and_stop_shots_on_every_side() -> void:
+	var walls: ArenaWalls = yard.stage.walls
+	var area: ArenaPlan.Area = yard.plan.area("yard")
+	assert_eq(area.rect, Rect2(-22, -22, 44, 44))
+	assert_eq(yard.stage.arena.guard_map.region().get_center(), Vector2.ZERO)
+	for axis: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+		assert_true(walls.blocks(axis * 20, axis * 24))
+		assert_false(walls.blocks(axis * 19, axis * 20))
+		assert_true(walls.push_out(axis * 21.9, 0.5).is_equal_approx(axis * 21.5))
+
+
+func test_default_deadlines_and_restarting_after_a_pick() -> void:
+	waves.manual_picks = true
+	waves._limit = 10
+	run.wave = 4
+	waves.step(yard.stage, 0)
+	assert_eq(run.wave, 5)
+	assert_eq(waves.seconds_left(0), 90.0)
+	for tick: int in range(1, 120):
+		waves.step(yard.stage, tick)
+	for foe: Fighter in yard.stage.arena.hostiles:
+		foe.hp = 0
+	waves.step(yard.stage, 120)
+	assert_false(waves.pending.is_empty())
+	waves.step(yard.stage, 121)
+	assert_eq(run.wave, 5)
+	assert_true(waves.choose(0))
+	waves.step(yard.stage, 122)
+	assert_eq(run.wave, 6)
+	assert_eq(waves.seconds_left(122), 45.0)
+	assert_eq(yard.stage.arena.hostiles.size(), 1)

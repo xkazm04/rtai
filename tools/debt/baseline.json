@@ -313,7 +313,8 @@
         "2026-11-30: n34 merge: reach --baton-arc flag line in launch_args and the gauntlet (dev_loc 52509 -> 52510)",
         "2026-11-30: --kerf-ring and --ppm for n34 chores (dev_loc 52510 -> 52518)",
         "2026-11-30: dev_loc: pick_cards_still dev proof for n34 chores C2 (dev_loc 52518 -> 52557)",
-        "2026-11-30: --entry=survival and its live entry, shared argument validation and reproducible wave capture for n35 survival (dev_loc 52557 -> 52753)"
+        "2026-11-30: --entry=survival and its live entry, shared argument validation and reproducible wave capture for n35 survival (dev_loc 52557 -> 52753)",
+        "2026-11-30: n35 survival reuses the street flag validator in place to keep simultaneous lane edits mergeable (dev_loc 52753 -> 52750)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -331,7 +332,7 @@
         "project/dev/foes_n33": 1370,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2675,
+        "project/dev/gauntlet": 2710,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -363,12 +364,12 @@
         "project/dev/servo": 434,
         "project/dev/showcase": 7156,
         "project/dev/sim": 1091,
-        "project/dev/survival": 227,
+        "project/dev/survival": 189,
         "project/dev/test_player": 238,
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 52753
+      "total": 52750
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -719,7 +720,8 @@
         "2026-11-30: rivet_strips.gd FOOT_PX entry for the taller chainsaw sheet (n34 reach) (files_past_soft_cap 82 -> 83)",
         "2026-11-30: n34 merge: reach --baton-arc flag line in launch_args and the gauntlet (files_past_soft_cap 84 -> 84)",
         "2026-11-30: --kerf-ring and --ppm for n34 chores (files_past_soft_cap 84 -> 84)",
-        "2026-11-30: n35 survival shared wave driver accepts independent placement, field progression and timeout hooks (files_past_soft_cap 84 -> 86)"
+        "2026-11-30: n35 survival shared wave driver accepts independent placement, field progression and timeout hooks (files_past_soft_cap 84 -> 86)",
+        "2026-11-30: n35 survival reuses the street flag validator in place to keep simultaneous lane edits mergeable (files_past_soft_cap 86 -> 86)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -742,7 +744,7 @@
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_stills.gd": 288,
-        "project/dev/gauntlet/gauntlet.gd": 208,
+        "project/dev/gauntlet/gauntlet.gd": 243,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -822,7 +824,8 @@
         "2026-11-26: n32 ghost 01: dev measure ghost_n32_kills (every gauntlet kill's played row, all four ghosts); dev-only, excluded from release (lane_named_dev_dirs 6 -> 7)",
         "2026-11-27: foes n33 probe until its gauntlet runner lands in the next commit (lane_named_dev_dirs 9 -> 10)",
         "2026-11-30: --foe-wall/--foe-flank for n34 foes-shoot (lane_named_dev_dirs 9 -> 10)",
-        "2026-11-30: --gun-recoil-draw flag + RivetRecoilDraw hook + recoil probe for n34 recoil (lane_named_dev_dirs 9 -> 10)"
+        "2026-11-30: --gun-recoil-draw flag + RivetRecoilDraw hook + recoil probe for n34 recoil (lane_named_dev_dirs 9 -> 10)",
+        "2026-11-30: n35 survival reuses the street flag validator in place to keep simultaneous lane edits mergeable (lane_named_dev_dirs 11 -> 12)"
       ],
       "files": {
         "project/dev/audio": 1,
@@ -835,9 +838,10 @@
         "project/dev/held": 1,
         "project/dev/overlays": 1,
         "project/dev/recoil_n34": 1,
+        "project/dev/survival": 1,
         "project/dev/weapon_art": 1
       },
-      "total": 11
+      "total": 12
     },
     "unused_class_names": {
       "accepted": [

@@ -17,6 +17,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--kill-feed"
 ]
 const RUN_TICKS: int = 216000
+const StreetEntry = preload("res://dev/gauntlet/gauntlet.gd")
 
 @export var camera_ppm: float = 32.0
 
@@ -33,7 +34,7 @@ var _directional: int = 0
 
 func _ready() -> void:
 	var args: ArenaArgs = ArenaArgs.parse()
-	var problem: String = WaveArgs.invalid_flag(args, KNOWN_FLAGS)
+	var problem: String = StreetEntry.invalid_flag(args, KNOWN_FLAGS)
 	if not problem.is_empty():
 		Log.error("survival", "invalid argument %s" % problem)
 		get_tree().quit(2)
