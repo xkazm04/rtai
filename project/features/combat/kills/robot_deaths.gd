@@ -1,0 +1,163 @@
+class_name RobotDeaths
+extends Node2D
+## n35 deaths D1-D3 in the arena: the robots' type deaths. Child of ArenaRobotRigs (its space and
+## z). It hears CombatArena.kill_landed for the killing weapon and death kind of each machine; on
+## a robot's first dead frame ArenaRobotRigs asks DeathPipe.kill_robot for the death by type and,
+## for a type death, `play` copies the robot's card as last drawn (or its rig's parts), hides the
+## live card and rig (`taken`) and stands a RobotDeathFx in their place until the body decays.
+## A robot a signature kill consumed (the electric shutdowns) never comes here. Render only.
+
+## The robot card views' metas on the rig (each kind's whole-figure sprite).
+const CARDS: Array[StringName] = [
+	&"robot_thug_card",
+	&"robot_gunner_card",
+	&"door_carrier_card",
+	&"sentry_turret_card",
+	&"pile_driver_card",
+]
+
+static var _table: SignatureKillTable = null
+
+var arena: CombatArena = null
+## Victim ids whose death this draws (their card and rig stay hidden).
+var taken: Dictionary[int, bool] = {}
+var _weapon: Dictionary[int, StringName] = {}
+var _kind: Dictionary[int, StringName] = {}
+var _fx: Dictionary[int, RobotDeathFx] = {}
+
+
+func bind(p_arena: CombatArena) -> void:
+	if arena == p_arena or p_arena == null:
+		return
+	arena = p_arena
+	@warning_ignore("return_value_discarded")
+	arena.kill_landed.connect(_on_kill)
+
+
+func _on_kill(
+	victim: Fighter, weapon: StringName, _d: Vector2, _at: Vector2, kind: StringName
+) -> void:
+	_weapon[victim.id] = weapon
+	_kind[victim.id] = kind
+
+
+## The damage type that killed fighter `id` (NONE when no kill was heard).
+func type_of(id: int) -> StringName:
+	var forced: String = LaunchArgs.value("--robot-death-as")
+	var weapon: StringName = _weapon.get(id, &"")
+	var kind: StringName = _kind.get(id, &"")
+	return RobotDeathType.of_kill(weapon, kind, forced)
+
+
+func weapon_of(id: int) -> StringName:
+	return _weapon.get(id, &"")
+
+
+## Draws death `kind` for robot `h` (rig `rig`) along `dir`; null for the standard power-down.
+func play(h: Fighter, rig: CutRig, kind: StringName, dir: Vector2) -> RobotDeathFx:
+	if kind == RobotDeathType.STANDARD or taken.has(h.id):
+		return null
+	var at: Vector2 = h.pos * SimConst.PX_PER_M
+	var card: Sprite2D = card_of(rig)
+	var body: Node2D = copy_card(card, at) if card != null else rig_body(rig, at)
+	var fx: RobotDeathFx = make(kind)
+	fx.kind = kind
+	fx.archetype = h.archetype
+	fx.weapon = weapon_of(h.id)
+	fx.victim_id = h.id
+	fx.war = h.archetype == &"war_machine"
+	fx.row = RobotDeathType.blade_row(table(), fx.weapon, h.archetype)
+	fx.position = at
+	add_child(fx)
+	@warning_ignore("return_value_discarded")
+	fx.mount(body, dir, arena)
+	taken[h.id] = true
+	_fx[h.id] = fx
+	if card != null:
+		card.hide()
+	rig.hide()
+	return fx
+
+
+## The fx drawing fighter `id`'s death, or null.
+func fx_of(id: int) -> RobotDeathFx:
+	return _fx.get(id, null)
+
+
+## Frees the deaths of bodies that decayed (`gone`), stood up again or left the arena.
+func sweep(gone: Dictionary[int, bool]) -> void:
+	for id: int in _fx.keys():
+		var h: Fighter = _fighter(id)
+		if gone.has(id) or h == null or h.alive():
+			_fx[id].queue_free()
+			@warning_ignore("return_value_discarded")
+			_fx.erase(id)
+			@warning_ignore("return_value_discarded")
+			taken.erase(id)
+
+
+func _fighter(id: int) -> Fighter:
+	if arena == null:
+		return null
+	for h: Fighter in arena.hostiles:
+		if h.id == id:
+			return h
+	return null
+
+
+static func table() -> SignatureKillTable:
+	if _table == null:
+		_table = SignatureKillTable.load_table()
+	return _table
+
+
+static func make(kind: StringName) -> RobotDeathFx:
+	match kind:
+		&"robot_cut":
+			return RobotDeathCut.new()
+		&"robot_melted":
+			return RobotDeathHole.new()
+		&"robot_torn", &"robot_blown":
+			return RobotDeathBurst.new()
+	return RobotDeathFall.new()
+
+
+## The robot's whole-figure card as drawn now (a visible card view sprite on the rig), or null.
+static func card_of(rig: CutRig) -> Sprite2D:
+	for key: StringName in CARDS:
+		if rig.has_meta(key):
+			var c: Variant = rig.get_meta(key)
+			if c is Sprite2D and is_instance_valid(c):
+				var spr: Sprite2D = c
+				if spr.visible and spr.texture != null:
+					return spr
+	return null
+
+
+## A copy of `card` (and its visible sprite children: the turret's apron, the war machine's
+## vent) standing on its ground point `at` (px, the card's parent space) as the origin.
+static func copy_card(card: Sprite2D, at: Vector2) -> Node2D:
+	var holder: Node2D = Node2D.new()
+	var c: Sprite2D = GibCut._copy(card)
+	c.material = null
+	var xf: Transform2D = card.transform
+	xf.origin -= at
+	c.transform = xf
+	for ch: Node in card.get_children():
+		if ch is Sprite2D and (ch as Sprite2D).visible and (ch as Sprite2D).texture != null:
+			var extra: Sprite2D = GibCut._copy(ch as Sprite2D)
+			extra.transform = (ch as Sprite2D).transform
+			c.add_child(extra)
+	holder.add_child(c)
+	return holder
+
+
+## The rig's parts as one body (a robot drawn without a card), on its ground point `at`.
+static func rig_body(rig: CutRig, at: Vector2) -> Node2D:
+	var parts: Array[Node2D] = GibCut.cut(rig, true)
+	var body: Node2D = parts[SignatureKill.BODY]
+	for g: Node2D in parts:
+		if g != body:
+			g.free()
+	body.position += rig.position - at
+	return body
