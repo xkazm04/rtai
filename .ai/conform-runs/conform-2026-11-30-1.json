@@ -1,0 +1,143 @@
+{
+  "schema": "rkb-run-result/1",
+  "run_id": "conform-2026-11-30-1",
+  "skill": "conform",
+  "skill_version": "1.8.4",
+  "mode": "named",
+  "domain": null,
+  "started_at": "2026-11-30T16:45:00Z",
+  "ended_at": "2026-11-30T17:35:00Z",
+  "exit": 0,
+  "counts": {
+    "dispatched": 0,
+    "landed": 12,
+    "declined": 6,
+    "idled": 0,
+    "contended": 0
+  },
+  "subjects": [
+    {
+      "id": "shared-field-navigation",
+      "at": "2026-11-30",
+      "engine": "conform",
+      "outcome": "landed",
+      "points_before": null,
+      "points_after": null
+    },
+    {
+      "id": "proxy-player-tuning-loop",
+      "at": "2026-11-30",
+      "engine": "conform",
+      "outcome": "landed",
+      "points_before": null,
+      "points_after": null
+    },
+    {
+      "id": "combat-pacing-and-dramatic-arc",
+      "at": "2026-11-30",
+      "engine": "conform",
+      "outcome": "landed",
+      "points_before": null,
+      "points_after": null
+    },
+    {
+      "id": "cross-runtime-rules-conformance",
+      "at": "2026-11-30",
+      "engine": "conform",
+      "outcome": "landed",
+      "points_before": null,
+      "points_after": null
+    },
+    {
+      "id": "realtime-combat-semantics",
+      "at": "2026-11-30",
+      "engine": "conform",
+      "outcome": "landed",
+      "points_before": null,
+      "points_after": null
+    },
+    {
+      "id": "deterministic-simulation-authority",
+      "at": "2026-11-30",
+      "engine": "conform",
+      "outcome": "landed",
+      "points_before": null,
+      "points_after": null
+    },
+    {
+      "id": "spatial-audio-scene-authoring",
+      "at": "2026-11-30",
+      "engine": "conform",
+      "outcome": "landed",
+      "points_before": null,
+      "points_after": null
+    },
+    {
+      "id": "perf-regression-gating",
+      "at": "2026-11-30",
+      "engine": "conform",
+      "outcome": "landed",
+      "points_before": null,
+      "points_after": null
+    },
+    {
+      "id": "runtime-observation-evidence",
+      "at": "2026-11-30",
+      "engine": "conform",
+      "outcome": "landed",
+      "points_before": null,
+      "points_after": null
+    },
+    {
+      "id": "metric-gates",
+      "at": "2026-11-30",
+      "engine": "conform",
+      "outcome": "landed",
+      "points_before": null,
+      "points_after": null
+    },
+    {
+      "id": "ship-pipeline-gating",
+      "at": "2026-11-30",
+      "engine": "conform",
+      "outcome": "landed",
+      "points_before": null,
+      "points_after": null
+    }
+  ],
+  "verdicts": [],
+  "files": [
+    ".ai/registry-map.json",
+    ".ai/consults.jsonl"
+  ],
+  "commits": [],
+  "pr": null,
+  "declined": [
+    {
+      "subject": "proxy-player-tuning-loop @ features/arena",
+      "reason": "Pair added, left unknown: BotProfile rest_hp/retreat_hp change what the brain decides per bracket (project/features/gauntlet/bot/bot_brain.gd:76), which human-hand-skill-brackets allows only if the bracket is named as a different bot; docs/gauntlet-loop.md calls them three policies, so whether that naming suffices is uncertain."
+    },
+    {
+      "subject": "depth-ordered-layered-art @ features/characters",
+      "reason": "Pair added, left unknown: the authored order exists only in the tilted view lab behind a flag; probe and sorter share one nearness rule (ground y), a candidate deviation not judged against an experiment-only surface."
+    },
+    {
+      "subject": "reference-parity-gating @ docs/docs",
+      "reason": "Pair added, left unknown: the one application evidences 1 of 6 techniques (dual-anchor-scoring) and reports no deviation; the other five were not read against docs/art."
+    },
+    {
+      "subject": "realtime-combat-semantics @ features/bosses",
+      "reason": "Unknown kept: phase-thresholds-hold-overflow-damage and telegraph-or-homing-for-area-effects are realized (boss_fight.gd:123, :200) but that is 2 of 11 techniques, under the evidence floor; the boss lock window is recorded as unmeasured for people, which the golden path allows."
+    },
+    {
+      "subject": "deterministic-simulation-authority @ features/save",
+      "reason": "Unknown kept: the application's build-identity deviation is fixed at HEAD (083ae3b44, checkpoint.gd:23 build field, refused as build mismatch); 1-2 of 9 techniques anchored."
+    },
+    {
+      "subject": "deterministic-simulation-authority, gameplay-runtime-patterns @ engine/core",
+      "reason": "Unknown kept: hit-stop withholds clock time (project/core/clock/sim_clock.gd:28) and the raw-delta choke point is lint-enforced, but no presentation-on vs headless-off digest comparison exists and whether chunk prewarm still runs unheld was not traced; under half the techniques read."
+    }
+  ],
+  "failure_signature": null,
+  "notes": "Onboarding-evidence pass: 21 applications re-anchored at HEAD 30769039f; 8 pairs added, 12 verdicts (11 deviation, 1 conformant). Map not regenerated. One digest lag (ship-pipeline-gating r5 vs r6, index written). consults.jsonl committed: untracked .ai is code dirt here."
+}
