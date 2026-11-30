@@ -6,8 +6,8 @@ extends RobotDeathFx
 ## frame slumps around the hole, folding toward Rivet and sinking, and smokes from it.
 
 const UP: float = 0.56
-const HOLE_M: float = 0.15
-const COOL_TICKS: int = 70
+const HOLE_M: float = 0.22
+const COOL_TICKS: int = 90
 const SLUMP: Vector2i = Vector2i(6, 40)
 const SINK: Vector2i = Vector2i(40, 72)
 

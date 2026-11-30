@@ -59,14 +59,19 @@ func play(h: Fighter, rig: CutRig, kind: StringName, dir: Vector2) -> RobotDeath
 		return null
 	var at: Vector2 = h.pos * SimConst.PX_PER_M
 	var card: Sprite2D = card_of(rig)
+	if card == null and rig.torso_spr == null:  # nothing drawn to copy: the power-down stands
+		return null
 	var body: Node2D = copy_card(card, at) if card != null else rig_body(rig, at)
+	var row: SignatureKill = RobotDeathType.blade_row(table(), weapon_of(h.id), h.archetype)
+	if row != null:  # D2: the blade's robot fatality is a cut, whatever the blade's type
+		kind = RobotDeathType.KINDS[DamageTypes.SLASH]
 	var fx: RobotDeathFx = make(kind)
 	fx.kind = kind
 	fx.archetype = h.archetype
 	fx.weapon = weapon_of(h.id)
 	fx.victim_id = h.id
 	fx.war = h.archetype == &"war_machine"
-	fx.row = RobotDeathType.blade_row(table(), fx.weapon, h.archetype)
+	fx.row = row
 	fx.position = at
 	add_child(fx)
 	@warning_ignore("return_value_discarded")

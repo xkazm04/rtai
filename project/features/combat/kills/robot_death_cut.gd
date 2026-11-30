@@ -72,11 +72,12 @@ func pose(a: int) -> void:
 	lower.scale = Vector2(1.0, lerpf(1.0, 0.8, back))
 
 
-## The seam on half `root` (this node's space): the cut line's ends through its transform.
+## The seam on half `root` (this node's space): the middle of the cut line, through its
+## transform (only the part across the body: the copy's width, not the mask's).
 func seam(root: Node2D) -> PackedVector2Array:
 	var xf: Transform2D = pivot.transform * root.transform
-	var a: Vector2 = cut_at - cut_dir * half_len * 0.55
-	var b: Vector2 = cut_at + cut_dir * half_len * 0.55
+	var a: Vector2 = cut_at - cut_dir * width_px * 0.3
+	var b: Vector2 = cut_at + cut_dir * width_px * 0.3
 	return PackedVector2Array([xf * a, xf * b])
 
 
@@ -112,7 +113,10 @@ func _streak(a: int) -> void:
 ## The seam: plasma glows amber and cools; a cut edge flashes cream, then shows ink.
 func _edge(line: PackedVector2Array, r: int) -> void:
 	var w: float = maxf(1.5, 0.05 * ppm)
-	over.draw_line(line[0], line[1], RobotDeathArt.INK, w * 1.6, true)
+	var ink: float = 1.0 - span(r, 20, 50)
+	if ink <= 0.0:
+		return
+	over.draw_line(line[0], line[1], Color(RobotDeathArt.INK, ink), w * 1.6, true)
 	var heat: float = 1.0 - span(r, 0, HEAT_TICKS if weapon == &"plasma_sword" else 12)
 	if heat > 0.0:
 		var hot: Color = RobotDeathArt.AMBER if weapon == &"plasma_sword" else RobotDeathArt.SPARK

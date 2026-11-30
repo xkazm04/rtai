@@ -7,6 +7,17 @@ extends Node2D
 ## seams) and sparks, smoke and thrown parts over it (paint_over). Render only: reads the arena's
 ## tick, writes nothing back, no RNG (RobotDeathArt.hash01 on the victim id).
 
+## Each robot's drawn height (m): a card cell's measured rect can carry empty headroom (the
+## turret's), so the measure is capped here. A bolted-down turret tips (TIP_K), it does not fall.
+const HEIGHT_M: Dictionary[StringName, float] = {
+	&"robot_thug": 2.5,
+	&"robot_gunner": 2.0,
+	&"shield_robot": 1.75,
+	&"sentry_turret": 1.3,
+	&"war_machine": 2.4,
+}
+const TIP_K: Dictionary[StringName, float] = {&"sentry_turret": 0.35}
+
 var kind: StringName = &""
 var archetype: StringName = &""
 var weapon: StringName = &""
@@ -121,7 +132,8 @@ func on_body(up: float, across: float = 0.0) -> Vector2:
 ## The pivot laid over `rad` toward the blow about the feet, squashed to `squash` of its height
 ## (a fall seen from the tilted camera), nudged `slide_m` along the blow.
 func lay(rad: float, squash: float, slide_m: float = 0.0) -> void:
-	pivot.rotation = side * rad
+	var tip: float = TIP_K.get(archetype, 1.0)
+	pivot.rotation = side * rad * tip
 	pivot.scale = Vector2(1.0, squash)
 	pivot.position = Vector2(dir.x, dir.y * 0.5) * slide_m * ppm
 
@@ -145,7 +157,8 @@ func measure(root: Node2D) -> void:
 			lo = minf(lo, p.x)
 			hi = maxf(hi, p.x)
 	if top < -1.0:
-		height_px = -top
+		var cap_m: float = HEIGHT_M.get(archetype, INF)
+		height_px = minf(-top, cap_m * ppm)
 		width_px = maxf(hi - lo, 1.0)
 
 

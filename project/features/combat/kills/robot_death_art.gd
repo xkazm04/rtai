@@ -143,25 +143,36 @@ func dust(at: Vector2, age: int, r_m: float) -> void:
 		ci.draw_circle(p, (0.1 + 0.1 * u) * ppm, Color(SMOKE, 0.55 * (1.0 - u)))
 
 
-## Amber flame tongues licking up from `at` (`h_m` tall at full `power`), cream cores.
+## Amber flame tongues licking up from `at` (`h_m` tall at full `power`): rounded, swaying
+## teardrops with cream cores, over a dark ink rim so they read on the steel.
 func flames(at: Vector2, age: int, h_m: float, power: float, span_m: float = 0.5) -> void:
 	if power <= 0.0:
 		return
-	for i: int in 5:
-		var flick: float = 0.7 + 0.3 * sin(float(age) * 0.9 + i * 2.1)
+	for i: int in 4:
+		var flick: float = 0.7 + 0.3 * sin(float(age) * 0.45 + i * 2.1)
 		var base: Vector2 = at + Vector2((rnd(i) - 0.5) * span_m, 0.0) * ppm
 		var tall: float = h_m * power * flick * (0.6 + 0.4 * rnd(i + 7)) * ppm
-		var w: float = 0.1 * ppm * power
-		var tongue: PackedVector2Array = [
-			base + Vector2(-w, 0.0), base + Vector2(w * 0.2, -tall), base + Vector2(w, 0.0)
-		]
-		ci.draw_colored_polygon(tongue, Color(AMBER, 0.85))
-		var core: PackedVector2Array = [
-			base + Vector2(-w * 0.45, 0.0),
-			base + Vector2(0.0, -tall * 0.5),
-			base + Vector2(w * 0.45, 0.0)
-		]
-		ci.draw_colored_polygon(core, Color(SPARK, 0.9))
+		var w: float = 0.2 * ppm * power * (0.8 + 0.4 * rnd(i + 11))
+		var sway: float = sin(float(age) * 0.3 + i) * 0.25 * w
+		ci.draw_colored_polygon(tongue(base, w * 1.25, tall * 1.08, sway), Color(INK, 0.5))
+		ci.draw_colored_polygon(tongue(base, w, tall, sway), Color(AMBER, 0.9))
+		ci.draw_colored_polygon(tongue(base, w * 0.5, tall * 0.5, sway * 0.5), Color(SPARK, 0.9))
+
+
+## A teardrop: round base `w` wide at `base`, tip `tall` up, swayed sideways.
+static func tongue(base: Vector2, w: float, tall: float, sway: float) -> PackedVector2Array:
+	var pts: PackedVector2Array = PackedVector2Array()
+	for k: int in 9:
+		var a: float = PI * k / 8.0
+		@warning_ignore("return_value_discarded")
+		pts.append(base + Vector2(cos(a) * w, sin(a) * w * 0.6))
+	@warning_ignore("return_value_discarded")
+	pts.append(base + Vector2(-w * 0.6 + sway * 0.5, -tall * 0.45))
+	@warning_ignore("return_value_discarded")
+	pts.append(base + Vector2(sway, -tall))
+	@warning_ignore("return_value_discarded")
+	pts.append(base + Vector2(w * 0.6 + sway * 0.5, -tall * 0.45))
+	return pts
 
 
 ## A flash: a hot cream disc in an amber ring, `r_m` across, fading over `ticks`.

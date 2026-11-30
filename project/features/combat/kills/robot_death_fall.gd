@@ -9,7 +9,7 @@ extends RobotDeathFx
 ## Pierce: the ticks the rounds land, the topple's span, how far it lies over.
 const HITS: PackedInt32Array = [0, 4, 8, 13]
 const TOPPLE: Vector2i = Vector2i(18, 42)
-const LIE_RAD: float = 1.45
+const LIE_RAD: float = 1.3
 ## Blunt: buckle and fall spans.
 const BUCKLE: Vector2i = Vector2i(5, 24)
 const FALL: Vector2i = Vector2i(24, 40)
@@ -35,16 +35,20 @@ func _riddled(a: int) -> void:
 		if a >= t:
 			jerk += exp(-float(a - t) / 3.0)
 	var k: float = ease_in(span(a, TOPPLE.x, TOPPLE.y))
-	lay(LIE_RAD * k + 0.06 * jerk, lerpf(1.0, 0.72, k), 0.05 * jerk + 0.25 * k)
+	lay(LIE_RAD * k + 0.06 * jerk, lerpf(1.0, 0.62, k), 0.05 * jerk + 0.25 * k)
 	body.modulate = Color.WHITE.lerp(Color(0.62, 0.6, 0.6), k)
 
 
+## Blunt: crushed where it stands, not toppled (pierce topples): the blow spreads it, the frame
+## buckles into a squat heap leaning a little off the blow.
 func _crumpled(a: int) -> void:
 	var hit: float = exp(-float(a) / 4.0) if not still else 0.0
 	var buckle: float = ease_out(span(a, BUCKLE.x, BUCKLE.y))
 	var fall: float = ease_in(span(a, FALL.x, FALL.y))
-	lay(0.35 * buckle + 1.0 * fall, lerpf(1.0, 0.68, buckle) * lerpf(1.0, 0.85, fall), 0.3 * buckle)
-	pivot.scale.x *= 1.0 + 0.16 * hit + 0.1 * buckle
+	lay(
+		0.18 * buckle + 0.32 * fall, lerpf(1.0, 0.66, buckle) * lerpf(1.0, 0.72, fall), 0.2 * buckle
+	)
+	pivot.scale.x *= 1.0 + 0.16 * hit + 0.12 * buckle + 0.08 * fall
 	pivot.scale.y *= 1.0 - 0.16 * hit
 	body.modulate = Color.WHITE.lerp(Color(0.66, 0.64, 0.64), fall)
 
@@ -74,7 +78,8 @@ func paint_marks(a: int) -> void:
 				marks.draw_circle(p, 0.05 * ppm, RobotDeathArt.INK)
 	elif kind == &"robot_crumpled":
 		var c: Vector2 = on_body(0.6, -0.35)
-		marks.draw_arc(c, 0.16 * ppm, -0.9, 0.9, 10, RobotDeathArt.INK, maxf(2.0, 0.07 * ppm), true)
+		marks.draw_circle(c, 0.17 * ppm, Color(RobotDeathArt.INK, 0.45))
+		marks.draw_arc(c, 0.2 * ppm, -1.1, 1.1, 12, RobotDeathArt.INK, maxf(2.0, 0.08 * ppm), true)
 		marks.draw_arc(
 			c + Vector2(-0.04, 0.0) * ppm,
 			0.12 * ppm,
@@ -123,14 +128,15 @@ func _over_crumpled(a: int) -> void:
 		var spin: float = t * (5.0 + 3.0 * i) if p.z > 0.0 else 0.6 + i
 		over_art.plate(RobotDeathArt.at_px(Vector2(c.x, 0.0), p, ppm), spin, 0.24)
 	if a >= FALL.y:
-		over_art.dust(on_body(0.0, 1.6), a - FALL.y, 0.8)
+		over_art.dust(Vector2.ZERO, a - FALL.y, 0.9)
 
 
 func _over_burnt(a: int) -> void:
 	var power: float = span(a, 0, 10) * (1.0 - 0.8 * span(a, SLUMP.x, SLUMP.y + 30))
-	var base: Vector2 = pivot.transform * on_body(0.15)
-	over_art.flames(base, a, 0.9, power, width_px / ppm * 0.8)
-	over_art.flames(pivot.transform * on_body(0.55, 0.2), a + 5, 0.55, power * 0.8, 0.3)
+	var w: float = width_px / ppm
+	over_art.flames(pivot.transform * on_body(0.08), a, 0.55, power, w * 0.8)
+	over_art.flames(pivot.transform * on_body(0.42, 0.15), a + 5, 0.45, power * 0.9, w * 0.5)
+	over_art.flames(pivot.transform * on_body(0.72, -0.1), a + 9, 0.35, power * 0.8, w * 0.3)
 	if a < 300:
 		over_art.smoke(pivot.transform * on_body(0.7), a, 5 if a < SLUMP.y else 3, 0.18, 54)
 	if a >= SLUMP.y and a < 360:

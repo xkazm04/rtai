@@ -111,7 +111,7 @@ func test_blown_throws_all_six_regions_and_torn_three() -> void:
 
 
 func test_torn_tears_head_and_arms_one_by_one() -> void:
-	var torn: RobotDeathBurst = _play(&"robot_torn", &"chainsaw") as RobotDeathBurst
+	var torn: RobotDeathBurst = _play(&"robot_torn", &"ripper") as RobotDeathBurst
 	var t: PackedInt32Array = torn.launch
 	assert_eq(t[0], 4, "the head first")
 	assert_eq(t[3], 4 + RobotDeathBurst.TEAR_GAP)

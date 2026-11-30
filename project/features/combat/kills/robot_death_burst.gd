@@ -153,3 +153,23 @@ func paint_over(a: int) -> void:
 
 func blow_tick() -> int:
 	return _blow()
+
+
+## Rend: the torn opening on the trunk once the first part is off: a ragged ink gap with cut
+## cables (cream) and a dull ember of the core inside.
+func paint_marks(a: int) -> void:
+	if blast or a < 4:
+		return
+	var c: Vector2 = on_body(0.55, 0.1)
+	var r: float = (0.3 if war else 0.2) * ppm * span(a, 4, 12)
+	var rag: PackedVector2Array = PackedVector2Array()
+	for k: int in 10:
+		var d: float = r * (0.7 + 0.5 * mark_art.rnd(k))
+		@warning_ignore("return_value_discarded")
+		rag.append(c + Vector2.RIGHT.rotated(TAU * k / 10.0) * Vector2(d, d * 0.8))
+	KillPoly.fill(marks, rag, RobotDeathArt.INK)
+	marks.draw_circle(c, r * 0.35, Color(RobotDeathArt.AMBER, 0.5 * (1.0 - span(a, 12, 90))))
+	for k: int in 3:
+		var from: Vector2 = c + Vector2((k - 1) * r * 0.4, -r * 0.3)
+		var to: Vector2 = from + Vector2((mark_art.rnd(k + 20) - 0.5) * r, r * 0.9)
+		marks.draw_line(from, to, RobotDeathArt.EDGE, maxf(1.0, 0.03 * ppm), true)

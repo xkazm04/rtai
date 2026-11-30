@@ -21,6 +21,9 @@ class Mount:
 
 
 var clock: SignatureKills
+## The robot's live card copied (ElectricChassis.card_of): the chassis that folds, in place of the
+## rig's parts (n35 deaths: the drawn robot the player fought); null keeps the rig copy.
+var card: Sprite2D = null
 var born: int
 var ppm: float
 var side: float
@@ -54,6 +57,10 @@ func mount_body(
 
 
 func _copy(body: Node2D, victim: StringName, dir: Vector2) -> void:
+	if card != null and body != card:
+		body.free()
+		body = card
+		victim = &""
 	var turret: bool = victim == &"sentry_turret"
 	if body is GibBlob or turret:
 		body.free()

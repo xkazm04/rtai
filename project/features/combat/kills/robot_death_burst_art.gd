@@ -84,5 +84,5 @@ static func torn(f: RobotDeathBurst, a: int) -> void:
 				-neck.y / f.ppm,
 				Vector2(f.side, 0.0),
 				a - f.launch[i],
-				5
+				9
 			)

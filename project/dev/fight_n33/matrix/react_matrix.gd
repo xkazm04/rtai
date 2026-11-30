@@ -1,7 +1,9 @@
 extends Node
 ## Each strip uses a fresh street. Pass --game-flags=--machine-jolt=off for the before sheet.
 
-const KNOWN_FLAGS: PackedStringArray = ["--weapon", "--kinds", "--out", "--ppm", "--machine-jolt"]
+const KNOWN_FLAGS: PackedStringArray = [
+	"--weapon", "--kinds", "--out", "--ppm", "--machine-jolt", "--robot-deaths", "--robot-death-as"
+]
 const NEEDS_WINDOW: bool = true
 var _weapon: StringName
 var _kinds: PackedStringArray

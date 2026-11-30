@@ -603,6 +603,24 @@
           "spray": 18,
           "spray_cone_deg": 48
         },
+        "robot_gunner": {
+          "cut_deg": 30,
+          "cut_up_m": 1.05,
+          "fx": {
+            "part_m": 0.4
+          },
+          "split_topple_deg": 66,
+          "spray": 0
+        },
+        "robot_thug": {
+          "cut_deg": 38,
+          "cut_up_m": 1,
+          "fx": {
+            "part_m": 0.45
+          },
+          "split_topple_deg": 70,
+          "spray": 0
+        },
         "rocket_trooper": {
           "cut_deg": 68,
           "cut_up_m": 1.1,
@@ -617,6 +635,24 @@
           "split_topple_deg": 72,
           "spray": 12,
           "spray_cone_deg": 34
+        },
+        "sentry_turret": {
+          "cut_deg": 14,
+          "cut_up_m": 0.55,
+          "fx": {
+            "part_m": 0.35
+          },
+          "split_topple_deg": 42,
+          "spray": 0
+        },
+        "shield_robot": {
+          "cut_deg": 46,
+          "cut_up_m": 1.15,
+          "fx": {
+            "part_m": 0.45
+          },
+          "split_topple_deg": 76,
+          "spray": 0
         },
         "swat": {
           "cut_deg": 55,
@@ -745,6 +781,24 @@
           "scorch_line_m": 1.7,
           "split_topple_deg": 82
         },
+        "robot_gunner": {
+          "cut_deg": 36,
+          "cut_up_m": 1,
+          "fx": {
+            "part_m": 0.5
+          },
+          "split_topple_deg": 70,
+          "spray": 0
+        },
+        "robot_thug": {
+          "cut_deg": 44,
+          "cut_up_m": 0.95,
+          "fx": {
+            "part_m": 0.5
+          },
+          "split_topple_deg": 74,
+          "spray": 0
+        },
         "rocket_trooper": {
           "cut_deg": 9,
           "cut_up_m": 1.32,
@@ -758,6 +812,24 @@
           ],
           "scorch_line_m": 1.55,
           "split_topple_deg": 93
+        },
+        "sentry_turret": {
+          "cut_deg": 18,
+          "cut_up_m": 0.5,
+          "fx": {
+            "part_m": 0.4
+          },
+          "split_topple_deg": 46,
+          "spray": 0
+        },
+        "shield_robot": {
+          "cut_deg": 50,
+          "cut_up_m": 1.1,
+          "fx": {
+            "part_m": 0.5
+          },
+          "split_topple_deg": 80,
+          "spray": 0
         },
         "swat": {
           "cut_deg": 41,
@@ -865,6 +937,28 @@
           "spray": 29,
           "spray_cone_deg": 64
         },
+        "robot_gunner": {
+          "cut_deg": 6,
+          "cut_up_m": 1,
+          "fx": {
+            "part_m": 0.3
+          },
+          "grind_ticks": 30,
+          "saw_chunks": 6,
+          "split_topple_deg": 68,
+          "spray": 0
+        },
+        "robot_thug": {
+          "cut_deg": 8,
+          "cut_up_m": 0.95,
+          "fx": {
+            "part_m": 0.3
+          },
+          "grind_ticks": 30,
+          "saw_chunks": 6,
+          "split_topple_deg": 72,
+          "spray": 0
+        },
         "rocket_trooper": {
           "cut_deg": 27,
           "cut_up_m": 1.17,
@@ -881,6 +975,28 @@
           "split_topple_deg": 84,
           "spray": 23,
           "spray_cone_deg": 57
+        },
+        "sentry_turret": {
+          "cut_deg": 4,
+          "cut_up_m": 0.5,
+          "fx": {
+            "part_m": 0.25
+          },
+          "grind_ticks": 26,
+          "saw_chunks": 5,
+          "split_topple_deg": 40,
+          "spray": 0
+        },
+        "shield_robot": {
+          "cut_deg": 10,
+          "cut_up_m": 1.1,
+          "fx": {
+            "part_m": 0.3
+          },
+          "grind_ticks": 34,
+          "saw_chunks": 7,
+          "split_topple_deg": 74,
+          "spray": 0
         },
         "swat": {
           "cut_deg": 20,
