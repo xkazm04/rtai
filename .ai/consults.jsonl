@@ -1,0 +1,9 @@
+{"ts":"2026-11-30T17:32:34Z","bundle":"game-production","context":"engine/native","subjects":["shared-field-navigation","cross-runtime-rules-conformance"],"techniques":["cost-layers-over-one-cell-word","pinned-rules-data-across-runtimes"],"deviations":2}
+{"ts":"2026-11-30T17:32:34Z","bundle":"game-production","context":"features/city","subjects":["shared-field-navigation","deterministic-simulation-authority"],"techniques":["cost-layers-over-one-cell-word","rules-outside-feed-the-core-as-derived-inputs"],"deviations":2}
+{"ts":"2026-11-30T17:32:34Z","bundle":"game-production","context":"tools/film-reels","subjects":["proxy-player-tuning-loop","combat-pacing-and-dramatic-arc"],"techniques":["agent-salt-null-floor","bounded-knob-authority","proxy-driver-limit-declaration"],"deviations":1}
+{"ts":"2026-11-30T17:32:34Z","bundle":"game-production","context":"features/combat","subjects":["realtime-combat-semantics"],"techniques":["armor-as-reduction-not-pool","hit-volume-is-the-drawn-volume"],"deviations":1}
+{"ts":"2026-11-30T17:32:34Z","bundle":"game-production","context":"features/audio","subjects":["spatial-audio-scene-authoring"],"techniques":["event-priority-concurrency-cooldown"],"deviations":1}
+{"ts":"2026-11-30T17:32:34Z","bundle":"game-production","context":"tools/perf","subjects":["perf-regression-gating"],"techniques":["noise-floor-before-the-threshold"],"deviations":1}
+{"ts":"2026-11-30T17:32:34Z","bundle":"game-production","context":"tools/gates","subjects":["runtime-observation-evidence"],"techniques":["unverifiable-is-not-fail"],"deviations":1}
+{"ts":"2026-11-30T17:32:34Z","bundle":"software-engineering","context":"tools/gates","subjects":["metric-gates"],"techniques":["ratchet-design"],"deviations":1}
+{"ts":"2026-11-30T17:32:34Z","bundle":"game-production","context":"tools/asset-pipeline","subjects":["ship-pipeline-gating"],"techniques":["shipped-media-provenance-ledger"],"deviations":1}

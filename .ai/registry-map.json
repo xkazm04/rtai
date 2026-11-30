@@ -436,7 +436,11 @@
           "revision": 1,
           "changedAt": "2026-11-30",
           "confidence": "strong",
-          "state": "unknown"
+          "state": "deviation",
+          "evidence": "project/features/city/city_spawner.gd:96 hands the core a heading from platform cos() although STANDARDS.md:191 restricts sim inputs to headings built from integer vectors; a platform maths function is a door besides seed and tape, so a save or replay crossing maths libraries is unproven (rules-outside-feed-the-core-as-derived-inputs; parity cannot see it, both runtimes get the same bits)",
+          "evaluatedAt": "2026-11-30",
+          "evaluatedAgainst": "sha256-b2:34a3984c3185c147",
+          "evaluatedRevision": 1
         },
         {
           "subject": "procedural-level-planning",
@@ -453,6 +457,17 @@
           "changedAt": "2026-11-30",
           "confidence": "probable",
           "state": "unknown"
+        },
+        {
+          "subject": "shared-field-navigation",
+          "bundle": "game-production",
+          "source": "conform",
+          "confidence": "strong",
+          "state": "deviation",
+          "evidence": "project/features/city/sim/sim_car_route.gd:125 mirrors the native rule: police cars rank exits by the foot flow field (_flow.dist), borrowing another movement kind's field; cost-layers-over-one-cell-word asks for a car layer (road tiles or lane cells) in both runtimes",
+          "evaluatedAt": "2026-11-30",
+          "evaluatedAgainst": "sha256-b2:b415bd932e9a4eed",
+          "evaluatedRevision": 1
         }
       ],
       "governance": "governed"
@@ -510,6 +525,14 @@
           "changedAt": "2026-10-10",
           "confidence": "probable",
           "state": "unknown"
+        },
+        {
+          "subject": "depth-ordered-layered-art",
+          "bundle": "game-production",
+          "source": "conform",
+          "confidence": "strong",
+          "state": "unknown",
+          "evidence": "added by /conform 2026-11-30: project/features/characters/rig_depth_sort.gd authors per-rig draw levels under the tilted view lab; order is authored, not a depth buffer"
         }
       ],
       "governance": "governed"
@@ -534,7 +557,11 @@
           "revision": 5,
           "changedAt": "2026-11-30",
           "confidence": "strong",
-          "state": "unknown"
+          "state": "deviation",
+          "evidence": "project/features/combat/squad/foe_armor.gd:66 returns shield_front_mult unclamped and project/data/schemas/enemies.schema.json:183 lets it reach 0, so a row can make a front immune; armor-as-reduction-not-pool step 3 caps the reduction by construction. Also enemy_weapon.gd:63 strike capsule half-width is a typed measured number, not the drawing's pure pose function (hit-volume-is-the-drawn-volume)",
+          "evaluatedAt": "2026-11-30",
+          "evaluatedAgainst": "sha256-b2:63ab4b80276b7af4",
+          "evaluatedRevision": 5
         }
       ],
       "governance": "governed"
@@ -1354,6 +1381,14 @@
           "changedAt": "2026-11-30",
           "confidence": "probable",
           "state": "unknown"
+        },
+        {
+          "subject": "proxy-player-tuning-loop",
+          "bundle": "game-production",
+          "source": "conform",
+          "confidence": "strong",
+          "state": "unknown",
+          "evidence": "added by /conform 2026-11-30: project/features/gauntlet/bot/ is the proxy player (BotProfile novice/average/expert) the tuner measures with"
         }
       ],
       "governance": "governed"
@@ -1505,7 +1540,11 @@
           "revision": 2,
           "changedAt": "2026-11-30",
           "confidence": "probable",
-          "state": "unknown"
+          "state": "deviation",
+          "evidence": "project/features/audio/audio_service.gd:146 is one global steal rule (lowest priority below the new cue) with no per-category reservation; event-priority-concurrency-cooldown sets steal policy per category (never/quietest/oldest) and reserves voices so an abundant class cannot starve a rare one; priorities are a 0-6 integer, not named bands",
+          "evaluatedAt": "2026-11-30",
+          "evaluatedAgainst": "sha256-b2:251a6f7ff1ae873f",
+          "evaluatedRevision": 2
         },
         {
           "subject": "speech-synthesis-script-writing",
@@ -2179,6 +2218,28 @@
           "changedAt": "2026-11-30",
           "confidence": "probable",
           "state": "unknown"
+        },
+        {
+          "subject": "shared-field-navigation",
+          "bundle": "game-production",
+          "source": "conform",
+          "confidence": "strong",
+          "state": "deviation",
+          "evidence": "native/sim_core/src/car_route.cpp:116 ranks a police car's junction exits by the foot field (flow_dist; the only cost function is walkable() at flow.cpp:18), so a car picks an exit short only across sidewalk/plaza; cost-layers-over-one-cell-word: rank each kind with its own function. Also world.cpp:67 bumps one global map_version_ for any chunk, rebuilding a windowed field for edits outside it",
+          "evaluatedAt": "2026-11-30",
+          "evaluatedAgainst": "sha256-b2:b415bd932e9a4eed",
+          "evaluatedRevision": 1
+        },
+        {
+          "subject": "cross-runtime-rules-conformance",
+          "bundle": "game-production",
+          "source": "conform",
+          "confidence": "strong",
+          "state": "deviation",
+          "evidence": "native/sim_core/src/people.cpp:96 types tuning literals that project/features/city/sim/sim_people.gd:98 types again (docs/decisions.md:50 DEVIATION DAT-01, ~60 numbers); pinned-rules-data-across-runtimes: two copies kept equal by a gate are two authorities, and an identical edit to both is invisible to parity",
+          "evaluatedAt": "2026-11-30",
+          "evaluatedAgainst": "sha256-b2:54da5f9d00d1412f",
+          "evaluatedRevision": 4
         }
       ],
       "governance": "governed"
@@ -2441,7 +2502,11 @@
           "revision": 4,
           "changedAt": "2026-11-30",
           "confidence": "probable",
-          "state": "unknown"
+          "state": "deviation",
+          "evidence": "tools/README.md:477 morning merge passes one --debt-reason for a whole night, and tools/debt/baseline.json:5 opens 479 dated accepted rises 2026-11-06..30 (~20/day); ratchet-design: upward re-baselines are exceptional, their own reviewed diff, never a side effect, or the ratchet dies socially while staying green",
+          "evaluatedAt": "2026-11-30",
+          "evaluatedAgainst": "sha256-b2:3944525f66186dd9",
+          "evaluatedRevision": 4
         },
         {
           "subject": "concurrent-vcs",
@@ -2505,7 +2570,11 @@
           "revision": 5,
           "changedAt": "2026-11-30",
           "confidence": "probable",
-          "state": "unknown"
+          "state": "deviation",
+          "evidence": "tools/gate/run.mjs:64 reads only env.status, so a scenario kind whose budget was never judged (CONTENDED) records PASS (evidence/gate.json:8); and tools/evidence/run.mjs:126 writes a missing engine as a fail. unverifiable-is-not-fail: silence never propagates as green, and a check that never ran is not a fail",
+          "evaluatedAt": "2026-11-30",
+          "evaluatedAgainst": "sha256-b2:6f066b903ec8b2a3",
+          "evaluatedRevision": 5
         },
         {
           "subject": "hitl-approval",
@@ -2698,7 +2767,11 @@
           "revision": 6,
           "changedAt": "2026-11-30",
           "confidence": "strong",
-          "state": "unknown"
+          "state": "deviation",
+          "evidence": "tools/perf/paired.mjs:66 defaults the call to WASH, which reads as no difference where noise-floor-before-the-threshold reports resolution as the reason; and tools/perf/fight_gate.mjs:4 --rounds=6 is a placeholder (docs/decisions.md:1126 re-check owed) not flagged beside the verdict that used it",
+          "evaluatedAt": "2026-11-30",
+          "evaluatedAgainst": "sha256-b2:016973a104fdbf8a",
+          "evaluatedRevision": 6
         },
         {
           "subject": "eval-harness",
@@ -2852,6 +2925,28 @@
           "changedAt": "2026-11-07",
           "confidence": "probable",
           "state": "unknown"
+        },
+        {
+          "subject": "proxy-player-tuning-loop",
+          "bundle": "game-production",
+          "source": "conform",
+          "confidence": "strong",
+          "state": "conformant",
+          "evidence": "2/4 techniques: agent-salt-null-floor tools/gauntlet/tune_floor.mjs:38 (floor NaN under 6 pairs or when every pair is censored) and tools/gauntlet/tune_confirm.mjs:90 (all censored is its own verdict, not noise); bounded-knob-authority tools/gauntlet/tune_state.mjs:123 (0.8-1.25x step, 0.5-2x write-once baseline) and tools/gauntlet/tune_git.mjs:117 (one step per knob per night). human-hand-skill-brackets judged at features/arena; copy-the-proven-core n/a past greybox",
+          "evaluatedAt": "2026-11-30",
+          "evaluatedAgainst": "sha256-b2:5c145382dd05f128",
+          "evaluatedRevision": 1
+        },
+        {
+          "subject": "combat-pacing-and-dramatic-arc",
+          "bundle": "game-production",
+          "source": "conform",
+          "confidence": "strong",
+          "state": "deviation",
+          "evidence": "tools/gauntlet/render.mjs:17 prints \"All measured average-profile wave medians met their timing targets.\" with no proxy declaration or \"human sample: none\" line; proxy-driver-limit-declaration step 2 puts the declaration in the generator, beside every proxy figure (today it is hand-kept prose in docs/gauntlet-loop.md:316)",
+          "evaluatedAt": "2026-11-30",
+          "evaluatedAgainst": "sha256-b2:f252e6cbe9ed7569",
+          "evaluatedRevision": 6
         }
       ],
       "governance": "governed"
@@ -3181,7 +3276,11 @@
           "revision": 5,
           "changedAt": "2026-11-30",
           "confidence": "strong",
-          "state": "unknown"
+          "state": "deviation",
+          "evidence": "steam/ai-provenance/README.md:20 marks the shipped-media coverage check TODO while STANDARDS.md:684 states it exists; shipped-media-provenance-ledger: until the check enumerates what ships, the ledger is a claim (application count at d8628cc7f: 349 tracked media files without a line, 224 with a stale hash)",
+          "evaluatedAt": "2026-11-30",
+          "evaluatedAgainst": "sha256-b2:2d7fb155f28466c2",
+          "evaluatedRevision": 6
         },
         {
           "subject": "sprite-and-atlas-production",
@@ -3578,6 +3677,14 @@
           "changedAt": "2026-10-22",
           "confidence": "probable",
           "state": "unknown"
+        },
+        {
+          "subject": "reference-parity-gating",
+          "bundle": "game-production",
+          "source": "conform",
+          "confidence": "strong",
+          "state": "unknown",
+          "evidence": "added by /conform 2026-11-30: docs/art/cast-checklist.md and docs/art/cast-audit.md gate new archetypes against the shipped patrol cop as reference plus spec bars"
         }
       ],
       "governance": "governed"
