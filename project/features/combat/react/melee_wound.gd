@@ -32,6 +32,9 @@ var played: int = 0
 var gated: int = 0
 ## Fighter id -> the tick its last wound was queued.
 var _last: Dictionary[int, int] = {}
+## Fighter id -> the tick a chainsaw wound was last queued on it (its grind stuns him: the stun
+## family would redraw over the stagger every frame, so ReactLink.state_family stands aside).
+var _saw: Dictionary[int, int] = {}
 
 
 static func saw_stagger() -> bool:
@@ -44,6 +47,11 @@ static func hit_class_of(weapon: StringName, table: ReactTable) -> StringName:
 	if weapon == SAW and saw_stagger():
 		return &"heavy"
 	return &"melee" if weapon in MELEE_IDS else table.ghost_wound(weapon)
+
+
+## True while the saw's stagger on fighter `id` is still playing at `tick`.
+func sawing(id: int, tick: int) -> bool:
+	return saw_stagger() and tick - _saw.get(id, -1000000) < SAW_GAP_TICKS
 
 
 ## Ticks between two wounds on one victim by `weapon`.
@@ -75,4 +83,6 @@ func hit(
 		return []
 	var d: Vector2 = victim.pos - arena.rivet.pos
 	d = d.normalized() if d.length() > 0.001 else -victim.facing
+	if weapon == SAW:
+		_saw[victim.id] = arena.tick
 	return [victim.id, d, false, hit_class, false, weapon]

@@ -51,8 +51,7 @@ var _kill_kind: Dictionary[int, StringName] = {}
 ## The state family each fighter held last frame (released when its state ends).
 var _held: Dictionary[int, StringName] = {}
 var _ghost_blow: bool = false
-## The weapon of the hit being played (apply -> _wound): the shield block is weighed by it.
-var _hit_weapon: StringName = &""
+var _hit_weapon: StringName = &""  # the hit being played: the shield block is weighed by it
 
 
 static func make(arena: CombatArena, p_pipe: DeathPipe = null) -> ReactLink:
@@ -191,7 +190,8 @@ func state_family(h: Fighter) -> StringName:
 	var e: FighterFx = _arena.areas.effect(h)
 	if e == null:
 		return &""
-	if e.stun_ticks > 0 and not _arena.areas.shove.holding_wound(h, e, _arena.tick):
+	var held: bool = _arena.areas.shove.holding_wound(h, e, _arena.tick)
+	if e.stun_ticks > 0 and not held and not melee_wound.sawing(h.id, _arena.tick):
 		return &"stun"
 	if e.burn_ticks > 0:
 		return &"burn"

@@ -51,7 +51,7 @@
   },
   "chainsaw/patrol_cop": {
     "hit": 1,
-    "reaction": 1,
+    "reaction": 2,
     "death": 2
   },
   "chainsaw/riot_cop": {
@@ -61,7 +61,7 @@
   },
   "chainsaw/swat": {
     "hit": 1,
-    "reaction": 1,
+    "reaction": 2,
     "death": 1
   },
   "chainsaw/robot_thug": {

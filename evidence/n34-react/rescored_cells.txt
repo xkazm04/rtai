@@ -13,3 +13,5 @@ gatling/robot_gunner 1 2
 gloria/robot_gunner 1 2
 plasma_rifle/robot_gunner 1 2
 assault-rifle/robot_gunner 1 2
+chainsaw/patrol_cop 1 2
+chainsaw/swat 1 2

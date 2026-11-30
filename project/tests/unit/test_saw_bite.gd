@@ -75,3 +75,25 @@ func test_a_saw_grind_plays_one_stagger_on_a_full_rig_and_does_not_restart_it() 
 		arena.wounded.emit(cop, &"chainsaw")
 		link.apply(rigs)
 	assert_gte(r.t, r.length * 0.5, "a grind tick inside the gap did not restart the family")
+
+
+func test_the_grind_stun_does_not_redraw_over_the_saw_stagger() -> void:
+	var events: EventBus = autofree(EventBus.new())
+	var rng: RngRegistry = RngRegistry.new(9)
+	var arena: CombatArena = CombatArena.new(CombatTuning.shipped(), events, rng.stream(&"combat"))
+	var cop: Fighter = Fighter.make(Fighter.Kind.GUARD, 9, Vector2(4.0, 0.0), 8.0)
+	arena.hostiles.append(cop)
+	var link: ReactLink = ReactLink.make(arena)
+	arena.areas = FightAreas.new()
+	var e: FighterFx = FighterFx.new()
+	arena.areas.fx[cop.id] = e
+	e.stun_ticks = 16
+	assert_eq(link.state_family(cop), &"stun", "an ordinary stun holds the stun family")
+	arena.wounded.emit(cop, &"chainsaw")
+	assert_eq(link.state_family(cop), &"", "the saw's own grind stun stands aside for the stagger")
+	arena.tick += MeleeWound.SAW_GAP_TICKS
+	e.stun_ticks = 16
+	assert_eq(link.state_family(cop), &"stun", "and gives it back once the stagger is over")
+	LaunchArgs.parse(["--chain-bite=off"])
+	arena.wounded.emit(cop, &"chainsaw")
+	assert_eq(link.state_family(cop), &"stun", "--chain-bite=off keeps the old redraw")
