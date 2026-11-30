@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "arena_size_m": {
+      "items": {
+        "exclusiveMinimum": 0,
+        "type": "number"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+    },
+    "composer_table": {
+      "const": "gauntlet"
+    },
+    "cover": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "cover_high",
+              "cover_low"
+            ]
+          },
+          "size": {
+            "items": {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          }
+        },
+        "required": [
+          "at",
+          "kind",
+          "size"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "ring_radius_m": {
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "schema": {
+      "const": "gtai.survival/1"
+    },
+    "spawn_spacing_ticks": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "wall_width_m": {
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "wave_timeout_late_from": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "wave_timeout_late_s": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "wave_timeout_s": {
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "arena_size_m",
+    "composer_table",
+    "cover",
+    "ring_radius_m",
+    "schema",
+    "spawn_spacing_ticks",
+    "wall_width_m",
+    "wave_timeout_late_from",
+    "wave_timeout_late_s",
+    "wave_timeout_s"
+  ],
+  "type": "object"
+}
