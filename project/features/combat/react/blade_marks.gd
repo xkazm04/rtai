@@ -50,6 +50,11 @@ static func from_row(t: DataTable, row: Dictionary) -> BladeMarks:
 
 ## The mark at `at` (metres) for a blow along `blow`, `age` ticks after the hit.
 func draw(ci: CanvasItem, at: Vector2, blow: float, age: int, human: bool) -> void:
+	draw_to(DrawSink.of(ci), at, blow, age, human)
+
+
+## draw() on any sink (a test's DrawRecorder reads the calls).
+func draw_to(ci: DrawSink, at: Vector2, blow: float, age: int, human: bool) -> void:
 	var t: float = float(age) / float(maxi(flash_ticks, 1))
 	var across: Vector2 = Vector2.from_angle(blow + PI * 0.5 + tilt)
 	var p0: Vector2 = Ink.px(at - across * cut_m * 0.5)
@@ -65,15 +70,15 @@ func draw(ci: CanvasItem, at: Vector2, blow: float, age: int, human: bool) -> vo
 			_bite(ci, at, blow, across, age)
 
 
-func _cut(ci: CanvasItem, p0: Vector2, p1: Vector2, t: float) -> void:
+func _cut(ci: DrawSink, p0: Vector2, p1: Vector2, t: float) -> void:
 	var a: float = 1.0 - t * t
 	var w: float = 1.0 - 0.4 * t
-	ci.draw_line(p0, p1, Color(Ink.INK, a), edge_px * w, true)
-	ci.draw_line(p0, p1, Color(Ink.CREAM, a), core_px * w, true)
+	ci.line(p0, p1, Color(Ink.INK, a), edge_px * w, true)
+	ci.line(p0, p1, Color(Ink.CREAM, a), core_px * w, true)
 
 
 ## Red beads along the cut, a hair below it along the blow, welling up over the first third.
-func _beads(ci: CanvasItem, at: Vector2, blow: float, across: Vector2, t: float) -> void:
+func _beads(ci: DrawSink, at: Vector2, blow: float, across: Vector2, t: float) -> void:
 	var grow: float = minf(t * 3.0, 1.0)
 	var a: float = 1.0 - t * t * t
 	var below: Vector2 = Vector2.from_angle(blow) * 0.03
@@ -81,20 +86,20 @@ func _beads(ci: CanvasItem, at: Vector2, blow: float, across: Vector2, t: float)
 		var k: float = (float(i) / float(BEADS - 1) - 0.5) * blood_m
 		var p: Vector2 = Ink.px(at + below + across * k)
 		var r: float = (1.2 + 1.3 * grow) * (0.7 + 0.3 * float((i * 7) % 3))
-		ci.draw_circle(p, r, Color(KillMarkArt.BLOOD, a))
+		ci.circle(p, r, Color(KillMarkArt.BLOOD, a))
 
 
 ## The plasma cut, drawn for the FX print (look_d4_item: a pixel under alpha 0.75 prints as a flat
 ## ink tint and an opaque one snaps to its nearest ink, so an ember-to-char or cream-to-ember blend
 ## snaps to vermilion or cream): unblended strokes only. While hot an opaque ember rim round the ink
 ## line and an opaque ember core; cooling, the core thins to nothing and the ink fades as the char.
-func _sear(ci: CanvasItem, p0: Vector2, p1: Vector2, t: float) -> void:
+func _sear(ci: DrawSink, p0: Vector2, p1: Vector2, t: float) -> void:
 	var core_k: float = sear_core_k(t)
 	if t < SEAR_RIM_T:
-		ci.draw_line(p0, p1, KillHoleFx.EMBER, edge_px + SEAR_RIM_PX * 2.0, true)
-	ci.draw_line(p0, p1, Color(PlasmaScorchView.CHAR, 1.0 - t * t * t), edge_px, true)
+		ci.line(p0, p1, KillHoleFx.EMBER, edge_px + SEAR_RIM_PX * 2.0, true)
+	ci.line(p0, p1, Color(PlasmaScorchView.CHAR, 1.0 - t * t * t), edge_px, true)
 	if core_k > 0.0:
-		ci.draw_line(p0, p1, KillHoleFx.EMBER, maxf(core_px * core_k, 1.0), true)
+		ci.line(p0, p1, KillHoleFx.EMBER, maxf(core_px * core_k, 1.0), true)
 
 
 ## n31 04d: a through-the-slab blow's flick off the shield's face at `at` (m), the blow along
@@ -102,6 +107,11 @@ func _sear(ci: CanvasItem, p0: Vector2, p1: Vector2, t: float) -> void:
 ## plasma sword's ember spit (short strokes fanned back). Opaque ink under opaque ember (the FX
 ## print keeps amber), thinning rather than fading (a translucent stroke prints as ink).
 static func slab(ci: CanvasItem, at: Vector2, blow: float, t: float, arc: bool) -> void:
+	slab_to(DrawSink.of(ci), at, blow, t, arc)
+
+
+## slab() on any sink.
+static func slab_to(ci: DrawSink, at: Vector2, blow: float, t: float, arc: bool) -> void:
 	var back: Vector2 = Vector2.from_angle(blow + PI)
 	var w: float = 1.0 - 0.6 * t
 	var reach: float = 0.3 + 0.4 * t
@@ -112,15 +122,15 @@ static func slab(ci: CanvasItem, at: Vector2, blow: float, t: float, arc: bool) 
 			var side: float = 0.1 * (1.0 if (i + int(t * 9.0)) % 2 == 0 else -1.0) * k
 			@warning_ignore("return_value_discarded")
 			pts.push_back(Ink.px(at + back * reach * k + back.orthogonal() * side))
-		ci.draw_polyline(pts, Ink.INK, 6.0 * w, true)
-		ci.draw_polyline(pts, KillHoleFx.EMBER, 3.0 * w, true)
+		ci.polyline(pts, Ink.INK, 6.0 * w, true)
+		ci.polyline(pts, KillHoleFx.EMBER, 3.0 * w, true)
 		return
 	for i: int in 4:
 		var d: Vector2 = back.rotated(deg_to_rad(-45.0 + 30.0 * float(i)))
 		var p0: Vector2 = Ink.px(at + d * reach * 0.45)
 		var p1: Vector2 = Ink.px(at + d * reach)
-		ci.draw_line(p0, p1, Ink.INK, 6.0 * w, true)
-		ci.draw_line(p0, p1, KillHoleFx.EMBER, 3.0 * w, true)
+		ci.line(p0, p1, Ink.INK, 6.0 * w, true)
+		ci.line(p0, p1, KillHoleFx.EMBER, 3.0 * w, true)
 
 
 ## The sear's ember core width (share of core_px) at life share `t`: full while hot, thinning to 0.
@@ -129,7 +139,7 @@ static func sear_core_k(t: float) -> float:
 
 
 ## The saw's bite: a jagged kerf across the contact and a chattering burst on the teeth.
-func _bite(ci: CanvasItem, at: Vector2, blow: float, across: Vector2, age: int) -> void:
+func _bite(ci: DrawSink, at: Vector2, blow: float, across: Vector2, age: int) -> void:
 	var along: Vector2 = Vector2.from_angle(blow)
 	var bite: Vector2 = at - along * BITE_M
 	var pts: PackedVector2Array = PackedVector2Array()
@@ -139,11 +149,18 @@ func _bite(ci: CanvasItem, at: Vector2, blow: float, across: Vector2, age: int) 
 		@warning_ignore("return_value_discarded")
 		pts.push_back(Ink.px(bite + across * k * cut_m + along * jag))
 	var a: float = 1.0 - 0.6 * float(age) / float(maxi(flash_ticks, 1))
-	ci.draw_polyline(pts, Color(Ink.INK, a), edge_px, true)
-	ci.draw_polyline(pts, Color(Ink.CREAM, a), core_px, true)
+	ci.polyline(pts, Color(Ink.INK, a), edge_px, true)
+	ci.polyline(pts, Color(Ink.CREAM, a), core_px, true)
 	if age > int(float(flash_ticks) * GRIND_FRAC):
 		return
 	var chatter: float = float(age % 4) / 4.0
 	var k: float = BITE_BURST_K if MeleeWound.saw_stagger() else 1.0
 	var r: float = burst_m * k * Ink.PX_PER_M * (0.8 + 0.2 * chatter)
-	SawMarks.burst(ci, Ink.px(bite), r, float(age) * 0.9, 0.3 * chatter)
+	var centre: Vector2 = Ink.px(bite)
+	var turn: float = float(age) * 0.9
+	var spread: float = 0.3 * chatter
+	ci.custom(
+		&"burst",
+		[centre, r, turn, spread],
+		func(c: CanvasItem) -> void: SawMarks.burst(c, centre, r, turn, spread)
+	)
