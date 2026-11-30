@@ -91,14 +91,14 @@ func _under(arena: CombatArena) -> void:
 		_ground.sync(arena, _gun_fx if arena.gun != null else null, stage.tick)
 
 
-## Lane gunplay: a contractor's tell (GuardTell). Tracking: a thin dashed vermilion aim line
+## Lane gunplay: a contractor's tell (GuardTell). Tracking: a dashed vermilion aim line (3 px, n34)
 ## that follows Rivet. Locked (the dodge window): the line goes solid in an ink casing and a cream
 ## glint sits on the muzzle; the burst will go exactly down it.
 func _tell(g: Fighter, locked: bool, target: Vector2) -> void:
 	var from: Vector2 = g.pos + g.facing * (g.radius_m + 0.3)
 	var to: Vector2 = from + g.facing * minf(g.pos.distance_to(target) + 3.0, 16.0)
 	if not locked:
-		draw_dashed_line(Ink.px(from), Ink.px(to), Ink.VERMILION, 2.0, 10.0)
+		draw_dashed_line(Ink.px(from), Ink.px(to), Ink.VERMILION, 3.0, 10.0)
 		return
 	draw_line(Ink.px(from), Ink.px(to), Ink.INK, 7.0)
 	draw_line(Ink.px(from), Ink.px(to), Ink.VERMILION, 3.0)

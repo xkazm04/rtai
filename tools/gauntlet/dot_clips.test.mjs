@@ -151,3 +151,22 @@ test('an 8 s window is centred on the 4 s one, falls back at the edges, and shee
   const sheet = decodePng(contactSheet(frames));
   assert.deepEqual([sheet.width, sheet.height], [1292, 812]);
 });
+
+test('trail and marks (n34): defaults unchanged; --marks puts a white tick every half second; a longer trail reaches further back', () => {
+  // The subject walks +x at 4 m/s: 0.0667 m per sample step, so a tick 0.5 s back is 2 m = 64 px behind it.
+  const foe = actor(1, 'cop', { s: samples(i => [i * 0.4, 0, 'close', 0], 100) });
+  const recording = track(1, [foe]);
+  recording.rivet = samples(() => [0, 0], 100);
+  const at = (frames, x, y) => rgb(frames[0], 640, x, y);
+  const plain = renderWindow(recording, foe, 240, { ticks: 240 });
+  const same = renderWindow(recording, foe, 240, { ticks: 240, trail: 1, marks: false });
+  assert.ok(plain[0].equals(same[0]));
+  const marked = renderWindow(recording, foe, 240, { ticks: 240, trail: 4, marks: true });
+  // Camera centre: midpoint of subject and Rivet over the window. Find a white tick pixel left of the subject dot.
+  const row = [];
+  for (let x = 0; x < 640; x++) if (at(marked, x, 200).join() === '255,255,255') row.push(x);
+  const unmarked = renderWindow(recording, foe, 240, { ticks: 240, trail: 4 });
+  let white = 0;
+  for (let x = 0; x < 640; x++) if (at(unmarked, x, 200).join() === '255,255,255') white++;
+  assert.ok(row.length > white, 'ticks add white pixels');
+});

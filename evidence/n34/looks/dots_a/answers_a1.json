@@ -1,0 +1,122 @@
+[
+ {
+  "clip": "clip_01",
+  "kind": "rocket_trooper",
+  "confidence": 0.4,
+  "why": "fires once, near-static, then relocates"
+ },
+ {
+  "clip": "clip_02",
+  "kind": "rocket_trooper",
+  "confidence": 0.4,
+  "why": "kneels, one shot, slight shift"
+ },
+ {
+  "clip": "clip_03",
+  "kind": "sentry_turret",
+  "confidence": 0.5,
+  "why": "fixed, no partners"
+ },
+ {
+  "clip": "clip_04",
+  "kind": "patrol_cop",
+  "confidence": 0.35,
+  "why": "strafes with squad"
+ },
+ {
+  "clip": "clip_05",
+  "kind": "riot_cop",
+  "confidence": 0.4,
+  "why": "crowd of rank-mates advancing"
+ },
+ {
+  "clip": "clip_06",
+  "kind": "contractor",
+  "confidence": 0.5,
+  "why": "burst, sidestep, burst"
+ },
+ {
+  "clip": "clip_07",
+  "kind": "swat",
+  "confidence": 0.4,
+  "why": "pair advancing to Rivet"
+ },
+ {
+  "clip": "clip_08",
+  "kind": "robot_gunner",
+  "confidence": 0.25,
+  "why": "wanders at range, no fire seen"
+ },
+ {
+  "clip": "clip_09",
+  "kind": "war_machine",
+  "confidence": 0.3,
+  "why": "slow approach to Rivet"
+ },
+ {
+  "clip": "clip_10",
+  "kind": "shield_robot",
+  "confidence": 0.3,
+  "why": "stays with a squad mate, slow"
+ },
+ {
+  "clip": "clip_11",
+  "kind": "swat",
+  "confidence": 0.4,
+  "why": "partner adjacent, runs"
+ },
+ {
+  "clip": "clip_12",
+  "kind": "robot_gunner",
+  "confidence": 0.3,
+  "why": "planted, fires at close Rivet"
+ },
+ {
+  "clip": "clip_13",
+  "kind": "robot_thug",
+  "confidence": 0.4,
+  "why": "charges with partners, stays on top"
+ },
+ {
+  "clip": "clip_14",
+  "kind": "war_machine",
+  "confidence": 0.35,
+  "why": "planted beside Rivet"
+ },
+ {
+  "clip": "clip_15",
+  "kind": "robot_thug",
+  "confidence": 0.4,
+  "why": "stays on top of Rivet"
+ },
+ {
+  "clip": "clip_16",
+  "kind": "riot_cop",
+  "confidence": 0.6,
+  "why": "rank of partners side by side"
+ },
+ {
+  "clip": "clip_17",
+  "kind": "patrol_cop",
+  "confidence": 0.35,
+  "why": "circles at distance"
+ },
+ {
+  "clip": "clip_18",
+  "kind": "sentry_turret",
+  "confidence": 0.5,
+  "why": "fixed in place"
+ },
+ {
+  "clip": "clip_19",
+  "kind": "shield_robot",
+  "confidence": 0.4,
+  "why": "slow, screens a mate"
+ },
+ {
+  "clip": "clip_20",
+  "kind": "contractor",
+  "confidence": 0.4,
+  "why": "orbits Rivet at range"
+ }
+]

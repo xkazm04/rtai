@@ -1,0 +1,122 @@
+[
+ {
+  "clip": "clip_01",
+  "kind": "war_machine",
+  "confidence": 0.25,
+  "why": "slow, heavy, one shot"
+ },
+ {
+  "clip": "clip_02",
+  "kind": "rocket_trooper",
+  "confidence": 0.35,
+  "why": "plants, single shot, slow"
+ },
+ {
+  "clip": "clip_03",
+  "kind": "sentry_turret",
+  "confidence": 0.4,
+  "why": "never moves, Rivet walks up"
+ },
+ {
+  "clip": "clip_04",
+  "kind": "patrol_cop",
+  "confidence": 0.45,
+  "why": "squad of mates, strafes at range"
+ },
+ {
+  "clip": "clip_05",
+  "kind": "shield_robot",
+  "confidence": 0.25,
+  "why": "slow, surrounded by mates"
+ },
+ {
+  "clip": "clip_06",
+  "kind": "robot_gunner",
+  "confidence": 0.5,
+  "why": "stops, fires, sidesteps, repeats"
+ },
+ {
+  "clip": "clip_07",
+  "kind": "shield_robot",
+  "confidence": 0.3,
+  "why": "slow with two mates, screens"
+ },
+ {
+  "clip": "clip_08",
+  "kind": "patrol_cop",
+  "confidence": 0.3,
+  "why": "wanders and strafes at range"
+ },
+ {
+  "clip": "clip_09",
+  "kind": "war_machine",
+  "confidence": 0.3,
+  "why": "slow, plods in"
+ },
+ {
+  "clip": "clip_10",
+  "kind": "swat",
+  "confidence": 0.4,
+  "why": "one mate stays adjacent, short life"
+ },
+ {
+  "clip": "clip_11",
+  "kind": "swat",
+  "confidence": 0.45,
+  "why": "mate paired close, advances together"
+ },
+ {
+  "clip": "clip_12",
+  "kind": "robot_thug",
+  "confidence": 0.55,
+  "why": "sits on Rivet, melee flashes"
+ },
+ {
+  "clip": "clip_13",
+  "kind": "riot_cop",
+  "confidence": 0.4,
+  "why": "two mates abreast, baton at Rivet"
+ },
+ {
+  "clip": "clip_14",
+  "kind": "robot_thug",
+  "confidence": 0.45,
+  "why": "charges and stays on top"
+ },
+ {
+  "clip": "clip_15",
+  "kind": "robot_thug",
+  "confidence": 0.4,
+  "why": "closes and circles Rivet"
+ },
+ {
+  "clip": "clip_16",
+  "kind": "riot_cop",
+  "confidence": 0.6,
+  "why": "line of mates side by side"
+ },
+ {
+  "clip": "clip_17",
+  "kind": "contractor",
+  "confidence": 0.4,
+  "why": "runs sideways arcs"
+ },
+ {
+  "clip": "clip_18",
+  "kind": "robot_gunner",
+  "confidence": 0.2,
+  "why": "hangs near Rivet, guess"
+ },
+ {
+  "clip": "clip_19",
+  "kind": "sentry_turret",
+  "confidence": 0.4,
+  "why": "near stationary"
+ },
+ {
+  "clip": "clip_20",
+  "kind": "contractor",
+  "confidence": 0.35,
+  "why": "arcs round Rivet, bursts"
+ }
+]
