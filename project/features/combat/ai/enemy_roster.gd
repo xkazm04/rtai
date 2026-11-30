@@ -72,7 +72,8 @@ var max_shooters: int = 2:
 		own_weapons = false
 		cover_sticky = SquadCoverHold.sticky("")  # and legacy cover unless --foe-cover=sticky (b8)
 		signature = "none"  # The prologue and pit keep legacy squad rules unless --foe-sig is set.
-		gun_reload = false  # n34 FoePress: and the trigger-only cooldown
+		gun_reload = false  # n34 FoePress: the trigger-only cooldown and the full ranged retreat
+		ranged_panic_scale = 1.0
 var max_shooters_share: float = 0.0
 var max_shooters_min: int = 0
 var max_melee: int = 2

@@ -131,6 +131,8 @@ func _run(split: bool) -> Trace:
 		arena.squad_ai.pit.roster.max_shooters_share = 0.0
 		arena.squad_ai.pit.roster.own_weapons = false  # n31 foes lever 5: and the shared rifle
 		arena.squad_ai.pit.roster.signature = "none"  # The pre-n31 trace predates kind signatures.
+		arena.squad_ai.pit.roster.gun_reload = false  # n34 F1: and the trigger-only reload
+		arena.squad_ai.pit.roster.ranged_panic_scale = 1.0  # and the 3 s ranged retreat
 	arena.rivet.hp = 100000
 	arena.rivet.max_hp = 100000
 	var row: int = 0

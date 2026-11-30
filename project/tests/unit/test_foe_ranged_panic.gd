@@ -40,6 +40,7 @@ func test_trial_shortens_only_the_ranged_retreat() -> void:
 	_retreat(roster, &"riot_cop", 180)
 
 
-func test_shipped_and_missing_scale_preserve_the_full_retreat() -> void:
-	_retreat(EnemyRoster.shipped(EnemyRoster.TABLE, true), &"patrol_cop", 180)
+func test_shipped_scale_halves_and_missing_scale_keeps_the_full_retreat() -> void:
+	# n34 foes F1: the shipped ranged retreat is 1.5 s (ranged_panic_scale 0.5).
+	_retreat(EnemyRoster.shipped(EnemyRoster.TABLE, true), &"patrol_cop", 90)
 	_retreat(_roster(-1.0), &"patrol_cop", 180)

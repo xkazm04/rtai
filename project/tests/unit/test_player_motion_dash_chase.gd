@@ -10,6 +10,7 @@ func _flee_speed() -> float:
 	arena.guard_map = GuardRouteMap.new(Rect2(-80, -80, 160, 160), [], null, 0.45)
 	var squad: ArenaSquad = ArenaSquad.new(arena.guard_map)
 	arena.squad_ai = squad
+	squad.pit.roster.ranged_panic_scale = 1.0  # n34: measure a full 3 s panic run
 	var cop: Fighter = squad.spawn_member(arena, Vector2.RIGHT * 10.0, &"patrol_cop")
 	cop.pos = Vector2.RIGHT * 10.0
 	for i: int in 4:

@@ -91,8 +91,10 @@ func test_flag_overrides_the_table() -> void:
 func test_stage_cap_restores_the_trigger_reload() -> void:
 	var roster: EnemyRoster = EnemyRoster.new()
 	roster.gun_reload = true
+	roster.ranged_panic_scale = 0.5
 	roster.max_shooters = 2
 	assert_false(roster.gun_reload)
+	assert_eq(roster.ranged_panic_scale, 1.0)
 
 
 func test_press_on_halves_only_the_ranged_retreat() -> void:
