@@ -5,13 +5,15 @@ extends GutTest
 
 const STRIP: String = "res://features/characters/art/view/p70/rivet_eq_pistol.png"
 
+var _was_enabled: bool
+
 
 func before_each() -> void:
-	RivetRecoilDraw.enabled = true
+	_was_enabled = RivetRecoilDraw.enabled
 
 
 func after_each() -> void:
-	RivetRecoilDraw.enabled = false
+	RivetRecoilDraw.enabled = _was_enabled
 
 
 func _rig(weapon: StringName) -> CutRig:
@@ -116,7 +118,33 @@ func test_apply_lends_the_card_its_material_and_gives_it_back() -> void:
 	assert_eq(RivetRecoilDraw.muzzle_push(card), Vector2.ZERO, "the muzzle back on the drawing")
 
 
-func test_the_camera_cell_keeps_its_boots_and_is_off_by_default() -> void:
+func test_guard_uses_its_own_sheet_on_a_shot_and_still_inherits_the_hit_flash() -> void:
+	var rig: CutRig = _rig(&"pistol")
+	var card: Sprite2D = _card(RivetFrames.Eq.FIRE_SIDE)
+	_shot(rig)
+	RivetRecoilDraw.apply(rig, card)
+	var recoil: Material = card.material
+	PlayerGuardPose.apply(card, "p70", PlayerGuardPose.Phase.LOW, 0)
+	var guard: Sprite2D = card.get_node(PlayerGuardPose.CHILD)
+	assert_eq(card.self_modulate.a, 0.0, "the guard is the only visible body")
+	assert_true(guard.visible)
+	assert_eq(guard.self_modulate.a, 1.0)
+	assert_not_null(recoil)
+	assert_false(guard.use_parent_material, "the gun's cell rect would clip the guard sheet")
+	assert_null(guard.material)
+	card.material = InkHit.flash_material()
+	PlayerGuardPose.apply(card, "p70", PlayerGuardPose.Phase.HELD, 0)
+	assert_true(guard.use_parent_material, "the raised guard still flashes")
+	card.material = recoil
+	PlayerGuardPose.apply(card, "p70", PlayerGuardPose.Phase.MID, 0)
+	assert_false(guard.use_parent_material, "lowering the same guard during recoil")
+	PlayerGuardPose.apply(card, "p70", PlayerGuardPose.Phase.REST, 0)
+	assert_false(guard.visible)
+	assert_eq(card.self_modulate.a, 1.0)
+	assert_eq(card.material, recoil, "the revealed weapon still recoils")
+
+
+func test_the_camera_cell_keeps_its_boots() -> void:
 	var rig: CutRig = _rig(&"hand_cannon")
 	_shot(rig)
 	rig.clips.sample(rig, SimClock.TICK_DT)
@@ -126,5 +154,13 @@ func test_the_camera_cell_keeps_its_boots_and_is_off_by_default() -> void:
 	assert_lt(w.moved(w.muzzle).y, -2.0, "its gun folds up toward him")
 	assert_almost_eq(w.moved(Vector2(w.feet.x, w.feet.y)).length(), 0.0, 1e-3, "left boot")
 	assert_almost_eq(w.moved(Vector2(w.feet.z, w.feet.w)).length(), 0.0, 1e-3, "right boot")
-	RivetRecoilDraw.enabled = false
-	assert_null(RivetRecoilDraw.warp_of(rig, card), "off: the shipped default (n34)")
+
+
+func test_drawn_recoil_ships_enabled_and_obeys_both_launch_overrides() -> void:
+	assert_true(RivetRecoilDraw.enabled, "shipped default")
+	var was_read: bool = CastFlags._read
+	for value: String in ["off", "on"]:
+		CastFlags._read = false
+		CastFlags.apply(PackedStringArray(["--gun-recoil-draw=" + value]))
+		assert_eq(RivetRecoilDraw.enabled, value == "on", value)
+	CastFlags._read = was_read
