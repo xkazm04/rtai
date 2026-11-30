@@ -153,6 +153,10 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--machine-jolt",  # n33 fight: robot card jolt on by default, =off uses the hit cell
 	"--foe-sig",  # n33 foes: none|all|kind+kind per-kind signature (FoeSig)
 	"--foe-ranged-panic",  # n33 idle probe: fraction of the squad morale retreat duration
+	"--block-weight",  # n34 react: =off draws every riot shield block at the fixed 0.3 m slide
+	"--chain-bite",  # n34 react: =off keeps the chainsaw bite at the chest and the grind restart
+	"--rifle-shove",  # n34 react: =off keeps the assault rifle round without a shove
+	"--blast-ring",  # n34 react: =off keeps the rocket spike ring and shards at full size
 ]
 var _values: Dictionary[String, String] = {}
 var _unknown: Array[String] = []

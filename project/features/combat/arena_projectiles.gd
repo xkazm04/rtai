@@ -27,7 +27,9 @@ static func step_shots(arena: CombatArena) -> void:
 			arena.areas.land(arena, s, victim, arena.hit_at if victim != null else s.pos)
 		elif victim != null:
 			arena.hit_dir = s.vel.normalized()
+			var before: float = victim.hp
 			arena.damage(victim, s.damage, s.shooter_id, s.weapon)
+			BareShove.land(arena, victim, s, before, arena.hit_dir)
 			arena.struck.emit(victim, arena.hit_dir, not victim.alive(), s.weapon)
 		if ends:
 			arena.shots.erase(s)

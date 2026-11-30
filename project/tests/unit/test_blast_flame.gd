@@ -14,7 +14,8 @@ class Cells:
 func test_only_the_first_two_rocket_cells_use_the_fixed_core() -> void:
 	assert_eq(WeaponFxArt.BLAST_FRAMES, PackedInt32Array([0, 2, 5, 15, 25]))
 	for frame: int in 4:
-		assert_eq(WeaponFxArt.blast_radius(frame, 3.5, true), 1.2 if frame < 2 else 3.5)
+		var shrunk: float = 3.5 * BlastRing.K
+		assert_eq(WeaponFxArt.blast_radius(frame, 3.5, true), 1.2 if frame < 2 else shrunk)
 		assert_eq(WeaponFxArt.blast_radius(frame, 12.0, false), 12.0)
 
 
@@ -34,7 +35,7 @@ func test_rocket_draws_each_new_cell_at_the_expected_diameter() -> void:
 		var expected: Texture2D = WeaponFxWarm.frames_of(&"blast")[frame]
 		assert_same(cells.texture, expected)
 		var radius: float = cells.transform.x.length() * 480.0 / (2.0 * Ink.PX_PER_M)
-		assert_almost_eq(radius, 1.2 if frame < 2 else 3.5, 0.0001)
+		assert_almost_eq(radius, 1.2 if frame < 2 else 3.5 * BlastRing.K, 0.0001)
 	assert_true(WeaponFxArt.blast(canvas, blast, 25))
 	var scorch: Texture2D = WeaponFxWarm.frames_of(&"scorch")[0]
 	assert_same(cells.texture, scorch)
@@ -92,3 +93,12 @@ func test_burning_robot_draws_over_its_visible_card() -> void:
 	assert_false(FightBurnArt.drawn_over(h.id, 44))
 	@warning_ignore("return_value_discarded")
 	FightBurnArt.over_ids.erase(h.id)
+
+
+func test_the_rocket_ring_and_slabs_shrink_and_blast_ring_off_restores_them() -> void:
+	assert_eq(BlastRing.k(true), BlastRing.K)
+	assert_eq(BlastRing.k(false), 1.0, "a bottle or nuke keeps its splash")
+	LaunchArgs.parse(["--blast-ring=off"])
+	assert_eq(BlastRing.k(true), 1.0)
+	assert_eq(WeaponFxArt.blast_radius(2, 3.5, true), 3.5)
+	LaunchArgs.parse([])

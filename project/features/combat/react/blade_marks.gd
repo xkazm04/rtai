@@ -15,6 +15,9 @@ const TEETH: int = 7
 const BITE_M: float = 0.2
 ## The teeth chatter for this share of the bite's life (the grind); the kerf fades over the rest.
 const GRIND_FRAC: float = 0.6
+## n34 react 03y-b: the chattering burst draws this share of burst_m (0.84 m across read as a
+## floating star). `--chain-bite=off` = full.
+const BITE_BURST_K: float = 0.6
 ## The sear's ember core holds full width to this share of its life, then thins to 0 by SEAR_COOL_T.
 const SEAR_HOT_T: float = 0.5
 const SEAR_COOL_T: float = 0.9
@@ -141,5 +144,6 @@ func _bite(ci: CanvasItem, at: Vector2, blow: float, across: Vector2, age: int) 
 	if age > int(float(flash_ticks) * GRIND_FRAC):
 		return
 	var chatter: float = float(age % 4) / 4.0
-	var r: float = burst_m * Ink.PX_PER_M * (0.8 + 0.2 * chatter)
+	var k: float = BITE_BURST_K if MeleeWound.saw_stagger() else 1.0
+	var r: float = burst_m * k * Ink.PX_PER_M * (0.8 + 0.2 * chatter)
 	SawMarks.burst(ci, Ink.px(bite), r, float(age) * 0.9, 0.3 * chatter)

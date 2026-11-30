@@ -143,8 +143,10 @@ func test_rifle_takes_fire_their_pinned_counts_and_spacing() -> void:
 	var sword: PressureTake = _fated("blade6")
 	assert_eq(guard.rifles.fired, 78, "guard take, seed 1: salvos of six, a beat of 180 ticks")
 	assert_eq(sword.rifles.fired, 130, "sword take, seed 1: pairs on a 36 tick beat")
-	assert_eq(_closest_arrivals("guard6"), 9, "guard rounds arrive 9 ticks apart")
-	assert_eq(_closest_arrivals("blade6"), 18, "sword rounds arrive 18 ticks apart")
+	# n34 react 03w: Rivet's rifle now shoves a surviving guard: rounds meet a tick closer
+	# (guard6 9 -> 8, blade6 18 -> 17).
+	assert_eq(_closest_arrivals("guard6"), 8, "guard rounds arrive 8 ticks apart")
+	assert_eq(_closest_arrivals("blade6"), 17, "sword rounds arrive 17 ticks apart")
 
 
 func test_all_three_riflemen_fire_in_turn() -> void:

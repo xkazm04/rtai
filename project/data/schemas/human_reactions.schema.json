@@ -2,6 +2,16 @@
   "$id": "gtai.human_reactions/1",
   "additionalProperties": false,
   "properties": {
+    "block_k": {
+      "additionalProperties": {
+        "exclusiveMinimum": 0,
+        "type": [
+          "number",
+          "string"
+        ]
+      },
+      "type": "object"
+    },
     "crowd_ripple": {
       "additionalProperties": false,
       "properties": {

@@ -299,7 +299,9 @@
         "2026-11-28: n33 foes b50 ring_ticks observer (dev_loc 49055 -> 49121) (dev_loc 49055 -> 49121)",
         "2026-11-28: --foe-ranged-panic for n33 foes (dev_loc 49121 -> 49138)",
         "2026-11-28: Record frame-indexed patrol retreat, regroup and released rounds in the paired n33 gauntlet take. (dev_loc 49138 -> 49207)",
-        "2026-11-28: --foe-sig in the gauntlet KNOWN_FLAGS for n33 foes (dev_loc 51726 -> 51727)"
+        "2026-11-28: --foe-sig in the gauntlet KNOWN_FLAGS for n33 foes (dev_loc 51726 -> 51727)",
+        "2026-11-30: 4 n34 react flags in launch_args (--block-weight --chain-bite --rifle-shove --blast-ring) and the plate probe under dev/fight_n33 (dev_loc 51727 -> 51941)",
+        "2026-11-30: n34 react take lab flags (dev/fight_n33/take_lab.gd: one cmdline read, dev loc) (dev_loc 51941 -> 51955)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -311,7 +313,7 @@
         "project/dev/cast": 4241,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/fight_n33": 2466,
+        "project/dev/fight_n33": 2694,
         "project/dev/foes_n31": 1271,
         "project/dev/foes_n32": 217,
         "project/dev/foes_n33": 1359,
@@ -351,7 +353,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 51727
+      "total": 51955
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -379,7 +381,8 @@
         "2026-11-26: ghost_n31_refusal probe for n31 ghost (direct_cmdline_reads 168 -> 169)",
         "2026-11-27: dev/ground_n32 probes for n32 ground (direct_cmdline_reads 172 -> 173)",
         "2026-11-27: --plasma-wide for n32 melee; plasma_group probe for n32 melee (direct_cmdline_reads 172 -> 173)",
-        "2026-11-27: --hit-shove for n33 fight (direct_cmdline_reads 173 -> 174)"
+        "2026-11-27: --hit-shove for n33 fight (direct_cmdline_reads 173 -> 174)",
+        "2026-11-30: n34 react take lab flags (dev/fight_n33/take_lab.gd: one cmdline read, dev loc) (direct_cmdline_reads 173 -> 174)"
       ],
       "files": {
         "project/core/render/view_mode.gd": 1,
@@ -398,6 +401,7 @@
         "project/dev/enemy_ai/aim_lead_ab.gd": 1,
         "project/dev/enemy_ai/enemy_pit_view.gd": 1,
         "project/dev/enemy_ai/enemy_rig_fight_run.gd": 1,
+        "project/dev/fight_n33/take_lab.gd": 1,
         "project/dev/foes_n31/yard_rounds.gd": 1,
         "project/dev/frames/collect_call_frames.gd": 1,
         "project/dev/frames/quest1_clip.gd": 1,
@@ -538,7 +542,7 @@
         "project/tests/run_scenarios.gd": 1,
         "project/tests/unit/test_launch_args.gd": 1
       },
-      "total": 173
+      "total": 174
     },
     "files_near_cap": {
       "accepted": [
@@ -574,7 +578,7 @@
         "project/features/bosses/boss_hook.gd": 281,
         "project/features/bosses/servo/servo_rig.gd": 287,
         "project/features/combat/kills/kill_view.gd": 286,
-        "project/features/combat/react/react_link.gd": 299,
+        "project/features/combat/react/react_link.gd": 298,
         "project/features/combat/weapons/art/weapon_art.gd": 274,
         "project/features/combat/weapons/art/weapon_fx_art.gd": 287,
         "project/features/fx/combat_blood.gd": 297,
@@ -683,7 +687,8 @@
         "2026-11-28: n33 foes dodge log (files_past_soft_cap 78 -> 79)",
         "2026-11-28: --foe-ranged-panic for n33 foes (files_past_soft_cap 79 -> 79)",
         "2026-11-28: KNOWN_FLAGS: n33 fight --hit-shove/--machine-jolt and n33 foes --foe-sig/--foe-ranged-panic meet at merge (files_past_soft_cap 82 -> 82)",
-        "2026-11-28: --foe-sig in the gauntlet KNOWN_FLAGS for n33 foes (files_past_soft_cap 82 -> 82)"
+        "2026-11-28: --foe-sig in the gauntlet KNOWN_FLAGS for n33 foes (files_past_soft_cap 82 -> 82)",
+        "2026-11-30: 4 n34 react flags in launch_args (--block-weight --chain-bite --rifle-shove --blast-ring) and the plate probe under dev/fight_n33 (files_past_soft_cap 82 -> 82)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -692,7 +697,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 241,
+        "project/boot/launch_args.gd": 245,
         "project/boot/prologue/prologue_command_view.gd": 255,
         "project/boot/quest1_game.gd": 273,
         "project/core/replay/replay_log.gd": 203,
@@ -740,7 +745,7 @@
         "project/features/combat/kills/kill_lab.gd": 213,
         "project/features/combat/kills/kill_view.gd": 286,
         "project/features/combat/react/crowd_react.gd": 235,
-        "project/features/combat/react/react_link.gd": 299,
+        "project/features/combat/react/react_link.gd": 298,
         "project/features/combat/squad/squad_mind.gd": 233,
         "project/features/combat/weapons/art/weapon_art.gd": 274,
         "project/features/combat/weapons/art/weapon_fx_art.gd": 287,

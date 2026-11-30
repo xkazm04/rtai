@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // n33 fight 01b: one 1080p60 Movie Maker take of the gauntlet (--pick-view, bot, wheel controls), cut to a window.
 //   node tools/fight_n33/gauntlet_take.mjs --seed=1 --frames=2100 --from=1600 [--game-flags=--pick-hold=0]
-//     [--ppm=32] [--out=<mp4>] [--label=base] [--bot=average]
+//     [--lab-flags=--blast-ring=off,--chain-bite=off (game flags the gauntlet does not list)] [--ppm=32] [--out=<mp4>] [--label=base] [--bot=average]
 // Long movies use Ogg Theora to avoid the AVI index limit. --from is a simulation tick; the
 // post-draw track maps it to the first movie frame at or beyond that tick, including pick holds.
 // --target-wave=N uses the default hold until that wave, so both arms enter the filmed fight on the same tick.
@@ -20,7 +20,7 @@ export function parseArgs(argv) {
     seed: get('seed', '1'), frames: Number(get('frames', '2100')), from: Number(get('from', '0')),
     bot: get('bot', 'average'), ppm: get('ppm', '32'), label: get('label', 'take'), out: get('out'),
     targetWave: Number(get('target-wave', '1')), scratch: get('scratch'),
-    bladePrimary: argv.includes('--blade-primary'), gun: get('gun', ''),
+    bladePrimary: argv.includes('--blade-primary'), gun: get('gun', ''), lab: get('lab-flags', ''),
     gameFlags: get('game-flags', '').split(',').map((f) => f.trim()).filter(Boolean),
   };
   if (!o.out) throw new Error('--out=<mp4> is required');
@@ -92,6 +92,7 @@ async function main() {
   process.env.GTAI_TAKE_WAVE = String(o.targetWave);
   process.env.GTAI_TAKE_BLADE_PRIMARY = o.bladePrimary || o.gun ? '1' : '0';
   process.env.GTAI_TAKE_GUN = o.gun;
+  process.env.GTAI_TAKE_LAB = o.lab;
   const lock = o.scratch ? join(scratch, 'godot.lock') : join(ROOT, 'build/n31/godot.lock');
   takeLock(lock);
   try {
