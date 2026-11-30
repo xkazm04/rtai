@@ -7,6 +7,28 @@ func _kills(seed_value: int) -> SignatureKills:
 	)
 
 
+func test_launch_default_and_switch_select_the_rifle_fall() -> void:
+	var saved: PackedStringArray = ReplayFlags._cli(true)
+	for flag: String in ["", "--human-ranged=on", "--human-ranged=off"]:
+		LaunchArgs.parse(PackedStringArray() if flag.is_empty() else PackedStringArray([flag]))
+		var table: SignatureKillTable = SignatureKillTable.load_table()
+		var row: SignatureKill = table.for_human(&"assault-rifle", &"patrol_cop")
+		assert_eq(row != null, flag != "--human-ranged=off")
+	LaunchArgs.parse(saved)
+
+
+func test_timing_only_variant_keeps_the_gear_that_belongs_to_its_grid() -> void:
+	var cells: Dictionary = {
+		"at": [0, 8], "grids": {"p70": {"*": "snap.png"}}, "loose": {"p70": {"*": "cap.png"}}
+	}
+	var row: Dictionary = SignatureKillTable.variant_data(
+		{"id": "snap", "cells": cells}, "patrol_cop", {"cells": {"at": [0, 4]}}
+	)
+	assert_eq(row.cells.at, [0, 4])
+	assert_eq(row.cells.grids, cells.grids)
+	assert_eq(row.cells.loose, cells.loose)
+
+
 func test_rifle_burst_moves_one_body_back_one_step_on_five_humans() -> void:
 	for id: StringName in [&"patrol_cop", &"riot_cop", &"swat", &"contractor", &"rocket_trooper"]:
 		var k: SignatureKills = _kills(18)
