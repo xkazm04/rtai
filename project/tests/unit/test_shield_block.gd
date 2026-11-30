@@ -123,3 +123,27 @@ func test_the_table_loads_clean_and_names_every_gauntlet_weapon() -> void:
 	for w: StringName in [&"pistol", &"shotgun", &"hand_cannon", &"rocket_launcher", &"katana"]:
 		assert_gt(table.block_k(w), 0.0)
 	assert_eq(table.block_k(&"nothing"), 1.0)
+
+
+func test_the_length_grows_by_five_percent_of_the_extra_weight() -> void:
+	var rig: CutRig = _rigs.rig_for(_cop.id)
+	@warning_ignore("return_value_discarded")
+	_slide(&"pistol")
+	var base: float = rig.react.length
+	@warning_ignore("return_value_discarded")
+	_slide(&"rocket_launcher")
+	assert_almost_eq(rig.react.length / base, 1.0 + 0.05 * (3.2 - 1.0), 0.0001)
+	@warning_ignore("return_value_discarded")
+	_slide(&"gatling")
+	assert_almost_eq(rig.react.length / base, 1.0 + 0.05 * (0.7 - 1.0), 0.0001)
+
+
+func test_weapon_for_needs_a_block_and_a_rig_to_rename_the_weapon() -> void:
+	var rivet_rig: CutRig = _rigs.rig_for(_arena.rivet.id)
+	rivet_rig.gun_out = true
+	rivet_rig.set_meta(RivetFrames.WEAPON, &"katana")
+	assert_eq(ShieldBlock.weapon_for(MeleeLethal.BLOCK, _rigs, _arena), &"katana")
+	assert_eq(
+		ShieldBlock.weapon_for(&"pistol", _rigs, _arena), &"pistol", "only a block is renamed"
+	)
+	assert_eq(ShieldBlock.weapon_for(MeleeLethal.BLOCK, null, _arena), MeleeLethal.BLOCK)
