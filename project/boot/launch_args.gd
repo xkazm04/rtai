@@ -95,6 +95,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--pickup-crate",
 	# d9-rivet: --rivet-height=<m> sets Rivet's drawn standing height under a card view (Call 1)
 	"--rivet-height",
+	"--gun-recoil-draw",  # n34 recoil R1: =off, no drawn arm/gun recoil on Rivet (before)
 	# d9-rivet: --rivet-walk=bob keeps the facing card with the built bob (Call 2's before);
 	# n9-rivet: --rivet-walk=4 plays d9's 4-frame grid by the gait phase (the 8-frame walk's before);
 	# --rivet-walk=walk8 keeps the walk at every speed (the drawn run's before)
@@ -153,7 +154,6 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--machine-jolt",  # n33 fight: robot card jolt on by default, =off uses the hit cell
 	"--foe-sig",  # n33 foes: none|all|kind+kind per-kind signature (FoeSig)
 	"--foe-ranged-panic",  # n33 idle probe: fraction of the squad morale retreat duration
-	"--gun-recoil-draw",  # n34 recoil R1: =off, no drawn arm/gun recoil on Rivet (before)
 ]
 var _values: Dictionary[String, String] = {}
 var _unknown: Array[String] = []
