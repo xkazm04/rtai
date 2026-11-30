@@ -3,6 +3,7 @@ extends Node
 
 const KNOWN_FLAGS: PackedStringArray = [
 	"--seed",
+	"--armed-run",  # n35 armedrun: =off is the before (the shot latches the fire cell)
 	"--bot",
 	"--pick",
 	"--waves",
@@ -23,7 +24,6 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--bot-salt",
 	"--pick-filter",
 	"--gun-recoil-draw",
-	"--armed-run",  # n35 armedrun: =off is the before (the shot latches the fire cell)
 	"--wave-timeout",
 	"--pick-hold",
 	"--machine-jolt"
@@ -220,7 +220,7 @@ func _invalid_arg(args: ArenaArgs) -> String:
 				valid = s in ["off", "on", "hold", "cover"]
 			"--gore":
 				valid = s in ["full", "reduced"]
-			"--kill-feed", "--melee-sweep", "--baton-arc", "--kerf-ring", "--armed-run":
+			"--kill-feed", "--melee-sweep", "--baton-arc", "--kerf-ring":
 				valid = s in ["", "on", "off"]
 			"--result":
 				valid = s.is_absolute_path()

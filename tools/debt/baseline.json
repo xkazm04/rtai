@@ -313,11 +313,12 @@
         "2026-11-30: n34 merge: reach --baton-arc flag line in launch_args and the gauntlet (dev_loc 52509 -> 52510)",
         "2026-11-30: --kerf-ring and --ppm for n34 chores (dev_loc 52510 -> 52518)",
         "2026-11-30: dev_loc: pick_cards_still dev proof for n34 chores C2 (dev_loc 52518 -> 52557)",
-        "2026-11-30: --armed-run for n35 armedrun (flag lines, rivet_walk latch gate, dev/armedrun_n35 probe) (dev_loc 52557 -> 52740)"
+        "2026-11-30: --armed-run for n35 armedrun (flag lines, rivet_walk latch gate, dev/armedrun_n35 probe) (dev_loc 52557 -> 52740)",
+        "2026-11-30: --armed-run for n35 armedrun (probe lead-in) (dev_loc 52740 -> 52742)"
       ],
       "files": {
         "project/dev/arena": 791,
-        "project/dev/armedrun_n35": 182,
+        "project/dev/armedrun_n35": 184,
         "project/dev/audio": 367,
         "project/dev/bake_city.gd": 32,
         "project/dev/bench": 2269,
@@ -368,7 +369,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 52740
+      "total": 52742
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -825,7 +826,6 @@
         "2026-11-30: --armed-run for n35 armedrun (flag lines, rivet_walk latch gate, dev/armedrun_n35 probe) (lane_named_dev_dirs 11 -> 12)"
       ],
       "files": {
-        "project/dev/armedrun_n35": 1,
         "project/dev/audio": 1,
         "project/dev/cheats": 1,
         "project/dev/foes_n32": 1,
@@ -838,7 +838,7 @@
         "project/dev/recoil_n34": 1,
         "project/dev/weapon_art": 1
       },
-      "total": 12
+      "total": 11
     },
     "unused_class_names": {
       "accepted": [

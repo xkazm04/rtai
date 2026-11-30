@@ -98,13 +98,13 @@ const KNOWN_FLAGS: PackedStringArray = [
 	# d9-rivet: --rivet-height=<m> sets Rivet's drawn standing height under a card view (Call 1)
 	"--rivet-height",
 	"--gun-recoil-draw",  # n34 recoil R1: =on the drawn arm/gun recoil on Rivet (off by default)
-	"--armed-run",  # n35 armedrun: =off a shot while moving latches the standing fire cell (before)
 	# d9-rivet: --rivet-walk=bob keeps the facing card with the built bob (Call 2's before);
 	# n9-rivet: --rivet-walk=4 plays d9's 4-frame grid by the gait phase (the 8-frame walk's before);
 	# --rivet-walk=walk8 keeps the walk at every speed (the drawn run's before)
 	"--rivet-walk",
 	# n9-rivet: --rivet-walk-armed=off keeps the equipped facing card while a weapon is out
 	"--rivet-walk-armed",
+	"--armed-run",  # n35 armedrun: =off a shot while moving latches the standing fire cell (before)
 	# n10-world: --rivet-stride=off draws the walk on the aim's row, the legs always forward
 	"--rivet-stride",
 	# n9-rivet: --rivet-knock=off keeps the death sprawl while a car's knock lies him down

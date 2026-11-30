@@ -9,6 +9,8 @@ extends "res://dev/fight_n33/gauntlet_take.gd"
 ## node tools/dev/run.mjs is not used: the take needs a window (windowed, --position 0,1440).
 
 const WALK_MPS: float = RivetFrames.WALK_SPEED
+## He spawns on the kerb under the north wall: the first ticks take him down into the road.
+const LEAD: int = 30
 
 var _n: Dictionary[String, int] = {}
 var _glide_px: float = 0.0
@@ -154,7 +156,7 @@ class CircleFire:
 		entry = game
 		gun = StringName(OS.get_environment("GTAI_TAKE_GUN"))
 		period = maxi(OS.get_environment("GTAI_ARMED_PERIOD").to_int(), 0)
-		period = period if period > 0 else 240
+		period = period if period > 0 else 200
 		tap = maxi(OS.get_environment("GTAI_ARMED_TAP").to_int(), 0)
 		tap = tap if tap > 0 else 12
 		out = OS.get_environment("GTAI_ARMED_AIM") == "out"
@@ -169,7 +171,7 @@ class CircleFire:
 		if tick >= 2 and not granted and gun != &"":
 			granted = entry.session.bonuses.apply({"kind": "weapon", "ref": gun})
 		var a: float = TAU * float(tick % period) / float(period)
-		var move: Vector2 = Vector2.from_angle(a)
+		var move: Vector2 = Vector2.from_angle(a) if tick >= LEAD else Vector2.DOWN
 		var aim: Vector2 = move.orthogonal() * -1.0 if out else move
 		var buttons: int = PlayerCommand.pack_aim(aim, actions, 6.0)
 		if sprint:

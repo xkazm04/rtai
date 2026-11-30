@@ -65,11 +65,20 @@ DIRS = {
     "p70/walk/rocket_launcher": "R,R,R,R,R,L,L,L",
     "p70/run8/flamethrower": "R,R,R,R,R,L,L,L",
     "p70/walk/flamethrower": "R,R,R,R,R,L,L,L",
+    "p55/run8/pistol": "L,L,R,R,-,L,L,L",
+    "p55/walk/pistol": "L,L,R,R,R,L,L,L",
+    "p55/run8/plasma_rifle": "R,R,R,R,-,L,L,L",
+    "p55/walk/plasma_rifle": "R,R,R,R,R,L,L,L",
+    "p55/run8/gatling": "R,R,R,R,-,L,L,L",
+    "p55/walk/gatling": "R,R,R,R,-,L,L,L",
+    "p55/run8/flamethrower": "R,R,R,R,-,L,L,L",
+    "p55/walk/flamethrower": "R,R,R,R,-,L,L,L",
 }
 ## Frame-0 tips pinned by eye where the farthest-px rule lands on a claw, a hose or a boot:
 ## "<art>/<kind>/<weapon>/<row>" -> [x, y] cell texels.
 SEEDS = {
     "p70/run8/ray_gun/1": [96, 142],  # the bell held low, pointing down past the boot
+    "p55/run8/pistol/1": [36, 106],  # the striding boot reaches further left than the gun
 }
 
 
