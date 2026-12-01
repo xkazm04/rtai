@@ -1,0 +1,12 @@
+- s01 riot_cop 0.35 compact upright blob, no limbs (shield mass)
+- s02 swat 0.45 big shoulders/helmet, rifle thrust right
+- s03 appliance_warden 0.95 loop on a pole
+- s04 sergeant_mulroney 0.3 wide bulky torso, ragged edges
+- s05 rocket_trooper 0.4 spiky launcher/kneeling jagged shape
+- s06 war_machine 0.5 huge round mass
+- s07 patrol_cop 0.35 small, light, thin limbs
+- s08 sentry_turret 0.6 flat-cut base, domed top
+- s09 shield_robot 0.25 pear shape
+- s10 robot_thug 0.75 huge with long hooked arm
+- s11 contractor 0.4 small human with thin rifle
+- s12 robot_gunner 0.4 stocky, round feet, cannon knob

@@ -8,6 +8,7 @@ import argparse
 import hashlib
 from statistics import mean
 
+import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -69,7 +70,16 @@ def sole(mask, name, pitch, col, row):
 
 
 def cells(path):
-    alpha = np.asarray(Image.open(path))[:, :, 3] > 128
+    rgba = np.asarray(Image.open(path).convert('RGBA')).astype(int)
+    alpha = rgba[:, :, 3] > 128
+    if 'cop_riot' in str(path):
+        # n35: the pale blue riot slab stands beside the boots in the down and up facings; its
+        # lower rim would pull the sole toward it, so there the slab and its rim are not a sole.
+        r, b = rgba[:, :, 0], rgba[:, :, 2]
+        slab = cv2.dilate(((b > 140) & (b - r > 40)).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+        width = alpha.shape[1] // 5
+        for col in (0, 4):
+            alpha[:, col * width:(col + 1) * width] &= ~slab[:, col * width:(col + 1) * width]
     return [np.vsplit(strip, 8) for strip in np.hsplit(alpha, 5)]
 
 

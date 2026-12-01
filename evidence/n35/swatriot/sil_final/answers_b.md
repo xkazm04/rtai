@@ -1,0 +1,12 @@
+- s01 patrol_cop 0.4 small plain human blob
+- s02 swat 0.4 bulky helmeted head, rifle right
+- s03 appliance_warden 0.95 loop on a long pole
+- s04 riot_cop 0.6 human with tall slab at side
+- s05 rocket_trooper 0.4 spiky kneeling shape, launcher up-left
+- s06 war_machine 0.5 huge round mass
+- s07 sergeant_mulroney 0.2 small detailed figure, process of elimination
+- s08 sentry_turret 0.85 dome on wide flat base
+- s09 robot_gunner 0.4 stocky with side arm
+- s10 robot_thug 0.7 huge with long curling claw arm
+- s11 contractor 0.4 slim figure with long rifle
+- s12 shield_robot 0.3 round body with large lower lobes
