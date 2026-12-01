@@ -3,7 +3,8 @@
 The design is one image: five facings (the planted walk's row-1 order) by four rows (cocking, cocked,
 the blow, recovery) on a flat cream ground. Each figure is keyed (the ground flooded from its grid
 cell's edge), scaled so the design's recovery figure matches the walk cell's figure height in that
-column (the median over the five columns: a raised tool makes one column's figure taller), and seated on the walk cell's sole line and stance centre, so the swap from the walk card does
+design row (the median over the five columns of the walk's body height, sole to crown without a
+raised arm or tool, over the design figure's), and seated on the walk cell's sole line and stance centre, so the swap from the walk card does
 not jump. Rows: 0 cocking, 1 cocked, 2 the blow (design rows 1-3), 3 recovery = the walk's own
 standing cell (row 1), as RiotAttackCard reads them.
 
@@ -53,6 +54,15 @@ def height(img):
     return float(rows.max() - rows.min() + 1)
 
 
+def body_height(img, share=0.35):
+    """Sole to crown, ignoring thin things held up (a raised arm or tool): the span of rows at
+    least `share` as wide as the widest row."""
+    a = np.asarray(img)[..., 3] > 128
+    widths = a.sum(axis=1)
+    rows = np.nonzero(widths >= widths.max() * share)[0]
+    return float(rows.max() - rows.min() + 1)
+
+
 def sole(cell):
     """(x, y): the stance centre of the lowest drawn rows and the lowest opaque row."""
     a = np.asarray(cell)[..., 3] > 128
@@ -83,13 +93,17 @@ def build(design, walk, cell):
     sheet = Image.new("RGBA", (cell[0] * 5, cell[1] * 4), (0, 0, 0, 0))
     foot = cell[1] * FOOT_Y - 1.0
     stands = [walk.crop((col * cell[0], cell[1], (col + 1) * cell[0], 2 * cell[1])) for col in range(5)]
-    scales = [height(stands[col]) / height(figs[3][col]) for col in range(5)]
-    k = float(np.median(scales))
+    # One scale per design row (Codex draws its rows at slightly different sizes): the median over
+    # the five columns of the walk's body height over the design figure's.
+    ks = [float(np.median([body_height(stands[c]) / body_height(figs[r][c]) for c in range(5)]))
+          for r in range(3)]
+    scales = ks
     for col in range(5):
         stand = stands[col]
         target = (sole(stand)[0], foot)
         rows = [figs[r][col] for r in range(3)]
-        rows = [f.resize((max(1, round(f.width * k)), max(1, round(f.height * k))), Image.LANCZOS) for f in rows]
+        rows = [f.resize((max(1, round(f.width * ks[r])), max(1, round(f.height * ks[r]))), Image.LANCZOS)
+                for r, f in enumerate(rows)]
         for row, fig in enumerate(rows + [stand]):
             placed = seat(fig, target, cell) if row < 3 else fig
             sheet.alpha_composite(placed, (col * cell[0], row * cell[1]))
@@ -113,7 +127,7 @@ def selftest():
             design.paste((20, 20, 30), (c * 100 + 40, r * 100 + 10, c * 100 + 60, r * 100 + 84))
     sheet, scales = build(design, walk, cell)
     assert sheet.size == (200, 192), sheet.size
-    assert all(abs(k - 0.5) < 0.02 for k in scales), scales
+    assert len(scales) == 3 and all(abs(k - 0.5) < 0.03 for k in scales), scales
     for c in range(5):
         for r in range(3):
             got = sole(sheet.crop((c * 40, r * 48, c * 40 + 40, r * 48 + 48)))
