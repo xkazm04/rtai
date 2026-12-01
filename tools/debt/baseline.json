@@ -343,7 +343,7 @@
         "project/dev/bench": 2269,
         "project/dev/bosses": 55,
         "project/dev/bots": 694,
-        "project/dev/cast": 4387,
+        "project/dev/cast": 4385,
         "project/dev/controls": 978,
         "project/dev/deaths_n35": 83,
         "project/dev/enemy_ai": 2285,
@@ -390,7 +390,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 53041
+      "total": 53039
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -763,7 +763,8 @@
         "2026-12-01: --breather for n35 survival clear-field repair (files_past_soft_cap 87 -> 88)",
         "2026-12-01: n35 merge: survival call 2 (files_past_soft_cap 91 -> 91)",
         "2026-11-30: --robot-deaths and --robot-death-as for n35 deaths (files_past_soft_cap 84 -> 84)",
-        "2026-12-01: n35 merge: deaths flags + probe (files_past_soft_cap 91 -> 91)"
+        "2026-12-01: n35 merge: deaths flags + probe (files_past_soft_cap 91 -> 91)",
+        "2026-12-01: n35 merge: sheets (files_past_soft_cap 91 -> 92)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -825,7 +826,7 @@
         "project/features/combat/kills/kill_view.gd": 286,
         "project/features/combat/react/crowd_react.gd": 235,
         "project/features/combat/react/react_link.gd": 296,
-        "project/features/combat/squad/foe_cast_view.gd": 201,
+        "project/features/combat/squad/foe_cast_view.gd": 202,
         "project/features/combat/squad/foe_sig_pair.gd": 201,
         "project/features/combat/squad/squad_mind.gd": 233,
         "project/features/combat/weapons/art/weapon_art.gd": 274,
@@ -849,6 +850,7 @@
         "project/features/souls/kerf_stage.gd": 208,
         "project/tests/scenarios/scenario_arena_squad.gd": 224,
         "project/tests/scenarios/scenario_vehicle_drive.gd": 213,
+        "project/tests/unit/test_cast_card_pose.gd": 225,
         "project/tests/unit/test_cast_war_machine.gd": 209,
         "project/tests/unit/test_crowd_react.gd": 234,
         "project/tests/unit/test_foe_walker.gd": 212,
@@ -858,7 +860,7 @@
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 91
+      "total": 92
     },
     "lane_named_dev_dirs": {
       "accepted": [

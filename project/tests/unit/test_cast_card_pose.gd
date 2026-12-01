@@ -33,12 +33,12 @@ func after_each() -> void:
 	ViewMode._shared = _mode
 
 
-func _step() -> void:
+func _step(ticks: int = 1) -> void:
 	_host._put(0, _trooper, BodyPlan.Kind.COP)
 	_host.rigs.feed.looks[0] = RigVariant.SWAT
 	_view.feed(_trooper, 0)
 	_host.react.apply(_host.rigs)
-	_host.rigs.step_ticks(1)
+	_host.rigs.step_ticks(ticks)
 	_view._process(0.0)
 
 
@@ -185,3 +185,41 @@ func test_placeholder_kneel_follows_pool_selection_and_card_switch() -> void:
 	_step()
 	assert_false(rig.has_meta(&"rocket_kneel"))
 	assert_not_null(CastCardPose.of(rig))
+
+
+func test_contractor_draws_and_plants_a_new_travel_run_on_either_host() -> void:
+	_trooper = _arena.squad_ai.spawn_member(_arena, Vector2.ZERO, &"contractor")
+	_sheets = CastCards.current(_trooper.archetype)
+	var agent: EnemyAgent = _arena.squad_ai.mind_for(_trooper).agent
+	_trooper.facing = Vector2.RIGHT
+	for distance: float in [0.0, 30.0]:
+		_host.rigs.focus = Vector2.RIGHT * distance * SimConst.PX_PER_M
+		agent.gait.mode = FoeGait.Mode.FIGHT
+		agent.vel = Vector2.ZERO
+		for i: int in CharacterRigs.SELECT_EVERY:
+			_step()
+		assert_eq(_card().texture.resource_path, _sheets.walk)
+		assert_eq(_host.rigs.rig_for(_trooper.id) != null, distance == 0.0)
+		agent.gait.mode = FoeGait.Mode.TRAVEL
+		agent.vel = _trooper.facing * agent.arch.speed_mps
+		var planted: Vector2 = Vector2.INF
+		for tick: int in 10:
+			_trooper.pos += agent.vel * SimClock.TICK_DT
+			_step()
+			var card: Sprite2D = _card()
+			assert_eq(card.texture.resource_path, _sheets.run)
+			var row: int = card.frame_coords.y
+			assert_lt(row, 3)
+			var mark: Vector4 = CastContractorAnchors.RUN70[card.frame_coords.x * 8 + row]
+			var at: Vector2 = card.global_transform * Vector2(mark.x, mark.y)
+			if tick == 0:
+				planted = at
+				if distance == 0.0:
+					var boot: StreetCopWalk.RigContact = card.get_meta(StreetCopWalk.CONTACT)
+					var landing: float = boot.step_m * 2 * SimConst.PX_PER_M
+					assert_almost_eq(boot.registered.eased_landing.x, landing, 0.001)
+			assert_lt(at.distance_to(planted), 0.02)
+			var placed: Transform2D = card.global_transform
+			_step(0)
+			assert_eq(card.frame_coords.y, row)
+			assert_eq(card.global_transform, placed)

@@ -66,6 +66,7 @@ func feed(h: Fighter, i: int) -> void:
 	pose.sheets = sheets
 	pose.tick = _arena.tick
 	pose.travel(h.pos)
+	pose.run_velocity = FoeGaitDrive.run_velocity(h, _arena, sheets)
 	pose.attack = attack_row(h, _arena)
 	_rows[h] = i
 	var rig: CutRig = _rigs.rig_for(h.id)
