@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { inputs, register } from './fixture.mjs';
+import { inputs, register } from './view_fixture.test.mjs';
 import { evaluate, STAGE_IDS } from './merge.mjs';
 import { addKind, kindLines } from './scaffold.mjs';
 

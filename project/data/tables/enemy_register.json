@@ -42,8 +42,7 @@
           "state": "waived"
         },
         "sheets": {
-          "reason": "n35 baseline: missing attack p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "reason": "n35 baseline: 1 of 3 judges named it",
@@ -101,8 +100,7 @@
           "state": "waived"
         },
         "sheets": {
-          "reason": "n35 baseline: missing run p70/p55, attack p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "reason": "n35 baseline: 1 of 3 judges named it",
@@ -161,8 +159,7 @@
           "state": "waived"
         },
         "sheets": {
-          "reason": "n35 baseline: missing attack p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "state": "pass"
@@ -218,8 +215,7 @@
           "state": "pass"
         },
         "sheets": {
-          "reason": "n35 baseline: missing run p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "state": "pass"
@@ -274,8 +270,7 @@
           "state": "pass"
         },
         "sheets": {
-          "reason": "n35 baseline: missing run p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "reason": "n35 baseline: 0 of 3 judges named it",
@@ -334,8 +329,7 @@
           "state": "waived"
         },
         "sheets": {
-          "reason": "n35 baseline: missing run p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "reason": "n35 baseline: 0 of 3 judges named it",
@@ -393,8 +387,7 @@
           "state": "waived"
         },
         "sheets": {
-          "reason": "n35 baseline: missing run p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "state": "pass"
@@ -505,8 +498,7 @@
           "state": "pass"
         },
         "sheets": {
-          "reason": "n35 baseline: missing run p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "reason": "n35 baseline: 0 of 3 judges named it",
@@ -564,8 +556,7 @@
           "state": "pass"
         },
         "sheets": {
-          "reason": "n35 baseline: missing run p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "reason": "n35 baseline: 1 of 3 judges named it",
@@ -626,8 +617,7 @@
           "state": "waived"
         },
         "sheets": {
-          "reason": "n35 baseline: missing run p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "note": "8 of 30 judges named it",
@@ -690,8 +680,7 @@
           "state": "waived"
         },
         "sheets": {
-          "reason": "n35 baseline: missing run p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "state": "pass"
@@ -768,7 +757,7 @@
       "title": "Behaviour signature"
     },
     {
-      "how": "`project/features/characters/art/view/{p70,p55}/<art>_*.png`: walk and run (mobile kinds), attack, fall at both pitches and hit at p70 (the basic wound reuses p70); `<art>` is the register row's prefix.",
+      "how": "Check the equipped walk for mobile kinds, run for a deployed run gait, outgoing grids for action-specific rows, basic hit and fall. Resolve each role at p70 and p55 to its selected resource (cop hits share p70).",
       "id": "sheets",
       "judge": "table",
       "title": "Sheets"
