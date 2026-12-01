@@ -10,7 +10,8 @@ export const SPLIT_FROM = 290;
 export const SPLIT_MAX_DROP = 20;
 export const CMDLINE_ALLOW = ['project/boot/launch_args.gd', 'project/boot/arena_args.gd'];
 export const SHIPPED_DIRS = ['project/boot/', 'project/core/', 'project/features/', 'project/quests/'];
-export const LANE_NAME = /^(n|w|d|t|f|lane|night|day|wave|sprint|ticket)[-_]?\d+|^(lane|night)([-_]|$)|\d{4}-\d{2}-\d{2}/i;
+// CH-06: also a lane suffix (`foes_n31`, `routes_n36`), which hid 8 dirs while something referenced them.
+export const LANE_NAME = /^(n|w|d|t|f|lane|night|day|wave|sprint|ticket)[-_]?\d+|^(lane|night)([-_]|$)|\d{4}-\d{2}-\d{2}|[-_]n\d+([-_]|$)/i;
 export const METRICS = [
   'files_near_cap',
   'files_past_soft_cap',
