@@ -75,9 +75,9 @@ func test_the_chainsaw_fatality_grinds_then_runs_the_rend_finish() -> void:
 	assert_true(fx is RobotDeathBurst, "the rend finish draws")
 	assert_eq(fx.kind, &"robot_torn")
 	assert_eq(fx.row.id, &"chainsaw_grind_war_machine")
-	assert_eq(fx.lead, 2 + 24, "hit-stop + the war machine's grind")
-	assert_eq(fx.age(), -26, "held on the bar until the lead runs out")
-	_arena.tick += 26
+	assert_eq(fx.lead, 2 + 18, "hit-stop + the war machine grind")
+	assert_eq(fx.age(), -20, "held on the bar until the lead runs out")
+	_arena.tick += 20
 	assert_eq(fx.age(), 0, "then the finish starts")
 
 

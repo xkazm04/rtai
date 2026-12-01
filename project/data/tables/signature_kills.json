@@ -1098,7 +1098,7 @@
           "fx": {
             "part_m": 0.4
           },
-          "grind_ticks": 24,
+          "grind_ticks": 18,
           "saw_chunks": 6,
           "spray": 0
         }

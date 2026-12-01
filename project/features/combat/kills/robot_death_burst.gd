@@ -151,7 +151,7 @@ func _z0(i: int) -> float:
 
 func paint_over(a: int) -> void:
 	if a < 0:
-		RobotDeathGrind.paint(self, a + lead, lead, on_body(0.55, -0.9), on_body(0.55, 0.9))
+		RobotDeathGrind.paint(self, a + lead, lead, on_body(0.32, -0.45), on_body(0.42, 0.6))
 	if blast:
 		RobotDeathBurstArt.blast(self, a)
 	else:
