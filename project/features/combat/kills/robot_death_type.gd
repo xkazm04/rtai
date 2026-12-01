@@ -28,7 +28,7 @@ const KIND_TYPES: Dictionary[StringName, StringName] = {
 }
 
 ## The default with no flag (flipped on by D4's DECISION once the matrix bar passed).
-const DEFAULT_ON: bool = false
+const DEFAULT_ON: bool = true
 
 
 ## `--robot-deaths=on|off`, else DEFAULT_ON.
