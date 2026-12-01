@@ -3,7 +3,10 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, sep } from 'node:path';
 import { test } from 'node:test';
-import { check, update } from './debt.mjs';
+import { readFileSync } from 'node:fs';
+import { acceptRegression, check, update } from './debt.mjs';
+import { readLedger, toV2 } from './ledger.mjs';
+import { LANE_NAME } from './metrics.mjs';
 
 const made = [];
 function fixture() {
@@ -12,6 +15,7 @@ function fixture() {
   const f = {
     root,
     baselinePath: join(root, 'baseline.json'),
+    ledgerPath: join(root, 'accepted.jsonl'),
     put(path, text) {
       mkdirSync(dirname(join(root, path)), { recursive: true });
       writeFileSync(join(root, path), text);
@@ -20,11 +24,12 @@ function fixture() {
       f.put(path, `${head}${'var x: int = 0\n'.repeat(Math.max(0, lines - head.split('\n').length + 1))}`);
     },
     save(accept) {
-      const r = update({ root, baselinePath: f.baselinePath, accept, now: '2026-01-02' });
+      const r = update({ root, baselinePath: f.baselinePath, ledgerPath: f.ledgerPath, accept, now: '2026-01-02', branch: 'wk-test' });
       if (r.ok) writeFileSync(f.baselinePath, JSON.stringify(r.baseline));
       return r;
     },
-    check: () => check({ root, baselinePath: f.baselinePath }),
+    check: () => check({ root, baselinePath: f.baselinePath, ledgerPath: f.ledgerPath }),
+    accept: (reason) => acceptRegression({ root, baselinePath: f.baselinePath, ledgerPath: f.ledgerPath, reason, now: '2026-01-03', branch: 'wk-lane' }),
   };
   f.gd('project/features/a/big.gd', 275);
   f.gd('project/features/a/mid.gd', 220);
@@ -129,7 +134,10 @@ test('--update refuses to raise without a reason, and records the reason when gi
   assert.equal(f.check().ok, false);
   const ok = f.save('needed for the boss port');
   assert.ok(ok.ok);
-  assert.ok(ok.baseline.metrics.files_near_cap.accepted[0].startsWith('2026-01-02: needed for the boss port'));
+  assert.equal(ok.baseline.metrics.files_near_cap.accepted, undefined, 'v2 baselines hold numbers only');
+  assert.deepEqual(readLedger(f.ledgerPath).filter((e) => e.metric === 'files_near_cap'), [
+    { branch: 'wk-test', date: '2026-01-02', file: 'project/features/a/big.gd', from: 275, metric: 'files_near_cap', reason: 'needed for the boss port', to: 290 },
+  ]);
   assert.ok(f.check().ok);
 });
 
@@ -148,4 +156,66 @@ test('the split-to-the-cap pattern warns without failing', () => {
 test('a missing baseline fails with the way out', () => {
   const f = fixture();
   assert.match(f.check().issues[0], /baseline\.json missing/);
+});
+
+test('--accept-regression appends a ledger line, never writes baseline.json; past its `to` it fails again', () => {
+  const f = GREEN(fixture());
+  const before = readFileSync(f.baselinePath, 'utf8');
+  f.gd('project/features/a/big.gd', 285);
+  assert.equal(f.check().ok, false);
+  const r = f.accept('the boss port');
+  assert.ok(r.ok);
+  assert.equal(r.added, 2, "files_near_cap and files_past_soft_cap");
+  assert.equal(readFileSync(f.baselinePath, 'utf8'), before, 'baseline.json untouched');
+  const c = f.check();
+  assert.ok(c.ok, c.issues.join('\n'));
+  assert.ok(c.notes.some((n) => n.includes('accepted in tools/debt/accepted.jsonl')));
+  assert.equal(f.accept('again').added, 0, 'nothing new to accept');
+  f.gd('project/features/a/big.gd', 290);
+  assert.equal(f.check().ok, false, '290 is past the accepted 285');
+  f.gd('project/features/a/big.gd', 285);
+  assert.ok(f.save().ok, '--update folds the accepted 285 into the baseline');
+  assert.equal(JSON.parse(readFileSync(f.baselinePath, 'utf8')).metrics.files_near_cap.files['project/features/a/big.gd'], 285);
+  assert.ok(f.check().ok, 'the spent line changes nothing');
+});
+
+test('two lanes accept regressions from one base; the union of their ledgers checks green on the merged tree', () => {
+  const f = GREEN(fixture());
+  f.gd('project/features/a/big.gd', 280);
+  f.gd('project/features/a/mid.gd', 205);
+  assert.ok(f.accept('lane A grows big').ok);
+  const laneA = readFileSync(f.ledgerPath, 'utf8');
+  rmSync(f.ledgerPath);
+  f.gd('project/features/a/big.gd', 275); // lane B branches from the base tree
+  f.gd('project/features/a/mid.gd', 220);
+  f.put('project/dev/n40_probe/p.gd', 'extends Node\n');
+  assert.ok(f.accept('lane B adds a probe').ok);
+  const laneB = readFileSync(f.ledgerPath, 'utf8');
+  writeFileSync(f.ledgerPath, laneA + laneB); // merge=union: both sides' lines, no conflict
+  f.gd('project/features/a/big.gd', 280); // the merged tree holds both lanes' changes
+  f.gd('project/features/a/mid.gd', 205);
+  const c = f.check();
+  assert.ok(c.ok, c.issues.join('\n'));
+  assert.deepEqual(readLedger(f.ledgerPath).map((e) => `${e.metric} ${e.file}`).sort(), [
+    'dev_loc project/dev/n40_probe', 'files_near_cap project/features/a/big.gd',
+    'files_past_soft_cap project/features/a/big.gd', 'lane_named_dev_dirs project/dev/n40_probe',
+  ]);
+});
+
+test('a v1 baseline converts to numbers plus legacy ledger lines, keeping every reason', () => {
+  const v1 = { schema: 'gtai.debt-baseline/1', metrics: {
+    dev_loc: { files: { 'project/dev/a': 3 }, total: 3, accepted: ['2026-11-06: d8 chars: a probe (dev_loc 18080 -> 18115)', 'free text'] },
+    files_near_cap: { files: {}, total: 0 },
+  } };
+  const { baseline, legacy } = toV2(v1);
+  assert.equal(baseline.schema, 'gtai.debt-baseline/2');
+  assert.deepEqual(baseline.metrics.dev_loc, { files: { 'project/dev/a': 3 }, total: 3 });
+  assert.equal(legacy.length, 2);
+  assert.deepEqual(legacy[0], { branch: 'legacy', date: '2026-11-06', file: null, from: 18080, legacy: true, metric: 'dev_loc', reason: 'd8 chars: a probe', to: 18115 });
+  assert.equal(legacy[1].reason, 'free text');
+});
+
+test('LANE_NAME knows lane prefixes and lane suffixes, not functional names', () => {
+  for (const d of ['n7_melee', 'foes_n31', 'routes_n36', 'fight-n33', 'night', '2026-11-30']) assert.ok(LANE_NAME.test(d), d);
+  for (const d of ['gauntlet', 'arena', 'bench', 'ghost-forms', 'test_menu']) assert.ok(!LANE_NAME.test(d), d);
 });

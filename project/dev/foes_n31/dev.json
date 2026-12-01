@@ -1,0 +1,21 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "04",
+  "purpose": "n32 foes (b2): cover re-picks of ranged squad members, read-only. A re-pick is a new cover spot",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/foes_n33/idle_probe.gd",
+    "dev project/dev/foes_n33/idle_probe.tscn",
+    "dev project/dev/foes_n33/idle_tally.gd",
+    "dev project/dev/foes_n33/kind_probe.gd",
+    "dev project/dev/foes_n33/kind_stalk.gd",
+    "dev project/dev/foes_n33/panic_take.gd",
+    "dev project/dev/foes_n33/panic_take.tscn",
+    "dev project/dev/foes_n33/ring_ticks.gd",
+    "test project/tests/unit/test_foes_waiting_engaged.gd",
+    "tool tools/gauntlet/play_takes.mjs",
+    "tool tools/gauntlet/play_takes.test.mjs",
+    "tool tools/gauntlet/waiting.mjs",
+    "tool tools/melee/play_takes_audio.mjs"
+  ]
+}
