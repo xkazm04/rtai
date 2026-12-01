@@ -11,11 +11,11 @@ How a row is measured (the drawn gun of one facing keeps its shape over the cycl
 - SEED: frame 0's tip. Either pinned by eye (SEEDS, read on a x4 zoom) or the opaque px farthest
   along the row's drawn barrel direction (DIRS) inside the arm band (BAND of the figure height),
   on that direction's half of the figure (the claw and the legs stay on the other side or below).
-- TRACK: every other frame of the row takes the seed's patch (PATCH px each way, RGBA) to its best
-  match within SEARCH px (sum of squared differences), so the tip rides the bob and the arm swing.
+- TRACK: other frames match the seed's RGBA patch within SEARCH px (sum of squared differences).
+  EDGE_ROWS instead measure each exposed barrel edge directly when the bob exceeds that window.
 A row with no entry in DIRS or SEEDS ("-": the drawn back hides the gun) gets no points: a shot in
-that facing keeps the run and its round leaves the caller's fallback spot. A grid with no rows here
-(the mini nuke) keeps the standing fire cell on a shot (RivetArmedRun.keeps). --check exits 1 when the table on disk
+that facing keeps the run and its round leaves the caller's fallback spot. Bare movement sheets
+use the separate held sprite's muzzle. --check exits 1 when the table on disk
 differs from a fresh measure. --sheet draws every frame with its point (a red cross). Deterministic.
 """
 
@@ -63,14 +63,16 @@ DIRS = {
     "p70/walk/gatling": "R,R,R,R,-,L,L,L",
     "p70/run8/rocket_launcher": "R,R,R,R,-,L,L,L",
     "p70/walk/rocket_launcher": "R,R,R,R,R,L,L,L",
+    "p70/run8/mini_nuke": "R,R,R,R,L,L,L,L",
+    "p70/walk/mini_nuke": "R,R,R,R,-,L,L,L",
     "p70/run8/flamethrower": "R,R,R,R,R,L,L,L",
     "p70/walk/flamethrower": "R,R,R,R,R,L,L,L",
-    "p55/run8/pistol": "L,L,R,R,-,L,L,L",
+    "p55/run8/pistol": "L,L,R,R,R,L,L,L",
     "p55/walk/pistol": "L,L,R,R,R,L,L,L",
-    "p55/run8/plasma_rifle": "R,R,R,R,-,L,L,L",
+    "p55/run8/plasma_rifle": "R,R,R,R,R,L,L,L",
     "p55/walk/plasma_rifle": "R,R,R,R,R,L,L,L",
-    "p55/run8/gatling": "R,R,R,R,-,L,L,L",
-    "p55/walk/gatling": "R,R,R,R,-,L,L,L",
+    "p55/run8/gatling": "R,R,R,R,L,L,L,L",
+    "p55/walk/gatling": "R,R,R,R,L,L,L,L",
     "p55/run8/flamethrower": "R,R,R,R,-,L,L,L",
     "p55/walk/flamethrower": "R,R,R,R,-,L,L,L",
 }
@@ -79,6 +81,14 @@ DIRS = {
 SEEDS = {
     "p70/run8/ray_gun/1": [96, 142],  # the bell held low, pointing down past the boot
     "p55/run8/pistol/1": [36, 106],  # the striding boot reaches further left than the gun
+    "p70/run8/mini_nuke/0": [151, 120],  # the forward cap, below the claw's outer edge
+    "p70/walk/mini_nuke/0": [138, 134],
+}
+# The barrel is the outside edge throughout these rows. On alternate footfalls the gun bobs
+# outside SEARCH or turns in the hands. Following the frame-zero patch can land on a boot or ear.
+EDGE_ROWS = {
+    ("p70/run8/mini_nuke", 0), ("p70/run8/mini_nuke", 4),
+    ("p55/run8/pistol", 4), ("p55/run8/plasma_rifle", 4), ("p55/run8/gatling", 4),
 }
 
 
@@ -136,19 +146,25 @@ def measure_grid(art, kind, weapon):
     except FileNotFoundError:
         return None
     w, h = cells(im, cols)
-    dirs = DIRS.get(f"{art}/{kind}/{weapon}", "")
+    key = f"{art}/{kind}/{weapon}"
+    dirs = DIRS.get(key, "").split(",")
     frames = {}
     for row in range(ROWS):
         ref = im[row * h : (row + 1) * h, 0:w]
-        seed = SEEDS.get(f"{art}/{kind}/{weapon}/{row}")
+        seed = SEEDS.get(f"{key}/{row}")
         if seed is None:
-            d = dirs.split(",")[row] if dirs else ""
+            d = dirs[row] if len(dirs) == ROWS else ""
             if d in ("", "-"):
                 continue
             seed = seed_point(ref, d)
         for col in range(cols):
             cell = im[row * h : (row + 1) * h, col * w : (col + 1) * w]
-            p = list(seed) if col == 0 else track(ref, seed, cell)
+            if col == 0:
+                p = seed
+            elif (key, row) in EDGE_ROWS:
+                p = seed_point(cell, dirs[row])
+            else:
+                p = track(ref, seed, cell)
             frames[str(row * cols + col)] = p
     return {"cols": cols, "frames": frames} if frames else None
 
@@ -209,10 +225,10 @@ def main(argv):
     if only:
         return 0
     doc = (
-        "n35 armedrun: the drawn muzzle of each frame of Rivet's armed walk/run grids, measured by "
+        "The drawn muzzle of each frame of Rivet's armed walk/run grids, measured by "
         "tools/art/rivet_grid_muzzle.py (grid cell texels from the cell's top-left; frame = row * "
         "cols + col). RivetMuzzle publishes it as HeldMuzzle while a shot keeps the run "
-        "(--armed-run); a frame whose gun the drawn back hides has none, an unlisted grid keeps the fire cell."
+        "(--armed-run). A hidden muzzle has no point. On a bare stride the held gun supplies its own muzzle."
     )
     text = json.dumps(js_order({"doc": doc, "grids": table, "schema": SCHEMA}), indent=2) + "\n"
     if "--check" in argv:

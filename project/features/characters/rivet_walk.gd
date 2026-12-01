@@ -51,8 +51,8 @@ static func path_of(
 	if rig.clips.active() == RigClips.Clip.PUNCH or (weapon != &"" and not armed):
 		return ""
 	var path: String = _drawn(rig, art, weapon, fallback)
-	if weapon != &"" and RivetStrips.fire_latched(rig) and not RivetArmedRun.keeps(rig, path):
-		return ""
+	if weapon != &"" and RivetStrips.fire_latched(rig):
+		return path if RivetArmedRun.keeps(rig, path, weapon) else ""
 	return path
 
 
