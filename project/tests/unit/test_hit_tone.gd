@@ -16,11 +16,15 @@ func test_red_tone_peaks_by_share_and_fades() -> void:
 	var tone: HitTone = HitTone.new()
 	var now: Array[int] = [100]
 	tone.tick_of = func() -> int: return now[0]
-	tone.hit(30.0, 100.0)
-	now[0] = 110
-	var fading: float = HitTone.alpha_at(tone.peak, 10)
+	tone.hit(80.0, 100.0)
+	now[0] = 103
+	var fading: float = HitTone.alpha_at(tone.peak, 3)
+	assert_almost_eq(fading, 0.55 * 400.0 / 441.0, 1e-5, "a tick into the fade")
 	tone.hit(1.0, 100.0)
-	assert_almost_eq(tone.peak, maxf(fading, 0.235), 1e-5, "a small hit never dims a big one")
+	assert_almost_eq(tone.peak, fading, 1e-5, "a small hit never dims a big one")
+	assert_almost_eq(
+		HitTone.alpha_at(0.3, HitTone.RISE_TICKS + 7), 0.3 * 4.0 / 9.0, 1e-5, "a third out"
+	)
 	tone.free()
 
 
