@@ -25,6 +25,7 @@ var _deflects: DeflectMarks = null
 ## n7-melee: the claw's rake marks (ClawMarks, melee_marks.json `claw`).
 var _claws: ClawMarks = null
 var _types: TypeSparks = null  # n35 types T3: the deflect ping / bite spark of a typed hit
+var _spark_body: SparkBody = SparkBody.new()  # n35 types2 Y1: the spark on the drawn robot
 ## n7-melee: Tonnage's plate sparks (PlateSparks, ghost_attacks.json tonnage plate_*).
 var _plates: PlateSparks = null
 ## perf-city: the retained ground marks (FxGround.enabled; null = drawn here every frame).
@@ -75,6 +76,8 @@ func _draw() -> void:
 	_claws.draw(self, stage.tick)
 	if _types == null or _types.arena != arena:
 		_types = TypeSparks.attach(arena)
+		_types.body = _spark_body
+	_spark_body.find(self)
 	_types.draw(self, stage.tick)
 	if _plates != null:
 		_plates.draw(self, stage.tick)

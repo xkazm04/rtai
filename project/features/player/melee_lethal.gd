@@ -92,13 +92,5 @@ static func _finishes_humans(table: MeleeTable) -> bool:
 	return table.kills_human and (table.id != MeleeTable.CLAW or table.single_swing)
 
 
-static func damage_scale(
-	arena: CombatArena, victim: Fighter, kind: StringName, killer_id: int, weapon: StringName
-) -> float:
-	if kind == FINISH:
-		return 1.0
-	return FoeArmor.impact(arena, victim, kind, killer_id, weapon) * victim.damage_k
-
-
 static func death_kind(kind: StringName) -> StringName:
 	return &"shot" if kind == FINISH else kind

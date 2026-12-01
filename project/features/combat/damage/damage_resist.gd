@@ -6,7 +6,7 @@ extends RefCounted
 ## [MIN_K, MAX_K]; a type in its `plate_ignore` skips the front-plate / shield-cover cut (named
 ## deviation from armour-as-reduction: the owner wants per-type counters). Untyped hits (NONE:
 ## ghosts, scripted, unknown ids) and the human finisher are never resisted.
-## `--damage-types=off` is the before: plate x damage_k only, exactly MeleeLethal.damage_scale.
+## `--damage-types=off` is the before: plate x damage_k only (the old MeleeLethal.damage_scale).
 ## Default on since the n35 T4 bars passed (docs/decisions.md).
 
 const FLAG: String = "--damage-types"

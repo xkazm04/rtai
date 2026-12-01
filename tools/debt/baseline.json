@@ -348,7 +348,12 @@
         "2026-12-01: --cop-step for n35 glide (dev_loc 53039 -> 53040)",
         "2026-12-01: --cop-step for n35 glide (dev_loc 53040 -> 53042)",
         "2026-12-01: --prologue-splits for n35 splits (dev_loc 53421 -> 53419)",
-        "2026-12-01: n35 merge: splits flag (dev_loc 53419 -> 53425)"
+        "2026-12-01: n35 merge: splits flag (dev_loc 53419 -> 53425)",
+        "2026-12-01: gauntlet_take nil-session guard for n35 types2 (dev_loc 53318 -> 53318)",
+        "2026-12-01: --damage-types on survival for n35 types2 (dev_loc 53318 -> 53319)",
+        "2026-12-01: --spark-body and --type-hint for n35 types2 (dev_loc 53319 -> 53321)",
+        "2026-12-01: --bot-switch on survival for n35 types2 (dev_loc 53321 -> 53322)",
+        "2026-12-01: n35 merge: types2 flags (dev_loc 53426 -> 53428)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -361,13 +366,13 @@
         "project/dev/controls": 978,
         "project/dev/deaths_n35": 170,
         "project/dev/enemy_ai": 2560,
-        "project/dev/fight_n33": 2705,
+        "project/dev/fight_n33": 2707,
         "project/dev/foes_n31": 1280,
         "project/dev/foes_n32": 217,
         "project/dev/foes_n33": 1380,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2733,
+        "project/dev/gauntlet": 2732,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -399,12 +404,12 @@
         "project/dev/servo": 434,
         "project/dev/showcase": 7156,
         "project/dev/sim": 1091,
-        "project/dev/survival": 229,
+        "project/dev/survival": 231,
         "project/dev/test_player": 238,
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 53425
+      "total": 53428
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -628,11 +633,12 @@
         "2026-11-30: campaign cadence profile and recorded-input compatibility for n35 cadence (files_near_cap 14 -> 15)",
         "2026-12-01: --human-flinch for n35 react2 (files_near_cap 14 -> 14)",
         "2026-11-30: n35 types: TypeSparks drawn in FxView (3 lines) (files_near_cap 14 -> 14)",
-        "2026-12-01: --robot-wrecks for n35 wrecks: robot view decay wiring and the matched street take (files_near_cap 15 -> 15)"
+        "2026-12-01: --robot-wrecks for n35 wrecks: robot view decay wiring and the matched street take (files_near_cap 15 -> 15)",
+        "2026-12-01: --spark-body and --type-hint for n35 types2 (files_near_cap 15 -> 15)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
-        "project/boot/collect_call/view/fx_view.gd": 274,
+        "project/boot/collect_call/view/fx_view.gd": 277,
         "project/boot/quest1_game.gd": 273,
         "project/dev/arena/arena_game.gd": 299,
         "project/dev/foes_n33/tell_stills.gd": 298,
@@ -798,7 +804,11 @@
         "2026-12-01: --cop-step for n35 glide (files_past_soft_cap 92 -> 92)",
         "2026-12-01: n35 merge: glide flag (files_past_soft_cap 97 -> 97)",
         "2026-12-01: --prologue-splits for n35 splits (files_past_soft_cap 97 -> 97)",
-        "2026-12-01: n35 merge: splits flag (files_past_soft_cap 97 -> 98)"
+        "2026-12-01: n35 merge: splits flag (files_past_soft_cap 97 -> 98)",
+        "2026-12-01: --damage-types on survival for n35 types2 (files_past_soft_cap 96 -> 96)",
+        "2026-12-01: --spark-body and --type-hint for n35 types2 (files_past_soft_cap 96 -> 96)",
+        "2026-12-01: --bot-switch on survival for n35 types2 (files_past_soft_cap 96 -> 96)",
+        "2026-12-01: n35 merge: types2 flags (files_past_soft_cap 98 -> 98)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -806,9 +816,9 @@
         "project/boot/collect_call/stage_pilot.gd": 252,
         "project/boot/collect_call/view/cast_view.gd": 230,
         "project/boot/collect_call/view/collect_call_view.gd": 238,
-        "project/boot/collect_call/view/fx_view.gd": 274,
+        "project/boot/collect_call/view/fx_view.gd": 277,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 265,
+        "project/boot/launch_args.gd": 267,
         "project/boot/prologue/prologue_command_view.gd": 253,
         "project/boot/prologue/prologue_game.gd": 202,
         "project/boot/quest1_game.gd": 273,
@@ -823,7 +833,7 @@
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_stills.gd": 298,
-        "project/dev/gauntlet/gauntlet.gd": 266,
+        "project/dev/gauntlet/gauntlet.gd": 265,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -834,7 +844,7 @@
         "project/dev/showcase/combat_reel.gd": 258,
         "project/dev/showcase/d5_hero_run.gd": 265,
         "project/dev/showcase/reel_director.gd": 209,
-        "project/dev/survival/survival.gd": 208,
+        "project/dev/survival/survival.gd": 210,
         "project/dev/weapon_art/weapon_lineup_run.gd": 210,
         "project/features/arena/arena_rigs.gd": 294,
         "project/features/arena/prop_occlusion.gd": 206,

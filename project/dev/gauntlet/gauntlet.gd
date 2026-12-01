@@ -35,6 +35,8 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--damage-types",  # n35 types: =off untyped hits (before), =on per-type resists
 	"--bot-switch",  # n35 types T5: =on the bot holds the weapon its target is weakest to
 	"--riot-tell",  # n35 coverage V1: the riot cop's drawn baton swing, =off is the before
+	"--spark-body",  # n35 types2 Y1: =off the typed spark at the contact point (before)
+	"--type-hint",  # n35 types2 Y3: =off no effectiveness pips on the wheel / weapon slot
 ]
 ## Ticks the world keeps running after a wave's last kill before the pick cards open: -1 = as long
 ## as that death needs (LastKillHold), 0 = the old behaviour (cards on the clear tick, world frozen
