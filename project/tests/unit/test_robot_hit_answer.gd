@@ -1,7 +1,21 @@
 extends GutTest
 
+
+## Record an invalid draw request at the view boundary so a missing rig can
+## be tested before there is a renderer or a card to receive its material.
+class DrawProbe:
+	extends RobotHitAnswer
+	var missing: int = 0
+
+	func _dress(card: Sprite2D, h: Fighter, b: Blow, age: int) -> void:
+		if card == null:
+			missing += 1
+			return
+		super._dress(card, h, b, age)
+
+
 var _arena: CombatArena
-var _answer: RobotHitAnswer
+var _answer: DrawProbe
 var _host: ArenaRobotRigs
 var _robot: Fighter
 
@@ -12,7 +26,7 @@ func before_each() -> void:
 	_host.add_child(_host.deaths)
 	_arena = CombatArena.new(CombatTuning.shipped(), Events, RngRegistry.new(5).stream(&"combat"))
 	_host.arena = _arena
-	_answer = RobotHitAnswer.new()
+	_answer = DrawProbe.new()
 	_answer.bind(_host)
 	_host.add_child(_answer)
 	_robot = Fighter.make(Fighter.Kind.GUARD, 8, Vector2.RIGHT * 3.0, 10.0)
@@ -51,6 +65,7 @@ func test_wound_captures_its_receiver_type_tick_and_world_direction() -> void:
 	_arena.hit_dir = Vector2.LEFT * 2.0
 	_arena.wounded.emit(_robot, &"pistol")
 	var blow: RobotHitAnswer.Blow = _answer._blows[_robot]
+	assert_eq(_answer.process_priority, _host.process_priority + 1)
 	assert_eq(blow.tick, 19)
 	assert_eq(blow.read, -1)
 	assert_eq(blow.direction, Vector2.LEFT)
@@ -67,6 +82,7 @@ func test_wound_captures_its_receiver_type_tick_and_world_direction() -> void:
 	_arena.tick = 43
 	_answer._process(0.0)
 	assert_true(_answer._blows.has(_robot))
+	assert_eq(_answer.missing, 0, "a fighter without a card receives no draw request")
 	_arena.tick = 44
 	_answer._process(0.0)
 	assert_true(_answer._blows.is_empty())
@@ -120,8 +136,15 @@ func test_card_uses_the_physical_hold_across_a_followup_and_releases_at_its_end(
 	PlayerShock.stun_on(_arena.areas, _robot, 12, 32)
 	_answer._process(0.0)
 	assert_eq(card.material, _answer._metal)
-	_arena.tick = 22
+	_arena.tick = 31
 	_arena.wounded.emit(_robot, &"pistol")
+	_answer._process(0.0)
+	var has_kick: bool = card.get_instance_shader_parameter(&"kick") != null
+	assert_true(has_kick)
+	if not has_kick:
+		return
+	var kick: Vector2 = card.get_instance_shader_parameter(&"kick")
+	assert_almost_eq(kick, Vector2(0.19, 0.1045), Vector2.ONE * 0.00001)
 	_arena.tick = 34
 	card.sync_tint(false)
 	_answer._process(0.0)
@@ -141,6 +164,11 @@ func test_mark_follows_the_atlas_and_mirrors_the_kick_around_the_mount() -> void
 	b.direction = Vector2.RIGHT
 	b.read = -1
 	_answer._dress(card, _robot, b, 0)
+	for param: StringName in [&"grid", &"mount", &"stamp", &"kick"]:
+		var present: bool = card.get_instance_shader_parameter(param) != null
+		assert_true(present, "the live shader received %s" % param)
+		if not present:
+			return
 	var grid: Vector2 = card.get_instance_shader_parameter(&"grid")
 	assert_eq(grid, Vector2(5, 4))
 	var mount: float = card.get_instance_shader_parameter(&"mount")
