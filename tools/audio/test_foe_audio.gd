@@ -151,15 +151,23 @@ func test_positional_tells_replace_only_the_matching_generic_warning() -> void:
 
 
 func test_last_visible_tell_tick_plays_only_for_living_squad_members() -> void:
+	audio.tell_cues.foe_tells(null)
+	var squad: ArenaSquad = arena.squad_ai
+	arena.squad_ai = null
+	var guard: Fighter = arena.spawn_guard(Vector2.ZERO)
+	guard.swing_left = 1
+	audio.tell_cues.foe_tells(arena)
+	arena.squad_ai = squad
 	var baton: Fighter = member(&"riot_cop")
 	var cannon: Fighter = member(&"war_machine")
 	var fallen: Fighter = member(&"riot_cop")
-	var guard: Fighter = arena.spawn_guard(Vector2.ZERO)
 	baton.swing_left = 1
 	cannon.tell_left = 1
 	fallen.hp = 0.0
 	fallen.swing_left = 1
-	guard.swing_left = 1
 	audio.tell_cues.foe_tells(arena)
 	assert_eq(log_cues.ids, [&"foe_baton_draw", &"foe_cannon_charge"])
 	assert_eq(log_cues.places, [baton.pos, cannon.pos])
+	arena.tick += 1
+	audio.tell_cues.foe_tells(arena)
+	assert_eq(log_cues.ids.size(), 2, "a held tell does not restart its audio")
