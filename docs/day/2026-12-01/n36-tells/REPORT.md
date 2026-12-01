@@ -26,7 +26,7 @@ The still tool reads the actual burst release, Mulroney's scripted shotgun disch
 
 The first recording exposed a gap between bracing and the actual shot. The production trigger can carry a previous burst's inter-round delay through the reload and can pause a fully chambered burst while its owner moves. Both now count toward the warning. A separate three-second glint beside a kerb came from sampling sight before steering. Rechecking the post-steering line removed that false warning.
 
-The media directory is `C:/Users/kazda/kiro/gtai-masters/n36/tells/`. Open **frames.json** for the selected comparison frame, both MP4s, the five-figure stills at both pitches and the complete contact sheets.
+The media directory is `C:/Users/kazda/kiro/gtai-masters/n36/tells/`. **before.mp4** and **after_windup.mp4** are the matched takes. **gauntlet_before_after_32.png** shows both at tick 731. **frames.json** indexes the five-figure stills at both pitches, the complete contact sheets and each measured opening burst.
 
 | Gauntlet seed | Opening bursts | With advance warning | Shortest / median / longest warning |
 |---|---:|---:|---|
@@ -34,14 +34,30 @@ The media directory is `C:/Users/kazda/kiro/gtai-masters/n36/tells/`. Open **fra
 | 2 | 39 | 39 | 13 / 30 / 30 ticks |
 | 3 | 17 | 16 | 0 / 16 / 30 ticks |
 
-The two recorded seed-1 runs have identical player positions at every captured frame. With the tell disabled, seeds 2 and 3 had zero warnings and exactly the same shooters and opening-round ticks as their enabled runs. The seed-3 patrol at tick 442 fired without a preceding warning. Giving every newly available shot a guaranteed minimum would require delaying some shots in the simulation. The measured studio duration is the full warning available on an uninterrupted reload.
+The two recorded seed-1 runs have identical player positions at every captured frame. With the tell disabled, seeds 2 and 3 had zero warnings and exactly the same shooters and opening-round ticks as their enabled runs. On seed 3, a patrol officer waited behind cover with a firing slot and its two-round burst already armed. Its sight flag was still down on tick 441. On tick 442 it reacquired Rivet and the existing trigger immediately released the first round. Giving every newly available shot a guaranteed minimum would require delaying some shots in the simulation. The measured studio duration is the full warning available on an uninterrupted reload.
 
 ## Verification
 
 - The changed-suite run against `int-n36`, including the slow tier, passed 5,263 tests with zero failures and two skips. The audio-driving radio test passed its isolated rerun and was marked flaky. Full lint passed all 20 checks over 2,671 GDScript files.
 - The scenario runner completed all 68 functional checks. The city-chase navigation maximum reached 5,103 µs against the 2,000 µs budget with four other runs active. The machine did not become quiet within five minutes, so the runner left that performance budget unjudged. No gameplay digest required re-pinning.
+- Both still captures exited zero and produced all exposures. Godot reported retained script and rendering resources during shutdown, 1,354 at pitch 55 and 1,378 at pitch 70. The integration-base capture also reported retained resources. The generated JSON matches the committed evidence byte for byte.
+
+The mutation runner sampled 20 faults in each committed file using its corresponding unit test. The studio sample covers the new gun and shotgun exposure timing. The plate sample covers writing, sheet layout and pixel comparison. All four baselines passed. The first cold scratch import for the timing test lacked imported font and scene dependencies. The successful retry seeded a private scratch copy with this worktree's imported assets and then ran the normal import and tests.
+
+| File | Killed / (killed + survived) | Invalid | Timed out |
+|---|---:|---:|---:|
+| RangedTell | 18 / 20 | 0 | 0 |
+| CopAimGlint | 9 / 19 | 1 | 0 |
+| Tell studio | 16 / 20 | 0 | 0 |
+| Tell still plate | 14 / 20 | 0 | 0 |
+
+The timing survivors affected the optional signature firing gate and an equivalent zero-wait reload boundary. The glint survivors changed its drawn outline or centre. The tests caught all sampled placement faults. Some sheet geometry, ink-box and metadata variants survived the headless checks. A separate decode verified all 234 cells across the six delivered contact sheets contain ink.
 ## Register handoff
 
 **NEED director.** Point the tells stage at `evidence/n36/tells/tells.json` in `project/data/tables/enemy_register.json:787` and retire the five `tells` waivers in `tools/enemy/waivers.json` for `patrol_cop`, `swat`, `contractor`, `sergeant_mulroney` and `appliance_warden`. The evidence contains all 13 attack rows across 12 archetypes. Preserve the appended flags from the routes, soften and react lanes when merging the launch, gauntlet and survival flag lists. [Register evidence](../../../../evidence/n36/tells/tells.json)
 
 **Call for the owner.** Should a loaded patrol officer who regains a clear shot always give the player a minimum dodge window, even if it delays that burst? The shipped default keeps the current combat timing. The visual choice is recorded in the [decision log](../../../decisions.md).
+
+At integration, rerun the contractor still with the shapes lane's new shoulder carry. The change here selects the existing attack cells, so the new idle silhouette will determine the final pixel difference.
+
+Lane time was approximately 124 minutes, including captures, the full suite and the serial mutation runs.
