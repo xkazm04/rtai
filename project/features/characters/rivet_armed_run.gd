@@ -6,9 +6,9 @@ extends RefCounted
 ## then snapped back to the grid. Now the grid keeps stepping on the ground walked, and the round
 ## and its flash leave the muzzle drawn in the current grid frame (data/tables/
 ## rivet_grid_muzzle.json, tools/art/rivet_grid_muzzle.py), published as HeldMuzzle by
-## RivetMuzzle. A grid with no measured muzzle (the mini nuke, every blade) keeps the latch; a
-## facing whose gun the drawn back hides has no point and the round leaves the caller's fallback
-## spot. Standing still keeps the fire cell. View only: no sim. `--armed-run=off` = the latch.
+## RivetMuzzle. On a bare stride the separate held gun publishes its own tip. A facing whose gun
+## the drawn back hides uses the caller's fallback. Standing still keeps the fire cell.
+## View only: no sim. `--armed-run=off` = the latch.
 
 const TABLE: String = "res://data/tables/rivet_grid_muzzle.json"
 const SCHEMA: String = "gtai.rivet-grid-muzzle/1"
@@ -20,11 +20,13 @@ static var _points: Dictionary[String, Dictionary] = {}
 static var _loaded: bool = false
 
 
-## True while a shot's latch must NOT swap the moving figure off grid `path` (the switch is on, the
-## latch is a shot, not a strike, and the grid has measured muzzles).
-static func keeps(rig: CutRig, path: String) -> bool:
-	if not enabled or path.is_empty() or RivetWindup.striking(rig):
+## Either the grid has measured muzzles, or the live held gun supplies the muzzle at its grip.
+static func keeps(rig: CutRig, path: String, weapon: StringName) -> bool:
+	if not enabled or RivetWindup.striking(rig):
 		return false
+	if path.get_file() in [RivetWalk.RUN, RivetWalk.STRIP, RivetWalk.STRIP4]:
+		var hold: HeldTable.Hold = HeldTable.shipped().hold_of(weapon)
+		return hold != null and hold.id in [&"sidearm", &"long_gun", &"heavy", &"tube"]
 	return _table().has(path)
 
 

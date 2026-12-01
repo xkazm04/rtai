@@ -14,8 +14,8 @@ How a row is measured (the drawn gun of one facing keeps its shape over the cycl
 - TRACK: every other frame of the row takes the seed's patch (PATCH px each way, RGBA) to its best
   match within SEARCH px (sum of squared differences), so the tip rides the bob and the arm swing.
 A row with no entry in DIRS or SEEDS ("-": the drawn back hides the gun) gets no points: a shot in
-that facing keeps the run and its round leaves the caller's fallback spot. A grid with no rows here
-(the mini nuke) keeps the standing fire cell on a shot (RivetArmedRun.keeps). --check exits 1 when the table on disk
+that facing keeps the run and its round leaves the caller's fallback spot. Bare movement sheets
+use the separate held sprite's muzzle. --check exits 1 when the table on disk
 differs from a fresh measure. --sheet draws every frame with its point (a red cross). Deterministic.
 """
 
@@ -63,6 +63,8 @@ DIRS = {
     "p70/walk/gatling": "R,R,R,R,-,L,L,L",
     "p70/run8/rocket_launcher": "R,R,R,R,-,L,L,L",
     "p70/walk/rocket_launcher": "R,R,R,R,R,L,L,L",
+    "p70/run8/mini_nuke": "R,R,R,R,L,L,L,L",
+    "p70/walk/mini_nuke": "R,R,R,R,-,L,L,L",
     "p70/run8/flamethrower": "R,R,R,R,R,L,L,L",
     "p70/walk/flamethrower": "R,R,R,R,R,L,L,L",
     "p55/run8/pistol": "L,L,R,R,-,L,L,L",
@@ -79,6 +81,8 @@ DIRS = {
 SEEDS = {
     "p70/run8/ray_gun/1": [96, 142],  # the bell held low, pointing down past the boot
     "p55/run8/pistol/1": [36, 106],  # the striding boot reaches further left than the gun
+    "p70/run8/mini_nuke/0": [151, 120],  # the forward cap, below the claw's outer edge
+    "p70/walk/mini_nuke/0": [138, 134],
 }
 
 
@@ -209,10 +213,10 @@ def main(argv):
     if only:
         return 0
     doc = (
-        "n35 armedrun: the drawn muzzle of each frame of Rivet's armed walk/run grids, measured by "
+        "The drawn muzzle of each frame of Rivet's armed walk/run grids, measured by "
         "tools/art/rivet_grid_muzzle.py (grid cell texels from the cell's top-left; frame = row * "
         "cols + col). RivetMuzzle publishes it as HeldMuzzle while a shot keeps the run "
-        "(--armed-run); a frame whose gun the drawn back hides has none, an unlisted grid keeps the fire cell."
+        "(--armed-run). A hidden muzzle has no point. On a bare stride the held gun supplies its own muzzle."
     )
     text = json.dumps(js_order({"doc": doc, "grids": table, "schema": SCHEMA}), indent=2) + "\n"
     if "--check" in argv:

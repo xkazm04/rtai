@@ -3,9 +3,9 @@
 // res://dev/armedrun_n35/armed_run_take.tscn), both arms at the same seed and ticks, Movie Maker
 // 1080p60, then a side-by-side crop around Rivet (the camera follows him) and the census lines.
 //   node tools/armedrun_n35/take.mjs --gun=pistol [--ppm=32] [--frames=1500] [--from=300]
-//     [--crop=720x720] [--aim=out] [--walk] [--tap=12] [--out=<dir>] [--census-only]
+//     [--crop=720x720] [--aim=out] [--walk] [--tap=12] [--boss-pitch] [--out=<dir>] [--census-only]
 // --census-only runs both arms without a movie (window still needed) and prints the census.
-import { mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, renameSync, rmdirSync, unlinkSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -18,6 +18,7 @@ export function parseArgs(argv) {
     gun: get('gun', 'pistol'), ppm: get('ppm', '32'), frames: Number(get('frames', '1500')),
     from: Number(get('from', '300')), crop: get('crop', '720x720'), aim: get('aim', ''),
     walk: argv.includes('--walk'), tap: get('tap', '12'), seed: get('seed', '1'),
+    bossPitch: argv.includes('--boss-pitch'),
     out: resolve(get('out', 'build/armedrun/takes')), censusOnly: argv.includes('--census-only'),
   };
 }
@@ -48,22 +49,31 @@ async function main() {
   process.env.GTAI_ARMED_TAP = o.tap;
   process.env.GTAI_ARMED_AIM = o.aim;
   process.env.GTAI_ARMED_WALK = o.walk ? '1' : '0';
-  const tag = `${o.gun}_${o.ppm}ppm${o.aim ? `_aim-${o.aim}` : ''}${o.walk ? '_walk' : ''}`;
+  process.env.GTAI_ARMED_BOSS_PITCH = o.bossPitch ? '1' : '0';
+  const tag = `${o.gun}_${o.ppm}ppm${o.bossPitch ? '_p55' : ''}${o.aim ? `_aim-${o.aim}` : ''}${o.walk ? '_walk' : ''}`;
+  const capture = o.censusOnly ? '' : mkdtempSync(join(o.out, `.${tag}-`));
   const movies = {};
   for (const arm of ['off', 'on']) {
-    const movie = o.censusOnly ? '' : join(o.out, `${tag}_${arm}.avi`);
+    const movie = o.censusOnly ? '' : join(capture, `${arm}.avi`);
     const r = await runGodot(godotArgs(o, arm, movie), { headless: false, cwd: ROOT, timeoutMs: 20 * 60_000, name: 'armedrun-take' });
-    const census = r.out.split(/\r?\n/).find((l) => l.includes('census: armedrun')) ?? '(no census line)';
+    const census = r.out.split(/\r?\n/).find((l) => l.includes('census: armedrun'));
+    if (r.status !== 0 || SCRIPT_ERROR.test(r.out) || !census) {
+      throw new Error(`take ${arm} failed (status ${r.status})\n${r.out}`);
+    }
     console.log(`${tag} armed-run=${arm}: ${census.trim()}`);
-    if (r.status !== 0 || SCRIPT_ERROR.test(r.out)) throw new Error(`take ${arm} failed (status ${r.status})`);
     movies[arm] = movie;
   }
   if (o.censusOnly) return;
   const mp4 = join(o.out, `${tag}_off_left_on_right.mp4`);
-  execFileSync('ffmpeg', stackArgs(o, movies.off, movies.on, mp4), { stdio: 'inherit' });
-  for (const m of Object.values(movies)) rmSync(m, { force: true });  // raw .avi never stays
+  const encoded = join(capture, 'pair.mp4');
+  execFileSync('ffmpeg', stackArgs(o, movies.off, movies.on, encoded), { stdio: 'inherit' });
+  const count = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0',
+    '-show_entries', 'stream=nb_frames', '-of', 'csv=p=0', encoded], { encoding: 'utf8' });
+  if (Number(count.trim()) !== o.frames - o.from) throw new Error(`short take: ${count.trim()} frames in ${capture}`);
+  renameSync(encoded, mp4);
+  for (const raw of Object.values(movies)) unlinkSync(raw);
+  rmdirSync(capture);
   console.log(`take: ${mp4}`);
-  readFileSync(mp4);
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) await main();

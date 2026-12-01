@@ -41,11 +41,47 @@ func test_a_shot_keeps_the_run_grid() -> void:
 	assert_eq(rifle, P70 + "rivet_run8_eq_plasma_rifle.png", "a two-handed gun too")
 
 
-func test_a_grid_without_drawn_muzzles_keeps_the_latch() -> void:
+func test_every_arsenal_gun_keeps_its_normal_walk_and_run_at_both_pitches() -> void:
 	RivetArmedRun.enabled = true
-	assert_eq(RivetWalk.path_of(_runner(&"mini_nuke", true), "p70", &"mini_nuke"), "")
-	assert_false(RivetArmedRun.keeps(_runner(&"pistol", true), ""), "no grid")
-	assert_false(RivetArmedRun.keeps(_runner(&"pistol", true), P70 + "rivet_run8.png"), "bare")
+	var rig: CutRig = _runner(&"pistol", false)
+	for id: StringName in ArsenalTable.shipped().weapon_grip:
+		rig.set_meta(RivetFrames.WEAPON, id)
+		var gun: bool = (
+			id not in [&"molotov", &"chainsaw", &"katana", &"electro_baton", &"plasma_sword"]
+		)
+		for art: String in ["p70", "p55"]:
+			for speed: float in [2.4, 4.0]:
+				rig.speed_now = speed * CharacterRigs.PX_PER_M
+				rig.set_meta(RivetFrames.FIRE, false)
+				var path: String = RivetWalk.motion_path(rig, art, id)
+				assert_ne(path, "", "%s %s moving at %s" % [art, id, speed])
+				rig.set_meta(RivetFrames.FIRE, true)
+				assert_eq(RivetWalk.motion_path(rig, art, id), path if gun else "", path)
+
+
+func test_mini_nuke_muzzles_follow_the_drawn_tube() -> void:
+	RivetArmedRun.enabled = true
+	var run: String = P70 + "rivet_run8_eq_mini_nuke.png"
+	var walk: String = P70 + "rivet_walk_eq_mini_nuke.png"
+	assert_eq(RivetArmedRun.point(run, 0), Vector2(151, 120), "toward-camera cap")
+	assert_eq(RivetArmedRun.point(run, 16), Vector2(158, 128), "right profile")
+	assert_eq(RivetArmedRun.point(run, 48), Vector2(40, 132), "left profile")
+	assert_eq(RivetArmedRun.point(walk, 16), RivetArmedRun.NONE, "back hides the tube")
+
+
+func test_a_borrowed_stride_uses_the_held_sprite_for_its_muzzle() -> void:
+	RivetArmedRun.enabled = true
+	var rig: CutRig = _runner(&"hand_cannon", true)
+	var path: String = RivetWalk.motion_path(rig, "p55", &"hand_cannon")
+	assert_eq(path, RivetStrips.DIR + "p55/" + RivetWalk.RUN)
+	var card: Sprite2D = autofree(Sprite2D.new())
+	card.vframes = RivetWalk.ROWS
+	card.set_meta(RivetFrames.ON, path)
+	rig.head_card = card
+	assert_false(RivetStrips.hides_held(rig), "held sprite stays visible on the run")
+	assert_eq(RivetArmedRun.point(path, 0), RivetArmedRun.NONE, "no baked gun on these legs")
+	RivetArmedRun.enabled = false
+	assert_eq(RivetWalk.motion_path(rig, "p55", &"hand_cannon"), "", "before")
 
 
 func test_standing_still_keeps_the_fire_cell() -> void:
