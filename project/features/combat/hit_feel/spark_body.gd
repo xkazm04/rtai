@@ -43,8 +43,12 @@ static func anchor(foot: Vector2, height_m: float, toward: Vector2) -> Vector3:
 
 
 ## A card's drawn figure height in metres: its cell from the foot row up, through its scale.
+## A tall cell's extra head room (the gunner's barrel) is not figure.
 static func height_of(card: Sprite2D) -> float:
-	var up: Vector2 = card.transform.basis_xform(Vector2(0.0, card.offset.y))
+	var room: float = 0.0
+	if card.texture != null and CastCardKinds.tall(card.texture.resource_path):
+		room = CastCardKinds.TALL_PX - CastCardKinds.CELL_PX
+	var up: Vector2 = card.transform.basis_xform(Vector2(0.0, card.offset.y + room))
 	return up.length() / SimConst.PX_PER_M * FIGURE_OF_CELL
 
 

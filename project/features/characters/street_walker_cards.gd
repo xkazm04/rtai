@@ -139,7 +139,7 @@ static func _build(rig: CutRig, card: Sprite2D, path: String) -> void:
 		card.texture.get_height() / float(card.vframes)
 	)
 	var seated: bool = card.has_meta(StreetCopWalk.CONTACT) or CastCardKinds.padded(path)
-	var foot_y: float = StreetCopWalk.FOOT_Y if seated else FOOT_Y
+	var foot_y: float = CastCardKinds.foot_y(path, StreetCopWalk.FOOT_Y) if seated else FOOT_Y
 	card.offset = Vector2(-cell.x * 0.5, -cell.y * (0.5 if fall else foot_y))
 	card.set_meta(ON, path)
 	card.remove_meta(StreetWalkerFall.OCT)
