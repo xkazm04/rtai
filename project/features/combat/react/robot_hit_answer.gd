@@ -20,7 +20,7 @@ var _metal: ShaderMaterial = ShaderMaterial.new()
 
 
 static func enabled() -> bool:
-	return LaunchArgs.value("--hit-answer") == "on"
+	return LaunchArgs.value("--hit-answer") != "off"
 
 
 func bind(host: ArenaRobotRigs) -> void:

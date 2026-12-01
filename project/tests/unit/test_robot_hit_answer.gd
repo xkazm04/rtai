@@ -130,3 +130,36 @@ func test_card_uses_the_physical_hold_across_a_followup_and_releases_at_its_end(
 	card.sync_tint(false)
 	_answer._process(0.0)
 	assert_null(card.material)
+
+
+func test_mark_follows_the_atlas_and_mirrors_the_kick_around_the_mount() -> void:
+	var card: Sprite2D = autofree(Sprite2D.new())
+	card.texture = GradientTexture2D.new()
+	card.hframes = 5
+	card.vframes = 4
+	var b: RobotHitAnswer.Blow = RobotHitAnswer.Blow.new()
+	b.direction = Vector2.RIGHT
+	b.read = -1
+	_answer._dress(card, _robot, b, 0)
+	assert_eq(card.get_instance_shader_parameter(&"grid"), Vector2(5, 4))
+	assert_almost_eq(card.get_instance_shader_parameter(&"mount"), 0.72, 0.00001)
+	assert_eq(card.get_instance_shader_parameter(&"stamp"), 1.0)
+	var kick: Vector2 = card.get_instance_shader_parameter(&"kick")
+	assert_almost_eq(kick, Vector2(0.13, 0.0715), Vector2.ONE * 0.00001)
+	_robot.archetype = &"war_machine"
+	card.flip_h = true
+	_answer._dress(card, _robot, b, 4)
+	kick = card.get_instance_shader_parameter(&"kick")
+	assert_almost_eq(kick, Vector2(0.0455, -0.025025), Vector2.ONE * 0.00001)
+	assert_almost_eq(card.get_instance_shader_parameter(&"mount"), 0.90, 0.00001)
+	_answer._dress(card, _robot, b, 8)
+	assert_eq(card.get_instance_shader_parameter(&"stamp"), 0.0)
+
+
+func test_shipping_default_and_explicit_on_off() -> void:
+	LaunchArgs.parse([])
+	assert_true(RobotHitAnswer.enabled())
+	LaunchArgs.parse(["--hit-answer=off"])
+	assert_false(RobotHitAnswer.enabled())
+	LaunchArgs.parse(["--hit-answer=on"])
+	assert_true(RobotHitAnswer.enabled())
