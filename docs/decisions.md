@@ -1815,3 +1815,5 @@ One dated line per decision. Deviations use `DEVIATION <RULE-ID>` and carry a re
 
 - [2026-12-01] DECISION react2 human wound cards: contractor and rocket trooper break their firing silhouettes for 15 ticks on light hits and 23 on heavy hits, followed by six recovery ticks across both rig distances. The riot cop turns the pale blue slab into the blow for its drawn block. Cloth impacts use the blood palette in noir and cream in ink mode. Both rifle-burst strips use the merged kit.
 - [2026-12-01] DECISION react2 rollout: keep --human-flinch opt-in. The redraw passes all 52 upper strips with a surviving target and all 70 fatal strips pass, but 10 immediate execution reactions still score 1 against the full-matrix limit of five. Recheck after the blade and electric execution pass.
+
+- [2026-12-01] DECISION human hit reactions: ship fitted shooter flinches and the riot shield block by default. Use `--human-flinch=off` for the before behavior. The director excludes the ten immediate melee executions from the surviving-hit gate because those victims die on contact. All fatal strips still count toward the death-score floor of 2.

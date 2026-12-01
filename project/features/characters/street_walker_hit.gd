@@ -109,7 +109,7 @@ static func grid_of(rig: CutRig, row: String) -> String:
 		and r.t < HumanCardFlinch.BRACE_TICKS * SimClock.TICK_DT
 		and HumanCardFlinch.enabled()
 	):
-		return HumanCardFlinch.BRACE
+		return HumanCardFlinch.brace_path(ViewMode.shared().art)
 	if r.kind == &"burn" and BURN_ON and BURN_GRIDS.has(row):
 		return flail_frame(BURN_GRIDS[row], r.t)
 	if StreetPedShock.active(r, row):

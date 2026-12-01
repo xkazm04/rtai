@@ -73,7 +73,7 @@ func test_visible_card_braces_and_returns_to_its_armed_walk() -> void:
 	_arena.tick += 17
 	_cards._process(0.0)
 	var card: Sprite2D = _cards.card_for(_cop.id)
-	assert_eq(card.texture.resource_path, StreetWalkerCards.DIR + HumanCardFlinch.BRACE)
+	assert_eq(card.texture.resource_path, StreetWalkerCards.DIR + HumanCardFlinch.brace_path("p70"))
 	assert_eq(card.vframes, 1)
 	_arena.tick += 1
 	_cards._process(0.0)
@@ -141,7 +141,9 @@ func test_shield_carries_the_drawn_boots_along_the_shot_then_releases() -> void:
 		assert_almost_eq(r.last_carry.cross(dir), 0.0, 0.001)
 		if tick == 5:
 			var card: Sprite2D = rig.head_card
-			assert_eq(StreetWalkerHit.grid_of(rig, "cop/head_helmet"), HumanCardFlinch.BRACE)
+			assert_eq(
+				StreetWalkerHit.grid_of(rig, "cop/head_helmet"), HumanCardFlinch.brace_path("p70")
+			)
 			if card.has_meta(StreetCopWalk.CONTACT):
 				var soles: StreetCopWalk.RigContact = card.get_meta(StreetCopWalk.CONTACT)
 				soles.pin()

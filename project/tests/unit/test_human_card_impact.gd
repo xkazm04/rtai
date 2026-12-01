@@ -61,7 +61,7 @@ func test_fire_and_nonhuman_cards_do_not_receive_entry_marks() -> void:
 
 
 func test_only_the_enabled_shooters_take_a_hold_and_recovery() -> void:
-	LaunchArgs.parse(["--human-flinch=on"])
+	LaunchArgs.parse([])
 	assert_true(HumanCardFlinch.admits(&"contractor", &"assault-rifle"))
 	assert_false(HumanCardFlinch.admits(&"rocket_trooper", &"burn"))
 	assert_false(HumanCardFlinch.admits(&"patrol_cop", &"gatling"))
@@ -69,7 +69,10 @@ func test_only_the_enabled_shooters_take_a_hold_and_recovery() -> void:
 	f.start(&"contractor", 15, Vector2.UP, false)
 	assert_eq(f.direction, Vector2.UP)
 	assert_eq(f.frame(14, "recover"), "")
-	assert_eq(f.frame(29, "recover"), StreetWalkerCards.DIR + "p70/contractor_flinch_hit.png")
+	assert_eq(
+		f.frame(29, StreetWalkerCards.DIR + "p70/contractor_cast_hit.png"),
+		StreetWalkerCards.DIR + "p70/contractor_flinch_hit.png"
+	)
 	assert_eq(f.frame(30, "recover"), "recover")
 	assert_eq(f.frame(35, "recover"), "recover")
 	assert_eq(f.frame(36, "recover"), "")
