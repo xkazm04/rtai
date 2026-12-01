@@ -1,0 +1,99 @@
+{
+  "baseline_ms": 182224,
+  "counts": {
+    "invalid": 0,
+    "killed": 7,
+    "survived": 0,
+    "timeout": 0
+  },
+  "file": "dev/cast/cast_prologue_tracks.gd",
+  "first_import_ms": null,
+  "head": "a6982a860c78ae6f23ca286b15e6d4bbb20f68f9",
+  "max": 20,
+  "mutants": [
+    {
+      "after": "pass",
+      "before": "LaunchArgs.parse([\"--seed=\" + seed_text, \"--bot=\" + args.text(\"--bot\")])",
+      "col": 3,
+      "id": 11,
+      "line": 40,
+      "ms": 43360,
+      "op": "delete",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "",
+      "before": "not ",
+      "col": 6,
+      "id": 12,
+      "line": 41,
+      "ms": 47918,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "true",
+      "before": "false",
+      "col": 9,
+      "id": 13,
+      "line": 42,
+      "ms": 40243,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "1",
+      "before": "0",
+      "col": 9,
+      "id": 14,
+      "line": 43,
+      "ms": 30997,
+      "op": "literal",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "0",
+      "before": "1",
+      "col": 22,
+      "id": 15,
+      "line": 43,
+      "ms": 49042,
+      "op": "literal",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "not (ok and result.ended)",
+      "before": "ok and result.ended",
+      "col": 9,
+      "id": 44,
+      "line": 81,
+      "ms": 36315,
+      "op": "return",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "or",
+      "before": "and",
+      "col": 12,
+      "id": 45,
+      "line": 81,
+      "ms": 42296,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    }
+  ],
+  "mutants_total": 7,
+  "schema": "gtai.mutate/1",
+  "score": 1,
+  "tests": [
+    "test_cast_prologue_tracks"
+  ],
+  "total_ms": 481560
+}
