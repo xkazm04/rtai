@@ -26,15 +26,34 @@ func after_each() -> void:
 	ViewMode._shared = _view
 
 
-func _cut(dir: Vector2) -> KillBlowback:
+func _cut(dir: Vector2, row: SignatureKill = null) -> KillBlowback:
 	var rig: CutRig = _pool.acquire(BodyPlan.Kind.COP, RigVariant.crowd(5), Vector2.ZERO, 0.0)
 	rig.drive(SimClock.TICK_DT)
-	var row: SignatureKill = _clock.table.for_weapon(&"hand_cannon")
+	if row == null:
+		row = _clock.table.for_weapon(&"hand_cannon")
 	var parts: Array[Node2D] = _styles.parts(rig, 0, row, Vector2.ZERO, dir)
 	for part: Node2D in parts:
 		if part != null:
 			add_child_autoqfree(part)
 	return parts[SignatureKill.BODY] as KillBlowback
+
+
+func test_rifle_rocks_back_steps_and_lands_facing_the_shooter() -> void:
+	_clock.table.human_ranged = true
+	var rifle: SignatureKill = _clock.table.for_human(&"assault-rifle", &"patrol_cop")
+	var thrown: KillBlowback = _cut(Vector2.RIGHT, rifle)
+	var cells: Sprite2D = thrown.cells
+	assert_true(KillDeathCells.owns(cells))
+	assert_true(cells.flip_h)
+	assert_eq(cells.frame_coords.x, 2)
+	var frames: Array[int] = [0, 0, 1, 1, 2, 2, 3, 3]
+	var ages: Array[int] = [0, 3, 4, 9, 10, 18, 19, 90]
+	for i: int in ages.size():
+		_clock.tick = 47 + ages[i]
+		thrown._process(0.0)
+		assert_true(cells.visible)
+		assert_eq(cells.frame_coords.y, frames[i])
+		assert_eq(thrown.is_processing(), ages[i] < 19)
 
 
 func test_hand_cannon_plays_the_victims_fall_and_keeps_the_lying_cell() -> void:

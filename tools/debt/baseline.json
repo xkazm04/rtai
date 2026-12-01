@@ -314,7 +314,9 @@
         "2026-11-30: --kerf-ring and --ppm for n34 chores (dev_loc 52510 -> 52518)",
         "2026-11-30: dev_loc: pick_cards_still dev proof for n34 chores C2 (dev_loc 52518 -> 52557)",
         "2026-11-30: --gun-cadence for n35 cadence (dev_loc 52557 -> 52560)",
-        "2026-11-30: --gun-cadence for n35 cadence (dev_loc 52560 -> 52562)"
+        "2026-11-30: --gun-cadence for n35 cadence (dev_loc 52560 -> 52562)",
+        "2026-11-30: --human-ranged for n35 humans (dev_loc 52557 -> 52558)",
+        "2026-12-01: n35 merge: cadence + humans both add gauntlet flag lines (dev_loc 52560 -> 52561)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -332,7 +334,7 @@
         "project/dev/foes_n33": 1370,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2709,
+        "project/dev/gauntlet": 2710,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -368,7 +370,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 52560
+      "total": 52561
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -721,7 +723,9 @@
         "2026-11-30: --kerf-ring and --ppm for n34 chores (files_past_soft_cap 84 -> 84)",
         "2026-11-30: --gun-cadence for n35 cadence (files_past_soft_cap 84 -> 84)",
         "2026-11-30: --gun-cadence for n35 cadence (files_past_soft_cap 84 -> 85)",
-        "2026-11-30: --gun-cadence for n35 cadence (files_past_soft_cap 85 -> 85)"
+        "2026-11-30: --gun-cadence for n35 cadence (files_past_soft_cap 85 -> 85)",
+        "2026-11-30: --human-ranged for n35 humans (files_past_soft_cap 84 -> 85)",
+        "2026-12-01: n35 merge: cadence + humans both add gauntlet flag lines (files_past_soft_cap 85 -> 85)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 268,
@@ -730,7 +734,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 252,
+        "project/boot/launch_args.gd": 253,
         "project/boot/prologue/prologue_command_view.gd": 255,
         "project/boot/prologue/prologue_game.gd": 203,
         "project/boot/quest1_game.gd": 273,
@@ -745,7 +749,7 @@
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_stills.gd": 288,
-        "project/dev/gauntlet/gauntlet.gd": 242,
+        "project/dev/gauntlet/gauntlet.gd": 243,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
