@@ -99,7 +99,7 @@ func _exit_tree() -> void:
 ## TEL-03: the hitch recorder runs whenever a World is in the tree (every build).
 func _enter_tree() -> void:
 	_hitches = HitchRecorder.new()
-	_hitches.start(get_viewport().get_viewport_rid(), _current_tick)
+	_hitches.start(get_viewport().get_viewport_rid(), _current_tick, self)
 
 
 ## The single raw-delta choke point (SIM-01): consumers read ctx.clock, never `delta`.
