@@ -55,3 +55,24 @@ Two representative inputs explain the remaining survivors. The figure bounds com
 The capture tools exited successfully. Their before and after logs both contain Godot shutdown warnings about live objects and resources. The film frames, tick tracks and matrix strips were written before shutdown.
 
 The two dated riotkit entries in `docs/decisions.md` cover shield size and the warden’s art donors. No simulation constants, replay digests, flags, enemy register entries or waivers changed. Owner calls: none. The p55 rifle-burst redraw above is the remaining director assignment.
+
+## Call 2
+
+The p55 rifle-burst death closes the last curved-shield finding from Call 1. The p70 riot cop also keeps his navy when he turns off the side walk. Work began from the requested fast-forward to `84295b1e3`, including glide’s registered walks.
+
+**Rifle burst.** Commit `7f1e1adb7` replaces the curved shield in all 20 cells of `project/features/characters/art/view/p55/cop_riot_rifle_burst.png`. Two generated plates cover the 15 held shields and five loose shields. I fitted them to the original cells, tone-matched them and composited the shield faces and rims. Minimum body overlap was 0.956 on recoil and 0.962 on the fallen row. All 20 cells retain their 376 × 420 dimensions and their bottom four sole rows match the original pixel-for-pixel. The baton, recoil and fall poses retain their placement. Two of four image slots used. [Originals, fit masks, plates and shipped-sheet preview](C:/Users/kazda/kiro/gtai-masters/n35/riotkit/call2)
+
+**Walk colour.** Commit `544a6492b` runs `tools/art/kit_tone.py` on columns 1 and 3 of `project/features/characters/art/view/p70/cop_riot_planted8_armed_walk.png`, using each column’s pre-glide art as its navy reference. Exactly 72,640 RGB pixels changed, all inside the uniform mask. Every alpha value across the 40 cells and every pixel in the three other columns matched the merged sheet. The down-diagonal uniform’s mean hue moved from 204.9° to 215.5°, the up-diagonal from 202.9° to 215.0°. The other walks were checked and retained.
+
+Teal share below is the percentage of opaque saturated mid-tones with hue between 150° and 200°. I used Pillow HSV, alpha > 128, saturation > 0.20 and 0.08 < value < 0.60, with the same denominator on every sheet. This mask measures the pre-glide and merged p70 riot planted walk at 9.67% and 17.31%. The brief quotes 7.1% and 12% without exact saturation and value thresholds. The two diagonal columns individually fell from 26.62% to 0.03% and from 34.15% to 0.29%. [Per-sheet and per-column measurements](C:/Users/kazda/kiro/gtai-masters/n35/riotkit/call2/tone_results.json)
+
+| Walk sheet | p55 merged → shipped | p70 merged → shipped |
+| --- | ---: | ---: |
+| Riot, planted eight-frame | 1.65% → 1.65% | **17.31% → 6.15%** |
+| SWAT, planted eight-frame | 4.31% → 4.31% | 4.88% → 4.88% |
+| Riot, four-frame armed | 0.04% → 0.04% | 0.05% → 0.05% |
+| SWAT, four-frame armed | 0.44% → 0.44% | 0.20% → 0.20% |
+
+**Proof.** The 64 px/m studio still uses a spawned near rig at p70. It shows the idle head card on the rig, the guarded idle, the side walk and both diagonal walks. All three moving views use contact row 3. In the 32 px/m seed-9 gauntlet, the blue shield now stays visible edge-on during the rifle recoil and lies flat beside the navy sleeve. The colour correction is easier to see on the shoulder in the 64 px/m still. The capture uses combo view for approach, switches to p55 at tick 130, and fires the equipped rifle at a low-health target at tick 185. The four death drawings appear at ticks 189, 192, 198 and 207. Both 1080p60 takes contain 960 frames and their complete actor tracks match byte-for-byte. The raw AVIs were removed after encode verification. [64 px/m walk and idle still](C:/Users/kazda/kiro/gtai-masters/n35/riotkit/riot_walk_idle_64.png) · [Matched combat frames](C:/Users/kazda/kiro/gtai-masters/n35/riotkit/riot_burst_frames_32.png) · [Before and after film](C:/Users/kazda/kiro/gtai-masters/n35/riotkit/riot_burst_pair_32.mp4)
+
+**Verification.** All 158 changed GUT tests, all 68 headless scenarios and all 20 lint checks passed. The citation check resolved 12/12 paths, and all four Call 2 provenance hashes matched. Runtime and test code, gameplay flags and replay digests remain as merged; this call has no new logic to mutate. The capture logs contained the same Godot resource-leak messages at shutdown seen in Call 1. Finished 05:55 CET, about 19 minutes. No open director or owner calls.
