@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { ROOT } from '../lib/repo.mjs';
-import { inputs, register } from './fixture.mjs';
+import { inputs, register } from './view_fixture.test.mjs';
 import { evaluate } from './merge.mjs';
 import { renderPage } from './page.mjs';
 import { lintCheck, missingEvidence, sync } from './register.mjs';

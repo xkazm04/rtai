@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { inputs, register } from './fixture.mjs';
+import { inputs, register } from './view_fixture.test.mjs';
 import { cell, evaluate, ratchet, signatureIssues, STAGE_IDS } from './merge.mjs';
 
 const got = (state, detail = 'd') => ({ state, detail, evidence: 'e' });

@@ -2,7 +2,11 @@
 // {state: 'pass'|'fail', detail, evidence} or null when it cannot judge (a hand stage, or evidence
 // not loaded). TABLE stages read code and data only (lint runs them); EVIDENCE stages read judged
 // evidence (register.mjs runs them); HAND stages are recorded by a person.
-import { ART, ENEMIES, KILLS, STAGE_AUDIO } from './sources.mjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { spawnSets } from './spawn.mjs';
+import { ROOT } from '../lib/repo.mjs';
+import { ENEMIES, KILLS, PITCHES, STAGE_AUDIO } from './sources.mjs';
 
 /** A score of this much or more reads (react matrix 0-3: 2 = reads at play speed). */
 export const READ_MIN = 2;
@@ -34,32 +38,135 @@ function behaviour(kind, _reg, inp) {
   return sig ? pass(`signature ${sig.kind}`, ENEMIES) : fail('no movement signature (enemies.json `signature`)', ENEMIES);
 }
 
-/** The sheet roles a kind needs, as [role, pitches, test(file name)]. */
-export function sheetRoles(art, mobile) {
-  const own = (n) => n.startsWith(`${art}_`);
-  const roles = [
-    ['attack', ['p70', 'p55'], (n) => n === `${art}_attack.png`],
-    ['hit', ['p70'], (n) => own(n) && n.endsWith('hit.png')],
-    ['fall', ['p70', 'p55'], (n) => own(n) && n.endsWith('fall.png')],
-  ];
-  if (!mobile) return roles;
-  return [
-    ['walk', ['p70', 'p55'], (n) => [`${art}_planted8_armed_walk.png`, `${art}_armed_walk.png`, `${art}_walk.png`].includes(n)],
-    ['run', ['p70', 'p55'], (n) => own(n) && n.endsWith('run.png')],
-    ...roles,
-  ];
+// Literal selections shared by the Godot sheet pickers. Resolve WALK/PLANTED aliases from
+// the anchor scripts so switching a shipped four/eight selector also changes the checked file.
+const CHARACTERS = 'project/features/characters';
+const CARD_TABLE = 'project/data/tables/cast_cards.json';
+const COP_HEAD = { patrol_cop: 'cop/head_cap', riot_cop: 'cop/head_helmet', swat: 'cop/head_swat' };
+const ROBOT_VIEWS = ['robot_thug', 'robot_gunner', 'shield_robot', 'war_machine', 'sentry_turret'];
+const selectors = new WeakMap();
+
+function viewSelectors(inp) {
+  if (selectors.has(inp)) return selectors.get(inp);
+  const scripts = new Map();
+  function source(script) {
+    if (!scripts.has(script)) scripts.set(script, readFileSync(join(inp.root ?? ROOT, CHARACTERS, `${script}.gd`), 'utf8'));
+    return scripts.get(script);
+  }
+  function constants(script) {
+    const values = {};
+    for (const [, key, value] of source(script).matchAll(/^const (\w+): (?:String|bool|float) = ("[^"]*"|true|false|[0-9.]+|[A-Z_]+)[ \t]*(?:#.*)?\r?$/gm)) {
+      values[key] = /^[A-Z_]+$/.test(value) ? values[value] : JSON.parse(value);
+    }
+    return values;
+  }
+  // The rig tables are literal string maps. WALKS also references a named facing map per pitch.
+  function dictionary(script, key) {
+    const declaration = new RegExp(`^const ${key}: Dictionary[^=\\n]*= (\\{[^\\n]*\\}|\\{[\\s\\S]*?^\\})[ \\t]*\\r?$`, 'm');
+    const literal = source(script).match(declaration)?.[1];
+    if (!literal) return {};
+    const expanded = literal.replace(/(:\s*)([A-Z][A-Z_0-9]*)\b/g,
+      (_, colon, name) => colon + JSON.stringify(dictionary(script, name)));
+    return JSON.parse(expanded.replace(/,\s*([}\]])/g, '$1'));
+  }
+  const enabled = (script, flag) => constants(script)[flag] === true;
+  const anchors = Object.fromEntries(['contractor', 'gunner', 'thug', 'warden', 'lancer', 'war', 'door', 'riot', 'swat']
+    .map((id) => [id, constants(`cast_${id}_anchors`)]));
+  anchors.mulroney = constants('street_mulroney_anchors');
+  const fall = 'street_walker_fall';
+  const view = {
+    anchors, patrol: constants('street_cop_walk'), swatRunSpeed: constants('cast_card_kinds').RUN_MPS,
+    fallback: constants(fall).FALLBACK,
+    armed: enabled('street_cop_walk', 'ENABLED') ? dictionary('street_cop_walk', 'WALKS') : {},
+    hit: enabled('street_walker_hit', 'DRAWN') && enabled('street_walker_hit', 'ON') ? dictionary('street_walker_hit', 'GRIDS') : {},
+    fall: enabled(fall, 'DRAWN') ? dictionary(fall, enabled(fall, 'LONG') ? 'LONG_FALLS' : 'FALLS') : {},
+    between: enabled('street_fall_between', 'ON') ? dictionary('street_fall_between', 'GRIDS') : {},
+  };
+  selectors.set(inp, view);
+  return view;
 }
 
-function sheets(kind, reg, inp) {
-  if (!reg.art) return fail('no `art` sheet prefix in the register row', ART);
-  const mobile = (enemyRow(kind, inp)?.speed_mps ?? 0) > 0;
-  const missing = [];
-  for (const [role, pitches, test] of sheetRoles(reg.art, mobile)) {
-    const absent = pitches.filter((p) => ![...inp.art[p]].some(test));
-    if (absent.length) missing.push(`${role} ${absent.join('/')}`);
+// CastCards._sheets substitutes on the configured input filename, including on each pitch
+// independently. The door and war machine apply one further substitution on their own views.
+function cardWalk(kind, configured, a) {
+  for (const id of ['warden', 'lancer', 'gunner', 'thug', 'contractor', 'mulroney']) {
+    const entry = a[id];
+    if (configured && (configured === entry.FOUR || (id === 'thug' && configured === entry.EIGHT))) {
+      return { walk: entry.WALK, run: entry.RUN_EIGHT };
+    }
   }
-  const roles = sheetRoles(reg.art, mobile).map((r) => r[0]).join(', ');
-  return missing.length ? fail(`missing ${missing.join(', ')}`, `${ART}/{p70,p55}/${reg.art}_*`) : pass(roles, `${ART}/{p70,p55}/${reg.art}_*`);
+  const own = { war_machine: a.war, shield_robot: a.door }[kind];
+  return { walk: own && configured === own.FOUR ? own.WALK : configured };
+}
+
+function rigSheets(kind, pitch, view, mobile, needsRun) {
+  const head = COP_HEAD[kind];
+  const anchor = { patrol_cop: view.patrol, riot_cop: view.anchors.riot, swat: view.anchors.swat }[kind];
+  const patrol = kind === 'patrol_cop';
+  const armed = view.armed[pitch]?.[head];
+  const walk = armed === (patrol ? anchor.ORIGINAL : anchor.FOUR) ? (patrol ? anchor.PLANTED : anchor.WALK) : armed;
+  const fallPitch = view.fall[pitch]?.[head] ? pitch : view.fallback;
+  const fall = `${fallPitch}/${view.fall[fallPitch]?.[head] ?? ''}`;
+  // ArenaWaveCards._configure keeps the original riot/SWAT four outside the rig pool.
+  const walks = new Set(patrol ? [walk] : [walk, armed]);
+  const roles = mobile ? { walk: [...walks].map((file) => file && `${pitch}/${file}`) } : {};
+  // The patrol retreats in the prologue and SWAT bounds between firing positions.
+  if (needsRun) {
+    const run = walk === anchor.EIGHT && (patrol ? anchor.RUN : anchor.RUN_EIGHT);
+    roles.run = run && `${pitch}/${run}`;
+  }
+  return { ...roles, hit: view.hit[head], fall: view.between[fall] ?? fall };
+}
+
+// SquadMind assigns the walker, turret, shield and rocket controllers before ArenaSquad
+// can reach FoeGaitDrive. Prologue formation members use their own movement instead.
+function needsRun(actor, inp, view) {
+  const sets = spawnSets(inp.register.spawners, inp.table, inp.enemies).filter((s) => s.kinds.includes(actor.id));
+  const prologue = inp.table('prologue_stage');
+  if (sets.some((s) => s.id === 'prologue')) {
+    if (actor.id === 'patrol_cop' && prologue?.arrival?.retreat_mps > view.patrol.RUN_MPS) return true;
+    if (actor.id === 'swat' && prologue?.command?.rifle_bound_mps > view.swatRunSpeed) return true;
+  }
+  const squad = sets.some((s) => s.rule === 'roster' || ['arena_pit', 'arena_pit_full'].includes(s.id));
+  return squad && inp.table('enemies')?.squad?.gait !== 'legacy' && !inp.enemyWeapons?.[actor.weapon]?.melee
+    && !['war_machine', 'shield_robot'].includes(actor.id) && !['turret_gun', 'rocket'].includes(actor.weapon);
+}
+
+function sheets(kind, _reg, inp) {
+  const actor = enemyRow(kind, inp);
+  const card = inp.table('cast_cards')?.archetypes?.[kind];
+  const rig = !card?.enabled && Object.hasOwn(COP_HEAD, kind);
+  if (!actor || (!rig && (!card?.enabled || (actor.body === 'robot' && !ROBOT_VIEWS.includes(kind))))) {
+    return fail('no equipped sheet view', CARD_TABLE);
+  }
+  const view = viewSelectors(inp);
+  const mobile = actor.speed_mps > 0;
+  const travel = mobile && needsRun(actor, inp, view);
+  const missing = [];
+  const checked = new Set();
+  for (const pitch of PITCHES) {
+    let roles;
+    if (rig) {
+      roles = rigSheets(kind, pitch, view, mobile, travel);
+    } else {
+      const row = card[pitch] ?? {};
+      const { walk, run } = cardWalk(kind, row.armed_walk, view.anchors);
+      const names = { ...(mobile && { walk }), ...(travel && { run }), attack: row.attack,
+        ...(kind === 'war_machine' && { stomp: row.stomp }), hit: row.hit, fall: row.fall };
+      roles = Object.fromEntries(Object.entries(names).map(([role, file]) => [role, file && `${pitch}/${file}`]));
+    }
+    for (const [role, selection] of Object.entries(roles)) {
+      checked.add(role);
+      for (const path of Array.isArray(selection) ? selection : [selection]) {
+        const [art, file] = (path || '').split('/');
+        if (!file || !inp.art[art]?.has(file) || path !== `${art}/${file}`) {
+          missing.push(`${role} ${pitch} (${path || 'unselected'})`);
+        }
+      }
+    }
+  }
+  const evidence = rig ? `${CHARACTERS}/street_cop_walk.gd` : CARD_TABLE;
+  return missing.length ? fail(`missing ${missing.join(', ')}`, evidence) : pass([...checked].join(', '), evidence);
 }
 
 function fatality(kind, _reg, inp) {

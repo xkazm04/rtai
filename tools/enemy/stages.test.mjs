@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { inputs, register } from './fixture.mjs';
-import { compute, judgesNaming, routeTypes, sheetRoles, TELL_MIN_PX } from './stages.mjs';
-import { hostileCueWeapons } from './sources.mjs';
+import { compute, judgesNaming, routeTypes, TELL_MIN_PX } from './stages.mjs';
+import { ROOT } from '../lib/repo.mjs';
+import { hostileCueWeapons, loadTables } from './sources.mjs';
 
 const reg = (id) => register().kinds.find((k) => k.id === id);
 const run = (stage, kind, inp = inputs(), ev = null) => compute(stage, kind, reg(kind), inp, ev);
@@ -22,20 +25,112 @@ test('behaviour: the row needs a movement signature', () => {
   assert.equal(run('behaviour', 'cop', inp).state, 'fail');
 });
 
-test('sheets: a mobile kind needs walk and run; a fixed one only attack, hit (p70) and fall', () => {
-  assert.deepEqual(sheetRoles('x', true).map((r) => r[0]), ['walk', 'run', 'attack', 'hit', 'fall']);
-  assert.deepEqual(sheetRoles('x', false).map((r) => r[0]), ['attack', 'hit', 'fall']);
-  assert.equal(run('sheets', 'cop').state, 'pass');
-  assert.equal(run('sheets', 'bot').state, 'pass');
-  const inp = inputs();
-  inp.art.p55.delete('cop_run.png');
-  inp.art.p70.delete('cop_attack.png');
-  assert.equal(run('sheets', 'cop', inp).detail, 'missing run p55, attack p70');
-  const other = inputs();
-  other.art.p55.delete('bot_fall.png');
-  other.art.p55.add('cop_fall.png');
-  assert.equal(run('sheets', 'bot', other).detail, 'missing fall p55', "another kind's fall sheet does not count");
-  assert.equal(compute('sheets', 'cop', { id: 'cop' }, inputs()).detail, 'no `art` sheet prefix in the register row');
+const liveSheets = (kind, inp) => compute('sheets', kind, {}, inp);
+const state = (kind, inp) => {
+  const { state, detail } = liveSheets(kind, inp);
+  return [state, detail];
+};
+
+test('sheets: exact roles on the twelve equipped views', () => {
+  const inp = loadTables(ROOT);
+  const expected = {
+    patrol_cop: 'walk, run, hit, fall', riot_cop: 'walk, hit, fall', swat: 'walk, run, hit, fall',
+    contractor: 'walk, run, attack, hit, fall', robot_gunner: 'walk, run, attack, hit, fall',
+    robot_thug: 'walk, attack, hit, fall', shield_robot: 'walk, attack, hit, fall',
+    appliance_warden: 'walk, attack, hit, fall', sergeant_mulroney: 'walk, attack, hit, fall',
+    rocket_trooper: 'walk, attack, hit, fall', war_machine: 'walk, attack, stomp, hit, fall',
+    sentry_turret: 'attack, hit, fall',
+  };
+  assert.deepEqual(Object.fromEntries(inp.enemies.map(({ id }) => [id, state(id, inp)])),
+    Object.fromEntries(Object.entries(expected).map(([id, roles]) => [id, ['pass', roles]])));
+});
+
+test('sheets: unused files cannot cover a selected grid at the wrong pitch', () => {
+  const inp = loadTables(ROOT);
+  const cases = [
+    ['contractor', 'p55', 'contractor_planted8_run.png', 'contractor_other_run.png', 'run'],
+    ['contractor', 'p55', 'contractor_planted8_armed_walk.png', 'contractor_armed_walk.png', 'walk'],
+    ['robot_gunner', 'p70', 'robot_gunner_planted8_run.png', 'robot_gunner_run.png', 'run'],
+    ['patrol_cop', 'p70', 'cop_patrol_planted8_armed_run.png', 'cop_patrol_run.png', 'run'],
+    ['swat', 'p55', 'swat_armed_walk.png', 'swat_planted8_armed_walk.png', 'walk'],
+    ['riot_cop', 'p70', 'cop_riot_armed_walk.png', 'cop_riot_planted8_armed_walk.png', 'walk'],
+    ['swat', 'p55', 'swat_planted8_run.png', 'swat_run.png', 'run'],
+    ['sentry_turret', 'p55', 'sentry_turret_attack.png', 'sentry_turret_old_attack.png', 'attack'],
+    ['contractor', 'p55', 'contractor_cast_hit.png', 'contractor_hit.png', 'hit'],
+    ['contractor', 'p70', 'contractor_cast_fall.png', 'contractor_fall.png', 'fall'],
+    ['riot_cop', 'p70', 'cop_riot_between_fall.png', 'cop_riot_long_fall.png', 'fall'],
+    ['patrol_cop', 'p55', 'cop_patrol_long_fall.png', 'cop_patrol_fall.png', 'fall'],
+    ['shield_robot', 'p70', 'shield_robot_armed_walk.png', 'shield_robot_planted8_armed_walk.png', 'walk'],
+    ['war_machine', 'p55', 'war_machine_stomp.png', 'war_machine_attack.png', 'stomp'],
+  ];
+  for (const [kind, pitch, selected, decoy, role] of cases) {
+    inp.art[pitch].delete(selected);
+    inp.art[pitch].add(decoy);
+    assert.deepEqual(state(kind, inp), ['fail', `missing ${role} ${pitch} (${pitch}/${selected})`]);
+    inp.art[pitch].add(selected);
+  }
+  inp.art.p70.delete('swat_hit.png');
+  assert.deepEqual(state('swat', inp), ['fail', 'missing hit p70 (p70/swat_hit.png), hit p55 (p70/swat_hit.png)']);
+});
+
+test('sheets: the configured pitch and its walk substitution govern the equipped card', () => {
+  const inp = loadTables(ROOT);
+  const table = inp.table;
+  const cards = table('cast_cards');
+  inp.table = (name) => name === 'cast_cards' ? cards : table(name);
+  const c = cards.archetypes.contractor;
+  c.p55.attack = 'borrowed_grid.png';
+  assert.deepEqual(state('contractor', inp), ['fail', 'missing attack p55 (p55/borrowed_grid.png)']);
+  inp.art.p55.add(c.p55.attack);
+  assert.equal(liveSheets('contractor', inp).state, 'pass');
+  c.p55.armed_walk = 'contractor_planted8_armed_walk.png';
+  assert.deepEqual(state('contractor', inp), ['fail', 'missing run p55 (unselected)']);
+  c.enabled = false;
+  assert.deepEqual(state('contractor', inp), ['fail', 'no equipped sheet view']);
+  delete cards.archetypes.contractor;
+  assert.deepEqual(state('contractor', inp), ['fail', 'no equipped sheet view']);
+});
+
+test('sheets: deployed controller, weapon and squad gait decide travel even before a run is wired', () => {
+  const inp = loadTables(ROOT);
+  const table = inp.table;
+  const rules = structuredClone(table('gauntlet'));
+  const squad = structuredClone(table('enemies'));
+  inp.table = (name) => ({ gauntlet: rules, enemies: squad }[name] ?? table(name));
+  rules.roster_exclude = rules.roster_exclude.filter((id) => id !== 'sergeant_mulroney');
+  assert.deepEqual(state('sergeant_mulroney', inp), ['fail', 'missing run p70 (unselected), run p55 (unselected)']);
+  squad.squad.gait = 'legacy';
+  assert.deepEqual(state('contractor', inp), ['pass', 'walk, attack, hit, fall']);
+  assert.deepEqual(state('swat', inp), ['pass', 'walk, run, hit, fall']);
+  squad.squad.gait = 'split';
+  inp.enemyWeapons.rifle.melee = true;
+  assert.deepEqual(state('contractor', inp), ['pass', 'walk, attack, hit, fall']);
+});
+
+test('sheets: a native rig walk override or a switched anchor changes the required resource', () => {
+  const inp = loadTables(ROOT);
+  const local = join(ROOT, 'build');
+  mkdirSync(local, { recursive: true });
+  const scratch = mkdtempSync(join(local, 'enemy-view-'));
+  const scripts = 'project/features/characters';
+  try {
+    mkdirSync(join(scratch, scripts), { recursive: true });
+    const files = ['street_cop_walk', 'cast_card_kinds', 'street_mulroney_anchors', 'street_walker_fall', 'street_walker_hit',
+      'street_fall_between', ...['contractor', 'gunner', 'thug', 'warden', 'lancer', 'war', 'door', 'riot', 'swat'].map((id) => `cast_${id}_anchors`)];
+    for (const file of files) copyFileSync(join(ROOT, scripts, file + '.gd'), join(scratch, scripts, file + '.gd'));
+    const path = join(scratch, scripts, 'street_cop_walk.gd');
+    const original = readFileSync(path, 'utf8');
+    writeFileSync(path, original.replace('"p55": ARMED_ROWS', '"p55": {"cop/head_swat": "swat_other_walk.png"}'));
+    const changed = { ...inp, root: scratch };
+    assert.deepEqual(state('swat', changed), ['fail', 'missing walk p55 (p55/swat_other_walk.png), run p55 (unselected)']);
+    writeFileSync(path, original);
+    const anchor = join(scratch, scripts, 'cast_door_anchors.gd');
+    writeFileSync(anchor, readFileSync(anchor, 'utf8').replace('const WALK: String = FOUR', 'const WALK: String = EIGHT'));
+    inp.art.p55.delete('shield_robot_planted8_armed_walk.png');
+    assert.deepEqual(state('shield_robot', { ...inp, root: scratch }), ['fail', 'missing walk p55 (p55/shield_robot_planted8_armed_walk.png)']);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
 });
 
 test('fatality: only a kill that names the kind in its variants counts', () => {
