@@ -26,6 +26,10 @@ var _column: VBoxContainer
 func _ready() -> void:
 	TranslationServer.add_translation(ENGLISH)
 	TestModeLaunch.clear()
+	# The game's actions (the settings card names their keys; Esc is `pause` in a mode) with the
+	# player's rebinds and volume applied.
+	PlayerActions.shipped(true).install()
+	PlayerSettings.shared().apply()
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var back: TextureRect = TextureRect.new()

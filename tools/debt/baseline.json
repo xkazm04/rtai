@@ -358,7 +358,8 @@
         "2026-11-30: --armed-run for n35 armedrun (probe lead-in) (dev_loc 52740 -> 52742)",
         "2026-12-01: n35 merge: armedrun flag + tool (dev_loc 53612 -> 53613)",
         "2026-12-01: testmenu: dev test menu + shooting range for n36 testmenu (dev_loc 53613 -> 54648)",
-        "2026-12-01: testmenu: range rows + readout fixes for n36 testmenu (dev_loc 54648 -> 54687)"
+        "2026-12-01: testmenu: range rows + readout fixes for n36 testmenu (dev_loc 54648 -> 54687)",
+        "2026-12-01: testmenu: menu round-trip smoke for n36 testmenu (dev_loc 54687 -> 54752)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -399,7 +400,7 @@
         "project/dev/prologue_yard": 827,
         "project/dev/quest1_city_fit.gd": 18,
         "project/dev/quest1_city_fit_run.gd": 74,
-        "project/dev/range": 764,
+        "project/dev/range": 765,
         "project/dev/recoil_n34": 245,
         "project/dev/rivet_arsenal": 1183,
         "project/dev/rivet_motion": 2603,
@@ -412,12 +413,12 @@
         "project/dev/showcase": 7156,
         "project/dev/sim": 1091,
         "project/dev/survival": 231,
-        "project/dev/test_menu": 310,
+        "project/dev/test_menu": 374,
         "project/dev/test_player": 238,
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 54687
+      "total": 54752
     },
     "direct_cmdline_reads": {
       "accepted": [

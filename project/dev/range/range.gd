@@ -35,6 +35,7 @@ func _ready() -> void:
 	if session == null:
 		get_tree().quit(1)
 		return
+	PlayerSettings.shared().apply()  # the rebinds the menu's settings card saved
 	session.stage.hooks.append(dummies)
 	dummies.setup(session.stage, session.world.context())
 	@warning_ignore("return_value_discarded")
