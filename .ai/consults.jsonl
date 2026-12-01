@@ -7,3 +7,6 @@
 {"ts":"2026-11-30T17:32:34Z","bundle":"game-production","context":"tools/gates","subjects":["runtime-observation-evidence"],"techniques":["unverifiable-is-not-fail"],"deviations":1}
 {"ts":"2026-11-30T17:32:34Z","bundle":"software-engineering","context":"tools/gates","subjects":["metric-gates"],"techniques":["ratchet-design"],"deviations":1}
 {"ts":"2026-11-30T17:32:34Z","bundle":"game-production","context":"tools/asset-pipeline","subjects":["ship-pipeline-gating"],"techniques":["shipped-media-provenance-ledger"],"deviations":1}
+{"ts":"2026-11-30T21:45:21Z","bundle":"game-production","subjects":["realtime-combat-semantics"],"techniques":[],"deviations":null,"from":"registry-query"}
+{"ts":"2026-11-30T21:45:32Z","bundle":"game-production","subjects":["realtime-combat-semantics"],"techniques":["armor-as-reduction-not-pool"],"deviations":null,"from":"registry-query"}
+{"ts":"2026-11-30T22:10:00Z","bundle":"game-production","subjects":["realtime-combat-semantics"],"techniques":["armor-as-reduction-not-pool","hit-volume-is-the-drawn-volume"],"deviations":1}
