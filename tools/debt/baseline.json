@@ -317,7 +317,8 @@
         "2026-11-30: --gun-cadence for n35 cadence (dev_loc 52560 -> 52562)",
         "2026-11-30: --human-ranged for n35 humans (dev_loc 52557 -> 52558)",
         "2026-12-01: n35 merge: cadence + humans both add gauntlet flag lines (dev_loc 52560 -> 52561)",
-        "2026-12-01: n35 judges J1: CastPlate writes the shadow-free body sheet the silhouette pack cuts (dev_loc 52561 -> 52577)"
+        "2026-12-01: n35 judges J1: CastPlate writes the shadow-free body sheet the silhouette pack cuts (dev_loc 52561 -> 52577)",
+        "2026-12-01: n35 judges J3: cast_prologue_tracks probe (dot tracks for the prologue-only kinds) (dev_loc 52577 -> 52701)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -326,7 +327,7 @@
         "project/dev/bench": 2269,
         "project/dev/bosses": 55,
         "project/dev/bots": 692,
-        "project/dev/cast": 4257,
+        "project/dev/cast": 4381,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
         "project/dev/fight_n33": 2694,
@@ -371,7 +372,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 52577
+      "total": 52701
     },
     "direct_cmdline_reads": {
       "accepted": [
