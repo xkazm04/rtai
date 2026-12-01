@@ -340,7 +340,8 @@
         "2026-11-30: --bot-switch for n35 types (dev_loc 52833 -> 52834)",
         "2026-12-01: merge int-n35: both lanes' flags in launch_args + gauntlet KNOWN_FLAGS (dev_loc 53316 -> 53318)",
         "2026-12-01: gauntlet_take nil-session guard for n35 types2 (dev_loc 53318 -> 53318)",
-        "2026-12-01: --damage-types on survival for n35 types2 (dev_loc 53318 -> 53319)"
+        "2026-12-01: --damage-types on survival for n35 types2 (dev_loc 53318 -> 53319)",
+        "2026-12-01: --spark-body and --type-hint for n35 types2 (dev_loc 53319 -> 53321)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -359,7 +360,7 @@
         "project/dev/foes_n33": 1370,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2724,
+        "project/dev/gauntlet": 2726,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -396,7 +397,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 53319
+      "total": 53321
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -616,11 +617,12 @@
         "2026-11-27: n33 foes tell_stills probe (files_near_cap 13 -> 14)",
         "2026-11-30: campaign cadence profile and recorded-input compatibility for n35 cadence (files_near_cap 14 -> 15)",
         "2026-12-01: --human-flinch for n35 react2 (files_near_cap 14 -> 14)",
-        "2026-11-30: n35 types: TypeSparks drawn in FxView (3 lines) (files_near_cap 14 -> 14)"
+        "2026-11-30: n35 types: TypeSparks drawn in FxView (3 lines) (files_near_cap 14 -> 14)",
+        "2026-12-01: --spark-body and --type-hint for n35 types2 (files_near_cap 15 -> 15)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
-        "project/boot/collect_call/view/fx_view.gd": 274,
+        "project/boot/collect_call/view/fx_view.gd": 277,
         "project/boot/quest1_game.gd": 273,
         "project/dev/arena/arena_game.gd": 299,
         "project/dev/foes_n33/tell_stills.gd": 288,
@@ -778,7 +780,8 @@
         "2026-11-30: --bot-switch for n35 types (files_past_soft_cap 84 -> 84)",
         "2026-11-30: n35 types: armour tests pinned with --damage-types=off (before_all/after_all) (files_past_soft_cap 84 -> 88)",
         "2026-12-01: merge int-n35: both lanes' flags in launch_args + gauntlet KNOWN_FLAGS (files_past_soft_cap 95 -> 95)",
-        "2026-12-01: --damage-types on survival for n35 types2 (files_past_soft_cap 96 -> 96)"
+        "2026-12-01: --damage-types on survival for n35 types2 (files_past_soft_cap 96 -> 96)",
+        "2026-12-01: --spark-body and --type-hint for n35 types2 (files_past_soft_cap 96 -> 96)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -786,9 +789,9 @@
         "project/boot/collect_call/stage_pilot.gd": 252,
         "project/boot/collect_call/view/cast_view.gd": 230,
         "project/boot/collect_call/view/collect_call_view.gd": 238,
-        "project/boot/collect_call/view/fx_view.gd": 274,
+        "project/boot/collect_call/view/fx_view.gd": 277,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 261,
+        "project/boot/launch_args.gd": 263,
         "project/boot/prologue/prologue_command_view.gd": 253,
         "project/boot/prologue/prologue_game.gd": 202,
         "project/boot/quest1_game.gd": 273,
@@ -803,7 +806,7 @@
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_stills.gd": 288,
-        "project/dev/gauntlet/gauntlet.gd": 257,
+        "project/dev/gauntlet/gauntlet.gd": 259,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,

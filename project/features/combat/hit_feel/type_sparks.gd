@@ -6,6 +6,8 @@ extends RefCounted
 ## Cream and ink only (colour law: no red, vermilion, amber or teal on a plain hit). Listens to
 ## CombatArena.wounded and kill_landed; FxView draws it on the print layer. View only, never read
 ## by the sim. Nothing with --damage-types off (TypeStagger.read is 0) or --feel=off.
+## n35 types2 Y1: with `body` set (FxView) and --spark-body on, it draws on the robot as drawn
+## (SparkBody: the card's chest, toward Rivet) and grows with the drawn figure, so it reads at 32.
 
 const PING_TICKS: int = 7
 const BITE_TICKS: int = 11
@@ -21,12 +23,20 @@ const PING_DEG: float = 55.0
 ## centre toward Rivet. A point from the sim radius alone drew inside Rivet's figure.
 const BODY_K: float = 0.25
 const HIT_AT_RADII: float = 3.0
+## On the drawn body: the figure height that draws at BODY_BITE / BODY_PING x the base size.
+const FIGURE_REF_M: float = 2.0
+const BODY_BITE: float = 1.3
+const BODY_PING: float = 1.9
 
 var arena: CombatArena
 var enabled: bool = true
+## Where the robot is drawn (null: the contact point, the n35 T3 before).
+var body: SparkBody = null
 ## (at.x, at.y, glance angle, tick) and the read (-1 ping, 1 bite) per spark, oldest first.
 var marks: Array[Vector4] = []
 var reads: Array[int] = []
+## The size of each spark (1 = PING_M / BITE_M and the base line widths).
+var sizes: Array[float] = []
 var _last: Dictionary[int, int] = {}
 
 
@@ -57,12 +67,26 @@ func on_hit(victim: Fighter, weapon: StringName) -> int:
 	var at: Vector2 = victim.pos - dir * victim.radius_m * BODY_K
 	if arena.hit_at.distance_to(victim.pos) <= victim.radius_m * HIT_AT_RADII:
 		at = arena.hit_at  # the contact point the robot's own sparks spray from
+	var size: float = 1.0
+	var drawn: Vector3 = locate(victim)
+	if drawn.z > 0.0:
+		at = Vector2(drawn.x, drawn.y)
+		size = (BODY_BITE if read > 0 else BODY_PING) * drawn.z / FIGURE_REF_M
 	marks.append(Vector4(at.x, at.y, (-dir).angle(), arena.tick))
 	reads.append(read)
+	sizes.append(size)
 	if marks.size() > KEEP:
 		marks.remove_at(0)
 		reads.remove_at(0)
+		sizes.remove_at(0)
 	return read
+
+
+## The drawn chest of `victim` (SparkBody), z = 0 when off or nothing is drawn for it.
+func locate(victim: Fighter) -> Vector3:
+	if body == null or not SparkBody.on():
+		return Vector3.ZERO
+	return body.locate(victim, arena.rivet.pos - victim.pos)
 
 
 func draw(ci: CanvasItem, tick: int) -> void:
@@ -73,9 +97,9 @@ func draw(ci: CanvasItem, tick: int) -> void:
 		var m: Vector4 = marks[i]
 		var at: Vector2 = Vector2(m.x, m.y)
 		if reads[i] < 0:
-			_ping(ci, at, m.z, t)
+			_ping(ci, at, m.z, t, sizes[i])
 		else:
-			_bite(ci, at, m.z, t)
+			_bite(ci, at, m.z, t, sizes[i])
 
 
 ## Mark `i`'s progress 0..1 at `tick` (the ping lasts PING_TICKS, the bite BITE_TICKS); -1 when
@@ -89,28 +113,28 @@ func progress(i: int, tick: int) -> float:
 
 
 ## Two thin glints leaving the plate at +-PING_DEG off the way back to Rivet, running out.
-func _ping(ci: CanvasItem, at: Vector2, back: float, t: float) -> void:
+func _ping(ci: CanvasItem, at: Vector2, back: float, t: float, k: float) -> void:
 	var a: float = fade(t)
-	var seg: Array[Vector2] = ping_segments(at, back, t)
+	var seg: Array[Vector2] = ping_segments(at, back, t, k)
 	for i: int in range(0, seg.size(), 2):
-		ci.draw_line(Ink.px(seg[i]), Ink.px(seg[i + 1]), Color(Ink.INK, a), 4.0, true)
-		ci.draw_line(Ink.px(seg[i]), Ink.px(seg[i + 1]), Color(Ink.CREAM, a), 1.6, true)
+		ci.draw_line(Ink.px(seg[i]), Ink.px(seg[i + 1]), Color(Ink.INK, a), 4.0 * k, true)
+		ci.draw_line(Ink.px(seg[i]), Ink.px(seg[i + 1]), Color(Ink.CREAM, a), 1.6 * k, true)
 
 
 ## A starburst biting into the body, full on the hit frame and shrinking, with three chips flung.
-func _bite(ci: CanvasItem, at: Vector2, back: float, t: float) -> void:
+func _bite(ci: CanvasItem, at: Vector2, back: float, t: float, k: float) -> void:
 	var pts: PackedVector2Array = PackedVector2Array()
-	for p: Vector2 in bite_star(at, back, t):
+	for p: Vector2 in bite_star(at, back, t, k):
 		@warning_ignore("return_value_discarded")
 		pts.push_back(Ink.px(p))
 	var ring: PackedVector2Array = pts.duplicate()
 	@warning_ignore("return_value_discarded")
 	ring.push_back(pts[0])
 	ci.draw_colored_polygon(pts, Color(Ink.CREAM, fade(t)))
-	ci.draw_polyline(ring, Color(Ink.INK, 1.0 - t), 3.0, true)
-	for chip: Vector2 in bite_chips(at, back, t):
-		ci.draw_circle(Ink.px(chip), 3.5 * (1.0 - t), Color(Ink.INK, 1.0 - t))
-		ci.draw_circle(Ink.px(chip), 2.0 * (1.0 - t), Color(Ink.CREAM, 1.0 - t))
+	ci.draw_polyline(ring, Color(Ink.INK, 1.0 - t), 3.0 * k, true)
+	for chip: Vector2 in bite_chips(at, back, t, k):
+		ci.draw_circle(Ink.px(chip), 3.5 * k * (1.0 - t), Color(Ink.INK, 1.0 - t))
+		ci.draw_circle(Ink.px(chip), 2.0 * k * (1.0 - t), Color(Ink.CREAM, 1.0 - t))
 
 
 ## Opacity at progress `t` (0..1): stays opaque, then drops (a linear fade greys cream on ink).
@@ -118,31 +142,31 @@ static func fade(t: float) -> float:
 	return 1.0 - t * t
 
 
-## The ping's two glints in metres as [tail, head, tail, head] at progress `t`.
-static func ping_segments(at: Vector2, back: float, t: float) -> Array[Vector2]:
+## The ping's two glints in metres as [tail, head, tail, head] at progress `t`, size `k`.
+static func ping_segments(at: Vector2, back: float, t: float, k: float = 1.0) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	for side: float in [-1.0, 1.0]:
 		var dir: Vector2 = Vector2.from_angle(back + side * deg_to_rad(PING_DEG))
-		out.append(at + dir * PING_M * t)
-		out.append(at + dir * PING_M * minf(1.0, 0.35 + t * 1.3))
+		out.append(at + dir * PING_M * k * t)
+		out.append(at + dir * PING_M * k * minf(1.0, 0.35 + t * 1.3))
 	return out
 
 
 ## The bite's star outline in metres: RAYS long points (BITE_M / 2) between short ones (x 0.42).
-static func bite_star(at: Vector2, back: float, t: float) -> PackedVector2Array:
-	var r: float = BITE_M * 0.5 * (1.0 - 0.45 * t)
+static func bite_star(at: Vector2, back: float, t: float, k: float = 1.0) -> PackedVector2Array:
+	var r: float = BITE_M * k * 0.5 * (1.0 - 0.45 * t)
 	var pts: PackedVector2Array = PackedVector2Array()
 	for i: int in RAYS * 2:
-		var k: float = 1.0 if i % 2 == 0 else 0.42
+		var ray: float = 1.0 if i % 2 == 0 else 0.42
 		@warning_ignore("return_value_discarded")
-		pts.push_back(at + Vector2.from_angle(back + TAU * i / (RAYS * 2)) * r * k)
+		pts.push_back(at + Vector2.from_angle(back + TAU * i / (RAYS * 2)) * r * ray)
 	return pts
 
 
 ## The three chips flung back toward Rivet (-40, 0, +40 degrees), metres.
-static func bite_chips(at: Vector2, back: float, t: float) -> Array[Vector2]:
+static func bite_chips(at: Vector2, back: float, t: float, k: float = 1.0) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	for c: int in 3:
 		var dir: Vector2 = Vector2.from_angle(back + deg_to_rad(-40.0 + 40.0 * c))
-		out.append(at + dir * BITE_M * (0.45 + 0.9 * t))
+		out.append(at + dir * BITE_M * k * (0.45 + 0.9 * t))
 	return out
