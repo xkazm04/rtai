@@ -58,6 +58,17 @@ The survivor cleared the loaded flag after reading the table. The coordinates re
 correct, but every frame rebuilt 1,588 points. The regression test retains a gun's parsed
 frame map and checks its identity across a subsequent point lookup.
 
+The sweep command was
+`node tools/mutate/mutate.mjs --file=project/features/characters/rivet_armed_run.gd --max=20 --tests=test_rivet_armed_run,test_rivet_walk --scratch --json`.
+The shared mutation slot stayed occupied until the lane's 20-minute cutoff for a second
+full sweep. I rechecked the single survivor directly with both requested GUT suites in
+an isolated, already-imported project. At `0ec7fd778` all 26 tests passed. Replacing
+`_loaded = true` with `_loaded = false` at line 54 caused exactly the new cache test
+to fail, with the other 25 green. Both revisions contain the same committed selector.
+Across the complete sweep and this targeted recheck, the tests detected all 13 compilable
+faults. The separate results are in `evidence/n36/armedrun/mutation-before.json` and
+`evidence/n36/armedrun/survivor-recheck.json`.
+
 ## A3. Mini nuke and p55 guns
 
 The base kept the stride for 12 of 14 arsenal guns at p70 and 4 of 14 at p55. Both pitches
@@ -106,3 +117,14 @@ pixel for pixel. The masters directory contains zero raw AVIs.
 The branch-base test map selected 354 GUT tests. All 354 passed, with zero skipped
 (`node tools/tests/run_unit.mjs --changed=28ab137b1`). All 20 lint checks passed.
 The muzzle generator reproduced the checked-in JSON, and the debt ratchet passed.
+
+All 68 scenarios passed across the initial run and nine recovery groups. The single
+suite process exited with status 1 after reporting 20 passes and stopped during
+`corpse_horde` without a diagnostic. That case passed alone in 34.6 s. The remaining
+47 passed in groups of up to six. City replay matched at all 20 checkpoints, and
+the 60-second replay passed. No digest needed a new value.
+
+The lane used zero generated images and the existing default-on `--armed-run` flag.
+The decisions entry records the measured launcher and held-gun behaviour. Enemy
+register waivers retired, director requests and open owner calls are all zero.
+Next step is director integration of `n36-armedrun`. Lane time was about 98 minutes.
