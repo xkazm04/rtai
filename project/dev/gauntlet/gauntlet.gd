@@ -18,6 +18,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--gore",
 	"--kill-feed",
 	"--human-ranged",
+	"--prologue-splits",
 	"--human-flinch",
 	"--robot-wrecks",
 	"--melee-sweep",
@@ -225,7 +226,7 @@ static func invalid_flag(args: ArenaArgs, known: PackedStringArray) -> String:
 				valid = s in ["random", "greedy"]
 			"--controls":
 				valid = s in ["legacy", "wheel"]
-			"--edge-marks", "--breather", "--riot-tell", "--robot-wrecks":
+			"--edge-marks", "--breather", "--riot-tell", "--robot-wrecks", "--prologue-splits":
 				valid = s in ["off", "on"]
 			"--yard-floor":
 				valid = s in ["dock", "yard"]

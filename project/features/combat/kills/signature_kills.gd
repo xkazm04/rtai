@@ -70,7 +70,7 @@ func on_kill(e: KillEvent) -> bool:
 		offs.append(o.rotated(e.facing.angle()))
 	if row.style == &"split":  # the cut line runs diagonally across the blow; d = along it
 		var side: float = 1.0 if gibs.kills % 2 == 0 else -1.0
-		if not row.victim.is_empty() and row.grind_ticks == 0:
+		if row.has_cut_angle_override and row.grind_ticks == 0:
 			d = Vector2.LEFT if d.x < 0.0 else Vector2.RIGHT
 		d = d.rotated(side * deg_to_rad(row.cut_deg))
 		offs = split_offsets(d)

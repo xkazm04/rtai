@@ -593,6 +593,10 @@
         0.8
       ],
       "variants": {
+        "appliance_warden": {
+          "cut_up_m": 1,
+          "split_topple_deg": 115
+        },
         "contractor": {
           "cut_deg": 4,
           "cut_up_m": 0.72,
@@ -682,6 +686,10 @@
           },
           "split_topple_deg": 42,
           "spray": 0
+        },
+        "sergeant_mulroney": {
+          "cut_up_m": 1.1,
+          "split_topple_deg": 115
         },
         "shield_robot": {
           "cut_deg": 46,
@@ -774,6 +782,10 @@
         0.8
       ],
       "variants": {
+        "appliance_warden": {
+          "cut_up_m": 1,
+          "split_topple_deg": 115
+        },
         "contractor": {
           "cut_deg": 62,
           "cut_up_m": 1.03,
@@ -859,6 +871,10 @@
           },
           "split_topple_deg": 46,
           "spray": 0
+        },
+        "sergeant_mulroney": {
+          "cut_up_m": 1.1,
+          "split_topple_deg": 115
         },
         "shield_robot": {
           "cut_deg": 50,

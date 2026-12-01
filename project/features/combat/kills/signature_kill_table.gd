@@ -10,6 +10,7 @@ const SCHEMA: String = "gtai.signature_kills/1"
 var leftover_budget: int = 12
 var gore_full: bool = true
 var human_ranged: bool = LaunchArgs.value("--human-ranged") != "off"
+var prologue_splits: bool = LaunchArgs.value("--prologue-splits") != "off"
 var problems: Array[String] = []
 var _by_victim: Dictionary[StringName, Dictionary] = {}
 var _by_weapon: Dictionary[StringName, SignatureKill] = {}
@@ -59,6 +60,7 @@ func _read_variants(t: DataTable, base: Dictionary, row: SignatureKill) -> void:
 		var data: Dictionary = variant_data(base, victim, patch)
 		var variant: SignatureKill = SignatureKill.from_dict(t, data)
 		variant.victim = StringName(victim)
+		variant.has_cut_angle_override = patch.has("cut_deg")
 		variant.kit = StringName(str(data.get("kit", "")))
 		variant.kit_m = t.num(data, "kit_m") if data.has("kit_m") else 0.0
 		variant.plate_m = t.num(data, "plate_m") if data.has("plate_m") else 0.0
@@ -78,8 +80,14 @@ func for_weapon(weapon: StringName, victim: StringName = &"") -> SignatureKill:
 	return _lookup(WeaponArtKey.of(weapon), victim)
 
 
-## Only the five enrolled humans take the rifle burst. An untyped quest guard keeps its death.
+## Resolve the human kill with the equipped view's comparison switches.
 func for_human(weapon: StringName, victim: StringName) -> SignatureKill:
+	if (
+		not prologue_splits
+		and weapon in [&"katana", &"plasma_sword"]
+		and victim in [&"sergeant_mulroney", &"appliance_warden"]
+	):
+		return for_weapon(weapon)
 	if not human_ranged and weapon in [&"pistol", &"machine_pistol", &"gatling", &"hand_cannon"]:
 		return for_weapon(weapon)
 	var row: SignatureKill = for_weapon(weapon, victim)

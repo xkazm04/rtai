@@ -21,6 +21,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--gore",
 	"--kill-feed",  # n31 melee 03: the gauntlet street feeds signature kills (GauntletSession)
 	"--human-ranged",
+	"--prologue-splits",
 	"--human-flinch",
 	"--robot-wrecks",
 	"--rigs",

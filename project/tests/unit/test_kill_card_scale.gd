@@ -98,6 +98,55 @@ func test_a_sized_card_is_not_drawn_at_the_crowd_build() -> void:
 	assert_true(absf(KillFallCells.victim_scale(rig) - crowd) > 0.01)
 
 
+func test_each_sword_half_contains_ink_from_the_victims_equipped_cell() -> void:
+	var table: SignatureKillTable = SignatureKillTable.load_table()
+	for pitch: String in ["tilt70", "tilt"]:
+		ViewMode.select(pitch)
+		for kind: StringName in [SERGEANT, &"appliance_warden"]:
+			var rig: CutRig = _card_foe(kind)
+			for weapon: StringName in [&"katana", &"plasma_sword"]:
+				var row: SignatureKill = table.for_human(weapon, kind)
+				# The throw alternates these two diagonals on successive kills.
+				var angle: float = row.cut_deg if weapon == &"katana" else -row.cut_deg
+				var parts: Array[Node2D] = KillSplitFx.cut(
+					rig, Vector2.RIGHT.rotated(deg_to_rad(angle)), SimConst.PX_PER_M, row
+				)
+				for half: int in [SignatureKill.HALF_A, SignatureKill.HALF_B]:
+					var mask: Sprite2D = parts[half].get_child(0) as Sprite2D
+					var share: float = _visible_share(mask, rig.head_card)
+					assert_between(
+						share, 0.2, 0.8, "%s %s %s half %d" % [kind, weapon, pitch, half]
+					)
+					parts[half].free()
+
+
+## Sample the alpha of the actual copied frame against its clip rectangle in mask space.
+func _visible_share(mask: Sprite2D, source: Sprite2D) -> float:
+	for node: Node in mask.find_children("*", "Sprite2D", true, false):
+		var copy: Sprite2D = node as Sprite2D
+		if copy.texture != source.texture or copy.frame != source.frame:
+			continue
+		var image: Image = copy.texture.get_image()
+		if image.is_compressed():
+			assert_eq(image.decompress(), OK)
+		var rect: Rect2 = copy.get_rect()
+		var origin: Vector2i = copy.frame_coords * Vector2i(rect.size)
+		var to_mask: Transform2D = (copy.get_parent() as Node2D).transform * copy.transform
+		var total: int = 0
+		var kept: int = 0
+		for y: int in range(0, int(rect.size.y), 4):
+			for x: int in range(0, int(rect.size.x), 4):
+				if image.get_pixelv(origin + Vector2i(x, y)).a < 0.5:
+					continue
+				total += 1
+				var pixel: Vector2 = Vector2(x + 0.5, y + 0.5)
+				if copy.flip_h:
+					pixel.x = rect.size.x - pixel.x
+				kept += int(mask.get_rect().has_point(to_mask * (rect.position + pixel)))
+		return float(kept) / maxi(1, total)
+	return 0.0
+
+
 func test_a_street_walker_keeps_his_crowd_build() -> void:
 	var rig: CutRig = _ped(2, 7)
 	assert_true(StreetWalkerCards.hides_parts(rig))

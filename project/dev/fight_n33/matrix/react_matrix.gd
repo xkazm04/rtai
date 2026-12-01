@@ -8,6 +8,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--ppm",
 	"--machine-jolt",
 	"--human-flinch",
+	"--prologue-splits",
 	"--robot-wrecks",
 	"--robot-deaths",
 	"--robot-death-as",
