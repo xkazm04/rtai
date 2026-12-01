@@ -62,7 +62,7 @@ func _strip(kind: StringName, blunt: bool) -> void:
 		return
 	assert_false(fx.pivot.visible, kind)
 	assert_false(fx.source.visible, kind)
-	assert_true(fx.landed.visible, kind)
+	assert_true(fx.cell.is_visible_in_tree(), kind)
 	assert_eq(fx.cell.texture.resource_path, CastCards.current(kind).fall, kind)
 	assert_eq(fx.cell.frame_coords, Vector2i(fx.source.frame_coords.x, 0), kind)
 	assert_eq(fx.cell.flip_h, fx.source.flip_h, kind)
@@ -96,14 +96,33 @@ func test_a_landed_wreck_tracks_a_pitch_change_without_another_fall() -> void:
 	ViewMode.select("tilt70")
 	var fx: RobotDeathFall = _kill(&"sentry_turret", false)
 	_at(fx, 50)
+	var old_pose: Node2D = fx.landed
 	var old_texture: Texture2D = fx.cell.texture
 	ViewMode.select("tilt")
 	_at(fx, 51)
+	assert_false(is_instance_valid(old_pose))
 	assert_ne(fx.cell.texture, old_texture)
 	assert_eq(fx.cell.texture.resource_path, CastCards.current(&"sentry_turret").fall)
 	assert_eq(fx.cell.frame_coords.y, 2)
 	assert_eq(fx.landed.position, Vector2.ZERO)
 	assert_false(fx.pivot.visible)
+
+
+func test_a_late_fall_sheet_keeps_the_impact_pose_until_its_own_strip_arrives() -> void:
+	ViewMode.select("tilt70")
+	var fx: RobotDeathFall = _kill(&"robot_gunner", false)
+	var fall: Texture2D = fx.source.texture
+	fx.source.texture = null
+	fx.pose(18)
+	assert_null(fx.cell)
+	fx.source.texture = (fx.body.get_child(0) as Sprite2D).texture
+	fx.pose(19)
+	assert_null(fx.cell)
+	assert_true(fx.pivot.visible)
+	fx.source.texture = fall
+	fx.pose(42)
+	assert_eq(fx.cell.texture, fall)
+	assert_eq(fx.cell.frame_coords.y, 2)
 
 
 func test_comparison_keeps_the_riddled_standing_copy() -> void:

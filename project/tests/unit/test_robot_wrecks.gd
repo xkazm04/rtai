@@ -132,14 +132,14 @@ func test_a_view_opened_after_a_death_keeps_the_original_linger() -> void:
 func test_early_fade_and_shutdown_holder_use_the_same_ledger() -> void:
 	var holder: Node2D = autofree(Node2D.new())
 	for id: int in 13:
-		clock.book(id, id)
-	clock.step(12)
-	assert_true(clock.tint_shutdown(holder, 0, 30))
+		clock.book(id, 0)
+	clock.step(0)
+	assert_true(clock.tint_shutdown(holder, 0, 18))
 	assert_eq(holder.modulate, Color.WHITE.lerp(ArtIds.INK, 0.5))
-	assert_true(clock.tint_shutdown(holder, 0, 48))
+	assert_true(clock.tint_shutdown(holder, 0, 36))
 	assert_true(holder.modulate.is_equal_approx(ArtIds.INK))
 	assert_eq(clock.decay.bodies.fade_k(1), 0.0)
-	assert_false(clock.tint_shutdown(holder, 0, 84))
+	assert_false(clock.tint_shutdown(holder, 0, 72))
 	clock.revive(1)
 	assert_false(clock.decay.bodies.has(1))
 
