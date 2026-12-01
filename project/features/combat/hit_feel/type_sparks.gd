@@ -15,6 +15,7 @@ const BITE_M: float = 0.78
 const GAP_TICKS: int = 6
 const KEEP: int = 16
 const RAYS: int = 7
+const PING_DEG: float = 55.0
 
 var arena: CombatArena
 var enabled: bool = true
@@ -68,33 +69,61 @@ func draw(ci: CanvasItem, tick: int) -> void:
 			_bite(ci, at, m.z, float(age) / float(BITE_TICKS))
 
 
-## Two thin glints leaving the plate at +-55 degrees off the way back to Rivet, running out.
+## Two thin glints leaving the plate at +-PING_DEG off the way back to Rivet, running out.
 func _ping(ci: CanvasItem, at: Vector2, back: float, t: float) -> void:
-	var a: float = 1.0 - t * t
-	for side: float in [-1.0, 1.0]:
-		var dir: Vector2 = Vector2.from_angle(back + side * deg_to_rad(55.0))
-		var head: Vector2 = at + dir * PING_M * minf(1.0, 0.35 + t * 1.3)
-		var tail: Vector2 = at + dir * PING_M * t
-		ci.draw_line(Ink.px(tail), Ink.px(head), Color(Ink.INK, a), 4.0, true)
-		ci.draw_line(Ink.px(tail), Ink.px(head), Color(Ink.CREAM, a), 1.6, true)
+	var a: float = fade(t)
+	var seg: Array[Vector2] = ping_segments(at, back, t)
+	for i: int in range(0, seg.size(), 2):
+		ci.draw_line(Ink.px(seg[i]), Ink.px(seg[i + 1]), Color(Ink.INK, a), 4.0, true)
+		ci.draw_line(Ink.px(seg[i]), Ink.px(seg[i + 1]), Color(Ink.CREAM, a), 1.6, true)
 
 
 ## A starburst biting into the body, full on the hit frame and shrinking, with three chips flung.
 func _bite(ci: CanvasItem, at: Vector2, back: float, t: float) -> void:
+	var pts: PackedVector2Array = PackedVector2Array()
+	for p: Vector2 in bite_star(at, back, t):
+		@warning_ignore("return_value_discarded")
+		pts.push_back(Ink.px(p))
+	var ring: PackedVector2Array = pts.duplicate()
+	@warning_ignore("return_value_discarded")
+	ring.push_back(pts[0])
+	ci.draw_colored_polygon(pts, Color(Ink.CREAM, fade(t)))
+	ci.draw_polyline(ring, Color(Ink.INK, 1.0 - t), 3.0, true)
+	for chip: Vector2 in bite_chips(at, back, t):
+		ci.draw_circle(Ink.px(chip), 3.5 * (1.0 - t), Color(Ink.INK, 1.0 - t))
+		ci.draw_circle(Ink.px(chip), 2.0 * (1.0 - t), Color(Ink.CREAM, 1.0 - t))
+
+
+## Opacity at progress `t` (0..1): stays opaque, then drops (a linear fade greys cream on ink).
+static func fade(t: float) -> float:
+	return 1.0 - t * t
+
+
+## The ping's two glints in metres as [tail, head, tail, head] at progress `t`.
+static func ping_segments(at: Vector2, back: float, t: float) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for side: float in [-1.0, 1.0]:
+		var dir: Vector2 = Vector2.from_angle(back + side * deg_to_rad(PING_DEG))
+		out.append(at + dir * PING_M * t)
+		out.append(at + dir * PING_M * minf(1.0, 0.35 + t * 1.3))
+	return out
+
+
+## The bite's star outline in metres: RAYS long points (BITE_M / 2) between short ones (x 0.42).
+static func bite_star(at: Vector2, back: float, t: float) -> PackedVector2Array:
 	var r: float = BITE_M * 0.5 * (1.0 - 0.45 * t)
 	var pts: PackedVector2Array = PackedVector2Array()
 	for i: int in RAYS * 2:
 		var k: float = 1.0 if i % 2 == 0 else 0.42
-		var ray: Vector2 = Vector2.from_angle(back + TAU * i / (RAYS * 2)) * r * k
 		@warning_ignore("return_value_discarded")
-		pts.push_back(Ink.px(at + ray))
-	var ring: PackedVector2Array = pts.duplicate()
-	@warning_ignore("return_value_discarded")
-	ring.push_back(pts[0])
-	ci.draw_colored_polygon(pts, Color(Ink.CREAM, 1.0 - t * t))
-	ci.draw_polyline(ring, Color(Ink.INK, 1.0 - t), 3.0, true)
+		pts.push_back(at + Vector2.from_angle(back + TAU * i / (RAYS * 2)) * r * k)
+	return pts
+
+
+## The three chips flung back toward Rivet (-40, 0, +40 degrees), metres.
+static func bite_chips(at: Vector2, back: float, t: float) -> Array[Vector2]:
+	var out: Array[Vector2] = []
 	for c: int in 3:
 		var dir: Vector2 = Vector2.from_angle(back + deg_to_rad(-40.0 + 40.0 * c))
-		var chip: Vector2 = at + dir * BITE_M * (0.45 + 0.9 * t)
-		ci.draw_circle(Ink.px(chip), 3.5 * (1.0 - t), Color(Ink.INK, 1.0 - t))
-		ci.draw_circle(Ink.px(chip), 2.0 * (1.0 - t), Color(Ink.CREAM, 1.0 - t))
+		out.append(at + dir * BITE_M * (0.45 + 0.9 * t))
+	return out

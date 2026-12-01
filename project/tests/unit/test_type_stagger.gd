@@ -64,7 +64,7 @@ func test_plain_resisted_off_and_humans_do_not_stagger() -> void:
 func test_an_electric_stun_keeps_its_look() -> void:
 	var thug: Fighter = _foe(&"robot_thug")
 	PlayerShock.stun_on(PlayerShock.areas_of(arena), thug, 90)
-	assert_false(TypeStagger.after_hit(arena, thug, &"plasma_sword"))
+	assert_false(TypeStagger.after_hit(arena, thug, &"chainsaw"))
 	assert_eq(_stun(thug), 90)
 	assert_eq(arena.areas.effect(thug).hold_look_until, -1)
 
@@ -91,3 +91,23 @@ func test_read_names_the_ping_and_the_bite() -> void:
 	assert_eq(TypeStagger.read(thug, &"no_gun"), 0)
 	DamageResist.mode = &"off"
 	assert_eq(TypeStagger.read(sentry, &"pistol"), 0)
+
+
+func test_only_squad_robots_stagger_even_with_a_weak_human_row() -> void:
+	var loose: Fighter = Fighter.make(Fighter.Kind.GUARD, 77, Vector2(3, 0), 6.0)
+	loose.archetype = &"robot_thug"
+	arena.hostiles.append(loose)
+	assert_false(TypeStagger.after_hit(arena, loose, &"chainsaw"))  # not a squad member
+	var rows: Dictionary[StringName, DamageResist.Row] = DamageResist._rows.duplicate()
+	var weak: DamageResist.Row = DamageResist.Row.new()
+	weak.resist[DamageTypes.REND] = 3.0
+	DamageResist._rows[&"patrol_cop"] = weak
+	var cop: Fighter = _foe(&"patrol_cop")
+	cop.hp = 5.0
+	assert_false(TypeStagger.after_hit(arena, cop, &"chainsaw"))  # a human body never staggers
+	DamageResist._rows = rows
+
+
+func test_k_exactly_one_and_a_half_staggers() -> void:
+	var thug: Fighter = _foe(&"robot_thug")
+	assert_true(TypeStagger.after_hit(arena, thug, &"rocket_launcher"))  # blast 1.5

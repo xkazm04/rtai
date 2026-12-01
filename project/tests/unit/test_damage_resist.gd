@@ -100,3 +100,35 @@ func test_plate_ignore_lists() -> void:
 	assert_true(DamageResist.ignores_plate(&"war_machine", DamageTypes.REND))
 	assert_false(DamageResist.ignores_plate(&"war_machine", DamageTypes.NONE))
 	assert_false(DamageResist.ignores_plate(&"patrol_cop", DamageTypes.PLASMA))
+
+
+func test_the_launch_flag_and_its_default() -> void:
+	DamageResist.mode = &""
+	LaunchArgs.parse([])
+	assert_true(DamageResist.DEFAULT_ON)
+	assert_true(DamageResist.on())
+	LaunchArgs.parse(["--damage-types=off"])
+	assert_false(DamageResist.on())
+	LaunchArgs.parse(["--damage-types=on"])
+	assert_true(DamageResist.on())
+	LaunchArgs.parse([])
+
+
+func test_a_finisher_is_never_scaled_and_off_keeps_damage_k() -> void:
+	var cop: Fighter = _foe(&"patrol_cop")
+	arena.damage(cop, cop.hp, arena.rivet.id, &"katana", MeleeLethal.FINISH)
+	assert_false(cop.alive())
+	DamageResist.mode = &"off"
+	var thug: Fighter = _foe(&"robot_thug", true)
+	thug.damage_k = 0.5
+	assert_almost_eq(_taken(thug, 1.5, &"chainsaw"), 0.75, 1e-5)
+
+
+func test_a_row_keeps_only_known_numeric_types() -> void:
+	var row: DamageResist.Row = DamageResist._row(
+		{"resist": {"rend": "x", "laser": 2.0, "slash": 2}, "plate_ignore": ["plasma", "laser"]}
+	)
+	assert_eq(row.resist.size(), 1)
+	var slash: float = row.resist.get(DamageTypes.SLASH, 0.0)
+	assert_almost_eq(slash, 2.0, 1e-6)
+	assert_eq(row.plate_ignore, [DamageTypes.PLASMA] as Array[StringName])
