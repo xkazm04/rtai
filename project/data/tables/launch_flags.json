@@ -707,14 +707,16 @@
       "added": "2026-12-01",
       "area": "03",
       "before": "off",
+      "before_commit": "05767806e",
       "default": "on",
       "flag": "--hit-class",
       "kind": "arm",
       "lane": "n17-npc",
       "note": "n17 npc-react: =off, no hit-class cell on a living wound (the before)",
       "retire": "7 days after default ON",
+      "retired": "2026-12-01",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "hit_cues": {
       "added": "2026-12-01",
