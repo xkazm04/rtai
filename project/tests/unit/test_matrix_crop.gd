@@ -39,3 +39,10 @@ func test_procedurally_drawn_wreck_contributes_its_transformed_bounds() -> void:
 	RenderingServer.canvas_item_add_rect(mount.get_canvas_item(), plate, Color.WHITE)
 	var expected: Rect2 = mount.get_global_transform_with_canvas() * plate
 	assert_true(MatrixCrop.new()._bounds(holder).is_equal_approx(expected))
+
+
+func test_lethal_melee_takes_stand_the_victim_round_toward_the_camera() -> void:
+	assert_eq(MatrixTake.turn_deg(true, true, false), 40.0)
+	assert_eq(MatrixTake.turn_deg(true, true, true), 0.0, "--matrix-frame=line: the before")
+	assert_eq(MatrixTake.turn_deg(true, false, false), 0.0, "hit rows keep their framing")
+	assert_eq(MatrixTake.turn_deg(false, true, false), 0.0, "guns keep their framing")

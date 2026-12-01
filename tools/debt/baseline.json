@@ -358,7 +358,8 @@
         "2026-11-30: --armed-run for n35 armedrun (probe lead-in) (dev_loc 52740 -> 52742)",
         "2026-12-01: n35 merge: armedrun flag + tool (dev_loc 53612 -> 53613)",
         "2026-12-01: --war-fatality for n36 routes (flag lists, gauntlet ON_OFF one per line, dev/routes_n36 war take scene) (dev_loc 53613 -> 53688)",
-        "2026-12-01: --war-fatality for n36 routes (war take scene staging) (dev_loc 53688 -> 53691)"
+        "2026-12-01: --war-fatality for n36 routes (war take scene staging) (dev_loc 53688 -> 53691)",
+        "2026-12-01: --matrix-frame (W3 matrix framing) for n36 routes2 (dev_loc 53691 -> 53723)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -372,7 +373,7 @@
         "project/dev/controls": 978,
         "project/dev/deaths_n35": 170,
         "project/dev/enemy_ai": 2560,
-        "project/dev/fight_n33": 2708,
+        "project/dev/fight_n33": 2740,
         "project/dev/foes_n31": 1280,
         "project/dev/foes_n32": 217,
         "project/dev/foes_n33": 1380,
@@ -416,7 +417,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 53691
+      "total": 53723
     },
     "direct_cmdline_reads": {
       "accepted": [

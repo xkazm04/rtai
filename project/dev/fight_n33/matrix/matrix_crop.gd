@@ -80,6 +80,9 @@ func _body_bounds(cast: ArenaRigs, facts: MatrixFacts) -> Rect2:
 		var remains: Rect2 = _bounds(hook.view._holders[facts.serial])
 		if remains.has_area():
 			return remains
+	var death: Rect2 = robot_death_bounds(cast, facts.victim.id)
+	if death.has_area():
+		return death
 	var rig: CutRig = RobotShutdownFx.rig_for(cast, facts.victim.id)
 	if rig != null:
 		for key: StringName in CARDS:
@@ -91,6 +94,18 @@ func _body_bounds(cast: ArenaRigs, facts: MatrixFacts) -> Rect2:
 			return _bounds(rig)
 	var rest: Sprite2D = cast.rigs.rest.top_sprite(facts.victim.id)
 	return _bounds(rest) if rest != null else Rect2()
+
+
+## n36 routes2 W3: a robot's type death as drawn (its pivot: the copy, the cut halves, the trunk;
+## and a burst's thrown regions), so a lethal strip keeps the parts that slide or fly off.
+func robot_death_bounds(cast: ArenaRigs, id: int) -> Rect2:
+	var fx: RobotDeathFx = cast.robots.deaths.fx_of(id) if cast.robots != null else null
+	if fx == null:
+		return Rect2()
+	var box: Rect2 = _bounds(fx.pivot)
+	if fx is RobotDeathBurst:
+		box = _union(box, _bounds((fx as RobotDeathBurst).flyer))
+	return box
 
 
 func _bounds(node: Node) -> Rect2:
