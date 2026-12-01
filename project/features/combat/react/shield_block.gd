@@ -28,13 +28,3 @@ static func weigh(r: HumanReact, table: ReactTable, weapon: StringName) -> void:
 	var k: float = table.block_k(weapon)
 	r.travel *= k
 	r.length *= clampf(1.0 + LENGTH_PER_K * (k - 1.0), LENGTH_MIN, LENGTH_MAX)
-
-
-## A blocked melee swing reaches the view as MeleeLethal.BLOCK (the weapon is not carried):
-## the blade Rivet holds names it. The bare claw holds none and takes the block row's weight.
-static func weapon_for(weapon: StringName, rigs: CharacterRigs, arena: CombatArena) -> StringName:
-	if weapon != MeleeLethal.BLOCK or rigs == null:
-		return weapon
-	var rig: CutRig = rigs.rig_for(arena.rivet.id)
-	var held: StringName = RivetFrames.weapon_of(rig) if rig != null else &""
-	return held if held != &"" else weapon

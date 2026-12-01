@@ -123,7 +123,7 @@ def read_frame(frame, take):
         if foe_sheet(path) == 'thug':
             import cast_thug_soles  # noqa: F401 registers the thug's sheet and his claw cut
         from cast_foe_soles import sole as foe_sole
-        if foe_sheet(path) == 'swat_run' and card['row'] % 4 == 3:
+        if foe_sheet(path).endswith('_run') and card['row'] % 4 == 3:
             return {}
         point = foe_sole(cell(path, rect), foe_sheet(path), take['pitch'], card['col'], card['row'])
         points = {str(card['row']//4): project(card, point)}
@@ -149,6 +149,8 @@ def foe_sheet(path):
              'swat_planted8_run.png': 'swat_run', 'rocket_trooper_planted8_armed_walk.png': 'lancer',
              'robot_gunner_planted8_armed_walk.png': 'gunner',
              'contractor_planted8_armed_walk.png': 'contractor',
+             'contractor_planted8_run.png': 'contractor_run',
+             'robot_gunner_planted8_run.png': 'gunner_run',
              'robot_thug_planted8_armed_walk.png': 'thug'}
     return names.get(path.rsplit('/', 1)[-1], '')
 
@@ -186,8 +188,8 @@ def analyse(take):
             strip = cards[-1]['path']
             if any(c['path'] != strip for c in cards[1:]):
                 raise ValueError('gait changed after take entry')
-            if strip.endswith('_run.png') != (take['speed_mps'] > 4.0):
-                raise ValueError('wrong sheet for capture speed')
+            if strip.endswith('_run.png') != (take['gait'] == 'run'):
+                raise ValueError('wrong sheet for capture gait')
             # Count drawing transitions between complete drawing boundaries (60 Hz).
             edges = [i for i in range(1,len(cards)) if cards[i]['row'] != cards[i-1]['row']]
             if len(edges) < 3 or any((cards[i]['row']-cards[i-1]['row'])%8 != 1 for i in edges):

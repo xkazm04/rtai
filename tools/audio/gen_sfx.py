@@ -1,6 +1,7 @@
 """Generate the day-run SFX set. PoF's /api/audio-gen could not be used (POF-GAP 1, see JOURNAL), so this calls
 ElevenLabs /v1/sound-generation directly. Key comes from env ELEVENLABS_API_KEY only. Raw mp3s go to the masters dir.
-Usage: python tools/audio/gen_sfx.py <masters_raw_dir> [only_key_prefix]"""
+Usage: python tools/audio/gen_sfx.py <masters_raw_dir> [only_key_prefix]
+Local synthesis: python tools/audio/gen_sfx.py --foes <sfx_dir> <gen_log.jsonl>"""
 import json, os, sys, urllib.request, pathlib, time
 
 URL = "https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128"
@@ -68,4 +69,9 @@ def main():
     with open(out / "gen_log.jsonl", "a") as f:
         for l in log: f.write(json.dumps(l) + chr(10))
 
-main()
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--foes"]:
+        from foe_sfx import generate
+        generate(pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3]))
+    else:
+        main()

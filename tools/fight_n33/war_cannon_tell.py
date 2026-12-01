@@ -20,7 +20,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = "cfd6ba5c3"
+BASE = "d724762d4"
 SHEET = "project/features/characters/art/view/{pitch}/war_machine_attack.png"
 COLS, ROWS = 5, 4
 VERMILION = np.array([232, 80, 42], float)

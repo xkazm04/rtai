@@ -1,0 +1,352 @@
+{
+  "claw/patrol_cop": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 3
+  },
+  "claw/riot_cop": {
+    "hit": 2,
+    "reaction": 3,
+    "death": 3
+  },
+  "claw/swat": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 3
+  },
+  "claw/contractor": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 3
+  },
+  "claw/rocket_trooper": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 3
+  },
+  "chainsaw/patrol_cop": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "chainsaw/riot_cop": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "chainsaw/swat": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "chainsaw/contractor": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "chainsaw/rocket_trooper": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "electro_baton/patrol_cop": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 2
+  },
+  "electro_baton/riot_cop": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 2
+  },
+  "electro_baton/swat": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 2
+  },
+  "electro_baton/contractor": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 3
+  },
+  "electro_baton/rocket_trooper": {
+    "hit": 3,
+    "reaction": 1,
+    "death": 2
+  },
+  "flamethrower/patrol_cop": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 2
+  },
+  "flamethrower/riot_cop": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 2
+  },
+  "flamethrower/swat": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 2
+  },
+  "flamethrower/contractor": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "flamethrower/rocket_trooper": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "gatling/patrol_cop": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  },
+  "gatling/riot_cop": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 3
+  },
+  "gatling/swat": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  },
+  "gatling/contractor": {
+    "hit": 2,
+    "reaction": 3,
+    "death": 2
+  },
+  "gatling/rocket_trooper": {
+    "hit": 2,
+    "reaction": 3,
+    "death": 2
+  },
+  "gloria/patrol_cop": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "gloria/riot_cop": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 2
+  },
+  "gloria/swat": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "gloria/contractor": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "gloria/rocket_trooper": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "hand_cannon/patrol_cop": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "hand_cannon/riot_cop": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 2
+  },
+  "hand_cannon/swat": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "hand_cannon/contractor": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "hand_cannon/rocket_trooper": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "katana/patrol_cop": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "katana/riot_cop": {
+    "hit": 2,
+    "reaction": 3,
+    "death": 3
+  },
+  "katana/swat": {
+    "hit": 3,
+    "reaction": 1,
+    "death": 3
+  },
+  "katana/contractor": {
+    "hit": 3,
+    "reaction": 1,
+    "death": 3
+  },
+  "katana/rocket_trooper": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 3
+  },
+  "machine_pistol/patrol_cop": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  },
+  "machine_pistol/riot_cop": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 3
+  },
+  "machine_pistol/swat": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  },
+  "machine_pistol/contractor": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "machine_pistol/rocket_trooper": {
+    "hit": 2,
+    "reaction": 3,
+    "death": 2
+  },
+  "pistol/patrol_cop": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "pistol/riot_cop": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 2
+  },
+  "pistol/swat": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "pistol/contractor": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "pistol/rocket_trooper": {
+    "hit": 2,
+    "reaction": 3,
+    "death": 2
+  },
+  "plasma_rifle/patrol_cop": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "plasma_rifle/riot_cop": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 2
+  },
+  "plasma_rifle/swat": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "plasma_rifle/contractor": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "plasma_rifle/rocket_trooper": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "plasma_sword/patrol_cop": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 3
+  },
+  "plasma_sword/riot_cop": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 3
+  },
+  "plasma_sword/swat": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 3
+  },
+  "plasma_sword/contractor": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 3
+  },
+  "plasma_sword/rocket_trooper": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "rocket_launcher/patrol_cop": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  },
+  "rocket_launcher/riot_cop": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  },
+  "rocket_launcher/swat": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  },
+  "rocket_launcher/contractor": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "rocket_launcher/rocket_trooper": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  },
+  "assault-rifle/patrol_cop": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "assault-rifle/riot_cop": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 2
+  },
+  "assault-rifle/swat": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "assault-rifle/contractor": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "assault-rifle/rocket_trooper": {
+    "hit": 2,
+    "reaction": 3,
+    "death": 2
+  }
+}

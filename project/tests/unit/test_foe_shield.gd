@@ -192,3 +192,13 @@ func test_swat_chooses_and_follows_a_moving_shield() -> void:
 	assert_gt(robot.pos.x, 3.0)
 	assert_gt(mate.pos.x, 2.0)
 	assert_almost_eq(_hit(mate, arena.rivet.pos.direction_to(mate.pos), &"shot"), 0.2, 0.0001)
+
+
+## n35 types: these figures pin the armour meaning (plate, cover, damage_k) with --damage-types=off;
+## per-type resists are pinned in test_damage_resist.gd.
+func before_all() -> void:
+	DamageResist.mode = &"off"
+
+
+func after_all() -> void:
+	DamageResist.mode = &""

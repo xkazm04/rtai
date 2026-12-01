@@ -14,6 +14,7 @@ const dictionary = (value, check) => object(value)
 /** Return the first bad field with its path. Optional fields must be valid when present. */
 export function validateRun(run) {
   if (!object(run) || run.schema !== RUN_SCHEMA) return 'schema: expected ' + RUN_SCHEMA;
+  if ('mode' in run && !['gauntlet', 'survival'].includes(run.mode)) return 'mode: unknown wave arena';
   if (!count(run.seed) || run.seed > MAX_SEED) return 'seed: expected unsigned 32-bit integer';
   if (![...PROFILES, 'human'].includes(run.profile)) return 'profile: missing or unknown';
   if (!['legacy', 'wheel'].includes(run.controls)) return 'controls: missing or unknown';

@@ -17,15 +17,20 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--foe-flank",
 	"--gore",
 	"--kill-feed",
+	"--human-ranged",
+	"--human-flinch",
 	"--melee-sweep",
 	"--baton-arc",  # n34 reach: the baton arc, =off is the before
 	"--kerf-ring",  # n34 chores C1: Kerf's claw-range lock frame, =off is the before
 	"--bot-salt",
 	"--pick-filter",
 	"--gun-recoil-draw",
+	"--gun-cadence",
 	"--wave-timeout",
 	"--pick-hold",
 	"--machine-jolt",
+	"--damage-types",  # n35 types: =off untyped hits (before), =on per-type resists
+	"--bot-switch",  # n35 types T5: =on the bot holds the weapon its target is weakest to
 	"--riot-tell",  # n35 coverage V1: the riot cop's drawn baton swing, =off is the before
 ]
 ## Ticks the world keeps running after a wave's last kill before the pick cards open: -1 = as long
@@ -135,6 +140,9 @@ func _open_view(film: bool) -> void:
 	view.px_per_m = camera_ppm
 	view.bind(session.stage, CollectCallWorld.new(session.stage), null)
 	add_child(view)
+	# n35 audio: the visible view voices foes and guns, as the arena does (headless stays silent).
+	@warning_ignore("return_value_discarded")
+	StageAudio.attach(self, session.stage, null, Events, run.seed)
 	view.hud_view.visible = false
 	hud = GauntletHud.new()
 	hud.session = session
@@ -194,9 +202,13 @@ func _bot() -> GauntletPilot:
 
 
 func _invalid_arg(args: ArenaArgs) -> String:
+	return invalid_flag(args, KNOWN_FLAGS)
+
+
+static func invalid_flag(args: ArenaArgs, known: PackedStringArray) -> String:
 	for flag: String in args.values:
 		var s: String = args.text(flag)
-		if not KNOWN_FLAGS.has(flag):
+		if not known.has(flag):
 			return flag
 		var valid: bool = true
 		match flag:
@@ -212,6 +224,12 @@ func _invalid_arg(args: ArenaArgs) -> String:
 				valid = s in ["random", "greedy"]
 			"--controls":
 				valid = s in ["legacy", "wheel"]
+			"--edge-marks", "--breather", "--riot-tell":
+				valid = s in ["off", "on"]
+			"--yard-floor":
+				valid = s in ["dock", "yard"]
+			"--gun-cadence":
+				valid = s in ["old", "new"]
 			"--foe-fire":
 				valid = s in ["hot", "calm"]
 			"--foe-moves":
@@ -220,7 +238,7 @@ func _invalid_arg(args: ArenaArgs) -> String:
 				valid = s in ["off", "on", "hold", "cover"]
 			"--gore":
 				valid = s in ["full", "reduced"]
-			"--kill-feed", "--melee-sweep", "--baton-arc", "--kerf-ring", "--riot-tell":
+			"--kill-feed", "--human-ranged", "--human-flinch", "--melee-sweep", "--baton-arc", "--kerf-ring":
 				valid = s in ["", "on", "off"]
 			"--result":
 				valid = s.is_absolute_path()

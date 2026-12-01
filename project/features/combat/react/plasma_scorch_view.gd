@@ -22,6 +22,36 @@ var arena: CombatArena = null
 var rigs: CharacterRigs = null
 ## The RigHost whose ReactLink holds the marks (read every frame: the link lands after this).
 var host: RigHost = null
+var _impact: HumanCardImpact
+
+
+func _ready() -> void:
+	if arena != null and host != null and HumanCardFlinch.enabled():
+		_impact = HumanCardImpact.new()
+		_impact.bind(arena, host)
+		var blast: HumanCardImpact.BlastView = HumanCardImpact.BlastView.new()
+		blast.impacts = _impact
+		blast.z_as_relative = false
+		blast.z_index = RenderLayers.z(&"fx") + 1
+		add_child(blast)
+
+
+## A bolt staggers a body and leaves a scorch. The raised slab takes the bolt on its face.
+static func wound(
+	rig: CutRig, dir: Vector2, weapon: StringName, link: ReactLink, tick: int
+) -> void:
+	var family: StringName = link.pipe.table.weapon_wound(weapon)
+	var r: HumanReact = HumanReact.on(rig)
+	if family == &"" or not KillHoleFx.heat or r.kind == &"cover":
+		return
+	var slab: bool = r.kind == &"shield"
+	if slab and HumanCardFlinch.enabled():
+		return
+	r.play(rig, family, dir, link.pipe.table)
+	if family == &"stagger" and HumanCardFlinch.cop_sheet(rig):
+		r.blow = &"heavy"
+	if not slab:
+		mark(link.scorched, rig.actor_id, dir.rotated(-rig.facing), tick)
 
 
 ## Adds a mark on fighter `id`, hit along `local_dir` (rig space) on `tick` (oldest dropped).
@@ -45,6 +75,8 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	if arena == null or rigs == null or host == null or host.react == null:
 		return
+	if _impact != null:
+		_impact.draw(self)
 	var marks: Dictionary[int, Array] = host.react.scorched
 	for h: Fighter in arena.hostiles:
 		if not marks.has(h.id):
@@ -57,6 +89,12 @@ func _draw() -> void:
 		if rig == null or rig.torso == null:
 			continue
 		var c: Vector2 = to_local(rig.torso.global_position)
+		if (
+			h.archetype in HumanCardImpact.HUMAN
+			and HumanCardFlinch.enabled()
+			and StreetWalkerCards.hides_parts(rig)
+		):
+			c = to_local(rig.head_card.to_global(rig.head_card.get_rect().get_center()))
 		var ppm: float = Ink.PX_PER_M * rig.global_transform.get_scale().x / CutRig.SC
 		var list: Array = marks[h.id]
 		for i: int in list.size():

@@ -24,6 +24,7 @@ var _colour_tried: bool = false
 var _deflects: DeflectMarks = null
 ## n7-melee: the claw's rake marks (ClawMarks, melee_marks.json `claw`).
 var _claws: ClawMarks = null
+var _types: TypeSparks = null  # n35 types T3: the deflect ping / bite spark of a typed hit
 ## n7-melee: Tonnage's plate sparks (PlateSparks, ghost_attacks.json tonnage plate_*).
 var _plates: PlateSparks = null
 ## perf-city: the retained ground marks (FxGround.enabled; null = drawn here every frame).
@@ -72,6 +73,9 @@ func _draw() -> void:
 	if _claws == null or _claws.arena != arena:
 		_claws = ClawMarks.attach(arena)
 	_claws.draw(self, stage.tick)
+	if _types == null or _types.arena != arena:
+		_types = TypeSparks.attach(arena)
+	_types.draw(self, stage.tick)
 	if _plates != null:
 		_plates.draw(self, stage.tick)
 	_last()

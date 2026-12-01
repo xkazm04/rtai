@@ -86,12 +86,16 @@ function chooseKind(pool, count, ticks) {
   return selected;
 }
 
+/** A recording may name its `subjects` (n35: the prologue tracks offer only the two prologue-only kinds;
+ *  its cops stay grey rings). Without the field every foe kind is a subject, as before. */
+export const isSubject = (tracks, kind) => !tracks.subjects || tracks.subjects.includes(kind);
+
 /** Select distinct encounters, then deal one clip of each kind per shuffled round. */
 export function pickWindows(recordings, { perKind = 2, ticks = TICKS, nearM = 14, seed = 1, kinds } = {}) {
   const random = randomSource(seed), pools = new Map();
   for (const tracks of recordings) {
     for (const foe of tracks.foes) {
-      if (kinds && !kinds.includes(foe.kind)) continue;
+      if ((kinds && !kinds.includes(foe.kind)) || !isSubject(tracks, foe.kind)) continue;
       const starts = eligibleStarts(tracks, foe, ticks, nearM);
       if (!starts.length) continue;
       if (!pools.has(foe.kind)) pools.set(foe.kind, []);
@@ -360,7 +364,8 @@ function main() {
     throw new Error('--per-kind must be a nonnegative integer and --seed must be an integer');
   }
   const tracks = readTracks(values.tracks);
-  const kinds = [...new Set(tracks.flatMap(track => track.foes.map(foe => foe.kind)))].sort();
+  const kinds = [...new Set(tracks.flatMap(track => track.foes.map(foe => foe.kind)
+    .filter(kind => isSubject(track, kind))))].sort();
   // Picks always use the 4 s eligibility, so a longer --seconds clip keeps the original subjects.
   const seconds = Number(values.seconds ?? 4), shuffleSeed = values['shuffle-seed'];
   if (!(seconds >= 4) || seconds * HZ % STEP) throw new Error('--seconds must be a number of at least 4');

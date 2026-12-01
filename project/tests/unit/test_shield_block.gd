@@ -71,23 +71,19 @@ func test_light_guns_slide_less_than_the_pistol_and_the_heavy_ones_more() -> voi
 	assert_gt(_slide(&"hand_cannon"), _slide(&"shotgun"))
 
 
-## A blocked swing reaches the view without its weapon: the held blade names it.
-func _block_with(held: StringName) -> float:
-	var rivet_rig: CutRig = _rigs.rig_for(_arena.rivet.id)
-	assert_not_null(rivet_rig, "Rivet is on a rig")
-	rivet_rig.gun_out = true
-	rivet_rig.set_meta(RivetFrames.WEAPON, held)
+## The event identifies the blade even when Rivet's render feed has no weapon.
+func _block_with(weapon: StringName) -> float:
 	var rig: CutRig = _rigs.rig_for(_cop.id)
 	HumanReact.on(rig).clear()
 	_arena.rivet.pos = _cop.pos - Vector2.DOWN * 1.0
-	_arena.wounded.emit(_cop, MeleeLethal.BLOCK)
+	MeleeContact.blocks(_arena).landed.emit(_cop, weapon)
 	_link.apply(_rigs)
 	assert_eq(rig.react.kind, &"shield")
 	return ShieldBlock.slide_m(rig.react)
 
 
-func test_a_blocked_swing_is_weighed_by_the_blade_in_hand() -> void:
-	var claw: float = _block_with(&"")
+func test_a_blocked_swing_is_weighed_by_the_weapon_at_contact() -> void:
+	var claw: float = _block_with(&"claw")
 	var katana: float = _block_with(&"katana")
 	assert_gt(katana, claw)
 	assert_almost_eq(claw, 0.3 * 1.2, 0.001)
@@ -136,14 +132,3 @@ func test_the_length_grows_by_five_percent_of_the_extra_weight() -> void:
 	@warning_ignore("return_value_discarded")
 	_slide(&"gatling")
 	assert_almost_eq(rig.react.length / base, 1.0 + 0.05 * (0.7 - 1.0), 0.0001)
-
-
-func test_weapon_for_needs_a_block_and_a_rig_to_rename_the_weapon() -> void:
-	var rivet_rig: CutRig = _rigs.rig_for(_arena.rivet.id)
-	rivet_rig.gun_out = true
-	rivet_rig.set_meta(RivetFrames.WEAPON, &"katana")
-	assert_eq(ShieldBlock.weapon_for(MeleeLethal.BLOCK, _rigs, _arena), &"katana")
-	assert_eq(
-		ShieldBlock.weapon_for(&"pistol", _rigs, _arena), &"pistol", "only a block is renamed"
-	)
-	assert_eq(ShieldBlock.weapon_for(MeleeLethal.BLOCK, null, _arena), MeleeLethal.BLOCK)

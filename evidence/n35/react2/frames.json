@@ -1,0 +1,226 @@
+[
+  {
+    "file": "call2_32.mp4",
+    "title": "Wave 3 with fitted human reactions",
+    "ppm": 32,
+    "before": false,
+    "note": "18 seconds, seed 9, wheel Gatling; shipped default."
+  },
+  {
+    "file": "call2_contacts_32.png",
+    "title": "Surviving hits in the gauntlet",
+    "ppm": 32,
+    "before": false,
+    "note": "Native crops from the two on-screen contacts."
+  },
+  {
+    "file": "call2_contractor_gatling_64.png",
+    "title": "Contractor takes a Gatling hit",
+    "ppm": 64,
+    "before": false,
+    "note": "Call 1 above, fitted default below, same 0 to +24 ticks."
+  },
+  {
+    "file": "call2_scale_64_p70.png",
+    "title": "Equipped idle and flinch at 70 degrees",
+    "ppm": 64,
+    "before": false,
+    "note": "Five facings, same origin and body scale."
+  },
+  {
+    "file": "call2_scale_64_p55.png",
+    "title": "Equipped idle and flinch at 55 degrees",
+    "ppm": 64,
+    "before": false,
+    "note": "Five facings, same origin and body scale."
+  },
+  {
+    "file": "call2/sheet_1.png",
+    "title": "Call 2 matrix: patrol cop",
+    "ppm": 64,
+    "before": false,
+    "note": "14 weapons, actual default, scored first contact and death."
+  },
+  {
+    "file": "call2/sheet_2.png",
+    "title": "Call 2 matrix: riot cop",
+    "ppm": 64,
+    "before": false,
+    "note": "14 weapons, actual default, scored first contact and death."
+  },
+  {
+    "file": "call2/sheet_3.png",
+    "title": "Call 2 matrix: SWAT",
+    "ppm": 64,
+    "before": false,
+    "note": "14 weapons, actual default, scored first contact and death."
+  },
+  {
+    "file": "call2/sheet_4.png",
+    "title": "Call 2 matrix: contractor",
+    "ppm": 64,
+    "before": false,
+    "note": "14 weapons, actual default, scored first contact and death."
+  },
+  {
+    "file": "call2/sheet_5.png",
+    "title": "Call 2 matrix: rocket trooper",
+    "ppm": 64,
+    "before": false,
+    "note": "14 weapons, actual default, scored first contact and death."
+  },
+  {
+    "file": "after_32.mp4",
+    "title": "Wave 3 under the Gatling",
+    "ppm": 32,
+    "before": false,
+    "note": "Seed 9, 18 s, 1080p60. The contractor takes a round at 2.87 s. The shield line takes rounds around 2.2 s and 3.5 s."
+  },
+  {
+    "file": "contractor_gatling_hit_64.png",
+    "title": "Contractor breaks aim",
+    "ppm": 64,
+    "before": false,
+    "note": "Control above, candidate below. The rifle remains down through +12."
+  },
+  {
+    "file": "riot_cop_pistol_hit_64.png",
+    "title": "Pistol against the blue slab",
+    "ppm": 64,
+    "before": false,
+    "note": "Control above, candidate below. The officer puts his shoulder behind the plate."
+  },
+  {
+    "file": "rocket_trooper_assault-rifle_hit_64.png",
+    "title": "Rifle breaks the launcher aim",
+    "ppm": 64,
+    "before": false,
+    "note": "The tube tips up off the target while the trooper braces."
+  },
+  {
+    "file": "before_32.mp4",
+    "title": "Wave 3 control",
+    "ppm": 32,
+    "before": true,
+    "note": "Same seed, inputs, ticks, camera and damage events. Base c92d76218."
+  },
+  {
+    "file": "contractor_gauntlet_32.png",
+    "title": "Contractor at the crosswalk",
+    "ppm": 32,
+    "before": false,
+    "note": "Native before-over-after crops. First surviving Gatling hit on fighter 36."
+  },
+  {
+    "file": "riot_cop_gauntlet_32.png",
+    "title": "Riot squad in the street",
+    "ppm": 32,
+    "before": false,
+    "note": "Native before-over-after crops. Front ranks overlap under sustained fire."
+  },
+  {
+    "file": "riot_cop_chainsaw_hit_64.png",
+    "title": "Saw against shield and baton",
+    "ppm": 64,
+    "before": false,
+    "note": "Native crops from the two upper strips."
+  },
+  {
+    "file": "swat_assault-rifle_death_64.png",
+    "title": "SWAT rifle-burst kit",
+    "ppm": 64,
+    "before": false,
+    "note": "Full fatal strip through +90."
+  },
+  {
+    "file": "riot_cop_assault-rifle_death_64.png",
+    "title": "Riot rifle-burst kit",
+    "ppm": 64,
+    "before": false,
+    "note": "Full fatal strip through +90."
+  },
+  {
+    "file": "swat_rocket_launcher_hit_64.png",
+    "title": "SWAT in a rocket flash",
+    "ppm": 64,
+    "before": false,
+    "note": "The opening flash leaves the struck figure visible on contact."
+  },
+  {
+    "file": "rocket_trooper_hand_cannon_hit_64.png",
+    "title": "Hand cannon on the rocket trooper",
+    "ppm": 64,
+    "before": false,
+    "note": "The entry mark is on the drawn body in the first two frames of the knockdown."
+  },
+  {
+    "file": "after/sheet_1.png",
+    "title": "patrol_cop | after",
+    "ppm": 64,
+    "before": false,
+    "note": "All 14 weapons. The five first-contact samples sit above the seven kill samples."
+  },
+  {
+    "file": "after/sheet_2.png",
+    "title": "riot_cop | after",
+    "ppm": 64,
+    "before": false,
+    "note": "All 14 weapons. The five first-contact samples sit above the seven kill samples."
+  },
+  {
+    "file": "after/sheet_3.png",
+    "title": "swat | after",
+    "ppm": 64,
+    "before": false,
+    "note": "All 14 weapons. The five first-contact samples sit above the seven kill samples."
+  },
+  {
+    "file": "after/sheet_4.png",
+    "title": "contractor | after",
+    "ppm": 64,
+    "before": false,
+    "note": "All 14 weapons. The five first-contact samples sit above the seven kill samples."
+  },
+  {
+    "file": "after/sheet_5.png",
+    "title": "rocket_trooper | after",
+    "ppm": 64,
+    "before": false,
+    "note": "All 14 weapons. The five first-contact samples sit above the seven kill samples."
+  },
+  {
+    "file": "before/sheet_1.png",
+    "title": "patrol_cop | before",
+    "ppm": 64,
+    "before": true,
+    "note": "All 14 weapons. The five first-contact samples sit above the seven kill samples."
+  },
+  {
+    "file": "before/sheet_2.png",
+    "title": "riot_cop | before",
+    "ppm": 64,
+    "before": true,
+    "note": "All 14 weapons. The five first-contact samples sit above the seven kill samples."
+  },
+  {
+    "file": "before/sheet_3.png",
+    "title": "swat | before",
+    "ppm": 64,
+    "before": true,
+    "note": "All 14 weapons. The five first-contact samples sit above the seven kill samples."
+  },
+  {
+    "file": "before/sheet_4.png",
+    "title": "contractor | before",
+    "ppm": 64,
+    "before": true,
+    "note": "All 14 weapons. The five first-contact samples sit above the seven kill samples."
+  },
+  {
+    "file": "before/sheet_5.png",
+    "title": "rocket_trooper | before",
+    "ppm": 64,
+    "before": true,
+    "note": "All 14 weapons. The five first-contact samples sit above the seven kill samples."
+  }
+]

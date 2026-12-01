@@ -85,12 +85,18 @@ func test_riot_block_shoves_and_opens_only_until_the_break_expires() -> void:
 	var m: PlayerMelee = PlayerMelee.new(table)
 	var riot: Fighter = _fighter(&"riot_cop")
 	var signals: Array[StringName] = []
+	var blocked: Array[StringName] = []
+	@warning_ignore("return_value_discarded")
+	MeleeContact.blocks(arena).landed.connect(
+		func(_f: Fighter, w: StringName) -> void: blocked.append(w)
+	)
 	@warning_ignore("return_value_discarded")
 	arena.wounded.connect(func(_f: Fighter, w: StringName) -> void: signals.append(w))
 	_click(m, table.hits[0].length())
 	assert_eq(riot.hp, riot.max_hp)
 	assert_gt(riot.pos.x, 1.0)
 	assert_eq(signals, [MeleeLethal.BLOCK])
+	assert_eq(blocked, [&"katana"])
 	_click(m)
 	assert_false(riot.alive())
 	riot = _fighter(&"riot_cop")
@@ -144,3 +150,13 @@ func test_changing_one_weapon_value_changes_the_live_outcome() -> void:
 	row.vs_shield = &"through"
 	_click(PlayerMelee.new(row))
 	assert_false(riot.alive())
+
+
+## n35 types: these figures pin the armour meaning (plate, cover, damage_k) with --damage-types=off;
+## per-type resists are pinned in test_damage_resist.gd.
+func before_all() -> void:
+	DamageResist.mode = &"off"
+
+
+func after_all() -> void:
+	DamageResist.mode = &""

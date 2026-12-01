@@ -70,6 +70,7 @@ class Round:
 
 
 class Slot:
+	var id: StringName  # n35 types: the weapon id (BotTypePick reads its damage type)
 	var action: StringName
 	var index: int
 	var reach: float

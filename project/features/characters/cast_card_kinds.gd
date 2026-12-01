@@ -18,11 +18,18 @@ static func anchored(path: String) -> bool:
 			CastSwatAnchors.RUN_EIGHT,
 			CastLancerAnchors.EIGHT,
 			CastGunnerAnchors.EIGHT,
+			CastGunnerAnchors.RUN_EIGHT,
 			CastThugAnchors.EIGHT,
 			CastContractorAnchors.EIGHT,
+			CastContractorAnchors.RUN_EIGHT,
 			CastDoorAnchors.SHEET,
 		]
 	)
+
+
+## The living reactions use 320 texels per cell around the same 192-texel figure.
+static func fitted_hit(file: String) -> bool:
+	return file.ends_with("_flinch_hit.png") or file == "cop_riot_block_hit.png"
 
 
 ## Peg's noose hangs below her boots. Standing cells allow 32 texels below the ground.
@@ -36,6 +43,7 @@ static func padded(path: String) -> bool:
 			or file == "shield_robot_hit.png"
 			or file == "contractor_attack.png"
 			or file == "contractor_cast_hit.png"
+			or fitted_hit(file)
 		)
 		and not file.ends_with("_fall.png")
 	)
@@ -50,11 +58,11 @@ static func four_of(file: String) -> String:
 			return CastSwatAnchors.FOUR
 		CastLancerAnchors.EIGHT:
 			return CastLancerAnchors.FOUR
-		CastGunnerAnchors.EIGHT:
+		CastGunnerAnchors.EIGHT, CastGunnerAnchors.RUN_EIGHT:
 			return CastGunnerAnchors.FOUR
 		CastThugAnchors.EIGHT:
 			return CastThugAnchors.FOUR
-		CastContractorAnchors.EIGHT:
+		CastContractorAnchors.EIGHT, CastContractorAnchors.RUN_EIGHT:
 			return CastContractorAnchors.FOUR
 	return ""
 
@@ -72,10 +80,14 @@ static func foe_marks(file: String, low: bool) -> Array[Vector4]:
 			return CastLancerAnchors.WALK55 if low else CastLancerAnchors.WALK70
 		CastGunnerAnchors.EIGHT:
 			return CastGunnerAnchors.WALK55 if low else CastGunnerAnchors.WALK70
+		CastGunnerAnchors.RUN_EIGHT:
+			return CastGunnerAnchors.RUN55 if low else CastGunnerAnchors.RUN70
 		CastThugAnchors.EIGHT:
 			return CastThugAnchors.WALK55 if low else CastThugAnchors.WALK70
 		CastContractorAnchors.EIGHT:
 			return CastContractorAnchors.WALK55 if low else CastContractorAnchors.WALK70
+		CastContractorAnchors.RUN_EIGHT:
+			return CastContractorAnchors.RUN55 if low else CastContractorAnchors.RUN70
 		CastDoorAnchors.SHEET:
 			return CastDoorAnchors.WALK55 if low else CastDoorAnchors.WALK70
 	return []
@@ -94,10 +106,14 @@ static func foe_step(file: String) -> float:
 			return CastLancerAnchors.WALK_STEP_M
 		CastGunnerAnchors.EIGHT:
 			return CastGunnerAnchors.WALK_STEP_M
+		CastGunnerAnchors.RUN_EIGHT:
+			return CastGunnerAnchors.RUN_STEP_M
 		CastThugAnchors.EIGHT:
 			return CastThugAnchors.WALK_STEP_M
 		CastContractorAnchors.EIGHT:
 			return CastContractorAnchors.WALK_STEP_M
+		CastContractorAnchors.RUN_EIGHT:
+			return CastContractorAnchors.RUN_STEP_M
 		CastDoorAnchors.SHEET:
 			return CastDoorAnchors.WALK_STEP_M
 	return 0.0
@@ -112,6 +128,8 @@ static func rows(path: String, patrol_eight: bool) -> int:
 
 ## The door carrier keeps its shipped 192 px sheet; other anchored sheets are 256 px.
 static func cell_ratio(path: String, ratio: float) -> float:
+	if fitted_hit(path.get_file()):
+		return 320.0 / 192.0
 	return 1.0 if path.get_file() in [CastDoorAnchors.FOUR, CastDoorAnchors.EIGHT] else ratio
 
 
@@ -119,7 +137,7 @@ static func cell_ratio(path: String, ratio: float) -> float:
 static func fill(path: String, table: Dictionary[String, float], ratio: float) -> float:
 	var file: String = path.get_file()
 	if file == StreetMulroneyAnchors.EIGHT or padded(path):
-		return ratio
+		return cell_ratio(path, ratio)
 	var four: String = four_of(file)
 	var key: String = path.get_base_dir().get_file() + "/" + (four if four else file)
 	return table.get(key, 1.0) * (ratio if four else 1.0)
@@ -137,4 +155,12 @@ static func eight_for(file: String, speed_mps: float) -> String:
 
 
 static func running(file: String, patrol_run: String) -> bool:
-	return file in [patrol_run, CastSwatAnchors.RUN_EIGHT]
+	return (
+		file
+		in [
+			patrol_run,
+			CastSwatAnchors.RUN_EIGHT,
+			CastGunnerAnchors.RUN_EIGHT,
+			CastContractorAnchors.RUN_EIGHT
+		]
+	)

@@ -26,9 +26,12 @@ var aim_assist: AimAssist = null
 var _errors: Array[String] = []
 
 
-static func shipped(path: String = TABLE) -> WeaponTable:
+static func shipped(path: String = TABLE, old: bool = GunCadence.old_profile()) -> WeaponTable:
 	var t: DataTable = DataTable.open(path, SCHEMA)
-	return from_table(t)
+	var table: WeaponTable = from_table(t)
+	if path == TABLE and table.ok() and old:
+		GunCadence.restore_light_rates(table)
+	return table
 
 
 static func from_table(t: DataTable) -> WeaponTable:
@@ -58,6 +61,12 @@ static func from_table(t: DataTable) -> WeaponTable:
 	if not wt.ok():
 		Log.error("weapons", str(wt._errors))
 	return wt
+
+
+## Keep existing hands bound to their specs when a pilot attaches or a save resumes.
+func match_light_rates(source: WeaponTable) -> void:
+	for id: StringName in [&"pistol", &"machine_pistol"]:
+		weapon(id).interval_ticks = source.weapon(id).interval_ticks
 
 
 func ok() -> bool:

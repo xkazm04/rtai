@@ -411,6 +411,19 @@
               "minimum": 0,
               "type": "number"
             },
+            "damage_type": {
+              "description": "n35 types: the DamageTypes type of this quest weapon's rounds (weapons.json wins for an id in both).",
+              "enum": [
+                "pierce",
+                "slash",
+                "rend",
+                "blunt",
+                "electric",
+                "plasma",
+                "fire",
+                "blast"
+              ]
+            },
             "damage_vs_rivet": {
               "minimum": 0,
               "type": "number"
@@ -469,6 +482,19 @@
             "damage": {
               "minimum": 0,
               "type": "number"
+            },
+            "damage_type": {
+              "description": "n35 types: the DamageTypes type of this quest weapon's rounds (weapons.json wins for an id in both).",
+              "enum": [
+                "pierce",
+                "slash",
+                "rend",
+                "blunt",
+                "electric",
+                "plasma",
+                "fire",
+                "blast"
+              ]
             },
             "damage_vs_rivet": {
               "minimum": 0,

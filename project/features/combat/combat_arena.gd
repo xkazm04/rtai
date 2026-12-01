@@ -32,6 +32,7 @@ var boss: Fighter = null
 var tazer: RoboTazer = null
 var boss_anchor: Vector2 = Vector2.ZERO
 var rifle_ammo: int = 0
+var legacy_cadence: bool = GunCadence.old_profile()
 var kills: int = 0
 var kills_now: int = 0
 var kill_weapon: StringName = &""
@@ -132,9 +133,10 @@ func rivet_fire(at: Vector2) -> bool:
 	var w: CombatTuning.Weapon = tuning.weapon(rivet.weapon)
 	rivet.facing = (at - rivet.pos).normalized()
 	shots.append(Shot.fire(rivet, rivet.facing, w))
-	rivet.cooldown = w.cooldown_ticks if w.burst <= 1 else w.burst_gap_ticks
+	rivet.cooldown = w.cooldown_ticks
 	if rivet.weapon == &"assault-rifle":
 		rifle_ammo -= 1
+		rivet.cooldown = GunCadence.rifle_delay(w, rifle_ammo, legacy_cadence)
 		if rifle_ammo <= 0:
 			rivet.weapon = &"gloria"
 	return true
@@ -181,7 +183,7 @@ func damage(
 		return
 	if guard != null and guard.blocks_melee(self, victim, killer_id, weapon, kind):
 		return
-	amount *= MeleeLethal.damage_scale(self, victim, kind, killer_id, weapon)
+	amount *= DamageResist.scale(self, victim, kind, killer_id, weapon)  # n35: armour + type
 	kind = MeleeLethal.death_kind(kind)
 	if victim.hp - amount <= 0.0 and victim.kind != Fighter.Kind.RIVET:
 		_events.actor_killed.emit(killer_id, victim.id, kind)
@@ -193,6 +195,8 @@ func damage(
 	elif victim.kind != Fighter.Kind.RIVET:
 		wounded.emit(victim, weapon)
 	MoveCarry.take(self, victim, amount, killer_id, weapon)
+	@warning_ignore("return_value_discarded")  # n35 T3: an effective typed hit holds a robot
+	TypeStagger.after_hit(self, victim, weapon)
 
 
 func write_state(out: StreamPeerBuffer) -> void:

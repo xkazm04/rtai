@@ -119,3 +119,13 @@ func test_pit_boss_body_flag_takes_precedence_over_the_human_id() -> void:
 	hands.combo.press()
 	pit.hurt(target, 1.0, Vector2.RIGHT, hands.combo)
 	assert_eq(target.hp, 49.0)
+
+
+## n35 types: these figures pin the armour meaning (plate, cover, damage_k) with --damage-types=off;
+## per-type resists are pinned in test_damage_resist.gd.
+func before_all() -> void:
+	DamageResist.mode = &"off"
+
+
+func after_all() -> void:
+	DamageResist.mode = &""

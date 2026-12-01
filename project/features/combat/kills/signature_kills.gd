@@ -54,7 +54,7 @@ func _init(p_table: SignatureKillTable, rng: RandomNumberGenerator) -> void:
 ## The kill event: true when a signature kill replaced the standard death (the victim's facing
 ## turns the piece offsets; a robot never takes a row).
 func on_kill(e: KillEvent) -> bool:
-	var row: SignatureKill = table.for_weapon(e.weapon, e.archetype) if e.human else null
+	var row: SignatureKill = table.for_human(e.weapon, e.archetype) if e.human else null
 	if e.shutdown:
 		row = table.shutdown(e.archetype, e.weapon)
 	if row == null and e.human and e.damage_type == &"burned":  # any fire death (puff, patch)

@@ -6,6 +6,18 @@ var _bitten: Dictionary[Fighter, Vector2] = {}
 var _swing: int = -1
 
 
+## The block carries the striking weapon. The wounded marker remains the single generic
+## contact counted by the gauntlet and the matrix, without asking flesh-hit listeners to play.
+class Blocks:
+	signal landed(victim: Fighter, weapon: StringName)
+
+
+static func blocks(arena: CombatArena) -> Blocks:
+	if not arena.has_meta(MeleeLethal.BLOCK):
+		arena.set_meta(MeleeLethal.BLOCK, Blocks.new())
+	return arena.get_meta(MeleeLethal.BLOCK)
+
+
 func land(
 	arena: CombatArena, f: Fighter, combo: MeleeCombo, dir: Vector2, outcome: MeleeLethal.Contact
 ) -> bool:
@@ -15,6 +27,7 @@ func land(
 		MeleeLethal.Contact.NORMAL:
 			arena.damage(f, combo.current().damage, arena.rivet.id, combo.table.id)
 		MeleeLethal.Contact.BLOCKED:
+			blocks(arena).landed.emit(f, combo.table.id)
 			arena.wounded.emit(f, MeleeLethal.BLOCK)
 		MeleeLethal.Contact.GRIND:
 			_bitten[f] = dir

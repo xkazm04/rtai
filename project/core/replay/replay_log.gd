@@ -18,6 +18,7 @@ const SIM_FLAGS: PackedStringArray = [
 	"--foe-gun-damage",
 	"--foe-moves",
 	"--foe-shooters",
+	"--gun-cadence",
 	"--hit-shove",
 	"--kill-feed",
 	"--melee-sweep",

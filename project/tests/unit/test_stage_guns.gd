@@ -19,7 +19,7 @@ func test_gloria_fires_as_her_table_row() -> void:
 	_guns().sync(arena)
 	assert_not_null(arena.gun)
 	assert_eq(arena.gun.trigger.spec.id, &"gloria")
-	assert_true(arena.gun.tap, "a held fire re-fires Gloria, as the evening path did")
+	assert_false(arena.gun.tap, "a human needs another press for Gloria")
 
 
 func test_the_rifle_keeps_the_quest_path() -> void:

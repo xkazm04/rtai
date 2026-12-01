@@ -425,6 +425,44 @@
         2.2,
         2.8
       ],
+      "variants": {
+        "contractor": {
+          "cells": {
+            "at": [
+              0,
+              3,
+              7,
+              12
+            ],
+            "grids": {
+              "p55": {
+                "*": "contractor_cannon_blowback.png"
+              },
+              "p70": {
+                "*": "contractor_cannon_blowback.png"
+              }
+            }
+          }
+        },
+        "rocket_trooper": {
+          "cells": {
+            "at": [
+              0,
+              3,
+              7,
+              12
+            ],
+            "grids": {
+              "p55": {
+                "*": "rocket_trooper_cannon_blowback.png"
+              },
+              "p70": {
+                "*": "rocket_trooper_cannon_blowback.png"
+              }
+            }
+          }
+        }
+      },
       "weapon": "hand_cannon",
       "wound_m": 0.2
     },
@@ -603,6 +641,24 @@
           "spray": 18,
           "spray_cone_deg": 48
         },
+        "robot_gunner": {
+          "cut_deg": 30,
+          "cut_up_m": 1.05,
+          "fx": {
+            "part_m": 0.4
+          },
+          "split_topple_deg": 66,
+          "spray": 0
+        },
+        "robot_thug": {
+          "cut_deg": 38,
+          "cut_up_m": 1,
+          "fx": {
+            "part_m": 0.45
+          },
+          "split_topple_deg": 70,
+          "spray": 0
+        },
         "rocket_trooper": {
           "cut_deg": 68,
           "cut_up_m": 1.1,
@@ -617,6 +673,24 @@
           "split_topple_deg": 72,
           "spray": 12,
           "spray_cone_deg": 34
+        },
+        "sentry_turret": {
+          "cut_deg": 14,
+          "cut_up_m": 0.55,
+          "fx": {
+            "part_m": 0.35
+          },
+          "split_topple_deg": 42,
+          "spray": 0
+        },
+        "shield_robot": {
+          "cut_deg": 46,
+          "cut_up_m": 1.15,
+          "fx": {
+            "part_m": 0.45
+          },
+          "split_topple_deg": 76,
+          "spray": 0
         },
         "swat": {
           "cut_deg": 55,
@@ -745,6 +819,24 @@
           "scorch_line_m": 1.7,
           "split_topple_deg": 82
         },
+        "robot_gunner": {
+          "cut_deg": 36,
+          "cut_up_m": 1,
+          "fx": {
+            "part_m": 0.5
+          },
+          "split_topple_deg": 70,
+          "spray": 0
+        },
+        "robot_thug": {
+          "cut_deg": 44,
+          "cut_up_m": 0.95,
+          "fx": {
+            "part_m": 0.5
+          },
+          "split_topple_deg": 74,
+          "spray": 0
+        },
         "rocket_trooper": {
           "cut_deg": 9,
           "cut_up_m": 1.32,
@@ -758,6 +850,24 @@
           ],
           "scorch_line_m": 1.55,
           "split_topple_deg": 93
+        },
+        "sentry_turret": {
+          "cut_deg": 18,
+          "cut_up_m": 0.5,
+          "fx": {
+            "part_m": 0.4
+          },
+          "split_topple_deg": 46,
+          "spray": 0
+        },
+        "shield_robot": {
+          "cut_deg": 50,
+          "cut_up_m": 1.1,
+          "fx": {
+            "part_m": 0.5
+          },
+          "split_topple_deg": 80,
+          "spray": 0
         },
         "swat": {
           "cut_deg": 41,
@@ -865,6 +975,28 @@
           "spray": 29,
           "spray_cone_deg": 64
         },
+        "robot_gunner": {
+          "cut_deg": 6,
+          "cut_up_m": 1,
+          "fx": {
+            "part_m": 0.3
+          },
+          "grind_ticks": 30,
+          "saw_chunks": 6,
+          "split_topple_deg": 68,
+          "spray": 0
+        },
+        "robot_thug": {
+          "cut_deg": 8,
+          "cut_up_m": 0.95,
+          "fx": {
+            "part_m": 0.3
+          },
+          "grind_ticks": 30,
+          "saw_chunks": 6,
+          "split_topple_deg": 72,
+          "spray": 0
+        },
         "rocket_trooper": {
           "cut_deg": 27,
           "cut_up_m": 1.17,
@@ -881,6 +1013,28 @@
           "split_topple_deg": 84,
           "spray": 23,
           "spray_cone_deg": 57
+        },
+        "sentry_turret": {
+          "cut_deg": 4,
+          "cut_up_m": 0.5,
+          "fx": {
+            "part_m": 0.25
+          },
+          "grind_ticks": 26,
+          "saw_chunks": 5,
+          "split_topple_deg": 40,
+          "spray": 0
+        },
+        "shield_robot": {
+          "cut_deg": 10,
+          "cut_up_m": 1.1,
+          "fx": {
+            "part_m": 0.3
+          },
+          "grind_ticks": 34,
+          "saw_chunks": 7,
+          "split_topple_deg": 74,
+          "spray": 0
         },
         "swat": {
           "cut_deg": 20,
@@ -1320,6 +1474,44 @@
         0,
         0
       ],
+      "variants": {
+        "contractor": {
+          "cells": {
+            "at": [
+              0,
+              8,
+              14,
+              21
+            ],
+            "grids": {
+              "p55": {
+                "*": "contractor_pistol_snap.png"
+              },
+              "p70": {
+                "*": "contractor_pistol_snap.png"
+              }
+            }
+          }
+        },
+        "rocket_trooper": {
+          "cells": {
+            "at": [
+              0,
+              8,
+              14,
+              21
+            ],
+            "grids": {
+              "p55": {
+                "*": "rocket_trooper_pistol_snap.png"
+              },
+              "p70": {
+                "*": "rocket_trooper_pistol_snap.png"
+              }
+            }
+          }
+        }
+      },
       "weapon": "pistol"
     },
     {
@@ -1435,6 +1627,46 @@
         0,
         0
       ],
+      "variants": {
+        "contractor": {
+          "cells": {
+            "at": [
+              0,
+              4,
+              7,
+              10,
+              18
+            ],
+            "grids": {
+              "p55": {
+                "*": "contractor_smg_stitch.png"
+              },
+              "p70": {
+                "*": "contractor_smg_stitch.png"
+              }
+            }
+          }
+        },
+        "rocket_trooper": {
+          "cells": {
+            "at": [
+              0,
+              4,
+              7,
+              10,
+              18
+            ],
+            "grids": {
+              "p55": {
+                "*": "rocket_trooper_smg_stitch.png"
+              },
+              "p70": {
+                "*": "rocket_trooper_smg_stitch.png"
+              }
+            }
+          }
+        }
+      },
       "weapon": "machine_pistol"
     },
     {
@@ -1696,6 +1928,48 @@
         0,
         0
       ],
+      "variants": {
+        "contractor": {
+          "cells": {
+            "at": [
+              0,
+              12,
+              24
+            ],
+            "grids": {
+              "p55": {
+                "*": "contractor_gatling_shred.png"
+              },
+              "p70": {
+                "*": "contractor_gatling_shred.png"
+              }
+            }
+          },
+          "fx": {
+            "cells_turn_from": -1
+          }
+        },
+        "rocket_trooper": {
+          "cells": {
+            "at": [
+              0,
+              12,
+              24
+            ],
+            "grids": {
+              "p55": {
+                "*": "rocket_trooper_gatling_shred.png"
+              },
+              "p70": {
+                "*": "rocket_trooper_gatling_shred.png"
+              }
+            }
+          },
+          "fx": {
+            "cells_turn_from": -1
+          }
+        }
+      },
       "weapon": "gatling"
     },
     {
@@ -2438,6 +2712,126 @@
         }
       },
       "weapon": "claw_discharge_shutdown"
+    },
+    {
+      "blot_m": 0.16,
+      "bounce": 0.08,
+      "cone_deg": 4,
+      "doc": "The short burst rocks the equipped chest twice, forces one step back along the shot and drops the victim. The five wave humans each keep their own four drawings.",
+      "ground_drag": 9,
+      "hitstop_ticks": 3,
+      "id": "rifle_burst",
+      "launch_mps": [
+        1.9,
+        2.1
+      ],
+      "pieces": [
+        "body"
+      ],
+      "spin_dps": [
+        0,
+        0
+      ],
+      "spray": 6,
+      "spray_cone_deg": 20,
+      "style": "blowback",
+      "up_mps": [
+        0,
+        0
+      ],
+      "variants": {
+        "contractor": {
+          "cells": {
+            "at": [
+              0,
+              4,
+              10,
+              19
+            ],
+            "grids": {
+              "p55": {
+                "*": "contractor_rifle_burst.png"
+              },
+              "p70": {
+                "*": "contractor_rifle_burst.png"
+              }
+            }
+          }
+        },
+        "patrol_cop": {
+          "cells": {
+            "at": [
+              0,
+              4,
+              10,
+              19
+            ],
+            "grids": {
+              "p55": {
+                "*": "cop_patrol_rifle_burst.png"
+              },
+              "p70": {
+                "*": "cop_patrol_rifle_burst.png"
+              }
+            }
+          }
+        },
+        "riot_cop": {
+          "cells": {
+            "at": [
+              0,
+              4,
+              10,
+              19
+            ],
+            "grids": {
+              "p55": {
+                "*": "cop_riot_rifle_burst.png"
+              },
+              "p70": {
+                "*": "cop_riot_rifle_burst.png"
+              }
+            }
+          }
+        },
+        "rocket_trooper": {
+          "cells": {
+            "at": [
+              0,
+              4,
+              10,
+              19
+            ],
+            "grids": {
+              "p55": {
+                "*": "rocket_trooper_rifle_burst.png"
+              },
+              "p70": {
+                "*": "rocket_trooper_rifle_burst.png"
+              }
+            }
+          }
+        },
+        "swat": {
+          "cells": {
+            "at": [
+              0,
+              4,
+              10,
+              19
+            ],
+            "grids": {
+              "p55": {
+                "*": "swat_rifle_burst.png"
+              },
+              "p70": {
+                "*": "swat_rifle_burst.png"
+              }
+            }
+          }
+        }
+      },
+      "weapon": "assault_rifle"
     }
   ],
   "leftover_budget": 12,

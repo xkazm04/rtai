@@ -54,7 +54,7 @@ states. It never creates a waiver, so a new fail stays a fail.
 ## Stages, in order
 
 Each stage below gives the exact command and what counts as a pass. Thresholds live in
-`tools/enemy/stages.mjs` (`READ_MIN` 2, `JUDGE_BAR` 2 of 3, `TELL_MIN_PX` 300, `TTK_SPREAD` 2.5).
+`tools/enemy/stages.mjs` (`READ_MIN` 2, `JUDGE_SHARE` two thirds of the judges, at least `JUDGE_MIN` 3 judges, `TELL_MIN_PX` 300, `TTK_SPREAD` 2.5).
 
 ### 1. `data`: data row (table)
 
@@ -94,17 +94,23 @@ node tools/gauntlet/kinds.mjs --out=<dir> --seeds=20
 
 ### 3. `sheets`: sheets (table)
 
-The sheets live at `project/features/characters/art/view/{p70,p55}/<art>_*.png`:
+Check the equipped view at p70 and p55. The register follows the filenames in
+cast_cards.json and the walk selected by each anchor class. For patrol, riot and SWAT it
+checks the walks drawn in and out of the rig pool, plus the native fall or its selected
+in-between grid.
 
-- walk and run (mobile kinds only)
-- attack
-- fall, at both pitches
-- hit, at p70 (the basic wound reuses p70)
+| Role | Required when | Resource checked |
+|---|---|---|
+| Walk | The kind moves. | The walk selected at that pitch, including four/eight-row substitutions. |
+| Run | A deployed controller has a distinct run gait. | The selected fast strip or TRAVEL sheet at each pitch. Squad split steering, patrol retreat and SWAT bounds qualify. |
+| Attack | The equipped view draws action-specific outgoing rows. | The configured action at each pitch, including both cannon and stomp on the war machine. Patrol, riot and SWAT animate their weapons or rig during attacks. |
+| Hit | Every kind. | The configured basic hit at each pitch. Both cop rig pitches select the same p70 wound. |
+| Fall | Every kind. | The selected fall at each pitch. The three cop rigs use the p70 in-betweens and p55 long falls. |
 
-Draw them by the cast checklist ([`docs/art/cast-checklist.md`](../art/cast-checklist.md)): Codex
-image generation, cutters under `tools/art/`.
-
-**Pass:** every role has a file at every pitch.
+**Pass** when every required selection resolves to an existing PNG in its selected pitch.
+A missing selection fails even if the directory contains an older sheet for that role.
+For a new controller or equipped view, extend the role resolution and its exact-state tests.
+Use the [cast checklist](../art/cast-checklist.md) for grid, registration and in-play proof.
 
 ### 4. `facings`: facings (hand)
 
@@ -235,7 +241,7 @@ can only go down.
 - When a waived stage starts to pass, the tool prints `waiver no longer needed`. Record `pass` (or
   run `--sync`), then run `node tools/enemy/register.mjs --update` to tighten the baseline.
 
-The 12 kinds shipped before the register carry 90 waivers. Each one reads `n35 baseline: <gap>`.
+The 12 kinds shipped before the register started with 90 waivers. Each original waiver reads `n35 baseline: <gap>`.
 They are the backlog, not a precedent.
 
 A new kind should reach `deployed` with no waiver. Waive a stage only when the owner has accepted

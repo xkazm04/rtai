@@ -1,0 +1,639 @@
+{
+  "foe_sig": "",
+  "kinds": {
+    "riot_baton": {
+      "archetype": "riot_cop",
+      "cells": {
+        "idle": "cop_riot_planted8_armed_walk.png#1,1",
+        "mid": "cop_riot_attack.png#1,0",
+        "strike": "cop_riot_attack.png#1,2"
+      },
+      "diff": {
+        "idle_32_mid": {
+          "bbox_growth_px": [
+            3,
+            8
+          ],
+          "bbox_idle": [
+            40,
+            47
+          ],
+          "bbox_other": [
+            43,
+            55
+          ],
+          "changed_px": 1398
+        },
+        "idle_32_strike": {
+          "bbox_growth_px": [
+            -3,
+            -2
+          ],
+          "bbox_idle": [
+            40,
+            47
+          ],
+          "bbox_other": [
+            37,
+            45
+          ],
+          "changed_px": 1263
+        },
+        "idle_64_mid": {
+          "bbox_growth_px": [
+            5,
+            17
+          ],
+          "bbox_idle": [
+            81,
+            93
+          ],
+          "bbox_other": [
+            86,
+            110
+          ],
+          "changed_px": 5654
+        },
+        "idle_64_strike": {
+          "bbox_growth_px": [
+            -4,
+            -3
+          ],
+          "bbox_idle": [
+            81,
+            93
+          ],
+          "bbox_other": [
+            77,
+            90
+          ],
+          "changed_px": 5139
+        }
+      },
+      "dist_m": 1.2,
+      "forced_state": false,
+      "state": "FIRE",
+      "tell_s": 0.55,
+      "tell_ticks": 33,
+      "ticks": {
+        "onset": 30,
+        "strike": 63
+      }
+    },
+    "robot_gunner": {
+      "archetype": "robot_gunner",
+      "cells": {
+        "idle": "robot_gunner_planted8_armed_walk.png#1,1",
+        "mid": "robot_gunner_attack.png#1,0",
+        "strike": "robot_gunner_attack.png#1,2"
+      },
+      "diff": {
+        "idle_32_mid": {
+          "bbox_growth_px": [
+            31,
+            46
+          ],
+          "bbox_idle": [
+            59,
+            67
+          ],
+          "bbox_other": [
+            90,
+            113
+          ],
+          "changed_px": 2705
+        },
+        "idle_32_strike": {
+          "bbox_growth_px": [
+            4,
+            8
+          ],
+          "bbox_idle": [
+            59,
+            67
+          ],
+          "bbox_other": [
+            63,
+            75
+          ],
+          "changed_px": 2678
+        },
+        "idle_64_mid": {
+          "bbox_growth_px": [
+            66,
+            94
+          ],
+          "bbox_idle": [
+            118,
+            135
+          ],
+          "bbox_other": [
+            184,
+            229
+          ],
+          "changed_px": 10849
+        },
+        "idle_64_strike": {
+          "bbox_growth_px": [
+            9,
+            15
+          ],
+          "bbox_idle": [
+            118,
+            135
+          ],
+          "bbox_other": [
+            127,
+            150
+          ],
+          "changed_px": 10743
+        }
+      },
+      "dist_m": 7.0,
+      "forced_state": false,
+      "state": "FIRE",
+      "tell_s": 0.9,
+      "tell_ticks": 54,
+      "ticks": {
+        "onset": 20,
+        "strike": 74
+      }
+    },
+    "rocket_trooper": {
+      "archetype": "rocket_trooper",
+      "cells": {
+        "idle": "rocket_trooper_planted8_armed_walk.png#1,0",
+        "mid": "rocket_trooper_attack.png#1,0",
+        "strike": "rocket_trooper_attack.png#1,2"
+      },
+      "diff": {
+        "idle_32_mid": {
+          "bbox_growth_px": [
+            33,
+            57
+          ],
+          "bbox_idle": [
+            52,
+            49
+          ],
+          "bbox_other": [
+            85,
+            106
+          ],
+          "changed_px": 2009
+        },
+        "idle_32_strike": {
+          "bbox_growth_px": [
+            30,
+            1
+          ],
+          "bbox_idle": [
+            52,
+            49
+          ],
+          "bbox_other": [
+            82,
+            50
+          ],
+          "changed_px": 1990
+        },
+        "idle_64_mid": {
+          "bbox_growth_px": [
+            66,
+            114
+          ],
+          "bbox_idle": [
+            104,
+            99
+          ],
+          "bbox_other": [
+            170,
+            213
+          ],
+          "changed_px": 8036
+        },
+        "idle_64_strike": {
+          "bbox_growth_px": [
+            61,
+            0
+          ],
+          "bbox_idle": [
+            104,
+            99
+          ],
+          "bbox_other": [
+            165,
+            99
+          ],
+          "changed_px": 8011
+        }
+      },
+      "dist_m": 8.0,
+      "forced_state": true,
+      "state": "ENGAGE",
+      "tell_s": 0.8,
+      "tell_ticks": 48,
+      "ticks": {
+        "onset": 151,
+        "strike": 199
+      }
+    },
+    "shield_lunge": {
+      "archetype": "shield_robot",
+      "cells": {
+        "idle": "shield_robot_armed_walk.png#1,1",
+        "mid": "shield_robot_attack.png#1,0",
+        "strike": "shield_robot_attack.png#1,2"
+      },
+      "diff": {
+        "idle_32_mid": {
+          "bbox_growth_px": [
+            -39,
+            15
+          ],
+          "bbox_idle": [
+            120,
+            84
+          ],
+          "bbox_other": [
+            81,
+            99
+          ],
+          "changed_px": 3420
+        },
+        "idle_32_strike": {
+          "bbox_growth_px": [
+            -29,
+            15
+          ],
+          "bbox_idle": [
+            120,
+            84
+          ],
+          "bbox_other": [
+            91,
+            99
+          ],
+          "changed_px": 4024
+        },
+        "idle_64_mid": {
+          "bbox_growth_px": [
+            -74,
+            30
+          ],
+          "bbox_idle": [
+            240,
+            169
+          ],
+          "bbox_other": [
+            166,
+            199
+          ],
+          "changed_px": 13558
+        },
+        "idle_64_strike": {
+          "bbox_growth_px": [
+            -54,
+            30
+          ],
+          "bbox_idle": [
+            240,
+            169
+          ],
+          "bbox_other": [
+            186,
+            199
+          ],
+          "changed_px": 15955
+        }
+      },
+      "dist_m": 1.8,
+      "forced_state": false,
+      "state": "FIRE",
+      "tell_s": 0.8,
+      "tell_ticks": 48,
+      "ticks": {
+        "onset": 30,
+        "strike": 78
+      }
+    },
+    "thug_claw": {
+      "archetype": "robot_thug",
+      "cells": {
+        "idle": "robot_thug_planted8_armed_walk.png#1,0",
+        "mid": "robot_thug_attack.png#1,0",
+        "strike": "robot_thug_attack.png#1,2"
+      },
+      "diff": {
+        "idle_32_mid": {
+          "bbox_growth_px": [
+            45,
+            12
+          ],
+          "bbox_idle": [
+            78,
+            84
+          ],
+          "bbox_other": [
+            123,
+            96
+          ],
+          "changed_px": 7933
+        },
+        "idle_32_strike": {
+          "bbox_growth_px": [
+            34,
+            7
+          ],
+          "bbox_idle": [
+            78,
+            84
+          ],
+          "bbox_other": [
+            112,
+            91
+          ],
+          "changed_px": 7782
+        },
+        "idle_64_mid": {
+          "bbox_growth_px": [
+            89,
+            24
+          ],
+          "bbox_idle": [
+            157,
+            169
+          ],
+          "bbox_other": [
+            246,
+            193
+          ],
+          "changed_px": 31678
+        },
+        "idle_64_strike": {
+          "bbox_growth_px": [
+            69,
+            13
+          ],
+          "bbox_idle": [
+            157,
+            169
+          ],
+          "bbox_other": [
+            226,
+            182
+          ],
+          "changed_px": 31139
+        }
+      },
+      "dist_m": 1.5,
+      "forced_state": false,
+      "state": "FIRE",
+      "tell_s": 0.8,
+      "tell_ticks": 48,
+      "ticks": {
+        "onset": 30,
+        "strike": 78
+      }
+    },
+    "turret": {
+      "archetype": "sentry_turret",
+      "cells": {
+        "idle": "sentry_turret_attack.png#1,0",
+        "mid": "sentry_turret_attack.png#2,1",
+        "strike": "sentry_turret_attack.png#0,3"
+      },
+      "diff": {
+        "idle_32_mid": {
+          "bbox_growth_px": [
+            68,
+            4
+          ],
+          "bbox_idle": [
+            45,
+            47
+          ],
+          "bbox_other": [
+            113,
+            51
+          ],
+          "changed_px": 1305
+        },
+        "idle_32_strike": {
+          "bbox_growth_px": [
+            -1,
+            14
+          ],
+          "bbox_idle": [
+            45,
+            47
+          ],
+          "bbox_other": [
+            44,
+            61
+          ],
+          "changed_px": 1561
+        },
+        "idle_64_mid": {
+          "bbox_growth_px": [
+            136,
+            7
+          ],
+          "bbox_idle": [
+            91,
+            96
+          ],
+          "bbox_other": [
+            227,
+            103
+          ],
+          "changed_px": 5178
+        },
+        "idle_64_strike": {
+          "bbox_growth_px": [
+            -1,
+            28
+          ],
+          "bbox_idle": [
+            91,
+            96
+          ],
+          "bbox_other": [
+            90,
+            124
+          ],
+          "changed_px": 6221
+        }
+      },
+      "dist_m": 8.0,
+      "forced_state": false,
+      "state": "RECOVER",
+      "tell_s": 0.6,
+      "tell_ticks": 36,
+      "ticks": {
+        "onset": 39,
+        "strike": 152
+      }
+    },
+    "war_cannon": {
+      "archetype": "war_machine",
+      "cells": {
+        "idle": "war_machine_planted8_armed_walk.png#1,2",
+        "mid": "war_machine_attack.png#1,0",
+        "strike": "war_machine_attack.png#1,2"
+      },
+      "diff": {
+        "idle_32_mid": {
+          "bbox_growth_px": [
+            -90,
+            -49
+          ],
+          "bbox_idle": [
+            191,
+            191
+          ],
+          "bbox_other": [
+            101,
+            142
+          ],
+          "changed_px": 12908
+        },
+        "idle_32_strike": {
+          "bbox_growth_px": [
+            -123,
+            -82
+          ],
+          "bbox_idle": [
+            191,
+            191
+          ],
+          "bbox_other": [
+            68,
+            109
+          ],
+          "changed_px": 13278
+        },
+        "idle_64_mid": {
+          "bbox_growth_px": [
+            -181,
+            -98
+          ],
+          "bbox_idle": [
+            383,
+            383
+          ],
+          "bbox_other": [
+            202,
+            285
+          ],
+          "changed_px": 51885
+        },
+        "idle_64_strike": {
+          "bbox_growth_px": [
+            -245,
+            -166
+          ],
+          "bbox_idle": [
+            383,
+            383
+          ],
+          "bbox_other": [
+            138,
+            217
+          ],
+          "changed_px": 53562
+        }
+      },
+      "dist_m": 10.0,
+      "forced_state": false,
+      "state": "RECOVER",
+      "tell_s": 1.2,
+      "tell_ticks": 72,
+      "ticks": {
+        "onset": 37,
+        "strike": 109
+      }
+    },
+    "war_stomp": {
+      "archetype": "war_machine",
+      "cells": {
+        "idle": "war_machine_planted8_armed_walk.png#2,2",
+        "mid": "war_machine_stomp.png#1,3",
+        "strike": "war_machine_stomp.png#1,1"
+      },
+      "diff": {
+        "idle_32_mid": {
+          "bbox_growth_px": [
+            86,
+            47
+          ],
+          "bbox_idle": [
+            61,
+            102
+          ],
+          "bbox_other": [
+            147,
+            149
+          ],
+          "changed_px": 6019
+        },
+        "idle_32_strike": {
+          "bbox_growth_px": [
+            130,
+            41
+          ],
+          "bbox_idle": [
+            61,
+            102
+          ],
+          "bbox_other": [
+            191,
+            143
+          ],
+          "changed_px": 11623
+        },
+        "idle_64_mid": {
+          "bbox_growth_px": [
+            174,
+            93
+          ],
+          "bbox_idle": [
+            122,
+            206
+          ],
+          "bbox_other": [
+            296,
+            299
+          ],
+          "changed_px": 24313
+        },
+        "idle_64_strike": {
+          "bbox_growth_px": [
+            261,
+            80
+          ],
+          "bbox_idle": [
+            122,
+            206
+          ],
+          "bbox_other": [
+            383,
+            286
+          ],
+          "changed_px": 46570
+        }
+      },
+      "dist_m": 2.5,
+      "forced_state": false,
+      "state": "RECOVER",
+      "tell_s": 0.8,
+      "tell_ticks": 48,
+      "ticks": {
+        "onset": 24,
+        "strike": 72
+      }
+    }
+  },
+  "pitch": 55,
+  "schema": "gtai.foe-tells/1"
+}

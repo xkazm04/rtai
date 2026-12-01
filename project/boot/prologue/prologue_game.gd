@@ -2,7 +2,9 @@ class_name PrologueGame
 extends Node
 ## Prologue composition root, also used by the dev scene. The pilot always uses wheel controls.
 
-const KNOWN_FLAGS: PackedStringArray = ["--bot", "--result", "--seed", "--yard-dressing"]
+const KNOWN_FLAGS: PackedStringArray = [
+	"--bot", "--gun-cadence", "--hit-cues", "--result", "--seed", "--yard-dressing"
+]
 const FIXED_FPS: int = 60
 const TABLE: String = "res://data/tables/prologue_stage.json"
 const SCHEMA: String = "gtai.prologue_stage/1"
@@ -95,6 +97,7 @@ func _open(plan: PrologueYard, data: DataTable) -> void:
 	bodies = PrologueBodies.place(stage, data, world.context())
 	stage.arena.rivet.weapon = &""
 	stage.pilot.carry = RivetWheel.carry_for(stage.arena)
+	stage.set_campaign_cadence(GunCadence.old_profile())
 	live = PadAimAssist.wired(LiveInput.new(actions), stage.get.bind(&"arena"))
 	world.loop().set_input(live)
 	add_child(world)

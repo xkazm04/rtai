@@ -163,6 +163,7 @@ func _engage(foe: BotView.Hostile, tick: int) -> Intent:
 	intent.aim = me.pos.direction_to(visible) if visible.is_finite() else dir
 	intent.reach = distance
 	var slot: BotView.Slot = _view.weapon_for(distance, MELEE_M)
+	slot = BotTypePick.pick(_view.held_slots(), slot, distance, MELEE_M, foe.archetype)
 	var reach: float = slot.reach if slot != null else MELEE_M
 	var blocked: bool = not visible.is_finite()
 	var side: float = 1.0 if tick % (2 * STRAFE_TICKS) < STRAFE_TICKS else -1.0

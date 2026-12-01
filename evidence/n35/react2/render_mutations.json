@@ -1,0 +1,339 @@
+{
+  "file": "features/combat/react/human_card_impact.gd",
+  "source_sha256": "1b421fd6387be06c32a7b15414d9da72a7423cfe7f78f441aa9c042d9b7485d6",
+  "seed": 1,
+  "ppm": 64,
+  "probes": [
+    {
+      "gun": "rocket_launcher",
+      "kind": "swat",
+      "id": 6,
+      "line": 32,
+      "column": 13,
+      "from": "0",
+      "to": "1",
+      "different_pixels_by_tick": {
+        "0": 3886,
+        "2": 0,
+        "6": 0,
+        "12": 0,
+        "24": 0
+      },
+      "caught": true
+    },
+    {
+      "gun": "rocket_launcher",
+      "kind": "swat",
+      "id": 16,
+      "line": 37,
+      "column": 36,
+      "from": "==",
+      "to": "!=",
+      "different_pixels_by_tick": {
+        "0": 3886,
+        "2": 0,
+        "6": 0,
+        "12": 0,
+        "24": 0
+      },
+      "caught": true
+    },
+    {
+      "gun": "rocket_launcher",
+      "kind": "swat",
+      "id": 17,
+      "line": 37,
+      "column": 44,
+      "from": "or",
+      "to": "and",
+      "different_pixels_by_tick": {
+        "0": 0,
+        "2": 0,
+        "6": 0,
+        "12": 0,
+        "24": 0
+      },
+      "caught": false
+    },
+    {
+      "gun": "rocket_launcher",
+      "kind": "swat",
+      "id": 20,
+      "line": 40,
+      "column": 57,
+      "from": "1.0",
+      "to": "0.0",
+      "different_pixels_by_tick": {
+        "0": 3886,
+        "2": 0,
+        "6": 0,
+        "12": 0,
+        "24": 0
+      },
+      "caught": true
+    },
+    {
+      "gun": "rocket_launcher",
+      "kind": "swat",
+      "id": 21,
+      "line": 40,
+      "column": 63,
+      "from": "1.0",
+      "to": "0.0",
+      "different_pixels_by_tick": {
+        "0": 0,
+        "2": 0,
+        "6": 0,
+        "12": 0,
+        "24": 0
+      },
+      "caught": false
+    },
+    {
+      "gun": "rocket_launcher",
+      "kind": "swat",
+      "id": 25,
+      "line": 43,
+      "column": 54,
+      "from": "*",
+      "to": "/",
+      "different_pixels_by_tick": {
+        "0": 4700,
+        "2": 0,
+        "6": 0,
+        "12": 0,
+        "24": 0
+      },
+      "caught": true
+    },
+    {
+      "gun": "rocket_launcher",
+      "kind": "swat",
+      "id": 26,
+      "line": 45,
+      "column": 36,
+      "from": "*",
+      "to": "/",
+      "different_pixels_by_tick": {
+        "0": 3886,
+        "2": 0,
+        "6": 0,
+        "12": 0,
+        "24": 0
+      },
+      "caught": true
+    },
+    {
+      "gun": "pistol",
+      "kind": "patrol_cop",
+      "id": 63,
+      "line": 101,
+      "column": 6,
+      "from": "not ",
+      "to": "",
+      "different_pixels_by_tick": {
+        "0": 164,
+        "2": 142,
+        "6": 105,
+        "12": 0,
+        "24": 0
+      },
+      "caught": true
+    },
+    {
+      "gun": "chainsaw",
+      "kind": "patrol_cop",
+      "id": 68,
+      "line": 106,
+      "column": 12,
+      "from": "+=",
+      "to": "-=",
+      "different_pixels_by_tick": {
+        "0": 427,
+        "2": 370,
+        "6": 271,
+        "12": 0,
+        "24": 0
+      },
+      "caught": true
+    },
+    {
+      "gun": "hand_cannon",
+      "kind": "contractor",
+      "id": 85,
+      "line": 123,
+      "column": 26,
+      "from": "+",
+      "to": "-",
+      "different_pixels_by_tick": {
+        "0": 0,
+        "2": 0,
+        "6": 0,
+        "12": 0,
+        "24": 0
+      },
+      "caught": false
+    },
+    {
+      "gun": "pistol",
+      "kind": "patrol_cop",
+      "id": 89,
+      "line": 131,
+      "column": 24,
+      "from": "-",
+      "to": "+",
+      "different_pixels_by_tick": {
+        "0": 0,
+        "2": 147,
+        "6": 243,
+        "12": 0,
+        "24": 0
+      },
+      "caught": true
+    },
+    {
+      "gun": "pistol",
+      "kind": "patrol_cop",
+      "id": 97,
+      "line": 133,
+      "column": 56,
+      "from": "0.6",
+      "to": "1.6",
+      "different_pixels_by_tick": {
+        "0": 255,
+        "2": 223,
+        "6": 179,
+        "12": 0,
+        "24": 0
+      },
+      "caught": true
+    },
+    {
+      "gun": "pistol",
+      "kind": "patrol_cop",
+      "id": 100,
+      "line": 134,
+      "column": 43,
+      "from": "3.8",
+      "to": "4.8",
+      "different_pixels_by_tick": {
+        "0": 68,
+        "2": 54,
+        "6": 46,
+        "12": 0,
+        "24": 0
+      },
+      "caught": true
+    },
+    {
+      "gun": "pistol",
+      "kind": "riot_cop",
+      "id": 109,
+      "line": 138,
+      "column": 46,
+      "from": "or",
+      "to": "and",
+      "different_pixels_by_tick": {
+        "0": 109,
+        "2": 90,
+        "6": 53,
+        "12": 0,
+        "24": 0
+      },
+      "caught": true
+    },
+    {
+      "gun": "pistol",
+      "kind": "patrol_cop",
+      "id": 110,
+      "line": 138,
+      "column": 49,
+      "from": "not ",
+      "to": "",
+      "different_pixels_by_tick": {
+        "0": 74,
+        "2": 61,
+        "6": 57,
+        "12": 0,
+        "24": 0
+      },
+      "caught": true
+    },
+    {
+      "gun": "pistol",
+      "kind": "riot_cop",
+      "id": 122,
+      "line": 141,
+      "column": 79,
+      "from": "true",
+      "to": "false",
+      "different_pixels_by_tick": {
+        "0": 23,
+        "2": 33,
+        "6": 16,
+        "12": 0,
+        "24": 0
+      },
+      "caught": true
+    }
+  ],
+  "twins": [
+    {
+      "gun": "rocket_launcher",
+      "kind": "swat",
+      "different_pixels_by_tick": {
+        "0": 0,
+        "2": 0,
+        "6": 0,
+        "12": 0,
+        "24": 0
+      }
+    },
+    {
+      "gun": "pistol",
+      "kind": "patrol_cop",
+      "different_pixels_by_tick": {
+        "0": 0,
+        "2": 0,
+        "6": 0,
+        "12": 0,
+        "24": 0
+      }
+    },
+    {
+      "gun": "chainsaw",
+      "kind": "patrol_cop",
+      "different_pixels_by_tick": {
+        "0": 0,
+        "2": 0,
+        "6": 0,
+        "12": 0,
+        "24": 0
+      }
+    },
+    {
+      "gun": "hand_cannon",
+      "kind": "contractor",
+      "different_pixels_by_tick": {
+        "0": 0,
+        "2": 0,
+        "6": 0,
+        "12": 0,
+        "24": 0
+      }
+    },
+    {
+      "gun": "pistol",
+      "kind": "riot_cop",
+      "different_pixels_by_tick": {
+        "0": 0,
+        "2": 0,
+        "6": 0,
+        "12": 0,
+        "24": 0
+      }
+    }
+  ],
+  "caught": 13,
+  "evaluated": 16
+}

@@ -12,6 +12,14 @@ class Card:
 	var patrol: StreetCopWalk.Contact
 	var patrol_strip: String
 	var base_scale: Vector2
+	var block_arena: CombatArena
+	var block_until: int
+	var block_dir: Vector2
+
+	func brace(arena: CombatArena, dir: Vector2) -> void:
+		block_arena = arena
+		block_until = arena.tick + HumanCardFlinch.BRACE_TICKS
+		block_dir = dir
 
 	func pose(feed: RigFeed, i: int) -> void:
 		var view: ViewMode = ViewMode.shared()
@@ -31,10 +39,19 @@ class Card:
 		if centered:
 			rotation = feed.face[i] + PI * 0.5
 			return
+		if block_arena != null:
+			if block_arena.tick < block_until:
+				_draw_block(feed.ids[i])
+				return
+			block_arena = null
+			_configure(feed.ids[i])
 		var facing: Vector2i = RigHeadCard.frame_of(feed.face[i])
 		var phase: float = walked / (StreetQuestCards.STRIDE_M * SimConst.PX_PER_M)
 		var moving: bool = feed.vel[i].length() > StreetWalkerCards.MOVING
-		frame_coords = Vector2i(facing.x, StreetWalkerCards.stride_frame(phase, moving))
+		var stride: int = StreetWalkerCards.stride_frame(phase, moving)
+		if moving and texture.resource_path.get_file() == CastRiotAnchors.EIGHT:
+			stride *= 2  # The original four poses are the even rows of the registered strip.
+		frame_coords = Vector2i(facing.x, stride)
 		if patrol != null and texture.resource_path.get_file() == patrol_strip:
 			if moving:
 				transform = patrol.place(feed.pos[i], facing, base_scale, SimConst.PX_PER_M)
@@ -44,6 +61,19 @@ class Card:
 				skew = 0.0
 				scale = base_scale
 		flip_h = facing.y != 0
+
+	func _draw_block(id: int) -> void:
+		var path: String = StreetWalkerCards.DIR + HumanCardFlinch.brace_path(art)
+		texture = StreetStrips.get_tex(path)
+		vframes = 1
+		var cell: Vector2 = texture.get_size() / Vector2(hframes, 1)
+		offset = -cell * Vector2(0.5, StreetCopWalk.FOOT_Y)
+		var height: float = StreetWalkerCards.HEIGHT_BY_ART.get(art, StreetWalkerCards.HEIGHT_M)
+		var k: float = StreetCrowdCards.body_scale(id, StreetCrowdCards.COP_SCALE_VAR)
+		scale = (
+			Vector2.ONE * (height * SimConst.PX_PER_M * k * StreetCopWalk.fill_of(path) / cell.y)
+		)
+		StreetWalkerHit.face(self, block_dir)
 
 	func _configure(id: int) -> void:
 		rotation = 0.0
@@ -62,6 +92,8 @@ class Card:
 			scale = QuestArt.shared().size_m(&"cop") * SimConst.PX_PER_M / texture.get_size()
 			return
 		var file: String = sheets[row]
+		if HumanCardFlinch.enabled() and file == CastRiotAnchors.FOUR:
+			file = CastRiotAnchors.WALK
 		if patrol != null and file == StreetCopWalk.ORIGINAL:
 			file = patrol_strip
 			patrol.configure(art.path_join(file))
@@ -71,7 +103,9 @@ class Card:
 		vframes = StreetCopWalk.rows_of(file)
 		var cell: Vector2 = texture.get_size() / Vector2(hframes, vframes)
 		var foot_y: float = (
-			StreetCopWalk.FOOT_Y if file == patrol_strip else StreetWalkerCards.FOOT_Y
+			StreetCopWalk.FOOT_Y
+			if file == patrol_strip or CastCards.anchored(path)
+			else StreetWalkerCards.FOOT_Y
 		)
 		offset = -cell * Vector2(0.5, foot_y)
 		var h: float = StreetWalkerCards.HEIGHT_BY_ART.get(art, StreetWalkerCards.HEIGHT_M)

@@ -131,6 +131,19 @@
           "minimum": 0,
           "type": "integer"
         },
+        "damage_type": {
+          "description": "n35 types: the claw rake's DamageTypes type.",
+          "enum": [
+            "pierce",
+            "slash",
+            "rend",
+            "blunt",
+            "electric",
+            "plasma",
+            "fire",
+            "blast"
+          ]
+        },
         "electric": {
           "type": "boolean"
         },
@@ -179,7 +192,8 @@
         "hits",
         "kills_human",
         "shield_break_ticks",
-        "vs_shield"
+        "vs_shield",
+        "damage_type"
       ],
       "type": "object"
     },
@@ -217,6 +231,19 @@
           "maximum": 1,
           "minimum": -1,
           "type": "number"
+        },
+        "damage_type": {
+          "description": "n35 types: the charged claw shock's DamageTypes type (weapon id claw_shock).",
+          "enum": [
+            "pierce",
+            "slash",
+            "rend",
+            "blunt",
+            "electric",
+            "plasma",
+            "fire",
+            "blast"
+          ]
         },
         "doc": {
           "minLength": 1,
@@ -289,7 +316,8 @@
         "chain_radius_m",
         "chain_hops",
         "recovery_ticks",
-        "robot_finish"
+        "robot_finish",
+        "damage_type"
       ],
       "type": "object"
     },

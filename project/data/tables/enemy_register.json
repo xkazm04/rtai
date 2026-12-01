@@ -42,8 +42,7 @@
           "state": "waived"
         },
         "sheets": {
-          "reason": "n35 baseline: missing attack p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "reason": "n35 baseline: 1 of 3 judges named it",
@@ -54,8 +53,7 @@
           "state": "waived"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -65,8 +63,7 @@
       "id": "riot_cop",
       "stages": {
         "audio": {
-          "reason": "n35 baseline: baton: no attack sound of its own (StageAudio.shot_cue)",
-          "state": "waived"
+          "state": "pass"
         },
         "behaviour": {
           "state": "pass"
@@ -102,8 +99,7 @@
           "state": "waived"
         },
         "sheets": {
-          "reason": "n35 baseline: missing run p70/p55, attack p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "reason": "n35 baseline: 1 of 3 judges named it",
@@ -114,8 +110,7 @@
           "state": "waived"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -162,20 +157,17 @@
           "state": "waived"
         },
         "sheets": {
-          "reason": "n35 baseline: missing attack p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
-          "reason": "n35 baseline: 0 of 3 judges named it",
-          "state": "waived"
+          "state": "pass"
         },
         "tells": {
           "reason": "n35 baseline: not in tell_stills",
           "state": "waived"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -185,8 +177,7 @@
       "id": "robot_thug",
       "stages": {
         "audio": {
-          "reason": "n35 baseline: claw: no attack sound of its own (StageAudio.shot_cue)",
-          "state": "waived"
+          "state": "pass"
         },
         "behaviour": {
           "state": "pass"
@@ -221,8 +212,7 @@
           "state": "pass"
         },
         "sheets": {
-          "reason": "n35 baseline: missing run p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "state": "pass"
@@ -231,8 +221,7 @@
           "state": "pass"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -277,8 +266,7 @@
           "state": "pass"
         },
         "sheets": {
-          "reason": "n35 baseline: missing run p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "reason": "n35 baseline: 0 of 3 judges named it",
@@ -288,8 +276,7 @@
           "state": "pass"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -312,7 +299,9 @@
           "state": "waived"
         },
         "dots": {
-          "state": "pass"
+          "note": "5 of 12 judges named it",
+          "reason": "n35 judges: the fairer dot test (12 judges, own shuffles) names it 5 of 12",
+          "state": "waived"
         },
         "facings": {
           "evidence": "docs/art/cast-audit.md:27",
@@ -335,8 +324,7 @@
           "state": "waived"
         },
         "sheets": {
-          "reason": "n35 baseline: missing run p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "reason": "n35 baseline: 0 of 3 judges named it",
@@ -347,8 +335,7 @@
           "state": "waived"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -358,8 +345,7 @@
       "id": "rocket_trooper",
       "stages": {
         "audio": {
-          "reason": "n35 baseline: rocket: no attack sound of its own (StageAudio.shot_cue)",
-          "state": "waived"
+          "state": "pass"
         },
         "behaviour": {
           "state": "pass"
@@ -372,8 +358,7 @@
           "state": "waived"
         },
         "dots": {
-          "reason": "n35 baseline: 0 of 3 judges named it",
-          "state": "waived"
+          "state": "pass"
         },
         "facings": {
           "evidence": "docs/art/cast-audit.md:66",
@@ -396,8 +381,7 @@
           "state": "waived"
         },
         "sheets": {
-          "reason": "n35 baseline: missing run p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "state": "pass"
@@ -406,8 +390,7 @@
           "state": "pass"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -417,8 +400,7 @@
       "id": "sentry_turret",
       "stages": {
         "audio": {
-          "reason": "n35 baseline: turret_gun: no attack sound of its own (StageAudio.shot_cue)",
-          "state": "waived"
+          "state": "pass"
         },
         "behaviour": {
           "reason": "n35 baseline: no movement signature (enemies.json `signature`)",
@@ -463,8 +445,7 @@
           "state": "pass"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -474,8 +455,7 @@
       "id": "shield_robot",
       "stages": {
         "audio": {
-          "reason": "n35 baseline: shove: no attack sound of its own (StageAudio.shot_cue)",
-          "state": "waived"
+          "state": "pass"
         },
         "behaviour": {
           "state": "pass"
@@ -510,8 +490,7 @@
           "state": "pass"
         },
         "sheets": {
-          "reason": "n35 baseline: missing run p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "reason": "n35 baseline: 0 of 3 judges named it",
@@ -521,8 +500,7 @@
           "state": "pass"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -532,8 +510,7 @@
       "id": "war_machine",
       "stages": {
         "audio": {
-          "reason": "n35 baseline: war_cannon: no attack sound of its own (StageAudio.shot_cue)",
-          "state": "waived"
+          "state": "pass"
         },
         "behaviour": {
           "reason": "n35 baseline: no movement signature (enemies.json `signature`)",
@@ -570,8 +547,7 @@
           "state": "pass"
         },
         "sheets": {
-          "reason": "n35 baseline: missing run p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "reason": "n35 baseline: 1 of 3 judges named it",
@@ -582,8 +558,7 @@
           "state": "waived"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -593,8 +568,7 @@
       "id": "sergeant_mulroney",
       "stages": {
         "audio": {
-          "reason": "n35 baseline: shotgun: no attack sound of its own (StageAudio.shot_cue)",
-          "state": "waived"
+          "state": "pass"
         },
         "behaviour": {
           "reason": "n35 baseline: no movement signature (enemies.json `signature`)",
@@ -633,19 +607,19 @@
           "state": "waived"
         },
         "sheets": {
-          "reason": "n35 baseline: missing run p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
-          "state": "pass"
+          "note": "8 of 30 judges named it",
+          "reason": "n35 judges: the true-outline flat test names it 8 of 30",
+          "state": "waived"
         },
         "tells": {
           "reason": "n35 baseline: not in tell_stills",
           "state": "waived"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -655,8 +629,7 @@
       "id": "appliance_warden",
       "stages": {
         "audio": {
-          "reason": "n35 baseline: shove: no attack sound of its own (StageAudio.shot_cue)",
-          "state": "waived"
+          "state": "pass"
         },
         "behaviour": {
           "reason": "n35 baseline: no movement signature (enemies.json `signature`)",
@@ -696,8 +669,7 @@
           "state": "waived"
         },
         "sheets": {
-          "reason": "n35 baseline: missing run p70/p55",
-          "state": "waived"
+          "state": "pass"
         },
         "silhouette": {
           "state": "pass"
@@ -707,8 +679,7 @@
           "state": "waived"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -726,6 +697,12 @@
     {
       "doc": "GauntletComposer: every row but roster_exclude, tier 1..tier_unlock_wave.size(); war_machine is the boss of every boss_every-th wave",
       "id": "gauntlet",
+      "rule": "roster",
+      "table": "gauntlet"
+    },
+    {
+      "doc": "survival (n35): the open yard spawns the GauntletComposer roster on a ring, same rule and table as the street",
+      "id": "survival",
       "rule": "roster",
       "table": "gauntlet"
     },
@@ -768,7 +745,7 @@
       "title": "Behaviour signature"
     },
     {
-      "how": "`project/features/characters/art/view/{p70,p55}/<art>_*.png`: walk and run (mobile kinds), attack, fall at both pitches and hit at p70 (the basic wound reuses p70); `<art>` is the register row's prefix.",
+      "how": "Check the equipped walk for mobile kinds, run for a deployed run gait, outgoing grids for action-specific rows, basic hit and fall. Resolve each role at p70 and p55 to its selected resource (cop hits share p70).",
       "id": "sheets",
       "judge": "table",
       "title": "Sheets"
@@ -809,14 +786,14 @@
       "how": "`python tools/art/silhouette_pack.py` flat-black sheet at 32 px/m, three fresh judges (`answers_n*.json`), scored with `--score`: >= 2 of 3 name the kind.",
       "id": "silhouette",
       "judge": "evidence",
-      "source": "evidence/n34/looks/silhouette_new",
+      "source": "evidence/n35/judges/silhouette",
       "title": "Flat silhouette"
     },
     {
       "how": "`node tools/gauntlet/dot_clips.mjs` (8 s clips, 1 s trail, partners marked), three fresh judges: >= 2 of 3 name the kind on at least one of its two clips.",
       "id": "dots",
       "judge": "evidence",
-      "source": "evidence/n34/looks/dots_a",
+      "source": "evidence/n35/judges/dots/merged",
       "title": "Dot path"
     },
     {

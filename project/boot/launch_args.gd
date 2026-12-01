@@ -20,6 +20,8 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--kill-beat",
 	"--gore",
 	"--kill-feed",  # n31 melee 03: the gauntlet street feeds signature kills (GauntletSession)
+	"--human-ranged",
+	"--human-flinch",
 	"--rigs",
 	# d7-calls: the old defaults of the owner's 2026-11-05 picks on the main-scene paths (quest 1)
 	"--ghosts-free",
@@ -41,6 +43,10 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--end-cue",
 	# n7-ranged: --quest-guns=off keeps quest 1's evening gun path (the before of the table guns)
 	"--quest-guns",
+	"--gun-cadence",
+	"--edge-marks",
+	"--yard-floor",
+	"--breather",
 	"--sim-police",  # n18 police: quest 1's stage patrol cops replaced by the city's sim cops
 	# n7-ranged: --flash-at=side prints the muzzle flash beside the aim line (the before of HeldMuzzle)
 	"--flash-at",
@@ -97,7 +103,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--pickup-crate",
 	# d9-rivet: --rivet-height=<m> sets Rivet's drawn standing height under a card view (Call 1)
 	"--rivet-height",
-	"--gun-recoil-draw",  # n34 recoil R1: =on the drawn arm/gun recoil on Rivet (off by default)
+	"--gun-recoil-draw",  # =off disables Rivet's drawn arm and gun recoil
 	# d9-rivet: --rivet-walk=bob keeps the facing card with the built bob (Call 2's before);
 	# n9-rivet: --rivet-walk=4 plays d9's 4-frame grid by the gait phase (the 8-frame walk's before);
 	# --rivet-walk=walk8 keeps the walk at every speed (the drawn run's before)
@@ -163,6 +169,10 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--chain-bite",  # n34 react: =off keeps the chainsaw bite at the chest and the grind restart
 	"--rifle-shove",  # n34 react: =off keeps the assault rifle round without a shove
 	"--blast-ring",  # n34 react: =off keeps the rocket spike ring and shards at full size
+	"--damage-types",  # n35 types: =off untyped hits, no resist (before); =on DamageResist
+	"--bot-switch",  # n35 types T5: =on the gauntlet bot switches to its target counter weapon
+	"--robot-deaths",  # n35 deaths: =off every robot powers down (death_robot), no type deaths
+	"--robot-death-as",  # n35 deaths (dev probe): <type> forces every robot death to that type
 	"--riot-tell",  # n35 coverage V1: =off hands the riot cop's swing to the cut parts (before)
 ]
 var _values: Dictionary[String, String] = {}

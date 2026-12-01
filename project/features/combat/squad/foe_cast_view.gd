@@ -64,7 +64,9 @@ func feed(h: Fighter, i: int) -> void:
 	_looks.swing(h, _rigs.feed, i)
 	var pose: CastCardPose = _pose_for(h)
 	pose.sheets = sheets
+	pose.tick = _arena.tick
 	pose.travel(h.pos)
+	pose.run_velocity = FoeGaitDrive.run_velocity(h, _arena, sheets)
 	pose.attack = attack_row(h, _arena)
 	_rows[h] = i
 	var rig: CutRig = _rigs.rig_for(h.id)
@@ -102,6 +104,10 @@ static func attack_row(h: Fighter, arena: CombatArena) -> int:
 			return 1
 		return 0 if h.tell_left > 0 else -1
 	return CastCardPose.attack_frame(h.tell_left, lock_ticks, age)
+
+
+func card_for(id: int) -> CastFarCard:
+	return _far.get(id)
 
 
 func _pose_for(h: Fighter) -> CastCardPose:
@@ -176,6 +182,12 @@ func _wounded(h: Fighter, weapon: StringName) -> void:
 	)
 	var blow: StringName = StreetHitClass.blow_of(cls, weapon, wound)
 	var pose: CastCardPose = _pose_for(h)
+	if HumanCardFlinch.admits(h.archetype, weapon):
+		if pose.flinch == null:
+			pose.flinch = HumanCardFlinch.new()
+		var dir: Vector2 = _arena.hit_dir if not _arena.hit_dir.is_zero_approx() else -h.facing
+		var heavy: bool = cls in [&"heavy", &"blast", &"melee"] or table.weapon_wound(weapon) != &""
+		pose.flinch.start(h.archetype, _arena.tick, dir, heavy)
 	pose.hit_hold = StreetHitClass.HOLD_S.get(blow, StreetWalkerHit.HOLD_S.get(wound, 0.0))
 
 
@@ -185,5 +197,6 @@ func _killed(h: Fighter, weapon: StringName, _dir: Vector2, _at: Vector2, kind: 
 	var cls: StringName = ReactLink.KILL_KIND_CLASS.get(kind, _react.hit_class_of(weapon))
 	var family: StringName = _react.pipe.table.death_for(cls)
 	var pose: CastCardPose = _pose_for(h)
+	pose.flinch = null
 	pose.opens_on_hit = family in StreetWalkerHit.DEATH_KINDS
 	pose.death_length = _react.pipe.table.length(family)

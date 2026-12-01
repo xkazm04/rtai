@@ -29,8 +29,11 @@ func measure(
 	arena.struck.connect(_strike)
 	var melee: PlayerMelee
 	var distance_m: float = GUN_DISTANCE_M
-	if weapon == MeleeTable.CLAW:
-		melee = StationaryClaw.new()
+	if weapon == MeleeTable.CLAW or MeleeTable.weapon_ids().has(weapon):
+		var table_m: MeleeTable = (
+			MeleeTable.shipped() if weapon == MeleeTable.CLAW else MeleeTable.weapon(weapon)
+		)
+		melee = StationaryClaw.new(table_m)
 		var reach_m: float = INF
 		for hit: MeleeHit in melee.combo.table.hits:
 			reach_m = minf(reach_m, hit.reach_m)
@@ -52,6 +55,7 @@ func _fire(arena: CombatArena, h: Fighter, melee: PlayerMelee) -> Dictionary:
 	var killed: int = LIMIT + 1
 	for tick: int in range(1, LIMIT + 1):
 		if melee != null:
+			melee.combo.holding = true  # n35: a held trigger (the chainsaw grinds; others repeat)
 			@warning_ignore("return_value_discarded")
 			melee.step(arena, true, arena.rivet.facing)
 			attempts = melee.landed + melee.whiffs

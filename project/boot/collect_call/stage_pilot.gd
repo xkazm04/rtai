@@ -9,6 +9,7 @@ extends RefCounted
 ## Vaults own the stage position and attack input through their landing tick.
 ## Station cover holds the fighter on the face and releases fire at a full corner peek.
 
+var physical_semi: bool = false
 var actions: PlayerActions
 var guard: PlayerGuard = null
 var wheel: RivetWheel = null
@@ -65,6 +66,8 @@ func drive(stage: CollectCallStage, input: TickInput) -> void:
 		if wheel != null:
 			if carry == null:
 				carry = RivetWheel.carry_for(stage.arena)
+				if stage.guns != null:
+					carry.tap = stage.guns.tap
 			wheel.step(c, actions, stage.arena, stage.tick)
 		elif carry != null:
 			carry.step(c, actions, stage.arena)
@@ -212,7 +215,7 @@ func _fire(stage: CollectCallStage, c: PlayerCommand) -> void:
 	if wheel != null:
 		armed = armed and not wheel.melee_selected() and not c.was_pressed(actions, &"melee")
 	var grip: ArsenalTable.Grip = hold.table.grip_of(hold.held)
-	var firing: bool = c.is_held(actions, &"fire") and c.aim != Vector2.ZERO and armed
+	var firing: bool = _fire_button(stage.arena, c) and c.aim != Vector2.ZERO and armed
 	if grip != null and grip.windup_ticks > 0:  # the molotov: wind up, then the bottle leaves
 		var gun: GunHand = stage.arena.gun
 		var ready: bool = gun != null and gun.trigger.cooldown == 0 and not gun.trigger.reloading()
@@ -220,9 +223,24 @@ func _fire(stage: CollectCallStage, c: PlayerCommand) -> void:
 		if at != Vector2.ZERO:
 			stage.intent.fire_at = stage.arena.rivet.pos + at * _reach(stage, c)
 		return
+	if physical_semi:
+		throw.wound = -1
 	sway_rad = grip.sway(stage.tick) if firing and grip != null else 0.0
 	if firing:
 		stage.intent.fire_at = stage.arena.rivet.pos + c.aim.rotated(sway_rad) * actions.aim_range_m
+
+
+## A semi press is consumed even during a blocked tick. For a thrown weapon it
+## starts one committed wind-up. Automatic weapons and the rifle still sample holds.
+func _fire_button(arena: CombatArena, c: PlayerCommand) -> bool:
+	if physical_semi:
+		var gun: GunHand = arena.gun
+		var semi: bool = arena.rivet.weapon == &"gloria"
+		if gun != null:
+			semi = not gun.trigger.spec.auto
+		if semi:
+			return c.was_pressed(actions, &"fire")
+	return c.is_held(actions, &"fire")
 
 
 ## How far along the aim the fire point sits: a thrown weapon lands where the cursor was (lane
