@@ -12,7 +12,7 @@ The register computed 4 of 12 audio passes at fc3b26793. It now computes 12 of 1
 | Appliance warden | foe_warden | Two spring-loaded stops, 81 ms apart | −25.7 |
 | Sentry turret | foe_turret | A 79 ms bolt tick that follows the sentry’s actual burst spacing | −28.9 |
 | Rocket trooper | foe_rocket | An ignition cough opening into half a second of motor hiss | −21.5 |
-| Sergeant Mulroney | shotgun | A broad, short blast. The existing pump plays between discharges. | −22.6 |
+| Sergeant Mulroney | shotgun | A broad, short blast. In the prologue, the pump plays between discharges. | −22.6 |
 | War machine | foe_war_cannon | A low report with a descending tail lasting 540 ms | −22.3 |
 
 U1–U2. The registered weapon list contains seven IDs. The two shove carriers share one weapon ID and get different releases from their archetypes. The melee hook reads completed swings even when Rivet dodges. A cancelled wind-up makes no release. Shield release follows the end of its lunge. Mulroney’s prologue already voiced a discharge with a pitched-down rifle sample. That hook and Rivet’s shotgun share the shotgun table row, so both get the new blast.
@@ -29,7 +29,7 @@ The masters are in **C:\Users\kazda\kiro\gtai-masters\n35\audio**. Start with **
 
 **enemy_attacks_after_32.mp4** and **enemy_attacks_before_32.mp4** isolate the eight enemy kinds in the table order above. Each three-second chapter is a real one-enemy gauntlet wave at seed 35, with Rivet holding position. The capture fixture selects the roster and starting distance. This includes the warden and sergeant, both excluded from the stock gauntlet composer. It plays no cues itself. On the base, the four melee kinds had no release cue and the four ranged kinds played the rifle. The new mix admitted all eight distinct cues, 22 releases in total. The sentry alone went from eight admitted rifle samples to thirteen short bolt ticks.
 
-The two shoves differ in both register and rhythm. The shield has one low plate flex, while the warden closes with a second, higher clack. The rocket’s noise lasts roughly six sentry ticks’ worth of sample duration. The cannon follows its rising motor with a falling low tone. These descriptions come from the rendered cue timings, synthesis layers and level checks. Direct listening and a blind identification score were unavailable in this session.
+The two shoves differ in both register and rhythm. The shield has one low plate flex, while the warden closes with a second, higher clack. The rocket hisses for 508 ms against the sentry’s 79 ms tick. The cannon follows its rising motor with a falling low tone. These descriptions come from the rendered cue timings, synthesis layers and level checks. Direct listening and a blind identification score were unavailable in this session.
 
 | Stereo mix | Base LUFS | New LUFS | Base dBTP | New dBTP |
 |---|---:|---:|---:|---:|
@@ -47,13 +47,15 @@ node tools/audio/foe_take.mjs $outDir --kind=street --base=fc3b26793
 node tools/audio/foe_take.mjs $outDir
 node tools/audio/foe_take.mjs $outDir --base=fc3b26793
 node tools/audio/foe_take.mjs $outDir --kind=war_machine --ppm=64
+node tools/audio/foe_take.mjs $outDir --test
 python tools/audio/foe_levels.py $outDir
 ```
 
 ## Verification
 
-- Full pre-commit lint passed all 20 checks. The changed-suite run passed 5,023 tests, with two skipped. The radio-action test passed on its isolated retry and the runner classified it as flaky.
-- The dedicated audio GUT fixture passed five tests with 27 assertions. It exercises routing, imported samples, skipped render ticks, repeated frames, cancelled swings, the shield lunge and the two wind-ups.
+- Full pre-commit lint passed all 20 checks. The full headless GUT run passed 5,039 tests with zero failures and two skips. The earlier changed-suite run passed 5,023 with two skips after the radio-action test passed an isolated retry.
+- The dedicated audio GUT fixture passed seven tests with 41 assertions. It covers imported sounds and allegiance, skipped and repeated release frames, cancelled swings, the shield lunge, and the first and last frame of a tell. It also checks that the rocket keeps its own warning when the cannon charges.
+- The repo mutation runner initially caught 15/20 attack-routing faults and 10/19 wind-up faults. One additional wind-up mutation did not compile. The lane fixture was mounted in the runner’s private test project alongside the existing enemy-round and tell suites. After expanding the fixture, exact replays caught all five remaining attack faults and seven of nine remaining wind-up faults. Final scores were **20/20 for attacks and 17/19 for wind-ups**, with zero timeouts. The two survivors let an inactive tell retain a countdown of zero. The absent entry already defaults to zero, so both versions fire on the same positive countdowns. The restored production sources passed the fixture after each replay.
 - The levels tool uses the repo’s PCM decoder and FFmpeg’s EBU R128 meter. The table above measures each release at its cue gain with a 400 ms padded meter window, before distance attenuation. The ten WAVs matched their provenance hashes and import settings. The masters folder contains the full levels.json measurement and gen_log.jsonl recipes.
 - No simulation code, Quest 1 script, native source or parity digest changed. The two comparison pairs retained identical video through all 1,440 frames. There are no calls for the owner.
 
@@ -64,3 +66,5 @@ The eight waivers ready for retirement are **riot_cop/audio, robot_thug/audio, s
 - NEED director — `project/dev/gauntlet/gauntlet.gd:124`. In the visible gauntlet’s _open_view, call StageAudio.attach(self, session.stage, null, Events, run.seed) once. Both filmed arms use that attachment. The arena already does this in `project/dev/arena/arena_game.gd:92`.
 - NEED director — `project/boot/prologue/prologue_combat.gd:33`. The prologue’s successful catch_pole pin is a scripted attack outside the squad shove hook. Forward a new catch to the existing prologue audio service and play foe_warden at the catcher. Mulroney’s shotgun already reaches that service in `project/boot/prologue/prologue_command_view.gd:75`.
 - NEED director — sync the eight audio passes, tighten the waiver baseline and regenerate `docs/enemies/register.md` at integration. The full register check reports one issue, the stale generated page. The lane left both director-owned register files intact.
+
+Time spent was approximately 70 minutes, including the paired captures and sequential verification runs.

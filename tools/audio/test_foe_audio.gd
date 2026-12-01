@@ -101,7 +101,7 @@ func test_cancelled_and_dead_swings_make_no_release() -> void:
 func test_immediate_and_last_recovering_frames_each_report_a_strike_once() -> void:
 	var h: Fighter = member(&"riot_cop")
 	var e: EnemyAgent = arena.squad_ai.minds[h.id].agent
-	h.swing_tick = 1
+	h.swing_tick = 0
 	arena.tick = h.swing_tick + e.arch.telegraph_ticks
 	e.cooldown = e.arch.weapon.cooldown_ticks
 	audio._squad_attacks(arena)
@@ -161,10 +161,12 @@ func test_last_visible_tell_tick_plays_only_for_living_squad_members() -> void:
 	var baton: Fighter = member(&"riot_cop")
 	var cannon: Fighter = member(&"war_machine")
 	var fallen: Fighter = member(&"riot_cop")
+	var rocket: Fighter = member(&"rocket_trooper")
 	baton.swing_left = 1
 	cannon.tell_left = 1
 	fallen.hp = 0.0
 	fallen.swing_left = 1
+	rocket.tell_left = 1
 	audio.tell_cues.foe_tells(arena)
 	assert_eq(log_cues.ids, [&"foe_baton_draw", &"foe_cannon_charge"])
 	assert_eq(log_cues.places, [baton.pos, cannon.pos])
