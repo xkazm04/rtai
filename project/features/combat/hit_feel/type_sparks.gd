@@ -86,7 +86,7 @@ func on_hit(victim: Fighter, weapon: StringName) -> int:
 func locate(victim: Fighter) -> Vector3:
 	if body == null or not SparkBody.on():
 		return Vector3.ZERO
-	return body.locate(victim, arena.rivet.pos - victim.pos)
+	return body.locate(victim, arena.rivet.pos)
 
 
 func draw(ci: CanvasItem, tick: int) -> void:

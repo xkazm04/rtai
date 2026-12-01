@@ -7,7 +7,7 @@ class FakeBody:
 	extends SparkBody
 	var at: Vector3 = Vector3(4.0, -1.5, 2.4)
 
-	func locate(_h: Fighter, _toward: Vector2) -> Vector3:
+	func locate(_h: Fighter, _rivet_at: Vector2) -> Vector3:
 		return at
 
 
@@ -46,9 +46,9 @@ func _foe(kind: StringName) -> Fighter:
 
 func test_anchor_is_the_chest_toward_rivet() -> void:
 	var a: Vector3 = SparkBody.anchor(Vector2(10, 5), 2.0, Vector2(-3, 1))
-	assert_almost_eq(a, Vector3(10.0 - 2.0 * 0.14, 5.0 - 2.0 * 0.55, 2.0), Vector3.ONE * 1e-6)
+	assert_almost_eq(a, Vector3(10.0 - 2.0 * 0.1, 5.0 - 2.0 * 0.55, 2.0), Vector3.ONE * 1e-6)
 	var right: Vector3 = SparkBody.anchor(Vector2.ZERO, 3.0, Vector2(2, 0))
-	assert_almost_eq(right.x, 3.0 * 0.14, 1e-6)
+	assert_almost_eq(right.x, 3.0 * 0.1, 1e-6)
 	var straight: Vector3 = SparkBody.anchor(Vector2(1, 1), 2.0, Vector2(0, -4))
 	assert_almost_eq(straight, Vector3(1.0, 1.0 - 1.1, 2.0), Vector3.ONE * 1e-6)
 

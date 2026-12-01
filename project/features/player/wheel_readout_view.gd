@@ -89,4 +89,4 @@ func _draw() -> void:
 ## n35 types2 Y3: slot `id`'s effectiveness pip against `target` centred at `at` (none: no target).
 func _pip(target: Fighter, id: StringName, at: Vector2) -> void:
 	if target != null:
-		TypeHintPip.paint(self, at, TypeHint.read(target, id, _arena.squad_ai), ROW_H * 0.42)
+		TypeHintPip.paint(self, at, TypeHint.read(target, id, _arena.squad_ai), ROW_H * 0.46)

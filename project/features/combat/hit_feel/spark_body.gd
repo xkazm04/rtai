@@ -3,8 +3,9 @@ extends RefCounted
 ## n35 types2 Y1: where a typed hit's spark draws on the struck robot as the player sees it. The
 ## robot cards (CastFarCard, one per kind, children of ArenaRobotRigs) stand on the sim ground
 ## point and are drawn taller and wider than the sim radius, so a spark at the sim contact point sat
-## on Rivet's blade. The foot is the ground point; the card's cell from its foot row up to its top
-## edge (`offset.y` through the card's scale) gives the drawn height.
+## on Rivet's blade. The foot is the card's placed origin (in the staged take a struck thug's card
+## stood 1.9 m off its sim point, which sat 0.45 m from Rivet); the card's cell from its foot row up
+## to its top edge (`offset.y` through the card's scale) gives the drawn height.
 ## The spark goes on the chest, nudged toward Rivet's side of the body, sized from that height.
 ## View only; returns metres in the sim's frame (FxView draws them through Ink.px at its scale).
 ## `--spark-body=off` is the before (the contact point, TypeSparks n35 T3).
@@ -15,7 +16,7 @@ const FIGURE_OF_CELL: float = 0.85
 ## The chest: this share of the figure's height above the foot.
 const CHEST_UP: float = 0.55
 ## Toward Rivet's side: this share of the figure's height off the centre line (the body's edge).
-const SIDE: float = 0.14
+const SIDE: float = 0.1
 ## A rig drawn without a card (no sheet for the kind): its figure height (the cast's p55 height).
 const RIG_HEIGHT_M: float = 2.0
 ## How long the search for the robots' layer waits after a miss (frames).
@@ -59,15 +60,17 @@ static func card_of(rig: CutRig) -> Sprite2D:
 	return null
 
 
-## The chest anchor of fighter `h` as drawn, or z = 0 when no robot body is drawn for it.
-func locate(h: Fighter, toward: Vector2) -> Vector3:
+## The chest anchor of fighter `h` as drawn, toward `rivet_at` (metres); z = 0 when no robot body
+## is drawn for it.
+func locate(h: Fighter, rivet_at: Vector2) -> Vector3:
 	if not is_instance_valid(_robots):
 		return Vector3.ZERO
 	var rig: CutRig = _robots.rig_for(h.id)
 	if rig == null:
 		return Vector3.ZERO
 	var card: Sprite2D = card_of(rig)
-	return anchor(h.pos, RIG_HEIGHT_M if card == null else height_of(card), toward)
+	var foot: Vector2 = (rig.position if card == null else card.position) / SimConst.PX_PER_M
+	return anchor(foot, RIG_HEIGHT_M if card == null else height_of(card), rivet_at - foot)
 
 
 ## Finds the robots' layer beside `fx` (ArenaRigs adds it to the same actor layer); retried every
