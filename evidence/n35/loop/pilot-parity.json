@@ -1,0 +1,277 @@
+{
+  "comparisons": [
+    {
+      "ended": true,
+      "mulroney_death_tick": 6505,
+      "mulroney_spawn_tick": 4308,
+      "mulroneys": 1,
+      "probe_result_sha256": "15b9228532f06d9ab4871ad04dface0981620eae8912b9ffefb476da198cb378",
+      "probe_ticks": 8915,
+      "probe_track_sha256": "d2f9e8e38379e86f83c3d7287928160ade6de0b5e9606439922b7eb0fbd80100",
+      "seed": 1,
+      "standard_result_sha256": "15b9228532f06d9ab4871ad04dface0981620eae8912b9ffefb476da198cb378",
+      "standard_ticks": 8915
+    },
+    {
+      "ended": true,
+      "mulroney_death_tick": 5960,
+      "mulroney_spawn_tick": 3729,
+      "mulroneys": 1,
+      "probe_result_sha256": "5efdc4cd20b3e5e85e1ee104d3f40fac4c559474665dac32d5693a52bf37252f",
+      "probe_ticks": 8365,
+      "probe_track_sha256": "9cf8265f75d334835dccbcb745250f7ab0564f0032a6b44943b8b21596f794de",
+      "seed": 2,
+      "standard_result_sha256": "5efdc4cd20b3e5e85e1ee104d3f40fac4c559474665dac32d5693a52bf37252f",
+      "standard_ticks": 8365
+    },
+    {
+      "ended": true,
+      "mulroney_death_tick": 6260,
+      "mulroney_spawn_tick": 3643,
+      "mulroneys": 1,
+      "probe_result_sha256": "48130c7926fe22723ce2395a72297d059ec2a43fce92646d241303fe7d7b347f",
+      "probe_ticks": 8619,
+      "probe_track_sha256": "730a9827a74b57ef4f34ba8cc843265b4992a37a97e6b37bc4d4f0b4fdb9bb95",
+      "seed": 3,
+      "standard_result_sha256": "48130c7926fe22723ce2395a72297d059ec2a43fce92646d241303fe7d7b347f",
+      "standard_ticks": 8619
+    },
+    {
+      "ended": true,
+      "mulroney_death_tick": 9203,
+      "mulroney_spawn_tick": 5357,
+      "mulroneys": 1,
+      "probe_result_sha256": "6236c4db1a7b1c1b8e4e1c383f6274f67a9dc6a5ae0062104205d5237c2e4b20",
+      "probe_ticks": 11613,
+      "probe_track_sha256": "a3e364afa47f93c593fb4a178350de43f600c92440307ebf946a92c6b80423a8",
+      "seed": 4,
+      "standard_result_sha256": "6236c4db1a7b1c1b8e4e1c383f6274f67a9dc6a5ae0062104205d5237c2e4b20",
+      "standard_ticks": 11613
+    },
+    {
+      "ended": true,
+      "mulroney_death_tick": 8001,
+      "mulroney_spawn_tick": 5410,
+      "mulroneys": 1,
+      "probe_result_sha256": "737960750382a9c51e53640db270b2f20b59be70142a42681bf1dcdfcaf88332",
+      "probe_ticks": 10411,
+      "probe_track_sha256": "18d58d4e099d89c68cb53e24490ece00a0567c3aac6e8c76b03d2874d952fb4b",
+      "seed": 5,
+      "standard_result_sha256": "737960750382a9c51e53640db270b2f20b59be70142a42681bf1dcdfcaf88332",
+      "standard_ticks": 10411
+    },
+    {
+      "ended": true,
+      "mulroney_death_tick": 8208,
+      "mulroney_spawn_tick": 5596,
+      "mulroneys": 1,
+      "probe_result_sha256": "c5bb73600a4de728b08748278a4c61e0ca9adb431f4f5e0fee066af7100abb9c",
+      "probe_ticks": 10618,
+      "probe_track_sha256": "735a076f3415789c0271363ad631986f2d4e17e98016c8b3376ca732b6ee1875",
+      "seed": 6,
+      "standard_result_sha256": "c5bb73600a4de728b08748278a4c61e0ca9adb431f4f5e0fee066af7100abb9c",
+      "standard_ticks": 10618
+    },
+    {
+      "ended": true,
+      "mulroney_death_tick": 7506,
+      "mulroney_spawn_tick": 4655,
+      "mulroneys": 1,
+      "probe_result_sha256": "19b276925cd0708be9d741a3497adced1fd4e06447067467c279a4c5c9f117b6",
+      "probe_ticks": 9916,
+      "probe_track_sha256": "8452aca381dbbc436071a66447b54089ec1c94d0503c4447c1ff6e7d491f34b6",
+      "seed": 7,
+      "standard_result_sha256": "19b276925cd0708be9d741a3497adced1fd4e06447067467c279a4c5c9f117b6",
+      "standard_ticks": 9916
+    },
+    {
+      "ended": true,
+      "mulroney_death_tick": 10634,
+      "mulroney_spawn_tick": 5642,
+      "mulroneys": 1,
+      "probe_result_sha256": "91553d1bc7f9c12d60db78ec690039f5fd1a7a2be6f70d9f325a30978a0bd08c",
+      "probe_ticks": 13037,
+      "probe_track_sha256": "06e59b7ec79d70339f93b85d61a46d489157dccbf4c67cec2bf18f311fc1ca35",
+      "seed": 8,
+      "standard_result_sha256": "91553d1bc7f9c12d60db78ec690039f5fd1a7a2be6f70d9f325a30978a0bd08c",
+      "standard_ticks": 13037
+    }
+  ],
+  "scenario": [
+    {
+      "dressing": "arched_line",
+      "ended": true,
+      "seed": 7,
+      "sha256": "19b276925cd0708be9d741a3497adced1fd4e06447067467c279a4c5c9f117b6",
+      "ticks": 9916
+    },
+    {
+      "dressing": "arched_line",
+      "ended": true,
+      "seed": 3,
+      "sha256": "48130c7926fe22723ce2395a72297d059ec2a43fce92646d241303fe7d7b347f",
+      "ticks": 8619
+    },
+    {
+      "dressing": "arched_line",
+      "ended": true,
+      "seed": 11,
+      "sha256": "57da5bc4ba86babdc02fad1595173a16b4627d035202a971bdef2ac46bf7bcd4",
+      "ticks": 8437
+    },
+    {
+      "dressing": "arched_line",
+      "ended": true,
+      "seed": 21,
+      "sha256": "5c43e987038320ae2b5c75988265a807fd0d14ad1b258a17217de7e537a5f132",
+      "ticks": 10748
+    },
+    {
+      "dressing": "arched_line",
+      "ended": true,
+      "seed": 42,
+      "sha256": "f09efb98107bcbe4724149020854f2ef29da339056f568af2a04903f1e41e881",
+      "ticks": 8984
+    },
+    {
+      "dressing": "raised_line",
+      "ended": true,
+      "seed": 7,
+      "sha256": "6b5bdb4c555f41dc7cd73aa72d288dc1cccfa0caf0b26844e59dd000f8083c9d",
+      "ticks": 10715
+    },
+    {
+      "dressing": "raised_line",
+      "ended": true,
+      "seed": 3,
+      "sha256": "235b5e97e983dc7c8b4fe14c99a6c3841a423032d3de5117beed43b38e1ffc27",
+      "ticks": 10781
+    },
+    {
+      "dressing": "raised_line",
+      "ended": true,
+      "seed": 11,
+      "sha256": "9bec8fdf83cc851f616ef06cea6bc8b501912b61e14709aa3e51193344058897",
+      "ticks": 9442
+    },
+    {
+      "dressing": "raised_line",
+      "ended": true,
+      "seed": 21,
+      "sha256": "0ff330540ca227ccb32bd49267224dd61b53a61ff57763f49e86c7a42ce88640",
+      "ticks": 9509
+    },
+    {
+      "dressing": "raised_line",
+      "ended": true,
+      "seed": 42,
+      "sha256": "a91289d4b53544a2229cc84c15e202d68aa1c2481deadea1f8423ac477975a07",
+      "ticks": 8749
+    },
+    {
+      "dressing": "line_fire",
+      "ended": true,
+      "seed": 7,
+      "sha256": "6b5bdb4c555f41dc7cd73aa72d288dc1cccfa0caf0b26844e59dd000f8083c9d",
+      "ticks": 10715
+    },
+    {
+      "dressing": "line_fire",
+      "ended": true,
+      "seed": 3,
+      "sha256": "19b8049dd4ed3fb87e8475831cac41e706b9e2a846312798432f114d077539c0",
+      "ticks": 9894
+    },
+    {
+      "dressing": "line_fire",
+      "ended": true,
+      "seed": 11,
+      "sha256": "c1e023f65423f37266aa3160a2fee0522315659484e427f220ae2d251ee81d74",
+      "ticks": 8986
+    },
+    {
+      "dressing": "line_fire",
+      "ended": true,
+      "seed": 21,
+      "sha256": "0ff330540ca227ccb32bd49267224dd61b53a61ff57763f49e86c7a42ce88640",
+      "ticks": 9509
+    },
+    {
+      "dressing": "line_fire",
+      "ended": true,
+      "seed": 42,
+      "sha256": "a91289d4b53544a2229cc84c15e202d68aa1c2481deadea1f8423ac477975a07",
+      "ticks": 8749
+    },
+    {
+      "dressing": "torn_line",
+      "ended": true,
+      "seed": 7,
+      "sha256": "06b023db239d6d950c805180b81262e82b7e9f295007bb1d8967f1c514a1aac0",
+      "ticks": 9602
+    },
+    {
+      "dressing": "torn_line",
+      "ended": true,
+      "seed": 3,
+      "sha256": "aa33010a682a4d3df13f4279834b6f229cecc94a7916d314bcbd38a734a88860",
+      "ticks": 9600
+    },
+    {
+      "dressing": "torn_line",
+      "ended": true,
+      "seed": 11,
+      "sha256": "bbbcea02b6942ef7d058d9bf3dc144c57975a788579e04d0faf35301bb02b805",
+      "ticks": 11161
+    },
+    {
+      "dressing": "torn_line",
+      "ended": true,
+      "seed": 21,
+      "sha256": "cf662e6dcf430e0385f87450265f056f29e0cde70def2f5201929a425bbc23b6",
+      "ticks": 15717
+    },
+    {
+      "dressing": "torn_line",
+      "ended": true,
+      "seed": 42,
+      "sha256": "1c4f2322e4afb215450e16bbe9d2c6c64d5c639fd3253136172bbaee4d26ea31",
+      "ticks": 9975
+    },
+    {
+      "dressing": "plain",
+      "ended": true,
+      "seed": 7,
+      "sha256": "06b023db239d6d950c805180b81262e82b7e9f295007bb1d8967f1c514a1aac0",
+      "ticks": 9602
+    },
+    {
+      "dressing": "plain",
+      "ended": true,
+      "seed": 3,
+      "sha256": "aa33010a682a4d3df13f4279834b6f229cecc94a7916d314bcbd38a734a88860",
+      "ticks": 9600
+    },
+    {
+      "dressing": "plain",
+      "ended": true,
+      "seed": 11,
+      "sha256": "bbbcea02b6942ef7d058d9bf3dc144c57975a788579e04d0faf35301bb02b805",
+      "ticks": 11161
+    },
+    {
+      "dressing": "plain",
+      "ended": true,
+      "seed": 21,
+      "sha256": "cf662e6dcf430e0385f87450265f056f29e0cde70def2f5201929a425bbc23b6",
+      "ticks": 15717
+    },
+    {
+      "dressing": "plain",
+      "ended": true,
+      "seed": 42,
+      "sha256": "1c4f2322e4afb215450e16bbe9d2c6c64d5c639fd3253136172bbaee4d26ea31",
+      "ticks": 9975
+    }
+  ]
+}
