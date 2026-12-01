@@ -72,3 +72,19 @@ func test_standing_attack_four_row_walk_and_off_release_the_foot() -> void:
 		_card.position = Vector2(60, 10)
 		_contact.place(_card, 2, Vector2.LEFT, Vector2.ZERO)
 		assert_eq(_card.position, Vector2(60, 10), release)
+
+
+func test_turn_and_pitch_change_each_land_on_the_current_drawing() -> void:
+	ViewMode.shared().art = "p70"
+	_card.texture = StreetStrips.get_tex(RigHeadCard.ART_DIR + "p70/" + CastWarAnchors.EIGHT)
+	_contact.place(_card, 0, Vector2.RIGHT, Vector2.ZERO)
+	_card.frame_coords.y = 1
+	_card.position = Vector2(5, 6)
+	_contact.place(_card, 1, Vector2.LEFT, Vector2.ZERO)
+	assert_eq(_card.position, Vector2(5, 6), "turn within the same stance")
+	ViewMode.shared().art = "p55"
+	_card.texture = StreetStrips.get_tex(RigHeadCard.ART_DIR + "p55/" + CastWarAnchors.EIGHT)
+	_card.frame_coords.y = 2
+	_card.position = Vector2(8, 10)
+	_contact.place(_card, 2, Vector2.LEFT, Vector2(5, 6))
+	assert_eq(_card.position, Vector2(8, 10), "camera pitch change during that stance")
