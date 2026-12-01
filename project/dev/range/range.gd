@@ -21,7 +21,6 @@ var hud: RangeHud
 
 
 func _ready() -> void:
-	TranslationServer.add_translation(RangeHud.ENGLISH)
 	var args: ArenaArgs = TestModeLaunch.attach(self)
 	var problem: String = StreetEntry.invalid_flag(args, KNOWN_FLAGS)
 	if not problem.is_empty():

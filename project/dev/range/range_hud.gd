@@ -4,7 +4,6 @@ extends CanvasLayer
 ## in Rivet's hand, the readout of the dummy hit last (large, so it reads while fighting) and the
 ## keys. The per-dummy plates are RangeLabels (a child, under this plate).
 
-const ENGLISH: Translation = preload("res://data/loc/en.po")
 const PLATE: Color = Color(0.090, 0.075, 0.106, 0.88)
 
 var session: GauntletSession
@@ -16,7 +15,6 @@ var _hint: Label
 
 
 func _ready() -> void:
-	TranslationServer.add_translation(ENGLISH)
 	name = &"RangeHud"
 	layer = RenderLayers.canvas(&"hud")
 	labels.dummies = dummies

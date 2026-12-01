@@ -6,7 +6,6 @@ extends Control
 ## goes through TestModeLaunch; the mode comes back here on Esc or when its run ends.
 
 const KNOWN_FLAGS: PackedStringArray = []
-const ENGLISH: Translation = preload("res://data/loc/en.po")
 const BACKDROP: Texture2D = preload("res://features/menus/art/d5/loading_rivet.png")
 const MODES: Array[Array] = [
 	[TestModeLaunch.SURVIVAL, &"MENU__MODE_SURVIVAL", &"MENU__MODE_SURVIVAL_HINT"],
@@ -24,7 +23,6 @@ var _column: VBoxContainer
 
 
 func _ready() -> void:
-	TranslationServer.add_translation(ENGLISH)
 	TestModeLaunch.clear()
 	# The game's actions (the settings card names their keys; Esc is `pause` in a mode) with the
 	# player's rebinds and volume applied.
