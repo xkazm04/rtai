@@ -1,0 +1,98 @@
+[
+ {
+  "clip": "clip_01",
+  "kind": "swat"
+ },
+ {
+  "clip": "clip_02",
+  "kind": "patrol_cop"
+ },
+ {
+  "clip": "clip_03",
+  "kind": "appliance_warden"
+ },
+ {
+  "clip": "clip_04",
+  "kind": "sergeant_mulroney"
+ },
+ {
+  "clip": "clip_05",
+  "kind": "robot_thug"
+ },
+ {
+  "clip": "clip_06",
+  "kind": "patrol_cop"
+ },
+ {
+  "clip": "clip_07",
+  "kind": "rocket_trooper"
+ },
+ {
+  "clip": "clip_08",
+  "kind": "riot_cop"
+ },
+ {
+  "clip": "clip_09",
+  "kind": "sentry_turret"
+ },
+ {
+  "clip": "clip_10",
+  "kind": "robot_gunner"
+ },
+ {
+  "clip": "clip_11",
+  "kind": "robot_thug"
+ },
+ {
+  "clip": "clip_12",
+  "kind": "riot_cop"
+ },
+ {
+  "clip": "clip_13",
+  "kind": "contractor"
+ },
+ {
+  "clip": "clip_14",
+  "kind": "robot_gunner"
+ },
+ {
+  "clip": "clip_15",
+  "kind": "appliance_warden"
+ },
+ {
+  "clip": "clip_16",
+  "kind": "swat"
+ },
+ {
+  "clip": "clip_17",
+  "kind": "war_machine"
+ },
+ {
+  "clip": "clip_18",
+  "kind": "shield_robot"
+ },
+ {
+  "clip": "clip_19",
+  "kind": "sergeant_mulroney"
+ },
+ {
+  "clip": "clip_20",
+  "kind": "rocket_trooper"
+ },
+ {
+  "clip": "clip_21",
+  "kind": "shield_robot"
+ },
+ {
+  "clip": "clip_22",
+  "kind": "sentry_turret"
+ },
+ {
+  "clip": "clip_23",
+  "kind": "war_machine"
+ },
+ {
+  "clip": "clip_24",
+  "kind": "contractor"
+ }
+]

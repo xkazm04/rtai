@@ -1,7 +1,7 @@
 """Silhouette test pack from a CastPlate contact sheet (cast_lineup.gd). Run: python -I.
 
   silhouette_pack.py --sheet=<png> --out=<dir> [--seed=33] [--facing=front|back] [--columns=a,b,..] [--skip=rivet]
-      [--cut=body|shadow]
+      [--cut=body|shadow] [--judges=N]
   silhouette_pack.py --grey-sheet=<pack dir>   (judge_sheet_grey.png from the existing sNN_grey.png, nothing else touched)
   silhouette_pack.py --score=answers.json --key=key.json
   silhouette_pack.py --selftest
@@ -14,6 +14,10 @@ Shadow = the engine cast shadow: a low-chroma grey (r>=g>=b-3, r-g<=7, g-b<=12, 
 paper) that is connected to the paper through such pixels (4-conn flood from the crop border).
 Measured on the old sheet: shadow greys are 172,167,160 / 136,132,128 / 102,98,98 (not exactly
 paper*k). Same-tint plates enclosed by outline never reach the paper and stay figure.
+
+--judges=N (n35 judges J2): N packs <out>/jNN, each its own shuffle (seed + NN), plus <out>/blind/jNN with only
+the judge sheet and the flat crops, the folder a judge is given. One judge per shuffle: sheet order moved one kind
+12/12 -> 2/6 for the same image and model. Fold the answers with `judge_rates.py --merge`.
 
 --cut=body (the default when the sheet is cast_lineup's shadow-free twin, `*_body.png`, n35 judges J1):
 the sheet was exposed with every shadow hidden (rig cast shadows, card contact shadows, war rings), so
@@ -153,6 +157,18 @@ def make_pack(sheet, out, seed, facing, columns, skip, flat=SHADOWLESS, cut=None
     print("wrote %d kinds to %s (seed %d, %s, cut %s)" % (len(key), out, seed, facing, cut))
 
 
+def make_judge_packs(sheet, out, seed, judges, *args, **kw):
+    """`judges` packs, one shuffle each, and their blind copies (judge sheet and flat crops only)."""
+    out = Path(out)
+    for n in range(1, judges + 1):
+        pack, blind = out / ("j%02d" % n), out / "blind" / ("j%02d" % n)
+        make_pack(sheet, pack, seed + n, *args, **kw)
+        blind.mkdir(parents=True, exist_ok=True)
+        for f in [pack / "judge_sheet.png", *sorted(pack.glob("s[0-9][0-9]_flat.png"))]:
+            blind.joinpath(f.name).write_bytes(f.read_bytes())
+    return out
+
+
 def judge_sheet(flats, path, per_row=4, scale=3, pad=6, head=14):
     cw, ch = max(f.shape[1] for f in flats), max(f.shape[0] for f in flats)
     cw, ch = (cw + 2 * pad) * scale, (ch + pad) * scale + head
@@ -269,6 +285,9 @@ def selftest_body():
         assert len(components(new)) == 1, "one outline, no caption"
         assert old.sum() < new.sum() - 21 * 30 // 2, "the shadow cut must still show the old fault (vest eaten)"
         flat_heuristic = np.array(Image.open(p / "lineup_body.png").convert("RGB"))
+        make_judge_packs(p / "lineup_body.png", p / "many", 7, 2, "front", cols, ["rivet"])
+        assert sorted(f.name for f in (p / "many" / "blind" / "j02").iterdir()) == ["judge_sheet.png", "s01_flat.png"]
+        assert (p / "many" / "j01" / "key.json").exists() and not (p / "many" / "blind" / "j01" / "key.json").exists()
         assert figure_mask(flat_heuristic[BANDS["front"][0]:BANDS["front"][1], 980:1030], np.array(paper), False).sum() == new.sum()
 
 
@@ -282,8 +301,12 @@ def main(argv):
     if "score" in a:
         return score(a["score"], a["key"])
     cols = a["columns"].split(",") if "columns" in a else COLUMNS
-    make_pack(a["sheet"], a["out"], int(a.get("seed", 33)), a.get("facing", "front"), cols, a.get("skip", "rivet").split(","),
-              a["shadowless"].split(",") if "shadowless" in a else SHADOWLESS, a.get("cut"))
+    rest = (a.get("facing", "front"), cols, a.get("skip", "rivet").split(","),
+            a["shadowless"].split(",") if "shadowless" in a else SHADOWLESS, a.get("cut"))
+    if "judges" in a:
+        make_judge_packs(a["sheet"], a["out"], int(a.get("seed", 33)), int(a["judges"]), *rest)
+        return 0
+    make_pack(a["sheet"], a["out"], int(a.get("seed", 33)), *rest)
     return 0
 
 
