@@ -1,0 +1,13 @@
+p55  features/characters/art/view/p55/robot_gunner_armed_walk.png  exact cast_cards:archetypes.robot_gunner.armed_walk (data/tables/cast_cards.json:archetypes.robot_gunner.p55.armed_walk) +2
+p55  features/characters/art/view/p55/robot_gunner_attack.png  exact cast_cards:archetypes.robot_gunner.attack (data/tables/cast_cards.json:archetypes.robot_gunner.p55.attack) +1
+p55  features/characters/art/view/p55/robot_gunner_fall.png  exact cast_cards:archetypes.robot_gunner.fall (data/tables/cast_cards.json:archetypes.robot_gunner.p55.fall) +7
+p55  features/characters/art/view/p55/robot_gunner_hit.png  exact cast_cards:archetypes.robot_gunner.hit (data/tables/cast_cards.json:archetypes.robot_gunner.p55.hit) +1
+p55  features/characters/art/view/p55/robot_gunner_planted8_armed_walk.png  exact cast_gunner_anchors (features/characters/cast_gunner_anchors.gd:4) +1
+p55  features/characters/art/view/p55/robot_gunner_planted8_run.png  exact cast_gunner_anchors (features/characters/cast_gunner_anchors.gd:8) +1
+p70  features/characters/art/view/p70/robot_gunner_armed_walk.png  exact cast_cards:archetypes.robot_gunner.armed_walk (data/tables/cast_cards.json:archetypes.robot_gunner.p70.armed_walk) +2
+p70  features/characters/art/view/p70/robot_gunner_attack.png  exact cast_cards:archetypes.robot_gunner.attack (data/tables/cast_cards.json:archetypes.robot_gunner.p70.attack) +1
+p70  features/characters/art/view/p70/robot_gunner_fall.png  exact cast_cards:archetypes.robot_gunner.fall (data/tables/cast_cards.json:archetypes.robot_gunner.p70.fall) +7
+p70  features/characters/art/view/p70/robot_gunner_hit.png  exact cast_cards:archetypes.robot_gunner.hit (data/tables/cast_cards.json:archetypes.robot_gunner.p70.hit) +1
+p70  features/characters/art/view/p70/robot_gunner_planted8_armed_walk.png  exact cast_gunner_anchors (features/characters/cast_gunner_anchors.gd:4) +1
+p70  features/characters/art/view/p70/robot_gunner_planted8_run.png  exact cast_gunner_anchors (features/characters/cast_gunner_anchors.gd:8) +1
+robot_gunner: 12 sheets, 12 reached, 0 unreached

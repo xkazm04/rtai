@@ -113,3 +113,15 @@ func _restore_others() -> void:
 	RivetReload.enabled = true
 	RivetWindup.enabled = true
 	GhostApparition.clear_figure = true
+
+
+func test_wk05_strike_cards_are_off_until_asked_and_every_registry_flag_is_known() -> void:
+	CastFlags._read = false
+	CastFlags.apply(PackedStringArray([]))
+	assert_false(RiotAttackCard.strikes, "off is the default (the before)")
+	CastFlags._read = false
+	CastFlags.apply(PackedStringArray(["--strike-cards=on"]))
+	assert_true(RiotAttackCard.strikes)
+	RiotAttackCard.strikes = false
+	for flag: String in ["--strike-cards", "--city-bases", "--art-plasma-blade", "--art-melee55"]:
+		assert_true(FlagRegistry.shared().is_known(flag), flag)
