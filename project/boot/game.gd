@@ -10,6 +10,8 @@ extends Node
 ## InputTap: the observe-only tap that feeds InputDevice, the last-used device (UX-07).
 func _ready() -> void:
 	Loc.boot()
+	for pair: String in SettingsOverrides.apply(LaunchArgs.value("--settings")):
+		Log.warn("settings", "--settings: cannot apply %s" % pair)
 	InputTap.mount(get_tree())
 	var flag: String = LaunchArgs.value("--frame-cap")
 	FrameCap.apply(flag)
