@@ -1,10 +1,14 @@
 """n35 types2 Y4: off vs on per entry from the waves batch results (one JSON per run).
-python evidence/n35/types2/waves_table.py <dir> <entry> -> one JSON line (also the runs, compact, to <dir>/runs-<entry>.json)"""
+python evidence/n35/types2/waves_table.py <dir> <entry> [<dir2>] -> one JSON line (also the runs, compact, to
+<dir>/runs-<entry>.json). With <dir2> (the --bot-switch=on batch, its runs named "on"): "off" = <dir>'s on arm,
+"on" = <dir2>'s, i.e. on vs on + switch."""
 import json, os, statistics as st, sys
 
 d, entry = sys.argv[1], sys.argv[2]
+d2 = sys.argv[3] if len(sys.argv) > 3 else None
 def load(arm, s):
-    p = os.path.join(d, f"{entry}-average-{arm}-{s}.json")
+    where, name = (d, arm) if not d2 else ((d, "on") if arm == "off" else (d2, "on"))
+    p = os.path.join(where, f"{entry}-average-{name}-{s}.json")
     return json.load(open(p)) if os.path.exists(p) else None
 def cleared(r, w):
     return w.get("seconds") is not None and not (r.get("death") and r["death"]["wave"] == w["n"])
@@ -45,5 +49,5 @@ for s in range(1, 21):
     fates.append([s, f(a), f(b)])
 out["fates_off_on"] = fates
 compact = {arm: {s: {"death": r.get("death"), "waves": [[w["n"], w.get("seconds"), w["damage_taken"], w.get("enemies")] for w in r["waves"]]} for s, r in rs.items()} for arm, rs in runs.items()}
-json.dump(compact, open(os.path.join(d, f"runs-{entry}.json"), "w"))
+json.dump(compact, open(os.path.join(d2 or d, f"runs-{entry}.json"), "w"))
 print(json.dumps(out))
