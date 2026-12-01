@@ -12,6 +12,7 @@ var _hold_left: int = 0
 var _frames: int
 var _cards: HBoxContainer
 var _caption: Label
+var _intel: Label  # wk 02 CL-06: the boss banner under the caption
 var _art: HudArt = HudArt.new()
 var _feed: HudFeed = HudFeed.new()
 var _selected_slot: int = -1
@@ -25,6 +26,10 @@ func _ready() -> void:
 	add_child(center)
 	_cards = center.get_node(^"Stack/Cards") as HBoxContainer
 	_caption = center.get_node(^"Stack/Caption") as Label
+	_intel = _caption.duplicate() as Label
+	_intel.name = "Intel"
+	_intel.hide()
+	_caption.add_sibling(_intel)
 	@warning_ignore("return_value_discarded")
 	waves.pick_offered.connect(_present)
 	hide()
@@ -53,11 +58,15 @@ func _present(ids: Array[StringName]) -> void:
 	if waves.owed_total > 1:
 		var count: Dictionary = {"index": waves.owed_index, "total": waves.owed_total}
 		_caption.text += "\n" + tr("GAUNTLET__PICK_OF").format(count)
+	var boss: StringName = PickBossIntel.boss(waves)
+	_intel.text = PickBossIntel.text(boss)
+	_intel.visible = not _intel.text.is_empty()
 	for index: int in ids.size():
 		var card: GauntletPickCard = GauntletPickCard.new()
 		card.art = _art
 		card.feed = _feed
 		card.row = waves.draw.rows[ids[index]]
+		card.intel_read = PickBossIntel.read(boss, card.row)
 		_cards.add_child(card)
 		if pilot == null:
 			@warning_ignore("return_value_discarded")

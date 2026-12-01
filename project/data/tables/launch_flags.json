@@ -83,6 +83,24 @@
       "sim": false,
       "status": "live"
     },
+    "boss_intel": {
+      "added": "2026-12-02",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-02 DECISION boss intel (wk 02 CL-06)",
+      "default": "off",
+      "flag": "--boss-intel",
+      "kind": "experiment",
+      "lane": "wk02-rest",
+      "note": "wk 02 CL-06: =on the pick screen before a boss wave names the boss and its weak types and puts a TypeHint pip on each weapon card (view only); off = no intel (before)",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "bot": {
       "added": "2026-12-01",
       "area": "unclassified",

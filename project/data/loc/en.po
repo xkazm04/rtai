@@ -290,3 +290,9 @@ msgstr "on"
 
 msgid "SETTINGS__OFF"
 msgstr "off"
+
+msgid "GAUNTLET__NEXT_BOSS"
+msgstr "Next: {boss}"
+
+msgid "GAUNTLET__WEAK_TO"
+msgstr "Weak to: {front} in front; {rear} from behind"

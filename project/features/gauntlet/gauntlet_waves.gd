@@ -189,6 +189,11 @@ func composer() -> GauntletComposer:
 	return _composer
 
 
+## wk 02 CL-06: the wave Rivet fights next (run.wave + 1), for the pick screen's boss intel.
+func next_wave() -> int:
+	return _run.wave + 1
+
+
 func _next_offer() -> void:
 	var held: Array[StringName] = _bonuses.owned()
 	while _pick_wave < _run.wave:

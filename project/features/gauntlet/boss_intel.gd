@@ -92,3 +92,18 @@ static func main_robot(roster: Array[StringName]) -> StringName:
 		if best == &"" or counts[id] > counts[best]:
 			best = id
 	return best
+
+
+## wk 02 CL-06: the damage types EFFECTIVE on row `kind`'s `face` (TypeHint's rule, no light
+## floor), in DamageTypes.ALL order.
+static func weak_types(kind: StringName, face: StringName = FRONT) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if DamageResist.row_of(kind) == null:
+		return out
+	var plate: float = plate_k(kind, face)
+	for type: StringName in DamageTypes.ALL:
+		var skips: bool = DamageResist.ignores_plate(kind, type)
+		var k: float = (maxf(plate, 1.0) if skips else plate) * DamageResist.k(kind, type)
+		if TypeHint.rate(k, skips) == TypeHint.EFFECTIVE:
+			out.append(type)
+	return out

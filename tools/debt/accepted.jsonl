@@ -642,3 +642,5 @@
 {"branch":"legacy","date":"2026-12-01","file":null,"from":55077,"legacy":true,"metric":"dev_loc","reason":"wk02 CL-03 pick-hold log line (dev view) and CL-04 GauntletWaves.composer() getter","to":55080}
 {"branch":"legacy","date":"2026-12-01","file":null,"from":105,"legacy":true,"metric":"files_past_soft_cap","reason":"wk02 CL-03 pick-hold log line (dev view) and CL-04 GauntletWaves.composer() getter","to":105}
 {"branch":"legacy","date":"2026-12-01","file":null,"from":105,"legacy":true,"metric":"files_past_soft_cap","reason":"wk02 CL-08 GauntletWaves.encounter (survival announces as its own mode)","to":105}
+{"branch":"wk-02-core","date":"2026-12-01","file":"project/features/gauntlet/gauntlet_waves.gd","from":230,"metric":"files_past_soft_cap","reason":"wk02 CL-06 GauntletWaves.next_wave() for the pick screen's boss intel","to":235}
+{"branch":"wk-02-core","date":"2026-12-01","file":"project/dev/gauntlet","from":2760,"metric":"dev_loc","reason":"wk02 CL-06 GauntletWaves.next_wave() for the pick screen's boss intel","to":2769}
