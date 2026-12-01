@@ -875,7 +875,8 @@
         "2026-12-01: --own-pieces for n36 pieces (files_past_soft_cap 99 -> 100)",
         "2026-12-01: n36 merge: pieces (files_past_soft_cap 106 -> 105)",
         "2026-12-01: n36 director: range mounts CombatOverlays; gauntlet and survival re-apply saved settings (files_past_soft_cap 105 -> 105)",
-        "2026-12-01: wk02 CL-03 pick-hold log line (dev view) and CL-04 GauntletWaves.composer() getter (files_past_soft_cap 105 -> 105)"
+        "2026-12-01: wk02 CL-03 pick-hold log line (dev view) and CL-04 GauntletWaves.composer() getter (files_past_soft_cap 105 -> 105)",
+        "2026-12-01: wk02 CL-08 GauntletWaves.encounter (survival announces as its own mode) (files_past_soft_cap 105 -> 105)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -954,7 +955,7 @@
         "project/features/fx/combat_blood.gd": 297,
         "project/features/fx/corpse_stains.gd": 245,
         "project/features/fx/noir/blood_fx.gd": 269,
-        "project/features/gauntlet/gauntlet_waves.gd": 228,
+        "project/features/gauntlet/gauntlet_waves.gd": 230,
         "project/features/player/melee_smear_view.gd": 228,
         "project/features/player/player_melee.gd": 209,
         "project/features/player/rivet_held_view.gd": 282,

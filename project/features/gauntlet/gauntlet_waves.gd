@@ -5,6 +5,8 @@ extends ArenaHook
 signal pick_offered(ids: Array[StringName])
 
 var done: bool = false
+## wk 02 CL-08: the encounter id wave_started announces (SurvivalWaves: &"survival").
+var encounter: StringName = &"gauntlet"
 var draw: GauntletDraw
 var manual_picks: bool = false
 var pending: Array[StringName] = []
@@ -161,7 +163,7 @@ func _fill(stage: ArenaStage, tick: int) -> void:
 			# Keep this deadline if a younger roster falls before an older survivor.
 			var duration: int = _duration()
 			_next_wave_tick = tick + duration if duration > 0 else -1
-			stage.arena.announce_wave(&"gauntlet", _run.wave)
+			stage.arena.announce_wave(encounter, _run.wave)
 			Log.info(
 				"gauntlet",
 				"wave %d tick %d block %d, %d alive" % [_run.wave, tick, _block, live_wave_count()]

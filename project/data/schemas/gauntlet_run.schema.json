@@ -292,6 +292,11 @@
       ],
       "type": "object"
     },
+    "directional_contacts": {
+      "description": "survival: contacts with a direction",
+      "minimum": 0,
+      "type": "integer"
+    },
     "loadout": {
       "description": "wk 02 CL-04: gauntlet_bonuses row ids granted before wave 1 (--start-loadout, RunLoadout)",
       "items": {
@@ -300,6 +305,14 @@
       },
       "type": "array",
       "uniqueItems": false
+    },
+    "mode": {
+      "description": "wk 02 CL-08: the wave arena; absent = gauntlet",
+      "enum": [
+        "gauntlet",
+        "survival"
+      ],
+      "type": "string"
     },
     "mods": {
       "additionalProperties": false,
@@ -364,11 +377,21 @@
         "expert"
       ]
     },
+    "rear_contacts": {
+      "description": "survival: contacts from behind Rivet",
+      "minimum": 0,
+      "type": "integer"
+    },
     "schema": {
       "const": "gtai.gauntlet-run/1"
     },
     "seed": {
       "maximum": 4294967295,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "ticks": {
+      "description": "simulation ticks at 60 Hz when the run ended (survival)",
       "minimum": 0,
       "type": "integer"
     },
