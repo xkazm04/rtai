@@ -1,7 +1,10 @@
 extends GutTest
 ## Run in the take's scratch project. The audio lane owns tools/audio and the cue routes.
 
-const GUNS: Dictionary[StringName, StringName] = {
+const HOSTILE_CUES: Dictionary[StringName, StringName] = {
+	&"baton": &"foe_baton",
+	&"claw": &"foe_claw",
+	&"shove": &"foe_shield",
 	&"rocket": &"foe_rocket",
 	&"turret_gun": &"foe_turret",
 	&"war_cannon": &"foe_war_cannon",
@@ -46,13 +49,13 @@ func member(kind: StringName) -> Fighter:
 	return h
 
 
-func test_hostile_rounds_resolve_to_distinct_imported_sounds() -> void:
-	for id: StringName in GUNS:
+func test_hostile_weapons_resolve_to_distinct_imported_sounds() -> void:
+	for id: StringName in HOSTILE_CUES:
 		var shot: Shot = Shot.new()
 		shot.weapon = id
 		shot.from_rivet = false
-		assert_eq(StageAudio.shot_cue(shot), GUNS[id])
-		var cue: AudioCue = log_cues.tables.cue(GUNS[id])
+		assert_eq(StageAudio.shot_cue(shot), HOSTILE_CUES[id])
+		var cue: AudioCue = log_cues.tables.cue(HOSTILE_CUES[id])
 		assert_not_null(log_cues.bank.stream(cue, 0), String(id))
 		shot.from_rivet = true
 		assert_eq(StageAudio.shot_cue(shot), &"shot_assault_rifle")
@@ -95,6 +98,24 @@ func test_cancelled_and_dead_swings_make_no_release() -> void:
 	assert_true(log_cues.ids.is_empty())
 
 
+func test_immediate_and_last_recovering_frames_each_report_a_strike_once() -> void:
+	var h: Fighter = member(&"riot_cop")
+	var e: EnemyAgent = arena.squad_ai.minds[h.id].agent
+	h.swing_tick = 1
+	arena.tick = h.swing_tick + e.arch.telegraph_ticks
+	e.cooldown = e.arch.weapon.cooldown_ticks
+	audio._squad_attacks(arena)
+	arena.tick += 1
+	e.cooldown -= 1
+	audio._squad_attacks(arena)
+	assert_eq(log_cues.ids, [&"foe_baton"], "first render after release stays quiet")
+	h.swing_tick = arena.tick + e.cooldown + 1
+	arena.tick = h.swing_tick + e.arch.telegraph_ticks + e.arch.weapon.cooldown_ticks - 1
+	e.cooldown = 1
+	audio._squad_attacks(arena)
+	assert_eq(log_cues.ids, [&"foe_baton", &"foe_baton"], "even a late render hears the next swing")
+
+
 func test_two_tells_rearm_after_cancellation_and_ignore_stomps() -> void:
 	var baton: Fighter = member(&"riot_cop")
 	var cannon: Fighter = member(&"war_machine")
@@ -127,3 +148,18 @@ func test_positional_tells_replace_only_the_matching_generic_warning() -> void:
 	bus.attack_telegraphed.emit(&"rocket")
 	bus.attack_telegraphed.emit(&"robo-tazer")
 	assert_eq(log_cues.ids, [&"attack_telegraphed", &"tazer_charge"])
+
+
+func test_last_visible_tell_tick_plays_only_for_living_squad_members() -> void:
+	var baton: Fighter = member(&"riot_cop")
+	var cannon: Fighter = member(&"war_machine")
+	var fallen: Fighter = member(&"riot_cop")
+	var guard: Fighter = arena.spawn_guard(Vector2.ZERO)
+	baton.swing_left = 1
+	cannon.tell_left = 1
+	fallen.hp = 0.0
+	fallen.swing_left = 1
+	guard.swing_left = 1
+	audio.tell_cues.foe_tells(arena)
+	assert_eq(log_cues.ids, [&"foe_baton_draw", &"foe_cannon_charge"])
+	assert_eq(log_cues.places, [baton.pos, cannon.pos])
