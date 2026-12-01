@@ -1,0 +1,20 @@
+{
+  "doc": "n36 shooting range (dev/range): its own dev keys, registered by ArenaKeys.install next to the gameplay actions. They turn the dummies (front <-> rear) and never enter TickInput. Keys are physical key names.",
+  "rows": [
+    {
+      "id": "range_turn",
+      "joy_buttons": [],
+      "keys": [
+        "B"
+      ]
+    },
+    {
+      "id": "range_turn_all",
+      "joy_buttons": [],
+      "keys": [
+        "N"
+      ]
+    }
+  ],
+  "schema": "gtai.arena-keys/1"
+}

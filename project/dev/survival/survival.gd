@@ -52,7 +52,7 @@ var _directional: int = 0
 
 
 func _ready() -> void:
-	var args: ArenaArgs = ArenaArgs.parse()
+	var args: ArenaArgs = TestModeLaunch.attach(self)  # n36 testmenu: the menu's handoff
 	var problem: String = StreetEntry.invalid_flag(args, KNOWN_FLAGS)
 	if not problem.is_empty():
 		Log.error("survival", "invalid argument %s" % problem)
@@ -168,7 +168,7 @@ func _physics_process(_delta: float) -> void:
 	if waves == null:
 		return
 	if waves.done:
-		get_tree().quit()
+		TestModeLaunch.leave(self)
 	elif cards != null and cards.holding():
 		session.world.loop().frame(SimClock.TICK_DT)
 		cards.hold_step()

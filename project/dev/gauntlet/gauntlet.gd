@@ -78,7 +78,7 @@ var _result_path: String = ""
 
 
 func _ready() -> void:
-	var args: ArenaArgs = ArenaArgs.parse()
+	var args: ArenaArgs = TestModeLaunch.attach(self)  # n36 testmenu: the menu's handoff
 	var problem: String = _invalid_arg(args)
 	if problem != "":
 		Log.error("gauntlet", "invalid argument %s" % problem)
@@ -133,7 +133,7 @@ func _run_headless() -> void:
 
 func _process(_delta: float) -> void:
 	if session != null and waves != null and waves.done:
-		get_tree().quit(0 if _finish() else 1)
+		TestModeLaunch.leave(self, 0 if _finish() else 1)
 
 
 func _physics_process(_delta: float) -> void:
