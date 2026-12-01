@@ -1,0 +1,5 @@
+{
+  "doc": "05 GA-10: sheet swaps with an in-game before. A row names variant PNGs (features/characters/art/variants/<id>/<p70|p55>/, the shipped file name) for shipped ones; --art-<id>=on|off picks it, else its default. ArtVariants takes the variants over the shipped paths at boot (CastFlags.apply), so every loader and resource_path comparison sees the variant under the shipped name. The guard keeps the shipped size (plus tall_pad rows on every grid row), grid and sole rows unless the row sets anchors. Lanes append rows; an empty table is the rollback. A flip that has held retires its row by renaming the variant over the shipped file.",
+  "rows": [],
+  "schema": "gtai.art-variants/1"
+}
