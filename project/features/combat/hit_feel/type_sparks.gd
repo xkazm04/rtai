@@ -37,6 +37,7 @@ var marks: Array[Vector4] = []
 var reads: Array[int] = []
 ## The size of each spark (1 = PING_M / BITE_M and the base line widths).
 var sizes: Array[float] = []
+var _struck: Array[Fighter] = []
 var _last: Dictionary[int, int] = {}
 
 
@@ -75,11 +76,30 @@ func on_hit(victim: Fighter, weapon: StringName) -> int:
 	marks.append(Vector4(at.x, at.y, (-dir).angle(), arena.tick))
 	reads.append(read)
 	sizes.append(size)
+	_struck.append(victim)
 	if marks.size() > KEEP:
 		marks.remove_at(0)
 		reads.remove_at(0)
 		sizes.remove_at(0)
+		_struck.remove_at(0)
 	return read
+
+
+## A live contact can shove the chassis metres before its next draw. Seat the
+## first three spark frames on that drawing, then let the chips leave that point.
+func follow_plate(i: int, tick: int) -> void:
+	var age: int = tick - int(marks[i].w)
+	if age < 0 or age > 2 or not RobotHitAnswer.enabled() or not SparkBody.on():
+		return
+	var h: Fighter = _struck[i]
+	if body == null or not h.alive():
+		return
+	var plate: Vector3 = body.plate(h)
+	if plate.z <= 0.0:
+		return
+	marks[i].x = plate.x
+	marks[i].y = plate.y
+	sizes[i] = clampf(plate.z / FIGURE_REF_M, 0.65, 1.15)
 
 
 ## The drawn chest of `victim` (SparkBody), z = 0 when off or nothing is drawn for it.
@@ -94,6 +114,7 @@ func draw(ci: CanvasItem, tick: int) -> void:
 		var t: float = progress(i, tick)
 		if t < 0.0:
 			continue
+		follow_plate(i, tick)
 		var m: Vector4 = marks[i]
 		var at: Vector2 = Vector2(m.x, m.y)
 		if reads[i] < 0:

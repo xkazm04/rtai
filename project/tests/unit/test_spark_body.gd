@@ -10,6 +10,9 @@ class FakeBody:
 	func locate(_h: Fighter, _rivet_at: Vector2) -> Vector3:
 		return at
 
+	func plate(_h: Fighter) -> Vector3:
+		return at
+
 
 var arena: CombatArena
 var squad: ArenaSquad
@@ -167,3 +170,24 @@ func test_find_looks_beside_the_fx_and_waits_after_a_miss() -> void:
 	var lone: Node2D = autofree(Node2D.new())
 	orphan.find(lone)  # no parent: nothing
 	assert_null(orphan._robots)
+
+
+func test_first_three_frames_follow_the_displaced_plate_then_release_the_chips() -> void:
+	LaunchArgs.parse(["--hit-answer=on"])
+	var h: Fighter = _foe(&"robot_thug")
+	var body: FakeBody = sparks.body as FakeBody
+	assert_eq(sparks.on_hit(h, &"chainsaw"), 1)
+	body.at = Vector3(8, -2, 4)
+	sparks.follow_plate(0, arena.tick)
+	assert_eq(Vector2(sparks.marks[0].x, sparks.marks[0].y), Vector2(8, -2))
+	assert_eq(sparks.sizes[0], 1.15)
+	body.at = Vector3(6, -1, 0.6)
+	sparks.follow_plate(0, arena.tick + 2)
+	assert_eq(sparks.sizes[0], 0.65)
+	body.at = Vector3(4, 1, 2)
+	sparks.follow_plate(0, arena.tick + 3)
+	assert_eq(Vector2(sparks.marks[0].x, sparks.marks[0].y), Vector2(6, -1))
+	LaunchArgs.parse(["--hit-answer=off"])
+	sparks.follow_plate(0, arena.tick + 1)
+	assert_eq(sparks.marks[0].x, 6.0)
+	LaunchArgs.parse()

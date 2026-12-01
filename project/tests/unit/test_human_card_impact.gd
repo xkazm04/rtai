@@ -50,7 +50,8 @@ func test_block_uses_plate_ink_and_death_clears_the_contact_immediately() -> voi
 	assert_true(_ink._marks.is_empty())
 
 
-func test_fire_and_nonhuman_cards_do_not_receive_entry_marks() -> void:
+func test_comparison_keeps_fire_machines_and_prologue_cards_out_of_entry_marks() -> void:
+	LaunchArgs.parse(["--hit-answer=off"])
 	_arena.wounded.emit(_cop, &"flamethrower")
 	_cop.machine = true
 	_arena.wounded.emit(_cop, &"pistol")
@@ -58,6 +59,7 @@ func test_fire_and_nonhuman_cards_do_not_receive_entry_marks() -> void:
 	_cop.archetype = &"sergeant_mulroney"
 	_arena.wounded.emit(_cop, &"pistol")
 	assert_true(_ink._marks.is_empty())
+	LaunchArgs.parse()
 
 
 func test_only_the_enabled_shooters_take_a_hold_and_recovery() -> void:
@@ -112,7 +114,8 @@ func test_only_an_ordinary_cop_card_can_use_the_heavy_street_sheet() -> void:
 	LaunchArgs.parse()
 
 
-func test_flash_tracks_only_the_struck_surviving_human_on_the_two_covered_ticks() -> void:
+func test_comparison_flash_tracks_only_the_struck_surviving_human_for_two_ticks() -> void:
+	LaunchArgs.parse(["--hit-answer=off"])
 	var blast: HumanCardImpact.BlastView = autofree(HumanCardImpact.BlastView.new())
 	blast.impacts = _ink
 	_arena.tick = 20
@@ -133,6 +136,7 @@ func test_flash_tracks_only_the_struck_surviving_human_on_the_two_covered_ticks(
 	_cop.hp = 0.0
 	blast._draw()
 	assert_true(_ink._blasts.is_empty())
+	LaunchArgs.parse()
 
 
 func test_trooper_cannon_mark_finds_painted_coat_on_both_facings_and_releases_when_down() -> void:
@@ -149,3 +153,18 @@ func test_trooper_cannon_mark_finds_painted_coat_on_both_facings_and_releases_wh
 		assert_lt(point.y, card.get_rect().get_center().y)
 	card.frame_coords = Vector2i(2, 2)
 	assert_false(HumanCardImpact.entry_of(card).is_finite())
+
+
+func test_extended_view_marks_both_prologue_humans_and_reprints_a_robot_through_blast() -> void:
+	LaunchArgs.parse(["--hit-answer=on"])
+	for kind: StringName in [&"sergeant_mulroney", &"appliance_warden"]:
+		_cop.archetype = kind
+		_arena.wounded.emit(_cop, &"pistol")
+		assert_true(_ink._marks.has(_cop))
+		_ink._marks.clear()
+	_cop.machine = true
+	_arena.wounded.emit(_cop, &"pistol")
+	assert_true(_ink._marks.is_empty())
+	_arena.wounded.emit(_cop, &"rocket_launcher")
+	assert_eq(_ink._blasts[_cop], _arena.tick)
+	LaunchArgs.parse()

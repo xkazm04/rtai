@@ -26,7 +26,7 @@ var _impact: HumanCardImpact
 
 
 func _ready() -> void:
-	if arena != null and host != null and HumanCardFlinch.enabled():
+	if arena != null and host != null and (HumanCardFlinch.enabled() or RobotHitAnswer.enabled()):
 		_impact = HumanCardImpact.new()
 		_impact.bind(arena, host)
 		var blast: HumanCardImpact.BlastView = HumanCardImpact.BlastView.new()
@@ -89,11 +89,7 @@ func _draw() -> void:
 		if rig == null or rig.torso == null:
 			continue
 		var c: Vector2 = to_local(rig.torso.global_position)
-		if (
-			h.archetype in HumanCardImpact.HUMAN
-			and HumanCardFlinch.enabled()
-			and StreetWalkerCards.hides_parts(rig)
-		):
+		if HumanCardImpact.accepts(h.archetype) and StreetWalkerCards.hides_parts(rig):
 			c = to_local(rig.head_card.to_global(rig.head_card.get_rect().get_center()))
 		var ppm: float = Ink.PX_PER_M * rig.global_transform.get_scale().x / CutRig.SC
 		var list: Array = marks[h.id]

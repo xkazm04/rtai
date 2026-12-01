@@ -33,7 +33,7 @@ class BlastView:
 				@warning_ignore("return_value_discarded")
 				impacts._blasts.erase(h)
 				continue
-			var card: Sprite2D = impacts._host.react.card_shield.body_card(h.id)
+			var card: Sprite2D = impacts._body(h)
 			if card == null or card.texture == null or not card.is_visible_in_tree():
 				continue
 			var cell: Rect2 = card.get_rect()
@@ -64,7 +64,11 @@ func bind(arena: CombatArena, host: RigHost) -> void:
 
 
 func _wound(h: Fighter, weapon: StringName) -> void:
-	if _host.react == null or not h.alive() or h.machine or h.archetype not in HUMAN:
+	if _host.react == null or not h.alive():
+		return
+	if h.machine and not (weapon == &"rocket_launcher" and RobotHitAnswer.enabled()):
+		return
+	if not h.machine and not accepts(h.archetype):
 		return
 	if weapon == &"rocket_launcher":
 		_blasts[h] = _arena.tick
@@ -84,6 +88,17 @@ func _wound(h: Fighter, weapon: StringName) -> void:
 	)
 	mark.saw = saw
 	_marks[h] = mark
+
+
+static func accepts(kind: StringName) -> bool:
+	return (kind in HUMAN and HumanCardFlinch.enabled()) or HumanCardFlinch.prologue(kind)
+
+
+func _body(h: Fighter) -> Sprite2D:
+	if h.machine:
+		var rig: CutRig = RobotShutdownFx.rig_for(_host, h.id)
+		return RobotDeaths.card_of(rig) if rig != null else null
+	return _host.react.card_shield.body_card(h.id)
 
 
 func draw(view: Node2D) -> void:
