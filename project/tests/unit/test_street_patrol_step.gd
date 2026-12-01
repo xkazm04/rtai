@@ -8,6 +8,7 @@ const AT: Vector2 = Vector2(5, 7)
 func _pose(art: String, strip: String, running: bool) -> StreetPatrolPose:
 	var pose: StreetPatrolPose = StreetPatrolPose.new()
 	assert_gt(pose.configure(art.path_join(strip), 8, running), 0.0)
+	pose.plant_diagonals = false  # Exercise the n32 glide comparison.
 	return pose
 
 

@@ -23,7 +23,6 @@ const FILL: Dictionary[String, float] = {
 	"p55/cop_riot_armed_walk.png": 1.08,
 	"p55/swat_armed_walk.png": 1.07,
 }
-
 const ADVANCE: Array[Vector2] = [
 	Vector2(0, 14), Vector2(10, 9), Vector2(13, 0), Vector2(10, -9), Vector2(0, -14)
 ]
@@ -72,13 +71,14 @@ class Contact:
 		travel = Vector2.ZERO
 
 	func place(at: Vector2, facing: Vector2i, texel: Vector2, ppm: float) -> Transform2D:
-		var step: float = step_m * ppm
+		var step: float = CopDiagonalStep.drawing_metres(registered, facing.x, step_m) * ppm
 		var motion: Vector2 = at - last
 		var continuous: bool = motion.is_finite() and motion.length() <= ppm
 		_advance(at, facing, motion, step, continuous)
 		face = facing
 		last = at
 		if registered != null:
+			cell = CopDiagonalStep.drawing(registered, cell, facing, travel)
 			var stand: Vector2 = registered.stand_at(origin, at, travel * step, face.x)
 			var phase: float = fmod(walked / step, 1.0) if walked > 0.0 else 0.5
 			placed = registered.pose(stand, cell, face, texel, phase)

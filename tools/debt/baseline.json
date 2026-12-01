@@ -334,7 +334,9 @@
         "2026-12-01: n35 merge: survival call 2 (dev_loc 52944 -> 52951)",
         "2026-11-30: react matrix accepts --robot-deaths/--robot-death-as for n35 deaths (dev_loc 52557 -> 52559)",
         "2026-11-30: n35 deaths robot kill census dev probe (dev/deaths_n35) (dev_loc 52559 -> 52642)",
-        "2026-12-01: n35 merge: deaths flags + probe (dev_loc 53034 -> 53041)"
+        "2026-12-01: n35 merge: deaths flags + probe (dev_loc 53034 -> 53041)",
+        "2026-12-01: --cop-step for n35 glide (dev_loc 53039 -> 53040)",
+        "2026-12-01: --cop-step for n35 glide (dev_loc 53040 -> 53042)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -353,7 +355,7 @@
         "project/dev/foes_n33": 1370,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2722,
+        "project/dev/gauntlet": 2723,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -390,7 +392,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 53039
+      "total": 53040
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -764,7 +766,9 @@
         "2026-12-01: n35 merge: survival call 2 (files_past_soft_cap 91 -> 91)",
         "2026-11-30: --robot-deaths and --robot-death-as for n35 deaths (files_past_soft_cap 84 -> 84)",
         "2026-12-01: n35 merge: deaths flags + probe (files_past_soft_cap 91 -> 91)",
-        "2026-12-01: n35 merge: sheets (files_past_soft_cap 91 -> 92)"
+        "2026-12-01: n35 merge: sheets (files_past_soft_cap 91 -> 92)",
+        "2026-12-01: --cop-step for n35 glide (files_past_soft_cap 92 -> 92)",
+        "2026-12-01: --cop-step for n35 glide (files_past_soft_cap 92 -> 92)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -774,7 +778,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 259,
+        "project/boot/launch_args.gd": 260,
         "project/boot/prologue/prologue_command_view.gd": 253,
         "project/boot/prologue/prologue_game.gd": 202,
         "project/boot/quest1_game.gd": 273,
@@ -789,7 +793,7 @@
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_stills.gd": 288,
-        "project/dev/gauntlet/gauntlet.gd": 255,
+        "project/dev/gauntlet/gauntlet.gd": 256,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,

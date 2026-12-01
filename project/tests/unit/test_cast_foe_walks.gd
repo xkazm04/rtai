@@ -120,3 +120,81 @@ func _torso_travel(path: String, direction: Vector2) -> float:
 			high = maxf(high, (xf * Vector2(ink.z, ink.w)).y - at.y)
 		at += direction * 3.2 * 32.0 * SimClock.TICK_DT
 	return high - low
+
+
+func test_diagonal_step_selects_only_the_redrawn_walks_and_facings() -> void:
+	for flag: String in ["on", "off"]:
+		LaunchArgs.parse(["--cop-step=" + flag])
+		for art: String in ["p70", "p55"]:
+			for file: String in [
+				StreetCopWalk.EIGHT,
+				CastRiotAnchors.EIGHT,
+				CastSwatAnchors.EIGHT,
+				StreetCopWalk.RUN,
+				CastSwatAnchors.RUN_EIGHT,
+				CastLancerAnchors.EIGHT
+			]:
+				var contact := StreetCopWalk.Contact.new()
+				contact.configure(art.path_join(file))
+				var redrawn: bool = (
+					file in [StreetCopWalk.EIGHT, CastRiotAnchors.EIGHT, CastSwatAnchors.EIGHT]
+				)
+				for col: int in 5:
+					var held: bool = flag == "on" and redrawn and col in [1, 3]
+					assert_eq(contact.registered.plants(col), held, "%s %s %d" % [flag, file, col])
+					if held:
+						assert_false(contact.registered.glides(col))
+						assert_eq(contact.registered.share(col), 0.0)
+	LaunchArgs.parse()
+
+
+func test_each_redrawn_boot_holds_through_three_drawing_changes_then_releases() -> void:
+	LaunchArgs.parse([])
+	for art: String in ["p70", "p55"]:
+		for file: String in [StreetCopWalk.EIGHT, CastRiotAnchors.EIGHT, CastSwatAnchors.EIGHT]:
+			for col: int in [1, 3]:
+				for flip: int in 2:
+					_check_hold(art.path_join(file), Vector2i(col, flip))
+	LaunchArgs.parse()
+
+
+func _check_hold(path: String, face: Vector2i) -> void:
+	var contact := StreetCopWalk.Contact.new()
+	contact.configure(path)
+	var dir := Vector2(-1 if face.y else 1, 1 if face.x == 1 else -1).normalized()
+	# Off-pool and quest hosts acquire their heading after the first drawing.
+	var anchor: Vector2
+	var scale_px := Vector2(0.31, 0.34)
+	for tick: int in 65:
+		var step: float = (
+			CopDiagonalStep.drawing_metres(contact.registered, face.x, contact.step_m) * 32.0
+		)
+		var distance: float = (tick * 0.25 + 0.001) * step if tick else 0.0
+		var xf: Transform2D = contact.place(dir * distance, face, scale_px, 32.0)
+		var ink: Vector4 = contact.registered.marks[face.x * 8 + contact.cell % 8]
+		var dot: Vector2 = xf * Vector2(-ink.x if face.y else ink.x, ink.y)
+		if tick % 16 == 0:
+			if tick > 0:
+				assert_gt((dot - anchor).dot(dir), 1.0, path)
+			anchor = dot
+		assert_almost_eq(dot, anchor, Vector2.ONE * 0.01, "%s %s %d" % [path, face, tick])
+
+
+func test_each_diagonal_shoe_is_centred_on_its_own_stance() -> void:
+	var pose := StreetPatrolPose.new()
+	assert_gt(pose.configure("p70/" + CastRiotAnchors.EIGHT, 8, false), 0.0)
+	var scale_px := Vector2(0.25, 0.33)
+	var at := Vector2(8.0, -4.0)
+	for col: int in [1, 3]:
+		for flip: int in 2:
+			var sign_x: float = -1.0 if flip else 1.0
+			for r: int in 8:
+				var base: int = col * 8 + r - r % 4
+				var mid := Vector2.ZERO
+				for j: int in 4:
+					var mark: Vector4 = pose.marks[base + j]
+					mid += Vector2(mark.x * sign_x, mark.y * 0.5) * 0.25
+				var ink: Vector4 = pose.marks[col * 8 + r]
+				var xf: Transform2D = pose.pose(at, r, Vector2i(col, flip), scale_px, 0.5)
+				var boot: Vector2 = xf * Vector2(ink.x * sign_x, ink.y)
+				assert_almost_eq(boot, at + mid * scale_px, Vector2.ONE * 0.001)
