@@ -11,3 +11,12 @@
 - This folder: `after/` = every judge mapped onto the seed-201 image names (`judge_rates.py --merge --key=<j01 key>`).
   `rates.md` = after (24) beside before (30), Wilson 95 %; pass = 2/3 of judges.
 - `judge_sheet_{before,after}_s35.png`: the same seed-35 order before / after, for a look by eye.
+
+## Rejected variant: gunner v2 (`after_g2/`)
+- A second Codex pass (6 plates, gtai-art/shapes-n35 jobs `g2_*`) made the gunner's shoulder barrel half again as thick with a
+  square muzzle block in place of the flared mouth, everything else as shipped in G1. Lineup `gtai-masters/n35/shapes/lineup_after_g2`.
+- 24 fresh judges (seeds 401-412, 501-512; 12 Sonnet + 12 Opus), same protocol: robot_gunner 14/24 (v1 15/24) and 8 of 24 judges
+  named the gunner `rocket_trooper` (v1: 3): the fat round muzzle read as a rocket warhead; rocket_trooper fell to 14/24 (v1 17/24).
+  The v2 sheets were not committed; the shipped gunner is v1.
+- Noise floor: the untouched patrol cop scored 12/24 in one 24-judge run and 21/24 in the other on the same human art, so a
+  difference of a few judges between two runs is not a result.
