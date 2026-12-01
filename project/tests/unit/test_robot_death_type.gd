@@ -76,7 +76,7 @@ func test_only_an_explicit_robot_variant_is_a_blade_fatality() -> void:
 	var table: SignatureKillTable = SignatureKillTable.load_table()
 	assert_null(RobotDeathType.blade_row(table, &"pistol", &"robot_thug"), "not a blade")
 	assert_null(RobotDeathType.blade_row(table, &"katana", &""), "no archetype")
-	assert_null(RobotDeathType.blade_row(table, &"katana", &"war_machine"), "no war machine row")
+	assert_null(RobotDeathType.blade_row(table, &"katana", &"war_machine", false), "boss off")
 	assert_null(RobotDeathType.blade_row(null, &"katana", &"robot_thug"))
 
 

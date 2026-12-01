@@ -7,6 +7,9 @@ extends RobotDeathFx
 ## with sparks and oil, the trunk slumps over a spreading oil pool. The war machine (wave boss)
 ## first shudders through internal pops (blast) or has its plates peeled by the bite (rend)
 ## before the big blow and the heavy fall. No red: oil is ink, fire amber.
+## n36 routes R2: the chainsaw's fatality on the war machine (its signature_kills.json row) first
+## holds the machine on the bar for the row's hit-stop + grind (`lead`, RobotDeathGrind across the
+## chest), then the rend finish runs as before.
 
 const TORN: PackedInt32Array = [0, 3, 2]
 const TEAR_GAP: int = 6
@@ -25,6 +28,8 @@ var blast: bool = true
 
 func build() -> void:
 	blast = kind == &"robot_blown"
+	if row != null:
+		lead = row.hitstop_ticks + row.grind_ticks
 	flyer = Node2D.new()
 	flyer.z_index = 1
 	add_child(flyer)
@@ -145,6 +150,8 @@ func _z0(i: int) -> float:
 
 
 func paint_over(a: int) -> void:
+	if a < 0:
+		RobotDeathGrind.paint(self, a + lead, lead, on_body(0.55, -0.9), on_body(0.55, 0.9))
 	if blast:
 		RobotDeathBurstArt.blast(self, a)
 	else:

@@ -176,12 +176,12 @@ func test_electric_signature_fades_its_real_chassis_and_releases_it() -> void:
 
 
 func test_all_type_wrecks_follow_the_same_fade_root() -> void:
-	for type: StringName in RobotDeathType.KINDS:
+	for type: StringName in RobotDeathType.kinds():
 		var h: Fighter = _spawn(&"war_machine")
 		var rig: CutRig = host.rig_for(h.id)
 		h.hp = 0.0
 		clock.book(h.id, 0)
-		var fx: RobotDeathFx = host.deaths.play(h, rig, RobotDeathType.KINDS[type], Vector2.LEFT)
+		var fx: RobotDeathFx = host.deaths.play(h, rig, RobotDeathType.kinds()[type], Vector2.LEFT)
 		host.arena.tick = 396
 		host.deaths.sweep(host.gone)
 		assert_true(fx.modulate.is_equal_approx(ArtIds.INK), type)

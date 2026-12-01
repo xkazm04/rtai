@@ -38,7 +38,7 @@ func _kill(archetype: StringName, weapon: StringName) -> RobotDeathFx:
 
 func test_every_blade_has_a_bloodless_variant_per_robot() -> void:
 	var table: SignatureKillTable = SignatureKillTable.load_table()
-	for blade: StringName in RobotDeathType.BLADES:
+	for blade: StringName in RobotDeathType.blades():
 		for kind: StringName in ROBOTS:
 			var row: SignatureKill = RobotDeathType.blade_row(table, blade, kind)
 			assert_not_null(row, "%s on %s" % [blade, kind])

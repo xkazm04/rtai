@@ -37,6 +37,8 @@ var still: bool = false
 var war: bool = false
 ## D2: the blade's robot fatality row (signature_kills.json robot variant), or null.
 var row: SignatureKill = null
+## n36 routes R2: ticks a fatality holds before its death starts (age() is negative until then).
+var lead: int = 0
 var pivot: Node2D = Node2D.new()
 var body: Node2D = null
 var marks: Node2D = Node2D.new()
@@ -79,7 +81,7 @@ func mount(p_body: Node2D, p_dir: Vector2, p_arena: CombatArena) -> RobotDeathFx
 
 ## Ticks since the death (the arena's clock, so a held frame repeats, as the kills do).
 func age() -> int:
-	return (arena.tick if arena != null else born) - born
+	return (arena.tick if arena != null else born) - born - lead
 
 
 func _process(_delta: float) -> void:
