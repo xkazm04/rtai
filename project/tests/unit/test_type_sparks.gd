@@ -133,3 +133,22 @@ func test_a_victim_on_rivet_and_disabled() -> void:
 	)
 	sparks.enabled = false
 	assert_eq(sparks.on_hit(thug, &"chainsaw"), 0)
+
+
+func test_progress_windows_and_the_keep_cap() -> void:
+	var thug: Fighter = _foe(&"robot_thug")
+	var sentry: Fighter = _foe(&"sentry_turret")
+	assert_eq(sparks.on_hit(sentry, &"pistol"), -1)
+	assert_eq(sparks.on_hit(thug, &"chainsaw"), 1)
+	assert_eq(sparks.progress(0, 49), -1.0)
+	assert_eq(sparks.progress(0, 50), 0.0)
+	assert_almost_eq(sparks.progress(0, 56), 6.0 / 7.0, 1e-6)
+	assert_eq(sparks.progress(0, 57), -1.0)
+	assert_almost_eq(sparks.progress(1, 60), 10.0 / 11.0, 1e-6)
+	assert_eq(sparks.progress(1, 61), -1.0)
+	for i: int in TypeSparks.KEEP + 3:
+		arena.tick += TypeSparks.GAP_TICKS
+		assert_eq(sparks.on_hit(thug, &"chainsaw"), 1)
+	assert_eq(sparks.marks.size(), TypeSparks.KEEP)
+	assert_eq(sparks.reads.size(), TypeSparks.KEEP)
+	assert_eq(int(sparks.marks[-1].w), arena.tick)

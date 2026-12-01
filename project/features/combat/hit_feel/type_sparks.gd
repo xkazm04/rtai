@@ -60,13 +60,24 @@ func on_hit(victim: Fighter, weapon: StringName) -> int:
 
 func draw(ci: CanvasItem, tick: int) -> void:
 	for i: int in marks.size():
+		var t: float = progress(i, tick)
+		if t < 0.0:
+			continue
 		var m: Vector4 = marks[i]
-		var age: int = tick - int(m.w)
-		var at: Vector2 = Vector2(m.x, m.y)
-		if reads[i] < 0 and age >= 0 and age < PING_TICKS:
-			_ping(ci, at, m.z, float(age) / float(PING_TICKS))
-		elif reads[i] > 0 and age >= 0 and age < BITE_TICKS:
-			_bite(ci, at, m.z, float(age) / float(BITE_TICKS))
+		if reads[i] < 0:
+			_ping(ci, Vector2(m.x, m.y), m.z, t)
+		else:
+			_bite(ci, Vector2(m.x, m.y), m.z, t)
+
+
+## Mark `i`'s progress 0..1 at `tick` (the ping lasts PING_TICKS, the bite BITE_TICKS); -1 when
+## it is not drawn (before its hit or after its life).
+func progress(i: int, tick: int) -> float:
+	var age: int = tick - int(marks[i].w)
+	var life: int = PING_TICKS if reads[i] < 0 else BITE_TICKS
+	if age < 0 or age >= life:
+		return -1.0
+	return float(age) / float(life)
 
 
 ## Two thin glints leaving the plate at +-PING_DEG off the way back to Rivet, running out.

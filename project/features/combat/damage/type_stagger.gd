@@ -24,7 +24,7 @@ static func after_hit(arena: CombatArena, victim: Fighter, weapon: StringName) -
 	var arch: EnemyRoster.Archetype = squad.pit.roster.archetype(victim.archetype)
 	if arch == null or arch.body != &"robot":
 		return false
-	if DamageResist.k(arch.id, DamageTypes.of_weapon(weapon)) < EFFECTIVE_K:
+	if DamageResist.k(arch.id, DamageTypes.resisted_type(weapon)) < EFFECTIVE_K:
 		return false
 	var next: int = victim.get_meta(NEXT, -1)
 	if arena.tick < next:
@@ -46,7 +46,7 @@ static func after_hit(arena: CombatArena, victim: Fighter, weapon: StringName) -
 static func read(victim: Fighter, weapon: StringName) -> int:
 	if not DamageResist.on() or victim == null:
 		return 0
-	var k: float = DamageResist.k(victim.archetype, DamageTypes.of_weapon(weapon))
+	var k: float = DamageResist.k(victim.archetype, DamageTypes.resisted_type(weapon))
 	if k >= EFFECTIVE_K:
 		return 1
 	return -1 if k <= RESISTED_K else 0

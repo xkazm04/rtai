@@ -59,7 +59,7 @@ static func scale(
 	var plate: float = FoeArmor.impact(arena, victim, kind, killer_id, weapon)
 	if not on():
 		return plate * victim.damage_k
-	var type: StringName = DamageTypes.of_weapon(weapon)
+	var type: StringName = DamageTypes.resisted_type(weapon)
 	if ignores_plate(victim.archetype, type):
 		plate = maxf(plate, 1.0)
 	return plate * victim.damage_k * k(victim.archetype, type)

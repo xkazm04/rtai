@@ -21,6 +21,16 @@ const ALL: Array[StringName] = [PIERCE, SLASH, REND, BLUNT, ELECTRIC, PLASMA, FI
 const TABLES: String = "res://data/tables/"
 ## Hit ids that are no weapon row: the burn of a lit body (FightAreas) is fire.
 const ALIASES: Dictionary[StringName, StringName] = {&"burn": FIRE}
+## n35 (lane deaths NEED): ghost moves carry a type for how a robot dies (Tonnage's stomps and ram,
+## Dent's blast) but are never resisted: `resisted_type` is NONE for them (brief: ghost and
+## scripted damage stay untyped for DamageResist).
+const GHOSTS: Dictionary[StringName, StringName] = {
+	&"stomp": BLUNT,
+	&"stomp_wave": BLUNT,
+	&"ram": BLUNT,
+	&"deploy_tonnage": BLUNT,
+	&"dent_blast": BLAST,
+}
 ## The claw's charged shock lands as this id (PlayerShock.WEAPON); its type is rivet_melee shock.
 const SHOCK_ID: StringName = &"claw_shock"
 
@@ -34,6 +44,11 @@ static func of_weapon(weapon_id: StringName) -> StringName:
 	return _map.get(weapon_id, NONE)
 
 
+## The type DamageResist scales `weapon_id` by: its type, except NONE for a ghost move.
+static func resisted_type(weapon_id: StringName) -> StringName:
+	return NONE if GHOSTS.has(weapon_id) else of_weapon(weapon_id)
+
+
 ## True when `type` is one of ALL.
 static func known(type: StringName) -> bool:
 	return ALL.has(type)
@@ -42,6 +57,7 @@ static func known(type: StringName) -> bool:
 ## Every typed weapon id in the four tables under `dir` (weapons.json wins for an id in two).
 static func read_tables(dir: String) -> Dictionary[StringName, StringName]:
 	var out: Dictionary[StringName, StringName] = ALIASES.duplicate()
+	out.merge(GHOSTS)
 	var combat: Dictionary = _raw(dir + "combat.json", "gtai.combat/1")
 	var quest: Dictionary = combat.get("weapons", {})
 	for id: String in quest:

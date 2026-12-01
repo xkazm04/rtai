@@ -89,6 +89,8 @@ func test_read_names_the_ping_and_the_bite() -> void:
 	assert_eq(TypeStagger.read(thug, &"katana"), 0)  # slash (no row: 1.0)
 	assert_eq(TypeStagger.read(thug, &"pistol"), 0)  # pierce 0.85
 	assert_eq(TypeStagger.read(thug, &"no_gun"), 0)
+	assert_eq(TypeStagger.read(sentry, &"dent_blast"), 0)  # a ghost move is never resisted
+	assert_eq(TypeStagger.read(sentry, &"rocket_launcher"), 1)  # blast 2.0
 	DamageResist.mode = &"off"
 	assert_eq(TypeStagger.read(sentry, &"pistol"), 0)
 

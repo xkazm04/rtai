@@ -50,6 +50,7 @@ func test_resisted_and_weak_hits_on_a_thug() -> void:
 	assert_almost_eq(_taken(thug, 1.0, &"pistol"), 0.85, 1e-5)  # pierce 0.85
 	assert_almost_eq(_taken(thug, 0.34, &"chainsaw"), 1.02, 1e-5)  # rend 3.0
 	assert_almost_eq(_taken(thug, 1.0, &"kerf_slice"), 1.0, 1e-5)  # untyped
+	assert_almost_eq(_taken(thug, 1.0, &"ram"), 1.0, 1e-5)  # a ghost move: blunt, never resisted
 
 
 func test_off_is_the_plain_before() -> void:

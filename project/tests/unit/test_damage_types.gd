@@ -66,7 +66,7 @@ func test_read_tables_drops_unknown_types() -> void:
 	]
 	_write(dir + "weapons.json", {"schema": "gtai.weapons/1", "weapons": guns})
 	var map: Dictionary[StringName, StringName] = DamageTypes.read_tables(dir)
-	assert_eq(map.size(), DamageTypes.ALIASES.size() + 2)
+	assert_eq(map.size(), DamageTypes.ALIASES.size() + DamageTypes.GHOSTS.size() + 2)
 	assert_false(map.has(&"laser"))
 	assert_false(map.has(&"rifle"))
 	assert_false(map.has(DamageTypes.SHOCK_ID))
@@ -83,3 +83,15 @@ func _write(path: String, data: Dictionary) -> void:
 		@warning_ignore("return_value_discarded")
 		f.store_string(JSON.stringify(data))
 		f.close()
+
+
+func test_ghost_moves_carry_a_type_but_are_never_resisted() -> void:
+	assert_eq(DamageTypes.of_weapon(&"stomp"), DamageTypes.BLUNT)
+	assert_eq(DamageTypes.of_weapon(&"stomp_wave"), DamageTypes.BLUNT)
+	assert_eq(DamageTypes.of_weapon(&"ram"), DamageTypes.BLUNT)
+	assert_eq(DamageTypes.of_weapon(&"deploy_tonnage"), DamageTypes.BLUNT)
+	assert_eq(DamageTypes.of_weapon(&"dent_blast"), DamageTypes.BLAST)
+	assert_eq(DamageTypes.resisted_type(&"ram"), DamageTypes.NONE)
+	assert_eq(DamageTypes.resisted_type(&"dent_blast"), DamageTypes.NONE)
+	assert_eq(DamageTypes.resisted_type(&"chainsaw"), DamageTypes.REND)
+	assert_eq(DamageTypes.resisted_type(&"burn"), DamageTypes.FIRE)
