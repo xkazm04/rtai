@@ -356,7 +356,8 @@
         "2026-12-01: n35 merge: types2 flags (dev_loc 53426 -> 53428)",
         "2026-11-30: --armed-run for n35 armedrun (flag lines, rivet_walk latch gate, dev/armedrun_n35 probe) (dev_loc 52557 -> 52740)",
         "2026-11-30: --armed-run for n35 armedrun (probe lead-in) (dev_loc 52740 -> 52742)",
-        "2026-12-01: n35 merge: armedrun flag + tool (dev_loc 53612 -> 53613)"
+        "2026-12-01: n35 merge: armedrun flag + tool (dev_loc 53612 -> 53613)",
+        "2026-12-01: testmenu: dev test menu + shooting range for n36 testmenu (dev_loc 53613 -> 54648)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -397,6 +398,7 @@
         "project/dev/prologue_yard": 827,
         "project/dev/quest1_city_fit.gd": 18,
         "project/dev/quest1_city_fit_run.gd": 74,
+        "project/dev/range": 725,
         "project/dev/recoil_n34": 245,
         "project/dev/rivet_arsenal": 1183,
         "project/dev/rivet_motion": 2603,
@@ -409,11 +411,12 @@
         "project/dev/showcase": 7156,
         "project/dev/sim": 1091,
         "project/dev/survival": 231,
+        "project/dev/test_menu": 310,
         "project/dev/test_player": 238,
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 53613
+      "total": 54648
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -445,7 +448,8 @@
         "2026-11-30: n34 react take lab flags (dev/fight_n33/take_lab.gd: one cmdline read, dev loc) (direct_cmdline_reads 173 -> 174)",
         "2026-11-30: BatonArc reads its flag at static init, as MeleeHit does (LaunchArgs is an autoload; n34 reach) (direct_cmdline_reads 173 -> 174)",
         "2026-11-30: --kerf-ring and --ppm for n34 chores (direct_cmdline_reads 175 -> 176)",
-        "2026-12-01: --riot-tell for n35 coverage (riot attack card hook, 5 lines in street_cop_walk) (direct_cmdline_reads 176 -> 177)"
+        "2026-12-01: --riot-tell for n35 coverage (riot attack card hook, 5 lines in street_cop_walk) (direct_cmdline_reads 176 -> 177)",
+        "2026-12-01: testmenu: dev test menu + shooting range for n36 testmenu (direct_cmdline_reads 177 -> 178)"
       ],
       "files": {
         "project/core/render/view_mode.gd": 1,
@@ -546,6 +550,7 @@
         "project/dev/sim/cop_wall_trails.gd": 1,
         "project/dev/sim/heat_clip.gd": 1,
         "project/dev/sim/heat_cost.gd": 1,
+        "project/dev/test_menu/test_mode_launch.gd": 1,
         "project/dev/view/city_zone_map.gd": 1,
         "project/dev/view/zone_frame.gd": 1,
         "project/dev/weapon_art/electro_cells.gd": 1,
@@ -608,7 +613,7 @@
         "project/tests/run_scenarios.gd": 1,
         "project/tests/unit/test_launch_args.gd": 1
       },
-      "total": 177
+      "total": 178
     },
     "files_near_cap": {
       "accepted": [

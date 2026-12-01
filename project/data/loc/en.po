@@ -6,6 +6,141 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "MENU__TITLE"
+msgstr "RTAI: Uprising"
+
+msgid "MENU__TEST_MODE"
+msgstr "Test mode"
+
+msgid "MENU__MODE_SURVIVAL"
+msgstr "Survival"
+
+msgid "MENU__MODE_SURVIVAL_HINT"
+msgstr "Endless waves in the open yard"
+
+msgid "MENU__MODE_WAVES"
+msgstr "Waves"
+
+msgid "MENU__MODE_WAVES_HINT"
+msgstr "The street gauntlet, wave by wave"
+
+msgid "MENU__MODE_RANGE"
+msgstr "Shooting range"
+
+msgid "MENU__MODE_RANGE_HINT"
+msgstr "Every enemy as a standing dummy"
+
+msgid "MENU__SEED"
+msgstr "Seed {seed}"
+
+msgid "MENU__SETTINGS"
+msgstr "Settings"
+
+msgid "MENU__BACK"
+msgstr "Back"
+
+msgid "MENU__QUIT"
+msgstr "Quit"
+
+msgid "RANGE__KEYS"
+msgstr "Scroll / Tab: weapon    B: turn the aimed dummy    N: turn them all    Esc: menu"
+
+msgid "RANGE__WEAPON"
+msgstr "In hand: {weapon}"
+
+msgid "RANGE__NO_HIT"
+msgstr "Hit a dummy to read it"
+
+msgid "RANGE__BACK_TURNED"
+msgstr "(back turned)"
+
+msgid "RANGE__HIT"
+msgstr "{damage} {type}, {side}"
+
+msgid "RANGE__FRONT"
+msgstr "front"
+
+msgid "RANGE__SIDE"
+msgstr "side"
+
+msgid "RANGE__REAR"
+msgstr "rear"
+
+msgid "RANGE__EFFECTIVE"
+msgstr "EFFECTIVE"
+
+msgid "RANGE__NORMAL"
+msgstr "normal"
+
+msgid "RANGE__POOR"
+msgstr "poor"
+
+msgid "RANGE__TTK"
+msgstr "killed in {seconds} s, {hits} hits"
+
+msgid "RANGE__TYPE__NONE"
+msgstr "untyped"
+
+msgid "RANGE__TYPE__PIERCE"
+msgstr "pierce"
+
+msgid "RANGE__TYPE__SLASH"
+msgstr "slash"
+
+msgid "RANGE__TYPE__REND"
+msgstr "rend"
+
+msgid "RANGE__TYPE__BLUNT"
+msgstr "blunt"
+
+msgid "RANGE__TYPE__ELECTRIC"
+msgstr "electric"
+
+msgid "RANGE__TYPE__PLASMA"
+msgstr "plasma"
+
+msgid "RANGE__TYPE__FIRE"
+msgstr "fire"
+
+msgid "RANGE__TYPE__BLAST"
+msgstr "blast"
+
+msgid "RANGE__KIND__PATROL_COP"
+msgstr "Patrol cop"
+
+msgid "RANGE__KIND__RIOT_COP"
+msgstr "Riot cop"
+
+msgid "RANGE__KIND__SWAT"
+msgstr "SWAT"
+
+msgid "RANGE__KIND__CONTRACTOR"
+msgstr "Contractor"
+
+msgid "RANGE__KIND__ROCKET_TROOPER"
+msgstr "Rocket trooper"
+
+msgid "RANGE__KIND__SERGEANT_MULRONEY"
+msgstr "Sgt. Mulroney"
+
+msgid "RANGE__KIND__APPLIANCE_WARDEN"
+msgstr "Appliance warden"
+
+msgid "RANGE__KIND__ROBOT_THUG"
+msgstr "Robot thug"
+
+msgid "RANGE__KIND__ROBOT_GUNNER"
+msgstr "Robot gunner"
+
+msgid "RANGE__KIND__SENTRY_TURRET"
+msgstr "Sentry turret"
+
+msgid "RANGE__KIND__SHIELD_ROBOT"
+msgstr "Shield robot"
+
+msgid "RANGE__KIND__WAR_MACHINE"
+msgstr "War machine"
+
 msgid "GAUNTLET__CARD_NAME"
 msgstr "{kind}, {title}"
 
