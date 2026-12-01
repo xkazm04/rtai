@@ -77,6 +77,7 @@ func _portrait(subject: Fighter, id: String) -> bool:
 				"facing": facing,
 				"frames": []
 			}
+			_arena.squad_ai.mind_for(subject).agent.vel = Vector2.ZERO
 			_prepare(host, take)
 			if not await _track(subject, host, take):
 				return false
@@ -159,8 +160,7 @@ func _track(h: Fighter, host: ArenaRigs, take: Dictionary) -> bool:
 			_probe.collect(host)
 		if not get_viewport().get_canvas_transform().is_equal_approx(camera):
 			return false
-		var frames: Array = take.frames
-		frames.append(CastFeetFrame.sample(host, h))
+		(take.frames as Array).append(CastFeetFrame.sample(host, h))
 		if _ppm == 64 and tick == 38 and take.facing == "right" and take.gait == "walk":
 			var path: String = _out.path_join("%s_%d_t38.png" % [h.archetype, _pitch])
 			if get_viewport().get_texture().get_image().save_png(path) != OK:
