@@ -25,6 +25,15 @@ test('behaviour: the row needs a movement signature', () => {
   assert.equal(run('behaviour', 'cop', inp).state, 'fail');
 });
 
+test('behaviour: a signature that is off by default does not count', () => {
+  const inp = inputs();
+  const real = inp.table;
+  inp.table = (name) => (name === 'enemies' ? { squad: { signature: 'bot' } } : real(name));
+  assert.equal(run('behaviour', 'cop', inp).detail, 'signature peek is off by default (not in squad.signature)');
+  inp.table = (name) => (name === 'enemies' ? { squad: { signature: 'bot+cop' } } : real(name));
+  assert.equal(run('behaviour', 'cop', inp).state, 'pass');
+});
+
 const liveSheets = (kind, inp) => compute('sheets', kind, {}, inp);
 const state = (kind, inp) => {
   const { state, detail } = liveSheets(kind, inp);

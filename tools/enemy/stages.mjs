@@ -35,7 +35,12 @@ function data(kind, _reg, inp) {
 
 function behaviour(kind, _reg, inp) {
   const sig = enemyRow(kind, inp)?.signature;
-  return sig ? pass(`signature ${sig.kind}`, ENEMIES) : fail('no movement signature (enemies.json `signature`)', ENEMIES);
+  if (!sig) return fail('no movement signature (enemies.json `signature`)', ENEMIES);
+  // A signature only counts if play runs it: the squad's default set (enemies.json `squad.signature`) must name the kind.
+  const on = inp.table?.('enemies')?.squad?.signature;
+  const runs = typeof on !== 'string' || on === 'all' || (on !== 'none' && on.split('+').includes(kind));
+  if (!runs) return fail(`signature ${sig.kind} is off by default (not in squad.signature)`, ENEMIES);
+  return pass(`signature ${sig.kind}`, ENEMIES);
 }
 
 // Literal selections shared by the Godot sheet pickers. Resolve WALK/PLANTED aliases from

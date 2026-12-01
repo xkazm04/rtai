@@ -29,7 +29,7 @@ export function register(over = {}) {
 export function inputs(over = {}) {
   const tables = {
     gauntlet: { roster_exclude: [], tier_map: {}, tier_unlock_wave: [1, 3] },
-    enemies: { squad: { signature: 'none' } },
+    enemies: { squad: { signature: 'all' } },
     ...(over.tables ?? {}),
   };
   return {

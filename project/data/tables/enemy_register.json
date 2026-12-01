@@ -9,7 +9,9 @@
           "state": "pass"
         },
         "behaviour": {
-          "state": "pass"
+          "note": "signature peek is off by default (not in squad.signature)",
+          "reason": "n35 register: its signature is built but off by default (squad.signature), so play does not run it",
+          "state": "waived"
         },
         "data": {
           "state": "pass"
@@ -38,8 +40,7 @@
           "state": "waived"
         },
         "react_matrix": {
-          "reason": "n35 baseline: 13 of 14 weapons scored",
-          "state": "waived"
+          "state": "pass"
         },
         "sheets": {
           "state": "pass"
@@ -72,8 +73,7 @@
           "state": "pass"
         },
         "deaths_by_type": {
-          "reason": "n35 baseline: 6 of 7 types; missing rend (death reads 1)",
-          "state": "waived"
+          "state": "pass"
         },
         "dots": {
           "state": "pass"
@@ -95,8 +95,7 @@
           "state": "waived"
         },
         "react_matrix": {
-          "reason": "n35 baseline: 13 of 14 weapons scored",
-          "state": "waived"
+          "state": "pass"
         },
         "sheets": {
           "state": "pass"
@@ -105,8 +104,7 @@
           "state": "pass"
         },
         "tells": {
-          "reason": "n35 baseline: no drawn tell: riot_baton (riot_baton 0 px)",
-          "state": "waived"
+          "state": "pass"
         },
         "ttk_band": {
           "state": "pass"
@@ -128,8 +126,7 @@
           "state": "pass"
         },
         "deaths_by_type": {
-          "reason": "n35 baseline: 6 of 7 types; missing rend (death reads 1)",
-          "state": "waived"
+          "state": "pass"
         },
         "dots": {
           "reason": "n35 baseline: 0 of 3 judges named it",
@@ -152,8 +149,7 @@
           "state": "waived"
         },
         "react_matrix": {
-          "reason": "n35 baseline: 13 of 14 weapons scored",
-          "state": "waived"
+          "state": "pass"
         },
         "sheets": {
           "state": "pass"
@@ -294,8 +290,7 @@
           "state": "pass"
         },
         "deaths_by_type": {
-          "reason": "n35 baseline: 6 of 7 types; missing rend (death reads 1)",
-          "state": "waived"
+          "state": "pass"
         },
         "dots": {
           "note": "5 of 12 judges named it",
@@ -319,8 +314,7 @@
           "state": "waived"
         },
         "react_matrix": {
-          "reason": "n35 baseline: 13 of 14 weapons scored",
-          "state": "waived"
+          "state": "pass"
         },
         "sheets": {
           "state": "pass"
@@ -347,14 +341,15 @@
           "state": "pass"
         },
         "behaviour": {
-          "state": "pass"
+          "note": "signature still is off by default (not in squad.signature)",
+          "reason": "n35 register: its signature is built but off by default (squad.signature), so play does not run it",
+          "state": "waived"
         },
         "data": {
           "state": "pass"
         },
         "deaths_by_type": {
-          "reason": "n35 baseline: 6 of 7 types; missing rend (death reads 1)",
-          "state": "waived"
+          "state": "pass"
         },
         "dots": {
           "state": "pass"
@@ -376,8 +371,7 @@
           "state": "waived"
         },
         "react_matrix": {
-          "reason": "n35 baseline: 13 of 14 weapons scored",
-          "state": "waived"
+          "state": "pass"
         },
         "sheets": {
           "state": "pass"
@@ -402,8 +396,7 @@
           "state": "pass"
         },
         "behaviour": {
-          "reason": "n35 baseline: no movement signature (enemies.json `signature`)",
-          "state": "waived"
+          "state": "pass"
         },
         "data": {
           "state": "pass"
@@ -511,7 +504,7 @@
           "state": "pass"
         },
         "behaviour": {
-          "reason": "n35 baseline: no movement signature (enemies.json `signature`)",
+          "reason": "n35 register: its siege signature is built but off by default (missed its bar: the bot brawls it inside the stop distance)",
           "state": "waived"
         },
         "data": {
@@ -551,8 +544,7 @@
           "state": "pass"
         },
         "tells": {
-          "reason": "n35 baseline: no drawn tell: war_cannon (war_cannon 2262 px, war_stomp 2262 px)",
-          "state": "waived"
+          "state": "pass"
         },
         "ttk_band": {
           "state": "pass"
@@ -575,8 +567,7 @@
           "state": "pass"
         },
         "deaths_by_type": {
-          "reason": "n35 baseline: not in the react matrix",
-          "state": "waived"
+          "state": "pass"
         },
         "dots": {
           "reason": "n35 baseline: not in the dots pack",
@@ -600,8 +591,7 @@
           "state": "waived"
         },
         "react_matrix": {
-          "reason": "n35 baseline: 0 of 14 weapons scored",
-          "state": "waived"
+          "state": "pass"
         },
         "sheets": {
           "state": "pass"
@@ -662,8 +652,7 @@
           "state": "waived"
         },
         "react_matrix": {
-          "reason": "n35 baseline: 0 of 14 weapons scored",
-          "state": "waived"
+          "state": "pass"
         },
         "sheets": {
           "state": "pass"
@@ -757,14 +746,14 @@
       "how": "react matrix (`node tools/fight_n33/react_matrix.mjs`, scored 0-3 by eye at 64 px/m): every weapon's hit and reaction score >= 2 on this kind.",
       "id": "hit_react",
       "judge": "evidence",
-      "source": "evidence/n34-react/scores_after.json",
+      "source": "evidence/n35/register/scores_n35.json",
       "title": "Hit and reaction"
     },
     {
       "how": "for every damage type (`DamageTypes.ALL`) a matrix weapon deals: a death route (a signature_kills.json row that applies to the kind, or the register row's `death_routes`) and a matrix death score >= 2 for a weapon of that type; a type a Rivet weapon deals that no matrix weapon measures fails.",
       "id": "deaths_by_type",
       "judge": "evidence",
-      "source": "evidence/n34-react/scores_after.json",
+      "source": "evidence/n35/register/scores_n35.json",
       "title": "Death per damage type"
     },
     {
@@ -797,7 +786,7 @@
       "how": "`node tools/dev/run.mjs tell_stills --windowed --out=<abs dir>`: for every attack of the kind the mid-tell still draws a different cell from idle and changes >= 300 px at 32 px/m.",
       "id": "tells",
       "judge": "evidence",
-      "source": "evidence/n33/foes/item2/tells/after_run/tells.json",
+      "source": "evidence/n35/coverage/tells_merged/tells.json",
       "title": "Attack tell"
     },
     {
@@ -811,7 +800,7 @@
       "how": "the kind is a row of the react matrix with hit, reaction and death scored for every matrix weapon (`react_matrix.mjs` takes its kinds from the gauntlet roster).",
       "id": "react_matrix",
       "judge": "evidence",
-      "source": "evidence/n34-react/scores_after.json",
+      "source": "evidence/n35/register/scores_n35.json",
       "title": "React matrix coverage"
     },
     {
