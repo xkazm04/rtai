@@ -20,6 +20,11 @@ func _init(roster: Array[StringName], slots: int) -> void:
 	_delayed = maxi(0, roster.size() - slots)
 
 
+## wk 02 CL-09: the composed roster (every member's kind, in order).
+func kinds() -> Array[StringName]:
+	return _roster
+
+
 func remaining() -> int:
 	return _roster.size() - members.size()
 

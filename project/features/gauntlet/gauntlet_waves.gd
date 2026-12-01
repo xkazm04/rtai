@@ -42,6 +42,8 @@ static func attach(
 	w._street = session.street
 	w._picker = picker
 	w._limit = limit
+	if RunPurse.on() and run.purse == null:  # wk 02 CL-09
+		run.purse = RunPurse.shipped()
 	session.stage.hooks.append(w)
 	w.setup(session.stage, session.world.context())
 	return w
@@ -76,6 +78,9 @@ func step(stage: ArenaStage, tick: int) -> void:
 		var cleared: bool = wave.cleared()
 		if cleared or dead:
 			wave.finish(stage, _picker, tick, cleared)
+			if cleared and _run.purse != null:
+				@warning_ignore("return_value_discarded")
+				_run.purse.credit(wave.row, wave.kinds(), _composer.tiers)
 			_live.remove_at(i)
 	if dead:
 		return

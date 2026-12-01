@@ -968,6 +968,24 @@
       "sim": false,
       "status": "live"
     },
+    "purse": {
+      "added": "2026-12-02",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-02 DECISION run economy table (wk 02 CL-09)",
+      "default": "off",
+      "flag": "--purse",
+      "kind": "experiment",
+      "lane": "wk02-rest",
+      "note": "wk 02 CL-09/CL-10: =on scrap is earned at each cleared wave (run_economy.json) and spent at the rest (re-roll, second card); off = no purse (before)",
+      "retire": "7 days after default ON",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "quest1_places": {
       "added": "2026-12-01",
       "area": "unclassified",

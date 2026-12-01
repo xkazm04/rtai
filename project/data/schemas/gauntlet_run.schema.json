@@ -232,6 +232,11 @@
           "minimum": 0,
           "type": "integer"
         },
+        "scrap": {
+          "description": "wk 02 CL-09: scrap this cleared wave paid",
+          "minimum": 0,
+          "type": "integer"
+        },
         "seconds": {
           "minimum": 0,
           "type": "number"
@@ -376,6 +381,30 @@
         "average",
         "expert"
       ]
+    },
+    "purse": {
+      "additionalProperties": false,
+      "description": "wk 02 CL-09: the run scrap (--purse=on)",
+      "properties": {
+        "earned": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "left": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "spent": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "earned",
+        "left",
+        "spent"
+      ],
+      "type": "object"
     },
     "rear_contacts": {
       "description": "survival: contacts from behind Rivet",

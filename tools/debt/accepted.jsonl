@@ -645,3 +645,5 @@
 {"branch":"wk-02-core","date":"2026-12-01","file":"project/features/gauntlet/gauntlet_waves.gd","from":230,"metric":"files_past_soft_cap","reason":"wk02 CL-06 GauntletWaves.next_wave() for the pick screen's boss intel","to":235}
 {"branch":"wk-02-core","date":"2026-12-01","file":"project/dev/gauntlet","from":2760,"metric":"dev_loc","reason":"wk02 CL-06 GauntletWaves.next_wave() for the pick screen's boss intel","to":2769}
 {"branch":"wk-02-core","date":"2026-12-01","file":"project/features/gauntlet/gauntlet_waves.gd","from":230,"metric":"files_past_soft_cap","reason":"wk02 CL-07 boss counter: GauntletDraw reserve + GauntletWaves wiring","to":239}
+{"branch":"wk-02-core","date":"2026-12-01","file":"project/features/gauntlet/gauntlet_waves.gd","from":230,"metric":"files_past_soft_cap","reason":"wk02 CL-09 scrap credit at a cleared wave","to":244}
+{"branch":"wk-02-core","date":"2026-12-01","file":"project/dev/gauntlet","from":2760,"metric":"dev_loc","reason":"wk02 CL-09 scrap credit at a cleared wave","to":2771}

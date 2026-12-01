@@ -296,3 +296,6 @@ msgstr "Next: {boss}"
 
 msgid "GAUNTLET__WEAK_TO"
 msgstr "Weak to: {front} in front; {rear} from behind"
+
+msgid "GAUNTLET__SCRAP"
+msgstr "Scrap {scrap}"
