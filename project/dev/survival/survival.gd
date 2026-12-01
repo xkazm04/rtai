@@ -17,7 +17,8 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--yard-floor",
 	"--breather",
 	"--gore",
-	"--kill-feed"
+	"--kill-feed",
+	"--damage-types",  # n35 types2 Y4: =off the untyped before, for the paired waves batch
 ]
 const RUN_TICKS: int = 216000
 const StreetEntry = preload("res://dev/gauntlet/gauntlet.gd")
