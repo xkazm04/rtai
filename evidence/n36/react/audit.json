@@ -1,0 +1,218 @@
+{
+  "base_revision": "28ab137b10a4510b9a4d22d879bed36201440a2b",
+  "answer_revision": "158b262888fee1501b89df99e5f3146ae45edee8",
+  "seed": 1,
+  "ppm": 64,
+  "cell_count": 168,
+  "counts": {
+    "survived": 144,
+    "gun_contacts": 108,
+    "survived_gun_contacts": 108
+  },
+  "by_kind": {
+    "patrol_cop": {
+      "before": 2,
+      "after": 2,
+      "survived_before": 0,
+      "survived_after": 0,
+      "guns_before": 0,
+      "guns_after": 0
+    },
+    "riot_cop": {
+      "before": 1,
+      "after": 1,
+      "survived_before": 0,
+      "survived_after": 0,
+      "guns_before": 0,
+      "guns_after": 0
+    },
+    "swat": {
+      "before": 2,
+      "after": 2,
+      "survived_before": 0,
+      "survived_after": 0,
+      "guns_before": 0,
+      "guns_after": 0
+    },
+    "robot_thug": {
+      "before": 9,
+      "after": 1,
+      "survived_before": 8,
+      "survived_after": 0,
+      "guns_before": 7,
+      "guns_after": 0
+    },
+    "robot_gunner": {
+      "before": 9,
+      "after": 1,
+      "survived_before": 8,
+      "survived_after": 0,
+      "guns_before": 7,
+      "guns_after": 0
+    },
+    "contractor": {
+      "before": 2,
+      "after": 2,
+      "survived_before": 0,
+      "survived_after": 0,
+      "guns_before": 0,
+      "guns_after": 0
+    },
+    "rocket_trooper": {
+      "before": 3,
+      "after": 3,
+      "survived_before": 0,
+      "survived_after": 0,
+      "guns_before": 0,
+      "guns_after": 0
+    },
+    "sentry_turret": {
+      "before": 13,
+      "after": 0,
+      "survived_before": 13,
+      "survived_after": 0,
+      "guns_before": 8,
+      "guns_after": 0
+    },
+    "shield_robot": {
+      "before": 10,
+      "after": 0,
+      "survived_before": 10,
+      "survived_after": 0,
+      "guns_before": 8,
+      "guns_after": 0
+    },
+    "war_machine": {
+      "before": 11,
+      "after": 0,
+      "survived_before": 11,
+      "survived_after": 0,
+      "guns_before": 9,
+      "guns_after": 0
+    },
+    "sergeant_mulroney": {
+      "before": 10,
+      "after": 0,
+      "survived_before": 10,
+      "survived_after": 0,
+      "guns_before": 8,
+      "guns_after": 0
+    },
+    "appliance_warden": {
+      "before": 11,
+      "after": 2,
+      "survived_before": 9,
+      "survived_after": 0,
+      "guns_before": 8,
+      "guns_after": 0
+    }
+  },
+  "remaining": {
+    "electro_baton/robot_thug": {
+      "survived": false,
+      "cause": "execution holds the upright silhouette"
+    },
+    "electro_baton/robot_gunner": {
+      "survived": false,
+      "cause": "execution holds the upright silhouette"
+    },
+    "electro_baton/rocket_trooper": {
+      "survived": false,
+      "cause": "execution holds the upright silhouette"
+    },
+    "katana/patrol_cop": {
+      "survived": false,
+      "cause": "execution holds the upright silhouette"
+    },
+    "katana/swat": {
+      "survived": false,
+      "cause": "execution holds the upright silhouette"
+    },
+    "katana/contractor": {
+      "survived": false,
+      "cause": "execution holds the upright silhouette"
+    },
+    "katana/rocket_trooper": {
+      "survived": false,
+      "cause": "execution holds the upright silhouette"
+    },
+    "katana/appliance_warden": {
+      "survived": false,
+      "cause": "execution holds the upright silhouette"
+    },
+    "plasma_sword/patrol_cop": {
+      "survived": false,
+      "cause": "execution holds the upright silhouette"
+    },
+    "plasma_sword/riot_cop": {
+      "survived": false,
+      "cause": "execution holds the upright silhouette"
+    },
+    "plasma_sword/swat": {
+      "survived": false,
+      "cause": "execution holds the upright silhouette"
+    },
+    "plasma_sword/contractor": {
+      "survived": false,
+      "cause": "execution holds the upright silhouette"
+    },
+    "plasma_sword/rocket_trooper": {
+      "survived": false,
+      "cause": "execution holds the upright silhouette"
+    },
+    "plasma_sword/appliance_warden": {
+      "survived": false,
+      "cause": "execution holds the upright silhouette"
+    }
+  },
+  "measurement_fields_compared": [
+    "along_hit_cos",
+    "angle",
+    "blocked",
+    "blood_spray_observed",
+    "body_along_hit_cos",
+    "body_travel_m",
+    "burn_panic_vector_m",
+    "contact_tick",
+    "damage",
+    "death_kind",
+    "death_style",
+    "death_tick",
+    "hit_direction",
+    "hp_after",
+    "hp_before",
+    "hp_final",
+    "knockback_m",
+    "knockback_vector_m",
+    "last_frame_tick",
+    "metal_spray_observed",
+    "primed_by_prior_contact",
+    "settle_ticks",
+    "signature_id",
+    "stagger_ticks",
+    "status"
+  ],
+  "measurement_differences": [],
+  "launch_comparisons": {
+    "off": {
+      "native_strips": 6,
+      "byte_identical": true,
+      "kinds": [
+        "robot_thug",
+        "sentry_turret",
+        "sergeant_mulroney"
+      ],
+      "weapon": "pistol"
+    },
+    "default": {
+      "native_strips": 6,
+      "byte_identical": true,
+      "kinds": [
+        "robot_thug",
+        "sentry_turret",
+        "sergeant_mulroney"
+      ],
+      "weapon": "pistol"
+    }
+  }
+}
