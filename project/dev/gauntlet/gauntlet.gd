@@ -61,7 +61,7 @@ func _ready() -> void:
 	picker.configure(run.profile, StringName(args.text("--pick", "random")), run.seed)
 	picker.bind(run, session)
 	waves = GauntletWaves.attach(session, run, picker, args.text("--waves", "0").to_int())
-	RunMeta.open_run(session.bonuses, run, waves.spend, args.text("--start-loadout"))  # wk 02
+	RunMeta.open_run(session, run, waves, args.text("--start-loadout"))  # wk 02
 	_result_path = args.text("--result")
 	if not _result_path.is_empty():
 		_rockets.attach(session, waves)
@@ -166,9 +166,7 @@ func _finish() -> bool:
 	Log.info("gauntlet", "tick %d, segment %d" % [session.tick(), session.street.index])
 	run.capped = not waves.done and maxi(session.tick(), Engine.get_process_frames()) >= RUN_TICKS
 	var ok: bool = _result_path.is_empty() or _write_result(_result_path)
-	if waves.done:  # wk 02 CL-11: bank the finished run (--meta=on only)
-		@warning_ignore("return_value_discarded")
-		RunMeta.finish(run, &"gauntlet")
+	RunMeta.close(run, &"gauntlet", waves.done)  # wk 02 CL-11/CL-14
 	if hud != null and is_instance_valid(hud):
 		hud.set_process(false)
 	session.close()

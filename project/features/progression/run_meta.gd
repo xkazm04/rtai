@@ -10,6 +10,7 @@ const HULL_STEP: float = 0.05
 
 static var mode: StringName = &""  # tests: &"on" / &"off" overrides the flag
 static var fixture_path: String = ""  # tests: overrides --meta-fixture
+static var _end_hook: RunEndHook = null
 
 
 static func on() -> bool:
@@ -87,11 +88,23 @@ static func start(
 ## wk 02: an entry's run opening, in order: the --start-loadout grant (CL-04), the run-end
 ## lines on the results card (CL-12) and the workshop rows (CL-13).
 static func open_run(
-	bonuses: GauntletBonusApply, run: GauntletRun, spend: RestSpend, loadout: String
+	session: GauntletSession, run: GauntletRun, waves: GauntletWaves, loadout: String
 ) -> void:
 	if not loadout.is_empty():
 		@warning_ignore("return_value_discarded")
-		RunLoadout.apply(bonuses, run, RunLoadout.parse(loadout))
+		RunLoadout.apply(session.bonuses, run, RunLoadout.parse(loadout))
 	RunSummary.install()
 	@warning_ignore("return_value_discarded")
-	start(ledger(), bonuses, run, spend)
+	start(ledger(), session.bonuses, run, waves.spend)
+	_end_hook = RunEndHook.attach(session, waves, run)
+
+
+## wk 02 CL-11/CL-14: an entry's run closing: bank a finished run of `mode_name` (--meta) or
+## report a run closed mid-way as run_ended(..., quit).
+static func close(run: GauntletRun, mode_name: StringName, done: bool) -> void:
+	if done:
+		@warning_ignore("return_value_discarded")
+		finish(run, mode_name)
+	elif _end_hook != null:
+		_end_hook.end(&"quit")
+	_end_hook = null

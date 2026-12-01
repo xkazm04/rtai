@@ -37,6 +37,8 @@ signal player_hit(weapon: StringName)
 signal rivet_knocked(heading: Vector2, speed_mps: float, damage: float)
 ## The voices in Rivet's head spiked (madness).
 signal whispers_spiked
+## wk 02 CL-14: a waves run ended (mode, the wave reached, cause death|limit|quit).
+signal run_ended(mode: StringName, wave: int, cause: StringName)
 @warning_ignore_restore("unused_signal")
 
 const DEBUG_LOG_SIZE: int = 256
