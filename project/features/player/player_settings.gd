@@ -22,12 +22,27 @@ const RUMBLE_LEVELS: Array[float] = [1.0, 0.5, 0.0]
 ## The frame pacings a player may pick; the first is the default.
 const PACINGS: Array[String] = ["efficient", "steady"]
 
+static var _shared: PlayerSettings = null
+
 var volume: float = 0.8
 var reduced_motion: bool = false
 var keys: Dictionary[String, String] = {}
 var frame_cap: int = 0
 var rumble: float = 1.0
 var pacing: String = PACINGS[0]
+## n36 contract (director stub): HUD options the owner asked for. Lane hudfx loads,
+## saves and renders them; lane testmenu opens the settings panel from the test menu.
+var enemy_bars: bool = true
+var hit_reaction: bool = true
+var damage_numbers: bool = true
+
+
+## The one settings object every mode reads (quest 1, gauntlet, survival, range),
+## loaded once from PATH.
+static func shared() -> PlayerSettings:
+	if _shared == null:
+		_shared = load_or_default(PATH)
+	return _shared
 
 
 static func load_or_default(path: String = PATH) -> PlayerSettings:
