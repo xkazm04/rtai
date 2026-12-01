@@ -6,7 +6,7 @@ toe in the walk. The run is airborne at those two drawings and has no planted po
 import hashlib
 from statistics import mean
 
-import cv2
+from cast_step_soles import sole as step_sole
 import numpy as np
 from PIL import Image
 
@@ -63,35 +63,10 @@ def cap_point(mask):
     return np.array([(xs[0]+xs[-1]+1)/2, top+.5])
 
 
-# Search windows follow the supporting shoe through the crossing. Alpha alone cannot
-# distinguish the boot from the trouser leg or from the other boot behind it.
-DIAGONAL_WINDOWS = {
-    1: [(146,224),(134,209),(127,197),(106,183),(142,232),(116,226),(107,208),(101,189)],
-    3: [(124,190),(111,210),(88,216),(82,226),(122,186),(114,202),(88,204),(82,216)],
-}
-
-
-def diagonal_sole(cell, col, row):
-    x, y = DIAGONAL_WINDOWS[col][row]
-    # The toe may touch a trouser or the other shoe. Select its leather blob
-    # from the intact drawing before reading the centre of its lowest band.
-    rgb = cell[:, :, :3].astype(float)
-    peak = rgb.max(axis=2)
-    leather = ((cell[:, :, 3] > 128) & (peak < 140.25)
-               & (peak - rgb.min(axis=2) < .28 * peak))
-    opened = cv2.morphologyEx(leather.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-    _, labels = cv2.connectedComponents(opened)
-    ys, xs = np.nonzero(opened)
-    nearest = np.argmin((xs-x)**2 + (ys-(y-3))**2)
-    by, bx = np.where(labels == labels[ys[nearest], xs[nearest]])
-    band_x = bx[by >= by.max()-2]
-    return np.array([(band_x.min()+band_x.max()+1)/2, by.max()+.5])
-
-
 def marks(cell, gait, pitch, col, row):
     mask = cell[:, :, 3] > 128
-    if (gait, pitch) == ('walk', 70) and col in DIAGONAL_WINDOWS:
-        return diagonal_sole(cell, col, row), cap_point(mask)
+    if gait == 'walk' and col in (1, 3):
+        return step_sole(mask, 'patrol', pitch, col, row), cap_point(mask)
     sole = band(mask, WINDOWS[gait, pitch][col][row])
     steps = col in CAP_TO_FOOT.get((gait, pitch), ())
     return sole, cap_body_point(mask) if steps else body_point(mask)
