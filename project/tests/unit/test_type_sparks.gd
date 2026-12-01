@@ -15,6 +15,7 @@ func before_each() -> void:
 	arena.squad_ai = squad
 	arena.tick = 50
 	arena.rivet.pos = Vector2(-3, 0)
+	arena.hit_at = Vector2(50, 50)  # far from every foe: the body fallback
 	sparks = TypeSparks.attach(arena)
 	sparks.enabled = true
 
@@ -154,3 +155,16 @@ func test_progress_windows_and_the_keep_cap() -> void:
 	assert_eq(sparks.marks.size(), TypeSparks.KEEP)
 	assert_eq(sparks.reads.size(), TypeSparks.KEEP)
 	assert_eq(int(sparks.marks[-1].w), arena.tick)
+
+
+func test_a_near_contact_point_anchors_the_spark() -> void:
+	var thug: Fighter = _foe(&"robot_thug")
+	arena.hit_at = Vector2(0.4, 0.3)
+	assert_eq(sparks.on_hit(thug, &"chainsaw"), 1)
+	assert_almost_eq(
+		Vector2(sparks.marks[0].x, sparks.marks[0].y), Vector2(0.4, 0.3), Vector2.ONE * 1e-5
+	)
+	arena.tick += TypeSparks.GAP_TICKS
+	arena.hit_at = Vector2(thug.radius_m * TypeSparks.HIT_AT_RADII + 0.01, 0.0)
+	assert_eq(sparks.on_hit(thug, &"chainsaw"), 1)
+	assert_almost_eq(sparks.marks[1].x, -thug.radius_m * TypeSparks.BODY_K, 1e-5)

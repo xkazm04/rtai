@@ -5,8 +5,7 @@ extends RefCounted
 ## effective one (k >= 1.5) a bigger bite spark, a cream starburst edged in ink with flung chips.
 ## Cream and ink only (colour law: no red, vermilion, amber or teal on a plain hit). Listens to
 ## CombatArena.wounded and kill_landed; FxView draws it on the print layer. View only, never read
-## by the sim. Nothing with --damage-types off (TypeStagger.read is 0) or --feel=off. Marks keep
-## the ground point and draw ShotLift's gun height above it (on the body, not at the feet).
+## by the sim. Nothing with --damage-types off (TypeStagger.read is 0) or --feel=off.
 
 const PING_TICKS: int = 7
 const BITE_TICKS: int = 11
@@ -17,9 +16,11 @@ const GAP_TICKS: int = 6
 const KEEP: int = 16
 const RAYS: int = 7
 const PING_DEG: float = 55.0
-## Where on the body (radii from its centre toward Rivet): sim radii are smaller than the drawn
-## figures, so a near-side point (0.8) drew inside Rivet's figure in the staged take.
+## Where it draws: the hit's contact point (CombatArena.hit_at, where the robot's own sparks and
+## oil spray) when it lies within HIT_AT_RADII of the body, else BODY_K radii from the body's
+## centre toward Rivet. A point from the sim radius alone drew inside Rivet's figure.
 const BODY_K: float = 0.25
+const HIT_AT_RADII: float = 3.0
 
 var arena: CombatArena
 var enabled: bool = true
@@ -54,6 +55,8 @@ func on_hit(victim: Fighter, weapon: StringName) -> int:
 	var dir: Vector2 = victim.pos - arena.rivet.pos
 	dir = dir.normalized() if dir.length() > 0.001 else -victim.facing
 	var at: Vector2 = victim.pos - dir * victim.radius_m * BODY_K
+	if arena.hit_at.distance_to(victim.pos) <= victim.radius_m * HIT_AT_RADII:
+		at = arena.hit_at  # the contact point the robot's own sparks spray from
 	marks.append(Vector4(at.x, at.y, (-dir).angle(), arena.tick))
 	reads.append(read)
 	if marks.size() > KEEP:
@@ -68,7 +71,7 @@ func draw(ci: CanvasItem, tick: int) -> void:
 		if t < 0.0:
 			continue
 		var m: Vector4 = marks[i]
-		var at: Vector2 = Vector2(m.x, m.y) + ShotLift.up_m()  # at gun height on the body
+		var at: Vector2 = Vector2(m.x, m.y)
 		if reads[i] < 0:
 			_ping(ci, at, m.z, t)
 		else:
