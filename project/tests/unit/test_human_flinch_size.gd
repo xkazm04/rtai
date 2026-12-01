@@ -4,6 +4,10 @@ extends GutTest
 const ROCKET_WALK70: Array[float] = [0.115, 0.102, 0.06, 0.0, 0.011]
 const ROCKET_WALK55: Array[float] = [0.029, 0.065, 0.0, 0.0, 0.0]
 const ROCKET_HIT_CROWN: Array[float] = [0.33, 0.32, 0.34, 0.335, 0.345]
+## n36 shapes C1: the contractor's shoulder-carried rifle rises above his brim on the walk (not on
+## the flinch, where he holds it to fire); the hat's crown is this fraction of the ink box down.
+const CONTRACTOR_WALK70: Array[float] = [0.089, 0.071, 0.064, 0.064, 0.048]
+const CONTRACTOR_WALK55: Array[float] = [0.071, 0.076, 0.062, 0.077, 0.068]
 const RIOT_BOOT: Array[Vector2] = [
 	Vector2(0.34, 0.54),
 	Vector2(0.43, 0.6),
@@ -29,6 +33,11 @@ func _marks(card: Sprite2D, kind: StringName, col: int, hit: bool) -> Vector2:
 	if kind == &"rocket_trooper":
 		var walk: Array[float] = ROCKET_WALK55 if ViewMode.shared().art == "p55" else ROCKET_WALK70
 		crown += box.size.y * (ROCKET_HIT_CROWN[col] if hit else walk[col])
+	if kind == &"contractor" and not hit:
+		var held: Array[float] = (
+			CONTRACTOR_WALK55 if ViewMode.shared().art == "p55" else CONTRACTOR_WALK70
+		)
+		crown += box.size.y * held[col]
 	if kind == &"riot_cop" and not hit:
 		if col == 0 and ViewMode.shared().art == "p70":
 			crown += 4.0  # Baton above the front-facing helmet.
