@@ -36,9 +36,10 @@ static func active() -> bool:
 ## This run's glyph set: pad on a handheld row, kb on a `glyphs: kb` row, else none (&"").
 static func glyph_set() -> StringName:
 	var p: DeviceProfile = DeviceProfile.shared()
+	var legacy: StringName = GlyphCells.KB if p.glyphs == GlyphCells.KB else &""
 	if p.is_handheld():
-		return GlyphCells.PAD
-	return GlyphCells.KB if p.glyphs == GlyphCells.KB else &""
+		legacy = GlyphCells.PAD
+	return GlyphPolicy.glyph_set(legacy)  # UX-07: input_glyphs=auto follows the device in hand
 
 
 ## "[LB]" for `action`'s first bound pad button (relabelled for the pad's family), else `fallback`.
