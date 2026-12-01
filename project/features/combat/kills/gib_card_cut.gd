@@ -63,7 +63,7 @@ static func placed(rig: CutRig, groups: Array[Node2D], spr: Sprite2D, xf: Transf
 		return false
 	var kps: Array = split(spr, xf)
 	@warning_ignore("return_value_discarded")
-	GibCardPieces.dress(StreetWalkerCards.row_of(rig), kps, _cell(spr).y)  # n15: drawn pieces
+	GibCardPieces.dress(GibCardPieces.row_of(rig), kps, _cell(spr).y)
 	for kp: Array in kps:
 		var piece: Sprite2D = kp[1]
 		piece.z_index = GibCut._z(spr, rig)
