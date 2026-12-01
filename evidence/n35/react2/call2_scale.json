@@ -1,0 +1,272 @@
+[
+  {
+    "kind": "contractor",
+    "pitch": "p70",
+    "facing": 0,
+    "walk_height": 100.37,
+    "old_hit_height": 88.46,
+    "hit_height": 100.37,
+    "sole_delta": 0.0
+  },
+  {
+    "kind": "contractor",
+    "pitch": "p70",
+    "facing": 1,
+    "walk_height": 100.37,
+    "old_hit_height": 87.26,
+    "hit_height": 100.37,
+    "sole_delta": 0.0
+  },
+  {
+    "kind": "contractor",
+    "pitch": "p70",
+    "facing": 2,
+    "walk_height": 99.31,
+    "old_hit_height": 87.26,
+    "hit_height": 99.31,
+    "sole_delta": -0.0
+  },
+  {
+    "kind": "contractor",
+    "pitch": "p70",
+    "facing": 3,
+    "walk_height": 99.31,
+    "old_hit_height": 87.26,
+    "hit_height": 99.31,
+    "sole_delta": -0.0
+  },
+  {
+    "kind": "contractor",
+    "pitch": "p70",
+    "facing": 4,
+    "walk_height": 105.17,
+    "old_hit_height": 93.65,
+    "hit_height": 105.17,
+    "sole_delta": -0.0
+  },
+  {
+    "kind": "rocket_trooper",
+    "pitch": "p70",
+    "facing": 0,
+    "walk_height": 92.3,
+    "old_hit_height": 70.95,
+    "hit_height": 92.29,
+    "sole_delta": -0.0
+  },
+  {
+    "kind": "rocket_trooper",
+    "pitch": "p70",
+    "facing": 1,
+    "walk_height": 91.15,
+    "old_hit_height": 72.25,
+    "hit_height": 91.22,
+    "sole_delta": -0.0
+  },
+  {
+    "kind": "rocket_trooper",
+    "pitch": "p70",
+    "facing": 2,
+    "walk_height": 90.58,
+    "old_hit_height": 66.21,
+    "hit_height": 90.56,
+    "sole_delta": -0.0
+  },
+  {
+    "kind": "rocket_trooper",
+    "pitch": "p70",
+    "facing": 3,
+    "walk_height": 92.3,
+    "old_hit_height": 67.5,
+    "hit_height": 92.3,
+    "sole_delta": -0.0
+  },
+  {
+    "kind": "rocket_trooper",
+    "pitch": "p70",
+    "facing": 4,
+    "walk_height": 101.5,
+    "old_hit_height": 69.23,
+    "hit_height": 101.34,
+    "sole_delta": -0.0
+  },
+  {
+    "kind": "cop_riot",
+    "pitch": "p70",
+    "facing": 0,
+    "walk_height": 99.0,
+    "old_hit_height": 88.46,
+    "hit_height": 98.78,
+    "sole_delta": 0.15
+  },
+  {
+    "kind": "cop_riot",
+    "pitch": "p70",
+    "facing": 1,
+    "walk_height": 96.05,
+    "old_hit_height": 83.27,
+    "hit_height": 96.11,
+    "sole_delta": -0.09
+  },
+  {
+    "kind": "cop_riot",
+    "pitch": "p70",
+    "facing": 2,
+    "walk_height": 98.41,
+    "old_hit_height": 84.47,
+    "hit_height": 98.24,
+    "sole_delta": 0.15
+  },
+  {
+    "kind": "cop_riot",
+    "pitch": "p70",
+    "facing": 3,
+    "walk_height": 96.64,
+    "old_hit_height": 83.27,
+    "hit_height": 96.65,
+    "sole_delta": 0.15
+  },
+  {
+    "kind": "cop_riot",
+    "pitch": "p70",
+    "facing": 4,
+    "walk_height": 107.87,
+    "old_hit_height": 88.46,
+    "hit_height": 107.83,
+    "sole_delta": 0.09
+  },
+  {
+    "kind": "contractor",
+    "pitch": "p55",
+    "facing": 0,
+    "walk_height": 102.94,
+    "old_hit_height": 90.72,
+    "hit_height": 102.94,
+    "sole_delta": 0.0
+  },
+  {
+    "kind": "contractor",
+    "pitch": "p55",
+    "facing": 1,
+    "walk_height": 102.39,
+    "old_hit_height": 89.49,
+    "hit_height": 102.39,
+    "sole_delta": 0.0
+  },
+  {
+    "kind": "contractor",
+    "pitch": "p55",
+    "facing": 2,
+    "walk_height": 101.85,
+    "old_hit_height": 89.49,
+    "hit_height": 101.85,
+    "sole_delta": 0.0
+  },
+  {
+    "kind": "contractor",
+    "pitch": "p55",
+    "facing": 3,
+    "walk_height": 100.76,
+    "old_hit_height": 89.49,
+    "hit_height": 100.76,
+    "sole_delta": 0.0
+  },
+  {
+    "kind": "contractor",
+    "pitch": "p55",
+    "facing": 4,
+    "walk_height": 107.31,
+    "old_hit_height": 96.05,
+    "hit_height": 107.31,
+    "sole_delta": 0.0
+  },
+  {
+    "kind": "rocket_trooper",
+    "pitch": "p55",
+    "facing": 0,
+    "walk_height": 97.61,
+    "old_hit_height": 72.77,
+    "hit_height": 97.42,
+    "sole_delta": 0.0
+  },
+  {
+    "kind": "rocket_trooper",
+    "pitch": "p55",
+    "facing": 1,
+    "walk_height": 92.89,
+    "old_hit_height": 74.09,
+    "hit_height": 92.75,
+    "sole_delta": 0.0
+  },
+  {
+    "kind": "rocket_trooper",
+    "pitch": "p55",
+    "facing": 2,
+    "walk_height": 94.07,
+    "old_hit_height": 67.9,
+    "hit_height": 94.04,
+    "sole_delta": 0.0
+  },
+  {
+    "kind": "rocket_trooper",
+    "pitch": "p55",
+    "facing": 3,
+    "walk_height": 92.89,
+    "old_hit_height": 69.23,
+    "hit_height": 92.7,
+    "sole_delta": -0.0
+  },
+  {
+    "kind": "rocket_trooper",
+    "pitch": "p55",
+    "facing": 4,
+    "walk_height": 107.05,
+    "old_hit_height": 71.0,
+    "hit_height": 107.01,
+    "sole_delta": 0.0
+  },
+  {
+    "kind": "cop_riot",
+    "pitch": "p55",
+    "facing": 0,
+    "walk_height": 100.56,
+    "old_hit_height": 90.72,
+    "hit_height": 100.21,
+    "sole_delta": 0.15
+  },
+  {
+    "kind": "cop_riot",
+    "pitch": "p55",
+    "facing": 1,
+    "walk_height": 99.97,
+    "old_hit_height": 85.4,
+    "hit_height": 99.66,
+    "sole_delta": 0.07
+  },
+  {
+    "kind": "cop_riot",
+    "pitch": "p55",
+    "facing": 2,
+    "walk_height": 103.51,
+    "old_hit_height": 86.63,
+    "hit_height": 103.49,
+    "sole_delta": 0.07
+  },
+  {
+    "kind": "cop_riot",
+    "pitch": "p55",
+    "facing": 3,
+    "walk_height": 99.97,
+    "old_hit_height": 85.4,
+    "hit_height": 99.66,
+    "sole_delta": 0.02
+  },
+  {
+    "kind": "cop_riot",
+    "pitch": "p55",
+    "facing": 4,
+    "walk_height": 105.87,
+    "old_hit_height": 90.72,
+    "hit_height": 105.67,
+    "sole_delta": 0.07
+  }
+]

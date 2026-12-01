@@ -1,0 +1,147 @@
+{
+  "ppm": 32,
+  "seed": 9,
+  "weapon": "gatling",
+  "flags": [],
+  "wave": 3,
+  "preroll_tick": 2690,
+  "file": "call2_32.mp4",
+  "stream": {
+    "codec_name": "h264",
+    "width": 1920,
+    "height": 1080,
+    "r_frame_rate": "60/1",
+    "duration": "18.000000",
+    "nb_frames": "1080"
+  },
+  "contacts": [
+    {
+      "frame": 130,
+      "tick": 2814,
+      "victim_id": 34,
+      "kind": "riot_cop",
+      "x": 1534.961,
+      "y": 426.3562
+    },
+    {
+      "frame": 132,
+      "tick": 2816,
+      "victim_id": 28,
+      "kind": "riot_cop",
+      "x": 1514.02,
+      "y": 452.9727
+    },
+    {
+      "frame": 135,
+      "tick": 2819,
+      "victim_id": 28,
+      "kind": "riot_cop",
+      "x": 1516.3,
+      "y": 451.4497
+    },
+    {
+      "frame": 141,
+      "tick": 2825,
+      "victim_id": 28,
+      "kind": "riot_cop",
+      "x": 1513.776,
+      "y": 452.4337
+    },
+    {
+      "frame": 153,
+      "tick": 2831,
+      "victim_id": 34,
+      "kind": "riot_cop",
+      "x": 1500.307,
+      "y": 430.9714
+    },
+    {
+      "frame": 156,
+      "tick": 2834,
+      "victim_id": 34,
+      "kind": "riot_cop",
+      "x": 1499.776,
+      "y": 431.4261
+    },
+    {
+      "frame": 160,
+      "tick": 2838,
+      "victim_id": 35,
+      "kind": "riot_cop",
+      "x": 1426.02,
+      "y": 374.1294
+    },
+    {
+      "frame": 172,
+      "tick": 2850,
+      "victim_id": 36,
+      "kind": "contractor",
+      "x": 1202.838,
+      "y": 617.2297
+    },
+    {
+      "frame": 211,
+      "tick": 2883,
+      "victim_id": 32,
+      "kind": "riot_cop",
+      "x": 1351.143,
+      "y": 372.0595
+    },
+    {
+      "frame": 217,
+      "tick": 2889,
+      "victim_id": 32,
+      "kind": "riot_cop",
+      "x": 1376.648,
+      "y": 468.2465
+    },
+    {
+      "frame": 220,
+      "tick": 2892,
+      "victim_id": 35,
+      "kind": "riot_cop",
+      "x": 1388.639,
+      "y": 519.9352
+    },
+    {
+      "frame": 222,
+      "tick": 2894,
+      "victim_id": 29,
+      "kind": "riot_cop",
+      "x": 1347.323,
+      "y": 483.3052
+    },
+    {
+      "frame": 225,
+      "tick": 2897,
+      "victim_id": 29,
+      "kind": "riot_cop",
+      "x": 1353.836,
+      "y": 484.8535
+    },
+    {
+      "frame": 228,
+      "tick": 2900,
+      "victim_id": 29,
+      "kind": "riot_cop",
+      "x": 1357.144,
+      "y": 486.3714
+    },
+    {
+      "frame": 244,
+      "tick": 2910,
+      "victim_id": 32,
+      "kind": "riot_cop",
+      "x": 1368.47,
+      "y": 514.5107
+    },
+    {
+      "frame": 250,
+      "tick": 2916,
+      "victim_id": 35,
+      "kind": "riot_cop",
+      "x": 1372.603,
+      "y": 544.4146
+    }
+  ]
+}

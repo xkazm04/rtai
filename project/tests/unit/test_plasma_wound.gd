@@ -1,7 +1,7 @@
 extends GutTest
 ## combat-notes (owner note 2026-11-04, plasma "hot and heavy"): a plasma bolt that does not kill
 ## staggers the body on the frame it lands (human_reactions.json weapon_wound, over the medium
-## class's flinch) and leaves a scorch mark; behind a riot shield the bearer staggers but the body
+## class's flinch) and leaves a scorch mark; behind a riot shield the bearer braces but the body
 ## is not marked; --no-plasma-heat (KillHoleFx.heat off) plays the night's flinch.
 
 
@@ -49,14 +49,14 @@ func test_a_plasma_wound_staggers_on_the_hit_frame_and_scorches() -> void:
 	bare.free()
 
 
-func test_behind_a_shield_the_bearer_staggers_unmarked() -> void:
+func test_behind_a_shield_the_bearer_braces_unmarked() -> void:
 	var link: ReactLink = ReactLink.make(_arena())
 	var rig: CutRig = CutRig.new()
 	rig.variant = RigVariant.crowd(6)
 	watch_signals(link)
 	_hit(link, rig, 9, &"plasma_rifle")
 	assert_signal_emitted(link, "blocked", "the slab still takes the bolt (sparks)")
-	assert_eq(HumanReact.on(rig).kind, &"stagger")
+	assert_eq(HumanReact.on(rig).kind, &"shield")
 	assert_false(link.scorched.has(9))
 	rig.free()
 

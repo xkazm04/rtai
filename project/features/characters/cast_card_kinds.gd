@@ -27,6 +27,11 @@ static func anchored(path: String) -> bool:
 	)
 
 
+## The living reactions use 320 texels per cell around the same 192-texel figure.
+static func fitted_hit(file: String) -> bool:
+	return file.ends_with("_flinch_hit.png") or file == "cop_riot_block_hit.png"
+
+
 ## Peg's noose hangs below her boots. Standing cells allow 32 texels below the ground.
 static func padded(path: String) -> bool:
 	var file: String = path.get_file()
@@ -38,6 +43,7 @@ static func padded(path: String) -> bool:
 			or file == "shield_robot_hit.png"
 			or file == "contractor_attack.png"
 			or file == "contractor_cast_hit.png"
+			or fitted_hit(file)
 		)
 		and not file.ends_with("_fall.png")
 	)
@@ -122,6 +128,8 @@ static func rows(path: String, patrol_eight: bool) -> int:
 
 ## The door carrier keeps its shipped 192 px sheet; other anchored sheets are 256 px.
 static func cell_ratio(path: String, ratio: float) -> float:
+	if fitted_hit(path.get_file()):
+		return 320.0 / 192.0
 	return 1.0 if path.get_file() in [CastDoorAnchors.FOUR, CastDoorAnchors.EIGHT] else ratio
 
 
@@ -129,7 +137,7 @@ static func cell_ratio(path: String, ratio: float) -> float:
 static func fill(path: String, table: Dictionary[String, float], ratio: float) -> float:
 	var file: String = path.get_file()
 	if file == StreetMulroneyAnchors.EIGHT or padded(path):
-		return ratio
+		return cell_ratio(path, ratio)
 	var four: String = four_of(file)
 	var key: String = path.get_base_dir().get_file() + "/" + (four if four else file)
 	return table.get(key, 1.0) * (ratio if four else 1.0)

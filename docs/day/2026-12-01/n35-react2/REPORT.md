@@ -97,3 +97,57 @@ The 15 recorded simulation fields matched in both arms of every cell, including 
 The headless impact tests caught **4/(4+16)** mutations, with zero invalid cases and zero timeouts. I replayed each of the 16 survivors on an isolated copy of the real matrix at 64 px/m. Comparing native pixels caught **13/(13+3)**. Five unmodified repeat pairs had zero differing pixels. Together the two checks caught 17 of the original 20 faults. The three remaining changes affected a visibility guard, vertical mirroring and the order used to probe for an opaque pixel in a fall. The selected rendered examples stayed identical on those three. Individual mutations and per-sample pixel counts are in `evidence/n35/react2/mutation_impact.json` and `evidence/n35/react2/render_mutations.json`.
 
 Elapsed builder time was about 95 minutes, including the sequential mutation runs and final captures. The existing n35-react2 branch already pointed at the requested base when this lane started.
+
+## Call 2
+
+Human flinches and shield blocks now ship on. Use `--human-flinch=off` to reproduce the before behavior. The five human rows pass the director's surviving-hit gate. The default and the treatment of immediate executions are recorded in `docs/decisions.md`.
+
+### Scale and foot placement
+
+Call 1 fitted the contractor to an old hit drawing, capped the trooper by the raised launcher's tip, and undersized the shield brace. I re-cut the three original plates for both camera pitches against each character's equipped, planted eight-row idle. Each facing now has its own helmet-to-boot fit and sole line. The taller cells leave room above the trooper's helmet for the launcher. The contractor's hard hat and shoulders also needed more width to match him at rest. The off-pool riot card now uses the same registered idle as the full rig and the four original stride keys when moving.
+
+| Reaction | Call 1 height as share of equipped idle, both pitches | Fitted height | Worst fitted sole-line difference at 64 px/m |
+|---|---:|---:|---:|
+| Contractor flinch | 87–90% | 100% | < 0.1 px |
+| Rocket trooper flinch | 66–80% | 100% | < 0.1 px |
+| Riot shield block | 82–90% | 100% | 0.2 px |
+
+The percentages are rounded sheet measurements with the game's camera projection and a nominal actor build. The fit uses the visible helmet landmark and a loaded boot, excluding the raised barrel and the shield corner. The measurements use the shipped alpha, sole-band and projection utilities in `tools/art/cast_metrics.py`, `tools/art/cast_feet.py` and `tools/art/cast_soles.py`. The fitted heights agree within one projected pixel across 30 pairs. The independent Godot cap compares the actual imported artwork, card scale and offset at all five facings and both pitches, allowing 5.5% for height and 3 px at 64 px/m for the sole. It caught an early fit against the trooper's four-row sheet when the game was using his planted eight.
+
+- The full five-facing, walk-and-hit comparisons are `evidence/n35/react2/call2_scale_64_p70.png` and `evidence/n35/react2/call2_scale_64_p55.png`. Per-pair measurements are in `evidence/n35/react2/call2_scale.json`. The engine regression is `project/tests/unit/test_human_flinch_size.gd`.
+- The original review shot and the new game capture are stacked at native resolution in `evidence/n35/react2/call2_contractor_gatling_64.png`. From contact through +12 his helmet stays up and his boots stay down. At +24 he shoulders the gun again without growing.
+
+### Matrix and register handoff
+
+The shipping commit is `c2ab95f86`, following the fast-forward to `75110dd64`. Reproduction from that commit:
+
+```powershell
+node tools/fight_n33/react_matrix.mjs --label=call2 --ppm=64 --kinds=patrol_cop,riot_cop,swat,contractor,rocket_trooper --out=build/react2/matrix/call2
+```
+
+| Human row | Surviving contacts | Hit or reaction below 2 | Fatal strips scoring at least 2 |
+|---|---:|---:|---:|
+| Patrol | 10 | 0 | 14/14 |
+| Riot | 12 | 0 | 14/14 |
+| SWAT | 10 | 0 | 14/14 |
+| Contractor | 10 | 0 | 14/14 |
+| Rocket trooper | 10 | 0 | 14/14 |
+| **Total** | **52** | **0** | **70/70** |
+
+The 70-cell capture took 263 seconds. The 15 gameplay fields matched Call 1 for every first-contact and fatal strip. I compared the raw strips to the previously scored captures and reviewed every changed strip. The scoring stands, including the two new-looking saw deaths where the specialists flinch before separation. Eighteen opening contacts killed immediately. Ten of those upper strips scored below 2, all melee executions. The director excludes them from the living-reaction gate and retains all 70 lower strips in the fatal gate.
+
+Retire **hit_react** and **react_matrix** waivers for patrol_cop, riot_cop, swat, contractor and rocket_trooper. Use the default scores in `evidence/n35/react2/scores_call2.json` and the contact classifications in `evidence/n35/react2/call2_matrix.json`. The director owns register synchronization.
+
+### Gauntlet and verification
+
+The fresh 32 px/m take is **C:/Users/kazda/kiro/gtai-masters/n35/react2/call2_32.mp4**. The first entry in the masters' frames.json opens it. The five scored, native-resolution matrix sheets and all 70 cell stills are in the adjacent **call2/** directory. The film is H.264, 1920 × 1080, 60 fps, 1,080 frames and 18 seconds. The wheel bot carried the Gatling at seed 9, starting wave 3 at tick 2690. Its 16 surviving contacts on these two kinds match the existing before movie by frame, tick, victim and screen position. The encoded stream and actual contact log are in `evidence/n35/react2/call2_take.json`.
+
+At frame 172 the contractor folds away from the bullet on the crosswalk. His hard hat stays easy to follow through the flash and his feet hold the stripe. At frame 211 the middle riot cop draws the blue slab in front of his body. The sparks spread along the line of shields as the burst continues. Repeated fire and overlapping cops make individual sparks harder to place in the crowded frames. The native crops follow the camera across both contacts in `evidence/n35/react2/call2_contacts_32.png`.
+
+The changed suite ran against the merged base with 799 passed, zero failed and zero skipped. Full lint passed all 20 checks across 2,615 scripts. No additional generation or launch flags were needed.
+
+All 68 scenarios passed, including Quest 1. Native parity matched the GDScript reference over 1,200 steps, 40 snapshots and 3,502 floats. The parity harness caught its planted fault at step 629. The scenario and parity digests needed no re-pin.
+
+The size regression killed **4/(4+2)** targeted faults on strip recognition and scaling. It caught the incorrect sheet predicates and multiplication in place of division. Two one-texel changes, 320 to 321 and 192 to 193, stayed inside the visual tolerance. There were zero invalid cases and zero timeouts. A separate live-card regression switches from 70° to 55° during the same shield block and checks the actual sheet shown before recovery.
+
+The default-switch and pitch-selection tests killed **3/(3+0)** targeted faults on the committed code, with zero invalid cases and zero timeouts. The final archive check matched every matrix file to its local capture, verified each positive-HP survivor score and located every indexed frame. Elapsed builder time was about 39 minutes. The register sync is ready for the director. There are no calls for the owner.

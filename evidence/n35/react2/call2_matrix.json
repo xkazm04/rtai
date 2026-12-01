@@ -1,0 +1,105 @@
+{
+  "revision": "c2ab95f86722fed0df0b5f1bc4f2867925188baf",
+  "ppm": 64,
+  "pitch": 70,
+  "seed": 1,
+  "flags": [],
+  "seconds": 263.468,
+  "compared_to": "call 1 scored candidate",
+  "whole_strip_pixel_differences": [
+    "claw_riot_cop_hit.png",
+    "chainsaw_contractor_hit.png",
+    "chainsaw_contractor_death.png",
+    "chainsaw_rocket_trooper_hit.png",
+    "chainsaw_rocket_trooper_death.png",
+    "gatling_riot_cop_hit.png",
+    "gatling_contractor_hit.png",
+    "gatling_rocket_trooper_hit.png",
+    "gloria_riot_cop_hit.png",
+    "gloria_contractor_hit.png",
+    "gloria_rocket_trooper_hit.png",
+    "katana_riot_cop_hit.png",
+    "machine_pistol_riot_cop_hit.png",
+    "machine_pistol_contractor_hit.png",
+    "machine_pistol_rocket_trooper_hit.png",
+    "pistol_riot_cop_hit.png",
+    "pistol_contractor_hit.png",
+    "pistol_rocket_trooper_hit.png",
+    "plasma_rifle_riot_cop_hit.png",
+    "plasma_rifle_contractor_hit.png",
+    "plasma_rifle_rocket_trooper_hit.png",
+    "assault-rifle_riot_cop_hit.png",
+    "assault-rifle_contractor_hit.png",
+    "assault-rifle_rocket_trooper_hit.png"
+  ],
+  "counts": {
+    "patrol_cop": {
+      "survived": 10,
+      "survived_below_2": 0,
+      "immediate": 4,
+      "weak_executions": [
+        "katana",
+        "plasma_sword"
+      ],
+      "fatal_at_least_2": 14
+    },
+    "riot_cop": {
+      "survived": 12,
+      "survived_below_2": 0,
+      "immediate": 2,
+      "weak_executions": [
+        "plasma_sword"
+      ],
+      "fatal_at_least_2": 14
+    },
+    "swat": {
+      "survived": 10,
+      "survived_below_2": 0,
+      "immediate": 4,
+      "weak_executions": [
+        "katana",
+        "plasma_sword"
+      ],
+      "fatal_at_least_2": 14
+    },
+    "contractor": {
+      "survived": 10,
+      "survived_below_2": 0,
+      "immediate": 4,
+      "weak_executions": [
+        "katana",
+        "plasma_sword"
+      ],
+      "fatal_at_least_2": 14
+    },
+    "rocket_trooper": {
+      "survived": 10,
+      "survived_below_2": 0,
+      "immediate": 4,
+      "weak_executions": [
+        "electro_baton",
+        "katana",
+        "plasma_sword"
+      ],
+      "fatal_at_least_2": 14
+    }
+  },
+  "gameplay_fields": [
+    "contact_tick",
+    "death_tick",
+    "hp_before",
+    "hp_after",
+    "hp_final",
+    "damage",
+    "stagger_ticks",
+    "knockback_m",
+    "knockback_vector_m",
+    "blocked",
+    "death_style",
+    "signature_id",
+    "death_kind",
+    "status",
+    "settle_ticks"
+  ],
+  "differences": {}
+}
