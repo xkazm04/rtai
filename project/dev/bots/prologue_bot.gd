@@ -16,6 +16,7 @@ var _map_of: GuardRouteMap
 
 func _init(stage: ArenaStage, encounter: PrologueEncounter) -> void:
 	_stage = stage
+	stage.set_campaign_cadence(true)
 	_encounter = encounter
 
 

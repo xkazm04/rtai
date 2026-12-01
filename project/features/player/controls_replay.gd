@@ -12,7 +12,27 @@ static func bind(loop: SimLoop, actions: PlayerActions) -> void:
 	var flags: Array[String] = ReplayLog.launch_flags()
 	if not flags.is_empty():
 		options["flags"] = flags
-	loop.set_meta(&"record_options", options)
+	loop.set_record_options(options)
+
+
+## A scripted pilot can attach
+## after recording has begun, before it supplies its first input.
+static func record_cadence(loop: SimLoop, old: bool) -> void:
+	var current: Dictionary = loop.get_meta(&"record_options")
+	var options: Dictionary = current.duplicate()
+	var flags: Array[String] = []
+	for flag: String in options.get("flags", []):
+		if flag.get_slice("=", 0) != "--gun-cadence":
+			flags.append(flag)
+	flags.append("--gun-cadence=old" if old else "--gun-cadence=new")
+	flags.sort()
+	options["flags"] = flags
+	loop.set_record_options(options)
+
+
+static func old_cadence(log: ReplayLog) -> bool:
+	var options: Dictionary = log.get_meta(&"record_options", {})
+	return "--gun-cadence=new" not in options.get("flags", [])
 
 
 ## Apply the tape's options before constructing the replay world. A CLI replay exits afterwards.

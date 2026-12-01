@@ -4,6 +4,8 @@ extends RefCounted
 ## every system in registration order, and, while recording, logs the input, a state hash every
 ## ReplayLog.CHECKPOINT_EVERY ticks and the event timeline (SIM-05).
 
+signal replay_started(log: ReplayLog)
+
 var _ctx: WorldContext
 var _systems: Array[WorldSystem] = []
 var _input: InputSource = InputSource.new()
@@ -21,6 +23,14 @@ func add_system(system: WorldSystem) -> void:
 
 func set_input(source: InputSource) -> void:
 	_input = source
+
+
+## Replace the profile for an active recorder as well as future recordings.
+## Finished tapes keep the options they were sealed with.
+func set_record_options(options: Dictionary) -> void:
+	set_meta(&"record_options", options)
+	if _recording != null:
+		_recording.set_meta(&"record_options", options)
 
 
 ## Starts recording into a fresh log seeded like this world.
@@ -68,6 +78,7 @@ func step() -> void:
 ## Re-runs `log` from its inputs on this (freshly seeded) world and records the result.
 ## Compare with log.first_divergence(result). The world must use log.master_seed.
 func replay(log: ReplayLog) -> ReplayLog:
+	replay_started.emit(log)
 	set_input(ReplayInput.new(log))
 	start_recording()
 	while _ctx.clock.tick() < log.ticks:

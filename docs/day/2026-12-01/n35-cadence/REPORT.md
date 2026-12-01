@@ -103,3 +103,36 @@ All 68 scenarios passed on the shipping settings. All 25 seeded prologue runs re
 The final no-argument unit and integration run passed 5,046 tests, with zero failures and two skipped. The implementation and tests are committed at afa2eff5b, f75b43172 and 676c363bd. Elapsed lane time was approximately 92 minutes, including renders and verification.
 
 No owner call is needed on the measured rates. The next integration step is the director wiring listed above, followed by the same pilot, replay and cold-Continue checks before making the new profile the unmarked campaign default.
+
+## Call 2 - human campaign cadence
+
+Human Quest 1 and prologue sessions now use the revised cadence with no flag. The historical pilots select their own profile before firing. The quest pilot holds its table trigger and uses the old rifle timing. The prologue pilot retains its original pistol interval. The `--gun-cadence=old` comparison remains available to a human.
+
+| Default Quest 1, scripted wheel input in the shipped city | Observed |
+|---|---|
+| Press and hold for 65 ticks while drawing the pistol | 0 shots |
+| Release, then hold the drawn pistol for 120 ticks | 1 shot, on tick 0 |
+| Release and click again, then keep holding through reload | 1 shot on the click, 0 more through reload |
+| Pick up the rifle and hold for 62 ticks after the draw | Shots on 0, 6, 12, 18, 55 and 61 |
+| Keep holding as the last rifle round returns Rivet to bare Gloria | 1 rifle round, 0 Gloria rounds until a fresh click |
+| Hold a molotov for 180 ticks | 1 wind-up and 1 throw. A later quick tap also completed its wind-up. |
+
+The counts come from the production stage's shots-fired counter. The test drives the session using packed button and aim input. The first four rifle rounds still come six ticks apart. There is a 37-tick pause before the fifth. The pistol now needs a fresh click even after the draw or reload finishes. In these two human campaign paths the physical edge applies to every semi table row, including a dev-granted electro gun. Automatic rows keep sampling the held button.
+
+Quest recordings store the resolved cadence alongside their simulation flags. A pilot that attaches after recording starts updates the same header before its first shot. File and in-memory replay apply that profile before the first simulation tick. Both chapters store the cadence in their version 1 checkpoint and select it before replaying the input history. Unmarked campaign tapes and checkpoints use the historical profile. A malformed checkpoint cadence is rejected.
+
+Implementation is in `project/boot/collect_call/stage_pilot.gd`, `project/boot/collect_call/collect_call_stage.gd`, `project/boot/collect_call/stage_guns.gd`, `project/boot/collect_call/quest1_session.gd`, the two campaign bot constructors, the prologue game and autosave, the replay loop and controls header, and the save checkpoint. The wheel and weapon table carry the selected intervals through inventory changes. The regression and headless count are in `project/tests/unit/test_campaign_cadence.gd` with save validation in `project/tests/unit/test_checkpoint.gd`.
+
+The physical-trigger mutation run caught 3/(3+0) faults. The replay-header writer caught 5/(5+0), with one additional invalid mutation and zero timeouts. Its tests verify that selecting a pilot replaces the existing cadence flag, preserves other flags in sorted order, and leaves an already completed recording unchanged.
+
+The full pre-commit lint passed all 20 checks on the complete staged tree. The ordinary partial snapshot omitted the tracked turret PNGs that the merged enemy-register lint reads. I materialized the complete index under this worktree, ran the normal commit hook there, and removed the temporary checkout. The recording follow-up passed all 19 checks applicable to that scoped commit. Implementation commits are 4a8077e1c and 2bcd17993.
+
+The archived Call 1 Quest 1 tape had no cadence flag. The shipped replay entry, launched with the new cadence requested, reproduced all 19,109 ticks and hash `1111b382a4df6c875c9e75718faa4c281cbd340b947ab5905982691691f8bbb2`. The unmarked Dock 9 checkpoint from the same run resumed under the new launch at tick 12,932 with its original hash `06afb4c30e94a2220a736080d95542f883a265908149dca0b83ffb966a2d51a7`.
+
+A separate default human session used the archived walking and aiming inputs with physical Gloria clicks 28 ticks apart while the original trigger was held. It reached eight actual shots on Dock 9 at tick 13,749. Its new-format tape replayed identically and its disk checkpoint resumed under an old launch with the same shot count and hash `2ede907de2a00bae5307b0936e5feb352c7e4c6142aeebd87695abcb74516584`.
+
+The final no-argument GUT run passed 5,057 tests, with zero failures and two skipped. The historical Quest 1 pilot earned the 1,500 payout with 64 shots and 49 kills at the original tick. All 25 seeded prologue runs ended. Seed 7 finished at tick 9,916 with result hash `19b276925cd0708be9d741a3497adced1fd4e06447067467c279a4c5c9f117b6`.
+
+The changed-file run passed 5,041 tests, with two skipped. The radio-action test passed on its automatic isolated rerun. The full suite's two skips are the existing Tonnage and Ohm tilt-art card checks.
+
+All 68 scenarios passed again on the final implementation. Native city parity matched for 1,200 steps, 40 snapshots and 3,502 floats, and caught the planted fault at step 629. Call 2 closes all four campaign integration items. Elapsed time was approximately 62 minutes, including the archived-input checks and final verification.

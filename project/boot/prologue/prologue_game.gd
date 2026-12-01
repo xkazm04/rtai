@@ -97,8 +97,7 @@ func _open(plan: PrologueYard, data: DataTable) -> void:
 	bodies = PrologueBodies.place(stage, data, world.context())
 	stage.arena.rivet.weapon = &""
 	stage.pilot.carry = RivetWheel.carry_for(stage.arena)
-	if not LaunchArgs.has("--gun-cadence"):
-		GunCadence.restore_light_rates(stage.pilot.carry._table)  # Unmarked pilot saves.
+	stage.set_campaign_cadence(GunCadence.old_profile())
 	live = PadAimAssist.wired(LiveInput.new(actions), stage.get.bind(&"arena"))
 	world.loop().set_input(live)
 	add_child(world)
