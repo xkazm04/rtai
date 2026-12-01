@@ -149,18 +149,17 @@ func _portrait(subject: Fighter, id: String) -> bool:
 		for t: int in 32:
 			_clock.complete_tick()
 			await get_tree().process_frame
-		_card_shadows()
+		_shadows(true)
 		await RenderingServer.frame_post_draw
 		var zoom: float = get_viewport().get_canvas_transform().x.length()
 		if not is_equal_approx(zoom * SimConst.PX_PER_M, _ppm):
 			return false
 		var crop: Rect2i = Rect2i(640, 64, 640, 704)
 		var photo: Image = get_viewport().get_texture().get_image().get_region(crop)
-		_shadow.hide()
+		_shadows(false)  # the body exposure has no shadow of any kind: rig, card or ring
 		await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		var body: Image = get_viewport().get_texture().get_image().get_region(crop)
-		_shadow.show()
 		if not _board.add_portrait(id, i, photo, body, Vector2i(960, 540) - crop.position):
 			return false
 	Log.info("cast", "%s drawn by view %s" % [id, _view_of(subject)])
@@ -172,8 +171,9 @@ func _portrait(subject: Fighter, id: String) -> bool:
 	return true
 
 
-func _card_shadows() -> void:
-	var keep: float = float(OS.get_environment("GTAI_CAST_CARD_SHADOW") != "0")
+func _shadows(photo: bool) -> void:
+	_shadow.visible = photo
+	var keep: float = float(photo and OS.get_environment("GTAI_CAST_CARD_SHADOW") != "0")
 	for s: Node in _scene.find_children("*", "CardContactShadow", true, false):
 		(s as CardContactShadow).modulate.a = keep
 	for w: Node in _scene.find_children("*", "FoeWarCardView", true, false):

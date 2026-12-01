@@ -2,6 +2,8 @@ class_name CastPlate
 extends CanvasLayer
 ## Assemble native viewport samples on their common foot line. Measure a shadow-free exposure
 ## against its own matte. Never scale, mirror or paint an actor in the contact sheet.
+## save_sheet also writes <name>_body.png: the same layout from the shadow-free exposures, the
+## true outline the flat-black silhouette pack cuts (tools/art/silhouette_pack.py).
 
 const PAPER: Color = Color("#d6d1c5")
 const INK: Color = Color("#262732")
@@ -12,6 +14,7 @@ const EXTENT: Vector2i = Vector2i(1920, 1080)
 class Portrait:
 	extends RefCounted
 	var photo: Texture2D
+	var body: Texture2D
 	var offset: Vector2i
 	var height: int
 
@@ -27,6 +30,7 @@ var _canvas: Node2D
 var _ppm: int
 var _pitch: int
 var _matte: Color
+var _body_pass: bool = false
 
 
 func add_portrait(id: String, facing: int, photo: Image, body: Image, feet: Vector2i) -> bool:
@@ -42,6 +46,7 @@ func add_portrait(id: String, facing: int, photo: Image, body: Image, feet: Vect
 	var pose: Portrait = Portrait.new()
 	pose.height = bounds.size.y
 	pose.photo = ImageTexture.create_from_image(photo.get_region(visible_box))
+	pose.body = ImageTexture.create_from_image(body.get_region(visible_box))
 	pose.offset = visible_box.position - feet
 	if facing == 0:
 		var fresh: Column = Column.new()
@@ -91,7 +96,17 @@ func save_sheet(path: String, ppm: int, pitch: int) -> bool:
 			return false
 	_ppm = ppm
 	_pitch = pitch
-	return await save_canvas(path, EXTENT, _draw_sheet)
+	_body_pass = false
+	if not await save_canvas(path, EXTENT, _draw_sheet):
+		return false
+	_canvas.free()
+	_body_pass = true
+	return await save_canvas(body_path(path), EXTENT, _draw_sheet)
+
+
+## The shadow-free twin of a sheet path: audit_lineup_32ppm_tilt70.png -> ..._tilt70_body.png.
+static func body_path(path: String) -> String:
+	return path.get_basename() + "_body.png"
 
 
 func save_canvas(path: String, size: Vector2i, paint: Callable) -> bool:
@@ -145,7 +160,8 @@ func _draw_row(facing: int) -> void:
 	var left: float = gap
 	for col: Column in _columns:
 		var pose: Portrait = col.poses[facing]
-		_canvas.draw_texture(pose.photo, Vector2(roundf(left), base + pose.offset.y))
+		var art: Texture2D = pose.body if _body_pass else pose.photo
+		_canvas.draw_texture(art, Vector2(roundf(left), base + pose.offset.y))
 		_caption(col, pose, Vector2(left + pose.photo.get_width() * 0.5, caption))
 		left += pose.photo.get_width() + gap
 
