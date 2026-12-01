@@ -687,3 +687,6 @@ msgstr "Guard broken: back off and roll [roll]"
 
 msgid "HINT__LOW_HEALTH"
 msgstr "Hurt: break line of sight"
+
+msgid "MENU__QUIT_TO_TITLE"
+msgstr "Quit to the title"

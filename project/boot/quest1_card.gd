@@ -25,6 +25,8 @@ static var CONTROLS_PAD: String:
 var start_button: Button = null
 ## d9-handheld: the pause card is up (B on a pad resumes, the handheld convention).
 var pause_up: bool = false
+## UX-02: the pause page on the menu shell (ux_pause_menu); the card's own pause is the before.
+var stack: MenuStack = null
 var _panel: PanelContainer = PanelContainer.new()
 var _box: VBoxContainer = VBoxContainer.new()
 var _text: QuestText = QuestText.new()
@@ -51,6 +53,8 @@ func build() -> void:
 	_box.add_theme_constant_override(&"separation", 14)
 	_panel.add_child(_box)
 	add_child(_panel)
+	stack = MenuStack.new()
+	add_child(stack)
 
 
 ## The title; `can_continue` adds Continue (the last beat checkpoint) above Start.
@@ -83,6 +87,8 @@ func _chapter_title() -> String:
 
 ## Pause: the controls, then the settings panel (volume, reduced motion, rebinding) if given.
 func show_pause(settings_panel: Control = null) -> void:
+	if Quest1PauseShell.show(self, settings_panel):
+		return
 	_clear()
 	pause_up = true
 	_label(_t(&"SLICE__PAUSED", "Paused"), 48, Ink.INK)
@@ -117,6 +123,8 @@ func show_failed(can_continue: bool) -> void:
 func hide_all() -> void:
 	_panel.visible = false
 	pause_up = false
+	if stack != null:
+		stack.clear()
 
 
 ## B (ui_cancel on a pad) on the pause card resumes. Pad events only: the keyboard's Esc is
@@ -146,18 +154,7 @@ func _label(text: String, size: int, color: Color) -> void:
 
 ## The controls line; on a handheld row the pad names are the drawn ink glyphs (PadGlyphArt).
 func _controls_line() -> void:
-	if not PadGlyphArt.active():
-		_label(controls_text(), 20, Ink.INK)
-		return
-	var r: RichTextLabel = RichTextLabel.new()
-	r.bbcode_enabled = true
-	r.fit_content = true
-	r.scroll_active = false
-	r.autowrap_mode = TextServer.AUTOWRAP_OFF
-	r.add_theme_font_size_override(&"normal_font_size", 20)
-	r.add_theme_color_override(&"default_color", Ink.INK)
-	r.text = "[center]%s[/center]" % PadGlyphArt.bbcode(controls_text(), 30)
-	_box.add_child(r)
+	_box.add_child(Quest1ControlsText.line_node(controls_text()))
 
 
 func _button(text: String, pressed: Signal) -> Button:

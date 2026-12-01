@@ -38,10 +38,10 @@ func is_open() -> bool:
 
 
 func open() -> void:
-	if is_open() or not is_inside_tree():
+	if is_open():
 		return
-	get_tree().paused = true
-	page = PausePage.new(leave_text, extra_rows)
+	_tree().paused = true
+	page = PausePage.new(leave_text, extra_rows, on_restart.is_valid())
 	_wire(page)
 	stack.push(page)
 	opened.emit()
@@ -52,8 +52,7 @@ func resume() -> void:
 		return
 	page = null
 	stack.clear()
-	if is_inside_tree():
-		get_tree().paused = false
+	_tree().paused = false
 	resumed.emit()
 
 
@@ -86,7 +85,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var action: StringName = &"pause" if InputMap.has_action(&"pause") else &"ui_cancel"
 	if not event.is_action_pressed(action) or event.is_echo():
 		return
-	get_viewport().set_input_as_handled()
+	_handled()
 	if is_open():
 		resume()
 	else:
@@ -103,3 +102,14 @@ func pauses_on_focus_loss() -> bool:
 	if policy == "device":
 		return DeviceProfile.shared().is_handheld()
 	return policy == "on"
+
+
+## The main loop's tree (a headless scenario drives nodes before the root enters it).
+static func _tree() -> SceneTree:
+	return Engine.get_main_loop() as SceneTree
+
+
+func _handled() -> void:
+	var vp: Viewport = get_viewport()
+	if vp != null:
+		vp.set_input_as_handled()

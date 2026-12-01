@@ -21,17 +21,10 @@ static func make(mode: Node, extra: Array = []) -> PauseHost:
 
 ## Today's settings card (Quest1SettingsPanel over PlayerSettings.shared()) as a menu page.
 static func settings_page() -> MenuPage:
-	var page: MenuPage = MenuPage.new(&"settings")
-	@warning_ignore_start("return_value_discarded")
-	page.add_title(Loc.t(&"MENU__SETTINGS"))
 	var panel: Quest1SettingsPanel = Quest1SettingsPanel.new(
 		PlayerSettings.shared(), PlayerSettings.PATH
 	)
-	panel.process_mode = Node.PROCESS_MODE_ALWAYS
-	page.column.add_child(panel)
-	page.add_button(Loc.t(&"MENU__BACK"), page.cancel)
-	@warning_ignore_restore("return_value_discarded")
-	return page
+	return MenuPage.wrapping(Loc.t(&"MENU__SETTINGS"), panel)
 
 
 ## The death beat (combat.json rivet.death_beat_s), then the tree pause and the results card.
