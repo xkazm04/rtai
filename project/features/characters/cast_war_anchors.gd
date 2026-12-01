@@ -55,7 +55,7 @@ const FOUR55: Array[Vector4] = [
 	Vector4(-35, -0.5, 0.5, -127.5),
 ]
 const FOUR_STEP_M: float = StreetQuestCards.STRIDE_M / 4.0
-## p70 SHA-256 2a30788f15e7dd38ff6f5335d2683cbfe7ba2ab03eea333be1f0af1d53c454f3
+## p70 SHA-256 beefd3a520149a65ab59b2bff394487296b9bc83c28884c52262ae957834842d
 const EIGHT70: Array[Vector4] = [
 	Vector4(-33, 13.5, -1, -172.5),
 	Vector4(-33, -4.5, 0, -179.5),
@@ -98,7 +98,7 @@ const EIGHT70: Array[Vector4] = [
 	Vector4(-33.5, -4.5, 7, -175.5),
 	Vector4(-33.5, 13.5, 6, -168.5),
 ]
-## p55 SHA-256 825f781932dd2045ec55f38a50cd6ca3d3eb85b2882023b8d7b883b5fedcf04d
+## p55 SHA-256 d8c48577dec01ec0b931835950d6ad8e38da94fe1f2cf570a038211f9adb2039
 const EIGHT55: Array[Vector4] = [
 	Vector4(-36.5, 9.5, 8.5, -173.5),
 	Vector4(-36.5, -6.5, 11.5, -180.5),
