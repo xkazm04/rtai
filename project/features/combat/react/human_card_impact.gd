@@ -16,10 +16,41 @@ class Mark:
 	var saw: bool
 
 
+## The first two rocket-flash ticks cover the actor layer. Reprint only the living struck
+## human's current cell through that flash, leaving some smoke visible through his outline.
+class BlastView:
+	extends Node2D
+	var impacts: HumanCardImpact
+
+	func _process(_delta: float) -> void:
+		if not impacts._blasts.is_empty():
+			queue_redraw()
+
+	func _draw() -> void:
+		for h: Fighter in impacts._blasts.keys():
+			var age: int = impacts._arena.tick - impacts._blasts[h]
+			if age < 0 or age >= WeaponFxArt.BLAST_FRAMES[1] or not h.alive():
+				@warning_ignore("return_value_discarded")
+				impacts._blasts.erase(h)
+				continue
+			var card: Sprite2D = impacts._host.react.card_shield.body_card(h.id)
+			if card == null or card.texture == null or not card.is_visible_in_tree():
+				continue
+			var cell: Rect2 = card.get_rect()
+			var flip: Vector2 = Vector2(-1.0 if card.flip_h else 1.0, -1.0 if card.flip_v else 1.0)
+			var pose: Transform2D = global_transform.affine_inverse() * card.global_transform
+			draw_set_transform_matrix(pose.translated_local(cell.get_center()).scaled_local(flip))
+			var src: Rect2 = Rect2(Vector2(card.frame_coords) * cell.size, cell.size)
+			draw_texture_rect_region(
+				card.texture, Rect2(-cell.size * 0.5, cell.size), src, Color(1.0, 0.92, 0.8, 0.77)
+			)
+
+
 var _arena: CombatArena
 var _host: RigHost
 var _bleeds: bool
 var _guns: WeaponTable
+var _blasts: Dictionary[Fighter, int] = {}
 var _marks: Dictionary[Fighter, Mark] = {}
 
 
@@ -34,6 +65,9 @@ func bind(arena: CombatArena, host: RigHost) -> void:
 
 func _wound(h: Fighter, weapon: StringName) -> void:
 	if _host.react == null or not h.alive() or h.machine or h.archetype not in HUMAN:
+		return
+	if weapon == &"rocket_launcher":
+		_blasts[h] = _arena.tick
 		return
 	var saw: bool = weapon == MeleeWound.SAW
 	var block: bool = weapon == MeleeLethal.BLOCK
@@ -63,11 +97,33 @@ func draw(view: Node2D) -> void:
 		var card: Sprite2D = _host.react.card_shield.body_card(h.id)
 		if card == null or card.centered or not card.is_visible_in_tree():
 			continue
-		var centre: Vector2 = view.to_local(card.to_global(card.get_rect().get_center()))
+		var entry: Vector2 = entry_of(card)
+		if not entry.is_finite():
+			continue
+		var centre: Vector2 = view.to_local(card.to_global(entry))
 		var point: Vector2 = centre - mark.direction * (5.0 if mark.plate else 2.0)
 		if mark.saw:
 			point.y += 6.0
 		_stamp(view, point, mark, age)
+
+
+## In an upright fall frame the boots sit at the centre of the much wider fall sheet.
+## The torso sits in its upper third. Release the mark when the body lands.
+static func entry_of(card: Sprite2D) -> Vector2:
+	var rect: Rect2 = card.get_rect()
+	if not card.texture.resource_path.ends_with("_fall.png"):
+		return rect.get_center()
+	if card.frame_coords.y > 1:
+		return Vector2.INF
+	var height: float = (
+		0.26 if card.texture.resource_path.ends_with("rocket_trooper_fall.png") else 0.32
+	)
+	var p: Vector2 = rect.position + rect.size * Vector2(0.5, height)
+	for shift: float in [0.0, -0.10, 0.10, -0.20, 0.20]:
+		var probe: Vector2 = p + Vector2(shift * rect.size.x, 0.0)
+		if card.is_pixel_opaque(probe):
+			return probe
+	return Vector2.INF
 
 
 ## Two converging fractures on a slab. On cloth the edge opens on impact and wells dark red.

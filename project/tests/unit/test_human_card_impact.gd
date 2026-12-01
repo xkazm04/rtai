@@ -13,6 +13,7 @@ func before_each() -> void:
 	_cop.archetype = &"patrol_cop"
 	_ink = HumanCardImpact.new()
 	_host = autofree(RigHost.new())
+	_host.add_child(_host.rigs)
 	_ink.bind(_arena, _host)
 	_host.react = ReactLink.make(_arena)
 
@@ -44,7 +45,8 @@ func test_block_uses_plate_ink_and_death_clears_the_contact_immediately() -> voi
 	_arena.wounded.emit(_cop, MeleeLethal.BLOCK)
 	assert_true(_ink._marks[_cop].plate)
 	_cop.hp = 0.0
-	_ink.draw(autofree(Node2D.new()))
+	var view: Node2D = autofree(Node2D.new())
+	_ink.draw(view)
 	assert_true(_ink._marks.is_empty())
 
 
@@ -81,6 +83,7 @@ func test_hand_view_connects_before_the_cast_installs_the_react_link() -> void:
 	var layer: PlasmaScorchView = PlasmaScorchView.new()
 	layer.arena = _arena
 	layer.host = autofree(RigHost.new())
+	layer.host.add_child(layer.host.rigs)
 	add_child_autofree(layer)
 	layer.host.react = _host.react
 	_arena.wounded.emit(_cop, &"pistol")
@@ -104,3 +107,42 @@ func test_only_an_ordinary_cop_card_can_use_the_heavy_street_sheet() -> void:
 	assert_true(pose.bind(rig))
 	assert_false(HumanCardFlinch.cop_sheet(rig))
 	LaunchArgs.parse()
+
+
+func test_flash_tracks_only_the_struck_surviving_human_on_the_two_covered_ticks() -> void:
+	var blast: HumanCardImpact.BlastView = autofree(HumanCardImpact.BlastView.new())
+	blast.impacts = _ink
+	_arena.tick = 20
+	_arena.wounded.emit(_cop, &"rocket_launcher")
+	assert_eq(_ink._blasts[_cop], 20)
+	assert_true(_ink._marks.is_empty())
+	_arena.tick = 21
+	blast._draw()
+	assert_true(_ink._blasts.has(_cop))
+	_arena.tick = 22
+	blast._draw()
+	assert_true(_ink._blasts.is_empty())
+	_cop.machine = true
+	_arena.wounded.emit(_cop, &"rocket_launcher")
+	assert_true(_ink._blasts.is_empty())
+	_cop.machine = false
+	_arena.wounded.emit(_cop, &"rocket_launcher")
+	_cop.hp = 0.0
+	blast._draw()
+	assert_true(_ink._blasts.is_empty())
+
+
+func test_trooper_cannon_mark_finds_painted_coat_on_both_facings_and_releases_when_down() -> void:
+	var card: Sprite2D = autofree(Sprite2D.new())
+	card.texture = load("res://features/characters/art/view/p70/rocket_trooper_fall.png")
+	card.centered = false
+	card.hframes = 5
+	card.vframes = 3
+	card.frame_coords = Vector2i(2, 0)
+	for mirrored: bool in [true, false]:
+		card.flip_h = mirrored
+		var point: Vector2 = HumanCardImpact.entry_of(card)
+		assert_true(card.is_pixel_opaque(point))
+		assert_lt(point.y, card.get_rect().get_center().y)
+	card.frame_coords = Vector2i(2, 2)
+	assert_false(HumanCardImpact.entry_of(card).is_finite())

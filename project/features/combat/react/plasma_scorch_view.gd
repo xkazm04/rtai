@@ -29,6 +29,11 @@ func _ready() -> void:
 	if arena != null and host != null and HumanCardFlinch.enabled():
 		_impact = HumanCardImpact.new()
 		_impact.bind(arena, host)
+		var blast: HumanCardImpact.BlastView = HumanCardImpact.BlastView.new()
+		blast.impacts = _impact
+		blast.z_as_relative = false
+		blast.z_index = RenderLayers.z(&"fx") + 1
+		add_child(blast)
 
 
 ## A bolt staggers a body and leaves a scorch. The raised slab takes the bolt on its face.
