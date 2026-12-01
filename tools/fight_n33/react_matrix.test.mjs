@@ -24,6 +24,18 @@ test('subsets and output defaults are repeatable at both zooms', () => {
     [{ weapon: 'pistol', kind: 'swat' }, { weapon: 'claw', kind: 'swat' }]);
 });
 
+test('--kinds may name any enemies.json kind; the default stays the gauntlet roster (n35 V4)', () => {
+  const off = parseArgs(['--kinds=appliance_warden,sergeant_mulroney'], catalog);
+  assert.deepEqual(off.kinds, ['appliance_warden', 'sergeant_mulroney']);
+  assert.ok(!parseArgs([], catalog).kinds.includes('sergeant_mulroney'));
+  assert.equal(catalog.groups.appliance_warden, 'human');
+  assert.equal(catalog.groups.sergeant_mulroney, 'human');
+  assert.equal(catalog.known.length, 12);
+  assert.throws(() => parseArgs(['--kinds=warden'], catalog));
+  assert.throws(() => parseArgs(['--kinds=swat,swat'], catalog));
+  assert.match(parseArgs(['--out=evidence/n35/coverage/matrix/m'], catalog).out, /evidence[/\\]n35/);
+});
+
 test('bad inputs fail before any engine runs', () => {
   for (const flag of ['--weapons=claw,claw', '--kinds=none', '--ppm=48', '--label=../x', '--out=project', '--fake=2']) {
     assert.throws(() => parseArgs([flag], catalog));

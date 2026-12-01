@@ -98,7 +98,10 @@ func _rig_source() -> String:
 #|	for h: Fighter in _arena.hostiles:
 #|		h.pos = PARK
 #|	var foe: Fighter = _arena.squad_ai.spawn_member(_arena, MARK, id)
+#|	_open_pit()
 #|	var mind: SquadMind = _arena.squad_ai.mind_for(foe)
+#|	if mind.agent.melee():
+#|		mind.agent.cooldown = 30  # n35: it swings on tick 1; hold it for the idle still
 #|	foe.hp = 1000.0
 #|	foe.max_hp = 1000.0
 #|	var dir: Vector2 = Vector2(1, 1).normalized()
@@ -166,29 +169,36 @@ func _rig_source() -> String:
 #|			Vector2i(foot) - Vector2i(side / 2, int(side * 0.7)), Vector2i(side, side)
 #|		)
 #|		by[ppm] = get_viewport().get_texture().get_image().get_region(rect)
+#|		by["cell"] = _cell_of(foe)
 #|		_hide_rivet(false)
 #|		_shadow.show()
-#|	by["cell"] = _cell_of(foe)
 #|	return by
 #|
+#|## n35: the view re-shows his rig in the frame, so his items leave every render layer.
 #|func _hide_rivet(off: bool) -> void:
-#|	for n: Node in _scene.find_children("*", "CutRig", true, false):
-#|		if (n as CutRig).actor_id == _arena.rivet.id:
-#|			(n as CutRig).visible = not off
+#|	for n: Node in _scene.find_children("*", "Node2D", true, false):
+#|		if n is CutRig and (n as CutRig).actor_id == _arena.rivet.id:
+#|			for item: Node in [n] + n.find_children("*", "CanvasItem", true, false):
+#|				(item as CanvasItem).visibility_layer = 0 if off else 1
 #|
+#|## n35: the studio lay outside the pit bounds, so the real AI never attacked (forced rows).
+#|func _open_pit() -> void:
+#|	var pit: EnemyPit = _arena.squad_ai.pit
+#|	pit.bounds = pit.bounds.expand(MARK + Vector2.ONE * 20.0).expand(MARK - Vector2.ONE * 20.0)
+#|
+#|## The visible card nearest this foe (n35: by name it took a parked dead war machine's card).
 #|func _cell_of(foe: Fighter) -> String:
+#|	var at: Vector2 = foe.pos * SimConst.PX_PER_M
+#|	var near: float = 2.0 * SimConst.PX_PER_M
+#|	var cell: String = "rig"
 #|	for n: Node in _scene.find_children("*", "Sprite2D", true, false):
 #|		var s: Sprite2D = n as Sprite2D
-#|		if (
-#|			s.texture != null
-#|			and s.is_visible_in_tree()
-#|			and s.texture.resource_path.contains(String(foe.archetype))
-#|		):
-#|			return (
-#|				"%s#%d,%d"
-#|				% [s.texture.resource_path.get_file(), s.frame_coords.x, s.frame_coords.y]
-#|			)
-#|	return "rig"
+#|		var path: String = s.texture.resource_path if s.texture != null else ""
+#|		var d: float = s.global_position.distance_to(at)
+#|		if s.is_visible_in_tree() and path.contains("/art/view/") and d < near:
+#|			cell = "%s#%d,%d" % [path.get_file(), s.frame_coords.x, s.frame_coords.y]
+#|			near = d
+#|	return cell
 #|
 #|func _write() -> bool:
 #|	@warning_ignore("return_value_discarded")

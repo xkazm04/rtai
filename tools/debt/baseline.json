@@ -312,7 +312,8 @@
         "2026-11-30: --baton-arc flag line in launch_args/gauntlet and one smear-view line for n34 reach (dev_loc 51727 -> 51728)",
         "2026-11-30: n34 merge: reach --baton-arc flag line in launch_args and the gauntlet (dev_loc 52509 -> 52510)",
         "2026-11-30: --kerf-ring and --ppm for n34 chores (dev_loc 52510 -> 52518)",
-        "2026-11-30: dev_loc: pick_cards_still dev proof for n34 chores C2 (dev_loc 52518 -> 52557)"
+        "2026-11-30: dev_loc: pick_cards_still dev proof for n34 chores C2 (dev_loc 52518 -> 52557)",
+        "2026-11-30: tell_stills ruler fixes for n35 coverage (dev_loc 52557 -> 52567)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -327,7 +328,7 @@
         "project/dev/fight_n33": 2694,
         "project/dev/foes_n31": 1280,
         "project/dev/foes_n32": 217,
-        "project/dev/foes_n33": 1370,
+        "project/dev/foes_n33": 1380,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
         "project/dev/gauntlet": 2706,
@@ -366,7 +367,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 52557
+      "total": 52567
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -583,13 +584,14 @@
         "2026-11-23: --skip-prologue for n25 path (files_near_cap 13 -> 13)",
         "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (files_near_cap 13 -> 13)",
         "2026-11-28: --claw-graze for n33 fight (files_near_cap 13 -> 13)",
-        "2026-11-27: n33 foes tell_stills probe (files_near_cap 13 -> 14)"
+        "2026-11-27: n33 foes tell_stills probe (files_near_cap 13 -> 14)",
+        "2026-11-30: tell_stills ruler fixes for n35 coverage (files_near_cap 14 -> 14)"
       ],
       "files": {
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/quest1_game.gd": 273,
         "project/dev/arena/arena_game.gd": 299,
-        "project/dev/foes_n33/tell_stills.gd": 288,
+        "project/dev/foes_n33/tell_stills.gd": 298,
         "project/dev/showcase/city_fight.gd": 300,
         "project/features/arena/arena_rigs.gd": 292,
         "project/features/bosses/boss_hook.gd": 281,
@@ -716,7 +718,8 @@
         "2026-11-30: --baton-arc flag line in launch_args/gauntlet and one smear-view line for n34 reach (files_past_soft_cap 82 -> 82)",
         "2026-11-30: rivet_strips.gd FOOT_PX entry for the taller chainsaw sheet (n34 reach) (files_past_soft_cap 82 -> 83)",
         "2026-11-30: n34 merge: reach --baton-arc flag line in launch_args and the gauntlet (files_past_soft_cap 84 -> 84)",
-        "2026-11-30: --kerf-ring and --ppm for n34 chores (files_past_soft_cap 84 -> 84)"
+        "2026-11-30: --kerf-ring and --ppm for n34 chores (files_past_soft_cap 84 -> 84)",
+        "2026-11-30: tell_stills ruler fixes for n35 coverage (files_past_soft_cap 84 -> 84)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 266,
@@ -738,7 +741,7 @@
         "project/dev/enemy_ai/enemy_rig_fight.gd": 243,
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
-        "project/dev/foes_n33/tell_stills.gd": 288,
+        "project/dev/foes_n33/tell_stills.gd": 298,
         "project/dev/gauntlet/gauntlet.gd": 239,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
