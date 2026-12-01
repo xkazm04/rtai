@@ -183,7 +183,7 @@ func damage(
 		return
 	if guard != null and guard.blocks_melee(self, victim, killer_id, weapon, kind):
 		return
-	amount *= MeleeLethal.damage_scale(self, victim, kind, killer_id, weapon)
+	amount *= DamageResist.scale(self, victim, kind, killer_id, weapon)  # n35: armour + type
 	kind = MeleeLethal.death_kind(kind)
 	if victim.hp - amount <= 0.0 and victim.kind != Fighter.Kind.RIVET:
 		_events.actor_killed.emit(killer_id, victim.id, kind)
@@ -195,6 +195,8 @@ func damage(
 	elif victim.kind != Fighter.Kind.RIVET:
 		wounded.emit(victim, weapon)
 	MoveCarry.take(self, victim, amount, killer_id, weapon)
+	@warning_ignore("return_value_discarded")  # n35 T3: an effective typed hit holds a robot
+	TypeStagger.after_hit(self, victim, weapon)
 
 
 func write_state(out: StreamPeerBuffer) -> void:

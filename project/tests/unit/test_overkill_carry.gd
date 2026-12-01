@@ -196,3 +196,13 @@ func test_rank_two_tuning_loads_from_its_own_row() -> void:
 	table = MoveTable.from_table(source)
 	assert_false(table.errors.is_empty())
 	assert_false(table.overkill_carry.enabled)
+
+
+## n35 types: these figures pin the armour meaning (plate, cover, damage_k) with --damage-types=off;
+## per-type resists are pinned in test_damage_resist.gd.
+func before_all() -> void:
+	DamageResist.mode = &"off"
+
+
+func after_all() -> void:
+	DamageResist.mode = &""

@@ -114,3 +114,13 @@ func test_other_damage_and_a_final_kerf_cut_kill_the_boss_once() -> void:
 	assert_false(boss.alive())
 	assert_eq(stage.arena.kill_weapon, &"deploy_kerf")
 	assert_eq(stage.arena.kills, 1)
+
+
+## n35 types: these figures pin the armour meaning (plate, cover, damage_k) with --damage-types=off;
+## per-type resists are pinned in test_damage_resist.gd.
+func before_all() -> void:
+	DamageResist.mode = &"off"
+
+
+func after_all() -> void:
+	DamageResist.mode = &""

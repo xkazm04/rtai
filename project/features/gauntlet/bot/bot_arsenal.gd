@@ -70,6 +70,7 @@ static func best_gun(view: BotView, distance: float) -> BotView.Slot:
 
 func _add_slot(view: BotView, stage: ArenaStage, index: int, id: StringName, melee: bool) -> void:
 	var slot: BotView.Slot = BotView.Slot.new()
+	slot.id = id
 	slot.index = index
 	if view.player().wheel_size == 0 and index >= 0:
 		slot.action = RivetCarry.SLOT_ACTIONS[index]

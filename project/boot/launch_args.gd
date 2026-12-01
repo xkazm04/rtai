@@ -169,6 +169,8 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--chain-bite",  # n34 react: =off keeps the chainsaw bite at the chest and the grind restart
 	"--rifle-shove",  # n34 react: =off keeps the assault rifle round without a shove
 	"--blast-ring",  # n34 react: =off keeps the rocket spike ring and shards at full size
+	"--damage-types",  # n35 types: =off untyped hits, no resist (before); =on DamageResist
+	"--bot-switch",  # n35 types T5: =on the gauntlet bot switches to its target counter weapon
 	"--robot-deaths",  # n35 deaths: =off every robot powers down (death_robot), no type deaths
 	"--robot-death-as",  # n35 deaths (dev probe): <type> forces every robot death to that type
 ]

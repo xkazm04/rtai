@@ -140,6 +140,23 @@
             ],
             "type": "string"
           },
+          "plate_ignore": {
+            "description": "n35 types: hits of these DamageTypes types skip the front-plate and shield-cover reduction (FoeArmor) on this foe.",
+            "items": {
+              "enum": [
+                "pierce",
+                "slash",
+                "rend",
+                "blunt",
+                "electric",
+                "plasma",
+                "fire",
+                "blast"
+              ]
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
           "preferred_m": {
             "maximum": 60,
             "minimum": 0.5,
@@ -171,6 +188,53 @@
             "description": "Damage multiplier inside the rear 90 degrees. Defaults to 1.",
             "minimum": 1,
             "type": "number"
+          },
+          "resist": {
+            "additionalProperties": false,
+            "description": "n35 types: damage multiplier per DamageTypes type for a hit on this foe (DamageResist.k, clamped 0.1-4.0); an absent type is 1.0. Below 1 resists, above 1 is the type's weakness.",
+            "properties": {
+              "blast": {
+                "maximum": 4,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "blunt": {
+                "maximum": 4,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "electric": {
+                "maximum": 4,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "fire": {
+                "maximum": 4,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "pierce": {
+                "maximum": 4,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "plasma": {
+                "maximum": 4,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "rend": {
+                "maximum": 4,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "slash": {
+                "maximum": 4,
+                "minimum": 0.1,
+                "type": "number"
+              }
+            },
+            "type": "object"
           },
           "shield_arc_deg": {
             "description": "Full frontal protection arc in degrees. Defaults to the riot shield's 120 degrees.",

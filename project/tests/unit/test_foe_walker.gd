@@ -210,3 +210,13 @@ func test_walks_into_the_band_from_both_sides_at_row_speed_and_turn_rate() -> vo
 		assert_eq(h.cooldown, 0)
 		assert_between(h.pos.x, 8.0, 14.0)
 		assert_null(mind.walker.attack)
+
+
+## n35 types: these figures pin the armour meaning (plate, cover, damage_k) with --damage-types=off;
+## per-type resists are pinned in test_damage_resist.gd.
+func before_all() -> void:
+	DamageResist.mode = &"off"
+
+
+func after_all() -> void:
+	DamageResist.mode = &""

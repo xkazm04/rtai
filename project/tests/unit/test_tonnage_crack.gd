@@ -162,3 +162,13 @@ func test_loader_reads_crack_duration_and_multiplier_from_the_row() -> void:
 	assert_false(moves.tonnage_armour_crack.enabled)
 	assert_eq(moves.tonnage_armour_crack.open_ticks, 15)
 	assert_eq(moves.tonnage_armour_crack.open_front_k, 0.875)
+
+
+## n35 types: these figures pin the armour meaning (plate, cover, damage_k) with --damage-types=off;
+## per-type resists are pinned in test_damage_resist.gd.
+func before_all() -> void:
+	DamageResist.mode = &"off"
+
+
+func after_all() -> void:
+	DamageResist.mode = &""

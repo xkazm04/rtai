@@ -188,3 +188,13 @@ func test_losing_the_fire_slot_cancels_the_aim_line() -> void:
 	assert_eq(mind.turret.phase, PHASE.IDLE)
 	assert_eq(mind.agent.state, EnemyAgent.State.ENGAGE)
 	assert_eq(gun.tell_left, 0)
+
+
+## n35 types: these figures pin the armour meaning (plate, cover, damage_k) with --damage-types=off;
+## per-type resists are pinned in test_damage_resist.gd.
+func before_all() -> void:
+	DamageResist.mode = &"off"
+
+
+func after_all() -> void:
+	DamageResist.mode = &""

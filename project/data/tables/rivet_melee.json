@@ -2,6 +2,7 @@
   "claw": {
     "cancel_ticks": 4,
     "combo_window_ticks": 12,
+    "damage_type": "slash",
     "electric": false,
     "hits": [
       {
@@ -72,6 +73,7 @@
     "charge_full_ticks": 54,
     "charge_min_ticks": 12,
     "cone_dot": 0.3,
+    "damage_type": "electric",
     "doc": "Hold melee after the jab to charge, release to discharge: stuns the struck body (longer with the charge) and arcs on to bodies in range; a full charge kills the human it strikes (full_damage).",
     "full_damage": 1,
     "reach_m": 1.6,

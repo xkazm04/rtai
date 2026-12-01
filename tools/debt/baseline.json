@@ -334,7 +334,11 @@
         "2026-12-01: n35 merge: survival call 2 (dev_loc 52944 -> 52951)",
         "2026-11-30: react matrix accepts --robot-deaths/--robot-death-as for n35 deaths (dev_loc 52557 -> 52559)",
         "2026-11-30: n35 deaths robot kill census dev probe (dev/deaths_n35) (dev_loc 52559 -> 52642)",
-        "2026-12-01: n35 merge: deaths flags + probe (dev_loc 53034 -> 53041)"
+        "2026-12-01: n35 merge: deaths flags + probe (dev_loc 53034 -> 53041)",
+        "2026-11-30: --damage-types for n35 types (dev_loc 52557 -> 52562)",
+        "2026-11-30: n35 types: TypeStagger hook in CombatArena.damage + the type TTK matrix runner (dev_loc 52562 -> 52843)",
+        "2026-11-30: --bot-switch for n35 types (dev_loc 52833 -> 52834)",
+        "2026-12-01: merge int-n35: both lanes' flags in launch_args + gauntlet KNOWN_FLAGS (dev_loc 53316 -> 53318)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -343,17 +347,17 @@
         "project/dev/bench": 2269,
         "project/dev/bosses": 55,
         "project/dev/bots": 694,
-        "project/dev/cast": 4385,
+        "project/dev/cast": 4387,
         "project/dev/controls": 978,
         "project/dev/deaths_n35": 83,
-        "project/dev/enemy_ai": 2285,
+        "project/dev/enemy_ai": 2560,
         "project/dev/fight_n33": 2703,
         "project/dev/foes_n31": 1280,
         "project/dev/foes_n32": 217,
         "project/dev/foes_n33": 1370,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2722,
+        "project/dev/gauntlet": 2724,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -390,7 +394,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 53039
+      "total": 53318
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -609,11 +613,12 @@
         "2026-11-28: --claw-graze for n33 fight (files_near_cap 13 -> 13)",
         "2026-11-27: n33 foes tell_stills probe (files_near_cap 13 -> 14)",
         "2026-11-30: campaign cadence profile and recorded-input compatibility for n35 cadence (files_near_cap 14 -> 15)",
-        "2026-12-01: --human-flinch for n35 react2 (files_near_cap 14 -> 14)"
+        "2026-12-01: --human-flinch for n35 react2 (files_near_cap 14 -> 14)",
+        "2026-11-30: n35 types: TypeSparks drawn in FxView (3 lines) (files_near_cap 14 -> 14)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
-        "project/boot/collect_call/view/fx_view.gd": 270,
+        "project/boot/collect_call/view/fx_view.gd": 274,
         "project/boot/quest1_game.gd": 273,
         "project/dev/arena/arena_game.gd": 299,
         "project/dev/foes_n33/tell_stills.gd": 288,
@@ -764,7 +769,13 @@
         "2026-12-01: n35 merge: survival call 2 (files_past_soft_cap 91 -> 91)",
         "2026-11-30: --robot-deaths and --robot-death-as for n35 deaths (files_past_soft_cap 84 -> 84)",
         "2026-12-01: n35 merge: deaths flags + probe (files_past_soft_cap 91 -> 91)",
-        "2026-12-01: n35 merge: sheets (files_past_soft_cap 91 -> 92)"
+        "2026-12-01: n35 merge: sheets (files_past_soft_cap 91 -> 92)",
+        "2026-11-30: --damage-types for n35 types (files_past_soft_cap 84 -> 84)",
+        "2026-11-30: n35 types: TypeStagger hook in CombatArena.damage + the type TTK matrix runner (files_past_soft_cap 84 -> 84)",
+        "2026-11-30: n35 types: TypeSparks drawn in FxView (3 lines) (files_past_soft_cap 84 -> 84)",
+        "2026-11-30: --bot-switch for n35 types (files_past_soft_cap 84 -> 84)",
+        "2026-11-30: n35 types: armour tests pinned with --damage-types=off (before_all/after_all) (files_past_soft_cap 84 -> 88)",
+        "2026-12-01: merge int-n35: both lanes' flags in launch_args + gauntlet KNOWN_FLAGS (files_past_soft_cap 95 -> 95)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -772,9 +783,9 @@
         "project/boot/collect_call/stage_pilot.gd": 252,
         "project/boot/collect_call/view/cast_view.gd": 230,
         "project/boot/collect_call/view/collect_call_view.gd": 238,
-        "project/boot/collect_call/view/fx_view.gd": 270,
+        "project/boot/collect_call/view/fx_view.gd": 274,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 259,
+        "project/boot/launch_args.gd": 261,
         "project/boot/prologue/prologue_command_view.gd": 253,
         "project/boot/prologue/prologue_game.gd": 202,
         "project/boot/quest1_game.gd": 273,
@@ -789,7 +800,7 @@
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_stills.gd": 288,
-        "project/dev/gauntlet/gauntlet.gd": 255,
+        "project/dev/gauntlet/gauntlet.gd": 257,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -819,7 +830,7 @@
         "project/features/city/view/city_view.gd": 259,
         "project/features/combat/ai/enemy_pit.gd": 244,
         "project/features/combat/ai/enemy_roster.gd": 255,
-        "project/features/combat/combat_arena.gd": 257,
+        "project/features/combat/combat_arena.gd": 259,
         "project/features/combat/hit_feel/hit_feel.gd": 227,
         "project/features/combat/kills/kill_char_fx.gd": 203,
         "project/features/combat/kills/kill_lab.gd": 213,
@@ -850,17 +861,21 @@
         "project/features/souls/kerf_stage.gd": 208,
         "project/tests/scenarios/scenario_arena_squad.gd": 224,
         "project/tests/scenarios/scenario_vehicle_drive.gd": 213,
+        "project/tests/unit/test_arena_squad.gd": 201,
         "project/tests/unit/test_cast_card_pose.gd": 225,
         "project/tests/unit/test_cast_war_machine.gd": 209,
         "project/tests/unit/test_crowd_react.gd": 234,
-        "project/tests/unit/test_foe_walker.gd": 212,
+        "project/tests/unit/test_foe_shield.gd": 204,
+        "project/tests/unit/test_foe_walker.gd": 222,
         "project/tests/unit/test_gauntlet_waves.gd": 209,
         "project/tests/unit/test_ghost_deploy_attacks.gd": 204,
         "project/tests/unit/test_gun_fx.gd": 213,
+        "project/tests/unit/test_ohm_short_circuit.gd": 207,
+        "project/tests/unit/test_overkill_carry.gd": 208,
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 92
+      "total": 96
     },
     "lane_named_dev_dirs": {
       "accepted": [
