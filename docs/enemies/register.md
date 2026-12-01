@@ -44,6 +44,7 @@ Kinds: 12. Waivers: 82. Open issues: 0.
 | spawner | table | kinds |
 |---|---|---|
 | gauntlet | gauntlet | contractor, patrol_cop, riot_cop, robot_gunner, robot_thug, rocket_trooper, sentry_turret, shield_robot, swat, war_machine |
+| survival | gauntlet | contractor, patrol_cop, riot_cop, robot_gunner, robot_thug, rocket_trooper, sentry_turret, shield_robot, swat, war_machine |
 | dev_pit | enemy_waves | patrol_cop, riot_cop, robot_gunner, robot_thug, swat |
 | arena_pit | arena | contractor |
 | arena_pit_full | arena | contractor, patrol_cop, riot_cop, robot_gunner, robot_thug, swat |

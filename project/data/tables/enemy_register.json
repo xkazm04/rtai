@@ -724,6 +724,12 @@
       "table": "gauntlet"
     },
     {
+      "doc": "survival (n35): the open yard spawns the GauntletComposer roster on a ring, same rule and table as the street",
+      "id": "survival",
+      "rule": "roster",
+      "table": "gauntlet"
+    },
+    {
       "doc": "the dev pit waves (curves gentle/standard/steep)",
       "id": "dev_pit",
       "path": "curves.*[].groups[].arch",
