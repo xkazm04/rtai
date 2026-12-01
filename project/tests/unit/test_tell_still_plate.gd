@@ -22,21 +22,23 @@ func test_register_reads_rendered_cells_and_counts_only_the_changed_ink() -> voi
 	var raw: Dictionary = JSON.parse_string(
 		FileAccess.get_file_as_string(folder.path_join("tells.json"))
 	)
+	var pitch: float = raw.pitch
+	var cells: Dictionary = raw.kinds.patrol_pistol.cells
+	var diff: Dictionary = raw.kinds.patrol_pistol.diff
 	assert_eq(str(raw.schema), "gtai.foe-tells/1")
-	assert_eq(float(raw.pitch), 55.0)
-	var row: Dictionary = raw.kinds.patrol_pistol
-	assert_eq(Dictionary(row.cells), {"idle": "ready", "mid": "aim", "strike": "fire"})
-	assert_eq(float(row.diff.idle_32_mid.changed_px), 300.0)
-	assert_eq(float(row.diff.idle_32_strike.changed_px), 150.0)
-	assert_eq(float(row.diff.idle_64_mid.changed_px), 300.0)
-	assert_eq(float(row.diff.idle_64_strike.changed_px), 150.0)
+	assert_eq(pitch, 55.0)
+	assert_eq(cells, {"idle": "ready", "mid": "aim", "strike": "fire"})
+	for key: String in ["idle_32_mid", "idle_32_strike", "idle_64_mid", "idle_64_strike"]:
+		var pixels: float = diff[key].changed_px
+		assert_eq(pixels, 300.0 if key.ends_with("mid") else 150.0)
 
 
 func test_missing_exposure_is_identified_as_missing_ink() -> void:
 	var plate: TellStillPlate = TellStillPlate.new()
 	var empty: Dictionary = plate._diffs({})
 	for key: String in ["idle_32_mid", "idle_32_strike", "idle_64_mid", "idle_64_strike"]:
-		assert_eq(int(empty[key].changed_px), 0)
+		var pixels: int = empty[key].changed_px
+		assert_eq(pixels, 0)
 		assert_eq(str(empty[key].note), "missing shot")
 
 

@@ -68,7 +68,13 @@ static func _burst_left(h: Fighter, arena: CombatArena, e: EnemyAgent, waiting: 
 		ticks += reload + 1  # arming the burst takes its own tick
 	elif h.burst_left != _burst_size(h, arena, e):
 		return 0  # an inter-round gap within the same volley
-	return ticks if ticks <= e.arch.telegraph_ticks else 0
+	if ticks > e.arch.telegraph_ticks:
+		return 0
+	# The trigger confirms sight again after steering. Street collision can subsequently
+	# clamp the drawn fighter back to the kerb, where it appears to have a clear line.
+	if arena.guard_map != null and not arena.guard_map.clear_line(e.pos, arena.rivet.pos):
+		return 0
+	return ticks
 
 
 static func _burst_size(h: Fighter, arena: CombatArena, e: EnemyAgent) -> int:

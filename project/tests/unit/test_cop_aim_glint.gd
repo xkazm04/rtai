@@ -51,15 +51,17 @@ func test_every_facing_reaches_the_visible_barrel_on_the_shipped_drawings() -> v
 		["p55", swat, [125, 26, 131, 32, 140, 32, 128, 32, 110, 10]],
 		["p70", swat, [119, 39, 128, 40, 138, 37, 126, 35, 99, 17]]
 	]:
-		card.texture = StreetStrips.get_tex(
-			StreetWalkerCards.DIR + String(kit[0]) + "/" + String(kit[1])
-		)
+		var pitch: String = kit[0]
+		var file: String = kit[1]
+		card.texture = StreetStrips.get_tex(StreetWalkerCards.DIR + pitch + "/" + file)
 		var rect: Rect2 = card.get_rect()
 		for facing: int in 5:
 			card.frame_coords = Vector2i(facing, 4)
 			CopAimGlint.place(card, true)
 			var glint: CopAimGlint = card.get_node(CopAimGlint.MOUNT)
-			var muzzle: Vector2 = Vector2(float(kit[2][2 * facing]), float(kit[2][2 * facing + 1]))
+			var x: int = kit[2][2 * facing]
+			var y: int = kit[2][2 * facing + 1]
+			var muzzle: Vector2 = Vector2(x, y)
 			assert_eq(glint.visible, muzzle != Vector2.ZERO)
 			if glint.visible:
 				var tip: Vector2 = rect.position + rect.size * muzzle / 150.0

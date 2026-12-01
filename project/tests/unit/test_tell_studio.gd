@@ -35,19 +35,34 @@ func test_exposures_frame_a_real_first_round_at_the_table_deadline() -> void:
 		var row: Dictionary = studio._plate.rows[String(id)]
 		var photos: Dictionary = studio._plate.shots[String(id)]
 		var span: int = arena.squad_ai.pit.roster.archetype(id).telegraph_ticks
-		assert_eq(str(row.archetype), String(id))
-		assert_eq(float(row.dist_m), distance)
-		assert_eq(int(row.tell_ticks), span)
-		assert_almost_eq(float(row.tell_s), span / 60.0, 0.00001)
-		assert_false(bool(row.forced_state))
-		assert_eq(int(row.ticks.strike) - int(row.ticks.onset), span)
-		assert_eq(Vector2(photos["mid"]["pos"]), Studio.MARK)
-		assert_eq(
-			int(photos["strike"]["tick"]) - int(photos["mid"]["tick"]),
-			int(row.ticks.strike) - int(row.ticks.mid)
-		)
-		if id != &"appliance_warden":
-			assert_eq(int(photos["strike"]["tick"]) - int(photos["idle"]["tick"]), span + 1)
-			assert_eq(int(row.ticks.strike) - int(row.ticks.mid), ceili(span * 0.5))
-		if id == &"sergeant_mulroney":
-			assert_eq(int(photos["strike"]["pump"]), 1)
+		_check_exposures(row, photos, id, distance, span)
+
+
+func _check_exposures(
+	row: Dictionary, photos: Dictionary, id: StringName, distance: float, span: int
+) -> void:
+	var measured_distance: float = row.dist_m
+	var measured_span: int = row.tell_ticks
+	var seconds: float = row.tell_s
+	var forced: bool = row.forced_state
+	var strike: int = row.ticks.strike
+	var onset: int = row.ticks.onset
+	var mid: int = row.ticks.mid
+	var idle_photo: int = photos.idle.tick
+	var mid_photo: int = photos.mid.tick
+	var strike_photo: int = photos.strike.tick
+	var position: Vector2 = photos.mid.pos
+	assert_eq(str(row.archetype), String(id))
+	assert_eq(measured_distance, distance)
+	assert_eq(measured_span, span)
+	assert_almost_eq(seconds, span / 60.0, 0.00001)
+	assert_false(forced)
+	assert_eq(strike - onset, span)
+	assert_eq(position, Studio.MARK)
+	assert_eq(strike_photo - mid_photo, strike - mid)
+	if id != &"appliance_warden":
+		assert_eq(strike_photo - idle_photo, span + 1)
+		assert_eq(strike - mid, ceili(span * 0.5))
+	if id == &"sergeant_mulroney":
+		var pump: int = photos.strike.pump
+		assert_eq(pump, 1)

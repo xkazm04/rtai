@@ -141,6 +141,19 @@ func test_a_street_trigger_stops_warning_while_the_arena_cannot_step_it() -> voi
 	assert_eq(RangedTell.left(_h, _arena), 0)
 
 
+func test_a_wall_on_the_post_steer_firing_line_cancels_the_glint() -> void:
+	_arena.guard_map = GuardRouteMap.new(
+		Rect2(-20, -20, 40, 40), [Rect2(3.0, -0.5, 1.0, 1.0)], null, 0.45
+	)
+	_h.cooldown = 13
+	_h.pos = Vector2(0, 4)
+	_mind.agent.pos = Vector2.ZERO
+	assert_true(_arena.guard_map.clear_line(_h.pos, _arena.rivet.pos))
+	assert_eq(RangedTell.left(_h, _arena), 0, "the trigger used the steered position")
+	_mind.agent.pos = _h.pos
+	assert_eq(RangedTell.left(_h, _arena), 15)
+
+
 func test_second_burst_keeps_the_glint_through_the_first_rounds_retained_gap() -> void:
 	var rng: RandomNumberGenerator = RngRegistry.new(11).stream(&"combat")
 	_h.cooldown = 0
