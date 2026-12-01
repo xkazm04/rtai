@@ -378,7 +378,8 @@
         "2026-12-01: --hud-fx for n36 hudfx (settings rows, damaged signal, hurt kick, overlay mounts) (dev_loc 53613 -> 53623)",
         "2026-12-01: n36 merge: hudfx (dev_loc 55064 -> 55069)",
         "2026-12-01: n36 merge: pieces (dev_loc 55069 -> 55073)",
-        "2026-12-01: n36 director: range mounts CombatOverlays; gauntlet and survival re-apply saved settings (dev_loc 55073 -> 55077)"
+        "2026-12-01: n36 director: range mounts CombatOverlays; gauntlet and survival re-apply saved settings (dev_loc 55073 -> 55077)",
+        "2026-12-01: w07 VC-12: city arena audit dev tool (dev/sim/city_audit*, +601 lines) (dev_loc 55077 -> 55678)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -431,14 +432,14 @@
         "project/dev/selftest": 1454,
         "project/dev/servo": 434,
         "project/dev/showcase": 7156,
-        "project/dev/sim": 1091,
+        "project/dev/sim": 1692,
         "project/dev/survival": 301,
         "project/dev/test_menu": 374,
         "project/dev/test_player": 238,
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 55077
+      "total": 55678
     },
     "direct_cmdline_reads": {
       "accepted": [
