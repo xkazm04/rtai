@@ -1175,6 +1175,18 @@
         "on"
       ]
     },
+    "ray_ink": {
+      "area": "05",
+      "before": "off",
+      "before_commit": "3b0b6dca7",
+      "default": "on",
+      "flag": "--ray-ink",
+      "kind": "arm",
+      "note": "read straight from the OS args; no row before its retirement",
+      "retired": "2026-12-01",
+      "sim": false,
+      "status": "retired"
+    },
     "react_snap": {
       "added": "2026-12-01",
       "area": "03",
