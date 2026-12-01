@@ -54,7 +54,7 @@ states. It never creates a waiver, so a new fail stays a fail.
 ## Stages, in order
 
 Each stage below gives the exact command and what counts as a pass. Thresholds live in
-`tools/enemy/stages.mjs` (`READ_MIN` 2, `JUDGE_BAR` 2 of 3, `TELL_MIN_PX` 300, `TTK_SPREAD` 2.5).
+`tools/enemy/stages.mjs` (`READ_MIN` 2, `JUDGE_SHARE` two thirds of the judges, at least `JUDGE_MIN` 3 judges, `TELL_MIN_PX` 300, `TTK_SPREAD` 2.5).
 
 ### 1. `data`: data row (table)
 

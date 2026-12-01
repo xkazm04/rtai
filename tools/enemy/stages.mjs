@@ -7,7 +7,10 @@ import { ART, ENEMIES, KILLS, STAGE_AUDIO } from './sources.mjs';
 /** A score of this much or more reads (react matrix 0-3: 2 = reads at play speed). */
 export const READ_MIN = 2;
 /** Judges out of three who must name a kind (silhouette flat sheet, dot paths). */
-export const JUDGE_BAR = 2;
+/** A judged stage passes when at least two thirds of its blind judges name the kind (n35 judges: any count of judges). */
+export const JUDGE_SHARE = [2, 3];
+/** Fewer blind judges than this cannot pass a judged stage (one judge's answer is noise). */
+export const JUDGE_MIN = 3;
 /** Pixels at 32 px/m that must change between the idle still and the mid-tell still. */
 export const TELL_MIN_PX = 300;
 /** Robots: the best damage type's TTK must be at most the worst type's divided by this (lane types T4). */
@@ -151,7 +154,9 @@ const judged = (label) => (kind, _reg, _inp, ev) => {
   const named = judgesNaming(kind, pack);
   if (named === null) return fail(`not in the ${label} pack`, pack.dir);
   const line = `${named} of ${pack.judges.length} judges named it`;
-  return named >= JUDGE_BAR ? pass(line, pack.dir) : fail(line, pack.dir);
+  const enough = pack.judges.length >= JUDGE_MIN;
+  const share = JUDGE_SHARE[1] * named >= JUDGE_SHARE[0] * pack.judges.length;
+  return enough && share ? pass(line, pack.dir) : fail(line, pack.dir);
 };
 
 function tells(kind, _reg, _inp, ev) {

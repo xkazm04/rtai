@@ -98,6 +98,18 @@ test('judges: silhouette answers are {img: kind}, dot answers [{clip, kind}]; 2 
   assert.equal(run('dots', 'bot', inputs(), { dots }).detail, 'not in the dots pack');
 });
 
+test('judges: the bar is two thirds of however many judges, and needs at least three', () => {
+  const pack = (named, of) => ({
+    dir: 'p', key: [{ img: 'a', kind: 'cop' }],
+    judges: Array.from({ length: of }, (_, i) => ({ answers: { a: i < named ? 'cop' : 'bot' } })),
+  });
+  assert.equal(run('silhouette', 'cop', inputs(), { silhouette: pack(2, 6) }).state, 'fail', '2 of 6 is a third');
+  assert.equal(run('silhouette', 'cop', inputs(), { silhouette: pack(4, 6) }).state, 'pass');
+  assert.equal(run('silhouette', 'cop', inputs(), { silhouette: pack(19, 30) }).state, 'fail', '19 of 30 is under two thirds');
+  assert.equal(run('silhouette', 'cop', inputs(), { silhouette: pack(20, 30) }).state, 'pass');
+  assert.equal(run('silhouette', 'cop', inputs(), { silhouette: pack(2, 2) }).state, 'fail', 'two judges are too few');
+});
+
 test('tells: the mid still must draw another cell and change at least TELL_MIN_PX', () => {
   const shot = (px, mid) => ({ archetype: 'bot', cells: { idle: 'a', mid }, diff: { idle_32_mid: { changed_px: px } } });
   const tells = (kinds) => ({ tells: { kinds }, tellsPath: 't.json' });

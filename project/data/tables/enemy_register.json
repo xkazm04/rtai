@@ -65,8 +65,7 @@
       "id": "riot_cop",
       "stages": {
         "audio": {
-          "reason": "n35 baseline: baton: no attack sound of its own (StageAudio.shot_cue)",
-          "state": "waived"
+          "state": "pass"
         },
         "behaviour": {
           "state": "pass"
@@ -166,8 +165,7 @@
           "state": "waived"
         },
         "silhouette": {
-          "reason": "n35 baseline: 0 of 3 judges named it",
-          "state": "waived"
+          "state": "pass"
         },
         "tells": {
           "reason": "n35 baseline: not in tell_stills",
@@ -185,8 +183,7 @@
       "id": "robot_thug",
       "stages": {
         "audio": {
-          "reason": "n35 baseline: claw: no attack sound of its own (StageAudio.shot_cue)",
-          "state": "waived"
+          "state": "pass"
         },
         "behaviour": {
           "state": "pass"
@@ -312,7 +309,9 @@
           "state": "waived"
         },
         "dots": {
-          "state": "pass"
+          "note": "5 of 12 judges named it",
+          "reason": "n35 judges: the fairer dot test (12 judges, own shuffles) names it 5 of 12",
+          "state": "waived"
         },
         "facings": {
           "evidence": "docs/art/cast-audit.md:27",
@@ -358,8 +357,7 @@
       "id": "rocket_trooper",
       "stages": {
         "audio": {
-          "reason": "n35 baseline: rocket: no attack sound of its own (StageAudio.shot_cue)",
-          "state": "waived"
+          "state": "pass"
         },
         "behaviour": {
           "state": "pass"
@@ -372,8 +370,7 @@
           "state": "waived"
         },
         "dots": {
-          "reason": "n35 baseline: 0 of 3 judges named it",
-          "state": "waived"
+          "state": "pass"
         },
         "facings": {
           "evidence": "docs/art/cast-audit.md:66",
@@ -417,8 +414,7 @@
       "id": "sentry_turret",
       "stages": {
         "audio": {
-          "reason": "n35 baseline: turret_gun: no attack sound of its own (StageAudio.shot_cue)",
-          "state": "waived"
+          "state": "pass"
         },
         "behaviour": {
           "reason": "n35 baseline: no movement signature (enemies.json `signature`)",
@@ -474,8 +470,7 @@
       "id": "shield_robot",
       "stages": {
         "audio": {
-          "reason": "n35 baseline: shove: no attack sound of its own (StageAudio.shot_cue)",
-          "state": "waived"
+          "state": "pass"
         },
         "behaviour": {
           "state": "pass"
@@ -532,8 +527,7 @@
       "id": "war_machine",
       "stages": {
         "audio": {
-          "reason": "n35 baseline: war_cannon: no attack sound of its own (StageAudio.shot_cue)",
-          "state": "waived"
+          "state": "pass"
         },
         "behaviour": {
           "reason": "n35 baseline: no movement signature (enemies.json `signature`)",
@@ -593,8 +587,7 @@
       "id": "sergeant_mulroney",
       "stages": {
         "audio": {
-          "reason": "n35 baseline: shotgun: no attack sound of its own (StageAudio.shot_cue)",
-          "state": "waived"
+          "state": "pass"
         },
         "behaviour": {
           "reason": "n35 baseline: no movement signature (enemies.json `signature`)",
@@ -637,7 +630,9 @@
           "state": "waived"
         },
         "silhouette": {
-          "state": "pass"
+          "note": "8 of 30 judges named it",
+          "reason": "n35 judges: the true-outline flat test names it 8 of 30",
+          "state": "waived"
         },
         "tells": {
           "reason": "n35 baseline: not in tell_stills",
@@ -655,8 +650,7 @@
       "id": "appliance_warden",
       "stages": {
         "audio": {
-          "reason": "n35 baseline: shove: no attack sound of its own (StageAudio.shot_cue)",
-          "state": "waived"
+          "state": "pass"
         },
         "behaviour": {
           "reason": "n35 baseline: no movement signature (enemies.json `signature`)",
@@ -809,14 +803,14 @@
       "how": "`python tools/art/silhouette_pack.py` flat-black sheet at 32 px/m, three fresh judges (`answers_n*.json`), scored with `--score`: >= 2 of 3 name the kind.",
       "id": "silhouette",
       "judge": "evidence",
-      "source": "evidence/n34/looks/silhouette_new",
+      "source": "evidence/n35/judges/silhouette",
       "title": "Flat silhouette"
     },
     {
       "how": "`node tools/gauntlet/dot_clips.mjs` (8 s clips, 1 s trail, partners marked), three fresh judges: >= 2 of 3 name the kind on at least one of its two clips.",
       "id": "dots",
       "judge": "evidence",
-      "source": "evidence/n34/looks/dots_a",
+      "source": "evidence/n35/judges/dots/merged",
       "title": "Dot path"
     },
     {
