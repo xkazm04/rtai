@@ -273,7 +273,7 @@
       }
     },
     {
-      "default": false,
+      "default": true,
       "id": "ux_pause_menu",
       "scope": "device",
       "type": "bool"
