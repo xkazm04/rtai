@@ -149,8 +149,14 @@ func test_electric_signature_fades_its_real_chassis_and_releases_it() -> void:
 	var view: KillView = autofree(KillView.new())
 	var table: SignatureKillTable = SignatureKillTable.load_table()
 	var kills: SignatureKills = SignatureKills.new(table, RngRegistry.new(11).stream(&"kills"))
-	view.rig_lookup = host.rig_for
-	view.bind(kills)
+	var stage: ArenaStage = ArenaStage.new(ArenaPlan.new(), ArenaStations.new())
+	var hook: BrutalityHook = BrutalityHook.new()
+	stage.hooks.append(hook)
+	clock = RobotDeathDecay.for_stage(stage)
+	hook.view = view
+	clock.step(0)
+	assert_same(view.wreck_clock, clock)
+	view.bind(kills)  # a shutdown can arrive before a rig exists
 	var event: KillEvent = KillEvent.of_fighter(h, Vector2.LEFT, &"electro_baton")
 	event.shutdown = true
 	assert_true(kills.on_kill(event))
@@ -166,6 +172,7 @@ func test_electric_signature_fades_its_real_chassis_and_releases_it() -> void:
 	view._process(0.0)
 	assert_true(body.is_queued_for_deletion())
 	assert_false(view._holders.has(serial))
+	await get_tree().process_frame
 
 
 func test_all_type_wrecks_follow_the_same_fade_root() -> void:

@@ -17,9 +17,7 @@ var reduced_motion: bool = false
 ## Callable(victim_id: int) -> CutRig (null when the victim has no posed rig).
 var rig_lookup: Callable = Callable()
 var gib_layer: Node2D = Node2D.new()
-## The leftovers: one KillGround per kill (spray, smears, scorch, ash heap), each reprinted only
-## when its own kill changes (a full reprint of twelve kills was the kill-frame spike); the smears
-## grow blot by blot into their kill's print as the parts slide.
+## One KillGround per kill, reprinted only when its spray, smears, scorch or ash changes.
 var ground: Node2D = Node2D.new()
 ## The per-style overlays (char, X-ray, blade streak, dissolve, shard burst) and the cut dispatch.
 var styles: KillStyles = KillStyles.new()
@@ -36,6 +34,7 @@ var kill_us: PackedInt32Array = PackedInt32Array()
 ## CorpseDecay (set by CorpseFade): a kill's parts fade with its victim's body, its print with
 ## the victim's stain, and both are freed on release; null keeps them until their slots recycle.
 var decay: CorpseDecay = null
+var wreck_clock: RobotDeathDecay
 var _groups: Dictionary[int, Array] = {}
 var _ang0: PackedFloat32Array = PackedFloat32Array()
 ## Each slot's drag smear (px), grown while its part slides on the street.
@@ -48,7 +47,7 @@ var _grounds: Dictionary[int, KillGround] = {}
 ## Each kill's parts under one holder (its alpha is the body's fade), the kill's victim by serial.
 var _holders: Dictionary[int, Node2D] = {}
 var _victim: Dictionary[int, int] = {}
-var _shutdown: Dictionary[int, RobotDeathDecay] = {}
+var _shutdown: Dictionary[int, bool] = {}
 
 
 func bind(p_kills: SignatureKills) -> void:
@@ -70,9 +69,10 @@ func bind(p_kills: SignatureKills) -> void:
 func _process(_delta: float) -> void:
 	if kills == null:
 		return
-	for s: int in _shutdown.keys():
-		if not _shutdown[s].tint_shutdown(_holders[s], _victim[s], kills.tick):
-			release_body(_victim[s])
+	if wreck_clock != null:
+		for s: int in _shutdown.keys():
+			if not wreck_clock.tint_shutdown(_holders[s], _victim[s], kills.tick):
+				release_body(_victim[s])
 	frames += 1
 	spent_us += _frame_us
 	if _frame_us > worst_us:
@@ -147,6 +147,8 @@ func _on_killed(victim_id: int, serial: int, row: SignatureKill, at: Vector2, di
 	gib_layer.add_child(holder)
 	_holders[serial] = holder
 	_victim[serial] = victim_id
+	if row.style == &"shutdown":
+		_shutdown[serial] = true
 	for i: int in groups.size():
 		var gr: Node2D = groups[i]
 		if gr == null or not row.pieces.has(i):  # a group the row does not throw (burn: no cap)
@@ -226,10 +228,6 @@ func _parts(
 	victim_id: int, serial: int, row: SignatureKill, at: Vector2, dir: Vector2
 ) -> Array[Node2D]:
 	var rig: CutRig = rig_lookup.call(victim_id) if rig_lookup.is_valid() else null
-	if row.style == &"shutdown" and rig != null and rig.get_parent() is ArenaRobotRigs:
-		var clock: RobotDeathDecay = (rig.get_parent() as ArenaRobotRigs).deaths.clock
-		if clock != null and clock.local:
-			_shutdown[serial] = clock
 	return styles.parts(rig, serial, row, at, dir)
 
 
@@ -258,8 +256,9 @@ func release_stain(victim_id: int) -> void:
 
 ## 1, or the kill's victim body's sink (CorpseDecay: its scale while it decays) for `serial`.
 func body_sink(serial: int) -> float:
-	var ledger: CorpseDecay = _shutdown[serial].decay if _shutdown.has(serial) else decay
-	return ledger.sink_of(_victim_of(serial)) if ledger != null else 1.0
+	if wreck_clock != null and _shutdown.has(serial):
+		return wreck_clock.decay.sink_of(_victim_of(serial))
+	return decay.sink_of(_victim_of(serial)) if decay != null else 1.0
 
 
 func _victim_of(serial: int) -> int:

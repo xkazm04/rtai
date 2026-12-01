@@ -6,6 +6,7 @@ extends RefCounted
 var decay: CorpseDecay
 var local: bool = false
 var _last_tick: int = -1
+var _shutdowns: BrutalityHook
 
 
 static func enabled() -> bool:
@@ -22,6 +23,10 @@ static func for_stage(stage: ArenaStage) -> RobotDeathDecay:
 			return clock if (hook as CorpseDecayHook).on else null
 	clock.decay = CorpseDecay.shipped()
 	clock.local = true
+	for hook: ArenaHook in stage.hooks:
+		if hook is BrutalityHook:
+			clock._shutdowns = hook
+			break
 	return clock
 
 
@@ -32,6 +37,11 @@ func book(id: int, tick: int) -> void:
 
 
 func step(tick: int) -> void:
+	# The kill layer and the robot layer can attach in either order. The clock belongs
+	# to the view even for a shutdown that had no live rig to copy on its kill tick.
+	if _shutdowns != null and _shutdowns.view != null:
+		_shutdowns.view.wreck_clock = self
+		_shutdowns = null
 	if local and tick != _last_tick:
 		decay.bodies.step(tick)
 		_last_tick = tick
