@@ -1560,14 +1560,16 @@
       "added": "2026-12-01",
       "area": "05",
       "before": "off",
+      "before_commit": "469111a0d",
       "default": "on",
       "flag": "--strike-sync",
       "kind": "arm",
       "lane": "n7-melee",
       "note": "n7-melee: --strike-sync=off starts Rivet's view strike from 0 when it is seen (the before)",
       "retire": "7 days after default ON",
+      "retired": "2026-12-01",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "strip_prefetch": {
       "added": "2026-12-01",
