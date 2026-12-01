@@ -35,7 +35,7 @@ export function stackArgs(o, before, after, mp4) {
   const crop = `crop=${w}:${h}:(iw-${w})/2:(ih-${h})/2`;
   return ['-hide_banner', '-loglevel', 'error', '-y', '-ss', (o.from / 60).toFixed(3), '-i', before,
     '-ss', (o.from / 60).toFixed(3), '-i', after, '-filter_complex',
-    `[0:v]${crop}[a];[1:v]${crop}[b];[a][b]hstack=inputs=2[v]`, '-map', '[v]', '-r', '60',
+    `[0:v]${crop}[a];[1:v]${crop}[b];[a][b]hstack=inputs=2:shortest=1[v]`, '-map', '[v]', '-r', '60',
     '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', mp4];
 }
 
