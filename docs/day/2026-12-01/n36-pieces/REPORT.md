@@ -22,3 +22,32 @@ On the merged react revision f33c393ed, six of 48 weapon/kind cells draw another
 The contractor throws a patrol cap and navy sleeves. The trooper throws the SWAT night-vision helmet, and Mulroney loses his sergeant's sleeves. The same three men borrow the donor's upright char and collapse. Mulroney's underlying cop look can vary by actor ID. Patrol is the donor in this matrix.
 
 The nuke prints each human's equipped silhouette on the pavement. The Molotov plays the cops' dedicated torch rows and the bound cast's own pitch-specific falls. Mechanical blast cuts the visible chassis. Mechanical fire chars that chassis under the flame. The SWAT rocket already throws the n35 helmet. The old SWAT dome and riot shield appear later in the dedicated flamethrower collapse sheets.
+
+## Changes and matrix scores
+
+Commit f9b0d4ca3 gives each registered cast sheet its archetype. The blast resolver now looks up that archetype when a card is bound to the rig. The contractor, trooper and sergeant each have a 576 × 96 atlas with six pieces cut along seams in their shipped p70 art. The trooper's torso carries the twin striped rockets from his rear view. Mulroney keeps the peaked cap from his walk and the rank stripes from his fall. Fire darkens their equipped cards and plays their own p55 or p70 falls, as it does for the warden.
+
+The riot cop keeps the pale-blue slab through all three collapse drawings. SWAT keeps the flipped-up tubes on the hunched helmet and on the loose helmet beside the ash. The exposed skull in the middle frame remains visible. Both edits use the n35 char card and the existing collapse poses. Five derived assets are recorded in [provenance](../../../../steam/ai-provenance/2026-12.jsonl). Zero image generations.
+
+The default is on after reviewing the opt-in stills. Use `--own-pieces=off` for the pooled uniforms and older collapse art. All 48 upper strips matched the control pixel for pixel. Forty lower strips also matched. Only the eight rows below changed. Across the four weapons, all recorded measurements matched except capture duration and crop dimensions, including contact tick, remaining HP, death tick, movement and settle time. All 48 archived rocket and flamethrower strips (hit and death) matched the explicit off render. All 48 opt-in strips matched the shipping default.
+
+| Victim | Weapon | Death score, react → pieces | What reads at 64 px/m |
+|---|---|---|---|
+| Contractor | Rocket | 2 → 3 | Broad lamp hat, reflective vest and dark boots separate in flight. |
+| Rocket trooper | Rocket | 3 → 3 | The striped rocket pack clears the flash above the goggled head. |
+| Sergeant Mulroney | Rocket | 3 → 3 | The peaked cap and chevron sleeves travel on separate arcs. |
+| Contractor | Flamethrower | 2 → 3 | The hat remains visible from the first ember into the sideways fall. |
+| Rocket trooper | Flamethrower | 2 → 3 | The launcher silhouette folds with the navy figure under the embers. |
+| Sergeant Mulroney | Flamethrower | 2 → 3 | His cap and shotgun stay with his standing silhouette until he pitches over. |
+| Riot cop | Flamethrower | 2 → 2 | The blue shield survives the collapse. The weapon tell reads the same. |
+| SWAT | Flamethrower | 2 → 2 | The tubes survive on the hunched helmet. Their outline is small under soot. |
+
+The score file contains the eight changes in the react register's flat weapon/kind format. The numerical scale rates the weapon tell, so correcting the donor can leave a death at the same score. [Scores](../../../../evidence/n36/pieces/scores.json) · [Native contractor comparison](C:/Users/kazda/kiro/gtai-masters/n36/pieces/matrix64/rocket_launcher_contractor_pair.png) · [Eight native pairs, 96 original lethal strips and 48-cell audit](C:/Users/kazda/kiro/gtai-masters/n36/pieces/matrix64)
+
+## Survival yard at 32 px/m
+
+Both seed-9 takes use wheel input and combo view for 960 frames at 1920 × 1080 and 60 fps. The scripted inputs grant the rocket launcher and flamethrower and spawn four low-health targets. Rivet has 225 HP so the second half runs under return fire. A first take with standard player health ended at frame 529. The shipped takes have identical death logs, including victim, weapon, position and tick.
+
+The contractor dies to the first rocket at frame 81. After the smoke clears, his white broad-brimmed hat is easy to follow across the paving while the vest is smaller and darker. The second rocket misses the trooper. Mulroney burns at frame 509, the trooper catches ground fire at 539, and the second contractor burns at 731. At frame 811 the contractor lies beside the nozzle in his work clothes. The patrol cap and kneeling cop in the same spot in the control are gone. The late trooper burn is harder to see behind the flames. His 64 px/m matrix strip shows the complete fall.
+
+[16-second native before/after crop](C:/Users/kazda/kiro/gtai-masters/n36/pieces/survival_pair_32.mp4) · [Matched frames](C:/Users/kazda/kiro/gtai-masters/n36/pieces/survival_frames_32.png) · [Full takes and still index](C:/Users/kazda/kiro/gtai-masters/n36/pieces/frames.json)
