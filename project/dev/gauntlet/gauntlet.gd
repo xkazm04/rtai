@@ -40,6 +40,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--type-hint",  # n35 types2 Y3: =off no effectiveness pips on the wheel / weapon slot
 	"--war-fatality",  # n36 routes R2: =off a blade kill on the war machine plays its type death
 	"--hit-answer",
+	"--light-floor",  # n36 soften: =off light rounds take plate x resist on robots (n35 before)
 ]
 ## Ticks the world keeps running after a wave's last kill before the pick cards open: -1 = as long
 ## as that death needs (LastKillHold), 0 = the old behaviour (cards on the clear tick, world frozen
@@ -55,6 +56,7 @@ const ON_OFF: PackedStringArray = [
 	"--prologue-splits",
 	"--war-fatality",
 	"--hit-answer",
+	"--light-floor",
 ]
 const RUN_TICKS: int = 216000
 const BOT_PATH: String = "res://features/gauntlet/bot/gauntlet_bot.gd"

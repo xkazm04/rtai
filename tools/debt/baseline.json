@@ -360,7 +360,10 @@
         "2026-12-01: --war-fatality for n36 routes (flag lists, gauntlet ON_OFF one per line, dev/routes_n36 war take scene) (dev_loc 53613 -> 53688)",
         "2026-12-01: --war-fatality for n36 routes (war take scene staging) (dev_loc 53688 -> 53691)",
         "2026-12-01: --hit-answer for n36 react (dev_loc 53613 -> 53622)",
-        "2026-12-01: n36 merge: react (dev_loc 53691 -> 53707)"
+        "2026-12-01: n36 merge: react (dev_loc 53691 -> 53707)",
+        "2026-12-01: --light-floor for n36 soften (dev_loc 53613 -> 53629)",
+        "2026-12-01: light_gun_take for n36 soften S4 (dev_loc 53629 -> 53690)",
+        "2026-12-01: n36 merge: soften (dev_loc 53763 -> 53767)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -373,14 +376,14 @@
         "project/dev/cast": 4385,
         "project/dev/controls": 978,
         "project/dev/deaths_n35": 170,
-        "project/dev/enemy_ai": 2560,
+        "project/dev/enemy_ai": 2568,
         "project/dev/fight_n33": 2709,
         "project/dev/foes_n31": 1280,
         "project/dev/foes_n32": 217,
         "project/dev/foes_n33": 1380,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2742,
+        "project/dev/gauntlet": 2744,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -413,12 +416,12 @@
         "project/dev/servo": 434,
         "project/dev/showcase": 7156,
         "project/dev/sim": 1091,
-        "project/dev/survival": 233,
+        "project/dev/survival": 295,
         "project/dev/test_player": 238,
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 53695
+      "total": 53767
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -646,16 +649,18 @@
         "2026-12-01: --spark-body and --type-hint for n35 types2 (files_near_cap 15 -> 15)",
         "2026-12-01: --war-fatality for n36 routes (flag lists, gauntlet ON_OFF one per line, dev/routes_n36 war take scene) (files_near_cap 15 -> 16)",
         "2026-12-01: --hit-answer for n36 react (files_near_cap 15 -> 16)",
-        "2026-12-01: n36 merge: react (files_near_cap 16 -> 17)"
+        "2026-12-01: n36 merge: react (files_near_cap 16 -> 17)",
+        "2026-12-01: --light-floor for n36 soften (files_near_cap 15 -> 16)",
+        "2026-12-01: n36 merge: soften (files_near_cap 17 -> 17)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
         "project/boot/collect_call/view/fx_view.gd": 277,
-        "project/boot/launch_args.gd": 270,
+        "project/boot/launch_args.gd": 271,
         "project/boot/quest1_game.gd": 273,
         "project/dev/arena/arena_game.gd": 299,
         "project/dev/foes_n33/tell_stills.gd": 298,
-        "project/dev/gauntlet/gauntlet.gd": 275,
+        "project/dev/gauntlet/gauntlet.gd": 277,
         "project/dev/showcase/city_fight.gd": 300,
         "project/features/arena/arena_rigs.gd": 294,
         "project/features/bosses/boss_hook.gd": 281,
@@ -828,7 +833,9 @@
         "2026-12-01: --war-fatality for n36 routes (flag lists, gauntlet ON_OFF one per line, dev/routes_n36 war take scene) (files_past_soft_cap 99 -> 99)",
         "2026-12-01: --hit-answer for n36 react (files_past_soft_cap 99 -> 99)",
         "2026-12-01: n36 merge: react (files_past_soft_cap 99 -> 99)",
-        "2026-12-01: n36 merge: shapes (files_past_soft_cap 99 -> 100)"
+        "2026-12-01: n36 merge: shapes (files_past_soft_cap 99 -> 100)",
+        "2026-12-01: --light-floor for n36 soften (files_past_soft_cap 99 -> 99)",
+        "2026-12-01: n36 merge: soften (files_past_soft_cap 100 -> 100)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -838,7 +845,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 277,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 270,
+        "project/boot/launch_args.gd": 271,
         "project/boot/prologue/prologue_command_view.gd": 253,
         "project/boot/prologue/prologue_game.gd": 202,
         "project/boot/quest1_game.gd": 273,
@@ -853,7 +860,7 @@
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_stills.gd": 298,
-        "project/dev/gauntlet/gauntlet.gd": 275,
+        "project/dev/gauntlet/gauntlet.gd": 277,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -864,7 +871,7 @@
         "project/dev/showcase/combat_reel.gd": 258,
         "project/dev/showcase/d5_hero_run.gd": 265,
         "project/dev/showcase/reel_director.gd": 209,
-        "project/dev/survival/survival.gd": 212,
+        "project/dev/survival/survival.gd": 213,
         "project/dev/weapon_art/weapon_lineup_run.gd": 210,
         "project/features/arena/arena_rigs.gd": 294,
         "project/features/arena/prop_occlusion.gd": 206,

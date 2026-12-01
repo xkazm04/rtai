@@ -182,6 +182,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--riot-tell",  # n35 coverage V1: =off hands the riot cop's swing to the cut parts (before)
 	"--war-fatality",  # n36 routes R2: =off a blade kill on the war machine plays its type death
 	"--hit-answer",
+	"--light-floor",  # n36 soften: =off light rounds take plate x resist on robots (n35 before)
 ]
 var _values: Dictionary[String, String] = {}
 var _unknown: Array[String] = []
