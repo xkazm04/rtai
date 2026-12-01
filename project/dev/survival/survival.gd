@@ -19,6 +19,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--gore",
 	"--kill-feed",
 	"--damage-types",  # n35 types2 Y4: =off the untyped before, for the paired waves batch
+	"--bot-switch",  # n35 types2 Y4: =on the bot holds its target's counter weapon (BotTypePick)
 ]
 const RUN_TICKS: int = 216000
 const StreetEntry = preload("res://dev/gauntlet/gauntlet.gd")

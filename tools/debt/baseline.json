@@ -341,7 +341,8 @@
         "2026-12-01: merge int-n35: both lanes' flags in launch_args + gauntlet KNOWN_FLAGS (dev_loc 53316 -> 53318)",
         "2026-12-01: gauntlet_take nil-session guard for n35 types2 (dev_loc 53318 -> 53318)",
         "2026-12-01: --damage-types on survival for n35 types2 (dev_loc 53318 -> 53319)",
-        "2026-12-01: --spark-body and --type-hint for n35 types2 (dev_loc 53319 -> 53321)"
+        "2026-12-01: --spark-body and --type-hint for n35 types2 (dev_loc 53319 -> 53321)",
+        "2026-12-01: --bot-switch on survival for n35 types2 (dev_loc 53321 -> 53322)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -392,12 +393,12 @@
         "project/dev/servo": 434,
         "project/dev/showcase": 7156,
         "project/dev/sim": 1091,
-        "project/dev/survival": 229,
+        "project/dev/survival": 230,
         "project/dev/test_player": 238,
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 53321
+      "total": 53322
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -781,7 +782,8 @@
         "2026-11-30: n35 types: armour tests pinned with --damage-types=off (before_all/after_all) (files_past_soft_cap 84 -> 88)",
         "2026-12-01: merge int-n35: both lanes' flags in launch_args + gauntlet KNOWN_FLAGS (files_past_soft_cap 95 -> 95)",
         "2026-12-01: --damage-types on survival for n35 types2 (files_past_soft_cap 96 -> 96)",
-        "2026-12-01: --spark-body and --type-hint for n35 types2 (files_past_soft_cap 96 -> 96)"
+        "2026-12-01: --spark-body and --type-hint for n35 types2 (files_past_soft_cap 96 -> 96)",
+        "2026-12-01: --bot-switch on survival for n35 types2 (files_past_soft_cap 96 -> 96)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -817,7 +819,7 @@
         "project/dev/showcase/combat_reel.gd": 258,
         "project/dev/showcase/d5_hero_run.gd": 265,
         "project/dev/showcase/reel_director.gd": 209,
-        "project/dev/survival/survival.gd": 208,
+        "project/dev/survival/survival.gd": 209,
         "project/dev/weapon_art/weapon_lineup_run.gd": 210,
         "project/features/arena/arena_rigs.gd": 292,
         "project/features/arena/prop_occlusion.gd": 206,
