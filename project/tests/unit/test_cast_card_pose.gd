@@ -31,12 +31,12 @@ func after_each() -> void:
 	ViewMode._shared = _mode
 
 
-func _step() -> void:
+func _step(ticks: int = 1) -> void:
 	_host._put(0, _trooper, BodyPlan.Kind.COP)
 	_host.rigs.feed.looks[0] = RigVariant.SWAT
 	_view.feed(_trooper, 0)
 	_host.react.apply(_host.rigs)
-	_host.rigs.step_ticks(1)
+	_host.rigs.step_ticks(ticks)
 	_view._process(0.0)
 
 
@@ -190,3 +190,7 @@ func test_contractor_draws_and_plants_a_new_travel_run_on_either_host() -> void:
 			if tick == 0:
 				planted = at
 			assert_lt(at.distance_to(planted), 0.02)
+			var placed: Transform2D = card.global_transform
+			_step(0)
+			assert_eq(card.frame_coords.y, row)
+			assert_eq(card.global_transform, placed)

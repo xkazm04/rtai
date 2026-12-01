@@ -72,9 +72,7 @@ func draw_pose(pose: CastCardPose, h: Fighter, moving: bool, tick: int) -> void:
 	flip_h = face.y == 1
 	if path.get_file() == StreetMulroneyHit.HIT and h.alive():
 		StreetMulroneyHit.anchor(self)
-	if moving and _contact != null:
-		pose.prime_run(_contact, path)
-	_place(h.pos * SimConst.PX_PER_M, face, moving)
+	_place(h.pos * SimConst.PX_PER_M, face, moving, pose)
 	_jolt_age = _watch_blow(h, tick) if jolt else -1
 	_jolt_blow = blow
 	_jolt_at = h.pos * SimConst.PX_PER_M
@@ -110,9 +108,14 @@ func settle_jolt() -> void:
 	_jolt_age = -1
 
 
-func _place(at: Vector2, face: Vector2i, moving: bool) -> void:
-	if _contact != null and moving:
-		transform = _contact.place(at, face, _base_scale, SimConst.PX_PER_M)
+func _place(at: Vector2, face: Vector2i, moving: bool, pose: CastCardPose) -> void:
+	var running: bool = texture.resource_path == pose.sheets.run
+	if _contact != null and (moving or running):
+		pose.prime_run(_contact, texture.resource_path)
+		if running and at == _contact.last and face == _contact.face:
+			transform = _contact.placed
+		else:
+			transform = _contact.place(at, face, _base_scale, SimConst.PX_PER_M)
 		frame_coords.y = posmod(_contact.cell, vframes)
 	else:
 		if _contact != null:

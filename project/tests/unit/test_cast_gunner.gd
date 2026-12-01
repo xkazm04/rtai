@@ -75,6 +75,10 @@ func test_run_plants_the_first_two_contacts_from_touchdown() -> void:
 		card.draw_pose(pose, h, true, tick)
 		assert_eq(card.texture.resource_path, pose.sheets.run)
 		var row: int = card.frame_coords.y
+		var placed: Transform2D = card.transform
+		card.draw_pose(pose, h, false, tick)
+		assert_eq(card.frame_coords.y, row, "a repeated render holds the drawing")
+		assert_eq(card.transform, placed, "a repeated render holds the contact")
 		if row % 4 == 3:
 			continue
 		var mark: Vector4 = CastGunnerAnchors.RUN70[card.frame_coords.x * 8 + row]
@@ -87,3 +91,22 @@ func test_run_plants_the_first_two_contacts_from_touchdown() -> void:
 	pose.run_velocity = Vector2.ZERO
 	card.draw_pose(pose, h, false, 65)
 	assert_eq(card.texture.resource_path, pose.sheets.walk)
+
+
+func test_only_a_fresh_run_seeds_the_contact_heading_and_landing() -> void:
+	var pose: CastCardPose = CastCardPose.new()
+	pose.sheets = CastCards.shipped().lookup(&"robot_gunner", "p70")
+	pose.run_velocity = Vector2.RIGHT * 2.2
+	var contact: StreetCopWalk.Contact = StreetCopWalk.Contact.new()
+	contact.configure(pose.sheets.walk)
+	pose.prime_run(contact, pose.sheets.walk)
+	assert_eq(contact.travel, Vector2.ZERO)
+	contact.configure(pose.sheets.run)
+	pose.prime_run(contact, pose.sheets.run)
+	var landing: Vector2 = Vector2.RIGHT * CastGunnerAnchors.RUN_STEP_M * SimConst.PX_PER_M * 2
+	assert_eq(contact.registered.eased_landing, landing)
+	contact.last = Vector2.ONE
+	pose.run_velocity = Vector2.LEFT * 2.2
+	pose.prime_run(contact, pose.sheets.run)
+	assert_eq(contact.travel, Vector2.RIGHT)
+	assert_eq(contact.registered.eased_landing, landing)
