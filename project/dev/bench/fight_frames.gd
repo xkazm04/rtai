@@ -54,6 +54,8 @@ static func attach(parent: Node, args: ArenaArgs, on: World) -> void:
 
 
 func _ready() -> void:
+	if world != null:
+		StreetStrips.tick_source = func() -> int: return world.context().clock.tick()
 	process_priority = 4096  # after every other node: the frame's work is in
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	_first.process_priority = -4096  # before every other node: the frame's script work starts
@@ -120,6 +122,10 @@ func _engine_ms_at_first() -> float:
 	return Time.get_ticks_msec() - total
 
 
+func _exit_tree() -> void:
+	StreetStrips.tick_source = Callable()
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
 		write()
@@ -134,6 +140,7 @@ func write() -> void:
 		"summary": summary(),
 		"hitches": _hitches(),
 		"engine_ms_at_first": _engine_ms_at_first(),
+		"strips": StreetStrips.stats(),  # PF-06a: cold and late strip decodes on the frame
 		"tex_mb_end": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
 		"video_mb_end": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 		"wall_ms": Array(_wall),

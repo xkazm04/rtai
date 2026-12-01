@@ -378,14 +378,15 @@
         "2026-12-01: --hud-fx for n36 hudfx (settings rows, damaged signal, hurt kick, overlay mounts) (dev_loc 53613 -> 53623)",
         "2026-12-01: n36 merge: hudfx (dev_loc 55064 -> 55069)",
         "2026-12-01: n36 merge: pieces (dev_loc 55069 -> 55073)",
-        "2026-12-01: n36 director: range mounts CombatOverlays; gauntlet and survival re-apply saved settings (dev_loc 55073 -> 55077)"
+        "2026-12-01: n36 director: range mounts CombatOverlays; gauntlet and survival re-apply saved settings (dev_loc 55073 -> 55077)",
+        "2026-12-01: wk 08 PF-06a: FightFrames writes StreetStrips' cold/late strip counts with their sim tick (perf instrument, dev only) (dev_loc 55077 -> 55084)"
       ],
       "files": {
         "project/dev/arena": 791,
         "project/dev/armedrun_n35": 184,
         "project/dev/audio": 367,
         "project/dev/bake_city.gd": 32,
-        "project/dev/bench": 2269,
+        "project/dev/bench": 2276,
         "project/dev/bosses": 55,
         "project/dev/bots": 694,
         "project/dev/cast": 4385,
@@ -438,7 +439,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 55077
+      "total": 55084
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -873,7 +874,8 @@
         "2026-12-01: n36 merge: hudfx (files_past_soft_cap 105 -> 104)",
         "2026-12-01: --own-pieces for n36 pieces (files_past_soft_cap 99 -> 100)",
         "2026-12-01: n36 merge: pieces (files_past_soft_cap 106 -> 105)",
-        "2026-12-01: n36 director: range mounts CombatOverlays; gauntlet and survival re-apply saved settings (files_past_soft_cap 105 -> 105)"
+        "2026-12-01: n36 director: range mounts CombatOverlays; gauntlet and survival re-apply saved settings (files_past_soft_cap 105 -> 105)",
+        "2026-12-01: wk 08 PF-06a: FightFrames writes StreetStrips' cold/late strip counts with their sim tick (perf instrument, dev only) (files_past_soft_cap 105 -> 105)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -891,7 +893,7 @@
         "project/core/replay/replay_log.gd": 204,
         "project/dev/arena/arena_game.gd": 299,
         "project/dev/audio/audio_riot.gd": 201,
-        "project/dev/bench/fight_frames.gd": 246,
+        "project/dev/bench/fight_frames.gd": 253,
         "project/dev/bench/node_spans.gd": 263,
         "project/dev/cast/cast_lineup.gd": 204,
         "project/dev/cast/cast_size_beside.gd": 204,
