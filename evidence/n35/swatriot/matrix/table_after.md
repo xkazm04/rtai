@@ -1,6 +1,6 @@
 # Gauntlet reaction matrix
 
-after · 64 px/m · tilt 70° · revision `8bc5def370e5b5de76c298d6f292f1c30394c784`
+after2 · 64 px/m · tilt 70° · revision `f8c5d45fa369810a192bcea3c173d9527f8a290c`
 
 The first rows have zero measured knockback and stagger, no sim block, and no observed metal spray. Flame panic travel is separate from knockback. An instant kill has no non-lethal sample. Settle measures physical rest in the sim.
 
