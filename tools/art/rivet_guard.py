@@ -1,7 +1,10 @@
 """Cut the n23 guard masters with Rivet's facing cutter. Run with the masters directory.
 
-The output has four phase bands flattened into one strip. Within each band the facings are
-front through back. Match the standing dome and boot line for the same facing.
+The output is a grid: one row per phase band, five facings (front through back) per row. Match
+the standing dome and boot line for the same facing. 05 GA-09 re-packed the old 20-cell strip
+(4,320 px wide at p70, over AST-05's 4,096) into this grid: cells byte-exact, each padded to a
+height that is a multiple of 4 (BC7 blocks never straddle two phases) with SOLE_PAD empty rows
+under the soles (PlayerGuardPose adds them back). `--repack` converts a shipped strip in place.
 """
 
 import argparse
@@ -14,6 +17,8 @@ from rivet_frames import _measure, _sheet
 
 ART = Path(__file__).resolve().parents[2] / "project/features/characters/art/view"
 FACINGS = 5
+PHASES = 4
+SOLE_PAD = 2  # empty rows under every cell; PlayerGuardPose.SOLE_PAD must match
 # The p70 held rerolls are taller than rest at the same dome width. Use a shallow
 # crouch there. The p55 painting already lowers the helmet through all three phases.
 P70_HEIGHT = (0.985, 0.972, 0.952, 0.98)
@@ -104,12 +109,37 @@ def cut(masters, pitch):
     strip = Image.new("RGBA", (width * len(figures), base.height + extra))
     for index, (part, left, foot) in enumerate(figures):
         strip.alpha_composite(part, (index * width + width // 2 + left, extra + foot - part.height))
-    strip.save(folder / "rivet_guard.png", optimize=True)
+    grid(strip).save(folder / "rivet_guard.png", optimize=True)
+
+
+def grid(strip):
+    """The 20-cell strip as PHASES rows of FACINGS cells, each cell's height padded to a multiple
+    of 4 with SOLE_PAD empty rows below the old cell bottom and the rest above its top."""
+    width = strip.width // (PHASES * FACINGS)
+    height = 4 * ((strip.height + SOLE_PAD + 3) // 4)
+    top = height - SOLE_PAD - strip.height
+    out = Image.new("RGBA", (width * FACINGS, height * PHASES))
+    for index in range(PHASES * FACINGS):
+        cell = strip.crop((index * width, 0, (index + 1) * width, strip.height))
+        out.paste(cell, ((index % FACINGS) * width, (index // FACINGS) * height + top))
+    return out
+
+
+def repack(art):
+    path = ART / art / "rivet_guard.png"
+    strip = Image.open(path).convert("RGBA")
+    if strip.width < strip.height * 8:
+        raise SystemExit(f"{path} is already a grid")
+    grid(strip).save(path, optimize=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("masters", type=Path)
+    parser.add_argument("masters", type=Path, nargs="?")
+    parser.add_argument("--repack", action="store_true", help="grid the shipped strips in place")
     args = parser.parse_args()
     for art in ("p70", "p55"):
-        cut(args.masters, art)
+        if args.repack:
+            repack(art)
+        else:
+            cut(args.masters, art)
