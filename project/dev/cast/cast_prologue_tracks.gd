@@ -1,18 +1,13 @@
 extends Node
-## n35 judges J3: the dot-path input (gtai.foes-tracks/1) for the two prologue-only kinds, the
-## appliance warden and Sergeant Mulroney, which no gauntlet run spawns. Plays the prologue with
-## the real bot pilot headless, the way yard_pilot_rows does, and samples Rivet and every hostile
-## every 6 ticks (read-only: the run is unchanged). A foe "fires" (fx 1) when a new round in
-## arena.shots names it, or when Rivet is struck while it is the nearest hostile within 2.5 m.
+## Dot tracks for the prologue-only cast. Sample Rivet and every hostile every six ticks.
+## Mark a foe firing for its new round, or a hit on Rivet when it is the nearest foe within 2.5 m.
 ## godot --headless --path project res://dev/cast/cast_prologue_tracks.tscn -- \
-##   --seeds=1,2,3 --out=<abs dir> [--subjects=a,b]   (writes <dir>/prologue-<seed>.tracks.json)
+##   --seeds=1,2,3 --out=<abs dir> [--subjects=a,b] [--bot=skipper]
 
 const KNOWN_FLAGS: PackedStringArray = ["--seeds", "--out", "--bot", "--subjects"]
-## The kinds dot_clips may pick as subjects from these tracks (the rest of the prologue cast stays
-## grey rings): the two kinds no gauntlet spawns.
+## The default dot-clip subjects. Other foes still appear as grey rings.
 const SUBJECTS: String = "appliance_warden,sergeant_mulroney"
 const ENTRY: PackedScene = preload("res://boot/prologue/prologue.tscn")
-const PILOT: GDScript = preload("res://dev/bots/prologue_bot.gd")
 const Tracks = preload("res://dev/foes_n33/kind_tracks.gd")
 const BUDGET: int = 300 * SimClock.TICK_RATE
 const STRIKE_M: float = 2.5
@@ -24,23 +19,28 @@ var _subjects: PackedStringArray = []
 
 
 func _ready() -> void:
-	var args: ArenaArgs = ArenaArgs.parse()
+	get_tree().quit(capture(ArenaArgs.parse()))
+
+
+func capture(args: ArenaArgs) -> int:
 	for key: String in args.values:
 		if key not in KNOWN_FLAGS:
 			Log.error("prologue-tracks", "unknown option " + key)
-			get_tree().quit(2)
-			return
+			return 2
 	var out: String = args.text("--out")
 	if not out.is_absolute_path() or not args.has("--seeds"):
 		Log.error("prologue-tracks", "expected --seeds and an absolute --out")
-		get_tree().quit(2)
-		return
+		return 2
 	_subjects = args.text("--subjects", SUBJECTS).split(",")
-	var ok: bool = DirAccess.make_dir_recursive_absolute(out) == OK
+	if DirAccess.make_dir_recursive_absolute(out) != OK:
+		return 1
+	var ok: bool = true
 	for seed_text: String in args.text("--seeds").split(","):
-		LaunchArgs.parse(["--seed=" + seed_text, "--bot=" + args.text("--bot", "skipper")])
-		ok = ok and _run(seed_text.to_int(), out.path_join("prologue-%s.tracks.json" % seed_text))
-	get_tree().quit(0 if ok else 1)
+		# PrologueGame attaches the standard pilot. Only an explicit skipper advances dialogue.
+		LaunchArgs.parse(["--seed=" + seed_text, "--bot=" + args.text("--bot")])
+		if not _run(seed_text.to_int(), out.path_join("prologue-%s.tracks.json" % seed_text)):
+			ok = false
+	return 0 if ok else 1
 
 
 func _run(seed_value: int, path: String) -> bool:
@@ -52,8 +52,6 @@ func _run(seed_value: int, path: String) -> bool:
 	game.boot()
 	game.world.set_process(false)
 	var loop: SimLoop = game.world.loop()
-	var pilot: InputSource = PILOT.new(game.stage, game.encounter)
-	loop.set_input(pilot)
 	var arena: CombatArena = game.stage.arena
 	var on_struck: Callable = _on_struck.bind(arena)
 	@warning_ignore("return_value_discarded")
@@ -71,14 +69,16 @@ func _run(seed_value: int, path: String) -> bool:
 		foe["death"] = null if foe["death"] < 0 else foe["death"]  # alive at the end: no death
 	var data: Dictionary = tracks.to_dict(run, _foes.values())
 	data["subjects"] = Array(_subjects)
+	var result: Dictionary = game.result()
+	data["result_sha256"] = (JSON.stringify(result, "  ", true) + "\n").sha256_text()
+	data["ended"] = result.ended
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	var ok: bool = file != null and file.store_string(JSON.stringify(data) + "\n")
 	var said: String = "seed %d ticks %d ended %s kinds %s -> %s"
-	var ended: bool = game.encounter.street.end_tick >= 0
-	Log.info("prologue-tracks", said % [seed_value, arena.tick, ended, _census(), path])
+	Log.info("prologue-tracks", said % [seed_value, result.ticks, result.ended, _census(), path])
 	game.release()
 	game.free()
-	return ok
+	return ok and result.ended
 
 
 func _observe(arena: CombatArena) -> void:
