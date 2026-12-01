@@ -14,7 +14,8 @@ func test_default_capture_matches_the_seed_seven_pilot() -> void:
 	var probe: Probe = autofree(Probe.new())
 	assert_eq(probe.capture(ArenaArgs.parse(["--seeds=7", "--out=" + out])), 0)
 	var tracks: Dictionary = _tracks(out, 7)
-	assert_true(tracks.get("ended") == true)
+	var ended: bool = tracks.get("ended", false)
+	assert_true(ended)
 	assert_eq(str(tracks.get("result_sha256")), ScenarioPilot.ARCHED_SEED_7)
 	var subjects: Array = tracks.get("subjects", [])
 	assert_eq(subjects, ["appliance_warden", "sergeant_mulroney"])
@@ -34,7 +35,8 @@ func test_explicit_skipper_writes_every_seed_and_reports_incomplete_runs() -> vo
 	var second: Dictionary = _tracks(out, 1)
 	assert_true(first.has("ended"))
 	assert_ne(str(first.get("result_sha256")), ScenarioPilot.ARCHED_SEED_7)
-	assert_true(second.get("ended") == true)
+	var second_ended: bool = second.get("ended", false)
+	assert_true(second_ended)
 	assert_eq(status, 0 if first.get("ended", false) else 1)
 
 
