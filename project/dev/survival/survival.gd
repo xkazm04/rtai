@@ -13,6 +13,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--pick-filter",
 	"--wave-timeout",
 	"--pick-hold",
+	"--edge-marks",
 	"--gore",
 	"--kill-feed"
 ]
@@ -105,6 +106,19 @@ func _open_view(args: ArenaArgs) -> void:
 	hud.waves = waves
 	hud.run = run
 	add_child(hud)
+	if args.text("--edge-marks", "on") == "on":
+		var marks: SurvivalEdgeMarks = SurvivalEdgeMarks.new()
+		marks.arena = session.stage.arena
+		marks.floor_view = view.stage_view
+		hud.add_child(marks)
+		hud.move_child(marks, 0)
+	_open_cards(args, hud, cast)
+	session.live.viewport = get_viewport()
+	session.live.origin_px = func() -> Vector2: return get_viewport().get_visible_rect().size * 0.5
+	session.live.px_per_m = func() -> float: return view.px_per_m
+
+
+func _open_cards(args: ArenaArgs, hud: GauntletHud, cast: ArenaRigs) -> void:
 	waves.manual_picks = bot == null or args.has("--pick-view")
 	if waves.manual_picks:
 		cards = GauntletPickView.new()
@@ -114,9 +128,6 @@ func _open_view(args: ArenaArgs) -> void:
 		hud.add_child(cards)
 		hud.move_child(hud.get_node(^"Status"), -1)
 		cards.watch_deaths(session, cast)
-	session.live.viewport = get_viewport()
-	session.live.origin_px = func() -> Vector2: return get_viewport().get_visible_rect().size * 0.5
-	session.live.px_per_m = func() -> float: return view.px_per_m
 
 
 func _physics_process(_delta: float) -> void:

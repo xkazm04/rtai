@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { ROOT } from '../lib/repo.mjs';
 import { batch, parseArgs, plan } from './batch.mjs';
 import { RUN_SCHEMA, validateRun } from './contract.mjs';
+import { tableSnapshot } from './table_snapshot.mjs';
 
 const args = ['--profile=all', '--pick=random', '--seeds=2'];
 const fixtureDir = join(ROOT, 'tools', 'gauntlet', 'fixtures');
@@ -45,6 +46,24 @@ function workspace(t) {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
+
+test('survival snapshots hash the yard and its selected repair table', (t) => {
+  const root = workspace(t);
+  const dir = join(root, 'project/data/tables');
+  mkdirSync(dir, { recursive: true });
+  const write = (name, data) => writeFileSync(join(dir, name + '.json'), JSON.stringify(data));
+  write('combat', { rivet: { repair_per_s: 2 } });
+  write('gauntlet', { rivet: { repair_per_s: 7 } });
+  write('yard_rules', { rivet: { repair_per_s: 0 } });
+  write('survival', { composer_table: 'yard_rules' });
+  const snapshot = tableSnapshot('survival', root);
+  for (const file of ['survival.json', 'yard_rules.json'])
+    assert.equal(snapshot.tables[file], createHash('sha256').update(readFileSync(join(dir, file))).digest('hex'));
+  assert.equal(snapshot.survival_tuning.repair_per_s, 0);
+  assert.equal(tableSnapshot('gauntlet', root).survival_tuning.repair_per_s, 7);
+  assert.equal(tableSnapshot('pit', root).survival_tuning.repair_per_s, 2);
+  assert.ok(!('survival.json' in tableSnapshot('gauntlet', root).tables));
+});
 
 test('job cap, unsigned seed range, human imports and profile expansion', () => {
   assert.throws(() => parseArgs([...args, '--jobs=3']), /shared by four lanes/);
