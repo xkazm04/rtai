@@ -7,6 +7,10 @@ const HIT: Array[int] = [0, 2, 6, 12, 24]
 const DEATH: Array[int] = [0, 6, 15, 30, 50, 70, 90]
 const READY_FRAMES: int = 5
 const MAX_CONTACT: int = 140
+## n36 routes2 W3: a lethal melee take stands the victim this far round from Rivet's right toward
+## the camera (same reach, Rivet aims at it), so his figure stands up-left of the victim and its
+## death instead of filling the space behind it. `--matrix-frame=line` = the before (due right).
+const MELEE_TURN_DEG: float = 40.0
 
 var weapon: StringName
 var kind: StringName
@@ -22,6 +26,8 @@ var frames: Array[int] = []
 var ended: bool = false
 var error: String = ""
 var flank: bool = false
+## W3: the before's straight-right framing (react_matrix `--matrix-frame=line`).
+var line_frame: bool = false
 var primed: bool = false
 var snap: int = -1
 var _age: int = 0
@@ -69,7 +75,9 @@ func _place() -> void:
 	var reach: float = 1.15 if melee else 3.2
 	if weapon == &"flamethrower":
 		reach = 1.45  # Keep the first seeded puff inside the body despite the hose sway.
-	var at: Vector2 = arena.rivet.pos + Vector2.RIGHT * reach
+	var toward: Vector2 = Vector2.RIGHT.rotated(deg_to_rad(turn_deg(melee, lethal, line_frame)))
+	pilot.aim = toward
+	var at: Vector2 = arena.rivet.pos + toward * reach
 	victim = arena.squad_ai.spawn_member(arena, at, kind)
 	victim.pos = at
 	if arena.squad_ai.mounts.anchors.has(victim):
@@ -80,7 +88,7 @@ func _place() -> void:
 		and melee
 		and session.pilot.melee.combo.table.vs_shield == &"blocked"
 	)
-	victim.facing = Vector2.RIGHT if flank else Vector2.LEFT
+	victim.facing = toward if flank else -toward
 	victim.max_hp = maxf(victim.max_hp, 8.0)
 	victim.hp = 0.001 if lethal else victim.max_hp
 	if lethal and weapon == &"electro_baton" and kind in [&"shield_robot", &"sentry_turret"]:
@@ -88,6 +96,11 @@ func _place() -> void:
 		if not primed:
 			error = "first baton strike did not prime the machine"
 	facts.bind(session, victim, weapon)
+
+
+## W3: how far (deg, toward the camera) the victim stands round from Rivet's right.
+static func turn_deg(melee: bool, p_lethal: bool, line: bool) -> float:
+	return MELEE_TURN_DEG if melee and p_lethal and not line else 0.0
 
 
 func _add_view() -> void:

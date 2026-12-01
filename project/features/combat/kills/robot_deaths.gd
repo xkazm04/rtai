@@ -60,6 +60,8 @@ func weapon_of(id: int) -> StringName:
 
 ## Draws death `kind` for robot `h` (rig `rig`) along `dir`; null for the standard power-down.
 func play(h: Fighter, rig: CutRig, kind: StringName, dir: Vector2) -> RobotDeathFx:
+	var live: bool = RobotDeathType.on() and RobotDeathType.war_overload()
+	kind = RobotDeathType.boss_kind(h.archetype, type_of(h.id), kind, live)  # n36 routes2 W2
 	if kind == RobotDeathType.STANDARD or taken.has(h.id):
 		return null
 	var at: Vector2 = h.pos * SimConst.PX_PER_M
@@ -147,6 +149,8 @@ static func make(kind: StringName) -> RobotDeathFx:
 			return RobotDeathHole.new()
 		&"burst":
 			return RobotDeathBurst.new()
+		&"overload":
+			return RobotDeathOverload.new()
 	return RobotDeathFall.new()
 
 

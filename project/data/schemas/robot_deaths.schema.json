@@ -34,6 +34,65 @@
             },
             "type": "object"
           },
+          "deaths": {
+            "additionalProperties": {
+              "additionalProperties": false,
+              "properties": {
+                "death": {
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "type": "string"
+                },
+                "doc": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "draw": {
+                  "enum": [
+                    "fall",
+                    "cut",
+                    "hole",
+                    "burst",
+                    "overload"
+                  ],
+                  "type": "string"
+                },
+                "id": {
+                  "enum": [
+                    "pierce",
+                    "slash",
+                    "rend",
+                    "blunt",
+                    "electric",
+                    "plasma",
+                    "fire",
+                    "blast"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "death",
+                "doc",
+                "draw",
+                "id"
+              ],
+              "type": "object"
+            },
+            "propertyNames": {
+              "enum": [
+                "pierce",
+                "slash",
+                "rend",
+                "blunt",
+                "electric",
+                "plasma",
+                "fire",
+                "blast"
+              ],
+              "type": "string"
+            },
+            "type": "object"
+          },
           "doc": {
             "minLength": 1,
             "type": "string"
@@ -90,7 +149,8 @@
               "fall",
               "cut",
               "hole",
-              "burst"
+              "burst",
+              "overload"
             ],
             "type": "string"
           },

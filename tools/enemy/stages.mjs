@@ -218,9 +218,11 @@ function reactMatrix(kind, _reg, inp, ev) {
  *  `deaths`, read by RobotDeathTable at runtime. A type with no row keeps the power-down. */
 export const ROBOT_DEATHS = 'project/data/tables/robot_deaths.json';
 
-/** The types robot_deaths.json declares a death for (only known damage types count). */
-export function robotDeathTypes(inp) {
-  const rows = inp.table?.('robot_deaths')?.deaths ?? {};
+/** The types robot_deaths.json declares a death for (only known damage types count); with `kind`,
+ *  also that boss's own rows (`bosses.<kind>.deaths`, n36 routes2 W2: the war machine's overload). */
+export function robotDeathTypes(inp, kind) {
+  const table = inp.table?.('robot_deaths');
+  const rows = { ...(table?.deaths ?? {}), ...(table?.bosses?.[kind]?.deaths ?? {}) };
   return Object.keys(rows).filter((t) => inp.types.all.includes(t) && rows[t]?.death);
 }
 
@@ -231,7 +233,7 @@ export function routeTypes(kind, reg, inp) {
   const body = enemyRow(kind, inp)?.body;
   const human = body === 'human';
   const out = new Set(Object.keys(reg.death_routes ?? {}));
-  if (body === 'robot') for (const t of robotDeathTypes(inp)) out.add(t);
+  if (body === 'robot') for (const t of robotDeathTypes(inp, kind)) out.add(t);
   for (const k of inp.kills) {
     const named = k.variants && Object.hasOwn(k.variants, kind);
     if (!(named || (human && k.style !== 'shutdown'))) continue;

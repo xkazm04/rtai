@@ -42,6 +42,8 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--hit-answer",
 	"--light-floor",  # n36 soften: =off light rounds take plate x resist on robots (n35 before)
 	"--ranged-tell",
+	"--war-saw-pop",  # n36 routes2 W1: =off the chainsaw war machine fatality has no core pop
+	"--war-overload",  # n36 routes2 W2: =off an electric kill on the war machine powers down
 ]
 ## Ticks the world keeps running after a wave's last kill before the pick cards open: -1 = as long
 ## as that death needs (LastKillHold), 0 = the old behaviour (cards on the clear tick, world frozen
@@ -59,6 +61,8 @@ const ON_OFF: PackedStringArray = [
 	"--hit-answer",
 	"--light-floor",
 	"--ranged-tell",
+	"--war-saw-pop",
+	"--war-overload",
 ]
 const RUN_TICKS: int = 216000
 const BOT_PATH: String = "res://features/gauntlet/bot/gauntlet_bot.gd"

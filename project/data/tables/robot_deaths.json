@@ -9,7 +9,15 @@
       "blade_finishes": {
         "chainsaw": "rend"
       },
-      "doc": "The wave boss: every type death at boss scale (a bigger plasma hole, heavier parts). Its two finishes (n35 deaths D3): blast = three internal pops, then the big blow with a cream shock ring over a double scorch; rend = five plates peeled by the bite, the tear, the collapse, a large oil pool. n36 routes R2 (--war-fatality): a blade kill is its fatality (signature_kills.json war_machine variants): katana and plasma sword cut it in two after a long hold, then its core blows out of the seam with the cream shock ring; the chainsaw (blade_finishes: rend) holds it on the bar grinding across the chest, then runs the rend finish.",
+      "deaths": {
+        "electric": {
+          "death": "robot_overloaded",
+          "doc": "n36 routes2 W2 (--war-overload): the boss's own electric death (it is never shut down: robot_finishers.json never_finish). Arcs crawl over the frame while the cockpit lights fail one by one, a last surge (a flash, the arcs leap to the street), then it sags on its legs and smokes from its stacks.",
+          "draw": "overload",
+          "id": "electric"
+        }
+      },
+      "doc": "The wave boss: every type death at boss scale (a bigger plasma hole, heavier parts). Its two finishes (n35 deaths D3): blast = three internal pops, then the big blow with a cream shock ring over a double scorch; rend = five plates peeled by the bite, the tear, the collapse, a large oil pool. n36 routes R2 (--war-fatality): a blade kill is its fatality (signature_kills.json war_machine variants): katana and plasma sword cut it in two after a long hold, then its core blows out of the seam with the cream shock ring; the chainsaw (blade_finishes: rend) holds it on the bar grinding across the chest, then runs the rend finish. n36 routes2: `deaths` are the boss's own type deaths ahead of the shared rows (electric: the overload, so a kill by the electro baton, electro gun or the claw's charged shock no longer just powers it down); the chainsaw fatality ends with the katana's core pop (--war-saw-pop).",
       "finishes": [
         "blast",
         "rend"

@@ -104,16 +104,7 @@ func paint_over(a: int) -> void:
 			over_art.sparks(at, (dir + Vector2(0.0, -0.6)).normalized(), r - i * 2, 6, 1.6)
 		over_art.oil(Vector2(cut_dir.x * 0.2 * ppm, 0.0), -cut_at.y / ppm, dir, r - 4, 6)
 	if war and row != null:
-		_core_pop(r - POP_AT)
-
-
-## R2: the boss's core blowing out of the seam `b` ticks after POP_AT.
-func _core_pop(b: int) -> void:
-	over_art.flash(cut_at, b, 12, 1.1)
-	over_art.sparks(cut_at, Vector2.UP, b, 12, 2.6)
-	if b >= 4 and b < 260:
-		over_art.smoke(cut_at, b - 4, 6, 0.2, 60)
-	RobotDeathBurstArt.ring(self, cut_at, b)
+		RobotDeathBurstArt.core_pop(self, cut_at, r - POP_AT)
 
 
 ## The blade's path: a cream streak (amber for the plasma sword) along the cut, past the body.

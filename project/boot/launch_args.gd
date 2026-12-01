@@ -184,6 +184,8 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--hit-answer",
 	"--light-floor",  # n36 soften: =off light rounds take plate x resist on robots (n35 before)
 	"--ranged-tell",
+	"--war-saw-pop",  # n36 routes2 W1: =off the chainsaw war machine fatality has no core pop
+	"--war-overload",  # n36 routes2 W2: =off an electric kill on the war machine powers down
 ]
 var _values: Dictionary[String, String] = {}
 var _unknown: Array[String] = []

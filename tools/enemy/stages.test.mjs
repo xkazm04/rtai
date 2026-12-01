@@ -3,7 +3,7 @@ import test from 'node:test';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { inputs, register } from './fixture.mjs';
-import { compute, judgesNaming, routeTypes, TELL_MIN_PX } from './stages.mjs';
+import { compute, judgesNaming, robotDeathTypes, routeTypes, TELL_MIN_PX } from './stages.mjs';
 import { ROOT } from '../lib/repo.mjs';
 import { hostileCueWeapons, loadTables } from './sources.mjs';
 
@@ -213,6 +213,18 @@ test('deaths_by_type: the shipped robot_deaths.json routes seven types, electric
   assert.deepEqual(routes, ['blast', 'blunt', 'electric', 'fire', 'pierce', 'plasma', 'rend', 'slash']);
   const war = [...routeTypes('war_machine', { stages: {} }, inp)];
   for (const t of ['pierce', 'slash', 'rend', 'blunt', 'plasma', 'fire', 'blast']) assert.ok(war.includes(t), t);
+});
+
+test('deaths_by_type: a boss takes its own robot_deaths.json rows as routes (n36 routes2 W2)', () => {
+  const deaths = { pierce: { death: 'robot_riddled', draw: 'fall' } };
+  const bosses = { bot: { deaths: { electric: { death: 'robot_overloaded', draw: 'overload' } } } };
+  const inp = inputs({ tables: { robot_deaths: { deaths, bosses } } });
+  assert.deepEqual(robotDeathTypes(inp, 'bot').sort(), ['electric', 'pierce']);
+  assert.deepEqual(robotDeathTypes(inp, 'other'), ['pierce'], 'another kind does not take the boss row');
+  assert.deepEqual(robotDeathTypes(inp), ['pierce']);
+  const shipped = loadTables(ROOT);
+  assert.ok(robotDeathTypes(shipped, 'war_machine').includes('electric'), 'the war machine overload');
+  assert.ok(!robotDeathTypes(shipped, 'robot_thug').includes('electric'), 'small robots: the shutdowns');
 });
 
 test('judges: silhouette answers are {img: kind}, dot answers [{clip, kind}]; 2 of 3 pass', () => {

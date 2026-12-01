@@ -13,6 +13,7 @@ const OIL: Color = Color("#1b1a20")
 const SOOT: Color = Color("#2b2624")
 const SMOKE: Color = Color("#5d5a58")
 const STEEL: Color = Color("#545c67")
+const PALE_SMOKE: Color = Color("#9a9590")
 const EDGE: Color = Color("#b5afa1")
 ## Gravity for thrown parts (m/s^2) and the ticks a spark lives.
 const G: float = 14.0
@@ -24,6 +25,8 @@ const PLATE: PackedVector2Array = [
 var ci: CanvasItem
 var ppm: float = 32.0
 var salt: int = 0
+## n36 routes2 W2: 0 = soot smoke, 1 = pale grey (smoke).
+var pale: float = 0.0
 
 
 static func on(p_ci: CanvasItem, p_ppm: float, p_salt: int) -> RobotDeathArt:
@@ -84,15 +87,18 @@ func sparks(at: Vector2, aim: Vector2, age: int, n: int, cone: float = 1.2) -> v
 
 
 ## `n` smoke puffs rising from `at`, each living `life` ticks, staggered; dark under, paler on top.
+## `pale` (n36 routes2 W2: the overload's burnt wiring) lifts both tones so it reads on dark paving.
 func smoke(at: Vector2, age: int, n: int, size_m: float = 0.16, life: int = 48) -> void:
+	var under: Color = SOOT.lerp(PALE_SMOKE, pale)
+	var top: Color = SMOKE.lerp(PALE_SMOKE.lightened(0.15), pale)
 	for i: int in n:
 		if age < roundi(rnd(i) * life * 0.5):
 			continue
 		var a: float = fmod(float(age) + rnd(i) * life, float(life)) / float(life)
 		var p: Vector2 = at + Vector2((rnd(i + 9) - 0.5) * 0.3 + a * 0.25, -a * 1.2) * ppm
 		var r: float = (size_m + a * size_m * 1.4) * ppm
-		ci.draw_circle(p, r, Color(SOOT, 0.6 * (1.0 - a)))
-		ci.draw_circle(p + Vector2(-0.2, -0.25) * r, r * 0.6, Color(SMOKE, 0.5 * (1.0 - a)))
+		ci.draw_circle(p, r, Color(under, 0.6 * (1.0 - a)))
+		ci.draw_circle(p + Vector2(-0.2, -0.25) * r, r * 0.6, Color(top, 0.5 * (1.0 - a)))
 
 
 ## Oil thrown from `z0_m` up over ground point `foot` (px) along `aim`: `n` ink drops on short

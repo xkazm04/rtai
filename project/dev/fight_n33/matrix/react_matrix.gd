@@ -14,12 +14,16 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--robot-death-as",
 	"--war-fatality",
 	"--hit-answer",
+	"--matrix-frame",
+	"--war-saw-pop",
+	"--war-overload",
 ]
 const NEEDS_WINDOW: bool = true
 var _weapon: StringName
 var _kinds: PackedStringArray
 var _out: String
 var _ppm: int
+var _line_frame: bool = false
 var _index: int = 0
 var _take: MatrixTake
 var _rows: Array[Dictionary] = []
@@ -34,6 +38,7 @@ func _setup(args: ArenaArgs, flags: PackedStringArray, default_weapon: String, p
 	_kinds = args.text("--kinds").split(",", false)
 	_out = args.text("--out")
 	_ppm = int(args.number("--ppm", ppm))
+	_line_frame = args.text("--matrix-frame") == "line"
 	if not args.values.keys().all(func(k: String) -> bool: return k in flags):
 		_fail("unknown capture flag")
 		return
@@ -85,6 +90,7 @@ func _next() -> void:
 func _new_take(second: bool) -> MatrixTake:
 	var take: MatrixTake = MatrixTake.new()
 	take.lethal = second
+	take.line_frame = _line_frame
 	return take
 
 
