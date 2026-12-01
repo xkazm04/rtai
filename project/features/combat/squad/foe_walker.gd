@@ -9,6 +9,8 @@ var landing: Vector2
 var attack: EnemyWeapon
 ## Combat tick of the last effective Tonnage hit. The stomp's shot_tick identifies its recovery.
 var cracked_at: int = -1
+var _siege: FoeSigSiege
+var _siege_known: bool = false
 
 
 func step(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -> Shot:
@@ -32,6 +34,9 @@ func step(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -
 		walk = mind.velocity(arena.squad_ai.pit, map, 0.0)
 	elif not in_band and not stomp:
 		walk = h.pos.direction_to(target) * signf(error) * e.arch.speed_mps
+	var siege: FoeSigSiege = _siege_of(e.arch, arena)
+	if siege != null and e.sees and not stomp:
+		walk = siege.walk(e.arch.sig, h.pos, target, e.arch.speed_mps)
 	EnemyMotor.steer(e, walk, target, arena.squad_ai.pit)
 	if map.clear_line(h.pos, e.pos):
 		h.pos = e.pos
@@ -41,15 +46,28 @@ func step(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -
 		return null
 	e.state_ticks += 1
 	var settled: bool = in_band or e.state_ticks >= e.arch.reaction_ticks
+	if siege != null:
+		settled = siege.may_fire()
 	var aligned: bool = absf(h.facing.angle_to(target - h.pos)) <= e.arch.turn_rad_per_tick
 	if stomp or (settled and aligned):
 		_start(e, h, arena, stomp)
 	return null
 
 
+## n35 V3: the siege signature (FoeSigSiege) when the roster turns it on for this kind.
+func _siege_of(arch: EnemyRoster.Archetype, arena: CombatArena) -> FoeSigSiege:
+	if not _siege_known:
+		_siege_known = true
+		if FoeSigSiege.active(arch, arena.squad_ai.pit.roster):
+			_siege = FoeSigSiege.new()
+	return _siege
+
+
 func _start(e: EnemyAgent, h: Fighter, arena: CombatArena, stomp: bool) -> void:
 	e.vel = Vector2.ZERO
 	attack = e.arch.alt_weapon if stomp else e.arch.weapon
+	if _siege != null and not stomp:
+		_siege.fired()
 	if stomp:
 		landing = h.pos
 		h.swing_tick = arena.tick

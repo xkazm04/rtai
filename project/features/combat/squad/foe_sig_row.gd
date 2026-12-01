@@ -25,6 +25,11 @@ var shift_deg: float
 var shift_mps: float
 var screen_m: float
 var ally_m: float
+var march_ticks: int
+var stop_m: float
+var scan_rad: float
+var beam_rad: float
+var post_rad_per_tick: float
 
 
 static func from_row(t: DataTable, row: Dictionary) -> FoeSigRow:
@@ -65,4 +70,17 @@ static func from_row(t: DataTable, row: Dictionary) -> FoeSigRow:
 	if sig.kind == &"screen":
 		sig.screen_m = t.num(row, "screen_m")
 		sig.ally_m = t.num(row, "ally_m")
+	_read_machines(sig, t, row)
 	return sig
+
+
+## n35 coverage V3: the sentry's scan and the war machine's siege.
+static func _read_machines(sig: FoeSigRow, t: DataTable, row: Dictionary) -> void:
+	if sig.kind == &"siege":
+		sig.march_ticks = CombatTuning.ticks(t.num(row, "march_s"))
+		sig.stop_m = t.num(row, "stop_m")
+		sig.plant_ticks = CombatTuning.ticks(t.num(row, "plant_s"))
+	if sig.kind == &"scan":
+		sig.scan_rad = deg_to_rad(t.num(row, "scan_deg"))
+		sig.beam_rad = deg_to_rad(t.num(row, "beam_deg"))
+		sig.post_rad_per_tick = deg_to_rad(t.num(row, "post_deg_s")) * SimClock.TICK_DT

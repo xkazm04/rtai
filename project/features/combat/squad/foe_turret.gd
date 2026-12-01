@@ -12,6 +12,8 @@ var _start: Vector2
 var _angle: float = 0.0
 var _gap: int = 0
 var _rounds: int = 0
+var _scan: FoeSigScan
+var _scan_known: bool = false
 
 
 func step(e: EnemyAgent, h: Fighter, arena: CombatArena) -> Shot:
@@ -22,7 +24,8 @@ func step(e: EnemyAgent, h: Fighter, arena: CombatArena) -> Shot:
 		e.enter(EnemyAgent.State.ENGAGE)
 	match phase:
 		Phase.IDLE:
-			if e.token and h.cooldown == 0 and e.has_shot_at(arena.rivet.pos):
+			var watched: bool = _watch(e, h, arena)
+			if watched and e.token and h.cooldown == 0 and e.has_shot_at(arena.rivet.pos):
 				_start = h.pos.direction_to(arena.rivet.pos).rotated(-HALF_ARC)
 				if _start.is_zero_approx():
 					_start = h.facing
@@ -39,6 +42,16 @@ func step(e: EnemyAgent, h: Fighter, arena: CombatArena) -> Shot:
 				phase = Phase.IDLE
 				e.enter(EnemyAgent.State.ENGAGE)
 	return null
+
+
+## n35 V3: under the scan signature the head sweeps its watch and the tell waits for the beam.
+func _watch(e: EnemyAgent, h: Fighter, arena: CombatArena) -> bool:
+	if not _scan_known:
+		_scan_known = true
+		var squad: ArenaSquad = arena.squad_ai
+		if squad != null and FoeSigScan.active(e.arch, squad.pit.roster):
+			_scan = FoeSigScan.new()
+	return _scan == null or _scan.watch(e, h, arena.rivet.pos, e.arch.sig)
 
 
 func _aim(e: EnemyAgent, h: Fighter) -> void:
