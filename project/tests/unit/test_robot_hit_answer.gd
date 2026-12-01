@@ -141,9 +141,12 @@ func test_mark_follows_the_atlas_and_mirrors_the_kick_around_the_mount() -> void
 	b.direction = Vector2.RIGHT
 	b.read = -1
 	_answer._dress(card, _robot, b, 0)
-	assert_eq(card.get_instance_shader_parameter(&"grid"), Vector2(5, 4))
-	assert_almost_eq(card.get_instance_shader_parameter(&"mount"), 0.72, 0.00001)
-	assert_eq(card.get_instance_shader_parameter(&"stamp"), 1.0)
+	var grid: Vector2 = card.get_instance_shader_parameter(&"grid")
+	assert_eq(grid, Vector2(5, 4))
+	var mount: float = card.get_instance_shader_parameter(&"mount")
+	assert_almost_eq(mount, 0.72, 0.00001)
+	var stamp: float = card.get_instance_shader_parameter(&"stamp")
+	assert_eq(stamp, 1.0)
 	var kick: Vector2 = card.get_instance_shader_parameter(&"kick")
 	assert_almost_eq(kick, Vector2(0.13, 0.0715), Vector2.ONE * 0.00001)
 	_robot.archetype = &"war_machine"
@@ -151,9 +154,11 @@ func test_mark_follows_the_atlas_and_mirrors_the_kick_around_the_mount() -> void
 	_answer._dress(card, _robot, b, 4)
 	kick = card.get_instance_shader_parameter(&"kick")
 	assert_almost_eq(kick, Vector2(0.0455, -0.025025), Vector2.ONE * 0.00001)
-	assert_almost_eq(card.get_instance_shader_parameter(&"mount"), 0.90, 0.00001)
+	mount = card.get_instance_shader_parameter(&"mount")
+	assert_almost_eq(mount, 0.90, 0.00001)
 	_answer._dress(card, _robot, b, 8)
-	assert_eq(card.get_instance_shader_parameter(&"stamp"), 0.0)
+	stamp = card.get_instance_shader_parameter(&"stamp")
+	assert_eq(stamp, 0.0)
 
 
 func test_shipping_default_and_explicit_on_off() -> void:
