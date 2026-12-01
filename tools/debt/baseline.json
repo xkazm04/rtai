@@ -330,7 +330,7 @@
         "project/dev/bench": 2269,
         "project/dev/bosses": 55,
         "project/dev/bots": 694,
-        "project/dev/cast": 4240,
+        "project/dev/cast": 4239,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
         "project/dev/fight_n33": 2694,
@@ -376,7 +376,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 52761
+      "total": 52760
     },
     "direct_cmdline_reads": {
       "accepted": [

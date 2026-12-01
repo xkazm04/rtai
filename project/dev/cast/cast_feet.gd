@@ -108,11 +108,9 @@ func _prepare(host: ArenaRigs, take: Dictionary) -> void:
 func _speeds(h: Fighter) -> Dictionary[String, float]:
 	var roster: EnemyRoster = _arena.squad_ai.pit.roster
 	var speed: float = roster.archetype(h.archetype).speed_mps
-	var speeds: Dictionary[String, float] = {}
 	if is_zero_approx(speed):
-		speeds["sweep"] = 0.0
-		return speeds
-	speeds["walk"] = speed
+		return {"sweep": 0.0}
+	var speeds: Dictionary[String, float] = {"walk": speed}
 	var sheets: CastCards.Sheets = CastCards.current(h.archetype)
 	if sheets != null and not sheets.run.is_empty():
 		speeds["walk"] = speed * roster.archetype(h.archetype).fight_speed_k
@@ -160,7 +158,8 @@ func _track(h: Fighter, host: ArenaRigs, take: Dictionary) -> bool:
 			_probe.collect(host)
 		if not get_viewport().get_canvas_transform().is_equal_approx(camera):
 			return false
-		(take.frames as Array).append(CastFeetFrame.sample(host, h))
+		var frames: Array = take.frames
+		frames.append(CastFeetFrame.sample(host, h))
 		if _ppm == 64 and tick == 38 and take.facing == "right" and take.gait == "walk":
 			var path: String = _out.path_join("%s_%d_t38.png" % [h.archetype, _pitch])
 			if get_viewport().get_texture().get_image().save_png(path) != OK:
