@@ -3,11 +3,28 @@ extends CollectCallView
 
 var encounter: PrologueEncounter
 var live: LiveInput
+var audio: AudioService
 var _lesson: HudCorner = HudCorner.new()
 var _lesson_text: String
 var _text: QuestText = QuestText.new()
 var _bell: ProloguePhoneRing = ProloguePhoneRing.new()
 var _channel: PrologueChannelCard = PrologueChannelCard.new()
+
+
+func attach_audio(master_seed: int) -> AudioService:
+	audio = AudioService.new(AudioTables.shipped(), master_seed)
+	audio.listener_fn = func() -> Vector2: return _stage.arena.rivet.pos
+	add_child(audio)
+	if HitCues.enabled():
+		var combat: PrologueCombat = _stage.arena as PrologueCombat
+		@warning_ignore("return_value_discarded")
+		combat.catch_landed.connect(_on_catch_landed)
+	return audio
+
+
+func _on_catch_landed(catcher_pos: Vector2, catch_tick: int) -> void:
+	@warning_ignore("return_value_discarded")
+	audio.cue(&"foe_warden", catcher_pos, catch_tick)
 
 
 func _ready() -> void:

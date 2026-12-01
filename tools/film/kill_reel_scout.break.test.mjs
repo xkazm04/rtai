@@ -52,8 +52,11 @@ function filmRunner(choose) {
   return { runner, launches };
 }
 
-const quiet = { out() {}, err() {} };
-const stableState = () => ({ head: 'same', paths: {} });
+const reelDeps = {
+  out() {}, err() {},
+  state: () => ({ head: 'same', paths: {} }),
+  checkAssets: () => ({ count: 0 }),
+};
 const isScout = ({ args }) => arg(args, '--film-on') === 'kill:1';
 
 // Review (n16 s5): tick 60 is the lab's trigger column, pickBeats' fixed reference frame before the kill (lab kills
@@ -126,7 +129,7 @@ test('main scouts exactly once per side weapon victim direction combo across two
   const out = temp(t);
   const fake = filmRunner();
   const code = await main([`--out=${out}`, '--weapons=katana', '--victims=thug,cop/head_cap', '--dirs=0,90', '--ppm=32,64', '--after=1'],
-    { ...quiet, runner: fake.runner, state: stableState });
+    { ...reelDeps, runner: fake.runner });
   assert.equal(code, 0);
   assert.equal(fake.launches.length, 12);
   assert.equal(fake.launches.filter(isScout).length, 4);
@@ -144,7 +147,7 @@ test('main marks a changed first beat unverifiable and the second zoom reuses th
   // review (n16 s5): lab ticks (70/71), since a kill at or before the trigger tick 60 is now refused on its own
   const fake = filmRunner((_launch, index) => ({ kill: [70, 71, 71][index] }));
   const code = await main([`--out=${out}`, '--weapons=katana', '--dirs=0', '--ppm=32,64', '--after=1'],
-    { ...quiet, runner: fake.runner, state: stableState });
+    { ...reelDeps, runner: fake.runner });
   assert.equal(code, 3);
   assert.equal(fake.launches.length, 3);
   assert.equal(arg(fake.launches[0].args, '--film-on'), 'kill:1');
@@ -162,7 +165,7 @@ test('main prefixes scout timeout and empty-kill reasons and never launches thei
     const out = temp(t, `kill-reel-${name}-`);
     const fake = filmRunner(() => decision);
     const code = await main([`--out=${out}`, '--weapons=katana', '--ppm=32', '--after=1'],
-      { ...quiet, runner: fake.runner, state: stableState });
+      { ...reelDeps, runner: fake.runner });
     assert.equal(code, expected, name);
     assert.equal(fake.launches.length, 1, `${name}: no beat film`);
     const reel = JSON.parse(readFileSync(join(out, 'reel.json'), 'utf8'));
@@ -175,7 +178,7 @@ test('main with clips never scouts and passes its explicit timeout to the full-w
   const out = temp(t);
   const fake = filmRunner();
   const code = await main([`--out=${out}`, '--weapons=katana', '--ppm=32', '--after=1', '--clips', '--timeout=17'],
-    { ...quiet, runner: fake.runner, state: stableState });
+    { ...reelDeps, runner: fake.runner });
   assert.equal(code, 0);
   assert.equal(fake.launches.length, 1);
   assert.equal(fake.launches[0].opts.timeoutMs, 17000);
@@ -188,7 +191,7 @@ test('a kill at or before the lab trigger tick is unverifiable, never judged aga
   const out = temp(t);
   const fake = filmRunner(() => ({ kill: 40 }));
   const code = await main([`--out=${out}`, '--weapons=katana', '--dirs=0', '--ppm=32', '--after=1'],
-    { ...quiet, runner: fake.runner, state: stableState });
+    { ...reelDeps, runner: fake.runner });
   assert.equal(code, 3);
   const reel = JSON.parse(readFileSync(join(out, 'reel.json'), 'utf8'));
   assert.match(reel.films[0].reasons.join(' '), /the kill came at 40, not after the lab's trigger tick 60/);
@@ -198,12 +201,12 @@ test('a long --after (no clips) passes the pre-launch check and films +300 and +
   const out = temp(t);
   const fake = filmRunner(() => ({ kill: 70 }));
   const code = await main([`--out=${out}`, '--weapons=katana', '--dirs=0', '--ppm=32', '--after=600'],
-    { ...quiet, runner: fake.runner, state: stableState });
+    { ...reelDeps, runner: fake.runner });
   assert.notEqual(code, 2, 'not refused as usage');
   assert.equal(fake.launches.length, 2);
   assert.ok(isScout(fake.launches[0]));
   const stills = ticksOf(arg(fake.launches[1].args, '--film-stills'));
   for (const tick of [220, 370, 670]) assert.ok(stills.includes(tick), `beat ${tick}`);
-  const clips = await main([`--out=${out}`, '--weapons=katana', '--ppm=32', '--after=600', '--clips'], { ...quiet, runner: fake.runner, state: stableState });
+  const clips = await main([`--out=${out}`, '--weapons=katana', '--ppm=32', '--after=600', '--clips'], { ...reelDeps, runner: fake.runner });
   assert.equal(clips, 2, 'a clip still stops at the lab window');
 });
