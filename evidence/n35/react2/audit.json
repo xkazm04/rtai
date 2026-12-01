@@ -1,0 +1,96 @@
+{
+  "base": "c92d762184809c6d5196cfc05ccd7daaf6971181",
+  "flag": "--human-flinch=on",
+  "seed": 1,
+  "ppm": 64,
+  "kinds": {
+    "patrol_cop": {
+      "before": {
+        "weak": 10,
+        "survivor_weak": 8,
+        "survivors": 10,
+        "deaths_at_least_2": 14
+      },
+      "after": {
+        "weak": 2,
+        "survivor_weak": 0,
+        "survivors": 10,
+        "deaths_at_least_2": 14
+      }
+    },
+    "riot_cop": {
+      "before": {
+        "weak": 10,
+        "survivor_weak": 9,
+        "survivors": 12,
+        "deaths_at_least_2": 14
+      },
+      "after": {
+        "weak": 1,
+        "survivor_weak": 0,
+        "survivors": 12,
+        "deaths_at_least_2": 14
+      }
+    },
+    "swat": {
+      "before": {
+        "weak": 10,
+        "survivor_weak": 8,
+        "survivors": 10,
+        "deaths_at_least_2": 14
+      },
+      "after": {
+        "weak": 2,
+        "survivor_weak": 0,
+        "survivors": 10,
+        "deaths_at_least_2": 14
+      }
+    },
+    "contractor": {
+      "before": {
+        "weak": 10,
+        "survivor_weak": 8,
+        "survivors": 10,
+        "deaths_at_least_2": 14
+      },
+      "after": {
+        "weak": 2,
+        "survivor_weak": 0,
+        "survivors": 10,
+        "deaths_at_least_2": 14
+      }
+    },
+    "rocket_trooper": {
+      "before": {
+        "weak": 12,
+        "survivor_weak": 9,
+        "survivors": 10,
+        "deaths_at_least_2": 14
+      },
+      "after": {
+        "weak": 3,
+        "survivor_weak": 0,
+        "survivors": 10,
+        "deaths_at_least_2": 14
+      }
+    }
+  },
+  "compared_sim_fields": [
+    "contact_tick",
+    "death_tick",
+    "hp_before",
+    "hp_after",
+    "hp_final",
+    "damage",
+    "stagger_ticks",
+    "knockback_m",
+    "knockback_vector_m",
+    "blocked",
+    "death_style",
+    "signature_id",
+    "death_kind",
+    "status",
+    "settle_ticks"
+  ],
+  "differing_fields": {}
+}
