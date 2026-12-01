@@ -30,7 +30,7 @@ var _squad_looks: ArenaSquadLooks = ArenaSquadLooks.new()
 var _feed: RigFeed = RigFeed.new(1)
 var _last: Dictionary[int, Vector2] = {}
 var _hurt_seen: Dictionary[int, int] = {}
-var _dead: Dictionary[int, bool] = {}
+var _dead: Dictionary[int, Fighter] = {}
 var _ticks: int = -1
 
 
@@ -58,20 +58,53 @@ func _process(_delta: float) -> void:
 	for h: Fighter in arena.hostiles:
 		if not takes(h):
 			continue
-		var rig: CutRig = _rig(h)
-		_die(h, rig)  # before the cards redraw: a type death copies the card as last drawn alive
-		rig.visible = not consumed.has(h.id) and not gone.has(h.id) and not deaths.taken.has(h.id)
-		rig.visible = FoeShieldCardView.show_rig(self, h, rig, rig.visible)
-		rig.visible = FoeTurretCardView.show_rig(self, h, rig, rig.visible)
-		rig.visible = FoeWarCardView.show_rig(self, h, rig, rig.visible)
-		rig.visible = FoeGunnerCardView.show_rig(self, h, rig, rig.visible)
-		rig.visible = FoeThugCardView.show_rig(self, h, rig, rig.visible)
-		_row(h)
-		RigInput.apply(rig, _feed, 0)
-		_react(h, rig)
-		for _k: int in steps:
-			rig.drive(SimClock.TICK_DT)
-		RigDetail.sync(rig)
+		_pose_fighter(h, steps)
+	# A street clear can retire fighters before their visual clock runs out.
+	for id: int in _dead.keys():
+		var h: Fighter = _dead[id]
+		if arena.hostiles.has(h):
+			continue
+		if _lingers(id):
+			_pose_fighter(h, steps)
+		else:
+			_retire(id)
+
+
+func _lingers(id: int) -> bool:
+	return deaths.clock != null and deaths.clock.decay.bodies.has(id)
+
+
+func _retire(id: int) -> void:
+	_by_id[id].queue_free()  # its sibling card follows the rig's tree_exiting signal
+	deaths.forget(id)
+	for d: Dictionary in [_dead, _by_id, _last, _hurt_seen]:
+		@warning_ignore("return_value_discarded")
+		d.erase(id)
+
+
+func _pose_fighter(h: Fighter, steps: int) -> void:
+	var rig: CutRig = _rig(h)
+	_die(h, rig)  # before the cards redraw: a type death copies the card as last drawn alive
+	rig.visible = not consumed.has(h.id) and not gone.has(h.id) and not deaths.taken.has(h.id)
+	if not h.alive() and deaths.clock != null and not _lingers(h.id):
+		rig.visible = false
+	rig.visible = FoeShieldCardView.show_rig(self, h, rig, rig.visible)
+	rig.visible = FoeTurretCardView.show_rig(self, h, rig, rig.visible)
+	rig.visible = FoeWarCardView.show_rig(self, h, rig, rig.visible)
+	rig.visible = FoeGunnerCardView.show_rig(self, h, rig, rig.visible)
+	rig.visible = FoeThugCardView.show_rig(self, h, rig, rig.visible)
+	_row(h)
+	RigInput.apply(rig, _feed, 0)
+	_react(h, rig)
+	for _k: int in steps:
+		rig.drive(SimClock.TICK_DT)
+	RigDetail.sync(rig)
+	if deaths.clock != null and deaths.clock.decay.bodies.fade_k(h.id) > 0.0:
+		var card: Sprite2D = RobotDeaths.card_of(rig)
+		if card != null:
+			deaths.clock.apply(card, h.id, card.scale)  # its view placed it afresh above
+		elif rig.visible:
+			deaths.clock.apply(rig, h.id, Vector2.ONE * CutRig.SC * rig.plan.size_k)
 
 
 func _rig(h: Fighter) -> CutRig:
@@ -104,26 +137,35 @@ func _row(h: Fighter) -> void:
 	_squad_looks.swing(h, _feed, 0)
 
 
-## A new hurt tick shoves the frame away from Rivet; the first dead frame plays the power-down.
+## A new hurt tick shoves the living frame away from Rivet.
 func _react(h: Fighter, rig: CutRig) -> void:
 	var away: Vector2 = (h.pos - arena.rivet.pos).normalized()
 	if h.hurt_tick > _hurt_seen.get(h.id, h.hurt_tick) and h.alive():
 		rig.hit(away, HIT_SHOVE)
 		rig.clips.flash()
 	_hurt_seen[h.id] = h.hurt_tick
-	_die(h, rig)
 
 
 ## The first dead frame plays the death: the power-down on the rig, and the type death (n35)
 ## unless a signature kill consumed the body.
 func _die(h: Fighter, rig: CutRig) -> void:
 	if h.alive():
-		@warning_ignore("return_value_discarded")
-		_dead.erase(h.id)
+		var revived: bool = _dead.erase(h.id)
+		if revived and deaths.clock != null:
+			deaths.forget(h.id)
+			rig.modulate = Color.WHITE
+			rig.scale = Vector2.ONE * CutRig.SC * rig.plan.size_k
+			var card: Sprite2D = RobotDeaths.card_of(rig, false)
+			if card != null:
+				card.modulate = Color.WHITE
 		return
 	if _dead.has(h.id) or pipe == null:
 		return
-	_dead[h.id] = true
+	_dead[h.id] = h
+	if deaths.clock != null and deaths.weapon_of(h.id) == &"":
+		# A view opened mid-fight can first see a fighter already dead.
+		deaths.clock.book(h.id, h.hurt_tick if h.hurt_tick >= 0 else arena.tick)
+		deaths.clock.step(arena.tick)
 	var away: Vector2 = (h.pos - arena.rivet.pos).normalized()
 	var kind: StringName = pipe.kill_robot(rig, away, deaths.type_of(h.id))
 	Log.info(

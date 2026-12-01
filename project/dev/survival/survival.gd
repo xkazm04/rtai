@@ -15,6 +15,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--pick-hold",
 	"--edge-marks",
 	"--yard-floor",
+	"--robot-wrecks",
 	"--breather",
 	"--gore",
 	"--kill-feed"

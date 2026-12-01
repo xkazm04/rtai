@@ -123,6 +123,8 @@ func _add_robots(layer: CanvasLayer, arena: CombatArena, blood: CombatBlood) -> 
 	robots = ArenaRobotRigs.new()
 	robots.blood = blood
 	robots.arena = arena
+	robots.deaths.clock = RobotDeathDecay.for_stage(stage as ArenaStage)
+	robots.deaths.bind(arena)
 	robots.rigs = rigs
 	robots.pipe = react.pipe
 	robots.consumed = hidden

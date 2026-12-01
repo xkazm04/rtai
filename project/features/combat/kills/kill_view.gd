@@ -48,6 +48,7 @@ var _grounds: Dictionary[int, KillGround] = {}
 ## Each kill's parts under one holder (its alpha is the body's fade), the kill's victim by serial.
 var _holders: Dictionary[int, Node2D] = {}
 var _victim: Dictionary[int, int] = {}
+var _shutdown: Dictionary[int, RobotDeathDecay] = {}
 
 
 func bind(p_kills: SignatureKills) -> void:
@@ -69,6 +70,9 @@ func bind(p_kills: SignatureKills) -> void:
 func _process(_delta: float) -> void:
 	if kills == null:
 		return
+	for s: int in _shutdown.keys():
+		if not _shutdown[s].tint_shutdown(_holders[s], _victim[s], kills.tick):
+			release_body(_victim[s])
 	frames += 1
 	spent_us += _frame_us
 	if _frame_us > worst_us:
@@ -222,6 +226,10 @@ func _parts(
 	victim_id: int, serial: int, row: SignatureKill, at: Vector2, dir: Vector2
 ) -> Array[Node2D]:
 	var rig: CutRig = rig_lookup.call(victim_id) if rig_lookup.is_valid() else null
+	if row.style == &"shutdown" and rig != null and rig.get_parent() is ArenaRobotRigs:
+		var clock: RobotDeathDecay = (rig.get_parent() as ArenaRobotRigs).deaths.clock
+		if clock != null and clock.local:
+			_shutdown[serial] = clock
 	return styles.parts(rig, serial, row, at, dir)
 
 
@@ -250,7 +258,8 @@ func release_stain(victim_id: int) -> void:
 
 ## 1, or the kill's victim body's sink (CorpseDecay: its scale while it decays) for `serial`.
 func body_sink(serial: int) -> float:
-	return decay.sink_of(_victim_of(serial)) if decay != null else 1.0
+	var ledger: CorpseDecay = _shutdown[serial].decay if _shutdown.has(serial) else decay
+	return ledger.sink_of(_victim_of(serial)) if ledger != null else 1.0
 
 
 func _victim_of(serial: int) -> int:
@@ -272,6 +281,8 @@ func _fade() -> void:
 
 
 func _free_parts(serial: int) -> void:
+	@warning_ignore("return_value_discarded")
+	_shutdown.erase(serial)
 	if _holders.has(serial):
 		_holders[serial].queue_free()
 		@warning_ignore("return_value_discarded")

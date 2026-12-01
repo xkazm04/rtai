@@ -19,6 +19,7 @@ const CARDS: Array[StringName] = [
 static var _table: SignatureKillTable = null
 
 var arena: CombatArena = null
+var clock: RobotDeathDecay = null
 ## Victim ids whose death this draws (their card and rig stay hidden).
 var taken: Dictionary[int, bool] = {}
 var _weapon: Dictionary[int, StringName] = {}
@@ -37,6 +38,10 @@ func bind(p_arena: CombatArena) -> void:
 func _on_kill(
 	victim: Fighter, weapon: StringName, _d: Vector2, _at: Vector2, kind: StringName
 ) -> void:
+	if clock != null:
+		clock.book(victim.id, arena.tick)
+	if not ArenaRobotRigs.takes(victim):
+		return
 	_weapon[victim.id] = weapon
 	_kind[victim.id] = kind
 
@@ -91,14 +96,28 @@ func fx_of(id: int) -> RobotDeathFx:
 
 ## Frees the deaths of bodies that decayed (`gone`), stood up again or left the arena.
 func sweep(gone: Dictionary[int, bool]) -> void:
+	if clock != null:
+		clock.step(arena.tick)
 	for id: int in _fx.keys():
 		var h: Fighter = _fighter(id)
-		if gone.has(id) or h == null or h.alive():
+		var expired: bool = h == null if clock == null else not clock.decay.bodies.has(id)
+		if gone.has(id) or expired or (h != null and h.alive()):
 			_fx[id].queue_free()
 			@warning_ignore("return_value_discarded")
 			_fx.erase(id)
 			@warning_ignore("return_value_discarded")
 			taken.erase(id)
+		elif clock != null:
+			clock.apply(_fx[id], id)
+
+
+func forget(id: int) -> void:
+	@warning_ignore("return_value_discarded")
+	_weapon.erase(id)
+	@warning_ignore("return_value_discarded")
+	_kind.erase(id)
+	if clock != null:
+		clock.revive(id)
 
 
 func _fighter(id: int) -> Fighter:
@@ -128,13 +147,13 @@ static func make(kind: StringName) -> RobotDeathFx:
 
 
 ## The robot's whole-figure card as drawn now (a visible card view sprite on the rig), or null.
-static func card_of(rig: CutRig) -> Sprite2D:
+static func card_of(rig: CutRig, visible_only: bool = true) -> Sprite2D:
 	for key: StringName in CARDS:
 		if rig.has_meta(key):
 			var c: Variant = rig.get_meta(key)
 			if c is Sprite2D and is_instance_valid(c):
 				var spr: Sprite2D = c
-				if spr.visible and spr.texture != null:
+				if (spr.visible or not visible_only) and spr.texture != null:
 					return spr
 	return null
 
