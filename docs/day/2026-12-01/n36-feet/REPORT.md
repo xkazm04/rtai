@@ -80,7 +80,10 @@ The base measurements and warden check landed in `aa03bae48`. War art and pad re
 - `node tools/lint/lint.mjs` passed all 20 checks over 2,665 GDScript files, including the tool tests and enemy-register checks.
 - All 68 distinct headless scenarios passed. The first process exited during `prologue_pilot` after recording 35 passes and no failed assertions. The pilot then passed alone. The remaining 32 passed in four batches of eight through the same scenario runner. No digest needed a new pin.
 - The first mutation sample for `project/features/characters/war_walk_contact.gd` caught 19/20 faults with zero invalid cases and zero timeouts. The survivor allowed either a mid-stance turn or a pitch change to keep using the old landing point unless both happened together. Added a test for each change occurring independently.
+- The focused mutation rerun reached the shared brief’s 20-minute queue limit and stopped before launching. The new GUT test passed on the shipped code. A separate calculation using the committed p70 pad coordinates puts the survivor at (25.025, 0) on the turn where the test expects (5, 6), a 20.90 px discrepancy. The measured mutation score remains 19/20.
 - FFprobe verified 1,080 video frames and an 18-second soundtrack in each 1080p60 film. Both capture arms emitted Godot resource-cleanup messages on shutdown. Each delivered the complete track with zero script errors. The encoded takes replaced the raw AVIs.
 - Repeating the fixed-camera captures with `--cop-step=off` produced 3.80–5.03 px of shield sole travel. The new war drawings alone held the scripted straight walks to 0.24–0.60 px. The real crossing in F4 shows why the walker also needs the live anchor.
 
 The raw fixed-camera tracks, scale shots, prologue exposures, survival capture scripts and test logs are in `M/measurements/captures.zip`.
+
+Elapsed time was approximately 104 minutes, including generation, rendering and the final queue wait.
