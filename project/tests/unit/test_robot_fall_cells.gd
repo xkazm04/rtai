@@ -107,6 +107,8 @@ func test_a_landed_wreck_tracks_a_pitch_change_without_another_fall() -> void:
 
 
 func test_comparison_keeps_the_riddled_standing_copy() -> void:
+	LaunchArgs.parse()
+	assert_true(RobotDeathDecay.enabled())
 	ViewMode.select("tilt70")
 	LaunchArgs.parse(["--robot-wrecks=off"])
 	var fx: RobotDeathFall = _kill(&"robot_gunner", false)

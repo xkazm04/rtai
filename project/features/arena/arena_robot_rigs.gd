@@ -66,8 +66,11 @@ func _process(_delta: float) -> void:
 			continue
 		if _lingers(id):
 			_pose_fighter(h, steps)
-		else:
+		elif deaths.clock != null:
 			_retire(id)
+		else:  # The comparison keeps the last pose of an untyped card after a street clear.
+			@warning_ignore("return_value_discarded")
+			_dead.erase(id)
 
 
 func _lingers(id: int) -> bool:
@@ -99,7 +102,7 @@ func _pose_fighter(h: Fighter, steps: int) -> void:
 	for _k: int in steps:
 		rig.drive(SimClock.TICK_DT)
 	RigDetail.sync(rig)
-	if deaths.clock != null and deaths.clock.decay.bodies.fade_k(h.id) > 0.0:
+	if not h.alive() and deaths.clock != null and deaths.clock.decay.bodies.fade_k(h.id) > 0.0:
 		var card: Sprite2D = RobotDeaths.card_of(rig)
 		if card != null:
 			deaths.clock.apply(card, h.id, card.scale)  # its view placed it afresh above

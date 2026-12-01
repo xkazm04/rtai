@@ -10,7 +10,7 @@ var _shutdowns: BrutalityHook
 
 
 static func enabled() -> bool:
-	return LaunchArgs.value("--robot-wrecks") == "on"
+	return LaunchArgs.value("--robot-wrecks") != "off"
 
 
 static func for_stage(stage: ArenaStage) -> RobotDeathDecay:

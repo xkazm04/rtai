@@ -187,3 +187,14 @@ func test_all_type_wrecks_follow_the_same_fade_root() -> void:
 		assert_true(fx.modulate.is_equal_approx(ArtIds.INK), type)
 		assert_almost_eq(fx.scale.x, 0.699414, 0.00001, type)
 		host.arena.tick = 0
+
+
+func test_comparison_keeps_an_untyped_card_after_the_street_clear() -> void:
+	host.deaths.clock = null
+	var h: Fighter = _spawn(&"robot_gunner")
+	_kill(h, &"untyped")
+	var card: Sprite2D = RobotDeaths.card_of(host.rig_for(h.id))
+	host.arena.hostiles.clear()
+	_at(440)
+	assert_true(card.visible)
+	assert_eq(card.modulate, Color.WHITE)
