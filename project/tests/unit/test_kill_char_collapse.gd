@@ -37,7 +37,15 @@ func test_every_kind_with_a_char_cell_collapses() -> void:
 
 
 func test_a_kind_without_the_drawing_keeps_the_fade() -> void:
-	var body: Node2D = _body("ped/head_shopper")
+	var row: String = "ped/head_shopper"
+	var rig: CutRig = autofree(CutRig.new())
+	rig.head_card = autofree(Sprite2D.new())
+	rig.head_card.set_meta(&"street_row", row)
+	var body: Node2D = _body(row)
+	body.remove_meta(KillCharCells.META)
+	KillCharCells.tag(body, rig)
+	assert_false(body.has_meta(KillCharCells.META))
+	assert_null(KillCharCells.swap(body))
 	assert_false(KillCharCells.collapse(body, 0.5))
 	body.free()
 
