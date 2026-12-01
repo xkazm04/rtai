@@ -16,6 +16,8 @@ var profile: StringName = &"human"
 var controls: StringName = &"legacy"
 var waves: Array[Dictionary] = []
 var death_by: StringName = &"unknown"
+## wk 02 CL-04: rows granted before wave 1 (RunLoadout); written only when non-empty.
+var loadout: Array[StringName] = []
 
 
 func begin_wave(enemies: Dictionary) -> void:
@@ -36,6 +38,11 @@ func to_result() -> Dictionary:
 	}
 	if wave_timeout_s > 0:
 		result["wave_timeout_s"] = wave_timeout_s
+	if not loadout.is_empty():
+		var ids: Array[String] = []
+		for id: StringName in loadout:
+			ids.append(String(id))
+		result["loadout"] = ids
 	if capped:
 		result["capped"] = true
 	if not alive:

@@ -11,6 +11,12 @@
         "tonnage": 4
       }
     },
+    "scout": {
+      "armour_bonus": 2,
+      "counter_bonus": 7,
+      "face": "front",
+      "lookahead": 1
+    },
     "stat": {
       "base": 4,
       "refs": {

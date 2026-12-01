@@ -57,3 +57,8 @@ func pick_value(kind: StringName, ref: StringName) -> float:
 	var base: float = values.get("base", 0.0)
 	var extra: float = refs.get(ref, 0.0)
 	return base + extra
+
+
+## wk 02 CL-04: pick_values.scout (counter_bonus, armour_bonus, lookahead, face); {} when absent.
+func scout() -> Dictionary:
+	return _pick_values.get("scout", {})

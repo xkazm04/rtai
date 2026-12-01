@@ -182,6 +182,11 @@ func pick_wave() -> int:
 	return _pick_wave
 
 
+## wk 02 CL-04: this session's composer, read only (BossIntel previews the next boss from it).
+func composer() -> GauntletComposer:
+	return _composer
+
+
 func _next_offer() -> void:
 	var held: Array[StringName] = _bonuses.owned()
 	while _pick_wave < _run.wave:

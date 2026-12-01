@@ -33,6 +33,39 @@
           ],
           "type": "object"
         },
+        "scout": {
+          "additionalProperties": false,
+          "description": "wk 02 CL-04 --pick=scout: added to a weapon card that is EFFECTIVE (BossIntel) against the next boss within lookahead waves on face, and armour_bonus against the next wave main robot",
+          "properties": {
+            "armour_bonus": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "counter_bonus": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "face": {
+              "enum": [
+                "front",
+                "rear",
+                "any"
+              ],
+              "type": "string"
+            },
+            "lookahead": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "armour_bonus",
+            "counter_bonus",
+            "face",
+            "lookahead"
+          ],
+          "type": "object"
+        },
         "stat": {
           "additionalProperties": false,
           "properties": {

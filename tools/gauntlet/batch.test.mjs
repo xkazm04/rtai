@@ -274,3 +274,9 @@ test('an arm flag the gauntlet entry does not declare exits 2 in tools/dev/run.m
   assert.deepEqual(doc.runs.map((r) => r.exit), [2]);
   assert.equal(doc.runs[0].ok, false);
 });
+
+test('the scout picker is a pick policy the batch forwards', () => {
+  const [job] = plan(parseArgs(['--profile=average', '--pick=scout', '--seeds=1']));
+  assert.ok(job.argv.includes('--pick=scout'));
+  assert.throws(() => parseArgs(['--profile=average', '--pick=clever', '--seeds=1']), /--pick must be/);
+});

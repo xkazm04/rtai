@@ -38,7 +38,7 @@ export function parseArgs(argv) {
   options['dry-run'] = { type: 'boolean' };
   const { values: v } = parseOptions({ args: argv, options });
   const profile = choice('profile', v.profile, [...PROFILES, 'all']);
-  const pick = choice('pick', v.pick, ['random', 'greedy']);
+  const pick = choice('pick', v.pick, ['random', 'greedy', 'scout']);
   const family = choice('runner', v.runner ?? 'gauntlet', ['gauntlet', 'pit']);
   if (family === 'pit' && v.entry) throw new Error('--entry selects a wave arena and cannot be used with --runner=pit');
   const runner = family === 'pit' ? family : choice('entry', v.entry ?? 'gauntlet', ['gauntlet', 'survival']);

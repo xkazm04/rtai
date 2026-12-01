@@ -292,6 +292,15 @@
       ],
       "type": "object"
     },
+    "loadout": {
+      "description": "wk 02 CL-04: gauntlet_bonuses row ids granted before wave 1 (--start-loadout, RunLoadout)",
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": false
+    },
     "mods": {
       "additionalProperties": false,
       "properties": {
