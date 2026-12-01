@@ -9,6 +9,8 @@ const RECOVERY_TICKS: int = 6
 
 var actor_id: int
 var sheets: CastCards.Sheets
+var tick: int
+var flinch: HumanCardFlinch
 var attack: int = -1
 var hit_hold: float = 0.0
 var death_length: float = 0.3
@@ -53,13 +55,32 @@ static func strip(rig: CutRig) -> String:
 	return pose.path_for(rig) if pose != null else StreetWalkerCards.strip_of(rig)
 
 
+func living_hit(now: int) -> String:
+	return flinch.frame(now, sheets.hit) if flinch != null else ""
+
+
 func path_for(rig: CutRig) -> String:
+	if flinch != null and not StreetWalkerFall.down(rig):
+		var hit: String = living_hit(tick)
+		if not hit.is_empty():
+			return hit
 	if rig.react != null and rig.react.active():
 		if not StreetWalkerHit.grid_of(rig, "cop/head_swat").is_empty():
 			return sheets.hit
 	if StreetWalkerFall.down(rig):
 		return sheets.fall
 	return sheets.attack if attack >= 0 else sheets.walk
+
+
+static func face_hit(rig: CutRig, card: Sprite2D, pose: CastCardPose) -> void:
+	if (
+		pose != null
+		and pose.flinch != null
+		and pose.living_hit(pose.tick) == card.texture.resource_path
+	):
+		StreetWalkerHit.face(card, pose.flinch.direction)
+	elif rig.react != null:
+		StreetWalkerHit.face(card, rig.react.dir.rotated(rig.facing))
 
 
 static func row(rig: CutRig, stride: int) -> int:

@@ -324,7 +324,10 @@
         "2026-11-30: campaign cadence profile and recorded-input compatibility for n35 cadence (dev_loc 52560 -> 52562)",
         "2026-12-01: n35 judges J1: CastPlate writes the shadow-free body sheet the silhouette pack cuts (dev_loc 52561 -> 52577)",
         "2026-12-01: n35 judges J3: cast_prologue_tracks probe (dot tracks for the prologue-only kinds) (dev_loc 52577 -> 52701)",
-        "2026-12-01: n35 judges J3: cast_prologue_tracks --subjects (dev_loc 52701 -> 52707)"
+        "2026-12-01: n35 judges J3: cast_prologue_tracks --subjects (dev_loc 52701 -> 52707)",
+        "2026-12-01: --human-flinch for n35 react2 (dev_loc 52561 -> 52562)",
+        "2026-12-01: --human-flinch for n35 react2 (dev_loc 52562 -> 52564)",
+        "2026-12-01: n35 merge: react2 (dev_loc 52910 -> 52911)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -336,13 +339,13 @@
         "project/dev/cast": 4387,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
-        "project/dev/fight_n33": 2694,
+        "project/dev/fight_n33": 2696,
         "project/dev/foes_n31": 1280,
         "project/dev/foes_n32": 217,
         "project/dev/foes_n33": 1370,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2717,
+        "project/dev/gauntlet": 2718,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -379,7 +382,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 52908
+      "total": 52911
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -597,7 +600,8 @@
         "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (files_near_cap 13 -> 13)",
         "2026-11-28: --claw-graze for n33 fight (files_near_cap 13 -> 13)",
         "2026-11-27: n33 foes tell_stills probe (files_near_cap 13 -> 14)",
-        "2026-11-30: campaign cadence profile and recorded-input compatibility for n35 cadence (files_near_cap 14 -> 15)"
+        "2026-11-30: campaign cadence profile and recorded-input compatibility for n35 cadence (files_near_cap 14 -> 15)",
+        "2026-12-01: --human-flinch for n35 react2 (files_near_cap 14 -> 14)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -610,7 +614,7 @@
         "project/features/bosses/boss_hook.gd": 281,
         "project/features/bosses/servo/servo_rig.gd": 287,
         "project/features/combat/kills/kill_view.gd": 286,
-        "project/features/combat/react/react_link.gd": 298,
+        "project/features/combat/react/react_link.gd": 296,
         "project/features/combat/weapons/art/weapon_art.gd": 274,
         "project/features/combat/weapons/art/weapon_fx_art.gd": 287,
         "project/features/fx/combat_blood.gd": 297,
@@ -742,7 +746,10 @@
         "2026-12-01: n35 merge: survival + cadence/humans gauntlet flag lines combined (files_past_soft_cap 87 -> 87)",
         "2026-12-01: n35 audio: gauntlet and survival views attach StageAudio (files_past_soft_cap 87 -> 87)",
         "2026-11-30: campaign cadence profile and recorded-input compatibility for n35 cadence (files_past_soft_cap 85 -> 87)",
-        "2026-11-30: n35 campaign cadence profile and save compatibility (files_past_soft_cap 87 -> 87)"
+        "2026-11-30: n35 campaign cadence profile and save compatibility (files_past_soft_cap 87 -> 87)",
+        "2026-12-01: --human-flinch for n35 react2 (files_past_soft_cap 85 -> 86)",
+        "2026-12-01: --human-flinch for n35 react2 (files_past_soft_cap 86 -> 86)",
+        "2026-12-01: n35 merge: react2 (files_past_soft_cap 90 -> 90)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -752,9 +759,9 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 253,
-        "project/boot/prologue/prologue_command_view.gd": 255,
-        "project/boot/prologue/prologue_game.gd": 203,
+        "project/boot/launch_args.gd": 254,
+        "project/boot/prologue/prologue_command_view.gd": 253,
+        "project/boot/prologue/prologue_game.gd": 202,
         "project/boot/quest1_game.gd": 273,
         "project/core/replay/replay_log.gd": 204,
         "project/dev/arena/arena_game.gd": 299,
@@ -767,7 +774,7 @@
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_stills.gd": 288,
-        "project/dev/gauntlet/gauntlet.gd": 250,
+        "project/dev/gauntlet/gauntlet.gd": 251,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -802,7 +809,8 @@
         "project/features/combat/kills/kill_lab.gd": 213,
         "project/features/combat/kills/kill_view.gd": 286,
         "project/features/combat/react/crowd_react.gd": 235,
-        "project/features/combat/react/react_link.gd": 298,
+        "project/features/combat/react/react_link.gd": 296,
+        "project/features/combat/squad/foe_cast_view.gd": 201,
         "project/features/combat/squad/foe_sig_pair.gd": 201,
         "project/features/combat/squad/squad_mind.gd": 233,
         "project/features/combat/weapons/art/weapon_art.gd": 274,
@@ -835,7 +843,7 @@
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 89
+      "total": 90
     },
     "lane_named_dev_dirs": {
       "accepted": [

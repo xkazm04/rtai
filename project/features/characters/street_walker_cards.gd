@@ -195,6 +195,6 @@ static func place(rig: CutRig, card: Sprite2D) -> void:
 	)
 	StreetCopWalk.plant(rig, card)
 	if hit and not StreetWalkerHit.is_burn(str(card.get_meta(ON, ""))):
-		StreetWalkerHit.face(card, rig.react.dir.rotated(rig.facing))
+		CastCardPose.face_hit(rig, card, pose)
 		if StreetMulroneyHit.living(rig):
 			StreetMulroneyHit.anchor(card)

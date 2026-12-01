@@ -12,6 +12,14 @@ class Card:
 	var patrol: StreetCopWalk.Contact
 	var patrol_strip: String
 	var base_scale: Vector2
+	var block_arena: CombatArena
+	var block_until: int
+	var block_dir: Vector2
+
+	func brace(arena: CombatArena, dir: Vector2) -> void:
+		block_arena = arena
+		block_until = arena.tick + HumanCardFlinch.BRACE_TICKS
+		block_dir = dir
 
 	func pose(feed: RigFeed, i: int) -> void:
 		var view: ViewMode = ViewMode.shared()
@@ -31,6 +39,12 @@ class Card:
 		if centered:
 			rotation = feed.face[i] + PI * 0.5
 			return
+		if block_arena != null:
+			if block_arena.tick < block_until:
+				_draw_block(feed.ids[i])
+				return
+			block_arena = null
+			_configure(feed.ids[i])
 		var facing: Vector2i = RigHeadCard.frame_of(feed.face[i])
 		var phase: float = walked / (StreetQuestCards.STRIDE_M * SimConst.PX_PER_M)
 		var moving: bool = feed.vel[i].length() > StreetWalkerCards.MOVING
@@ -44,6 +58,16 @@ class Card:
 				skew = 0.0
 				scale = base_scale
 		flip_h = facing.y != 0
+
+	func _draw_block(id: int) -> void:
+		texture = StreetStrips.get_tex(StreetWalkerCards.DIR + HumanCardFlinch.BRACE)
+		vframes = 1
+		var cell: Vector2 = texture.get_size() / Vector2(hframes, 1)
+		offset = -cell * Vector2(0.5, StreetWalkerCards.FOOT_Y)
+		var height: float = StreetWalkerCards.HEIGHT_BY_ART.get(art, StreetWalkerCards.HEIGHT_M)
+		var k: float = StreetCrowdCards.body_scale(id, StreetCrowdCards.COP_SCALE_VAR)
+		scale = Vector2.ONE * (height * SimConst.PX_PER_M * k / cell.y)
+		StreetWalkerHit.face(self, block_dir)
 
 	func _configure(id: int) -> void:
 		rotation = 0.0

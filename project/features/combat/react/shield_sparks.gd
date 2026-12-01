@@ -97,11 +97,15 @@ func _round(
 	var metal: bool = victim.machine or blood.victims.robot_ids.has(victim.id)
 	var fx: BloodFx = blood.oil if metal else blood.blood
 	if fx != null:
-		fx.splash(
-			_arena.hit_at * SimConst.PX_PER_M,
-			_arena.hit_dir,
-			THUG_HIT if metal else GunFxWound.KIND
-		)
+		var at: Vector2 = _arena.hit_at * SimConst.PX_PER_M
+		if not metal and victim.archetype in HumanCardImpact.HUMAN and HumanCardFlinch.enabled():
+			var sprite: Sprite2D = card.body_card(victim.id)
+			if sprite != null and not sprite.centered:
+				at = (victim.pos - dir.normalized() * 0.10) * SimConst.PX_PER_M
+				at.y += (
+					sprite.to_global(sprite.get_rect().get_center()).y - sprite.global_position.y
+				)
+		fx.splash(at, _arena.hit_dir, THUG_HIT if metal else GunFxWound.KIND)
 
 
 ## Rivet's melee sprays (robot hits, through-the-slab bites) on `arena`'s hits.

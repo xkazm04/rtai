@@ -13,7 +13,8 @@ func _arena() -> CombatArena:
 
 func _hit(link: ReactLink, rig: CutRig, id: int, weapon: StringName) -> void:
 	link._wound(rig, id, link.hit_class_of(weapon), Vector2.LEFT, false)
-	link._heavy(rig, id, Vector2.LEFT, weapon)
+	rig.actor_id = id
+	PlasmaScorchView.wound(rig, Vector2.LEFT, weapon, link, link._arena.tick)
 
 
 func test_the_plasma_bolt_has_its_own_wound_family() -> void:

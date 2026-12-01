@@ -61,20 +61,7 @@ const HOLD_S: Dictionary[StringName, float] = {&"flinch": 0.2, &"stagger": 0.34}
 ## A death of these kinds opens on the same thrown-back cell over the fall grid's buckle (a body
 ## wilting on its feet read as no hit at all), until StreetWalkerFall's mid-fall frame takes it.
 const DEATH_KINDS: Array[StringName] = [&"death_bullet", &"death_blast", &"death_melee"]
-## it21: a drawn hit cell fills its cell's height (street_hit.py) but is drawn from a shallower
-## camera than the walk strips and fall grids, so its head and torso drew at about 0.65 x the
-## walking figure's: walk -> shrink -> grow over a death's first frames (film it20). Each
-## thrown-back grid draws at FILL x that (tools/art/street_hit_fill.py: its figure's thickness
-## against the mid-fall row it hands over to), scaled about the planted boot. The site grids
-## (SITE_GRIDS) were drawn at the walk's scale and keep 1. FILL_ON false = the before.
-## n15: the SWAT (v4) and elder (v3) grids are re-measured after their redraw (1.31, 1.17 before);
-## c-2, the walk-camera redraws of nine more kinds, re-measured too (before: patrol 1.37, cap 1.39,
-## hat 1.34, hood 1.35, jogger 1.29, punk 1.25, shopper 1.33, suit 1.40, thug 1.17).
-## n17 npc-react (owner: "policemen are changing sizes on hit"): the thrown-back grids now stand at
-## the kind's walk height (tools/art/street_hit_size.py: mean figure height of the 5 hit cells = the
-## mean of the 20 walk cells). The thickness match drew them 1.05-1.23 x taller (patrol 1.21, riot
-## 1.20, SWAT 1.36, cap 1.27, elder 1.20, hat 1.26, hood 1.25, jogger 1.19, punk 1.05, shopper 1.11,
-## suit 1.15, worker 1.19 before). Burn grids and the thug already stand at it and keep theirs.
+## Pixel-height corrections measured against the equipped walk cells. Scale about the boot.
 const FILL_ON: bool = true
 const FILL: Dictionary[String, float] = {
 	"cop_patrol_hit.png": 1.04,
@@ -116,6 +103,13 @@ static func grid_of(rig: CutRig, row: String) -> String:
 	if r.dying:
 		var open: bool = DEATH_KINDS.has(r.kind) and r.progress() < StreetWalkerFall.FALL_AT[1]
 		return GRIDS[row] if open else ""
+	if (
+		r.kind == &"shield"
+		and row == "cop/head_helmet"
+		and r.t < HumanCardFlinch.BRACE_TICKS * SimClock.TICK_DT
+		and HumanCardFlinch.enabled()
+	):
+		return HumanCardFlinch.BRACE
 	if r.kind == &"burn" and BURN_ON and BURN_GRIDS.has(row):
 		return flail_frame(BURN_GRIDS[row], r.t)
 	if StreetPedShock.active(r, row):

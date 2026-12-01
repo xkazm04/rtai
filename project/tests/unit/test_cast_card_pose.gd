@@ -9,6 +9,7 @@ var _sheets: CastCards.Sheets
 
 
 func before_each() -> void:
+	LaunchArgs.parse(["--human-flinch=on"])
 	_mode = ViewMode.shared()
 	ViewMode.select("combo")
 	var bus: EventBus = autofree(EventBus.new())
@@ -28,6 +29,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	LaunchArgs.parse()
 	ViewMode._shared = _mode
 
 
@@ -85,7 +87,7 @@ func test_hit_and_corpse_keep_the_loadout_through_demotion() -> void:
 	_arena.damage(_trooper, 1.0, 0, &"pistol")
 	_arena.struck.emit(_trooper, Vector2.RIGHT, false, &"pistol")
 	_step()
-	assert_eq(_card().texture.resource_path, _sheets.hit)
+	assert_eq(_card().texture.resource_path.get_file(), "rocket_trooper_flinch_hit.png")
 	assert_true(_card().flip_h)
 	_arena.damage(_trooper, 20.0, 0, &"pistol")
 	_arena.struck.emit(_trooper, Vector2.RIGHT, true, &"pistol")
@@ -124,11 +126,34 @@ func test_far_stride_and_wound_follow_distance_and_damage_ticks() -> void:
 	_arena.hit_dir = Vector2.RIGHT
 	_arena.damage(_trooper, 1.0, 0, &"pistol")
 	_step()
-	assert_eq(card.texture.resource_path, _sheets.hit)
+	assert_eq(card.texture.resource_path.get_file(), "rocket_trooper_flinch_hit.png")
 	assert_true(card.flip_h)
 	_arena.tick += SimClock.TICK_RATE
 	_step()
 	assert_eq(card.texture.resource_path, _sheets.walk)
+
+
+func test_living_hit_interrupts_the_tell_across_lods_then_recovers() -> void:
+	_trooper.tell_left = 12
+	for kind: StringName in [&"contractor", &"rocket_trooper"]:
+		_trooper.archetype = kind
+		_arena.hit_dir = Vector2.LEFT
+		_arena.wounded.emit(_trooper, &"chainsaw")
+		for distance: float in [0.0, 30.0]:
+			_host.rigs.focus = Vector2.RIGHT * distance * SimConst.PX_PER_M
+			for i: int in CharacterRigs.SELECT_EVERY:
+				_step()
+			assert_eq(_card().texture.resource_path.get_file(), String(kind) + "_flinch_hit.png")
+			assert_false(_card().flip_h, "the victim faces the blow")
+		_arena.tick += 22
+		_step()
+		assert_eq(_card().texture.resource_path.get_file(), String(kind) + "_flinch_hit.png")
+		_arena.tick += 1
+		_step()
+		assert_eq(_card().texture.resource_path, CastCards.current(kind).hit)
+		_arena.tick += 6
+		_step()
+		assert_eq(_card().texture.resource_path, CastCards.current(kind).attack)
 
 
 func test_pose_ownership_and_unsupported_pitch_use_the_placeholder() -> void:
