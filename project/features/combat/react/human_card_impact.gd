@@ -17,21 +17,23 @@ class Mark:
 
 
 var _arena: CombatArena
-var _link: ReactLink
+var _host: RigHost
+var _bleeds: bool
 var _guns: WeaponTable
 var _marks: Dictionary[Fighter, Mark] = {}
 
 
-func bind(arena: CombatArena, link: ReactLink) -> void:
+func bind(arena: CombatArena, host: RigHost) -> void:
 	_arena = arena
-	_link = link
+	_host = host
+	_bleeds = CombatBlood.requested("noir") != "ink"
 	_guns = WeaponTable.shipped()
 	@warning_ignore("return_value_discarded")
 	arena.wounded.connect(_wound)
 
 
 func _wound(h: Fighter, weapon: StringName) -> void:
-	if not h.alive() or h.machine or h.archetype not in HUMAN:
+	if _host.react == null or not h.alive() or h.machine or h.archetype not in HUMAN:
 		return
 	var saw: bool = weapon == MeleeWound.SAW
 	var block: bool = weapon == MeleeLethal.BLOCK
@@ -42,7 +44,9 @@ func _wound(h: Fighter, weapon: StringName) -> void:
 	mark.tick = _arena.tick
 	mark.direction = dir.normalized()
 	mark.plate = (
-		block or _link.shield_test(h, dir) or _link.card_shield.blocks(h, dir, weapon, _guns)
+		block
+		or _host.react.shield_test(h, dir)
+		or _host.react.card_shield.blocks(h, dir, weapon, _guns)
 	)
 	mark.saw = saw
 	_marks[h] = mark
@@ -56,7 +60,7 @@ func draw(view: Node2D) -> void:
 			@warning_ignore("return_value_discarded")
 			_marks.erase(h)
 			continue
-		var card: Sprite2D = _link.card_shield.body_card(h.id)
+		var card: Sprite2D = _host.react.card_shield.body_card(h.id)
 		if card == null or card.centered or not card.is_visible_in_tree():
 			continue
 		var centre: Vector2 = view.to_local(card.to_global(card.get_rect().get_center()))
@@ -75,7 +79,7 @@ func _stamp(view: Node2D, at: Vector2, mark: Mark, age: int) -> void:
 	var end: Vector2 = at + slash * length
 	var start: Vector2 = at - slash * length
 	view.draw_line(start, end, Ink.INK, 3.2 * size, true)
-	var colour: Color = Ink.CREAM if mark.plate else KillMarkArt.BLOOD
+	var colour: Color = Ink.CREAM if mark.plate or not _bleeds else KillMarkArt.BLOOD
 	view.draw_line(start, end, colour, 1.8 * size, true)
 	if mark.plate:
 		view.draw_line(at, at + mark.direction * 4.0 * size, Ink.CREAM, 1.4 * size, true)

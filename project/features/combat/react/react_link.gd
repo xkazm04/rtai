@@ -125,7 +125,7 @@ func apply(rigs: CharacterRigs) -> void:
 			_wound(rig, id, hit_class, dir, cover)
 			GunKnock.apply(r, pipe.table.weapon_k(weapon))
 			r.blow = StreetHitClass.blow_of(hit_class, weapon, r.kind)  # n17: the drawn class
-			if weapon == MeleeWound.SAW and r.kind == &"stagger" and HumanCardFlinch.enabled():
+			if weapon == MeleeWound.SAW and r.kind == &"stagger" and HumanCardFlinch.cop_sheet(rig):
 				r.blow = &"heavy"
 			_ghost_blow = false
 			PlasmaScorchView.wound(rig, dir, weapon, self, _arena.tick)

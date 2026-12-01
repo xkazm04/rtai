@@ -3,6 +3,7 @@ extends GutTest
 var _arena: CombatArena
 var _cop: Fighter
 var _ink: HumanCardImpact
+var _host: RigHost
 
 
 func before_each() -> void:
@@ -11,7 +12,9 @@ func before_each() -> void:
 	_cop = Fighter.make(Fighter.Kind.GUARD, 2, Vector2.RIGHT, 8.0)
 	_cop.archetype = &"patrol_cop"
 	_ink = HumanCardImpact.new()
-	_ink.bind(_arena, ReactLink.make(_arena))
+	_host = autofree(RigHost.new())
+	_ink.bind(_arena, _host)
+	_host.react = ReactLink.make(_arena)
 
 
 func test_round_and_saw_capture_the_actual_contact_and_expire_on_tick_nine() -> void:
@@ -70,4 +73,34 @@ func test_only_the_enabled_shooters_take_a_hold_and_recovery() -> void:
 	assert_eq(f.frame(36, "recover"), "")
 	LaunchArgs.parse(["--human-flinch=off"])
 	assert_false(HumanCardFlinch.admits(&"contractor", &"assault-rifle"))
+	LaunchArgs.parse()
+
+
+func test_hand_view_connects_before_the_cast_installs_the_react_link() -> void:
+	LaunchArgs.parse(["--human-flinch=on", "--blood=ink"])
+	var layer: PlasmaScorchView = PlasmaScorchView.new()
+	layer.arena = _arena
+	layer.host = autofree(RigHost.new())
+	add_child_autofree(layer)
+	layer.host.react = _host.react
+	_arena.wounded.emit(_cop, &"pistol")
+	assert_true(layer._impact._marks.has(_cop))
+	assert_false(layer._impact._bleeds)
+	LaunchArgs.parse()
+
+
+func test_only_an_ordinary_cop_card_can_use_the_heavy_street_sheet() -> void:
+	var rig: CutRig = autofree(CutRig.new())
+	LaunchArgs.parse(["--human-flinch=on"])
+	assert_false(HumanCardFlinch.cop_sheet(rig))
+	rig.plan = BodyPlan.new()
+	rig.plan.art_dir = "ped"
+	assert_false(HumanCardFlinch.cop_sheet(rig))
+	rig.plan.art_dir = "cop"
+	assert_true(HumanCardFlinch.cop_sheet(rig))
+	rig.head_card = autofree(Sprite2D.new())
+	var pose: CastCardPose = CastCardPose.new()
+	pose.actor_id = rig.actor_id
+	assert_true(pose.bind(rig))
+	assert_false(HumanCardFlinch.cop_sheet(rig))
 	LaunchArgs.parse()

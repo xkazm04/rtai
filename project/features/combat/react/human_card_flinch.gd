@@ -23,6 +23,15 @@ static func enabled() -> bool:
 	return LaunchArgs.value("--human-flinch") == "on"
 
 
+static func cop_sheet(rig: CutRig) -> bool:
+	return (
+		enabled()
+		and rig.plan != null
+		and rig.plan.art_dir == "cop"
+		and CastCardPose.of(rig) == null
+	)
+
+
 static func admits(kind: StringName, weapon: StringName) -> bool:
 	return enabled() and SHOOTERS.has(kind) and weapon not in [&"burn", &"flamethrower"]
 

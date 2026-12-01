@@ -26,9 +26,9 @@ var _impact: HumanCardImpact
 
 
 func _ready() -> void:
-	if arena != null and host != null and host.react != null and HumanCardFlinch.enabled():
+	if arena != null and host != null and HumanCardFlinch.enabled():
 		_impact = HumanCardImpact.new()
-		_impact.bind(arena, host.react)
+		_impact.bind(arena, host)
 
 
 ## A bolt staggers a body and leaves a scorch. The raised slab takes the bolt on its face.
@@ -43,7 +43,7 @@ static func wound(
 	if slab and HumanCardFlinch.enabled():
 		return
 	r.play(rig, family, dir, link.pipe.table)
-	if family == &"stagger" and HumanCardFlinch.enabled():
+	if family == &"stagger" and HumanCardFlinch.cop_sheet(rig):
 		r.blow = &"heavy"
 	if not slab:
 		mark(link.scorched, rig.actor_id, dir.rotated(-rig.facing), tick)
@@ -84,7 +84,11 @@ func _draw() -> void:
 		if rig == null or rig.torso == null:
 			continue
 		var c: Vector2 = to_local(rig.torso.global_position)
-		if HumanCardFlinch.enabled() and StreetWalkerCards.hides_parts(rig):
+		if (
+			h.archetype in HumanCardImpact.HUMAN
+			and HumanCardFlinch.enabled()
+			and StreetWalkerCards.hides_parts(rig)
+		):
 			c = to_local(rig.head_card.to_global(rig.head_card.get_rect().get_center()))
 		var ppm: float = Ink.PX_PER_M * rig.global_transform.get_scale().x / CutRig.SC
 		var list: Array = marks[h.id]
