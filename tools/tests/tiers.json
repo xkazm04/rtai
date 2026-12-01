@@ -1,6 +1,13 @@
 {
   "schema": "gtai.test-tiers/1",
   "slow": [
+    "tests/integration/test_cast_prologue_tracks.gd",
+    "tests/unit/test_city_police_parity.gd",
+    "tests/unit/test_city_zebra_clear.gd",
+    "tests/unit/test_dead_body_size.gd",
+    "tests/unit/test_ghost_flight_hosts.gd",
+    "tests/unit/test_pressure_takes.gd",
+    "tests/unit/test_prologue_pump_tell.gd",
     "tests/unit/test_save_slots.gd"
   ]
 }
