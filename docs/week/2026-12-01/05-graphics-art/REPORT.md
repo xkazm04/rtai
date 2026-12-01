@@ -22,6 +22,13 @@ Merged `int-week` at `7bcf3d59c` (registry). Every Godot and tools run went thro
 | GA-06 fits | NOT DONE | | Claw p55: the overshoot sits in the wind-up column of `p55/rivet_strike.png` (rows by `RivetFrames.BASE_OCT`: 45 -> row 1, 90 -> 0, 135 -> 5, 180 -> 6, 225 -> 7, 270 -> 4, 315 -> 3), the raised claw high over the helmet. The p70 fix took a `shift_tail` pass and then two Codex cells (n34, n35); each check is a ~10 min windowed render, and the machine stayed at 75-90 % CPU. Plasma p55: the overshoot is the wind-up cell's blade raised behind him at k5 (0/45/270/315); concept A keeps the shape, so this still needs a shorter or lower wind-up blade |
 | GA-08 | BLOCKED on 07 | | `PropCards.draw(item, t, rot, foot, w)` gets no footprint, and its caller is `chunk_view.gd` (07's). Need from 07: the footprint passed into the draw, or a call to a `PropCards.base(item, t, rot, at, ext)` from VC-16's split |
 
+### End-of-lane gate (session 2)
+`node tools/evidence/run.mjs --no-bench` at `f50825811`, through the governor: **all PASS**. Lint 20/20;
+unit 5,385 passed, 0 failed, 2 skipped; scenarios 68/68; parity bit-exact over 1,200 steps (planted
+mutation caught at step 629); selftest look goldens 11/11 and block goldens 5/5, no new off-doctrine
+accents; release-compile 1,114 loaded, 0 failed. No reels (no default changed: every new look is
+behind a flag that is off).
+
 ### Mutation (ArtVariants, `--max=20`)
 killed 16 / (16 + 4) = **80 %** (bar 80 %; session 1: 70 %), at `55d71069f`, 2,029 s. Survivors, all equivalent or unobservable: `:63` the log line's index, `:72` `_held.clear()` in `restore()`, `:89` the null pair in `check()` (only one can be null after `_take`'s exists guard), `:132` `and -> or` in `_image` (decompressing an uncompressed image is a no-op).
 
