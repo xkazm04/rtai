@@ -21,6 +21,8 @@ var move_use: float
 var form_use: float
 var large_tell_bonus: float
 var threat_weights: Dictionary[StringName, float] = {}
+## wk 04 AI-11: how it moves in a fight (BotStyle; brawl = the n-series brawler, unchanged).
+var style: BotStyle = BotStyle.named("brawl")
 var _pick_values: Dictionary = {}
 
 
