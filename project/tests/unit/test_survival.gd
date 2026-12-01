@@ -21,6 +21,23 @@ func after_each() -> void:
 	yard.close()
 
 
+func test_yard_floor_uses_painted_concrete_and_jointed_walls() -> void:
+	var entry := preload("res://dev/survival/survival.gd").new()
+	entry.session = yard
+	var args: ArenaArgs = ArenaArgs.new()
+	var floor_view: ArenaFloorView = autofree(entry._floor(args))
+	assert_eq(
+		floor_view.floor_texture.resource_path, "res://features/city/art/d5/ground/dock_yard.png"
+	)
+	assert_eq(floor_view.floor_repeat_m, 22.0)
+	assert_true(floor_view.jointed_walls)
+	args.values["--yard-floor"] = "dock"
+	var dock: ArenaFloorView = autofree(entry._floor(args))
+	assert_null(dock.floor_texture)
+	assert_false(dock.jointed_walls)
+	entry.free()
+
+
 func test_ring_spreads_a_seeded_rotation_and_clamps_to_the_interior() -> void:
 	var inside: Rect2 = Rect2(-20, -18, 40, 36)
 	var ring: SurvivalRing = SurvivalRing.new(RngRegistry.new(7), inside, 21.0)

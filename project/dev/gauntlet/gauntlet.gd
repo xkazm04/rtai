@@ -219,6 +219,8 @@ static func invalid_flag(args: ArenaArgs, known: PackedStringArray) -> String:
 				valid = s in ["legacy", "wheel"]
 			"--edge-marks":
 				valid = s in ["off", "on"]
+			"--yard-floor":
+				valid = s in ["dock", "yard"]
 			"--gun-cadence":
 				valid = s in ["old", "new"]
 			"--foe-fire":

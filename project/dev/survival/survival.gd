@@ -14,6 +14,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--wave-timeout",
 	"--pick-hold",
 	"--edge-marks",
+	"--yard-floor",
 	"--gore",
 	"--kill-feed"
 ]
@@ -90,7 +91,7 @@ func _open_view(args: ArenaArgs) -> void:
 	session.world.set_process(false)
 	view = CollectCallView.new()
 	view.stage_view.free()
-	view.stage_view = ArenaFloorView.new()
+	view.stage_view = _floor(args)
 	view.px_per_m = camera_ppm
 	view.bind(session.stage, CollectCallWorld.new(session.stage), null)
 	add_child(view)
@@ -116,6 +117,15 @@ func _open_view(args: ArenaArgs) -> void:
 	session.live.viewport = get_viewport()
 	session.live.origin_px = func() -> Vector2: return get_viewport().get_visible_rect().size * 0.5
 	session.live.px_per_m = func() -> float: return view.px_per_m
+
+
+func _floor(args: ArenaArgs) -> ArenaFloorView:
+	var floor_view: ArenaFloorView = ArenaFloorView.new()
+	if args.text("--yard-floor", "yard") == "yard":
+		floor_view.floor_texture = preload("res://features/city/art/d5/ground/dock_yard.png")
+		floor_view.floor_repeat_m = session.interior.size.x * 0.5
+		floor_view.jointed_walls = true
+	return floor_view
 
 
 func _open_cards(args: ArenaArgs, hud: GauntletHud, cast: ArenaRigs) -> void:
