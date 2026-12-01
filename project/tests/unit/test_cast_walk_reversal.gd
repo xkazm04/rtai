@@ -101,7 +101,7 @@ func test_backpedal_reverses_the_four_drawings_only_at_touchdown() -> void:
 	for col: int in [1, 3]:
 		for flip: int in 2:
 			var face := Vector2i(col, flip)
-			var forward := Vector2(-1 if flip else 1, 1 if col == 1 else -1)
+			var forward := Vector2(-1 if flip else 1, 1 if col == 1 else -1).normalized()
 			for base: int in [0, 4, 8]:
 				pose.new_stance = true
 				assert_eq(CopDiagonalStep.drawing(pose, base, face, -forward), base + 3)
@@ -114,3 +114,31 @@ func test_backpedal_reverses_the_four_drawings_only_at_touchdown() -> void:
 				assert_eq(CopDiagonalStep.drawing(pose, base, face, forward), base)
 				assert_eq(CopDiagonalStep.drawing(pose, base, face, forward.orthogonal()), base)
 			assert_eq(CopDiagonalStep.drawing(pose, 2, Vector2i(2, flip), -forward), 2)
+
+
+func test_strafe_reverses_above_a_quarter_backwards() -> void:
+	var pose := StreetPatrolPose.new()
+	assert_gt(pose.configure("p70/" + CastRiotAnchors.EIGHT, 8, false), 0.0)
+	var ahead := Vector2(1, 1).normalized()
+	for backwards: float in [0.24, 0.25, 0.26]:
+		var across: float = sqrt(1.0 - backwards * backwards)
+		var heading: Vector2 = ahead.orthogonal() * across - ahead * backwards
+		pose.new_stance = true
+		var cell: int = CopDiagonalStep.drawing(pose, 0, Vector2i(1, 0), heading)
+		assert_eq(cell, 0 if backwards <= 0.25 else 3)
+
+
+func test_riot_and_swat_comparison_keeps_both_shoes_centred_on_the_old_glide() -> void:
+	for name: String in [CastRiotAnchors.EIGHT, CastSwatAnchors.EIGHT]:
+		var pose := StreetPatrolPose.new()
+		assert_gt(pose.configure("p70/" + name, 8, false), 0.0)
+		pose.plant_diagonals = false
+		var scale_px := Vector2(0.25, 0.3)
+		for col: int in [1, 3]:
+			var first_x: float = pose.marks[col * 8].x
+			var other_x: float = pose.marks[col * 8 + 4].x
+			for r: int in [0, 4]:
+				var xf: Transform2D = pose.pose(Vector2.ZERO, r, Vector2i(col, 0), scale_px, 0.5)
+				var ink: Vector4 = pose.marks[col * 8 + r]
+				var expected := Vector2(ink.x - (first_x + other_x) * 0.5, ink.y) * scale_px
+				assert_almost_eq(xf * Vector2(ink.x, ink.y), expected, Vector2.ONE * 0.0005)
