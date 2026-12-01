@@ -46,9 +46,7 @@ func build() -> void:
 func pose(a: int) -> void:
 	var sag: float = ease_out(span(a, SAG.x, SAG.y))
 	lay(-0.1 * sag, lerpf(1.0, 0.8, sag))
-	if not still and a < SURGE:
-		var k: float = 0.5 + 0.5 * span(a, 0, SURGE)
-		pivot.position.x += sin(a * 2.9) * 0.018 * ppm * k
+	pivot.position.x += shudder(a)
 	var jolt: float = 1.0 - span(a, SURGE, SURGE + 6) if a >= SURGE else 0.0
 	pivot.scale.y *= 1.0 + 0.04 * jolt
 	var flare: float = 1.0 if a >= SURGE and a < SURGE + FLARE_TICKS else 0.0
@@ -61,9 +59,8 @@ func pose(a: int) -> void:
 func paint_under(a: int) -> void:
 	if a < SURGE:
 		return
-	var g: float = span(a, SURGE, SURGE + 8)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
-	draw_circle(Vector2.ZERO, 1.2 * g * ppm, Color(RobotDeathArt.SOOT, 0.45))
+	draw_circle(Vector2.ZERO, scorch_px(a), Color(RobotDeathArt.SOOT, 0.45))
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -77,17 +74,41 @@ func paint_over(a: int) -> void:
 	var b: int = a - SURGE
 	over_art.flash(core, b, 10, 1.4)
 	over_art.sparks(core, Vector2.UP, b, 14, 2.8)
-	if b < LEAP_TICKS:
+	if leaping(a):
 		for i: int in 6:
 			var foot: Vector2 = Vector2.RIGHT.rotated(TAU * (i + 0.3) / 6.0) * 1.7 * ppm
 			_arc([core, core.lerp(foot * Vector2(1.0, 0.5), 0.6), foot * Vector2(1.0, 0.5)], 4 + i)
 	if a >= SMOKE_AT:
 		for k: int in 2:
 			over_art.smoke(on_body(0.95, -0.35 + 0.3 * k), a - SMOKE_AT, 5, 0.2, 70)
-	if a < EMBERS_UNTIL:
+	if ember_age(a) >= 0:
 		var n: int = (a - SURGE) / EMBER_GAP
 		var at: Vector2 = on_body(0.3 + 0.5 * art.rnd(n), art.rnd(n + 9) - 0.5)
-		over_art.sparks(at, Vector2.UP, (a - SURGE) % EMBER_GAP, 4, 1.8)
+		over_art.sparks(at, Vector2.UP, ember_age(a), 4, 1.8)
+
+
+## The shudder while the current crawls (px across), growing toward the surge; none after it.
+func shudder(a: int) -> float:
+	if still or a < 0 or a >= SURGE:
+		return 0.0
+	return sin(a * 2.9) * 0.018 * ppm * (0.5 + 0.5 * span(a, 0, SURGE))
+
+
+## True while the surge's arcs leap from the core to the street.
+func leaping(a: int) -> bool:
+	return a >= SURGE and a < SURGE + LEAP_TICKS
+
+
+## The scorch the surge leaves (px radius): grows over 8 ticks from the surge to 1.2 m.
+func scorch_px(a: int) -> float:
+	return 1.2 * span(a, SURGE, SURGE + 8) * ppm if a >= SURGE else 0.0
+
+
+## The age of the dying spark now (ticks into its EMBER_GAP cycle), or -1 outside the embers.
+func ember_age(a: int) -> int:
+	if a < SURGE or a >= EMBERS_UNTIL:
+		return -1
+	return (a - SURGE) % EMBER_GAP
 
 
 ## Arc `i`'s path at tick `a` (px): its ends wander up and across the body, a kink between.

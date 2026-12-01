@@ -133,23 +133,59 @@ func test_the_arcs_crawl_on_the_body() -> void:
 		assert_true(p.y <= -0.09 * fx.height_px and p.y >= -0.86 * fx.height_px, str(p))
 
 
-func test_the_chainsaw_finish_pops_the_core_only_with_the_flag() -> void:
-	var on: RobotDeathFx = _kill(&"chainsaw", ["--war-saw-pop=on"])
-	assert_true(on is RobotDeathBurst)
-	assert_true((on as RobotDeathBurst).pop)
-	assert_eq(RobotDeathBurst.POP_AT, 40, "after the five plates, as the head tears off")
-
-
 func test_the_chainsaw_finish_off_has_no_pop() -> void:
 	assert_false((_kill(&"chainsaw", ["--war-saw-pop=off"]) as RobotDeathBurst).pop)
-
-
-func test_a_plain_rend_death_never_pops() -> void:
-	assert_false(
-		(_kill(&"chainsaw", ["--war-saw-pop=on", "--war-fatality=off"]) as RobotDeathBurst).pop
-	)
 
 
 func test_both_ship_on_by_default() -> void:
 	assert_true(_kill(&"electro_baton", []) is RobotDeathOverload, "the overload with no flag")
 	assert_true(RobotDeathType.war_saw_pop())
+
+
+func test_the_surge_timeline() -> void:
+	var fx: RobotDeathOverload = (
+		_kill(&"electro_baton", ["--war-overload=on"]) as RobotDeathOverload
+	)
+	var s: int = RobotDeathOverload.SURGE
+	assert_eq(fx.shudder(s), 0.0, "no shudder once it surged")
+	assert_ne(fx.shudder(5), 0.0, "it shudders while the current crawls")
+	for a: int in s:
+		assert_true(absf(fx.shudder(a)) <= 0.018 * fx.ppm + 0.0001, str(a))
+	assert_almost_eq(
+		fx.shudder(5), sin(5 * 2.9) * 0.018 * fx.ppm * (0.5 + 0.5 * 5.0 / 56.0), 0.0001
+	)
+	assert_false(fx.leaping(s - 1))
+	assert_true(fx.leaping(s))
+	assert_true(fx.leaping(s + 9))
+	assert_false(fx.leaping(s + 10))
+	assert_eq(fx.scorch_px(s - 1), 0.0)
+	assert_almost_eq(fx.scorch_px(s + 4), 0.6 * fx.ppm, 0.001)
+	assert_almost_eq(fx.scorch_px(s + 40), 1.2 * fx.ppm, 0.001)
+	assert_eq(fx.ember_age(s - 1), -1)
+	assert_eq(fx.ember_age(s + 30), 1)
+	assert_eq(fx.ember_age(RobotDeathOverload.EMBERS_UNTIL), -1)
+
+
+func test_reduced_motion_holds_still() -> void:
+	var fx: RobotDeathOverload = (
+		_kill(&"electro_baton", ["--war-overload=on"]) as RobotDeathOverload
+	)
+	fx.still = true
+	assert_eq(fx.shudder(5), 0.0)
+
+
+func test_the_arcs_span_the_body() -> void:
+	var fx: RobotDeathOverload = (
+		_kill(&"electro_baton", ["--war-overload=on"]) as RobotDeathOverload
+	)
+	var h: float = fx.height_px
+	var half_w: float = fx.width_px * 0.5
+	for i: int in RobotDeathOverload.ARCS:
+		for a: int in range(0, 56, 7):
+			var p: PackedVector2Array = fx.crawl(i, a)
+			assert_true(p[0].y <= -0.25 * h + 0.01 and p[0].y >= -0.85 * h - 0.01, "from %s" % p[0])
+			assert_true(absf(p[0].x) <= 0.8 * half_w + 0.01, "across %s" % p[0])
+			assert_true(p[2].y > p[0].y, "the arc runs down the body")
+			assert_true(p[2].y <= -0.1 * h + 0.01, "never under the feet")
+			assert_almost_eq(p[1].y, (p[0].y + p[2].y) * 0.5, 0.01, "the kink between")
+			assert_true(absf(p[1].x - (p[0].x + p[2].x) * 0.5) <= 0.06 * fx.ppm + 0.01)

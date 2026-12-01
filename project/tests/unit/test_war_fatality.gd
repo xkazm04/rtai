@@ -99,3 +99,13 @@ func test_a_small_robot_keeps_its_d2_cut_either_way() -> void:
 	assert_true(fx is RobotDeathCut, "the thug's chainsaw fatality is the cut")
 	assert_false(fx.war)
 	assert_eq(fx.lead, 0)
+
+
+func test_the_chainsaw_finish_ends_with_the_core_pop() -> void:
+	var fx: RobotDeathBurst = _kill(&"chainsaw", "on") as RobotDeathBurst
+	assert_true(fx.pop, "n36 routes2 W1: --war-saw-pop is on by default")
+	assert_eq(RobotDeathBurst.POP_AT, 40, "after the five plates, as the head tears off")
+
+
+func test_a_plain_rend_death_never_pops() -> void:
+	assert_false((_kill(&"chainsaw", "off") as RobotDeathBurst).pop)
