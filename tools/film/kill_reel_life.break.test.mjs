@@ -158,6 +158,7 @@ test('main accepts a long non-clip aftermath, launches its +150/+300/+600 beat s
   const code = await main([`--out=${outDir}`, '--weapons=katana', '--dirs=0', '--ppm=32', '--after=600', '--feel=off'], {
     ...quiet,
     runner: fake.runner,
+    checkAssets: () => ({ count: 0 }),
     state: () => ({ head: 'same', paths: {} }),
   });
   assert.equal(code, 0);

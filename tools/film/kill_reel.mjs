@@ -82,18 +82,18 @@ export function planFilm(job, side, reel, known = undefined, scout = false) {
 }
 
 /** Films a job, picks the beat frames, crops them about the kill; the rest of the frames go unless kept. */
-async function filmJob(job, side, reel, runner, known) {
+async function filmJob(job, side, reel, filmDeps, known) {
   const firstSeen = known !== undefined ? 'at the first zoom' : 'in its scout run';
   if (known === undefined && !reel.clips) {
     const scouted = planFilm(job, side, reel, undefined, true);
     if (scouted.error) return { outcome: 'fail', reasons: [scouted.error] };
-    const s = await filmOne(scouted, { runner });
+    const s = await filmOne(scouted, filmDeps);
     known = s.probe?.events?.kill?.[0];
     if (s.outcome === 'fail' || !Number.isInteger(known)) return { outcome: s.outcome === 'pass' ? 'unverifiable' : s.outcome, reasons: s.reasons.length ? s.reasons.map((r) => `scout: ${r}`) : ['scout: no kill'] };
   }
   const planned = planFilm(job, side, reel, known);
   if (planned.error) return { outcome: 'fail', reasons: [planned.error] };
-  const r = await filmOne(planned, { runner });
+  const r = await filmOne(planned, filmDeps);
   const k = r.probe?.events?.kill?.[0];
   if (r.outcome === 'fail' || !Number.isInteger(k)) return { outcome: r.outcome === 'pass' ? 'unverifiable' : r.outcome, reasons: r.reasons.length ? r.reasons : ['no kill'] };
   if (k <= TRIGGER_TICK) return { outcome: 'unverifiable', kill: k, reasons: [`the kill came at ${k}, not after the lab's trigger tick ${TRIGGER_TICK}: the sheet's reference column and the aftermath diff would show the dead`] };
@@ -149,7 +149,7 @@ export function parseArgv(argv) {
   return { flags, extra };
 }
 
-export async function main(argv, { out = console.log, err = console.error, runner, resolveSide, state = treeState } = {}) {
+export async function main(argv, { out = console.log, err = console.error, runner, checkAssets, resolveSide, state = treeState } = {}) {
   const parsed = parseArgv(argv);
   if (parsed.error) { err(`${parsed.error}\n${USAGE}`); return EXIT.usage; }
   if (parsed.flags.resheet !== undefined) {
@@ -197,7 +197,7 @@ export async function main(argv, { out = console.log, err = console.error, runne
     const now = side.live ? state(side.tree) : null;
     const moved = side.live ? movedLine(`${job.side} ${job.weapon} dir ${job.dir_deg} ${job.ppm} px/m`, began, now) : null;
     if (moved) out(moved);
-    const film = await filmJob(job, side, reel, runner, kills.get(key));
+    const film = await filmJob(job, side, reel, { runner, checkAssets }, kills.get(key));
     if (moved) film.tree_moved = treeMoves(began, now);
     if (film.outcome === 'fail' && (moved || dirtyAtStart)) out('kill_reel: this film ran on a live tree with uncommitted or moving project/ edits (above): if one broke a script, commit it and re-run with --rev=HEAD');
     if (!kills.has(key) && Number.isInteger(film.kill)) kills.set(key, film.kill);

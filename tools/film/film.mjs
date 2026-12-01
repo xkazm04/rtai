@@ -160,13 +160,13 @@ export function judge(res, opts, startedAt) {
   return { outcome: reasons.length ? 'unverifiable' : 'pass', reasons, probe, stills: wanted };
 }
 
-/** Films one shot. {outcome, reasons, probe, mp4, manifest}; `runner` is for tests. */
-export async function filmOne({ shot, opts }, { runner = runGodot } = {}) {
+/** Films one shot. Tests can supply the runner and the asset state it should see. */
+export async function filmOne({ shot, opts }, { runner = runGodot, checkAssets = staleAssets } = {}) {
   mkdirSync(opts.dir, { recursive: true });
   for (const name of readdirSync(opts.dir)) if (/^t\d+\.png$/.test(name)) rmSync(join(opts.dir, name), { force: true });
   rmSync(join(opts.dir, 'probe.json'), { force: true });
   const project = join(opts.tree, 'project');
-  const stale = staleAssets(project, { onFirstScan: () => console.error('film: first asset check in this tree, hashing every source once (up to a minute beside other lanes)') });
+  const stale = checkAssets(project, { onFirstScan: () => console.error('film: first asset check in this tree, hashing every source once (up to a minute beside other lanes)') });
   if (stale.pointers?.length) return { outcome: 'fail', reasons: [`${stale.pointers.length} asset(s) are Git LFS pointers, not images (${stale.pointers.slice(0, 5).join(', ')}): restore with \`git checkout -- <png> <png>.import\`; nothing imported or filmed`], probe: null, mp4: null, manifest: null };
   if (stale.count) {
     console.error(`film: ${stale.count} asset(s) changed since the last import (${stale.sample.join(', ')}): running --import, or the film draws the old pixels`);
@@ -175,7 +175,7 @@ export async function filmOne({ shot, opts }, { runner = runGodot } = {}) {
     if (imported.status !== 0 || imported.timedOut) return { outcome: 'fail', reasons: [`--import failed: ${describe(imported)}`], probe: null, mp4: null, manifest: null };
     const bad = importErrors(imported.out);
     if (bad.length) return { outcome: 'fail', reasons: [`--import exited 0 but an asset did not import: ${bad.slice(0, 3).map((l) => l.trim()).join(' | ')}`], probe: null, mp4: null, manifest: null };
-    const still = staleAssets(project);
+    const still = checkAssets(project);
     if (still.count) return { outcome: 'unverifiable', reasons: [`${still.count} asset(s) still do not match their import after --import (${still.sample.join(', ')}): this film would draw the old pixels`], probe: null, mp4: null, manifest: null };
   }
   const args = godotArgs(shot, opts);
