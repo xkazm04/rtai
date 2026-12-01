@@ -94,3 +94,19 @@ func test_the_shipped_table_parses_and_names_real_files() -> void:
 			assert_true(ResourceLoader.exists(variant), variant)
 			assert_eq(variant.get_file(), shipped.get_file(), "same file name")
 	assert_eq(ArtVariants.apply(rows, ArtVariants.picks(rows, [])).size(), 0)
+
+
+func test_a_missing_variant_file_is_refused() -> void:
+	var refused: PackedStringArray = ArtVariants.apply(_rows("no_such.png"), {"probe_kit": true})
+	assert_eq(refused.size(), 1)
+	assert_string_contains(refused[0], "missing file")
+
+
+func test_the_guard_reads_every_grid_row_and_defaults_to_one_cell() -> void:
+	var lower: Array[Dictionary] = _rows("variant_sole.png", {"grid": [2, 2]})
+	var refused: PackedStringArray = ArtVariants.apply(lower, {"probe_kit": true})
+	assert_eq(refused.size(), 1, "the second grid row's soles moved")
+	assert_string_contains(refused[0], "cell 0,1")
+	var whole: Array[Dictionary] = _rows("variant_sole.png")
+	assert_true(whole[0].erase("grid"))
+	assert_eq(ArtVariants.apply(whole, {"probe_kit": true}).size(), 1, "no grid: one cell")
