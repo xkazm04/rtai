@@ -12,13 +12,14 @@ static func bind(loop: SimLoop, actions: PlayerActions) -> void:
 	var flags: Array[String] = ReplayLog.launch_flags()
 	if not flags.is_empty():
 		options["flags"] = flags
-	loop.set_meta(&"record_options", options)
+	loop.set_record_options(options)
 
 
-## The loop and an active recorder share this header. A scripted pilot can attach
+## A scripted pilot can attach
 ## after recording has begun, before it supplies its first input.
 static func record_cadence(loop: SimLoop, old: bool) -> void:
-	var options: Dictionary = loop.get_meta(&"record_options")
+	var current: Dictionary = loop.get_meta(&"record_options")
+	var options: Dictionary = current.duplicate()
 	var flags: Array[String] = []
 	for flag: String in options.get("flags", []):
 		if flag.get_slice("=", 0) != "--gun-cadence":
@@ -26,6 +27,7 @@ static func record_cadence(loop: SimLoop, old: bool) -> void:
 	flags.append("--gun-cadence=old" if old else "--gun-cadence=new")
 	flags.sort()
 	options["flags"] = flags
+	loop.set_record_options(options)
 
 
 static func old_cadence(log: ReplayLog) -> bool:

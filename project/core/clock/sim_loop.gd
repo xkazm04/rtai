@@ -25,6 +25,14 @@ func set_input(source: InputSource) -> void:
 	_input = source
 
 
+## Replace the profile for an active recorder as well as future recordings.
+## Finished tapes keep the options they were sealed with.
+func set_record_options(options: Dictionary) -> void:
+	set_meta(&"record_options", options)
+	if _recording != null:
+		_recording.set_meta(&"record_options", options)
+
+
 ## Starts recording into a fresh log seeded like this world.
 func start_recording() -> void:
 	_recording = ReplayLog.new(_ctx.rng.master_seed())

@@ -136,6 +136,7 @@ func test_recording_and_in_memory_playback_use_the_session_profile() -> void:
 	loop.start_recording()
 	_session.stage.set_campaign_cadence(true)
 	var tape: ReplayLog = loop.finish_recording()
+	_session.stage.set_campaign_cadence(false)  # A sealed tape keeps its historical profile.
 	var recorded: Array = tape.to_dict().get("flags", [])
 	assert_eq(recorded, ["--bikes=2", "--gun-cadence=old", "--vault"])
 	for flags: Array in [[], ["--gun-cadence=old"], ["--gun-cadence=new"]]:
