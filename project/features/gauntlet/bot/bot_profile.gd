@@ -49,6 +49,7 @@ static func shipped(profile_id: StringName) -> BotProfile:
 		profile.large_tell_bonus = table.num(table.raw, "large_tell_bonus")
 		profile._pick_values = table.object(table.raw, "pick_values")
 		profile.threat_weights.assign(table.object(table.raw, "threat_weights"))
+		profile.style = BotStyle.named(LaunchArgs.value("--bot-style"))
 		return profile if table.ok() else null
 	return null
 
