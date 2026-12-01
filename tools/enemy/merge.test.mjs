@@ -104,3 +104,25 @@ test('evaluate: a spawner path that resolves nothing is path rot', () => {
   const reg = register({ spawners: [{ id: 'p', path: 'waves[].groups[].archetype', table: 'gauntlet' }] });
   assert.deepEqual(evaluate(inputs({ register: reg }), null, { waivers: [] }).issues, ['spawner p: gauntlet waves[].groups[].archetype resolves no kinds']);
 });
+
+test('cell: a decided stage (wk03 CB-08) holds a computed fail only with a dated decision line', () => {
+  const ok = cell('k', 'deployed', { decision: '[2026-11-30] DECISION foes: siege off', state: 'decided', stage: 'behaviour' }, got('fail'));
+  assert.equal(ok.effective, 'decided');
+  assert.equal(ok.issue, undefined);
+  const line = cell('k', 'deployed', { decision: 'docs/decisions.md:1866', state: 'decided', stage: 'behaviour' }, got('fail'));
+  assert.equal(line.issue, undefined);
+  const bare = cell('k', 'deployed', { decision: 'the owner said so', state: 'decided', stage: 'behaviour' }, got('fail'));
+  assert.match(bare.issue, /decided without a dated decision line/);
+  const stale = cell('k', 'deployed', { decision: 'docs/decisions.md:1', state: 'decided', stage: 'behaviour' }, got('pass'));
+  assert.match(stale.stale, /decided stage no longer needed/);
+});
+
+test('evaluate: a decided stage is not a waiver', () => {
+  const inp = inputs();
+  const k = inp.register.kinds[0];
+  k.stages.data = { decision: '[2026-12-02] DECISION x', state: 'decided' };
+  const r = evaluate(inp);
+  const id = 'data';
+  assert.ok(!r.waived.includes(`${k.id}/${id}`));
+  assert.ok(r.decided.includes(`${k.id}/${id}`));
+});
