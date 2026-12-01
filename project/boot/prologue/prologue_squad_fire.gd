@@ -46,7 +46,7 @@ func step(arena: CombatArena, line: PrologueFormation, tick: int, ordering: bool
 			continue
 		if burst and since % rifle.burst_gap_ticks == 0 and _aims.has(h.id):
 			_round(arena, h, rifle, h.pos.direction_to(_aims[h.id]))
-		elif not burst and not ordering and (tick + h.id * 23) % rifle.cooldown_ticks == 0:
+		elif not burst and not ordering and _rifle_tick(h.id, tick, rifle) == tick:
 			_round(arena, h, rifle, h.pos.direction_to(arena.rivet.pos))
 	for h: Fighter in line.shields:
 		if h.alive():
@@ -55,6 +55,20 @@ func step(arena: CombatArena, line: PrologueFormation, tick: int, ordering: bool
 	var gun: EnemyWeapon = roster.archetype(boss.archetype).weapon
 	if not ordering:
 		shotgun.step(arena, boss, gun, tick)
+
+
+## Earliest solo round after a line-up order or the current volley ends.
+func rifle_due(id: int, tick: int, rifle: EnemyWeapon, order_due: int, volley_order: bool) -> int:
+	if volley_order and order_due > tick:
+		return order_due
+	var first: int = maxi(tick, order_due)
+	if _burst_at >= 0:
+		first = maxi(first, _burst_at + rifle.burst * rifle.burst_gap_ticks)
+	return _rifle_tick(id, first, rifle)
+
+
+static func _rifle_tick(id: int, tick: int, rifle: EnemyWeapon) -> int:
+	return tick + posmod(-tick - id * 23, rifle.cooldown_ticks)
 
 
 func _round(arena: CombatArena, h: Fighter, rifle: EnemyWeapon, direction: Vector2) -> void:

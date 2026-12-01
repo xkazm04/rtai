@@ -183,6 +183,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--war-fatality",  # n36 routes R2: =off a blade kill on the war machine plays its type death
 	"--hit-answer",
 	"--light-floor",  # n36 soften: =off light rounds take plate x resist on robots (n35 before)
+	"--ranged-tell",
 ]
 var _values: Dictionary[String, String] = {}
 var _unknown: Array[String] = []

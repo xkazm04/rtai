@@ -3,7 +3,13 @@ extends Node
 ## Prologue composition root, also used by the dev scene. The pilot always uses wheel controls.
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--bot", "--gun-cadence", "--hit-cues", "--result", "--seed", "--yard-dressing"
+	"--bot",
+	"--gun-cadence",
+	"--hit-cues",
+	"--result",
+	"--seed",
+	"--yard-dressing",
+	"--ranged-tell",
 ]
 const FIXED_FPS: int = 60
 const TABLE: String = "res://data/tables/prologue_stage.json"

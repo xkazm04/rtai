@@ -21,6 +21,8 @@ var _meter: BossFight
 
 
 func attach(view: PrologueView, stage: ArenaStage, pose: Callable, master_seed: int) -> void:
+	if RangedTell.enabled():
+		process_priority = RigTickOrder.WORLD_FIRST  # after the world, before the rig feed
 	_pose = pose
 	_stage = stage
 	_battle = view.encounter.battle
@@ -47,6 +49,8 @@ func _process(_dt: float) -> void:
 	_bar.visible = boss != null and boss.alive()
 	_dress.visible = dress_shown(_bar.visible, CastCards.current(&"sergeant_mulroney") != null)
 	if _bar.visible:
+		if _battle.ranged and RangedTell.enabled():
+			_aim_marks(boss)
 		var progress: float = _battle.fire.shotgun.pump_progress(_stage.tick)
 		FoeCastView.set_pump(boss, progress, progress == 0.0)
 		_dress.pump = progress
@@ -57,6 +61,36 @@ func _process(_dt: float) -> void:
 		_meter.state = BossFight.State.IDLE if boss.exposed else BossFight.State.TRANSITION
 		_bar.fight = _meter
 	queue_redraw()
+
+
+func _aim_marks(boss: Fighter) -> void:
+	var arena: CombatArena = _stage.arena
+	var roster: EnemyRoster = arena.squad_ai.pit.roster
+	var due: int = _battle.fire.shotgun.aim_due(_battle.due_tick)
+	# Give the pump both its back and forward drawings before shouldering again.
+	if (
+		_battle.fire.shotgun.pump_progress(arena.tick) >= 0.0
+		and due - arena.tick > roster.aim_lock_ticks
+	):
+		due = -1
+	aim_mark(boss, arena, roster.archetype(boss.archetype), due)
+	for h: Fighter in _battle.formation.rifles:
+		var arch: EnemyRoster.Archetype = roster.archetype(h.archetype)
+		due = _battle.fire.rifle_due(
+			h.id, arena.tick, arch.weapon, _battle.due_tick, _battle.ordering_volley()
+		)
+		aim_mark(h, arena, arch, due)
+
+
+static func aim_mark(h: Fighter, arena: CombatArena, arch: EnemyRoster.Archetype, due: int) -> void:
+	var left: int = due - arena.tick
+	if left > 0 and left <= arch.telegraph_ticks:
+		if (
+			h.pos.distance_to(arena.rivet.pos) > arch.weapon.reach_m
+			or not arena.guard_map.clear_line(h.pos, arena.rivet.pos)
+		):
+			due = -1
+	RangedTell.set_due(h, arena.tick, due, arch.telegraph_ticks)
 
 
 func _sound(boss: Fighter) -> void:

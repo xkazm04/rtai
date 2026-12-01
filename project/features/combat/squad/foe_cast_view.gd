@@ -45,6 +45,8 @@ static func draws_launcher(h: Fighter) -> bool:
 
 ## Called during normal arena feed construction, before the pool poses this tick.
 func feed(h: Fighter, i: int) -> void:
+	if h.archetype in [&"patrol_cop", &"swat"] and RangedTell.left(h, _arena) > 0:
+		_rigs.feed.flags[i] |= RigFeed.Flag.AIM_TELL
 	if h.archetype != &"patrol_cop":
 		var host: CutRig = _rigs.rig_for(h.id)
 		if host == null:
@@ -95,6 +97,14 @@ static func attack_row(h: Fighter, arena: CombatArena) -> int:
 	var age: int = arena.tick - mind.agent.shot_tick if mind != null else -1
 	if h.archetype == FoeWardenCardView.ID:
 		return FoeWardenCardView.attack_row(h, mind, arena.tick)
+	if h.archetype in [&"contractor", &"sergeant_mulroney"]:
+		var left: int = RangedTell.left(h, arena)
+		if left > 0:
+			return (
+				0
+				if h.archetype == &"sergeant_mulroney"
+				else int(left <= arena.squad_ai.pit.roster.aim_lock_ticks)
+			)
 	if FoeGaitDrive.gun_down(arena, h):
 		return -1
 	if h.archetype == &"sergeant_mulroney":

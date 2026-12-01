@@ -11,6 +11,7 @@ class Card:
 	var walked: float = 0.0
 	var patrol: StreetCopWalk.Contact
 	var patrol_strip: String
+	var aim_tell: bool = false
 	var base_scale: Vector2
 	var block_arena: CombatArena
 	var block_until: int
@@ -27,7 +28,10 @@ class Card:
 		var gait: String = ""
 		if patrol != null:
 			gait = StreetCopWalk.strip_for(feed.vel[i].length() / SimConst.PX_PER_M)
-		if next_art != art or look != feed.look_of(i) or gait != patrol_strip:
+		var aim: bool = feed.has_flag(i, RigFeed.Flag.AIM_TELL)
+		if aim != aim_tell or next_art != art or look != feed.look_of(i) or gait != patrol_strip:
+			aim_tell = aim
+			CopAimGlint.place(self, false)
 			patrol_strip = gait
 			art = next_art
 			look = feed.look_of(i)
@@ -61,8 +65,10 @@ class Card:
 				skew = 0.0
 				scale = base_scale
 		flip_h = facing.y != 0
+		CopAimGlint.place(self, aim_tell, moving)
 
 	func _draw_block(id: int) -> void:
+		CopAimGlint.place(self, false)
 		var path: String = StreetWalkerCards.DIR + HumanCardFlinch.brace_path(art)
 		texture = StreetStrips.get_tex(path)
 		vframes = 1
@@ -92,6 +98,8 @@ class Card:
 			scale = QuestArt.shared().size_m(&"cop") * SimConst.PX_PER_M / texture.get_size()
 			return
 		var file: String = sheets[row]
+		if aim_tell and file == CastSwatAnchors.FOUR:
+			file = CastSwatAnchors.EIGHT
 		if HumanCardFlinch.enabled() and file == CastRiotAnchors.FOUR:
 			file = CastRiotAnchors.WALK
 		if patrol != null and file == StreetCopWalk.ORIGINAL:

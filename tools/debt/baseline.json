@@ -366,7 +366,11 @@
         "2026-12-01: n36 merge: soften (dev_loc 53763 -> 53767)",
         "2026-12-01: testmenu: dev test menu + shooting range for n36 testmenu (dev_loc 53613 -> 54648)",
         "2026-12-01: testmenu: range rows + readout fixes for n36 testmenu (dev_loc 54648 -> 54687)",
-        "2026-12-01: testmenu: menu round-trip smoke for n36 testmenu (dev_loc 54687 -> 54752)"
+        "2026-12-01: testmenu: menu round-trip smoke for n36 testmenu (dev_loc 54687 -> 54752)",
+        "2026-12-01: T1 five live attack measurements for n36 tells (dev_loc 53613 -> 53717)",
+        "2026-12-01: --ranged-tell for n36 tells (dev_loc 53717 -> 53738)",
+        "2026-12-01: --ranged-tell for n36 tells (dev_loc 53738 -> 53740)",
+        "2026-12-01: n36 merge: tells (dev_loc 55018 -> 55021)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -383,10 +387,10 @@
         "project/dev/fight_n33": 2709,
         "project/dev/foes_n31": 1280,
         "project/dev/foes_n32": 217,
-        "project/dev/foes_n33": 1380,
+        "project/dev/foes_n33": 1492,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2744,
+        "project/dev/gauntlet": 2746,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -420,13 +424,13 @@
         "project/dev/servo": 434,
         "project/dev/showcase": 7156,
         "project/dev/sim": 1091,
-        "project/dev/survival": 295,
+        "project/dev/survival": 296,
         "project/dev/test_menu": 374,
         "project/dev/test_player": 238,
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 54906
+      "total": 55021
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -658,16 +662,18 @@
         "2026-12-01: --hit-answer for n36 react (files_near_cap 15 -> 16)",
         "2026-12-01: n36 merge: react (files_near_cap 16 -> 17)",
         "2026-12-01: --light-floor for n36 soften (files_near_cap 15 -> 16)",
-        "2026-12-01: n36 merge: soften (files_near_cap 17 -> 17)"
+        "2026-12-01: n36 merge: soften (files_near_cap 17 -> 17)",
+        "2026-12-01: --ranged-tell for n36 tells (files_near_cap 14 -> 16)",
+        "2026-12-01: n36 merge: tells (files_near_cap 18 -> 17)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
         "project/boot/collect_call/view/fx_view.gd": 277,
-        "project/boot/launch_args.gd": 271,
+        "project/boot/launch_args.gd": 272,
+        "project/boot/prologue/prologue_command_view.gd": 287,
         "project/boot/quest1_game.gd": 273,
         "project/dev/arena/arena_game.gd": 299,
-        "project/dev/foes_n33/tell_stills.gd": 298,
-        "project/dev/gauntlet/gauntlet.gd": 277,
+        "project/dev/gauntlet/gauntlet.gd": 279,
         "project/dev/showcase/city_fight.gd": 300,
         "project/features/arena/arena_rigs.gd": 294,
         "project/features/bosses/boss_hook.gd": 281,
@@ -842,7 +848,11 @@
         "2026-12-01: n36 merge: react (files_past_soft_cap 99 -> 99)",
         "2026-12-01: n36 merge: shapes (files_past_soft_cap 99 -> 100)",
         "2026-12-01: --light-floor for n36 soften (files_past_soft_cap 99 -> 99)",
-        "2026-12-01: n36 merge: soften (files_past_soft_cap 100 -> 100)"
+        "2026-12-01: n36 merge: soften (files_past_soft_cap 100 -> 100)",
+        "2026-12-01: T1 five live attack measurements for n36 tells (files_past_soft_cap 99 -> 99)",
+        "2026-12-01: --ranged-tell for n36 tells (files_past_soft_cap 99 -> 100)",
+        "2026-12-01: --ranged-tell for n36 tells (files_past_soft_cap 100 -> 100)",
+        "2026-12-01: n36 merge: tells (files_past_soft_cap 102 -> 101)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -852,9 +862,9 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 277,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 271,
-        "project/boot/prologue/prologue_command_view.gd": 253,
-        "project/boot/prologue/prologue_game.gd": 202,
+        "project/boot/launch_args.gd": 272,
+        "project/boot/prologue/prologue_command_view.gd": 287,
+        "project/boot/prologue/prologue_game.gd": 208,
         "project/boot/quest1_game.gd": 273,
         "project/core/replay/replay_log.gd": 204,
         "project/dev/arena/arena_game.gd": 299,
@@ -866,8 +876,8 @@
         "project/dev/enemy_ai/enemy_rig_fight.gd": 243,
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
-        "project/dev/foes_n33/tell_stills.gd": 298,
-        "project/dev/gauntlet/gauntlet.gd": 277,
+        "project/dev/foes_n33/tell_studio.gd": 221,
+        "project/dev/gauntlet/gauntlet.gd": 279,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -878,7 +888,7 @@
         "project/dev/showcase/combat_reel.gd": 258,
         "project/dev/showcase/d5_hero_run.gd": 265,
         "project/dev/showcase/reel_director.gd": 209,
-        "project/dev/survival/survival.gd": 213,
+        "project/dev/survival/survival.gd": 214,
         "project/dev/weapon_art/weapon_lineup_run.gd": 210,
         "project/features/arena/arena_rigs.gd": 294,
         "project/features/arena/prop_occlusion.gd": 206,
@@ -890,11 +900,12 @@
         "project/features/bosses/servo/servo_moves.gd": 223,
         "project/features/bosses/servo/servo_rig.gd": 287,
         "project/features/bosses/servo/servo_swarm.gd": 208,
-        "project/features/characters/cut_rig.gd": 263,
+        "project/features/characters/cut_rig.gd": 265,
         "project/features/characters/rivet_frames.gd": 203,
         "project/features/characters/rivet_strips.gd": 204,
         "project/features/characters/rivet_walk.gd": 203,
         "project/features/characters/street_cop_walk.gd": 205,
+        "project/features/characters/street_walker_cards.gd": 202,
         "project/features/city/sim/sim_people.gd": 202,
         "project/features/city/view/city_view.gd": 259,
         "project/features/combat/ai/enemy_pit.gd": 244,
@@ -906,7 +917,7 @@
         "project/features/combat/kills/kill_view.gd": 296,
         "project/features/combat/react/crowd_react.gd": 235,
         "project/features/combat/react/react_link.gd": 296,
-        "project/features/combat/squad/foe_cast_view.gd": 202,
+        "project/features/combat/squad/foe_cast_view.gd": 212,
         "project/features/combat/squad/foe_sig_pair.gd": 201,
         "project/features/combat/squad/squad_mind.gd": 233,
         "project/features/combat/weapons/art/weapon_art.gd": 274,
@@ -946,7 +957,7 @@
         "project/tests/unit/test_spark_body.gd": 201,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 100
+      "total": 101
     },
     "lane_named_dev_dirs": {
       "accepted": [
