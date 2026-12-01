@@ -47,7 +47,7 @@ func test_plasma_goes_through_without_a_block() -> void:
 
 
 func test_a_pierce_round_still_blocks() -> void:
-	assert_almost_eq(_front_shot(&"pistol"), 0.2 * 0.6, 1e-5)  # plate 0.2 x pierce 0.6
+	assert_almost_eq(_front_shot(&"pistol"), 0.42, 1e-5)  # n36: the light floor (0.2 x 0.6 under)
 	assert_eq(mind.shield.block_tick, 50)
 	assert_almost_eq(mind.shield.block_dir, Vector2.LEFT, Vector2.ONE * 1e-6)
 

@@ -19,8 +19,8 @@ const MAX_K: float = 4.0
 ## Shipped default of the flag (n35 T4 flip; see docs/decisions.md).
 const DEFAULT_ON: bool = true
 const FLOOR_FLAG: String = "--light-floor"
-## Shipped default of `--light-floor` (n36 soften; see docs/decisions.md).
-const FLOOR_DEFAULT_ON: bool = false
+## Shipped default of `--light-floor` (n36 soften S3 flip; see docs/decisions.md).
+const FLOOR_DEFAULT_ON: bool = true
 ## Light rounds with no weapons.json row: the quest assault rifle (combat.json, pierce).
 const QUEST_LIGHT: Array[StringName] = [&"assault-rifle"]
 
