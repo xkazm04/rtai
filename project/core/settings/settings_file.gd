@@ -21,11 +21,19 @@ static func read(path: String, schema: String) -> Dictionary:
 	return {"data": d if d.get("schema") == schema else {}, "corrupt": false}
 
 
+## The Platform autoload's profile dir, looked up at run time (a -s script compiles this class
+## before the autoloads exist).
+static func profile_dir() -> String:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var platform: Node = tree.root.get_node_or_null(^"Platform") if tree != null else null
+	return str(platform.call(&"profile_dir")) if platform != null else "user://profile/"
+
+
 static func quarantine(path: String) -> void:
 	var stamp: int = int(Time.get_unix_time_from_system())
 	var aside: String = "%s.corrupt-%d.json" % [path.get_basename(), stamp]
 	if DirAccess.rename_absolute(path, aside) != OK:
-		Log.warn("settings", "could not move the corrupt %s aside" % path)
+		push_warning("settings: could not move the corrupt %s aside" % path)
 
 
 static func write(path: String, body: Dictionary) -> Error:

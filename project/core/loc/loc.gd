@@ -22,7 +22,7 @@ static func boot(want: String = "") -> void:
 	if want == "":
 		want = OS.get_locale_language()
 	if not _add(FALLBACK_LOCALE):
-		Log.error("loc", "%s is missing" % (PO_PATH % FALLBACK_LOCALE))
+		push_error("loc: %s is missing" % (PO_PATH % FALLBACK_LOCALE))  # no Log: -s scripts load Loc
 	var used: String = want if want != FALLBACK_LOCALE and _add(want) else FALLBACK_LOCALE
 	if used != _locale:
 		_locale = used

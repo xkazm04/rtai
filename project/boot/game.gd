@@ -15,6 +15,15 @@ func _ready() -> void:
 	FrameCap.apply(flag)
 	add_child(MinimizedCap.new(flag))
 	add_child(MenuIdle.new(LaunchArgs.value("--menu-idle")))
+	add_child(SettingsPump.new())
+
+
+## Every quit path ends here (UX-02/UX-04): the pending autosave and the settings are written
+## first (SAV-08, SAV-10), then the tree quits with `code`.
+func quit(code: int = 0) -> void:
+	Save.flush()
+	SettingsPump.flush()
+	get_tree().quit(code)
 
 
 func is_dev_build() -> bool:

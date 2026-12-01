@@ -1,11 +1,9 @@
 class_name SettingsStore
 extends RefCounted
-## The player's settings on SAV-10 (no autoload, ARC-02: `shared()` like DeviceProfile): values
-## deep-merged over the key table's defaults (SettingsKeys), clamped, unknown keys ignored. Device
-## keys + bindings in `user://device/settings.json` (never synced), profile keys in
-## `<profile>/prefs.json` (SAV-06), each written by SettingsFile (SAV-03) 1 s after the last
-## change (`poll`) or at once (`flush`, quit). A corrupt file queues one notice key.
-## `override` values (--settings) win in memory and are never saved.
+## The player's settings on SAV-10 (no autoload, ARC-02): table defaults (SettingsKeys) under
+## the merged, clamped files: device keys + bindings in `user://device/settings.json`, profile
+## keys in `<profile>/prefs.json` (SAV-06), written 1 s after the last change or on `flush`.
+## A corrupt file queues one notice; `override` values win in memory and are never saved.
 
 signal changed(id: StringName)
 
@@ -23,6 +21,7 @@ var device_path: String = ""
 var profile_path: String = ""
 var clock: Callable = Time.get_ticks_msec  # test seam: stamps changes (ms)
 var writes: int = 0  # files written so far (tests count the debounce with it)
+var read_only: bool = false
 
 var _values: Dictionary[StringName, Variant] = {}
 var _overrides: Dictionary[StringName, Variant] = {}
@@ -32,24 +31,27 @@ var _changed_ms: int = -1
 var _notice: StringName = &""
 
 
-## The one store every mode reads, loaded once from the real files (v1 migrated on first run).
+## The one store every mode reads (v1 migrated on first run); headless runs never write it.
 static func shared() -> SettingsStore:
 	if _shared == null:
-		_shared = open(DEVICE_PATH, Platform.profile_dir().path_join(PREFS_FILE))
+		_shared = open(DEVICE_PATH, SettingsFile.profile_dir().path_join(PREFS_FILE))
+		_shared.read_only = DisplayServer.get_name() == "headless"
 		if not FileAccess.file_exists(DEVICE_PATH):
 			@warning_ignore("return_value_discarded")
 			SettingsMigrate.from_v1_file(_shared, SettingsMigrate.V1_PATH)
 	return _shared
 
 
-## Replaces the shared store (tests, `--settings=defaults`); null drops it so shared() reloads.
-static func set_shared(store: SettingsStore) -> void:
+static func peek() -> SettingsStore:  # the shared store if loaded, else null (SettingsPump)
+	return _shared
+
+
+static func set_shared(store: SettingsStore) -> void:  # tests, --settings=defaults
 	_shared = store
 
 
-## A store over `device` and `profile` paths ("" = memory only, never written).
 static func open(
-	device: String, profile: String, table: SettingsKeys = SettingsKeys.shipped()
+	device: String, profile: String, table: SettingsKeys = SettingsKeys.shipped()  # "" = memory
 ) -> SettingsStore:
 	var store: SettingsStore = SettingsStore.new()
 	store.keys = table
@@ -116,7 +118,6 @@ func bindings() -> Array[Dictionary]:
 	return _bindings.duplicate(true)
 
 
-## The binding rows (SAV-10); a malformed row is dropped.
 func set_bindings(rows: Array) -> void:
 	_bindings = SettingsFile.clean_bindings(rows)
 	_touch("device")
@@ -125,18 +126,17 @@ func set_bindings(rows: Array) -> void:
 
 ## Back to the default: one key, or (id = &"") every key and the bindings.
 func reset(id: StringName = &"") -> void:
-	if id != &"":
-		if keys.has(id):
-			set_value(id, keys.default_of(id))
-		return
-	for k: StringName in keys.ids:
-		set_value(k, keys.default_of(k))
-	if not _bindings.is_empty():
+	var ids: Array[StringName] = [id]
+	if id == &"":
+		ids = keys.ids
+	for k: StringName in ids:
+		if keys.has(k):
+			set_value(k, keys.default_of(k))
+	if id == &"" and not _bindings.is_empty():
 		set_bindings([])
 
 
-## Writes the dirty files once DEBOUNCE_MS passed since the last change.
-func poll(now_ms: int) -> void:
+func poll(now_ms: int) -> void:  # writes once DEBOUNCE_MS passed since the last change
 	if not _dirty.is_empty() and now_ms - _changed_ms >= DEBOUNCE_MS:
 		@warning_ignore("return_value_discarded")
 		flush()
@@ -151,7 +151,7 @@ func flush() -> Error:
 	var err: Error = OK
 	for scope: String in _dirty.keys():
 		var path: String = device_path if scope == "device" else profile_path
-		if path == "":
+		if path == "" or read_only:
 			continue
 		var wrote: Error = SettingsFile.write(path, _body(scope))
 		writes += 1
@@ -161,7 +161,7 @@ func flush() -> Error:
 	return err
 
 
-## The notice to show once (a corrupt file was reset), then &"".
+## The notice to show once (a corrupt file was reset), then &"" (SETTINGS__RESET_CORRUPT).
 func take_notice() -> StringName:
 	var out: StringName = _notice
 	_notice = &""
