@@ -19,7 +19,7 @@ func attach_view(p_view: Node) -> void:
 	var cc: CollectCallView = p_view as CollectCallView
 	if cc == null or _stage == null:
 		return
-	var reduced: bool = LaunchArgs.has("--reduced-motion")
+	var reduced: bool = MotionPolicy.reduced()
 	views = GhostAttackViews.attach(GhostAttackViews.layer_of(cc), _stage, reduced, true)
 	if views != null and views.dent != null and "--cam=car" in OS.get_cmdline_user_args():
 		views.dent.follow_cam = cc
