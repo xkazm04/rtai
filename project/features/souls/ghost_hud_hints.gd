@@ -4,7 +4,7 @@ extends RefCounted
 
 
 static func binding(action: StringName) -> String:
-	var key: String = ObjectiveHint.key_name(action)
+	var key: String = ActionLabels.key_name(action)
 	if key == String(action):
 		key = ""
 	return PadGlyphArt.action_hint(action, key) if PadGlyphArt.active() else key

@@ -63,7 +63,7 @@ func mount(p_body: Node2D, p_dir: Vector2, p_arena: CombatArena) -> RobotDeathFx
 	side = -1.0 if dir.x < 0.0 else 1.0
 	arena = p_arena
 	born = arena.tick if arena != null else 0
-	still = LaunchArgs.has("--reduced-motion")
+	still = MotionPolicy.reduced()
 	pivot.add_child(body)
 	pivot.move_child(marks, -1)
 	measure(body)

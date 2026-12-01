@@ -8,7 +8,7 @@ const TURN_HOLD_TICKS: int = 5
 const AIM_LIMIT: float = deg_to_rad(25.0)
 const AIM_TICKS: int = 4
 
-var reduced_motion: bool = LaunchArgs.has("--reduced-motion")
+var reduced_motion: bool = MotionPolicy.reduced()
 var current: KerfRoninDrawn.Pose = KerfRoninDrawn.Pose.HOVER
 var _top: KerfRoninTop = KerfRoninTop.new()
 var _last_tick: int = -1

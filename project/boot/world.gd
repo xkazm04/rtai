@@ -66,7 +66,7 @@ func _register_features(with_views: bool) -> void:
 		view.rig = CameraRig.new()
 		view.rig.zoom_k = DeviceProfile.zoom()
 		view.rig.snap(&"car")
-		view.rig.reduced_motion = LaunchArgs.has("--reduced-motion")
+		view.rig.reduced_motion = MotionPolicy.reduced()
 		view.markers.reduced_motion = view.rig.reduced_motion
 		view.rig.listen(Events, _ctx.clock)
 		add_child(view)

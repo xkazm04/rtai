@@ -45,7 +45,7 @@ func mount_body(
 	born = kills.tick
 	ppm = pixels
 	side = -1.0 if dir.x < 0.0 else 1.0
-	still = LaunchArgs.has("--reduced-motion")
+	still = MotionPolicy.reduced()
 	shake_ticks = maxi(1, row.stand_ticks)
 	fold_ticks = maxi(1, row.crumble_ticks)
 	fall_deg = details.num("fold_deg", 65.0)

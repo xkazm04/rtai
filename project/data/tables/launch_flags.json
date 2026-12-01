@@ -1212,6 +1212,18 @@
       "sim": false,
       "status": "live"
     },
+    "settings": {
+      "added": "2026-12-02",
+      "area": "06",
+      "decision": "2026-12-02 DECISION ux/settings-flag",
+      "flag": "--settings",
+      "kind": "setting",
+      "lane": "wk-06-frontend",
+      "note": "--settings=<id>:<value>,... overrides settings.json keys in memory for films and before/after takes, never saved; --settings=defaults ignores the settings files (SettingsOverrides)",
+      "retire": "keep: films and A/B takes need any setting without touching the owner files",
+      "sim": false,
+      "status": "live"
+    },
     "shard_pop": {
       "added": "2026-12-01",
       "area": "unclassified",

@@ -64,7 +64,7 @@ static func make(
 	v.arena = stage.arena
 	v.rigs = p_rigs
 	v.camera = p_camera
-	v.reduced_motion = LaunchArgs.has("--reduced-motion")
+	v.reduced_motion = MotionPolicy.reduced()
 	v.events = stage.events()
 	if OS.get_cmdline_user_args().has("--apparition"):  # dev: a ghost speaks every 4 s
 		v.appear.dev_every = 240
