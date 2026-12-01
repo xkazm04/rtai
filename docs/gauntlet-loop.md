@@ -10,6 +10,30 @@ The targets are the owner’s call. [targets.json](../tools/gauntlet/targets.jso
 
 A run still alive at the wave limit or the 216,000-tick cap contributes its last reached wave as a lower bound. An expert alive at wave 40 therefore scores **at least 40**. The median includes that lower bound. If every before and null run for a profile survives to wave 40, all paired differences are zero and the measured death-wave floor is zero. While the after runs also survive to 40, the cap hides any change in their death waves. Judging that profile at this limit requires a harder game that produces deaths within it. All ten expert pairs reached 40 alive on the merged street. [Street floors](../evidence/n23-loop/base-street-salt1/floors.md)
 
+## Pacing model
+
+[targets.json](../tools/gauntlet/targets.json) is `gtai.gauntlet-targets/2` (wk 02 CL-02). The v1 keys stay at the top as the street defaults, so `compare.mjs` and `death_score.mjs` read either version. The v2 blocks hold plan 02's section 2.4 proposal until the owner answers call 5:
+
+| Block | Rows |
+|---|---|
+| `modes.gauntlet` / `modes.survival` | boss cadence, ordinary wave 12–18 s / 20–30 s, boss wave 25–30 s / 30–40 s, wave cycle 24–36 s |
+| `survive.average` | S(5) 0.85, S(10) 0.60, S(12) 0.50, S(15) 0.25, S(20) 0.10: the share of all runs that clear the wave |
+| `boss_clear` | boss 1 cleared by 0.85 of entrants, boss 2 by 0.60; the flip bar on the way is 0.75 |
+| `damage_rail` | waves 1–4 summed ≤ 80 HP, a boss wave ≤ 60 HP mean and lethal for ≤ 20 % of entrants, waves 6–9 and 11–14 at 35–50 HP each |
+| `start_hp_min_share`, `run_minutes`, `economy`, `meta` | wave-start HP p25 ≥ 0.9 of max; an average run of 5.5–7.5 sim minutes; scrap per ordinary wave worth 1–1.5 re-rolls; the meta ladder's pacing |
+
+`tools/gauntlet/pacing.mjs` judges one batch against them and prints PASS, MISS, OPEN (censored runs leave the answer between its bounds) or `-` per row:
+
+```powershell
+node tools/gauntlet/pacing.mjs --batch=<arm>/batch.json --out=<arm>
+node tools/gauntlet/pacing.mjs --batch=<B>/batch.json --baseline=<A>/batch.json [--null=<A twin, null salt>/batch.json] --out=<B>
+node tools/gauntlet/pacing.mjs --batch=<D>/batch.json --targets=<a copy with boss_every 7> --out=<D>
+```
+
+It writes `pacing.md` and `pacing.json` (`gtai.pacing/1`). A wave counts as cleared when the run died later or stopped alive at the `--waves` limit; a death fails its wave and every later one; a run stopped by the tick cap leaves the waves it did not finish open. With a baseline it pairs seeds by profile and controls and prints the death-wave delta (median and bootstrap CI95, `tools/perf/paired.mjs`), the boss-1 clear change with an exact sign test on the discordant seeds, and with `--null` the null-salt floor. Arms come from `batch.mjs --entry-flags="--a=on --b=1"`, which the manifest records as `entry_flags` and both judges print. `--pause=<abs file>` holds the next job while the file exists and writes `<file>.paused`.
+
+On the committed n33 base runs (`batch.mjs --from=evidence/n33/foes/item1/base/runs --profile=average --pick=greedy --waves=10`) the judge prints 20 runs, 11 clearing wave 5 (S(5) 0.55), wave-5 deaths stomp 8 and rocket 1, and 3 alive at the cap; `pacing.test.mjs` pins it.
+
 ## Comparing batches
 
 From the lane root in PowerShell, run `node tools/gauntlet/compare.mjs "--arm=main=$PWD/evidence/n23-loop/base-greedy/batch.json" "--arm=street=$PWD/evidence/n23-loop/base-street/batch.json" "--out=$PWD/build/n23/compare"`. Open `build/n23/compare.html` for the side-by-side page or `build/n23/compare.md` for the tables. Repeat `--arm=<label>=<absolute batch.json path>` for each additional batch. Use `--targets=<file>` to compare against a different target set.
