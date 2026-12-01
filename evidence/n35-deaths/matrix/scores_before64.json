@@ -1,0 +1,352 @@
+{
+  "claw/robot_thug": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "claw/robot_gunner": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "claw/sentry_turret": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "claw/shield_robot": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "claw/war_machine": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "chainsaw/robot_thug": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "chainsaw/robot_gunner": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "chainsaw/sentry_turret": {
+    "hit": 2,
+    "reaction": 0,
+    "death": 2
+  },
+  "chainsaw/shield_robot": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "chainsaw/war_machine": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "electro_baton/robot_thug": {
+    "hit": 1,
+    "reaction": 1,
+    "death": 1
+  },
+  "electro_baton/robot_gunner": {
+    "hit": 1,
+    "reaction": 1,
+    "death": 1
+  },
+  "electro_baton/sentry_turret": {
+    "hit": 3,
+    "reaction": 1,
+    "death": 1
+  },
+  "electro_baton/shield_robot": {
+    "hit": 3,
+    "reaction": 1,
+    "death": 1
+  },
+  "electro_baton/war_machine": {
+    "hit": 3,
+    "reaction": 1,
+    "death": 2
+  },
+  "flamethrower/robot_thug": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "flamethrower/robot_gunner": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "flamethrower/sentry_turret": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "flamethrower/shield_robot": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "flamethrower/war_machine": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "gatling/robot_thug": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "gatling/robot_gunner": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "gatling/sentry_turret": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "gatling/shield_robot": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "gatling/war_machine": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "gloria/robot_thug": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "gloria/robot_gunner": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "gloria/sentry_turret": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "gloria/shield_robot": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "gloria/war_machine": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "hand_cannon/robot_thug": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "hand_cannon/robot_gunner": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "hand_cannon/sentry_turret": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "hand_cannon/shield_robot": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "hand_cannon/war_machine": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "katana/robot_thug": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "katana/robot_gunner": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "katana/sentry_turret": {
+    "hit": 1,
+    "reaction": 2,
+    "death": 2
+  },
+  "katana/shield_robot": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "katana/war_machine": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "machine_pistol/robot_thug": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "machine_pistol/robot_gunner": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "machine_pistol/sentry_turret": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "machine_pistol/shield_robot": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "machine_pistol/war_machine": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "pistol/robot_thug": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "pistol/robot_gunner": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "pistol/sentry_turret": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "pistol/shield_robot": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "pistol/war_machine": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "plasma_rifle/robot_thug": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "plasma_rifle/robot_gunner": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "plasma_rifle/sentry_turret": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "plasma_rifle/shield_robot": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "plasma_rifle/war_machine": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "plasma_sword/robot_thug": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "plasma_sword/robot_gunner": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "plasma_sword/sentry_turret": {
+    "hit": 1,
+    "reaction": 2,
+    "death": 2
+  },
+  "plasma_sword/shield_robot": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "plasma_sword/war_machine": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "rocket_launcher/robot_thug": {
+    "hit": 1,
+    "reaction": 1,
+    "death": 2
+  },
+  "rocket_launcher/robot_gunner": {
+    "hit": 1,
+    "reaction": 1,
+    "death": 2
+  },
+  "rocket_launcher/sentry_turret": {
+    "hit": 1,
+    "reaction": 1,
+    "death": 2
+  },
+  "rocket_launcher/shield_robot": {
+    "hit": 1,
+    "reaction": 1,
+    "death": 2
+  },
+  "rocket_launcher/war_machine": {
+    "hit": 1,
+    "reaction": 1,
+    "death": 2
+  },
+  "assault-rifle/robot_thug": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "assault-rifle/robot_gunner": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 2
+  },
+  "assault-rifle/sentry_turret": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "assault-rifle/shield_robot": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "assault-rifle/war_machine": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  }
+}

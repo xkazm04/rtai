@@ -3,19 +3,27 @@ extends RefCounted
 ## Carry the visible shield or turret cel across contact with its fitted scale and facing.
 ## These live cards are siblings of their hidden rig, outside the articulated cut.
 
+## n35 deaths: the thug's and gunner's cards too (their shutdown drew the rig's grey parts, not
+## the drawn robot the player had been fighting: matrix death score 1).
+const CARD_KEYS: Dictionary[StringName, StringName] = {
+	&"shield_robot": FoeShieldCardView.CARD,
+	&"sentry_turret": FoeTurretCardView.CARD,
+	&"robot_thug": FoeThugCardView.CARD,
+	&"robot_gunner": FoeGunnerCardView.CARD,
+}
+
 
 static func card_of(rig: CutRig, victim: StringName) -> Sprite2D:
-	if rig == null or victim not in [&"shield_robot", &"sentry_turret"]:
+	if rig == null or not CARD_KEYS.has(victim):
 		return null
-	var key: StringName = (
-		FoeShieldCardView.CARD if victim == &"shield_robot" else FoeTurretCardView.CARD
-	)
+	var key: StringName = CARD_KEYS[victim]
 	if not rig.has_meta(key):
 		return null
 	var live: Sprite2D = rig.get_meta(key)
 	if not live.visible or live.texture == null:
 		return null
 	var card: Sprite2D = GibCut._copy(live)
+	card.material = null  # n35: never the hit flash's tint
 	card.scale = live.scale
 	card.rotation = live.rotation
 	for child: Node in live.get_children():

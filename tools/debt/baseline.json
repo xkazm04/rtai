@@ -331,7 +331,10 @@
         "2026-12-01: --edge-marks for n35 survival offscreen threat HUD (dev_loc 52754 -> 52767)",
         "2026-12-01: --yard-floor for n35 survival floor before and after (dev_loc 52767 -> 52779)",
         "2026-12-01: --breather for n35 survival clear-field repair (dev_loc 52779 -> 52794)",
-        "2026-12-01: n35 merge: survival call 2 (dev_loc 52944 -> 52951)"
+        "2026-12-01: n35 merge: survival call 2 (dev_loc 52944 -> 52951)",
+        "2026-11-30: react matrix accepts --robot-deaths/--robot-death-as for n35 deaths (dev_loc 52557 -> 52559)",
+        "2026-11-30: n35 deaths robot kill census dev probe (dev/deaths_n35) (dev_loc 52559 -> 52642)",
+        "2026-12-01: n35 merge: deaths flags + probe (dev_loc 53034 -> 53041)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -342,8 +345,9 @@
         "project/dev/bots": 694,
         "project/dev/cast": 4387,
         "project/dev/controls": 978,
+        "project/dev/deaths_n35": 83,
         "project/dev/enemy_ai": 2285,
-        "project/dev/fight_n33": 2696,
+        "project/dev/fight_n33": 2703,
         "project/dev/foes_n31": 1280,
         "project/dev/foes_n32": 217,
         "project/dev/foes_n33": 1370,
@@ -386,7 +390,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 52951
+      "total": 53041
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -757,7 +761,9 @@
         "2026-12-01: --edge-marks for n35 survival offscreen threat HUD (files_past_soft_cap 87 -> 87)",
         "2026-12-01: --yard-floor for n35 survival floor before and after (files_past_soft_cap 87 -> 87)",
         "2026-12-01: --breather for n35 survival clear-field repair (files_past_soft_cap 87 -> 88)",
-        "2026-12-01: n35 merge: survival call 2 (files_past_soft_cap 91 -> 91)"
+        "2026-12-01: n35 merge: survival call 2 (files_past_soft_cap 91 -> 91)",
+        "2026-11-30: --robot-deaths and --robot-death-as for n35 deaths (files_past_soft_cap 84 -> 84)",
+        "2026-12-01: n35 merge: deaths flags + probe (files_past_soft_cap 91 -> 91)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -767,7 +773,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 257,
+        "project/boot/launch_args.gd": 259,
         "project/boot/prologue/prologue_command_view.gd": 253,
         "project/boot/prologue/prologue_game.gd": 202,
         "project/boot/quest1_game.gd": 273,
@@ -866,11 +872,13 @@
         "2026-11-27: foes n33 probe until its gauntlet runner lands in the next commit (lane_named_dev_dirs 9 -> 10)",
         "2026-11-30: --foe-wall/--foe-flank for n34 foes-shoot (lane_named_dev_dirs 9 -> 10)",
         "2026-11-30: --gun-recoil-draw flag + RivetRecoilDraw hook + recoil probe for n34 recoil (lane_named_dev_dirs 9 -> 10)",
-        "2026-11-30: n35 survival reuses the street flag validator in place to keep simultaneous lane edits mergeable (lane_named_dev_dirs 11 -> 12)"
+        "2026-11-30: n35 survival reuses the street flag validator in place to keep simultaneous lane edits mergeable (lane_named_dev_dirs 11 -> 12)",
+        "2026-11-30: n35 deaths robot kill census dev probe (dev/deaths_n35) (lane_named_dev_dirs 11 -> 12)"
       ],
       "files": {
         "project/dev/audio": 1,
         "project/dev/cheats": 1,
+        "project/dev/deaths_n35": 1,
         "project/dev/foes_n32": 1,
         "project/dev/foes_n34": 1,
         "project/dev/ghost_n32": 1,
@@ -881,7 +889,7 @@
         "project/dev/recoil_n34": 1,
         "project/dev/weapon_art": 1
       },
-      "total": 11
+      "total": 12
     },
     "unused_class_names": {
       "accepted": [
