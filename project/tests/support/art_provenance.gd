@@ -14,5 +14,6 @@ static func logged_files() -> Dictionary[String, bool]:
 		for line: String in text.split("\n", false):
 			var row: Variant = JSON.parse_string(line)
 			if row is Dictionary:
-				logged[str(row.get("file", ""))] = true
+				var fields: Dictionary = row
+				logged[str(fields.get("file", ""))] = true
 	return logged
