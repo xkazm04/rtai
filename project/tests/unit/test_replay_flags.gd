@@ -11,7 +11,7 @@ var _blade: StringName
 
 func before_each() -> void:
 	_cli = LaunchArgs.unknown()
-	for flag: String in LaunchArgs.KNOWN_FLAGS:
+	for flag: String in LaunchArgs.known():
 		if LaunchArgs.has(flag):
 			@warning_ignore("return_value_discarded")
 			_cli.append(flag + "=" + LaunchArgs.value(flag))
