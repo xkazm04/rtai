@@ -62,8 +62,10 @@ func _open_track() -> void:
 	RenderingServer.frame_post_draw.connect(_track_rivet)
 
 
-## One row per rendered frame for the 2x crop. Mark active plasma cuts for choosing a still.
+## One row per rendered frame for the 2x crop (none once the gauntlet freed its session).
 func _track_rivet() -> void:
+	if not is_instance_valid(_entry) or _entry.session == null:
+		return
 	var rig: CutRig = _entry.cast.rigs.rig_for(_entry.session.stage.arena.rivet.id)
 	var at: Vector2 = get_viewport().get_visible_rect().get_center()
 	var cut: bool = false

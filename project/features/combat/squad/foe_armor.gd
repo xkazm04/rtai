@@ -24,7 +24,7 @@ static func impact(
 		return 1.0 if h.archetype == &"shield_robot" else own_plate
 	if kind != &"shot" or killer != arena.rivet.id or ray.is_zero_approx():
 		return own_plate
-	if own_plate < 1.0 and h.archetype == &"shield_robot":
+	if own_plate < 1.0 and h.archetype == &"shield_robot" and not _goes_through(h, weapon):
 		var mind: SquadMind = squad.minds.get(h.id)
 		if mind != null:
 			mind.shield.block_tick = arena.tick
@@ -32,6 +32,15 @@ static func impact(
 	var row: EnemyRoster.Archetype = squad.pit.roster.archetype(&"shield_robot")
 	var cover: float = squad.shield_cover.multiplier(h, ray.normalized(), arena, row)
 	return minf(cover, own_plate) if cover < 1.0 else own_plate
+
+
+## n35 types2 Y2: a typed hit that skips this robot's plate (plasma on the shield robot) goes
+## through: the robot plays no block for it (DamageResist lifts the plate cut on the same hit).
+static func _goes_through(h: Fighter, weapon: StringName) -> bool:
+	return (
+		DamageResist.on()
+		and DamageResist.ignores_plate(h.archetype, DamageTypes.resisted_type(weapon))
+	)
 
 
 static func _detonates(weapon: StringName) -> bool:
