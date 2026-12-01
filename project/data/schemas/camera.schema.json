@@ -61,6 +61,54 @@
             "maximum": 256,
             "minimum": 8,
             "type": "number"
+          },
+          "speed": {
+            "additionalProperties": false,
+            "properties": {
+              "doc": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "look_ahead_max_m": {
+                "maximum": 64,
+                "minimum": 0,
+                "type": "number"
+              },
+              "max_rate": {
+                "maximum": 100,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "ppm_rest": {
+                "maximum": 256,
+                "minimum": 8,
+                "type": "number"
+              },
+              "ppm_top": {
+                "maximum": 256,
+                "minimum": 8,
+                "type": "number"
+              },
+              "top_mps": {
+                "maximum": 100,
+                "minimum": 1,
+                "type": "number"
+              },
+              "zoom_follow": {
+                "maximum": 1,
+                "minimum": 0.001,
+                "type": "number"
+              }
+            },
+            "required": [
+              "ppm_rest",
+              "ppm_top",
+              "top_mps",
+              "zoom_follow",
+              "max_rate",
+              "look_ahead_max_m"
+            ],
+            "type": "object"
           }
         },
         "required": [

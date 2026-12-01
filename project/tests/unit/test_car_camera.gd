@@ -48,3 +48,29 @@ func test_approach_is_eased_and_rate_capped() -> void:
 func test_lead_is_capped() -> void:
 	assert_almost_eq(CarCamera.lead_at(0.35, 7.0, 10.0), 3.5, 1e-6)
 	assert_eq(CarCamera.lead_at(0.35, 7.0, 28.0), 7.0)
+
+
+func test_the_speed_zoom_follows_speed_without_pumping() -> void:
+	var cam: CarCamera = CarCamera.new()
+	var block: Dictionary = {
+		"ppm_rest": 36.0, "ppm_top": 26.0, "top_mps": 28.0, "zoom_follow": 0.05, "max_rate": 6.0
+	}
+	var was: float = cam.follow(block, 0.0, 1, 48.0)
+	for t: int in 600:
+		var now: float = cam.follow(block, 28.0, 1, 0.0)
+		assert_lte(absf(now - was), 6.0 / 60.0 + 1e-6, "never over 6 px/m a second")
+		was = now
+	assert_almost_eq(was, 26.0, 0.05, "at top speed: 26 px/m")
+
+
+func test_the_rig_uses_the_speed_block_only_with_the_flag() -> void:
+	var rig: CameraRig = CameraRig.new()
+	rig.snap(&"car")
+	assert_eq(rig.ppm(), 48.0, "fixed: the before")
+	var sped: CameraRig = CameraRig.new()
+	sped._car_cam = CarCamera.new()
+	sped.snap(&"car")
+	assert_eq(sped.ppm(), 36.0, "speed: rests at ppm_rest")
+	for t: int in range(1, 1200):
+		sped.step(t, Vector2(28.0, 0.0))
+	assert_almost_eq(sped.ppm(), 26.0, 0.1)

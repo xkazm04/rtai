@@ -4,6 +4,9 @@ extends RefCounted
 ## and the speed camera's zoom (the px/m eased from ppm at rest toward ppm_top at top_mps, its
 ## rate capped so the zoom never pumps). View only; no feature names, no sim state.
 
+## The speed camera's state (`--car-cam=speed`): the px/m it eases along, -1 until the first tick.
+var zoom_ppm: float = -1.0
+
 
 ## Seconds of road ahead of a car at `speed` m/s heading `heading`: the ground from the screen
 ## centre to the view's edge along the heading (view_px at ppm px/m; the vertical extent stretched
@@ -48,3 +51,24 @@ static func approach(cur: float, target: float, k: float, max_rate: float, dt: f
 ## The lead at `speed` m/s: per m/s, capped.
 static func lead_at(per_mps: float, cap_m: float, speed: float) -> float:
 	return minf(per_mps * speed, cap_m)
+
+
+## `--car-cam=speed` (launch_flags.json; `fixed` or absent = the before).
+static func speed_on() -> bool:
+	return LaunchArgs.value("--car-cam") == "speed"
+
+
+## `ticks` sim ticks of the speed zoom from a camera.json car row's `speed` block at `speed`
+## m/s, starting from `from` px/m on the first call; returns the px/m to draw at.
+func follow(block: Dictionary, speed: float, ticks: int, from: float) -> float:
+	var rest: float = block.get("ppm_rest", from)
+	var top: float = block.get("ppm_top", from)
+	var top_mps: float = block.get("top_mps", 28.0)
+	var k: float = block.get("zoom_follow", 0.05)
+	var rate: float = block.get("max_rate", 6.0)
+	if zoom_ppm < 0.0:
+		zoom_ppm = from
+	var want: float = target_ppm(rest, top, top_mps, speed)
+	for i: int in ticks:
+		zoom_ppm = approach(zoom_ppm, want, k, rate, SimClock.TICK_DT)
+	return zoom_ppm

@@ -35,7 +35,16 @@
       "id": "car",
       "look_ahead_m_per_mps": 0.35,
       "look_ahead_max_m": 7,
-      "ppm": 48
+      "ppm": 48,
+      "speed": {
+        "doc": "w07 VC-09, read only under --car-cam=speed: the car zoom eases from ppm_rest at a standstill toward ppm_top at top_mps (zoom_follow of the gap a tick, never faster than max_rate px/m per second, so it never pumps) and the lead cap is look_ahead_max_m. 1920x1080 at 28 m/s: 1.67 s of road ahead east-west and 1.14 s north-south (today's fixed 48 px/m and 7 m: 0.96 s and 0.68 s).",
+        "look_ahead_max_m": 10,
+        "max_rate": 6,
+        "ppm_rest": 36,
+        "ppm_top": 26,
+        "top_mps": 28,
+        "zoom_follow": 0.05
+      }
     },
     {
       "id": "arena",

@@ -123,6 +123,24 @@
         "on"
       ]
     },
+    "car_cam": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "fixed",
+      "decision": "2026-12-02 DECISION vehicles/car-camera (w07 VC-09)",
+      "default": "fixed",
+      "flag": "--car-cam",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-09: speed = the car zoom eases 36 to 26 px/m with speed, lead cap 10 m (camera.json car.speed); fixed = 48 px/m, 7 m (the before)",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "fixed",
+        "speed"
+      ]
+    },
     "car_combat": {
       "added": "2026-12-02",
       "area": "07",
