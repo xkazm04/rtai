@@ -1,0 +1,2479 @@
+{
+  "schema": "gtai.react-matrix/1",
+  "label": "n35_never",
+  "rev": "c13e74120dc427c03edb60053fbf2e861fd2b98f",
+  "ppm": 64,
+  "tilt": 70,
+  "seed": 1,
+  "weapons": [
+    "claw",
+    "chainsaw",
+    "electro_baton",
+    "flamethrower",
+    "gatling",
+    "gloria",
+    "hand_cannon",
+    "katana",
+    "machine_pistol",
+    "pistol",
+    "plasma_rifle",
+    "plasma_sword",
+    "rocket_launcher",
+    "assault-rifle"
+  ],
+  "kinds": [
+    "appliance_warden",
+    "sergeant_mulroney"
+  ],
+  "sheets": [
+    [
+      "appliance_warden"
+    ],
+    [
+      "sergeant_mulroney"
+    ]
+  ],
+  "hit_offsets": [
+    0,
+    2,
+    6,
+    12,
+    24
+  ],
+  "death_offsets": [
+    0,
+    6,
+    15,
+    30,
+    50,
+    70,
+    90
+  ],
+  "weapon_seconds": {
+    "claw": 9.665,
+    "chainsaw": 10.1,
+    "electro_baton": 9.951,
+    "flamethrower": 10.086,
+    "gatling": 10.176,
+    "gloria": 11.05,
+    "hand_cannon": 10.903,
+    "katana": 11.117,
+    "machine_pistol": 14.646,
+    "pistol": 15.949,
+    "plasma_rifle": 15.246,
+    "plasma_sword": 20.717,
+    "rocket_launcher": 14.534,
+    "assault-rifle": 10.221
+  },
+  "cells": [
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.586,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "rake",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 17,
+        "signature_id": "claw_rake_kill",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          350,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.991,
+        "contact_tick": 55,
+        "damage": 8,
+        "death_kind": "shot",
+        "death_style": "rake",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 8,
+        "hp_final": 0,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 17,
+        "signature_id": "claw_rake_kill",
+        "stagger_ticks": 0,
+        "status": "instant_kill",
+        "tile_px": [
+          350,
+          192
+        ]
+      },
+      "kind": "appliance_warden",
+      "weapon": "claw"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.529,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "rake",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 17,
+        "signature_id": "claw_rake_kill",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          251,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.390497207641602,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.401,
+        "contact_tick": 55,
+        "damage": 1,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 7,
+        "hp_before": 8,
+        "hp_final": 7,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          212,
+          192
+        ]
+      },
+      "kind": "sergeant_mulroney",
+      "weapon": "claw"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.999787926673889,
+        "body_travel_m": 2.4707202911377,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.682,
+        "contact_tick": 60,
+        "damage": 0,
+        "death_kind": "shot",
+        "death_style": "split",
+        "death_tick": 82,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0.001,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 1.71110105514526,
+        "knockback_vector_m": [
+          1.71110105514526,
+          0
+        ],
+        "last_frame_tick": 172,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 117,
+        "signature_id": "chainsaw_grind",
+        "stagger_ticks": 15,
+        "status": "ok",
+        "tile_px": [
+          369,
+          283
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 1.71110105514526,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.007,
+        "contact_tick": 60,
+        "damage": 0,
+        "death_kind": "shot",
+        "death_style": "split",
+        "death_tick": 82,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 8,
+        "hp_before": 8,
+        "hp_final": 0,
+        "knockback_m": 1.71110105514526,
+        "knockback_vector_m": [
+          1.71110105514526,
+          0
+        ],
+        "last_frame_tick": 84,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "chainsaw_grind",
+        "stagger_ticks": 15,
+        "status": "ok",
+        "tile_px": [
+          339,
+          192
+        ]
+      },
+      "kind": "appliance_warden",
+      "weapon": "chainsaw"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.997761130332947,
+        "body_travel_m": 0.760799705982208,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.575,
+        "contact_tick": 60,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "split",
+        "death_tick": 60,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.0411012172698975,
+        "knockback_vector_m": [
+          0.0411012172698975,
+          0
+        ],
+        "last_frame_tick": 150,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 117,
+        "signature_id": "chainsaw_grind",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          266,
+          245
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 1.87375605106354,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.4,
+        "contact_tick": 60,
+        "damage": 0.34,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 7.66,
+        "hp_before": 8,
+        "hp_final": 7.66,
+        "knockback_m": 1.71110105514526,
+        "knockback_vector_m": [
+          1.71110105514526,
+          0
+        ],
+        "last_frame_tick": 84,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 15,
+        "status": "ok",
+        "tile_px": [
+          276,
+          192
+        ]
+      },
+      "kind": "sergeant_mulroney",
+      "weapon": "chainsaw"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.998891055583954,
+        "body_travel_m": 0.0366061367094517,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.646,
+        "contact_tick": 54,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "cook",
+        "death_tick": 54,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.290497303009033,
+        "knockback_vector_m": [
+          0.290497303009033,
+          0
+        ],
+        "last_frame_tick": 144,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 18,
+        "signature_id": "baton_overload",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          260,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.998891055583954,
+        "body_travel_m": 0.0366061367094517,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.996,
+        "contact_tick": 54,
+        "damage": 8,
+        "death_kind": "shot",
+        "death_style": "cook",
+        "death_tick": 54,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 8,
+        "hp_final": 0,
+        "knockback_m": 0.290497303009033,
+        "knockback_vector_m": [
+          0.290497303009033,
+          0
+        ],
+        "last_frame_tick": 78,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 18,
+        "signature_id": "baton_overload",
+        "stagger_ticks": 0,
+        "status": "instant_kill",
+        "tile_px": [
+          195,
+          192
+        ]
+      },
+      "kind": "appliance_warden",
+      "weapon": "electro_baton"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.998891055583954,
+        "body_travel_m": 0.0366061367094517,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.572,
+        "contact_tick": 54,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "cook",
+        "death_tick": 54,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.290497303009033,
+        "knockback_vector_m": [
+          0.290497303009033,
+          0
+        ],
+        "last_frame_tick": 144,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 18,
+        "signature_id": "baton_overload",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          258,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.290497303009033,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.479,
+        "contact_tick": 54,
+        "damage": 0.5,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 7.5,
+        "hp_before": 8,
+        "hp_final": 7.5,
+        "knockback_m": 0.290497303009033,
+        "knockback_vector_m": [
+          0.290497303009033,
+          0
+        ],
+        "last_frame_tick": 78,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 89,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sergeant_mulroney",
+      "weapon": "electro_baton"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.998267590999603,
+        "body_travel_m": 0.167580783367157,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.641,
+        "contact_tick": 52,
+        "damage": 0.001,
+        "death_kind": "burned",
+        "death_style": "burn",
+        "death_tick": 52,
+        "hit_direction": [
+          0.989512145519257,
+          0.144449979066849
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 142,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 21,
+        "signature_id": "burn_char",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 0.974342167377472,
+        "body_travel_m": 1.47917914390564,
+        "burn_panic_vector_m": [
+          1.33056950569153,
+          0.530688941478729
+        ],
+        "capture_seconds": 1.013,
+        "contact_tick": 52,
+        "damage": 0.085,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.989512145519257,
+          0.144449979066849
+        ],
+        "hp_after": 7.915,
+        "hp_before": 8,
+        "hp_final": 7.795,
+        "knockback_m": 0.0479539297521114,
+        "knockback_vector_m": [
+          0.0474510192871094,
+          0.0069267749786377
+        ],
+        "last_frame_tick": 76,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          240,
+          192
+        ]
+      },
+      "kind": "appliance_warden",
+      "weapon": "flamethrower"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.998267590999603,
+        "body_travel_m": 0.167580783367157,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.594,
+        "contact_tick": 52,
+        "damage": 0.001,
+        "death_kind": "burned",
+        "death_style": "burn",
+        "death_tick": 52,
+        "hit_direction": [
+          0.989512145519257,
+          0.144449979066849
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 142,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 21,
+        "signature_id": "burn_char",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 0.974342167377472,
+        "body_travel_m": 1.47917914390564,
+        "burn_panic_vector_m": [
+          1.33056950569153,
+          0.530688941478729
+        ],
+        "capture_seconds": 0.382,
+        "contact_tick": 52,
+        "damage": 0.085,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.989512145519257,
+          0.144449979066849
+        ],
+        "hp_after": 7.915,
+        "hp_before": 8,
+        "hp_final": 7.795,
+        "knockback_m": 0.0479539297521114,
+        "knockback_vector_m": [
+          0.0474510192871094,
+          0.0069267749786377
+        ],
+        "last_frame_tick": 76,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          244,
+          192
+        ]
+      },
+      "kind": "sergeant_mulroney",
+      "weapon": "flamethrower"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 0.998891055583954,
+        "body_travel_m": 0.0366068258881569,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.667,
+        "contact_tick": 81,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "shred",
+        "death_tick": 81,
+        "hit_direction": [
+          0.998886227607727,
+          0.0471835322678089
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 171,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 15,
+        "signature_id": "gatling_shred",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          268,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 0.999999940395355,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 0.999999940395355,
+        "body_travel_m": 0.0447561964392662,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.015,
+        "contact_tick": 81,
+        "damage": 0.5,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.998886227607727,
+          0.0471835322678089
+        ],
+        "hp_after": 7.5,
+        "hp_before": 8,
+        "hp_final": 7.5,
+        "knockback_m": 0.0447561964392662,
+        "knockback_vector_m": [
+          0.0447063446044922,
+          0.00211176928132772
+        ],
+        "last_frame_tick": 105,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "appliance_warden",
+      "weapon": "gatling"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 0.998891055583954,
+        "body_travel_m": 0.0366068258881569,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.618,
+        "contact_tick": 81,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "shred",
+        "death_tick": 81,
+        "hit_direction": [
+          0.998886227607727,
+          0.0471835322678089
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 171,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 15,
+        "signature_id": "gatling_shred",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          263,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 0.999999940395355,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 0.999999940395355,
+        "body_travel_m": 0.0447561964392662,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.469,
+        "contact_tick": 81,
+        "damage": 0.5,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.998886227607727,
+          0.0471835322678089
+        ],
+        "hp_after": 7.5,
+        "hp_before": 8,
+        "hp_final": 7.5,
+        "knockback_m": 0.0447561964392662,
+        "knockback_vector_m": [
+          0.0447063446044922,
+          0.00211176928132772
+        ],
+        "last_frame_tick": 105,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sergeant_mulroney",
+      "weapon": "gatling"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 0.999566793441772,
+        "body_travel_m": 0.0366054810583591,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.716,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "pin",
+        "death_tick": 53,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 17,
+        "signature_id": "nail_pin",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          324,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0767250061035156,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.02,
+        "contact_tick": 53,
+        "damage": 1,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 7,
+        "hp_before": 8,
+        "hp_final": 7,
+        "knockback_m": 0.0767250061035156,
+        "knockback_vector_m": [
+          0.0767250061035156,
+          0
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 10,
+        "status": "ok",
+        "tile_px": [
+          207,
+          192
+        ]
+      },
+      "kind": "appliance_warden",
+      "weapon": "gloria"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 0.999566793441772,
+        "body_travel_m": 0.0366054810583591,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.71,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "pin",
+        "death_tick": 53,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 17,
+        "signature_id": "nail_pin",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          260,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0767250061035156,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.452,
+        "contact_tick": 53,
+        "damage": 1,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 7,
+        "hp_before": 8,
+        "hp_final": 7,
+        "knockback_m": 0.0767250061035156,
+        "knockback_vector_m": [
+          0.0767250061035156,
+          0
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 10,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sergeant_mulroney",
+      "weapon": "gloria"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.999722838401794,
+        "body_travel_m": 5.82307434082031,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.717,
+        "contact_tick": 52,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "blowback",
+        "death_tick": 52,
+        "hit_direction": [
+          0.999977350234985,
+          0.00674295704811811
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 142,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 102,
+        "signature_id": "hand_cannon_blowback",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          620,
+          225
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.341958433389664,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.017,
+        "contact_tick": 52,
+        "damage": 4,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999977350234985,
+          0.00674295704811811
+        ],
+        "hp_after": 4,
+        "hp_before": 8,
+        "hp_final": 4,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 76,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 82,
+        "status": "ok",
+        "tile_px": [
+          298,
+          192
+        ]
+      },
+      "kind": "appliance_warden",
+      "weapon": "hand_cannon"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.999722838401794,
+        "body_travel_m": 5.82307434082031,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.659,
+        "contact_tick": 52,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "blowback",
+        "death_tick": 52,
+        "hit_direction": [
+          0.999977350234985,
+          0.00674295704811811
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 142,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 102,
+        "signature_id": "hand_cannon_blowback",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          622,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.341958433389664,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.496,
+        "contact_tick": 52,
+        "damage": 4,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999977350234985,
+          0.00674295704811811
+        ],
+        "hp_after": 4,
+        "hp_before": 8,
+        "hp_final": 4,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 76,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 82,
+        "status": "ok",
+        "tile_px": [
+          280,
+          192
+        ]
+      },
+      "kind": "sergeant_mulroney",
+      "weapon": "hand_cannon"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.387105911970139,
+        "body_travel_m": 0.45680820941925,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.733,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "split",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 73,
+        "signature_id": "katana_split",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          380,
+          288
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.453892648220062,
+        "body_travel_m": 0.234597384929657,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.982,
+        "contact_tick": 55,
+        "damage": 8,
+        "death_kind": "shot",
+        "death_style": "split",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 8,
+        "hp_final": 0,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "katana_split",
+        "stagger_ticks": 0,
+        "status": "instant_kill",
+        "tile_px": [
+          321,
+          258
+        ]
+      },
+      "kind": "appliance_warden",
+      "weapon": "katana"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.387105911970139,
+        "body_travel_m": 0.45680820941925,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.596,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "split",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 73,
+        "signature_id": "katana_split",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          411,
+          269
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 2.02299690246582,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.428,
+        "contact_tick": 55,
+        "damage": 1.5,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 6.5,
+        "hp_before": 8,
+        "hp_final": 6.5,
+        "knockback_m": 2.02299690246582,
+        "knockback_vector_m": [
+          2.02299690246582,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          285,
+          192
+        ]
+      },
+      "kind": "sergeant_mulroney",
+      "weapon": "katana"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 0.998890936374664,
+        "body_travel_m": 0.0366058759391308,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.036,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "stitch",
+        "death_tick": 53,
+        "hit_direction": [
+          0.999181687831879,
+          0.0404470153152943
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 16,
+        "signature_id": "smg_stitch",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          304,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0383624248206615,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.39,
+        "contact_tick": 53,
+        "damage": 0.5,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999181687831879,
+          0.0404470153152943
+        ],
+        "hp_after": 7.5,
+        "hp_before": 8,
+        "hp_final": 7.5,
+        "knockback_m": 0.0383624248206615,
+        "knockback_vector_m": [
+          0.0383310317993164,
+          0.0015516571002081
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "appliance_warden",
+      "weapon": "machine_pistol"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 0.998890936374664,
+        "body_travel_m": 0.0366058759391308,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.926,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "stitch",
+        "death_tick": 53,
+        "hit_direction": [
+          0.999181687831879,
+          0.0404470153152943
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 16,
+        "signature_id": "smg_stitch",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          211,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0383624248206615,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.635,
+        "contact_tick": 53,
+        "damage": 0.5,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999181687831879,
+          0.0404470153152943
+        ],
+        "hp_after": 7.5,
+        "hp_before": 8,
+        "hp_final": 7.5,
+        "knockback_m": 0.0383624248206615,
+        "knockback_vector_m": [
+          0.0383310317993164,
+          0.0015516571002081
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sergeant_mulroney",
+      "weapon": "machine_pistol"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 0.998891353607178,
+        "body_travel_m": 0.036610085517168,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.766,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "snap",
+        "death_tick": 53,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 17,
+        "signature_id": "pistol_snap",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          284,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0479529276490211,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.245,
+        "contact_tick": 53,
+        "damage": 1,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 7,
+        "hp_before": 8,
+        "hp_final": 7,
+        "knockback_m": 0.0479529276490211,
+        "knockback_vector_m": [
+          0.047943115234375,
+          0.000969983986578882
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "appliance_warden",
+      "weapon": "pistol"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 0.998891353607178,
+        "body_travel_m": 0.036610085517168,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.851,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "snap",
+        "death_tick": 53,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 17,
+        "signature_id": "pistol_snap",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          262,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0479529276490211,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.542,
+        "contact_tick": 53,
+        "damage": 1,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 7,
+        "hp_before": 8,
+        "hp_final": 7,
+        "knockback_m": 0.0479529276490211,
+        "knockback_vector_m": [
+          0.047943115234375,
+          0.000969983986578882
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sergeant_mulroney",
+      "weapon": "pistol"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.999722719192505,
+        "body_travel_m": 0.671201527118683,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.975,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "hole",
+        "death_tick": 55,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 34,
+        "signature_id": "plasma_hole",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          334,
+          194
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 0.999999940395355,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.226593345403671,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.474,
+        "contact_tick": 55,
+        "damage": 1.5,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 6.5,
+        "hp_before": 8,
+        "hp_final": 6.5,
+        "knockback_m": 0.0639383494853973,
+        "knockback_vector_m": [
+          0.0639252662658691,
+          0.00129331205971539
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 10,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "appliance_warden",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.999722719192505,
+        "body_travel_m": 0.671201527118683,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.911,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "hole",
+        "death_tick": 55,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 34,
+        "signature_id": "plasma_hole",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          333,
+          194
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 0.999999940395355,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.226593345403671,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.693,
+        "contact_tick": 55,
+        "damage": 1.5,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 6.5,
+        "hp_before": 8,
+        "hp_final": 6.5,
+        "knockback_m": 0.0639383494853973,
+        "knockback_vector_m": [
+          0.0639252662658691,
+          0.00129331205971539
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 10,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sergeant_mulroney",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.387105911970139,
+        "body_travel_m": 0.45680820941925,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.971,
+        "contact_tick": 58,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "split",
+        "death_tick": 58,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.491091012954712,
+        "knockback_vector_m": [
+          0.491091012954712,
+          0
+        ],
+        "last_frame_tick": 148,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 73,
+        "signature_id": "plasma_sword_split",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          380,
+          288
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.453892648220062,
+        "body_travel_m": 0.234597384929657,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.647,
+        "contact_tick": 58,
+        "damage": 8,
+        "death_kind": "shot",
+        "death_style": "split",
+        "death_tick": 58,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 8,
+        "hp_final": 0,
+        "knockback_m": 0.491091012954712,
+        "knockback_vector_m": [
+          0.491091012954712,
+          0
+        ],
+        "last_frame_tick": 82,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "plasma_sword_split",
+        "stagger_ticks": 0,
+        "status": "instant_kill",
+        "tile_px": [
+          321,
+          258
+        ]
+      },
+      "kind": "appliance_warden",
+      "weapon": "plasma_sword"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.387105911970139,
+        "body_travel_m": 0.45680820941925,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.932,
+        "contact_tick": 58,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "split",
+        "death_tick": 58,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.491091012954712,
+        "knockback_vector_m": [
+          0.491091012954712,
+          0
+        ],
+        "last_frame_tick": 148,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 73,
+        "signature_id": "plasma_sword_split",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          411,
+          269
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.491091012954712,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.701,
+        "contact_tick": 58,
+        "damage": 3,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 5,
+        "hp_before": 8,
+        "hp_final": 5,
+        "knockback_m": 0.491091012954712,
+        "knockback_vector_m": [
+          0.491091012954712,
+          0
+        ],
+        "last_frame_tick": 82,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sergeant_mulroney",
+      "weapon": "plasma_sword"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.997472524642944,
+        "body_travel_m": 4.60342645645142,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.695,
+        "contact_tick": 57,
+        "damage": 0.001,
+        "death_kind": "blown",
+        "death_style": "gib",
+        "death_tick": 57,
+        "hit_direction": [
+          0.999977290630341,
+          0.00674295704811811
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 147,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 87,
+        "signature_id": "rocket_gib",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          551,
+          278
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.341958433389664,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.224,
+        "contact_tick": 57,
+        "damage": 3,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999977290630341,
+          0.00674295704811811
+        ],
+        "hp_after": 5,
+        "hp_before": 8,
+        "hp_final": 5,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 81,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 82,
+        "status": "ok",
+        "tile_px": [
+          298,
+          192
+        ]
+      },
+      "kind": "appliance_warden",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.997472524642944,
+        "body_travel_m": 4.60342645645142,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.702,
+        "contact_tick": 57,
+        "damage": 0.001,
+        "death_kind": "blown",
+        "death_style": "gib",
+        "death_tick": 57,
+        "hit_direction": [
+          0.999977290630341,
+          0.00674295704811811
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 147,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 87,
+        "signature_id": "rocket_gib",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          552,
+          281
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.341958433389664,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.531,
+        "contact_tick": 57,
+        "damage": 3,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999977290630341,
+          0.00674295704811811
+        ],
+        "hp_after": 5,
+        "hp_before": 8,
+        "hp_final": 5,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 81,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 82,
+        "status": "ok",
+        "tile_px": [
+          280,
+          192
+        ]
+      },
+      "kind": "sergeant_mulroney",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.6,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          291,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0479526519775391,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.918,
+        "contact_tick": 55,
+        "damage": 1,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 7,
+        "hp_before": 8,
+        "hp_final": 7,
+        "knockback_m": 0.0479526519775391,
+        "knockback_vector_m": [
+          0.0479526519775391,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          196,
+          192
+        ]
+      },
+      "kind": "appliance_warden",
+      "weapon": "assault-rifle"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.576,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          292,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": true,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0479526519775391,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.415,
+        "contact_tick": 55,
+        "damage": 1,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 7,
+        "hp_before": 8,
+        "hp_final": 7,
+        "knockback_m": 0.0479526519775391,
+        "knockback_vector_m": [
+          0.0479526519775391,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sergeant_mulroney",
+      "weapon": "assault-rifle"
+    }
+  ],
+  "total_seconds": 177.623
+}

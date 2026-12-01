@@ -1,0 +1,142 @@
+{
+  "claw/appliance_warden": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 3
+  },
+  "claw/sergeant_mulroney": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  },
+  "chainsaw/appliance_warden": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  },
+  "chainsaw/sergeant_mulroney": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 3
+  },
+  "electro_baton/appliance_warden": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 3
+  },
+  "electro_baton/sergeant_mulroney": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 3
+  },
+  "flamethrower/appliance_warden": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 1
+  },
+  "flamethrower/sergeant_mulroney": {
+    "hit": 3,
+    "reaction": 2,
+    "death": 2
+  },
+  "gatling/appliance_warden": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  },
+  "gatling/sergeant_mulroney": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  },
+  "gloria/appliance_warden": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  },
+  "gloria/sergeant_mulroney": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  },
+  "hand_cannon/appliance_warden": {
+    "hit": 3,
+    "reaction": 3,
+    "death": 3
+  },
+  "hand_cannon/sergeant_mulroney": {
+    "hit": 3,
+    "reaction": 3,
+    "death": 3
+  },
+  "katana/appliance_warden": {
+    "hit": 3,
+    "reaction": 1,
+    "death": 1
+  },
+  "katana/sergeant_mulroney": {
+    "hit": 3,
+    "reaction": 1,
+    "death": 1
+  },
+  "machine_pistol/appliance_warden": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  },
+  "machine_pistol/sergeant_mulroney": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  },
+  "pistol/appliance_warden": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  },
+  "pistol/sergeant_mulroney": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  },
+  "plasma_rifle/appliance_warden": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "plasma_rifle/sergeant_mulroney": {
+    "hit": 2,
+    "reaction": 1,
+    "death": 2
+  },
+  "plasma_sword/appliance_warden": {
+    "hit": 3,
+    "reaction": 1,
+    "death": 1
+  },
+  "plasma_sword/sergeant_mulroney": {
+    "hit": 3,
+    "reaction": 1,
+    "death": 1
+  },
+  "rocket_launcher/appliance_warden": {
+    "hit": 3,
+    "reaction": 3,
+    "death": 1
+  },
+  "rocket_launcher/sergeant_mulroney": {
+    "hit": 3,
+    "reaction": 3,
+    "death": 3
+  },
+  "assault-rifle/appliance_warden": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  },
+  "assault-rifle/sergeant_mulroney": {
+    "hit": 2,
+    "reaction": 2,
+    "death": 3
+  }
+}
