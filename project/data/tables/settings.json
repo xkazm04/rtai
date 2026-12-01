@@ -1,0 +1,302 @@
+{
+  "doc": "Every player setting (SAV-10): its type, default, range and scope. device keys live in user://device/settings.json (never synced, SAV-07); profile keys in <profile>/prefs.json. A row with a ui block gets an options row (tab, order, a SETTINGS__<ID> label); rows: desktop or handheld limits it to that device row. ux_* keys are the hidden befores of the area 06 front-end items.",
+  "keys": [
+    {
+      "default": 0.8,
+      "id": "audio_master",
+      "max": 1,
+      "min": 0,
+      "scope": "device",
+      "step": 0.1,
+      "type": "float",
+      "ui": {
+        "label": "SETTINGS__ROW__AUDIO_MASTER",
+        "order": 10,
+        "tab": "audio"
+      }
+    },
+    {
+      "default": 1,
+      "id": "audio_music",
+      "max": 1,
+      "min": 0,
+      "scope": "device",
+      "step": 0.1,
+      "type": "float",
+      "ui": {
+        "label": "SETTINGS__ROW__AUDIO_MUSIC",
+        "order": 20,
+        "tab": "audio"
+      }
+    },
+    {
+      "default": 1,
+      "id": "audio_sfx",
+      "max": 1,
+      "min": 0,
+      "scope": "device",
+      "step": 0.1,
+      "type": "float",
+      "ui": {
+        "label": "SETTINGS__ROW__AUDIO_SFX",
+        "order": 30,
+        "tab": "audio"
+      }
+    },
+    {
+      "default": 1,
+      "id": "audio_ui",
+      "max": 1,
+      "min": 0,
+      "scope": "device",
+      "step": 0.1,
+      "type": "float",
+      "ui": {
+        "label": "SETTINGS__ROW__AUDIO_UI",
+        "order": 50,
+        "tab": "audio"
+      }
+    },
+    {
+      "default": 1,
+      "id": "audio_voice",
+      "max": 1,
+      "min": 0,
+      "scope": "device",
+      "step": 0.1,
+      "type": "float",
+      "ui": {
+        "label": "SETTINGS__ROW__AUDIO_VOICE",
+        "order": 40,
+        "tab": "audio"
+      }
+    },
+    {
+      "default": "windowed",
+      "id": "display_window",
+      "options": [
+        "windowed",
+        "borderless",
+        "fullscreen"
+      ],
+      "scope": "device",
+      "type": "enum",
+      "ui": {
+        "label": "SETTINGS__ROW__DISPLAY_WINDOW",
+        "order": 10,
+        "rows": "desktop",
+        "tab": "display"
+      }
+    },
+    {
+      "default": 0,
+      "id": "frame_cap",
+      "options": [
+        0,
+        30,
+        40,
+        60
+      ],
+      "scope": "device",
+      "type": "enum",
+      "ui": {
+        "label": "SETTINGS__ROW__FRAME_CAP",
+        "order": 30,
+        "rows": "handheld",
+        "tab": "display"
+      }
+    },
+    {
+      "default": "efficient",
+      "id": "frame_pacing",
+      "options": [
+        "efficient",
+        "steady"
+      ],
+      "scope": "device",
+      "type": "enum",
+      "ui": {
+        "label": "SETTINGS__ROW__FRAME_PACING",
+        "order": 20,
+        "rows": "desktop",
+        "tab": "display"
+      }
+    },
+    {
+      "default": true,
+      "id": "hints_enabled",
+      "scope": "profile",
+      "type": "bool",
+      "ui": {
+        "label": "SETTINGS__ROW__HINTS_ENABLED",
+        "order": 50,
+        "tab": "gameplay_hud"
+      }
+    },
+    {
+      "default": [],
+      "id": "hints_done",
+      "scope": "profile",
+      "type": "list"
+    },
+    {
+      "default": true,
+      "id": "hit_reaction",
+      "scope": "profile",
+      "type": "bool",
+      "ui": {
+        "label": "SETTINGS__ROW__HIT_REACTION",
+        "order": 20,
+        "tab": "accessibility"
+      }
+    },
+    {
+      "default": true,
+      "id": "hud_damage_numbers",
+      "scope": "profile",
+      "type": "bool",
+      "ui": {
+        "label": "SETTINGS__ROW__HUD_DAMAGE_NUMBERS",
+        "order": 20,
+        "tab": "gameplay_hud"
+      }
+    },
+    {
+      "default": true,
+      "id": "hud_enemy_bars",
+      "scope": "profile",
+      "type": "bool",
+      "ui": {
+        "label": "SETTINGS__ROW__HUD_ENEMY_BARS",
+        "order": 10,
+        "tab": "gameplay_hud"
+      }
+    },
+    {
+      "default": false,
+      "id": "hud_vitals",
+      "scope": "profile",
+      "type": "bool",
+      "ui": {
+        "label": "SETTINGS__ROW__HUD_VITALS",
+        "order": 30,
+        "tab": "gameplay_hud"
+      }
+    },
+    {
+      "default": "legacy",
+      "id": "input_glyphs",
+      "options": [
+        "legacy",
+        "auto"
+      ],
+      "scope": "device",
+      "type": "enum",
+      "ui": {
+        "label": "SETTINGS__ROW__INPUT_GLYPHS",
+        "order": 30,
+        "tab": "controls"
+      }
+    },
+    {
+      "default": "device",
+      "id": "pad_aim_assist",
+      "options": [
+        "device",
+        "on",
+        "off"
+      ],
+      "scope": "device",
+      "type": "enum",
+      "ui": {
+        "label": "SETTINGS__ROW__PAD_AIM_ASSIST",
+        "order": 20,
+        "tab": "controls"
+      }
+    },
+    {
+      "default": "device",
+      "id": "pause_on_focus_loss",
+      "options": [
+        "device",
+        "on",
+        "off"
+      ],
+      "scope": "device",
+      "type": "enum",
+      "ui": {
+        "label": "SETTINGS__ROW__PAUSE_ON_FOCUS_LOSS",
+        "order": 40,
+        "tab": "gameplay_hud"
+      }
+    },
+    {
+      "default": false,
+      "id": "reduced_motion",
+      "scope": "profile",
+      "type": "bool",
+      "ui": {
+        "label": "SETTINGS__ROW__REDUCED_MOTION",
+        "order": 10,
+        "tab": "accessibility"
+      }
+    },
+    {
+      "default": 1,
+      "id": "rumble",
+      "options": [
+        1,
+        0.5,
+        0
+      ],
+      "scope": "device",
+      "type": "enum",
+      "ui": {
+        "label": "SETTINGS__ROW__RUMBLE",
+        "order": 10,
+        "tab": "controls"
+      }
+    },
+    {
+      "default": "normal",
+      "id": "subtitle_size",
+      "options": [
+        "normal",
+        "large"
+      ],
+      "scope": "profile",
+      "type": "enum",
+      "ui": {
+        "label": "SETTINGS__ROW__SUBTITLE_SIZE",
+        "order": 30,
+        "tab": "accessibility"
+      }
+    },
+    {
+      "default": false,
+      "id": "ux_pause_menu",
+      "scope": "device",
+      "type": "bool"
+    },
+    {
+      "default": false,
+      "id": "ux_results",
+      "scope": "device",
+      "type": "bool"
+    },
+    {
+      "default": false,
+      "id": "ux_title",
+      "scope": "device",
+      "type": "bool"
+    }
+  ],
+  "schema": "gtai.settings-keys/1",
+  "tabs": [
+    "gameplay_hud",
+    "audio",
+    "display",
+    "controls",
+    "accessibility"
+  ]
+}

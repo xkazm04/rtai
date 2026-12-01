@@ -516,3 +516,65 @@ msgstr "Rocket Launcher"
 
 msgid "WEAPON__SHOTGUN"
 msgstr "Shotgun"
+
+# ux-settings: the settings store notice and the options rows (UX-04, UX-06)
+
+msgid "SETTINGS__RESET_CORRUPT"
+msgstr "Your settings file was damaged. Settings are back to their defaults."
+
+msgid "SETTINGS__ROW__AUDIO_MASTER"
+msgstr "Master volume"
+
+msgid "SETTINGS__ROW__AUDIO_MUSIC"
+msgstr "Music volume"
+
+msgid "SETTINGS__ROW__AUDIO_SFX"
+msgstr "Effects volume"
+
+msgid "SETTINGS__ROW__AUDIO_UI"
+msgstr "Menu sounds"
+
+msgid "SETTINGS__ROW__AUDIO_VOICE"
+msgstr "Voice volume"
+
+msgid "SETTINGS__ROW__DISPLAY_WINDOW"
+msgstr "Window"
+
+msgid "SETTINGS__ROW__FRAME_CAP"
+msgstr "Frame cap"
+
+msgid "SETTINGS__ROW__FRAME_PACING"
+msgstr "Frame pacing"
+
+msgid "SETTINGS__ROW__HINTS_ENABLED"
+msgstr "Control hints"
+
+msgid "SETTINGS__ROW__HIT_REACTION"
+msgstr "Hit reaction"
+
+msgid "SETTINGS__ROW__HUD_DAMAGE_NUMBERS"
+msgstr "Damage numbers"
+
+msgid "SETTINGS__ROW__HUD_ENEMY_BARS"
+msgstr "Enemy health bars"
+
+msgid "SETTINGS__ROW__HUD_VITALS"
+msgstr "Rivet's health"
+
+msgid "SETTINGS__ROW__INPUT_GLYPHS"
+msgstr "Button prompts"
+
+msgid "SETTINGS__ROW__PAD_AIM_ASSIST"
+msgstr "Pad aim assist"
+
+msgid "SETTINGS__ROW__PAUSE_ON_FOCUS_LOSS"
+msgstr "Pause when the window loses focus"
+
+msgid "SETTINGS__ROW__REDUCED_MOTION"
+msgstr "Reduced motion"
+
+msgid "SETTINGS__ROW__RUMBLE"
+msgstr "Rumble"
+
+msgid "SETTINGS__ROW__SUBTITLE_SIZE"
+msgstr "Subtitle size"

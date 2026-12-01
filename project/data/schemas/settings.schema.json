@@ -1,0 +1,113 @@
+{
+  "$defs": {
+    "row": {
+      "additionalProperties": false,
+      "properties": {
+        "default": {},
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "max": {
+          "type": "number"
+        },
+        "min": {
+          "type": "number"
+        },
+        "options": {
+          "items": {},
+          "minItems": 2,
+          "type": "array"
+        },
+        "scope": {
+          "enum": [
+            "device",
+            "profile"
+          ]
+        },
+        "step": {
+          "minimum": 0.01,
+          "type": "number"
+        },
+        "type": {
+          "enum": [
+            "bool",
+            "enum",
+            "float",
+            "list"
+          ]
+        },
+        "ui": {
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "pattern": "^SETTINGS__[A-Z0-9_]+$",
+              "type": "string"
+            },
+            "order": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "rows": {
+              "enum": [
+                "desktop",
+                "handheld"
+              ]
+            },
+            "tab": {
+              "enum": [
+                "gameplay_hud",
+                "audio",
+                "display",
+                "controls",
+                "accessibility"
+              ]
+            }
+          },
+          "required": [
+            "label",
+            "order",
+            "tab"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "default",
+        "id",
+        "scope",
+        "type"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "gtai.settings-keys/1",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "type": "string"
+    },
+    "keys": {
+      "items": {
+        "$ref": "#/$defs/row"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "schema": {
+      "const": "gtai.settings-keys/1"
+    },
+    "tabs": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "keys",
+    "schema",
+    "tabs"
+  ],
+  "type": "object"
+}
