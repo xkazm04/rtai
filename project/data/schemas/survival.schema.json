@@ -11,6 +11,14 @@
       "minItems": 2,
       "type": "array"
     },
+    "breather_max_s": {
+      "minimum": 0,
+      "type": "number"
+    },
+    "breather_min_s": {
+      "minimum": 0,
+      "type": "number"
+    },
     "composer_table": {
       "const": "gauntlet"
     },
@@ -81,6 +89,8 @@
   },
   "required": [
     "arena_size_m",
+    "breather_max_s",
+    "breather_min_s",
     "composer_table",
     "cover",
     "ring_radius_m",

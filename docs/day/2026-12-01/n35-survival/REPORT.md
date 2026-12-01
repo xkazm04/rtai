@@ -80,3 +80,66 @@ Each file used the committed source, the survival GUT suite and a cap of 20 samp
 ## Handoff
 
 No gameplay decision is pending for the owner. The two director follow-ups above cover the existing tuning test and automatic batch provenance. For future quest balancing, the wave-5 starting HP difference is the main variable to isolate in a follow-up comparison. This lane took about 110 minutes, including captures and test runs.
+
+## Call 2
+
+The branch fast-forwarded to the integrated revision `4fa148103` before measurement. On that revision the original survival yard reached wave 5 at median 20.0 HP across its seven entrants. The street reached that wave at median 100.0 HP across eight entrants.
+
+**Threat bearings (S1).** Survival projects each living squad member through the floor's actual camera transform. An approaching foe, or one aiming at Rivet, draws a small ink-outlined vermilion chevron where its bearing intersects the screen border. The chevron fades over the first 28 screen pixels as the foe enters view. The war machine uses two heavier strokes. The read uses the existing squad minds and screen-space HUD. `--edge-marks=off` restores the previous survival view. The street retains its existing HUD.
+
+**Yard art (S2).** The four 22 m floor repeats use the city's existing painted loading-bay tile, with worn concrete seams beneath the crates and dumpsters. Jointed concrete caps follow all four existing collision walls. A view-only switch, `--yard-floor=dock`, restores the old floor and wall treatment.
+
+**Batch tools (S4).** `tools/gauntlet/table_snapshot.mjs` now records the layout and selected composer table hashes and applies that composer's repair rate over the combat default, including an explicit zero. A fixture with distinct combat, street and yard values checks the three runners. The cannon cap fixture uses current damage 14 and baseline 8. It now genuinely crosses the cap at 16. The tuning helper was unchanged. The integrated revision also has a separate stale pistol-rate fixture. **NEED director** at `tools/gauntlet/tune.test.mjs:210` to give the pistol proposal fixture its original 4 Hz input or update its 3.2 Hz expectation for the current 2.5 Hz pistol. Its actual proposal is 2.0 Hz. Both original failures were reproduced in an isolated copy of the merged revision.
+
+**Enemy register (S5).** The director can append the following spawner row. The roster evaluator reads the rules table's tier unlocks and exclusions directly. The survival layout's selected table is `gauntlet`.
+
+```json
+{"doc":"Survival uses GauntletComposer tiers, exclusions and boss cadence and places the resulting roster around the yard.","id":"survival","rule":"roster","table":"gauntlet"}
+```
+
+**Play evidence.** The 18-second 1080p60 films use survival wave 1, seed 1, the average bot, wheel controls and greedy picks. At 1.0 s three single chevrons along the top give a bearing before their owners enter view. At 6.5 s they spread across the upper border as the bot fights near the south wall. Comparing the old-floor films at 10 samples/s found additional vermilion pixels on the outer 32 px in 78 of 180 frames. The count covers sampled frames with at least one connected change of nine pixels. In the 64 px/m still, a painted loading-bay corner meets the slab joints above the south wall and the west wall is visible at left. The wall provides a reference point even as the camera follows the player.
+
+[Finished yard, 32 px/m](<C:/Users/kazda/kiro/gtai-masters/n35/survival/call2-yard-wave-1-32.mp4>) · [Old floor and HUD](<C:/Users/kazda/kiro/gtai-masters/n35/survival/call2-before-wave-1-32.mp4>) · [Only markers enabled](<C:/Users/kazda/kiro/gtai-masters/n35/survival/call2-marks-only-wave-1-32.mp4>) · [Yard still, 64 px/m](<C:/Users/kazda/kiro/gtai-masters/n35/survival/call2-yard-wave-1-64.png>)
+
+**Breather trial (S3).** The target was wave-5 median starting HP within 10 HP of the integrated street, with the yard retaining a higher rear-contact share. A field clear opens the shared pick cards. After the last pick the next ring waits at least 1.5 s. A wounded Rivet can use up to 9 s of sim time, with the composer's existing 10 HP/s repair and 3 s since-hit delay. The HUD reads “Repair break.” Once the minimum has elapsed, full health releases the ring early. Card thinking time remains paused, so lingering in the menu grants no extra HP. Live-wave timeouts still stack immediately. The first ring starts on tick zero. Both durations live in `project/data/tables/survival.json`; `--breather=off` selects the original immediate restart.
+
+### Paired results
+
+Each arm used wheel controls, the average bot, greedy picks and a limit of ten waves. Rear contacts count the rear half-plane at impact, pooled over all directional contacts. The street observer reproduced each uninstrumented result byte for byte. The wave table reports entrants, median starting HP and mean damage taken, including terminal waves. HP can exceed 100 after a max-health pick. Later rows describe only the seeds that reached them.
+
+| Wave | Street entrants | Start HP | Damage | Original yard entrants | Start HP | Damage | Final yard entrants | Start HP | Damage |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 10 | 100.0 | 17.4 | 10 | 100.0 | 20.8 | 10 | 100.0 | 20.8 |
+| 2 | 10 | 99.8 | 14.4 | 10 | 85.1 | 23.2 | 10 | 100.0 | 23.0 |
+| 3 | 10 | 100.0 | 15.9 | 10 | 64.8 | 22.6 | 10 | 105.0 | 20.5 |
+| 4 | 10 | 100.0 | 39.4 | 10 | 33.5 | 20.2 | 10 | 105.0 | 41.1 |
+| 5 | 8 | 100.0 | 63.8 | 7 | 20.0 | 25.6 | 7 | 110.0 | 88.3 |
+| 6 | 6 | 99.2 | 55.9 | 1 | 17.0 | 17.0 | 3 | 110.0 | 68.6 |
+| 7 | 4 | 98.4 | 41.4 | 0 | - | - | 2 | 110.0 | 37.4 |
+| 8 | 3 | 110.0 | 65.7 | 0 | - | - | 2 | 110.0 | 53.4 |
+| 9 | 2 | 100.5 | 34.3 | 0 | - | - | 2 | 106.8 | 70.9 |
+| 10 | 2 | 103.0 | 97.7 | 0 | - | - | 1 | 137.5 | 55.2 |
+
+| Wave reached | Seed 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Median |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Street | 5 | 10 | 5 | 6 | 6 | 7 | 4 | 10 | 8 | 4 | 6 |
+| Original yard | 6 | 5 | 5 | 5 | 4 | 5 | 4 | 5 | 5 | 4 | 5 |
+| Final yard | 5 | 5 | 9 | 5 | 4 | 5 | 4 | 10 | 6 | 4 | 5 |
+
+The breather brings the wave-5 median from 20.0 to 110.0 HP across seven yard entrants, within 10 HP of the street median of 100.0 across eight. Across waves 1 through 3, with all ten seeds present, the final yard dealt 21.4 damage per wave against 15.9 on the street. Rear contacts were 225/857 (26.3%) in the final yard, 150/670 (22.4%) in the original yard and 127/796 (16.0%) on the street. The median wave reached stayed at five in the yard. Seed 8 reached wave 10 and seed 1 died one wave earlier. The shared budget and combat damage values stayed fixed throughout the trial.
+
+All 30 result hashes were checked against their raw run files. The archive includes start HP, damage, seconds and timeout status per seed and wave, table hashes and contact counts. The three stored batch manifests also passed the comparison tool. [Paired balance data](<C:/Users/kazda/kiro/gtai-masters/n35/survival/call2-balance.json>)
+
+A windowed human-pick check activated the first live card button, Ghost Tonnage, then captured the HUD 30 ticks later. HP rose from 96.23 to 100.00 and wave 2 began on tick 91 after the choice. The short label makes it clear why the field is quiet. In the wave-5 capture the war machine is 91 pixels below the frame at tick 5660. Its double chevron at the bottom reads distinctly even over a concrete seam. [Repair break after a pick](<C:/Users/kazda/kiro/gtai-masters/n35/survival/call2-repair-break-32.png>) and [war machine bearing](<C:/Users/kazda/kiro/gtai-masters/n35/survival/call2-boss-marker-32.png>).
+
+### Verification
+
+The original yard ran at the clean integration SHA. The street manifest records the same SHA with visual and tooling edits present. The final yard manifest records `c34762cb9` plus the breather changes subsequently committed in `0e5f33671`. A seed-1 replay from that commit matched the final yard result byte for byte with defaults and the original yard when launched with `--breather=off --edge-marks=off`. The two replay hashes are in the balance archive.
+
+All 16 focused Godot tests passed. The full lint hook passed all 20 checks over 2,612 GDScript files. Both requested Node regression tests passed individually. Across the complete gauntlet Node suite, 130 of 131 passed, with the integrated pistol fixture accounting for the failure. All three films verified as 1,080 frames at 1920 x 1080 and 60 fps. The screenshot runs completed with no script errors, and Godot reported outstanding rendering resources at shutdown.
+
+The breather mutation sweep covered all 20 generated changes in the new clear-field logic and caught 18/20. Both survivors stored one idle tick where the implementation stores zero, on completion or early release. The edge-marker sample initially caught 5/19 scored changes, with one additional invalid variant. After adding a test that records actual draw calls and a shifted-viewport fade assertion, all eight mutations on the three retested lines were caught. Four were previous survivors. Across the original scored sample, the tests caught 9/19 distinct changes. Most remaining variants affect stroke geometry, width, colour-layer presence or antialiasing. The native footage and boss still were inspected separately.
+
+The changed-file run against the integration revision selected the fast suite because LaunchArgs is an autoload. It passed 5,055 tests, with two skips and one radio-action test that passed on isolated retry. The final no-argument GUT run passed 5,071, with zero failures and two skips. All 68 scenarios passed, including Quest 1 and the 60-second replay. Native parity matched the GDScript reference over 1,200 steps with the original final hash `94b2865f7f17d778`. The parity harness caught its planted fault at step 629. No golden or replay digest was re-pinned.
+
+The defaults and measurement are recorded in `docs/decisions.md`. The director handoff consists of the survival spawner row and the separate pistol fixture above. Call 2 took approximately 83 minutes, from 01:34 to 02:58 local time.

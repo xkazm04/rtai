@@ -3,6 +3,8 @@
     44,
     44
   ],
+  "breather_max_s": 9,
+  "breather_min_s": 1.5,
   "composer_table": "gauntlet",
   "cover": [
     {

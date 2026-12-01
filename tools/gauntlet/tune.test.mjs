@@ -695,8 +695,10 @@ test('enemy damage uses one factor, one commit and one reversible receipt', (t) 
   assert.equal(occupied(group.members[0].id, new Set([group.id])), true);
   for (const m of group.members) assert.equal(m.after, Math.min(entries.get(m.id).knob.max, m.before * 1.25));
   const capped = structuredClone(baseline);
-  capped.values['enemy_weapon.cannon.damage'] = 8;
-  assert.equal(knobStep(group.id, 1.25, entries, capped).members.find((m) => m.id === 'enemy_weapon.cannon.damage').after, 16);
+  const cannon = 'enemy_weapon.cannon.damage';
+  capped.values[cannon] = 8;
+  const capEntries = new Map(entries).set(cannon, { ...entries.get(cannon), value: 14 });
+  assert.equal(knobStep(group.id, 1.25, capEntries, capped).members.find((m) => m.id === cannon).after, 16);
   plan.changes = [{ ...group, metric: { type: 'wave', profile: 'average', wave: 1, target: 15 }, miss: 'fixture wave time' }];
   const budget = knobStep('budget.base', 1.25, entries, baseline);
   write(root, planFile, { ...plan, changes: [...plan.changes, { ...budget, metric: plan.changes[0].metric, miss: 'late death' }] });

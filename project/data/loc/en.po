@@ -9,6 +9,9 @@ msgstr ""
 msgid "GAUNTLET__CARD_NAME"
 msgstr "{kind}, {title}"
 
+msgid "SURVIVAL__BREATHER"
+msgstr "Repair break"
+
 msgid "GAUNTLET__CHOOSE"
 msgstr "Choose an upgrade"
 

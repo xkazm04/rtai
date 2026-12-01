@@ -21,6 +21,23 @@ func after_each() -> void:
 	yard.close()
 
 
+func test_yard_floor_uses_painted_concrete_and_jointed_walls() -> void:
+	var entry := preload("res://dev/survival/survival.gd").new()
+	entry.session = yard
+	var args: ArenaArgs = ArenaArgs.new()
+	var floor_view: ArenaFloorView = autofree(entry._floor(args))
+	assert_eq(
+		floor_view.floor_texture.resource_path, "res://features/city/art/d5/ground/dock_yard.png"
+	)
+	assert_eq(floor_view.floor_repeat_m, 22.0)
+	assert_true(floor_view.jointed_walls)
+	args.values["--yard-floor"] = "dock"
+	var dock: ArenaFloorView = autofree(entry._floor(args))
+	assert_null(dock.floor_texture)
+	assert_false(dock.jointed_walls)
+	entry.free()
+
+
 func test_ring_spreads_a_seeded_rotation_and_clamps_to_the_interior() -> void:
 	var inside: Rect2 = Rect2(-20, -18, 40, 36)
 	var ring: SurvivalRing = SurvivalRing.new(RngRegistry.new(7), inside, 21.0)
@@ -163,9 +180,12 @@ func test_default_deadlines_and_restarting_after_a_pick() -> void:
 	waves.step(yard.stage, 121)
 	assert_eq(run.wave, 5)
 	assert_true(waves.choose(0))
-	waves.step(yard.stage, 122)
+	for tick: int in range(122, 212):
+		waves.step(yard.stage, tick)
+	assert_eq(run.wave, 5)
+	waves.step(yard.stage, 212)
 	assert_eq(run.wave, 6)
-	assert_eq(waves.seconds_left(122), 45.0)
+	assert_eq(waves.seconds_left(212), 45.0)
 	assert_eq(arena.hostiles.size(), 1)
 	assert_false(arena.squad_ai.owns(departed))
 	arena.damage(arena.rivet, arena.rivet.max_hp, shot.shooter_id, shot.weapon)

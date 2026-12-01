@@ -13,11 +13,24 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--pick-filter",
 	"--wave-timeout",
 	"--pick-hold",
+	"--edge-marks",
+	"--yard-floor",
+	"--breather",
 	"--gore",
 	"--kill-feed"
 ]
 const RUN_TICKS: int = 216000
 const StreetEntry = preload("res://dev/gauntlet/gauntlet.gd")
+
+
+class YardHud:
+	extends GauntletHud
+
+	func _process(_delta: float) -> void:
+		super._process(0.0)
+		if (waves as SurvivalWaves).resting():
+			_wave.text = tr("SURVIVAL__BREATHER")
+
 
 @export var camera_ppm: float = 32.0
 
@@ -54,7 +67,11 @@ func _ready() -> void:
 	picker.configure(run.profile, StringName(args.text("--pick", "random")), run.seed)
 	picker.bind(run, session)
 	waves = GauntletWaves.attach(
-		session, run, picker, args.text("--waves", "0").to_int(), SurvivalWaves.new(session)
+		session,
+		run,
+		picker,
+		args.text("--waves", "0").to_int(),
+		SurvivalWaves.new(session, args.text("--breather", "on") == "on")
 	)
 	@warning_ignore("return_value_discarded")
 	session.stage.arena.struck.connect(_impact)
@@ -89,7 +106,7 @@ func _open_view(args: ArenaArgs) -> void:
 	session.world.set_process(false)
 	view = CollectCallView.new()
 	view.stage_view.free()
-	view.stage_view = ArenaFloorView.new()
+	view.stage_view = _floor(args)
 	view.px_per_m = camera_ppm
 	view.bind(session.stage, CollectCallWorld.new(session.stage), null)
 	add_child(view)
@@ -103,11 +120,33 @@ func _open_view(args: ArenaArgs) -> void:
 	add_child(cast)
 	@warning_ignore("return_value_discarded")
 	cast.attach(session.stage, view, session.world.context())
-	var hud: GauntletHud = GauntletHud.new()
+	var hud: GauntletHud = YardHud.new()
 	hud.session = session
 	hud.waves = waves
 	hud.run = run
 	add_child(hud)
+	if args.text("--edge-marks", "on") == "on":
+		var marks: SurvivalEdgeMarks = SurvivalEdgeMarks.new()
+		marks.arena = session.stage.arena
+		marks.floor_view = view.stage_view
+		hud.add_child(marks)
+		hud.move_child(marks, 0)
+	_open_cards(args, hud, cast)
+	session.live.viewport = get_viewport()
+	session.live.origin_px = func() -> Vector2: return get_viewport().get_visible_rect().size * 0.5
+	session.live.px_per_m = func() -> float: return view.px_per_m
+
+
+func _floor(args: ArenaArgs) -> ArenaFloorView:
+	var floor_view: ArenaFloorView = ArenaFloorView.new()
+	if args.text("--yard-floor", "yard") == "yard":
+		floor_view.floor_texture = preload("res://features/city/art/d5/ground/dock_yard.png")
+		floor_view.floor_repeat_m = session.interior.size.x * 0.5
+		floor_view.jointed_walls = true
+	return floor_view
+
+
+func _open_cards(args: ArenaArgs, hud: GauntletHud, cast: ArenaRigs) -> void:
 	waves.manual_picks = bot == null or args.has("--pick-view")
 	if waves.manual_picks:
 		cards = GauntletPickView.new()
@@ -117,9 +156,6 @@ func _open_view(args: ArenaArgs) -> void:
 		hud.add_child(cards)
 		hud.move_child(hud.get_node(^"Status"), -1)
 		cards.watch_deaths(session, cast)
-	session.live.viewport = get_viewport()
-	session.live.origin_px = func() -> Vector2: return get_viewport().get_visible_rect().size * 0.5
-	session.live.px_per_m = func() -> float: return view.px_per_m
 
 
 func _physics_process(_delta: float) -> void:

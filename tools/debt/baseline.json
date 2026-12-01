@@ -327,7 +327,11 @@
         "2026-12-01: n35 judges J3: cast_prologue_tracks --subjects (dev_loc 52701 -> 52707)",
         "2026-12-01: --human-flinch for n35 react2 (dev_loc 52561 -> 52562)",
         "2026-12-01: --human-flinch for n35 react2 (dev_loc 52562 -> 52564)",
-        "2026-12-01: n35 merge: react2 (dev_loc 52910 -> 52911)"
+        "2026-12-01: n35 merge: react2 (dev_loc 52910 -> 52911)",
+        "2026-12-01: --edge-marks for n35 survival offscreen threat HUD (dev_loc 52754 -> 52767)",
+        "2026-12-01: --yard-floor for n35 survival floor before and after (dev_loc 52767 -> 52779)",
+        "2026-12-01: --breather for n35 survival clear-field repair (dev_loc 52779 -> 52794)",
+        "2026-12-01: n35 merge: survival call 2 (dev_loc 52944 -> 52951)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -345,7 +349,7 @@
         "project/dev/foes_n33": 1370,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2718,
+        "project/dev/gauntlet": 2722,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -377,12 +381,12 @@
         "project/dev/servo": 434,
         "project/dev/showcase": 7156,
         "project/dev/sim": 1091,
-        "project/dev/survival": 192,
+        "project/dev/survival": 228,
         "project/dev/test_player": 238,
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 52911
+      "total": 52951
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -749,7 +753,11 @@
         "2026-11-30: n35 campaign cadence profile and save compatibility (files_past_soft_cap 87 -> 87)",
         "2026-12-01: --human-flinch for n35 react2 (files_past_soft_cap 85 -> 86)",
         "2026-12-01: --human-flinch for n35 react2 (files_past_soft_cap 86 -> 86)",
-        "2026-12-01: n35 merge: react2 (files_past_soft_cap 90 -> 90)"
+        "2026-12-01: n35 merge: react2 (files_past_soft_cap 90 -> 90)",
+        "2026-12-01: --edge-marks for n35 survival offscreen threat HUD (files_past_soft_cap 87 -> 87)",
+        "2026-12-01: --yard-floor for n35 survival floor before and after (files_past_soft_cap 87 -> 87)",
+        "2026-12-01: --breather for n35 survival clear-field repair (files_past_soft_cap 87 -> 88)",
+        "2026-12-01: n35 merge: survival call 2 (files_past_soft_cap 91 -> 91)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -759,7 +767,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 270,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 254,
+        "project/boot/launch_args.gd": 257,
         "project/boot/prologue/prologue_command_view.gd": 253,
         "project/boot/prologue/prologue_game.gd": 202,
         "project/boot/quest1_game.gd": 273,
@@ -774,7 +782,7 @@
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_stills.gd": 288,
-        "project/dev/gauntlet/gauntlet.gd": 251,
+        "project/dev/gauntlet/gauntlet.gd": 255,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -785,6 +793,7 @@
         "project/dev/showcase/combat_reel.gd": 258,
         "project/dev/showcase/d5_hero_run.gd": 265,
         "project/dev/showcase/reel_director.gd": 209,
+        "project/dev/survival/survival.gd": 207,
         "project/dev/weapon_art/weapon_lineup_run.gd": 210,
         "project/features/arena/arena_rigs.gd": 292,
         "project/features/arena/prop_occlusion.gd": 206,
@@ -843,7 +852,7 @@
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 90
+      "total": 91
     },
     "lane_named_dev_dirs": {
       "accepted": [
@@ -870,10 +879,9 @@
         "project/dev/held": 1,
         "project/dev/overlays": 1,
         "project/dev/recoil_n34": 1,
-        "project/dev/survival": 1,
         "project/dev/weapon_art": 1
       },
-      "total": 12
+      "total": 11
     },
     "unused_class_names": {
       "accepted": [

@@ -12,16 +12,26 @@ export function tableSnapshot(runner, root = ROOT) {
   const weapon_refs = {};
   const survival_tuning = {};
   let enemy_weapons = {};
-  for (const name of SNAPSHOT_TABLES) {
+  const names = new Set(SNAPSHOT_TABLES);
+  let composer = runner === 'gauntlet' ? 'gauntlet' : null;
+  if (runner === 'survival') {
+    const layout = readFileSync(join(root, TABLES, 'survival.json'));
+    tables['survival.json'] = digest(layout);
+    composer = JSON.parse(layout).composer_table;
+    if (typeof composer !== 'string' || !/^[a-z][a-z0-9_]*$/.test(composer))
+      throw new Error('survival.json has an invalid composer_table');
+    names.add(composer);
+  }
+  for (const name of names) {
     const file = name + '.json';
     const path = join(root, TABLES, file);
-    if (!existsSync(path)) continue;
+    if (!existsSync(path) && !(runner === 'survival' && name === composer)) continue;
     const bytes = readFileSync(path);
     if (name === 'enemies') enemy_weapons = enemyWeapons(JSON.parse(bytes));
     if (name === 'combat') survival_tuning.repair_per_s = JSON.parse(bytes).rivet.repair_per_s;
-    if (name === 'gauntlet' && runner === 'gauntlet') {
-      const repair = JSON.parse(bytes).rivet;
-      if (repair) survival_tuning.repair_per_s = repair.repair_per_s;
+    if (name === composer) {
+      const rate = JSON.parse(bytes).rivet?.repair_per_s;
+      if (rate !== undefined) survival_tuning.repair_per_s = rate;
     }
     tables[file] = digest(bytes);
     if (name === 'gauntlet_bonuses') {
