@@ -20,7 +20,6 @@ var _selected_slot: int = -1
 
 
 func _ready() -> void:
-	TranslationServer.add_translation(GauntletHud.ENGLISH)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	color = Color(0.075, 0.065, 0.085, 0.73)
 	var center: Control = preload("gauntlet_offers_layout.tscn").instantiate() as Control

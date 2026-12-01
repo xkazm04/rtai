@@ -1,0 +1,47 @@
+extends GutTest
+## 09 CH-03: the sim flags flipped after the hand-kept list (n33-n35) are sim rows now, so a tape
+## names them and replays with no command-line flag. Before CH-03 the header lacked them and the
+## playback ran typed damage on: the tape diverged.
+
+var _path: String = TestTmp.dir("replay_sim_flags").path_join("take.json")
+var _cli: PackedStringArray
+
+
+func before_each() -> void:
+	_cli = TestStateGuard.launch_args()
+
+
+func after_each() -> void:
+	LaunchArgs.parse(_cli)
+
+
+func _record(cli: PackedStringArray) -> ReplayLog:
+	LaunchArgs.parse(cli)
+	var bus: EventBus = autofree(EventBus.new())
+	var data: DataStore = autofree(DataStore.new())
+	var loop: SimLoop = SimLoop.new(World.build_context(bus, data, 37))
+	ControlsReplay.bind(loop, PlayerActions.shipped())
+	loop.start_recording()
+	return loop.finish_recording()
+
+
+func test_a_tape_names_the_n33_to_n35_sim_flags_and_replays_without_them_on_the_cli() -> void:
+	var cli: PackedStringArray = [
+		"--damage-types=off",
+		"--foe-sig=none",
+		"--foe-press=off",
+		"--foe-wall=hold",
+		"--foe-flank=cover",
+		"--robot-deaths=off"
+	]
+	var tape: ReplayLog = _record(cli)
+	var flags: Array = tape.to_dict().get("flags", [])
+	for arg: String in cli:
+		assert_has(flags, arg, "the tape names %s" % arg)
+	assert_eq(tape.save(_path), OK)
+	LaunchArgs.parse([])
+	assert_true(DamageResist.on(), "no flag on the command line: typed damage is on")
+	assert_not_null(ControlsReplay.load_for_playback(_path))
+	assert_false(DamageResist.on(), "the tape's --damage-types=off wins")
+	assert_eq(LaunchArgs.value("--foe-wall"), "hold")
+	assert_false(RobotDeathType.on())

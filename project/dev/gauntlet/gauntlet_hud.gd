@@ -35,7 +35,6 @@ var _health: Label
 
 
 func _ready() -> void:
-	TranslationServer.add_translation(ENGLISH)
 	name = &"GauntletHud"
 	layer = RenderLayers.canvas(&"hud")
 	var panel: ColorRect = preload("gauntlet_status.tscn").instantiate() as ColorRect

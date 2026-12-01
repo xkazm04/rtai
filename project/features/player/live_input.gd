@@ -19,7 +19,10 @@ var enabled: bool = true
 var mouse_aims: bool = true
 ## true once a pad was used last, false once a key or the mouse was: the prompts name the pad's
 ## buttons or the keys (aim is not affected; that is mouse_aims).
-var pad_last: bool = false
+## UX-07: with input_glyphs=auto the app-wide InputDevice decides (GlyphPolicy).
+var pad_last: bool = false:
+	get:
+		return GlyphPolicy.pad_prompts(pad_last)
 ## n9-handheld: on a handheld row only a click or a key hands the prompts to the keys; mouse motion
 ## (a Deck trackpad in Steam's default layout) still aims but leaves them on the pad (Valve's Deck
 ## recommendation: switch to mouse/keyboard mode only on a mouse click). The desktop: any mouse use.

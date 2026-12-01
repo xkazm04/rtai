@@ -33,7 +33,7 @@ func _init(fallback: String = "off") -> void:
 		impact.sequence = PackedInt32Array()
 	elif mode == "flash":
 		impact.panel_ticks = 0
-	impact.budget.enabled = not LaunchArgs.has("--reduced-motion")
+	impact.budget.enabled = not MotionPolicy.reduced()
 	add_child(impact)
 
 

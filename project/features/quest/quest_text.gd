@@ -4,10 +4,10 @@ extends RefCounted
 ## derived from the package's stable ids, with `__` between fields (kebab ids never produce it):
 ##   QUEST__COLLECT_CALL__LINE__PATCH_RING_1, QUEST__<quest>__BEAT__<beat>, CAST__<character>.
 ## Profanity (LOC-06): the base key is the neutral line; with the joke pref on, `<KEY>@joke` is
-## used when a translation exists. Until the PO pipeline extracts quest text (tools/po_lint is a
-## stub), a key with no translation falls back to the package's English (docs/decisions.md).
+## used when a translation exists. Until the narrative extractor puts quest text in the PO, a key
+## with no translation falls back to the package's English (docs/decisions.md).
 
-const JOKE_SUFFIX: String = "@joke"
+const JOKE_SUFFIX: String = Loc.JOKE_SUFFIX
 
 var joke: bool = false
 
@@ -42,12 +42,6 @@ func _init(p_joke: bool = false) -> void:
 
 
 ## The string to show for `key`: the @joke variant when wanted and translated, else the
-## translation, else `source` (the package's English).
+## translation, else `source` (the package's English). Delegates to Loc (LOC-06 lives there).
 func resolve(key: StringName, source: String) -> String:
-	if joke:
-		var joke_key: String = String(key) + JOKE_SUFFIX
-		var variant: String = tr(joke_key)
-		if variant != joke_key:
-			return variant
-	var text: String = tr(key)
-	return text if text != String(key) else source
+	return Loc.resolve(key, source, joke)

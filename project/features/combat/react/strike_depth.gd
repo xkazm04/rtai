@@ -57,8 +57,7 @@ static func load_table(path: String) -> void:
 	if not t.ok():
 		Log.error("melee_marks", str(t.errors()))
 		return
-	var args: PackedStringArray = OS.get_cmdline_user_args()
-	if HitFeel.feel_flag() == "off" or args.has("--pullback=off"):
+	if HitFeel.feel_flag() == "off":
 		return
 	for k: String in row:
 		_rows[StringName(k)] = t.num(row, k)
