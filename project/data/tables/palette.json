@@ -15,7 +15,8 @@
         "pickup",
         "objective",
         "rivet_collar",
-        "hit_flash"
+        "hit_flash",
+        "enemy_low_hp"
       ]
     },
     {
@@ -38,7 +39,8 @@
       "layers": [
         "world",
         "actors",
-        "fx"
+        "fx",
+        "hud"
       ],
       "token": "blood",
       "uses": [
@@ -47,7 +49,8 @@
         "pool",
         "drip",
         "splat",
-        "wound"
+        "wound",
+        "player_hit_tone"
       ]
     },
     {
@@ -75,7 +78,7 @@
       ]
     }
   ],
-  "doc": "The colour doctrine as tokens (D4 Ink and Hatch, D5 Inked Grime on top). The world is a black-and-white baseline: ink, paper and the charcoal / wash greys. Accent inks appear rarely and only on their allowed uses and layers: blood (the one saturated red: violence only), cop blue (an ink navy at the charcoal's value; cop_blue_hi for badges and light bars), vermilion (danger cues, objectives, the pickups that matter, Rivet's hazard collar; no longer cops or cruisers: that is debt, accent_debt.json) and teal (the souls, the dead). look_d4 and look_d4_item print paper / wash / ink from these tokens (look_profiles.json tones); PaletteTokens.classify() uses the gates below, in this order: blood when r >= blood_r and max(g, b) / r < blood_gr (look_noir blood_mask), vermilion when r - max(g, b) >= verm_gate, teal when min(g, b) - r >= teal_gate, cop blue when b - max(r, g) >= blue_gate (0..1 channels). dev/selftest/accent_audit.gd counts accent pixels per render layer and per body kind against these.",
+  "doc": "The colour doctrine as tokens (D4 Ink and Hatch, D5 Inked Grime on top). The world is a black-and-white baseline: ink, paper and the charcoal / wash greys. Accent inks appear rarely and only on their allowed uses and layers: blood (the one saturated red: violence only), cop blue (an ink navy at the charcoal's value; cop_blue_hi for badges and light bars), vermilion (danger cues, objectives, the pickups that matter, Rivet's hazard collar; no longer cops or cruisers: that is debt, accent_debt.json) and teal (the souls, the dead). look_d4 and look_d4_item print paper / wash / ink from these tokens (look_profiles.json tones); PaletteTokens.classify() uses the gates below, in this order: blood when r >= blood_r and max(g, b) / r < blood_gr (look_noir blood_mask), vermilion when r - max(g, b) >= verm_gate, teal when min(g, b) - r >= teal_gate, cop blue when b - max(r, g) >= blue_gate (0..1 channels). dev/selftest/accent_audit.gd counts accent pixels per render layer and per body kind against these. Two HUD uses from n36 hudfx: blood's player_hit_tone is the screen-edge tone when Rivet loses hp (HitTone, hud layer; the owner's one exception to red = blood only), and vermilion's enemy_low_hp is an enemy bar under 30 % (EnemyBars).",
   "gates": {
     "blood_gr": 0.18,
     "blood_r": 0.3,
