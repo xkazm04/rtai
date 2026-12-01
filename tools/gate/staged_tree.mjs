@@ -16,12 +16,11 @@ import { isInert } from '../evidence/scope.mjs';
 export const PREFIX = 'gtai-precommit-';
 const NUL = String.fromCharCode(0);
 
-/** Binary and log files lint never reads, every .gitattributes LFS pattern among them, so no LFS smudge
- *  runs (measured: 25 MB and about 2 s for the rest, 315 MB with). */
+/** Lint skips binary content. The enemy register enumerates character sheet names at both pitches. */
 const SKIP_EXT = /\.(png|jpe?g|webp|psd|exr|hdr|wav|ogg|mp3|glb|gltf|fbx|blend|ttf|otf|dll|so|dylib|exe|pck|zip|mp4|log)$/i;
+const REGISTER_SHEET = /^project\/features\/characters\/art\/view\/p(?:55|70)\/[^/]+\.png$/;
 
-/** True when the staged snapshot carries `path`: inert paths and binaries stay out. */
-export const wanted = (path) => !isInert(path) && !SKIP_EXT.test(path);
+export const wanted = (path) => !isInert(path) && (!SKIP_EXT.test(path) || REGISTER_SHEET.test(path));
 
 const list = (git, cwd, args) => {
   const r = git('git', args, { cwd, encoding: 'utf8', windowsHide: true, maxBuffer: 256 * 1024 * 1024 });
@@ -56,7 +55,11 @@ export function exportIndex(cwd, git = spawnSync, base = tmpdir()) {
   let r;
   try {
     // Without the flag checkout-index refuses a skip-worktree entry (combat's probe.sh sets one).
-    r = git('git', ['checkout-index', '--ignore-skip-worktree-bits', '-z', '--stdin', `--prefix=${prefix}`], { cwd, input: `${keep.join(NUL)}${NUL}`, encoding: 'utf8', windowsHide: true });
+    // The register only reads PNG names. Leave LFS pointers as pointers in this disposable checkout.
+    r = git('git', ['checkout-index', '--ignore-skip-worktree-bits', '-z', '--stdin', `--prefix=${prefix}`], {
+      cwd, input: `${keep.join(NUL)}${NUL}`, encoding: 'utf8', windowsHide: true,
+      env: { ...process.env, GIT_LFS_SKIP_SMUDGE: '1' },
+    });
   } catch (e) { r = { status: null, stderr: e.message }; }
   if (r.status !== 0) {
     removeExport(dir, base);

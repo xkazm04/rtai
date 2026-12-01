@@ -122,6 +122,24 @@ test('exportIndex exports all wanted staged bytes including Unicode, spaces and 
   });
 });
 
+test('enemy-register sees exactly the indexed character sheets in both pitch directories', () => {
+  inRepo(({ dir, run, adapter }) => {
+    const art = 'project/features/characters/art/view';
+    const staged = ['p55/cop_riot_card.png', 'p70/cop_riot_attack.png'];
+    const removed = 'p70/removed.png';
+    for (const sheet of [...staged, removed]) put(dir, join(art, sheet));
+    run('add', '--', art);
+    run('rm', '--cached', '--', `${art}/${removed}`);
+    rmSync(join(dir, art, staged[0]));
+    put(dir, join(art, 'p55/untracked.png'));
+    const out = exportIndex(dir, adapter());
+    try {
+      for (const sheet of staged) assert.equal(existsSync(join(out.dir, art, sheet)), true, sheet);
+      for (const sheet of [removed, 'p55/untracked.png']) assert.equal(existsSync(join(out.dir, art, sheet)), false, sheet);
+    } finally { removeExport(out.dir); }
+  });
+});
+
 test('exportIndex follows GIT_INDEX_FILE rather than either the ordinary index or working bytes', () => {
   inRepo(({ dir, run, git, adapter }) => {
     put(dir, 'project/a.gd', 'ordinary index\n');
