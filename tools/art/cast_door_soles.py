@@ -1,8 +1,7 @@
 """Register the load-bearing sole in every drawing of the door-carrier walks (FOUR: 4 rows, EIGHT: 8 rows).
 
-The shipped four-drawing strip takes its windows from cast_soles.OTHERS (shield_robot, right facing);
-the down-right contact hides the supporting boot behind the slab, so there (and in the unmeasured
-facings) the lowest opaque pixels stand in: a body anchor, not a verified sole. The n29 eight-drawing
+The shipped four-drawing strip uses the visible support boot in profile and down-right. The
+other three columns use the lowest opaque band for placement. The n29 eight-drawing
 strip (tools/art/cast_door_eight.py) takes the foe eights' windows (cast_foe_soles.sole). WALK selects
 which walk ships: SHEET, WALK70/WALK55 and WALK_STEP_M are derived from WALK in GDScript, so the
 switch is the one WALK line (--walk writes it).
@@ -46,8 +45,9 @@ def without_bar(mask):
 def sole(mask, pitch, col, row, name=NAME):
     if name == EIGHT:
         return foe_sole(without_bar(mask) if col == 2 else mask, 'door', pitch, col, row)
-    windows = OTHERS['shield_robot'][pitch][1]
-    return band(mask, windows[row]) if col == 2 else band(mask)
+    if col in (1, 2):
+        return band(mask, OTHERS['shield_robot'][pitch][col-1][row])
+    return band(mask)
 
 
 def table(pitch, lines, name, const):
