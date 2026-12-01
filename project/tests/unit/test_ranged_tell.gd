@@ -180,3 +180,13 @@ func test_shouldering_through_the_gait_settle_counts_concurrent_reload_once() ->
 	)
 	_h.cooldown = 3
 	assert_eq(RangedTell.left(_h, _arena), 19)
+
+
+func test_a_paused_burst_still_warns_while_its_first_round_is_chambered() -> void:
+	_mind.agent.gait.settle_until_tick = _arena.tick + 15
+	_h.cooldown = 96
+	_h.burst_gap = 1
+	_mind.paused_rounds = 2
+	assert_eq(RangedTell.left(_h, _arena), 16)
+	_mind.paused_rounds = 1
+	assert_eq(RangedTell.left(_h, _arena), 0, "the middle of a volley gets no new opening tell")

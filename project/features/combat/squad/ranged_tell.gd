@@ -33,7 +33,7 @@ static func left(h: Fighter, arena: CombatArena) -> int:
 		return 0
 	var squad: ArenaSquad = arena.squad_ai
 	var mind: SquadMind = squad.minds.get(h.id)
-	if mind == null or arena.tick < mind.stun_until or mind.paused_rounds > 0:
+	if mind == null or arena.tick < mind.stun_until:
 		return 0
 	var e: EnemyAgent = mind.agent
 	if (
@@ -55,18 +55,21 @@ static func left(h: Fighter, arena: CombatArena) -> int:
 		return 0
 	if mind.sig != null and not mind.sig.may_fire(mind, arena.tick):
 		return 0
-	return _burst_left(h, arena, e, waiting)
+	return _burst_left(h, arena, mind, waiting)
 
 
-static func _burst_left(h: Fighter, arena: CombatArena, e: EnemyAgent, waiting: int) -> int:
+static func _burst_left(h: Fighter, arena: CombatArena, mind: SquadMind, waiting: int) -> int:
 	# Both production triggers retain burst_gap from the last shot across a reload.
+	var e: EnemyAgent = mind.agent
+	# A paused full magazine is still waiting for its opening round when the gait settles.
+	var rounds: int = maxi(h.burst_left, mind.paused_rounds)
 	var ticks: int = h.burst_gap + 1 + waiting
-	if h.burst_left == 0:
+	if rounds == 0:
 		var reload: int = h.cooldown
 		if waiting > 0 and FoePress.reload_always(arena.squad_ai.pit.roster):
 			reload = maxi(0, reload - waiting)
 		ticks += reload + 1  # arming the burst takes its own tick
-	elif h.burst_left != _burst_size(h, arena, e):
+	elif rounds != _burst_size(h, arena, e):
 		return 0  # an inter-round gap within the same volley
 	if ticks > e.arch.telegraph_ticks:
 		return 0
