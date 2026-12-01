@@ -7,6 +7,10 @@ var yard: RangeYard
 var dummies: RangeDummies
 
 
+func before_all() -> void:
+	TranslationServer.add_translation(preload("res://data/loc/en.po"))
+
+
 func before_each() -> void:
 	var run: GauntletRun = GauntletRun.new()
 	run.controls = &"wheel"
@@ -36,25 +40,21 @@ func _hit(post: RangePost, amount: float, weapon: StringName) -> void:
 	arena.damage(post.fighter, amount, arena.rivet.id, weapon)
 
 
-func test_every_kind_stands_in_one_row_humans_first() -> void:
+func test_humans_stand_north_robots_south_inside_the_rig_bubble() -> void:
 	var roster: EnemyRoster = yard.stage.arena.squad_ai.pit.roster
 	assert_eq(dummies.posts.size(), roster.archetypes.size())
 	assert_eq(dummies.posts[0].kind, &"patrol_cop")
 	assert_eq(dummies.posts[-1].kind, &"war_machine")
-	var robots: bool = false
 	for i: int in dummies.posts.size():
 		var post: RangePost = dummies.posts[i]
 		var robot: bool = roster.archetypes[post.kind].body == &"robot"
-		assert_false(robots and not robot, "%s after a robot" % post.kind)
-		robots = robots or robot
+		assert_eq(post.at.y, RangeDummies.ROW_Y_M * (1.0 if robot else -1.0), String(post.kind))
 		assert_eq(post.fighter.pos, post.at)
-		assert_eq(post.at.y, RangeDummies.ROW_Y_M)
-		if i > 0:
+		assert_lt(
+			post.at.length(), CharacterRigs.RADIUS_M - 1.0, "%s drawn as a full rig" % post.kind
+		)
+		if i > 0 and dummies.posts[i - 1].at.y == post.at.y:
 			assert_gt(post.at.x - dummies.posts[i - 1].at.x, RangeDummies.SPACING_M - 0.001)
-	var interior: Rect2 = yard.interior.grow(-1.0)
-	assert_true(
-		interior.has_point(dummies.posts[0].at) and interior.has_point(dummies.posts[-1].at)
-	)
 
 
 func test_dummies_hold_their_posts_and_never_fire() -> void:
@@ -122,6 +122,8 @@ func test_kill_reads_time_to_kill_then_a_fresh_dummy_stands() -> void:
 	assert_false(first.alive())
 	assert_almost_eq(cop.last_ttk_s, 30.0 * SimClock.TICK_DT, 0.0001)
 	assert_eq(cop.last_kill_hits, 2)
+	assert_true(cop.last_lethal, "the killing hit reads as at least the hp it took")
+	assert_eq(RangeRead.lines(cop)[1].get_slice(" ", 0), "%.2f+" % cop.last_damage)
 	for i: int in RangeDummies.RESPAWN_TICKS - 1:
 		yard.step()
 	assert_eq(cop.fighter, first, "still lying there")
@@ -138,7 +140,6 @@ func test_kill_reads_time_to_kill_then_a_fresh_dummy_stands() -> void:
 
 
 func test_lines_read_the_post() -> void:
-	TranslationServer.add_translation(preload("res://data/loc/en.po"))
 	var post: RangePost = RangePost.new(&"robot_thug", Vector2.ZERO)
 	assert_eq(Array(RangeRead.lines(post)), ["Robot thug"])
 	post.last_damage = 2.4
@@ -152,8 +153,34 @@ func test_lines_read_the_post() -> void:
 		Array(RangeRead.lines(post)),
 		[
 			"Robot thug  (back turned)",
-			"2.4 rend, rear",
+			"2.40 rend, rear",
 			"EFFECTIVE",
 			"killed in 1.25 s, 4 hits",
 		]
 	)
+	post.last_kill_hits = 1
+	post.last_lethal = true
+	assert_eq(RangeRead.lines(post)[1], "2.40+ rend, rear")
+	assert_eq(RangeRead.lines(post)[3], "killed by one hit")
+
+
+func test_a_pause_in_the_hits_restarts_the_kill_clock() -> void:
+	var post: RangePost = RangePost.new(&"robot_thug", Vector2.ZERO)
+	var h: Fighter = Fighter.make(Fighter.Kind.GUARD, 1, Vector2.ZERO, 3.0)
+	post.stand(h)
+	var read: Callable = func(_f: Fighter, _w: StringName, _d: Vector2) -> int: return 0
+	post.note(&"pistol", Vector2.UP)
+	h.hp = 2.0
+	assert_false(post.settle(10, read))
+	post.note(&"pistol", Vector2.UP)
+	h.hp = 1.0
+	assert_false(post.settle(10 + RangePost.GAP_TICKS + 1, read))
+	post.note(&"plasma_sword", Vector2.UP)
+	h.hp = 0.0
+	assert_true(post.settle(10 + RangePost.GAP_TICKS + 31, read))
+	assert_almost_eq(post.last_ttk_s, 30.0 * SimClock.TICK_DT, 0.0001)
+	assert_eq(post.last_kill_hits, 2)
+	assert_eq(post.last_damage, 1.0)
+	assert_eq(post.last_type, &"plasma")
+	assert_true(post.last_lethal)
+	assert_true(post.due(10 + RangePost.GAP_TICKS + 31 + 150, 150))

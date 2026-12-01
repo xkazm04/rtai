@@ -21,6 +21,7 @@ var hud: RangeHud
 
 
 func _ready() -> void:
+	TranslationServer.add_translation(RangeHud.ENGLISH)
 	var args: ArenaArgs = TestModeLaunch.attach(self)
 	var problem: String = StreetEntry.invalid_flag(args, KNOWN_FLAGS)
 	if not problem.is_empty():
@@ -67,6 +68,8 @@ func _simulate() -> void:
 	var struck: int = 0
 	for post: RangePost in dummies.posts:
 		struck += int(post.last_damage != RangePost.NONE)
+		var read: String = " / ".join(RangeRead.lines(post))
+		Log.info("range", "%s hp %.2f: %s" % [post.kind, post.fighter.hp, read])
 	Log.info(
 		"range", "headless: %d ticks, %d of %d posts struck" % [ticks, struck, dummies.posts.size()]
 	)

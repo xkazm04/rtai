@@ -8,6 +8,9 @@ extends RefCounted
 
 ## The readout's damage before any hit landed.
 const NONE: float = -1.0
+## A pause in the hits this long starts a new kill clock: the time to kill times one engagement,
+## not a stray shot seconds before it.
+const GAP_TICKS: int = 180
 
 var kind: StringName
 var at: Vector2
@@ -23,7 +26,10 @@ var last_type: StringName = DamageTypes.NONE
 var last_rating: int = TypeHint.NORMAL
 ## FoeArmor-style bearing of the last hit: 1 = from the front, -1 = from behind.
 var last_bearing: float = 1.0
-## Readout: the last kill's time from its first hit to its death (s), and its hit count.
+## The last hit killed: its damage reads the hp it took, at least (hp stops at 0).
+var last_lethal: bool = false
+## Readout: the last kill's time from the first hit of its engagement (hits no more than
+## GAP_TICKS apart) to its death (s), and that engagement's hit count.
 var last_ttk_s: float = NONE
 var last_kill_hits: int = 0
 var life_first_hit: int = -1
@@ -71,10 +77,12 @@ func settle(tick: int, rating: Callable) -> bool:
 		last_rating = rating.call(fighter, _pending_weapon, _pending_dir)
 		var reach: float = _pending_dir.length()
 		last_bearing = fighter.facing.dot(-_pending_dir / reach) if reach > 0.0 else 1.0
-		struck_tick = tick
-		life_hits += _pending
-		if life_first_hit < 0:
+		if life_first_hit < 0 or tick - struck_tick > GAP_TICKS:
 			life_first_hit = tick
+			life_hits = 0
+		struck_tick = tick
+		last_lethal = not fighter.alive()
+		life_hits += _pending
 		_pending = 0
 	if died_tick >= 0 or fighter.alive():
 		return false

@@ -3,7 +3,8 @@ extends InputSource
 ## n36 shooting range (dev only, `--demo`): a scripted walk down the range for the proof take.
 ## Each leg names a weapon, a dummy kind and its length in ticks: Rivet cycles the wheel to the
 ## weapon (weapon_next presses, as a player's scroll), walks to a spot in front of the dummy
-## (a gun's distance or a blade's reach), aims at it and fires (a gun taps; a blade holds).
+## (a gun's distance or a blade's reach), aims at it and fires (a gun taps; a blade swings again
+## every SWING_TICKS, held for half of them so the chainsaw grinds).
 
 const PLAN: Array[Array] = [
 	[&"pistol", &"patrol_cop", 200],
@@ -13,11 +14,12 @@ const PLAN: Array[Array] = [
 	[&"chainsaw", &"swat", 220],
 	[&"plasma_sword", &"shield_robot", 300],
 	[&"plasma_sword", &"contractor", 220],
-	[&"plasma_sword", &"robot_thug", 260],
+	[&"plasma_sword", &"sentry_turret", 260],
 ]
 const GUN_M: float = 4.5
 const BLADE_M: float = 1.1
 const TAP_TICKS: int = 10
+const SWING_TICKS: int = 18
 const SWITCH_TICKS: int = 8
 const ARRIVED_M: float = 0.35
 
@@ -54,7 +56,8 @@ func sample(tick: int) -> TickInput:
 	var post: RangePost = _post(kind)
 	var rivet: Fighter = session.stage.arena.rivet
 	var melee: bool = MeleeTable.weapon_ids().has(weapon)
-	var spot: Vector2 = post.at + Vector2.DOWN * (BLADE_M if melee else GUN_M)
+	var inward: Vector2 = Vector2.DOWN if post.at.y < 0.0 else Vector2.UP
+	var spot: Vector2 = post.fighter.pos + inward * (BLADE_M if melee else GUN_M)
 	var to_spot: Vector2 = spot - rivet.pos
 	var move: Vector2 = to_spot.normalized() if to_spot.length() > ARRIVED_M else Vector2.ZERO
 	var aim: Vector2 = post.fighter.pos - rivet.pos
@@ -63,7 +66,10 @@ func sample(tick: int) -> TickInput:
 		if tick % SWITCH_TICKS == 0:
 			bits |= 1 << actions.bit(&"weapon_next")
 	elif move == Vector2.ZERO and post.fighter.alive():
-		if melee or tick % TAP_TICKS == 0:
+		if (
+			(melee and tick % SWING_TICKS < SWING_TICKS / 2)
+			or (not melee and tick % TAP_TICKS == 0)
+		):
 			bits |= 1 << actions.bit(&"fire")
 	return TickInput.new(
 		bits, roundi(move.x * TickInput.AXIS_MAX), roundi(move.y * TickInput.AXIS_MAX)

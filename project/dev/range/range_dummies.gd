@@ -1,13 +1,16 @@
 class_name RangeDummies
 extends ArenaHook
-## n36 shooting range (dev only): every enemies.json kind standing on its own post in one row,
-## humans then robots, facing Rivet (or showing him its back: `rear`), never moving or firing
-## (RangeSquad). A dead dummy lies RESPAWN_TICKS, then a fresh one stands on the post; its corpse
-## is cleared CORPSE_TICKS after the death. Reactions, deaths, sparks and plates are the game's:
+## n36 shooting range (dev only): every enemies.json kind standing on its own post, the humans in
+## a row north of the yard's centre and the robots in a row south of it (Rivet starts between
+## them; both rows stay inside the 14 m full-rig bubble, CharacterRigs.RADIUS_M), facing Rivet
+## (or showing him its back: `rear`), never moving or firing (RangeSquad). A dead dummy lies
+## RESPAWN_TICKS, then a fresh one stands on the post; its corpse is cleared CORPSE_TICKS after
+## the death. Reactions, deaths, sparks and plates are the game's:
 ## the dummies are the squad's own members. Each post keeps the readout (RangePost).
 
-const ROW_Y_M: float = -8.0
-const SPACING_M: float = 3.2
+## The rows' distance from the centre line (humans at -ROW_Y_M, robots at +ROW_Y_M).
+const ROW_Y_M: float = 6.5
+const SPACING_M: float = 3.0
 ## Extra room on each side of the big kinds' posts.
 const WIDE: Dictionary[StringName, float] = {&"war_machine": 1.2, &"shield_robot": 0.4}
 const RESPAWN_TICKS: int = 150
@@ -24,18 +27,31 @@ var arena: CombatArena
 var _corpses: Dictionary[Fighter, int] = {}
 
 
-## The kinds in row order: humans, then robots, each in enemies.json order.
+## The kinds in post order: humans, then robots, each in enemies.json order.
 static func kinds(roster: EnemyRoster) -> Array[StringName]:
 	var humans: Array[StringName] = []
-	var robots: Array[StringName] = []
-	for id: StringName in roster.archetypes:
-		(robots if roster.archetypes[id].body == &"robot" else humans).append(id)
-	humans.append_array(robots)
+	humans.append_array(of_body(roster, false))
+	humans.append_array(of_body(roster, true))
 	return humans
 
 
-## Post x positions for `ids`, centred on 0 (the big kinds get more room).
-static func row(ids: Array[StringName]) -> Array[Vector2]:
+static func of_body(roster: EnemyRoster, robot: bool) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id: StringName in roster.archetypes:
+		if (roster.archetypes[id].body == &"robot") == robot:
+			out.append(id)
+	return out
+
+
+## The posts of kinds(roster), in its order: the humans' row north, the robots' row south.
+static func spots(roster: EnemyRoster) -> Array[Vector2]:
+	var out: Array[Vector2] = row(of_body(roster, false), -ROW_Y_M)
+	out.append_array(row(of_body(roster, true), ROW_Y_M))
+	return out
+
+
+## Posts for `ids` along y = `y`, centred on x = 0 (the big kinds get more room).
+static func row(ids: Array[StringName], y: float) -> Array[Vector2]:
 	var widths: Array[float] = []
 	var total: float = 0.0
 	for id: StringName in ids:
@@ -44,7 +60,7 @@ static func row(ids: Array[StringName]) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	var x: float = -total * 0.5
 	for w: float in widths:
-		out.append(Vector2(x + w * 0.5, ROW_Y_M))
+		out.append(Vector2(x + w * 0.5, y))
 		x += w
 	return out
 
@@ -52,9 +68,9 @@ static func row(ids: Array[StringName]) -> Array[Vector2]:
 func setup(stage: ArenaStage, _ctx: WorldContext) -> void:
 	arena = stage.arena
 	var ids: Array[StringName] = kinds(arena.squad_ai.pit.roster)
-	var spots: Array[Vector2] = row(ids)
+	var at: Array[Vector2] = spots(arena.squad_ai.pit.roster)
 	for i: int in ids.size():
-		var post: RangePost = RangePost.new(ids[i], spots[i])
+		var post: RangePost = RangePost.new(ids[i], at[i])
 		posts.append(post)
 		_stand(post)
 	@warning_ignore("return_value_discarded")
@@ -82,6 +98,8 @@ func step(_stage: ArenaStage, tick: int) -> void:
 
 
 func _stand(post: RangePost) -> void:
+	if post.fighter != null:
+		Log.info("range", "%s stands again at tick %d" % [post.kind, arena.tick])
 	var h: Fighter = arena.squad_ai.spawn_member(arena, post.at, post.kind)
 	h.pos = post.at
 	if arena.squad_ai.mounts.anchors.has(h):

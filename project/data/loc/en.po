@@ -43,7 +43,7 @@ msgid "MENU__QUIT"
 msgstr "Quit"
 
 msgid "RANGE__KEYS"
-msgstr "Scroll / Tab: weapon    B: turn the aimed dummy    N: turn them all    Esc: menu"
+msgstr "Scroll / Tab: weapon   B: turn the aimed dummy   N: turn them all   Esc: menu"
 
 msgid "RANGE__WEAPON"
 msgstr "In hand: {weapon}"
@@ -77,6 +77,9 @@ msgstr "poor"
 
 msgid "RANGE__TTK"
 msgstr "killed in {seconds} s, {hits} hits"
+
+msgid "RANGE__TTK_ONE"
+msgstr "killed by one hit"
 
 msgid "RANGE__TYPE__NONE"
 msgstr "untyped"

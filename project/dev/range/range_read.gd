@@ -71,7 +71,7 @@ static func lines(post: RangePost) -> PackedStringArray:
 	if post.last_damage == RangePost.NONE:
 		return PackedStringArray(out)
 	var hit: Dictionary = {
-		"damage": "%.1f" % post.last_damage,
+		"damage": ("%.2f" % post.last_damage) + ("+" if post.last_lethal else ""),
 		"type": t(type_key(post.last_type)),
 		"side": t(side_key(post.last_bearing)),
 	}
@@ -79,7 +79,8 @@ static func lines(post: RangePost) -> PackedStringArray:
 	out.append(t(rating_key(post.last_rating)))
 	if post.last_ttk_s != RangePost.NONE:
 		var kill: Dictionary = {"seconds": "%.2f" % post.last_ttk_s, "hits": post.last_kill_hits}
-		out.append(t(&"RANGE__TTK").format(kill))
+		var key: StringName = &"RANGE__TTK_ONE" if post.last_kill_hits == 1 else &"RANGE__TTK"
+		out.append(t(key).format(kill))
 	return PackedStringArray(out)
 
 
