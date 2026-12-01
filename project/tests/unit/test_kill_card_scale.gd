@@ -144,6 +144,11 @@ func test_a_warden_explosion_throws_six_pieces_of_his_own_workwear() -> void:
 		assert_eq(piece.region_rect, Rect2(96 * k, 0, 96, 96))
 
 
+func test_a_different_cast_or_a_plain_street_rig_keeps_its_own_piece_donor() -> void:
+	for rig: CutRig in [_card_foe(SERGEANT), _ped(2, 7)]:
+		assert_eq(GibCardPieces.row_of(rig), StreetWalkerCards.row_of(rig))
+
+
 func test_a_burning_warden_keeps_his_card_then_falls_in_his_own_clothes() -> void:
 	for pitch: String in ["p55", "p70"]:
 		ViewMode.shared().art = pitch
