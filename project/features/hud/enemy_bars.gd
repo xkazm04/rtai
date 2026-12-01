@@ -51,9 +51,28 @@ static func fill_of(frac: float) -> Color:
 	return Ink.VERMILION if frac < DANGER_FRAC else FILL
 
 
+## The bar's rect for a figure whose head top is (at.x, at.y): GAP_PX above it, centred, whole px.
+static func rect_of(at: Vector4, max_hp: float) -> Rect2:
+	var w: float = width_px(max_hp)
+	var bottom: Vector2 = Vector2(at.x, at.y - GAP_PX)
+	var r: Rect2 = Rect2(bottom - Vector2(w * 0.5, HEIGHT), Vector2(w, HEIGHT))
+	r.position = r.position.round()
+	return r
+
+
+## The lost-hp tail after `ticks` more ticks: slides from `was` down to `frac`, never below it.
+static func tail_after(was: float, frac: float, ticks: int) -> float:
+	return maxf(frac, was - TAIL_PER_TICK * ticks)
+
+
+## Ticks stepped since `last` (0 on the first frame, at most 10 after a hitch or a pause).
+static func ticks_since(now: int, last: int) -> int:
+	return clampi(now - last, 0, 10) if last >= 0 else 0
+
+
 func _process(_delta: float) -> void:
 	var now: int = tick_of.call()
-	_ticks = clampi(now - _last_tick, 0, 10) if _last_tick >= 0 else 0
+	_ticks = ticks_since(now, _last_tick)
 	_last_tick = now
 	queue_redraw()
 
@@ -71,18 +90,16 @@ func _draw() -> void:
 		seen[h.id] = true
 		var frac: float = clampf(h.hp / maxf(h.max_hp, 0.001), 0.0, 1.0)
 		var was: float = _tail.get(h.id, frac)
-		var tail: float = maxf(frac, was - TAIL_PER_TICK * _ticks)
+		var tail: float = tail_after(was, frac, _ticks)
 		_tail[h.id] = tail
-		_bar(Vector2(at.x, at.y - GAP_PX), width_px(h.max_hp), frac, tail)
+		_bar(rect_of(at, h.max_hp), frac, tail)
 	for id: int in _tail.keys():
 		if not seen.has(id):
 			@warning_ignore("return_value_discarded")
 			_tail.erase(id)
 
 
-func _bar(bottom: Vector2, w: float, frac: float, tail: float) -> void:
-	var r: Rect2 = Rect2(bottom - Vector2(w * 0.5, HEIGHT), Vector2(w, HEIGHT)).abs()
-	r.position = r.position.round()
+func _bar(r: Rect2, frac: float, tail: float) -> void:
 	draw_rect(r.grow(1.5), Ink.INK, true)
 	draw_rect(r, Ink.CREAM, true)
 	if tail > frac:

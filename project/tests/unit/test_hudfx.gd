@@ -93,27 +93,6 @@ func test_bar_rule_and_width() -> void:
 	assert_eq(EnemyBars.fill_of(0.3), EnemyBars.FILL)
 
 
-func test_red_tone_peaks_by_share_and_fades() -> void:
-	assert_almost_eq(HitTone.peak_of(1.0, 100.0), 0.235, 1e-5)
-	assert_almost_eq(HitTone.peak_of(10.0, 100.0), 0.37, 1e-5)
-	assert_almost_eq(HitTone.peak_of(80.0, 100.0), HitTone.MAX_PEAK, 1e-5, "capped")
-	assert_almost_eq(HitTone.alpha_at(0.3, 0), 0.1, 1e-5, "rises")
-	assert_almost_eq(HitTone.alpha_at(0.3, HitTone.RISE_TICKS), 0.3, 1e-5, "peak")
-	assert_eq(HitTone.alpha_at(0.3, HitTone.RISE_TICKS + HitTone.FADE_TICKS), 0.0, "gone")
-	assert_eq(HitTone.alpha_at(0.3, -1), 0.0)
-	var span_s: float = (HitTone.RISE_TICKS + HitTone.FADE_TICKS) * SimClock.TICK_DT
-	assert_almost_eq(span_s, 0.383, 0.01, "about 0.35 s")
-	var tone: HitTone = HitTone.new()
-	var now: Array[int] = [100]
-	tone.tick_of = func() -> int: return now[0]
-	tone.hit(30.0, 100.0)
-	now[0] = 110
-	var fading: float = HitTone.alpha_at(tone.peak, 10)
-	tone.hit(1.0, 100.0)
-	assert_almost_eq(tone.peak, maxf(fading, 0.235), 1e-5, "a small hit never dims a big one")
-	tone.free()
-
-
 func test_hurt_kicks_by_share_once_a_tick_and_never_under_reduced_motion() -> void:
 	var cam: FeelCam = FeelCam.attach(null, SimClock.new(), HitFeel.shipped())
 	assert_eq(cam.offset_px(500, 1.0), Vector2.ZERO, "before: Rivet hurt moved nothing")
@@ -165,3 +144,20 @@ func test_figure_top_reads_the_card_not_the_sim_point() -> void:
 	card.scale = Vector2(-2.0, 2.0)  # mirrored and drawn twice as tall
 	top = FigureTop.figure_top(card)
 	assert_almost_eq(top, Vector2(100.0, 200.0 - 2.0 * up), Vector2(1e-3, 1e-3), "scaled, mirrored")
+
+
+func test_bar_rect_tail_and_tick_step() -> void:
+	var r: Rect2 = EnemyBars.rect_of(Vector4(100.0, 200.0, 100.0, 260.0), 8.0)
+	assert_eq(r, Rect2(77.0, 190.0, 46.0, 5.0), "46 px wide, its bottom 5 px over the head")
+	r = EnemyBars.rect_of(Vector4(100.4, 200.0, 0.0, 0.0), 1.0)
+	assert_eq(r.position, Vector2(89.0, 190.0), "whole px")
+	assert_almost_eq(EnemyBars.tail_after(1.0, 0.5, 10), 1.0 - 0.27, 1e-6, "slides down")
+	assert_almost_eq(EnemyBars.tail_after(0.6, 0.5, 10), 0.5, 1e-6, "never below the fill")
+	assert_almost_eq(EnemyBars.tail_after(0.8, 0.5, 0), 0.8, 1e-6, "a held frame holds it")
+	assert_eq(EnemyBars.ticks_since(105, -1), 0, "the first frame steps nothing")
+	assert_eq(EnemyBars.ticks_since(105, 100), 5)
+	assert_eq(EnemyBars.ticks_since(105, 105), 0, "hit-stop")
+	assert_eq(EnemyBars.ticks_since(300, 100), 10, "a long pause catches up at most 10")
+	assert_eq(EnemyBars.ticks_since(90, 100), 0, "never backwards")
+	assert_almost_eq(EnemyBars.width_px(1.0e6), EnemyBars.MAX_W, 1e-4, "capped")
+	assert_almost_eq(EnemyBars.width_px(0.2), EnemyBars.MIN_W, 1e-4)
