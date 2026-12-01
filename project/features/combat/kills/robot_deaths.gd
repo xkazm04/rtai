@@ -71,6 +71,8 @@ func play(h: Fighter, rig: CutRig, kind: StringName, dir: Vector2) -> RobotDeath
 	if row != null:  # D2: the blade's robot fatality is a cut, whatever the blade's type
 		kind = RobotDeathType.KINDS[DamageTypes.SLASH]
 	var fx: RobotDeathFx = make(kind)
+	if fx is RobotDeathFall and RobotDeathDecay.enabled() and kind != &"robot_burnt":
+		(fx as RobotDeathFall).source = card
 	fx.kind = kind
 	fx.archetype = h.archetype
 	fx.weapon = weapon_of(h.id)

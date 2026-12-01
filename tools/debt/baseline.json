@@ -335,7 +335,8 @@
         "2026-11-30: react matrix accepts --robot-deaths/--robot-death-as for n35 deaths (dev_loc 52557 -> 52559)",
         "2026-11-30: n35 deaths robot kill census dev probe (dev/deaths_n35) (dev_loc 52559 -> 52642)",
         "2026-12-01: n35 merge: deaths flags + probe (dev_loc 53034 -> 53041)",
-        "2026-12-01: --robot-wrecks for n35 wrecks: robot view decay wiring and the matched street take (dev_loc 53039 -> 53103)"
+        "2026-12-01: --robot-wrecks for n35 wrecks: robot view decay wiring and the matched street take (dev_loc 53039 -> 53103)",
+        "2026-12-01: Frame and tick evidence for the n35 wrecks comparison (dev_loc 53101 -> 53129)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -346,7 +347,7 @@
         "project/dev/bots": 694,
         "project/dev/cast": 4385,
         "project/dev/controls": 978,
-        "project/dev/deaths_n35": 142,
+        "project/dev/deaths_n35": 170,
         "project/dev/enemy_ai": 2285,
         "project/dev/fight_n33": 2704,
         "project/dev/foes_n31": 1280,
@@ -391,7 +392,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 53101
+      "total": 53129
     },
     "direct_cmdline_reads": {
       "accepted": [

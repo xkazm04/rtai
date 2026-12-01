@@ -6,11 +6,16 @@ var trigger: MatrixInput = MatrixInput.new()
 var target: Fighter
 var first_kill: int = -1
 var kills: int = 0
+var last_sample: int = -1
+var death_tick: int = -1
 
 
 func _open_view(film: bool) -> void:
 	camera_ppm = 64.0 if OS.get_environment("GTAI_TAKE_PPM") == "64" else 32.0
 	super._open_view(film)
+	ViewMode.select("combo")
+	@warning_ignore("return_value_discarded")
+	RenderingServer.frame_post_draw.connect(_sample)
 	trigger.actions = session.actions
 	trigger.hold_squad(session.stage.arena, run.mods)
 	session.world.loop().set_input(trigger)
@@ -50,8 +55,31 @@ func _landed(v: Fighter, w: StringName, _d: Vector2, _at: Vector2, _kind: String
 		_fail("unexpected kill %s by %s" % [v.archetype, w])
 	if kills == 0:
 		first_kill = session.stage.arena.tick
+	death_tick = session.stage.arena.tick
 	kills += 1
 	Log.info("wrecks-take", "%s by %s at %d" % [v.archetype, w, session.stage.arena.tick])
+
+
+## Frame numbers identify the same impact, landing, block clear and decay in the two films.
+func _sample() -> void:
+	if session == null or target == null or target.alive() or death_tick < 0:
+		return
+	var tick: int = session.stage.arena.tick
+	var age: int = tick - death_tick
+	if last_sample == tick or age not in [0, 13, 17, 18, 30, 42, 360, 378, 396, 400, 401, 431, 432]:
+		return
+	last_sample = tick
+	var fx: RobotDeathFall = cast.robots.deaths.fx_of(target.id) as RobotDeathFall
+	var pose: String = "gone"
+	if fx != null:
+		var spr: Sprite2D = fx.cell if fx.cell != null else fx.body.get_child(0) as Sprite2D
+		pose = (
+			"%s row=%d scale=%.6f"
+			% [spr.texture.resource_path.get_file(), spr.frame_coords.y, fx.scale.x]
+		)
+	Log.info(
+		"wrecks-take", "frame=%d tick=%d age=%d %s" % [Engine.get_process_frames(), tick, age, pose]
+	)
 
 
 func _fail(reason: String) -> void:
