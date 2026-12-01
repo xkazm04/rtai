@@ -1,0 +1,68 @@
+{
+  "baseline_ms": 146633,
+  "counts": {
+    "invalid": 0,
+    "killed": 4,
+    "survived": 0,
+    "timeout": 0
+  },
+  "file": "features/combat/kills/robot_deaths.gd",
+  "first_import_ms": null,
+  "head": "1b854b96879ea16178f20166f2228263437075c9",
+  "max": 20,
+  "mutants": [
+    {
+      "after": "pass",
+      "before": "_weapon.erase(id)",
+      "col": 2,
+      "id": 27,
+      "line": 118,
+      "ms": 23427,
+      "op": "delete",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "pass",
+      "before": "_kind.erase(id)",
+      "col": 2,
+      "id": 28,
+      "line": 120,
+      "ms": 23408,
+      "op": "delete",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "==",
+      "before": "!=",
+      "col": 11,
+      "id": 29,
+      "line": 121,
+      "ms": 23597,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "pass",
+      "before": "clock.revive(id)",
+      "col": 3,
+      "id": 30,
+      "line": 122,
+      "ms": 23936,
+      "op": "delete",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    }
+  ],
+  "mutants_total": 4,
+  "schema": "gtai.mutate/1",
+  "score": 1,
+  "tests": [
+    "test_robot_wrecks",
+    "test_robot_fall_cells",
+    "test_robot_death_fx"
+  ],
+  "total_ms": 247552
+}
