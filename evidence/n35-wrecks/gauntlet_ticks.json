@@ -1,0 +1,1051 @@
+{
+  "ppm": 32,
+  "view": "combo",
+  "tick_rate": 60,
+  "runs": [
+    {
+      "seed": 1,
+      "arm": "before",
+      "kind": "robot_gunner",
+      "weapon": "pistol",
+      "kill_tick": 132,
+      "samples": [
+        {
+          "age": 0,
+          "frame": 132,
+          "tick": 132,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 13,
+          "frame": 151,
+          "tick": 145,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 17,
+          "frame": 155,
+          "tick": 149,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 18,
+          "frame": 156,
+          "tick": 150,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 30,
+          "frame": 168,
+          "tick": 162,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 42,
+          "frame": 180,
+          "tick": 174,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 360,
+          "frame": 498,
+          "tick": 492,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 378,
+          "frame": 516,
+          "tick": 510,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 396,
+          "frame": 534,
+          "tick": 528,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 400,
+          "frame": 538,
+          "tick": 532,
+          "view": "gone"
+        },
+        {
+          "age": 401,
+          "frame": 539,
+          "tick": 533,
+          "view": "gone"
+        },
+        {
+          "age": 431,
+          "frame": 569,
+          "tick": 563,
+          "view": "gone"
+        },
+        {
+          "age": 432,
+          "frame": 570,
+          "tick": 564,
+          "view": "gone"
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "arm": "before",
+      "kind": "robot_thug",
+      "weapon": "assault-rifle",
+      "kill_tick": 695,
+      "samples": [
+        {
+          "age": 0,
+          "frame": 701,
+          "tick": 695,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 13,
+          "frame": 720,
+          "tick": 708,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 17,
+          "frame": 724,
+          "tick": 712,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 18,
+          "frame": 725,
+          "tick": 713,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 30,
+          "frame": 737,
+          "tick": 725,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 42,
+          "frame": 749,
+          "tick": 737,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 360,
+          "frame": 1067,
+          "tick": 1055,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 378,
+          "frame": 1085,
+          "tick": 1073,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 396,
+          "frame": 1103,
+          "tick": 1091,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 400,
+          "frame": 1107,
+          "tick": 1095,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 401,
+          "frame": 1108,
+          "tick": 1096,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 431,
+          "frame": 1138,
+          "tick": 1126,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 432,
+          "frame": 1139,
+          "tick": 1127,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "arm": "after",
+      "kind": "robot_gunner",
+      "weapon": "pistol",
+      "kill_tick": 132,
+      "samples": [
+        {
+          "age": 0,
+          "frame": 132,
+          "tick": 132,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 13,
+          "frame": 151,
+          "tick": 145,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 17,
+          "frame": 155,
+          "tick": 149,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 18,
+          "frame": 156,
+          "tick": 150,
+          "view": "robot_gunner_fall.png row=0 scale=1.000000"
+        },
+        {
+          "age": 30,
+          "frame": 168,
+          "tick": 162,
+          "view": "robot_gunner_fall.png row=1 scale=1.000000"
+        },
+        {
+          "age": 42,
+          "frame": 180,
+          "tick": 174,
+          "view": "robot_gunner_fall.png row=2 scale=1.000000"
+        },
+        {
+          "age": 360,
+          "frame": 498,
+          "tick": 492,
+          "view": "robot_gunner_fall.png row=2 scale=1.000000"
+        },
+        {
+          "age": 378,
+          "frame": 516,
+          "tick": 510,
+          "view": "robot_gunner_fall.png row=2 scale=0.989331"
+        },
+        {
+          "age": 396,
+          "frame": 534,
+          "tick": 528,
+          "view": "robot_gunner_fall.png row=2 scale=0.699414"
+        },
+        {
+          "age": 400,
+          "frame": 538,
+          "tick": 532,
+          "view": "robot_gunner_fall.png row=2 scale=0.603841"
+        },
+        {
+          "age": 401,
+          "frame": 539,
+          "tick": 533,
+          "view": "robot_gunner_fall.png row=2 scale=0.579321"
+        },
+        {
+          "age": 431,
+          "frame": 569,
+          "tick": 563,
+          "view": "robot_gunner_fall.png row=2 scale=0.050849"
+        },
+        {
+          "age": 432,
+          "frame": 570,
+          "tick": 564,
+          "view": "gone"
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "arm": "after",
+      "kind": "robot_thug",
+      "weapon": "assault-rifle",
+      "kill_tick": 695,
+      "samples": [
+        {
+          "age": 0,
+          "frame": 701,
+          "tick": 695,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 13,
+          "frame": 720,
+          "tick": 708,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 17,
+          "frame": 724,
+          "tick": 712,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 18,
+          "frame": 725,
+          "tick": 713,
+          "view": "robot_thug_fall.png row=0 scale=1.000000"
+        },
+        {
+          "age": 30,
+          "frame": 737,
+          "tick": 725,
+          "view": "robot_thug_fall.png row=1 scale=1.000000"
+        },
+        {
+          "age": 42,
+          "frame": 749,
+          "tick": 737,
+          "view": "robot_thug_fall.png row=2 scale=1.000000"
+        },
+        {
+          "age": 360,
+          "frame": 1067,
+          "tick": 1055,
+          "view": "robot_thug_fall.png row=2 scale=1.000000"
+        },
+        {
+          "age": 378,
+          "frame": 1085,
+          "tick": 1073,
+          "view": "robot_thug_fall.png row=2 scale=0.989331"
+        },
+        {
+          "age": 396,
+          "frame": 1103,
+          "tick": 1091,
+          "view": "robot_thug_fall.png row=2 scale=0.699414"
+        },
+        {
+          "age": 400,
+          "frame": 1107,
+          "tick": 1095,
+          "view": "robot_thug_fall.png row=2 scale=0.603841"
+        },
+        {
+          "age": 401,
+          "frame": 1108,
+          "tick": 1096,
+          "view": "robot_thug_fall.png row=2 scale=0.579321"
+        },
+        {
+          "age": 431,
+          "frame": 1138,
+          "tick": 1126,
+          "view": "robot_thug_fall.png row=2 scale=0.050849"
+        },
+        {
+          "age": 432,
+          "frame": 1139,
+          "tick": 1127,
+          "view": "gone"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "arm": "before",
+      "kind": "robot_gunner",
+      "weapon": "pistol",
+      "kill_tick": 137,
+      "samples": [
+        {
+          "age": 0,
+          "frame": 137,
+          "tick": 137,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 13,
+          "frame": 156,
+          "tick": 150,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 17,
+          "frame": 160,
+          "tick": 154,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 18,
+          "frame": 161,
+          "tick": 155,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 30,
+          "frame": 173,
+          "tick": 167,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 42,
+          "frame": 185,
+          "tick": 179,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 360,
+          "frame": 503,
+          "tick": 497,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 378,
+          "frame": 521,
+          "tick": 515,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 396,
+          "frame": 539,
+          "tick": 533,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 400,
+          "frame": 543,
+          "tick": 537,
+          "view": "gone"
+        },
+        {
+          "age": 401,
+          "frame": 544,
+          "tick": 538,
+          "view": "gone"
+        },
+        {
+          "age": 431,
+          "frame": 574,
+          "tick": 568,
+          "view": "gone"
+        },
+        {
+          "age": 432,
+          "frame": 575,
+          "tick": 569,
+          "view": "gone"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "arm": "before",
+      "kind": "robot_thug",
+      "weapon": "assault-rifle",
+      "kill_tick": 709,
+      "samples": [
+        {
+          "age": 0,
+          "frame": 715,
+          "tick": 709,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 13,
+          "frame": 734,
+          "tick": 722,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 17,
+          "frame": 738,
+          "tick": 726,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 18,
+          "frame": 739,
+          "tick": 727,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 30,
+          "frame": 751,
+          "tick": 739,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 42,
+          "frame": 763,
+          "tick": 751,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 360,
+          "frame": 1081,
+          "tick": 1069,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 378,
+          "frame": 1099,
+          "tick": 1087,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 396,
+          "frame": 1117,
+          "tick": 1105,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 400,
+          "frame": 1121,
+          "tick": 1109,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 401,
+          "frame": 1122,
+          "tick": 1110,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 431,
+          "frame": 1152,
+          "tick": 1140,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 432,
+          "frame": 1153,
+          "tick": 1141,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "arm": "after",
+      "kind": "robot_gunner",
+      "weapon": "pistol",
+      "kill_tick": 137,
+      "samples": [
+        {
+          "age": 0,
+          "frame": 137,
+          "tick": 137,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 13,
+          "frame": 156,
+          "tick": 150,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 17,
+          "frame": 160,
+          "tick": 154,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 18,
+          "frame": 161,
+          "tick": 155,
+          "view": "robot_gunner_fall.png row=0 scale=1.000000"
+        },
+        {
+          "age": 30,
+          "frame": 173,
+          "tick": 167,
+          "view": "robot_gunner_fall.png row=1 scale=1.000000"
+        },
+        {
+          "age": 42,
+          "frame": 185,
+          "tick": 179,
+          "view": "robot_gunner_fall.png row=2 scale=1.000000"
+        },
+        {
+          "age": 360,
+          "frame": 503,
+          "tick": 497,
+          "view": "robot_gunner_fall.png row=2 scale=1.000000"
+        },
+        {
+          "age": 378,
+          "frame": 521,
+          "tick": 515,
+          "view": "robot_gunner_fall.png row=2 scale=0.989331"
+        },
+        {
+          "age": 396,
+          "frame": 539,
+          "tick": 533,
+          "view": "robot_gunner_fall.png row=2 scale=0.699414"
+        },
+        {
+          "age": 400,
+          "frame": 543,
+          "tick": 537,
+          "view": "robot_gunner_fall.png row=2 scale=0.603841"
+        },
+        {
+          "age": 401,
+          "frame": 544,
+          "tick": 538,
+          "view": "robot_gunner_fall.png row=2 scale=0.579321"
+        },
+        {
+          "age": 431,
+          "frame": 574,
+          "tick": 568,
+          "view": "robot_gunner_fall.png row=2 scale=0.050849"
+        },
+        {
+          "age": 432,
+          "frame": 575,
+          "tick": 569,
+          "view": "gone"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "arm": "after",
+      "kind": "robot_thug",
+      "weapon": "assault-rifle",
+      "kill_tick": 709,
+      "samples": [
+        {
+          "age": 0,
+          "frame": 715,
+          "tick": 709,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 13,
+          "frame": 734,
+          "tick": 722,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 17,
+          "frame": 738,
+          "tick": 726,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 18,
+          "frame": 739,
+          "tick": 727,
+          "view": "robot_thug_fall.png row=0 scale=1.000000"
+        },
+        {
+          "age": 30,
+          "frame": 751,
+          "tick": 739,
+          "view": "robot_thug_fall.png row=1 scale=1.000000"
+        },
+        {
+          "age": 42,
+          "frame": 763,
+          "tick": 751,
+          "view": "robot_thug_fall.png row=2 scale=1.000000"
+        },
+        {
+          "age": 360,
+          "frame": 1081,
+          "tick": 1069,
+          "view": "robot_thug_fall.png row=2 scale=1.000000"
+        },
+        {
+          "age": 378,
+          "frame": 1099,
+          "tick": 1087,
+          "view": "robot_thug_fall.png row=2 scale=0.989331"
+        },
+        {
+          "age": 396,
+          "frame": 1117,
+          "tick": 1105,
+          "view": "robot_thug_fall.png row=2 scale=0.699414"
+        },
+        {
+          "age": 400,
+          "frame": 1121,
+          "tick": 1109,
+          "view": "robot_thug_fall.png row=2 scale=0.603841"
+        },
+        {
+          "age": 401,
+          "frame": 1122,
+          "tick": 1110,
+          "view": "robot_thug_fall.png row=2 scale=0.579321"
+        },
+        {
+          "age": 431,
+          "frame": 1152,
+          "tick": 1140,
+          "view": "robot_thug_fall.png row=2 scale=0.050849"
+        },
+        {
+          "age": 432,
+          "frame": 1153,
+          "tick": 1141,
+          "view": "gone"
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "arm": "before",
+      "kind": "robot_gunner",
+      "weapon": "pistol",
+      "kill_tick": 132,
+      "samples": [
+        {
+          "age": 0,
+          "frame": 132,
+          "tick": 132,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 13,
+          "frame": 151,
+          "tick": 145,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 17,
+          "frame": 155,
+          "tick": 149,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 18,
+          "frame": 156,
+          "tick": 150,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 30,
+          "frame": 168,
+          "tick": 162,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 42,
+          "frame": 180,
+          "tick": 174,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 360,
+          "frame": 498,
+          "tick": 492,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 378,
+          "frame": 516,
+          "tick": 510,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 396,
+          "frame": 534,
+          "tick": 528,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 400,
+          "frame": 538,
+          "tick": 532,
+          "view": "gone"
+        },
+        {
+          "age": 401,
+          "frame": 539,
+          "tick": 533,
+          "view": "gone"
+        },
+        {
+          "age": 431,
+          "frame": 569,
+          "tick": 563,
+          "view": "gone"
+        },
+        {
+          "age": 432,
+          "frame": 570,
+          "tick": 564,
+          "view": "gone"
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "arm": "before",
+      "kind": "robot_thug",
+      "weapon": "assault-rifle",
+      "kill_tick": 694,
+      "samples": [
+        {
+          "age": 0,
+          "frame": 700,
+          "tick": 694,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 13,
+          "frame": 719,
+          "tick": 707,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 17,
+          "frame": 723,
+          "tick": 711,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 18,
+          "frame": 724,
+          "tick": 712,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 30,
+          "frame": 736,
+          "tick": 724,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 42,
+          "frame": 748,
+          "tick": 736,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 360,
+          "frame": 1066,
+          "tick": 1054,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 378,
+          "frame": 1084,
+          "tick": 1072,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 396,
+          "frame": 1102,
+          "tick": 1090,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 400,
+          "frame": 1106,
+          "tick": 1094,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 401,
+          "frame": 1107,
+          "tick": 1095,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 431,
+          "frame": 1137,
+          "tick": 1125,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 432,
+          "frame": 1138,
+          "tick": 1126,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "arm": "after",
+      "kind": "robot_gunner",
+      "weapon": "pistol",
+      "kill_tick": 132,
+      "samples": [
+        {
+          "age": 0,
+          "frame": 132,
+          "tick": 132,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 13,
+          "frame": 151,
+          "tick": 145,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 17,
+          "frame": 155,
+          "tick": 149,
+          "view": "robot_gunner_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 18,
+          "frame": 156,
+          "tick": 150,
+          "view": "robot_gunner_fall.png row=0 scale=1.000000"
+        },
+        {
+          "age": 30,
+          "frame": 168,
+          "tick": 162,
+          "view": "robot_gunner_fall.png row=1 scale=1.000000"
+        },
+        {
+          "age": 42,
+          "frame": 180,
+          "tick": 174,
+          "view": "robot_gunner_fall.png row=2 scale=1.000000"
+        },
+        {
+          "age": 360,
+          "frame": 498,
+          "tick": 492,
+          "view": "robot_gunner_fall.png row=2 scale=1.000000"
+        },
+        {
+          "age": 378,
+          "frame": 516,
+          "tick": 510,
+          "view": "robot_gunner_fall.png row=2 scale=0.989331"
+        },
+        {
+          "age": 396,
+          "frame": 534,
+          "tick": 528,
+          "view": "robot_gunner_fall.png row=2 scale=0.699414"
+        },
+        {
+          "age": 400,
+          "frame": 538,
+          "tick": 532,
+          "view": "robot_gunner_fall.png row=2 scale=0.603841"
+        },
+        {
+          "age": 401,
+          "frame": 539,
+          "tick": 533,
+          "view": "robot_gunner_fall.png row=2 scale=0.579321"
+        },
+        {
+          "age": 431,
+          "frame": 569,
+          "tick": 563,
+          "view": "robot_gunner_fall.png row=2 scale=0.050849"
+        },
+        {
+          "age": 432,
+          "frame": 570,
+          "tick": 564,
+          "view": "gone"
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "arm": "after",
+      "kind": "robot_thug",
+      "weapon": "assault-rifle",
+      "kill_tick": 694,
+      "samples": [
+        {
+          "age": 0,
+          "frame": 700,
+          "tick": 694,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 13,
+          "frame": 719,
+          "tick": 707,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 17,
+          "frame": 723,
+          "tick": 711,
+          "view": "robot_thug_planted8_armed_walk.png row=0 scale=1.000000"
+        },
+        {
+          "age": 18,
+          "frame": 724,
+          "tick": 712,
+          "view": "robot_thug_fall.png row=0 scale=1.000000"
+        },
+        {
+          "age": 30,
+          "frame": 736,
+          "tick": 724,
+          "view": "robot_thug_fall.png row=1 scale=1.000000"
+        },
+        {
+          "age": 42,
+          "frame": 748,
+          "tick": 736,
+          "view": "robot_thug_fall.png row=2 scale=1.000000"
+        },
+        {
+          "age": 360,
+          "frame": 1066,
+          "tick": 1054,
+          "view": "robot_thug_fall.png row=2 scale=1.000000"
+        },
+        {
+          "age": 378,
+          "frame": 1084,
+          "tick": 1072,
+          "view": "robot_thug_fall.png row=2 scale=0.989331"
+        },
+        {
+          "age": 396,
+          "frame": 1102,
+          "tick": 1090,
+          "view": "robot_thug_fall.png row=2 scale=0.699414"
+        },
+        {
+          "age": 400,
+          "frame": 1106,
+          "tick": 1094,
+          "view": "robot_thug_fall.png row=2 scale=0.603841"
+        },
+        {
+          "age": 401,
+          "frame": 1107,
+          "tick": 1095,
+          "view": "robot_thug_fall.png row=2 scale=0.579321"
+        },
+        {
+          "age": 431,
+          "frame": 1137,
+          "tick": 1125,
+          "view": "robot_thug_fall.png row=2 scale=0.050849"
+        },
+        {
+          "age": 432,
+          "frame": 1138,
+          "tick": 1126,
+          "view": "gone"
+        }
+      ]
+    }
+  ]
+}
