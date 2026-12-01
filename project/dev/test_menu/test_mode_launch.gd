@@ -88,7 +88,8 @@ static func leave(mode: Node, code: int = 0) -> void:
 	if _leaving:
 		return
 	_leaving = true
-	if SettingsStore.shared().b(&"ux_results") and mode.get(&"run") is GauntletRun:
+	var run: Object = mode.get(&"run")  # a GauntletRun; not named: -s scripts compile this file
+	if SettingsStore.shared().b(&"ux_results") and run != null and run.has_method(&"to_result"):
 		var results: GDScript = load(PAUSE_SCRIPT)  # UX-03: the run-end card first
 		results.call(&"show_results", mode)
 		return
