@@ -21,7 +21,7 @@ var survived: int = 0
 var removed: int = 0
 var causes: Dictionary[String, int] = {}
 var death_m: Array[float] = []
-## wk 04 AI-01 (kind_rush.gd); close_strikes is reserved for AI-02.
+## wk 04 AI-01 (kind_rush.gd); close_strikes: AI-02 close-strike blows (FoeClose).
 var rush_entries: int = 0
 var rush_answered: int = 0
 var rush_free_kills: int = 0

@@ -26,7 +26,7 @@ static func _read_tell(fighter: Fighter, foe: BotView.Hostile, arena: CombatAren
 		winding = winding or agent.state == EnemyAgent.State.WINDUP
 		foe.tier = agent.arch.tier
 		foe.front_cos = agent.arch.shield_cos
-		if agent.arch.alt_weapon != null:
+		if agent.arch.alt_weapon != null and agent.arch.alt_weapon.splash_radius_m > 0.0:
 			foe.stomp_m = agent.arch.alt_weapon.splash_radius_m
 			foe.tell_ticks = fighter.swing_left
 			var cooldown: int = mini(

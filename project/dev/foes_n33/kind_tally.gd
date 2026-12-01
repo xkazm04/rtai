@@ -111,6 +111,7 @@ func _sample(foe: Foe, mind: SquadMind, h: Fighter, arena: CombatArena) -> bool:
 	row.counts[cls] += 1
 	row.note_distance(h.pos.distance_to(rivet))
 	rush.sample(row, mind.agent.arch, h, rivet, rel)
+	row.close_strikes += int(arena.squad_ai.gaits.close.blow_tick(h.id) == tick)
 	if rel:
 		row.releases += 1
 		foe.fx = 1

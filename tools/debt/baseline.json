@@ -380,7 +380,8 @@
         "2026-12-01: n36 merge: pieces (dev_loc 55069 -> 55073)",
         "2026-12-01: n36 director: range mounts CombatOverlays; gauntlet and survival re-apply saved settings (dev_loc 55073 -> 55077)",
         "2026-12-01: wk 04 AI-01 rush counter (dev/foes_n33/kind_rush.gd) and AI-07 headless police probe (dev/sim/police_run*.gd): new measurement tools, dev only (dev_loc 55077 -> 55633)",
-        "2026-12-01: wk 04 AI-07 headless police probe (dev/sim/police_run*.gd): measurement tool, dev only (dev_loc 55633 -> 55634)"
+        "2026-12-01: wk 04 AI-07 headless police probe (dev/sim/police_run*.gd): measurement tool, dev only (dev_loc 55633 -> 55634)",
+        "2026-12-01: wk 04 AI-02: the kinds probe counts close-strike blows (one line in dev/foes_n33/kind_tally.gd) (dev_loc 55634 -> 55635)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -397,7 +398,7 @@
         "project/dev/fight_n33": 2744,
         "project/dev/foes_n31": 1280,
         "project/dev/foes_n32": 217,
-        "project/dev/foes_n33": 1591,
+        "project/dev/foes_n33": 1592,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
         "project/dev/gauntlet": 2757,
@@ -440,7 +441,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 55634
+      "total": 55635
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -933,7 +934,7 @@
         "project/features/city/sim/sim_people.gd": 202,
         "project/features/city/view/city_view.gd": 259,
         "project/features/combat/ai/enemy_pit.gd": 244,
-        "project/features/combat/ai/enemy_roster.gd": 255,
+        "project/features/combat/ai/enemy_roster.gd": 254,
         "project/features/combat/combat_arena.gd": 267,
         "project/features/combat/hit_feel/feel_cam.gd": 212,
         "project/features/combat/hit_feel/hit_feel.gd": 227,

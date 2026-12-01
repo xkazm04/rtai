@@ -653,6 +653,21 @@
           "minimum": 0,
           "type": "number"
         },
+        "close_answer": {
+          "default": "run",
+          "description": "wk 04 AI-02: what a ranged member with a melee alt_weapon does when Rivet comes inside its danger_m. run = today's TRAVEL away (also what a stage cap, EnemyRoster.max_shooters, resets to); answer = a told close strike first (FoeClose).",
+          "enum": [
+            "run",
+            "answer"
+          ],
+          "type": "string"
+        },
+        "close_damage": {
+          "description": "wk 04 AI-02: Rivet HP one close strike (pistol whip, rifle butt) takes. 03 owns the final number.",
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        },
         "cover_hold": {
           "default": "legacy",
           "description": "legacy = a token-less cop re-picks its cover every plan tick (12 ticks); sticky = it keeps its spot until an event (lost, near, panic, token, far). --foe-cover overrides (n32).",

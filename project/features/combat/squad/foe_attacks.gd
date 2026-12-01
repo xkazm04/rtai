@@ -46,11 +46,18 @@ static func equip_round(shot: Shot, h: Fighter, w: EnemyWeapon) -> void:
 
 
 static func melee_hit(e: EnemyAgent, arena: CombatArena, map: GuardRouteMap) -> void:
+	strike_hit(e, arena, map, e.arch.weapon, e.arch.production_damage)
+
+
+## One melee blow of `w` along e.aim: `amount` Rivet HP, then w's knockback where the map allows.
+static func strike_hit(
+	e: EnemyAgent, arena: CombatArena, map: GuardRouteMap, w: EnemyWeapon, amount: float
+) -> void:
 	arena.hit_dir = e.aim
 	arena.hit_at = arena.rivet.pos
-	arena.damage(arena.rivet, e.arch.production_damage, e.id, e.arch.weapon.id, &"melee")
-	if e.arch.weapon.knockback_m > 0.0:
-		var end: Vector2 = arena.rivet.pos + e.aim * e.arch.weapon.knockback_m
+	arena.damage(arena.rivet, amount, e.id, w.id, &"melee")
+	if w.knockback_m > 0.0:
+		var end: Vector2 = arena.rivet.pos + e.aim * w.knockback_m
 		if map.region().has_point(end) and map.clear_line(arena.rivet.pos, end):
 			arena.rivet.pos = end
 
