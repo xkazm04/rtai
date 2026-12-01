@@ -491,6 +491,30 @@
       "sim": false,
       "status": "live"
     },
+    "frames": {
+      "added": "2026-12-02",
+      "area": "08",
+      "decision": "2026-12-02 DECISION perf/fight-scenes",
+      "flag": "--frames",
+      "kind": "capture",
+      "lane": "wk-08-performance",
+      "note": "perf-city/PF-03: --frames=<abs json> writes the fight frame log (FightFrames) in the arena, gauntlet, survival and range",
+      "retire": "keep: the fight frame log (FightFrames)",
+      "sim": false,
+      "status": "live"
+    },
+    "frames_ticks": {
+      "added": "2026-12-02",
+      "area": "08",
+      "decision": "2026-12-02 DECISION perf/fight-scenes",
+      "flag": "--frames-ticks",
+      "kind": "capture",
+      "lane": "wk-08-performance",
+      "note": "perf-city/PF-03: --frames-ticks=<n> quits once the sim reaches tick n (with --frames)",
+      "retire": "keep: the fight frame log (FightFrames)",
+      "sim": false,
+      "status": "live"
+    },
     "ghost_look": {
       "added": "2026-12-01",
       "area": "unclassified",
@@ -1279,6 +1303,18 @@
       "area": "unclassified",
       "flag": "--skip-prologue",
       "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "spans": {
+      "added": "2026-12-02",
+      "area": "08",
+      "decision": "2026-12-02 DECISION perf/fight-scenes",
+      "flag": "--spans",
+      "kind": "capture",
+      "lane": "wk-08-performance",
+      "note": "d9-perf/PF-03: --spans=<abs json> writes per-node _process cost (NodeSpans) in every fight entry",
+      "retire": "keep: per-node cost (NodeSpans)",
       "sim": false,
       "status": "live"
     },

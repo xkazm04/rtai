@@ -130,6 +130,7 @@ func _notification(what: int) -> void:
 
 
 func write() -> void:
+	StreetStrips.tick_source = Callable()  # a static lambda must not outlive this probe (exit crash)
 	if _written or out_path == "" or _wall.is_empty():
 		return
 	_written = true
@@ -138,7 +139,7 @@ func write() -> void:
 		"summary": summary(),
 		"hitches": _hitches(),
 		"engine_ms_at_first": _engine_ms_at_first(),
-		"strips": StreetStrips.stats(),  # PF-06a: cold and late strip decodes on the frame
+		"strips": StreetStrips.stats(),  # PF-06a: cold and late strip decodes
 		"tex_mb_end": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
 		"video_mb_end": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 		"wall_ms": Array(_wall),

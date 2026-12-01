@@ -379,14 +379,15 @@
         "2026-12-01: n36 merge: hudfx (dev_loc 55064 -> 55069)",
         "2026-12-01: n36 merge: pieces (dev_loc 55069 -> 55073)",
         "2026-12-01: n36 director: range mounts CombatOverlays; gauntlet and survival re-apply saved settings (dev_loc 55073 -> 55077)",
-        "2026-12-01: wk 08 PF-06a: FightFrames writes StreetStrips' cold/late strip counts with their sim tick (perf instrument, dev only) (dev_loc 55077 -> 55084)"
+        "2026-12-01: wk 08 PF-06a: FightFrames writes StreetStrips' cold/late strip counts with their sim tick (perf instrument, dev only) (dev_loc 55077 -> 55084)",
+        "2026-12-01: wk 08 PF-03: the range entry attaches FightFrames (one line: --frames, --spans, --perf-hud where the owner plays) (dev_loc 55084 -> 55005)"
       ],
       "files": {
         "project/dev/arena": 791,
         "project/dev/armedrun_n35": 184,
         "project/dev/audio": 367,
         "project/dev/bake_city.gd": 32,
-        "project/dev/bench": 2276,
+        "project/dev/bench": 2275,
         "project/dev/bosses": 55,
         "project/dev/bots": 694,
         "project/dev/cast": 4385,
@@ -399,7 +400,7 @@
         "project/dev/foes_n33": 1492,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2757,
+        "project/dev/gauntlet": 2694,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -420,7 +421,7 @@
         "project/dev/prologue_yard": 827,
         "project/dev/quest1_city_fit.gd": 18,
         "project/dev/quest1_city_fit_run.gd": 74,
-        "project/dev/range": 767,
+        "project/dev/range": 768,
         "project/dev/recoil_n34": 245,
         "project/dev/rivet_arsenal": 1183,
         "project/dev/rivet_motion": 2603,
@@ -433,13 +434,13 @@
         "project/dev/servo": 434,
         "project/dev/showcase": 7156,
         "project/dev/sim": 1091,
-        "project/dev/survival": 301,
+        "project/dev/survival": 285,
         "project/dev/test_menu": 374,
         "project/dev/test_player": 238,
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 55084
+      "total": 55005
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -684,11 +685,9 @@
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
         "project/boot/collect_call/view/fx_view.gd": 277,
-        "project/boot/launch_args.gd": 276,
         "project/boot/prologue/prologue_command_view.gd": 287,
         "project/boot/quest1_game.gd": 277,
         "project/dev/arena/arena_game.gd": 299,
-        "project/dev/gauntlet/gauntlet.gd": 288,
         "project/dev/showcase/city_fight.gd": 300,
         "project/features/arena/arena_rigs.gd": 294,
         "project/features/bosses/boss_hook.gd": 281,
@@ -700,7 +699,7 @@
         "project/features/fx/combat_blood.gd": 297,
         "project/features/player/rivet_held_view.gd": 282
       },
-      "total": 17
+      "total": 15
     },
     "files_past_soft_cap": {
       "accepted": [
@@ -885,15 +884,13 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 277,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 276,
         "project/boot/prologue/prologue_command_view.gd": 287,
-        "project/boot/prologue/prologue_game.gd": 208,
+        "project/boot/prologue/prologue_game.gd": 201,
         "project/boot/quest1_game.gd": 277,
         "project/boot/quest1_settings_panel.gd": 222,
-        "project/core/replay/replay_log.gd": 204,
         "project/dev/arena/arena_game.gd": 299,
         "project/dev/audio/audio_riot.gd": 201,
-        "project/dev/bench/fight_frames.gd": 253,
+        "project/dev/bench/fight_frames.gd": 252,
         "project/dev/bench/node_spans.gd": 263,
         "project/dev/cast/cast_lineup.gd": 204,
         "project/dev/cast/cast_size_beside.gd": 204,
@@ -901,7 +898,7 @@
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_studio.gd": 221,
-        "project/dev/gauntlet/gauntlet.gd": 288,
+        "project/dev/gauntlet/gauntlet.gd": 225,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -912,7 +909,7 @@
         "project/dev/showcase/combat_reel.gd": 258,
         "project/dev/showcase/d5_hero_run.gd": 265,
         "project/dev/showcase/reel_director.gd": 209,
-        "project/dev/survival/survival.gd": 219,
+        "project/dev/survival/survival.gd": 203,
         "project/dev/weapon_art/weapon_lineup_run.gd": 210,
         "project/features/arena/arena_rigs.gd": 294,
         "project/features/arena/prop_occlusion.gd": 206,
@@ -984,7 +981,7 @@
         "project/tests/unit/test_spark_body.gd": 201,
         "project/tests/unit/test_weapon_art.gd": 221
       },
-      "total": 105
+      "total": 103
     },
     "lane_named_dev_dirs": {
       "accepted": [

@@ -84,6 +84,7 @@ func _open_view(args: ArenaArgs) -> void:
 	@warning_ignore("return_value_discarded")
 	ArenaKeys.install(KEYS)
 	add_child(session.world)
+	FightFrames.attach(self, args, session.world)  # PF-03: --frames, --spans, --perf-hud
 	session.world.set_process(false)
 	view = CollectCallView.new()
 	view.stage_view.free()
