@@ -11,6 +11,7 @@ var _by_id: Dictionary[StringName, Dictionary] = {}
 
 class Sheets:
 	extends RefCounted
+	var archetype: String
 	var body_scale: float = 1.0
 	## The +- share of the per-actor build variety (table `build_jitter`; absent = the crowd's).
 	var build_jitter: float = StreetCrowdCards.SCALE_VAR
@@ -52,6 +53,7 @@ static func from_table(table: DataTable) -> CastCards:
 		for pitch: String in ["p55", "p70"]:
 			var paths: Dictionary = table.object(row, pitch)
 			pitches[pitch] = _sheets(table, paths, pitch)
+			pitches[pitch].archetype = key
 			pitches[pitch].build_jitter = jitter
 			if row.has("body_scale"):
 				pitches[pitch].body_scale = table.num(row, "body_scale")

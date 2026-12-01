@@ -2,6 +2,13 @@ extends GutTest
 ## n35 deaths D1-D3: RobotDeaths stands a type death in place of the robot's card (copied as last
 ## drawn, live card and rig hidden) and each type moves the copy its own way on the arena tick.
 
+const MACHINE_CARDS: Dictionary[StringName, StringName] = {
+	&"robot_thug": &"robot_thug_card",
+	&"robot_gunner": &"robot_gunner_card",
+	&"sentry_turret": &"sentry_turret_card",
+	&"shield_robot": &"door_carrier_card",
+	&"war_machine": &"pile_driver_card",
+}
 var _arena: CombatArena
 var _deaths: RobotDeaths
 var _rig: CutRig
@@ -82,8 +89,23 @@ func test_crumpled_squashes_on_the_blow() -> void:
 	assert_lt(fx.pivot.scale.y, 0.75, "buckled")
 
 
-func test_burnt_blackens_then_slumps() -> void:
+func _equip_machine(kind: StringName) -> void:
+	_rig.remove_meta(&"robot_thug_card")
+	_h.archetype = kind
+	_rig.set_meta(MACHINE_CARDS[kind], _card)
+	_card.texture = load(CastCards.shipped().lookup(kind, "p70").walk) as Texture2D
+	_card.hframes = 5
+	_card.frame = 2
+
+
+func test_burnt_blackens_then_slumps(
+	kind: StringName = use_parameters(MACHINE_CARDS.keys())
+) -> void:
+	_equip_machine(kind)
 	var fx: RobotDeathFx = _play(&"robot_burnt", &"flamethrower")
+	var standing: Sprite2D = fx.body.get_child(0) as Sprite2D
+	assert_eq(standing.texture, _card.texture)
+	assert_eq(standing.frame, 2)
 	_at(fx, RobotDeathFall.BURN.y)
 	assert_lt(fx.body.modulate.r, 0.3, "charred")
 	assert_almost_eq(fx.pivot.scale.y, 1.0, 0.01, "still standing")
@@ -101,12 +123,20 @@ func test_cut_parts_the_halves_after_the_hold() -> void:
 	assert_almost_eq(absf(fx.upper.rotation), deg_to_rad(RobotDeathCut.TOPPLE_DEG), 0.01)
 
 
-func test_blown_throws_all_six_regions_and_torn_three() -> void:
+func test_blown_throws_six_regions_of_each_machine_card(
+	kind: StringName = use_parameters(MACHINE_CARDS.keys())
+) -> void:
+	_equip_machine(kind)
 	var blown: RobotDeathBurst = _play(&"robot_blown", &"rocket_launcher") as RobotDeathBurst
 	assert_eq(blown.bits.size(), 6)
-	assert_eq(Array(blown.launch).count(0), 6, "all leave at the blow")
+	for holder: Node2D in blown.bits:
+		var piece: Sprite2D = holder.get_child(0) as Sprite2D
+		assert_eq(piece.texture, _card.texture)
+		assert_true(piece.region_enabled)
+	var blow: int = RobotDeathBurst.WAR_BLOW if kind == &"war_machine" else 0
+	assert_eq(Array(blown.launch).count(blow), 6, "all leave at the blow")
 	var start: Vector2 = blown.bits[1].position
-	_at(blown, 30)
+	_at(blown, blow + 30)
 	assert_gt(blown.bits[1].position.distance_to(start), 0.5 * SimConst.PX_PER_M, "flung")
 
 

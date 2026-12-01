@@ -5,6 +5,9 @@ extends GutTest
 ## seam stale fails here.
 
 const SERGEANT: StringName = &"sergeant_mulroney"
+const CAST_HUMANS: Array[StringName] = [
+	SERGEANT, &"appliance_warden", &"contractor", &"rocket_trooper"
+]
 ## StreetCrowdCards.body_scale(7) from the n29 code (1 + 0.16 * vary(7, 3)), pinned.
 const WALKER_7: float = 1.066937056534676
 
@@ -18,6 +21,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	ViewMode._shared = _mode
+	LaunchArgs.parse()
 
 
 ## A near card foe of `archetype` on a pooled rig, posed one tick (FoeCastView's near path).
@@ -182,26 +186,35 @@ func test_a_street_cop_dies_at_his_cop_build() -> void:
 	assert_gt(differs, 0, "the cop build is not the crowd build")
 
 
-func test_a_warden_explosion_throws_six_pieces_of_his_own_workwear() -> void:
-	var rig: CutRig = _card_foe(&"appliance_warden")
+func test_a_cast_explosion_throws_six_pieces_from_its_own_grid(
+	kind: StringName = use_parameters(CAST_HUMANS)
+) -> void:
+	var rig: CutRig = _card_foe(kind)
 	var groups: Array[Node2D] = GibCut.cut(rig)
 	for group: Node2D in groups:
 		autofree(group)
 	for k: int in 6:
 		var piece: Sprite2D = groups[k].get_child(0) as Sprite2D
-		assert_eq(piece.texture.resource_path.get_file(), "appliance_warden_gib.png")
+		assert_eq(piece.texture.resource_path.get_file(), str(kind) + "_gib.png")
 		assert_eq(piece.region_rect, Rect2(96 * k, 0, 96, 96))
 
 
-func test_a_different_cast_or_a_plain_street_rig_keeps_its_own_piece_donor() -> void:
+func test_the_control_uses_the_pool_look_except_for_the_warden() -> void:
+	LaunchArgs.parse(["--own-pieces=off"])
+	assert_eq(GibCardPieces.row_of(_card_foe(&"appliance_warden")), "appliance_warden")
 	for rig: CutRig in [_card_foe(SERGEANT), _ped(2, 7)]:
 		assert_eq(GibCardPieces.row_of(rig), StreetWalkerCards.row_of(rig))
 
 
-func test_a_burning_warden_keeps_his_card_then_falls_in_his_own_clothes() -> void:
+func test_a_burning_cast_keeps_its_card_and_falls_in_its_own_clothes(
+	kind: StringName = use_parameters(CAST_HUMANS)
+) -> void:
+	var file: String = (
+		"contractor_cast_fall.png" if kind == &"contractor" else str(kind) + "_fall.png"
+	)
 	for pitch: String in ["p55", "p70"]:
 		ViewMode.shared().art = pitch
-		var rig: CutRig = _card_foe(&"appliance_warden")
+		var rig: CutRig = _card_foe(kind)
 		var groups: Array[Node2D] = GibCut.cut(rig, true)
 		for group: Node2D in groups:
 			autofree(group)
@@ -224,7 +237,7 @@ func test_a_burning_warden_keeps_his_card_then_falls_in_his_own_clothes() -> voi
 		assert_false(KillCharCells.collapse(body, 1.0), "the char effect fades him to ash")
 		assert_true(fall.visible and not standing.visible)
 		assert_true(fall.self_modulate.is_equal_approx(Color(0.28, 0.25, 0.22)))
-		assert_true(fall.texture.resource_path.ends_with(pitch + "/appliance_warden_fall.png"))
+		assert_true(fall.texture.resource_path.ends_with(pitch + "/" + file))
 		assert_eq(fall.frame_coords.y, fall.vframes - 1)
 
 

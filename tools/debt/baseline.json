@@ -374,13 +374,13 @@
         "project/dev/controls": 978,
         "project/dev/deaths_n35": 170,
         "project/dev/enemy_ai": 2560,
-        "project/dev/fight_n33": 2712,
+        "project/dev/fight_n33": 2710,
         "project/dev/foes_n31": 1280,
         "project/dev/foes_n32": 217,
         "project/dev/foes_n33": 1380,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2748,
+        "project/dev/gauntlet": 2744,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -413,12 +413,12 @@
         "project/dev/servo": 434,
         "project/dev/showcase": 7156,
         "project/dev/sim": 1091,
-        "project/dev/survival": 236,
+        "project/dev/survival": 234,
         "project/dev/test_player": 238,
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 53707
+      "total": 53699
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -651,11 +651,11 @@
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
         "project/boot/collect_call/view/fx_view.gd": 277,
-        "project/boot/launch_args.gd": 273,
+        "project/boot/launch_args.gd": 271,
         "project/boot/quest1_game.gd": 273,
         "project/dev/arena/arena_game.gd": 299,
         "project/dev/foes_n33/tell_stills.gd": 298,
-        "project/dev/gauntlet/gauntlet.gd": 281,
+        "project/dev/gauntlet/gauntlet.gd": 277,
         "project/dev/showcase/city_fight.gd": 300,
         "project/features/arena/arena_rigs.gd": 294,
         "project/features/bosses/boss_hook.gd": 281,
@@ -827,7 +827,8 @@
         "2026-12-01: n35 merge: armedrun flag + tool (files_past_soft_cap 99 -> 99)",
         "2026-12-01: --war-fatality for n36 routes (flag lists, gauntlet ON_OFF one per line, dev/routes_n36 war take scene) (files_past_soft_cap 99 -> 99)",
         "2026-12-01: --hit-answer for n36 react (files_past_soft_cap 99 -> 99)",
-        "2026-12-01: n36 merge: react (files_past_soft_cap 99 -> 99)"
+        "2026-12-01: n36 merge: react (files_past_soft_cap 99 -> 99)",
+        "2026-12-01: --own-pieces for n36 pieces (files_past_soft_cap 99 -> 100)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -837,7 +838,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 277,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 273,
+        "project/boot/launch_args.gd": 271,
         "project/boot/prologue/prologue_command_view.gd": 253,
         "project/boot/prologue/prologue_game.gd": 202,
         "project/boot/quest1_game.gd": 273,
@@ -852,7 +853,7 @@
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_stills.gd": 298,
-        "project/dev/gauntlet/gauntlet.gd": 281,
+        "project/dev/gauntlet/gauntlet.gd": 277,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -863,7 +864,7 @@
         "project/dev/showcase/combat_reel.gd": 258,
         "project/dev/showcase/d5_hero_run.gd": 265,
         "project/dev/showcase/reel_director.gd": 209,
-        "project/dev/survival/survival.gd": 215,
+        "project/dev/survival/survival.gd": 213,
         "project/dev/weapon_art/weapon_lineup_run.gd": 210,
         "project/features/arena/arena_rigs.gd": 294,
         "project/features/arena/prop_occlusion.gd": 206,
@@ -924,13 +925,14 @@
         "project/tests/unit/test_gauntlet_waves.gd": 209,
         "project/tests/unit/test_ghost_deploy_attacks.gd": 204,
         "project/tests/unit/test_gun_fx.gd": 213,
-        "project/tests/unit/test_kill_card_scale.gd": 248,
+        "project/tests/unit/test_kill_card_scale.gd": 261,
         "project/tests/unit/test_ohm_short_circuit.gd": 208,
         "project/tests/unit/test_overkill_carry.gd": 208,
         "project/tests/unit/test_prologue_command_view.gd": 221,
+        "project/tests/unit/test_robot_death_fx.gd": 219,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 99
+      "total": 100
     },
     "lane_named_dev_dirs": {
       "accepted": [

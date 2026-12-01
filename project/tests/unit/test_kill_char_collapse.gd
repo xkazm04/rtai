@@ -47,3 +47,33 @@ func test_every_strip_is_three_char_cells() -> void:
 		var tex: Texture2D = KillCharCells.COLLAPSE[row]
 		assert_eq(tex.get_width(), 344 * KillCharCells.COLLAPSE_FRAMES, row)
 		assert_eq(tex.get_height(), 256, row)
+
+
+func test_the_street_uniform_supplies_its_own_blast_char_and_ash(
+	kit: Array = use_parameters(
+		[
+			["cop/head_cap", "cop_patrol", ""],
+			["cop/head_swat", "swat", "_kit"],
+			["cop/head_helmet", "cop_riot", "_kit"],
+		]
+	)
+) -> void:
+	var rig: CutRig = autofree(CutRig.new())
+	rig.head_card = autofree(Sprite2D.new())
+	rig.head_card.set_meta(&"street_row", kit[0])
+	var tex: Texture2D = GibCardPieces.grid_of(GibCardPieces.row_of(rig))
+	assert_eq(tex.resource_path.get_file(), "%s_gib.png" % kit[1])
+	for arm: String in ["on", "off"]:
+		LaunchArgs.parse(["--own-pieces=" + arm])
+		var body: Node2D = autofree(_body(str(kit[0])))
+		body.remove_meta(KillCharCells.META)
+		KillCharCells.tag(body, rig)
+		var card: Sprite2D = KillCharCells.swap(body)
+		assert_eq(card.texture.resource_path.get_file(), "%s_char_hit.png" % kit[1])
+		assert_true(KillCharCells.collapse(body, 1.0))
+		var suffix: String = kit[2] if arm == "on" else ""
+		assert_eq(
+			card.texture.resource_path.get_file(), "char_collapse_%s%s.png" % [kit[1], suffix]
+		)
+		assert_eq(card.frame, 2)
+	LaunchArgs.parse()
