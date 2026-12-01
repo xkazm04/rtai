@@ -1,0 +1,22 @@
+{
+  "katana/appliance_warden": {
+    "hit": 3,
+    "reaction": 1,
+    "death": 3
+  },
+  "katana/sergeant_mulroney": {
+    "hit": 3,
+    "reaction": 1,
+    "death": 3
+  },
+  "plasma_sword/appliance_warden": {
+    "hit": 3,
+    "reaction": 1,
+    "death": 3
+  },
+  "plasma_sword/sergeant_mulroney": {
+    "hit": 3,
+    "reaction": 1,
+    "death": 3
+  }
+}

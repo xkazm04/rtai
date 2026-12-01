@@ -19,6 +19,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--gore",
 	"--kill-feed",
 	"--human-ranged",
+	"--prologue-splits",
 	"--human-flinch",
 	"--robot-wrecks",
 	"--melee-sweep",
@@ -39,6 +40,10 @@ const KNOWN_FLAGS: PackedStringArray = [
 ## as that death needs (LastKillHold), 0 = the old behaviour (cards on the clear tick, world frozen
 ## behind them), more = a fixed hold. See evidence/n33-fight/01-last-kill.
 const PICK_HOLD_TICKS: int = -1
+## n35 flags that take exactly off|on.
+const ON_OFF: PackedStringArray = [
+	"--cop-step", "--edge-marks", "--breather", "--riot-tell", "--robot-wrecks", "--prologue-splits"
+]
 const RUN_TICKS: int = 216000
 const BOT_PATH: String = "res://features/gauntlet/bot/gauntlet_bot.gd"
 
@@ -212,7 +217,7 @@ static func invalid_flag(args: ArenaArgs, known: PackedStringArray) -> String:
 		var s: String = args.text(flag)
 		if not known.has(flag):
 			return flag
-		var valid: bool = true
+		var valid: bool = not ON_OFF.has(flag) or s in ["off", "on"]
 		match flag:
 			"--pick-view":
 				valid = s.is_empty()
@@ -226,8 +231,6 @@ static func invalid_flag(args: ArenaArgs, known: PackedStringArray) -> String:
 				valid = s in ["random", "greedy"]
 			"--controls":
 				valid = s in ["legacy", "wheel"]
-			"--cop-step", "--edge-marks", "--breather", "--riot-tell", "--robot-wrecks":
-				valid = s in ["off", "on"]
 			"--yard-floor":
 				valid = s in ["dock", "yard"]
 			"--gun-cadence":

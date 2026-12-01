@@ -64,6 +64,9 @@ var ash_m: float = 0.0
 ## The split style's cut: degrees between the blow's approach and the cut line (the slash runs
 ## diagonally shoulder to hip; the sign alternates kill by kill).
 var cut_deg: float = 0.0
+## An authored per-victim cut angle is relative to screen-left/right. A variant that only
+## fits the drawn halves keeps the base row's strike-relative trajectory.
+var has_cut_angle_override: bool = false
 ## The chainsaw's grind: ticks the cut body stays held together, shaking and spraying, before
 ## the halves fall apart (0 = they leave at once).
 var grind_ticks: int = 0
