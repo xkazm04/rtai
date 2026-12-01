@@ -3,6 +3,7 @@ extends GutTest
 ## round leaves the muzzle drawn in the grid frame (data/tables/rivet_grid_muzzle.json).
 
 const P70: String = "res://features/characters/art/view/p70/"
+const P55: String = "res://features/characters/art/view/p55/"
 const PISTOL_RUN: String = P70 + "rivet_run8_eq_pistol.png"
 
 
@@ -64,9 +65,20 @@ func test_mini_nuke_muzzles_follow_the_drawn_tube() -> void:
 	var run: String = P70 + "rivet_run8_eq_mini_nuke.png"
 	var walk: String = P70 + "rivet_walk_eq_mini_nuke.png"
 	assert_eq(RivetArmedRun.point(run, 0), Vector2(151, 120), "toward-camera cap")
+	assert_eq(RivetArmedRun.point(run, 4), Vector2(158, 104), "cap above the far boot")
 	assert_eq(RivetArmedRun.point(run, 16), Vector2(158, 128), "right profile")
 	assert_eq(RivetArmedRun.point(run, 48), Vector2(40, 132), "left profile")
+	assert_eq(RivetArmedRun.point(run, 39), Vector2(27, 130), "cap below the ear")
 	assert_eq(RivetArmedRun.point(walk, 16), RivetArmedRun.NONE, "back hides the tube")
+
+
+func test_the_boss_pitch_rear_rows_publish_the_exposed_barrel() -> void:
+	RivetArmedRun.enabled = true
+	assert_eq(RivetArmedRun.point(P55 + "rivet_run8_eq_pistol.png", 33), Vector2(157, 103))
+	assert_eq(RivetArmedRun.point(P55 + "rivet_run8_eq_plasma_rifle.png", 35), Vector2(147, 94))
+	assert_eq(RivetArmedRun.point(P55 + "rivet_run8_eq_gatling.png", 39), Vector2(46, 122))
+	assert_eq(RivetArmedRun.point(P55 + "rivet_walk_eq_gatling.png", 16), Vector2(23, 88))
+	assert_eq(RivetArmedRun.point(P55 + "rivet_run8_eq_flamethrower.png", 32), RivetArmedRun.NONE)
 
 
 func test_a_borrowed_stride_uses_the_held_sprite_for_its_muzzle() -> void:

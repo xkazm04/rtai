@@ -55,7 +55,8 @@ async function main() {
   const movies = {};
   for (const arm of ['off', 'on']) {
     const movie = o.censusOnly ? '' : join(capture, `${arm}.avi`);
-    const r = await runGodot(godotArgs(o, arm, movie), { headless: false, cwd: ROOT, timeoutMs: 20 * 60_000, name: 'armedrun-take' });
+    const r = await runGodot(godotArgs(o, arm, movie), { headless: false, cwd: ROOT,
+      timeoutMs: 20 * 60_000, name: 'armedrun-take', stopOn: SCRIPT_ERROR });
     const census = r.out.split(/\r?\n/).find((l) => l.includes('census: armedrun'));
     if (r.status !== 0 || SCRIPT_ERROR.test(r.out) || !census) {
       throw new Error(`take ${arm} failed (status ${r.status})\n${r.out}`);

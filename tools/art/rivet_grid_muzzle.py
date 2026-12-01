@@ -67,12 +67,12 @@ DIRS = {
     "p70/walk/mini_nuke": "R,R,R,R,-,L,L,L",
     "p70/run8/flamethrower": "R,R,R,R,R,L,L,L",
     "p70/walk/flamethrower": "R,R,R,R,R,L,L,L",
-    "p55/run8/pistol": "L,L,R,R,-,L,L,L",
+    "p55/run8/pistol": "L,L,R,R,R,L,L,L",
     "p55/walk/pistol": "L,L,R,R,R,L,L,L",
-    "p55/run8/plasma_rifle": "R,R,R,R,-,L,L,L",
+    "p55/run8/plasma_rifle": "R,R,R,R,R,L,L,L",
     "p55/walk/plasma_rifle": "R,R,R,R,R,L,L,L",
-    "p55/run8/gatling": "R,R,R,R,-,L,L,L",
-    "p55/walk/gatling": "R,R,R,R,-,L,L,L",
+    "p55/run8/gatling": "R,R,R,R,L,L,L,L",
+    "p55/walk/gatling": "R,R,R,R,L,L,L,L",
     "p55/run8/flamethrower": "R,R,R,R,-,L,L,L",
     "p55/walk/flamethrower": "R,R,R,R,-,L,L,L",
 }
@@ -83,6 +83,12 @@ SEEDS = {
     "p55/run8/pistol/1": [36, 106],  # the striding boot reaches further left than the gun
     "p70/run8/mini_nuke/0": [151, 120],  # the forward cap, below the claw's outer edge
     "p70/walk/mini_nuke/0": [138, 134],
+}
+# The barrel is the outside edge throughout these rows. On alternate footfalls the gun bobs
+# outside SEARCH or turns in the hands. Following the frame-zero patch can land on a boot or ear.
+EDGE_ROWS = {
+    ("p70/run8/mini_nuke", 0), ("p70/run8/mini_nuke", 4),
+    ("p55/run8/pistol", 4), ("p55/run8/plasma_rifle", 4), ("p55/run8/gatling", 4),
 }
 
 
@@ -140,19 +146,25 @@ def measure_grid(art, kind, weapon):
     except FileNotFoundError:
         return None
     w, h = cells(im, cols)
-    dirs = DIRS.get(f"{art}/{kind}/{weapon}", "")
+    key = f"{art}/{kind}/{weapon}"
+    dirs = DIRS.get(key, "").split(",")
     frames = {}
     for row in range(ROWS):
         ref = im[row * h : (row + 1) * h, 0:w]
-        seed = SEEDS.get(f"{art}/{kind}/{weapon}/{row}")
+        seed = SEEDS.get(f"{key}/{row}")
         if seed is None:
-            d = dirs.split(",")[row] if dirs else ""
+            d = dirs[row] if len(dirs) == ROWS else ""
             if d in ("", "-"):
                 continue
             seed = seed_point(ref, d)
         for col in range(cols):
             cell = im[row * h : (row + 1) * h, col * w : (col + 1) * w]
-            p = list(seed) if col == 0 else track(ref, seed, cell)
+            if col == 0:
+                p = seed
+            elif (key, row) in EDGE_ROWS:
+                p = seed_point(cell, dirs[row])
+            else:
+                p = track(ref, seed, cell)
             frames[str(row * cols + col)] = p
     return {"cols": cols, "frames": frames} if frames else None
 

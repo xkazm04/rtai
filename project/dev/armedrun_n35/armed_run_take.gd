@@ -4,8 +4,7 @@ extends "res://dev/fight_n33/gauntlet_take.gd"
 ## the screen error from the visible muzzle to the published shot origin.
 
 const WALK_MPS: float = RivetFrames.WALK_SPEED
-## He spawns on the kerb under the north wall: the first ticks take him down into the road.
-const LEAD: int = 30
+const LEAD: int = 30  ## Move down from the spawn kerb into the road.
 
 var _n: Dictionary[String, int] = {}
 var _glide_px: float = 0.0
@@ -89,7 +88,8 @@ func _post_draw() -> void:
 		return
 	var got: Vector2 = HeldMuzzle.at_m(card, Vector2.ZERO) * Ink.PX_PER_M
 	var err: float = card.get_global_transform_with_canvas().basis_xform(got - want).length()
-	_err_max[key] = maxf(float(_err_max.get(key, 0.0)), err)
+	var was: float = _err_max.get(key, 0.0)
+	_err_max[key] = maxf(was, err)
 	_err_sum += err
 	_err_n += 1
 	_bump("shot_" + key)

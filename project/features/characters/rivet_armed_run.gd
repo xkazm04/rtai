@@ -20,7 +20,7 @@ static var _points: Dictionary[String, Dictionary] = {}
 static var _loaded: bool = false
 
 
-## Either the grid has measured muzzles, or the live held gun supplies the muzzle at its grip.
+## A painted gun uses the measured grid. A separate gun on the moving claw supplies its own tip.
 static func keeps(rig: CutRig, path: String, weapon: StringName) -> bool:
 	if not enabled or RivetWindup.striking(rig):
 		return false
