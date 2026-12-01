@@ -10,6 +10,25 @@
       "sim": false,
       "status": "live"
     },
+    "art_variant": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-02 DECISION 05 wk GA-10 art variants",
+      "family": true,
+      "flag": "--art-",
+      "kind": "arm",
+      "lane": "wk-05-graphics",
+      "note": "05 GA-10: --art-<id>=on|off picks a data/tables/art_variants.json row (its own default otherwise); off = the shipped sheet",
+      "retire": "per row: 7 days after default ON, then the variant is renamed over the shipped file and the row dropped",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "",
+        "off",
+        "on"
+      ]
+    },
     "autostart": {
       "added": "2026-12-01",
       "area": "unclassified",
@@ -166,6 +185,24 @@
       "note": "n34 react: =off keeps the chainsaw bite at the chest and the grind restart",
       "sim": false,
       "status": "live"
+    },
+    "city_bases": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-02 DECISION 05 wk GA-08 city bases",
+      "default": "off",
+      "flag": "--city-bases",
+      "kind": "experiment",
+      "lane": "wk-05-graphics",
+      "note": "05 GA-08: =on every solid streamed-city prop stands on its dark contact base (PropBase); off = no base (before)",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "claw_graze": {
       "added": "2026-12-01",
@@ -1287,6 +1324,24 @@
       "kind": "unclassified",
       "sim": false,
       "status": "live"
+    },
+    "strike_cards": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-02 DECISION 05 wk GA-19 strike table",
+      "default": "off",
+      "flag": "--strike-cards",
+      "kind": "experiment",
+      "lane": "wk-05-graphics",
+      "note": "05 GA-19: =on the patrol cop's and SWAT's close strikes (04 AI-02) draw their strike sheets; off = the cut parts take the strike",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "strike_sync": {
       "added": "2026-12-01",
