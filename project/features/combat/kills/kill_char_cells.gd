@@ -52,6 +52,8 @@ const COLLAPSE: Dictionary[String, Texture2D] = {
 const COLLAPSE_FRAMES: int = 3
 const META: StringName = &"kill_char_row"
 const CARD: StringName = &"head_card"
+## Soot over the warden's ochre workwear and tan cap while the embers burn.
+const WARDEN_SOOT: Color = Color(0.58, 0.53, 0.47)
 
 static var _off: int = -1
 static var _no_collapse: int = -1
@@ -69,8 +71,16 @@ static func enabled() -> bool:
 static func tag(body: Node2D, rig: CutRig) -> void:
 	if body == null or rig == null or rig.head_card == null or not enabled():
 		return
-	var row: String = StreetWalkerCards.row_of(rig)
-	if GRIDS.has(row) and ResourceLoader.exists(GRIDS[row]):
+	var row: String = GibCardPieces.row_of(rig)
+	if row == GibCardPieces.WARDEN:
+		body.set_meta(META, row)
+		if collapses() and not KillCardFall.path_of(rig).is_empty():
+			# Keep the standing ember bounds before the wider, hidden fall grid joins the body.
+			@warning_ignore("return_value_discarded")
+			KillFigure.cached(body, 8.0)
+			@warning_ignore("return_value_discarded")
+			KillFallCells.attach(rig, body, Vector2.from_angle(rig.facing))
+	elif GRIDS.has(row) and ResourceLoader.exists(GRIDS[row]):
 		body.set_meta(META, row)
 
 
@@ -82,6 +92,10 @@ static func swap(body: Node2D) -> Sprite2D:
 	if card == null:
 		return null
 	var row: String = str(body.get_meta(META))
+	if row == GibCardPieces.WARDEN:
+		card.material = null
+		card.self_modulate = WARDEN_SOOT
+		return card
 	var col: int = card.frame % RigHeadCard.FRAMES if card.hframes == RigHeadCard.FRAMES else 0
 	var tex: Texture2D = load(GRIDS[row]) as Texture2D
 	card.texture = tex
@@ -126,6 +140,15 @@ static func collapse(body: Node2D, k: float) -> bool:
 		return false
 	var row: String = str(body.get_meta(META))
 	var card: Sprite2D = body.get_node_or_null(NodePath(String(CARD))) as Sprite2D
+	if row == GibCardPieces.WARDEN and card != null:
+		var fall: Sprite2D = KillFallCells.of(body)
+		if fall != null and k > 0.0:
+			card.hide()
+			fall.show()
+			fall.material = null
+			fall.self_modulate = WARDEN_SOOT.lerp(Color(0.28, 0.25, 0.22), k)
+			KillFallCells.step(fall, k)
+		return false  # KillCharFx fades the last drawing into the ash.
 	if not COLLAPSE.has(row) or card == null:
 		return false
 	var f: int = collapse_frame(k)

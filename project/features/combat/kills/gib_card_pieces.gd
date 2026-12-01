@@ -8,7 +8,9 @@ extends RefCounted
 ## z and material and takes its drawn piece at one scale per kind: the drawn torso as tall as the
 ## card's torso band. Render only, no RNG. `--gib-pieces=cut` = the straight cut (the before).
 
+const WARDEN: String = "appliance_warden"
 const GRIDS: Dictionary[String, String] = {
+	WARDEN: "res://features/characters/art/view/p70/appliance_warden_gib.png",
 	"cop/head_cap": "res://features/characters/art/view/p70/cop_patrol_gib.png",
 	"cop/head_helmet": "res://features/characters/art/view/p70/cop_riot_gib.png",
 	"cop/head_swat": "res://features/characters/art/view/p70/swat_gib.png",
@@ -31,6 +33,18 @@ const TORSO_PX: float = 64.0
 const RIG_TORSO_M: float = 0.7
 
 static var _cut: int = -1
+
+
+## The warden wears his own cast card on a pooled cop rig. Its street row names the donor.
+static func row_of(rig: CutRig) -> String:
+	var pose: CastCardPose = CastCardPose.of(rig)
+	if (
+		pose != null
+		and pose.sheets != null
+		and pose.sheets.walk.get_file() == CastWardenAnchors.WALK
+	):
+		return WARDEN
+	return StreetWalkerCards.row_of(rig)
 
 
 ## True unless `--gib-pieces=cut`.
@@ -72,7 +86,7 @@ static func dress(row: String, pieces: Array, cell_h: float) -> bool:
 static func dress_rig(rig: CutRig, groups: Array[Node2D]) -> bool:
 	if rig.head_card == null:
 		return false
-	var tex: Texture2D = grid_of(StreetWalkerCards.row_of(rig))
+	var tex: Texture2D = grid_of(row_of(rig))
 	if tex == null:
 		return false
 	var m: float = RIG_TORSO_M * CharacterRigs.PX_PER_M / TORSO_PX

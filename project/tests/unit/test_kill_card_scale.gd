@@ -131,3 +131,43 @@ func test_a_street_cop_dies_at_his_cop_build() -> void:
 		assert_true(absf(want - 1.0) <= StreetCrowdCards.COP_SCALE_VAR + 1e-9)
 		differs += int(absf(want - StreetCrowdCards.body_scale(id)) > 1e-6)
 	assert_gt(differs, 0, "the cop build is not the crowd build")
+
+
+func test_a_warden_explosion_throws_six_pieces_of_his_own_workwear() -> void:
+	var rig: CutRig = _card_foe(&"appliance_warden")
+	var groups: Array[Node2D] = GibCut.cut(rig)
+	for group: Node2D in groups:
+		autofree(group)
+	for k: int in 6:
+		var piece: Sprite2D = groups[k].get_child(0) as Sprite2D
+		assert_eq(piece.texture.resource_path.get_file(), "appliance_warden_gib.png")
+		assert_eq(piece.region_rect, Rect2(96 * k, 0, 96, 96))
+
+
+func test_a_burning_warden_keeps_his_card_then_falls_in_his_own_clothes() -> void:
+	for pitch: String in ["p55", "p70"]:
+		ViewMode.shared().art = pitch
+		var rig: CutRig = _card_foe(&"appliance_warden")
+		var groups: Array[Node2D] = GibCut.cut(rig, true)
+		for group: Node2D in groups:
+			autofree(group)
+		var body: Node2D = groups[SignatureKill.BODY]
+		var ember_box: Rect2 = KillFigure.box(body, 8.0)
+		KillCharCells.tag(body, rig)
+		assert_eq(KillFigure.cached(body, 8.0), ember_box)
+		var standing: Sprite2D = KillCharCells.swap(body)
+		assert_not_null(standing)
+		if standing == null:
+			return
+		assert_eq(standing.texture, rig.head_card.texture)
+		assert_eq(standing.self_modulate, KillCharCells.WARDEN_SOOT)
+		var fall: Sprite2D = KillFallCells.of(body)
+		assert_not_null(fall)
+		if fall == null:
+			return
+		assert_false(KillCharCells.collapse(body, 0.0))
+		assert_true(standing.visible and not fall.visible)
+		assert_false(KillCharCells.collapse(body, 1.0), "the char effect fades him to ash")
+		assert_true(fall.visible and not standing.visible)
+		assert_true(fall.texture.resource_path.ends_with(pitch + "/appliance_warden_fall.png"))
+		assert_eq(fall.frame_coords.y, fall.vframes - 1)
