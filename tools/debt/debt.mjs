@@ -1,13 +1,19 @@
-// Debt ratchet CLI + lint check. `node tools/debt/debt.mjs [--check | --update [--accept-regression="why"]]`.
-// Debt can only go down: a metric worse than tools/debt/baseline.json fails; --update only tightens.
+// Debt ratchet CLI + lint check.
+//   node tools/debt/debt.mjs [--check | --accept-regression="why" | --update [--accept-regression="why"]]
+// Debt can only go down: a metric worse than tools/debt/baseline.json fails, unless a line of the
+// acceptance ledger tools/debt/accepted.jsonl covers that metric and file (09 CH-06, ledger.mjs).
+// --accept-regression alone APPENDS ledger lines (what a lane runs; it never writes baseline.json);
+// --update tightens and folds the ledger into baseline.json (the merge step's job, not a lane's).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { canonicalJson } from '../lib/canonical_json.mjs';
+import { execFileSync } from 'node:child_process';
 import { SPLIT_FROM, SPLIT_MAX_DROP, METRICS, computeMetrics, total } from './metrics.mjs';
+import { LEDGER, SCHEMA_V2, appendLedger, excused, readLedger, toV2 } from './ledger.mjs';
 
 export const ROOT = fileURLToPath(new URL('../..', import.meta.url)).replace(/[\/]$/, '');
 export const BASELINE = fileURLToPath(new URL('./baseline.json', import.meta.url));
-export const SCHEMA = 'gtai.debt-baseline/1';
+export const SCHEMA = SCHEMA_V2;
 const TIGHTEN = 'tighten: run node tools/debt/debt.mjs --update';
 const unit = { dev_loc: 'lines', direct_cmdline_reads: 'reads', files_near_cap: 'lines', files_past_soft_cap: 'lines' };
 
@@ -16,11 +22,15 @@ export function loadBaseline(path = BASELINE) {
   return JSON.parse(readFileSync(path, 'utf8'));
 }
 
-/** Per-metric diff of current vs baseline files: regressions name metric + file + old -> new. */
-export function compare(baseline, cur, names = METRICS) {
+/** Per-metric diff of current vs baseline files: regressions name metric + file + old -> new; a file
+ *  the ledger accepts at its current value is listed in `accepted` instead. `over` holds the unexcused
+ *  {metric, file, from, to} (what --accept-regression records). */
+export function compare(baseline, cur, names = METRICS, ledger = []) {
   const regressions = [];
   const tighten = [];
   const warnings = [];
+  const accepted = [];
+  const over = [];
   for (const name of names) {
     const base = baseline?.metrics?.[name];
     if (!base) {
@@ -32,11 +42,17 @@ export function compare(baseline, cur, names = METRICS) {
     const sumC = total(cur[name], name);
     const lines = [];
     for (const [p, v] of Object.entries(cf)) {
+      if (p in bf && v <= bf[p]) continue;
       const why = cur[name].why?.[p] ?? cur[name].names?.[p];
-      if (!(p in bf)) lines.push(`  NEW ${p}${name.startsWith('files_') ? ` (${v} lines)` : ` (${v})`}${why ? ` [${why}]` : ''}`);
-      else if (v > bf[p]) lines.push(`  ${p} grew from ${bf[p]} to ${v} ${unit[name] ?? ''}`.trimEnd());
+      const line = !(p in bf) ? `  NEW ${p}${name.startsWith('files_') ? ` (${v} lines)` : ` (${v})`}${why ? ` [${why}]` : ''}`
+        : `  ${p} grew from ${bf[p]} to ${v} ${unit[name] ?? ''}`.trimEnd();
+      if (excused(ledger, name, p, v)) accepted.push(`${name}:${line} (accepted in tools/debt/accepted.jsonl)`);
+      else {
+        lines.push(line);
+        over.push({ metric: name, file: p, from: bf[p] ?? 0, to: v });
+      }
     }
-    if (lines.length || sumC > sumB) regressions.push(`${name}: ${sumB} -> ${sumC}`, ...lines);
+    if (lines.length) regressions.push(`${name}: ${sumB} -> ${sumC}`, ...lines);
     const better = Object.keys(bf).some((p) => !(p in cf) || cf[p] < bf[p]);
     if (!lines.length && (better || sumC < sumB)) tighten.push(name);
   }
@@ -46,38 +62,54 @@ export function compare(baseline, cur, names = METRICS) {
       warnings.push(`split-to-the-cap? ${p} went ${old} -> ${now} (freed ${old - now} < ${SPLIT_MAX_DROP}): split for real, not to just under 300`);
     }
   }
-  return { regressions, tighten, warnings };
+  return { regressions, tighten, warnings, accepted, over };
 }
 
 /** The lint-shaped check: {name, ok, issues, warnings, notes}. */
-export function check({ root = ROOT, baselinePath = BASELINE } = {}) {
+export function check({ root = ROOT, baselinePath = BASELINE, ledgerPath = LEDGER } = {}) {
   const baseline = loadBaseline(baselinePath);
   if (!baseline) return { name: 'debt-ratchet', ok: false, issues: ['tools/debt/baseline.json missing: run node tools/debt/debt.mjs --update'], warnings: [], notes: [] };
-  const r = compare(baseline, computeMetrics(root));
-  return { name: 'debt-ratchet', ok: !r.regressions.length, issues: r.regressions, warnings: r.warnings, notes: r.tighten.length ? [`${TIGHTEN} (${r.tighten.join(', ')} improved)`] : [] };
+  const r = compare(baseline, computeMetrics(root), METRICS, readLedger(ledgerPath));
+  const issues = r.regressions.length ? [...r.regressions, 'record a deliberate rise: node tools/debt/debt.mjs --accept-regression="<why>" (appends tools/debt/accepted.jsonl)'] : [];
+  const notes = [...(r.tighten.length ? [`${TIGHTEN} (${r.tighten.join(', ')} improved; the merge step runs it)`] : []), ...r.accepted];
+  return { name: 'debt-ratchet', ok: !r.regressions.length, issues, warnings: r.warnings, notes };
+}
+
+const branchName = (root) => {
+  try {
+    return execFileSync('git', ['-C', root, 'rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return 'unknown';
+  }
+};
+
+/** Appends one ledger line per unexcused regression; never writes baseline.json. {ok, added, issues}. */
+export function acceptRegression({ root = ROOT, baselinePath = BASELINE, ledgerPath = LEDGER, reason, now = today(), branch = null } = {}) {
+  if (!reason) return { ok: false, added: 0, issues: ['--accept-regression needs a reason: --accept-regression="<why>"'] };
+  const baseline = loadBaseline(baselinePath);
+  if (!baseline) return { ok: false, added: 0, issues: ['tools/debt/baseline.json missing'] };
+  const r = compare(baseline, computeMetrics(root), METRICS, readLedger(ledgerPath));
+  const who = branch ?? branchName(root);
+  const added = appendLedger(r.over.map((o) => ({ ...o, branch: who, date: now, reason })), ledgerPath);
+  return { ok: true, added, issues: r.over.map((o) => `accepted: ${o.metric} ${o.file} ${o.from} -> ${o.to}`) };
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
 
 /** Builds the next baseline; refuses to raise a metric without `accept`. Returns {ok, baseline?, issues}. */
-export function update({ root = ROOT, baselinePath = BASELINE, accept = null, now = today() } = {}) {
-  const old = loadBaseline(baselinePath);
+/** Builds the next baseline (v2, numbers only): it may rise only where the ledger (or `accept`, which
+ *  appends ledger lines) covers it. A v1 baseline's `accepted` strings move to the ledger as legacy
+ *  lines. Returns {ok, baseline?, issues}. Writes the ledger, never the baseline (the caller does). */
+export function update({ root = ROOT, baselinePath = BASELINE, ledgerPath = LEDGER, accept = null, now = today(), branch = null } = {}) {
+  const loaded = loadBaseline(baselinePath);
+  const { baseline: old, legacy } = toV2(loaded);
+  if (legacy.length) appendLedger(legacy, ledgerPath);
   const cur = computeMetrics(root);
+  const r = loaded ? compare(old, cur, METRICS.filter((n) => old.metrics[n]), readLedger(ledgerPath)) : { over: [], regressions: [] };
+  if (r.over.length && !accept) return { ok: false, issues: ['refusing to raise debt; fix it, or record it with --accept-regression="<reason>":', ...r.regressions] };
+  if (r.over.length) appendLedger(r.over.map((o) => ({ ...o, branch: branch ?? branchName(root), date: now, reason: accept })), ledgerPath);
   const metrics = {};
-  const refused = [];
-  for (const name of METRICS) {
-    const prev = old?.metrics?.[name];
-    const accepted = [...(prev?.accepted ?? [])];
-    if (prev) {
-      const mine = compare(old, cur, [name]).regressions;
-      if (mine.length) {
-        if (!accept) refused.push(...mine);
-        else accepted.push(`${now}: ${accept} (${name} ${total({ files: prev.files }, name)} -> ${total(cur[name], name)})`);
-      }
-    }
-    metrics[name] = { files: cur[name].files, total: total(cur[name], name), ...(accepted.length ? { accepted } : {}) };
-  }
-  if (refused.length) return { ok: false, issues: ['refusing to raise debt; fix it, or record it with --accept-regression="<reason>":', ...refused] };
+  for (const name of METRICS) metrics[name] = { files: cur[name].files, total: total(cur[name], name) };
   return { ok: true, baseline: { schema: SCHEMA, metrics }, issues: [] };
 }
 
@@ -96,6 +128,12 @@ export function report(root = ROOT) {
 
 function main(argv) {
   const arg = (k) => argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? null;
+  if (!argv.includes('--update') && arg('accept-regression') !== null) {
+    const res = acceptRegression({ reason: arg('accept-regression') });
+    for (const i of res.issues) console.log(i);
+    if (res.ok) console.log(`debt: ${res.added} line(s) appended to tools/debt/accepted.jsonl (baseline.json untouched)`);
+    return res.ok ? 0 : 1;
+  }
   if (argv.includes('--update')) {
     const res = update({ accept: arg('accept-regression') });
     if (!res.ok) {

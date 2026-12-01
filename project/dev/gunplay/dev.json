@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "03",
+  "purpose": "Dev check (lane gunplay): CombatBlood.kill_human sprayed along 8 directions on a plain floor,",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "none found by the census"
+  ]
+}

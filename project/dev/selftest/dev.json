@@ -1,0 +1,11 @@
+{
+  "keep": "permanent",
+  "owner_area": "09",
+  "purpose": "The colour doctrine, measured: the selftest junction (seed 91) at 32 / 48 / 64 px/m under",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "test project/tests/unit/test_look_profiles.gd",
+    "tool tools/dev/entries.test.mjs",
+    "tool tools/selftest/run.mjs"
+  ]
+}

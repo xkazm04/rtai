@@ -50,6 +50,13 @@ test('conflict advice names every file with what to do', () => {
   assert.match(lines.at(-1), /--resume/);
 });
 
+test('a conflict on an old flag list (09 CH-01) says: keep the registry side, then migrate --adopt', () => {
+  const lines = conflictAdvice('wk-04-ai', ['project/boot/launch_args.gd', 'project/core/replay/replay_log.gd']);
+  for (const f of ['launch_args.gd', 'replay_log.gd']) {
+    assert.match(lines.find((l) => l.includes(f)), /keep the registry side.*node tools\/flags\/migrate\.mjs --adopt/);
+  }
+});
+
 // A fake git for the flow: all verbs ok, a clean tree on int-day with the lanes known.
 function fakeGit(overrides = {}) {
   return (cmd, args) => {

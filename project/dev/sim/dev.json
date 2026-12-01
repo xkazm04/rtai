@@ -1,0 +1,9 @@
+{
+  "keep": "permanent",
+  "owner_area": "07",
+  "purpose": "car and city sims: route trails, cop walls, heat clips, w07 city arena audit (VC-12) and drive course (VC-10)",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "AGENTS.md rows (car_route_trails, city_audit, drive_course)"
+  ]
+}
