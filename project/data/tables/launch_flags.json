@@ -395,6 +395,18 @@
       "sim": false,
       "status": "live"
     },
+    "flame_embers": {
+      "area": "05",
+      "before": "off",
+      "before_commit": "09ea41e5c",
+      "default": "on",
+      "flag": "--flame-embers",
+      "kind": "arm",
+      "note": "read straight from the OS args; no row before its retirement",
+      "retired": "2026-12-01",
+      "sim": false,
+      "status": "retired"
+    },
     "flash_at": {
       "added": "2026-12-01",
       "area": "05",
