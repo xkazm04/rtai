@@ -46,3 +46,25 @@ test('markdown has a row per kind and the method paragraph', () => {
   assert.match(md, /\| riot_cop \|/);
   assert.match(md, /Waves reached \(seeds reaching wave n\): 1: 1, 2: 1, 3: 1\./);
 });
+
+test('rush columns pool entries, answers, free kills and the back-turned share', () => {
+  const sum = aggregate([
+    run(1, { cop_patrol: kind({ rush_entries: 3, rush_answered: 1, rush_free_kills: 1, back_near_ticks: 60 }) }),
+    run(2, { cop_patrol: kind({ rush_entries: 1, rush_answered: 1, rush_free_kills: 0, back_near_ticks: 0, close_strikes: 2 }) }),
+  ]);
+  const k = sum.kinds[0];
+  assert.equal(k.rush_n, 4);
+  assert.equal(k.rush_answered, 0.5);
+  assert.equal(k.rush_free_kill, 0.25);
+  assert.equal(k.back_near, 0.05);
+  assert.equal(k.close_strikes, 2);
+  assert.match(markdown(sum), /\| 4 \| 50 \| 25 \| 5 \|$/m);
+});
+
+test('rush columns read null shares with no entries (older run files)', () => {
+  const k = aggregate([run(1, { swat: kind() })]).kinds[0];
+  assert.equal(k.rush_n, 0);
+  assert.equal(k.rush_answered, null);
+  assert.equal(k.back_near, 0);
+  assert.match(markdown(aggregate([run(1, { swat: kind() })])), /\| 0 \| - \| - \| 0 \|$/m);
+});
