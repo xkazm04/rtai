@@ -13,3 +13,24 @@ kind keeps its n35 figure (the counters, the Gatling, the homing shard, humans).
 - `waves.mjs` (named arms) + `waves_table.py`: the waves batch, average bot, greedy picks, wheel controls, seeds 1-20,
   `--waves=10`, arms `off` (`--damage-types=off`), `n35` (types on, no floor), `n36` (types on + `--light-floor=on`).
   `waves/table-<entry>.json` per entry.
+
+## S3 waves table (int-n36 tree, 20 paired seeds, waves 6-10 = "late")
+
+| | street off | street n35 | street n36 | survival off | survival n35 | survival n36 |
+|---|---:|---:|---:|---:|---:|---:|
+| late waves cleared | 16 | 13 | 13 | 18 | 9 | 12 |
+| seeds clearing a late wave | 6 | 4 | 4 | 5 | 4 | 5 |
+| HP taken per cleared late wave | 39.5 | 43.3 | 43.3 | 38.2 | 23.1 | 23.9 |
+| HP taken per cleared early wave | 20.7 | 21.3 | 21.3 | 25.4 | 24.6 | 25.3 |
+| deaths / 20 | 19 | 20 | 20 | 20 | 20 | 20 |
+
+Street n36 = n35 in every wave of every seed (the average bot holds a light gun in 4 of 20 street seeds; in seed 3
+its pistol took the war machine to 24.5 of 26 hp instead of 16.0, then Rivet died on the same tick). Survival: seed 3
+(pistol from wave 2) clears wave 5 and dies at 9 (n35: 5, off: 10); seeds 13 and 15 diverge after light hits and die
+at 9 instead of 10. `--light-floor=off` reproduces the n35 runs byte for byte (street seeds 1-3, `build/` check).
+
+## S4 takes (`C:\Users\kazda\kiro\gtai-masters\n36\soften\`, `frames.json`)
+
+`node evidence/n36/soften/take.mjs <out.mp4> --seed=3 --wave=5 --gun=pistol --frames=1800 --ppm=32 -- --light-floor=off|on`
+(`project/dev/survival/light_gun_take.tscn`; `--gun=` for natural play). Pistol held, seed 3 wave 5: the war machine
+dies to the pistol at tick 6018 (24.8 s into the wave) n35, tick 5510 (16.4 s) n36.
