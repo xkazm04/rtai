@@ -17,6 +17,8 @@ Fixed-camera renders at 60 Hz and 32 px/m used the roster walks, 1.6 m/s for the
 
 Captured the unmodified base with `node tools/art/cast_feet.mjs build/n36-feet/before 32 shield_robot,war_machine`. The base table uses the existing eight-drawing pad reader for the war machine. The stock base analyzer selected its legacy four-drawing reader for this eight-row sheet. The original shield slab hides the diagonal support boot, so those two sole entries have no defensible number. The roster supplies both walking speeds. [Eight-row reader](../../../../tools/art/cast_war_feet.py) · [Speed source](../../../../project/data/tables/enemies.json) · `M/measurements/before.json`
 
+The base anchor files also listed older sheet hashes for all four active pitch sheets. Regenerating the anchor tables picked up the n35 shapes in the untouched shield columns as well as the new drawings.
+
 ## F2 · Planted walks
 
 The shield retains the n35 slab. Both 4 × 5 walk sheets keep their original grid and four facing columns pixel for pixel. Redrew the down-right column at each pitch so each support boot has a visible lower edge, then registered both the profile and diagonal against their printed ink. The shield now pivots around that boot at its final display scale. Applying the scale after the pivot made the body jump at the exchange.
@@ -74,8 +76,11 @@ The two dated decisions are “n36 shield walk registration” and “n36 war wa
 The base measurements and warden check landed in `aa03bae48`. War art and pad registration landed in `3bae79889` and `401c8b9e9`, shield registration in `dbb63f4db`, live war contact in `72368e3ec`, and the feet attestations in `7311b7cf2`.
 
 - `node tools/art/cast_feet.mjs build/n36-feet/verified 32 shield_robot,war_machine` passed all eight measurements. The independent 64 px/m render reproduced the results.
-- `node tools/tests/run_unit.mjs --changed=28ab137b1` passed 245 tests with zero failures or skips. The four focused walk and host suites passed all 23 tests.
+- `node tools/tests/run_unit.mjs --changed=28ab137b1` passed 246 tests with zero failures or skips after the mid-stance turn and pitch test landed in `2ef578568`. The initial four focused walk and host suites passed all 23 tests.
 - `node tools/lint/lint.mjs` passed all 20 checks over 2,665 GDScript files, including the tool tests and enemy-register checks.
+- All 68 distinct headless scenarios passed. The first process exited during `prologue_pilot` after recording 35 passes and no failed assertions. The pilot then passed alone. The remaining 32 passed in four batches of eight through the same scenario runner. No digest needed a new pin.
+- The first mutation sample for `project/features/characters/war_walk_contact.gd` caught 19/20 faults with zero invalid cases and zero timeouts. The survivor allowed either a mid-stance turn or a pitch change to keep using the old landing point unless both happened together. Added a test for each change occurring independently.
 - FFprobe verified 1,080 video frames and an 18-second soundtrack in each 1080p60 film. Both capture arms emitted Godot resource-cleanup messages on shutdown. Each delivered the complete track with zero script errors. The encoded takes replaced the raw AVIs.
+- Repeating the fixed-camera captures with `--cop-step=off` produced 3.80–5.03 px of shield sole travel. The new war drawings alone held the scripted straight walks to 0.24–0.60 px. The real crossing in F4 shows why the walker also needs the live anchor.
 
 The raw fixed-camera tracks, scale shots, prologue exposures, survival capture scripts and test logs are in `M/measurements/captures.zip`.
