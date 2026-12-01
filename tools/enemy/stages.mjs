@@ -282,13 +282,17 @@ function ttkBand(kind, _reg, inp, ev) {
   const rows = (ev.ttk.rows ?? []).filter((r) => r.kind === kind && (r.face ?? 'front') === 'front');
   if (!rows.length) return fail('no front rows for this kind', ev.ttkPath);
   const byType = {};
-  for (const r of rows) byType[r.type] = Math.min(byType[r.type] ?? Infinity, r.median_s);
+  // A row without a median timed out: that weapon could not kill it, the worst result (never 0 s, which Math.min(null) would give).
+  const secs = (r) => (typeof r.median_s === 'number' ? r.median_s : Infinity);
+  for (const r of rows) byType[r.type] = Math.min(byType[r.type] ?? Infinity, secs(r));
   const types = Object.keys(byType);
   if (enemyRow(kind, inp)?.body !== 'robot') return pass(`${types.length} types measured`, ev.ttkPath);
   const best = Math.min(...Object.values(byType));
   const worst = Math.max(...Object.values(byType));
-  const line = `best ${best.toFixed(2)} s vs worst ${worst.toFixed(2)} s over ${types.length} types (bar /${TTK_SPREAD})`;
-  return types.length >= 2 && best <= worst / TTK_SPREAD ? pass(line, ev.ttkPath) : fail(line, ev.ttkPath);
+  const show = (v) => (Number.isFinite(v) ? `${v.toFixed(2)} s` : 'timeout');
+  const line = `best ${show(best)} vs worst ${show(worst)} over ${types.length} types (bar /${TTK_SPREAD})`;
+  const ok = types.length >= 2 && Number.isFinite(best) && best <= worst / TTK_SPREAD;
+  return ok ? pass(line, ev.ttkPath) : fail(line, ev.ttkPath);
 }
 
 export const TABLE = { data, behaviour, sheets, fatality, audio };

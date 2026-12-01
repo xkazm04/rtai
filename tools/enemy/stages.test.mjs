@@ -229,6 +229,16 @@ test('ttk_band: a robot needs best <= worst / 2.5 on front rows; a human needs r
   assert.equal(run('ttk_band', 'cop', inputs(), { ttk: null, ttkPath: 'ttk.json' }).detail, 'no ttk.json');
 });
 
+test('ttk_band: a timed-out row (no median) is the worst result, never 0 s', () => {
+  const rows = (a, b) => ({ ttk: { rows: [
+    { face: 'front', kind: 'bot', median_s: a, n: 5, type: 'pierce', weapon: 'pistol' },
+    { face: 'front', kind: 'bot', median_s: b, n: 5, type: 'rend', weapon: 'chainsaw' },
+  ] }, ttkPath: 'ttk.json' });
+  assert.equal(run('ttk_band', 'bot', inputs(), rows(null, 3.6)).detail, 'best 3.60 s vs worst timeout over 2 types (bar /2.5)');
+  assert.equal(run('ttk_band', 'bot', inputs(), rows(null, 3.6)).state, 'pass');
+  assert.equal(run('ttk_band', 'bot', inputs(), rows(null, null)).state, 'fail', 'nothing kills it');
+});
+
 test('hand stages are never computed', () => {
   assert.equal(run('facings', 'cop', inputs(), ev()), null);
   assert.equal(run('feet_scale', 'cop', inputs(), ev()), null);

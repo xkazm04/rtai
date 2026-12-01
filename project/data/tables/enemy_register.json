@@ -53,8 +53,7 @@
           "state": "waived"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -111,8 +110,7 @@
           "state": "waived"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -169,8 +167,7 @@
           "state": "waived"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -224,8 +221,7 @@
           "state": "pass"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -280,8 +276,7 @@
           "state": "pass"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -340,8 +335,7 @@
           "state": "waived"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -396,8 +390,7 @@
           "state": "pass"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -452,8 +445,7 @@
           "state": "pass"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -508,8 +500,7 @@
           "state": "pass"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -567,8 +558,7 @@
           "state": "waived"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -629,8 +619,7 @@
           "state": "waived"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
@@ -690,8 +679,7 @@
           "state": "waived"
         },
         "ttk_band": {
-          "reason": "n35 baseline: no ttk.json",
-          "state": "waived"
+          "state": "pass"
         }
       },
       "status": "deployed"
