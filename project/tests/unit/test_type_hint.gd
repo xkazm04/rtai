@@ -97,3 +97,29 @@ func test_pip_shapes() -> void:
 	assert_eq(down.size(), 1)
 	assert_almost_eq(down[0][1], Vector2(5.0, 5.0 + 3.0 * 1.2), Vector2.ONE * 1e-5)
 	assert_eq(TypeHintPip.chevrons(Vector2.ZERO, TypeHint.NORMAL, 10).size(), 0)
+
+
+func test_target_reads_from_rivet_where_he_stands() -> void:
+	arena.rivet.pos = Vector2(20, 10)
+	var ahead: Fighter = _foe(&"robot_thug", Vector2(26, 10))
+	var behind: Fighter = _foe(&"robot_gunner", Vector2(15, 10))
+	assert_eq(TypeHint.target(arena), ahead)
+	ahead.hp = 0.0
+	assert_null(TypeHint.target(arena))  # 5 m behind him: outside the cone and CLOSE_M
+	behind.pos = Vector2(18, 10)
+	assert_eq(TypeHint.target(arena), behind)
+
+
+func test_cone_and_range_edges() -> void:
+	TypeHint.mode = &""
+	assert_true(TypeHint.on())  # no --type-hint in the test run: default on
+	var wide: Fighter = _foe(&"robot_thug", Vector2.from_angle(deg_to_rad(70.0)) * 5.0)
+	assert_null(TypeHint.target(arena))  # 70 degrees off the aim at 5 m: outside the cone
+	wide.pos = Vector2(TypeHint.RANGE_M, 0.0)
+	assert_eq(TypeHint.target(arena), wide)  # exactly at range: in
+	wide.pos = Vector2(-TypeHint.CLOSE_M, 0.0)
+	assert_eq(TypeHint.target(arena), wide)  # exactly CLOSE_M behind: in
+	var twin: Fighter = _foe(&"robot_gunner", Vector2(0.0, TypeHint.CLOSE_M))
+	assert_eq(TypeHint.target(arena), wide)  # a tie keeps the first found
+	twin.pos = Vector2(0.0, TypeHint.CLOSE_M - 0.1)
+	assert_eq(TypeHint.target(arena), twin)
