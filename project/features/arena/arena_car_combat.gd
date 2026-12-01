@@ -42,8 +42,20 @@ static func attach(world: World, fight: CombatArena, svc: VehicleService) -> Are
 	sys.service = svc
 	sys.walls = fight.walls
 	sys.arena = fight
+	svc.wrecks.ledger = sys.wreck_ledger()
 	world.add_system(sys)
 	return sys
+
+
+## VC-05: wrecks linger as cover under the corpse rule (vehicle_combat.json `wrecks`).
+func wreck_ledger() -> DecayLedger:
+	var w: Dictionary = rules.wrecks
+	return DecayLedger.make(
+		rules.num(w, "linger_s", 90.0),
+		rules.num(w, "fade_s", 2.0),
+		int(rules.num(w, "cap", 6.0)),
+		int(rules.num(w, "room", 2.0))
+	)
 
 
 func setup(ctx: WorldContext) -> void:
