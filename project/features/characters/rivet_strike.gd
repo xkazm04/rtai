@@ -59,7 +59,7 @@ static func _past_cut(clips: RigClips) -> int:
 		h.active = roundi(ph.y / dt)
 		h.recovery = roundi(ph.z / dt)
 		_last_cut[ph] = MeleeSweep.window(h).y
-	var tick: int = roundi(clips.strike_t / dt) - (2 if RigInput.strike_sync else 0)
+	var tick: int = roundi(clips.strike_t / dt) - 2
 	return tick - _last_cut[ph]
 
 

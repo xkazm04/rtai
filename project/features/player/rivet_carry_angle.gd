@@ -78,6 +78,6 @@ static func place_beside(rig: CutRig, gun: Sprite2D) -> void:
 	var side: float = aim_side(rig, rot, head.global_position)
 	var shift: Vector2 = beside_head(at, rot, head.global_position, head_half + gun_half, side)
 	gun.global_position += shift
-	var follow: bool = rig.aiming and rig.reload_k < 0.0 and RigGrip.follow_shift
+	var follow: bool = rig.aiming and rig.reload_k < 0.0
 	var to_local: Transform2D = rig.torso.global_transform.affine_inverse()
 	rig.held_shift = to_local.basis_xform(shift) if follow else Vector2.ZERO

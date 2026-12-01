@@ -24,7 +24,9 @@ export const LAUNCH_ARGS = 'project/boot/launch_args.gd';
 export const REPLAY_LOG = 'project/core/replay/replay_log.gd';
 export const GAUNTLET = 'project/dev/gauntlet/gauntlet.gd';
 /** Entries whose KNOWN_FLAGS lose every flag that is a live row (CH-01 part a: 3; part b: the rest). */
-export const ENTRY_FILES = [GAUNTLET, 'project/dev/survival/survival.gd', 'project/boot/prologue/prologue_game.gd'];
+export const ENTRY_FILES = [GAUNTLET, 'project/dev/survival/survival.gd', 'project/boot/prologue/prologue_game.gd',
+  // CH-01b: entries whose check also accepts LaunchArgs.is_known() (dev/foes_n3x stays area 04's this week)
+  'project/dev/fight_n33/matrix/react_matrix.gd', 'project/dev/frames/quest1_clip.gd', 'project/dev/bench/city_bench.gd'];
 /** Flags whose value check stays in the entry's own `match` (entry meaning, not the game's). They stay
  *  in an entry's list even when they are rows: the dev runner forwards `--result` only to an entry
  *  that declares it, and `--seed`/`--bot` take the entry's values. */
