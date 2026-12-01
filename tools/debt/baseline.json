@@ -930,7 +930,7 @@
         "project/tests/unit/test_overkill_carry.gd": 208,
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_robot_death_fx.gd": 219,
-        "project/tests/unit/test_weapon_art.gd": 223
+        "project/tests/unit/test_weapon_art.gd": 221
       },
       "total": 100
     },
