@@ -278,7 +278,7 @@
       "lane": "n35-types",
       "note": "n35 types: =off untyped hits, no resist (before); =on DamageResist",
       "retire": "7 days after default ON",
-      "sim": false,
+      "sim": true,
       "status": "live"
     },
     "delta_smooth": {
@@ -460,7 +460,7 @@
       "lane": "n34-foes",
       "note": "n34 foes: =off the SWAT street flank (before), =cover FoeSigPairCover",
       "retire": "7 days after default ON",
-      "sim": false,
+      "sim": true,
       "status": "live",
       "values": [
         "cover",
@@ -516,7 +516,7 @@
       "lane": "n34-foes",
       "note": "n34 foes: =off gun reloads only when it may fire + 3 s ranged retreat (before)",
       "retire": "7 days after default ON",
-      "sim": false,
+      "sim": true,
       "status": "live",
       "values": [
         "cover",
@@ -555,7 +555,7 @@
       "lane": "n33-foes",
       "note": "n33 foes: none|all|kind+kind per-kind signature (FoeSig)",
       "retire": "keep: dev",
-      "sim": false,
+      "sim": true,
       "status": "live"
     },
     "foe_wall": {
@@ -568,7 +568,7 @@
       "lane": "n34-foes",
       "note": "n34 foes: =off the n33 riot line (before), =hold FoeSigWallHold",
       "retire": "7 days after default ON",
-      "sim": false,
+      "sim": true,
       "status": "live",
       "values": [
         "cover",
@@ -1088,13 +1088,11 @@
     "plasma_wide": {
       "added": "2026-12-01",
       "area": "03",
-      "before": "off",
-      "default": "on",
       "flag": "--plasma-wide",
-      "kind": "arm",
+      "kind": "experiment",
       "lane": "n32-melee",
-      "note": "n32 melee 02b: the plasma sword draws and hits its full swing arc",
-      "retire": "7 days after default ON",
+      "note": "n32 melee 02b: the plasma sword draws and hits its full swing arc (presence turns it on: MeleeHit.default_plasma_wide)",
+      "retire": "owner verdict",
       "sim": true,
       "status": "live"
     },
@@ -1443,7 +1441,7 @@
       "lane": "n35-deaths",
       "note": "n35 deaths: =off every robot powers down (death_robot), no type deaths",
       "retire": "7 days after default ON",
-      "sim": false,
+      "sim": true,
       "status": "live"
     },
     "robot_wrecks": {
