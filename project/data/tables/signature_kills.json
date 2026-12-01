@@ -582,7 +582,9 @@
         20,
         70
       ],
+      "split_open_m": 0.12,
       "split_topple_deg": 80,
+      "split_topple_linear": 0.33,
       "spray": 16,
       "spray_cone_deg": 26,
       "streak_m": 1,
@@ -783,7 +785,9 @@
         20,
         70
       ],
+      "split_open_m": 0.12,
       "split_topple_deg": 80,
+      "split_topple_linear": 0.33,
       "spray": 0,
       "spray_cone_deg": 0,
       "streak_m": 1,
