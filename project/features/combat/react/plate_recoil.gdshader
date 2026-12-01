@@ -23,13 +23,17 @@ void fragment() {
 	if (any(lessThan(source, vec2(0.0))) || any(greaterThan(source, vec2(1.0)))) {
 		plate.a = 0.0;
 	}
-	vec2 wound = source - vec2(0.5, mount - 0.35);
-	float length_mask = 1.0 - smoothstep(0.065, 0.085, abs(wound.x));
-	float cut = abs(wound.y + 0.48 * wound.x);
+	vec2 wound = source - vec2(0.5, mount - 0.45);
+	// The dark collar keeps the strike legible on cream armour and muzzle flash.
+	// Two crossed bevels taper from the point of contact across the upper plate.
+	vec2 bevel = mat2(vec2(0.90, 0.44), vec2(-0.44, 0.90)) * wound;
+	float slash = abs(bevel.x) / 0.145 + abs(bevel.y) / 0.031;
+	float chip = abs(bevel.x) / 0.035 + abs(bevel.y) / 0.084;
+	float notch = min(slash, chip);
 	vec3 cream = vec3(0.949, 0.910, 0.835);
 	float lit = smoothstep(0.06, 0.38, dot(plate.rgb, vec3(0.299, 0.587, 0.114)));
 	plate.rgb = mix(plate.rgb, cream, 0.38 * lit * stamp);
-	plate.rgb = mix(plate.rgb, vec3(0.106, 0.082, 0.090), stamp * length_mask * (1.0 - smoothstep(0.014, 0.024, cut)));
-	plate.rgb = mix(plate.rgb, cream, stamp * length_mask * (1.0 - smoothstep(0.005, 0.012, cut)));
+	plate.rgb = mix(plate.rgb, vec3(0.106, 0.082, 0.090), stamp * (1.0 - smoothstep(0.92, 1.24, notch)));
+	plate.rgb = mix(plate.rgb, cream, stamp * (1.0 - smoothstep(0.52, 0.75, notch)));
 	COLOR = plate * tint;
 }
