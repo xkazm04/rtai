@@ -61,9 +61,7 @@ func _ready() -> void:
 	picker.configure(run.profile, StringName(args.text("--pick", "random")), run.seed)
 	picker.bind(run, session)
 	waves = GauntletWaves.attach(session, run, picker, args.text("--waves", "0").to_int())
-	if args.has("--start-loadout"):  # wk 02 CL-04
-		@warning_ignore("return_value_discarded")
-		RunLoadout.apply(session.bonuses, run, RunLoadout.parse(args.text("--start-loadout")))
+	RunMeta.open_run(session.bonuses, run, waves.spend, args.text("--start-loadout"))  # wk 02
 	_result_path = args.text("--result")
 	if not _result_path.is_empty():
 		_rockets.attach(session, waves)

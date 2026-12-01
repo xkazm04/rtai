@@ -68,9 +68,7 @@ func _ready() -> void:
 		args.text("--waves", "0").to_int(),
 		SurvivalWaves.new(session, args.text("--breather", "on") == "on")
 	)
-	if args.has("--start-loadout"):  # wk 02 CL-04
-		@warning_ignore("return_value_discarded")
-		RunLoadout.apply(session.bonuses, run, RunLoadout.parse(args.text("--start-loadout")))
+	RunMeta.open_run(session.bonuses, run, waves.spend, args.text("--start-loadout"))  # wk 02
 	@warning_ignore("return_value_discarded")
 	session.stage.arena.struck.connect(_impact)
 	if DisplayServer.get_name() == "headless":

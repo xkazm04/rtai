@@ -8,6 +8,8 @@ extends RefCounted
 const MAX_BOT_SPENDS: int = 4
 
 var rerolls: int = 0
+## wk 02 CL-13: free re-rolls left this run (workshop re-roll tokens); spent before scrap.
+var tokens: int = 0
 var extra: bool = false
 var _paid_next: bool = false
 
@@ -30,7 +32,7 @@ func extra_price(purse: RunPurse) -> int:
 
 
 func can_reroll(purse: RunPurse) -> bool:
-	return purse != null and purse.left() >= reroll_price(purse)
+	return tokens > 0 or (purse != null and purse.left() >= reroll_price(purse))
 
 
 func can_buy_extra(purse: RunPurse, hand_size: int) -> bool:
@@ -38,6 +40,10 @@ func can_buy_extra(purse: RunPurse, hand_size: int) -> bool:
 
 
 func charge_reroll(purse: RunPurse) -> bool:
+	if tokens > 0:
+		tokens -= 1
+		rerolls += 1
+		return true
 	if not can_reroll(purse) or not purse.spend(reroll_price(purse), &"reroll"):
 		return false
 	rerolls += 1

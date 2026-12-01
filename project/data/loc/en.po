@@ -702,3 +702,54 @@ msgstr "Re-roll: {price} scrap"
 
 msgid "GAUNTLET__EXTRA_PICK"
 msgstr "Second card: {price} scrap"
+
+msgid "PROGRESS__SCRAP_LINE"
+msgstr "Scrap: {earned} earned, {spent} spent"
+
+msgid "PROGRESS__SALVAGE_LINE"
+msgstr "Salvage: +{banked} (now {total})"
+
+msgid "PROGRESS__BEST_LINE"
+msgstr "Best: {wave} waves cleared"
+
+msgid "PROGRESS__AFFORDABLE_LINE"
+msgstr "Workshop: {rows} affordable"
+
+msgid "PROGRESS__ROW__REROLL_TOKEN_1"
+msgstr "Re-roll token I"
+
+msgid "PROGRESS__ROW__REROLL_TOKEN_2"
+msgstr "Re-roll token II"
+
+msgid "PROGRESS__ROW__INTEL_WAVE"
+msgstr "Next-wave intel"
+
+msgid "PROGRESS__ROW__LOADOUT_SLOT"
+msgstr "Loadout slot"
+
+msgid "PROGRESS__ROW__HULL_1"
+msgstr "Hull I (+5 %)"
+
+msgid "PROGRESS__ROW__HULL_2"
+msgstr "Hull II (+5 %)"
+
+msgid "PROGRESS__ROW__HULL_3"
+msgstr "Hull III (+5 %)"
+
+msgid "PROGRESS__ROW__GHOST_START"
+msgstr "Starting ghost"
+
+msgid "WORKSHOP__SALVAGE"
+msgstr "Workshop: {salvage} salvage"
+
+msgid "WORKSHOP__BUY"
+msgstr "Buy: {cost}"
+
+msgid "WORKSHOP__OWNED"
+msgstr "Owned"
+
+msgid "WORKSHOP__CHOOSE_LOADOUT"
+msgstr "Start with:"
+
+msgid "WORKSHOP__CHOOSE_GHOST"
+msgstr "Starting ghost:"

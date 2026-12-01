@@ -6,6 +6,7 @@ extends RefCounted
 
 const FLAG: String = "--meta"
 const FIXTURE_FLAG: String = "--meta-fixture"
+const HULL_STEP: float = 0.05
 
 static var mode: StringName = &""  # tests: &"on" / &"off" overrides the flag
 static var fixture_path: String = ""  # tests: overrides --meta-fixture
@@ -44,6 +45,53 @@ static func finish(run: GauntletRun, mode_name: StringName) -> int:
 	var paid: int = book.bank(mode_name, run.to_result())
 	if not store.save(book.to_dict()):
 		return 0
+	RunSummary.last_banked = paid
 	store.flush()
 	Log.info("progress", "banked %d salvage (%s); total %d" % [paid, mode_name, book.salvage])
 	return paid
+
+
+## wk 02 CL-13: applies `book`'s owned rows at run start: the chosen loadout weapon and starting
+## ghost (RunLoadout), hull as one hp_max stat (1 + 0.05 x ranks), and re-roll tokens. Returns
+## the rows applied (for the log and tests).
+static func start(
+	book: ProgressLedger, bonuses: GauntletBonusApply, run: GauntletRun, spend: RestSpend
+) -> Array[String]:
+	var applied: Array[String] = []
+	if book == null:
+		return applied
+	var ladder: UnlockLadder = UnlockLadder.shipped()
+	var grant: Array[StringName] = []
+	var weapon: String = str(book.choices.get("loadout", ""))
+	if book.owned.has("loadout_slot") and book.known_weapons.has(weapon):
+		grant.append(StringName(weapon))
+		applied.append("loadout_slot")
+	var ghost: String = str(book.choices.get("ghost", ""))
+	if book.owned.has("ghost_start") and not ghost.is_empty():
+		grant.append(StringName("ghost_" + ghost))
+		applied.append("ghost_start")
+	if not grant.is_empty():
+		@warning_ignore("return_value_discarded")
+		RunLoadout.apply(bonuses, run, grant)
+	var hull: int = ladder.owned_count(book, "hull")
+	if hull > 0:
+		@warning_ignore("return_value_discarded")
+		bonuses.apply({"kind": "stat", "ref": "hp_max", "k": 1.0 + HULL_STEP * hull})
+		applied.append("hull x%d" % hull)
+	spend.tokens = ladder.owned_count(book, "reroll_token")
+	if spend.tokens > 0:
+		applied.append("reroll_token x%d" % spend.tokens)
+	return applied
+
+
+## wk 02: an entry's run opening, in order: the --start-loadout grant (CL-04), the run-end
+## lines on the results card (CL-12) and the workshop rows (CL-13).
+static func open_run(
+	bonuses: GauntletBonusApply, run: GauntletRun, spend: RestSpend, loadout: String
+) -> void:
+	if not loadout.is_empty():
+		@warning_ignore("return_value_discarded")
+		RunLoadout.apply(bonuses, run, RunLoadout.parse(loadout))
+	RunSummary.install()
+	@warning_ignore("return_value_discarded")
+	start(ledger(), bonuses, run, spend)
