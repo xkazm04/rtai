@@ -1,0 +1,14 @@
+{
+  "keep": "permanent",
+  "owner_area": "05",
+  "purpose": "Asset completeness at shipped defaults, one row per arsenal id and camera pitch.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/frames/quest1_clip_rec.gd",
+    "dev project/dev/ground_n31/lift_rec.gd",
+    "test project/tests/unit/test_arsenal_audit.gd",
+    "test project/tests/unit/test_arsenal_turn.gd",
+    "test project/tests/unit/test_live_feel.gd",
+    "tool tools/film/arsenal_turn.mjs"
+  ]
+}

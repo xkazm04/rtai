@@ -1,0 +1,96 @@
+class_name TestStateGuard
+extends RefCounted
+## 09 CH-04: the process-wide state a test script can leave behind for the next one (InputMap
+## actions, the pinned ViewMode, LaunchArgs, Engine time scale and tick rate, the tree's pause).
+## gut_pre_run takes a baseline after its own setup and diffs it after every script: each
+## difference is one `LEAK <what>` string. Phase 1 reports only; restore() puts the baseline back.
+
+var actions: Dictionary[StringName, int] = {}
+var view_id: StringName = &""
+var view_revision: int = 0
+var launch: PackedStringArray = []
+var time_scale: float = 1.0
+var ticks: int = 60
+var paused: bool = false
+var _events: Dictionary[StringName, Array] = {}
+
+
+static func snapshot(tree: SceneTree = null) -> TestStateGuard:
+	var g: TestStateGuard = TestStateGuard.new()
+	for action: StringName in InputMap.get_actions():
+		var events: Array[InputEvent] = InputMap.action_get_events(action)
+		g.actions[action] = events.size()
+		g._events[action] = events.duplicate()
+	g.view_id = ViewMode.shared().id
+	g.view_revision = ViewMode.revision
+	g.launch = launch_args()
+	g.time_scale = Engine.time_scale
+	g.ticks = Engine.physics_ticks_per_second
+	g.paused = tree.paused if tree != null else false
+	return g
+
+
+## The parsed command line as args (known flags first, then the unknown ones), sorted.
+static func launch_args() -> PackedStringArray:
+	var out: PackedStringArray = LaunchArgs.unknown()
+	for flag: String in LaunchArgs.known():
+		if LaunchArgs.has(flag):
+			var v: String = LaunchArgs.value(flag)
+			@warning_ignore("return_value_discarded")
+			out.append(flag if v.is_empty() else flag + "=" + v)
+	out.sort()
+	return out
+
+
+## What `now` differs in from this baseline, one `LEAK <what>` line per difference.
+func diff(now: TestStateGuard) -> PackedStringArray:
+	var out: Array[String] = []
+	for action: StringName in now.actions:
+		if not actions.has(action):
+			out.append("LEAK InputMap action %s added" % action)
+		elif actions[action] != now.actions[action]:
+			out.append(
+				(
+					"LEAK InputMap action %s events %d -> %d"
+					% [action, actions[action], now.actions[action]]
+				)
+			)
+	for action: StringName in actions:
+		if not now.actions.has(action):
+			out.append("LEAK InputMap action %s erased" % action)
+	if view_id != now.view_id:
+		out.append("LEAK ViewMode %s -> %s" % [view_id, now.view_id])
+	if view_revision != now.view_revision:
+		out.append("LEAK ViewMode.revision %d -> %d" % [view_revision, now.view_revision])
+	if launch != now.launch:
+		out.append("LEAK LaunchArgs %s -> %s" % [launch, now.launch])
+	if time_scale != now.time_scale:
+		out.append("LEAK Engine.time_scale %s -> %s" % [time_scale, now.time_scale])
+	if ticks != now.ticks:
+		out.append("LEAK Engine.physics_ticks_per_second %d -> %d" % [ticks, now.ticks])
+	if paused != now.paused:
+		out.append("LEAK SceneTree.paused %s -> %s" % [paused, now.paused])
+	return PackedStringArray(out)
+
+
+## Puts this baseline back (phase 2): the actions and their events, the view, args, Engine, pause.
+func restore(tree: SceneTree = null) -> void:
+	for action: StringName in InputMap.get_actions():
+		if not actions.has(action):
+			InputMap.erase_action(action)
+	for action: StringName in actions:
+		if InputMap.has_action(action):
+			InputMap.action_erase_events(action)
+		else:
+			InputMap.add_action(action)
+		for event: InputEvent in _events[action]:
+			InputMap.action_add_event(action, event)
+	if ViewMode.shared().id != view_id:
+		ViewMode.select(view_id)
+	ViewMode.revision = view_revision
+	if launch_args() != launch:
+		LaunchArgs.parse(launch)
+	Engine.time_scale = time_scale
+	Engine.physics_ticks_per_second = ticks
+	if tree != null:
+		tree.paused = paused

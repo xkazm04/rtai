@@ -1,0 +1,14 @@
+{
+  "keep": "permanent",
+  "owner_area": "06",
+  "purpose": "n36 test menu (dev only): pick a test mode. Survival (the open yard), Waves (the gauntlet",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/gauntlet/gauntlet.gd",
+    "dev project/dev/range/range.gd",
+    "dev project/dev/range/range_hud.gd",
+    "dev project/dev/survival/survival.gd",
+    "shipped project/project.godot",
+    "test project/tests/unit/test_test_mode_launch.gd"
+  ]
+}

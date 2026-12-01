@@ -1,0 +1,23 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "03",
+  "purpose": "Measure the real flash against the same crop with the victim hidden.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/armedrun_n35/armed_run_take.gd",
+    "dev project/dev/deaths_n35/robot_kill_census.gd",
+    "dev project/dev/deaths_n35/wrecks_take.gd",
+    "dev project/dev/gauntlet/gauntlet.gd",
+    "dev project/dev/gauntlet/gauntlet_pick_view.gd",
+    "dev project/dev/range/range_squad.gd",
+    "dev project/dev/recoil_n34/armed_census.gd",
+    "dev project/dev/recoil_n34/recoil_probe.gd",
+    "dev project/dev/routes_n36/war_take.gd",
+    "test project/tests/unit/test_gauntlet_pick_hold.gd",
+    "test project/tests/unit/test_matrix_crop.gd",
+    "tool tools/fight_n33/flash_probe.mjs",
+    "tool tools/fight_n33/flash_probe.test.mjs",
+    "tool tools/fight_n33/gauntlet_take.mjs",
+    "tool tools/fight_n33/react_matrix.mjs"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "08",
+  "purpose": "perf lane (d9): the live frame-budget overlay (`--perf-hud`), bottom right, over every view.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/bench/city_bench.gd",
+    "dev project/dev/bench/fight_frames.gd"
+  ]
+}

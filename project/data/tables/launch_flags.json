@@ -1,0 +1,1480 @@
+{
+  "flags": {
+    "armed_run": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--armed-run",
+      "kind": "unclassified",
+      "lane": "n35-armedrun",
+      "note": "n35 armedrun: =off a shot while moving latches the standing fire cell (before)",
+      "sim": false,
+      "status": "live"
+    },
+    "autostart": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--autostart",
+      "kind": "unclassified",
+      "lane": "n8-hud",
+      "note": "n8-hud: --autostart presses quest 1's Start (debug builds; films the opening without a click)",
+      "sim": false,
+      "status": "live"
+    },
+    "baton_arc": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--baton-arc",
+      "kind": "unclassified",
+      "lane": "n34-reach",
+      "note": "n34 reach: the baton arc to the swipe crescent; on by default, =off",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "",
+        "off",
+        "on"
+      ]
+    },
+    "bikes": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--bikes",
+      "kind": "unclassified",
+      "lane": "d9",
+      "note": "d9: the sim bike's share of traffic (overrides vehicle_handling traffic.bike_share)",
+      "sim": true,
+      "status": "live"
+    },
+    "blast_ring": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--blast-ring",
+      "kind": "unclassified",
+      "lane": "n34-react",
+      "note": "n34 react: =off keeps the rocket spike ring and shards at full size",
+      "sim": false,
+      "status": "live"
+    },
+    "block_weight": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--block-weight",
+      "kind": "unclassified",
+      "lane": "n34-react",
+      "note": "n34 react: =off draws every riot shield block at the fixed 0.3 m slide",
+      "sim": false,
+      "status": "live"
+    },
+    "blood": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--blood",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "boss_cam_ease": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--boss-cam-ease",
+      "kind": "unclassified",
+      "lane": "n9-handheld",
+      "note": "n9-handheld it8: --boss-cam-ease=off = BossCam's framing exactly (no CamFollow; the before)",
+      "sim": false,
+      "status": "live"
+    },
+    "bot": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--bot",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "bot_salt": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--bot-salt",
+      "kind": "unclassified",
+      "lane": "n23-loop",
+      "note": "n23-loop: resample the gauntlet test player's luck",
+      "sim": false,
+      "status": "live"
+    },
+    "bot_switch": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--bot-switch",
+      "kind": "unclassified",
+      "lane": "n35-types",
+      "note": "n35 types T5: =on the gauntlet bot switches to its target counter weapon",
+      "sim": false,
+      "status": "live"
+    },
+    "breather": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--breather",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "car_doors": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--car-doors",
+      "kind": "unclassified",
+      "lane": "n19-move",
+      "note": "lane move n19: take the timed walk to and from a car door",
+      "sim": true,
+      "status": "live"
+    },
+    "cast_mulroney_trace": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--cast-mulroney-trace",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "cast_patrol_feet": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--cast-patrol-feet",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "cast_warden_trace": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--cast-warden-trace",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "chain_bite": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--chain-bite",
+      "kind": "unclassified",
+      "lane": "n34-react",
+      "note": "n34 react: =off keeps the chainsaw bite at the chest and the grind restart",
+      "sim": false,
+      "status": "live"
+    },
+    "claw_graze": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--claw-graze",
+      "kind": "unclassified",
+      "lane": "n33-fight",
+      "note": "n33 fight 04g-b/e: the claw graze; on by default, =off",
+      "sim": true,
+      "status": "live"
+    },
+    "clip": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--clip",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "controls": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--controls",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "legacy",
+        "wheel"
+      ]
+    },
+    "cop_step": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--cop-step",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "cover": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--cover",
+      "kind": "unclassified",
+      "lane": "n19-move",
+      "note": "lane move n19: force station cover on",
+      "sim": true,
+      "status": "live"
+    },
+    "crowd_readback": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--crowd-readback",
+      "kind": "unclassified",
+      "lane": "n9-perf",
+      "note": "n9-perf F-19: async = texture_get_data_async (CrowdReadback; sync default)",
+      "sim": false,
+      "status": "live"
+    },
+    "damage_types": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--damage-types",
+      "kind": "unclassified",
+      "lane": "n35-types",
+      "note": "n35 types: =off untyped hits, no resist (before); =on DamageResist",
+      "sim": false,
+      "status": "live"
+    },
+    "delta_smooth": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--delta-smooth",
+      "kind": "unclassified",
+      "lane": "n9-perf",
+      "note": "n9-perf: on = FrameDeltaSmoother under mailbox (World._smoothed, L16 arm)",
+      "sim": false,
+      "status": "live"
+    },
+    "dent_tether": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--dent-tether",
+      "kind": "unclassified",
+      "lane": "n20-dent",
+      "note": "n20-dent: choose the roof tether",
+      "sim": false,
+      "status": "live"
+    },
+    "device": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--device",
+      "kind": "unclassified",
+      "lane": "d9-handheld",
+      "note": "d9-handheld: --device=<devices.json id> the handheld profile (window, frame cap, stretch)",
+      "sim": false,
+      "status": "live"
+    },
+    "devtools": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--devtools",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "edge_marks": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--edge-marks",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "electro_cells": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--electro-cells",
+      "kind": "unclassified",
+      "lane": "n28-combat",
+      "note": "n28 combat: the electro gun draws its arc/spark PNG cells (before)",
+      "sim": false,
+      "status": "live"
+    },
+    "end_cue": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--end-cue",
+      "kind": "unclassified",
+      "lane": "n7-ranged",
+      "note": "n7-ranged: --end-cue=off drops the weapons rows' end_cue (the rocket and nuke blast sound)",
+      "sim": false,
+      "status": "live"
+    },
+    "enemy": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--enemy",
+      "kind": "unclassified",
+      "lane": "n22-foes",
+      "note": "n22 foes: archetype for the single-enemy duel",
+      "sim": false,
+      "status": "live"
+    },
+    "enemy_brain": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--enemy-brain",
+      "kind": "unclassified",
+      "sim": true,
+      "status": "live"
+    },
+    "feel": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--feel",
+      "kind": "unclassified",
+      "lane": "n7-ranged",
+      "note": "n7-ranged: --feel=off turns the shared hit feel's camera effects off (before clips)",
+      "sim": false,
+      "status": "live"
+    },
+    "flash_at": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--flash-at",
+      "kind": "unclassified",
+      "lane": "n7-ranged",
+      "note": "n7-ranged: --flash-at=side prints the muzzle flash beside the aim line (the before of HeldMuzzle)",
+      "sim": false,
+      "status": "live"
+    },
+    "foe_cover": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--foe-cover",
+      "kind": "unclassified",
+      "lane": "n32-foes",
+      "note": "n32 foes: =sticky a token-less cop keeps its cover spot; =legacy re-picks",
+      "sim": true,
+      "status": "live"
+    },
+    "foe_fire": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--foe-fire",
+      "kind": "unclassified",
+      "lane": "n31-foes",
+      "note": "n31 foes: B is the default (owner, n31); =calm the old A, =hot B",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "calm",
+        "hot"
+      ]
+    },
+    "foe_flank": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--foe-flank",
+      "kind": "unclassified",
+      "lane": "n34-foes",
+      "note": "n34 foes: =off the SWAT street flank (before), =cover FoeSigPairCover",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "cover",
+        "hold",
+        "off",
+        "on"
+      ]
+    },
+    "foe_gun_damage": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--foe-gun-damage",
+      "kind": "unclassified",
+      "lane": "n32-foes",
+      "note": "n32 foes: <pistol>:<rifle> own-gun damage over the fire preset",
+      "sim": true,
+      "status": "live"
+    },
+    "foe_mix": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--foe-mix",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "foe_moves": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--foe-moves",
+      "kind": "unclassified",
+      "lane": "n31-foes",
+      "note": "n31 foes: =legacy, ranged foes keep one gait (before); split = fight/travel",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "legacy",
+        "split"
+      ]
+    },
+    "foe_press": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--foe-press",
+      "kind": "unclassified",
+      "lane": "n34-foes",
+      "note": "n34 foes: =off gun reloads only when it may fire + 3 s ranged retreat (before)",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "cover",
+        "hold",
+        "off",
+        "on"
+      ]
+    },
+    "foe_ranged_panic": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--foe-ranged-panic",
+      "kind": "unclassified",
+      "lane": "n33-idle",
+      "note": "n33 idle probe: fraction of the squad morale retreat duration",
+      "sim": false,
+      "status": "live"
+    },
+    "foe_shooters": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--foe-shooters",
+      "kind": "unclassified",
+      "lane": "n32-foes",
+      "note": "n32 foes: <share>[:<min>] squad shooter cap over the fire preset",
+      "sim": true,
+      "status": "live"
+    },
+    "foe_sig": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--foe-sig",
+      "kind": "unclassified",
+      "lane": "n33-foes",
+      "note": "n33 foes: none|all|kind+kind per-kind signature (FoeSig)",
+      "sim": false,
+      "status": "live"
+    },
+    "foe_wall": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--foe-wall",
+      "kind": "unclassified",
+      "lane": "n34-foes",
+      "note": "n34 foes: =off the n33 riot line (before), =hold FoeSigWallHold",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "cover",
+        "hold",
+        "off",
+        "on"
+      ]
+    },
+    "frame_cap": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--frame-cap",
+      "kind": "unclassified",
+      "lane": "d9-perf",
+      "note": "d9-perf L10/L12/L14: off = no caps (FrameCap, MinimizedCap); spin = no L14",
+      "sim": false,
+      "status": "live"
+    },
+    "ghost_look": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--ghost-look",
+      "kind": "unclassified",
+      "lane": "n20-flight",
+      "note": "n20-flight: override the per-form visual look",
+      "sim": false,
+      "status": "live"
+    },
+    "ghost_voice": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--ghost-voice",
+      "kind": "unclassified",
+      "lane": "n10-rivet",
+      "note": "n10-rivet: facing = a speaking ghost at his facing's own left (his head)",
+      "sim": false,
+      "status": "live"
+    },
+    "ghosts_free": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--ghosts-free",
+      "kind": "unclassified",
+      "lane": "d7-calls",
+      "note": "d7-calls: the old defaults of the owner's 2026-11-05 picks on the main-scene paths (quest 1)",
+      "sim": false,
+      "status": "live"
+    },
+    "gore": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--gore",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "full",
+        "reduced"
+      ]
+    },
+    "gun_cadence": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--gun-cadence",
+      "kind": "unclassified",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "new",
+        "old"
+      ]
+    },
+    "gun_grey": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--gun-grey",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "gun_off_claw": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--gun-off-claw",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "gun_recoil_draw": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--gun-recoil-draw",
+      "kind": "unclassified",
+      "note": "=off disables Rivet's drawn arm and gun recoil",
+      "sim": false,
+      "status": "live"
+    },
+    "held_pitch": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--held-pitch",
+      "kind": "unclassified",
+      "lane": "d8-weapons",
+      "note": "d8-weapons: --held-pitch=off: the top-down held weapon under a tilt; =squash: 55's squash",
+      "sim": false,
+      "status": "live"
+    },
+    "hit_answer": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--hit-answer",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "hit_class": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--hit-class",
+      "kind": "unclassified",
+      "lane": "n17-npc",
+      "note": "n17 npc-react: =off, no hit-class cell on a living wound (the before)",
+      "sim": false,
+      "status": "live"
+    },
+    "hit_cues": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--hit-cues",
+      "kind": "unclassified",
+      "lane": "n7-melee",
+      "note": "n7-melee: --hit-cues=off gives melee and ghost hits no sound of their own (the before)",
+      "sim": false,
+      "status": "live"
+    },
+    "hit_shove": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--hit-shove",
+      "kind": "unclassified",
+      "note": "off restores the original living gun-hit reaction",
+      "sim": true,
+      "status": "live"
+    },
+    "hud_fx": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--hud-fx",
+      "kind": "unclassified",
+      "lane": "n36-hudfx",
+      "note": "n36 hudfx: =off no enemy bars, damage numbers or hit reaction (before)",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "hud_weapon": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--hud-weapon",
+      "kind": "unclassified",
+      "lane": "n17-rivet",
+      "note": "n17 rivet-strike: off = the weapon on the top-right ammo ticket, no slot",
+      "sim": false,
+      "status": "live"
+    },
+    "human_flinch": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--human-flinch",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "",
+        "off",
+        "on"
+      ]
+    },
+    "human_ranged": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--human-ranged",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "",
+        "off",
+        "on"
+      ]
+    },
+    "ink_sparks": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--ink-sparks",
+      "kind": "unclassified",
+      "lane": "n27-melee",
+      "note": "n27 melee: electro stun sparks keep the ink rim (ShockJolt.ink_rim)",
+      "sim": false,
+      "status": "live"
+    },
+    "kerf_cruise_wings": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--kerf-cruise-wings",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "kerf_glide": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--kerf-glide",
+      "kind": "unclassified",
+      "lane": "n7-melee",
+      "note": "n7-melee: --kerf-glide=off snaps the camera with each Kerf blink (the before)",
+      "sim": false,
+      "status": "live"
+    },
+    "kerf_ring": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--kerf-ring",
+      "kind": "unclassified",
+      "lane": "n34-chores",
+      "note": "n34 chores C1: Kerf's lock frame widens round Rivet at claw range; =off",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "",
+        "off",
+        "on"
+      ]
+    },
+    "kill_beat": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--kill-beat",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "kill_card_fall": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--kill-card-fall",
+      "kind": "unclassified",
+      "lane": "n30-combat",
+      "note": "n30 combat: =grid, a killed card foe falls on the generic grid (before)",
+      "sim": false,
+      "status": "live"
+    },
+    "kill_feed": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--kill-feed",
+      "kind": "unclassified",
+      "lane": "n31-melee",
+      "note": "n31 melee 03: the gauntlet street feeds signature kills (GauntletSession)",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "",
+        "off",
+        "on"
+      ]
+    },
+    "light_floor": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--light-floor",
+      "kind": "unclassified",
+      "lane": "n36-soften",
+      "note": "n36 soften: =off light rounds take plate x resist on robots (n35 before)",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "look": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--look",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "machine_jolt": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--machine-jolt",
+      "kind": "unclassified",
+      "lane": "n33-fight",
+      "note": "n33 fight: robot card jolt on by default, =off uses the hit cell",
+      "sim": false,
+      "status": "live"
+    },
+    "melee_dir": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--melee-dir",
+      "kind": "unclassified",
+      "lane": "n7-melee",
+      "note": "n7-melee: --melee-dir=off leaves a melee kill the last round's line (the before)",
+      "sim": false,
+      "status": "live"
+    },
+    "melee_sweep": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--melee-sweep",
+      "kind": "unclassified",
+      "lane": "n31-melee",
+      "note": "n31 melee 02: hit on every drawn cutting tick, blade sector; default on, =off is the before",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "",
+        "off",
+        "on"
+      ]
+    },
+    "menu_idle": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--menu-idle",
+      "kind": "unclassified",
+      "lane": "d9-perf",
+      "note": "d9-perf L13: off = the title card redraws every frame (MenuIdle)",
+      "sim": false,
+      "status": "live"
+    },
+    "no_cover": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--no-cover",
+      "kind": "unclassified",
+      "lane": "n19-move",
+      "note": "lane move n19: force station cover off",
+      "sim": true,
+      "status": "live"
+    },
+    "no_vault": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--no-vault",
+      "kind": "unclassified",
+      "lane": "n19-move",
+      "note": "lane move n19: force vaults off",
+      "sim": true,
+      "status": "live"
+    },
+    "ohm_bolt_delay": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--ohm-bolt-delay",
+      "kind": "unclassified",
+      "sim": true,
+      "status": "live"
+    },
+    "own_pieces": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--own-pieces",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "perf_hud": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--perf-hud",
+      "kind": "unclassified",
+      "lane": "d9-perf",
+      "note": "d9-perf: draws the frame-budget overlay (dev/perf/perf_hud.gd), read only",
+      "sim": false,
+      "status": "live"
+    },
+    "pick_filter": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--pick-filter",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "pickup_crate": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--pickup-crate",
+      "kind": "unclassified",
+      "lane": "n8-hud",
+      "note": "n8-hud: --pickup-crate=on|off lays a floor gun's showcase drawing in an open crate (else hover)",
+      "sim": false,
+      "status": "live"
+    },
+    "pickup_hover": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--pickup-hover",
+      "kind": "unclassified",
+      "lane": "n8-hud",
+      "note": "n8-hud: --pickup-hover=off lays a floor gun's showcase drawing on its disc (no hover)",
+      "sim": false,
+      "status": "live"
+    },
+    "plasma_wide": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--plasma-wide",
+      "kind": "unclassified",
+      "lane": "n32-melee",
+      "note": "n32 melee 02b: the plasma sword draws and hits its full swing arc",
+      "sim": true,
+      "status": "live"
+    },
+    "prologue_splits": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--prologue-splits",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "prologue_stills": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--prologue-stills",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "pullback": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--pullback",
+      "kind": "unclassified",
+      "lane": "n7-melee",
+      "note": "n7-melee: --pullback=off cocks every timed strike back at the night's depth (the before)",
+      "sim": false,
+      "status": "live"
+    },
+    "quest1_places": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--quest1-places",
+      "kind": "unclassified",
+      "lane": "n18-districts",
+      "note": "n18 districts: Dock 9's beat on the dock_9 place (StageDockPlace)",
+      "sim": false,
+      "status": "live"
+    },
+    "quest_blade": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--quest-blade",
+      "kind": "unclassified",
+      "lane": "n7-melee",
+      "note": "n7-melee: --quest-blade=off gives quest 1 no carried blade (the before); =<id> another one",
+      "sim": true,
+      "status": "live"
+    },
+    "quest_guns": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--quest-guns",
+      "kind": "unclassified",
+      "lane": "n7-ranged",
+      "note": "n7-ranged: --quest-guns=off keeps quest 1's evening gun path (the before of the table guns)",
+      "sim": true,
+      "status": "live"
+    },
+    "ranged_tell": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--ranged-tell",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "react_snap": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--react-snap",
+      "kind": "unclassified",
+      "lane": "n7-ranged",
+      "note": "n7-ranged: =off drops a reaction family's hit snap (electro bolt's before)",
+      "sim": false,
+      "status": "live"
+    },
+    "record": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--record",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "reduced_motion": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--reduced-motion",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "replay": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--replay",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "result": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--result",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "rifle_shove": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--rifle-shove",
+      "kind": "unclassified",
+      "lane": "n34-react",
+      "note": "n34 react: =off keeps the assault rifle round without a shove",
+      "sim": false,
+      "status": "live"
+    },
+    "rig_order": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--rig-order",
+      "kind": "unclassified",
+      "lane": "n17-npc",
+      "note": "n17 npc-react: =before, the cast rigs read the frame's sim before it ticks",
+      "sim": false,
+      "status": "live"
+    },
+    "rigs": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--rigs",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "riot_tell": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--riot-tell",
+      "kind": "unclassified",
+      "lane": "n35-coverage",
+      "note": "n35 coverage V1: =off hands the riot cop's swing to the cut parts (before)",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "rivet_flame": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--rivet-flame",
+      "kind": "unclassified",
+      "lane": "n9-rivet",
+      "note": "n9-rivet: --rivet-flame=cone brings back d9's flamer (the drawn flame on 3 octants only); --rivet-flame=side fires the side cell on the diagonals too (no drawn diagonal flame); --rivet-flame=all draws the fire cell at any aim (it9: the side flame under an up jet)",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_form": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--rivet-form",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_height": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--rivet-height",
+      "kind": "unclassified",
+      "lane": "d9-rivet",
+      "note": "d9-rivet: --rivet-height=<m> sets Rivet's drawn standing height under a card view (Call 1)",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_knock": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--rivet-knock",
+      "kind": "unclassified",
+      "lane": "n9-rivet",
+      "note": "n9-rivet: --rivet-knock=off keeps the death sprawl while a car's knock lies him down",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_reload": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--rivet-reload",
+      "kind": "unclassified",
+      "lane": "n9-rivet",
+      "note": "n9-rivet: --rivet-reload=off keeps the at-rest cell through a reload (no drawn reload)",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_stride": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--rivet-stride",
+      "kind": "unclassified",
+      "lane": "n10-world",
+      "note": "n10-world: --rivet-stride=off draws the walk on the aim's row, the legs always forward",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_tan": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--rivet-tan",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_visor": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--rivet-visor",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_walk": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--rivet-walk",
+      "kind": "unclassified",
+      "lane": "d9-rivet",
+      "note": "d9-rivet: --rivet-walk=bob keeps the facing card with the built bob (Call 2's before); n9-rivet: --rivet-walk=4 plays d9's 4-frame grid by the gait phase (the 8-frame walk's before); --rivet-walk=walk8 keeps the walk at every speed (the drawn run's before)",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_walk_armed": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--rivet-walk-armed",
+      "kind": "unclassified",
+      "lane": "n9-rivet",
+      "note": "n9-rivet: --rivet-walk-armed=off keeps the equipped facing card while a weapon is out",
+      "sim": false,
+      "status": "live"
+    },
+    "robot_death_as": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--robot-death-as",
+      "kind": "unclassified",
+      "lane": "n35-deaths",
+      "note": "n35 deaths (dev probe): <type> forces every robot death to that type",
+      "sim": false,
+      "status": "live"
+    },
+    "robot_deaths": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--robot-deaths",
+      "kind": "unclassified",
+      "lane": "n35-deaths",
+      "note": "n35 deaths: =off every robot powers down (death_robot), no type deaths",
+      "sim": false,
+      "status": "live"
+    },
+    "robot_wrecks": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--robot-wrecks",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "save_cross": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--save-cross",
+      "kind": "unclassified",
+      "lane": "d9-handheld",
+      "note": "d9-handheld: --save-cross=write|read,<dir>[,ticks,after,idle] (dev/save_cross.gd, E14)",
+      "sim": false,
+      "status": "live"
+    },
+    "saw_part": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--saw-part",
+      "kind": "unclassified",
+      "lane": "n7-melee",
+      "note": "n7-melee: --saw-part=off parts the chainsaw's halves sideways, under Rivet (the before)",
+      "sim": false,
+      "status": "live"
+    },
+    "seed": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--seed",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "shard_pop": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--shard-pop",
+      "kind": "unclassified",
+      "lane": "n7-ranged",
+      "note": "n7-ranged: --shard-pop=<ticks> the homing shard victim's freeze before the pop (owner call)",
+      "sim": true,
+      "status": "live"
+    },
+    "shot_lift": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--shot-lift",
+      "kind": "unclassified",
+      "lane": "d8-weapons",
+      "note": "d8-weapons: --shot-lift=off draws rounds and hits on the ground under a tilt (the before)",
+      "sim": false,
+      "status": "live"
+    },
+    "shot_trail": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--shot-trail",
+      "kind": "unclassified",
+      "lane": "n7-ranged",
+      "note": "n7-ranged: --shot-trail=off draws no fading path behind a round that hit (the before)",
+      "sim": false,
+      "status": "live"
+    },
+    "showcase": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--showcase",
+      "kind": "unclassified",
+      "lane": "n8-hud",
+      "note": "n8-hud: --showcase=off keeps the shipped pickup parts under a tilt (the before)",
+      "sim": false,
+      "status": "live"
+    },
+    "sim_police": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--sim-police",
+      "kind": "unclassified",
+      "lane": "n18-police",
+      "note": "n18 police: quest 1's stage patrol cops replaced by the city's sim cops",
+      "sim": true,
+      "status": "live"
+    },
+    "skip_prologue": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--skip-prologue",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "spark_body": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--spark-body",
+      "kind": "unclassified",
+      "lane": "n35-types2",
+      "note": "n35 types2 Y1: =off the typed spark at the contact point (before)",
+      "sim": false,
+      "status": "live"
+    },
+    "squad_overlay": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--squad-overlay",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "strike_sync": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--strike-sync",
+      "kind": "unclassified",
+      "lane": "n7-melee",
+      "note": "n7-melee: --strike-sync=off starts Rivet's view strike from 0 when it is seen (the before)",
+      "sim": false,
+      "status": "live"
+    },
+    "strip_prefetch": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--strip-prefetch",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "tell_cues": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--tell-cues",
+      "kind": "unclassified",
+      "lane": "n7-melee",
+      "note": "n7-melee: --tell-cues=off gives the ghost attacks' wind-ups and whiffs no sound (the before)",
+      "sim": false,
+      "status": "live"
+    },
+    "throw_sync": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--throw-sync",
+      "kind": "unclassified",
+      "lane": "n7-ranged",
+      "note": "n7-ranged: --throw-sync=off starts the throw clip from 0 when the view sees it (the before)",
+      "sim": false,
+      "status": "live"
+    },
+    "throw_windup": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--throw-windup",
+      "kind": "unclassified",
+      "lane": "n7-ranged",
+      "note": "n7-ranged: --throw-windup=off holds a ready molotov out at the aim (the before of RigThrow)",
+      "sim": false,
+      "status": "live"
+    },
+    "torch_off_arm": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--torch-off-arm",
+      "kind": "unclassified",
+      "lane": "d7-held",
+      "note": "d7-held: the befores of the hold A/Bs (read straight from the OS args by RigOffClaw / RigGrip)",
+      "sim": false,
+      "status": "live"
+    },
+    "traffic_yields": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--traffic-yields",
+      "kind": "unclassified",
+      "lane": "d9",
+      "note": "d9: sim traffic brakes for Rivet on foot (CityVehicleWorld.yield_to_rivet)",
+      "sim": true,
+      "status": "live"
+    },
+    "type_hint": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--type-hint",
+      "kind": "unclassified",
+      "lane": "n35-types2",
+      "note": "n35 types2 Y3: =off no effectiveness pips on the weapon wheel / slot",
+      "sim": false,
+      "status": "live"
+    },
+    "vault": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--vault",
+      "kind": "unclassified",
+      "lane": "n19-move",
+      "note": "lane move n19: force low-obstacle vaults on",
+      "sim": true,
+      "status": "live"
+    },
+    "view": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--view",
+      "kind": "unclassified",
+      "note": "view lab: the camera projection (data/tables/view.json; default top = the shipped view)",
+      "sim": false,
+      "status": "live"
+    },
+    "war_fatality": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--war-fatality",
+      "kind": "unclassified",
+      "lane": "n36-routes",
+      "note": "n36 routes R2: =off a blade kill on the war machine plays its type death",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "war_overload": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--war-overload",
+      "kind": "unclassified",
+      "lane": "n36-routes2",
+      "note": "n36 routes2 W2: =off an electric kill on the war machine powers down",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "war_saw_pop": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--war-saw-pop",
+      "kind": "unclassified",
+      "lane": "n36-routes2",
+      "note": "n36 routes2 W1: =off the chainsaw war machine fatality has no core pop",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "wheel_start": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--wheel-start",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "whiff": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--whiff",
+      "kind": "unclassified",
+      "lane": "n7-melee",
+      "note": "n7-melee: --whiff makes the ghost reel's Tonnage slam once onto empty road (dev film)",
+      "sim": false,
+      "status": "live"
+    },
+    "wound_hold": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--wound-hold",
+      "kind": "unclassified",
+      "lane": "n7-ranged",
+      "note": "n7-ranged: --wound-hold=off starts a light kill's stop on the hit tick (the before)",
+      "sim": false,
+      "status": "live"
+    },
+    "yard_dressing": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--yard-dressing",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live"
+    },
+    "yard_floor": {
+      "added": "2026-12-01",
+      "area": "unclassified",
+      "flag": "--yard-floor",
+      "kind": "unclassified",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "dock",
+        "yard"
+      ]
+    }
+  },
+  "schema": "gtai.launch_flags/1"
+}

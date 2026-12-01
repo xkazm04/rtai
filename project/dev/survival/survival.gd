@@ -1,34 +1,17 @@
 extends Node
 ## Open-yard entry for live wheel controls and deterministic headless balance runs.
 
+## Its own flags (`--seed`, `--bot`, `--result` take this entry's values): every live row of
+## data/tables/launch_flags.json is accepted too (FP-1).
 const KNOWN_FLAGS: PackedStringArray = [
 	"--seed",
 	"--bot",
 	"--pick",
-	"--waves",
 	"--result",
-	"--controls",
+	"--waves",
 	"--pick-view",
-	"--bot-salt",
-	"--pick-filter",
 	"--wave-timeout",
 	"--pick-hold",
-	"--edge-marks",
-	"--yard-floor",
-	"--robot-wrecks",
-	"--breather",
-	"--gore",
-	"--kill-feed",
-	"--damage-types",  # n35 types2 Y4: =off the untyped before, for the paired waves batch
-	"--bot-switch",  # n35 types2 Y4: =on the bot holds its target's counter weapon (BotTypePick)
-	"--war-fatality",  # n36 routes R2: =off a blade kill on the war machine plays its type death
-	"--hit-answer",
-	"--light-floor",  # n36 soften: =off light rounds take plate x resist on robots (n35 before)
-	"--ranged-tell",
-	"--war-saw-pop",  # n36 routes2 W1: =off the chainsaw war machine fatality has no core pop
-	"--war-overload",  # n36 routes2 W2: =off an electric kill on the war machine powers down
-	"--hud-fx",  # n36 hudfx: =off no enemy bars, damage numbers or hit reaction (before)
-	"--own-pieces",
 ]
 const RUN_TICKS: int = 216000
 const StreetEntry = preload("res://dev/gauntlet/gauntlet.gd")

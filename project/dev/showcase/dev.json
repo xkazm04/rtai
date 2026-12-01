@@ -1,0 +1,21 @@
+{
+  "keep": "permanent",
+  "owner_area": "05",
+  "purpose": "D4 asset board launcher (windowed, d3d12): loads AssetBoardRun at run time (a -s main script",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/arena/arena_game.gd",
+    "dev project/dev/enemy_ai/enemy_rig_fight.gd",
+    "dev project/dev/human_react/react_board.gd",
+    "dev project/dev/rivet_motion/rivet_d5_post.gd",
+    "dev project/dev/rivet_motion/rivet_reel_run.gd",
+    "scenario project/tests/scenarios/scenario_showcase_director.gd",
+    "scenario project/tests/scenarios/scenario_showcase_reel.gd",
+    "scenario project/tests/scenarios/scenario_vehicle_doors.gd",
+    "shipped project/data/tables/cast_shadows.json",
+    "shipped project/features/arena/arena_stage.gd",
+    "shipped project/features/showcase/arena_armory.gd",
+    "test project/tests/support/vehicle_doors/vehicle_door_film.gd",
+    "test project/tests/unit/test_cast_shadows.gd"
+  ]
+}

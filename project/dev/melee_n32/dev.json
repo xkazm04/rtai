@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "03",
+  "purpose": "n32 melee 02a: hits per swing of the plasma sword on a group of four standing dummies at 1.6 m,",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/melee/round_clips.mjs"
+  ]
+}
