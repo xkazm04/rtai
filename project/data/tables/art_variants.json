@@ -1,5 +1,25 @@
 {
   "doc": "05 GA-10: sheet swaps with an in-game before. A row names variant PNGs (features/characters/art/variants/<id>/<p70|p55>/, the shipped file name) for shipped ones; --art-<id>=on|off picks it, else its default. ArtVariants takes the variants over the shipped paths at boot (CastFlags.apply), so every loader and resource_path comparison sees the variant under the shipped name. The guard keeps the shipped size (plus tall_pad rows on every grid row), grid and sole rows unless the row sets anchors. Lanes append rows; an empty table is the rollback. A flip that has held retires its row by renaming the variant over the shipped file.",
-  "rows": [],
+  "rows": [
+    {
+      "default": "off",
+      "doc": "05 GA-05 (owner call C1, concept A): Rivet's plasma blade as a white-hot core in an amber halo inside its ink outline, on all 12 plasma-sword sheets (tools/melee/art/plasma_core_halo.py, blade pixels only, alpha byte-exact). --art-plasma-blade=off is the shipped amber plank.",
+      "files": {
+        "res://features/characters/art/view/p55/rivet_eq_plasma_sword.png": "res://features/characters/art/variants/plasma_blade/p55/rivet_eq_plasma_sword.png",
+        "res://features/characters/art/view/p55/rivet_eq_plasma_sword_left.png": "res://features/characters/art/variants/plasma_blade/p55/rivet_eq_plasma_sword_left.png",
+        "res://features/characters/art/view/p55/rivet_eq_plasma_sword_left_strike.png": "res://features/characters/art/variants/plasma_blade/p55/rivet_eq_plasma_sword_left_strike.png",
+        "res://features/characters/art/view/p55/rivet_eq_plasma_sword_left_windup.png": "res://features/characters/art/variants/plasma_blade/p55/rivet_eq_plasma_sword_left_windup.png",
+        "res://features/characters/art/view/p55/rivet_eq_plasma_sword_windup.png": "res://features/characters/art/variants/plasma_blade/p55/rivet_eq_plasma_sword_windup.png",
+        "res://features/characters/art/view/p70/rivet_eq_plasma_sword.png": "res://features/characters/art/variants/plasma_blade/p70/rivet_eq_plasma_sword.png",
+        "res://features/characters/art/view/p70/rivet_eq_plasma_sword_left.png": "res://features/characters/art/variants/plasma_blade/p70/rivet_eq_plasma_sword_left.png",
+        "res://features/characters/art/view/p70/rivet_eq_plasma_sword_left_strike.png": "res://features/characters/art/variants/plasma_blade/p70/rivet_eq_plasma_sword_left_strike.png",
+        "res://features/characters/art/view/p70/rivet_eq_plasma_sword_left_windup.png": "res://features/characters/art/variants/plasma_blade/p70/rivet_eq_plasma_sword_left_windup.png",
+        "res://features/characters/art/view/p70/rivet_eq_plasma_sword_windup.png": "res://features/characters/art/variants/plasma_blade/p70/rivet_eq_plasma_sword_windup.png",
+        "res://features/characters/art/view/p70/rivet_run8_eq_plasma_sword.png": "res://features/characters/art/variants/plasma_blade/p70/rivet_run8_eq_plasma_sword.png",
+        "res://features/characters/art/view/p70/rivet_walk_eq_plasma_sword.png": "res://features/characters/art/variants/plasma_blade/p70/rivet_walk_eq_plasma_sword.png"
+      },
+      "id": "plasma_blade"
+    }
+  ],
   "schema": "gtai.art-variants/1"
 }

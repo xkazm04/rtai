@@ -110,3 +110,13 @@ func test_the_guard_reads_every_grid_row_and_defaults_to_one_cell() -> void:
 	var whole: Array[Dictionary] = _rows("variant_sole.png")
 	assert_true(whole[0].erase("grid"))
 	assert_eq(ArtVariants.apply(whole, {"probe_kit": true}).size(), 1, "no grid: one cell")
+
+
+func test_every_shipped_row_passes_its_guard_when_on() -> void:
+	var rows: Array[Dictionary] = ArtVariants.load_rows()
+	for row: Dictionary in rows:
+		var on: Dictionary[String, bool] = {row["id"]: true}
+		var one: Array[Dictionary] = [row]
+		var refused: PackedStringArray = ArtVariants.apply(one, on)
+		assert_eq(refused.size(), 0, ", ".join(refused))
+		ArtVariants.restore()
