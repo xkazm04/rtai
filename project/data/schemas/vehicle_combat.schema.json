@@ -1,0 +1,280 @@
+{
+  "$id": "gtai.vehicle_combat/1",
+  "additionalProperties": false,
+  "properties": {
+    "blast": {
+      "additionalProperties": false,
+      "properties": {
+        "blast_damage": {
+          "maximum": 50,
+          "minimum": 0,
+          "type": "number"
+        },
+        "blast_m": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
+        "chain_hp": {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "chain_m": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
+        "doc": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fire_dps": {
+          "maximum": 50,
+          "minimum": 0,
+          "type": "number"
+        },
+        "fire_r_m": {
+          "maximum": 10,
+          "minimum": 0,
+          "type": "number"
+        },
+        "fire_s": {
+          "maximum": 600,
+          "minimum": 0,
+          "type": "number"
+        },
+        "fuse_s": {
+          "maximum": 60,
+          "minimum": 0,
+          "type": "number"
+        },
+        "knock_m": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
+        "rivet_k": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "blast_damage",
+        "blast_m",
+        "chain_hp",
+        "chain_m",
+        "fire_dps",
+        "fire_r_m",
+        "fire_s",
+        "fuse_s",
+        "knock_m",
+        "rivet_k"
+      ],
+      "type": "object"
+    },
+    "cars": {
+      "additionalProperties": false,
+      "properties": {
+        "doc": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "hp_units": {
+          "additionalProperties": {
+            "maximum": 1000,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "light_floor": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "plate_ignore": {
+          "items": {
+            "enum": [
+              "blast",
+              "blunt",
+              "electric",
+              "fire",
+              "pierce",
+              "plasma",
+              "rend",
+              "slash"
+            ]
+          },
+          "type": "array"
+        },
+        "resist": {
+          "additionalProperties": false,
+          "properties": {
+            "blast": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            "blunt": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            "electric": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            "fire": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            "pierce": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            "plasma": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            "rend": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            "slash": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "hp_units",
+        "resist"
+      ],
+      "type": "object"
+    },
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "ram": {
+      "additionalProperties": false,
+      "properties": {
+        "doc": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "gap_ticks": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "knock_mps": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "mass_by_kind": {
+          "additionalProperties": {
+            "maximum": 100000,
+            "minimum": 1,
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "ram_k": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "ram_min_mps": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "gap_ticks",
+        "knock_mps",
+        "mass_by_kind",
+        "ram_k",
+        "ram_min_mps"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.vehicle_combat/1"
+    },
+    "seat": {
+      "additionalProperties": false,
+      "properties": {
+        "doc": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "seat_share": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "seat_share"
+      ],
+      "type": "object"
+    },
+    "wrecks": {
+      "additionalProperties": false,
+      "properties": {
+        "cap": {
+          "maximum": 64,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "doc": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fade_s": {
+          "maximum": 60,
+          "minimum": 0.05,
+          "type": "number"
+        },
+        "linger_s": {
+          "maximum": 3600,
+          "minimum": 0,
+          "type": "number"
+        },
+        "room": {
+          "maximum": 64,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "cap",
+        "fade_s",
+        "linger_s",
+        "room"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "blast",
+    "cars",
+    "ram",
+    "schema",
+    "seat",
+    "wrecks"
+  ],
+  "type": "object"
+}

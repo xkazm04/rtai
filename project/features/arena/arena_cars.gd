@@ -26,6 +26,8 @@ static func attach(world: World, stage: ArenaStage) -> ArenaCars:
 	cars.service = svc
 	world.add_system(svc)
 	stage.vehicles = svc
+	@warning_ignore("return_value_discarded")
+	ArenaCarCombat.attach(world, stage.arena, svc)
 	Log.info("arena", "powers pad: %d cars parked" % cars.park(stage.stations, stage.plan.base))
 	return cars
 
