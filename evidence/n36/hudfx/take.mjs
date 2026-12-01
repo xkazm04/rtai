@@ -26,7 +26,7 @@ const env = { ...process.env, GTAI_TAKE_WAVE: wave, GTAI_TAKE_PPM: ppm };
 const r = await runGodot(args, { headless: false, timeoutMs: 900000, name: 'hudfx-take', env });
 writeFileSync(join(scratch, stem + '.log'), r.out);
 const errors = (r.out.match(/SCRIPT ERROR:/g) ?? []).length;
-if (r.timedOut || errors > 0 || !existsSync(avi)) {
+if (r.timedOut || r.status !== 0 || errors > 0 || !existsSync(avi)) {
   throw Error(`take failed (status ${r.status}, script errors ${errors}); see ${scratch}`);
 }
 mkdirSync(dirname(resolve(out)), { recursive: true });

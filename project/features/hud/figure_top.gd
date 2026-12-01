@@ -1,15 +1,17 @@
 class_name FigureTop
 extends RefCounted
 ## n36 hudfx: where a fighter's figure is drawn on screen (viewport px): the top of its head and
-## its foot, read off the node that draws it, never the sim radius. A card stands on its origin
-## and its figure fills FIGURE_OF_CELL of the cell above (SparkBody's rule). Robots: their shown
+## its foot, read off the node that draws it, never the sim radius. A card stands on its origin;
+## its top is CELL_TOP of the cell above it (the cell's own top edge floated the 64 px/m thug's
+## bar 40 px over his head; SparkBody's 0.85 would cut into it). Robots: their shown
 ## card (ArenaRobotRigs); people: the rig's standing card (a cast card, or the head card under a
 ## tilted view, whose rect top is the head), else the pooled-out far card (FoeCastView) or the wave
 ## card; anything else (quest 1's sprite cast, a rig drawn without a card): FALLBACK_M above its
 ## sim point on the rigs' world (or the cast view's). Render only.
 
-const FIGURE_OF_CELL: float = SparkBody.FIGURE_OF_CELL
 const FALLBACK_M: float = 1.9
+## The drawn head top as a share of a card's cell above its foot row.
+const CELL_TOP: float = 0.93
 ## How long the search for the arena rigs and the far cards waits after a miss (frames).
 const RETRY_FRAMES: int = 30
 
@@ -30,23 +32,46 @@ func locate(h: Fighter) -> Vector4:
 	if _cast != null:
 		var robot: bool = _cast.robots != null and ArenaRobotRigs.takes(h)
 		var rig: CutRig = _cast.robots.rig_for(h.id) if robot else _cast.rigs.rig_for(h.id)
+		var card: Sprite2D = SparkBody.card_of(rig) if robot and rig != null else null
+		if card != null and card.is_visible_in_tree():  # a robot's card stands in for its rig
+			return _join(figure_top(card), _origin(card))
 		if rig != null and rig.is_visible_in_tree():
-			var card: Sprite2D = SparkBody.card_of(rig) if robot else rig.head_card
+			card = rig.head_card
 			if card != null and card.is_visible_in_tree():
-				var full: bool = robot or CastCardPose.of(rig) != null
-				var stand: CanvasItem = card if robot else rig
-				var foot: Vector2 = _origin(stand)
-				return _join(figure_top(card, FIGURE_OF_CELL if full else 1.0), foot)
+				return _join(figure_top(card), _origin(rig))
+			var top: Vector2 = parts_top(rig)  # drawn as cut parts (a near rig at 64 px/m)
+			if top.is_finite():
+				return _join(top, _origin(rig))
 		var far: Sprite2D = _far_card(h.id)
 		if far != null:
-			return _join(figure_top(far, FIGURE_OF_CELL), _origin(far))
+			return _join(figure_top(far), _origin(far))
 	return _fallback(h)
 
 
-## The top centre of `card`'s figure on screen: `share` of the cell from its origin to its top.
-static func figure_top(card: Sprite2D, share: float) -> Vector2:
+## The top centre of `card`'s drawn figure on screen: CELL_TOP of its cell above its origin.
+static func figure_top(card: Sprite2D) -> Vector2:
 	var r: Rect2 = card.get_rect()
-	return card.get_global_transform_with_canvas() * Vector2(r.get_center().x, r.position.y * share)
+	var up: float = r.position.y * CELL_TOP
+	return card.get_global_transform_with_canvas() * Vector2(r.get_center().x, up)
+
+
+## The highest drawn point of a rig drawn as cut parts: the top of its head or torso sprite
+## (whichever reaches higher on screen, all four corners through its turn); INF when neither shows.
+static func parts_top(rig: CutRig) -> Vector2:
+	var best: Vector2 = Vector2(INF, INF)
+	for spr: Sprite2D in [rig.head_spr, rig.torso_spr]:
+		if spr == null or not spr.is_visible_in_tree():
+			continue
+		var r: Rect2 = spr.get_rect()
+		var xf: Transform2D = spr.get_global_transform_with_canvas()
+		var c: Vector2 = xf * r.get_center()
+		var p: Vector2 = r.position
+		var e: Vector2 = r.end
+		for corner: Vector2 in [p, Vector2(e.x, p.y), e, Vector2(p.x, e.y)]:
+			var y: float = (xf * corner).y
+			if y < best.y:
+				best = Vector2(c.x, y)
+	return best
 
 
 func _far_card(id: int) -> Sprite2D:
