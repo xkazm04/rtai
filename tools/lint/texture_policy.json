@@ -1,0 +1,10 @@
+{
+  "schema": "gtai.texture-policy/1",
+  "note": "PF-10. bc7_dirs: docs/decisions.md 2026-11-08 world/combo-bikes-bc7 (the folders tools/handheld/bc7_arm.mjs rewrites). lossless_dirs and no_mips_dirs: STANDARDS.md AST format table (HUD, UI lossless with no mips; soft-alpha FX lossless). max_side and max_gpu_mb: AST-05. An exception names the decision line that allows it.",
+  "bc7_dirs": ["features/characters/art", "features/city/art", "features/vehicles/art"],
+  "lossless_dirs": ["features/hud/art", "features/menus/art", "features/pad_glyphs", "features/fx/art"],
+  "no_mips_dirs": ["features/hud/art", "features/menus/art", "features/pad_glyphs"],
+  "max_side": 4096,
+  "max_gpu_mb": 32,
+  "exceptions": []
+}

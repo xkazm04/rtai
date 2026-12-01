@@ -98,6 +98,7 @@ func _open_view(args: ArenaArgs) -> void:
 		ViewMode.select("tilt70")
 		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	add_child(session.world)
+	FightFrames.attach(self, args, session.world)  # PF-03: --frames, --spans, --perf-hud
 	session.world.set_process(false)
 	view = CollectCallView.new()
 	view.stage_view.free()

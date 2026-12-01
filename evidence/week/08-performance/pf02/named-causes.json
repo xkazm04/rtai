@@ -1,0 +1,157 @@
+{
+ "schema": "gtai.hitch-summary/1",
+ "files": 2,
+ "torn": 0,
+ "sessions": [
+  {
+   "id": "2026-12-01T211717-31624",
+   "header": {
+    "args_hash": 666503989,
+    "device": "desktop",
+    "driver": "d3d12",
+    "exe": false,
+    "godot": "4.7.2-stable (official)",
+    "kind": "session",
+    "main_scene": "res://dev/arena/arena.tscn",
+    "pid": 31624,
+    "screen": 0,
+    "session": "2026-12-01T211717-31624",
+    "utc": "2026-12-01T21:17:17",
+    "vsync": 3,
+    "window": "(1280, 720)"
+   },
+   "frames": 70,
+   "causes": {
+    "pipeline": 1,
+    "script": 58,
+    "pump": 1,
+    "unexplained": 1,
+    "game": 2,
+    "flush": 7
+   },
+   "named": 0.9857,
+   "means": {
+    "script_ms": 16.01,
+    "flush_ms": 12.13,
+    "draw_ms": 4.36,
+    "pump_ms": 2.6,
+    "physics_ms": 0.04,
+    "game_ms": 4.68,
+    "render_cpu_ms": 1.39,
+    "render_gpu_ms": 1.09,
+    "canary_gap_ms": 2.37
+   },
+   "worst": [
+    {
+     "frame": 1,
+     "tick": 1,
+     "wall_ms": 223.52,
+     "cause": "pipeline"
+    },
+    {
+     "frame": 601,
+     "tick": 589,
+     "wall_ms": 79.55,
+     "cause": "flush"
+    },
+    {
+     "frame": 895,
+     "tick": 877,
+     "wall_ms": 76.32,
+     "cause": "flush"
+    },
+    {
+     "frame": 337,
+     "tick": 331,
+     "wall_ms": 71.22,
+     "cause": "flush"
+    },
+    {
+     "frame": 9,
+     "tick": 9,
+     "wall_ms": 63.61,
+     "cause": "pump"
+    },
+    {
+     "frame": 323,
+     "tick": 323,
+     "wall_ms": 56.79,
+     "cause": "game"
+    },
+    {
+     "frame": 1056,
+     "tick": 1038,
+     "wall_ms": 52.03,
+     "cause": "script"
+    },
+    {
+     "frame": 276,
+     "tick": 276,
+     "wall_ms": 48.62,
+     "cause": "script"
+    },
+    {
+     "frame": 107,
+     "tick": 107,
+     "wall_ms": 47.25,
+     "cause": "script"
+    },
+    {
+     "frame": 333,
+     "tick": 327,
+     "wall_ms": 45.76,
+     "cause": "game"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-01T211631-18052",
+   "header": {
+    "args_hash": 478196294,
+    "device": "desktop",
+    "driver": "d3d12",
+    "exe": false,
+    "godot": "4.7.2-stable (official)",
+    "kind": "session",
+    "main_scene": "res://boot/quest1.tscn",
+    "pid": 18052,
+    "screen": 0,
+    "session": "2026-12-01T211631-18052",
+    "utc": "2026-12-01T21:16:31",
+    "vsync": 3,
+    "window": "(1280, 720)"
+   },
+   "frames": 2,
+   "causes": {
+    "pipeline": 1,
+    "pump": 1
+   },
+   "named": 1,
+   "means": {
+    "script_ms": 21.13,
+    "flush_ms": 4.5,
+    "draw_ms": 24.53,
+    "pump_ms": 36.73,
+    "physics_ms": 0,
+    "game_ms": 7,
+    "render_cpu_ms": 4.29,
+    "render_gpu_ms": 0,
+    "canary_gap_ms": 6.63
+   },
+   "worst": [
+    {
+     "frame": 1,
+     "tick": 1,
+     "wall_ms": 132.58,
+     "cause": "pipeline"
+    },
+    {
+     "frame": 9,
+     "tick": 9,
+     "wall_ms": 41.19,
+     "cause": "pump"
+    }
+   ]
+  }
+ ]
+}
