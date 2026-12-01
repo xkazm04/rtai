@@ -54,7 +54,7 @@ static func header() -> Dictionary:
 ## A hash of the launch flags this run was given (through LaunchArgs: no second cmdline reader).
 static func _args_hash() -> int:
 	var parts: PackedStringArray = []
-	for flag: String in LaunchArgs.KNOWN_FLAGS:
+	for flag: String in LaunchArgs.known():
 		if LaunchArgs.has(flag):
 			@warning_ignore("return_value_discarded")
 			parts.append("%s=%s" % [flag, LaunchArgs.value(flag)])

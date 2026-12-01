@@ -44,6 +44,7 @@ var _written: bool = false
 static func attach(parent: Node, args: ArenaArgs, on: World) -> void:
 	NodeSpans.attach(parent, args)  # --spans=<json>: per-node _process cost
 	PerfHud.attach(parent)  # d9-perf: --perf-hud, the live frame-budget overlay
+	FightWarm.attach(parent)  # PF-06b: --warm-kills=on, strips decoded before a kill
 	if not args.has("--frames"):
 		return
 	var probe: FightFrames = FightFrames.new()
@@ -54,8 +55,9 @@ static func attach(parent: Node, args: ArenaArgs, on: World) -> void:
 
 
 func _ready() -> void:
-	if world != null:
-		StreetStrips.tick_source = func() -> int: return world.context().clock.tick()
+	var w: World = world  # PF-06a: a strip miss carries its tick; -1 once this run's World is gone
+	StreetStrips.tick_source = func() -> int:
+		return w.context().clock.tick() if is_instance_valid(w) else -1
 	process_priority = 4096  # after every other node: the frame's work is in
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	_first.process_priority = -4096  # before every other node: the frame's script work starts
@@ -120,10 +122,6 @@ func _engine_ms_at_first() -> float:
 	for ms: float in _wall:
 		total += ms
 	return Time.get_ticks_msec() - total
-
-
-func _exit_tree() -> void:
-	StreetStrips.tick_source = Callable()
 
 
 func _notification(what: int) -> void:

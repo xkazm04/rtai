@@ -621,6 +621,18 @@
       "sim": true,
       "status": "live"
     },
+    "hitch_log": {
+      "added": "2026-12-02",
+      "area": "08",
+      "decision": "2026-12-02 DECISION perf/hitch-recorder-v2",
+      "flag": "--hitch-log",
+      "kind": "capture",
+      "lane": "wk-08-performance",
+      "note": "PF-02: --hitch-log=<abs path> writes this run hitch records (session header first) there instead of user://logs/hitches/<utc>-<pid>.jsonl",
+      "retire": "keep: a tool run names its own hitch log",
+      "sim": false,
+      "status": "live"
+    },
     "hud_fx": {
       "added": "2026-12-01",
       "area": "unclassified",
@@ -1420,6 +1432,24 @@
       "kind": "unclassified",
       "lane": "n36-routes2",
       "note": "n36 routes2 W1: =off the chainsaw war machine fatality has no core pop",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "warm_kills": {
+      "added": "2026-12-02",
+      "area": "08",
+      "before": "off",
+      "decision": "2026-12-02 DECISION perf/fight-warm",
+      "default": "off",
+      "flag": "--warm-kills",
+      "kind": "experiment",
+      "lane": "wk-08-performance",
+      "note": "PF-06b: on = FightWarm asks a worker for every strip a foe kind can show when it first stands in the fight (signature_kills, cast_cards, its living sheets) and Rivet strike/gait strips; off = first use decodes on the frame (the before)",
+      "retire": "keep: perf A/B arm (09 FP-3)",
       "sim": false,
       "status": "live",
       "values": [

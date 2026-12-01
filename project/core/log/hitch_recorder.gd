@@ -37,6 +37,8 @@ var _bytes: int = 0
 func start(viewport: RID, tick_source: Callable, host: Node = null) -> void:
 	_viewport = viewport
 	_tick_source = tick_source
+	if log_path == "" and LaunchArgs.has("--hitch-log"):  # PF-02: a tool run names its file
+		log_path = LaunchArgs.value("--hitch-log")
 	RenderingServer.viewport_set_measure_render_time(viewport, true)
 	_last_pipelines = _pipelines()
 	_canary.start()
