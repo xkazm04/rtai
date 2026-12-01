@@ -11,7 +11,7 @@ const STAGE_BED_TRIM_DB: float = -3.0
 const RIVET_RIFLE_CUE: StringName = &"shot_rivet_rifle"
 
 var service: AudioService
-var hooks: AudioHooks = AudioHooks.new()
+var hooks: AudioHooks = StageHooks.new()
 var voice: QuestVoice = QuestVoice.new()
 ## n7-melee: the melee and ghost hits' own sounds (null under `--hit-cues=off`).
 var hit_cues: HitCues = null
@@ -21,6 +21,17 @@ var tell_cues: TellCues = null
 var end_cues: bool = not OS.get_cmdline_user_args().has("--end-cue=off")
 var _stage: CollectCallStage
 var _shots: Dictionary[Shot, Vector2] = {}
+var _squad_tick: int = -1
+
+
+class StageHooks:
+	extends AudioHooks
+
+	func _on_telegraph(weapon: StringName) -> void:
+		# The positional wind-up replaces the generic, non-positional servo warning.
+		if weapon in [&"baton", &"war_cannon"] and TellCues.enabled():
+			return
+		super._on_telegraph(weapon)
 
 
 ## Builds it all under `parent`: `bus` is the EventBus of the play (or the Events autoload).
@@ -29,6 +40,7 @@ static func attach(
 ) -> StageAudio:
 	var a: StageAudio = StageAudio.new()
 	a._stage = stage
+	a._squad_tick = stage.arena.tick - 1
 	a.service = AudioService.new(AudioTables.shipped(), seed_value)
 	parent.add_child(a)
 	a.add_child(a.service)
@@ -56,6 +68,7 @@ func _process(_delta: float) -> void:
 	_end_boss_loop()
 	if tell_cues != null:
 		tell_cues.step(_stage)
+	_squad_attacks(_stage.arena)
 	var gun: GunHand = _stage.arena.gun
 	if gun != null and gun.trigger.charge == 1:  # a charge gun starts charging (lane gunplay)
 		@warning_ignore("return_value_discarded")
@@ -75,6 +88,41 @@ func _process(_delta: float) -> void:
 				@warning_ignore("return_value_discarded")
 				service.cue(s.spec.end_cue, _shots[s], _stage.tick)
 	_shots = live
+
+
+## Melee creates no Shot. Read the same release as the fighter animation, including a miss.
+## A cancelled swing never enters cooldown. The shield finishes its lunge on shot_tick.
+func _squad_attacks(arena: CombatArena) -> void:
+	var now: int = arena.tick
+	if arena.squad_ai == null or now == _squad_tick:
+		return
+	for h: Fighter in arena.hostiles:
+		var mind: SquadMind = arena.squad_ai.minds.get(h.id)
+		if mind == null or not h.alive():
+			continue
+		var e: EnemyAgent = mind.agent
+		if not e.melee() or e.cooldown <= 0 or h.swing_tick < 0:
+			continue
+		var release: int = h.swing_tick + e.arch.telegraph_ticks
+		if mind.shield != null:
+			release = e.shot_tick
+		if release > _squad_tick and release <= now:
+			var cue: StringName = melee_cue(e.arch.weapon.id, h.archetype)
+			if cue != &"":
+				@warning_ignore("return_value_discarded")
+				service.cue(cue, h.pos, now)
+	_squad_tick = now
+
+
+static func melee_cue(weapon: StringName, kind: StringName) -> StringName:
+	match weapon:
+		&"baton":
+			return &"foe_baton"
+		&"claw":
+			return &"foe_claw"
+		&"shove":
+			return &"foe_warden" if kind == &"appliance_warden" else &"foe_shield"
+	return &""
 
 
 ## The boss loop plays while Mertz stands: it ends when he goes down (not only with the contract).
@@ -99,4 +147,18 @@ static func shot_cue(s: Shot) -> StringName:
 		return &"shot_swat_rifle"
 	if not s.from_rivet and s.weapon == &"cannon":  # n32-melee: the gunner's heavy bolt
 		return &"shot_gunner_cannon"
+	if not s.from_rivet and s.weapon == &"rocket":
+		return &"foe_rocket"
+	if not s.from_rivet and s.weapon == &"turret_gun":
+		return &"foe_turret"
+	if not s.from_rivet and s.weapon == &"war_cannon":
+		return &"foe_war_cannon"
+	if not s.from_rivet and s.weapon == &"shotgun":
+		return &"shotgun"
+	if (
+		(not s.from_rivet and s.weapon == &"baton")
+		or (not s.from_rivet and s.weapon == &"claw")
+		or (not s.from_rivet and s.weapon == &"shove")
+	):
+		return melee_cue(s.weapon, &"")
 	return &"shot_assault_rifle"
