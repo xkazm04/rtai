@@ -1288,6 +1288,18 @@
       "sim": false,
       "status": "live"
     },
+    "start_loadout": {
+      "added": "2026-12-02",
+      "area": "02",
+      "decision": "2026-12-02 DECISION scout picker and start loadout (wk 02 CL-04)",
+      "flag": "--start-loadout",
+      "kind": "dev",
+      "lane": "wk02-pace",
+      "note": "wk 02 CL-04: comma list of gauntlet_bonuses weapon/ghost row ids or refs granted before wave 1 (RunLoadout); absent = no grant",
+      "retire": "keep: dev arm for paired batches (CL-05 arm C) and the CL-13 loadout slot",
+      "sim": true,
+      "status": "live"
+    },
     "strike_sync": {
       "added": "2026-12-01",
       "area": "unclassified",
