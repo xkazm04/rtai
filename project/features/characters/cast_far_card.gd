@@ -141,7 +141,9 @@ func _configure(pose: CastCardPose, path: String) -> void:
 		vframes = StreetWalkerFall.FALL_FRAMES if fall else 1
 	var cell: Vector2 = texture.get_size() / Vector2(hframes, vframes)
 	var seated: bool = _contact != null or CastCards.padded(path)
-	var foot_y: float = StreetCopWalk.FOOT_Y if seated else StreetWalkerCards.FOOT_Y
+	var foot_y: float = (
+		CastCardKinds.foot_y(path, StreetCopWalk.FOOT_Y) if seated else StreetWalkerCards.FOOT_Y
+	)
 	offset = -cell * Vector2(0.5, 0.5 if fall else foot_y)
 	var art: String = ViewMode.shared().art
 	var height: float = StreetWalkerCards.HEIGHT_BY_ART.get(art, StreetWalkerCards.HEIGHT_M)

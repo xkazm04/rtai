@@ -62,6 +62,14 @@ func test_height_of_a_card_follows_its_scale() -> void:
 	assert_almost_eq(SparkBody.height_of(card), 80.0 / SimConst.PX_PER_M * 0.85, 1e-5)
 
 
+func test_a_tall_gunner_cell_measures_the_figure_not_its_barrel_room() -> void:
+	var card: Sprite2D = autofree(Sprite2D.new())
+	card.texture = load("res://features/characters/art/view/p70/robot_gunner_hit.png")
+	card.offset = Vector2(-112, -288)  # 320-texel cell, boot at 0.9
+	card.scale = Vector2(0.5, 0.5)
+	assert_almost_eq(SparkBody.height_of(card), 112.0 / SimConst.PX_PER_M * 0.85, 1e-5)
+
+
 func test_card_of_finds_the_shown_card() -> void:
 	var rig: CutRig = autofree(CutRig.new())
 	assert_null(SparkBody.card_of(rig))
