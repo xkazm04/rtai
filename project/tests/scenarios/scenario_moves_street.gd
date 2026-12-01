@@ -86,7 +86,7 @@ func _station_control(tape: StreetMovesTape, expected: bool) -> String:
 
 func _off(tape: StreetMovesTape) -> String:
 	var saved: PackedStringArray = LaunchArgs.unknown()
-	for flag: String in LaunchArgs.KNOWN_FLAGS:
+	for flag: String in LaunchArgs.known():
 		if LaunchArgs.has(flag):
 			@warning_ignore("return_value_discarded")
 			saved.append("%s=%s" % [flag, LaunchArgs.value(flag)])
