@@ -21,7 +21,7 @@ func test_every_param_is_a_shader_uniform() -> void:
 
 
 func test_look_flag_is_known() -> void:
-	assert_true(LaunchArgs.KNOWN_FLAGS.has("--look"))
+	assert_true(LaunchArgs.known().has("--look"))
 	var look: NoirLook = NoirLook.new()
 	assert_false(look.keep_d4, "the noir pass reads the raw art by default")
 	look.free()

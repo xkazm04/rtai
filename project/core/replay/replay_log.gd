@@ -6,33 +6,6 @@ extends RefCounted
 
 const SCHEMA: String = "gtai.replay/1"
 const CHECKPOINT_EVERY: int = 60
-## Optional flags field of the v1 header. Only these keys may override the playback launch.
-const SIM_FLAGS: PackedStringArray = [
-	"--bikes",
-	"--car-doors",
-	"--claw-graze",
-	"--cover",
-	"--enemy-brain",
-	"--foe-cover",
-	"--foe-fire",
-	"--foe-gun-damage",
-	"--foe-moves",
-	"--foe-shooters",
-	"--gun-cadence",
-	"--hit-shove",
-	"--kill-feed",
-	"--melee-sweep",
-	"--no-cover",
-	"--no-vault",
-	"--ohm-bolt-delay",
-	"--plasma-wide",
-	"--quest-blade",
-	"--quest-guns",
-	"--shard-pop",
-	"--sim-police",
-	"--traffic-yields",
-	"--vault",
-]
 
 var master_seed: int = 0
 var build: String = ""
@@ -53,7 +26,7 @@ func _init(p_master_seed: int = 0, p_build: String = build_id()) -> void:
 ## Snapshot the launch at record time for worlds with no player-controls binding (e.g. city).
 static func launch_flags() -> Array[String]:
 	var flags: Array[String] = []
-	for flag: String in SIM_FLAGS:
+	for flag: String in FlagRegistry.shared().sim_flags():
 		var value: String = LaunchArgs.value(flag)
 		if flag == "--claw-graze":  # 04g-e: on unless =off; a tape names it when on
 			flags.append_array([] if value == "off" else [flag])

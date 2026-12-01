@@ -3,14 +3,16 @@
 // --quit-after <n> when the entry declares `const RUN_TICKS: int = <n>` and the caller gave none, and
 // --fixed-fps <n> alone when it declares `const FIXED_FPS: int = <n>` (a film scene that must grab every
 // tick: under contention real-time frames skip ticks, hero n11 line 255).
-// Flags are checked only against a list the entry's script ALREADY declares (`const KNOWN_FLAGS` or
-// `const KNOWN`: PackedStringArray), read statically at call time. An entry that declares none is
+// Flags are checked against a list the entry's script ALREADY declares (`const KNOWN_FLAGS` or
+// `const KNOWN`: PackedStringArray), read statically at call time, plus every live row of the flag
+// registry (project/data/tables/launch_flags.json: an entry declares only its own flags, FP-1). An entry that declares none is
 // checked against the project's flag literals instead (tools/dev/flag_index.mjs: a flag no GDScript
 // string can read is refused); `--any-flag` (runner option) skips that and says "flags unchecked".
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, extname, isAbsolute, join, relative, resolve as resolvePath, sep } from 'node:path';
 import { PROJECT, walk } from '../lib/repo.mjs';
 import { FLAG_INDEX_NOTE, checkAgainstProject } from './flag_index.mjs';
+import { idOf, isKnown, readRegistry } from '../flags/registry.mjs';
 
 export const NO_SPEC = 'flags unchecked: no declared spec';
 const SPEC = /^const\s+(KNOWN_FLAGS|KNOWN)\s*:\s*PackedStringArray\s*=\s*\[([\s\S]*?)\]/m;
@@ -136,6 +138,16 @@ function engineArgs(engine, runTicks, declaredFps = null) {
   return [...(fps ? ['--fixed-fps', fps] : []), ...(quit ? ['--quit-after', quit] : [])];
 }
 
+/** Registry rows with `values` the arg's value is not one of (the entry's own flags are its own
+ *  business): [{arg, flag, values}]. A bare flag has the value "". */
+export function badValues(args, own, reg) {
+  return args.map((arg) => ({ arg, flag: arg.split('=')[0], value: arg.includes('=') ? arg.slice(arg.indexOf('=') + 1) : '' }))
+    .filter((p) => !own.includes(p.flag) && Array.isArray(reg.rows[idOf(p.flag)]?.values))
+    .map((p) => ({ ...p, values: reg.rows[idOf(p.flag)].values }))
+    .filter((p) => p.values.length && !p.values.includes(p.value))
+    .map(({ arg, flag, values }) => ({ arg, flag, values }));
+}
+
 /** Resolves `entry` (a bare name searched in project/dev, a res:// path or a file path) with the
  *  args after it. {ok, kind, path, script, spec, specNote, runTicks, userArgs, problems, godotArgs}
  *  or {ok: false, error}. `problems` lists each user flag the declared spec does not have (no spec:
@@ -151,17 +163,19 @@ export function resolve(entry, args = [], { projectDir = PROJECT, literals = tru
   const fixedFps = readFixedFps(text);
   const { engine, user } = splitArgs(args);
   const flags = user.filter((a) => a.startsWith('--'));
+  const reg = declared ? readRegistry(projectDir) : null;
   const problems = !declared ? (literals ? checkAgainstProject(flags, { projectDir }) : [])
     : flags.map((arg) => ({ arg, flag: arg.split('=')[0] }))
-      .filter((p) => !declared.flags.includes(p.flag))
-      .map((p) => ({ ...p, suggestion: didYouMean(p.flag, declared.flags) }));
+      .filter((p) => !declared.flags.includes(p.flag) && !isKnown(reg, p.flag))
+      .map((p) => ({ ...p, suggestion: didYouMean(p.flag, [...declared.flags, ...reg.live]) }))
+      .concat(declared ? badValues(flags, declared.flags, reg) : []);
   const path = toRes(c.file, projectDir);
   const target = c.kind === 'scene' ? [path] : ['-s', path];
   const tail = user.length ? ['--', ...user] : [];
   const godotArgs = c.kind === 'scene' ? [...engineArgs(engine, runTicks, fixedFps), ...target, ...tail]
     : [...target, ...engineArgs(engine, runTicks, fixedFps), ...tail];
   const specNote = declared
-    ? `flags checked: ${flags.length} against ${declared.name} (${c.script ? toRes(c.script, projectDir) : path})`
+    ? `flags checked: ${flags.length} against ${declared.name} (${c.script ? toRes(c.script, projectDir) : path}) + ${reg.live.size} registry rows`
     : literals ? `${FLAG_INDEX_NOTE}: ${flags.length}` : NO_SPEC;
   return { ok: true, kind: c.kind, path, script: c.script ? toRes(c.script, projectDir) : null,
     spec: declared?.flags ?? null, specNote, runTicks, userArgs: user, problems, godotArgs,
