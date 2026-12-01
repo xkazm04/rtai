@@ -24,6 +24,9 @@ the sheet was exposed with every shadow hidden (rig cast shadows, card contact s
 figure = ink and nothing is cut: a neutral-grey or white edge touching the paper stays figure. The
 shadow heuristic (--cut=shadow, the default for a photo sheet) eats exactly those edges (n35 swatriot:
 the contractor's pale vest and grey cuffs), so judges never saw the contractor's true outline.
+The body cut also reads ink at BODY_THRESH (1 level), not 12 (n36 shapes C4): the shadow-free exposure's paper is
+a flat matte (every background pixel is the exact paper value), so white art within 12 levels of the paper (the
+contractor's hat dome) is figure, not a hole.
 """
 import json, random, sys, tempfile
 from pathlib import Path
@@ -43,15 +46,16 @@ def lineup_columns(enemies, gauntlet):
 
 COLUMNS = lineup_columns(*(json.loads((TABLES / f"{n}.json").read_text(encoding="utf-8")) for n in ("enemies", "gauntlet")))
 THRESH, GAP = 12, 12
+BODY_THRESH = 1  # the shadow-free twin's paper is exact: any level off it is art (n36 shapes C4)
 # Cards drawn with no cast shadow (cast_lineup: "shadow pixels 0"): their grey plates would read as shadow.
 SHADOWLESS = "robot_thug robot_gunner sentry_turret shield_robot war_machine".split()
 
 
-def figure_mask(rgb, paper, shadow=True):
+def figure_mask(rgb, paper, shadow=True, thresh=THRESH):
     """ink minus shadow. Shadow-coloured pixels count as shadow only when they connect to the
     paper through other shadow/paper pixels: a grey plate ringed by dark outline stays figure."""
     a = rgb.astype(int)
-    ink = np.abs(a - paper).max(2) >= THRESH
+    ink = np.abs(a - paper).max(2) >= thresh
     if not shadow:
         return ink
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
@@ -89,17 +93,17 @@ def components(mask):
     return out
 
 
-def column_boxes(rgb, paper, band):
+def column_boxes(rgb, paper, band, thresh=THRESH):
     y0, y1 = band
-    ink = (np.abs(rgb[y0:y1].astype(int) - paper).max(2) >= THRESH).any(0)
+    ink = (np.abs(rgb[y0:y1].astype(int) - paper).max(2) >= thresh).any(0)
     xs = np.nonzero(ink)[0]
     groups = np.split(xs, np.where(np.diff(xs) > GAP)[0] + 1) if len(xs) else []
     return [(int(g[0]), int(g[-1]) + 1) for g in groups]
 
 
-def crop_figure(rgb, paper, band, xr, shadow=True):
+def crop_figure(rgb, paper, band, xr, shadow=True, thresh=THRESH):
     sub = rgb[band[0]:band[1], xr[0]:xr[1]]
-    comps = [c for c in components(figure_mask(sub, paper, shadow)) if len(c) >= 6]  # drops shadow-edge specks
+    comps = [c for c in components(figure_mask(sub, paper, shadow, thresh)) if len(c) >= 6]  # drops shadow-edge specks
     if not comps:
         return None
     keep = np.zeros(sub.shape[:2], bool)
@@ -125,14 +129,15 @@ def make_pack(sheet, out, seed, facing, columns, skip, flat=SHADOWLESS, cut=None
     rgb = np.array(Image.open(sheet).convert("RGB"))
     paper = rgb[0, 0].astype(int)
     band = BANDS[facing]
-    boxes = column_boxes(rgb, paper, band)
+    thresh = BODY_THRESH if cut == "body" else THRESH
+    boxes = column_boxes(rgb, paper, band, thresh)
     if len(boxes) != len(columns):
         sys.exit("found %d figures in the %s band, expected %d (%s): pass --columns" % (len(boxes), facing, len(columns), ",".join(columns)))
     items = []
     for kind, xr in zip(columns, boxes):
         if kind in skip:
             continue
-        got = crop_figure(rgb, paper, band, xr, kind not in flat)
+        got = crop_figure(rgb, paper, band, xr, kind not in flat, thresh)
         if got is None:
             sys.exit("no figure for " + kind)
         items.append((kind,) + got)
@@ -244,6 +249,7 @@ def selftest():
         json.dump({k["img"]: "swat" for k in key}, open(p / "b.json", "w"))
         assert score(p / "b.json", p / "out" / "key.json") == 1
     selftest_body()
+    selftest_white_hat()
     print("selftest ok")
     return 0
 
@@ -289,6 +295,27 @@ def selftest_body():
         assert sorted(f.name for f in (p / "many" / "blind" / "j02").iterdir()) == ["judge_sheet.png", "s01_flat.png"]
         assert (p / "many" / "j01" / "key.json").exists() and not (p / "many" / "blind" / "j01" / "key.json").exists()
         assert figure_mask(flat_heuristic[BANDS["front"][0]:BANDS["front"][1], 980:1030], np.array(paper), False).sum() == new.sum()
+
+
+def selftest_white_hat():
+    """n36 C4: a white hat dome 6 levels off the paper, ringed by its brim ink, is figure on the body
+    cut (at 12 levels it was a hole) and the figure still crops as one part."""
+    paper = (214, 209, 197)
+    with tempfile.TemporaryDirectory() as t:
+        p = Path(t)
+        sheet = vest_sheet(paper, False)
+        d = ImageDraw.Draw(sheet)
+        foot = BANDS["front"][1] - 5
+        for cx in (400, 1000):
+            d.rectangle((cx - 10, foot - 84, cx + 10, foot - 73), fill=(20, 20, 24))  # brim ink ring
+            d.rectangle((cx - 7, foot - 82, cx + 7, foot - 75), fill=(220, 215, 203))  # dome: 6 levels off paper
+        sheet.save(p / "hat_body.png")
+        make_pack(p / "hat_body.png", p / "out", 7, "front", ["rivet", "contractor"], ["rivet"])
+        f = np.array(Image.open(p / "out" / "s01_flat.png")) == 0
+        assert f.shape == (83, 27), f.shape  # brim top to boot sole, cuff to brim edge
+        assert f[2:10, 9:24].all(), "the pale dome must be figure, not a hole"
+        sub = np.array(sheet)[BANDS["front"][0]:BANDS["front"][1], 980:1030]
+        assert figure_mask(sub, np.array(paper), False).sum() == f.sum() - 15 * 8, "the 12-level read keeps the hole"
 
 
 def main(argv):
