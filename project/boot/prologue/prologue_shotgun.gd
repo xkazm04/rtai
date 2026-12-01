@@ -20,6 +20,11 @@ func pump_progress(tick: int) -> float:
 	return float(tick - fired) / float(_ready_tick - fired)
 
 
+## The prologue view may raise the gun as an order or the pump approaches release.
+func aim_due(order_due: int) -> int:
+	return maxi(order_due, _ready_tick)
+
+
 func step(arena: CombatArena, boss: Fighter, gun: EnemyWeapon, tick: int) -> void:
 	if tick < _ready_tick or boss.pos.distance_to(arena.rivet.pos) > gun.reach_m:
 		return

@@ -6,7 +6,7 @@ extends RefCounted
 ## look = a RigVariant.crowd() index, or LOOK_AUTO for a stable pick from the actor id.
 
 ## DOWN: knocked down by a tackle (features/bodies): lying, gets up when the flag clears.
-enum Flag { DEAD = 1, AIMING = 2, GUN_OUT = 4, FLEE = 8, DOWN = 16 }
+enum Flag { DEAD = 1, AIMING = 2, GUN_OUT = 4, FLEE = 8, DOWN = 16, AIM_TELL = 32 }
 
 const LOOK_AUTO: int = 255
 

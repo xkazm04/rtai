@@ -38,6 +38,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--riot-tell",  # n35 coverage V1: the riot cop's drawn baton swing, =off is the before
 	"--spark-body",  # n35 types2 Y1: =off the typed spark at the contact point (before)
 	"--type-hint",  # n35 types2 Y3: =off no effectiveness pips on the wheel / weapon slot
+	"--ranged-tell",
 ]
 ## Ticks the world keeps running after a wave's last kill before the pick cards open: -1 = as long
 ## as that death needs (LastKillHold), 0 = the old behaviour (cards on the clear tick, world frozen
@@ -45,7 +46,13 @@ const KNOWN_FLAGS: PackedStringArray = [
 const PICK_HOLD_TICKS: int = -1
 ## n35 flags that take exactly off|on.
 const ON_OFF: PackedStringArray = [
-	"--cop-step", "--edge-marks", "--breather", "--riot-tell", "--robot-wrecks", "--prologue-splits"
+	"--cop-step",
+	"--edge-marks",
+	"--breather",
+	"--riot-tell",
+	"--robot-wrecks",
+	"--prologue-splits",
+	"--ranged-tell",
 ]
 const RUN_TICKS: int = 216000
 const BOT_PATH: String = "res://features/gauntlet/bot/gauntlet_bot.gd"

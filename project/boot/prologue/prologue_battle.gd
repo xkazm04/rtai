@@ -130,6 +130,10 @@ func _order(arena: CombatArena, line: String, tick: int) -> void:
 	arena.announce_tell(_attack.id)
 
 
+func ordering_volley() -> bool:
+	return due_tick >= 0 and _attack != null and _attack.id == &"volley"
+
+
 func _execute(arena: CombatArena, tick: int) -> void:
 	due_tick = -1
 	last_action_tick = tick

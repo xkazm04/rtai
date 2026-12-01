@@ -6,10 +6,12 @@ var kinds: Array
 var out: String = ""
 var pitch: int = 55
 var sig: String = ""
+var _subject: Fighter
 var _plate: TellStillPlate = TellStillPlate.new()
 
 
 func _ready() -> void:
+	_board.free()  # The lineup owns a CanvasLayer; this runner writes its own sheets.
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	ViewMode.select("combo")
 	ViewMode.shared().set_pitch(float(pitch))
@@ -23,17 +25,21 @@ func _ready() -> void:
 		var label: String = kind[0]
 		var id: StringName = kind[1]
 		var dist: float = kind[2]
-		if id in [&"patrol_cop", &"swat", &"contractor", &"sergeant_mulroney", &"appliance_warden"]:
-			_arena.squad_ai.clear_wave()
 		await _one(label, id, dist)
 	var ok: bool = _plate.write(out, pitch, sig, kinds)
 	_session.close()
 	_scene.free()
+	_arena = null
+	_session = null
+	_clock = null
+	await get_tree().process_frame
 	get_tree().quit(0 if ok else 1)
 
 
 func _step() -> void:
 	_session.step()
+	if _subject != null:
+		_subject.pos = MARK  # Keep a walking stride from scoring as an aim pose.
 	for h: Fighter in _arena.hostiles:
 		if h.pos.distance_to(MARK) > 40.0 and h.alive():
 			h.pos = PARK
@@ -42,17 +48,20 @@ func _step() -> void:
 	await RenderingServer.frame_post_draw
 
 
-## The tell counter the sim runs for this foe (0 = not telling) and whether it struck.
-func _tell_of(h: Fighter, m: SquadMind) -> int:
-	if m.shield != null and m.shield.lunge_left > 0:
-		return 0
-	return h.swing_left + h.tell_left
-
-
 func _one(label: String, id: StringName, dist: float) -> void:
 	for h: Fighter in _arena.hostiles:
 		h.pos = PARK
+	var squad: ArenaSquad = _arena.squad_ai
+	var isolated: bool = (
+		id in [&"patrol_cop", &"swat", &"contractor", &"sergeant_mulroney", &"appliance_warden"]
+	)
+	if isolated:
+		squad.clear_wave()
+		_arena.shots.clear()
+	if id == &"sergeant_mulroney":
+		_arena.squad_ai = PrologueSquad.new(_arena.guard_map)  # formation owns his trigger
 	var foe: Fighter = _arena.squad_ai.spawn_member(_arena, MARK, id)
+	_subject = foe if isolated else null
 	_open_pit()
 	var mind: SquadMind = _arena.squad_ai.mind_for(foe)
 	if mind.agent.melee():
@@ -66,26 +75,29 @@ func _one(label: String, id: StringName, dist: float) -> void:
 		await _gun(label, foe, mind, dist)
 	else:
 		await _countdown(label, foe, mind, dist)
+	_subject = null
+	_arena.squad_ai = squad
 	foe.hp = 0.0
 	foe.pos = PARK
 
 
 func _countdown(label: String, foe: Fighter, mind: SquadMind, dist: float) -> void:
-	var dir: Vector2 = Vector2(1, 1).normalized()
 	var total: int = 0
 	var seen: int = 0
 	var left_prev: int = 0
 	var ticks: Dictionary = {}
 	var forced: bool = false
 	for t: int in MAX_TICKS:
-		_arena.rivet.pos = foe.pos + dir * dist
+		_arena.rivet.pos = foe.pos + Vector2.ONE.normalized() * dist
 		if forced:
 			await _force(foe, mind, total == 0 and left_prev == 0)
 		else:
 			await _step()
 		if t == 150 and total == 0 and foe.archetype != &"appliance_warden":
 			forced = true
-		var left: int = _tell_of(foe, mind)
+		var left: int = foe.swing_left + foe.tell_left
+		if mind.shield != null and mind.shield.lunge_left > 0:
+			left = 0
 		if left > 0 and left_prev == 0:
 			total = left
 			seen = 0
@@ -95,21 +107,16 @@ func _countdown(label: String, foe: Fighter, mind: SquadMind, dist: float) -> vo
 		if left > 0:
 			seen += 1
 			if seen == maxi(total / 2, 1) and not _plate.shots[label].has("mid"):
+				ticks["mid"] = t
 				_plate.shots[label]["mid"] = await _snap(foe)
 		elif left_prev > 0 and not _plate.shots[label].has("strike"):
 			_plate.shots[label]["strike"] = await _snap(foe)
 			ticks["strike"] = t
 			break
 		left_prev = left
-	_plate.rows[label] = {
-		"archetype": String(foe.archetype),
-		"dist_m": dist,
-		"tell_ticks": total,
-		"tell_s": total * SimClock.TICK_DT,
-		"state": EnemyAgent.State.keys()[mind.agent.state],
-		"ticks": ticks,
-		"forced_state": forced,
-	}
+	_record(label, foe, dist, ticks, total)
+	_plate.rows[label]["state"] = EnemyAgent.State.keys()[mind.agent.state]
+	_plate.rows[label]["forced_state"] = forced
 
 
 ## Photograph the end of one real reload. The own-gun trigger arms the burst on the
@@ -122,7 +129,7 @@ func _gun(label: String, foe: Fighter, mind: SquadMind, dist: float) -> void:
 	for t: int in MAX_TICKS:
 		_arena.rivet.pos = foe.pos + Vector2(1, 1).normalized() * dist
 		await _step()
-		var left: int = foe.cooldown + 2 if foe.burst_left == 0 else 1
+		var left: int = foe.burst_gap + (foe.cooldown + 2 if foe.burst_left == 0 else 1)
 		var fired: bool = mind.agent.shot_tick == _arena.tick
 		if left == arch.telegraph_ticks + 1:
 			_plate.shots[label]["idle"] = await _snap(foe)
@@ -135,7 +142,7 @@ func _gun(label: String, foe: Fighter, mind: SquadMind, dist: float) -> void:
 			_plate.shots[label]["strike"] = await _snap(foe)
 			ticks["strike"] = t
 			break
-	_gun_report(label, arch.id, dist, ticks)
+	_record(label, foe, dist, ticks)
 
 
 ## Isolate the formation's order gate and real pellet clock from the generic squad trigger.
@@ -145,12 +152,12 @@ func _shotgun(label: String, foe: Fighter, mind: SquadMind, dist: float) -> void
 	var shotgun: PrologueShotgun = PrologueShotgun.new()
 	var due: int = _arena.tick + arch.telegraph_ticks + 12
 	var ticks: Dictionary = {}
-	mind.stun_until = due + 2
 	foe.facing = Vector2(1, 1).normalized()
 	for t: int in arch.telegraph_ticks + 12:
 		_arena.rivet.pos = foe.pos + foe.facing * dist
 		var now: int = _arena.tick + 1
 		var left: int = due - now
+		PrologueCommandView.aim_mark(foe, _arena, arch, shotgun.aim_due(due))
 		if left == 0:
 			shotgun.step(_arena, foe, arch.weapon, now)
 		var progress: float = shotgun.pump_progress(now)
@@ -166,13 +173,14 @@ func _shotgun(label: String, foe: Fighter, mind: SquadMind, dist: float) -> void
 		elif shotgun.shot_ticks.has(now):
 			ticks["strike"] = t
 			_plate.shots[label]["strike"] = await _snap(foe)
-	_gun_report(label, arch.id, dist, ticks)
+	_record(label, foe, dist, ticks)
 
 
-func _gun_report(label: String, id: StringName, dist: float, ticks: Dictionary) -> void:
-	var span: int = ticks.get("strike", 0) - ticks.get("onset", 0)
+func _record(label: String, foe: Fighter, dist: float, ticks: Dictionary, span: int = -1) -> void:
+	if span < 0:
+		span = ticks.get("strike", 0) - ticks.get("onset", 0)
 	_plate.rows[label] = {
-		"archetype": String(id),
+		"archetype": String(foe.archetype),
 		"dist_m": dist,
 		"tell_ticks": span,
 		"tell_s": span * SimClock.TICK_DT,

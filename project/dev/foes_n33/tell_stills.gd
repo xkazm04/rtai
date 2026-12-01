@@ -6,7 +6,7 @@ extends SceneTree
 ## tells.json (gtai.foe-tells/1).
 ## node tools/dev/run.mjs tell_stills --windowed --out=<abs dir> [--pitch=55] [--foe-sig=<kinds>]
 
-const KNOWN_FLAGS: PackedStringArray = ["--out", "--pitch", "--foe-sig"]
+const KNOWN_FLAGS: PackedStringArray = ["--out", "--pitch", "--foe-sig", "--ranged-tell"]
 ## label, archetype, Rivet distance in metres (melee: inside the weapon reach).
 const KINDS: Array = [
 	["riot_baton", &"riot_cop", 1.2],

@@ -180,6 +180,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--robot-deaths",  # n35 deaths: =off every robot powers down (death_robot), no type deaths
 	"--robot-death-as",  # n35 deaths (dev probe): <type> forces every robot death to that type
 	"--riot-tell",  # n35 coverage V1: =off hands the riot cop's swing to the cut parts (before)
+	"--ranged-tell",
 ]
 var _values: Dictionary[String, String] = {}
 var _unknown: Array[String] = []

@@ -169,6 +169,7 @@ static func place(rig: CutRig, card: Sprite2D) -> void:
 	if pose != null:
 		k = pose.sheets.scale_of(rig.actor_id)
 	if StreetFallBetween.is_fall_card(card):
+		CopAimGlint.place(card, false)
 		StreetWalkerFall.draw(rig, card, k)
 		return
 	var h: float = HEIGHT_BY_ART.get(ViewMode.shared().art, HEIGHT_M)
@@ -194,6 +195,7 @@ static func place(rig: CutRig, card: Sprite2D) -> void:
 		rig.global_position - Vector2(0.0, absf(stride) * BOB_PX * walk) + Vector2(wound.x, wound.y)
 	)
 	StreetCopWalk.plant(rig, card)
+	CopAimGlint.place(card, rig.aim_tell, rig.speed_now > MOVING)
 	if hit and not StreetWalkerHit.is_burn(str(card.get_meta(ON, ""))):
 		CastCardPose.face_hit(rig, card, pose)
 		if StreetMulroneyHit.living(rig):
