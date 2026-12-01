@@ -28,7 +28,7 @@ export const ENTRY_FILES = [GAUNTLET, 'project/dev/survival/survival.gd', 'proje
 /** Flags whose value check stays in the entry's own `match` (entry meaning, not the game's). They stay
  *  in an entry's list even when they are rows: the dev runner forwards `--result` only to an entry
  *  that declares it, and `--seed`/`--bot` take the entry's values. */
-const ENTRY_VALUE_FLAGS = new Set(['--bot', '--pick', '--seed', '--result', '--pick-view', '--waves', '--wave-timeout']);
+export const ENTRY_VALUE_FLAGS = new Set(['--bot', '--pick', '--seed', '--result', '--pick-view', '--waves', '--wave-timeout']);
 
 /** The `const <name>: PackedStringArray = [...]` block: {start, end, open, body, close, oneLine} or null.
  *  `start..end` spans whole lines (end after the newline). */

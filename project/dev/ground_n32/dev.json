@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "05",
+  "purpose": "n32-g05b: scenario_prologue_handover's save + cold Continue, with the live and the replayed",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "none found by the census"
+  ]
+}

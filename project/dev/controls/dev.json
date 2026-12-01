@@ -1,0 +1,13 @@
+{
+  "keep": "permanent",
+  "owner_area": "06",
+  "purpose": "The regular arena and pistol loadout, with a live-input route to its five-metre dummy.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/fight_n33/plasma/plasma_probe.gd",
+    "dev project/dev/melee_n31/blade_pixels.gd",
+    "dev project/dev/melee_n31/blade_volume.gd",
+    "dev project/dev/melee_n31/sweep_clip.gd",
+    "dev project/dev/melee_n32/plasma_group.gd"
+  ]
+}

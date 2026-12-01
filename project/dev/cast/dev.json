@@ -1,0 +1,30 @@
+{
+  "keep": "permanent",
+  "owner_area": "05",
+  "purpose": "Rivet against contractors on the gauntlet street, card on: walk in, lens tell (telegraph_s),",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/foes_n33/tell_still_plate.gd",
+    "dev project/dev/foes_n33/tell_studio.gd",
+    "dev project/dev/ground_n31/foe_lift_probe.gd",
+    "test project/tests/integration/test_cast_prologue_tracks.gd",
+    "test project/tests/unit/test_cast_gunner.gd",
+    "test project/tests/unit/test_cast_thug.gd",
+    "test project/tests/unit/test_tell_still_plate.gd",
+    "tool tools/art/cast_contractor_lineup.mjs",
+    "tool tools/art/cast_contractor_poses.mjs",
+    "tool tools/art/cast_contractor_turns.mjs",
+    "tool tools/art/cast_feet.mjs",
+    "tool tools/art/cast_gunner_poses.mjs",
+    "tool tools/art/cast_lineup.mjs",
+    "tool tools/art/cast_sn_film.mjs",
+    "tool tools/film/cast_contractor_films.mjs",
+    "tool tools/film/cast_door_films.mjs",
+    "tool tools/film/cast_foot_films.mjs",
+    "tool tools/film/cast_gunner_films.mjs",
+    "tool tools/film/cast_n29_films.mjs",
+    "tool tools/film/cast_thug_films.mjs",
+    "tool tools/film/cast_war_films.mjs",
+    "tool tools/film/cast_warden_films.mjs"
+  ]
+}
