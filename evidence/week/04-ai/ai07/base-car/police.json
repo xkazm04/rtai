@@ -1,0 +1,221 @@
+{
+  "schema": "gtai.police-pool/1",
+  "rows": [
+    {
+      "mode": "car",
+      "heat": 2,
+      "runs": 10,
+      "seeds": [
+        1,
+        10,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "seen_share": 0.076,
+      "pcar_near_share": 0.0683,
+      "cop_dist_p10_med": 10.16,
+      "cop_dist_p50_med": 26.06,
+      "rounds_fired": 110,
+      "rounds_through_rivet": 9,
+      "through_share": 0.0818,
+      "peds_killed_hot": 19,
+      "crews_out": 38,
+      "bail_outs": 3,
+      "roadblock_runs": 0,
+      "roadblock_tick_med": null,
+      "heat0_runs": 4,
+      "ticks_to_heat0_med": 1500,
+      "route_failed": 0
+    },
+    {
+      "mode": "car",
+      "heat": 3,
+      "runs": 10,
+      "seeds": [
+        1,
+        10,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "seen_share": 0.076,
+      "pcar_near_share": 0.0703,
+      "cop_dist_p10_med": 9.78,
+      "cop_dist_p50_med": 27.98,
+      "rounds_fired": 122,
+      "rounds_through_rivet": 13,
+      "through_share": 0.1066,
+      "peds_killed_hot": 34,
+      "crews_out": 108,
+      "bail_outs": 22,
+      "roadblock_runs": 10,
+      "roadblock_tick_med": 300,
+      "heat0_runs": 1,
+      "ticks_to_heat0_med": 4500,
+      "route_failed": 0
+    }
+  ],
+  "meta": {
+    "argv": [
+      "--out=C:/Users/kazda/kiro/gtai-wt/wk-04-ai/evidence/week/04-ai/ai07/base-car",
+      "--mode=car",
+      "--heat=2-3",
+      "--seeds=1-10"
+    ],
+    "started": "2026-12-01T22:46:29.597Z",
+    "jobs": [
+      {
+        "mode": "car",
+        "heat": 2,
+        "seed": 1,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "car",
+        "heat": 2,
+        "seed": 2,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "car",
+        "heat": 2,
+        "seed": 3,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "car",
+        "heat": 2,
+        "seed": 4,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "car",
+        "heat": 2,
+        "seed": 5,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "car",
+        "heat": 2,
+        "seed": 6,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "car",
+        "heat": 2,
+        "seed": 7,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "car",
+        "heat": 2,
+        "seed": 8,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "car",
+        "heat": 2,
+        "seed": 9,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "car",
+        "heat": 2,
+        "seed": 10,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "car",
+        "heat": 3,
+        "seed": 1,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "car",
+        "heat": 3,
+        "seed": 2,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "car",
+        "heat": 3,
+        "seed": 3,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "car",
+        "heat": 3,
+        "seed": 4,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "car",
+        "heat": 3,
+        "seed": 5,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "car",
+        "heat": 3,
+        "seed": 6,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "car",
+        "heat": 3,
+        "seed": 7,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "car",
+        "heat": 3,
+        "seed": 8,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "car",
+        "heat": 3,
+        "seed": 9,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "car",
+        "heat": 3,
+        "seed": 10,
+        "status": 0,
+        "ok": true
+      }
+    ],
+    "ended": "2026-12-01T22:58:44.189Z"
+  }
+}
