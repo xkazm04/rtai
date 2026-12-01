@@ -1,0 +1,6097 @@
+{
+  "schema": "gtai.react-matrix/1",
+  "label": "base",
+  "rev": "28ab137b10a4510b9a4d22d879bed36201440a2b",
+  "ppm": 64,
+  "tilt": 70,
+  "seed": 1,
+  "weapons": [
+    "claw",
+    "chainsaw",
+    "electro_baton",
+    "flamethrower",
+    "gatling",
+    "gloria",
+    "hand_cannon",
+    "katana",
+    "machine_pistol",
+    "pistol",
+    "plasma_rifle",
+    "plasma_sword",
+    "rocket_launcher",
+    "assault-rifle"
+  ],
+  "kinds": [
+    "robot_thug",
+    "robot_gunner",
+    "sentry_turret",
+    "shield_robot",
+    "war_machine"
+  ],
+  "sheets": [
+    [
+      "robot_thug",
+      "robot_gunner",
+      "sentry_turret"
+    ],
+    [
+      "shield_robot",
+      "war_machine"
+    ]
+  ],
+  "hit_offsets": [
+    0,
+    2,
+    6,
+    12,
+    24
+  ],
+  "death_offsets": [
+    0,
+    6,
+    15,
+    30,
+    50,
+    70,
+    90
+  ],
+  "weapon_seconds": {
+    "claw": 19.106,
+    "chainsaw": 22.072,
+    "electro_baton": 20.3,
+    "flamethrower": 19.84,
+    "gatling": 21.142,
+    "gloria": 22.306,
+    "hand_cannon": 20.248,
+    "katana": 22.328,
+    "machine_pistol": 19.847,
+    "pistol": 16.879,
+    "plasma_rifle": 20.608,
+    "plasma_sword": 17.886,
+    "rocket_launcher": 20.889,
+    "assault-rifle": 19.538
+  },
+  "cells": [
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.390497207641602,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.597,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 13,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.390497207641602,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.449,
+        "contact_tick": 55,
+        "damage": 1,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 7,
+        "hp_before": 8,
+        "hp_final": 7,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          210,
+          194
+        ]
+      },
+      "kind": "robot_thug",
+      "weapon": "claw"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.390497207641602,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.744,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 13,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.390497207641602,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.537,
+        "contact_tick": 55,
+        "damage": 1.5,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 6.5,
+        "hp_before": 8,
+        "hp_final": 6.5,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 11,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "robot_gunner",
+      "weapon": "claw"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.390497207641602,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.849,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 13,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.390497207641602,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.562,
+        "contact_tick": 55,
+        "damage": 0.2,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 7.8,
+        "hp_before": 8,
+        "hp_final": 7.8,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sentry_turret",
+      "weapon": "claw"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": true,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.390497207641602,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.897,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 13,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": true,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.390497207641602,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.583,
+        "contact_tick": 55,
+        "damage": 0.140000000000001,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 9.86,
+        "hp_before": 10,
+        "hp_final": 9.86,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          205,
+          192
+        ]
+      },
+      "kind": "shield_robot",
+      "weapon": "claw"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.390497207641602,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.685,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 13,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.390497207641602,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.629,
+        "contact_tick": 55,
+        "damage": 0.5,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 25.5,
+        "hp_before": 26,
+        "hp_final": 25.5,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          221
+        ]
+      },
+      "kind": "war_machine",
+      "weapon": "claw"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0411012172698975,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.869,
+        "contact_tick": 60,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 60,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.0411012172698975,
+        "knockback_vector_m": [
+          0.0411012172698975,
+          0
+        ],
+        "last_frame_tick": 150,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 6,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 1.71110105514526,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.596,
+        "contact_tick": 60,
+        "damage": 1.02,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 6.98,
+        "hp_before": 8,
+        "hp_final": 6.98,
+        "knockback_m": 1.71110105514526,
+        "knockback_vector_m": [
+          1.71110105514526,
+          0
+        ],
+        "last_frame_tick": 84,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 15,
+        "status": "ok",
+        "tile_px": [
+          336,
+          204
+        ]
+      },
+      "kind": "robot_thug",
+      "weapon": "chainsaw"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0411012172698975,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.893,
+        "contact_tick": 60,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 60,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.0411012172698975,
+        "knockback_vector_m": [
+          0.0411012172698975,
+          0
+        ],
+        "last_frame_tick": 150,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 6,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 1.71110105514526,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.671,
+        "contact_tick": 60,
+        "damage": 0.51,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 7.49,
+        "hp_before": 8,
+        "hp_final": 7.49,
+        "knockback_m": 1.71110105514526,
+        "knockback_vector_m": [
+          1.71110105514526,
+          0
+        ],
+        "last_frame_tick": 84,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 15,
+        "status": "ok",
+        "tile_px": [
+          321,
+          192
+        ]
+      },
+      "kind": "robot_gunner",
+      "weapon": "chainsaw"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0411012172698975,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.853,
+        "contact_tick": 60,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 60,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.0411012172698975,
+        "knockback_vector_m": [
+          0.0411012172698975,
+          0
+        ],
+        "last_frame_tick": 150,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 6,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.111108779907227,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.569,
+        "contact_tick": 60,
+        "damage": 1.02,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 6.98,
+        "hp_before": 8,
+        "hp_final": 4.94,
+        "knockback_m": 0.111108779907227,
+        "knockback_vector_m": [
+          0.111108779907227,
+          0
+        ],
+        "last_frame_tick": 84,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 36,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sentry_turret",
+      "weapon": "chainsaw"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": true,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0411012172698975,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.998,
+        "contact_tick": 60,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 60,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.0411012172698975,
+        "knockback_vector_m": [
+          0.0411012172698975,
+          0
+        ],
+        "last_frame_tick": 150,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 6,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": true,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.111108779907227,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.672,
+        "contact_tick": 60,
+        "damage": 0.17,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 9.83,
+        "hp_before": 10,
+        "hp_final": 9.49,
+        "knockback_m": 0.111108779907227,
+        "knockback_vector_m": [
+          0.111108779907227,
+          0
+        ],
+        "last_frame_tick": 84,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 36,
+        "status": "ok",
+        "tile_px": [
+          195,
+          192
+        ]
+      },
+      "kind": "shield_robot",
+      "weapon": "chainsaw"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0411012172698975,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.978,
+        "contact_tick": 60,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 60,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.0411012172698975,
+        "knockback_vector_m": [
+          0.0411012172698975,
+          0
+        ],
+        "last_frame_tick": 150,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 6,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.111108779907227,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.745,
+        "contact_tick": 60,
+        "damage": 1.02,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 24.98,
+        "hp_before": 26,
+        "hp_final": 22.94,
+        "knockback_m": 0.111108779907227,
+        "knockback_vector_m": [
+          0.111108779907227,
+          0
+        ],
+        "last_frame_tick": 84,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 36,
+        "status": "ok",
+        "tile_px": [
+          192,
+          221
+        ]
+      },
+      "kind": "war_machine",
+      "weapon": "chainsaw"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.738,
+        "contact_tick": 54,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "shutdown",
+        "death_tick": 54,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 144,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 12,
+        "signature_id": "electric_shutdown_robot_thug",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          219,
+          228
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.376,
+        "contact_tick": 54,
+        "damage": 8,
+        "death_kind": "shot",
+        "death_style": "shutdown",
+        "death_tick": 54,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 8,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 78,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 12,
+        "signature_id": "electric_shutdown_robot_thug",
+        "stagger_ticks": 0,
+        "status": "instant_kill",
+        "tile_px": [
+          211,
+          196
+        ]
+      },
+      "kind": "robot_thug",
+      "weapon": "electro_baton"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.696,
+        "contact_tick": 54,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "shutdown",
+        "death_tick": 54,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 144,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 12,
+        "signature_id": "electric_shutdown_robot_gunner",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.607,
+        "contact_tick": 54,
+        "damage": 8,
+        "death_kind": "shot",
+        "death_style": "shutdown",
+        "death_tick": 54,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 8,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 78,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 12,
+        "signature_id": "electric_shutdown_robot_gunner",
+        "stagger_ticks": 0,
+        "status": "instant_kill",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "robot_gunner",
+      "weapon": "electro_baton"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.768,
+        "contact_tick": 100,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "shutdown",
+        "death_tick": 100,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 190,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": true,
+        "settle_ticks": 12,
+        "signature_id": "electric_shutdown_sentry_turret",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          194
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.678,
+        "contact_tick": 54,
+        "damage": 0,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 8,
+        "hp_before": 8,
+        "hp_final": 8,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 78,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 149,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sentry_turret",
+      "weapon": "electro_baton"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.792,
+        "contact_tick": 100,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "shutdown",
+        "death_tick": 100,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 190,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": true,
+        "settle_ticks": 12,
+        "signature_id": "electric_shutdown_shield_robot",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.597,
+        "contact_tick": 54,
+        "damage": 0,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 10,
+        "hp_before": 10,
+        "hp_final": 10,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 78,
+        "metal_spray_observed": false,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 149,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "shield_robot",
+      "weapon": "electro_baton"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.891,
+        "contact_tick": 54,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 54,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 144,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          214
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.708,
+        "contact_tick": 54,
+        "damage": 0.25,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 25.75,
+        "hp_before": 26,
+        "hp_final": 25.75,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 78,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 29,
+        "status": "ok",
+        "tile_px": [
+          192,
+          221
+        ]
+      },
+      "kind": "war_machine",
+      "weapon": "electro_baton"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.926,
+        "contact_tick": 52,
+        "damage": 0.001,
+        "death_kind": "burned",
+        "death_style": "generic",
+        "death_tick": 52,
+        "hit_direction": [
+          0.989512145519257,
+          0.144449979066849
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 142,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.976935684680939,
+        "body_travel_m": 1.5591059923172,
+        "burn_panic_vector_m": [
+          1.33056926727295,
+          0.53068882226944
+        ],
+        "capture_seconds": 1.39,
+        "contact_tick": 52,
+        "damage": 0.0510000000000002,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.989512145519257,
+          0.144449979066849
+        ],
+        "hp_after": 7.949,
+        "hp_before": 8,
+        "hp_final": 7.877,
+        "knockback_m": 0.129873767495155,
+        "knockback_vector_m": [
+          0.128511667251587,
+          0.0187602639198303
+        ],
+        "last_frame_tick": 76,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          345,
+          224
+        ]
+      },
+      "kind": "robot_thug",
+      "weapon": "flamethrower"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.826,
+        "contact_tick": 52,
+        "damage": 0.001,
+        "death_kind": "burned",
+        "death_style": "generic",
+        "death_tick": 52,
+        "hit_direction": [
+          0.989512145519257,
+          0.144449979066849
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 142,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.976935684680939,
+        "body_travel_m": 1.5591059923172,
+        "burn_panic_vector_m": [
+          1.33056926727295,
+          0.53068882226944
+        ],
+        "capture_seconds": 0.558,
+        "contact_tick": 52,
+        "damage": 0.0594999999999999,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.989512145519257,
+          0.144449979066849
+        ],
+        "hp_after": 7.9405,
+        "hp_before": 8,
+        "hp_final": 7.8565,
+        "knockback_m": 0.129873767495155,
+        "knockback_vector_m": [
+          0.128511667251587,
+          0.0187602639198303
+        ],
+        "last_frame_tick": 76,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          253,
+          195
+        ]
+      },
+      "kind": "robot_gunner",
+      "weapon": "flamethrower"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.038,
+        "contact_tick": 52,
+        "damage": 0.001,
+        "death_kind": "burned",
+        "death_style": "generic",
+        "death_tick": 52,
+        "hit_direction": [
+          0.989512145519257,
+          0.144449979066849
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 142,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.999757051467896,
+        "body_travel_m": 1.89186596870422,
+        "burn_panic_vector_m": [
+          1.86554503440857,
+          0.314481645822525
+        ],
+        "capture_seconds": 0.527,
+        "contact_tick": 52,
+        "damage": 0.0106250000000001,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.989512145519257,
+          0.144449979066849
+        ],
+        "hp_after": 7.989375,
+        "hp_before": 8,
+        "hp_final": 7.92937499999999,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 76,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          264,
+          206
+        ]
+      },
+      "kind": "sentry_turret",
+      "weapon": "flamethrower"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.709,
+        "contact_tick": 52,
+        "damage": 0.001,
+        "death_kind": "burned",
+        "death_style": "generic",
+        "death_tick": 52,
+        "hit_direction": [
+          0.989512145519257,
+          0.144449979066849
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 142,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.975721538066864,
+        "body_travel_m": 1.52009034156799,
+        "burn_panic_vector_m": [
+          1.33056926727295,
+          0.530688881874084
+        ],
+        "capture_seconds": 0.6,
+        "contact_tick": 52,
+        "damage": 0.00849999999999973,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.989512145519257,
+          0.144449979066849
+        ],
+        "hp_after": 9.9915,
+        "hp_before": 10,
+        "hp_final": 9.94350000000001,
+        "knockback_m": 0.089912474155426,
+        "knockback_vector_m": [
+          0.0889694690704346,
+          0.0129879117012024
+        ],
+        "last_frame_tick": 76,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          267,
+          195
+        ]
+      },
+      "kind": "shield_robot",
+      "weapon": "flamethrower"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.943,
+        "contact_tick": 52,
+        "damage": 0.001,
+        "death_kind": "burned",
+        "death_style": "generic",
+        "death_tick": 52,
+        "hit_direction": [
+          0.989512145519257,
+          0.144449979066849
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 142,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0479539446532726,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.591,
+        "contact_tick": 52,
+        "damage": 0.0212499999999984,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.989512145519257,
+          0.144449979066849
+        ],
+        "hp_after": 25.97875,
+        "hp_before": 26,
+        "hp_final": 25.94875,
+        "knockback_m": 0.0479539446532726,
+        "knockback_vector_m": [
+          0.0474510192871094,
+          0.00692686531692743
+        ],
+        "last_frame_tick": 76,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 7,
+        "status": "ok",
+        "tile_px": [
+          192,
+          221
+        ]
+      },
+      "kind": "war_machine",
+      "weapon": "flamethrower"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.037,
+        "contact_tick": 81,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 81,
+        "hit_direction": [
+          0.998886227607727,
+          0.0471835322678089
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 171,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.121214926242828,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.5,
+        "contact_tick": 81,
+        "damage": 0.425,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.998886227607727,
+          0.0471835322678089
+        ],
+        "hp_after": 7.575,
+        "hp_before": 8,
+        "hp_final": 7.575,
+        "knockback_m": 0.121214926242828,
+        "knockback_vector_m": [
+          0.121079921722412,
+          0.00571937533095479
+        ],
+        "last_frame_tick": 105,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          227,
+          197
+        ]
+      },
+      "kind": "robot_thug",
+      "weapon": "gatling"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.895,
+        "contact_tick": 81,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 81,
+        "hit_direction": [
+          0.998886227607727,
+          0.0471835322678089
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 171,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.121214926242828,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.706,
+        "contact_tick": 81,
+        "damage": 0.45,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.998886227607727,
+          0.0471835322678089
+        ],
+        "hp_after": 7.55,
+        "hp_before": 8,
+        "hp_final": 7.55,
+        "knockback_m": 0.121214926242828,
+        "knockback_vector_m": [
+          0.121079921722412,
+          0.00571937533095479
+        ],
+        "last_frame_tick": 105,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "robot_gunner",
+      "weapon": "gatling"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.864,
+        "contact_tick": 81,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 81,
+        "hit_direction": [
+          0.998886227607727,
+          0.0471835322678089
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 171,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.646,
+        "contact_tick": 81,
+        "damage": 0.0625,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.998886227607727,
+          0.0471835322678089
+        ],
+        "hp_after": 7.9375,
+        "hp_before": 8,
+        "hp_final": 7.9375,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 105,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sentry_turret",
+      "weapon": "gatling"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": true,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.897,
+        "contact_tick": 81,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 81,
+        "hit_direction": [
+          0.998886227607727,
+          0.0471835322678089
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 171,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": true,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0839190557599068,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.6,
+        "contact_tick": 81,
+        "damage": 0.0600000000000005,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.998886227607727,
+          0.0471835322678089
+        ],
+        "hp_after": 9.94,
+        "hp_before": 10,
+        "hp_final": 9.94,
+        "knockback_m": 0.0839190557599068,
+        "knockback_vector_m": [
+          0.0838255882263184,
+          0.00395956728607416
+        ],
+        "last_frame_tick": 105,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "shield_robot",
+      "weapon": "gatling"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.845,
+        "contact_tick": 81,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 81,
+        "hit_direction": [
+          0.998886227607727,
+          0.0471835322678089
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 171,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 0.999999940395355,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.999999940395355,
+        "body_travel_m": 0.0447561964392662,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.691,
+        "contact_tick": 81,
+        "damage": 0.1875,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.998886227607727,
+          0.0471835322678089
+        ],
+        "hp_after": 25.8125,
+        "hp_before": 26,
+        "hp_final": 25.8125,
+        "knockback_m": 0.0447561964392662,
+        "knockback_vector_m": [
+          0.0447063446044922,
+          0.00211176928132772
+        ],
+        "last_frame_tick": 105,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 7,
+        "status": "ok",
+        "tile_px": [
+          192,
+          221
+        ]
+      },
+      "kind": "war_machine",
+      "weapon": "gatling"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.945,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 53,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.207798004150391,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.297,
+        "contact_tick": 53,
+        "damage": 0.85,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 7.15,
+        "hp_before": 8,
+        "hp_final": 7.15,
+        "knockback_m": 0.207798004150391,
+        "knockback_vector_m": [
+          0.207798004150391,
+          0
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 10,
+        "status": "ok",
+        "tile_px": [
+          203,
+          195
+        ]
+      },
+      "kind": "robot_thug",
+      "weapon": "gloria"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.932,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 53,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.207798004150391,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.698,
+        "contact_tick": 53,
+        "damage": 0.9,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 7.1,
+        "hp_before": 8,
+        "hp_final": 7.1,
+        "knockback_m": 0.207798004150391,
+        "knockback_vector_m": [
+          0.207798004150391,
+          0
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 10,
+        "status": "ok",
+        "tile_px": [
+          193,
+          192
+        ]
+      },
+      "kind": "robot_gunner",
+      "weapon": "gloria"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.791,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 53,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.505,
+        "contact_tick": 53,
+        "damage": 0.125,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 7.875,
+        "hp_before": 8,
+        "hp_final": 7.875,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sentry_turret",
+      "weapon": "gloria"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": true,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.765,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 53,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": true,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.143860340118408,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.533,
+        "contact_tick": 53,
+        "damage": 0.119999999999999,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 9.88,
+        "hp_before": 10,
+        "hp_final": 9.88,
+        "knockback_m": 0.143860340118408,
+        "knockback_vector_m": [
+          0.143860340118408,
+          0
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 10,
+        "status": "ok",
+        "tile_px": [
+          195,
+          192
+        ]
+      },
+      "kind": "shield_robot",
+      "weapon": "gloria"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.768,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 53,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0767250061035156,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.544,
+        "contact_tick": 53,
+        "damage": 0.375,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 25.625,
+        "hp_before": 26,
+        "hp_final": 25.625,
+        "knockback_m": 0.0767250061035156,
+        "knockback_vector_m": [
+          0.0767250061035156,
+          0
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 11,
+        "status": "ok",
+        "tile_px": [
+          192,
+          221
+        ]
+      },
+      "kind": "war_machine",
+      "weapon": "gloria"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.78,
+        "contact_tick": 52,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 52,
+        "hit_direction": [
+          0.999977350234985,
+          0.00674295704811811
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 142,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.325,
+        "contact_tick": 52,
+        "damage": 5.2,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999977350234985,
+          0.00674295704811811
+        ],
+        "hp_after": 2.8,
+        "hp_before": 8,
+        "hp_final": 2.8,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 76,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 82,
+        "status": "ok",
+        "tile_px": [
+          219,
+          198
+        ]
+      },
+      "kind": "robot_thug",
+      "weapon": "hand_cannon"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.845,
+        "contact_tick": 52,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 52,
+        "hit_direction": [
+          0.999977350234985,
+          0.00674295704811811
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 142,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.555,
+        "contact_tick": 52,
+        "damage": 4,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999977350234985,
+          0.00674295704811811
+        ],
+        "hp_after": 4,
+        "hp_before": 8,
+        "hp_final": 4,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 76,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 82,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "robot_gunner",
+      "weapon": "hand_cannon"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.715,
+        "contact_tick": 52,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 52,
+        "hit_direction": [
+          0.999977350234985,
+          0.00674295704811811
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 142,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.552,
+        "contact_tick": 52,
+        "damage": 1,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999977350234985,
+          0.00674295704811811
+        ],
+        "hp_after": 7,
+        "hp_before": 8,
+        "hp_final": 7,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 76,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 82,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sentry_turret",
+      "weapon": "hand_cannon"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": true,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.786,
+        "contact_tick": 52,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 52,
+        "hit_direction": [
+          0.999977350234985,
+          0.00674295704811811
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 142,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": true,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.585,
+        "contact_tick": 52,
+        "damage": 0.800000000000001,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999977350234985,
+          0.00674295704811811
+        ],
+        "hp_after": 9.2,
+        "hp_before": 10,
+        "hp_final": 9.2,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 76,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 82,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "shield_robot",
+      "weapon": "hand_cannon"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.877,
+        "contact_tick": 52,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 52,
+        "hit_direction": [
+          0.999977350234985,
+          0.00674295704811811
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 142,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.633,
+        "contact_tick": 52,
+        "damage": 2,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999977350234985,
+          0.00674295704811811
+        ],
+        "hp_after": 24,
+        "hp_before": 26,
+        "hp_final": 24,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 76,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 82,
+        "status": "ok",
+        "tile_px": [
+          192,
+          221
+        ]
+      },
+      "kind": "war_machine",
+      "weapon": "hand_cannon"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.390497207641602,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.816,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 13,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 2.02299690246582,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.385,
+        "contact_tick": 55,
+        "damage": 1.5,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 6.5,
+        "hp_before": 8,
+        "hp_final": 6.5,
+        "knockback_m": 2.02299690246582,
+        "knockback_vector_m": [
+          2.02299690246582,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          334,
+          198
+        ]
+      },
+      "kind": "robot_thug",
+      "weapon": "katana"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.390497207641602,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.813,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 13,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 2.02299690246582,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.571,
+        "contact_tick": 55,
+        "damage": 2.25,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 5.75,
+        "hp_before": 8,
+        "hp_final": 5.75,
+        "knockback_m": 2.02299690246582,
+        "knockback_vector_m": [
+          2.02299690246582,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 11,
+        "status": "ok",
+        "tile_px": [
+          319,
+          192
+        ]
+      },
+      "kind": "robot_gunner",
+      "weapon": "katana"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.390497207641602,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.806,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 13,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.390497207641602,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.572,
+        "contact_tick": 55,
+        "damage": 0.3,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 7.7,
+        "hp_before": 8,
+        "hp_final": 7.7,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sentry_turret",
+      "weapon": "katana"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": true,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.390497207641602,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.821,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 13,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": true,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.390497207641602,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.505,
+        "contact_tick": 55,
+        "damage": 0.210000000000001,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 9.79,
+        "hp_before": 10,
+        "hp_final": 9.79,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          222,
+          192
+        ]
+      },
+      "kind": "shield_robot",
+      "weapon": "katana"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.390497207641602,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.818,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 13,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.390497207641602,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.59,
+        "contact_tick": 55,
+        "damage": 0.75,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 25.25,
+        "hp_before": 26,
+        "hp_final": 25.25,
+        "knockback_m": 0.390497207641602,
+        "knockback_vector_m": [
+          0.390497207641602,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          221
+        ]
+      },
+      "kind": "war_machine",
+      "weapon": "katana"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.878,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 53,
+        "hit_direction": [
+          0.999181687831879,
+          0.0404470153152943
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.103899620473385,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.081,
+        "contact_tick": 53,
+        "damage": 0.425,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999181687831879,
+          0.0404470153152943
+        ],
+        "hp_after": 7.575,
+        "hp_before": 8,
+        "hp_final": 7.575,
+        "knockback_m": 0.103899620473385,
+        "knockback_vector_m": [
+          0.103814601898193,
+          0.00420240359380841
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          229,
+          197
+        ]
+      },
+      "kind": "robot_thug",
+      "weapon": "machine_pistol"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.862,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 53,
+        "hit_direction": [
+          0.999181687831879,
+          0.0404470153152943
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.103899620473385,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.629,
+        "contact_tick": 53,
+        "damage": 0.45,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999181687831879,
+          0.0404470153152943
+        ],
+        "hp_after": 7.55,
+        "hp_before": 8,
+        "hp_final": 7.55,
+        "knockback_m": 0.103899620473385,
+        "knockback_vector_m": [
+          0.103814601898193,
+          0.00420240359380841
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "robot_gunner",
+      "weapon": "machine_pistol"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.846,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 53,
+        "hit_direction": [
+          0.999181687831879,
+          0.0404470153152943
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.537,
+        "contact_tick": 53,
+        "damage": 0.0625,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999181687831879,
+          0.0404470153152943
+        ],
+        "hp_after": 7.9375,
+        "hp_before": 8,
+        "hp_final": 7.9375,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sentry_turret",
+      "weapon": "machine_pistol"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": true,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.694,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 53,
+        "hit_direction": [
+          0.999181687831879,
+          0.0404470153152943
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 0.99999988079071,
+        "angle": "front",
+        "blocked": true,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.99999988079071,
+        "body_travel_m": 0.0719291940331459,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.523,
+        "contact_tick": 53,
+        "damage": 0.0600000000000005,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999181687831879,
+          0.0404470153152943
+        ],
+        "hp_after": 9.94,
+        "hp_before": 10,
+        "hp_final": 9.94,
+        "knockback_m": 0.0719291940331459,
+        "knockback_vector_m": [
+          0.0718703269958496,
+          0.0029093564953655
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "shield_robot",
+      "weapon": "machine_pistol"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.835,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 53,
+        "hit_direction": [
+          0.999181687831879,
+          0.0404470153152943
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0383624248206615,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.562,
+        "contact_tick": 53,
+        "damage": 0.1875,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999181687831879,
+          0.0404470153152943
+        ],
+        "hp_after": 25.8125,
+        "hp_before": 26,
+        "hp_final": 25.8125,
+        "knockback_m": 0.0383624248206615,
+        "knockback_vector_m": [
+          0.0383310317993164,
+          0.0015516571002081
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 7,
+        "status": "ok",
+        "tile_px": [
+          192,
+          221
+        ]
+      },
+      "kind": "war_machine",
+      "weapon": "machine_pistol"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.623,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 53,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.12987457215786,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.291,
+        "contact_tick": 53,
+        "damage": 0.85,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 7.15,
+        "hp_before": 8,
+        "hp_final": 7.15,
+        "knockback_m": 0.12987457215786,
+        "knockback_vector_m": [
+          0.129848003387451,
+          0.00262703979387879
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          226,
+          195
+        ]
+      },
+      "kind": "robot_thug",
+      "weapon": "pistol"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.772,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 53,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.12987457215786,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.653,
+        "contact_tick": 53,
+        "damage": 0.9,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 7.1,
+        "hp_before": 8,
+        "hp_final": 7.1,
+        "knockback_m": 0.12987457215786,
+        "knockback_vector_m": [
+          0.129848003387451,
+          0.00262703979387879
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "robot_gunner",
+      "weapon": "pistol"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.677,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 53,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.518,
+        "contact_tick": 53,
+        "damage": 0.125,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 7.875,
+        "hp_before": 8,
+        "hp_final": 7.875,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sentry_turret",
+      "weapon": "pistol"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": true,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.706,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 53,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": true,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0899136438965797,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.54,
+        "contact_tick": 53,
+        "damage": 0.119999999999999,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 9.88,
+        "hp_before": 10,
+        "hp_final": 9.88,
+        "knockback_m": 0.0899136438965797,
+        "knockback_vector_m": [
+          0.0898952484130859,
+          0.00181871978566051
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "shield_robot",
+      "weapon": "pistol"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.636,
+        "contact_tick": 53,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 53,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 143,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0479529276490211,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.53,
+        "contact_tick": 53,
+        "damage": 0.375,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 25.625,
+        "hp_before": 26,
+        "hp_final": 25.625,
+        "knockback_m": 0.0479529276490211,
+        "knockback_vector_m": [
+          0.047943115234375,
+          0.000969983986578882
+        ],
+        "last_frame_tick": 77,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 7,
+        "status": "ok",
+        "tile_px": [
+          192,
+          221
+        ]
+      },
+      "kind": "war_machine",
+      "weapon": "pistol"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.71,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 0.999999940395355,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.999999940395355,
+        "body_travel_m": 0.173165947198868,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.178,
+        "contact_tick": 55,
+        "damage": 1.5,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 6.5,
+        "hp_before": 8,
+        "hp_final": 6.5,
+        "knockback_m": 0.173165947198868,
+        "knockback_vector_m": [
+          0.173130512237549,
+          0.00350272003561258
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 10,
+        "status": "ok",
+        "tile_px": [
+          209,
+          195
+        ]
+      },
+      "kind": "robot_thug",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.79,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 0.999999940395355,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.999999940395355,
+        "body_travel_m": 0.173165947198868,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.46,
+        "contact_tick": 55,
+        "damage": 1.8,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 6.2,
+        "hp_before": 8,
+        "hp_final": 6.2,
+        "knockback_m": 0.173165947198868,
+        "knockback_vector_m": [
+          0.173130512237549,
+          0.00350272003561258
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 10,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "robot_gunner",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.832,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.617,
+        "contact_tick": 55,
+        "damage": 0.5625,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 7.4375,
+        "hp_before": 8,
+        "hp_final": 7.4375,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 11,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sentry_turret",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.809,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.119884222745895,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.542,
+        "contact_tick": 55,
+        "damage": 3.75,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 6.25,
+        "hp_before": 10,
+        "hp_final": 6.25,
+        "knockback_m": 0.119884222745895,
+        "knockback_vector_m": [
+          0.11985969543457,
+          0.00242496002465487
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 11,
+        "status": "ok",
+        "tile_px": [
+          194,
+          192
+        ]
+      },
+      "kind": "shield_robot",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.77,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 0.999999940395355,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 0.999999940395355,
+        "body_travel_m": 0.0639383494853973,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.517,
+        "contact_tick": 55,
+        "damage": 0.899999999999999,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999795377254486,
+          0.0202276464551687
+        ],
+        "hp_after": 25.1,
+        "hp_before": 26,
+        "hp_final": 25.1,
+        "knockback_m": 0.0639383494853973,
+        "knockback_vector_m": [
+          0.0639252662658691,
+          0.00129331205971539
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 11,
+        "status": "ok",
+        "tile_px": [
+          192,
+          221
+        ]
+      },
+      "kind": "war_machine",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.491091012954712,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.816,
+        "contact_tick": 58,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 58,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.491091012954712,
+        "knockback_vector_m": [
+          0.491091012954712,
+          0
+        ],
+        "last_frame_tick": 148,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 14,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.491091012954712,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.262,
+        "contact_tick": 58,
+        "damage": 3,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 5,
+        "hp_before": 8,
+        "hp_final": 5,
+        "knockback_m": 0.491091012954712,
+        "knockback_vector_m": [
+          0.491091012954712,
+          0
+        ],
+        "last_frame_tick": 82,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          217,
+          203
+        ]
+      },
+      "kind": "robot_thug",
+      "weapon": "plasma_sword"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.491091012954712,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.65,
+        "contact_tick": 58,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 58,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.491091012954712,
+        "knockback_vector_m": [
+          0.491091012954712,
+          0
+        ],
+        "last_frame_tick": 148,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 14,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.491091012954712,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.61,
+        "contact_tick": 58,
+        "damage": 3.6,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 4.4,
+        "hp_before": 8,
+        "hp_final": 4.4,
+        "knockback_m": 0.491091012954712,
+        "knockback_vector_m": [
+          0.491091012954712,
+          0
+        ],
+        "last_frame_tick": 82,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          195,
+          192
+        ]
+      },
+      "kind": "robot_gunner",
+      "weapon": "plasma_sword"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.491091012954712,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.766,
+        "contact_tick": 58,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 58,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.491091012954712,
+        "knockback_vector_m": [
+          0.491091012954712,
+          0
+        ],
+        "last_frame_tick": 148,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 14,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.491091012954712,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.617,
+        "contact_tick": 58,
+        "damage": 1.125,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 6.875,
+        "hp_before": 8,
+        "hp_final": 6.875,
+        "knockback_m": 0.491091012954712,
+        "knockback_vector_m": [
+          0.491091012954712,
+          0
+        ],
+        "last_frame_tick": 82,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 11,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sentry_turret",
+      "weapon": "plasma_sword"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.491091012954712,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.704,
+        "contact_tick": 58,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 58,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.491091012954712,
+        "knockback_vector_m": [
+          0.491091012954712,
+          0
+        ],
+        "last_frame_tick": 148,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 14,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.491091012954712,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.474,
+        "contact_tick": 58,
+        "damage": 7.5,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 2.5,
+        "hp_before": 10,
+        "hp_final": 2.5,
+        "knockback_m": 0.491091012954712,
+        "knockback_vector_m": [
+          0.491091012954712,
+          0
+        ],
+        "last_frame_tick": 82,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 11,
+        "status": "ok",
+        "tile_px": [
+          225,
+          192
+        ]
+      },
+      "kind": "shield_robot",
+      "weapon": "plasma_sword"
+    },
+    {
+      "death": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.491091012954712,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.75,
+        "contact_tick": 58,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 58,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0.491091012954712,
+        "knockback_vector_m": [
+          0.491091012954712,
+          0
+        ],
+        "last_frame_tick": 148,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 14,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.491091012954712,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.517,
+        "contact_tick": 58,
+        "damage": 1.8,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 24.2,
+        "hp_before": 26,
+        "hp_final": 24.2,
+        "knockback_m": 0.491091012954712,
+        "knockback_vector_m": [
+          0.491091012954712,
+          0
+        ],
+        "last_frame_tick": 82,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          221
+        ]
+      },
+      "kind": "war_machine",
+      "weapon": "plasma_sword"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.847,
+        "contact_tick": 57,
+        "damage": 0.001,
+        "death_kind": "blown",
+        "death_style": "generic",
+        "death_tick": 57,
+        "hit_direction": [
+          0.999977290630341,
+          0.00674295704811811
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 147,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.473,
+        "contact_tick": 57,
+        "damage": 4.5,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999977290630341,
+          0.00674295704811811
+        ],
+        "hp_after": 3.5,
+        "hp_before": 8,
+        "hp_final": 3.5,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 81,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 82,
+        "status": "ok",
+        "tile_px": [
+          231,
+          204
+        ]
+      },
+      "kind": "robot_thug",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.98,
+        "contact_tick": 57,
+        "damage": 0.001,
+        "death_kind": "blown",
+        "death_style": "generic",
+        "death_tick": 57,
+        "hit_direction": [
+          0.999977290630341,
+          0.00674295704811811
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 147,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.673,
+        "contact_tick": 57,
+        "damage": 4.5,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999977290630341,
+          0.00674295704811811
+        ],
+        "hp_after": 3.5,
+        "hp_before": 8,
+        "hp_final": 3.5,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 81,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 82,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "robot_gunner",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.002,
+        "contact_tick": 57,
+        "damage": 0.001,
+        "death_kind": "blown",
+        "death_style": "generic",
+        "death_tick": 57,
+        "hit_direction": [
+          0.999977290630341,
+          0.00674295704811811
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 147,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.556,
+        "contact_tick": 57,
+        "damage": 6,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999977290630341,
+          0.00674295704811811
+        ],
+        "hp_after": 2,
+        "hp_before": 8,
+        "hp_final": 2,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 81,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 82,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sentry_turret",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.949,
+        "contact_tick": 57,
+        "damage": 0.001,
+        "death_kind": "blown",
+        "death_style": "generic",
+        "death_tick": 57,
+        "hit_direction": [
+          0.999977290630341,
+          0.00674295704811811
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 147,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.619,
+        "contact_tick": 57,
+        "damage": 4.5,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999977290630341,
+          0.00674295704811811
+        ],
+        "hp_after": 5.5,
+        "hp_before": 10,
+        "hp_final": 5.5,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 81,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 82,
+        "status": "ok",
+        "tile_px": [
+          196,
+          192
+        ]
+      },
+      "kind": "shield_robot",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.021,
+        "contact_tick": 57,
+        "damage": 0.001,
+        "death_kind": "blown",
+        "death_style": "generic",
+        "death_tick": 57,
+        "hit_direction": [
+          0.999977290630341,
+          0.00674295704811811
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 147,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.676,
+        "contact_tick": 57,
+        "damage": 6,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          0.999977290630341,
+          0.00674295704811811
+        ],
+        "hp_after": 20,
+        "hp_before": 26,
+        "hp_final": 20,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 81,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 82,
+        "status": "ok",
+        "tile_px": [
+          192,
+          221
+        ]
+      },
+      "kind": "war_machine",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.79,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.129874229431152,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 1.295,
+        "contact_tick": 55,
+        "damage": 0.85,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 7.15,
+        "hp_before": 8,
+        "hp_final": 7.15,
+        "knockback_m": 0.129874229431152,
+        "knockback_vector_m": [
+          0.129874229431152,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          226,
+          194
+        ]
+      },
+      "kind": "robot_thug",
+      "weapon": "assault-rifle"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.875,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.129874229431152,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.568,
+        "contact_tick": 55,
+        "damage": 0.9,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 7.1,
+        "hp_before": 8,
+        "hp_final": 7.1,
+        "knockback_m": 0.129874229431152,
+        "knockback_vector_m": [
+          0.129874229431152,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "robot_gunner",
+      "weapon": "assault-rifle"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.759,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.463,
+        "contact_tick": 55,
+        "damage": 0.125,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 7.875,
+        "hp_before": 8,
+        "hp_final": 7.875,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "sentry_turret",
+      "weapon": "assault-rifle"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": true,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.826,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": true,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0899124145507813,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.517,
+        "contact_tick": 55,
+        "damage": 0.119999999999999,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 9.88,
+        "hp_before": 10,
+        "hp_final": 9.88,
+        "knockback_m": 0.0899124145507813,
+        "knockback_vector_m": [
+          0.0899124145507813,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 6,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "kind": "shield_robot",
+      "weapon": "assault-rifle"
+    },
+    {
+      "death": {
+        "along_hit_cos": null,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": null,
+        "body_travel_m": 0,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.884,
+        "contact_tick": 55,
+        "damage": 0.001,
+        "death_kind": "shot",
+        "death_style": "generic",
+        "death_tick": 55,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 0,
+        "hp_before": 0.001,
+        "hp_final": 0,
+        "knockback_m": 0,
+        "knockback_vector_m": [
+          0,
+          0
+        ],
+        "last_frame_tick": 145,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": 0,
+        "signature_id": "",
+        "stagger_ticks": 0,
+        "status": "ok",
+        "tile_px": [
+          192,
+          192
+        ]
+      },
+      "hit": {
+        "along_hit_cos": 1,
+        "angle": "front",
+        "blocked": false,
+        "blood_spray_observed": false,
+        "body_along_hit_cos": 1,
+        "body_travel_m": 0.0479526519775391,
+        "burn_panic_vector_m": [
+          0,
+          0
+        ],
+        "capture_seconds": 0.636,
+        "contact_tick": 55,
+        "damage": 0.375,
+        "death_kind": "",
+        "death_style": "",
+        "death_tick": -1,
+        "hit_direction": [
+          1,
+          0
+        ],
+        "hp_after": 25.625,
+        "hp_before": 26,
+        "hp_final": 25.625,
+        "knockback_m": 0.0479526519775391,
+        "knockback_vector_m": [
+          0.0479526519775391,
+          0
+        ],
+        "last_frame_tick": 79,
+        "metal_spray_observed": true,
+        "primed_by_prior_contact": false,
+        "settle_ticks": null,
+        "signature_id": "",
+        "stagger_ticks": 7,
+        "status": "ok",
+        "tile_px": [
+          192,
+          221
+        ]
+      },
+      "kind": "war_machine",
+      "weapon": "assault-rifle"
+    }
+  ],
+  "total_seconds": 359.241
+}

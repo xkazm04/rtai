@@ -42,7 +42,7 @@ static func blast(f: RobotDeathBurst, a: int) -> void:
 
 
 ## The war machine's blow: a cream shock ring sweeping the street.
-static func ring(f: RobotDeathBurst, at: Vector2, b: int) -> void:
+static func ring(f: RobotDeathFx, at: Vector2, b: int) -> void:
 	if b < 0 or b >= 18:
 		return
 	var u: float = float(b) / 18.0

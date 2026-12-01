@@ -352,6 +352,10 @@
                   "minimum": 0,
                   "type": "number"
                 },
+                "hitstop_ticks": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
                 "kit": {
                   "enum": [
                     "cap",
@@ -415,6 +419,16 @@
                 },
                 "spray_cone_deg": {
                   "maximum": 360,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "streak_m": {
+                  "maximum": 4,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "streak_w_m": {
+                  "maximum": 0.5,
                   "minimum": 0,
                   "type": "number"
                 },
