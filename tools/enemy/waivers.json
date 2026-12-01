@@ -44,7 +44,6 @@
     "sergeant_mulroney/silhouette",
     "swat/dots",
     "swat/hit_react",
-    "war_machine/behaviour",
-    "war_machine/deaths_by_type"
+    "war_machine/behaviour"
   ]
 }

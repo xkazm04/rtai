@@ -80,12 +80,12 @@
     "reaction": 2
   },
   "chainsaw/robot_gunner": {
-    "death": 2,
+    "death": 3,
     "hit": 3,
     "reaction": 2
   },
   "chainsaw/robot_thug": {
-    "death": 2,
+    "death": 3,
     "hit": 3,
     "reaction": 2
   },
@@ -140,7 +140,7 @@
     "reaction": 3
   },
   "claw/robot_gunner": {
-    "death": 2,
+    "death": 3,
     "hit": 3,
     "reaction": 2
   },
@@ -175,7 +175,7 @@
     "reaction": 2
   },
   "claw/war_machine": {
-    "death": 2,
+    "death": 3,
     "hit": 2,
     "reaction": 2
   },
@@ -235,7 +235,7 @@
     "reaction": 2
   },
   "electro_baton/war_machine": {
-    "death": 2,
+    "death": 3,
     "hit": 3,
     "reaction": 2
   },
@@ -500,12 +500,12 @@
     "reaction": 3
   },
   "katana/robot_gunner": {
-    "death": 2,
+    "death": 3,
     "hit": 3,
     "reaction": 2
   },
   "katana/robot_thug": {
-    "death": 2,
+    "death": 3,
     "hit": 2,
     "reaction": 2
   },

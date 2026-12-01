@@ -502,8 +502,7 @@
           "state": "pass"
         },
         "deaths_by_type": {
-          "reason": "n35 baseline: 0 of 7 types; missing pierce (no route), slash (no route), rend (no route), electric (no route), plasma (no route), fire (no route), blast (no route)",
-          "state": "waived"
+          "state": "pass"
         },
         "dots": {
           "state": "pass"
