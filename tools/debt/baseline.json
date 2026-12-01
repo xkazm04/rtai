@@ -374,7 +374,9 @@
         "2026-12-01: --matrix-frame (W3 matrix framing) for n36 routes2 (dev_loc 53691 -> 53723)",
         "2026-12-01: --war-saw-pop, --war-overload for n36 routes2 (dev_loc 53723 -> 53731)",
         "2026-12-01: war_take GTAI_TAKE_HP for n36 routes2 (dev_loc 53731 -> 53734)",
-        "2026-12-01: n36 merge: routes2 (dev_loc 55057 -> 55064)"
+        "2026-12-01: n36 merge: routes2 (dev_loc 55057 -> 55064)",
+        "2026-12-01: --hud-fx for n36 hudfx (settings rows, damaged signal, hurt kick, overlay mounts) (dev_loc 53613 -> 53623)",
+        "2026-12-01: n36 merge: hudfx (dev_loc 55064 -> 55069)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -394,7 +396,7 @@
         "project/dev/foes_n33": 1492,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2750,
+        "project/dev/gauntlet": 2754,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -428,13 +430,13 @@
         "project/dev/servo": 434,
         "project/dev/showcase": 7156,
         "project/dev/sim": 1091,
-        "project/dev/survival": 298,
+        "project/dev/survival": 299,
         "project/dev/test_menu": 374,
         "project/dev/test_player": 238,
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 55064
+      "total": 55069
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -670,16 +672,18 @@
         "2026-12-01: --ranged-tell for n36 tells (files_near_cap 14 -> 16)",
         "2026-12-01: n36 merge: tells (files_near_cap 18 -> 17)",
         "2026-12-01: --war-saw-pop, --war-overload for n36 routes2 (files_near_cap 16 -> 17)",
-        "2026-12-01: n36 merge: routes2 (files_near_cap 18 -> 17)"
+        "2026-12-01: n36 merge: routes2 (files_near_cap 18 -> 17)",
+        "2026-12-01: --hud-fx for n36 hudfx (settings rows, damaged signal, hurt kick, overlay mounts) (files_near_cap 15 -> 16)",
+        "2026-12-01: n36 merge: hudfx (files_near_cap 18 -> 17)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
         "project/boot/collect_call/view/fx_view.gd": 277,
-        "project/boot/launch_args.gd": 274,
+        "project/boot/launch_args.gd": 275,
         "project/boot/prologue/prologue_command_view.gd": 287,
-        "project/boot/quest1_game.gd": 273,
+        "project/boot/quest1_game.gd": 277,
         "project/dev/arena/arena_game.gd": 299,
-        "project/dev/gauntlet/gauntlet.gd": 283,
+        "project/dev/gauntlet/gauntlet.gd": 285,
         "project/dev/showcase/city_fight.gd": 300,
         "project/features/arena/arena_rigs.gd": 294,
         "project/features/bosses/boss_hook.gd": 281,
@@ -860,7 +864,9 @@
         "2026-12-01: --ranged-tell for n36 tells (files_past_soft_cap 100 -> 100)",
         "2026-12-01: n36 merge: tells (files_past_soft_cap 102 -> 101)",
         "2026-12-01: --war-saw-pop, --war-overload for n36 routes2 (files_past_soft_cap 99 -> 99)",
-        "2026-12-01: n36 merge: routes2 (files_past_soft_cap 102 -> 101)"
+        "2026-12-01: n36 merge: routes2 (files_past_soft_cap 102 -> 101)",
+        "2026-12-01: --hud-fx for n36 hudfx (settings rows, damaged signal, hurt kick, overlay mounts) (files_past_soft_cap 99 -> 102)",
+        "2026-12-01: n36 merge: hudfx (files_past_soft_cap 105 -> 104)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -870,10 +876,11 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 277,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 274,
+        "project/boot/launch_args.gd": 275,
         "project/boot/prologue/prologue_command_view.gd": 287,
         "project/boot/prologue/prologue_game.gd": 208,
-        "project/boot/quest1_game.gd": 273,
+        "project/boot/quest1_game.gd": 277,
+        "project/boot/quest1_settings_panel.gd": 222,
         "project/core/replay/replay_log.gd": 204,
         "project/dev/arena/arena_game.gd": 299,
         "project/dev/audio/audio_riot.gd": 201,
@@ -885,7 +892,7 @@
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_studio.gd": 221,
-        "project/dev/gauntlet/gauntlet.gd": 283,
+        "project/dev/gauntlet/gauntlet.gd": 285,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -896,7 +903,7 @@
         "project/dev/showcase/combat_reel.gd": 258,
         "project/dev/showcase/d5_hero_run.gd": 265,
         "project/dev/showcase/reel_director.gd": 209,
-        "project/dev/survival/survival.gd": 216,
+        "project/dev/survival/survival.gd": 217,
         "project/dev/weapon_art/weapon_lineup_run.gd": 210,
         "project/features/arena/arena_rigs.gd": 294,
         "project/features/arena/prop_occlusion.gd": 206,
@@ -918,7 +925,8 @@
         "project/features/city/view/city_view.gd": 259,
         "project/features/combat/ai/enemy_pit.gd": 244,
         "project/features/combat/ai/enemy_roster.gd": 255,
-        "project/features/combat/combat_arena.gd": 259,
+        "project/features/combat/combat_arena.gd": 267,
+        "project/features/combat/hit_feel/feel_cam.gd": 212,
         "project/features/combat/hit_feel/hit_feel.gd": 227,
         "project/features/combat/kills/kill_char_fx.gd": 203,
         "project/features/combat/kills/kill_lab.gd": 213,
@@ -961,11 +969,12 @@
         "project/tests/unit/test_kill_card_scale.gd": 248,
         "project/tests/unit/test_ohm_short_circuit.gd": 208,
         "project/tests/unit/test_overkill_carry.gd": 208,
+        "project/tests/unit/test_player_settings.gd": 204,
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_spark_body.gd": 201,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 101
+      "total": 104
     },
     "lane_named_dev_dirs": {
       "accepted": [

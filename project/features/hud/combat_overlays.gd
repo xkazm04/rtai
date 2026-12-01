@@ -1,0 +1,110 @@
+class_name CombatOverlays
+extends CanvasLayer
+## n36 hudfx (the owner's n35 notes): the three HUD options of PlayerSettings over a fight, in
+## screen px on the world UI layer (under the HUD and the kill beat): EnemyBars (`enemy_bars`: a
+## bar over every multi-hp or hurt enemy's drawn head), DamageNumbers (`damage_numbers`: RPG
+## numbers thrown off the drawn body) and Rivet's hit reaction (`hit_reaction`: HitTone's red
+## edge tone plus FeelCam.hurt's kick). Each reads its setting every frame, so the pause card's
+## toggles apply at once. One mount per view, for every mode: quest 1, the gauntlet, survival,
+## the range (`CombatOverlays.attach(view, stage)`). Listens to CombatArena.damaged; view only.
+## `--hud-fx=off` draws none of it whatever the settings (the before).
+
+const FLAG: String = "--hud-fx"
+const NODE_NAME: StringName = &"CombatOverlays"
+
+var settings: PlayerSettings
+var view: CollectCallView
+var arena: CombatArena
+var tick_of: Callable = func() -> int: return 0
+var figures: FigureTop
+var bars: EnemyBars = EnemyBars.new()
+var numbers: DamageNumbers = DamageNumbers.new()
+var tone: HitTone = HitTone.new()
+
+
+static func on() -> bool:
+	return LaunchArgs.value(FLAG) != "off"
+
+
+## Mounts the overlays on `p_view` for `p_stage`'s arena, once (a second call returns the first).
+## `cast`: the arena rigs (found beside the view when null); `p_settings`: the settings object the
+## mode holds (PlayerSettings.shared() when null). A view under reduced motion stays so.
+static func attach(
+	p_view: CollectCallView,
+	p_stage: CollectCallStage,
+	cast: ArenaRigs = null,
+	p_settings: PlayerSettings = null
+) -> CombatOverlays:
+	var old: Node = p_view.get_node_or_null(NodePath(String(NODE_NAME)))
+	if old is CombatOverlays:
+		return old as CombatOverlays
+	var o: CombatOverlays = CombatOverlays.new()
+	o.name = NODE_NAME
+	o.layer = RenderLayers.canvas(&"world_ui")
+	o.settings = p_settings if p_settings != null else PlayerSettings.shared()
+	o.view = p_view
+	if o.settings.reduced_motion:
+		p_view.fx_view.reduced_motion = true
+	o.wire(p_stage.arena, func() -> int: return p_stage.tick, FigureTop.new(p_view, cast))
+	p_view.add_child(o)
+	Log.info(
+		"hudfx",
+		(
+			"overlays on: bars %s, numbers %s, hit reaction %s, --hud-fx %s"
+			% [o.settings.enemy_bars, o.settings.damage_numbers, o.settings.hit_reaction, on()]
+		)
+	)
+	return o
+
+
+## Mounts the overlays on the CollectCallView among `node`'s siblings, if any (the gauntlet's
+## and survival's HUD call it from their _ready; the arena rigs are found beside it later).
+static func mount_beside(node: Node, p_stage: CollectCallStage) -> void:
+	if node.get_parent() == null or p_stage == null:
+		return
+	for child: Node in node.get_parent().get_children():
+		if child is CollectCallView:
+			@warning_ignore("return_value_discarded")
+			attach(child as CollectCallView, p_stage)
+			return
+
+
+## Hands the arena, the stage clock and the figure finder to the three overlays and listens to
+## the arena's hits (attach calls it; a test calls it with no view).
+func wire(p_arena: CombatArena, p_tick_of: Callable, p_figures: FigureTop) -> void:
+	arena = p_arena
+	tick_of = p_tick_of
+	figures = p_figures
+	tone.tick_of = tick_of
+	numbers.tick_of = tick_of
+	numbers.figures = figures
+	bars.figures = figures
+	bars.tick_of = tick_of
+	bars.arena = arena
+	for child: CanvasItem in [tone, bars, numbers]:
+		add_child(child)
+	@warning_ignore("return_value_discarded")
+	arena.damaged.connect(_on_damaged)
+
+
+func _process(_delta: float) -> void:
+	var lit: bool = on()
+	bars.visible = lit and settings.enemy_bars
+	numbers.visible = lit and settings.damage_numbers
+	tone.visible = lit and settings.hit_reaction
+
+
+func _on_damaged(
+	victim: Fighter, amount: float, _weapon: StringName, _at: Vector2, k: float
+) -> void:
+	if not on():
+		return
+	if victim == arena.rivet:
+		if settings.hit_reaction:
+			tone.hit(amount, victim.max_hp)
+			if view != null and view.feel_cam != null:
+				var now: int = tick_of.call()
+				@warning_ignore("return_value_discarded")
+				view.feel_cam.hurt(amount, victim.max_hp, victim.hurt_dir, now)
+	elif settings.damage_numbers:
+		numbers.add(victim, amount, k, not victim.alive())

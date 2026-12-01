@@ -47,6 +47,8 @@ func _ready() -> void:
 	_meter(panel, guard_meter, 81, 5)
 	guard_meter.name = &"GuardMeter"
 	guard_meter.hide()
+	if session != null:  # n36 hudfx: enemy bars, damage numbers, the hit reaction
+		CombatOverlays.mount_beside(self, session.stage)
 
 
 func _process(_delta: float) -> void:

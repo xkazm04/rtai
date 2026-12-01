@@ -2,7 +2,8 @@ class_name Quest1SettingsPanel
 extends VBoxContainer
 ## The pause card's settings: master volume, reduced motion, a frame cap and the rumble level on a
 ## handheld device row (device / 30 / 40 / 60; full / half / off), the frame pacing elsewhere
-## (efficient / steady, n9 Call P-3), and a keyboard rebind per action
+## (efficient / steady, n9 Call P-3), the n36 HUD options (enemy bars, hit reaction, damage
+## numbers: on / off), and a keyboard rebind per action
 ## (press the button, then the new key; Esc or any pad button cancels). Every change is applied and
 ## saved at once (PlayerSettings, to `save_path`; "" = not saved); `changed` tells the game to
 ## refresh what reads the flags. A rebuild keeps the focus on the same button (d9-handheld: a pad
@@ -13,6 +14,12 @@ signal changed
 
 const STEP: float = 0.1
 const REBINDS: Array[StringName] = PlayerSettings.REBINDABLE
+## n36: the HUD option rows (PlayerSettings.HUD_FLAGS): field -> [loc key, English fallback].
+const HUD_LABELS: Dictionary[String, Array] = {
+	"enemy_bars": [&"SETTINGS__ENEMY_BARS", "Enemy health bars: %s"],
+	"hit_reaction": [&"SETTINGS__HIT_REACTION", "Hit reaction: %s"],
+	"damage_numbers": [&"SETTINGS__DAMAGE_NUMBERS", "Damage numbers: %s"],
+}
 
 var settings: PlayerSettings
 var save_path: String = PlayerSettings.PATH
@@ -95,6 +102,8 @@ func _build_rows() -> void:
 			pacing_label(settings.pacing),
 			[[_text.resolve(&"SLICE__TOGGLE", "Toggle"), _cycle_pacing]]
 		)
+	for field: String in PlayerSettings.HUD_FLAGS:
+		_row(hud_label(field), [[_text.resolve(&"SLICE__TOGGLE", "Toggle"), _hud_toggle(field)]])
 	# d9-handheld: no keyboard rebind rows on a handheld tier (the pad has none; Steam Input remaps)
 	var rebinds: Array[StringName] = REBINDS.duplicate()
 	if DeviceProfile.shared().is_handheld():
@@ -179,6 +188,25 @@ func _cycle_pacing() -> void:
 	settings.pacing = all[(all.find(settings.pacing) + 1) % all.size()]
 	_commit()
 	_rebuild()
+
+
+## The row text of HUD option `field`, e.g. "Enemy health bars: on".
+func hud_label(field: String) -> String:
+	var on: bool = settings.get(field)
+	var state: String = _text.resolve(
+		&"SETTINGS__ON" if on else &"SETTINGS__OFF", "on" if on else "off"
+	)
+	var spec: Array = HUD_LABELS[field]
+	var key: StringName = spec[0]
+	var fallback: String = spec[1]
+	return _text.resolve(key, fallback) % state
+
+
+func _hud_toggle(field: String) -> Callable:
+	return func() -> void:
+		settings.set(field, not settings.get(field))
+		_commit()
+		_rebuild()
 
 
 func _wait(action: StringName) -> void:

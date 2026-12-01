@@ -10,6 +10,15 @@ extends RefCounted
 
 ## A trigger rested this long lights up again with the weapon's ignite_kick_px (the flamer).
 const IGNITE_IDLE_TICKS: int = 20
+## n36 hudfx, Rivet hurt: the kick along the blow, screen px by the share of his hp the hit took
+## (HURT_PX_MIN + HURT_PX_PER_HP x share, up to HURT_PX_MAX), over HURT_TICKS; a hit of
+## HURT_SHAKE_SHARE of his hp or more also shakes (camera.json HURT_SHAKE).
+const HURT_PX_MIN: float = 2.5
+const HURT_PX_PER_HP: float = 40.0
+const HURT_PX_MAX: float = 7.0
+const HURT_TICKS: int = 9
+const HURT_SHAKE_SHARE: float = 0.15
+const HURT_SHAKE: StringName = &"hit"
 
 var feel: HitFeel
 var budget: FeelBudget
@@ -32,6 +41,8 @@ var _seen: Dictionary[Shot, bool] = {}
 var _last_fire: Dictionary[StringName, int] = {}
 ## A stop waiting for its tick: (ticks, tick it starts); x 0 = none.
 var _pending: Vector2i = Vector2i.ZERO
+## The tick of the last hurt kick (one a tick: a shotgun's pellets kick once).
+var _hurt_tick: int = -1
 
 
 static func attach(arena: CombatArena, p_clock: SimClock, p_feel: HitFeel = null) -> FeelCam:
@@ -131,6 +142,31 @@ func spin_tremor(tick: int) -> Vector2:
 		return Vector2.ZERO
 	var amp: float = px * float(trig.spin) / float(full)
 	return Vector2(sin(tick * 1.1), cos(tick * 1.6)) * amp  # about 10 and 15 Hz: a rumble, not a blur
+
+
+## n36 hudfx: Rivet hurt (CombatOverlays calls it while the hit reaction is on): a kick along the
+## blow `dir`, sized by the share of `max_hp` the hit's `amount` took, one a tick. It skips the
+## per-tick kick budget (a held Gatling's fire kick would refuse it every tick) but not the
+## kick_px_max cap; a big hit also shakes, inside the shake budget. None under `--feel=off` or
+## reduced motion. True when it kicked.
+func hurt(amount: float, max_hp: float, dir: Vector2, tick: int) -> bool:
+	if not feel.enabled or reduced_motion or tick == _hurt_tick:
+		return false
+	var share: float = amount / maxf(max_hp, 0.001)
+	if share >= HURT_SHAKE_SHARE and budget.take_shake(tick):
+		_rig.kick(HURT_SHAKE, tick)
+	if dir == Vector2.ZERO:
+		return false
+	_hurt_tick = tick
+	var v: Vector2 = dir.normalized() * hurt_px(share)
+	_kicks.append(Vector4(v.x, v.y, tick, HURT_TICKS))
+	kicks += 1
+	return true
+
+
+## The hurt kick in screen px for a hit that took `share` of Rivet's hp.
+static func hurt_px(share: float) -> float:
+	return clampf(HURT_PX_MIN + HURT_PX_PER_HP * share, HURT_PX_MIN, HURT_PX_MAX)
 
 
 func _on_struck(victim: Fighter, dir: Vector2, lethal: bool, weapon: StringName) -> void:
