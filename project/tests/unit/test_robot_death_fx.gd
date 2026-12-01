@@ -170,6 +170,7 @@ func test_only_a_live_sprite_is_a_card_and_hidden_extras_stay_behind() -> void:
 	hidden.texture = _card.texture
 	hidden.hide()
 	_card.add_child(hidden)
+	_card.add_child(Sprite2D.new())  # visible, nothing drawn
 	var copy: Node2D = autofree(RobotDeaths.copy_card(_card, _card.position))
 	assert_eq(copy.get_child(0).get_child_count(), 1, "only the visible extra")
 	assert_eq((copy.get_child(0) as Node2D).position, Vector2.ZERO, "on its ground point")
