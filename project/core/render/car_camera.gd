@@ -4,6 +4,8 @@ extends RefCounted
 ## and the speed camera's zoom (the px/m eased from ppm at rest toward ppm_top at top_mps, its
 ## rate capped so the zoom never pumps). View only; no feature names, no sim state.
 
+## A menu mode's `--car-cam` (menu flags never reach LaunchArgs); "" reads the flag.
+static var mode_override: String = ""
 ## The speed camera's state (`--car-cam=speed`): the px/m it eases along, -1 until the first tick.
 var zoom_ppm: float = -1.0
 
@@ -53,8 +55,10 @@ static func lead_at(per_mps: float, cap_m: float, speed: float) -> float:
 	return minf(per_mps * speed, cap_m)
 
 
-## `--car-cam=speed` (launch_flags.json; `fixed` or absent = the before).
+## `--car-cam=speed` (launch_flags.json; `fixed` or absent = the before), or a menu mode's pick.
 static func speed_on() -> bool:
+	if mode_override != "":
+		return mode_override == "speed"
 	return LaunchArgs.value("--car-cam") == "speed"
 
 

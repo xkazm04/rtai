@@ -313,6 +313,20 @@
       "sim": false,
       "status": "live"
     },
+    "drive_start": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "",
+      "decision": "2026-12-02 DECISION vehicles/drive-start (w07 VC-18)",
+      "default": "",
+      "flag": "--drive-start",
+      "kind": "dev",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-18: <place id | x,y>: free roam starts Rivet on foot beside a parked sedan there (boot/drive_start.gd); absent = the usual start",
+      "retire": "keep: the drive start for feel takes and the menu City drive",
+      "sim": true,
+      "status": "live"
+    },
     "edge_marks": {
       "added": "2026-12-01",
       "area": "unclassified",
