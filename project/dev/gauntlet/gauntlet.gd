@@ -136,6 +136,9 @@ func _open_view(film: bool) -> void:
 	view.px_per_m = camera_ppm
 	view.bind(session.stage, CollectCallWorld.new(session.stage), null)
 	add_child(view)
+	# n35 audio: the visible view voices foes and guns, as the arena does (headless stays silent).
+	@warning_ignore("return_value_discarded")
+	StageAudio.attach(self, session.stage, null, Events, run.seed)
 	view.hud_view.visible = false
 	hud = GauntletHud.new()
 	hud.session = session
