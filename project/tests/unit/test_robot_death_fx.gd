@@ -159,6 +159,19 @@ func test_binding_keeps_its_arena() -> void:
 	assert_eq(_arena.kill_landed.get_connections().size(), 1, "one listener")
 
 
+func test_a_reused_id_has_no_previous_weapon_burn_or_body_age() -> void:
+	_deaths.clock = RobotDeathDecay.new()
+	_deaths.clock.local = true
+	_deaths.clock.decay = CorpseDecay.shipped()
+	_arena.kill_landed.emit(_h, &"flamethrower", Vector2.RIGHT, _h.pos, &"burned")
+	assert_eq(_deaths.type_of(_h.id), DamageTypes.FIRE)
+	assert_true(_deaths.clock.decay.bodies.has(_h.id))
+	_deaths.forget(_h.id)
+	assert_eq(_deaths.weapon_of(_h.id), &"")
+	assert_eq(_deaths.type_of(_h.id), DamageTypes.NONE)
+	assert_false(_deaths.clock.decay.bodies.has(_h.id))
+
+
 func test_only_a_live_sprite_is_a_card_and_hidden_extras_stay_behind() -> void:
 	var rig: CutRig = add_child_autofree(CutRig.new())
 	rig.set_meta(&"robot_thug_card", autofree(Node2D.new()))

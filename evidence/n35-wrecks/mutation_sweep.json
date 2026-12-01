@@ -1,0 +1,244 @@
+{
+  "baseline_ms": 184170,
+  "counts": {
+    "invalid": 0,
+    "killed": 16,
+    "survived": 4,
+    "timeout": 0
+  },
+  "file": "features/combat/kills/robot_deaths.gd",
+  "first_import_ms": null,
+  "head": "a916c3ffcba7e5d101137ba18ab548b257346fec",
+  "max": 20,
+  "mutants": [
+    {
+      "after": "==",
+      "before": "!=",
+      "col": 11,
+      "id": 5,
+      "line": 41,
+      "ms": 24071,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "17 failing test(s)"
+    },
+    {
+      "after": "pass",
+      "before": "clock.book(victim.id, arena.tick)",
+      "col": 3,
+      "id": 6,
+      "line": 42,
+      "ms": 27418,
+      "op": "delete",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "",
+      "before": "not ",
+      "col": 5,
+      "id": 7,
+      "line": 43,
+      "ms": 25846,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "5 failing test(s)"
+    },
+    {
+      "after": "or",
+      "before": "and",
+      "col": 26,
+      "id": 16,
+      "line": 74,
+      "ms": 25707,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "9 failing test(s)"
+    },
+    {
+      "after": "or",
+      "before": "and",
+      "col": 56,
+      "id": 17,
+      "line": 74,
+      "ms": 24319,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "9 failing test(s)"
+    },
+    {
+      "after": "==",
+      "before": "!=",
+      "col": 65,
+      "id": 18,
+      "line": 74,
+      "ms": 21753,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 25,
+      "id": 28,
+      "line": 105,
+      "ms": 23758,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "4 failing test(s)"
+    },
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 42,
+      "id": 29,
+      "line": 105,
+      "ms": 25589,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "7 failing test(s)"
+    },
+    {
+      "after": "and",
+      "before": "or",
+      "col": 19,
+      "id": 31,
+      "line": 106,
+      "ms": 24827,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": "and",
+      "before": "or",
+      "col": 30,
+      "id": 32,
+      "line": 106,
+      "ms": 24537,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "pass",
+      "before": "_fx.erase(id)",
+      "col": 4,
+      "id": 35,
+      "line": 109,
+      "ms": 22085,
+      "op": "delete",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "pass",
+      "before": "taken.erase(id)",
+      "col": 4,
+      "id": 36,
+      "line": 111,
+      "ms": 23641,
+      "op": "delete",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "==",
+      "before": "!=",
+      "col": 14,
+      "id": 37,
+      "line": 112,
+      "ms": 25821,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "7 failing test(s)"
+    },
+    {
+      "after": "pass",
+      "before": "clock.apply(_fx[id], id)",
+      "col": 4,
+      "id": 38,
+      "line": 113,
+      "ms": 24989,
+      "op": "delete",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "pass",
+      "before": "_weapon.erase(id)",
+      "col": 2,
+      "id": 39,
+      "line": 118,
+      "ms": 20007,
+      "op": "delete",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "pass",
+      "before": "_kind.erase(id)",
+      "col": 2,
+      "id": 40,
+      "line": 120,
+      "ms": 20751,
+      "op": "delete",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "==",
+      "before": "!=",
+      "col": 11,
+      "id": 41,
+      "line": 121,
+      "ms": 21495,
+      "op": "cmp_flip",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "pass",
+      "before": "clock.revive(id)",
+      "col": 3,
+      "id": 42,
+      "line": 122,
+      "ms": 21041,
+      "op": "delete",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 11,
+      "id": 43,
+      "line": 126,
+      "ms": 26885,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 11,
+      "id": 44,
+      "line": 129,
+      "ms": 21656,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    }
+  ],
+  "mutants_total": 23,
+  "schema": "gtai.mutate/1",
+  "score": 0.8,
+  "tests": [
+    "test_robot_wrecks",
+    "test_robot_fall_cells",
+    "test_robot_death_fx"
+  ],
+  "total_ms": 666539
+}

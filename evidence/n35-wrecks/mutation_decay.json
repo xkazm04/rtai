@@ -1,0 +1,242 @@
+{
+  "baseline_ms": 172814,
+  "counts": {
+    "invalid": 3,
+    "killed": 15,
+    "survived": 2,
+    "timeout": 0
+  },
+  "file": "features/combat/kills/robot_death_decay.gd",
+  "first_import_ms": null,
+  "head": "a916c3ffcba7e5d101137ba18ab548b257346fec",
+  "max": 20,
+  "mutants": [
+    {
+      "after": "0",
+      "before": "1",
+      "col": 24,
+      "id": 2,
+      "line": 8,
+      "ms": 18110,
+      "op": "literal",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "not (LaunchArgs.value(\"              \") != \"   \")",
+      "before": "LaunchArgs.value(\"--robot-wrecks\") != \"off\"",
+      "col": 9,
+      "id": 3,
+      "line": 13,
+      "ms": 22990,
+      "op": "return",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "==",
+      "before": "!=",
+      "col": 44,
+      "id": 4,
+      "line": 13,
+      "ms": 22404,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "",
+      "before": "not ",
+      "col": 5,
+      "id": 5,
+      "line": 17,
+      "ms": 23031,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "and",
+      "before": "or",
+      "col": 19,
+      "id": 6,
+      "line": 17,
+      "ms": 22137,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "false",
+      "before": "true",
+      "col": 16,
+      "id": 7,
+      "line": 25,
+      "ms": 22195,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "pass",
+      "before": "decay.bodies.add(id, tick)",
+      "col": 3,
+      "id": 8,
+      "line": 35,
+      "ms": 21565,
+      "op": "delete",
+      "verdict": "invalid",
+      "via": "parse or compile error"
+    },
+    {
+      "after": "0",
+      "before": "1",
+      "col": 17,
+      "id": 9,
+      "line": 36,
+      "ms": 19225,
+      "op": "literal",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "==",
+      "before": "!=",
+      "col": 16,
+      "id": 10,
+      "line": 42,
+      "ms": 22353,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "7 failing test(s)"
+    },
+    {
+      "after": "or",
+      "before": "and",
+      "col": 24,
+      "id": 11,
+      "line": 42,
+      "ms": 22450,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "7 failing test(s)"
+    },
+    {
+      "after": "==",
+      "before": "!=",
+      "col": 44,
+      "id": 12,
+      "line": 42,
+      "ms": 23468,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "or",
+      "before": "and",
+      "col": 11,
+      "id": 13,
+      "line": 45,
+      "ms": 24488,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "==",
+      "before": "!=",
+      "col": 20,
+      "id": 14,
+      "line": 45,
+      "ms": 25942,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "6 failing test(s)"
+    },
+    {
+      "after": "pass",
+      "before": "decay.bodies.step(tick)",
+      "col": 3,
+      "id": 15,
+      "line": 46,
+      "ms": 24578,
+      "op": "delete",
+      "verdict": "killed",
+      "via": "6 failing test(s)"
+    },
+    {
+      "after": "pass",
+      "before": "decay.bodies.forget(id)",
+      "col": 3,
+      "id": 16,
+      "line": 52,
+      "ms": 22376,
+      "op": "delete",
+      "verdict": "invalid",
+      "via": "parse or compile error"
+    },
+    {
+      "after": "/",
+      "before": "*",
+      "col": 20,
+      "id": 17,
+      "line": 58,
+      "ms": 22470,
+      "op": "arith",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": "pass",
+      "before": "step(tick)",
+      "col": 2,
+      "id": 18,
+      "line": 63,
+      "ms": 22422,
+      "op": "delete",
+      "verdict": "invalid",
+      "via": "parse or compile error"
+    },
+    {
+      "after": "",
+      "before": "not ",
+      "col": 5,
+      "id": 19,
+      "line": 64,
+      "ms": 21905,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "true",
+      "before": "false",
+      "col": 10,
+      "id": 20,
+      "line": 65,
+      "ms": 39672,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "false",
+      "before": "true",
+      "col": 9,
+      "id": 21,
+      "line": 67,
+      "ms": 23623,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    }
+  ],
+  "mutants_total": 21,
+  "schema": "gtai.mutate/1",
+  "score": 0.8823529411764706,
+  "tests": [
+    "test_robot_wrecks"
+  ],
+  "total_ms": 649357
+}

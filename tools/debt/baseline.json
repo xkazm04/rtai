@@ -341,7 +341,10 @@
         "2026-11-30: n35 types: TypeStagger hook in CombatArena.damage + the type TTK matrix runner (dev_loc 52562 -> 52843)",
         "2026-11-30: --bot-switch for n35 types (dev_loc 52833 -> 52834)",
         "2026-12-01: merge int-n35: both lanes' flags in launch_args + gauntlet KNOWN_FLAGS (dev_loc 53316 -> 53318)",
-        "2026-12-01: merge int-n35 into n35-coverage: both sides' flag lines (dev_loc 53328 -> 53327)"
+        "2026-12-01: merge int-n35 into n35-coverage: both sides' flag lines (dev_loc 53328 -> 53327)",
+        "2026-12-01: --robot-wrecks for n35 wrecks: robot view decay wiring and the matched street take (dev_loc 53039 -> 53103)",
+        "2026-12-01: Frame and tick evidence for the n35 wrecks comparison (dev_loc 53101 -> 53129)",
+        "2026-12-01: n35 merge: wrecks (dev_loc 53416 -> 53421)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -352,15 +355,15 @@
         "project/dev/bots": 694,
         "project/dev/cast": 4385,
         "project/dev/controls": 978,
-        "project/dev/deaths_n35": 83,
+        "project/dev/deaths_n35": 170,
         "project/dev/enemy_ai": 2560,
-        "project/dev/fight_n33": 2703,
+        "project/dev/fight_n33": 2704,
         "project/dev/foes_n31": 1280,
         "project/dev/foes_n32": 217,
         "project/dev/foes_n33": 1380,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2725,
+        "project/dev/gauntlet": 2730,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -392,12 +395,12 @@
         "project/dev/servo": 434,
         "project/dev/showcase": 7156,
         "project/dev/sim": 1091,
-        "project/dev/survival": 228,
+        "project/dev/survival": 229,
         "project/dev/test_player": 238,
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 53327
+      "total": 53421
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -620,7 +623,8 @@
         "2026-11-30: tell_stills ruler fixes for n35 coverage (files_near_cap 14 -> 14)",
         "2026-11-30: campaign cadence profile and recorded-input compatibility for n35 cadence (files_near_cap 14 -> 15)",
         "2026-12-01: --human-flinch for n35 react2 (files_near_cap 14 -> 14)",
-        "2026-11-30: n35 types: TypeSparks drawn in FxView (3 lines) (files_near_cap 14 -> 14)"
+        "2026-11-30: n35 types: TypeSparks drawn in FxView (3 lines) (files_near_cap 14 -> 14)",
+        "2026-12-01: --robot-wrecks for n35 wrecks: robot view decay wiring and the matched street take (files_near_cap 15 -> 15)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -629,10 +633,10 @@
         "project/dev/arena/arena_game.gd": 299,
         "project/dev/foes_n33/tell_stills.gd": 298,
         "project/dev/showcase/city_fight.gd": 300,
-        "project/features/arena/arena_rigs.gd": 292,
+        "project/features/arena/arena_rigs.gd": 294,
         "project/features/bosses/boss_hook.gd": 281,
         "project/features/bosses/servo/servo_rig.gd": 287,
-        "project/features/combat/kills/kill_view.gd": 286,
+        "project/features/combat/kills/kill_view.gd": 296,
         "project/features/combat/react/react_link.gd": 296,
         "project/features/combat/weapons/art/weapon_art.gd": 274,
         "project/features/combat/weapons/art/weapon_fx_art.gd": 287,
@@ -784,7 +788,9 @@
         "2026-11-30: --bot-switch for n35 types (files_past_soft_cap 84 -> 84)",
         "2026-11-30: n35 types: armour tests pinned with --damage-types=off (before_all/after_all) (files_past_soft_cap 84 -> 88)",
         "2026-12-01: merge int-n35: both lanes' flags in launch_args + gauntlet KNOWN_FLAGS (files_past_soft_cap 95 -> 95)",
-        "2026-12-01: merge int-n35 into n35-coverage: both sides' flag lines (files_past_soft_cap 97 -> 97)"
+        "2026-12-01: merge int-n35 into n35-coverage: both sides' flag lines (files_past_soft_cap 97 -> 97)",
+        "2026-12-01: --robot-wrecks for n35 wrecks: robot view decay wiring and the matched street take (files_past_soft_cap 92 -> 92)",
+        "2026-12-01: n35 merge: wrecks (files_past_soft_cap 97 -> 97)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -794,7 +800,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 274,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 262,
+        "project/boot/launch_args.gd": 263,
         "project/boot/prologue/prologue_command_view.gd": 253,
         "project/boot/prologue/prologue_game.gd": 202,
         "project/boot/quest1_game.gd": 273,
@@ -809,7 +815,7 @@
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_stills.gd": 298,
-        "project/dev/gauntlet/gauntlet.gd": 258,
+        "project/dev/gauntlet/gauntlet.gd": 263,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -820,9 +826,9 @@
         "project/dev/showcase/combat_reel.gd": 258,
         "project/dev/showcase/d5_hero_run.gd": 265,
         "project/dev/showcase/reel_director.gd": 209,
-        "project/dev/survival/survival.gd": 207,
+        "project/dev/survival/survival.gd": 208,
         "project/dev/weapon_art/weapon_lineup_run.gd": 210,
-        "project/features/arena/arena_rigs.gd": 292,
+        "project/features/arena/arena_rigs.gd": 294,
         "project/features/arena/prop_occlusion.gd": 206,
         "project/features/bosses/boss_bot.gd": 202,
         "project/features/bosses/boss_fight.gd": 269,
@@ -844,7 +850,7 @@
         "project/features/combat/hit_feel/hit_feel.gd": 227,
         "project/features/combat/kills/kill_char_fx.gd": 203,
         "project/features/combat/kills/kill_lab.gd": 213,
-        "project/features/combat/kills/kill_view.gd": 286,
+        "project/features/combat/kills/kill_view.gd": 296,
         "project/features/combat/react/crowd_react.gd": 235,
         "project/features/combat/react/react_link.gd": 296,
         "project/features/combat/squad/foe_cast_view.gd": 202,

@@ -1,0 +1,243 @@
+{
+  "baseline_ms": 149077,
+  "counts": {
+    "invalid": 0,
+    "killed": 17,
+    "survived": 3,
+    "timeout": 0
+  },
+  "file": "features/combat/kills/robot_death_fall.gd",
+  "first_import_ms": null,
+  "head": "a916c3ffcba7e5d101137ba18ab548b257346fec",
+  "max": 20,
+  "mutants": [
+    {
+      "after": "<",
+      "before": ">=",
+      "col": 7,
+      "id": 6,
+      "line": 40,
+      "ms": 24853,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": ">",
+      "before": ">=",
+      "col": 7,
+      "id": 7,
+      "line": 40,
+      "ms": 24046,
+      "op": "boundary",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 11,
+      "id": 9,
+      "line": 41,
+      "ms": 25765,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "5 failing test(s)"
+    },
+    {
+      "after": "and",
+      "before": "or",
+      "col": 19,
+      "id": 10,
+      "line": 41,
+      "ms": 25675,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "5 failing test(s)"
+    },
+    {
+      "after": "==",
+      "before": "!=",
+      "col": 35,
+      "id": 11,
+      "line": 41,
+      "ms": 22484,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "pass",
+      "before": "_capture_fall()",
+      "col": 4,
+      "id": 12,
+      "line": 42,
+      "ms": 22551,
+      "op": "delete",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 10,
+      "id": 13,
+      "line": 43,
+      "ms": 21856,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "8 failing test(s)"
+    },
+    {
+      "after": "<",
+      "before": ">=",
+      "col": 21,
+      "id": 14,
+      "line": 45,
+      "ms": 22366,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": ">",
+      "before": ">=",
+      "col": 21,
+      "id": 15,
+      "line": 45,
+      "ms": 21597,
+      "op": "boundary",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "",
+      "before": "not ",
+      "col": 18,
+      "id": 16,
+      "line": 46,
+      "ms": 22784,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": "/",
+      "before": "*",
+      "col": 54,
+      "id": 17,
+      "line": 48,
+      "ms": 28239,
+      "op": "arith",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "0",
+      "before": "1",
+      "col": 82,
+      "id": 18,
+      "line": 48,
+      "ms": 25689,
+      "op": "literal",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 12,
+      "id": 20,
+      "line": 56,
+      "ms": 26054,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "5 failing test(s)"
+    },
+    {
+      "after": "and",
+      "before": "or",
+      "col": 20,
+      "id": 21,
+      "line": 56,
+      "ms": 26083,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 38,
+      "id": 22,
+      "line": 56,
+      "ms": 25693,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": "and",
+      "before": "or",
+      "col": 46,
+      "id": 23,
+      "line": 56,
+      "ms": 19157,
+      "op": "boolean",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "==",
+      "before": "!=",
+      "col": 78,
+      "id": 24,
+      "line": 56,
+      "ms": 21924,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": "pass",
+      "before": "landed.free()",
+      "col": 3,
+      "id": 26,
+      "line": 59,
+      "ms": 19134,
+      "op": "delete",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "1",
+      "before": "0",
+      "col": 26,
+      "id": 27,
+      "line": 61,
+      "ms": 24930,
+      "op": "literal",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": "pass",
+      "before": "add_child(landed)",
+      "col": 2,
+      "id": 28,
+      "line": 62,
+      "ms": 20086,
+      "op": "delete",
+      "verdict": "survived",
+      "via": "all tests passed"
+    }
+  ],
+  "mutants_total": 23,
+  "schema": "gtai.mutate/1",
+  "score": 0.85,
+  "tests": [
+    "test_robot_fall_cells",
+    "test_robot_death_fx"
+  ],
+  "total_ms": 627052
+}

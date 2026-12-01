@@ -18,15 +18,48 @@ const BURN: Vector2i = Vector2i(0, 66)
 const SLUMP: Vector2i = Vector2i(66, 100)
 const CHAR: Color = Color("#3a3330")
 
+## The hidden card view still configures its kind's fall geometry, facing and accessories.
+var source: Sprite2D
+var landed: Node2D
+var cell: Sprite2D
+
 
 func pose(a: int) -> void:
 	match kind:
 		&"robot_riddled":
 			_riddled(a)
+			_fall_cells(a, TOPPLE)
 		&"robot_crumpled":
 			_crumpled(a)
+			_fall_cells(a, FALL)
 		_:
 			_burnt(a)
+
+
+func _fall_cells(a: int, timing: Vector2i) -> void:
+	if a >= timing.x and is_instance_valid(source):
+		if cell == null or cell.texture != source.texture:
+			_capture_fall()
+	if cell == null:
+		return
+	landed.visible = a >= timing.x
+	pivot.visible = not landed.visible
+	var k: float = span(a, timing.x, timing.y)
+	cell.frame_coords.y = StreetWalkerFall.fall_frame(k * StreetWalkerFall.FALL_AT[-1])
+	# The turret's plate stays bolted to the floor. A walking chassis gives with the blow.
+	if archetype != &"sentry_turret":
+		landed.position = pivot.position
+
+
+func _capture_fall() -> void:
+	var sheets: CastCards.Sheets = CastCards.current(archetype)
+	if sheets == null or source.texture == null or source.texture.resource_path != sheets.fall:
+		return
+	if landed != null:
+		landed.free()
+	landed = RobotDeaths.copy_card(source, source.position)
+	cell = landed.get_child(0) as Sprite2D
+	add_child(landed)
 
 
 func _riddled(a: int) -> void:
@@ -112,9 +145,11 @@ func _over_riddled(a: int) -> void:
 		var at: Vector2 = pivot.transform * _hole(i)
 		over_art.sparks(at, (-dir).rotated(0.3 * (over_art.rnd(i) - 0.5)), a - HITS[i], 10, 1.5)
 	if a >= TOPPLE.y:
-		over_art.dust(on_body(0.0, 1.6), a - TOPPLE.y, 0.7)
+		var floor_at: Vector2 = landed.position if landed != null else on_body(0.0, 1.6)
+		over_art.dust(floor_at, a - TOPPLE.y, 0.7)
 		if a < 160:
-			over_art.smoke(pivot.transform * _hole(0), a - TOPPLE.y, 3, 0.07, 40)
+			var vent: Vector2 = floor_at if landed != null else pivot.transform * _hole(0)
+			over_art.smoke(vent, a - TOPPLE.y, 3, 0.07, 40)
 
 
 func _over_crumpled(a: int) -> void:

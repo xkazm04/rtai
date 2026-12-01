@@ -1,0 +1,577 @@
+{
+  "ppm": 64,
+  "seed": 1,
+  "tilt": 70,
+  "death_offsets": [
+    0,
+    6,
+    15,
+    30,
+    50,
+    70,
+    90
+  ],
+  "capture_base": "637e8a6c50953ef91e918027482eaa2561ce6c67",
+  "cells": [
+    {
+      "weapon": "assault-rifle",
+      "kind": "robot_thug",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "assault-rifle_robot_thug_death.png"
+    },
+    {
+      "weapon": "assault-rifle",
+      "kind": "robot_gunner",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "assault-rifle_robot_gunner_death.png"
+    },
+    {
+      "weapon": "assault-rifle",
+      "kind": "shield_robot",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "assault-rifle_shield_robot_death.png"
+    },
+    {
+      "weapon": "assault-rifle",
+      "kind": "sentry_turret",
+      "before": 2,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "assault-rifle_sentry_turret_death.png"
+    },
+    {
+      "weapon": "assault-rifle",
+      "kind": "war_machine",
+      "before": 2,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "assault-rifle_war_machine_death.png"
+    },
+    {
+      "weapon": "chainsaw",
+      "kind": "robot_thug",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "chainsaw_robot_thug_death.png"
+    },
+    {
+      "weapon": "chainsaw",
+      "kind": "robot_gunner",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "chainsaw_robot_gunner_death.png"
+    },
+    {
+      "weapon": "chainsaw",
+      "kind": "shield_robot",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "chainsaw_shield_robot_death.png"
+    },
+    {
+      "weapon": "chainsaw",
+      "kind": "sentry_turret",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "chainsaw_sentry_turret_death.png"
+    },
+    {
+      "weapon": "chainsaw",
+      "kind": "war_machine",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "chainsaw_war_machine_death.png"
+    },
+    {
+      "weapon": "claw",
+      "kind": "robot_thug",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "claw_robot_thug_death.png"
+    },
+    {
+      "weapon": "claw",
+      "kind": "robot_gunner",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "claw_robot_gunner_death.png"
+    },
+    {
+      "weapon": "claw",
+      "kind": "shield_robot",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "claw_shield_robot_death.png"
+    },
+    {
+      "weapon": "claw",
+      "kind": "sentry_turret",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "claw_sentry_turret_death.png"
+    },
+    {
+      "weapon": "claw",
+      "kind": "war_machine",
+      "before": 2,
+      "after": 2,
+      "identical_death_strip": true,
+      "strip": "claw_war_machine_death.png"
+    },
+    {
+      "weapon": "electro_baton",
+      "kind": "robot_thug",
+      "before": 2,
+      "after": 2,
+      "identical_death_strip": true,
+      "strip": "electro_baton_robot_thug_death.png"
+    },
+    {
+      "weapon": "electro_baton",
+      "kind": "robot_gunner",
+      "before": 2,
+      "after": 2,
+      "identical_death_strip": true,
+      "strip": "electro_baton_robot_gunner_death.png"
+    },
+    {
+      "weapon": "electro_baton",
+      "kind": "shield_robot",
+      "before": 2,
+      "after": 2,
+      "identical_death_strip": true,
+      "strip": "electro_baton_shield_robot_death.png"
+    },
+    {
+      "weapon": "electro_baton",
+      "kind": "sentry_turret",
+      "before": 2,
+      "after": 2,
+      "identical_death_strip": true,
+      "strip": "electro_baton_sentry_turret_death.png"
+    },
+    {
+      "weapon": "electro_baton",
+      "kind": "war_machine",
+      "before": 2,
+      "after": 2,
+      "identical_death_strip": true,
+      "strip": "electro_baton_war_machine_death.png"
+    },
+    {
+      "weapon": "flamethrower",
+      "kind": "robot_thug",
+      "before": 2,
+      "after": 2,
+      "identical_death_strip": true,
+      "strip": "flamethrower_robot_thug_death.png"
+    },
+    {
+      "weapon": "flamethrower",
+      "kind": "robot_gunner",
+      "before": 2,
+      "after": 2,
+      "identical_death_strip": true,
+      "strip": "flamethrower_robot_gunner_death.png"
+    },
+    {
+      "weapon": "flamethrower",
+      "kind": "shield_robot",
+      "before": 2,
+      "after": 2,
+      "identical_death_strip": true,
+      "strip": "flamethrower_shield_robot_death.png"
+    },
+    {
+      "weapon": "flamethrower",
+      "kind": "sentry_turret",
+      "before": 2,
+      "after": 2,
+      "identical_death_strip": true,
+      "strip": "flamethrower_sentry_turret_death.png"
+    },
+    {
+      "weapon": "flamethrower",
+      "kind": "war_machine",
+      "before": 2,
+      "after": 2,
+      "identical_death_strip": true,
+      "strip": "flamethrower_war_machine_death.png"
+    },
+    {
+      "weapon": "gatling",
+      "kind": "robot_thug",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "gatling_robot_thug_death.png"
+    },
+    {
+      "weapon": "gatling",
+      "kind": "robot_gunner",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "gatling_robot_gunner_death.png"
+    },
+    {
+      "weapon": "gatling",
+      "kind": "shield_robot",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "gatling_shield_robot_death.png"
+    },
+    {
+      "weapon": "gatling",
+      "kind": "sentry_turret",
+      "before": 2,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "gatling_sentry_turret_death.png"
+    },
+    {
+      "weapon": "gatling",
+      "kind": "war_machine",
+      "before": 2,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "gatling_war_machine_death.png"
+    },
+    {
+      "weapon": "gloria",
+      "kind": "robot_thug",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "gloria_robot_thug_death.png"
+    },
+    {
+      "weapon": "gloria",
+      "kind": "robot_gunner",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "gloria_robot_gunner_death.png"
+    },
+    {
+      "weapon": "gloria",
+      "kind": "shield_robot",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "gloria_shield_robot_death.png"
+    },
+    {
+      "weapon": "gloria",
+      "kind": "sentry_turret",
+      "before": 2,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "gloria_sentry_turret_death.png"
+    },
+    {
+      "weapon": "gloria",
+      "kind": "war_machine",
+      "before": 2,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "gloria_war_machine_death.png"
+    },
+    {
+      "weapon": "hand_cannon",
+      "kind": "robot_thug",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "hand_cannon_robot_thug_death.png"
+    },
+    {
+      "weapon": "hand_cannon",
+      "kind": "robot_gunner",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "hand_cannon_robot_gunner_death.png"
+    },
+    {
+      "weapon": "hand_cannon",
+      "kind": "shield_robot",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "hand_cannon_shield_robot_death.png"
+    },
+    {
+      "weapon": "hand_cannon",
+      "kind": "sentry_turret",
+      "before": 2,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "hand_cannon_sentry_turret_death.png"
+    },
+    {
+      "weapon": "hand_cannon",
+      "kind": "war_machine",
+      "before": 2,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "hand_cannon_war_machine_death.png"
+    },
+    {
+      "weapon": "katana",
+      "kind": "robot_thug",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "katana_robot_thug_death.png"
+    },
+    {
+      "weapon": "katana",
+      "kind": "robot_gunner",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "katana_robot_gunner_death.png"
+    },
+    {
+      "weapon": "katana",
+      "kind": "shield_robot",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "katana_shield_robot_death.png"
+    },
+    {
+      "weapon": "katana",
+      "kind": "sentry_turret",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "katana_sentry_turret_death.png"
+    },
+    {
+      "weapon": "katana",
+      "kind": "war_machine",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "katana_war_machine_death.png"
+    },
+    {
+      "weapon": "machine_pistol",
+      "kind": "robot_thug",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "machine_pistol_robot_thug_death.png"
+    },
+    {
+      "weapon": "machine_pistol",
+      "kind": "robot_gunner",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "machine_pistol_robot_gunner_death.png"
+    },
+    {
+      "weapon": "machine_pistol",
+      "kind": "shield_robot",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "machine_pistol_shield_robot_death.png"
+    },
+    {
+      "weapon": "machine_pistol",
+      "kind": "sentry_turret",
+      "before": 2,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "machine_pistol_sentry_turret_death.png"
+    },
+    {
+      "weapon": "machine_pistol",
+      "kind": "war_machine",
+      "before": 2,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "machine_pistol_war_machine_death.png"
+    },
+    {
+      "weapon": "pistol",
+      "kind": "robot_thug",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "pistol_robot_thug_death.png"
+    },
+    {
+      "weapon": "pistol",
+      "kind": "robot_gunner",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "pistol_robot_gunner_death.png"
+    },
+    {
+      "weapon": "pistol",
+      "kind": "shield_robot",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "pistol_shield_robot_death.png"
+    },
+    {
+      "weapon": "pistol",
+      "kind": "sentry_turret",
+      "before": 2,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "pistol_sentry_turret_death.png"
+    },
+    {
+      "weapon": "pistol",
+      "kind": "war_machine",
+      "before": 2,
+      "after": 3,
+      "identical_death_strip": false,
+      "strip": "pistol_war_machine_death.png"
+    },
+    {
+      "weapon": "plasma_rifle",
+      "kind": "robot_thug",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "plasma_rifle_robot_thug_death.png"
+    },
+    {
+      "weapon": "plasma_rifle",
+      "kind": "robot_gunner",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "plasma_rifle_robot_gunner_death.png"
+    },
+    {
+      "weapon": "plasma_rifle",
+      "kind": "shield_robot",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "plasma_rifle_shield_robot_death.png"
+    },
+    {
+      "weapon": "plasma_rifle",
+      "kind": "sentry_turret",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "plasma_rifle_sentry_turret_death.png"
+    },
+    {
+      "weapon": "plasma_rifle",
+      "kind": "war_machine",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "plasma_rifle_war_machine_death.png"
+    },
+    {
+      "weapon": "plasma_sword",
+      "kind": "robot_thug",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "plasma_sword_robot_thug_death.png"
+    },
+    {
+      "weapon": "plasma_sword",
+      "kind": "robot_gunner",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "plasma_sword_robot_gunner_death.png"
+    },
+    {
+      "weapon": "plasma_sword",
+      "kind": "shield_robot",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "plasma_sword_shield_robot_death.png"
+    },
+    {
+      "weapon": "plasma_sword",
+      "kind": "sentry_turret",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "plasma_sword_sentry_turret_death.png"
+    },
+    {
+      "weapon": "plasma_sword",
+      "kind": "war_machine",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "plasma_sword_war_machine_death.png"
+    },
+    {
+      "weapon": "rocket_launcher",
+      "kind": "robot_thug",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "rocket_launcher_robot_thug_death.png"
+    },
+    {
+      "weapon": "rocket_launcher",
+      "kind": "robot_gunner",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "rocket_launcher_robot_gunner_death.png"
+    },
+    {
+      "weapon": "rocket_launcher",
+      "kind": "shield_robot",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "rocket_launcher_shield_robot_death.png"
+    },
+    {
+      "weapon": "rocket_launcher",
+      "kind": "sentry_turret",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "rocket_launcher_sentry_turret_death.png"
+    },
+    {
+      "weapon": "rocket_launcher",
+      "kind": "war_machine",
+      "before": 3,
+      "after": 3,
+      "identical_death_strip": true,
+      "strip": "rocket_launcher_war_machine_death.png"
+    }
+  ]
+}
