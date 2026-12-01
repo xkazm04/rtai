@@ -100,13 +100,35 @@ static func scale(
 	if kind == MeleeLethal.FINISH:
 		return 1.0
 	var plate: float = FoeArmor.impact(arena, victim, kind, killer_id, weapon)
+	return factor(victim.archetype, weapon, plate, victim.damage_k)
+
+
+## wk03 CB-13 seam: the whole factor a `weapon` round takes on enemy row `kind` that met `plate`
+## (FoeArmor's figure along the hit; 1.0 = no plate), times the victim's `damage_k`. Pure: the
+## type from DamageTypes.resisted_type, the plate skip, the clamped resist and the light floor,
+## with no arena or Tonnage side effect. `scale()` is this after FoeArmor.impact; the range read,
+## DamageReadout and 07's car rows (`factor_row`) call it so every read agrees with the game.
+static func factor(
+	kind: StringName, weapon: StringName, plate: float, damage_k: float = 1.0
+) -> float:
+	return factor_row(row_of(kind), weapon, plate, damage_k)
+
+
+## `factor` on an explicit row (null = no resist, no skip, no floor): a table that is not
+## enemies.json (07's car rows) builds a Row and gets the same formula.
+static func factor_row(row: Row, weapon: StringName, plate: float, damage_k: float = 1.0) -> float:
 	if not on():
-		return plate * victim.damage_k
+		return plate * damage_k
 	var type: StringName = DamageTypes.resisted_type(weapon)
-	if ignores_plate(victim.archetype, type):
-		plate = maxf(plate, 1.0)
-	var f: float = plate * victim.damage_k * k(victim.archetype, type)
-	return maxf(f, light_floor(victim.archetype, weapon) * victim.damage_k)
+	var resist: float = 1.0
+	if row != null and type != DamageTypes.NONE:
+		if row.plate_ignore.has(type):
+			plate = maxf(plate, 1.0)
+		var raw: float = row.resist.get(type, 1.0)
+		resist = clampf(raw, MIN_K, MAX_K)
+	var f: float = plate * damage_k * resist
+	var least: float = row.light_floor if row != null and floor_on() and is_light(weapon) else 0.0
+	return maxf(f, least * damage_k)
 
 
 static func row_of(kind: StringName) -> Row:
