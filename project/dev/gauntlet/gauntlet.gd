@@ -56,6 +56,7 @@ func _ready() -> void:
 	if session == null:
 		get_tree().quit(1)
 		return
+	RivetKeepAlive.attach(session.stage.arena.rivet)  # wk03 CB-09: --rivet-floor
 	PlayerSettings.shared().apply()  # n36: keep rebinds saved in the test menu
 	var picker: GauntletPilot = pilot if pilot != null else GauntletPilot.new()
 	picker.configure(run.profile, StringName(args.text("--pick", "random")), run.seed)
@@ -217,7 +218,9 @@ func _write_result(path: String) -> bool:
 	var dir_error: Error = DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE) if dir_error == OK else null
 	_rockets.log_waves()
-	if file == null or not file.store_string(JSON.stringify(run.to_result(), "  ", true) + "\n"):
+	var rivet: Fighter = session.stage.arena.rivet if session != null else null
+	var result: Dictionary = RivetKeepAlive.mark(run.to_result(), rivet)
+	if file == null or not file.store_string(JSON.stringify(result, "  ", true) + "\n"):
 		Log.error("gauntlet", "cannot write result to %s" % path)
 		return false
 	file.close()
