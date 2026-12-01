@@ -3,11 +3,12 @@
 // without switching the working tree. Both arms attach their respective StageAudio to the take.
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { viewportConfig } from '../fight_n33/stage_project.mjs';
 import { runGodot, SCRIPT_ERROR } from '../lib/godot.mjs';
 import { ROOT } from '../lib/repo.mjs';
+import { assemble } from './foe_take_mix.mjs';
 
 const subjects = [
   ['riot_cop', 1.4, 'foe_baton'], ['robot_thug', 1.6, 'foe_claw'],
@@ -86,7 +87,5 @@ for (const [kind, distance, cue] of selected) {
   chapters.push({ kind, distance, cue, counts, clip });
 }
 const stem = (values.kind || 'enemy_attacks') + '_' + label + '_' + values.ppm;
-const list = join(scratch, stem + '.txt');
-writeFileSync(list, chapters.map((c) => "file '" + c.clip + "'").join('\n') + '\n');
-ff(['-f', 'concat', '-safe', '0', '-i', basename(list), '-c', 'copy', '-movflags', '+faststart', join(out, stem + '.mp4')]);
+assemble(scratch, chapters.map((c) => c.clip), street ? 1440 : 180, join(out, stem + '.mp4'));
 writeFileSync(join(out, stem + '.json'), JSON.stringify({ seed: 35, fps: 60, framesPerKind: street ? 1440 : 180, ppm: Number(values.ppm), chapters }, null, 2) + '\n');
