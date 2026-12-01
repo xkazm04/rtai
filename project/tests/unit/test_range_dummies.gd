@@ -106,7 +106,10 @@ func test_readout_names_damage_type_read_and_side() -> void:
 	_hit(shield, 1.0, &"pistol")
 	yard.step()
 	assert_eq(shield.last_rating, TypeHint.POOR, "pierce into the front plate")
-	assert_almost_eq(shield.last_damage, 0.2 * 0.6, 0.0001)
+	var floor_k: float = DamageResist.light_floor(&"shield_robot", &"pistol")
+	assert_almost_eq(
+		shield.last_damage, maxf(0.2 * 0.6, floor_k), 0.0001, "n36 soften: the light floor"
+	)
 	DamageResist.mode = &""
 
 
