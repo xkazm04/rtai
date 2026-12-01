@@ -1,0 +1,11 @@
+{
+  "keep": "permanent",
+  "owner_area": "02",
+  "purpose": "n36 soften S4 (dev only): the survival take with Rivet holding the light gun GTAI_TAKE_GUN from",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/test_menu/test_mode_launch.gd",
+    "test project/tests/unit/test_survival.gd",
+    "test project/tests/unit/test_test_mode_launch.gd"
+  ]
+}

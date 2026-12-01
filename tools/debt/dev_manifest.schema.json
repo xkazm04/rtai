@@ -1,0 +1,38 @@
+{
+  "$id": "gtai.dev-manifest/1",
+  "additionalProperties": false,
+  "properties": {
+    "keep": {
+      "pattern": "^(permanent|until [0-9]{4}-[0-9]{2}-[0-9]{2})$",
+      "type": "string"
+    },
+    "owner_area": {
+      "pattern": "^(0[1-9]|10|tools)$",
+      "type": "string"
+    },
+    "purpose": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema": {
+      "const": "gtai.dev-manifest/1",
+      "type": "string"
+    },
+    "users": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "keep",
+    "owner_area",
+    "purpose",
+    "schema",
+    "users"
+  ],
+  "type": "object"
+}

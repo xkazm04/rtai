@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "05",
+  "purpose": "D-Noir fight clip (lane noir): the real city at the junction in the noir look, in rain, and a",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "test project/tests/unit/test_noir_showcase.gd"
+  ]
+}

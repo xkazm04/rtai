@@ -19,6 +19,8 @@
 //     (run_scenarios covers it).
 //   a .gd -> its direct tests (names a class/autoload it declares, its res:// path, or the test_<base>
 //     twin) plus the direct tests of its one-hop dependents (files naming its classes or res:// path).
+//   data/tables/launch_flags.json with `index.changedFlags` known (09 CH-01b) -> the registry tests
+//     (REGISTRY_TESTS) plus the tests naming a changed row's flag literal; unknown -> as any other file.
 //   any other file -> the tests mentioning its path, plus the reach (as a .gd above) of every file whose
 //     res:// literal names it, else of the files naming its nearest ancestor directory (>= 2 segments).
 //   nothing reached: under dev/ -> none (layers lint keeps shipped code off dev/); an asset no file
@@ -28,6 +30,8 @@ import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { PROJECT, ROOT, rel, walk } from '../lib/repo.mjs';
 
+export const REGISTRY = 'project/data/tables/launch_flags.json';
+export const REGISTRY_TESTS = ['tests/unit/test_flag_registry.gd', 'tests/unit/test_launch_args.gd'];
 const FULL_PREFIXES = ['project/tests/support/', 'project/addons/', 'project/data/schemas/'];
 const FULL_FILES = ['project/project.godot', 'project/.gutconfig.json'];
 const IGNORED_EXT = /\.(uid|import|md)$/;
@@ -180,6 +184,8 @@ export function reachOf(changedPaths, index) {
       if (!hits.length) notes.push(`${path}: scenario code: run_scenarios covers it`);
     } else if (path.startsWith('project/tests/')) {
       needFull(`${path} is shared test code`);
+    } else if (path === REGISTRY && Array.isArray(index.changedFlags)) {
+      registryTests(local, index, add, notes);
     } else {
       mapProjectFile(path, local, index, { add, needFull, notes });
     }
@@ -189,6 +195,17 @@ export function reachOf(changedPaths, index) {
     notes.push(`${outside.length} path(s) outside project/ need no unit tests (${outside.slice(0, 3).join(', ')}${more})`);
   }
   return { reached: Object.fromEntries(Object.keys(reached).sort().map((t) => [t, reached[t]])), full, notes };
+}
+
+/** A registry diff: its own tests, and each test naming a changed flag as a literal (`"--x"`, `"--x=`). */
+function registryTests(local, index, add, notes) {
+  for (const t of REGISTRY_TESTS) if (index.tests[t] !== undefined) add(t, [{ file: local }, { file: t, how: 'registry test' }]);
+  for (const flag of index.changedFlags) {
+    for (const [t, text] of Object.entries(index.tests)) {
+      if (text.includes(`"${flag}"`) || text.includes(`"${flag}=`)) add(t, [{ file: local }, { file: t, how: `names ${flag}` }]);
+    }
+  }
+  notes.push(`${REGISTRY}: rows changed: ${index.changedFlags.join(' ') || '(none)'}`);
 }
 
 function mapProjectFile(path, local, index, { add, needFull, notes }) {

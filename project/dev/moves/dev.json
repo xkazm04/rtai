@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "05",
+  "purpose": "The movie clock is 60 frames/s. Each change of sim state is exactly one shipped tick.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "test project/tests/unit/test_move_ttk_stats.gd"
+  ]
+}

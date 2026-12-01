@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "05",
+  "purpose": "tools/armedrun_n35/take.mjs films the gauntlet with circle input. GTAI_ARMED_PERIOD sets the",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/armedrun_n35/take.mjs"
+  ]
+}

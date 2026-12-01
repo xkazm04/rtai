@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "03",
+  "purpose": "human-reactions evidence: a line of real cast rigs (patrol cop, riot cop, pedestrians) in the",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "shipped project/data/tables/arena_stations/human-reactions.json"
+  ]
+}

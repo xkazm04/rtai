@@ -2,6 +2,12 @@ extends GutHookScript
 ## GUT's pre-run hook (.gutconfig.json pre_run_script): the unit suite runs under the `top` view.
 ## n9 made combo the boot default; a test that wants a tilt asks for it by id (ViewMode.of or
 ## ViewMode.select).
+## 09 CH-04: after this setup it takes a TestStateGuard baseline; after every script it prints one
+## `LEAK: <script> <what>` line per piece of shared state the script left changed (phase 1: report
+## only, nothing restored).
+
+var _baseline: TestStateGuard
+var _script: String = ""
 
 
 func run() -> void:
@@ -13,6 +19,30 @@ func run() -> void:
 		var runner: GutMain = gut
 		@warning_ignore("return_value_discarded")
 		runner.end_test.connect(_restore_controls.bind(mode))
+	_watch_leaks()
+
+
+func _watch_leaks() -> void:
+	var runner: GutMain = gut
+	_baseline = TestStateGuard.snapshot(runner.get_tree())
+	@warning_ignore("return_value_discarded")
+	runner.start_script.connect(_on_start_script)
+	@warning_ignore("return_value_discarded")
+	runner.end_script.connect(_on_end_script)
+
+
+func _on_start_script(collected: Object) -> void:
+	var path: String = str(collected.get("path"))
+	var inner: String = str(collected.get("inner_class_name"))
+	_script = path if inner.is_empty() else "%s.%s" % [path, inner]
+
+
+func _on_end_script() -> void:
+	var runner: GutMain = gut
+	var now: TestStateGuard = TestStateGuard.snapshot(runner.get_tree())
+	for leak: String in _baseline.diff(now):
+		printerr("LEAK: %s %s" % [_script, leak.trim_prefix("LEAK ")])
+	_baseline = now  # report each leak once, at the script that made it
 
 
 func _restore_controls(mode: String) -> void:
