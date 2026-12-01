@@ -377,7 +377,8 @@
         "2026-12-01: n36 merge: routes2 (dev_loc 55057 -> 55064)",
         "2026-12-01: --hud-fx for n36 hudfx (settings rows, damaged signal, hurt kick, overlay mounts) (dev_loc 53613 -> 53623)",
         "2026-12-01: n36 merge: hudfx (dev_loc 55064 -> 55069)",
-        "2026-12-01: n36 merge: pieces (dev_loc 55069 -> 55073)"
+        "2026-12-01: n36 merge: pieces (dev_loc 55069 -> 55073)",
+        "2026-12-01: n36 director: range mounts CombatOverlays; gauntlet and survival re-apply saved settings (dev_loc 55073 -> 55077)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -397,7 +398,7 @@
         "project/dev/foes_n33": 1492,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2756,
+        "project/dev/gauntlet": 2757,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -418,7 +419,7 @@
         "project/dev/prologue_yard": 827,
         "project/dev/quest1_city_fit.gd": 18,
         "project/dev/quest1_city_fit_run.gd": 74,
-        "project/dev/range": 765,
+        "project/dev/range": 767,
         "project/dev/recoil_n34": 245,
         "project/dev/rivet_arsenal": 1183,
         "project/dev/rivet_motion": 2603,
@@ -431,13 +432,13 @@
         "project/dev/servo": 434,
         "project/dev/showcase": 7156,
         "project/dev/sim": 1091,
-        "project/dev/survival": 300,
+        "project/dev/survival": 301,
         "project/dev/test_menu": 374,
         "project/dev/test_player": 238,
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 55073
+      "total": 55077
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -676,7 +677,8 @@
         "2026-12-01: n36 merge: routes2 (files_near_cap 18 -> 17)",
         "2026-12-01: --hud-fx for n36 hudfx (settings rows, damaged signal, hurt kick, overlay mounts) (files_near_cap 15 -> 16)",
         "2026-12-01: n36 merge: hudfx (files_near_cap 18 -> 17)",
-        "2026-12-01: n36 merge: pieces (files_near_cap 18 -> 17)"
+        "2026-12-01: n36 merge: pieces (files_near_cap 18 -> 17)",
+        "2026-12-01: n36 director: range mounts CombatOverlays; gauntlet and survival re-apply saved settings (files_near_cap 17 -> 17)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -685,7 +687,7 @@
         "project/boot/prologue/prologue_command_view.gd": 287,
         "project/boot/quest1_game.gd": 277,
         "project/dev/arena/arena_game.gd": 299,
-        "project/dev/gauntlet/gauntlet.gd": 287,
+        "project/dev/gauntlet/gauntlet.gd": 288,
         "project/dev/showcase/city_fight.gd": 300,
         "project/features/arena/arena_rigs.gd": 294,
         "project/features/bosses/boss_hook.gd": 281,
@@ -870,7 +872,8 @@
         "2026-12-01: --hud-fx for n36 hudfx (settings rows, damaged signal, hurt kick, overlay mounts) (files_past_soft_cap 99 -> 102)",
         "2026-12-01: n36 merge: hudfx (files_past_soft_cap 105 -> 104)",
         "2026-12-01: --own-pieces for n36 pieces (files_past_soft_cap 99 -> 100)",
-        "2026-12-01: n36 merge: pieces (files_past_soft_cap 106 -> 105)"
+        "2026-12-01: n36 merge: pieces (files_past_soft_cap 106 -> 105)",
+        "2026-12-01: n36 director: range mounts CombatOverlays; gauntlet and survival re-apply saved settings (files_past_soft_cap 105 -> 105)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -896,7 +899,7 @@
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_studio.gd": 221,
-        "project/dev/gauntlet/gauntlet.gd": 287,
+        "project/dev/gauntlet/gauntlet.gd": 288,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -907,7 +910,7 @@
         "project/dev/showcase/combat_reel.gd": 258,
         "project/dev/showcase/d5_hero_run.gd": 265,
         "project/dev/showcase/reel_director.gd": 209,
-        "project/dev/survival/survival.gd": 218,
+        "project/dev/survival/survival.gd": 219,
         "project/dev/weapon_art/weapon_lineup_run.gd": 210,
         "project/features/arena/arena_rigs.gd": 294,
         "project/features/arena/prop_occlusion.gd": 206,

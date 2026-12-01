@@ -74,6 +74,7 @@ func _ready() -> void:
 	if session == null:
 		get_tree().quit(1)
 		return
+	PlayerSettings.shared().apply()  # n36: keep rebinds saved in the test menu
 	var picker: GauntletPilot = bot if bot != null else GauntletPilot.new()
 	picker.configure(run.profile, StringName(args.text("--pick", "random")), run.seed)
 	picker.bind(run, session)
