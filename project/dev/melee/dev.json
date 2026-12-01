@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "03",
+  "purpose": "melee: (empty dir; nothing to keep)",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/film/swing_table.mjs"
+  ]
+}

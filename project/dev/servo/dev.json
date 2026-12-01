@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "05",
+  "purpose": "`--bot=boss --servo-ghost=dent` (dev, the Dent-and-the-van clip): BossBot moves, dodges and",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/arena/arena_game.gd"
+  ]
+}

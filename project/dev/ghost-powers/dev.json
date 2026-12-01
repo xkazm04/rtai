@@ -1,0 +1,19 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "03",
+  "purpose": "The Dent beat of GhostReel (`--bot=ghosts --ghost=dent`), lane ghost-powers: a police",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/arena/arena_game.gd",
+    "scenario project/tests/scenarios/scenario_ghost_attacks.gd",
+    "scenario project/tests/scenarios/scenario_ohm_bolt_delay.gd",
+    "shipped project/data/tables/collect_call_city.json",
+    "test project/tests/unit/test_dent_car_top.gd",
+    "test project/tests/unit/test_ghost_flight_hosts.gd",
+    "test project/tests/unit/test_ghost_review_input.gd",
+    "tool tools/art/kerf_n21_review.mjs",
+    "tool tools/film/dent_tether_films.mjs",
+    "tool tools/film/ghost_films.mjs",
+    "tool tools/perf/polish_ghost_cost.mjs"
+  ]
+}

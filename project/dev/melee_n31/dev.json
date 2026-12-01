@@ -1,0 +1,18 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "03",
+  "purpose": "n31 melee 01a: the pure geometry of \"the blade passes through and nothing happens\". A drawn",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/fight_n33/plasma/plasma_probe.gd",
+    "test project/tests/unit/test_blade_geom.gd",
+    "tool tools/melee/blade_volume_model.mjs",
+    "tool tools/melee/blade_volume_pixels.mjs",
+    "tool tools/melee/blade_volume_run.mjs",
+    "tool tools/melee/fatality_table.mjs",
+    "tool tools/melee/feed_cost.mjs",
+    "tool tools/melee/play_baseline.mjs",
+    "tool tools/melee/play_take.mjs",
+    "tool tools/melee/sweep_clip.mjs"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "03",
+  "purpose": "n31 ghost measure (dev only): how many foes one Tonnage deploy hits. Run through",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/ghost_n32/ghost_cost_take.gd",
+    "dev project/dev/ghost_n32/ghost_n32_kill_log.gd",
+    "dev project/dev/ghost_n32/kerf_take.gd",
+    "test project/tests/unit/test_ghost_n31_geometry.gd",
+    "tool tools/ghost/deploy_measure.mjs"
+  ]
+}
