@@ -108,3 +108,48 @@ Final score across distinct mutations **25/25** killed/(killed+survived). The tw
 Full lint passed all 20 checks across 2,610 GDScript files. The final report's path citations resolve. The masters contain the four source hashes, per-actor playback evidence, eight run-contact measurements and the mutation results.
 
 Time in lane: approximately 95 minutes.
+
+## Call 2
+
+Merged int-n35 at 0b541c91c. The contractor now carries his walking stature into the run at both pitches. The register passes all 12 equipped views and retires all 11 sheet waivers. Open **lineup-call2-64.png** and **survival-scale-32.mp4** in C:/Users/kazda/kiro/gtai-masters/n35/sheets/.
+
+### Contractor and gunner
+
+These heights are dark-outline spans in native 64 px/m renders. The paired takes use the same capture schedule, walk row 1 and airborne run row 3. Each measurement includes the boots.
+
+| Pitch | Facing | Walk | Run before | Run after |
+|---|---|---:|---:|---:|
+| 70° | Front three-quarter | 101 | 88 | 96 |
+| 70° | Profile | 98 | 80 | 93 |
+| 70° | Rear | 105 | 79 | 100 |
+| 55° | Front three-quarter | 103 | 79 | 94 |
+| 55° | Profile | 100 | 84 | 96 |
+| 55° | Rear | 107 | 76 | 95 |
+
+Each of the 80 shipped contractor run drawings received a uniform scale about its sole line. The scale uses its facing's helmet width and the matching walk row's drawn height. At alpha 128 every finished run drawing is 93.4–105.3% of its walk height. The two flight rows retain their boot lift. The grid remains five by eight with 256-texel cell height. At p55 the cell widened from 166 to 184 texels for the extended boot. The p70 cell stays 202 texels wide. The original drawing supplies every pose. The two revised PNGs have new provenance hashes.
+
+The gunner's rigid head gives an independent scale reference. Across the eight profile drawings its median ochre head-panel width is 66 walk / 68.5 run texels at p70, and 59 / 62 at p55. From the rear at p55 his deepest tuck takes the figure from 204 to 152 texels while the head panel measures 48 / 55. The short silhouette comes from the legs folding. The gunner keeps the shipped scale. The full 160 matched cell measurements are in verification/call2/cell-scale.csv.
+
+Regenerated the contractor's sole and torso marks from the finished alpha with `tools/art/cast_foe_soles.py`. The fitted step is 0.3993 m per drawing, previously 0.3732. The 32 px/m feet capture passed all eight run checks across both kinds, pitches and directions. Worst planted travel was 0.00095 px or less. Largest body jump was 8.13 px or less. Six of eight existing walk controls still fail contact travel, the same six reported in Call 1. The verification directory includes the per-take verdicts, both contractor sole overlays and the cast-metrics ledger check.
+
+### Profile walk shadow
+
+The old lineup repositioned the actor between poses and took the first matching row after 16 ticks. That produced the large lateral separation. The fresh lineup advances each pose at least 85 ticks before sampling. The shadow is drawn from the rig ground point plus a small lighting offset in `project/features/characters/rig_cast_shadows.gd:69`.
+
+At both pitches, identical straight walking inputs produced byte-identical profile portraits from main (fb142f852) and this branch. The registered shoe passes through the shadow as the rig advances. In a separate continuous turn from diagonal TRAVEL to profile FIGHT, the support boot at tick 16 was 10.1 px right of the shadow centre at p70 and 13.3 px right at p55, inside the contact ellipse. The old portrait showed the entire person to its left. Main's short capture also lacked that horizontal gap. Its fast approach used the walk strip, so its pose history differs from Call 1. The capture timing was corrected. The shipped profile walk and shadow anchor are intact. The paired main/branch PNGs and the continuous-turn traces are in verification/call2.
+
+### Register and proof
+
+`tools/enemy/stages.mjs` now resolves the configured and selected resources in both pitch directories. Mobile kinds need their walk. Squad membership, controller dispatch, weapon class and gait setting determine whether split TRAVEL is reachable. Patrol retreats and SWAT bounds also exercise run. Outgoing grids are checked on equipped action-row views, including the war machine's stomp. The three cop rigs use their weapon or strike animation. Their selected hit is p70 at either pitch. The stage also checks their pitch-selected fall and the four-row walks used by off-pool riot and SWAT cards.
+
+Updated `docs/enemies/pipeline.md`, the stage instructions in `project/data/tables/enemy_register.json`, the waiver baseline and the generated register page. Sync, update, regeneration and the final check report **12 kinds, 71 waivers, 0 issues**. The baseline was 82. The eleven retired entries are sheets for appliance warden, contractor, patrol cop, riot cop, robot gunner, robot thug, rocket trooper, sergeant Mulroney, shield robot, SWAT and war machine. The turret already passed. The committed register JSON round-trips byte-for-byte as sorted two-space LF JSON.
+
+The film compares 920 survival ticks at p70, wave 6, seed 1, 32 px/m, 1920 × 1080 at 60 fps. All 3,556 paired actor observations match on tick, ID, position, velocity magnitude, gait and equipped filename. Of 923 contractor run observations, 718 fall fully inside the common crop and cover all eight drawings. During the turn across the paving joint, the helmet holds its size as the boot lifts. The rear view has the clearest improvement. The 64 px/m still shows both pitches. The masters manifest lists both outputs, and the raw AVIs were removed after verification.
+
+### Checks and handoff
+
+The enemy Node suite passed 44 checks, including exact states for every kind, missing native selections, alternate near/far walks, disabled cards and changes to per-pitch data and GDScript selectors. Full lint passed all 20 checks across 2,631 GDScript files. The changed GUT run selected the full suite and reported 5,110 passed, zero failed, two skipped. The radio station test passed on its isolated retry. Godot capture completed with zero script errors and emitted resource-cleanup warnings at shutdown.
+
+On committed implementation b9e33962d, the five sheet-specific Node tests killed 20/20 single-change faults planted in a scratch copy of the JavaScript stage. The unmodified copy passed. Faults included skipping a pitch, accepting another pitch's file, omitting the off-pool walk, treating every moving kind as a runner, using the nominal four and ignoring a disabled view. Per-fault outcomes and the runner are in verification/call2. The GDScript change contains generated registration values.
+
+The implementation changed the two contractor run PNGs, their generated anchors, provenance, the register stage and its tests, both register documents, the register JSON and waiver baseline. The decision is in `docs/decisions.md:1826`. This pass changed no simulation code, flag or digest. The pre-commit hook ran with the existing root film manifest excluded for that command, so its lint saw the staged PNGs in the worktree. The older walk-contact failures remain separate follow-up work. Elapsed time in this call was approximately 23 minutes.
