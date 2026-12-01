@@ -14,12 +14,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--vsync",
 	"--fx-feed",
 	"--spans",
-	"--blood",
-	"--perf-hud",  # d9-perf: PerfHud; --strip-prefetch=off: L3's before (A/B)
-	"--strip-prefetch",
-	"--delta-smooth",  # n9-perf: read by World (LaunchArgs), the mailbox delta smoothing A/B
 	"--max-fps",  # L10: the frame limiter (0 = none, the default); the engine's own --max-fps is reset
-	"--view",  # read by ViewMode.shared() (the view lab A/B); top = the default
 	"--heat",  # n18 police: CityHeat mounted, wanted level pinned (BenchDriver.mount_heat)
 ]
 const VSYNC: Dictionary[String, DisplayServer.VSyncMode] = {
@@ -55,7 +50,7 @@ var _moves: int = 0
 func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		var flag: String = arg.get_slice("=", 0)
-		if not KNOWN_FLAGS.has(flag):
+		if not KNOWN_FLAGS.has(flag) and not LaunchArgs.is_known(flag):
 			printerr("city_bench: unknown argument %s" % arg)
 			get_tree().quit(2)
 			return
