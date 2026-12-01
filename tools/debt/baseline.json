@@ -379,7 +379,8 @@
         "2026-12-01: n36 merge: hudfx (dev_loc 55064 -> 55069)",
         "2026-12-01: n36 merge: pieces (dev_loc 55069 -> 55073)",
         "2026-12-01: n36 director: range mounts CombatOverlays; gauntlet and survival re-apply saved settings (dev_loc 55073 -> 55077)",
-        "2026-12-01: wk 04 AI-01 rush counter (dev/foes_n33/kind_rush.gd) and AI-07 headless police probe (dev/sim/police_run*.gd): new measurement tools, dev only (dev_loc 55077 -> 55633)"
+        "2026-12-01: wk 04 AI-01 rush counter (dev/foes_n33/kind_rush.gd) and AI-07 headless police probe (dev/sim/police_run*.gd): new measurement tools, dev only (dev_loc 55077 -> 55633)",
+        "2026-12-01: wk 04 AI-07 headless police probe (dev/sim/police_run*.gd): measurement tool, dev only (dev_loc 55633 -> 55634)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -432,14 +433,14 @@
         "project/dev/selftest": 1454,
         "project/dev/servo": 434,
         "project/dev/showcase": 7156,
-        "project/dev/sim": 1548,
+        "project/dev/sim": 1549,
         "project/dev/survival": 301,
         "project/dev/test_menu": 374,
         "project/dev/test_player": 238,
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 55633
+      "total": 55634
     },
     "direct_cmdline_reads": {
       "accepted": [
