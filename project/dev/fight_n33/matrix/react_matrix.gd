@@ -17,6 +17,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--matrix-frame",
 	"--war-saw-pop",
 	"--war-overload",
+	"--own-pieces",
 ]
 const NEEDS_WINDOW: bool = true
 var _weapon: StringName

@@ -1,0 +1,42 @@
+{
+  "flamethrower/contractor": {
+    "death": 3,
+    "hit": 3,
+    "reaction": 2
+  },
+  "flamethrower/riot_cop": {
+    "death": 2,
+    "hit": 3,
+    "reaction": 3
+  },
+  "flamethrower/rocket_trooper": {
+    "death": 3,
+    "hit": 3,
+    "reaction": 2
+  },
+  "flamethrower/sergeant_mulroney": {
+    "death": 3,
+    "hit": 3,
+    "reaction": 2
+  },
+  "flamethrower/swat": {
+    "death": 2,
+    "hit": 3,
+    "reaction": 3
+  },
+  "rocket_launcher/contractor": {
+    "death": 3,
+    "hit": 2,
+    "reaction": 3
+  },
+  "rocket_launcher/rocket_trooper": {
+    "death": 3,
+    "hit": 2,
+    "reaction": 3
+  },
+  "rocket_launcher/sergeant_mulroney": {
+    "death": 3,
+    "hit": 2,
+    "reaction": 3
+  }
+}

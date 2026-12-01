@@ -80,9 +80,7 @@ func test_unknown_id_draws_a_placeholder() -> void:
 
 
 func test_every_ai_weapon_png_has_a_provenance_line() -> void:
-	var root: String = ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
-	var log_path: String = root.path_join("steam/ai-provenance/2026-11.jsonl")
-	var text: String = FileAccess.get_file_as_string(log_path)
+	var logged: Dictionary[String, bool] = ArtProvenance.logged_files()
 	var missing: Array[String] = []
 	var base: String = "res://features/combat/weapons/art"
 	for sub: String in DirAccess.get_directories_at(base):
@@ -90,7 +88,7 @@ func test_every_ai_weapon_png_has_a_provenance_line() -> void:
 			continue  # procedural (tools/art/weapon_fx.py), not AI
 		for file: String in DirAccess.get_files_at(base.path_join(sub)):
 			var rel: String = "project/features/combat/weapons/art/%s/%s" % [sub, file]
-			if file.get_extension() == "png" and not text.contains('"file": "%s"' % rel):
+			if file.get_extension() == "png" and not logged.has(rel):
 				missing.append(rel)
 	assert_eq(missing, [] as Array[String], "weapon art without a provenance line")
 

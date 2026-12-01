@@ -376,7 +376,8 @@
         "2026-12-01: war_take GTAI_TAKE_HP for n36 routes2 (dev_loc 53731 -> 53734)",
         "2026-12-01: n36 merge: routes2 (dev_loc 55057 -> 55064)",
         "2026-12-01: --hud-fx for n36 hudfx (settings rows, damaged signal, hurt kick, overlay mounts) (dev_loc 53613 -> 53623)",
-        "2026-12-01: n36 merge: hudfx (dev_loc 55064 -> 55069)"
+        "2026-12-01: n36 merge: hudfx (dev_loc 55064 -> 55069)",
+        "2026-12-01: n36 merge: pieces (dev_loc 55069 -> 55073)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -390,13 +391,13 @@
         "project/dev/controls": 978,
         "project/dev/deaths_n35": 170,
         "project/dev/enemy_ai": 2568,
-        "project/dev/fight_n33": 2743,
+        "project/dev/fight_n33": 2744,
         "project/dev/foes_n31": 1280,
         "project/dev/foes_n32": 217,
         "project/dev/foes_n33": 1492,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2754,
+        "project/dev/gauntlet": 2756,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -430,13 +431,13 @@
         "project/dev/servo": 434,
         "project/dev/showcase": 7156,
         "project/dev/sim": 1091,
-        "project/dev/survival": 299,
+        "project/dev/survival": 300,
         "project/dev/test_menu": 374,
         "project/dev/test_player": 238,
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 55069
+      "total": 55073
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -674,16 +675,17 @@
         "2026-12-01: --war-saw-pop, --war-overload for n36 routes2 (files_near_cap 16 -> 17)",
         "2026-12-01: n36 merge: routes2 (files_near_cap 18 -> 17)",
         "2026-12-01: --hud-fx for n36 hudfx (settings rows, damaged signal, hurt kick, overlay mounts) (files_near_cap 15 -> 16)",
-        "2026-12-01: n36 merge: hudfx (files_near_cap 18 -> 17)"
+        "2026-12-01: n36 merge: hudfx (files_near_cap 18 -> 17)",
+        "2026-12-01: n36 merge: pieces (files_near_cap 18 -> 17)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
         "project/boot/collect_call/view/fx_view.gd": 277,
-        "project/boot/launch_args.gd": 275,
+        "project/boot/launch_args.gd": 276,
         "project/boot/prologue/prologue_command_view.gd": 287,
         "project/boot/quest1_game.gd": 277,
         "project/dev/arena/arena_game.gd": 299,
-        "project/dev/gauntlet/gauntlet.gd": 285,
+        "project/dev/gauntlet/gauntlet.gd": 287,
         "project/dev/showcase/city_fight.gd": 300,
         "project/features/arena/arena_rigs.gd": 294,
         "project/features/bosses/boss_hook.gd": 281,
@@ -866,7 +868,9 @@
         "2026-12-01: --war-saw-pop, --war-overload for n36 routes2 (files_past_soft_cap 99 -> 99)",
         "2026-12-01: n36 merge: routes2 (files_past_soft_cap 102 -> 101)",
         "2026-12-01: --hud-fx for n36 hudfx (settings rows, damaged signal, hurt kick, overlay mounts) (files_past_soft_cap 99 -> 102)",
-        "2026-12-01: n36 merge: hudfx (files_past_soft_cap 105 -> 104)"
+        "2026-12-01: n36 merge: hudfx (files_past_soft_cap 105 -> 104)",
+        "2026-12-01: --own-pieces for n36 pieces (files_past_soft_cap 99 -> 100)",
+        "2026-12-01: n36 merge: pieces (files_past_soft_cap 106 -> 105)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -876,7 +880,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 277,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 275,
+        "project/boot/launch_args.gd": 276,
         "project/boot/prologue/prologue_command_view.gd": 287,
         "project/boot/prologue/prologue_game.gd": 208,
         "project/boot/quest1_game.gd": 277,
@@ -892,7 +896,7 @@
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_studio.gd": 221,
-        "project/dev/gauntlet/gauntlet.gd": 285,
+        "project/dev/gauntlet/gauntlet.gd": 287,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -903,7 +907,7 @@
         "project/dev/showcase/combat_reel.gd": 258,
         "project/dev/showcase/d5_hero_run.gd": 265,
         "project/dev/showcase/reel_director.gd": 209,
-        "project/dev/survival/survival.gd": 217,
+        "project/dev/survival/survival.gd": 218,
         "project/dev/weapon_art/weapon_lineup_run.gd": 210,
         "project/features/arena/arena_rigs.gd": 294,
         "project/features/arena/prop_occlusion.gd": 206,
@@ -966,15 +970,16 @@
         "project/tests/unit/test_gauntlet_waves.gd": 209,
         "project/tests/unit/test_ghost_deploy_attacks.gd": 204,
         "project/tests/unit/test_gun_fx.gd": 213,
-        "project/tests/unit/test_kill_card_scale.gd": 248,
+        "project/tests/unit/test_kill_card_scale.gd": 261,
         "project/tests/unit/test_ohm_short_circuit.gd": 208,
         "project/tests/unit/test_overkill_carry.gd": 208,
         "project/tests/unit/test_player_settings.gd": 204,
         "project/tests/unit/test_prologue_command_view.gd": 221,
+        "project/tests/unit/test_robot_death_fx.gd": 219,
         "project/tests/unit/test_spark_body.gd": 201,
-        "project/tests/unit/test_weapon_art.gd": 223
+        "project/tests/unit/test_weapon_art.gd": 221
       },
-      "total": 104
+      "total": 105
     },
     "lane_named_dev_dirs": {
       "accepted": [
