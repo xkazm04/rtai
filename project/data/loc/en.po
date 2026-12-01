@@ -690,3 +690,45 @@ msgstr "Hurt: break line of sight"
 
 msgid "MENU__QUIT_TO_TITLE"
 msgstr "Quit to the title"
+
+msgid "SETTINGS__TAB__GAMEPLAY_HUD"
+msgstr "Gameplay & HUD"
+
+msgid "SETTINGS__TAB__AUDIO"
+msgstr "Audio"
+
+msgid "SETTINGS__TAB__DISPLAY"
+msgstr "Display"
+
+msgid "SETTINGS__TAB__CONTROLS"
+msgstr "Controls"
+
+msgid "SETTINGS__TAB__ACCESSIBILITY"
+msgstr "Accessibility"
+
+msgid "SETTINGS__RESET_TAB"
+msgstr "Reset this tab"
+
+msgid "SETTINGS__RESET_ASK"
+msgstr "Put this tab back to its defaults?"
+
+msgid "SETTINGS__BINDINGS"
+msgstr "Bindings"
+
+msgid "SETTINGS__OPT__ON"
+msgstr "on"
+
+msgid "SETTINGS__OPT__OFF"
+msgstr "off"
+
+msgid "SETTINGS__OPT__EFFICIENT"
+msgstr "efficient"
+
+msgid "SETTINGS__OPT__STEADY"
+msgstr "steady"
+
+msgid "SETTINGS__OPT__NORMAL"
+msgstr "normal"
+
+msgid "SETTINGS__OPT__LARGE"
+msgstr "large"
