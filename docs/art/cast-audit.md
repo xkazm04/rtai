@@ -1177,3 +1177,5 @@ not clear which boot the drawing means to plant, so no contact number is quoted.
 
 Next (director): whether the drawn boot is planted at all across the four's drawings 0 -> 1 needs an owner look at
 `build/look/n30-c22/tmp/z5.png` or a per-drawing boot label from the art. A contact number is meaningful only after that.
+
+- [2026-12-01] appliance_warden / facings — PASS. Live prologue catch-pole card, all eight ordinals at 70° and 55°, 32 and 64 px/m. All 32 displayed columns and flips matched RigHeadCard. In both profiles the shaft connects both gloves to a closed loop above the ground, including when mirrored. Native contact sheets and capture details in [n36 Feet](../day/2026-12-01/n36-feet/REPORT.md#f3--appliance-warden).
