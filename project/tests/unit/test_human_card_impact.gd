@@ -1,0 +1,73 @@
+extends GutTest
+
+var _arena: CombatArena
+var _cop: Fighter
+var _ink: HumanCardImpact
+
+
+func before_each() -> void:
+	var events: EventBus = autofree(EventBus.new())
+	_arena = CombatArena.new(CombatTuning.shipped(), events, RngRegistry.new(5).stream(&"combat"))
+	_cop = Fighter.make(Fighter.Kind.GUARD, 2, Vector2.RIGHT, 8.0)
+	_cop.archetype = &"patrol_cop"
+	_ink = HumanCardImpact.new()
+	_ink.bind(_arena, ReactLink.make(_arena))
+
+
+func test_round_and_saw_capture_the_actual_contact_and_expire_on_tick_nine() -> void:
+	_arena.tick = 100
+	_arena.hit_dir = Vector2.DOWN
+	_arena.wounded.emit(_cop, &"pistol")
+	assert_eq(_ink._marks[_cop].direction, Vector2.DOWN)
+	assert_false(_ink._marks[_cop].plate)
+	assert_false(_ink._marks[_cop].saw)
+	_arena.tick = 104
+	_arena.wounded.emit(_cop, &"chainsaw")
+	assert_eq(_ink._marks.size(), 1)
+	assert_eq(_ink._marks[_cop].tick, 104)
+	assert_eq(_ink._marks[_cop].direction, Vector2.RIGHT)
+	assert_true(_ink._marks[_cop].saw)
+	var view: Node2D = autofree(Node2D.new())
+	_arena.tick = 112
+	_ink.draw(view)
+	assert_true(_ink._marks.has(_cop))
+	_arena.tick += 1
+	_ink.draw(view)
+	assert_false(_ink._marks.has(_cop))
+
+
+func test_block_uses_plate_ink_and_death_clears_the_contact_immediately() -> void:
+	_cop.archetype = &"riot_cop"
+	_arena.wounded.emit(_cop, MeleeLethal.BLOCK)
+	assert_true(_ink._marks[_cop].plate)
+	_cop.hp = 0.0
+	_ink.draw(autofree(Node2D.new()))
+	assert_true(_ink._marks.is_empty())
+
+
+func test_fire_and_nonhuman_cards_do_not_receive_entry_marks() -> void:
+	_arena.wounded.emit(_cop, &"flamethrower")
+	_cop.machine = true
+	_arena.wounded.emit(_cop, &"pistol")
+	_cop.machine = false
+	_cop.archetype = &"sergeant_mulroney"
+	_arena.wounded.emit(_cop, &"pistol")
+	assert_true(_ink._marks.is_empty())
+
+
+func test_only_the_enabled_shooters_take_a_hold_and_recovery() -> void:
+	LaunchArgs.parse(["--human-flinch=on"])
+	assert_true(HumanCardFlinch.admits(&"contractor", &"assault-rifle"))
+	assert_false(HumanCardFlinch.admits(&"rocket_trooper", &"burn"))
+	assert_false(HumanCardFlinch.admits(&"patrol_cop", &"gatling"))
+	var f: HumanCardFlinch = HumanCardFlinch.new()
+	f.start(&"contractor", 15, Vector2.UP, false)
+	assert_eq(f.direction, Vector2.UP)
+	assert_eq(f.frame(14, "recover"), "")
+	assert_eq(f.frame(29, "recover"), StreetWalkerCards.DIR + "p70/contractor_flinch_hit.png")
+	assert_eq(f.frame(30, "recover"), "recover")
+	assert_eq(f.frame(35, "recover"), "recover")
+	assert_eq(f.frame(36, "recover"), "")
+	LaunchArgs.parse(["--human-flinch=off"])
+	assert_false(HumanCardFlinch.admits(&"contractor", &"assault-rifle"))
+	LaunchArgs.parse()

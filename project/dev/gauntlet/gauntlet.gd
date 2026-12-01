@@ -18,6 +18,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--gore",
 	"--kill-feed",
 	"--human-ranged",
+	"--human-flinch",
 	"--melee-sweep",
 	"--baton-arc",  # n34 reach: the baton arc, =off is the before
 	"--kerf-ring",  # n34 chores C1: Kerf's claw-range lock frame, =off is the before
@@ -223,7 +224,7 @@ func _invalid_arg(args: ArenaArgs) -> String:
 				valid = s in ["off", "on", "hold", "cover"]
 			"--gore":
 				valid = s in ["full", "reduced"]
-			"--kill-feed", "--human-ranged", "--melee-sweep", "--baton-arc", "--kerf-ring":
+			"--kill-feed", "--human-ranged", "--human-flinch", "--melee-sweep", "--baton-arc", "--kerf-ring":
 				valid = s in ["", "on", "off"]
 			"--result":
 				valid = s.is_absolute_path()

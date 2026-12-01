@@ -19,12 +19,32 @@ func swing_block(f: Fighter, arena: CombatArena) -> Vector2:
 	return dir if front and _visible_card(f.id) != null else Vector2.ZERO
 
 
+func brace(id: int, arena: CombatArena, dir: Vector2) -> void:
+	var card: ArenaWaveCards.Card = _visible_card(id) as ArenaWaveCards.Card
+	if card != null and HumanCardFlinch.enabled():
+		card.brace(arena, dir)
+
+
 static func is_round(weapon: StringName, guns: WeaponTable) -> bool:
 	var spec: WeaponSpec = guns.weapons.get(weapon)
 	return (
 		weapon == RivetCarry.RIFLE
 		or (spec != null and spec.kind in [WeaponSpec.Kind.BULLET, WeaponSpec.Kind.BOLT])
 	)
+
+
+## The sprite actually drawing this body, including a shooter outside the rig pool.
+func body_card(id: int) -> Sprite2D:
+	var rig: CutRig = rigs.rig_for(id) if rigs != null else null
+	if rig != null:
+		return rig.head_card if StreetWalkerCards.hides_parts(rig) else null
+	if rigs != null:
+		for child: Node in rigs.get_children():
+			if child is FoeCastView:
+				var far: CastFarCard = (child as FoeCastView).card_for(id)
+				if far != null and far.is_visible_in_tree():
+					return far
+	return _visible_card(id)
 
 
 ## An upright sheet is anchored at the boots. Its middle puts the fan on the painted slab.
