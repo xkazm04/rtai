@@ -1,4 +1,4 @@
-# 05 Graphics, art: week report (session 1)
+# 05 Graphics, art: week report (sessions 1-2)
 
 The builder could not write this file itself, so the director saved it from the builder's final message. Branch `wk-05-graphics`, last commit `cd12ee965`.
 
@@ -7,7 +7,25 @@ No item is finished end to end:
 - 09's flag registry reached `int-week` only after the session ended.
 - 04's AI-02 strike timing has not landed.
 
-## Items
+## Session 2 (after the registry landed)
+
+Merged `int-week` at `7bcf3d59c` (registry). Every Godot and tools run went through the governor
+(`gtai-cap/gov/env.sh`), one heavy job at a time.
+
+| Item | State | Commits | What landed / measured |
+|---|---|---|---|
+| GA-10 wiring | DONE | `55d71069f` | Registry rows: `--art-` (family arm, before off, sim false), `--strike-cards` and `--city-bases` (experiment, default off, before off, sim false). `CastFlags.apply` takes the variant rows over the shipped sheets and sets `RiotAttackCard.strikes`; `apply` kept under 40 lines by routing the knock/reload/recoil/armed-run befores through `_gun`. `test_cast_flags` + 40 related tests green. The merge-clash hook warns that `launch_flags.json` will conflict with `wk-02-core` (both add sorted rows): union them |
+| GA-10 mutation re-run | DONE | | 80 % (bar 80 %), below |
+| GA-19 p55 scale fix | DONE | `fdbd7a071` | `cast_attack_fit.py` scales each design row by the walk's body height (sole to crown, ignoring a raised arm or tool), median over the five columns. p55 SWAT rows now match the walk's height, but Codex drew him stockier than the shipped p55 walk |
+| GA-19 sheets | PARTIAL (shipped behind `--strike-cards`, default off) | GA-19 sheets commit | `cop_patrol_strike.png`, `swat_strike.png` at p70 and p55 (5 x 4, the riot layout, BC7). 04's AI-02 (`80d14204f` on `wk-04-ai`): wind-up 0-17, blow on 18, recovery to 36; `ArenaSquadLooks` packs (swing_left, 4, 12), so the rows read 0-8 cocking, 9-17 cocked, 18-21 blow, 22-33 recovery. Recovery row = the walk cell; rows 0-2 are new figures seated on the walk's sole line, so boots are not byte-exact. Not measured yet: the tell ruler, the cut-parts frame count in 04's rush take, the read test. Contractor not started (cast card code + a longer-rifle redesign) |
+| GA-05 sheets (concept A) | PARTIAL | `eddcb72ef` | `tools/melee/art/plasma_core_halo.py` re-shades the blade pixels of all 12 plasma-sword sheets (white-hot core, amber halo, inside the shipped ink outline; the visor told apart by its ring of helmet: blades 0.18-0.31 of a 7 px ring is air, the visor 0.00-0.04). 31,792 px changed, alpha byte-exact, 0 vermilion/blood/teal pixels. Variant row `plasma_blade` (default off, `--art-plasma-blade=on`); guard passes. No pronged emitter (needs a drawn edit); held part, pickup and icon not redone. Shape unchanged, so p70 reach is unchanged by construction (not re-measured) |
+| GA-06 fits | NOT DONE | | Claw p55: the overshoot sits in the wind-up column of `p55/rivet_strike.png` (rows by `RivetFrames.BASE_OCT`: 45 -> row 1, 90 -> 0, 135 -> 5, 180 -> 6, 225 -> 7, 270 -> 4, 315 -> 3), the raised claw high over the helmet. The p70 fix took a `shift_tail` pass and then two Codex cells (n34, n35); each check is a ~10 min windowed render, and the machine stayed at 75-90 % CPU. Plasma p55: the overshoot is the wind-up cell's blade raised behind him at k5 (0/45/270/315); concept A keeps the shape, so this still needs a shorter or lower wind-up blade |
+| GA-08 | BLOCKED on 07 | | `PropCards.draw(item, t, rot, foot, w)` gets no footprint, and its caller is `chunk_view.gd` (07's). Need from 07: the footprint passed into the draw, or a call to a `PropCards.base(item, t, rot, at, ext)` from VC-16's split |
+
+### Mutation (ArtVariants, `--max=20`)
+killed 16 / (16 + 4) = **80 %** (bar 80 %; session 1: 70 %), at `55d71069f`, 2,029 s. Survivors, all equivalent or unobservable: `:63` the log line's index, `:72` `_held.clear()` in `restore()`, `:89` the null pair in `check()` (only one can be null after `_take`'s exists guard), `:132` `and -> or` in `_image` (decompressing an uncompressed image is a no-op).
+
+## Session 1 items
 
 | Item | State | Commits | Notes |
 |---|---|---|---|
@@ -115,10 +133,16 @@ Drawn reach in metres by facing. The bar is within ±10 % of hit reach plus 0.45
 - [2026-12-02] DECISION 05 wk GA-07 rosters: judged per roster by 12 blind judges each. The prologue five all score 12/12. In the gauntlet the contractor scores 7/12, the robot gunner 5/12 and the rocket trooper 4/12, and the gunner and rocket trooper are mistaken for each other. Mulroney's miss in the 12-kind lineup is an artefact of that lineup; the gunner/rocket-trooper swap is the real play problem.
 - [2026-12-02] DECISION 05 wk GA-19 strike table: one `RiotAttackCard` table for the riot, patrol and SWAT rows. The patrol and SWAT rows draw only with `--strike-cards` on and a shipped sheet. The riot fills move into the table.
 
+- [2026-12-02] DECISION 05 wk flags: Flag --art-<id> (family arm, before off, sim false; retire: per row, 7 days after default ON, then the variant is renamed over the shipped file and the row dropped); Flag --strike-cards (experiment, before off, sim false; retire: 7 days after default ON); Flag --city-bases (experiment, before off, sim false; retire: 7 days after default ON). CastFlags.apply applies the variant rows and the strike switch.
+- [2026-12-02] DECISION 05 wk GA-05 plasma blade: concept A ships as the variant row `plasma_blade` (default off) on all 12 plasma-sword sheets, made by a deterministic re-shade of the blade pixels (`tools/melee/art/plasma_core_halo.py`: core #FFF8E6 under 0.38 of the half-width, a blend to #FAD678, amber #EDAB42 to #E2A030 at the edge, inside the shipped ink outline). 31,792 px changed, alpha byte-exact, 0 accent pixels. The darkest halo tone keeps r - max(g, b) = 0.26, under the vermilion gate. Rejected for now: Codex blade edits (shape changes would move the reach tables). `--art-plasma-blade=off` is the before.
+- [2026-12-02] DECISION 05 wk GA-19 strike sheets: `cop_patrol_strike.png` and `swat_strike.png` at p70 and p55 ship behind `--strike-cards` (default off): Codex 5 x 4 designs ("hammer-fist pound", "shove with the blunt rear end": the plain wording was refused) fitted by `cast_attack_fit.py` with one scale per design row (the walk's body height, sole to crown without a raised arm or tool). The recovery row is the walk cell. With 04's AI-02 (wind-up 18, ArenaSquadLooks packs 4 active and 12 recovery), the rows read 0-8 cocking, 9-17 cocked, 18-21 blow, 22-33 recovery. The flag stays off until the tell ruler, the cut-parts count and the read test pass.
+
 ## Needs
 - **09:** the flag registry, now on `int-week`, and the `--art-` prefix rule.
 - **04:** AI-02's `pistol_whip` and `rifle_butt` rows and phases, and confirmation that a strike sets `strike_arm` on cop rigs.
-- **07:** an OK on the `PropCards` hook (GA-08), and the Day 4 takes (GA-21).
+- **07:** for GA-08, `chunk_view.gd` (VC-16 split) to pass each solid prop's footprint into a `PropCards.base(item, t, rot, at, ext)` call (or into `PropCards.draw`), behind `--city-bases`; the Day 4 takes (GA-21).
+- **04:** a 64 px/m rush take on the merged tree with `--foe-close=answer --strike-cards=on` against `=off`, for the cut-parts frame count.
+- **Director:** union `launch_flags.json` rows with `wk-02-core` at merge (the merge-clash hook flagged it).
 - **08:** the OC-2 study package.
 - **02:** icon names and sizes.
 
