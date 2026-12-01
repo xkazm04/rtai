@@ -74,8 +74,8 @@ func paint_marks(a: int) -> void:
 		for i: int in HITS.size():
 			if a >= HITS[i]:
 				var p: Vector2 = _hole(i)
-				marks.draw_circle(p, 0.075 * ppm, RobotDeathArt.CREAM)
-				marks.draw_circle(p, 0.05 * ppm, RobotDeathArt.INK)
+				marks.draw_circle(p, 0.1 * ppm, RobotDeathArt.CREAM)
+				marks.draw_circle(p, 0.07 * ppm, RobotDeathArt.INK)
 	elif kind == &"robot_crumpled":
 		var c: Vector2 = on_body(0.6, -0.35)
 		marks.draw_circle(c, 0.17 * ppm, Color(RobotDeathArt.INK, 0.45))
@@ -110,7 +110,7 @@ func _hole(i: int) -> Vector2:
 func _over_riddled(a: int) -> void:
 	for i: int in HITS.size():
 		var at: Vector2 = pivot.transform * _hole(i)
-		over_art.sparks(at, (-dir).rotated(0.3 * (over_art.rnd(i) - 0.5)), a - HITS[i], 7, 1.5)
+		over_art.sparks(at, (-dir).rotated(0.3 * (over_art.rnd(i) - 0.5)), a - HITS[i], 10, 1.5)
 	if a >= TOPPLE.y:
 		over_art.dust(on_body(0.0, 1.6), a - TOPPLE.y, 0.7)
 		if a < 160:
@@ -134,9 +134,9 @@ func _over_crumpled(a: int) -> void:
 func _over_burnt(a: int) -> void:
 	var power: float = span(a, 0, 10) * (1.0 - 0.8 * span(a, SLUMP.x, SLUMP.y + 30))
 	var w: float = width_px / ppm
-	over_art.flames(pivot.transform * on_body(0.08), a, 0.55, power, w * 0.8)
-	over_art.flames(pivot.transform * on_body(0.42, 0.15), a + 5, 0.45, power * 0.9, w * 0.5)
-	over_art.flames(pivot.transform * on_body(0.72, -0.1), a + 9, 0.35, power * 0.8, w * 0.3)
+	over_art.flames(pivot.transform * on_body(0.08), a, 0.8, power, w * 0.8)
+	over_art.flames(pivot.transform * on_body(0.42, 0.15), a + 5, 0.6, power * 0.9, w * 0.5)
+	over_art.flames(pivot.transform * on_body(0.72, -0.1), a + 9, 0.45, power * 0.8, w * 0.3)
 	if a < 300:
 		over_art.smoke(pivot.transform * on_body(0.7), a, 5 if a < SLUMP.y else 3, 0.18, 54)
 	if a >= SLUMP.y and a < 360:

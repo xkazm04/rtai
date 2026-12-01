@@ -73,7 +73,7 @@ func sparks(at: Vector2, aim: Vector2, age: int, n: int, cone: float = 1.2) -> v
 	if age < 0 or age >= SPARK_LIFE:
 		return
 	var u: float = float(age) / SPARK_LIFE
-	var w: float = maxf(1.0, 0.05 * ppm)
+	var w: float = maxf(1.5, 0.06 * ppm)
 	for i: int in n:
 		var d: Vector2 = aim.rotated((rnd(i) - 0.5) * cone)
 		var reach: float = (0.35 + 0.55 * rnd(i + 40)) * ppm
@@ -152,7 +152,7 @@ func flames(at: Vector2, age: int, h_m: float, power: float, span_m: float = 0.5
 		var flick: float = 0.7 + 0.3 * sin(float(age) * 0.45 + i * 2.1)
 		var base: Vector2 = at + Vector2((rnd(i) - 0.5) * span_m, 0.0) * ppm
 		var tall: float = h_m * power * flick * (0.6 + 0.4 * rnd(i + 7)) * ppm
-		var w: float = 0.2 * ppm * power * (0.8 + 0.4 * rnd(i + 11))
+		var w: float = 0.26 * ppm * power * (0.8 + 0.4 * rnd(i + 11))
 		var sway: float = sin(float(age) * 0.3 + i) * 0.25 * w
 		ci.draw_colored_polygon(tongue(base, w * 1.25, tall * 1.08, sway), Color(INK, 0.5))
 		ci.draw_colored_polygon(tongue(base, w, tall, sway), Color(AMBER, 0.9))

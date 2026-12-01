@@ -135,3 +135,41 @@ func test_sweep_frees_a_decayed_or_revived_body() -> void:
 	_deaths.sweep(gone)
 	assert_false(_deaths.taken.has(_h.id))
 	assert_true(fx.is_queued_for_deletion())
+
+
+func test_a_revived_or_departed_body_is_swept_and_forgotten() -> void:
+	var fx: RobotDeathFx = _play(&"robot_riddled")
+	var none: Dictionary[int, bool] = {}
+	_h.hp = 8.0  # stood up again
+	_deaths.sweep(none)
+	assert_true(fx.is_queued_for_deletion())
+	assert_null(_deaths.fx_of(_h.id), "forgotten")
+	_h.hp = 0.0
+	_card.show()
+	var again: RobotDeathFx = _play(&"robot_blown")
+	_arena.hostiles.clear()  # pruned by the corpse decay
+	_deaths.sweep(none)
+	assert_true(again.is_queued_for_deletion())
+
+
+func test_binding_keeps_its_arena() -> void:
+	_deaths.bind(null)
+	assert_eq(_deaths.arena, _arena, "null never unbinds")
+	_deaths.bind(_arena)
+	assert_eq(_arena.kill_landed.get_connections().size(), 1, "one listener")
+
+
+func test_only_a_live_sprite_is_a_card_and_hidden_extras_stay_behind() -> void:
+	var rig: CutRig = add_child_autofree(CutRig.new())
+	rig.set_meta(&"robot_thug_card", autofree(Node2D.new()))
+	assert_null(RobotDeaths.card_of(rig), "not a sprite")
+	var shown: Sprite2D = Sprite2D.new()
+	shown.texture = _card.texture
+	_card.add_child(shown)
+	var hidden: Sprite2D = Sprite2D.new()
+	hidden.texture = _card.texture
+	hidden.hide()
+	_card.add_child(hidden)
+	var copy: Node2D = autofree(RobotDeaths.copy_card(_card, _card.position))
+	assert_eq(copy.get_child(0).get_child_count(), 1, "only the visible extra")
+	assert_eq((copy.get_child(0) as Node2D).position, Vector2.ZERO, "on its ground point")
