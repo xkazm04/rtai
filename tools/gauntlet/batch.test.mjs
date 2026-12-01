@@ -62,6 +62,18 @@ test('job cap, unsigned seed range, human imports and profile expansion', () => 
   assert.equal(validateRun({ ...skeleton, profile: 'human' }), null);
 });
 
+test('survival plans a wheel run on the yard and returns the shared result contract', () => {
+  const options = parseArgs([...args, '--entry=survival', '--profile=average', '--waves=10']);
+  const [job] = plan(options);
+  assert.equal(options.runner, 'survival');
+  assert.equal(job.argv[0], 'survival');
+  assert.ok(job.argv.includes('--controls=wheel'));
+  assert.ok(job.argv.includes('--waves=10'));
+  assert.equal(validateRun({ ...skeleton, mode: 'survival' }), null);
+  assert.match(validateRun({ ...skeleton, mode: 'unknown' }), /mode/);
+  assert.throws(() => parseArgs([...args, '--entry=survival', '--runner=pit']), /entry/);
+});
+
 test('salt is recorded in the manifest and forwarded to every bot only when nonzero', async (t) => {
   const out = workspace(t);
   for (const salt of [undefined, 0, 1, 4294967295]) {

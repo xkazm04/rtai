@@ -316,7 +316,10 @@
         "2026-11-30: --gun-cadence for n35 cadence (dev_loc 52557 -> 52560)",
         "2026-11-30: --gun-cadence for n35 cadence (dev_loc 52560 -> 52562)",
         "2026-11-30: --human-ranged for n35 humans (dev_loc 52557 -> 52558)",
-        "2026-12-01: n35 merge: cadence + humans both add gauntlet flag lines (dev_loc 52560 -> 52561)"
+        "2026-12-01: n35 merge: cadence + humans both add gauntlet flag lines (dev_loc 52560 -> 52561)",
+        "2026-11-30: --entry=survival and its live entry, shared argument validation and reproducible wave capture for n35 survival (dev_loc 52557 -> 52753)",
+        "2026-11-30: n35 survival reuses the street flag validator in place to keep simultaneous lane edits mergeable (dev_loc 52753 -> 52750)",
+        "2026-12-01: n35 merge: survival + cadence/humans gauntlet flag lines combined (dev_loc 52750 -> 52754)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -334,7 +337,7 @@
         "project/dev/foes_n33": 1370,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2710,
+        "project/dev/gauntlet": 2714,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -366,11 +369,12 @@
         "project/dev/servo": 434,
         "project/dev/showcase": 7156,
         "project/dev/sim": 1091,
+        "project/dev/survival": 189,
         "project/dev/test_player": 238,
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 52561
+      "total": 52754
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -725,7 +729,10 @@
         "2026-11-30: --gun-cadence for n35 cadence (files_past_soft_cap 84 -> 85)",
         "2026-11-30: --gun-cadence for n35 cadence (files_past_soft_cap 85 -> 85)",
         "2026-11-30: --human-ranged for n35 humans (files_past_soft_cap 84 -> 85)",
-        "2026-12-01: n35 merge: cadence + humans both add gauntlet flag lines (files_past_soft_cap 85 -> 85)"
+        "2026-12-01: n35 merge: cadence + humans both add gauntlet flag lines (files_past_soft_cap 85 -> 85)",
+        "2026-11-30: n35 survival shared wave driver accepts independent placement, field progression and timeout hooks (files_past_soft_cap 84 -> 86)",
+        "2026-11-30: n35 survival reuses the street flag validator in place to keep simultaneous lane edits mergeable (files_past_soft_cap 86 -> 86)",
+        "2026-12-01: n35 merge: survival + cadence/humans gauntlet flag lines combined (files_past_soft_cap 87 -> 87)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 268,
@@ -749,7 +756,7 @@
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_stills.gd": 288,
-        "project/dev/gauntlet/gauntlet.gd": 243,
+        "project/dev/gauntlet/gauntlet.gd": 247,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -796,6 +803,7 @@
         "project/features/fx/combat_blood.gd": 297,
         "project/features/fx/corpse_stains.gd": 245,
         "project/features/fx/noir/blood_fx.gd": 269,
+        "project/features/gauntlet/gauntlet_waves.gd": 223,
         "project/features/player/melee_smear_view.gd": 228,
         "project/features/player/player_melee.gd": 209,
         "project/features/player/rivet_held_view.gd": 282,
@@ -809,12 +817,13 @@
         "project/tests/unit/test_cast_war_machine.gd": 209,
         "project/tests/unit/test_crowd_react.gd": 234,
         "project/tests/unit/test_foe_walker.gd": 212,
+        "project/tests/unit/test_gauntlet_waves.gd": 209,
         "project/tests/unit/test_ghost_deploy_attacks.gd": 204,
         "project/tests/unit/test_gun_fx.gd": 213,
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 85
+      "total": 87
     },
     "lane_named_dev_dirs": {
       "accepted": [
@@ -827,7 +836,8 @@
         "2026-11-26: n32 ghost 01: dev measure ghost_n32_kills (every gauntlet kill's played row, all four ghosts); dev-only, excluded from release (lane_named_dev_dirs 6 -> 7)",
         "2026-11-27: foes n33 probe until its gauntlet runner lands in the next commit (lane_named_dev_dirs 9 -> 10)",
         "2026-11-30: --foe-wall/--foe-flank for n34 foes-shoot (lane_named_dev_dirs 9 -> 10)",
-        "2026-11-30: --gun-recoil-draw flag + RivetRecoilDraw hook + recoil probe for n34 recoil (lane_named_dev_dirs 9 -> 10)"
+        "2026-11-30: --gun-recoil-draw flag + RivetRecoilDraw hook + recoil probe for n34 recoil (lane_named_dev_dirs 9 -> 10)",
+        "2026-11-30: n35 survival reuses the street flag validator in place to keep simultaneous lane edits mergeable (lane_named_dev_dirs 11 -> 12)"
       ],
       "files": {
         "project/dev/audio": 1,
@@ -840,9 +850,10 @@
         "project/dev/held": 1,
         "project/dev/overlays": 1,
         "project/dev/recoil_n34": 1,
+        "project/dev/survival": 1,
         "project/dev/weapon_art": 1
       },
-      "total": 11
+      "total": 12
     },
     "unused_class_names": {
       "accepted": [

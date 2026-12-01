@@ -195,9 +195,13 @@ func _bot() -> GauntletPilot:
 
 
 func _invalid_arg(args: ArenaArgs) -> String:
+	return invalid_flag(args, KNOWN_FLAGS)
+
+
+static func invalid_flag(args: ArenaArgs, known: PackedStringArray) -> String:
 	for flag: String in args.values:
 		var s: String = args.text(flag)
-		if not KNOWN_FLAGS.has(flag):
+		if not known.has(flag):
 			return flag
 		var valid: bool = true
 		match flag:

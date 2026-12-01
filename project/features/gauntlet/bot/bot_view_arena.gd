@@ -1,11 +1,11 @@
 class_name BotViewArena
 extends BotView
-## The pit supplies only its wave members. The street uses the session's hostile roster.
+## The pit exposes its own members. Wave arenas share the hostile roster and weapon wheel.
 
 var street_layout: GauntletStreet
 var _stage: ArenaStage
 var _actions: PlayerActions
-var _street: bool
+var _wave_roster: bool
 var _path: BotStreetPath = BotStreetPath.new()
 var _arsenal: BotArsenal = BotArsenal.new()
 var _next_waypoint: int = 0
@@ -14,10 +14,10 @@ var _round_ids: Dictionary[Shot, int] = {}
 var _next_round: int = 0
 
 
-func _init(stage: ArenaStage, actions: PlayerActions, street: bool = false) -> void:
+func _init(stage: ArenaStage, actions: PlayerActions, wave_roster: bool = false) -> void:
 	_stage = stage
 	_actions = actions
-	_street = street
+	_wave_roster = wave_roster
 	_solids = stage.walls.boxes
 
 
@@ -29,11 +29,11 @@ func refresh() -> void:
 	_player.hp = rivet.hp
 	var street_combat: GauntletCombat = _stage.arena as GauntletCombat
 	_player.repair_available = street_combat == null or street_combat.can_repair()
-	_player.street_max_hp = rivet.max_hp if _street else 0.0
+	_player.street_max_hp = rivet.max_hp if _wave_roster else 0.0
 	_player.walk_mps = _stage.arena.tuning.rivet["walk_mps"]
 	_read_motion()
 	_player.can_guard = _actions.bit(&"guard") >= 0
-	if _street:
+	if _wave_roster:
 		var pilot: StagePilot = _stage.pilot
 		_player.can_guard = (
 			pilot != null
@@ -47,7 +47,7 @@ func refresh() -> void:
 		_next_waypoint = 0
 		_deaths = _stage.deaths
 	_read_forms()
-	_arsenal.observe(self, _stage, _street)
+	_arsenal.observe(self, _stage, _wave_roster)
 	_read_hostiles()
 	_read_rounds()
 
@@ -71,11 +71,10 @@ func _read_motion() -> void:
 
 
 func forward() -> Vector2:
-	if _street:
-		var x: float = (
-			street_layout.current().end_x() + 1.0 if street_layout != null else _player.pos.x + 8.0
-		)
-		return _toward(Vector2(x, 0.0))
+	if _wave_roster:
+		if street_layout == null:
+			return Vector2.ZERO
+		return _toward(Vector2(street_layout.current().end_x() + 1.0, 0.0))
 	var last: int = ArenaPitBot.ENTRY.size() - 1
 	var to: Vector2 = _stage.plan.base + ArenaPitBot.ENTRY[_next_waypoint] - _player.pos
 	if to.length() <= ArenaPitBot.REACH_M and _next_waypoint < last:
@@ -85,11 +84,11 @@ func forward() -> Vector2:
 
 
 func chase(foe: Hostile) -> Vector2:
-	return _toward(foe.pos) if _street else super.chase(foe)
+	return _toward(foe.pos) if _wave_roster else super.chase(foe)
 
 
 func blink_clear(aim: Vector2) -> bool:
-	if street_layout == null:
+	if not _wave_roster or _stage.arena.guard_map == null:
 		return true
 	var kerf: KerfStage = _stage.pilot.kerf
 	var at: Vector2 = _player.pos
@@ -106,7 +105,7 @@ func blink_clear(aim: Vector2) -> bool:
 
 func retreat() -> Vector2:
 	if street_layout == null:
-		return super.retreat()
+		return _toward(_stage.plan.rivet_start) if _wave_roster else super.retreat()
 	var goal: Vector2 = Vector2(street_layout.window[0].start_x + 2.0, 0.0)
 	return _toward(goal) if _player.pos.distance_to(goal) > 0.3 else Vector2.ZERO
 
@@ -120,7 +119,7 @@ func _toward(goal: Vector2) -> Vector2:
 
 func _read_hostiles() -> void:
 	_hostiles.clear()
-	var roster: Array[Fighter] = _stage.arena.hostiles if _street else _stage.pit.standing
+	var roster: Array[Fighter] = _stage.arena.hostiles if _wave_roster else _stage.pit.standing
 	for fighter: Fighter in roster:
 		if not fighter.alive():
 			continue
