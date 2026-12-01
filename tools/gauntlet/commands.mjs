@@ -2,7 +2,7 @@ import { join, resolve } from 'node:path';
 import { parseArgs as parseOptions } from 'node:util';
 import { MAX_SEED, PROFILES } from './contract.mjs';
 
-const textFlags = ['seeds', 'seed0', 'salt', 'profile', 'pick', 'pick-filter', 'waves', 'jobs', 'out', 'runner', 'controls', 'from'];
+const textFlags = ['seeds', 'seed0', 'salt', 'profile', 'pick', 'pick-filter', 'waves', 'jobs', 'out', 'runner', 'controls', 'from', 'entry'];
 
 function integer(name, value, min, max = Number.MAX_SAFE_INTEGER) {
   const n = Number(value);
@@ -22,8 +22,10 @@ export function parseArgs(argv) {
   const { values: v } = parseOptions({ args: argv, options });
   const profile = choice('profile', v.profile, [...PROFILES, 'all']);
   const pick = choice('pick', v.pick, ['random', 'greedy']);
-  const runner = choice('runner', v.runner ?? 'gauntlet', ['gauntlet', 'pit']);
-  const defaultControls = runner === 'gauntlet' ? 'wheel' : 'legacy';
+  const family = choice('runner', v.runner ?? 'gauntlet', ['gauntlet', 'pit']);
+  if (family === 'pit' && v.entry) throw new Error('--entry selects a wave arena and cannot be used with --runner=pit');
+  const runner = family === 'pit' ? family : choice('entry', v.entry ?? 'gauntlet', ['gauntlet', 'survival']);
+  const defaultControls = runner === 'pit' ? 'legacy' : 'wheel';
   const controls = v.from && !v.controls ? null : choice('controls', v.controls ?? defaultControls, ['wheel', 'legacy']);
   if (runner === 'pit' && controls === 'wheel') throw new Error('the pit probe supports --controls=legacy only');
   const jobs = integer('jobs', v.jobs ?? '1', 1);
@@ -42,14 +44,14 @@ export function parseArgs(argv) {
   return { profile, pick, runner, controls, jobs, seeds, seed0, salt,
     ...(pickFilter && { pickFilter }),
     waves: v.waves === undefined ? null : integer('waves', v.waves, 1),
-    out: resolve(v.out ?? 'build/gauntlet/batch'), from: v.from ? resolve(v.from) : null,
+    out: resolve(v.out ?? (runner === 'survival' ? 'build/survival/batch' : 'build/gauntlet/batch')), from: v.from ? resolve(v.from) : null,
     dryRun: v['dry-run'] ?? false };
 }
 
 /** Exact dev entry arguments for running or replaying one seed. */
 export function entryArgs({ runner, profile, seed, pick, controls, waves, salt = 0, pickFilter }, result) {
   const args = runner === 'pit' ? ['bot_pit_probe', '--profile=' + profile, '--seed=' + seed]
-    : ['gauntlet', '--seed=' + seed];
+    : [runner ?? 'gauntlet', '--seed=' + seed];
   if (runner !== 'pit') {
     if (profile !== 'human') args.push('--bot=' + profile, '--pick=' + pick);
     if (salt && profile !== 'human') args.push('--bot-salt=' + salt);

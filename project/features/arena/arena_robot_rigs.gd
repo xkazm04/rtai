@@ -6,6 +6,8 @@ extends Node2D
 ## machine on screen. Render only: reads the arena every frame, owns one CutRig per robot and poses
 ## it on CharacterRigs' own tick count; a hit shoves it, its death is the power-down
 ## (DeathPipe.kill_robot). Dev A/B: `--no-robot-rig` keeps the old cop rig (ArenaRigs reads it).
+## n35 deaths: the death is keyed on the killing blow's damage type; a type death is drawn by
+## `deaths` (RobotDeaths) in place of the card, from the card as it was last drawn alive.
 
 const DOWN_FLAGS: int = RigFeed.Flag.DEAD | RigFeed.Flag.DOWN
 ## A hit's shove on the heavy frame (CutRig.hit strength; a cop's flinch is about 60).
@@ -21,6 +23,8 @@ var blood: CombatBlood = null
 ## ArenaRigs' consumed (signature kill) and decayed bodies, shared by reference.
 var consumed: Dictionary[int, bool] = {}
 var gone: Dictionary[int, bool] = {}
+## n35 deaths: the type deaths (their victims' cards and rigs stay hidden).
+var deaths: RobotDeaths = RobotDeaths.new()
 var _by_id: Dictionary[int, CutRig] = {}
 var _squad_looks: ArenaSquadLooks = ArenaSquadLooks.new()
 var _feed: RigFeed = RigFeed.new(1)
@@ -49,11 +53,14 @@ func _process(_delta: float) -> void:
 		return
 	var steps: int = 0 if _ticks < 0 else mini(rigs.ticks_stepped - _ticks, MAX_STEPS)
 	_ticks = rigs.ticks_stepped
+	_bind_deaths()
+	deaths.sweep(gone)
 	for h: Fighter in arena.hostiles:
 		if not takes(h):
 			continue
 		var rig: CutRig = _rig(h)
-		rig.visible = not consumed.has(h.id) and not gone.has(h.id)
+		_die(h, rig)  # before the cards redraw: a type death copies the card as last drawn alive
+		rig.visible = not consumed.has(h.id) and not gone.has(h.id) and not deaths.taken.has(h.id)
 		rig.visible = FoeShieldCardView.show_rig(self, h, rig, rig.visible)
 		rig.visible = FoeTurretCardView.show_rig(self, h, rig, rig.visible)
 		rig.visible = FoeWarCardView.show_rig(self, h, rig, rig.visible)
@@ -104,8 +111,31 @@ func _react(h: Fighter, rig: CutRig) -> void:
 		rig.hit(away, HIT_SHOVE)
 		rig.clips.flash()
 	_hurt_seen[h.id] = h.hurt_tick
-	if not h.alive() and not _dead.has(h.id):
-		_dead[h.id] = true
-		if pipe != null:
-			@warning_ignore("return_value_discarded")
-			pipe.kill_robot(rig, away)
+	_die(h, rig)
+
+
+## The first dead frame plays the death: the power-down on the rig, and the type death (n35)
+## unless a signature kill consumed the body.
+func _die(h: Fighter, rig: CutRig) -> void:
+	if h.alive():
+		@warning_ignore("return_value_discarded")
+		_dead.erase(h.id)
+		return
+	if _dead.has(h.id) or pipe == null:
+		return
+	_dead[h.id] = true
+	var away: Vector2 = (h.pos - arena.rivet.pos).normalized()
+	var kind: StringName = pipe.kill_robot(rig, away, deaths.type_of(h.id))
+	Log.info(
+		"robot_deaths",
+		"%s %s by %s at tick %d" % [kind, h.archetype, deaths.weapon_of(h.id), arena.tick]
+	)
+	if not consumed.has(h.id):
+		@warning_ignore("return_value_discarded")
+		deaths.play(h, rig, kind, away)
+
+
+func _bind_deaths() -> void:
+	if deaths.get_parent() == null:
+		add_child(deaths)
+	deaths.bind(arena)

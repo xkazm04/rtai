@@ -198,3 +198,12 @@ func test_a_patrol_cops_lethal_hit_names_its_row() -> void:
 	session.step()
 	var death: Dictionary = run.to_result()["death"]
 	assert_eq(death, {"wave": 1, "by": "patrol_cop"})
+
+
+func test_default_provider_uses_each_street_anchor_before_reusing_one() -> void:
+	_enter()
+	var arena: CombatArena = session.stage.arena
+	var block: GauntletSegment = session.street.current()
+	for i: int in mini(block.spawns.size(), arena.hostiles.size()):
+		var foe: Fighter = arena.hostiles[i]
+		assert_eq(foe.pos, session.stage.walls.push_out(block.spawns[i], foe.radius_m))

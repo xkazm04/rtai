@@ -1,0 +1,242 @@
+{
+  "baseline_ms": 159228,
+  "counts": {
+    "invalid": 0,
+    "killed": 4,
+    "survived": 16,
+    "timeout": 0
+  },
+  "file": "features/combat/react/human_card_impact.gd",
+  "first_import_ms": null,
+  "head": "4c819b4b64687bdb261908e9e2323479290540db",
+  "max": 20,
+  "mutants": [
+    {
+      "after": "1",
+      "before": "0",
+      "col": 13,
+      "id": 6,
+      "line": 32,
+      "ms": 21497,
+      "op": "literal",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "and",
+      "before": "or",
+      "col": 15,
+      "id": 7,
+      "line": 32,
+      "ms": 22699,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 36,
+      "id": 16,
+      "line": 37,
+      "ms": 20877,
+      "op": "cmp_flip",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "and",
+      "before": "or",
+      "col": 44,
+      "id": 17,
+      "line": 37,
+      "ms": 21429,
+      "op": "boolean",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "0.0",
+      "before": "1.0",
+      "col": 57,
+      "id": 20,
+      "line": 40,
+      "ms": 20246,
+      "op": "literal",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "0.0",
+      "before": "1.0",
+      "col": 63,
+      "id": 21,
+      "line": 40,
+      "ms": 21186,
+      "op": "literal",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "/",
+      "before": "*",
+      "col": 54,
+      "id": 25,
+      "line": 43,
+      "ms": 20630,
+      "op": "arith",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "/",
+      "before": "*",
+      "col": 36,
+      "id": 26,
+      "line": 45,
+      "ms": 23900,
+      "op": "arith",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "and",
+      "before": "or",
+      "col": 3,
+      "id": 47,
+      "line": 82,
+      "ms": 24411,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": ">",
+      "before": ">=",
+      "col": 38,
+      "id": 57,
+      "line": 93,
+      "ms": 24235,
+      "op": "boundary",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "and",
+      "before": "or",
+      "col": 19,
+      "id": 60,
+      "line": 98,
+      "ms": 27506,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "",
+      "before": "not ",
+      "col": 6,
+      "id": 63,
+      "line": 101,
+      "ms": 25860,
+      "op": "boolean",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "-=",
+      "before": "+=",
+      "col": 12,
+      "id": 68,
+      "line": 106,
+      "ms": 46893,
+      "op": "arith",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "-",
+      "before": "+",
+      "col": 26,
+      "id": 85,
+      "line": 123,
+      "ms": 31956,
+      "op": "arith",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "+",
+      "before": "-",
+      "col": 24,
+      "id": 89,
+      "line": 131,
+      "ms": 20438,
+      "op": "arith",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "1.6",
+      "before": "0.6",
+      "col": 56,
+      "id": 97,
+      "line": 133,
+      "ms": 22477,
+      "op": "literal",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "4.8",
+      "before": "3.8",
+      "col": 43,
+      "id": 100,
+      "line": 134,
+      "ms": 22586,
+      "op": "literal",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "and",
+      "before": "or",
+      "col": 46,
+      "id": 109,
+      "line": 138,
+      "ms": 23113,
+      "op": "boolean",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "",
+      "before": "not ",
+      "col": 49,
+      "id": 110,
+      "line": 138,
+      "ms": 22463,
+      "op": "boolean",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "false",
+      "before": "true",
+      "col": 79,
+      "id": 122,
+      "line": 141,
+      "ms": 26025,
+      "op": "boolean",
+      "verdict": "survived",
+      "via": "all tests passed"
+    }
+  ],
+  "mutants_total": 128,
+  "schema": "gtai.mutate/1",
+  "score": 0.2,
+  "tests": [
+    "test_human_card_impact"
+  ],
+  "total_ms": 657494
+}

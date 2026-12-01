@@ -25,11 +25,15 @@ static func apply(card: Sprite2D, art: String, phase: Phase, octant: int) -> voi
 		pose = PlayerGuardPose.new()
 		pose.name = CHILD.get_name(0)
 		pose.centered = false
-		pose.use_parent_material = true
 		pose.hide()
 		card.add_child(pose)
 	if pose._art != art:
 		pose._set_strip(art)
+	# Hit flashes apply to both sheets. The recoil material samples only the gun card's cell.
+	pose.use_parent_material = (
+		not card.has_meta(RivetRecoilDraw.MAT)
+		or card.material != card.get_meta(RivetRecoilDraw.MAT)
+	)
 	# The combo pitch mixer can write a fresh card alpha between consecutive guard frames.
 	if not pose.visible or card.self_modulate.a != 0.0:
 		pose.self_modulate = card.self_modulate

@@ -39,7 +39,7 @@ func test_a_round_on_the_ground_leaves_a_scuff_and_on_a_body_a_burst() -> void:
 	g.pos = Vector2(6.0, 0.0)
 	g.cooldown = 9999
 	assert_true(arena.rivet_fire(g.pos))
-	_run(arena, fx, 1, 20)
+	_run(arena, fx, 1, arena.gun.trigger.spec.interval_ticks)
 	assert_false(g.alive(), "a pistol hit drops a human")
 	assert_eq(fx.impacts.size(), 1)
 	assert_eq(int(fx.impacts[0].z), GunFx.Hit.BODY)

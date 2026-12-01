@@ -34,7 +34,10 @@ func bind(inventory: RivetCarry) -> void:
 ## Stages without a loadout already own a seeded combat stream and may have a story gun.
 static func carry_for(arena: CombatArena) -> RivetCarry:
 	var c: RivetCarry = RivetCarry.new(
-		WeaponTable.shipped(), ArsenalTable.shipped(), arena._rng, arena.gun
+		WeaponTable.shipped(WeaponTable.TABLE, arena.legacy_cadence),
+		ArsenalTable.shipped(),
+		arena._rng,
+		arena.gun
 	)
 	c.wheel_only = true
 	if arena.gun != null:

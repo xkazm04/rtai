@@ -1,0 +1,243 @@
+{
+  "baseline_ms": 215521,
+  "counts": {
+    "invalid": 1,
+    "killed": 19,
+    "survived": 0,
+    "timeout": 0
+  },
+  "file": "features/combat/react/human_card_flinch.gd",
+  "first_import_ms": null,
+  "head": "caf95e4d8299f70fa675145a4d130e66dfd22ad0",
+  "max": 20,
+  "mutants": [
+    {
+      "after": "not (LaunchArgs.value(\"              \") == \"  \")",
+      "before": "LaunchArgs.value(\"--human-flinch\") == \"on\"",
+      "col": 9,
+      "id": 1,
+      "line": 23,
+      "ms": 32115,
+      "op": "return",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "or",
+      "before": "and",
+      "col": 3,
+      "id": 3,
+      "line": 29,
+      "ms": 63348,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "==",
+      "before": "!=",
+      "col": 16,
+      "id": 4,
+      "line": 29,
+      "ms": 61378,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "or",
+      "before": "and",
+      "col": 3,
+      "id": 5,
+      "line": 30,
+      "ms": 33950,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 24,
+      "id": 6,
+      "line": 30,
+      "ms": 38910,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "or",
+      "before": "and",
+      "col": 3,
+      "id": 7,
+      "line": 31,
+      "ms": 72891,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "!=",
+      "before": "==",
+      "col": 28,
+      "id": 8,
+      "line": 31,
+      "ms": 53426,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "not (enabled() and SHOOTERS.has(kind) and weapon not in [&\"    \", &\"            \"])",
+      "before": "enabled() and SHOOTERS.has(kind) and weapon not in [&\"burn\", &\"flamethrower\"]",
+      "col": 9,
+      "id": 9,
+      "line": 36,
+      "ms": 46249,
+      "op": "return",
+      "verdict": "killed",
+      "via": "4 failing test(s)"
+    },
+    {
+      "after": "or",
+      "before": "and",
+      "col": 42,
+      "id": 11,
+      "line": 36,
+      "ms": 54237,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "",
+      "before": "not ",
+      "col": 53,
+      "id": 12,
+      "line": 36,
+      "ms": 55021,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "4 failing test(s)"
+    },
+    {
+      "after": "-",
+      "before": "+",
+      "col": 32,
+      "id": 13,
+      "line": 40,
+      "ms": 29416,
+      "op": "arith",
+      "verdict": "invalid",
+      "via": "parse or compile error"
+    },
+    {
+      "after": "+",
+      "before": "-",
+      "col": 22,
+      "id": 14,
+      "line": 47,
+      "ms": 33001,
+      "op": "arith",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": ">=",
+      "before": "<",
+      "col": 9,
+      "id": 15,
+      "line": 48,
+      "ms": 40685,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "4 failing test(s)"
+    },
+    {
+      "after": "1",
+      "before": "0",
+      "col": 11,
+      "id": 17,
+      "line": 48,
+      "ms": 30003,
+      "op": "literal",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": "and",
+      "before": "or",
+      "col": 13,
+      "id": 18,
+      "line": 48,
+      "ms": 46436,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "3 failing test(s)"
+    },
+    {
+      "after": "<",
+      "before": ">=",
+      "col": 20,
+      "id": 19,
+      "line": 48,
+      "ms": 44645,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "4 failing test(s)"
+    },
+    {
+      "after": ">",
+      "before": ">=",
+      "col": 20,
+      "id": 20,
+      "line": 48,
+      "ms": 25380,
+      "op": "boundary",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "-",
+      "before": "+",
+      "col": 28,
+      "id": 21,
+      "line": 48,
+      "ms": 27034,
+      "op": "arith",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": ">=",
+      "before": "<",
+      "col": 22,
+      "id": 22,
+      "line": 50,
+      "ms": 44533,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "4 failing test(s)"
+    },
+    {
+      "after": "<=",
+      "before": "<",
+      "col": 22,
+      "id": 23,
+      "line": 50,
+      "ms": 47908,
+      "op": "boundary",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    }
+  ],
+  "mutants_total": 23,
+  "schema": "gtai.mutate/1",
+  "score": 1,
+  "tests": [
+    "test_human_card_impact",
+    "test_cast_card_pose"
+  ],
+  "total_ms": 1104238
+}

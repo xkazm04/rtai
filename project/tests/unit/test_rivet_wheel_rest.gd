@@ -114,6 +114,8 @@ func test_a_floor_item_and_a_real_pickup_affect_the_implicit_inventory() -> void
 func test_story_grant_keeps_legacy_pilot_bytes_and_the_stages_own_trigger() -> void:
 	var before: CollectCallStage = _stage("legacy", true)
 	var after: CollectCallStage = _stage("wheel", true)
+	for stage: CollectCallStage in [before, after]:
+		stage.set_campaign_cadence(true)  # Compare the historical held-fire pilot.
 	for tick: int in 120:
 		if tick == 2:
 			before.arena.rivet.weapon = &"gloria"
@@ -150,7 +152,7 @@ func test_quest_grant_without_a_blade_keeps_the_implicit_carry_out_of_the_tape()
 		stage.step(0, TickInput.new())
 		stage.arena.rivet.weapon = &"gloria"
 		stage.step(1, TickInput.new())
-	assert_true(after.arena.gun.tap)
+	assert_false(after.arena.gun.tap, "the default human story hand requires a press")
 	assert_eq(_state(after.pilot.write_state), _state(before.pilot.write_state))
 	assert_false(after.pilot.wheel.writes_carry())
 	assert_eq(after.pilot.wheel.order(), [&"hands", &"gloria"])

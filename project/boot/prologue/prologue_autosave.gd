@@ -28,6 +28,7 @@ func step(tick: int, _input: TickInput) -> void:
 		return
 	_span_count = spans.size()
 	last = Checkpoint.new()
+	last.cadence = "old" if _chapter.stage.arena.legacy_cadence else "new"
 	last.quest = QUEST
 	last.beat = spans.back()["id"]
 	last.tick = tick + 1
@@ -46,6 +47,7 @@ func step(tick: int, _input: TickInput) -> void:
 ## Replay through the saved edge with writes disabled. Check both the state at the edge
 ## and its identity; a valid slot for another beat must never land partway through play.
 func restore(cp: Checkpoint) -> bool:
+	_chapter.stage.set_campaign_cadence(cp.cadence == "old")
 	tape.preload_history(cp.input_ticks, cp.inputs, cp.tick)
 	var world: World = _chapter.world
 	while world.context().clock.tick() < cp.tick:

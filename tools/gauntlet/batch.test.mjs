@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { ROOT } from '../lib/repo.mjs';
 import { batch, parseArgs, plan } from './batch.mjs';
 import { RUN_SCHEMA, validateRun } from './contract.mjs';
+import { tableSnapshot } from './table_snapshot.mjs';
 
 const args = ['--profile=all', '--pick=random', '--seeds=2'];
 const fixtureDir = join(ROOT, 'tools', 'gauntlet', 'fixtures');
@@ -46,6 +47,24 @@ function workspace(t) {
   return dir;
 }
 
+test('survival snapshots hash the yard and its selected repair table', (t) => {
+  const root = workspace(t);
+  const dir = join(root, 'project/data/tables');
+  mkdirSync(dir, { recursive: true });
+  const write = (name, data) => writeFileSync(join(dir, name + '.json'), JSON.stringify(data));
+  write('combat', { rivet: { repair_per_s: 2 } });
+  write('gauntlet', { rivet: { repair_per_s: 7 } });
+  write('yard_rules', { rivet: { repair_per_s: 0 } });
+  write('survival', { composer_table: 'yard_rules' });
+  const snapshot = tableSnapshot('survival', root);
+  for (const file of ['survival.json', 'yard_rules.json'])
+    assert.equal(snapshot.tables[file], createHash('sha256').update(readFileSync(join(dir, file))).digest('hex'));
+  assert.equal(snapshot.survival_tuning.repair_per_s, 0);
+  assert.equal(tableSnapshot('gauntlet', root).survival_tuning.repair_per_s, 7);
+  assert.equal(tableSnapshot('pit', root).survival_tuning.repair_per_s, 2);
+  assert.ok(!('survival.json' in tableSnapshot('gauntlet', root).tables));
+});
+
 test('job cap, unsigned seed range, human imports and profile expansion', () => {
   assert.throws(() => parseArgs([...args, '--jobs=3']), /shared by four lanes/);
   for (const flag of ['--jobs=0', '--jobs=1.5', '--waves=-2', '--seed0=4294967295', '--unknown'])
@@ -60,6 +79,18 @@ test('job cap, unsigned seed range, human imports and profile expansion', () => 
   assert.equal(parseArgs([...args, '--runner=pit']).controls, 'legacy');
   assert.equal(parseArgs([...args, '--controls=legacy']).controls, 'legacy');
   assert.equal(validateRun({ ...skeleton, profile: 'human' }), null);
+});
+
+test('survival plans a wheel run on the yard and returns the shared result contract', () => {
+  const options = parseArgs([...args, '--entry=survival', '--profile=average', '--waves=10']);
+  const [job] = plan(options);
+  assert.equal(options.runner, 'survival');
+  assert.equal(job.argv[0], 'survival');
+  assert.ok(job.argv.includes('--controls=wheel'));
+  assert.ok(job.argv.includes('--waves=10'));
+  assert.equal(validateRun({ ...skeleton, mode: 'survival' }), null);
+  assert.match(validateRun({ ...skeleton, mode: 'unknown' }), /mode/);
+  assert.throws(() => parseArgs([...args, '--entry=survival', '--runner=pit']), /entry/);
 });
 
 test('salt is recorded in the manifest and forwarded to every bot only when nonzero', async (t) => {

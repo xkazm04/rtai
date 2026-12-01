@@ -29,6 +29,9 @@ const CONE: Texture2D = preload("res://features/city/art/props/traffic_cone.png"
 ## and anything the print pass samples around a pixel.
 const CULL_M: float = 3.0
 
+var floor_texture: Texture2D
+var floor_repeat_m: float = FLOOR_TILE_M
+var jointed_walls: bool = false
 var _city: bool = false
 ## n15 combat (the city street fight film): the range rings under the street's fighters read as
 ## debug circles on the road, a row of empty ones where targets are down; the city draws none.
@@ -95,7 +98,8 @@ func _held(arena: ArenaStage) -> void:
 func _ground(ci: CanvasItem, arena: ArenaStage) -> void:
 	if arena != null and not _city:
 		for a: ArenaPlan.Area in arena.plan.areas:
-			ArenaFloorStatic.tiles(ci, a.rect, _art("dock_floor"), FLOOR_TILE_M)
+			var tile: Texture2D = floor_texture if floor_texture != null else _art("dock_floor")
+			ArenaFloorStatic.tiles(ci, a.rect, tile, floor_repeat_m)
 	_props(ci, arena)
 
 
@@ -130,7 +134,7 @@ func _cast(ci: CanvasItem, at: Vector2, p: ArenaStation.Prop) -> void:
 
 func _prop(ci: CanvasItem, at: Vector2, p: ArenaStation.Prop) -> void:
 	var fill: Color = PROP_FILL.get(p.kind, Ink.WASH)
-	var wall: bool = _city and p.kind == "wall_high"
+	var wall: bool = (_city or jointed_walls) and p.kind == "wall_high"
 	var side: Color = (ArenaFloorStatic.BARRIER_FILL if wall else fill).darkened(0.45)
 	var r: Rect2 = Rect2(Ink.px(at - p.size * 0.5), p.size * Ink.PX_PER_M)
 	var h_m: float = PROP_H_M.get(p.kind, 0.0)
@@ -149,7 +153,7 @@ func _prop(ci: CanvasItem, at: Vector2, p: ArenaStation.Prop) -> void:
 		ci.draw_rect(face, side, true)  # the city barrier's face is its own concrete
 		ci.draw_rect(face, Ink.INK, false, Ink.LINE_PX)
 		r.position += up
-	if _city and p.kind == "wall_high":
+	if wall:
 		ArenaFloorStatic.barrier(ci, r)
 		return
 	match p.kind:

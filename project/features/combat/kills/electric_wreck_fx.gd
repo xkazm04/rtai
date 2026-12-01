@@ -11,7 +11,6 @@ const PLATE: PackedVector2Array = [
 ]
 
 var bolt: bool = false
-var card: Sprite2D
 var current: ElectricArc
 ## The live rig's torso and head textures (robot thug and gunner): their wreck is fitted from these.
 var own_torso: Texture2D
@@ -20,10 +19,19 @@ var own_head: Texture2D
 
 static func for_row(row: SignatureKill, rig: CutRig = null) -> RobotShutdownFx:
 	if row.weapon == &"electric_shutdown":
-		return RobotShutdownFx.new()
+		var plain: RobotShutdownFx = RobotShutdownFx.new()
+		plain.card = ElectricChassis.card_of(rig, row.victim) if RobotDeathType.on() else null
+		return plain
 	var wreck: ElectricWreckFx = ElectricWreckFx.new()
 	wreck.bolt = row.weapon == &"electro_bolt_shutdown"
 	wreck.card = ElectricChassis.card_of(rig, row.victim)
+	if (
+		wreck.card != null
+		and not RobotDeathType.on()
+		and row.victim in [&"robot_thug", &"robot_gunner"]
+	):
+		wreck.card.free()  # n35 --robot-deaths=off: the thug and gunner wreck from their rig plates
+		wreck.card = null
 	if rig != null and rig.torso_spr != null and rig.head_spr != null:
 		wreck.own_torso = rig.torso_spr.texture
 		wreck.own_head = rig.head_spr.texture

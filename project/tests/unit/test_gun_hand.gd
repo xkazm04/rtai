@@ -19,8 +19,8 @@ func test_semi_pistol_fires_once_per_press() -> void:
 		arena.step(i + 1)
 	assert_eq(held_shots, 1, "holding a semi trigger fires once")
 	var tapped: int = 0
-	for i: int in 60:
-		if i % 20 == 10:
+	for i: int in 72:
+		if i % 24 == 10:
 			tapped += 1 if arena.rivet_fire(Vector2(10, 0)) else 0
 		arena.step(61 + i)
 	assert_eq(tapped, 3, "each fresh press past the cooldown fires")

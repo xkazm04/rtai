@@ -59,7 +59,7 @@ func _process(_delta: float) -> void:
 	_time.text = tr("GAUNTLET__TIMER").format({"seconds": "%.1f" % waves.wave_seconds(tick)})
 	_time.self_modulate = PlayerGuardView.AMBER if left >= 0.0 and left <= 10.0 else PAPER
 	_health.text = tr("GAUNTLET__HEALTH").format(
-		{"hp": ceili(rivet.hp), "max_hp": roundi(rivet.max_hp)}
+		{"hp": mini(ceili(rivet.hp), roundi(rivet.max_hp)), "max_hp": roundi(rivet.max_hp)}
 	)
 	_hp.value = clampf(rivet.hp / rivet.max_hp, 0.0, 1.0)
 	var guard: PlayerGuard = session.pilot.guard

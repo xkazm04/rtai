@@ -1,0 +1,15 @@
+{
+  "rev": "4c819b4b64687bdb261908e9e2323479290540db",
+  "upper_and_lower_strips": 140,
+  "differences_from_inspected_strips": [],
+  "fatal_strips_different_from_control": [
+    "chainsaw_contractor_death.png",
+    "chainsaw_rocket_trooper_death.png",
+    "assault-rifle_riot_cop_death.png",
+    "assault-rifle_swat_death.png"
+  ],
+  "digest_format": "SHA-256 of sorted native PNG names, each line formatted as the file SHA-256, two spaces, basename and LF",
+  "control_digest": "e1504f9208cc948a292567744d4ac7f256139a32e623770b20cbd49351cd2ab3",
+  "inspected_digest": "d9c8e3dcddadc3a7911fa8349508c9e5fbcbed98858167dede70100851d2f95d",
+  "final_digest": "d9c8e3dcddadc3a7911fa8349508c9e5fbcbed98858167dede70100851d2f95d"
+}

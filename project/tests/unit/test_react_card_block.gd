@@ -10,6 +10,7 @@ var _mode: ViewMode
 
 
 func before_each() -> void:
+	LaunchArgs.parse(["--human-flinch=on"])
 	_mode = ViewMode.shared()
 	ViewMode.select("tilt70")
 	var events: EventBus = autofree(EventBus.new())
@@ -35,6 +36,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	LaunchArgs.parse()
 	ViewMode._shared = _mode
 
 
@@ -64,6 +66,19 @@ func test_front_round_reports_once_and_sparks_on_the_visible_card() -> void:
 	assert_lt(impact.y, ground.y, "the sparks start above the boots on the upright shield")
 	assert_eq(impact.x, ground.x)
 	assert_false(GunFxWound.admit(_cop.id, _arena.tick, GunFxWound.GAP_TICKS))
+
+
+func test_visible_card_braces_and_returns_to_its_armed_walk() -> void:
+	_shoot(Vector2.DOWN)
+	_arena.tick += 17
+	_cards._process(0.0)
+	var card: Sprite2D = _cards.card_for(_cop.id)
+	assert_eq(card.texture.resource_path, StreetWalkerCards.DIR + HumanCardFlinch.BRACE)
+	assert_eq(card.vframes, 1)
+	_arena.tick += 1
+	_cards._process(0.0)
+	assert_true(card.texture.resource_path.ends_with("_walk.png"))
+	assert_gt(card.vframes, 1)
 
 
 func test_rear_and_side_rounds_keep_the_body_flick() -> void:
@@ -126,7 +141,7 @@ func test_shield_carries_the_drawn_boots_along_the_shot_then_releases() -> void:
 		assert_almost_eq(r.last_carry.cross(dir), 0.0, 0.001)
 		if tick == 5:
 			var card: Sprite2D = rig.head_card
-			assert_eq(StreetWalkerHit.grid_of(rig, "cop/head_helmet"), "")
+			assert_eq(StreetWalkerHit.grid_of(rig, "cop/head_helmet"), HumanCardFlinch.BRACE)
 			if card.has_meta(StreetCopWalk.CONTACT):
 				var soles: StreetCopWalk.RigContact = card.get_meta(StreetCopWalk.CONTACT)
 				soles.pin()
@@ -154,7 +169,7 @@ func test_only_a_visible_riot_card_blocks_a_surviving_round() -> void:
 func test_a_blocked_swing_on_a_visible_card_throws_the_slab_sparks() -> void:
 	assert_null(_rigs.rig_for(_cop.id))
 	_arena.rivet.pos = _cop.pos + Vector2.UP * 1.0
-	_arena.wounded.emit(_cop, MeleeLethal.BLOCK)
+	MeleeContact.blocks(_arena).landed.emit(_cop, &"katana")
 	_link.apply(_rigs)
 	assert_signal_emit_count(_link, "blocked", 1)
 	assert_signal_emitted_with_parameters(_link, "blocked", [_cop.id, Vector2.DOWN])
@@ -164,9 +179,9 @@ func test_a_blocked_swing_on_a_visible_card_throws_the_slab_sparks() -> void:
 
 func test_a_swing_blocked_from_behind_or_on_another_cop_is_no_block() -> void:
 	_arena.rivet.pos = _cop.pos + Vector2.DOWN * 1.0
-	_arena.wounded.emit(_cop, MeleeLethal.BLOCK)
+	MeleeContact.blocks(_arena).landed.emit(_cop, &"katana")
 	_cop.archetype = &"patrol_cop"
 	_arena.rivet.pos = _cop.pos + Vector2.UP * 1.0
-	_arena.wounded.emit(_cop, MeleeLethal.BLOCK)
+	MeleeContact.blocks(_arena).landed.emit(_cop, &"katana")
 	_link.apply(_rigs)
 	assert_signal_not_emitted(_link, "blocked")

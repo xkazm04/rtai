@@ -7,8 +7,12 @@ from pathlib import Path
 import numpy as np
 from cast_soles import ROOT, band, body_point, cell, project, registered
 
-CORE = {'patrol_cop', 'riot_cop', 'swat', 'robot_thug', 'robot_gunner', 'contractor',
-        'sergeant_mulroney', 'appliance_warden'}
+
+def roster(cast):
+    """Every enemies.json kind whose cast card, if it has one, is enabled (n35 register R4: one list
+    of kinds; was a hardcoded CORE of eight plus the enabled cards, the same twelve today)."""
+    rows = json.loads((ROOT/'project/data/tables/enemies.json').read_text(encoding='utf-8'))['archetypes']
+    return {r['id'] for r in rows if cast.get(r['id'], {}).get('enabled', True)}
 
 
 def diameter(points):
@@ -214,7 +218,7 @@ def number(x):
 
 def run(directory, ppm, selection):
     cast = json.loads((ROOT/'project/data/tables/cast_cards.json').read_text())['archetypes']
-    expected = set(selection.split(',')) if selection else CORE | {k for k, v in cast.items() if v['enabled']}
+    expected = set(selection.split(',')) if selection else roster(cast)
     rows = []
     for pitch in (70, 55):
         takes = json.loads((directory/f'tracks_{pitch}_{ppm}.json').read_text())

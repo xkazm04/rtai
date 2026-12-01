@@ -1,0 +1,850 @@
+{
+  "doc": "The enemy register (n35, lane register): every enemies.json kind x the polish pipeline's stages (docs/enemies/pipeline.md). status: deployed (any wave may spawn it; every stage passes or carries a waiver), in_pipeline (no wave table may spawn it), retired. A stage record: state pass | fail | waived, reason (required for waived), evidence (a repo path, `:line` allowed; required for a hand pass), note. judge: table (lint computes it on every commit), evidence (node tools/enemy/register.mjs --check computes it from `source`), hand (a person records it). A computed state that contradicts the recorded one fails --check; the waiver count may only shrink (tools/enemy/waivers.json). spawners: the wave tables (rule roster = the gauntlet composer; path a.b[].c walks the table, * = every value). route_types: death-route ids that are not weapons, by damage type. death_routes (per kind): {<type>: <evidence path>} a death a person attests where no table shows it. art: the kind's sheet prefix under project/features/characters/art/view/{p70,p55}. Generated page: docs/enemies/register.md.",
+  "kinds": [
+    {
+      "art": "cop_patrol",
+      "id": "patrol_cop",
+      "stages": {
+        "audio": {
+          "state": "pass"
+        },
+        "behaviour": {
+          "state": "pass"
+        },
+        "data": {
+          "state": "pass"
+        },
+        "deaths_by_type": {
+          "state": "pass"
+        },
+        "dots": {
+          "reason": "n35 baseline: 1 of 3 judges named it",
+          "state": "waived"
+        },
+        "facings": {
+          "evidence": "docs/art/cast-audit.md:22",
+          "state": "pass"
+        },
+        "fatality": {
+          "state": "pass"
+        },
+        "feet_scale": {
+          "evidence": "docs/art/cast-audit.md:165",
+          "note": "eight-drawing walk and run, sole <= 0.001 px, jump <= 10.79 px (registered-sole reader; the drawn boot still slides 3.9 px a stance, decisions n33 item 3)",
+          "state": "pass"
+        },
+        "hit_react": {
+          "reason": "n35 baseline: under 2 of 14: hit 7, reaction 3",
+          "state": "waived"
+        },
+        "react_matrix": {
+          "reason": "n35 baseline: 13 of 14 weapons scored",
+          "state": "waived"
+        },
+        "sheets": {
+          "reason": "n35 baseline: missing attack p70/p55",
+          "state": "waived"
+        },
+        "silhouette": {
+          "reason": "n35 baseline: 1 of 3 judges named it",
+          "state": "waived"
+        },
+        "tells": {
+          "reason": "n35 baseline: not in tell_stills",
+          "state": "waived"
+        },
+        "ttk_band": {
+          "reason": "n35 baseline: no ttk.json",
+          "state": "waived"
+        }
+      },
+      "status": "deployed"
+    },
+    {
+      "art": "cop_riot",
+      "id": "riot_cop",
+      "stages": {
+        "audio": {
+          "state": "pass"
+        },
+        "behaviour": {
+          "state": "pass"
+        },
+        "data": {
+          "state": "pass"
+        },
+        "deaths_by_type": {
+          "reason": "n35 baseline: 6 of 7 types; missing rend (death reads 1)",
+          "state": "waived"
+        },
+        "dots": {
+          "state": "pass"
+        },
+        "facings": {
+          "evidence": "docs/art/cast-audit.md:23",
+          "state": "pass"
+        },
+        "fatality": {
+          "state": "pass"
+        },
+        "feet_scale": {
+          "evidence": "docs/art/cast-audit.md:213",
+          "note": "sole 0.00 px, jump <= 5.10 px",
+          "state": "pass"
+        },
+        "hit_react": {
+          "reason": "n35 baseline: under 2 of 14: hit 3, reaction 8",
+          "state": "waived"
+        },
+        "react_matrix": {
+          "reason": "n35 baseline: 13 of 14 weapons scored",
+          "state": "waived"
+        },
+        "sheets": {
+          "reason": "n35 baseline: missing run p70/p55, attack p70/p55",
+          "state": "waived"
+        },
+        "silhouette": {
+          "reason": "n35 baseline: 1 of 3 judges named it",
+          "state": "waived"
+        },
+        "tells": {
+          "reason": "n35 baseline: no drawn tell: riot_baton (riot_baton 0 px)",
+          "state": "waived"
+        },
+        "ttk_band": {
+          "reason": "n35 baseline: no ttk.json",
+          "state": "waived"
+        }
+      },
+      "status": "deployed"
+    },
+    {
+      "art": "swat",
+      "id": "swat",
+      "stages": {
+        "audio": {
+          "state": "pass"
+        },
+        "behaviour": {
+          "state": "pass"
+        },
+        "data": {
+          "state": "pass"
+        },
+        "deaths_by_type": {
+          "reason": "n35 baseline: 6 of 7 types; missing rend (death reads 1)",
+          "state": "waived"
+        },
+        "dots": {
+          "reason": "n35 baseline: 0 of 3 judges named it",
+          "state": "waived"
+        },
+        "facings": {
+          "evidence": "docs/art/cast-audit.md:24",
+          "state": "pass"
+        },
+        "fatality": {
+          "state": "pass"
+        },
+        "feet_scale": {
+          "evidence": "docs/art/cast-audit.md:215",
+          "note": "walk and run, sole 0.00 px, jump <= 9.13 px",
+          "state": "pass"
+        },
+        "hit_react": {
+          "reason": "n35 baseline: under 2 of 14: hit 8, reaction 3",
+          "state": "waived"
+        },
+        "react_matrix": {
+          "reason": "n35 baseline: 13 of 14 weapons scored",
+          "state": "waived"
+        },
+        "sheets": {
+          "reason": "n35 baseline: missing attack p70/p55",
+          "state": "waived"
+        },
+        "silhouette": {
+          "state": "pass"
+        },
+        "tells": {
+          "reason": "n35 baseline: not in tell_stills",
+          "state": "waived"
+        },
+        "ttk_band": {
+          "reason": "n35 baseline: no ttk.json",
+          "state": "waived"
+        }
+      },
+      "status": "deployed"
+    },
+    {
+      "art": "robot_thug",
+      "id": "robot_thug",
+      "stages": {
+        "audio": {
+          "state": "pass"
+        },
+        "behaviour": {
+          "state": "pass"
+        },
+        "data": {
+          "state": "pass"
+        },
+        "deaths_by_type": {
+          "reason": "n35 baseline: 0 of 7 types; missing pierce (no route), slash (no route), rend (no route), electric (death reads 1), plasma (no route), fire (no route), blast (no route)",
+          "state": "waived"
+        },
+        "dots": {
+          "state": "pass"
+        },
+        "facings": {
+          "evidence": "docs/art/cast-audit.md:25",
+          "state": "pass"
+        },
+        "fatality": {
+          "state": "pass"
+        },
+        "feet_scale": {
+          "evidence": "docs/art/cast-audit.md:142",
+          "note": "rig probe, sole 0.00-0.01 px, jump 1.29 px",
+          "state": "pass"
+        },
+        "hit_react": {
+          "reason": "n35 baseline: under 2 of 14: hit 2, reaction 4",
+          "state": "waived"
+        },
+        "react_matrix": {
+          "state": "pass"
+        },
+        "sheets": {
+          "reason": "n35 baseline: missing run p70/p55",
+          "state": "waived"
+        },
+        "silhouette": {
+          "state": "pass"
+        },
+        "tells": {
+          "state": "pass"
+        },
+        "ttk_band": {
+          "reason": "n35 baseline: no ttk.json",
+          "state": "waived"
+        }
+      },
+      "status": "deployed"
+    },
+    {
+      "art": "robot_gunner",
+      "id": "robot_gunner",
+      "stages": {
+        "audio": {
+          "state": "pass"
+        },
+        "behaviour": {
+          "state": "pass"
+        },
+        "data": {
+          "state": "pass"
+        },
+        "deaths_by_type": {
+          "reason": "n35 baseline: 0 of 7 types; missing pierce (no route), slash (no route), rend (no route), electric (death reads 1), plasma (no route), fire (no route), blast (no route)",
+          "state": "waived"
+        },
+        "dots": {
+          "state": "pass"
+        },
+        "facings": {
+          "evidence": "docs/art/cast-audit.md:236",
+          "state": "pass"
+        },
+        "fatality": {
+          "state": "pass"
+        },
+        "feet_scale": {
+          "evidence": "docs/art/cast-audit.md:334",
+          "note": "sole 0.00 px, jump <= 9.60 px; scale 1.093 of the cop (bar 1.10)",
+          "state": "pass"
+        },
+        "hit_react": {
+          "reason": "n35 baseline: under 2 of 14: hit 2, reaction 4",
+          "state": "waived"
+        },
+        "react_matrix": {
+          "state": "pass"
+        },
+        "sheets": {
+          "reason": "n35 baseline: missing run p70/p55",
+          "state": "waived"
+        },
+        "silhouette": {
+          "reason": "n35 baseline: 0 of 3 judges named it",
+          "state": "waived"
+        },
+        "tells": {
+          "state": "pass"
+        },
+        "ttk_band": {
+          "reason": "n35 baseline: no ttk.json",
+          "state": "waived"
+        }
+      },
+      "status": "deployed"
+    },
+    {
+      "art": "contractor",
+      "id": "contractor",
+      "stages": {
+        "audio": {
+          "state": "pass"
+        },
+        "behaviour": {
+          "state": "pass"
+        },
+        "data": {
+          "state": "pass"
+        },
+        "deaths_by_type": {
+          "reason": "n35 baseline: 6 of 7 types; missing rend (death reads 1)",
+          "state": "waived"
+        },
+        "dots": {
+          "note": "5 of 12 judges named it",
+          "reason": "n35 judges: the fairer dot test (12 judges, own shuffles) names it 5 of 12",
+          "state": "waived"
+        },
+        "facings": {
+          "evidence": "docs/art/cast-audit.md:27",
+          "state": "pass"
+        },
+        "fatality": {
+          "state": "pass"
+        },
+        "feet_scale": {
+          "evidence": "docs/art/cast-audit.md:478",
+          "note": "sole 0.001 px, jump <= 9.04 px; scale 0.994 / 0.974",
+          "state": "pass"
+        },
+        "hit_react": {
+          "reason": "n35 baseline: under 2 of 14: hit 7, reaction 6",
+          "state": "waived"
+        },
+        "react_matrix": {
+          "reason": "n35 baseline: 13 of 14 weapons scored",
+          "state": "waived"
+        },
+        "sheets": {
+          "reason": "n35 baseline: missing run p70/p55",
+          "state": "waived"
+        },
+        "silhouette": {
+          "reason": "n35 baseline: 0 of 3 judges named it",
+          "state": "waived"
+        },
+        "tells": {
+          "reason": "n35 baseline: not in tell_stills",
+          "state": "waived"
+        },
+        "ttk_band": {
+          "reason": "n35 baseline: no ttk.json",
+          "state": "waived"
+        }
+      },
+      "status": "deployed"
+    },
+    {
+      "art": "rocket_trooper",
+      "id": "rocket_trooper",
+      "stages": {
+        "audio": {
+          "state": "pass"
+        },
+        "behaviour": {
+          "state": "pass"
+        },
+        "data": {
+          "state": "pass"
+        },
+        "deaths_by_type": {
+          "reason": "n35 baseline: 6 of 7 types; missing rend (death reads 1)",
+          "state": "waived"
+        },
+        "dots": {
+          "state": "pass"
+        },
+        "facings": {
+          "evidence": "docs/art/cast-audit.md:66",
+          "state": "pass"
+        },
+        "fatality": {
+          "state": "pass"
+        },
+        "feet_scale": {
+          "evidence": "docs/art/cast-audit.md:219",
+          "note": "sole 0.00 px, jump <= 9.21 px; scale 0.994 / 1.014",
+          "state": "pass"
+        },
+        "hit_react": {
+          "reason": "n35 baseline: under 2 of 14: hit 8, reaction 9",
+          "state": "waived"
+        },
+        "react_matrix": {
+          "reason": "n35 baseline: 13 of 14 weapons scored",
+          "state": "waived"
+        },
+        "sheets": {
+          "reason": "n35 baseline: missing run p70/p55",
+          "state": "waived"
+        },
+        "silhouette": {
+          "state": "pass"
+        },
+        "tells": {
+          "state": "pass"
+        },
+        "ttk_band": {
+          "reason": "n35 baseline: no ttk.json",
+          "state": "waived"
+        }
+      },
+      "status": "deployed"
+    },
+    {
+      "art": "sentry_turret",
+      "id": "sentry_turret",
+      "stages": {
+        "audio": {
+          "state": "pass"
+        },
+        "behaviour": {
+          "reason": "n35 baseline: no movement signature (enemies.json `signature`)",
+          "state": "waived"
+        },
+        "data": {
+          "state": "pass"
+        },
+        "deaths_by_type": {
+          "reason": "n35 baseline: 0 of 7 types; missing pierce (no route), slash (no route), rend (no route), electric (death reads 1), plasma (no route), fire (no route), blast (no route)",
+          "state": "waived"
+        },
+        "dots": {
+          "state": "pass"
+        },
+        "facings": {
+          "evidence": "docs/art/cast-audit.md:66",
+          "state": "pass"
+        },
+        "fatality": {
+          "state": "pass"
+        },
+        "feet_scale": {
+          "evidence": "docs/art/cast-audit.md:150",
+          "note": "bolted apron 0.00 px, jump <= 4.02 px",
+          "state": "pass"
+        },
+        "hit_react": {
+          "reason": "n35 baseline: under 2 of 14: hit 3, reaction 11",
+          "state": "waived"
+        },
+        "react_matrix": {
+          "state": "pass"
+        },
+        "sheets": {
+          "state": "pass"
+        },
+        "silhouette": {
+          "state": "pass"
+        },
+        "tells": {
+          "state": "pass"
+        },
+        "ttk_band": {
+          "reason": "n35 baseline: no ttk.json",
+          "state": "waived"
+        }
+      },
+      "status": "deployed"
+    },
+    {
+      "art": "shield_robot",
+      "id": "shield_robot",
+      "stages": {
+        "audio": {
+          "state": "pass"
+        },
+        "behaviour": {
+          "state": "pass"
+        },
+        "data": {
+          "state": "pass"
+        },
+        "deaths_by_type": {
+          "reason": "n35 baseline: 0 of 7 types; missing pierce (no route), slash (no route), rend (no route), electric (death reads 1), plasma (no route), fire (no route), blast (no route)",
+          "state": "waived"
+        },
+        "dots": {
+          "state": "pass"
+        },
+        "facings": {
+          "evidence": "docs/art/cast-audit.md:66",
+          "state": "pass"
+        },
+        "fatality": {
+          "state": "pass"
+        },
+        "feet_scale": {
+          "evidence": "docs/art/cast-audit.md:667",
+          "reason": "n35 baseline: the shipped four-drawing walk slides 2.42 px at the sole (bar 2), drawn-boot hold 2.10 px; scale passes (1.103 / 1.113)",
+          "state": "waived"
+        },
+        "hit_react": {
+          "reason": "n35 baseline: under 2 of 14: hit 1, reaction 10",
+          "state": "waived"
+        },
+        "react_matrix": {
+          "state": "pass"
+        },
+        "sheets": {
+          "reason": "n35 baseline: missing run p70/p55",
+          "state": "waived"
+        },
+        "silhouette": {
+          "reason": "n35 baseline: 0 of 3 judges named it",
+          "state": "waived"
+        },
+        "tells": {
+          "state": "pass"
+        },
+        "ttk_band": {
+          "reason": "n35 baseline: no ttk.json",
+          "state": "waived"
+        }
+      },
+      "status": "deployed"
+    },
+    {
+      "art": "war_machine",
+      "id": "war_machine",
+      "stages": {
+        "audio": {
+          "state": "pass"
+        },
+        "behaviour": {
+          "reason": "n35 baseline: no movement signature (enemies.json `signature`)",
+          "state": "waived"
+        },
+        "data": {
+          "state": "pass"
+        },
+        "deaths_by_type": {
+          "reason": "n35 baseline: 0 of 7 types; missing pierce (no route), slash (no route), rend (no route), electric (no route), plasma (no route), fire (no route), blast (no route)",
+          "state": "waived"
+        },
+        "dots": {
+          "state": "pass"
+        },
+        "facings": {
+          "evidence": "docs/art/cast-audit.md:66",
+          "state": "pass"
+        },
+        "fatality": {
+          "reason": "n35 baseline: no signature_kills.json row names this kind in `variants`",
+          "state": "waived"
+        },
+        "feet_scale": {
+          "evidence": "docs/art/cast-audit.md:825",
+          "reason": "n35 baseline: the eight-drawing walk slides 18-27 px at the sole (bar 2); the owner shipped it with sliding soles (decisions.md n30 verdicts); scale passes (1.292)",
+          "state": "waived"
+        },
+        "hit_react": {
+          "reason": "n35 baseline: under 2 of 14: hit 1, reaction 11",
+          "state": "waived"
+        },
+        "react_matrix": {
+          "state": "pass"
+        },
+        "sheets": {
+          "reason": "n35 baseline: missing run p70/p55",
+          "state": "waived"
+        },
+        "silhouette": {
+          "reason": "n35 baseline: 1 of 3 judges named it",
+          "state": "waived"
+        },
+        "tells": {
+          "reason": "n35 baseline: no drawn tell: war_cannon (war_cannon 2262 px, war_stomp 2262 px)",
+          "state": "waived"
+        },
+        "ttk_band": {
+          "reason": "n35 baseline: no ttk.json",
+          "state": "waived"
+        }
+      },
+      "status": "deployed"
+    },
+    {
+      "art": "sergeant_mulroney",
+      "id": "sergeant_mulroney",
+      "stages": {
+        "audio": {
+          "state": "pass"
+        },
+        "behaviour": {
+          "reason": "n35 baseline: no movement signature (enemies.json `signature`)",
+          "state": "waived"
+        },
+        "data": {
+          "state": "pass"
+        },
+        "deaths_by_type": {
+          "reason": "n35 baseline: not in the react matrix",
+          "state": "waived"
+        },
+        "dots": {
+          "reason": "n35 baseline: not in the dots pack",
+          "state": "waived"
+        },
+        "facings": {
+          "evidence": "docs/art/cast-audit.md:235",
+          "state": "pass"
+        },
+        "fatality": {
+          "reason": "n35 baseline: no signature_kills.json row names this kind in `variants`",
+          "state": "waived"
+        },
+        "feet_scale": {
+          "evidence": "docs/art/cast-audit.md:250",
+          "note": "sole <= 0.001 px, jump <= 8.58 px; scale 1.054",
+          "state": "pass"
+        },
+        "hit_react": {
+          "reason": "n35 baseline: not in the react matrix",
+          "state": "waived"
+        },
+        "react_matrix": {
+          "reason": "n35 baseline: 0 of 14 weapons scored",
+          "state": "waived"
+        },
+        "sheets": {
+          "reason": "n35 baseline: missing run p70/p55",
+          "state": "waived"
+        },
+        "silhouette": {
+          "note": "8 of 30 judges named it",
+          "reason": "n35 judges: the true-outline flat test names it 8 of 30",
+          "state": "waived"
+        },
+        "tells": {
+          "reason": "n35 baseline: not in tell_stills",
+          "state": "waived"
+        },
+        "ttk_band": {
+          "reason": "n35 baseline: no ttk.json",
+          "state": "waived"
+        }
+      },
+      "status": "deployed"
+    },
+    {
+      "art": "appliance_warden",
+      "id": "appliance_warden",
+      "stages": {
+        "audio": {
+          "state": "pass"
+        },
+        "behaviour": {
+          "reason": "n35 baseline: no movement signature (enemies.json `signature`)",
+          "state": "waived"
+        },
+        "data": {
+          "state": "pass"
+        },
+        "deaths_by_type": {
+          "reason": "n35 baseline: not in the react matrix",
+          "state": "waived"
+        },
+        "dots": {
+          "reason": "n35 baseline: not in the dots pack",
+          "state": "waived"
+        },
+        "facings": {
+          "evidence": "docs/art/cast-audit.md:33",
+          "reason": "n35 baseline: facings not assessed since the card landed (the 2026-11-22 audit failed the dyed-rig path)",
+          "state": "waived"
+        },
+        "fatality": {
+          "reason": "n35 baseline: no signature_kills.json row names this kind in `variants`",
+          "state": "waived"
+        },
+        "feet_scale": {
+          "evidence": "docs/art/cast-audit.md:298",
+          "note": "sole 0.00 px in all eight takes, jump <= 9.15 px; scale 1.004 / 1.014",
+          "state": "pass"
+        },
+        "hit_react": {
+          "reason": "n35 baseline: not in the react matrix",
+          "state": "waived"
+        },
+        "react_matrix": {
+          "reason": "n35 baseline: 0 of 14 weapons scored",
+          "state": "waived"
+        },
+        "sheets": {
+          "reason": "n35 baseline: missing run p70/p55",
+          "state": "waived"
+        },
+        "silhouette": {
+          "state": "pass"
+        },
+        "tells": {
+          "reason": "n35 baseline: not in tell_stills",
+          "state": "waived"
+        },
+        "ttk_band": {
+          "reason": "n35 baseline: no ttk.json",
+          "state": "waived"
+        }
+      },
+      "status": "deployed"
+    }
+  ],
+  "route_types": {
+    "burn": "fire",
+    "claw_discharge_shutdown": "electric",
+    "claw_shock": "electric",
+    "electric_shutdown": "electric",
+    "electro_bolt_shutdown": "electric"
+  },
+  "schema": "gtai.enemy_register/1",
+  "spawners": [
+    {
+      "doc": "GauntletComposer: every row but roster_exclude, tier 1..tier_unlock_wave.size(); war_machine is the boss of every boss_every-th wave",
+      "id": "gauntlet",
+      "rule": "roster",
+      "table": "gauntlet"
+    },
+    {
+      "doc": "survival (n35): the open yard spawns the GauntletComposer roster on a ring, same rule and table as the street",
+      "id": "survival",
+      "rule": "roster",
+      "table": "gauntlet"
+    },
+    {
+      "doc": "the dev pit waves (curves gentle/standard/steep)",
+      "id": "dev_pit",
+      "path": "curves.*[].groups[].arch",
+      "table": "enemy_waves"
+    },
+    {
+      "doc": "the arena pit squad mix",
+      "id": "arena_pit",
+      "path": "pit.squad_mix[]",
+      "table": "arena"
+    },
+    {
+      "doc": "the arena pit full squad mix",
+      "id": "arena_pit_full",
+      "path": "pit.squad_mix_full[]",
+      "table": "arena"
+    },
+    {
+      "doc": "the prologue waves (Dale's patrol, Mulroney's squad)",
+      "id": "prologue",
+      "path": "waves[].groups[].archetype",
+      "table": "prologue_stage"
+    }
+  ],
+  "stages": [
+    {
+      "how": "enemies.json holds the row with body, tier, hp, weapon (a row of its `weapons`), doc and hit_fx; lint data-tables validates it against enemies.schema.json.",
+      "id": "data",
+      "judge": "table",
+      "title": "Data row"
+    },
+    {
+      "how": "the row carries a `signature` (FoeSigRow: the movement a player reads); measure its share with `node tools/gauntlet/kinds.mjs`.",
+      "id": "behaviour",
+      "judge": "table",
+      "title": "Behaviour signature"
+    },
+    {
+      "how": "`project/features/characters/art/view/{p70,p55}/<art>_*.png`: walk and run (mobile kinds), attack, fall at both pitches and hit at p70 (the basic wound reuses p70); `<art>` is the register row's prefix.",
+      "id": "sheets",
+      "judge": "table",
+      "title": "Sheets"
+    },
+    {
+      "how": "five drawn facings mirrored to eight, or eight drawn, at both pitches (`docs/art/cast-checklist.md` Facings, `RigHeadCard` in all eight ordinals); evidence = the audit line.",
+      "id": "facings",
+      "judge": "hand",
+      "title": "Facings"
+    },
+    {
+      "how": "react matrix (`node tools/fight_n33/react_matrix.mjs`, scored 0-3 by eye at 64 px/m): every weapon's hit and reaction score >= 2 on this kind.",
+      "id": "hit_react",
+      "judge": "evidence",
+      "source": "evidence/n34-react/scores_after.json",
+      "title": "Hit and reaction"
+    },
+    {
+      "how": "for every damage type (`DamageTypes.ALL`) a matrix weapon deals: a death route (a signature_kills.json row that applies to the kind, or the register row's `death_routes`) and a matrix death score >= 2 for a weapon of that type; a type a Rivet weapon deals that no matrix weapon measures fails.",
+      "id": "deaths_by_type",
+      "judge": "evidence",
+      "source": "evidence/n34-react/scores_after.json",
+      "title": "Death per damage type"
+    },
+    {
+      "how": "a signature_kills.json row names the kind in its `variants` (a kill drawn or tuned for this kind).",
+      "id": "fatality",
+      "judge": "table",
+      "title": "Fatality"
+    },
+    {
+      "how": "the kind's weapon has a hostile shot cue of its own in `StageAudio.shot_cue` (project/features/audio/stage_audio.gd); otherwise it plays the contractors' rifle or nothing.",
+      "id": "audio",
+      "judge": "table",
+      "title": "Attack sound"
+    },
+    {
+      "how": "`python tools/art/silhouette_pack.py` flat-black sheet at 32 px/m, three fresh judges (`answers_n*.json`), scored with `--score`: >= 2 of 3 name the kind.",
+      "id": "silhouette",
+      "judge": "evidence",
+      "source": "evidence/n35/judges/silhouette",
+      "title": "Flat silhouette"
+    },
+    {
+      "how": "`node tools/gauntlet/dot_clips.mjs` (8 s clips, 1 s trail, partners marked), three fresh judges: >= 2 of 3 name the kind on at least one of its two clips.",
+      "id": "dots",
+      "judge": "evidence",
+      "source": "evidence/n35/judges/dots/merged",
+      "title": "Dot path"
+    },
+    {
+      "how": "`node tools/dev/run.mjs tell_stills --windowed --out=<abs dir>`: for every attack of the kind the mid-tell still draws a different cell from idle and changes >= 300 px at 32 px/m.",
+      "id": "tells",
+      "judge": "evidence",
+      "source": "evidence/n33/foes/item2/tells/after_run/tells.json",
+      "title": "Attack tell"
+    },
+    {
+      "how": "lane types' TTK matrix (`gtai.ttk/1`, rows {weapon, type, kind, face, median_s, n}): the kind has front rows; on a robot the best type's median TTK <= the worst type's / 2.5, so switching weapons matters.",
+      "id": "ttk_band",
+      "judge": "evidence",
+      "source": "evidence/n35/types/ttk.json",
+      "title": "TTK band"
+    },
+    {
+      "how": "the kind is a row of the react matrix with hit, reaction and death scored for every matrix weapon (`react_matrix.mjs` takes its kinds from the gauntlet roster).",
+      "id": "react_matrix",
+      "judge": "evidence",
+      "source": "evidence/n34-react/scores_after.json",
+      "title": "React matrix coverage"
+    },
+    {
+      "how": "`tools/art/cast_feet.py` planted sole <= 2 px and body jump <= 12 px at 32 px/m (walk and run, right and down-right, 70/55), and the Scale item of docs/art/cast-checklist.md; evidence = the audit line.",
+      "id": "feet_scale",
+      "judge": "hand",
+      "title": "Feet and scale"
+    }
+  ]
+}

@@ -2,6 +2,8 @@ class_name PrologueCombat
 extends CombatArena
 ## Apply the commander's last-man rule before CombatArena emits a kill or drops a body.
 
+signal catch_landed(catcher_pos: Vector2, catch_tick: int)
+
 var formation: PrologueFormation
 var pin_ticks: int
 var pinned_until: int = -1
@@ -32,6 +34,7 @@ func damage(
 						first_catch_tick = tick
 					catcher = h
 					pinned_until = tick + pin_ticks
+					catch_landed.emit(h.pos, tick)
 					break
 	if formation != null and victim in formation.shields and not formation.shields_standing():
 		formation.boss.exposed = true

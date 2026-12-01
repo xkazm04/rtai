@@ -65,6 +65,8 @@ static func make(arena: CombatArena, p_pipe: DeathPipe = null) -> ReactLink:
 	arena.kill_landed.connect(link._on_kill)
 	@warning_ignore("return_value_discarded")
 	arena.wounded.connect(link._on_wounded)
+	@warning_ignore("return_value_discarded")
+	MeleeContact.blocks(arena).landed.connect(link._queue_melee.bind(MeleeLethal.BLOCK))
 	return link
 
 
@@ -123,8 +125,10 @@ func apply(rigs: CharacterRigs) -> void:
 			_wound(rig, id, hit_class, dir, cover)
 			GunKnock.apply(r, pipe.table.weapon_k(weapon))
 			r.blow = StreetHitClass.blow_of(hit_class, weapon, r.kind)  # n17: the drawn class
+			if weapon == MeleeWound.SAW and r.kind == &"stagger" and HumanCardFlinch.cop_sheet(rig):
+				r.blow = &"heavy"
 			_ghost_blow = false
-			_heavy(rig, id, dir, weapon)
+			PlasmaScorchView.wound(rig, dir, weapon, self, _arena.tick)
 			r.carry = 1.0 if r.kind == &"shield" else WOUND_CARRY
 	_pending.clear()
 	InkHit.step(_arena.tick)
@@ -138,27 +142,15 @@ func apply(rigs: CharacterRigs) -> void:
 ## Rivet's own blow (melee, or a ghost attack's: _ghost_blow) reaches past the slab.
 func _wound(rig: CutRig, id: int, hit_class: StringName, dir: Vector2, cover: bool) -> void:
 	var own: bool = hit_class == &"melee" or _ghost_blow or _hit_weapon in MELEE_IDS
-	var slab: bool = shielded(rig) and not (own and MeleeWound.past_slab)
+	var slab: bool = (
+		shielded(rig) and (hit_class == MeleeLethal.BLOCK or not (own and MeleeWound.past_slab))
+	)
 	var kind: StringName = pipe.wound(rig, hit_class, dir, slab, cover)
 	wounds += 1
 	if kind == &"shield":
 		blocks += 1
-		var by: StringName = ShieldBlock.weapon_for(_hit_weapon, card_shield.rigs, _arena)
-		ShieldBlock.weigh(HumanReact.on(rig), pipe.table, by)
+		ShieldBlock.weigh(HumanReact.on(rig), pipe.table, _hit_weapon)
 		blocked.emit(id, dir)
-
-
-## combat-notes (owner note 2026-11-04, plasma "hot and heavy"): a weapon with a weapon_wound
-## family plays it over the class's (behind a shield too: the slab takes the bolt, the bearer
-## staggers); a body hit leaves a scorch (PlasmaScorchView). KillHoleFx.heat off = the night's.
-func _heavy(rig: CutRig, id: int, dir: Vector2, weapon: StringName) -> void:
-	var fam: StringName = pipe.table.weapon_wound(weapon)
-	if fam == &"" or not KillHoleFx.heat or HumanReact.on(rig).kind == &"cover":
-		return
-	var blocked_by_slab: bool = HumanReact.on(rig).kind == &"shield"
-	HumanReact.on(rig).play(rig, fam, dir, pipe.table)
-	if not blocked_by_slab:
-		PlasmaScorchView.mark(scorched, id, dir.rotated(-rig.facing), _arena.tick)
 
 
 ## The GunFx shield test for a living fighter on a full rig.
@@ -268,12 +260,17 @@ func _melee_kill(victim: Fighter, weapon: StringName) -> void:
 ## n7-melee: a ghost attack's non-lethal hit (the ram, the slam) wounds through here too, with
 ## its human_reactions.json ghost_wound class (CombatArena.struck only carries rounds).
 func _on_wounded(victim: Fighter, weapon: StringName) -> void:
-	var cls: StringName = MeleeWound.hit_class_of(weapon, pipe.table)
+	if weapon != MeleeLethal.BLOCK:
+		_queue_melee(victim, weapon, MeleeWound.hit_class_of(weapon, pipe.table))
+
+
+func _queue_melee(victim: Fighter, weapon: StringName, cls: StringName) -> void:
 	var swing: Vector2 = (
 		card_shield.swing_block(victim, _arena) if cls == MeleeLethal.BLOCK else Vector2.ZERO
 	)
 	if swing != Vector2.ZERO:  # n34: a riot cop on a wave card has no rig to play the block
 		blocks += 1
+		card_shield.brace(victim.id, _arena, swing)
 		blocked.emit(victim.id, swing)
 		return
 	if cls != &"" and melee_deaths:
@@ -287,6 +284,7 @@ func _on_struck(victim: Fighter, dir: Vector2, lethal: bool, weapon: StringName)
 		return
 	if not lethal and card_shield.blocks(victim, dir, weapon, _weapons):
 		blocks += 1
+		card_shield.brace(victim.id, _arena, dir)
 		blocked.emit(victim.id, dir)
 		return
 	var d: Vector2 = dir if dir != Vector2.ZERO else -victim.facing

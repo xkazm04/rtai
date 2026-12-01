@@ -31,11 +31,14 @@ func kill(rig: CutRig, hit_class: StringName, dir: Vector2, weapon: StringName) 
 	return kind
 
 
-## Kills the robot `rig` (the thug) along `dir` (world): the power-down death. No signature
-## and no death_map: brutality's kills and the damage classes are human-only.
-func kill_robot(rig: CutRig, dir: Vector2) -> StringName:
-	HumanReact.on(rig).play(rig, &"death_robot", dir, table)
-	return &"death_robot"
+## Kills the robot `rig` along `dir` (world) by a blow of damage `type` (n35 deaths D1). The
+## rig always plays the power-down (`death_robot`: the body under a card, and the whole death of
+## a rig drawn alone); the return names the death to draw: the type's own (RobotDeathType.KINDS,
+## RobotDeaths draws it over the card) or `death_robot` for NONE, electric, or
+## `--robot-deaths=off`. No death_map: the damage classes are human-only.
+func kill_robot(rig: CutRig, dir: Vector2, type: StringName = DamageTypes.NONE) -> StringName:
+	HumanReact.on(rig).play(rig, RobotDeathType.STANDARD, dir, table)
+	return RobotDeathType.kind_of(type, RobotDeathType.on())
 
 
 ## A wounding hit: picks and plays the wound family; returns it.

@@ -26,9 +26,14 @@ var _live: Array[GauntletLiveWave] = []
 
 
 static func attach(
-	session: GauntletSession, run: GauntletRun, picker: GauntletPilot, limit: int
+	session: GauntletSession,
+	run: GauntletRun,
+	picker: GauntletPilot,
+	limit: int,
+	w: GauntletWaves = null
 ) -> GauntletWaves:
-	var w: GauntletWaves = GauntletWaves.new()
+	if w == null:
+		w = GauntletWaves.new()
 	w._run = run
 	w._bonuses = session.bonuses
 	w._street = session.street
@@ -40,7 +45,8 @@ static func attach(
 
 
 func setup(stage: ArenaStage, ctx: WorldContext) -> void:
-	_composer = GauntletComposer.shipped(ctx.rng)
+	if _composer == null:
+		_composer = GauntletComposer.shipped(ctx.rng)
 	draw = GauntletDraw.new(ctx.rng)
 	@warning_ignore("return_value_discarded")
 	stage.arena.wounded.connect(_wounded)
@@ -71,18 +77,23 @@ func step(stage: ArenaStage, tick: int) -> void:
 	if dead:
 		return
 	if _live.is_empty():
-		if is_finite(_street.forward_limit):
-			(stage.arena as GauntletCombat).wave_live = false
-			_clear_block()
-		elif _street.index > _block:
-			_block = _street.index
-			_pick_wave = _run.wave
-			_street.hold_block(stage.arena)
-			_schedule(stage, tick)
+		_between(stage, tick)
 		return
 	_fill(stage, tick)
 	if seconds_left(tick) == 0.0:
 		_live[-1].row["timed_out"] = true
+		_schedule(stage, tick)
+
+
+func _between(stage: ArenaStage, tick: int) -> void:
+	if is_finite(_street.forward_limit):
+		(stage.arena as GauntletCombat).wave_live = false
+		_street.forward_limit = INF
+		_clear_block()
+	elif _street.index > _block:
+		_block = _street.index
+		_pick_wave = _run.wave
+		_street.hold_block(stage.arena)
 		_schedule(stage, tick)
 
 
@@ -109,15 +120,27 @@ func seconds_left(tick: int) -> float:
 
 
 func _slots(arena: CombatArena) -> int:
-	var slots: int = _street.max_alive
+	var slots: int = _capacity()
 	for foe: Fighter in arena.hostiles:
 		slots -= int(foe.alive())
 	return maxi(0, slots)
 
 
+func _capacity() -> int:
+	return _street.max_alive
+
+
+func _duration() -> int:
+	return _street.wave_timeout_ticks(_run.wave)
+
+
+func _make_wave(roster: Array[StringName], slots: int) -> GauntletLiveWave:
+	return GauntletLiveWave.new(roster, slots)
+
+
 func _schedule(stage: ArenaStage, tick: int) -> void:
 	var roster: Array[StringName] = _composer.compose(_run.wave + 1)
-	_live.append(GauntletLiveWave.new(roster, _slots(stage.arena)))
+	_live.append(_make_wave(roster, _slots(stage.arena)))
 	_fill(stage, tick)
 
 
@@ -131,11 +154,12 @@ func _fill(stage: ArenaStage, tick: int) -> void:
 		if slots == 0:
 			break
 		var starting: bool = wave.start_tick < 0
-		slots -= wave.spawn(stage, _street.current(), slots, tick, _run)
+		var block: GauntletSegment = _street.current() if _street != null else null
+		slots -= wave.spawn(stage, block, slots, tick, _run)
 		if starting:
 			(stage.arena as GauntletCombat).wave_live = true
 			# Keep this deadline if a younger roster falls before an older survivor.
-			var duration: int = _street.wave_timeout_ticks(_run.wave)
+			var duration: int = _duration()
 			_next_wave_tick = tick + duration if duration > 0 else -1
 			stage.arena.announce_wave(&"gauntlet", _run.wave)
 			Log.info(
@@ -145,7 +169,6 @@ func _fill(stage: ArenaStage, tick: int) -> void:
 
 
 func _clear_block() -> void:
-	_street.forward_limit = INF
 	owed_total = 0
 	owed_index = 0
 	_next_offer()

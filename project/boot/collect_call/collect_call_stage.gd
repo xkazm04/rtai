@@ -10,6 +10,8 @@ extends WorldSystem
 ## before the QuestSystem, so the quest reads this tick's state. Lines the Toner Room speaks
 ## act through line_hooks (Brass's line hands over Gloria, ...), read one tick late, in order.
 
+signal campaign_cadence_changed(old: bool)
+
 const ENCOUNTERS: PackedStringArray = ["Dock 9 bonded storage", "Dock 9 vault cage"]
 
 var layout: StageLayout
@@ -86,6 +88,24 @@ func setup(ctx: WorldContext) -> void:
 	for p: StageLayout.Patrol in layout.patrols:
 		patrol_pos.append(p.route[0])
 		patrol_leg.append(1 % p.route.size())
+
+
+## Applied before replaying or accepting live input. The original prologue pilot clicks
+## its pistol itself, while the quest pilot holds its table trigger.
+func set_campaign_cadence(old: bool) -> void:
+	arena.legacy_cadence = old
+	if pilot != null:
+		pilot.physical_semi = not old
+	var table: WeaponTable = WeaponTable.shipped(WeaponTable.TABLE, old)
+	if guns != null:
+		guns.tap = old
+		guns.table.match_light_rates(table)
+	if pilot != null and pilot.carry != null:
+		pilot.carry._table.match_light_rates(table)
+		pilot.carry.tap = old and _quest != null
+	if _quest != null and arena.gun != null:
+		arena.gun.tap = old
+	campaign_cadence_changed.emit(old)
 
 
 func step(p_tick: int, tick_input: TickInput) -> void:

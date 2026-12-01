@@ -1,0 +1,185 @@
+{
+  "ppm": 32,
+  "seed": 9,
+  "wave": 3,
+  "preroll_tick": 2690,
+  "gun": "gatling",
+  "streams": {
+    "before": {
+      "width": 1920,
+      "height": 1080,
+      "r_frame_rate": "60/1",
+      "duration": "18.000000",
+      "nb_frames": "1080"
+    },
+    "after": {
+      "width": 1920,
+      "height": 1080,
+      "r_frame_rate": "60/1",
+      "duration": "18.000000",
+      "nb_frames": "1080"
+    }
+  },
+  "survivors": [
+    {
+      "render_frame": 130,
+      "tick": 2814,
+      "id": 34,
+      "kind": "riot_cop",
+      "screen_xy": [
+        1534.961,
+        426.3562
+      ]
+    },
+    {
+      "render_frame": 132,
+      "tick": 2816,
+      "id": 28,
+      "kind": "riot_cop",
+      "screen_xy": [
+        1514.02,
+        452.9727
+      ]
+    },
+    {
+      "render_frame": 135,
+      "tick": 2819,
+      "id": 28,
+      "kind": "riot_cop",
+      "screen_xy": [
+        1516.3,
+        451.4497
+      ]
+    },
+    {
+      "render_frame": 141,
+      "tick": 2825,
+      "id": 28,
+      "kind": "riot_cop",
+      "screen_xy": [
+        1513.776,
+        452.4337
+      ]
+    },
+    {
+      "render_frame": 153,
+      "tick": 2831,
+      "id": 34,
+      "kind": "riot_cop",
+      "screen_xy": [
+        1500.307,
+        430.9714
+      ]
+    },
+    {
+      "render_frame": 156,
+      "tick": 2834,
+      "id": 34,
+      "kind": "riot_cop",
+      "screen_xy": [
+        1499.776,
+        431.4261
+      ]
+    },
+    {
+      "render_frame": 160,
+      "tick": 2838,
+      "id": 35,
+      "kind": "riot_cop",
+      "screen_xy": [
+        1426.02,
+        374.1294
+      ]
+    },
+    {
+      "render_frame": 172,
+      "tick": 2850,
+      "id": 36,
+      "kind": "contractor",
+      "screen_xy": [
+        1202.838,
+        617.2297
+      ]
+    },
+    {
+      "render_frame": 211,
+      "tick": 2883,
+      "id": 32,
+      "kind": "riot_cop",
+      "screen_xy": [
+        1351.143,
+        372.0595
+      ]
+    },
+    {
+      "render_frame": 217,
+      "tick": 2889,
+      "id": 32,
+      "kind": "riot_cop",
+      "screen_xy": [
+        1376.648,
+        468.2465
+      ]
+    },
+    {
+      "render_frame": 220,
+      "tick": 2892,
+      "id": 35,
+      "kind": "riot_cop",
+      "screen_xy": [
+        1388.639,
+        519.9352
+      ]
+    },
+    {
+      "render_frame": 222,
+      "tick": 2894,
+      "id": 29,
+      "kind": "riot_cop",
+      "screen_xy": [
+        1347.323,
+        483.3052
+      ]
+    },
+    {
+      "render_frame": 225,
+      "tick": 2897,
+      "id": 29,
+      "kind": "riot_cop",
+      "screen_xy": [
+        1353.836,
+        484.8535
+      ]
+    },
+    {
+      "render_frame": 228,
+      "tick": 2900,
+      "id": 29,
+      "kind": "riot_cop",
+      "screen_xy": [
+        1357.144,
+        486.3714
+      ]
+    },
+    {
+      "render_frame": 244,
+      "tick": 2910,
+      "id": 32,
+      "kind": "riot_cop",
+      "screen_xy": [
+        1368.47,
+        514.5107
+      ]
+    },
+    {
+      "render_frame": 250,
+      "tick": 2916,
+      "id": 35,
+      "kind": "riot_cop",
+      "screen_xy": [
+        1372.603,
+        544.4146
+      ]
+    }
+  ]
+}

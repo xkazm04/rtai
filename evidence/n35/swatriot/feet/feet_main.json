@@ -1,0 +1,246 @@
+{
+  "schema": "gtai.cast-feet/1",
+  "unit_ppm": 32,
+  "rows": [
+    {
+      "archetype": "riot_cop",
+      "pitch": 70,
+      "ppm": 32,
+      "gait": "walk",
+      "speed_mps": 2.8,
+      "facing": "right",
+      "host": "near",
+      "step_m": 0.218,
+      "ground_mark": [
+        640.0,
+        359.983642578125
+      ],
+      "max_contact_travel_px": 14.275822579501522,
+      "max_body_jump_px": 4.211509697646615,
+      "verdict": "FAIL",
+      "observed_drawings_per_second": 12.78688524590164,
+      "drawings_per_second": 12.844036697247706,
+      "contacts": 5
+    },
+    {
+      "archetype": "riot_cop",
+      "pitch": 70,
+      "ppm": 32,
+      "gait": "walk",
+      "speed_mps": 2.8,
+      "facing": "down_right",
+      "host": "near",
+      "step_m": 0.218,
+      "ground_mark": [
+        640.0,
+        359.983642578125
+      ],
+      "max_contact_travel_px": 20.63066727649891,
+      "max_body_jump_px": 9.340239223703724,
+      "verdict": "FAIL",
+      "observed_drawings_per_second": 12.78688524590164,
+      "drawings_per_second": 12.844036697247706,
+      "contacts": 5
+    },
+    {
+      "archetype": "swat",
+      "pitch": 70,
+      "ppm": 32,
+      "gait": "walk",
+      "speed_mps": 3.4,
+      "facing": "right",
+      "host": "near",
+      "step_m": 0.2437,
+      "ground_mark": [
+        640.0,
+        359.983642578125
+      ],
+      "max_contact_travel_px": 7.4300623518216975,
+      "max_body_jump_px": 4.280389921325073,
+      "verdict": "FAIL",
+      "observed_drawings_per_second": 13.93939393939394,
+      "drawings_per_second": 13.951579811243331,
+      "contacts": 5
+    },
+    {
+      "archetype": "swat",
+      "pitch": 70,
+      "ppm": 32,
+      "gait": "walk",
+      "speed_mps": 3.4,
+      "facing": "down_right",
+      "host": "near",
+      "step_m": 0.2437,
+      "ground_mark": [
+        640.0,
+        359.983642578125
+      ],
+      "max_contact_travel_px": 33.44356073260214,
+      "max_body_jump_px": 10.404203949582653,
+      "verdict": "FAIL",
+      "observed_drawings_per_second": 13.93939393939394,
+      "drawings_per_second": 13.951579811243331,
+      "contacts": 5
+    },
+    {
+      "archetype": "swat",
+      "pitch": 70,
+      "ppm": 32,
+      "gait": "run",
+      "speed_mps": 6.0,
+      "facing": "right",
+      "host": "near",
+      "step_m": 0.472,
+      "ground_mark": [
+        640.0,
+        359.983642578125
+      ],
+      "max_contact_travel_px": 5.129768714750605,
+      "max_body_jump_px": 4.831127552566349,
+      "verdict": "FAIL",
+      "observed_drawings_per_second": 12.692307692307692,
+      "drawings_per_second": 12.711864406779661,
+      "contacts": 2
+    },
+    {
+      "archetype": "swat",
+      "pitch": 70,
+      "ppm": 32,
+      "gait": "run",
+      "speed_mps": 6.0,
+      "facing": "down_right",
+      "host": "near",
+      "step_m": 0.472,
+      "ground_mark": [
+        640.0,
+        359.983642578125
+      ],
+      "max_contact_travel_px": 12.228324643503601,
+      "max_body_jump_px": 8.579357231103437,
+      "verdict": "FAIL",
+      "observed_drawings_per_second": 12.692307692307692,
+      "drawings_per_second": 12.711864406779661,
+      "contacts": 2
+    },
+    {
+      "archetype": "riot_cop",
+      "pitch": 55,
+      "ppm": 32,
+      "gait": "walk",
+      "speed_mps": 2.8,
+      "facing": "right",
+      "host": "near",
+      "step_m": 0.218,
+      "ground_mark": [
+        639.9999389648438,
+        359.71337890625
+      ],
+      "max_contact_travel_px": 0.5202223286908475,
+      "max_body_jump_px": 2.9884007794268075,
+      "verdict": "PASS",
+      "observed_drawings_per_second": 12.78688524590164,
+      "drawings_per_second": 12.844036697247706,
+      "contacts": 5
+    },
+    {
+      "archetype": "riot_cop",
+      "pitch": 55,
+      "ppm": 32,
+      "gait": "walk",
+      "speed_mps": 2.8,
+      "facing": "down_right",
+      "host": "near",
+      "step_m": 0.218,
+      "ground_mark": [
+        639.9999389648438,
+        359.71337890625
+      ],
+      "max_contact_travel_px": 20.356448000498577,
+      "max_body_jump_px": 8.78492578637937,
+      "verdict": "FAIL",
+      "observed_drawings_per_second": 12.78688524590164,
+      "drawings_per_second": 12.844036697247706,
+      "contacts": 5
+    },
+    {
+      "archetype": "swat",
+      "pitch": 55,
+      "ppm": 32,
+      "gait": "walk",
+      "speed_mps": 3.4,
+      "facing": "right",
+      "host": "near",
+      "step_m": 0.2437,
+      "ground_mark": [
+        639.9999389648438,
+        359.71337890625
+      ],
+      "max_contact_travel_px": 1.4925974692314985,
+      "max_body_jump_px": 5.085984746178553,
+      "verdict": "PASS",
+      "observed_drawings_per_second": 13.93939393939394,
+      "drawings_per_second": 13.951579811243331,
+      "contacts": 5
+    },
+    {
+      "archetype": "swat",
+      "pitch": 55,
+      "ppm": 32,
+      "gait": "walk",
+      "speed_mps": 3.4,
+      "facing": "down_right",
+      "host": "near",
+      "step_m": 0.2437,
+      "ground_mark": [
+        639.9999389648438,
+        359.71337890625
+      ],
+      "max_contact_travel_px": 25.249744890247737,
+      "max_body_jump_px": 8.067654738179595,
+      "verdict": "FAIL",
+      "observed_drawings_per_second": 13.93939393939394,
+      "drawings_per_second": 13.951579811243331,
+      "contacts": 5
+    },
+    {
+      "archetype": "swat",
+      "pitch": 55,
+      "ppm": 32,
+      "gait": "run",
+      "speed_mps": 6.0,
+      "facing": "right",
+      "host": "near",
+      "step_m": 0.472,
+      "ground_mark": [
+        639.9999389648438,
+        359.71337890625
+      ],
+      "max_contact_travel_px": 0.3753969518782743,
+      "max_body_jump_px": 7.238064910855367,
+      "verdict": "PASS",
+      "observed_drawings_per_second": 12.692307692307692,
+      "drawings_per_second": 12.711864406779661,
+      "contacts": 2
+    },
+    {
+      "archetype": "swat",
+      "pitch": 55,
+      "ppm": 32,
+      "gait": "run",
+      "speed_mps": 6.0,
+      "facing": "down_right",
+      "host": "near",
+      "step_m": 0.472,
+      "ground_mark": [
+        639.9999389648438,
+        359.71337890625
+      ],
+      "max_contact_travel_px": 0.7091755185106478,
+      "max_body_jump_px": 7.079549219221509,
+      "verdict": "PASS",
+      "observed_drawings_per_second": 12.692307692307692,
+      "drawings_per_second": 12.711864406779661,
+      "contacts": 2
+    }
+  ]
+}

@@ -58,6 +58,10 @@ func draw_pose(pose: CastCardPose, h: Fighter, moving: bool, tick: int) -> void:
 			path = pose.sheets.fall
 			row = StreetWalkerFall.fall_frame(progress)
 			angle = blow.angle()
+	elif pose.flinch != null and not pose.living_hit(tick).is_empty():
+		path = pose.living_hit(tick)
+		row = 0
+		angle = (-pose.flinch.direction).angle()
 	elif since_hit >= 0.0 and since_hit < pose.hit_hold and not jolt:
 		path = pose.sheets.hit
 		row = 0
@@ -128,7 +132,7 @@ func _configure(pose: CastCardPose, path: String) -> void:
 	if CastCards.anchored(path):
 		_contact = StreetCopWalk.Contact.new()
 		_contact.configure(path)
-	if fall or path == pose.sheets.hit:
+	if fall or StreetWalkerHit.is_grid(path):
 		vframes = StreetWalkerFall.FALL_FRAMES if fall else 1
 	var cell: Vector2 = texture.get_size() / Vector2(hframes, vframes)
 	var seated: bool = _contact != null or CastCards.padded(path)

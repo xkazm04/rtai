@@ -85,12 +85,18 @@ func test_riot_block_shoves_and_opens_only_until_the_break_expires() -> void:
 	var m: PlayerMelee = PlayerMelee.new(table)
 	var riot: Fighter = _fighter(&"riot_cop")
 	var signals: Array[StringName] = []
+	var blocked: Array[StringName] = []
+	@warning_ignore("return_value_discarded")
+	MeleeContact.blocks(arena).landed.connect(
+		func(_f: Fighter, w: StringName) -> void: blocked.append(w)
+	)
 	@warning_ignore("return_value_discarded")
 	arena.wounded.connect(func(_f: Fighter, w: StringName) -> void: signals.append(w))
 	_click(m, table.hits[0].length())
 	assert_eq(riot.hp, riot.max_hp)
 	assert_gt(riot.pos.x, 1.0)
 	assert_eq(signals, [MeleeLethal.BLOCK])
+	assert_eq(blocked, [&"katana"])
 	_click(m)
 	assert_false(riot.alive())
 	riot = _fighter(&"riot_cop")

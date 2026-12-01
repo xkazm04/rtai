@@ -163,4 +163,5 @@ def main() -> None:
     for r in s + v:
         if r["status"] != "OK": print("REJECT", r)
 
-main()
+if __name__ == "__main__":
+    main()

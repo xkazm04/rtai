@@ -29,6 +29,8 @@ var _seizes_seen: int = 0
 var _misses_seen: int = 0
 var _bolt_seen: int = -1
 var _struck_seen: int = 0
+var _foe_windups: Dictionary[int, int] = {}
+var _foe_tick: int = -1
 
 
 static func make(play: Callable) -> TellCues:
@@ -43,6 +45,7 @@ static func enabled() -> bool:
 
 ## One view frame of the stage (quest 1, the arena and the city block share it).
 func step(stage: CollectCallStage) -> void:
+	foe_tells(stage.arena)
 	var p: StagePilot = stage.pilot
 	if p == null:
 		return
@@ -65,6 +68,34 @@ func press(armed: bool, at: Vector2, tick: int) -> void:
 	if armed and not _armed:
 		_fire(PRESS_TELL, at, tick)
 	_armed = armed
+
+
+## Follow the actual baton and cannon tells. A stomp uses swing_left, so it never charges.
+## Keeping only active tells also forgets cancelled attacks and fighters removed mid-tell.
+func foe_tells(arena: CombatArena) -> void:
+	if arena == null or arena.squad_ai == null or arena.tick == _foe_tick:
+		return
+	_foe_tick = arena.tick
+	var active: Dictionary[int, int] = {}
+	for h: Fighter in arena.hostiles:
+		var mind: SquadMind = arena.squad_ai.minds.get(h.id)
+		if mind == null or not h.alive():
+			continue
+		var weapon: StringName = mind.agent.arch.weapon.id
+		var cue: StringName
+		var left: int
+		if weapon == &"baton" and h.swing_left > 0:
+			cue = &"foe_baton_draw"
+			left = h.swing_left
+		elif weapon == &"war_cannon" and h.tell_left > 0:
+			cue = &"foe_cannon_charge"
+			left = h.tell_left
+		else:
+			continue
+		if left > _foe_windups.get(h.id, 0):
+			_fire(cue, h.pos, arena.tick)
+		active[h.id] = left
+	_foe_windups = active
 
 
 ## A new slam landing (stomp_tick moved) with no new body hit plays the landing thud.

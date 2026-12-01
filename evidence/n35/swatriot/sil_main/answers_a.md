@@ -1,0 +1,13 @@
+Judged from the sheet only; no single crops opened.
+- s01 sentry_turret 0.4: compact blob, no legs, small base at the bottom.
+- s02 sergeant_mulroney 0.4: large human with a long gun pointing right.
+- s03 appliance_warden 0.9: pole with a loop at the end.
+- s04 swat 0.3: bulky armoured human.
+- s05 rocket_trooper 0.4: jagged, kneeling, launcher sticking out.
+- s06 war_machine 0.5: huge round mass.
+- s07 contractor 0.2: small figure with many holes.
+- s08 shield_robot 0.6: wide flat-bottomed slab.
+- s09 riot_cop 0.3: broad front mass over legs.
+- s10 robot_thug 0.6: huge with a long arm hanging on the right.
+- s11 patrol_cop 0.4: small, slim human.
+- s12 robot_gunner 0.5: stocky body with a side cannon and an antenna.

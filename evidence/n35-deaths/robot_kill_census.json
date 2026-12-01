@@ -1,0 +1,354 @@
+[
+  {
+    "kind": "war_machine",
+    "seed": 1,
+    "tick": 4419,
+    "type": "pierce",
+    "wave": 4,
+    "weapon": "machine_pistol"
+  },
+  {
+    "kind": "robot_thug",
+    "seed": 1,
+    "tick": 5014,
+    "type": "pierce",
+    "wave": 5,
+    "weapon": "gloria"
+  },
+  {
+    "kind": "robot_gunner",
+    "seed": 1,
+    "tick": 5219,
+    "type": "pierce",
+    "wave": 5,
+    "weapon": "gloria"
+  },
+  {
+    "kind": "robot_gunner",
+    "seed": 1,
+    "tick": 5400,
+    "type": "",
+    "wave": 5,
+    "weapon": "stomp_wave"
+  },
+  {
+    "kind": "robot_thug",
+    "seed": 1,
+    "tick": 5911,
+    "type": "",
+    "wave": 6,
+    "weapon": "stomp_wave"
+  },
+  {
+    "kind": "robot_gunner",
+    "seed": 1,
+    "tick": 5911,
+    "type": "",
+    "wave": 6,
+    "weapon": "stomp_wave"
+  },
+  {
+    "kind": "robot_gunner",
+    "seed": 1,
+    "tick": 6555,
+    "type": "",
+    "wave": 6,
+    "weapon": "stomp_wave"
+  },
+  {
+    "kind": "sentry_turret",
+    "seed": 1,
+    "tick": 6770,
+    "type": "rend",
+    "wave": 6,
+    "weapon": "chainsaw"
+  },
+  {
+    "kind": "sentry_turret",
+    "seed": 1,
+    "tick": 7259,
+    "type": "rend",
+    "wave": 6,
+    "weapon": "chainsaw"
+  },
+  {
+    "kind": "robot_gunner",
+    "seed": 1,
+    "tick": 7727,
+    "type": "pierce",
+    "wave": 7,
+    "weapon": "gloria"
+  },
+  {
+    "kind": "robot_thug",
+    "seed": 1,
+    "tick": 7737,
+    "type": "",
+    "wave": 7,
+    "weapon": "ram"
+  },
+  {
+    "kind": "robot_thug",
+    "seed": 1,
+    "tick": 7841,
+    "type": "",
+    "wave": 7,
+    "weapon": "stomp"
+  },
+  {
+    "kind": "sentry_turret",
+    "seed": 1,
+    "tick": 8381,
+    "type": "slash",
+    "wave": 7,
+    "weapon": "claw"
+  },
+  {
+    "kind": "robot_gunner",
+    "seed": 1,
+    "tick": 9997,
+    "type": "",
+    "wave": 8,
+    "weapon": "stomp_wave"
+  },
+  {
+    "kind": "robot_gunner",
+    "seed": 1,
+    "tick": 10989,
+    "type": "",
+    "wave": 8,
+    "weapon": "stomp_wave"
+  },
+  {
+    "kind": "shield_robot",
+    "seed": 1,
+    "tick": 11500,
+    "type": "",
+    "wave": 8,
+    "weapon": "stomp"
+  },
+  {
+    "kind": "shield_robot",
+    "seed": 1,
+    "tick": 11500,
+    "type": "",
+    "wave": 8,
+    "weapon": "stomp"
+  },
+  {
+    "kind": "robot_thug",
+    "seed": 1,
+    "tick": 11573,
+    "type": "pierce",
+    "wave": 8,
+    "weapon": "gatling"
+  },
+  {
+    "kind": "war_machine",
+    "seed": 1,
+    "tick": 12117,
+    "type": "pierce",
+    "wave": 8,
+    "weapon": "gloria"
+  },
+  {
+    "kind": "robot_gunner",
+    "seed": 1,
+    "tick": 12159,
+    "type": "pierce",
+    "wave": 8,
+    "weapon": "gloria"
+  },
+  {
+    "kind": "war_machine",
+    "seed": 3,
+    "tick": 6218,
+    "type": "pierce",
+    "wave": 4,
+    "weapon": "hand_cannon"
+  },
+  {
+    "kind": "robot_gunner",
+    "seed": 3,
+    "tick": 8178,
+    "type": "pierce",
+    "wave": 5,
+    "weapon": "hand_cannon"
+  },
+  {
+    "kind": "robot_gunner",
+    "seed": 3,
+    "tick": 8663,
+    "type": "pierce",
+    "wave": 5,
+    "weapon": "hand_cannon"
+  },
+  {
+    "kind": "robot_gunner",
+    "seed": 3,
+    "tick": 9031,
+    "type": "fire",
+    "wave": 5,
+    "weapon": "flamethrower"
+  },
+  {
+    "kind": "robot_gunner",
+    "seed": 3,
+    "tick": 9331,
+    "type": "pierce",
+    "wave": 5,
+    "weapon": "hand_cannon"
+  },
+  {
+    "kind": "robot_thug",
+    "seed": 3,
+    "tick": 9677,
+    "type": "fire",
+    "wave": 5,
+    "weapon": "burn"
+  },
+  {
+    "kind": "robot_thug",
+    "seed": 3,
+    "tick": 9983,
+    "type": "fire",
+    "wave": 5,
+    "weapon": "burn"
+  },
+  {
+    "kind": "robot_gunner",
+    "seed": 3,
+    "tick": 10551,
+    "type": "fire",
+    "wave": 5,
+    "weapon": "burn"
+  },
+  {
+    "kind": "robot_thug",
+    "seed": 3,
+    "tick": 10651,
+    "type": "pierce",
+    "wave": 5,
+    "weapon": "hand_cannon"
+  },
+  {
+    "kind": "robot_thug",
+    "seed": 3,
+    "tick": 11550,
+    "type": "pierce",
+    "wave": 7,
+    "weapon": "hand_cannon"
+  },
+  {
+    "kind": "war_machine",
+    "seed": 4,
+    "tick": 8540,
+    "type": "slash",
+    "wave": 4,
+    "weapon": "claw"
+  },
+  {
+    "kind": "robot_thug",
+    "seed": 4,
+    "tick": 9268,
+    "type": "slash",
+    "wave": 5,
+    "weapon": "claw"
+  },
+  {
+    "kind": "robot_thug",
+    "seed": 4,
+    "tick": 9525,
+    "type": "slash",
+    "wave": 5,
+    "weapon": "claw"
+  },
+  {
+    "kind": "war_machine",
+    "seed": 5,
+    "tick": 4835,
+    "type": "slash",
+    "wave": 4,
+    "weapon": "claw"
+  },
+  {
+    "kind": "robot_thug",
+    "seed": 5,
+    "tick": 5254,
+    "type": "pierce",
+    "wave": 5,
+    "weapon": "gloria"
+  },
+  {
+    "kind": "war_machine",
+    "seed": 6,
+    "tick": 7432,
+    "type": "slash",
+    "wave": 4,
+    "weapon": "claw"
+  },
+  {
+    "kind": "robot_thug",
+    "seed": 6,
+    "tick": 8310,
+    "type": "slash",
+    "wave": 5,
+    "weapon": "claw"
+  },
+  {
+    "kind": "robot_gunner",
+    "seed": 6,
+    "tick": 8450,
+    "type": "slash",
+    "wave": 5,
+    "weapon": "claw"
+  },
+  {
+    "kind": "sentry_turret",
+    "seed": 6,
+    "tick": 8698,
+    "type": "",
+    "wave": 5,
+    "weapon": "stomp"
+  },
+  {
+    "kind": "sentry_turret",
+    "seed": 6,
+    "tick": 8868,
+    "type": "slash",
+    "wave": 5,
+    "weapon": "claw"
+  },
+  {
+    "kind": "robot_thug",
+    "seed": 6,
+    "tick": 9534,
+    "type": "slash",
+    "wave": 6,
+    "weapon": "katana"
+  },
+  {
+    "kind": "robot_thug",
+    "seed": 6,
+    "tick": 9534,
+    "type": "slash",
+    "wave": 6,
+    "weapon": "katana"
+  },
+  {
+    "kind": "robot_gunner",
+    "seed": 6,
+    "tick": 9822,
+    "type": "slash",
+    "wave": 6,
+    "weapon": "katana"
+  },
+  {
+    "kind": "sentry_turret",
+    "seed": 6,
+    "tick": 10171,
+    "type": "slash",
+    "wave": 6,
+    "weapon": "katana"
+  }
+]

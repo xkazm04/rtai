@@ -57,7 +57,6 @@ static func open(events: EventBus, data: DataStore, seed: int = MASTER_SEED) -> 
 	s.actions.install()
 	s.world.name = "Quest1World"
 	s.world.start(events, data, seed)
-	ControlsReplay.bind(s.world.loop(), s.actions)
 	s.stage = CollectCallStage.new(StageLayout.shipped(on_city))
 	if table_guns:
 		s.stage.guns = StageGuns.make(s.world.context().rng.stream(&"quest_guns"))
@@ -66,6 +65,7 @@ static func open(events: EventBus, data: DataStore, seed: int = MASTER_SEED) -> 
 	s.system = QuestSystem.new(s.port)
 	s.stage.watch(s.system)
 	s.world.add_system(s.stage)
+	s._bind_cadence()
 	s.world.add_system(s.system)
 	if SignatureKills.feed_on() and QuestKillFeed.rig_cast(Quest1Game.RIGS_UNDER_CARDS):
 		s.kills_feed = QuestKillFeed.install(s.world.add_system, s.stage)
@@ -91,6 +91,23 @@ static func open(events: EventBus, data: DataStore, seed: int = MASTER_SEED) -> 
 	s.cash_before = s.stage.wallet.cash
 	s._last_beat = s.beat_id()
 	return s
+
+
+func _bind_cadence() -> void:
+	ControlsReplay.bind(world.loop(), actions)
+	@warning_ignore("return_value_discarded")
+	stage.campaign_cadence_changed.connect(_record_cadence)
+	@warning_ignore("return_value_discarded")
+	world.loop().replay_started.connect(_replay_cadence)
+	stage.set_campaign_cadence(GunCadence.old_profile())
+
+
+func _record_cadence(old: bool) -> void:
+	ControlsReplay.record_cadence(world.loop(), old)
+
+
+func _replay_cadence(log: ReplayLog) -> void:
+	stage.set_campaign_cadence(ControlsReplay.old_cadence(log))
 
 
 ## The player's pilot, with the story's ghost locks and the carried blade (n7-melee, `blade`).
@@ -137,6 +154,7 @@ static func resume(events: EventBus, data: DataStore, cp: Checkpoint) -> Quest1S
 	var s: Quest1Session = open(events, data, cp.master_seed)
 	if s == null:
 		return null
+	s.stage.set_campaign_cadence(cp.cadence == "old")
 	s.tape.preload_history(cp.input_ticks, cp.inputs, cp.tick)
 	while s.tick() < cp.tick:
 		s.step()
@@ -161,6 +179,7 @@ func poll_checkpoint() -> Checkpoint:
 ## The checkpoint at this tick (between ticks): the tape before it and the sim's state hash.
 func checkpoint(beat: String) -> Checkpoint:
 	var cp: Checkpoint = Checkpoint.new()
+	cp.cadence = "old" if stage.arena.legacy_cadence else "new"
 	cp.quest = QUEST
 	cp.beat = beat
 	cp.tick = tick()
