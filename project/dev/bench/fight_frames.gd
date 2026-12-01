@@ -38,6 +38,10 @@ var _last_us: int = 0
 var _first: FirstMark = FirstMark.new()
 var _last_pipes: int = 0
 var _written: bool = false
+## PF-05: the most nodes any frame held, and the last sampled frame's nodes, objects, orphans
+## (the end counts: a log written at teardown would read a half-freed tree).
+var _nodes_max: int = 0
+var _end: Array[int] = [0, 0, 0]
 
 
 ## The dev arena's hook: with --frames=<json> (and --frames-ticks=<n>) a probe joins `parent`.
@@ -113,6 +117,12 @@ func _sample(wall_ms: float) -> void:
 	_ticks.append(world.context().clock.tick() if world != null else -1)
 	@warning_ignore_restore("return_value_discarded")
 	_last_pipes = pipes
+	_end = [
+		_mon(Performance.OBJECT_NODE_COUNT),
+		_mon(Performance.OBJECT_COUNT),
+		_mon(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	]
+	_nodes_max = maxi(_nodes_max, _end[0])
 
 
 ## Engine time (ms since start, so about the window's age) of the first logged frame: tells a
@@ -140,6 +150,7 @@ func write() -> void:
 		"hitches": _hitches(),
 		"engine_ms_at_first": _engine_ms_at_first(),
 		"strips": StreetStrips.stats(),  # PF-06a: cold and late strip decodes
+		"counts": _counts(),  # PF-05: tools/perf/check.mjs
 		"tex_mb_end": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
 		"video_mb_end": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 		"wall_ms": Array(_wall),
@@ -165,6 +176,19 @@ func write() -> void:
 	f.store_string(JSON.stringify(doc))
 	f.close()
 	Log.info("bench", "fight frames -> %s %s" % [out_path, JSON.stringify(doc["summary"])])
+
+
+func _counts() -> Dictionary:
+	return {
+		"nodes_max": _nodes_max,
+		"nodes_end": _end[0],
+		"objects_end": _end[1],
+		"orphans_end": _end[2]
+	}
+
+
+static func _mon(k: Performance.Monitor) -> int:
+	return int(Performance.get_monitor(k))
 
 
 func summary() -> Dictionary:
