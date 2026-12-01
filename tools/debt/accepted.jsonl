@@ -647,3 +647,6 @@
 {"branch":"wk-02-core","date":"2026-12-01","file":"project/features/gauntlet/gauntlet_waves.gd","from":230,"metric":"files_past_soft_cap","reason":"wk02 CL-07 boss counter: GauntletDraw reserve + GauntletWaves wiring","to":239}
 {"branch":"wk-02-core","date":"2026-12-01","file":"project/features/gauntlet/gauntlet_waves.gd","from":230,"metric":"files_past_soft_cap","reason":"wk02 CL-09 scrap credit at a cleared wave","to":244}
 {"branch":"wk-02-core","date":"2026-12-01","file":"project/dev/gauntlet","from":2760,"metric":"dev_loc","reason":"wk02 CL-09 scrap credit at a cleared wave","to":2771}
+{"branch":"wk-02-core","date":"2026-12-01","file":"project/features/gauntlet/gauntlet_waves.gd","from":0,"metric":"files_near_cap","reason":"wk02 CL-10 rest spends: reroll/buy_extra/purse() on GauntletWaves, PickSpendBar","to":270}
+{"branch":"wk-02-core","date":"2026-12-01","file":"project/features/gauntlet/gauntlet_waves.gd","from":230,"metric":"files_past_soft_cap","reason":"wk02 CL-10 rest spends: reroll/buy_extra/purse() on GauntletWaves, PickSpendBar","to":270}
+{"branch":"wk-02-core","date":"2026-12-01","file":"project/dev/gauntlet","from":2760,"metric":"dev_loc","reason":"wk02 CL-10 rest spends: reroll/buy_extra/purse() on GauntletWaves, PickSpendBar","to":2841}

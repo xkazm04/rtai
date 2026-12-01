@@ -13,6 +13,7 @@ var _frames: int
 var _cards: HBoxContainer
 var _caption: Label
 var _intel: Label  # wk 02 CL-06: the boss banner under the caption
+var _spends: PickSpendBar  # wk 02 CL-10: re-roll and second card (purse runs)
 var _art: HudArt = HudArt.new()
 var _feed: HudFeed = HudFeed.new()
 var _selected_slot: int = -1
@@ -30,6 +31,7 @@ func _ready() -> void:
 	_intel.name = "Intel"
 	_intel.hide()
 	_caption.add_sibling(_intel)
+	_spends = PickSpendBar.mount(center.get_node(^"Stack") as Control, waves)
 	@warning_ignore("return_value_discarded")
 	waves.pick_offered.connect(_present)
 	hide()
@@ -74,6 +76,7 @@ func _present(ids: Array[StringName]) -> void:
 		else:
 			card.focus_mode = Control.FOCUS_NONE
 			card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_spends.refresh()
 	if _hold_left == 0:
 		_reveal()
 
@@ -102,7 +105,9 @@ func _reveal() -> void:
 
 func advance() -> void:
 	_frames += 1
-	if _frames == 90:
+	if _frames == 89:
+		RestSpend.auto(waves, pilot, waves.purse())
+	elif _frames == 90:
 		_selected_slot = pilot.pick(waves.pending)
 		for i: int in _cards.get_child_count():
 			(_cards.get_child(i) as Button).modulate.a = 1.0 if i == _selected_slot else 0.48

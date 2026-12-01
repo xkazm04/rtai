@@ -355,6 +355,15 @@
             "type": "array",
             "uniqueItems": true
           },
+          "paid": {
+            "description": "wk 02 CL-10: true for a bought second card",
+            "type": "boolean"
+          },
+          "rerolls": {
+            "description": "wk 02 CL-10: re-rolls bought at this offer (purse runs)",
+            "minimum": 0,
+            "type": "integer"
+          },
           "taken": {
             "pattern": "^[a-z][a-z0-9_]*$",
             "type": "string"

@@ -299,3 +299,9 @@ msgstr "Weak to: {front} in front; {rear} from behind"
 
 msgid "GAUNTLET__SCRAP"
 msgstr "Scrap {scrap}"
+
+msgid "GAUNTLET__REROLL"
+msgstr "Re-roll: {price} scrap"
+
+msgid "GAUNTLET__EXTRA_PICK"
+msgstr "Second card: {price} scrap"

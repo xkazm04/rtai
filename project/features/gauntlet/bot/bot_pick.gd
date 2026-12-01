@@ -78,3 +78,24 @@ func scout_bonus(ref: StringName, intel: Dictionary) -> float:
 	if robot != &"" and BossIntel.rate(robot, ref, BossIntel.FRONT) == TypeHint.EFFECTIVE:
 		bonus += armour
 	return bonus
+
+
+## wk 02 CL-10: a card's value to this picker (greedy value, plus the scout's bonus).
+func card_value(id: StringName, intel: Dictionary) -> float:
+	var row: Dictionary = _bonuses.get(id, {})
+	var kind: StringName = row.get("kind", &"")
+	var ref: StringName = row.get("ref", &"")
+	var value: float = _profile.pick_value(kind, ref)
+	if _mode == &"scout" and kind == &"weapon":
+		value += scout_bonus(ref, intel)
+	return value
+
+
+## wk 02 CL-10: the weapon refs among `hand`'s cards.
+func weapon_refs(hand: Array[StringName]) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id: StringName in hand:
+		var row: Dictionary = _bonuses.get(id, {})
+		if str(row.get("kind", "")) == "weapon":
+			out.append(StringName(str(row["ref"])))
+	return out

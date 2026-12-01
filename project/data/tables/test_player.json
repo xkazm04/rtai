@@ -86,6 +86,10 @@
     }
   ],
   "schema": "gtai.test_player/1",
+  "spend": {
+    "extra_min_value": 5,
+    "max_rerolls": 1
+  },
   "threat_weights": {
     "contractor": 1.1,
     "patrol_cop": 1,
