@@ -1,0 +1,251 @@
+{
+  "base": "820fa296eadd8d92572b9c129bba989dd54dd9ee",
+  "comparison": "After each step through tick 60, compared SimLoop.state_hash(), current dialogue id and ReplayLog.input_at(tick).pack(). Packed inputs are decimal strings. The probe track bytes and pilot result hashes matched their uninstrumented runs.",
+  "control": "Original skipper through the first death. On a beat-two retry while battle.ranged is false and the pistol is on the ground, send movement axes toward the same pilot waypoint as the ranged pilot uses for the pickup. Keep original buttons and all subsequent combat inputs selected by the skipper. No change to world, spawn, damage or pickup state.",
+  "interact_button_bit": 4,
+  "runs": [
+    {
+      "checkpoint_movement_control": {
+        "deaths": 1,
+        "ended": true,
+        "first_death": {
+          "equipped": "hands",
+          "ground": [
+            [
+              "pistol",
+              "(30.82976, 32.5226)"
+            ]
+          ],
+          "position": "(14.59947, 15.07504)",
+          "shots": 0,
+          "tick": 3312
+        },
+        "mulroney_died_tick": 5838,
+        "pistol_picked_tick": 3873,
+        "squad_arrivals": [
+          2876,
+          3371
+        ],
+        "ticks": 6233
+      },
+      "first_different": {
+        "pilot": {
+          "buttons": 0,
+          "line": "b1_l01_warden_three_down",
+          "packed": "32896",
+          "state": "c844ff2d2061e5e2f5641724c13a11f160251d0915f0f4570581351df60fe23e",
+          "tick": 60
+        },
+        "probe": {
+          "buttons": 16,
+          "line": "draft_mulroney_radio",
+          "packed": "1081472",
+          "state": "3bef5092e580110bf9e95c5698e16ed82bd4ab707841b8df516f3431de3370f0",
+          "tick": 60
+        }
+      },
+      "last_equal": {
+        "buttons": 0,
+        "line": "b1_l01_warden_three_down",
+        "packed": "32896",
+        "state": "3e0eb6528fc52849aff910a5ca623b24345f53dca8901ca07b364896276fdae5",
+        "tick": 59
+      },
+      "matching_prefix_ticks": [
+        0,
+        59
+      ],
+      "probe": {
+        "bosses": 30,
+        "deaths": 30,
+        "ended": false,
+        "first_death": {
+          "equipped": "hands",
+          "ground": [
+            [
+              "pistol",
+              "(30.82976, 32.5226)"
+            ]
+          ],
+          "position": "(14.59947, 15.07504)",
+          "shots": 0,
+          "tick": 3312
+        },
+        "mulroney_died_tick": null,
+        "pistol_picked_tick": null,
+        "player_shots_at_every_death": [
+          0
+        ],
+        "squad_arrivals": [
+          2876,
+          3371,
+          3872,
+          4343,
+          4895,
+          5374,
+          5845,
+          6393,
+          6876,
+          7430,
+          7910,
+          8381,
+          8929,
+          9410,
+          9881,
+          10431,
+          10910,
+          11381,
+          11930,
+          12412,
+          12965,
+          13448,
+          14001,
+          14484,
+          15038,
+          15518,
+          15989,
+          16537,
+          17018,
+          17489
+        ],
+        "ticks": 18000,
+        "track_sha256": "061ea45f0420ddec7d774f5c1ae6dd50009bc679d1f44e1da1a1e4a40fc701ed"
+      },
+      "seed": 2,
+      "standard": {
+        "deaths": 0,
+        "ended": true,
+        "first_death": null,
+        "mulroney_died_tick": 5960,
+        "pistol_picked_tick": 4650,
+        "result_sha256": "5efdc4cd20b3e5e85e1ee104d3f40fac4c559474665dac32d5693a52bf37252f",
+        "squad_arrivals": [
+          3729
+        ],
+        "ticks": 8365
+      }
+    },
+    {
+      "checkpoint_movement_control": {
+        "deaths": 1,
+        "ended": true,
+        "first_death": {
+          "equipped": "hands",
+          "ground": [
+            [
+              "pistol",
+              "(30.82976, 32.5226)"
+            ]
+          ],
+          "position": "(14.48111, 15.12643)",
+          "shots": 0,
+          "tick": 3312
+        },
+        "mulroney_died_tick": 4941,
+        "pistol_picked_tick": 3873,
+        "squad_arrivals": [
+          2877,
+          3371
+        ],
+        "ticks": 5383
+      },
+      "first_different": {
+        "pilot": {
+          "buttons": 0,
+          "line": "b1_l01_warden_three_down",
+          "packed": "32896",
+          "state": "17a9a07f644881c65eab5fdf76f1fff45eca6222495cc062b2cbfa3bd5e04da9",
+          "tick": 60
+        },
+        "probe": {
+          "buttons": 16,
+          "line": "draft_mulroney_radio",
+          "packed": "1081472",
+          "state": "21beb62b22a084892ef3e57992a66efb645b9f13a14fd831f1df8009509041ad",
+          "tick": 60
+        }
+      },
+      "last_equal": {
+        "buttons": 0,
+        "line": "b1_l01_warden_three_down",
+        "packed": "32896",
+        "state": "77b7685ac343db7be971d866bf419c77aff970b309d3c5107c9e7a303bc41421",
+        "tick": 59
+      },
+      "matching_prefix_ticks": [
+        0,
+        59
+      ],
+      "probe": {
+        "bosses": 30,
+        "deaths": 29,
+        "ended": false,
+        "first_death": {
+          "equipped": "hands",
+          "ground": [
+            [
+              "pistol",
+              "(30.82976, 32.5226)"
+            ]
+          ],
+          "position": "(14.48111, 15.12643)",
+          "shots": 0,
+          "tick": 3312
+        },
+        "mulroney_died_tick": null,
+        "pistol_picked_tick": null,
+        "player_shots_at_every_death": [
+          0
+        ],
+        "squad_arrivals": [
+          2877,
+          3371,
+          3870,
+          4428,
+          4912,
+          5465,
+          5948,
+          6502,
+          6984,
+          7538,
+          8018,
+          8573,
+          9054,
+          9610,
+          10090,
+          10561,
+          11109,
+          11591,
+          12145,
+          12628,
+          13181,
+          13664,
+          14218,
+          14700,
+          15254,
+          15734,
+          16289,
+          16770,
+          17326,
+          17806
+        ],
+        "ticks": 18000,
+        "track_sha256": "60f8fa8d9aef0d49b95536047f064550fb97bafbd88abf184d5e917b494d0091"
+      },
+      "seed": 7,
+      "standard": {
+        "deaths": 0,
+        "ended": true,
+        "first_death": null,
+        "mulroney_died_tick": 7506,
+        "pistol_picked_tick": 5593,
+        "result_sha256": "19b276925cd0708be9d741a3497adced1fd4e06447067467c279a4c5c9f117b6",
+        "squad_arrivals": [
+          4655
+        ],
+        "ticks": 9916
+      }
+    }
+  ],
+  "tick_convention": "Input uses the zero-based tick. The result ticks field counts completed steps."
+}
