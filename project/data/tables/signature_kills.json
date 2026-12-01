@@ -2914,6 +2914,36 @@
         6.5
       ],
       "weapon": "car_blast"
+    },
+    {
+      "bounce": 0.3,
+      "cone_deg": 25,
+      "doc": "Rivet's car hits a body in a fight (w07 VC-08, weapon car_ram, --car-seat): copied from dent_car_hit: thrown off the bonnet in one piece along the car's nose, tumbling, landing on a smear, the cap spinning off.",
+      "flash_ticks": 0,
+      "ground_drag": 4.5,
+      "hitstop_ticks": 3,
+      "id": "car_ram_hit",
+      "launch_mps": [
+        6.5,
+        8.5
+      ],
+      "pieces": [
+        "body",
+        "hat"
+      ],
+      "scorch_radius_m": 0,
+      "spin_dps": [
+        240,
+        720
+      ],
+      "spray": 10,
+      "spray_cone_deg": 40,
+      "style": "blowback",
+      "up_mps": [
+        2.5,
+        3.5
+      ],
+      "weapon": "car_ram"
     }
   ],
   "leftover_budget": 12,

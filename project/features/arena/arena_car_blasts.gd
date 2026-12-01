@@ -24,6 +24,9 @@ func _init(rules: VehicleCombatRules) -> void:
 ## this blast wrecked outright (they blow next, in order).
 func blow(c: ArenaCarCombat, b: VehicleBody, by_id: int) -> Array[VehicleBody]:
 	var fuse: VehicleBlast = c.fuse
+	if c.service.driving == b:
+		@warning_ignore("return_value_discarded")
+		c.service.exit()  # w07 VC-07: thrown out at the door, into the blast
 	fuse.blow(b, c.service.rules)
 	blasts += 1
 	var at: Vector2 = b.pos

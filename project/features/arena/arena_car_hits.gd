@@ -69,8 +69,19 @@ func _hurt(
 	@warning_ignore("return_value_discarded")
 	c.service.rules.hurt_by(b, amount, weapon)
 	c.car_damaged.emit(b.id, b.hp_lost - before, weapon, at)
+	if b == c.service.driving and b.state >= VehicleBody.State.D2:
+		_share(c, amount, weapon)
 	if c.fuse.hurt(b, was):
 		_now.append(b)
+
+
+## w07 VC-07: from D2 on the driver takes seat_share of each hit on his car (owner Call 3 b).
+static func _share(c: ArenaCarCombat, amount: float, weapon: StringName) -> void:
+	var r: Fighter = c.arena.rivet
+	var k: float = c.rules.num(c.rules.seat, "seat_share", 0.25)
+	r.exposed = true
+	c.arena.damage(r, amount * k, 0, weapon, &"shot")
+	r.exposed = false
 
 
 static func car(c: ArenaCarCombat, id: int) -> VehicleBody:

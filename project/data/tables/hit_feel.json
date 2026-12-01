@@ -394,6 +394,11 @@
       "doc": "w07 VC-04: a car blast on each body in its radius (weapon car_blast, --car-combat), copied from dent_blast: the blast row (long stop, explosion shake, a hard kick outward from the car).",
       "id": "car_blast",
       "shake": "crash"
+    },
+    {
+      "class": "ram",
+      "doc": "w07 VC-08: Rivet's car striking a body (weapon car_ram, --car-seat), copied from dent_car: the ram row (the melee stop, the crash shake, a 5 px kick along the car's nose).",
+      "id": "car_ram"
     }
   ]
 }

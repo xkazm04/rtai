@@ -188,6 +188,24 @@
         "loose"
       ]
     },
+    "car_seat": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-02 DECISION vehicles/seat (w07 VC-07)",
+      "default": "off",
+      "flag": "--car-seat",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-07/08: key 1 beside a stage car seats Rivet (hidden from rounds, the car meets walls and city cells, a share of hits from D2, thrown out when it blows) and the car rams fighters; off = stage cars are for ghosts only (the before)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "car_steer": {
       "added": "2026-12-02",
       "area": "07",
@@ -239,6 +257,24 @@
       "note": "n34 react: =off keeps the chainsaw bite at the chest and the grind restart",
       "sim": false,
       "status": "live"
+    },
+    "city_cover": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-02 DECISION combat/city-cover (w07 VC-15)",
+      "default": "off",
+      "flag": "--city-cover",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-15: quest 1 rounds stop at city cells (buildings, props, parked cars) and, with --car-combat, at the stage cars; off = rounds cross buildings (the before). Default stays off until area 04 guards see through StageCells.first_solid",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "claw_graze": {
       "added": "2026-12-01",

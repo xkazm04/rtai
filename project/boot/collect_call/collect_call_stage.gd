@@ -123,12 +123,13 @@ func step(p_tick: int, tick_input: TickInput) -> void:
 	press_left = intent.interact and not StageActions.interact(self)
 	if intent.fire_at != Vector2.INF and hidden_in == "":
 		shots_fired += 1 if arena.rivet_fire(intent.fire_at) else 0
+	StageCover.cull(self)  # w07 VC-15: --city-cover
 	arena.step(tick)
 	@warning_ignore("return_value_discarded")
 	ArenaBodies.resolve(arena, (arena.rivet.pos - from) / SimClock.TICK_DT)  # features/bodies
 	if pilot == null or not pilot.motion.vault.airborne_after_contacts(pilot.motion):
 		arena.rivet.pos = _collide(arena.rivet.pos)
-	_collide_hostiles()
+	StageCover.collide_hostiles(self)
 	_encounters()
 	_spawns()
 	StagePolice.step_patrols(self)
@@ -205,16 +206,6 @@ func _collide(p: Vector2) -> Vector2:
 	var r: float = arena.tuning.rivet["radius_m"]
 	var out: Vector2 = ArenaCars.push_out(cars(), p, r) if vehicles != null else p
 	return cells.push_out(out, r) if cells != null else out
-
-
-## On the city the guards and Mertz keep out of buildings, props, parked cars and ghost cars too.
-func _collide_hostiles() -> void:
-	if cells == null:
-		return
-	for h: Fighter in arena.hostiles:
-		if h.alive():
-			h.pos = ArenaCars.push_out(cars(), h.pos, h.radius_m) if vehicles != null else h.pos
-			h.pos = cells.push_out(h.pos, h.radius_m)
 
 
 func _spawns() -> void:

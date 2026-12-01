@@ -642,3 +642,4 @@
 {"branch":"wk-07-vehicles","date":"2026-12-01","file":"project/dev/sim","from":1091,"metric":"dev_loc","reason":"w07 VC-12 + VC-10: city arena audit and drive course dev tools (dev/sim/city_audit*, drive_course*)","to":1919}
 {"branch":"wk-07-vehicles","date":"2026-12-01","file":"project/dev/sim","from":1091,"metric":"dev_loc","reason":"w07 VC-18: the City drive dev scene (dev/sim/city_drive)","to":1941}
 {"branch":"wk-07-vehicles","date":"2026-12-01","file":"project/dev/sim","from":1091,"metric":"dev_loc","reason":"w07 VC-10: drive course arms (presets, screen steering)","to":1959}
+{"branch":"wk-07-vehicles","date":"2026-12-01","file":"project/boot/collect_call/stage_pilot.gd","from":252,"metric":"files_past_soft_cap","reason":"w07 VC-07: the seat gate in StagePilot (+1 line, the car stub's 2 lines paid most of it)","to":253}

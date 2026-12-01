@@ -42,6 +42,8 @@ var wreck_t: float = 0.0
 ## w07 VC-04: seconds a fight car has burned on its fuse (-1: not burning); view only, set by car
 ## combat from its hashed fuse state.
 var fire_t: float = -1.0
+## w07 VC-07: Rivet sits in this car on a combat stage (ArenaCars skips it when pushing bodies).
+var seated: bool = false
 ## Last step's lateral slip (m/s) and whether the car was sliding (traces, skid FX).
 var slip: float = 0.0
 var sliding: bool = false

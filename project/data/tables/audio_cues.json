@@ -1131,6 +1131,10 @@
     {
       "cue": "blast",
       "id": "car_blast"
+    },
+    {
+      "cue": "ghost_slam",
+      "id": "car_ram"
     }
   ],
   "schema": "gtai.audio-cues/1"
