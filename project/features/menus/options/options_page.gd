@@ -3,8 +3,8 @@ extends MenuPage
 ## The options screen (UX-06), generated from settings.json: one tab per `tabs` entry, one
 ## OptionRow per key whose ui block names the tab (by `order`; a `rows: desktop|handheld` key
 ## shows only on that device row). LB / RB (menu_tab_prev/next) switch tabs, the scroll follows the
-## focus, "Reset this tab" asks first. The Controls tab adds the bindings (OptionsRows.controls)
-## under its rows until the rebinding tab (UX-08) takes the slot. A new key with a ui block
+## focus, "Reset this tab" asks first. The Controls tab adds the bindings
+## under its rows (ControlsTab, UX-08). A new key with a ui block
 ## appears here with no code.
 
 var store: SettingsStore = null
@@ -61,8 +61,8 @@ func show_tab(i: int) -> void:
 		c.queue_free()
 	for id: StringName in ids_on(tab):
 		rows_box.add_child(OptionRow.for_key(store, id))
-	if store.keys.tabs[tab] == "controls":
-		OptionsRows.controls(rows_box, handheld)
+	if store.keys.tabs[tab] == "controls":  # UX-08: the bindings (read-only on handheld rows)
+		rows_box.add_child(ControlsTab.build(store, handheld, stack))
 	var reset: Button = Button.new()
 	reset.text = Loc.t(&"SETTINGS__RESET_TAB")
 	reset.focus_mode = Control.FOCUS_ALL

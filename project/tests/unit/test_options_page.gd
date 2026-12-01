@@ -72,13 +72,10 @@ func test_reset_tab_restores_defaults() -> void:
 	assert_almost_eq(page.store.f(&"audio_sfx"), 1.0, 0.0001)
 
 
-func test_controls_tab_lists_actions_read_only() -> void:
+func test_controls_tab_holds_the_bindings() -> void:
 	PlayerActions.shipped().install()
 	var page: OptionsPage = _page()
 	page.show_tab(page.store.keys.tabs.find("controls"))
-	var texts: Array[String] = []
-	for c: Node in page.rows_box.get_children():
-		if c is Label:
-			texts.append((c as Label).text)
-	assert_gt(texts.size(), 10)
+	var tabs: Array[Node] = page.rows_box.find_children("*", "ControlsTab", false, false)
+	assert_eq(tabs.size(), 1)
 	assert_false(OptionsRows.actions().has(&"pause"), "pause is never listed")

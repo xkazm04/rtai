@@ -21,7 +21,6 @@ var device_path: String = ""
 var profile_path: String = ""
 var clock: Callable = Time.get_ticks_msec  # test seam: stamps changes (ms)
 var writes: int = 0  # files written so far (tests count the debounce with it)
-var read_only: bool = false
 
 var _values: Dictionary[StringName, Variant] = {}
 var _overrides: Dictionary[StringName, Variant] = {}
@@ -31,11 +30,13 @@ var _changed_ms: int = -1
 var _notice: StringName = &""
 
 
-## The one store every mode reads (v1 migrated on first run); headless runs never write it.
+## The one store every mode reads (v1 migrated on first run); headless runs use the defaults.
 static func shared() -> SettingsStore:
 	if _shared == null:
+		if DisplayServer.get_name() == "headless":  # tests, scenarios, batches: defaults only
+			_shared = open("", "")
+			return _shared
 		_shared = open(DEVICE_PATH, SettingsFile.profile_dir().path_join(PREFS_FILE))
-		_shared.read_only = DisplayServer.get_name() == "headless"
 		if not FileAccess.file_exists(DEVICE_PATH):
 			@warning_ignore("return_value_discarded")
 			SettingsMigrate.from_v1_file(_shared, SettingsMigrate.V1_PATH)
@@ -146,12 +147,11 @@ func pending() -> bool:
 	return not _dirty.is_empty()
 
 
-## Writes every dirty file now (SAV-03); returns the first error.
-func flush() -> Error:
+func flush() -> Error:  # every dirty file now (SAV-03); the first error
 	var err: Error = OK
 	for scope: String in _dirty.keys():
 		var path: String = device_path if scope == "device" else profile_path
-		if path == "" or read_only:
+		if path == "":
 			continue
 		var wrote: Error = SettingsFile.write(path, _body(scope))
 		writes += 1

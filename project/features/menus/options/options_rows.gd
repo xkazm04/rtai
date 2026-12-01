@@ -1,7 +1,7 @@
 class_name OptionsRows
 extends RefCounted
 ## Extra rows for the options tabs (UX-06). The Controls tab lists every player action with its
-## key and pad labels (ActionLabels), read-only until the rebinding rows (UX-08) take the slot;
+## key and pad labels (ActionLabels), (ControlsTab draws them with rebinding, UX-08);
 ## pause, ui_* and the menu tab actions are not listed (never rebindable).
 
 const HIDDEN: Array[String] = ["pause", "menu_tab_prev", "menu_tab_next"]
