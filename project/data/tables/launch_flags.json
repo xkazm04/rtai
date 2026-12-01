@@ -656,12 +656,14 @@
       "added": "2026-12-01",
       "area": "05",
       "before": "",
+      "before_commit": "ba6016695",
       "default": "(absent)",
       "flag": "--gun-off-claw",
       "kind": "arm",
       "retire": "7 days after default ON",
+      "retired": "2026-12-01",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "gun_recoil_draw": {
       "added": "2026-12-01",

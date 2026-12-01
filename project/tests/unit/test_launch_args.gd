@@ -27,14 +27,6 @@ func test_the_old_default_flags_reach_the_game() -> void:
 	assert_eq(LaunchArgs.unknown().size(), 0)
 
 
-func test_the_hold_ab_flags_are_known() -> void:
-	# d7-held: the befores of the hold A/Bs must not be warned about as misspelt at boot
-	LaunchArgs.parse(PackedStringArray(["--torch-off-arm", "--gun-off-claw"]))
-	assert_true(LaunchArgs.has("--torch-off-arm"), "the off-claw A/B's before is a known flag")
-	assert_true(LaunchArgs.has("--gun-off-claw"), "the claw-follow A/B's before is a known flag")
-	assert_eq(LaunchArgs.unknown().size(), 0)
-
-
 func test_the_known_flags_come_from_the_registry() -> void:
 	# 09 CH-01: launch_args.gd keeps no list; known() is the registry's live rows
 	assert_eq(LaunchArgs.known(), FlagRegistry.shared().known())
