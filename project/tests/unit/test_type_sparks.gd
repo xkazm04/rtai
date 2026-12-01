@@ -95,29 +95,29 @@ func test_ping_geometry() -> void:
 	var up: Vector2 = Vector2.from_angle(deg_to_rad(-55.0))
 	assert_eq(seg.size(), 4)
 	assert_almost_eq(seg[0], Vector2(1, 2), Vector2.ONE * 1e-5)
-	assert_almost_eq(seg[1], Vector2(1, 2) + up * 0.32 * 0.35, Vector2.ONE * 1e-5)
+	assert_almost_eq(seg[1], Vector2(1, 2) + up * 0.4 * 0.35, Vector2.ONE * 1e-5)
 	var late: Array[Vector2] = TypeSparks.ping_segments(Vector2.ZERO, 0.0, 0.5)
 	var down: Vector2 = Vector2.from_angle(deg_to_rad(55.0))
-	assert_almost_eq(late[2], down * 0.16, Vector2.ONE * 1e-5)
-	assert_almost_eq(late[3], down * 0.32, Vector2.ONE * 1e-5)  # min(1, 0.35 + 0.65)
+	assert_almost_eq(late[2], down * 0.2, Vector2.ONE * 1e-5)
+	assert_almost_eq(late[3], down * 0.4, Vector2.ONE * 1e-5)  # min(1, 0.35 + 0.65)
 	assert_almost_eq(TypeSparks.fade(0.5), 0.75, 1e-6)
 
 
 func test_bite_geometry() -> void:
 	var star: PackedVector2Array = TypeSparks.bite_star(Vector2(1, 0), 0.0, 0.0)
 	assert_eq(star.size(), TypeSparks.RAYS * 2)
-	assert_almost_eq(star[0], Vector2(1.39, 0.0), Vector2.ONE * 1e-5)
-	var short: Vector2 = Vector2.from_angle(TAU / 14.0) * 0.39 * 0.42
+	assert_almost_eq(star[0], Vector2(1.5, 0.0), Vector2.ONE * 1e-5)
+	var short: Vector2 = Vector2.from_angle(TAU / 14.0) * 0.5 * 0.42
 	assert_almost_eq(star[1], Vector2(1, 0) + short, Vector2.ONE * 1e-5)
 	var shrunk: PackedVector2Array = TypeSparks.bite_star(Vector2.ZERO, 0.0, 1.0)
-	assert_almost_eq(shrunk[0].x, 0.39 * 0.55, 1e-5)
+	assert_almost_eq(shrunk[0].x, 0.5 * 0.55, 1e-5)
 	var chips: Array[Vector2] = TypeSparks.bite_chips(Vector2.ZERO, 0.0, 0.0)
 	assert_eq(chips.size(), 3)
-	assert_almost_eq(chips[1], Vector2(0.78 * 0.45, 0.0), Vector2.ONE * 1e-5)
-	assert_almost_eq(chips[0], Vector2.from_angle(deg_to_rad(-40.0)) * 0.351, Vector2.ONE * 1e-5)
+	assert_almost_eq(chips[1], Vector2(1.0 * 0.45, 0.0), Vector2.ONE * 1e-5)
+	assert_almost_eq(chips[0], Vector2.from_angle(deg_to_rad(-40.0)) * 0.45, Vector2.ONE * 1e-5)
 	var flung: Array[Vector2] = TypeSparks.bite_chips(Vector2.ZERO, 0.0, 1.0)
 	assert_almost_eq(
-		flung[2], Vector2.from_angle(deg_to_rad(40.0)) * 0.78 * 1.35, Vector2.ONE * 1e-5
+		flung[2], Vector2.from_angle(deg_to_rad(40.0)) * 1.0 * 1.35, Vector2.ONE * 1e-5
 	)
 
 

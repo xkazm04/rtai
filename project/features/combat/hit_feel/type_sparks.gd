@@ -5,12 +5,13 @@ extends RefCounted
 ## effective one (k >= 1.5) a bigger bite spark, a cream starburst edged in ink with flung chips.
 ## Cream and ink only (colour law: no red, vermilion, amber or teal on a plain hit). Listens to
 ## CombatArena.wounded and kill_landed; FxView draws it on the print layer. View only, never read
-## by the sim. Nothing with --damage-types off (TypeStagger.read is 0) or --feel=off.
+## by the sim. Nothing with --damage-types off (TypeStagger.read is 0) or --feel=off. Marks keep
+## the ground point and draw ShotLift's gun height above it (on the body, not at the feet).
 
 const PING_TICKS: int = 7
 const BITE_TICKS: int = 11
-const PING_M: float = 0.32
-const BITE_M: float = 0.78
+const PING_M: float = 0.4
+const BITE_M: float = 1.0
 ## A victim sparks at most once per this many ticks (the gatling and the saw land every few).
 const GAP_TICKS: int = 6
 const KEEP: int = 16
@@ -64,10 +65,11 @@ func draw(ci: CanvasItem, tick: int) -> void:
 		if t < 0.0:
 			continue
 		var m: Vector4 = marks[i]
+		var at: Vector2 = Vector2(m.x, m.y) + ShotLift.up_m()  # at gun height on the body
 		if reads[i] < 0:
-			_ping(ci, Vector2(m.x, m.y), m.z, t)
+			_ping(ci, at, m.z, t)
 		else:
-			_bite(ci, Vector2(m.x, m.y), m.z, t)
+			_bite(ci, at, m.z, t)
 
 
 ## Mark `i`'s progress 0..1 at `tick` (the ping lasts PING_TICKS, the bite BITE_TICKS); -1 when
