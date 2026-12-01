@@ -31,6 +31,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--machine-jolt",
 	"--damage-types",  # n35 types: =off untyped hits (before), =on per-type resists
 	"--bot-switch",  # n35 types T5: =on the bot holds the weapon its target is weakest to
+	"--riot-tell",  # n35 coverage V1: the riot cop's drawn baton swing, =off is the before
 ]
 ## Ticks the world keeps running after a wave's last kill before the pick cards open: -1 = as long
 ## as that death needs (LastKillHold), 0 = the old behaviour (cards on the clear tick, world frozen
@@ -223,7 +224,7 @@ static func invalid_flag(args: ArenaArgs, known: PackedStringArray) -> String:
 				valid = s in ["random", "greedy"]
 			"--controls":
 				valid = s in ["legacy", "wheel"]
-			"--edge-marks", "--breather":
+			"--edge-marks", "--breather", "--riot-tell":
 				valid = s in ["off", "on"]
 			"--yard-floor":
 				valid = s in ["dock", "yard"]

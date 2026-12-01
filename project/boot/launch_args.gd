@@ -173,6 +173,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--bot-switch",  # n35 types T5: =on the gauntlet bot switches to its target counter weapon
 	"--robot-deaths",  # n35 deaths: =off every robot powers down (death_robot), no type deaths
 	"--robot-death-as",  # n35 deaths (dev probe): <type> forces every robot death to that type
+	"--riot-tell",  # n35 coverage V1: =off hands the riot cop's swing to the cut parts (before)
 ]
 var _values: Dictionary[String, String] = {}
 var _unknown: Array[String] = []

@@ -94,6 +94,7 @@ async function main() {
   process.env.GTAI_TAKE_GUN = o.gun;
   process.env.GTAI_TAKE_LAB = o.lab;
   const lock = o.scratch ? join(scratch, 'godot.lock') : join(ROOT, 'build/n31/godot.lock');
+  mkdirSync(dirname(lock), { recursive: true }); // n35: a missing lock dir spun takeLock forever
   takeLock(lock);
   try {
     const stage = stageProject(ROOT, join(scratch, 'stage'));

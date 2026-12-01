@@ -313,6 +313,8 @@
         "2026-11-30: n34 merge: reach --baton-arc flag line in launch_args and the gauntlet (dev_loc 52509 -> 52510)",
         "2026-11-30: --kerf-ring and --ppm for n34 chores (dev_loc 52510 -> 52518)",
         "2026-11-30: dev_loc: pick_cards_still dev proof for n34 chores C2 (dev_loc 52518 -> 52557)",
+        "2026-11-30: tell_stills ruler fixes for n35 coverage (dev_loc 52557 -> 52567)",
+        "2026-12-01: --riot-tell for n35 coverage (riot attack card hook, 5 lines in street_cop_walk) (dev_loc 52567 -> 52568)",
         "2026-11-30: --gun-cadence for n35 cadence (dev_loc 52557 -> 52560)",
         "2026-11-30: --gun-cadence for n35 cadence (dev_loc 52560 -> 52562)",
         "2026-11-30: --human-ranged for n35 humans (dev_loc 52557 -> 52558)",
@@ -338,7 +340,8 @@
         "2026-11-30: --damage-types for n35 types (dev_loc 52557 -> 52562)",
         "2026-11-30: n35 types: TypeStagger hook in CombatArena.damage + the type TTK matrix runner (dev_loc 52562 -> 52843)",
         "2026-11-30: --bot-switch for n35 types (dev_loc 52833 -> 52834)",
-        "2026-12-01: merge int-n35: both lanes' flags in launch_args + gauntlet KNOWN_FLAGS (dev_loc 53316 -> 53318)"
+        "2026-12-01: merge int-n35: both lanes' flags in launch_args + gauntlet KNOWN_FLAGS (dev_loc 53316 -> 53318)",
+        "2026-12-01: merge int-n35 into n35-coverage: both sides' flag lines (dev_loc 53328 -> 53327)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -347,17 +350,17 @@
         "project/dev/bench": 2269,
         "project/dev/bosses": 55,
         "project/dev/bots": 694,
-        "project/dev/cast": 4387,
+        "project/dev/cast": 4385,
         "project/dev/controls": 978,
         "project/dev/deaths_n35": 83,
         "project/dev/enemy_ai": 2560,
         "project/dev/fight_n33": 2703,
         "project/dev/foes_n31": 1280,
         "project/dev/foes_n32": 217,
-        "project/dev/foes_n33": 1370,
+        "project/dev/foes_n33": 1380,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2724,
+        "project/dev/gauntlet": 2725,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -394,7 +397,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 53318
+      "total": 53327
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -425,7 +428,8 @@
         "2026-11-27: --hit-shove for n33 fight (direct_cmdline_reads 173 -> 174)",
         "2026-11-30: n34 react take lab flags (dev/fight_n33/take_lab.gd: one cmdline read, dev loc) (direct_cmdline_reads 173 -> 174)",
         "2026-11-30: BatonArc reads its flag at static init, as MeleeHit does (LaunchArgs is an autoload; n34 reach) (direct_cmdline_reads 173 -> 174)",
-        "2026-11-30: --kerf-ring and --ppm for n34 chores (direct_cmdline_reads 175 -> 176)"
+        "2026-11-30: --kerf-ring and --ppm for n34 chores (direct_cmdline_reads 175 -> 176)",
+        "2026-12-01: --riot-tell for n35 coverage (riot attack card hook, 5 lines in street_cop_walk) (direct_cmdline_reads 176 -> 177)"
       ],
       "files": {
         "project/core/render/view_mode.gd": 1,
@@ -548,6 +552,7 @@
         "project/features/characters/rig_input.gd": 1,
         "project/features/characters/rig_off_claw.gd": 1,
         "project/features/characters/rig_throw.gd": 2,
+        "project/features/characters/riot_attack_card.gd": 1,
         "project/features/combat/hit_feel/hit_feel.gd": 2,
         "project/features/combat/kills/kill_hole_fx.gd": 1,
         "project/features/combat/react/react_link.gd": 1,
@@ -587,7 +592,7 @@
         "project/tests/run_scenarios.gd": 1,
         "project/tests/unit/test_launch_args.gd": 1
       },
-      "total": 176
+      "total": 177
     },
     "files_near_cap": {
       "accepted": [
@@ -612,6 +617,7 @@
         "2026-11-26: n31 merge: foes' need_gun_down.patch in arena_rigs.gd (+2), gauntlet.gd accepts the n31 flags (+13) (files_near_cap 13 -> 13)",
         "2026-11-28: --claw-graze for n33 fight (files_near_cap 13 -> 13)",
         "2026-11-27: n33 foes tell_stills probe (files_near_cap 13 -> 14)",
+        "2026-11-30: tell_stills ruler fixes for n35 coverage (files_near_cap 14 -> 14)",
         "2026-11-30: campaign cadence profile and recorded-input compatibility for n35 cadence (files_near_cap 14 -> 15)",
         "2026-12-01: --human-flinch for n35 react2 (files_near_cap 14 -> 14)",
         "2026-11-30: n35 types: TypeSparks drawn in FxView (3 lines) (files_near_cap 14 -> 14)"
@@ -621,7 +627,7 @@
         "project/boot/collect_call/view/fx_view.gd": 274,
         "project/boot/quest1_game.gd": 273,
         "project/dev/arena/arena_game.gd": 299,
-        "project/dev/foes_n33/tell_stills.gd": 288,
+        "project/dev/foes_n33/tell_stills.gd": 298,
         "project/dev/showcase/city_fight.gd": 300,
         "project/features/arena/arena_rigs.gd": 292,
         "project/features/bosses/boss_hook.gd": 281,
@@ -749,6 +755,8 @@
         "2026-11-30: rivet_strips.gd FOOT_PX entry for the taller chainsaw sheet (n34 reach) (files_past_soft_cap 82 -> 83)",
         "2026-11-30: n34 merge: reach --baton-arc flag line in launch_args and the gauntlet (files_past_soft_cap 84 -> 84)",
         "2026-11-30: --kerf-ring and --ppm for n34 chores (files_past_soft_cap 84 -> 84)",
+        "2026-11-30: tell_stills ruler fixes for n35 coverage (files_past_soft_cap 84 -> 84)",
+        "2026-12-01: --riot-tell for n35 coverage (riot attack card hook, 5 lines in street_cop_walk) (files_past_soft_cap 84 -> 85)",
         "2026-11-30: --gun-cadence for n35 cadence (files_past_soft_cap 84 -> 84)",
         "2026-11-30: --gun-cadence for n35 cadence (files_past_soft_cap 84 -> 85)",
         "2026-11-30: --gun-cadence for n35 cadence (files_past_soft_cap 85 -> 85)",
@@ -775,7 +783,8 @@
         "2026-11-30: n35 types: TypeSparks drawn in FxView (3 lines) (files_past_soft_cap 84 -> 84)",
         "2026-11-30: --bot-switch for n35 types (files_past_soft_cap 84 -> 84)",
         "2026-11-30: n35 types: armour tests pinned with --damage-types=off (before_all/after_all) (files_past_soft_cap 84 -> 88)",
-        "2026-12-01: merge int-n35: both lanes' flags in launch_args + gauntlet KNOWN_FLAGS (files_past_soft_cap 95 -> 95)"
+        "2026-12-01: merge int-n35: both lanes' flags in launch_args + gauntlet KNOWN_FLAGS (files_past_soft_cap 95 -> 95)",
+        "2026-12-01: merge int-n35 into n35-coverage: both sides' flag lines (files_past_soft_cap 97 -> 97)"
       ],
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
@@ -785,7 +794,7 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 274,
         "project/boot/collect_call/view/stage_view.gd": 219,
-        "project/boot/launch_args.gd": 261,
+        "project/boot/launch_args.gd": 262,
         "project/boot/prologue/prologue_command_view.gd": 253,
         "project/boot/prologue/prologue_game.gd": 202,
         "project/boot/quest1_game.gd": 273,
@@ -799,8 +808,8 @@
         "project/dev/enemy_ai/enemy_rig_fight.gd": 243,
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
-        "project/dev/foes_n33/tell_stills.gd": 288,
-        "project/dev/gauntlet/gauntlet.gd": 257,
+        "project/dev/foes_n33/tell_stills.gd": 298,
+        "project/dev/gauntlet/gauntlet.gd": 258,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -826,6 +835,7 @@
         "project/features/characters/cut_rig.gd": 263,
         "project/features/characters/rivet_frames.gd": 203,
         "project/features/characters/rivet_strips.gd": 204,
+        "project/features/characters/street_cop_walk.gd": 205,
         "project/features/city/sim/sim_people.gd": 202,
         "project/features/city/view/city_view.gd": 259,
         "project/features/combat/ai/enemy_pit.gd": 244,
@@ -870,12 +880,12 @@
         "project/tests/unit/test_gauntlet_waves.gd": 209,
         "project/tests/unit/test_ghost_deploy_attacks.gd": 204,
         "project/tests/unit/test_gun_fx.gd": 213,
-        "project/tests/unit/test_ohm_short_circuit.gd": 207,
+        "project/tests/unit/test_ohm_short_circuit.gd": 208,
         "project/tests/unit/test_overkill_carry.gd": 208,
         "project/tests/unit/test_prologue_command_view.gd": 221,
         "project/tests/unit/test_weapon_art.gd": 223
       },
-      "total": 96
+      "total": 97
     },
     "lane_named_dev_dirs": {
       "accepted": [

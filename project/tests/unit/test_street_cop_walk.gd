@@ -48,7 +48,7 @@ func test_aiming_and_firing_keep_the_grid() -> void:
 func test_a_strike_a_throw_a_reload_or_a_death_goes_to_the_parts() -> void:
 	var rig: CutRig = _cop()
 	rig.strike_arm = 0
-	assert_eq(StreetCopWalk.strip_of(rig, "p70", "cop/head_helmet"), "", "the baton swing")
+	assert_eq(StreetCopWalk.strip_of(rig, "p70", "cop/head_cap"), "", "a patrol strike")
 	rig.strike_arm = -1
 	rig.throw_t = 0.2
 	assert_eq(StreetCopWalk.strip_of(rig, "p70", "cop/head_cap"), "", "a throw")

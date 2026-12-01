@@ -359,11 +359,49 @@
                     "still_tell_s"
                   ]
                 }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "siege"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "march_s",
+                    "plant_s",
+                    "stop_m"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "scan"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "beam_deg",
+                    "post_deg_s",
+                    "scan_deg"
+                  ]
+                }
               }
             ],
             "properties": {
               "ally_m": {
                 "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "beam_deg": {
+                "description": "n35 coverage: the sentry beam either side of its head that starts the tell, degrees.",
+                "exclusiveMinimum": 0,
+                "maximum": 90,
                 "type": "number"
               },
               "burst_damage_scale": {
@@ -407,8 +445,16 @@
                   "plant",
                   "screen",
                   "shift",
-                  "still"
+                  "still",
+                  "scan",
+                  "siege"
                 ]
+              },
+              "march_s": {
+                "description": "n35 coverage: the siege march with the cannon cold, seconds.",
+                "maximum": 10,
+                "minimum": 0.1,
+                "type": "number"
               },
               "peek_out_m": {
                 "maximum": 6,
@@ -431,6 +477,12 @@
                 "minimum": 0,
                 "type": "number"
               },
+              "post_deg_s": {
+                "description": "n35 coverage: how fast the sentry post leans toward Rivet, degrees per second.",
+                "maximum": 360,
+                "minimum": 0,
+                "type": "number"
+              },
               "rank_hold": {
                 "default": false,
                 "description": "n34 foes: the wall keeps its member order, slides slots out of props and damps body shoves in line (FoeSigWallHold).",
@@ -440,6 +492,12 @@
                 "default": 1,
                 "description": "Pair mover's speed as a multiple of the archetype walk top.",
                 "minimum": 1,
+                "type": "number"
+              },
+              "scan_deg": {
+                "description": "n35 coverage: the sentry watch arc either side of its post, degrees.",
+                "exclusiveMinimum": 0,
+                "maximum": 180,
                 "type": "number"
               },
               "screen_m": {
@@ -475,6 +533,12 @@
               },
               "still_tell_s": {
                 "minimum": 0.01,
+                "type": "number"
+              },
+              "stop_m": {
+                "description": "n35 coverage: the siege march ends this close to Rivet, metres.",
+                "maximum": 20,
+                "minimum": 0,
                 "type": "number"
               },
               "swap_s": {

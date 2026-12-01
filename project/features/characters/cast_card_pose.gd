@@ -110,7 +110,9 @@ static func face_hit(rig: CutRig, card: Sprite2D, pose: CastCardPose) -> void:
 
 static func row(rig: CutRig, stride: int) -> int:
 	var pose: CastCardPose = of(rig)
-	return pose.attack if pose != null and pose.attack >= 0 else stride
+	if pose != null and pose.attack >= 0:
+		return pose.attack
+	return RiotAttackCard.row(rig, rig.head_card, stride)
 
 
 static func rest_row(rig: CutRig) -> String:

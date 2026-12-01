@@ -47,7 +47,10 @@ export async function roster(rev) {
   for (const id of grants) {
     if (!melee.has(id) && !guns.weapons.some(r => r.id === id)) throw Error('Unresolved grant ' + id);
   }
-  return { weapons, kinds: kinds.map(r => r.id), groups: Object.fromEntries(kinds.map(r => [r.id, r.body])) };
+  // The default run is the gauntlet roster; --kinds= may name any enemies.json kind (an
+  // in_pipeline kind held in roster_exclude, or one only a stage spawns; n35 coverage V4).
+  return { weapons, kinds: kinds.map(r => r.id), known: enemies.archetypes.map(r => r.id),
+    groups: Object.fromEntries(enemies.archetypes.map(r => [r.id, r.body])) };
 }
 
 export function parseArgs(argv, catalog) {
@@ -64,14 +67,15 @@ export function parseArgs(argv, catalog) {
   function select(key) {
     if (!opts[key]) return [...catalog[key]];
     const ids = opts[key].split(',');
-    if (ids.some(id => !catalog[key].includes(id)) || new Set(ids).size !== ids.length) {
+    const allowed = key === 'kinds' ? catalog.known ?? catalog.kinds : catalog[key];
+    if (ids.some(id => !allowed.includes(id)) || new Set(ids).size !== ids.length) {
       throw Error('Unknown or duplicate ' + key + ': ' + opts[key]);
     }
     return ids;
   }
   const out = resolve(ROOT, opts.out ?? join(evidence, label));
-  if (![evidence, join(ROOT, 'build')].some(root => out.startsWith(root + sep))) {
-    throw Error('Output must be under the worktree build/ or matrix evidence directory');
+  if (![evidence, join(ROOT, 'build'), join(ROOT, 'evidence')].some(root => out.startsWith(root + sep))) {
+    throw Error('Output must be under the worktree build/ or evidence/ directory');
   }
   return { label, ppm: Number(ppm), out, rev: opts.rev, gameFlags: (opts['game-flags'] ?? '').split(',').filter(Boolean), weapons: select('weapons'), kinds: select('kinds') };
 }
