@@ -17,6 +17,9 @@ const GAP_TICKS: int = 6
 const KEEP: int = 16
 const RAYS: int = 7
 const PING_DEG: float = 55.0
+## Where on the body (radii from its centre toward Rivet): sim radii are smaller than the drawn
+## figures, so a near-side point (0.8) drew inside Rivet's figure in the staged take.
+const BODY_K: float = 0.25
 
 var arena: CombatArena
 var enabled: bool = true
@@ -50,7 +53,7 @@ func on_hit(victim: Fighter, weapon: StringName) -> int:
 	_last[victim.id] = arena.tick
 	var dir: Vector2 = victim.pos - arena.rivet.pos
 	dir = dir.normalized() if dir.length() > 0.001 else -victim.facing
-	var at: Vector2 = victim.pos - dir * victim.radius_m * 0.8
+	var at: Vector2 = victim.pos - dir * victim.radius_m * BODY_K
 	marks.append(Vector4(at.x, at.y, (-dir).angle(), arena.tick))
 	reads.append(read)
 	if marks.size() > KEEP:

@@ -37,7 +37,7 @@ func test_ping_bite_and_nothing() -> void:
 	assert_eq(sparks.on_hit(thug, &"chainsaw"), 1)
 	assert_eq(sparks.marks.size(), 2)
 	var m: Vector4 = sparks.marks[1]
-	assert_almost_eq(m.x, -thug.radius_m * 0.8, 1e-5)  # the near side, toward Rivet
+	assert_almost_eq(m.x, -thug.radius_m * TypeSparks.BODY_K, 1e-5)
 	assert_almost_eq(absf(m.z), PI, 1e-5)
 	assert_eq(sparks.reads, [-1, 1] as Array[int])
 
@@ -129,7 +129,9 @@ func test_a_victim_on_rivet_and_disabled() -> void:
 	assert_eq(sparks.on_hit(thug, &"chainsaw"), 1)
 	var m: Vector4 = sparks.marks[0]
 	assert_almost_eq(
-		Vector2(m.x, m.y), arena.rivet.pos + Vector2.UP * thug.radius_m * 0.8, Vector2.ONE * 1e-5
+		Vector2(m.x, m.y),
+		arena.rivet.pos + Vector2.UP * thug.radius_m * TypeSparks.BODY_K,
+		Vector2.ONE * 1e-5
 	)
 	sparks.enabled = false
 	assert_eq(sparks.on_hit(thug, &"chainsaw"), 0)
