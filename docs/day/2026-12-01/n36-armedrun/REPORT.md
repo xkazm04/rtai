@@ -6,7 +6,8 @@
 Each movie puts `--armed-run=off` on the left and `on` on the right. The six n35 retakes use
 seed 1, wheel controls and the same scripted sprint around the gauntlet street. Movie Maker
 initially recorded its 1280 × 800 project viewport despite the 1920 × 1080 window request.
-The replacement runner validates each raw video's dimensions, frame count and 60 fps before encoding.
+The replacement runner sets the project viewport before Movie Maker starts. It verifies
+1920 × 1080 at 60 fps and the exact frame count on each raw before encoding the pair.
 Clip frame numbers below start at zero after the trim. The review order and counts are in
 `M/frames.json`. The untrimmed census counts every frame faster than walking speed with the
 named gun out.
@@ -22,22 +23,28 @@ With the pistol or rifle, the left-hand boots stay together and slide through th
 the right the next foot extends while the round is still visible. The pistol and rifle went
 from 29.0 and 29.5 px of glide per trigger-latch rise to zero. Holding the Gatling or flamer
 on the left makes the slide last most of the burst. On the right the barrel and hose bob with
-the step. All 129 remaining Gatling frames use the fallback origin with the barrel hidden
-behind Rivet's back. Every measurable muzzle on the four enabled takes published within
+the step. The 129 remaining Gatling frames use the fallback origin for the hidden rear barrel.
+Of those, 125 aim directly away and four are adjacent to that facing. Every measurable
+muzzle on the four enabled takes published within
 0.001 screen px of its frame's point.
 
 The rifle turns its muzzle left on the down-left shot. Clip frame 48 catches the flash at
 the barrel and frame 50 catches the bolt traveling down-left as his next foot extends.
-The toward-camera shot keeps the owner's across-body hip-fire pose. See
+The two camera-axis shots keep the owner's across-body hip-fire pose. Frame 24 shows the
+toward-camera shot. At frame 108 the rifle flashes alongside the far hip and the shot
+travels up-screen. See
 `M/plasma_rifle_64ppm_flash_f48.png`, `M/plasma_rifle_64ppm_bolt_f50.png` and
-`M/plasma_rifle_64ppm_hip_f24.png`. The pistol profile flash is in `M/pistol_64ppm_flash_f60.png`.
+`M/plasma_rifle_64ppm_hip_f24.png` and `M/plasma_rifle_64ppm_away_hip_f108.png`.
+The pistol profile flash is in `M/pistol_64ppm_flash_f60.png`.
 Both four-second source pairs are kept in `M/plasma_rifle_64ppm_off_left_on_right.mp4` and
 `M/pistol_64ppm_off_left_on_right.mp4`.
 
-The command was `node tools/armedrun_n35/take.mjs` with the weapon ID and the masters directory.
+The capture tool is `tools/armedrun_n35/take.mjs`. For example, run
+`node tools/armedrun_n35/take.mjs --gun=plasma_rifle --ppm=32 --frames=1500 --from=300 --out=<masters>`.
 The 32 px/m pistol and rifle use 1,500 frames trimmed from 300 (20 s). The Gatling and
 flamethrower use 1,200 trimmed from 300 with `--tap=1` (15 s). The 64 px/m pairs use 480
-trimmed from 240 and a 900 × 700 crop per arm. ffprobe verified the frame counts and 60 fps.
+trimmed from 240 and a 900 × 700 crop per arm. The published comparisons measure
+1440 × 720 at 32 px/m and 1800 × 700 at 64 px/m.
 An intermediate change to the census failed Godot's typed parse during the pistol retake.
 The corrected probe passed the parse check and the complete pair was re-filmed. The take
 tool now keeps its raws private until the replacement encode passes its frame-count check.
@@ -76,3 +83,26 @@ The selector and tests are in `project/features/characters/rivet_armed_run.gd`,
 `tools/art/rivet_grid_muzzle.py` reproduces `project/data/tables/rivet_grid_muzzle.json`
 with `--check`. The p55 take pins the combo boss pitch in
 `project/dev/armedrun_n35/armed_run_take.gd` via the take tool's `--boss-pitch` option.
+
+| Additional 32 px/m take | Fast frames per arm | Standing frames, off → on | Drawing swaps, off → on | Glide per latch rise, off → on | Shot frames without a measured muzzle, off → on |
+|---|---:|---:|---:|---:|---:|
+| Mini nuke, p70 | 1,151 | 32 → 0 | 10 → 0 | 30.3 → 0 px | 10 → 0 of 35 |
+| Hand cannon, p55 | 1,160 | 102 → 0 | 34 → 0 | 27.7 → 0 px | 36 → 0 of 119 |
+
+At mini nuke frame 216 the flash clears the painted end cap with Rivet's boots apart.
+At hand cannon frame 36 the off arm pulls his boots together while the on arm carries
+the gun through the next step. The held sprite supplies the measured muzzle on all
+119 hand cannon shot frames. Compare `M/mini_nuke_32ppm_off_left_on_right.mp4` and
+`M/hand_cannon_32ppm_p55_off_left_on_right.mp4`. The mini nuke close-up is
+`M/mini_nuke_64ppm_flash_f36.png` from `M/mini_nuke_64ppm_off_left_on_right.mp4`.
+
+## Verification
+
+The film index contains nine paired movies (the six requested plus the three A3 proofs),
+six frame-exact PNG stills and two annotated measurement sheets. All 18 raw recordings
+passed the 1080p60 checks. Each of the six PNGs matched its decoded source frame
+pixel for pixel. The masters directory contains zero raw AVIs.
+
+The branch-base test map selected 354 GUT tests. All 354 passed, with zero skipped
+(`node tools/tests/run_unit.mjs --changed=28ab137b1`). All 20 lint checks passed.
+The muzzle generator reproduced the checked-in JSON, and the debt ratchet passed.
