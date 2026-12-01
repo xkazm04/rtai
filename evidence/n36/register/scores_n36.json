@@ -245,7 +245,7 @@
     "reaction": 2
   },
   "flamethrower/contractor": {
-    "death": 2,
+    "death": 3,
     "hit": 3,
     "reaction": 2
   },
@@ -270,7 +270,7 @@
     "reaction": 2
   },
   "flamethrower/rocket_trooper": {
-    "death": 2,
+    "death": 3,
     "hit": 3,
     "reaction": 2
   },
@@ -280,7 +280,7 @@
     "reaction": 2
   },
   "flamethrower/sergeant_mulroney": {
-    "death": 2,
+    "death": 3,
     "hit": 3,
     "reaction": 2
   },
@@ -785,7 +785,7 @@
     "reaction": 3
   },
   "rocket_launcher/contractor": {
-    "death": 2,
+    "death": 3,
     "hit": 2,
     "reaction": 3
   },
