@@ -8,7 +8,10 @@ func after_each() -> void:
 func test_stage_cap_clears_the_shipped_signature() -> void:
 	LaunchArgs.parse([])
 	var roster: EnemyRoster = EnemyRoster.shipped(EnemyRoster.TABLE, true)
-	assert_eq(roster.signature, "robot_thug+riot_cop+swat+robot_gunner+contractor+shield_robot")
+	assert_eq(
+		roster.signature,
+		"robot_thug+riot_cop+swat+robot_gunner+contractor+shield_robot+sentry_turret"
+	)
 	var stage_cap: int = roster.max_shooters
 	roster.max_shooters = stage_cap
 	assert_eq(roster.signature, "none")

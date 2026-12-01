@@ -131,3 +131,35 @@ func test_a_sieging_war_machine_walks_in_before_its_first_shell() -> void:
 		paths[sig] = start.distance_to(h.pos)
 	assert_lt(paths["none"], 0.5, "plain: 12 m is in its band, it fires where it stands")
 	assert_gt(paths["war_machine"], 2.0, "siege: it marches first")
+
+
+func test_the_head_turns_at_once_and_reverses_only_at_the_arc_ends() -> void:
+	_arena("sentry_turret")
+	var gun: Fighter = squad.spawn_member(arena, Vector2(14, 0), &"sentry_turret")
+	gun.facing = Vector2.LEFT
+	var e: EnemyAgent = squad.mind_for(gun).agent
+	e.facing = Vector2.LEFT
+	var row: FoeSigRow = e.arch.sig
+	var step: float = e.arch.turn_rad_per_tick
+	var scan: FoeSigScan = FoeSigScan.new()
+	var rivet: Vector2 = Vector2(-200, 0)  # far along the post: the post never leans
+	@warning_ignore("return_value_discarded")
+	scan.watch(e, gun, rivet, row)
+	assert_almost_eq(absf(Vector2.LEFT.angle_to(e.facing)), step, 1e-4, "it moves on tick 1")
+	var widest: float = 0.0
+	var turns: int = 0
+	var last: float = Vector2.LEFT.angle_to(e.facing)
+	var sense: float = signf(last)
+	for i: int in 600:
+		@warning_ignore("return_value_discarded")
+		scan.watch(e, gun, rivet, row)
+		var now_off: float = Vector2.LEFT.angle_to(e.facing)
+		widest = maxf(widest, absf(now_off))
+		var moved: float = signf(now_off - last)
+		if moved != 0.0 and moved != sense:
+			turns += 1
+			sense = moved
+		last = now_off
+	assert_between(widest, row.scan_rad - step, row.scan_rad + step, "the arc's ends")
+	# 600 ticks at 50 deg/s is 500 deg of sweep: four or five reversals across a 120 deg arc.
+	assert_between(turns, 3, 5, "it reverses at the ends only")

@@ -522,7 +522,7 @@
     "recover_s": 0.5,
     "sight_deg": 120,
     "sight_m": 24,
-    "signature": "robot_thug+riot_cop+swat+robot_gunner+contractor+shield_robot",
+    "signature": "robot_thug+riot_cop+swat+robot_gunner+contractor+shield_robot+sentry_turret",
     "token_hold_s": 2.5
   },
   "weapons": {

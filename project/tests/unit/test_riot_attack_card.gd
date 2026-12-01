@@ -58,6 +58,7 @@ func test_rows_follow_the_strike_phases() -> void:
 	assert_eq(RiotAttackCard.row_at(16 * SimClock.TICK_DT, ph), 0, "still cocking")
 	assert_eq(RiotAttackCard.row_at(17 * SimClock.TICK_DT, ph), 1, "cocked: the second half")
 	assert_eq(RiotAttackCard.row_at(32.5 * SimClock.TICK_DT, ph), 1, "cocked to the release")
+	assert_eq(RiotAttackCard.row_at(ph.x, ph), 2, "the blow lands as the wind-up ends")
 	assert_eq(RiotAttackCard.row_at(33.5 * SimClock.TICK_DT, ph), 2, "the blow")
 	assert_eq(RiotAttackCard.row_at(36.5 * SimClock.TICK_DT, ph), 2, "the blow's last tick")
 	assert_eq(RiotAttackCard.row_at(37.5 * SimClock.TICK_DT, ph), 3, "recovery")

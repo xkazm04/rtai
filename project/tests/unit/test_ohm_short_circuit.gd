@@ -48,6 +48,7 @@ func _uses() -> int:
 
 
 func test_live_turret_freezes_for_120_ticks_but_its_round_keeps_flying() -> void:
+	squad.pit.roster.signature = "none"  # n35: this pin predates the sentry's scan signature
 	var gun: Fighter = _spawn(&"sentry_turret", Vector2(9, 0))
 	for i: int in 200:
 		_tick()
