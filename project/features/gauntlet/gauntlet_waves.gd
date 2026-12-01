@@ -25,6 +25,7 @@ var _block: int = 0
 var _pick_wave: int
 var _next_wave_tick: int
 var _live: Array[GauntletLiveWave] = []
+var _counter: Dictionary = BossCounter.config()  # wk 02 CL-07; {} when off
 
 
 static func attach(
@@ -198,7 +199,10 @@ func _next_offer() -> void:
 	var held: Array[StringName] = _bonuses.owned()
 	while _pick_wave < _run.wave:
 		_pick_wave += 1
-		pending = draw.offer(_pick_wave, _run.picks, held)
+		var reserve: Dictionary = BossCounter.reserve(
+			_counter, _composer, _run.wave + 1, _pick_wave
+		)
+		pending = draw.offer(_pick_wave, _run.picks, held, reserve)
 		if not pending.is_empty():
 			owed_total = owed_index + draw.offer_count(_pick_wave, _run.wave, _run.picks, held)
 			owed_index += 1

@@ -194,6 +194,37 @@
   "$id": "gtai.gauntlet/1",
   "additionalProperties": false,
   "properties": {
+    "boss_counter": {
+      "additionalProperties": false,
+      "description": "wk 02 CL-07: reserve one offer slot for a weapon EFFECTIVE against the next boss (BossIntel) when none is held; --boss-counter=on|off overrides enabled",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "face": {
+          "enum": [
+            "front",
+            "rear",
+            "any"
+          ],
+          "type": "string"
+        },
+        "ignore_min_wave": {
+          "type": "boolean"
+        },
+        "lookahead": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "enabled",
+        "face",
+        "ignore_min_wave",
+        "lookahead"
+      ],
+      "type": "object"
+    },
     "boss_every": {
       "minimum": 1,
       "type": "integer"

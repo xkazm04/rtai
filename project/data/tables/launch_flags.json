@@ -83,6 +83,24 @@
       "sim": false,
       "status": "live"
     },
+    "boss_counter": {
+      "added": "2026-12-02",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-02 DECISION boss counter (wk 02 CL-07)",
+      "default": "off",
+      "flag": "--boss-counter",
+      "kind": "experiment",
+      "lane": "wk02-rest",
+      "note": "wk 02 CL-07: =on reserves one card for a weapon that answers the next boss when none is held (gauntlet.json boss_counter); off = today draw (before)",
+      "retire": "7 days after default ON",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "boss_intel": {
       "added": "2026-12-02",
       "area": "02",
