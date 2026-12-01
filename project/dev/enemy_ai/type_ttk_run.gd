@@ -8,6 +8,8 @@ var seeds: int = 5
 var only_kinds: PackedStringArray = PackedStringArray()
 var only_weapons: PackedStringArray = PackedStringArray()
 var arms: PackedStringArray = PackedStringArray(["off", "on"])
+## n36 soften: "on" / "off" sets DamageResist.floor_mode for every arm; "" = the shipped default.
+var floor: String = ""
 
 
 func run(path: String) -> int:
@@ -25,6 +27,7 @@ func run(path: String) -> int:
 		"rows": [],
 		"rows_off": [],
 	}
+	DamageResist.floor_mode = StringName(floor)
 	for arm: String in arms:
 		DamageResist.mode = StringName(arm)
 		var rows: Array = []
@@ -35,6 +38,7 @@ func run(path: String) -> int:
 			Log.info("type-ttk", "%s %s" % [arm, kind])
 		report["rows" if arm == "on" else "rows_off"] = rows
 	DamageResist.mode = &""
+	DamageResist.floor_mode = &""
 	if DirAccess.make_dir_recursive_absolute(path.get_base_dir()) != OK:
 		return 1
 	var md: String = TypeTtkBars.markdown(report, weapons, kinds)

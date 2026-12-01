@@ -116,6 +116,12 @@
             "pattern": "^[a-z][a-z0-9_]*$",
             "type": "string"
           },
+          "light_floor": {
+            "description": "n36 soften: the least whole factor (front plate x resist) a light round (weapons.json hit_class light, or the quest assault rifle) takes on this foe with --light-floor on (DamageResist.light_floor). Absent = 0, no floor.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
           "machine": {
             "default": false,
             "description": "Susceptible to Ohm's short circuit.",
