@@ -1,5 +1,75 @@
 [
   {
+    "file": "call2_32.mp4",
+    "title": "Wave 3 with fitted human reactions",
+    "ppm": 32,
+    "before": false,
+    "note": "18 seconds, seed 9, wheel Gatling; shipped default."
+  },
+  {
+    "file": "call2_contacts_32.png",
+    "title": "Surviving hits in the gauntlet",
+    "ppm": 32,
+    "before": false,
+    "note": "Native crops from the two on-screen contacts."
+  },
+  {
+    "file": "call2_contractor_gatling_64.png",
+    "title": "Contractor takes a Gatling hit",
+    "ppm": 64,
+    "before": false,
+    "note": "Call 1 above, fitted default below, same 0 to +24 ticks."
+  },
+  {
+    "file": "call2_scale_64_p70.png",
+    "title": "Equipped idle and flinch at 70 degrees",
+    "ppm": 64,
+    "before": false,
+    "note": "Five facings, same origin and body scale."
+  },
+  {
+    "file": "call2_scale_64_p55.png",
+    "title": "Equipped idle and flinch at 55 degrees",
+    "ppm": 64,
+    "before": false,
+    "note": "Five facings, same origin and body scale."
+  },
+  {
+    "file": "call2/sheet_1.png",
+    "title": "Call 2 matrix: patrol cop",
+    "ppm": 64,
+    "before": false,
+    "note": "14 weapons, actual default, scored first contact and death."
+  },
+  {
+    "file": "call2/sheet_2.png",
+    "title": "Call 2 matrix: riot cop",
+    "ppm": 64,
+    "before": false,
+    "note": "14 weapons, actual default, scored first contact and death."
+  },
+  {
+    "file": "call2/sheet_3.png",
+    "title": "Call 2 matrix: SWAT",
+    "ppm": 64,
+    "before": false,
+    "note": "14 weapons, actual default, scored first contact and death."
+  },
+  {
+    "file": "call2/sheet_4.png",
+    "title": "Call 2 matrix: contractor",
+    "ppm": 64,
+    "before": false,
+    "note": "14 weapons, actual default, scored first contact and death."
+  },
+  {
+    "file": "call2/sheet_5.png",
+    "title": "Call 2 matrix: rocket trooper",
+    "ppm": 64,
+    "before": false,
+    "note": "14 weapons, actual default, scored first contact and death."
+  },
+  {
     "file": "after_32.mp4",
     "title": "Wave 3 under the Gatling",
     "ppm": 32,
