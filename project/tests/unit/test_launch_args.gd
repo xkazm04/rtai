@@ -33,3 +33,21 @@ func test_the_hold_ab_flags_are_known() -> void:
 	assert_true(LaunchArgs.has("--torch-off-arm"), "the off-claw A/B's before is a known flag")
 	assert_true(LaunchArgs.has("--gun-off-claw"), "the claw-follow A/B's before is a known flag")
 	assert_eq(LaunchArgs.unknown().size(), 0)
+
+
+func test_the_known_flags_come_from_the_registry() -> void:
+	# 09 CH-01: launch_args.gd keeps no list; known() is the registry's live rows
+	assert_eq(LaunchArgs.known(), FlagRegistry.shared().known())
+	assert_true(LaunchArgs.known().has("--seed"))
+	assert_true(LaunchArgs.is_known("--damage-types"))
+	assert_false(LaunchArgs.is_known("--reduce-motion"))
+	assert_eq(LaunchArgs.row("--gun-cadence").values, PackedStringArray(["new", "old"]))
+	assert_null(LaunchArgs.row("--nope"))
+
+
+func test_invalid_reads_the_rows_values() -> void:
+	assert_eq(LaunchArgs.invalid("--gun-cadence", "old"), "")
+	assert_eq(LaunchArgs.invalid("--gun-cadence", "bogus"), "--gun-cadence=bogus")
+	assert_eq(LaunchArgs.invalid("--kill-feed", ""), "", "a bare --kill-feed is allowed")
+	assert_eq(LaunchArgs.invalid("--foe-sig", "kind+kind"), "", "a free value")
+	assert_eq(LaunchArgs.invalid("--nope", "on"), "--nope")

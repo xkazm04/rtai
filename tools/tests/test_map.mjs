@@ -12,7 +12,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { PROJECT, ROOT, git, rel, walk } from '../lib/repo.mjs';
-import { formatChain, realReachIndex, reachOf } from './reach_index.mjs';
+import { REGISTRY, formatChain, realReachIndex, reachOf } from './reach_index.mjs';
+import { changedFlagsInCommit, changedFlagsInTree } from '../flags/diff.mjs';
 
 const TEST_FILE = /^project\/tests\/(unit|integration)\/(?:.*\/)?test_[^/]*\.gd$/;
 const COUNTED = (p) => p.startsWith('project/') && !/\.(uid|import|md)$/.test(p);
@@ -36,7 +37,13 @@ export function realIndex() {
     } catch { return []; }
   };
   let reach = null;
-  return { tests, classNames, get reach() { return (reach ??= realReachIndex()); } };
+  let flags;
+  return {
+    tests, classNames,
+    get reach() { return (reach ??= realReachIndex()); },
+    // the registry rows the working tree changed (09 CH-01b); null when the table does not parse
+    get changedFlags() { return (flags === undefined ? (flags = changedFlagsInTree()) : flags); },
+  };
 }
 
 /** Changed repo-relative paths: working tree vs `ref` (+ untracked), and with no ref also
@@ -59,7 +66,7 @@ export function replayHistory(commits, map, { total }) {
   for (const c of commits) {
     if (!c.files.some(COUNTED)) continue;
     n++;
-    const r = map(c.files);
+    const r = map(c.files, c);
     if (r.full) {
       full++; files += total;
       const key = r.full.replace(/^unreferenced asset /, '').split(/[: ]/)[0].split('/').slice(0, 3).join('/');
@@ -93,7 +100,11 @@ function cliWhy(test, paths, index) {
 }
 
 function cliHistory(n, index) {
-  const h = replayHistory(gitHistory(n), (files) => mapChanges(files, index), { total: Object.keys(index.tests).length });
+  const perCommit = (files, c) => {
+    if (!files.includes(REGISTRY)) return mapChanges(files, index);
+    return mapChanges(files, { tests: index.tests, classNames: index.classNames, reach: index.reach, changedFlags: changedFlagsInCommit(c.sha) });
+  };
+  const h = replayHistory(gitHistory(n), perCommit, { total: Object.keys(index.tests).length });
   console.log(`last ${n} non-merge commits; commits touching project/: ${h.commits}`);
   console.log(`FULL: ${h.full} (${h.pctFull}%); need no unit tests: ${h.zero}`);
   console.log(`mean selected files: ${h.meanFiles} (FULL counts as ${Object.keys(index.tests).length})`);

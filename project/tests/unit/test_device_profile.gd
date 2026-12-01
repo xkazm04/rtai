@@ -44,7 +44,7 @@ func test_unknown_id_falls_back_to_desktop() -> void:
 
 
 func test_launch_args_knows_the_flag() -> void:
-	assert_true(LaunchArgs.KNOWN_FLAGS.has("--device"))
+	assert_true(LaunchArgs.known().has("--device"))
 
 
 func test_camera_rig_zoom_k_scales_the_mode_ppm() -> void:

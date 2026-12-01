@@ -5,7 +5,7 @@ var _saved: PackedStringArray
 
 func before_each() -> void:
 	_saved = LaunchArgs.unknown()
-	for flag: String in LaunchArgs.KNOWN_FLAGS:
+	for flag: String in LaunchArgs.known():
 		if LaunchArgs.has(flag):
 			@warning_ignore("return_value_discarded")
 			_saved.append("%s=%s" % [flag, LaunchArgs.value(flag)])

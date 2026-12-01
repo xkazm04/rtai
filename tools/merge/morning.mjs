@@ -15,7 +15,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { GUARD_EXIT } from './step_guard.mjs';
 import { gateLines } from './gate_lines.mjs';
 import { checkBaked } from '../export/check_baked.mjs';
-import { baselineText, mergeBaselines } from '../debt/merge_baseline.mjs';
+import { LEDGER_REL, baselineText, mergeSides } from '../debt/merge_baseline.mjs';
+import { appendLedger } from '../debt/ledger.mjs';
 
 /** The tree's chunks against its tracked hash list (the export's own check, run where the bake ran). */
 export const bakedIn = (cwd) => checkBaked({ list: join(cwd, 'project/data/generated/city_chunks.sha256'), city: join(cwd, 'project/data/generated/city') });
@@ -72,10 +73,15 @@ export function refusal({ branch, dirty, merging, lanes, known }) {
 
 export const laneDocsDir = (date, lane) => `docs/day/${date}/${lane.replace(/^n\d+-/, '')}`;
 
+/** Files whose flag lists moved to the flag registry (09 CH-01): a conflict there is resolved by --adopt. */
+export const FLAG_LISTS = ['project/boot/launch_args.gd', 'project/core/replay/replay_log.gd', 'project/dev/gauntlet/gauntlet.gd',
+  'project/dev/survival/survival.gd', 'project/boot/prologue/prologue_game.gd'];
+
 /** A readable "what to do" for a stopped merge. */
 export function conflictAdvice(lane, files) {
   const hints = files.map((f) => {
-    if (f === 'tools/debt/baseline.json') return `  ${f}: node tools/debt/merge_baseline.mjs (the looser of both sides, staged); if the commit's debt ratchet still fails, node tools/debt/debt.mjs --accept-regression="<why>"`;
+    if (f === 'tools/debt/baseline.json') return `  ${f}: node tools/debt/merge_baseline.mjs (the looser of both sides, staged); if the commit's debt ratchet still fails, node tools/debt/debt.mjs --accept-regression="<why>" (appends tools/debt/accepted.jsonl)`;
+    if (FLAG_LISTS.includes(f)) return `  ${f}: keep the registry side (no flag list), then node tools/flags/migrate.mjs --adopt (moves the other side's flags into project/data/tables/launch_flags.json rows)`;
     if (/decisions\.md$/.test(f)) return `  ${f}: union-merged by .gitattributes; if it still conflicts, keep both sides`;
     if (/\.uid$/.test(f)) return `  ${f}: keep either side, one id per file`;
     return `  ${f}`;
@@ -110,10 +116,14 @@ function mergeBaselineConflict(g, cwd, lane) {
   const [ours, theirs] = [g(['show', `:2:${BASELINE}`]), g(['show', `:3:${BASELINE}`])];
   const stop = (why) => ({ ok: false, advice: [`STOPPED: ${BASELINE} conflicted merging ${lane} and ${why}`, ...conflictAdvice(lane, [BASELINE]).slice(1)] });
   if (!ours.ok || !theirs.ok) return stop('a side could not be read');
+  let legacy = [];
   try {
-    writeFileSync(join(cwd, BASELINE), baselineText(mergeBaselines(JSON.parse(ours.stdout), JSON.parse(theirs.stdout))));
+    const merged = mergeSides(JSON.parse(ours.stdout), JSON.parse(theirs.stdout));
+    writeFileSync(join(cwd, BASELINE), baselineText(merged.baseline));
+    legacy = merged.legacy;
+    if (legacy.length) appendLedger(legacy, join(cwd, LEDGER_REL));
   } catch (e) { return stop(`could not be merged: ${e.message}`); }
-  const added = g(['add', BASELINE]);
+  const added = g(['add', BASELINE, ...(legacy.length ? [LEDGER_REL] : [])]);
   return added.ok ? null : stop(`git add failed: ${added.out.trim().slice(0, 200)}`);
 }
 
@@ -166,7 +176,7 @@ export const STEP_RUNNERS = {
       const u = ctx.run('debt-accept', 'node', ['tools/debt/debt.mjs', '--update', `--accept-regression=${ctx.debtReason}`]);
       if (u.status !== 0) return { ok: false, advice: [`STOPPED: debt --update failed: ${u.out.slice(-400)}`, 'Fix it and run again with --resume.'] };
     }
-    ctx.git(['add', 'tools/debt/baseline.json']);
+    ctx.git(['add', 'tools/debt/baseline.json', 'tools/debt/accepted.jsonl']);
     const c = ctx.git(['commit', '-q', '-m', `debt: baseline after the ${ctx.date} merge`]);
     if (!c.ok && !/nothing to commit/.test(c.out)) return { ok: false, advice: [`STOPPED: the baseline commit failed: ${c.out.slice(-400)}`, 'Fix it and run again with --resume.'] };
     return { ok: true };

@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "03",
+  "purpose": "n15 combat (the n14 owner call: a blade boss bot, so a real boss fight films the 55-degree",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/arena/arena_game.gd"
+  ]
+}

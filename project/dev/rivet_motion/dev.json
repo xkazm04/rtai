@@ -1,0 +1,10 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "05",
+  "purpose": "rivet-motion: the claw combo clip launcher (windowed, d3d12; record with --write-movie).",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "shipped project/data/tables/arena_stations/rivet-motion.json",
+    "test project/tests/support/move_calls/call_stills.gd"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "08",
+  "purpose": "handheld lane (n9): runs the legibility walker (legibility_walker.gd) under a device row.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "test project/tests/unit/test_text_probe.gd"
+  ]
+}

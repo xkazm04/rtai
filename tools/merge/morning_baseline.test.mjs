@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { canonicalJson } from '../lib/canonical_json.mjs';
 import { mergeBaselines, resolveConflict } from '../debt/merge_baseline.mjs';
+import { readLedger, toV2 } from '../debt/ledger.mjs';
 import { BASELINE, STEP_RUNNERS, git } from './morning.mjs';
 
 const base = (devLoc, unused, accepted = {}) => ({
@@ -36,7 +37,7 @@ function repo() {
   return { dir, wt, sh, put, g, done: () => rmSync(dir, { recursive: true, force: true }) };
 }
 
-test('a baseline conflict merges to the looser side per file, keeps both reasons, and the lane goes on', () => {
+test('a baseline conflict merges to the looser side per file, keeps both reasons (in the ledger), and the lane goes on', () => {
   const r = repo();
   try {
     r.sh('init', '-q', '-b', 'integ');
@@ -58,7 +59,9 @@ test('a baseline conflict merges to the looser side per file, keeps both reasons
     const merged = JSON.parse(readFileSync(join(r.wt, BASELINE), 'utf8'));
     assert.deepEqual(merged.metrics.dev_loc.files, { 'project/dev/a': 12, 'project/dev/b': 5 });
     assert.equal(merged.metrics.dev_loc.total, 17);
-    assert.deepEqual(merged.metrics.dev_loc.accepted, ['integ added b', 'lane-x grew a']);
+    assert.equal(merged.schema, 'gtai.debt-baseline/2', 'v1 sides merge to a v2 baseline (09 CH-06)');
+    assert.equal(merged.metrics.dev_loc.accepted, undefined);
+    assert.deepEqual(readLedger(join(r.wt, 'tools/debt/accepted.jsonl')).map((e) => e.reason).sort(), ['integ added b', 'lane-x grew a']);
     assert.deepEqual(merged.metrics.unused_class_names.files, { 'project/x.gd': 1 });
     assert.equal(r.sh('status', '--porcelain'), '', 'merge committed, tree clean');
     assert.equal(existsSync(join(r.wt, '.git', 'MERGE_HEAD')), false);
@@ -66,15 +69,16 @@ test('a baseline conflict merges to the looser side per file, keeps both reasons
   } finally { r.done(); }
 });
 
-test('mergeBaselines never goes looser than the looser side, and refuses two schemas', () => {
+test('mergeBaselines never goes looser than the looser side, takes v1 and v2 sides, and refuses an unknown schema', () => {
   const a = base({ f: 3, g: 9 }, { u: 1 });
   const b = base({ f: 7 }, { v: 1 });
   const m = mergeBaselines(a, b);
   assert.deepEqual(m.metrics.dev_loc.files, { f: 7, g: 9 });
   assert.equal(m.metrics.dev_loc.total, 16);
   assert.equal(m.metrics.unused_class_names.total, 2);
-  assert.deepEqual(mergeBaselines(a, a), a, 'one side merged with itself is itself');
-  assert.throws(() => mergeBaselines(a, { ...b, schema: 'other/1' }), /schemas differ/);
+  assert.deepEqual(mergeBaselines(a, a), toV2(a).baseline, 'one side merged with itself is itself (as v2)');
+  assert.deepEqual(mergeBaselines(toV2(a).baseline, b), m, 'a v2 side and a v1 side merge the same');
+  assert.throws(() => mergeBaselines(a, { ...b, schema: 'other/1' }), /unknown baseline schema/);
 });
 
 test('beside a code conflict the stop names merge_baseline.mjs, and it stages the looser baseline by hand (real git)', () => {
