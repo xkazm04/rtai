@@ -360,7 +360,8 @@
         "2026-12-01: --war-fatality for n36 routes (flag lists, gauntlet ON_OFF one per line, dev/routes_n36 war take scene) (dev_loc 53613 -> 53688)",
         "2026-12-01: --war-fatality for n36 routes (war take scene staging) (dev_loc 53688 -> 53691)",
         "2026-12-01: --matrix-frame (W3 matrix framing) for n36 routes2 (dev_loc 53691 -> 53723)",
-        "2026-12-01: --war-saw-pop, --war-overload for n36 routes2 (dev_loc 53723 -> 53731)"
+        "2026-12-01: --war-saw-pop, --war-overload for n36 routes2 (dev_loc 53723 -> 53731)",
+        "2026-12-01: war_take GTAI_TAKE_HP for n36 routes2 (dev_loc 53731 -> 53734)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -404,7 +405,7 @@
         "project/dev/recoil_n34": 245,
         "project/dev/rivet_arsenal": 1183,
         "project/dev/rivet_motion": 2603,
-        "project/dev/routes_n36": 69,
+        "project/dev/routes_n36": 72,
         "project/dev/save_crash_loop.gd": 14,
         "project/dev/save_crash_writer.gd": 18,
         "project/dev/save_cross.gd": 18,
@@ -418,7 +419,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 53731
+      "total": 53734
     },
     "direct_cmdline_reads": {
       "accepted": [

@@ -3,7 +3,8 @@ extends "res://dev/gauntlet/gauntlet.gd"
 ## takes the blade (GTAI_TAKE_WEAPON: katana | plasma_sword | chainsaw), a war machine stands on
 ## its mark GTAI_TAKE_DX metres in front (the squad held), and Rivet swings until it dies. Run with
 ## `--pick-view --seed=1` and `--war-fatality=off|on` for the before | after; GTAI_TAKE_PPM=64 for
-## the still. Logs the kill tick and the death's frames (movie frame, tick, age).
+## the still; GTAI_TAKE_HP sets its hp (the electro baton barely scratches it). Logs the kill
+## tick and the death's frames (movie frame, tick, age).
 
 var trigger: MatrixInput = MatrixInput.new()
 var target: Fighter
@@ -39,6 +40,8 @@ func _physics_process(_delta: float) -> void:
 		target = arena.squad_ai.spawn_member(arena, at, &"war_machine")
 		target.pos = at  # the pit snaps a spawn to its own spot: stand it on the mark
 		target.facing = Vector2.LEFT
+		if OS.has_environment("GTAI_TAKE_HP"):  # n36 routes2 W2: a baton kill in a few strikes
+			target.hp = float(OS.get_environment("GTAI_TAKE_HP"))
 	if target != null:
 		trigger.aim = (target.pos - arena.rivet.pos).normalized()
 		trigger.pressing = target.alive() and tick % 20 < 8 and tick > 30
@@ -60,7 +63,7 @@ func _sample() -> void:
 		return
 	var tick: int = session.stage.arena.tick
 	var age: int = tick - death_tick
-	if age in [0, 6, 15, 26, 30, 40, 50, 70, 90, 120]:
+	if age in [0, 6, 15, 26, 30, 40, 50, 57, 60, 70, 90, 120]:
 		Log.info("war-take", "frame=%d tick=%d age=%d" % [Engine.get_process_frames(), tick, age])
 
 

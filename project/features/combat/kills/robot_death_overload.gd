@@ -26,6 +26,7 @@ var lamps: Array[ShaderMaterial] = []
 
 func build() -> void:
 	current = ElectricArc.new(victim_id, still, ppm)
+	over_art.pale = 0.8
 	for n: Node in body.find_children("*", "Sprite2D", true, false):
 		var spr: Sprite2D = n as Sprite2D
 		if spr.texture == null or spr.material != null:
@@ -44,7 +45,7 @@ func build() -> void:
 
 func pose(a: int) -> void:
 	var sag: float = ease_out(span(a, SAG.x, SAG.y))
-	lay(-0.08 * sag, lerpf(1.0, 0.84, sag))
+	lay(-0.1 * sag, lerpf(1.0, 0.8, sag))
 	if not still and a < SURGE:
 		var k: float = 0.5 + 0.5 * span(a, 0, SURGE)
 		pivot.position.x += sin(a * 2.9) * 0.018 * ppm * k

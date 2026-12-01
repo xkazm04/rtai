@@ -116,8 +116,8 @@ func test_the_surge_flares_then_it_sags_and_dims() -> void:
 	assert_eq(_f(m, &"flare"), 0.0)
 	_arena.tick = RobotDeathOverload.SAG.y + 10
 	fx.step()
-	assert_almost_eq(fx.pivot.scale.y, 0.84, 0.0001, "sagged on its legs")
-	assert_almost_eq(fx.pivot.rotation, -0.08, 0.0001, "leaning toward Rivet")
+	assert_almost_eq(fx.pivot.scale.y, 0.8, 0.0001, "sagged on its legs")
+	assert_almost_eq(fx.pivot.rotation, -0.1, 0.0001, "leaning toward Rivet")
 	assert_almost_eq(_f(m, &"dim"), 0.28, 0.0001)
 
 
@@ -148,3 +148,8 @@ func test_a_plain_rend_death_never_pops() -> void:
 	assert_false(
 		(_kill(&"chainsaw", ["--war-saw-pop=on", "--war-fatality=off"]) as RobotDeathBurst).pop
 	)
+
+
+func test_both_ship_on_by_default() -> void:
+	assert_true(_kill(&"electro_baton", []) is RobotDeathOverload, "the overload with no flag")
+	assert_true(RobotDeathType.war_saw_pop())

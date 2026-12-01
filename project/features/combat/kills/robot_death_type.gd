@@ -21,11 +21,11 @@ const WAR_FATALITY_DEFAULT: bool = true
 
 ## n36 routes2 W1: the chainsaw fatality's core pop after the plate peel; `--war-saw-pop=off` =
 ## the before (the rend finish alone).
-const WAR_SAW_POP_DEFAULT: bool = false
+const WAR_SAW_POP_DEFAULT: bool = true
 
 ## n36 routes2 W2: the war machine's electric overload (its robot_deaths.json boss row);
 ## `--war-overload=off` = the before (an electric kill powers it down, death_robot).
-const WAR_OVERLOAD_DEFAULT: bool = false
+const WAR_OVERLOAD_DEFAULT: bool = true
 
 
 ## `--war-saw-pop=on|off`, else WAR_SAW_POP_DEFAULT.
