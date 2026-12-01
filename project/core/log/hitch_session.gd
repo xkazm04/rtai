@@ -56,6 +56,7 @@ static func _args_hash() -> int:
 	var parts: PackedStringArray = []
 	for flag: String in LaunchArgs.KNOWN_FLAGS:
 		if LaunchArgs.has(flag):
+			@warning_ignore("return_value_discarded")
 			parts.append("%s=%s" % [flag, LaunchArgs.value(flag)])
 	return hash(" ".join(parts))
 
