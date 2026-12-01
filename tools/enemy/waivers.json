@@ -35,7 +35,6 @@
     "riot_cop/deaths_by_type",
     "riot_cop/hit_react",
     "riot_cop/react_matrix",
-    "riot_cop/silhouette",
     "riot_cop/tells",
     "robot_gunner/deaths_by_type",
     "robot_gunner/hit_react",
@@ -59,7 +58,6 @@
     "shield_robot/deaths_by_type",
     "shield_robot/feet_scale",
     "shield_robot/hit_react",
-    "shield_robot/silhouette",
     "swat/deaths_by_type",
     "swat/dots",
     "swat/hit_react",
@@ -70,7 +68,6 @@
     "war_machine/fatality",
     "war_machine/feet_scale",
     "war_machine/hit_react",
-    "war_machine/silhouette",
     "war_machine/tells"
   ]
 }

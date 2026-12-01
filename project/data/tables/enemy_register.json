@@ -102,8 +102,7 @@
           "state": "pass"
         },
         "silhouette": {
-          "reason": "n35 baseline: 1 of 3 judges named it",
-          "state": "waived"
+          "state": "pass"
         },
         "tells": {
           "reason": "n35 baseline: no drawn tell: riot_baton (riot_baton 0 px)",
@@ -493,8 +492,7 @@
           "state": "pass"
         },
         "silhouette": {
-          "reason": "n35 baseline: 0 of 3 judges named it",
-          "state": "waived"
+          "state": "pass"
         },
         "tells": {
           "state": "pass"
@@ -550,8 +548,7 @@
           "state": "pass"
         },
         "silhouette": {
-          "reason": "n35 baseline: 1 of 3 judges named it",
-          "state": "waived"
+          "state": "pass"
         },
         "tells": {
           "reason": "n35 baseline: no drawn tell: war_cannon (war_cannon 2262 px, war_stomp 2262 px)",
@@ -786,7 +783,7 @@
       "how": "`python tools/art/silhouette_pack.py` flat-black sheet at 32 px/m, three fresh judges (`answers_n*.json`), scored with `--score`: >= 2 of 3 name the kind.",
       "id": "silhouette",
       "judge": "evidence",
-      "source": "evidence/n35/judges/silhouette",
+      "source": "evidence/n35/shapes/silhouette/after",
       "title": "Flat silhouette"
     },
     {
