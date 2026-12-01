@@ -1,7 +1,7 @@
 class_name TestModePause
 extends RefCounted
 ## UX-02 (dev only): the pause menu a test mode gets from TestModeLaunch.attach. Resume, Restart
-## (same seed), Options (today's settings card until the options page lands), Back to the test
+## (same seed), Options (OptionsPage), Back to the test
 ## menu and Quit game, on a PauseHost (the tree pause). UX-03: the run-end card, after the death
 ## beat, with the tree paused: Retry (same seed), Next seed, Back to the test menu.
 
@@ -19,12 +19,9 @@ static func make(mode: Node, extra: Array = []) -> PauseHost:
 	return host
 
 
-## Today's settings card (Quest1SettingsPanel over PlayerSettings.shared()) as a menu page.
+## UX-06: the options page (the generated one; today's settings card was the before).
 static func settings_page() -> MenuPage:
-	var panel: Quest1SettingsPanel = Quest1SettingsPanel.new(
-		PlayerSettings.shared(), PlayerSettings.PATH
-	)
-	return MenuPage.wrapping(Loc.t(&"MENU__SETTINGS"), panel)
+	return OptionsPage.new(SettingsStore.shared(), DeviceProfile.shared().is_handheld())
 
 
 ## The death beat (combat.json rivet.death_beat_s), then the tree pause and the results card.

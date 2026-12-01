@@ -45,10 +45,9 @@ func test_hide_all_clears_the_page() -> void:
 	assert_false(card.pause_up)
 
 
-func test_options_wraps_the_settings_panel() -> void:
+func test_options_opens_the_generated_page() -> void:
 	var card: Quest1Card = _card()
-	var panel: Label = Label.new()
-	card.show_pause(panel)
+	card.show_pause()
 	(card.stack.top() as PausePage).options_pressed.emit()
 	assert_eq(card.stack.pages.size(), 2)
-	assert_true(panel.is_inside_tree())
+	assert_true(card.stack.top() is OptionsPage)

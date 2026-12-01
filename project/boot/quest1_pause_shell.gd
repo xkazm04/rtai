@@ -25,9 +25,9 @@ static func show(card: Quest1Card, settings_panel: Control) -> bool:
 	return true
 
 
-static func _options(stack: MenuStack, panel: Control) -> void:
-	if panel != null:
-		stack.push(MenuPage.wrapping(Loc.t(&"MENU__OPTIONS"), panel))
+## UX-06: the generated options page; the quest's settings panel is the before (shell off).
+static func _options(stack: MenuStack, _panel: Control) -> void:
+	stack.push(OptionsPage.new(SettingsStore.shared(), DeviceProfile.shared().is_handheld()))
 
 
 ## The prologue's pause (tree pause) as a child of `chapter`; null with the shell off.
@@ -44,6 +44,5 @@ static func prologue_host(chapter: Node, settings_panel: Callable) -> PauseHost:
 	return host
 
 
-static func _prologue_options(settings_panel: Callable) -> MenuPage:
-	var panel: Control = settings_panel.call()
-	return MenuPage.wrapping(Loc.t(&"MENU__OPTIONS"), panel)
+static func _prologue_options(_settings_panel: Callable) -> MenuPage:
+	return OptionsPage.new(SettingsStore.shared(), DeviceProfile.shared().is_handheld())
