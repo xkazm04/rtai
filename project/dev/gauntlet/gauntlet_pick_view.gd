@@ -28,6 +28,9 @@ func _ready() -> void:
 	@warning_ignore("return_value_discarded")
 	waves.pick_offered.connect(_present)
 	hide()
+	# wk 02 CL-03: only hold 0 freezes the world on the clear tick, as the headless batch does.
+	var parity: String = "yes" if hold_ticks == 0 else "no"
+	Log.info("gauntlet", "pick-hold: %d (batch parity: %s)" % [hold_ticks, parity])
 
 
 func watch_deaths(session: GauntletSession, cast: ArenaRigs = null) -> void:

@@ -299,8 +299,10 @@ Compare the new file with the original using `cmp "<absolute path>.json" "<batch
 For the five-wave film, prepare the scratch project described in the manifest's `capture_project` field. Copy `project.godot`, link the resource directories to this worktree with junctions and set the viewport to 1920 × 1080 in the scratch `override.cfg`. Run the recorded `flags` with your AVI, capture project and result paths. [Film manifest](../evidence/loop/film.json)
 
 ```powershell
-& $env:GODOT_BIN --windowed --position 0,1440 --resolution 1920x1080 --rendering-driver d3d12 --fixed-fps 60 --write-movie "<source.avi>" --path "<capture project>" res://dev/test_player/gauntlet_bot_film.tscn -- --bot=average --pick=greedy --controls=wheel --seed=5 --waves=5 --pick-view "--result=<absolute result.json>"
+& $env:GODOT_BIN --windowed --position 0,1440 --resolution 1920x1080 --rendering-driver d3d12 --fixed-fps 60 --write-movie "<source.avi>" --path "<capture project>" res://dev/test_player/gauntlet_bot_film.tscn -- --bot=average --pick=greedy --controls=wheel --seed=5 --waves=5 --pick-view --pick-hold=0 "--result=<absolute result.json>"
 ```
+
+`--pick-hold=0` keeps a bot take equal to its batch run (wk 02 CL-03): the default hold (-1) lets the world play the last death before the cards show, and that changed the result bytes on all three measured seeds and seed 2's fate (alive at wave 6 headless, dead at wave 5 under the hold). With hold 0 all three seeds matched the headless result byte for byte. Both entries log `pick-hold: <n> (batch parity: yes|no)`. A person's run keeps the default hold. [Parity table](../evidence/week/02-core-loop-economy/cl03/parity.md)
 
 The main scene uses 32 px/m. For 64 px/m, substitute the manifest's `closeup_scene`, `res://dev/test_player/gauntlet_bot_film_closeup.tscn`, and add `--quit-after 2565` before the scene. Encode with FFmpeg libx264, fast preset, CRF 18, yuv420p and AAC at 160 kbit/s. Captions read state after the tick and never feed input. Results with and without captions matched byte for byte on seeds 1 and 5. The complete seed 5 movie also matched its five-wave headless result. [Capture settings and comparisons](../evidence/loop/film.json)
 
