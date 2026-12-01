@@ -480,7 +480,7 @@
     "reaction": 1
   },
   "katana/appliance_warden": {
-    "death": 1,
+    "death": 3,
     "hit": 3,
     "reaction": 1
   },
@@ -520,7 +520,7 @@
     "reaction": 2
   },
   "katana/sergeant_mulroney": {
-    "death": 1,
+    "death": 3,
     "hit": 3,
     "reaction": 1
   },
@@ -720,7 +720,7 @@
     "reaction": 1
   },
   "plasma_sword/appliance_warden": {
-    "death": 1,
+    "death": 3,
     "hit": 3,
     "reaction": 1
   },
@@ -760,7 +760,7 @@
     "reaction": 2
   },
   "plasma_sword/sergeant_mulroney": {
-    "death": 1,
+    "death": 3,
     "hit": 3,
     "reaction": 1
   },

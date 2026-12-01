@@ -578,8 +578,7 @@
           "state": "pass"
         },
         "fatality": {
-          "reason": "n35 baseline: no signature_kills.json row names this kind in `variants`",
-          "state": "waived"
+          "state": "pass"
         },
         "feet_scale": {
           "evidence": "docs/art/cast-audit.md:250",
@@ -639,8 +638,7 @@
           "state": "waived"
         },
         "fatality": {
-          "reason": "n35 baseline: no signature_kills.json row names this kind in `variants`",
-          "state": "waived"
+          "state": "pass"
         },
         "feet_scale": {
           "evidence": "docs/art/cast-audit.md:298",
