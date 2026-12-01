@@ -35,9 +35,9 @@ func _physics_process(_delta: float) -> void:
 		var dx: float = (
 			float(OS.get_environment("GTAI_TAKE_DX")) if OS.has_environment("GTAI_TAKE_DX") else 1.6
 		)
-		target = arena.squad_ai.spawn_member(
-			arena, arena.rivet.pos + Vector2(dx, 0.0), &"war_machine"
-		)
+		var at: Vector2 = arena.rivet.pos + Vector2(dx, float(OS.get_environment("GTAI_TAKE_DY")))
+		target = arena.squad_ai.spawn_member(arena, at, &"war_machine")
+		target.pos = at  # the pit snaps a spawn to its own spot: stand it on the mark
 		target.facing = Vector2.LEFT
 	if target != null:
 		trigger.aim = (target.pos - arena.rivet.pos).normalized()
@@ -49,7 +49,10 @@ func _landed(v: Fighter, w: StringName, _d: Vector2, _at: Vector2, _kind: String
 	if v != target:
 		return
 	death_tick = session.stage.arena.tick
-	Log.info("war-take", "war_machine by %s at %d" % [w, death_tick])
+	var rivet: Vector2 = session.stage.arena.rivet.pos
+	Log.info(
+		"war-take", "war_machine by %s at %d (rivet %s, it %s)" % [w, death_tick, rivet, v.pos]
+	)
 
 
 func _sample() -> void:

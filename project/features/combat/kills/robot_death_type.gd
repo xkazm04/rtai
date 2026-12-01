@@ -17,7 +17,7 @@ const DEFAULT_ON: bool = true
 
 ## n36 routes R2: the war machine's blade fatalities (its signature_kills.json blade variants);
 ## `--war-fatality=off` = the before (a blade kill on it plays the blade's type death).
-const WAR_FATALITY_DEFAULT: bool = false
+const WAR_FATALITY_DEFAULT: bool = true
 
 
 ## `--war-fatality=on|off`, else WAR_FATALITY_DEFAULT.

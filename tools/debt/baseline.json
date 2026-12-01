@@ -357,7 +357,8 @@
         "2026-11-30: --armed-run for n35 armedrun (flag lines, rivet_walk latch gate, dev/armedrun_n35 probe) (dev_loc 52557 -> 52740)",
         "2026-11-30: --armed-run for n35 armedrun (probe lead-in) (dev_loc 52740 -> 52742)",
         "2026-12-01: n35 merge: armedrun flag + tool (dev_loc 53612 -> 53613)",
-        "2026-12-01: --war-fatality for n36 routes (flag lists, gauntlet ON_OFF one per line, dev/routes_n36 war take scene) (dev_loc 53613 -> 53688)"
+        "2026-12-01: --war-fatality for n36 routes (flag lists, gauntlet ON_OFF one per line, dev/routes_n36 war take scene) (dev_loc 53613 -> 53688)",
+        "2026-12-01: --war-fatality for n36 routes (war take scene staging) (dev_loc 53688 -> 53691)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -401,7 +402,7 @@
         "project/dev/recoil_n34": 245,
         "project/dev/rivet_arsenal": 1183,
         "project/dev/rivet_motion": 2603,
-        "project/dev/routes_n36": 66,
+        "project/dev/routes_n36": 69,
         "project/dev/save_crash_loop.gd": 14,
         "project/dev/save_crash_writer.gd": 18,
         "project/dev/save_cross.gd": 18,
@@ -415,7 +416,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 53688
+      "total": 53691
     },
     "direct_cmdline_reads": {
       "accepted": [

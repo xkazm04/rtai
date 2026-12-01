@@ -1,7 +1,8 @@
 extends GutTest
 ## n35 deaths D2: katana, plasma sword and chainsaw have robot fatalities (signature_kills.json
 ## robot variants on thug, gunner, sentry, shield robot): a blade kill on those robots is the cut,
-## timed and angled by its row, whatever the blade's damage type; the war machine has none.
+## timed and angled by its row, whatever the blade's damage type; the war machine's (n36 routes
+## R2) only with --war-fatality on (the default).
 
 const ROBOTS: Array[StringName] = [
 	&"robot_thug", &"robot_gunner", &"sentry_turret", &"shield_robot"
@@ -74,7 +75,17 @@ func test_the_plasma_sword_cuts_and_the_plasma_rifle_melts() -> void:
 	assert_true(_kill(&"shield_robot", &"plasma_rifle") is RobotDeathHole)
 
 
-func test_the_war_machine_takes_the_type_death() -> void:
+func test_the_war_machine_takes_the_type_death_with_its_fatality_off() -> void:
+	LaunchArgs.parse(["--war-fatality=off"])
 	var fx: RobotDeathFx = _kill(&"war_machine", &"chainsaw")
+	LaunchArgs.parse([])
 	assert_true(fx is RobotDeathBurst, "rend: torn open (D3)")
 	assert_null(fx.row)
+
+
+func test_the_war_machine_fatality_is_on_by_default() -> void:
+	LaunchArgs.parse([])
+	assert_true(RobotDeathType.war_fatality(), "n36 routes R2 DECISION: default on")
+	var fx: RobotDeathFx = _kill(&"war_machine", &"katana")
+	assert_true(fx is RobotDeathCut)
+	assert_eq(fx.row.id, &"katana_split_war_machine")
