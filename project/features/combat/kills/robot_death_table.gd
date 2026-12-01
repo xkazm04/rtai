@@ -5,13 +5,14 @@ extends RefCounted
 ## fatalities (`blades`), the arena death kinds that name a type when the weapon id does not
 ## (`kind_types`), and the bosses (`bosses`: drawn at boss scale; `finishes` are the types that
 ## end in a boss finish; `blade_finishes` the type death a blade fatality ends in instead of the
-## cut). RobotDeathType and RobotDeaths read it at runtime; the enemy register reads the same file
+## cut; `deaths` its own type deaths ahead of the shared rows: n36 routes2 W2's electric overload).
+## RobotDeathType and RobotDeaths read it at runtime; the enemy register reads the same file
 ## as every robot kind's death routes. Pure data, no state after the load.
 
 const PATH: String = "res://data/tables/robot_deaths.json"
 const SCHEMA: String = "gtai.robot_deaths/1"
 ## The RobotDeathFx kinds a row may name (RobotDeaths.make).
-const DRAWS: Array[StringName] = [&"fall", &"cut", &"hole", &"burst"]
+const DRAWS: Array[StringName] = [&"fall", &"cut", &"hole", &"burst", &"overload"]
 
 static var _shipped: RobotDeathTable = null
 
@@ -25,6 +26,8 @@ var kind_types: Dictionary[StringName, StringName] = {}
 var finishes: Dictionary[StringName, Array] = {}
 ## Boss archetype -> {blade: the type whose death its fatality ends in}.
 var blade_finishes: Dictionary[StringName, Dictionary] = {}
+## Boss archetype -> {type: its own death} (bosses.<id>.deaths).
+var boss_deaths: Dictionary[StringName, Dictionary] = {}
 var problems: Array[String] = []
 
 
@@ -46,7 +49,7 @@ static func from_table(t: DataTable) -> RobotDeathTable:
 	if t.ok():
 		var rows: Dictionary = t.object(t.raw, "deaths")
 		for type: String in rows:
-			out._read_death(t, StringName(type), rows[type])
+			out._read_death(t, StringName(type), rows[type], out.deaths)
 		for b: Variant in t.array(t.raw, "blades"):
 			out.blades.append(StringName(str(b)))
 		var kinds: Dictionary = t.object(t.raw, "kind_types")
@@ -54,12 +57,12 @@ static func from_table(t: DataTable) -> RobotDeathTable:
 			out.kind_types[StringName(k)] = out._type(StringName(str(kinds[k])), "kind_types." + k)
 		var bosses: Dictionary = t.object(t.raw, "bosses")
 		for id: String in bosses:
-			out._read_boss(StringName(id), bosses[id])
+			out._read_boss(t, StringName(id), bosses[id])
 	out.problems.append_array(t.errors())
 	return out
 
 
-func _read_death(t: DataTable, type: StringName, row: Variant) -> void:
+func _read_death(t: DataTable, type: StringName, row: Variant, into: Dictionary) -> void:
 	var r: Dictionary = row if row is Dictionary else {}
 	var death: StringName = StringName(t.text(r, "death"))
 	var draw: StringName = StringName(t.text(r, "draw"))
@@ -67,12 +70,17 @@ func _read_death(t: DataTable, type: StringName, row: Variant) -> void:
 		problems.append("deaths.%s.draw: %s is no RobotDeathFx" % [type, draw])
 		return
 	if _type(type, "deaths." + type) != DamageTypes.NONE:
-		deaths[type] = death
+		into[type] = death
 		draws[death] = draw
 
 
-func _read_boss(archetype: StringName, row: Variant) -> void:
+func _read_boss(t: DataTable, archetype: StringName, row: Variant) -> void:
 	var r: Dictionary = row if row is Dictionary else {}
+	var own: Dictionary = {}
+	var rows: Dictionary = r.get("deaths", {})
+	for type: String in rows:
+		_read_death(t, StringName(type), rows[type], own)
+	boss_deaths[archetype] = own
 	var types: Array[StringName] = []
 	for v: Variant in r.get("finishes", []):
 		types.append(_type(StringName(str(v)), "bosses.%s.finishes" % archetype))
@@ -96,6 +104,13 @@ func _type(type: StringName, where: String) -> StringName:
 ## The death `type` plays, or `fallback` (no row: none, electric, unknown).
 func death_of(type: StringName, fallback: StringName) -> StringName:
 	return deaths.get(type, fallback)
+
+
+## The death boss `archetype` plays for `type` by its own row (bosses.<id>.deaths), else
+## `fallback` (any other archetype, or a type it has no row for).
+func boss_death_of(archetype: StringName, type: StringName, fallback: StringName) -> StringName:
+	var own: Dictionary = boss_deaths.get(archetype, {})
+	return own.get(type, fallback)
 
 
 ## The RobotDeathFx kind that draws `death` (fall when unknown).

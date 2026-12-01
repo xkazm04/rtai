@@ -19,6 +19,42 @@ const DEFAULT_ON: bool = true
 ## `--war-fatality=off` = the before (a blade kill on it plays the blade's type death).
 const WAR_FATALITY_DEFAULT: bool = true
 
+## n36 routes2 W1: the chainsaw fatality's core pop after the plate peel; `--war-saw-pop=off` =
+## the before (the rend finish alone).
+const WAR_SAW_POP_DEFAULT: bool = false
+
+## n36 routes2 W2: the war machine's electric overload (its robot_deaths.json boss row);
+## `--war-overload=off` = the before (an electric kill powers it down, death_robot).
+const WAR_OVERLOAD_DEFAULT: bool = false
+
+
+## `--war-saw-pop=on|off`, else WAR_SAW_POP_DEFAULT.
+static func war_saw_pop() -> bool:
+	return _on_off("--war-saw-pop", WAR_SAW_POP_DEFAULT)
+
+
+## `flag`=on|off, else `fallback`.
+static func _on_off(flag: String, fallback: bool) -> bool:
+	var value: String = LaunchArgs.value(flag)
+	if value == "on" or value == "off":
+		return value == "on"
+	return fallback
+
+
+## `--war-overload=on|off`, else WAR_OVERLOAD_DEFAULT.
+static func war_overload() -> bool:
+	return _on_off("--war-overload", WAR_OVERLOAD_DEFAULT)
+
+
+## The death robot `archetype` killed by `type` plays when it is a boss with its own row for the
+## type (W2), else `kind` (what kind_of picked); only with `live` (the type deaths and the flag on).
+static func boss_kind(
+	archetype: StringName, type: StringName, kind: StringName, live: bool
+) -> StringName:
+	if not live:
+		return kind
+	return RobotDeathTable.shipped().boss_death_of(archetype, type, kind)
+
 
 ## `--war-fatality=on|off`, else WAR_FATALITY_DEFAULT.
 static func war_fatality() -> bool:

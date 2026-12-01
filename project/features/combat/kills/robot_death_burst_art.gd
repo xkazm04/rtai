@@ -41,6 +41,16 @@ static func blast(f: RobotDeathBurst, a: int) -> void:
 			)
 
 
+## n36 routes R2 / routes2 W1: the boss's core blowing out at `at` (px) `b` ticks in: a flash, a
+## spark column, smoke and the cream shock ring (the blade fatalities' last beat).
+static func core_pop(f: RobotDeathFx, at: Vector2, b: int) -> void:
+	f.over_art.flash(at, b, 12, 1.1)
+	f.over_art.sparks(at, Vector2.UP, b, 12, 2.6)
+	if b >= 4 and b < 260:
+		f.over_art.smoke(at, b - 4, 6, 0.2, 60)
+	ring(f, at, b)
+
+
 ## The war machine's blow: a cream shock ring sweeping the street.
 static func ring(f: RobotDeathFx, at: Vector2, b: int) -> void:
 	if b < 0 or b >= 18:
