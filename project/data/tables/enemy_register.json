@@ -50,8 +50,7 @@
           "state": "waived"
         },
         "tells": {
-          "reason": "n35 baseline: not in tell_stills",
-          "state": "waived"
+          "state": "pass"
         },
         "ttk_band": {
           "state": "pass"
@@ -158,8 +157,7 @@
           "state": "pass"
         },
         "tells": {
-          "reason": "n35 baseline: not in tell_stills",
-          "state": "waived"
+          "state": "pass"
         },
         "ttk_band": {
           "state": "pass"
@@ -181,8 +179,7 @@
           "state": "pass"
         },
         "deaths_by_type": {
-          "reason": "n35 baseline: 0 of 7 types; missing pierce (no route), slash (no route), rend (no route), electric (death reads 1), plasma (no route), fire (no route), blast (no route)",
-          "state": "waived"
+          "state": "pass"
         },
         "dots": {
           "state": "pass"
@@ -235,8 +232,7 @@
           "state": "pass"
         },
         "deaths_by_type": {
-          "reason": "n35 baseline: 0 of 7 types; missing pierce (no route), slash (no route), rend (no route), electric (death reads 1), plasma (no route), fire (no route), blast (no route)",
-          "state": "waived"
+          "state": "pass"
         },
         "dots": {
           "state": "pass"
@@ -324,8 +320,7 @@
           "state": "waived"
         },
         "tells": {
-          "reason": "n35 baseline: not in tell_stills",
-          "state": "waived"
+          "state": "pass"
         },
         "ttk_band": {
           "state": "pass"
@@ -402,8 +397,7 @@
           "state": "pass"
         },
         "deaths_by_type": {
-          "reason": "n35 baseline: 0 of 7 types; missing pierce (no route), slash (no route), rend (no route), electric (death reads 1), plasma (no route), fire (no route), blast (no route)",
-          "state": "waived"
+          "state": "pass"
         },
         "dots": {
           "state": "pass"
@@ -421,8 +415,7 @@
           "state": "pass"
         },
         "hit_react": {
-          "reason": "n35 baseline: under 2 of 14: hit 3, reaction 11",
-          "state": "waived"
+          "state": "pass"
         },
         "react_matrix": {
           "state": "pass"
@@ -456,8 +449,7 @@
           "state": "pass"
         },
         "deaths_by_type": {
-          "reason": "n35 baseline: 0 of 7 types; missing pierce (no route), slash (no route), rend (no route), electric (death reads 1), plasma (no route), fire (no route), blast (no route)",
-          "state": "waived"
+          "state": "pass"
         },
         "dots": {
           "state": "pass"
@@ -470,13 +462,12 @@
           "state": "pass"
         },
         "feet_scale": {
-          "evidence": "docs/art/cast-audit.md:667",
-          "reason": "n35 baseline: the shipped four-drawing walk slides 2.42 px at the sole (bar 2), drawn-boot hold 2.10 px; scale passes (1.103 / 1.113)",
-          "state": "waived"
+          "evidence": "docs/art/cast-audit.md",
+          "note": "2026-12-01 audit: worst stance 0.00067 px, body jump 7.00 px (lane n36 feet)",
+          "state": "pass"
         },
         "hit_react": {
-          "reason": "n35 baseline: under 2 of 14: hit 1, reaction 10",
-          "state": "waived"
+          "state": "pass"
         },
         "react_matrix": {
           "state": "pass"
@@ -522,17 +513,15 @@
           "state": "pass"
         },
         "fatality": {
-          "reason": "n35 baseline: no signature_kills.json row names this kind in `variants`",
-          "state": "waived"
+          "state": "pass"
         },
         "feet_scale": {
-          "evidence": "docs/art/cast-audit.md:825",
-          "reason": "n35 baseline: the eight-drawing walk slides 18-27 px at the sole (bar 2); the owner shipped it with sliding soles (decisions.md n30 verdicts); scale passes (1.292)",
-          "state": "waived"
+          "evidence": "docs/art/cast-audit.md",
+          "note": "2026-12-01 audit: worst stance 0.00026 px, body jump 11.29 px (lane n36 feet)",
+          "state": "pass"
         },
         "hit_react": {
-          "reason": "n35 baseline: under 2 of 14: hit 1, reaction 11",
-          "state": "waived"
+          "state": "pass"
         },
         "react_matrix": {
           "state": "pass"
@@ -586,8 +575,7 @@
           "state": "pass"
         },
         "hit_react": {
-          "reason": "n35 baseline: not in the react matrix",
-          "state": "waived"
+          "state": "pass"
         },
         "react_matrix": {
           "state": "pass"
@@ -601,8 +589,7 @@
           "state": "waived"
         },
         "tells": {
-          "reason": "n35 baseline: not in tell_stills",
-          "state": "waived"
+          "state": "pass"
         },
         "ttk_band": {
           "state": "pass"
@@ -625,17 +612,16 @@
           "state": "pass"
         },
         "deaths_by_type": {
-          "reason": "n35 baseline: not in the react matrix",
-          "state": "waived"
+          "state": "pass"
         },
         "dots": {
           "reason": "n35 baseline: not in the dots pack",
           "state": "waived"
         },
         "facings": {
-          "evidence": "docs/art/cast-audit.md:33",
-          "reason": "n35 baseline: facings not assessed since the card landed (the 2026-11-22 audit failed the dyed-rig path)",
-          "state": "waived"
+          "evidence": "docs/art/cast-audit.md",
+          "note": "2026-12-01 audit: all eight ordinals at 70 and 55 deg match RigHeadCard (lane n36 feet)",
+          "state": "pass"
         },
         "fatality": {
           "state": "pass"
@@ -659,8 +645,7 @@
           "state": "pass"
         },
         "tells": {
-          "reason": "n35 baseline: not in tell_stills",
-          "state": "waived"
+          "state": "pass"
         },
         "ttk_band": {
           "state": "pass"
@@ -744,14 +729,14 @@
       "how": "react matrix (`node tools/fight_n33/react_matrix.mjs`, scored 0-3 by eye at 64 px/m): every weapon's hit and reaction score >= 2 on this kind.",
       "id": "hit_react",
       "judge": "evidence",
-      "source": "evidence/n35/register/scores_n35.json",
+      "source": "evidence/n36/register/scores_n36.json",
       "title": "Hit and reaction"
     },
     {
       "how": "for every damage type (`DamageTypes.ALL`) a matrix weapon deals: a death route (a signature_kills.json row that applies to the kind, or the register row's `death_routes`) and a matrix death score >= 2 for a weapon of that type; a type a Rivet weapon deals that no matrix weapon measures fails.",
       "id": "deaths_by_type",
       "judge": "evidence",
-      "source": "evidence/n35/register/scores_n35.json",
+      "source": "evidence/n36/register/scores_n36.json",
       "title": "Death per damage type"
     },
     {
@@ -784,21 +769,21 @@
       "how": "`node tools/dev/run.mjs tell_stills --windowed --out=<abs dir>`: for every attack of the kind the mid-tell still draws a different cell from idle and changes >= 300 px at 32 px/m.",
       "id": "tells",
       "judge": "evidence",
-      "source": "evidence/n35/coverage/tells_merged/tells.json",
+      "source": "evidence/n36/tells/tells.json",
       "title": "Attack tell"
     },
     {
       "how": "lane types' TTK matrix (`gtai.ttk/1`, rows {weapon, type, kind, face, median_s, n}): the kind has front rows; on a robot the best type's median TTK <= the worst type's / 2.5, so switching weapons matters.",
       "id": "ttk_band",
       "judge": "evidence",
-      "source": "evidence/n35/types/ttk.json",
+      "source": "evidence/n36/soften/ttk.json",
       "title": "TTK band"
     },
     {
       "how": "the kind is a row of the react matrix with hit, reaction and death scored for every matrix weapon (`react_matrix.mjs` takes its kinds from the gauntlet roster).",
       "id": "react_matrix",
       "judge": "evidence",
-      "source": "evidence/n35/register/scores_n35.json",
+      "source": "evidence/n36/register/scores_n36.json",
       "title": "React matrix coverage"
     },
     {
