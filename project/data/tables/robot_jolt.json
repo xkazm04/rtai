@@ -1,0 +1,44 @@
+{
+  "cap_extent": 0.26,
+  "cap_window_ticks": 6,
+  "class_weight": {
+    "blade": 1.4,
+    "blast": 1.6,
+    "blunt": 1.1,
+    "burn": 0.7,
+    "heavy": 1.3,
+    "light": 0.8,
+    "medium": 1,
+    "shock": 0.9
+  },
+  "doc": "wk03 CB-04: how far a surviving hit kicks a robot's plate (RobotHitJolt, --robot-jolt=on; off = the n36 answer, 0.13 / 0.19 by TypeStagger). The kick is extent x class_weight[the weapon's class] x the factor multiplier / mass[kind], capped at cap_extent: the hit's whole factor (CombatArena.damaged k) at or under factor.resisted_max pings and rings back (resisted_mult), at or over factor.effective_min rocks (effective_mult), else plain_mult. A hit inside cap_window_ticks of the robot's last blow adds into that blow toward the cap instead of restarting it (a Gatling holds one rising kick). melee_class names a melee weapon's class (guns use weapons.json hit_class). mount: the plate's pivot height on the card (default for any other kind). Jolt weights freeze on Day 4 (05).",
+  "extent": 0.15,
+  "factor": {
+    "effective_min": 1.5,
+    "effective_mult": 1.25,
+    "plain_mult": 0.85,
+    "resisted_max": 0.5,
+    "resisted_mult": 0.55
+  },
+  "mass": {
+    "default": 1,
+    "robot_gunner": 1,
+    "robot_thug": 1,
+    "sentry_turret": 1.1,
+    "shield_robot": 1.15,
+    "war_machine": 1.5
+  },
+  "melee_class": {
+    "chainsaw": "blade",
+    "claw": "blade",
+    "electro_baton": "blunt",
+    "katana": "blade",
+    "plasma_sword": "blade"
+  },
+  "mount": {
+    "default": 0.9,
+    "sentry_turret": 0.72
+  },
+  "release_ticks": 8,
+  "schema": "gtai.robot-jolt/1"
+}
