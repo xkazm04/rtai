@@ -2,15 +2,8 @@ class_name PrologueGame
 extends Node
 ## Prologue composition root, also used by the dev scene. The pilot always uses wheel controls.
 
-const KNOWN_FLAGS: PackedStringArray = [
-	"--bot",
-	"--gun-cadence",
-	"--hit-cues",
-	"--result",
-	"--seed",
-	"--yard-dressing",
-	"--ranged-tell",
-]
+## Its own flags; the game flags it reads are rows of data/tables/launch_flags.json (FP-1).
+const KNOWN_FLAGS: PackedStringArray = ["--bot", "--result", "--seed"]
 const FIXED_FPS: int = 60
 const TABLE: String = "res://data/tables/prologue_stage.json"
 const SCHEMA: String = "gtai.prologue_stage/1"

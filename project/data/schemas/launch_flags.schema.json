@@ -1,0 +1,108 @@
+{
+  "$defs": {
+    "row": {
+      "additionalProperties": false,
+      "properties": {
+        "added": {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "type": "string"
+        },
+        "area": {
+          "pattern": "^(0[1-9]|10|tools|unclassified)$",
+          "type": "string"
+        },
+        "before": {
+          "type": "string"
+        },
+        "before_commit": {
+          "pattern": "^[0-9a-f]{7,40}$",
+          "type": "string"
+        },
+        "decision": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "default": {
+          "type": "string"
+        },
+        "family": {
+          "type": "boolean"
+        },
+        "flag": {
+          "pattern": "^--[a-z0-9][a-z0-9-]*$",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "arm",
+            "experiment",
+            "setting",
+            "capture",
+            "dev",
+            "unclassified"
+          ],
+          "type": "string"
+        },
+        "lane": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "note": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "retire": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "retired": {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "type": "string"
+        },
+        "sim": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "live",
+            "retired"
+          ],
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "area",
+        "flag",
+        "kind",
+        "sim",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "gtai.launch_flags/1",
+  "additionalProperties": false,
+  "properties": {
+    "flags": {
+      "additionalProperties": {
+        "$ref": "#/$defs/row"
+      },
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.launch_flags/1",
+      "type": "string"
+    }
+  },
+  "required": [
+    "flags",
+    "schema"
+  ],
+  "type": "object"
+}

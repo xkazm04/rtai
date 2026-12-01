@@ -50,4 +50,4 @@ func test_icon_fits_its_band_with_aspect_kept() -> void:
 
 
 func test_off_flag_is_a_known_launch_flag() -> void:
-	assert_true(LaunchArgs.KNOWN_FLAGS.has("--hud-weapon"))
+	assert_true(LaunchArgs.known().has("--hud-weapon"))
