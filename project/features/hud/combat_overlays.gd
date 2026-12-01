@@ -108,3 +108,9 @@ func _on_damaged(
 				view.feel_cam.hurt(amount, victim.max_hp, victim.hurt_dir, now)
 	elif settings.damage_numbers:
 		numbers.add(victim, amount, k, not victim.alive())
+
+
+## attach() for a mode that keeps no handle (UX-05: the prologue mounts the HUD options too).
+static func mount(p_view: CollectCallView, p_stage: CollectCallStage, cast: ArenaRigs) -> void:
+	@warning_ignore("return_value_discarded")
+	attach(p_view, p_stage, cast)
