@@ -12,6 +12,10 @@ signal struck(victim: Fighter, dir: Vector2, lethal: bool, weapon: StringName)
 signal kill_landed(victim: Fighter, weapon: StringName, dir: Vector2, at: Vector2, kind: StringName)
 ## A non-lethal hit on a non-Rivet fighter, from the chokepoint (view only: MeleeWound, n7-melee).
 signal wounded(victim: Fighter, weapon: StringName)
+## n36 hudfx: the hp a hit actually took (after DamageResist.scale, at most what was left), its
+## weapon, where it landed (m) and the scale it took (armour x type; 1 = plain). View only: the
+## damage numbers, enemy bars and Rivet's hit reaction (CombatOverlays) read it; emit-only.
+signal damaged(victim: Fighter, amount: float, weapon: StringName, at: Vector2, k: float)
 ## A hostile round batted back by the plasma sword at `at`, now flying along `back` (view only).
 signal deflected(at: Vector2, back: Vector2)
 
@@ -183,7 +187,8 @@ func damage(
 		return
 	if guard != null and guard.blocks_melee(self, victim, killer_id, weapon, kind):
 		return
-	amount *= DamageResist.scale(self, victim, kind, killer_id, weapon)  # n35: armour + type
+	var k: float = DamageResist.scale(self, victim, kind, killer_id, weapon)  # n35: armour + type
+	amount *= k
 	kind = MeleeLethal.death_kind(kind)
 	if victim.hp - amount <= 0.0 and victim.kind != Fighter.Kind.RIVET:
 		_events.actor_killed.emit(killer_id, victim.id, kind)
@@ -194,7 +199,10 @@ func damage(
 		_drop(victim)
 	elif victim.kind != Fighter.Kind.RIVET:
 		wounded.emit(victim, weapon)
+	var before: float = victim.hp
 	MoveCarry.take(self, victim, amount, killer_id, weapon)
+	if victim.hp < before:
+		damaged.emit(victim, before - victim.hp, weapon, hit_at, k)
 	@warning_ignore("return_value_discarded")  # n35 T3: an effective typed hit holds a robot
 	TypeStagger.after_hit(self, victim, weapon)
 

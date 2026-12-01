@@ -137,3 +137,18 @@ msgstr "Master Ohm"
 
 msgid "GAUNTLET__MASTERY__TONNAGE"
 msgstr "Master Tonnage"
+
+msgid "SETTINGS__ENEMY_BARS"
+msgstr "Enemy health bars: %s"
+
+msgid "SETTINGS__HIT_REACTION"
+msgstr "Hit reaction: %s"
+
+msgid "SETTINGS__DAMAGE_NUMBERS"
+msgstr "Damage numbers: %s"
+
+msgid "SETTINGS__ON"
+msgstr "on"
+
+msgid "SETTINGS__OFF"
+msgstr "off"

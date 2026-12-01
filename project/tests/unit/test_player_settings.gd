@@ -173,3 +173,32 @@ func test_pacing_round_trips_and_bad_values_fall_back_to_efficient() -> void:
 	assert_true(f.store_string('{"schema": "gtai.player-settings/1", "pacing": "turbo"}'))
 	f.close()
 	assert_eq(PlayerSettings.load_or_default(_path).pacing, "efficient", "turbo is not offered")
+
+
+func test_hud_options_round_trip_and_old_files_keep_them_on() -> void:
+	assert_eq(DirAccess.make_dir_recursive_absolute(_path.get_base_dir()), OK)
+	var s: PlayerSettings = PlayerSettings.new()
+	assert_true(s.enemy_bars and s.hit_reaction and s.damage_numbers, "all three default on")
+	s.enemy_bars = false
+	s.damage_numbers = false
+	assert_eq(s.save(_path), OK)
+	var back: PlayerSettings = PlayerSettings.load_or_default(_path)
+	assert_false(back.enemy_bars, "bars off survives a restart")
+	assert_true(back.hit_reaction, "the hit reaction stays on")
+	assert_false(back.damage_numbers, "numbers off survives a restart")
+	var f: FileAccess = FileAccess.open(_path, FileAccess.WRITE)
+	assert_true(f.store_string('{"schema": "gtai.player-settings/1", "volume": 0.5}'))
+	f.close()
+	var old: PlayerSettings = PlayerSettings.load_or_default(_path)
+	assert_true(old.enemy_bars and old.hit_reaction and old.damage_numbers, "pre-n36 file: on")
+	assert_almost_eq(old.volume, 0.5, 0.0001, "and its other fields")
+	f = FileAccess.open(_path, FileAccess.WRITE)
+	var bad: String = '{"schema": "gtai.player-settings/1", "enemy_bars": "no", "hit_reaction": 0}'
+	assert_true(f.store_string(bad))
+	f.close()
+	var odd: PlayerSettings = PlayerSettings.load_or_default(_path)
+	assert_true(odd.enemy_bars and odd.hit_reaction, "a non-bool falls back to the default (on)")
+
+
+func test_shared_is_one_object() -> void:
+	assert_same(PlayerSettings.shared(), PlayerSettings.shared(), "every mode reads one object")

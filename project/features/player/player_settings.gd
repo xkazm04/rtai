@@ -21,6 +21,8 @@ const FRAME_CAPS: Array[int] = [0, 30, 40, 60]
 const RUMBLE_LEVELS: Array[float] = [1.0, 0.5, 0.0]
 ## The frame pacings a player may pick; the first is the default.
 const PACINGS: Array[String] = ["efficient", "steady"]
+## n36: the HUD option fields, saved as bools (the settings card lists them in this order).
+const HUD_FLAGS: Array[String] = ["enemy_bars", "hit_reaction", "damage_numbers"]
 
 static var _shared: PlayerSettings = null
 
@@ -30,8 +32,8 @@ var keys: Dictionary[String, String] = {}
 var frame_cap: int = 0
 var rumble: float = 1.0
 var pacing: String = PACINGS[0]
-## n36 contract (director stub): HUD options the owner asked for. Lane hudfx loads,
-## saves and renders them; lane testmenu opens the settings panel from the test menu.
+## n36 HUD options (the owner's n35 verdict; CombatOverlays draws them): a health bar over every
+## enemy, the player's hit reaction (a camera kick and a red edge tone) and damage numbers.
 var enemy_bars: bool = true
 var hit_reaction: bool = true
 var damage_numbers: bool = true
@@ -75,7 +77,16 @@ static func load_or_default(path: String = PATH) -> PlayerSettings:
 		var key_name: Variant = raw[action]
 		if REBINDABLE.has(StringName(str(action))) and key_name is String:
 			s.keys[str(action)] = str(key_name)
+	_read_hud(d, s)
 	return s
+
+
+## The three HUD flags of `d` into `s`: a missing or non-bool field keeps the default (on).
+static func _read_hud(d: Dictionary, s: PlayerSettings) -> void:
+	for field: String in HUD_FLAGS:
+		var v: Variant = d.get(field)
+		if v is bool:
+			s.set(field, v)
 
 
 func save(path: String = PATH) -> Error:
@@ -89,7 +100,10 @@ func save(path: String = PATH) -> Error:
 		"keys": keys,
 		"frame_cap": frame_cap,
 		"rumble": rumble,
-		"pacing": pacing
+		"pacing": pacing,
+		"enemy_bars": enemy_bars,
+		"hit_reaction": hit_reaction,
+		"damage_numbers": damage_numbers
 	}
 	var ok: bool = file.store_string(JSON.stringify(body, "  ", true))
 	file.close()

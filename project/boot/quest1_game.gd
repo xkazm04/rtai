@@ -41,7 +41,9 @@ func boot() -> void:
 	if card.get_parent() != null:
 		return
 	RenderingServer.set_default_clear_color(Ink.CREAM)
-	if settings_path != "":
+	if settings_path == PlayerSettings.PATH:  # n36: the one object every mode reads
+		settings = PlayerSettings.shared()
+	elif settings_path != "":
 		settings = PlayerSettings.load_or_default(settings_path)
 	settings.reduced_motion = settings.reduced_motion or LaunchArgs.has("--reduced-motion")
 	Quest1Session.ghost_locks = not LaunchArgs.has("--ghosts-free")  # ghost-powers-5's old default
@@ -257,6 +259,8 @@ func _casts() -> void:
 	if _story != null:  # n7-melee: the sprite cast draws the carried blade (rigs: RivetHeldView)
 		@warning_ignore("return_value_discarded")
 		CastBladeView.attach(view, session.stage)
+	@warning_ignore("return_value_discarded")
+	CombatOverlays.attach(view, session.stage, null, settings)  # n36 hudfx: bars, numbers, hurt
 
 
 ## The live input's screen frame: Rivet at the centre, and the view's px/m so a thrown aim lands
