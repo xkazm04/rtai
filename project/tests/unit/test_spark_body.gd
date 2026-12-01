@@ -119,3 +119,51 @@ func test_sized_geometry_and_the_keep_cap() -> void:
 		arena.tick += TypeSparks.GAP_TICKS
 		assert_eq(sparks.on_hit(thug, &"chainsaw"), 1)
 	assert_eq(sparks.sizes.size(), TypeSparks.KEEP)
+
+
+func test_the_flag_defaults_on() -> void:
+	SparkBody.mode = &""
+	assert_true(SparkBody.on())  # no --spark-body in the test run
+
+
+func test_locate_reads_the_robot_layer() -> void:
+	var robots: ArenaRobotRigs = autofree(ArenaRobotRigs.new())
+	var b: SparkBody = SparkBody.new()
+	b._robots = robots
+	var thug: Fighter = _foe(&"robot_thug")
+	assert_eq(b.locate(thug, Vector2.ZERO), Vector3.ZERO)  # no rig yet
+	var rig: CutRig = autofree(CutRig.new())
+	rig.position = Vector2(96, 64)  # 3 m, 2 m: no card, the rig and RIG_HEIGHT_M
+	robots._by_id[thug.id] = rig
+	var bare: Vector3 = b.locate(thug, Vector2(10, 2))
+	assert_almost_eq(bare, Vector3(3.0 + 0.2, 2.0 - 1.1, 2.0), Vector3.ONE * 1e-5)
+	var card: CastFarCard = autofree(CastFarCard.new())
+	card.position = Vector2(160, 96)  # 5 m, 3 m
+	card.offset = Vector2(-40, -128)
+	card.scale = Vector2(0.5, 0.5)
+	rig.set_meta(&"robot_thug_card", card)
+	var h: float = 64.0 / SimConst.PX_PER_M * 0.85
+	var drawn: Vector3 = b.locate(thug, Vector2(0, 3))  # Rivet left of the card's foot
+	assert_almost_eq(drawn, Vector3(5.0 - h * 0.1, 3.0 - h * 0.55, h), Vector3.ONE * 1e-5)
+
+
+func test_find_looks_beside_the_fx_and_waits_after_a_miss() -> void:
+	var layer: Node2D = autofree(Node2D.new())
+	add_child(layer)
+	var fx: Node2D = Node2D.new()
+	layer.add_child(fx)
+	var b: SparkBody = SparkBody.new()
+	b.find(fx)
+	assert_null(b._robots)
+	assert_eq(b._next_look, Engine.get_process_frames() + SparkBody.RETRY_FRAMES)
+	var robots: ArenaRobotRigs = ArenaRobotRigs.new()
+	layer.add_child(robots)
+	b.find(fx)  # inside the wait: no look
+	assert_null(b._robots)
+	b._next_look = 0
+	b.find(fx)
+	assert_eq(b._robots, robots)
+	var orphan: SparkBody = SparkBody.new()
+	var lone: Node2D = autofree(Node2D.new())
+	orphan.find(lone)  # no parent: nothing
+	assert_null(orphan._robots)
