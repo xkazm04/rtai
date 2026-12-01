@@ -25,7 +25,8 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--gun-recoil-draw",
 	"--wave-timeout",
 	"--pick-hold",
-	"--machine-jolt"
+	"--machine-jolt",
+	"--riot-tell",  # n35 coverage V1: the riot cop's drawn baton swing, =off is the before
 ]
 ## Ticks the world keeps running after a wave's last kill before the pick cards open: -1 = as long
 ## as that death needs (LastKillHold), 0 = the old behaviour (cards on the clear tick, world frozen
@@ -219,7 +220,7 @@ func _invalid_arg(args: ArenaArgs) -> String:
 				valid = s in ["off", "on", "hold", "cover"]
 			"--gore":
 				valid = s in ["full", "reduced"]
-			"--kill-feed", "--melee-sweep", "--baton-arc", "--kerf-ring":
+			"--kill-feed", "--melee-sweep", "--baton-arc", "--kerf-ring", "--riot-tell":
 				valid = s in ["", "on", "off"]
 			"--result":
 				valid = s.is_absolute_path()

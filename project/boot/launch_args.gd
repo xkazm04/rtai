@@ -163,6 +163,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--chain-bite",  # n34 react: =off keeps the chainsaw bite at the chest and the grind restart
 	"--rifle-shove",  # n34 react: =off keeps the assault rifle round without a shove
 	"--blast-ring",  # n34 react: =off keeps the rocket spike ring and shards at full size
+	"--riot-tell",  # n35 coverage V1: =off hands the riot cop's swing to the cut parts (before)
 ]
 var _values: Dictionary[String, String] = {}
 var _unknown: Array[String] = []

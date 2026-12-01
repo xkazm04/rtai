@@ -15,12 +15,14 @@ const FILL: Dictionary[String, float] = {
 	"p70/cop_patrol_planted8_armed_walk.png": 1.12 * CELL_RATIO,
 	"p70/cop_patrol_planted8_armed_run.png": 1.12 * CELL_RATIO,
 	"p70/cop_riot_armed_walk.png": 1.11,
+	"p70/cop_riot_attack.png": 1.11 * CELL_RATIO,
 	"p70/swat_armed_walk.png": 1.14,
 	"p55/cop_patrol_armed_walk.png": 1.08,
 	"p55/cop_patrol_planted_armed_walk.png": 1.08 * CELL_RATIO,
 	"p55/cop_patrol_planted8_armed_walk.png": 1.08 * CELL_RATIO,
 	"p55/cop_patrol_planted8_armed_run.png": 1.08 * CELL_RATIO,
 	"p55/cop_riot_armed_walk.png": 1.08,
+	"p55/cop_riot_attack.png": 1.08 * CELL_RATIO,
 	"p55/swat_armed_walk.png": 1.07,
 }
 
@@ -133,6 +135,9 @@ class RigContact:
 static func strip_of(rig: CutRig, art: String, row: String) -> String:
 	if not ENABLED or rig.plan.art_dir != "cop" or StreetWalkerFall.down(rig):
 		return ""
+	var swing: String = RiotAttackCard.strip(rig, art, row)
+	if not swing.is_empty():
+		return swing
 	if rig.strike_arm >= 0 or rig.throw_t >= 0.0 or rig.reload_k >= 0.0:
 		return ""
 	var rows: Dictionary = WALKS.get(art, {})

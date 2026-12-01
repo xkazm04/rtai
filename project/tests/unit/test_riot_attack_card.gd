@@ -1,0 +1,86 @@
+extends GutTest
+## n35 coverage V1: the riot cop's baton swing keeps his card and draws the attack sheet's rows.
+
+
+func _cop() -> CutRig:
+	var rig: CutRig = autofree(CutRig.new())
+	rig.plan = HumanPlan.cop()
+	return rig
+
+
+func after_each() -> void:
+	RiotAttackCard.on = true
+
+
+func test_a_riot_swing_draws_the_attack_sheet_at_both_pitches() -> void:
+	var rig: CutRig = _cop()
+	rig.strike_arm = 0
+	for art: String in ["p70", "p55"]:
+		var path: String = StreetCopWalk.strip_of(rig, art, "cop/head_helmet")
+		assert_eq(path, StreetWalkerCards.DIR + art + "/cop_riot_attack.png")
+		var tex: Texture2D = load(path) as Texture2D
+		assert_not_null(tex, path)
+		if tex != null:
+			assert_eq(tex.get_width(), 240 * RigHeadCard.FRAMES, "%s: five 240 px facings" % path)
+			assert_eq(tex.get_height(), 256 * RiotAttackCard.ROWS, "%s: four 256 px rows" % path)
+		assert_true(StreetCopWalk.FILL.has(art + "/cop_riot_attack.png"), "%s has a fill" % art)
+
+
+func test_the_attack_sheet_steps_as_a_four_row_grid() -> void:
+	var path: String = StreetWalkerCards.DIR + "p70/cop_riot_attack.png"
+	assert_eq(StreetCopWalk.rows_of(path), RiotAttackCard.ROWS)
+	assert_almost_eq(StreetCopWalk.fill_of(path), 1.11 * StreetCopWalk.CELL_RATIO, 1e-6)
+
+
+func test_only_a_riot_swing_keeps_the_card() -> void:
+	var rig: CutRig = _cop()
+	assert_eq(RiotAttackCard.strip(rig, "p70", "cop/head_helmet"), "", "no swing: the walk")
+	rig.strike_arm = 0
+	assert_eq(RiotAttackCard.strip(rig, "p70", "cop/head_cap"), "", "a patrol cop")
+	rig.throw_t = 0.1
+	assert_eq(RiotAttackCard.strip(rig, "p70", "cop/head_helmet"), "", "a throw")
+	rig.throw_t = -1.0
+	rig.reload_k = 0.3
+	assert_eq(RiotAttackCard.strip(rig, "p70", "cop/head_helmet"), "", "a reload")
+
+
+func test_off_is_the_before_the_parts_take_the_swing() -> void:
+	var rig: CutRig = _cop()
+	rig.strike_arm = 0
+	RiotAttackCard.on = false
+	assert_eq(StreetCopWalk.strip_of(rig, "p70", "cop/head_helmet"), "")
+
+
+func test_rows_follow_the_strike_phases() -> void:
+	# ArenaSquadLooks packs a 33-tick wind-up, 4 active and 12 recovery ticks.
+	var ph: Vector3 = Vector3(33, 4, 12) * SimClock.TICK_DT
+	assert_eq(RiotAttackCard.row_at(0.0, ph), 0, "cocking")
+	assert_eq(RiotAttackCard.row_at(16 * SimClock.TICK_DT, ph), 0, "still cocking")
+	assert_eq(RiotAttackCard.row_at(17 * SimClock.TICK_DT, ph), 1, "cocked: the second half")
+	assert_eq(RiotAttackCard.row_at(32.5 * SimClock.TICK_DT, ph), 1, "cocked to the release")
+	assert_eq(RiotAttackCard.row_at(33.5 * SimClock.TICK_DT, ph), 2, "the blow")
+	assert_eq(RiotAttackCard.row_at(36.5 * SimClock.TICK_DT, ph), 2, "the blow's last tick")
+	assert_eq(RiotAttackCard.row_at(37.5 * SimClock.TICK_DT, ph), 3, "recovery")
+
+
+func test_a_card_on_another_sheet_keeps_its_row() -> void:
+	var rig: CutRig = _cop()
+	var card: Sprite2D = autofree(Sprite2D.new())
+	card.texture = load(StreetWalkerCards.DIR + "p70/cop_riot_armed_walk.png")
+	rig.clips.strike_t = 0.2
+	rig.clips.strike_ph = Vector3(0.55, 0.07, 0.2)
+	assert_eq(RiotAttackCard.row(rig, card, 2), 2)
+	card.texture = load(StreetWalkerCards.DIR + "p70/cop_riot_attack.png")
+	assert_eq(RiotAttackCard.row(rig, card, 2), 0)
+	rig.clips.strike_t = -1.0
+	assert_eq(RiotAttackCard.row(rig, card, 2), 2, "no strike playing")
+
+
+func test_the_walker_card_row_reads_the_strike_through_cast_card_pose() -> void:
+	var rig: CutRig = _cop()
+	var card: Sprite2D = autofree(Sprite2D.new())
+	card.texture = load(StreetWalkerCards.DIR + "p55/cop_riot_attack.png")
+	rig.head_card = card
+	rig.clips.strike_t = 0.6
+	rig.clips.strike_ph = Vector3(0.55, 0.07, 0.2)
+	assert_eq(CastCardPose.row(rig, 1), 2, "the blow, not the stride's 1")
