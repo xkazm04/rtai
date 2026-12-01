@@ -32,6 +32,7 @@ var _last: Dictionary[int, Vector2] = {}
 var _hurt_seen: Dictionary[int, int] = {}
 var _dead: Dictionary[int, Fighter] = {}
 var _ticks: int = -1
+var _answer: RobotHitAnswer
 
 
 ## True for the fighters this view draws (ArenaRigs leaves them out of the cop feed).
@@ -54,6 +55,10 @@ func _process(_delta: float) -> void:
 	var steps: int = 0 if _ticks < 0 else mini(rigs.ticks_stepped - _ticks, MAX_STEPS)
 	_ticks = rigs.ticks_stepped
 	_bind_deaths()
+	if _answer == null and RobotHitAnswer.enabled():
+		_answer = RobotHitAnswer.new()
+		_answer.bind(self)
+		add_child(_answer)
 	deaths.sweep(gone)
 	for h: Fighter in arena.hostiles:
 		if not takes(h):
@@ -87,6 +92,8 @@ func _retire(id: int) -> void:
 
 func _pose_fighter(h: Fighter, steps: int) -> void:
 	var rig: CutRig = _rig(h)
+	if _answer != null and MeleeShutdown.primed(h, arena.tick):
+		_answer.overload(h, rig)
 	_die(h, rig)  # before the cards redraw: a type death copies the card as last drawn alive
 	rig.visible = not consumed.has(h.id) and not gone.has(h.id) and not deaths.taken.has(h.id)
 	if not h.alive() and deaths.clock != null and not _lingers(h.id):

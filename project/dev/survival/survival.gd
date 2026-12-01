@@ -22,6 +22,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--damage-types",  # n35 types2 Y4: =off the untyped before, for the paired waves batch
 	"--bot-switch",  # n35 types2 Y4: =on the bot holds its target's counter weapon (BotTypePick)
 	"--war-fatality",  # n36 routes R2: =off a blade kill on the war machine plays its type death
+	"--hit-answer",
 ]
 const RUN_TICKS: int = 216000
 const StreetEntry = preload("res://dev/gauntlet/gauntlet.gd")

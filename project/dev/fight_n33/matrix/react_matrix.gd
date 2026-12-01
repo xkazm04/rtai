@@ -13,6 +13,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--robot-deaths",
 	"--robot-death-as",
 	"--war-fatality",
+	"--hit-answer",
 ]
 const NEEDS_WINDOW: bool = true
 var _weapon: StringName

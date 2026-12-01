@@ -36,12 +36,20 @@ static func cop_sheet(rig: CutRig) -> bool:
 	)
 
 
+static func prologue(kind: StringName) -> bool:
+	return kind in [&"sergeant_mulroney", &"appliance_warden"] and RobotHitAnswer.enabled()
+
+
 static func admits(kind: StringName, weapon: StringName) -> bool:
-	return enabled() and SHOOTERS.has(kind) and weapon not in [&"burn", &"flamethrower"]
+	if weapon in [&"burn", &"flamethrower"]:
+		return false
+	if prologue(kind):
+		return weapon not in [&"hand_cannon", &"rocket_launcher"]
+	return enabled() and SHOOTERS.has(kind)
 
 
 func start(kind: StringName, tick: int, blow: Vector2, heavy: bool) -> void:
-	strip = SHOOTERS[kind]
+	strip = SHOOTERS.get(kind, "")
 	contact = tick
 	direction = blow
 	hold = HEAVY_TICKS if heavy else LIGHT_TICKS
@@ -51,4 +59,8 @@ func frame(tick: int, recovery: String) -> String:
 	var age: int = tick - contact
 	if age < 0 or age >= hold + RECOVER_TICKS:
 		return ""
-	return recovery.get_base_dir().path_join(strip) if age < hold else recovery
+	return (
+		recovery.get_base_dir().path_join(strip)
+		if age < hold and not strip.is_empty()
+		else recovery
+	)

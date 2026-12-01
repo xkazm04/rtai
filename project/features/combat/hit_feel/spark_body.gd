@@ -73,6 +73,21 @@ func locate(h: Fighter, rivet_at: Vector2) -> Vector3:
 	return anchor(foot, RIG_HEIGHT_M if card == null else height_of(card), rivet_at - foot)
 
 
+## Where the torso is in the card currently on screen. RobotDeaths also knows the
+## turret and war machine, which have their own sprite classes and ground anchors.
+func plate(h: Fighter) -> Vector3:
+	if not is_instance_valid(_robots):
+		return Vector3.ZERO
+	var rig: CutRig = _robots.rig_for(h.id)
+	var card: Sprite2D = RobotDeaths.card_of(rig) if rig != null else null
+	if card == null:
+		return Vector3.ZERO
+	var cell: Rect2 = card.get_rect()
+	var chest: Vector2 = cell.position + cell.size * Vector2(0.5, 0.49)
+	var point: Vector2 = card.transform * chest / SimConst.PX_PER_M
+	return Vector3(point.x, point.y, height_of(card))
+
+
 ## Finds the robots' layer beside `fx` (ArenaRigs adds it to the same actor layer); retried every
 ## RETRY_FRAMES after a miss. Quest 1 has none: every locate is then z = 0.
 func find(fx: Node) -> void:

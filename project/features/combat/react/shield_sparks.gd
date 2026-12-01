@@ -98,7 +98,7 @@ func _round(
 	var fx: BloodFx = blood.oil if metal else blood.blood
 	if fx != null:
 		var at: Vector2 = _arena.hit_at * SimConst.PX_PER_M
-		if not metal and victim.archetype in HumanCardImpact.HUMAN and HumanCardFlinch.enabled():
+		if not metal and HumanCardImpact.accepts(victim.archetype):
 			var sprite: Sprite2D = card.body_card(victim.id)
 			if sprite != null and not sprite.centered:
 				at = (victim.pos - dir.normalized() * 0.10) * SimConst.PX_PER_M

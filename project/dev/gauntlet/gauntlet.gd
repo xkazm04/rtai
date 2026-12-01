@@ -39,6 +39,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--spark-body",  # n35 types2 Y1: =off the typed spark at the contact point (before)
 	"--type-hint",  # n35 types2 Y3: =off no effectiveness pips on the wheel / weapon slot
 	"--war-fatality",  # n36 routes R2: =off a blade kill on the war machine plays its type death
+	"--hit-answer",
 ]
 ## Ticks the world keeps running after a wave's last kill before the pick cards open: -1 = as long
 ## as that death needs (LastKillHold), 0 = the old behaviour (cards on the clear tick, world frozen
@@ -52,7 +53,8 @@ const ON_OFF: PackedStringArray = [
 	"--riot-tell",
 	"--robot-wrecks",
 	"--prologue-splits",
-	"--war-fatality"
+	"--war-fatality",
+	"--hit-answer",
 ]
 const RUN_TICKS: int = 216000
 const BOT_PATH: String = "res://features/gauntlet/bot/gauntlet_bot.gd"
