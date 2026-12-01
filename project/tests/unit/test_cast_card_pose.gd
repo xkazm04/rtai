@@ -189,6 +189,10 @@ func test_contractor_draws_and_plants_a_new_travel_run_on_either_host() -> void:
 			var at: Vector2 = card.global_transform * Vector2(mark.x, mark.y)
 			if tick == 0:
 				planted = at
+				if distance == 0.0:
+					var boot: StreetCopWalk.RigContact = card.get_meta(StreetCopWalk.CONTACT)
+					var landing: float = boot.step_m * 2 * SimConst.PX_PER_M
+					assert_almost_eq(boot.registered.eased_landing.x, landing, 0.001)
 			assert_lt(at.distance_to(planted), 0.02)
 			var placed: Transform2D = card.global_transform
 			_step(0)
