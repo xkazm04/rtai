@@ -18,19 +18,19 @@ shortest reach, held trigger), `--damage-types` off -> on. `-` = timeout (30 s).
 - PASS shield_robot front with plasma sword or chainsaw 0.68 s <= 3 s
 - PASS war_machine front chainsaw 3.58 s <= claw 22.18 / 2
 - PASS war_machine rear chainsaw 2.38 s <= claw 7.45 / 2
-- PASS sentry_turret front pistol 20.12 s >= 2 x counter blade 1.18 s
-- PASS sentry_turret front machine_pistol 14.73 s >= 2 x counter blade 1.18 s
-- PASS shield_robot front pistol 26.00 s >= 2 x counter blade 0.68 s
-- PASS shield_robot front machine_pistol 19.02 s >= 2 x counter blade 0.68 s
-- PASS war_machine front pistol 21.63 s >= 2 x counter blade 3.58 s
-- PASS war_machine front machine_pistol 15.48 s >= 2 x counter blade 3.58 s
+- PASS sentry_turret front pistol 28.82 s >= 2 x counter blade 1.18 s
+- PASS sentry_turret front machine_pistol 18.83 s >= 2 x counter blade 1.18 s
+- PASS shield_robot front pistol 30.00 s >= 2 x counter blade 0.68 s
+- PASS shield_robot front machine_pistol 24.45 s >= 2 x counter blade 0.68 s
+- PASS war_machine front pistol 30.00 s >= 2 x counter blade 3.58 s
+- PASS war_machine front machine_pistol 19.95 s >= 2 x counter blade 3.58 s
 
 ## appliance_warden
 
 | weapon | type | front | rear |
 |---|---|---:|---:|
 | pistol | pierce | 0.12 -> 0.12 | 0.12 -> 0.12 |
-| machine_pistol | pierce | 0.20 -> 0.20 | 0.20 -> 0.20 |
+| machine_pistol | pierce | 0.23 -> 0.23 | 0.23 -> 0.23 |
 | flamethrower | fire | 2.00 -> 2.00 | 2.00 -> 2.00 |
 | rocket_launcher | blast | 0.38 -> 0.38 | 0.38 -> 0.38 |
 | electro_gun | electric | 0.68 -> 0.68 | 0.68 -> 0.68 |
@@ -53,7 +53,7 @@ shortest reach, held trigger), `--damage-types` off -> on. `-` = timeout (30 s).
 | weapon | type | front | rear |
 |---|---|---:|---:|
 | pistol | pierce | 0.12 -> 0.12 | 0.12 -> 0.12 |
-| machine_pistol | pierce | 0.20 -> 0.20 | 0.20 -> 0.20 |
+| machine_pistol | pierce | 0.23 -> 0.23 | 0.23 -> 0.23 |
 | flamethrower | fire | 2.00 -> 2.00 | 2.00 -> 2.00 |
 | rocket_launcher | blast | 0.38 -> 0.38 | 0.38 -> 0.38 |
 | electro_gun | electric | 0.68 -> 0.68 | 0.68 -> 0.68 |
@@ -76,7 +76,7 @@ shortest reach, held trigger), `--damage-types` off -> on. `-` = timeout (30 s).
 | weapon | type | front | rear |
 |---|---|---:|---:|
 | pistol | pierce | 0.12 -> 0.12 | 0.12 -> 0.12 |
-| machine_pistol | pierce | 0.20 -> 0.20 | 0.20 -> 0.20 |
+| machine_pistol | pierce | 0.23 -> 0.23 | 0.23 -> 0.23 |
 | flamethrower | fire | 2.00 -> 2.00 | 2.00 -> 2.00 |
 | rocket_launcher | blast | 0.38 -> 0.38 | 0.38 -> 0.38 |
 | electro_gun | electric | 0.68 -> 0.68 | 0.68 -> 0.68 |
@@ -98,8 +98,8 @@ shortest reach, held trigger), `--damage-types` off -> on. `-` = timeout (30 s).
 
 | weapon | type | front | rear |
 |---|---|---:|---:|
-| pistol | pierce | 0.38 -> 0.38 | 0.12 -> 0.12 |
-| machine_pistol | pierce | 0.33 -> 0.33 | 0.20 -> 0.20 |
+| pistol | pierce | 0.53 -> 0.53 | 0.12 -> 0.12 |
+| machine_pistol | pierce | 0.43 -> 0.43 | 0.23 -> 0.23 |
 | flamethrower | fire | 3.28 -> 3.28 | 2.00 -> 2.00 |
 | rocket_launcher | blast | 0.38 -> 0.38 | 0.38 -> 0.38 |
 | electro_gun | electric | 1.68 -> 1.68 | 0.68 -> 0.68 |
@@ -122,7 +122,7 @@ shortest reach, held trigger), `--damage-types` off -> on. `-` = timeout (30 s).
 | weapon | type | front | rear |
 |---|---|---:|---:|
 | pistol | pierce | 0.12 -> 0.12 | 0.12 -> 0.12 |
-| machine_pistol | pierce | 0.20 -> 0.20 | 0.20 -> 0.20 |
+| machine_pistol | pierce | 0.23 -> 0.23 | 0.23 -> 0.23 |
 | flamethrower | fire | 2.00 -> 2.00 | 2.00 -> 2.00 |
 | rocket_launcher | blast | 0.38 -> 0.38 | 0.38 -> 0.38 |
 | electro_gun | electric | 0.68 -> 0.68 | 0.68 -> 0.68 |
@@ -145,7 +145,7 @@ shortest reach, held trigger), `--damage-types` off -> on. `-` = timeout (30 s).
 | weapon | type | front | rear |
 |---|---|---:|---:|
 | pistol | pierce | 0.12 -> 0.12 | 0.12 -> 0.12 |
-| machine_pistol | pierce | 0.20 -> 0.20 | 0.20 -> 0.20 |
+| machine_pistol | pierce | 0.23 -> 0.23 | 0.23 -> 0.23 |
 | flamethrower | fire | 2.00 -> 2.00 | 2.00 -> 2.00 |
 | rocket_launcher | blast | 0.38 -> 0.38 | 0.38 -> 0.38 |
 | electro_gun | electric | 0.68 -> 0.68 | 0.68 -> 0.68 |
@@ -168,7 +168,7 @@ shortest reach, held trigger), `--damage-types` off -> on. `-` = timeout (30 s).
 | weapon | type | front | rear |
 |---|---|---:|---:|
 | pistol | pierce | 0.12 -> 0.12 | 0.12 -> 0.12 |
-| machine_pistol | pierce | 0.20 -> 0.20 | 0.20 -> 0.20 |
+| machine_pistol | pierce | 0.23 -> 0.23 | 0.23 -> 0.23 |
 | flamethrower | fire | 2.00 -> 2.00 | 2.00 -> 2.00 |
 | rocket_launcher | blast | 0.38 -> 0.38 | 0.38 -> 0.38 |
 | electro_gun | electric | 0.68 -> 0.68 | 0.68 -> 0.68 |
@@ -190,8 +190,8 @@ shortest reach, held trigger), `--damage-types` off -> on. `-` = timeout (30 s).
 
 | weapon | type | front | rear |
 |---|---|---:|---:|
-| pistol | pierce | 0.88 -> 1.13 | 0.88 -> 1.13 |
-| machine_pistol | pierce | 0.60 -> 0.67 | 0.60 -> 0.67 |
+| pistol | pierce | 1.33 -> 1.73 | 1.33 -> 1.73 |
+| machine_pistol | pierce | 0.83 -> 0.93 | 0.83 -> 0.93 |
 | flamethrower | fire | 6.28 -> 9.75 | 6.28 -> 9.75 |
 | rocket_launcher | blast | 2.18 -> 0.38 | 2.18 -> 0.38 |
 | electro_gun | electric | 3.18 -> 3.18 | 3.18 -> 3.18 |
@@ -213,8 +213,8 @@ shortest reach, held trigger), `--damage-types` off -> on. `-` = timeout (30 s).
 
 | weapon | type | front | rear |
 |---|---|---:|---:|
-| pistol | pierce | 1.38 -> 1.88 | 1.38 -> 1.88 |
-| machine_pistol | pierce | 0.87 -> 1.07 | 0.87 -> 1.07 |
+| pistol | pierce | 2.13 -> 2.93 | 2.13 -> 2.93 |
+| machine_pistol | pierce | 1.23 -> 1.53 | 1.23 -> 1.53 |
 | flamethrower | fire | 10.13 -> 17.00 | 10.13 -> 17.00 |
 | rocket_launcher | blast | 2.18 -> 2.18 | 2.18 -> 2.18 |
 | electro_gun | electric | 5.77 -> 5.77 | 5.77 -> 5.77 |
@@ -236,8 +236,8 @@ shortest reach, held trigger), `--damage-types` off -> on. `-` = timeout (30 s).
 
 | weapon | type | front | rear |
 |---|---|---:|---:|
-| pistol | pierce | 9.57 -> 20.12 | 1.87 -> 4.72 |
-| machine_pistol | pierce | 7.40 -> 14.73 | 1.13 -> 3.73 |
+| pistol | pierce | 13.92 -> 28.82 | 2.92 -> 6.82 |
+| machine_pistol | pierce | 9.43 -> 18.83 | 1.63 -> 4.73 |
 | flamethrower | fire | - -> - | 12.80 -> 26.67 |
 | rocket_launcher | blast | 3.98 -> 2.18 | 3.98 -> 2.18 |
 | electro_gun | electric | - -> - | 7.27 -> 7.27 |
@@ -259,8 +259,8 @@ shortest reach, held trigger), `--damage-types` off -> on. `-` = timeout (30 s).
 
 | weapon | type | front | rear |
 |---|---|---:|---:|
-| pistol | pierce | 16.03 -> 26.00 | 2.38 -> 4.98 |
-| machine_pistol | pierce | 11.42 -> 19.02 | 1.40 -> 3.87 |
+| pistol | pierce | 22.93 -> - | 3.73 -> 7.23 |
+| machine_pistol | pierce | 14.65 -> 24.45 | 2.03 -> 4.93 |
 | flamethrower | fire | - -> - | 17.00 -> - |
 | rocket_launcher | blast | 5.78 -> 3.98 | 5.78 -> 3.98 |
 | electro_gun | electric | - -> - | 9.27 -> 9.27 |
@@ -282,8 +282,8 @@ shortest reach, held trigger), `--damage-types` off -> on. `-` = timeout (30 s).
 
 | weapon | type | front | rear |
 |---|---|---:|---:|
-| pistol | pierce | 16.28 -> 21.63 | 5.23 -> 6.73 |
-| machine_pistol | pierce | 11.60 -> 15.48 | 3.93 -> 4.73 |
+| pistol | pierce | 23.33 -> - | 7.63 -> 10.03 |
+| machine_pistol | pierce | 14.93 -> 19.95 | 5.03 -> 6.23 |
 | flamethrower | fire | - -> - | 28.58 -> - |
 | rocket_launcher | blast | 14.78 -> 7.58 | 14.78 -> 7.58 |
 | electro_gun | electric | - -> - | 16.93 -> 16.93 |

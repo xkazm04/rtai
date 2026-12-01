@@ -21,7 +21,7 @@
     {
       "face": "front",
       "kind": "appliance_warden",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -29,7 +29,7 @@
     {
       "face": "rear",
       "kind": "appliance_warden",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -309,7 +309,7 @@
     {
       "face": "front",
       "kind": "patrol_cop",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -317,7 +317,7 @@
     {
       "face": "rear",
       "kind": "patrol_cop",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -597,7 +597,7 @@
     {
       "face": "front",
       "kind": "contractor",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -605,7 +605,7 @@
     {
       "face": "rear",
       "kind": "contractor",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -869,7 +869,7 @@
     {
       "face": "front",
       "kind": "riot_cop",
-      "median_s": 0.383,
+      "median_s": 0.533,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -885,7 +885,7 @@
     {
       "face": "front",
       "kind": "riot_cop",
-      "median_s": 0.333,
+      "median_s": 0.433,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -893,7 +893,7 @@
     {
       "face": "rear",
       "kind": "riot_cop",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -1173,7 +1173,7 @@
     {
       "face": "front",
       "kind": "rocket_trooper",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -1181,7 +1181,7 @@
     {
       "face": "rear",
       "kind": "rocket_trooper",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -1461,7 +1461,7 @@
     {
       "face": "front",
       "kind": "sergeant_mulroney",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -1469,7 +1469,7 @@
     {
       "face": "rear",
       "kind": "sergeant_mulroney",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -1749,7 +1749,7 @@
     {
       "face": "front",
       "kind": "swat",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -1757,7 +1757,7 @@
     {
       "face": "rear",
       "kind": "swat",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -2021,7 +2021,7 @@
     {
       "face": "front",
       "kind": "robot_gunner",
-      "median_s": 1.133,
+      "median_s": 1.733,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -2029,7 +2029,7 @@
     {
       "face": "rear",
       "kind": "robot_gunner",
-      "median_s": 1.133,
+      "median_s": 1.733,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -2037,7 +2037,7 @@
     {
       "face": "front",
       "kind": "robot_gunner",
-      "median_s": 0.667,
+      "median_s": 0.933,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -2045,7 +2045,7 @@
     {
       "face": "rear",
       "kind": "robot_gunner",
-      "median_s": 0.667,
+      "median_s": 0.933,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -2309,7 +2309,7 @@
     {
       "face": "front",
       "kind": "robot_thug",
-      "median_s": 1.883,
+      "median_s": 2.933,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -2317,7 +2317,7 @@
     {
       "face": "rear",
       "kind": "robot_thug",
-      "median_s": 1.883,
+      "median_s": 2.933,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -2325,7 +2325,7 @@
     {
       "face": "front",
       "kind": "robot_thug",
-      "median_s": 1.067,
+      "median_s": 1.533,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -2333,7 +2333,7 @@
     {
       "face": "rear",
       "kind": "robot_thug",
-      "median_s": 1.067,
+      "median_s": 1.533,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -2597,7 +2597,7 @@
     {
       "face": "front",
       "kind": "sentry_turret",
-      "median_s": 20.117,
+      "median_s": 28.817,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -2605,7 +2605,7 @@
     {
       "face": "rear",
       "kind": "sentry_turret",
-      "median_s": 4.717,
+      "median_s": 6.817,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -2613,7 +2613,7 @@
     {
       "face": "front",
       "kind": "sentry_turret",
-      "median_s": 14.733,
+      "median_s": 18.833,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -2621,7 +2621,7 @@
     {
       "face": "rear",
       "kind": "sentry_turret",
-      "median_s": 3.733,
+      "median_s": 4.733,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -2885,7 +2885,7 @@
     {
       "face": "front",
       "kind": "shield_robot",
-      "median_s": 26.0,
+      "median_s": null,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -2893,7 +2893,7 @@
     {
       "face": "rear",
       "kind": "shield_robot",
-      "median_s": 4.983,
+      "median_s": 7.233,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -2901,7 +2901,7 @@
     {
       "face": "front",
       "kind": "shield_robot",
-      "median_s": 19.017,
+      "median_s": 24.45,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -2909,7 +2909,7 @@
     {
       "face": "rear",
       "kind": "shield_robot",
-      "median_s": 3.867,
+      "median_s": 4.933,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -3173,7 +3173,7 @@
     {
       "face": "front",
       "kind": "war_machine",
-      "median_s": 21.633,
+      "median_s": null,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -3181,7 +3181,7 @@
     {
       "face": "rear",
       "kind": "war_machine",
-      "median_s": 6.733,
+      "median_s": 10.033,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -3189,7 +3189,7 @@
     {
       "face": "front",
       "kind": "war_machine",
-      "median_s": 15.483,
+      "median_s": 19.95,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -3197,7 +3197,7 @@
     {
       "face": "rear",
       "kind": "war_machine",
-      "median_s": 4.733,
+      "median_s": 6.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -3479,7 +3479,7 @@
     {
       "face": "front",
       "kind": "appliance_warden",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -3487,7 +3487,7 @@
     {
       "face": "rear",
       "kind": "appliance_warden",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -3767,7 +3767,7 @@
     {
       "face": "front",
       "kind": "patrol_cop",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -3775,7 +3775,7 @@
     {
       "face": "rear",
       "kind": "patrol_cop",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -4055,7 +4055,7 @@
     {
       "face": "front",
       "kind": "contractor",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -4063,7 +4063,7 @@
     {
       "face": "rear",
       "kind": "contractor",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -4327,7 +4327,7 @@
     {
       "face": "front",
       "kind": "riot_cop",
-      "median_s": 0.383,
+      "median_s": 0.533,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -4343,7 +4343,7 @@
     {
       "face": "front",
       "kind": "riot_cop",
-      "median_s": 0.333,
+      "median_s": 0.433,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -4351,7 +4351,7 @@
     {
       "face": "rear",
       "kind": "riot_cop",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -4631,7 +4631,7 @@
     {
       "face": "front",
       "kind": "rocket_trooper",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -4639,7 +4639,7 @@
     {
       "face": "rear",
       "kind": "rocket_trooper",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -4919,7 +4919,7 @@
     {
       "face": "front",
       "kind": "sergeant_mulroney",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -4927,7 +4927,7 @@
     {
       "face": "rear",
       "kind": "sergeant_mulroney",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -5207,7 +5207,7 @@
     {
       "face": "front",
       "kind": "swat",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -5215,7 +5215,7 @@
     {
       "face": "rear",
       "kind": "swat",
-      "median_s": 0.2,
+      "median_s": 0.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -5479,7 +5479,7 @@
     {
       "face": "front",
       "kind": "robot_gunner",
-      "median_s": 0.883,
+      "median_s": 1.333,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -5487,7 +5487,7 @@
     {
       "face": "rear",
       "kind": "robot_gunner",
-      "median_s": 0.883,
+      "median_s": 1.333,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -5495,7 +5495,7 @@
     {
       "face": "front",
       "kind": "robot_gunner",
-      "median_s": 0.6,
+      "median_s": 0.833,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -5503,7 +5503,7 @@
     {
       "face": "rear",
       "kind": "robot_gunner",
-      "median_s": 0.6,
+      "median_s": 0.833,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -5767,7 +5767,7 @@
     {
       "face": "front",
       "kind": "robot_thug",
-      "median_s": 1.383,
+      "median_s": 2.133,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -5775,7 +5775,7 @@
     {
       "face": "rear",
       "kind": "robot_thug",
-      "median_s": 1.383,
+      "median_s": 2.133,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -5783,7 +5783,7 @@
     {
       "face": "front",
       "kind": "robot_thug",
-      "median_s": 0.867,
+      "median_s": 1.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -5791,7 +5791,7 @@
     {
       "face": "rear",
       "kind": "robot_thug",
-      "median_s": 0.867,
+      "median_s": 1.233,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -6055,7 +6055,7 @@
     {
       "face": "front",
       "kind": "sentry_turret",
-      "median_s": 9.567,
+      "median_s": 13.917,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -6063,7 +6063,7 @@
     {
       "face": "rear",
       "kind": "sentry_turret",
-      "median_s": 1.867,
+      "median_s": 2.917,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -6071,7 +6071,7 @@
     {
       "face": "front",
       "kind": "sentry_turret",
-      "median_s": 7.4,
+      "median_s": 9.433,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -6079,7 +6079,7 @@
     {
       "face": "rear",
       "kind": "sentry_turret",
-      "median_s": 1.133,
+      "median_s": 1.633,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -6343,7 +6343,7 @@
     {
       "face": "front",
       "kind": "shield_robot",
-      "median_s": 16.033,
+      "median_s": 22.933,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -6351,7 +6351,7 @@
     {
       "face": "rear",
       "kind": "shield_robot",
-      "median_s": 2.383,
+      "median_s": 3.733,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -6359,7 +6359,7 @@
     {
       "face": "front",
       "kind": "shield_robot",
-      "median_s": 11.417,
+      "median_s": 14.65,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -6367,7 +6367,7 @@
     {
       "face": "rear",
       "kind": "shield_robot",
-      "median_s": 1.4,
+      "median_s": 2.033,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -6631,7 +6631,7 @@
     {
       "face": "front",
       "kind": "war_machine",
-      "median_s": 16.283,
+      "median_s": 23.333,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -6639,7 +6639,7 @@
     {
       "face": "rear",
       "kind": "war_machine",
-      "median_s": 5.233,
+      "median_s": 7.633,
       "n": 5,
       "type": "pierce",
       "weapon": "pistol"
@@ -6647,7 +6647,7 @@
     {
       "face": "front",
       "kind": "war_machine",
-      "median_s": 11.6,
+      "median_s": 14.933,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
@@ -6655,7 +6655,7 @@
     {
       "face": "rear",
       "kind": "war_machine",
-      "median_s": 3.933,
+      "median_s": 5.033,
       "n": 5,
       "type": "pierce",
       "weapon": "machine_pistol"
