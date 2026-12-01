@@ -54,6 +54,20 @@ static func gun_down(arena: CombatArena, h: Fighter) -> bool:
 	return squad.gaits.uses(e) and e.gait.mode == FoeGait.Mode.TRAVEL
 
 
+## Only a moving squad member in TRAVEL draws a low-carry run. Read simulation velocity so
+## a second render of the same tick retains the sheet. Shoves and firing sidesteps are other poses.
+static func run_velocity(h: Fighter, arena: CombatArena, sheets: CastCards.Sheets) -> Vector2:
+	if sheets.run.is_empty() or not gun_down(arena, h):
+		return Vector2.ZERO
+	var mind: SquadMind = arena.squad_ai.minds[h.id]
+	var velocity: Vector2 = mind.agent.vel
+	return (
+		velocity
+		if velocity.length() * SimConst.PX_PER_M > StreetWalkerCards.MOVING
+		else Vector2.ZERO
+	)
+
+
 ## Walking to cover, a flank spot, a shield shoulder or along a route (not strafing or holding).
 static func moving(mind: SquadMind) -> bool:
 	if mind.strafing:

@@ -18,8 +18,10 @@ static func anchored(path: String) -> bool:
 			CastSwatAnchors.RUN_EIGHT,
 			CastLancerAnchors.EIGHT,
 			CastGunnerAnchors.EIGHT,
+			CastGunnerAnchors.RUN_EIGHT,
 			CastThugAnchors.EIGHT,
 			CastContractorAnchors.EIGHT,
+			CastContractorAnchors.RUN_EIGHT,
 			CastDoorAnchors.SHEET,
 		]
 	)
@@ -50,11 +52,11 @@ static func four_of(file: String) -> String:
 			return CastSwatAnchors.FOUR
 		CastLancerAnchors.EIGHT:
 			return CastLancerAnchors.FOUR
-		CastGunnerAnchors.EIGHT:
+		CastGunnerAnchors.EIGHT, CastGunnerAnchors.RUN_EIGHT:
 			return CastGunnerAnchors.FOUR
 		CastThugAnchors.EIGHT:
 			return CastThugAnchors.FOUR
-		CastContractorAnchors.EIGHT:
+		CastContractorAnchors.EIGHT, CastContractorAnchors.RUN_EIGHT:
 			return CastContractorAnchors.FOUR
 	return ""
 
@@ -72,10 +74,14 @@ static func foe_marks(file: String, low: bool) -> Array[Vector4]:
 			return CastLancerAnchors.WALK55 if low else CastLancerAnchors.WALK70
 		CastGunnerAnchors.EIGHT:
 			return CastGunnerAnchors.WALK55 if low else CastGunnerAnchors.WALK70
+		CastGunnerAnchors.RUN_EIGHT:
+			return CastGunnerAnchors.RUN55 if low else CastGunnerAnchors.RUN70
 		CastThugAnchors.EIGHT:
 			return CastThugAnchors.WALK55 if low else CastThugAnchors.WALK70
 		CastContractorAnchors.EIGHT:
 			return CastContractorAnchors.WALK55 if low else CastContractorAnchors.WALK70
+		CastContractorAnchors.RUN_EIGHT:
+			return CastContractorAnchors.RUN55 if low else CastContractorAnchors.RUN70
 		CastDoorAnchors.SHEET:
 			return CastDoorAnchors.WALK55 if low else CastDoorAnchors.WALK70
 	return []
@@ -94,10 +100,14 @@ static func foe_step(file: String) -> float:
 			return CastLancerAnchors.WALK_STEP_M
 		CastGunnerAnchors.EIGHT:
 			return CastGunnerAnchors.WALK_STEP_M
+		CastGunnerAnchors.RUN_EIGHT:
+			return CastGunnerAnchors.RUN_STEP_M
 		CastThugAnchors.EIGHT:
 			return CastThugAnchors.WALK_STEP_M
 		CastContractorAnchors.EIGHT:
 			return CastContractorAnchors.WALK_STEP_M
+		CastContractorAnchors.RUN_EIGHT:
+			return CastContractorAnchors.RUN_STEP_M
 		CastDoorAnchors.SHEET:
 			return CastDoorAnchors.WALK_STEP_M
 	return 0.0
@@ -137,4 +147,12 @@ static func eight_for(file: String, speed_mps: float) -> String:
 
 
 static func running(file: String, patrol_run: String) -> bool:
-	return file in [patrol_run, CastSwatAnchors.RUN_EIGHT]
+	return (
+		file
+		in [
+			patrol_run,
+			CastSwatAnchors.RUN_EIGHT,
+			CastGunnerAnchors.RUN_EIGHT,
+			CastContractorAnchors.RUN_EIGHT
+		]
+	)

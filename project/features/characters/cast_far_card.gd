@@ -42,7 +42,7 @@ static func tint_of(on: bool) -> Material:
 
 
 func draw_pose(pose: CastCardPose, h: Fighter, moving: bool, tick: int) -> void:
-	var path: String = pose.sheets.walk
+	var path: String = pose.locomotion()
 	var row: int = StreetWalkerCards.stride_frame(pose.walked / StreetQuestCards.STRIDE_M, moving)
 	var angle: float = h.facing.angle()
 	var since_hit: float = (tick - h.hurt_tick) * SimClock.TICK_DT
@@ -72,6 +72,8 @@ func draw_pose(pose: CastCardPose, h: Fighter, moving: bool, tick: int) -> void:
 	flip_h = face.y == 1
 	if path.get_file() == StreetMulroneyHit.HIT and h.alive():
 		StreetMulroneyHit.anchor(self)
+	if moving and _contact != null:
+		pose.prime_run(_contact, path)
 	_place(h.pos * SimConst.PX_PER_M, face, moving)
 	_jolt_age = _watch_blow(h, tick) if jolt else -1
 	_jolt_blow = blow

@@ -330,7 +330,7 @@
         "project/dev/bench": 2269,
         "project/dev/bosses": 55,
         "project/dev/bots": 694,
-        "project/dev/cast": 4241,
+        "project/dev/cast": 4240,
         "project/dev/controls": 978,
         "project/dev/enemy_ai": 2285,
         "project/dev/fight_n33": 2694,
@@ -376,7 +376,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 52762
+      "total": 52761
     },
     "direct_cmdline_reads": {
       "accepted": [
@@ -751,7 +751,7 @@
         "project/boot/collect_call/view/stage_view.gd": 219,
         "project/boot/launch_args.gd": 253,
         "project/boot/prologue/prologue_command_view.gd": 255,
-        "project/boot/prologue/prologue_game.gd": 203,
+        "project/boot/prologue/prologue_game.gd": 202,
         "project/boot/quest1_game.gd": 273,
         "project/core/replay/replay_log.gd": 204,
         "project/dev/arena/arena_game.gd": 299,

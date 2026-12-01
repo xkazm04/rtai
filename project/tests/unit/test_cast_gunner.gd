@@ -59,3 +59,31 @@ func test_gunner_card_draws_walk_hit_fall_and_leaves_other_robots_alone() -> voi
 func test_gunner_row_is_on_after_the_n28_audit() -> void:
 	CastCards._library = null
 	assert_not_null(CastCards.shipped().lookup(FoeGunnerCardView.ID, "p70"))
+
+
+func test_run_plants_the_first_two_contacts_from_touchdown() -> void:
+	var pose: CastCardPose = CastCardPose.new()
+	pose.sheets = CastCards.shipped().lookup(&"robot_gunner", "p70")
+	pose.run_velocity = Vector2.RIGHT * 2.2
+	var card: CastFarCard = add_child_autofree(CastFarCard.new())
+	var h: Fighter = Fighter.new()
+	h.hp = 10
+	h.facing = Vector2.RIGHT
+	var planted: Dictionary[int, Vector2] = {}
+	for tick: int in 65:
+		h.pos += pose.run_velocity * SimClock.TICK_DT
+		card.draw_pose(pose, h, true, tick)
+		assert_eq(card.texture.resource_path, pose.sheets.run)
+		var row: int = card.frame_coords.y
+		if row % 4 == 3:
+			continue
+		var mark: Vector4 = CastGunnerAnchors.RUN70[card.frame_coords.x * 8 + row]
+		var at: Vector2 = card.transform * Vector2(mark.x, mark.y)
+		var support: int = row >> 2
+		if not planted.has(support):
+			planted[support] = at
+		assert_lt(at.distance_to(planted[support]), 0.02, "boot %d at tick %d" % [support, tick])
+	assert_eq(planted.size(), 2)
+	pose.run_velocity = Vector2.ZERO
+	card.draw_pose(pose, h, false, 65)
+	assert_eq(card.texture.resource_path, pose.sheets.walk)

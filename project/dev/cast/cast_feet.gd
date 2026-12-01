@@ -13,11 +13,12 @@ func _ready() -> void:
 	_pitch = OS.get_environment("GTAI_CAST_PITCH").to_int()
 	_selection = OS.get_environment("GTAI_CAST_SUBJECT").split(",", false)
 	if OS.get_environment("GTAI_CAST_FORCE") == "contractor":
-		var forced: DataTable = DataTable.open(CastCards.TABLE, CastCards.SCHEMA)
-		forced.raw["archetypes"]["contractor"]["enabled"] = true
-		CastCards._library = CastCards.from_table(forced)
+		CastMulroneyPreview.enable(&"contractor")
 	var preview: StringName = StringName(OS.get_environment("GTAI_CAST_PREVIEW"))
-	if preview in _previews():
+	if (
+		preview
+		in [CastMulroneyPreview.ID, FoeWardenCardView.ID, FoeGunnerCardView.ID, FoeThugCardView.ID]
+	):
 		CastMulroneyPreview.enable(preview)
 	if not _out.is_absolute_path() or _ppm not in [32, 64] or _pitch not in [55, 70]:
 		_fail("set GTAI_CAST_OUT, GTAI_CAST_PPM and GTAI_CAST_PITCH")
@@ -38,20 +39,12 @@ func _ready() -> void:
 	_game.free()
 	var path: String = _out.path_join("tracks_%d_%d.json" % [_pitch, _ppm])
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
-	if file == null:
-		_fail("cannot write %s" % path)
-		return
-	if not file.store_string(JSON.stringify(_takes, "", false, true)):
+	if file == null or not file.store_string(JSON.stringify(_takes, "", false, true)):
 		_fail("cannot save feet take")
 		return
 	file.close()
 	Log.info("cast", "saved %s" % path)
 	get_tree().quit()
-
-
-## The card foes a dev process may force on (their shipping rows stay gated by the audit).
-func _previews() -> Array[StringName]:
-	return [CastMulroneyPreview.ID, FoeWardenCardView.ID, FoeGunnerCardView.ID, FoeThugCardView.ID]
 
 
 func _far_patrol(_foe: Fighter) -> void:
@@ -87,6 +80,7 @@ func _portrait(subject: Fighter, id: String) -> bool:
 			_prepare(host, take)
 			if not await _track(subject, host, take):
 				return false
+			_record_step(take)
 			_takes.append(take)
 			if _probe != null:
 				_takes.append_array(_probe.takes)
@@ -104,19 +98,6 @@ func _prepare(host: ArenaRigs, take: Dictionary) -> void:
 		var speed: float = take.speed_mps
 		var fast: bool = StreetCopWalk.strip_for(speed) == StreetCopWalk.RUN
 		take.step_m = StreetPatrolAnchors.RUN_M if fast else StreetCopWalk.STEP_M
-	var steps: Dictionary[String, float] = {
-		"riot_cop": CastRiotAnchors.WALK_STEP_M,
-		"rocket_trooper": CastLancerAnchors.WALK_STEP_M,
-		"robot_gunner": CastGunnerAnchors.WALK_STEP_M,
-		"robot_thug": CastThugAnchors.WALK_STEP_M,
-		"contractor": CastContractorAnchors.WALK_STEP_M,
-		"shield_robot": CastDoorAnchors.WALK_STEP_M,
-		"war_machine": CastWarAnchors.WALK_STEP_M,
-		"swat": CastSwatAnchors.WALK_STEP_M
-	}
-	if steps.has(take.archetype):
-		var fast: bool = take.speed_mps > CastCardKinds.RUN_MPS and take.archetype == "swat"
-		take.step_m = CastSwatAnchors.RUN_STEP_M if fast else steps[take.archetype]
 	if take.archetype == "patrol_cop" and LaunchArgs.has("--cast-patrol-feet"):
 		_probe = CastPatrolTake.new()
 		host.rigs.get_parent().add_child(_probe)
@@ -131,6 +112,10 @@ func _speeds(h: Fighter) -> Dictionary[String, float]:
 		speeds["sweep"] = 0.0
 		return speeds
 	speeds["walk"] = speed
+	var sheets: CastCards.Sheets = CastCards.current(h.archetype)
+	if sheets != null and not sheets.run.is_empty():
+		speeds["walk"] = speed * roster.archetype(h.archetype).fight_speed_k
+		speeds["run"] = speed
 	var data: DataTable = DataTable.open(PrologueGame.TABLE, PrologueGame.SCHEMA)
 	var arrival: Dictionary = data.object(data.raw, "arrival")
 	if h.archetype in [&"patrol_cop", &"appliance_warden"]:
@@ -157,6 +142,10 @@ func _track(h: Fighter, host: ArenaRigs, take: Dictionary) -> bool:
 	var mark: Vector2 = camera * (MARK * SimConst.PX_PER_M)
 	take.ground_mark = [mark.x, mark.y]
 	var speed: float = take.speed_mps
+	var mind: SquadMind = _arena.squad_ai.minds.get(h.id)
+	if mind != null and h.archetype in [&"contractor", &"robot_gunner"]:
+		mind.agent.gait.mode = FoeGait.Mode.TRAVEL if take.gait == "run" else FoeGait.Mode.FIGHT
+		mind.agent.vel = dir * speed
 	var ticks: int = 64 if speed == 0 else ceili(6.0 / (speed * SimClock.TICK_DT))
 	for tick: int in ticks:
 		if speed > 0:
@@ -170,9 +159,8 @@ func _track(h: Fighter, host: ArenaRigs, take: Dictionary) -> bool:
 			_probe.collect(host)
 		if not get_viewport().get_canvas_transform().is_equal_approx(camera):
 			return false
-		var frame: Dictionary = CastFeetFrame.sample(host, h)
 		var frames: Array = take.frames
-		frames.append(frame)
+		frames.append(CastFeetFrame.sample(host, h))
 		if _ppm == 64 and tick == 38 and take.facing == "right" and take.gait == "walk":
 			var path: String = _out.path_join("%s_%d_t38.png" % [h.archetype, _pitch])
 			if get_viewport().get_texture().get_image().save_png(path) != OK:
@@ -180,6 +168,17 @@ func _track(h: Fighter, host: ArenaRigs, take: Dictionary) -> bool:
 			if not await CastFeetEdge.shoot(self, _scene, host, h, _out):
 				return false
 	return true
+
+
+func _record_step(take: Dictionary) -> void:
+	var last: Dictionary = take.frames[-1]
+	if last.has("card"):
+		var file: String = str(last.card.path).get_file()
+		var step_m: float = CastCardKinds.foe_step(file)
+		if take.archetype == "war_machine":
+			step_m = FoeWarCardView.walk_step_m(file)
+		if step_m > 0.0:
+			take.step_m = step_m
 
 
 func _advance() -> void:

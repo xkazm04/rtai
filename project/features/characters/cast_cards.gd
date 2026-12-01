@@ -15,6 +15,7 @@ class Sheets:
 	## The +- share of the per-actor build variety (table `build_jitter`; absent = the crowd's).
 	var build_jitter: float = StreetCrowdCards.SCALE_VAR
 	var walk: String
+	var run: String
 	var attack: String
 	var stomp: String
 	var hit: String
@@ -78,10 +79,12 @@ static func _sheets(table: DataTable, row: Dictionary, pitch: String) -> Sheets:
 		walk = CastLancerAnchors.WALK
 	if walk == CastGunnerAnchors.FOUR:
 		walk = CastGunnerAnchors.WALK
+		out.run = dir + CastGunnerAnchors.RUN_EIGHT
 	if walk in [CastThugAnchors.FOUR, CastThugAnchors.EIGHT]:
 		walk = CastThugAnchors.WALK
 	if walk == CastContractorAnchors.FOUR:
 		walk = CastContractorAnchors.WALK
+		out.run = dir + CastContractorAnchors.RUN_EIGHT
 	out.walk = dir + (StreetMulroneyAnchors.WALK if walk == StreetMulroneyAnchors.FOUR else walk)
 	out.attack = dir + table.text(row, "attack")
 	out.stomp = dir + table.text(row, "stomp") if row.has("stomp") else ""
