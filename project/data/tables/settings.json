@@ -279,7 +279,7 @@
       "type": "bool"
     },
     {
-      "default": false,
+      "default": true,
       "id": "ux_results",
       "scope": "device",
       "type": "bool"
