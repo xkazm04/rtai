@@ -378,7 +378,8 @@
         "2026-12-01: --hud-fx for n36 hudfx (settings rows, damaged signal, hurt kick, overlay mounts) (dev_loc 53613 -> 53623)",
         "2026-12-01: n36 merge: hudfx (dev_loc 55064 -> 55069)",
         "2026-12-01: n36 merge: pieces (dev_loc 55069 -> 55073)",
-        "2026-12-01: n36 director: range mounts CombatOverlays; gauntlet and survival re-apply saved settings (dev_loc 55073 -> 55077)"
+        "2026-12-01: n36 director: range mounts CombatOverlays; gauntlet and survival re-apply saved settings (dev_loc 55073 -> 55077)",
+        "2026-12-01: wk03 CB-01: the n36 S2 bars, checks and niche table move from evidence/n36/soften/bars.mjs into dev/enemy_ai (type_ttk_s2, type_ttk_niche, type_ttk_print) (dev_loc 55077 -> 55396)"
       ],
       "files": {
         "project/dev/arena": 791,
@@ -391,7 +392,7 @@
         "project/dev/cast": 4385,
         "project/dev/controls": 978,
         "project/dev/deaths_n35": 170,
-        "project/dev/enemy_ai": 2568,
+        "project/dev/enemy_ai": 2887,
         "project/dev/fight_n33": 2744,
         "project/dev/foes_n31": 1280,
         "project/dev/foes_n32": 217,
@@ -438,7 +439,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 55077
+      "total": 55396
     },
     "direct_cmdline_reads": {
       "accepted": [
