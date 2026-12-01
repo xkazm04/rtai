@@ -11,8 +11,8 @@ How a row is measured (the drawn gun of one facing keeps its shape over the cycl
 - SEED: frame 0's tip. Either pinned by eye (SEEDS, read on a x4 zoom) or the opaque px farthest
   along the row's drawn barrel direction (DIRS) inside the arm band (BAND of the figure height),
   on that direction's half of the figure (the claw and the legs stay on the other side or below).
-- TRACK: every other frame of the row takes the seed's patch (PATCH px each way, RGBA) to its best
-  match within SEARCH px (sum of squared differences), so the tip rides the bob and the arm swing.
+- TRACK: other frames match the seed's RGBA patch within SEARCH px (sum of squared differences).
+  EDGE_ROWS instead measure each exposed barrel edge directly when the bob exceeds that window.
 A row with no entry in DIRS or SEEDS ("-": the drawn back hides the gun) gets no points: a shot in
 that facing keeps the run and its round leaves the caller's fallback spot. Bare movement sheets
 use the separate held sprite's muzzle. --check exits 1 when the table on disk

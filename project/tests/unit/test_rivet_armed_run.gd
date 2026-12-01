@@ -113,6 +113,13 @@ func test_the_measured_muzzle_of_a_run_frame() -> void:
 	assert_eq(RivetArmedRun.point(gatling, 32), RivetArmedRun.NONE, "away: the back hides it")
 
 
+func test_consecutive_drawn_frames_reuse_the_loaded_muzzle_map() -> void:
+	RivetArmedRun.enabled = true
+	var frames: Dictionary = RivetArmedRun._table()[PISTOL_RUN]
+	assert_eq(RivetArmedRun.point(PISTOL_RUN, 16), Vector2(150, 129))
+	assert_true(is_same(frames, RivetArmedRun._table()[PISTOL_RUN]), "reuse the parsed frame map")
+
+
 func test_every_point_lies_on_its_side_of_the_figure_inside_its_cell() -> void:
 	RivetArmedRun.enabled = true
 	var left: PackedInt32Array = [5, 6, 7]  # rows facing left: the muzzle left of the centre
