@@ -11,7 +11,7 @@ const HIT_TICKS: int = 12
 var _pose: CastCardPose = CastCardPose.new()
 var _vent: Sprite2D
 var _shadow: Node2D = Node2D.new()
-var _step: int = -1
+var _contact: WarWalkContact = WarWalkContact.new()
 var _k: float = 1.0
 
 
@@ -45,14 +45,14 @@ func sync_tint(on: bool) -> void:
 
 
 func sample(h: Fighter, arena: CombatArena, sheets: CastCards.Sheets) -> void:
-	var moving: bool = _pose.previous.is_finite() and h.pos != _pose.previous
+	var motion: Vector2 = h.pos - _pose.previous if _pose.previous.is_finite() else Vector2.ZERO
 	_pose.travel(h.pos)
 	var walk: String = walk_sheet(sheets.walk)
 	var path: String = walk
 	_k = sheets.body_scale
 	var rows: int = walk_rows(walk)
 	var cycle_m: float = walk_step_m(walk) * rows
-	var row: int = _walk_row(rows, cycle_m, moving)
+	var row: int = _walk_row(rows, cycle_m, motion != Vector2.ZERO)
 	var since: int = arena.tick - h.hurt_tick
 	var heat: float = 0.0
 	var mind: SquadMind = arena.squad_ai.minds.get(h.id) if arena.squad_ai != null else null
@@ -75,12 +75,9 @@ func sample(h: Fighter, arena: CombatArena, sheets: CastCards.Sheets) -> void:
 			if e.state == EnemyAgent.State.RECOVER:
 				heat = float(h.cooldown) / mind.walker.attack.cooldown_ticks
 	var stride: int = floori(_pose.walked * rows / cycle_m)
-	var hold_foot: bool = moving and path == walk and stride == _step
-	var last_ground: Vector2 = position
+	var previous: Vector2 = position
 	_cell(path, rows, row, h)
-	if hold_foot:
-		position = last_ground
-	_step = stride if path == walk else -1
+	_contact.place(self, stride if path == walk else -1, motion, previous)
 	_shadow.visible = ViewMode.shared().cast_k > 0.0
 	_louvres(heat, path == sheets.stomp)
 
