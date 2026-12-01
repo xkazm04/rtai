@@ -4,6 +4,7 @@ extends Node
 const KNOWN_FLAGS: PackedStringArray = [
 	"--seed",
 	"--bot",
+	"--cop-step",
 	"--pick",
 	"--waves",
 	"--result",
@@ -225,7 +226,7 @@ static func invalid_flag(args: ArenaArgs, known: PackedStringArray) -> String:
 				valid = s in ["random", "greedy"]
 			"--controls":
 				valid = s in ["legacy", "wheel"]
-			"--edge-marks", "--breather", "--riot-tell", "--robot-wrecks":
+			"--cop-step", "--edge-marks", "--breather", "--riot-tell", "--robot-wrecks":
 				valid = s in ["off", "on"]
 			"--yard-floor":
 				valid = s in ["dock", "yard"]

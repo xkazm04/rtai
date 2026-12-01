@@ -12,6 +12,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
+from cast_step_soles import sole as step_sole
 from cast_soles import ROOT, VIEW, band, body_point, bounds
 
 # name: (class, file, strip, fill70, fill55, rows of overrides, has run)
@@ -66,6 +67,8 @@ def lead_window(mask):
 
 
 def sole(mask, name, pitch, col, row):
+    if name in ('riot', 'swat') and col in (1, 3):
+        return step_sole(mask, name, pitch, col, row)
     limits = window(name, pitch, col, row)
     if name != 'riot' and limits == FULL and col in (1, 2, 3):
         limits = lead_window(mask)

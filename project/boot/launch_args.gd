@@ -149,6 +149,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--prologue-stills",
 	"--clip",
 	"--yard-dressing",
+	"--cop-step",
 	"--cast-patrol-feet",
 	"--cast-mulroney-trace",
 	"--cast-warden-trace",

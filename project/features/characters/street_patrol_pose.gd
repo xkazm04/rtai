@@ -1,7 +1,6 @@
 class_name StreetPatrolPose
 extends RefCounted
-## Sole and upper-body points in the cut PNG. A held drawing rolls slightly over its
-## planted boot between pose centres. The airborne run passes translate as a whole.
+## Roll a held drawing about the painted sole. Airborne run passes translate as a whole.
 const MAX_LEAN: float = 0.22
 const MAX_STRETCH: float = 0.12
 ## Centre the planted half-stride on the contact disc and ease in after a turn.
@@ -13,12 +12,9 @@ const TOE_OFF_PX: float = 13.0
 const SIDE_COLUMN: int = 2
 const GLIDE_NO_STEP: bool = true
 const GLIDE_SHARE: float = 1.0
-## Redrawn p70 columns register their contact sole on the stance point.
 const STEP_COLUMNS: Array[int] = [0, 1, 3, 4]
 const STEP_SHARE: float = 0.25
 
-## On the sergeant sheet the drawn touchdown is near the pelvis. Centre the ground
-## contact on the stance interval so his moving hip shadow crosses the planted boot.
 var centre_stance: bool
 var previous_body: Vector2
 var stance_shift: Vector2
@@ -35,6 +31,8 @@ var texel: Vector2
 var stride: Vector2
 var glide_no_step: bool = GLIDE_NO_STEP
 var glide_share: float = GLIDE_SHARE
+var reverse_contact: bool
+var plant_diagonals: bool
 var stepped: bool
 var actor_position: Vector2
 
@@ -43,12 +41,15 @@ func configure(path: String, drawings: int, running: bool) -> float:
 	count = drawings
 	half = drawings >> 1
 	stepped = false
+	plant_diagonals = (
+		path.get_file() in [StreetCopWalk.EIGHT, CastRiotAnchors.EIGHT, CastSwatAnchors.EIGHT]
+		and LaunchArgs.value("--cop-step") != "off"
+	)
 	flight = running
 	var low: bool = path.get_base_dir().get_file() == "p55"
-	var foe: Array[Vector4] = CastCardKinds.foe_marks(path.get_file(), low)
-	if not foe.is_empty():
+	marks = CastCardKinds.foe_marks(path.get_file(), low)
+	if not marks.is_empty():
 		centre_stance = CastCardKinds.CENTRE_STANCE
-		marks = foe
 		return CastCardKinds.foe_step(path.get_file())
 	if path.get_file() == CastWardenAnchors.EIGHT:
 		centre_stance = true
@@ -69,14 +70,11 @@ func configure(path: String, drawings: int, running: bool) -> float:
 func touchdown(travel: Vector2, distance: float) -> void:
 	new_stance = true
 	stance_shift = Vector2.ZERO
-	if LAND_MID_STANCE:
-		landing = travel * distance * 0.5
-		return
-	if not centre_stance:
+	if not LAND_MID_STANCE and not centre_stance:
 		return
 	landing = travel * distance * 0.5
-	# The upper edge of the flattened hip shadow is closer than its lateral edge.
-	landing.y = maxf(landing.y, -distance * 0.25)
+	if not LAND_MID_STANCE:
+		landing.y = maxf(landing.y, -distance * 0.25)
 
 
 func pose(
@@ -114,22 +112,26 @@ func _knot(phase: int) -> Vector2:
 func _ground(phase: int) -> Vector2:
 	var start: int = row - posmod(row, half)
 	var draw: int = posmod(start + phase, count)
-	var first: Vector4 = marks[face * count + draw - posmod(draw, half)]
+	var base: int = face * count + draw - posmod(draw, half)
+	var first: Vector4 = marks[base]
+	var last: Vector4 = marks[base + half - 1]
 	var ink: Vector4 = marks[face * count + draw]
 	var contact: float = 0.0 if steps(face) else foot_y(first.y)
 	var delta: Vector2 = Vector2(first.x - ink.x + ink.z, contact - foot_y(ink.y) + ink.w)
-	if steps(face) and glides(face) and face in [1, 3]:
-		var last: Vector4 = marks[face * count + draw - posmod(draw, half) + half - 1]
+	if plants(face):
+		# Centre each shoe on its own mid-stance mark beside the hips.
+		var mid: Vector2 = CopDiagonalStep.centre(marks, base, half)
+		delta = mid + Vector2(ink.z - ink.x, ink.w - ink.y)
+	elif steps(face) and glides(face) and face in [1, 3]:
 		delta.x -= first.x
 		delta.y -= (first.y + last.y) * 0.5 * share(face)
-	if centre_stance:
+	if centre_stance and not plants(face):
 		var left: Vector4 = marks[face * count]
 		var right: Vector4 = marks[face * count + half]
 		delta -= Vector2(left.x + right.x, foot_y(left.y) + foot_y(right.y)) * 0.5
 	return stride * floorf(float(phase) / half) + delta * texel
 
 
-## The sole height a mark registers at (HOLD_TOE_OFF, GLIDE_NO_STEP).
 func foot_y(sole_y: float) -> float:
 	if glides(face):
 		return sole_y * (1.0 - share(face))
@@ -137,44 +139,44 @@ func foot_y(sole_y: float) -> float:
 	return 0.0 if side and sole_y < -TOE_OFF_PX else sole_y
 
 
-## Where the stance stands (and its stride): a gliding column on the sim point, less the eased
-## landing settle adds back; any other on the locked stance origin.
 func stand_at(origin: Vector2, at: Vector2, step: Vector2, column: int) -> Vector2:
 	actor_position = at
-	if not glides(column):
-		stride = step * half
-		return origin
-	stride = step * half * (1.0 - share(column))
-	return origin.lerp(at - eased_landing, share(column))
+	var blend: float = share(column) if glides(column) else 0.0
+	stride = step * half * (1.0 - blend)
+	return origin.lerp(at - eased_landing, blend)
 
 
-## A walk drawn in this column glides with the sim point instead of locking its boot.
 func glides(column: int) -> bool:
-	return glide_no_step and not flight and column != SIDE_COLUMN
+	return glide_no_step and not flight and column != SIDE_COLUMN and not plants(column)
 
 
-## How far this column's glide follows the sim point (GLIDE_SHARE, STEP_SHARE).
 func share(column: int) -> float:
+	if plants(column):
+		return 0.0
 	return STEP_SHARE if steps(column) and glides(column) else glide_share
 
 
-## A walk column drawn with a planted forward step (STEP_COLUMNS, the p70 patrol walk only).
+## Only the redrawn diagonal walk cells hold the same boot for the entire half-stride.
+func plants(column: int) -> bool:
+	return plant_diagonals and not flight and column in [1, 3]
+
+
+## The earlier p70 patrol drawing also registers its front and back contacts.
 func steps(column: int) -> bool:
-	return stepped and not flight and column in STEP_COLUMNS
+	return plants(column) or (stepped and not flight and column in STEP_COLUMNS)
 
 
-## A strafe can hand over between opposing drawn leads while the aim stays fixed.
-## Roll about this drawing's planted boot as the torso catches up. Both the new
-## foothold and the destination torso remain registered to the actor on every stance.
+## Ease the upper body over a held boot, including when a strafe changes the drawn lead.
 func settle(placed: Transform2D, ppm: float, continuous: bool) -> Transform2D:
 	var ink: Vector4 = marks[face * count + row]
 	var local: Vector2 = Vector2(-ink.z if texel.x < 0.0 else ink.z, ink.w)
+	if plants(face):
+		return CopDiagonalStep.settle(self, placed, local, ppm, continuous)
 	var target: Vector2 = placed * local + stance_shift
 	var body: Vector2 = previous_body.move_toward(target, ppm * 0.30) if continuous else target
 	previous_body = body
 	if new_stance:
-		# Shorten this particular footfall to the reachable point. Keep its sole fixed
-		# until lift, and limit the correction so the figure never drifts from its rig.
+		# Shorten this footfall across the travel and keep that shift until lift.
 		stance_shift = (body - target).limit_length(ppm * 0.45)
 		if SHIFT_ACROSS_TRAVEL and LAND_MID_STANCE and not landing.is_zero_approx():
 			var along: Vector2 = landing.normalized()
@@ -184,8 +186,6 @@ func settle(placed: Transform2D, ppm: float, continuous: bool) -> Transform2D:
 	var roll: Vector2 = (body - placed * local) / (ink.w - ink.y)
 	placed.y += roll
 	placed.origin -= roll * ink.y
-	# Past the easing: the body ease and stance shift would otherwise take the landing back. Eased
-	# (LANDING_EASE ppm per tick) so a reversal does not jump the figure a whole stance.
 	var reach: float = ppm * LANDING_EASE if continuous else INF
 	eased_landing = eased_landing.move_toward(landing, reach)
 	placed.origin += eased_landing if LAND_MID_STANCE else Vector2.ZERO
