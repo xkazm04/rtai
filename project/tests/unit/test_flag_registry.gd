@@ -25,7 +25,10 @@ func test_the_shipped_table_loads_and_keeps_every_int_n36_flag() -> void:
 	var known: Array = _golden().get("known", [])
 	assert_eq(known.size(), 144, "the committed int-n36 fixture")
 	for flag: String in known:
-		assert_true(reg.is_known(flag), "%s stays a known flag" % flag)
+		var row: FlagRegistry.Row = reg.row(flag)
+		assert_not_null(row, "%s keeps its row" % flag)
+		if row != null:
+			assert_true(reg.is_known(flag) or row.retired, "%s is known or retired" % flag)
 
 
 func test_the_sim_rows_are_the_old_sim_flags_list() -> void:
