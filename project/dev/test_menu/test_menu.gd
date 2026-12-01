@@ -2,7 +2,8 @@ extends Control
 ## n36 test menu (dev only): pick a test mode. Survival (the open yard), Waves (the gauntlet
 ## street) and the Shooting range (every enemy kind as a standing dummy), plus the seed, the
 ## settings card (Quest1SettingsPanel over PlayerSettings.shared()) and Quit. Mouse or keyboard
-## (arrows / Tab, Enter; 1-3 open a mode; Esc closes the settings card, else quits). The choice
+## (arrows / Tab, Enter; 1-3 open a mode; Esc / pad B closes the settings card, else quits, asking
+## first with ux_pause_menu on). The choice
 ## goes through TestModeLaunch; the mode comes back here on Esc or when its run ends.
 
 const KNOWN_FLAGS: PackedStringArray = []
@@ -20,6 +21,7 @@ var mode_buttons: Array[Button] = []
 var settings_card: PanelContainer
 var _seed_label: Label
 var _column: VBoxContainer
+var _stack: MenuStack = MenuStack.new()
 
 
 func _ready() -> void:
@@ -39,6 +41,7 @@ func _ready() -> void:
 	_build_column()
 	settings_card = TestMenuStyle.settings_card(_close_settings)
 	add_child(settings_card)
+	add_child(_stack)
 	mode_buttons[0].grab_focus.call_deferred()
 
 
@@ -114,6 +117,21 @@ func open_mode(i: int) -> void:
 		get_tree().change_scene_to_file.call_deferred(path)
 
 
+## UX-02: quitting from the menu asks first (No is focused).
+func ask_quit() -> void:
+	if _stack.is_open():
+		return
+	var ask: ConfirmPage = ConfirmPage.new(Loc.t(&"MENU__QUIT_ASK"))
+	@warning_ignore("return_value_discarded")
+	ask.answered.connect(_quit_if)
+	_stack.push(ask)
+
+
+func _quit_if(yes: bool) -> void:
+	if yes:
+		get_tree().quit()
+
+
 func open_settings() -> void:
 	settings_card.show()
 	var first: Control = settings_card.find_next_valid_focus()
@@ -127,14 +145,18 @@ func _close_settings() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event is InputEventKey or not event.is_pressed() or event.is_echo():
+	if not event.is_pressed() or event.is_echo():
 		return
-	if event.is_action_pressed(&"ui_cancel"):
+	if event.is_action_pressed(&"ui_cancel"):  # Esc or pad B (UX-02: n36 read keys only)
 		get_viewport().set_input_as_handled()
 		if settings_card.visible:
 			_close_settings()
+		elif SettingsStore.shared().b(&"ux_pause_menu"):
+			ask_quit()
 		else:
 			get_tree().quit()
+		return
+	if not event is InputEventKey:
 		return
 	var digit: int = TestMenuStyle.digit_of(event as InputEventKey)
 	if not settings_card.visible and digit >= 1 and digit <= MODES.size():
