@@ -6,34 +6,44 @@ extends RefCounted
 ## damage with linear falloff to the car's hull) and the fire patches a car stands in (burn). All
 ## through VehicleDamage.hurt_by (the car armour row). A seized car is DentStage's: skipped.
 
-## Blasts up to this arena tick were applied already.
-var _blast_tick: int = -1
+## Blasts already applied ([x, y, radius, tick]); a blast is noted with the tick before the arena
+## steps (a wall cull), so the tick alone cannot tell a new one.
+var _done: Dictionary[Vector4, bool] = {}
 ## Splash radius -> [weapon id, splash damage in table units] (weapons.json rows with a splash).
 var _by_radius: Dictionary[float, Array] = {}
+var _now: Array[VehicleBody] = []
 
 
-func apply(c: ArenaCarCombat) -> void:
+## Applies this tick's hits; returns the cars they wrecked outright (to blow now).
+func apply(c: ArenaCarCombat) -> Array[VehicleBody]:
+	_now.clear()
 	for rec: Array in c.walls.struck:
 		var shot: Shot = rec[1]
 		var at: Vector2 = rec[2]
 		var id: int = rec[0]
-		_hurt(c, _car(c, id), shot.damage, shot.weapon, at)
+		var b: VehicleBody = car(c, id)
+		if b != null:
+			c.last_by[b.id] = shot.shooter_id
+		_hurt(c, b, shot.damage, shot.weapon, at)
 	var areas: FightAreas = c.arena.areas
 	if areas == null:
-		return
+		return _now
 	_blasts(c, areas)
 	for p: Vector4 in areas.patches:
 		for b: VehicleBody in c.service.cars:
 			if b.pos.distance_to(Vector2(p.x, p.y)) <= p.z + VehicleCover.HALF.y:
 				_hurt(c, b, p.w * SimClock.TICK_DT, &"burn", b.pos)
+	return _now
 
 
 func _blasts(c: ArenaCarCombat, areas: FightAreas) -> void:
-	var tick: int = c.arena.tick
+	var live: Dictionary[Vector4, bool] = {}
 	for i: int in areas.blasts.size():
-		if areas.blast_ticks[i] <= _blast_tick:
-			continue
 		var bl: Vector3 = areas.blasts[i]
+		var key: Vector4 = Vector4(bl.x, bl.y, bl.z, areas.blast_ticks[i])
+		live[key] = true
+		if _done.has(key):
+			continue
 		var row: Array = _weapon_of(bl.z)
 		if row.is_empty():
 			continue
@@ -44,7 +54,7 @@ func _blasts(c: ArenaCarCombat, areas: FightAreas) -> void:
 				var splash: float = row[1]
 				var weapon: StringName = row[0]
 				_hurt(c, b, splash * areas.hp_scale * (1.0 - d / bl.z), weapon, at)
-	_blast_tick = maxi(_blast_tick, tick)
+	_done = live
 
 
 func _hurt(
@@ -55,12 +65,15 @@ func _hurt(
 	if b.state == VehicleBody.State.WRECK:
 		return
 	var before: float = b.hp_lost
+	var was: VehicleBody.State = b.state
 	@warning_ignore("return_value_discarded")
 	c.service.rules.hurt_by(b, amount, weapon)
 	c.car_damaged.emit(b.id, b.hp_lost - before, weapon, at)
+	if c.fuse.hurt(b, was):
+		_now.append(b)
 
 
-static func _car(c: ArenaCarCombat, id: int) -> VehicleBody:
+static func car(c: ArenaCarCombat, id: int) -> VehicleBody:
 	for b: VehicleBody in c.service.cars:
 		if b.id == id:
 			return b

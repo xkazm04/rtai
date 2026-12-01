@@ -45,6 +45,9 @@ var state: State = State.INTACT
 var soul_hijacked: bool = false
 ## Seconds since the car became a wreck.
 var wreck_t: float = 0.0
+## w07 VC-04: seconds a fight car has burned on its fuse (-1: not burning); view only, set by car
+## combat from its hashed fuse state.
+var fire_t: float = -1.0
 ## Last step's lateral slip (m/s) and whether the car was sliding (traces, skid FX).
 var slip: float = 0.0
 var sliding: bool = false

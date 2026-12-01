@@ -123,6 +123,24 @@
         "on"
       ]
     },
+    "car_combat": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-02 DECISION vehicles/car-cover (w07 VC-02)",
+      "default": "off",
+      "flag": "--car-combat",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-02..05: cars stop rounds both ways, take typed weapon damage, burn at D2 and blow after a fuse, wrecks linger as cover; off = cars are invisible to combat (the before)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "car_doors": {
       "added": "2026-12-01",
       "area": "unclassified",

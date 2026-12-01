@@ -388,6 +388,12 @@
       "kick_px": 2,
       "kick_ticks": 6,
       "shake": ""
+    },
+    {
+      "class": "blast",
+      "doc": "w07 VC-04: a car blast on each body in its radius (weapon car_blast, --car-combat), copied from dent_blast: the blast row (long stop, explosion shake, a hard kick outward from the car).",
+      "id": "car_blast",
+      "shake": "crash"
     }
   ]
 }

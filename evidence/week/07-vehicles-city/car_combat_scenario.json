@@ -1,0 +1,37 @@
+{
+  "blast": {
+    "blast_ticks": [
+      79,
+      319,
+      319
+    ],
+    "blasts": 3,
+    "chains": 2,
+    "cops_within_3m_alive": 0,
+    "deaths_by_weapon": {
+      "car_blast": 1,
+      "rocket_launcher": 2
+    },
+    "first_blast_tick": 79,
+    "impact_tick": 79,
+    "knockdowns": 1,
+    "thug_hp": [
+      4.69337584177653,
+      5.16124973297119
+    ]
+  },
+  "cover_off": {
+    "car_hp_lost": 0.0,
+    "car_state": 0,
+    "car_stopped": 0,
+    "fired": 75,
+    "rivet_hits": 75
+  },
+  "cover_on": {
+    "car_hp_lost": 100.0,
+    "car_state": 4,
+    "car_stopped": 75,
+    "fired": 75,
+    "rivet_hits": 1
+  }
+}
