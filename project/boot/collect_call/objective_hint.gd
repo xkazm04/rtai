@@ -150,13 +150,14 @@ func _meet(stage: CollectCallStage, runner: QuestRunner) -> void:
 func _dock(stage: CollectCallStage) -> void:
 	var dock: Vector2 = stage.layout.marker("Dock 9 bonded storage").at
 	var fight: String = "Hold Dock 9: aim [aim], [fire] to shoot, [melee] to shock"
+	_mark(dock, &"SLICE__HINT_FIGHT", fight)
 	var carry: RivetCarry = stage.pilot.carry if stage.pilot != null else null
 	if carry != null and carry.sheathe:  # n7-melee: quest 1's carried blade and its key
 		for i: int in RivetCarry.SLOTS:
 			if carry.slots[i] != &"":
-				fight += ", [slot%d] for the blade" % (i + 1)
+				_mark(dock, &"SLICE__HINT_FIGHT_BLADE", fight + ", [slot%s] for the blade")
+				arg = str(i + 1)
 				break
-	_mark(dock, &"SLICE__HINT_FIGHT", fight)
 	var arena: CombatArena = stage.arena
 	if not arena.rifle_drops.is_empty() and arena.rivet.weapon != &"assault-rifle":
 		_mark(arena.rifle_drops[0], &"SLICE__HINT_RIFLE", "Grab the rifle: [use]")

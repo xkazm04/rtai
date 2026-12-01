@@ -6,6 +6,7 @@
 //   plural     a file's Plural-Forms header is not one of the whitelisted exact GNU strings (LOC-03)
 //   joke-base  a KEY@joke msgid with no KEY msgid (LOC-06)
 //   duplicate  a msgid twice in one file
+//   drift      a code fallback (`&"KEY", "English"`) differs from en.po's msgstr for KEY
 // Usage: node tools/po_lint/po_lint.mjs [--report] [--fix] [--json]
 //   --report lists every issue and exits 0 (the day-1 inventory); default exits 1 on any issue.
 //   --fix rewrites each PO with its entries sorted by msgid (header first, comments kept with
@@ -76,6 +77,20 @@ export function placeholders(s) {
   return [...named, ...printf].sort().join(' ');
 }
 
+/** Code fallbacks: [{key, english, at}] for every `&"KEY", "English"` pair (resolve/_t/_mark). */
+export function fallbacks(files) {
+  const out = [];
+  const re = /&"([A-Z][A-Z0-9]*__[A-Z0-9_]+)",\s*"((?:[^"\\]|\\.)*)"/g;
+  for (const { path, src } of files) {
+    for (const m of src.matchAll(re)) {
+      if (/\belse\s+$/.test(src.slice(Math.max(0, m.index - 8), m.index))) continue; // `&"A" if c else &"B", "a" if c else "b"`
+      const line = src.slice(0, m.index).split('\n').length;
+      out.push({ key: m[1], english: unq(m[2]), at: `${path}:${line}` });
+    }
+  }
+  return out;
+}
+
 /** Static keys named by code: Map key -> ['path:line', ...]. A literal ending `__` is a prefix
  *  built at run time (RANGE__KIND__ + kind) and is skipped. */
 export function staticKeys(files) {
@@ -111,6 +126,10 @@ export function lint({ pos, codeFiles, tables }) {
   const enIds = new Map((en?.entries ?? []).map((e) => [e.id, e]));
   for (const [key, where] of staticKeys(codeFiles)) {
     if (!enIds.has(key)) issues.push({ cls: 'missing', file: where[0].split(':')[0], line: +where[0].split(':')[1], key, msg: `not in en.po (${where.length} site${where.length > 1 ? 's' : ''})` });
+  }
+  for (const f of fallbacks(codeFiles)) {
+    const e = enIds.get(f.key);
+    if (e && e.str !== f.english) issues.push({ cls: 'drift', file: f.at.split(':')[0], line: +f.at.split(':')[1], key: f.key, msg: `code "${f.english}" vs en.po "${e.str}"` });
   }
   for (const key of weaponKeys(tables)) {
     if (!enIds.has(key)) issues.push({ cls: 'weapon', file: en?.path ?? 'en.po', line: 0, key, msg: 'weapon row with no name key' });

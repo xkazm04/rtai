@@ -290,3 +290,229 @@ msgstr "on"
 
 msgid "SETTINGS__OFF"
 msgstr "off"
+
+# ux-range-loc: the quest-1 front end English extracted from the code fallbacks (UX-12)
+
+msgid "HUD__HEAT"
+msgstr "HEAT"
+
+msgid "HUD__JOB_DONE"
+msgstr "Job done"
+
+msgid "HUD__UNARMED"
+msgstr "unarmed"
+
+msgid "PROLOGUE__EXPOSED"
+msgstr "Mulroney is exposed"
+
+msgid "PROLOGUE__PICK_UP"
+msgstr "Pick up the marked pistol"
+
+msgid "PROLOGUE__RADIO_SPEAKER"
+msgstr "%s · Radio"
+
+msgid "PROLOGUE__SHIELDS"
+msgstr "Break the shield line"
+
+msgid "PROLOGUE__SKIP"
+msgstr "Skip line [use]"
+
+msgid "PROLOGUE__SQUAD"
+msgstr "Clear Mulroney's squad"
+
+msgid "SAVE__NOTICE_FELL_BACK"
+msgstr "A save was damaged. Loaded the last good one."
+
+msgid "SAVE__NOTICE_NONE_READABLE"
+msgstr "Your saves could not be read. Starting the quest from the start."
+
+msgid "SLICE__CONTINUE"
+msgstr "Continue"
+
+msgid "SLICE__CONTROLS"
+msgstr ""
+"WASD / arrows move    mouse aims    left click fires\n"
+"[melee] / right click: electroshock    E: use (phones, hiding, allies, torch)\n"
+"[car]: car    Esc: pause    Gamepad: sticks, RT fire, A use, X shock"
+
+msgid "SLICE__CONTROLS_PAD"
+msgstr ""
+"[move] move    [aim] aims    [fire] fires\n"
+"[melee]: electroshock    [use]: use (phones, hiding, allies, torch)    [pause]: pause"
+
+msgid "SLICE__CONTROLS_WHEEL"
+msgstr ""
+"WASD / arrows move    mouse aims    Left mouse: swing or fire    Right mouse: guard\n"
+"Mouse wheel: change weapon    [melee]: quick claw    E: use (phones, hiding, allies, torch)    Esc: pause\n"
+"Gamepad: left stick move, right stick aim, RT swing or fire, LT guard\n"
+"Back change weapon, X quick claw, A use"
+
+msgid "SLICE__CONTROLS_WHEEL_PAD"
+msgstr ""
+"[move] move    [aim] aims    [fire]: swing or fire\n"
+"[guard]: guard    [weapon_next]: change weapon    [melee]: quick claw\n"
+"[use]: use (phones, hiding, allies, torch)    [pause]: pause"
+
+msgid "SLICE__FAILED"
+msgstr "The line went dead."
+
+msgid "SLICE__FRAME_CAP"
+msgstr "Frame cap: %d fps"
+
+msgid "SLICE__FRAME_CAP_DEVICE"
+msgstr "Frame cap: device"
+
+msgid "SLICE__HINT_BOSS"
+msgstr "Mertz: shoot him when he vents. [fire]"
+
+msgid "SLICE__HINT_COOL"
+msgstr "Too hot to call. Hide: [use]"
+
+msgid "SLICE__HINT_FIGHT"
+msgstr "Hold Dock 9: aim [aim], [fire] to shoot, [melee] to shock"
+
+msgid "SLICE__HINT_FIGHT_BLADE"
+msgstr "Hold Dock 9: aim [aim], [fire] to shoot, [melee] to shock, [slot%s] for the blade"
+
+msgid "SLICE__HINT_HIDE"
+msgstr "Walk [move] to the dumpster, hide: [use]"
+
+msgid "SLICE__HINT_LISTEN"
+msgstr "Listen."
+
+msgid "SLICE__HINT_MEET"
+msgstr "Talk to %s: [use]"
+
+msgid "SLICE__HINT_PAID"
+msgstr "Call Patch to get paid: [use]"
+
+msgid "SLICE__HINT_PHONE"
+msgstr "Answer the payphone: [use]"
+
+msgid "SLICE__HINT_RIFLE"
+msgstr "Grab the rifle: [use]"
+
+msgid "SLICE__HINT_STAY"
+msgstr "Stay hidden. Let the sirens pass. [pause] pauses."
+
+msgid "SLICE__HINT_TORCH"
+msgstr "Torch the crates: [use]"
+
+msgid "SLICE__HINT_WATCH"
+msgstr "Watch it burn."
+
+msgid "SLICE__MOTION_OFF"
+msgstr "Reduced motion: off"
+
+msgid "SLICE__MOTION_ON"
+msgstr "Reduced motion: on"
+
+msgid "SLICE__MOUSE_WHEEL"
+msgstr "Mouse wheel"
+
+msgid "SLICE__PACING_EFFICIENT"
+msgstr "Frame pacing: efficient"
+
+msgid "SLICE__PACING_STEADY"
+msgstr "Frame pacing: steady"
+
+msgid "SLICE__PAID"
+msgstr "Paid."
+
+msgid "SLICE__PAUSED"
+msgstr "Paused"
+
+msgid "SLICE__PAYOUT"
+msgstr "+$%d. Patch keeps the line open."
+
+msgid "SLICE__QUEST_1"
+msgstr "Quest 1: Collect Call"
+
+msgid "SLICE__QUIT"
+msgstr "Quit"
+
+msgid "SLICE__REBIND"
+msgstr "Rebind"
+
+msgid "SLICE__RESUME"
+msgstr "Resume"
+
+msgid "SLICE__RETRY"
+msgstr "Retry from the last checkpoint"
+
+msgid "SLICE__RUMBLE_FULL"
+msgstr "Rumble: full"
+
+msgid "SLICE__RUMBLE_HALF"
+msgstr "Rumble: half"
+
+msgid "SLICE__RUMBLE_OFF"
+msgstr "Rumble: off"
+
+msgid "SLICE__START"
+msgstr "Start"
+
+msgid "SLICE__TITLE"
+msgstr "RTAI: Uprising"
+
+msgid "SLICE__TOGGLE"
+msgstr "Toggle"
+
+msgid "SLICE__VOLUME"
+msgstr "Volume %d%%"
+
+# ux-range-loc: weapon names (po-lint `weapon`: one WEAPON__<ID> per weapons.json / melee row)
+
+msgid "WEAPON__CHAINSAW"
+msgstr "Chainsaw"
+
+msgid "WEAPON__ELECTRO_BATON"
+msgstr "Electro Baton"
+
+msgid "WEAPON__ELECTRO_GUN"
+msgstr "Electro Gun"
+
+msgid "WEAPON__FLAMETHROWER"
+msgstr "Flamethrower"
+
+msgid "WEAPON__GATLING"
+msgstr "Gatling"
+
+msgid "WEAPON__GLORIA"
+msgstr "Gloria"
+
+msgid "WEAPON__HAND_CANNON"
+msgstr "Hand Cannon"
+
+msgid "WEAPON__HOMING_SHARD"
+msgstr "Homing Shard"
+
+msgid "WEAPON__KATANA"
+msgstr "Katana"
+
+msgid "WEAPON__MACHINE_PISTOL"
+msgstr "Machine Pistol"
+
+msgid "WEAPON__MINI_NUKE"
+msgstr "Mini Nuke"
+
+msgid "WEAPON__MOLOTOV"
+msgstr "Molotov"
+
+msgid "WEAPON__PISTOL"
+msgstr "Pistol"
+
+msgid "WEAPON__PLASMA_RIFLE"
+msgstr "Plasma Rifle"
+
+msgid "WEAPON__PLASMA_SWORD"
+msgstr "Plasma Sword"
+
+msgid "WEAPON__RAY_GUN"
+msgstr "Ray Gun"
+
+msgid "WEAPON__ROCKET_LAUNCHER"
+msgstr "Rocket Launcher"
+
+msgid "WEAPON__SHOTGUN"
+msgstr "Shotgun"

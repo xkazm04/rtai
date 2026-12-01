@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { lint, parsePo, placeholders, sortPo, staticKeys, weaponKeys} from './po_lint.mjs';
+import { lint, parsePo, placeholders, poLintCheck, sortPo, staticKeys, weaponKeys } from './po_lint.mjs';
 
 const HEAD = 'msgid ""\nmsgstr ""\n"Language: en\\n"\n"Plural-Forms: nplurals=2; plural=(n != 1);\\n"\n';
 const po = (body, head = HEAD) => `${head}\n${body}`;
@@ -63,4 +63,16 @@ test('--fix sorts the entries by msgid, header first, comments travel with their
 test('staticKeys groups every site of a key', () => {
   const keys = staticKeys([{ path: 'a.gd', src: 'x(&"A__B")\ny("A__B")\n' }]);
   assert.deepEqual(keys.get('A__B'), ['a.gd:1', 'a.gd:2']);
+});
+
+test('drift: a code fallback that differs from en.po; a ternary pair is not a fallback', () => {
+  const src = 'a = resolve(&"K__A", "Hello")\nb = resolve(&"K__B" if on else &"K__C", "x" if on else "y")\n';
+  const issues = lint({ pos: [en('msgid "K__A"\nmsgstr "Hi"\n\nmsgid "K__B"\nmsgstr "x"\n\nmsgid "K__C"\nmsgstr "y"\n')], codeFiles: code(src), tables: [] });
+  assert.deepEqual(issues.map((i) => [i.cls, i.key, i.line]), [['drift', 'K__A', 1]]);
+});
+
+test('the real tree is clean (the plug-in check)', () => {
+  const r = poLintCheck();
+  assert.deepEqual(r.issues, []);
+  assert.equal(r.name, 'po-lint');
 });
