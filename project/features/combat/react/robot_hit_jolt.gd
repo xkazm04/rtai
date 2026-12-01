@@ -119,4 +119,4 @@ static func _nums(t: DataTable, d: Dictionary) -> Dictionary[StringName, float]:
 
 
 static func _flag() -> String:
-	return ""
+	return LaunchArgs.value(FLAG)

@@ -68,4 +68,4 @@ static func floored(w: EnemyRoster.Weapon, cap: float) -> EnemyRoster.Weapon:
 
 
 static func _flag() -> String:
-	return ""
+	return LaunchArgs.value(FLAG)

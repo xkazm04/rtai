@@ -1172,6 +1172,24 @@
       "sim": false,
       "status": "live"
     },
+    "robot_jolt": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-02 DECISION cb react CB-04",
+      "default": "off",
+      "flag": "--robot-jolt",
+      "kind": "arm",
+      "lane": "wk-03-combat",
+      "note": "wk03 CB-04: =on robot hit answers from robot_jolt.json and the damaged k (effective >= 2x resisted, one capped blow per window, no war machine / sentry hit cell); off = the n36 answer",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "robot_wrecks": {
       "added": "2026-12-01",
       "area": "unclassified",
@@ -1399,6 +1417,24 @@
         "on"
       ]
     },
+    "war_lead": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-02 DECISION cb armour CB-03",
+      "default": "off",
+      "flag": "--war-lead",
+      "kind": "arm",
+      "lane": "wk-03-combat",
+      "note": "wk03 CB-03: =on the war machine cannon leads a moving Rivet (RocketLead.orbit at war_cannon.aim_lead, locked for the aim-lock ticks); off = lands where he stood",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "war_overload": {
       "added": "2026-12-01",
       "area": "unclassified",
@@ -1425,6 +1461,24 @@
       "values": [
         "off",
         "on"
+      ]
+    },
+    "war_stomp": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-02 DECISION cb armour CB-03",
+      "default": "off",
+      "flag": "--war-stomp",
+      "kind": "arm",
+      "lane": "wk-03-combat",
+      "note": "wk03 CB-03: =floor the war machine at the boss floor (enemies.json war_machine.boss_floor: no hit over 30 HP, no tell under 1.0 s); off = the row as written",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "floor",
+        "off"
       ]
     },
     "wheel_start": {

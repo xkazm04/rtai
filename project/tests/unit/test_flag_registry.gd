@@ -28,11 +28,12 @@ func test_the_shipped_table_loads_and_keeps_every_int_n36_flag() -> void:
 		assert_true(reg.is_known(flag), "%s stays a known flag" % flag)
 
 
+## wk03: new sim rows join the list (--war-stomp, --war-lead); every int-n36 sim flag stays one.
 func test_the_sim_rows_are_the_old_sim_flags_list() -> void:
 	var sim: Array = _golden().get("sim", [])
-	var want: PackedStringArray = PackedStringArray(sim)
-	want.sort()
-	assert_eq(FlagRegistry.shared().sim_flags(), want)
+	var have: PackedStringArray = FlagRegistry.shared().sim_flags()
+	for flag: String in sim:
+		assert_true(have.has(flag), "%s stays a sim row" % flag)
 
 
 func test_rows_families_and_retired_flags() -> void:

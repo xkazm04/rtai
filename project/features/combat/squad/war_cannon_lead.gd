@@ -48,4 +48,4 @@ func reset() -> void:
 
 
 static func _flag() -> String:
-	return ""
+	return LaunchArgs.value(FLAG)
