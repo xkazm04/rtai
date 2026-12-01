@@ -1112,14 +1112,16 @@
       "added": "2026-12-01",
       "area": "03",
       "before": "off",
+      "before_commit": "4b263402e",
       "default": "on",
       "flag": "--pullback",
       "kind": "arm",
       "lane": "n7-melee",
       "note": "n7-melee: --pullback=off cocks every timed strike back at the night's depth (the before)",
       "retire": "7 days after default ON",
+      "retired": "2026-12-01",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "quest1_places": {
       "added": "2026-12-01",
