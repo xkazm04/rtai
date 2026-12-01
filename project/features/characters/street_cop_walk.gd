@@ -171,7 +171,7 @@ static func plant(rig: CutRig, card: Sprite2D) -> void:
 		contact.pinned = false
 	if rig.speed_now <= StreetWalkerCards.MOVING:
 		return
-	contact.travel = rig.vel_in.normalized() if not contact.last.is_finite() else contact.travel
+	CastCardPose.prime_rig_contact(rig, contact)
 	var facing: Vector2i = Vector2i(card.frame_coords.x, int(card.flip_h))
 	card.global_transform = contact.place(
 		rig.global_position, facing, card.global_scale, SimConst.PX_PER_M

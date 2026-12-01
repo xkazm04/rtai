@@ -161,3 +161,38 @@ func _check(arena: CombatArena, tick: int, out: Trace) -> void:
 		var cap: float = e.arch.fight_speed_k * e.arch.speed_mps + 0.01
 		if arena.squad_ai.gaits.split and (e.gait.mode != F or e.vel.length() > cap):
 			out.bad.append("%d %s %d %.3f" % [tick, e.arch.id, e.gait.mode, e.vel.length()])
+
+
+func test_run_needs_a_drawn_travel_gait_and_motion_at_either_pitch() -> void:
+	var arena: CombatArena = CombatArena.new(
+		CombatTuning.shipped(), Events, RngRegistry.new(22).stream(&"combat")
+	)
+	arena.guard_map = GuardRouteMap.new(Rect2(-20, -20, 40, 40), [], null, 0.45)
+	arena.squad_ai = ArenaSquad.new(arena.guard_map)
+	for id: StringName in [&"contractor", &"robot_gunner"]:
+		var fighter: Fighter = arena.squad_ai.spawn_member(arena, Vector2.ZERO, id)
+		var agent: EnemyAgent = arena.squad_ai.mind_for(fighter).agent
+		for pitch: String in ["p70", "p55"]:
+			var sheets: CastCards.Sheets = CastCards.shipped().lookup(id, pitch)
+			var run: String = "%s%s/%s_planted8_run.png" % [RigHeadCard.ART_DIR, pitch, id]
+			assert_eq(sheets.run, run)
+			assert_true(ResourceLoader.exists(run))
+			assert_eq(CastCardKinds.foe_marks(run.get_file(), pitch == "p55").size(), 40)
+			var contact: StreetCopWalk.Contact = StreetCopWalk.Contact.new()
+			contact.configure(run)
+			assert_true(contact.registered.flight)
+			assert_eq(contact.drawings, 8)
+			agent.gait.mode = FoeGait.Mode.TRAVEL
+			agent.vel = Vector2.RIGHT * StreetWalkerCards.MOVING / SimConst.PX_PER_M
+			assert_eq(FoeGaitDrive.run_velocity(fighter, arena, sheets), Vector2.ZERO)
+			agent.vel = Vector2.RIGHT * agent.arch.speed_mps
+			assert_eq(FoeGaitDrive.run_velocity(fighter, arena, sheets), agent.vel)
+			assert_eq(
+				FoeGaitDrive.run_velocity(
+					fighter, arena, CastCards.shipped().lookup(&"rocket_trooper", pitch)
+				),
+				Vector2.ZERO,
+				"lancer has no run"
+			)
+			agent.gait.mode = FoeGait.Mode.FIGHT
+			assert_eq(FoeGaitDrive.run_velocity(fighter, arena, sheets), Vector2.ZERO)

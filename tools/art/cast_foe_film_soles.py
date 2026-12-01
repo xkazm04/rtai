@@ -30,7 +30,7 @@ def main(out):
                 path, 4, lambda cell, r: band(cell, window(four, pitch, COL, r)))
         for name, sheet in SHEETS.items():
             path = VIEW / f'p{pitch}' / sheet[2]
-            skip = (3, 7) if name == 'swat_run' else ()
+            skip = (3, 7) if name.endswith('_run') else ()
             result.setdefault(sheet[2], {})[str(pitch)] = rows(
                 path, 8, lambda cell, r, n=name, p=pitch, s=skip: None if r in s
                 else eight_sole(cell, n, p, COL, r))

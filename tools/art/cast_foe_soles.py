@@ -29,6 +29,9 @@ SHEETS = {
     'contractor': ('CastContractorAnchors', 'cast_contractor_anchors.gd',
                    'contractor_planted8_armed_walk.png', (1.0, 1.0), 'contractor_armed_walk.png'),
 }
+for walker in ('contractor', 'gunner'):
+    cls, script, sheet, fills, four = SHEETS[walker]
+    SHEETS[walker + '_run'] = (cls, script, sheet.replace('_armed_walk', '_run'), fills, four)
 # Sheets whose measured step is replaced by a chosen one (m per drawing): the contractor's measured
 # 0.2202 is 13.6 drawings/s at his 3 m/s, over the 5 to 10 bar; 0.30 is the smallest swept step at 10.
 STEP_OVERRIDE = {'contractor': 0.30}
@@ -48,7 +51,7 @@ TRAILING = (0, 32)
 def window(name, pitch, col, row):
     if (name, pitch, col, row) in OVERRIDES:
         return OVERRIDES[name, pitch, col, row]
-    return TRAILING if row in (3, 7) and col in (1, 2, 3) and name != 'swat_run' else FULL
+    return TRAILING if row in (3, 7) and col in (1, 2, 3) and not name.endswith('_run') else FULL
 
 
 def lead_window(mask):
@@ -131,20 +134,20 @@ def generate(names, class_name, filename):
              '## DO NOT EDIT. Generated from shipped alpha by tools/art/cast_foe_soles.py.']
     for name in names:
         strip = SHEETS[name][2]
-        const = 'RUN' if name == 'swat_run' else 'WALK'
+        const = 'RUN' if name.endswith('_run') else 'WALK'
         lines.append(f'const {"RUN_" if const == "RUN" else ""}EIGHT: String = "{strip}"')
         if const == 'WALK':
             lines.append(f'const FOUR: String = "{SHEETS[name][4]}"')
             lines.append('## Select FOUR to restore the shipped four-drawing walk.')
             lines.append('const WALK: String = EIGHT')
     for name in names:
-        const = 'RUN' if name == 'swat_run' else 'WALK'
+        const = 'RUN' if name.endswith('_run') else 'WALK'
         steps = []
         for pitch, height, fill in [(70, 1.7, SHEETS[name][3][0]), (55, 2.0, SHEETS[name][3][1])]:
             offsets = table(name, pitch, lines, const)
             # Walk: the contact runs from touchdown to the trailing toe (drawing 4). Run: the
             # airborne drawing has no sole, so fit contact to passing.
-            span = 2 if name == 'swat_run' else 3
+            span = 2 if name.endswith('_run') else 3
             for start in (0, 4):
                 steps.append((offsets[start + span] - offsets[start]) * height * fill / 192 / span)
         print(name, 'metres per drawing', steps)
@@ -160,11 +163,16 @@ if __name__ == '__main__':
     parser.add_argument('--review', action='store_true')
     args = parser.parse_args()
     if args.review:
-        from cast_foe_eight import ART
-        folder = {'riot': 'riot8c', 'swat': 'swat8c', 'swat_run': 'swat8run', 'lancer': 'lancer8',
-                  'gunner': '../foes-n27/gunnerA', 'contractor': 'contractor8c'}[args.name]
+        if args.name in ('contractor_run', 'gunner_run'):
+            dest = ROOT / 'build' / 'cast' / args.name
+        else:
+            from cast_foe_eight import ART
+            folder = {'riot': 'riot8c', 'swat': 'swat8c', 'swat_run': 'swat8run', 'lancer': 'lancer8',
+                      'gunner': '../foes-n27/gunnerA', 'contractor': 'contractor8c'}[args.name]
+            dest = ART / folder / 'pack'
+        dest.mkdir(parents=True, exist_ok=True)
         for pitch in (70, 55):
-            review(args.name, pitch, ART / folder / 'pack' / f'soles_{pitch}.png')
+            review(args.name, pitch, dest / f'soles_{pitch}.png')
     else:
         group = [n for n, s in SHEETS.items() if s[0] == SHEETS[args.name][0]]
         generate(group, SHEETS[args.name][0], SHEETS[args.name][1])

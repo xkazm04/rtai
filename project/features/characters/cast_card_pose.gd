@@ -12,6 +12,7 @@ var sheets: CastCards.Sheets
 var tick: int
 var flinch: HumanCardFlinch
 var attack: int = -1
+var run_velocity: Vector2 = Vector2.ZERO
 var hit_hold: float = 0.0
 var death_length: float = 0.3
 var opens_on_hit: bool = true
@@ -69,7 +70,31 @@ func path_for(rig: CutRig) -> String:
 			return sheets.hit
 	if StreetWalkerFall.down(rig):
 		return sheets.fall
-	return sheets.attack if attack >= 0 else sheets.walk
+	return sheets.attack if attack >= 0 else locomotion()
+
+
+func locomotion() -> String:
+	return sheets.walk if run_velocity.is_zero_approx() else sheets.run
+
+
+## Seed the support from the simulation heading before a new travel sheet draws its first
+## contact. An uninitialised landing would move the sole while the foot is still down.
+func prime_run(contact: StreetCopWalk.Contact, path: String) -> void:
+	if path != sheets.run or contact.last.is_finite():
+		return
+	contact.travel = run_velocity.normalized()
+	var distance: float = contact.step_m * SimConst.PX_PER_M * (contact.drawings >> 1)
+	contact.registered.touchdown(contact.travel, distance)
+	contact.registered.eased_landing = contact.registered.landing
+
+
+static func prime_rig_contact(rig: CutRig, contact: StreetCopWalk.RigContact) -> void:
+	if contact.last.is_finite():
+		return
+	contact.travel = rig.vel_in.normalized()
+	var pose: CastCardPose = of(rig)
+	if pose != null:
+		pose.prime_run(contact, contact.sprite.texture.resource_path)
 
 
 static func face_hit(rig: CutRig, card: Sprite2D, pose: CastCardPose) -> void:

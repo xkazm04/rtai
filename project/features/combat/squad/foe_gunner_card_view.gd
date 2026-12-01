@@ -45,6 +45,7 @@ static func show_rig(host: ArenaRobotRigs, h: Fighter, rig: CutRig, shown: bool)
 func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	var moved: bool = pose.previous.is_finite() and pose.previous != h.pos
 	pose.travel(h.pos)
+	pose.run_velocity = FoeGaitDrive.run_velocity(h, arena, pose.sheets)
 	pose.hit_hold = HIT_HOLD_S
 	pose.opens_on_hit = false
 	pose.attack = FoeCastView.attack_row(h, arena)
