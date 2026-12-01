@@ -1,0 +1,19 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "05",
+  "purpose": "n31-07: the print lock against the camera in another view, log only. Runs the gauntlet",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/ground/drift/run_probe.test.mjs",
+    "tool tools/ground/lift/capture.mjs",
+    "tool tools/ground/lift/capture.test.mjs",
+    "tool tools/ground/lift/foes_capture.mjs",
+    "tool tools/ground/lift/foes_capture.test.mjs",
+    "tool tools/ground/play_take.mjs",
+    "tool tools/ground/play_take.test.mjs",
+    "tool tools/ground/play_take_lib.mjs",
+    "tool tools/ground/prologue_play_take.mjs",
+    "tool tools/ground/prop_take.mjs",
+    "tool tools/ground/props/rule_stills.mjs"
+  ]
+}

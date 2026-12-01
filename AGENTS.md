@@ -62,7 +62,9 @@ a miss of the two wall-clock budgets (city_chase nav 2 ms, rig_stress p50 1 ms) 
 summary saying CONTENDED. `GTAI_BUDGET_SCALE=0.001` (test only) forces the miss. `tools/bench/run.mjs` queues FIFO
 behind other runs and `bench.lock` with an ETA (`--wait=<min>`, default 20, then it runs flagged CONTENDED).
 
-Debt ratchet: `node tools/debt/debt.mjs --check` (lint check `debt-ratchet`) fails when a debt metric is worse than `tools/debt/baseline.json`; it names metric, file and old -> new, so shrink or remove what it names. When it prints `tighten:`, run `node tools/debt/debt.mjs --update` and commit the baseline (it only ever tightens; a deliberate rise needs `--accept-regression="reason"`). After a baseline merge conflict run `node tools/debt/merge_baseline.mjs` (the looser of both sides, staged), commit, then `--update`. Details: `tools/debt/README.md`.
+Debt ratchet: `node tools/debt/debt.mjs --check` (lint check `debt-ratchet`) fails when a debt metric is worse than `tools/debt/baseline.json` and no line of `tools/debt/accepted.jsonl` accepts it; it names metric, file and old -> new, so shrink or remove what it names. A deliberate rise: `node tools/debt/debt.mjs --accept-regression="reason"` appends ledger lines (union-merged) and never touches the baseline. Lanes do not run `--update` or commit `baseline.json`: the merge step folds and tightens (09 CH-06). Details: `tools/debt/README.md`.
+
+Launch flags: a flag is one row of `project/data/tables/launch_flags.json` (protocol FP-0..FP-11 in `tools/flags/README.md`); never a line in `boot/launch_args.gd`, an entry's `KNOWN_FLAGS` (own flags only), `ON_OFF` or `SIM_FLAGS`. After a merge conflict on those files keep the registry side and run `node tools/flags/migrate.mjs --adopt`. A new lint check is a file `tools/lint/checks/<name>.mjs` (`tools/lint/checks/README.md`), not an edit to `lint.mjs`.
 
 ## Folder map (STANDARDS section 2)
 

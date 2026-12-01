@@ -1,0 +1,11 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "01",
+  "purpose": "Run the actual slice main scene with a driver beside it. The driver loads after the",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/cast/cast_mulroney_prologue.gd",
+    "dev project/dev/ground_n32/continue_probe.gd",
+    "scenario project/tests/scenarios/scenario_prologue_handover.gd"
+  ]
+}

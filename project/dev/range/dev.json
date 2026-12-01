@@ -1,0 +1,12 @@
+{
+  "keep": "permanent",
+  "owner_area": "06",
+  "purpose": "n36 shooting range (dev only): every enemy kind as a standing target dummy (RangeDummies) in",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/test_menu/test_mode_launch.gd",
+    "test project/tests/unit/test_range_dummies.gd",
+    "test project/tests/unit/test_range_post.gd",
+    "test project/tests/unit/test_test_mode_launch.gd"
+  ]
+}

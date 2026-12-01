@@ -6,9 +6,11 @@ ceiling, `node tools/lint/lint.mjs` runs it as the `debt-ratchet` check, and deb
 
 ```
 node tools/debt/debt.mjs                       report: totals + biggest offenders per metric
-node tools/debt/debt.mjs --check               lint mode; exit 1 on any regression
-node tools/debt/debt.mjs --update              rewrite the baseline (refuses to RAISE anything)
-node tools/debt/debt.mjs --update --accept-regression="why"   record a deliberate increase
+node tools/debt/debt.mjs --check               lint mode; exit 1 on any regression the ledger does not accept
+node tools/debt/debt.mjs --accept-regression="why"   a lane records a deliberate increase: appends
+                                               tools/debt/accepted.jsonl, never writes baseline.json
+node tools/debt/debt.mjs --update              the MERGE STEP folds the tree into the baseline (tightens;
+                                               refuses to raise anything the ledger does not accept)
 node --test "tools/debt/*.test.mjs"
 ```
 
@@ -25,7 +27,7 @@ newline not counted). Every metric stores per-file values; the total shown is a 
 | `files_past_soft_cap` | `.gd` file with > 200 lines (its line count). This is exactly the one soft warning `check_gd.mjs` emits, so there is no separate soft-warnings metric: it would count the same files twice |
 | `direct_cmdline_reads` | `.gd` file calling `OS.get_cmdline_args` / `OS.get_cmdline_user_args` in code (comments ignored), except `boot/launch_args.gd` and `boot/arena_args.gd` (count of calls). The report splits shipped (`boot/ core/ features/ quests/`) from dev and tests |
 | `dev_loc` | `.gd` lines under `project/dev/`, per top-level entry (a dir, or a loose file) |
-| `lane_named_dev_dirs` | `project/dev/<dir>` that has a lane/day-style name (`n7_...`, `w2...`, `night...`, `lane...`, `day3`, a date) OR that nothing outside itself references, by the path `res://dev/<dir>/` (any project file, `tools/*.mjs`, `justfile`, `AGENTS.md`) or by a `class_name` declared inside it |
+| `lane_named_dev_dirs` | `project/dev/<dir>` that has a lane/day-style name (`n7_...`, `w2...`, `night...`, `lane...`, `day3`, a date, or a lane suffix `foes_n31` since CH-06) OR that nothing outside itself references, by the path `res://dev/<dir>/` (any project file, `tools/*.mjs`, `justfile`, `AGENTS.md`) or by a `class_name` declared inside it |
 | `unused_class_names` | `.gd` file whose `class_name` appears (as a whole identifier, comments ignored) in no other `.gd/.tscn/.tres/.json/.godot` file. GDS-06: a class_name is only for scripts others use as a type; scripts loaded by path do not need one, so delete the `class_name` |
 
 ## What fails
@@ -40,16 +42,26 @@ Split for real.
 Stored totals in the baseline are informational; the check recomputes them from the per-file
 lines, so two branches that tightened different files merge cleanly (one entry per line, sorted).
 
+## The ledger (v2, 09 CH-06)
+
+`baseline.json` (`gtai.debt-baseline/2`) holds numbers only. Every accepted increase is one line of
+`tools/debt/accepted.jsonl` `{branch, date, file, from, metric, reason, to}`, which `.gitattributes`
+merges as a union: two lanes that each accept something never conflict. A line accepts that metric and
+file while the measured value is at or under its `to`; once `--update` folds the tree into the baseline
+the line is spent (kept as the record). Lines with `legacy: true` are the v1 baseline's `accepted`
+strings, moved there on 2026-12-02; they accept nothing.
+
 ## Agent workflow
 
 - Ratchet failure: you made something worse. Fix the cause named (shrink the file, route the read
   through `LaunchArgs`, delete the unused `class_name`, wire or delete the dev folder).
-- You improved something (the check says `tighten`): run `node tools/debt/debt.mjs --update` and
-  commit the baseline with your change. It can only tighten.
-- A deliberate increase (rare): `--update --accept-regression="reason"`. The reason is stored with
-  the date under `accepted` for that metric, so the debt stays visible in review.
-- Merge conflict in `baseline.json`: `node tools/debt/merge_baseline.mjs` (inside the conflicted merge)
-  writes the looser of both sides per metric and file, with both sides' accepted reasons, and stages it
+- You improved something (the check says `tighten`): nothing to do on a lane. The merge step
+  (`tools/merge/morning.mjs`) runs `--update`. Lanes do not commit `baseline.json`.
+- A deliberate increase (rare): `node tools/debt/debt.mjs --accept-regression="reason"` and commit
+  `tools/debt/accepted.jsonl`. The debt stays visible in review, one line per metric and file.
+- Merge conflict in `baseline.json` (only a branch that still rewrites it): `node tools/debt/merge_baseline.mjs`
+  (inside the conflicted merge) writes the looser of both sides per metric and file as v2, moves a v1
+  side's accepted reasons to the ledger, and stages both
   (the morning merge does the same by itself when nothing else conflicts). Each side's numbers were
   accepted on its branch, so this raises nothing past one branch. If the commit's ratchet still fails,
   the merged tree measures worse than both sides for the files it names (two lanes grew one file): fix

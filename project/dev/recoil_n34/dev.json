@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "05",
+  "purpose": "n34 recoil R2 (dev only): the gauntlet take (env GTAI_TAKE_GUN grants the gun) counting, per",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "none found by the census"
+  ]
+}

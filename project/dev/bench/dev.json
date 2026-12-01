@@ -1,0 +1,23 @@
+{
+  "keep": "permanent",
+  "owner_area": "08",
+  "purpose": "Drives the bench on the fixed tick (registered after the city): the drive moves the focus and",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/arena/arena_game.gd",
+    "dev project/dev/ghost_n32/ghost_cost_take.gd",
+    "dev project/dev/melee_n31/play_baseline_take.gd",
+    "dev project/dev/showcase/drive_shot.gd",
+    "dev project/dev/showcase/vehicle_frame_bench.gd",
+    "scenario project/tests/scenarios/scenario_rig_stress.gd",
+    "shipped project/project.godot",
+    "test project/tests/unit/test_bench_stats.gd",
+    "tool tools/bench/run.mjs",
+    "tool tools/film/side.mjs",
+    "tool tools/handheld/sim.mjs",
+    "tool tools/melee/feed_cost.mjs",
+    "tool tools/perf/ab.mjs",
+    "tool tools/perf/polish_ghost_cost.mjs",
+    "tool tools/tests/test_map.test.mjs"
+  ]
+}

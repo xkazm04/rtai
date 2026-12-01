@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "04",
+  "purpose": "One 10 s take at a time. Captures the displayed viewport after each simulated tick and writes",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/controls/guard_pose_film.gd"
+  ]
+}
