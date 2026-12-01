@@ -160,7 +160,7 @@ func test_a_burning_warden_keeps_his_card_then_falls_in_his_own_clothes() -> voi
 		if standing == null:
 			return
 		assert_eq(standing.texture, rig.head_card.texture)
-		assert_eq(standing.self_modulate, KillCharCells.WARDEN_SOOT)
+		assert_eq(standing.self_modulate, Color(0.58, 0.53, 0.47))
 		var fall: Sprite2D = KillFallCells.of(body)
 		assert_not_null(fall)
 		if fall == null:
@@ -169,5 +169,26 @@ func test_a_burning_warden_keeps_his_card_then_falls_in_his_own_clothes() -> voi
 		assert_true(standing.visible and not fall.visible)
 		assert_false(KillCharCells.collapse(body, 1.0), "the char effect fades him to ash")
 		assert_true(fall.visible and not standing.visible)
+		assert_true(fall.self_modulate.is_equal_approx(Color(0.28, 0.25, 0.22)))
 		assert_true(fall.texture.resource_path.ends_with(pitch + "/appliance_warden_fall.png"))
 		assert_eq(fall.frame_coords.y, fall.vframes - 1)
+
+
+func test_a_warden_keeps_his_standing_card_when_collapse_is_disabled() -> void:
+	var rig: CutRig = _card_foe(&"appliance_warden")
+	var groups: Array[Node2D] = GibCut.cut(rig, true)
+	for group: Node2D in groups:
+		autofree(group)
+	var body: Node2D = groups[SignatureKill.BODY]
+	var previous: int = KillCharCells._no_collapse
+	KillCharCells._no_collapse = 1
+	KillCharCells.tag(body, rig)
+	var card: Sprite2D = KillCharCells.swap(body)
+	var collapsed: bool = KillCharCells.collapse(body, 1.0)
+	KillCharCells._no_collapse = previous
+	assert_not_null(card)
+	assert_null(KillFallCells.of(body))
+	assert_false(collapsed)
+	if card != null:
+		assert_true(card.visible)
+		assert_eq(card.texture, rig.head_card.texture)
