@@ -1,12 +1,8 @@
 """Register the load-bearing pad in every drawing of the pile-driver walks (FOUR: 4 rows, EIGHT: 8 rows).
 
-The shipped four-drawing strip has a flat rear pad in every drawing (cast-audit "Pile-driver feet,
-n28"), so its anchor is the lowest opaque band of the whole cell. The n29 eight-drawing strip
-(tools/art/cast_war_eight.py) takes the foe eights' windows (cast_foe_soles.sole: the trailing pad
-in drawings 4 and 8 of the three-quarter and profile facings, else the lead pad of the lowest rows).
-WALK selects which walk ships: SHEET, WALK70/WALK55 and WALK_STEP_M are derived from WALK in
-GDScript, so the switch is the one WALK line (--walk writes it). FOUR_STEP_M is the shipped stride
-over four drawings, so the view's stride (WALK_STEP_M x rows) is unchanged while WALK is FOUR.
+The legacy four-drawing sheet uses its lowest band. On the n36 eight-drawing walk each
+pad supports four drawings. The guides locate its visible lower rim when the swing pad
+crosses in front. Mark the ink in the shipped cell before projecting the game transform.
 
 usage: python tools/art/cast_war_soles.py [--walk FOUR|EIGHT] [--review]
 """
@@ -17,7 +13,6 @@ from statistics import mean
 import numpy as np
 from PIL import Image, ImageDraw
 
-from cast_foe_soles import sole as foe_sole
 from cast_soles import ROOT, VIEW, band, body_point
 
 NAME = 'war_machine_armed_walk.png'
@@ -30,15 +25,43 @@ M_PER_PX = 2.6 * 0.84 / 200
 OUT = ROOT / 'project/features/characters/cast_war_anchors.gd'
 
 
+# Lower-rim search centres in the 288 px cells. Each row follows one physical pad.
+PAD_GUIDES = {
+    70: [
+        [(112, 277), (112, 259), (112, 241), (112, 223), (175, 277), (175, 259), (175, 241), (175, 223)],
+        [(143, 273), (129, 260), (116, 248), (102, 235), (207, 265), (193, 252), (180, 240), (166, 227)],
+        [(189, 259), (170, 259), (151, 259), (131, 259), (120, 247), (100, 247), (81, 247), (62, 247)],
+        [(204, 236), (190, 249), (177, 261), (163, 274), (125, 228), (112, 241), (98, 253), (85, 266)],
+        [(175, 223), (175, 241), (175, 259), (175, 277), (109, 223), (109, 241), (109, 259), (109, 277)],
+    ],
+    55: [
+        [(107, 274), (107, 258), (107, 242), (107, 226), (183, 274), (183, 258), (183, 242), (183, 226)],
+        [(139, 271), (125, 260), (112, 248), (98, 237), (210, 263), (197, 252), (183, 240), (169, 229)],
+        [(194, 259), (175, 259), (156, 259), (137, 259), (120, 247), (101, 247), (82, 247), (62, 247)],
+        [(204, 238), (190, 249), (176, 261), (163, 272), (131, 230), (118, 241), (104, 253), (90, 264)],
+        [(179, 226), (179, 242), (179, 258), (179, 274), (108, 226), (108, 242), (108, 258), (108, 274)],
+    ],
+}
+
+
 def cells(path):
     alpha = np.asarray(Image.open(path))[:, :, 3] > 128
     return [np.vsplit(strip, ROWS[path.name]) for strip in np.hsplit(alpha, 5)]
 
 
 def sole(mask, pitch, col, row, name=NAME):
-    if name == EIGHT:
-        return foe_sole(mask, 'war', pitch, col, row)
-    return band(mask)
+    if name != EIGHT:
+        return band(mask)
+    x, y = PAD_GUIDES[pitch][col][row]
+    edge = mask & ~np.roll(mask, -1, axis=0)
+    ys, xs = np.nonzero(edge[y-5:y+6, x-18:x+19])
+    if not len(xs):
+        raise ValueError(f'no visible pad at p{pitch}, column {col}, row {row}')
+    nearest = np.argmin((ys-5)**2 + (xs-18)**2)
+    rim = np.abs(ys-ys[nearest]) <= 2
+    low = ys[rim].max()
+    arc = xs[rim & (ys >= low-1)]
+    return np.array([x-18+(arc.min()+arc.max()+1)/2, y-5+low+.5])
 
 
 def table(pitch, lines, name, const):
@@ -50,7 +73,7 @@ def table(pitch, lines, name, const):
         row_offsets = []
         for row, mask in enumerate(strip):
             foot, body = sole(mask, pitch, col, row, name), body_point(mask)
-            row_offsets.append(body[0] - foot[0])
+            row_offsets.append(foot[0])
             pivot = np.array([mask.shape[1] / 2, 264.0])
             x, y = foot - pivot
             u, v = body - pivot

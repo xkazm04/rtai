@@ -25,9 +25,7 @@ func test_robot_card_uses_ground_position_damage_ticks_and_the_render_switch() -
 	var previous: ViewMode = ViewMode.shared()
 	ViewMode.select("combo")
 	var host: ArenaRobotRigs = add_child_autofree(ArenaRobotRigs.new())
-	host.arena = CombatArena.new(
-		CombatTuning.shipped(), Events, RngRegistry.new(5).stream(&"combat")
-	)
+	host.arena = _arena()
 	var rig: CutRig = CutRig.new()
 	host.add_child(rig)
 	var h: Fighter = Fighter.new()
@@ -62,10 +60,10 @@ func test_robot_card_uses_ground_position_damage_ticks_and_the_render_switch() -
 func _check_walk_contact(card: FoeShieldCardView, h: Fighter, arena: CombatArena) -> void:
 	h.pos.x += 0.04
 	card.update_fighter(h, arena)
-	var planted: Vector2 = card.position
+	var planted: Vector2 = card.transform * card._sole_local()
 	h.pos.x += 0.04
 	card.update_fighter(h, arena)
-	assert_eq(card.position, planted)
+	assert_almost_eq(card.transform * card._sole_local(), planted, Vector2.ONE * 0.001)
 	h.pos += Vector2.RIGHT * CastDoorAnchors.WALK_STEP_M
 	card.update_fighter(h, arena)
 	assert_eq(card.frame_coords, Vector2i(2, 1))
@@ -107,9 +105,7 @@ func test_door_card_draws_the_selected_walk() -> void:
 	var previous: ViewMode = ViewMode.shared()
 	ViewMode.select("combo")
 	var host: ArenaRobotRigs = add_child_autofree(ArenaRobotRigs.new())
-	host.arena = CombatArena.new(
-		CombatTuning.shipped(), Events, RngRegistry.new(5).stream(&"combat")
-	)
+	host.arena = _arena()
 	var rig: CutRig = CutRig.new()
 	host.add_child(rig)
 	var h: Fighter = Fighter.new()
@@ -123,10 +119,10 @@ func test_door_card_draws_the_selected_walk() -> void:
 	ViewMode._shared = previous
 
 
-func test_rescale_keeps_the_anchored_sole_where_the_placement_planted_it() -> void:
+func test_other_columns_keep_their_sole_when_rescaled() -> void:
 	var previous: ViewMode = ViewMode.shared()
 	ViewMode.select("combo")
-	for facing: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:
+	for facing: Vector2 in [Vector2(1, -1), Vector2(-1, -1)]:
 		var h: Fighter = Fighter.new()
 		h.archetype = &"shield_robot"
 		h.machine = true
@@ -140,9 +136,7 @@ func test_rescale_keeps_the_anchored_sole_where_the_placement_planted_it() -> vo
 		card.pose.sheets.walk = FoeShieldCardView.walk_sheet(card.pose.sheets.walk)
 		twin.pose.sheets = card.pose.sheets
 		twin.pose.hit_hold = FoeShieldCardView.HIT_HOLD_S
-		var arena: CombatArena = CombatArena.new(
-			CombatTuning.shipped(), Events, RngRegistry.new(5).stream(&"combat")
-		)
+		var arena: CombatArena = _arena()
 		for moved: bool in [false, true]:
 			h.pos += facing * (0.5 if moved else 0.0)
 			card.update_fighter(h, arena)
@@ -161,3 +155,43 @@ func test_door_switch_keys_rows_and_cell_ratio_on_four_and_eight() -> void:
 	assert_eq(CastCardKinds.rows(dir.path_join(CastDoorAnchors.FOUR), false), 4)
 	for file: String in [CastDoorAnchors.FOUR, CastDoorAnchors.EIGHT]:
 		assert_eq(CastCardKinds.cell_ratio(dir.path_join(file), 1.5), 1.0)
+
+
+func test_shield_holds_a_single_ground_point_until_the_other_boot_lands() -> void:
+	var previous: ViewMode = ViewMode.shared()
+	ViewMode.select("combo")
+	for pitch: int in [55, 70]:
+		ViewMode.shared().set_pitch(float(pitch))
+		ViewMode.shared().art = "p%d" % pitch
+		for heading: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2(1, 1), Vector2(-1, 1)]:
+			_measure_stances(heading.normalized())
+	ViewMode._shared = previous
+
+
+func _measure_stances(heading: Vector2) -> void:
+	var card: FoeShieldCardView = autofree(FoeShieldCardView.new())
+	var h: Fighter = Fighter.new()
+	h.hp = 10
+	h.archetype = &"shield_robot"
+	h.hurt_tick = -1000
+	h.facing = heading
+	card.pose.sheets = CastCards.current(h.archetype)
+	var arena: CombatArena = _arena()
+	card.update_fighter(h, arena)
+	var last_stance: int = -1
+	var planted: Vector2
+	var worst: float = 0.0
+	for tick: int in 60:
+		h.pos += heading * 1.6 * SimClock.TICK_DT
+		card.update_fighter(h, arena)
+		var stance: int = card.frame_coords.y >> 1
+		var sole: Vector2 = card.transform * card._sole_local()
+		if stance != last_stance:
+			last_stance = stance
+			planted = sole
+		worst = maxf(worst, sole.distance_to(planted))
+	assert_lt(worst, 0.001, "%s heading %s" % [ViewMode.shared().art, heading])
+
+
+func _arena() -> CombatArena:
+	return CombatArena.new(CombatTuning.shipped(), Events, RngRegistry.new(5).stream(&"combat"))

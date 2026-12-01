@@ -131,6 +131,10 @@ def read_frame(frame, take):
         from cast_warden_soles import sole
         point = sole(cell(path, rect), take['pitch'], card['col'], card['row'])
         points = {str(card['row']//4): project(card, point)}
+    elif path.endswith('/war_machine_planted8_armed_walk.png'):
+        from cast_war_soles import EIGHT, sole
+        point = sole(cell(path, rect), take['pitch'], card['col'], card['row'], EIGHT)
+        points = {str(card['row']//4): project(card, point)}
     elif take['archetype'] == 'war_machine':
         points = pile_points(card, cell(path, rect), take['pitch'])
     else:

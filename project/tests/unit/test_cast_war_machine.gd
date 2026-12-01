@@ -71,17 +71,18 @@ func test_both_pitches_follow_weapon_recovery_hit_and_wreck() -> void:
 		_expect(sheets.fall, 2)
 
 
-func test_held_walk_cell_plants_its_foot_and_next_contact_advances() -> void:
+func test_profile_pad_stays_planted_while_cannon_aims_against_travel() -> void:
 	_host._process(0.0)
 	var card: FoeWarCardView = _host.rig_for(_h.id).get_meta(FoeWarCardView.CARD)
 	var start: Vector2 = card.position
 	_h.pos.x += 0.1
 	_host._process(0.0)
 	assert_eq(card.position, start)
+	var sole: Vector2 = card.position + WarWalkContact.sole_offset(card)
 	_h.pos.x += 0.3
 	_host._process(0.0)
 	assert_eq(card.frame_coords.y, 1)
-	assert_eq(card.position, _h.pos * SimConst.PX_PER_M)
+	assert_almost_eq(card.position + WarWalkContact.sole_offset(card), sole, Vector2.ONE * 0.001)
 	assert_true(card._shadow.is_visible_in_tree())
 	assert_eq(card._shadow.get_child_count(), RigCastShadows.CONTACT_RINGS.size())
 
@@ -200,7 +201,6 @@ func _expect(path: String, row: int, column: int = 2) -> void:
 		assert_true(card._vent == null or not card._vent.visible)
 
 
-## The walk WALK selects and its standing drawing (the four's STAND_FRAME at the walk's rows).
 func _walk() -> String:
 	return FoeWarCardView.walk_sheet(CastCards.current(WALKER).walk)
 
