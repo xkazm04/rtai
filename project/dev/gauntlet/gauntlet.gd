@@ -3,6 +3,7 @@ extends Node
 
 const KNOWN_FLAGS: PackedStringArray = [
 	"--seed",
+	"--armed-run",  # n35 armedrun: =off is the before (the shot latches the fire cell)
 	"--bot",
 	"--cop-step",
 	"--pick",

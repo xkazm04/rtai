@@ -28,6 +28,8 @@ static func publish(rig: CutRig) -> void:
 		return
 	var on: String = str(card.get_meta(RivetFrames.ON))
 	var p: Vector2 = point(on, card.frame) * RivetRes.of(on)
+	if RivetWalk.is_grid(card):  # n35: a walk/run grid frame's drawn gun (texels, --armed-run)
+		p = RivetArmedRun.point(on, card.frame)
 	if p.x < 0.0:
 		return
 	p += RivetRecoilDraw.muzzle_push(card)  # n34 R1: the flash rides the drawn recoil

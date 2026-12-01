@@ -112,6 +112,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--rivet-walk",
 	# n9-rivet: --rivet-walk-armed=off keeps the equipped facing card while a weapon is out
 	"--rivet-walk-armed",
+	"--armed-run",  # n35 armedrun: =off a shot while moving latches the standing fire cell (before)
 	# n10-world: --rivet-stride=off draws the walk on the aim's row, the legs always forward
 	"--rivet-stride",
 	# n9-rivet: --rivet-knock=off keeps the death sprawl while a car's knock lies him down

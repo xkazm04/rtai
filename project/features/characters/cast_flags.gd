@@ -68,12 +68,21 @@ static func apply(args: PackedStringArray = OS.get_cmdline_user_args()) -> void:
 			RivetKnock.enabled = false
 		elif arg == "--rivet-reload=off":
 			RivetReload.enabled = false
-		elif arg.begins_with("--gun-recoil-draw="):  # n34 recoil R1: =on the drawn arm/gun recoil
-			RivetRecoilDraw.enabled = arg == "--gun-recoil-draw=on"
+		elif arg.begins_with("--gun-recoil-draw=") or arg.begins_with("--armed-run="):
+			_gun(arg)
 		elif arg in WINDUP_FLAGS:
 			_windup(arg)
 		elif arg.begins_with("--ghost-"):
 			_ghost(arg)
+
+
+## n34 recoil R1: --gun-recoil-draw=on the drawn arm/gun recoil; n35 armedrun: --armed-run=off a
+## shot while he moves latches the standing fire cell (the before).
+static func _gun(arg: String) -> void:
+	if arg.begins_with("--gun-recoil-draw="):
+		RivetRecoilDraw.enabled = arg == "--gun-recoil-draw=on"
+	elif arg.begins_with("--armed-run="):
+		RivetArmedRun.enabled = arg != "--armed-run=off"
 
 
 ## n10: --ghost-voice=facing (the voice at his facing's own left, on his head); n15:
