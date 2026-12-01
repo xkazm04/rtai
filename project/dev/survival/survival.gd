@@ -185,6 +185,9 @@ func _exit_tree() -> void:
 	if not _path.is_empty() and not _write_result():
 		Log.error("survival", "cannot write result to %s" % _path)
 		get_tree().quit(1)
+	if waves != null and waves.done:  # wk 02 CL-11: bank the finished run (--meta=on only)
+		@warning_ignore("return_value_discarded")
+		RunMeta.finish(run, &"survival")
 	session.close()
 
 

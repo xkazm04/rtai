@@ -168,6 +168,9 @@ func _finish() -> bool:
 	Log.info("gauntlet", "tick %d, segment %d" % [session.tick(), session.street.index])
 	run.capped = not waves.done and maxi(session.tick(), Engine.get_process_frames()) >= RUN_TICKS
 	var ok: bool = _result_path.is_empty() or _write_result(_result_path)
+	if waves.done:  # wk 02 CL-11: bank the finished run (--meta=on only)
+		@warning_ignore("return_value_discarded")
+		RunMeta.finish(run, &"gauntlet")
 	if hud != null and is_instance_valid(hud):
 		hud.set_process(false)
 	session.close()

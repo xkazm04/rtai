@@ -850,6 +850,36 @@
       "sim": false,
       "status": "live"
     },
+    "meta": {
+      "added": "2026-12-02",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-02 DECISION progress ledger and --meta (wk 02 CL-11)",
+      "default": "off",
+      "flag": "--meta",
+      "kind": "experiment",
+      "lane": "wk02-ledger",
+      "note": "wk 02 CL-11/CL-13: =on banks each finished waves run into the progress store (profile/progress) and applies owned workshop rows at run start; off = fresh runs, no file touched (before)",
+      "retire": "owner verdict on call 02-3 (meta power)",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "meta_fixture": {
+      "added": "2026-12-02",
+      "area": "02",
+      "decision": "2026-12-02 DECISION progress ledger and --meta (wk 02 CL-11)",
+      "flag": "--meta-fixture",
+      "kind": "dev",
+      "lane": "wk02-ledger",
+      "note": "wk 02 CL-11: absolute path of a read-only progress ledger JSON (tools/gauntlet/fixtures/progress/*.json); never written",
+      "retire": "keep: fixed ledgers for paired batches (CL-17)",
+      "sim": true,
+      "status": "live"
+    },
     "no_cover": {
       "added": "2026-12-01",
       "area": "unclassified",
