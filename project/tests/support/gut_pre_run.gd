@@ -18,7 +18,7 @@ func run() -> void:
 func _restore_controls(mode: String) -> void:
 	if LaunchArgs.value("--controls") != mode:
 		var args: PackedStringArray = LaunchArgs.unknown()
-		for flag: String in LaunchArgs.KNOWN_FLAGS:
+		for flag: String in LaunchArgs.known():
 			if LaunchArgs.has(flag) and flag != "--controls":
 				@warning_ignore("return_value_discarded")
 				args.append(flag + "=" + LaunchArgs.value(flag))
