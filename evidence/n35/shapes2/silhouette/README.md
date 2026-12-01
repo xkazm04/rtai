@@ -26,3 +26,13 @@ The contractor reads three times as often as before but stays under the bar. The
 Untouched kinds move by several judges between 12-judge batches (shield robot 9/12 and 7/12, rocket trooper 5/12 and 8/12 on the
 same robot and trooper art), so a one-batch drop of an untouched kind is noise, not a result. Kinds this lane edited in the lineup: the
 contractor only (the gunner's run sheets are not drawn by the lineup).
+
+## Rejected variant: hat toned off the paving (`after_tone_rejected/`)
+- `tone.py` (gtai-art/shapes2-n35) lifted the hat's pale greys that sat within 16 levels of the arena paving 60 % toward white
+  (fewer "holes" in the flat-black dome). 12 fresh judges (seeds 801-812, 6 Sonnet + 6 Opus): contractor 2/12 (5 of 10 misses said
+  Mulroney). Not shipped; the sheets were restored to the inked version.
+
+## Note on the judged art
+The `after/` lineup was rendered before `clip.py` cleared the long muzzle's pixels under the boot line on the standing sheets
+(commit 80cabe915; 155 px across the 40 cells of the p70 walk). In the lineup's front pose that is the muzzle tip below the
+boots, 1-2 screen px at 32 px/m; everything else the judges saw is the shipped art.
