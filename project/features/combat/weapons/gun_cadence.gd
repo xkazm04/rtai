@@ -3,12 +3,6 @@ extends RefCounted
 ## Rivet's cadence comparison. The previous table values apply only to the shipped light guns.
 
 
-## Quest input and the rifle share a historical held-fire tape. Keep that path available
-## on an unmarked session until the quest can identify its scripted pilot.
-static func legacy_trigger() -> bool:
-	return LaunchArgs.value("--gun-cadence") != "new"
-
-
 static func old_profile() -> bool:
 	return LaunchArgs.value("--gun-cadence") == "old"
 

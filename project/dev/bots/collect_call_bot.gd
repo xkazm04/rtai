@@ -43,6 +43,7 @@ var _system: QuestSystem
 
 func _init(stage: CollectCallStage, system: QuestSystem) -> void:
 	_stage = stage
+	stage.set_campaign_cadence(true)
 	_system = system
 
 

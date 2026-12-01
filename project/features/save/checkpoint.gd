@@ -15,6 +15,8 @@ const UNKNOWN_BUILD: String = "unknown"
 
 var quest: String = ""
 var beat: String = ""
+## Version 1 saves predating this field used the historical campaign trigger.
+var cadence: String = "old"
 var tick: int = 0
 var master_seed: int = 0
 var state_hash: String = ""
@@ -30,6 +32,7 @@ func to_dict() -> Dictionary:
 		"build": build,
 		"quest": quest,
 		"beat": beat,
+		"cadence": cadence,
 		"tick": tick,
 		"master_seed": master_seed,
 		"state_hash": state_hash,
@@ -47,6 +50,11 @@ static func from_json(text: String) -> Checkpoint:
 		Log.warn("save", "not a %s v%d checkpoint" % [SCHEMA, VERSION])
 		return null
 	var c: Checkpoint = Checkpoint.new()
+	var profile: Variant = d.get("cadence", "old")
+	if profile not in ["old", "new"]:
+		Log.warn("save", "unknown checkpoint cadence")
+		return null
+	c.cadence = profile
 	c.quest = str(d.get("quest", ""))
 	c.beat = str(d.get("beat", ""))
 	c.build = str(d.get("build", UNKNOWN_BUILD))

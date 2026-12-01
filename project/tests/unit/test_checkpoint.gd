@@ -53,3 +53,10 @@ func test_tape_plays_history_then_records_live() -> void:
 	var h: Array[Array] = tape.history_before(8)
 	assert_eq(h[0], [0, 5])
 	assert_eq(tape.change_ticks, [0, 5, 8] as Array[int])
+
+
+func test_unknown_or_malformed_cadence_is_refused() -> void:
+	for profile: Variant in ["automatic", 1, null, ["old"]]:
+		var data: Dictionary = _sample().to_dict()
+		data["cadence"] = profile
+		assert_null(Checkpoint.from_json(JSON.stringify(data)))
