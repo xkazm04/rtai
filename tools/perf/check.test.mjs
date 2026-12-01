@@ -4,6 +4,7 @@ import { countsOf, nextBaseline, parseArgs, regressions } from './check.mjs';
 
 const DOC = {
   wall_ms: [600, 500, 16, 16, 16, 16],
+  tick: [0, 30, 60, 61, 62, 63],
   draw_calls: [10, 10, 300, 310, 320, 900],
   pipelines: [5, 3, 0, 1, 0, 0],
   tex_mb_end: 512.34,

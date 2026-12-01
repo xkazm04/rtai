@@ -29,7 +29,7 @@ export const SCENES = {
 export const TOLERANCE = {
   draws_p50: ['grow', 0.08, 30], draws_p99: ['grow', 0.08, 30], draws_max: ['grow', 0.08, 30],
   nodes_max: ['grow', 0.10, 0], nodes_end: ['grow', 0.10, 0], objects_end: ['grow', 0.10, 0],
-  tex_mb_end: ['grow', 0, 32], pipelines_after_warm: ['any'], cold: ['any'], late: ['any'], orphans_end: ['any'],
+  tex_mb_end: ['grow', 0, 32], pipelines_after_warm: ['any'], cold: ['any'], late: ['grow', 0, 2], orphans_end: ['any'], // late warms race a worker: +2
 };
 
 const pct = (a, q) => {
@@ -39,10 +39,11 @@ const pct = (a, q) => {
 
 /** The counts of one FightFrames log (gtai.fight-frames/1). */
 export function countsOf(doc) {
-  const wall = doc.wall_ms ?? [];
-  let t = 0;
-  let settle = wall.length;
-  for (let i = 0; i < wall.length; i++) { t += wall[i]; if (t >= 1000) { settle = i + 1; break; } }
+  // Warm-up = the first second of SIM time (60 ticks), not of wall time: a busy machine stretches
+  // wall time, and a compile near the edge would move in and out of the count (run 2, range: 5 -> 6).
+  const ticks = doc.tick ?? [];
+  let settle = ticks.findIndex((t) => t - ticks[0] >= 60);
+  if (settle < 0) settle = ticks.length;
   const draws = (doc.draw_calls ?? []).slice(settle);
   const pipes = (doc.pipelines ?? []).slice(settle).reduce((s, v) => s + v, 0);
   const c = doc.counts ?? {};

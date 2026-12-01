@@ -1,0 +1,4 @@
+PASS city: no count rose [draws p50 676, nodes max 3438, tex 931.8 MB, cold 17, pipelines 4]
+PASS street: no count rose [draws p50 423, nodes max 1868, tex 668.7 MB, cold 27, pipelines 8]
+PASS range: no count rose [draws p50 279, nodes max 1791, tex 837 MB, cold 29, pipelines 5]
+check: PASS; logs C:\Users\kazda\kiro\gtai-wt\wk-08-performance\build\perf\check\2026-12-01T22-42-53-021Z
