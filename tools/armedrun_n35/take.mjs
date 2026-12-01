@@ -9,6 +9,7 @@ import { mkdirSync, mkdtempSync, renameSync, rmdirSync, unlinkSync } from 'node:
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { stageProject } from '../fight_n33/stage_project.mjs';
 
 export const SCENE = 'res://dev/armedrun_n35/armed_run_take.tscn';
 
@@ -39,9 +40,18 @@ export function stackArgs(o, before, after, mp4) {
     '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', mp4];
 }
 
+function verifyRaw(movie, frames) {
+  const raw = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0',
+    '-show_entries', 'stream=width,height,avg_frame_rate,nb_frames', '-of', 'json', movie], { encoding: 'utf8' });
+  const s = JSON.parse(raw).streams[0];
+  if (s?.width !== 1920 || s.height !== 1080 || s.avg_frame_rate !== '60/1' || Number(s.nb_frames) !== frames) {
+    throw new Error(`expected ${frames} frames at 1920x1080/60 in ${movie}, got ${raw.trim()}`);
+  }
+}
+
 async function main() {
   const { ROOT } = await import('../lib/repo.mjs');
-  const { runGodot, SCRIPT_ERROR } = await import('../lib/godot.mjs');
+  const { ensureImport, runGodot, SCRIPT_ERROR } = await import('../lib/godot.mjs');
   const o = parseArgs(process.argv.slice(2));
   mkdirSync(o.out, { recursive: true });
   process.env.GTAI_TAKE_GUN = o.gun;
@@ -51,16 +61,22 @@ async function main() {
   process.env.GTAI_ARMED_WALK = o.walk ? '1' : '0';
   process.env.GTAI_ARMED_BOSS_PITCH = o.bossPitch ? '1' : '0';
   const tag = `${o.gun}_${o.ppm}ppm${o.bossPitch ? '_p55' : ''}${o.aim ? `_aim-${o.aim}` : ''}${o.walk ? '_walk' : ''}`;
+  // Movie Maker reads project.godot before the take's window resize. Import in the real project
+  // first so a fresh worktree's staged project also mounts its generated .godot directory.
+  const imported = await ensureImport();
+  if (imported.imported && imported.status !== 0) throw new Error('armed-run take import failed');
+  const stage = stageProject(ROOT, join(ROOT, 'build', 'armedrun', 'stage'));
   const capture = o.censusOnly ? '' : mkdtempSync(join(o.out, `.${tag}-`));
   const movies = {};
   for (const arm of ['off', 'on']) {
     const movie = o.censusOnly ? '' : join(capture, `${arm}.avi`);
-    const r = await runGodot(godotArgs(o, arm, movie), { headless: false, cwd: ROOT,
+    const r = await runGodot(godotArgs(o, arm, movie), { headless: false, cwd: stage, ensure: false,
       timeoutMs: 20 * 60_000, name: 'armedrun-take', stopOn: SCRIPT_ERROR });
     const census = r.out.split(/\r?\n/).find((l) => l.includes('census: armedrun'));
     if (r.status !== 0 || SCRIPT_ERROR.test(r.out) || !census) {
       throw new Error(`take ${arm} failed (status ${r.status})\n${r.out}`);
     }
+    if (movie) verifyRaw(movie, o.frames);
     console.log(`${tag} armed-run=${arm}: ${census.trim()}`);
     movies[arm] = movie;
   }
@@ -74,6 +90,7 @@ async function main() {
   renameSync(encoded, mp4);
   for (const raw of Object.values(movies)) unlinkSync(raw);
   rmdirSync(capture);
+  console.log(`both raws verified: ${o.frames} frames at 1920x1080/60 per arm`);
   console.log(`take: ${mp4}`);
 }
 
