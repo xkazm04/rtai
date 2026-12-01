@@ -7,6 +7,8 @@ const FONT_PX: int = 20
 const ROW_H: float = 28.0
 const HOLD_TICKS: int = roundi(0.6 * SimClock.TICK_RATE)
 const FADE_TICKS: int = SimClock.TICK_RATE - HOLD_TICKS
+## n35 types2 Y3: the room a row's effectiveness pip takes at its right end.
+const PIP_W: float = 30.0
 
 var _hud: HudView
 var _arena: CombatArena
@@ -23,6 +25,7 @@ static func attach(hud: HudView, stage: CollectCallStage) -> void:
 	view._wheel = stage.pilot.wheel
 	view.visible = false
 	hud.add_sibling(view)
+	TypeHintPip.attach(hud, stage.arena, stage.pilot.wheel)  # n35 types2 Y3
 
 
 ## A quest can attach its HUD mid-frame, before this view receives its first process callback.
@@ -55,7 +58,9 @@ func _draw() -> void:
 		@warning_ignore("return_value_discarded")
 		names.append(label)
 		width = maxf(width, font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_PX).x)
-	var size: Vector2 = Vector2(width + PAD * 4.0, ROW_H * ids.size() + PAD * 2.0)
+	var target: Fighter = TypeHint.target(_arena)  # n35 types2 Y3: a pip per row on a robot
+	var pip: float = PIP_W if target != null else 0.0
+	var size: Vector2 = Vector2(width + PAD * 4.0 + pip, ROW_H * ids.size() + PAD * 2.0)
 	var at: Vector2 = Vector2(ticket.position.x - PAD * 3.0 - size.x, ticket.end.y - size.y)
 	if not HudWeaponSlot.on():
 		at.y = HudView.MARGIN
@@ -78,3 +83,10 @@ func _draw() -> void:
 			FONT_PX,
 			Color.WHITE if active else Ink.CREAM
 		)
+		_pip(target, ids[i], row + Vector2(size.x - 2.0 * PAD - PIP_W * 0.5, ROW_H * 0.5))
+
+
+## n35 types2 Y3: slot `id`'s effectiveness pip against `target` centred at `at` (none: no target).
+func _pip(target: Fighter, id: StringName, at: Vector2) -> void:
+	if target != null:
+		TypeHintPip.paint(self, at, TypeHint.read(target, id, _arena.squad_ai), ROW_H * 0.42)
