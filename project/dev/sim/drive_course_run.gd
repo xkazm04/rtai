@@ -32,6 +32,18 @@ static func _service(world: DriveCourseWorld) -> VehicleService:
 	return svc
 
 
+## The arm: a handling preset and a steering mode (the menu-style static overrides).
+static func configure(preset: String, steer: String) -> void:
+	VehicleTuning.override = preset
+	VehicleControls.override = steer
+
+
+static func _pilot() -> VehicleAutopilot:
+	var p: VehicleAutopilot = VehicleAutopilot.new()
+	p.screen = VehicleControls.screen_on()
+	return p
+
+
 static func lap(profile: StringName, limit: int) -> Dictionary:
 	var w: DriveCourseWorld = DriveCourseWorld.new()
 	var svc: VehicleService = _service(w)
@@ -41,7 +53,7 @@ static func lap(profile: StringName, limit: int) -> Dictionary:
 	var car: VehicleBody = svc.spawn_parked(profile, START, Vector2.RIGHT)
 	@warning_ignore("return_value_discarded")
 	svc.try_enter(car.pos)
-	var pilot: VehicleAutopilot = VehicleAutopilot.new()
+	var pilot: VehicleAutopilot = _pilot()
 	for row: Array in LAP:
 		var at: Vector2 = row[0]
 		var entry: float = row[1]
@@ -56,6 +68,7 @@ static func lap(profile: StringName, limit: int) -> Dictionary:
 	out["wall_contacts"] = w.contacts
 	out["contact_ticks"] = w.contact_ticks
 	out["junction_entry_mps"] = entries
+	out["kerb_bumps"] = svc.controls.bumps
 	return out
 
 
@@ -87,21 +100,19 @@ static func _drive(
 ## Single right turns (east-bound into the east street's south-bound lane) entered at 8..20 m/s
 ## without the handbrake: per speed, contacts, ticks with the car's centre on the sidewalk and
 ## whether the turn completed. Clean = completed, no contact, never on the sidewalk. The highest
-## clean entry is the measured speed at the turn-in point of the last turn before the first failure.
+## clean entry is the fastest measured turn-in speed of a clean turn.
 static func sweep(profile: StringName, ticks: int) -> Dictionary:
 	var rows: Array[Dictionary] = []
 	var clean_to: float = 0.0
-	var broken: bool = false
 	for v: int in range(8, 21):
 		var r: Dictionary = _turn(profile, float(v), ticks)
 		rows.append(r)
 		var done: bool = r["completed"]
 		var hits: int = r["wall_contacts"]
 		var walked: int = r["sidewalk_ticks"]
-		var ok: bool = done and hits == 0 and walked == 0
-		if ok and not broken:
-			clean_to = r["at_entry_mps"]
-		broken = broken or not ok
+		var at_entry: float = r["at_entry_mps"]
+		if done and hits == 0 and walked == 0:
+			clean_to = maxf(clean_to, at_entry)
 	return {"highest_clean_entry_mps": clean_to, "turns": rows}
 
 
@@ -112,7 +123,7 @@ static func _turn(profile: StringName, entry: float, ticks: int) -> Dictionary:
 	@warning_ignore("return_value_discarded")
 	svc.try_enter(car.pos)
 	car.vel = Vector2.RIGHT * entry
-	var pilot: VehicleAutopilot = VehicleAutopilot.new()
+	var pilot: VehicleAutopilot = _pilot()
 	pilot.add(Vector2(192, 78), entry)
 	pilot.add(Vector2(202, 94), entry)
 	pilot.add(Vector2(202, 134), entry)

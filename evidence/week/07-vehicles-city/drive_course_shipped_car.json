@@ -11,13 +11,16 @@
    10.43,
    10.39
   ],
+  "kerb_bumps": 0,
   "lap_ticks": 1664,
   "max_slip_deg": 1.39,
   "sidewalk_ticks": 0,
   "wall_contacts": 0
  },
+ "preset": "shipped",
  "profile": "sedan",
  "schema": "gtai.drive-course/1",
+ "steer": "car",
  "sweep": {
   "highest_clean_entry_mps": 14.48,
   "turns": [

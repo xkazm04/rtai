@@ -49,6 +49,10 @@ func solid(x: float, y: float) -> bool:
 	return s
 
 
+func surface(x: float, y: float) -> int:
+	return cell(x, y)
+
+
 func set_focus(at: Vector2, _in_car: bool) -> void:
 	_focus = at
 

@@ -169,6 +169,43 @@
       "sim": true,
       "status": "live"
     },
+    "car_handling": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "shipped",
+      "decision": "2026-12-02 DECISION vehicles/handling-presets (w07 VC-10)",
+      "default": "shipped",
+      "flag": "--car-handling",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-10: vehicle_handling.json presets: tight (sharper turn-in, kerb bump), loose (more slide); shipped = the old constants (the before)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "shipped",
+        "tight",
+        "loose"
+      ]
+    },
+    "car_steer": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "car",
+      "decision": "2026-12-02 DECISION vehicles/steering (w07 VC-10)",
+      "default": "car",
+      "flag": "--car-steer",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-10: screen = the stick is the wanted heading (cross/dot, brake then reverse past 110 degrees); car = car-relative (the before)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "car",
+        "screen"
+      ]
+    },
     "cast_mulroney_trace": {
       "added": "2026-12-01",
       "area": "unclassified",

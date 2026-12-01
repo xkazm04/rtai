@@ -56,3 +56,57 @@ func test_after_step_changes_nothing() -> void:
 	VehicleControls.new().after_step(_car, _world)
 	assert_eq(_car.pos, at)
 	assert_eq(_car.vel, Vector2(10, 0))
+
+
+func _screen(mx: int, my: int) -> VehicleControls:
+	VehicleControls.override = "screen"
+	var c: VehicleControls = _read(TickInput.new(0, mx, my))
+	VehicleControls.override = ""
+	return c
+
+
+func test_screen_stick_ahead_is_throttle_straight() -> void:
+	var c: VehicleControls = _screen(TickInput.AXIS_MAX, 0)
+	assert_almost_eq(c.throttle, 1.0, 1e-6, "the car faces east, the stick points east")
+	assert_almost_eq(c.steer, 0.0, 1e-6)
+
+
+func test_screen_stick_south_steers_clockwise() -> void:
+	var c: VehicleControls = _screen(90, 90)
+	assert_gt(c.steer, 0.5, "south-east of an east-bound car: a right turn (y down)")
+	assert_gt(c.throttle, 0.9)
+
+
+func test_screen_stick_behind_brakes_then_reverses() -> void:
+	var c: VehicleControls = _screen(-TickInput.AXIS_MAX, 0)
+	assert_almost_eq(c.throttle, -1.0, 1e-6)
+	assert_eq(c.steer, 0.0)
+	c = _screen(-30, TickInput.AXIS_MAX)
+	assert_gt(c.throttle, 0.0, "100 degrees off: still a turn, not a brake")
+	assert_eq(c.steer, 1.0, "past 90 degrees: full lock")
+
+
+func test_screen_dead_zone_releases() -> void:
+	var c: VehicleControls = _screen(20, 10)
+	assert_eq(c.throttle, 0.0)
+	assert_eq(c.steer, 0.0)
+
+
+func test_tight_bumps_on_the_kerb() -> void:
+	VehicleTuning.override = "tight"
+	var w: KerbWorld = KerbWorld.new()
+	var c: VehicleControls = VehicleControls.new()
+	_car.vel = Vector2(10, 0)
+	c.after_step(_car, w)
+	_car.pos = Vector2(6.5, 0)
+	c.after_step(_car, w)
+	VehicleTuning.override = ""
+	assert_eq(c.bumps, 1)
+	assert_almost_eq(_car.vel.x, 9.4, 1e-4)
+
+
+class KerbWorld:
+	extends VehicleWorld
+
+	func surface(x: float, _y: float) -> int:
+		return SimConst.C_WALK if x > 6.0 else SimConst.C_PARK

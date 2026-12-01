@@ -4,7 +4,9 @@ extends RefCounted
 ## the stick a player would hold. Steer from the cross and dot of the heading and the way to the
 ## next point (no trig: replays stay bit-stable), throttle toward the speed that still brakes to
 ## the next point's entry speed. Used by the drive course, 08's bench route and car arrivals.
-## Car-relative output (the shipped controls): move_y < 0 is throttle, move_x the steer.
+## Car-relative output (the shipped controls): move_y < 0 is throttle, move_x the steer; with
+## `screen` (VehicleControls' --car-steer=screen) the stick points where to go, or straight back
+## to brake.
 
 ## A point counts as passed this close (m).
 var reach_m: float = 5.0
@@ -17,6 +19,7 @@ var points: PackedVector2Array = PackedVector2Array()
 ## Entry speed at each point (m/s).
 var speeds: PackedFloat64Array = PackedFloat64Array()
 var index: int = 0
+var screen: bool = false
 var laps: int = 0
 ## The forward speed when each point was passed this lap (-1 = not yet).
 var passed_at: PackedFloat64Array = PackedFloat64Array()
@@ -40,11 +43,15 @@ func input_for(car: VehicleBody) -> TickInput:
 		laps += 1 if index == 0 else 0
 		to = points[index] - car.pos
 	var s: Vector2 = steer_throttle(car, to, speeds[index])
-	return TickInput.new(
-		0,
-		clampi(roundi(s.x * TickInput.AXIS_MAX), -TickInput.AXIS_MAX, TickInput.AXIS_MAX),
-		clampi(roundi(-s.y * TickInput.AXIS_MAX), -TickInput.AXIS_MAX, TickInput.AXIS_MAX)
-	)
+	var stick: Vector2 = Vector2(s.x, -s.y)
+	if screen:
+		var dir: Vector2 = to.normalized() if to.length() > 1e-6 else car.head
+		stick = dir * s.y if s.y >= 0.0 else -car.head * -s.y
+	return TickInput.new(0, _axis(stick.x), _axis(stick.y))
+
+
+static func _axis(v: float) -> int:
+	return clampi(roundi(v * TickInput.AXIS_MAX), -TickInput.AXIS_MAX, TickInput.AXIS_MAX)
 
 
 ## (steer, throttle) in -1..1 toward a point `to` (relative) to be entered at `entry_mps`.
