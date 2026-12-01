@@ -1629,14 +1629,16 @@
       "added": "2026-12-01",
       "area": "05",
       "before": "",
+      "before_commit": "8b43244ed",
       "default": "(absent)",
       "flag": "--torch-off-arm",
       "kind": "arm",
       "lane": "d7-held",
       "note": "d7-held: the befores of the hold A/Bs (read straight from the OS args by RigOffClaw / RigGrip)",
       "retire": "7 days after default ON",
+      "retired": "2026-12-01",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "traffic_yields": {
       "added": "2026-12-01",
