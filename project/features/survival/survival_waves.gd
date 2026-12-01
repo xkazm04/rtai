@@ -1,7 +1,6 @@
 class_name SurvivalWaves
 extends GauntletWaves
-## A clear yard opens the shared pick flow. The following tick can begin another roster
-## without moving Rivet. A timeout uses the inherited overlap and live-cap rules.
+## A cleared field offers cards and a bounded repair break. Timeouts still stack immediately.
 
 var _ring: SurvivalRing
 var _spacing: int
@@ -10,12 +9,18 @@ var _early_ticks: int
 var _late_ticks: int
 var _late_from: int
 var _bounds: Rect2
+var _rest_min: int
+var _rest_max: int
+var _rest_left: int = 0
 
 
-func _init(yard: SurvivalYard) -> void:
+func _init(yard: SurvivalYard, breather: bool = true) -> void:
 	var layout: DataTable = yard.layout
 	_ring = yard.ring
 	_bounds = yard.interior
+	if breather:
+		_rest_max = CombatTuning.ticks(layout.num(layout.raw, "breather_max_s"))
+		_rest_min = mini(_rest_max, CombatTuning.ticks(layout.num(layout.raw, "breather_min_s")))
 	_spacing = layout.integer(layout.raw, "spawn_spacing_ticks")
 	_early_ticks = layout.integer(layout.raw, "wave_timeout_s") * SimClock.TICK_RATE
 	_late_ticks = layout.integer(layout.raw, "wave_timeout_late_s") * SimClock.TICK_RATE
@@ -39,7 +44,14 @@ func _between(stage: ArenaStage, tick: int) -> void:
 	if combat.wave_live:
 		combat.wave_live = false
 		_clear_block()
+		_rest_left = 0 if done else _rest_max
 		return
+	if resting():
+		var hurt: bool = combat.rivet.hp < combat.rivet.max_hp and combat.can_repair()
+		if _rest_max - _rest_left < _rest_min or hurt:
+			_rest_left -= 1
+			return
+		_rest_left = 0
 	combat.retire_wave()
 	for i: int in range(combat.hostiles.size() - 1, -1, -1):
 		if combat.squad_ai.owns(combat.hostiles[i]) and not combat.hostiles[i].alive():
@@ -47,6 +59,10 @@ func _between(stage: ArenaStage, tick: int) -> void:
 	combat.squad_ai.clear_wave()
 	_pick_wave = _run.wave
 	_schedule(stage, tick)
+
+
+func resting() -> bool:
+	return _rest_left > 0 and not done and pending.is_empty()
 
 
 func _capacity() -> int:

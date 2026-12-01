@@ -45,6 +45,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--gun-cadence",
 	"--edge-marks",
 	"--yard-floor",
+	"--breather",
 	"--sim-police",  # n18 police: quest 1's stage patrol cops replaced by the city's sim cops
 	# n7-ranged: --flash-at=side prints the muzzle flash beside the aim line (the before of HeldMuzzle)
 	"--flash-at",

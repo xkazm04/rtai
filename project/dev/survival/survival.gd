@@ -15,11 +15,22 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--pick-hold",
 	"--edge-marks",
 	"--yard-floor",
+	"--breather",
 	"--gore",
 	"--kill-feed"
 ]
 const RUN_TICKS: int = 216000
 const StreetEntry = preload("res://dev/gauntlet/gauntlet.gd")
+
+
+class YardHud:
+	extends GauntletHud
+
+	func _process(_delta: float) -> void:
+		super._process(0.0)
+		if (waves as SurvivalWaves).resting():
+			_wave.text = tr("SURVIVAL__BREATHER")
+
 
 @export var camera_ppm: float = 32.0
 
@@ -56,7 +67,11 @@ func _ready() -> void:
 	picker.configure(run.profile, StringName(args.text("--pick", "random")), run.seed)
 	picker.bind(run, session)
 	waves = GauntletWaves.attach(
-		session, run, picker, args.text("--waves", "0").to_int(), SurvivalWaves.new(session)
+		session,
+		run,
+		picker,
+		args.text("--waves", "0").to_int(),
+		SurvivalWaves.new(session, args.text("--breather", "on") == "on")
 	)
 	@warning_ignore("return_value_discarded")
 	session.stage.arena.struck.connect(_impact)
@@ -102,7 +117,7 @@ func _open_view(args: ArenaArgs) -> void:
 	add_child(cast)
 	@warning_ignore("return_value_discarded")
 	cast.attach(session.stage, view, session.world.context())
-	var hud: GauntletHud = GauntletHud.new()
+	var hud: GauntletHud = YardHud.new()
 	hud.session = session
 	hud.waves = waves
 	hud.run = run
