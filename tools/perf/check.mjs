@@ -6,7 +6,8 @@
 // Runs each scene once (editor binary, windowed on the secondary screen, 1280x800, --fixed-fps 60,
 // --disable-vsync) with FightFrames, then compares with tools/perf/baseline.json (gtai.perf-baseline/1).
 // A regression is: draw calls p50/p99/max +8 % or +30 (whichever is larger); nodes max/end +10 %;
-// texture MB end +32; any rise of pipelines after warm-up, cold or late decodes, orphans at the end.
+// texture MB end +32; any rise of pipelines or texture uploads after warm-up, cold decodes, orphans at
+// the end; late warms +2.
 // --update only tightens (a lower count replaces the baseline's); a rise needs --accept-regression,
 // which writes the new count with {lane, reason, date} beside it for the director's merge review.
 // Exit 0 PASS, 1 FAIL (one line per scene names the metric), 2 usage or a run that wrote no log.
@@ -29,7 +30,7 @@ export const SCENES = {
 export const TOLERANCE = {
   draws_p50: ['grow', 0.08, 30], draws_p99: ['grow', 0.08, 30], draws_max: ['grow', 0.08, 30],
   nodes_max: ['grow', 0.10, 0], nodes_end: ['grow', 0.10, 0], objects_end: ['grow', 0.10, 0],
-  tex_mb_end: ['grow', 0, 32], pipelines_after_warm: ['any'], cold: ['any'], late: ['grow', 0, 2], orphans_end: ['any'], // late warms race a worker: +2
+  tex_mb_end: ['grow', 0, 32], pipelines_after_warm: ['any'], cold: ['any'], uploads_after_warm: ['any'], late: ['grow', 0, 2], orphans_end: ['any'], // late warms race a worker: +2
 };
 
 const pct = (a, q) => {
@@ -51,7 +52,7 @@ export function countsOf(doc) {
     draws_p50: pct(draws, 0.5), draws_p99: pct(draws, 0.99), draws_max: draws.length ? Math.max(...draws) : 0,
     nodes_max: c.nodes_max ?? null, nodes_end: c.nodes_end ?? null, objects_end: c.objects_end ?? null, orphans_end: c.orphans_end ?? null,
     tex_mb_end: Math.round((doc.tex_mb_end ?? 0) * 10) / 10, pipelines_after_warm: pipes,
-    cold: doc.strips?.cold ?? null, late: doc.strips?.late ?? null,
+    uploads_after_warm: c.uploads_after_warm ?? null, cold: doc.strips?.cold ?? null, late: doc.strips?.late ?? null,
   };
 }
 
