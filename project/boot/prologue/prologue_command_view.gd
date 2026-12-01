@@ -24,9 +24,7 @@ func attach(view: PrologueView, stage: ArenaStage, pose: Callable, master_seed: 
 	_pose = pose
 	_stage = stage
 	_battle = view.encounter.battle
-	_audio = AudioService.new(AudioTables.shipped(), master_seed)
-	_audio.listener_fn = func() -> Vector2: return stage.arena.rivet.pos
-	view.add_child(_audio)
+	_audio = view.attach_audio(master_seed)
 	_meter = BossFight.new(_battle.spec, null, Vector2.ZERO)
 	var layer: CanvasLayer = CanvasLayer.new()
 	layer.layer = RenderLayers.canvas(&"hud")
