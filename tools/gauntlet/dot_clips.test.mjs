@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { decodePng } from '../film/png.mjs';
-import { contactSheet, encodePng, isPartner, pickWindows, positionAt, renderWindow, scoreAnswers, widenWindow } from './dot_clips.mjs';
+import { contactSheet, encodePng, isPartner, isSubject, pickWindows, positionAt, renderWindow, scoreAnswers, widenWindow } from './dot_clips.mjs';
 
 const samples = (fn, length = 40) => Array.from({ length }, (_, i) => [6 * i, ...fn(i)]);
 const actor = (uid, kind, extra = {}) => ({
@@ -169,4 +169,15 @@ test('trail and marks (n34): defaults unchanged; --marks puts a white tick every
   let white = 0;
   for (let x = 0; x < 640; x++) if (at(unmarked, x, 200).join() === '255,255,255') white++;
   assert.ok(row.length > white, 'ticks add white pixels');
+});
+
+test('subjects (n35): a recording that names its subjects offers only those kinds; others stay rings', () => {
+  const plain = track(1, [actor(1, 'cop'), actor(2, 'warden')]);
+  const prologue = { ...track(2, [actor(3, 'cop'), actor(4, 'warden')]), subjects: ['warden'] };
+  assert.equal(isSubject(plain, 'cop'), true);
+  assert.equal(isSubject(prologue, 'cop'), false);
+  const chosen = summary(pickWindows([plain, prologue], { perKind: 3, seed: 5 }));
+  assert.deepEqual(chosen.filter(([seed]) => seed === 2).map(([, kind]) => kind), ['warden']);
+  assert.equal(chosen.filter(([, kind]) => kind === 'cop').length, 1);
+  assert.equal(chosen.filter(([, kind]) => kind === 'warden').length, 2);
 });

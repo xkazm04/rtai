@@ -65,16 +65,26 @@ def table(packs, prefix):
     return "\n".join(lines)
 
 
+def item(row):
+    return row.get("img", row.get("clip"))
+
+
+def identity(row):
+    """What an image or clip truly shows: the kind (one image per kind), or for a dot clip the subject
+    window itself (kind, seed, uid, t0), since a kind has two clips."""
+    return (row["kind"], row.get("seed"), row.get("uid"), row.get("t0")) if "uid" in row else row["kind"]
+
+
 def merge(out, key_path, packs, prefix):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     canon = json.loads(Path(key_path).read_text(encoding="utf-8-sig"))
-    img_of = {row["kind"]: row["img"] for row in canon}
+    img_of = {identity(row): item(row) for row in canon}
     out.joinpath("key.json").write_text(json.dumps(canon, indent=1) + "\n")
     n = 0
     for pack in packs:
         pack = Path(pack)
-        truth = {r["img"]: r["kind"] for r in json.loads(pack.joinpath("key.json").read_text(encoding="utf-8-sig"))}
+        truth = {item(r): identity(r) for r in json.loads(pack.joinpath("key.json").read_text(encoding="utf-8-sig"))}
         for f in sorted(pack.glob(prefix + "*.json")):
             said = said_map(json.loads(f.read_text(encoding="utf-8-sig")))
             moved = {img_of[truth[img]]: kind for img, kind in said.items() if img in truth}
@@ -103,6 +113,14 @@ def selftest():
         assert json.loads((t / "m" / "answers_nb_1.json").read_text()) == {"s01": "y", "s02": "y"}
         got, _ = rates(t / "m", "answers_n")
         assert got == {"x": (1, 2), "y": (1, 2)}, got
+        clips = [{"clip": "clip_01", "kind": "x", "seed": 1, "uid": 5, "t0": 0}, {"clip": "clip_02", "kind": "x", "seed": 2, "uid": 6, "t0": 6}]
+        for name, order in (("c", clips), ("d", clips[::-1])):
+            (t / name).mkdir()
+            rows = [dict(r, clip="clip_%02d" % (i + 1)) for i, r in enumerate(order)]
+            (t / name / "key.json").write_text(json.dumps(rows))
+            (t / name / "answers_1.json").write_text(json.dumps([{"clip": "clip_01", "kind": "x"}, {"clip": "clip_02", "kind": "y"}]))
+        merge(t / "n", t / "c" / "key.json", [t / "c", t / "d"], "answers_")
+        assert json.loads((t / "n" / "answers_d_1.json").read_text()) == {"clip_01": "y", "clip_02": "x"}
     print("selftest ok")
     return 0
 

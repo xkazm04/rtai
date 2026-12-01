@@ -5,9 +5,12 @@ extends Node
 ## every 6 ticks (read-only: the run is unchanged). A foe "fires" (fx 1) when a new round in
 ## arena.shots names it, or when Rivet is struck while it is the nearest hostile within 2.5 m.
 ## godot --headless --path project res://dev/cast/cast_prologue_tracks.tscn -- \
-##   --seeds=1,2,3 --out=<abs dir>   (writes <dir>/prologue-<seed>.tracks.json)
+##   --seeds=1,2,3 --out=<abs dir> [--subjects=a,b]   (writes <dir>/prologue-<seed>.tracks.json)
 
-const KNOWN_FLAGS: PackedStringArray = ["--seeds", "--out", "--bot"]
+const KNOWN_FLAGS: PackedStringArray = ["--seeds", "--out", "--bot", "--subjects"]
+## The kinds dot_clips may pick as subjects from these tracks (the rest of the prologue cast stays
+## grey rings): the two kinds no gauntlet spawns.
+const SUBJECTS: String = "appliance_warden,sergeant_mulroney"
 const ENTRY: PackedScene = preload("res://boot/prologue/prologue.tscn")
 const PILOT: GDScript = preload("res://dev/bots/prologue_bot.gd")
 const Tracks = preload("res://dev/foes_n33/kind_tracks.gd")
@@ -17,6 +20,7 @@ const STRIKE_M: float = 2.5
 var _foes: Dictionary[int, Dictionary] = {}
 var _fired: Dictionary[int, bool] = {}
 var _seen_shots: Dictionary[int, bool] = {}
+var _subjects: PackedStringArray = []
 
 
 func _ready() -> void:
@@ -31,6 +35,7 @@ func _ready() -> void:
 		Log.error("prologue-tracks", "expected --seeds and an absolute --out")
 		get_tree().quit(2)
 		return
+	_subjects = args.text("--subjects", SUBJECTS).split(",")
 	var ok: bool = DirAccess.make_dir_recursive_absolute(out) == OK
 	for seed_text: String in args.text("--seeds").split(","):
 		LaunchArgs.parse(["--seed=" + seed_text, "--bot=" + args.text("--bot", "skipper")])
@@ -65,6 +70,7 @@ func _run(seed_value: int, path: String) -> bool:
 	for foe: Dictionary in _foes.values():
 		foe["death"] = null if foe["death"] < 0 else foe["death"]  # alive at the end: no death
 	var data: Dictionary = tracks.to_dict(run, _foes.values())
+	data["subjects"] = Array(_subjects)
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	var ok: bool = file != null and file.store_string(JSON.stringify(data) + "\n")
 	var said: String = "seed %d ticks %d ended %s kinds %s -> %s"
