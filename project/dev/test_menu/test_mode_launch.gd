@@ -11,6 +11,7 @@ const MENU: String = "res://dev/test_menu/test_menu.tscn"
 const SURVIVAL: String = "res://dev/survival/survival.tscn"
 const WAVES: String = "res://dev/gauntlet/gauntlet.tscn"
 const RANGE: String = "res://dev/range/range.tscn"
+const ARENA: String = "res://dev/arena/arena.tscn"
 const PAUSE_SCRIPT: String = "res://dev/test_menu/test_mode_pause.gd"
 ## The live-play flags every menu choice passes (the combo view and wheel controls).
 const PLAY_FLAGS: PackedStringArray = ["--pick-view", "--controls=wheel"]

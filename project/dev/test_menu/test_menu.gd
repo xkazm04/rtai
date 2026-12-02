@@ -2,7 +2,7 @@ extends Control
 ## n36 test menu (dev only): pick a test mode. Survival (the open yard), Waves (the gauntlet
 ## street) and the Shooting range (every enemy kind as a standing dummy), plus the seed, the
 ## settings card (Quest1SettingsPanel over PlayerSettings.shared()) and Quit. Mouse or keyboard
-## (arrows / Tab, Enter; 1-3 open a mode; Esc / pad B closes the settings card, else quits, asking
+## (arrows / Tab, Enter; 1-4 open a mode; Esc / pad B closes the settings card, else quits, asking
 ## first with ux_pause_menu on). The choice
 ## goes through TestModeLaunch; the mode comes back here on Esc or when its run ends.
 
@@ -12,6 +12,7 @@ const MODES: Array[Array] = [
 	[TestModeLaunch.SURVIVAL, &"MENU__MODE_SURVIVAL", &"MENU__MODE_SURVIVAL_HINT"],
 	[TestModeLaunch.WAVES, &"MENU__MODE_WAVES", &"MENU__MODE_WAVES_HINT"],
 	[TestModeLaunch.RANGE, &"MENU__MODE_RANGE", &"MENU__MODE_RANGE_HINT"],
+	[TestModeLaunch.ARENA, &"MENU__MODE_ARENA", &"MENU__MODE_ARENA_HINT"],  # UX-16 (C2 a)
 ]
 const SEED_MAX: int = 9999
 
@@ -133,6 +134,9 @@ func _quit_if(yes: bool) -> void:
 
 
 func open_settings() -> void:
+	if SettingsStore.shared().b(&"ux_pause_menu"):  # UX-06: the generated options page
+		_stack.push(OptionsPage.new(SettingsStore.shared(), DeviceProfile.shared().is_handheld()))
+		return
 	settings_card.show()
 	var first: Control = settings_card.find_next_valid_focus()
 	if first != null:
