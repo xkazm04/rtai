@@ -137,3 +137,10 @@ func test_off_the_small_stops_the_car_as_before() -> void:
 			% [r[2], r[4]]
 		)
 	)
+
+
+func test_the_same_drive_replays_the_same() -> void:
+	var a: PackedFloat64Array = _run(true, POLES)
+	var b: PackedFloat64Array = _run(true, POLES)
+	assert_false(a.is_empty())
+	assert_eq(a, b, "knock tick, speeds, hp and the end position are deterministic")
