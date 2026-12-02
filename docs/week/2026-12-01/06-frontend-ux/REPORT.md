@@ -51,6 +51,8 @@ Branch `wk-06-frontend`, last commit `b03363309`, with int-week merged in (`4719
 | HeatZoneCue mounted | DONE | `916289629` | the city sandbox (`boot/world.gd`, +1 line: World registers `CityHeat` through `HeatZoneCue.track`, the city view mounts the cue) draws 02's zone only under `--heat-zone=on`; quest 1 has no search zone (CityHeat builds it only without a quest meter). Not filmed: the zone needs `--heat-ladder=on --heat-zone=on` and a chase |
 | Vitals stills at 1920x1080 | DONE | `3843d8eed` | `--resolution 1920x1080`: `vitals_32ppm_1920x1080.png`, `vitals_48ppm_1920x1080.png` (the 48 px/m take reads like 32: the range's `--pick-view` tilt70 camera keeps its own scale; flagged) |
 
+Session 4 full gate (`node tools/evidence/run.mjs --no-bench` on `bcf492d77`, int-week incl. 02 session 2 merged): **PASS**. Lint 22/22; unit 5788 passed, 0 failed, 2 skipped; scenarios 71/71; parity bit-exact, planted mutation caught; selftest pass; export audit 1196 loaded, 0 failed.
+
 ### Session 3 (2026-12-02)
 
 | Item | State | Commit | Bar → measured |
