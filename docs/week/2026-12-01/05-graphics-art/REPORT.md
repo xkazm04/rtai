@@ -26,6 +26,8 @@ my `SEATED` meta and `show_rivet`).
 | GA-05 pronged emitter | NOT DONE | | |
 | GA-15, GA-16 | NOT DONE | | |
 
+**Session 4 gate** (`tools/evidence/run.mjs --no-bench` at `87ad6a00e`): all PASS. Lint 22/22; unit 5,778 passed, 0 failed, 2 skipped; scenarios 71/71; parity bit-exact; selftest goldens; release-compile 1,197/0.
+
 **For 07 (hooks in 07's files, one line each):** `vehicle_fire.gd` (the fuse look and debris calls; `_draw_cell` renamed `draw_cell` for `VehicleFuseLook`), `vehicle_stage_cards.gd` (`attach_fire` in `ensure`, the wreck fade in `refresh`), `vehicle_view.gd` (the wreck fade), `chunk_lift.gd` (the `CityPropBases.draw` call before the prop card), `arena_car_seat.gd` (the `SEATED` meta and `show_rivet`). All are no-ops with `--car-combat`, `--car-seat` and `--city-bases` off.
 
 ### Session 4 decision lines
