@@ -67,6 +67,7 @@ func _opening(row: Dictionary, block: Rect2i, out: Dictionary) -> Dictionary:
 		kind
 	)
 	out["door"] = at
+	out["opening"] = kind
 	out["cell"] = Vector2i(floori(at.x), floori(at.y))
 	out["chunk"] = Vector2i(floori(at.x / SimConst.CHUNK_M), floori(at.y / SimConst.CHUNK_M))
 	return out

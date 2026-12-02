@@ -21,6 +21,26 @@
       ],
       "rule": "block_nearest",
       "zone": "downtown"
+    },
+    {
+      "doc": "w07 VC-13: the downtown alley nearest the zone's middle (an 8 m service alley through a block, open at both ends); the place stands in the alley.",
+      "id": "downtown_alley",
+      "near": [
+        0.5,
+        0.5
+      ],
+      "rule": "alley_nearest",
+      "zone": "downtown"
+    },
+    {
+      "doc": "w07 VC-13: the downtown court nearest the zone's middle (a 24 m court with one mouth onto the south street); the place stands in its centre.",
+      "id": "downtown_court",
+      "near": [
+        0.5,
+        0.5
+      ],
+      "rule": "court_nearest",
+      "zone": "downtown"
     }
   ],
   "schema": "gtai.places/1"

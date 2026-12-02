@@ -20,8 +20,8 @@ func before_each() -> void:
 		if z.id == &"downtown":
 			z.alley_share = 0.6
 			z.court_share = 0.45
-			z.alley_props = [34, 39, 26, 50]
-			z.court_props = [34, 39, 26, 42, 46]
+			z.alley_props = [26, 50, 42, 46]
+			z.court_props = [26, 42, 26, 50]
 
 
 func after_each() -> void:
@@ -110,11 +110,14 @@ func test_places_find_the_openings() -> void:
 		assert_eq(_cell(cell), SimConst.C_WALK, "%s stands in its opening" % id)
 
 
-func test_off_and_absent_keys_paint_the_v35_chunk() -> void:
+func test_off_and_zero_shares_paint_the_v35_chunk() -> void:
 	var bk: Vector2i = _find(CityOpenings.ALLEY)
 	var cx: int = floori(bk.x / 2.0)
 	var cy: int = floori(bk.y / 2.0)
 	var plain: CityGen = CityGen.from_tables(DISTRICT, TEXTURES)
+	for z: CityZone in plain.zones.rows:
+		z.alley_share = 0.0
+		z.court_share = 0.0
 	var before: PackedByteArray = plain.gen_chunk(cx, cy).cells
 	assert_ne(_g.gen_chunk(cx, cy).cells, before, "the keys open the block")
 	CityOpenings.off = true

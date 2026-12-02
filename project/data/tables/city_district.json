@@ -181,6 +181,13 @@
       ]
     },
     {
+      "alley_props": [
+        26,
+        50,
+        42,
+        46
+      ],
+      "alley_share": 0.6,
       "big_roofs": [
         89,
         90,
@@ -207,6 +214,13 @@
         2
       ],
       "car_lane": 230,
+      "court_props": [
+        26,
+        42,
+        26,
+        50
+      ],
+      "court_share": 0.45,
       "density_min": 0.75,
       "density_span": 0.25,
       "doc": "Where the money lands, the city's centre: more and bigger towers (big_share, the tall landmarks), fewer empty yards and long rows, twice the plazas, the densest crowds and traffic.",
