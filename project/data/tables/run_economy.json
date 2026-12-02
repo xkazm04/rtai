@@ -11,8 +11,8 @@
     25
   ],
   "prices": {
-    "extra_pick_cost": 30,
-    "reroll_cost": 15,
+    "extra_pick_cost": 40,
+    "reroll_cost": 20,
     "reroll_step": 5
   },
   "schema": "gtai.run-economy/1"

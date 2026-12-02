@@ -68,7 +68,8 @@ static func key_name(action: StringName) -> String:
 	for ev: InputEvent in InputMap.action_get_events(action):
 		if ev is InputEventKey:
 			var k: InputEventKey = ev
-			return OS.get_keycode_string(k.physical_keycode)
+			var code: Key = k.physical_keycode if k.physical_keycode != KEY_NONE else k.keycode
+			return OS.get_keycode_string(code)  # the engine's ui_* defaults set keycode only
 		if ev is InputEventMouseButton:
 			var m: InputEventMouseButton = ev
 			match m.button_index:

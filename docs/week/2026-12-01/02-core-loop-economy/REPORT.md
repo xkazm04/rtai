@@ -177,3 +177,118 @@ The probe's drive is a straight line through the city, not the road graph, so it
 - **Mutation testing:** `boss_intel.gd` killed 4 of 8 mutants and `run_purse.gd` 5 of 8; pins were added for the survivors. The other new logic is not mutated.
 - **Batches:** the CL-07 and CL-10 flip batches, arm E, and arms F and G in the yard.
 - **Not started:** CL-17 and all takes.
+
+
+# Session 2 (saved by the director from the builder's final message)
+
+Last commit `3441937d0`. It merges int-week `457604eb0`; `launch_flags.json` and `en.po` were combined as a union. Lint passes 22/22 on every commit. `run_unit --changed` passed 5,705 tests with 0 failures. The full gate was not re-run.
+
+Every run below is 20 seeds, average bot, greedy picks unless named. "Clear" counts the bots that reached wave 5 and beat the war machine.
+
+## CL-05: more arms (`cl05/measure.md`)
+
+| Arm | Street clear | Yard clear | Notes |
+|---|---|---|---|
+| A base | 8/17 | 7/15 | |
+| E machine alone at wave 5 | 11/17 | 10/15 | HP lost 86.5 → 79.8 on the street, 90.4 → 79.0 in the yard. The stomp still kills 6 and 5. |
+| F `--war-stomp=floor` | 14/17 | 10/15 | Yard HP lost 74.7; 3 seeds better, 0 worse |
+| G floor + `--war-lead=on` | 11/17 | 11/15 | Yard HP lost 65.6; 4 better, 0 worse |
+| H floor + `--boss-counter=on` (compared with F) | 14/17 (= F) | 9/15 (F: 10/15) | Median death wave on the street: 6 → 7 |
+
+- **Escorts:** they cost about 3 bots in 17. The stomp is the wall.
+- **G in the yard:** G beats F there.
+- **H:** once the floor is in, the counter card adds nothing.
+- **E's run:** it used a commit that existed only in the run clone, so the branch never had it.
+
+## CL-16: escape probe with a road-graph drive (`heat/escape2.md`)
+
+Seconds for heat to cool:
+
+| Script | Heat | Flags off | Flags on |
+|---|---|---|---|
+| Drive along the roads | 2 | 180 (4 of 5 hit the cap) | 67 |
+| Drive along the roads | 3 | 180 (5 of 5 hit the cap) | 146 (2 hit the cap) |
+| Hide | 2 | 50 | 100 |
+| Hide | 3 | 75 | 180 |
+
+All four bars miss:
+- At heat 2, hiding takes 1.5× as long as the road drive; the bar is 2×.
+- The heat-3 drive takes 146 s, against a 60 s bar.
+- Re-sightings fell from 22 to 5.
+
+Both flags stay off. The road drive keeps meeting patrols on the roads it uses, which is a question for 04.
+
+## Flip batches
+
+**CL-07 `--boss-counter`:** MISS, stays off.
+
+| | Counter off | Counter on |
+|---|---|---|
+| Street clear | 8/17 | 8/17 |
+| Street median death wave | 5 | 5 |
+| Yard clear | 7/15 | 5/15 |
+
+**CL-10 `--purse` (street):** MISS, stays off.
+- **Average bot:** median death wave 5 in both arms; 0 of 20 alive after wave 10 in both.
+- **Expert vs average:** no change in the gap between them.
+- **Spending:** the bot bought 29 second cards and no re-rolls.
+- **Yard:** not run.
+
+**Price retune:**
+- A bug was fixed: the pacing judge read the re-roll price from the wrong key.
+- An ordinary wave pays 27 scrap.
+- Re-roll raised from 15 to 20 and second card from 30 to 40, so one wave now buys 1.35 re-rolls.
+
+## BossIntel.next_kinds for area 08
+- **What it is:** `BossIntel.next_kinds(waves: GauntletWaves) -> Array[StringName]` returns the distinct kinds of the next wave, in roster order, from the composer preview. It draws no RNG.
+- **Where to call it:** on `waves.pick_offered`, or on any tick while `waves.live_wave_count() == 0`.
+- **Headless batches:** they never emit `pick_offered`, so poll in that case.
+- **Test:** `test_pick_boss_intel.gd`.
+
+## Mutation (8 sampled mutants per file)
+
+| File | Killed |
+|---|---|
+| `progress_ledger.gd` | 3/8 |
+| `unlock_ladder.gd` | 6/8 |
+| `heat_ladder.gd` | 4/7, plus 1 timeout |
+
+New tests covering the surviving mutants are in `3117f8855`. The remaining survivors are defaults that the data table always overwrites.
+
+## Takes
+Not done, because there was no GPU window. `play_takes.mjs` now passes `--pick-hold=0`, and `play_take.gd` already forwards it.
+
+## Decision lines (session 2)
+- [2026-12-02] MEASURE wave-5 diagnosis, more arms (20 seeds, average bot, greedy; base `dbe2c91c5`; `evidence/week/02-core-loop-economy/cl05/measure.md`):
+  - E, the war machine alone at wave 5: street 8/17 → 11/17, yard 7/15 → 10/15. The stomp still kills 6 and 5.
+  - F, the stomp floor: yard 7/15 → 10/15 (3 seeds better, 0 worse).
+  - G, floor plus the leading cannon: yard 11/15 (4 better, 0 worse).
+  - H, floor plus the guaranteed counter, compared with F: street 14/17 for both, yard 10/15 → 9/15.
+
+  The stomp is the wall. The escorts cost about 3 entrants in 17, and the counter adds nothing once the floor is in.
+- [2026-12-02] MEASURE escape probe, road-graph drive (`dev/sim/heat_escape_route.gd`; `heat/escape2.md`): seconds to cool, flags off → on:
+  - drive from heat 2: 180 (4 of 5 capped) → 67;
+  - drive from heat 3: 180 (5 of 5 capped) → 146;
+  - hide at heat 2: 50 → 100;
+  - hide at heat 3: 75 → 180.
+
+  The bars miss: hiding takes 1.5× the drive at heat 2, the heat-3 drive takes 146 s against the 60 s bar, and re-sightings fell from 22 to 5. `--heat-ladder` and `--heat-zone` stay off.
+- [2026-12-02] MEASURE + DECISION boss counter flip (scout picker, counter off vs on, 20 seeds, both modes): street clear 8/17 in both arms, median death wave 5 in both; yard 7/15 → 5/15. The bar misses, so `--boss-counter` stays off.
+- [2026-12-02] MEASURE + DECISION purse flip (street; scout picker, intel and counter on; purse off vs on; average and expert bots): average bot median death wave 5 in both arms; 0 of 20 survive wave 10 in both; the gap between expert and average bots is unchanged. The bar misses, so `--purse` stays off.
+- [2026-12-02] DECISION run economy retune: reroll_cost 15 → 20 and extra_pick_cost 30 → 40. An ordinary wave pays 27 scrap, which buys 1.35 re-rolls at the new price, inside the target of 1-1.5.
+
+## Needs
+- **06:** point `PickSpendBar` at the new `card_reroll` and `card_extra` actions.
+- **03:** the gauntlet bot needs a melee approach before a counter weapon can show up in its results.
+- **04:** how cops search around `CityHeat.zone()` decides whether a road escape can cool heat in under 60 s.
+
+## For the owner
+- **J1:** the stomp floor is the lever.
+  - Street clear: F 14/17, G 11/17, E 11/17, base 8/17.
+  - Yard clear: F 10/15, G 11/15.
+- **Call 6:** a road escape from heat 3 still takes about 2.5 minutes.
+
+## Not done
+- Takes.
+- The CL-10 yard arms.
+- CL-17.

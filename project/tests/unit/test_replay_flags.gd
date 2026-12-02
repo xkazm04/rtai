@@ -49,7 +49,6 @@ func test_flags_round_trip_sorted_with_bare_switches_and_last_value() -> void:
 			"--controls=wheel",
 			"--seed=7",
 			"--result=file",
-			"--rig-order=before",
 			"--rivet-knock=off",
 			"--rivet-reload=off",
 			"--bot=expert",

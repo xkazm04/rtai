@@ -13,6 +13,7 @@ const WAVES: String = "res://dev/gauntlet/gauntlet.tscn"
 const RANGE: String = "res://dev/range/range.tscn"
 const ARENA: String = "res://dev/arena/arena.tscn"
 const CITY: String = "res://dev/sim/city_drive.tscn"
+const WORKSHOP: String = "res://dev/gauntlet/workshop_panel.tscn"  # 02 CL-13
 const PAUSE_SCRIPT: String = "res://dev/test_menu/test_mode_pause.gd"
 ## The live-play flags every menu choice passes (the combo view and wheel controls).
 const PLAY_FLAGS: PackedStringArray = ["--pick-view", "--controls=wheel"]
@@ -100,8 +101,13 @@ static func leave(mode: Node, code: int = 0) -> void:
 
 ## Unpaused (a scene change while paused would open the menu paused), back to the test menu.
 static func back_to_menu(tree: SceneTree) -> void:
+	open_scene(tree, MENU)
+
+
+## Unpaused, to `path` (the menu, or 02's workshop).
+static func open_scene(tree: SceneTree, path: String) -> void:
 	tree.paused = false
-	tree.change_scene_to_file.call_deferred(MENU)
+	tree.change_scene_to_file.call_deferred(path)
 
 
 ## Esc (the `pause` action, or ui_cancel where the game's actions are not installed) leaves.

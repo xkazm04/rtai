@@ -3,12 +3,10 @@
     "alley_print": {
       "added": "2026-12-02",
       "area": "07",
-      "before": "on",
-      "default": "on",
       "flag": "--alley-print",
-      "kind": "arm",
-      "note": "classified from its reader (09 CH-01c): features/alley/alley_hook.gd: if row.is_empty() or not OS.get_cmdline_user_args().has(\"--alley-print=on\"):",
-      "retire": "7 days after default ON",
+      "kind": "experiment",
+      "note": "classified from its reader (09 CH-01c): features/alley/alley_hook.gd: if row.is_empty() or not OS.get_cmdline_user_args().has(\"--alley-print=on\"): (=on turns it on: an experiment, corrected 2026-12-02)",
+      "retire": "owner verdict",
       "sim": false,
       "status": "live"
     },
@@ -1399,13 +1397,15 @@
       "added": "2026-12-02",
       "area": "05",
       "before": "off",
+      "before_commit": "d8730ae5e",
       "default": "on",
       "flag": "--held-small",
       "kind": "arm",
       "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/held_lod.gd: static var enabled: bool = not OS.get_cmdline_user_args().has(\"--held-small=off\")",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "hit_answer": {
       "added": "2026-12-01",
@@ -2333,14 +2333,16 @@
       "added": "2026-12-01",
       "area": "05",
       "before": "before",
+      "before_commit": "726d98ed7",
       "default": "on",
       "flag": "--rig-order",
       "kind": "arm",
       "lane": "n17-npc",
       "note": "n17 npc-react: =before, the cast rigs read the frame's sim before it ticks",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "rigs": {
       "added": "2026-12-01",
@@ -2754,14 +2756,16 @@
       "added": "2026-12-01",
       "area": "03",
       "before": "off",
+      "before_commit": "e56b40ce8",
       "default": "on",
       "flag": "--saw-part",
       "kind": "arm",
       "lane": "n7-melee",
       "note": "n7-melee: --saw-part=off parts the chainsaw's halves sideways, under Rivet (the before)",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "seed": {
       "added": "2026-12-01",
@@ -2833,27 +2837,31 @@
       "added": "2026-12-01",
       "area": "05",
       "before": "off",
+      "before_commit": "dff27441c",
       "default": "on",
       "flag": "--shot-lift",
       "kind": "arm",
       "lane": "d8-weapons",
       "note": "d8-weapons: --shot-lift=off draws rounds and hits on the ground under a tilt (the before)",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "shot_trail": {
       "added": "2026-12-01",
       "area": "05",
       "before": "off",
+      "before_commit": "2a49f69cc",
       "default": "on",
       "flag": "--shot-trail",
       "kind": "arm",
       "lane": "n7-ranged",
       "note": "n7-ranged: --shot-trail=off draws no fading path behind a round that hit (the before)",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "showcase": {
       "added": "2026-12-01",
@@ -3105,12 +3113,10 @@
     "target_rings": {
       "added": "2026-12-02",
       "area": "03",
-      "before": "on",
-      "default": "on",
       "flag": "--target-rings",
-      "kind": "arm",
-      "note": "classified from its reader (09 CH-01c): features/arena/arena_floor_view.gd: _city_rings = 1 if ArenaArgs.parse().text(\"--target-rings\") == \"on\" else 0",
-      "retire": "7 days after default ON",
+      "kind": "experiment",
+      "note": "classified from its reader (09 CH-01c): features/arena/arena_floor_view.gd: _city_rings = 1 if ArenaArgs.parse().text(\"--target-rings\") == \"on\" else 0 (=on turns it on: an experiment, corrected 2026-12-02)",
+      "retire": "owner verdict",
       "sim": false,
       "status": "live"
     },
@@ -3141,14 +3147,16 @@
       "added": "2026-12-01",
       "area": "05",
       "before": "off",
+      "before_commit": "9de6c477e",
       "default": "on",
       "flag": "--throw-sync",
       "kind": "arm",
       "lane": "n7-ranged",
       "note": "n7-ranged: --throw-sync=off starts the throw clip from 0 when the view sees it (the before)",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "throw_windup": {
       "added": "2026-12-01",
@@ -3364,25 +3372,29 @@
       "added": "2026-12-02",
       "area": "05",
       "before": "off",
+      "before_commit": "467268ac4",
       "default": "on",
       "flag": "--weapon-rack",
       "kind": "arm",
       "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/arena_weapon_rack.gd: _on = not OS.get_cmdline_user_args().has(\"--weapon-rack=off\")",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "weapon_rim": {
       "added": "2026-12-02",
       "area": "05",
       "before": "off",
+      "before_commit": "0b2ce66fb",
       "default": "on",
       "flag": "--weapon-rim",
       "kind": "arm",
       "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/weapon_art.gd: static var rim: bool = not OS.get_cmdline_user_args().has(\"--weapon-rim=off\")",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "wheel_start": {
       "added": "2026-12-01",

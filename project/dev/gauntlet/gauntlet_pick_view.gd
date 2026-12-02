@@ -30,7 +30,10 @@ func _ready() -> void:
 	_intel.name = "Intel"
 	_intel.hide()
 	_caption.add_sibling(_intel)
+	_intel.add_theme_stylebox_override(&"normal", UiTheme.banner_box())  # 06's style pass
+	_intel.add_theme_color_override(&"font_color", UiTheme.PAPER)
 	_spends = PickSpendBar.mount(center.get_node(^"Stack") as Control, waves)
+	_spends.theme = UiTheme.shared()  # 06: the menu shell's ink and paper buttons
 	@warning_ignore("return_value_discarded")
 	waves.pick_offered.connect(_present)
 	hide()

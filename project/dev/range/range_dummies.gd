@@ -91,7 +91,7 @@ func step(_stage: ArenaStage, tick: int) -> void:
 		if died:
 			_corpses[post.fighter] = tick
 		if read_log != null:
-			read_log.observe(post, tick, died, arena.rivet.pos)
+			read_log.observe(post, tick, died, arena.rivet.pos, _k_of(post))
 		if post.due(tick, RESPAWN_TICKS):
 			_stand(post)
 		elif (
@@ -181,3 +181,11 @@ func latest() -> RangePost:
 		if post.struck_tick >= 0 and (best == null or post.struck_tick > best.struck_tick):
 			best = post
 	return best
+
+
+## UX-11 (03's ask): the hit's factor as the game applies it, along Rivet -> the dummy.
+func _k_of(post: RangePost) -> float:
+	if post.fighter == null or post.last_weapon == &"":
+		return 1.0
+	var dir: Vector2 = (post.fighter.pos - arena.rivet.pos).normalized()
+	return RangeRead.k(post.fighter, post.last_weapon, dir, arena.squad_ai)

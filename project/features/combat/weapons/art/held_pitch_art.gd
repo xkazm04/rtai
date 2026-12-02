@@ -163,8 +163,6 @@ static func row_of(s: Sprite2D) -> HeldPitchRow:
 
 ## WeaponArt's paper rim: cream silhouettes RIM_WORLD_PX out in RIM_DIRS directions, under it.
 static func _rim(s: Sprite2D) -> void:
-	if not WeaponArt.rim:
-		return
 	for i: int in WeaponArt.RIM_DIRS:
 		var h: Sprite2D = Sprite2D.new()
 		h.name = "Rim%d" % i

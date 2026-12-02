@@ -12,6 +12,8 @@ extends Node
 ## `--strip-prefetch=off` turns every prefetch off.
 
 const SCAN_FRAMES: int = 20
+## How often (frames) the next wave's kinds are asked of BossIntel.next_kinds (no RNG drawn).
+const NEXT_EVERY: int = 120
 const KILLS: String = "res://data/tables/signature_kills.json"
 const ENEMIES: String = "res://data/tables/enemies.json"
 const CARDS: String = "res://data/tables/cast_cards.json"
@@ -30,11 +32,16 @@ static var _tables: Dictionary = {}
 
 var arena: CombatArena = null
 var view_art: String = ""
+## A street or yard entry's GauntletWaves (its `waves`), and 02's BossIntel script once it is in the
+## tree: between waves the NEXT wave's kinds warm before they spawn (their first walk and run sheets
+## were the cold decodes left, four in one frame on street wave 3).
+var waves: Object = null
 var _warmed: Dictionary[StringName, bool] = {}
 ## Every enemies.json kind's strip list, worked out behind the load (attach): on street wave 3 the
 ## lists of three new kinds built in one frame cost a 187 ms frame (PF-06 counts run, warm on).
 var _lists: Dictionary[StringName, PackedStringArray] = {}
 var _frame: int = 0
+var _intel: Script = null
 
 
 static func enabled() -> bool:
@@ -55,6 +62,9 @@ static func attach(parent: Node) -> void:
 	for row: Dictionary in _table(ENEMIES).get("archetypes", []):
 		var kind: StringName = StringName(str(row.get("id", "")))
 		w._lists[kind] = paths(kind, w.view_art)
+	var got: Object = parent.get("waves")
+	w.waves = got
+	w._intel = intel_script()
 	parent.add_child(w)
 	for file: String in RIVET:
 		StreetStrips.prefetch(StreetWalkerCards.DIR + w.view_art + "/" + file)
@@ -66,11 +76,42 @@ func _process(_delta: float) -> void:
 		return
 	for h: Fighter in arena.hostiles:  # one new kind a scan: the requests spread over frames
 		if h.archetype != &"" and not _warmed.has(h.archetype):
-			_warmed[h.archetype] = true
-			var list: PackedStringArray = _lists.get(h.archetype, PackedStringArray())
-			for path: String in list if _lists.has(h.archetype) else paths(h.archetype, view_art):
-				StreetStrips.prefetch(path)
+			_warm(h.archetype)
 			return
+	if waves != null and _frame % NEXT_EVERY == 1:
+		for kind: StringName in next_kinds(_intel, waves):
+			if not _warmed.has(kind):
+				_warm(kind)
+				return
+
+
+func _warm(kind: StringName) -> void:
+	_warmed[kind] = true
+	for path: String in _lists[kind] if _lists.has(kind) else paths(kind, view_art):
+		StreetStrips.prefetch(path)
+
+
+## 02's BossIntel script when the tree has one with `next_kinds` (null until wk 02's commit lands).
+static func intel_script() -> Script:
+	for c: Dictionary in ProjectSettings.get_global_class_list():
+		if str(c.get("class", "")) == "BossIntel":
+			var s: Script = load(str(c["path"])) as Script
+			for m: Dictionary in s.get_script_method_list() if s != null else []:
+				if str(m.get("name", "")) == "next_kinds":
+					return s
+	return null
+
+
+## The distinct kinds of the wave `waves` fights next (BossIntel.next_kinds), or none.
+static func next_kinds(intel: Script, on: Object) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if intel == null or on == null:
+		return out
+	var got: Variant = intel.call("next_kinds", on)
+	if got is Array:
+		for k: Variant in got:
+			out.append(StringName(str(k)))
+	return out
 
 
 ## Every strip `kind` can show under `art` (res:// paths that exist), in a fixed order.

@@ -1,0 +1,18 @@
+[
+ {
+  "n": "street",
+  "arm": "on",
+  "exit": 0,
+  "cold": 5,
+  "late": 0,
+  "tex_mb_end": 1434.5,
+  "uploads": 18,
+  "misses": [
+   "cold p70/rivet_frames.png @1",
+   "cold p70/rivet_guard.png @340",
+   "cold assault_rifle/held.png @3367",
+   "cold rocket_launcher/held.png @3414",
+   "cold pistol/held.png @3502"
+  ]
+ }
+]

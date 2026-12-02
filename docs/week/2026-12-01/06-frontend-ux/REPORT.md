@@ -40,6 +40,21 @@ Branch `wk-06-frontend`, last commit `b03363309`, with int-week merged in (`4719
 | UX-09a `hints.json` + pure `HintRules` | PARTIAL | `73024ef75` | 12 rule timelines pass; the on-screen hint layer and its mount are not built |
 | UX-06, UX-08, UX-10, UX-11, UX-13, UX-14, UX-15, UX-16 | see session 2 | | |
 
+### Session 3 (2026-12-02)
+
+| Item | State | Commit | Bar → measured |
+|---|---|---|---|
+| Merge int-week (twice) | DONE | `23d6706a5`, `d4367a709`, `b4b247d8b` | `export_presets.cfg` taken as int-week holds it (windows-test at `[preset.9]`) |
+| Range log `k` (03) | DONE | `92db00feb` | every hit row carries `k` (RangeRead.k along Rivet → dummy); schema updated |
+| Pad-only menu walk | DONE | `92db00feb` | `test_menu_pad_walk`: pad events through the viewport only (d-pad, A, B, RB, Start): title → Options → all 5 tabs → change a row → B back with focus on Options; test-mode pause → Options → back → leave asks (No focused) → B → Start resumes. It found a real fault: InputDevice asked `get_joy_info` for a pad that is not connected (engine error on any scripted pad event); fixed |
+| UX-03 batch hashes | PARTIAL | `92db00feb` | `batch.mjs --entry=survival --profile=average --pick=greedy --seeds=2 --waves=3 --jobs=1` on this branch: 2/2 ok, median wave 3, results in `evidence/week/06-frontend-ux/batch-survival-average-{1,2}.json`. No A/B against a pre-week tree: that needs a second worktree at the base (the director's; `night_worktree`). A directly launched batch run never takes the handoff path the card hangs on |
+| Stills of every new page and the vitals | DONE | `66e59c8e3` | 27 page stills (9 pages x 3 sizes) + 2 vitals stills. They showed 4 faults, all fixed in the same commit: the vitals bar drew off-screen (a CanvasLayer child has no size), the footers' engine `ui_*` key labels were blank, the options tabs clipped "Gameplay & HUD", rumble and the frame cap read as raw numbers |
+| 07's car hooks | DONE | (this commit) | car hits show damage numbers on the hull (`CombatOverlays` ← `ArenaCarCombat.car_damaged`, `DamageNumbers.add_at`); hints "Drive: [car]" (`car_near`), "It's burning. Get out: [car]" (`car_burning`), "Only one-hand guns fire from a car" (`driveby_refused`, under `--drive-by=on`) from `HintCarState` over `ArenaCarSeat` / `ArenaCarCombat`; `--range-cars` (range-local) parks the street's car kinds east of Rivet with car combat forced on |
+| Full unit suite (session 3) | DONE | `36bed3667` | after the HintLayer fix and 02's merge: 5767 passed, 1 failed (`test_player_input` keeps G and Q unbound; `card_extra` moved G -> X), the 3 affected files re-run green. Full evidence gate not re-run this session |
+| Mutation, 8 files | DONE (scores below the bars on 5) | (on `b4b247d8b` and `36bed3667`) | `--max=15` each: `menu_stack.gd` 4/14 (29 %), `pause_host.gd` 10/15 (67 %), `results_page.gd` 7/11 (64 %), `input_device.gd` 10/11 + 4 timeouts (91 %), `rebind_model.gd` 9/14 (64 %), `range_log.gd` 7/15 (47 %), `hud_vitals.gd` 5/14 (36 %, 6 survivors are `_draw` geometry, judged by the stills), `loc.gd` 10/14 (71 %). Tests that kill the named survivors were added after each run (stack wash / close signal / fit / tab dispatch / opener fallback; pause clears / quit unpauses / handled; range-log ratings, min of unsorted kills, zero-time DPS; vitals with no Rivet, fresh tail, zero max hp); not re-mutated |
+| A parse error I committed | FIXED | `2366241c0` | `74d74db31` passed a Variant to `HintCarState.fill`'s typed parameter: HintLayer failed to compile and took CombatOverlays (and the prologue, which mounts it) with it, on this branch for about an hour; never merged. The full unit suite after the fix is below |
+| 02's asks | DONE | `2366241c0` | Workshop row on the test menu and on the run-end card (opens `dev/gauntlet/workshop_panel.tscn`, unpaused); `card_reroll` (R, pad Y) and `card_extra` (X, pad X) actions in the `menu` group with their own rebind context (`weapon_slot_4` still re-rolls); the boss banner on an ink plate with a danger edge, the spend bar on the menu theme (two lines in 02's `gauntlet_pick_view.gd`, a few in `pick_spend_bar.gd`); `HeatZoneCue` draws `CityHeat.zone()` as a dashed ring (the mode that owns a CityHeat mounts it: no 06 file holds one) |
+
 ### Session 2 (2026-12-02)
 
 | Item | State | Commit | Bar → measured |
@@ -158,6 +173,11 @@ Branch `wk-06-frontend`, last commit `b03363309`, with int-week merged in (`4719
 - **01:** the prologue now mounts `CombatOverlays` (one line in `boot/prologue/prologue_game.gd`) and gets a pause host (one line in `boot/new_game_path.gd`).
 
 ## For the owner
+
+**Session 3 stills to look at** (1280x800 in `evidence/week/06-frontend-ux/stills/`; all three sizes, 1280x800, 1920x1080 and 2560x1080, in `C:\Users\kazda\kiro\gtai-masters\week-2026-12-01\06-frontend-ux\stills\`):
+- `pause_1280x800.png`, `confirm_1280x800.png`, `results_1280x800.png`, `title_1280x800.png` (the title is still off: say if it should replace the card);
+- `options_gameplay_hud_1280x800.png`, `options_audio_…`, `options_display_…`, `options_controls_…` (bindings with keys and pad columns), `options_accessibility_…`;
+- `vitals_32ppm_1920x1080.png`, `vitals_48ppm_1920x1080.png`: Rivet's health bar bottom-left above the ghost strip (C4 a; the windowed still came out 1280x800). It is still off: say if it reads, and it flips on.
 - **Pause in test modes:** Esc and the pad's Start button now pause instead of leaving. "Back to the test menu" in the pause menu leaves; `--settings=ux_pause_menu:false` restores the old behaviour.
 - **No pad:** the builder had no pad, so pause and the results card haven't been played with one.
 - **Owner calls:** the builder used the recommendations for C3, C4, C5 and C6, option (a) in each case.
