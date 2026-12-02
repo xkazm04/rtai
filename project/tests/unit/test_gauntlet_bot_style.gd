@@ -74,9 +74,43 @@ func test_camp_holds_the_shadow_of_a_box_and_walks_to_one() -> void:
 	var style: BotStyle = BotStyle.named("camp")
 	var foe: BotView.Hostile = _foe(10.0)
 	view.solid_props().append(Rect2(1.0, -1.0, 1.0, 2.0))
+	var row: Dictionary = style.begin_wave()
 	var out: GauntletBot.Intent = style.steer(_intent(Vector2.UP), view, foe, 8.0)
 	assert_eq(out.move, Vector2.ZERO, "already in the box's shadow: it stands")
 	assert_eq(style.camp_hold_ticks, 1)
+	var near: int = row.near_cover_ticks
+	assert_eq(near, 1, "a tick in the shadow counts as near cover")
 	view.player().pos = Vector2(0.0, 4.0)
 	out = style.steer(_intent(Vector2.ZERO), view, foe, 8.0)
 	assert_ne(out.move, Vector2.ZERO, "out of the shadow: it walks back behind the box")
+
+
+func test_signature_counts_ticks_distance_and_camp_near_cover() -> void:
+	var style: BotStyle = BotStyle.named("kite")
+	var foe: BotView.Hostile = _foe(10.4)
+	@warning_ignore("return_value_discarded")
+	style.steer(_intent(Vector2.UP), view, foe, 8.0)
+	assert_true(style.wave_stats.is_empty(), "nothing is counted before a wave opens a row")
+	var row: Dictionary = style.begin_wave()
+	@warning_ignore("return_value_discarded")
+	style.steer(_intent(Vector2.UP), view, foe, 8.0)
+	@warning_ignore("return_value_discarded")
+	style.steer(_intent(Vector2.UP), view, foe, 8.0)
+	var id: String = row.id
+	var ticks: int = row.ticks
+	var hist: Dictionary = row.dist_m
+	assert_eq(id, "kite")
+	assert_eq(ticks, 2)
+	assert_eq(hist, {"10": 2})
+	var next: Dictionary = style.begin_wave()
+	var fresh: int = next.ticks
+	ticks = row.ticks
+	assert_eq(fresh, 0, "a new wave gets a fresh row")
+	assert_eq(ticks, 2, "the old row keeps its counts")
+
+
+func test_brawl_writes_no_signature() -> void:
+	var style: BotStyle = BotStyle.named("brawl")
+	@warning_ignore("return_value_discarded")
+	style.steer(_intent(Vector2.UP), view, _foe(5.0), 8.0)
+	assert_true(style.wave_stats.is_empty())

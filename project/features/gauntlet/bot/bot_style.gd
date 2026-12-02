@@ -20,12 +20,17 @@ const KITE_MELEE_M: float = 5.0
 const KITE_ANY_M: float = 4.0
 const RUSH_STOP_M: float = 1.4
 const CAMP_HOLD_M: float = 0.6
+## The signature bar's "near a cover box" (PLAN AI-11): a camp tick within this of its shadow spot.
+const CAMP_NEAR_M: float = 1.0
 
 var id: StringName = BRAWL
 ## Per-style signals (BotStreetStats reads them): ticks each rule steered.
 var kite_backoff_ticks: int = 0
 var rush_ticks: int = 0
 var camp_hold_ticks: int = 0
+## The current wave's signature (BotStyleStats puts it in the wave row; brawl never writes one):
+## ticks steered on a live foe, target distance by whole metre, camp ticks near the shadow spot.
+var wave_stats: Dictionary = {}
 
 
 static func named(style: String) -> BotStyle:
@@ -42,6 +47,7 @@ func steer(
 		return intent
 	var me: BotView.Player = view.player()
 	var distance: float = me.pos.distance_to(foe.pos)
+	_note(distance)
 	match id:
 		KITE:
 			_kite(intent, view, foe, distance)
@@ -80,8 +86,33 @@ func _camp(intent: GauntletBot.Intent, view: BotView, foe: BotView.Hostile, cove
 	var route: BotCover.Route = BotCover.seek(view, foe.pos, cover_m)
 	if not is_finite(route.length):
 		return
+	if route.length <= CAMP_NEAR_M and not wave_stats.is_empty():
+		wave_stats.near_cover_ticks += 1
 	if route.length <= CAMP_HOLD_M:
 		intent.move = Vector2.ZERO
 		camp_hold_ticks += 1
 	else:
 		intent.move = route.step
+
+
+## A fresh signature row for the next wave (the old row stays with its wave).
+func begin_wave() -> Dictionary:
+	wave_stats = {
+		"id": String(id),
+		"ticks": 0,
+		"dist_m": {},
+		"near_cover_ticks": 0,
+		"kills": 0,
+		"melee_kills": 0,
+	}
+	return wave_stats
+
+
+func _note(distance: float) -> void:
+	if wave_stats.is_empty():
+		return
+	wave_stats.ticks += 1
+	var bucket: String = str(mini(floori(distance), 60))
+	var hist: Dictionary = wave_stats.dist_m
+	var seen: int = hist.get(bucket, 0)
+	hist[bucket] = seen + 1
