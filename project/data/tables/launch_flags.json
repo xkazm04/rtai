@@ -2756,14 +2756,16 @@
       "added": "2026-12-01",
       "area": "03",
       "before": "off",
+      "before_commit": "e56b40ce8",
       "default": "on",
       "flag": "--saw-part",
       "kind": "arm",
       "lane": "n7-melee",
       "note": "n7-melee: --saw-part=off parts the chainsaw's halves sideways, under Rivet (the before)",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "seed": {
       "added": "2026-12-01",
