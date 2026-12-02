@@ -8,9 +8,9 @@
 
 Result:
 - Blade cells (11): the judges see no difference between the arms (every blade pair "same"). Under this fresh
-  judging 10 of 11 already reach reaction 2 in at least 2 of 3 judges on BOTH arms (katana on the patrol cop,
-  contractor, SWAT, rocket trooper and warden; plasma sword on all six) — the routes2 W3 reframing already lifted
-  them; plasma_sword/riot_cop is 2 of 3 too. Only katana on the contractor-like cells sits at 1 for judge 1.
+  judging all 11 already reach reaction 2 in at least 2 of 3 judges on BOTH arms (judge 1 gave 1 to katana on the
+  patrol cop, contractor, SWAT and rocket trooper and to plasma sword on the riot cop): the routes2 W3 reframing
+  already lifted them.
 - Baton lock on the thug and gunner: judges 1 and 3 both pick the `on` take as reading better (2 of 3 confirm the
   change), but reaction >= 2 only from 1 of 3 judges: not enough to retire those cells.
 - Baton on the rocket trooper (the launcher drop): not built.
