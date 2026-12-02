@@ -22,6 +22,10 @@
         "stomp": {
           "pattern": "^[a-z][a-z0-9_]*_stomp[.]png$",
           "type": "string"
+        },
+        "strike": {
+          "pattern": "^[a-z][a-z0-9_]*_strike[.]png$",
+          "type": "string"
         }
       },
       "required": [

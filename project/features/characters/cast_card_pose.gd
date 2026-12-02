@@ -70,6 +70,8 @@ func path_for(rig: CutRig) -> String:
 			return sheets.hit
 	if StreetWalkerFall.down(rig):
 		return sheets.fall
+	if RiotAttackCard.cast_strike(rig, sheets.strike):
+		return sheets.strike
 	return sheets.attack if attack >= 0 else locomotion()
 
 
@@ -110,7 +112,8 @@ static func face_hit(rig: CutRig, card: Sprite2D, pose: CastCardPose) -> void:
 
 static func row(rig: CutRig, stride: int) -> int:
 	var pose: CastCardPose = of(rig)
-	if pose != null and pose.attack >= 0:
+	var striking: bool = RiotAttackCard.row(rig, rig.head_card, -1) >= 0
+	if pose != null and pose.attack >= 0 and not striking:
 		return pose.attack
 	return RiotAttackCard.row(rig, rig.head_card, stride)
 

@@ -18,6 +18,8 @@ const SHEETS: Dictionary[String, String] = {
 	"cop/head_swat": "swat_strike.png",
 }
 const CELL_RATIO: float = 256.0 / 192.0  # StreetCopWalk.CELL_RATIO (a const cycle otherwise)
+## The cast cards' strike sheets (CastCards.Sheets.strike), drawn while `strikes` is on.
+const CAST_SHEETS: PackedStringArray = ["contractor_strike.png"]
 ## Card fill per sheet: the riot rows' (moved from StreetCopWalk.FILL), the strikes' as their walks.
 const FILLS: Dictionary[String, float] = {
 	"p70/cop_riot_attack.png": 1.11 * CELL_RATIO,
@@ -26,6 +28,8 @@ const FILLS: Dictionary[String, float] = {
 	"p55/cop_patrol_strike.png": 1.08 * CELL_RATIO,
 	"p70/swat_strike.png": 1.14 * CELL_RATIO,
 	"p55/swat_strike.png": 1.07 * CELL_RATIO,
+	"p70/contractor_strike.png": CELL_RATIO,
+	"p55/contractor_strike.png": CELL_RATIO,
 }
 
 static var on: bool = not OS.get_cmdline_user_args().has("--riot-tell=off")
@@ -45,7 +49,14 @@ static func strip(rig: CutRig, art: String, row_key: String) -> String:
 
 
 static func is_sheet(path: String) -> bool:
-	return path.get_file() in SHEETS.values()
+	return path.get_file() in SHEETS.values() or path.get_file() in CAST_SHEETS
+
+
+## True while a cast card's rig swings and its strike sheet `path` may draw (CastCardPose).
+static func cast_strike(rig: CutRig, path: String) -> bool:
+	if not strikes or path.is_empty() or rig.strike_arm < 0:
+		return false
+	return rig.throw_t < 0.0 and rig.reload_k < 0.0 and ResourceLoader.exists(path)
 
 
 ## The drawing for a strike clip at `t` seconds of phases (windup, active, recovery).

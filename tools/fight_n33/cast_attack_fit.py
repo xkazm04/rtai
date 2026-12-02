@@ -9,7 +9,10 @@ not jump. Rows: 0 cocking, 1 cocked, 2 the blow (design rows 1-3), 3 recovery = 
 standing cell (row 1), as RiotAttackCard reads them.
 
   python -I tools/fight_n33/cast_attack_fit.py <design png> --walk=<walk sheet> --out=<sheet name>
-      [--pitch=p70] [--cell=240x256] [--dest=<dir>] [--proof=<png>]
+      [--pitch=p70] [--cell=240x256] [--seat=card|walk] [--one-scale] [--dest=<dir>] [--proof=<png>]
+  --one-scale: one scale (the rows' median) for all three rows.
+  --seat=walk sets each figure on the walk cell's own sole row (a cast card such as the contractor's,
+  anchored by its walk), --seat=card on StreetWalkerCards.FOOT_Y (the cop cards, the default).
   python -I tools/fight_n33/cast_attack_fit.py --selftest
 """
 
@@ -88,7 +91,7 @@ def design_cells(design):
              for c in range(5)] for r in range(4)]
 
 
-def build(design, walk, cell):
+def build(design, walk, cell, seat_on="card", one_scale=False):
     figs = design_cells(design)
     sheet = Image.new("RGBA", (cell[0] * 5, cell[1] * 4), (0, 0, 0, 0))
     foot = cell[1] * FOOT_Y - 1.0
@@ -97,10 +100,12 @@ def build(design, walk, cell):
     # the five columns of the walk's body height over the design figure's.
     ks = [float(np.median([body_height(stands[c]) / body_height(figs[r][c]) for c in range(5)]))
           for r in range(3)]
+    if one_scale:  # a wide hat brim or a level tool can fool one row's body height: share the median
+        ks = [float(np.median(ks))] * 3
     scales = ks
     for col in range(5):
         stand = stands[col]
-        target = (sole(stand)[0], foot)
+        target = (sole(stand)[0], foot if seat_on == "card" else sole(stand)[1])
         rows = [figs[r][col] for r in range(3)]
         rows = [f.resize((max(1, round(f.width * ks[r])), max(1, round(f.height * ks[r]))), Image.LANCZOS)
                 for r, f in enumerate(rows)]
@@ -146,7 +151,7 @@ def main(argv):
     pitch = a.get("pitch", "p70")
     cw, ch = (int(v) for v in a.get("cell", "240x256").split("x"))
     walk = Image.open(VIEW / pitch / a["walk"]).convert("RGBA")
-    sheet, scales = build(Image.open(argv[0]).convert("RGB"), walk, (cw, ch))
+    sheet, scales = build(Image.open(argv[0]).convert("RGB"), walk, (cw, ch), a.get("seat", "card"), "--one-scale" in argv)
     dest = Path(a.get("dest", VIEW)) / pitch
     dest.mkdir(parents=True, exist_ok=True)
     sheet.save(dest / a["out"])
