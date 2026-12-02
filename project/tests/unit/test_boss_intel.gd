@@ -64,3 +64,15 @@ func test_counters_keep_pool_order_and_main_robot_counts_robots_only() -> void:
 	]
 	assert_eq(BossIntel.main_robot(roster), &"shield_robot")
 	assert_eq(BossIntel.main_robot([&"patrol_cop"] as Array[StringName]), &"")
+
+
+func test_plates_only_on_spawned_robots_and_wall_signatures_and_wave_zero_clamps() -> void:
+	assert_eq(BossIntel.plate_k(&"riot_cop", BossIntel.FRONT), 0.5, "wall signature plate")
+	assert_eq(
+		BossIntel.plate_k(&"robot_thug", BossIntel.FRONT), 1.0, "no plate: not spawned, no wall"
+	)
+	assert_eq(BossIntel.plate_k(&"shield_robot", BossIntel.FRONT), 0.2)
+	assert_eq(BossIntel.plate_k(&"no_such_kind", BossIntel.FRONT), 1.0)
+	var composer: GauntletComposer = _composer()
+	assert_eq(BossIntel.boss_wave(composer, 0, 5), 5, "wave 0 previews from wave 1")
+	assert_eq(BossIntel.boss_wave(composer, 6, 3), 0, "no boss in 6..8")
