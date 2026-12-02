@@ -1,0 +1,63 @@
+{
+  "blast": {
+    "blast_damage": 3,
+    "blast_m": 4.5,
+    "chain_hp": 60,
+    "chain_m": 3.5,
+    "doc": "A car pushed to D2 catches fire and blows fuse_s later (the tell); a car wrecked outright blows at once. The blast deals blast_damage fighter hp at the centre, linear to 0 at blast_m, to every exposed live fighter not shielded by wall_high or cover_high; knockdown inside knock_m; Rivet takes rivet_k of it (owner Call 2, recommended half); cars within chain_m take chain_hp car hp (so a row ripples with fuse delays); the wreck leaves a fire patch of fire_r_m for fire_s at fire_dps fighter hp per second.",
+    "fire_dps": 0.5,
+    "fire_r_m": 1.6,
+    "fire_s": 24,
+    "fuse_s": 4,
+    "knock_m": 2.5,
+    "rivet_k": 0.5
+  },
+  "cars": {
+    "doc": "A car's weapon armour in the shape of an enemies.json row, read through the same DamageResist row parser robots use: resist per damage type (absent = 1.0, clamped to DamageResist MIN_K..MAX_K), plate_ignore (cars have no plate: unused) and light_floor (the least factor a light round takes under --light-floor). hp_units: the fighter hp a car's 100 hp stands for, per archetype (vehicle_handling.json ids); a hit of `amount` fighter hp moves amount x factor / hp_units x 100 car hp.",
+    "hp_units": {
+      "ambulance": 12,
+      "bike": 3,
+      "hatchback": 7,
+      "pickup": 10,
+      "police_cruiser": 10,
+      "sedan": 8,
+      "taxi": 8,
+      "van": 11
+    },
+    "light_floor": 0.5,
+    "resist": {
+      "blast": 2,
+      "blunt": 0.6,
+      "electric": 0.5,
+      "fire": 1.2,
+      "pierce": 0.5,
+      "plasma": 1.5,
+      "rend": 1.5,
+      "slash": 0.2
+    }
+  },
+  "doc": "Cars as combat objects (w07 VC-02..VC-08, `--car-combat`): what weapons do to a car (cars), the fuse, blast and chain (blast), how long wrecks stay as cover (wrecks: a DecayLedger like the corpses), the car against fighters (ram) and the driver's share of the hits on his car (seat). Numbers are combat balance's (area 03) to tune; the proposed ones give a sedan 16 pistol rounds and one direct rocket.",
+  "ram": {
+    "doc": "A moving car against a live hostile in its footprint grown by the body radius: closing speed v_n at least ram_min_mps deals ram_k x (v_n - ram_min_mps) fighter hp as car_ram, knockdown from knock_mps, once per car-fighter pair per gap_ticks; the car loses v_n x m_f / (m_c + m_f) with the fighter's bodies.json class mass unless mass_by_kind names the enemy kind.",
+    "gap_ticks": 30,
+    "knock_mps": 4,
+    "mass_by_kind": {
+      "shield_robot": 900,
+      "war_machine": 2500
+    },
+    "ram_k": 0.25,
+    "ram_min_mps": 3
+  },
+  "schema": "gtai.vehicle_combat/1",
+  "seat": {
+    "doc": "Rivet in the driver's seat: from D2 on he takes seat_share of each hit on his car (owner Call 3, recommended b); a car that blows with him inside throws him out at the door with the blast's rivet_k.",
+    "seat_share": 0.25
+  },
+  "wrecks": {
+    "cap": 6,
+    "doc": "Under --car-combat a wreck lingers linger_s as cover, then fades over fade_s and is released (body and boxes); while more than cap - room linger the oldest starts its fade early, and never more than cap are kept (DecayLedger, the corpse rule). Off: vehicle_handling.json wreck_s.",
+    "fade_s": 2,
+    "linger_s": 90,
+    "room": 2
+  }
+}

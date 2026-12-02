@@ -1,0 +1,24 @@
+{
+  "note": "Every tools/**/*.test.mjs is in exactly one tier: slow (a reason each) or fast (the rest); quarantine runs nowhere and needs an owner area (09 CH-05b). Census 2026-12-02: 174 files, 150 s sequential.",
+  "quarantine": {
+    "tools/evidence/cites.test.mjs": "area 09: pins the exact MISSING cites of docs/decisions.md; a new line cites evidence/n35/swatriot/feet.md (the file is feet/feet.md). Fix the decision line or the pin",
+    "tools/gauntlet/tune.test.mjs": "area 02: tune expects 3.2, gets 2 (rotted against the current gauntlet tables; 17 s)",
+    "tools/ground/props/strip_cards.test.mjs": "area 05: expects 8 strip cards, gets 3 (rotted against the current props)"
+  },
+  "schema": "gtai.tool-tiers/1",
+  "slow": {
+    "tools/film/kill_reel.test.mjs": "spawns reel steps (8 s)",
+    "tools/film/kill_reel_scout.break.test.mjs": "spawns the reel scout end to end (26 s, 2026-12-02 census)",
+    "tools/film/live_tree.break.test.mjs": "real git trees (2 s)",
+    "tools/gate/precommit.break.test.mjs": "runs the pre-commit gate in temp repos (2 s)",
+    "tools/gauntlet/night.test.mjs": "spawns gauntlet nights (3 s)",
+    "tools/gauntlet/night_death.test.mjs": "spawns gauntlet nights (3 s)",
+    "tools/lib/godot.test.mjs": "spawns process trees for the Godot launcher (7 s)",
+    "tools/lib/godot_stop.break.test.mjs": "kills spawned process trees (7 s)",
+    "tools/merge/clash.test.mjs": "real git worktrees; failed on an inherited env var in hooks (5 s)",
+    "tools/merge/morning_run.break.test.mjs": "timing-bound adversarial test (a 0.04-minute step budget, morning_run.break.test.mjs:134); failed in hooks under load",
+    "tools/merge/morning_run.test.mjs": "runs real git merges in temp repos (6 s)",
+    "tools/merge/step_guard.break.test.mjs": "timing-bound adversarial test; failed in hooks under load (n33-n35 FRICTION, step_guard.break.test.mjs:277)",
+    "tools/mutate/bake_process.test.mjs": "spawns the bake process (4 s)"
+  }
+}

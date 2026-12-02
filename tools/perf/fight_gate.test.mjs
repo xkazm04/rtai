@@ -26,12 +26,16 @@ test('every arm takes every slot over the rounds, and odd rounds run reversed', 
   assert.equal(first.size, 3);
 });
 
-test('the scenes run at combo, 32 px/m, a fixed length', () => {
-  for (const user of Object.values(SCENES)) {
-    assert.ok(user.includes('--view=combo'));
-    assert.ok(user.includes('--ppm=32'));
-    assert.ok(user.some((u) => u.startsWith('--frames-ticks=')));
+test('the arena scenes run at combo, 32 px/m; every scene opens through perf_entry and has a fixed length', () => {
+  for (const name of ['city', 'horde']) {
+    assert.ok(SCENES[name].includes('--view=combo'));
+    assert.ok(SCENES[name].includes('--ppm=32'));
   }
+  for (const user of Object.values(SCENES)) {
+    assert.ok(user[0].startsWith('--open='), 'windows-perf opens the scene --open names');
+    assert.ok(user.some((u) => u.startsWith('--frames-ticks=') || u.startsWith('--waves=')));
+  }
+  assert.deepEqual(Object.keys(SCENES), ['city', 'horde', 'street', 'survival', 'range']);
 });
 
 test('the summary pairs each arm with the base per round and prints the A/A floor', () => {
@@ -49,4 +53,9 @@ test('the summary pairs each arm with the base per round and prints the A/A floo
   const text = report('city', s, runs, arms);
   assert.match(text, /A\/A floor \(base~aa - base\)/);
   assert.match(text, /new - base: p50 \+0\.500/);
+});
+
+test('PF-07: `+` tokens of an arm are engine arguments', async () => {
+  const { splitEngine } = await import('./fight_gate.mjs');
+  assert.deepEqual(splitEngine(['+--audio-driver', '+Dummy', '--warm-kills=on']), { engine: ['--audio-driver', 'Dummy'], user: ['--warm-kills=on'] });
 });

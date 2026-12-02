@@ -24,6 +24,7 @@ import { pathToFileURL } from 'node:url';
 import { PROJECT, ROOT, readJson } from '../lib/repo.mjs';
 import { SCRIPT_ERROR, describe, removeStale, runGodot } from '../lib/godot.mjs';
 import { digestLines, parseJunit, slowest } from './junit.mjs';
+import { newLeakers, parseLeaks } from './leaks.mjs';
 import { classifyRerun, flakeEntry, recordFlake } from './flakes.mjs';
 import { changedFiles, mapChanges, realIndex } from './test_map.mjs';
 import { TRIAGE_NAME, blockLines, triage, writeTriage } from './triage.mjs';
@@ -208,12 +209,18 @@ export async function runUnit(outDir, opts = {}) {
   if (counts.passed + counts.failed === 0) problems.push('zero tests ran');
   if (counts.failed > 0) problems.push(`${counts.failed} failing`);
   if (n) problems.push(`FLAKY ${n}`);
+  // 09 CH-04 phase 2: a script that leaves shared state behind fails unless tools/tests/leak_allow.json lists it
+  const leaks = parseLeaks(gut.r.out);
+  const leakers = newLeakers(leaks);
+  if (leakers.length) problems.push(`LEAK ${leakers.length} script(s) not in tools/tests/leak_allow.json: ${leakers.join(', ')}`);
   const green = problems.every((p) => p.startsWith('FLAKY'));
   // a named test file that does not exist never ran: green elsewhere is not a pass (hero n11 REQUEST)
   const unverifiable = green && plan.unmatched?.length > 0;
   const ok = green && !unverifiable;
   const tally = `${counts.passed} passed, ${counts.failed} failed, ${counts.skipped} skipped`;
-  const scope = (plan.skipped ? `, slow tier skipped (${plan.skipped} file)` : '') + (n ? `, FLAKY ${n}` : '');
+  const leakScripts = new Set(leaks.map((l) => l.script)).size;
+  const scope = (plan.skipped ? `, slow tier skipped (${plan.skipped} file)` : '') + (n ? `, FLAKY ${n}` : '')
+    + (leakScripts ? `, LEAK ${leakScripts} allowlisted script(s)` : '');
   const summary = ok ? `unit-tests: ${tally} (GUT, headless${scope})` : unverifiable
     ? `unit-tests: UNVERIFIABLE: --select=${plan.unmatched.join(',')} matched no test file and never ran (${tally} in the rest)`
     : `unit-tests: ${problems.join('; ')} (${tally})`;

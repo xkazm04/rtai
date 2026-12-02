@@ -23,6 +23,8 @@ signal contract_started(id: StringName)
 signal contract_completed(id: StringName)
 signal vehicle_entered(vehicle_id: int)
 signal vehicle_exited(vehicle_id: int)
+## A car in a fight was wrecked by weapons or a blast and blew (w07 VC-04; cause: blast).
+signal vehicle_wrecked(vehicle_id: int, cause: StringName)
 ## A car hit a person (victim = the bubble sim slot): killed, or knocked down.
 signal pedestrian_struck(victim_id: int, killed: bool)
 ## The next wave of a combat encounter began (encounter = its place id, wave from 1).

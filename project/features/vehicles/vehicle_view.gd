@@ -112,7 +112,7 @@ func _process(_delta: float) -> void:
 		counts[k] += 1
 		_put(_shadow, ns, xf.translated(off), SHADOW, b)
 		ns += 1
-	_marked_traffic(counts)
+	VehicleViewMarked.lay(service, _bodies, counts, CAP)
 	for k: int in _bodies.size():
 		_bodies[k].visible_instance_count = counts[k]
 	_shadow.visible_instance_count = ns
@@ -177,24 +177,3 @@ static func _put(mm: MultiMesh, i: int, xf: Transform2D, c: Color, b: VehicleBod
 	mm.set_instance_transform_2d(i, xf)
 	mm.set_instance_color(i, c)
 	mm.set_instance_custom_data(i, Color(float(b.art), float(b.state), 0.0, 0.0))
-
-
-## Overlays for the marked sim traffic (VehicleTraffic.state D1 / HIJACKED); flat views only.
-func _marked_traffic(counts: PackedInt32Array) -> void:
-	var book: VehicleTraffic = service.traffic
-	if book == null or book.state.is_empty() or VehicleCards.atlas() != null:
-		return
-	var recs: PackedFloat64Array = service.world.cars_near(service.world.player_pos(), 1e6)
-	for r: int in range(0, recs.size(), VehicleWorld.CAR_STRIDE):
-		var st: int = book.state.get(int(recs[r]), VehicleBody.State.INTACT)
-		if st != VehicleBody.State.D1 and st != VehicleBody.State.HIJACKED:
-			continue
-		if counts[st] >= CAP:
-			continue
-		var head: Vector2 = Vector2(recs[r + 4], recs[r + 5])
-		var xf: Transform2D = car_xf(Vector2(recs[r + 2], recs[r + 3]), head)
-		var mm: MultiMesh = _bodies[st]
-		mm.set_instance_transform_2d(counts[st], xf)
-		mm.set_instance_color(counts[st], Color.WHITE)
-		mm.set_instance_custom_data(counts[st], Color(recs[r + 7], float(st), 0.0, 0.0))
-		counts[st] += 1

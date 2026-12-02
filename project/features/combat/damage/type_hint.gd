@@ -53,12 +53,11 @@ static func type_of(id: StringName) -> StringName:
 
 
 ## EFFECTIVE / NORMAL / POOR for wheel slot `id` against `h`'s front (`squad` gives the plate).
-## n36 soften: a light round reads at least the robot's light floor (DamageResist.light_floor).
+## n36 soften: a light round reads at least the robot's light floor. wk03 CB-13: read through
+## DamageReadout (the game's factor), so a blast reads its skipped plate as the hit takes it.
 static func read(h: Fighter, id: StringName, squad: ArenaSquad) -> int:
-	var type: StringName = type_of(id)
 	var weapon: StringName = MeleeTable.CLAW if id == RivetWheel.HANDS else id
-	var k: float = maxf(front_k(h, type, squad), DamageResist.light_floor(h.archetype, weapon))
-	return rate(k, DamageResist.ignores_plate(h.archetype, type))
+	return DamageReadout.read(h, weapon, -h.facing, squad).rating
 
 
 ## The read of a front figure `k` (resist x plate); a type that skips the plate is effective.

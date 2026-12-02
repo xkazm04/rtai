@@ -183,6 +183,42 @@
         "on"
       ]
     },
+    "car_cam": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "fixed",
+      "decision": "2026-12-02 DECISION vehicles/car-camera (w07 VC-09)",
+      "default": "fixed",
+      "flag": "--car-cam",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-09: speed = the car zoom eases 36 to 26 px/m with speed, lead cap 10 m (camera.json car.speed); fixed = 48 px/m, 7 m (the before)",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "fixed",
+        "speed"
+      ]
+    },
+    "car_combat": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-02 DECISION vehicles/car-cover (w07 VC-02)",
+      "default": "off",
+      "flag": "--car-combat",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-02..05: cars stop rounds both ways, take typed weapon damage, burn at D2 and blow after a fuse, wrecks linger as cover; off = cars are invisible to combat (the before)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "car_doors": {
       "added": "2026-12-01",
       "area": "07",
@@ -193,6 +229,61 @@
       "retire": "owner verdict",
       "sim": true,
       "status": "live"
+    },
+    "car_handling": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "shipped",
+      "decision": "2026-12-02 DECISION vehicles/handling-presets (w07 VC-10)",
+      "default": "shipped",
+      "flag": "--car-handling",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-10: vehicle_handling.json presets: tight (sharper turn-in, kerb bump), loose (more slide); shipped = the old constants (the before)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "shipped",
+        "tight",
+        "loose"
+      ]
+    },
+    "car_seat": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-02 DECISION vehicles/seat (w07 VC-07)",
+      "default": "off",
+      "flag": "--car-seat",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-07/08: key 1 beside a stage car seats Rivet (hidden from rounds, the car meets walls and city cells, a share of hits from D2, thrown out when it blows) and the car rams fighters; off = stage cars are for ghosts only (the before)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "car_steer": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "car",
+      "decision": "2026-12-02 DECISION vehicles/steering (w07 VC-10)",
+      "default": "car",
+      "flag": "--car-steer",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-10: screen = the stick is the wanted heading (cross/dot, brake then reverse past 110 degrees); car = car-relative (the before)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "car",
+        "screen"
+      ]
     },
     "cast_mulroney_trace": {
       "added": "2026-12-01",
@@ -246,6 +337,24 @@
       "note": "05 GA-08: =on every solid streamed-city prop stands on its dark contact base (PropBase); off = no base (before)",
       "retire": "7 days after default ON",
       "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "city_cover": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-02 DECISION combat/city-cover (w07 VC-15)",
+      "default": "off",
+      "flag": "--city-cover",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-15: quest 1 rounds stop at city cells (buildings, props, parked cars) and, with --car-combat, at the stage cars; off = rounds cross buildings (the before). Default stays off until area 04 guards see through StageCells.first_solid",
+      "retire": "owner verdict",
+      "sim": true,
       "status": "live",
       "values": [
         "off",
@@ -431,6 +540,20 @@
       "sim": false,
       "status": "live"
     },
+    "drive_start": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "",
+      "decision": "2026-12-02 DECISION vehicles/drive-start (w07 VC-18)",
+      "default": "",
+      "flag": "--drive-start",
+      "kind": "dev",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-18: <place id | x,y>: free roam starts Rivet on foot beside a parked sedan there (boot/drive_start.gd); absent = the usual start",
+      "retire": "keep: the drive start for feel takes and the menu City drive",
+      "sim": true,
+      "status": "live"
+    },
     "edge_marks": {
       "added": "2026-12-01",
       "area": "02",
@@ -489,6 +612,24 @@
       "retire": "keep: dev",
       "sim": true,
       "status": "live"
+    },
+    "execution_open": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-02 DECISION cb react CB-05",
+      "default": "off",
+      "flag": "--execution-open",
+      "kind": "arm",
+      "lane": "wk-03-combat",
+      "note": "wk03 CB-05: =on blade executions open (signature_kills split_open_m: the halves part on contact ticks 0-2; split_topple_linear: the fall starts linearly); off = the n36 split",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "feel": {
       "added": "2026-12-01",
@@ -1221,6 +1362,25 @@
       "sim": true,
       "status": "live"
     },
+    "open": {
+      "added": "2026-12-02",
+      "area": "08",
+      "decision": "2026-12-02 DECISION perf/fight-scenes",
+      "flag": "--open",
+      "kind": "dev",
+      "lane": "wk-08-performance",
+      "note": "PF-03: the windows-perf export main scene (dev/perf/perf_entry.gd) opens the fight --open names; the opened entry accepts it",
+      "retire": "keep: the windows-perf export picks its fight",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "arena",
+        "street",
+        "survival",
+        "range",
+        "quest1"
+      ]
+    },
     "own_pieces": {
       "added": "2026-12-01",
       "area": "03",
@@ -1506,6 +1666,18 @@
       "sim": false,
       "status": "live"
     },
+    "rivet_floor": {
+      "added": "2026-12-02",
+      "area": "03",
+      "decision": "2026-12-02 DECISION cb threat CB-09",
+      "flag": "--rivet-floor",
+      "kind": "dev",
+      "lane": "wk-03-combat",
+      "note": "wk03 CB-09: =<hp> Rivet never drops under this hp in the gauntlet and survival dev entries (RivetKeepAlive, Fighter.hp_floor); the result names rivet_floor_hp; for kinds tables and takes only, never death-wave or HP bars",
+      "retire": "keep: dev keep-alive for late-wave samples",
+      "sim": true,
+      "status": "live"
+    },
     "rivet_form": {
       "added": "2026-12-01",
       "area": "05",
@@ -1638,6 +1810,24 @@
       "retire": "7 days after default ON",
       "sim": true,
       "status": "live"
+    },
+    "robot_jolt": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-02 DECISION cb react CB-04",
+      "default": "off",
+      "flag": "--robot-jolt",
+      "kind": "arm",
+      "lane": "wk-03-combat",
+      "note": "wk03 CB-04: =on robot hit answers from robot_jolt.json and the damaged k (effective >= 2x resisted, one capped blow per window, no war machine / sentry hit cell); off = the n36 answer",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "robot_wrecks": {
       "added": "2026-12-01",
@@ -1980,6 +2170,24 @@
         "on"
       ]
     },
+    "war_lead": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-02 DECISION cb armour CB-03",
+      "default": "off",
+      "flag": "--war-lead",
+      "kind": "arm",
+      "lane": "wk-03-combat",
+      "note": "wk03 CB-03: =on the war machine cannon leads a moving Rivet (RocketLead.orbit at war_cannon.aim_lead, locked for the aim-lock ticks); off = lands where he stood",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "war_overload": {
       "added": "2026-12-01",
       "area": "03",
@@ -2012,6 +2220,24 @@
       "values": [
         "off",
         "on"
+      ]
+    },
+    "war_stomp": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-02 DECISION cb armour CB-03",
+      "default": "off",
+      "flag": "--war-stomp",
+      "kind": "arm",
+      "lane": "wk-03-combat",
+      "note": "wk03 CB-03: =floor the war machine at the boss floor (enemies.json war_machine.boss_floor: no hit over 30 HP, no tell under 1.0 s); off = the row as written",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "floor",
+        "off"
       ]
     },
     "warm_kills": {

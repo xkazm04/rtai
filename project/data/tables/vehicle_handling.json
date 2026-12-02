@@ -18,6 +18,36 @@
     "view": true
   },
   "kill_at": 4,
+  "presets": {
+    "doc": "w07 VC-10: the handling constants every car shares, picked with --car-handling=<id> (VehicleTuning). grip_yaw caps the yaw at grip_yaw x grip / speed (the turn radius at speed: R = v^2 / (grip_yaw x grip)); steer_full_v: the steer rate is full from this forward speed; steer_high_fade: how much of it fades above 60 % vmax; restore: the slip-restoring yaw; handbrake_yaw / handbrake_decel: the handbrake's extra rotation and braking; kerb_bump: crossing from kerb-side asphalt onto the walk above 4 m/s costs 6 % speed. shipped = the old VehicleBody constants exactly (the before).",
+    "loose": {
+      "grip_yaw": 0.75,
+      "handbrake_decel": 5,
+      "handbrake_yaw": 1.55,
+      "kerb_bump": false,
+      "restore": 1.6,
+      "steer_full_v": 6,
+      "steer_high_fade": 0.35
+    },
+    "shipped": {
+      "grip_yaw": 0.85,
+      "handbrake_decel": 6,
+      "handbrake_yaw": 1.35,
+      "kerb_bump": false,
+      "restore": 2.2,
+      "steer_full_v": 6,
+      "steer_high_fade": 0.35
+    },
+    "tight": {
+      "grip_yaw": 1.15,
+      "handbrake_decel": 6,
+      "handbrake_yaw": 1.35,
+      "kerb_bump": true,
+      "restore": 2.8,
+      "steer_full_v": 4.5,
+      "steer_high_fade": 0.25
+    }
+  },
   "profiles": [
     {
       "accel": 7.5,
