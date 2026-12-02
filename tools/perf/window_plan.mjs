@@ -11,6 +11,7 @@
 //   pf06-ab      PF-06: --warm-kills off/on on city and street, paired with an A/A (~50 min)
 //   pf06-films   PF-06 / protocol M4: 1,200 Movie Maker frames warm off, off again, on; city and street
 //                (tools/perf/pixel_ab.mjs; not a timing, needs 20 GB free; ~30 min)
+//   pf08-census  PF-08: release street + survival 10 waves, vsync on and off, hitch logs by cause (~50 min)
 //   pf07-repro   PF-07: 10 release city runs, the stall census (tools/perf/stalls.mjs) (~15 min)
 //   pf07-bisect  PF-07: the env and engine-argument arms, 5 rounds each (~45 min)
 // Writes build/perf/window/<stamp>/plan.json (gtai.perf-window/1: each step's command, exit, minutes)
@@ -41,6 +42,7 @@ export function steps(dir, rounds = 6) {
     { id: 'pf06-ab', minutes: 50, why: 'PF-06 warm off/on timing', cmd: gate('pf06-ab', '--scenes=city,street', '--no-export', '--arms=off:--warm-kills=off,on:--warm-kills=on') },
     { id: 'pf06-films', minutes: 30, why: 'PF-06 pixel identity (M4)', cmd: [process.execPath, 'tools/perf/pixel_ab.mjs', '--scene=city', '--a=--warm-kills=off', '--b=--warm-kills=on', `--out=${join(dir, 'pf06-films-city')}`],
       then: [process.execPath, 'tools/perf/pixel_ab.mjs', '--scene=street', '--a=--warm-kills=off', '--b=--warm-kills=on', `--out=${join(dir, 'pf06-films-street')}`] },
+    { id: 'pf08-census', minutes: 50, why: 'PF-08 idle stall census (release, vsync on and off, hitch logs)', cmd: [process.execPath, 'tools/perf/census.mjs', '--waves=10', `--out=${join(dir, 'pf08-census')}`] },
     { id: 'pf07-repro', minutes: 15, why: 'PF-07 stall reproduction (10 release runs)', cmd: [process.execPath, GATE, '--rounds=5', ...QUIET, `--out=${join(dir, 'pf07-repro')}`, '--scenes=city', '--no-export'],
       census: join(dir, 'pf07-repro') },
     { id: 'pf07-bisect', minutes: 45, why: 'PF-07 env/argument bisect', cmd: [process.execPath, GATE, '--rounds=5', ...QUIET, `--out=${join(dir, 'pf07-bisect')}`, '--scenes=city', '--no-export', '--no-gpu',

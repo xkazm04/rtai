@@ -5,7 +5,7 @@ import { parseArgs } from './fight_gate.mjs';
 
 test('the plan names every owed step once, each short enough for one 60 min reservation', () => {
   const all = steps('out');
-  assert.deepEqual(all.map((s) => s.id), ['pf01-arena', 'pf01-street', 'bench', 'boot', 'pf06-ab', 'pf06-films', 'pf07-repro', 'pf07-bisect']);
+  assert.deepEqual(all.map((s) => s.id), ['pf01-arena', 'pf01-street', 'bench', 'boot', 'pf06-ab', 'pf06-films', 'pf08-census', 'pf07-repro', 'pf07-bisect']);
   for (const s of all) assert.ok(s.minutes <= 60, s.id);
 });
 
