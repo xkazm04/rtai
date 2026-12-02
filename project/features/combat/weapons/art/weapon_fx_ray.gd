@@ -26,8 +26,6 @@ const BEAM_M: float = 3.0
 ## The beam cell's span in part px, tail anchor to the round head.
 const BEAM_SPAN_PX: float = 296.0
 
-static var ray_ink: bool = not OS.get_cmdline_user_args().has("--ray-ink=off")
-
 
 ## Draws the round in the `fx` style with its head at `at` (m) flying along `dir`.
 static func draw(
@@ -59,10 +57,9 @@ static func draw_round(ci: CanvasItem, at: Vector2, dir: Vector2, went: float, t
 		var size: float = 1.0 + GROW * float(k)
 		var frame: int = mini(k, 2) if tick % 2 == 0 else mini(k + 1, 2)
 		var a: float = 1.0 - FADE * float(k)
-		if ray_ink:
-			var scale: Vector2 = Vector2(SQUASH, 1.0) * size * WeaponFxArt.cell_scale()
-			var xf: Transform2D = Transform2D(ang, scale, 0.0, Ink.px(at - dir * back))
-			WeaponFxElectro.ink_cell(ci, &"ray_ring", frame, xf, Vector2(RAY_INK_M, a))
+		var scale: Vector2 = Vector2(SQUASH, 1.0) * size * WeaponFxArt.cell_scale()
+		var xf: Transform2D = Transform2D(ang, scale, 0.0, Ink.px(at - dir * back))
+		WeaponFxElectro.ink_cell(ci, &"ray_ring", frame, xf, Vector2(RAY_INK_M, a))
 		WeaponFxArt.draw_cell(
 			ci, &"ray_ring", frame, at - dir * back, ang, Vector2(SQUASH, 1.0) * size, a
 		)

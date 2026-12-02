@@ -11,6 +11,8 @@ class Blow:
 	var tick: int
 	var direction: Vector2
 	var read: int
+	## wk03 CB-04 --robot-jolt: the kick from robot_jolt.json (0 = the n36 extent).
+	var kick: float = 0.0
 
 
 var _arena: CombatArena
@@ -28,6 +30,10 @@ func bind(host: ArenaRobotRigs) -> void:
 	_arena = host.arena
 	_metal.shader = METAL
 	process_priority = host.process_priority + 1
+	if RobotHitJolt.on():  # wk03 CB-04: the whole factor of the hit, as the damage number reads it
+		@warning_ignore("return_value_discarded")
+		_arena.damaged.connect(_jolt)
+		return
 	@warning_ignore("return_value_discarded")
 	_arena.wounded.connect(_wound)
 
@@ -42,6 +48,23 @@ func _wound(h: Fighter, weapon: StringName) -> void:
 		blow.direction = _arena.rivet.pos.direction_to(h.pos)
 	blow.read = TypeStagger.read(h, weapon)
 	_blows[h] = blow
+
+
+func _jolt(h: Fighter, _amount: float, weapon: StringName, _at: Vector2, k: float) -> void:
+	if not h.machine or not h.alive():
+		return
+	var j: RobotHitJolt = RobotHitJolt.shipped()
+	var hit: float = j.kick(h.archetype, weapon, k)
+	var b: Blow = _blows.get(h)
+	var age: int = _arena.tick - b.tick if b != null else -1
+	if b != null and age < j.cap_window_ticks:  # one rising blow, its clock kept
+		b.kick = j.add(b.kick, hit, age)
+		if j.read(k) == RobotHitJolt.EFFECTIVE:
+			b.read = RobotHitJolt.EFFECTIVE
+		return
+	_wound(h, weapon)
+	_blows[h].read = j.read(k)
+	_blows[h].kick = hit
 
 
 ## An overload arms the fighter without emitting wounded. Each new lock kicks once.
@@ -87,12 +110,15 @@ func _dress(card: Sprite2D, h: Fighter, b: Blow, age: int) -> void:
 	var kick: float = recoil(age, b.read, hold)
 	if is_zero_approx(kick):
 		return
-	var extent: float = 0.19 if hold > 0 else 0.13
+	var extent: float = b.kick if b.kick > 0.0 else (0.19 if hold > 0 else 0.13)
 	var warp: Vector2 = Vector2(b.direction.x, 0.55 + b.direction.y * 0.35) * extent * kick
 	if card.flip_h:
 		warp.x = -warp.x
 	card.material = _metal
 	card.set_instance_shader_parameter(&"grid", Vector2(card.hframes, card.vframes))
 	card.set_instance_shader_parameter(&"kick", warp)
-	card.set_instance_shader_parameter(&"mount", 0.72 if h.archetype == &"sentry_turret" else 0.90)
+	var mount: float = 0.72 if h.archetype == &"sentry_turret" else 0.90
+	if b.kick > 0.0:
+		mount = RobotHitJolt.shipped().mount_of(h.archetype)
+	card.set_instance_shader_parameter(&"mount", mount)
 	card.set_instance_shader_parameter(&"stamp", 1.0 - smoothstep(1.0, 8.0, float(age)))

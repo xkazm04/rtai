@@ -61,7 +61,7 @@ static func outlines(card: Sprite2D) -> Array[PackedVector2Array]:
 	var key: String = "%d:%s" % [card.texture.get_instance_id(), cell]
 	if not _outlines.has(key):
 		var bitmap: BitMap = BitMap.new()
-		bitmap.create_from_image_alpha(card.texture.get_image().get_region(cell))
+		bitmap.create_from_image_alpha(_cell_image(card.texture, cell))
 		_outlines[key] = bitmap.opaque_to_polygons(Rect2i(Vector2i.ZERO, cell.size), 1.0)
 	var result: Array[PackedVector2Array] = []
 	for line: PackedVector2Array in _outlines[key]:
@@ -72,3 +72,12 @@ static func outlines(card: Sprite2D) -> Array[PackedVector2Array]:
 			points[i] += rect.position
 		result.append(points)
 	return result
+
+
+## A BC7 sheet (Rivet's equipped strips) refuses get_region until it is decompressed (05 GA-09).
+static func _cell_image(texture: Texture2D, cell: Rect2i) -> Image:
+	var img: Image = texture.get_image()
+	if img.is_compressed():
+		@warning_ignore("return_value_discarded")
+		img.decompress()
+	return img.get_region(cell)

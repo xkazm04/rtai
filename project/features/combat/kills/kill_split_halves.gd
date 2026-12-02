@@ -8,12 +8,20 @@ extends RefCounted
 
 ## The fall's length (ticks); it eases in (slow, then fast), as a body tips over.
 const TOPPLE_TICKS: int = 16
+## wk03 CB-05: `--execution-open=on` reads the rows' split_open_m / split_topple_linear (a first-
+## contact blade kill opens on the contact ticks instead of standing upright through the hit-stop);
+## off (default) is the n36 split.
+const OPEN_FLAG: String = "--execution-open"
+## The contact ticks over which the halves part (ticks 0..OPEN_TICKS-1 after the hit).
+const OPEN_TICKS: int = 3
 ## A half root's meta: its drawn centre in its own px (KillSplitFx.cut), where its shadow lies.
 const SHADOW: StringName = &"split_shadow_at"
 ## How far from the cut line into its side a half's shadow sits (m).
 const SHADOW_IN_M: float = 0.35
 
 static var _white: ImageTexture = null
+## Tests: &"on" / &"off" overrides the launch flag; &"" reads it.
+static var open_mode: StringName = &""
 
 
 class Topple:
@@ -23,19 +31,54 @@ class Topple:
 	var rad: float = 0.0
 	## +1 / -1: the blow's screen side (the way a half falls when the halves are stacked).
 	var lean: float = 1.0
+	## wk03 CB-05 (--execution-open): the hit tick, the parting (px) and the linear share.
+	var hit: int = 0
+	var open_px: float = 0.0
+	var linear: float = 0.0
+
+	## Reads the row's opening keys when the flag is on (else the n36 split stays).
+	func open(row: SignatureKill, tick: int, ppm: float) -> void:
+		if not KillSplitHalves.opens():
+			return
+		hit = tick
+		open_px = row.split_open_m * ppm
+		linear = clampf(row.split_topple_linear, 0.0, 1.0)
+
+	## The share of the turn at fall progress `k`: linear up to `linear`, then the n16 ease-in,
+	## continuous at the seam (k * k from 0 when `linear` is 0).
+	func turned(k: float) -> float:
+		if k < linear:
+			return k * linear
+		return k * k
+
+	## The halves' parting this tick: rises over the contact ticks, then holds.
+	func parted(tick: int) -> float:
+		if open_px <= 0.0 or tick < hit:
+			return 0.0
+		return open_px * minf(float(tick - hit + 1) / OPEN_TICKS, 1.0)
 
 	## After KillView placed the halves this frame: side by side (a diagonal cut), each turns away
 	## from the other; stacked (the saw's level cut), both fall along the blow, off the attacker.
 	func pose(tick: int) -> void:
 		var k: float = clampf(float(tick - start) / TOPPLE_TICKS, 0.0, 1.0)
-		if k <= 0.0 or halves.size() < 2:
+		var part: float = parted(tick)
+		if (k <= 0.0 and part <= 0.0) or halves.size() < 2:
 			return
 		var gap: Vector2 = halves[0].position - halves[1].position
+		var apart: Vector2 = gap.normalized() * part * 0.5
 		for i: int in halves.size():
 			var away: float = lean
 			if absf(gap.x) > absf(gap.y):
 				away = signf(gap.x) * (1.0 if i == 0 else -1.0)
-			halves[i].rotation += away * rad * k * k
+			halves[i].rotation += away * rad * turned(k)
+			halves[i].position += apart if i == 0 else -apart
+
+
+## True when the CB-05 opening is live (`open_mode`, else the flag; default off).
+static func opens() -> bool:
+	if open_mode != &"":
+		return open_mode == &"on"
+	return LaunchArgs.value(OPEN_FLAG) == "on"
 
 
 ## n16 kills-polish (DEFECTS 10): where a part's flying shadow goes, in its parent's space: a blade

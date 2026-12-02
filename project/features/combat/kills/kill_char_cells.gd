@@ -104,7 +104,7 @@ static func swap(body: Node2D) -> Sprite2D:
 		card.self_modulate = SOOT
 		return card
 	var col: int = card.frame % RigHeadCard.FRAMES if card.hframes == RigHeadCard.FRAMES else 0
-	var tex: Texture2D = load(GRIDS[row]) as Texture2D
+	var tex: Texture2D = StreetStrips.get_tex(GRIDS[row])  # PF-06a: counted, warmable
 	card.texture = tex
 	card.region_enabled = false
 	card.hframes = RigHeadCard.FRAMES

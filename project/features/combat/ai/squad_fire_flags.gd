@@ -5,7 +5,9 @@ extends RefCounted
 ## `--foe-fire`. A stage that writes `EnemyRoster.max_shooters` afterwards turns the share off.
 
 
-static func from_launch(roster: EnemyRoster, production: bool) -> void:
+## Also wk03 CB-03's `--war-stomp=floor` (WarStompFloor), on every roster read from table `t`.
+static func from_launch(roster: EnemyRoster, production: bool, t: DataTable) -> void:
+	WarStompFloor.apply(roster, t)
 	if production:
 		apply(roster, LaunchArgs.value("--foe-shooters"), LaunchArgs.value("--foe-gun-damage"))
 

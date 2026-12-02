@@ -22,13 +22,14 @@ func test_each_pitch_selects_every_facing_in_each_phase_at_the_standing_foot() -
 				assert_eq(pose.flip_h, FLIPPED[octant])
 		var sprite: Sprite2D = card.get_node(PlayerGuardPose.CHILD)
 		assert_eq(sprite.texture.resource_path, RivetStrips.DIR + art + "/rivet_guard.png")
-		assert_eq(sprite.hframes, 20)
+		assert_eq(sprite.hframes, 5)
+		assert_eq(sprite.vframes, 4, "a row per phase (AST-05)")
+		assert_lte(sprite.texture.get_width(), 4096)
 		assert_false(sprite.centered)
 		assert_true(sprite.use_parent_material)
-		var width: float = sprite.texture.get_width() / 20.0
-		var expected: Vector2 = Vector2(
-			-width * 0.5, RivetStrips.foot_px(base) - sprite.texture.get_height()
-		)
+		var width: float = sprite.texture.get_width() / 5.0
+		var foot: float = RivetStrips.foot_px(base) + PlayerGuardPose.SOLE_PAD
+		var expected: Vector2 = Vector2(-width * 0.5, foot - sprite.texture.get_height() / 4.0)
 		assert_eq(sprite.offset, expected)
 		assert_almost_eq(sprite.global_position, card.global_position, Vector2.ONE * 0.0001)
 		assert_almost_eq(sprite.global_transform.x, Vector2.RIGHT * scale_px, Vector2.ONE * 0.0001)

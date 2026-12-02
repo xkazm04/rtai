@@ -67,7 +67,7 @@ func _register_features(with_views: bool) -> void:
 		view.rig = CameraRig.new()
 		view.rig.zoom_k = DeviceProfile.zoom()
 		view.rig.snap(&"car")
-		view.rig.reduced_motion = LaunchArgs.has("--reduced-motion")
+		view.rig.reduced_motion = MotionPolicy.reduced()
 		view.markers.reduced_motion = view.rig.reduced_motion
 		view.rig.listen(Events, _ctx.clock)
 		add_child(view)
@@ -100,7 +100,7 @@ func _exit_tree() -> void:
 ## TEL-03: the hitch recorder runs whenever a World is in the tree (every build).
 func _enter_tree() -> void:
 	_hitches = HitchRecorder.new()
-	_hitches.start(get_viewport().get_viewport_rid(), _current_tick)
+	_hitches.start(get_viewport().get_viewport_rid(), _current_tick, self)
 
 
 ## The single raw-delta choke point (SIM-01): consumers read ctx.clock, never `delta`.

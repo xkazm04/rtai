@@ -1,0 +1,228 @@
+{
+ "schema": "gtai.pf06-counts/1",
+ "head": "f12ca80b1+PF-06a",
+ "instrument": "editor binary, windowed 1280x720 on the secondary screen, --fixed-fps 60, FightFrames strips",
+ "scenes": {
+  "city": {
+   "cold": 17,
+   "late": 1,
+   "miss_ms_contended": 310.81,
+   "entries": 53,
+   "tex_mb_end": 930.2,
+   "misses": [
+    {
+     "frame": 0,
+     "kind": "late",
+     "ms": 16.66,
+     "path": "res://features/characters/art/view/p70/ped_hat_walk.png",
+     "tick": -1
+    },
+    {
+     "frame": 0,
+     "kind": "cold",
+     "ms": 26.62,
+     "path": "res://features/characters/art/view/p70/cop_patrol_planted8_armed_walk.png",
+     "tick": -1
+    },
+    {
+     "frame": 0,
+     "kind": "cold",
+     "ms": 30.82,
+     "path": "res://features/characters/art/view/p70/cop_riot_planted8_armed_walk.png",
+     "tick": -1
+    },
+    {
+     "frame": 0,
+     "kind": "cold",
+     "ms": 21.88,
+     "path": "res://features/characters/art/view/p70/swat_planted8_armed_walk.png",
+     "tick": 1
+    },
+    {
+     "frame": 0,
+     "kind": "cold",
+     "ms": 5.54,
+     "path": "res://features/characters/art/view/p70/cop_patrol_armed_walk.png",
+     "tick": 1
+    },
+    {
+     "frame": 8,
+     "kind": "cold",
+     "ms": 21.3,
+     "path": "res://features/characters/art/view/p70/cop_patrol_planted8_armed_run.png",
+     "tick": 9
+    },
+    {
+     "frame": 97,
+     "kind": "cold",
+     "ms": 24.22,
+     "path": "res://features/characters/art/view/p70/contractor_planted8_armed_walk.png",
+     "tick": 98
+    },
+    {
+     "frame": 106,
+     "kind": "cold",
+     "ms": 28.17,
+     "path": "res://features/characters/art/view/p70/contractor_planted8_run.png",
+     "tick": 107
+    },
+    {
+     "frame": 275,
+     "kind": "cold",
+     "ms": 24.01,
+     "path": "res://features/characters/art/view/p70/swat_planted8_run.png",
+     "tick": 276
+    },
+    {
+     "frame": 320,
+     "kind": "cold",
+     "ms": 17.88,
+     "path": "res://features/characters/art/view/p70/rivet_strike.png",
+     "tick": 321
+    },
+    {
+     "frame": 322,
+     "kind": "cold",
+     "ms": 15.62,
+     "path": "res://features/characters/art/view/p70/contractor_cast_fall.png",
+     "tick": 322
+    },
+    {
+     "frame": 322,
+     "kind": "cold",
+     "ms": 5.93,
+     "path": "res://features/characters/art/view/p70/contractor_fall.png",
+     "tick": 322
+    },
+    {
+     "frame": 322,
+     "kind": "cold",
+     "ms": 0.01,
+     "path": "res://features/combat/weapons/art/pistol/held.png",
+     "tick": 322
+    },
+    {
+     "frame": 358,
+     "kind": "cold",
+     "ms": 19.71,
+     "path": "res://features/characters/art/view/p70/contractor_attack.png",
+     "tick": 353
+    },
+    {
+     "frame": 880,
+     "kind": "cold",
+     "ms": 6.63,
+     "path": "res://features/characters/art/view/p70/contractor_cast_hit.png",
+     "tick": 869
+    },
+    {
+     "frame": 1055,
+     "kind": "cold",
+     "ms": 34.97,
+     "path": "res://features/characters/art/view/p70/contractor_pistol_snap.png",
+     "tick": 1037
+    },
+    {
+     "frame": 1086,
+     "kind": "cold",
+     "ms": 8.97,
+     "path": "res://features/characters/art/view/p70/contractor_flinch_hit.png",
+     "tick": 1063
+    },
+    {
+     "frame": 1726,
+     "kind": "cold",
+     "ms": 1.9,
+     "path": "res://features/characters/art/view/p70/contractor_gib.png",
+     "tick": 1676
+    }
+   ]
+  },
+  "horde": {
+   "cold": 11,
+   "late": 0,
+   "miss_ms_contended": 199.04,
+   "entries": 12,
+   "tex_mb_end": 546.5,
+   "misses": [
+    {
+     "frame": 0,
+     "kind": "cold",
+     "ms": 1.41,
+     "path": "res://features/characters/art/view/p70/rivet_frames.png",
+     "tick": 1
+    },
+    {
+     "frame": 0,
+     "kind": "cold",
+     "ms": 26.55,
+     "path": "res://features/characters/art/view/p70/cop_patrol_planted8_armed_walk.png",
+     "tick": 1
+    },
+    {
+     "frame": 0,
+     "kind": "cold",
+     "ms": 19.63,
+     "path": "res://features/characters/art/view/p70/swat_planted8_armed_walk.png",
+     "tick": 1
+    },
+    {
+     "frame": 0,
+     "kind": "cold",
+     "ms": 25.5,
+     "path": "res://features/characters/art/view/p70/cop_riot_planted8_armed_walk.png",
+     "tick": 1
+    },
+    {
+     "frame": 0,
+     "kind": "cold",
+     "ms": 1.4,
+     "path": "res://features/characters/art/view/p70/cop_patrol_armed_walk.png",
+     "tick": 1
+    },
+    {
+     "frame": 1,
+     "kind": "cold",
+     "ms": 25.93,
+     "path": "res://features/characters/art/view/p70/rivet_walk8.png",
+     "tick": 2
+    },
+    {
+     "frame": 4,
+     "kind": "cold",
+     "ms": 27.97,
+     "path": "res://features/characters/art/view/p70/rivet_run8.png",
+     "tick": 5
+    },
+    {
+     "frame": 97,
+     "kind": "cold",
+     "ms": 21.02,
+     "path": "res://features/characters/art/view/p70/contractor_planted8_armed_walk.png",
+     "tick": 98
+    },
+    {
+     "frame": 104,
+     "kind": "cold",
+     "ms": 22.49,
+     "path": "res://features/characters/art/view/p70/contractor_planted8_run.png",
+     "tick": 105
+    },
+    {
+     "frame": 226,
+     "kind": "cold",
+     "ms": 13.02,
+     "path": "res://features/characters/art/view/p70/contractor_attack.png",
+     "tick": 227
+    },
+    {
+     "frame": 324,
+     "kind": "cold",
+     "ms": 14.12,
+     "path": "res://features/characters/art/view/p70/rivet_strike.png",
+     "tick": 325
+    }
+   ]
+  }
+ }
+}

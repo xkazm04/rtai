@@ -1,0 +1,16 @@
+{
+  "damage_numbers": false,
+  "enemy_bars": true,
+  "frame_cap": 40,
+  "hit_reaction": false,
+  "keys": {
+    "car": "C",
+    "interact": "F",
+    "move_up": "Up"
+  },
+  "pacing": "steady",
+  "reduced_motion": true,
+  "rumble": 0.5,
+  "schema": "gtai.player-settings/1",
+  "volume": 0.3
+}

@@ -14,7 +14,6 @@ const BLINK_TICKS: int = 6
 ## How far a streak may turn off the jet's heading (rad, either way): parallel streaks read as rain.
 const TILT: float = 0.45
 
-static var enabled: bool = not OS.get_cmdline_user_args().has("--flame-embers=off")
 static var _rules: WeaponFxEmber = null
 
 var count: int = 0
@@ -52,7 +51,7 @@ static func draw(
 	ci: CanvasItem, s: Shot, dir: Vector2, went: float, tick: int, up: Vector2 = Vector2.ZERO
 ) -> void:
 	var r: WeaponFxEmber = rules()
-	if not enabled or r.count <= 0 or went < WeaponFxArt.CLEAR_M:
+	if r.count <= 0 or went < WeaponFxArt.CLEAR_M:
 		return
 	var k: float = clampf(went / maxf(s.spec.range_m, 0.1), 0.0, 1.0)
 	var key: float = s.origin.x * 1.37 + s.origin.y * 0.71 + float(s.shooter_id) * 0.13

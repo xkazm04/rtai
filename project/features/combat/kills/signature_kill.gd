@@ -91,6 +91,10 @@ var streak_w_m: float = DEFAULT_WIDTH_M
 var cut_up_m: float = 0.0
 ## The split style: degrees each half turns as it falls away from the cut (0 = stays upright).
 var split_topple_deg: float = 0.0
+## wk03 CB-05 view keys (--execution-open=on, never GibSim): the halves part this far (m) on the
+## contact ticks, and the first share of the topple falls linearly (KillSplitHalves.Topple).
+var split_open_m: float = 0.0
+var split_topple_linear: float = 0.0
 ## The hole style: metres the plasma hole sits above the body group's centre (0 = the centre).
 var hole_up_m: float = 0.0
 ## The grind (grind_ticks): drawn chunks the saw's bite throws onto the street (KillSawChunks).
@@ -134,8 +138,15 @@ static func from_dict(t: DataTable, d: Dictionary) -> SignatureKill:
 	k.hole_up_m = _num(t, d, "hole_up_m", 0.0)
 	k.cut_up_m = _num(t, d, "cut_up_m", 0.0)
 	k.split_topple_deg = _num(t, d, "split_topple_deg", 0.0)
+	_read_open(t, d, k)
 	k.saw_chunks = int(_num(t, d, "saw_chunks", 0.0))
 	return k
+
+
+## wk03 CB-05: the opening view keys of a split row (0 = the n36 split).
+static func _read_open(t: DataTable, d: Dictionary, k: SignatureKill) -> void:
+	k.split_open_m = _num(t, d, "split_open_m", 0.0)
+	k.split_topple_linear = _num(t, d, "split_topple_linear", 0.0)
 
 
 ## True when the row throws the whole body (blowback) instead of gib parts.

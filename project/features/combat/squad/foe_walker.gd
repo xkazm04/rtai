@@ -11,6 +11,7 @@ var attack: EnemyWeapon
 var cracked_at: int = -1
 var _siege: FoeSigSiege
 var _siege_known: bool = false
+var _lead: WarCannonLead = WarCannonLead.new()  # wk03 CB-03 --war-lead: the cannon's landing
 
 
 func step(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -> Shot:
@@ -73,7 +74,8 @@ func _start(e: EnemyAgent, h: Fighter, arena: CombatArena, stomp: bool) -> void:
 		h.swing_tick = arena.tick
 		h.swing_left = e.arch.alt_telegraph_ticks
 	else:
-		landing = arena.rivet.pos
+		_lead.reset()
+		landing = _lead.landing(h, arena, attack)
 		h.tell_left = e.arch.telegraph_ticks
 	e.aim = h.facing
 	e.enter(EnemyAgent.State.WINDUP, h.tell_left + h.swing_left)
@@ -85,7 +87,7 @@ func _windup(e: EnemyAgent, h: Fighter, arena: CombatArena, map: GuardRouteMap) 
 		landing = h.pos
 		h.swing_left -= 1
 	else:
-		landing = arena.rivet.pos
+		landing = _lead.landing(h, arena, attack)
 		e.aim = h.pos.direction_to(landing)
 		EnemyMotor.turn_toward(e, e.aim)
 		h.facing = e.facing

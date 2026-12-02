@@ -112,7 +112,7 @@ func attach_view(p_view: Node) -> void:
 	view = KillView.new()
 	view.z_index = RenderLayers.z(&"actors") - 1
 	view.ppm = SimConst.PX_PER_M
-	view.reduced_motion = LaunchArgs.has("--reduced-motion")
+	view.reduced_motion = MotionPolicy.reduced()
 	view.rig_lookup = _rig_of
 	view.bind(kills)
 	view.styles.burst_fx.flinch = not ArenaArgs.parse().has("--no-shard-flinch")  # the A/B's before

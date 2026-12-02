@@ -1,0 +1,46 @@
+{
+  "schema": "gtai.perf-baseline/1",
+  "scenes": {
+    "city": {
+      "draws_p50": 676,
+      "draws_p99": 1075,
+      "draws_max": 1092,
+      "nodes_max": 3438,
+      "nodes_end": 3276,
+      "objects_end": 10609,
+      "tex_mb_end": 931.8,
+      "pipelines_after_warm": 4,
+      "cold": 17,
+      "late": 1,
+      "orphans_end": 12
+    },
+    "street": {
+      "draws_p50": 422,
+      "draws_p99": 596,
+      "draws_max": 681,
+      "nodes_max": 1868,
+      "nodes_end": 1865,
+      "objects_end": 7434,
+      "tex_mb_end": 668.7,
+      "pipelines_after_warm": 8,
+      "cold": 27,
+      "late": 0,
+      "orphans_end": 0
+    },
+    "range": {
+      "draws_p50": 279,
+      "draws_p99": 478,
+      "draws_max": 480,
+      "nodes_max": 1791,
+      "nodes_end": 1741,
+      "objects_end": 7644,
+      "tex_mb_end": 837,
+      "pipelines_after_warm": 10,
+      "cold": 29,
+      "late": 0,
+      "orphans_end": 0
+    }
+  },
+  "accepted": [],
+  "note": "PF-05 counts on wk-08-performance 0cb9518dd (int-week 768e88fca), editor binary windowed 1280x800; two runs identical"
+}

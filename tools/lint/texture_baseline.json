@@ -1,0 +1,1918 @@
+{
+  "schema": "gtai.texture-baseline/1",
+  "note": "PF-10 frozen violations on int-week 046385f62; only shrinks (node tools/lint/textures.mjs --prune). Never add a line: fix the import or add a policy exception naming a decision.",
+  "files": {
+    "addons/gut/gui/arrow.png": [
+      "compress-to"
+    ],
+    "addons/gut/gui/play.png": [
+      "compress-to"
+    ],
+    "addons/gut/icon.png": [
+      "compress-to"
+    ],
+    "addons/gut/images/GutIconV2_base.png": [
+      "compress-to"
+    ],
+    "addons/gut/images/GutIconV2_no_shine.png": [
+      "compress-to"
+    ],
+    "addons/gut/images/eyey.png": [
+      "compress-to"
+    ],
+    "addons/gut/images/green.png": [
+      "compress-to"
+    ],
+    "addons/gut/images/red.png": [
+      "compress-to"
+    ],
+    "addons/gut/images/yellow.png": [
+      "compress-to"
+    ],
+    "features/characters/art/dent/spectral/forearm_fist.png": [
+      "bc7"
+    ],
+    "features/characters/art/dent/spectral/forearm_open.png": [
+      "bc7"
+    ],
+    "features/characters/art/dent/spectral/head.png": [
+      "bc7"
+    ],
+    "features/characters/art/dent/spectral/tail_root.png": [
+      "bc7"
+    ],
+    "features/characters/art/dent/spectral/torso.png": [
+      "bc7"
+    ],
+    "features/characters/art/dent/spectral/upperarm.png": [
+      "bc7"
+    ],
+    "features/characters/art/rivet/moves/p55/rivet_moves.png": [
+      "bc7"
+    ],
+    "features/characters/art/rivet/moves/p55/rivet_moves_x15.png": [
+      "bc7"
+    ],
+    "features/characters/art/rivet/moves/p70/rivet_moves.png": [
+      "bc7"
+    ],
+    "features/characters/art/rivet/moves/p70/rivet_moves_x15.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/appliance_warden_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/appliance_warden_attack.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/appliance_warden_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/appliance_warden_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/appliance_warden_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/contractor_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/contractor_attack.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/contractor_cannon_blowback.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/contractor_cast_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/contractor_cast_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/contractor_flinch_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/contractor_gatling_shred.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/contractor_pistol_snap.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/contractor_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/contractor_planted8_run.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/contractor_rifle_burst.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/contractor_smg_stitch.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_patrol_baton_overload.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_patrol_claw_throw.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_patrol_gatling_shred.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_patrol_gatling_shred_scraps.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_patrol_molotov_torch.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_patrol_nail_pin.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_patrol_pistol_snap.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_patrol_planted8_armed_run.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_patrol_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_patrol_planted_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_patrol_rifle_burst.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_patrol_smg_stitch.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_riot_baton_overload.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_riot_block_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_riot_claw_throw.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_riot_gatling_shred.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_riot_gatling_shred_scraps.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_riot_molotov_torch.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_riot_nail_pin.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_riot_pistol_snap.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_riot_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_riot_rifle_burst.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/cop_riot_smg_stitch.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_assault_rifle.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_assault_rifle_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_assault_rifle_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_assault_rifle_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_assault_rifle_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_chainsaw_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_chainsaw_left_strike.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_chainsaw_left_windup.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_chainsaw_windup.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_electro_baton_left_strike.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_electro_baton_left_windup.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_electro_baton_windup.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_electro_gun_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_electro_gun_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_flamethrower_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_flamethrower_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_flamethrower_left_fire.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_gatling_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_gatling_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_gatling_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_gatling_left_fire.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_gatling_left_fire_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_gloria_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_gloria_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_gloria_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_hand_cannon_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_hand_cannon_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_homing_shard_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_homing_shard_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_homing_shard_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_katana_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_katana_left_strike.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_katana_left_windup.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_katana_windup.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_machine_pistol_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_machine_pistol_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_mini_nuke_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_mini_nuke_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_mini_nuke_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_mini_nuke_left_fire.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_mini_nuke_left_fire_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_mini_nuke_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_pistol_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_pistol_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_plasma_rifle_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_plasma_rifle_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_plasma_rifle_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_plasma_rifle_left_fire.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_plasma_rifle_left_fire_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_plasma_sword_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_plasma_sword_left_strike.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_plasma_sword_left_windup.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_plasma_sword_windup.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_ray_gun_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_ray_gun_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_ray_gun_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_rocket_launcher_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_rocket_launcher_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_rocket_launcher_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_rocket_launcher_left_fire.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_eq_rocket_launcher_left_fire_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_knock.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_reload_assault_rifle.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_reload_assault_rifle_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_reload_electro_gun.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_reload_electro_gun_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_reload_gatling.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_reload_gatling_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_reload_hand_cannon.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_reload_hand_cannon_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_reload_homing_shard.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_reload_homing_shard_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_reload_machine_pistol.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_reload_machine_pistol_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_reload_pistol.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_reload_pistol_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_reload_plasma_rifle.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_reload_plasma_rifle_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_reload_ray_gun.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_reload_ray_gun_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_run8.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_run8_eq_flamethrower.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_run8_eq_gatling.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_run8_eq_katana.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_run8_eq_pistol.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_run8_eq_plasma_rifle.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_strike.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_walk8.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_walk_eq_flamethrower.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_walk_eq_gatling.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_walk_eq_katana.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_walk_eq_pistol.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rivet_walk_eq_plasma_rifle.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/robot_gunner_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/robot_gunner_attack.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/robot_gunner_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/robot_gunner_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/robot_gunner_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/robot_gunner_planted8_run.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/robot_thug_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/robot_thug_attack.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/robot_thug_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/robot_thug_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/robot_thug_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rocket_trooper_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rocket_trooper_attack.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rocket_trooper_cannon_blowback.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rocket_trooper_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rocket_trooper_flinch_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rocket_trooper_gatling_shred.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rocket_trooper_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rocket_trooper_pistol_snap.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rocket_trooper_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rocket_trooper_rifle_burst.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/rocket_trooper_smg_stitch.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/sentry_turret_attack.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/sentry_turret_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/sentry_turret_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/sergeant_mulroney_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/sergeant_mulroney_attack.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/sergeant_mulroney_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/sergeant_mulroney_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/sergeant_mulroney_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/shield_robot_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/shield_robot_attack.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/shield_robot_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/shield_robot_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/shield_robot_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/swat_baton_overload.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/swat_claw_throw.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/swat_gatling_shred.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/swat_gatling_shred_scraps.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/swat_molotov_torch.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/swat_nail_pin.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/swat_pistol_snap.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/swat_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/swat_planted8_run.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/swat_rifle_burst.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/swat_smg_stitch.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/war_machine_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/war_machine_attack.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/war_machine_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/war_machine_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/war_machine_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p55/war_machine_stomp.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/appliance_warden_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/appliance_warden_attack.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/appliance_warden_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/appliance_warden_gib.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/appliance_warden_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/appliance_warden_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/contractor_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/contractor_attack.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/contractor_cannon_blowback.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/contractor_cast_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/contractor_cast_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/contractor_flinch_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/contractor_gatling_shred.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/contractor_gib.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/contractor_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/contractor_pistol_snap.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/contractor_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/contractor_planted8_run.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/contractor_rifle_burst.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/contractor_smg_stitch.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_baton_overload.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_burn_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_char_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_claw_throw.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_flail_burn_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_gatling_shred.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_gatling_shred_scraps.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_gib.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_gut_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_headgear_tumble.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_heavy_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_jab_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_molotov_torch.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_nail_pin.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_pistol_snap.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_planted8_armed_run.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_planted_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_rifle_burst.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_shock_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_shoulder_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_patrol_smg_stitch.png": [
+      "bc7",
+      "ast05-mb"
+    ],
+    "features/characters/art/view/p70/cop_riot_baton_overload.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_riot_between_fall.png": [
+      "bc7",
+      "ast05-mb"
+    ],
+    "features/characters/art/view/p70/cop_riot_block_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_riot_burn_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_riot_char_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_riot_claw_throw.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_riot_flail_burn_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_riot_gatling_shred.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_riot_gatling_shred_scraps.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_riot_gib.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_riot_headgear_tumble.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_riot_heavy_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_riot_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_riot_jab_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_riot_molotov_torch.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_riot_nail_pin.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_riot_pistol_snap.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_riot_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_riot_rifle_burst.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_riot_shock_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/cop_riot_smg_stitch.png": [
+      "bc7",
+      "ast05-mb"
+    ],
+    "features/characters/art/view/p70/dead70_cop_patrol.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/dead70_ped_suit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_cap_between_fall.png": [
+      "bc7",
+      "ast05-mb"
+    ],
+    "features/characters/art/view/p70/ped_cap_burn_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_cap_char_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_cap_claw_throw.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_cap_flail_burn_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_cap_gib.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_cap_heavy_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_cap_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_cap_jab_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_cap_shock_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_elder_between_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_elder_claw_throw.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_elder_gib.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_elder_heavy_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_elder_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_elder_jab_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_elder_shock_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_hat_between_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_hat_claw_throw.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_hat_gib.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_hat_heavy_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_hat_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_hat_jab_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_hat_shock_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_hood_between_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_hood_burn_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_hood_char_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_hood_claw_throw.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_hood_flail_burn_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_hood_gib.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_hood_heavy_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_hood_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_hood_jab_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_hood_shock_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_jogger_between_fall.png": [
+      "bc7",
+      "ast05-mb"
+    ],
+    "features/characters/art/view/p70/ped_jogger_burn_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_jogger_char_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_jogger_claw_throw.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_jogger_flail_burn_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_jogger_gib.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_jogger_heavy_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_jogger_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_jogger_jab_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_jogger_shock_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_punk_between_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_punk_burn_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_punk_char_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_punk_claw_throw.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_punk_flail_burn_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_punk_gib.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_punk_heavy_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_punk_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_punk_jab_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_punk_shock_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_shopper_between_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_shopper_claw_throw.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_shopper_gib.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_shopper_heavy_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_shopper_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_shopper_jab_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_shopper_shock_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_suit_baton_overload.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_suit_between_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_suit_claw_throw.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_suit_gatling_shred.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_suit_gatling_shred_scraps.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_suit_gib.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_suit_heavy_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_suit_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_suit_jab_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_suit_nail_pin.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_suit_pistol_snap.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_suit_shock_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_suit_smg_stitch.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_worker_between_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_worker_claw_throw.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_worker_gib.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_worker_heavy_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_worker_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_worker_jab_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/ped_worker_shock_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_assault_rifle.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_assault_rifle_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_assault_rifle_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_assault_rifle_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_assault_rifle_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_chainsaw_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_chainsaw_left_strike.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_chainsaw_left_windup.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_chainsaw_windup.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_electro_baton_left_strike.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_electro_baton_left_windup.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_electro_baton_windup.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_electro_gun_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_electro_gun_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_flamethrower_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_flamethrower_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_flamethrower_left_fire.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_gatling_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_gatling_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_gatling_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_gatling_left_fire.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_gatling_left_fire_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_gloria_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_gloria_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_gloria_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_hand_cannon_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_hand_cannon_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_homing_shard_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_homing_shard_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_homing_shard_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_katana_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_katana_left_strike.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_katana_left_windup.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_katana_windup.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_mini_nuke_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_mini_nuke_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_mini_nuke_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_mini_nuke_left_fire.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_mini_nuke_left_fire_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_mini_nuke_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_plasma_rifle_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_plasma_rifle_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_plasma_rifle_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_plasma_rifle_left_fire.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_plasma_rifle_left_fire_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_plasma_sword_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_plasma_sword_left_strike.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_plasma_sword_left_windup.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_plasma_sword_windup.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_ray_gun_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_ray_gun_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_ray_gun_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_rocket_launcher_diag.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_rocket_launcher_diag_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_rocket_launcher_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_rocket_launcher_left_fire.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_eq_rocket_launcher_left_fire_noflash.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_guard.png": [
+      "ast05-side"
+    ],
+    "features/characters/art/view/p70/rivet_knock.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_reload_assault_rifle.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_reload_assault_rifle_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_reload_electro_gun.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_reload_electro_gun_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_reload_gatling.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_reload_gatling_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_reload_hand_cannon.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_reload_hand_cannon_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_reload_homing_shard.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_reload_homing_shard_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_reload_machine_pistol.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_reload_machine_pistol_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_reload_pistol.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_reload_pistol_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_reload_plasma_rifle.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_reload_plasma_rifle_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_reload_ray_gun.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_reload_ray_gun_left.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_run8.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_run8_eq_assault_rifle.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_run8_eq_chainsaw.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_run8_eq_electro_baton.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_run8_eq_electro_gun.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_run8_eq_flamethrower.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_run8_eq_gatling.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_run8_eq_gloria.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_run8_eq_hand_cannon.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_run8_eq_homing_shard.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_run8_eq_katana.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_run8_eq_machine_pistol.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_run8_eq_mini_nuke.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_run8_eq_molotov.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_run8_eq_pistol.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_run8_eq_plasma_rifle.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_run8_eq_plasma_sword.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_run8_eq_ray_gun.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_run8_eq_rocket_launcher.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_strike.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_walk8.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_walk_eq_assault_rifle.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_walk_eq_chainsaw.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_walk_eq_electro_baton.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_walk_eq_electro_gun.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_walk_eq_flamethrower.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_walk_eq_gatling.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_walk_eq_gloria.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_walk_eq_hand_cannon.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_walk_eq_homing_shard.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_walk_eq_katana.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_walk_eq_machine_pistol.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_walk_eq_mini_nuke.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_walk_eq_molotov.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_walk_eq_pistol.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_walk_eq_plasma_rifle.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_walk_eq_plasma_sword.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_walk_eq_ray_gun.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rivet_walk_eq_rocket_launcher.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/robot_gunner_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/robot_gunner_attack.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/robot_gunner_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/robot_gunner_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/robot_gunner_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/robot_gunner_planted8_run.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/robot_thug_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/robot_thug_attack.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/robot_thug_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/robot_thug_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/robot_thug_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rocket_trooper_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rocket_trooper_attack.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rocket_trooper_cannon_blowback.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rocket_trooper_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rocket_trooper_flinch_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rocket_trooper_gatling_shred.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rocket_trooper_gib.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rocket_trooper_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rocket_trooper_pistol_snap.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rocket_trooper_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rocket_trooper_rifle_burst.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/rocket_trooper_smg_stitch.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/sentry_turret_attack.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/sentry_turret_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/sentry_turret_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/sergeant_mulroney_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/sergeant_mulroney_attack.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/sergeant_mulroney_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/sergeant_mulroney_gib.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/sergeant_mulroney_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/sergeant_mulroney_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/shield_robot_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/shield_robot_attack.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/shield_robot_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/shield_robot_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/shield_robot_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_baton_overload.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_between_fall.png": [
+      "bc7",
+      "ast05-mb"
+    ],
+    "features/characters/art/view/p70/swat_burn_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_char_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_claw_throw.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_flail_burn_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_gatling_shred.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_gatling_shred_scraps.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_gib.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_headgear_tumble.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_heavy_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_jab_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_molotov_torch.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_nail_pin.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_pistol_snap.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_planted8_run.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_rifle_burst.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_shock_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/swat_smg_stitch.png": [
+      "bc7",
+      "ast05-mb"
+    ],
+    "features/characters/art/view/p70/thug_between_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/thug_burn_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/thug_char_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/thug_flail_burn_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/thug_gib.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/thug_heavy_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/thug_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/thug_jab_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/thug_shock_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/war_machine_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/war_machine_attack.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/war_machine_fall.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/war_machine_hit.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/war_machine_planted8_armed_walk.png": [
+      "bc7"
+    ],
+    "features/characters/art/view/p70/war_machine_stomp.png": [
+      "bc7"
+    ],
+    "features/city/art/d5/ground/dock_yard.png": [
+      "bc7"
+    ],
+    "features/city/art/d5/ground/down_plaza_paving.png": [
+      "bc7"
+    ],
+    "features/city/art/d5/ground/quay_apron.png": [
+      "bc7"
+    ],
+    "features/city/art/d5/roofs/roof_dock_office.png": [
+      "bc7"
+    ],
+    "features/city/art/d5/roofs/roof_dock_shed_b.png": [
+      "bc7"
+    ],
+    "features/city/art/d5/roofs/roof_dock_warehouse_c.png": [
+      "bc7"
+    ],
+    "features/city/art/d5/roofs/roof_down_bank_dome.png": [
+      "bc7"
+    ],
+    "features/city/art/d5/roofs/roof_down_clocktower.png": [
+      "bc7"
+    ],
+    "features/city/art/d5/roofs/roof_down_crown.png": [
+      "bc7"
+    ],
+    "features/city/art/d5/roofs/roof_down_tall_c.png": [
+      "bc7"
+    ],
+    "features/city/art/d5/roofs/roof_down_terrace.png": [
+      "bc7"
+    ],
+    "features/city/art/props/coffee_kiosk.png": [
+      "bc7"
+    ],
+    "features/city/art/props/dock_cargo_tarp.png": [
+      "bc7"
+    ],
+    "features/city/art/props/dock_crab_pots.png": [
+      "bc7"
+    ],
+    "features/city/art/props/dock_dinghy.png": [
+      "bc7"
+    ],
+    "features/city/art/props/dock_fish_tanks.png": [
+      "bc7"
+    ],
+    "features/city/art/props/dock_fuel_tank.png": [
+      "bc7"
+    ],
+    "features/city/art/props/dock_gutting_tables.png": [
+      "bc7"
+    ],
+    "features/city/art/props/dock_lifebuoy.png": [
+      "bc7"
+    ],
+    "features/city/art/props/dock_nav_buoys.png": [
+      "bc7"
+    ],
+    "features/city/art/props/dock_oil_drums.png": [
+      "bc7"
+    ],
+    "features/city/art/props/dock_propeller.png": [
+      "bc7"
+    ],
+    "features/city/art/props/dock_rope_net.png": [
+      "bc7"
+    ],
+    "features/city/art/props/dock_scrap_skip.png": [
+      "bc7"
+    ],
+    "features/city/art/props/dock_tug.png": [
+      "bc7"
+    ],
+    "features/city/art/props/down_bollards.png": [
+      "bc7"
+    ],
+    "features/city/art/props/down_chess_tables.png": [
+      "bc7"
+    ],
+    "features/city/art/props/down_flower_crates.png": [
+      "bc7"
+    ],
+    "features/city/art/props/down_litter_bins.png": [
+      "bc7"
+    ],
+    "features/city/art/props/down_news_boxes.png": [
+      "bc7"
+    ],
+    "features/city/art/props/down_planter_bed.png": [
+      "bc7"
+    ],
+    "features/city/art/props/down_plaza_steps.png": [
+      "bc7"
+    ],
+    "features/city/art/props/down_stone_ledges.png": [
+      "bc7"
+    ],
+    "features/city/art/props/down_street_clock.png": [
+      "bc7"
+    ],
+    "features/city/art/props/down_tree_bench.png": [
+      "bc7"
+    ],
+    "features/city/art/props/food_cart.png": [
+      "bc7"
+    ],
+    "features/city/art/props/market_stall.png": [
+      "bc7"
+    ],
+    "features/city/art/props/market_stall_card.png": [
+      "bc7"
+    ],
+    "features/city/art/props/street_kiosk.png": [
+      "bc7"
+    ],
+    "features/city/art/props/street_kiosk_card.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/facade_dock_b_storeys.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/facade_dock_storeys.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/facade_glass_storeys.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/facade_office_storeys.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/facade_shop_half.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/facade_shop_storeys.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/facade_tall_storeys.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/facade_tenement_storeys.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_coffee_kiosk.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_dock_cargo_tarp.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_dock_crab_pots.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_dock_dinghy.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_dock_fish_tanks.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_dock_fuel_tank.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_dock_gutting_tables.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_dock_lifebuoy.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_dock_nav_buoys.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_dock_oil_drums.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_dock_propeller.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_dock_rope_net.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_dock_scrap_skip.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_down_bollards.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_down_chess_tables.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_down_flower_crates.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_down_litter_bins.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_down_news_boxes.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_down_planter_bed.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_down_plaza_steps.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_down_stone_ledges.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_down_street_clock.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_down_tree_bench.png": [
+      "bc7"
+    ],
+    "features/city/art/view/p70/prop_food_cart.png": [
+      "bc7"
+    ],
+    "features/hud/art/ammo_ticket.png": [
+      "no-mips"
+    ],
+    "features/hud/art/cash_frame.png": [
+      "no-mips"
+    ],
+    "features/hud/art/hud_digits.png": [
+      "no-mips"
+    ],
+    "features/hud/art/memo_frame.png": [
+      "no-mips"
+    ],
+    "features/hud/art/soul_card.png": [
+      "no-mips"
+    ],
+    "features/hud/art/soul_card_active.png": [
+      "no-mips"
+    ],
+    "features/hud/art/soul_gearbox.png": [
+      "no-mips"
+    ],
+    "features/hud/art/soul_gearbox_idle.png": [
+      "no-mips"
+    ],
+    "features/hud/art/soul_hauler.png": [
+      "no-mips"
+    ],
+    "features/hud/art/soul_hauler_idle.png": [
+      "no-mips"
+    ],
+    "features/hud/art/soul_mop.png": [
+      "no-mips"
+    ],
+    "features/hud/art/soul_mop_idle.png": [
+      "no-mips"
+    ],
+    "features/hud/art/soul_sentry.png": [
+      "no-mips"
+    ],
+    "features/hud/art/soul_sentry_idle.png": [
+      "no-mips"
+    ],
+    "features/hud/art/wanted_frame.png": [
+      "no-mips"
+    ],
+    "features/hud/art/wanted_pip_army.png": [
+      "no-mips"
+    ],
+    "features/hud/art/wanted_pip_empty.png": [
+      "no-mips"
+    ],
+    "features/hud/art/wanted_pip_full.png": [
+      "no-mips"
+    ],
+    "features/menus/art/d5/phone_frame.png": [
+      "no-mips"
+    ],
+    "features/souls/art/view/p70/tonnage_walk8_diag.png": [
+      "ast05-side"
+    ],
+    "features/souls/art/view/p70/tonnage_walk8_diag_left.png": [
+      "ast05-side"
+    ],
+    "features/vehicles/art/p55/traffic_cards.png": [
+      "ast05-side"
+    ],
+    "features/vehicles/art/p70/traffic_cards.png": [
+      "ast05-side"
+    ]
+  }
+}

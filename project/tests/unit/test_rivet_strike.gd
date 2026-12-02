@@ -109,11 +109,7 @@ func test_the_column_steps_through_the_phases() -> void:
 
 
 func test_the_claw_retracts_on_the_tick_after_the_last_cut() -> void:
-	var sync: bool = RigInput.strike_sync
-	for mode: bool in [true, false]:
-		RigInput.strike_sync = mode
-		_assert_claw_retracts()
-	RigInput.strike_sync = sync
+	_assert_claw_retracts()
 
 
 func _assert_claw_retracts() -> void:

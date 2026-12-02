@@ -414,6 +414,10 @@
       "alt_weapon": "stomp",
       "attack_m": 18,
       "body": "robot",
+      "boss_floor": {
+        "max_hit_hp": 30,
+        "min_tell_s": 1
+      },
       "cover_bias": 0,
       "doc": "Heavy machine with a slow traverse, a large explosive shell, and a close-range stomp.",
       "explicit_spawn": true,
@@ -687,6 +691,7 @@
       "speed_mps": 24
     },
     "war_cannon": {
+      "aim_lead": 0.5,
       "burst": 1,
       "burst_gap_s": 0,
       "cooldown_s": 1.2,

@@ -2,6 +2,7 @@
 // Usage: node tools/melee/blade_volume.mjs [--label=before] [--weapons=hands,katana,...] [--tree=<checkout>]
 //          [--hits=<dir of 01a hit results>] [--no-render] [--out=<dir>] [--game-flags=--melee-sweep,...]
 //          [--facings=0,45,90,135,180,225,270,315 (default 0,90,315)] [--raw=<label of build/n31/01d/raw>] [--body-cut=off]   (01e: Rivet's body cut by radius + head column)
+//          [--pitch=70|55]   (wk 05 GA-06: 55 renders under --view=tilt, the p55 cards of every boss fight; default 70 = combo)
 //        node tools/melee/blade_volume.mjs --model [--label=x]   (01a's node-read drawn side, headless)
 //        node tools/melee/blade_volume.mjs --overlay=<weapon>    (01a's model overlay, one GPU frame)
 // Default (01c): the DRAWN side from rendered pixels. One windowed d3d12 Godot run per weapon in
@@ -72,6 +73,14 @@ export function judgedFacing(px) {
   return keys.includes('0') ? '0' : keys[0];
 }
 
+/** wk 05 GA-06: the game flags and pitch for `--pitch=`: 70 is the default combo view (no flag, the
+ * n31-n35 measurements), 55 the fixed tilt view with the p55 cards (the boss pitch). */
+export function pitchFlags(value) {
+  if (value === '70') return { deg: 70, flags: [] };
+  if (value === '55') return { deg: 55, flags: ['--view=tilt'] };
+  throw new Error(`blade_volume: --pitch=${value}: expected 70 or 55`);
+}
+
 /** Per tick k of facing f: the mask's angle range off the aim and reach (Item 02 reads this). */
 function drawnTicks(px) {
   const out = {};
@@ -92,6 +101,8 @@ async function main() {
   const out = resolve(arg('out', join(vol, label)));
   const facings = parseFacings(arg('facings', ''));
   const extra = arg('game-flags', '') ? arg('game-flags', '').split(',') : [];
+  const pitch = pitchFlags(arg('pitch', '70'));
+  extra.push(...pitch.flags);
   mkdirSync(out, { recursive: true });
   const head = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: tree, encoding: 'utf8' }).trim();
   const radiusM = arg('body-cut', 'on') === 'off' ? 0 : hurtRadius(tree);
@@ -123,7 +134,7 @@ async function main() {
     writeFileSync(join(out, `${w}.json`), JSON.stringify({ schema: 'gtai.blade-pixels-judged/1', weapon: w, ...rows.at(-1),
       cells: judged.cells, movers: judged.movers, drawn: ticks[w] }, null, '\t'));
   }
-  const summary = { schema: 'gtai.blade-volumes/2', source: 'pixels', label, head, tree, hits: hitsDir, ppm: 64, pitch_deg: 70, weapons: rows };
+  const summary = { schema: 'gtai.blade-volumes/2', source: 'pixels', label, head, tree, hits: hitsDir, ppm: 64, pitch_deg: pitch.deg, weapons: rows };
   writeFileSync(join(out, 'volumes.json'), JSON.stringify(summary, null, '\t'));
   writeFileSync(join(out, 'drawn_ticks.json'), JSON.stringify({ schema: 'gtai.drawn-ticks/1', label, head,
     doc: 'per weapon, per facing (deg), per tick k from the press: the drawn swing mask about Rivet start: deg = [min, max] signed off the aim (+ = clockwise on screen, y down), reach_m = max ground distance (m), at gun height; deg_p5_p95 / reach_p95 = the same over the bulk of the mask (use these: stray arena motion widens min/max)', weapons: ticks }, null, '\t'));

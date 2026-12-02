@@ -30,3 +30,7 @@ project/data/generated/city/
 /tools/local.json
 # skill run logs (local, read by the ai-registry librarian)
 .ai/*.local.jsonl
+
+# 09 CH-10: Git Bash crash dumps and the local spark vault are never committed
+*.stackdump
+/.spark/
