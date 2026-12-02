@@ -2848,14 +2848,16 @@
       "added": "2026-12-01",
       "area": "05",
       "before": "off",
+      "before_commit": "2a49f69cc",
       "default": "on",
       "flag": "--shot-trail",
       "kind": "arm",
       "lane": "n7-ranged",
       "note": "n7-ranged: --shot-trail=off draws no fading path behind a round that hit (the before)",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "showcase": {
       "added": "2026-12-01",
