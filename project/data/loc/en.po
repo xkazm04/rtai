@@ -857,3 +857,14 @@ msgstr "Press a pad button or trigger (Start cancels)"
 
 msgid "SETTINGS__SWAP_ASK"
 msgstr "That is already {other}. Swap the two?"
+
+# ux-range-loc: the range's pause rows (UX-11)
+
+msgid "RANGE__SAVE_LOG"
+msgstr "Save the range log"
+
+msgid "RANGE__TURN_AIMED"
+msgstr "Turn the aimed dummy"
+
+msgid "RANGE__TURN_ALL"
+msgstr "Turn all dummies"

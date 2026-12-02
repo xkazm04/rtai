@@ -11,7 +11,8 @@ static func make(mode: Node, extra: Array = []) -> PauseHost:
 	var host: PauseHost = PauseHost.new()
 	host.name = &"TestModePause"
 	host.leave_text = Loc.t(&"MENU__BACK_TO_TEST_MENU")
-	host.extra_rows = extra
+	var own: Variant = mode.get(&"pause_rows")  # UX-11: the range's rows
+	host.extra_rows = extra if own == null else own
 	host.on_restart = TestModeLaunch.restart.bind(mode)
 	host.on_leave = TestModeLaunch.leave.bind(mode, 0)
 	host.on_quit = Game.quit.bind(0)
