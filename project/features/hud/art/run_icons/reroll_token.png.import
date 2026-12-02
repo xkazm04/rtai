@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dwlw71gmsorsh"
-path="res://.godot/imported/icon_ghost_start.png-885d1b68f679ae86cce99d446eee7a00.ctex"
+uid="uid://draes3hnmjnyy"
+path="res://.godot/imported/reroll_token.png-59b4392ba5370a64575dbf06b7873973.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://features/hud/art/run_icons/icon_ghost_start.png"
-dest_files=["res://.godot/imported/icon_ghost_start.png-885d1b68f679ae86cce99d446eee7a00.ctex"]
+source_file="res://features/hud/art/run_icons/reroll_token.png"
+dest_files=["res://.godot/imported/reroll_token.png-59b4392ba5370a64575dbf06b7873973.ctex"]
 
 [params]
 

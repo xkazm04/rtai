@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b3b8htq84ljr8"
-path="res://.godot/imported/icon_hull.png-b182840bc7f0ae6beb2aec9c45098c15.ctex"
+uid="uid://6f5t4m2fhwtc"
+path="res://.godot/imported/boss_war_machine.png-c84c2927e35b456e63859f41f1a7b6f0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://features/hud/art/run_icons/icon_hull.png"
-dest_files=["res://.godot/imported/icon_hull.png-b182840bc7f0ae6beb2aec9c45098c15.ctex"]
+source_file="res://features/hud/art/run_icons/boss_war_machine.png"
+dest_files=["res://.godot/imported/boss_war_machine.png-c84c2927e35b456e63859f41f1a7b6f0.ctex"]
 
 [params]
 
