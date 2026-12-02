@@ -66,3 +66,15 @@ func focusables() -> Array[Control]:
 		if ctl.focus_mode == Control.FOCUS_ALL and ctl.visible:
 			out.append(ctl)
 	return out
+
+
+## A page holding `content` (a settings panel) under `title`, with Back.
+static func wrapping(title: String, content: Control) -> MenuPage:
+	var page: MenuPage = MenuPage.new(&"options")
+	@warning_ignore_start("return_value_discarded")
+	page.add_title(title)
+	content.process_mode = Node.PROCESS_MODE_ALWAYS
+	page.column.add_child(content)
+	page.add_button(Loc.t(&"MENU__BACK"), page.cancel)
+	@warning_ignore_restore("return_value_discarded")
+	return page

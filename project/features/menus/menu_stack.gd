@@ -91,8 +91,10 @@ func clear() -> void:
 
 func _focus(page: MenuPage) -> void:
 	var first: Control = page.first_focus()
-	if first != null:
+	if first != null and first.is_inside_tree():
 		first.grab_focus()
+	elif first != null:
+		first.grab_focus.call_deferred()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -100,15 +102,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if page == null or event.is_echo():
 		return
 	if event.is_action_pressed(&"ui_cancel"):
-		get_viewport().set_input_as_handled()
+		_handled()
 		page.cancel()
 	elif _pressed(event, &"menu_tab_prev") and page.has_method(&"tab_step"):
-		get_viewport().set_input_as_handled()
+		_handled()
 		page.call(&"tab_step", -1)
 	elif _pressed(event, &"menu_tab_next") and page.has_method(&"tab_step"):
-		get_viewport().set_input_as_handled()
+		_handled()
 		page.call(&"tab_step", 1)
 
 
 static func _pressed(event: InputEvent, action: StringName) -> bool:
 	return InputMap.has_action(action) and event.is_action_pressed(action)
+
+
+func _handled() -> void:
+	var vp: Viewport = get_viewport()
+	if vp != null:
+		vp.set_input_as_handled()

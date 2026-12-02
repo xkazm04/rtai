@@ -49,8 +49,26 @@ static func shared() -> PlayerSettings:
 		_shared = PlayerSettings.new()
 		_shared.pull(store)
 		@warning_ignore("return_value_discarded")
-		store.changed.connect(func(_id: StringName) -> void: _shared.pull(store))
+		store.changed.connect(_shared._on_store_changed.bind(store))
 	return _shared
+
+
+func _on_store_changed(id: StringName, store: SettingsStore) -> void:
+	pull(store)
+	apply_live(id)
+
+
+## UX-06: an options-page change acts at once (the rest applies when a mode opens).
+func apply_live(id: StringName) -> void:
+	match id:
+		&"audio_master":
+			AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, 0.0001)))
+		&"frame_cap", &"frame_pacing":
+			apply_frame_cap()
+		&"rumble":
+			HandheldRumble.player_gain = rumble
+		&"display_window":
+			SettingsApply.display()
 
 
 ## This object's fields from `store` (the options page or a migration changed it).

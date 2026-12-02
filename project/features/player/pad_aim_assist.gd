@@ -10,7 +10,7 @@ extends RefCounted
 ## boss of the arena `arena_of` returns (read each tick: a stage builds its arena in setup), from
 ## Rivet's position. No-op elsewhere.
 static func wire(live: LiveInput, arena_of: Callable) -> void:
-	if not DeviceProfile.shared().aim_assist:
+	if not SettingsApply.aim_assist(DeviceProfile.shared().aim_assist):  # UX-05: the setting
 		return
 	live.assist = WeaponTable.shipped().aim_assist
 	live.aim_origin = func() -> Vector2:

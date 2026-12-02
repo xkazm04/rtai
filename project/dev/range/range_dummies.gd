@@ -24,6 +24,8 @@ const CLOSE_M: float = 2.5
 
 var posts: Array[RangePost] = []
 var arena: CombatArena
+## UX-11: the machine read-out (null = none).
+var read_log: RangeLog = null
 var _corpses: Dictionary[Fighter, int] = {}
 
 
@@ -85,8 +87,11 @@ func setup(stage: ArenaStage, _ctx: WorldContext) -> void:
 func step(_stage: ArenaStage, tick: int) -> void:
 	var read: Callable = RangeRead.rate.bind(arena.squad_ai)
 	for post: RangePost in posts:
-		if post.settle(tick, read):
+		var died: bool = post.settle(tick, read)
+		if died:
 			_corpses[post.fighter] = tick
+		if read_log != null:
+			read_log.observe(post, tick, died, arena.rivet.pos)
 		if post.due(tick, RESPAWN_TICKS):
 			_stand(post)
 		elif (
