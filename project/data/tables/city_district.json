@@ -25,6 +25,15 @@
           16
         ],
         "zone": "docks"
+      },
+      {
+        "chunks": [
+          1,
+          11,
+          3,
+          3
+        ],
+        "zone": "turf_a"
       }
     ]
   },
@@ -356,6 +365,42 @@
         126
       ],
       "water_tiles": 0
+    },
+    {
+      "alley_props": [
+        34,
+        39,
+        38,
+        50
+      ],
+      "alley_share": 0.4,
+      "base": "mixed",
+      "doc": "w07 VC-14 placeholder turf (owner call 9 b names the faction with area 01): the mixed row with a gang look from existing art only: barricades, barrel clusters, dumpsters and crates on its plazas, kerbs and walls, and service alleys.",
+      "faction": "unassigned",
+      "id": "turf_a",
+      "kerb_props": [
+        43,
+        26,
+        25,
+        37,
+        38
+      ],
+      "plaza_props": [
+        43,
+        38,
+        34,
+        39,
+        43,
+        26
+      ],
+      "plaza_share": 0.18,
+      "wall_props": [
+        39,
+        34,
+        38,
+        26,
+        39
+      ]
     }
   ]
 }

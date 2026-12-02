@@ -103,3 +103,14 @@ func test_turf_point_picks_a_block_of_the_faction_zone() -> void:
 	assert_false(p.is_empty())
 	var block: Rect2i = p["block"]
 	assert_eq(g.zones.faction_at(Vector2(block.position) * SimConst.TILE_M), &"kings")
+
+
+func test_the_shipped_placeholder_turf_has_its_place() -> void:
+	var g: CityGen = CityGen.from_tables(DISTRICT, TEXTURES)
+	var p: Dictionary = CityPlaces.shipped(g).place("turf_a")
+	assert_false(p.is_empty())
+	var door: Vector2 = p["door"]
+	var block: Rect2i = p["block"]
+	assert_eq(g.zones.of_tile(block.position).faction, &"unassigned")
+	assert_eq(g.zones.of_tile(block.position).id, &"turf_a")
+	assert_lt(door.distance_to(Vector2(320, 1600)), 128.0, "near the turf's middle")

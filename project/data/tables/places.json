@@ -51,6 +51,16 @@
       ],
       "rule": "dock_alley_nearest",
       "zone": "docks"
+    },
+    {
+      "doc": "w07 VC-14: the placeholder turf's block nearest the turf's middle (turf_point: a building block of a zone with a faction; owner call 9 b names the faction with area 01).",
+      "id": "turf_a",
+      "near": [
+        0.156,
+        0.781
+      ],
+      "rule": "turf_point",
+      "zone": "turf_a"
     }
   ],
   "schema": "gtai.places/1"
