@@ -1,0 +1,137 @@
+{
+ "schema": "gtai.bot-styles/1",
+ "bars": {
+  "kite_median_m": 8,
+  "rush_melee_pct": 70,
+  "camp_near_pct": 40,
+  "wave1_share": 0.9
+ },
+ "rows": [
+  {
+   "style": "kite",
+   "runs": 19,
+   "wave1_cleared": 18,
+   "waves_reached": {
+    "1": 19,
+    "2": 18,
+    "3": 9,
+    "4": 4,
+    "5": 3
+   },
+   "hp_lost_mean_by_wave": {
+    "1": 77.4,
+    "2": 37.8,
+    "3": 64.1,
+    "4": 45.8,
+    "5": 103
+   },
+   "steered_ticks": 167238,
+   "median_target_m": 8,
+   "kills": 519,
+   "melee_kill_pct": 2.5,
+   "near_cover_pct": 0
+  },
+  {
+   "style": "rush",
+   "runs": 20,
+   "wave1_cleared": 20,
+   "waves_reached": {
+    "1": 20,
+    "2": 20,
+    "3": 20,
+    "4": 19,
+    "5": 17,
+    "6": 8,
+    "7": 5,
+    "8": 4,
+    "9": 3,
+    "10": 1
+   },
+   "hp_lost_mean_by_wave": {
+    "1": 13.3,
+    "2": 12.7,
+    "3": 21.1,
+    "4": 28.3,
+    "5": 83.3,
+    "6": 57.5,
+    "7": 60.9,
+    "8": 37.8,
+    "9": 107.3,
+    "10": 111.2
+   },
+   "steered_ticks": 108148,
+   "median_target_m": 3,
+   "kills": 1251,
+   "melee_kill_pct": 58.7,
+   "near_cover_pct": 0
+  },
+  {
+   "style": "camp",
+   "runs": 20,
+   "wave1_cleared": 20,
+   "waves_reached": {
+    "1": 20,
+    "2": 20,
+    "3": 20,
+    "4": 19,
+    "5": 17,
+    "6": 4,
+    "7": 3,
+    "8": 2,
+    "9": 2,
+    "10": 1
+   },
+   "hp_lost_mean_by_wave": {
+    "1": 11.9,
+    "2": 12.7,
+    "3": 27,
+    "4": 30.1,
+    "5": 92.1,
+    "6": 51.7,
+    "7": 53.2,
+    "8": 35.6,
+    "9": 64.4,
+    "10": 103.9
+   },
+   "steered_ticks": 131361,
+   "median_target_m": 4,
+   "kills": 1160,
+   "melee_kill_pct": 50.9,
+   "near_cover_pct": 18
+  },
+  {
+   "style": "brawl",
+   "runs": 20,
+   "wave1_cleared": 20,
+   "waves_reached": {
+    "1": 20,
+    "2": 20,
+    "3": 20,
+    "4": 19,
+    "5": 17,
+    "6": 8,
+    "7": 4,
+    "8": 4,
+    "9": 3,
+    "10": 2
+   },
+   "hp_lost_mean_by_wave": {
+    "1": 15.6,
+    "2": 16.6,
+    "3": 18.7,
+    "4": 30.6,
+    "5": 86.5,
+    "6": 75.6,
+    "7": 14.4,
+    "8": 68.4,
+    "9": 76.2,
+    "10": 102.5
+   },
+   "steered_ticks": 0,
+   "median_target_m": null,
+   "kills": 0,
+   "melee_kill_pct": null,
+   "near_cover_pct": null
+  }
+ ]
+}

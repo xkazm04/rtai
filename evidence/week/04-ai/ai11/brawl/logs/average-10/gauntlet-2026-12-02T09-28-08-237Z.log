@@ -1,0 +1,29 @@
+# --fixed-fps 60 --quit-after 216000 res://dev/gauntlet/gauntlet.tscn -- --seed=10 --bot=average --pick=greedy --controls=wheel --waves=10 --result=C:\Users\kazda\kiro\gtai-wt\wk-04-ai\evidence\week\04-ai\ai11\brawl\runs\average-10.json
+# exit 0, 8.7 s
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[INFO] gauntlet: test player bound: average, greedy picks, seed 10
+[INFO] gauntlet: wave 1 tick 290 block 1, 1 alive
+[INFO] gauntlet: wave 2 tick 1346 block 2, 1 alive
+[INFO] gauntlet: wave 3 tick 2305 block 3, 1 alive
+[INFO] gauntlet: wave 4 tick 2871 block 4, 1 alive
+[INFO] gauntlet: move opening BLINK on riot_cop #43, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #51, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #43, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #44, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #43, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #43, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #49, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #43, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #43, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #51, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #44, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #43, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #49, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #44, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #43, accepted false
+[INFO] gauntlet: tick 3752, segment 4
+[INFO] rocket-probe: wave 1 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 2 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 3 rocket_hits 0 troopers 1
+[INFO] rocket-probe: wave 4 rocket_hits 4 troopers 2

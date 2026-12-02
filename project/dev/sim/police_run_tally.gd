@@ -18,6 +18,8 @@ var hot_ticks: int = 0
 var car_near_ticks: int = 0
 var rounds_fired: int = 0
 var rounds_through: int = 0
+## wk 04 AI-08: tells (M_AIM) that ended in a round (the cop walks on), while hot.
+var rounds_told: int = 0
 var peds_killed_hot: int = 0
 var crews_out: int = 0
 var bail_outs: int = 0
@@ -30,6 +32,7 @@ var _rounds: Dictionary[int, Vector2] = {}
 var _crossed: Dictionary[int, bool] = {}
 var _modes: Dictionary[int, int] = {}
 var _cops: Dictionary[int, bool] = {}
+var _cop_modes: Dictionary[int, int] = {}
 var _unloaded: Dictionary[int, bool] = {}
 var _stop_m: float = 12.0
 
@@ -84,6 +87,9 @@ func _actors(
 			if row[8] < STILL_MPS:
 				cars.append(row)
 		elif kind == SimConst.K_COP and mode != SimConst.M_DEAD:
+			var told: bool = _cop_modes.get(slot, -1) == SimConst.M_AIM and mode == SimConst.M_WALK
+			rounds_told += int(hot and told)
+			_cop_modes[slot] = mode
 			cops[slot] = true
 			near_cop = minf(near_cop, p.distance_to(rivet))
 			if not _cops.has(slot):
@@ -157,6 +163,7 @@ func to_dict() -> Dictionary:
 		"pcar_near_ticks": car_near_ticks,
 		"rounds_fired": rounds_fired,
 		"rounds_through_rivet": rounds_through,
+		"rounds_told": rounds_told,
 		"peds_killed_hot": peds_killed_hot,
 		"crews_out": crews_out,
 		"bail_outs": bail_outs,

@@ -1,0 +1,334 @@
+{
+  "schema": "gtai.police-pool/1",
+  "rows": [
+    {
+      "mode": "foot",
+      "heat": 1,
+      "runs": 10,
+      "seeds": [
+        1,
+        10,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "seen_share": 0.0917,
+      "pcar_near_share": 0.0781,
+      "cop_dist_p10_med": 10.75,
+      "cop_dist_p50_med": 24.11,
+      "rounds_fired": 70,
+      "rounds_through_rivet": 1,
+      "through_share": 0.0143,
+      "rounds_told": 73,
+      "told_share": 1.0429,
+      "rounds_stopped": 12,
+      "peds_killed_hot": 19,
+      "crews_out": 0,
+      "bail_outs": 0,
+      "roadblock_runs": 0,
+      "roadblock_tick_med": null,
+      "heat0_runs": 10,
+      "ticks_to_heat0_med": 1500,
+      "route_failed": 0
+    },
+    {
+      "mode": "foot",
+      "heat": 2,
+      "runs": 10,
+      "seeds": [
+        1,
+        10,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "seen_share": 0.079,
+      "pcar_near_share": 0.0835,
+      "cop_dist_p10_med": 9.83,
+      "cop_dist_p50_med": 28.3,
+      "rounds_fired": 100,
+      "rounds_through_rivet": 0,
+      "through_share": 0,
+      "rounds_told": 105,
+      "told_share": 1.05,
+      "rounds_stopped": 14,
+      "peds_killed_hot": 36,
+      "crews_out": 40,
+      "bail_outs": 8,
+      "roadblock_runs": 0,
+      "roadblock_tick_med": null,
+      "heat0_runs": 7,
+      "ticks_to_heat0_med": 3000,
+      "route_failed": 0
+    },
+    {
+      "mode": "foot",
+      "heat": 3,
+      "runs": 10,
+      "seeds": [
+        1,
+        10,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "seen_share": 0.0879,
+      "pcar_near_share": 0.088,
+      "cop_dist_p10_med": 8.86,
+      "cop_dist_p50_med": 32.78,
+      "rounds_fired": 126,
+      "rounds_through_rivet": 10,
+      "through_share": 0.0794,
+      "rounds_told": 131,
+      "told_share": 1.0397,
+      "rounds_stopped": 17,
+      "peds_killed_hot": 38,
+      "crews_out": 120,
+      "bail_outs": 20,
+      "roadblock_runs": 8,
+      "roadblock_tick_med": 748,
+      "heat0_runs": 2,
+      "ticks_to_heat0_med": 1500,
+      "route_failed": 0
+    }
+  ],
+  "meta": {
+    "argv": [
+      "--out=C:/Users/kazda/kiro/gtai-wt/wk-04-ai/evidence/week/04-ai/ai08/foot-stop",
+      "--mode=foot",
+      "--heat=1-3",
+      "--seeds=1-10",
+      "--",
+      "--cop-fire=stop"
+    ],
+    "started": "2026-12-02T09:55:03.432Z",
+    "jobs": [
+      {
+        "mode": "foot",
+        "heat": 1,
+        "seed": 1,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 1,
+        "seed": 2,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 1,
+        "seed": 3,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 1,
+        "seed": 4,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 1,
+        "seed": 5,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 1,
+        "seed": 6,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 1,
+        "seed": 7,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 1,
+        "seed": 8,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 1,
+        "seed": 9,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 1,
+        "seed": 10,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 2,
+        "seed": 1,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 2,
+        "seed": 2,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 2,
+        "seed": 3,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 2,
+        "seed": 4,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 2,
+        "seed": 5,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 2,
+        "seed": 6,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 2,
+        "seed": 7,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 2,
+        "seed": 8,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 2,
+        "seed": 9,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 2,
+        "seed": 10,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 3,
+        "seed": 1,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 3,
+        "seed": 2,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 3,
+        "seed": 3,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 3,
+        "seed": 4,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 3,
+        "seed": 5,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 3,
+        "seed": 6,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 3,
+        "seed": 7,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 3,
+        "seed": 8,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 3,
+        "seed": 9,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 3,
+        "seed": 10,
+        "status": 0,
+        "ok": true
+      }
+    ],
+    "ended": "2026-12-02T09:58:59.112Z"
+  }
+}

@@ -68,6 +68,7 @@ func run(ticks: int) -> Dictionary:
 		"final_level": heat.meter.level,
 	}
 	out.merge(tally.to_dict())
+	out["rounds_stopped"] = city.sim.get_counters()[SimConst.CN_BODY_STOPS]  # wk 04 AI-08
 	world.free()
 	return out
 
