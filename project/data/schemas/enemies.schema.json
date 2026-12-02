@@ -456,6 +456,11 @@
                   "siege"
                 ]
               },
+              "leg_commit": {
+                "default": false,
+                "description": "wk 04 AI-03: a pair leg under way runs to its end (FoeSigPairLeg); only the mover inside danger_m cancels it. false keeps n34's cancel; --foe-legs overrides.",
+                "type": "boolean"
+              },
               "march_s": {
                 "description": "n35 coverage: the siege march with the cannon cold, seconds.",
                 "maximum": 10,

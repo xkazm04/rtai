@@ -1,0 +1,114 @@
+{
+  "alive": 3284,
+  "classes": {
+    "contractor": {
+      "back": 344,
+      "close": 2550,
+      "fire": 190,
+      "flank": 191,
+      "flee": 71,
+      "hold": 507,
+      "tell": 12
+    },
+    "patrol_cop": {
+      "back": 4112,
+      "close": 8442,
+      "cover": 174,
+      "fire": 1772,
+      "flee": 1274,
+      "hold": 449,
+      "tell": 73
+    },
+    "riot_cop": {
+      "back": 339,
+      "close": 2592,
+      "fire": 2,
+      "hold": 38,
+      "tell": 76
+    },
+    "robot_gunner": {
+      "back": 204,
+      "close": 1082,
+      "fire": 1,
+      "hold": 179,
+      "tell": 63
+    },
+    "robot_thug": {
+      "back": 70,
+      "close": 541,
+      "fire": 2,
+      "hold": 12,
+      "tell": 96
+    },
+    "rocket_trooper": {
+      "back": 1278,
+      "close": 1113,
+      "fire": 9,
+      "hold": 926,
+      "tell": 843
+    },
+    "sentry_turret": {
+      "back": 68,
+      "close": 8,
+      "fire": 266,
+      "hold": 1670,
+      "tell": 370
+    },
+    "swat": {
+      "back": 858,
+      "close": 1000,
+      "fire": 222,
+      "flank": 591,
+      "flee": 89,
+      "hold": 511,
+      "tell": 13
+    },
+    "war_machine": {
+      "back": 159,
+      "close": 331,
+      "fire": 8,
+      "hold": 494,
+      "tell": 432
+    }
+  },
+  "flank": 591,
+  "legs": [
+    {
+      "arrived": false,
+      "goal_m": 35.1348152160645,
+      "start": 2271,
+      "ticks": 150,
+      "wave": 3
+    },
+    {
+      "arrived": false,
+      "goal_m": 26.567325592041,
+      "start": 2422,
+      "ticks": 112,
+      "wave": 3
+    },
+    {
+      "arrived": false,
+      "goal_m": 22.9628448486328,
+      "start": 3388,
+      "ticks": 44,
+      "wave": 4
+    },
+    {
+      "arrived": false,
+      "goal_m": 33.6114883422852,
+      "start": 6607,
+      "ticks": 150,
+      "wave": 7
+    },
+    {
+      "arrived": false,
+      "goal_m": 33.0648231506348,
+      "start": 6758,
+      "ticks": 135,
+      "wave": 7
+    }
+  ],
+  "schema": "gtai.foes-pair/1",
+  "seed": 1
+}

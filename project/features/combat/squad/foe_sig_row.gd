@@ -5,6 +5,7 @@ var kind: StringName
 var swap_ticks: int
 var flank_deg: float = 0.0
 var flank_cover: bool = false
+var leg_commit: bool = false  # wk 04 AI-03 (FoeSigPairLeg)
 var rank_hold: bool = false
 var run_k: float = 1.0
 var wall_gap_m: float
@@ -42,11 +43,11 @@ static func from_row(t: DataTable, row: Dictionary) -> FoeSigRow:
 		sig.rank_hold = row.get("rank_hold", false) == true
 	if sig.kind == &"pair":
 		sig.swap_ticks = CombatTuning.ticks(t.num(row, "swap_s"))
-		if row.has("flank_deg"):
-			sig.flank_deg = t.num(row, "flank_deg")
+		sig.flank_deg = row.get("flank_deg", 0.0)
 		if row.has("run_k"):
 			sig.run_k = t.num(row, "run_k")
 		sig.flank_cover = row.get("flank_cover", false) == true
+		sig.leg_commit = row.get("leg_commit", false) == true
 	if sig.kind == &"peek":
 		sig.peek_out_m = t.num(row, "peek_out_m")
 		sig.hide_ticks = CombatTuning.ticks(t.num(row, "hide_s"))

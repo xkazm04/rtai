@@ -94,14 +94,16 @@ static func _decide(
 	var mover: EnemyAgent = second if holder == first else first
 	(first.gait as FoeSigPairGait).observe_trigger(first, pit)
 	(second.gait as FoeSigPairGait).observe_trigger(second, pit)
+	if FoeSigPairLeg.keeps(mover, pair, pit):  # wk 04 AI-03 --foe-legs=commit
+		return
 	for member: EnemyAgent in [holder, mover]:
 		if member.pos.distance_to(pit.rivet_pos) < member.arch.danger_m:
 			pair.clear_run()
 			return
 	var underway: bool = pair.run_tick != FoeGait.NEVER
-	var can_hold: bool = _can_cover(holder, pit, map)
+	var can_hold: bool = FoeSigPairLeg.can_cover(holder, pit, map)
 	var handoff: bool = not can_hold or (underway and _finished_leg(mover, pair, pit))
-	if handoff and _can_cover(mover, pit, map):
+	if handoff and FoeSigPairLeg.can_cover(mover, pit, map):
 		pair.change_holder(mover.id)
 		var previous: EnemyAgent = holder
 		holder = mover
@@ -192,10 +194,3 @@ static func _angular_flank(
 			if map == null or (map.clear_line(mover.pos, goal) and map.clear_line(goal, at)):
 				return goal
 	return Vector2.INF
-
-
-static func _can_cover(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> bool:
-	var gait: FoeSigPairGait = e.gait as FoeSigPairGait
-	if gait.unavailable(pit.tick) or e.pos.distance_to(pit.rivet_pos) > e.arch.attack_m:
-		return false
-	return map.sight_line(e.pos, pit.rivet_pos) if map != null else e.sees
