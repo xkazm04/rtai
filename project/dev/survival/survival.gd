@@ -69,6 +69,7 @@ func _ready() -> void:
 		args.text("--waves", "0").to_int(),
 		SurvivalWaves.new(session, args.text("--breather", "on") == "on")
 	)
+	RunMeta.open_run(session, run, waves, args.text("--start-loadout"))  # wk 02
 	@warning_ignore("return_value_discarded")
 	session.stage.arena.struck.connect(_impact)
 	if DisplayServer.get_name() == "headless":
@@ -184,6 +185,7 @@ func _exit_tree() -> void:
 	if not _path.is_empty() and not _write_result():
 		Log.error("survival", "cannot write result to %s" % _path)
 		get_tree().quit(1)
+	RunMeta.close(run, &"survival", waves != null and waves.done)  # wk 02 CL-11/CL-14
 	session.close()
 
 

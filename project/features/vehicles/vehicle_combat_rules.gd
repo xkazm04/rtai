@@ -4,8 +4,7 @@ extends RefCounted
 ## The car armour row has the shape of an enemies.json row and goes through DamageResist's own row
 ## parser and switches (`--damage-types`, `--light-floor`), so cars and robots move together: with
 ## typed damage off a car takes every hit at 1.0 (a car has no plate), the robots' before.
-## TODO(w07 NEED 03): DamageResist gains one public seam (a row's factor for a weapon) that both
-## scale() and this call; until 03 grants it this repeats only the clamp and the floor's max.
+## The factor is 03's public seam DamageResist.factor_row (n36 path, shared with robots).
 
 const TABLE: String = "res://data/tables/vehicle_combat.json"
 const SCHEMA: String = "gtai.vehicle_combat/1"
@@ -18,6 +17,8 @@ var blast: Dictionary = {}
 var wrecks: Dictionary = {}
 var ram: Dictionary = {}
 var seat: Dictionary = {}
+var street_cars: Dictionary = {}
+var drive_by: Dictionary = {}
 
 
 static func shipped() -> VehicleCombatRules:
@@ -41,23 +42,15 @@ static func load_table(path: String) -> VehicleCombatRules:
 	r.wrecks = t.object(t.raw, "wrecks")
 	r.ram = t.object(t.raw, "ram")
 	r.seat = t.object(t.raw, "seat")
+	r.street_cars = t.raw.get("street_cars", {})
+	r.drive_by = t.raw.get("drive_by", {})
 	return r
 
 
-## The factor a `weapon` hit takes on a car: its type's resist (clamped as DamageResist.k does),
-## never under the light floor for a light round; 1.0 untyped or with typed damage off.
+## The factor a `weapon` hit takes on a car: DamageResist.factor_row on the car armour row (no
+## plate: 1.0), the one rule robots use (resist clamp, light floor, the two switches).
 func factor(weapon: StringName) -> float:
-	if not DamageResist.on():
-		return 1.0
-	var type: StringName = DamageTypes.resisted_type(weapon)
-	var k: float = 1.0
-	if type != DamageTypes.NONE:
-		var raw: float = armour.resist.get(type, 1.0)
-		k = clampf(raw, DamageResist.MIN_K, DamageResist.MAX_K)
-	var floor_k: float = 0.0
-	if DamageResist.floor_on() and DamageResist.is_light(weapon):
-		floor_k = armour.light_floor
-	return maxf(k, floor_k)
+	return DamageResist.factor_row(armour, weapon, 1.0)
 
 
 ## Car hp (of a 100 hp car) that `amount` fighter hp of `weapon` takes off a `kind` car.

@@ -122,7 +122,7 @@ func step(p_tick: int, tick_input: TickInput) -> void:
 	_move()
 	press_left = intent.interact and not StageActions.interact(self)
 	if intent.fire_at != Vector2.INF and hidden_in == "":
-		shots_fired += 1 if arena.rivet_fire(intent.fire_at) else 0
+		shots_fired += 1 if StageDriveBy.fire(self) else 0  # w07 VC-11: the window when seated
 	StageCover.cull(self)  # w07 VC-15: --city-cover
 	arena.step(tick)
 	@warning_ignore("return_value_discarded")

@@ -687,3 +687,271 @@ msgstr "Guard broken: back off and roll [roll]"
 
 msgid "HINT__LOW_HEALTH"
 msgstr "Hurt: break line of sight"
+
+msgid "MENU__QUIT_TO_TITLE"
+msgstr "Quit to the title"
+
+msgid "SETTINGS__TAB__GAMEPLAY_HUD"
+msgstr "Gameplay & HUD"
+
+msgid "SETTINGS__TAB__AUDIO"
+msgstr "Audio"
+
+msgid "SETTINGS__TAB__DISPLAY"
+msgstr "Display"
+
+msgid "SETTINGS__TAB__CONTROLS"
+msgstr "Controls"
+
+msgid "SETTINGS__TAB__ACCESSIBILITY"
+msgstr "Accessibility"
+
+msgid "SETTINGS__RESET_TAB"
+msgstr "Reset this tab"
+
+msgid "SETTINGS__RESET_ASK"
+msgstr "Put this tab back to its defaults?"
+
+msgid "SETTINGS__BINDINGS"
+msgstr "Bindings"
+
+msgid "SETTINGS__OPT__ON"
+msgstr "on"
+
+msgid "SETTINGS__OPT__OFF"
+msgstr "off"
+
+msgid "SETTINGS__OPT__EFFICIENT"
+msgstr "efficient"
+
+msgid "SETTINGS__OPT__STEADY"
+msgstr "steady"
+
+msgid "SETTINGS__OPT__NORMAL"
+msgstr "normal"
+
+msgid "SETTINGS__OPT__LARGE"
+msgstr "large"
+
+# ux-input: action names (UX-07/UX-08)
+
+msgid "ACTION__MOVE_UP"
+msgstr "Move Up"
+
+msgid "ACTION__MOVE_DOWN"
+msgstr "Move Down"
+
+msgid "ACTION__MOVE_LEFT"
+msgstr "Move Left"
+
+msgid "ACTION__MOVE_RIGHT"
+msgstr "Move Right"
+
+msgid "ACTION__AIM_UP"
+msgstr "Aim Up"
+
+msgid "ACTION__AIM_DOWN"
+msgstr "Aim Down"
+
+msgid "ACTION__AIM_LEFT"
+msgstr "Aim Left"
+
+msgid "ACTION__AIM_RIGHT"
+msgstr "Aim Right"
+
+msgid "ACTION__FIRE"
+msgstr "Fire"
+
+msgid "ACTION__MELEE"
+msgstr "Quick claw"
+
+msgid "ACTION__INTERACT"
+msgstr "Use"
+
+msgid "ACTION__CAR"
+msgstr "Car (enter / exit)"
+
+msgid "ACTION__HANDBRAKE"
+msgstr "Handbrake"
+
+msgid "ACTION__PAUSE"
+msgstr "Pause"
+
+msgid "ACTION__MENU_TAB_PREV"
+msgstr "Previous tab"
+
+msgid "ACTION__MENU_TAB_NEXT"
+msgstr "Next tab"
+
+msgid "ACTION__RADIO_NEXT"
+msgstr "Next station"
+
+msgid "ACTION__SPRINT"
+msgstr "Sprint"
+
+msgid "ACTION__ROLL"
+msgstr "Roll"
+
+msgid "ACTION__POWER_HAULER"
+msgstr "Hauler power"
+
+msgid "ACTION__POWER_GEARBOX"
+msgstr "Gearbox power"
+
+msgid "ACTION__WEAPON_NEXT"
+msgstr "Next weapon"
+
+msgid "ACTION__WEAPON_PREV"
+msgstr "Previous weapon"
+
+msgid "ACTION__WEAPON_SLOT_1"
+msgstr "Weapon slot 1"
+
+msgid "ACTION__WEAPON_SLOT_2"
+msgstr "Weapon slot 2"
+
+msgid "ACTION__WEAPON_SLOT_3"
+msgstr "Weapon slot 3"
+
+msgid "ACTION__WEAPON_SLOT_4"
+msgstr "Weapon slot 4"
+
+msgid "ACTION__RELOAD"
+msgstr "Reload"
+
+msgid "ACTION__COVER"
+msgstr "Cover"
+
+msgid "ACTION__GUARD"
+msgstr "Guard"
+
+msgid "ACTION__DASH"
+msgstr "Dash"
+
+msgid "ACTION__GHOST_DEPLOY"
+msgstr "Deploy a ghost"
+
+msgid "ACTION__GHOST_DEPLOY_1"
+msgstr "Deploy Dent"
+
+msgid "ACTION__GHOST_DEPLOY_2"
+msgstr "Deploy Kerf"
+
+msgid "ACTION__GHOST_DEPLOY_3"
+msgstr "Deploy Ohm"
+
+msgid "ACTION__GHOST_DEPLOY_4"
+msgstr "Deploy Tonnage"
+
+msgid "SETTINGS__RESET_BINDINGS"
+msgstr "Reset all bindings"
+
+msgid "SETTINGS__RESET_BINDINGS_ASK"
+msgstr "Put every binding back to the default?"
+
+msgid "SETTINGS__PRESS_KEY"
+msgstr "Press a key or mouse button (Esc cancels)"
+
+msgid "SETTINGS__PRESS_PAD"
+msgstr "Press a pad button or trigger (Start cancels)"
+
+msgid "SETTINGS__SWAP_ASK"
+msgstr "That is already {other}. Swap the two?"
+
+# ux-range-loc: the range's pause rows (UX-11)
+
+msgid "RANGE__SAVE_LOG"
+msgstr "Save the range log"
+
+msgid "RANGE__TURN_AIMED"
+msgstr "Turn the aimed dummy"
+
+msgid "RANGE__TURN_ALL"
+msgstr "Turn all dummies"
+
+msgid "MENU__NEW_GAME"
+msgstr "New game"
+
+msgid "MENU__NEW_GAME_ASK"
+msgstr "Start a new game? It replaces the autosaves."
+
+msgid "MENU__CONTINUE_AT"
+msgstr "Continue: {quest}, {beat}, {minutes} min"
+
+msgid "MENU__MODE_ARENA"
+msgstr "Arena"
+
+msgid "MENU__MODE_ARENA_HINT"
+msgstr "The showcase arena and its stations"
+
+msgid "MENU__MODE_CITY"
+msgstr "City drive"
+
+msgid "MENU__MODE_CITY_HINT"
+msgstr "Take a car through the city"
+
+msgid "GAUNTLET__NEXT_BOSS"
+msgstr "Next: {boss}"
+
+msgid "GAUNTLET__WEAK_TO"
+msgstr "Weak to: {front} in front; {rear} from behind"
+
+msgid "GAUNTLET__SCRAP"
+msgstr "Scrap {scrap}"
+
+msgid "GAUNTLET__REROLL"
+msgstr "Re-roll: {price} scrap"
+
+msgid "GAUNTLET__EXTRA_PICK"
+msgstr "Second card: {price} scrap"
+
+msgid "PROGRESS__SCRAP_LINE"
+msgstr "Scrap: {earned} earned, {spent} spent"
+
+msgid "PROGRESS__SALVAGE_LINE"
+msgstr "Salvage: +{banked} (now {total})"
+
+msgid "PROGRESS__BEST_LINE"
+msgstr "Best: {wave} waves cleared"
+
+msgid "PROGRESS__AFFORDABLE_LINE"
+msgstr "Workshop: {rows} affordable"
+
+msgid "PROGRESS__ROW__REROLL_TOKEN_1"
+msgstr "Re-roll token I"
+
+msgid "PROGRESS__ROW__REROLL_TOKEN_2"
+msgstr "Re-roll token II"
+
+msgid "PROGRESS__ROW__INTEL_WAVE"
+msgstr "Next-wave intel"
+
+msgid "PROGRESS__ROW__LOADOUT_SLOT"
+msgstr "Loadout slot"
+
+msgid "PROGRESS__ROW__HULL_1"
+msgstr "Hull I (+5 %)"
+
+msgid "PROGRESS__ROW__HULL_2"
+msgstr "Hull II (+5 %)"
+
+msgid "PROGRESS__ROW__HULL_3"
+msgstr "Hull III (+5 %)"
+
+msgid "PROGRESS__ROW__GHOST_START"
+msgstr "Starting ghost"
+
+msgid "WORKSHOP__SALVAGE"
+msgstr "Workshop: {salvage} salvage"
+
+msgid "WORKSHOP__BUY"
+msgstr "Buy: {cost}"
+
+msgid "WORKSHOP__OWNED"
+msgstr "Owned"
+
+msgid "WORKSHOP__CHOOSE_LOADOUT"
+msgstr "Start with:"
+
+msgid "WORKSHOP__CHOOSE_GHOST"
+msgstr "Starting ghost:"

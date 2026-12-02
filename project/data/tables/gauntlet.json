@@ -1,4 +1,10 @@
 {
+  "boss_counter": {
+    "enabled": false,
+    "face": "front",
+    "ignore_min_wave": true,
+    "lookahead": 1
+  },
   "boss_every": 5,
   "budget": {
     "base": 180,

@@ -27,3 +27,12 @@ test('a retiring bonus pool can offer two ids, then one', () => {
   for (const offered of [[], ['a', 'a'], ['a', 'b', 'c', 'd']])
     assert.match(validateRun(pick(offered)), /offered/);
 });
+
+test('wk 02 CL-10: pick rerolls and paid are optional and typed', async () => {
+  const { validateRun, RUN_SCHEMA } = await import('./contract.mjs');
+  const run = { schema: RUN_SCHEMA, seed: 1, profile: 'average', controls: 'wheel', wave_reached: 1, waves: [{ n: 1 }],
+    mods: {}, picks: [{ wave: 1, offered: ['a', 'b'], taken: 'a', rerolls: 1, paid: false }] };
+  assert.equal(validateRun(run), null);
+  assert.match(validateRun({ ...run, picks: [{ ...run.picks[0], rerolls: -1 }] }), /rerolls/);
+  assert.match(validateRun({ ...run, picks: [{ ...run.picks[0], paid: 'yes' }] }), /paid/);
+});

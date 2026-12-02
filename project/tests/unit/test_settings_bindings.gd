@@ -42,3 +42,17 @@ func test_list_key_keeps_strings_only() -> void:
 func _int(row: Dictionary, k: String) -> int:
 	var v: float = row[k]
 	return int(v)
+
+
+func test_set_bindings_emits_changed() -> void:
+	var s: SettingsStore = _store()
+	watch_signals(s)
+	s.set_bindings([{"action": "dash", "kind": "key", "physical_keycode": KEY_Q}])
+	assert_signal_emitted_with_parameters(s, "changed", [&"bindings"])
+
+
+func test_resetting_one_key_keeps_the_bindings() -> void:
+	var s: SettingsStore = _store()
+	s.set_bindings([{"action": "dash", "kind": "key", "physical_keycode": KEY_Q}])
+	s.reset(&"audio_music")
+	assert_eq(s.bindings().size(), 1)
