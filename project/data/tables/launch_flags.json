@@ -164,6 +164,42 @@
         "on"
       ]
     },
+    "car_cam": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "fixed",
+      "decision": "2026-12-02 DECISION vehicles/car-camera (w07 VC-09)",
+      "default": "fixed",
+      "flag": "--car-cam",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-09: speed = the car zoom eases 36 to 26 px/m with speed, lead cap 10 m (camera.json car.speed); fixed = 48 px/m, 7 m (the before)",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "fixed",
+        "speed"
+      ]
+    },
+    "car_combat": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-02 DECISION vehicles/car-cover (w07 VC-02)",
+      "default": "off",
+      "flag": "--car-combat",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-02..05: cars stop rounds both ways, take typed weapon damage, burn at D2 and blow after a fuse, wrecks linger as cover; off = cars are invisible to combat (the before)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "car_doors": {
       "added": "2026-12-01",
       "area": "07",
@@ -174,6 +210,61 @@
       "retire": "owner verdict",
       "sim": true,
       "status": "live"
+    },
+    "car_handling": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "shipped",
+      "decision": "2026-12-02 DECISION vehicles/handling-presets (w07 VC-10)",
+      "default": "shipped",
+      "flag": "--car-handling",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-10: vehicle_handling.json presets: tight (sharper turn-in, kerb bump), loose (more slide); shipped = the old constants (the before)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "shipped",
+        "tight",
+        "loose"
+      ]
+    },
+    "car_seat": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-02 DECISION vehicles/seat (w07 VC-07)",
+      "default": "off",
+      "flag": "--car-seat",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-07/08: key 1 beside a stage car seats Rivet (hidden from rounds, the car meets walls and city cells, a share of hits from D2, thrown out when it blows) and the car rams fighters; off = stage cars are for ghosts only (the before)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "car_steer": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "car",
+      "decision": "2026-12-02 DECISION vehicles/steering (w07 VC-10)",
+      "default": "car",
+      "flag": "--car-steer",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-10: screen = the stick is the wanted heading (cross/dot, brake then reverse past 110 degrees); car = car-relative (the before)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "car",
+        "screen"
+      ]
     },
     "cast_mulroney_trace": {
       "added": "2026-12-01",
@@ -227,6 +318,24 @@
       "note": "05 GA-08: =on every solid streamed-city prop stands on its dark contact base (PropBase); off = no base (before)",
       "retire": "7 days after default ON",
       "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "city_cover": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-02 DECISION combat/city-cover (w07 VC-15)",
+      "default": "off",
+      "flag": "--city-cover",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-15: quest 1 rounds stop at city cells (buildings, props, parked cars) and, with --car-combat, at the stage cars; off = rounds cross buildings (the before). Default stays off until area 04 guards see through StageCells.first_solid",
+      "retire": "owner verdict",
+      "sim": true,
       "status": "live",
       "values": [
         "off",
@@ -358,6 +467,20 @@
       "kind": "capture",
       "retire": "keep: capture",
       "sim": false,
+      "status": "live"
+    },
+    "drive_start": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "",
+      "decision": "2026-12-02 DECISION vehicles/drive-start (w07 VC-18)",
+      "default": "",
+      "flag": "--drive-start",
+      "kind": "dev",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-18: <place id | x,y>: free roam starts Rivet on foot beside a parked sedan there (boot/drive_start.gd); absent = the usual start",
+      "retire": "keep: the drive start for feel takes and the menu City drive",
+      "sim": true,
       "status": "live"
     },
     "edge_marks": {

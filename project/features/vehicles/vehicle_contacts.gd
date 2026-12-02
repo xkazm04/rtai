@@ -2,9 +2,8 @@ class_name VehicleContacts
 extends RefCounted
 ## Contacts of one service car per tick: the hull against solid cells (push out, bounce, damage
 ## from the speed lost), against sim traffic and other service cars (three circles per car, the
-## mass-based impulse of VehicleDamage), and against people in the footprint (a kill above
-## kill_at, else a knockdown), and a burning wreck's fire against the people standing in it (a
-## kill). Results land in the public lists for the service to emit.
+## mass-based impulse of VehicleDamage). People in the footprint and in a burning wreck's fire are
+## VehicleContactsPeople's. Results land in the public lists for the service to emit.
 
 const HALF_L: float = 2.3
 const HALF_W: float = 0.95
@@ -100,40 +99,14 @@ func pair(a: VehicleBody, b: VehicleBody) -> void:
 	_rules.hurt(b, dv.y, true)
 
 
-## People inside the footprint of a moving car: killed above kill_at, else knocked aside.
+## People in the footprint (a kill above kill_at, else a knockdown): VehicleContactsPeople.
 func people(b: VehicleBody, world: VehicleWorld) -> void:
-	var v: float = b.speed()
-	if v < 1.0:
-		return
-	var recs: PackedFloat64Array = world.people_near(b.pos, 4.0)
-	for r: int in range(0, recs.size(), VehicleWorld.PERSON_STRIDE):
-		if recs[r + 3] > 0.5:
-			continue
-		var rel: Vector2 = Vector2(recs[r + 1], recs[r + 2]) - b.pos
-		var f: float = rel.dot(b.head)
-		var s: float = rel.dot(Vector2(-b.head.y, b.head.x))
-		if absf(f) >= HALF_L + 0.3 or absf(s) >= HALF_W + 0.3:
-			continue
-		var slot: int = int(recs[r])
-		var killed: bool = world.strike_person(slot, b.vel, v > _rules.kill_at)
-		struck.append_array([slot, 1 if killed else 0])
-		b.vel *= 0.93
+	struck.append_array(VehicleContactsPeople.people(b, world, _rules.kill_at))
 
 
-## People standing in a burning wreck's fire die in it (struck at zero speed, killed).
+## People standing in a burning wreck's fire: VehicleContactsPeople.
 func burn(b: VehicleBody, world: VehicleWorld) -> void:
-	if b.state != VehicleBody.State.WRECK or b.wreck_t >= BURN_S:
-		return
-	var at: Vector2 = b.pos + b.head * NOSE_M
-	var recs: PackedFloat64Array = world.people_near(at, FIRE_R)
-	for r: int in range(0, recs.size(), VehicleWorld.PERSON_STRIDE):
-		if recs[r + 3] > 0.5:
-			continue
-		if Vector2(recs[r + 1], recs[r + 2]).distance_to(at) >= FIRE_R:
-			continue
-		var slot: int = int(recs[r])
-		if world.strike_person(slot, Vector2.ZERO, true):
-			struck.append_array([slot, 1])
+	struck.append_array(VehicleContactsPeople.burn(b, world))
 
 
 ## The three hull circles (nose, waist, tail) of up to OBST_MAX / 3 cars as x, y pairs: what

@@ -46,7 +46,7 @@ export const CORE_FEATURE_ALLOWLIST = [
  *  lower a count when files stop naming it, delete the row at 0 (Ink moves to core/render with 01's OK). */
 export const BOOT_CLASS_ALLOWLIST = {
   Ink: 109, CollectCallStage: 49, World: 45, ArenaArgs: 29, StagePilot: 19, CollectCallView: 18, CastView: 9,
-  StageCells: 4, QuestArt: 3, FxView: 2, StageView: 1, StageLayout: 1, FrameCap: 1, StagePolice: 1, Quest1Session: 1,
+  StageCells: 5 /* +1 wk07 arena_car_seat.gd (merged in parallel with rule 5); first_solid is a cross-area API: move StageCells to core/ next */, QuestArt: 3, FxView: 2, StageView: 1, StageLayout: 1, FrameCap: 1, StagePolice: 1, Quest1Session: 1,
   Quest1Game: 1,
 };
 
