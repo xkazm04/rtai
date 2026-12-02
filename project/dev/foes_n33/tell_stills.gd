@@ -22,6 +22,10 @@ const KINDS: Array = [
 	["contractor_rifle", &"contractor", 9.5],
 	["mulroney_shotgun", &"sergeant_mulroney", 7.0],
 	["warden_pole", &"appliance_warden", 1.5],
+	# wk 05 GA-19: 04 AI-02's close strikes (run with --foe-close=answer --strike-cards=on|off).
+	["patrol_close", &"patrol_cop", 2.5],
+	["swat_close", &"swat", 2.5],
+	["contractor_close", &"contractor", 2.5],
 ]
 
 

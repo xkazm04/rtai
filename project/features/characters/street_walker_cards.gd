@@ -129,7 +129,7 @@ static func _build(rig: CutRig, card: Sprite2D, path: String) -> void:
 	card.use_parent_material = CastCards.painted_ink(path)
 	var fall: bool = path.ends_with("_fall.png")
 	var walk: bool = (
-		path.ends_with("_walk.png") or path.ends_with("_attack.png") or path.ends_with("_run.png")
+		path.get_basename().rsplit("_", true, 1)[-1] in ["walk", "attack", "run", "strike"]
 	)
 	card.vframes = (
 		StreetFallBetween.rows_of(path) if fall else (StreetCopWalk.rows_of(path) if walk else 1)

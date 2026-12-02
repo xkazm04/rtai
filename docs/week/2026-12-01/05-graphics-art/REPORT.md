@@ -7,6 +7,33 @@ No item is finished end to end:
 - 09's flag registry reached `int-week` only after the session ended.
 - 04's AI-02 strike timing has not landed.
 
+## Session 3 (after the int-week merge with 08's texture lint)
+
+Merged `int-week` (`59e1fb588`: the director's texture-policy exceptions for the plasma_blade
+variants). Every new variant PNG gets the same exception line (`tools/lint/texture_policy.json`);
+non-variant art ships as the policy wants (the contractor strike sheets were switched to BC7 before
+commit). Merged `wk-04-ai` at `2728b2337` (AI-02 measured, "stays run") so the tell ruler can run the
+close strikes under `--foe-close=answer`.
+
+| Item | State | Commits | What landed / measured |
+|---|---|---|---|
+| GA-06 claw p55 | PARTIAL (variant row `melee55`, default off) | `b6d9796b7` | Two Codex plate edits of `p55/rivet_strike.png`: the wind-up column (8 facings) and the strike cells at 270/315, pincer at collar/shoulder height, hose tucked; fitted by body IoU, 2 px shift to the shipped sole row, the shipped 16-row sole band pasted back byte-exact (guard passes with grid 3 x 8). Drawn reach p55, 0..315: 1.91 2.04 2.01 2.25 2.09 2.24 1.86 1.93 (before 1.91 2.08 2.25 2.55 2.40 2.43 2.46 2.11): **1/8 -> 4/8** within 10 % of 1.85. Left: 45 (+10.3 %), 135 (+22 %), 180 (+13 %), 225 (+21 %): at 135/225 the wind-up cell is already compact, so the far pixels are the planted stride boot (pasted back byte-exact by rule, as n35 found at p70 225); 180 is the strike cell. Evidence `evidence/week/05-graphics-art/melee55/claw-b/` |
+| GA-05 plasma reach at p55 | PARTIAL | `bfa0fd76b` | The p55 side wind-up cell's blade 22 px shorter along its chord (`blade_warp.py`) in the `plasma_blade` variant: 0/45/270/315 = 2.69/3.07/3.15/3.20 m (was 3.67/3.69/3.58/3.76), **4/8 -> 5/8**. 30 px left a dagger (rejected). The remaining facings draw this raised wind-up cell during cut ticks 4-13 (the hit is already live while the blade is still behind him): the fix is a lower wind-up pose, or starting the strike cell earlier, which is 03's timing |
+| GA-05 parts | PARTIAL | `5aa2caa9b` | Concept A also on the held part, pickup, p55 held part (+small) and both showcase cells (`plasma_core_halo.py --pale` for the n7 cream blade). HUD icon stays the cream silhouette. **Not done: the pronged emitter** (a drawn hilt edit on 18 files; body pixels must stay byte-exact) |
+| GA-19 SWAT p55 | DONE (behind the flag) | `4120c3137` | Redesigned from the p55 walk alone: his own slim proportions; the stock now reads as a short club |
+| GA-19 contractor | DONE (behind the flag) | `7a2e607cb` | `cast_cards.json` `strike` role, `CastCards.Sheets.strike`, `CastCardPose` draws it while `--strike-cards` is on and the rig swings (`RiotAttackCard.cast_strike`), strike rows win over a shot row; seated like `contractor_attack.png` (padded, sole 224/256). BC7 at both pitches. Far card (`CastFarCard`) not done |
+| GA-19 bars | PARTIAL | GA-19 ruler commit | Ruler rows `patrol_close`, `swat_close`, `contractor_close` in `dev/foes_n33/tell_stills.gd` (+ an idle exposure before the first tick in `tell_studio.gd`), run under `--foe-close=answer` with `--strike-cards=on` against `off`, p55 and p70. **Bug found and fixed:** a cop card only got its rows when the sheet name ended `_walk/_attack/_run`, so the strike sheets drew unsliced (all 20 cells in one card); `StreetWalkerCards._build` now also slices `_strike` sheets (no line added; file stays at 202). Results below |
+| GA-19 04 take | WAITING | | 04's 64 px/m rush take does not exist on `wk-04-ai`; AI-02 stays `run` there (its bars missed), so the strike only plays under `--foe-close=answer` |
+| GA-22 icons | DONE (shipped, unwired) | `bfa0fd76b`, `021bd803f` | 02 has no REPORT naming them, so the plan's names: `features/hud/art/run_icons/icon_{scrap,reroll,second_card,salvage,loadout_slot,intel,hull,ghost_start}.png`, 128 px, lossless, no mips. The 6-judge term match is not run |
+
+### GA-19 ruler (`evidence/week/05-graphics-art/strikes/ruler/`)
+| run | patrol mid / strike cell | SWAT mid / strike cell | contractor mid / strike cell |
+|---|---|---|---|
+| `--strike-cards=off`, p55 and p70 | `cop_cap_card` / `cop_cap_card` (the head card on the cut parts) | `swat_head_card` / `swat_head_card` (cut parts) | walk / `contractor_attack` |
+| `--strike-cards=on`, p55 and p70 | `cop_patrol_strike` row 0 (cocking) / row 2 (the blow) | `swat_strike` row 0 / row 2 | `contractor_strike` row 3 / `contractor_attack` |
+
+Read: with the flag on, patrol and SWAT draw a whole figure at both pitches through the strike in the studio, and off is the cut parts (the "no cut parts" bar for these two, studio only; 04's take still to come). The rows step in order. The **contractor is not right yet**: his mid cell is the strike sheet's recovery row and the strike tick falls back to the shot sheet, so his strike clip and the shot-tell row overlap; to debug next. The 300 px idle-to-mid bar is not measured: the new idle exposure lands after the strike starts (the idle cell is already strike row 2), so the `changed_px` figures in the JSON are not a valid idle-to-mid diff.
+
 ## Session 2 (after the registry landed)
 
 Merged `int-week` at `7bcf3d59c` (registry). Every Godot and tools run went through the governor
