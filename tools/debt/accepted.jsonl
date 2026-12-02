@@ -670,3 +670,5 @@
 {"branch":"wk-06-frontend","date":"2026-12-02","file":"project/dev/test_menu/vitals_stills.gd","from":0,"metric":"direct_cmdline_reads","reason":"wk 06: the stills scripts (menu pages, vitals at 32/48 px/m) and the range log k field, dev only","to":1}
 {"branch":"wk-06-frontend","date":"2026-12-02","file":"project/dev/range","from":767,"metric":"dev_loc","reason":"wk 06: the stills scripts (menu pages, vitals at 32/48 px/m) and the range log k field, dev only","to":1008}
 {"branch":"wk-06-frontend","date":"2026-12-02","file":"project/dev/test_menu","from":374,"metric":"dev_loc","reason":"wk 06: the stills scripts (menu pages, vitals at 32/48 px/m) and the range log k field, dev only","to":762}
+{"branch":"wk-06-frontend","date":"2026-12-02","file":"project/dev/test_menu","from":374,"metric":"dev_loc","reason":"wk 06: area 07's city-drive row in the test menu (dev only)","to":628}
+{"branch":"wk-07-vehicles","date":"2026-12-02","file":"project/dev/showcase","from":7156,"metric":"dev_loc","reason":"w07 VC-09: the drive take dev scene for the owner's camera/handling films (dev/showcase/drive_take)","to":7218}

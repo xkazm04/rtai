@@ -14,6 +14,9 @@ extends WorldSystem
 ## View only: a car took `amount` car hp from `weapon` at `at` (06 may show it in CombatOverlays).
 signal car_damaged(car_id: int, amount: float, weapon: StringName, at: Vector2)
 
+## The arena meta key `of()` reads (06's CombatOverlays reach car combat through the arena).
+const META: StringName = &"w07_car_combat"
+
 ## A dev bench (the range) forces car combat on without the flag (the DamageResist.mode pattern).
 static var forced: bool = false
 
@@ -42,6 +45,7 @@ static func attach(world: World, fight: CombatArena, svc: VehicleService) -> Are
 	sys.service = svc
 	sys.walls = fight.walls
 	sys.arena = fight
+	fight.set_meta(META, sys)
 	svc.wrecks.ledger = sys.wreck_ledger()
 	world.add_system(sys)
 	return sys
@@ -104,6 +108,19 @@ func refresh() -> void:
 	for b: VehicleBody in VehicleCover.of(service.cars):
 		walls.moving.add(b.pos, b.head, VehicleCover.HALF, b.id)
 	walls.moving.pass_owner = service.driving.id if service.driving != null else -1
+
+
+## For 06: the car combat of `fight` (connect to car_damaged), or null when it has none.
+static func of(fight: CombatArena) -> ArenaCarCombat:
+	if fight == null or not fight.has_meta(META):
+		return null
+	var c: ArenaCarCombat = fight.get_meta(META)
+	return c
+
+
+## For 06: where a car's overlays sit, in world px (the hull's centre; the view maps it to screen).
+static func screen_anchor(b: VehicleBody) -> Vector2:
+	return b.pos * SimConst.PX_PER_M
 
 
 ## The car boxes the AI may take cover behind this tick (world-axis bounds).
