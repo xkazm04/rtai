@@ -1,0 +1,9 @@
+{
+  "schema": "gtai.cb04-judges/1",
+  "method": "3 fresh blind Opus judges, each its own seeded A/B shuffle per (kind, weapon); hit strips (contact, +2, +6, +12, +24 ticks) of --robot-jolt=on vs off, 64 px/m, 70 robot cells; montages built by judge_montage.py from build/cb/react/jolt-{on,off}; answer key judge-key.json",
+  "picks_not_same": {"judge1": {"on": 5, "off": 7}, "judge2": {"on": 1, "off": 0}, "judge3": {"on": 7, "off": 9}},
+  "same_rows": {"judge1": 58, "judge2": 69, "judge3": 54},
+  "position_bias": "every non-same pick was B in all three judges",
+  "cells_two_judges_agree": {"on": ["robot_thug/katana", "war_machine/katana"], "off": ["war_machine/hand_cannon", "war_machine/plasma_sword"], "split": ["war_machine/claw", "war_machine/plasma_rifle"]},
+  "verdict": "not confirmed: at 64 px/m strip scale the judges see no reliable difference between the arms (196 of 210 rows same); --robot-jolt stays off"
+}
