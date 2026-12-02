@@ -7,7 +7,14 @@ extends Node
 ## headless it steps the demo once through and quits (0 when every leg landed a hit).
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--seed", "--controls", "--pick-view", "--ppm", "--demo", "--range-log", "--range-plan"
+	"--seed",
+	"--controls",
+	"--pick-view",
+	"--ppm",
+	"--demo",
+	"--range-log",
+	"--range-plan",
+	"--range-cars"
 ]
 const KEYS: String = "res://dev/range/range_keys.json"
 const StreetEntry = preload("res://dev/gauntlet/gauntlet.gd")
@@ -47,6 +54,8 @@ func _ready() -> void:
 	@warning_ignore("return_value_discarded")
 	arm(session)
 	_wire_log(args)
+	if args.has(RangeCars.FLAG):  # 07's ask: parked cars to shoot (car combat forced on)
+		RangeCars.attach(session)
 	if args.has("--demo") or args.has("--range-plan"):
 		demo = RangeDemo.new(session, dummies)
 		if args.has("--range-plan"):
@@ -116,7 +125,12 @@ func _open_view(args: ArenaArgs) -> void:
 	cast.attach(session.stage, view, session.world.context())
 	var overlays: CombatOverlays = CombatOverlays.attach(view, session.stage, cast)  # n36 hudfx
 	@warning_ignore("return_value_discarded")
-	HintLayer.mount(overlays, session.stage.arena, func() -> int: return session.stage.tick)
+	HintLayer.mount(
+		overlays,
+		session.stage.arena,
+		func() -> int: return session.stage.tick,
+		func() -> VehicleService: return session.stage.vehicles
+	)
 	hud = RangeHud.new()
 	hud.session = session
 	hud.dummies = dummies
@@ -173,15 +187,7 @@ func _turn_aimed() -> void:
 
 ## Writes the read-out to `--range-log` (or user://range-log.json from the pause row).
 func _save_log() -> void:
-	var path: String = log_path if log_path != "" else "user://range-log.json"
-	if read_log.write(path) == OK:
-		Log.info(
-			"range",
-			(
-				"range log: %d hits, %d kills -> %s"
-				% [read_log.hits.size(), read_log.kills.size(), path]
-			)
-		)
+	read_log.save(log_path if log_path != "" else "user://range-log.json")
 
 
 func _exit_tree() -> void:

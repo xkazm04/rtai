@@ -154,3 +154,9 @@ func write(path: String) -> Error:
 	var ok: bool = f.store_string(JSON.stringify(to_dict(), "  ", true) + "\n")
 	f.close()
 	return OK if ok else ERR_FILE_CANT_WRITE
+
+
+## write() to `path` and one log line saying what went there.
+func save(path: String) -> void:
+	if write(path) == OK:
+		Log.info("range", "range log: %d hits, %d kills -> %s" % [hits.size(), kills.size(), path])

@@ -12,6 +12,8 @@ var rules: HintRules = HintRules.shipped()
 var store: SettingsStore = SettingsStore.shared()
 var arena: CombatArena = null
 var tick_of: Callable = func() -> int: return 0
+## 07's car state (null: no cars in this mode).
+var service_of: Callable = func() -> VehicleService: return null
 var shown: String = ""
 var label: Label = UiTheme.label("", PLATE_PX, UiTheme.INK)
 var plate: PanelContainer = PanelContainer.new()
@@ -69,6 +71,7 @@ func snapshot() -> Dictionary:
 	var tick: int = tick_of.call()
 	var snap: Dictionary = {"t_s": float(tick) / float(SimClock.TICK_RATE)}
 	snap["presses"] = _presses.duplicate()
+	HintCarState.fill(snap, service_of.call(), arena, _presses)
 	if arena != null and arena.rivet != null:
 		_weapons[arena.rivet.weapon] = true
 		snap["weapons"] = _weapons.size()
@@ -77,9 +80,13 @@ func snapshot() -> Dictionary:
 
 
 ## Mounts one layer under `parent` (the CombatOverlays of a test mode) for `p_arena`.
-static func mount(parent: Node, p_arena: CombatArena, p_tick_of: Callable) -> HintLayer:
+static func mount(
+	parent: Node, p_arena: CombatArena, p_tick_of: Callable, p_service_of: Callable = Callable()
+) -> HintLayer:
 	var layer: HintLayer = HintLayer.new()
 	layer.arena = p_arena
 	layer.tick_of = p_tick_of
+	if p_service_of.is_valid():
+		layer.service_of = p_service_of
 	parent.add_child(layer)
 	return layer

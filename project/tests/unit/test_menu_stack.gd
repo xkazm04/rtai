@@ -5,6 +5,15 @@ extends GutTest
 
 var _stack: MenuStack = null
 var _opener: Button = null
+var _guard: TestStateGuard = null
+
+
+func before_all() -> void:
+	_guard = TestStateGuard.snapshot()
+
+
+func after_all() -> void:
+	_guard.restore()  # the shipped InputMap the tab test installs (09 CH-04)
 
 
 func before_each() -> void:
@@ -93,3 +102,68 @@ func test_a_page_with_no_focusable_row_has_no_first_focus() -> void:
 func test_theme_fonts_are_at_least_16_px() -> void:
 	for px: int in UiTheme.font_sizes(UiTheme.build()):
 		assert_gte(px, UiTheme.SMALL_PX)
+
+
+func test_the_wash_shows_only_while_a_page_is_up() -> void:
+	assert_false(_stack._wash.visible)
+	assert_true(_stack._wash.is_inside_tree(), "the wash is in the layer")
+	_stack.push(_page(1))
+	assert_true(_stack._wash.visible)
+	_stack.pop()
+	assert_false(_stack._wash.visible)
+
+
+func test_pop_frees_the_page_and_says_so() -> void:
+	var p: MenuPage = _page(1)
+	watch_signals(_stack)
+	_stack.push(p)
+	_stack.pop()
+	assert_signal_emitted_with_parameters(_stack, "page_closed", [&"mock"])
+	assert_false(p.is_inside_tree(), "the page left the tree")
+
+
+func test_clear_pops_every_page() -> void:
+	_stack.push(_page(1))
+	_stack.push(_page(1))
+	_stack.clear()
+	assert_false(_stack.is_open())
+
+
+func test_fit_sizes_the_root_to_the_viewport_over_the_scale() -> void:
+	_stack.fit()
+	var k: float = UiScale.factor(get_window())
+	var want: Vector2 = get_viewport().get_visible_rect().size / k
+	assert_almost_eq(_stack.root.size.x, want.x, 0.5)
+	assert_almost_eq(_stack.scale.x, k, 0.001)
+
+
+class Tabbed:
+	extends MenuPage
+	var steps: Array[int] = []
+
+	func tab_step(dir: int) -> void:
+		steps.append(dir)
+
+
+func test_tab_actions_reach_a_tabbed_page() -> void:
+	PlayerActions.shipped().install()
+	var p: Tabbed = Tabbed.new(&"tabs")
+	@warning_ignore("return_value_discarded")
+	p.add_button("x", func() -> void: pass)
+	_stack.push(p)
+	for action: StringName in [&"menu_tab_next", &"menu_tab_prev"]:
+		var ev: InputEventAction = InputEventAction.new()
+		ev.action = action
+		ev.pressed = true
+		_stack._unhandled_input(ev)
+	assert_eq(p.steps, [1, -1] as Array[int])
+
+
+func test_a_popped_page_whose_opener_left_focuses_the_next_page() -> void:
+	var a: MenuPage = _page(2)
+	_stack.push(a)
+	var b: MenuPage = _page(1)
+	_stack.push(b)
+	_stack._openers[-1] = null
+	_stack.pop()
+	assert_eq(_focus(), a.first_focus())

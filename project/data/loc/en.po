@@ -892,3 +892,12 @@ msgstr "Take a car through the city"
 
 msgid "SETTINGS__FPS"
 msgstr "{n} fps"
+
+msgid "HINT__CAR_ENTER"
+msgstr "Drive: [car]"
+
+msgid "HINT__CAR_EXIT"
+msgstr "It's burning. Get out: [car]"
+
+msgid "HINT__DRIVEBY_REFUSED"
+msgstr "Only one-hand guns fire from a car. Switch: [weapon_next]"
