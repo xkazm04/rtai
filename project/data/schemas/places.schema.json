@@ -40,7 +40,8 @@
               "dock_block_nearest",
               "block_nearest",
               "alley_nearest",
-              "court_nearest"
+              "court_nearest",
+              "dock_alley_nearest"
             ],
             "type": "string"
           },
