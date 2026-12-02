@@ -419,6 +419,24 @@
       "sim": true,
       "status": "live"
     },
+    "execution_open": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-02 DECISION cb react CB-05",
+      "default": "off",
+      "flag": "--execution-open",
+      "kind": "arm",
+      "lane": "wk-03-combat",
+      "note": "wk03 CB-05: =on blade executions open (signature_kills split_open_m: the halves part on contact ticks 0-2; split_topple_linear: the fall starts linearly); off = the n36 split",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "feel": {
       "added": "2026-12-01",
       "area": "10",
@@ -1384,6 +1402,18 @@
       "sim": false,
       "status": "live"
     },
+    "rivet_floor": {
+      "added": "2026-12-02",
+      "area": "03",
+      "decision": "2026-12-02 DECISION cb threat CB-09",
+      "flag": "--rivet-floor",
+      "kind": "dev",
+      "lane": "wk-03-combat",
+      "note": "wk03 CB-09: =<hp> Rivet never drops under this hp in the gauntlet and survival dev entries (RivetKeepAlive, Fighter.hp_floor); the result names rivet_floor_hp; for kinds tables and takes only, never death-wave or HP bars",
+      "retire": "keep: dev keep-alive for late-wave samples",
+      "sim": true,
+      "status": "live"
+    },
     "rivet_form": {
       "added": "2026-12-01",
       "area": "05",
@@ -1516,6 +1546,24 @@
       "retire": "7 days after default ON",
       "sim": true,
       "status": "live"
+    },
+    "robot_jolt": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-02 DECISION cb react CB-04",
+      "default": "off",
+      "flag": "--robot-jolt",
+      "kind": "arm",
+      "lane": "wk-03-combat",
+      "note": "wk03 CB-04: =on robot hit answers from robot_jolt.json and the damaged k (effective >= 2x resisted, one capped blow per window, no war machine / sentry hit cell); off = the n36 answer",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "robot_wrecks": {
       "added": "2026-12-01",
@@ -1841,6 +1889,24 @@
         "on"
       ]
     },
+    "war_lead": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-02 DECISION cb armour CB-03",
+      "default": "off",
+      "flag": "--war-lead",
+      "kind": "arm",
+      "lane": "wk-03-combat",
+      "note": "wk03 CB-03: =on the war machine cannon leads a moving Rivet (RocketLead.orbit at war_cannon.aim_lead, locked for the aim-lock ticks); off = lands where he stood",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "war_overload": {
       "added": "2026-12-01",
       "area": "03",
@@ -1873,6 +1939,24 @@
       "values": [
         "off",
         "on"
+      ]
+    },
+    "war_stomp": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-02 DECISION cb armour CB-03",
+      "default": "off",
+      "flag": "--war-stomp",
+      "kind": "arm",
+      "lane": "wk-03-combat",
+      "note": "wk03 CB-03: =floor the war machine at the boss floor (enemies.json war_machine.boss_floor: no hit over 30 HP, no tell under 1.0 s); off = the row as written",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "floor",
+        "off"
       ]
     },
     "warm_kills": {

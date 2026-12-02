@@ -1,0 +1,68 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[INFO] bosses: king phase 1 (procession)
+[INFO] bosses: king engaged in king_boulevard, phase 1
+[INFO] arena: powers pad: 4 cars parked
+[INFO] arena: arena open: 20 stations
+ERROR: Condition "!actions.custom_samplers.has(function->arguments[j].tex_builtin)" is true. Continuing.
+   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)
+   GDScript backtrace (most recent call first):
+       [0] _char (res://features/combat/kills/kill_char_fx.gd:189)
+       [1] _ready (res://features/combat/kills/kill_char_fx.gd:58)
+       [2] attach_view (res://features/combat/kills/brutality_hook.gd:120)
+       [3] _add_view (res://dev/arena/arena_game.gd:199)
+       [4] _ready (res://dev/arena/arena_game.gd:58)
+[INFO] characters: prewarmed 41 rigs in 121.2 ms
+[INFO] fx: warmed 61 weapon fx cells
+[INFO] arena: cast rigs: true
+[INFO] view: pitch ease 70.0 -> boss at tick 1
+[INFO] view: cards art p55 (pitch 62.1) at tick 32
+[WARN] city: no art for res://features/city/art/view/<art>/prop_bike_racks.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_coffee_kiosk.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_container2.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_container3.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_dock_cargo_tarp.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_dock_crab_pots.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_dock_dinghy.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_dock_fish_tanks.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_dock_fuel_tank.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_dock_gutting_tables.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_dock_lifebuoy.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_dock_nav_buoys.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_dock_oil_drums.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_dock_propeller.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_dock_rope_net.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_dock_scrap_skip.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_down_bollards.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_down_chess_tables.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_down_flower_crates.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_down_litter_bins.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_down_news_boxes.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_down_planter_bed.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_down_plaza_steps.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_down_stone_ledges.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_down_street_clock.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_down_tree_bench.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_food_cart.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_fountain.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_sculpture_plinth.png at p55
+[WARN] city: no art for res://features/city/art/view/<art>/prop_tree_grate.png at p55
+[INFO] bosses: king phase 2 (court)
+[INFO] bosses: king: 4 king_gang
+[INFO] arena: Rivet destroyed: back at the hub (deaths 1, tick 1476)
+[INFO] bosses: king: 2 king_gang
+[INFO] bosses: king phase 3 (on_foot)
+[INFO] arena: Rivet destroyed: back at the hub (deaths 2, tick 4894)
+[INFO] bosses: king defeated
+[INFO] view: pitch ease 55.0 -> play at tick 5500
+[INFO] view: cards art p70 (pitch 62.5) at tick 5530
+[INFO] view: occlusion: 12565 body-frames hidden over 18000 frames, frames 4660-18000
+[INFO] arena: react: 0 wounds (0 on a shield), 0 deaths, 0 ducks
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 938 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 154 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)

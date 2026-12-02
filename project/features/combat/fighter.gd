@@ -13,6 +13,8 @@ var pos: Vector2 = Vector2.ZERO
 var facing: Vector2 = Vector2.RIGHT
 var hp: float = 1.0
 var max_hp: float = 1.0
+## wk03 CB-09 keep-alive (dev entries only, `--rivet-floor`): take() never leaves hp under this.
+var hp_floor: float = 0.0
 var radius_m: float = 0.45
 ## Minimum centre spacing for a city station partner; zero uses ordinary guard movement.
 var station_spacing_m: float = 0.0
@@ -60,7 +62,7 @@ func alive() -> bool:
 
 ## Takes `amount` of hp on `tick`, the blow travelling along `dir` (CombatArena.damage).
 func take(amount: float, tick: int, dir: Vector2) -> void:
-	hp = maxf(hp - amount, 0.0)
+	hp = maxf(hp - amount, hp_floor)
 	hurt_tick = tick
 	hurt_dir = dir
 
