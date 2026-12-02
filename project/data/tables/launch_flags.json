@@ -173,13 +173,14 @@
       "flag": "--car-cam",
       "kind": "experiment",
       "lane": "wk-07-vehicles",
-      "note": "w07 VC-09: speed = the car zoom eases 36 to 26 px/m with speed, lead cap 10 m (camera.json car.speed); fixed = 48 px/m, 7 m (the before)",
+      "note": "w07 VC-09: speed = the car zoom eases 36 to 26 px/m with speed, lead cap 10 m; wide = 32 px/m, 10 m (camera.json car.speed / car.wide); fixed = 48 px/m, 7 m (the before)",
       "retire": "owner verdict",
       "sim": false,
       "status": "live",
       "values": [
         "fixed",
-        "speed"
+        "speed",
+        "wide"
       ]
     },
     "car_combat": {
@@ -468,6 +469,24 @@
       "retire": "keep: capture",
       "sim": false,
       "status": "live"
+    },
+    "drive_by": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-02 DECISION vehicles/drive-by (w07 VC-11)",
+      "default": "off",
+      "flag": "--drive-by",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-11: with the seat, a one-hand gun fires from the window on the aimed side (rate x0.75, a 4 degree bend pattern); off = a seated fire press does nothing (the before)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "drive_start": {
       "added": "2026-12-02",
@@ -1851,6 +1870,24 @@
       "retire": "keep: dev",
       "sim": false,
       "status": "live"
+    },
+    "street_cars": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-02 DECISION vehicles/street-cars (w07 VC-06)",
+      "default": "off",
+      "flag": "--street-cars",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-06: the gauntlet street parks vehicle_combat.json street_cars per segment (static, cover_low footprints, ghost targets; --car-combat makes them cover and explosives); off = no cars in the street (the before)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "strike_cards": {
       "added": "2026-12-02",

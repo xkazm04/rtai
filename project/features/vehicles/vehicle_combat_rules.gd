@@ -17,6 +17,8 @@ var blast: Dictionary = {}
 var wrecks: Dictionary = {}
 var ram: Dictionary = {}
 var seat: Dictionary = {}
+var street_cars: Dictionary = {}
+var drive_by: Dictionary = {}
 
 
 static func shipped() -> VehicleCombatRules:
@@ -40,6 +42,8 @@ static func load_table(path: String) -> VehicleCombatRules:
 	r.wrecks = t.object(t.raw, "wrecks")
 	r.ram = t.object(t.raw, "ram")
 	r.seat = t.object(t.raw, "seat")
+	r.street_cars = t.raw.get("street_cars", {})
+	r.drive_by = t.raw.get("drive_by", {})
 	return r
 
 
