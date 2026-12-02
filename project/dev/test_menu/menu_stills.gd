@@ -32,6 +32,7 @@ func _ready() -> void:
 	back.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(back)
 	add_child(_stack)
+	PlayerActions.shipped().install()  # the Controls tab lists the game's bindings
 	_run.call_deferred()
 
 

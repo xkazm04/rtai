@@ -19,12 +19,13 @@ func _init(p_store: SettingsStore = SettingsStore.shared(), p_handheld: bool = f
 	super(&"options")
 	store = p_store
 	handheld = p_handheld
-	custom_minimum_size = Vector2(620, 0)
+	custom_minimum_size = Vector2(760, 0)
 	@warning_ignore("return_value_discarded")
 	add_title(Loc.t(&"MENU__OPTIONS"))
 	for t: String in store.keys.tabs:
 		tabs.add_tab(Loc.t(StringName("SETTINGS__TAB__" + t.to_upper())))
 	tabs.focus_mode = Control.FOCUS_NONE
+	tabs.clip_tabs = false  # every tab name shows (the stills cut "Gameplay & HUD" at 620 px)
 	column.add_child(tabs)
 	scroll.custom_minimum_size = Vector2(0, 420)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

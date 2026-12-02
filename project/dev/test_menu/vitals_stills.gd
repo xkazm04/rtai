@@ -1,10 +1,10 @@
 extends SceneTree
 ## UX-13 stills (dev only, windowed): the range opened as the test menu opens it, with
 ## hud_vitals on in memory, at --ppm 32 and 48 (1920x1080); after Rivet has walked and taken a
-## scripted hurt, one PNG per scale in `--out=<abs dir>`. Exit 0 with both PNGs.
-##   godot --path project --position 0,1440 -s res://dev/test_menu/vitals_stills.gd -- --out=<dir>
+## scripted hurt, one PNG per scale in $GTAI_STILLS_OUT. Exit 0 with both PNGs.
+##   GTAI_STILLS_OUT=<dir> godot --path project --position 0,1440 -s <this script>
 
-const KNOWN_FLAGS: PackedStringArray = ["--out"]
+const KNOWN_FLAGS: PackedStringArray = []
 const SCALES: Array[int] = [32, 48]
 const SETTLE: int = 150
 
@@ -15,9 +15,7 @@ var _shots: int = 0
 
 
 func _initialize() -> void:
-	for a: String in OS.get_cmdline_user_args():
-		if a.begins_with("--out="):
-			_out = a.trim_prefix("--out=")
+	_out = OS.get_environment("GTAI_STILLS_OUT")  # not a flag: the range checks every flag
 	SettingsStore.shared().override(&"hud_vitals", true)
 	root.size = Vector2i(1920, 1080)
 	_open()

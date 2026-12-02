@@ -889,3 +889,6 @@ msgstr "City drive"
 
 msgid "MENU__MODE_CITY_HINT"
 msgstr "Take a car through the city"
+
+msgid "SETTINGS__FPS"
+msgstr "{n} fps"
