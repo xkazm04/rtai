@@ -15,6 +15,9 @@
 //   4. LAY-02: every directory and source/data file under project/ is snake_case lowercase.
 //      Existing offenders are listed in NAMING_ALLOWLIST below with a reason (visible, not
 //      renamed here because other lanes use the paths); a NEW offender fails.
+//   5. (09 CH-09) a project/features file may not name a class declared under project/boot (the
+//      composition root; LAY-05). Today's edges are a ratchet in BOOT_CLASS_ALLOWLIST: a class named
+//      there may stay named by at most that many feature files; any other boot class fails.
 //
 // Comments and string contents are blanked before type names are matched, so prose such as a
 // doc comment naming ArenaRigs never trips rule 1/3.
@@ -38,6 +41,30 @@ export const CORE_FEATURE_ALLOWLIST = [
   { file: 'core/render/print_stage.gd', name: 'SimConst', why: 'codegen constants (sim_constants.gd) live in features/city/sim; moving them under core/ is pending' },
   { file: 'core/render/view_mode.gd', name: 'SimConst', why: 'n7x-view (merged 2026-11-06) reads the tile size the same way; same pending move of SimConst under core/' },
 ];
+
+/** Rule 5: boot/ class -> how many features/ files may name it (2026-12-02 census, 228 files). Shrink only:
+ *  lower a count when files stop naming it, delete the row at 0 (Ink moves to core/render with 01's OK). */
+export const BOOT_CLASS_ALLOWLIST = {
+  Ink: 109, CollectCallStage: 49, World: 45, ArenaArgs: 29, StagePilot: 19, CollectCallView: 18, CastView: 9,
+  StageCells: 4, QuestArt: 3, FxView: 2, StageView: 1, StageLayout: 1, FrameCap: 1, StagePolice: 1, Quest1Session: 1,
+  Quest1Game: 1,
+};
+
+/** Rule 5 issues: [{file, line, name}] mentions grouped per class, judged against `allow`. Pure. */
+export function bootIssues(mentionsByFile, allow = BOOT_CLASS_ALLOWLIST) {
+  const files = {};
+  for (const [f, ms] of mentionsByFile) for (const m of ms) (files[m.name] ??= new Map()).set(f, m.line);
+  const issues = [];
+  for (const [name, at] of Object.entries(files)) {
+    const cap = allow[name];
+    if (cap === undefined) {
+      for (const [f, line] of at) issues.push(`project/${f}:${line}: features names boot class ${name}; features depend on core and WorldContext only (LAY-05, 09 CH-09)`);
+    } else if (at.size > cap) {
+      issues.push(`boot class ${name} is named by ${at.size} feature files, over its ratchet of ${cap} (tools/lint/layers.mjs BOOT_CLASS_ALLOWLIST): ${[...at.keys()].slice(0, 5).map((f) => `project/${f}`).join(', ')}${at.size > 5 ? ', ...' : ''}`);
+    }
+  }
+  return issues;
+}
 
 /** Doc/legal file names that are conventionally upper case. */
 const UPPER_OK = new Set(['README.md', 'VENDORS.md', 'LICENSE.md', 'CHANGELOG.md']);
@@ -184,13 +211,20 @@ export function check(project = PROJECT) {
     [...classes].filter(([, v]) => layers.includes(v.layer)).map(([k]) => k);
   const shippedBad = namesRegex(byLayer('dev', 'tests'));
   const coreBad = namesRegex(byLayer('features'));
+  const bootNames = namesRegex(byLayer('boot'));
   const issues = [];
+  const bootMentions = [];
   for (const [f, { code, strings }] of files) {
     const layer = layerOf(f);
     if (!['boot', 'core', 'features'].includes(layer)) continue;
     for (const m of mentions(code, shippedBad)) {
       const where = classes.get(m.name);
       issues.push(`project/${f}:${m.line}: names ${m.name} (declared in project/${where.file}); a release export drops ${where.layer}/`);
+    }
+    if (layer === 'features') {
+      const seen = new Map();
+      for (const m of mentions(code, bootNames)) if (!seen.has(m.name)) seen.set(m.name, m);
+      bootMentions.push([f, [...seen.values()]]);
     }
     if (layer === 'core') {
       for (const m of mentions(code, coreBad)) {
@@ -203,6 +237,7 @@ export function check(project = PROJECT) {
       issues.push(`project/${f}:${s.line}: unguarded "${s.text}" (dev/tests are not in release exports); wrap it in an OS.is_debug_build() check`);
     }
   }
+  issues.push(...bootIssues(bootMentions));
   issues.push(...namingIssues(project));
   return { name: 'layers', ok: issues.length === 0, issues };
 }
