@@ -127,3 +127,28 @@ func test_summary_reads_and_min_of_unsorted_kills() -> void:
 	rl.kills = [rl.kills[0]]
 	rl.kills[0]["ttk_s"] = 0.0
 	assert_almost_eq(_f(rl.summary()[0], "dps"), 0.0, 0.001, "no time, no rate")
+
+
+func test_save_writes_the_file() -> void:
+	var path: String = TestTmp.dir("range_log").path_join("log.json")
+	var rl: RangeLog = RangeLog.new()
+	assert_eq(str(rl.to_dict()["seed"]), "0", "no seed set: 0")
+	rl.save(path)
+	assert_true(FileAccess.file_exists(path))
+	var back: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	assert_eq(str(back.get("schema")), RangeLog.SCHEMA)
+
+
+func test_one_kill_with_no_time_has_no_rate() -> void:
+	var rl: RangeLog = RangeLog.new()
+	rl.kills = [
+		{
+			"weapon": "katana",
+			"kind": "swat",
+			"side": "front",
+			"ttk_s": 0.0,
+			"hits": 1,
+			"damage": 3.0
+		}
+	]
+	assert_almost_eq(_f(rl.summary()[0], "dps"), 0.0, 0.0001)

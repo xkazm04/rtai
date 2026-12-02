@@ -167,3 +167,14 @@ func test_a_popped_page_whose_opener_left_focuses_the_next_page() -> void:
 	_stack._openers[-1] = null
 	_stack.pop()
 	assert_eq(_focus(), a.first_focus())
+
+
+func test_an_echoed_cancel_does_not_pop() -> void:
+	_stack.push(_page(1))
+	var ev: InputEventKey = InputEventKey.new()
+	ev.physical_keycode = KEY_ESCAPE
+	ev.keycode = KEY_ESCAPE
+	ev.pressed = true
+	ev.echo = true
+	_stack._unhandled_input(ev)
+	assert_true(_stack.is_open())

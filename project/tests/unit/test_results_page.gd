@@ -49,3 +49,20 @@ func test_page_focuses_retry_and_cancel_is_back() -> void:
 	page.cancel()
 	assert_signal_emitted(page, "back_pressed")
 	assert_eq(page.page_id, &"results")
+
+
+func test_every_row_and_the_footer_are_there() -> void:
+	var page: ResultsPage = autofree(ResultsPage.new(DEATH, "", true))
+	var texts: Array[String] = []
+	for c: Control in page.focusables():
+		texts.append((c as Button).text)
+	assert_has(texts, Loc.t(&"MENU__BACK_TO_TEST_MENU"))
+	assert_has(texts, Loc.t(&"MENU__WORKSHOP"))
+	assert_eq(page.column.find_children("*", "FooterHints", false, false).size(), 1)
+
+
+func test_defaults_and_tick_counters() -> void:
+	var lines: PackedStringArray = ResultsPage.describe({"waves": [{"ticks": 120}, {"ticks": 30}]})
+	assert_eq(lines[0], "Seed 0")
+	assert_eq(lines[1], "Reached wave 0")
+	assert_eq(lines[2], "Seconds per wave: 2 s / 1 s")
