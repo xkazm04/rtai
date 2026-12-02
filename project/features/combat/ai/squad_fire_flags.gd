@@ -8,6 +8,7 @@ extends RefCounted
 ## Also wk03 CB-03's `--war-stomp=floor` (WarStompFloor), on every roster read from table `t`.
 static func from_launch(roster: EnemyRoster, production: bool, t: DataTable) -> void:
 	WarStompFloor.apply(roster, t)
+	FoeDodgeFit.apply(roster, t)  # wk03 CB-14 --foe-dodge=fit
 	if production:
 		apply(roster, LaunchArgs.value("--foe-shooters"), LaunchArgs.value("--foe-gun-damage"))
 

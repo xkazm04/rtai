@@ -941,6 +941,24 @@
       "sim": true,
       "status": "live"
     },
+    "foe_dodge": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-02 DECISION cb melee CB-14",
+      "default": "off",
+      "flag": "--foe-dodge",
+      "kind": "arm",
+      "lane": "wk-03-combat",
+      "note": "wk03 CB-14: =fit applies enemies.json foe_dodge_fit (the warden pole gets a drawn half-width); off = the rows as written",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "fit",
+        "off"
+      ]
+    },
     "foe_fire": {
       "added": "2026-12-01",
       "area": "04",
