@@ -1399,13 +1399,15 @@
       "added": "2026-12-02",
       "area": "05",
       "before": "off",
+      "before_commit": "d8730ae5e",
       "default": "on",
       "flag": "--held-small",
       "kind": "arm",
       "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/held_lod.gd: static var enabled: bool = not OS.get_cmdline_user_args().has(\"--held-small=off\")",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "hit_answer": {
       "added": "2026-12-01",
