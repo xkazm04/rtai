@@ -38,7 +38,22 @@ Branch `wk-06-frontend`, last commit `b03363309`, with int-week merged in (`4719
 | UX-05a `MotionPolicy` | DONE | `d9578df41` | 9 flag-only reads now go through it (the plan counted 4); a test fails on any new one |
 | UX-05 buses, display window, aim assist, prologue overlay mount | NOT STARTED | | |
 | UX-09a `hints.json` + pure `HintRules` | PARTIAL | `73024ef75` | 12 rule timelines pass; the on-screen hint layer and its mount are not built |
-| UX-06, UX-08, UX-10, UX-11, UX-13, UX-14, UX-15, UX-16 | NOT STARTED | | |
+| UX-06, UX-08, UX-10, UX-11, UX-13, UX-14, UX-15, UX-16 | see session 2 | | |
+
+### Session 2 (2026-12-02)
+
+| Item | State | Commit | Bar → measured |
+|---|---|---|---|
+| UX-02b quest-1 and prologue pause on the shell, `scenario_test_mode_pause.gd` | DONE | `2fad0e6d4` | Scenario green (prologue + test mode: pad Start pauses with Resume focused, pad B resumes, leave runs unpaused, a planted leave-without-unpause is caught); `scenario_handheld_focus_pause` and `prologue_handover` green; `quest1_game.gd` not grown (277) |
+| UX-03 results bars + flip | DONE, flipped on | `9b88572a2`, flip `f7c7dfe61` | `results_flow.gd` windowed, survival seed 1 `--bot=novice`: dies in wave 5 (war cannon), card 11 frames after the run ends, tree paused through 300 frames, Retry rebuilds the same first-wave roster, Back reaches the menu unpaused, 0 SCRIPT ERROR. Batch-hash check not run: a mode launched directly still quits as before (only the menu handoff shows the card) |
+| UX-05b buses, display window, aim assist, prologue overlay mount | DONE | `5d09603a2` | Unit tests (table dB + user dB; window modes; aim assist device/on/off). One line in area 10's `audio_service.gd` (they are not running) |
+| UX-06a/b options page from `settings.json`, hosts swapped | DONE | `64b90244d`, `d4bfe9f80` | Every ui key exactly one row per device row; tabs wrap; reset with confirm; quest-1, prologue and test-mode pause open it; live apply of master volume, frame cap/pacing, rumble, window mode. `Quest1SettingsPanel` kept (the shell-off before still uses it) |
+| UX-08 rebinding keys and pad (C5 a) | DONE | `cde8ab3e2` | `test_rebind_model` (each event kind round-trips, captures, Esc/Start/timeout cancel, conflicts per context with swap, reset, saved rows survive a reinstall, TickInput bits unchanged), `test_controls_tab` (read-only on handheld rows) |
+| UX-09b hint layer in the test modes (C6 a) | DONE | `ec80bd4f4` | `test_hint_layer` (done hints saved, a second run shows none, reset brings them back, `hints_enabled` off hides). Not judged by hand ("teaches without nagging" needs a pad session). `ghost_ready`, `guard_broken` and the subtitle check are not wired into the snapshot yet |
+| UX-11 range read-out | DONE | `9b8bc90cc` | Example plan (five robot counters, front): 5 of 5 legs landed, 7 kills, log schema-valid. TTK vs `evidence/n35/types/ttk.json`: gunner/katana -3 %, shield/plasma sword -12 %, thug/chainsaw +33 %, sentry/chainsaw +69 %, war machine/chainsaw +107 %. The chainsaw residuals over 15 % come from cadence: the demo holds fire half of every 18-tick swing, the n35 trial holds it all the time |
+| UX-13 Rivet's vitals bottom-left (C4 a) | BUILT, key off | `fc7523b68` | Unit tests (fraction, tail holds then drains, hidden off and headless). Off until stills are judged |
+| UX-15a fit check + pseudo-loc | PARTIAL | `2f63bbcdc` | 0 off-screen controls on pause, confirm, results and every options tab at 1280x800, 1280x720, 1920x1080, 2560x1080, and under pseudo-loc (+40 %) at 1280x800; planted overflow caught. No legibility-walker stills, no pad-only `scenario_menu_walk` |
+| UX-10 title, UX-14 HUD follow-ups, UX-16 test exe | NOT STARTED | | |
 
 ## Notes per item
 
@@ -117,18 +132,30 @@ Branch `wk-06-frontend`, last commit `b03363309`, with int-week merged in (`4719
 - [2026-12-02] DECISION ux/shell-pause: test modes opened from the menu pause on Esc or the pad's Start button (PauseHost, tree pause). The pause menu offers Resume, Restart (same seed), Options, Back to the test menu and Quit game; the last two ask first. `ux_pause_menu` defaults on after `test_menu_flow` passed 3/3 with 0 SCRIPT ERROR. Rejected: editing `gauntlet.gd` and `survival.gd`.
 - [2026-12-02] DECISION ux/shell-results: the run-end card (ResultsPage, built on `GauntletRun.to_result`, with 02's `extra_rows` hook) is behind `ux_results`. It stays off until the death-run and batch-hash bars are measured.
 - [2026-12-02] DECISION ux/settings-motion: `MotionPolicy.reduced()` is true when the setting or `--reduced-motion` is on, and all 9 view sites read it. A unit test fails on any new flag-only read.
+- [2026-12-02] DECISION ux/shell-pause-quest1: quest 1 pauses on the shell (Quest1PauseShell over the kept Quest1Card API and Quest1Game.set_paused; Restart = the last checkpoint) and the prologue gets a PauseHost (tree pause: Resume, Options, Quit to the title, Quit game; no Restart until a prologue checkpoint reload exists), one line in `boot/new_game_path.gd`. Both follow `ux_pause_menu`. Rejected: growing `quest1_game.gd`.
+- [2026-12-02] DECISION ux/shell-results (supersedes the line above): `ux_results` defaults on after `results_flow.gd` (novice death in wave 5, card 11 frames after the run ended, paused through 300 frames, Retry same roster, Back unpaused, 0 SCRIPT ERROR). Off = n36 straight back to the menu. A mode launched directly still quits.
+- [2026-12-02] DECISION ux/settings-apply: per-bus user gains (audio_music/sfx/voice/ui) go through AudioBuses.set_user_gain when a session builds its buses (one line in area 10's `audio_service.gd`); `pad_aim_assist` on/off overrides the device row; `display_window` through a seam; options-page changes to master volume, frame cap, pacing, rumble and window act at once. Every default reproduces the before.
+- [2026-12-02] DECISION ux/settings-headless: a headless run's shared settings store is the table defaults (no file read or write), so tests, scenarios and batches never depend on the owner's settings or bindings. Rejected: reading the owner's file read-only (a rebind would change test labels).
+- [2026-12-02] DECISION ux/input-rebind: rebinding keyboard and pad (C5 a): `input_actions.json` rows carry `group`, `label` and `rebind` (pause, menu tabs and the aim stick are `none`); conflicts count inside a context (vehicle rows vs the rest) and offer a swap; saved rows (SAV-10) are laid over the table defaults by `PlayerActions.install`, so sessions that reinstall keep them; TickInput bits are per action and never move. Handheld rows show a read-only list.
+- [2026-12-02] DECISION ux/input-hints: the first-time hints (C6 a, `hints.json`, HintRules + HintLayer) show in survival, waves and the range only, one plate at a time, done ids saved in the profile's `hints_done`; quest 1 and the prologue keep their own lessons.
+- [2026-12-02] DECISION ux/range-log: the range writes `gtai.range-log/1` (`--range-log=<abs.json>`, the pause row, on exit) from the posts' own plate fields, and `--range-plan=<abs.json>` drives RangeDemo through legs {weapon, kind, side, distance_m, seconds} and exits 1 when a leg lands no hit. Both flags are range-local (KNOWN_FLAGS of `dev/range/range.gd`).
+- [2026-12-02] DECISION ux/hud-vitals: Rivet's health bar bottom-left (C4 a, HudVitals in CombatOverlays, every mode) behind `hud_vitals`, off until the stills are judged.
 
 ## Needs from other areas
 - **01:** an OK for the one-line prologue `CombatOverlays` mount (UX-05) and for the taught-hint marks (UX-09).
 - **10 (not running this week):** `AudioBuses.set_user_gain`. UX-05 uses the plan's fallback, amplifying on the bus.
 - **02:** `ResultsPage.extra_rows` is the hook for its rows.
-- **03:** sign-off on the `gtai.range-log/1` schema once UX-11 lands.
+- **03:** sign-off on the `gtai.range-log/1` schema (`project/dev/range/range_log.schema.json`, example log `evidence/week/06-frontend-ux/range-log-robot-counters.json`), and their real range plans.
+- **10:** note the one line added in `features/audio/audio_service.gd` (`SettingsApply.audio(buses)`).
+- **01:** the prologue now mounts `CombatOverlays` (one line in `boot/prologue/prologue_game.gd`) and gets a pause host (one line in `boot/new_game_path.gd`).
 
 ## For the owner
 - **Pause in test modes:** Esc and the pad's Start button now pause instead of leaving. "Back to the test menu" in the pause menu leaves; `--settings=ux_pause_menu:false` restores the old behaviour.
 - **No pad:** the builder had no pad, so pause and the results card haven't been played with one.
 - **Owner calls:** the builder used the recommendations for C3, C4, C5 and C6, option (a) in each case.
-- **Your settings file and scenarios:** a headless scenario run reads your real settings file. If you turn reduced motion on there, view-only scenario output follows it; the replay digest is unaffected.
+- **Your settings file and scenarios:** (session 2) headless runs now use the settings defaults, never your file.
+- **Session 2, what changed for you:** Esc / Start pauses quest 1 and the prologue on the new pause page too; a test-mode death shows the run card (Retry / Next seed / Back); Options in every pause is the new tabbed page (Gameplay & HUD, Audio, Display, Controls with rebinding, Accessibility); survival, waves and the range show first-time control hints (Options > Control hints turns them off). Rivet's health bar is built but off: try `--settings=hud_vitals:true` and say if bottom-left reads.
+- **To look at:** none of the new pages have stills yet; the fit check proves nothing is off-screen at four sizes, not that it looks right.
 
 ## Next
 1. UX-02b: quest-1 and prologue pause, and the pause scenario.
