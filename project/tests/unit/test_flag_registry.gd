@@ -35,15 +35,20 @@ func test_the_shipped_table_loads_and_keeps_every_int_n36_flag() -> void:
 func test_the_sim_rows_are_the_old_sim_flags_list_plus_ch03() -> void:
 	var sim: Array = _golden().get("sim", [])
 	var want: PackedStringArray = PackedStringArray(sim)
-	want.append_array(
-		[
-			"--damage-types",
-			"--foe-flank",
-			"--foe-press",
-			"--foe-sig",
-			"--foe-wall",
-			"--robot-deaths"
-		]
+	(
+		want
+		. append_array(
+			[
+				"--damage-types",
+				"--foe-flank",
+				"--foe-press",
+				"--foe-sig",
+				"--foe-wall",
+				"--robot-deaths",
+				"--heat-ladder",  # wk 02 CL-15: city sandbox heat (replays hash the meter)
+				"--heat-zone",  # wk 02 CL-16
+			]
+		)
 	)
 	want.sort()
 	assert_eq(FlagRegistry.shared().sim_flags(), want)

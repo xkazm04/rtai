@@ -110,9 +110,9 @@
       "flag": "--boss-counter",
       "kind": "experiment",
       "lane": "wk02-rest",
-      "note": "wk 02 CL-07: =on reserves one card for a weapon that answers the next boss when none is held (gauntlet.json boss_counter); off = today draw (before)",
+      "note": "wk 02 CL-07: =on reserves one card for a weapon that answers the next boss when none is held (gauntlet.json boss_counter); off = today draw (before) (gauntlet/survival only: no replay tape records them)",
       "retire": "7 days after default ON",
-      "sim": true,
+      "sim": false,
       "status": "live",
       "values": [
         "off",
@@ -1076,9 +1076,9 @@
       "flag": "--meta",
       "kind": "experiment",
       "lane": "wk02-ledger",
-      "note": "wk 02 CL-11/CL-13: =on banks each finished waves run into the progress store (profile/progress) and applies owned workshop rows at run start; off = fresh runs, no file touched (before)",
+      "note": "wk 02 CL-11/CL-13: =on banks each finished waves run into the progress store (profile/progress) and applies owned workshop rows at run start; off = fresh runs, no file touched (before) (gauntlet/survival only: no replay tape records them)",
       "retire": "owner verdict on call 02-3 (meta power)",
-      "sim": true,
+      "sim": false,
       "status": "live",
       "values": [
         "off",
@@ -1092,9 +1092,9 @@
       "flag": "--meta-fixture",
       "kind": "dev",
       "lane": "wk02-ledger",
-      "note": "wk 02 CL-11: absolute path of a read-only progress ledger JSON (tools/gauntlet/fixtures/progress/*.json); never written",
+      "note": "wk 02 CL-11: absolute path of a read-only progress ledger JSON (tools/gauntlet/fixtures/progress/*.json); never written (gauntlet/survival only: no replay tape records them)",
       "retire": "keep: fixed ledgers for paired batches (CL-17)",
-      "sim": true,
+      "sim": false,
       "status": "live"
     },
     "no_cover": {
@@ -1246,9 +1246,9 @@
       "flag": "--purse",
       "kind": "experiment",
       "lane": "wk02-rest",
-      "note": "wk 02 CL-09/CL-10: =on scrap is earned at each cleared wave (run_economy.json) and spent at the rest (re-roll, second card); off = no purse (before)",
+      "note": "wk 02 CL-09/CL-10: =on scrap is earned at each cleared wave (run_economy.json) and spent at the rest (re-roll, second card); off = no purse (before) (gauntlet/survival only: no replay tape records them)",
       "retire": "7 days after default ON",
-      "sim": true,
+      "sim": false,
       "status": "live",
       "values": [
         "off",
@@ -1723,9 +1723,9 @@
       "flag": "--start-loadout",
       "kind": "dev",
       "lane": "wk02-pace",
-      "note": "wk 02 CL-04: comma list of gauntlet_bonuses weapon/ghost row ids or refs granted before wave 1 (RunLoadout); absent = no grant",
+      "note": "wk 02 CL-04: comma list of gauntlet_bonuses weapon/ghost row ids or refs granted before wave 1 (RunLoadout); absent = no grant (gauntlet/survival only: no replay tape records them)",
       "retire": "keep: dev arm for paired batches (CL-05 arm C) and the CL-13 loadout slot",
-      "sim": true,
+      "sim": false,
       "status": "live"
     },
     "strike_sync": {
