@@ -17,6 +17,8 @@ No item is finished end to end:
 | GA-05 pronged emitter | NOT DONE (rejected attempt) | | Procedural prongs splayed from the guard end, painted only over transparent or blade pixels, read as scratches at play size (`evidence/week/05-graphics-art/plasma/prongs_procedural_rejected.png`); not shipped. It needs a drawn hilt edit (a Codex cell edit pasted back through a hilt mask so his body stays byte-exact) |
 | GA-15, GA-16 | NOT DONE | | |
 
+**Session 5 gate** (`tools/evidence/run.mjs --no-bench` at `12779afe4`): all PASS. Lint 22/22; unit 5,778 passed, 0 failed, 2 skipped; scenarios 71/71; parity bit-exact; selftest goldens; release-compile 1,197/0.
+
 ### Session 5 decision lines
 - [2026-12-02] DECISION 05 wk GA-19 flip evidence: in a gauntlet fight under `--foe-close=answer`, `--strike-cards=on` drew the strike card on 485/485 patrol, 222/222 SWAT and 371/371 contractor strike frames (0 cut parts, 0 fallbacks); off drew the cut parts on every cop strike frame. The flag can flip with 04's answer.
 - [2026-12-02] DECISION 05 wk GA-05 emitter: procedural prongs rejected (they read as scratches at 32 px/m); the emitter waits for a drawn hilt edit.
