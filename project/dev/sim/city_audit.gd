@@ -7,9 +7,10 @@ extends SceneTree
 ## <out>.json (gtai.city-audit/1) and <out>.png (cover per 100 m2 per window, 8 px each, zone
 ## borders white). Every measure is clipped to its 64 m window (CityAuditCore).
 ## Usage: godot --headless --path project -s res://dev/sim/city_audit.gd -- --out=<abs path
-## without extension> [--zone=<zone id>]
+## without extension> [--zone=<zone id>] [--district=<a district json, a dry run of new keys>]
+## [--openings=off (w07 VC-13 A/B: no alley or court anywhere)]
 
-const KNOWN_FLAGS: Array[String] = ["--out", "--zone"]
+const KNOWN_FLAGS: Array[String] = ["--out", "--zone", "--district", "--openings"]
 const DISTRICT: String = "res://data/tables/city_district.json"
 const TEXTURES: String = "res://data/tables/city_textures.json"
 const PX: int = 8
@@ -25,7 +26,8 @@ func _initialize() -> void:
 		printerr("city_audit: --out=<path without extension> is required")
 		quit(2)
 		return
-	var g: CityGen = CityGen.from_tables(DISTRICT, TEXTURES)
+	CityOpenings.off = str(opts.get("--openings", "on")) == "off"  # VC-13 A/B: the v35 layout
+	var g: CityGen = CityGen.from_tables(str(opts.get("--district", DISTRICT)), TEXTURES)
 	var m: CityAuditMap = CityAuditMap.from_gen(g)
 	var only: StringName = StringName(str(opts.get("--zone", "")))
 	var blocks: Array[Dictionary] = []

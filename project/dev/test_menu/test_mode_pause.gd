@@ -36,11 +36,12 @@ static func show_results(mode: Node) -> void:
 	var stack: MenuStack = MenuStack.new()
 	mode.add_child(stack)
 	tree.paused = true
-	var page: ResultsPage = ResultsPage.new(run.to_result(), _mode_name(mode))
+	var page: ResultsPage = ResultsPage.new(run.to_result(), _mode_name(mode), true)
 	@warning_ignore_start("return_value_discarded")
 	page.retry_pressed.connect(TestModeLaunch.restart.bind(mode))
 	page.next_pressed.connect(next_seed.bind(mode, run.seed))
 	page.back_pressed.connect(TestModeLaunch.back_to_menu.bind(tree))
+	page.workshop_pressed.connect(TestModeLaunch.open_scene.bind(tree, TestModeLaunch.WORKSHOP))
 	@warning_ignore_restore("return_value_discarded")
 	stack.push(page)
 

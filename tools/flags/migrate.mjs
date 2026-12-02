@@ -26,7 +26,52 @@ export const GAUNTLET = 'project/dev/gauntlet/gauntlet.gd';
 /** Entries whose KNOWN_FLAGS lose every flag that is a live row (CH-01 part a: 3; part b: the rest). */
 export const ENTRY_FILES = [GAUNTLET, 'project/dev/survival/survival.gd', 'project/boot/prologue/prologue_game.gd',
   // CH-01b: entries whose check also accepts LaunchArgs.is_known() (dev/foes_n3x stays area 04's this week)
-  'project/dev/fight_n33/matrix/react_matrix.gd', 'project/dev/frames/quest1_clip.gd', 'project/dev/bench/city_bench.gd'];
+  'project/dev/fight_n33/matrix/react_matrix.gd', 'project/dev/frames/quest1_clip.gd', 'project/dev/bench/city_bench.gd',
+  // CH-01b session 3: entries whose list is a validity check that now also accepts rows, or only the dev runner's spec
+  'project/dev/bench/quest1_frames.gd',
+  'project/dev/bench/rig_bench_run.gd',
+  'project/dev/bench/vehicle_cards_cost_run.gd',
+  'project/dev/controls/arena_opening_film.gd',
+  'project/dev/controls/guard_pose_film.gd',
+  'project/dev/controls/keys_film.gd',
+  'project/dev/controls/quest_opening_film.gd',
+  'project/dev/enemy_ai/fight_probe.gd',
+  'project/dev/enemy_ai/foe_duel.gd',
+  'project/dev/enemy_ai/squad_cost.gd',
+  'project/dev/fight_n33/flash/flash_probe.gd',
+  'project/dev/fight_n33/moves/move_measure.gd',
+  'project/dev/ghost-forms/bond_film.gd',
+  'project/dev/ghost-forms/bond_measure.gd',
+  'project/dev/ghost-forms/quest_bond_tape.gd',
+  'project/dev/ghost-powers/ghost_review.gd',
+  'project/dev/ghost_n31/ghost_n31_take.gd',
+  'project/dev/ground_n31/drift_log_probe.gd',
+  'project/dev/ground_n31/drift_probe.gd',
+  'project/dev/ground_n31/pilot_stall_probe.gd',
+  'project/dev/ground_n31/play_film.gd',
+  'project/dev/ground_n31/quest1_drift.gd',
+  'project/dev/ground_n32/continue_probe.gd',
+  'project/dev/ground_n32/yard_rounds.gd',
+  'project/dev/guard/guard_film.gd',
+  'project/dev/melee_n31/play_baseline.gd',
+  'project/dev/melee_n31/play_baseline_take.gd',
+  'project/dev/melee_n31/sweep_clip.gd',
+  'project/dev/melee_n32/plasma_group.gd',
+  'project/dev/melee_n32/round_probe.gd',
+  'project/dev/moves/move_film.gd',
+  'project/dev/prologue/newgame_pilot.gd',
+  'project/dev/prologue/prologue_film.gd',
+  'project/dev/prologue/prologue_stills.gd',
+  'project/dev/prologue_yard/yard_film.gd',
+  'project/dev/prologue_yard/yard_frame_probe.gd',
+  'project/dev/recoil_n34/recoil_probe.gd',
+  'project/dev/rivet_motion/walk_slide.gd',
+  'project/dev/sim/city_drive.gd',
+  'project/dev/sim/far_cop_frame.gd',
+  'project/dev/sim/heat_clip.gd',
+  'project/dev/view/zone_frame.gd',
+  'project/dev/view/zone_traffic_film.gd',
+];
 /** Flags whose value check stays in the entry's own `match` (entry meaning, not the game's). They stay
  *  in an entry's list even when they are rows: the dev runner forwards `--result` only to an entry
  *  that declares it, and `--seed`/`--bot` take the entry's values. */
@@ -192,6 +237,16 @@ function gdFiles(root) {
   return out.split('\n').filter((f) => f.endsWith('.gd') && !f.startsWith('project/addons/'));
 }
 
+/** `LaunchArgs.KNOWN_FLAGS` / `ReplayLog.SIM_FLAGS` call sites rewritten in code, never in a comment. */
+export function rewriteCalls(src) {
+  return src.split('\n').map((line) => {
+    const hash = line.indexOf('#');
+    const code = hash < 0 ? line : line.slice(0, hash);
+    const rest = hash < 0 ? '' : line.slice(hash);
+    return code.replaceAll('LaunchArgs.KNOWN_FLAGS', 'LaunchArgs.known()').replaceAll('ReplayLog.SIM_FLAGS', 'FlagRegistry.shared().sim_flags()') + rest;
+  }).join('\n');
+}
+
 /** Runs the codemod on `root`. Returns {changed: [paths], added: [flags], table}. Writes unless `dry`. */
 export function migrate({ root = ROOT, refs = [], dry = false, today = new Date().toISOString().slice(0, 10) } = {}) {
   const readWt = (p) => (existsSync(join(root, p)) ? readFileSync(join(root, p), 'utf8') : null);
@@ -213,7 +268,7 @@ export function migrate({ root = ROOT, refs = [], dry = false, today = new Date(
   edit(GAUNTLET, (s) => pruneBlock(s, 'ON_OFF', () => true, true));
   for (const p of ENTRY_FILES) edit(p, (s) => pruneBlock(s, 'KNOWN_FLAGS', (f) => live.has(f) && !ENTRY_VALUE_FLAGS.has(f)));
   for (const p of gdFiles(root)) {
-    edit(p, (s) => s.replaceAll('LaunchArgs.KNOWN_FLAGS', 'LaunchArgs.known()').replaceAll('ReplayLog.SIM_FLAGS', 'FlagRegistry.shared().sim_flags()'));
+    edit(p, rewriteCalls);
   }
   const tableText = canonicalJson(table);
   const changed = [...edits.keys()];

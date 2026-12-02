@@ -16,10 +16,8 @@ const SHADOW_PX: float = 5.0
 const JET_CONVERGE_M: float = 2.0
 
 
-## The lift of a point at gun height, in metres of the FX layer (ZERO straight down or off).
+## The lift of a point at gun height, in metres of the FX layer (ZERO straight down).
 static func up_m() -> Vector2:
-	if LaunchArgs.value("--shot-lift") == "off":
-		return Vector2.ZERO
 	return ViewMode.shared().lift_px(GUN_H_M) / SimConst.PX_PER_M
 
 

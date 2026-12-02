@@ -9,7 +9,6 @@ extends ArenaHook
 const AT_M: Vector2 = Vector2(-2.5, -3.15)
 
 var _base: Vector2 = Vector2.ZERO
-var _on: bool = true
 var _rifle_at: Vector2
 var _taken: bool = false
 var _rack: WeaponRackView
@@ -17,13 +16,12 @@ var _rack: WeaponRackView
 
 func setup(stage: ArenaStage, _ctx: WorldContext) -> void:
 	_base = stage.plan.base
-	_on = not OS.get_cmdline_user_args().has("--weapon-rack=off")
 	var slot: int = WeaponRackView.ORDER.find(WeaponArtKey.of(RivetCarry.RIFLE))
 	_rifle_at = _base + AT_M + Vector2.RIGHT * slot * WeaponRackView.GAP_M
 
 
 func step(stage: ArenaStage, _tick: int) -> void:
-	if not _on or _taken or not stage.press_left or stage.pilot == null:
+	if _taken or not stage.press_left or stage.pilot == null:
 		return
 	var rivet: Fighter = stage.arena.rivet
 	if not rivet.alive() or rivet.pos.distance_to(_rifle_at) > WeaponPickups.REACH_M:
@@ -51,7 +49,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 
 func attach_view(view: Node) -> void:
 	var v: CollectCallView = view as CollectCallView
-	if not _on or v == null or v.print_stage == null:
+	if v == null or v.print_stage == null:
 		return
 	_rack = WeaponRackView.new()
 	_rack.origin_m = _base + AT_M
@@ -61,4 +59,4 @@ func attach_view(view: Node) -> void:
 
 
 func telemetry() -> Dictionary:
-	return {"rack": _on}
+	return {"rack": true}

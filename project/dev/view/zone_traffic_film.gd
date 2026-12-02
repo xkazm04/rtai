@@ -3,7 +3,13 @@ extends Node
 ## on a fixed-seed first pass, then replay those ticks with the complete clip census on screen.
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--cars", "--zone", "--out", "--before", "--view", "--counts-only", "--ppm", "--still-tick"
+	"--cars",
+	"--zone",
+	"--out",
+	"--before",
+	"--counts-only",
+	"--ppm",
+	"--still-tick",
 ]
 ## Art IDs in sim order mapped to van, pickup, taxi, ambulance and sedan counts.
 const GROUP_BY_ART: Array[int] = [4, 4, 4, 2, 0, 1, 3, 4]

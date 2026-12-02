@@ -1,7 +1,7 @@
 extends SceneTree
 ## node tools/dev/run.mjs foe_duel --enemy=rocket_trooper --seeds=20 --out=<absolute.json>
 
-const KNOWN_FLAGS: PackedStringArray = ["--enemy", "--seeds", "--out", "--player", "--foe-mix"]
+const KNOWN_FLAGS: PackedStringArray = ["--seeds", "--out", "--player"]
 const PROFILES: Array[String] = ["perfect", "average", "novice"]
 
 
@@ -18,7 +18,9 @@ func _run() -> void:
 		printerr("foe_duel: --player must be perfect, average or novice")
 		quit(2)
 		return
-	var known: bool = args.values.keys().all(func(key: String) -> bool: return key in KNOWN_FLAGS)
+	var known: bool = args.values.keys().all(
+		func(key: String) -> bool: return key in KNOWN_FLAGS or LaunchArgs.is_known(key)
+	)
 	if not known or not seeds.is_valid_int() or seeds.to_int() < 1 or not path.is_absolute_path():
 		printerr("foe_duel needs --enemy=<id> --seeds=<positive integer> --out=<absolute.json>")
 		quit(2)

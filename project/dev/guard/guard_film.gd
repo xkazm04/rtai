@@ -2,7 +2,7 @@ extends Node
 ## One 10 s take at a time. Captures the displayed viewport after each simulated tick and writes
 ## its telemetry beside the frames. --still=N advances the same take and saves just that tick.
 
-const KNOWN_FLAGS: PackedStringArray = ["--out", "--beat", "--ppm", "--controls", "--still"]
+const KNOWN_FLAGS: PackedStringArray = ["--out", "--beat", "--ppm", "--still"]
 const FIXED_FPS: int = 60
 const NEEDS_WINDOW: bool = true
 const TICKS: int = 600

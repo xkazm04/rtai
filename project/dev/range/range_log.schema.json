@@ -19,6 +19,9 @@
           "distance_m": {
             "type": "number"
           },
+          "k": {
+            "type": "number"
+          },
           "kind": {
             "type": "string"
           },

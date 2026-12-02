@@ -2,7 +2,7 @@ extends Node
 ## The shipped Quest 1 title and session, with two cuts across travel/dialogue. The original
 ## quest pad plays every intervening tick. Only the opening attacks and wheel inputs differ.
 
-const KNOWN_FLAGS: PackedStringArray = ["--ppm", "--view", "--controls"]
+const KNOWN_FLAGS: PackedStringArray = ["--ppm"]
 const FIXED_FPS: int = 60
 const START: int = 240
 const BRASS: int = 720

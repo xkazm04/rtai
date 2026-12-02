@@ -72,6 +72,18 @@
       "items": {
         "additionalProperties": false,
         "properties": {
+          "alley_props": {
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "alley_share": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
           "apron_ground": {
             "description": "the docks quay apron's ground, a city_textures id in quarter turns; absent = the sidewalk paving 13",
             "maximum": 255,
@@ -141,6 +153,18 @@
             "maximum": 255,
             "minimum": 0,
             "type": "integer"
+          },
+          "court_props": {
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "court_share": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
           },
           "density_min": {
             "maximum": 1,

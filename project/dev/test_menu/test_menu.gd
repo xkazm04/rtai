@@ -74,6 +74,7 @@ func _build_column() -> void:
 		_column.add_child(b)
 		mode_buttons.append(b)
 	_column.add_child(_seed_row())
+	_column.add_child(_workshop_button())  # 02 CL-13
 	var settings: Button = TestMenuStyle.small_button(tr(&"MENU__SETTINGS"))
 	@warning_ignore("return_value_discarded")
 	settings.pressed.connect(open_settings)
@@ -82,6 +83,15 @@ func _build_column() -> void:
 	@warning_ignore("return_value_discarded")
 	quit.pressed.connect(func() -> void: get_tree().quit())
 	_column.add_child(quit)
+
+
+func _workshop_button() -> Button:
+	var b: Button = TestMenuStyle.small_button(tr(&"MENU__WORKSHOP"))
+	@warning_ignore("return_value_discarded")
+	b.pressed.connect(
+		func() -> void: TestModeLaunch.open_scene(get_tree(), TestModeLaunch.WORKSHOP)
+	)
+	return b
 
 
 func _seed_row() -> HBoxContainer:

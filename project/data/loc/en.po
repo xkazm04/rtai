@@ -890,6 +890,17 @@ msgstr "City drive"
 msgid "MENU__MODE_CITY_HINT"
 msgstr "Take a car through the city"
 
+msgid "SETTINGS__FPS"
+msgstr "{n} fps"
+
+msgid "HINT__CAR_ENTER"
+msgstr "Drive: [car]"
+
+msgid "HINT__CAR_EXIT"
+msgstr "It's burning. Get out: [car]"
+
+msgid "HINT__DRIVEBY_REFUSED"
+msgstr "Only one-hand guns fire from a car. Switch: [weapon_next]"
 msgid "GAUNTLET__NEXT_BOSS"
 msgstr "Next: {boss}"
 
@@ -955,3 +966,12 @@ msgstr "Start with:"
 
 msgid "WORKSHOP__CHOOSE_GHOST"
 msgstr "Starting ghost:"
+
+msgid "ACTION__CARD_REROLL"
+msgstr "Re-roll the cards"
+
+msgid "ACTION__CARD_EXTRA"
+msgstr "Buy a second card"
+
+msgid "MENU__WORKSHOP"
+msgstr "Workshop"

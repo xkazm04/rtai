@@ -1,7 +1,7 @@
 extends "res://dev/fight_n33/matrix/react_matrix.gd"
 ## Measure the real flash against the same crop with the victim hidden.
 
-const KNOWN: PackedStringArray = ["--weapon", "--kinds", "--out", "--ppm", "--tint", "--feel"]
+const KNOWN: PackedStringArray = ["--weapon", "--kinds", "--out", "--ppm", "--tint"]
 @export var take_scene: PackedScene
 var _tint: String
 var _shown: Array[Image] = []

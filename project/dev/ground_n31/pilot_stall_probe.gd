@@ -4,7 +4,7 @@ extends Node
 ## Rivet (index into arena.walls.boxes, kind, gap from his edge). --seed=<n> (default 7),
 ## --result=<abs dir> gets pilot_ticks.jsonl and walls.json, --foe-moves=legacy passes through.
 
-const KNOWN_FLAGS: PackedStringArray = ["--foe-moves", "--result", "--seed"]
+const KNOWN_FLAGS: PackedStringArray = ["--result", "--seed"]
 const ENTRY: PackedScene = preload("res://boot/prologue/prologue.tscn")
 const PILOT: GDScript = preload("res://dev/bots/prologue_bot.gd")
 const EVERY: int = 30

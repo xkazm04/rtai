@@ -68,3 +68,24 @@ func test_no_art_no_warm() -> void:
 
 static func _other(art: String) -> String:
 	return "p55" if art == "p70" else "p70"
+
+
+func test_the_next_wave_kinds_come_from_boss_intel_when_it_is_there() -> void:
+	assert_eq(FightWarm.next_kinds(null, self).size(), 0, "no BossIntel: nothing")
+	var intel: GDScript = GDScript.new()
+	intel.source_code = (
+		"extends RefCounted\n\nstatic func next_kinds(_w: Object) -> Array:\n"
+		+ '\treturn [&"swat", "contractor"]\n'
+	)
+	assert_eq(intel.reload(), OK)
+	var kinds: Array[StringName] = FightWarm.next_kinds(intel, self)
+	assert_eq(kinds, [&"swat", &"contractor"] as Array[StringName])
+	assert_eq(FightWarm.next_kinds(intel, null).size(), 0, "no waves: nothing")
+
+
+func test_a_warmed_kind_is_not_warmed_twice() -> void:
+	var w: FightWarm = FightWarm.new()
+	w.view_art = ART
+	w._warm(&"contractor")
+	assert_true(w._warmed.has(&"contractor"))
+	w.free()

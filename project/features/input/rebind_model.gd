@@ -34,7 +34,8 @@ func can_rebind(id: StringName, on_pad: bool) -> bool:
 
 
 func context_of(id: StringName) -> String:
-	return "vehicle" if str(_row(id).get("group", "")) == "vehicle" else "foot"
+	var group: String = str(_row(id).get("group", ""))
+	return group if group in ["vehicle", "menu"] else "foot"
 
 
 func begin(id: StringName, on_pad: bool, now_ms: int) -> bool:

@@ -16,17 +16,13 @@ const KNOWN: PackedStringArray = [
 	"--pick",
 	"--waves",
 	"--result",
-	"--controls",
 	"--pick-view",
-	"--bot-salt",
-	"--pick-filter",
 	"--wave-timeout",
 	"--from",
 	"--deploys",
 	"--form",
 	"--fit",
 	"--ppm",
-	"--kerf-ring"
 ]
 const FORMS: Dictionary = {
 	"tonnage": HaulerStage.GHOST,

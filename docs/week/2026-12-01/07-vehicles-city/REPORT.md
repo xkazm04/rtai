@@ -268,3 +268,72 @@ Two-hand guns refuse to fire. Tested at unit level only.
 - **Calls 4, 5 and 6:** watch the six takes in `gtai-masters/w07/drive/`.
 - **Call 8:** drive-by is built as option b.
 - **Call 10:** street cars are built as option a.
+
+
+## Session 3 (2026-12-02; saved by the director from the builder's final message)
+
+The full evidence gate passes on `a5f86481a`: lint 22/22; unit 5691 passed, 0 failed; scenarios 71/71; parity exact; selftest and the export audit pass.
+
+| Item | Status | Commits |
+|---|---|---|
+| VC-13 alleys and courts | DONE in downtown; docks not done | `2c9e7bc03` (code only; byte-identical while the data keys are absent), `a5f86481a` (keys on, v36, re-bless) |
+| VC-14, VC-16, VC-17 | NOT STARTED | |
+
+### What VC-13 does
+- **Alleys:** a downtown block can get an 8 m alley across tile row 6, open onto both side streets.
+- **Courts:** a block without the 2×2 big building can get a 24 m court, with one 8 m mouth on the south street.
+- **Exclusions:** plaza blocks get neither.
+- **No routing change:** openings are walkable plaza cells, so traffic, the sim and native code are unchanged.
+- **Buildings:** they get a parapet facing the alley.
+- **Mouths:** the kerb in front of an opening stays clear.
+- **Dressing:**
+  - alleys: a trash can, a wreck, a barrier and a sedan;
+  - courts: a trash can, a barrier and a wreck.
+- **Places:** new rules `alley_nearest` and `court_nearest`, and new places `downtown_alley` and `downtown_court`.
+- **Old generator kept for A/B:**
+  - with the keys absent, the bake is byte-identical to the v35 goldens;
+  - `city_audit --openings=off` paints v35;
+  - `--district=<file>` dry-runs new keys.
+
+### Audit v35 → v36
+Files: `evidence/week/07-vehicles-city/audit_v36.json` and `.png`.
+
+| Per 100 downtown blocks | v35 | v36 | Bar |
+|---|---|---|---|
+| Alleys | 0 | 44, each with 2 entrances | 1 per 3 blocks: met |
+| Courts | 0 | 15, each with 1 mouth | 1 per 8 blocks: met |
+| Fewest cover pieces in a court | | 7 | at least 4: met |
+| Longest sight line in a court | | 32 m | at most 18 m: **not met** |
+| Cover per 100 m² | 2.661 | 2.417 | |
+| Parked cars per 100 m of kerb | 4.894 | 5.363 | |
+
+- **Sight line:** the 32 m line runs from the court's back wall straight out through its mouth.
+- **Parked cars:** the count rises because the alley sedans and wrecks are counted as parked cars.
+
+### Tests
+- **New:** `test_city_openings.gd`, 5 cases.
+- **Adapted:** `test_city_places` and `test_city_zone_grounds`.
+- **Not done:**
+  - the mutation run (`--oracle=tests,bake-check`);
+  - the before/after stills;
+  - the 60 s downtown traffic stuck-rule count.
+
+### Decision line
+- [2026-12-02] RE-BLESS city/zones-v36-alleys-courts (w07 VC-13): downtown `alley_share` 0.6 and `court_share` 0.45; GENERATOR_VERSION 35 → 36. Every golden line moved (the version stamp), plus the downtown chunks and the kerbs in front of openings.
+  - Audit: 44 alleys and 15 courts per 100 downtown blocks; at least 7 cover pieces in every court; the longest court sight line is 32 m against the 18 m bar.
+  - Rejected: the whole city (owner call 9 a).
+  - Deferred: the docks, which need a pass for their merged blocks.
+  - Re-check: owner call 9 stills; the docks.
+
+### Needs
+- **05:**
+  - alley ground art (alleys use the plain asphalt);
+  - corner parapets (a court's inner faces have none).
+- **01:** `downtown_alley` and `downtown_court` are ready as quest places.
+
+### Next
+1. Docks openings.
+2. The VC-13 mutation run and stills.
+3. VC-14 turf seam.
+4. VC-16 breakable props (high risk: native code and parity).
+5. VC-17 car arrivals.

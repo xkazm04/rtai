@@ -5,7 +5,7 @@ extends Node
 ## flags never reach LaunchArgs, then adds the free-roam World. Free roam has no guns: it judges
 ## feel, not combat. The menu row itself is area 06's (TestModeLaunch.CITY, MODES, en.po).
 
-const KNOWN_FLAGS: PackedStringArray = ["--drive-start", "--car-cam", "--seed"]
+const KNOWN_FLAGS: PackedStringArray = ["--seed"]
 const WORLD: String = "res://boot/main.tscn"
 
 

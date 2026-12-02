@@ -3,7 +3,11 @@ extends HBoxContainer
 ## wk 02 CL-10: the rest's two priced buttons under the pick cards (only with a purse): re-roll
 ## (also weapon slot key 4) and a second card. Disabled when the purse cannot afford them.
 
-const REROLL_ACTION: StringName = &"weapon_slot_4"
+## 06: the pick screen's own actions (input_actions.json, menu group): re-roll R / pad Y, second
+## card X / pad X. weapon_slot_4 (the old re-roll key) still works.
+const REROLL_ACTION: StringName = &"card_reroll"
+const EXTRA_ACTION: StringName = &"card_extra"
+const OLD_REROLL_ACTION: StringName = &"weapon_slot_4"
 
 var waves: GauntletWaves
 var _reroll: Button
@@ -60,6 +64,15 @@ func _on_extra() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and is_visible_in_tree() and event.is_action_released(REROLL_ACTION):
+	if not visible or not is_visible_in_tree():
+		return
+	if _released(event, REROLL_ACTION) or _released(event, OLD_REROLL_ACTION):
 		_on_reroll()
 		get_viewport().set_input_as_handled()
+	elif _released(event, EXTRA_ACTION):
+		_on_extra()
+		get_viewport().set_input_as_handled()
+
+
+static func _released(event: InputEvent, action: StringName) -> bool:
+	return InputMap.has_action(action) and event.is_action_released(action)
