@@ -1,7 +1,7 @@
 extends GutTest
 ## wk 04 AI-08 (--cop-fire=stop): an engaged city cop stands aiming PT_TELL_S (M_AIM) before every
 ## round, holds the aim still for the last PT_LOCK_S, and Rivet's body circle stops the round
-## (CN_BODY_STOPS). Native and reference bit for bit over the heat ladder with Rivet's body on.
+## (FS_BODY_STOPS). Native and reference bit for bit over the heat ladder with Rivet's body on.
 
 const CAM: Vector2 = Vector2(290.0, 300.0)
 const TELL_S: float = 0.45
@@ -80,13 +80,18 @@ func test_told_rounds_are_bit_exact_native_vs_reference() -> void:
 	_run(
 		[ref, nat],
 		func(t: int) -> bool:
+			var stops: int = ref.flow_stats()[SimConst.FS_BODY_STOPS]
+			var same_stops: bool = stops == nat.flow_stats()[SimConst.FS_BODY_STOPS]
 			if ref.snapshot() != nat.snapshot() or ref.get_counters() != nat.get_counters():
+				diverged.append(t)
+				return false
+			if not same_stops:
 				diverged.append(t)
 				return false
 			return true
 	)
 	assert_eq(diverged, [] as Array[int], "native == reference every tick")
-	var stops: int = ref.get_counters()[SimConst.CN_BODY_STOPS]
+	var stops: int = ref.flow_stats()[SimConst.FS_BODY_STOPS]
 	gut.p("cop fire parity: %d ticks, %d rounds stopped at Rivet" % [TICKS, stops])
 	assert_gt(stops, 0, "some round reached Rivet and stopped there")
 

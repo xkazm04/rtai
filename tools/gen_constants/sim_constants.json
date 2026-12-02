@@ -358,16 +358,10 @@
           "value": 9
         },
         {
-          "doc": "get_counters(): cop rounds stopped by Rivet's body (AI-08)",
-          "name": "CN_BODY_STOPS",
-          "type": "int",
-          "value": 10
-        },
-        {
           "doc": "counter count",
           "name": "CN_COUNT",
           "type": "int",
-          "value": 11
+          "value": 10
         }
       ],
       "doc": "get_counters() indices.",
@@ -616,10 +610,16 @@
           "value": 5
         },
         {
+          "doc": "flow_stats(): cop rounds stopped by Rivet's body (AI-08)",
+          "name": "FS_BODY_STOPS",
+          "type": "int",
+          "value": 6
+        },
+        {
           "doc": "flow_stats() length",
           "name": "FS_LEN",
           "type": "int",
-          "value": 6
+          "value": 7
         }
       ],
       "doc": "Police flow field (WLD-09): integer BFS over 1 m cells in a window centred on the target.",

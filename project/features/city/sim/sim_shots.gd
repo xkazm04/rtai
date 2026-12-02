@@ -7,15 +7,21 @@ var _s: CitySimState
 var _h: CitySimHash
 var _body: CitySimBody
 var _police: CitySimPolice
+var _flow: CitySimFlow
 
 
 func _init(
-	state: CitySimState, hash_grid: CitySimHash, body: CitySimBody, police: CitySimPolice
+	state: CitySimState,
+	hash_grid: CitySimHash,
+	body: CitySimBody,
+	police: CitySimPolice,
+	flow: CitySimFlow,
 ) -> void:
 	_s = state
 	_h = hash_grid
 	_body = body
 	_police = police
+	_flow = flow
 
 
 func step(dt: float) -> void:
@@ -49,7 +55,7 @@ func _blocked_or_hit(k: int, x: float, y: float) -> bool:
 		var byr: float = _body.by - y
 		var r: float = _body.spec[SimConst.BD_R] + 0.1
 		if bxr * bxr + byr * byr < r * r:
-			_s.counters[SimConst.CN_BODY_STOPS] += 1
+			_flow.stats[SimConst.FS_BODY_STOPS] += 1
 			_s.qalive[k] = 0
 			return true
 	var hit: int = -1
