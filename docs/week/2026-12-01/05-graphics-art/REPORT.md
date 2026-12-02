@@ -41,7 +41,7 @@ Read: with the flag on, patrol and SWAT draw a whole figure at both pitches thro
 - [2026-12-02] DECISION 05 wk GA-22 icons: shipped under the plan's working names in `features/hud/art/run_icons/` (128 px, lossless, no mips), unwired until 02 names them.
 
 ### Session 3 gate
-`evidence/run.mjs --no-bench` at `263fc51d3`: lint 22/22, scenarios 68/68, parity bit-exact, selftest goldens 11/11 and 5/5, release-compile 1,143/0 all PASS; unit tests failed once on `test_tell_studio` (it walked the new ruler rows as rounds). Fixed (`e406f1ee7`: it skips the `_close` rows), then the full unit suite at `e406f1ee7`: **5,515 passed, 0 failed, 2 skipped** (FLAKY 1: the known radio test in `test_audio_driving.gd`, 10 AF-01's).
+`tools/evidence/run.mjs --no-bench` at `263fc51d3`: lint 22/22, scenarios 68/68, parity bit-exact, selftest goldens 11/11 and 5/5, release-compile 1,143/0 all PASS; unit tests failed once on `test_tell_studio` (it walked the new ruler rows as rounds). Fixed (`e406f1ee7`: it skips the `_close` rows), then the full unit suite at `e406f1ee7`: **5,515 passed, 0 failed, 2 skipped** (FLAKY 1: the known radio test in `test_audio_driving.gd`, 10 AF-01's).
 
 ## Session 2 (after the registry landed)
 
