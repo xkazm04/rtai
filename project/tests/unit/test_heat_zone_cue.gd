@@ -5,7 +5,8 @@ extends GutTest
 
 func test_ring_from_a_zone() -> void:
 	var d: Dictionary = HeatZoneCue.ring({"centre": Vector2(2, 3), "radius_m": 10.0, "level": 2})
-	assert_eq(d["at"], Vector2(2, 3) * SimConst.PX_PER_M)
+	var at: Vector2 = d["at"]
+	assert_eq(at, Vector2(2, 3) * SimConst.PX_PER_M)
 	assert_almost_eq(float(str(d["r"])), 10.0 * SimConst.PX_PER_M, 0.01)
 	assert_almost_eq(float(str(d["w"])), HeatZoneCue.BASE_W + 2 * HeatZoneCue.PER_LEVEL_W, 0.01)
 
