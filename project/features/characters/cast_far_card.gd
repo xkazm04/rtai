@@ -66,9 +66,9 @@ func draw_pose(pose: CastCardPose, h: Fighter, moving: bool, tick: int) -> void:
 		path = pose.sheets.hit
 		row = 0
 		angle = (-blow).angle()
-	elif pose.attack >= 0:
-		path = pose.sheets.attack
-		row = pose.attack
+	elif pose.attack >= 0 or RiotAttackCard.far_row(pose.sheets.strike, h) >= 0:
+		path = RiotAttackCard.far_path(pose, h)
+		row = RiotAttackCard.far_attack_row(pose, h)
 	if texture == null or texture.resource_path != path:
 		_configure(pose, path)
 	var face: Vector2i = RigHeadCard.frame_of(angle)

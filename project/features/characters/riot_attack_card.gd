@@ -32,6 +32,9 @@ const FILLS: Dictionary[String, float] = {
 	"p55/contractor_strike.png": CELL_RATIO,
 }
 
+## Half of 04 AI-02's 18-tick wind-up (alt_telegraph_ticks).
+const FAR_HALF_TICKS: int = 9
+
 static var on: bool = not OS.get_cmdline_user_args().has("--riot-tell=off")
 static var strikes: bool = false
 
@@ -77,3 +80,21 @@ static func row(rig: CutRig, card: Sprite2D, fallback: int) -> int:
 	if not is_sheet(card.texture.resource_path):
 		return fallback
 	return row_at(rig.clips.strike_t, rig.clips.strike_ph)
+
+
+## A far (rigless) cast card's strike row from the fighter's own wind-up countdown: the first
+## half cocking (0), the second cocked (1); -1 outside a wind-up, off, or with no strike sheet. A
+## newly pooled contractor draws far for the first ticks of a close strike (the tell studio).
+static func far_row(path: String, h: Fighter) -> int:
+	if not strikes or path.is_empty() or h.swing_left <= 0 or not ResourceLoader.exists(path):
+		return -1
+	return 0 if h.swing_left > FAR_HALF_TICKS else 1
+
+
+static func far_path(pose: CastCardPose, h: Fighter) -> String:
+	return pose.sheets.strike if far_row(pose.sheets.strike, h) >= 0 else pose.sheets.attack
+
+
+static func far_attack_row(pose: CastCardPose, h: Fighter) -> int:
+	var r: int = far_row(pose.sheets.strike, h)
+	return r if r >= 0 else pose.attack
