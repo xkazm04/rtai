@@ -102,3 +102,17 @@ func test_the_pause_press_is_handled() -> void:
 	get_viewport().push_input(ev)
 	assert_true(_host.is_open())
 	assert_true(get_viewport().is_input_handled(), "the press stops at the host")
+
+
+func test_an_echo_does_not_toggle() -> void:
+	var ev: InputEventKey = InputEventKey.new()
+	ev.physical_keycode = KEY_ESCAPE
+	ev.keycode = KEY_ESCAPE
+	ev.pressed = true
+	ev.echo = true
+	_host._unhandled_input(ev)
+	assert_false(_host.is_open(), "a held key's repeat is not a press")
+
+	ev.echo = false
+	_host._unhandled_input(ev)
+	assert_true(_host.is_open(), "the same press without echo opens it")
