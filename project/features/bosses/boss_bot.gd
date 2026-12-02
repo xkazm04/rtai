@@ -83,7 +83,7 @@ func sample(tick: int) -> TickInput:
 		var across: Vector2 = to_boss.normalized().orthogonal()
 		if off_floor:  # wk03 CB-12: round the inward side, or the edge pull-back deadlocks it
 			_side = 1.0 if across.dot(hook.bounds.get_center() - me) >= 0.0 else -1.0
-		move = across * _side + to_boss.normalized() * 0.25
+		move = _unblock(across * _side, me) + to_boss.normalized() * 0.25  # wk03: round the open side
 	if off_floor:  # drifting off the floor: head back in
 		move = _home(me)
 	return _input(move, aim, fire, false, false)
