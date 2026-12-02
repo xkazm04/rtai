@@ -145,3 +145,78 @@ Not done: rows for the roughly 98 flags whose code reads OS arguments directly.
 - **Owner calls:**
   - the 12 OC-1 flags with open re-checks;
   - OC-3, OC-7, OC-8 and OC-9 are still open.
+
+
+# Session 3 (saved by the director from the builder's final message)
+
+This batch is merged into int-week at `1f6b6b5de`.
+- **Gate:** the full lane-end gate passed on `ae75951fa`.
+- **Merge conflict:** `launch_flags.json` conflicted with 02's `boss_counter`/`boss_intel` rows. All the rows are kept.
+
+| Item | State | Commit | Result |
+|---|---|---|---|
+| StageCells move | DONE | `81bdc89b6` | See "StageCells" below |
+| CH-11 | DONE | `81bdc89b6` | See "CH-11" below |
+| CH-12 | PARTIAL | `c91192fdd` | See "CH-12" below |
+| CH-08 | DONE | `c91192fdd` | See "CH-08" below |
+| CH-01c | DONE | `c91192fdd` | See "CH-01c" below |
+| CH-01b | DONE (bar not met) | `c91192fdd`, `ae75951fa` | See "CH-01b" below |
+
+## StageCells
+StageCells moved to `features/city/`, not `core/`. It wraps the feature classes `CityGen`, `CitySimSolid` and `CitySystem`, which `core/` may not name (layers rule 3).
+
+`first_solid` and `first_solid_in` are untouched, and the ratchet row is dropped. Tests reached by the move pass: unit 958/0, scenarios 37/37.
+
+## CH-11
+- **STANDARDS 1.1:**
+  - section 2 tree;
+  - LAY-08 (flags in the registry);
+  - TST-09 (tests restore shared state);
+  - LAY-05 as a ratchet;
+  - TST-02 → GUT 9.7.1;
+  - section 21 rewritten.
+- **AGENTS.md:** cut from 18.5 to 7.5 KB (bar 10 KB). The rare commands moved to `tools/README.md`.
+- **`docs/deviations.md`:** lists the 22 DEVIATION lines with their trigger status.
+
+## CH-12
+- **`replay_flags.gd`:** 6 of 6 mutants killed.
+- **`replay_log.gd`:** 2 of 7 killed. Two survivors are equivalent mutants, and tests now cover the three real gaps.
+- **Stopped:** `rng_registry`, `sim_clock` and `launch_args`. Each one's mutants run almost the whole suite, which takes over 2 hours under the resource rule. These need the quiet window.
+
+## CH-08
+- **Import stamp:** `run_unit` skips `--import` when HEAD and `project/` match the last successful import. `--import` forces it.
+- **Compile guard:** `--changed` load-checks the dev scripts that name a changed class or path. A planted rename was caught.
+
+## CH-01c
+- **New rows:** 98 rows for flags that shipped code reads straight from the OS args: 61 arms, 32 dev, 3 experiments, plus the `--art-` and `--ghost-` families. The kind of each was set by a rule applied to its reader line.
+- **Lint:** fails any shipped flag literal without a row.
+- **Total:** 276 rows on int-week.
+
+## CH-01b
+- 50 more dev entries take registry rows, and copied lists dropped from 90 to 46.
+- The 46 left are:
+  - `dev/foes_n3x` (left alone);
+  - `range` (06's);
+  - two `rivet_motion` courses;
+  - test files.
+
+## Things to know
+- **Commit-hook trap:** if other paths are staged when you commit with a pathspec, the hook lints an export of the index, and that export lacks real PNG content. The `textures` check and `tools/ground/props/audit.test.mjs` then fail falsely. The fix belongs in `tools/gate/staged_tree.mjs`.
+- **Slow tool tier:** `tools/gauntlet/batch.test.mjs` (02) moved there, because it asserts a wall-clock ratio.
+- **Debt ledger:** 11 lines appended (gdformat reflows, and `load_all.gd --only`).
+
+## Decision lines (session 3)
+- [2026-12-02] DECISION arch/stage-cells: StageCells (with 07's first_solid) moves from boot/collect_call to features/city, and its boot ratchet row is dropped. Rejected: core/, because it wraps CityGen, CitySimSolid and CitySystem, and core may not name features (layers rule 3).
+- [2026-12-02] DECISION docs/standards-1.1:
+  - STANDARDS 1.1 adds LAY-08 (flags live in the registry) and TST-09 (tests restore shared state), notes LAY-05 as a ratchet, and resolves TST-02 to GUT 9.7.1.
+  - AGENTS.md stays under 10 KB, with the rare rows moved to tools/README.md.
+  - docs/deviations.md lists each DEVIATION line's trigger status.
+- [2026-12-02] DEVIATION LAY-01: quest 1 (boot/collect_call/) and the prologue (boot/prologue/) are feature code in the composition root. Re-check: when layers rule 5 and area 01 allow a pure-move lane.
+- [2026-12-02] DECISION flags/direct-reads: rows for the 98 flags that shipped code reads straight from the OS args, each classified from its reader line. Lint now fails any shipped flag literal without a row or family.
+- [2026-12-02] DECISION tests/import-stamp + compile-guard: run_unit skips --import when HEAD and project/ match the last successful import (--import forces it). --changed load-checks the dev scripts that name a changed class or path, through tests/load_all.gd --only.
+
+## For the owner
+- Should the owning areas skim the CH-01c rows that were classified automatically?
+- OC-1: 12 flags with open Re-check clauses are still waiting.
+- OC-3, OC-7, OC-8 and OC-9 are still open.
+- The rest of CH-12 needs the quiet window.

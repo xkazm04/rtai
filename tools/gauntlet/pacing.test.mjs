@@ -9,6 +9,7 @@ import { RUN_SCHEMA } from './contract.mjs';
 import { targets } from './death_score.mjs';
 import { pacing, pairedDelta } from './pacing.mjs';
 import { pacingRows, waveStatus } from './pacing_metrics.mjs';
+import { SNAPSHOT_SKIP } from '../lib/checkout.mjs';
 
 function workspace(t) {
   const base = join(ROOT, 'build', 'gauntlet', 'tests');
@@ -137,7 +138,7 @@ test('the CLI writes pacing.md and gtai.pacing/1 with the arm flags; --null need
   assert.throws(() => pacing(['--batch=' + b, '--null=' + a]), /--null needs --baseline/);
 });
 
-test('the judge reproduces the n33 base: 20 runs, S(5) 0.55, wave-5 deaths 8 stomp + 1 rocket, 3 alive at the cap', async (t) => {
+test('the judge reproduces the n33 base: 20 runs, S(5) 0.55, wave-5 deaths 8 stomp + 1 rocket, 3 alive at the cap', { skip: SNAPSHOT_SKIP }, async (t) => {
   const out = workspace(t);
   await batch(parseArgs(['--from=' + join(ROOT, 'evidence/n33/foes/item1/base/runs'), '--profile=average',
     '--pick=greedy', '--waves=10', '--out=' + out]), { out() {}, err() {} });
