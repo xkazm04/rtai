@@ -7,7 +7,7 @@ extends RefCounted
 
 const FLAG: String = "--range-cars"
 ## Metres from Rivet's start: a column east of him, clear of both dummy rows.
-const SPOTS: Array[Vector2] = [Vector2(7.0, -2.6), Vector2(7.0, 0.0), Vector2(7.0, 2.6)]
+const SPOTS: Array[Vector2] = [Vector2(7.5, -3.2), Vector2(7.5, 0.0), Vector2(7.5, 3.2)]
 
 
 ## Parks the cars in `yard` (call before the first tick).

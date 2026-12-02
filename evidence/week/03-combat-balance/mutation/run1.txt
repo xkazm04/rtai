@@ -1,0 +1,36 @@
+== features/combat/damage/damage_resist.gd
+  features/combat/damage/damage_resist.gd:101 literal  1.0 -> 0.0  killed
+  features/combat/damage/damage_resist.gd:123 literal  1.0 -> 0.0  killed
+  features/combat/damage/damage_resist.gd:149 boolean  or -> and  killed
+  features/combat/damage/damage_resist.gd:169 delete  r.plate_ignore.append(StringName(str(type))) -> pass  killed
+  features/combat/damage/damage_resist.gd:172 literal  0.0 -> 1.0  killed
+score 100.0% = killed 10 / (killed 10 + survived 0); timeout 0, invalid 0; 1226 s
+== features/combat/squad/war_stomp_floor.gd
+  features/combat/squad/war_stomp_floor.gd:25 cmp_flip  == -> !=  killed
+  features/combat/squad/war_stomp_floor.gd:31 boolean  not -> (removed)  killed
+  features/combat/squad/war_stomp_floor.gd:38 cmp_flip  != -> ==  killed
+  features/combat/squad/war_stomp_floor.gd:39 delete  floor_archetype(a, read(t, t.object(row, "boss_floor"))) -> pass  killed
+  features/combat/squad/war_stomp_floor.gd:52 cmp_flip  != -> ==  killed
+score 66.7% = killed 6 / (killed 6 + survived 3); timeout 0, invalid 1; 450 s
+== features/combat/squad/war_cannon_lead.gd
+  features/combat/squad/war_cannon_lead.gd:29 boolean  or -> and  killed
+  features/combat/squad/war_cannon_lead.gd:32 cmp_flip  <= -> >  killed
+  features/combat/squad/war_cannon_lead.gd:34 literal  1 -> 0  killed
+  features/combat/squad/war_cannon_lead.gd:38 arith  / -> *  killed
+  features/combat/squad/war_cannon_lead.gd:39 arith  + -> -  killed
+score 77.8% = killed 7 / (killed 7 + survived 2); timeout 1, invalid 0; 430 s
+== features/combat/react/robot_hit_jolt.gd
+  features/combat/react/robot_hit_jolt.gd:106 literal  0.9 -> 1.9  survived
+  features/combat/react/robot_hit_jolt.gd:41 cmp_flip  != -> ==  killed
+  features/combat/react/robot_hit_jolt.gd:79 cmp_flip  <= -> >  killed
+  features/combat/react/robot_hit_jolt.gd:81 cmp_flip  >= -> <  killed
+  features/combat/react/robot_hit_jolt.gd:81 boundary  >= -> >  killed
+score 40.0% = killed 4 / (killed 4 + survived 6); timeout 0, invalid 0; 292 s
+== features/combat/damage/damage_readout.gd
+  features/combat/damage/damage_readout.gd:79 arith  / -> *  survived
+  features/combat/damage/damage_readout.gd:46 literal  0.0 -> 1.0  killed
+  features/combat/damage/damage_readout.gd:49 literal  0.0 -> 1.0  killed
+  features/combat/damage/damage_readout.gd:67 cmp_flip  > -> <=  killed
+  features/combat/damage/damage_readout.gd:83 literal  0 -> 1  killed
+score 40.0% = killed 4 / (killed 4 + survived 6); timeout 0, invalid 0; 392 s
+finished

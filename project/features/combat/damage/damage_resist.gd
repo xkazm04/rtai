@@ -151,6 +151,12 @@ static func read(path: String) -> Dictionary[StringName, Row]:
 	return out
 
 
+## wk03 CB-13: a Row from a dictionary of an enemies.json row's shape (resist, plate_ignore,
+## light_floor): another table (07's car armour) reads its row here and calls factor_row.
+static func row_from(a: Dictionary) -> Row:
+	return _row(a)
+
+
 static func _row(a: Dictionary) -> Row:
 	var r: Row = Row.new()
 	var resist: Dictionary = a.get("resist", {})

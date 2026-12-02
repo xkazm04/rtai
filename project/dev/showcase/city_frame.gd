@@ -11,9 +11,9 @@ extends Node
 ##   [--look=<id>]  the look profile (default `auto`); [--foci=<i>,...] which FOCI to shoot.
 ##   [--pan=<frames>]  after each shot, pans east at PAN_MPS for that many frames, one PNG each,
 ##   plus city-<i>-<ppm>-pan.json (camera screen px per frame); [--nosnap] the sub-pixel camera.
-##   [--places=<id>,...]  also shoots places.json places (city-p<k>-<ppm>.png; the VC-13 audit sites
-##   downtown_alley, downtown_court).
 ##   --fixed-fps 60: a deterministic frame (a tick per frame); [--view=<id>] read by ViewMode.
+##   [--at=<x>:<y>,...] shoots these city points (metres) instead of FOCI; [--places=<id>,...]
+##   shoots places.json places (their door), printing each point (w07 VC-13 before / after).
 
 const MASTER_SEED: int = 91
 const BASE: Vector2 = Vector2(64.0 * 8 + 12.0, 64.0 * 8 + 12.0)
@@ -52,7 +52,8 @@ var _look: StringName = &""
 var _foci: Array[int] = [0, 1, 2]
 var _pan: int = 0
 var _snap: bool = true
-var _places: PackedStringArray = PackedStringArray()
+var _spots: Array[Vector2] = []
+var _places: Array[String] = []
 
 
 func _ready() -> void:
@@ -80,14 +81,18 @@ func _ready() -> void:
 	await characters.bake()
 	await _view.prewarm()
 	var ok: bool = DirAccess.make_dir_recursive_absolute(_out) == OK
-	for i: int in _foci:
-		_set_focus(BASE + FOCI[i])
+	for id: String in _places:
+		var at: Vector2 = CityPlaces.shipped(_city.gen).place(id).get("door", Vector2.ZERO)
+		printerr("city_frame: place %s at %.1f:%.1f" % [id, at.x, at.y])
+		_spots.append(at)
+	var shots: Array[Vector2] = _spots.duplicate()
+	if shots.is_empty():
+		for i: int in _foci:
+			shots.append(BASE + FOCI[i])
+	for k: int in shots.size():
+		_set_focus(shots[k])
 		for zoom: float in _zooms:
-			ok = await _capture(i, zoom) and ok
-	for k: int in _places.size():
-		_set_focus(CityPlaces.shipped(_city.gen).place(_places[k]).get("door", BASE))
-		for zoom: float in _zooms:
-			ok = await _capture(-1 - k, zoom) and ok
+			ok = await _capture(k if not _spots.is_empty() else _foci[k], zoom) and ok
 	printerr("city_frame: placeholders=%d ok=%s" % [_view.textures.placeholders, ok])
 	get_tree().quit(0 if ok else 1)
 
@@ -113,15 +118,20 @@ func _parse_args() -> bool:
 				_foci.append(v.to_int())
 		elif arg.begins_with("--pan="):
 			_pan = arg.substr(6).to_int()
+		elif arg.begins_with("--at="):
+			for v: String in arg.substr(5).split(","):
+				_spots.append(
+					Vector2(v.get_slice(":", 0).to_float(), v.get_slice(":", 1).to_float())
+				)
 		elif arg.begins_with("--places="):
-			_places = arg.substr(9).split(",")
+			_places.assign(arg.substr(9).split(","))
 		elif arg == "--nosnap":
 			_snap = false
 		elif arg.begins_with("--zooms="):
 			_zooms.clear()
 			for v: String in arg.substr(8).split(","):
 				_zooms.append(v.to_float())
-		elif not LaunchArgs.is_known(arg.get_slice("=", 0)):  # registry rows (--view, --city-bases)
+		elif not arg.begins_with("--view="):  # ViewMode.shared() reads --view
 			printerr("city_frame: unknown argument %s" % arg)
 			return false
 	return true
@@ -137,8 +147,7 @@ func _capture(i: int, zoom: float) -> bool:
 	_view.zoom = zoom
 	for f: int in _settle:
 		await get_tree().process_frame
-	var ppm: int = roundi(zoom * SimConst.PX_PER_M)
-	var file: String = "city-%d-%dppm" % [i, ppm] if i >= 0 else "city-p%d-%dppm" % [-1 - i, ppm]
+	var file: String = "city-%d-%dppm" % [i, roundi(zoom * SimConst.PX_PER_M)]
 	var ok: bool = await _save(file)
 	if _pan > 0:
 		ok = await _shoot_pan(file) and ok

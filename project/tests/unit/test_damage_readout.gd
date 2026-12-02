@@ -106,3 +106,16 @@ func test_named_cells() -> void:
 	assert_almost_eq(p2.k, 0.42, 1e-6)
 	DamageResist.floor_mode = &"off"
 	assert_false(DamageReadout.read(shield, &"pistol", -shield.facing, squad).floored)
+
+
+func test_raw_hp_and_hits_to_kill() -> void:
+	assert_almost_eq(DamageReadout.raw_hp(&"pistol"), 1.0, 1e-6, "100 / target_hp.human 100")
+	assert_almost_eq(DamageReadout.raw_hp(&"shotgun"), 0.3 * 8.0, 1e-6, "pellets summed")
+	assert_almost_eq(
+		DamageReadout.raw_hp(MeleeTable.CLAW), MeleeTable.shipped().hits[0].damage, 1e-6
+	)
+	DamageResist.floor_mode = &"on"
+	var war: Fighter = _foe(&"war_machine", false)
+	var r: DamageReadout.Reading = DamageReadout.read(war, &"pistol", -war.facing, squad)
+	assert_almost_eq(r.hp_per_hit, 1.0, 1e-6)
+	assert_eq(r.hits_to_kill, ceili(war.max_hp))

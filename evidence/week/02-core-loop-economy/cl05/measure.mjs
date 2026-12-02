@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 const dir = new URL('.', import.meta.url).pathname.replace(/^\/(\w:)/, '$1');
-const arms = ['A', 'A3', 'B', 'C', 'C2', 'D', 'F', 'G'];
+const arms = ['A', 'A3', 'B', 'C', 'C2', 'D', 'E', 'F', 'G', 'H'];
 const out = ['# CL-05 wave-5 diagnosis: per arm and mode', '',
   '| Arm | Mode | Median death wave | S(5) | Boss-1 clear of entrants | Boss-1 mean HP lost | Boss-1 killers | Waves 6-10 cleared (all runs) | Paired death-wave delta vs A | Boss-1 discordant up/down |',
   '|---|---|---|---|---|---|---|---|---|---|'];

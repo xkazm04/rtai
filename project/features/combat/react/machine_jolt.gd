@@ -68,6 +68,19 @@ static func push(cls: StringName, blow: Vector2, age: int, px_per_m: float) -> V
 	return blow.normalized() * (PUSH_M[cls] if PUSH_M.has(cls) else 0.0) * px_per_m * envelope(age)
 
 
+## wk03 CB-04 (--robot-jolt): `placed` jolted by a RobotHitJolt `gain` (kick / extent) instead of
+## a class: robot_jolt.json's machine_tilt_deg / machine_push_m times the gain, same envelope.
+static func jolted_gain(
+	placed: Transform2D, at: Vector2, gain: float, blow: Vector2, age: int, px_per_m: float
+) -> Transform2D:
+	var j: RobotHitJolt = RobotHitJolt.shipped()
+	var side: float = 1.0 if blow.x >= 0.0 else -1.0
+	var lean: float = side * deg_to_rad(j.machine_tilt_deg * gain) * envelope(age)
+	var slide: Vector2 = blow.normalized() * j.machine_push_m * gain * px_per_m * envelope(age)
+	var about: Transform2D = Transform2D(lean, at) * Transform2D(0.0, -at)
+	return Transform2D(0.0, slide) * about * placed
+
+
 ## `placed` turned about the ground point `at` and slid along the blow.
 static func jolted(
 	placed: Transform2D, at: Vector2, cls: StringName, blow: Vector2, age: int, px_per_m: float

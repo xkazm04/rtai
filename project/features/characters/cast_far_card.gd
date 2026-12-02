@@ -13,13 +13,26 @@ var _blow_class: StringName = MachineJolt.LIGHT
 var _jolt_age: int = -1
 var _jolt_blow: Vector2 = Vector2.ZERO
 var _jolt_at: Vector2 = Vector2.ZERO
+## wk03 CB-04 (--robot-jolt): the hit's whole factor and the card's current blow (null = n33 jolt).
+var _source_k: float = 1.0
+var _jolt: MachineJoltBlow = MachineJoltBlow.new() if RobotHitJolt.on() else null
 
 
 func _ready() -> void:
 	var robots: ArenaRobotRigs = get_parent() as ArenaRobotRigs
 	if MachineJolt.on() and robots != null and robots.arena != null:
+		if _jolt != null:
+			@warning_ignore("return_value_discarded")
+			robots.arena.damaged.connect(_read_hit)
+			return
 		@warning_ignore("return_value_discarded")
 		robots.arena.wounded.connect(_read_weapon)
+
+
+func _read_hit(victim: Fighter, _amount: float, weapon: StringName, _at: Vector2, k: float) -> void:
+	_read_weapon(victim, weapon)
+	if victim == _fighter:
+		_source_k = k
 
 
 func _read_weapon(victim: Fighter, weapon: StringName) -> void:
@@ -86,6 +99,8 @@ func draw_pose(pose: CastCardPose, h: Fighter, moving: bool, tick: int) -> void:
 ## The ticks since this machine's latest blow, and its class once per new blow (-1 = none).
 func _watch_blow(h: Fighter, tick: int) -> int:
 	_fighter = h
+	if _jolt != null:
+		return _jolt.watch(h, tick, _source_weapon, _source_k, _source_tick)
 	if h.hurt_tick != _hurt_seen:
 		_hurt_seen = h.hurt_tick
 		_blow_class = MachineJolt.class_of(
@@ -106,9 +121,14 @@ func settle_jolt() -> void:
 	if _jolt_age < 0 or _jolt_age >= MachineJolt.TICKS:
 		_jolt_age = -1
 		return
-	transform = MachineJolt.jolted(
-		transform, _jolt_at, _blow_class, _jolt_blow, _jolt_age, SimConst.PX_PER_M
-	)
+	if _jolt != null:
+		transform = MachineJolt.jolted_gain(
+			transform, _jolt_at, _jolt.gain, _jolt_blow, _jolt_age, SimConst.PX_PER_M
+		)
+	else:
+		transform = MachineJolt.jolted(
+			transform, _jolt_at, _blow_class, _jolt_blow, _jolt_age, SimConst.PX_PER_M
+		)
 	_jolt_age = -1
 
 

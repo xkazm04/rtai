@@ -11,7 +11,7 @@
     "medium": 1,
     "shock": 0.9
   },
-  "doc": "wk03 CB-04: how far a surviving hit kicks a robot's plate (RobotHitJolt, --robot-jolt=on; off = the n36 answer, 0.13 / 0.19 by TypeStagger). The kick is extent x class_weight[the weapon's class] x the factor multiplier / mass[kind], capped at cap_extent: the hit's whole factor (CombatArena.damaged k) at or under factor.resisted_max pings and rings back (resisted_mult), at or over factor.effective_min rocks (effective_mult), else plain_mult. A hit inside cap_window_ticks of the robot's last blow adds into that blow toward the cap instead of restarting it (a Gatling holds one rising kick). melee_class names a melee weapon's class (guns use weapons.json hit_class). mount: the plate's pivot height on the card (default for any other kind). Jolt weights freeze on Day 4 (05).",
+  "doc": "wk03 CB-04: how far a surviving hit kicks a robot's plate (RobotHitJolt, --robot-jolt=on; off = the n36 answer, 0.13 / 0.19 by TypeStagger). The kick is extent x class_weight[the weapon's class] x the factor multiplier / mass[kind], capped at cap_extent: the hit's whole factor (CombatArena.damaged k) at or under factor.resisted_max pings and rings back (resisted_mult), at or over factor.effective_min rocks (effective_mult), else plain_mult. A hit inside cap_window_ticks of the robot's last blow adds into that blow toward the cap instead of restarting it (a Gatling holds one rising kick). melee_class names a melee weapon's class (guns use weapons.json hit_class). mount: the plate's pivot height on the card (default for any other kind). Jolt weights freeze on Day 4 (05). machine_tilt_deg / machine_push_m: MachineJolt card lean and push at gain 1 (gain = kick / extent), so the whole-card flinch carries the same contrast.",
   "extent": 0.15,
   "factor": {
     "effective_min": 1.5,
@@ -20,6 +20,8 @@
     "resisted_max": 0.5,
     "resisted_mult": 0.55
   },
+  "machine_push_m": 0.1,
+  "machine_tilt_deg": 10,
   "mass": {
     "default": 1,
     "robot_gunner": 1,

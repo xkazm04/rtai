@@ -73,3 +73,22 @@ func test_a_floored_stomp_costs_rivet_30_after_a_one_second_tell() -> void:
 			break
 	assert_gt(told, 0)
 	assert_almost_eq(arena.rivet.max_hp - arena.rivet.hp, 30.0, 1e-4)
+
+
+func test_the_launch_flags_switch_the_arms() -> void:
+	WarStompFloor.mode = &""
+	WarCannonLead.mode = &""
+	RobotHitJolt.mode = &""
+	LaunchArgs.parse(["--war-stomp=floor", "--war-lead=on", "--robot-jolt=on"])
+	assert_true(WarStompFloor.on())
+	assert_true(WarCannonLead.on())
+	assert_true(RobotHitJolt.on())
+	LaunchArgs.parse(["--war-stomp=off", "--war-lead=off", "--robot-jolt=off"])
+	assert_false(WarStompFloor.on())
+	assert_false(WarCannonLead.on())
+	assert_false(RobotHitJolt.on())
+	LaunchArgs.parse([])
+	assert_false(WarStompFloor.on(), "default off")
+	assert_false(WarCannonLead.on(), "default off")
+	assert_false(RobotHitJolt.on(), "default off")
+	LaunchArgs.parse()

@@ -6,6 +6,8 @@ extends RefCounted
 ## CityGen.zones / CitySystem, nobody keeps a parallel table. Chunks are 2 x 2 street periods,
 ## so a zone boundary always runs along a street.
 
+const MAX_BASE: int = 4
+
 var rows: Array[CityZone] = []
 var _by_chunk: PackedInt32Array = PackedInt32Array()
 var _chunks: int = SimConst.CITY_CHUNKS
@@ -27,7 +29,7 @@ static func from_district(district: Dictionary) -> CityZones:
 	if zone_rows.is_empty():
 		return z
 	z.rows.clear()
-	for row: Dictionary in zone_rows:
+	for row: Dictionary in resolved(zone_rows):
 		z.rows.append(CityZone.from_row(row))
 	var map: Dictionary = district.get("zone_map", {})
 	z._by_chunk.fill(maxi(z.index_of(StringName(str(map.get("default", "mixed")))), 0))
@@ -35,6 +37,37 @@ static func from_district(district: Dictionary) -> CityZones:
 		var chunks: Array = rect["chunks"]
 		z._paint_rect(z.index_of(StringName(str(rect["zone"]))), chunks)
 	return z
+
+
+## w07 VC-14: the zone rows with `base` resolved: a row with `base: "<id>"` takes every key of
+## that row (itself resolved, at most MAX_BASE deep; an unknown base is ignored) and overrides
+## what it names. A row without `base` is returned as it is.
+static func resolved(zone_rows: Array) -> Array[Dictionary]:
+	var by_id: Dictionary[String, Dictionary] = {}
+	for row: Dictionary in zone_rows:
+		by_id[str(row.get("id", ""))] = row
+	var out: Array[Dictionary] = []
+	for row: Dictionary in zone_rows:
+		out.append(_resolve(by_id, row, 0))
+	return out
+
+
+static func _resolve(
+	by_id: Dictionary[String, Dictionary], row: Dictionary, depth: int
+) -> Dictionary:
+	var base: String = str(row.get("base", ""))
+	if base == "" or depth >= MAX_BASE or not by_id.has(base):
+		return row
+	var merged: Dictionary = _resolve(by_id, by_id[base], depth + 1).duplicate(true)
+	merged.merge(row, true)
+	@warning_ignore("return_value_discarded")
+	merged.erase("base")
+	return merged
+
+
+## w07 VC-14: the faction (an id 01 names) whose turf holds the world point `at` (metres), or &"".
+func faction_at(at: Vector2) -> StringName:
+	return of_tile(Vector2i(floori(at.x / SimConst.TILE_M), floori(at.y / SimConst.TILE_M))).faction
 
 
 func index_of(zone_id: StringName) -> int:

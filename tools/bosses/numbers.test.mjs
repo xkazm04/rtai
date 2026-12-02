@@ -38,3 +38,12 @@ test('summarize counts downs, deaths, fights with a death, hit rates and script 
   assert.equal(s.script_errors, 2);
   assert.deepEqual(s.adds_landed_tries, [2, 8]);
 });
+
+test('summarize keeps late hits that land under the boss id (no tries) as their own row', () => {
+  const t = tel(6000, 0, 1);
+  t.boss_fight.landed.servo = 3;
+  const s = summarize({ human: [runRow(1, t, '')] }).human;
+  assert.equal(s.per_attack.servo.landed, 3);
+  assert.equal(s.per_attack.servo.late, true);
+  assert.equal(s.per_attack.ram.landed, 1);
+});

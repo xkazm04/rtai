@@ -106,3 +106,20 @@ func test_off_keeps_n18s_rule() -> void:
 	assert_null(heat.ladder)
 	assert_null(heat.search)
 	assert_eq(heat.zone(), {})
+
+
+func test_unknown_crimes_add_nothing_a_drain_marks_dropped_and_radius_clamps() -> void:
+	var meter: HeatMeter = _heat.meter
+	_heat.ladder.report(meter, &"no_such_crime")
+	assert_eq([_heat.ladder.points, meter.level], [0, 0])
+	meter.set_level(1)
+	var ticks: int = 0
+	while meter.level == 1:
+		_heat.ladder.step(meter, false, false)
+		ticks += 1
+	assert_true(meter.dropped, "the drain tick marks the heat-dropping cue")
+	assert_eq(ticks, 600)
+	_heat.ladder.step(meter, false, false)
+	assert_false(meter.dropped)
+	assert_eq(_heat.ladder.radius(9), 110.0)
+	assert_eq(_heat.ladder.radius(-1), 0.0)

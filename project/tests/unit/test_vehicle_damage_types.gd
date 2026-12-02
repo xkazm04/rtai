@@ -57,9 +57,9 @@ func test_the_light_floor_follows_its_switch() -> void:
 	_rules.armour.light_floor = 0.8
 	DamageResist.floor_mode = &"on"
 	assert_almost_eq(_rules.factor(&"pistol"), 0.8, 1e-6, "a light round never under the floor")
-	assert_almost_eq(_rules.factor(&"gatling"), 0.5, 1e-6, "medium: no floor")
+	assert_almost_eq(_rules.factor(&"gatling"), 0.4, 1e-6, "medium: no floor")
 	DamageResist.floor_mode = &"off"
-	assert_almost_eq(_rules.factor(&"pistol"), 0.5, 1e-6)
+	assert_almost_eq(_rules.factor(&"pistol"), 0.4, 1e-6, "pierce 0.4 under the floor (03, w07 s4)")
 
 
 func test_resists_are_clamped() -> void:
@@ -99,6 +99,7 @@ func test_time_to_wreck_table() -> void:
 	assert_between(rows[&"pistol"], 12, 20)
 	assert_between(rows[&"shotgun"], 5, 9)
 	assert_between(rows[&"plasma_rifle"], 3, 6)
+	assert_eq(rows[&"gatling"], 40, "pierce 0.4: 40 gatling rounds (03's call, 2-4 s envelope)")
 	var mp_s: float = rows[&"machine_pistol"] / 10.0
 	assert_between(mp_s, 2.0, 4.0, "machine pistol seconds at 10 Hz")
 	var rocket: float = _rules.car_hp(&"sedan", 3.0, &"rocket_launcher")

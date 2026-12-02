@@ -137,3 +137,25 @@ func test_tick_bits_never_move() -> void:
 	assert_eq(PlayerActions.shipped().bits, before)
 	var was: int = before[&"ghost_deploy_1"]
 	assert_eq(PlayerActions.shipped().bit(&"ghost_deploy_1"), was)
+
+
+func test_a_second_rebind_keeps_the_first() -> void:
+	assert_true(_model.begin(&"dash", false, 0))
+	assert_eq(_model.capture(_key(KEY_Z), 10), RebindModel.State.DONE)
+	assert_true(_model.begin(&"melee", false, 20))
+	assert_eq(_model.capture(_key(KEY_X), 30), RebindModel.State.DONE)
+	assert_eq(_store.bindings().size(), 2, "dash's row survives melee's")
+	assert_true(_model.begin(&"dash", true, 40))
+	assert_eq(_model.capture(_button(JOY_BUTTON_DPAD_DOWN), 50), RebindModel.State.CONFLICT)
+	_model.cancel()
+	assert_true(_model.begin(&"reload", true, 60))
+	assert_eq(_model.capture(_button(JOY_BUTTON_PADDLE1), 70), RebindModel.State.DONE)
+	assert_eq(_store.bindings().size(), 3, "a pad row leaves the key rows alone")
+
+
+func test_a_released_key_neither_binds_nor_cancels() -> void:
+	assert_true(_model.begin(&"dash", false, 0))
+	var up: InputEventKey = InputEventKey.new()
+	up.physical_keycode = KEY_ESCAPE
+	up.pressed = false
+	assert_eq(_model.capture(up, 10), RebindModel.State.WAITING)

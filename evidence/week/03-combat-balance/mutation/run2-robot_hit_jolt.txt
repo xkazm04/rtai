@@ -1,0 +1,12 @@
+mutate features/combat/react/robot_hit_jolt.gd: 10 mutant(s) (sampled from 38), tests: test_blast_flame, test_cast_cards, test_cast_door, test_cast_flash_cards, test_cast_gunner, test_cast_mulroney, test_cast_thug, test_cast_turret, test_cast_war_machine, test_machine_jolt, test_robot_hit_answer, test_robot_hit_jolt, test_spark_body
+  features/combat/react/robot_hit_jolt.gd:27 literal  0.1 -> 1.1  survived
+  features/combat/react/robot_hit_jolt.gd:100 literal  0 -> 1  survived
+  features/combat/react/robot_hit_jolt.gd:106 literal  0.9 -> 1.9  survived
+  features/combat/react/robot_hit_jolt.gd:41 cmp_flip  != -> ==  killed
+  features/combat/react/robot_hit_jolt.gd:79 cmp_flip  <= -> >  killed
+  features/combat/react/robot_hit_jolt.gd:81 cmp_flip  >= -> <  killed
+  features/combat/react/robot_hit_jolt.gd:81 boundary  >= -> >  killed
+  features/combat/react/robot_hit_jolt.gd:94 literal  0.01 -> 1.01  killed
+  features/combat/react/robot_hit_jolt.gd:102 arith  * -> /  killed
+  features/combat/react/robot_hit_jolt.gd:102 literal  0.5 -> 1.5  killed
+score 70.0% = killed 7 / (killed 7 + survived 3); timeout 0, invalid 0; 292 s

@@ -9,8 +9,24 @@ const DASHES: int = 48
 const BASE_W: float = 3.0
 const PER_LEVEL_W: float = 1.5
 
+## The city's CityHeat as World registers it (track), for mount_city.
+static var _heat: CityHeat = null
+
 var zone_of: Callable = func() -> Dictionary: return {}
 var zone: Dictionary = {}
+
+
+## Remembers `heat` for the city view's mount; returns it (World: add_system(track(...))).
+static func track(heat: CityHeat) -> CityHeat:
+	_heat = heat
+	return heat
+
+
+## The city sandbox's cue (02 CL-16 under --heat-zone=on), on the city view's actor layer.
+static func mount_city(layer: Node) -> void:
+	if _heat != null and HeatZone.on():
+		@warning_ignore("return_value_discarded")
+		mount(layer, _heat.zone)
 
 
 static func mount(world_canvas: Node, p_zone_of: Callable) -> HeatZoneCue:

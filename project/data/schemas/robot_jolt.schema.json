@@ -67,6 +67,16 @@
       ],
       "type": "object"
     },
+    "machine_push_m": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "machine_tilt_deg": {
+      "maximum": 45,
+      "minimum": 0,
+      "type": "number"
+    },
     "mass": {
       "additionalProperties": {
         "maximum": 10,
@@ -99,16 +109,18 @@
     }
   },
   "required": [
-    "schema",
-    "extent",
     "cap_extent",
     "cap_window_ticks",
-    "release_ticks",
     "class_weight",
+    "extent",
+    "factor",
+    "machine_push_m",
+    "machine_tilt_deg",
     "mass",
-    "mount",
     "melee_class",
-    "factor"
+    "mount",
+    "release_ticks",
+    "schema"
   ],
   "type": "object"
 }
