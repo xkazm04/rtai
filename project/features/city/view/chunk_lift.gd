@@ -177,6 +177,7 @@ func draw(item: RID, t: int, rot: float, at: Vector2, shadow: bool = false) -> v
 			RenderingServer.canvas_item_add_circle(item, Vector2(c.x, 0.0), c.y, SHADOW)
 		return
 	if cards.has(t):
+		CityPropBases.draw(item, _tex.names[t], at, extent(t, rot))  # wk 05 GA-08 (--city-bases)
 		cards.draw(item, t, rot, cards.foot_at(t, rot, at, extent(t, rot)))
 		return
 	var r: Rect2 = Rect2(-_tex.size_px[t] * 0.5, _tex.size_px[t])

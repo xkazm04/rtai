@@ -69,7 +69,7 @@ func _parse() -> Dictionary:
 	var args: Dictionary = {}
 	for arg: String in OS.get_cmdline_user_args():
 		var key: String = arg.split("=")[0]
-		if not KNOWN.has(key):
+		if not KNOWN.has(key) and not LaunchArgs.is_known(key):  # registry rows pass (09 FP-1)
 			printerr("zone_frame: unknown argument %s" % arg)
 			return {}
 		args[key] = arg.substr(key.length() + 1)
