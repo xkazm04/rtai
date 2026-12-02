@@ -56,6 +56,8 @@ Branch `wk-06-frontend`, last commit `b03363309`, with int-week merged in (`4719
 | UX-10 title page on the shell | BUILT, key off | `39019ad69` | `test_title_page` (Continue text from a canned meta, New game asks with a save and not without, Test mode only in dev builds, the card's `start_button` still starts the game). `ux_title` off: no stills, no deck legibility walk, no idle probe yet |
 | UX-14 HUD follow-ups | DONE | `f1a4a0f61` | Damage numbers' floor 16 px on handheld rows (13 desktop); `subtitle_size=large` x1.25 and still fits the box (test). The n36 hudfx answers (1 hp kill pop, small-hit tone) are not applied: no verdict has reached me |
 | UX-16 test exe | PARTIAL | `b4cc6dbaf` | `windows-test` preset (feature `test` → the test menu); Arena is the 4th entry. The showcase main scene is untouched (the fight gate exports it). Not exported or probed by me (export is the director's); the paused-mode idle probe not run |
+| UX-09 mutation | DONE (bar met counting timeouts) | (on `b4cc6dbaf`) | `hint_rules.gd` 12 killed, 5 survived, 3 timeouts (a mutated rule loops: caught by the timeout) = 15 of 20 caught (bar 15); the survivors are default literals in `.get(..., 0)` reads (equivalent on real snapshots) |
+| Requests from 07 and 03 (int-week merged at `a62f4100a`) | PARTIAL | `bae8751bf` | Done: City drive row (`TestModeLaunch.CITY`, strings, a test over every `MODES` row); `RangeRead.rate` / `k` delegate to `DamageReadout.read`. Not done: car hits in `CombatOverlays` via `ArenaCarCombat.car_damaged` and the "1: drive" / "get out" hints (see Needs). `test_menu_flow` still walks the 3 pause-capable modes (survival, waves, range): Arena and City drive do not attach the test-mode pause |
 | UX-04 mutation | DONE | (on `2f63bbcdc`) | `settings_store.gd` 16 / 20 killed (80 %, bar 16). Survivors: a literal at :29, the v1-migration call in `shared()` (real files, not unit-testable), the bindings `changed` signal and reset's `and` (both now covered by new tests in `f1a4a0f61`) |
 
 ## Notes per item
@@ -150,6 +152,8 @@ Branch `wk-06-frontend`, last commit `b03363309`, with int-week merged in (`4719
 - **02:** `ResultsPage.extra_rows` is the hook for its rows.
 - **03:** sign-off on the `gtai.range-log/1` schema (`project/dev/range/range_log.schema.json`, example log `evidence/week/06-frontend-ux/range-log-robot-counters.json`), and their real range plans.
 - **10:** note the one line added in `features/audio/audio_service.gd` (`SettingsApply.audio(buses)`).
+- **07 (open):** car hits in `CombatOverlays` need a handle from the arena (or stage) to its `ArenaCarCombat` (the overlays only hold the `CombatArena`), and a car's screen anchor (the car's drawn body; DamageNumbers anchors on a fighter's drawn figure). With `stage.car_combat` (or `arena.car_combat`) exposed, 06 adds `DamageNumbers.add_at(car_id, amount, at)`. The "1: drive" / "get out" hints need a snapshot field for "a car within reach" and "in a car" (`HintRules` triggers `car_near`, `in_car`); tell me which state to read and the rows are data only.
+- **03:** `RangeLog` rows carry no `k` field yet (the post holds no squad); add `RangeRead.k(...)` per hit if you want it in the schema.
 - **01:** the prologue now mounts `CombatOverlays` (one line in `boot/prologue/prologue_game.gd`) and gets a pause host (one line in `boot/new_game_path.gd`).
 
 ## For the owner

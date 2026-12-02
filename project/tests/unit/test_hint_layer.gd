@@ -3,7 +3,17 @@ extends GutTest
 ## hints_done brings them back, hints_enabled off shows nothing, and the plate text names the
 ## bound keys.
 
+var _guard: TestStateGuard = null
+
 var _store: SettingsStore = null
+
+
+func before_all() -> void:
+	_guard = TestStateGuard.snapshot()
+
+
+func after_all() -> void:
+	_guard.restore()  # the shipped InputMap these tests install (09 CH-04)
 
 
 func before_each() -> void:

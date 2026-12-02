@@ -3,6 +3,16 @@ extends GutTest
 ## one row on its tab (desktop and handheld rows together), LB / RB step the tabs and wrap, a
 ## handheld row hides the desktop-only keys, Reset puts a tab back, the Controls tab lists actions.
 
+var _guard: TestStateGuard = null
+
+
+func before_all() -> void:
+	_guard = TestStateGuard.snapshot()
+
+
+func after_all() -> void:
+	_guard.restore()  # the shipped InputMap these tests install (09 CH-04)
+
 
 func _page(handheld: bool = false) -> OptionsPage:
 	var stack: MenuStack = MenuStack.new()

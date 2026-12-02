@@ -2,7 +2,17 @@ extends GutTest
 ## ControlsTab (UX-08): a keys and a pad button per rebindable action on the desktop; read-only
 ## labels on handheld rows (C5 a); a capture through feed() rebinds and redraws; a conflict asks.
 
+var _guard: TestStateGuard = null
+
 var _store: SettingsStore = null
+
+
+func before_all() -> void:
+	_guard = TestStateGuard.snapshot()
+
+
+func after_all() -> void:
+	_guard.restore()  # the shipped InputMap these tests install (09 CH-04)
 
 
 func before_each() -> void:

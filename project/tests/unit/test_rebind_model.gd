@@ -4,8 +4,18 @@ extends GutTest
 ## a context is refused or swapped, across contexts it is allowed, reset, and the TickInput bits
 ## never move (tapes replay: bits are per action, a rebound ghost deploy keeps its wire bit).
 
+var _guard: TestStateGuard = null
+
 var _store: SettingsStore = null
 var _model: RebindModel = null
+
+
+func before_all() -> void:
+	_guard = TestStateGuard.snapshot()
+
+
+func after_all() -> void:
+	_guard.restore()  # the shipped InputMap these tests install (09 CH-04)
 
 
 func before_each() -> void:
