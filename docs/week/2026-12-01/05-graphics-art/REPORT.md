@@ -7,6 +7,33 @@ No item is finished end to end:
 - 09's flag registry reached `int-week` only after the session ended.
 - 04's AI-02 strike timing has not landed.
 
+## Session 4 (07 merged; 02's icon list)
+
+Merged `int-week` twice (07's car combat and its REPORT; then 02's merge). Two conflicts resolved at the
+second merge, both by keeping both sides: `bot_profile.gd` (04 AI-11's `style` from the carried 04
+merge, 02 CL-10's `spend_rules`) and `arena_car_seat.gd` (07's `riding` rename and `near_car`/`in_car`,
+my `SEATED` meta and `show_rivet`).
+
+| Item | State | Commits | What landed / measured |
+|---|---|---|---|
+| GA-21 (a) fuse on an intact card | DONE (behind `--car-combat`) | `2f360ec64` | `VehicleFuseLook` draws the fuse from the pitch's fire sheet: smoke and a low lick for the first 35 % of `fuse_s`, a bonnet flame growing 0.5 -> 0.95, a flare in the last 0.5 s pulsing 2 times a second (budget 3). On a combat stage a `VehicleFire` is attached under the stage cards (car combat only); before, a stage drew no fire on a fuse at all. Stills `evidence/week/05-graphics-art/cars/car_fuse_*_off_top_on_bottom.jpg` (p70/p55, 32/64 px/m) |
+| GA-21 (b) wreck ink-out | DONE | `2f360ec64` | Wreck cards take `VehicleWrecks.alpha(id)` on the stage cards and in `VehicleView`. Soot scorch not drawn (it would need a floor layer under the card) |
+| GA-21 (c) debris | PARTIAL | `2f360ec64` | A blown car's glass and parts: 9 flat ink-and-paper chips dealt from the car id, fading with the wreck. Knocked-prop debris waits for 07's VC-16 (not started) |
+| GA-21 (d) Rivet seated | DONE (behind `--car-seat`) | `2f360ec64` | `ArenaCarSeat` marks Rivet `SEATED`; `ArenaRigs._rivet_clips` hides his rig while seated. His held gun (`RivetHeldView`) is a separate node and is not hidden yet. No still (no seat scene in the dev tools) |
+| GA-08 city bases | DONE (behind `--city-bases`) | `282ac3bb8` | `PropBase` moved to `core/render` (draws at any px/m). `CityPropBases` keys off city_textures `prop` + `solid` (the flag `first_solid` reads); drawn into the prop card's own item just before the card. Audit test over the table: all 44 solid props get a base, no passable prop does, the rim stays within 0.25 m. Stills not made: `zone_frame` renders top-down here and the prop cards only stand under a tilt |
+| GA-19 contractor | PARTIAL | `e3b08819f` | Probe: in the tell studio the contractor is pooled about 21 ticks into his strike, so his near card met the clip already in recovery (row 3) and his far card had no strike row; the far card now draws the wind-up from `h.swing_left` (cocking, cocked). The studio still shows row 3 at mid and the shot sheet on the strike tick (it photographs the later shot tell); a fight take where his rig is pooled before the strike is the real check |
+| GA-22 icons | DONE (02's names and sizes) | `4412ae639` | `icon_reroll`, `icon_second_card` 32; `icon_scrap`, `icon_salvage` 24; workshop rows `reroll_token`, `intel_wave`, `loadout_slot`, `hull`, `ghost_start` 32; `boss_war_machine` 48 (the walk card's front cell). Lossless, no mips |
+| GA-05 pronged emitter | NOT DONE | | |
+| GA-15, GA-16 | NOT DONE | | |
+
+**For 07 (hooks in 07's files, one line each):** `vehicle_fire.gd` (the fuse look and debris calls; `_draw_cell` renamed `draw_cell` for `VehicleFuseLook`), `vehicle_stage_cards.gd` (`attach_fire` in `ensure`, the wreck fade in `refresh`), `vehicle_view.gd` (the wreck fade), `chunk_lift.gd` (the `CityPropBases.draw` call before the prop card), `arena_car_seat.gd` (the `SEATED` meta and `show_rivet`). All are no-ops with `--car-combat`, `--car-seat` and `--city-bases` off.
+
+### Session 4 decision lines
+- [2026-12-02] DECISION 05 wk GA-21 car fuse: under `--car-combat` an intact burning car shows its fuse in three stages from the pitch fire sheet (smoke and a lick to 35 % of fuse_s, a bonnet flame growing 0.5 -> 0.95, a flare in the last 0.5 s at 2 pulses a second, inside the 3-a-second budget); a combat stage now draws a `VehicleFire` under its cards (before: no flame on a stage). Wreck cards fade by the wreck ledger; a blown car leaves 9 ink-and-paper chips. Rejected: a Codex fuse sheet (the shipped fire cells already read at 32 px/m once sized by stage).
+- [2026-12-02] DECISION 05 wk GA-21 seat: Rivet's rig hides while `ArenaCarSeat` seats him (`--car-seat`); the car card is his read.
+- [2026-12-02] DECISION 05 wk GA-08 city bases: under `--city-bases` every solid city prop (city_textures prop + solid, the `first_solid` flag) stands on PropBase's footprint base, drawn in the prop card's own item; PropBase moves to core/render. Flag `--city-bases` (experiment, before off, sim false; retire: 7 days after default ON).
+- [2026-12-02] DECISION 05 wk GA-22 icons: 02's names and HUD sizes (32 px pick buttons and workshop rows, 24 px wave clock and results/workshop salvage, a 48 px war machine boss thumbnail from its walk card).
+
 ## Session 3 (after the int-week merge with 08's texture lint)
 
 Merged `int-week` (`59e1fb588`: the director's texture-policy exceptions for the plasma_blade
@@ -183,7 +210,7 @@ Drawn reach in metres by facing. The bar is within ±10 % of hit reach plus 0.45
 ## Needs
 - **09:** the flag registry, now on `int-week`, and the `--art-` prefix rule.
 - **04:** AI-02's `pistol_whip` and `rifle_butt` rows and phases, and confirmation that a strike sets `strike_arm` on cop rigs.
-- **07:** for GA-08, `chunk_view.gd` (VC-16 split) to pass each solid prop's footprint into a `PropCards.base(item, t, rot, at, ext)` call (or into `PropCards.draw`), behind `--city-bases`; the Day 4 takes (GA-21).
+- **07 (done this session, by OK):** the GA-08 hook went into `chunk_lift.gd`; earlier note: for GA-08, `chunk_view.gd` (VC-16 split) to pass each solid prop's footprint into a `PropCards.base(item, t, rot, at, ext)` call (or into `PropCards.draw`), behind `--city-bases`; the Day 4 takes (GA-21).
 - **03:** the plasma sword's cut window opens while the p55 wind-up cell still shows the raised blade; starting the strike cell at the cut would close the last three p55 reach facings.
 - **04:** a 64 px/m rush take on the merged tree with `--foe-close=answer --strike-cards=on` against `=off`, for the cut-parts frame count.
 - **Director:** union `launch_flags.json` rows with `wk-02-core` at merge (the merge-clash hook flagged it).
