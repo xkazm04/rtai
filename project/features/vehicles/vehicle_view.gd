@@ -143,7 +143,8 @@ func _draw_cards() -> void:
 		cards.front.add(me)
 	for b: VehicleBody in service.cars:
 		var wear: int = VehicleCards.wear(b.state, b.id) + VehicleCards.duty(b.art, b.speed())
-		cards.put(b.art, door_view.car_position(b), b.head, Color.WHITE, wear)
+		var ink: Color = VehicleFuseLook.fade(service.wrecks, b)  # wk 05 GA-21: the wreck ink-out
+		cards.put(b.art, door_view.car_position(b), b.head, ink, wear)
 	var book: Dictionary[int, int] = service.traffic.state if service.traffic != null else {}
 	var recs: PackedFloat64Array = service.world.cars_near(me, VehicleCull.reach_m(cards.seen, me))
 	for r: int in range(0, recs.size(), VehicleWorld.CAR_STRIDE):

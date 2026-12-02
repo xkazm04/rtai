@@ -7,6 +7,8 @@ extends RefCounted
 ## Hits on the car reach him from D2 on (seat_share, owner Call 3 b; ArenaCarHits).
 
 const FLAG: String = "--car-seat"
+## wk 05 GA-21 (d): set on Rivet's fighter while he sits in a car; his rig hides then.
+const SEATED: StringName = &"car_seated"
 
 ## Tests and dev benches: &"on" / &"off" overrides the flag; &"" reads it.
 static var mode: StringName = &""
@@ -42,6 +44,7 @@ func player_pos() -> Vector2:
 func set_focus(at: Vector2, in_car: bool, svc: VehicleService) -> void:
 	rivet.pos = at
 	rivet.exposed = not in_car
+	rivet.set_meta(SEATED, in_car)
 	for b: VehicleBody in svc.cars:
 		b.seated = in_car and b == svc.driving
 
@@ -54,3 +57,11 @@ func solid(x: float, y: float) -> bool:
 			if box.has_point(Vector2(x, y)):
 				return true
 	return false
+
+
+## wk 05 GA-21 (d): Rivet's rig (and its held gun) hides while he sits in a car; the car card is
+## his read. Before: his figure stood in the middle of the car's roof.
+static func show_rivet(rigs: CharacterRigs, r: Fighter) -> void:
+	var rig: CutRig = rigs.rig_for(r.id)
+	if rig != null:
+		rig.visible = not r.get_meta(SEATED, false)
