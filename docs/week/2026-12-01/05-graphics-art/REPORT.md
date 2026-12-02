@@ -1,4 +1,4 @@
-# 05 Graphics, art: week report (sessions 1-2)
+# 05 Graphics, art: week report (sessions 1-6)
 
 The builder could not write this file itself, so the director saved it from the builder's final message. Branch `wk-05-graphics`, last commit `cd12ee965`.
 
@@ -6,6 +6,24 @@ No item is finished end to end:
 - The end-of-lane gate and reels were not run. The machine was above 80 % CPU, so the builder ran lint and the unit tests for each changed file instead.
 - 09's flag registry reached `int-week` only after the session ended.
 - 04's AI-02 strike timing has not landed.
+
+## Session 6 (int-week merged twice: city v36, then v39)
+
+| Item | State | Commits | What landed / measured |
+|---|---|---|---|
+| GA-05 pronged emitter | DONE (owner C1 pending) | `6aa7b2f6e`, `54b690937` | A drawn hilt edit on all 18 `plasma_blade` variant files. The sheets are packed into plates (`tools/art/kit_redraw.py`). Codex draws two curved dark-metal prongs clasping the glow (11 plates: strips p70/p55, run8 ×4, walk ×2, kit ×1). Each plate is fitted back by body IoU (min 0.934). Then `tools/melee/art/emitter_paste.py` pastes only the pixels inside a hilt mask: on Rivet, a disk of radius about 1.3 × the blade width at the blade's grip end, the end with more of his dark hand pixels around it; for the item drawings (`--kit`), the 12 % column window holding the most edit. Every pixel outside the mask, alpha included, stays byte-exact, so anchors, soles and reach tables hold (`test_art_variants` 9/9). Same paths as before, so no new texture-policy line was needed; 18 provenance lines. Crops, shipped left and edit right: `evidence/week/05-graphics-art/plasma/emitter/`. Weak spots: on the back-facing walk rows the edit mostly drew plain metal; a few p55 hilts show a white notch where the mask cuts the glow core |
+| Alley ground art (07 VC-13 ask) | DONE behind `--city-openings-art` | `e5392a951`, `03204d355` | `features/city/art/ground/alley_ground.png` (Codex, 768 px, cross-faded to tile east-west, BC7 + mips) is drawn over the baked plain asphalt on every alley tile, turned half a turn on odd columns. View only: `CityOpeningArt`, one hook line in 07's `chunk_view.gd` and one bind line in `city_view.gd`; the bake and its goldens are untouched. Stills (city v39, combo, 32/48 px/m, off left / on right): `evidence/week/05-graphics-art/city_openings/{downtown,dock}_alley_*` |
+| Corner / court parapets (07 VC-13 ask) | NOT DONE (tried, dropped) | `03204d355` | I drew roof_edge_tone's parapet band on each roof tile's bare faces (block corners, court inner faces). The roof plates cover the whole roof ground, in `top` as well as in `combo`, so the band never shows (`city_openings/downtown_court_top_48ppm_parapet_band_hidden.jpg`). I removed the code rather than ship dead code. A parapet has to be drawn in the roof pass (07's `ChunkLift` under a tilt, the roof band flat), at the lifted roof's edge |
+| Turf art for `turf_a` (07 VC-14 ask) | DONE behind `--turf-art` | `03204d355` | `features/city/art/decals/turf_tags.png`: six hand-painted territory marks (crown, struck circle, arrow, tallies, skull with wrench, smear), Codex, keyed and recoloured to a dull oxblood (strict-red share 0.0). `CityTurfArt` puts one mark on 35 % of a turf's street, kerb and plaza tiles. The mark, its spot and its turn come from the tile's own hash, and it stays inside the tile. Any zone with a `faction` gets them, so 01's real faction inherits them. The world grade draws the marks as dark ink paint on both cream pavement and asphalt. Stills: `city_openings/turf_a_{32,48}ppm_off_left_on_right.jpg`. Unit: `test_city_turf_art` (share 0.35 ± 0.1, stable, none off-turf, off draws nothing) |
+| Seated Rivet still | WAITS | | for 01's `seat_cars` (see Needs) |
+| GA-15, GA-16 | NOT DONE | | out of time |
+
+Also: `city_frame.gd` lost its registry-row fallback in 07's `--places` merge; restored, so `--city-bases`, `--city-openings-art` and `--turf-art` pass again. Each int-week merge was followed by a re-bake per BULLETIN (v36, then v39).
+
+### Session 6 decision lines
+- [2026-12-02] DECISION 05 wk GA-05 emitter: a drawn hilt edit (Codex plate edit pasted through a hilt mask, `tools/melee/art/emitter_paste.py`), not procedural prongs; body pixels byte-exact; the 18 files stay at their paths inside `plasma_blade`.
+- [2026-12-02] DECISION 05 wk city openings art: the alley ground is drawn by the view over the baked asphalt behind `--city-openings-art` (default off), not baked, so 07's goldens do not move; the parapet half is dropped because a ground band hides under the roof plates.
+- [2026-12-02] DECISION 05 wk turf art: territory marks drawn by the view on any zone with a `faction`, behind `--turf-art` (default off); oxblood paint outside the strict signal red; the faction-specific mark waits for 01's call 9 b.
 
 ## Session 5
 
@@ -226,6 +244,8 @@ Drawn reach in metres by facing. The bar is within ±10 % of hit reach plus 0.45
 - [2026-12-02] DECISION 05 wk GA-19 strike sheets: `cop_patrol_strike.png` and `swat_strike.png` at p70 and p55 ship behind `--strike-cards` (default off): Codex 5 x 4 designs ("hammer-fist pound", "shove with the blunt rear end": the plain wording was refused) fitted by `cast_attack_fit.py` with one scale per design row (the walk's body height, sole to crown without a raised arm or tool). The recovery row is the walk cell. With 04's AI-02 (wind-up 18, ArenaSquadLooks packs 4 active and 12 recovery), the rows read 0-8 cocking, 9-17 cocked, 18-21 blow, 22-33 recovery. The flag stays off until the tell ruler, the cut-parts count and the read test pass.
 
 ## Needs
+- **01:** the `seat_cars` row (or a scene that seats Rivet), for the GA-21 (d) seated still; the faction for `turf_a` (call 9 b), so its marks can become that faction's.
+- **07:** for corner and court parapets, a hook in the roof pass (`ChunkLift` under a tilt and the flat roof band) where 05 can draw a parapet edge on a roof's bare faces. A ground band hides under the roof plates. Also: turn `--city-openings-art` / `--turf-art` on in your stills when you judge the alleys and the turf.
 - **09:** the flag registry, now on `int-week`, and the `--art-` prefix rule.
 - **04:** AI-02's `pistol_whip` and `rifle_butt` rows and phases, and confirmation that a strike sets `strike_arm` on cop rigs.
 - **07 (done this session, by OK):** the GA-08 hook went into `chunk_lift.gd`; earlier note: for GA-08, `chunk_view.gd` (VC-16 split) to pass each solid prop's footprint into a `PropCards.base(item, t, rot, at, ext)` call (or into `PropCards.draw`), behind `--city-bases`; the Day 4 takes (GA-21).
