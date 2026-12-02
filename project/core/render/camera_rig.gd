@@ -29,10 +29,12 @@ var _tick: int = 0
 var _look_m: Vector2 = Vector2.ZERO
 var _shake_id: StringName = &""
 var _shake_tick: int = -100000
-var _clock: SimClock = null
+var _events: CameraRigEvents = null
 var _focus_m: Vector2 = Vector2.ZERO
 var _focus_tick: int = -1
 var _stop_tick: int = -100000
+## w07 VC-09: the speed camera under `--car-cam=speed` (null = the fixed car zoom, the before).
+var _car_cam: CarCamera = CarCamera.new() if CarCamera.speed_on() else null
 
 
 func _init() -> void:
@@ -64,29 +66,14 @@ func set_mode(id: StringName, tick: int) -> void:
 	mode = id
 	_from_ppm = _ppm
 	_ease_start = tick
+	if _car_cam != null:
+		_car_cam.zoom_ppm = -1.0
 
 
-## Follows the F-04 events on `bus` (the Events autoload) at the tick `clock` reads when one fires:
-## entering a vehicle eases to `car`, leaving it to `on_foot`; a boss engaging eases to `arena`
-## (64 px/m, where the `auto` look reaches D5) and the contract completing back to `on_foot`.
+## Follows the F-04 events on `bus` at the tick `clock` reads (CameraRigEvents).
 func listen(bus: EventBus, clock: SimClock) -> void:
-	_clock = clock
-	@warning_ignore("return_value_discarded")
-	bus.vehicle_entered.connect(_on_vehicle.bind(&"car"))
-	@warning_ignore("return_value_discarded")
-	bus.vehicle_exited.connect(_on_vehicle.bind(&"on_foot"))
-	@warning_ignore("return_value_discarded")
-	bus.boss_engaged.connect(_on_named.bind(&"arena"))
-	@warning_ignore("return_value_discarded")
-	bus.contract_completed.connect(_on_named.bind(&"on_foot"))
-
-
-func _on_vehicle(_vehicle_id: int, id: StringName) -> void:
-	set_mode(id, _clock.tick() if _clock != null else 0)
-
-
-func _on_named(_what: StringName, id: StringName) -> void:
-	set_mode(id, _clock.tick() if _clock != null else 0)
+	_events = CameraRigEvents.new(self, clock)
+	_events.connect_to(bus)
 
 
 ## Jumps to mode `id` with no ease (boot, a cut).
@@ -133,6 +120,10 @@ func step(tick: int, vel_mps: Vector2) -> void:
 	var m: Dictionary = modes[mode]
 	var per: float = m["look_ahead_m_per_mps"]
 	var cap: float = m["look_ahead_max_m"]
+	if _car_cam != null and m.has(_car_cam.block_name) and t >= 1.0:
+		var block: Dictionary = m[_car_cam.block_name]
+		_ppm = _car_cam.follow(block, vel_mps.length(), steps, _ppm / zoom_k) * zoom_k
+		cap = block.get("look_ahead_max_m", cap)
 	cap *= _scale("look_ahead_scale")
 	var lead: float = ViewMode.shared().lead_k  # a view row's lead at speed (1: camera.json)
 	var want: Vector2 = (vel_mps * per * lead).limit_length(cap * lead)
@@ -172,7 +163,11 @@ func offset_px(px_per_m: float) -> Vector2:
 
 
 func _target_ppm() -> float:
-	var p: float = modes.get(mode, {"ppm": 32.0})["ppm"]
+	var row: Dictionary = modes.get(mode, {"ppm": 32.0})
+	var p: float = row["ppm"]
+	if _car_cam != null and row.has(_car_cam.block_name):
+		var block: Dictionary = row[_car_cam.block_name]
+		p = block.get("ppm_rest", p)
 	return p * zoom_k
 
 

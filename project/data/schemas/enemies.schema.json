@@ -70,6 +70,27 @@
               "robot"
             ]
           },
+          "boss_floor": {
+            "additionalProperties": false,
+            "description": "wk03 CB-03: the boss floor (docs/bosses/king.md) that --war-stomp=floor applies to this foe's weapon and alt_weapon (WarStompFloor): no hit (damage, splash_damage) over max_hit_hp, no tell (telegraph_s, alt_telegraph_s) under min_tell_s. Absent or the flag off = the row as written.",
+            "properties": {
+              "max_hit_hp": {
+                "maximum": 100,
+                "minimum": 1,
+                "type": "number"
+              },
+              "min_tell_s": {
+                "maximum": 5,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "max_hit_hp",
+              "min_tell_s"
+            ],
+            "type": "object"
+          },
           "cover_bias": {
             "description": "Fraction of deterministic planning slots spent seeking cover while waiting for a production attack token.",
             "maximum": 1,
@@ -641,6 +662,21 @@
     "doc": {
       "minLength": 1,
       "type": "string"
+    },
+    "foe_dodge_fit": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "hit_half_width_m": {
+            "maximum": 2,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "description": "wk03 CB-14: weapon id -> fields that --foe-dodge=fit applies at roster load (FoeDodgeFit).",
+      "type": "object"
     },
     "schema": {
       "const": "gtai.enemies/1"

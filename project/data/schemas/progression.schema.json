@@ -1,0 +1,82 @@
+{
+  "$id": "gtai.progression/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "type": "string"
+    },
+    "rows": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "cost": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "reroll_token",
+              "intel_wave",
+              "loadout_slot",
+              "hull",
+              "ghost_start"
+            ],
+            "type": "string"
+          },
+          "rank": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "ref": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requires": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cost",
+          "id",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "salvage": {
+      "additionalProperties": false,
+      "properties": {
+        "per_boss": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "per_wave_cleared": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "per_boss",
+        "per_wave_cleared"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.progression/1",
+      "type": "string"
+    }
+  },
+  "required": [
+    "rows",
+    "salvage",
+    "schema"
+  ],
+  "type": "object"
+}

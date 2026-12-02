@@ -42,6 +42,15 @@ func add(victim: Fighter, amount: float, k: float, kill: bool) -> void:
 	n.anchor = figures.world_xf().affine_inverse() * chest
 
 
+## A hit on a thing that is not a fighter (07's cars): `key` merges its hits, `world_px` is where
+## the number starts (in the world canvas, as `figures.world_xf()` maps it).
+func add_at(key: int, amount: float, world_px: Vector2) -> void:
+	var now: int = tick_of.call()
+	var n: DamageNumberFeed.Number = feed.add(key, amount, 1.0, false, now)
+	if n.hits == 1:
+		n.anchor = world_px
+
+
 func _process(_delta: float) -> void:
 	var now: int = tick_of.call()
 	feed.step(now)

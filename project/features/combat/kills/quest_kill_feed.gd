@@ -86,7 +86,7 @@ func attach_view(game: Node, cc: CollectCallView) -> void:
 	view = KillView.new()
 	view.z_index = RenderLayers.z(&"actors") - 1
 	view.ppm = SimConst.PX_PER_M
-	view.reduced_motion = LaunchArgs.has("--reduced-motion")
+	view.reduced_motion = MotionPolicy.reduced()
 	view.rig_lookup = _rig_of
 	view.bind(kills)
 	layer.add_child(view)

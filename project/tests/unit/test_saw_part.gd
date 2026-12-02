@@ -1,7 +1,6 @@
 extends GutTest
 ## n7-melee: the chainsaw's halves leave forward along the saw's push as well as off each side of
-## the cut (signature_kills.json chainsaw split_follow), so neither half falls back under Rivet;
-## `--saw-part=off` (BrutalityHook.saw_part_off) restores the brutality night's sideways part.
+## the cut (signature_kills.json chainsaw split_follow), so neither half falls back under Rivet.
 
 const PUSH: Vector2 = Vector2(-1.0, 0.0)
 ## Widest angle (degrees) between a half's flight and the push that still lands it clear of Rivet.
@@ -37,10 +36,3 @@ func test_both_halves_leave_forward_along_the_push() -> void:
 	assert_eq(angles.size(), 2)
 	for a: float in angles:
 		assert_lt(a, MAX_OFF_PUSH_DEG, "half %.0f deg off the push" % a)
-
-
-func test_saw_part_off_is_the_sideways_before() -> void:
-	var table: SignatureKillTable = SignatureKillTable.load_table()
-	BrutalityHook.saw_part_off(table)
-	for a: float in _half_angles(table):
-		assert_gt(a, MAX_OFF_PUSH_DEG, "the before parts the halves sideways")

@@ -22,6 +22,13 @@ export function parseLeaks(log) {
   return out;
 }
 
+export const ALLOW = join(ROOT, 'tools', 'tests', 'leak_allow.json');
+
+/** The leaking scripts not in the allowlist (phase 2 fails the run on them), sorted. */
+export function newLeakers(leaks, allow = JSON.parse(readFileSync(ALLOW, 'utf8'))) {
+  return [...new Set(leaks.map((l) => l.script))].filter((s) => !(s in (allow.scripts ?? {}))).sort();
+}
+
 /** {script: [what]} */
 export const byScript = (leaks) => leaks.reduce((acc, l) => ({ ...acc, [l.script]: [...(acc[l.script] ?? []), l.what] }), {});
 

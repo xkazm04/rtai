@@ -58,7 +58,8 @@ func _register_features(with_views: bool) -> void:
 	var vworld: CityVehicleWorld = CityVehicleWorld.new(city)
 	vworld.yield_to_rivet = LaunchArgs.has("--traffic-yields")  # d9 seams: Call 4 (dev, filming)
 	vehicles.world = vworld
-	add_system(CityHeat.new(city))  # n18 police: heat in the city, after city and vehicles
+	add_system(HeatZoneCue.track(CityHeat.new(city)))  # n18 police: heat, after city + vehicles
+	DriveStart.apply(city, vehicles)  # w07 VC-18: --drive-start
 	if with_views and DisplayServer.get_name() != "headless":
 		var view: CityView = CityView.new()
 		if LaunchArgs.has("--look"):
@@ -66,7 +67,7 @@ func _register_features(with_views: bool) -> void:
 		view.rig = CameraRig.new()
 		view.rig.zoom_k = DeviceProfile.zoom()
 		view.rig.snap(&"car")
-		view.rig.reduced_motion = LaunchArgs.has("--reduced-motion")
+		view.rig.reduced_motion = MotionPolicy.reduced()
 		view.markers.reduced_motion = view.rig.reduced_motion
 		view.rig.listen(Events, _ctx.clock)
 		add_child(view)
@@ -79,6 +80,7 @@ func _register_features(with_views: bool) -> void:
 		var characters: CityCharacters = CityCharacters.new(city, view, _ctx)
 		vworld.characters = characters
 		view.actor_layer().add_child(CityVehicleWorld.make_view(vehicles, view))
+		HeatZoneCue.mount_city(view.actor_layer())  # 06: 02's search zone (--heat-zone=on)
 		add_frame_probe(func() -> float: return view.chunks.frame_us / 1000.0)
 		add_frame_probe(func() -> float: return characters.rigs.last_us / 1000.0)
 		_prewarm(view, characters)
@@ -99,7 +101,7 @@ func _exit_tree() -> void:
 ## TEL-03: the hitch recorder runs whenever a World is in the tree (every build).
 func _enter_tree() -> void:
 	_hitches = HitchRecorder.new()
-	_hitches.start(get_viewport().get_viewport_rid(), _current_tick)
+	_hitches.start(get_viewport().get_viewport_rid(), _current_tick, self)
 
 
 ## The single raw-delta choke point (SIM-01): consumers read ctx.clock, never `delta`.

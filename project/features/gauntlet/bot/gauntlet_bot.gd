@@ -79,4 +79,32 @@ func _attack_or_travel(pilot: StagePilot) -> StringName:
 
 
 func pick(offered: Array[StringName]) -> int:
-	return offered.find(_picker.pick(offered, _run.wave, _carry_pick.desired(_stage, _run.wave)))
+	var carry: StringName = _carry_pick.desired(_stage, _run.wave)
+	var intel: Dictionary = _intel() if _pick_policy == &"scout" else {}
+	return offered.find(_picker.pick(offered, _run.wave, carry, intel))
+
+
+## wk 02 CL-10: spend scrap at the rest (BotSpend over test_player.json `spend`).
+func spend(waves: GauntletWaves) -> StringName:
+	var intel: Dictionary = _intel() if _pick_policy == &"scout" else {}
+	var held: Array[StringName] = []
+	if _stage.pilot.carry != null:
+		held.append_array(_stage.pilot.carry.slots)
+	return BotSpend.choose(_picker, _skill.spend_rules, waves, _run.purse, intel, held)
+
+
+## wk 02 CL-04: the next wave's boss (within scout.lookahead) and main robot, previewed from the
+## session's own composer (never a composer built from this bot's private streams).
+func _intel() -> Dictionary:
+	var composer: GauntletComposer = null
+	for hook: ArenaHook in _stage.hooks:
+		if hook is GauntletWaves:
+			composer = (hook as GauntletWaves).composer()
+	if composer == null:
+		return {}
+	var lookahead: int = _skill.scout().get("lookahead", 1)
+	var next: int = _run.wave + 1
+	return {
+		"boss": BossIntel.next_boss(composer, next, lookahead),
+		"robot": BossIntel.main_robot(composer.compose(next)),
+	}

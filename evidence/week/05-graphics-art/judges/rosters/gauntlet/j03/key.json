@@ -1,0 +1,42 @@
+[
+ {
+  "img": "s01",
+  "kind": "patrol_cop"
+ },
+ {
+  "img": "s02",
+  "kind": "rocket_trooper"
+ },
+ {
+  "img": "s03",
+  "kind": "sentry_turret"
+ },
+ {
+  "img": "s04",
+  "kind": "war_machine"
+ },
+ {
+  "img": "s05",
+  "kind": "swat"
+ },
+ {
+  "img": "s06",
+  "kind": "riot_cop"
+ },
+ {
+  "img": "s07",
+  "kind": "robot_gunner"
+ },
+ {
+  "img": "s08",
+  "kind": "contractor"
+ },
+ {
+  "img": "s09",
+  "kind": "shield_robot"
+ },
+ {
+  "img": "s10",
+  "kind": "robot_thug"
+ }
+]

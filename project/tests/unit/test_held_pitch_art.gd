@@ -112,7 +112,7 @@ func test_a_row_with_small_art_draws_it_below_the_lod_zoom_on_the_same_canvas() 
 	assert_true(s is HeldLod, "a pitch row with `small` is a HeldLod")
 	var lod: HeldLod = s as HeldLod
 	assert_eq(lod.small.get_size(), lod.full.get_size(), "same canvas: grip and muzzle stay valid")
-	assert_true(s.get_node_or_null(^"Rim0") != null or not WeaponArt.rim, "the rim swaps with it")
+	assert_true(s.get_node_or_null(^"Rim0") != null, "the rim swaps with it")
 	s.free()
 	art.held_small_below_ppm = 0.0
 	var plain: Sprite2D = _shipped().make(&"plasma_rifle", 55.0, art)

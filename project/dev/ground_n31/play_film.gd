@@ -6,7 +6,7 @@ extends Node
 ## --clip=<ppm>:<from>:<limit> (default 32:1140:2700) sets the view scale, the first and the last
 ## drawn tick; --result=<abs dir> gets ticks.jsonl (tick, Rivet metres, world_px, stretch).
 
-const KNOWN_FLAGS: PackedStringArray = ["--bot", "--clip", "--result", "--seed"]
+const KNOWN_FLAGS: PackedStringArray = ["--bot", "--result", "--seed"]
 const NEEDS_WINDOW: bool = true
 const ENTRY: PackedScene = preload("res://boot/prologue/prologue.tscn")
 const DEFAULT_CLIP: String = "32:1140:2700"

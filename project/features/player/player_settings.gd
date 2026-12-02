@@ -1,6 +1,7 @@
 class_name PlayerSettings
 extends RefCounted
-## The player's settings as versioned JSON (`gtai.player-settings/1`, SAV-10 device side):
+## The player's settings (UX-04: shared() is a facade over SettingsStore; load_or_default and
+## save(path) keep the v1 file format `gtai.player-settings/1` for tests and the migration):
 ## master volume (0..1), the reduced-motion flag, key rebinds (action id -> physical key
 ## name), a frame cap (0 = the device row's own; the handheld pause card offers 30/40/60), a
 ## rumble level (1 / 0.5 / 0 on the device row's gain) and the frame pacing (n9 Call P-3:
@@ -41,10 +42,57 @@ var damage_numbers: bool = true
 
 ## The one settings object every mode reads (quest 1, gauntlet, survival, range),
 ## loaded once from PATH.
+## UX-04: a facade over SettingsStore.shared() (SAV-10); save() writes the store, not PATH.
 static func shared() -> PlayerSettings:
 	if _shared == null:
-		_shared = load_or_default(PATH)
+		var store: SettingsStore = SettingsStore.shared()
+		_shared = PlayerSettings.new()
+		_shared.pull(store)
+		@warning_ignore("return_value_discarded")
+		store.changed.connect(_shared._on_store_changed.bind(store))
 	return _shared
+
+
+func _on_store_changed(id: StringName, store: SettingsStore) -> void:
+	pull(store)
+	apply_live(id)
+
+
+## UX-06: an options-page change acts at once (the rest applies when a mode opens).
+func apply_live(id: StringName) -> void:
+	match id:
+		&"audio_master":
+			AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, 0.0001)))
+		&"frame_cap", &"frame_pacing":
+			apply_frame_cap()
+		&"rumble":
+			HandheldRumble.player_gain = rumble
+		&"display_window":
+			SettingsApply.display()
+
+
+## This object's fields from `store` (the options page or a migration changed it).
+func pull(store: SettingsStore) -> void:
+	for field: String in SettingsMigrate.RENAMES:
+		set(field, store.value(SettingsMigrate.RENAMES[field]))
+	frame_cap = store.i(&"frame_cap")
+	keys.clear()
+	for row: Dictionary in store.bindings():
+		var code: float = row.get("physical_keycode", 0.0)
+		if row.get("kind") == "key" and REBINDABLE.has(StringName(str(row["action"]))):
+			keys[str(row["action"])] = OS.get_keycode_string(int(code) as Key)
+
+
+## This object's fields into `store`; a non-key binding row stays as it was.
+func push(store: SettingsStore) -> void:
+	for field: String in SettingsMigrate.RENAMES:
+		store.set_value(SettingsMigrate.RENAMES[field], get(field))
+	var rows: Array[Dictionary] = SettingsMigrate.key_rows(keys)
+	for row: Dictionary in store.bindings():
+		if row.get("kind") != "key" or not keys.has(str(row["action"])):
+			rows.append(row)
+	if rows != store.bindings():
+		store.set_bindings(rows)
 
 
 static func load_or_default(path: String = PATH) -> PlayerSettings:
@@ -90,6 +138,9 @@ static func _read_hud(d: Dictionary, s: PlayerSettings) -> void:
 
 
 func save(path: String = PATH) -> Error:
+	if path == PATH and self == _shared:
+		push(SettingsStore.shared())
+		return SettingsStore.shared().flush()
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()

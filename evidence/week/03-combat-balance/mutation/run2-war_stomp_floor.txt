@@ -1,0 +1,12 @@
+mutate features/combat/squad/war_stomp_floor.gd: 10 mutant(s) (sampled from 13), tests: test_foe_shooters_flag, test_war_stomp_floor
+  features/combat/squad/war_stomp_floor.gd:20 literal  0 -> 1  survived
+  features/combat/squad/war_stomp_floor.gd:26 return  StringName(_flag()) == FLOOR -> not (StringName(_flag()) == FLOOR)  survived
+  features/combat/squad/war_stomp_floor.gd:26 cmp_flip  == -> !=  survived
+  features/combat/squad/war_stomp_floor.gd:64 delete  c.set(key, w.get(key)) -> pass  invalid
+  features/combat/squad/war_stomp_floor.gd:25 return  mode == FLOOR -> not (mode == FLOOR)  killed
+  features/combat/squad/war_stomp_floor.gd:25 cmp_flip  == -> !=  killed
+  features/combat/squad/war_stomp_floor.gd:31 boolean  not -> (removed)  killed
+  features/combat/squad/war_stomp_floor.gd:38 cmp_flip  != -> ==  killed
+  features/combat/squad/war_stomp_floor.gd:39 delete  floor_archetype(a, read(t, t.object(row, "boss_floor"))) -> pass  killed
+  features/combat/squad/war_stomp_floor.gd:52 cmp_flip  != -> ==  killed
+score 66.7% = killed 6 / (killed 6 + survived 3); timeout 0, invalid 1; 285 s

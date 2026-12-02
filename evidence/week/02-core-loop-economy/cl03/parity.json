@@ -1,0 +1,99 @@
+{
+  "schema": "gtai.take-parity/1",
+  "command": "gauntlet --bot=average --pick=greedy --controls=wheel --waves=6 [--pick-view [--pick-hold=0]], windowed at --position 0,1440 1920x1080 --fixed-fps 60",
+  "rows": [
+    {
+      "seed": 1,
+      "arm": "headless",
+      "sha256": "27719d0f13abc2ade0ef5713a9215c3e13843e7575eece896d5b2153e1931801",
+      "wave_reached": 5,
+      "death": {
+        "by": "stomp",
+        "wave": 5
+      },
+      "picks": 5
+    },
+    {
+      "seed": 1,
+      "arm": "view-default",
+      "sha256": "fa7e975c4b267fe9baec5786ce94ba1d02a4b1e76a6c8e46d62a266f20df50e8",
+      "wave_reached": 5,
+      "death": {
+        "by": "stomp",
+        "wave": 5
+      },
+      "picks": 5
+    },
+    {
+      "seed": 1,
+      "arm": "view-hold0",
+      "sha256": "27719d0f13abc2ade0ef5713a9215c3e13843e7575eece896d5b2153e1931801",
+      "wave_reached": 5,
+      "death": {
+        "by": "stomp",
+        "wave": 5
+      },
+      "picks": 5
+    },
+    {
+      "seed": 2,
+      "arm": "headless",
+      "sha256": "2f12b08f0794cbbdffb5e80ef7bc7ea33cd27d50b79f7241738cf9523b9ad71b",
+      "wave_reached": 6,
+      "death": null,
+      "picks": 7
+    },
+    {
+      "seed": 2,
+      "arm": "view-default",
+      "sha256": "6eafabd777a2b1f1a3a9c9f091738c39a0e97aed6bae9e778924f5b5b4d8b47c",
+      "wave_reached": 5,
+      "death": {
+        "by": "stomp",
+        "wave": 5
+      },
+      "picks": 4
+    },
+    {
+      "seed": 2,
+      "arm": "view-hold0",
+      "sha256": "2f12b08f0794cbbdffb5e80ef7bc7ea33cd27d50b79f7241738cf9523b9ad71b",
+      "wave_reached": 6,
+      "death": null,
+      "picks": 7
+    },
+    {
+      "seed": 3,
+      "arm": "headless",
+      "sha256": "4dffddd39e64443c83951e0570c45477fafa254d96acd5501d4b99b6a1c0f115",
+      "wave_reached": 5,
+      "death": {
+        "by": "stomp",
+        "wave": 5
+      },
+      "picks": 4
+    },
+    {
+      "seed": 3,
+      "arm": "view-default",
+      "sha256": "ab1cb5e582f7b749052fa73e3dcb957780693e0a0a514cc4686b07235773339b",
+      "wave_reached": 5,
+      "death": {
+        "by": "rocket",
+        "wave": 5
+      },
+      "picks": 4
+    },
+    {
+      "seed": 3,
+      "arm": "view-hold0",
+      "sha256": "4dffddd39e64443c83951e0570c45477fafa254d96acd5501d4b99b6a1c0f115",
+      "wave_reached": 5,
+      "death": {
+        "by": "stomp",
+        "wave": 5
+      },
+      "picks": 4
+    }
+  ]
+}

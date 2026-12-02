@@ -38,12 +38,14 @@ var _last_us: int = 0
 var _first: FirstMark = FirstMark.new()
 var _last_pipes: int = 0
 var _written: bool = false
+var _counts: FightFrameCounts = FightFrameCounts.new()  # PF-03/PF-05: texture MB, nodes, uploads
 
 
 ## The dev arena's hook: with --frames=<json> (and --frames-ticks=<n>) a probe joins `parent`.
 static func attach(parent: Node, args: ArenaArgs, on: World) -> void:
 	NodeSpans.attach(parent, args)  # --spans=<json>: per-node _process cost
 	PerfHud.attach(parent)  # d9-perf: --perf-hud, the live frame-budget overlay
+	FightWarm.attach(parent)  # PF-06b: --warm-kills=on, strips decoded before a kill
 	if not args.has("--frames"):
 		return
 	var probe: FightFrames = FightFrames.new()
@@ -54,6 +56,9 @@ static func attach(parent: Node, args: ArenaArgs, on: World) -> void:
 
 
 func _ready() -> void:
+	var w: World = world  # PF-06a: a strip miss carries its tick; -1 once this run's World is gone
+	StreetStrips.tick_source = func() -> int:
+		return w.context().clock.tick() if is_instance_valid(w) else -1
 	process_priority = 4096  # after every other node: the frame's work is in
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	_first.process_priority = -4096  # before every other node: the frame's script work starts
@@ -109,6 +114,7 @@ func _sample(wall_ms: float) -> void:
 	_ticks.append(world.context().clock.tick() if world != null else -1)
 	@warning_ignore_restore("return_value_discarded")
 	_last_pipes = pipes
+	_counts.sample(_ticks[-1])
 
 
 ## Engine time (ms since start, so about the window's age) of the first logged frame: tells a
@@ -126,6 +132,7 @@ func _notification(what: int) -> void:
 
 
 func write() -> void:
+	StreetStrips.tick_source = Callable()  # a static lambda must not outlive this probe (exit crash)
 	if _written or out_path == "" or _wall.is_empty():
 		return
 	_written = true
@@ -134,6 +141,7 @@ func write() -> void:
 		"summary": summary(),
 		"hitches": _hitches(),
 		"engine_ms_at_first": _engine_ms_at_first(),
+		"strips": StreetStrips.stats(),  # PF-06a: cold and late strip decodes
 		"tex_mb_end": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
 		"video_mb_end": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 		"wall_ms": Array(_wall),
@@ -149,6 +157,7 @@ func write() -> void:
 		"pipelines": Array(_pipes),
 		"tick": Array(_ticks),
 	}
+	doc.merge(_counts.doc())
 	@warning_ignore("return_value_discarded")
 	DirAccess.make_dir_recursive_absolute(out_path.get_base_dir())
 	var f: FileAccess = FileAccess.open(out_path, FileAccess.WRITE)

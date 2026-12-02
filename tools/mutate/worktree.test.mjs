@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, unlinkSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { SNAPSHOT_SKIP } from '../lib/checkout.mjs';
 import { LOCK, MARKER, SIDECAR, UnsafePath, assertSafe, defaultWorktreePath, ensureWorktree, removeWorktree, repairSidecars, restoreFile,
   writeSidecar } from './worktree.mjs';
 
@@ -94,7 +95,7 @@ test('sidecar crash repair restores the original bytes and removes the sidecar',
   }
 });
 
-test('a live lock protects the running fault and its sidecar from startup repair', () => {
+test('a live lock protects the running fault and its sidecar from startup repair', { skip: SNAPSHOT_SKIP }, () => {
   const wt = mkdtempSync(join(TMP, 'gtai-mutate-test-'));
   const dir = join(wt, 'project');
   const file = join(dir, 'target.gd');

@@ -24,6 +24,16 @@
             "minimum": -1,
             "type": "integer"
           },
+          "group": {
+            "enum": [
+              "move",
+              "combat",
+              "ghost",
+              "vehicle",
+              "system",
+              "menu"
+            ]
+          },
           "id": {
             "pattern": "^[a-z][a-z0-9_]*$",
             "type": "string"
@@ -43,11 +53,23 @@
             },
             "type": "array"
           },
+          "label": {
+            "pattern": "^ACTION__[A-Z0-9_]+$",
+            "type": "string"
+          },
           "mouse": {
             "items": {
               "type": "integer"
             },
             "type": "array"
+          },
+          "rebind": {
+            "enum": [
+              "keys",
+              "pad",
+              "both",
+              "none"
+            ]
           },
           "wire_bit": {
             "maximum": 36,

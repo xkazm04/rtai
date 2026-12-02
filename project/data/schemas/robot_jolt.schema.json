@@ -1,0 +1,126 @@
+{
+  "$id": "gtai.robot-jolt/1",
+  "additionalProperties": false,
+  "description": "wk03 CB-04 (05's GA-03 design): the robot hit answer under --robot-jolt=on (RobotHitJolt). A surviving hit kicks the plate (shader units) by extent x class_weight[weapon class] x the factor multiplier / mass[kind], at most cap_extent; hits inside cap_window_ticks of the last blow add into it without restarting the kick.",
+  "properties": {
+    "cap_extent": {
+      "maximum": 10,
+      "minimum": 0,
+      "type": "number"
+    },
+    "cap_window_ticks": {
+      "maximum": 60,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "class_weight": {
+      "additionalProperties": {
+        "maximum": 10,
+        "minimum": 0,
+        "type": "number"
+      },
+      "type": "object"
+    },
+    "doc": {
+      "type": "string"
+    },
+    "extent": {
+      "maximum": 10,
+      "minimum": 0,
+      "type": "number"
+    },
+    "factor": {
+      "additionalProperties": false,
+      "properties": {
+        "effective_min": {
+          "maximum": 10,
+          "minimum": 0,
+          "type": "number"
+        },
+        "effective_mult": {
+          "maximum": 10,
+          "minimum": 0,
+          "type": "number"
+        },
+        "plain_mult": {
+          "maximum": 10,
+          "minimum": 0,
+          "type": "number"
+        },
+        "resisted_max": {
+          "maximum": 10,
+          "minimum": 0,
+          "type": "number"
+        },
+        "resisted_mult": {
+          "maximum": 10,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "resisted_max",
+        "resisted_mult",
+        "plain_mult",
+        "effective_min",
+        "effective_mult"
+      ],
+      "type": "object"
+    },
+    "machine_push_m": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "machine_tilt_deg": {
+      "maximum": 45,
+      "minimum": 0,
+      "type": "number"
+    },
+    "mass": {
+      "additionalProperties": {
+        "maximum": 10,
+        "minimum": 0,
+        "type": "number"
+      },
+      "type": "object"
+    },
+    "melee_class": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "mount": {
+      "additionalProperties": {
+        "maximum": 10,
+        "minimum": 0,
+        "type": "number"
+      },
+      "type": "object"
+    },
+    "release_ticks": {
+      "maximum": 60,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "schema": {
+      "const": "gtai.robot-jolt/1"
+    }
+  },
+  "required": [
+    "cap_extent",
+    "cap_window_ticks",
+    "class_weight",
+    "extent",
+    "factor",
+    "machine_push_m",
+    "machine_tilt_deg",
+    "mass",
+    "melee_class",
+    "mount",
+    "release_ticks",
+    "schema"
+  ],
+  "type": "object"
+}

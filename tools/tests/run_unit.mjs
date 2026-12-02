@@ -24,6 +24,9 @@ import { pathToFileURL } from 'node:url';
 import { PROJECT, ROOT, readJson } from '../lib/repo.mjs';
 import { SCRIPT_ERROR, describe, removeStale, runGodot } from '../lib/godot.mjs';
 import { digestLines, parseJunit, slowest } from './junit.mjs';
+import { newLeakers, parseLeaks } from './leaks.mjs';
+import * as importStamp from './import_stamp.mjs';
+import { devSources, guardList } from './compile_guard.mjs';
 import { classifyRerun, flakeEntry, recordFlake } from './flakes.mjs';
 import { changedFiles, mapChanges, realIndex } from './test_map.mjs';
 import { TRIAGE_NAME, blockLines, triage, writeTriage } from './triage.mjs';
@@ -41,7 +44,7 @@ const godot = (name, args, opts = {}) => runGodot(args, { name, ...opts });
 
 /** argv -> {select, test, changed (false | true | ref), all, fast, rerun, failed}; unknown args throw UsageError. */
 export function parseArgs(argv) {
-  const o = { select: [], test: null, changed: false, all: false, fast: false, rerun: true, failed: false };
+  const o = { select: [], test: null, changed: false, all: false, fast: false, rerun: true, failed: false, import: false };
   const unknown = [];
   for (const a of argv) {
     const k = a.split('=')[0];
@@ -52,6 +55,7 @@ export function parseArgs(argv) {
     else if (k === '--changed') o.changed = v || true;
     else if (a === '--no-rerun') o.rerun = false;
     else if (a === '--failed') o.failed = true;
+    else if (a === '--import') o.import = true;
     else if (FLAGS.includes(a)) o[a.slice(2)] = true;
     else unknown.push(a);
   }
@@ -186,8 +190,26 @@ export async function runUnit(outDir, opts = {}) {
     const summary = `unit-tests: ${probe.out.split('\n')[0]}; 0 passed, 0 failed, 0 skipped`;
     return { ok: false, counts: { ...NONE }, summary, artifacts: [], notes: plan.notes, digest: [], slowest: [] };
   }
-  const steps = [['import', await godot('import', ['--import'])]];
+  // 09 CH-08: the explicit --import is skipped when the tree is as the last successful import left it
+  const stamp = importStamp.decide(outDir, { force: o.import });
+  const steps = [];
+  if (stamp.skip) plan.notes.push(stamp.reason);
+  else {
+    const imp = await godot('import', ['--import']);
+    steps.push(['import', imp]);
+    if (imp.status === 0 && !imp.timedOut) importStamp.save(outDir);
+  }
   if (!plan.targeted) steps.push(['load_all', await godot('load_all', ['-s', 'res://tests/load_all.gd'])]);
+  else if (o.changed) {
+    // 09 CH-08 compile guard: the dev/ scripts naming a changed class or res:// path must still compile
+    const list = guardList(changedFiles(o.changed === true ? null : o.changed), devSources(), index.classNames);
+    if (list.length) {
+      const file = join(outDir, 'compile-guard.txt');
+      writeFileSync(file, `${list.join('\n')}\n`, 'utf8');
+      plan.notes.push(`compile guard: ${list.length} dev/ script(s) name a changed class or path`);
+      steps.push(['compile guard', await godot('load_all', ['-s', 'res://tests/load_all.gd', '--', `--only=${file}`])]);
+    }
+  }
   const gut = await gutPass(outDir, plan.files, plan.testName, JUNIT_NAME, o.controls);
   steps.push(['gut', gut.r]);
   const failed = gut.cases.filter((c) => c.status === 'fail');
@@ -208,12 +230,18 @@ export async function runUnit(outDir, opts = {}) {
   if (counts.passed + counts.failed === 0) problems.push('zero tests ran');
   if (counts.failed > 0) problems.push(`${counts.failed} failing`);
   if (n) problems.push(`FLAKY ${n}`);
+  // 09 CH-04 phase 2: a script that leaves shared state behind fails unless tools/tests/leak_allow.json lists it
+  const leaks = parseLeaks(gut.r.out);
+  const leakers = newLeakers(leaks);
+  if (leakers.length) problems.push(`LEAK ${leakers.length} script(s) not in tools/tests/leak_allow.json: ${leakers.join(', ')}`);
   const green = problems.every((p) => p.startsWith('FLAKY'));
   // a named test file that does not exist never ran: green elsewhere is not a pass (hero n11 REQUEST)
   const unverifiable = green && plan.unmatched?.length > 0;
   const ok = green && !unverifiable;
   const tally = `${counts.passed} passed, ${counts.failed} failed, ${counts.skipped} skipped`;
-  const scope = (plan.skipped ? `, slow tier skipped (${plan.skipped} file)` : '') + (n ? `, FLAKY ${n}` : '');
+  const leakScripts = new Set(leaks.map((l) => l.script)).size;
+  const scope = (plan.skipped ? `, slow tier skipped (${plan.skipped} file)` : '') + (n ? `, FLAKY ${n}` : '')
+    + (leakScripts ? `, LEAK ${leakScripts} allowlisted script(s)` : '');
   const summary = ok ? `unit-tests: ${tally} (GUT, headless${scope})` : unverifiable
     ? `unit-tests: UNVERIFIABLE: --select=${plan.unmatched.join(',')} matched no test file and never ran (${tally} in the rest)`
     : `unit-tests: ${problems.join('; ')} (${tally})`;

@@ -5,6 +5,7 @@ var _device: StringName
 
 
 func before_each() -> void:
+	SettingsStore.shared().override(&"ux_pause_menu", false)  # the card's own pause (the before)
 	_device = DeviceProfile.shared().id
 	_args = LaunchArgs.unknown()
 	for flag: String in LaunchArgs.known():
@@ -14,6 +15,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	SettingsStore.shared().override(&"ux_pause_menu", true)
 	LaunchArgs.parse(_args)
 	@warning_ignore("return_value_discarded")
 	DeviceProfile.select(String(_device))
@@ -86,13 +88,17 @@ func test_keyboard_glyph_profile_shows_keyboard_bindings_for_wheel() -> void:
 
 
 func test_wheel_and_legacy_use_separate_translation_keys() -> void:
+	# its own locale: en.po (Loc.boot) carries both keys in English, and the active locale wins
+	var was: String = TranslationServer.get_locale()
 	var translation: Translation = Translation.new()
-	translation.locale = TranslationServer.get_locale()
+	translation.locale = "zz"
 	translation.add_message(&"SLICE__CONTROLS_WHEEL", &"wheel translation")
 	translation.add_message(&"SLICE__CONTROLS", &"legacy translation")
 	TranslationServer.add_translation(translation)
+	TranslationServer.set_locale("zz")
 	var card: Quest1Card = _card(["--controls=wheel"], "desktop")
 	assert_eq(card.controls_text(), "wheel translation")
 	LaunchArgs.parse(["--controls=legacy"])
 	assert_eq(card.controls_text(), "legacy translation")
+	TranslationServer.set_locale(was)
 	TranslationServer.remove_translation(translation)

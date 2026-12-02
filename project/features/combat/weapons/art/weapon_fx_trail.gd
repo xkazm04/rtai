@@ -33,7 +33,6 @@ class Trail:
 	var life: int
 
 
-static var enabled: bool = not OS.get_cmdline_user_args().has("--shot-trail=off")
 static var _feel: HitFeel = null
 
 
@@ -57,10 +56,8 @@ static func add(
 	trails.append(t)
 
 
-## The trail life of `weapon` in ticks (0 = none, and 0 under --shot-trail=off or --feel=off).
+## The trail life of `weapon` in ticks (0 = none, and 0 under --feel=off).
 static func ticks_of(weapon: StringName) -> int:
-	if not enabled:
-		return 0
 	if _feel == null:
 		_feel = HitFeel.shipped()
 	if not _feel.enabled:

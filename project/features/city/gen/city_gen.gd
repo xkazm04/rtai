@@ -7,7 +7,7 @@ extends RefCounted
 ## plazas by seed.
 
 ## Bump when the output of any generator code changes (it is stamped into every chunk header).
-const GENERATOR_VERSION: int = 35
+const GENERATOR_VERSION: int = 39
 const PERIOD: int = 8
 ## Street cross-section (owner call C1, T1 shows about 10 m; built at 12 m): the 8 m lane tile plus
 ## two 8 m kerb tiles, each WALK_M of sidewalk (art/ground/curb12_*) and 8 - WALK_M of kerb-side
@@ -24,6 +24,8 @@ var solid: Array[bool] = []
 ## Whether a texture casts the offset shadow copy (city_textures `shadow`, default true); false for
 ## see-through art (a net, a pot's mesh), where the dark copy showed through the card.
 var shadowed: Array[bool] = []
+## w07 VC-16: what a car or a blast knocks flat under --props-break (city_textures `breakable`).
+var breakable: Array[bool] = []
 ## Which zone row paints each chunk (city_district.json zones + zone_map); one `mixed` by default.
 var zones: CityZones = CityZones.new()
 var _tiles: TilePainter = null
@@ -41,6 +43,8 @@ func _init(p_seed: int, texture_table: Dictionary) -> void:
 		solid.append(is_solid)
 		var casts: bool = row.get("shadow", true)
 		shadowed.append(casts)
+		var knocks: bool = row.get("breakable", false)
+		breakable.append(knocks)
 	_tiles = TilePainter.new()
 
 
@@ -55,6 +59,11 @@ static func from_tables(district_path: String, textures_path: String) -> CityGen
 	gen.district_id = str(district.get("id", ""))
 	gen.zones = CityZones.from_district(district)
 	return gen
+
+
+## w07 VC-13: the opening (CityOpenings NONE / ALLEY / COURT) tile t belongs to (the arena audit).
+func space_of_tile(t: Vector2i) -> int:
+	return CityOpenings.of_tile(self, t)
 
 
 static func h32(value: int) -> int:

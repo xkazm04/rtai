@@ -2,7 +2,7 @@ extends Node
 ## n31 melee 01b C: the before play take (gauntlet, wheel, average bot, ONE melee weapon, tilt 70)
 ## for tools/melee/play_take.mjs. --weapon --seed --ppm; 03p3: --frames=<json> [--frames-ticks=N].
 
-const KNOWN_FLAGS: PackedStringArray = ["--weapon", "--seed", "--ppm", "--frames", "--frames-ticks"]
+const KNOWN_FLAGS: PackedStringArray = ["--seed", "--ppm"]
 
 var session: GauntletSession
 var waves: GauntletWaves

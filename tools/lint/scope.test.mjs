@@ -74,13 +74,17 @@ test('provenance, tools/art python and the KILLS/DEFECTS notes ride along with a
   }
 });
 
+/** Tool code that names a neutral path only to RUN an art script as a filming step: no lint check or tool
+ *  test reads it, so a commit staging only that .py has nothing to re-check (09, 2026-12-02). */
+const RUNS_ART_SCRIPTS = ['tools/film/cast_door_films.mjs', 'tools/film/cast_war_films.mjs'];
+
 test('guard: no tool code reads a lint-neutral path (else it must leave the neutral list)', () => {
   const hits = [];
   const walkMjs = (dir) => {
     for (const e of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
       const rel = `${dir}/${e.name}`;
       if (e.isDirectory()) { if (!['node_modules', 'fixtures'].includes(e.name)) walkMjs(rel); continue; }
-      if (!e.name.endsWith('.mjs') || rel.startsWith('tools/art/') || rel.startsWith('tools/lint/scope')) continue;
+      if (!e.name.endsWith('.mjs') || rel.startsWith('tools/art/') || rel.startsWith('tools/lint/scope') || RUNS_ART_SCRIPTS.includes(rel)) continue;
       const src = readFileSync(join(ROOT, rel), 'utf8');
       for (const needle of ['ai-provenance', 'KILLS.md', 'DEFECTS.md', 'tools/art', "'art'"]) if (src.includes(needle)) hits.push(`${rel}: ${needle}`);
     }

@@ -142,6 +142,22 @@
       "wired": true
     },
     {
+      "doc": "A car in a fight was wrecked by weapons or a car blast and blew (w07 VC-04, --car-combat): heat (02/04) and quest objectives (01) may listen. cause: blast.",
+      "emitter": "features/arena",
+      "name": "vehicle_wrecked",
+      "params": [
+        {
+          "name": "vehicle_id",
+          "type": "int"
+        },
+        {
+          "name": "cause",
+          "type": "StringName"
+        }
+      ],
+      "wired": true
+    },
+    {
       "doc": "A car Rivet drives hit a person (victim_id = the bubble sim slot): killed above the vehicle_handling kill_at speed, else knocked down. Combat's chokepoint turns a kill into actor_killed (kind run_over); the heat ladder may raise heat on it.",
       "emitter": "features/vehicles",
       "name": "pedestrian_struck",
@@ -256,6 +272,26 @@
         {
           "name": "damage",
           "type": "float"
+        }
+      ],
+      "wired": true
+    },
+    {
+      "doc": "wk 02 CL-14: a waves run (gauntlet street or survival yard) ended. mode is the waves' encounter, wave the wave reached (the death wave on a death), cause death, limit (alive at the --waves limit) or quit (the entry closed mid-run). Low frequency (ARC-06): achievements, stingers and the progress ledger read it.",
+      "emitter": "features/gauntlet",
+      "name": "run_ended",
+      "params": [
+        {
+          "name": "mode",
+          "type": "StringName"
+        },
+        {
+          "name": "wave",
+          "type": "int"
+        },
+        {
+          "name": "cause",
+          "type": "StringName"
         }
       ],
       "wired": true

@@ -57,6 +57,7 @@ func _ready() -> void:
 	if session == null:
 		get_tree().quit(1)
 		return
+	RivetKeepAlive.attach(session.stage.arena.rivet)  # wk03 CB-09: --rivet-floor
 	PlayerSettings.shared().apply()  # n36: keep rebinds saved in the test menu
 	var picker: GauntletPilot = bot if bot != null else GauntletPilot.new()
 	picker.configure(run.profile, StringName(args.text("--pick", "random")), run.seed)
@@ -68,6 +69,7 @@ func _ready() -> void:
 		args.text("--waves", "0").to_int(),
 		SurvivalWaves.new(session, args.text("--breather", "on") == "on")
 	)
+	RunMeta.open_run(session, run, waves, args.text("--start-loadout"))  # wk 02
 	@warning_ignore("return_value_discarded")
 	session.stage.arena.struck.connect(_impact)
 	if DisplayServer.get_name() == "headless":
@@ -98,6 +100,7 @@ func _open_view(args: ArenaArgs) -> void:
 		ViewMode.select("tilt70")
 		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	add_child(session.world)
+	FightFrames.attach(self, args, session.world)  # PF-03: --frames, --spans, --perf-hud
 	session.world.set_process(false)
 	view = CollectCallView.new()
 	view.stage_view.free()
@@ -182,12 +185,13 @@ func _exit_tree() -> void:
 	if not _path.is_empty() and not _write_result():
 		Log.error("survival", "cannot write result to %s" % _path)
 		get_tree().quit(1)
+	RunMeta.close(run, &"survival", waves != null and waves.done)  # wk 02 CL-11/CL-14
 	session.close()
 
 
 func _write_result() -> bool:
 	run.capped = not waves.done and maxi(session.tick(), Engine.get_process_frames()) >= RUN_TICKS
-	var result: Dictionary = run.to_result()
+	var result: Dictionary = RivetKeepAlive.mark(run.to_result(), session.stage.arena.rivet)
 	result.merge(
 		{
 			"mode": "survival",

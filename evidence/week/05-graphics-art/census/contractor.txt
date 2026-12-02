@@ -1,0 +1,32 @@
+p55  features/characters/art/view/p55/contractor_armed_walk.png  exact cast_cards:archetypes.contractor.armed_walk (data/tables/cast_cards.json:archetypes.contractor.p55.armed_walk) +2
+p55  features/characters/art/view/p55/contractor_attack.png  exact cast_cards:archetypes.contractor.attack (data/tables/cast_cards.json:archetypes.contractor.p55.attack) +2
+p55  features/characters/art/view/p55/contractor_cannon_blowback.png  exact signature_kills:kills.hand_cannon_blowback.variants.contractor (data/tables/signature_kills.json:kills.hand_cannon_blowback.variants.contractor.cells.grids.p55.*)
+p55  features/characters/art/view/p55/contractor_card.png  exact street_quest_cards (features/characters/street_quest_cards.gd:9) +1
+p55  features/characters/art/view/p55/contractor_cast_fall.png  exact cast_cards:archetypes.contractor.fall (data/tables/cast_cards.json:archetypes.contractor.p55.fall) +7
+p55  features/characters/art/view/p55/contractor_cast_hit.png  exact cast_cards:archetypes.contractor.hit (data/tables/cast_cards.json:archetypes.contractor.p55.hit) +2
+p55  features/characters/art/view/p55/contractor_fall.png  exact signature_kills:kills.claw_rake_kill.variants.contractor (data/tables/signature_kills.json:kills.claw_rake_kill.variants.contractor.cells.grids.p55.*) +8
+p55  features/characters/art/view/p55/contractor_flinch_hit.png  exact human_card_flinch (features/combat/react/human_card_flinch.gd:12) +2
+p55  features/characters/art/view/p55/contractor_gatling_shred.png  exact signature_kills:kills.gatling_shred.variants.contractor (data/tables/signature_kills.json:kills.gatling_shred.variants.contractor.cells.grids.p55.*)
+p55  features/characters/art/view/p55/contractor_pistol_snap.png  exact signature_kills:kills.pistol_snap.variants.contractor (data/tables/signature_kills.json:kills.pistol_snap.variants.contractor.cells.grids.p55.*)
+p55  features/characters/art/view/p55/contractor_planted8_armed_walk.png  exact cast_contractor_anchors (features/characters/cast_contractor_anchors.gd:4) +1
+p55  features/characters/art/view/p55/contractor_planted8_run.png  exact cast_contractor_anchors (features/characters/cast_contractor_anchors.gd:8) +1
+p55  features/characters/art/view/p55/contractor_rifle_burst.png  exact signature_kills:kills.rifle_burst.variants.contractor (data/tables/signature_kills.json:kills.rifle_burst.variants.contractor.cells.grids.p55.*)
+p55  features/characters/art/view/p55/contractor_smg_stitch.png  exact signature_kills:kills.smg_stitch.variants.contractor (data/tables/signature_kills.json:kills.smg_stitch.variants.contractor.cells.grids.p55.*)
+p70  features/characters/art/view/p70/contractor_armed_walk.png  exact cast_cards:archetypes.contractor.armed_walk (data/tables/cast_cards.json:archetypes.contractor.p70.armed_walk) +2
+p70  features/characters/art/view/p70/contractor_attack.png  exact cast_cards:archetypes.contractor.attack (data/tables/cast_cards.json:archetypes.contractor.p70.attack) +2
+p70  features/characters/art/view/p70/contractor_cannon_blowback.png  exact signature_kills:kills.hand_cannon_blowback.variants.contractor (data/tables/signature_kills.json:kills.hand_cannon_blowback.variants.contractor.cells.grids.p70.*)
+p70  features/characters/art/view/p70/contractor_card.png  exact street_quest_cards (features/characters/street_quest_cards.gd:10) +1
+p70  features/characters/art/view/p70/contractor_cast_fall.png  exact cast_cards:archetypes.contractor.fall (data/tables/cast_cards.json:archetypes.contractor.p70.fall) +7
+p70  features/characters/art/view/p70/contractor_cast_hit.png  exact cast_cards:archetypes.contractor.hit (data/tables/cast_cards.json:archetypes.contractor.p70.hit) +2
+p70  features/characters/art/view/p70/contractor_fall.png  exact signature_kills:kills.claw_rake_kill.variants.contractor (data/tables/signature_kills.json:kills.claw_rake_kill.variants.contractor.cells.grids.p70.*) +8
+p70  features/characters/art/view/p70/contractor_flinch_hit.png  exact human_card_flinch (features/combat/react/human_card_flinch.gd:12) +2
+p70  features/characters/art/view/p70/contractor_gatling_shred.png  exact signature_kills:kills.gatling_shred.variants.contractor (data/tables/signature_kills.json:kills.gatling_shred.variants.contractor.cells.grids.p70.*)
+p70  features/characters/art/view/p70/contractor_gib.png  exact gib_card_pieces (features/combat/kills/gib_card_pieces.gd:12)
+p70  features/characters/art/view/p70/contractor_hit.png  exact street_quest_hit (features/characters/street_quest_hit.gd:16) +1
+p70  features/characters/art/view/p70/contractor_pistol_snap.png  exact signature_kills:kills.pistol_snap.variants.contractor (data/tables/signature_kills.json:kills.pistol_snap.variants.contractor.cells.grids.p70.*)
+p70  features/characters/art/view/p70/contractor_planted8_armed_walk.png  exact cast_contractor_anchors (features/characters/cast_contractor_anchors.gd:4) +1
+p70  features/characters/art/view/p70/contractor_planted8_run.png  exact cast_contractor_anchors (features/characters/cast_contractor_anchors.gd:8) +1
+p70  features/characters/art/view/p70/contractor_rifle_burst.png  exact signature_kills:kills.rifle_burst.variants.contractor (data/tables/signature_kills.json:kills.rifle_burst.variants.contractor.cells.grids.p70.*)
+p70  features/characters/art/view/p70/contractor_smg_stitch.png  exact signature_kills:kills.smg_stitch.variants.contractor (data/tables/signature_kills.json:kills.smg_stitch.variants.contractor.cells.grids.p70.*)
+plan features/characters/art/view/plan/dead_contractor.png  exact street_quest_dead_plan (features/characters/street_quest_dead_plan.gd:26) +1
+contractor: 31 sheets, 31 reached, 0 unreached

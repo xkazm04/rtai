@@ -158,8 +158,6 @@ const FILL: Dictionary[String, float] = {
 	"ped_elder_shock_hit.png": 1.06,
 	"ped_shopper_shock_hit.png": 1.13,  # her raised bag and arcs stand 5 % over at 1.16
 }
-## --hit-class=off read once: -1 unread, 1 off.
-static var _off: int = -1
 
 
 ## The drawn class of a wounding blow (&"" = none): by Rivet's melee weapon, else by the hit class;
@@ -184,8 +182,6 @@ static func grid(r: HumanReact, row: String) -> String:
 	return str(g[r.blow])
 
 
-## ON, unless the run was launched with --hit-class=off (read once).
+## ON (its before, --hit-class=off, retired 2026-12-02).
 static func on() -> bool:
-	if _off < 0:
-		_off = 1 if LaunchArgs.value("--hit-class") == "off" else 0
-	return ON and _off == 0
+	return ON

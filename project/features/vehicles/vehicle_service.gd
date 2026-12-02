@@ -22,6 +22,9 @@ var driving: VehicleBody = null
 var traffic: VehicleTraffic = null
 ## Render cues (crash, wreck, screech, horn) read off the cars after each step.
 var cues: VehicleCues = VehicleCues.new()
+## The tick input decoded per car, and wreck aging (w07 VC-01 seams).
+var controls: VehicleControls = VehicleControls.new()
+var wrecks: VehicleWrecks = VehicleWrecks.new()
 var last_us: int = 0  ## the last step() in us, and max_us the worst (bench only, not sim state)
 var max_us: int = 0
 var _contacts: VehicleContacts = null
@@ -134,14 +137,13 @@ func _step(input: TickInput) -> void:
 			@warning_ignore("return_value_discarded")
 			exit()
 	_use_was = use
-	var axis: Vector2 = Vector2(input.move_x, input.move_y) / TickInput.AXIS_MAX
 	_contacts.begin()
 	for b: VehicleBody in cars:
-		var mine: bool = b == driving and b != doors.car
-		var hb: bool = input.is_pressed(BIT_HANDBRAKE) if mine else true
-		b.step(SimClock.TICK_DT, -axis.y if mine else 0.0, axis.x if mine else 0.0, hb)
+		controls.read(input, b, world, b == driving and b != doors.car)
+		b.step(SimClock.TICK_DT, controls.throttle, controls.steer, controls.handbrake)
 		_collide(b)
-	_age_wrecks()
+		controls.after_step(b, world)
+	wrecks.age(cars, driving, rules.wreck_s)
 	world.set_obstacles(VehicleContacts.hull_points(cars))
 	for slot: int in traffic.settle(_contacts.traffic_hits, _contacts.traffic_art, world):
 		traffic.take(slot, world, self)
@@ -166,6 +168,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 			out.put_double(f)
 		out.put_32(b.state)
 	doors.write_state(out)
+	wrecks.write_state(out)
 
 
 ## A standing car (parked, a wreck) still meets traffic: it is shoved and both cars take damage.
@@ -174,17 +177,9 @@ func _collide(b: VehicleBody) -> void:
 	_contacts.burn(b, world)
 	if b.speed() < 0.05 and b != driving:
 		return
+	_contacts.props(b, world)  # w07 VC-16: before hull, so a knocked prop's cells are open
 	_contacts.hull(b, world)
 	_contacts.people(b, world)
 	for o: VehicleBody in cars:
 		if o != b:
 			_contacts.pair(b, o)
-
-
-func _age_wrecks() -> void:
-	for k: int in range(cars.size() - 1, -1, -1):
-		var b: VehicleBody = cars[k]
-		if b.state == VehicleBody.State.WRECK and b != driving:
-			b.wreck_t += SimClock.TICK_DT
-			if b.wreck_t > rules.wreck_s:
-				cars.remove_at(k)

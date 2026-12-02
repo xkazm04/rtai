@@ -28,6 +28,11 @@ func pick(offered: Array[StringName]) -> int:
 	return _pick_rng.randi_range(0, offered.size() - 1) if _pick_policy == &"random" else 0
 
 
+## wk 02 CL-10: what to buy at this offer: &"reroll", &"extra" or &"" (none, the default).
+func spend(_waves: GauntletWaves) -> StringName:
+	return &""
+
+
 func profile() -> StringName:
 	return _profile
 

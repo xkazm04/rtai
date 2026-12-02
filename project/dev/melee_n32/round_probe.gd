@@ -8,7 +8,12 @@ extends ArenaGame
 ## tools/melee/round_clips.mjs films it (Movie Maker, 64 and 32 px/m).
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--shooter", "--ppm", "--cam-lock", "--clean", "--enemy-brain", "--seed", "--stills"
+	"--shooter",
+	"--ppm",
+	"--cam-lock",
+	"--clean",
+	"--seed",
+	"--stills",
 ]
 const RUN_TICKS: int = 840
 const SHOOTERS: Dictionary[String, StringName] = {

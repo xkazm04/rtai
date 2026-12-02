@@ -290,3 +290,688 @@ msgstr "on"
 
 msgid "SETTINGS__OFF"
 msgstr "off"
+
+# ux-range-loc: the quest-1 front end English extracted from the code fallbacks (UX-12)
+
+msgid "HUD__HEAT"
+msgstr "HEAT"
+
+msgid "HUD__JOB_DONE"
+msgstr "Job done"
+
+msgid "HUD__UNARMED"
+msgstr "unarmed"
+
+msgid "PROLOGUE__EXPOSED"
+msgstr "Mulroney is exposed"
+
+msgid "PROLOGUE__PICK_UP"
+msgstr "Pick up the marked pistol"
+
+msgid "PROLOGUE__RADIO_SPEAKER"
+msgstr "%s · Radio"
+
+msgid "PROLOGUE__SHIELDS"
+msgstr "Break the shield line"
+
+msgid "PROLOGUE__SKIP"
+msgstr "Skip line [use]"
+
+msgid "PROLOGUE__SQUAD"
+msgstr "Clear Mulroney's squad"
+
+msgid "SAVE__NOTICE_FELL_BACK"
+msgstr "A save was damaged. Loaded the last good one."
+
+msgid "SAVE__NOTICE_NONE_READABLE"
+msgstr "Your saves could not be read. Starting the quest from the start."
+
+msgid "SLICE__CONTINUE"
+msgstr "Continue"
+
+msgid "SLICE__CONTROLS"
+msgstr ""
+"WASD / arrows move    mouse aims    left click fires\n"
+"[melee] / right click: electroshock    E: use (phones, hiding, allies, torch)\n"
+"[car]: car    Esc: pause    Gamepad: sticks, RT fire, A use, X shock"
+
+msgid "SLICE__CONTROLS_PAD"
+msgstr ""
+"[move] move    [aim] aims    [fire] fires\n"
+"[melee]: electroshock    [use]: use (phones, hiding, allies, torch)    [pause]: pause"
+
+msgid "SLICE__CONTROLS_WHEEL"
+msgstr ""
+"WASD / arrows move    mouse aims    Left mouse: swing or fire    Right mouse: guard\n"
+"Mouse wheel: change weapon    [melee]: quick claw    E: use (phones, hiding, allies, torch)    Esc: pause\n"
+"Gamepad: left stick move, right stick aim, RT swing or fire, LT guard\n"
+"Back change weapon, X quick claw, A use"
+
+msgid "SLICE__CONTROLS_WHEEL_PAD"
+msgstr ""
+"[move] move    [aim] aims    [fire]: swing or fire\n"
+"[guard]: guard    [weapon_next]: change weapon    [melee]: quick claw\n"
+"[use]: use (phones, hiding, allies, torch)    [pause]: pause"
+
+msgid "SLICE__FAILED"
+msgstr "The line went dead."
+
+msgid "SLICE__FRAME_CAP"
+msgstr "Frame cap: %d fps"
+
+msgid "SLICE__FRAME_CAP_DEVICE"
+msgstr "Frame cap: device"
+
+msgid "SLICE__HINT_BOSS"
+msgstr "Mertz: shoot him when he vents. [fire]"
+
+msgid "SLICE__HINT_COOL"
+msgstr "Too hot to call. Hide: [use]"
+
+msgid "SLICE__HINT_FIGHT"
+msgstr "Hold Dock 9: aim [aim], [fire] to shoot, [melee] to shock"
+
+msgid "SLICE__HINT_FIGHT_BLADE"
+msgstr "Hold Dock 9: aim [aim], [fire] to shoot, [melee] to shock, [slot%s] for the blade"
+
+msgid "SLICE__HINT_HIDE"
+msgstr "Walk [move] to the dumpster, hide: [use]"
+
+msgid "SLICE__HINT_LISTEN"
+msgstr "Listen."
+
+msgid "SLICE__HINT_MEET"
+msgstr "Talk to %s: [use]"
+
+msgid "SLICE__HINT_PAID"
+msgstr "Call Patch to get paid: [use]"
+
+msgid "SLICE__HINT_PHONE"
+msgstr "Answer the payphone: [use]"
+
+msgid "SLICE__HINT_RIFLE"
+msgstr "Grab the rifle: [use]"
+
+msgid "SLICE__HINT_STAY"
+msgstr "Stay hidden. Let the sirens pass. [pause] pauses."
+
+msgid "SLICE__HINT_TORCH"
+msgstr "Torch the crates: [use]"
+
+msgid "SLICE__HINT_WATCH"
+msgstr "Watch it burn."
+
+msgid "SLICE__MOTION_OFF"
+msgstr "Reduced motion: off"
+
+msgid "SLICE__MOTION_ON"
+msgstr "Reduced motion: on"
+
+msgid "SLICE__MOUSE_WHEEL"
+msgstr "Mouse wheel"
+
+msgid "SLICE__PACING_EFFICIENT"
+msgstr "Frame pacing: efficient"
+
+msgid "SLICE__PACING_STEADY"
+msgstr "Frame pacing: steady"
+
+msgid "SLICE__PAID"
+msgstr "Paid."
+
+msgid "SLICE__PAUSED"
+msgstr "Paused"
+
+msgid "SLICE__PAYOUT"
+msgstr "+$%d. Patch keeps the line open."
+
+msgid "SLICE__QUEST_1"
+msgstr "Quest 1: Collect Call"
+
+msgid "SLICE__QUIT"
+msgstr "Quit"
+
+msgid "SLICE__REBIND"
+msgstr "Rebind"
+
+msgid "SLICE__RESUME"
+msgstr "Resume"
+
+msgid "SLICE__RETRY"
+msgstr "Retry from the last checkpoint"
+
+msgid "SLICE__RUMBLE_FULL"
+msgstr "Rumble: full"
+
+msgid "SLICE__RUMBLE_HALF"
+msgstr "Rumble: half"
+
+msgid "SLICE__RUMBLE_OFF"
+msgstr "Rumble: off"
+
+msgid "SLICE__START"
+msgstr "Start"
+
+msgid "SLICE__TITLE"
+msgstr "RTAI: Uprising"
+
+msgid "SLICE__TOGGLE"
+msgstr "Toggle"
+
+msgid "SLICE__VOLUME"
+msgstr "Volume %d%%"
+
+# ux-range-loc: weapon names (po-lint `weapon`: one WEAPON__<ID> per weapons.json / melee row)
+
+msgid "WEAPON__CHAINSAW"
+msgstr "Chainsaw"
+
+msgid "WEAPON__ELECTRO_BATON"
+msgstr "Electro Baton"
+
+msgid "WEAPON__ELECTRO_GUN"
+msgstr "Electro Gun"
+
+msgid "WEAPON__FLAMETHROWER"
+msgstr "Flamethrower"
+
+msgid "WEAPON__GATLING"
+msgstr "Gatling"
+
+msgid "WEAPON__GLORIA"
+msgstr "Gloria"
+
+msgid "WEAPON__HAND_CANNON"
+msgstr "Hand Cannon"
+
+msgid "WEAPON__HOMING_SHARD"
+msgstr "Homing Shard"
+
+msgid "WEAPON__KATANA"
+msgstr "Katana"
+
+msgid "WEAPON__MACHINE_PISTOL"
+msgstr "Machine Pistol"
+
+msgid "WEAPON__MINI_NUKE"
+msgstr "Mini Nuke"
+
+msgid "WEAPON__MOLOTOV"
+msgstr "Molotov"
+
+msgid "WEAPON__PISTOL"
+msgstr "Pistol"
+
+msgid "WEAPON__PLASMA_RIFLE"
+msgstr "Plasma Rifle"
+
+msgid "WEAPON__PLASMA_SWORD"
+msgstr "Plasma Sword"
+
+msgid "WEAPON__RAY_GUN"
+msgstr "Ray Gun"
+
+msgid "WEAPON__ROCKET_LAUNCHER"
+msgstr "Rocket Launcher"
+
+msgid "WEAPON__SHOTGUN"
+msgstr "Shotgun"
+
+# ux-settings: the settings store notice and the options rows (UX-04, UX-06)
+
+msgid "SETTINGS__RESET_CORRUPT"
+msgstr "Your settings file was damaged. Settings are back to their defaults."
+
+msgid "SETTINGS__ROW__AUDIO_MASTER"
+msgstr "Master volume"
+
+msgid "SETTINGS__ROW__AUDIO_MUSIC"
+msgstr "Music volume"
+
+msgid "SETTINGS__ROW__AUDIO_SFX"
+msgstr "Effects volume"
+
+msgid "SETTINGS__ROW__AUDIO_UI"
+msgstr "Menu sounds"
+
+msgid "SETTINGS__ROW__AUDIO_VOICE"
+msgstr "Voice volume"
+
+msgid "SETTINGS__ROW__DISPLAY_WINDOW"
+msgstr "Window"
+
+msgid "SETTINGS__ROW__FRAME_CAP"
+msgstr "Frame cap"
+
+msgid "SETTINGS__ROW__FRAME_PACING"
+msgstr "Frame pacing"
+
+msgid "SETTINGS__ROW__HINTS_ENABLED"
+msgstr "Control hints"
+
+msgid "SETTINGS__ROW__HIT_REACTION"
+msgstr "Hit reaction"
+
+msgid "SETTINGS__ROW__HUD_DAMAGE_NUMBERS"
+msgstr "Damage numbers"
+
+msgid "SETTINGS__ROW__HUD_ENEMY_BARS"
+msgstr "Enemy health bars"
+
+msgid "SETTINGS__ROW__HUD_VITALS"
+msgstr "Rivet's health"
+
+msgid "SETTINGS__ROW__INPUT_GLYPHS"
+msgstr "Button prompts"
+
+msgid "SETTINGS__ROW__PAD_AIM_ASSIST"
+msgstr "Pad aim assist"
+
+msgid "SETTINGS__ROW__PAUSE_ON_FOCUS_LOSS"
+msgstr "Pause when the window loses focus"
+
+msgid "SETTINGS__ROW__REDUCED_MOTION"
+msgstr "Reduced motion"
+
+msgid "SETTINGS__ROW__RUMBLE"
+msgstr "Rumble"
+
+msgid "SETTINGS__ROW__SUBTITLE_SIZE"
+msgstr "Subtitle size"
+
+# ux-shell: the menu shell, pause and confirm pages (UX-01, UX-02)
+
+msgid "MENU__YES"
+msgstr "Yes"
+
+msgid "MENU__NO"
+msgstr "No"
+
+msgid "MENU__PAUSED"
+msgstr "Paused"
+
+msgid "MENU__RESUME"
+msgstr "Resume"
+
+msgid "MENU__RESTART"
+msgstr "Restart"
+
+msgid "MENU__OPTIONS"
+msgstr "Options"
+
+msgid "MENU__BACK_TO_TEST_MENU"
+msgstr "Back to the test menu"
+
+msgid "MENU__LEAVE_ASK"
+msgstr "Leave this run?"
+
+msgid "MENU__QUIT_GAME"
+msgstr "Quit game"
+
+msgid "MENU__QUIT_ASK"
+msgstr "Quit the game?"
+
+msgid "MENU__SELECT"
+msgstr "Select"
+
+msgid "SETTINGS__OPT__WINDOWED"
+msgstr "windowed"
+
+msgid "SETTINGS__OPT__BORDERLESS"
+msgstr "borderless"
+
+msgid "SETTINGS__OPT__FULLSCREEN"
+msgstr "fullscreen"
+
+msgid "SETTINGS__OPT__DEVICE"
+msgstr "this device's default"
+
+msgid "SETTINGS__OPT__LEGACY"
+msgstr "handheld only"
+
+msgid "SETTINGS__OPT__AUTO"
+msgstr "the device in hand"
+
+msgid "RESULTS__DIED"
+msgstr "Rivet went down"
+
+msgid "RESULTS__DONE"
+msgstr "Run over"
+
+msgid "RESULTS__SEED"
+msgstr "Seed {seed}"
+
+msgid "RESULTS__WAVE"
+msgstr "Reached wave {wave}"
+
+msgid "RESULTS__DEATH"
+msgstr "Down in wave {wave}, by the {by}"
+
+msgid "RESULTS__CAPPED"
+msgstr "Stopped at the wave cap"
+
+msgid "RESULTS__PICKS"
+msgstr "Picks: {picks}"
+
+msgid "RESULTS__WAVE_TIMES"
+msgstr "Seconds per wave: {times}"
+
+msgid "RESULTS__RETRY"
+msgstr "Retry (same seed)"
+
+msgid "RESULTS__NEXT_SEED"
+msgstr "Next seed"
+
+# ux-input: first-time control hints (UX-09)
+
+msgid "HINT__MOVE_AIM_FIRE"
+msgstr "Move [move], aim [aim], fire [fire]"
+
+msgid "HINT__DASH"
+msgstr "Dash clear: [dash]"
+
+msgid "HINT__GUARD"
+msgstr "Hold [guard] to guard"
+
+msgid "HINT__RELOAD"
+msgstr "Reload: [reload]"
+
+msgid "HINT__WEAPON_SWITCH"
+msgstr "Switch weapons: [weapon_next]"
+
+msgid "HINT__GHOST_DEPLOY"
+msgstr "A ghost is ready: hold [ghost_deploy] and release"
+
+msgid "HINT__GUARD_BROKEN"
+msgstr "Guard broken: back off and roll [roll]"
+
+msgid "HINT__LOW_HEALTH"
+msgstr "Hurt: break line of sight"
+
+msgid "MENU__QUIT_TO_TITLE"
+msgstr "Quit to the title"
+
+msgid "SETTINGS__TAB__GAMEPLAY_HUD"
+msgstr "Gameplay & HUD"
+
+msgid "SETTINGS__TAB__AUDIO"
+msgstr "Audio"
+
+msgid "SETTINGS__TAB__DISPLAY"
+msgstr "Display"
+
+msgid "SETTINGS__TAB__CONTROLS"
+msgstr "Controls"
+
+msgid "SETTINGS__TAB__ACCESSIBILITY"
+msgstr "Accessibility"
+
+msgid "SETTINGS__RESET_TAB"
+msgstr "Reset this tab"
+
+msgid "SETTINGS__RESET_ASK"
+msgstr "Put this tab back to its defaults?"
+
+msgid "SETTINGS__BINDINGS"
+msgstr "Bindings"
+
+msgid "SETTINGS__OPT__ON"
+msgstr "on"
+
+msgid "SETTINGS__OPT__OFF"
+msgstr "off"
+
+msgid "SETTINGS__OPT__EFFICIENT"
+msgstr "efficient"
+
+msgid "SETTINGS__OPT__STEADY"
+msgstr "steady"
+
+msgid "SETTINGS__OPT__NORMAL"
+msgstr "normal"
+
+msgid "SETTINGS__OPT__LARGE"
+msgstr "large"
+
+# ux-input: action names (UX-07/UX-08)
+
+msgid "ACTION__MOVE_UP"
+msgstr "Move Up"
+
+msgid "ACTION__MOVE_DOWN"
+msgstr "Move Down"
+
+msgid "ACTION__MOVE_LEFT"
+msgstr "Move Left"
+
+msgid "ACTION__MOVE_RIGHT"
+msgstr "Move Right"
+
+msgid "ACTION__AIM_UP"
+msgstr "Aim Up"
+
+msgid "ACTION__AIM_DOWN"
+msgstr "Aim Down"
+
+msgid "ACTION__AIM_LEFT"
+msgstr "Aim Left"
+
+msgid "ACTION__AIM_RIGHT"
+msgstr "Aim Right"
+
+msgid "ACTION__FIRE"
+msgstr "Fire"
+
+msgid "ACTION__MELEE"
+msgstr "Quick claw"
+
+msgid "ACTION__INTERACT"
+msgstr "Use"
+
+msgid "ACTION__CAR"
+msgstr "Car (enter / exit)"
+
+msgid "ACTION__HANDBRAKE"
+msgstr "Handbrake"
+
+msgid "ACTION__PAUSE"
+msgstr "Pause"
+
+msgid "ACTION__MENU_TAB_PREV"
+msgstr "Previous tab"
+
+msgid "ACTION__MENU_TAB_NEXT"
+msgstr "Next tab"
+
+msgid "ACTION__RADIO_NEXT"
+msgstr "Next station"
+
+msgid "ACTION__SPRINT"
+msgstr "Sprint"
+
+msgid "ACTION__ROLL"
+msgstr "Roll"
+
+msgid "ACTION__POWER_HAULER"
+msgstr "Hauler power"
+
+msgid "ACTION__POWER_GEARBOX"
+msgstr "Gearbox power"
+
+msgid "ACTION__WEAPON_NEXT"
+msgstr "Next weapon"
+
+msgid "ACTION__WEAPON_PREV"
+msgstr "Previous weapon"
+
+msgid "ACTION__WEAPON_SLOT_1"
+msgstr "Weapon slot 1"
+
+msgid "ACTION__WEAPON_SLOT_2"
+msgstr "Weapon slot 2"
+
+msgid "ACTION__WEAPON_SLOT_3"
+msgstr "Weapon slot 3"
+
+msgid "ACTION__WEAPON_SLOT_4"
+msgstr "Weapon slot 4"
+
+msgid "ACTION__RELOAD"
+msgstr "Reload"
+
+msgid "ACTION__COVER"
+msgstr "Cover"
+
+msgid "ACTION__GUARD"
+msgstr "Guard"
+
+msgid "ACTION__DASH"
+msgstr "Dash"
+
+msgid "ACTION__GHOST_DEPLOY"
+msgstr "Deploy a ghost"
+
+msgid "ACTION__GHOST_DEPLOY_1"
+msgstr "Deploy Dent"
+
+msgid "ACTION__GHOST_DEPLOY_2"
+msgstr "Deploy Kerf"
+
+msgid "ACTION__GHOST_DEPLOY_3"
+msgstr "Deploy Ohm"
+
+msgid "ACTION__GHOST_DEPLOY_4"
+msgstr "Deploy Tonnage"
+
+msgid "SETTINGS__RESET_BINDINGS"
+msgstr "Reset all bindings"
+
+msgid "SETTINGS__RESET_BINDINGS_ASK"
+msgstr "Put every binding back to the default?"
+
+msgid "SETTINGS__PRESS_KEY"
+msgstr "Press a key or mouse button (Esc cancels)"
+
+msgid "SETTINGS__PRESS_PAD"
+msgstr "Press a pad button or trigger (Start cancels)"
+
+msgid "SETTINGS__SWAP_ASK"
+msgstr "That is already {other}. Swap the two?"
+
+# ux-range-loc: the range's pause rows (UX-11)
+
+msgid "RANGE__SAVE_LOG"
+msgstr "Save the range log"
+
+msgid "RANGE__TURN_AIMED"
+msgstr "Turn the aimed dummy"
+
+msgid "RANGE__TURN_ALL"
+msgstr "Turn all dummies"
+
+msgid "MENU__NEW_GAME"
+msgstr "New game"
+
+msgid "MENU__NEW_GAME_ASK"
+msgstr "Start a new game? It replaces the autosaves."
+
+msgid "MENU__CONTINUE_AT"
+msgstr "Continue: {quest}, {beat}, {minutes} min"
+
+msgid "MENU__MODE_ARENA"
+msgstr "Arena"
+
+msgid "MENU__MODE_ARENA_HINT"
+msgstr "The showcase arena and its stations"
+
+msgid "MENU__MODE_CITY"
+msgstr "City drive"
+
+msgid "MENU__MODE_CITY_HINT"
+msgstr "Take a car through the city"
+
+msgid "SETTINGS__FPS"
+msgstr "{n} fps"
+
+msgid "HINT__CAR_ENTER"
+msgstr "Drive: [car]"
+
+msgid "HINT__CAR_EXIT"
+msgstr "It's burning. Get out: [car]"
+
+msgid "HINT__DRIVEBY_REFUSED"
+msgstr "Only one-hand guns fire from a car. Switch: [weapon_next]"
+msgid "GAUNTLET__NEXT_BOSS"
+msgstr "Next: {boss}"
+
+msgid "GAUNTLET__WEAK_TO"
+msgstr "Weak to: {front} in front; {rear} from behind"
+
+msgid "GAUNTLET__SCRAP"
+msgstr "Scrap {scrap}"
+
+msgid "GAUNTLET__REROLL"
+msgstr "Re-roll: {price} scrap"
+
+msgid "GAUNTLET__EXTRA_PICK"
+msgstr "Second card: {price} scrap"
+
+msgid "PROGRESS__SCRAP_LINE"
+msgstr "Scrap: {earned} earned, {spent} spent"
+
+msgid "PROGRESS__SALVAGE_LINE"
+msgstr "Salvage: +{banked} (now {total})"
+
+msgid "PROGRESS__BEST_LINE"
+msgstr "Best: {wave} waves cleared"
+
+msgid "PROGRESS__AFFORDABLE_LINE"
+msgstr "Workshop: {rows} affordable"
+
+msgid "PROGRESS__ROW__REROLL_TOKEN_1"
+msgstr "Re-roll token I"
+
+msgid "PROGRESS__ROW__REROLL_TOKEN_2"
+msgstr "Re-roll token II"
+
+msgid "PROGRESS__ROW__INTEL_WAVE"
+msgstr "Next-wave intel"
+
+msgid "PROGRESS__ROW__LOADOUT_SLOT"
+msgstr "Loadout slot"
+
+msgid "PROGRESS__ROW__HULL_1"
+msgstr "Hull I (+5 %)"
+
+msgid "PROGRESS__ROW__HULL_2"
+msgstr "Hull II (+5 %)"
+
+msgid "PROGRESS__ROW__HULL_3"
+msgstr "Hull III (+5 %)"
+
+msgid "PROGRESS__ROW__GHOST_START"
+msgstr "Starting ghost"
+
+msgid "WORKSHOP__SALVAGE"
+msgstr "Workshop: {salvage} salvage"
+
+msgid "WORKSHOP__BUY"
+msgstr "Buy: {cost}"
+
+msgid "WORKSHOP__OWNED"
+msgstr "Owned"
+
+msgid "WORKSHOP__CHOOSE_LOADOUT"
+msgstr "Start with:"
+
+msgid "WORKSHOP__CHOOSE_GHOST"
+msgstr "Starting ghost:"
+
+msgid "ACTION__CARD_REROLL"
+msgstr "Re-roll the cards"
+
+msgid "ACTION__CARD_EXTRA"
+msgstr "Buy a second card"
+
+msgid "MENU__WORKSHOP"
+msgstr "Workshop"

@@ -58,6 +58,8 @@ export function validateRun(run) {
       || !pick.offered.every(id) || new Set(pick.offered).size !== pick.offered.length)
       return prefix + 'offered: expected one to three distinct ids';
     if (!pick.offered.includes(pick.taken)) return prefix + 'taken: not in offer';
+    if ('rerolls' in pick && !count(pick.rerolls)) return prefix + 'rerolls: expected nonnegative integer';
+    if ('paid' in pick && typeof pick.paid !== 'boolean') return prefix + 'paid: expected boolean';
   }
   return null;
 }

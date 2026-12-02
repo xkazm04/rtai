@@ -8,9 +8,6 @@ extends Sprite2D
 ## A view may set `texture` to any full art in `small_of` (rivet-arsenal's HeldTube puts the empty
 ## tube on, from a priority-10 parent): this runs after it and maps that art to its small cell.
 
-## `--held-small=off` keeps the full art at every zoom (same-tick A/B evidence).
-static var enabled: bool = not OS.get_cmdline_user_args().has("--held-small=off")
-
 var full: Texture2D = null
 var small: Texture2D = null
 var below_view_px: float = 0.0
@@ -29,7 +26,7 @@ func _process(_delta: float) -> void:
 
 
 func is_small() -> bool:
-	return enabled and small != null and PartMaterials.view_px < below_view_px
+	return small != null and PartMaterials.view_px < below_view_px
 
 
 ## The full art a view last asked for (the loaded or the empty tube), whatever is drawn now.

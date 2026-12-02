@@ -15,6 +15,8 @@ const KIND: StringName = &"sedan"
 const ART_IDS: int = 8
 
 var service: VehicleService = null
+## w07 VC-07: Rivet's seat (null = the before: nobody can get in, the floor is open).
+var seat: ArenaCarSeat = null
 
 
 ## A VehicleService over ArenaCars added to `world` after the stage (so a power that drives a car
@@ -26,6 +28,11 @@ static func attach(world: World, stage: ArenaStage) -> ArenaCars:
 	cars.service = svc
 	world.add_system(svc)
 	stage.vehicles = svc
+	cars.seat = ArenaCarSeat.make(stage.arena, stage.cells)
+	@warning_ignore("return_value_discarded")
+	ArenaCarCombat.attach(world, stage.arena, svc)
+	@warning_ignore("return_value_discarded")
+	ArenaCarRams.attach(world, stage.arena, svc)
 	Log.info("arena", "powers pad: %d cars parked" % cars.park(stage.stations, stage.plan.base))
 	return cars
 
@@ -44,6 +51,13 @@ static func attach_at(
 	for i: int in spots.size():
 		@warning_ignore("return_value_discarded")
 		svc.spawn_parked(KIND, spots[i], Vector2.RIGHT, i % ART_IDS)
+	cars.seat = ArenaCarSeat.make(stage.arena, stage.cells)
+	if ArenaCarCombat.on() and stage.arena.walls == null:
+		stage.arena.walls = ArenaWalls.new()  # w07: the ghost cars as cover (no static walls)
+	@warning_ignore("return_value_discarded")
+	ArenaCarCombat.attach(world, stage.arena, svc)
+	@warning_ignore("return_value_discarded")
+	ArenaCarRams.attach(world, stage.arena, svc)
 	return cars
 
 
@@ -67,7 +81,7 @@ static func push_out(cars: Array[VehicleBody], p: Vector2, r: float) -> Vector2:
 	var half: Vector2 = Vector2(VehicleView.CAR_L, VehicleView.CAR_W) * 0.5 / SimConst.PX_PER_M
 	var out: Vector2 = p
 	for b: VehicleBody in cars:
-		if b.soul_hijacked and b.state != VehicleBody.State.WRECK:
+		if b.seated or (b.soul_hijacked and b.state != VehicleBody.State.WRECK):
 			continue
 		var x: Vector2 = b.head.normalized()
 		var d: Vector2 = out - b.pos
@@ -87,7 +101,16 @@ static func push_out(cars: Array[VehicleBody], p: Vector2, r: float) -> Vector2:
 
 
 func player_pos() -> Vector2:
-	return NOWHERE
+	return seat.player_pos() if seat != null else NOWHERE
+
+
+func set_focus(at: Vector2, in_car: bool) -> void:
+	if seat != null:
+		seat.set_focus(at, in_car, service)
+
+
+func solid(x: float, y: float) -> bool:
+	return seat != null and seat.solid(x, y)
 
 
 ## Any station brings cars (the session adds the service only then).

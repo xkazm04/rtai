@@ -12,6 +12,8 @@ var characters: CityCharacters = null
 ## d9 seams (Call 4): true = sim traffic brakes for Rivet on foot as for a car hull and pulls round
 ## him (CitySimCarPass); false = n8: traffic drives through him. Boot: --traffic-yields.
 var yield_to_rivet: bool = false
+## w07 VC-16: true = cars and blasts knock breakable props flat (CityEdits). Boot: --props-break.
+var props_break: bool = false
 var _city: CitySystem
 var _snap: PackedFloat64Array = PackedFloat64Array()
 var _stale: bool = true
@@ -20,6 +22,7 @@ var _recs: Array[int] = []
 
 func _init(city: CitySystem) -> void:
 	_city = city
+	props_break = LaunchArgs.value("--props-break") == "on"
 
 
 ## Marks the cached snapshot stale; the next query takes one (a tick with no query takes none).
@@ -70,6 +73,34 @@ func people_near(at: Vector2, radius: float) -> PackedFloat64Array:
 func solid(x: float, y: float) -> bool:
 	var c: int = _city.sim.cell_at(x, y)
 	return c == SimConst.C_VOID or c >= SimConst.C_BUILD
+
+
+func breakables_near(at: Vector2, radius: float) -> PackedFloat64Array:
+	var out: PackedFloat64Array = PackedFloat64Array()
+	if not props_break or _city == null:
+		return out
+	var edits: CityEdits = _city.enable_edits()
+	var lo: Vector2i = Vector2i(((at - Vector2.ONE * radius) / SimConst.CHUNK_M).floor())
+	var hi: Vector2i = Vector2i(((at + Vector2.ONE * radius) / SimConst.CHUNK_M).floor())
+	for cy: int in range(lo.y, hi.y + 1):
+		for cx: int in range(lo.x, hi.x + 1):
+			out.append_array(edits.near(_city.residency.chunk_at(Vector2i(cx, cy)), at, radius))
+	return out
+
+
+func knock_prop(rec: PackedFloat64Array, o: int) -> bool:
+	if _city == null or _city.edits == null:
+		return false
+	var key: Vector2i = Vector2i(int(rec[o]), int(rec[o + 1]))
+	var chunk: CityChunk = _city.residency.chunk_at(key)
+	if chunk == null or not _city.edits.knock(chunk, int(rec[o + 2])):
+		return false
+	_city.residency.restamp(key)
+	return true
+
+
+func surface(x: float, y: float) -> int:
+	return _city.sim.cell_at(x, y)
 
 
 func take_car(slot: int) -> void:

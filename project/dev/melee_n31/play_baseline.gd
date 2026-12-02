@@ -4,7 +4,11 @@ extends Node
 ## --weapon=claw|chainsaw|electro_baton|katana|plasma_sword --seed=N --waves=N --result=<abs json>
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--weapon", "--seed", "--waves", "--result", "--bot", "--pick", "--melee-sweep", "--plasma-wide"
+	"--seed",
+	"--waves",
+	"--result",
+	"--bot",
+	"--pick",
 ]
 const RUN_TICKS: int = 216000
 const WEAPONS: PackedStringArray = ["claw", "chainsaw", "electro_baton", "katana", "plasma_sword"]
@@ -13,7 +17,7 @@ const WEAPONS: PackedStringArray = ["claw", "chainsaw", "electro_baton", "katana
 func _ready() -> void:
 	var args: ArenaArgs = ArenaArgs.parse()
 	for flag: String in args.values:
-		if not KNOWN_FLAGS.has(flag):
+		if not KNOWN_FLAGS.has(flag) and not LaunchArgs.is_known(flag):
 			Log.error("play_baseline", "unknown flag %s" % flag)
 			get_tree().quit(2)
 			return

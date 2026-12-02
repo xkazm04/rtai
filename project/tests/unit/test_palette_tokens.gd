@@ -70,6 +70,13 @@ func test_the_2026_11_03_doctrine_layers() -> void:
 	assert_true(_pal.accent_uses[&"vermilion"].has("rivet_collar"))
 
 
+func test_the_n36_hud_uses_are_recorded() -> void:
+	assert_true(_pal.allowed(&"blood", &"hud"), "the player's hit tone is the owner's exception")
+	assert_true(_pal.accent_uses[&"blood"].has("player_hit_tone"))
+	assert_true(_pal.accent_uses[&"vermilion"].has("enemy_low_hp"), "an enemy bar under 30 %")
+	assert_false(_pal.allowed(&"blood", &"world_markers"), "blood stays off the markers")
+
+
 func test_count_inks_counts_every_accent() -> void:
 	var img: Image = Image.create_empty(10, 10, false, Image.FORMAT_RGB8)
 	img.fill(_pal.color(&"paper"))

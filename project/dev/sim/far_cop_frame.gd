@@ -1,7 +1,7 @@
 extends Node
 ## Far foot-cop evidence. Read custom.x from the real people MultiMesh after drawing, and match
 ## each transform's origin to the cop in the same tick's sim snapshot. Near rigs have no entry.
-const KNOWN_FLAGS: PackedStringArray = ["--out", "--ppm", "--view", "--reference"]
+const KNOWN_FLAGS: PackedStringArray = ["--out", "--ppm", "--reference"]
 const MASTER_SEED: int = 18
 const TICK: int = 90
 

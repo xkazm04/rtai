@@ -1,7 +1,7 @@
 extends Node
 ## Measure real presentation-loop intervals while the ordinary prologue drives its own clock.
 
-const KNOWN_FLAGS: PackedStringArray = ["--yard-dressing", "--out"]
+const KNOWN_FLAGS: PackedStringArray = ["--out"]
 const NEEDS_WINDOW: bool = true
 const WINDOW_US: int = 60_000_000
 const BUDGET_US: int = 16_700
@@ -21,7 +21,7 @@ func _ready() -> void:
 	set_process(false)
 	var args: ArenaArgs = ArenaArgs.parse()
 	for key: String in args.values:
-		if key not in KNOWN_FLAGS:
+		if key not in KNOWN_FLAGS and not LaunchArgs.is_known(key):
 			_fail("unknown option " + key)
 			return
 	_out = args.text("--out")

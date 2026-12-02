@@ -60,3 +60,163 @@ The director saved this report from the builder's final message, because the har
 - **OC-7 to OC-9:** left to the director.
 - **A failure that predates this lane:** the guard in `tools/lint/scope.test.mjs` fails on int-week too. `tools/film/cast_door_films.mjs` and `tools/film/cast_war_films.mjs` read `tools/art`.
 - **Full lane-end gate:** not run yet.
+
+
+# Session 2 (saved by the director from the builder's final message)
+
+`wk-09-code` last commit `b9c625919`; last code commit `aa5a7486d`.
+
+- **Merged into int-week:** `87829f009`, `61452ea10`, `5bc9f6245`.
+- **Committed, not merged:** CH-09 and CH-10. The int-week worktree was in the middle of the director's area-03 merge.
+- **Gates on these batches:** lint on every commit; the full unit suite four times, with the last two green on the first pass; scenarios 68/68; release compile with 0 failures.
+- **Not run:** the full lane-end gate.
+
+| Item | State | Commits | Bar → measured |
+|---|---|---|---|
+| CH-01b row fields | DONE | `cbd92f34c`, `5c6645656` | See "CH-01b row fields" below. |
+| CH-01b entry lists | PARTIAL | `cbd92f34c` | `react_matrix`, `quest1_clip` and `city_bench` now accept any registry row. Copied flag lists went from 129 to 103 (bar 0). `dev/foes_n3x` is untouched, at area 04's request. |
+| CH-01c | PARTIAL | `ce10b1d0a` | See "CH-01c" below. |
+| CH-02 retire tool | DONE | `469111a0d` | `tools/flags/retire.mjs` prints a per-flag dossier; `--apply` marks the row retired. |
+| CH-02 wave 1 | DONE, 7 of 21 | `05767806e` `4b263402e` `8b43244ed` `ba6016695` `3b0b6dca7` `09ea41e5c` `c460fbc33` | See "Wave 1 retirements" below. |
+| CH-03 sim tapes | PARTIAL | `5c6645656` | See "CH-03 sim tapes" below. |
+| CH-04 phase 2 | DONE | `eb2a9c92a` | See "CH-04 phase 2" below. |
+| CH-05b tool-test tiers | DONE | `1a66b07b5` | `run_tools.mjs` gates all 174 tool test files: 159 fast, 13 slow, 3 quarantined (bar ≤ 5). |
+| CH-08 | PARTIAL | `9f96efdd3`, `92c95638e` | See "CH-08" below. |
+| CH-09 boot boundary | DONE, not merged | `661ec69fc` | Layers rule 5: a features file may not name a boot class. A shrink-only ratchet holds today's 16 classes across 228 feature files, and a planted reference fails lint. |
+| CH-10 sweep | DONE, not merged | `aa5a7486d` | `tools/merge/sweep.mjs` is a dry run by default. It finds 17 Temp leftovers, 8 of them stale. `.gitignore` gains `*.stackdump` and `/.spark/`. |
+| CH-12 | PARTIAL | | Mutation testing on `flag_registry.gd`: 12/12 mutants killed. |
+| Scope-guard failure | FIXED, merged | `7421a6ed1` | The two film tools are now exempt. |
+| CH-07 archive, CH-11 | NOT STARTED | | The archive waits on owner call OC-3. |
+
+### CH-01b row fields
+- All 144 rows are classified: arm 81, dev 37, capture 10, setting 9, experiment 5.
+- Every arm has `before` and `default`, and every row has an FP-3 retire trigger.
+- One correction: `--plasma-wide` moved from arm to experiment.
+
+### CH-01c
+Done:
+- Lint v2 fails on a retired flag literal and on a value the row doesn't allow.
+- Boot warns about a retired argument.
+- `LaunchArgs.on()` is added.
+
+Not done: rows for the roughly 98 flags whose code reads OS arguments directly.
+
+### Wave 1 retirements
+- **Retired:** `--strike-sync`, `--hit-class`, `--pullback`, `--torch-off-arm`, `--gun-off-claw`, `--ray-ink`, `--flame-embers`.
+- **Gates after retiring:** unit 5374/0, scenarios 68/68, release compile 1113/0.
+- **Skipped, 12 flags** whose decision line still has an open re-check: `--boss-cam-ease`, `--throw-sync`, `--throw-windup`, `--rig-order`, `--shot-trail`, `--held-pitch`, `--shot-lift`, `--showcase`, `--pickup-hover`, `--pickup-disc`, `--saw-part`, `--weapon-rack`.
+- **Skipped, 2 flags** whose before is a test fixture: `--weapon-rim`, `--held-small`.
+
+### CH-03 sim tapes
+- Six more flags are sim rows, taking the count from 24 to 30: `--damage-types`, `--foe-sig`, `--foe-press`, `--foe-wall`, `--foe-flank`, `--robot-deaths`.
+- Tapes now name these flags and replay them faithfully. Before this, a tape replayed typed damage as on.
+- Not done: the default-flip half.
+
+### CH-04 phase 2
+- The guard restores shared state after every test script.
+- `run_unit` fails when a leaking script isn't listed in `leak_allow.json`, which holds 77 scripts and only shrinks.
+- Three full runs in a row were green on the first pass (5482/0, 5482/0, 5498/0), with 0 FLAKY. The radio-test flake is gone.
+
+### CH-08
+- `run_scenarios --changed` is added. Over the last 200 commits it fell back to the full suite on 17 % of them (bar 20 %), with a median of 5 of 68 scenarios (bar 15).
+- A schema change now maps to the same tests as its table.
+- 7 files moved to the slow tier.
+- Not done: the import stamp and the compile guard.
+
+### Quarantined tool tests
+- `tools/evidence/cites.test.mjs` (area 09): a decision line cites `evidence/n35/swatriot/feet.md`, but the file is at `feet/feet.md`. The fix belongs in `docs/decisions.md`.
+- `tools/gauntlet/tune.test.mjs` (area 02): expects 3.2, gets 2.
+- `tools/ground/props/strip_cards.test.mjs` (area 05): expects 8 cards, gets 3.
+
+## Decision lines (session 2)
+- [2026-12-02] DECISION flags/rows: all 144 launch-flag rows are classified (arm 81, dev 37, capture 10, setting 9, experiment 5). Arms carry `before` and `default`. Retire triggers follow FP-3: arms retire 7 days after the default turns on; area 08's perf arms are kept. Rejected: leaving rows unclassified (lint v2 needs the kinds).
+- [2026-12-02] DECISION flags/retire: retired in wave 1 (OC-1 A): --strike-sync, --hit-class, --pullback, --torch-off-arm, --gun-off-claw, --ray-ink, --flame-embers. Each one's before is its row's `before_commit`; film it with `node tools/film/compare.mjs <shot> --a=<sha>`. 14 OC-1 rows were skipped: 12 with an open re-check, 2 used as test fixtures.
+- [2026-12-02] DECISION flags/sim-tapes: --damage-types, --foe-sig, --foe-press, --foe-wall, --foe-flank and --robot-deaths are now sim rows, so tapes name them. Effective defaults are not recorded: FoePress treats an absent flag (follow the data) differently from on, so recording a default would change behaviour until readers use `LaunchArgs.on()`.
+- [2026-12-02] DECISION tests/state-guard phase 2: the GUT guard restores the baseline after every script. `run_unit` fails on a leaking script missing from `tools/tests/leak_allow.json`, which only shrinks (77 scripts: 74 InputMap, 3 ViewMode.revision). The radio-test flake is gone.
+- [2026-12-02] DECISION tools/tool-tiers: every `tools/**/*.test.mjs` goes through `tools/tests/run_tools.mjs`. The commit hook runs the fast tier and a full lint runs all of them. A slow or quarantined entry needs a reason; a quarantined one also needs an owner area. Rejected: lint's list of 5 directory globs (79 files ran in no gate).
+- [2026-12-02] DECISION tests/selection: `run_scenarios --changed` maps changes through the reach index. A change that reaches no scenario runs a 5-scenario smoke set. The full suite runs only for autoloads, tests/support, schemas and project.godot.
+- [2026-12-02] DECISION arch/boot-boundary: layers rule 5. A features file may not name a boot/ class. Today's 16 classes are held by a shrink-only ratchet over 228 files. Rejected: a hard ban now.
+
+## Needs and owner items (session 2)
+- **Director:** merge `wk-09-code` (CH-09, CH-10).
+- **Lanes:**
+  - A features file that names a boot class (`Ink`, `CollectCallStage`, …) now fails lint.
+  - A new test that installs the shipped InputMap must erase it in `after_all` or add an allowlist line.
+- **Owner calls:**
+  - the 12 OC-1 flags with open re-checks;
+  - OC-3, OC-7, OC-8 and OC-9 are still open.
+
+
+# Session 3 (saved by the director from the builder's final message)
+
+This batch is merged into int-week at `1f6b6b5de`.
+- **Gate:** the full lane-end gate passed on `ae75951fa`.
+- **Merge conflict:** `launch_flags.json` conflicted with 02's `boss_counter`/`boss_intel` rows. All the rows are kept.
+
+| Item | State | Commit | Result |
+|---|---|---|---|
+| StageCells move | DONE | `81bdc89b6` | See "StageCells" below |
+| CH-11 | DONE | `81bdc89b6` | See "CH-11" below |
+| CH-12 | PARTIAL | `c91192fdd` | See "CH-12" below |
+| CH-08 | DONE | `c91192fdd` | See "CH-08" below |
+| CH-01c | DONE | `c91192fdd` | See "CH-01c" below |
+| CH-01b | DONE (bar not met) | `c91192fdd`, `ae75951fa` | See "CH-01b" below |
+
+## StageCells
+StageCells moved to `features/city/`, not `core/`. It wraps the feature classes `CityGen`, `CitySimSolid` and `CitySystem`, which `core/` may not name (layers rule 3).
+
+`first_solid` and `first_solid_in` are untouched, and the ratchet row is dropped. Tests reached by the move pass: unit 958/0, scenarios 37/37.
+
+## CH-11
+- **STANDARDS 1.1:**
+  - section 2 tree;
+  - LAY-08 (flags in the registry);
+  - TST-09 (tests restore shared state);
+  - LAY-05 as a ratchet;
+  - TST-02 → GUT 9.7.1;
+  - section 21 rewritten.
+- **AGENTS.md:** cut from 18.5 to 7.5 KB (bar 10 KB). The rare commands moved to `tools/README.md`.
+- **`docs/deviations.md`:** lists the 22 DEVIATION lines with their trigger status.
+
+## CH-12
+- **`replay_flags.gd`:** 6 of 6 mutants killed.
+- **`replay_log.gd`:** 2 of 7 killed. Two survivors are equivalent mutants, and tests now cover the three real gaps.
+- **Stopped:** `rng_registry`, `sim_clock` and `launch_args`. Each one's mutants run almost the whole suite, which takes over 2 hours under the resource rule. These need the quiet window.
+
+## CH-08
+- **Import stamp:** `run_unit` skips `--import` when HEAD and `project/` match the last successful import. `--import` forces it.
+- **Compile guard:** `--changed` load-checks the dev scripts that name a changed class or path. A planted rename was caught.
+
+## CH-01c
+- **New rows:** 98 rows for flags that shipped code reads straight from the OS args: 61 arms, 32 dev, 3 experiments, plus the `--art-` and `--ghost-` families. The kind of each was set by a rule applied to its reader line.
+- **Lint:** fails any shipped flag literal without a row.
+- **Total:** 276 rows on int-week.
+
+## CH-01b
+- 50 more dev entries take registry rows, and copied lists dropped from 90 to 46.
+- The 46 left are:
+  - `dev/foes_n3x` (left alone);
+  - `range` (06's);
+  - two `rivet_motion` courses;
+  - test files.
+
+## Things to know
+- **Commit-hook trap:** if other paths are staged when you commit with a pathspec, the hook lints an export of the index, and that export lacks real PNG content. The `textures` check and `tools/ground/props/audit.test.mjs` then fail falsely. The fix belongs in `tools/gate/staged_tree.mjs`.
+- **Slow tool tier:** `tools/gauntlet/batch.test.mjs` (02) moved there, because it asserts a wall-clock ratio.
+- **Debt ledger:** 11 lines appended (gdformat reflows, and `load_all.gd --only`).
+
+## Decision lines (session 3)
+- [2026-12-02] DECISION arch/stage-cells: StageCells (with 07's first_solid) moves from boot/collect_call to features/city, and its boot ratchet row is dropped. Rejected: core/, because it wraps CityGen, CitySimSolid and CitySystem, and core may not name features (layers rule 3).
+- [2026-12-02] DECISION docs/standards-1.1:
+  - STANDARDS 1.1 adds LAY-08 (flags live in the registry) and TST-09 (tests restore shared state), notes LAY-05 as a ratchet, and resolves TST-02 to GUT 9.7.1.
+  - AGENTS.md stays under 10 KB, with the rare rows moved to tools/README.md.
+  - docs/deviations.md lists each DEVIATION line's trigger status.
+- [2026-12-02] DEVIATION LAY-01: quest 1 (boot/collect_call/) and the prologue (boot/prologue/) are feature code in the composition root. Re-check: when layers rule 5 and area 01 allow a pure-move lane.
+- [2026-12-02] DECISION flags/direct-reads: rows for the 98 flags that shipped code reads straight from the OS args, each classified from its reader line. Lint now fails any shipped flag literal without a row or family.
+- [2026-12-02] DECISION tests/import-stamp + compile-guard: run_unit skips --import when HEAD and project/ match the last successful import (--import forces it). --changed load-checks the dev scripts that name a changed class or path, through tests/load_all.gd --only.
+
+## For the owner
+- Should the owning areas skim the CH-01c rows that were classified automatically?
+- OC-1: 12 flags with open Re-check clauses are still waiting.
+- OC-3, OC-7, OC-8 and OC-9 are still open.
+- The rest of CH-12 needs the quiet window.

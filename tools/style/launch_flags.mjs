@@ -49,6 +49,38 @@ export function unknownReads(files, known) {
   return issues;
 }
 
+const LITERAL = /"(--[a-z0-9][a-z0-9-]*)(?:=([^"\\]*))?"/g;
+
+/** FP-9 + exact values (09 CH-01c): a retired flag's literal anywhere in project code fails (it would be
+ *  an unknown arg); an exact `"--x=v"` literal in shipped code whose row lists `values` without v fails
+ *  (a typo such as `"--x=offf"` never matches). Tests are skipped: they plant bad args on purpose. */
+export function literalIssues(files, reg) {
+  const issues = [];
+  const byFlag = new Map(Object.values(reg.rows).map((r) => [r.flag, r]));
+  for (const { path, src } of files) {
+    if (path.startsWith('project/tests/')) continue;
+    src.split('\n').forEach((text, i) => {
+      for (const m of text.replace(/#.*$/, '').matchAll(LITERAL)) {
+        const row = byFlag.get(m[1]);
+        if (!row) {
+          // CH-01c: every flag literal in shipped code has a row (or a family covering it)
+          if (/^project\/(boot|core|features|quests)\//.test(path) && !isKnown(reg, m[1])) {
+            issues.push(`${path}:${i + 1}: "${m[1]}" has no row in ${TABLE_REL} (FP-1: add one, FP-2 fields)`);
+          }
+          continue;
+        }
+        if (row.status === 'retired') {
+          issues.push(`${path}:${i + 1}: "${m[1]}" was retired ${row.retired} (before = ${row.before_commit}); drop the literal (FP-9)`);
+        } else if (m[2] && Array.isArray(row.values) && row.values.length && !row.values.includes(m[2])
+          && /^project\/(boot|core|features|quests)\//.test(path)) {
+          issues.push(`${path}:${i + 1}: "${m[1]}=${m[2]}": ${m[1]} takes ${row.values.map((v) => v || '(bare)').join('|')}`);
+        }
+      }
+    });
+  }
+  return issues;
+}
+
 export function launchFlagsCheck(
   read = () => ownGdFiles().map((f) => ({ path: rel(f), src: readFileSync(f, 'utf8') })),
   reg = readRegistry(PROJECT),
@@ -56,6 +88,7 @@ export function launchFlagsCheck(
   if (reg.error) return { name: NAME, ok: false, issues: [reg.error] };
   const leftover = knownFlags(readFileSync(join(PROJECT, 'boot', 'launch_args.gd'), 'utf8'));
   const issues = leftover ? [`${LAUNCH_ARGS}: a KNOWN_FLAGS const is back (a merge?): run node tools/flags/migrate.mjs --adopt`] : [];
-  issues.push(...unknownReads(read(), (f) => isKnown(reg, f)));
+  const files = read();
+  issues.push(...unknownReads(files, (f) => isKnown(reg, f)), ...literalIssues(files, reg));
   return { name: NAME, ok: !issues.length, issues };
 }

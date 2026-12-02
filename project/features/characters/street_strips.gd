@@ -9,12 +9,23 @@ extends RefCounted
 ## the decode runs moves, never a pixel. `-- --strip-prefetch=off` = load on first use (the before);
 ## headless never asks a worker and loads on first use (TextureThreads: the dummy renderer is not
 ## thread-safe).
+## PF-06a: every get_tex that decodes on the calling frame is counted: a `cold` miss (no earlier
+## request: a synchronous load()) or a `late` warm (a worker request still in flight, so
+## load_threaded_get blocked; WLD-07 forbids that wait). stats() is what FightFrames writes.
 
 const PREF: StringName = &"street_fall_pref"
+## The first misses kept with their path, ms and frame (the counts go on past it).
+const KEEP_MISSES: int = 64
 
 static var _tex: Dictionary[String, Texture2D] = {}
 static var _asked: Dictionary[String, bool] = {}
 static var _warm_art: String = ""
+static var _cold: int = 0
+static var _late: int = 0
+static var _miss_ms: float = 0.0
+static var _misses: Array[Dictionary] = []
+## The sim tick a miss happened at (FightFrames sets it for its run); -1 without one.
+static var tick_source: Callable = Callable()
 
 
 static func enabled() -> bool:
@@ -26,14 +37,60 @@ static func get_tex(path: String) -> Texture2D:
 	var t: Texture2D = _tex.get(path, null)
 	if t != null:
 		return t
+	var t0: int = Time.get_ticks_usec()
+	var kind: String = "cold"
 	if _asked.has(path):
 		@warning_ignore("return_value_discarded")
 		_asked.erase(path)
+		var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(path)
+		kind = "" if status == ResourceLoader.THREAD_LOAD_LOADED else "late"
 		t = ResourceLoader.load_threaded_get(path) as Texture2D
 	if t == null:
 		t = load(path) as Texture2D
 	_tex[path] = t
+	if kind != "":
+		_count(kind, path, (Time.get_ticks_usec() - t0) / 1000.0)
 	return t
+
+
+## PF-06a counts since the start or the last reset: cold misses, late warms, their ms, the first
+## KEEP_MISSES of them as {kind, path, ms, frame}.
+static func stats() -> Dictionary:
+	return {
+		"cold": _cold,
+		"late": _late,
+		"miss_ms": snappedf(_miss_ms, 0.01),
+		"entries": _tex.size(),
+		"misses": _misses.duplicate(),
+	}
+
+
+static func reset_stats() -> void:
+	_cold = 0
+	_late = 0
+	_miss_ms = 0.0
+	_misses.clear()
+
+
+static func _count(kind: String, path: String, ms: float) -> void:
+	if kind == "cold":
+		_cold += 1
+	else:
+		_late += 1
+	_miss_ms += ms
+	if _misses.size() < KEEP_MISSES:
+		(
+			_misses
+			. append(
+				{
+					"kind": kind,
+					"path": path,
+					"ms": snappedf(ms, 0.01),
+					"frame": Engine.get_process_frames(),
+					"tick": tick_source.call() if tick_source.is_valid() else -1,
+				}
+			)
+		)
 
 
 ## True once `path` is decoded here or asked of a worker (n12: what RivetStripWarm fetched).

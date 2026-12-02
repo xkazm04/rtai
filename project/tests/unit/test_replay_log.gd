@@ -68,3 +68,32 @@ func test_foreign_schema_is_refused() -> void:
 	assert_true(file.store_string('{"schema": "gtai.other/1", "tick_rate": 60}'))
 	file.close()
 	assert_null(ReplayLog.load_file(_path))
+
+
+## 09 CH-12 survivors: valid JSON that is not an object is refused; a non-number field reads as -1.
+func test_a_json_array_is_refused_and_a_non_number_reads_minus_one() -> void:
+	var file: FileAccess = FileAccess.open(_path, FileAccess.WRITE)
+	assert_true(file.store_string("[1, 2]"))
+	file.close()
+	assert_null(ReplayLog.load_file(_path), "an array is not a log")
+	var log: ReplayLog = ReplayLog.new(5)
+	assert_eq(log.save(_path), OK)
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(_path))
+	var d: Dictionary = parsed if parsed is Dictionary else {}
+	d["ticks"] = "many"
+	file = FileAccess.open(_path, FileAccess.WRITE)
+	assert_true(file.store_string(JSON.stringify(d)))
+	file.close()
+	var loaded: ReplayLog = ReplayLog.load_file(_path)
+	assert_not_null(loaded)
+	if loaded != null:
+		assert_eq(loaded.ticks, -1, "anything that is not a number reads as -1")
+
+
+func test_tampering_past_the_last_change_inserts_it() -> void:
+	var log: ReplayLog = ReplayLog.new(3)
+	log.record_input(2, TickInput.new(1))
+	log.tamper_input(9, TickInput.new(4))
+	assert_eq(log.input_changes(), 2)
+	assert_eq(log.input_at(9).buttons, 4)
+	assert_eq(log.input_at(5).buttons, 1)

@@ -2,7 +2,9 @@ extends Node
 ## Capture the real 32 px/m viewport on the exact sim tick of each patrol or squad event.
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--bot", "--film-dir", "--prologue-stills", "--seed", "--view"
+	"--bot",
+	"--film-dir",
+	"--seed",
 ]
 const NEEDS_WINDOW: bool = true
 const FIXED_FPS: int = 60

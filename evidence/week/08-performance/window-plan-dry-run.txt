@@ -1,0 +1,22 @@
+window_plan: 9 step(s), about 5 h; output C:\Users\kazda\kiro\gtai-wt\wk-08-performance\build\perf\window\2026-12-02T00-52-06-188Z
+  pf01-arena   ~45 min  PF-01 baseline + PF-04 quiet A/A (city, horde)
+               node tools/perf/fight_gate.mjs --rounds=6 --quiet=1.5 --quiet-wait=900 --wait=0 --out=C:\Users\kazda\kiro\gtai-wt\wk-08-performance\build\perf\window\2026-12-02T00-52-06-188Z\pf01-arena --scenes=city,horde
+  pf01-street  ~45 min  PF-01 baseline (street, survival, range)
+               node tools/perf/fight_gate.mjs --rounds=6 --quiet=1.5 --quiet-wait=900 --wait=0 --out=C:\Users\kazda\kiro\gtai-wt\wk-08-performance\build\perf\window\2026-12-02T00-52-06-188Z\pf01-street --scenes=street,survival,range --no-export
+  bench        ~15 min  PF-01 / PF-15 WLD-08 bench
+               node tools/bench/run.mjs --runs=1 --wait=0
+  boot         ~ 3 min  PF-01 boot to first frame
+               bash tools/perf/boot.sh 5
+  pf06-ab      ~50 min  PF-06 warm off/on timing
+               node tools/perf/fight_gate.mjs --rounds=6 --quiet=1.5 --quiet-wait=900 --wait=0 --out=C:\Users\kazda\kiro\gtai-wt\wk-08-performance\build\perf\window\2026-12-02T00-52-06-188Z\pf06-ab --scenes=city,street --no-export --arms=off:--warm-kills=off,on:--warm-kills=on
+  pf06-films   ~30 min  PF-06 pixel identity (M4)
+               node tools/perf/pixel_ab.mjs --scene=city --a=--warm-kills=off --b=--warm-kills=on --out=C:\Users\kazda\kiro\gtai-wt\wk-08-performance\build\perf\window\2026-12-02T00-52-06-188Z\pf06-films-city
+               then node tools/perf/pixel_ab.mjs --scene=street --a=--warm-kills=off --b=--warm-kills=on --out=C:\Users\kazda\kiro\gtai-wt\wk-08-performance\build\perf\window\2026-12-02T00-52-06-188Z\pf06-films-street
+  pf08-census  ~50 min  PF-08 idle stall census (release, vsync on and off, hitch logs)
+               node tools/perf/census.mjs --waves=10 --out=C:\Users\kazda\kiro\gtai-wt\wk-08-performance\build\perf\window\2026-12-02T00-52-06-188Z\pf08-census
+  pf07-repro   ~15 min  PF-07 stall reproduction (10 release runs)
+               node tools/perf/fight_gate.mjs --rounds=5 --quiet=1.5 --quiet-wait=900 --wait=0 --out=C:\Users\kazda\kiro\gtai-wt\wk-08-performance\build\perf\window\2026-12-02T00-52-06-188Z\pf07-repro --scenes=city --no-export
+               then node tools/perf/stalls.mjs C:\Users\kazda\kiro\gtai-wt\wk-08-performance\build\perf\window\2026-12-02T00-52-06-188Z\pf07-repro
+  pf07-bisect  ~45 min  PF-07 env/argument bisect
+               node tools/perf/fight_gate.mjs --rounds=5 --quiet=1.5 --quiet-wait=900 --wait=0 --out=C:\Users\kazda\kiro\gtai-wt\wk-08-performance\build\perf\window\2026-12-02T00-52-06-188Z\pf07-bisect --scenes=city --no-export --no-gpu --arms=base:,audio:+--audio-driver +Dummy,sdl:^SDL_JOYSTICK_WGI=0^SDL_JOYSTICK_RAWINPUT=0^SDL_JOYSTICK_HIDAPI=0^SDL_XINPUT_ENABLED=0,vulkan:+--rendering-driver +vulkan +--gpu-index +0
+               then node tools/perf/stalls.mjs C:\Users\kazda\kiro\gtai-wt\wk-08-performance\build\perf\window\2026-12-02T00-52-06-188Z\pf07-bisect

@@ -2,16 +2,18 @@ extends Control
 ## n36 test menu (dev only): pick a test mode. Survival (the open yard), Waves (the gauntlet
 ## street) and the Shooting range (every enemy kind as a standing dummy), plus the seed, the
 ## settings card (Quest1SettingsPanel over PlayerSettings.shared()) and Quit. Mouse or keyboard
-## (arrows / Tab, Enter; 1-3 open a mode; Esc closes the settings card, else quits). The choice
+## (arrows / Tab, Enter; 1-5 open a mode; Esc / pad B closes the settings card, else quits, asking
+## first with ux_pause_menu on). The choice
 ## goes through TestModeLaunch; the mode comes back here on Esc or when its run ends.
 
 const KNOWN_FLAGS: PackedStringArray = []
-const ENGLISH: Translation = preload("res://data/loc/en.po")
 const BACKDROP: Texture2D = preload("res://features/menus/art/d5/loading_rivet.png")
 const MODES: Array[Array] = [
 	[TestModeLaunch.SURVIVAL, &"MENU__MODE_SURVIVAL", &"MENU__MODE_SURVIVAL_HINT"],
 	[TestModeLaunch.WAVES, &"MENU__MODE_WAVES", &"MENU__MODE_WAVES_HINT"],
 	[TestModeLaunch.RANGE, &"MENU__MODE_RANGE", &"MENU__MODE_RANGE_HINT"],
+	[TestModeLaunch.ARENA, &"MENU__MODE_ARENA", &"MENU__MODE_ARENA_HINT"],  # UX-16 (C2 a)
+	[TestModeLaunch.CITY, &"MENU__MODE_CITY", &"MENU__MODE_CITY_HINT"],  # area 07's city drive
 ]
 const SEED_MAX: int = 9999
 
@@ -21,10 +23,10 @@ var mode_buttons: Array[Button] = []
 var settings_card: PanelContainer
 var _seed_label: Label
 var _column: VBoxContainer
+var _stack: MenuStack = MenuStack.new()
 
 
 func _ready() -> void:
-	TranslationServer.add_translation(ENGLISH)
 	TestModeLaunch.clear()
 	# The game's actions (the settings card names their keys; Esc is `pause` in a mode) with the
 	# player's rebinds and volume applied.
@@ -41,6 +43,7 @@ func _ready() -> void:
 	_build_column()
 	settings_card = TestMenuStyle.settings_card(_close_settings)
 	add_child(settings_card)
+	add_child(_stack)
 	mode_buttons[0].grab_focus.call_deferred()
 
 
@@ -71,6 +74,7 @@ func _build_column() -> void:
 		_column.add_child(b)
 		mode_buttons.append(b)
 	_column.add_child(_seed_row())
+	_column.add_child(_workshop_button())  # 02 CL-13
 	var settings: Button = TestMenuStyle.small_button(tr(&"MENU__SETTINGS"))
 	@warning_ignore("return_value_discarded")
 	settings.pressed.connect(open_settings)
@@ -79,6 +83,15 @@ func _build_column() -> void:
 	@warning_ignore("return_value_discarded")
 	quit.pressed.connect(func() -> void: get_tree().quit())
 	_column.add_child(quit)
+
+
+func _workshop_button() -> Button:
+	var b: Button = TestMenuStyle.small_button(tr(&"MENU__WORKSHOP"))
+	@warning_ignore("return_value_discarded")
+	b.pressed.connect(
+		func() -> void: TestModeLaunch.open_scene(get_tree(), TestModeLaunch.WORKSHOP)
+	)
+	return b
 
 
 func _seed_row() -> HBoxContainer:
@@ -116,7 +129,25 @@ func open_mode(i: int) -> void:
 		get_tree().change_scene_to_file.call_deferred(path)
 
 
+## UX-02: quitting from the menu asks first (No is focused).
+func ask_quit() -> void:
+	if _stack.is_open():
+		return
+	var ask: ConfirmPage = ConfirmPage.new(Loc.t(&"MENU__QUIT_ASK"))
+	@warning_ignore("return_value_discarded")
+	ask.answered.connect(_quit_if)
+	_stack.push(ask)
+
+
+func _quit_if(yes: bool) -> void:
+	if yes:
+		get_tree().quit()
+
+
 func open_settings() -> void:
+	if SettingsStore.shared().b(&"ux_pause_menu"):  # UX-06: the generated options page
+		_stack.push(OptionsPage.new(SettingsStore.shared(), DeviceProfile.shared().is_handheld()))
+		return
 	settings_card.show()
 	var first: Control = settings_card.find_next_valid_focus()
 	if first != null:
@@ -129,14 +160,18 @@ func _close_settings() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event is InputEventKey or not event.is_pressed() or event.is_echo():
+	if not event.is_pressed() or event.is_echo():
 		return
-	if event.is_action_pressed(&"ui_cancel"):
+	if event.is_action_pressed(&"ui_cancel"):  # Esc or pad B (UX-02: n36 read keys only)
 		get_viewport().set_input_as_handled()
 		if settings_card.visible:
 			_close_settings()
+		elif SettingsStore.shared().b(&"ux_pause_menu"):
+			ask_quit()
 		else:
 			get_tree().quit()
+		return
+	if not event is InputEventKey:
 		return
 	var digit: int = TestMenuStyle.digit_of(event as InputEventKey)
 	if not settings_card.visible and digit >= 1 and digit <= MODES.size():

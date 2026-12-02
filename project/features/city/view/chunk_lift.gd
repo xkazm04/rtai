@@ -16,8 +16,8 @@ var height_m: PackedFloat32Array = PackedFloat32Array()
 var style_of: PackedInt32Array = PackedInt32Array()
 var drawn_pitch: float = 0.0
 var occlude: bool = true
-## the street props drawn standing (PropCards), ordered with the roofs
-var cards: PropCards = null
+var cards: PropCards = null  # the street props drawn standing, ordered with the roofs
+var roof_hook: RoofOverlay = RoofOverlay.new()  # area 05: after each lifted roof
 var _tex: CityTextures
 var _is_building: Array[bool] = []
 var _faces: FacadeStrips = FacadeStrips.new()
@@ -28,8 +28,7 @@ var _carded: bool = false
 var _parked: PackedVector4Array = PackedVector4Array()
 var _order_of: CityChunk = null
 var _rev_frames: int = 0
-## props rows with `cast_m` (a pole): the shadow command's stroke length, `cast_blob_m` (px)
-var _cast_px: Dictionary[int, Vector2] = {}
+var _cast_px: Dictionary[int, Vector2] = {}  # a pole's `cast_m` stroke and `cast_blob_m` (px)
 
 
 ## The lift for this run's view, null when flat (or a perspective top_lift).
@@ -113,6 +112,7 @@ func count(chunk: CityChunk) -> int:
 
 ## The chunk's order: flat commands as listed, then roofs and prop cards by south edge.
 func order(chunk: CityChunk) -> void:
+	roof_hook.chunk = chunk
 	var out: PackedInt32Array = PackedInt32Array()
 	var roofs: Array[Vector3] = []
 	_parked = PackedVector4Array()
@@ -180,8 +180,10 @@ func draw(item: RID, t: int, rot: float, at: Vector2, shadow: bool = false) -> v
 		cards.draw(item, t, rot, cards.foot_at(t, rot, at, extent(t, rot)))
 		return
 	var r: Rect2 = Rect2(-_tex.size_px[t] * 0.5, _tex.size_px[t])
-	RenderingServer.canvas_item_add_set_transform(item, Transform2D(rot, face(item, t, rot, at)))
+	var xf: Transform2D = Transform2D(rot, face(item, t, rot, at))
+	RenderingServer.canvas_item_add_set_transform(item, xf)
 	RenderingServer.canvas_item_add_texture_rect(item, r, _tex.rids[t])
+	roof_hook.after(item, t, at / SimConst.PX_PER_M, extent(t, rot) / SimConst.PX_PER_M, xf)
 
 
 ## The roof's lift (world px) for texture t.

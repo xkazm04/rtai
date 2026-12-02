@@ -232,6 +232,11 @@
           "minimum": 0,
           "type": "integer"
         },
+        "scrap": {
+          "description": "wk 02 CL-09: scrap this cleared wave paid",
+          "minimum": 0,
+          "type": "integer"
+        },
         "seconds": {
           "minimum": 0,
           "type": "number"
@@ -292,6 +297,28 @@
       ],
       "type": "object"
     },
+    "directional_contacts": {
+      "description": "survival: contacts with a direction",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "loadout": {
+      "description": "wk 02 CL-04: gauntlet_bonuses row ids granted before wave 1 (--start-loadout, RunLoadout)",
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": false
+    },
+    "mode": {
+      "description": "wk 02 CL-08: the wave arena; absent = gauntlet",
+      "enum": [
+        "gauntlet",
+        "survival"
+      ],
+      "type": "string"
+    },
     "mods": {
       "additionalProperties": false,
       "properties": {
@@ -328,6 +355,15 @@
             "type": "array",
             "uniqueItems": true
           },
+          "paid": {
+            "description": "wk 02 CL-10: true for a bought second card",
+            "type": "boolean"
+          },
+          "rerolls": {
+            "description": "wk 02 CL-10: re-rolls bought at this offer (purse runs)",
+            "minimum": 0,
+            "type": "integer"
+          },
           "taken": {
             "pattern": "^[a-z][a-z0-9_]*$",
             "type": "string"
@@ -355,11 +391,45 @@
         "expert"
       ]
     },
+    "purse": {
+      "additionalProperties": false,
+      "description": "wk 02 CL-09: the run scrap (--purse=on)",
+      "properties": {
+        "earned": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "left": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "spent": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "earned",
+        "left",
+        "spent"
+      ],
+      "type": "object"
+    },
+    "rear_contacts": {
+      "description": "survival: contacts from behind Rivet",
+      "minimum": 0,
+      "type": "integer"
+    },
     "schema": {
       "const": "gtai.gauntlet-run/1"
     },
     "seed": {
       "maximum": 4294967295,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "ticks": {
+      "description": "simulation ticks at 60 Hz when the run ended (survival)",
       "minimum": 0,
       "type": "integer"
     },

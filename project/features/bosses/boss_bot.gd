@@ -51,7 +51,7 @@ func sample(tick: int) -> TickInput:
 	if hook == null:
 		_find_hook()
 	if hook == null or hook.fight == null:
-		return TickInput.new()
+		return TickInput.new(actions.draw_sidearm(tick))  # wk03 CB-12: draw on tick 0 (a01c1e530)
 	var f: BossFight = hook.fight
 	var me: Vector2 = stage.arena.rivet.pos
 	var to_boss: Vector2 = f.body.pos - me
@@ -59,7 +59,7 @@ func sample(tick: int) -> TickInput:
 	var aim: Vector2 = _read(f, foe.normalized() if foe.length() > 0.01 else Vector2.RIGHT, tick)
 	var fire: bool = foe.length() <= FIRE_M and f.state != BossFight.State.DEFEATED
 	var car: Vector2 = _ghost.car_goal(stage.cars(), me, hook.bounds) if _ghost else Vector2.INF
-	_bits = _ghost.buttons(tick, hook, me, actions) if _ghost != null else 0
+	_bits = (_ghost.buttons(tick, hook, me, actions) if _ghost else 0) | actions.draw_sidearm(tick)
 	var band: float = to_boss.length() - (_ghost.hold_m(f, HOLD_M) if _ghost != null else HOLD_M)
 	if car != Vector2.INF:  # Dent: walk to a car, take the soul, aim and fire to seize it
 		aim = (car - me).normalized()
@@ -80,7 +80,10 @@ func sample(tick: int) -> TickInput:
 		return _input(away, aim, fire, true, false)
 	var move: Vector2 = aim * clampf(band, -1.0, 1.0) + aim.orthogonal() * _side * 0.35
 	if stage.walls.blocks(me, f.body.pos):  # cover in the line (a wreck, crates): walk round it
-		move = to_boss.normalized().orthogonal() * _side + to_boss.normalized() * 0.25
+		var across: Vector2 = to_boss.normalized().orthogonal()
+		if off_floor:  # wk03 CB-12: round the inward side, or the edge pull-back deadlocks it
+			_side = 1.0 if across.dot(hook.bounds.get_center() - me) >= 0.0 else -1.0
+		move = _unblock(across * _side, me) + to_boss.normalized() * 0.25  # wk03: round the open side
 	if off_floor:  # drifting off the floor: head back in
 		move = _home(me)
 	return _input(move, aim, fire, false, false)

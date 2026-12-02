@@ -26,6 +26,7 @@ func paint(g: CityGen, b: ChunkBuild, t: Vector2i) -> int:
 	var o: Vector2 = TilePainter.origin(t)
 	var c: Vector2 = o + Vector2(4.0, 4.0)
 	var edge: float = _edge(mx, my)
+	edge = CityOpenings.parapet(g, t) if edge < 0.0 else edge  # w07 VC-13: a face on an alley
 	if edge >= 0.0:
 		b.add(ChunkBuild.L_GROUND, 11, c, deg_to_rad(edge))
 	else:

@@ -14,6 +14,8 @@ var _slots: SaveSlots
 var _worker: SaveWorker
 var _active_slot: int = -1
 var _last_notice: String = ""
+var _root: String = DEFAULT_ROOT
+var _progress: ProgressStore  # wk 02 CL-11: lazy, see progress()
 
 
 func _init() -> void:
@@ -22,6 +24,8 @@ func _init() -> void:
 
 func _process(_delta: float) -> void:
 	_worker.poll()
+	if _progress != null:
+		_progress.poll()
 
 
 ## Quit (SAV-08): the write in flight and the pending one finish before the window closes.
@@ -37,6 +41,8 @@ func use_root(root: String) -> void:
 
 
 func _open(root: String) -> void:
+	_root = root
+	_progress = null
 	_slots = SaveSlots.new(root)
 	_worker = SaveWorker.new(_slots)
 	@warning_ignore("return_value_discarded")
@@ -65,6 +71,15 @@ func autosave(point: String, body: Dictionary, meta: Dictionary = {}) -> void:
 ## Waits for the write in flight and the pending one (quit, tests).
 func flush() -> void:
 	_worker.flush()
+	if _progress != null:
+		_progress.flush()
+
+
+## wk 02 CL-11: the between-run progress store under this profile (created on first use).
+func progress() -> ProgressStore:
+	if _progress == null:
+		_progress = ProgressStore.new(_root)
+	return _progress
 
 
 ## True when at least one slot file exists (the title card's Continue).
@@ -100,6 +115,7 @@ func read_meta() -> Dictionary:
 
 func reset() -> void:
 	flush()
+	_progress = null
 	_active_slot = -1
 	_last_notice = ""
 

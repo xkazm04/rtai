@@ -56,11 +56,13 @@ func _ready() -> void:
 	if session == null:
 		get_tree().quit(1)
 		return
+	RivetKeepAlive.attach(session.stage.arena.rivet)  # wk03 CB-09: --rivet-floor
 	PlayerSettings.shared().apply()  # n36: keep rebinds saved in the test menu
 	var picker: GauntletPilot = pilot if pilot != null else GauntletPilot.new()
 	picker.configure(run.profile, StringName(args.text("--pick", "random")), run.seed)
 	picker.bind(run, session)
 	waves = GauntletWaves.attach(session, run, picker, args.text("--waves", "0").to_int())
+	RunMeta.open_run(session, run, waves, args.text("--start-loadout"))  # wk 02
 	_result_path = args.text("--result")
 	if not _result_path.is_empty():
 		_rockets.attach(session, waves)
@@ -68,6 +70,7 @@ func _ready() -> void:
 		_run_headless()
 	else:
 		_open_view(args.has("--pick-view"))
+		FightFrames.attach(self, args, session.world)  # PF-03: --frames, --spans, --perf-hud
 
 
 func _open_street(args: ArenaArgs) -> GauntletSession:
@@ -165,6 +168,7 @@ func _finish() -> bool:
 	Log.info("gauntlet", "tick %d, segment %d" % [session.tick(), session.street.index])
 	run.capped = not waves.done and maxi(session.tick(), Engine.get_process_frames()) >= RUN_TICKS
 	var ok: bool = _result_path.is_empty() or _write_result(_result_path)
+	RunMeta.close(run, &"gauntlet", waves.done)  # wk 02 CL-11/CL-14
 	if hud != null and is_instance_valid(hud):
 		hud.set_process(false)
 	session.close()
@@ -205,7 +209,7 @@ static func invalid_flag(args: ArenaArgs, own: PackedStringArray) -> String:
 			"--bot":
 				valid = s in ["novice", "average", "expert"]
 			"--pick":
-				valid = s in ["random", "greedy"]
+				valid = s in ["random", "greedy", "scout"]
 			"--result":
 				valid = s.is_absolute_path()
 		if not valid:
@@ -217,7 +221,9 @@ func _write_result(path: String) -> bool:
 	var dir_error: Error = DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE) if dir_error == OK else null
 	_rockets.log_waves()
-	if file == null or not file.store_string(JSON.stringify(run.to_result(), "  ", true) + "\n"):
+	var rivet: Fighter = session.stage.arena.rivet if session != null else null
+	var result: Dictionary = RivetKeepAlive.mark(run.to_result(), rivet)
+	if file == null or not file.store_string(JSON.stringify(result, "  ", true) + "\n"):
 		Log.error("gauntlet", "cannot write result to %s" % path)
 		return false
 	file.close()

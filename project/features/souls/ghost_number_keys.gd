@@ -15,7 +15,7 @@ static func action(table: GhostFormTable, id: StringName) -> StringName:
 
 static func hint(table: GhostFormTable, id: StringName) -> String:
 	var binding: StringName = action(table, id)
-	var label: String = ObjectiveHint.key_name(binding)
+	var label: String = ActionLabels.key_name(binding)
 	return "" if label == String(binding) else label
 
 
