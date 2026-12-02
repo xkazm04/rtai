@@ -15,7 +15,7 @@ only when `status.json` cpu < 40). From the director's resource rule on, every G
 | PF-02 hitch recorder v2 | DONE; mutation 11/14 killed (79 %, bar 80 %; 6 timeouts on the busy machine) | `8bd041694`, `2a2d7df42`, `489db574d`, `5346122cf` | >= 90 % of frames over 25 ms named (arena city + quest 1 boot); <= 20 us a frame below the threshold | 98.6 % named (71/72), was 8.5 % in the shared log; 1.02 us a frame (GUT microbench, busy machine) |
 | PF-14 reservation + nightly | DONE (code + node tests); no real window held | `f12ca80b1` | a reservation makes runGodot wait, releases on time or on holder death; a dead holder never blocks | `tools/lib/reservation.test.mjs` 6/6, `tools/perf/nightly.test.mjs` 4/4, `tools/lib/godot.test.mjs` 18/18 |
 | PF-06a cold/late strip counters | DONE | `b2d334d9a` | counts per scene | tables below |
-| PF-06b FightWarm | PARTIAL, flag default OFF | `489db574d`, `10476587c` | 0 cold, 0 late after warm-up; pixel films on/off identical | every kill-frame decode gone in city, horde and street; first-appearance walk sheets left; texture MB +46 to +508; films not taken |
+| PF-06b FightWarm | PARTIAL, flag default OFF | `489db574d`, `10476587c`, `5346122cf`, `f2e2972be` | 0 cold, 0 late after warm-up; pixel films on/off identical | every kill-frame decode gone; with 02's next-wave kinds the street drops 27 -> 5 cold (Rivet's load strips and three gun drops left); texture MB +46 to +767; films not taken |
 | PF-03 perf scenes + release export | DONE except a quest 1 release preset | `10476587c`, `0cb9518dd`, `c3c52c9e0`, `266f5e397` | frame logs from street/survival/range/quest1 on the release build | FightFrames (+ FightWarm) attach in gauntlet, survival, range; `windows-perf` preset + `dev/perf/perf_entry.gd` (`--open`); fight_gate street/survival/range presets; `FightFrameCounts` (per-frame texture/video/static MB, nodes, objects, uploads after warm-up, `mark_play()`); the release export opened the street and wrote its frame log. Quest 1: `--autostart` is debug-only by design, so no release preset |
 | PF-04 fight_gate v2 | DONE (code + node tests); never run in a window | `0cb9518dd`, `c3c52c9e0` | node tests: injected spikes in one run leave the min-series equal to the clean run; VOID; arm parsing | `tools/perf/min_of_k.test.mjs` 5/5, `fight_gate.test.mjs` 6/6; engine-argument arms (`+--audio-driver +Dummy`) for PF-07 |
 | PF-05 perf counters check | DONE except the DLL plant and the 10 min bar | `0cb9518dd`, `0d535daaa`, `48c7dc158` | 3 runs identical; 4 planted faults FAIL naming their metric; 3 scenes in <= 10 min | 3 runs identical except the city's orphans 12 -> 13 after the int-week `59e1fb588` merge (accepted, recorded); 3 of 3 built plants FAIL naming their metric (the DLL plant is not built); 11-13 min a run here with governor waits, not timeable quietly yet |
@@ -88,6 +88,31 @@ Editor binary, windowed on the secondary screen, `--fixed-fps 60`. Counts do not
   `build/perf/pf03/`.
 - Found on the way: a static lambda in `StreetStrips.tick_source` outliving FightFrames crashed the gauntlet at exit
   (0xC0000005); FightFrames now clears it when it writes (`10476587c`).
+
+#### Next-wave warm (02's `BossIntel.next_kinds`, `f2e2972be`)
+
+FightWarm asks `BossIntel.next_kinds(waves)` every 120 frames in a street or yard entry and warms the next wave's
+kinds (one kind a scan) before they spawn. It finds BossIntel by class name, so it compiles and stays idle on a tree
+without wk 02's commit. That commit (`43400fac0`) is on `wk-02-core` only: int-week did not have it at `9c0805190`,
+and merging it here conflicts in `data/loc/en.po` (a generated file) and `launch_flags.json`, so I did not merge it.
+The count with it used a TEMPORARY `BossIntel` (the same `compose(next wave)` call through GauntletWaves' composer),
+created for one run and deleted, never committed.
+
+Counts on `f2e2972be` (editor binary, windowed, `--fixed-fps 60`):
+
+| Scene | warm off: cold / late | warm on: cold / late | warm on + next wave: cold / late | texture MB at the end: off / on / + next wave |
+|---|---|---|---|---|
+| city | 17 / 1 | 8 / 1 | - (no waves) | 930 / 976 / - |
+| horde | 11 / 0 | 6 / 0 | - (no waves) | 547 / 618 / - |
+| street (3 waves) | 27 / 0 | 10 / 0 | 5 / 0 | 667 / 1,175 / 1,434 |
+
+- With the next wave warmed, the street's first-appearance sheets (four in one frame at ticks 2931-2932) are gone.
+  Left: `rivet_frames` at tick 1 (the load), `rivet_guard` (tick 340), three `<gun>/held.png` drops (ticks
+  3367-3502, weapon art loaded by the drop).
+- City and horde have no waves; their leftovers are the roster on screen at the load (ticks -1..9) and the first
+  contractor and SWAT walks of a reel with no wave plan (ticks 98, 276).
+- The cost grows with it: +767 MB of texture memory on three street waves, lossless. That is OC-2's question.
+- Evidence: `evidence/week/08-performance/pf06/counts-next-wave-base.json`, `counts-next-wave-probe.json`.
 
 ### PF-04 fight_gate v2
 
@@ -179,7 +204,7 @@ About 5 h in all. It writes `build/perf/window/<stamp>/plan.json` and `ledger.md
 - [2026-12-02] DECISION perf/texture-lint: lint check `textures` (a 09 CH-05 plug-in, `tools/lint/checks/textures.mjs`) holds every `*.png.import` to `tools/lint/texture_policy.json`: BC7 under `features/{characters,city,vehicles}/art` (the n9 owner call), lossless and no mips for HUD/menus/pad glyphs, lossless for `features/fx/art`, AST-05 4096 px and 32 MB, AST-04 `detect_3d/compress_to=0`; the 635 files that break it on `046385f62` sit in a shrink-only `tools/lint/texture_baseline.json`. Why: new art defaulted to lossless in BC7 folders and nothing held the policy. Rejected: checking only staged `.import` files (the plug-in contract has no staged list; a frozen baseline gives the same result on every tree), and failing on a stale baseline entry (another area's fix would break its lint; it prints `tighten:` instead). Re-check: the OC-2 verdict (05 GA-09 rewrites the 602 `bc7` entries) and the first AST-05 exception line.
 - [2026-12-02] DECISION perf/hitch-recorder-v2: the TEL-03 recorder splits each frame over 25 ms into script, flush, draw, pump and physics (HitchPhases marks hosted by the World) and names `script`, `flush`, `pump` after the v1 causes (`script` also when the pass and its flush hold half together); each process writes its own `user://logs/hitches/<utc>-<pid>.jsonl` opened by a session header (Godot version, exe/editor, scene, device row, driver, vsync, window, args hash, pid), rotated to the newest 20 files and 8 MB; `tools/perf/hitches.mjs` summarises. Named share 8.5 % -> 98.6 % on an arena city run and a quest 1 boot. Flag --hitch-log (capture, sim false; retire: keep: a tool run names its own hitch log). Rejected: keeping the shared `hitches.jsonl` (334,726 records, 1,773 torn lines from concurrent appends; left in place for older builds), and a held-open file (open-append-close per record: only frames over 25 ms write). Re-check: a shipped build's first field log, and when `unexplained` passes 5 % of a session.
 - [2026-12-02] DECISION perf/reservation: a perf window is a `reservation.lock` in the run-ledger folder (pid, token, until, reason; hard cap 60 min) that makes every non-perf `runGodot` wait with an ETA, never past `until`; a dead holder or a past `until` is ignored, the holder's children carry the token, `GTAI_IGNORE_RESERVATION=1` escapes. `tools/perf/nightly.mjs` holds one for the PF-01 set and runs the WLD-08 bench only when the head touched native/, features/city or features/crowd. Rejected: `reservation.json` (the ledger reads every *.json there as a run entry), and making fight_gate/bench wait (they are the window's own runs). Re-check: the first real window (owner call OC-3) and 09's review of the `godot.mjs` hunk.
-- [2026-12-02] DECISION perf/fight-warm: FightWarm (features/combat/kills, attached from FightFrames.attach in every fight entry) asks a worker, through StreetStrips, for every strip a foe kind can show (signature_kills.json rows for that victim, cast_cards.json sheets, its sheets by file name) when the kind first stands in the fight, and for Rivet's strike and gait strips at the load. Counts: cold decodes city 17 -> 9, horde 11 -> 6, street 27 -> 10; every kill-frame decode gone; texture MB at the end +46 / +71 / +508. Flag --warm-kills (experiment, before off, sim false; retire: keep: perf A/B arm). Default stays OFF: the pixel films are not taken, the first-appearance walks need 02's next roster, and the street's +508 MB waits on OC-2. Rejected: a warm list recorded from runs (misses a kill not yet seen), and warming every kind's whole file prefix (about 900 MB for the city roster). Re-check: the PF-06 films, 02's roster hook, the OC-2 verdict.
+- [2026-12-02] DECISION perf/fight-warm: FightWarm (features/combat/kills, attached from FightFrames.attach in every fight entry) asks a worker, through StreetStrips, for every strip a foe kind can show (signature_kills.json rows for that victim, cast_cards.json sheets, its sheets by file name) when the kind first stands in the fight, and for Rivet's strike and gait strips at the load. Counts: cold decodes city 17 -> 9, horde 11 -> 6, street 27 -> 10; every kill-frame decode gone; texture MB at the end +46 / +71 / +508. Flag --warm-kills (experiment, before off, sim false; retire: keep: perf A/B arm). It also warms the next wave's kinds through 02's BossIntel.next_kinds (found by class name; street cold 27 -> 5 with it, texture +767 MB). Default stays OFF: the pixel films are not taken and the memory waits on OC-2. Rejected: a warm list recorded from runs (misses a kill not yet seen), and warming every kind's whole file prefix (about 900 MB for the city roster). Re-check: the PF-06 films, 02's roster hook, the OC-2 verdict.
 - [2026-12-02] DECISION perf/fight-scenes: FightFrames attaches in the gauntlet, survival and range (one line each) and `--frames`, `--frames-ticks`, `--spans` are registry rows (capture, sim false; retire: keep), so every fight entry writes the same frame log with strip and node counts. A `windows-perf` export (feature perf, main scene `dev/perf/perf_entry.tscn`) opens the fight `--open` (dev row) names, and fight_gate exports it. Rejected: copying the flags into each entry's KNOWN_FLAGS (09 FP-1), and a scene argument to the release template (refused). Re-check: a quest 1 release preset (it needs a release start path).
 - [2026-12-02] DEVIATION EXP-04 windows-perf: a dev-content export preset (`windows-perf`, feature `perf`, dev/ kept except cheats and overlays) beside `windows-bench`/`windows-showcase`, so the fight scenes can be timed on the release template; never shipped. Re-check: when a shipped build carries a perf start path.
 - [2026-12-02] DECISION perf/fight-gate-v2: fight_gate reports a min-of-k series per arm (aligned by tick and index within the tick), its repeatable spikes and alignment rate, the GPU busy % and other GPU apps (nvidia-smi), takes arms from another export (`name@dir:flags`) and with env (`name:flags^ENV=V`), and calls a scene VOID (exit 3) when the A/A p50 half-width is over 0.3 ms or others' cores over 2. Rejected: judging p99 under load without a floor (n12's CI [-0.67, +4.88] ms). Re-check: the first quiet A/A sets the default rounds.
@@ -187,8 +212,8 @@ About 5 h in all. It writes `build/perf/window/<stamp>/plan.json` and `ledger.md
 
 ## Needs
 
-- 02: the next wave's roster (kinds) readable before it spawns, so FightWarm can warm the first-appearance walk and run
-  sheets (the 6-10 cold decodes left per scene; street wave 3 decodes four at once in one frame).
+- 02 / director: wk 02's `BossIntel.next_kinds` (`43400fac0`) on int-week. FightWarm is wired to it (`f2e2972be`)
+  and idle until it lands; the count with it is above.
 - 05, 07: AST-05 exception lines or splits (the 4030 px strips, the traffic sheets); the policy's `exceptions` list
   takes them with the decision they name.
 - 09: review of the `runGodot` reservation hunk (`tools/lib/godot.mjs`, `tools/lib/reservation.mjs`).
@@ -200,8 +225,8 @@ About 5 h in all. It writes `build/perf/window/<stamp>/plan.json` and `ledger.md
 
 ## For the owner
 
-- OC-2 just got sharper: warming the kill strips (no first-use hitch on a kill) costs +508 MB of texture memory on
-  three street waves while the strips are lossless. BC7 (option A) would cut that about 4x. The warm stays off until
+- OC-2 just got sharper: warming the kill strips and the next wave (no first-use decode on a kill or a spawn: street
+  cold decodes 27 -> 5) costs +767 MB of texture memory on three street waves while the strips are lossless. BC7 (option A) would cut that about 4x. The warm stays off until
   you answer OC-2.
 - OC-4 (elevated tracing), option B is ready: run `tools/perf/wpr_tasks.ps1` once in an elevated PowerShell; it
   creates `gtai-wpr-start` / `gtai-wpr-stop` with fixed command lines (`-Remove` deletes them).
