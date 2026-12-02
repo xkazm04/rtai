@@ -120,8 +120,8 @@ func step(tick: int, vel_mps: Vector2) -> void:
 	var m: Dictionary = modes[mode]
 	var per: float = m["look_ahead_m_per_mps"]
 	var cap: float = m["look_ahead_max_m"]
-	if _car_cam != null and m.has("speed") and t >= 1.0:
-		var block: Dictionary = m["speed"]
+	if _car_cam != null and m.has(_car_cam.block_name) and t >= 1.0:
+		var block: Dictionary = m[_car_cam.block_name]
 		_ppm = _car_cam.follow(block, vel_mps.length(), steps, _ppm / zoom_k) * zoom_k
 		cap = block.get("look_ahead_max_m", cap)
 	cap *= _scale("look_ahead_scale")
@@ -165,8 +165,8 @@ func offset_px(px_per_m: float) -> Vector2:
 func _target_ppm() -> float:
 	var row: Dictionary = modes.get(mode, {"ppm": 32.0})
 	var p: float = row["ppm"]
-	if _car_cam != null and row.has("speed"):
-		var block: Dictionary = row["speed"]
+	if _car_cam != null and row.has(_car_cam.block_name):
+		var block: Dictionary = row[_car_cam.block_name]
 		p = block.get("ppm_rest", p)
 	return p * zoom_k
 

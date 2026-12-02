@@ -13,13 +13,15 @@ signal quit_pressed
 var resume_button: Button
 
 
-## `leave_text` names where leave goes ("" hides the row); `extra` rows are [text, Callable].
-func _init(leave_text: String = "", extra: Array = []) -> void:
+## `leave_text` names where leave goes ("" hides the row); `extra` rows are [text, Callable];
+## `restart` false hides Restart (a mode with nothing to restart from).
+func _init(leave_text: String = "", extra: Array = [], restart: bool = true) -> void:
 	super(&"pause")
 	@warning_ignore_start("return_value_discarded")
 	add_title(Loc.t(&"MENU__PAUSED"))
 	resume_button = add_button(Loc.t(&"MENU__RESUME"), resume_pressed.emit)
-	add_button(Loc.t(&"MENU__RESTART"), restart_pressed.emit)
+	if restart:
+		add_button(Loc.t(&"MENU__RESTART"), restart_pressed.emit)
 	add_button(Loc.t(&"MENU__OPTIONS"), options_pressed.emit)
 	for row: Array in extra:
 		var cb: Callable = row[1]

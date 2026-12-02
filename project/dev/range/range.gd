@@ -6,7 +6,9 @@ extends Node
 ## the test menu when it opened the range. `--demo` drives Rivet by script (RangeDemo, the take);
 ## headless it steps the demo once through and quits (0 when every leg landed a hit).
 
-const KNOWN_FLAGS: PackedStringArray = ["--seed", "--controls", "--pick-view", "--ppm", "--demo"]
+const KNOWN_FLAGS: PackedStringArray = [
+	"--seed", "--controls", "--pick-view", "--ppm", "--demo", "--range-log", "--range-plan"
+]
 const KEYS: String = "res://dev/range/range_keys.json"
 const StreetEntry = preload("res://dev/gauntlet/gauntlet.gd")
 
@@ -18,6 +20,11 @@ var dummies: RangeDummies = RangeDummies.new()
 var demo: RangeDemo
 var view: CollectCallView
 var hud: RangeHud
+## UX-11: the machine read-out, written to `--range-log=<abs.json>` (and from the pause row).
+var read_log: RangeLog = RangeLog.new()
+var log_path: String = ""
+## UX-11: the pause menu's range rows (TestModePause reads them).
+var pause_rows: Array = []
 
 
 func _ready() -> void:
@@ -39,8 +46,11 @@ func _ready() -> void:
 	dummies.setup(session.stage, session.world.context())
 	@warning_ignore("return_value_discarded")
 	arm(session)
-	if args.has("--demo"):
+	_wire_log(args)
+	if args.has("--demo") or args.has("--range-plan"):
 		demo = RangeDemo.new(session, dummies)
+		if args.has("--range-plan"):
+			demo.plan = RangeDemo.legs_of(args.text("--range-plan"))
 		session.world.loop().set_input(demo)
 	if DisplayServer.get_name() == "headless":
 		_simulate()
@@ -62,7 +72,7 @@ static func arm(yard: GauntletSession) -> int:
 
 
 func _simulate() -> void:
-	var ticks: int = RangeDemo.length() if demo != null else 600
+	var ticks: int = demo.length() if demo != null else 600
 	for i: int in ticks:
 		session.step()
 	var struck: int = 0
@@ -73,6 +83,10 @@ func _simulate() -> void:
 	Log.info(
 		"range", "headless: %d ticks, %d of %d posts struck" % [ticks, struck, dummies.posts.size()]
 	)
+	_save_log()
+	if demo != null and not demo.plan.is_empty() and demo.plan != RangeDemo.PLAN:
+		get_tree().quit(0 if demo.landed.size() == demo.plan.size() else 1)
+		return
 	get_tree().quit(0 if demo == null or struck >= 6 else 1)
 
 
@@ -100,8 +114,9 @@ func _open_view(args: ArenaArgs) -> void:
 	add_child(cast)
 	@warning_ignore("return_value_discarded")
 	cast.attach(session.stage, view, session.world.context())
+	var overlays: CombatOverlays = CombatOverlays.attach(view, session.stage, cast)  # n36 hudfx
 	@warning_ignore("return_value_discarded")
-	CombatOverlays.attach(view, session.stage, cast)  # n36 hudfx: bars, numbers, hit tone
+	HintLayer.mount(overlays, session.stage.arena, func() -> int: return session.stage.tick)
 	hud = RangeHud.new()
 	hud.session = session
 	hud.dummies = dummies
@@ -137,7 +152,41 @@ func _input(event: InputEvent) -> void:
 		session.live.note_event(event)
 
 
+func _wire_log(args: ArenaArgs) -> void:
+	log_path = args.text("--range-log", "")
+	read_log.seed_value = run.seed
+	read_log.flags = OS.get_cmdline_user_args()
+	for post: RangePost in dummies.posts:
+		read_log.add_post(post, post.fighter.max_hp)
+	dummies.read_log = read_log
+	pause_rows = [
+		[Loc.t(&"RANGE__SAVE_LOG"), _save_log],
+		[Loc.t(&"RANGE__TURN_AIMED"), _turn_aimed],
+		[Loc.t(&"RANGE__TURN_ALL"), dummies.toggle_all],
+	]
+
+
+func _turn_aimed() -> void:
+	@warning_ignore("return_value_discarded")
+	dummies.toggle_aimed()
+
+
+## Writes the read-out to `--range-log` (or user://range-log.json from the pause row).
+func _save_log() -> void:
+	var path: String = log_path if log_path != "" else "user://range-log.json"
+	if read_log.write(path) == OK:
+		Log.info(
+			"range",
+			(
+				"range log: %d hits, %d kills -> %s"
+				% [read_log.hits.size(), read_log.kills.size(), path]
+			)
+		)
+
+
 func _exit_tree() -> void:
+	if log_path != "":
+		_save_log()
 	if session != null:
 		session.close()
 		session = null

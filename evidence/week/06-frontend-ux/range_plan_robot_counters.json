@@ -1,0 +1,11 @@
+{
+  "doc": "UX-11 example plan: the five robot counters of evidence/n35/types/README.md, front. Area 03 owns the real plans.",
+  "legs": [
+    {"distance_m": 1.1, "kind": "robot_thug", "seconds": 6, "side": "front", "weapon": "chainsaw"},
+    {"distance_m": 1.1, "kind": "robot_gunner", "seconds": 6, "side": "front", "weapon": "katana"},
+    {"distance_m": 1.1, "kind": "sentry_turret", "seconds": 8, "side": "front", "weapon": "chainsaw"},
+    {"distance_m": 1.1, "kind": "shield_robot", "seconds": 6, "side": "front", "weapon": "plasma_sword"},
+    {"distance_m": 1.3, "kind": "war_machine", "seconds": 12, "side": "front", "weapon": "chainsaw"}
+  ],
+  "schema": "gtai.range-plan/1"
+}

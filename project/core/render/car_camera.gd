@@ -8,6 +8,8 @@ extends RefCounted
 static var mode_override: String = ""
 ## The speed camera's state (`--car-cam=speed`): the px/m it eases along, -1 until the first tick.
 var zoom_ppm: float = -1.0
+## The car-row block this camera follows ("speed" or "wide").
+var block_name: String = block_id()
 
 
 ## Seconds of road ahead of a car at `speed` m/s heading `heading`: the ground from the screen
@@ -55,11 +57,16 @@ static func lead_at(per_mps: float, cap_m: float, speed: float) -> float:
 	return minf(per_mps * speed, cap_m)
 
 
-## `--car-cam=speed` (launch_flags.json; `fixed` or absent = the before), or a menu mode's pick.
+## The camera.json car-row block `--car-cam` names: "speed" (36 to 26 px/m with speed) or "wide"
+## (32 px/m, 10 m lead); "" for fixed or absent (48 px/m, 7 m: the before). A menu mode's
+## mode_override wins.
+static func block_id() -> String:
+	var v: String = mode_override if mode_override != "" else LaunchArgs.value("--car-cam")
+	return v if v == "speed" or v == "wide" else ""
+
+
 static func speed_on() -> bool:
-	if mode_override != "":
-		return mode_override == "speed"
-	return LaunchArgs.value("--car-cam") == "speed"
+	return block_id() != ""
 
 
 ## `ticks` sim ticks of the speed zoom from a camera.json car row's `speed` block at `speed`

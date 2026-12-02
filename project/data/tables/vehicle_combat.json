@@ -37,6 +37,11 @@
     }
   },
   "doc": "Cars as combat objects (w07 VC-02..VC-08, `--car-combat`): what weapons do to a car (cars), the fuse, blast and chain (blast), how long wrecks stay as cover (wrecks: a DecayLedger like the corpses), the car against fighters (ram) and the driver's share of the hits on his car (seat). Numbers are combat balance's (area 03) to tune; the proposed ones give a sedan 16 pistol rounds and one direct rocket.",
+  "drive_by": {
+    "doc": "w07 VC-11, read only under --drive-by: a seated one-hand gun fires from the window at rate_k of its cadence with up to spread_deg of extra bend (a fixed pattern by tick). Area 03 tunes both.",
+    "rate_k": 0.75,
+    "spread_deg": 4
+  },
   "ram": {
     "doc": "A moving car against a live hostile in its footprint grown by the body radius: closing speed v_n at least ram_min_mps deals ram_k x (v_n - ram_min_mps) fighter hp as car_ram, knockdown from knock_mps, once per car-fighter pair per gap_ticks; the car loses v_n x m_f / (m_c + m_f) with the fighter's bodies.json class mass unless mass_by_kind names the enemy kind.",
     "gap_ticks": 30,
@@ -52,6 +57,57 @@
   "seat": {
     "doc": "Rivet in the driver's seat: from D2 on he takes seat_share of each hit on his car (owner Call 3, recommended b); a car that blows with him inside throws him out at the door with the blast's rivet_k.",
     "seat_share": 0.25
+  },
+  "street_cars": {
+    "doc": "w07 VC-06, read only under --street-cars: the gauntlet street's parked cars per segment id (at = metres from the segment's origin, x along the street, y across; nose east; kind = a vehicle_handling.json profile). Each car is also a cover_low box in its segment so the squad's route map sees it. No RNG: the same cars on every run.",
+    "kiosk_plaza": [
+      {
+        "at": [
+          4,
+          4.9
+        ],
+        "kind": "sedan"
+      },
+      {
+        "at": [
+          31,
+          -4.9
+        ],
+        "kind": "police_cruiser"
+      }
+    ],
+    "loading_bay": [
+      {
+        "at": [
+          4,
+          4.7
+        ],
+        "kind": "van"
+      },
+      {
+        "at": [
+          24,
+          4.7
+        ],
+        "kind": "pickup"
+      }
+    ],
+    "plain_block": [
+      {
+        "at": [
+          5,
+          -4.9
+        ],
+        "kind": "taxi"
+      },
+      {
+        "at": [
+          24,
+          4.9
+        ],
+        "kind": "sedan"
+      }
+    ]
   },
   "wrecks": {
     "cap": 6,
