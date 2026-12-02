@@ -29,7 +29,6 @@ func before_each() -> void:
 
 func after_each() -> void:
 	PartMaterials.view_px = _view_was
-	HeldLod.enabled = true
 
 
 func test_held_weapons_swap_to_the_small_cell_at_gameplay_zoom() -> void:
@@ -52,14 +51,9 @@ func test_held_weapons_swap_to_the_small_cell_at_gameplay_zoom() -> void:
 		held.free()
 
 
-func test_off_flag_and_other_weapons_keep_the_full_art() -> void:
+func test_other_weapons_keep_the_full_art() -> void:
 	var art: WeaponArt = WeaponArt.new()
 	PartMaterials.view_px = CutRig.SC * 1.0
-	HeldLod.enabled = false
-	var held: HeldLod = art.make_held(&"pistol") as HeldLod
-	held._pick()
-	assert_eq(held.texture, held.full, "--held-small=off")
-	held.free()
 	var bottle: Sprite2D = art.make_held(&"molotov")
 	assert_false(bottle is HeldLod, "no small cell: a plain sprite")
 	bottle.free()

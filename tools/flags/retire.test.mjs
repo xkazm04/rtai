@@ -15,3 +15,11 @@ test('verdict: FP-7 blockers are named; a cold arm with no users is ready', () =
   assert.equal(r.reasons.length, 4);
   assert.match(verdict({ ...base, row: { kind: 'setting' } }).reasons[0], /only arms retire/);
 });
+
+test('staticUsers finds a test that toggles the reader\'s static without naming the flag', async () => {
+  const { staticUsers } = await import('./retire.mjs');
+  const reader = { path: 'project/features/rig_throw.gd', src: 'class_name RigThrow\nstatic var sync: bool = not OS.get_cmdline_user_args().has("--throw-sync=off")\n' };
+  const test1 = { path: 'project/tests/unit/test_throw_sync.gd', src: 'func after_each() -> void:\n\tRigThrow.sync = true\n' };
+  const code = [{ path: reader.path, line: 2, text: reader.src.split('\n')[1], before: true }];
+  assert.deepEqual(staticUsers(code, [reader, test1]).map((u) => `${u.path}:${u.line} ${u.via}`), ['project/tests/unit/test_throw_sync.gd:2 RigThrow.sync']);
+});
