@@ -34,7 +34,7 @@ static func load_table(path: String) -> VehicleCombatRules:
 		Log.error("vehicles", "; ".join(t.errors()))
 		return r
 	var cars: Dictionary = t.object(t.raw, "cars")
-	r.armour = DamageResist._row(cars)
+	r.armour = DamageResist.row_from(cars)
 	var units: Dictionary = t.object(cars, "hp_units")
 	for id: String in units:
 		r.hp_units[StringName(id)] = t.num(units, id)
