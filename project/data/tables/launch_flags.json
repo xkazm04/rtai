@@ -1099,6 +1099,25 @@
       "sim": true,
       "status": "live"
     },
+    "open": {
+      "added": "2026-12-02",
+      "area": "08",
+      "decision": "2026-12-02 DECISION perf/fight-scenes",
+      "flag": "--open",
+      "kind": "dev",
+      "lane": "wk-08-performance",
+      "note": "PF-03: the windows-perf export main scene (dev/perf/perf_entry.gd) opens the fight --open names; the opened entry accepts it",
+      "retire": "keep: the windows-perf export picks its fight",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "arena",
+        "street",
+        "survival",
+        "range",
+        "quest1"
+      ]
+    },
     "own_pieces": {
       "added": "2026-12-01",
       "area": "03",

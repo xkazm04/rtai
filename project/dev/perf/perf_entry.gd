@@ -3,9 +3,9 @@ extends Node
 ## (docs/decisions.md DEVIATION EXP-04 windows-bench), so
 ## `--open=<arena|street|survival|range|quest1>` picks the fight to measure; the opened scene
 ## reads the same command line (its own flags,
-## --frames, --spans, --warm-kills), so nothing is handed over but the scene.
+## --frames, --spans, --warm-kills), so nothing is handed over but the scene. `--open` is a registry
+## row, so the opened entry accepts it.
 
-const KNOWN_FLAGS: PackedStringArray = ["--open"]
 const SCENES: Dictionary[String, String] = {
 	"arena": "res://dev/arena/arena.tscn",
 	"street": "res://dev/gauntlet/gauntlet.tscn",
