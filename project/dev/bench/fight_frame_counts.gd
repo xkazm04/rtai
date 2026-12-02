@@ -13,6 +13,10 @@ const MB: float = 1048576.0
 
 var tex_mb: PackedFloat32Array = PackedFloat32Array()
 var video_mb: PackedFloat32Array = PackedFloat32Array()
+## PF-11 (the soak reads these per wave): nodes, objects and static memory MB every sampled frame.
+var nodes: PackedInt32Array = PackedInt32Array()
+var objects: PackedInt32Array = PackedInt32Array()
+var static_mb: PackedFloat32Array = PackedFloat32Array()
 var uploads_after_warm: int = 0
 var upload_ticks: PackedInt32Array = PackedInt32Array()
 var _played: bool = false
@@ -40,10 +44,13 @@ func sample(tick: int) -> void:
 	@warning_ignore_start("return_value_discarded")
 	tex_mb.append(tex)
 	video_mb.append(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / MB)
-	@warning_ignore_restore("return_value_discarded")
+	static_mb.append(Performance.get_monitor(Performance.MEMORY_STATIC) / MB)
 	_end[0] = _mon(Performance.OBJECT_NODE_COUNT)
 	_end[1] = _mon(Performance.OBJECT_COUNT)
 	_end[2] = _mon(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	nodes.append(_end[0])
+	objects.append(_end[1])
+	@warning_ignore_restore("return_value_discarded")
 	_nodes_max = maxi(_nodes_max, _end[0])
 
 
@@ -61,6 +68,9 @@ func doc() -> Dictionary:
 		},
 		"tex_mb": Array(tex_mb),
 		"video_mb": Array(video_mb),
+		"nodes": Array(nodes),
+		"objects": Array(objects),
+		"static_mb": Array(static_mb),
 	}
 
 
