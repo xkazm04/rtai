@@ -704,9 +704,9 @@
       "flag": "--cop-fire",
       "kind": "experiment",
       "lane": "wk-04-ai",
-      "note": "wk 04 AI-08: city cop rounds told by an aim (M_AIM) and stopped at Rivet (stop), and hurting him (on); off = today; sim true once 09 un-pins test_flag_registry (FP-5)",
+      "note": "wk 04 AI-08: an engaged city cop aims heat.json city.cop_tell_s (M_AIM, the last cop_lock_s held) before each round and Rivet's body stops the round (stop); on = stop for now (no damage yet: owner call C2 picked b); off = today. Read by CityHeatTune into set_police",
       "retire": "7 days after default ON",
-      "sim": false,
+      "sim": true,
       "status": "live",
       "values": [
         "off",

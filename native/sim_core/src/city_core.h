@@ -208,6 +208,8 @@ private:
 	double car_police_speed(const Car &c, double vdes) const;  // police.cpp (heat 2)
 	void car_unload(const Car &c);                    // police.cpp (heat 2)
 	void cop_heat(int i, double dt, double tgx, double tgy);  // police.cpp
+	void cop_aim(int i, double dt, double tgx, double tgy);   // police.cpp (wk 04 AI-08)
+	void cop_shot(int i, double x, double y, double ax, double ay);  // police.cpp
 	void cop_walk(int i, double dt);                  // police.cpp
 	bool cop_search(int i, double x, double y, double &dx, double &dy, double &spd) const;
 	void crowd(int i);                                // contact.cpp
