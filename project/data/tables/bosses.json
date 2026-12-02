@@ -160,10 +160,11 @@
       "boss_tune": {
         "attacks": {
           "charge": {
-            "width_m": 2.6
+            "width_m": 2.8
           },
           "press_slam": {
-            "leap_m": 7
+            "leap_m": 8,
+            "radius_m": 3.8
           }
         }
       },

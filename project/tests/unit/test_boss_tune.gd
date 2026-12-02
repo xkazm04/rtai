@@ -13,8 +13,9 @@ func test_off_is_the_rows_and_on_applies_the_block() -> void:
 	assert_almost_eq(plain.attacks[&"charge"].width_m, 2.0, 1e-6)
 	BossTune.mode = &"on"
 	var tuned: BossSpec = BossSpec.shipped(&"king")
-	assert_almost_eq(tuned.attacks[&"press_slam"].leap_m, 7.0, 1e-6)
-	assert_almost_eq(tuned.attacks[&"charge"].width_m, 2.6, 1e-6)
+	assert_almost_eq(tuned.attacks[&"press_slam"].leap_m, 8.0, 1e-6)
+	assert_almost_eq(tuned.attacks[&"press_slam"].radius_m, 3.8, 1e-6)
+	assert_almost_eq(tuned.attacks[&"charge"].width_m, 2.8, 1e-6)
 	assert_almost_eq(tuned.attacks[&"ram"].width_m, plain.attacks[&"ram"].width_m, 1e-6)
 
 
