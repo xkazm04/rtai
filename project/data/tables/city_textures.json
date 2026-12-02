@@ -268,6 +268,7 @@
     },
     {
       "art": "res://features/city/art/d5/props/lamp_post_ink.png",
+      "breakable": true,
       "class": "prop",
       "id": 24,
       "name": "lamp_post",
@@ -279,6 +280,7 @@
     },
     {
       "art": "res://features/city/art/props/fire_hydrant.png",
+      "breakable": true,
       "class": "prop",
       "id": 25,
       "name": "fire_hydrant",
@@ -290,6 +292,7 @@
     },
     {
       "art": "res://features/city/art/props/trash_can.png",
+      "breakable": true,
       "class": "prop",
       "id": 26,
       "name": "trash_can",
@@ -301,6 +304,7 @@
     },
     {
       "art": "res://features/city/art/props/mailbox.png",
+      "breakable": true,
       "class": "prop",
       "id": 27,
       "name": "mailbox",
@@ -312,6 +316,7 @@
     },
     {
       "art": "res://features/city/art/props/bench.png",
+      "breakable": true,
       "class": "prop",
       "id": 28,
       "name": "bench",
@@ -389,6 +394,7 @@
     },
     {
       "art": "res://features/city/art/props/traffic_light.png",
+      "breakable": true,
       "class": "prop",
       "id": 35,
       "name": "traffic_light",
@@ -400,6 +406,7 @@
     },
     {
       "art": "res://features/city/art/props/street_sign.png",
+      "breakable": true,
       "class": "prop",
       "id": 36,
       "name": "street_sign",
@@ -411,6 +418,7 @@
     },
     {
       "art": "res://features/city/art/props/bollard.png",
+      "breakable": true,
       "class": "prop",
       "id": 37,
       "name": "bollard",
@@ -466,6 +474,7 @@
     },
     {
       "art": "res://features/city/art/props/police_barrier.png",
+      "breakable": true,
       "class": "prop",
       "id": 42,
       "name": "police_barrier",
@@ -477,6 +486,7 @@
     },
     {
       "art": "res://features/city/art/props/barricade.png",
+      "breakable": true,
       "class": "prop",
       "id": 43,
       "name": "barricade",
@@ -1346,6 +1356,7 @@
     },
     {
       "art": "res://features/city/art/props/down_litter_bins.png",
+      "breakable": true,
       "class": "prop",
       "id": 122,
       "name": "down_litter_bins",
@@ -1391,6 +1402,7 @@
     },
     {
       "art": "res://features/city/art/props/down_news_boxes.png",
+      "breakable": true,
       "class": "prop",
       "id": 126,
       "name": "down_news_boxes",

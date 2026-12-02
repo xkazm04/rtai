@@ -24,6 +24,8 @@ var solid: Array[bool] = []
 ## Whether a texture casts the offset shadow copy (city_textures `shadow`, default true); false for
 ## see-through art (a net, a pot's mesh), where the dark copy showed through the card.
 var shadowed: Array[bool] = []
+## w07 VC-16: what a car or a blast knocks flat under --props-break (city_textures `breakable`).
+var breakable: Array[bool] = []
 ## Which zone row paints each chunk (city_district.json zones + zone_map); one `mixed` by default.
 var zones: CityZones = CityZones.new()
 var _tiles: TilePainter = null
@@ -41,6 +43,8 @@ func _init(p_seed: int, texture_table: Dictionary) -> void:
 		solid.append(is_solid)
 		var casts: bool = row.get("shadow", true)
 		shadowed.append(casts)
+		var knocks: bool = row.get("breakable", false)
+		breakable.append(knocks)
 	_tiles = TilePainter.new()
 
 

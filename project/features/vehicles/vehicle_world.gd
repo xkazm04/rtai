@@ -9,6 +9,8 @@ extends RefCounted
 const CAR_STRIDE: int = 8
 ## people_near() record: slot, x, y, dead (0/1).
 const PERSON_STRIDE: int = 4
+## w07 VC-16 breakables_near() record: an id triple (chunk x, chunk y, command), x, y, reach (m).
+const BREAK_STRIDE: int = 6
 
 
 ## Called once per tick before any query (a subclass drops its cached snapshot here).
@@ -27,6 +29,26 @@ func people_near(_at: Vector2, _radius: float) -> PackedFloat64Array:
 ## A solid 1 m cell (building, prop, unloaded) at (x, y).
 func solid(_x: float, _y: float) -> bool:
 	return false
+
+
+## w07 VC-16 (--props-break): standing breakable props near `at` (BREAK_STRIDE records). Base:
+## none, the before.
+func breakables_near(_at: Vector2, _radius: float) -> PackedFloat64Array:
+	return PackedFloat64Array()
+
+
+## Knocks the prop of breakables_near() record `rec` (at offset `o`) flat: true when it stood.
+func knock_prop(_rec: PackedFloat64Array, _o: int) -> bool:
+	return false
+
+
+## A blast at `at` knocks every breakable within `radius`; the count knocked.
+func knock_near(at: Vector2, radius: float) -> int:
+	var recs: PackedFloat64Array = breakables_near(at, radius)
+	var n: int = 0
+	for o: int in range(0, recs.size(), BREAK_STRIDE):
+		n += 1 if knock_prop(recs, o) else 0
+	return n
 
 
 ## The 1 m cell code under (x, y) (SimConst C_*): what a kerb bump reads. Base: open lane.

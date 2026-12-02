@@ -14,6 +14,11 @@ const WALL_E: float = 0.2
 const BURN_S: float = 24.0
 const NOSE_M: float = 1.5
 const FIRE_R: float = 1.2
+## w07 VC-16 (--props-break): from KNOCK_MPS a car knocks a breakable prop flat, keeping
+## KNOCK_KEEP of its speed and losing KNOCK_HP (the plan: 10-20 % speed, at most 8 hp).
+const KNOCK_MPS: float = 6.0
+const KNOCK_KEEP: float = 0.85
+const KNOCK_HP: float = 4.0
 
 ## Sim slots this tick: people struck [slot, killed 0/1] pairs, and traffic speed changes.
 var struck: PackedInt32Array = PackedInt32Array()
@@ -58,6 +63,24 @@ func hull(b: VehicleBody, world: VehicleWorld) -> void:
 	if worst > 0.0:
 		@warning_ignore("return_value_discarded")
 		_rules.hurt(b, worst)
+
+
+## w07 VC-16: breakable props the hull touches at KNOCK_MPS or more fall flat (their cells open
+## before hull() runs); each costs KNOCK_KEEP of the speed and KNOCK_HP.
+func props(b: VehicleBody, world: VehicleWorld) -> void:
+	if b.speed() < KNOCK_MPS:
+		return
+	var recs: PackedFloat64Array = world.breakables_near(b.pos, HALF_L + 1.0)
+	var right: Vector2 = Vector2(-b.head.y, b.head.x)
+	for o: int in range(0, recs.size(), VehicleWorld.BREAK_STRIDE):
+		var d: Vector2 = Vector2(recs[o + 3], recs[o + 4]) - b.pos
+		var reach: float = recs[o + 5]
+		if absf(d.dot(b.head)) > HALF_L + reach or absf(d.dot(right)) > HALF_W + reach:
+			continue
+		if world.knock_prop(recs, o):
+			b.vel *= KNOCK_KEEP
+			@warning_ignore("return_value_discarded")
+			_rules.hurt_hp(b, KNOCK_HP)
 
 
 ## Against every sim car near b: separate, exchange the impulse, record the traffic car's dv.

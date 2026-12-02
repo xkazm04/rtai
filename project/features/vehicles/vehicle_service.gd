@@ -177,6 +177,7 @@ func _collide(b: VehicleBody) -> void:
 	_contacts.burn(b, world)
 	if b.speed() < 0.05 and b != driving:
 		return
+	_contacts.props(b, world)  # w07 VC-16: before hull, so a knocked prop's cells are open
 	_contacts.hull(b, world)
 	_contacts.people(b, world)
 	for o: VehicleBody in cars:
