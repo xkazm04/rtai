@@ -1,0 +1,827 @@
+{
+	"schema": "gtai.blade-volumes/1",
+	"label": "cb-hits",
+	"head": "fc418e160",
+	"tick_rate": 60,
+	"weapons": [
+		{
+			"weapon": "hands",
+			"weapon_id": "claw",
+			"cells": 60,
+			"drawn_no_hit": 2,
+			"hit_not_drawn": 6,
+			"both": 4,
+			"neither": 48,
+			"drawn_no_hit_after_test": 2,
+			"hit_test_ks": [
+				2
+			],
+			"cut_window": [
+				1,
+				7
+			],
+			"shown_window": [
+				4,
+				8
+			],
+			"overlap_window": [
+				4,
+				8
+			],
+			"pixel_window": null,
+			"reach_m": 1.4,
+			"cone_dot": 0.5,
+			"mover": {
+				"trials": 14,
+				"hit": 12,
+				"drawn": 13,
+				"drawn_no_hit": 1,
+				"hit_not_drawn": 0,
+				"rows": [
+					{
+						"lag": -10,
+						"dir": 1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							5,
+							6,
+							7
+						]
+					},
+					{
+						"lag": 0,
+						"dir": 1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							5,
+							6,
+							7
+						]
+					},
+					{
+						"lag": 10,
+						"dir": 1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							4,
+							5,
+							6,
+							7
+						]
+					},
+					{
+						"lag": 20,
+						"dir": 1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							4,
+							5,
+							6,
+							7
+						]
+					},
+					{
+						"lag": 30,
+						"dir": 1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							4,
+							5,
+							6
+						]
+					},
+					{
+						"lag": 45,
+						"dir": 1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							4,
+							5,
+							6
+						]
+					},
+					{
+						"lag": 60,
+						"dir": 1,
+						"hit": false,
+						"drawn": true,
+						"drawn_ks": [
+							4,
+							5,
+							6
+						]
+					},
+					{
+						"lag": -10,
+						"dir": -1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							4,
+							5,
+							6,
+							7
+						]
+					},
+					{
+						"lag": 0,
+						"dir": -1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							4,
+							5,
+							6,
+							7
+						]
+					},
+					{
+						"lag": 10,
+						"dir": -1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							5,
+							6,
+							7
+						]
+					},
+					{
+						"lag": 20,
+						"dir": -1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							4,
+							5,
+							6,
+							7
+						]
+					},
+					{
+						"lag": 30,
+						"dir": -1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							4,
+							5,
+							6,
+							7
+						]
+					},
+					{
+						"lag": 45,
+						"dir": -1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							4,
+							5,
+							6,
+							7,
+							8
+						]
+					},
+					{
+						"lag": 60,
+						"dir": -1,
+						"hit": false,
+						"drawn": false,
+						"drawn_ks": []
+					}
+				]
+			}
+		},
+		{
+			"weapon": "chainsaw",
+			"weapon_id": "chainsaw",
+			"cells": 60,
+			"drawn_no_hit": 0,
+			"hit_not_drawn": 10,
+			"both": 1,
+			"neither": 49,
+			"drawn_no_hit_after_test": 0,
+			"hit_test_ks": [
+				9,
+				22,
+				30
+			],
+			"cut_window": [
+				8,
+				15
+			],
+			"shown_window": [
+				10,
+				10
+			],
+			"overlap_window": [
+				10,
+				10
+			],
+			"pixel_window": [
+				0,
+				48
+			],
+			"reach_m": 1.65,
+			"cone_dot": 0.8,
+			"mover": {
+				"trials": 14,
+				"hit": 13,
+				"drawn": 0,
+				"drawn_no_hit": 0,
+				"hit_not_drawn": 13,
+				"rows": [
+					{
+						"lag": -10,
+						"dir": 1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 0,
+						"dir": 1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 10,
+						"dir": 1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 20,
+						"dir": 1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 30,
+						"dir": 1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 45,
+						"dir": 1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 60,
+						"dir": 1,
+						"hit": false,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": -10,
+						"dir": -1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 0,
+						"dir": -1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 10,
+						"dir": -1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 20,
+						"dir": -1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 30,
+						"dir": -1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 45,
+						"dir": -1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 60,
+						"dir": -1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					}
+				]
+			}
+		},
+		{
+			"weapon": "electro_baton",
+			"weapon_id": "electro_baton",
+			"cells": 60,
+			"drawn_no_hit": 6,
+			"hit_not_drawn": 2,
+			"both": 15,
+			"neither": 37,
+			"drawn_no_hit_after_test": 4,
+			"hit_test_ks": [
+				2
+			],
+			"cut_window": [
+				0,
+				5
+			],
+			"shown_window": [
+				0,
+				19
+			],
+			"overlap_window": [
+				0,
+				19
+			],
+			"pixel_window": null,
+			"reach_m": 2.2,
+			"cone_dot": 0.6,
+			"mover": {
+				"trials": 14,
+				"hit": 14,
+				"drawn": 12,
+				"drawn_no_hit": 0,
+				"hit_not_drawn": 2,
+				"rows": [
+					{
+						"lag": -10,
+						"dir": 1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							1,
+							14,
+							15,
+							16
+						]
+					},
+					{
+						"lag": 0,
+						"dir": 1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							1,
+							15,
+							16,
+							17,
+							18,
+							19
+						]
+					},
+					{
+						"lag": 10,
+						"dir": 1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							1,
+							16,
+							17,
+							18,
+							19
+						]
+					},
+					{
+						"lag": 20,
+						"dir": 1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							1,
+							17,
+							18,
+							19
+						]
+					},
+					{
+						"lag": 30,
+						"dir": 1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							18,
+							19
+						]
+					},
+					{
+						"lag": 45,
+						"dir": 1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 60,
+						"dir": 1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": -10,
+						"dir": -1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							1,
+							16,
+							17,
+							18,
+							19
+						]
+					},
+					{
+						"lag": 0,
+						"dir": -1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							1,
+							15,
+							16,
+							17,
+							18,
+							19
+						]
+					},
+					{
+						"lag": 10,
+						"dir": -1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							1,
+							15,
+							16
+						]
+					},
+					{
+						"lag": 20,
+						"dir": -1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							1,
+							14,
+							15
+						]
+					},
+					{
+						"lag": 30,
+						"dir": -1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							1,
+							13,
+							14,
+							15
+						]
+					},
+					{
+						"lag": 45,
+						"dir": -1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							1,
+							12,
+							13,
+							14
+						]
+					},
+					{
+						"lag": 60,
+						"dir": -1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							3,
+							11,
+							12,
+							13
+						]
+					}
+				]
+			}
+		},
+		{
+			"weapon": "katana",
+			"weapon_id": "katana",
+			"cells": 60,
+			"drawn_no_hit": 5,
+			"hit_not_drawn": 15,
+			"both": 4,
+			"neither": 36,
+			"drawn_no_hit_after_test": 5,
+			"hit_test_ks": [
+				4
+			],
+			"cut_window": [
+				3,
+				9
+			],
+			"shown_window": [
+				4,
+				15
+			],
+			"overlap_window": [
+				4,
+				15
+			],
+			"pixel_window": [
+				0,
+				25
+			],
+			"reach_m": 2.25,
+			"cone_dot": 0.32,
+			"mover": {
+				"trials": 14,
+				"hit": 12,
+				"drawn": 0,
+				"drawn_no_hit": 0,
+				"hit_not_drawn": 12,
+				"rows": [
+					{
+						"lag": -10,
+						"dir": 1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 0,
+						"dir": 1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 10,
+						"dir": 1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 20,
+						"dir": 1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 30,
+						"dir": 1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 45,
+						"dir": 1,
+						"hit": false,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 60,
+						"dir": 1,
+						"hit": false,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": -10,
+						"dir": -1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 0,
+						"dir": -1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 10,
+						"dir": -1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 20,
+						"dir": -1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 30,
+						"dir": -1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 45,
+						"dir": -1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 60,
+						"dir": -1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					}
+				]
+			}
+		},
+		{
+			"weapon": "plasma_sword",
+			"weapon_id": "plasma_sword",
+			"cells": 60,
+			"drawn_no_hit": 8,
+			"hit_not_drawn": 9,
+			"both": 6,
+			"neither": 37,
+			"drawn_no_hit_after_test": 8,
+			"hit_test_ks": [
+				5
+			],
+			"cut_window": [
+				4,
+				13
+			],
+			"shown_window": [
+				5,
+				19
+			],
+			"overlap_window": [
+				5,
+				19
+			],
+			"pixel_window": [
+				0,
+				31
+			],
+			"reach_m": 2.2,
+			"cone_dot": -0.2,
+			"mover": {
+				"trials": 14,
+				"hit": 14,
+				"drawn": 3,
+				"drawn_no_hit": 0,
+				"hit_not_drawn": 11,
+				"rows": [
+					{
+						"lag": -10,
+						"dir": 1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 0,
+						"dir": 1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 10,
+						"dir": 1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 20,
+						"dir": 1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 30,
+						"dir": 1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 45,
+						"dir": 1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 60,
+						"dir": 1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							7,
+							8,
+							9
+						]
+					},
+					{
+						"lag": -10,
+						"dir": -1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 0,
+						"dir": -1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 10,
+						"dir": -1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 20,
+						"dir": -1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 30,
+						"dir": -1,
+						"hit": true,
+						"drawn": false,
+						"drawn_ks": []
+					},
+					{
+						"lag": 45,
+						"dir": -1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							10
+						]
+					},
+					{
+						"lag": 60,
+						"dir": -1,
+						"hit": true,
+						"drawn": true,
+						"drawn_ks": [
+							7,
+							9,
+							10,
+							11
+						]
+					}
+				]
+			}
+		}
+	]
+}
