@@ -85,3 +85,23 @@ func test_off_leaves_no_purse() -> void:
 	assert_null(other.purse)
 	assert_false(other.to_result().has("purse"))
 	s.close()
+
+
+func test_spending_exactly_what_is_left_works_and_unknown_kinds_pay_tier_one() -> void:
+	var purse: RunPurse = run.purse
+	purse.add(15, &"test")
+	assert_true(purse.spend(15, &"test"))
+	assert_eq(purse.left(), 0)
+	var odd: Array[StringName] = [&"no_such_kind"]
+	assert_eq(purse.wave_value(odd, {}, 0, false), 1 + 5)
+
+
+func test_credit_pays_the_flawless_share_only_when_the_wave_cost_no_hp() -> void:
+	var tiers: Dictionary[StringName, int] = {&"patrol_cop": 1}
+	var clean: Dictionary = {"n": 1, "damage_taken": 0.0}
+	var hurt: Dictionary = {"n": 1, "damage_taken": 4.0}
+	assert_eq(run.purse.credit(clean, _cops(13), tiers), 25)
+	assert_eq(run.purse.credit(hurt, _cops(13), tiers), 19)
+	var scrap: int = hurt["scrap"]
+	assert_eq(scrap, 19)
+	assert_eq(run.purse.earned, 44)
