@@ -66,3 +66,8 @@ func test_defaults_and_tick_counters() -> void:
 	assert_eq(lines[0], "Seed 0")
 	assert_eq(lines[1], "Reached wave 0")
 	assert_eq(lines[2], "Seconds per wave: 2 s / 1 s")
+
+
+func test_a_death_with_no_wave_reads_wave_zero() -> void:
+	var lines: PackedStringArray = ResultsPage.describe({"death": {"by": "swat"}})
+	assert_eq(lines[2], "Down in wave 0, by the swat")

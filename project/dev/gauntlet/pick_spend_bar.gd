@@ -45,9 +45,12 @@ func refresh() -> void:
 	if purse == null or _reroll == null:
 		return
 	var spend: RestSpend = waves.spend
+	var pad: bool = GlyphPolicy.pad_prompts(InputDevice.shared().pad)
 	_reroll.text = tr("GAUNTLET__REROLL").format({"price": spend.reroll_price(purse)})
+	_reroll.text += "  [%s]" % ActionLabels.name_of(REROLL_ACTION, pad)  # 06: the key
 	_reroll.disabled = not spend.can_reroll(purse)
 	_extra.text = tr("GAUNTLET__EXTRA_PICK").format({"price": spend.extra_price(purse)})
+	_extra.text += "  [%s]" % ActionLabels.name_of(EXTRA_ACTION, pad)
 	_extra.disabled = not spend.can_buy_extra(purse, waves.pending.size())
 
 

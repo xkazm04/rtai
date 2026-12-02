@@ -40,6 +40,17 @@ Branch `wk-06-frontend`, last commit `b03363309`, with int-week merged in (`4719
 | UX-09a `hints.json` + pure `HintRules` | PARTIAL | `73024ef75` | 12 rule timelines pass; the on-screen hint layer and its mount are not built |
 | UX-06, UX-08, UX-10, UX-11, UX-13, UX-14, UX-15, UX-16 | see session 2 | | |
 
+### Session 4 (2026-12-02)
+
+| Item | State | Commit | Bar → measured |
+|---|---|---|---|
+| Mutation re-run with the new tests (`--max=10`) | DONE | on `b1f11329b` | `menu_stack.gd` 4/14 → 6/8 + 1 timeout (75 %); `pause_host.gd` 10/15 → 9/10 (90 %); `range_log.gd` 7/15 → 7/10 (70 %); `hud_vitals.gd` 5/10 (50 %). Tests for the survivors left after that are in `916289629` (echoed cancel and pause, range-log save and seed default, zero-time DPS). Equivalent or view-only survivors: `menu_stack.gd:97` (the deferred focus only runs outside a tree, a scenario's case), `range_log.gd:15` (the seed default is overwritten by the range), all 5 `hud_vitals.gd` survivors (`_draw` geometry: plate padding, the tail plate, the number's offset; the vitals stills judge these) |
+| results_page / rebind_model survivors | see below | `916289629` | tests for every listed survivor (the Back and Workshop rows, the footer, `seed` / `wave_reached` defaults, the ticks → seconds divisor; rebind rows kept per action and device, a released key neither binds nor cancels); re-run (`--max=10`): `results_page.gd` 7/8 (88 %), `rebind_model.gd` 8/9 (89 %). The two survivors are equivalent or now covered: `results_page.gd:62` (a death with no wave, test added after the run), `rebind_model.gd:22` (`_since_ms`'s initial value, always set by `begin()`) |
+| 02's spend bar on the new actions | DONE | (this commit) | `PickSpendBar` re-rolls on `card_reroll` (and still `weapon_slot_4`) and buys the second card on `card_extra` since `2366241c0`; both buttons now name their key for the device in hand. 02's new prices (re-roll 20, second card 40) are 02's data; nothing in 06 hard-codes them |
+| Car numbers still | DONE | `3843d8eed` | `stills/car_numbers.png` (1920x1080, `--range-cars`, each car hit once): every "3.5" sits on its hull, so `ArenaCarCombat.screen_anchor` and the damage numbers share the world canvas; no anchor fix. The parked row moved to 3.2 m spacing (2.6 m drew the hulls overlapping) |
+| HeatZoneCue mounted | DONE | `916289629` | the city sandbox (`boot/world.gd`, +1 line: World registers `CityHeat` through `HeatZoneCue.track`, the city view mounts the cue) draws 02's zone only under `--heat-zone=on`; quest 1 has no search zone (CityHeat builds it only without a quest meter). Not filmed: the zone needs `--heat-ladder=on --heat-zone=on` and a chase |
+| Vitals stills at 1920x1080 | DONE | `3843d8eed` | `--resolution 1920x1080`: `vitals_32ppm_1920x1080.png`, `vitals_48ppm_1920x1080.png` (the 48 px/m take reads like 32: the range's `--pick-view` tilt70 camera keeps its own scale; flagged) |
+
 ### Session 3 (2026-12-02)
 
 | Item | State | Commit | Bar → measured |

@@ -714,3 +714,4 @@
 {"branch":"wk-06-frontend","date":"2026-12-02","file":"project/dev/test_menu","from":374,"metric":"dev_loc","reason":"wk 06: 02's search-zone cue mounted on the city view (one line in boot/world.gd, 200 -> 201) and the car-number still script (dev)","to":825}
 {"branch":"wk-06-frontend","date":"2026-12-02","file":"project/dev/test_menu","from":374,"metric":"dev_loc","reason":"wk 06: the car-number still script reads the session typed (dev)","to":826}
 {"branch":"wk-02-core","date":"2026-12-02","file":"project/dev/sim","from":1091,"metric":"dev_loc","reason":"wk02 CL-16 escape probe drives along the road graph (dev/sim)","to":2166}
+{"branch":"wk-06-frontend","date":"2026-12-02","file":"project/dev/gauntlet","from":2760,"metric":"dev_loc","reason":"wk 06: 02's spend bar names its keys (two lines in dev/gauntlet)","to":2982}
