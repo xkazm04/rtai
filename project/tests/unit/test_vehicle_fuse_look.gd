@@ -67,8 +67,21 @@ func test_shards_are_dealt_from_the_car_id() -> void:
 
 func test_a_seated_rivet_hides() -> void:
 	var r: Fighter = Fighter.new()
-	var rigs: CharacterRigs = autofree(CharacterRigs.new())
+	r.id = 7
+	var layer: Node2D = Node2D.new()
+	add_child_autofree(layer)
+	var rigs: CharacterRigs = CharacterRigs.new()
+	layer.add_child(rigs)
+	var held: RivetHeldView = RivetHeldView.new()
+	held.rivet_id = 7
+	layer.add_child(held)
+	var other: RivetHeldView = RivetHeldView.new()
+	other.rivet_id = 8
+	layer.add_child(other)
 	r.set_meta(ArenaCarSeat.SEATED, true)
-	ArenaCarSeat.show_rivet(rigs, r)  # no rig: nothing to hide, no error
-	var seated: bool = r.get_meta(ArenaCarSeat.SEATED, false)
-	assert_true(seated)
+	ArenaCarSeat.show_rivet(rigs, r)
+	assert_false(held.visible, "his held gun hides while he sits in the car")
+	assert_true(other.visible, "nobody else's")
+	r.set_meta(ArenaCarSeat.SEATED, false)
+	ArenaCarSeat.show_rivet(rigs, r)
+	assert_true(held.visible, "out of the car it shows again")

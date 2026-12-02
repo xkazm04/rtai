@@ -59,12 +59,18 @@ func solid(x: float, y: float) -> bool:
 	return false
 
 
-## wk 05 GA-21 (d): Rivet's rig (and its held gun) hides while he sits in a car; the car card is
-## his read. Before: his figure stood in the middle of the car's roof.
+## wk 05 GA-21 (d): Rivet's rig, held gun and reload magazine hide while he sits in a car; the
+## car card is his read. Before: his figure stood in the middle of the car's roof.
 static func show_rivet(rigs: CharacterRigs, r: Fighter) -> void:
+	var seated: bool = r.get_meta(SEATED, false)
 	var rig: CutRig = rigs.rig_for(r.id)
 	if rig != null:
-		rig.visible = not r.get_meta(SEATED, false)
+		rig.visible = not seated
+	var layer: Node = rigs.get_parent()
+	if layer != null:
+		for n: Node in layer.get_children():  # the held gun and the reload magazine follow his rig
+			if n is CanvasItem and n.get("rivet_id") == r.id:
+				(n as CanvasItem).visible = not seated
 
 
 ## For 06 ("1: drive"): the car Rivet at `at` could get into now (the nearest not wrecked within
