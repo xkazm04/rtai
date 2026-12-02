@@ -107,3 +107,10 @@ func test_run_end_lines_show_scrap_and_with_a_ledger_salvage_and_the_workshop() 
 	var lines: Array = RunSummary.rows({"mode": "gauntlet"})
 	assert_eq(lines, ["Salvage: +12 (now 0)", "Best: 6 waves cleared"])
 	assert_eq(lines.size(), 2, "salvage 0 affords nothing")
+
+
+func test_an_unknown_row_costs_minus_one_and_a_duplicate_id_is_named() -> void:
+	var ladder: UnlockLadder = UnlockLadder.shipped()
+	assert_eq(ladder.cost("no_such_row"), -1)
+	ladder.rows.append({"id": "hull_1", "kind": "hull", "cost": 1})
+	assert_eq(ladder.validate(), ["duplicate row hull_1"] as Array[String])

@@ -12,7 +12,7 @@ const L = ['# CL-16 escape probe: before (both flags off) | after (--heat-ladder
   'Median over seeds 1-5; seconds to heat 0 (capped runs count as 180 s), re-sightings while fleeing, most cops engaged.', '',
   '| Script | Level | Seconds to 0, before | after | Re-sightings, before | after | Cops engaged, before | after |', '|---|---|---|---|---|---|---|---|'];
 const rowsOut = [];
-for (const s of ['hide', 'walk', 'drive']) for (const lv of [1, 2, 3]) {
+for (const s of ['hide', 'walk', 'drive', 'dash']) for (const lv of [1, 2, 3]) {
   const sb = cell(b, s, lv, 'seconds_to_zero'), sa = cell(a, s, lv, 'seconds_to_zero');
   const rb = cell(b, s, lv, 'resights'), ra = cell(a, s, lv, 'resights');
   const cb = cell(b, s, lv, 'cops_engaged_max'), ca = cell(a, s, lv, 'cops_engaged_max');
@@ -25,7 +25,7 @@ const bars = [
   ['hide cools >= 2x slower than drive, heat 2 (after)', g('hide', 2, 'after') >= 2 * g('drive', 2, 'after')],
   ['hide cools >= 2x slower than drive, heat 3 (after)', g('hide', 3, 'after') >= 2 * g('drive', 3, 'after')],
   ['drive from heat 3 reaches 0 in <= 60 s (after)', g('drive', 3, 'after') <= 60],
-  ['re-sightings while fleeing not lower (walk+drive, all levels)', ['walk', 'drive'].every((s) => [1, 2, 3].every((lv) => g(s, lv, 'resight_after') >= g(s, lv, 'resight_before')))],
+  ['re-sightings while fleeing not lower (walk+drive, all levels)', ['walk', 'drive', 'dash'].every((s) => [1, 2, 3].every((lv) => g(s, lv, 'resight_after') >= g(s, lv, 'resight_before')))],
 ];
 L.push('', '## Bars', '', ...bars.map(([t, ok]) => `- ${ok ? 'PASS' : 'MISS'}: ${t}`), '');
 writeFileSync(out, L.join('\n'));
