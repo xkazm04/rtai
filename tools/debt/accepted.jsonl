@@ -718,3 +718,4 @@
 {"branch":"wk-06-frontend","date":"2026-12-02","file":"project/dev/gauntlet","from":2760,"metric":"dev_loc","reason":"wk 06: 02's spend bar names its keys (two lines in dev/gauntlet)","to":2982}
 {"branch":"wk-02-core","date":"2026-12-02","file":"project/dev/gauntlet/pick_stills.gd","from":0,"metric":"direct_cmdline_reads","reason":"wk02 pick-screen and workshop stills script (dev/gauntlet)","to":1}
 {"branch":"wk-02-core","date":"2026-12-02","file":"project/dev/gauntlet","from":2760,"metric":"dev_loc","reason":"wk02 pick-screen and workshop stills script (dev/gauntlet)","to":3059}
+{"branch":"int-week","date":"2026-12-02","file":"project/dev/gauntlet","from":2760,"metric":"dev_loc","reason":"int-week merge: dev/gauntlet 2760->3062 = 02's pick_stills/workshop/purse dev scenes plus 06's spend-bar key wiring, each accepted on its own branch at a lower count","to":3062}
