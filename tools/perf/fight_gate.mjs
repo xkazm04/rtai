@@ -23,7 +23,7 @@
 // (nvidia-smi, --no-gpu skips); a scene is VOID and the tool exits 3 when the A/A p50 floor
 // half-width is over --floor-max (0.3 ms) or others' cores median over --load-max (2.0). An arm can
 // come from another export (`name@<dir>:flags`, the dir holding RTAI-bench.exe) and set env vars
-// (`name:flags^ENV=VALUE`).
+// (`name:flags^ENV=VALUE`); a flag written `+<token>` is an engine argument (`+--audio-driver +Dummy`).
 // Writes <out>/gate.json (gtai.fight-gate/1) and each run's frame log and console log.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -39,13 +39,20 @@ import { ALIGN_MIN, minSeries, minStats, parseArm, spikes, voidOf } from './min_
 
 export const ENGINE = ['--screen', '0', '--rendering-driver', 'd3d12', '--disable-vsync', '--fixed-fps', '60',
   '--resolution', '1920x1080'];
+// PF-03: the exported `windows-perf` (main scene dev/perf/perf_entry.tscn) opens the fight `--open`
+// names; the street, survival and range presets are deterministic (seeded bots). Quest 1 is not here:
+// a release build has no --autostart (by design); its frames come from dev/bench/quest1_frames.gd.
 export const SCENES = {
-  city: ['--bot=reel', '--reel=pit', '--arena=city', '--riot', '--rigs',
+  city: ['--open=arena', '--bot=reel', '--reel=pit', '--arena=city', '--riot', '--rigs',
     '--loadout=pistol,plasma_rifle,rocket_launcher,molotov', '--ppm=32', '--clean', '--view=combo', '--frames-ticks=2100'],
-  horde: ['--bot=gunplay', '--weapon=gatling', '--horde', '--cam=fight', '--rigs', '--ppm=32', '--clean',
+  horde: ['--open=arena', '--bot=gunplay', '--weapon=gatling', '--horde', '--cam=fight', '--rigs', '--ppm=32', '--clean',
     '--view=combo', '--frames-ticks=1800'],
+  street: ['--open=street', '--seed=7', '--bot=average', '--pick=greedy', '--controls=wheel', '--pick-view', '--waves=3'],
+  survival: ['--open=survival', '--seed=1', '--bot=average', '--waves=3', '--pick-view', '--frames-ticks=5400'],
+  range: ['--open=range', '--demo', '--frames-ticks=1800'],
 };
 const DIR = join(ROOT, 'build', 'export', 'fight-gate');
+export const PRESET = 'windows-perf'; // PF-03 (was windows-showcase, whose arena main scene took no --open)
 const EXE = join(DIR, 'RTAI-bench.exe'); // the name the run ledger's process scan counts
 const METRICS = ['p50', 'p99', 'worst', 'over25', 'cpu'];
 // Cores the rest of the machine took during a run (GetSystemTimes minus this run): any process, not
@@ -104,6 +111,11 @@ function cpuRun(args, log, arm = {}) {
         out: existsSync(log) ? readFileSync(log, 'utf8') : '' });
     });
   });
+}
+
+/** An arm's tokens split: `+<token>` are engine arguments (before `--`), the rest user flags. */
+export function splitEngine(tokens) {
+  return { engine: tokens.filter((t) => t.startsWith('+')).map((t) => t.slice(1)), user: tokens.filter((t) => !t.startsWith('+')) };
 }
 
 /** PF-04: GPU busy % every 500 ms (nvidia-smi) and the most other GPU compute apps seen; stop()
@@ -166,9 +178,10 @@ async function runOne(scene, arm, round, outDir, o) {
   const calm = await settle(o.quiet, o.quietWait);
   const file = resolve(outDir, `${scene}-${arm.name}-${round}.json`).replace(/\\/g, '/');
   const others = contention().count;
-  const user = [...SCENES[scene], ...arm.user, `--frames=${file}`];
+  const { engine, user: own } = splitEngine(arm.user); // PF-07: `+--audio-driver +Dummy` go before `--`
+  const user = [...SCENES[scene], ...own, `--frames=${file}`];
   const gpu = o.gpu ? gpuSampler() : null;
-  const { cpu, out } = await cpuRun([...ENGINE, '--', ...user], file.replace(/\.json$/, '.log'), arm);
+  const { cpu, out } = await cpuRun([...ENGINE, ...engine, '--', ...user], file.replace(/\.json$/, '.log'), arm);
   const g = gpu ? gpu.stop() : { mean: NaN, max: NaN, apps: NaN };
   const errors = (out.match(new RegExp(SCRIPT_ERROR.source, 'g')) ?? []).length;
   if (cpu.error || cpu.exit !== 0 || !existsSync(file)) {
@@ -222,7 +235,7 @@ export function report(scene, sum, runs, arms) {
 
 async function prepare() {
   mkdirSync(DIR, { recursive: true });
-  const exp = await runGodot(['--headless', '--export-release', 'windows-showcase', '../build/export/fight-gate/RTAI-bench.exe'],
+  const exp = await runGodot(['--headless', '--export-release', PRESET, '../build/export/fight-gate/RTAI-bench.exe'],
     { headless: false, name: 'fight-gate-export' });
   if (exp.status !== 0 || !existsSync(EXE)) throw new Error(`export failed: ${exp.out.slice(-300)}`);
 }

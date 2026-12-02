@@ -1,10 +1,12 @@
 {
   "keep": "until 2026-12-15",
   "owner_area": "08",
-  "purpose": "perf lane (d9): the live frame-budget overlay (`--perf-hud`), bottom right, over every view.",
+  "purpose": "perf: the live frame-budget overlay (--perf-hud) and the windows-perf export entry (PF-03 perf_entry: --open=<arena|street|survival|range|quest1>).",
   "schema": "gtai.dev-manifest/1",
   "users": [
     "dev project/dev/bench/city_bench.gd",
-    "dev project/dev/bench/fight_frames.gd"
+    "dev project/dev/bench/fight_frames.gd",
+    "export project/export_presets.cfg (windows-perf) and project/project.godot run/main_scene.perf",
+    "tool tools/perf/fight_gate.mjs"
   ]
 }
