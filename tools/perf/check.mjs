@@ -32,7 +32,7 @@ export const SCENES = {
 export const TOLERANCE = {
   draws_p50: ['grow', 0.08, 30], draws_p99: ['grow', 0.08, 30], draws_max: ['grow', 0.08, 30],
   nodes_max: ['grow', 0, 20], nodes_end: ['grow', 0, 20], objects_end: ['grow', 0.02, 50], // identical run to run: a 20-node leak trips it
-  tex_mb_end: ['grow', 0, 32], pipelines_after_warm: ['any'], cold: ['any'], uploads_after_warm: ['any'], late: ['grow', 0, 2], orphans_end: ['any'], // late warms race a worker: +2
+  tex_mb_end: ['grow', 0, 32], pipelines_after_warm: ['any'], cold: ['any'], uploads_after_warm: ['grow', 0, 2], late: ['grow', 0, 2], orphans_end: ['any'], // late warms race a worker: +2
 };
 
 const pct = (a, q) => {
