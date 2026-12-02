@@ -67,7 +67,8 @@ export function sides(a, { head, mainSha, resolve = (r) => r }) {
 }
 
 function common(a, side) {
-  return ['--seed=' + a.seed, '--bot=' + a.profile, '--pick=greedy', '--controls=wheel', '--pick-view',
+  // wk 02 CL-03: --pick-hold=0 keeps the filmed run the batch run (play_take.gd passes it on).
+  return ['--seed=' + a.seed, '--bot=' + a.profile, '--pick=greedy', '--controls=wheel', '--pick-view', '--pick-hold=0',
     '--take-wave=' + a.wave, ...(a.stalk ? ['--stalk'] : []), ...(a.dodge ? ['--dodge'] : []), ...side.flags];
 }
 

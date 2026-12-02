@@ -45,16 +45,16 @@ func _clear_wave() -> void:
 func test_reroll_price_escalates_per_offer_and_is_refused_when_unaffordable() -> void:
 	var spend: RestSpend = RestSpend.new()
 	var purse: RunPurse = run.purse
-	assert_eq(spend.reroll_price(purse), 15)
-	assert_false(spend.charge_reroll(purse))
-	purse.add(40, &"test")
-	assert_true(spend.charge_reroll(purse))
 	assert_eq(spend.reroll_price(purse), 20)
+	assert_false(spend.charge_reroll(purse))
+	purse.add(50, &"test")
+	assert_true(spend.charge_reroll(purse))
+	assert_eq(spend.reroll_price(purse), 25)
 	assert_true(spend.charge_reroll(purse))
 	assert_eq(purse.left(), 5)
 	assert_false(spend.charge_reroll(purse))
 	spend.new_offer()
-	assert_eq(spend.reroll_price(purse), 15)
+	assert_eq(spend.reroll_price(purse), 20)
 
 
 func test_a_reroll_deals_a_new_hand_and_a_second_card_keeps_the_hand_open() -> void:
@@ -63,7 +63,7 @@ func test_a_reroll_deals_a_new_hand_and_a_second_card_keeps_the_hand_open() -> v
 	run.purse.add(100, &"test")
 	var before: int = run.purse.left()
 	assert_true(waves.reroll())
-	assert_eq(run.purse.left(), before - 15)
+	assert_eq(run.purse.left(), before - 20)
 	assert_eq(waves.pending.size(), 3)
 	assert_true(waves.buy_extra())
 	assert_false(waves.buy_extra(), "one second card per offer")
@@ -77,7 +77,7 @@ func test_a_reroll_deals_a_new_hand_and_a_second_card_keeps_the_hand_open() -> v
 	var second: Dictionary = run.picks[1]
 	assert_eq([first["rerolls"], first["paid"]], [1, false])
 	assert_eq([second["rerolls"], second["paid"]], [1, true])
-	assert_eq(run.purse.spent, 45)
+	assert_eq(run.purse.spent, 60)
 
 
 func test_without_a_purse_nothing_can_be_bought_and_picks_carry_no_spend_fields() -> void:

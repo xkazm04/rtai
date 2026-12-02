@@ -65,3 +65,14 @@ func test_a_fixture_is_read_and_never_banked_into() -> void:
 	assert_eq(book.owned, ["reroll_token_1", "loadout_slot", "hull_1"] as Array[String])
 	assert_eq(book.choices, {"loadout": "chainsaw"})
 	assert_eq(RunMeta.finish(GauntletRun.new(), &"gauntlet"), 0)
+
+
+func test_edges_negative_costs_and_salvage_and_missing_waves() -> void:
+	var book: ProgressLedger = ProgressLedger.shipped()
+	book.salvage = 10
+	assert_false(book.pay("hull_1", -1), "a negative cost is refused")
+	assert_eq(book.salvage, 10)
+	assert_eq(ProgressLedger.shipped().from_dict({"salvage": -5}).salvage, 0)
+	assert_eq(ProgressLedger.cleared_waves({}), 0)
+	assert_eq(ProgressLedger.cleared_waves({"death": {"wave": 1}}), 0)
+	assert_eq(book.bank(&"gauntlet", {"wave_reached": 10}), 30 + 20, "per_boss 10 x 2 bosses")

@@ -47,7 +47,7 @@ test('plan: the scout and the take share the run flags; the take opens lead s be
   const [, right] = sides(a, { head: HEAD, mainSha: MAIN_SHA });
   const scout = scoutArgs(a, right);
   assert.equal(scout[0], 'res://dev/foes_n31/play_take.tscn');
-  for (const f of ['--seed=3', '--bot=average', '--pick=greedy', '--controls=wheel', '--pick-view', '--take-wave=6']) assert.ok(scout.includes(f), f);
+  for (const f of ['--seed=3', '--bot=average', '--pick=greedy', '--controls=wheel', '--pick-view', '--pick-hold=0', '--take-wave=6']) assert.ok(scout.includes(f), f);
   const take = takeArgs(a, right, 5000, 'C:\\b\\right');
   assert.deepEqual(take.slice(0, 2), ['--rendering-driver', 'd3d12']);
   assert.equal(take[take.indexOf('--position') + 1], '0,1440');

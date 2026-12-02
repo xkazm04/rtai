@@ -3,7 +3,9 @@ extends Node
 ## view, headless. At HEAT_AT a witnessed kill at A is forced (heat_cost's plan: last seen A,
 ## the level set; with --heat-ladder=on the points at that level's threshold), then Rivet goes
 ## one of three ways: `hide` stands 20 m from A (inside the zone), `walk` leaves at 4 m/s,
-## `drive` at 15 m/s. Per script x level (1-3) x seed: seconds to heat 0 (capped at CAP_S),
+## `drive` at 15 m/s along the road graph (heat_escape_route.gd: the farthest reachable road from
+## A, leg by leg); `dash` is the first probe's straight 15 m/s line through the city.
+## Per script x level (1-3) x seed: seconds to heat 0 (capped at CAP_S),
 ## re-sightings (unseen -> seen) and the most cops engaged. --heat-ladder / --heat-zone are
 ## registry flags (off = n18's flat drain, the before). Writes <out>.json (gtai.heat-escape/1).
 ## Usage: node tools/dev/run.mjs heat_escape --out=<abs, no ext> [--seeds=5] [--peds=150]
@@ -14,13 +16,15 @@ const RUN_TICKS: int = 10
 const A: Vector2 = CitySystem.START
 const HEAT_AT: int = 120
 const CAP_S: float = 180.0
-const SCRIPTS: Dictionary[String, float] = {"hide": 0.0, "walk": 4.0, "drive": 15.0}
+const SCRIPTS: Dictionary[String, float] = {"hide": 0.0, "walk": 4.0, "drive": 15.0, "dash": 15.0}
+const Route = preload("res://dev/sim/heat_escape_route.gd")
 const HIDE_OFFSET: Vector2 = Vector2(14.0, 14.0)  # 19.8 m from A
 const HEADING: Vector2 = Vector2(0.0, 1.0)
 
 var _out: String = ""
 var _seeds: int = 5
 var _peds: int = 150
+var _route: Route = null
 
 
 func _ready() -> void:
@@ -79,6 +83,7 @@ func _measure(
 	for tick: int in cap:
 		if tick == HEAT_AT:
 			_force(heat, level)
+			_route = Route.new(city.sim, A, A, SCRIPTS["drive"]) if script == "drive" else null
 		if tick > HEAT_AT:
 			city.target = _where(script, tick - HEAT_AT)
 			city.focus = city.target
@@ -112,4 +117,6 @@ func _force(heat: CityHeat, level: int) -> void:
 func _where(script: String, ticks: int) -> Vector2:
 	if script == "hide":
 		return A + HIDE_OFFSET
+	if _route != null:
+		return _route.step(SimClock.TICK_DT)
 	return A + HEADING * SCRIPTS[script] * ticks * SimClock.TICK_DT
