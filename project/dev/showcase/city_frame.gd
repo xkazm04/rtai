@@ -11,6 +11,8 @@ extends Node
 ##   [--look=<id>]  the look profile (default `auto`); [--foci=<i>,...] which FOCI to shoot.
 ##   [--pan=<frames>]  after each shot, pans east at PAN_MPS for that many frames, one PNG each,
 ##   plus city-<i>-<ppm>-pan.json (camera screen px per frame); [--nosnap] the sub-pixel camera.
+##   [--places=<id>,...]  also shoots places.json places (city-p<k>-<ppm>.png; the VC-13 audit sites
+##   downtown_alley, downtown_court).
 ##   --fixed-fps 60: a deterministic frame (a tick per frame); [--view=<id>] read by ViewMode.
 
 const MASTER_SEED: int = 91
@@ -50,6 +52,7 @@ var _look: StringName = &""
 var _foci: Array[int] = [0, 1, 2]
 var _pan: int = 0
 var _snap: bool = true
+var _places: PackedStringArray = PackedStringArray()
 
 
 func _ready() -> void:
@@ -81,6 +84,10 @@ func _ready() -> void:
 		_set_focus(BASE + FOCI[i])
 		for zoom: float in _zooms:
 			ok = await _capture(i, zoom) and ok
+	for k: int in _places.size():
+		_set_focus(CityPlaces.shipped(_city.gen).place(_places[k]).get("door", BASE))
+		for zoom: float in _zooms:
+			ok = await _capture(-1 - k, zoom) and ok
 	printerr("city_frame: placeholders=%d ok=%s" % [_view.textures.placeholders, ok])
 	get_tree().quit(0 if ok else 1)
 
@@ -106,6 +113,8 @@ func _parse_args() -> bool:
 				_foci.append(v.to_int())
 		elif arg.begins_with("--pan="):
 			_pan = arg.substr(6).to_int()
+		elif arg.begins_with("--places="):
+			_places = arg.substr(9).split(",")
 		elif arg == "--nosnap":
 			_snap = false
 		elif arg.begins_with("--zooms="):
@@ -128,7 +137,8 @@ func _capture(i: int, zoom: float) -> bool:
 	_view.zoom = zoom
 	for f: int in _settle:
 		await get_tree().process_frame
-	var file: String = "city-%d-%dppm" % [i, roundi(zoom * SimConst.PX_PER_M)]
+	var ppm: int = roundi(zoom * SimConst.PX_PER_M)
+	var file: String = "city-%d-%dppm" % [i, ppm] if i >= 0 else "city-p%d-%dppm" % [-1 - i, ppm]
 	var ok: bool = await _save(file)
 	if _pan > 0:
 		ok = await _shoot_pan(file) and ok

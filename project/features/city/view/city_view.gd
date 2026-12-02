@@ -76,6 +76,7 @@ func setup(city: CitySystem) -> void:
 	var tex_table: Dictionary = CityGen.read_json(CitySystem.TEXTURES)
 	textures = CityTextures.new(tex_table)
 	chunks = ChunkView.new(get_canvas_item(), textures)
+	CityOpeningArt.bind(city.gen)  # wk 05 (--city-openings-art)
 	prop_lights = CityPropLights.new(lights, tex_table)
 	CityOcclusion.attach(self, city, _item_mat)
 	city.sim.set_render(crowd.rids(), CrowdLayers.placeholder_clips())

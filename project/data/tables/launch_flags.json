@@ -607,6 +607,24 @@
         "on"
       ]
     },
+    "city_openings_art": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-02 DECISION 05 wk city openings art",
+      "default": "off",
+      "flag": "--city-openings-art",
+      "kind": "experiment",
+      "lane": "wk-05-graphics",
+      "note": "05 (07 VC-13 asks): =on alleys draw the alley ground art and roof tiles draw the parapet band on every street or opening face the bake left bare (block corners, court inner faces); view only, the bake untouched; off = the before",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "claw_graze": {
       "added": "2026-12-01",
       "area": "03",
