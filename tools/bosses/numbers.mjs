@@ -58,7 +58,14 @@ export function summarize(rows) {
       per[k] ||= { tries: 0, landed: 0, rolled: 0 };
       per[k].tries += n; per[k].landed += r.landed?.[k] || 0; per[k].rolled += r.rolled?.[k] || 0;
     }
-    for (const v of Object.values(per)) v.hit_rate = +(v.landed / Math.max(v.tries, 1)).toFixed(2);
+    // A late hit (a drop after its attack's window: Servo's drones) lands under the boss's own id,
+    // which has no tries (boss_hook.gd): keep it as its own row instead of dropping it.
+    for (const r of rs) for (const [k, n] of Object.entries(r.landed || {})) {
+      if (r.tries?.[k] !== undefined) continue;
+      per[k] ||= { tries: 0, landed: 0, rolled: 0, late: true };
+      per[k].landed += n;
+    }
+    for (const v of Object.values(per)) v.hit_rate = v.late ? null : +(v.landed / Math.max(v.tries, 1)).toFixed(2);
     sum[b] = {
       n: rs.length, downed: done.length, ttk_mean_s: mean(done.map((r) => r.down_s)),
       ttk_range_s: done.length ? [Math.min(...done.map((r) => r.down_s)), Math.max(...done.map((r) => r.down_s))] : null,
@@ -103,4 +110,4 @@ async function main() {
   process.exit(missing ? 1 : 0);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
