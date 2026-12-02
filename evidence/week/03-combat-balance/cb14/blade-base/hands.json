@@ -1,0 +1,3254 @@
+{
+	"schema": "gtai.blade-pixels-judged/1",
+	"weapon": "hands",
+	"weapon_id": "claw",
+	"drawn_no_hit": 14,
+	"hit_not_drawn": 1,
+	"both": 7,
+	"neither": 38,
+	"drawn_no_hit_after_test": 14,
+	"drawn_no_hit_in_cut": 14,
+	"repeats": [
+		{
+			"k": 1,
+			"strike_t": 0.05,
+			"prev_strike_t": -1
+		},
+		{
+			"k": 2,
+			"strike_t": 0.0666666666666667,
+			"prev_strike_t": 0.05
+		},
+		{
+			"k": 7,
+			"strike_t": 0.15,
+			"prev_strike_t": 0.133333333333333
+		},
+		{
+			"k": 8,
+			"strike_t": 0.166666666666667,
+			"prev_strike_t": 0.15
+		},
+		{
+			"k": 9,
+			"strike_t": 0.183333333333333,
+			"prev_strike_t": 0.166666666666667
+		},
+		{
+			"k": 40,
+			"strike_t": -1,
+			"prev_strike_t": -1
+		},
+		{
+			"k": 41,
+			"strike_t": -1,
+			"prev_strike_t": -1
+		},
+		{
+			"k": 42,
+			"strike_t": -1,
+			"prev_strike_t": -1
+		},
+		{
+			"k": 43,
+			"strike_t": -1,
+			"prev_strike_t": -1
+		},
+		{
+			"k": 44,
+			"strike_t": -1,
+			"prev_strike_t": -1
+		},
+		{
+			"k": 45,
+			"strike_t": -1,
+			"prev_strike_t": -1
+		},
+		{
+			"k": 46,
+			"strike_t": -1,
+			"prev_strike_t": -1
+		},
+		{
+			"k": 47,
+			"strike_t": -1,
+			"prev_strike_t": -1
+		},
+		{
+			"k": 48,
+			"strike_t": -1,
+			"prev_strike_t": -1
+		},
+		{
+			"k": 49,
+			"strike_t": -1,
+			"prev_strike_t": -1
+		},
+		{
+			"k": 50,
+			"strike_t": -1,
+			"prev_strike_t": -1
+		},
+		{
+			"k": 51,
+			"strike_t": -1,
+			"prev_strike_t": -1
+		},
+		{
+			"k": 52,
+			"strike_t": -1,
+			"prev_strike_t": -1
+		},
+		{
+			"k": 53,
+			"strike_t": -1,
+			"prev_strike_t": -1
+		},
+		{
+			"k": 54,
+			"strike_t": -1,
+			"prev_strike_t": -1
+		},
+		{
+			"k": 55,
+			"strike_t": -1,
+			"prev_strike_t": -1
+		},
+		{
+			"k": 56,
+			"strike_t": -1,
+			"prev_strike_t": -1
+		}
+	],
+	"body_cut_m": 0.6,
+	"body_cut_px": {
+		"0": {
+			"radius": 48,
+			"head": 29,
+			"floor": 35,
+			"left": 1169
+		},
+		"1": {
+			"radius": 48,
+			"head": 29,
+			"floor": 35,
+			"left": 1169
+		},
+		"2": {
+			"radius": 48,
+			"head": 29,
+			"floor": 35,
+			"left": 1169
+		},
+		"3": {
+			"radius": 64,
+			"head": 96,
+			"floor": 35,
+			"left": 2255
+		},
+		"4": {
+			"radius": 64,
+			"head": 96,
+			"floor": 35,
+			"left": 2902
+		},
+		"5": {
+			"radius": 64,
+			"head": 96,
+			"floor": 35,
+			"left": 4451
+		},
+		"6": {
+			"radius": 83,
+			"head": 52,
+			"floor": 41,
+			"left": 4343
+		},
+		"7": {
+			"radius": 83,
+			"head": 52,
+			"floor": 41,
+			"left": 4343
+		},
+		"8": {
+			"radius": 83,
+			"head": 52,
+			"floor": 41,
+			"left": 4343
+		},
+		"9": {
+			"radius": 83,
+			"head": 52,
+			"floor": 41,
+			"left": 4343
+		},
+		"10": {
+			"radius": 48,
+			"head": 29,
+			"floor": 35,
+			"left": 3365
+		},
+		"11": {
+			"radius": 48,
+			"head": 29,
+			"floor": 35,
+			"left": 3331
+		},
+		"12": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 1605
+		},
+		"13": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"14": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"15": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"17": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"18": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"19": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"20": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"21": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"22": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"24": {
+			"radius": 51,
+			"head": 0,
+			"floor": 0,
+			"left": 10
+		},
+		"25": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"26": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"27": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"28": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"29": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"32": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"33": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"34": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"35": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"36": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"39": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"40": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"41": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"42": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"43": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"44": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"45": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"46": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"47": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"48": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"49": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"50": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"51": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"52": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"53": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"54": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"55": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		},
+		"56": {
+			"radius": 0,
+			"head": 0,
+			"floor": 0,
+			"left": 0
+		}
+	},
+	"overlays": [
+		5,
+		8
+	],
+	"hit_test_ks": [
+		4
+	],
+	"cut_window": [
+		1,
+		6
+	],
+	"drawn_window": [
+		0,
+		12
+	],
+	"overlay_k": 5,
+	"overlap_window": [
+		0,
+		12
+	],
+	"mover": {
+		"trials": 14,
+		"hit": 12,
+		"drawn": 14,
+		"drawn_no_hit": 2
+	},
+	"cells": [
+		{
+			"angle_deg": 0,
+			"dist_m": 0.8,
+			"drawn": true,
+			"drawn_ks": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11
+			],
+			"hit": true,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"angle_deg": 30,
+			"dist_m": 0.8,
+			"drawn": true,
+			"drawn_ks": [
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9
+			],
+			"hit": true,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"angle_deg": 60,
+			"dist_m": 0.8,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": true,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"angle_deg": 90,
+			"dist_m": 0.8,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 120,
+			"dist_m": 0.8,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 150,
+			"dist_m": 0.8,
+			"drawn": true,
+			"drawn_ks": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				10,
+				11
+			],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 180,
+			"dist_m": 0.8,
+			"drawn": true,
+			"drawn_ks": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11
+			],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 210,
+			"dist_m": 0.8,
+			"drawn": true,
+			"drawn_ks": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11
+			],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 240,
+			"dist_m": 0.8,
+			"drawn": true,
+			"drawn_ks": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11
+			],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 270,
+			"dist_m": 0.8,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 300,
+			"dist_m": 0.8,
+			"drawn": true,
+			"drawn_ks": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11
+			],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 330,
+			"dist_m": 0.8,
+			"drawn": true,
+			"drawn_ks": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11
+			],
+			"hit": true,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"angle_deg": 0,
+			"dist_m": 1.4,
+			"drawn": true,
+			"drawn_ks": [
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": true,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"angle_deg": 30,
+			"dist_m": 1.4,
+			"drawn": true,
+			"drawn_ks": [
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": true,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"angle_deg": 60,
+			"dist_m": 1.4,
+			"drawn": true,
+			"drawn_ks": [
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": true,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"angle_deg": 90,
+			"dist_m": 1.4,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 120,
+			"dist_m": 1.4,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 150,
+			"dist_m": 1.4,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 180,
+			"dist_m": 1.4,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 210,
+			"dist_m": 1.4,
+			"drawn": true,
+			"drawn_ks": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11
+			],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 240,
+			"dist_m": 1.4,
+			"drawn": true,
+			"drawn_ks": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11
+			],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 270,
+			"dist_m": 1.4,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 300,
+			"dist_m": 1.4,
+			"drawn": true,
+			"drawn_ks": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11
+			],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 330,
+			"dist_m": 1.4,
+			"drawn": true,
+			"drawn_ks": [
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": true,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"angle_deg": 0,
+			"dist_m": 2,
+			"drawn": true,
+			"drawn_ks": [
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 30,
+			"dist_m": 2,
+			"drawn": true,
+			"drawn_ks": [
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 60,
+			"dist_m": 2,
+			"drawn": true,
+			"drawn_ks": [
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 90,
+			"dist_m": 2,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 120,
+			"dist_m": 2,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 150,
+			"dist_m": 2,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 180,
+			"dist_m": 2,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 210,
+			"dist_m": 2,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 240,
+			"dist_m": 2,
+			"drawn": true,
+			"drawn_ks": [
+				0,
+				1,
+				2,
+				10,
+				11
+			],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 270,
+			"dist_m": 2,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 300,
+			"dist_m": 2,
+			"drawn": true,
+			"drawn_ks": [
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9
+			],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 330,
+			"dist_m": 2,
+			"drawn": true,
+			"drawn_ks": [
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 0,
+			"dist_m": 2.6,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 30,
+			"dist_m": 2.6,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 60,
+			"dist_m": 2.6,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 90,
+			"dist_m": 2.6,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 120,
+			"dist_m": 2.6,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 150,
+			"dist_m": 2.6,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 180,
+			"dist_m": 2.6,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 210,
+			"dist_m": 2.6,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 240,
+			"dist_m": 2.6,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 270,
+			"dist_m": 2.6,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 300,
+			"dist_m": 2.6,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 330,
+			"dist_m": 2.6,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 0,
+			"dist_m": 3.2,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 30,
+			"dist_m": 3.2,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 60,
+			"dist_m": 3.2,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 90,
+			"dist_m": 3.2,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 120,
+			"dist_m": 3.2,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 150,
+			"dist_m": 3.2,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 180,
+			"dist_m": 3.2,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 210,
+			"dist_m": 3.2,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 240,
+			"dist_m": 3.2,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 270,
+			"dist_m": 3.2,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 300,
+			"dist_m": 3.2,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"angle_deg": 330,
+			"dist_m": 3.2,
+			"drawn": false,
+			"drawn_ks": [],
+			"hit": false,
+			"kind": "ring",
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		}
+	],
+	"movers": [
+		{
+			"dir": 1,
+			"drawn": true,
+			"drawn_ks": [
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": true,
+			"kind": "mover",
+			"lag": -10,
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"dir": 1,
+			"drawn": true,
+			"drawn_ks": [
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": true,
+			"kind": "mover",
+			"lag": 0,
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"dir": 1,
+			"drawn": true,
+			"drawn_ks": [
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": true,
+			"kind": "mover",
+			"lag": 10,
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"dir": 1,
+			"drawn": true,
+			"drawn_ks": [
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": true,
+			"kind": "mover",
+			"lag": 20,
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"dir": 1,
+			"drawn": true,
+			"drawn_ks": [
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": true,
+			"kind": "mover",
+			"lag": 30,
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"dir": 1,
+			"drawn": true,
+			"drawn_ks": [
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": true,
+			"kind": "mover",
+			"lag": 45,
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"dir": 1,
+			"drawn": true,
+			"drawn_ks": [
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": false,
+			"kind": "mover",
+			"lag": 60,
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		},
+		{
+			"dir": -1,
+			"drawn": true,
+			"drawn_ks": [
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": true,
+			"kind": "mover",
+			"lag": -10,
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"dir": -1,
+			"drawn": true,
+			"drawn_ks": [
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": true,
+			"kind": "mover",
+			"lag": 0,
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"dir": -1,
+			"drawn": true,
+			"drawn_ks": [
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": true,
+			"kind": "mover",
+			"lag": 10,
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"dir": -1,
+			"drawn": true,
+			"drawn_ks": [
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": true,
+			"kind": "mover",
+			"lag": 20,
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"dir": -1,
+			"drawn": true,
+			"drawn_ks": [
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": true,
+			"kind": "mover",
+			"lag": 30,
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"dir": -1,
+			"drawn": true,
+			"drawn_ks": [
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": true,
+			"kind": "mover",
+			"lag": 45,
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": 4
+		},
+		{
+			"dir": -1,
+			"drawn": true,
+			"drawn_ks": [
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"hit": false,
+			"kind": "mover",
+			"lag": 60,
+			"land_k": 4,
+			"radius_m": 0.45,
+			"struck_k": -1
+		}
+	],
+	"drawn": {
+		"0": {
+			"cut_ks": [
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8
+			],
+			"land_ks": [
+				9
+			],
+			"window": [
+				2,
+				12
+			],
+			"ticks": {
+				"0": {
+					"deg": [
+						-179.6,
+						177.9
+					],
+					"reach_m": 1.79,
+					"points": 298,
+					"deg_p5_p95": [
+						-164.6,
+						171.2
+					],
+					"reach_p95": 1.66,
+					"reach_rig_p95": 1.73
+				},
+				"1": {
+					"deg": [
+						-179.6,
+						177.9
+					],
+					"reach_m": 1.79,
+					"points": 298,
+					"deg_p5_p95": [
+						-164.6,
+						171.2
+					],
+					"reach_p95": 1.66,
+					"reach_rig_p95": 1.73
+				},
+				"2": {
+					"deg": [
+						-179.6,
+						177.9
+					],
+					"reach_m": 1.79,
+					"points": 298,
+					"deg_p5_p95": [
+						-164.6,
+						171.2
+					],
+					"reach_p95": 1.66,
+					"reach_rig_p95": 1.73
+				},
+				"3": {
+					"deg": [
+						-179.6,
+						177.3
+					],
+					"reach_m": 1.87,
+					"points": 575,
+					"deg_p5_p95": [
+						-62.4,
+						3
+					],
+					"reach_p95": 1.7,
+					"reach_rig_p95": 1.78
+				},
+				"4": {
+					"deg": [
+						-179.6,
+						177.3
+					],
+					"reach_m": 1.89,
+					"points": 737,
+					"deg_p5_p95": [
+						-61.3,
+						4.7
+					],
+					"reach_p95": 1.82,
+					"reach_rig_p95": 1.85
+				},
+				"5": {
+					"deg": [
+						-179.6,
+						177.3
+					],
+					"reach_m": 1.96,
+					"points": 1118,
+					"deg_p5_p95": [
+						-59.1,
+						48.9
+					],
+					"reach_p95": 1.9,
+					"reach_rig_p95": 1.87
+				},
+				"6": {
+					"deg": [
+						-176.3,
+						53.3
+					],
+					"reach_m": 1.96,
+					"points": 1083,
+					"deg_p5_p95": [
+						-61.9,
+						48.1
+					],
+					"reach_p95": 1.9,
+					"reach_rig_p95": 1.88
+				},
+				"7": {
+					"deg": [
+						-176.3,
+						53.3
+					],
+					"reach_m": 1.96,
+					"points": 1083,
+					"deg_p5_p95": [
+						-61.9,
+						48.1
+					],
+					"reach_p95": 1.9,
+					"reach_rig_p95": 1.88
+				},
+				"8": {
+					"deg": [
+						-176.3,
+						53.3
+					],
+					"reach_m": 1.96,
+					"points": 1083,
+					"deg_p5_p95": [
+						-61.9,
+						48.1
+					],
+					"reach_p95": 1.9,
+					"reach_rig_p95": 1.88
+				},
+				"9": {
+					"deg": [
+						-176.3,
+						53.3
+					],
+					"reach_m": 1.96,
+					"points": 1083,
+					"deg_p5_p95": [
+						-61.9,
+						48.1
+					],
+					"reach_p95": 1.9,
+					"reach_rig_p95": 1.88
+				},
+				"10": {
+					"deg": [
+						-179.6,
+						177.9
+					],
+					"reach_m": 1.96,
+					"points": 841,
+					"deg_p5_p95": [
+						-149.3,
+						153.9
+					],
+					"reach_p95": 1.91,
+					"reach_rig_p95": 1.87
+				},
+				"11": {
+					"deg": [
+						-179.6,
+						177.9
+					],
+					"reach_m": 1.96,
+					"points": 837,
+					"deg_p5_p95": [
+						-149.5,
+						154.7
+					],
+					"reach_p95": 1.91,
+					"reach_rig_p95": 1.87
+				},
+				"12": {
+					"deg": [
+						-29,
+						53.1
+					],
+					"reach_m": 1.96,
+					"points": 409,
+					"deg_p5_p95": [
+						-7.4,
+						50.8
+					],
+					"reach_p95": 1.93,
+					"reach_rig_p95": 1.87
+				}
+			}
+		},
+		"45": {
+			"cut_ks": [
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8
+			],
+			"land_ks": [
+				9
+			],
+			"window": [
+				2,
+				12
+			],
+			"ticks": {
+				"0": {
+					"deg": [
+						-180,
+						179.9
+					],
+					"reach_m": 1.77,
+					"points": 269,
+					"deg_p5_p95": [
+						-178.7,
+						177.9
+					],
+					"reach_p95": 1.65,
+					"reach_rig_p95": 1.74
+				},
+				"1": {
+					"deg": [
+						-180,
+						179.9
+					],
+					"reach_m": 1.77,
+					"points": 269,
+					"deg_p5_p95": [
+						-178.7,
+						177.9
+					],
+					"reach_p95": 1.65,
+					"reach_rig_p95": 1.74
+				},
+				"2": {
+					"deg": [
+						-180,
+						179.9
+					],
+					"reach_m": 1.77,
+					"points": 269,
+					"deg_p5_p95": [
+						-178.7,
+						177.9
+					],
+					"reach_p95": 1.65,
+					"reach_rig_p95": 1.74
+				},
+				"3": {
+					"deg": [
+						-110.6,
+						-63.8
+					],
+					"reach_m": 1.84,
+					"points": 316,
+					"deg_p5_p95": [
+						-107.3,
+						-69.1
+					],
+					"reach_p95": 1.76,
+					"reach_rig_p95": 1.84
+				},
+				"4": {
+					"deg": [
+						-110.6,
+						35.4
+					],
+					"reach_m": 1.99,
+					"points": 517,
+					"deg_p5_p95": [
+						-106,
+						25
+					],
+					"reach_p95": 1.96,
+					"reach_rig_p95": 1.88
+				},
+				"5": {
+					"deg": [
+						-110.6,
+						-63.8
+					],
+					"reach_m": 1.84,
+					"points": 316,
+					"deg_p5_p95": [
+						-107.3,
+						-69.1
+					],
+					"reach_p95": 1.76,
+					"reach_rig_p95": 1.84
+				},
+				"6": {
+					"deg": [
+						-109.2,
+						-16.6
+					],
+					"reach_m": 1.76,
+					"points": 238,
+					"deg_p5_p95": [
+						-106.2,
+						-23.2
+					],
+					"reach_p95": 1.68,
+					"reach_rig_p95": 1.76
+				},
+				"7": {
+					"deg": [
+						-109.2,
+						-16.6
+					],
+					"reach_m": 1.76,
+					"points": 238,
+					"deg_p5_p95": [
+						-106.2,
+						-23.2
+					],
+					"reach_p95": 1.68,
+					"reach_rig_p95": 1.76
+				},
+				"8": {
+					"deg": [
+						-109.2,
+						-16.6
+					],
+					"reach_m": 1.76,
+					"points": 238,
+					"deg_p5_p95": [
+						-106.2,
+						-23.2
+					],
+					"reach_p95": 1.68,
+					"reach_rig_p95": 1.76
+				},
+				"9": {
+					"deg": [
+						-109.2,
+						-16.6
+					],
+					"reach_m": 1.76,
+					"points": 238,
+					"deg_p5_p95": [
+						-106.2,
+						-23.2
+					],
+					"reach_p95": 1.68,
+					"reach_rig_p95": 1.76
+				},
+				"10": {
+					"deg": [
+						-180,
+						179.9
+					],
+					"reach_m": 1.98,
+					"points": 858,
+					"deg_p5_p95": [
+						-174.1,
+						28.2
+					],
+					"reach_p95": 1.95,
+					"reach_rig_p95": 1.88
+				},
+				"11": {
+					"deg": [
+						-180,
+						179.9
+					],
+					"reach_m": 1.98,
+					"points": 851,
+					"deg_p5_p95": [
+						-174.1,
+						28.2
+					],
+					"reach_p95": 1.95,
+					"reach_rig_p95": 1.88
+				}
+			}
+		},
+		"90": {
+			"cut_ks": [
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8
+			],
+			"land_ks": [
+				9
+			],
+			"window": [
+				2,
+				12
+			],
+			"ticks": {
+				"0": {
+					"deg": [
+						-135.5,
+						151.3
+					],
+					"reach_m": 1.87,
+					"points": 137,
+					"deg_p5_p95": [
+						-126.6,
+						143.3
+					],
+					"reach_p95": 1.77,
+					"reach_rig_p95": 1.84
+				},
+				"1": {
+					"deg": [
+						-135.5,
+						151.3
+					],
+					"reach_m": 1.87,
+					"points": 137,
+					"deg_p5_p95": [
+						-126.6,
+						143.3
+					],
+					"reach_p95": 1.77,
+					"reach_rig_p95": 1.84
+				},
+				"2": {
+					"deg": [
+						-135.5,
+						151.3
+					],
+					"reach_m": 1.87,
+					"points": 137,
+					"deg_p5_p95": [
+						-126.6,
+						143.3
+					],
+					"reach_p95": 1.77,
+					"reach_rig_p95": 1.84
+				},
+				"3": {
+					"deg": [
+						-139.6,
+						144.9
+					],
+					"reach_m": 1.53,
+					"points": 86,
+					"deg_p5_p95": [
+						-136.7,
+						143.2
+					],
+					"reach_p95": 1.49,
+					"reach_rig_p95": 1.57
+				},
+				"4": {
+					"deg": [
+						-139.6,
+						144.9
+					],
+					"reach_m": 1.53,
+					"points": 86,
+					"deg_p5_p95": [
+						-136.7,
+						143.2
+					],
+					"reach_p95": 1.49,
+					"reach_rig_p95": 1.57
+				},
+				"5": {
+					"deg": [
+						-139.6,
+						144.9
+					],
+					"reach_m": 2,
+					"points": 680,
+					"deg_p5_p95": [
+						-121.9,
+						117.7
+					],
+					"reach_p95": 1.97,
+					"reach_rig_p95": 1.88
+				},
+				"6": {
+					"deg": [
+						-141.5,
+						144.9
+					],
+					"reach_m": 2,
+					"points": 652,
+					"deg_p5_p95": [
+						-127.6,
+						29.1
+					],
+					"reach_p95": 1.97,
+					"reach_rig_p95": 1.88
+				},
+				"7": {
+					"deg": [
+						-141.5,
+						144.9
+					],
+					"reach_m": 2,
+					"points": 652,
+					"deg_p5_p95": [
+						-127.6,
+						29.1
+					],
+					"reach_p95": 1.97,
+					"reach_rig_p95": 1.88
+				},
+				"8": {
+					"deg": [
+						-141.5,
+						144.9
+					],
+					"reach_m": 2,
+					"points": 652,
+					"deg_p5_p95": [
+						-127.6,
+						29.1
+					],
+					"reach_p95": 1.97,
+					"reach_rig_p95": 1.88
+				},
+				"9": {
+					"deg": [
+						-141.5,
+						144.9
+					],
+					"reach_m": 2,
+					"points": 652,
+					"deg_p5_p95": [
+						-127.6,
+						29.1
+					],
+					"reach_p95": 1.97,
+					"reach_rig_p95": 1.88
+				},
+				"10": {
+					"deg": [
+						-135.5,
+						151.3
+					],
+					"reach_m": 2,
+					"points": 731,
+					"deg_p5_p95": [
+						-46.9,
+						137.1
+					],
+					"reach_p95": 1.97,
+					"reach_rig_p95": 1.88
+				},
+				"11": {
+					"deg": [
+						-135.5,
+						151.3
+					],
+					"reach_m": 2,
+					"points": 730,
+					"deg_p5_p95": [
+						-46.9,
+						137.1
+					],
+					"reach_p95": 1.97,
+					"reach_rig_p95": 1.88
+				},
+				"12": {
+					"deg": [
+						-48.3,
+						32.2
+					],
+					"reach_m": 1.98,
+					"points": 353,
+					"deg_p5_p95": [
+						-46.4,
+						23.7
+					],
+					"reach_p95": 1.97,
+					"reach_rig_p95": 1.88
+				}
+			}
+		},
+		"135": {
+			"cut_ks": [
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8
+			],
+			"land_ks": [
+				9
+			],
+			"window": [
+				2,
+				12
+			],
+			"ticks": {
+				"0": {
+					"deg": [
+						159.9,
+						179.2
+					],
+					"reach_m": 1.81,
+					"points": 121,
+					"deg_p5_p95": [
+						161.9,
+						177.5
+					],
+					"reach_p95": 1.77,
+					"reach_rig_p95": 1.86
+				},
+				"1": {
+					"deg": [
+						159.9,
+						179.2
+					],
+					"reach_m": 1.81,
+					"points": 121,
+					"deg_p5_p95": [
+						161.9,
+						177.5
+					],
+					"reach_p95": 1.77,
+					"reach_rig_p95": 1.86
+				},
+				"2": {
+					"deg": [
+						159.9,
+						179.2
+					],
+					"reach_m": 1.81,
+					"points": 121,
+					"deg_p5_p95": [
+						161.9,
+						177.5
+					],
+					"reach_p95": 1.77,
+					"reach_rig_p95": 1.86
+				},
+				"3": {
+					"deg": [
+						-180,
+						180
+					],
+					"reach_m": 2.06,
+					"points": 593,
+					"deg_p5_p95": [
+						45.2,
+						175.6
+					],
+					"reach_p95": 1.85,
+					"reach_rig_p95": 1.94
+				},
+				"4": {
+					"deg": [
+						-180,
+						180
+					],
+					"reach_m": 2.06,
+					"points": 782,
+					"deg_p5_p95": [
+						-4.2,
+						173.7
+					],
+					"reach_p95": 1.92,
+					"reach_rig_p95": 1.9
+				},
+				"5": {
+					"deg": [
+						-180,
+						180
+					],
+					"reach_m": 2.06,
+					"points": 1181,
+					"deg_p5_p95": [
+						-47.4,
+						170.3
+					],
+					"reach_p95": 1.95,
+					"reach_rig_p95": 1.89
+				},
+				"6": {
+					"deg": [
+						-50.8,
+						176.8
+					],
+					"reach_m": 2.04,
+					"points": 1115,
+					"deg_p5_p95": [
+						-46.1,
+						164.4
+					],
+					"reach_p95": 1.95,
+					"reach_rig_p95": 1.89
+				},
+				"7": {
+					"deg": [
+						-50.8,
+						176.8
+					],
+					"reach_m": 2.04,
+					"points": 1115,
+					"deg_p5_p95": [
+						-46.1,
+						164.4
+					],
+					"reach_p95": 1.95,
+					"reach_rig_p95": 1.89
+				},
+				"8": {
+					"deg": [
+						-50.8,
+						176.8
+					],
+					"reach_m": 2.04,
+					"points": 1115,
+					"deg_p5_p95": [
+						-46.1,
+						164.4
+					],
+					"reach_p95": 1.95,
+					"reach_rig_p95": 1.89
+				},
+				"9": {
+					"deg": [
+						-50.8,
+						176.8
+					],
+					"reach_m": 2.04,
+					"points": 1115,
+					"deg_p5_p95": [
+						-46.1,
+						164.4
+					],
+					"reach_p95": 1.95,
+					"reach_rig_p95": 1.89
+				},
+				"10": {
+					"deg": [
+						-50.8,
+						179.2
+					],
+					"reach_m": 2,
+					"points": 709,
+					"deg_p5_p95": [
+						-47.3,
+						174.1
+					],
+					"reach_p95": 1.96,
+					"reach_rig_p95": 1.88
+				},
+				"11": {
+					"deg": [
+						-50.8,
+						179.2
+					],
+					"reach_m": 2,
+					"points": 700,
+					"deg_p5_p95": [
+						-47.3,
+						174.2
+					],
+					"reach_p95": 1.96,
+					"reach_rig_p95": 1.88
+				},
+				"12": {
+					"deg": [
+						-50.7,
+						30.9
+					],
+					"reach_m": 1.99,
+					"points": 402,
+					"deg_p5_p95": [
+						-48.3,
+						21.4
+					],
+					"reach_p95": 1.96,
+					"reach_rig_p95": 1.87
+				}
+			}
+		},
+		"180": {
+			"cut_ks": [
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8
+			],
+			"land_ks": [
+				9
+			],
+			"window": [
+				2,
+				12
+			],
+			"ticks": {
+				"0": {
+					"deg": [
+						-177.7,
+						179.7
+					],
+					"reach_m": 1.89,
+					"points": 247,
+					"deg_p5_p95": [
+						0.3,
+						130.6
+					],
+					"reach_p95": 1.76,
+					"reach_rig_p95": 1.86
+				},
+				"1": {
+					"deg": [
+						-177.7,
+						179.7
+					],
+					"reach_m": 1.89,
+					"points": 247,
+					"deg_p5_p95": [
+						0.3,
+						130.6
+					],
+					"reach_p95": 1.76,
+					"reach_rig_p95": 1.86
+				},
+				"2": {
+					"deg": [
+						-177.7,
+						179.7
+					],
+					"reach_m": 1.89,
+					"points": 247,
+					"deg_p5_p95": [
+						0.3,
+						130.6
+					],
+					"reach_p95": 1.76,
+					"reach_rig_p95": 1.86
+				},
+				"3": {
+					"deg": [
+						-178.3,
+						179.7
+					],
+					"reach_m": 1.95,
+					"points": 613,
+					"deg_p5_p95": [
+						17.9,
+						167.4
+					],
+					"reach_p95": 1.82,
+					"reach_rig_p95": 1.88
+				},
+				"4": {
+					"deg": [
+						-178.3,
+						179.7
+					],
+					"reach_m": 1.95,
+					"points": 779,
+					"deg_p5_p95": [
+						-5.6,
+						161.1
+					],
+					"reach_p95": 1.86,
+					"reach_rig_p95": 1.88
+				},
+				"5": {
+					"deg": [
+						-178.3,
+						179.7
+					],
+					"reach_m": 1.96,
+					"points": 1164,
+					"deg_p5_p95": [
+						-49.3,
+						147
+					],
+					"reach_p95": 1.9,
+					"reach_rig_p95": 1.88
+				},
+				"6": {
+					"deg": [
+						-178,
+						179.7
+					],
+					"reach_m": 1.98,
+					"points": 1249,
+					"deg_p5_p95": [
+						-49.3,
+						126.1
+					],
+					"reach_p95": 1.9,
+					"reach_rig_p95": 1.88
+				},
+				"7": {
+					"deg": [
+						-178,
+						179.7
+					],
+					"reach_m": 1.98,
+					"points": 1249,
+					"deg_p5_p95": [
+						-49.3,
+						126.1
+					],
+					"reach_p95": 1.9,
+					"reach_rig_p95": 1.88
+				},
+				"8": {
+					"deg": [
+						-178,
+						179.7
+					],
+					"reach_m": 1.98,
+					"points": 1249,
+					"deg_p5_p95": [
+						-49.3,
+						126.1
+					],
+					"reach_p95": 1.9,
+					"reach_rig_p95": 1.88
+				},
+				"9": {
+					"deg": [
+						-178,
+						179.7
+					],
+					"reach_m": 1.98,
+					"points": 1249,
+					"deg_p5_p95": [
+						-49.3,
+						126.1
+					],
+					"reach_p95": 1.9,
+					"reach_rig_p95": 1.88
+				},
+				"10": {
+					"deg": [
+						-177.7,
+						179.7
+					],
+					"reach_m": 1.96,
+					"points": 822,
+					"deg_p5_p95": [
+						-49.6,
+						126.1
+					],
+					"reach_p95": 1.9,
+					"reach_rig_p95": 1.88
+				},
+				"11": {
+					"deg": [
+						-177.7,
+						179.7
+					],
+					"reach_m": 1.96,
+					"points": 811,
+					"deg_p5_p95": [
+						-49.6,
+						126.3
+					],
+					"reach_p95": 1.9,
+					"reach_rig_p95": 1.88
+				},
+				"12": {
+					"deg": [
+						-53.2,
+						26.4
+					],
+					"reach_m": 1.95,
+					"points": 394,
+					"deg_p5_p95": [
+						-50.5,
+						15.8
+					],
+					"reach_p95": 1.91,
+					"reach_rig_p95": 1.88
+				}
+			}
+		},
+		"225": {
+			"cut_ks": [
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8
+			],
+			"land_ks": [
+				9
+			],
+			"window": [
+				2,
+				12
+			],
+			"ticks": {
+				"0": {
+					"deg": [
+						-42.7,
+						84
+					],
+					"reach_m": 2,
+					"points": 256,
+					"deg_p5_p95": [
+						-37.3,
+						81.9
+					],
+					"reach_p95": 1.88,
+					"reach_rig_p95": 1.97
+				},
+				"1": {
+					"deg": [
+						-42.7,
+						84
+					],
+					"reach_m": 2,
+					"points": 256,
+					"deg_p5_p95": [
+						-37.3,
+						81.9
+					],
+					"reach_p95": 1.88,
+					"reach_rig_p95": 1.97
+				},
+				"2": {
+					"deg": [
+						-42.7,
+						84
+					],
+					"reach_m": 2,
+					"points": 256,
+					"deg_p5_p95": [
+						-37.3,
+						81.9
+					],
+					"reach_p95": 1.88,
+					"reach_rig_p95": 1.97
+				},
+				"3": {
+					"deg": [
+						-29,
+						149.4
+					],
+					"reach_m": 1.89,
+					"points": 490,
+					"deg_p5_p95": [
+						-24.3,
+						119.5
+					],
+					"reach_p95": 1.77,
+					"reach_rig_p95": 1.81
+				},
+				"4": {
+					"deg": [
+						-29,
+						149.4
+					],
+					"reach_m": 1.89,
+					"points": 574,
+					"deg_p5_p95": [
+						-23.8,
+						118.2
+					],
+					"reach_p95": 1.77,
+					"reach_rig_p95": 1.84
+				},
+				"5": {
+					"deg": [
+						-54.7,
+						149.4
+					],
+					"reach_m": 1.9,
+					"points": 889,
+					"deg_p5_p95": [
+						-50.4,
+						113.2
+					],
+					"reach_p95": 1.84,
+					"reach_rig_p95": 1.87
+				},
+				"6": {
+					"deg": [
+						-66.7,
+						153.5
+					],
+					"reach_m": 2,
+					"points": 978,
+					"deg_p5_p95": [
+						-50.1,
+						80.1
+					],
+					"reach_p95": 1.85,
+					"reach_rig_p95": 1.89
+				},
+				"7": {
+					"deg": [
+						-66.7,
+						153.5
+					],
+					"reach_m": 2,
+					"points": 978,
+					"deg_p5_p95": [
+						-50.1,
+						80.1
+					],
+					"reach_p95": 1.85,
+					"reach_rig_p95": 1.89
+				},
+				"8": {
+					"deg": [
+						-66.7,
+						153.5
+					],
+					"reach_m": 2,
+					"points": 978,
+					"deg_p5_p95": [
+						-50.1,
+						80.1
+					],
+					"reach_p95": 1.85,
+					"reach_rig_p95": 1.89
+				},
+				"9": {
+					"deg": [
+						-66.7,
+						153.5
+					],
+					"reach_m": 2,
+					"points": 978,
+					"deg_p5_p95": [
+						-50.1,
+						80.1
+					],
+					"reach_p95": 1.85,
+					"reach_rig_p95": 1.89
+				},
+				"10": {
+					"deg": [
+						-54.7,
+						84
+					],
+					"reach_m": 2,
+					"points": 745,
+					"deg_p5_p95": [
+						-51.2,
+						77.5
+					],
+					"reach_p95": 1.85,
+					"reach_rig_p95": 1.89
+				},
+				"11": {
+					"deg": [
+						-54.7,
+						84
+					],
+					"reach_m": 2,
+					"points": 743,
+					"deg_p5_p95": [
+						-51.2,
+						77.5
+					],
+					"reach_p95": 1.85,
+					"reach_rig_p95": 1.89
+				},
+				"12": {
+					"deg": [
+						13.2,
+						21.1
+					],
+					"reach_m": 1.79,
+					"points": 14,
+					"deg_p5_p95": [
+						13.2,
+						21.1
+					],
+					"reach_p95": 1.79,
+					"reach_rig_p95": 1.88
+				}
+			}
+		},
+		"270": {
+			"cut_ks": [
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8
+			],
+			"land_ks": [
+				9
+			],
+			"window": [
+				2,
+				12
+			],
+			"ticks": {
+				"0": {
+					"deg": [
+						-69.1,
+						49.9
+					],
+					"reach_m": 1.91,
+					"points": 235,
+					"deg_p5_p95": [
+						-59.3,
+						47.7
+					],
+					"reach_p95": 1.86,
+					"reach_rig_p95": 1.94
+				},
+				"1": {
+					"deg": [
+						-69.1,
+						49.9
+					],
+					"reach_m": 1.91,
+					"points": 235,
+					"deg_p5_p95": [
+						-59.3,
+						47.7
+					],
+					"reach_p95": 1.86,
+					"reach_rig_p95": 1.94
+				},
+				"2": {
+					"deg": [
+						-69.1,
+						49.9
+					],
+					"reach_m": 1.91,
+					"points": 235,
+					"deg_p5_p95": [
+						-59.3,
+						47.7
+					],
+					"reach_p95": 1.86,
+					"reach_rig_p95": 1.94
+				},
+				"3": {
+					"deg": [
+						-68.5,
+						38.5
+					],
+					"reach_m": 1.71,
+					"points": 55,
+					"deg_p5_p95": [
+						-64.6,
+						38.2
+					],
+					"reach_p95": 1.7,
+					"reach_rig_p95": 1.79
+				},
+				"4": {
+					"deg": [
+						-68.5,
+						38.5
+					],
+					"reach_m": 1.77,
+					"points": 61,
+					"deg_p5_p95": [
+						-63.9,
+						37.9
+					],
+					"reach_p95": 1.75,
+					"reach_rig_p95": 1.83
+				},
+				"5": {
+					"deg": [
+						-68.5,
+						38.5
+					],
+					"reach_m": 1.81,
+					"points": 229,
+					"deg_p5_p95": [
+						-53.3,
+						36.2
+					],
+					"reach_p95": 1.76,
+					"reach_rig_p95": 1.84
+				},
+				"6": {
+					"deg": [
+						-61,
+						86.3
+					],
+					"reach_m": 1.81,
+					"points": 316,
+					"deg_p5_p95": [
+						-55.9,
+						80.9
+					],
+					"reach_p95": 1.75,
+					"reach_rig_p95": 1.84
+				},
+				"7": {
+					"deg": [
+						-61,
+						86.3
+					],
+					"reach_m": 1.81,
+					"points": 316,
+					"deg_p5_p95": [
+						-55.9,
+						80.9
+					],
+					"reach_p95": 1.75,
+					"reach_rig_p95": 1.84
+				},
+				"8": {
+					"deg": [
+						-61,
+						86.3
+					],
+					"reach_m": 1.81,
+					"points": 316,
+					"deg_p5_p95": [
+						-55.9,
+						80.9
+					],
+					"reach_p95": 1.75,
+					"reach_rig_p95": 1.84
+				},
+				"9": {
+					"deg": [
+						-61,
+						86.3
+					],
+					"reach_m": 1.81,
+					"points": 316,
+					"deg_p5_p95": [
+						-55.9,
+						80.9
+					],
+					"reach_p95": 1.75,
+					"reach_rig_p95": 1.84
+				},
+				"10": {
+					"deg": [
+						-69.1,
+						49.9
+					],
+					"reach_m": 1.91,
+					"points": 405,
+					"deg_p5_p95": [
+						-54,
+						46.5
+					],
+					"reach_p95": 1.83,
+					"reach_rig_p95": 1.92
+				},
+				"11": {
+					"deg": [
+						-69.1,
+						49.9
+					],
+					"reach_m": 1.91,
+					"points": 406,
+					"deg_p5_p95": [
+						-54,
+						46.5
+					],
+					"reach_p95": 1.83,
+					"reach_rig_p95": 1.92
+				},
+				"12": {
+					"deg": [
+						-53.3,
+						31.3
+					],
+					"reach_m": 1.79,
+					"points": 158,
+					"deg_p5_p95": [
+						-51.3,
+						-28.6
+					],
+					"reach_p95": 1.76,
+					"reach_rig_p95": 1.84
+				}
+			}
+		},
+		"315": {
+			"cut_ks": [
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8
+			],
+			"land_ks": [
+				9
+			],
+			"window": [
+				2,
+				12
+			],
+			"ticks": {
+				"0": {
+					"deg": [
+						-156.7,
+						-76.4
+					],
+					"reach_m": 1.62,
+					"points": 153,
+					"deg_p5_p95": [
+						-105.1,
+						-79.3
+					],
+					"reach_p95": 1.58,
+					"reach_rig_p95": 1.66
+				},
+				"1": {
+					"deg": [
+						-156.7,
+						-76.4
+					],
+					"reach_m": 1.62,
+					"points": 153,
+					"deg_p5_p95": [
+						-105.1,
+						-79.3
+					],
+					"reach_p95": 1.58,
+					"reach_rig_p95": 1.66
+				},
+				"2": {
+					"deg": [
+						-156.7,
+						-76.4
+					],
+					"reach_m": 1.62,
+					"points": 153,
+					"deg_p5_p95": [
+						-105.1,
+						-79.3
+					],
+					"reach_p95": 1.58,
+					"reach_rig_p95": 1.66
+				},
+				"3": {
+					"deg": [
+						-155.2,
+						15
+					],
+					"reach_m": 1.99,
+					"points": 438,
+					"deg_p5_p95": [
+						-105.8,
+						12
+					],
+					"reach_p95": 1.9,
+					"reach_rig_p95": 1.97
+				},
+				"4": {
+					"deg": [
+						-155.2,
+						37.6
+					],
+					"reach_m": 1.99,
+					"points": 493,
+					"deg_p5_p95": [
+						-104.3,
+						23.4
+					],
+					"reach_p95": 1.9,
+					"reach_rig_p95": 1.97
+				},
+				"5": {
+					"deg": [
+						-155.2,
+						37.6
+					],
+					"reach_m": 1.99,
+					"points": 512,
+					"deg_p5_p95": [
+						-103.7,
+						21.7
+					],
+					"reach_p95": 1.9,
+					"reach_rig_p95": 1.97
+				},
+				"6": {
+					"deg": [
+						-92.7,
+						65.9
+					],
+					"reach_m": 1.97,
+					"points": 509,
+					"deg_p5_p95": [
+						-84.1,
+						58
+					],
+					"reach_p95": 1.82,
+					"reach_rig_p95": 1.88
+				},
+				"7": {
+					"deg": [
+						-92.7,
+						65.9
+					],
+					"reach_m": 1.97,
+					"points": 509,
+					"deg_p5_p95": [
+						-84.1,
+						58
+					],
+					"reach_p95": 1.82,
+					"reach_rig_p95": 1.88
+				},
+				"8": {
+					"deg": [
+						-92.7,
+						65.9
+					],
+					"reach_m": 1.97,
+					"points": 509,
+					"deg_p5_p95": [
+						-84.1,
+						58
+					],
+					"reach_p95": 1.82,
+					"reach_rig_p95": 1.88
+				},
+				"9": {
+					"deg": [
+						-92.7,
+						65.9
+					],
+					"reach_m": 1.97,
+					"points": 509,
+					"deg_p5_p95": [
+						-84.1,
+						58
+					],
+					"reach_p95": 1.82,
+					"reach_rig_p95": 1.88
+				},
+				"10": {
+					"deg": [
+						-156.7,
+						37.6
+					],
+					"reach_m": 1.86,
+					"points": 335,
+					"deg_p5_p95": [
+						-102.3,
+						29
+					],
+					"reach_p95": 1.81,
+					"reach_rig_p95": 1.86
+				},
+				"11": {
+					"deg": [
+						-156.7,
+						37.4
+					],
+					"reach_m": 1.85,
+					"points": 333,
+					"deg_p5_p95": [
+						-102.3,
+						27.7
+					],
+					"reach_p95": 1.81,
+					"reach_rig_p95": 1.86
+				},
+				"12": {
+					"deg": [
+						-18.3,
+						35.4
+					],
+					"reach_m": 1.83,
+					"points": 162,
+					"deg_p5_p95": [
+						-15.8,
+						23.1
+					],
+					"reach_p95": 1.79,
+					"reach_rig_p95": 1.84
+				}
+			}
+		}
+	}
+}

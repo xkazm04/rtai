@@ -1,0 +1,198 @@
+{
+ "electro_baton_robot_gunner": {
+  "off": [
+   1,
+   1,
+   1
+  ],
+  "off_ge2": 0,
+  "on": [
+   2,
+   1,
+   1
+  ],
+  "on_ge2": 1
+ },
+ "electro_baton_robot_thug": {
+  "off": [
+   1,
+   1,
+   1
+  ],
+  "off_ge2": 0,
+  "on": [
+   2,
+   1,
+   1
+  ],
+  "on_ge2": 1
+ },
+ "electro_baton_rocket_trooper": {
+  "off": [
+   1,
+   2,
+   1
+  ],
+  "off_ge2": 1,
+  "on": [
+   1,
+   2,
+   1
+  ],
+  "on_ge2": 1
+ },
+ "katana_appliance_warden": {
+  "off": [
+   2,
+   2,
+   2
+  ],
+  "off_ge2": 3,
+  "on": [
+   2,
+   2,
+   2
+  ],
+  "on_ge2": 3
+ },
+ "katana_contractor": {
+  "off": [
+   1,
+   2,
+   2
+  ],
+  "off_ge2": 2,
+  "on": [
+   1,
+   2,
+   2
+  ],
+  "on_ge2": 2
+ },
+ "katana_patrol_cop": {
+  "off": [
+   1,
+   2,
+   2
+  ],
+  "off_ge2": 2,
+  "on": [
+   1,
+   2,
+   2
+  ],
+  "on_ge2": 2
+ },
+ "katana_rocket_trooper": {
+  "off": [
+   1,
+   2,
+   2
+  ],
+  "off_ge2": 2,
+  "on": [
+   1,
+   2,
+   2
+  ],
+  "on_ge2": 2
+ },
+ "katana_swat": {
+  "off": [
+   1,
+   2,
+   2
+  ],
+  "off_ge2": 2,
+  "on": [
+   1,
+   2,
+   2
+  ],
+  "on_ge2": 2
+ },
+ "plasma_sword_appliance_warden": {
+  "off": [
+   2,
+   2,
+   2
+  ],
+  "off_ge2": 3,
+  "on": [
+   2,
+   2,
+   2
+  ],
+  "on_ge2": 3
+ },
+ "plasma_sword_contractor": {
+  "off": [
+   2,
+   2,
+   2
+  ],
+  "off_ge2": 3,
+  "on": [
+   2,
+   2,
+   2
+  ],
+  "on_ge2": 3
+ },
+ "plasma_sword_patrol_cop": {
+  "off": [
+   2,
+   2,
+   2
+  ],
+  "off_ge2": 3,
+  "on": [
+   2,
+   2,
+   2
+  ],
+  "on_ge2": 3
+ },
+ "plasma_sword_riot_cop": {
+  "off": [
+   1,
+   2,
+   2
+  ],
+  "off_ge2": 2,
+  "on": [
+   1,
+   2,
+   2
+  ],
+  "on_ge2": 2
+ },
+ "plasma_sword_rocket_trooper": {
+  "off": [
+   2,
+   2,
+   2
+  ],
+  "off_ge2": 3,
+  "on": [
+   2,
+   2,
+   2
+  ],
+  "on_ge2": 3
+ },
+ "plasma_sword_swat": {
+  "off": [
+   2,
+   2,
+   2
+  ],
+  "off_ge2": 3,
+  "on": [
+   2,
+   2,
+   2
+  ],
+  "on_ge2": 3
+ }
+}

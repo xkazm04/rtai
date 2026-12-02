@@ -104,3 +104,122 @@ Arms for 02's CL-05:
 5. CB-12 tuning.
 6. Mutation runs.
 7. Plays on both arms.
+
+
+# Session 2 (saved by the director from the builder's final message)
+
+The full gate passes at `4c703d949`: lint, unit (5628, 0 failed), scenarios 70/70, parity, selftest and the export audit.
+
+| item | status | result |
+|---|---|---|
+| CB-04 robot hit answers | MISS on the judged bar; flag stays off | See "CB-04" below |
+| CB-05 execution openings | MISS; flag stays off | See "CB-05" below |
+| King dodge bot | FIXED (`eb1ce86c4`) | See "King dodge bot" below |
+| CB-14 baselines | DONE (baseline only) | See "CB-14 baselines" below |
+| CB-09 kinds tables | PARTIAL | See "CB-09 kinds tables" below |
+| CB-12 tuning | NOT DONE (diagnosis only) | See "CB-12 Servo" below |
+| Mutation (10 sampled per file) | DONE | See "Mutation" below |
+| 07 cars | DONE (`f0b50717b`) | Cars read armour through `DamageResist.row_from` and get their factors from `factor_row`. The private `_row` call and the duplicated clamp/floor are gone |
+
+### CB-04
+- `MachineJolt` now reads `robot_jolt.json`.
+- **Probe:** the probe passes. At 64 px/m the card top moves (on vs off):
+  - sentry: 38.5 vs 9.7 px;
+  - shield robot: 36.8 vs 9.3 px;
+  - war machine: 28.3 vs 6.2 px;
+  - thug and gunner: 41.9 vs 16.5 px.
+- **Judges:** 3 blind judges were shown both arms of 70 cells and marked 196 of 210 rows "same". Of the rest, 13 picked on and 16 picked off, and every pick was the right-hand take, which is position bias.
+- Evidence: `cb04/judges.json`.
+
+### CB-05
+- **Baton lock:** a lock for the thug and gunner was added: a rigid jolt, then the fold starts halfway through the lock.
+- **Blade cells:** the 11 blade cells read the same on both arms. With the flag off, all 11 already score reaction 2 from 2 of 3 judges, so routes2 W3 likely fixed them. Their waivers can be retired on the owner's call.
+- **Baton cells:** 2 of 3 judges prefer the new take, but only 1 of 3 scores reaction 2.
+- **Not built:** the rocket trooper's launcher drop.
+
+### King dodge bot
+- **Cause:** in phase 3, the bot pressed into a low cover box that ran parallel to its line of sight and fired into the box.
+- **Fix:** the bot now steps round the box on its open side.
+- **King, seeds 1-5:**
+
+  | Bot | Downed | Time |
+  |---|---|---|
+  | dodge | 5/5 | 81.4 s |
+  | human | 5/5 | 85.1 s |
+  | stand | 5/5 | 92.1 s |
+
+### CB-14 baselines
+Blade swings drawn but missing a moving target, out of 14:
+
+| Blade | Missed |
+|---|---|
+| claw | 2 |
+| katana | 0 |
+| chainsaw | 3 |
+| baton | 1 |
+| plasma sword | 0 |
+
+Enemy melee hits against a sidestepping Rivet:
+
+| Enemy attack | Hits |
+|---|---|
+| riot baton | 9/36 |
+| thug claw | 13/51 |
+| shield robot shove | 0/51 |
+| warden shove | 9/36 |
+
+- **Warden:** 5 of its hits are unfair, because its shove has no drawn width.
+- **Shield robot:** its shove never lands, even on a Rivet standing still (0/34).
+
+### CB-09 kinds tables
+Damage per minute against the average bot (10 seeds):
+- **War machine:** 157.8, still over the 120 band (it was 232).
+- **Robot thug:** 4.92, just under the band's floor of 5.
+- **Everything else:** inside the band.
+
+With `--rivet-floor=1`, 3 of 20 runs tripped the freeze guard. The kite table is not built, because 04's kite style is not on int-week yet.
+
+### CB-12 Servo
+"Servo's drones land 0 times" was a counting bug: the drone hits land after the attack window closes. `numbers.mjs` now reports them on their own row.
+
+Late drone hits over 5 fights per bot:
+
+| Bot | Hits |
+|---|---|
+| dodge | 5 |
+| human | 2 |
+| stand | 147 |
+
+A trial made the human bot miss 30 % of drone rings: drone hits rose to 72, but the fights ran 201.7 s with 17 deaths. The trial was reverted.
+
+### Mutation
+
+| File | Killed |
+|---|---|
+| `damage_resist` | 10/10 |
+| `war_stomp_floor` | 6/9 |
+| `war_cannon_lead` | 8/10 |
+| `robot_hit_jolt` | 7/10 |
+| `damage_readout` | 4/9 |
+
+The surviving mutants are fallback defaults, a boundary case and field initial values. Evidence: `evidence/week/03-combat-balance/mutation/`.
+
+## 07's questions
+- **Typed blasts and rams:** `car_blast` and `car_ram` stay untyped for resistance, and are read as blast and blunt only for deaths. Typing `car_blast` as blast would double the explosion damage on any robot with a 2× blast weakness.
+- **Gatling vs cars:** the gatling's 1.6 s to wreck a sedan is too fast. Recommendation, for 07 to apply: car pierce 0.5 → 0.4, which takes 40 rounds (2.0 s once spun up, 2.5 s from cold). The light guns don't move, because the light floor is 0.5. `test_vehicle_damage_types` needs an update for the pistol with the floor off.
+
+## Decision lines (session 2)
+- [2026-12-02] DECISION cb react CB-04: MachineJolt reads `robot_jolt.json` (`machine_tilt_deg` 10, `machine_push_m` 0.1 at gain 1; gain = kick / extent). 3 blind judges saw no reliable difference at 64 px/m (196/210 rows "same"), so `--robot-jolt` stays off. Rejected: flipping it on the probe result alone.
+- [2026-12-02] DECISION cb react CB-05: baton-lock opening for the thug and gunner under `--execution-open`. With the flag off, the blade cells already reach reaction 2 for 2 of 3 judges; the baton cells reach it for 1 of 3. The flag stays off.
+- [2026-12-02] DECISION cb bosses CB-12: BossBot's cover walk goes through `_unblock` and rounds cover on the open side. `numbers.mjs` reports late hits under the boss id on their own row. Rejected: making the human bot miss 30 % of rings, which needs the owner's call on bot fidelity.
+- [2026-12-02] DECISION cb armour CB-13: 07's car armour reads `DamageResist.row_from` and `factor_row`. `car_blast` and `car_ram` stay untyped for resistance.
+
+## Needs
+- **04:** the kite bot style.
+- **07:** the pierce 0.4 change.
+- **Owner:** should the boss "human" bot miss Servo's drone rings?
+
+## For the owner
+- **Flags:** `--robot-jolt` and `--execution-open` both missed their judged bars and stay off.
+- **Shield robot:** its shove never lands.
+- **Blade waivers:** the 11 blade-kill waivers look ready to retire.

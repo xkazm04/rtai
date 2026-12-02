@@ -65,3 +65,17 @@ func test_the_linear_start_is_continuous_and_faster_early() -> void:
 	assert_almost_eq(t.turned(l - 1e-6), t.turned(l), 1e-5)
 	assert_gt(t.turned(0.1), 0.1 * 0.1)
 	assert_eq(t.turned(1.0), 1.0)
+
+
+func test_the_baton_lock_opens_on_the_thug_and_gunner_only_with_the_flag() -> void:
+	var table: SignatureKillTable = SignatureKillTable.load_table()
+	var kills: SignatureKills = SignatureKills.new(table, RngRegistry.new(3).stream(&"brutality"))
+	for victim: StringName in [&"robot_thug", &"robot_gunner", &"sentry_turret"]:
+		var row: SignatureKill = table.shutdown(victim)
+		for arm: StringName in [&"on", &"off"]:
+			KillSplitHalves.open_mode = arm
+			var fx: RobotShutdownFx = autofree(ElectricWreckFx.for_row(row))
+			@warning_ignore("return_value_discarded")
+			fx.mount_body(Node2D.new(), row, kills, 64.0, Vector2.RIGHT)
+			var want: bool = arm == &"on" and victim != &"sentry_turret"
+			assert_eq(fx.opens, want, "%s %s" % [victim, arm])
