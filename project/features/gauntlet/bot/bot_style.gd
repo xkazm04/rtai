@@ -4,10 +4,11 @@ extends RefCounted
 ## the player it exists to punish. It reshapes only the engage intent's movement (the weapon pick,
 ## the aim and the trigger stay the brawler's): `brawl` (the default) changes nothing, bit for
 ## bit; `kite` holds KITE_MIN_M..KITE_MAX_M from its target and backs off a melee foe inside
-## KITE_MELEE_M or any foe inside KITE_ANY_M; `rush` sprints straight in to melee reach; `camp`
-## walks into the shadow of the nearest cover box (BotCover, within the profile's cover_seek_m)
-## against its target and stands there; it moves only when the target's line reaches round the
-## box (the shadow is lost) or no box is in reach, and then fights as the brawler does.
+## KITE_MELEE_M or any foe inside KITE_ANY_M; `rush` sprints straight in to melee reach without
+## firing on the way; `camp` walks into the shadow of the nearest cover box (BotCover, within the
+## profile's cover_seek_m) against its target and stands there; it moves only when the target's
+## line reaches round the box (the shadow is lost) or no box is in reach, and every
+## CAMP_HOLD_TICKS it peeks out as the brawler for CAMP_PEEK_TICKS.
 
 const BRAWL: StringName = &"brawl"
 const KITE: StringName = &"kite"
@@ -20,6 +21,10 @@ const KITE_MELEE_M: float = 5.0
 const KITE_ANY_M: float = 4.0
 const RUSH_STOP_M: float = 1.4
 const CAMP_HOLD_M: float = 0.6
+## A camper holds the shadow CAMP_HOLD_TICKS, then fights as the brawler for CAMP_PEEK_TICKS (a
+## peek) and goes back: a box that hides him from every foe would otherwise stall the wave.
+const CAMP_HOLD_TICKS: int = 180
+const CAMP_PEEK_TICKS: int = 90
 ## The signature bar's "near a cover box" (PLAN AI-11): a camp tick within this of its shadow spot.
 const CAMP_NEAR_M: float = 1.0
 
@@ -31,6 +36,7 @@ var camp_hold_ticks: int = 0
 ## The current wave's signature (BotStyleStats puts it in the wave row; brawl never writes one):
 ## ticks steered on a live foe, target distance by whole metre, camp ticks near the shadow spot.
 var wave_stats: Dictionary = {}
+var _camp_clock: int = 0
 
 
 static func named(style: String) -> BotStyle:
@@ -55,6 +61,8 @@ func steer(
 			if distance > RUSH_STOP_M:
 				intent.move = view.chase(foe)
 				intent.sprint = true
+				if intent.attack == &"fire":
+					intent.attack = &""  # no shooting on the way in: the kill is a melee one
 				rush_ticks += 1
 		CAMP:
 			_camp(intent, view, foe, cover_m)
@@ -83,6 +91,9 @@ func _kite(
 
 
 func _camp(intent: GauntletBot.Intent, view: BotView, foe: BotView.Hostile, cover_m: float) -> void:
+	_camp_clock = (_camp_clock + 1) % (CAMP_HOLD_TICKS + CAMP_PEEK_TICKS)
+	if _camp_clock >= CAMP_HOLD_TICKS:
+		return  # the peek: the brawler's intent
 	var route: BotCover.Route = BotCover.seek(view, foe.pos, cover_m)
 	if not is_finite(route.length):
 		return
