@@ -3374,13 +3374,15 @@
       "added": "2026-12-02",
       "area": "05",
       "before": "off",
+      "before_commit": "467268ac4",
       "default": "on",
       "flag": "--weapon-rack",
       "kind": "arm",
       "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/arena_weapon_rack.gd: _on = not OS.get_cmdline_user_args().has(\"--weapon-rack=off\")",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "weapon_rim": {
       "added": "2026-12-02",
