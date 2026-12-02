@@ -1,0 +1,10 @@
+{
+  "best_wave": {"gauntlet": 6, "survival": 5},
+  "bosses": {"gauntlet": 1, "survival": 0},
+  "campaign_unlocks": [],
+  "choices": {"loadout": "chainsaw"},
+  "known_weapons": ["chainsaw", "pistol"],
+  "owned": ["reroll_token_1", "loadout_slot", "hull_1"],
+  "runs": {"gauntlet": 4, "survival": 3},
+  "salvage": 0
+}

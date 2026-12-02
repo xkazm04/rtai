@@ -25,7 +25,11 @@ const ARRIVED_M: float = 0.35
 
 var session: GauntletSession
 var dummies: RangeDummies
+## UX-11: the legs [weapon, kind, ticks, distance_m (-1 = the default), rear]; PLAN by default.
+var plan: Array[Array] = PLAN
 var leg: int = 0
+## Legs that landed at least one hit (the plan runner's exit code).
+var landed: Dictionary[int, bool] = {}
 var _leg_start: int = 0
 
 
@@ -35,9 +39,9 @@ func _init(p_session: GauntletSession, p_dummies: RangeDummies) -> void:
 
 
 ## The ticks the whole plan takes.
-static func length() -> int:
+func length() -> int:
 	var total: int = 0
-	for row: Array in PLAN:
+	for row: Array in plan:
 		var ticks: int = row[2]
 		total += ticks
 	return total
@@ -45,19 +49,25 @@ static func length() -> int:
 
 func sample(tick: int) -> TickInput:
 	var actions: PlayerActions = session.actions
-	if leg < PLAN.size() and tick - _leg_start >= _ticks(leg):
+	if leg < plan.size() and tick - _leg_start >= _ticks(leg):
 		leg += 1
 		_leg_start = tick
-	if leg >= PLAN.size():
+	if leg >= plan.size():
 		return TickInput.new(0)
-	var row: Array = PLAN[leg]
+	var row: Array = plan[leg]
 	var weapon: StringName = row[0]
 	var kind: StringName = row[1]
 	var post: RangePost = _post(kind)
+	post.rear = row.size() > 4 and row[4] == true
+	if post.struck_tick == tick - 1:
+		landed[leg] = true
 	var rivet: Fighter = session.stage.arena.rivet
 	var melee: bool = MeleeTable.weapon_ids().has(weapon)
 	var inward: Vector2 = Vector2.DOWN if post.at.y < 0.0 else Vector2.UP
-	var spot: Vector2 = post.fighter.pos + inward * (BLADE_M if melee else GUN_M)
+	var dist: float = row[3] if row.size() > 3 else -1.0
+	if dist <= 0.0:
+		dist = BLADE_M if melee else GUN_M
+	var spot: Vector2 = post.fighter.pos + inward * dist
 	var to_spot: Vector2 = spot - rivet.pos
 	var move: Vector2 = to_spot.normalized() if to_spot.length() > ARRIVED_M else Vector2.ZERO
 	var aim: Vector2 = post.fighter.pos - rivet.pos
@@ -77,7 +87,7 @@ func sample(tick: int) -> TickInput:
 
 
 func _ticks(i: int) -> int:
-	var row: Array = PLAN[i]
+	var row: Array = plan[i]
 	var ticks: int = row[2]
 	return ticks
 
@@ -87,3 +97,23 @@ func _post(kind: StringName) -> RangePost:
 		if post.kind == kind:
 			return post
 	return dummies.posts[0]
+
+
+## A plan file's legs ({weapon, kind, side, distance_m, seconds}) as demo rows; [] when unreadable.
+static func legs_of(path: String) -> Array[Array]:
+	var out: Array[Array] = []
+	var parser: JSON = JSON.new()
+	if parser.parse(FileAccess.get_file_as_string(path)) != OK or not parser.data is Dictionary:
+		return out
+	var d: Dictionary = parser.data
+	for raw: Variant in d.get("legs", []):
+		if not raw is Dictionary:
+			continue
+		var leg_d: Dictionary = raw
+		var secs: float = leg_d.get("seconds", 4.0)
+		var dist: float = leg_d.get("distance_m", -1.0)
+		var rear: bool = str(leg_d.get("side", "front")) == "rear"
+		var weapon: StringName = StringName(str(leg_d.get("weapon", "pistol")))
+		var kind: StringName = StringName(str(leg_d.get("kind", "")))
+		out.append([weapon, kind, roundi(secs * SimClock.TICK_RATE), dist, rear])
+	return out

@@ -2,7 +2,7 @@ extends Control
 ## n36 test menu (dev only): pick a test mode. Survival (the open yard), Waves (the gauntlet
 ## street) and the Shooting range (every enemy kind as a standing dummy), plus the seed, the
 ## settings card (Quest1SettingsPanel over PlayerSettings.shared()) and Quit. Mouse or keyboard
-## (arrows / Tab, Enter; 1-3 open a mode; Esc / pad B closes the settings card, else quits, asking
+## (arrows / Tab, Enter; 1-5 open a mode; Esc / pad B closes the settings card, else quits, asking
 ## first with ux_pause_menu on). The choice
 ## goes through TestModeLaunch; the mode comes back here on Esc or when its run ends.
 
@@ -12,6 +12,8 @@ const MODES: Array[Array] = [
 	[TestModeLaunch.SURVIVAL, &"MENU__MODE_SURVIVAL", &"MENU__MODE_SURVIVAL_HINT"],
 	[TestModeLaunch.WAVES, &"MENU__MODE_WAVES", &"MENU__MODE_WAVES_HINT"],
 	[TestModeLaunch.RANGE, &"MENU__MODE_RANGE", &"MENU__MODE_RANGE_HINT"],
+	[TestModeLaunch.ARENA, &"MENU__MODE_ARENA", &"MENU__MODE_ARENA_HINT"],  # UX-16 (C2 a)
+	[TestModeLaunch.CITY, &"MENU__MODE_CITY", &"MENU__MODE_CITY_HINT"],  # area 07's city drive
 ]
 const SEED_MAX: int = 9999
 
@@ -72,6 +74,7 @@ func _build_column() -> void:
 		_column.add_child(b)
 		mode_buttons.append(b)
 	_column.add_child(_seed_row())
+	_column.add_child(_workshop_button())  # 02 CL-13
 	var settings: Button = TestMenuStyle.small_button(tr(&"MENU__SETTINGS"))
 	@warning_ignore("return_value_discarded")
 	settings.pressed.connect(open_settings)
@@ -80,6 +83,15 @@ func _build_column() -> void:
 	@warning_ignore("return_value_discarded")
 	quit.pressed.connect(func() -> void: get_tree().quit())
 	_column.add_child(quit)
+
+
+func _workshop_button() -> Button:
+	var b: Button = TestMenuStyle.small_button(tr(&"MENU__WORKSHOP"))
+	@warning_ignore("return_value_discarded")
+	b.pressed.connect(
+		func() -> void: TestModeLaunch.open_scene(get_tree(), TestModeLaunch.WORKSHOP)
+	)
+	return b
 
 
 func _seed_row() -> HBoxContainer:
@@ -133,6 +145,9 @@ func _quit_if(yes: bool) -> void:
 
 
 func open_settings() -> void:
+	if SettingsStore.shared().b(&"ux_pause_menu"):  # UX-06: the generated options page
+		_stack.push(OptionsPage.new(SettingsStore.shared(), DeviceProfile.shared().is_handheld()))
+		return
 	settings_card.show()
 	var first: Control = settings_card.find_next_valid_focus()
 	if first != null:

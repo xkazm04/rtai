@@ -1,0 +1,952 @@
+{
+  "flags": [
+    "--range-plan=C:/Users/kazda/kiro/gtai-wt/wk-06-frontend/evidence/week/06-frontend-ux/range_plan_robot_counters.json",
+    "--range-log=C:/Users/kazda/kiro/gtai-wt/wk-06-frontend/evidence/week/06-frontend-ux/range-log-robot-counters.json"
+  ],
+  "hits": [
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 2.02,
+      "kind": "robot_thug",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 101,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 1.46,
+      "kind": "robot_thug",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 112,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 0.99,
+      "distance_m": 1.31,
+      "kind": "robot_thug",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 120,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 0.99,
+      "distance_m": 0.9,
+      "kind": "robot_thug",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 153,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 0.99,
+      "distance_m": 1.86,
+      "kind": "robot_thug",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 166,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 0.9,
+      "bearing": 0.99,
+      "distance_m": 1.4,
+      "kind": "robot_thug",
+      "lethal": true,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 174,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 2.25,
+      "bearing": 1.0,
+      "distance_m": 2.37,
+      "kind": "robot_gunner",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 403,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "amount": 1.75,
+      "bearing": 1.0,
+      "distance_m": 0.77,
+      "kind": "robot_gunner",
+      "lethal": true,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 436,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "amount": 2.25,
+      "bearing": 1.0,
+      "distance_m": 0.77,
+      "kind": "robot_gunner",
+      "lethal": false,
+      "life": 2,
+      "rating": "effective",
+      "side": "front",
+      "tick": 637,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "amount": 0.3,
+      "bearing": 1.0,
+      "distance_m": 2.59,
+      "kind": "sentry_turret",
+      "lethal": false,
+      "life": 1,
+      "rating": "poor",
+      "side": "front",
+      "tick": 641,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "amount": 1.75,
+      "bearing": 1.0,
+      "distance_m": 0.67,
+      "kind": "robot_gunner",
+      "lethal": true,
+      "life": 2,
+      "rating": "effective",
+      "side": "front",
+      "tick": 670,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 0.92,
+      "kind": "sentry_turret",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 874,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 0.95,
+      "kind": "sentry_turret",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 887,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 0.99,
+      "kind": "sentry_turret",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 895,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 0.92,
+      "kind": "sentry_turret",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 927,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 0.95,
+      "kind": "sentry_turret",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 940,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 0.99,
+      "kind": "sentry_turret",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 948,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 0.92,
+      "kind": "sentry_turret",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 981,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 0.56,
+      "bearing": 1.0,
+      "distance_m": 0.95,
+      "kind": "sentry_turret",
+      "lethal": true,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 994,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 0.92,
+      "kind": "sentry_turret",
+      "lethal": false,
+      "life": 2,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1164,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 0.95,
+      "kind": "sentry_turret",
+      "lethal": false,
+      "life": 2,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1177,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 0.99,
+      "kind": "sentry_turret",
+      "lethal": false,
+      "life": 2,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1185,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 7.5,
+      "bearing": 1.0,
+      "distance_m": 1.1,
+      "kind": "shield_robot",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1249,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "amount": 2.5,
+      "bearing": 1.0,
+      "distance_m": 1.34,
+      "kind": "shield_robot",
+      "lethal": true,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1285,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "amount": 7.5,
+      "bearing": 1.0,
+      "distance_m": 0.92,
+      "kind": "shield_robot",
+      "lethal": false,
+      "life": 2,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1447,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "amount": 2.5,
+      "bearing": 1.0,
+      "distance_m": 1.4,
+      "kind": "shield_robot",
+      "lethal": true,
+      "life": 2,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1483,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 0.92,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1706,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 1.01,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1719,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 1.05,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1727,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 1.09,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1735,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 0.92,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1773,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 0.99,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1786,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 1.03,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1794,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 0.92,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1827,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 1.01,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1840,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 1.06,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1848,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 0.92,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1881,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 1.02,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1894,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 1.06,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1902,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 0.92,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1935,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 1.02,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1948,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 1.06,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1956,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 0.92,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 1989,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 1.02,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 2002,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 1.06,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 2010,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 0.92,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 2043,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 1.02,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 2056,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 1.06,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 2064,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 0.92,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 2097,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 1.02,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 2110,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 1.02,
+      "bearing": 1.0,
+      "distance_m": 1.06,
+      "kind": "war_machine",
+      "lethal": false,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 2118,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "amount": 0.5,
+      "bearing": 1.0,
+      "distance_m": 0.79,
+      "kind": "war_machine",
+      "lethal": true,
+      "life": 1,
+      "rating": "effective",
+      "side": "front",
+      "tick": 2151,
+      "type": "rend",
+      "weapon": "chainsaw"
+    }
+  ],
+  "kills": [
+    {
+      "damage": 6.0,
+      "death_tick": 174,
+      "first_hit_tick": 101,
+      "hits": 6,
+      "kind": "robot_thug",
+      "life": 1,
+      "side": "front",
+      "ttk_s": 1.22,
+      "weapon": "chainsaw"
+    },
+    {
+      "damage": 4.0,
+      "death_tick": 436,
+      "first_hit_tick": 403,
+      "hits": 2,
+      "kind": "robot_gunner",
+      "life": 1,
+      "side": "front",
+      "ttk_s": 0.55,
+      "weapon": "katana"
+    },
+    {
+      "damage": 4.0,
+      "death_tick": 670,
+      "first_hit_tick": 637,
+      "hits": 2,
+      "kind": "robot_gunner",
+      "life": 2,
+      "side": "front",
+      "ttk_s": 0.55,
+      "weapon": "katana"
+    },
+    {
+      "damage": 8.0,
+      "death_tick": 994,
+      "first_hit_tick": 874,
+      "hits": 8,
+      "kind": "sentry_turret",
+      "life": 1,
+      "side": "front",
+      "ttk_s": 2.0,
+      "weapon": "chainsaw"
+    },
+    {
+      "damage": 10.0,
+      "death_tick": 1285,
+      "first_hit_tick": 1249,
+      "hits": 2,
+      "kind": "shield_robot",
+      "life": 1,
+      "side": "front",
+      "ttk_s": 0.6,
+      "weapon": "plasma_sword"
+    },
+    {
+      "damage": 10.0,
+      "death_tick": 1483,
+      "first_hit_tick": 1447,
+      "hits": 2,
+      "kind": "shield_robot",
+      "life": 2,
+      "side": "front",
+      "ttk_s": 0.6,
+      "weapon": "plasma_sword"
+    },
+    {
+      "damage": 26.0,
+      "death_tick": 2151,
+      "first_hit_tick": 1706,
+      "hits": 26,
+      "kind": "war_machine",
+      "life": 1,
+      "side": "front",
+      "ttk_s": 7.42,
+      "weapon": "chainsaw"
+    }
+  ],
+  "posts": [
+    {
+      "at": [
+        -9.0,
+        -6.5
+      ],
+      "kind": "patrol_cop",
+      "max_hp": 1.0,
+      "rear": false
+    },
+    {
+      "at": [
+        -6.0,
+        -6.5
+      ],
+      "kind": "riot_cop",
+      "max_hp": 1.0,
+      "rear": false
+    },
+    {
+      "at": [
+        -3.0,
+        -6.5
+      ],
+      "kind": "swat",
+      "max_hp": 1.0,
+      "rear": false
+    },
+    {
+      "at": [
+        0.0,
+        -6.5
+      ],
+      "kind": "contractor",
+      "max_hp": 1.0,
+      "rear": false
+    },
+    {
+      "at": [
+        3.0,
+        -6.5
+      ],
+      "kind": "rocket_trooper",
+      "max_hp": 1.0,
+      "rear": false
+    },
+    {
+      "at": [
+        6.0,
+        -6.5
+      ],
+      "kind": "sergeant_mulroney",
+      "max_hp": 1.0,
+      "rear": false
+    },
+    {
+      "at": [
+        9.0,
+        -6.5
+      ],
+      "kind": "appliance_warden",
+      "max_hp": 1.0,
+      "rear": false
+    },
+    {
+      "at": [
+        -7.59999990463257,
+        6.5
+      ],
+      "kind": "robot_thug",
+      "max_hp": 6.0,
+      "rear": false
+    },
+    {
+      "at": [
+        -4.59999990463257,
+        6.5
+      ],
+      "kind": "robot_gunner",
+      "max_hp": 4.0,
+      "rear": false
+    },
+    {
+      "at": [
+        -1.60000002384186,
+        6.5
+      ],
+      "kind": "sentry_turret",
+      "max_hp": 8.0,
+      "rear": false
+    },
+    {
+      "at": [
+        1.79999995231628,
+        6.5
+      ],
+      "kind": "shield_robot",
+      "max_hp": 10.0,
+      "rear": false
+    },
+    {
+      "at": [
+        6.40000009536743,
+        6.5
+      ],
+      "kind": "war_machine",
+      "max_hp": 26.0,
+      "rear": false
+    }
+  ],
+  "schema": "gtai.range-log/1",
+  "seed": 1,
+  "summary": [
+    {
+      "dps": 4.92,
+      "hits_per_kill": 6.0,
+      "kills": 1,
+      "kind": "robot_thug",
+      "ratings": {
+        "effective": 6,
+        "normal": 0,
+        "poor": 0
+      },
+      "side": "front",
+      "ttk_s_median": 1.22,
+      "ttk_s_min": 1.22,
+      "weapon": "chainsaw"
+    },
+    {
+      "dps": 7.27,
+      "hits_per_kill": 2.0,
+      "kills": 2,
+      "kind": "robot_gunner",
+      "ratings": {
+        "effective": 4,
+        "normal": 0,
+        "poor": 0
+      },
+      "side": "front",
+      "ttk_s_median": 0.55,
+      "ttk_s_min": 0.55,
+      "weapon": "katana"
+    },
+    {
+      "dps": 4.0,
+      "hits_per_kill": 8.0,
+      "kills": 1,
+      "kind": "sentry_turret",
+      "ratings": {
+        "effective": 11,
+        "normal": 0,
+        "poor": 0
+      },
+      "side": "front",
+      "ttk_s_median": 2.0,
+      "ttk_s_min": 2.0,
+      "weapon": "chainsaw"
+    },
+    {
+      "dps": 16.67,
+      "hits_per_kill": 2.0,
+      "kills": 2,
+      "kind": "shield_robot",
+      "ratings": {
+        "effective": 4,
+        "normal": 0,
+        "poor": 0
+      },
+      "side": "front",
+      "ttk_s_median": 0.6,
+      "ttk_s_min": 0.6,
+      "weapon": "plasma_sword"
+    },
+    {
+      "dps": 3.5,
+      "hits_per_kill": 26.0,
+      "kills": 1,
+      "kind": "war_machine",
+      "ratings": {
+        "effective": 26,
+        "normal": 0,
+        "poor": 0
+      },
+      "side": "front",
+      "ttk_s_median": 7.42,
+      "ttk_s_min": 7.42,
+      "weapon": "chainsaw"
+    }
+  ]
+}

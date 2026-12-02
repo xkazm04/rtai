@@ -5,7 +5,7 @@ extends RefCounted
 ## JSON (one run per crowd size) and exits 1 when a run breaks the hard limit.
 ## Run through rig_bench.gd (a -s main script must not name global classes at parse time).
 
-const KNOWN_FLAGS: PackedStringArray = ["--out", "--secs", "--view"]  # --view: ViewMode reads it
+const KNOWN_FLAGS: PackedStringArray = ["--out", "--secs"]
 const SIZES: Array[int] = [50, 200]
 
 
@@ -14,7 +14,7 @@ func run(tree: SceneTree) -> int:
 	var args: Dictionary[String, String] = {"--out": "user://rig_bench.json", "--secs": "10"}
 	for arg: String in OS.get_cmdline_user_args():
 		var flag: String = arg.get_slice("=", 0)
-		if not KNOWN_FLAGS.has(flag):
+		if not KNOWN_FLAGS.has(flag) and not LaunchArgs.is_known(flag):
 			printerr("rig_bench: unknown argument %s" % arg)
 			return 2
 		args[flag] = arg.substr(flag.length() + 1)

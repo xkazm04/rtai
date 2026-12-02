@@ -41,3 +41,11 @@ test('--movie-fps films at a whole frame rate, else 60', () => {
   assert.equal(movieFps({ 'movie-fps': '0' }), 60);
   assert.equal(movieFps({ 'movie-fps': '37.5' }), 60);
 });
+
+test('PF-13: the fight scenes the owner plays run their own scene files', async () => {
+  const { SCENES, sceneFile } = await import('./sim.mjs');
+  for (const k of ['fight18', 'street', 'survival', 'range']) assert.ok(SCENES[k]?.length, k);
+  assert.equal(sceneFile('street'), 'res://dev/gauntlet/gauntlet.tscn');
+  assert.equal(sceneFile('city'), 'res://dev/arena/arena.tscn', 'the course city keeps its arena preset');
+  assert.ok(SCENES.city.includes('--bot=course'));
+});

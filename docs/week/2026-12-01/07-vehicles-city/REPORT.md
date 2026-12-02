@@ -190,3 +190,150 @@ Unit tests:
   - VC-11 drive-by;
   - VC-13 alleys and courts (needs a generator re-bless);
   - VC-14 turf.
+
+
+## Session 2 (2026-12-02; saved by the director from the builder's final message)
+
+Last commit `f1127854e`, with int-week merged. The full unit suite passes on that head (5585 passed, 0 failed), and so do six key scenarios: quest 1 input, quest 1 city cover, car combat, prologue pilot, city fight and vehicle drive. The full evidence gate was not re-run.
+
+| Item | Status | Commits |
+|---|---|---|
+| Merge int-week; cars on `DamageResist.factor_row` | DONE | merge, then "car factor through factor_row" |
+| Films of camera and handling | DONE | `c62fefc7f`, `d17575712` |
+| VC-06 street cars | PARTIAL | `c62fefc7f`, `f1127854e` |
+| VC-11 drive-by (C8 b) | DONE (unit tests only) | `c62fefc7f` |
+| VC-09 wide camera (Call 4 c) | DONE | `c62fefc7f` |
+| Hooks for 06 | DONE | `d17575712` |
+| VC-13, VC-14, VC-16, VC-17 | NOT STARTED | VC-13 is a 12-hour generator change, and its golden images must be blessed again |
+
+### Car damage
+The car factor is now `DamageResist.factor_row(armour, weapon, 1.0)`. The table of hits needed to wreck a car is unchanged.
+
+### Films
+- **Scene:** `res://dev/showcase/drive_take.tscn` drives the autopilot round a left-turn loop with traffic off.
+- **Takes:** six 40-second takes, in `C:/Users/kazda/kiro/gtai-masters/w07/drive/`:
+  - `cam_fixed`, `cam_speed`, `cam_wide`;
+  - `handling_tight`, `handling_loose`;
+  - `steer_screen`.
+- **Stills:** `evidence/week/07-vehicles-city/takes/`.
+
+### Wide camera
+`--car-cam=wide` is 32 px/m with a 10 m lead. At 28 m/s that gives 1.42 s of road ahead east-west and 0.99 s north-south.
+
+### VC-06 street cars
+`--street-cars=on` parks two cars in each of three gauntlet segments, using the data in `vehicle_combat.json` `street_cars`. 02's `gauntlet.json` is untouched. The cars are low cover, draw no RNG, and hook in with one line in `gauntlet_session.gd`.
+
+Average bot, gauntlet seeds 1–5, waves reached with the flag off and on:
+
+| Seed | Off | On |
+|---|---|---|
+| 1 | 10 | 10 |
+| 2 | 5 | 5 |
+| 3 | 7 | 5 |
+| 4 | 6 | 6 |
+| 5 | 8 | 6 |
+
+All ten runs ended in a death, none in a stall. Not done: the range car row, which needs a hook in 06's `range.gd`.
+
+### VC-11 drive-by
+With `--drive-by=on`, a one-hand gun fires from the window on the side Rivet aims at:
+- the shot starts 1.1 m across the car;
+- it bends up to 4° in a fixed pattern by tick;
+- fire rate is ×0.75.
+
+Two-hand guns refuse to fire. Tested at unit level only.
+
+### For 06
+- **Car combat:** `ArenaCarCombat.of(arena: CombatArena) -> ArenaCarCombat`. Returns null without car combat. It has a signal `car_damaged(car_id, amount, weapon, at)`.
+- **Screen anchor:** `ArenaCarCombat.screen_anchor(car: VehicleBody) -> Vector2` gives the hull centre in world px.
+- **Drive hint:** `ArenaCarSeat.near_car(service: VehicleService, at: Vector2) -> VehicleBody` is for "1: drive".
+- **Get-out hint:** `ArenaCarSeat.in_car(service: VehicleService) -> VehicleBody` is for "get out". Use it with `ArenaCarCombat.burning(car.id)`.
+
+### Decision lines (session 2)
+- [2026-12-02] DECISION vehicles/street-cars (w07 VC-06): `--street-cars` parks the `vehicle_combat.json` `street_cars` in the gauntlet window as static low cover that draws no RNG. Average bot, waves reached off → on: 10→10, 5→5, 7→5, 6→6, 8→6; no stalls. Flag (experiment, before off, sim true; retire: owner verdict). Re-check: owner Call 10.
+- [2026-12-02] DECISION vehicles/drive-by (w07 VC-11): `--drive-by` fires a seated one-hand gun from the window on the side Rivet aims at (rate ×0.75, a fixed 4° bend pattern); two-hand guns refuse. Flag (experiment, before off, sim true; retire: owner verdict). Re-check: owner Call 8.
+- [2026-12-02] DECISION vehicles/car-camera (w07 VC-09): `--car-cam=wide` (32 px/m, 10 m lead) gives Call 4 option c its own setting.
+
+### Answers and needs
+- **To the director:**
+  - 09 may move `stage_cells.gd` to core. Keep `first_solid(a, b) -> Vector2` and `first_solid_in` unchanged.
+  - 05's `PropCards` hook is OK.
+- **06 needs to add:**
+  - the range car row;
+  - the drive hints and car hits;
+  - a hint when a two-hand gun refuses a drive-by.
+- **03:** please tune `drive_by.rate_k` and `drive_by.spread_deg`.
+
+### For the owner
+- **Calls 4, 5 and 6:** watch the six takes in `gtai-masters/w07/drive/`.
+- **Call 8:** drive-by is built as option b.
+- **Call 10:** street cars are built as option a.
+
+
+## Session 3 (2026-12-02; saved by the director from the builder's final message)
+
+The full evidence gate passes on `a5f86481a`: lint 22/22; unit 5691 passed, 0 failed; scenarios 71/71; parity exact; selftest and the export audit pass.
+
+| Item | Status | Commits |
+|---|---|---|
+| VC-13 alleys and courts | DONE in downtown; docks not done | `2c9e7bc03` (code only; byte-identical while the data keys are absent), `a5f86481a` (keys on, v36, re-bless) |
+| VC-14, VC-16, VC-17 | NOT STARTED | |
+
+### What VC-13 does
+- **Alleys:** a downtown block can get an 8 m alley across tile row 6, open onto both side streets.
+- **Courts:** a block without the 2×2 big building can get a 24 m court, with one 8 m mouth on the south street.
+- **Exclusions:** plaza blocks get neither.
+- **No routing change:** openings are walkable plaza cells, so traffic, the sim and native code are unchanged.
+- **Buildings:** they get a parapet facing the alley.
+- **Mouths:** the kerb in front of an opening stays clear.
+- **Dressing:**
+  - alleys: a trash can, a wreck, a barrier and a sedan;
+  - courts: a trash can, a barrier and a wreck.
+- **Places:** new rules `alley_nearest` and `court_nearest`, and new places `downtown_alley` and `downtown_court`.
+- **Old generator kept for A/B:**
+  - with the keys absent, the bake is byte-identical to the v35 goldens;
+  - `city_audit --openings=off` paints v35;
+  - `--district=<file>` dry-runs new keys.
+
+### Audit v35 → v36
+Files: `evidence/week/07-vehicles-city/audit_v36.json` and `.png`.
+
+| Per 100 downtown blocks | v35 | v36 | Bar |
+|---|---|---|---|
+| Alleys | 0 | 44, each with 2 entrances | 1 per 3 blocks: met |
+| Courts | 0 | 15, each with 1 mouth | 1 per 8 blocks: met |
+| Fewest cover pieces in a court | | 7 | at least 4: met |
+| Longest sight line in a court | | 32 m | at most 18 m: **not met** |
+| Cover per 100 m² | 2.661 | 2.417 | |
+| Parked cars per 100 m of kerb | 4.894 | 5.363 | |
+
+- **Sight line:** the 32 m line runs from the court's back wall straight out through its mouth.
+- **Parked cars:** the count rises because the alley sedans and wrecks are counted as parked cars.
+
+### Tests
+- **New:** `test_city_openings.gd`, 5 cases.
+- **Adapted:** `test_city_places` and `test_city_zone_grounds`.
+- **Not done:**
+  - the mutation run (`--oracle=tests,bake-check`);
+  - the before/after stills;
+  - the 60 s downtown traffic stuck-rule count.
+
+### Decision line
+- [2026-12-02] RE-BLESS city/zones-v36-alleys-courts (w07 VC-13): downtown `alley_share` 0.6 and `court_share` 0.45; GENERATOR_VERSION 35 → 36. Every golden line moved (the version stamp), plus the downtown chunks and the kerbs in front of openings.
+  - Audit: 44 alleys and 15 courts per 100 downtown blocks; at least 7 cover pieces in every court; the longest court sight line is 32 m against the 18 m bar.
+  - Rejected: the whole city (owner call 9 a).
+  - Deferred: the docks, which need a pass for their merged blocks.
+  - Re-check: owner call 9 stills; the docks.
+
+### Needs
+- **05:**
+  - alley ground art (alleys use the plain asphalt);
+  - corner parapets (a court's inner faces have none).
+- **01:** `downtown_alley` and `downtown_court` are ready as quest places.
+
+### Next
+1. Docks openings.
+2. The VC-13 mutation run and stills.
+3. VC-14 turf seam.
+4. VC-16 breakable props (high risk: native code and parity).
+5. VC-17 car arrivals.

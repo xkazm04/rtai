@@ -12,11 +12,9 @@ const SCHEMA: String = "gtai.weapon-art/1"
 const WORLD_PX_PER_M: float = 32.0
 const INK: Color = Color("1b1517")
 ## The paper rim under a held part (the rigs' cream sticker halo, which the weapons lacked: at
-## 32 px/m a gun in the claw printed as a dark blob). World px; `--weapon-rim=off` drops it.
+## 32 px/m a gun in the claw printed as a dark blob). World px.
 const RIM_WORLD_PX: float = 1.0
 const RIM_DIRS: int = 8
-
-static var rim: bool = not OS.get_cmdline_user_args().has("--weapon-rim=off")
 
 var rig_px_per_m: float = 320.0
 ## FX cells draw at this many times the rig part scale (fx_scale()).
@@ -169,8 +167,7 @@ func make_held(id: StringName, part: String = "") -> Sprite2D:
 	s.scale = Vector2.ONE * world_scale(id)
 	if part == "" or part == "empty":
 		s.scale.y *= r.cross_k
-	if rim:
-		_add_rim(s)
+	_add_rim(s)
 	return s
 
 

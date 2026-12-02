@@ -34,6 +34,24 @@ export function sites(files, flag, beforeValues) {
   return out;
 }
 
+/** Pure. Tests and dev scripts that set or read a reader's static (`static var NAME ... "--x"` in a
+ *  file declaring `class_name C`) as `C.NAME`, without naming the flag: they break when the static goes
+ *  (wave 1b: test_throw_sync.gd toggled RigThrow.sync). [{path, line, text, via}] */
+export function staticUsers(code, files) {
+  const out = [];
+  for (const s of code) {
+    const m = /^\s*static var (\w+)\b/.exec(s.text);
+    const src = files.find((f) => f.path === s.path)?.src ?? '';
+    const cls = /^class_name\s+(\w+)/m.exec(src)?.[1];
+    if (!m || !cls) continue;
+    const via = `${cls}.${m[1]}`;
+    for (const { path, src: text } of files) {
+      text.split('\n').forEach((l, i) => { if (path !== s.path && l.includes(via)) out.push({ path, line: i + 1, text: l.trim(), via }); });
+    }
+  }
+  return out;
+}
+
 /** Pure. {ready, reasons[]} under FP-7, from a dossier. */
 export function verdict(d) {
   const reasons = [];
@@ -47,27 +65,38 @@ export function verdict(d) {
   return { ready: !reasons.length, reasons };
 }
 
-export function dossier(flag, root = ROOT, branches = null) {
-  const table = JSON.parse(readFileSync(join(root, TABLE_REL), 'utf8'));
-  const row = table.flags[idOf(flag)] ?? null;
-  const befores = row?.before ? row.before.split('|') : ['off'];
-  const gd = ownGdFiles().map((f) => ({ path: rel(f), src: readFileSync(f, 'utf8') }));
-  const code = sites(gd.filter((f) => !f.path.startsWith('project/tests/')), flag, befores);
-  const tests = sites(gd.filter((f) => f.path.startsWith('project/tests/')), flag, befores);
+/** What every dossier reads, loaded once (census --doc builds one for all arms). */
+export function context(root = ROOT, branches = null) {
   const toolFiles = [...walk(join(root, 'tools'), (n) => n.endsWith('.mjs') && !n.endsWith('.test.mjs')),
     ...(existsSync(join(root, 'evidence/briefs')) ? walk(join(root, 'evidence/briefs'), () => true) : [])]
     .map((f) => ({ path: rel(f), src: readFileSync(f, 'utf8') }));
+  const head = git(root, 'rev-parse', '--abbrev-ref', 'HEAD');
+  const active = (branches ?? git(root, 'branch', '--format=%(refname:short)', '--list', 'wk-*').split('\n').filter(Boolean)).filter((b) => b !== head);
+  const touched = new Set(active.flatMap((b) => git(root, 'diff', '--name-only', `int-week...${b}`).split('\n').filter(Boolean)));
+  return {
+    table: JSON.parse(readFileSync(join(root, TABLE_REL), 'utf8')),
+    gd: ownGdFiles().map((f) => ({ path: rel(f), src: readFileSync(f, 'utf8') })),
+    toolFiles,
+    decisions: existsSync(join(root, 'docs/decisions.md')) ? readFileSync(join(root, 'docs/decisions.md'), 'utf8').split('\n') : [],
+    touched,
+  };
+}
+
+export function dossier(flag, root = ROOT, branches = null, ctx = context(root, branches)) {
+  const { table, gd, toolFiles, decisions, touched } = ctx;
+  const row = table.flags[idOf(flag)] ?? null;
+  const befores = row?.before ? row.before.split('|') : ['off'];
+  const code = sites(gd.filter((f) => !f.path.startsWith('project/tests/')), flag, befores);
+  const tests = sites(gd.filter((f) => f.path.startsWith('project/tests/')), flag, befores);
   const devBefore = code.filter((s) => s.path.startsWith('project/dev/') && s.before);
   const users = [...sites(toolFiles, flag, befores).filter((s) => s.before), ...devBefore];
-  const decisions = existsSync(join(root, 'docs/decisions.md')) ? readFileSync(join(root, 'docs/decisions.md'), 'utf8').split('\n') : [];
   const named = decisions.filter((l) => l.includes(flag));
   const recheck = named.filter((l) => /Re-check/i.test(l) && !/Re-check[^.]*\b(done|resolved|closed)\b/i.test(l));
   const readers = [...new Set(code.filter((s) => !s.path.startsWith('project/dev/')).map((s) => s.path))];
-  const active = branches ?? git(root, 'branch', '--format=%(refname:short)', '--list', 'wk-*').split('\n').filter(Boolean);
-  const hot = readers.filter((p) => active.some((b) => b !== git(root, 'rev-parse', '--abbrev-ref', 'HEAD')
-    && git(root, 'diff', '--name-only', `int-week...${b}`, '--', p)));
+  const hot = readers.filter((p) => touched.has(p));
   const last = Object.fromEntries(readers.map((p) => [p, git(root, 'log', '-1', '--format=%cs %h', '--', p)]));
-  return { flag, row, code, tests, users, decisions: named.length, recheck, readers, last, hot };
+  const statics = staticUsers(code, gd);
+  return { flag, row, code, tests, statics, users, decisions: named.length, recheck, readers, last, hot };
 }
 
 /** Marks the row retired; a flag read straight from the OS args (no row yet, CH-01c) gets a retired row
@@ -101,6 +130,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(`${flag}: ${d.row ? `${d.row.kind}, area ${d.row.area}, before ${JSON.stringify(d.row.before ?? null)}, sim ${d.row.sim}` : 'NO ROW'}`);
   for (const s of d.code) console.log(`  code ${s.path}:${s.line}${s.before ? ' [before]' : ''}  ${s.text}`);
   for (const s of d.tests) console.log(`  test ${s.path}:${s.line}${s.before ? ' [before]' : ''}`);
+  for (const s of d.statics) console.log(`  static ${s.path}:${s.line} (${s.via})`);
   for (const s of d.users) console.log(`  user ${s.path}:${s.line}`);
   for (const [p, l] of Object.entries(d.last)) console.log(`  last ${p}: ${l}`);
   console.log(`  decisions naming it: ${d.decisions}, open Re-check: ${d.recheck.length}`);

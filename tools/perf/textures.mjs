@@ -8,7 +8,7 @@
 // after `process/size_limit`. Disk bytes are the files `dest_files` names under project/.godot (0 when
 // this tree has not imported them).
 import { execFileSync } from 'node:child_process';
-import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -67,10 +67,28 @@ export function gpuBytes(p, size) {
   return Math.round(p.mips ? (base * 4) / 3 : base);
 }
 
-/** Every tracked `*.png.import` under project/ (repo-relative paths, forward slashes). */
+/** Every `*.png.import` under project/ (repo-relative, forward slashes): the tracked files, or, where
+ *  `root` is no git checkout (the pre-commit lint's snapshot copy), a walk that skips dot folders. */
 export function trackedImports(root = ROOT) {
-  const out = execFileSync('git', ['-C', root, 'ls-files', '-z', '--', 'project/*.png.import'], { encoding: 'utf8', maxBuffer: 64 * MB });
-  return out.split('\0').filter(Boolean);
+  try {
+    const out = execFileSync('git', ['-C', root, 'ls-files', '-z', '--', 'project/*.png.import'],
+      { encoding: 'utf8', maxBuffer: 64 * MB, stdio: ['ignore', 'pipe', 'ignore'] });
+    return out.split('\0').filter(Boolean);
+  } catch {
+    return existsSync(join(root, 'project')) ? walkImports(join(root, 'project')).map((f) => `project/${f}`) : [];
+  }
+}
+
+/** `*.png.import` files under `dir`, relative to it, sorted. */
+export function walkImports(dir, rel = '') {
+  const out = [];
+  for (const e of readdirSync(join(dir, rel), { withFileTypes: true })) {
+    const r = rel ? `${rel}/${e.name}` : e.name;
+    if (e.isDirectory()) {
+      if (!e.name.startsWith('.')) out.push(...walkImports(dir, r));
+    } else if (e.name.endsWith('.png.import')) out.push(r);
+  }
+  return out.sort();
 }
 
 /** One record per import: path (project-relative, the .png), params, size, gpu bytes, disk bytes. */

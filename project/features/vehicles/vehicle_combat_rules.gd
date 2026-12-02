@@ -4,8 +4,7 @@ extends RefCounted
 ## The car armour row has the shape of an enemies.json row and goes through DamageResist's own row
 ## parser and switches (`--damage-types`, `--light-floor`), so cars and robots move together: with
 ## typed damage off a car takes every hit at 1.0 (a car has no plate), the robots' before.
-## wk03 CB-13: the row is read by DamageResist.row_from and every factor comes from the one seam,
-## DamageResist.factor_row (a car has no plate: plate 1.0).
+## The factor is 03's public seam DamageResist.factor_row (n36 path, shared with robots).
 
 const TABLE: String = "res://data/tables/vehicle_combat.json"
 const SCHEMA: String = "gtai.vehicle_combat/1"
@@ -18,6 +17,8 @@ var blast: Dictionary = {}
 var wrecks: Dictionary = {}
 var ram: Dictionary = {}
 var seat: Dictionary = {}
+var street_cars: Dictionary = {}
+var drive_by: Dictionary = {}
 
 
 static func shipped() -> VehicleCombatRules:
@@ -33,7 +34,7 @@ static func load_table(path: String) -> VehicleCombatRules:
 		Log.error("vehicles", "; ".join(t.errors()))
 		return r
 	var cars: Dictionary = t.object(t.raw, "cars")
-	r.armour = DamageResist.row_from(cars)
+	r.armour = DamageResist._row(cars)
 	var units: Dictionary = t.object(cars, "hp_units")
 	for id: String in units:
 		r.hp_units[StringName(id)] = t.num(units, id)
@@ -41,11 +42,13 @@ static func load_table(path: String) -> VehicleCombatRules:
 	r.wrecks = t.object(t.raw, "wrecks")
 	r.ram = t.object(t.raw, "ram")
 	r.seat = t.object(t.raw, "seat")
+	r.street_cars = t.raw.get("street_cars", {})
+	r.drive_by = t.raw.get("drive_by", {})
 	return r
 
 
-## The factor a `weapon` hit takes on a car: DamageResist.factor_row on the car row with no plate
-## (type resist clamped, the light floor for a light round; 1.0 with typed damage off).
+## The factor a `weapon` hit takes on a car: DamageResist.factor_row on the car armour row (no
+## plate: 1.0), the one rule robots use (resist clamp, light floor, the two switches).
 func factor(weapon: StringName) -> float:
 	return DamageResist.factor_row(armour, weapon, 1.0)
 

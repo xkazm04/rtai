@@ -1,0 +1,19 @@
+{
+  "clear_base": 5,
+  "clear_per_wave": 1,
+  "doc": "wk 02 CL-09/CL-10: scrap, the waves modes' in-run currency. A cleared wave pays kill_value_by_tier per member (composer tier 1-5), clear_base + clear_per_wave x wave, and flawless_k x the kill value when it cost no HP. Prices for the rest's spends.",
+  "flawless_k": 0.5,
+  "kill_value_by_tier": [
+    1,
+    2,
+    4,
+    6,
+    25
+  ],
+  "prices": {
+    "extra_pick_cost": 40,
+    "reroll_cost": 20,
+    "reroll_step": 5
+  },
+  "schema": "gtai.run-economy/1"
+}

@@ -17,6 +17,9 @@ const SCHEMA: String = "gtai.places/1"
 const SLIDE_M: int = 12
 const OUT_M: float = 1.5
 
+## w07 VC-13 rules for the openings: rule -> CityOpenings kind.
+const OPENING_RULES: Dictionary[String, int] = {"alley_nearest": 1, "court_nearest": 2}
+
 var _gen: CityGen
 var _rows: Dictionary[String, Dictionary] = {}
 var _cache: Dictionary[String, Dictionary] = {}
@@ -48,7 +51,25 @@ func place(id: String) -> Dictionary:
 		return {}
 	var block: Rect2i = _pick(row)
 	var out: Dictionary = {} if block.size == Vector2i.ZERO else _frontage(row, block)
+	if not out.is_empty() and OPENING_RULES.has(str(row.get("rule", ""))):
+		out = _opening(row, block, out)
 	_cache[id] = out
+	return out
+
+
+## w07 VC-13 alley_nearest / court_nearest: the place stands in the opening's middle, not at the
+## block's south door.
+func _opening(row: Dictionary, block: Rect2i, out: Dictionary) -> Dictionary:
+	var kind: int = OPENING_RULES[str(row["rule"])]
+	var at: Vector2 = CityOpenings.centre(
+		floori(float(block.position.x) / CityGen.PERIOD),
+		floori(float(block.position.y) / CityGen.PERIOD),
+		kind
+	)
+	out["door"] = at
+	out["opening"] = kind
+	out["cell"] = Vector2i(floori(at.x), floori(at.y))
+	out["chunk"] = Vector2i(floori(at.x / SimConst.CHUNK_M), floori(at.y / SimConst.CHUNK_M))
 	return out
 
 
@@ -92,6 +113,9 @@ static func _candidates(gen: CityGen, rule: String, zone: StringName) -> Array[R
 					and not DockPainter.is_yard(gen, z, t + Vector2i(0, 4))
 				):
 					out.append(Rect2i(t, Vector2i(period * z.street_keep_x - 3, 5)))
+			elif rule in OPENING_RULES and z.street_keep_x == 1:
+				if CityOpenings.block_kind(gen, bx, by) == OPENING_RULES[rule]:
+					out.append(Rect2i(t, Vector2i(5, 5)))
 			elif rule == "block_nearest" and z.street_keep_x == 1:
 				if gen.rnd(bx, by, 0, 5) >= z.plaza_share:  # not a plaza block
 					out.append(Rect2i(t, Vector2i(5, 5)))

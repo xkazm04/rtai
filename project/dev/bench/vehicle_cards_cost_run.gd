@@ -7,7 +7,7 @@ extends Node
 ## same frames: the difference is the cards' draw). `top` has no card atlas: nothing is drawn and
 ## the run says so. Writes gtai.bench/1-shaped JSON to --out and one line per N on stderr.
 
-const KNOWN: PackedStringArray = ["--view", "--out", "--counts", "--frames", "--shot"]
+const KNOWN: PackedStringArray = ["--out", "--counts", "--shot"]
 const WARM: int = 60
 const PPM: float = 32.0
 
@@ -31,7 +31,7 @@ var _rgpu: Array[PackedFloat64Array] = [PackedFloat64Array(), PackedFloat64Array
 func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		var flag: String = arg.get_slice("=", 0)
-		if not KNOWN.has(flag):
+		if not KNOWN.has(flag) and not LaunchArgs.is_known(flag):
 			printerr("vehicle_cards_cost: unknown argument %s" % arg)
 			get_tree().quit(2)
 			return

@@ -19,6 +19,8 @@ const FLOATS: Array[String] = [
 	"ped_plaza",
 	"density_min",
 	"density_span",
+	"alley_share",
+	"court_share",
 ]
 
 const UNRESOLVED: Vector2i = Vector2i(-2, -2)
@@ -38,6 +40,8 @@ const LISTS: Array[String] = [
 	"upright_roofs",
 	"plaza_singles",
 	"car_art",
+	"alley_props",
+	"court_props",
 ]
 
 var id: StringName = &"mixed"
@@ -56,6 +60,14 @@ var long_roofs: Array[int] = [22, 23, 81]
 ## Plaza dressing: one prop per slot under plaza_prop_share, picked from plaza_props.
 var plaza_props: Array[int] = [28, 33, 26, 28, 32, 29, 33]
 var plaza_prop_share: float = 0.6
+## w07 VC-13 openings (CityOpenings; 0 / empty = none, the v35 city): alley_share of the blocks
+## get an 8 m service alley through tile row 6; court_share of the blocks without the 2 x 2 big
+## building get an open 3 x 3 court with one 8 m mouth south; dressed from alley_props /
+## court_props (city_textures ids, solid props stamp their cells).
+var alley_share: float = 0.0
+var court_share: float = 0.0
+var alley_props: Array[int] = []
+var court_props: Array[int] = []
 ## Spawn densities (0-255 per tile) before the 4 x 4-chunk district factor
 ## density_min + density_span * noise.
 var ped_corner: float = 90.0

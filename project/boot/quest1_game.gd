@@ -206,6 +206,9 @@ func _end() -> void:
 	var cash: int = session.stage.wallet.cash - session.cash_before
 	Log.info("quest1", "paid +%d at tick %d" % [cash, session.tick()])
 	card.show_paid(cash)
+	if save_path != "":  # wk 02 CL-14: quest unlocks persist (tests run with save_path "")
+		@warning_ignore("return_value_discarded")
+		Unlocks.grant(session.system.runner.granted_unlocks)
 
 
 ## `-- --replay=<file>` (SIM-05): re-runs a recorded slice log on a fresh session and quits

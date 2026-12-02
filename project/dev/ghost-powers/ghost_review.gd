@@ -2,18 +2,13 @@ extends Node
 ## Capture the arena at native camera scale. The optional trace records ticks, gait and damage.
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--ghost",
-	"--ghost-look",
 	"--take",
 	"--ppm",
-	"--view",
 	"--clean",
 	"--shot",
 	"--shot-tick",
-	"--ohm-bolt-delay",
 	"--film-trace",
 	"--film-panel",
-	"--apparition"
 ]
 const RUN_TICKS: int = 402
 ## Camera marks in metres from the starting position, keeping the turn in frame at both zooms.
@@ -31,7 +26,7 @@ func _ready() -> void:
 	var ghost: StringName = StringName(args.text("--ghost", "tonnage"))
 	var take: String = args.text("--take", "move")
 	for flag: String in args.values:
-		if flag not in KNOWN_FLAGS:
+		if flag not in KNOWN_FLAGS and not LaunchArgs.is_known(flag):
 			Log.error("ghost_review", "unknown argument %s" % flag)
 			get_tree().quit(2)
 			return

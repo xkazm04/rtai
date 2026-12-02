@@ -19,6 +19,8 @@ static func create(
 	var source: String = yard.layout.text(yard.layout.raw, "composer_table")
 	yard.rules = DataTable.open("res://data/tables/%s.json" % source, GauntletStreet.SCHEMA)
 	yard._build_floor()
+	var overrides: Dictionary = yard.layout.raw.get("composer_overrides", {})
+	apply_overrides(yard.rules, overrides)
 	if not yard.layout.ok() or not yard.rules.ok():
 		Log.error("survival", "invalid yard or composer table")
 		yard.world.free()
@@ -29,6 +31,23 @@ static func create(
 	yard.tape = InputTape.new(yard.live)
 	yard.world.loop().set_input(input if input != null else yard.tape)
 	return yard
+
+
+## wk 02 CL-08: survival.json `composer_overrides` (budget, boss_every, tier_unlock_wave) replace
+## those keys of the street rules for the yard only; absent keeps today's street composer.
+static func apply_overrides(table: DataTable, overrides: Dictionary) -> void:
+	for key: String in ["budget", "boss_every", "tier_unlock_wave"]:
+		if not overrides.has(key):
+			continue
+		var value: Variant = overrides[key]
+		if value is Dictionary:
+			var base: Dictionary = table.raw.get(key, {})
+			var merged: Dictionary = base.duplicate(true)
+			var extra: Dictionary = value
+			merged.merge(extra, true)
+			table.raw[key] = merged
+		else:
+			table.raw[key] = value
 
 
 func _build_floor() -> void:

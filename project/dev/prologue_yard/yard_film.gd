@@ -1,15 +1,7 @@
 extends Node
 ## Seek the seed-7 pilot before the first draw, then expose one tick per movie frame.
 const KNOWN_FLAGS: PackedStringArray = [
-	"--yard-dressing",
-	"--place",
-	"--tick",
-	"--frames",
-	"--ppm",
-	"--still",
-	"--cast-card",
-	"--seed",
-	"--at"
+	"--place", "--tick", "--ppm", "--still", "--cast-card", "--seed", "--at"
 ]
 const NEEDS_WINDOW: bool = true
 const FIXED_FPS: int = 60
@@ -95,7 +87,7 @@ func _start_game(args: ArenaArgs) -> void:
 
 func _read_args(args: ArenaArgs) -> String:
 	for key: String in args.values:
-		if key not in KNOWN_FLAGS:
+		if key not in KNOWN_FLAGS and not LaunchArgs.is_known(key):
 			return "unknown option " + key
 	if DisplayServer.get_name() == "headless" or get_window().size != SIZE:
 		return "use a 1920x1080 window"

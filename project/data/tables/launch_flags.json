@@ -1,5 +1,47 @@
 {
   "flags": {
+    "alley_print": {
+      "added": "2026-12-02",
+      "area": "07",
+      "flag": "--alley-print",
+      "kind": "experiment",
+      "note": "classified from its reader (09 CH-01c): features/alley/alley_hook.gd: if row.is_empty() or not OS.get_cmdline_user_args().has(\"--alley-print=on\"): (=on turns it on: an experiment, corrected 2026-12-02)",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live"
+    },
+    "apparition": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--apparition",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/souls/ghost_form_view.gd: if OS.get_cmdline_user_args().has(\"--apparition\"):",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "arc_ink": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "default": "on",
+      "flag": "--arc-ink",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/weapon_fx_electro.gd: static var arc_ink: bool = not OS.get_cmdline_user_args().has(\"--arc-ink=off\")",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "arena": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--arena",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/arena/arena_session.gd: options.values[\"--arena\"] = \"city\" if on_city else \"\"",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
     "armed_run": {
       "added": "2026-12-01",
       "area": "05",
@@ -12,6 +54,31 @@
       "retire": "7 days after default ON",
       "sim": false,
       "status": "live"
+    },
+    "armory": {
+      "added": "2026-12-02",
+      "area": "05",
+      "flag": "--armory",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/showcase/arena_armory.gd: if args.has(\"--armory\"):",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "art_family": {
+      "added": "2026-12-02",
+      "area": "05",
+      "family": true,
+      "flag": "--art-",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/art_variants.gd: const PREFIX: String = \"--art-\"",
+      "retire": "FP-6: rename the variant over the shipped file after its flip",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "art_variant": {
       "added": "2026-12-02",
@@ -72,6 +139,28 @@
       "sim": true,
       "status": "live"
     },
+    "blast_beads": {
+      "added": "2026-12-02",
+      "area": "05",
+      "flag": "--blast-beads",
+      "kind": "experiment",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/weapon_fx_art.gd: static var blast_beads: bool = OS.get_cmdline_user_args().has(\"--blast-beads=on\")",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live"
+    },
+    "blast_debris": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "default": "on",
+      "flag": "--blast-debris",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/weapon_fx_debris.gd: static var enabled: bool = not OS.get_cmdline_user_args().has(\"--blast-debris=off\")",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
     "blast_ring": {
       "added": "2026-12-01",
       "area": "03",
@@ -81,6 +170,18 @@
       "kind": "arm",
       "lane": "n34-react",
       "note": "n34 react: =off keeps the rocket spike ring and shards at full size",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "blast_tail": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "ring",
+      "default": "on",
+      "flag": "--blast-tail",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/weapon_fx_shell.gd: static var wisp_tail: bool = not OS.get_cmdline_user_args().has(\"--blast-tail=ring\")",
       "retire": "7 days after default ON",
       "sim": false,
       "status": "live"
@@ -107,6 +208,36 @@
       "sim": false,
       "status": "live"
     },
+    "body_ink": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--body-ink",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/gun_fx_marks.gd: var n7: bool = ArenaArgs.parse().text(\"--body-ink\") == \"n7\"",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "boss": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--boss",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/bosses/boss_hook.gd: var boss_id: StringName = StringName(_arg(args, \"--boss\"))",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "boss_cam": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--boss-cam",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/bosses/boss_cam.gd: const FLAG: String = \"--boss-cam\"",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
     "boss_cam_ease": {
       "added": "2026-12-01",
       "area": "10",
@@ -120,11 +251,69 @@
       "sim": false,
       "status": "live"
     },
+    "boss_counter": {
+      "added": "2026-12-02",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-02 DECISION boss counter (wk 02 CL-07)",
+      "default": "off",
+      "flag": "--boss-counter",
+      "kind": "experiment",
+      "lane": "wk02-rest",
+      "note": "wk 02 CL-07: =on reserves one card for a weapon that answers the next boss when none is held (gauntlet.json boss_counter); off = today draw (before) (gauntlet/survival only: no replay tape records them)",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "boss_intel": {
+      "added": "2026-12-02",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-02 DECISION boss intel (wk 02 CL-06)",
+      "default": "off",
+      "flag": "--boss-intel",
+      "kind": "experiment",
+      "lane": "wk02-rest",
+      "note": "wk 02 CL-06: =on the pick screen before a boss wave names the boss and its weak types and puts a TypeHint pip on each weapon card (view only); off = no intel (before)",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "boss_shapes": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "",
+      "default": "(absent)",
+      "flag": "--boss-shapes",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/bosses/king/king_body_view.gd: if _rigs == null and not OS.get_cmdline_user_args().has(\"--boss-shapes\"):",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
     "bot": {
       "added": "2026-12-01",
       "area": "02",
       "flag": "--bot",
       "kind": "dev",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "bot_human": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--bot-human",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/bosses/boss_bot.gd: if OS.get_cmdline_user_args().has(\"--bot-human\"):",
       "retire": "keep: dev",
       "sim": false,
       "status": "live"
@@ -136,6 +325,16 @@
       "kind": "dev",
       "lane": "n23-loop",
       "note": "n23-loop: resample the gauntlet test player's luck",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "bot_stand": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--bot-stand",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/bosses/boss_bot.gd: standing = OS.get_cmdline_user_args().has(\"--bot-stand\")",
       "retire": "keep: dev",
       "sim": false,
       "status": "live"
@@ -164,6 +363,28 @@
         "on"
       ]
     },
+    "burst_push": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "default": "on",
+      "flag": "--burst-push",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/gun_fx_follow.gd: _push_off = 1 if ArenaArgs.parse().text(\"--burst-push\") == \"off\" else 0",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "cam": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--cam",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/gunplay_hook.gd: if \"--cam=fight\" in OS.get_cmdline_user_args():",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
     "car_cam": {
       "added": "2026-12-02",
       "area": "07",
@@ -173,13 +394,14 @@
       "flag": "--car-cam",
       "kind": "experiment",
       "lane": "wk-07-vehicles",
-      "note": "w07 VC-09: speed = the car zoom eases 36 to 26 px/m with speed, lead cap 10 m (camera.json car.speed); fixed = 48 px/m, 7 m (the before)",
+      "note": "w07 VC-09: speed = the car zoom eases 36 to 26 px/m with speed, lead cap 10 m; wide = 32 px/m, 10 m (camera.json car.speed / car.wide); fixed = 48 px/m, 7 m (the before)",
       "retire": "owner verdict",
       "sim": false,
       "status": "live",
       "values": [
         "fixed",
-        "speed"
+        "speed",
+        "wide"
       ]
     },
     "car_combat": {
@@ -306,6 +528,30 @@
       "sim": false,
       "status": "live"
     },
+    "char_cells": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "default": "on",
+      "flag": "--char-cells",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/kill_char_cells.gd: _off = 1 if ArenaArgs.parse().text(\"--char-cells\") == \"off\" else 0",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "char_collapse": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "default": "on",
+      "flag": "--char-collapse",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/kill_char_cells.gd: _no_collapse = 1 if ArenaArgs.parse().text(\"--char-collapse\") == \"off\" else 0",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
     "city_bases": {
       "added": "2026-12-02",
       "area": "05",
@@ -414,6 +660,18 @@
       "sim": false,
       "status": "live"
     },
+    "cut_face": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "line",
+      "default": "on",
+      "flag": "--cut-face",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/kill_cut_edge.gd: _lines = 1 if ArenaArgs.parse().text(\"--cut-face\") == \"line\" else 0",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
     "damage_types": {
       "added": "2026-12-01",
       "area": "03",
@@ -469,6 +727,24 @@
       "sim": false,
       "status": "live"
     },
+    "drive_by": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-02 DECISION vehicles/drive-by (w07 VC-11)",
+      "default": "off",
+      "flag": "--drive-by",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-11: with the seat, a one-hand gun fires from the window on the aimed side (rate x0.75, a 4 degree bend pattern); off = a seated fire press does nothing (the before)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "drive_start": {
       "added": "2026-12-02",
       "area": "07",
@@ -481,6 +757,16 @@
       "note": "w07 VC-18: <place id | x,y>: free roam starts Rivet on foot beside a parked sedan there (boot/drive_start.gd); absent = the usual start",
       "retire": "keep: the drive start for feel takes and the menu City drive",
       "sim": true,
+      "status": "live"
+    },
+    "dropped_gun": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--dropped-gun",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/combat/react/shock_arcs_view.gd: var look: String = ArenaArgs.parse().text(\"--dropped-gun\")",
+      "retire": "keep: dev",
+      "sim": false,
       "status": "live"
     },
     "edge_marks": {
@@ -560,6 +846,18 @@
         "on"
       ]
     },
+    "exit_wound": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "default": "on",
+      "flag": "--exit-wound",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/kill_exit_wound.gd: _off = 1 if ArenaArgs.parse().text(\"--exit-wound\") == \"off\" else 0",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
     "feel": {
       "added": "2026-12-01",
       "area": "10",
@@ -570,6 +868,38 @@
       "lane": "n7-ranged",
       "note": "n7-ranged: --feel=off turns the shared hit feel's camera effects off (before clips)",
       "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "film_form": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--film-form",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/souls/ghost_pilot.gd: if args.text(\"--film-form\") != \"\" or args.text(\"--sweep-form\") != \"\":",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "fire_burst": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "default": "on",
+      "flag": "--fire-burst",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/weapon_fx_art.gd: static var fire_burst: bool = not OS.get_cmdline_user_args().has(\"--fire-burst=off\")",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "fixed_fps": {
+      "added": "2026-12-02",
+      "area": "tools",
+      "flag": "--fixed-fps",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): boot/launch_args.gd: return OS.get_cmdline_args().has(\"--fixed-fps\")",
+      "retire": "keep: dev",
       "sim": false,
       "status": "live"
     },
@@ -792,6 +1122,47 @@
       "sim": false,
       "status": "live"
     },
+    "fx_colour": {
+      "added": "2026-12-02",
+      "area": "05",
+      "flag": "--fx-colour",
+      "kind": "experiment",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/weapon_fx_cells.gd: if colour_dir == \"\" and OS.get_cmdline_user_args().has(\"--fx-colour=on\"):",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live"
+    },
+    "ghost": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--ghost",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/bosses/boss_bot.gd: var g: String = BossHook._arg(OS.get_cmdline_user_args(), \"--ghost\")",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "ghost_at": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--ghost-at",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/bosses/boss_bot_ghost.gd: var take_at: int = int(BossHook._arg(args, \"--ghost-at\"))",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "ghost_family": {
+      "added": "2026-12-02",
+      "area": "05",
+      "family": true,
+      "flag": "--ghost-",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/characters/cast_flags.gd: elif arg.begins_with(\"--ghost-\"):",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
     "ghost_look": {
       "added": "2026-12-01",
       "area": "05",
@@ -799,6 +1170,52 @@
       "kind": "dev",
       "lane": "n20-flight",
       "note": "n20-flight: override the per-form visual look",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "ghost_lunge": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "default": "on",
+      "flag": "--ghost-lunge",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/cast_flags.gd: elif arg == \"--ghost-lunge=off\":",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "ghost_ohm_hand": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "sim",
+      "default": "on",
+      "flag": "--ghost-ohm-hand",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/cast_flags.gd: elif arg == \"--ghost-ohm-hand=sim\":",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "ghost_soul_line": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "default": "on",
+      "flag": "--ghost-soul-line",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/cast_flags.gd: elif arg == \"--ghost-soul-line=off\":",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "ghost_tells": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--ghost-tells",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/bosses/boss_bot_ghost.gd: var save_for_tells: bool = args.has(\"--ghost-tells\")",
       "retire": "keep: dev",
       "sim": false,
       "status": "live"
@@ -827,6 +1244,30 @@
       "sim": false,
       "status": "live"
     },
+    "gib_card": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "whole",
+      "default": "on",
+      "flag": "--gib-card",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/gib_card_cut.gd: _whole = 1 if ArenaArgs.parse().text(\"--gib-card\") == \"whole\" else 0",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "gib_pieces": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "cut",
+      "default": "on",
+      "flag": "--gib-pieces",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/gib_card_pieces.gd: _cut = 1 if ArenaArgs.parse().text(\"--gib-pieces\") == \"cut\" else 0",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
     "gore": {
       "added": "2026-12-01",
       "area": "06",
@@ -839,6 +1280,18 @@
         "full",
         "reduced"
       ]
+    },
+    "ground_fire": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "ink",
+      "default": "on",
+      "flag": "--ground-fire",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/weapon_fx_colour.gd: var ink: bool = OS.get_cmdline_user_args().has(\"--ground-fire=ink\")",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
     },
     "gun_cadence": {
       "added": "2026-12-01",
@@ -891,6 +1344,42 @@
       "sim": false,
       "status": "live"
     },
+    "heat_ladder": {
+      "added": "2026-12-02",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-02 DECISION heat ladder v2 (wk 02 CL-15)",
+      "default": "off",
+      "flag": "--heat-ladder",
+      "kind": "experiment",
+      "lane": "wk02-heat",
+      "note": "wk 02 CL-15: =on city heat from witnessed crime points (heat.json ladder) with graded drain per level; off = +1 level per witnessed tick and the flat city drain (before). Quest 1 is untouched",
+      "retire": "owner verdict on call 02-6 (how a city chase ends)",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "heat_zone": {
+      "added": "2026-12-02",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-02 DECISION search zone (wk 02 CL-16)",
+      "default": "off",
+      "flag": "--heat-zone",
+      "kind": "experiment",
+      "lane": "wk02-heat",
+      "note": "wk 02 CL-16: =on (with --heat-ladder=on) heat drains at inside_k inside a search zone round the last-seen point (ladder.search_r_m); off = line of sight only (before)",
+      "retire": "owner verdict on call 02-6 (how a city chase ends)",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "held_pitch": {
       "added": "2026-12-01",
       "area": "05",
@@ -903,6 +1392,20 @@
       "retire": "7 days after default ON",
       "sim": false,
       "status": "live"
+    },
+    "held_small": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "before_commit": "d8730ae5e",
+      "default": "on",
+      "flag": "--held-small",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/held_lod.gd: static var enabled: bool = not OS.get_cmdline_user_args().has(\"--held-small=off\")",
+      "retire": "7 days after default ON",
+      "retired": "2026-12-02",
+      "sim": false,
+      "status": "retired"
     },
     "hit_answer": {
       "added": "2026-12-01",
@@ -971,6 +1474,18 @@
       "sim": false,
       "status": "live"
     },
+    "hole_art": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "plain",
+      "default": "on",
+      "flag": "--hole-art",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/kill_hole_fx.gd: _plain = 1 if ArenaArgs.parse().text(\"--hole-art\") == \"plain\" else 0",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
     "hud_fx": {
       "added": "2026-12-01",
       "area": "06",
@@ -1032,6 +1547,30 @@
         "off",
         "on"
       ]
+    },
+    "impact_follow": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "default": "on",
+      "flag": "--impact-follow",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/gun_fx_follow.gd: _off = 1 if ArenaArgs.parse().text(\"--impact-follow\") == \"off\" else 0",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "impact_fx": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "shapes",
+      "default": "on",
+      "flag": "--impact-fx",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/gun_fx_impact_cells.gd: _shapes = 1 if ArenaArgs.parse().text(\"--impact-fx\") == \"shapes\" else 0",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
     },
     "ink_sparks": {
       "added": "2026-12-01",
@@ -1143,6 +1682,26 @@
         "on"
       ]
     },
+    "loadout": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--loadout",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/player/arena_arsenal.gd: if arg.begins_with(\"--loadout=\"):",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "lone": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--lone",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/gunplay_hook.gd: if \"--lone\" in OS.get_cmdline_user_args() and stage.pit != null:",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
     "look": {
       "added": "2026-12-01",
       "area": "05",
@@ -1178,6 +1737,18 @@
       "sim": false,
       "status": "live"
     },
+    "melee_smear": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "n7",
+      "default": "on",
+      "flag": "--melee-smear",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/player/melee_smear_view.gd: _n7 = 1 if ArenaArgs.parse().text(\"--melee-smear\") == \"n7\" else 0",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
     "melee_sweep": {
       "added": "2026-12-01",
       "area": "03",
@@ -1209,6 +1780,36 @@
       "sim": false,
       "status": "live"
     },
+    "meta": {
+      "added": "2026-12-02",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-02 DECISION progress ledger and --meta (wk 02 CL-11)",
+      "default": "off",
+      "flag": "--meta",
+      "kind": "experiment",
+      "lane": "wk02-ledger",
+      "note": "wk 02 CL-11/CL-13: =on banks each finished waves run into the progress store (profile/progress) and applies owned workshop rows at run start; off = fresh runs, no file touched (before) (gauntlet/survival only: no replay tape records them)",
+      "retire": "owner verdict on call 02-3 (meta power)",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "meta_fixture": {
+      "added": "2026-12-02",
+      "area": "02",
+      "decision": "2026-12-02 DECISION progress ledger and --meta (wk 02 CL-11)",
+      "flag": "--meta-fixture",
+      "kind": "dev",
+      "lane": "wk02-ledger",
+      "note": "wk 02 CL-11: absolute path of a read-only progress ledger JSON (tools/gauntlet/fixtures/progress/*.json); never written (gauntlet/survival only: no replay tape records them)",
+      "retire": "keep: fixed ledgers for paired batches (CL-17)",
+      "sim": false,
+      "status": "live"
+    },
     "no_cover": {
       "added": "2026-12-01",
       "area": "03",
@@ -1218,6 +1819,126 @@
       "note": "lane move n19: force station cover off",
       "retire": "keep: dev",
       "sim": true,
+      "status": "live"
+    },
+    "no_decay": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "",
+      "default": "(absent)",
+      "flag": "--no-decay",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/decay/corpse_decay_hook.gd: on = not ArenaArgs.parse().has(\"--no-decay\")",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "no_dent_miss": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "",
+      "default": "(absent)",
+      "flag": "--no-dent-miss",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/souls/dent_view.gd: var miss_on: bool = not OS.get_cmdline_user_args().has(\"--no-dent-miss\")",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "no_keyline": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "",
+      "default": "(absent)",
+      "flag": "--no-keyline",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/souls/ghost_form_view.gd: GhostRim.keyline_on = not OS.get_cmdline_user_args().has(\"--no-keyline\")",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "no_lurch": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "",
+      "default": "(absent)",
+      "flag": "--no-lurch",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/souls/ghost_form_view.gd: v.lurch_on = not OS.get_cmdline_user_args().has(\"--no-lurch\")",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "no_plasma_heat": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "",
+      "default": "(absent)",
+      "flag": "--no-plasma-heat",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/kill_hole_fx.gd: static var heat: bool = not OS.get_cmdline_user_args().has(\"--no-plasma-heat\")",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "no_rim": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "",
+      "default": "(absent)",
+      "flag": "--no-rim",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/souls/ghost_form_view.gd: GhostRim.enabled = not OS.get_cmdline_user_args().has(\"--no-rim\")",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "no_robot_rig": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "",
+      "default": "(absent)",
+      "flag": "--no-robot-rig",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/arena/arena_robot_rigs.gd: and not OS.get_cmdline_user_args().has(\"--no-robot-rig\")",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "no_seams": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "",
+      "default": "(absent)",
+      "flag": "--no-seams",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/souls/ohm_seams.gd: visible = not OS.get_cmdline_user_args().has(\"--no-seams\")",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "no_shard_flinch": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "",
+      "default": "(absent)",
+      "flag": "--no-shard-flinch",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/brutality_hook.gd: view.styles.burst_fx.flinch = not ArenaArgs.parse().has(\"--no-shard-flinch\")",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "no_tele_ring": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "",
+      "default": "(absent)",
+      "flag": "--no-tele-ring",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/souls/tonnage_view.gd: var reach_ring: bool = not OS.get_cmdline_user_args().has(\"--no-tele-ring\")",
+      "retire": "7 days after default ON",
+      "sim": false,
       "status": "live"
     },
     "no_vault": {
@@ -1231,6 +1952,18 @@
       "sim": true,
       "status": "live"
     },
+    "nuke_shell": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "rocket",
+      "default": "on",
+      "flag": "--nuke-shell",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/weapon_fx_shell.gd: static var nuke_as_rocket: bool = OS.get_cmdline_user_args().has(\"--nuke-shell=rocket\")",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
     "ohm_bolt_delay": {
       "added": "2026-12-01",
       "area": "03",
@@ -1239,6 +1972,25 @@
       "retire": "keep: dev",
       "sim": true,
       "status": "live"
+    },
+    "open": {
+      "added": "2026-12-02",
+      "area": "08",
+      "decision": "2026-12-02 DECISION perf/fight-scenes",
+      "flag": "--open",
+      "kind": "dev",
+      "lane": "wk-08-performance",
+      "note": "PF-03: the windows-perf export main scene (dev/perf/perf_entry.gd) opens the fight --open names; the opened entry accepts it",
+      "retire": "keep: the windows-perf export picks its fight",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "arena",
+        "street",
+        "survival",
+        "range",
+        "quest1"
+      ]
     },
     "own_pieces": {
       "added": "2026-12-01",
@@ -1266,6 +2018,16 @@
       "sim": false,
       "status": "live"
     },
+    "phase": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--phase",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/bosses/boss_hook.gd: fight.start(maxi(int(_arg(args, \"--phase\", \"1\")) - 1, 0))",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
     "pick_filter": {
       "added": "2026-12-01",
       "area": "02",
@@ -1286,6 +2048,18 @@
       "sim": false,
       "status": "live"
     },
+    "pickup_disc": {
+      "added": "2026-12-02",
+      "area": "06",
+      "before": "off",
+      "default": "on",
+      "flag": "--pickup-disc",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/player/pickups_view.gd: static var disc: bool = not OS.get_cmdline_user_args().has(\"--pickup-disc=off\")",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
     "pickup_hover": {
       "added": "2026-12-01",
       "area": "06",
@@ -1296,6 +2070,36 @@
       "lane": "n8-hud",
       "note": "n8-hud: --pickup-hover=off lays a floor gun's showcase drawing on its disc (no hover)",
       "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "pickup_outline": {
+      "added": "2026-12-02",
+      "area": "05",
+      "flag": "--pickup-outline",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/pickup_look.gd: if a.begins_with(\"--pickup-outline=\"):",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "pickup_print": {
+      "added": "2026-12-02",
+      "area": "05",
+      "flag": "--pickup-print",
+      "kind": "experiment",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/pickup_look.gd: static var printed: bool = OS.get_cmdline_user_args().has(\"--pickup-print=on\")",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live"
+    },
+    "pickups": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--pickups",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/player/arena_arsenal.gd: elif arg.begins_with(\"--pickups=\"):",
+      "retire": "keep: dev",
       "sim": false,
       "status": "live"
     },
@@ -1349,6 +2153,24 @@
       "sim": false,
       "status": "retired"
     },
+    "purse": {
+      "added": "2026-12-02",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-02 DECISION run economy table (wk 02 CL-09)",
+      "default": "off",
+      "flag": "--purse",
+      "kind": "experiment",
+      "lane": "wk02-rest",
+      "note": "wk 02 CL-09/CL-10: =on scrap is earned at each cleared wave (run_economy.json) and spent at the rest (re-roll, second card); off = no purse (before) (gauntlet/survival only: no replay tape records them)",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "quest1_places": {
       "added": "2026-12-01",
       "area": "01",
@@ -1384,6 +2206,18 @@
       "sim": true,
       "status": "live"
     },
+    "quest_hit": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "default": "on",
+      "flag": "--quest-hit",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/street_quest_hit.gd: _off = 1 if ArenaArgs.parse().text(\"--quest-hit\") == \"off\" else 0",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
     "ranged_tell": {
       "added": "2026-12-01",
       "area": "04",
@@ -1410,6 +2244,18 @@
       "retired": "2026-12-01",
       "sim": false,
       "status": "retired"
+    },
+    "ray_remains": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "plain",
+      "default": "on",
+      "flag": "--ray-remains",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/kill_remains_art.gd: _plain = 1 if ArenaArgs.parse().text(\"--ray-remains\") == \"plain\" else 0",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
     },
     "react_snap": {
       "added": "2026-12-01",
@@ -1439,6 +2285,16 @@
       "flag": "--reduced-motion",
       "kind": "setting",
       "retire": "keep: setting",
+      "sim": false,
+      "status": "live"
+    },
+    "repair_delay": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--repair-delay",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/bosses/boss_hook.gd: var delay: String = _arg(args, \"--repair-delay\")",
+      "retire": "keep: dev",
       "sim": false,
       "status": "live"
     },
@@ -1477,14 +2333,16 @@
       "added": "2026-12-01",
       "area": "05",
       "before": "before",
+      "before_commit": "726d98ed7",
       "default": "on",
       "flag": "--rig-order",
       "kind": "arm",
       "lane": "n17-npc",
       "note": "n17 npc-react: =before, the cast rigs read the frame's sim before it ticks",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "rigs": {
       "added": "2026-12-01",
@@ -1511,6 +2369,54 @@
         "off",
         "on"
       ]
+    },
+    "rivet_blade_left": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "default": "on",
+      "flag": "--rivet-blade-left",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/cast_flags.gd: \"--rivet-blade-left=off\",",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_bob": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "drawn",
+      "default": "on",
+      "flag": "--rivet-bob",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/cast_flags.gd: or arg.begins_with(\"--rivet-bob\")",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_cell_feet": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "default": "on",
+      "flag": "--rivet-cell-feet",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/cast_flags.gd: \"--rivet-cell-feet\",",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_fire_turn": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "keep",
+      "default": "on",
+      "flag": "--rivet-fire-turn",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/cast_flags.gd: \"--rivet-fire-turn\",",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
     },
     "rivet_flame": {
       "added": "2026-12-01",
@@ -1548,6 +2454,18 @@
       "sim": false,
       "status": "live"
     },
+    "rivet_gun_diag": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "default": "on",
+      "flag": "--rivet-gun-diag",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/cast_flags.gd: \"--rivet-gun-diag\"",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
     "rivet_height": {
       "added": "2026-12-01",
       "area": "05",
@@ -1556,6 +2474,18 @@
       "lane": "d9-rivet",
       "note": "d9-rivet: --rivet-height=<m> sets Rivet's drawn standing height under a card view (Call 1)",
       "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_kick": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "default": "on",
+      "flag": "--rivet-kick",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/cast_flags.gd: \"--rivet-kick\",",
+      "retire": "7 days after default ON",
       "sim": false,
       "status": "live"
     },
@@ -1568,6 +2498,42 @@
       "kind": "arm",
       "lane": "n9-rivet",
       "note": "n9-rivet: --rivet-knock=off keeps the death sprawl while a car's knock lies him down",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_lean": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "default": "on",
+      "flag": "--rivet-lean",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/cast_flags.gd: \"--rivet-lean\",",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_left_strike": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "default": "on",
+      "flag": "--rivet-left-strike",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/cast_flags.gd: \"--rivet-left-strike=off\",",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_noflash": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "default": "on",
+      "flag": "--rivet-noflash",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/cast_flags.gd: \"--rivet-noflash\",",
       "retire": "7 days after default ON",
       "sim": false,
       "status": "live"
@@ -1598,6 +2564,30 @@
       "sim": false,
       "status": "live"
     },
+    "rivet_strike_hold": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "default": "on",
+      "flag": "--rivet-strike-hold",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/cast_flags.gd: \"--rivet-strike-hold=off\"",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_swipe": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "default": "on",
+      "flag": "--rivet-swipe",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/cast_flags.gd: or arg.begins_with(\"--rivet-swipe\")",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
     "rivet_tan": {
       "added": "2026-12-01",
       "area": "05",
@@ -1605,6 +2595,30 @@
       "default": "(absent)",
       "flag": "--rivet-tan",
       "kind": "arm",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_thrust": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "default": "on",
+      "flag": "--rivet-thrust",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/cast_flags.gd: \"--rivet-thrust\",",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_thrust_recover": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "default": "on",
+      "flag": "--rivet-thrust-recover",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/cast_flags.gd: \"--rivet-thrust-recover\",",
       "retire": "7 days after default ON",
       "sim": false,
       "status": "live"
@@ -1642,6 +2656,18 @@
       "kind": "arm",
       "lane": "n9-rivet",
       "note": "n9-rivet: --rivet-walk-armed=off keeps the equipped facing card while a weapon is out",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "rivet_windup": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "default": "on",
+      "flag": "--rivet-windup",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/cast_flags.gd: \"--rivet-windup=off\",",
       "retire": "7 days after default ON",
       "sim": false,
       "status": "live"
@@ -1714,18 +2740,32 @@
       "sim": false,
       "status": "live"
     },
+    "saw_chunks": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "default": "on",
+      "flag": "--saw-chunks",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/kill_saw_chunks.gd: _off = 1 if ArenaArgs.parse().text(\"--saw-chunks\") == \"off\" else 0",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
     "saw_part": {
       "added": "2026-12-01",
       "area": "03",
       "before": "off",
+      "before_commit": "e56b40ce8",
       "default": "on",
       "flag": "--saw-part",
       "kind": "arm",
       "lane": "n7-melee",
       "note": "n7-melee: --saw-part=off parts the chainsaw's halves sideways, under Rivet (the before)",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "seed": {
       "added": "2026-12-01",
@@ -1733,6 +2773,16 @@
       "flag": "--seed",
       "kind": "setting",
       "retire": "keep: setting",
+      "sim": false,
+      "status": "live"
+    },
+    "servo_ghost": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--servo-ghost",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/souls/ghost_pilot.gd: and (args.text(\"--ghost\") != \"\" or args.text(\"--servo-ghost\") != \"\")",
+      "retire": "keep: dev",
       "sim": false,
       "status": "live"
     },
@@ -1748,6 +2798,18 @@
       "sim": false,
       "status": "live"
     },
+    "shadow_push": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "default": "on",
+      "flag": "--shadow-push",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/rig_cast_shadows.gd: _push_off = 1 if ArenaArgs.parse().text(\"--shadow-push\") == \"off\" else 0",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
     "shard_pop": {
       "added": "2026-12-01",
       "area": "03",
@@ -1759,31 +2821,47 @@
       "sim": true,
       "status": "live"
     },
+    "shock_xray": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "lie",
+      "default": "on",
+      "flag": "--shock-xray",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/kill_xray.gd: _lie = 1 if ArenaArgs.parse().text(\"--shock-xray\") == \"lie\" else 0",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
     "shot_lift": {
       "added": "2026-12-01",
       "area": "05",
       "before": "off",
+      "before_commit": "dff27441c",
       "default": "on",
       "flag": "--shot-lift",
       "kind": "arm",
       "lane": "d8-weapons",
       "note": "d8-weapons: --shot-lift=off draws rounds and hits on the ground under a tilt (the before)",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "shot_trail": {
       "added": "2026-12-01",
       "area": "05",
       "before": "off",
+      "before_commit": "2a49f69cc",
       "default": "on",
       "flag": "--shot-trail",
       "kind": "arm",
       "lane": "n7-ranged",
       "note": "n7-ranged: --shot-trail=off draws no fading path behind a round that hit (the before)",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "showcase": {
       "added": "2026-12-01",
@@ -1795,6 +2873,68 @@
       "lane": "n8-hud",
       "note": "n8-hud: --showcase=off keeps the shipped pickup parts under a tilt (the before)",
       "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "sig_dir": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--sig-dir",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/kill_lab_turn.gd: apply(lab, args.number(\"--sig-dir\", 0.0))",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "sig_gun": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--sig-gun",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/brutality_hook.gd: var gun: String = ArenaArgs.parse().text(\"--sig-gun\")",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "sig_lab": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--sig-lab",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/brutality_hook.gd: if ArenaArgs.parse().has(\"--sig-lab\"):",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "sig_solo": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--sig-solo",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/brutality_hook.gd: var solo: String = ArenaArgs.parse().text(\"--sig-solo\")",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "sig_wall": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "",
+      "default": "(absent)",
+      "flag": "--sig-wall",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/kill_lab_turn.gd: if not args.has(\"--sig-wall\"):",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "sig_wound": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--sig-wound",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/kill_lab_turn.gd: for g: Fighter in lab.guards if args.has(\"--sig-wound\") else []:",
+      "retire": "keep: dev",
       "sim": false,
       "status": "live"
     },
@@ -1815,6 +2955,30 @@
       "flag": "--skip-prologue",
       "kind": "capture",
       "retire": "keep: capture",
+      "sim": false,
+      "status": "live"
+    },
+    "soft_shock": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "",
+      "default": "(absent)",
+      "flag": "--soft-shock",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/react/shock_jolt.gd: static var hard: bool = not OS.get_cmdline_user_args().has(\"--soft-shock\")",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "soft_swing": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "",
+      "default": "(absent)",
+      "flag": "--soft-swing",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/characters/rig_arm.gd: static var strike_over: bool = not OS.get_cmdline_user_args().has(\"--soft-swing\")",
+      "retire": "7 days after default ON",
       "sim": false,
       "status": "live"
     },
@@ -1843,6 +3007,16 @@
       "sim": false,
       "status": "live"
     },
+    "sprites": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--sprites",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/arena/arena_floor_view.gd: if OS.is_debug_build() and ArenaArgs.parse().has(\"--sprites\"):",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
     "squad_overlay": {
       "added": "2026-12-01",
       "area": "04",
@@ -1851,6 +3025,36 @@
       "retire": "keep: dev",
       "sim": false,
       "status": "live"
+    },
+    "start_loadout": {
+      "added": "2026-12-02",
+      "area": "02",
+      "decision": "2026-12-02 DECISION scout picker and start loadout (wk 02 CL-04)",
+      "flag": "--start-loadout",
+      "kind": "dev",
+      "lane": "wk02-pace",
+      "note": "wk 02 CL-04: comma list of gauntlet_bonuses weapon/ghost row ids or refs granted before wave 1 (RunLoadout); absent = no grant (gauntlet/survival only: no replay tape records them)",
+      "retire": "keep: dev arm for paired batches (CL-05 arm C) and the CL-13 loadout slot",
+      "sim": false,
+      "status": "live"
+    },
+    "street_cars": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-02 DECISION vehicles/street-cars (w07 VC-06)",
+      "default": "off",
+      "flag": "--street-cars",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-06: the gauntlet street parks vehicle_combat.json street_cars per segment (static, cover_low footprints, ghost targets; --car-combat makes them cover and explosives); off = no cars in the street (the before)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "strike_cards": {
       "added": "2026-12-02",
@@ -1896,6 +3100,36 @@
       "sim": false,
       "status": "live"
     },
+    "sweep_form": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--sweep-form",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/souls/ghost_pilot.gd: if args.text(\"--film-form\") != \"\" or args.text(\"--sweep-form\") != \"\":",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "target_rings": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--target-rings",
+      "kind": "experiment",
+      "note": "classified from its reader (09 CH-01c): features/arena/arena_floor_view.gd: _city_rings = 1 if ArenaArgs.parse().text(\"--target-rings\") == \"on\" else 0 (=on turns it on: an experiment, corrected 2026-12-02)",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live"
+    },
+    "teal_forms": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--teal-forms",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/souls/ghost_form_view.gd: v.teal_forms = OS.get_cmdline_user_args().has(\"--teal-forms\")",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
     "tell_cues": {
       "added": "2026-12-01",
       "area": "10",
@@ -1913,14 +3147,16 @@
       "added": "2026-12-01",
       "area": "05",
       "before": "off",
+      "before_commit": "9de6c477e",
       "default": "on",
       "flag": "--throw-sync",
       "kind": "arm",
       "lane": "n7-ranged",
       "note": "n7-ranged: --throw-sync=off starts the throw clip from 0 when the view sees it (the before)",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "throw_windup": {
       "added": "2026-12-01",
@@ -1983,6 +3219,16 @@
       "note": "lane move n19: force low-obstacle vaults on",
       "retire": "keep: dev",
       "sim": true,
+      "status": "live"
+    },
+    "victim": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--victim",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/brutality_hook.gd: GunplayHook.victim(ArenaArgs.parse().text(\"--victim\"))",
+      "retire": "keep: dev",
+      "sim": false,
       "status": "live"
     },
     "view": {
@@ -2100,6 +3346,56 @@
         "on"
       ]
     },
+    "weapon": {
+      "added": "2026-12-02",
+      "area": "03",
+      "flag": "--weapon",
+      "kind": "dev",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/gunplay_hook.gd: if arg.begins_with(\"--weapon=\"):",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "weapon_fx": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "shapes",
+      "default": "on",
+      "flag": "--weapon-fx",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/weapon_fx_art.gd: static var enabled: bool = not OS.get_cmdline_user_args().has(\"--weapon-fx=shapes\")",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "weapon_rack": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "before_commit": "467268ac4",
+      "default": "on",
+      "flag": "--weapon-rack",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/arena_weapon_rack.gd: _on = not OS.get_cmdline_user_args().has(\"--weapon-rack=off\")",
+      "retire": "7 days after default ON",
+      "retired": "2026-12-02",
+      "sim": false,
+      "status": "retired"
+    },
+    "weapon_rim": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "before_commit": "0b2ce66fb",
+      "default": "on",
+      "flag": "--weapon-rim",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/weapon_art.gd: static var rim: bool = not OS.get_cmdline_user_args().has(\"--weapon-rim=off\")",
+      "retire": "7 days after default ON",
+      "retired": "2026-12-02",
+      "sim": false,
+      "status": "retired"
+    },
     "wheel_start": {
       "added": "2026-12-01",
       "area": "06",
@@ -2129,6 +3425,18 @@
       "kind": "arm",
       "lane": "n7-ranged",
       "note": "n7-ranged: --wound-hold=off starts a light kill's stop on the hit tick (the before)",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live"
+    },
+    "xray_art": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "plain",
+      "default": "on",
+      "flag": "--xray-art",
+      "kind": "arm",
+      "note": "classified from its reader (09 CH-01c): features/combat/kills/kill_xray.gd: _plain = 1 if ArenaArgs.parse().text(\"--xray-art\") == \"plain\" else 0",
       "retire": "7 days after default ON",
       "sim": false,
       "status": "live"

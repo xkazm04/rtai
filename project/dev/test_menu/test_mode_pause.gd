@@ -1,7 +1,7 @@
 class_name TestModePause
 extends RefCounted
 ## UX-02 (dev only): the pause menu a test mode gets from TestModeLaunch.attach. Resume, Restart
-## (same seed), Options (today's settings card until the options page lands), Back to the test
+## (same seed), Options (OptionsPage), Back to the test
 ## menu and Quit game, on a PauseHost (the tree pause). UX-03: the run-end card, after the death
 ## beat, with the tree paused: Retry (same seed), Next seed, Back to the test menu.
 
@@ -11,7 +11,8 @@ static func make(mode: Node, extra: Array = []) -> PauseHost:
 	var host: PauseHost = PauseHost.new()
 	host.name = &"TestModePause"
 	host.leave_text = Loc.t(&"MENU__BACK_TO_TEST_MENU")
-	host.extra_rows = extra
+	var own: Variant = mode.get(&"pause_rows")  # UX-11: the range's rows
+	host.extra_rows = extra if own == null else own
 	host.on_restart = TestModeLaunch.restart.bind(mode)
 	host.on_leave = TestModeLaunch.leave.bind(mode, 0)
 	host.on_quit = Game.quit.bind(0)
@@ -19,19 +20,9 @@ static func make(mode: Node, extra: Array = []) -> PauseHost:
 	return host
 
 
-## Today's settings card (Quest1SettingsPanel over PlayerSettings.shared()) as a menu page.
+## UX-06: the options page (the generated one; today's settings card was the before).
 static func settings_page() -> MenuPage:
-	var page: MenuPage = MenuPage.new(&"settings")
-	@warning_ignore_start("return_value_discarded")
-	page.add_title(Loc.t(&"MENU__SETTINGS"))
-	var panel: Quest1SettingsPanel = Quest1SettingsPanel.new(
-		PlayerSettings.shared(), PlayerSettings.PATH
-	)
-	panel.process_mode = Node.PROCESS_MODE_ALWAYS
-	page.column.add_child(panel)
-	page.add_button(Loc.t(&"MENU__BACK"), page.cancel)
-	@warning_ignore_restore("return_value_discarded")
-	return page
+	return OptionsPage.new(SettingsStore.shared(), DeviceProfile.shared().is_handheld())
 
 
 ## The death beat (combat.json rivet.death_beat_s), then the tree pause and the results card.
@@ -45,11 +36,12 @@ static func show_results(mode: Node) -> void:
 	var stack: MenuStack = MenuStack.new()
 	mode.add_child(stack)
 	tree.paused = true
-	var page: ResultsPage = ResultsPage.new(run.to_result(), _mode_name(mode))
+	var page: ResultsPage = ResultsPage.new(run.to_result(), _mode_name(mode), true)
 	@warning_ignore_start("return_value_discarded")
 	page.retry_pressed.connect(TestModeLaunch.restart.bind(mode))
 	page.next_pressed.connect(next_seed.bind(mode, run.seed))
 	page.back_pressed.connect(TestModeLaunch.back_to_menu.bind(tree))
+	page.workshop_pressed.connect(TestModeLaunch.open_scene.bind(tree, TestModeLaunch.WORKSHOP))
 	@warning_ignore_restore("return_value_discarded")
 	stack.push(page)
 

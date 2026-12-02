@@ -4,7 +4,8 @@ extends RefCounted
 ## frame the layer hands a snapshot it read from the arena and pilot state (ARC-07: no signals):
 ##   {"t_s": seconds in the mode, "presses": {action: count since the mode began},
 ##    "weapons": weapons carried, "ghost_ready": bool, "guard_broken": bool, "hp_frac": 0..1,
-##    "subtitle": a subtitle is up}
+##    "subtitle": a subtitle is up, "car_near" / "car_burning" / "driveby_refused": 07's car
+##    state (a car to get into, Rivet's car on fire, a two-hand gun refused from the window)}
 ## step() returns the hint id to show ("" = none): at most one plate, the current one until it is
 ## done, never over a subtitle, the highest priority whose trigger holds next. A done id joins
 ## `done` (the profile's hints_done) and never shows again.
@@ -12,6 +13,10 @@ extends RefCounted
 const TABLE: String = "res://data/tables/hints.json"
 const SCHEMA: String = "gtai.hints/1"
 const HP_LOW: float = 0.4
+## Triggers that are a bool of the snapshot itself.
+const SNAP_FLAGS: Array[String] = [
+	"ghost_ready", "guard_broken", "car_near", "car_burning", "driveby_refused"
+]
 
 var rows: Array[Dictionary] = []
 var done: Array[String] = []
@@ -66,18 +71,15 @@ func _next(snap: Dictionary) -> String:
 
 
 func triggered(trigger: String, snap: Dictionary) -> bool:
-	match trigger:
-		"mode_start":
-			return true
-		"weapon_count_up":
-			return _int(snap.get("weapons", 0)) > _weapons_at_start
-		"ghost_ready":
-			return snap.get("ghost_ready", false) == true
-		"guard_broken":
-			return snap.get("guard_broken", false) == true
-		"hp_below":
-			var hp: float = snap.get("hp_frac", 1.0)
-			return hp < HP_LOW
+	if trigger == "mode_start":
+		return true
+	if SNAP_FLAGS.has(trigger):
+		return snap.get(trigger, false) == true
+	if trigger == "weapon_count_up":
+		return _int(snap.get("weapons", 0)) > _weapons_at_start
+	if trigger == "hp_below":
+		var hp: float = snap.get("hp_frac", 1.0)
+		return hp < HP_LOW
 	return false
 
 

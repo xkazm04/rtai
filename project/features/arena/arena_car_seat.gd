@@ -38,12 +38,12 @@ func player_pos() -> Vector2:
 	return rivet.pos
 
 
-## Rivet rides with the car (in_car) or stands at `at` (out); rounds reach him only on foot.
-func set_focus(at: Vector2, in_car: bool, svc: VehicleService) -> void:
+## Rivet rides with the car (riding) or stands at `at` (out); rounds reach him only on foot.
+func set_focus(at: Vector2, riding: bool, svc: VehicleService) -> void:
 	rivet.pos = at
-	rivet.exposed = not in_car
+	rivet.exposed = not riding
 	for b: VehicleBody in svc.cars:
-		b.seated = in_car and b == svc.driving
+		b.seated = riding and b == svc.driving
 
 
 func solid(x: float, y: float) -> bool:
@@ -54,3 +54,22 @@ func solid(x: float, y: float) -> bool:
 			if box.has_point(Vector2(x, y)):
 				return true
 	return false
+
+
+## For 06 ("1: drive"): the car Rivet at `at` could get into now (the nearest not wrecked within
+## VehicleService.ENTER_R), or null; null too when the seat is off (nobody gets in).
+static func near_car(svc: VehicleService, at: Vector2) -> VehicleBody:
+	if svc == null or not on() or svc.driving != null:
+		return null
+	var best: VehicleBody = null
+	for b: VehicleBody in svc.cars:
+		var d: float = b.pos.distance_to(at)
+		if b.state != VehicleBody.State.WRECK and d < VehicleService.ENTER_R:
+			if best == null or d < best.pos.distance_to(at):
+				best = b
+	return best
+
+
+## For 06 ("get out" with ArenaCarCombat.burning(car.id)): the car Rivet sits in, or null.
+static func in_car(svc: VehicleService) -> VehicleBody:
+	return svc.driving if svc != null else null

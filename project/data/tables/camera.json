@@ -44,6 +44,15 @@
         "ppm_top": 26,
         "top_mps": 28,
         "zoom_follow": 0.05
+      },
+      "wide": {
+        "doc": "w07 VC-09 Call 4 option c, read only under --car-cam=wide: the on-foot scale in the car, 32 px/m fixed, lead cap 10 m (1.42 s east-west, 0.99 s north-south at 28 m/s).",
+        "look_ahead_max_m": 10,
+        "max_rate": 100,
+        "ppm_rest": 32,
+        "ppm_top": 32,
+        "top_mps": 28,
+        "zoom_follow": 1
       }
     },
     {

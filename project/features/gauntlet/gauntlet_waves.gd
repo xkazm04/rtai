@@ -5,6 +5,8 @@ extends ArenaHook
 signal pick_offered(ids: Array[StringName])
 
 var done: bool = false
+## wk 02 CL-08: the encounter id wave_started announces (SurvivalWaves: &"survival").
+var encounter: StringName = &"gauntlet"
 var draw: GauntletDraw
 var manual_picks: bool = false
 var pending: Array[StringName] = []
@@ -13,6 +15,7 @@ var owed_index: int = 0
 var owed_remaining: int:
 	get:
 		return owed_total - owed_index + int(not pending.is_empty())
+var spend: RestSpend = RestSpend.new()  # wk 02 CL-10
 var _run: GauntletRun
 var _bonuses: GauntletBonusApply
 var _street: GauntletStreet
@@ -23,6 +26,7 @@ var _block: int = 0
 var _pick_wave: int
 var _next_wave_tick: int
 var _live: Array[GauntletLiveWave] = []
+var _counter: Dictionary = BossCounter.config()  # wk 02 CL-07; {} when off
 
 
 static func attach(
@@ -39,6 +43,8 @@ static func attach(
 	w._street = session.street
 	w._picker = picker
 	w._limit = limit
+	if RunPurse.on() and run.purse == null:  # wk 02 CL-09
+		run.purse = RunPurse.shipped()
 	session.stage.hooks.append(w)
 	w.setup(session.stage, session.world.context())
 	return w
@@ -73,6 +79,9 @@ func step(stage: ArenaStage, tick: int) -> void:
 		var cleared: bool = wave.cleared()
 		if cleared or dead:
 			wave.finish(stage, _picker, tick, cleared)
+			if cleared and _run.purse != null:
+				@warning_ignore("return_value_discarded")
+				_run.purse.credit(wave.row, wave.kinds(), _composer.tiers)
 			_live.remove_at(i)
 	if dead:
 		return
@@ -161,7 +170,7 @@ func _fill(stage: ArenaStage, tick: int) -> void:
 			# Keep this deadline if a younger roster falls before an older survivor.
 			var duration: int = _duration()
 			_next_wave_tick = tick + duration if duration > 0 else -1
-			stage.arena.announce_wave(&"gauntlet", _run.wave)
+			stage.arena.announce_wave(encounter, _run.wave)
 			Log.info(
 				"gauntlet",
 				"wave %d tick %d block %d, %d alive" % [_run.wave, tick, _block, live_wave_count()]
@@ -173,6 +182,7 @@ func _clear_block() -> void:
 	owed_index = 0
 	_next_offer()
 	while not manual_picks and not pending.is_empty():
+		RestSpend.auto(self, _picker, _run.purse)
 		if not choose(_picker.pick(pending)):
 			Log.error("gauntlet", "bot could not take its offered upgrade")
 			break
@@ -182,11 +192,30 @@ func pick_wave() -> int:
 	return _pick_wave
 
 
+## wk 02 CL-04: this session's composer, read only (BossIntel previews the next boss from it).
+func composer() -> GauntletComposer:
+	return _composer
+
+
+## wk 02 CL-10: the run's scrap (null with --purse off).
+func purse() -> RunPurse:
+	return _run.purse
+
+
+## wk 02 CL-06: the wave Rivet fights next (run.wave + 1), for the pick screen's boss intel.
+func next_wave() -> int:
+	return _run.wave + 1
+
+
 func _next_offer() -> void:
 	var held: Array[StringName] = _bonuses.owned()
 	while _pick_wave < _run.wave:
 		_pick_wave += 1
-		pending = draw.offer(_pick_wave, _run.picks, held)
+		var reserve: Dictionary = BossCounter.reserve(
+			_counter, _composer, _run.wave + 1, _pick_wave
+		)
+		pending = draw.offer(_pick_wave, _run.picks, held, reserve)
+		spend.new_offer()
 		if not pending.is_empty():
 			owed_total = owed_index + draw.offer_count(_pick_wave, _run.wave, _run.picks, held)
 			owed_index += 1
@@ -202,12 +231,30 @@ func choose(index: int) -> bool:
 	var id: StringName = pending[index]
 	if not _bonuses.apply(draw.rows[id]):
 		return false
+	var hand: Array[StringName] = pending
 	pending = draw.take(pending, id, _run.picks, pick_wave(), _bonuses.mastery_free())
+	pending = spend.after_take(hand, id, pending, _run.picks, _run.purse)
 	if pending.is_empty():
 		_next_offer()
 	elif manual_picks:
 		pick_offered.emit(pending)
 	return true
+
+
+## wk 02 CL-10: spend scrap on a new hand for this offer (same draw and counter reserve).
+func reroll() -> bool:
+	if pending.is_empty() or not spend.charge_reroll(_run.purse):
+		return false
+	var reserve: Dictionary = BossCounter.reserve(_counter, _composer, _run.wave + 1, _pick_wave)
+	pending = draw.offer(_pick_wave, _run.picks, _bonuses.owned(), reserve)
+	if manual_picks:
+		pick_offered.emit(pending)
+	return true
+
+
+## wk 02 CL-10: spend scrap so this hand stays open for a second card.
+func buy_extra() -> bool:
+	return not pending.is_empty() and spend.charge_extra(_run.purse, pending.size())
 
 
 func _at_limit() -> bool:

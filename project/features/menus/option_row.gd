@@ -45,6 +45,15 @@ func value_text() -> String:
 			return Loc.t(&"SETTINGS__ON") if v == true else Loc.t(&"SETTINGS__OFF")
 		"float":
 			return "%d%%" % roundi(store.f(id) * 100.0)
+	if v is float or v is int:  # a numeric enum: rumble as a share, a frame cap in fps
+		var x: float = v
+		if id == &"rumble":
+			return "%d%%" % roundi(x * 100.0)
+		return (
+			Loc.t(&"SETTINGS__OPT__DEVICE")
+			if x == 0.0
+			else Loc.t(&"SETTINGS__FPS", {"n": roundi(x)})
+		)
 	var opt: String = str(v)
 	return Loc.resolve(StringName("SETTINGS__OPT__" + opt.to_upper()), opt)
 

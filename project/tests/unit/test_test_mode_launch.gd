@@ -83,3 +83,16 @@ func test_digit_keys_name_their_number() -> void:
 	assert_eq(TestMenuStyle.digit_of(key), 3)
 	key.physical_keycode = OS.find_keycode_from_string("Q")
 	assert_eq(TestMenuStyle.digit_of(key), -1)
+
+
+func test_menu_lists_every_mode_with_its_strings() -> void:
+	var paths: Array[String] = []
+	for row: Array in Menu.MODES:
+		paths.append(str(row[0]))
+		var title: StringName = row[1]
+		var hint: StringName = row[2]
+		assert_ne(Loc.lookup(title), "", "%s has a name" % title)
+		assert_ne(Loc.lookup(hint), "", "%s has a hint" % hint)
+	assert_eq(Menu.MODES.size(), 5)
+	assert_has(paths, TestModeLaunch.CITY)
+	assert_has(paths, TestModeLaunch.ARENA)

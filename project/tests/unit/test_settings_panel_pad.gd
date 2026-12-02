@@ -20,6 +20,7 @@ var _panel: Quest1SettingsPanel = null
 
 
 func before_each() -> void:
+	SettingsStore.shared().override(&"ux_pause_menu", false)  # the card's own pause (the before)
 	_fps_before = Engine.max_fps
 	@warning_ignore("return_value_discarded")
 	DeviceProfile.select("deck")
@@ -30,6 +31,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	SettingsStore.shared().override(&"ux_pause_menu", true)
 	@warning_ignore("return_value_discarded")
 	DeviceProfile.select("")
 	PlayerActions.shipped().install()

@@ -55,7 +55,7 @@ test('launchFlagsCheck: red on a planted unknown read, green on the repo as it s
 test('launchFlagsCheck: a family row covers its members; an unreadable registry or a KNOWN_FLAGS const back in launch_args.gd fails', () => {
   const reg = { live: new Set(['--seed']), families: ['--art-'], rows: {}, retired: new Map() };
   const read = () => [{ path: 'project/features/a.gd', src: 'LaunchArgs.has("--art-rain")\nLaunchArgs.value("--seed")\nLaunchArgs.has("--art-")' }];
-  assert.deepEqual(launchFlagsCheck(read, reg).issues.map((i) => i.split(': ')[0]), ['project/features/a.gd:3'], 'the bare prefix is no flag');
+  assert.deepEqual([...new Set(launchFlagsCheck(read, reg).issues.map((i) => i.split(': ')[0]))], ['project/features/a.gd:3'], 'the bare prefix is no flag');
   const broken = launchFlagsCheck(read, { ...reg, error: 'project/data/tables/launch_flags.json: missing' });
   assert.deepEqual(broken.issues, ['project/data/tables/launch_flags.json: missing']);
 });
@@ -73,4 +73,13 @@ test('literalIssues: a retired literal anywhere outside tests, a bad exact value
   assert.deepEqual(issues.map((i) => i.split(': ')[0]), ['project/features/a.gd:1', 'project/features/a.gd:2', 'project/dev/b.gd:1']);
   assert.match(issues[0], /retired 2026-12-01 \(before = abc\)/);
   assert.match(issues[1], /--gore takes full\|reduced/);
+});
+
+test('literalIssues: a flag literal in shipped code needs a row or a family; dev and tests are not judged', () => {
+  const reg = { rows: { gore: { flag: '--gore', status: 'live' } }, live: new Set(['--gore']), families: ['--art-'], retired: new Map() };
+  const issues = literalIssues([
+    { path: 'project/features/a.gd', src: 'var a = "--gore"\nvar b = "--art-rain"\nvar c = "--nope=off"\n' },
+    { path: 'project/dev/b.gd', src: 'var d = "--nope"\n' },
+  ], reg);
+  assert.deepEqual(issues.map((i) => i.split(': ')[0]), ['project/features/a.gd:3']);
 });

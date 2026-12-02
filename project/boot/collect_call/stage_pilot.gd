@@ -83,9 +83,9 @@ func drive(stage: CollectCallStage, input: TickInput) -> void:
 		motion.stop()
 	stage.intent.interact = stage.intent.interact or c.was_pressed(actions, &"interact")
 	_attacks(stage, c, rivet)
-	if GhostNumberKeys.in_car(stage):  # w07 VC-07: seated, no interact and no fire
+	if GhostNumberKeys.in_car(stage):  # w07 VC-07: seated, no interact; fire only as VC-11's drive-by
 		stage.intent.interact = false
-		stage.intent.fire_at = Vector2.INF
+		stage.intent.fire_at = StageDriveBy.seated_aim(stage.intent.fire_at)
 	motion.vault.guard_move(stage)
 	if guard != null and guard.up() and not PlayerGuardInput.available(self, stage.arena):
 		guard.lower()

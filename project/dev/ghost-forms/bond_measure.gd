@@ -3,7 +3,12 @@ extends "res://dev/gauntlet/gauntlet.gd"
 ## logs distinct releases and entries, even when two wave intervals count the same tick.
 
 const KNOWN: PackedStringArray = [
-	"--seed", "--bot", "--pick", "--waves", "--result", "--controls", "--mastery-free"
+	"--seed",
+	"--bot",
+	"--pick",
+	"--waves",
+	"--result",
+	"--mastery-free",
 ]
 
 

@@ -28,6 +28,8 @@ const WORDS_PAD: float = 20.0
 const HEIGHT_RATE: float = (BOX_H - BOX_MIN_H) / ENTER_S
 ## The words' sizes, largest first: the first whose whole line fits the box is drawn.
 const FIT_SIZES: Array[int] = [30, 27, 24, 22, 20]
+## UX-14: subtitle_size=large scales the fitting sizes by this much (the box still fits them).
+const LARGE_K: float = 1.25
 
 var state: HudState = null
 var art: HudArt = null
@@ -119,13 +121,15 @@ static func fit_height(font: Font, words: String, width: float, size: int) -> fl
 
 ## The largest of FIT_SIZES at which `words` wrapped to `width` is at most `room` px tall.
 static func fit_size(font: Font, words: String, width: float, room: float) -> int:
-	for size: int in FIT_SIZES:
+	var k: float = LARGE_K if SettingsStore.shared().s(&"subtitle_size") == "large" else 1.0
+	for base: int in FIT_SIZES:
+		var size: int = roundi(base * k)
 		var h: float = (
 			font.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, width, size).y
 		)
 		if h <= room:
 			return size
-	return FIT_SIZES[FIT_SIZES.size() - 1]
+	return roundi(FIT_SIZES[FIT_SIZES.size() - 1] * k)
 
 
 ## The words' left inset in the box: right of the face (or device) when there is one.

@@ -1,0 +1,67 @@
+{
+  "$id": "gtai.run-economy/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "clear_base": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "clear_per_wave": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "doc": {
+      "type": "string"
+    },
+    "flawless_k": {
+      "minimum": 0,
+      "type": "number"
+    },
+    "kill_value_by_tier": {
+      "items": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "maxItems": 5,
+      "minItems": 5,
+      "type": "array"
+    },
+    "prices": {
+      "additionalProperties": false,
+      "properties": {
+        "extra_pick_cost": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reroll_cost": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reroll_step": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "extra_pick_cost",
+        "reroll_cost",
+        "reroll_step"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.run-economy/1",
+      "type": "string"
+    }
+  },
+  "required": [
+    "clear_base",
+    "clear_per_wave",
+    "flawless_k",
+    "kill_value_by_tier",
+    "prices",
+    "schema"
+  ],
+  "type": "object"
+}

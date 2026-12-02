@@ -1,0 +1,11 @@
+{
+  "doc": "w07 drive takes: res://dev/showcase/drive_take.tscn at 1920x1080, 60 fps, 40 s each (2400 ticks), Rivet seated in the sedan at toner_room, VehicleAutopilot on a left-turn loop round the block south of it (8 m/s junction entries), traffic off, people on. *_25s.png = the frame at 25 s (960 px wide). Commit c62fefc7f.",
+  "files": {
+    "cam_fixed.mp4": "Call 4 a: --car-cam=fixed (48 px/m, 7 m lead, the before)",
+    "cam_speed.mp4": "Call 4 b: --car-cam=speed (36 to 26 px/m with speed, 10 m lead), the recommendation",
+    "cam_wide.mp4": "Call 4 c: --car-cam=wide (32 px/m, 10 m lead)",
+    "handling_tight.mp4": "Call 6 b: --car-handling=tight (sharper turn-in, kerb bump), fixed camera",
+    "handling_loose.mp4": "Call 6 c: --car-handling=loose (more slide), fixed camera",
+    "steer_screen.mp4": "Call 5: --car-steer=screen on shipped handling, fixed camera (the bot's stick is the wanted heading)"
+  }
+}

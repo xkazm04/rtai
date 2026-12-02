@@ -9,10 +9,7 @@ const KNOWN: PackedStringArray = [
 	"--pick",
 	"--waves",
 	"--result",
-	"--controls",
 	"--pick-view",
-	"--bot-salt",
-	"--pick-filter",
 	"--wave-timeout",
 	"--bond-prefill",
 ]

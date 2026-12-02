@@ -38,7 +38,9 @@
           "rule": {
             "enum": [
               "dock_block_nearest",
-              "block_nearest"
+              "block_nearest",
+              "alley_nearest",
+              "court_nearest"
             ],
             "type": "string"
           },
