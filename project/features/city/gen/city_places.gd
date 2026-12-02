@@ -6,9 +6,11 @@ extends RefCounted
 ## bake. place(id) answers {zone, block, chunk, cell, door, facing}: the door is a walkable
 ## sidewalk point on the block's frontage, facing out of the building onto the street (its
 ## middle, or with `door: "office"` before the block's harbour office).
-## Rules: dock_block_nearest (a docks long block whose south row is warehouse, not yard) and
-## block_nearest (a square building block of the zone, not a plaza), each the one nearest
-## `near`, a fraction of the city ([1, 0.5] = the middle of the east edge, the quay).
+## Rules: dock_block_nearest (a docks long block whose south row is warehouse, not yard),
+## dock_alley_nearest (a docks long block with a warehouse-row alley; the place in the alley),
+## turf_point (a building block of a zone with a faction, w07 VC-14) and block_nearest (a square
+## building block of the zone, not a plaza), each the one nearest `near`, a fraction of the
+## city ([1, 0.5] = the middle of the east edge, the quay).
 
 const TABLE: String = "res://data/tables/places.json"
 const SCHEMA: String = "gtai.places/1"
@@ -18,7 +20,9 @@ const SLIDE_M: int = 12
 const OUT_M: float = 1.5
 
 ## w07 VC-13 rules for the openings: rule -> CityOpenings kind.
-const OPENING_RULES: Dictionary[String, int] = {"alley_nearest": 1, "court_nearest": 2}
+const OPENING_RULES: Dictionary[String, int] = {
+	"alley_nearest": 1, "court_nearest": 2, "dock_alley_nearest": 1
+}
 
 var _gen: CityGen
 var _rows: Dictionary[String, Dictionary] = {}
@@ -66,6 +70,8 @@ func _opening(row: Dictionary, block: Rect2i, out: Dictionary) -> Dictionary:
 		floori(float(block.position.y) / CityGen.PERIOD),
 		kind
 	)
+	if str(row["rule"]) == "dock_alley_nearest":
+		at = CityOpenings.dock_centre(_gen, block)
 	out["door"] = at
 	out["opening"] = kind
 	out["cell"] = Vector2i(floori(at.x), floori(at.y))
@@ -113,8 +119,14 @@ static func _candidates(gen: CityGen, rule: String, zone: StringName) -> Array[R
 					and not DockPainter.is_yard(gen, z, t + Vector2i(0, 4))
 				):
 					out.append(Rect2i(t, Vector2i(period * z.street_keep_x - 3, 5)))
-			elif rule in OPENING_RULES and z.street_keep_x == 1:
+			elif rule == "dock_alley_nearest" and z.street_keep_x > 1:
+				if posmod(bx, z.street_keep_x) == 0 and CityOpenings.dock_row(gen, z, t) >= 0:
+					out.append(Rect2i(t, Vector2i(period * z.street_keep_x - 3, 5)))
+			elif rule in OPENING_RULES and rule != "dock_alley_nearest" and z.street_keep_x == 1:
 				if CityOpenings.block_kind(gen, bx, by) == OPENING_RULES[rule]:
+					out.append(Rect2i(t, Vector2i(5, 5)))
+			elif rule == "turf_point" and z.faction != &"" and z.street_keep_x == 1:
+				if gen.rnd(bx, by, 0, 5) >= z.plaza_share:  # w07 VC-14: a faction's turf block
 					out.append(Rect2i(t, Vector2i(5, 5)))
 			elif rule == "block_nearest" and z.street_keep_x == 1:
 				if gen.rnd(bx, by, 0, 5) >= z.plaza_share:  # not a plaza block

@@ -337,3 +337,116 @@ Files: `evidence/week/07-vehicles-city/audit_v36.json` and `.png`.
 3. VC-14 turf seam.
 4. VC-16 breakable props (high risk: native code and parity).
 5. VC-17 car arrivals.
+
+
+## Session 4 (2026-12-02, second builder)
+
+Started from `213f11c9a` with int-week merged (fast-forward to `37b3a5b88`) and the city re-baked.
+
+| Item | Status | Commits |
+|---|---|---|
+| VC-13 docks alleys (call 9 a) | DONE | `5c9e1a392` (code, keys absent: `bake --check` matches the v36 golden), `becf5ecb5` (keys on) |
+| VC-13 court sight lines ≤ 18 m | DONE | `becf5ecb5`, props fixed in `09fc8c41f` (v39, see below) |
+| VC-13 mutation and stills | DONE | mutation run on `becf5ecb5`; stills in `becf5ecb5` |
+| VC-14 turf seam | DONE (placeholder turf; the faction is the owner's call 9 b) | `a78106708` (refactor, bake byte-identical), `27ae1cb89` (turf, v38) |
+| VC-16 breakable props | NOT STARTED | stretch item, first to drop (native + parity + a view redraw path, 14 h) |
+| VC-17 car arrivals | PARTIAL: the mechanism and its bar; no stage hook, no flag | `280e3673c` |
+| Merge int-week (03 session 2); car pierce 0.5 → 0.4 (03's answer) | DONE | `ea344e4c6`, `09fc8c41f` |
+
+### Car damage retune (03's answers)
+- **Pierce resist:** `vehicle_combat.json` car pierce resist 0.5 → 0.4. The gatling now wrecks a sedan in 40 rounds: 2.0 s spun up, 2.5 s from cold, inside the 2-4 s envelope (it was 32 rounds, 1.6 s).
+- **Light guns:** unchanged, because the light floor holds them at 0.5. The pistol still takes 16 rounds; with the floor off it reads 0.4.
+- **Hits to wreck now:** pistol 16, machine pistol 32, gatling 40, shotgun 7, plasma 4, hand cannon 4.
+- **Untyped hits:** `car_blast` and `car_ram` stay untyped for resistance. They read as blast and blunt for deaths only, so a robot that is 2× weak to blast does not take a car explosion twice.
+
+### VC-13 docks alleys
+- **Rule:** `CityOpenings.dock_row` picks one warehouse row (v 1-3, never the yard row) of a docks long block under the docks row's `alley_share` (0.5; props crates, dumpster, barrier). The alley is 8 m wide and 104 m long, open onto both kept north-south streets.
+- **Excluded:** whole-yard blocks, blocks that meet the quay, and so Dock 9's block. `test_city_dock_alleys` checks Dock 9's block has no opening; `test_stage_dock_place` and `scenario_quest1_input` pass unchanged.
+- **Kept rules:** the kerb before both ends stays clear; warehouse roofs take a parapet facing the alley; a yard's loading apron never faces an alley.
+- **Place:** `dock_alley` (rule `dock_alley_nearest`).
+- **Audit:** docks 0 → 56 alley windows (each alley spans two 64 m audit windows).
+
+### VC-13 court cover
+`court_cover` (downtown row) places nine fixed pieces, stamped as C_PROP and replacing the random corner props:
+- a planter screen 4 m inside the mouth, 12 m wide, with a newsstand stub that splits the entry;
+- a tree-grate grove in the middle;
+- planter buttresses and inner pieces;
+- bike-rack wings.
+
+The first version (v37) used planter beds, the coffee kiosk and tree benches. Those are downtown's once-a-block plaza singles, so the full gate failed `test_city_plaza_singles`. v39 swaps in plain plaza props and keeps the same rects.
+
+| Downtown courts | v36 | v39 | Bar |
+|---|---|---|---|
+| Longest sight line | 32 m | 18 m | ≤ 18 m: met |
+| Fewest cover pieces | 7 | 7 | ≥ 4: met |
+| Courts / entrances | 15 / 1 each | 15 / 1 each (no pocket split off) | |
+| Cover per 100 m² (zone) | 2.417 | 2.391 | |
+| Parked cars per 100 m kerb | 5.363 | 5.113 (the court wrecks are gone) | |
+
+Evidence: `evidence/week/07-vehicles-city/audit_v37.json`, `audit_v38.json` and `audit_v39.json` (each + `.png`). v39 is current.
+
+### VC-13 mutation (`--oracle=tests,bake-check`, `--max=8`, at `becf5ecb5`)
+`features/city/gen/opening_painter.gd`: 8 of 8 killed (100 %; tests 3, golden 5), bar 70 %.
+
+### Stills (32 and 48 px/m, combo look, `dev/showcase/city_frame.tscn --places=...`)
+`evidence/week/07-vehicles-city/stills/`:
+- `court_{32,48}ppm_{v36,v39}.jpg`
+- `dock_alley_{32,48}ppm_{v36,v37}.jpg`
+- `alley_{32,48}ppm_v36.jpg` (the downtown alley is unchanged in v37)
+- `turf_{32,48}ppm_{v37,v38}.jpg`
+
+The full-size PNGs are in `C:/Users/kazda/kiro/gtai-masters/w07/city/`. `city_frame` gained `--at=x:y,...` and `--places=id,...`.
+
+### VC-14 turf seam
+- **Rows:** zone rows take `base` (inherit every key of another row, chains up to 4 deep, unknown or circular bases stop) and `faction`.
+- **Lookups:** `CityZones.faction_at(at: Vector2) -> StringName` and the places rule `turf_point`.
+- **Refactor proof:** with the data unchanged, `bake --check` matches the v37 golden (`a78106708`). `test_city_zone_base` has 6 cases.
+- **Placeholder turf:** `turf_a` (base `mixed`, faction `unassigned`) on chunks 1-3 × 11-13, far from quest 1. It uses existing art only (barricades, barrel clusters, dumpsters, crates) and `alley_share` 0.4. GENERATOR_VERSION 37 → 38. Place `turf_a`.
+- **Audit v38:** turf_a 2.316 cover per 100 m², 15 alley windows; the other zones are unchanged.
+- **How it reads:** in the stills the turf looks like an ordinary street with gang clutter. That is the plan's named risk: the seam is the value until 05 draws turf art and 01 names the faction.
+
+### VC-17 car arrivals (mechanism)
+`VehicleArrival` (features/vehicles) drives a path on `VehicleAutopilot`'s steering, lines up on an 18 m run-in along the mark's heading, brakes to stop on the mark (handbrake for the last metre), emits `arrived(car_id)` once and holds still.
+
+Seeds 1-5 (`test_vehicle_arrival`):
+
+| Seed | Ticks | Miss | Heading error |
+|---|---|---|---|
+| 1 | 1488 | 0.629 m | 0.00° |
+| 2 | 1411 | 0.627 m | 0.00° |
+| 3 | 1348 | 0.628 m | 0.00° |
+| 4 | 1263 | 0.630 m | 0.02° |
+| 5 | 1188 | 0.627 m | 0.00° |
+
+Bar: within 1 m and 15°. Met. The same seed replays the same pose.
+
+Not done: `ArenaCarArrivals`, the crew spawn and the `--car-arrivals` flag. They need 04's wave request and roster API, so no flag row was added for a hook nothing calls yet.
+
+### Checks
+- `bake --check` passes on v38. The city unit tests pass.
+- Scenarios pass: `city_bake`, `city_replay`, `city_parity_ref`, `replay_60s`, `quest1_input`, `quest1_city_cover`, `arena_city`, `city_chase`.
+- **Full gate on `09fc8c41f`:** passes. Lint 22/22; unit tests 5794 passed, 0 failed; scenarios 71/71; parity exact (planted mutation caught); selftest and export audit pass.
+  - An earlier gate on `280e3673c` failed one test, `test_city_plaza_singles`. The court cover had used downtown's plaza singles; `09fc8c41f` fixes it.
+
+### Decision lines (session 4)
+- [2026-12-02] DECISION vehicles/car-damage (w07 VC-03, area 03's call): car pierce resist 0.5 → 0.4. The gatling wrecks a sedan in 40 rounds (2.0 s spun up, 2.5 s cold; envelope 2-4 s, was 1.6 s). The light floor keeps light guns at 0.5 (pistol 16 rounds). `car_blast` and `car_ram` stay untyped for resistance (blast and blunt for deaths only), so blast-weak robots do not take car explosions twice. Rejected: typing the car blast.
+- [2026-12-02] RE-BLESS city/zones-v37-docks-alleys-court-cover (w07 VC-13): docks `alley_share` 0.5 (one warehouse-row alley per chosen long block, never a yard row, a whole-yard block or a quay block, so Dock 9 stays shut). Downtown `court_cover`: nine fixed pieces (a screen inside the mouth with a kiosk stub, a grove, buttresses, wings). GENERATOR_VERSION 36 → 37.
+  - Audit v36 → v37: court longest sight line 32 → 17 m (bar 18); fewest court cover 7 → 6 (bar 4); 15 courts, 1 mouth each; docks alley windows 0 → 56; downtown cover per 100 m² 2.417 → 2.388.
+  - v39 (`09fc8c41f`) swaps the court props off downtown's plaza singles (planters, newsstand, tree grates, bike racks) and keeps the rects. Court sight max 18 m, fewest cover 7, cover per 100 m² 2.391. GENERATOR_VERSION 38 → 39.
+  - Mutation on `opening_painter.gd`: 8/8 killed.
+  - Rejected: random corner props in courts (no bound on sight lines); barrier-row screens (they read as a crime scene downtown).
+  - Re-check: owner call 9 stills.
+- [2026-12-02] DECISION city/zone-base-turf (w07 VC-14): zone rows take `base` (inherit, chains up to 4, unknown or circular stop) and `faction`. Adds `CityZones.faction_at` and the places rule `turf_point`. Refactor proven byte-identical (bake --check on v37).
+- [2026-12-02] RE-BLESS city/zones-v38-placeholder-turf (w07 VC-14): `turf_a` (base mixed, faction `unassigned`) on chunks 1-3 × 11-13, existing art only. GENERATOR_VERSION 37 → 38; only those chunks and the version stamp move. Re-check: owner call 9 b (faction and place, with 01).
+- [2026-12-02] DECISION vehicles/arrival (w07 VC-17): `VehicleArrival` stops 0.63 m from the mark with ≤ 0.02° heading error on seeds 1-5 (bar 1 m, 15°), deterministic. No flag until 04's wave code calls it.
+
+### Needs
+- **04:** a wave request and roster API so `ArenaCarArrivals` can bring a cruiser or van in through `VehicleArrival` and spawn its crew beside it. The car is then VC-02 cover and can be shot to a fuse before the crew gets out.
+- **05:** turf art for `turf_a` (it reads as nothing without it). Alley ground art. The court screen and kiosk read fine with existing props.
+- **01 (with the owner, call 9 b):** which faction gets the first turf and where. Places `dock_alley` and `turf_a` are ready.
+- **03/02:** none new.
+
+### For the owner
+- **Call 9 (stills):** court before/after, the docks alley before/after, the turf before/after, all at 32 and 48 px/m, in `evidence/week/07-vehicles-city/stills/`.
+- **Call 9 b:** the turf's faction and place; it is a placeholder named `unassigned`.
+- **Call 11 (breakable props):** not built this week (VC-16 dropped as the stretch item).

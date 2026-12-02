@@ -105,6 +105,11 @@
             },
             "type": "array"
           },
+          "base": {
+            "description": "w07 VC-14: inherit every key of the zone row with this id (resolved first, at most 4 deep; CityZones.resolved) and override only what this row names",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
           "basin_boat": {
             "description": "a boat drawn flat in a basin's open water beside its west quay, bow north (DockDresser.quay_edge), a city_textures id; absent = none",
             "maximum": 255,
@@ -154,6 +159,14 @@
             "minimum": 0,
             "type": "integer"
           },
+          "court_cover": {
+            "description": "w07 VC-13: a court's fixed cover (OpeningPainter.court_cover), five integers a piece: x0, y0, x1, y1 in metres from the court's north-west corner (24 x 24; the mouth runs below x 8-16), then the city_textures prop laid along the rect; the rect blocks its cells. Absent = court_props in the tile corners",
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
           "court_props": {
             "items": {
               "minimum": 0,
@@ -184,6 +197,11 @@
             "maximum": 1,
             "minimum": 0,
             "type": "number"
+          },
+          "faction": {
+            "description": "w07 VC-14: the faction whose turf this zone is (an id area 01 names; CityZones.faction_at, places rule turf_point); absent = nobody's",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
           },
           "generic_roofs": {
             "items": {

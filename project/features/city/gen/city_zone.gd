@@ -42,9 +42,12 @@ const LISTS: Array[String] = [
 	"car_art",
 	"alley_props",
 	"court_props",
+	"court_cover",
 ]
 
 var id: StringName = &"mixed"
+## w07 VC-14: the faction whose turf this zone is (an id 01 names; &"" = nobody's).
+var faction: StringName = &""
 ## Block-level shares (a seeded draw per block or tile, under the share = yes).
 var plaza_share: float = 0.12
 var big_share: float = 0.35
@@ -68,6 +71,10 @@ var alley_share: float = 0.0
 var court_share: float = 0.0
 var alley_props: Array[int] = []
 var court_props: Array[int] = []
+## A court's fixed cover (OpeningPainter.court_cover; empty = court_props in the corners): five
+## ints a piece, [x0, y0, x1, y1, prop] in metres from the court's north-west corner (24 x 24,
+## the mouth below 8-16); the rect blocks its cells, the prop is tiled along it.
+var court_cover: Array[int] = []
 ## Spawn densities (0-255 per tile) before the 4 x 4-chunk district factor
 ## density_min + density_span * noise.
 var ped_corner: float = 90.0
@@ -135,6 +142,7 @@ var car_art: Array[int] = []
 static func from_row(row: Dictionary) -> CityZone:
 	var z: CityZone = CityZone.new()
 	z.id = StringName(str(row.get("id", "mixed")))
+	z.faction = StringName(str(row.get("faction", "")))
 	for key: String in FLOATS:
 		if row.has(key):
 			var f: float = row[key]
