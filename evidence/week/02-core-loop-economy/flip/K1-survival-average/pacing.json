@@ -1,0 +1,354 @@
+{
+  "schema": "gtai.pacing/1",
+  "batch": {
+    "path": "C:\\Users\\kazda\\kiro\\gtai-wt\\wk-02-core\\evidence\\week\\02-core-loop-economy\\flip\\K1-survival-average\\batch.json",
+    "sha": "a705040bd5bc82c6e0ac79e84f00b9c1966065b6",
+    "entry_flags": [
+      "--boss-counter=on"
+    ],
+    "args": {
+      "profile": "average",
+      "pick": "scout",
+      "runner": "survival",
+      "controls": "wheel",
+      "jobs": 1,
+      "seeds": 20,
+      "seed0": 1,
+      "salt": 0,
+      "entryFlags": [
+        "--boss-counter=on"
+      ],
+      "pause": "C:/Users/kazda/kiro/gtai-wt/wk-02-core/build/cl05.pause",
+      "waves": 10,
+      "out": "C:\\Users\\kazda\\kiro\\gtai-wt\\wk-02-core\\evidence\\week\\02-core-loop-economy\\flip\\K1-survival-average",
+      "from": null,
+      "dryRun": false
+    }
+  },
+  "targets": {
+    "schema": "gtai.gauntlet-targets/2",
+    "status": "proposal: plan 02 section 2.4; owner call 02-5 pending",
+    "path": "tools/gauntlet/targets.json"
+  },
+  "mode": "survival",
+  "boss_every": 5,
+  "profiles": [
+    {
+      "profile": "average",
+      "runs": 20,
+      "deaths": 19,
+      "capped": 1,
+      "rows": [
+        {
+          "id": "death_wave",
+          "label": "median death wave",
+          "value": 5,
+          "display": "5",
+          "target": ">= 12",
+          "verdict": "MISS"
+        },
+        {
+          "id": "s5",
+          "label": "S(5): share of runs clearing wave 5",
+          "value": 0.25,
+          "upper": 0.25,
+          "n": 20,
+          "clear": 5,
+          "fail": 15,
+          "unknown": 0,
+          "display": "25% (5/20)",
+          "target": ">= 85%",
+          "verdict": "MISS"
+        },
+        {
+          "id": "s10",
+          "label": "S(10): share of runs clearing wave 10",
+          "value": 0.05,
+          "upper": 0.05,
+          "n": 20,
+          "clear": 1,
+          "fail": 19,
+          "unknown": 0,
+          "display": "5% (1/20)",
+          "target": ">= 60%",
+          "verdict": "MISS"
+        },
+        {
+          "id": "s12",
+          "label": "S(12): share of runs clearing wave 12",
+          "value": 0,
+          "upper": 0.05,
+          "n": 20,
+          "clear": 0,
+          "fail": 19,
+          "unknown": 1,
+          "display": "0%–5% (0/20)",
+          "target": ">= 50%",
+          "verdict": "MISS"
+        },
+        {
+          "id": "s15",
+          "label": "S(15): share of runs clearing wave 15",
+          "value": 0,
+          "upper": 0.05,
+          "n": 20,
+          "clear": 0,
+          "fail": 19,
+          "unknown": 1,
+          "display": "0%–5% (0/20)",
+          "target": ">= 25%",
+          "verdict": "MISS"
+        },
+        {
+          "id": "s20",
+          "label": "S(20): share of runs clearing wave 20",
+          "value": 0,
+          "upper": 0.05,
+          "n": 20,
+          "clear": 0,
+          "fail": 19,
+          "unknown": 1,
+          "display": "0%–5% (0/20)",
+          "target": ">= 10%",
+          "verdict": "MISS"
+        },
+        {
+          "id": "boss1_clear",
+          "label": "boss 1 (wave 5) clear rate of entrants",
+          "value": 0.3333333333333333,
+          "display": "33.33% (5/15)",
+          "target": ">= 85%",
+          "verdict": "MISS",
+          "entrants": 15,
+          "clear": 5,
+          "fail": 10,
+          "killers": [
+            [
+              "stomp",
+              6
+            ],
+            [
+              "war_cannon",
+              2
+            ],
+            [
+              "contractor",
+              1
+            ],
+            [
+              "rocket",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "boss1_hp",
+          "label": "boss 1 mean HP lost (15 entrants)",
+          "value": 94.48459748596616,
+          "display": "94.48",
+          "target": "<= 60",
+          "verdict": "MISS"
+        },
+        {
+          "id": "boss1_lethal",
+          "label": "boss 1 lethal share of entrants",
+          "value": 0.6666666666666666,
+          "display": "0.67",
+          "target": "<= 0.2",
+          "verdict": "MISS"
+        },
+        {
+          "id": "boss1_killers",
+          "label": "boss 1 killers",
+          "value": [
+            [
+              "stomp",
+              6
+            ],
+            [
+              "war_cannon",
+              2
+            ],
+            [
+              "contractor",
+              1
+            ],
+            [
+              "rocket",
+              1
+            ]
+          ],
+          "display": "stomp 6, war_cannon 2, contractor 1, rocket 1",
+          "target": null,
+          "verdict": "-"
+        },
+        {
+          "id": "boss2_clear",
+          "label": "boss 2 (wave 10) clear rate of entrants",
+          "value": 0.5,
+          "display": "50% (1/2)",
+          "target": ">= 60%",
+          "verdict": "MISS",
+          "entrants": 2,
+          "clear": 1,
+          "fail": 1,
+          "killers": [
+            [
+              "shield_robot",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "boss2_hp",
+          "label": "boss 2 mean HP lost (2 entrants)",
+          "value": 88.1788180236816,
+          "display": "88.18",
+          "target": "<= 60",
+          "verdict": "MISS"
+        },
+        {
+          "id": "boss2_lethal",
+          "label": "boss 2 lethal share of entrants",
+          "value": 0.5,
+          "display": "0.5",
+          "target": "<= 0.2",
+          "verdict": "MISS"
+        },
+        {
+          "id": "boss2_killers",
+          "label": "boss 2 killers",
+          "value": [
+            [
+              "shield_robot",
+              1
+            ]
+          ],
+          "display": "shield_robot 1",
+          "target": null,
+          "verdict": "-"
+        },
+        {
+          "id": "ordinary_s",
+          "label": "ordinary wave clear, median",
+          "value": 25.15,
+          "display": "25.15 s",
+          "target": "20–30 s",
+          "verdict": "PASS"
+        },
+        {
+          "id": "boss_s",
+          "label": "boss wave clear, median",
+          "value": 24.533333333333303,
+          "display": "24.53 s",
+          "target": "30–40 s",
+          "verdict": "MISS"
+        },
+        {
+          "id": "cycle_s",
+          "label": "wave cycle (run sim s / waves started), mean",
+          "value": 30.296648148148147,
+          "display": "30.3 s",
+          "target": "24–36 s",
+          "verdict": "PASS"
+        },
+        {
+          "id": "hp_1_4",
+          "label": "HP lost waves 1-4, sum of per-wave means",
+          "value": 106.09345751839666,
+          "display": "106.09",
+          "target": "<= 80",
+          "verdict": "MISS"
+        },
+        {
+          "id": "hp_6_9",
+          "label": "HP lost per wave, waves 6-9, mean",
+          "value": 64.89566516530013,
+          "display": "64.9",
+          "target": "35–50",
+          "verdict": "MISS"
+        },
+        {
+          "id": "hp_11_14",
+          "label": "HP lost per wave, waves 11-14, mean",
+          "value": null,
+          "display": "not measured",
+          "target": "35–50",
+          "verdict": "-"
+        },
+        {
+          "id": "start_hp_p25",
+          "label": "start-HP share of max, p25 (waves 2+)",
+          "value": 1,
+          "display": "1",
+          "target": ">= 0.9",
+          "verdict": "PASS"
+        },
+        {
+          "id": "run_min",
+          "label": "run length, median sim minutes",
+          "value": 2.3079166666666664,
+          "display": "2.31",
+          "target": "5.5–7.5",
+          "verdict": "MISS"
+        },
+        {
+          "id": "scrap_wave",
+          "label": "scrap per ordinary wave, mean",
+          "value": null,
+          "display": "not measured",
+          "target": null,
+          "verdict": "-"
+        }
+      ]
+    }
+  ],
+  "separation": [],
+  "baseline": {
+    "path": "C:\\Users\\kazda\\kiro\\gtai-wt\\wk-02-core\\evidence\\week\\02-core-loop-economy\\flip\\K0-survival-average\\batch.json",
+    "sha": "a705040bd5bc82c6e0ac79e84f00b9c1966065b6",
+    "entry_flags": [],
+    "args": {
+      "profile": "average",
+      "pick": "scout",
+      "runner": "survival",
+      "controls": "wheel",
+      "jobs": 1,
+      "seeds": 20,
+      "seed0": 1,
+      "salt": 0,
+      "pause": "C:/Users/kazda/kiro/gtai-wt/wk-02-core/build/cl05.pause",
+      "waves": 10,
+      "out": "C:\\Users\\kazda\\kiro\\gtai-wt\\wk-02-core\\evidence\\week\\02-core-loop-economy\\flip\\K0-survival-average",
+      "from": null,
+      "dryRun": false
+    }
+  },
+  "paired": {
+    "average": {
+      "pairs": 20,
+      "censored_pairs": 1,
+      "death_wave": {
+        "n": 20,
+        "median": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "lower": 3,
+        "signP": 0.0025768280029296875,
+        "call": "WASH"
+      },
+      "boss1": {
+        "wave": 5,
+        "known": 20,
+        "before": 0.35,
+        "after": 0.25,
+        "delta_points": -10,
+        "up": 0,
+        "down": 2,
+        "signP": 0.5
+      }
+    }
+  }
+}
