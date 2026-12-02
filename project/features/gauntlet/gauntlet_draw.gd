@@ -19,9 +19,19 @@ func _init(registry: RngRegistry, table: DataTable = null) -> void:
 		rows[StringName(table.text(row, "id"))] = row
 
 
-func offer(wave: int, history: Array[Dictionary], held: Array[StringName]) -> Array[StringName]:
+## `reserve` (wk 02 CL-07, optional): {boss, boss_wave, face, ignore_min_wave} from
+## GauntletWaves when the boss counter is on. When nothing held answers the boss, one slot is
+## drawn (same stream) from the weapons BossIntel rates EFFECTIVE against it.
+func offer(
+	wave: int, history: Array[Dictionary], held: Array[StringName], reserve: Dictionary = {}
+) -> Array[StringName]:
 	var pool: Array[StringName] = _eligible(wave, history, held)
 	var offered: Array[StringName] = _reserve_mastery(pool, history)
+	if not reserve.is_empty() and offered.size() < 3:
+		var counter: StringName = _counter(reserve, history, held)
+		if counter != &"":
+			offered.append(counter)
+			pool.erase(counter)
 	var total: int = 0
 	for id: StringName in pool:
 		total += _weight(id)
@@ -110,3 +120,39 @@ func _eligible(wave: int, history: Array[Dictionary], held: Array[StringName]) -
 func _weight(id: StringName) -> int:
 	var weight: float = rows[id]["weight"]
 	return roundi(weight)
+
+
+## wk 02 CL-07: a weighted draw from the counters to `reserve.boss`, or &"" when a held weapon
+## already answers it or none is eligible. min_wave relaxes to the boss wave with ignore_min_wave.
+func _counter(
+	reserve: Dictionary, history: Array[Dictionary], held: Array[StringName]
+) -> StringName:
+	var boss: StringName = reserve.get("boss", &"")
+	var face: StringName = reserve.get("face", BossIntel.FRONT)
+	if boss == &"":
+		return &""
+	for id: StringName in held:
+		if BossIntel.rate(boss, id, face) == TypeHint.EFFECTIVE:
+			return &""
+	var relax: bool = reserve.get("ignore_min_wave", false)
+	var boss_wave: int = reserve.get("boss_wave", 0)
+	var pick_wave: int = reserve.get("wave", 0)
+	var wave: int = maxi(boss_wave if relax else 0, pick_wave)
+	var counters: Array[StringName] = []
+	var total: int = 0
+	for id: StringName in _eligible(wave, history, held):
+		var row: Dictionary = rows[id]
+		if (
+			row["kind"] == "weapon"
+			and BossIntel.rate(boss, StringName(str(row["ref"])), face) == TypeHint.EFFECTIVE
+		):
+			counters.append(id)
+			total += _weight(id)
+	if counters.is_empty():
+		return &""
+	var ticket: int = _rng.randi_range(1, total)
+	for id: StringName in counters:
+		ticket -= _weight(id)
+		if ticket <= 0:
+			return id
+	return counters[-1]

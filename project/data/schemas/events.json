@@ -275,6 +275,26 @@
         }
       ],
       "wired": true
+    },
+    {
+      "doc": "wk 02 CL-14: a waves run (gauntlet street or survival yard) ended. mode is the waves' encounter, wave the wave reached (the death wave on a death), cause death, limit (alive at the --waves limit) or quit (the entry closed mid-run). Low frequency (ARC-06): achievements, stingers and the progress ledger read it.",
+      "emitter": "features/gauntlet",
+      "name": "run_ended",
+      "params": [
+        {
+          "name": "mode",
+          "type": "StringName"
+        },
+        {
+          "name": "wave",
+          "type": "int"
+        },
+        {
+          "name": "cause",
+          "type": "StringName"
+        }
+      ],
+      "wired": true
     }
   ]
 }

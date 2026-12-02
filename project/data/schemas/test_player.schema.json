@@ -33,6 +33,39 @@
           ],
           "type": "object"
         },
+        "scout": {
+          "additionalProperties": false,
+          "description": "wk 02 CL-04 --pick=scout: added to a weapon card that is EFFECTIVE (BossIntel) against the next boss within lookahead waves on face, and armour_bonus against the next wave main robot",
+          "properties": {
+            "armour_bonus": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "counter_bonus": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "face": {
+              "enum": [
+                "front",
+                "rear",
+                "any"
+              ],
+              "type": "string"
+            },
+            "lookahead": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "armour_bonus",
+            "counter_bonus",
+            "face",
+            "lookahead"
+          ],
+          "type": "object"
+        },
         "stat": {
           "additionalProperties": false,
           "properties": {
@@ -181,6 +214,24 @@
     },
     "schema": {
       "const": "gtai.test_player/1"
+    },
+    "spend": {
+      "additionalProperties": false,
+      "description": "wk 02 CL-10: the test player spends scrap (--purse=on): a second card when the hand second-best pick value is >= extra_min_value; scout re-rolls up to max_rerolls per offer before a boss wave when nothing answers it",
+      "properties": {
+        "extra_min_value": {
+          "type": "number"
+        },
+        "max_rerolls": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "extra_min_value",
+        "max_rerolls"
+      ],
+      "type": "object"
     },
     "threat_weights": {
       "additionalProperties": {

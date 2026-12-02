@@ -1,14 +1,31 @@
-import { join, resolve } from 'node:path';
+import { isAbsolute, join, resolve } from 'node:path';
 import { parseArgs as parseOptions } from 'node:util';
 import { MAX_SEED, PROFILES } from './contract.mjs';
 
-const textFlags = ['seeds', 'seed0', 'salt', 'profile', 'pick', 'pick-filter', 'waves', 'jobs', 'out', 'runner', 'controls', 'from', 'entry'];
+const textFlags = ['seeds', 'seed0', 'salt', 'profile', 'pick', 'pick-filter', 'waves', 'jobs', 'out', 'runner', 'controls', 'from', 'entry',
+  'entry-flags', 'pause'];
 
 function integer(name, value, min, max = Number.MAX_SAFE_INTEGER) {
   const n = Number(value);
   if (!/^\d+$/.test(value) || !Number.isSafeInteger(n) || n < min || n > max)
     throw new Error('--' + name + ' must be an integer in ' + min + '..' + max);
   return n;
+}
+
+// Flags the batch itself writes for every job; an arm may not override them.
+const OWNED = ['seed', 'bot', 'pick', 'pick-filter', 'bot-salt', 'controls', 'waves', 'result', 'profile'];
+
+/** Split `--entry-flags="--a=1 --b"` into checked tokens, in order. */
+export function entryFlags(text) {
+  if (text === undefined) return [];
+  const tokens = text.trim().split(/\s+/).filter(Boolean);
+  if (!tokens.length) throw new Error('--entry-flags must name at least one --flag[=value]');
+  for (const token of tokens) {
+    const m = /^--([a-z0-9][a-z0-9-]*)(?:=(\S*))?$/.exec(token);
+    if (!m) throw new Error('--entry-flags token "' + token + '" must match --name[=value]');
+    if (OWNED.includes(m[1])) throw new Error('--entry-flags may not set --' + m[1] + '; the batch writes it');
+  }
+  return tokens;
 }
 
 function choice(name, value, allowed) {
@@ -21,7 +38,7 @@ export function parseArgs(argv) {
   options['dry-run'] = { type: 'boolean' };
   const { values: v } = parseOptions({ args: argv, options });
   const profile = choice('profile', v.profile, [...PROFILES, 'all']);
-  const pick = choice('pick', v.pick, ['random', 'greedy']);
+  const pick = choice('pick', v.pick, ['random', 'greedy', 'scout']);
   const family = choice('runner', v.runner ?? 'gauntlet', ['gauntlet', 'pit']);
   if (family === 'pit' && v.entry) throw new Error('--entry selects a wave arena and cannot be used with --runner=pit');
   const runner = family === 'pit' ? family : choice('entry', v.entry ?? 'gauntlet', ['gauntlet', 'survival']);
@@ -41,15 +58,18 @@ export function parseArgs(argv) {
   if (seeds !== null && seeds - 1 > MAX_SEED - seed0) throw new Error('last seed exceeds uint32');
   if (v.from && v['dry-run']) throw new Error('--from and --dry-run select different input modes');
   if (v.from && v.seed0 !== undefined && seeds === null) throw new Error('--seed0 needs --seeds in offline mode');
+  const flags = entryFlags(v['entry-flags']);
+  if (v.pause !== undefined && !isAbsolute(v.pause)) throw new Error('--pause must be an absolute file path');
   return { profile, pick, runner, controls, jobs, seeds, seed0, salt,
-    ...(pickFilter && { pickFilter }),
+    ...(pickFilter && { pickFilter }), ...(flags.length && { entryFlags: flags }),
+    ...(v.pause !== undefined && { pause: v.pause }),
     waves: v.waves === undefined ? null : integer('waves', v.waves, 1),
     out: resolve(v.out ?? (runner === 'survival' ? 'build/survival/batch' : 'build/gauntlet/batch')), from: v.from ? resolve(v.from) : null,
     dryRun: v['dry-run'] ?? false };
 }
 
 /** Exact dev entry arguments for running or replaying one seed. */
-export function entryArgs({ runner, profile, seed, pick, controls, waves, salt = 0, pickFilter }, result) {
+export function entryArgs({ runner, profile, seed, pick, controls, waves, salt = 0, pickFilter, entryFlags: extra = [] }, result) {
   const args = runner === 'pit' ? ['bot_pit_probe', '--profile=' + profile, '--seed=' + seed]
     : [runner ?? 'gauntlet', '--seed=' + seed];
   if (runner !== 'pit') {
@@ -59,6 +79,7 @@ export function entryArgs({ runner, profile, seed, pick, controls, waves, salt =
     args.push('--controls=' + controls);
   }
   if (waves != null) args.push('--waves=' + waves);
+  args.push(...extra);
   if (result) args.push('--result=' + result);
   return args;
 }
