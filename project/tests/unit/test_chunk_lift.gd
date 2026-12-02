@@ -49,7 +49,7 @@ func test_lifted_canvas_items_keep_world_order_across_chunk_and_band_boundaries(
 			for x: int in width:
 				var key := Vector2i(x >> 1, y >> 1)
 				var local: int = (y % 2) * 2 + x % 2
-				var order: int = ChunkView.quadrant_order(key, band * 4 + local)
+				var order: int = ChunkViewMarks.quadrant_order(key, band * 4 + local)
 				if order <= previous:
 					assert_gt(order, previous, "world quadrant (%d, %d), band %d" % [x, y, band])
 					return

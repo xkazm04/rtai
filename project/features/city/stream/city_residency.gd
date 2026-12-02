@@ -16,6 +16,8 @@ var dropped: int = 0
 ## Extra solid rects (world m) stamped as C_PROP into every chunk adopted: the arena's walls and
 ## cover on the city block, so the sim's thrown dead stop at the kerb barrier (n9 item 4).
 var solids: Array[Rect2] = []
+## w07 VC-16 (--props-break): knocked props leave the cells (null = off, the cells as baked).
+var edits: CityEdits = null
 var _source: ChunkSource
 var _sim: CitySimBackend
 var _chunks: int = SimConst.CITY_CHUNKS
@@ -47,6 +49,8 @@ func update(focus: Vector2) -> void:
 			_resident.erase(key)
 			_keys_stale = true
 			dropped += 1
+			if edits != null:
+				edits.forget(key)
 	var c0: Vector2i = Vector2i(
 		floori(focus.x / SimConst.CHUNK_M), floori(focus.y / SimConst.CHUNK_M)
 	)
@@ -71,10 +75,18 @@ func update(focus: Vector2) -> void:
 func adopt(key: Vector2i, chunk: CityChunk) -> void:
 	if chunk == null:
 		return
-	_sim.stamp_chunk(key.x, key.y, chunk.tiles, with_solids(key, chunk.cells, solids))
+	var cells: PackedByteArray = edits.cells(chunk) if edits != null else chunk.cells
+	_sim.stamp_chunk(key.x, key.y, chunk.tiles, with_solids(key, cells, solids))
 	_resident[key] = chunk
 	_keys_stale = true
 	stamped += 1
+
+
+## w07 VC-16: stamps a resident chunk again (its knocked props' cells open); a rare event.
+func restamp(key: Vector2i) -> void:
+	if _resident.has(key):
+		adopt(key, _resident[key])
+		stamped -= 1
 
 
 ## Forces one chunk out (a bench churn): the next update() stamps it again.

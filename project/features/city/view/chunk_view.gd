@@ -16,7 +16,6 @@ const SHADOW_BAND: int = 2
 const CORE_BAND: int = 5
 const ITEMS: int = 4 * 6
 const SHADOW: Color = Color(0.09, 0.075, 0.106, 0.45)
-const CORE: Color = Color(0.09, 0.075, 0.106, 1.0)
 ## AST-03: the world art carries mipmaps and is drawn below 1:1.
 const MIPMAP_FILTER: RenderingServer.CanvasItemTextureFilter = (
 	RenderingServer.CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -43,6 +42,9 @@ var _shadow_zoom: float = 1.0
 var _core_px: Vector2 = Vector2.ZERO
 var _core_on: bool = false
 var _is_building: Array[bool] = []
+## w07 VC-16: knocked props (the residency's CityEdits) and the knock count last drawn
+var _edits: CityEdits = null
+var _knocks: int = 0
 
 
 func _init(parent: RID, textures: CityTextures) -> void:
@@ -70,6 +72,12 @@ func update(focus: Vector2, res: CityResidency, zoom: float = 1.0) -> void:
 		_shadow_mat.set_shader_parameter(&"zoom", zoom)
 	frame_cmds = 0
 	frame_swapped = false
+	if res.edits != null and res.edits.knocks != _knocks:  # w07 VC-16: redraw knocked chunks
+		_edits = res.edits
+		_knocks = _edits.knocks
+		for key: Vector2i in _drawn.keys():
+			if key != _active and _edits.any_in(key):
+				_release(key)
 	if lift != null and lift.stale():  # a live pitch settled: redraw every chunk
 		_active = Vector2i(-1, -1)
 		for key: Vector2i in _drawn.keys():
@@ -123,7 +131,11 @@ func _slice(chunk: CityChunk, t0: int) -> void:
 		var item: RID = items[q + 4 * (SHADOW_BAND if shadow else _band_of[t])]
 		var sz: Vector2 = _tex.size_px[t]
 		var at: Vector2 = pos * SimConst.PX_PER_M + (_shadow_extra[t] if shadow else Vector2.ZERO)
-		if lift != null and lift.takes(t, shadow):
+		if _edits != null and _edits.is_knocked(_active, c):
+			if not shadow:
+				var decal: RID = items[q + 4]
+				ChunkViewMarks.fallen(decal, _tex, t, chunk.xf[o + 2], at)
+		elif lift != null and lift.takes(t, shadow):
 			lift.draw(item, t, chunk.xf[o + 2], at, shadow)
 		else:
 			RenderingServer.canvas_item_add_set_transform(item, Transform2D(chunk.xf[o + 2], at))
@@ -132,28 +144,15 @@ func _slice(chunk: CityChunk, t0: int) -> void:
 			)
 		if shadow and _core_on and _is_building[t]:
 			var core_item: RID = items[q + 4 * CORE_BAND]
-			_core(core_item, t, chunk.xf[o + 2], pos * SimConst.PX_PER_M)
+			ChunkViewMarks.core(
+				core_item, _tex, t, chunk.xf[o + 2], pos * SimConst.PX_PER_M, _core_px
+			)
 		_k += 1
 		frame_cmds += 1
 		if (_k & 31) == 0 and Time.get_ticks_usec() - t0 > BUDGET_US:
 			return
 	activated += 1
 	_active = Vector2i(-1, -1)
-
-
-## Draws the parapet core at the baked shadow position plus the extra offset in px.
-func _core(item: RID, t: int, rot: float, at: Vector2) -> void:
-	var sz: Vector2 = _tex.size_px[t]
-	RenderingServer.canvas_item_add_set_transform(item, Transform2D(rot, at + _core_px))
-	RenderingServer.canvas_item_add_texture_rect(
-		item, Rect2(-sz * 0.5, sz), _tex.rids[t], false, CORE
-	)
-
-
-## Row-major world order of a band's 64 m quadrants, including across chunk boundaries.
-static func quadrant_order(key: Vector2i, item: int) -> int:
-	var quad: Vector2i = key * 2 + Vector2i(item & 1, (item >> 1) & 1)
-	return quad.y * (2 * SimConst.CITY_CHUNKS) + quad.x
 
 
 func _take_items() -> Array:
@@ -171,12 +170,12 @@ func _take_items() -> Array:
 		)
 		RenderingServer.canvas_item_set_z_index(item, z)
 		if lift != null:
-			RenderingServer.canvas_item_set_draw_index(item, quadrant_order(_active, q))
+			RenderingServer.canvas_item_set_draw_index(
+				item, ChunkViewMarks.quadrant_order(_active, q)
+			)
 		RenderingServer.canvas_item_set_default_texture_filter(item, MIPMAP_FILTER)
-		var shadow_band: bool = (q >> 2) == SHADOW_BAND and _shadow_mat != null
-		RenderingServer.canvas_item_set_material(
-			item, _shadow_mat.get_rid() if shadow_band else RID()
-		)
+		var shadowed: bool = band == SHADOW_BAND and _shadow_mat != null
+		RenderingServer.canvas_item_set_material(item, _shadow_mat.get_rid() if shadowed else RID())
 		items.append(item)
 	return items
 

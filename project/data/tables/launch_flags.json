@@ -2174,6 +2174,24 @@
       "sim": false,
       "status": "live"
     },
+    "props_break": {
+      "added": "2026-12-02",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-02 DECISION vehicles/props-break (w07 VC-16)",
+      "default": "off",
+      "flag": "--props-break",
+      "kind": "experiment",
+      "lane": "wk-07-vehicles",
+      "note": "w07 VC-16 (owner call 11 a): a car at 6 m/s or more (speed x 0.85, 4 hp) or a car blast knocks breakable street props flat (city_textures breakable: smalls and poles; CityEdits), their cells open by re-stamping the chunk; off = props solid forever, poles ghosts (the before)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "pullback": {
       "added": "2026-12-01",
       "area": "03",

@@ -20,6 +20,10 @@
               "null"
             ]
           },
+          "breakable": {
+            "description": "w07 VC-16 (--props-break): street furniture or a pole a car at speed or a blast knocks flat (CityEdits); absent = false",
+            "type": "boolean"
+          },
           "class": {
             "enum": [
               "ground",
