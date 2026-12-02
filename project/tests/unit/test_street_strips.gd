@@ -35,3 +35,35 @@ func test_a_prefetched_strip_is_the_loaded_texture() -> void:
 	assert_not_null(t)
 	assert_same(t, load(path) as Texture2D)
 	assert_eq(t.get_width(), (load(path) as Texture2D).get_width())
+
+
+func test_a_first_use_decode_is_counted_cold_and_a_cached_one_is_not() -> void:
+	StreetStrips.reset_stats()
+	var path: String = DIR + "p70/ped_worker_walk.png"
+	var known: bool = StreetStrips.known(path)
+	var first_get: Texture2D = StreetStrips.get_tex(path)
+	assert_same(StreetStrips.get_tex(path), first_get)
+	var s: Dictionary = StreetStrips.stats()
+	var cold: int = s["cold"]
+	var late: int = s["late"]
+	assert_eq(cold, 0 if known else 1, "one cold miss, the second get is cached")
+	assert_eq(late, 0, "headless never asks a worker: no late warm")
+	if not known:
+		var misses: Array = s["misses"]
+		var first: Dictionary = misses[0]
+		var got: String = first["path"]
+		var kind: String = first["kind"]
+		assert_eq(got, path)
+		assert_eq(kind, "cold")
+	StreetStrips.reset_stats()
+	var zero: int = StreetStrips.stats()["cold"]
+	assert_eq(zero, 0)
+
+
+func test_the_gib_and_char_grids_go_through_the_cache() -> void:
+	for row: String in GibCardPieces.GRIDS:
+		if ResourceLoader.exists(GibCardPieces.GRIDS[row]) and GibCardPieces.enabled():
+			assert_same(GibCardPieces.grid_of(row), StreetStrips.get_tex(GibCardPieces.GRIDS[row]))
+			assert_true(StreetStrips.known(GibCardPieces.GRIDS[row]))
+			return
+	pass_test("no gib grid on disk")

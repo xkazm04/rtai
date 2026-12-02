@@ -1,0 +1,140 @@
+{
+  "alley": {
+    "alley_kills": 0,
+    "alley_waves": 0
+  },
+  "boss_fight": {
+    "adds_landed": 0,
+    "adds_spawned": 0,
+    "adds_tries": 0,
+    "boss": "servo",
+    "dazes": 0,
+    "dealt": 124.0,
+    "defeated_tick": 8597,
+    "hp_frac": 0.0,
+    "kerf_line_cuts": 0,
+    "landed": {
+      "bay_hop": 1,
+      "rotor_dash_hot": 1,
+      "servo": 4
+    },
+    "moves": {
+      "crates_smashed": 11,
+      "dive_hits": 1,
+      "dives": 8,
+      "drones_launched": 71,
+      "drones_shot": 30,
+      "marks": 20,
+      "parcel_hits": 3,
+      "parcels_landed": 63,
+      "windups": [
+        "59:scan_drop",
+        "389:rotor_dash",
+        "620:scan_drop",
+        "950:rotor_dash",
+        "1181:scan_drop",
+        "1511:rotor_dash",
+        "1742:scan_drop",
+        "2072:rotor_dash",
+        "2411:scan_drop",
+        "2729:package_carpet",
+        "3035:bay_hop",
+        "3227:scan_drop",
+        "3545:bay_hop",
+        "3737:scan_drop",
+        "4055:rotor_dash",
+        "4274:package_carpet",
+        "4580:scan_drop",
+        "4898:rotor_dash",
+        "5117:package_carpet",
+        "5423:scan_drop",
+        "5741:package_carpet",
+        "6155:kamikaze",
+        "6323:scan_drop",
+        "6629:kamikaze",
+        "6797:rotor_dash_hot",
+        "7076:scan_drop",
+        "7382:rotor_dash_hot",
+        "7661:kamikaze",
+        "7829:rotor_dash_hot",
+        "8108:kamikaze",
+        "8276:scan_drop",
+        "8582:rotor_dash_hot"
+      ]
+    },
+    "phase": 3,
+    "repair_delay_s": 30.0,
+    "rivet_hp_min": 30.0,
+    "rolled": {
+      "rotor_dash": 2,
+      "rotor_dash_hot": 1
+    },
+    "stuns": 0,
+    "tries": {
+      "bay_hop": 2,
+      "kamikaze": 4,
+      "package_carpet": 4,
+      "rotor_dash": 6,
+      "rotor_dash_hot": 4,
+      "scan_drop": 12
+    }
+  },
+  "brutality_pit": {
+    "by_style": {},
+    "kill_cut_us": [],
+    "kill_ticks": [],
+    "signature_kills": 0,
+    "view_avg_us": 97,
+    "view_frames": 14400,
+    "view_over_2ms": 10,
+    "view_worst_tick": 6140,
+    "view_worst_us": 6770
+  },
+  "cars": {
+    "damaged": 0,
+    "hijacked": 0,
+    "total": 5,
+    "wrecked": 0
+  },
+  "corpse_decay": {
+    "bodies_cap": 16,
+    "bodies_now": 0,
+    "bodies_peak": 1,
+    "died": 1,
+    "early_fades": 0,
+    "forced": 0,
+    "forced_alpha": 0.0,
+    "peak_dead_listed": 1,
+    "pruned": 0,
+    "stains_now": 0
+  },
+  "damage_taken": 0.0,
+  "deaths": 0,
+  "dodges": 0,
+  "hit_rate": 0.0,
+  "hits": 0,
+  "input_latency_mean_ticks": 0.0,
+  "input_latency_ticks": [
+    0
+  ],
+  "knockdowns": 0,
+  "pit_kills": 0,
+  "pit_waves": 0,
+  "rivet_claw_cops": {
+    "claw_hits": 0,
+    "claw_kills": 0,
+    "claw_swings": 0,
+    "claw_whiffs": 0,
+    "shock_discharges": 0,
+    "shock_landed": 0
+  },
+  "schema": "gtai.arena-telemetry/1",
+  "shots": 354,
+  "ticks": 14213,
+  "top_speed_mps": 97.2000503540039,
+  "ttk_s": {},
+  "turn_rate_peak_dps": 10159.9995541742,
+  "weapon_art_rack": {
+    "rack": true
+  }
+}

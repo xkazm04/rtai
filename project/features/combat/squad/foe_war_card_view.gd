@@ -60,7 +60,7 @@ func sample(h: Fighter, arena: CombatArena, sheets: CastCards.Sheets) -> void:
 		path = sheets.fall
 		rows = StreetWalkerFall.FALL_FRAMES
 		row = StreetWalkerFall.fall_frame(clampf(since / 24.0, 0.0, 1.0))
-	elif since >= 0 and since < HIT_TICKS:
+	elif since >= 0 and since < HIT_TICKS and not RobotHitJolt.on():  # wk03 CB-04: no cell swap
 		path = sheets.hit
 		rows = 1
 		row = 0

@@ -3,8 +3,9 @@ extends GutHookScript
 ## n9 made combo the boot default; a test that wants a tilt asks for it by id (ViewMode.of or
 ## ViewMode.select).
 ## 09 CH-04: after this setup it takes a TestStateGuard baseline; after every script it prints one
-## `LEAK: <script> <what>` line per piece of shared state the script left changed (phase 1: report
-## only, nothing restored).
+## `LEAK: <script> <what>` line per piece of shared state the script left changed, then restores the
+## baseline (phase 2), so the next script starts clean. tools/tests/run_unit.mjs fails the run on a
+## leaking script that tools/tests/leak_allow.json does not list.
 
 var _baseline: TestStateGuard
 var _script: String = ""
@@ -42,7 +43,7 @@ func _on_end_script() -> void:
 	var now: TestStateGuard = TestStateGuard.snapshot(runner.get_tree())
 	for leak: String in _baseline.diff(now):
 		printerr("LEAK: %s %s" % [_script, leak.trim_prefix("LEAK ")])
-	_baseline = now  # report each leak once, at the script that made it
+	_baseline.restore(runner.get_tree())  # phase 2: the next script sees the baseline
 
 
 func _restore_controls(mode: String) -> void:

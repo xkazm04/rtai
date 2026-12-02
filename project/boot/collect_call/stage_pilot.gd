@@ -5,7 +5,7 @@ extends RefCounted
 ## PlayerMotion (rivet_motion.json over TopDownMover: the walk, the held sprint, the dodge roll
 ## with its i-frames), a held fire shoots along the aim heading, an interact press uses whatever
 ## is in reach (StageActions), melee is the claw combo (PlayerMelee over rivet_melee.json), and
-## the car key is a stub until the vehicles lane's enter/exit API lands.
+## the car key is VehicleService's (w07 VC-07 `--car-seat`: ArenaCars seats Rivet).
 ## Vaults own the stage position and attack input through their landing tick.
 ## Station cover holds the fighter on the face and releases fire at a full corner peek.
 
@@ -83,6 +83,9 @@ func drive(stage: CollectCallStage, input: TickInput) -> void:
 		motion.stop()
 	stage.intent.interact = stage.intent.interact or c.was_pressed(actions, &"interact")
 	_attacks(stage, c, rivet)
+	if GhostNumberKeys.in_car(stage):  # w07 VC-07: seated, no interact and no fire
+		stage.intent.interact = false
+		stage.intent.fire_at = Vector2.INF
 	motion.vault.guard_move(stage)
 	if guard != null and guard.up() and not PlayerGuardInput.available(self, stage.arena):
 		guard.lower()
@@ -103,9 +106,7 @@ func _attacks(stage: CollectCallStage, c: PlayerCommand, rivet: Fighter) -> void
 		melee.combo.holding = _attack_held(c) and rivet.alive()
 		stage.intent.move_by += melee.step(stage.arena, false, rivet.facing)
 		melee_swings += melee.combo.starts - before
-		if c.was_pressed(actions, &"car"):
-			car_presses += 1
-			Log.info("pilot", "enter/exit car pressed (stub until the vehicles lane's API lands)")
+		car_presses += 1 if c.was_pressed(actions, &"car") else 0  # VehicleService takes the key
 
 
 ## The ghost forms (features/souls GhostPilot); true when a form owns the melee press this tick

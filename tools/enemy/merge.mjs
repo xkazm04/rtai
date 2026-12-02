@@ -9,18 +9,25 @@ export const STAGE_IDS = ['data', 'behaviour', 'sheets', 'facings', 'hit_react',
 export const judgeOf = (id) => (TABLE[id] ? 'table' : EVIDENCE[id] ? 'evidence' : HAND.includes(id) ? 'hand' : null);
 export const keyOf = (kind, stage) => `${kind}/${stage}`;
 
-/** One cell: {recorded, computed, effective, detail, evidence, issue?, stale?}. */
+/** wk03 CB-08 (call C2 B): a `decided` stage cites a dated decision line, `[YYYY-MM-DD] ...` or
+ *  `docs/decisions.md:<line>`, in its `decision` field. */
+export const DECISION_CITE = /^(\[\d{4}-\d{2}-\d{2}\] \S|docs\/decisions\.md:\d+)/;
+const HELD = ['waived', 'decided'];
+
+/** One cell: {recorded, computed, effective, detail, evidence, issue?, stale?}. A `decided` stage is a
+ *  fail the owner chose to keep (a dated decision line), not debt: it is never counted as a waiver. */
 export function cell(kind, status, rec, got) {
   const out = { recorded: rec.state, computed: got?.state ?? null, detail: got?.detail ?? rec.note ?? '',
-    reason: rec.reason ?? '', evidence: rec.evidence ?? got?.evidence ?? '' };
-  out.effective = got ? (got.state === 'fail' && rec.state === 'waived' ? 'waived' : got.state) : rec.state;
+    reason: rec.reason ?? '', evidence: rec.evidence ?? got?.evidence ?? '', decision: rec.decision ?? '' };
+  out.effective = got ? (got.state === 'fail' && HELD.includes(rec.state) ? rec.state : got.state) : rec.state;
   if (rec.state === 'waived' && !rec.reason) out.issue = 'waived without a reason';
+  if (rec.state === 'decided' && !DECISION_CITE.test(rec.decision ?? '')) out.issue = 'decided without a dated decision line';
   if (got?.state === 'fail' && rec.state === 'pass') out.issue = `recorded pass, computed fail: ${got.detail}`;
   if (got?.state === 'pass' && rec.state === 'fail') {
     // a kind still in the pipeline may be ahead of its record: a note, so --sync can catch it up
     out[status === 'deployed' ? 'issue' : 'stale'] = `recorded fail, computed pass (${got.detail}): record pass`;
   }
-  if (got?.state === 'pass' && rec.state === 'waived') out.stale = `waiver no longer needed (${got.detail}): record pass`;
+  if (got?.state === 'pass' && HELD.includes(rec.state)) out.stale = `${rec.state === 'waived' ? 'waiver' : 'decided stage'} no longer needed (${got.detail}): record pass`;
   if (!got && rec.state === 'pass' && judgeOf(rec.stage) === 'hand' && !rec.evidence) out.issue = 'hand pass without evidence';
   if (status === 'deployed' && out.effective === 'fail' && !out.issue) out.issue = `deployed with an unwaived fail: ${out.detail}`;
   return out;
@@ -91,5 +98,6 @@ export function evaluate(inp, evidence = null, baseline = null) {
   const { added, removed } = ratchet(waived, baseline);
   for (const k of added) issues.push(`${k}: new waiver (the count may only shrink): fix it, or node tools/enemy/register.mjs --accept-waiver="<why>"`);
   if (removed.length) notes.push(`tighten: ${removed.length} waiver(s) gone (${removed.join(', ')}): run node tools/enemy/register.mjs --update`);
-  return { rows, sets, waived, issues, notes };
+  const decided = rows.flatMap((r) => STAGE_IDS.filter((s) => r.stages[s].recorded === 'decided').map((s) => keyOf(r.kind, s)));
+  return { rows, sets, waived, decided, issues, notes };
 }

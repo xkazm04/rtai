@@ -1,0 +1,192 @@
+# Area 07 vehicles-city: builder report (session 1, 2026-12-01/02)
+
+The harness refused the builder's write, so the director saved this report from the builder's final message. One builder covered all three lanes.
+- **Branch:** `wk-07-vehicles`, last commit `b297f2931`; int-week merged once (`2b99707a0`).
+- **Evidence:** `evidence/week/07-vehicles-city/`.
+- **Gate:** passes except one unit test (5,462 pass, 1 fails). It is 09's flag-registry test, which pins the exact list of sim flags, so any new sim flag fails it. The director has since changed it on int-week to a check that the old list is still included.
+- **Flags:** every new behaviour is behind a flag that is off by default, and the flag-off build is byte-identical to before.
+
+## How it feels
+Quest 1 and the gauntlet were not played, so this section reports measurements only.
+- **Behind a sedan:** with car combat on, 1 of 75 pistol rounds reached Rivet, against 75 of 75 with it off.
+- **Rocket into parked cars:** a rocket into three parked cars sets off a ripple. The middle car blows on the impact tick and the two beside it 4 s later.
+- **Speed camera:** at top speed it shows 1.67 s of road ahead east-west, up from 0.96 s.
+
+## Items
+
+| Item | Status | Commit | Flag (default / before) |
+|---|---|---|---|
+| VC-01 file split | DONE | `5eedfaad9` | none |
+| VC-12 city audit | DONE | `53d9df4d6` | none (dev tool) |
+| VC-09 camera | DONE except the films of each setting | `e7cd3a9b9`, `0c35712ae` | `--car-cam` (fixed / fixed) |
+| VC-10 course, presets, steering | DONE except films | `b190b09f6`, `9e3b89459` | `--car-handling` (shipped), `--car-steer` (car) |
+| VC-02 cover + VC-03 damage | DONE | `61d99cb33` | `--car-combat` (off / off) |
+| VC-04 fuse, blast, chain | DONE except the take | `51d0a09b7` | `--car-combat` |
+| VC-05 wreck ledger | DONE except the timing number | `a12f0ea94` | `--car-combat` |
+| VC-18 drive start | DONE except the menu row (06's files) | `32ecce1f1` | `--drive-start` (dev) |
+| VC-15 `first_solid` + quest 1 cull | DONE; the flag stays off until 04 uses it for guard sight | `f2feb3bdc`, `7871abd07`, `b297f2931` | `--city-cover` (off) |
+| VC-07 seat | PARTIAL | `7871abd07` | `--car-seat` (off) |
+| VC-08 rams | DONE in unit tests; no scenario yet | `7871abd07` | `--car-seat` |
+| VC-06, 11, 13, 14, 16, 17 | NOT STARTED | | |
+
+VC-07 is missing three pieces:
+- `seat_cars` in `collect_call_city.json` (01's file);
+- hiding Rivet's rig while he is seated;
+- `scenario_quest1_drive`.
+
+## Measured (bar → result)
+
+### VC-01 file split
+Nine car scenarios write byte-identical evidence. Only the wall-clock `service_us` differs.
+
+### VC-12 city audit
+The audit runs in about 45 s (bar: under 90 s), and its unit test has 9 cases. The baseline for city generator v35, in `audit_v35.json`:
+
+| Zone | Cover per 100 m² | Parked cars per 100 m of kerb | Alleys / courts |
+|---|---|---|---|
+| mixed | 2.474 | 4.98 | 0 / 0 |
+| downtown | 2.661 | 4.894 | 0 / 0 |
+| docks | 2.309 | 4.886 | 0 / 0 |
+
+### VC-09 camera
+At 28 m/s, the road visible ahead:
+- east-west: 0.96 → 1.67 s (bar 1.6);
+- north-south: 0.68 → 1.14 s (bar 1.1).
+
+The zoom changes by at most 6 px/m per second.
+
+### VC-10 course, presets, steering
+The bot finishes the course in every arm.
+
+| Arm | Lap ticks | Contacts | hp lost | Sidewalk ticks | Max slip | Best clean junction entry |
+|---|---|---|---|---|---|---|
+| shipped, car steer | 1664 | 0 | 0 | 0 | 1.39° | 14.48 m/s |
+| tight, car steer | 1653 | 0 | 0 | 0 | 5.29° | 16.47 m/s |
+| loose, car steer | 1678 | 0 | 0 | 0 | 1.25° | 13.41 m/s |
+| shipped, screen steer | 2169 | 2 | 7.89 | 330 | 66.26° | 11.45 m/s |
+
+- **Tight preset:** it gains 2 m/s on the shipped baseline, not the planned 3. The shipped baseline is 14.5 m/s, not the plan's estimated 12.
+- **Screen steering:** the poor numbers come from the bot driving it badly, so they say nothing about the mode itself.
+- **Shipped preset:** the drive, carnage, yield, car_knocks_rivet and quest1_dent scenarios write byte-identical evidence.
+
+### VC-02 cover
+- **Hit box:** the planned three square boxes stopped 34 % of near misses at 45°, so the car uses one box aligned with the drawn hull instead.
+- **Fan of 200 rounds:** 100 % stopped at every heading (bar ≥95 %).
+- **Rounds ending 0.3 m short of the car:** 0 % stopped (bar ≤10 %).
+- **`scenario_car_combat`:** Rivet was hit by 75 of 75 rounds with car combat off. With it on he was hit once, by the car's own blast, and the car stopped 75 of 75 rounds.
+
+### VC-03 damage
+Hits to wreck a sedan:
+
+| Weapon | Hits to wreck | Envelope |
+|---|---|---|
+| pistol | 16 | 12–20 |
+| machine pistol | 32 (3.2 s) | 2–4 s |
+| gatling | 32 (1.6 s) | 2–4 s: **fails, too fast** |
+| shotgun | 7 shells | 5–9 |
+| plasma | 4 | 3–6 |
+| hand cannon | 4 | |
+| rocket | 130 car hp from one hit (a wreck) | |
+
+A molotov only reaches D1. With `--damage-types=off`, every weapon's factor is 1.0.
+
+### VC-04 fuse, blast, chain
+- **The ripple:** the middle car blows on tick 79 and its two neighbours on tick 319.
+- **Cops within 3 m:** none survive. One is killed by the car blast and two by the rocket's splash, with one knockdown.
+- **Robot thugs:** both take damage.
+- **Repeatability:** the result is deterministic.
+
+### VC-05 wreck ledger
+With 8 wrecks made 7 s apart, at most 6 exist at once. The 300 µs service-time bar is not claimed, because the machine was busy.
+
+### VC-15 city cover
+- **Tests:** the line-walk (DDA) unit test has 8 cases; mutation score 7/10.
+- **With `--city-cover`:** quest 1 still pays and replays identically. The city stops 29 rounds, with 0 deaths.
+- **With the flag absent:** `scenario_quest1_input` keeps its pinned hash `1111b382…`.
+- **Earlier failure:** the first gate run failed the prologue pilot and city fight because an `ArenaStage` override was bypassed. `b297f2931` fixed it.
+
+### VC-07 seat
+Unit tests:
+- in reach, Rivet gets in and rounds no longer hit him;
+- from damage stage D2, hits reach him;
+- a blast throws him out.
+
+### VC-08 rams
+Unit tests:
+- a hit at 10 m/s kills a patrol cop; 4 m/s knocks him down.
+- a plain robot leaves the car with 83 % of its speed.
+- a war machine slows a 15 m/s sedan to 37 % and loses 11.5 % of its hp.
+
+### VC-18 drive start
+`main.tscn --drive-start=toner_room --car-cam=speed` and `city_drive.tscn` both run to the end without errors.
+
+## Shared files hooked
+- **Arena:** `arena_walls.gd` +19 (moving boxes), `arena_dodges.gd` +1, `arena_projectiles.gd` 1 line changed.
+- **Stage and world:** `collect_call_stage.gd` 286 → 282, `stage_pilot.gd` 252 → 253 (debt ledger), `world.gd` 199 → 200.
+- **Camera:** `camera_rig.gd` 197 → 191 (`camera_rig_events.gd` split out).
+- **Data:**
+  - `events.gd` and `events.json`: `vehicle_wrecked`.
+  - `camera.json`: a car `speed` block.
+  - `vehicle_handling.json`: `presets`.
+  - `car_blast` and `car_ram` rows in `signature_kills.json`, `hit_feel.json` and `audio_cues.json`.
+  - `launch_flags.json`: 7 rows.
+- **Debt ledger:** 3 `dev/sim` lines and 1 `stage_pilot.gd` line.
+
+## Decision lines
+- [2026-12-02] DECISION vehicles/split (w07 VC-01): `VehicleControls`, `VehicleWrecks`, `VehicleContactsPeople` and `VehicleViewMarked` are split out of the vehicle files that were at their size cap, with no behaviour change. Nine car scenarios write byte-identical evidence.
+- [2026-12-02] MEASURE city/audit (w07 VC-12): city generator v35. Cover per 100 m²: mixed 2.474, downtown 2.661, docks 2.309. Parked cars per 100 m of kerb: 4.98, 4.894, 4.886. 0 alleys and 0 courts (`evidence/week/07-vehicles-city/audit_v35.json`). Re-check on every GENERATOR_VERSION bump.
+- [2026-12-02] DECISION vehicles/car-cover (w07 VC-02): cars stop rounds both ways, using one box aligned with the hull; three square boxes stopped 34 % of near misses at 45°. Fan: 100 % stopped, 0 % of rounds ending 0.3 m short. Rivet behind a sedan: hit by 75 → 1 of 75 rounds. Flag `--car-combat` (experiment, before off, sim true; retire: owner verdict). Rejected: square boxes.
+- [2026-12-02] DECISION vehicles/car-damage (w07 VC-03): cars take typed damage through DamageResist's row parser (sedan 8 hp units; blast 2.0, plasma 1.5, pierce 0.5). MEASURE hits to wreck:
+  - pistol 16;
+  - machine pistol 32;
+  - gatling 32 (1.6 s, under the 2–4 s envelope);
+  - shotgun 7;
+  - plasma 4;
+  - rocket 130 car hp.
+- [2026-12-02] DECISION vehicles/car-blast (w07 VC-04):
+  - **Fuse:** damage stage D2 lights a 4 s fuse; a car wrecked outright blows at once.
+  - **Blast:** 3 hp within 4.5 m, and Rivet takes ×0.5 (Call 2 b).
+  - **Chain:** 60 car hp within 3.5 m.
+  - **Fire:** a 24 s fire patch.
+  - **No blast:** crash, Dent and Tonnage wrecks never blast.
+  - **Scenario:** impact tick 79, neighbours tick 319.
+- [2026-12-02] DECISION vehicles/wreck-ledger (w07 VC-05): under `--car-combat`, wrecks linger 90 s, fade over 2 s, are capped at 6, and need room 2 (DecayLedger). With it off, `wreck_s` stays 45.
+- [2026-12-02] DECISION vehicles/car-camera (w07 VC-09): `--car-cam=speed` eases the zoom from 36 to 26 px/m with speed, and the lead is capped at 10 m. Road ahead at 28 m/s: 0.96 → 1.67 s east-west, 0.68 → 1.14 s north-south. Zoom changes at most 6 px/m per second. Flag (experiment, before fixed, sim false; retire: owner verdict).
+- [2026-12-02] DECISION vehicles/handling-presets + vehicles/steering (w07 VC-10): the shipped, tight and loose presets are in data, and shipped is bit-identical to before. Screen-relative steering uses cross and dot products. Best clean junction entry: shipped 14.48, tight 16.47, loose 13.41 m/s; screen steering 11.45. Flags `--car-handling` and `--car-steer` (experiments, sim true).
+- [2026-12-02] MEASURE vehicles/drive-course (w07 VC-10): shipped preset, car steering: lap 1664 ticks, 0 contacts, 0 hp lost, 0 sidewalk ticks.
+- [2026-12-02] DECISION vehicles/drive-start (w07 VC-18): `--drive-start=<place | x,y>` starts free roam beside a parked sedan. `dev/sim/city_drive.tscn` is the scene for the test-menu row. Flag (dev, sim true; retire: keep).
+- [2026-12-02] DECISION combat/city-cover (w07 VC-15): `StageCells.first_solid(a, b) -> Vector2` (a grid line walk, signature frozen for area 04). `--city-cover` stops quest 1 rounds at city cells: 29 stopped, quest 1 still pays and replays identically. Flag (experiment, before off, sim true). It stays off until area 04 uses it for guard sight.
+- [2026-12-02] DECISION vehicles/seat + vehicles/rams (w07 VC-07/08): `--car-seat` seats Rivet in stage cars. He is hidden, takes a 25 % share of hits from damage stage D2, and a blast throws him out. Rams deal 0.25 × (v − 3) hp and knock down from 4 m/s, with mass by kind for big machines. Flag (experiment, sim true).
+
+## Needs
+- **09:** make `test_flag_registry` check that the old sim list is still included, not that the list is exact. The director has done this on int-week.
+- **03:**
+  - Confirm the car numbers: the gatling's 1.6 s is under the envelope, and the molotov only reaches D1.
+  - Cars still call the private `DamageResist._row`. Move them to the public seam: 03 has now merged `DamageResist.factor_row`.
+  - Decide whether `car_blast` and `car_ram` should be typed.
+- **04:**
+  - Use `StageCells.first_solid` for guard sight before `--city-cover` turns on.
+  - `ArenaCarCombat.cover_boxes()` is ready for `EnemyPit.cover`.
+- **06:**
+  - The City drive menu row: a `MODES` row, `TestModeLaunch.CITY`, two `en.po` strings, and the flow test's count.
+  - Hints for driving and getting out on the fuse.
+  - Car hits in `CombatOverlays`.
+- **01:** consent for `seat_cars` in `collect_call_city.json` and for `CollectCallWorld.in_vehicle()`.
+- **05 art gaps (no stills yet):**
+  - flame on an intact burning car;
+  - wreck fade (`VehicleWrecks.alpha()` exists, nothing draws it);
+  - debris;
+  - hiding Rivet's rig while he is seated.
+- **05 GA-08 `PropCards` hook:** 07 agrees. Key it off the `city_textures` `solid` flag, the same rule `first_solid` uses.
+- **02:** heat on `vehicle_wrecked`.
+- **10:** `car_fuse` and `kerb_bump` sounds.
+- **08:** a bench arm can drive with `VehicleAutopilot`.
+
+## For the owner
+- **Calls 2 to 7:** each recommended option is built behind its flag, default off. No films or stills were taken this session.
+- **Next:**
+  - films of the camera settings and the handling arms;
+  - VC-06 street cars and range;
+  - VC-11 drive-by;
+  - VC-13 alleys and courts (needs a generator re-bless);
+  - VC-14 turf.

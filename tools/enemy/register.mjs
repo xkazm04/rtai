@@ -62,7 +62,7 @@ export function sync(register, result) {
     const row = result.rows.find((r) => r.kind === k.id);
     for (const id of STAGE_IDS) {
       const c = row.stages[id];
-      if (!c.computed || c.recorded === c.computed || (c.recorded === 'waived' && c.computed === 'fail')) continue;
+      if (!c.computed || c.recorded === c.computed || (['waived', 'decided'].includes(c.recorded) && c.computed === 'fail')) continue;
       k.stages[id] = { state: c.computed, ...(c.computed === 'pass' ? {} : { note: c.detail }) };
     }
   }

@@ -1,0 +1,22 @@
+[
+ {
+  "img": "s01",
+  "kind": "patrol_cop"
+ },
+ {
+  "img": "s02",
+  "kind": "sergeant_mulroney"
+ },
+ {
+  "img": "s03",
+  "kind": "riot_cop"
+ },
+ {
+  "img": "s04",
+  "kind": "swat"
+ },
+ {
+  "img": "s05",
+  "kind": "appliance_warden"
+ }
+]

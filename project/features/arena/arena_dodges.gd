@@ -25,6 +25,7 @@ func cull(arena: CombatArena, walls: ArenaWalls) -> void:
 		if kind == WeaponSpec.Kind.THROWN:
 			continue
 		if walls.blocks(s.pos, s.pos + s.vel * SimClock.TICK_DT):
+			walls.note_strike(s, s.pos, s.pos + s.vel * SimClock.TICK_DT)
 			arena.shots.erase(s)
 			blocked += 1
 			if kind == WeaponSpec.Kind.ROCKET and arena.areas != null:

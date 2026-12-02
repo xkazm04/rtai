@@ -72,6 +72,10 @@ func solid(x: float, y: float) -> bool:
 	return c == SimConst.C_VOID or c >= SimConst.C_BUILD
 
 
+func surface(x: float, y: float) -> int:
+	return _city.sim.cell_at(x, y)
+
+
 func take_car(slot: int) -> void:
 	_city.sim.kill(slot)
 	_stale = true

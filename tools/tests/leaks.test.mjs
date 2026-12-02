@@ -17,3 +17,17 @@ test('LEAK lines parse per script, once per pair, other lines ignored', () => {
   ]);
   assert.deepEqual(Object.keys(byScript(leaks)), ['res://tests/integration/test_cast_prologue_tracks.gd', 'res://tests/unit/test_b.gd']);
 });
+
+test('newLeakers: only scripts the allowlist does not name', async () => {
+  const { newLeakers } = await import('./leaks.mjs');
+  const leaks = [{ script: 'res://a.gd', what: 'x' }, { script: 'res://b.gd', what: 'y' }, { script: 'res://a.gd', what: 'z' }];
+  assert.deepEqual(newLeakers(leaks, { scripts: { 'res://a.gd': { area: '02' } } }), ['res://b.gd']);
+  assert.deepEqual(newLeakers([], { scripts: {} }), []);
+});
+
+test('the shipped allowlist is owned, line by line', async () => {
+  const { ALLOW } = await import('./leaks.mjs');
+  const { readFileSync } = await import('node:fs');
+  const allow = JSON.parse(readFileSync(ALLOW, 'utf8'));
+  for (const [s, row] of Object.entries(allow.scripts)) assert.match(row.area, /^(0[1-9]|10)$/, s);
+});

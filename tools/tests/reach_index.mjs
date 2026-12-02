@@ -13,7 +13,8 @@
 //   'names <Class>' | 'twin test_<base>' | 'is the change'. formatChain(chain) renders
 //   'a <- b (how) <- test (how)'. mapChanges in test_map.mjs is reachOf projected to test names.
 // Rules, per changed path under project/ (outside project/: a note; .uid/.import/.md: ignored):
-//   project.godot, .gutconfig.json, addons/, data/schemas/, an autoload script (GUT boots every
+//   data/schemas/<t>.schema.json whose data/tables/<t>.json exists -> as that table (09 CH-08).
+//   project.godot, .gutconfig.json, addons/, other data/schemas/, an autoload script (GUT boots every
 //     autoload for every test), tests/support/ and other shared test code -> full (with the reason).
 //   a test file -> itself. tests/scenarios|golden|parity -> the unit tests naming its path, else none
 //     (run_scenarios covers it).
@@ -26,7 +27,7 @@
 //   nothing reached: under dev/ -> none (layers lint keeps shipped code off dev/); an asset no file
 //     references -> full 'unreferenced asset <path>'; else full '<path>: no test mentions it'.
 // Full transitive closure was rejected: through the composition root most files reach most tests.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { PROJECT, ROOT, rel, walk } from '../lib/repo.mjs';
 
@@ -171,7 +172,11 @@ export function reachOf(changedPaths, index) {
     if (!path.startsWith('project/')) { outside.push(path); continue; }
     if (IGNORED_EXT.test(path)) continue;
     const local = path.slice('project/'.length);
-    if (FULL_FILES.includes(path) || FULL_PREFIXES.some((p) => path.startsWith(p))) {
+    const table = tableOfSchema(path);
+    if (table) {
+      notes.push(`${path}: mapped as its table ${table}`);
+      mapProjectFile(table, table.slice('project/'.length), index, { add, needFull, notes });
+    } else if (FULL_FILES.includes(path) || FULL_PREFIXES.some((p) => path.startsWith(p))) {
       needFull(`${path} affects every test`);
     } else if ((index.reach ?? EMPTY).autoloadOf[local]) {
       needFull(`${path} is autoload ${(index.reach ?? EMPTY).autoloadOf[local]}: it runs in every test`);
@@ -206,6 +211,13 @@ function registryTests(local, index, add, notes) {
     }
   }
   notes.push(`${REGISTRY}: rows changed: ${index.changedFlags.join(' ') || '(none)'}`);
+}
+
+/** `project/data/schemas/<t>.schema.json` -> `project/data/tables/<t>.json` when that table exists, else null. */
+export function tableOfSchema(path, exists = (p) => existsSync(join(PROJECT, p.slice('project/'.length)))) {
+  const m = /^project\/data\/schemas\/([a-z0-9_]+)\.schema\.json$/.exec(path);
+  const table = m && `project/data/tables/${m[1]}.json`;
+  return table && exists(table) ? table : null;
 }
 
 function mapProjectFile(path, local, index, { add, needFull, notes }) {

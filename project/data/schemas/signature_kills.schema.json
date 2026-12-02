@@ -225,8 +225,20 @@
             "minimum": 0,
             "type": "number"
           },
+          "split_open_m": {
+            "description": "wk03 CB-05 view key (--execution-open=on): metres the blade halves part along the cut on contact ticks 0-2, inside the hit-stop. Never read by GibSim.",
+            "maximum": 0.3,
+            "minimum": 0,
+            "type": "number"
+          },
           "split_topple_deg": {
             "maximum": 120,
+            "minimum": 0,
+            "type": "number"
+          },
+          "split_topple_linear": {
+            "description": "wk03 CB-05 view key (--execution-open=on): the share of the topple that falls linearly before the ease-in (0 = the ease-in from the start).",
+            "maximum": 1,
             "minimum": 0,
             "type": "number"
           },
@@ -408,8 +420,20 @@
                   "minimum": 0,
                   "type": "number"
                 },
+                "split_open_m": {
+                  "description": "wk03 CB-05 view key (--execution-open=on): metres the blade halves part along the cut on contact ticks 0-2, inside the hit-stop. Never read by GibSim.",
+                  "maximum": 0.3,
+                  "minimum": 0,
+                  "type": "number"
+                },
                 "split_topple_deg": {
                   "maximum": 120,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "split_topple_linear": {
+                  "description": "wk03 CB-05 view key (--execution-open=on): the share of the topple that falls linearly before the ease-in (0 = the ease-in from the start).",
+                  "maximum": 1,
                   "minimum": 0,
                   "type": "number"
                 },

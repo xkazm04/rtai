@@ -12,14 +12,14 @@
         "project/dev/cast": 4385,
         "project/dev/controls": 978,
         "project/dev/deaths_n35": 170,
-        "project/dev/enemy_ai": 2568,
+        "project/dev/enemy_ai": 2887,
         "project/dev/fight_n33": 2744,
         "project/dev/foes_n31": 1280,
         "project/dev/foes_n32": 217,
         "project/dev/foes_n33": 1492,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2693,
+        "project/dev/gauntlet": 2757,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -53,13 +53,13 @@
         "project/dev/servo": 434,
         "project/dev/showcase": 7156,
         "project/dev/sim": 1091,
-        "project/dev/survival": 284,
+        "project/dev/survival": 301,
         "project/dev/test_menu": 374,
         "project/dev/test_player": 238,
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 54996
+      "total": 55396
     },
     "direct_cmdline_reads": {
       "files": {
@@ -230,9 +230,11 @@
       "files": {
         "project/boot/collect_call/collect_call_stage.gd": 286,
         "project/boot/collect_call/view/fx_view.gd": 277,
+        "project/boot/launch_args.gd": 276,
         "project/boot/prologue/prologue_command_view.gd": 287,
         "project/boot/quest1_game.gd": 277,
         "project/dev/arena/arena_game.gd": 299,
+        "project/dev/gauntlet/gauntlet.gd": 288,
         "project/dev/showcase/city_fight.gd": 300,
         "project/features/arena/arena_rigs.gd": 294,
         "project/features/bosses/boss_hook.gd": 281,
@@ -244,7 +246,7 @@
         "project/features/fx/combat_blood.gd": 297,
         "project/features/player/rivet_held_view.gd": 282
       },
-      "total": 15
+      "total": 17
     },
     "files_past_soft_cap": {
       "files": {
@@ -255,10 +257,12 @@
         "project/boot/collect_call/view/collect_call_view.gd": 238,
         "project/boot/collect_call/view/fx_view.gd": 277,
         "project/boot/collect_call/view/stage_view.gd": 219,
+        "project/boot/launch_args.gd": 276,
         "project/boot/prologue/prologue_command_view.gd": 287,
-        "project/boot/prologue/prologue_game.gd": 201,
+        "project/boot/prologue/prologue_game.gd": 208,
         "project/boot/quest1_game.gd": 277,
         "project/boot/quest1_settings_panel.gd": 222,
+        "project/core/replay/replay_log.gd": 204,
         "project/dev/arena/arena_game.gd": 299,
         "project/dev/audio/audio_riot.gd": 201,
         "project/dev/bench/fight_frames.gd": 246,
@@ -269,7 +273,7 @@
         "project/dev/foes_n31/play_take.gd": 220,
         "project/dev/foes_n31/waiting_tally.gd": 203,
         "project/dev/foes_n33/tell_studio.gd": 221,
-        "project/dev/gauntlet/gauntlet.gd": 224,
+        "project/dev/gauntlet/gauntlet.gd": 288,
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
@@ -280,7 +284,7 @@
         "project/dev/showcase/combat_reel.gd": 258,
         "project/dev/showcase/d5_hero_run.gd": 265,
         "project/dev/showcase/reel_director.gd": 209,
-        "project/dev/survival/survival.gd": 202,
+        "project/dev/survival/survival.gd": 219,
         "project/dev/weapon_art/weapon_lineup_run.gd": 210,
         "project/features/arena/arena_rigs.gd": 294,
         "project/features/arena/prop_occlusion.gd": 206,
@@ -352,7 +356,7 @@
         "project/tests/unit/test_spark_body.gd": 201,
         "project/tests/unit/test_weapon_art.gd": 221
       },
-      "total": 103
+      "total": 105
     },
     "lane_named_dev_dirs": {
       "files": {

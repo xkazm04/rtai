@@ -29,6 +29,11 @@ func solid(_x: float, _y: float) -> bool:
 	return false
 
 
+## The 1 m cell code under (x, y) (SimConst C_*): what a kerb bump reads. Base: open lane.
+func surface(_x: float, _y: float) -> int:
+	return SimConst.C_LANE
+
+
 ## Removes a sim car (hijacked, or wrecked and handed over as a body).
 func take_car(_slot: int) -> void:
 	pass

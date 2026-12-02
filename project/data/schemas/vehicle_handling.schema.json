@@ -89,6 +89,66 @@
       "minimum": 0,
       "type": "number"
     },
+    "presets": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "grip_yaw": {
+            "maximum": 4,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "handbrake_decel": {
+            "maximum": 50,
+            "minimum": 0,
+            "type": "number"
+          },
+          "handbrake_yaw": {
+            "maximum": 4,
+            "minimum": 0.5,
+            "type": "number"
+          },
+          "kerb_bump": {
+            "type": "boolean"
+          },
+          "restore": {
+            "maximum": 10,
+            "minimum": 0,
+            "type": "number"
+          },
+          "steer_full_v": {
+            "maximum": 30,
+            "minimum": 0.5,
+            "type": "number"
+          },
+          "steer_high_fade": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "grip_yaw",
+          "steer_full_v",
+          "steer_high_fade",
+          "restore",
+          "handbrake_yaw",
+          "handbrake_decel",
+          "kerb_bump"
+        ],
+        "type": "object"
+      },
+      "properties": {
+        "doc": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "shipped"
+      ],
+      "type": "object"
+    },
     "profiles": {
       "items": {
         "additionalProperties": false,

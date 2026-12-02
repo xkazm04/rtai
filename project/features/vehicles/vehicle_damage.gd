@@ -53,6 +53,15 @@ func hurt(body: VehicleBody, dv: float, ram: bool = false) -> bool:
 	return body.state == VehicleBody.State.WRECK and was != VehicleBody.State.WRECK
 
 
+## w07 VC-03: a weapon hit of `amount` fighter hp on `body` (VehicleCombatRules: its type's
+## resist, the light floor, the archetype's hp units) moves its hp and state; true on the wreck.
+func hurt_by(body: VehicleBody, amount: float, weapon: StringName) -> bool:
+	var was: VehicleBody.State = body.state
+	body.hp_lost += VehicleCombatRules.shipped().car_hp(body.profile.id, amount, weapon)
+	body.state = state_for(body.hp_lost, body.soul_hijacked)
+	return body.state == VehicleBody.State.WRECK and was != VehicleBody.State.WRECK
+
+
 ## Mass-based impulse between a and b along n (unit, from a to b). b_vel is b's velocity; b may
 ## be a sim car (b_body null, its velocity change is returned for the caller). Returns
 ## [dv_a, dv_b] (speed changes, m/s), and changes a.vel (and b_body.vel when given).
