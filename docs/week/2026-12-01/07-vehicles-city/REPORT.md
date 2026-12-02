@@ -349,7 +349,7 @@ Started from `213f11c9a` with int-week merged (fast-forward to `37b3a5b88`) and 
 | VC-13 court sight lines ≤ 18 m | DONE | `becf5ecb5`, props fixed in `09fc8c41f` (v39, see below) |
 | VC-13 mutation and stills | DONE | mutation run on `becf5ecb5`; stills in `becf5ecb5` |
 | VC-14 turf seam | DONE (placeholder turf; the faction is the owner's call 9 b) | `a78106708` (refactor, bake byte-identical), `27ae1cb89` (turf, v38) |
-| VC-16 breakable props | NOT STARTED | stretch item, first to drop (native + parity + a view redraw path, 14 h) |
+| VC-16 breakable props (call 11 a) | DONE behind `--props-break` (off) | `89bce03db`, `6b6001d04`, `666a081a9`, `a3f637186`, `8814818db` |
 | VC-17 car arrivals | PARTIAL: the mechanism and its bar; no stage hook, no flag | `280e3673c` |
 | Merge int-week (03 session 2); car pierce 0.5 → 0.4 (03's answer) | DONE | `ea344e4c6`, `09fc8c41f` |
 
@@ -422,10 +422,43 @@ Bar: within 1 m and 15°. Met. The same seed replays the same pose.
 
 Not done: `ArenaCarArrivals`, the crew spawn and the `--car-arrivals` flag. They need 04's wave request and roster API, so no flag row was added for a hook nothing calls yet.
 
+### VC-16 breakable props (owner call 11 a), added after the coordinator's go
+- **What breaks:** `city_textures` rows carry `breakable`. They are the smalls (hydrant, trash can, mailbox, bench, bollard, police barrier, barricade, litter bins, news boxes) and the poles (lamp, traffic light, sign).
+- **The rule:** under `--props-break`, a car at 6 m/s or more whose hull touches one knocks it flat. The car keeps 85 % of its speed and loses 4 hp. A car blast (`ArenaCarBlasts`) knocks every breakable within its `blast_m`.
+- **Sim:** `CityEdits` (features/city) is the ledger of knocked commands for each resident chunk; a dropped chunk forgets its knocks. The knocked prop's own footprint cells open, and cells another standing prop covers never do. `CityResidency.restamp` stamps the resident chunk again.
+- **Native:** none. `stamp_chunk` is already exact in the native core and the GDScript reference, so no `clear_cells` was added. No DLL rebuild was needed. Parity was exact before and after: 1200 steps, planted mutation caught at step 629.
+- **View:** `ChunkView` re-records a chunk when its knock count moves, skips the knocked prop and its shadow, and draws it flattened and dimmed (`ChunkViewMarks`).
+
+Bar (`test_props_break_drive`, the real streamed city, sedan at 15 m/s):
+
+| Hit | Speed before → after | Kept | hp lost | Bar |
+|---|---|---|---|---|
+| A solid small | 12.34 → 10.37 m/s | 0.84 (drag included) | 4 | 10-20 % lost, ≤ 8 hp: met |
+| A lamp post | 13.04 → 10.96 m/s | 0.84 | 4 | met |
+| Flag off, the same small | | | 15.5 (it clipped the small and stayed solid) | |
+
+- **Cells:** the knocked small's cell reads C_WALK in the sim. The same drive replays identically.
+- **Flag off:** the base world and the city world return no breakables, and every scenario is unchanged.
+- **Finding:** with the flag off, a centred small can slip between the hull's six contact points. Only a corner hit makes a hydrant act as a wall.
+- **Not measured:** the drive-course wall contact count.
+- **Mutation:** `city_edits.gd` (tests oracle, `--max=8`): 5/8 at first. A neighbour-cell test (`a3f637186`) brought it to 7/8 (87.5 %). The survivor sets the ledger value `true → false`, which nothing reads (only `has()` is checked), so it is an equivalent mutant.
+- **Stills:** `evidence/week/07-vehicles-city/props/knock_48ppm_{off,on}.jpg`.
+
+Decision line:
+- [2026-12-02] DECISION vehicles/props-break (w07 VC-16, call 11 a): breakables (smalls and poles) fall to a car at 6 m/s or more (speed × 0.85, 4 hp) or a car blast; their cells open by re-stamping the resident chunk. Flag `--props-break` (experiment, before off, sim true; retire: owner verdict).
+  - Measured at 15 m/s: small 12.34 → 10.37 m/s, lamp 13.04 → 10.96 m/s, 4 hp each (bar 10-20 % lost, ≤ 8 hp).
+  - Rejected: a native `clear_cells` (`stamp_chunk` is already exact on both sides, parity unchanged).
+
+Needs for VC-16:
+- **05:** toppled and debris art for each breakable. Today the placeholder is a flattened, dimmed copy, and the cast shadow stays.
+- **05:** the prop lights on a knocked lamp still glow.
+
 ### Checks
 - `bake --check` passes on v38. The city unit tests pass.
 - Scenarios pass: `city_bake`, `city_replay`, `city_parity_ref`, `replay_60s`, `quest1_input`, `quest1_city_cover`, `arena_city`, `city_chase`.
 - **Full gate on `09fc8c41f`:** passes. Lint 22/22; unit tests 5794 passed, 0 failed; scenarios 71/71; parity exact (planted mutation caught); selftest and export audit pass.
+- **Full gate on `8814818db` (after VC-16):** passes. Lint 22/22; unit tests 5804 passed, 0 failed; scenarios 71/71; parity exact; selftest and export audit pass.
+  - The gate on `a3f637186` failed to load `test_chunk_lift`, which still named `ChunkView.quadrant_order` after that function moved to `ChunkViewMarks`. `8814818db` changes that one line in the test.
   - An earlier gate on `280e3673c` failed one test, `test_city_plaza_singles`. The court cover had used downtown's plaza singles; `09fc8c41f` fixes it.
 
 ### Decision lines (session 4)
@@ -449,4 +482,4 @@ Not done: `ArenaCarArrivals`, the crew spawn and the `--car-arrivals` flag. They
 ### For the owner
 - **Call 9 (stills):** court before/after, the docks alley before/after, the turf before/after, all at 32 and 48 px/m, in `evidence/week/07-vehicles-city/stills/`.
 - **Call 9 b:** the turf's faction and place; it is a placeholder named `unassigned`.
-- **Call 11 (breakable props):** not built this week (VC-16 dropped as the stretch item).
+- **Call 11 (breakable props):** built as option a behind `--props-break` (off). Stills are in `evidence/week/07-vehicles-city/props/`. The toppled look is a placeholder (flattened and dimmed), and the knocked prop's cast shadow stays: that is an art gap for 05.
