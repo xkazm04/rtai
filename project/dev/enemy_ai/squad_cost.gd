@@ -1,7 +1,7 @@
 extends SceneTree
 ## Same seeds for every brain. Delay loading the session until autoloads are initialized.
 
-const KNOWN_FLAGS: PackedStringArray = ["--seeds", "--out", "--enemy-brain"]
+const KNOWN_FLAGS: PackedStringArray = ["--seeds", "--out"]
 const BRAINS: PackedStringArray = ["guard", "squad", "mixed"]
 const WORKLOADS: PackedStringArray = ["city_horde", "pit_horde", "pit_10", "pit_40"]
 

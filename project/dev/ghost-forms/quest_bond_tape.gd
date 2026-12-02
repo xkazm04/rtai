@@ -1,7 +1,7 @@
 extends Quest1Game
 ## Run the recorded controls to the final tick, even when an archived hash differs.
 
-const KNOWN_FLAGS: PackedStringArray = ["--replay"]
+const KNOWN_FLAGS: PackedStringArray = []
 
 
 func _replay(path: String) -> void:

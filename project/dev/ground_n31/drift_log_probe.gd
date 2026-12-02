@@ -4,7 +4,7 @@ extends Node
 ## played, and logs per drawn frame the canvas origin, the window stretch and the first
 ## `world_px` it finds (PrintStage or CityView) to <--result>/ticks.jsonl for drift.py --pan.
 
-const KNOWN_FLAGS: PackedStringArray = ["--bot", "--clip", "--pick-view", "--result", "--seed"]
+const KNOWN_FLAGS: PackedStringArray = ["--bot", "--pick-view", "--result", "--seed"]
 const NEEDS_WINDOW: bool = true
 const SCENES: Dictionary = {"gauntlet": "res://dev/gauntlet/gauntlet.tscn"}
 const FRAMES: int = 900

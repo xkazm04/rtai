@@ -30,11 +30,8 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--still-lead",
 	"--save",
 	"--continue",
-	"--cam",
 	"--ticks",
-	"--weapon-fx",
 	"--blade",
-	"--quest-hit",
 ]
 const RECORDER: String = "res://dev/frames/quest1_clip_rec.gd"
 const COUNTER: String = "res://tests/support/error_counter.gd"

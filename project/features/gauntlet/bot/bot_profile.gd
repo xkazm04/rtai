@@ -21,6 +21,8 @@ var move_use: float
 var form_use: float
 var large_tell_bonus: float
 var threat_weights: Dictionary[StringName, float] = {}
+## wk 02 CL-10: test_player.json `spend` (extra_min_value, max_rerolls); {} when absent.
+var spend_rules: Dictionary = {}
 var _pick_values: Dictionary = {}
 
 
@@ -46,6 +48,7 @@ static func shipped(profile_id: StringName) -> BotProfile:
 		profile.form_use = table.num(row, "form_use")
 		profile.large_tell_bonus = table.num(table.raw, "large_tell_bonus")
 		profile._pick_values = table.object(table.raw, "pick_values")
+		profile.spend_rules = table.raw.get("spend", {})
 		profile.threat_weights.assign(table.object(table.raw, "threat_weights"))
 		return profile if table.ok() else null
 	return null
@@ -57,3 +60,8 @@ func pick_value(kind: StringName, ref: StringName) -> float:
 	var base: float = values.get("base", 0.0)
 	var extra: float = refs.get(ref, 0.0)
 	return base + extra
+
+
+## wk 02 CL-04: pick_values.scout (counter_bonus, armour_bonus, lookahead, face); {} when absent.
+func scout() -> Dictionary:
+	return _pick_values.get("scout", {})

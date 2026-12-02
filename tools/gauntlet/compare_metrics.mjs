@@ -15,6 +15,9 @@ const bounded = (value, lower, format = fmt) => Number.isFinite(value)
 const cell = (text, miss = false) => ({ text: String(text), miss });
 const distinct = (values) => [...new Set(values.filter((v) => v != null))];
 
+/** The arm's entry flags: the manifest's `entry_flags`, else the parsed args (older manifests have neither). */
+export const entryFlagsOf = (batch) => batch.entry_flags ?? batch.args?.entryFlags ?? [];
+
 function metadata(batch, profiles) {
   const { args, runs, results, git } = batch;
   const seeds = distinct(runs.map((r) => r.seed)).sort((a, b) => a - b);
@@ -30,7 +33,8 @@ function metadata(batch, profiles) {
     profiles.join(', ') || missing, waveLimit,
     cap == null ? 'tick cap not recorded' : cap + '-tick cap',
     'pick ' + settings(runs.map((r) => r.pick), args.pick),
-    'controls ' + settings([...runs, ...results].map((r) => r.controls), args.controls)
+    'controls ' + settings([...runs, ...results].map((r) => r.controls), args.controls),
+    ...(entryFlagsOf(batch).length ? ['flags ' + entryFlagsOf(batch).join(' ')] : [])
   ];
 }
 

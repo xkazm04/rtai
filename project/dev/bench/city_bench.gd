@@ -13,7 +13,6 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--label",
 	"--vsync",
 	"--fx-feed",
-	"--spans",
 	"--max-fps",  # L10: the frame limiter (0 = none, the default); the engine's own --max-fps is reset
 	"--heat",  # n18 police: CityHeat mounted, wanted level pinned (BenchDriver.mount_heat)
 ]

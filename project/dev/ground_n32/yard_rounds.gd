@@ -8,7 +8,7 @@ extends SceneTree
 ## A -s script compiles before the autoloads exist, so the game's classes (which name Log and
 ## friends) are reached by load() and property names only, never as static types here.
 
-const KNOWN_FLAGS: PackedStringArray = ["--out", "--seeds", "--foe-moves"]
+const KNOWN_FLAGS: PackedStringArray = ["--out", "--seeds"]
 const ENTRY: String = "res://boot/prologue/prologue.tscn"
 const PILOT: String = "res://dev/bots/prologue_bot.gd"
 const ACTIONS: String = "res://features/player/player_actions.gd"
@@ -25,7 +25,7 @@ func _run() -> void:
 	var values: Dictionary[String, String] = {}
 	for arg: String in OS.get_cmdline_user_args():
 		var flag: String = arg.get_slice("=", 0)
-		if not KNOWN_FLAGS.has(flag):
+		if not KNOWN_FLAGS.has(flag) and not LaunchArgs.is_known(flag):
 			printerr("yard_rounds: unknown argument %s" % arg)
 			quit(2)
 			return

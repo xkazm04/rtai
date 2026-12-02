@@ -1,0 +1,58 @@
+{
+  "doc": "wk 02 CL-11/CL-13: salvage, the between-run currency, and the workshop's unlock ladder (choice and information first, at most +15 % hull). Costs are the plan's starting values; CL-17 retunes them to the 15-20-run target.",
+  "rows": [
+    {
+      "cost": 30,
+      "id": "reroll_token_1",
+      "kind": "reroll_token",
+      "rank": 1
+    },
+    {
+      "cost": 90,
+      "id": "reroll_token_2",
+      "kind": "reroll_token",
+      "rank": 2,
+      "requires": "reroll_token_1"
+    },
+    {
+      "cost": 40,
+      "id": "intel_wave",
+      "kind": "intel_wave"
+    },
+    {
+      "cost": 60,
+      "id": "loadout_slot",
+      "kind": "loadout_slot"
+    },
+    {
+      "cost": 50,
+      "id": "hull_1",
+      "kind": "hull",
+      "rank": 1
+    },
+    {
+      "cost": 100,
+      "id": "hull_2",
+      "kind": "hull",
+      "rank": 2,
+      "requires": "hull_1"
+    },
+    {
+      "cost": 150,
+      "id": "hull_3",
+      "kind": "hull",
+      "rank": 3,
+      "requires": "hull_2"
+    },
+    {
+      "cost": 80,
+      "id": "ghost_start",
+      "kind": "ghost_start"
+    }
+  ],
+  "salvage": {
+    "per_boss": 10,
+    "per_wave_cleared": 3
+  },
+  "schema": "gtai.progression/1"
+}
