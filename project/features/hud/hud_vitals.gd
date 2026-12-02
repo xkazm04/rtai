@@ -6,7 +6,8 @@ extends Control
 ## `hud_vitals` (off until its bar passes); never drawn headless. View only.
 
 const SIZE: Vector2 = Vector2(260, 22)
-const MARGIN: Vector2 = Vector2(28, 150)
+## From the screen's bottom-left: just above the ghost strip (its plate tops out ~152 px up).
+const MARGIN: Vector2 = Vector2(16, 178)
 const TAIL_HOLD_S: float = 0.5
 const TAIL_DRAIN_PER_S: float = 0.6
 const NUMBER_PX: int = 18
@@ -58,7 +59,7 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	var at: Vector2 = Vector2(MARGIN.x, size.y - MARGIN.y)
+	var at: Vector2 = Vector2(MARGIN.x, get_viewport_rect().size.y - MARGIN.y)  # a CanvasLayer child
 	var f: float = fraction()
 	draw_rect(Rect2(at - Vector2(4, 4), SIZE + Vector2(96, 8)), UiTheme.INK)
 	draw_rect(Rect2(at, Vector2(SIZE.x * tail, SIZE.y)), Color(UiTheme.PAPER, 0.4))

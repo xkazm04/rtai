@@ -76,3 +76,29 @@ func test_focus_out_opens_when_the_policy_says_so() -> void:
 	_host.focus_policy = func() -> String: return "on"
 	_host._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 	assert_true(_host.is_open())
+
+
+func test_resume_clears_every_page() -> void:
+	_host.make_options = func() -> MenuPage: return ConfirmPage.new("o")
+	_host.open()
+	_host.page.options_pressed.emit()
+	assert_eq(_host.stack.pages.size(), 2)
+	_host.resume()
+	assert_false(_host.stack.is_open(), "options and pause both gone")
+
+
+func test_quit_unpauses_then_runs() -> void:
+	var seen: Array[bool] = []
+	_host.on_quit = func() -> void: seen.append(get_tree().paused)
+	_host.open()
+	_host.page.quit_pressed.emit()
+	assert_eq(seen, [false] as Array[bool])
+
+
+func test_the_pause_press_is_handled() -> void:
+	var ev: InputEventAction = InputEventAction.new()
+	ev.action = &"pause" if InputMap.has_action(&"pause") else &"ui_cancel"
+	ev.pressed = true
+	get_viewport().push_input(ev)
+	assert_true(_host.is_open())
+	assert_true(get_viewport().is_input_handled(), "the press stops at the host")

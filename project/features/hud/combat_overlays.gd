@@ -11,6 +11,8 @@ extends CanvasLayer
 
 const FLAG: String = "--hud-fx"
 const NODE_NAME: StringName = &"CombatOverlays"
+## Car numbers merge per car under ids no fighter uses.
+const CAR_ID_BASE: int = -1000
 
 var settings: PlayerSettings
 var view: CollectCallView
@@ -68,7 +70,12 @@ static func mount_beside(node: Node, p_stage: CollectCallStage) -> void:
 		if child is CollectCallView:
 			var o: CombatOverlays = attach(child as CollectCallView, p_stage)
 			@warning_ignore("return_value_discarded")
-			HintLayer.mount(o, p_stage.arena, func() -> int: return p_stage.tick)  # UX-09
+			HintLayer.mount(  # UX-09, with 07's car state
+				o,
+				p_stage.arena,
+				func() -> int: return p_stage.tick,
+				func() -> VehicleService: return p_stage.vehicles
+			)
 			return
 
 
@@ -91,6 +98,10 @@ func wire(p_arena: CombatArena, p_tick_of: Callable, p_figures: FigureTop) -> vo
 	add_child(vitals)
 	@warning_ignore("return_value_discarded")
 	arena.damaged.connect(_on_damaged)
+	var cars: ArenaCarCombat = ArenaCarCombat.of(arena)  # 07: car hits show numbers too
+	if cars != null:
+		@warning_ignore("return_value_discarded")
+		cars.car_damaged.connect(_on_car_damaged)
 
 
 func _process(_delta: float) -> void:
@@ -120,3 +131,9 @@ func _on_damaged(
 static func mount(p_view: CollectCallView, p_stage: CollectCallStage, cast: ArenaRigs) -> void:
 	@warning_ignore("return_value_discarded")
 	attach(p_view, p_stage, cast)
+
+
+## 07 VC-03: a car hit (car hp, not fighter hp) as a damage number on its hull.
+func _on_car_damaged(car_id: int, amount: float, _weapon: StringName, at: Vector2) -> void:
+	if on() and settings.damage_numbers and amount > 0.0:
+		numbers.add_at(CAR_ID_BASE - car_id, amount, at * SimConst.PX_PER_M)

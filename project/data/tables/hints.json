@@ -103,6 +103,42 @@
       "priority": 6,
       "text": "HINT__LOW_HEALTH",
       "trigger": "hp_below"
+    },
+    {
+      "done": {
+        "action_presses": 1,
+        "actions": [
+          "car"
+        ]
+      },
+      "id": "car_enter",
+      "modes": "test",
+      "priority": 8,
+      "text": "HINT__CAR_ENTER",
+      "trigger": "car_near"
+    },
+    {
+      "done": {
+        "action_presses": 1,
+        "actions": [
+          "car"
+        ]
+      },
+      "id": "car_exit",
+      "modes": "test",
+      "priority": 12,
+      "text": "HINT__CAR_EXIT",
+      "trigger": "car_burning"
+    },
+    {
+      "done": {
+        "shown_s": 4
+      },
+      "id": "driveby_refused",
+      "modes": "test",
+      "priority": 10,
+      "text": "HINT__DRIVEBY_REFUSED",
+      "trigger": "driveby_refused"
     }
   ],
   "schema": "gtai.hints/1"

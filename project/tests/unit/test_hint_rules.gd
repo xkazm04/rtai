@@ -14,7 +14,7 @@ func _snap(t: float, presses: Dictionary = {}, extra: Dictionary = {}) -> Dictio
 
 
 func test_table_loads() -> void:
-	assert_eq(_rules().rows.size(), 8)
+	assert_eq(_rules().rows.size(), 11)
 
 
 func test_first_hint_is_the_highest_priority_start_hint() -> void:
@@ -96,3 +96,12 @@ func test_hp_at_the_threshold_does_not_trigger() -> void:
 	var r: HintRules = _rules()
 	assert_false(r.triggered("hp_below", _snap(0.0, {}, {"hp_frac": HintRules.HP_LOW})))
 	assert_true(r.triggered("hp_below", _snap(0.0, {}, {"hp_frac": HintRules.HP_LOW - 0.01})))
+
+
+func test_car_hints_from_07s_hooks() -> void:
+	var r: HintRules = _rules()
+	r.done.append_array(["move_aim_fire", "dash", "guard", "reload"])
+	assert_eq(r.step(_snap(0.0, {}, {"car_near": true})), "car_enter")
+	assert_eq(r.step(_snap(1.0, {"car": 1}, {"car_burning": true})), "car_exit", "fire beats all")
+	assert_eq(r.step(_snap(2.0, {"car": 2})), "")
+	assert_eq(r.step(_snap(3.0, {}, {"driveby_refused": true})), "driveby_refused")
