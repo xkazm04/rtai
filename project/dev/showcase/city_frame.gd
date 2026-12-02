@@ -112,7 +112,7 @@ func _parse_args() -> bool:
 			_zooms.clear()
 			for v: String in arg.substr(8).split(","):
 				_zooms.append(v.to_float())
-		elif not arg.begins_with("--view="):  # ViewMode.shared() reads --view
+		elif not LaunchArgs.is_known(arg.get_slice("=", 0)):  # registry rows (--view, --city-bases)
 			printerr("city_frame: unknown argument %s" % arg)
 			return false
 	return true
