@@ -129,7 +129,7 @@ func step(p_tick: int, tick_input: TickInput) -> void:
 	ArenaBodies.resolve(arena, (arena.rivet.pos - from) / SimClock.TICK_DT)  # features/bodies
 	if pilot == null or not pilot.motion.vault.airborne_after_contacts(pilot.motion):
 		arena.rivet.pos = _collide(arena.rivet.pos)
-	StageCover.collide_hostiles(self)
+	_collide_hostiles()
 	_encounters()
 	_spawns()
 	StagePolice.step_patrols(self)
@@ -206,6 +206,11 @@ func _collide(p: Vector2) -> Vector2:
 	var r: float = arena.tuning.rivet["radius_m"]
 	var out: Vector2 = ArenaCars.push_out(cars(), p, r) if vehicles != null else p
 	return cells.push_out(out, r) if cells != null else out
+
+
+## On the city the guards keep out of cells and ghost cars (StageCover; ArenaStage overrides it).
+func _collide_hostiles() -> void:
+	StageCover.collide_hostiles(self)
 
 
 func _spawns() -> void:
