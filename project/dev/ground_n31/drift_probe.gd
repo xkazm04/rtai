@@ -7,7 +7,7 @@ extends Node
 ## player sees it) instead of the film tools' CONTENT_SCALE_MODE_DISABLED.
 ## --result=<abs dir> is the output directory.
 
-const KNOWN_FLAGS: PackedStringArray = ["--bot", "--clip", "--result", "--seed"]
+const KNOWN_FLAGS: PackedStringArray = ["--bot", "--result", "--seed"]
 const NEEDS_WINDOW: bool = true
 const ENTRY: PackedScene = preload("res://boot/prologue/prologue.tscn")
 ## The pilot stands through the opening lines until about tick 1140; it walks after that.

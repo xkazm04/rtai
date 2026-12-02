@@ -62,7 +62,13 @@ export function literalIssues(files, reg) {
     src.split('\n').forEach((text, i) => {
       for (const m of text.replace(/#.*$/, '').matchAll(LITERAL)) {
         const row = byFlag.get(m[1]);
-        if (!row) continue;
+        if (!row) {
+          // CH-01c: every flag literal in shipped code has a row (or a family covering it)
+          if (/^project\/(boot|core|features|quests)\//.test(path) && !isKnown(reg, m[1])) {
+            issues.push(`${path}:${i + 1}: "${m[1]}" has no row in ${TABLE_REL} (FP-1: add one, FP-2 fields)`);
+          }
+          continue;
+        }
         if (row.status === 'retired') {
           issues.push(`${path}:${i + 1}: "${m[1]}" was retired ${row.retired} (before = ${row.before_commit}); drop the literal (FP-9)`);
         } else if (m[2] && Array.isArray(row.values) && row.values.length && !row.values.includes(m[2])

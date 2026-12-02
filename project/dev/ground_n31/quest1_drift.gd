@@ -4,7 +4,7 @@ extends Node
 ## canvas origin, the window stretch and the CityView's world_px to <--result>/ticks.jsonl, the
 ## row format tools/ground/drift/drift.py --pan reads. --clip=<last tick> ends it (default 900).
 
-const KNOWN_FLAGS: PackedStringArray = ["--clip", "--result"]
+const KNOWN_FLAGS: PackedStringArray = ["--result"]
 const NEEDS_WINDOW: bool = true
 const LIMIT: int = 900
 const QUEST: String = "res://boot/quest1.tscn"

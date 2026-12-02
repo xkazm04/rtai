@@ -6,7 +6,11 @@ extends Node
 ##   [--facing=<deg>] [--ppm=32] [--strips] [--gun-recoil-draw=off]
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--out", "--moves", "--facing", "--ppm", "--strips", "--gun-recoil-draw"
+	"--out",
+	"--moves",
+	"--facing",
+	"--ppm",
+	"--strips",
 ]
 const RUN_TICKS: int = 216000
 const MOVES: Array[StringName] = [

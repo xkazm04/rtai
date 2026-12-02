@@ -4,7 +4,7 @@ extends Node
 
 const RUN_TICKS: int = 300
 const NEEDS_WINDOW: bool = true
-const KNOWN_FLAGS: PackedStringArray = ["--ppm", "--view", "--out", "--matched"]
+const KNOWN_FLAGS: PackedStringArray = ["--ppm", "--out", "--matched"]
 const SPEEDS: Array[float] = [1.2, 1.8, 2.1, 2.4, 2.6, 3.2]
 const FIRST_TICK: int = 40
 const END_TICK: int = 280
@@ -23,7 +23,7 @@ func _ready() -> void:
 	_out = args.text("--out")
 	_matched = args.has("--matched")
 	for flag: String in args.values:
-		if flag not in KNOWN_FLAGS:
+		if flag not in KNOWN_FLAGS and not LaunchArgs.is_known(flag):
 			Log.warn("walk-slide", "unknown argument " + flag)
 			get_tree().quit(2)
 			return

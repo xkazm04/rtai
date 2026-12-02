@@ -1,7 +1,7 @@
 extends Node
 ## Seek the pilot before the movie writer draws, then record one simulation tick per frame.
 
-const KNOWN_FLAGS: PackedStringArray = ["--bot", "--clip", "--result", "--seed", "--view"]
+const KNOWN_FLAGS: PackedStringArray = ["--bot", "--result", "--seed"]
 const FIXED_FPS: int = 60
 const NEEDS_WINDOW: bool = true
 const ENTRY: PackedScene = preload("res://boot/prologue/prologue.tscn")

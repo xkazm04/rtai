@@ -2,7 +2,10 @@ extends ArenaGame
 ## A fixed-step take on the arena range. Only the analogue sticks bypass the installed keys.
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--view", "--ppm", "--clean", "--shot", "--shot-tick", "--car-doors"
+	"--ppm",
+	"--clean",
+	"--shot",
+	"--shot-tick",
 ]
 const FIXED_FPS: int = 60
 const FORMS: Array[StringName] = [&"dent", &"tonnage", &"kerf", &"ohm"]
