@@ -3141,14 +3141,16 @@
       "added": "2026-12-01",
       "area": "05",
       "before": "off",
+      "before_commit": "9de6c477e",
       "default": "on",
       "flag": "--throw-sync",
       "kind": "arm",
       "lane": "n7-ranged",
       "note": "n7-ranged: --throw-sync=off starts the throw clip from 0 when the view sees it (the before)",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "throw_windup": {
       "added": "2026-12-01",
