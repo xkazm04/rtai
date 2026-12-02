@@ -108,6 +108,7 @@ static func from_table(t: DataTable, boss_id: StringName) -> BossSpec:
 		if lock_at_windup:  # owner d8: the ring freezes as the windup begins
 			a.lock = a.windup
 		s.attacks[StringName(str(k))] = a
+	BossTune.apply(s, row)  # wk03 CB-12 --boss-tune
 	for p: Variant in t.array(row, "phases"):
 		var p_row: Dictionary = p if p is Dictionary else {}
 		s.phases.append(_phase(t, p_row))

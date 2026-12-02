@@ -658,6 +658,21 @@
       "minLength": 1,
       "type": "string"
     },
+    "foe_dodge_fit": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "hit_half_width_m": {
+            "maximum": 2,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "description": "wk03 CB-14: weapon id -> fields that --foe-dodge=fit applies at roster load (FoeDodgeFit).",
+      "type": "object"
+    },
     "schema": {
       "const": "gtai.enemies/1"
     },

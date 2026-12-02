@@ -283,6 +283,52 @@
             "robot"
           ]
         },
+        "boss_tune": {
+          "additionalProperties": false,
+          "description": "wk03 CB-12: attack id -> numeric fields that --boss-tune=on applies over the attacks at load (BossTune).",
+          "properties": {
+            "attacks": {
+              "additionalProperties": {
+                "additionalProperties": false,
+                "properties": {
+                  "arc_deg": {
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "damage": {
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "leap_m": {
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "move_mps": {
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "radius_m": {
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "width_m": {
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "object"
+            }
+          },
+          "type": "object"
+        },
         "doc": {
           "minLength": 1,
           "type": "string"

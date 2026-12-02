@@ -223,3 +223,56 @@ The surviving mutants are fallback defaults, a boundary case and field initial v
 - **Flags:** `--robot-jolt` and `--execution-open` both missed their judged bars and stay off.
 - **Shield robot:** its shove never lands.
 - **Blade waivers:** the 11 blade-kill waivers look ready to retire.
+
+
+# Session 3 (saved by the director from the builder's final message)
+
+The gate passes at `16f7c9633`: lint, unit (5791, 0 failures), scenarios 71/71, parity, selftest and the export audit.
+
+1. **Shield robot shove: a probe bug, no game change** (`f59957d2b`).
+   - The sidestep probe scored at the last wind-up tick. The slab only lands after its 15-tick lunge, so the probe recorded a miss every time.
+   - The probe now steps through the lunge. Results:
+
+     | Target | Hits |
+     |---|---|
+     | Standing | 17/17 |
+     | Walking in | 5/17 |
+     | Sidestepping | 2/51 |
+
+   - The kinds table already showed 22.8 damage per minute against the average bot.
+2. **CB-14.**
+   - **Warden:** `--foe-dodge=fit` (default off) gives the warden's pole a drawn half-width of 0.2 m (`fc418e160`). Unfair hits drop from 5 to 0; sidestep hits stay at 9/36.
+   - **Blade misses, re-measured** against the current hit model (`024163ebd`). Misses on moving targets, out of 14:
+
+     | Blade | Misses |
+     |---|---|
+     | Claw | 2 |
+     | Katana | 1 |
+     | Chainsaw | 1 |
+     | Baton | 0 |
+     | Plasma sword | 0 |
+
+   - **Why they miss:** every remaining miss is a target arriving 45-60 ticks late. A fix would lengthen the active window by 1-2 ticks, which changes combo timing the owner approved, so it waits on the owner.
+3. **Waiver retirements, evidence only** (`92598c940`).
+   - `cb05/scores_cb05.json` overlays the 11 blade cells at a median reaction of 2.
+   - That retires 5 hit_react waivers: patrol_cop, contractor, swat, riot_cop and appliance_warden.
+   - rocket_trooper, robot_thug and robot_gunner keep theirs.
+   - The sync steps (22 → 17) are in `cb05/waiver-retirements.md`.
+4. **Rocket trooper launcher drop: not built.**
+   - The tube is already a separate piece, kicked at 2.7 m/s.
+   - A stronger drop would move the gib-sim digests.
+   - The weak read is the body's lock, not the tube.
+5. **CB-12 King tuning: `--boss-tune` (default off).**
+   - King's charge width goes from 2 to 2.6 m. The standing bot is now hit by the charge 0.58 of the time (was 0.25). The dodging bot is still hit 0 times. The human bot downs King in 84.7 s.
+   - **Rejected:** a bigger slam leap and radius. The standing bot misses because it is dead or respawning during those attacks.
+   - **Servo:** waits on the owner's call on bot fidelity.
+   - **Merge note:** int-week brought back 07's private `_row` call. It is switched back to `row_from` (`2ec6e81e7`).
+
+## Decision lines (session 3)
+- [2026-12-02] DECISION cb melee CB-14: the sidestep probe now steps through the shield robot's 15-tick lunge before scoring. The shove was never inert; no game change.
+- [2026-12-02] DECISION cb melee CB-14: `--foe-dodge=fit` applies enemies.json `foe_dodge_fit` at roster load, and the warden's shove row gets `hit_half_width_m` 0.2. Flag --foe-dodge (arm, before off, sim true; retire: owner verdict). Rejected: editing the shared shove row.
+- [2026-12-02] DECISION cb bosses CB-12: `--boss-tune=on` applies bosses.json `boss_tune`. King's charge `width_m` goes from 2 to 2.6, which raises the standing bot's hit rate from 0.25 to 0.58 and leaves the dodging bot at 0. Flag --boss-tune (arm, before off, sim true; retire: owner verdict). Rejected: a larger slam leap and radius.
+
+## For the owner
+- **Blade active windows:** lengthen them by 1-2 ticks? Today the claw misses 2, the katana 1 and the chainsaw 1 of 14 late-arriving targets.
+- **Servo:** should the human bot miss some drone rings? This is still open.

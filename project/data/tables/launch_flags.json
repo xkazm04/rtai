@@ -299,6 +299,24 @@
       "sim": false,
       "status": "live"
     },
+    "boss_tune": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-02 DECISION cb bosses CB-12",
+      "default": "off",
+      "flag": "--boss-tune",
+      "kind": "arm",
+      "lane": "wk-03-combat",
+      "note": "wk03 CB-12: =on applies bosses.json boss_tune blocks over the attacks (King: press slam leap 6 -> 7 m, charge width 2 -> 2.6 m); off = the rows as written",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "bot": {
       "added": "2026-12-01",
       "area": "02",
@@ -940,6 +958,24 @@
       "retire": "7 days after default ON",
       "sim": true,
       "status": "live"
+    },
+    "foe_dodge": {
+      "added": "2026-12-02",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-02 DECISION cb melee CB-14",
+      "default": "off",
+      "flag": "--foe-dodge",
+      "kind": "arm",
+      "lane": "wk-03-combat",
+      "note": "wk03 CB-14: =fit applies enemies.json foe_dodge_fit (the warden pole gets a drawn half-width); off = the rows as written",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "fit",
+        "off"
+      ]
     },
     "foe_fire": {
       "added": "2026-12-01",

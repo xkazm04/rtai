@@ -1,0 +1,57 @@
+{
+  "katana/appliance_warden": {
+    "death": 3,
+    "hit": 3,
+    "reaction": 2
+  },
+  "katana/contractor": {
+    "death": 3,
+    "hit": 3,
+    "reaction": 2
+  },
+  "katana/patrol_cop": {
+    "death": 2,
+    "hit": 3,
+    "reaction": 2
+  },
+  "katana/rocket_trooper": {
+    "death": 3,
+    "hit": 2,
+    "reaction": 2
+  },
+  "katana/swat": {
+    "death": 3,
+    "hit": 3,
+    "reaction": 2
+  },
+  "plasma_sword/appliance_warden": {
+    "death": 3,
+    "hit": 3,
+    "reaction": 2
+  },
+  "plasma_sword/contractor": {
+    "death": 3,
+    "hit": 3,
+    "reaction": 2
+  },
+  "plasma_sword/patrol_cop": {
+    "death": 3,
+    "hit": 3,
+    "reaction": 2
+  },
+  "plasma_sword/riot_cop": {
+    "death": 3,
+    "hit": 3,
+    "reaction": 2
+  },
+  "plasma_sword/rocket_trooper": {
+    "death": 2,
+    "hit": 3,
+    "reaction": 2
+  },
+  "plasma_sword/swat": {
+    "death": 3,
+    "hit": 3,
+    "reaction": 2
+  }
+}
