@@ -253,6 +253,42 @@
       "sim": false,
       "status": "live"
     },
+    "boss_counter": {
+      "added": "2026-12-02",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-02 DECISION boss counter (wk 02 CL-07)",
+      "default": "off",
+      "flag": "--boss-counter",
+      "kind": "experiment",
+      "lane": "wk02-rest",
+      "note": "wk 02 CL-07: =on reserves one card for a weapon that answers the next boss when none is held (gauntlet.json boss_counter); off = today draw (before) (gauntlet/survival only: no replay tape records them)",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "boss_intel": {
+      "added": "2026-12-02",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-02 DECISION boss intel (wk 02 CL-06)",
+      "default": "off",
+      "flag": "--boss-intel",
+      "kind": "experiment",
+      "lane": "wk02-rest",
+      "note": "wk 02 CL-06: =on the pick screen before a boss wave names the boss and its weak types and puts a TypeHint pip on each weapon card (view only); off = no intel (before)",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "boss_shapes": {
       "added": "2026-12-02",
       "area": "03",
@@ -1310,6 +1346,42 @@
       "sim": false,
       "status": "live"
     },
+    "heat_ladder": {
+      "added": "2026-12-02",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-02 DECISION heat ladder v2 (wk 02 CL-15)",
+      "default": "off",
+      "flag": "--heat-ladder",
+      "kind": "experiment",
+      "lane": "wk02-heat",
+      "note": "wk 02 CL-15: =on city heat from witnessed crime points (heat.json ladder) with graded drain per level; off = +1 level per witnessed tick and the flat city drain (before). Quest 1 is untouched",
+      "retire": "owner verdict on call 02-6 (how a city chase ends)",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "heat_zone": {
+      "added": "2026-12-02",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-02 DECISION search zone (wk 02 CL-16)",
+      "default": "off",
+      "flag": "--heat-zone",
+      "kind": "experiment",
+      "lane": "wk02-heat",
+      "note": "wk 02 CL-16: =on (with --heat-ladder=on) heat drains at inside_k inside a search zone round the last-seen point (ladder.search_r_m); off = line of sight only (before)",
+      "retire": "owner verdict on call 02-6 (how a city chase ends)",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "held_pitch": {
       "added": "2026-12-01",
       "area": "05",
@@ -1708,6 +1780,36 @@
       "sim": false,
       "status": "live"
     },
+    "meta": {
+      "added": "2026-12-02",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-02 DECISION progress ledger and --meta (wk 02 CL-11)",
+      "default": "off",
+      "flag": "--meta",
+      "kind": "experiment",
+      "lane": "wk02-ledger",
+      "note": "wk 02 CL-11/CL-13: =on banks each finished waves run into the progress store (profile/progress) and applies owned workshop rows at run start; off = fresh runs, no file touched (before) (gauntlet/survival only: no replay tape records them)",
+      "retire": "owner verdict on call 02-3 (meta power)",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "meta_fixture": {
+      "added": "2026-12-02",
+      "area": "02",
+      "decision": "2026-12-02 DECISION progress ledger and --meta (wk 02 CL-11)",
+      "flag": "--meta-fixture",
+      "kind": "dev",
+      "lane": "wk02-ledger",
+      "note": "wk 02 CL-11: absolute path of a read-only progress ledger JSON (tools/gauntlet/fixtures/progress/*.json); never written (gauntlet/survival only: no replay tape records them)",
+      "retire": "keep: fixed ledgers for paired batches (CL-17)",
+      "sim": false,
+      "status": "live"
+    },
     "no_cover": {
       "added": "2026-12-01",
       "area": "03",
@@ -2050,6 +2152,24 @@
       "retired": "2026-12-01",
       "sim": false,
       "status": "retired"
+    },
+    "purse": {
+      "added": "2026-12-02",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-02 DECISION run economy table (wk 02 CL-09)",
+      "default": "off",
+      "flag": "--purse",
+      "kind": "experiment",
+      "lane": "wk02-rest",
+      "note": "wk 02 CL-09/CL-10: =on scrap is earned at each cleared wave (run_economy.json) and spent at the rest (re-roll, second card); off = no purse (before) (gauntlet/survival only: no replay tape records them)",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "quest1_places": {
       "added": "2026-12-01",
@@ -2895,6 +3015,18 @@
       "flag": "--squad-overlay",
       "kind": "dev",
       "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
+    "start_loadout": {
+      "added": "2026-12-02",
+      "area": "02",
+      "decision": "2026-12-02 DECISION scout picker and start loadout (wk 02 CL-04)",
+      "flag": "--start-loadout",
+      "kind": "dev",
+      "lane": "wk02-pace",
+      "note": "wk 02 CL-04: comma list of gauntlet_bonuses weapon/ghost row ids or refs granted before wave 1 (RunLoadout); absent = no grant (gauntlet/survival only: no replay tape records them)",
+      "retire": "keep: dev arm for paired batches (CL-05 arm C) and the CL-13 loadout slot",
       "sim": false,
       "status": "live"
     },

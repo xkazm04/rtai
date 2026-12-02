@@ -15,6 +15,7 @@ var _rest_left: int = 0
 
 
 func _init(yard: SurvivalYard, breather: bool = true) -> void:
+	encounter = &"survival"  # wk 02 CL-08
 	var layout: DataTable = yard.layout
 	_ring = yard.ring
 	_bounds = yard.interior

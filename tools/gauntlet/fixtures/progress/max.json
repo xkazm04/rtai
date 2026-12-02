@@ -1,0 +1,10 @@
+{
+  "best_wave": {"gauntlet": 12, "survival": 10},
+  "bosses": {"gauntlet": 6, "survival": 4},
+  "campaign_unlocks": [],
+  "choices": {"ghost": "tonnage", "loadout": "chainsaw"},
+  "known_weapons": ["chainsaw", "pistol", "plasma_rifle", "rocket_launcher"],
+  "owned": ["reroll_token_1", "reroll_token_2", "intel_wave", "loadout_slot", "hull_1", "hull_2", "hull_3", "ghost_start"],
+  "runs": {"gauntlet": 12, "survival": 8},
+  "salvage": 0
+}

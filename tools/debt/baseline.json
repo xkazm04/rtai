@@ -19,7 +19,7 @@
         "project/dev/foes_n33": 1492,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1087,
-        "project/dev/gauntlet": 2757,
+        "project/dev/gauntlet": 2760,
         "project/dev/ghost-forms": 1939,
         "project/dev/ghost-powers": 1396,
         "project/dev/ghost_n31": 1773,
@@ -59,7 +59,7 @@
         "project/dev/view": 639,
         "project/dev/weapon_art": 506
       },
-      "total": 55396
+      "total": 55399
     },
     "direct_cmdline_reads": {
       "files": {
@@ -326,7 +326,7 @@
         "project/features/fx/combat_blood.gd": 297,
         "project/features/fx/corpse_stains.gd": 245,
         "project/features/fx/noir/blood_fx.gd": 269,
-        "project/features/gauntlet/gauntlet_waves.gd": 223,
+        "project/features/gauntlet/gauntlet_waves.gd": 230,
         "project/features/player/melee_smear_view.gd": 228,
         "project/features/player/player_melee.gd": 209,
         "project/features/player/rivet_held_view.gd": 282,

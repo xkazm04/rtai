@@ -1,0 +1,369 @@
+{
+ "cap_s": 180.0,
+ "ladder": false,
+ "peds": 150,
+ "rows": [
+  {
+   "cops_engaged_max": 3,
+   "level": 1,
+   "resights": 0,
+   "script": "hide",
+   "seconds_to_zero": 24.9833333333333,
+   "seed": 1
+  },
+  {
+   "cops_engaged_max": 3,
+   "level": 1,
+   "resights": 0,
+   "script": "hide",
+   "seconds_to_zero": 24.9833333333333,
+   "seed": 2
+  },
+  {
+   "cops_engaged_max": 3,
+   "level": 1,
+   "resights": 0,
+   "script": "hide",
+   "seconds_to_zero": 24.9833333333333,
+   "seed": 3
+  },
+  {
+   "cops_engaged_max": 3,
+   "level": 1,
+   "resights": 0,
+   "script": "hide",
+   "seconds_to_zero": 24.9833333333333,
+   "seed": 4
+  },
+  {
+   "cops_engaged_max": 3,
+   "level": 1,
+   "resights": 0,
+   "script": "hide",
+   "seconds_to_zero": 24.9833333333333,
+   "seed": 5
+  },
+  {
+   "cops_engaged_max": 4,
+   "level": 2,
+   "resights": 0,
+   "script": "hide",
+   "seconds_to_zero": 49.9833333333333,
+   "seed": 1
+  },
+  {
+   "cops_engaged_max": 4,
+   "level": 2,
+   "resights": 0,
+   "script": "hide",
+   "seconds_to_zero": 49.9833333333333,
+   "seed": 2
+  },
+  {
+   "cops_engaged_max": 4,
+   "level": 2,
+   "resights": 0,
+   "script": "hide",
+   "seconds_to_zero": 49.9833333333333,
+   "seed": 3
+  },
+  {
+   "cops_engaged_max": 4,
+   "level": 2,
+   "resights": 0,
+   "script": "hide",
+   "seconds_to_zero": 49.9833333333333,
+   "seed": 4
+  },
+  {
+   "cops_engaged_max": 4,
+   "level": 2,
+   "resights": 0,
+   "script": "hide",
+   "seconds_to_zero": 49.9833333333333,
+   "seed": 5
+  },
+  {
+   "cops_engaged_max": 6,
+   "level": 3,
+   "resights": 0,
+   "script": "hide",
+   "seconds_to_zero": 74.9833333333333,
+   "seed": 1
+  },
+  {
+   "cops_engaged_max": 6,
+   "level": 3,
+   "resights": 0,
+   "script": "hide",
+   "seconds_to_zero": 74.9833333333333,
+   "seed": 2
+  },
+  {
+   "cops_engaged_max": 6,
+   "level": 3,
+   "resights": 0,
+   "script": "hide",
+   "seconds_to_zero": 74.9833333333333,
+   "seed": 3
+  },
+  {
+   "cops_engaged_max": 6,
+   "level": 3,
+   "resights": 0,
+   "script": "hide",
+   "seconds_to_zero": 74.9833333333333,
+   "seed": 4
+  },
+  {
+   "cops_engaged_max": 6,
+   "level": 3,
+   "resights": 0,
+   "script": "hide",
+   "seconds_to_zero": 74.9833333333333,
+   "seed": 5
+  },
+  {
+   "cops_engaged_max": 3,
+   "level": 1,
+   "resights": 2,
+   "script": "walk",
+   "seconds_to_zero": 48.1166666666667,
+   "seed": 1
+  },
+  {
+   "cops_engaged_max": 3,
+   "level": 1,
+   "resights": 2,
+   "script": "walk",
+   "seconds_to_zero": 45.1333333333333,
+   "seed": 2
+  },
+  {
+   "cops_engaged_max": 3,
+   "level": 1,
+   "resights": 2,
+   "script": "walk",
+   "seconds_to_zero": 43.6166666666667,
+   "seed": 3
+  },
+  {
+   "cops_engaged_max": 3,
+   "level": 1,
+   "resights": 3,
+   "script": "walk",
+   "seconds_to_zero": 45.1833333333333,
+   "seed": 4
+  },
+  {
+   "cops_engaged_max": 3,
+   "level": 1,
+   "resights": 2,
+   "script": "walk",
+   "seconds_to_zero": 43.5666666666667,
+   "seed": 5
+  },
+  {
+   "cops_engaged_max": 4,
+   "level": 2,
+   "resights": 2,
+   "script": "walk",
+   "seconds_to_zero": 76.1166666666667,
+   "seed": 1
+  },
+  {
+   "cops_engaged_max": 4,
+   "level": 2,
+   "resights": 1,
+   "script": "walk",
+   "seconds_to_zero": 71.15,
+   "seed": 2
+  },
+  {
+   "cops_engaged_max": 4,
+   "level": 2,
+   "resights": 3,
+   "script": "walk",
+   "seconds_to_zero": 72.0333333333333,
+   "seed": 3
+  },
+  {
+   "cops_engaged_max": 4,
+   "level": 2,
+   "resights": 3,
+   "script": "walk",
+   "seconds_to_zero": 70.1833333333333,
+   "seed": 4
+  },
+  {
+   "cops_engaged_max": 4,
+   "level": 2,
+   "resights": 1,
+   "script": "walk",
+   "seconds_to_zero": 61.4833333333333,
+   "seed": 5
+  },
+  {
+   "cops_engaged_max": 6,
+   "level": 3,
+   "resights": 4,
+   "script": "walk",
+   "seconds_to_zero": 123.95,
+   "seed": 1
+  },
+  {
+   "cops_engaged_max": 6,
+   "level": 3,
+   "resights": 5,
+   "script": "walk",
+   "seconds_to_zero": null,
+   "seed": 2
+  },
+  {
+   "cops_engaged_max": 6,
+   "level": 3,
+   "resights": 3,
+   "script": "walk",
+   "seconds_to_zero": 101.0,
+   "seed": 3
+  },
+  {
+   "cops_engaged_max": 6,
+   "level": 3,
+   "resights": 4,
+   "script": "walk",
+   "seconds_to_zero": 94.5,
+   "seed": 4
+  },
+  {
+   "cops_engaged_max": 6,
+   "level": 3,
+   "resights": 2,
+   "script": "walk",
+   "seconds_to_zero": 100.883333333333,
+   "seed": 5
+  },
+  {
+   "cops_engaged_max": 3,
+   "level": 1,
+   "resights": 3,
+   "script": "drive",
+   "seconds_to_zero": 34.25,
+   "seed": 1
+  },
+  {
+   "cops_engaged_max": 3,
+   "level": 1,
+   "resights": 8,
+   "script": "drive",
+   "seconds_to_zero": 95.95,
+   "seed": 2
+  },
+  {
+   "cops_engaged_max": 3,
+   "level": 1,
+   "resights": 11,
+   "script": "drive",
+   "seconds_to_zero": 125.233333333333,
+   "seed": 3
+  },
+  {
+   "cops_engaged_max": 3,
+   "level": 1,
+   "resights": 1,
+   "script": "drive",
+   "seconds_to_zero": 26.8166666666667,
+   "seed": 4
+  },
+  {
+   "cops_engaged_max": 3,
+   "level": 1,
+   "resights": 8,
+   "script": "drive",
+   "seconds_to_zero": 70.7333333333333,
+   "seed": 5
+  },
+  {
+   "cops_engaged_max": 4,
+   "level": 2,
+   "resights": 4,
+   "script": "drive",
+   "seconds_to_zero": 76.05,
+   "seed": 1
+  },
+  {
+   "cops_engaged_max": 4,
+   "level": 2,
+   "resights": 13,
+   "script": "drive",
+   "seconds_to_zero": 142.4,
+   "seed": 2
+  },
+  {
+   "cops_engaged_max": 4,
+   "level": 2,
+   "resights": 11,
+   "script": "drive",
+   "seconds_to_zero": 149.166666666667,
+   "seed": 3
+  },
+  {
+   "cops_engaged_max": 4,
+   "level": 2,
+   "resights": 8,
+   "script": "drive",
+   "seconds_to_zero": 154.666666666667,
+   "seed": 4
+  },
+  {
+   "cops_engaged_max": 4,
+   "level": 2,
+   "resights": 10,
+   "script": "drive",
+   "seconds_to_zero": 111.983333333333,
+   "seed": 5
+  },
+  {
+   "cops_engaged_max": 6,
+   "level": 3,
+   "resights": 2,
+   "script": "drive",
+   "seconds_to_zero": 84.3333333333333,
+   "seed": 1
+  },
+  {
+   "cops_engaged_max": 6,
+   "level": 3,
+   "resights": 13,
+   "script": "drive",
+   "seconds_to_zero": null,
+   "seed": 2
+  },
+  {
+   "cops_engaged_max": 6,
+   "level": 3,
+   "resights": 11,
+   "script": "drive",
+   "seconds_to_zero": 178.55,
+   "seed": 3
+  },
+  {
+   "cops_engaged_max": 6,
+   "level": 3,
+   "resights": 11,
+   "script": "drive",
+   "seconds_to_zero": 166.25,
+   "seed": 4
+  },
+  {
+   "cops_engaged_max": 6,
+   "level": 3,
+   "resights": 11,
+   "script": "drive",
+   "seconds_to_zero": null,
+   "seed": 5
+  }
+ ],
+ "schema": "gtai.heat-escape/1",
+ "zone": false
+}

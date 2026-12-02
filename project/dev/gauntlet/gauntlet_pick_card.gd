@@ -7,6 +7,8 @@ const INK: Color = HudArt.INK
 var row: Dictionary
 var art: HudArt
 var feed: HudFeed
+## wk 02 CL-06: TypeHint read against the next boss's front (PickBossIntel.NO_READ: none).
+var intel_read: int = PickBossIntel.NO_READ
 var _kind: String
 var _title: String
 var _number: String
@@ -123,6 +125,8 @@ func _draw() -> void:
 	draw_string(
 		font, Vector2(14, size.y - 34), _title, HORIZONTAL_ALIGNMENT_CENTER, size.x - 28, 22, INK
 	)
+	if intel_read != PickBossIntel.NO_READ:
+		TypeHintPip.paint(self, Vector2(size.x - 37.0, 78.0), intel_read, 12.0)
 	_draw_focus()
 
 

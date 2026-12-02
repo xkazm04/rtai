@@ -172,6 +172,62 @@
       "minimum": 0,
       "type": "number"
     },
+    "ladder": {
+      "additionalProperties": false,
+      "description": "wk 02 CL-15/CL-16: heat ladder v2 (crime points, graded drain, search zone)",
+      "properties": {
+        "crimes": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "doc": {
+          "type": "string"
+        },
+        "drain_s": {
+          "items": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "inside_k": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "level_at": {
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "search_r_m": {
+          "items": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        }
+      },
+      "required": [
+        "crimes",
+        "drain_s",
+        "inside_k",
+        "level_at",
+        "search_r_m"
+      ],
+      "type": "object"
+    },
     "max_level": {
       "maximum": 6,
       "minimum": 1,
