@@ -712,3 +712,5 @@
 {"branch":"wk-06-frontend","date":"2026-12-02","file":"project/dev/test_menu","from":374,"metric":"dev_loc","reason":"wk 06: 02's asks (Workshop row, pick actions, banner and spend-bar style) in dev/test_menu and dev/gauntlet","to":774}
 {"branch":"wk-06-frontend","date":"2026-12-02","file":"project/dev/test_menu","from":374,"metric":"dev_loc","reason":"wk 06: the test menu's Workshop row as its own helper (gd-size)","to":778}
 {"branch":"wk-02-core","date":"2026-12-02","file":"project/dev/sim","from":1091,"metric":"dev_loc","reason":"wk02 CL-16 escape probe drives along the road graph (dev/sim)","to":2166}
+{"branch":"wk-07-vehicles","date":"2026-12-02","file":"project/dev/showcase/city_frame.gd","from":0,"metric":"files_past_soft_cap","reason":"w07 VC-16: city_frame --knock for the knocked-prop stills, after VC-13's --at/--places (dev only, not exported)","to":206}
+{"branch":"wk-07-vehicles","date":"2026-12-02","file":"project/dev/showcase","from":7156,"metric":"dev_loc","reason":"w07 VC-16: city_frame --knock for the knocked-prop stills, after VC-13's --at/--places (dev only, not exported)","to":7256}
