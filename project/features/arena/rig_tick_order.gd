@@ -15,7 +15,7 @@ const WORLD_FIRST: int = -2
 ## Gives `host` (the ArenaRigs) its feed priority and puts its sibling World before it.
 static func place(host: Node) -> void:
 	host.process_priority = RIG_PRIORITY
-	if LaunchArgs.value("--rig-order") == "before" or host.get_parent() == null:
+	if host.get_parent() == null:
 		return
 	for ch: Node in host.get_parent().get_children():
 		if ch is World:

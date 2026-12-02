@@ -2333,14 +2333,16 @@
       "added": "2026-12-01",
       "area": "05",
       "before": "before",
+      "before_commit": "726d98ed7",
       "default": "on",
       "flag": "--rig-order",
       "kind": "arm",
       "lane": "n17-npc",
       "note": "n17 npc-react: =before, the cast rigs read the frame's sim before it ticks",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "rigs": {
       "added": "2026-12-01",
