@@ -66,7 +66,7 @@ static func enabled() -> bool:
 static func grid_of(row: String) -> Texture2D:
 	if not enabled() or not GRIDS.has(row) or not ResourceLoader.exists(GRIDS[row]):
 		return null
-	return load(GRIDS[row]) as Texture2D
+	return StreetStrips.get_tex(GRIDS[row])  # PF-06a: counted, and warmed by FightWarm
 
 
 ## Dresses GibCardCut.split's [piece index, Sprite2D] pairs in `row`'s drawn pieces; `cell_h` is

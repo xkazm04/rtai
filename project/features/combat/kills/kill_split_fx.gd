@@ -99,6 +99,7 @@ func add(
 	var deg: float = row.split_topple_deg
 	var t: KillSplitHalves.Topple = KillSplitHalves.topple(parts, fall, deg, cut_dir.x)
 	if t != null:
+		t.open(row, kills.tick, ppm)  # wk03 CB-05 --execution-open
 		_topples[serial] = t
 	if row.weapon == &"plasma_sword":
 		KillPlasmaArt.attach(self, parts, at, cut_dir, row.cut_up_m)

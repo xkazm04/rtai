@@ -57,6 +57,7 @@ func _ready() -> void:
 	if session == null:
 		get_tree().quit(1)
 		return
+	RivetKeepAlive.attach(session.stage.arena.rivet)  # wk03 CB-09: --rivet-floor
 	PlayerSettings.shared().apply()  # n36: keep rebinds saved in the test menu
 	var picker: GauntletPilot = bot if bot != null else GauntletPilot.new()
 	picker.configure(run.profile, StringName(args.text("--pick", "random")), run.seed)
@@ -99,6 +100,7 @@ func _open_view(args: ArenaArgs) -> void:
 		ViewMode.select("tilt70")
 		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	add_child(session.world)
+	FightFrames.attach(self, args, session.world)  # PF-03: --frames, --spans, --perf-hud
 	session.world.set_process(false)
 	view = CollectCallView.new()
 	view.stage_view.free()
@@ -189,7 +191,7 @@ func _exit_tree() -> void:
 
 func _write_result() -> bool:
 	run.capped = not waves.done and maxi(session.tick(), Engine.get_process_frames()) >= RUN_TICKS
-	var result: Dictionary = run.to_result()
+	var result: Dictionary = RivetKeepAlive.mark(run.to_result(), session.stage.arena.rivet)
 	result.merge(
 		{
 			"mode": "survival",

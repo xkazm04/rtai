@@ -21,6 +21,9 @@ class Row:
 	var before: String = ""
 	var sim: bool = false
 	var retired: bool = false
+	## FP-9: when it retired and the commit that still has its before (film it from there).
+	var retired_on: String = ""
+	var before_commit: String = ""
 
 
 static var _shared: FlagRegistry
@@ -64,6 +67,8 @@ static func parse(json: String, name: String) -> FlagRegistry:
 		r.before = str(d.get("before", ""))
 		r.sim = d.get("sim", false) == true
 		r.retired = d.get("status", "live") == "retired"
+		r.retired_on = str(d.get("retired", ""))
+		r.before_commit = str(d.get("before_commit", ""))
 		if r.family:
 			reg._families.append(r)
 		else:
@@ -115,6 +120,18 @@ func sim_flags() -> PackedStringArray:
 			@warning_ignore("return_value_discarded")
 			out.append(flag)
 	return out
+
+
+## FP-4: whether the after of `flag` is live given its arg (`present`, `arg_value`). An arm is on
+## unless the arg names one of its befores (`before` "a|b"; "" = the bare flag is the before); an
+## experiment is on only when passed (and not `=off`). Unknown or retired flags are off.
+func on(flag: String, present: bool, arg_value: String) -> bool:
+	var r: Row = row(flag)
+	if r == null or r.retired:
+		return false
+	if r.kind != "arm":
+		return present and arg_value != "off"
+	return not present or not r.before.split("|").has(arg_value)
 
 
 ## "" when `flag` is live and `value` is one of its `values` (any value when it lists none; "" is

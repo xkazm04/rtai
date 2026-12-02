@@ -5,25 +5,47 @@ extends RefCounted
 ## the figure turning into a flat cut-out with no baton. Rows follow the cast attack sheets:
 ## 0 cocking, 1 cocked (the second half of the wind-up), 2 the blow, 3 the recovery.
 ## `--riot-tell=off` is the before.
+## wk 05 GA-19: one strike-card table for every cop row. The patrol cop's pistol whip and SWAT's
+## rifle butt (04 AI-02) draw their own sheets in the same 5 x 4 layout while `strikes` is on
+## (`--strike-cards`, off = the cut parts take the strike) and the sheet is shipped.
 
 const SHEET: String = "cop_riot_attack.png"
 const ROW_KEY: String = "cop/head_helmet"
 const ROWS: int = 4
+const SHEETS: Dictionary[String, String] = {
+	ROW_KEY: SHEET,
+	"cop/head_cap": "cop_patrol_strike.png",
+	"cop/head_swat": "swat_strike.png",
+}
+const CELL_RATIO: float = 256.0 / 192.0  # StreetCopWalk.CELL_RATIO (a const cycle otherwise)
+## Card fill per sheet: the riot rows' (moved from StreetCopWalk.FILL), the strikes' as their walks.
+const FILLS: Dictionary[String, float] = {
+	"p70/cop_riot_attack.png": 1.11 * CELL_RATIO,
+	"p55/cop_riot_attack.png": 1.08 * CELL_RATIO,
+	"p70/cop_patrol_strike.png": 1.12 * CELL_RATIO,
+	"p55/cop_patrol_strike.png": 1.08 * CELL_RATIO,
+	"p70/swat_strike.png": 1.14 * CELL_RATIO,
+	"p55/swat_strike.png": 1.07 * CELL_RATIO,
+}
 
 static var on: bool = not OS.get_cmdline_user_args().has("--riot-tell=off")
+static var strikes: bool = false
 
 
-## The attack sheet while this riot cop's rig swings ("" = not a riot swing, or the flag is off).
+## The strike sheet while this cop's rig swings ("" = no swing, its flag is off, or no sheet).
 static func strip(rig: CutRig, art: String, row_key: String) -> String:
-	if not on or row_key != ROW_KEY or rig.strike_arm < 0:
+	if rig.strike_arm < 0 or not SHEETS.has(row_key):
 		return ""
 	if rig.throw_t >= 0.0 or rig.reload_k >= 0.0:
 		return ""
-	return StreetWalkerCards.DIR + art + "/" + SHEET
+	var path: String = StreetWalkerCards.DIR + art + "/" + SHEETS[row_key]
+	if row_key == ROW_KEY:
+		return path if on else ""
+	return path if strikes and ResourceLoader.exists(path) else ""
 
 
 static func is_sheet(path: String) -> bool:
-	return path.get_file() == SHEET
+	return path.get_file() in SHEETS.values()
 
 
 ## The drawing for a strike clip at `t` seconds of phases (windup, active, recovery).

@@ -82,3 +82,11 @@ test('--history=N prints the replay figures', () => {
   assert.match(r.stdout, /FULL: \d+ \(\d+%\)/);
   assert.match(r.stdout, /mean selected files: [\d.]+/);
 });
+
+test('a schema maps as its table when the table exists (09 CH-08); other schemas stay FULL', async () => {
+  const { tableOfSchema } = await import('./reach_index.mjs');
+  const has = (p) => p === 'project/data/tables/heat.json';
+  assert.equal(tableOfSchema('project/data/schemas/heat.schema.json', has), 'project/data/tables/heat.json');
+  assert.equal(tableOfSchema('project/data/schemas/arena_station.schema.json', has), null, 'a lane-dir schema has no single table');
+  assert.equal(tableOfSchema('project/data/schemas/events.json', has), null);
+});

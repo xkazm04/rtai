@@ -97,3 +97,55 @@ func swept_clear(a: Vector2, b: Vector2, r: float) -> bool:
 		if not clear(a.lerp(b, float(i) / steps), r):
 			return false
 	return true
+
+
+## w07 VC-15, frozen signature (area 04 reads it for guard sight): where the segment a-b first
+## enters a solid cell (building, prop, parked car, off the map), or Vector2.INF when it stays
+## clear. A start inside a solid cell returns a. A segment through a cell corner where either
+## side cell is solid stops at the corner (no slipping between two diagonal solids).
+func first_solid(a: Vector2, b: Vector2) -> Vector2:
+	return first_solid_in(a, b, solid)
+
+
+## The DDA of first_solid over any `solid_at(cx, cy) -> bool` (tests plant a grid).
+static func first_solid_in(a: Vector2, b: Vector2, solid_at: Callable) -> Vector2:
+	var cell: Vector2i = Vector2i(floori(a.x), floori(a.y))
+	if solid_at.call(cell.x, cell.y):
+		return a
+	var d: Vector2 = b - a
+	var stop: Vector2i = Vector2i(floori(b.x), floori(b.y))
+	var step: Vector2i = Vector2i(signi(int(signf(d.x))), signi(int(signf(d.y))))
+	var t_max: Vector2 = Vector2(_first_t(a.x, d.x), _first_t(a.y, d.y))
+	var t_delta: Vector2 = Vector2(
+		absf(1.0 / d.x) if d.x != 0.0 else INF, absf(1.0 / d.y) if d.y != 0.0 else INF
+	)
+	while cell != stop:
+		var t: float = minf(t_max.x, t_max.y)
+		if t > 1.0:
+			break
+		if t_max.x == t_max.y:
+			var side_x: bool = solid_at.call(cell.x + step.x, cell.y)
+			var side_y: bool = solid_at.call(cell.x, cell.y + step.y)
+			cell += step
+			t_max += t_delta
+			if side_x or side_y or solid_at.call(cell.x, cell.y):
+				return a + d * t
+			continue
+		if t_max.x < t_max.y:
+			cell.x += step.x
+			t_max.x += t_delta.x
+		else:
+			cell.y += step.y
+			t_max.y += t_delta.y
+		if solid_at.call(cell.x, cell.y):
+			return a + d * t
+	return Vector2.INF
+
+
+## The segment fraction at which a coordinate p moving by d first crosses a cell line.
+static func _first_t(p: float, d: float) -> float:
+	if d > 0.0:
+		return (floorf(p) + 1.0 - p) / d
+	if d < 0.0:
+		return (p - floorf(p)) / -d
+	return INF

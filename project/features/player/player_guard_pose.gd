@@ -2,12 +2,15 @@ class_name PlayerGuardPose
 extends Sprite2D
 ## Four painted phases, each with five facings from front to back. The sprite shares the
 ## standing card's foot anchor. The card continues to pose underneath for the release.
+## 05 GA-09: the sheet is a grid (a row per phase, AST-05's 4,096 px), each cell padded with
+## SOLE_PAD empty rows under the soles (tools/art/rivet_guard.py).
 
 enum Phase { REST = -1, LOW, MID, HELD, STAGGER }
 
 const CHILD: NodePath = ^"guard_pose"
 const STRIP: String = "rivet_guard.png"
 const PHASES: int = 4
+const SOLE_PAD: int = 2
 
 var _art: String
 var _px: float
@@ -49,8 +52,10 @@ func _set_strip(art: String) -> void:
 	_art = art
 	var path: String = RivetStrips.DIR.path_join(art).path_join(STRIP)
 	texture = StreetStrips.get_tex(path)
-	hframes = PHASES * RigHeadCard.FRAMES
+	hframes = RigHeadCard.FRAMES
+	vframes = PHASES
 	var cell_width: float = texture.get_width() / float(hframes)
-	offset = Vector2(-cell_width * 0.5, RivetStrips.foot_px(path) - texture.get_height())
+	var cell_height: float = texture.get_height() / float(vframes)
+	offset = Vector2(-cell_width * 0.5, RivetStrips.foot_px(path) + SOLE_PAD - cell_height)
 	var height: float = RivetFrames.HEIGHT_BY_ART.get(art, RivetFrames.HEIGHT_M)
 	_px = height * CharacterRigs.PX_PER_M / (RivetFrames.FIG_PX * RivetRes.of(path))

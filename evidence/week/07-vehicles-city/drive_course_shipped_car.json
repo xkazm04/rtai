@@ -1,0 +1,133 @@
+{
+ "arm": "shipped-car",
+ "lap": {
+  "completed": true,
+  "contact_ticks": 0,
+  "handbrake_ticks": 0,
+  "hp_lost": 0.0,
+  "junction_entry_mps": [
+   14.44,
+   10.39,
+   10.43,
+   10.39
+  ],
+  "kerb_bumps": 0,
+  "lap_ticks": 1664,
+  "max_slip_deg": 1.39,
+  "sidewalk_ticks": 0,
+  "wall_contacts": 0
+ },
+ "preset": "shipped",
+ "profile": "sedan",
+ "schema": "gtai.drive-course/1",
+ "steer": "car",
+ "sweep": {
+  "highest_clean_entry_mps": 14.48,
+  "turns": [
+   {
+    "at_entry_mps": 8.39,
+    "completed": true,
+    "entry_mps": 8.0,
+    "hp_lost": 0.0,
+    "sidewalk_ticks": 0,
+    "wall_contacts": 0
+   },
+   {
+    "at_entry_mps": 9.44,
+    "completed": true,
+    "entry_mps": 9.0,
+    "hp_lost": 0.0,
+    "sidewalk_ticks": 0,
+    "wall_contacts": 0
+   },
+   {
+    "at_entry_mps": 10.41,
+    "completed": true,
+    "entry_mps": 10.0,
+    "hp_lost": 0.0,
+    "sidewalk_ticks": 0,
+    "wall_contacts": 0
+   },
+   {
+    "at_entry_mps": 11.45,
+    "completed": true,
+    "entry_mps": 11.0,
+    "hp_lost": 0.0,
+    "sidewalk_ticks": 0,
+    "wall_contacts": 0
+   },
+   {
+    "at_entry_mps": 12.4,
+    "completed": true,
+    "entry_mps": 12.0,
+    "hp_lost": 0.0,
+    "sidewalk_ticks": 0,
+    "wall_contacts": 0
+   },
+   {
+    "at_entry_mps": 13.41,
+    "completed": true,
+    "entry_mps": 13.0,
+    "hp_lost": 0.0,
+    "sidewalk_ticks": 0,
+    "wall_contacts": 0
+   },
+   {
+    "at_entry_mps": 14.48,
+    "completed": true,
+    "entry_mps": 14.0,
+    "hp_lost": 0.0,
+    "sidewalk_ticks": 0,
+    "wall_contacts": 0
+   },
+   {
+    "at_entry_mps": 15.45,
+    "completed": false,
+    "entry_mps": 15.0,
+    "hp_lost": 60.98,
+    "sidewalk_ticks": 158,
+    "wall_contacts": 18
+   },
+   {
+    "at_entry_mps": 16.47,
+    "completed": false,
+    "entry_mps": 16.0,
+    "hp_lost": 64.29,
+    "sidewalk_ticks": 35,
+    "wall_contacts": 1
+   },
+   {
+    "at_entry_mps": 17.38,
+    "completed": false,
+    "entry_mps": 17.0,
+    "hp_lost": 61.42,
+    "sidewalk_ticks": 74,
+    "wall_contacts": 1
+   },
+   {
+    "at_entry_mps": 18.49,
+    "completed": false,
+    "entry_mps": 18.0,
+    "hp_lost": 3.96,
+    "sidewalk_ticks": 163,
+    "wall_contacts": 1
+   },
+   {
+    "at_entry_mps": 19.48,
+    "completed": false,
+    "entry_mps": 19.0,
+    "hp_lost": 146.72,
+    "sidewalk_ticks": 103,
+    "wall_contacts": 2
+   },
+   {
+    "at_entry_mps": 20.36,
+    "completed": false,
+    "entry_mps": 20.0,
+    "hp_lost": 95.69,
+    "sidewalk_ticks": 138,
+    "wall_contacts": 2
+   }
+  ]
+ }
+}

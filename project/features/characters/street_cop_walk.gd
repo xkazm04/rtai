@@ -15,14 +15,12 @@ const FILL: Dictionary[String, float] = {
 	"p70/cop_patrol_planted8_armed_walk.png": 1.12 * CELL_RATIO,
 	"p70/cop_patrol_planted8_armed_run.png": 1.12 * CELL_RATIO,
 	"p70/cop_riot_armed_walk.png": 1.11,
-	"p70/cop_riot_attack.png": 1.11 * CELL_RATIO,
 	"p70/swat_armed_walk.png": 1.14,
 	"p55/cop_patrol_armed_walk.png": 1.08,
 	"p55/cop_patrol_planted_armed_walk.png": 1.08 * CELL_RATIO,
 	"p55/cop_patrol_planted8_armed_walk.png": 1.08 * CELL_RATIO,
 	"p55/cop_patrol_planted8_armed_run.png": 1.08 * CELL_RATIO,
 	"p55/cop_riot_armed_walk.png": 1.08,
-	"p55/cop_riot_attack.png": 1.08 * CELL_RATIO,
 	"p55/swat_armed_walk.png": 1.07,
 }
 const ADVANCE: Array[Vector2] = [
@@ -145,7 +143,8 @@ static func strip_of(rig: CutRig, art: String, row: String) -> String:
 
 
 static func fill_of(path: String) -> float:
-	return CastCardKinds.fill(path, FILL, CELL_RATIO)
+	var strike: bool = RiotAttackCard.is_sheet(path)
+	return CastCardKinds.fill(path, RiotAttackCard.FILLS if strike else FILL, CELL_RATIO)
 
 
 static func bind(card: Sprite2D, path: String) -> void:

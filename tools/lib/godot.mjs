@@ -16,6 +16,7 @@ import { ROOT } from './repo.mjs';
 import { isStale } from './class_cache.mjs';
 import { register } from './run_ledger.mjs';
 import { waitForBudget, godotEstMB } from './mem_budget.mjs';
+import { waitForReservation } from './reservation.mjs';
 
 export const SCRIPT_ERROR = /SCRIPT ERROR|Parse Error|Compile Error|Failed to load script/;
 export const HEADLESS_TIMEOUT_MS = 10 * 60 * 1000;
@@ -228,6 +229,8 @@ export async function runGodot(args, { timeoutMs = HEADLESS_TIMEOUT_MS, cwd = RO
   // Soft RAM budget (mem_budget.mjs): a no-op unless GTAI_CAP_STATUS names a live cap status file.
   // The nested --import waits too: nothing holds a lock across it, it only delays its caller.
   await waitForBudget({ estMB: godotEstMB(), label: `godot ${args.join(' ')}`.slice(0, 120) });
+  // PF-14: a live perf-window reservation holds every non-perf run until it ends (reservation.mjs).
+  await waitForReservation({ kind: name ?? kindOf(args) });
   const entry = register({ kind: name ?? kindOf(args), root: cwd }); // machine-wide run ledger (run_ledger.mjs)
   try {
     return { ...(await runProcess(g.bin, full, { cwd, timeoutMs, env, stopOn, onLine, onSpawn: (pid) => entry.setChild(pid) })), name };

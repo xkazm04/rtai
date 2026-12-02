@@ -1,0 +1,314 @@
+{
+  "note": "Shrink-only (09 CH-04 phase 2): a test script that leaves shared state behind fails the unit run unless it is listed here with its owner area. gut_pre_run restores the baseline after every script, so a listed leak no longer reaches the next script; fix the teardown, then delete the line.",
+  "schema": "gtai.leak-allow/1",
+  "scripts": {
+    "res://tests/integration/test_cast_prologue_tracks.gd": {
+      "area": "01",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/integration/test_gauntlet_ghost_kill_feed.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/integration/test_gauntlet_kill_feed.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/integration/test_gauntlet_mastery.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/integration/test_quest1_kill_feed.gd": {
+      "area": "01",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_action_labels.gd": {
+      "area": "06",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_bonus_rank.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_bot_film_act.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_bot_street_machine.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_bot_street_stats.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_bot_street_wheel.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_campaign_cadence.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_cast_door.gd": {
+      "area": "05",
+      "leaks": "ViewMode.revision (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_controls_guard.gd": {
+      "area": "06",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_cover_input.gd": {
+      "area": "06",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_dead_bodies_walkable.gd": {
+      "area": "03",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_dent_car_top.gd": {
+      "area": "03",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_foe_sig.gd": {
+      "area": "04",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_foe_turret.gd": {
+      "area": "04",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_gauntlet_bonus_apply.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_gauntlet_bot_arena.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_gauntlet_bot_probe.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_gauntlet_bot_salt.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_gauntlet_kerf_wall.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_gauntlet_live_wave.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_gauntlet_pick_hold.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_gauntlet_pick_view.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_gauntlet_repair.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_gauntlet_rest.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_gauntlet_run.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_gauntlet_street.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_gauntlet_wave_stats.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_gauntlet_wave_timer.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_gauntlet_waves.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_ghost_boss_cut.gd": {
+      "area": "03",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_ghost_flight_hosts.gd": {
+      "area": "03",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_ghost_form_hud.gd": {
+      "area": "03",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_ghost_review_input.gd": {
+      "area": "03",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_kb_glyph_set.gd": {
+      "area": "06",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_kerf_boss_cap.gd": {
+      "area": "03",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_live_input_pad_first.gd": {
+      "area": "06",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_move_tally.gd": {
+      "area": "06",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_moves_off.gd": {
+      "area": "06",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_pad_glyph_art.gd": {
+      "area": "06",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_player_input.gd": {
+      "area": "06",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_player_settings.gd": {
+      "area": "06",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_pressure_takes.gd": {
+      "area": "03",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_prologue_battle.gd": {
+      "area": "01",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_prologue_dialogue.gd": {
+      "area": "01",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_prologue_encounter.gd": {
+      "area": "01",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_prologue_game.gd": {
+      "area": "01",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_prologue_new_game_path.gd": {
+      "area": "01",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_prologue_panic_gait.gd": {
+      "area": "01",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_prologue_pistol.gd": {
+      "area": "01",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_prologue_prompts.gd": {
+      "area": "01",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_prologue_pump_tell.gd": {
+      "area": "01",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_prologue_spawns.gd": {
+      "area": "01",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_prologue_street.gd": {
+      "area": "01",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_prologue_warden_catch.gd": {
+      "area": "01",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_prologue_yard.gd": {
+      "area": "01",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_prompt_device.gd": {
+      "area": "06",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_quest1_card.gd": {
+      "area": "01",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_quest1_city_heat.gd": {
+      "area": "01",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_quest1_sim_police.gd": {
+      "area": "01",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_quest_blade.gd": {
+      "area": "01",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_range_dummies.gd": {
+      "area": "06",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_rivet_self_blast.gd": {
+      "area": "03",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_rivet_self_blast_gauntlet.gd": {
+      "area": "03",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_rivet_wheel_pilot.gd": {
+      "area": "06",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_rivet_wheel_rest.gd": {
+      "area": "06",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_settings_panel_pad.gd": {
+      "area": "06",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_squad_cover_seam.gd": {
+      "area": "04",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_survival.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_survival_breather.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_survival_edge_marks.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_tonnage_spectral_draw.gd": {
+      "area": "05",
+      "leaks": "ViewMode.revision (census 2026-12-02, restore on)"
+    },
+    "res://tests/unit/test_view_mode.gd": {
+      "area": "05",
+      "leaks": "ViewMode.revision (census 2026-12-02, restore on)"
+    }
+  }
+}

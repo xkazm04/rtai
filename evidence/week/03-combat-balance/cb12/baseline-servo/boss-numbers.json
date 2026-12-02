@@ -1,0 +1,749 @@
+{
+  "schema": "gtai.boss-numbers/1",
+  "boss": "servo",
+  "game_flags": [],
+  "contended": true,
+  "quit_after": 14400,
+  "missing": 1,
+  "summary": {
+    "dodge": {
+      "n": 5,
+      "downed": 5,
+      "ttk_mean_s": 127.2,
+      "ttk_range_s": [
+        110.4,
+        143.3
+      ],
+      "taken_mean": 55.2,
+      "deaths": 0,
+      "fights_with_death": 0,
+      "hp_min_mean": 59.6,
+      "adds_landed_tries": [
+        0,
+        0
+      ],
+      "script_errors": 0,
+      "per_attack": {
+        "bay_hop": {
+          "tries": 10,
+          "landed": 3,
+          "rolled": 0,
+          "hit_rate": 0.3
+        },
+        "kamikaze": {
+          "tries": 16,
+          "landed": 0,
+          "rolled": 0,
+          "hit_rate": 0
+        },
+        "package_carpet": {
+          "tries": 12,
+          "landed": 0,
+          "rolled": 0,
+          "hit_rate": 0
+        },
+        "rotor_dash": {
+          "tries": 33,
+          "landed": 3,
+          "rolled": 8,
+          "hit_rate": 0.09
+        },
+        "rotor_dash_hot": {
+          "tries": 16,
+          "landed": 1,
+          "rolled": 3,
+          "hit_rate": 0.06
+        },
+        "scan_drop": {
+          "tries": 54,
+          "landed": 0,
+          "rolled": 0,
+          "hit_rate": 0
+        }
+      }
+    },
+    "human": {
+      "n": 4,
+      "downed": 4,
+      "ttk_mean_s": 135.3,
+      "ttk_range_s": [
+        118.5,
+        148.4
+      ],
+      "taken_mean": 132.5,
+      "deaths": 1,
+      "fights_with_death": 1,
+      "hp_min_mean": 22.5,
+      "adds_landed_tries": [
+        0,
+        0
+      ],
+      "script_errors": 0,
+      "per_attack": {
+        "bay_hop": {
+          "tries": 8,
+          "landed": 2,
+          "rolled": 0,
+          "hit_rate": 0.25
+        },
+        "kamikaze": {
+          "tries": 10,
+          "landed": 0,
+          "rolled": 0,
+          "hit_rate": 0
+        },
+        "package_carpet": {
+          "tries": 12,
+          "landed": 0,
+          "rolled": 0,
+          "hit_rate": 0
+        },
+        "rotor_dash": {
+          "tries": 28,
+          "landed": 12,
+          "rolled": 2,
+          "hit_rate": 0.43
+        },
+        "rotor_dash_hot": {
+          "tries": 14,
+          "landed": 3,
+          "rolled": 3,
+          "hit_rate": 0.21
+        },
+        "scan_drop": {
+          "tries": 47,
+          "landed": 0,
+          "rolled": 0,
+          "hit_rate": 0
+        }
+      }
+    },
+    "stand": {
+      "n": 5,
+      "downed": 0,
+      "ttk_mean_s": null,
+      "ttk_range_s": null,
+      "taken_mean": 1184,
+      "deaths": 50,
+      "fights_with_death": 5,
+      "hp_min_mean": 0,
+      "adds_landed_tries": [
+        0,
+        0
+      ],
+      "script_errors": 0,
+      "per_attack": {
+        "rotor_dash": {
+          "tries": 112,
+          "landed": 100,
+          "rolled": 0,
+          "hit_rate": 0.89
+        },
+        "scan_drop": {
+          "tries": 124,
+          "landed": 0,
+          "rolled": 0,
+          "hit_rate": 0
+        },
+        "bay_hop": {
+          "tries": 6,
+          "landed": 4,
+          "rolled": 0,
+          "hit_rate": 0.67
+        },
+        "kamikaze": {
+          "tries": 2,
+          "landed": 0,
+          "rolled": 0,
+          "hit_rate": 0
+        },
+        "package_carpet": {
+          "tries": 6,
+          "landed": 0,
+          "rolled": 0,
+          "hit_rate": 0
+        },
+        "rotor_dash_hot": {
+          "tries": 3,
+          "landed": 3,
+          "rolled": 0,
+          "hit_rate": 1
+        }
+      }
+    }
+  },
+  "runs": {
+    "dodge": [
+      {
+        "seed": 1,
+        "down_s": 121.1,
+        "hp_left": 0,
+        "phase": 3,
+        "taken": 22,
+        "deaths": 0,
+        "tries": {
+          "bay_hop": 1,
+          "kamikaze": 2,
+          "package_carpet": 2,
+          "rotor_dash": 7,
+          "rotor_dash_hot": 3,
+          "scan_drop": 11
+        },
+        "landed": {
+          "servo": 1
+        },
+        "rolled": {
+          "rotor_dash": 2,
+          "rotor_dash_hot": 1
+        },
+        "hp_min": 78,
+        "repair_delay_s": 30,
+        "moves": {
+          "crates_smashed": 19,
+          "dive_hits": 0,
+          "dives": 4,
+          "drones_launched": 53,
+          "drones_shot": 22,
+          "marks": 15,
+          "parcel_hits": 1,
+          "parcels_landed": 49
+        },
+        "phase_ticks": null,
+        "adds": [
+          0,
+          0
+        ],
+        "ticks": 14267,
+        "script_errors": 0
+      },
+      {
+        "seed": 2,
+        "down_s": 140,
+        "hp_left": 0,
+        "phase": 3,
+        "taken": 50,
+        "deaths": 0,
+        "tries": {
+          "bay_hop": 2,
+          "kamikaze": 5,
+          "package_carpet": 2,
+          "rotor_dash": 8,
+          "rotor_dash_hot": 4,
+          "scan_drop": 11
+        },
+        "landed": {
+          "bay_hop": 1,
+          "rotor_dash": 1
+        },
+        "rolled": {
+          "rotor_dash": 1,
+          "rotor_dash_hot": 1
+        },
+        "hp_min": 70,
+        "repair_delay_s": 30,
+        "moves": {
+          "crates_smashed": 12,
+          "dive_hits": 0,
+          "dives": 8,
+          "drones_launched": 59,
+          "drones_shot": 22,
+          "marks": 17,
+          "parcel_hits": 0,
+          "parcels_landed": 51
+        },
+        "phase_ticks": null,
+        "adds": [
+          0,
+          0
+        ],
+        "ticks": 14261,
+        "script_errors": 0
+      },
+      {
+        "seed": 3,
+        "down_s": 110.4,
+        "hp_left": 0,
+        "phase": 3,
+        "taken": 30,
+        "deaths": 0,
+        "tries": {
+          "bay_hop": 2,
+          "kamikaze": 2,
+          "package_carpet": 3,
+          "rotor_dash": 5,
+          "rotor_dash_hot": 2,
+          "scan_drop": 10
+        },
+        "landed": {
+          "rotor_dash": 1
+        },
+        "rolled": {
+          "rotor_dash": 1
+        },
+        "hp_min": 70,
+        "repair_delay_s": 30,
+        "moves": {
+          "crates_smashed": 4,
+          "dive_hits": 0,
+          "dives": 4,
+          "drones_launched": 52,
+          "drones_shot": 19,
+          "marks": 15,
+          "parcel_hits": 0,
+          "parcels_landed": 46
+        },
+        "phase_ticks": null,
+        "adds": [
+          0,
+          0
+        ],
+        "ticks": 14279,
+        "script_errors": 0
+      },
+      {
+        "seed": 4,
+        "down_s": 143.3,
+        "hp_left": 0,
+        "phase": 3,
+        "taken": 124,
+        "deaths": 0,
+        "tries": {
+          "bay_hop": 2,
+          "kamikaze": 4,
+          "package_carpet": 4,
+          "rotor_dash": 6,
+          "rotor_dash_hot": 4,
+          "scan_drop": 12
+        },
+        "landed": {
+          "bay_hop": 1,
+          "rotor_dash_hot": 1,
+          "servo": 4
+        },
+        "rolled": {
+          "rotor_dash": 2,
+          "rotor_dash_hot": 1
+        },
+        "hp_min": 30,
+        "repair_delay_s": 30,
+        "moves": {
+          "crates_smashed": 11,
+          "dive_hits": 1,
+          "dives": 8,
+          "drones_launched": 71,
+          "drones_shot": 30,
+          "marks": 20,
+          "parcel_hits": 3,
+          "parcels_landed": 63
+        },
+        "phase_ticks": null,
+        "adds": [
+          0,
+          0
+        ],
+        "ticks": 14213,
+        "script_errors": 0
+      },
+      {
+        "seed": 5,
+        "down_s": 121.1,
+        "hp_left": 0,
+        "phase": 3,
+        "taken": 50,
+        "deaths": 0,
+        "tries": {
+          "bay_hop": 3,
+          "kamikaze": 3,
+          "package_carpet": 1,
+          "rotor_dash": 7,
+          "rotor_dash_hot": 3,
+          "scan_drop": 10
+        },
+        "landed": {
+          "bay_hop": 1,
+          "rotor_dash": 1
+        },
+        "rolled": {
+          "rotor_dash": 2
+        },
+        "hp_min": 50,
+        "repair_delay_s": 30,
+        "moves": {
+          "crates_smashed": 8,
+          "dive_hits": 0,
+          "dives": 6,
+          "drones_launched": 50,
+          "drones_shot": 18,
+          "marks": 14,
+          "parcel_hits": 0,
+          "parcels_landed": 44
+        },
+        "phase_ticks": null,
+        "adds": [
+          0,
+          0
+        ],
+        "ticks": 14285,
+        "script_errors": 0
+      }
+    ],
+    "human": [
+      {
+        "seed": 1,
+        "down_s": 139.8,
+        "hp_left": 0,
+        "phase": 3,
+        "taken": 182,
+        "deaths": 1,
+        "tries": {
+          "bay_hop": 2,
+          "kamikaze": 2,
+          "package_carpet": 4,
+          "rotor_dash": 7,
+          "rotor_dash_hot": 4,
+          "scan_drop": 11
+        },
+        "landed": {
+          "bay_hop": 2,
+          "rotor_dash": 4,
+          "servo": 1
+        },
+        "rolled": {
+          "rotor_dash_hot": 1
+        },
+        "hp_min": 0,
+        "repair_delay_s": 30,
+        "moves": {
+          "crates_smashed": 6,
+          "dive_hits": 0,
+          "dives": 4,
+          "drones_launched": 68,
+          "drones_shot": 19,
+          "marks": 17,
+          "parcel_hits": 1,
+          "parcels_landed": 64
+        },
+        "phase_ticks": null,
+        "adds": [
+          0,
+          0
+        ],
+        "ticks": 14279,
+        "script_errors": 0
+      },
+      {
+        "seed": 2,
+        "down_s": 134.3,
+        "hp_left": 0,
+        "phase": 3,
+        "taken": 138,
+        "deaths": 0,
+        "tries": {
+          "bay_hop": 2,
+          "kamikaze": 4,
+          "package_carpet": 2,
+          "rotor_dash": 8,
+          "rotor_dash_hot": 4,
+          "scan_drop": 11
+        },
+        "landed": {
+          "rotor_dash": 4,
+          "servo": 1
+        },
+        "rolled": {
+          "rotor_dash": 1,
+          "rotor_dash_hot": 2
+        },
+        "hp_min": 10,
+        "repair_delay_s": 30,
+        "moves": {
+          "crates_smashed": 15,
+          "dive_hits": 1,
+          "dives": 8,
+          "drones_launched": 59,
+          "drones_shot": 14,
+          "marks": 17,
+          "parcel_hits": 0,
+          "parcels_landed": 51
+        },
+        "phase_ticks": null,
+        "adds": [
+          0,
+          0
+        ],
+        "ticks": 14315,
+        "script_errors": 0
+      },
+      {
+        "seed": 4,
+        "down_s": 148.4,
+        "hp_left": 0,
+        "phase": 3,
+        "taken": 90,
+        "deaths": 0,
+        "tries": {
+          "bay_hop": 2,
+          "kamikaze": 2,
+          "package_carpet": 5,
+          "rotor_dash": 7,
+          "rotor_dash_hot": 3,
+          "scan_drop": 13
+        },
+        "landed": {
+          "rotor_dash": 1,
+          "rotor_dash_hot": 2
+        },
+        "rolled": {
+          "rotor_dash": 1
+        },
+        "hp_min": 40,
+        "repair_delay_s": 30,
+        "moves": {
+          "crates_smashed": 14,
+          "dive_hits": 0,
+          "dives": 4,
+          "drones_launched": 73,
+          "drones_shot": 21,
+          "marks": 19,
+          "parcel_hits": 0,
+          "parcels_landed": 69
+        },
+        "phase_ticks": null,
+        "adds": [
+          0,
+          0
+        ],
+        "ticks": 14267,
+        "script_errors": 0
+      },
+      {
+        "seed": 5,
+        "down_s": 118.5,
+        "hp_left": 0,
+        "phase": 3,
+        "taken": 120,
+        "deaths": 0,
+        "tries": {
+          "bay_hop": 2,
+          "kamikaze": 2,
+          "package_carpet": 1,
+          "rotor_dash": 6,
+          "rotor_dash_hot": 3,
+          "scan_drop": 12
+        },
+        "landed": {
+          "rotor_dash": 3,
+          "rotor_dash_hot": 1
+        },
+        "rolled": {},
+        "hp_min": 40,
+        "repair_delay_s": 30,
+        "moves": {
+          "crates_smashed": 4,
+          "dive_hits": 0,
+          "dives": 4,
+          "drones_launched": 50,
+          "drones_shot": 13,
+          "marks": 14,
+          "parcel_hits": 0,
+          "parcels_landed": 46
+        },
+        "phase_ticks": null,
+        "adds": [
+          0,
+          0
+        ],
+        "ticks": 14315,
+        "script_errors": 0
+      }
+    ],
+    "stand": [
+      {
+        "seed": 1,
+        "down_s": null,
+        "hp_left": 0.704545454545455,
+        "phase": 1,
+        "taken": 1170,
+        "deaths": 10,
+        "tries": {
+          "rotor_dash": 25,
+          "scan_drop": 26
+        },
+        "landed": {
+          "rotor_dash": 24,
+          "servo": 25
+        },
+        "rolled": {},
+        "hp_min": 0,
+        "repair_delay_s": 30,
+        "moves": {
+          "crates_smashed": 17,
+          "dive_hits": 0,
+          "dives": 0,
+          "drones_launched": 75,
+          "drones_shot": 46,
+          "marks": 25,
+          "parcel_hits": 27,
+          "parcels_landed": 75
+        },
+        "phase_ticks": null,
+        "adds": [
+          0,
+          0
+        ],
+        "ticks": 14123,
+        "script_errors": 0
+      },
+      {
+        "seed": 2,
+        "down_s": null,
+        "hp_left": 0.818181818181818,
+        "phase": 1,
+        "taken": 1190,
+        "deaths": 10,
+        "tries": {
+          "rotor_dash": 25,
+          "scan_drop": 26
+        },
+        "landed": {
+          "rotor_dash": 22,
+          "servo": 30
+        },
+        "rolled": {},
+        "hp_min": 0,
+        "repair_delay_s": 30,
+        "moves": {
+          "crates_smashed": 9,
+          "dive_hits": 0,
+          "dives": 0,
+          "drones_launched": 75,
+          "drones_shot": 42,
+          "marks": 25,
+          "parcel_hits": 34,
+          "parcels_landed": 75
+        },
+        "phase_ticks": null,
+        "adds": [
+          0,
+          0
+        ],
+        "ticks": 14147,
+        "script_errors": 0
+      },
+      {
+        "seed": 3,
+        "down_s": null,
+        "hp_left": 0.277272727272727,
+        "phase": 3,
+        "taken": 1112,
+        "deaths": 10,
+        "tries": {
+          "bay_hop": 6,
+          "kamikaze": 2,
+          "package_carpet": 6,
+          "rotor_dash": 14,
+          "rotor_dash_hot": 3,
+          "scan_drop": 20
+        },
+        "landed": {
+          "bay_hop": 4,
+          "rotor_dash": 9,
+          "rotor_dash_hot": 3,
+          "servo": 34
+        },
+        "rolled": {},
+        "hp_min": 0,
+        "repair_delay_s": 30,
+        "moves": {
+          "crates_smashed": 7,
+          "dive_hits": 2,
+          "dives": 4,
+          "drones_launched": 109,
+          "drones_shot": 52,
+          "marks": 28,
+          "parcel_hits": 37,
+          "parcels_landed": 105
+        },
+        "phase_ticks": null,
+        "adds": [
+          0,
+          0
+        ],
+        "ticks": 14093,
+        "script_errors": 0
+      },
+      {
+        "seed": 4,
+        "down_s": null,
+        "hp_left": 0.704545454545455,
+        "phase": 1,
+        "taken": 1242,
+        "deaths": 10,
+        "tries": {
+          "rotor_dash": 24,
+          "scan_drop": 26
+        },
+        "landed": {
+          "rotor_dash": 23,
+          "servo": 31
+        },
+        "rolled": {},
+        "hp_min": 0,
+        "repair_delay_s": 30,
+        "moves": {
+          "crates_smashed": 6,
+          "dive_hits": 0,
+          "dives": 0,
+          "drones_launched": 78,
+          "drones_shot": 46,
+          "marks": 26,
+          "parcel_hits": 31,
+          "parcels_landed": 75
+        },
+        "phase_ticks": null,
+        "adds": [
+          0,
+          0
+        ],
+        "ticks": 14123,
+        "script_errors": 0
+      },
+      {
+        "seed": 5,
+        "down_s": null,
+        "hp_left": 0.781818181818182,
+        "phase": 1,
+        "taken": 1206,
+        "deaths": 10,
+        "tries": {
+          "rotor_dash": 24,
+          "scan_drop": 26
+        },
+        "landed": {
+          "rotor_dash": 22,
+          "servo": 27
+        },
+        "rolled": {},
+        "hp_min": 0,
+        "repair_delay_s": 30,
+        "moves": {
+          "crates_smashed": 12,
+          "dive_hits": 0,
+          "dives": 0,
+          "drones_launched": 78,
+          "drones_shot": 43,
+          "marks": 26,
+          "parcel_hits": 30,
+          "parcels_landed": 78
+        },
+        "phase_ticks": null,
+        "adds": [
+          0,
+          0
+        ],
+        "ticks": 14141,
+        "script_errors": 0
+      }
+    ]
+  }
+}

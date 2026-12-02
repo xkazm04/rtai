@@ -31,6 +31,11 @@ const N17_RIVET: PackedStringArray = [
 	"--rivet-gun-diag"
 ]
 
+## The gun and drawn-figure befores, routed to _gun.
+const GUN_FLAGS: PackedStringArray = [
+	"--rivet-knock", "--rivet-reload", "--gun-recoil-draw", "--armed-run"
+]
+
 static var _read: bool = false
 
 
@@ -64,22 +69,33 @@ static func apply(args: PackedStringArray = OS.get_cmdline_user_args()) -> void:
 			or arg.get_slice("=", 0) in N17_RIVET
 		):
 			_walk(arg)
-		elif arg == "--rivet-knock=off":
-			RivetKnock.enabled = false
-		elif arg == "--rivet-reload=off":
-			RivetReload.enabled = false
-		elif arg.begins_with("--gun-recoil-draw=") or arg.begins_with("--armed-run="):
+		elif arg.get_slice("=", 0) in GUN_FLAGS:
 			_gun(arg)
 		elif arg in WINDUP_FLAGS:
 			_windup(arg)
 		elif arg.begins_with("--ghost-"):
 			_ghost(arg)
+	_art(args)
+
+
+## wk 05 GA-10: the art_variants.json rows picked by default or --art-<id>=on|off, taken over the
+## shipped sheets before any card loads; GA-19: --strike-cards=on (the patrol and SWAT strikes).
+static func _art(args: PackedStringArray) -> void:
+	RiotAttackCard.strikes = args.has("--strike-cards=on")
+	var rows: Array[Dictionary] = ArtVariants.load_rows()
+	if not rows.is_empty():
+		@warning_ignore("return_value_discarded")
+		ArtVariants.apply(rows, ArtVariants.picks(rows, args))
 
 
 ## n34 recoil R1: --gun-recoil-draw=on the drawn arm/gun recoil; n35 armedrun: --armed-run=off a
 ## shot while he moves latches the standing fire cell (the before).
 static func _gun(arg: String) -> void:
-	if arg.begins_with("--gun-recoil-draw="):
+	if arg == "--rivet-knock=off":
+		RivetKnock.enabled = false
+	elif arg == "--rivet-reload=off":
+		RivetReload.enabled = false
+	elif arg.begins_with("--gun-recoil-draw="):
 		RivetRecoilDraw.enabled = arg == "--gun-recoil-draw=on"
 	elif arg.begins_with("--armed-run="):
 		RivetArmedRun.enabled = arg != "--armed-run=off"
