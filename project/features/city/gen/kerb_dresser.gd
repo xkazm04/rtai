@@ -33,6 +33,8 @@ func prop(g: CityGen, b: ChunkBuild, tex: int, p: Vector2, rot: float) -> void:
 
 
 func dress(g: CityGen, b: ChunkBuild, t: Vector2i, rot: float, horiz: bool) -> void:
+	if CityOpenings.of_tile(g, _block_side(t, horiz)) != CityOpenings.NONE:
+		return  # w07 VC-13: an alley or court mouth stays clear (no lamp, prop or parked car)
 	var along: int = t.x if horiz else t.y
 	var c: Vector2 = TilePainter.origin(t) + Vector2(4.0, 4.0)
 	var busy: Array[Vector2] = []  # tile-local u spans the wall prop must keep clear of
@@ -96,6 +98,13 @@ func _wall_prop(g: CityGen, b: ChunkBuild, t: Vector2i, rot: float, busy: Array[
 
 
 ## Whether the kerb tile's back edge faces a plaza block (open paving, no wall to lean on).
+## The block tile across the sidewalk from kerb tile t.
+static func _block_side(t: Vector2i, horiz: bool) -> Vector2i:
+	var m: int = (t.y if horiz else t.x) % CityGen.PERIOD
+	var out: int = -1 if m == 0 else 1
+	return t + (Vector2i(0, out) if horiz else Vector2i(out, 0))
+
+
 static func _faces_plaza(g: CityGen, t: Vector2i, horiz: bool) -> bool:
 	var m: int = (t.y if horiz else t.x) % CityGen.PERIOD
 	var out: int = -1 if m == 0 else 1

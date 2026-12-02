@@ -39,6 +39,9 @@ func paint(g: CityGen, b: ChunkBuild, ti: int, tj: int) -> int:
 		return _street(g, b, t, my <= 2)
 	if g.rnd(floori(float(ti) / PERIOD), floori(float(tj) / PERIOD), 0, 5) < zone.plaza_share:
 		return _plaza(g, b, t)
+	var opening: int = CityOpenings.of_tile(g, t)  # w07 VC-13: alleys and courts
+	if opening != CityOpenings.NONE:
+		return OpeningPainter.paint(g, b, _kerb, t, opening)
 	return _blocks.paint(g, b, t)
 
 

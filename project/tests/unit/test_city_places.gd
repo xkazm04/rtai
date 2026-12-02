@@ -40,6 +40,8 @@ func test_every_door_is_walkable_sidewalk_outside_its_block() -> void:
 		var door: Vector2 = p["door"]
 		var block: Rect2i = p["block"]
 		assert_eq(_cell_at(cell), SimConst.C_WALK, "%s door on a walk cell" % id)
+		if p.has("opening"):
+			continue  # w07 VC-13: an alley or court place stands inside its block
 		var wall_m: float = block.end.y * SimConst.TILE_M
 		assert_between(door.y - wall_m, 0.0, CityGen.WALK_M, "%s door on the frontage" % id)
 		var facing: Vector2 = p["facing"]
