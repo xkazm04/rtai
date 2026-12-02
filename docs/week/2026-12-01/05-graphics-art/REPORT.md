@@ -34,6 +34,15 @@ close strikes under `--foe-close=answer`.
 
 Read: with the flag on, patrol and SWAT draw a whole figure at both pitches through the strike in the studio, and off is the cut parts (the "no cut parts" bar for these two, studio only; 04's take still to come). The rows step in order. The **contractor is not right yet**: his mid cell is the strike sheet's recovery row and the strike tick falls back to the shot sheet, so his strike clip and the shot-tell row overlap; to debug next. The 300 px idle-to-mid bar is not measured: the new idle exposure lands after the strike starts (the idle cell is already strike row 2), so the `changed_px` figures in the JSON are not a valid idle-to-mid diff.
 
+### Session 3 decision lines
+- [2026-12-02] DECISION 05 wk GA-06 claw p55: variant row `melee55` (default off): two Codex plate edits of `p55/rivet_strike.png` (the wind-up column at all 8 facings, the strike cells at 270/315: pincer at collar or shoulder height, the spike hose tucked), fitted by body IoU with the shipped 16-row sole band pasted back byte-exact; drawn reach within 10 % of 1.85 m on 1 -> 4 of 8 facings (135/225 stay +21/22 %: the planted stride boot, kept byte-exact by rule). `--art-melee55=off` is the before.
+- [2026-12-02] DECISION 05 wk GA-05 plasma p55 wind-up: the side wind-up cell's blade is 22 px shorter in the `plasma_blade` variant (0/45/270/315 = 2.69/3.07/3.15/3.20 m, was 3.67/3.69/3.58/3.76; 4 -> 5 of 8 within 10 %). Rejected: 30 px (a dagger). The rest needs a lower wind-up pose or 03 starting the strike cell earlier (the cut window opens while the blade is still raised).
+- [2026-12-02] DECISION 05 wk GA-19 contractor and SWAT p55: the contractor's strike card ships behind `--strike-cards` (cast_cards `strike` role; seated like `contractor_attack.png`); SWAT p55 redesigned from the p55 walk alone (his proportions). A strike sheet now gets its rows from `StreetWalkerCards._build` (before: only `_walk/_attack/_run` sheets were sliced, so a strike sheet drew whole).
+- [2026-12-02] DECISION 05 wk GA-22 icons: shipped under the plan's working names in `features/hud/art/run_icons/` (128 px, lossless, no mips), unwired until 02 names them.
+
+### Session 3 gate
+`evidence/run.mjs --no-bench` at `263fc51d3`: lint 22/22, scenarios 68/68, parity bit-exact, selftest goldens 11/11 and 5/5, release-compile 1,143/0 all PASS; unit tests failed once on `test_tell_studio` (it walked the new ruler rows as rounds). Fixed (`e406f1ee7`: it skips the `_close` rows), then the full unit suite at `e406f1ee7`: **5,515 passed, 0 failed, 2 skipped** (FLAKY 1: the known radio test in `test_audio_driving.gd`, 10 AF-01's).
+
 ## Session 2 (after the registry landed)
 
 Merged `int-week` at `7bcf3d59c` (registry). Every Godot and tools run went through the governor
@@ -175,6 +184,7 @@ Drawn reach in metres by facing. The bar is within ±10 % of hit reach plus 0.45
 - **09:** the flag registry, now on `int-week`, and the `--art-` prefix rule.
 - **04:** AI-02's `pistol_whip` and `rifle_butt` rows and phases, and confirmation that a strike sets `strike_arm` on cop rigs.
 - **07:** for GA-08, `chunk_view.gd` (VC-16 split) to pass each solid prop's footprint into a `PropCards.base(item, t, rot, at, ext)` call (or into `PropCards.draw`), behind `--city-bases`; the Day 4 takes (GA-21).
+- **03:** the plasma sword's cut window opens while the p55 wind-up cell still shows the raised blade; starting the strike cell at the cut would close the last three p55 reach facings.
 - **04:** a 64 px/m rush take on the merged tree with `--foe-close=answer --strike-cards=on` against `=off`, for the cut-parts frame count.
 - **Director:** union `launch_flags.json` rows with `wk-02-core` at merge (the merge-clash hook flagged it).
 - **08:** the OC-2 study package.
