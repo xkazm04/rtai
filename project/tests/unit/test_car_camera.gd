@@ -69,8 +69,19 @@ func test_the_rig_uses_the_speed_block_only_with_the_flag() -> void:
 	assert_eq(rig.ppm(), 48.0, "fixed: the before")
 	var sped: CameraRig = CameraRig.new()
 	sped._car_cam = CarCamera.new()
+	sped._car_cam.block_name = "speed"
 	sped.snap(&"car")
 	assert_eq(sped.ppm(), 36.0, "speed: rests at ppm_rest")
 	for t: int in range(1, 1200):
 		sped.step(t, Vector2(28.0, 0.0))
 	assert_almost_eq(sped.ppm(), 26.0, 0.1)
+
+
+func test_the_wide_block_is_the_on_foot_scale() -> void:
+	var wide: CameraRig = CameraRig.new()
+	wide._car_cam = CarCamera.new()
+	wide._car_cam.block_name = "wide"
+	wide.snap(&"car")
+	for t: int in range(1, 200):
+		wide.step(t, Vector2(28.0, 0.0))
+	assert_almost_eq(wide.ppm(), 32.0, 1e-4)

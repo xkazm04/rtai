@@ -1,0 +1,85 @@
+{
+  "doc": "w07 VC-06: dev/gauntlet seeds 1-5, average bot; on = --street-cars=on --car-combat=on, off = no flags. wave_reached and the death (gtai.gauntlet-run/1 results).",
+  "runs": {
+    "1": {
+      "off": {
+        "death": {
+          "by": "sentry_turret",
+          "wave": 10
+        },
+        "wave_reached": 10
+      },
+      "on": {
+        "death": {
+          "by": "robot_gunner",
+          "wave": 10
+        },
+        "wave_reached": 10
+      }
+    },
+    "2": {
+      "off": {
+        "death": {
+          "by": "stomp",
+          "wave": 5
+        },
+        "wave_reached": 5
+      },
+      "on": {
+        "death": {
+          "by": "stomp",
+          "wave": 5
+        },
+        "wave_reached": 5
+      }
+    },
+    "3": {
+      "off": {
+        "death": {
+          "by": "swat",
+          "wave": 7
+        },
+        "wave_reached": 7
+      },
+      "on": {
+        "death": {
+          "by": "stomp",
+          "wave": 5
+        },
+        "wave_reached": 5
+      }
+    },
+    "4": {
+      "off": {
+        "death": {
+          "by": "sentry_turret",
+          "wave": 6
+        },
+        "wave_reached": 6
+      },
+      "on": {
+        "death": {
+          "by": "sentry_turret",
+          "wave": 6
+        },
+        "wave_reached": 6
+      }
+    },
+    "5": {
+      "off": {
+        "death": {
+          "by": "sentry_turret",
+          "wave": 8
+        },
+        "wave_reached": 8
+      },
+      "on": {
+        "death": {
+          "by": "sentry_turret",
+          "wave": 6
+        },
+        "wave_reached": 6
+      }
+    }
+  }
+}

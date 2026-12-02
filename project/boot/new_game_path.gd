@@ -72,6 +72,8 @@ func open_prologue(game: Quest1Game, restored: PrologueGame = null) -> void:
 	game.card.hide_all()
 	game.add_child(prologue)
 	prologue.boot()
+	@warning_ignore("return_value_discarded")
+	Quest1PauseShell.prologue_host(prologue, game._settings_panel)  # UX-02: pause in the prologue
 	if prologue.encounter == null:
 		return
 	if saving and restored == null:

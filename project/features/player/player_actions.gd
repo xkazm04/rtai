@@ -102,6 +102,9 @@ func install() -> void:
 			):
 				continue
 			InputMap.action_add_event(id, ev)
+	# UX-08: the player's saved binding rows over the table defaults (sessions reinstall)
+	@warning_ignore("return_value_discarded")
+	BindingRows.apply(SettingsStore.shared().bindings())
 
 
 ## d9-handheld: the table's `menu_pad` buttons added to the engine's ui_* actions (idempotent),

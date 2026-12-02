@@ -5,6 +5,7 @@ var _device: StringName
 
 
 func before_each() -> void:
+	SettingsStore.shared().override(&"ux_pause_menu", false)  # the card's own pause (the before)
 	_device = DeviceProfile.shared().id
 	_args = LaunchArgs.unknown()
 	for flag: String in LaunchArgs.known():
@@ -14,6 +15,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	SettingsStore.shared().override(&"ux_pause_menu", true)
 	LaunchArgs.parse(_args)
 	@warning_ignore("return_value_discarded")
 	DeviceProfile.select(String(_device))

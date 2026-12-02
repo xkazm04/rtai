@@ -22,17 +22,17 @@ test('counts skip the first second and read the strip and node counts', () => {
   assert.equal(c.nodes_max, 1000);
 });
 
-test('tolerances: draws +8 % or +30, nodes +10 %, texture +32 MB, any rise of the rest', () => {
+test('tolerances: draws +8 % or +30, nodes +20, texture +32 MB, any rise of the rest', () => {
   const base = { draws_p50: 300, nodes_max: 1000, tex_mb_end: 500, cold: 0, orphans_end: 3 };
-  assert.deepEqual(regressions(base, { draws_p50: 330, nodes_max: 1100, tex_mb_end: 532, cold: 0, orphans_end: 3 }), []);
-  const r = regressions(base, { draws_p50: 331, nodes_max: 1101, tex_mb_end: 533, cold: 1, orphans_end: 4 });
+  assert.deepEqual(regressions(base, { draws_p50: 330, nodes_max: 1020, tex_mb_end: 532, cold: 0, orphans_end: 3 }), []);
+  const r = regressions(base, { draws_p50: 331, nodes_max: 1021, tex_mb_end: 533, cold: 1, orphans_end: 4 });
   assert.deepEqual(r.map((x) => x.metric), ['draws_p50', 'nodes_max', 'tex_mb_end', 'cold', 'orphans_end']);
 });
 
 test('the planted faults each name their metric', () => {
   const base = countsOf(DOC);
   const coldKill = { ...base, cold: base.cold + 1 };
-  const leak = { ...base, nodes_end: base.nodes_end + 20 * 10, orphans_end: base.orphans_end + 1 };
+  const leak = { ...base, nodes_end: base.nodes_end + 20 * 3 };
   assert.deepEqual(regressions(base, coldKill).map((x) => x.metric), ['cold']);
   assert.ok(regressions(base, leak).some((x) => x.metric === 'nodes_end'));
 });

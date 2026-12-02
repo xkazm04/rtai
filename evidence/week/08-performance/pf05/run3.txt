@@ -1,0 +1,4 @@
+FAIL city: orphans_end 12 -> 13 (any rise) [draws p50 676, nodes max 3439, tex 931.8 MB, cold 17, pipelines 4]
+PASS street: no count rose [draws p50 422, nodes max 1870, tex 668.7 MB, cold 27, pipelines 8]
+PASS range: no count rose [draws p50 279, nodes max 1793, tex 837 MB, cold 29, pipelines 10]
+check: FAIL; logs C:\Users\kazda\kiro\gtai-wt\wk-08-performance\build\perf\check\2026-12-02T00-47-39-020Z

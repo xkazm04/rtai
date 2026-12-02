@@ -166,6 +166,30 @@
       "minLength": 1,
       "type": "string"
     },
+    "drive_by": {
+      "additionalProperties": false,
+      "properties": {
+        "doc": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "rate_k": {
+          "maximum": 2,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "spread_deg": {
+          "maximum": 45,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "rate_k",
+        "spread_deg"
+      ],
+      "type": "object"
+    },
     "ram": {
       "additionalProperties": false,
       "properties": {
@@ -229,6 +253,40 @@
       "required": [
         "seat_share"
       ],
+      "type": "object"
+    },
+    "street_cars": {
+      "additionalProperties": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "at": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "kind": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "at",
+            "kind"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "properties": {
+        "doc": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
       "type": "object"
     },
     "wrecks": {
