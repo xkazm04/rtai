@@ -167,3 +167,113 @@ Both probes are deterministic: seed 1 run twice gives identical JSON.
   - keep `run`;
   - ship `answer` with the harder waves;
   - ship `answer` with a smaller hit (03 owns the 2.0 HP number).
+
+
+# Session 3 (2026-12-02): requests from other areas (saved by the director)
+
+The branch was fast-forwarded to int-week `d37746c08`. At `e93e59b1b` the full gate passes: lint, unit 5883/0/2 skipped, scenarios 71/71, parity exact, selftest, export audit 0 failed. With the new flags absent, quest 1's pinned hash is unchanged.
+
+| Item | Status | Commits | Flag (default / before) |
+|---|---|---|---|
+| AI-11 bot styles: signature, batch `--bot-style`, 20 × 10 baselines | PARTIAL: kite meets its bar; rush and camp miss | `b938af039`, `a12caaab1`, `f6eeea4d6` | `--bot-style` (brawl / brawl) |
+| AI-16 guard sight through `StageCells.first_solid` | DONE | `38bb8b7b3` | rides 07's `--city-cover` (off) |
+| Wave-request and roster API for 07 (`FoeArrivals`) | DONE: API and unit tests; 07 wires it | `1d61f1fb0` | none |
+| AI-08 city cop fire, owner C2 = b | PARTIAL: sim mechanism, parity and probe | `6283f3a23`, `e93e59b1b`, `f6eeea4d6` | `--cop-fire` (off / off), now `sim: true` |
+| AI-09, cop search for 02, 64 px/m take for 05 | NOT STARTED | | |
+
+AI-08 still lacks the aim-line view, stills, film and a quest 1 run.
+
+## AI-11 bot styles (average bot, greedy picks, seeds 1-20, 10 waves; `evidence/week/04-ai/ai11/table/styles.md`)
+
+| style | runs with a result | cleared wave 1 | median target m | melee kill % | near cover % | bar |
+|---|---|---|---|---|---|---|
+| kite | 19 | 18 of 20 | 8 | 2.5 | – | met |
+| rush | 20 | 20 | 3 | 58.7 | – | ≥ 70 % missed |
+| camp | 20 | 20 | 4 | 50.9 | 18 | ≥ 40 % missed |
+| brawl | 20 | 20 | – | – | – | – |
+
+- **Kite** loses 77 HP on wave 1, against 15.6 for brawl. Only 4 of 20 runs reach wave 4.
+- **Rush** reaches waves as well as brawl does: 17 of 20 runs reach wave 5.
+- **Camp** first froze 15 of 20 runs: hidden from every foe, nobody took damage for 60 s and the gauntlet aborted. It now peeks out as a brawler for 1.5 s every 3 s.
+- **Brawl** writes no style block, so its results are unchanged.
+
+## AI-16 quest 1 guard sight (`--city-cover`)
+- **Sight check:** `GuardCellSight` is installed from `StageCover.cull` on the first cull with cover on. Its line test combines the body-wide route-map test with `first_solid`.
+- **Where it runs:** `GuardTell.step` checks the line when a tell starts, and `GuardBrain.step` checks it when a burst starts.
+- **Probe:** `dev/guard/guard_sight_probe.tscn`; evidence in `evidence/week/04-ai/ai16/`.
+
+| run | tells and bursts started | started into a wall | paid at tick | Rivet damage |
+|---|---|---|---|---|
+| cover on, before | 26 | 3 | 19016 | 79.6 |
+| cover on, after | 22 | 0 (bar 0) | 19004 | 74.8 |
+| cover off | 19 | 1 | 19109 | 68.8 |
+
+With the flag absent, these scenarios are unchanged: `quest1_input`, `quest_collect_call`, `arena_city`, `rivet_city_fight` and `quest1_city_cover`.
+
+## For 07: `FoeArrivals` (`project/features/combat/squad/foe_arrivals.gd`, on `ArenaSquad.arrivals`)
+- **`request(vehicle: StringName, crew: Array[StringName], mark: Vector2, head: Vector2, wave: int) -> FoeArrivals.Request`**
+  - `vehicle` is `&"cruiser"` or `&"van"`; `crew` holds `enemies.json` ids.
+  - Emits `requested(request)`.
+  - Ids count 1, 2, … within a run, so replays match.
+- **`unload(request, squad: ArenaSquad, arena: CombatArena, car_at: Vector2, car_head: Vector2) -> Array[Fighter]`**
+  - Call it on `VehicleArrival.arrived`.
+  - The crew spawns through `ArenaSquad.spawn_member` at `door_point()`: on the car's right side, 1.2 m out, members 1.1 m apart, facing out.
+  - A second call returns the same members and spawns nobody.
+- **`lost(request)`:** the car never arrives, so the crew never spawns.
+- **Also available:** `pending()`, `Request.state` (`driving`, `unloaded` or `lost`) and `Request.members`.
+- **07 adds:** the listener, the car spawn and drive-in, the `--car-arrivals` flag, and which wave triggers it.
+
+## AI-08 told city cop rounds (owner C2 = b: rounds stop at Rivet and do no damage)
+- **Aiming:** in both native and the reference, an engaged cop first enters `M_AIM` (mode 5) for `PT_TELL_S`. It holds its heading for the last `PT_LOCK_S`, then fires.
+- **Stopping:** with `PT_ROUND_HITS`, a round inside Rivet's body radius + 0.1 m stops and is counted in `flow_stats()[FS_BODY_STOPS]`, outside the state hash.
+- **Unchanged:** with the tell at 0, the code takes the same random draws in the same order.
+- **Tuning:** `heat.json city.cop_tell_s` 0.45 and `cop_lock_s` 0.15. They apply only under `--cop-fire=stop|on`.
+- **Tests:** `test_city_cop_fire.gd`. Native matches the reference for 1500 ticks, and every round comes after at least 26 aiming ticks. Parity is exact.
+
+Police probe, on foot, 10 seeds per heat level (`evidence/week/04-ai/ai08/foot-off`, `foot-stop`):
+
+| heat | rounds (off → stop) | through Rivet % | stopped at Rivet | peds killed |
+|---|---|---|---|---|
+| 1 | 84 → 70 | 35.7 → 1.4 | 12 | 18 → 19 |
+| 2 | 110 → 100 | 31.8 → 0 | 14 | 36 → 36 |
+| 3 | 146 → 126 | 34.9 → 7.9 | 17 | 50 → 38 |
+
+- **Through Rivet (bar 0):** missed at heats 1 and 3. The probe counts a round as through Rivet within 0.6 m, which is wider than the stop circle, so the leftovers are likely near misses. That is not checked.
+- **Bystanders killed (bar −80 %):** missed.
+
+## Decision lines (session 3)
+- [2026-12-02] DECISION ai: AI-11 style baselines (20 × 10, average bot).
+  - Kite: median target distance 8 m (bar met).
+  - Rush: 58.7 % melee kills (bar 70 missed).
+  - Camp: 18 % of time near cover (bar 40 missed). Camp peeks out 1.5 s every 3 s, because a fully hidden bot froze 15 of 20 runs.
+  - Kite loses 77 HP on wave 1, against 15.6 for brawl.
+- [2026-12-02] DECISION ai: under 07's `--city-cover`, quest 1 guards see through `StageCells.first_solid` (`GuardCellSight`).
+  - Tells and bursts started into a wall: 3 of 26 → 0 of 22.
+  - Quest 1 still pays (tick 19016 → 19004).
+  - With the flag absent, nothing changes.
+  - 07 may turn `--city-cover` on.
+- [2026-12-02] DECISION ai: `FoeArrivals` is the wave-request and roster API for 07's VC-17 (`request`, `unload` and `lost` on `ArenaSquad.arrivals`). The trigger and the car are 07's.
+- [2026-12-02] DECISION ai: `--cop-fire=stop` (owner C2 b) is built and stays default off.
+  - Rounds through Rivet: 35.7/31.8/34.9 % → 1.4/0/7.9 % at heat 1-3.
+  - Every round is told with a 0.45 s aim, the last 0.15 s locked.
+  - Bystanders killed: 18/36/50 → 19/36/38.
+  - Default on waits for the aim-line view and a film.
+- [2026-12-02] DECISION debt: `tools/debt/accepted.jsonl` gains `dev/guard` 397 → 513 and `dev/sim` → 2884.
+
+## Needs
+- **07:**
+  - Wire `FoeArrivals`.
+  - `--city-cover` no longer waits on 04.
+  - Confirm the 4-line AI-16 install block in `project/boot/collect_call/stage_cover.gd`.
+- **09 / director:** `GuardPursuit` gained a `route_map()` getter, 3 lines in `project/features/combat/guard_pursuit.gd`.
+
+## Still open
+1. AI-08: the aim-line view, stills and film.
+2. AI-09 pursuit (C3 = c).
+3. 02's cop search around `CityHeat.zone()`.
+4. 05's 64 px/m take.
+5. The rest of the plan.
+
+## For the owner
+- C2 (b) is built behind `--cop-fire=stop`. There is no film yet, and the aim line is not drawn.
+- The kite bot is weak, losing 77 HP on wave 1.
