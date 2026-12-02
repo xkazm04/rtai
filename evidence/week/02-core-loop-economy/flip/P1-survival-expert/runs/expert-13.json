@@ -1,0 +1,667 @@
+{
+  "controls": "wheel",
+  "directional_contacts": 137,
+  "mode": "survival",
+  "mods": {
+    "damage": 1.1,
+    "guard_meter": 1.375,
+    "hp_max": 1.375,
+    "regen": 1.1,
+    "speed": 1.1
+  },
+  "picks": [
+    {
+      "offered": [
+        "stat_hp_max_10",
+        "weapon_pistol",
+        "weapon_katana"
+      ],
+      "paid": false,
+      "rerolls": 0,
+      "taken": "stat_hp_max_10",
+      "wave": 1
+    },
+    {
+      "offered": [
+        "stat_damage_10",
+        "weapon_katana",
+        "ghost_tonnage"
+      ],
+      "paid": false,
+      "rerolls": 0,
+      "taken": "ghost_tonnage",
+      "wave": 2
+    },
+    {
+      "offered": [
+        "stat_damage_10",
+        "weapon_katana",
+        "ghost_tonnage"
+      ],
+      "paid": true,
+      "rerolls": 0,
+      "taken": "stat_damage_10",
+      "wave": 2
+    },
+    {
+      "offered": [
+        "stat_regen_10",
+        "weapon_flamethrower",
+        "weapon_katana"
+      ],
+      "paid": false,
+      "rerolls": 0,
+      "taken": "stat_regen_10",
+      "wave": 3
+    },
+    {
+      "offered": [
+        "weapon_chainsaw",
+        "weapon_hand_cannon",
+        "stat_speed_10"
+      ],
+      "paid": false,
+      "rerolls": 0,
+      "taken": "weapon_chainsaw",
+      "wave": 4
+    },
+    {
+      "offered": [
+        "weapon_chainsaw",
+        "weapon_hand_cannon",
+        "stat_speed_10"
+      ],
+      "paid": true,
+      "rerolls": 0,
+      "taken": "stat_speed_10",
+      "wave": 4
+    },
+    {
+      "offered": [
+        "weapon_plasma_rifle",
+        "effect_overkill_carry",
+        "ghost_dent"
+      ],
+      "paid": false,
+      "rerolls": 0,
+      "taken": "ghost_dent",
+      "wave": 5
+    },
+    {
+      "offered": [
+        "master_tonnage",
+        "weapon_rocket_launcher",
+        "stat_guard_meter_10"
+      ],
+      "paid": false,
+      "rerolls": 0,
+      "taken": "master_tonnage",
+      "wave": 6
+    },
+    {
+      "offered": [
+        "master_tonnage",
+        "weapon_rocket_launcher",
+        "stat_guard_meter_10"
+      ],
+      "paid": false,
+      "rerolls": 0,
+      "taken": "weapon_rocket_launcher",
+      "wave": 6
+    },
+    {
+      "offered": [
+        "master_tonnage",
+        "weapon_rocket_launcher",
+        "stat_guard_meter_10"
+      ],
+      "paid": true,
+      "rerolls": 0,
+      "taken": "stat_guard_meter_10",
+      "wave": 6
+    },
+    {
+      "offered": [
+        "weapon_hand_cannon",
+        "weapon_gatling",
+        "stat_guard_meter_25"
+      ],
+      "paid": false,
+      "rerolls": 0,
+      "taken": "weapon_gatling",
+      "wave": 7
+    },
+    {
+      "offered": [
+        "weapon_hand_cannon",
+        "weapon_gatling",
+        "stat_guard_meter_25"
+      ],
+      "paid": true,
+      "rerolls": 0,
+      "taken": "stat_guard_meter_25",
+      "wave": 7
+    },
+    {
+      "offered": [
+        "weapon_plasma_rifle",
+        "weapon_electro_baton",
+        "weapon_pistol"
+      ],
+      "paid": false,
+      "rerolls": 0,
+      "taken": "weapon_plasma_rifle",
+      "wave": 8
+    },
+    {
+      "offered": [
+        "stat_hp_max_25",
+        "weapon_machine_pistol",
+        "weapon_pistol"
+      ],
+      "paid": false,
+      "rerolls": 1,
+      "taken": "stat_hp_max_25",
+      "wave": 9
+    },
+    {
+      "offered": [
+        "ghost_ohm",
+        "weapon_plasma_sword",
+        "stat_regen_25"
+      ],
+      "paid": false,
+      "rerolls": 0,
+      "taken": "ghost_ohm",
+      "wave": 10
+    }
+  ],
+  "profile": "expert",
+  "purse": {
+    "earned": 380,
+    "left": 200,
+    "spent": 180
+  },
+  "rear_contacts": 39,
+  "schema": "gtai.gauntlet-run/1",
+  "seed": 13,
+  "ticks": 22272,
+  "wave_reached": 10,
+  "waves": [
+    {
+      "bond": {
+        "dent": 0.0,
+        "kerf": 0.0,
+        "ohm": 0.0,
+        "tonnage": 0.0
+      },
+      "cover_ticks": 6,
+      "damage_taken": 28.8000000000001,
+      "dashes": 0,
+      "enemies": {
+        "patrol_cop": 13
+      },
+      "form_seconds": {
+        "rivet": 38.27
+      },
+      "guard_deflects": 20,
+      "guard_ticks": 357,
+      "hits": 13,
+      "hits_gun": 0,
+      "hits_melee": 9,
+      "hp": {
+        "end": 71.1999999999999,
+        "max": 100.0,
+        "min": 71.1999999999999,
+        "repaired": 0.0,
+        "start": 100.0
+      },
+      "n": 1,
+      "rolls": 23,
+      "scrap": 19,
+      "seconds": 38.2666666666667,
+      "self_damage": 0.0,
+      "shots": 0,
+      "spawn_delayed": 12
+    },
+    {
+      "bond": {
+        "dent": 0.0,
+        "kerf": 0.0,
+        "ohm": 0.0,
+        "tonnage": 0.0
+      },
+      "cover_ticks": 0,
+      "damage_taken": 15.6,
+      "dashes": 0,
+      "enemies": {
+        "patrol_cop": 14
+      },
+      "form_seconds": {
+        "rivet": 25.58
+      },
+      "guard_deflects": 12,
+      "guard_ticks": 271,
+      "hits": 14,
+      "hits_gun": 0,
+      "hits_melee": 9,
+      "hp": {
+        "end": 94.4,
+        "max": 110.0,
+        "min": 94.4,
+        "repaired": 0.0,
+        "start": 110.0
+      },
+      "n": 2,
+      "rolls": 9,
+      "scrap": 21,
+      "seconds": 25.5833333333333,
+      "self_damage": 0.0,
+      "shots": 0,
+      "spawn_delayed": 13
+    },
+    {
+      "bond": {
+        "dent": 0.0,
+        "kerf": 0.0,
+        "ohm": 0.0,
+        "tonnage": 12.0
+      },
+      "cover_ticks": 25,
+      "damage_taken": 9.60000000000002,
+      "dashes": 0,
+      "deploy_kills": {
+        "tonnage": 3
+      },
+      "deploys": {
+        "tonnage": 1
+      },
+      "enemies": {
+        "contractor": 1,
+        "patrol_cop": 1,
+        "riot_cop": 4,
+        "rocket_trooper": 1,
+        "swat": 4
+      },
+      "form_seconds": {
+        "rivet": 16.17
+      },
+      "guard_deflects": 1,
+      "guard_ticks": 29,
+      "hits": 15,
+      "hits_gun": 0,
+      "hits_melee": 8,
+      "hp": {
+        "end": 100.4,
+        "max": 110.0,
+        "min": 100.4,
+        "repaired": 0.0,
+        "start": 110.0
+      },
+      "n": 3,
+      "rolls": 2,
+      "scrap": 29,
+      "seconds": 16.1666666666667,
+      "self_damage": 0.0,
+      "shots": 0,
+      "spawn_delayed": 10
+    },
+    {
+      "bond": {
+        "dent": 0.0,
+        "kerf": 0.0,
+        "ohm": 0.0,
+        "tonnage": 40.0
+      },
+      "cover_ticks": 39,
+      "damage_taken": 10.502606344223,
+      "dashes": 1,
+      "deploy_kills": {
+        "tonnage": 7
+      },
+      "deploys": {
+        "tonnage": 2
+      },
+      "enemies": {
+        "contractor": 3,
+        "riot_cop": 2,
+        "rocket_trooper": 2,
+        "swat": 5
+      },
+      "form_seconds": {
+        "rivet": 32.43
+      },
+      "guard_deflects": 1,
+      "guard_ticks": 60,
+      "hits": 16,
+      "hits_gun": 0,
+      "hits_melee": 5,
+      "hp": {
+        "end": 99.497393655777,
+        "max": 110.0,
+        "min": 99.497393655777,
+        "repaired": 0.0,
+        "start": 110.0
+      },
+      "n": 4,
+      "rolls": 18,
+      "scrap": 33,
+      "seconds": 32.4333333333333,
+      "self_damage": 0.0,
+      "shots": 0,
+      "spawn_delayed": 11
+    },
+    {
+      "bond": {
+        "dent": 0.0,
+        "kerf": 0.0,
+        "ohm": 0.0,
+        "tonnage": 52.0
+      },
+      "cover_ticks": 12,
+      "damage_taken": 23.719588619868,
+      "dashes": 16,
+      "deploy_kills": {
+        "tonnage": 3
+      },
+      "deploys": {
+        "tonnage": 6
+      },
+      "enemies": {
+        "contractor": 2,
+        "rocket_trooper": 1,
+        "war_machine": 1
+      },
+      "form_seconds": {
+        "rivet": 41.45
+      },
+      "guard_deflects": 0,
+      "guard_ticks": 11,
+      "hits": 16,
+      "hits_gun": 0,
+      "hits_melee": 8,
+      "hp": {
+        "end": 86.2804113801321,
+        "max": 110.0,
+        "min": 86.2804113801321,
+        "repaired": 0.0,
+        "start": 110.0
+      },
+      "machine": {
+        "claw_reach_ticks": 276,
+        "cover_ticks": 12,
+        "guard_ticks": 11,
+        "hp_lost": 26.0,
+        "rolling_ticks": 528,
+        "ticks": 2487
+      },
+      "moves": {
+        "tonnage_armour_crack": 6
+      },
+      "n": 5,
+      "rolls": 24,
+      "scrap": 41,
+      "seconds": 41.45,
+      "self_damage": 0.0,
+      "shots": 0,
+      "spawn_delayed": 3
+    },
+    {
+      "bond": {
+        "dent": 0.0,
+        "kerf": 0.0,
+        "ohm": 0.0,
+        "tonnage": 70.0
+      },
+      "cover_ticks": 103,
+      "damage_taken": 35.6,
+      "dashes": 2,
+      "deploy_kills": {
+        "tonnage": 6
+      },
+      "deploys": {
+        "tonnage": 2
+      },
+      "enemies": {
+        "contractor": 2,
+        "patrol_cop": 1,
+        "riot_cop": 2,
+        "robot_gunner": 1,
+        "robot_thug": 2,
+        "rocket_trooper": 1,
+        "sentry_turret": 1,
+        "swat": 2
+      },
+      "form_seconds": {
+        "rivet": 24.55
+      },
+      "guard_deflects": 2,
+      "guard_ticks": 27,
+      "hits": 33,
+      "hits_gun": 0,
+      "hits_melee": 27,
+      "hp": {
+        "end": 74.4,
+        "max": 110.0,
+        "min": 74.4,
+        "repaired": 0.0,
+        "start": 110.0
+      },
+      "n": 6,
+      "rolls": 5,
+      "scrap": 42,
+      "seconds": 24.55,
+      "self_damage": 0.0,
+      "shots": 0,
+      "spawn_delayed": 11
+    },
+    {
+      "bond": {
+        "dent": 0.0,
+        "kerf": 0.0,
+        "ohm": 0.0,
+        "tonnage": 70.0
+      },
+      "cover_ticks": 7,
+      "damage_taken": 76.0191312020618,
+      "dashes": 2,
+      "deploy_kills": {
+        "tonnage": 5
+      },
+      "deploys": {
+        "tonnage": 2
+      },
+      "enemies": {
+        "contractor": 3,
+        "patrol_cop": 2,
+        "riot_cop": 3,
+        "robot_gunner": 1,
+        "rocket_trooper": 1,
+        "sentry_turret": 2,
+        "swat": 1
+      },
+      "form_seconds": {
+        "rivet": 43.52,
+        "tonnage": 9.08
+      },
+      "guard_deflects": 6,
+      "guard_ticks": 116,
+      "hits": 25,
+      "hits_gun": 5,
+      "hits_melee": 8,
+      "hp": {
+        "end": 36.596868797938,
+        "max": 110.0,
+        "min": 36.596868797938,
+        "repaired": 0.0,
+        "start": 110.0
+      },
+      "n": 7,
+      "rolls": 19,
+      "scrap": 42,
+      "seconds": 52.6,
+      "self_damage": 0.0,
+      "shots": 22,
+      "spawn_delayed": 12,
+      "timed_out": true
+    },
+    {
+      "bond": {
+        "dent": 0.0,
+        "kerf": 0.0,
+        "ohm": 0.0,
+        "tonnage": 70.0
+      },
+      "cover_ticks": 70,
+      "damage_taken": 15.3359999999999,
+      "dashes": 2,
+      "deploy_kills": {
+        "tonnage": 4
+      },
+      "deploys": {
+        "tonnage": 2
+      },
+      "enemies": {
+        "contractor": 1,
+        "patrol_cop": 3,
+        "riot_cop": 2,
+        "robot_gunner": 2,
+        "robot_thug": 2,
+        "sentry_turret": 1,
+        "swat": 2
+      },
+      "form_seconds": {
+        "rivet": 28.45,
+        "tonnage": 7.1
+      },
+      "guard_deflects": 8,
+      "guard_ticks": 236,
+      "hits": 25,
+      "hits_gun": 6,
+      "hits_melee": 6,
+      "hp": {
+        "end": 21.260868797938,
+        "max": 110.0,
+        "min": 21.260868797938,
+        "repaired": 0.0,
+        "start": 36.596868797938
+      },
+      "n": 8,
+      "rolls": 21,
+      "scrap": 46,
+      "seconds": 35.55,
+      "self_damage": 0.0,
+      "shots": 13,
+      "spawn_delayed": 12
+    },
+    {
+      "bond": {
+        "dent": 0.0,
+        "kerf": 0.0,
+        "ohm": 0.0,
+        "tonnage": 70.0
+      },
+      "cover_ticks": 0,
+      "damage_taken": 5.95199999999997,
+      "dashes": 2,
+      "deploy_kills": {
+        "tonnage": 3
+      },
+      "deploys": {
+        "tonnage": 1
+      },
+      "enemies": {
+        "contractor": 1,
+        "patrol_cop": 3,
+        "riot_cop": 2,
+        "robot_gunner": 1,
+        "robot_thug": 1,
+        "sentry_turret": 1,
+        "shield_robot": 2,
+        "swat": 2
+      },
+      "form_seconds": {
+        "rivet": 37.23,
+        "tonnage": 7.1
+      },
+      "guard_deflects": 3,
+      "guard_ticks": 31,
+      "hits": 358,
+      "hits_gun": 350,
+      "hits_melee": 4,
+      "hp": {
+        "end": 104.048,
+        "max": 110.0,
+        "min": 104.048,
+        "repaired": 0.0,
+        "start": 110.0
+      },
+      "n": 9,
+      "rolls": 8,
+      "scrap": 51,
+      "seconds": 44.3333333333333,
+      "self_damage": 0.0,
+      "shots": 493,
+      "spawn_delayed": 12
+    },
+    {
+      "bond": {
+        "dent": 0.0,
+        "kerf": 0.0,
+        "ohm": 0.0,
+        "tonnage": 70.0
+      },
+      "cover_ticks": 76,
+      "damage_taken": 10.7532556463877,
+      "dashes": 7,
+      "deploy_kills": {
+        "tonnage": 5
+      },
+      "deploys": {
+        "tonnage": 2
+      },
+      "enemies": {
+        "contractor": 1,
+        "patrol_cop": 2,
+        "robot_gunner": 1,
+        "rocket_trooper": 1,
+        "shield_robot": 1,
+        "war_machine": 1
+      },
+      "form_seconds": {
+        "rivet": 35.83,
+        "tonnage": 7.1
+      },
+      "guard_deflects": 0,
+      "guard_ticks": 7,
+      "hits": 229,
+      "hits_gun": 220,
+      "hits_melee": 4,
+      "hp": {
+        "end": 126.746744353612,
+        "max": 137.5,
+        "min": 126.746744353612,
+        "repaired": 0.0,
+        "start": 137.5
+      },
+      "machine": {
+        "claw_reach_ticks": 37,
+        "cover_ticks": 0,
+        "guard_ticks": 2,
+        "hp_lost": 26.0,
+        "rolling_ticks": 176,
+        "ticks": 841
+      },
+      "moves": {
+        "tonnage_armour_crack": 1
+      },
+      "n": 10,
+      "rolls": 18,
+      "scrap": 56,
+      "seconds": 42.9333333333333,
+      "self_damage": 0.0,
+      "shots": 310,
+      "spawn_delayed": 6
+    }
+  ]
+}
