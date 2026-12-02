@@ -37,3 +37,17 @@ func test_hidden_with_the_setting_off_and_headless() -> void:
 	v._process(0.0)
 	assert_false(v.visible, "never drawn headless")
 	remove_child(v)
+
+
+func test_no_rivet_is_nothing_and_a_fresh_tail_is_full() -> void:
+	var v: HudVitals = autofree(HudVitals.new())
+	assert_eq(v.fraction(), 0.0)
+	assert_false(v.shown())
+	assert_eq(v.tail, 1.0, "a fresh bar has no lost-hp tail")
+
+
+func test_a_zero_max_hp_does_not_divide_by_zero() -> void:
+	var v: HudVitals = _vitals(0.0, 0.0, true)
+	assert_eq(v.fraction(), 0.0)
+	var w: HudVitals = _vitals(0.5, 1.0, true)
+	assert_almost_eq(w.fraction(), 0.5, 0.0001, "a 1 hp fighter reads as itself")
