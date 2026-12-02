@@ -20,6 +20,7 @@ var figures: FigureTop
 var bars: EnemyBars = EnemyBars.new()
 var numbers: DamageNumbers = DamageNumbers.new()
 var tone: HitTone = HitTone.new()
+var vitals: HudVitals = HudVitals.new()
 
 
 static func on() -> bool:
@@ -85,6 +86,9 @@ func wire(p_arena: CombatArena, p_tick_of: Callable, p_figures: FigureTop) -> vo
 	bars.arena = arena
 	for child: CanvasItem in [tone, bars, numbers]:
 		add_child(child)
+	# UX-13: Rivet's health bottom-left (setting hud_vitals)
+	vitals.rivet_of = func() -> Fighter: return arena.rivet
+	add_child(vitals)
 	@warning_ignore("return_value_discarded")
 	arena.damaged.connect(_on_damaged)
 
