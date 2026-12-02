@@ -109,6 +109,7 @@ Branch `wk-06-frontend`, last commit `b03363309`, with int-week merged in (`4719
 - **Release compile:** 1136 scripts loaded, 0 failed.
 - **po-lint Node tests:** 12/12.
 - **Not run:** mutation, the full evidence gate, stills.
+- **Session 2, full gate** (`node tools/evidence/run.mjs --no-bench` on `bae8751bf`, int-week merged): lint 22/22; unit 5672 passed, 0 failed, 2 skipped, but FAIL on 4 leak-guard scripts (they installed the shipped InputMap; fixed in `c19a9d352`, the 4 files re-run green with no LEAK); scenarios 71/71; parity pass; selftest pass; export audit 1174 loaded, 0 failed. Windowed checks: `test_menu_flow.gd` 3/3, `results_flow.gd` all checks, 0 SCRIPT ERROR each. Mutation: `settings_store.gd` 16/20, `hint_rules.gd` 12 killed + 3 timeouts of 20. Not run: mutation on `menu_stack.gd`, `pause_host.gd`, `results_page.gd`, `input_device.gd`, `rebind_model.gd`, `range_log.gd`, `hud_vitals.gd`, `loc.gd`; stills; reels (no view/art change beyond menus). The mutate tool keeps its reusable worktree `%LOCALAPPDATA%/Temp/gtai-mutate-0a98439f` (remove with `--remove-worktree` or at maintenance).
 
 ## Decision lines
 
