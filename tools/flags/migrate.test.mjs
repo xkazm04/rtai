@@ -145,3 +145,9 @@ test('--to-const regenerates a sorted list of the live rows; the registry reader
   assert.deepEqual(['--a', '--art-rain', '--art-', '--c'].map((f) => isKnown(reg, f)), [true, true, false, false]);
   assert.match(readRegistry(join(tmpdir(), 'gtai-no-project')).error, /missing/);
 });
+
+test('call sites are rewritten in code, never inside a comment', async () => {
+  const { rewriteCalls } = await import('./migrate.mjs');
+  assert.equal(rewriteCalls('for f in LaunchArgs.KNOWN_FLAGS:  # LaunchArgs.KNOWN_FLAGS\n## ReplayLog.SIM_FLAGS (24)\n'),
+    'for f in LaunchArgs.known():  # LaunchArgs.KNOWN_FLAGS\n## ReplayLog.SIM_FLAGS (24)\n');
+});

@@ -6,7 +6,9 @@ extends ArenaGame
 ## Headless. Dummies as in sweep_clip: pinned, gun cold, unkillable.
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--swings", "--melee-sweep", "--plasma-wide", "--result", "--blade"
+	"--swings",
+	"--result",
+	"--blade",
 ]
 const DUMMY: StringName = &"patrol_cop"
 const FROM: Vector2 = Vector2(-24, 26)

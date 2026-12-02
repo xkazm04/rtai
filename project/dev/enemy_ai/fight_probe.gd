@@ -3,7 +3,13 @@ extends SceneTree
 ## Like rig_bench, load the world after the -s entry has initialized its autoloads.
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--all", "--encounter", "--seeds", "--out", "--enemy-brain", "--trace", "--horde", "--bot"
+	"--all",
+	"--encounter",
+	"--seeds",
+	"--out",
+	"--trace",
+	"--horde",
+	"--bot",
 ]
 const RUN_TICKS: int = 2400
 const ENCOUNTERS: PackedStringArray = ["city", "pit", "quest1"]
@@ -21,7 +27,9 @@ func _initialize() -> void:
 func _parse() -> bool:
 	selected = ENCOUNTERS if args.has("--all") else PackedStringArray([args.text("--encounter")])
 	return (
-		args.values.keys().all(func(key: String) -> bool: return key in KNOWN_FLAGS)
+		args.values.keys().all(
+			func(key: String) -> bool: return key in KNOWN_FLAGS or LaunchArgs.is_known(key)
+		)
 		and args.has("--all") != args.has("--encounter")
 		and args.text("--all") == ""
 		and selected[0] in ENCOUNTERS

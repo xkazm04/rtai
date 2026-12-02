@@ -11,6 +11,7 @@
     "tools/film/kill_reel_scout.break.test.mjs": "spawns the reel scout end to end (26 s, 2026-12-02 census)",
     "tools/film/live_tree.break.test.mjs": "real git trees (2 s)",
     "tools/gate/precommit.break.test.mjs": "runs the pre-commit gate in temp repos (2 s)",
+    "tools/gauntlet/batch.test.mjs": "area 02: asserts sim_per_wall > 0, a wall-clock ratio; failed twice in the commit hook under load on 2026-12-02 (passes alone)",
     "tools/gauntlet/night.test.mjs": "spawns gauntlet nights (3 s)",
     "tools/gauntlet/night_death.test.mjs": "spawns gauntlet nights (3 s)",
     "tools/lib/godot.test.mjs": "spawns process trees for the Godot launcher (7 s)",

@@ -13,15 +13,7 @@ extends Node
 ##     [--watch=a|block] (block: the camera moves to the heat 3 roadblock once it stands)
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--out",
-	"--level",
-	"--police",
-	"--heat-at",
-	"--seconds",
-	"--every",
-	"--zoom",
-	"--view",
-	"--watch"
+	"--out", "--level", "--police", "--heat-at", "--seconds", "--every", "--zoom", "--watch"
 ]
 const MASTER_SEED: int = 18
 ## A: a sandbox street west of the start; B: where Rivet goes once heat is up.

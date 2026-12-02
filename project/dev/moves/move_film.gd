@@ -3,7 +3,12 @@ extends Node
 ## Film-frame numbers run from 1; --stills uses the same clock as the movie and both arms.
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--move", "--off", "--ppm", "--stills", "--out", "--kerf-glide", "--slice-k"
+	"--move",
+	"--off",
+	"--ppm",
+	"--stills",
+	"--out",
+	"--slice-k",
 ]
 const FIXED_FPS: int = 60
 const NEEDS_WINDOW: bool = true

@@ -3,7 +3,11 @@ extends Node
 ## both modes. The shots start after the full turn, so none of the held stills has a flash.
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--out", "--ppm", "--view", "--movie", "--size", "--seconds"
+	"--out",
+	"--ppm",
+	"--movie",
+	"--size",
+	"--seconds",
 ]
 const DEFAULT_SECONDS: int = 12
 const RAISE: int = 60
