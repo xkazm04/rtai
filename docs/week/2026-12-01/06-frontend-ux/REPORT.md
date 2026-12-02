@@ -53,7 +53,10 @@ Branch `wk-06-frontend`, last commit `b03363309`, with int-week merged in (`4719
 | UX-11 range read-out | DONE | `9b8bc90cc` | Example plan (five robot counters, front): 5 of 5 legs landed, 7 kills, log schema-valid. TTK vs `evidence/n35/types/ttk.json`: gunner/katana -3 %, shield/plasma sword -12 %, thug/chainsaw +33 %, sentry/chainsaw +69 %, war machine/chainsaw +107 %. The chainsaw residuals over 15 % come from cadence: the demo holds fire half of every 18-tick swing, the n35 trial holds it all the time |
 | UX-13 Rivet's vitals bottom-left (C4 a) | BUILT, key off | `fc7523b68` | Unit tests (fraction, tail holds then drains, hidden off and headless). Off until stills are judged |
 | UX-15a fit check + pseudo-loc | PARTIAL | `2f63bbcdc` | 0 off-screen controls on pause, confirm, results and every options tab at 1280x800, 1280x720, 1920x1080, 2560x1080, and under pseudo-loc (+40 %) at 1280x800; planted overflow caught. No legibility-walker stills, no pad-only `scenario_menu_walk` |
-| UX-10 title, UX-14 HUD follow-ups, UX-16 test exe | NOT STARTED | | |
+| UX-10 title page on the shell | BUILT, key off | `39019ad69` | `test_title_page` (Continue text from a canned meta, New game asks with a save and not without, Test mode only in dev builds, the card's `start_button` still starts the game). `ux_title` off: no stills, no deck legibility walk, no idle probe yet |
+| UX-14 HUD follow-ups | DONE | `f1a4a0f61` | Damage numbers' floor 16 px on handheld rows (13 desktop); `subtitle_size=large` x1.25 and still fits the box (test). The n36 hudfx answers (1 hp kill pop, small-hit tone) are not applied: no verdict has reached me |
+| UX-16 test exe | PARTIAL | `b4cc6dbaf` | `windows-test` preset (feature `test` → the test menu); Arena is the 4th entry. The showcase main scene is untouched (the fight gate exports it). Not exported or probed by me (export is the director's); the paused-mode idle probe not run |
+| UX-04 mutation | DONE | (on `2f63bbcdc`) | `settings_store.gd` 16 / 20 killed (80 %, bar 16). Survivors: a literal at :29, the v1-migration call in `shared()` (real files, not unit-testable), the bindings `changed` signal and reset's `and` (both now covered by new tests in `f1a4a0f61`) |
 
 ## Notes per item
 
