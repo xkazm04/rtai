@@ -15,6 +15,8 @@ extends Node
 ##   [--at=<x>:<y>,...] shoots these city points (metres) instead of FOCI; [--places=<id>,...]
 ##   shoots places.json places (their door), printing each point (w07 VC-13 before / after).
 ##   [--knock=<m>] knocks every breakable prop within m of each point first (w07 VC-16).
+##   [--fallen-art=off] draws 07's placeholder for them (wk 05 before / after); [--grade=<id>]
+##   the light grade (night: the street lamps lit).
 
 const MASTER_SEED: int = 91
 const BASE: Vector2 = Vector2(64.0 * 8 + 12.0, 64.0 * 8 + 12.0)
@@ -56,6 +58,7 @@ var _snap: bool = true
 var _spots: Array[Vector2] = []
 var _places: Array[String] = []
 var _knock_m: float = 0.0
+var _grade: StringName = &""
 
 
 func _ready() -> void:
@@ -135,7 +138,7 @@ func _parse_args() -> bool:
 			_zooms.clear()
 			for v: String in arg.substr(8).split(","):
 				_zooms.append(v.to_float())
-		elif not LaunchArgs.is_known(arg.get_slice("=", 0)):  # registry rows (--view, --city-bases)
+		elif not (_art_arg(arg) or LaunchArgs.is_known(arg.get_slice("=", 0))):  # registry rows
 			printerr("city_frame: unknown argument %s" % arg)
 			return false
 	return true
@@ -148,6 +151,8 @@ func _set_focus(p: Vector2) -> void:
 
 
 func _capture(i: int, zoom: float) -> bool:
+	if _grade != &"":
+		_view.lights.set_grade(_grade)
 	if _knock_m > 0.0:
 		_knock_around(_city.focus)
 	_view.zoom = zoom
@@ -204,3 +209,15 @@ func _knock_around(at: Vector2) -> void:
 			@warning_ignore("return_value_discarded")
 			edits.knock(chunk, int(recs[o + 2]))
 		_city.residency.restamp(key)
+
+
+## wk 05's own arguments: --grade=<id> (the light grade; night lights the lamps) and
+## --fallen-art=off (07's knocked-prop placeholder, the before). True when `arg` was one.
+func _art_arg(arg: String) -> bool:
+	if arg.begins_with("--grade="):
+		_grade = StringName(arg.substr(8))
+	elif arg == "--fallen-art=off":
+		CityFallenArt.before = true
+	else:
+		return false
+	return true

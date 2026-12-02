@@ -131,7 +131,7 @@ func _slice(chunk: CityChunk, t0: int) -> void:
 		var item: RID = items[q + 4 * (SHADOW_BAND if shadow else _band_of[t])]
 		var sz: Vector2 = _tex.size_px[t]
 		var at: Vector2 = pos * SimConst.PX_PER_M + (_shadow_extra[t] if shadow else Vector2.ZERO)
-		if _edits != null and _edits.is_knocked(_active, c):
+		if CityFallenArt.knocked(_edits, chunk, c):  # wk 05: and its offset shadow command
 			if not shadow:
 				var decal: RID = items[q + 4]
 				ChunkViewMarks.fallen(decal, _tex, t, chunk.xf[o + 2], at)
