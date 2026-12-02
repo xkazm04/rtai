@@ -157,6 +157,16 @@
           "windup_s": 1.3
         }
       },
+      "boss_tune": {
+        "attacks": {
+          "charge": {
+            "width_m": 2.6
+          },
+          "press_slam": {
+            "leap_m": 7
+          }
+        }
+      },
       "doc": "Act 1: REG-1 the press king on his gilded throne-car (targets-2026-11-05-bosses/img/boss_king.jpg). Moveset: docs/bosses/king.md.",
       "hp": 120,
       "move_mps": 2.2,
