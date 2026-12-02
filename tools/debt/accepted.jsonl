@@ -710,3 +710,4 @@
 {"branch":"wk-06-frontend","date":"2026-12-02","file":"project/dev/test_menu","from":374,"metric":"dev_loc","reason":"wk 06: the test menu's Workshop row as its own helper (gd-size)","to":778}
 {"branch":"wk-06-frontend","date":"2026-12-02","file":"project/boot/world.gd","from":0,"metric":"files_past_soft_cap","reason":"wk 06: 02's search-zone cue mounted on the city view (one line in boot/world.gd, 200 -> 201) and the car-number still script (dev)","to":201}
 {"branch":"wk-06-frontend","date":"2026-12-02","file":"project/dev/test_menu","from":374,"metric":"dev_loc","reason":"wk 06: 02's search-zone cue mounted on the city view (one line in boot/world.gd, 200 -> 201) and the car-number still script (dev)","to":825}
+{"branch":"wk-06-frontend","date":"2026-12-02","file":"project/dev/test_menu","from":374,"metric":"dev_loc","reason":"wk 06: the car-number still script reads the session typed (dev)","to":826}

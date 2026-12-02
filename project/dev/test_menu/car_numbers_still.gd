@@ -32,7 +32,8 @@ func _process(_delta: float) -> bool:
 
 ## Every parked car as if a round hit it: CombatOverlays draws its number on the hull.
 func _hit_cars() -> void:
-	var stage: Object = current_scene.get(&"session").get(&"stage")
+	var session: Object = current_scene.get(&"session")
+	var stage: Object = session.get(&"stage")
 	var arena: Object = stage.get(&"arena")
 	var svc: Object = stage.get(&"vehicles")
 	var meta: StringName = &"w07_car_combat"  # ArenaCarCombat.META (not named: -s compile order)
