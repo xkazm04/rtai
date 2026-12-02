@@ -154,6 +154,14 @@
             "minimum": 0,
             "type": "integer"
           },
+          "court_cover": {
+            "description": "w07 VC-13: a court's fixed cover (OpeningPainter.court_cover), five integers a piece: x0, y0, x1, y1 in metres from the court's north-west corner (24 x 24; the mouth runs below x 8-16), then the city_textures prop laid along the rect; the rect blocks its cells. Absent = court_props in the tile corners",
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
           "court_props": {
             "items": {
               "minimum": 0,

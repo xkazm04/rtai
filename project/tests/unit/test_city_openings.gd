@@ -122,3 +122,19 @@ func test_off_and_zero_shares_paint_the_v35_chunk() -> void:
 	assert_ne(_g.gen_chunk(cx, cy).cells, before, "the keys open the block")
 	CityOpenings.off = true
 	assert_eq(_g.gen_chunk(cx, cy).cells, before, "off = the v35 cells")
+
+
+func test_court_cover_breaks_every_line_to_18_m() -> void:
+	var bk: Vector2i = _find(CityOpenings.COURT)
+	var nw: Vector2i = Vector2i(bk.x * 64 + 32, bk.y * 64 + 32)
+	var longest: int = 0
+	for k: int in 2:  # rows across the court, then columns down through the mouth to the kerb
+		for a: int in 24:
+			var run: int = 0
+			for s: int in 24 if k == 0 else 32:
+				var c: int = _cell(nw + (Vector2i(s, a) if k == 0 else Vector2i(a, s)))
+				run = run + 1 if c == SimConst.C_WALK else 0
+				longest = maxi(longest, run)
+	assert_lte(longest, 18, "no open line longer than 18 m in the court")
+	assert_eq(_cell(nw + Vector2i(12, 20)), SimConst.C_PROP, "the screen inside the mouth")
+	assert_eq(_cell(nw + Vector2i(3, 28)), SimConst.C_BUILD, "walls beside the mouth")

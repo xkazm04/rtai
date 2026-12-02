@@ -42,6 +42,7 @@ const LISTS: Array[String] = [
 	"car_art",
 	"alley_props",
 	"court_props",
+	"court_cover",
 ]
 
 var id: StringName = &"mixed"
@@ -68,6 +69,10 @@ var alley_share: float = 0.0
 var court_share: float = 0.0
 var alley_props: Array[int] = []
 var court_props: Array[int] = []
+## A court's fixed cover (OpeningPainter.court_cover; empty = court_props in the corners): five
+## ints a piece, [x0, y0, x1, y1, prop] in metres from the court's north-west corner (24 x 24,
+## the mouth below 8-16); the rect blocks its cells, the prop is tiled along it.
+var court_cover: Array[int] = []
 ## Spawn densities (0-255 per tile) before the 4 x 4-chunk district factor
 ## density_min + density_span * noise.
 var ped_corner: float = 90.0
