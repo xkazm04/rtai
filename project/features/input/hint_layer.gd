@@ -71,7 +71,8 @@ func snapshot() -> Dictionary:
 	var tick: int = tick_of.call()
 	var snap: Dictionary = {"t_s": float(tick) / float(SimClock.TICK_RATE)}
 	snap["presses"] = _presses.duplicate()
-	HintCarState.fill(snap, service_of.call(), arena, _presses)
+	var service: VehicleService = service_of.call()
+	HintCarState.fill(snap, service, arena, _presses)
 	if arena != null and arena.rivet != null:
 		_weapons[arena.rivet.weapon] = true
 		snap["weapons"] = _weapons.size()

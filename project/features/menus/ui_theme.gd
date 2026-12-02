@@ -94,6 +94,16 @@ static func font_sizes(t: Theme) -> Array[int]:
 	return out
 
 
+## A warning banner (02's boss intel): an ink plate with a danger edge on the left (vermilion is
+## danger-only, and a boss wave is the danger), paper text.
+static func banner_box() -> StyleBoxFlat:
+	var sb: StyleBoxFlat = plate(Color(INK, 0.94), PAD_PX)
+	sb.border_color = DANGER
+	sb.border_width_left = 6
+	sb.content_margin_left = PAD_PX + 6
+	return sb
+
+
 ## A label in the theme's paper at `size_px`.
 static func label(text: String, size_px: int = ROW_PX, color: Color = PAPER) -> Label:
 	var l: Label = Label.new()

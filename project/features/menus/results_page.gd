@@ -9,6 +9,8 @@ extends MenuPage
 signal retry_pressed
 signal next_pressed
 signal back_pressed
+## 02 CL-13: the host shows a Workshop row by connecting this before push (dev builds).
+signal workshop_pressed
 
 ## Area 02's hook: func(result: Dictionary) -> Array (lines); unset = none.
 static var extra_rows: Callable = Callable()
@@ -17,7 +19,7 @@ var retry_button: Button
 var lines: PackedStringArray = []
 
 
-func _init(result: Dictionary, mode_name: String = "") -> void:
+func _init(result: Dictionary, mode_name: String = "", workshop: bool = false) -> void:
 	super(&"results")
 	var dead: bool = result.has("death")
 	@warning_ignore_start("return_value_discarded")
@@ -27,6 +29,8 @@ func _init(result: Dictionary, mode_name: String = "") -> void:
 		column.add_child(UiTheme.label(line, UiTheme.ROW_PX))
 	retry_button = add_button(Loc.t(&"RESULTS__RETRY"), retry_pressed.emit)
 	add_button(Loc.t(&"RESULTS__NEXT_SEED"), next_pressed.emit)
+	if workshop:
+		add_button(Loc.t(&"MENU__WORKSHOP"), workshop_pressed.emit)
 	add_button(Loc.t(&"MENU__BACK_TO_TEST_MENU"), back_pressed.emit)
 	@warning_ignore_restore("return_value_discarded")
 	column.add_child(FooterHints.new())

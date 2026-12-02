@@ -30,7 +30,8 @@
               "combat",
               "ghost",
               "vehicle",
-              "system"
+              "system",
+              "menu"
             ]
           },
           "id": {

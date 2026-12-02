@@ -966,3 +966,12 @@ msgstr "Start with:"
 
 msgid "WORKSHOP__CHOOSE_GHOST"
 msgstr "Starting ghost:"
+
+msgid "ACTION__CARD_REROLL"
+msgstr "Re-roll the cards"
+
+msgid "ACTION__CARD_EXTRA"
+msgstr "Buy a second card"
+
+msgid "MENU__WORKSHOP"
+msgstr "Workshop"
