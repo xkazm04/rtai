@@ -57,6 +57,11 @@ static func from_tables(district_path: String, textures_path: String) -> CityGen
 	return gen
 
 
+## w07 VC-13: the opening (CityOpenings NONE / ALLEY / COURT) tile t belongs to (the arena audit).
+func space_of_tile(t: Vector2i) -> int:
+	return CityOpenings.of_tile(self, t)
+
+
 static func h32(value: int) -> int:
 	var x: int = value & 0xFFFFFFFF
 	x = ((x ^ (x >> 16)) * 0x45D9F3B) & 0xFFFFFFFF
