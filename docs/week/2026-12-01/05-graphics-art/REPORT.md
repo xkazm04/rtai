@@ -20,6 +20,8 @@ No item is finished end to end:
 
 Also: `city_frame.gd` lost its registry-row fallback in 07's `--places` merge; restored, so `--city-bases`, `--city-openings-art` and `--turf-art` pass again. Each int-week merge was followed by a re-bake per BULLETIN (v36, then v39).
 
+**Session 6 gate** (`tools/evidence/run.mjs --no-bench` at `54b690937`, city v39 re-baked): all PASS. Lint 22/22; unit 5,843 passed, 0 failed, 2 skipped; scenarios 71/71; parity bit-exact; selftest goldens 11/11 and 5/5, 0 placeholders; release-compile 1,205/0.
+
 ### Session 6 decision lines
 - [2026-12-02] DECISION 05 wk GA-05 emitter: a drawn hilt edit (Codex plate edit pasted through a hilt mask, `tools/melee/art/emitter_paste.py`), not procedural prongs; body pixels byte-exact; the 18 files stay at their paths inside `plasma_blade`.
 - [2026-12-02] DECISION 05 wk city openings art: the alley ground is drawn by the view over the baked asphalt behind `--city-openings-art` (default off), not baked, so 07's goldens do not move; the parapet half is dropped because a ground band hides under the roof plates.
