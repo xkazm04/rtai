@@ -7,6 +7,20 @@ No item is finished end to end:
 - 09's flag registry reached `int-week` only after the session ended.
 - 04's AI-02 strike timing has not landed.
 
+## Session 5
+
+| Item | State | Commits | What landed / measured |
+|---|---|---|---|
+| GA-08 stills | DONE | `3227bff14` | `dev/showcase/city_frame.tscn` under `--view=combo` (p70), 32 and 64 px/m, `--city-bases=off` left / `on` right: `evidence/week/05-graphics-art/city_bases/focus{1,2,11}_{32,64}ppm_off_left_on_right.jpg`. At 64 px/m the base reads (focus 11: the plaza planters and bins); at 32 px/m it is faint. The base sits on the collision footprint, so it shows a little north of a card's foot where the art stands south of its box. `city_frame.gd` (05's) now accepts registry rows |
+| GA-21 (d) seated Rivet | PARTIAL | `58c54abba` | His held gun and reload magazine hide with his rig while seated (any node in his rig layer carrying his `rivet_id`); unit-tested. **No still:** no scene seats him without 01's `seat_cars` row or an input script, and none was built |
+| GA-19 real fight | DONE (measured) | evidence only | Gauntlet seed 1, rush bot, `--foe-close=answer`, windowed: per drawn frame of a striking figure (`evidence/week/05-graphics-art/strikes/rush/frame_counts.json`). `--strike-cards=on`: patrol 485 strike-card frames, 0 cut parts; SWAT 222, 0 cut parts; contractor 371 strike-sheet frames, 0 fallbacks (no far-card frames: his rig existed before every strike). `off`: patrol 485 and SWAT 222 cut-parts frames; the contractor 372 frames on his walk or shot sheet. The studio's contractor fallback was the studio's late rig only. No 64 px/m film was cut (the counts came from the same run; both arms hit the 1,200 s runner timeout under the governor) |
+| GA-05 pronged emitter | NOT DONE (rejected attempt) | | Procedural prongs splayed from the guard end, painted only over transparent or blade pixels, read as scratches at play size (`evidence/week/05-graphics-art/plasma/prongs_procedural_rejected.png`); not shipped. It needs a drawn hilt edit (a Codex cell edit pasted back through a hilt mask so his body stays byte-exact) |
+| GA-15, GA-16 | NOT DONE | | |
+
+### Session 5 decision lines
+- [2026-12-02] DECISION 05 wk GA-19 flip evidence: in a gauntlet fight under `--foe-close=answer`, `--strike-cards=on` drew the strike card on 485/485 patrol, 222/222 SWAT and 371/371 contractor strike frames (0 cut parts, 0 fallbacks); off drew the cut parts on every cop strike frame. The flag can flip with 04's answer.
+- [2026-12-02] DECISION 05 wk GA-05 emitter: procedural prongs rejected (they read as scratches at 32 px/m); the emitter waits for a drawn hilt edit.
+
 ## Session 4 (07 merged; 02's icon list)
 
 Merged `int-week` twice (07's car combat and its REPORT; then 02's merge). Two conflicts resolved at the
