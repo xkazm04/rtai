@@ -124,3 +124,20 @@ func test_the_base_world_knocks_nothing() -> void:
 	assert_eq(w.breakables_near(Vector2.ZERO, 10.0).size(), 0)
 	assert_eq(w.knock_near(Vector2.ZERO, 10.0), 0)
 	assert_false(CityVehicleWorld.new(null).props_break, "flag absent: off")
+
+
+func test_a_standing_neighbour_keeps_its_shared_cell() -> void:
+	var c: CityChunk = CityChunk.new(0, 0)
+	c.cells = CityChunk.zeros(CityChunk.CELLS)
+	c.tex = PackedInt32Array([28, 28, 26])  # bench shadow, bench, trash can
+	c.xf = PackedFloat32Array([10.5, 10.5, 0, 1, 10.5, 10.5, 0, 0, 11.6, 10.5, 0, 0])
+	for x: int in [9, 10, 11]:
+		c.cells[10 * SimConst.CHUNK_CELLS + x] = SimConst.C_PROP
+	var edits: CityEdits = CityEdits.new(_gen)
+	assert_true(edits.knock(c, 1))
+	assert_true(edits.is_knocked(c.key(), 0), "the bench's shadow copy goes with it")
+	assert_false(edits.is_knocked(c.key(), 2))
+	var out: PackedByteArray = edits.cells(c)
+	assert_eq(out[10 * SimConst.CHUNK_CELLS + 9], SimConst.C_WALK)
+	assert_eq(out[10 * SimConst.CHUNK_CELLS + 10], SimConst.C_WALK)
+	assert_eq(out[10 * SimConst.CHUNK_CELLS + 11], SimConst.C_PROP, "the can still holds cell 11")
