@@ -105,6 +105,11 @@
             },
             "type": "array"
           },
+          "base": {
+            "description": "w07 VC-14: inherit every key of the zone row with this id (resolved first, at most 4 deep; CityZones.resolved) and override only what this row names",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
           "basin_boat": {
             "description": "a boat drawn flat in a basin's open water beside its west quay, bow north (DockDresser.quay_edge), a city_textures id; absent = none",
             "maximum": 255,
@@ -192,6 +197,11 @@
             "maximum": 1,
             "minimum": 0,
             "type": "number"
+          },
+          "faction": {
+            "description": "w07 VC-14: the faction whose turf this zone is (an id area 01 names; CityZones.faction_at, places rule turf_point); absent = nobody's",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
           },
           "generic_roofs": {
             "items": {

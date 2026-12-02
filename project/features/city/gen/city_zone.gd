@@ -46,6 +46,8 @@ const LISTS: Array[String] = [
 ]
 
 var id: StringName = &"mixed"
+## w07 VC-14: the faction whose turf this zone is (an id 01 names; &"" = nobody's).
+var faction: StringName = &""
 ## Block-level shares (a seeded draw per block or tile, under the share = yes).
 var plaza_share: float = 0.12
 var big_share: float = 0.35
@@ -140,6 +142,7 @@ var car_art: Array[int] = []
 static func from_row(row: Dictionary) -> CityZone:
 	var z: CityZone = CityZone.new()
 	z.id = StringName(str(row.get("id", "mixed")))
+	z.faction = StringName(str(row.get("faction", "")))
 	for key: String in FLOATS:
 		if row.has(key):
 			var f: float = row[key]

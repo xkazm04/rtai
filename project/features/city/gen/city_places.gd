@@ -7,9 +7,10 @@ extends RefCounted
 ## sidewalk point on the block's frontage, facing out of the building onto the street (its
 ## middle, or with `door: "office"` before the block's harbour office).
 ## Rules: dock_block_nearest (a docks long block whose south row is warehouse, not yard),
-## dock_alley_nearest (a docks long block with a warehouse-row alley; the place in the alley) and
-## block_nearest (a square building block of the zone, not a plaza), each the one nearest
-## `near`, a fraction of the city ([1, 0.5] = the middle of the east edge, the quay).
+## dock_alley_nearest (a docks long block with a warehouse-row alley; the place in the alley),
+## turf_point (a building block of a zone with a faction, w07 VC-14) and block_nearest (a square
+## building block of the zone, not a plaza), each the one nearest `near`, a fraction of the
+## city ([1, 0.5] = the middle of the east edge, the quay).
 
 const TABLE: String = "res://data/tables/places.json"
 const SCHEMA: String = "gtai.places/1"
@@ -123,6 +124,9 @@ static func _candidates(gen: CityGen, rule: String, zone: StringName) -> Array[R
 					out.append(Rect2i(t, Vector2i(period * z.street_keep_x - 3, 5)))
 			elif rule in OPENING_RULES and rule != "dock_alley_nearest" and z.street_keep_x == 1:
 				if CityOpenings.block_kind(gen, bx, by) == OPENING_RULES[rule]:
+					out.append(Rect2i(t, Vector2i(5, 5)))
+			elif rule == "turf_point" and z.faction != &"" and z.street_keep_x == 1:
+				if gen.rnd(bx, by, 0, 5) >= z.plaza_share:  # w07 VC-14: a faction's turf block
 					out.append(Rect2i(t, Vector2i(5, 5)))
 			elif rule == "block_nearest" and z.street_keep_x == 1:
 				if gen.rnd(bx, by, 0, 5) >= z.plaza_share:  # not a plaza block

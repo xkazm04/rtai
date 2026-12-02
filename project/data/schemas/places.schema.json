@@ -41,7 +41,8 @@
               "block_nearest",
               "alley_nearest",
               "court_nearest",
-              "dock_alley_nearest"
+              "dock_alley_nearest",
+              "turf_point"
             ],
             "type": "string"
           },
