@@ -3388,13 +3388,15 @@
       "added": "2026-12-02",
       "area": "05",
       "before": "off",
+      "before_commit": "0b2ce66fb",
       "default": "on",
       "flag": "--weapon-rim",
       "kind": "arm",
       "note": "classified from its reader (09 CH-01c): features/combat/weapons/art/weapon_art.gd: static var rim: bool = not OS.get_cmdline_user_args().has(\"--weapon-rim=off\")",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "wheel_start": {
       "added": "2026-12-01",
