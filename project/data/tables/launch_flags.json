@@ -3,12 +3,10 @@
     "alley_print": {
       "added": "2026-12-02",
       "area": "07",
-      "before": "on",
-      "default": "on",
       "flag": "--alley-print",
-      "kind": "arm",
-      "note": "classified from its reader (09 CH-01c): features/alley/alley_hook.gd: if row.is_empty() or not OS.get_cmdline_user_args().has(\"--alley-print=on\"):",
-      "retire": "7 days after default ON",
+      "kind": "experiment",
+      "note": "classified from its reader (09 CH-01c): features/alley/alley_hook.gd: if row.is_empty() or not OS.get_cmdline_user_args().has(\"--alley-print=on\"): (=on turns it on: an experiment, corrected 2026-12-02)",
+      "retire": "owner verdict",
       "sim": false,
       "status": "live"
     },
@@ -3115,12 +3113,10 @@
     "target_rings": {
       "added": "2026-12-02",
       "area": "03",
-      "before": "on",
-      "default": "on",
       "flag": "--target-rings",
-      "kind": "arm",
-      "note": "classified from its reader (09 CH-01c): features/arena/arena_floor_view.gd: _city_rings = 1 if ArenaArgs.parse().text(\"--target-rings\") == \"on\" else 0",
-      "retire": "7 days after default ON",
+      "kind": "experiment",
+      "note": "classified from its reader (09 CH-01c): features/arena/arena_floor_view.gd: _city_rings = 1 if ArenaArgs.parse().text(\"--target-rings\") == \"on\" else 0 (=on turns it on: an experiment, corrected 2026-12-02)",
+      "retire": "owner verdict",
       "sim": false,
       "status": "live"
     },
