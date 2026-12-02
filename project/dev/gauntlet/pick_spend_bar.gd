@@ -4,7 +4,7 @@ extends HBoxContainer
 ## (also weapon slot key 4) and a second card. Disabled when the purse cannot afford them.
 
 ## 06: the pick screen's own actions (input_actions.json, menu group): re-roll R / pad Y, second
-## card G / pad X. weapon_slot_4 (the old re-roll key) still works.
+## card X / pad X. weapon_slot_4 (the old re-roll key) still works.
 const REROLL_ACTION: StringName = &"card_reroll"
 const EXTRA_ACTION: StringName = &"card_extra"
 const OLD_REROLL_ACTION: StringName = &"weapon_slot_4"
