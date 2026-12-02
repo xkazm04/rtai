@@ -2835,14 +2835,16 @@
       "added": "2026-12-01",
       "area": "05",
       "before": "off",
+      "before_commit": "dff27441c",
       "default": "on",
       "flag": "--shot-lift",
       "kind": "arm",
       "lane": "d8-weapons",
       "note": "d8-weapons: --shot-lift=off draws rounds and hits on the ground under a tilt (the before)",
       "retire": "7 days after default ON",
+      "retired": "2026-12-02",
       "sim": false,
-      "status": "live"
+      "status": "retired"
     },
     "shot_trail": {
       "added": "2026-12-01",
