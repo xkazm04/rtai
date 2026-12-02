@@ -25,15 +25,11 @@
   "waivers": [
     "appliance_warden/behaviour",
     "appliance_warden/dots",
-    "appliance_warden/hit_react",
     "contractor/dots",
-    "contractor/hit_react",
     "contractor/silhouette",
     "patrol_cop/behaviour",
     "patrol_cop/dots",
-    "patrol_cop/hit_react",
     "patrol_cop/silhouette",
-    "riot_cop/hit_react",
     "robot_gunner/hit_react",
     "robot_gunner/silhouette",
     "robot_thug/hit_react",
@@ -43,7 +39,6 @@
     "sergeant_mulroney/dots",
     "sergeant_mulroney/silhouette",
     "swat/dots",
-    "swat/hit_react",
     "war_machine/behaviour"
   ]
 }
