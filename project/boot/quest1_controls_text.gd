@@ -57,3 +57,23 @@ static func _template(glyphs: bool, wheel: bool) -> String:
 	if glyphs:
 		return WHEEL_PAD if wheel else LEGACY_PAD
 	return WHEEL if wheel else LEGACY
+
+
+## The line as a node for the card: a Label, or on a handheld row the drawn pad glyphs.
+static func line_node(text: String) -> Control:
+	if not PadGlyphArt.active():
+		var l: Label = Label.new()
+		l.text = text
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.add_theme_font_size_override(&"font_size", 20)
+		l.add_theme_color_override(&"font_color", Ink.INK)
+		return l
+	var r: RichTextLabel = RichTextLabel.new()
+	r.bbcode_enabled = true
+	r.fit_content = true
+	r.scroll_active = false
+	r.autowrap_mode = TextServer.AUTOWRAP_OFF
+	r.add_theme_font_size_override(&"normal_font_size", 20)
+	r.add_theme_color_override(&"default_color", Ink.INK)
+	r.text = "[center]%s[/center]" % PadGlyphArt.bbcode(text, 30)
+	return r

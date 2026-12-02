@@ -20,6 +20,7 @@ var figures: FigureTop
 var bars: EnemyBars = EnemyBars.new()
 var numbers: DamageNumbers = DamageNumbers.new()
 var tone: HitTone = HitTone.new()
+var vitals: HudVitals = HudVitals.new()
 
 
 static func on() -> bool:
@@ -58,14 +59,16 @@ static func attach(
 
 
 ## Mounts the overlays on the CollectCallView among `node`'s siblings, if any (the gauntlet's
-## and survival's HUD call it from their _ready; the arena rigs are found beside it later).
+## and survival's HUD call it from their _ready; the arena rigs are found beside it later), with
+## the first-time control hints (UX-09: test modes only).
 static func mount_beside(node: Node, p_stage: CollectCallStage) -> void:
 	if node.get_parent() == null or p_stage == null:
 		return
 	for child: Node in node.get_parent().get_children():
 		if child is CollectCallView:
+			var o: CombatOverlays = attach(child as CollectCallView, p_stage)
 			@warning_ignore("return_value_discarded")
-			attach(child as CollectCallView, p_stage)
+			HintLayer.mount(o, p_stage.arena, func() -> int: return p_stage.tick)  # UX-09
 			return
 
 
@@ -83,6 +86,9 @@ func wire(p_arena: CombatArena, p_tick_of: Callable, p_figures: FigureTop) -> vo
 	bars.arena = arena
 	for child: CanvasItem in [tone, bars, numbers]:
 		add_child(child)
+	# UX-13: Rivet's health bottom-left (setting hud_vitals)
+	vitals.rivet_of = func() -> Fighter: return arena.rivet
+	add_child(vitals)
 	@warning_ignore("return_value_discarded")
 	arena.damaged.connect(_on_damaged)
 
@@ -108,3 +114,9 @@ func _on_damaged(
 				view.feel_cam.hurt(amount, victim.max_hp, victim.hurt_dir, now)
 	elif settings.damage_numbers:
 		numbers.add(victim, amount, k, not victim.alive())
+
+
+## attach() for a mode that keeps no handle (UX-05: the prologue mounts the HUD options too).
+static func mount(p_view: CollectCallView, p_stage: CollectCallStage, cast: ArenaRigs) -> void:
+	@warning_ignore("return_value_discarded")
+	attach(p_view, p_stage, cast)

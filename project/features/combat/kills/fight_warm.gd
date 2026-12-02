@@ -13,6 +13,7 @@ extends Node
 
 const SCAN_FRAMES: int = 20
 const KILLS: String = "res://data/tables/signature_kills.json"
+const ENEMIES: String = "res://data/tables/enemies.json"
 const CARDS: String = "res://data/tables/cast_cards.json"
 const PITCHES: PackedStringArray = ["p55", "p70"]
 ## A street kind's file prefix where it is not its id (StreetWalkerCards rows).
@@ -30,6 +31,9 @@ static var _tables: Dictionary = {}
 var arena: CombatArena = null
 var view_art: String = ""
 var _warmed: Dictionary[StringName, bool] = {}
+## Every enemies.json kind's strip list, worked out behind the load (attach): on street wave 3 the
+## lists of three new kinds built in one frame cost a 187 ms frame (PF-06 counts run, warm on).
+var _lists: Dictionary[StringName, PackedStringArray] = {}
 var _frame: int = 0
 
 
@@ -48,6 +52,9 @@ static func attach(parent: Node) -> void:
 	w.name = "FightWarm"
 	w.arena = on
 	w.view_art = ViewMode.shared().art
+	for row: Dictionary in _table(ENEMIES).get("archetypes", []):
+		var kind: StringName = StringName(str(row.get("id", "")))
+		w._lists[kind] = paths(kind, w.view_art)
 	parent.add_child(w)
 	for file: String in RIVET:
 		StreetStrips.prefetch(StreetWalkerCards.DIR + w.view_art + "/" + file)
@@ -57,11 +64,13 @@ func _process(_delta: float) -> void:
 	_frame += 1
 	if _frame % SCAN_FRAMES != 1 or arena == null:
 		return
-	for h: Fighter in arena.hostiles:
+	for h: Fighter in arena.hostiles:  # one new kind a scan: the requests spread over frames
 		if h.archetype != &"" and not _warmed.has(h.archetype):
 			_warmed[h.archetype] = true
-			for path: String in paths(h.archetype, view_art):
+			var list: PackedStringArray = _lists.get(h.archetype, PackedStringArray())
+			for path: String in list if _lists.has(h.archetype) else paths(h.archetype, view_art):
 				StreetStrips.prefetch(path)
+			return
 
 
 ## Every strip `kind` can show under `art` (res:// paths that exist), in a fixed order.

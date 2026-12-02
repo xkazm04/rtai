@@ -1,0 +1,3 @@
+[INFO] perf: perf entry opens street (res://dev/gauntlet/gauntlet.tscn)
+[INFO] gauntlet: wave 1 tick 272 block 1, 1 alive
+[INFO] bench: fight frames -> C:/Users/kazda/kiro/gtai-wt/wk-08-performance/build/perf/pf03/rel-street.json {"frames":1960,"low1_fps":3.82991865174708,"over33_settled":650,"over50_settled":645,"p50_ms":10.0769996643066,"p99_ms":256.726013183594,"ticks":-3,"worst_ms":284.122985839844,"worst_settled_ms":284.122985839844}

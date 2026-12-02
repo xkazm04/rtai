@@ -96,3 +96,10 @@ test('the check passes on this tree with its baseline', () => {
   assert.equal(c.name, 'textures');
   assert.deepEqual(c.issues, []);
 });
+
+test('outside a git checkout (the pre-commit snapshot) the imports come from a walk', async () => {
+  const { trackedImports, walkImports, ROOT } = await import('../perf/textures.mjs');
+  const viaGit = trackedImports(ROOT).length;
+  const viaWalk = walkImports(`${ROOT}/project`).length;
+  assert.ok(viaWalk >= viaGit && viaGit > 1000);
+});

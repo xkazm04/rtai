@@ -32,6 +32,9 @@ const KILL_LIFE_TICKS: int = 54
 const BASE_PX: float = 16.0
 const PER_DECADE_PX: float = 10.0
 const MIN_PX: float = 13.0
+## UX-14: on handheld rows the floor is 16 px (a cap of about 12 px at 1280x800, Valve's
+## recommendation; 13 px sat at the 9 px floor).
+const COMPACT_MIN_PX: float = 16.0
 const MAX_PX: float = 44.0
 const KILL_K: float = 1.45
 const EFFECTIVE_K: float = 1.15
@@ -90,7 +93,11 @@ static func font_px(amount: float, rate: int, kill: bool) -> float:
 		px *= POOR_K
 	if kill:
 		px *= KILL_K
-	return clampf(px, MIN_PX, MAX_PX * (KILL_K if kill else 1.0))
+	return clampf(px, min_px(), MAX_PX * (KILL_K if kill else 1.0))
+
+
+static func min_px() -> float:
+	return COMPACT_MIN_PX if DeviceProfile.shared().is_handheld() else MIN_PX
 
 
 ## The shown text in hp units: one decimal under 10 (trailing .0 dropped, never "0"), whole above.

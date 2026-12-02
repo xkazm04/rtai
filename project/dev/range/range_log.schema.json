@@ -1,0 +1,209 @@
+{
+  "$id": "gtai.range-log/1",
+  "properties": {
+    "flags": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "hits": {
+      "items": {
+        "properties": {
+          "amount": {
+            "type": "number"
+          },
+          "bearing": {
+            "type": "number"
+          },
+          "distance_m": {
+            "type": "number"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "lethal": {
+            "type": "boolean"
+          },
+          "life": {
+            "type": "number"
+          },
+          "rating": {
+            "enum": [
+              "effective",
+              "normal",
+              "poor"
+            ]
+          },
+          "side": {
+            "enum": [
+              "front",
+              "rear"
+            ]
+          },
+          "tick": {
+            "type": "number"
+          },
+          "type": {
+            "type": "string"
+          },
+          "weapon": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tick",
+          "kind",
+          "life",
+          "weapon",
+          "type",
+          "side",
+          "bearing",
+          "distance_m",
+          "amount",
+          "rating",
+          "lethal"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "kills": {
+      "items": {
+        "properties": {
+          "damage": {
+            "type": "number"
+          },
+          "death_tick": {
+            "type": "number"
+          },
+          "first_hit_tick": {
+            "type": "number"
+          },
+          "hits": {
+            "type": "number"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "life": {
+            "type": "number"
+          },
+          "side": {
+            "enum": [
+              "front",
+              "rear"
+            ]
+          },
+          "ttk_s": {
+            "type": "number"
+          },
+          "weapon": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "life",
+          "weapon",
+          "side",
+          "first_hit_tick",
+          "death_tick",
+          "ttk_s",
+          "hits",
+          "damage"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "posts": {
+      "items": {
+        "properties": {
+          "at": {
+            "type": "array"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "max_hp": {
+            "type": "number"
+          },
+          "rear": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "at",
+          "max_hp",
+          "rear"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "const": "gtai.range-log/1"
+    },
+    "seed": {
+      "type": "number"
+    },
+    "summary": {
+      "items": {
+        "properties": {
+          "dps": {
+            "type": "number"
+          },
+          "hits_per_kill": {
+            "type": "number"
+          },
+          "kills": {
+            "type": "number"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "ratings": {
+            "type": "object"
+          },
+          "side": {
+            "type": "string"
+          },
+          "ttk_s_median": {
+            "type": "number"
+          },
+          "ttk_s_min": {
+            "type": "number"
+          },
+          "weapon": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "weapon",
+          "kind",
+          "side",
+          "kills",
+          "ttk_s_median",
+          "ttk_s_min",
+          "hits_per_kill",
+          "dps",
+          "ratings"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "seed",
+    "flags",
+    "posts",
+    "hits",
+    "kills",
+    "summary"
+  ],
+  "type": "object"
+}

@@ -20,9 +20,12 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolveGodot, killTree } from '../lib/godot.mjs';
 import { contention } from '../lib/run_ledger.mjs';
+import { SCENES as PERF_SCENES } from '../perf/check.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
+/** sim scene -> the tools/perf/check.mjs preset it runs. */
+const PERF_FILES = { fight18: 'city', street: 'street', survival: 'survival', range: 'range' };
 export const SCENES = {
   reel: ['--rigs', '--bot=reel', '--reel=director', '--view=tilt70'],
   city: ['--arena=city', '--bot=course', '--seed=2', '--rigs', '--view=tilt70'],
@@ -30,7 +33,11 @@ export const SCENES = {
   city_combo: ['--arena=city', '--bot=course', '--seed=2', '--rigs', '--view=combo'],
   king: ['--rigs', '--boss=king', '--bot=boss', '--view=combo'],
   servo: ['--rigs', '--boss=servo', '--bot=boss', '--view=combo'],
+  // PF-13: the fight scenes the owner plays, the presets check.mjs runs (reel ch 18 as `fight18`)
+  ...Object.fromEntries(Object.entries(PERF_FILES).map(([k, p]) => [k, PERF_SCENES[p].slice(1)])),
 };
+/** The scene file a SCENES row opens (the arena unless it is one of the perf presets). */
+export const sceneFile = (scene) => (PERF_FILES[scene] ? PERF_SCENES[PERF_FILES[scene]][0] : 'res://dev/arena/arena.tscn');
 
 export function parseArgs(argv) {
   const a = { device: 'deck', scene: 'reel', ticks: 1800, gpu: 'igpu', priority: 'belownormal',
@@ -142,7 +149,7 @@ async function main() {
   const before = contention();
   const godotArgs = [...rendererArgs(a.renderer), ...(gpuIndex == null ? [] : ['--gpu-index', String(gpuIndex)]),
     '--path', projectDir(a).replaceAll('\\', '/'), ...(a.movie ? ['--write-movie', a.movie, '--fixed-fps', String(movieFps(a))] : []),
-    'res://dev/arena/arena.tscn', '--', ...SCENES[a.scene], '--clean', `--frames=${framesPath}`,
+    sceneFile(a.scene), '--', ...SCENES[a.scene], '--clean', `--frames=${framesPath}`,
     `--frames-ticks=${a.ticks}`, ...(a.noDevice ? [] : [`--device=${row.id}`]), ...a.extra];
   const ps = `$p = Start-Process -FilePath '${gui}' -ArgumentList '${godotArgs.join(' ')}' -PassThru; `
     + `$p.ProcessorAffinity = [IntPtr][long]${affinityMask(threads)}; `

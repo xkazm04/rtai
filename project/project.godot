@@ -16,6 +16,7 @@ run/main_scene="res://boot/main.tscn"
 run/main_scene.bench="res://dev/bench/city_bench.tscn"
 run/main_scene.slice="res://boot/quest1.tscn"
 run/main_scene.showcase="res://dev/arena/arena.tscn"
+run/main_scene.perf="res://dev/perf/perf_entry.tscn"
 run/main_scene.test="res://dev/test_menu/test_menu.tscn"
 
 [autoload]

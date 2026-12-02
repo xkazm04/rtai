@@ -13,18 +13,13 @@ static var _blast: Dictionary[StringName, bool] = {}
 
 ## TypeHint.EFFECTIVE / NORMAL / POOR for `weapon` hitting `h` along `dir`.
 static func rate(h: Fighter, weapon: StringName, dir: Vector2, squad: ArenaSquad) -> int:
-	return TypeHint.rate(k(h, weapon, dir, squad), skips(h, weapon))
+	return DamageReadout.read(h, weapon, dir, squad).rating
 
 
-## The hit's multiplier: plate met along `dir` (1 for a blast or a skipped plate) x resist.
+## The hit's multiplier, as the game applies it (03 CB-13: DamageReadout, the one damage seam;
+## the type factor without the victim's damage_k, which the plate read shows).
 static func k(h: Fighter, weapon: StringName, dir: Vector2, squad: ArenaSquad) -> float:
-	var type: StringName = DamageTypes.resisted_type(weapon)
-	var plate: float = 1.0 if blast(weapon) else FoeArmor.k(h, dir, &"shot", squad)
-	if not DamageResist.on():
-		return plate
-	if DamageResist.ignores_plate(h.archetype, type):
-		plate = maxf(plate, 1.0)
-	return plate * DamageResist.k(h.archetype, type)
+	return DamageReadout.read(h, weapon, dir, squad).type_k
 
 
 static func skips(h: Fighter, weapon: StringName) -> bool:
