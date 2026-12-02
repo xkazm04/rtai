@@ -8,7 +8,7 @@ run's main axis (PCA, cell_axis.py), a pixel's distance off the axis over the ru
 sets its colour: core under CORE_Q, a blend to the light halo, the amber halo at the edge. Colour law: amber is plasma; the darkest halo tone
 keeps r - max(g, b) under the vermilion gate.
 
-  python -I tools/melee/art/plasma_core_halo.py <src.png> <out.png>
+  python -I tools/melee/art/plasma_core_halo.py <src.png> <out.png> [--pale]   (--pale: the n7 cream top-down part)
   python -I tools/melee/art/plasma_core_halo.py --selftest
 """
 
@@ -68,6 +68,34 @@ def shade_run(out, ys, xs):
     out[ys, xs, :3] = np.round(col).astype(np.uint8)
 
 
+def pale_mask(im):
+    """The n7 top-down part's cream blade (held, pickup): pale pixels in the largest closed run."""
+    r, g, b, a = (im[..., i].astype(int) for i in range(4))
+    m = (a > 200) & (r > 215) & (g > 195) & (b > 140)
+    region = ndimage.binary_closing(m, iterations=3) | m
+    labels, n = ndimage.label(region)
+    if n == 0:
+        return m & False, region
+    sizes = np.bincount(labels.ravel())
+    sizes[0] = 0
+    region = labels == sizes.argmax()
+    return m & region, region
+
+
+def reshade_pale(im):
+    """Concept A on a cream top-down blade: the halo set by the distance off the closed blade's
+    axis; the dark crackle lines inside stay (they read as the plasma's energy)."""
+    out = im.copy()
+    keep, region = pale_mask(im)
+    if not keep.any():
+        return out, 0
+    ys, xs = np.nonzero(region)
+    tmp = np.zeros_like(out)
+    shade_run(tmp, ys, xs)
+    out[keep, :3] = tmp[keep, :3]
+    return out, int(keep.sum())
+
+
 def reshade(im):
     out = im.copy()
     keep, labels = blade_mask(im)
@@ -94,6 +122,13 @@ def selftest():
     assert out[8, 30, 2] < 100, "the edge stays amber"
     r, g, b = (int(v) for v in out[8, 30, :3])
     assert (r - max(g, b)) / 255 < 0.31, "under the vermilion gate"
+    pale = np.zeros((20, 60, 4), np.uint8)
+    pale[6:15, 10:58] = (245, 235, 205, 255)
+    pale[10, 20:30] = (20, 20, 20, 255)  # a crackle line stays ink
+    po, pn = reshade_pale(pale)
+    assert pn == 48 * 9 - 10, pn
+    assert tuple(po[10, 25, :3]) == (20, 20, 20) and tuple(po[10, 40, :3]) == tuple(CORE.astype(int))
+    assert po[6, 40, 2] < 120, "the pale edge turns amber"
     print("plasma_core_halo selftest ok")
     return 0
 
@@ -102,7 +137,7 @@ def main(argv):
     if "--selftest" in argv:
         return selftest()
     im = np.array(Image.open(argv[0]).convert("RGBA"))
-    out, n = reshade(im)
+    out, n = reshade_pale(im) if "--pale" in argv else reshade(im)
     Image.fromarray(out, "RGBA").save(argv[1], optimize=True)
     print("plasma_core_halo: %s blade px %d" % (argv[1], n))
     return 0
