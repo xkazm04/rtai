@@ -643,6 +643,24 @@
         "on"
       ]
     },
+    "city_parapets": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-02 DECISION 05 wk city parapets",
+      "default": "off",
+      "flag": "--city-parapets",
+      "kind": "experiment",
+      "lane": "wk-05-graphics",
+      "note": "05 (07 VC-13 ask, 07's RoofOverlay hook): =on a lifted roof draws roof_edge_tone's coping band on every exposed side (block corners, court and alley faces); tilted views only; off = the before",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "claw_graze": {
       "added": "2026-12-01",
       "area": "03",
