@@ -655,3 +655,5 @@
 {"branch":"wk-02-core","date":"2026-12-01","file":"project/dev/gauntlet","from":2760,"metric":"dev_loc","reason":"wk02 CL-12/CL-13 run-end lines and workshop rows at run start (entries), workshop dev panel","to":2946}
 {"branch":"wk-02-core","date":"2026-12-01","file":"project/boot/quest1_game.gd","from":277,"metric":"files_near_cap","reason":"wk02 CL-14 quest1 grants its unlocks (one call in _end)","to":280}
 {"branch":"wk-02-core","date":"2026-12-01","file":"project/boot/quest1_game.gd","from":277,"metric":"files_past_soft_cap","reason":"wk02 CL-14 quest1 grants its unlocks (one call in _end)","to":280}
+{"branch":"wk-02-core","date":"2026-12-02","file":"project/dev/sim/heat_escape.gd","from":0,"metric":"direct_cmdline_reads","reason":"wk02 CL-16 heat escape probe (dev/sim)","to":1}
+{"branch":"wk-02-core","date":"2026-12-02","file":"project/dev/sim","from":1091,"metric":"dev_loc","reason":"wk02 CL-16 heat escape probe (dev/sim)","to":1206}
