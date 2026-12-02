@@ -68,6 +68,7 @@ func _ready() -> void:
 		_run_headless()
 	else:
 		_open_view(args.has("--pick-view"))
+		FightFrames.attach(self, args, session.world)  # PF-03: --frames, --spans, --perf-hud
 
 
 func _open_street(args: ArenaArgs) -> GauntletSession:

@@ -627,6 +627,30 @@
       "sim": false,
       "status": "live"
     },
+    "frames": {
+      "added": "2026-12-02",
+      "area": "08",
+      "decision": "2026-12-02 DECISION perf/fight-scenes",
+      "flag": "--frames",
+      "kind": "capture",
+      "lane": "wk-08-performance",
+      "note": "perf-city/PF-03: --frames=<abs json> writes the fight frame log (FightFrames) in the arena, gauntlet, survival and range",
+      "retire": "keep: the fight frame log (FightFrames)",
+      "sim": false,
+      "status": "live"
+    },
+    "frames_ticks": {
+      "added": "2026-12-02",
+      "area": "08",
+      "decision": "2026-12-02 DECISION perf/fight-scenes",
+      "flag": "--frames-ticks",
+      "kind": "capture",
+      "lane": "wk-08-performance",
+      "note": "perf-city/PF-03: --frames-ticks=<n> quits once the sim reaches tick n (with --frames)",
+      "retire": "keep: the fight frame log (FightFrames)",
+      "sim": false,
+      "status": "live"
+    },
     "ghost_look": {
       "added": "2026-12-01",
       "area": "05",
@@ -792,6 +816,18 @@
       "note": "off restores the original living gun-hit reaction",
       "retire": "7 days after default ON",
       "sim": true,
+      "status": "live"
+    },
+    "hitch_log": {
+      "added": "2026-12-02",
+      "area": "08",
+      "decision": "2026-12-02 DECISION perf/hitch-recorder-v2",
+      "flag": "--hitch-log",
+      "kind": "capture",
+      "lane": "wk-08-performance",
+      "note": "PF-02: --hitch-log=<abs path> writes this run hitch records (session header first) there instead of user://logs/hitches/<utc>-<pid>.jsonl",
+      "retire": "keep: a tool run names its own hitch log",
+      "sim": false,
       "status": "live"
     },
     "hud_fx": {
@@ -1611,6 +1647,18 @@
       "sim": false,
       "status": "live"
     },
+    "spans": {
+      "added": "2026-12-02",
+      "area": "08",
+      "decision": "2026-12-02 DECISION perf/fight-scenes",
+      "flag": "--spans",
+      "kind": "capture",
+      "lane": "wk-08-performance",
+      "note": "d9-perf/PF-03: --spans=<abs json> writes per-node _process cost (NodeSpans) in every fight entry",
+      "retire": "keep: per-node cost (NodeSpans)",
+      "sim": false,
+      "status": "live"
+    },
     "spark_body": {
       "added": "2026-12-01",
       "area": "05",
@@ -1820,6 +1868,24 @@
       "lane": "n36-routes2",
       "note": "n36 routes2 W1: =off the chainsaw war machine fatality has no core pop",
       "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "warm_kills": {
+      "added": "2026-12-02",
+      "area": "08",
+      "before": "off",
+      "decision": "2026-12-02 DECISION perf/fight-warm",
+      "default": "off",
+      "flag": "--warm-kills",
+      "kind": "experiment",
+      "lane": "wk-08-performance",
+      "note": "PF-06b: on = FightWarm asks a worker for every strip a foe kind can show when it first stands in the fight (signature_kills, cast_cards, its living sheets) and Rivet strike/gait strips; off = first use decodes on the frame (the before)",
+      "retire": "keep: perf A/B arm (09 FP-3)",
       "sim": false,
       "status": "live",
       "values": [
