@@ -19,6 +19,8 @@ No item is finished end to end:
 
 `city_frame.gd` gains `--fallen-art=off` and `--grade=<id>` in its own `_art_arg`, which keeps 07's functions under 40 lines.
 
+**Session 7 gates** (`tools/evidence/run.mjs --no-bench`): at `a7556cd9d` (props-break art) all PASS; after the int-week merge with 07's roof hook and the parapets, re-baked, at `d795bb09f` all PASS: lint 22/22; unit 5,867 passed, 0 failed, 2 skipped; scenarios 71/71; parity bit-exact; selftest, 0 placeholders; release-compile 1,212/0.
+
 ### Session 7 decision lines
 - [2026-12-02] DECISION 05 wk city parapets: drawn ON the lifted roof through 07's RoofOverlay hook, one coping band per exposed side, behind `--city-parapets` (default off); the flat view keeps none (the hook is tilt-only).
 - [2026-12-02] DECISION 05 wk props-break art: a knocked breakable draws a drawn toppled-and-debris cell (`fallen_props.png`), not a squashed copy; its offset shadow command is hidden from the view (the ledger is untouched); a knocked lamp gives no light. All only under `--props-break`.
