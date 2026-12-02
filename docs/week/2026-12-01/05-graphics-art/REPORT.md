@@ -1,4 +1,4 @@
-# 05 Graphics, art: week report (sessions 1-6)
+# 05 Graphics, art: week report (sessions 1-7)
 
 The builder could not write this file itself, so the director saved it from the builder's final message. Branch `wk-05-graphics`, last commit `cd12ee965`.
 
@@ -6,6 +6,21 @@ No item is finished end to end:
 - The end-of-lane gate and reels were not run. The machine was above 80 % CPU, so the builder ran lint and the unit tests for each changed file instead.
 - 09's flag registry reached `int-week` only after the session ended.
 - 04's AI-02 strike timing has not landed.
+
+## Session 7 (07's breakable props merged)
+
+| Item | State | Commits | What landed / measured |
+|---|---|---|---|
+| Toppled / debris art for the 12 breakables (07 VC-16 ask) | DONE under `--props-break` | `552299732` | `features/city/art/props/fallen_props.png` (Codex, a 4 × 3 sheet in `city_textures`' breakable order, keyed, BC7 + mips): each prop on its side with a few broken bits (the lamp's cracked globe, the hydrant's splash, spilled trash, letters, a snapped bench slat, the smashed signal head, a bent sign, a snapped bollard, broken barrier legs, scattered newspapers). `CityFallenArt.draw` replaces 07's flattened, dimmed copy through one hook line in 07's `chunk_view_marks.gd`. Poles lie at their height (lamp 4.2 m, signal 4.0 m); smalls draw a little wider than they stood. The bollard draws the stump and the fallen post from its cell. Unit: `test_city_fallen_art` (each breakable has art, a non-breakable keeps the placeholder) |
+| Cast shadow of a knocked prop | DONE | `552299732` | The cause: the bake pushes a prop's shadow command 0.18 m down-right of the prop (`ChunkBuild.add`), but `CityEdits.knock` marks only commands at the prop's exact spot, so the shadow was never marked. `CityFallenArt.knocked` also counts the knocked prop's offset shadow command (cached per chunk and knock count); 07's `chunk_view.gd` knock line calls it instead of `is_knocked` (same line count). View only: the sim ledger and cells are unchanged |
+| Light of a knocked lamp | DONE | `552299732` | `CityPropLights` skips knocked lamps when it reads the heads, and re-reads when the knock count moves. Unit: two lamps at night hold 2 lights, then 1 after one is knocked |
+| Stills, 48 px/m, combo | DONE | `552299732` | `dev/showcase/city_frame.tscn --props-break=on --knock=14`, standing / 07's placeholder (`--fallen-art=off`, a dev A/B switch) / drawn, day and night (`--grade=night`): `evidence/week/05-graphics-art/props_break/`. In the placeholder the knocked lamps keep their cast stroke and their light at night; in the drawn arm both are gone |
+| Corner / court parapets through 07's roof hook | WAITS | | 07 has `ChunkLift.roof_hook` on `wk-07-vehicles` (`8aa1ff9ad`, a callable after each lifted roof with its tiles, bare sides and transform). It is not in 07's REPORT under "For 05" yet, and not on int-week. I draw through it once it is |
+
+`city_frame.gd` gains `--fallen-art=off` and `--grade=<id>` in its own `_art_arg`, which keeps 07's functions under 40 lines.
+
+### Session 7 decision lines
+- [2026-12-02] DECISION 05 wk props-break art: a knocked breakable draws a drawn toppled-and-debris cell (`fallen_props.png`), not a squashed copy; its offset shadow command is hidden from the view (the ledger is untouched); a knocked lamp gives no light. All only under `--props-break`.
 
 ## Session 6 (int-week merged twice: city v36, then v39)
 
@@ -247,7 +262,7 @@ Drawn reach in metres by facing. The bar is within ±10 % of hit reach plus 0.45
 
 ## Needs
 - **01:** the `seat_cars` row (or a scene that seats Rivet), for the GA-21 (d) seated still; the faction for `turf_a` (call 9 b), so its marks can become that faction's.
-- **07:** for corner and court parapets, a hook in the roof pass (`ChunkLift` under a tilt and the flat roof band) where 05 can draw a parapet edge on a roof's bare faces. A ground band hides under the roof plates. Also: turn `--city-openings-art` / `--turf-art` on in your stills when you judge the alleys and the turf.
+- **07:** list `ChunkLift.roof_hook` under "For 05" in your REPORT and merge it to int-week; 05 draws the corner and court parapets through it then. (Earlier ask: for corner and court parapets, a hook in the roof pass (`ChunkLift` under a tilt and the flat roof band) where 05 can draw a parapet edge on a roof's bare faces. A ground band hides under the roof plates.) Also: turn `--city-openings-art` / `--turf-art` on in your stills when you judge the alleys and the turf.
 - **09:** the flag registry, now on `int-week`, and the `--art-` prefix rule.
 - **04:** AI-02's `pistol_whip` and `rifle_butt` rows and phases, and confirmation that a strike sets `strike_arm` on cop rigs.
 - **07 (done this session, by OK):** the GA-08 hook went into `chunk_lift.gd`; earlier note: for GA-08, `chunk_view.gd` (VC-16 split) to pass each solid prop's footprint into a `PropCards.base(item, t, rot, at, ext)` call (or into `PropCards.draw`), behind `--city-bases`; the Day 4 takes (GA-21).
