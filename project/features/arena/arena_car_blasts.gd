@@ -13,6 +13,8 @@ var blasts: int = 0
 var chains: int = 0
 var knockdowns: int = 0
 var deaths: int = 0
+## w07 VC-16: breakable props this blast knocked flat (the city world under --props-break).
+var props: int = 0
 var _r: VehicleCombatRules = null
 
 
@@ -42,6 +44,7 @@ func blow(c: ArenaCarCombat, b: VehicleBody, by_id: int) -> Array[VehicleBody]:
 			_r.num(_r.blast, "fire_dps", 0.5)
 		)
 	_fighters(c, at, radius, by_id)
+	props += c.service.world.knock_near(at, radius)  # w07 VC-16: none unless --props-break
 	var out: Array[VehicleBody] = []
 	for o: VehicleBody in fuse.chained(c.service.cars, at, b.id):
 		var was: VehicleBody.State = o.state

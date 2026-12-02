@@ -53,6 +53,14 @@ func hurt(body: VehicleBody, dv: float, ram: bool = false) -> bool:
 	return body.state == VehicleBody.State.WRECK and was != VehicleBody.State.WRECK
 
 
+## w07 VC-16: a flat `amount` of hp lost (a knocked prop); true when it wrecked the body.
+func hurt_hp(body: VehicleBody, amount: float) -> bool:
+	var was: VehicleBody.State = body.state
+	body.hp_lost += amount
+	body.state = state_for(body.hp_lost, body.soul_hijacked)
+	return body.state == VehicleBody.State.WRECK and was != VehicleBody.State.WRECK
+
+
 ## w07 VC-03: a weapon hit of `amount` fighter hp on `body` (VehicleCombatRules: its type's
 ## resist, the light floor, the archetype's hp units) moves its hp and state; true on the wreck.
 func hurt_by(body: VehicleBody, amount: float, weapon: StringName) -> bool:

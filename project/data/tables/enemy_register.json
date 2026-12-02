@@ -36,8 +36,7 @@
           "state": "pass"
         },
         "hit_react": {
-          "reason": "n35 baseline: under 2 of 14: hit 7, reaction 3",
-          "state": "waived"
+          "state": "pass"
         },
         "react_matrix": {
           "state": "pass"
@@ -90,8 +89,7 @@
           "state": "pass"
         },
         "hit_react": {
-          "reason": "n35 baseline: under 2 of 14: hit 3, reaction 8",
-          "state": "waived"
+          "state": "pass"
         },
         "react_matrix": {
           "state": "pass"
@@ -144,8 +142,7 @@
           "state": "pass"
         },
         "hit_react": {
-          "reason": "n35 baseline: under 2 of 14: hit 8, reaction 3",
-          "state": "waived"
+          "state": "pass"
         },
         "react_matrix": {
           "state": "pass"
@@ -306,8 +303,7 @@
           "state": "pass"
         },
         "hit_react": {
-          "reason": "n35 baseline: under 2 of 14: hit 7, reaction 6",
-          "state": "waived"
+          "state": "pass"
         },
         "react_matrix": {
           "state": "pass"
@@ -631,8 +627,7 @@
           "state": "pass"
         },
         "hit_react": {
-          "reason": "n35 baseline: not in the react matrix",
-          "state": "waived"
+          "state": "pass"
         },
         "react_matrix": {
           "state": "pass"
@@ -728,14 +723,14 @@
       "how": "react matrix (`node tools/fight_n33/react_matrix.mjs`, scored 0-3 by eye at 64 px/m): every weapon's hit and reaction score >= 2 on this kind.",
       "id": "hit_react",
       "judge": "evidence",
-      "source": "evidence/n36/register/scores_n36.json",
+      "source": "evidence/week/register/scores_wk.json",
       "title": "Hit and reaction"
     },
     {
       "how": "for every damage type (`DamageTypes.ALL`) a matrix weapon deals: a death route (a signature_kills.json row that applies to the kind, or the register row's `death_routes`) and a matrix death score >= 2 for a weapon of that type; a type a Rivet weapon deals that no matrix weapon measures fails.",
       "id": "deaths_by_type",
       "judge": "evidence",
-      "source": "evidence/n36/register/scores_n36.json",
+      "source": "evidence/week/register/scores_wk.json",
       "title": "Death per damage type"
     },
     {
@@ -782,7 +777,7 @@
       "how": "the kind is a row of the react matrix with hit, reaction and death scored for every matrix weapon (`react_matrix.mjs` takes its kinds from the gauntlet roster).",
       "id": "react_matrix",
       "judge": "evidence",
-      "source": "evidence/n36/register/scores_n36.json",
+      "source": "evidence/week/register/scores_wk.json",
       "title": "React matrix coverage"
     },
     {

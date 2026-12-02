@@ -14,6 +14,7 @@ extends Node
 ##   --fixed-fps 60: a deterministic frame (a tick per frame); [--view=<id>] read by ViewMode.
 ##   [--at=<x>:<y>,...] shoots these city points (metres) instead of FOCI; [--places=<id>,...]
 ##   shoots places.json places (their door), printing each point (w07 VC-13 before / after).
+##   [--knock=<m>] knocks every breakable prop within m of each point first (w07 VC-16).
 
 const MASTER_SEED: int = 91
 const BASE: Vector2 = Vector2(64.0 * 8 + 12.0, 64.0 * 8 + 12.0)
@@ -54,6 +55,7 @@ var _pan: int = 0
 var _snap: bool = true
 var _spots: Array[Vector2] = []
 var _places: Array[String] = []
+var _knock_m: float = 0.0
 
 
 func _ready() -> void:
@@ -123,6 +125,8 @@ func _parse_args() -> bool:
 				_spots.append(
 					Vector2(v.get_slice(":", 0).to_float(), v.get_slice(":", 1).to_float())
 				)
+		elif arg.begins_with("--knock="):
+			_knock_m = arg.substr(8).to_float()
 		elif arg.begins_with("--places="):
 			_places.assign(arg.substr(9).split(","))
 		elif arg == "--nosnap":
@@ -144,6 +148,8 @@ func _set_focus(p: Vector2) -> void:
 
 
 func _capture(i: int, zoom: float) -> bool:
+	if _knock_m > 0.0:
+		_knock_around(_city.focus)
 	_view.zoom = zoom
 	for f: int in _settle:
 		await get_tree().process_frame
@@ -185,3 +191,16 @@ func _save(file: String) -> bool:
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
 	return img != null and img.save_png(_out.path_join(file + ".png")) == OK
+
+
+## w07 VC-16: knocks the breakables within _knock_m of `at` (the chunks must be resident).
+func _knock_around(at: Vector2) -> void:
+	_city.residency.update(at)
+	var edits: CityEdits = _city.enable_edits()
+	for key: Vector2i in _city.residency.resident_keys():
+		var chunk: CityChunk = _city.residency.chunk_at(key)
+		var recs: PackedFloat64Array = edits.near(chunk, at, _knock_m)
+		for o: int in range(0, recs.size(), CityEdits.STRIDE):
+			@warning_ignore("return_value_discarded")
+			edits.knock(chunk, int(recs[o + 2]))
+		_city.residency.restamp(key)

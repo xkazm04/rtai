@@ -67,6 +67,11 @@ func _walk(arena: CombatArena, h: Fighter, delay: int, speed: float, mode: Strin
 		if striking and not out["struck"]:
 			_strike(out, tick, rel, aim_now)
 			out["hit"] = arena.rivet.hp < hp
+			if out["hit"] or h.archetype != &"shield_robot":
+				return out
+			# wk03 CB-14: the shield robot's slab lands after its lunge (FoeShield.LUNGE_TICKS),
+			# not on the wind-up's last tick: keep stepping (and sidestepping) through it.
+			out["hit"] = _lunge_lands(arena, dir, speed, hp)
 			return out
 		if tell_tick >= 0 and tick > tell_tick + mind.agent.arch.telegraph_ticks + AFTER_TICKS:
 			break
@@ -81,3 +86,15 @@ func _strike(out: Dictionary, tick: int, rel: Vector2, aim: Vector2) -> void:
 	out["forward_m"] = rel.dot(aim)
 	out["lateral_m"] = absf(rel.cross(aim))
 	out["angle_deg"] = rad_to_deg(absf(aim.angle_to(rel)))
+
+
+## The shield robot's lunge after its wind-up: Rivet keeps moving along `dir`; true when the slab's
+## end-of-lunge test (FoeShoveZone) takes his hp.
+func _lunge_lands(arena: CombatArena, dir: Vector2, speed: float, hp: float) -> bool:
+	for i: int in FoeShield.LUNGE_TICKS + 2:
+		arena.rivet.pos += dir * speed * SimClock.TICK_DT
+		arena.squad_ai.pit.rivet_pos = arena.rivet.pos
+		arena.step(arena.tick + 1)
+		if arena.rivet.hp < hp:
+			return true
+	return false
