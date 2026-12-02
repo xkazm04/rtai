@@ -1,0 +1,60 @@
+# --fixed-fps 60 --quit-after 216000 res://dev/gauntlet/gauntlet.tscn -- --seed=17 --bot=average --pick=greedy --controls=wheel --waves=10 --result=C:\Users\kazda\kiro\gtai-wt\wk-04-ai\evidence\week\04-ai\ai11\brawl\runs\average-17.json
+# exit 0, 16.3 s
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[INFO] gauntlet: test player bound: average, greedy picks, seed 17
+[INFO] gauntlet: wave 1 tick 237 block 1, 1 alive
+[INFO] gauntlet: wave 2 tick 1393 block 2, 1 alive
+[INFO] gauntlet: wave 3 tick 2678 block 3, 1 alive
+[INFO] gauntlet: wave 4 tick 3917 block 4, 1 alive
+[INFO] gauntlet: wave 5 tick 5586 block 5, 1 alive
+[INFO] gauntlet: wave 6 tick 7782 block 6, 1 alive
+[INFO] gauntlet: wave 7 tick 11148 block 7, 1 alive
+[INFO] gauntlet: move opening BLINK on riot_cop #74, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #69, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #71, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #69, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #69, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #71, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #71, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #69, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #71, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #69, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #69, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #69, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #71, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #74, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #71, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #71, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #74, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #74, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #71, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #71, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #71, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #71, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #71, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #71, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #69, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #74, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #69, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #69, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #69, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #69, accepted false
+[INFO] gauntlet: move opening BLINK on sentry_turret #77, accepted true
+[INFO] gauntlet: move opening BLINK on sentry_turret #77, accepted true
+[INFO] gauntlet: move opening BLINK on sentry_turret #77, accepted false
+[INFO] gauntlet: wave 8 tick 13330 block 8, 1 alive
+[INFO] gauntlet: move opening BLINK on riot_cop #82, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #82, accepted true
+[INFO] gauntlet: move opening BLINK on sentry_turret #85, accepted true
+[INFO] gauntlet: move opening BLINK on sentry_turret #89, accepted false
+[INFO] gauntlet: move opening BLINK on sentry_turret #89, accepted true
+[INFO] gauntlet: tick 15540, segment 8
+[INFO] rocket-probe: wave 1 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 2 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 3 rocket_hits 2 troopers 2
+[INFO] rocket-probe: wave 4 rocket_hits 1 troopers 2
+[INFO] rocket-probe: wave 5 rocket_hits 0 troopers 1
+[INFO] rocket-probe: wave 6 rocket_hits 5 troopers 1
+[INFO] rocket-probe: wave 7 rocket_hits 1 troopers 1
+[INFO] rocket-probe: wave 8 rocket_hits 7 troopers 2

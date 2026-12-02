@@ -1,0 +1,145 @@
+{
+  "doc": "First-time control hints (UX-09): one plate at a time in the test modes. trigger: when a hint may show (mode_start; weapon_count_up = a second weapon picked up; ghost_ready = a ghost deploy is ready; guard_broken; hp_below = health under 40 %). done: the hint retires after action_presses presses of its actions since it showed, or after shown_s seconds on screen. text is a HINT__ key whose [action] tokens ActionLabels names for the device in hand. A higher priority wins; a done id never shows again on this profile (hints_done).",
+  "rows": [
+    {
+      "done": {
+        "action_presses": 3,
+        "actions": [
+          "fire"
+        ]
+      },
+      "id": "move_aim_fire",
+      "modes": "test",
+      "priority": 10,
+      "text": "HINT__MOVE_AIM_FIRE",
+      "trigger": "mode_start"
+    },
+    {
+      "done": {
+        "action_presses": 1,
+        "actions": [
+          "dash"
+        ]
+      },
+      "id": "dash",
+      "modes": "test",
+      "priority": 8,
+      "text": "HINT__DASH",
+      "trigger": "mode_start"
+    },
+    {
+      "done": {
+        "action_presses": 1,
+        "actions": [
+          "guard"
+        ]
+      },
+      "id": "guard",
+      "modes": "test",
+      "priority": 7,
+      "text": "HINT__GUARD",
+      "trigger": "mode_start"
+    },
+    {
+      "done": {
+        "action_presses": 1,
+        "actions": [
+          "reload"
+        ]
+      },
+      "id": "reload",
+      "modes": "test",
+      "priority": 5,
+      "text": "HINT__RELOAD",
+      "trigger": "mode_start"
+    },
+    {
+      "done": {
+        "action_presses": 1,
+        "actions": [
+          "weapon_next",
+          "weapon_prev"
+        ]
+      },
+      "id": "weapon_switch",
+      "modes": "test",
+      "priority": 9,
+      "text": "HINT__WEAPON_SWITCH",
+      "trigger": "weapon_count_up"
+    },
+    {
+      "done": {
+        "action_presses": 1,
+        "actions": [
+          "ghost_deploy",
+          "ghost_deploy_1",
+          "ghost_deploy_2",
+          "ghost_deploy_3",
+          "ghost_deploy_4"
+        ]
+      },
+      "id": "ghost_deploy",
+      "modes": "test",
+      "priority": 9,
+      "text": "HINT__GHOST_DEPLOY",
+      "trigger": "ghost_ready"
+    },
+    {
+      "done": {
+        "shown_s": 4
+      },
+      "id": "guard_broken",
+      "modes": "test",
+      "priority": 6,
+      "text": "HINT__GUARD_BROKEN",
+      "trigger": "guard_broken"
+    },
+    {
+      "done": {
+        "shown_s": 5
+      },
+      "id": "low_health",
+      "modes": "test",
+      "priority": 6,
+      "text": "HINT__LOW_HEALTH",
+      "trigger": "hp_below"
+    },
+    {
+      "done": {
+        "action_presses": 1,
+        "actions": [
+          "car"
+        ]
+      },
+      "id": "car_enter",
+      "modes": "test",
+      "priority": 8,
+      "text": "HINT__CAR_ENTER",
+      "trigger": "car_near"
+    },
+    {
+      "done": {
+        "action_presses": 1,
+        "actions": [
+          "car"
+        ]
+      },
+      "id": "car_exit",
+      "modes": "test",
+      "priority": 12,
+      "text": "HINT__CAR_EXIT",
+      "trigger": "car_burning"
+    },
+    {
+      "done": {
+        "shown_s": 4
+      },
+      "id": "driveby_refused",
+      "modes": "test",
+      "priority": 10,
+      "text": "HINT__DRIVEBY_REFUSED",
+      "trigger": "driveby_refused"
+    }
+  ],
+  "schema": "gtai.hints/1"
+}

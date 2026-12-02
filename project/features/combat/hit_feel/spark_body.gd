@@ -43,8 +43,12 @@ static func anchor(foot: Vector2, height_m: float, toward: Vector2) -> Vector3:
 
 
 ## A card's drawn figure height in metres: its cell from the foot row up, through its scale.
+## A tall cell's extra head room (the gunner's barrel) is not figure.
 static func height_of(card: Sprite2D) -> float:
-	var up: Vector2 = card.transform.basis_xform(Vector2(0.0, card.offset.y))
+	var room: float = 0.0
+	if card.texture != null and CastCardKinds.tall(card.texture.resource_path):
+		room = CastCardKinds.TALL_PX - CastCardKinds.CELL_PX
+	var up: Vector2 = card.transform.basis_xform(Vector2(0.0, card.offset.y + room))
 	return up.length() / SimConst.PX_PER_M * FIGURE_OF_CELL
 
 
@@ -71,6 +75,21 @@ func locate(h: Fighter, rivet_at: Vector2) -> Vector3:
 	var card: Sprite2D = card_of(rig)
 	var foot: Vector2 = (rig.position if card == null else card.position) / SimConst.PX_PER_M
 	return anchor(foot, RIG_HEIGHT_M if card == null else height_of(card), rivet_at - foot)
+
+
+## Where the torso is in the card currently on screen. RobotDeaths also knows the
+## turret and war machine, which have their own sprite classes and ground anchors.
+func plate(h: Fighter) -> Vector3:
+	if not is_instance_valid(_robots):
+		return Vector3.ZERO
+	var rig: CutRig = _robots.rig_for(h.id)
+	var card: Sprite2D = RobotDeaths.card_of(rig) if rig != null else null
+	if card == null:
+		return Vector3.ZERO
+	var cell: Rect2 = card.get_rect()
+	var chest: Vector2 = cell.position + cell.size * Vector2(0.5, 0.49)
+	var point: Vector2 = card.transform * chest / SimConst.PX_PER_M
+	return Vector3(point.x, point.y, height_of(card))
 
 
 ## Finds the robots' layer beside `fx` (ArenaRigs adds it to the same actor layer); retried every

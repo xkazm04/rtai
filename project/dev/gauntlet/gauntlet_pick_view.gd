@@ -12,22 +12,34 @@ var _hold_left: int = 0
 var _frames: int
 var _cards: HBoxContainer
 var _caption: Label
+var _intel: Label  # wk 02 CL-06: the boss banner under the caption
+var _spends: PickSpendBar  # wk 02 CL-10: re-roll and second card (purse runs)
 var _art: HudArt = HudArt.new()
 var _feed: HudFeed = HudFeed.new()
 var _selected_slot: int = -1
 
 
 func _ready() -> void:
-	TranslationServer.add_translation(GauntletHud.ENGLISH)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	color = Color(0.075, 0.065, 0.085, 0.73)
 	var center: Control = preload("gauntlet_offers_layout.tscn").instantiate() as Control
 	add_child(center)
 	_cards = center.get_node(^"Stack/Cards") as HBoxContainer
 	_caption = center.get_node(^"Stack/Caption") as Label
+	_intel = _caption.duplicate() as Label
+	_intel.name = "Intel"
+	_intel.hide()
+	_caption.add_sibling(_intel)
+	_intel.add_theme_stylebox_override(&"normal", UiTheme.banner_box())  # 06's style pass
+	_intel.add_theme_color_override(&"font_color", UiTheme.PAPER)
+	_spends = PickSpendBar.mount(center.get_node(^"Stack") as Control, waves)
+	_spends.theme = UiTheme.shared()  # 06: the menu shell's ink and paper buttons
 	@warning_ignore("return_value_discarded")
 	waves.pick_offered.connect(_present)
 	hide()
+	# wk 02 CL-03: only hold 0 freezes the world on the clear tick, as the headless batch does.
+	var parity: String = "yes" if hold_ticks == 0 else "no"
+	Log.info("gauntlet", "pick-hold: %d (batch parity: %s)" % [hold_ticks, parity])
 
 
 func watch_deaths(session: GauntletSession, cast: ArenaRigs = null) -> void:
@@ -50,11 +62,15 @@ func _present(ids: Array[StringName]) -> void:
 	if waves.owed_total > 1:
 		var count: Dictionary = {"index": waves.owed_index, "total": waves.owed_total}
 		_caption.text += "\n" + tr("GAUNTLET__PICK_OF").format(count)
+	var boss: StringName = PickBossIntel.boss(waves)
+	_intel.text = PickBossIntel.text(boss)
+	_intel.visible = not _intel.text.is_empty()
 	for index: int in ids.size():
 		var card: GauntletPickCard = GauntletPickCard.new()
 		card.art = _art
 		card.feed = _feed
 		card.row = waves.draw.rows[ids[index]]
+		card.intel_read = PickBossIntel.read(boss, card.row)
 		_cards.add_child(card)
 		if pilot == null:
 			@warning_ignore("return_value_discarded")
@@ -62,6 +78,7 @@ func _present(ids: Array[StringName]) -> void:
 		else:
 			card.focus_mode = Control.FOCUS_NONE
 			card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_spends.refresh()
 	if _hold_left == 0:
 		_reveal()
 
@@ -90,7 +107,9 @@ func _reveal() -> void:
 
 func advance() -> void:
 	_frames += 1
-	if _frames == 90:
+	if _frames == 89:
+		RestSpend.auto(waves, pilot, waves.purse())
+	elif _frames == 90:
 		_selected_slot = pilot.pick(waves.pending)
 		for i: int in _cards.get_child_count():
 			(_cards.get_child(i) as Button).modulate.a = 1.0 if i == _selected_slot else 0.48

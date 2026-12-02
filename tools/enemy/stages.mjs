@@ -214,12 +214,26 @@ function reactMatrix(kind, _reg, inp, ev) {
     : fail(`${scored} of ${weapons.length} weapons scored`, ev.matrixPath);
 }
 
+/** The robot type deaths the game plays (n36 routes R1): `project/data/tables/robot_deaths.json`
+ *  `deaths`, read by RobotDeathTable at runtime. A type with no row keeps the power-down. */
+export const ROBOT_DEATHS = 'project/data/tables/robot_deaths.json';
+
+/** The types robot_deaths.json declares a death for (only known damage types count); with `kind`,
+ *  also that boss's own rows (`bosses.<kind>.deaths`, n36 routes2 W2: the war machine's overload). */
+export function robotDeathTypes(inp, kind) {
+  const table = inp.table?.('robot_deaths');
+  const rows = { ...(table?.deaths ?? {}), ...(table?.bosses?.[kind]?.deaths ?? {}) };
+  return Object.keys(rows).filter((t) => inp.types.all.includes(t) && rows[t]?.death);
+}
+
 /** The damage types a death route exists for on this kind: signature kills (a human takes every
- *  row but the robot shutdowns; a robot only rows that name it in `variants`), plus the register
- *  row's hand-attested `death_routes`. */
+ *  row but the robot shutdowns; a robot only rows that name it in `variants`), a robot's type
+ *  deaths (robot_deaths.json), plus the register row's hand-attested `death_routes`. */
 export function routeTypes(kind, reg, inp) {
-  const human = enemyRow(kind, inp)?.body === 'human';
+  const body = enemyRow(kind, inp)?.body;
+  const human = body === 'human';
   const out = new Set(Object.keys(reg.death_routes ?? {}));
+  if (body === 'robot') for (const t of robotDeathTypes(inp, kind)) out.add(t);
   for (const k of inp.kills) {
     const named = k.variants && Object.hasOwn(k.variants, kind);
     if (!(named || (human && k.style !== 'shutdown'))) continue;

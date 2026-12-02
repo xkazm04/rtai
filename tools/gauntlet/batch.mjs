@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdirSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join, relative, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { main as devRun } from '../dev/run.mjs';
@@ -66,7 +66,18 @@ async function liveRun(args, job, launch) {
   }
 }
 
-async function live(args, launch) {
+/** While the pause file exists, wait before the next job and say so in `<pause>.paused`. */
+export async function waitForPause(file, nap = (ms) => new Promise((r) => setTimeout(r, ms))) {
+  if (!file || !existsSync(file)) return false;
+  while (existsSync(file)) {
+    writeFileSync(file + '.paused', new Date().toISOString() + '\n');
+    await nap(5000);
+  }
+  rmSync(file + '.paused', { force: true });
+  return true;
+}
+
+async function live(args, launch, nap) {
   mkdirSync(join(args.out, 'runs'), { recursive: true });
   mkdirSync(join(args.out, 'logs'), { recursive: true });
   const jobs = [...plan(args)];
@@ -74,7 +85,9 @@ async function live(args, launch) {
   let next = 0;
   async function worker() {
     while (next < jobs.length) {
+      await waitForPause(args.pause, nap);
       const i = next++;
+      if (i >= jobs.length) break;
       entries[i] = await liveRun(args, jobs[i], launch);
     }
   }
@@ -104,7 +117,7 @@ export function summary(batch) {
   });
 }
 
-export async function batch(args, { launch = devRun, out = console.log, err = console.error } = {}) {
+export async function batch(args, { launch = devRun, out = console.log, err = console.error, nap } = {}) {
   if (args.dryRun) {
     for (const job of plan(args)) out(commandLine(job.argv));
     return null;
@@ -113,14 +126,14 @@ export async function batch(args, { launch = devRun, out = console.log, err = co
   const revision = { sha: git('rev-parse', 'HEAD'), branch: git('branch', '--show-current'), dirty: dirtyLines().some((line) => line !== '?? ' + MARKER) };
   const snapshot = tableSnapshot(args.runner);
   const start = performance.now();
-  const entries = args.from ? offline(args) : await live(args, launch);
+  const entries = args.from ? offline(args) : await live(args, launch, nap);
   const wall_s = args.from ? null : (performance.now() - start) / 1000;
   const results = entries.map((entry) => entry.result).filter(Boolean);
   const times = entries.map(simulationSeconds).filter(Number.isFinite);
   const sim_s = times.length ? sum(times) : null;
   const complete = entries.length > 0 && times.length === entries.length;
   const speed = { sim_s, wall_s, sim_per_wall: complete && wall_s > 0 ? sim_s / wall_s : null };
-  const doc = { schema: BATCH_SCHEMA, created, git: revision, args, ...snapshot,
+  const doc = { schema: BATCH_SCHEMA, created, git: revision, args, entry_flags: args.entryFlags ?? [], ...snapshot,
     runs: entries.map((entry) => entry.row), results, speed };
   mkdirSync(args.out, { recursive: true });
   const temp = join(args.out, 'batch.' + process.pid + '.tmp');

@@ -10,6 +10,7 @@ func _cop() -> CutRig:
 
 func after_each() -> void:
 	RiotAttackCard.on = true
+	RiotAttackCard.strikes = false
 
 
 func test_a_riot_swing_draws_the_attack_sheet_at_both_pitches() -> void:
@@ -23,7 +24,7 @@ func test_a_riot_swing_draws_the_attack_sheet_at_both_pitches() -> void:
 		if tex != null:
 			assert_eq(tex.get_width(), 240 * RigHeadCard.FRAMES, "%s: five 240 px facings" % path)
 			assert_eq(tex.get_height(), 256 * RiotAttackCard.ROWS, "%s: four 256 px rows" % path)
-		assert_true(StreetCopWalk.FILL.has(art + "/cop_riot_attack.png"), "%s has a fill" % art)
+		assert_true(RiotAttackCard.FILLS.has(art + "/cop_riot_attack.png"), "%s has a fill" % art)
 
 
 func test_the_attack_sheet_steps_as_a_four_row_grid() -> void:
@@ -85,3 +86,65 @@ func test_the_walker_card_row_reads_the_strike_through_cast_card_pose() -> void:
 	rig.clips.strike_t = 0.6
 	rig.clips.strike_ph = Vector3(0.55, 0.07, 0.2)
 	assert_eq(CastCardPose.row(rig, 1), 2, "the blow, not the stride's 1")
+
+
+func test_wk05_strike_rows_wait_for_their_switch_and_their_sheet() -> void:
+	var rig: CutRig = _cop()
+	rig.strike_arm = 0
+	assert_eq(RiotAttackCard.strip(rig, "p70", "cop/head_cap"), "", "off: the parts take the whip")
+	RiotAttackCard.strikes = true
+	var patrol: String = StreetWalkerCards.DIR + "p70/cop_patrol_strike.png"
+	var want: String = patrol if ResourceLoader.exists(patrol) else ""
+	assert_eq(RiotAttackCard.strip(rig, "p70", "cop/head_cap"), want, "on: the sheet once shipped")
+	assert_eq(RiotAttackCard.strip(rig, "p70", "cop/head_none"), "", "a row with no strike sheet")
+	RiotAttackCard.on = false
+	var riot: String = RiotAttackCard.strip(rig, "p70", "cop/head_helmet")
+	assert_eq(riot, "", "the riot rows keep their own --riot-tell")
+
+
+func test_wk05_every_strike_sheet_steps_and_fills_like_the_riot_one() -> void:
+	for file: String in RiotAttackCard.SHEETS.values():
+		var path: String = StreetWalkerCards.DIR + "p70/" + file
+		assert_true(RiotAttackCard.is_sheet(path), file)
+		assert_true(RiotAttackCard.FILLS.has("p70/" + file), file)
+		assert_true(RiotAttackCard.FILLS.has("p55/" + file), file)
+	assert_false(RiotAttackCard.is_sheet(StreetWalkerCards.DIR + "p70/cop_patrol_armed_walk.png"))
+	var riot: String = StreetWalkerCards.DIR + "p55/cop_riot_attack.png"
+	var fill: float = 1.08 * StreetCopWalk.CELL_RATIO
+	assert_almost_eq(StreetCopWalk.fill_of(riot), fill, 1e-6, "riot fill as before")
+
+
+func test_wk05_the_contractor_card_draws_its_strike_sheet_only_while_on_and_swinging() -> void:
+	var sheets: CastCards.Sheets = CastCards.shipped().lookup(&"contractor", "p70")
+	assert_true(sheets.strike.ends_with("p70/contractor_strike.png"), sheets.strike)
+	assert_true(ResourceLoader.exists(sheets.strike), "shipped at p70")
+	assert_true(ResourceLoader.exists(sheets.strike.replace("p70", "p55")), "shipped at p55")
+	var pose: CastCardPose = CastCardPose.new()
+	pose.sheets = sheets
+	var rig: CutRig = _cop()
+	rig.strike_arm = 0
+	assert_ne(pose.path_for(rig), sheets.strike, "--strike-cards off: the before")
+	RiotAttackCard.strikes = true
+	assert_eq(pose.path_for(rig), sheets.strike, "on and swinging: the strike sheet")
+	rig.strike_arm = -1
+	assert_ne(pose.path_for(rig), sheets.strike, "no swing: the walk or attack")
+	assert_true(RiotAttackCard.is_sheet(sheets.strike))
+	assert_true(CastCards.padded(sheets.strike), "seated like contractor_attack.png")
+
+
+func test_wk05_a_far_contractor_card_draws_the_wind_up_from_the_fighter() -> void:
+	var sheets: CastCards.Sheets = CastCards.shipped().lookup(&"contractor", "p70")
+	var pose: CastCardPose = CastCardPose.new()
+	pose.sheets = sheets
+	pose.attack = 2
+	var h: Fighter = Fighter.new()
+	h.swing_left = 15
+	assert_eq(RiotAttackCard.far_row(sheets.strike, h), -1, "off: the before")
+	assert_eq(RiotAttackCard.far_path(pose, h), sheets.attack)
+	RiotAttackCard.strikes = true
+	assert_eq(RiotAttackCard.far_row(sheets.strike, h), 0, "the first half: cocking")
+	h.swing_left = 6
+	assert_eq(RiotAttackCard.far_attack_row(pose, h), 1, "the second half: cocked")
+	assert_eq(RiotAttackCard.far_path(pose, h), sheets.strike)
+	h.swing_left = 0
+	assert_eq(RiotAttackCard.far_attack_row(pose, h), 2, "no wind-up: the shot row as before")

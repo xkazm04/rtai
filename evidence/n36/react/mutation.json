@@ -1,0 +1,242 @@
+{
+  "baseline_ms": 163540,
+  "counts": {
+    "invalid": 0,
+    "killed": 20,
+    "survived": 0,
+    "timeout": 0
+  },
+  "file": "features/combat/react/robot_hit_answer.gd",
+  "first_import_ms": null,
+  "head": "45e8bf5cb2fbcdcdb8e5f17b6c011f5e86b27a31",
+  "max": 20,
+  "mutants": [
+    {
+      "after": "-",
+      "before": "+",
+      "col": 43,
+      "id": 3,
+      "line": 30,
+      "ms": 27492,
+      "op": "arith",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "<=",
+      "before": ">",
+      "col": 10,
+      "id": 17,
+      "line": 59,
+      "ms": 27208,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "4 failing test(s)"
+    },
+    {
+      "after": "<=",
+      "before": "<",
+      "col": 10,
+      "id": 24,
+      "line": 61,
+      "ms": 29065,
+      "op": "boundary",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "+",
+      "before": "-",
+      "col": 15,
+      "id": 30,
+      "line": 63,
+      "ms": 37079,
+      "op": "arith",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "/",
+      "before": "*",
+      "col": 50,
+      "id": 33,
+      "line": 63,
+      "ms": 55708,
+      "op": "arith",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "/",
+      "before": "*",
+      "col": 16,
+      "id": 37,
+      "line": 64,
+      "ms": 71822,
+      "op": "arith",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "0.0",
+      "before": "1.0",
+      "col": 19,
+      "id": 38,
+      "line": 64,
+      "ms": 56801,
+      "op": "literal",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "0.0",
+      "before": "1.0",
+      "col": 9,
+      "id": 42,
+      "line": 65,
+      "ms": 31693,
+      "op": "literal",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "+",
+      "before": "-",
+      "col": 13,
+      "id": 43,
+      "line": 65,
+      "ms": 27301,
+      "op": "arith",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "3.0",
+      "before": "2.0",
+      "col": 26,
+      "id": 44,
+      "line": 65,
+      "ms": 27093,
+      "op": "literal",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "14.0",
+      "before": "13.0",
+      "col": 31,
+      "id": 45,
+      "line": 65,
+      "ms": 26879,
+      "op": "literal",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "-",
+      "before": "+",
+      "col": 56,
+      "id": 51,
+      "line": 72,
+      "ms": 25530,
+      "op": "arith",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "==",
+      "before": "!=",
+      "col": 11,
+      "id": 54,
+      "line": 78,
+      "ms": 30435,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "1",
+      "before": "0",
+      "col": 18,
+      "id": 57,
+      "line": 84,
+      "ms": 27625,
+      "op": "literal",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "==",
+      "before": "!=",
+      "col": 8,
+      "id": 58,
+      "line": 85,
+      "ms": 25302,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "1",
+      "before": "0",
+      "col": 37,
+      "id": 65,
+      "line": 90,
+      "ms": 24909,
+      "op": "literal",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "1.13",
+      "before": "0.13",
+      "col": 44,
+      "id": 66,
+      "line": 90,
+      "ms": 26234,
+      "op": "literal",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "pass",
+      "before": "card.set_instance_shader_parameter(&\"kick\", warp)",
+      "col": 2,
+      "id": 74,
+      "line": 96,
+      "ms": 41915,
+      "op": "delete",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "pass",
+      "before": "card.set_instance_shader_parameter(&\"mount\", 0.72 if h.archetype == &\"sentry_turret\" else 0.90)",
+      "col": 2,
+      "id": 75,
+      "line": 97,
+      "ms": 38205,
+      "op": "delete",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "9.0",
+      "before": "8.0",
+      "col": 69,
+      "id": 83,
+      "line": 98,
+      "ms": 58205,
+      "op": "literal",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    }
+  ],
+  "mutants_total": 83,
+  "schema": "gtai.mutate/1",
+  "score": 1,
+  "tests": [
+    "test_robot_hit_answer"
+  ],
+  "total_ms": 886207
+}

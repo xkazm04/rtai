@@ -25,6 +25,15 @@
           16
         ],
         "zone": "docks"
+      },
+      {
+        "chunks": [
+          1,
+          11,
+          3,
+          3
+        ],
+        "zone": "turf_a"
       }
     ]
   },
@@ -85,6 +94,13 @@
       "water_tiles": 0
     },
     {
+      "alley_props": [
+        39,
+        34,
+        39,
+        42
+      ],
+      "alley_share": 0.5,
       "apron_ground": 113,
       "apron_prop_share": 0.5,
       "apron_props": [
@@ -181,6 +197,13 @@
       ]
     },
     {
+      "alley_props": [
+        26,
+        50,
+        42,
+        46
+      ],
+      "alley_share": 0.6,
       "big_roofs": [
         89,
         90,
@@ -207,6 +230,60 @@
         2
       ],
       "car_lane": 230,
+      "court_cover": [
+        6,
+        20,
+        18,
+        21,
+        33,
+        11,
+        21,
+        13,
+        24,
+        29,
+        9,
+        6,
+        15,
+        11,
+        102,
+        5,
+        0,
+        7,
+        6,
+        33,
+        17,
+        0,
+        19,
+        6,
+        33,
+        15,
+        11,
+        17,
+        17,
+        33,
+        7,
+        14,
+        9,
+        20,
+        33,
+        0,
+        12,
+        5,
+        13,
+        103,
+        19,
+        12,
+        24,
+        13,
+        103
+      ],
+      "court_props": [
+        26,
+        42,
+        26,
+        50
+      ],
+      "court_share": 0.45,
       "density_min": 0.75,
       "density_span": 0.25,
       "doc": "Where the money lands, the city's centre: more and bigger towers (big_share, the tall landmarks), fewer empty yards and long rows, twice the plazas, the densest crowds and traffic.",
@@ -288,6 +365,42 @@
         126
       ],
       "water_tiles": 0
+    },
+    {
+      "alley_props": [
+        34,
+        39,
+        38,
+        50
+      ],
+      "alley_share": 0.4,
+      "base": "mixed",
+      "doc": "w07 VC-14 placeholder turf (owner call 9 b names the faction with area 01): the mixed row with a gang look from existing art only: barricades, barrel clusters, dumpsters and crates on its plazas, kerbs and walls, and service alleys.",
+      "faction": "unassigned",
+      "id": "turf_a",
+      "kerb_props": [
+        43,
+        26,
+        25,
+        37,
+        38
+      ],
+      "plaza_props": [
+        43,
+        38,
+        34,
+        39,
+        43,
+        26
+      ],
+      "plaza_share": 0.18,
+      "wall_props": [
+        39,
+        34,
+        38,
+        26,
+        39
+      ]
     }
   ]
 }

@@ -1,0 +1,55 @@
+{
+  "schema": "gtai.police-pool/1",
+  "rows": [
+    {
+      "mode": "foot",
+      "heat": 1,
+      "runs": 2,
+      "seeds": [
+        1,
+        2
+      ],
+      "seen_share": 0.0506,
+      "pcar_near_share": 0.13,
+      "cop_dist_p10_med": 11.88,
+      "cop_dist_p50_med": 29.48,
+      "rounds_fired": 13,
+      "rounds_through_rivet": 2,
+      "through_share": 0.1538,
+      "peds_killed_hot": 4,
+      "crews_out": 0,
+      "bail_outs": 0,
+      "roadblock_runs": 0,
+      "roadblock_tick_med": null,
+      "heat0_runs": 2,
+      "ticks_to_heat0_med": 1499,
+      "route_failed": 0
+    }
+  ],
+  "meta": {
+    "argv": [
+      "--out=C:/Users/kazda/kiro/gtai-wt/wk-04-ai/evidence/week/04-ai/ai07/parity-ref",
+      "--heat=1",
+      "--seeds=1-2",
+      "--backend=ref"
+    ],
+    "started": "2026-12-01T21:27:18.264Z",
+    "jobs": [
+      {
+        "mode": "foot",
+        "heat": 1,
+        "seed": 1,
+        "status": 0,
+        "ok": true
+      },
+      {
+        "mode": "foot",
+        "heat": 1,
+        "seed": 2,
+        "status": 0,
+        "ok": true
+      }
+    ],
+    "ended": "2026-12-01T21:28:37.597Z"
+  }
+}

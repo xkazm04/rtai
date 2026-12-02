@@ -1,0 +1,232 @@
+{
+  "$id": "gtai.robot_deaths/1",
+  "additionalProperties": false,
+  "properties": {
+    "blades": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*$",
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "bosses": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "blade_finishes": {
+            "additionalProperties": {
+              "enum": [
+                "pierce",
+                "slash",
+                "rend",
+                "blunt",
+                "electric",
+                "plasma",
+                "fire",
+                "blast"
+              ],
+              "type": "string"
+            },
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "deaths": {
+            "additionalProperties": {
+              "additionalProperties": false,
+              "properties": {
+                "death": {
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "type": "string"
+                },
+                "doc": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "draw": {
+                  "enum": [
+                    "fall",
+                    "cut",
+                    "hole",
+                    "burst",
+                    "overload"
+                  ],
+                  "type": "string"
+                },
+                "id": {
+                  "enum": [
+                    "pierce",
+                    "slash",
+                    "rend",
+                    "blunt",
+                    "electric",
+                    "plasma",
+                    "fire",
+                    "blast"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "death",
+                "doc",
+                "draw",
+                "id"
+              ],
+              "type": "object"
+            },
+            "propertyNames": {
+              "enum": [
+                "pierce",
+                "slash",
+                "rend",
+                "blunt",
+                "electric",
+                "plasma",
+                "fire",
+                "blast"
+              ],
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "doc": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "finishes": {
+            "items": {
+              "enum": [
+                "pierce",
+                "slash",
+                "rend",
+                "blunt",
+                "electric",
+                "plasma",
+                "fire",
+                "blast"
+              ],
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "doc",
+          "finishes",
+          "id"
+        ],
+        "type": "object"
+      },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$",
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "deaths": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "death": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "doc": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "draw": {
+            "enum": [
+              "fall",
+              "cut",
+              "hole",
+              "burst",
+              "overload"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "enum": [
+              "pierce",
+              "slash",
+              "rend",
+              "blunt",
+              "electric",
+              "plasma",
+              "fire",
+              "blast"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "death",
+          "doc",
+          "draw",
+          "id"
+        ],
+        "type": "object"
+      },
+      "propertyNames": {
+        "enum": [
+          "pierce",
+          "slash",
+          "rend",
+          "blunt",
+          "electric",
+          "plasma",
+          "fire",
+          "blast"
+        ],
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind_types": {
+      "additionalProperties": {
+        "enum": [
+          "pierce",
+          "slash",
+          "rend",
+          "blunt",
+          "electric",
+          "plasma",
+          "fire",
+          "blast"
+        ],
+        "type": "string"
+      },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$",
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.robot_deaths/1",
+      "type": "string"
+    }
+  },
+  "required": [
+    "blades",
+    "bosses",
+    "deaths",
+    "doc",
+    "kind_types",
+    "schema"
+  ],
+  "type": "object"
+}

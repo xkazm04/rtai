@@ -202,3 +202,92 @@ test('live pool records every exit and log, rejects the wrong seed, and continue
   assert.equal(doc.speed.sim_s, 24);
   assert.equal(doc.speed.sim_per_wall, null); // Wall time includes failed, unmeasured simulation.
 });
+
+test('entry flags reach every argv in order before --result, are recorded and labelled', async (t) => {
+  const out = workspace(t);
+  const options = parseArgs([...args, '--profile=average', '--out=' + out,
+    '--entry-flags=--damage-types=off  --armed-run']);
+  assert.deepEqual(options.entryFlags, ['--damage-types=off', '--armed-run']);
+  for (const job of plan(options)) {
+    const at = job.argv.indexOf('--damage-types=off');
+    assert.equal(job.argv[at + 1], '--armed-run');
+    assert.ok(job.argv[at + 2].startsWith('--result='));
+  }
+  const doc = await batch(options, { out() {}, err: assert.fail, launch(argv) {
+    const value = (key) => argv.find((arg) => arg.startsWith('--' + key + '=')).slice(key.length + 3);
+    writeFileSync(value('result'), JSON.stringify({ ...skeleton, profile: value('bot'), seed: Number(value('seed')) }));
+    return 0;
+  } });
+  assert.deepEqual(doc.entry_flags, ['--damage-types=off', '--armed-run']);
+  assert.deepEqual(JSON.parse(readFileSync(join(out, 'batch.json'), 'utf8')).entry_flags, doc.entry_flags);
+  const { compareArm } = await import('./compare_metrics.mjs');
+  const { targets } = await import('./death_score.mjs');
+  assert.equal(compareArm('on', doc, targets).meta.at(-1), 'flags --damage-types=off --armed-run');
+  assert.ok(!compareArm('off', { ...doc, entry_flags: [] }, targets).meta.some((m) => m.startsWith('flags')));
+});
+
+test('malformed or batch-owned entry flags are refused', () => {
+  for (const bad of ['', 'damage-types=off', '--Damage', '--a=1 b', '-x', '--seed=4', '--result=x', '--bot=expert'])
+    assert.throws(() => parseArgs([...args, '--entry-flags=' + bad]), /entry-flags/);
+  assert.equal(parseArgs(args).entryFlags, undefined);
+  assert.throws(() => parseArgs([...args, '--pause=relative.flag']), /absolute/);
+});
+
+test('dry run prints the entry flags', () => {
+  const stdout = execFileSync(process.execPath, [join(ROOT, 'tools/gauntlet/batch.mjs'), '--dry-run',
+    '--seeds=1', '--profile=average', '--pick=greedy', '--entry-flags=--damage-types=off'], { encoding: 'utf8' });
+  assert.match(stdout, / --damage-types=off '?--result=/);
+});
+
+test('a pause file holds the next job, writes <file>.paused, and the run resumes when it goes', async (t) => {
+  const out = workspace(t);
+  const pause = join(out, 'pause');
+  writeFileSync(pause, '');
+  let naps = 0, launched = 0;
+  const nap = async () => {
+    naps++;
+    assert.ok(existsSync(pause + '.paused'));
+    assert.equal(launched, 0);
+    if (naps === 2) rmSync(pause);
+  };
+  await batch(parseArgs([...args, '--profile=average', '--out=' + out, '--pause=' + pause]), { out() {}, err() {}, nap,
+    launch(argv) {
+      launched++;
+      const value = (key) => argv.find((arg) => arg.startsWith('--' + key + '=')).slice(key.length + 3);
+      writeFileSync(value('result'), JSON.stringify({ ...skeleton, profile: value('bot'), seed: Number(value('seed')) }));
+      return 0;
+    } });
+  assert.equal(naps, 2);
+  assert.equal(launched, 2);
+  assert.equal(existsSync(pause + '.paused'), false);
+});
+
+test('an arm flag the gauntlet entry does not declare exits 2 in tools/dev/run.mjs and nothing spawns', async (t) => {
+  const out = workspace(t);
+  const { main } = await import('../dev/run.mjs');
+  let spawned = 0;
+  const runner = async () => { spawned++; return { status: 0, out: '' }; };
+  const launch = (argv, io) => main(argv, { runner, out: io.out, err: io.err, logDir: join(out, 'dev') });
+  const doc = await batch(parseArgs([...args, '--profile=average', '--seeds=1', '--out=' + out,
+    '--entry-flags=--no-such-arm-flag=on']), { launch, out() {}, err() {} });
+  assert.equal(spawned, 0);
+  assert.deepEqual(doc.runs.map((r) => r.exit), [2]);
+  assert.equal(doc.runs[0].ok, false);
+});
+
+test('the scout picker is a pick policy the batch forwards', () => {
+  const [job] = plan(parseArgs(['--profile=average', '--pick=scout', '--seeds=1']));
+  assert.ok(job.argv.includes('--pick=scout'));
+  assert.throws(() => parseArgs(['--profile=average', '--pick=clever', '--seeds=1']), /--pick must be/);
+});
+
+test('--bot-style is forwarded to every bot job, brawl writes nothing, and an entry flag may not set it', () => {
+  const [job] = plan(parseArgs(['--profile=average', '--pick=greedy', '--seeds=1', '--bot-style=kite']));
+  assert.ok(job.argv.includes('--bot-style=kite'));
+  assert.ok(job.argv.indexOf('--bot-style=kite') < job.argv.findIndex((a) => a.startsWith('--result=')));
+  const [plain] = plan(parseArgs(['--profile=average', '--pick=greedy', '--seeds=1', '--bot-style=brawl']));
+  assert.ok(!plain.argv.some((a) => a.startsWith('--bot-style')));
+  assert.throws(() => parseArgs(['--profile=average', '--pick=greedy', '--seeds=1', '--bot-style=turtle']), /--bot-style must be/);
+  assert.throws(() => parseArgs(['--profile=average', '--pick=greedy', '--seeds=1', '--entry-flags=--bot-style=rush']),
+    /entry-flags/);
+});

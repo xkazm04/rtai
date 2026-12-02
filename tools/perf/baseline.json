@@ -1,0 +1,56 @@
+{
+  "schema": "gtai.perf-baseline/1",
+  "scenes": {
+    "city": {
+      "draws_p50": 676,
+      "draws_p99": 1075,
+      "draws_max": 1092,
+      "nodes_max": 3439,
+      "nodes_end": 3277,
+      "objects_end": 10642,
+      "tex_mb_end": 931.8,
+      "pipelines_after_warm": 4,
+      "cold": 17,
+      "late": 1,
+      "orphans_end": 13,
+      "uploads_after_warm": 10
+    },
+    "street": {
+      "draws_p50": 422,
+      "draws_p99": 596,
+      "draws_max": 681,
+      "nodes_max": 1868,
+      "nodes_end": 1865,
+      "objects_end": 7434,
+      "tex_mb_end": 668.7,
+      "pipelines_after_warm": 8,
+      "cold": 27,
+      "late": 0,
+      "orphans_end": 0,
+      "uploads_after_warm": 24
+    },
+    "range": {
+      "draws_p50": 279,
+      "draws_p99": 478,
+      "draws_max": 480,
+      "nodes_max": 1791,
+      "nodes_end": 1741,
+      "objects_end": 7644,
+      "tex_mb_end": 837,
+      "pipelines_after_warm": 10,
+      "cold": 29,
+      "late": 0,
+      "orphans_end": 0,
+      "uploads_after_warm": 32
+    }
+  },
+  "accepted": [
+    {
+      "date": "2026-12-02",
+      "lane": "wk-08-performance",
+      "reason": "city orphans 12 -> 13 since the int-week 59e1fb588 merge (other areas; same in 3 runs); uploads_after_warm joins the baseline",
+      "scene": "city"
+    }
+  ],
+  "note": "PF-05 counts on wk-08-performance 0cb9518dd (int-week 768e88fca), editor binary windowed 1280x800; two runs identical"
+}

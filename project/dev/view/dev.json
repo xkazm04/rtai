@@ -1,0 +1,10 @@
+{
+  "keep": "permanent",
+  "owner_area": "05",
+  "purpose": "The generated city as a plan (n18 districts evidence): every 1 m cell of every chunk coloured by",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/arena/arena_game.gd",
+    "shipped project/features/characters/rig_depth_sort.gd"
+  ]
+}

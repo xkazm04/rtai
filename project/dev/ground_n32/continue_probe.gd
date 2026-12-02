@@ -5,7 +5,7 @@ extends Node
 ## NewGamePath.accept does and logs the first tick whose hash differs (phase, Rivet, hostiles).
 ## --seed=<n> (default 7), --foe-moves=legacy passes through, --result=<abs dir> (save root).
 
-const KNOWN_FLAGS: PackedStringArray = ["--foe-moves", "--result", "--seed"]
+const KNOWN_FLAGS: PackedStringArray = ["--result", "--seed"]
 const MENU: PackedScene = preload("res://boot/quest1.tscn")
 const PROLOGUE: PackedScene = preload("res://boot/prologue/prologue.tscn")
 

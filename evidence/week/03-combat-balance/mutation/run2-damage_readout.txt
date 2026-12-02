@@ -1,0 +1,12 @@
+mutate features/combat/damage/damage_readout.gd: 10 mutant(s) (sampled from 38), tests: test_arena_squad, test_bot_type_pick, test_claw_rake, test_damage_factor_seam, test_damage_number_feed, test_damage_readout, test_damage_resist, test_foe_armor_types, test_foe_shield, test_foe_turret, test_foe_walker, test_gauntlet_bonus_apply, test_hudfx, test_kerf_boss_cap, test_light_floor, test_melee_lethal, test_ohm_short_circuit, test_overkill_carry, test_range_dummies, test_range_post, test_replay_sim_flags, test_robot_hit_jolt, test_spark_body, test_tonnage_crack, test_type_hint, test_type_sparks, test_type_stagger, test_vehicle_damage_types
+  features/combat/damage/damage_readout.gd:18 literal  1.0 -> 0.0  survived
+  features/combat/damage/damage_readout.gd:23 literal  0.0 -> 1.0  survived
+  features/combat/damage/damage_readout.gd:48 arith  * -> /  survived
+  features/combat/damage/damage_readout.gd:49 arith  / -> *  survived
+  features/combat/damage/damage_readout.gd:67 literal  0.0 -> 1.0  survived
+  features/combat/damage/damage_readout.gd:83 literal  0 -> 1  timeout
+  features/combat/damage/damage_readout.gd:46 literal  0.0 -> 1.0  killed
+  features/combat/damage/damage_readout.gd:49 literal  0.0 -> 1.0  killed
+  features/combat/damage/damage_readout.gd:67 cmp_flip  > -> <=  killed
+  features/combat/damage/damage_readout.gd:79 arith  / -> *  killed
+score 44.4% = killed 4 / (killed 4 + survived 5); timeout 1, invalid 0; 429 s

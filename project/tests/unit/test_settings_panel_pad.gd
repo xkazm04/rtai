@@ -10,13 +10,17 @@ extends GutTest
 
 const CAP_ROW: int = 2
 const RUMBLE_ROW: int = 3
-const REBIND_ROW: int = 3  # n9-perf: the desktop row lists the frame pacing above the rebinds
+const PACING_ROW: int = 2  # n9-perf: the desktop row lists the frame pacing above the rebinds
+## n36 hudfx: the three HUD option rows sit between the device rows and the rebinds.
+const HUD_ROWS: int = 3
+const REBIND_ROW: int = PACING_ROW + 1 + HUD_ROWS
 
 var _fps_before: int = 0
 var _panel: Quest1SettingsPanel = null
 
 
 func before_each() -> void:
+	SettingsStore.shared().override(&"ux_pause_menu", false)  # the card's own pause (the before)
 	_fps_before = Engine.max_fps
 	@warning_ignore("return_value_discarded")
 	DeviceProfile.select("deck")
@@ -27,6 +31,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	SettingsStore.shared().override(&"ux_pause_menu", true)
 	@warning_ignore("return_value_discarded")
 	DeviceProfile.select("")
 	PlayerActions.shipped().install()
@@ -53,7 +58,7 @@ func test_a_pad_button_cancels_a_rebind_wait() -> void:
 	_panel.free()
 	_panel = Quest1SettingsPanel.new(PlayerSettings.new(), "")
 	add_child_autofree(_panel)
-	var rows: int = 3 + PlayerSettings.REBINDABLE.size()
+	var rows: int = 3 + HUD_ROWS + PlayerSettings.REBINDABLE.size()
 	assert_eq(_panel.get_child_count(), rows, "desktop: the pacing row, no cap row")
 	var rebind: Button = _panel.get_child(REBIND_ROW).get_child(1) as Button
 	rebind.grab_focus()
@@ -100,7 +105,8 @@ func test_menu_pad_adds_a_and_b_once() -> void:
 
 
 func test_handheld_card_is_pad_first_and_desktop_unchanged() -> void:
-	assert_eq(_panel.get_child_count(), RUMBLE_ROW + 1, "deck: volume, motion, cap, rumble only")
+	var rows: int = RUMBLE_ROW + 1 + HUD_ROWS
+	assert_eq(_panel.get_child_count(), rows, "deck: volume, motion, cap, rumble, HUD only")
 	var card: Quest1Card = Quest1Card.new()
 	add_child_autofree(card)
 	var pad: String = card.controls_text()
@@ -150,9 +156,24 @@ func test_the_desktop_row_offers_the_frame_pacing() -> void:
 	_panel.free()
 	_panel = Quest1SettingsPanel.new(PlayerSettings.new(), "")
 	add_child_autofree(_panel)
-	var row: Node = _panel.get_child(REBIND_ROW - 1)
+	var row: Node = _panel.get_child(PACING_ROW)
 	assert_string_contains((row.get_child(0) as Label).text, "efficient", "the desktop default")
 	(row.get_child(1) as Button).pressed.emit()
 	assert_eq(_panel.settings.pacing, "steady", "Toggle cycles to steady")
-	row = _panel.get_child(REBIND_ROW - 1)
+	row = _panel.get_child(PACING_ROW)
 	assert_string_contains((row.get_child(0) as Label).text, "steady", "the row re-reads")
+
+
+func test_the_hud_options_toggle_and_read_on_or_off() -> void:
+	assert_eq(PlayerSettings.HUD_FLAGS.size(), HUD_ROWS)
+	var first: int = RUMBLE_ROW + 1  # deck: right under the rumble row
+	var expect: Array[String] = ["Enemy health bars: ", "Hit reaction: ", "Damage numbers: "]
+	for i: int in HUD_ROWS:
+		var field: String = PlayerSettings.HUD_FLAGS[i]
+		var row: Node = _panel.get_child(first + i)
+		assert_eq((row.get_child(0) as Label).text, expect[i] + "on", "default on")
+		(row.get_child(1) as Button).pressed.emit()
+		var on: bool = _panel.settings.get(field)
+		assert_false(on, "%s toggled off" % field)
+		row = _panel.get_child(first + i)
+		assert_eq((row.get_child(0) as Label).text, expect[i] + "off", "the row re-reads")

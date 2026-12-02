@@ -33,7 +33,11 @@ var stage_seen: bool = false
 var stage_hidden: bool = false
 ## Wall time this system's steps took, us (item 7's cost probe, dev/sim/heat_cost.gd).
 var cost_us: int = 0
+## wk 02 CL-15/CL-16 (sandbox only): crime points and the search zone; null when their flag is off.
+var ladder: HeatLadder = null
+var search: HeatZone = null
 var _violence: int = 0
+var _crimes: Array[StringName] = []
 
 
 func _init(p_city: CitySystem) -> void:
@@ -62,6 +66,8 @@ func setup(ctx: WorldContext) -> void:
 		ever_seen = true
 	else:
 		meter.drain_ticks = tune.drain_ticks
+		ladder = HeatLadder.shipped() if HeatLadder.on() else null
+		search = HeatZone.new() if ladder != null and HeatZone.on() else null
 	patrol = CityPatrol.new(ctx.rng.stream(CityPatrol.STREAM), cops)
 	dispatch = CityDispatch.new(ctx.rng.stream(CityDispatch.STREAM))
 	dispatch.cars = tune.cars
@@ -78,6 +84,8 @@ func setup(ctx: WorldContext) -> void:
 	ctx.events.pedestrian_struck.connect(_on_struck)
 	@warning_ignore("return_value_discarded")
 	ctx.events.actor_killed.connect(_on_killed)
+	@warning_ignore("return_value_discarded")
+	ctx.events.vehicle_hijacked.connect(func(_k: StringName) -> void: _crime(&"hijack_seen"))
 
 
 func step(tick: int, _input: TickInput) -> void:
@@ -94,11 +102,14 @@ func _step(tick: int) -> void:
 	if seen:
 		last_seen = city.target
 		ever_seen = true
-	if quest_meter == null:
+	if quest_meter == null and ladder != null:
+		_ladder_step()
+	elif quest_meter == null:
 		if _violence > 0 and seen:
 			meter.raise_by(1)
 		meter.step(seen)
 	_violence = 0
+	_crimes.clear()
 	var heard: int = 0 if stage_hidden else meter.level
 	city.sim.set_heat(heard if tune.living else -1, last_seen.x, last_seen.y)
 	@warning_ignore("return_value_discarded")
@@ -113,6 +124,40 @@ func _step(tick: int) -> void:
 ## Violence from outside the sim's own events (a shot Rivet fired, later sources).
 func witness_violence() -> void:
 	_violence += 1
+	_crime(&"shot_seen")
+
+
+## wk 02 CL-16: the search zone for area 04 (search) and 06 (a HUD cue): {centre, radius_m,
+## level}; {} when the zone is off.
+func zone() -> Dictionary:
+	return search.to_dict() if search != null else {}
+
+
+func _ladder_step() -> void:
+	if seen:
+		for crime: StringName in _crimes:
+			ladder.report(meter, crime)
+	if search != null and (seen or search.level != meter.level):
+		search.update(last_seen, meter.level, ladder)
+	ladder.step(meter, seen, search != null and search.contains(city.target))
+	if search != null:
+		search.update(search.centre, meter.level, ladder)
+
+
+func _crime(crime: StringName) -> void:
+	if ladder != null:
+		_crimes.append(crime)
+
+
+## The sim kind of slot `slot` (SimConst.K_*), or -1 when it is not live.
+func _kind_of(slot: int) -> int:
+	var snap: PackedFloat64Array = city.sim.snapshot()
+	var r: int = 0
+	while r + SimConst.SNAP_STRIDE <= snap.size() and snap[r] < SimConst.SNAP_PROJ_BASE:
+		if int(snap[r]) == slot:
+			return int(snap[r + 1])
+		r += SimConst.SNAP_STRIDE
+	return -1
 
 
 ## True when a live sim foot cop stands within r of `at` with a clear line on the cell map (the
@@ -128,13 +173,21 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_8(1 if ever_seen else 0)
 	out.put_double(last_seen.x)
 	out.put_double(last_seen.y)
+	if ladder != null:
+		ladder.write_state(out)
 
 
-func _on_struck(_victim_id: int, killed: bool) -> void:
+func _on_struck(victim_id: int, killed: bool) -> void:
 	if killed:
 		_violence += 1
+	if ladder != null:
+		var cop: bool = killed and _kind_of(victim_id) == SimConst.K_COP
+		_crime(&"cop_killed" if cop else (&"ped_killed" if killed else &"ped_struck"))
 
 
-func _on_killed(killer_id: int, _victim_id: int, _kind: StringName) -> void:
+func _on_killed(killer_id: int, victim_id: int, _kind: StringName) -> void:
 	if killer_id == RivetBody.RIVET_ACTOR_ID:
 		_violence += 1
+		if ladder != null:
+			var cop: bool = _kind_of(victim_id) == SimConst.K_COP
+			_crime(&"cop_killed" if cop else &"ped_killed")

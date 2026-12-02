@@ -1,0 +1,75 @@
+{
+  "$id": "gtai.art-variants/1",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "rows": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "anchors": {
+            "type": "boolean"
+          },
+          "default": {
+            "enum": [
+              "off",
+              "on"
+            ]
+          },
+          "doc": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "files": {
+            "additionalProperties": {
+              "pattern": "^res://features/characters/art/variants/[a-z0-9_]+/(p70|p55|plan|weapon|held_55|showcase_p70|showcase_p55)/[a-z0-9_]+\\.png$",
+              "type": "string"
+            },
+            "minProperties": 1,
+            "propertyNames": {
+              "pattern": "^res://[a-z0-9_/]+\\.png$"
+            },
+            "type": "object"
+          },
+          "grid": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "tall_pad": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "default",
+          "doc",
+          "files"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "const": "gtai.art-variants/1"
+    }
+  },
+  "required": [
+    "schema",
+    "doc",
+    "rows"
+  ],
+  "type": "object"
+}

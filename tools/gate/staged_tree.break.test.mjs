@@ -92,7 +92,7 @@ for (const flag of ['--assume-unchanged', '--skip-worktree']) {
   });
 }
 
-test('exportIndex exports all wanted staged bytes including Unicode, spaces and nested paths, omitting deleted, binary, inert and untracked files', () => {
+test('exportIndex exports all wanted staged bytes including Unicode, spaces, nested paths and binaries, omitting deleted, inert and untracked files', () => {
   inRepo(({ dir, run, adapter }) => {
     const keep = ['nested dir/žába file.gd', 'tools/deep/test.mjs', 'project/image.png.import', 'AGENTS.md'];
     const binary = [
@@ -110,12 +110,13 @@ test('exportIndex exports all wanted staged bytes including Unicode, spaces and 
       out = exportIndex(dir, adapter());
       assert.equal(realpathSync(dirname(out.dir)), realpathSync(tmpdir()));
       assert.ok(basename(out.dir).startsWith(PREFIX));
-      assert.equal(out.count, keep.length + 1); // also .gitattributes
+      assert.equal(out.count, keep.length + binary.length + 1); // also .gitattributes
       for (const p of keep) {
         assert.equal(wanted(p), true);
         assert.equal(readFileSync(join(out.dir, p), 'utf8'), `staged ${p}\n`);
       }
-      for (const p of [...binary, ...inert, 'project/deleted.gd', 'untracked/new.gd']) {
+      for (const p of binary) assert.equal(readFileSync(join(out.dir, p), 'utf8'), `staged ${p}\n`, `${p} carries its bytes`);
+      for (const p of [...inert, 'project/deleted.gd', 'untracked/new.gd']) {
         assert.equal(existsSync(join(out.dir, p)), false, `${p} must be absent`);
       }
     } finally { if (out) erase(out.dir); }
@@ -336,3 +337,47 @@ for (const cleanupThrows of [false, true]) {
     assert.deepEqual(removed, ['/fake/snapshot']);
   });
 }
+
+// 09 (2026-12-02): the hook trap. A pathspec commit beside other staged paths linted an export without its
+// PNGs (08's textures check and the props audit failed on a correct tree). The export now carries them.
+const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
+
+test('exportIndex carries a binary\'s staged bytes: copied when the tree matches, checked out when it differs', () => {
+  inRepo(({ dir, run, adapter }) => {
+    put(dir, 'project/art/same.png', PNG);
+    put(dir, 'project/art/edited.png', PNG);
+    run('add', '--', 'project/art/same.png', 'project/art/edited.png');
+    put(dir, 'project/art/edited.png', Buffer.from('an unstaged edit'));
+    let out;
+    try {
+      out = exportIndex(dir, adapter());
+      assert.deepEqual(readFileSync(join(out.dir, 'project/art/same.png')), PNG);
+      assert.deepEqual(readFileSync(join(out.dir, 'project/art/edited.png')), PNG, 'the staged bytes, not the tree\'s');
+    } finally { if (out) erase(out.dir); }
+  });
+});
+
+test('the hook lints a snapshot that holds a staged PNG when an unrelated path differs from the index', () => {
+  inRepo(({ dir, run, adapter }) => {
+    put(dir, 'project/art/cell.png', PNG);
+    put(dir, 'project/a.gd', 'extends Node\n');
+    put(dir, 'tools/other.mjs', 'export const x = 1;\n');
+    run('add', '--', 'project/art/cell.png', 'project/a.gd', 'tools/other.mjs');
+    put(dir, 'tools/other.mjs', 'export const x = 2; // unstaged\n');
+    let seen = null;
+    const code = main({
+      cwd: dir, git: adapter(), err: () => {}, clash: () => [],
+      lint: (cmd, args, options) => {
+        assert.notEqual(options.cwd, dir, 'a snapshot, not the tree');
+        seen = {
+          png: readFileSync(join(options.cwd, 'project/art/cell.png')),
+          other: readFileSync(join(options.cwd, 'tools/other.mjs'), 'utf8'),
+        };
+        return { status: 0 };
+      },
+    });
+    assert.equal(code, 0);
+    assert.deepEqual(seen.png, PNG, 'the staged PNG is real bytes in the snapshot');
+    assert.equal(seen.other, 'export const x = 1;\n', 'the staged copy of the unrelated path');
+  });
+});

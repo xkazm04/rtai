@@ -23,6 +23,8 @@ signal contract_started(id: StringName)
 signal contract_completed(id: StringName)
 signal vehicle_entered(vehicle_id: int)
 signal vehicle_exited(vehicle_id: int)
+## A car in a fight was wrecked by weapons or a blast and blew (w07 VC-04; cause: blast).
+signal vehicle_wrecked(vehicle_id: int, cause: StringName)
 ## A car hit a person (victim = the bubble sim slot): killed, or knocked down.
 signal pedestrian_struck(victim_id: int, killed: bool)
 ## The next wave of a combat encounter began (encounter = its place id, wave from 1).
@@ -37,6 +39,8 @@ signal player_hit(weapon: StringName)
 signal rivet_knocked(heading: Vector2, speed_mps: float, damage: float)
 ## The voices in Rivet's head spiked (madness).
 signal whispers_spiked
+## wk 02 CL-14: a waves run ended (mode, the wave reached, cause death|limit|quit).
+signal run_ended(mode: StringName, wave: int, cause: StringName)
 @warning_ignore_restore("unused_signal")
 
 const DEBUG_LOG_SIZE: int = 256

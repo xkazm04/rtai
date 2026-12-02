@@ -1,0 +1,126 @@
+{
+  "controls": "wheel",
+  "death": {
+    "by": "patrol_cop",
+    "wave": 2
+  },
+  "mods": {},
+  "picks": [],
+  "profile": "average",
+  "schema": "gtai.gauntlet-run/1",
+  "seed": 16,
+  "wave_reached": 2,
+  "waves": [
+    {
+      "bond": {
+        "dent": 0.0,
+        "kerf": 0.0,
+        "ohm": 0.0,
+        "tonnage": 0.0
+      },
+      "cover_ticks": 16,
+      "damage_taken": 100.0,
+      "dashes": 0,
+      "enemies": {
+        "patrol_cop": 13
+      },
+      "form_seconds": {
+        "rivet": 103.38
+      },
+      "guard_deflects": 37,
+      "guard_ticks": 665,
+      "hits": 12,
+      "hits_gun": 0,
+      "hits_melee": 0,
+      "hp": {
+        "end": 5.19999999999985,
+        "max": 100.0,
+        "min": 5.19999999999985,
+        "repaired": 0.0,
+        "start": 100.0
+      },
+      "n": 1,
+      "rolls": 29,
+      "self_damage": 0.0,
+      "shots": 0,
+      "spawn_delayed": 0,
+      "style": {
+        "dist_m": {
+          "1": 42,
+          "10": 6,
+          "11": 6,
+          "12": 6,
+          "13": 6,
+          "14": 6,
+          "15": 6,
+          "16": 6,
+          "17": 7,
+          "18": 7,
+          "19": 2,
+          "2": 58,
+          "3": 47,
+          "4": 27,
+          "5": 191,
+          "6": 378,
+          "7": 910,
+          "8": 2519,
+          "9": 1170
+        },
+        "id": "kite",
+        "kills": 12,
+        "melee_kills": 0,
+        "near_cover_ticks": 0,
+        "ticks": 5400
+      },
+      "timed_out": true
+    },
+    {
+      "bond": {
+        "dent": 0.0,
+        "kerf": 0.0,
+        "ohm": 0.0,
+        "tonnage": 0.0
+      },
+      "cover_ticks": 0,
+      "damage_taken": 5.19999999999986,
+      "dashes": 0,
+      "enemies": {
+        "patrol_cop": 14
+      },
+      "form_seconds": {
+        "rivet": 13.38
+      },
+      "guard_deflects": 3,
+      "guard_ticks": 63,
+      "hits": 0,
+      "hits_gun": 0,
+      "hits_melee": 0,
+      "hp": {
+        "end": 0.0,
+        "max": 100.0,
+        "min": 0.0,
+        "repaired": 0.0,
+        "start": 5.19999999999985
+      },
+      "n": 2,
+      "rolls": 1,
+      "self_damage": 0.0,
+      "shots": 0,
+      "spawn_delayed": 0,
+      "style": {
+        "dist_m": {
+          "5": 19,
+          "6": 98,
+          "7": 118,
+          "8": 476,
+          "9": 91
+        },
+        "id": "kite",
+        "kills": 0,
+        "melee_kills": 0,
+        "near_cover_ticks": 0,
+        "ticks": 802
+      }
+    }
+  ]
+}

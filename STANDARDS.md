@@ -1,6 +1,8 @@
 # GTAI: Uprising - Engineering Standard
 
-Version 1.0, 2026-11-02. Engine **Godot 4.7.2** (GDScript + one C++ GDExtension), store **Steam** (Windows build; Steam Deck through Proton). This file is the rulebook. The four research reports are the evidence behind it.
+Version 1.1, 2026-12-02 (1.0 was 2026-11-02). Engine **Godot 4.7.2** (GDScript + one C++ GDExtension), store **Steam** (Windows build; Steam Deck through Proton). This file is the rulebook. The four research reports are the evidence behind it.
+
+*Changelog.* 1.1 (2026-12-02, 09 CH-11): section 2 shows the real tree; LAY-08 (flags live in the registry) and TST-09 (tests restore shared state) added; LAY-05 is enforced as a ratchet (lint `layers` rule 5); TST-02 resolved to GUT 9.7.1; section 21 is today's state, the spike table kept as history; sections 22 and 23 mark what is done.
 
 ## 0. Purpose and precedence
 
@@ -44,22 +46,26 @@ Version 1.0, 2026-11-02. Engine **Godot 4.7.2** (GDScript + one C++ GDExtension)
 ```
 gtai/                      STANDARDS.md AGENTS.md versions.toml justfile .gitattributes .gitignore .editorconfig gdlintrc
   .github/workflows/ci.yml
-  docs/                    decisions.md determinism.md data-contracts.md
-  art_src/                 masters manifests only (masters themselves on NAS/object storage)
-  tools/                   achievements/gen.mjs  pck_audit/  data_lint/  po_lint/  gen_constants/  scaffold/
+  docs/                    decisions.md determinism.md data-contracts.md week/ day/ (lane plans and reports)
+  evidence/                committed evidence (LFS for media)
+  tools/                   lint/ (+ checks/ plug-ins) tests/ flags/ debt/ evidence/ dev/ merge/ mutate/ film/ perf/ achievements/ ...
   steam/                   manifest.json achievements/ ai-provenance/ content/ store/ build/ legal/ qa/ input/ richpresence/
-  native/                  GODOT_CPP_VERSION  godot-cpp/ (submodule)  sim_core/{src,tests}/  binding/  SConstruct
+  native/                  GODOT_CPP_VERSION  godot-cpp/  sim_core/  binding/  SConstruct
   project/                 res:// -> project.godot export_presets.cfg
-    addons/                VENDORS.md godotsteam/ <testfw>/ sentry/
+    addons/                VENDORS.md gut/ ...
     native/                gtai_sim.gdextension  bin/ (ignored)
-    boot/                  main.tscn boot.gd world.gd (composition root) launch_args.gd
-    core/                  log/ rng/ clock/ events/ data/ save/ settings/ replay/ loc/ math/
-      platform/            platform.gd backends/{platform_backend,null_backend,steam_backend,fake_backend}.gd achievements/
-    features/              city/ crowd/ vehicles/ characters/ combat/ police/ missions/ economy/ audio/ hud/ fx/ camera/ input/ menus/
-    data/                  tables/*.json schemas/*.json generated/ loc/*.po
+    boot/                  main.tscn boot.gd world.gd (composition root) launch_args.gd game.gd
+      collect_call/        quest 1 (DEVIATION LAY-01: feature code in the root; move planned after the boot-boundary ratchet)
+      prologue/            the prologue (same DEVIATION LAY-01)
+    core/                  log/ rng/ clock/ events/ data/ save/ replay/ render/ flags/ platform/ ...
+    features/              alley/ arena/ audio/ bodies/ bosses/ characters/ city/ combat/ economy/ fx/ gauntlet/ hud/
+                           missions/ pad_glyphs/ player/ police/ quest/ save/ showcase/ souls/ survival/ vehicles/ view_pitch/
+                           (camera/ crowd/ input/ menus/ hold only a README naming where that code lives)
+    quests/                collect-call/ (quest data)
+    data/                  tables/*.json (incl. launch_flags.json) schemas/*.json generated/ loc/*.po
     assets/                atlases/ audio/ fonts/ shaders/   (feature-local art lives in features/*/art/)
     tests/                 unit/ integration/ scenarios/ parity/ golden/ saves/ support/
-    dev/                   bots/ cheats/ overlays/ debug_tools.gd
+    dev/                   one folder per probe or tool, each with a dev.json (owner, purpose, users, keep)
 ```
 
 - **LAY-01 MUST** Use the layout above:
@@ -70,8 +76,9 @@ gtai/                      STANDARDS.md AGENTS.md versions.toml justfile .gitatt
 - **LAY-02 MUST** Name every file and folder in snake_case, lowercase. Node names and `class_name` use PascalCase. *Why:* PCK paths and Linux are case-sensitive, while Windows is not. [A R1.2][A]
 - **LAY-03 MUST** Every addon gets a line in `addons/VENDORS.md`: name, version, URL, licence, date and purpose. Agents never install a plugin without that line and the owner's OK. [A R1.3][A]
 - **LAY-04 MUST** Keep prompts, logs, raw art and tool data out of `project/`. A tool folder that must sit inside `project/` gets a `.gdignore` file. *Why:* today `_chars/` (14 MB of tool data) ships inside the export. [A R1.5][A]
-- **LAY-05 MUST** Do not let features depend on each other's internals. `features/*` depend only on `core/` and on `WorldContext`. [A §2][A]
+- **LAY-05 MUST** Do not let features depend on each other's internals. `features/*` depend only on `core/` and on `WorldContext`. Enforced as a ratchet: lint `layers` rule 5 fails a features file naming a `boot/` class beyond `BOOT_CLASS_ALLOWLIST` (shrink-only). [A §2][A]
 - **LAY-06 MUST** Give a script and its scene the same basename in the same folder, with singular names (`vehicle.gd`, `vehicle.tscn`, `vehicle_config.gd`). [A R1.7][A]
+- **LAY-08 MUST** Every launch flag a game scene or shipped script reads is one row of `data/tables/launch_flags.json` (kind, area, before, sim bit, retire trigger), read through `LaunchArgs`. Never a line in `boot/launch_args.gd`, an entry's flag list or `ReplayLog`. Protocol FP-0..FP-11: `tools/flags/README.md`. *Why:* three hand-kept lists sat at the line caps and were resolved in 14 of 39 merges (09 CH-01).
 - **LAY-07 MUST** Keep three control files at the root:
   - `AGENTS.md`: the commands (`just lint|test|export|audit|ach`), the folder map, the top rules, and a "copy this" template for each file kind.
   - `docs/decisions.md`: one dated line per decision.
@@ -507,7 +514,7 @@ gtai/                      STANDARDS.md AGENTS.md versions.toml justfile .gitatt
 ## 15. Testing and CI (TST)
 
 - **TST-01 MUST** Five test layers run headless from `just test`: unit, integration (systems with fakes), scenario/replay, and parity. The fifth layer, golden images, runs in a separate rendering job. [A R11.1][A]
-- **TST-02 MUST** Use one test framework, pinned and proven on 4.7.2. A one-hour spike in Phase 2 week 1 picks gdUnit4 v7 or GUT 9.7.1; never use both. [A R11.2-11.3][A] [^test]
+- **TST-02 MUST** Use one test framework, pinned and proven on 4.7.2: **GUT 9.7.1** (resolved; the spike chose it). Never add a second. [A R11.2-11.3][A] [^test]
 - **TST-03 MUST** Scenario and parity runners are `SceneTree` scripts that return a non-zero exit code on failure and reject unknown arguments. *Why:* the engine silently ignores unknown args. [A R11.4, R11.8][A]
 - **TST-04 MUST** CI runs five jobs on every push:
   1. **lint**: gdformat, gdlint, file size, banned-API grep, `Steam.` grep, data lint, PO lint, the achievements generator.
@@ -526,6 +533,7 @@ gtai/                      STANDARDS.md AGENTS.md versions.toml justfile .gitatt
 
   [W T2-T4][W]
 - **TST-07 MUST** CI never needs a Steam client, never writes `steam_appid.txt`, and never logs the publisher key. [W T1, T6][W]
+- **TST-09 MUST** A test leaves shared state as it found it (InputMap actions, the pinned view, `LaunchArgs`, `Engine` time scale and tick rate, the tree's pause). The GUT pre-run hook restores it after every script and fails the run on a leaker that `tools/tests/leak_allow.json` (shrink-only) does not list (09 CH-04).
 - **TST-08 SHOULD** Run most jobs on Linux, and MSVC parity and export on Windows. Golden images are captured after `frame_post_draw`, compared by per-pixel threshold plus a percent-differing budget, and stored in LFS. [A R11.5, R11.7][A]
 
 ## 16. Telemetry, crash and hitch recording (TEL)
@@ -729,7 +737,20 @@ Measured figures are from the exported release build on the Ryzen 7800X3D (gate 
 | Steam Deck | 40 fps (25 ms) at 1280x800, default settings | 30 fps (Verified); text 9 px or more (target 12) | not measured | [R R76][R] [C §3][C] [^deck] |
 | `storeStats` | at checkpoints | at most once per 60 s (unlock debounce 2 s) | none | [W R3][W] |
 
-## 21. Where we stand
+## 21. Where we stand (2026-12-02)
+
+Measured on `int-week` by area 09 (week plan `docs/week/2026-12-01/09-code-health/PLAN.md`).
+
+| Area | Today | Rules |
+|---|---|---|
+| Gates | lint 22 checks (plug-ins in `tools/lint/checks/`), GUT unit 5498 tests green on the first pass three runs in a row, 68 scenarios, release compile, 174 tool test files all gated | TST-01..05, TST-09 |
+| Flags | 144 registry rows (30 `sim`), classified by kind and area; `launch_args.gd` 276 -> 114 lines; 7 befores retired | LAY-08 |
+| Selection | `run_unit --changed`, `run_scenarios --changed` (median 5 of 68 scenarios over 200 commits) | TST-01 |
+| Debt | numbers-only baseline + union-merged acceptance ledger; no lane rewrites `baseline.json` | GDS-03 |
+| Layers | 228 feature files name a `boot/` class (ratchet); quest 1 and the prologue still in `boot/` | LAY-01, LAY-05 |
+| Hygiene | every `dev/` dir has a `dev.json`; Temp leftovers swept by `tools/merge/sweep.mjs` | LAY-04 |
+
+### The spike baseline (2026-11-02, historical)
 
 The spike against this standard, ordered by what Phase 2 must fix first. E = `gtai-spike/evolve/project`, C = `gtai-spike/cityscale`. Every figure is from the reports' gap tables.
 
@@ -757,6 +778,8 @@ The spike against this standard, ordered by what Phase 2 must fix first. E = `gt
 | 20 | Duplication | `chardefs.gd` identical in E and C; `cutrig.gd` exists in both and has diverged | LAY-01, DAT-01 | One `features/characters/` module |
 
 ## 22. Day-one setup checklist (the real game repository)
+
+*Historical: done in Phase 2 (kept for the record).*
 
 1. **Repo.**
    ```
@@ -843,7 +866,7 @@ Merged from the four reports. Only questions that need a human decision are kept
 
 1. **Public title. RESOLVED 2026-11-02:** the owner rebranded the public title to **RTAI: Uprising** ("Robot Theft A.I."); `gtai` stays internal. LEG-01 still applies: run a quick clearance search on "RTAI" before the store review. Original question: "GTAI" sits one letter from Take-Two's "GTA" mark, and the Steam name locks at the first store review. Do you commission a trademark search and counsel's opinion now, and what is the fallback title? (LEG-01, REL-03)
 2. **Legal entity and country.** Sole proprietor under your legal name, or a company? This sets the name on the bank, tax (W-9 vs W-8BEN) and SDA records, and changing it later means re-onboarding.
-3. **Platforms and hardware.** Windows plus Proton only, or also a native Linux build? Either way you need a real Steam Deck: will you buy or borrow one? Deck Verified, the renderer choice and crash capture cannot be decided without it.
+3. **Platforms and hardware. PARTLY DECIDED 2026-11-08:** the Deck build ships as a native Linux depot (decision handheld/linux-depot). Windows plus Proton only, or also a native Linux build? Either way you need a real Steam Deck: will you buy or borrow one? Deck Verified, the renderer choice and crash capture cannot be decided without it.
 4. **Release window and Steamworks start.** When do you create the app ($100, which starts the 21-day clock and gives the App ID that real achievement testing needs)? Which Next Fest: 22 Feb-1 Mar 2027 (register by 10 Jan) or 14-21 Jun 2027? A game gets one Next Fest, ever.
 5. **Languages at 1.0.** English only, with more languages added as updates? Does any voice-over ship? TTS counts as AI audio. Are achievement texts English-only at launch?
 6. **AI that ships, and how it reads on the page.** Confirm the final list: art parts, key art, TTS, LLM text, AI translation, marketing. Confirm the tone of the disclosure Valve may print, and that the OpenAI and Google output terms allow commercial use.
@@ -853,7 +876,7 @@ Merged from the four reports. Only questions that need a human decision are kept
 10. **New Game+ or mission select.** Is either in scope? This decides whether any story achievement can be missable.
 11. **Crash reporting and privacy.** Opt-in Sentry from the first external playtest? That needs a privacy-policy page on a site you own.
 12. **Price.** The USD base price, the launch discount, and the regional pricing method.
-13. **Repository hosting.** Where does the game repo live (a private GitHub repo?), and what is the budget for LFS storage and bandwidth and for the off-git masters store (NAS or object storage)?
+13. **Repository hosting. RESOLVED:** the private GitHub remote exists (`origin`); LFS budget still open. Where does the game repo live (a private GitHub repo?), and what is the budget for LFS storage and bandwidth and for the off-git masters store (NAS or object storage)?
 
 ---
 

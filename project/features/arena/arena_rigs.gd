@@ -243,6 +243,7 @@ static func fired(before: Vector2i, now: Vector2i) -> bool:
 ## rivet-arsenal: the live pilot's claw strikes and dodge rolls on Rivet's rig (row 0). While a
 ## claw hit or the roll (n10: not its recovery) plays the gun is put away, so the strike reads.
 func _rivet_clips(f: RigFeed) -> void:
+	ArenaCarSeat.show_rivet(rigs, stage.arena.rivet)  # wk 05 GA-21 (d): hidden while seated
 	var pilot: StagePilot = stage.pilot
 	if pilot == null or not stage.arena.rivet.alive():
 		return

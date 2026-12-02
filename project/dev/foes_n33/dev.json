@@ -1,0 +1,19 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "04",
+  "purpose": "n33 foes (--dodge): Rivet walks at the followed enemy to STAND_M and stands. When its melee",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/cast/cast_prologue_tracks.gd",
+    "dev project/dev/foes_n31/play_take.gd",
+    "dev project/dev/foes_n34/pair_probe.gd",
+    "test project/tests/unit/test_dodge_pilot.gd",
+    "test project/tests/unit/test_tell_still_plate.gd",
+    "test project/tests/unit/test_tell_studio.gd",
+    "tool tools/gauntlet/kinds.mjs",
+    "tool tools/gauntlet/kinds_agg.mjs",
+    "tool tools/gauntlet/play_takes.mjs",
+    "tool tools/gauntlet/play_takes.test.mjs",
+    "tool tools/gauntlet/waiting.mjs"
+  ]
+}

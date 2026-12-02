@@ -8,6 +8,8 @@ extends RobotDeathFx
 ## (hitstop + grind) and the topple; the blade sets the seam: katana a cream streak and bright
 ## edge, plasma sword a glowing amber seam with molten drips, chainsaw a held grind with a spark
 ## fountain, chunks and a ragged edge. No red: oil is ink.
+## n36 routes R2: a blade fatality on the war machine (boss) ends with its core blowing out of the
+## seam once the halves part: a flash, a spark column, smoke and the boss's cream shock ring.
 
 const CUT_DEG: float = 32.0
 const CUT_UP: float = 0.56
@@ -15,6 +17,8 @@ const TOPPLE_DEG: float = 75.0
 const SLIDE_M: float = 0.35
 const STREAK_TICKS: int = 8
 const HEAT_TICKS: int = 40
+## Ticks after the halves part that a boss's core blows out of the seam (R2).
+const POP_AT: int = 14
 
 var cut_at: Vector2 = Vector2.ZERO
 var cut_dir: Vector2 = Vector2.RIGHT
@@ -99,6 +103,8 @@ func paint_over(a: int) -> void:
 			var at: Vector2 = cut_at + cut_dir * half_len * (i - 1) * 0.4
 			over_art.sparks(at, (dir + Vector2(0.0, -0.6)).normalized(), r - i * 2, 6, 1.6)
 		over_art.oil(Vector2(cut_dir.x * 0.2 * ppm, 0.0), -cut_at.y / ppm, dir, r - 4, 6)
+	if war and row != null:
+		RobotDeathBurstArt.core_pop(self, cut_at, r - POP_AT)
 
 
 ## The blade's path: a cream streak (amber for the plasma sword) along the cut, past the body.
@@ -130,22 +136,8 @@ func _edge(line: PackedVector2Array, r: int) -> void:
 			)
 
 
-## The chainsaw holds the body on its bar: a spark fountain and chunks off the bite, the seam
-## growing across the chest from Rivet's side.
+## The chainsaw holds the body on its bar (RobotDeathGrind): the seam growing across the chest
+## from Rivet's side.
 func _grind(a: int) -> void:
-	var g: float = span(a, 0, hold)
-	var entry: Vector2 = cut_at - cut_dir * half_len * 0.5
-	var bite: Vector2 = entry.lerp(cut_at + cut_dir * half_len * 0.5, g)
-	over.draw_line(entry, bite, RobotDeathArt.SPARK, maxf(2.0, 0.06 * ppm), true)
-	for j: int in 3:
-		var aim: Vector2 = (-dir + Vector2(0.0, -0.8)).normalized()
-		over_art.sparks(bite, aim, (a + j * 3) % RobotDeathArt.SPARK_LIFE, 6, 1.4)
-	for i: int in 3:
-		var t0: int = 6 + i * 9
-		if a >= t0:
-			var t: float = float(a - t0) / 60.0
-			var v: Vector2 = (
-				Vector2(-dir.x * 1.4, 0.6 * (over_art.rnd(i) - 0.5)) * (1.0 + over_art.rnd(i + 4))
-			)
-			var p: Vector3 = RobotDeathArt.ballistic(t, v, 2.0, 2.5, -bite.y / ppm)
-			over_art.plate(RobotDeathArt.at_px(Vector2(bite.x, 0.0), p, ppm), t * 9.0, 0.16)
+	var half: Vector2 = cut_dir * half_len * 0.5
+	RobotDeathGrind.paint(self, a, hold, cut_at - half, cut_at + half)

@@ -28,7 +28,8 @@ func _grounds(cx: int, cy: int, code: int) -> Array[Vector2]:
 		if posmod(int(p.x), 8) != 4 or posmod(int(p.y), 8) != 4 or c.xf[i * 4 + 3] != 0.0:
 			continue
 		var t: Vector2i = Vector2i(int(p.x) / 8, int(p.y) / 8) - Vector2i(cx, cy) * 16
-		if c.tiles[t.y * 16 + t.x] == code and _gen.sizes[c.tex[i]].x == 8.0:
+		var open: bool = CityOpenings.of_tile(_gen, t + Vector2i(cx, cy) * 16) != CityOpenings.NONE
+		if c.tiles[t.y * 16 + t.x] == code and _gen.sizes[c.tex[i]].x == 8.0 and not open:
 			out.append(Vector2(c.tex[i], c.xf[i * 4 + 2]))
 	return out
 

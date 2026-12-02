@@ -2,9 +2,8 @@ class_name PrologueGame
 extends Node
 ## Prologue composition root, also used by the dev scene. The pilot always uses wheel controls.
 
-const KNOWN_FLAGS: PackedStringArray = [
-	"--bot", "--gun-cadence", "--hit-cues", "--result", "--seed", "--yard-dressing"
-]
+## Its own flags; the game flags it reads are rows of data/tables/launch_flags.json (FP-1).
+const KNOWN_FLAGS: PackedStringArray = ["--bot", "--result", "--seed"]
 const FIXED_FPS: int = 60
 const TABLE: String = "res://data/tables/prologue_stage.json"
 const SCHEMA: String = "gtai.prologue_stage/1"
@@ -145,6 +144,7 @@ func _open_view(plan: PrologueYard) -> void:
 	add_child(rigs)
 	@warning_ignore("return_value_discarded")
 	rigs.attach(stage, view, world.context())
+	CombatOverlays.mount(view, stage, rigs)  # area 06 UX-05: bars, numbers, hit reaction
 	var cards: ArenaWaveCards = ArenaWaveCards.attach(rigs.rigs, stage.arena.hostiles)
 	var props: PrologueProps = PrologueProps.new()
 	props.patrol = encounter.patrol

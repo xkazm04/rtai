@@ -5,6 +5,11 @@ extends RefCounted
 ## The riot, SWAT and lancer eights share the sergeant's centred touchdown.
 const CENTRE_STANCE: bool = true
 const RUN_MPS: float = 4.0
+## A standing cell is 256 texels with the boot line 32 above its bottom. The robot gunner's cells
+## (all but his fall) are 320: 64 more above the box head for his long shoulder barrel
+## (n36 shapes C2).
+const CELL_PX: float = 256.0
+const TALL_PX: float = 320.0
 
 
 static func anchored(path: String) -> bool:
@@ -43,6 +48,7 @@ static func padded(path: String) -> bool:
 			or file == "shield_robot_hit.png"
 			or file == "contractor_attack.png"
 			or file == "contractor_cast_hit.png"
+			or file == "contractor_strike.png"
 			or fitted_hit(file)
 		)
 		and not file.ends_with("_fall.png")
@@ -126,10 +132,25 @@ static func rows(path: String, patrol_eight: bool) -> int:
 	return 8 if patrol_eight or anchored(path) else 4
 
 
+## Sheets whose standing cells are TALL_PX: the gunner's, but for the fall (laid on its own centre).
+static func tall(path: String) -> bool:
+	var file: String = path.get_file()
+	return file.begins_with("robot_gunner_") and not file.ends_with("_fall.png")
+
+
+## A seated cell's boot line as a share of its height (`seat` for a 256-texel cell): a tall cell
+## keeps the same 32 texels below the boot, so the anchors and the drawn feet do not move.
+static func foot_y(path: String, seat: float) -> float:
+	return 1.0 - (1.0 - seat) * CELL_PX / TALL_PX if tall(path) else seat
+
+
 ## The door carrier keeps its shipped 192 px sheet; other anchored sheets are 256 px.
+## A tall cell carries its extra height in the ratio, so a texel draws at the same size.
 static func cell_ratio(path: String, ratio: float) -> float:
 	if fitted_hit(path.get_file()):
 		return 320.0 / 192.0
+	if tall(path):
+		return ratio * TALL_PX / CELL_PX
 	return 1.0 if path.get_file() in [CastDoorAnchors.FOUR, CastDoorAnchors.EIGHT] else ratio
 
 

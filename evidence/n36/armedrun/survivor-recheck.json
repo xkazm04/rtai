@@ -1,0 +1,41 @@
+{
+  "head": "0ec7fd778d4d4b66e04abcfb0bbd9585b472847b",
+  "file": "project/features/characters/rivet_armed_run.gd",
+  "line": 54,
+  "before": "_loaded = true",
+  "after": "_loaded = false",
+  "tests": [
+    "test_rivet_armed_run",
+    "test_rivet_walk"
+  ],
+  "green": {
+    "status": 0,
+    "timed_out": false,
+    "counts": {
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0
+    },
+    "failures": []
+  },
+  "red": {
+    "status": 1,
+    "timed_out": false,
+    "counts": {
+      "passed": 25,
+      "failed": 1,
+      "skipped": 0
+    },
+    "failures": [
+      {
+        "file": "res://tests/unit/test_rivet_armed_run.gd",
+        "name": "test_consecutive_drawn_frames_reuse_the_loaded_muzzle_map",
+        "time": 0.009193,
+        "status": "fail",
+        "line": 120,
+        "message": "reuse the parsed frame map",
+        "cause": []
+      }
+    ]
+  }
+}

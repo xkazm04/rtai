@@ -32,6 +32,14 @@ bool CityCore::projectile_sub(int k, double &x, double &y, double h) {
 		qalive_[k] = 0;
 		return false;
 	}
+	if (pol_[PT_ROUND_HITS] != 0.0 && body_[BD_ON] != 0.0) {  // wk 04 AI-08: Rivet stops it
+		double bxr = bx_ - x, byr = by_ - y, r = body_[BD_R] + 0.1;
+		if (bxr * bxr + byr * byr < r * r) {
+			ff_stats_[FS_BODY_STOPS] += 1;
+			qalive_[k] = 0;
+			return false;
+		}
+	}
 	int hit = -1;
 	int n = query(x, y, 1, qbuf_);
 	for (int q = 0; q < n; q++) {

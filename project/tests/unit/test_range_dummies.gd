@@ -1,0 +1,142 @@
+extends GutTest
+## n36 testmenu: the shooting range's dummies (RangeDummies over RangeYard): every kind stands on
+## its post, never moves or fires, respawns after a death, turns front/rear, and the readout
+## (RangePost / RangeRead) reports the damage, the type, the read and the time to kill.
+
+var yard: RangeYard
+var dummies: RangeDummies
+
+
+func before_all() -> void:
+	TranslationServer.add_translation(preload("res://data/loc/en.po"))
+
+
+func before_each() -> void:
+	var run: GauntletRun = GauntletRun.new()
+	run.controls = &"wheel"
+	run.seed = 1
+	var bus: EventBus = autofree(EventBus.new())
+	var data: DataStore = autofree(DataStore.new())
+	yard = RangeYard.open_range(bus, data, run)
+	dummies = RangeDummies.new()
+	yard.stage.hooks.append(dummies)
+	dummies.setup(yard.stage, yard.world.context())
+
+
+func after_each() -> void:
+	yard.close()
+
+
+func _post(kind: StringName) -> RangePost:
+	for post: RangePost in dummies.posts:
+		if post.kind == kind:
+			return post
+	return null
+
+
+func _hit(post: RangePost, amount: float, weapon: StringName) -> void:
+	var arena: CombatArena = yard.stage.arena
+	arena.hit_dir = -post.fighter.facing
+	arena.damage(post.fighter, amount, arena.rivet.id, weapon)
+
+
+func test_humans_stand_north_robots_south_inside_the_rig_bubble() -> void:
+	var roster: EnemyRoster = yard.stage.arena.squad_ai.pit.roster
+	assert_eq(dummies.posts.size(), roster.archetypes.size())
+	assert_eq(dummies.posts[0].kind, &"patrol_cop")
+	assert_eq(dummies.posts[-1].kind, &"war_machine")
+	for i: int in dummies.posts.size():
+		var post: RangePost = dummies.posts[i]
+		var robot: bool = roster.archetypes[post.kind].body == &"robot"
+		assert_eq(post.at.y, RangeDummies.ROW_Y_M * (1.0 if robot else -1.0), String(post.kind))
+		assert_eq(post.fighter.pos, post.at)
+		assert_lt(
+			post.at.length(), CharacterRigs.RADIUS_M - 1.0, "%s drawn as a full rig" % post.kind
+		)
+		if i > 0 and dummies.posts[i - 1].at.y == post.at.y:
+			assert_gt(post.at.x - dummies.posts[i - 1].at.x, RangeDummies.SPACING_M - 0.001)
+
+
+func test_dummies_hold_their_posts_and_never_fire() -> void:
+	yard.stage.arena.rivet.pos = Vector2(0, -2)
+	var hp: float = yard.stage.arena.rivet.hp
+	for i: int in 240:
+		yard.step()
+	for post: RangePost in dummies.posts:
+		assert_true(post.fighter.pos.distance_to(post.at) < 0.001, String(post.kind))
+	assert_eq(yard.stage.arena.rivet.hp, hp, "no dummy hurt Rivet")
+	assert_eq(yard.stage.arena.shots.size(), 0)
+
+
+func test_dummies_turn_to_face_rivet_and_toggle_to_their_back() -> void:
+	var arena: CombatArena = yard.stage.arena
+	arena.rivet.pos = Vector2(0, 0)
+	arena.rivet.facing = Vector2.UP
+	for i: int in 60:
+		yard.step()
+	arena.rivet.facing = Vector2.UP
+	var post: RangePost = dummies.aimed()
+	assert_not_null(post)
+	var to: Vector2 = post.fighter.pos.direction_to(arena.rivet.pos)
+	assert_gt(post.fighter.facing.dot(to), 0.99, "faces Rivet")
+	assert_true(dummies.toggle_aimed())
+	for i: int in 60:
+		yard.step()
+	assert_lt(post.fighter.facing.dot(to), -0.99, "back turned")
+	dummies.toggle_all()
+	assert_true(dummies.posts.all(func(p: RangePost) -> bool: return p.rear))
+	dummies.toggle_all()
+	assert_false(dummies.posts.any(func(p: RangePost) -> bool: return p.rear))
+
+
+func test_readout_names_damage_type_read_and_side() -> void:
+	DamageResist.mode = &"on"
+	var shield: RangePost = _post(&"shield_robot")
+	yard.step()
+	var hp: float = shield.fighter.hp
+	var plasma: StringName = &"plasma_rifle"
+	_hit(shield, 1.0, plasma)
+	yard.step()
+	var k: float = DamageResist.k(&"shield_robot", DamageTypes.of_weapon(plasma))
+	assert_almost_eq(shield.last_damage, hp - shield.fighter.hp, 0.0001)
+	assert_almost_eq(shield.last_damage, k, 0.0001, "plasma skips the plate: 1 x resist")
+	assert_eq(shield.last_type, &"plasma")
+	assert_eq(shield.last_rating, TypeHint.EFFECTIVE)
+	assert_gt(shield.last_bearing, 0.99, "struck in the face")
+	_hit(shield, 1.0, &"pistol")
+	yard.step()
+	assert_eq(shield.last_rating, TypeHint.POOR, "pierce into the front plate")
+	var floor_k: float = DamageResist.light_floor(&"shield_robot", &"pistol")
+	assert_almost_eq(
+		shield.last_damage, maxf(0.2 * 0.6, floor_k), 0.0001, "n36 soften: the light floor"
+	)
+	DamageResist.mode = &""
+
+
+func test_kill_reads_time_to_kill_then_a_fresh_dummy_stands() -> void:
+	var cop: RangePost = _post(&"patrol_cop")
+	yard.step()
+	var first: Fighter = cop.fighter
+	_hit(cop, 0.4, &"pistol")
+	for i: int in 30:
+		yard.step()
+	_hit(cop, 5.0, &"pistol")
+	yard.step()
+	assert_false(first.alive())
+	assert_almost_eq(cop.last_ttk_s, 30.0 * SimClock.TICK_DT, 0.0001)
+	assert_eq(cop.last_kill_hits, 2)
+	assert_true(cop.last_lethal, "the killing hit reads as at least the hp it took")
+	assert_eq(RangeRead.lines(cop)[1].get_slice(" ", 0), "%.2f+" % cop.last_damage)
+	for i: int in RangeDummies.RESPAWN_TICKS - 1:
+		yard.step()
+	assert_eq(cop.fighter, first, "still lying there")
+	yard.step()
+	assert_ne(cop.fighter, first)
+	assert_true(cop.fighter.alive())
+	assert_eq(cop.fighter.pos, cop.at)
+	assert_eq(cop.fighter.archetype, &"patrol_cop")
+	assert_almost_eq(cop.last_ttk_s, 0.5, 0.0001, "the readout survives the respawn")
+	assert_true(yard.stage.arena.hostiles.has(first))
+	for i: int in RangeDummies.CORPSE_TICKS - RangeDummies.RESPAWN_TICKS:
+		yard.step()
+	assert_false(yard.stage.arena.hostiles.has(first), "the corpse is cleared")

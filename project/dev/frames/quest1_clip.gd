@@ -30,21 +30,8 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--still-lead",
 	"--save",
 	"--continue",
-	"--rigs",
-	"--cam",
 	"--ticks",
-	"--quest-guns",
-	"--weapon-fx",
-	"--feel",
-	"--quest-blade",
 	"--blade",
-	"--view",
-	"--rivet-walk",
-	"--rivet-height",
-	"--ghost-voice",
-	"--quest-hit",
-	"--hud-weapon",
-	"--sim-police",
 ]
 const RECORDER: String = "res://dev/frames/quest1_clip_rec.gd"
 const COUNTER: String = "res://tests/support/error_counter.gd"
@@ -57,7 +44,7 @@ func _initialize() -> void:
 	var values: Dictionary[String, String] = {}
 	for arg: String in OS.get_cmdline_user_args():
 		var flag: String = arg.get_slice("=", 0)
-		if not KNOWN_FLAGS.has(flag):
+		if not KNOWN_FLAGS.has(flag) and not LaunchArgs.is_known(flag):
 			printerr("quest1_clip: unknown argument %s" % arg)
 			quit(2)
 			return

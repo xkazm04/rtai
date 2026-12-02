@@ -22,8 +22,6 @@ func setup(stage: ArenaStage, ctx: WorldContext) -> void:
 	var table: SignatureKillTable = SignatureKillTable.load_table()
 	table.gore_full = SignatureKillTable.gore_from_args(ArenaArgs.parse().text("--gore", "full"))
 	shard_pop(table, ArenaArgs.parse().text("--shard-pop"))
-	if ArenaArgs.parse().text("--saw-part") == "off":  # n7-melee's before: the halves part sideways
-		saw_part_off(table)
 	kills = SignatureKills.new(table, ctx.rng.stream(&"brutality"))
 	kills.push_out = _push_out
 	@warning_ignore("return_value_discarded")
@@ -112,7 +110,7 @@ func attach_view(p_view: Node) -> void:
 	view = KillView.new()
 	view.z_index = RenderLayers.z(&"actors") - 1
 	view.ppm = SimConst.PX_PER_M
-	view.reduced_motion = LaunchArgs.has("--reduced-motion")
+	view.reduced_motion = MotionPolicy.reduced()
 	view.rig_lookup = _rig_of
 	view.bind(kills)
 	view.styles.burst_fx.flinch = not ArenaArgs.parse().has("--no-shard-flinch")  # the A/B's before
@@ -127,15 +125,6 @@ static func shard_pop(table: SignatureKillTable, value: String) -> void:
 	var row: SignatureKill = table.for_weapon(&"homing_shard")
 	if row != null and value.is_valid_int():
 		row.grind_ticks = maxi(0, value.to_int())
-
-
-## `--saw-part=off`: every split row's halves leave as the brutality night threw them (GibSim
-## state, so it moves the arena's replay hash like any table edit).
-static func saw_part_off(table: SignatureKillTable) -> void:
-	for w: StringName in table.weapons():
-		var row: SignatureKill = table.for_weapon(w)
-		if row != null:
-			row.split_follow = GibSim.SPLIT_FOLLOW
 
 
 ## The printed path's actor layer, or the CityView's on the city block (--arena=city), where the

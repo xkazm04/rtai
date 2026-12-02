@@ -13,6 +13,7 @@ const STEP_PX: float = (
 
 var pose: CastCardPose = CastCardPose.new()
 var _walk_cell: int = -1
+var _measured_walk: bool
 var _shadow: CardContactShadow
 
 
@@ -63,8 +64,9 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	pose.attack = attack_row(h, arena)
 	var last_ground: Vector2 = position
 	draw_pose(pose, h, moved, arena.tick)
-	_rescale(moved)
-	if texture.resource_path == pose.sheets.walk:
+	if not (moved and _plants(frame_coords.x)):
+		_rescale(moved)
+	if texture.resource_path == pose.sheets.walk and not _plants(frame_coords.x):
 		var cell: int = frame * 2 + int(flip_h)
 		if (
 			moved
@@ -76,6 +78,38 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	else:
 		_walk_cell = -1
 	_shadow.follow(self, h.pos * SimConst.PX_PER_M)
+
+
+func _configure(data: CastCardPose, path: String) -> void:
+	super._configure(data, path)
+	_measured_walk = (
+		path.get_file() == CastDoorAnchors.FOUR
+		and _contact != null
+		and LaunchArgs.value("--cop-step") != "off"
+	)
+
+
+## Place measured soles at the slab carrier's final size. Rescaling after a registered
+## roll changes the distance between the planted boot and the upper body on exchange.
+func _place(at: Vector2, face: Vector2i, moving: bool, data: CastCardPose) -> void:
+	var nominal: Vector2 = _base_scale
+	var plant: bool = _plants(face.x)
+	if _contact != null and _contact.registered != null:
+		_contact.registered.plant_diagonals = plant and face.x == 1
+	if plant:
+		_base_scale = Vector2.ONE * HEIGHT_M * data.sheets.body_scale * SimConst.PX_PER_M / BODY_PX
+	super._place(at, face, moving, data)
+	if plant and moving and face.x == 2:
+		# The profile starts with zero travel. Commit its first moving foothold at
+		# touchdown instead of easing the support shoe across the following ticks.
+		var registered: StreetPatrolPose = _contact.registered
+		position += registered.landing - registered.eased_landing
+		registered.eased_landing = registered.landing
+	_base_scale = nominal
+
+
+func _plants(column: int) -> bool:
+	return _measured_walk and column in [1, 2]
 
 
 ## The door's own height replaces the placement's base scale. A walking drawing keeps its

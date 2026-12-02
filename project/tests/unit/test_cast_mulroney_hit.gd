@@ -1,5 +1,9 @@
 extends GutTest
 
+## The flat shoe's band: 5 % of the sergeant's 160-texel figure, fixed in texels so a taller cap
+## (n36 shapes C3) does not widen the band the sole is read from.
+const SOLE_BAND: int = 8
+
 
 func _host(art: String) -> CutRig:
 	var rig: CutRig = autofree(CutRig.new())
@@ -59,16 +63,14 @@ func _boot(card: Sprite2D, face: Vector2i) -> Vector2:
 	if face.x == 4 and card.texture.resource_path.contains("/p70/"):
 		stop = 109  # The right boot's facing sole is lifted towards the camera.
 	var bottom: int = -1
-	var top: int = mask.get_height()
 	for y: int in range(box.position.y, box.end.y):
 		for x: int in range(stop):
 			if mask.get_pixel(x, y).a8 > 128:
 				bottom = y
-				top = mini(top, y)
 				break
 	var left: int = width
 	var right: int = 0
-	for y: int in range(bottom - roundi((bottom - top) * 0.05), bottom + 1):
+	for y: int in range(bottom - SOLE_BAND, bottom + 1):
 		for x: int in range(stop):
 			if mask.get_pixel(x, y).a8 > 128:
 				left = mini(left, x)

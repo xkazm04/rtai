@@ -61,7 +61,7 @@ static func _first_wall(walls: ArenaWalls, from: Vector2, to: Vector2) -> Vector
 	var closest: Vector2 = Vector2.INF
 	var start: Vector3 = Vector3(from.x, from.y, 0.0)
 	var end: Vector3 = Vector3(to.x, to.y, 0.0)
-	for box: Rect2 in walls.boxes:
+	for box: Rect2 in walls.solids():
 		if from == from.clamp(box.position, box.end):
 			return from
 		var slab: AABB = AABB(

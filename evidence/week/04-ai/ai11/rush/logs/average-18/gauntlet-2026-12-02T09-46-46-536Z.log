@@ -1,0 +1,26 @@
+# --fixed-fps 60 --quit-after 216000 res://dev/gauntlet/gauntlet.tscn -- --seed=18 --bot=average --pick=greedy --bot-style=rush --controls=wheel --waves=10 --result=C:\Users\kazda\kiro\gtai-wt\wk-04-ai\evidence\week\04-ai\ai11\rush\runs\average-18.json
+# exit 0, 9.7 s
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[INFO] gauntlet: test player bound: average, greedy picks, seed 18
+[INFO] gauntlet: wave 1 tick 255 block 1, 1 alive
+[INFO] gauntlet: wave 2 tick 1042 block 2, 1 alive
+[INFO] gauntlet: wave 3 tick 1892 block 3, 1 alive
+[INFO] gauntlet: wave 4 tick 2805 block 4, 1 alive
+[INFO] gauntlet: wave 5 tick 3620 block 5, 1 alive
+[INFO] gauntlet: move opening CRACK on war_machine #52, accepted true
+[INFO] gauntlet: move opening CRACK on war_machine #52, accepted false
+[INFO] gauntlet: move opening CRACK on war_machine #52, accepted false
+[INFO] gauntlet: move opening CRACK on war_machine #52, accepted true
+[INFO] gauntlet: move opening CRACK on war_machine #52, accepted true
+[INFO] gauntlet: move opening CRACK on war_machine #52, accepted true
+[INFO] gauntlet: move opening CRACK on war_machine #52, accepted true
+[INFO] gauntlet: move opening CRACK on war_machine #52, accepted true
+[INFO] gauntlet: wave 6 tick 5199 block 6, 1 alive
+[INFO] gauntlet: tick 6541, segment 6
+[INFO] rocket-probe: wave 1 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 2 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 3 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 4 rocket_hits 3 troopers 1
+[INFO] rocket-probe: wave 5 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 6 rocket_hits 4 troopers 3

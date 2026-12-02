@@ -1,0 +1,17 @@
+{
+  "katana/war_machine": {
+    "death": 3,
+    "hit": 2,
+    "reaction": 2
+  },
+  "plasma_sword/war_machine": {
+    "death": 3,
+    "hit": 2,
+    "reaction": 2
+  },
+  "chainsaw/war_machine": {
+    "death": 3,
+    "hit": 2,
+    "reaction": 1
+  }
+}

@@ -1,0 +1,4 @@
+node tools/dev/run.mjs gauntlet --seed=15 --bot=average --pick=greedy --bot-style=kite --controls=wheel --waves=10 --result=C:\Users\kazda\kiro\gtai-wt\wk-04-ai\evidence\week\04-ai\ai11\kite\runs\average-15.json
+run: godot --headless --path project --fixed-fps 60 --quit-after 216000 res://dev/gauntlet/gauntlet.tscn -- --seed=15 --bot=average --pick=greedy --bot-style=kite --controls=wheel --waves=10 --result=C:\Users\kazda\kiro\gtai-wt\wk-04-ai\evidence\week\04-ai\ai11\kite\runs\average-15.json
+run: log C:\Users\kazda\kiro\gtai-wt\wk-04-ai\evidence\week\04-ai\ai11\kite\logs\average-15\gauntlet-2026-12-02T09-16-29-820Z.log
+ok exit 0; SCRIPT ERROR 0; unknown arg 0; result fresh; flags checked: 6 against KNOWN_FLAGS (res://dev/gauntlet/gauntlet.gd) + 273 registry rows

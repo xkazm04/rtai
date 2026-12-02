@@ -39,6 +39,9 @@ func paint(g: CityGen, b: ChunkBuild, ti: int, tj: int) -> int:
 		return _street(g, b, t, my <= 2)
 	if g.rnd(floori(float(ti) / PERIOD), floori(float(tj) / PERIOD), 0, 5) < zone.plaza_share:
 		return _plaza(g, b, t)
+	var opening: int = CityOpenings.of_tile(g, t)  # w07 VC-13: alleys and courts
+	if opening != CityOpenings.NONE:
+		return OpeningPainter.paint(g, b, _kerb, t, opening)
 	return _blocks.paint(g, b, t)
 
 
@@ -57,8 +60,16 @@ func _docks_tile(g: CityGen, b: ChunkBuild, zone: CityZone, t: Vector2i) -> int:
 		return _junction(g, b, t)
 	elif posmod(t.x, PERIOD) <= 2 or my <= 2:
 		return _street(g, b, t, my <= 2)
-	if DockPainter.is_yard(g, zone, t):  # no yard_props: a plaza (the v18 look)
+	return _docks_block(g, b, zone, t)
+
+
+## A long block's tile: yard (no yard_props: a plaza, the v18 look), a w07 VC-13 warehouse-row
+## alley, or warehouse.
+func _docks_block(g: CityGen, b: ChunkBuild, zone: CityZone, t: Vector2i) -> int:
+	if DockPainter.is_yard(g, zone, t):
 		return _plaza(g, b, t) if zone.yard_props.is_empty() else _docks.yard(g, b, _kerb, zone, t)
+	if CityOpenings.of_tile(g, t) == CityOpenings.ALLEY:
+		return OpeningPainter.paint(g, b, _kerb, t, CityOpenings.ALLEY)
 	return _docks.block(g, b, zone, t)
 
 

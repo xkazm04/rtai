@@ -70,6 +70,27 @@
               "robot"
             ]
           },
+          "boss_floor": {
+            "additionalProperties": false,
+            "description": "wk03 CB-03: the boss floor (docs/bosses/king.md) that --war-stomp=floor applies to this foe's weapon and alt_weapon (WarStompFloor): no hit (damage, splash_damage) over max_hit_hp, no tell (telegraph_s, alt_telegraph_s) under min_tell_s. Absent or the flag off = the row as written.",
+            "properties": {
+              "max_hit_hp": {
+                "maximum": 100,
+                "minimum": 1,
+                "type": "number"
+              },
+              "min_tell_s": {
+                "maximum": 5,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "max_hit_hp",
+              "min_tell_s"
+            ],
+            "type": "object"
+          },
           "cover_bias": {
             "description": "Fraction of deterministic planning slots spent seeking cover while waiting for a production attack token.",
             "maximum": 1,
@@ -115,6 +136,12 @@
           "id": {
             "pattern": "^[a-z][a-z0-9_]*$",
             "type": "string"
+          },
+          "light_floor": {
+            "description": "n36 soften: the least whole factor (front plate x resist) a light round (weapons.json hit_class light, or the quest assault rifle) takes on this foe with --light-floor on (DamageResist.light_floor). Absent = 0, no floor.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
           },
           "machine": {
             "default": false,
@@ -450,6 +477,11 @@
                   "siege"
                 ]
               },
+              "leg_commit": {
+                "default": false,
+                "description": "wk 04 AI-03: a pair leg under way runs to its end (FoeSigPairLeg); only the mover inside danger_m cancels it. false keeps n34's cancel; --foe-legs overrides.",
+                "type": "boolean"
+              },
               "march_s": {
                 "description": "n35 coverage: the siege march with the cannon cold, seconds.",
                 "maximum": 10,
@@ -631,6 +663,21 @@
       "minLength": 1,
       "type": "string"
     },
+    "foe_dodge_fit": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "hit_half_width_m": {
+            "maximum": 2,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "description": "wk03 CB-14: weapon id -> fields that --foe-dodge=fit applies at roster load (FoeDodgeFit).",
+      "type": "object"
+    },
     "schema": {
       "const": "gtai.enemies/1"
     },
@@ -644,6 +691,21 @@
         },
         "aim_lock_s": {
           "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "close_answer": {
+          "default": "run",
+          "description": "wk 04 AI-02: what a ranged member with a melee alt_weapon does when Rivet comes inside its danger_m. run = today's TRAVEL away (also what a stage cap, EnemyRoster.max_shooters, resets to); answer = a told close strike first (FoeClose).",
+          "enum": [
+            "run",
+            "answer"
+          ],
+          "type": "string"
+        },
+        "close_damage": {
+          "description": "wk 04 AI-02: Rivet HP one close strike (pistol whip, rifle butt) takes. 03 owns the final number.",
+          "maximum": 20,
           "minimum": 0,
           "type": "number"
         },

@@ -16,6 +16,11 @@ import { check as layersCheck } from './layers.mjs';
 import { check as debtCheck } from '../debt/debt.mjs';
 import { lintCheck as enemyRegisterCheck } from '../enemy/register.mjs';
 import { narrow, readScope, toolTestInputs } from './scope.mjs';
+import { loadPlugins, runPlugins } from './plugins.mjs';
+import { readTiers, split, toolTests } from '../tests/run_tools.mjs';
+
+/** tools/lint/checks/*.mjs (CH-05): loaded once, run after the built-in checks. */
+const PLUGINS = await loadPlugins();
 
 // Windows caps a command line at 32767 chars and the gdtoolkit launchers fail silently past it
 // (exit 1, no output: 810 files were 32633 chars), so file lists go in batches of FILE_BATCH.
@@ -162,7 +167,12 @@ function autoloadBudget() {
  *  shared config (it did, n11 tools 01:39: core.bare=true broke the main checkout). */
 export const withoutGitEnv = (env = process.env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^GIT_/i.test(k)));
 
-const TOOL_TEST_GLOBS = ['tools/film/*.test.mjs', 'tools/merge/*.test.mjs', 'tools/codex/*.test.mjs', 'tools/gate/*.test.mjs', 'tools/enemy/*.test.mjs'];
+/** The tool tests lint runs (09 CH-05b): EVERY tools/**\/*.test.mjs, tiered by tools/tests/tool_tiers.json.
+ *  The commit hook (a --scope run) takes the fast tier; a full lint (gates, evidence) takes fast + slow. */
+export function toolTestFiles(tier = 'all') {
+  const s = split(toolTests(), readTiers());
+  return tier === 'fast' ? s.fast : [...s.fast, ...s.slow];
+}
 
 /** The scope a `--scope=<file>` names (null: the full lint), with a line saying which. */
 export function scopeOf(argv) {
@@ -170,35 +180,47 @@ export function scopeOf(argv) {
   if (!arg) return { scope: null, line: null };
   const staged = readScope(arg.slice('--scope='.length));
   if (!staged) return { scope: null, line: `lint: scope file ${arg.slice(8)} unreadable: full lint` };
-  const testFiles = TOOL_TEST_GLOBS.map((g) => dirname(g)).flatMap((d) => walk(join(ROOT, d), (n) => n.endsWith('.test.mjs'), []));
+  const testFiles = toolTestFiles('fast').map((f) => join(ROOT, f));
   const scope = narrow(staged, ownGdFiles().map(rel), toolTestInputs(testFiles.map((f) => readFileSync(f, 'utf8'))));
   return { scope, line: scope ? scope.line : 'lint: the commit stages a path outside project/: full lint' };
 }
 
-export function runLint(scope = null) {
+/** Runs `fn` and stamps the check(s) it returns with their wall ms (`--timing`). */
+const timed = (fn) => {
+  const t0 = Date.now();
+  const r = fn();
+  const ms = Date.now() - t0;
+  for (const c of [].concat(r)) c.ms = Array.isArray(r) ? Math.round(ms / Math.max(1, r.length)) : ms;
+  return [].concat(r);
+};
+
+export function runLint(scope = null, { toolTier = 'all' } = {}) {
   const all = ownGdFiles().map(rel);
   const gd = scope ? scope.gd : all;
   const node = process.execPath;
   const gen = join('tools', 'achievements', 'gen.mjs');
+  const conc = process.env.GTAI_CAP_STATUS ? ['--test-concurrency=1'] : [];
   const checks = [
-    tool('gdformat', 'gdformat', ['--check', '--line-length', '100'], gd),
-    tool('gdlint', 'gdlint', [], gd),
-    ...styleChecks(),
-    uidCheck(),
-    launchFlagsCheck(),
-    flagRoutesCheck(),
-    jsonCanonical(),
-    eventsRegistry(),
-    autoloadBudget(),
-    dataTables(),
-    constantsCheck(),
-    layersCheck(),
-    debtCheck(),
-    enemyRegisterCheck(),
-    tool('achievements-validate', node, [gen, 'validate']),
-    tool('achievements-drift', node, [gen, '--check']),
-    ...(scope && !scope.toolTests ? [] : [tool('tool-tests', node, ['--test', '--test-reporter=spec', ...TOOL_TEST_GLOBS], null, withoutGitEnv())]),
-  ];
+    () => tool('gdformat', 'gdformat', ['--check', '--line-length', '100'], gd),
+    () => tool('gdlint', 'gdlint', [], gd),
+    () => styleChecks(),
+    () => uidCheck(),
+    () => launchFlagsCheck(),
+    () => flagRoutesCheck(),
+    () => jsonCanonical(),
+    () => eventsRegistry(),
+    () => autoloadBudget(),
+    () => dataTables(),
+    () => constantsCheck(),
+    () => layersCheck(),
+    () => debtCheck(),
+    () => enemyRegisterCheck(),
+    () => tool('achievements-validate', node, [gen, 'validate']),
+    () => tool('achievements-drift', node, [gen, '--check']),
+    () => runPlugins(PLUGINS, { scope, root: ROOT }),
+    ...(scope && !scope.toolTests ? [] : [() => tool('tool-tests', node,
+      ['--test', '--test-reporter=spec', ...conc, ...toolTestFiles(toolTier)], null, withoutGitEnv())]),
+  ].flatMap(timed);
   const failed = checks.filter((c) => !c.ok);
   const summary = failed.length
     ? `lint: ${failed.length} of ${checks.length} checks failed (${failed.map((c) => c.name).join(', ')})`
@@ -209,12 +231,13 @@ export function runLint(scope = null) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { scope, line } = scopeOf(process.argv);
   if (line) console.log(line);
-  const result = runLint(scope);
+  // the commit hook always passes --scope (even when it widens to a full lint): it runs the fast tier
+  const result = runLint(scope, { toolTier: process.argv.some((a) => a.startsWith('--scope=')) ? 'fast' : 'all' });
   if (process.argv.includes('--json')) {
     console.log(JSON.stringify(result, null, 2));
   } else {
     for (const c of result.checks) {
-      console.log(`${c.ok ? 'ok  ' : 'FAIL'} ${c.name}`);
+      console.log(`${c.ok ? 'ok  ' : 'FAIL'} ${c.name}${process.argv.includes('--timing') ? ` (${c.ms} ms)` : ''}`);
       for (const i of report(c, spillFile)) console.log(`     ${i}`);
     }
     console.log(result.summary);

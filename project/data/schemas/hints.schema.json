@@ -1,0 +1,86 @@
+{
+  "$id": "gtai.hints/1",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "type": "string"
+    },
+    "rows": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "done": {
+            "additionalProperties": false,
+            "properties": {
+              "action_presses": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "actions": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "shown_s": {
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "modes": {
+            "enum": [
+              "test",
+              "quest",
+              "all"
+            ]
+          },
+          "priority": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "text": {
+            "pattern": "^HINT__[A-Z0-9_]+$",
+            "type": "string"
+          },
+          "trigger": {
+            "enum": [
+              "mode_start",
+              "weapon_count_up",
+              "ghost_ready",
+              "guard_broken",
+              "hp_below",
+              "car_near",
+              "car_burning",
+              "driveby_refused"
+            ]
+          }
+        },
+        "required": [
+          "done",
+          "id",
+          "modes",
+          "priority",
+          "text",
+          "trigger"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "schema": {
+      "const": "gtai.hints/1"
+    }
+  },
+  "required": [
+    "rows",
+    "schema"
+  ],
+  "type": "object"
+}

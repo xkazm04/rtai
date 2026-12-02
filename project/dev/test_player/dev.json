@@ -1,0 +1,15 @@
+{
+  "keep": "permanent",
+  "owner_area": "02",
+  "purpose": "Run the trial after the -s entry's autoloads have initialized.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/ghost-forms/bond_film.gd",
+    "dev project/dev/ghost-forms/bond_film.tscn",
+    "dev project/dev/ghost_n31/ghost_n31_take.gd",
+    "dev project/dev/ghost_n31/ghost_n31_take.tscn",
+    "dev project/dev/ghost_n32/ghost_cost_take.tscn",
+    "dev project/dev/ghost_n32/kerf_take.tscn",
+    "test project/tests/unit/test_gauntlet_bot_probe.gd"
+  ]
+}

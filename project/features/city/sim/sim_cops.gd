@@ -26,7 +26,11 @@ func _init(state: CitySimState, flow: CitySimFlow, police: CitySimPolice) -> voi
 func step(people: CitySimPeople, i: int, dt: float, tgx: float, tgy: float) -> void:
 	if _police.level >= 0:
 		if (_s.flags[i] & SimConst.F_ENGAGED) == 0:
+			if _s.mode[i] == SimConst.M_AIM:
+				_s.mode[i] = SimConst.M_WALK  # released mid-tell (wk 04 AI-08)
 			_walk(people, i, dt)
+		elif _s.mode[i] == SimConst.M_AIM:
+			_aim(people, i, dt, tgx, tgy)
 		else:
 			_engaged(people, i, dt, tgx, tgy)
 		return
@@ -77,8 +81,36 @@ func _engaged(people: CitySimPeople, i: int, dt: float, tgx: float, tgy: float) 
 	_s.t2[i] -= dt
 	_s.t1[i] -= dt
 	if dr < 20.0 and _s.t2[i] <= 0.0 and _flow.sight(x, y, tgx, tgy):
+		if _police.tune[SimConst.PT_TELL_S] > 0.0:  # wk 04 AI-08: stand and aim first
+			_s.mode[i] = SimConst.M_AIM
+			_s.sx[i] = _police.tune[SimConst.PT_TELL_S]
+			_s.t2[i] = 0.8 + _s.rnd() * 1.6
+			people.cop_move(i, ax, ay, 0.0, dt)
+			return
 		_shoot(i, x, y, ax, ay)
 	people.cop_move(i, _mx, _my, _spd, dt)
+
+
+## wk 04 AI-08 (--cop-fire, CityCore::cop_aim): a told shot. The cop stands PT_TELL_S facing
+## Rivet (sx counts it down), holds the heading still for the last PT_LOCK_S, then fires along it.
+func _aim(people: CitySimPeople, i: int, dt: float, tgx: float, tgy: float) -> void:
+	var x: float = _s.px[i]
+	var y: float = _s.py[i]
+	var ax: float = _s.hx[i]
+	var ay: float = _s.hy[i]
+	var rx: float = tgx - x
+	var ry: float = tgy - y
+	var dr: float = sqrt(rx * rx + ry * ry)
+	if _s.sx[i] > _police.tune[SimConst.PT_LOCK_S] and dr > 0.001:
+		ax = rx / dr
+		ay = ry / dr
+	_s.t2[i] -= dt
+	_s.t1[i] -= dt
+	_s.sx[i] -= dt
+	if _s.sx[i] <= 0.0:
+		_s.mode[i] = SimConst.M_WALK
+		_round(i, x, y, ax, ay)
+	people.cop_move(i, ax, ay, 0.0, dt)
 
 
 ## n18: a free cop (CityCore::cop_walk): a diagonal heading snaps to its main axis, off the
@@ -125,10 +157,15 @@ func _to_point(i: int, x: float, y: float) -> void:
 
 ## One round along (ax, ay) with a small spread; the cooldown and the muzzle timer restart.
 func _shoot(i: int, x: float, y: float, ax: float, ay: float) -> void:
+	_round(i, x, y, ax, ay)
+	_s.t2[i] = 0.8 + _s.rnd() * 1.6
+
+
+## The round itself (CityCore::cop_shot): spread, muzzle 0.8 m out, the shoot clip's 0.25 s.
+func _round(i: int, x: float, y: float, ax: float, ay: float) -> void:
 	var sp: float = (_s.rnd() - 0.5) * 0.16
 	var fx: float = ax - ay * sp
 	var fy: float = ay + ax * sp
 	var l: float = sqrt(fx * fx + fy * fy)
 	_s.fire(x + fx / l * 0.8, y + fy / l * 0.8, fx / l * 38.0, fy / l * 38.0, 1.5)
-	_s.t2[i] = 0.8 + _s.rnd() * 1.6
 	_s.t1[i] = 0.25

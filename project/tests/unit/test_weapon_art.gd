@@ -80,9 +80,7 @@ func test_unknown_id_draws_a_placeholder() -> void:
 
 
 func test_every_ai_weapon_png_has_a_provenance_line() -> void:
-	var root: String = ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
-	var log_path: String = root.path_join("steam/ai-provenance/2026-11.jsonl")
-	var text: String = FileAccess.get_file_as_string(log_path)
+	var logged: Dictionary[String, bool] = ArtProvenance.logged_files()
 	var missing: Array[String] = []
 	var base: String = "res://features/combat/weapons/art"
 	for sub: String in DirAccess.get_directories_at(base):
@@ -90,7 +88,7 @@ func test_every_ai_weapon_png_has_a_provenance_line() -> void:
 			continue  # procedural (tools/art/weapon_fx.py), not AI
 		for file: String in DirAccess.get_files_at(base.path_join(sub)):
 			var rel: String = "project/features/combat/weapons/art/%s/%s" % [sub, file]
-			if file.get_extension() == "png" and not text.contains('"file": "%s"' % rel):
+			if file.get_extension() == "png" and not logged.has(rel):
 				missing.append(rel)
 	assert_eq(missing, [] as Array[String], "weapon art without a provenance line")
 
@@ -135,21 +133,14 @@ func test_magazine_guns_have_a_mag_part_held_inside_it() -> void:
 	assert_null(art.make_held(&"rocket_launcher", "mag"), "a rocket tube has no magazine")
 
 
-func test_held_part_has_a_paper_rim_under_it_unless_off() -> void:
+func test_held_part_has_a_paper_rim_under_it() -> void:
 	var art: WeaponArt = WeaponArt.new()
-	var was: bool = WeaponArt.rim
-	WeaponArt.rim = true
 	var held: Sprite2D = art.make_held(&"pistol")
 	assert_eq(held.get_child_count(), WeaponArt.RIM_DIRS, "one cream copy per direction")
 	var rim: Sprite2D = held.get_child(0) as Sprite2D
 	assert_eq(rim.z_index, -1, "under the part")
 	assert_almost_eq(rim.position.length() * held.scale.x, WeaponArt.RIM_WORLD_PX, 0.001)
 	held.free()
-	WeaponArt.rim = false
-	held = art.make_held(&"pistol")
-	assert_eq(held.get_child_count(), 0, "--weapon-rim=off: no rim")
-	held.free()
-	WeaponArt.rim = was
 
 
 func test_rocket_tubes_have_an_empty_part_on_the_same_grip() -> void:
@@ -207,7 +198,6 @@ func test_the_electro_arc_has_a_bold_ink_stroke_under_its_paper() -> void:
 	assert_true(WeaponFxElectro.arc_ink, "on by default (--arc-ink=off is the before)")
 	assert_gt(WeaponFxElectro.ARC_INK_M, 0.0, "the ink outline is thickened round the paper arc")
 	assert_eq(WeaponArt.new().fx_frames(&"arc").size(), 3, "three arc frames to ink")
-	assert_true(WeaponFxRay.ray_ink, "the ray hoops get the same ink (--ray-ink=off is the before)")
 
 
 func test_the_gatling_body_is_at_its_true_width() -> void:

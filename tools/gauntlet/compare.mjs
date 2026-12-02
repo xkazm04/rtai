@@ -10,12 +10,15 @@ import { PROFILES } from './contract.mjs';
 import { targets as defaults } from './death_score.mjs';
 import { loadBatch } from './report.mjs';
 
-function readTargets(path) {
+export const TARGET_SCHEMAS = ['gtai.gauntlet-targets/1', 'gtai.gauntlet-targets/2'];
+
+/** v1 and v2 share the street keys at the top; v2 adds per-mode blocks that only pacing.mjs reads. */
+export function readTargets(path) {
   if (!path) return defaults;
   const t = readJson(path);
   const positive = (n) => Number.isFinite(n) && n > 0;
   const bosses = t?.boss_wave_seconds;
-  if (t?.schema !== defaults.schema || !Number.isSafeInteger(t.boss_every) || t.boss_every < 1
+  if (!TARGET_SCHEMAS.includes(t?.schema) || !Number.isSafeInteger(t.boss_every) || t.boss_every < 1
     || !positive(t.wave_seconds?.average) || !PROFILES.every((p) => positive(t.death_wave?.[p]))
     || !Array.isArray(bosses) || bosses.length !== 2 || !bosses.every(positive) || bosses[0] > bosses[1]
     || !Number.isFinite(t.separation?.min_wave_gap) || t.separation.min_wave_gap < 0

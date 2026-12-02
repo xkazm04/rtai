@@ -3,7 +3,7 @@ import test from 'node:test';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { inputs, register } from './fixture.mjs';
-import { compute, judgesNaming, routeTypes, TELL_MIN_PX } from './stages.mjs';
+import { compute, judgesNaming, robotDeathTypes, routeTypes, TELL_MIN_PX } from './stages.mjs';
 import { ROOT } from '../lib/repo.mjs';
 import { hostileCueWeapons, loadTables } from './sources.mjs';
 
@@ -189,6 +189,42 @@ test('deaths_by_type: each measured type needs a route and a death that reads; a
   assert.deepEqual(run('deaths_by_type', 'cop', inp, ev({ matrix: one })), { state: 'pass', detail: '1 types: pierce', evidence: 'm.json' });
   const low = { 'pistol/cop': { death: 1, hit: 2, reaction: 2 } };
   assert.equal(run('deaths_by_type', 'cop', inp, ev({ matrix: low })).detail, '0 of 1 types; missing pierce (death reads 1)');
+});
+
+test('deaths_by_type: a robot takes every type death robot_deaths.json declares as its route (n36 routes R1)', () => {
+  const deaths = { pierce: { death: 'robot_riddled', draw: 'fall' }, slash: { death: 'robot_cut', draw: 'cut' }, acid: { death: 'x', draw: 'fall' } };
+  const matrix = { 'pistol/bot': { death: 3, hit: 2, reaction: 2 }, 'katana/bot': { death: 2, hit: 2, reaction: 2 } };
+  const dealt = new Set(['pierce', 'slash']);
+  const without = inputs({ types: { ...inputs().types, dealt } });
+  const routed = inputs({ types: { ...inputs().types, dealt }, tables: { robot_deaths: { deaths } } });
+  assert.deepEqual([...routeTypes('bot', reg('bot'), routed)].sort(), ['electric', 'pierce', 'slash'], 'an unknown type is no route');
+  assert.deepEqual([...routeTypes('cop', reg('cop'), routed)].sort(), ['fire', 'pierce'], 'a human never takes the robot table');
+  assert.deepEqual(run('deaths_by_type', 'bot', routed, ev({ matrix })), { state: 'pass', detail: '2 types: pierce, slash', evidence: 'm.json' });
+  assert.equal(run('deaths_by_type', 'bot', without, ev({ matrix })).detail, '0 of 2 types; missing pierce (no route), slash (no route)');
+  const low = { ...matrix, 'katana/bot': { death: 1, hit: 2, reaction: 2 } };
+  assert.equal(run('deaths_by_type', 'bot', routed, ev({ matrix: low })).detail, '1 of 2 types; missing slash (death reads 1)', 'a route still needs a death that reads');
+  const blank = inputs({ types: { ...inputs().types, dealt }, tables: { robot_deaths: { deaths: { pierce: {} } } } });
+  assert.deepEqual([...routeTypes('bot', reg('bot'), blank)], ['electric'], 'a row without a death is no route');
+});
+
+test('deaths_by_type: the shipped robot_deaths.json routes seven types, electric left to the shutdowns', () => {
+  const inp = loadTables(ROOT);
+  const routes = [...routeTypes('robot_thug', inp.register.kinds.find((k) => k.id === 'robot_thug'), inp)].sort();
+  assert.deepEqual(routes, ['blast', 'blunt', 'electric', 'fire', 'pierce', 'plasma', 'rend', 'slash']);
+  const war = [...routeTypes('war_machine', { stages: {} }, inp)];
+  for (const t of ['pierce', 'slash', 'rend', 'blunt', 'plasma', 'fire', 'blast']) assert.ok(war.includes(t), t);
+});
+
+test('deaths_by_type: a boss takes its own robot_deaths.json rows as routes (n36 routes2 W2)', () => {
+  const deaths = { pierce: { death: 'robot_riddled', draw: 'fall' } };
+  const bosses = { bot: { deaths: { electric: { death: 'robot_overloaded', draw: 'overload' } } } };
+  const inp = inputs({ tables: { robot_deaths: { deaths, bosses } } });
+  assert.deepEqual(robotDeathTypes(inp, 'bot').sort(), ['electric', 'pierce']);
+  assert.deepEqual(robotDeathTypes(inp, 'other'), ['pierce'], 'another kind does not take the boss row');
+  assert.deepEqual(robotDeathTypes(inp), ['pierce']);
+  const shipped = loadTables(ROOT);
+  assert.ok(robotDeathTypes(shipped, 'war_machine').includes('electric'), 'the war machine overload');
+  assert.ok(!robotDeathTypes(shipped, 'robot_thug').includes('electric'), 'small robots: the shutdowns');
 });
 
 test('judges: silhouette answers are {img: kind}, dot answers [{clip, kind}]; 2 of 3 pass', () => {

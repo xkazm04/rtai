@@ -1,0 +1,6 @@
+{
+  "schema": "gtai.wk05-strike-frames/1",
+  "doc": "Gauntlet (res://dev/gauntlet/gauntlet.tscn --pick-view --bot=average --bot-style=rush --seed=1 --foe-close=answer), windowed d3d12, --fixed-fps 60, both arms stopped by the 1,200 s runner timeout on the same deterministic run. Per drawn frame of a striking figure, temporary probe lines (reverted, not committed) counted what each card drew: cops in StreetCopWalk.strip_of (CARD = the strike sheet, PARTS = the flat cut parts), the contractor in CastCardPose.path_for (STRIKE = his strike sheet, OTHER = walk or shot sheet; the number is pose.attack) and CastFarCard (none seen: his rig existed before every strike).",
+  "on": {"patrol_cop": {"card": 485, "parts": 0}, "swat": {"card": 222, "parts": 0}, "contractor": {"strike": 371, "other": 0, "far": 0}},
+  "off": {"patrol_cop": {"card": 0, "parts": 485}, "swat": {"card": 0, "parts": 222}, "contractor": {"strike": 0, "other_walk": 316, "other_shot_row2": 8, "other_shot_row3": 48}}
+}

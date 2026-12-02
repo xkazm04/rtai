@@ -76,7 +76,7 @@ func sample(tick: int) -> TickInput:
 	elif me.hp < me.street_max_hp * _profile.retreat_hp:
 		_recovering = true
 	if target != null:
-		intent = _engage(target, tick)
+		intent = _profile.style.steer(_engage(target, tick), _view, target, _profile.cover_seek_m)
 	elif not active and ready:
 		intent.move = _view.forward()
 		intent.aim = intent.move

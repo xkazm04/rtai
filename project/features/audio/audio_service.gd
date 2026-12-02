@@ -50,6 +50,7 @@ func _init(p_tables: AudioTables, master_seed: int) -> void:
 
 func _ready() -> void:
 	buses.ensure()
+	SettingsApply.audio(buses)  # area 06 UX-05: the player's per-bus levels
 	add_child(_listener)
 	_listener.make_current()
 	add_child(loops)

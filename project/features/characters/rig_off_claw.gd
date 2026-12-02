@@ -8,7 +8,7 @@ extends RefCounted
 ## closed claw clamps the barrel: the wrist beside it on the off side, the claw turned ACROSS_RAD
 ## off the weapon's line so its jaws straddle the barrel, drawn over the weapon. The weapon's line
 ## is the drawn one (through the gun claw's grip point, RivetHeldView.GRIP_U, toward the aim), not
-## the IK line, which runs a claw's width off it. `--torch-off-arm` brings the night's hold back.
+## the IK line, which runs a claw's width off it. (`--torch-off-arm`, its before, is retired.)
 
 const FORE: String = "r_forearm_grip"
 const CLAW: String = "claw_grip"
@@ -18,8 +18,6 @@ const Z: int = 61
 const ACROSS_RAD: float = 1.25
 ## From the claw's wrist to the middle of its jaws (claw_grip part px, before hand_k).
 const JAW_PX: float = 100.0
-## False (`--torch-off-arm`): the torch forearm holds the weapon (the A/B's before).
-static var enabled: bool = not OS.get_cmdline_user_args().has("--torch-off-arm")
 
 
 ## True when the plan names an off claw and its art folder has both cells (the ghost forms and

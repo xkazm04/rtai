@@ -32,6 +32,7 @@ var react: HumanReact = null
 var vel_in: Vector2 = Vector2.ZERO
 var face_to: float = 0.0
 var aiming: bool = false
+var aim_tell: bool = false
 var aim_at: Vector2 = Vector2.ZERO
 var gun_out: bool = false
 ## rivet-arsenal: how both arms hold the weapon while aiming (RigGrip.Kind; 0 = one hand).
@@ -142,6 +143,7 @@ func reset_state(at_facing: float) -> void:
 	dead = false
 	gun_out = false
 	aiming = false
+	aim_tell = false
 	grip = 0
 	hold = &""
 	reload_k = -1.0

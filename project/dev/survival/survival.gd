@@ -1,26 +1,17 @@
 extends Node
 ## Open-yard entry for live wheel controls and deterministic headless balance runs.
 
+## Its own flags (`--seed`, `--bot`, `--result` take this entry's values): every live row of
+## data/tables/launch_flags.json is accepted too (FP-1).
 const KNOWN_FLAGS: PackedStringArray = [
 	"--seed",
 	"--bot",
 	"--pick",
-	"--waves",
 	"--result",
-	"--controls",
+	"--waves",
 	"--pick-view",
-	"--bot-salt",
-	"--pick-filter",
 	"--wave-timeout",
 	"--pick-hold",
-	"--edge-marks",
-	"--yard-floor",
-	"--robot-wrecks",
-	"--breather",
-	"--gore",
-	"--kill-feed",
-	"--damage-types",  # n35 types2 Y4: =off the untyped before, for the paired waves batch
-	"--bot-switch",  # n35 types2 Y4: =on the bot holds its target's counter weapon (BotTypePick)
 ]
 const RUN_TICKS: int = 216000
 const StreetEntry = preload("res://dev/gauntlet/gauntlet.gd")
@@ -49,7 +40,7 @@ var _directional: int = 0
 
 
 func _ready() -> void:
-	var args: ArenaArgs = ArenaArgs.parse()
+	var args: ArenaArgs = TestModeLaunch.attach(self)  # n36 testmenu: the menu's handoff
 	var problem: String = StreetEntry.invalid_flag(args, KNOWN_FLAGS)
 	if not problem.is_empty():
 		Log.error("survival", "invalid argument %s" % problem)
@@ -66,6 +57,8 @@ func _ready() -> void:
 	if session == null:
 		get_tree().quit(1)
 		return
+	RivetKeepAlive.attach(session.stage.arena.rivet)  # wk03 CB-09: --rivet-floor
+	PlayerSettings.shared().apply()  # n36: keep rebinds saved in the test menu
 	var picker: GauntletPilot = bot if bot != null else GauntletPilot.new()
 	picker.configure(run.profile, StringName(args.text("--pick", "random")), run.seed)
 	picker.bind(run, session)
@@ -76,6 +69,7 @@ func _ready() -> void:
 		args.text("--waves", "0").to_int(),
 		SurvivalWaves.new(session, args.text("--breather", "on") == "on")
 	)
+	RunMeta.open_run(session, run, waves, args.text("--start-loadout"))  # wk 02
 	@warning_ignore("return_value_discarded")
 	session.stage.arena.struck.connect(_impact)
 	if DisplayServer.get_name() == "headless":
@@ -106,6 +100,7 @@ func _open_view(args: ArenaArgs) -> void:
 		ViewMode.select("tilt70")
 		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	add_child(session.world)
+	FightFrames.attach(self, args, session.world)  # PF-03: --frames, --spans, --perf-hud
 	session.world.set_process(false)
 	view = CollectCallView.new()
 	view.stage_view.free()
@@ -165,7 +160,7 @@ func _physics_process(_delta: float) -> void:
 	if waves == null:
 		return
 	if waves.done:
-		get_tree().quit()
+		TestModeLaunch.leave(self)
 	elif cards != null and cards.holding():
 		session.world.loop().frame(SimClock.TICK_DT)
 		cards.hold_step()
@@ -190,12 +185,13 @@ func _exit_tree() -> void:
 	if not _path.is_empty() and not _write_result():
 		Log.error("survival", "cannot write result to %s" % _path)
 		get_tree().quit(1)
+	RunMeta.close(run, &"survival", waves != null and waves.done)  # wk 02 CL-11/CL-14
 	session.close()
 
 
 func _write_result() -> bool:
 	run.capped = not waves.done and maxi(session.tick(), Engine.get_process_frames()) >= RUN_TICKS
-	var result: Dictionary = run.to_result()
+	var result: Dictionary = RivetKeepAlive.mark(run.to_result(), session.stage.arena.rivet)
 	result.merge(
 		{
 			"mode": "survival",

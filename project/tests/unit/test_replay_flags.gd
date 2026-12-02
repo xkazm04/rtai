@@ -11,7 +11,7 @@ var _blade: StringName
 
 func before_each() -> void:
 	_cli = LaunchArgs.unknown()
-	for flag: String in LaunchArgs.KNOWN_FLAGS:
+	for flag: String in LaunchArgs.known():
 		if LaunchArgs.has(flag):
 			@warning_ignore("return_value_discarded")
 			_cli.append(flag + "=" + LaunchArgs.value(flag))
@@ -49,7 +49,6 @@ func test_flags_round_trip_sorted_with_bare_switches_and_last_value() -> void:
 			"--controls=wheel",
 			"--seed=7",
 			"--result=file",
-			"--rig-order=before",
 			"--rivet-knock=off",
 			"--rivet-reload=off",
 			"--bot=expert",

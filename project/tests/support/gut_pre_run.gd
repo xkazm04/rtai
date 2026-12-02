@@ -2,6 +2,13 @@ extends GutHookScript
 ## GUT's pre-run hook (.gutconfig.json pre_run_script): the unit suite runs under the `top` view.
 ## n9 made combo the boot default; a test that wants a tilt asks for it by id (ViewMode.of or
 ## ViewMode.select).
+## 09 CH-04: after this setup it takes a TestStateGuard baseline; after every script it prints one
+## `LEAK: <script> <what>` line per piece of shared state the script left changed, then restores the
+## baseline (phase 2), so the next script starts clean. tools/tests/run_unit.mjs fails the run on a
+## leaking script that tools/tests/leak_allow.json does not list.
+
+var _baseline: TestStateGuard
+var _script: String = ""
 
 
 func run() -> void:
@@ -13,12 +20,36 @@ func run() -> void:
 		var runner: GutMain = gut
 		@warning_ignore("return_value_discarded")
 		runner.end_test.connect(_restore_controls.bind(mode))
+	_watch_leaks()
+
+
+func _watch_leaks() -> void:
+	var runner: GutMain = gut
+	_baseline = TestStateGuard.snapshot(runner.get_tree())
+	@warning_ignore("return_value_discarded")
+	runner.start_script.connect(_on_start_script)
+	@warning_ignore("return_value_discarded")
+	runner.end_script.connect(_on_end_script)
+
+
+func _on_start_script(collected: Object) -> void:
+	var path: String = str(collected.get("path"))
+	var inner: String = str(collected.get("inner_class_name"))
+	_script = path if inner.is_empty() else "%s.%s" % [path, inner]
+
+
+func _on_end_script() -> void:
+	var runner: GutMain = gut
+	var now: TestStateGuard = TestStateGuard.snapshot(runner.get_tree())
+	for leak: String in _baseline.diff(now):
+		printerr("LEAK: %s %s" % [_script, leak.trim_prefix("LEAK ")])
+	_baseline.restore(runner.get_tree())  # phase 2: the next script sees the baseline
 
 
 func _restore_controls(mode: String) -> void:
 	if LaunchArgs.value("--controls") != mode:
 		var args: PackedStringArray = LaunchArgs.unknown()
-		for flag: String in LaunchArgs.KNOWN_FLAGS:
+		for flag: String in LaunchArgs.known():
 			if LaunchArgs.has(flag) and flag != "--controls":
 				@warning_ignore("return_value_discarded")
 				args.append(flag + "=" + LaunchArgs.value(flag))

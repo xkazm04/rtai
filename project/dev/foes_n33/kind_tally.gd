@@ -7,6 +7,7 @@ const Classes = preload("res://dev/foes_n33/kind_class.gd")
 const Row = preload("res://dev/foes_n33/kind_row.gd")
 const Damage = preload("res://dev/foes_n33/kind_damage.gd")
 const Tracks = preload("res://dev/foes_n33/kind_tracks.gd")
+const Rush = preload("res://dev/foes_n33/kind_rush.gd")
 const SCHEMA: String = "gtai.foes-kinds/1"
 
 
@@ -26,6 +27,7 @@ class Foe:
 
 
 var damage: Damage = Damage.new()
+var rush: Rush = Rush.new()
 var tracks: Tracks = null
 var _run: GauntletRun
 var _ghost: ReactTable = ReactTable.shipped()
@@ -66,6 +68,7 @@ func observe(stage: ArenaStage) -> void:
 	if squad == null:
 		return
 	_ticks += 1
+	rush.tick = arena.tick
 	var seen: Dictionary[int, bool] = {}
 	var alive: Dictionary[StringName, bool] = {}
 	var strikers: Array[StringName] = []
@@ -88,7 +91,7 @@ func observe(stage: ArenaStage) -> void:
 	for foe: Foe in _foes.values():
 		if not foe.done and not seen.has(foe.uid):
 			_retire(foe, arena, _kill_weapon.has(foe.uid))
-	damage.settle(arena.rivet.hp, strikers, alive, _rows)
+	rush.settle(damage.settle(arena.rivet.hp, strikers, alive, _rows))
 
 
 ## Tallies one living member's tick; true when it released a shot or strike.
@@ -107,6 +110,8 @@ func _sample(foe: Foe, mind: SquadMind, h: Fighter, arena: CombatArena) -> bool:
 	row.side_ticks += int(cls in ["close", "back", "flank"] and Classes.sideways(step, h, rivet))
 	row.counts[cls] += 1
 	row.note_distance(h.pos.distance_to(rivet))
+	rush.sample(row, mind.agent.arch, h, rivet, rel)
+	row.close_strikes += int(arena.squad_ai.gaits.close.blow_tick(h.id) == tick)
 	if rel:
 		row.releases += 1
 		foe.fx = 1
@@ -138,6 +143,7 @@ func _enroll(h: Fighter, mind: SquadMind, arena: CombatArena) -> Foe:
 
 func _retire(foe: Foe, arena: CombatArena, dead: bool) -> void:
 	foe.done = true
+	rush.retire(foe.uid, dead)
 	var row: Row = _rows[foe.kind]
 	row.never_released += int(foe.first_rel < 0)
 	if not dead:
@@ -184,16 +190,7 @@ func to_dict() -> Dictionary:
 func track_foes() -> Array:
 	var out: Array = []
 	for foe: Foe in _foes.values():
-		(
-			out
-			. append(
-				{
-					"uid": foe.uid,
-					"kind": String(foe.kind),
-					"spawn": foe.spawn,
-					"death": foe.death,
-					"s": foe.samples,
-				}
-			)
-		)
+		var one: Dictionary = {"uid": foe.uid, "kind": String(foe.kind), "spawn": foe.spawn}
+		one.merge({"death": foe.death, "s": foe.samples})
+		out.append(one)
 	return out

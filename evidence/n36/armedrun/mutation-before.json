@@ -1,0 +1,199 @@
+{
+  "baseline_ms": 190580,
+  "counts": {
+    "invalid": 3,
+    "killed": 12,
+    "survived": 1,
+    "timeout": 0
+  },
+  "file": "features/characters/rivet_armed_run.gd",
+  "first_import_ms": null,
+  "head": "7099e489845cee6995ef1c6cb24eb47de578e3f4",
+  "max": 20,
+  "mutants": [
+    {
+      "after": "true",
+      "before": "false",
+      "col": 28,
+      "id": 1,
+      "line": 20,
+      "ms": 33618,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "8 failing test(s)"
+    },
+    {
+      "after": "",
+      "before": "not ",
+      "col": 5,
+      "id": 2,
+      "line": 25,
+      "ms": 32140,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "6 failing test(s)"
+    },
+    {
+      "after": "and",
+      "before": "or",
+      "col": 17,
+      "id": 3,
+      "line": 25,
+      "ms": 43922,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "4 failing test(s)"
+    },
+    {
+      "after": "true",
+      "before": "false",
+      "col": 10,
+      "id": 4,
+      "line": 26,
+      "ms": 34055,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "4 failing test(s)"
+    },
+    {
+      "after": "not (hold != null and hold.id in [&\"       \", &\"        \", &\"     \", &\"    \"])",
+      "before": "hold != null and hold.id in [&\"sidearm\", &\"long_gun\", &\"heavy\", &\"tube\"]",
+      "col": 10,
+      "id": 5,
+      "line": 29,
+      "ms": 29709,
+      "op": "return",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "==",
+      "before": "!=",
+      "col": 15,
+      "id": 6,
+      "line": 29,
+      "ms": 29014,
+      "op": "cmp_flip",
+      "verdict": "killed",
+      "via": "2 failing test(s)"
+    },
+    {
+      "after": "or",
+      "before": "and",
+      "col": 23,
+      "id": 7,
+      "line": 29,
+      "ms": 28755,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "or",
+      "before": "and",
+      "col": 27,
+      "id": 8,
+      "line": 38,
+      "ms": 28550,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "or",
+      "before": "and",
+      "col": 65,
+      "id": 9,
+      "line": 38,
+      "ms": 26536,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "or",
+      "before": "and",
+      "col": 19,
+      "id": 10,
+      "line": 39,
+      "ms": 25792,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "",
+      "before": "not ",
+      "col": 23,
+      "id": 11,
+      "line": 39,
+      "ms": 26409,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "1 failing test(s)"
+    },
+    {
+      "after": "",
+      "before": "not ",
+      "col": 5,
+      "id": 12,
+      "line": 45,
+      "ms": 29918,
+      "op": "boolean",
+      "verdict": "killed",
+      "via": "5 failing test(s)"
+    },
+    {
+      "after": "false",
+      "before": "true",
+      "col": 12,
+      "id": 13,
+      "line": 54,
+      "ms": 31859,
+      "op": "boolean",
+      "verdict": "survived",
+      "via": "all tests passed"
+    },
+    {
+      "after": "-",
+      "before": "+",
+      "col": 28,
+      "id": 14,
+      "line": 64,
+      "ms": 24521,
+      "op": "arith",
+      "verdict": "invalid",
+      "via": "parse or compile error"
+    },
+    {
+      "after": "-",
+      "before": "+",
+      "col": 34,
+      "id": 15,
+      "line": 64,
+      "ms": 22188,
+      "op": "arith",
+      "verdict": "invalid",
+      "via": "parse or compile error"
+    },
+    {
+      "after": "-",
+      "before": "+",
+      "col": 47,
+      "id": 16,
+      "line": 64,
+      "ms": 19552,
+      "op": "arith",
+      "verdict": "invalid",
+      "via": "parse or compile error"
+    }
+  ],
+  "mutants_total": 16,
+  "schema": "gtai.mutate/1",
+  "score": 0.9230769230769231,
+  "tests": [
+    "test_rivet_armed_run",
+    "test_rivet_walk"
+  ],
+  "total_ms": 665496
+}

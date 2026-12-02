@@ -1,16 +1,10 @@
 extends "res://dev/fight_n33/gauntlet_take.gd"
-## n35 armedrun (dev only): the gauntlet take with scripted input. Rivet runs a circle (period
-## GTAI_ARMED_PERIOD ticks, sprint held unless GTAI_ARMED_WALK=1) and taps fire every
-## GTAI_ARMED_TAP ticks, aimed along his run (GTAI_ARMED_AIM=out: 90 deg off it), with the gun
-## GTAI_TAKE_GUN granted. Census per drawn frame while he moves faster than walking speed:
-## frames on the standing fire cell / any one-row strip vs the stepping grid, the glide on those
-## strips, the drawing swaps, and on every shot frame the published muzzle (HeldMuzzle: where the
-## flash and the round's drawn line start) against the measured muzzle of the cell drawn this frame.
-## node tools/dev/run.mjs is not used: the take needs a window (windowed, --position 0,1440).
+## tools/armedrun_n35/take.mjs films the gauntlet with circle input. GTAI_ARMED_PERIOD sets the
+## turn in ticks. Count fast frames on each drawing, glide on standing cells, drawing swaps and
+## the screen error from the visible muzzle to the published shot origin.
 
 const WALK_MPS: float = RivetFrames.WALK_SPEED
-## He spawns on the kerb under the north wall: the first ticks take him down into the road.
-const LEAD: int = 30
+const LEAD: int = 30  ## Move down from the spawn kerb into the road.
 
 var _n: Dictionary[String, int] = {}
 var _glide_px: float = 0.0
@@ -21,11 +15,20 @@ var _err_sum: float = 0.0
 var _err_n: int = 0
 var _rounds: int = 0
 var _was_up: bool = false
+var _held: RivetHeldView
 
 
 func _ready() -> void:
 	super()
-	if _entry.session != null:
+	if _entry.session != null and _entry.cast != null:
+		if OS.get_environment("GTAI_ARMED_BOSS_PITCH") == "1":
+			ViewMode.select("combo")
+			var combo: ViewPitch = ViewPitch.of("combo")
+			ViewMode.shared().set_pitch(combo.boss_pitch)
+			ViewMode.shared().art = combo.boss_art
+		for node: Node in _entry.cast.rigs.get_parent().get_children():
+			if node is RivetHeldView:
+				_held = node
 		_entry.session.world.loop().set_input(CircleFire.new(_entry))
 		@warning_ignore("return_value_discarded")
 		RenderingServer.frame_post_draw.connect(_post_draw)
@@ -94,6 +97,13 @@ func _post_draw() -> void:
 
 ## The measured muzzle of the drawn cell in the card's local space, INF when it has none.
 func _drawn_muzzle(card: Sprite2D) -> Vector2:
+	if RivetWalk.is_grid(card) and not RivetWalk.is_armed(card):
+		var part: Sprite2D = _held._sprite if _held != null else null
+		if part == null or not part.is_visible_in_tree():
+			return Vector2.INF
+		_bump("held_" + ViewMode.shared().art)
+		var tip: Vector2 = HeldPitchArt.muzzle_local(part, _held.art.muzzle_px(_held._shown))
+		return card.to_local(part.to_global(tip))
 	var on: String = str(card.get_meta(RivetFrames.ON, ""))
 	var p: Vector2 = RivetMuzzle.point(on, card.frame) * RivetRes.of(on)
 	if RivetWalk.is_grid(card):
@@ -123,23 +133,13 @@ func _bump(key: String) -> void:
 
 func _exit_tree() -> void:
 	var mean: float = _err_sum / maxf(_err_n, 1)
-	Log.info(
-		"census",
-		(
-			"armedrun %s glide_px %.0f shots %d glide_per_shot %.1f err_mean %.2f err_max %s"
-			% [
-				JSON.stringify(_n, "", true),
-				_glide_px,
-				_rounds,
-				_glide_px / maxf(_rounds, 1),
-				mean,
-				JSON.stringify(_err_max, "", true)
-			]
-		)
-	)
+	var glide: float = _glide_px / maxf(_rounds, 1)
+	var counts: String = JSON.stringify(_n, "", true)
+	var errors: String = JSON.stringify(_err_max, "", true)
+	var fmt: String = "armedrun %s glide_px %.0f shots %d glide_per_shot %.1f err_mean %.2f err_max %s"
+	Log.info("census", fmt % [counts, _glide_px, _rounds, glide, mean, errors])
 
 
-## Scripted play: a circle run with the gun out, fire tapped along the run (or 90 deg off it).
 class CircleFire:
 	extends InputSource
 

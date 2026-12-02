@@ -11,6 +11,10 @@ const FACE_NUDGE_M: float = 0.05
 
 var boxes: Array[Rect2] = []
 var kinds: Array[String] = []
+## w07 VC-02: moving solids (cars, oriented boxes) read after the static boxes; empty = the before.
+## struck: [owner id, Shot, point] of every round a moving box stopped, drained by its owner.
+var moving: ArenaMovingBoxes = ArenaMovingBoxes.new()
+var struck: Array[Array] = []
 
 
 static func from_stations(stations: ArenaStations, base: Vector2) -> ArenaWalls:
@@ -28,7 +32,7 @@ func push_out(p: Vector2, r: float) -> Vector2:
 	var out: Vector2 = p
 	for b: Rect2 in boxes:
 		out = eject_circle(out, b, r)
-	return out
+	return moving.push_out(out, r) if not moving.is_empty() else out
 
 
 ## Does the segment a-b pass through any box?
@@ -36,7 +40,19 @@ func blocks(a: Vector2, b: Vector2) -> bool:
 	for box: Rect2 in boxes:
 		if _crosses(box, a, b):
 			return true
-	return false
+	return moving.hit(a, b) >= 0
+
+
+## A round stopped on a-b: when a moving box stopped it, record [owner id, shot, point].
+func note_strike(s: Shot, a: Vector2, b: Vector2) -> void:
+	var i: int = moving.hit(a, b)
+	if i >= 0:
+		struck.append([moving.owners[i], s, a])
+
+
+## Static boxes, then the moving ones' bounds (a burst's first wall).
+func solids() -> Array[Rect2]:
+	return boxes if moving.is_empty() else boxes + moving.bounds()
 
 
 ## Blast sight line. A burst inside a prop ignores that prop. On a face, move a short way
@@ -56,7 +72,7 @@ func blocks_kinds(a: Vector2, b: Vector2, accepted: Array[String]) -> bool:
 				return true
 		elif _crosses(box, a, b):
 			return true
-	return false
+	return "cover_low" in accepted and moving.blocks_blast(a, b)
 
 
 static func _inside(box: Rect2, point: Vector2) -> bool:

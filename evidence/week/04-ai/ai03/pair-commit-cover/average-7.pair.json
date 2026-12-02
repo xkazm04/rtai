@@ -1,0 +1,77 @@
+{
+  "alive": 2795,
+  "classes": {
+    "contractor": {
+      "back": 1297,
+      "close": 1397,
+      "fire": 661,
+      "flank": 1675,
+      "hold": 1334,
+      "tell": 34
+    },
+    "patrol_cop": {
+      "back": 7563,
+      "close": 9301,
+      "cover": 243,
+      "fire": 2797,
+      "flee": 1271,
+      "hold": 738,
+      "tell": 105
+    },
+    "riot_cop": {
+      "back": 2723,
+      "close": 1878,
+      "fire": 12,
+      "hold": 99,
+      "tell": 428
+    },
+    "rocket_trooper": {
+      "back": 458,
+      "close": 206,
+      "fire": 10,
+      "hold": 456,
+      "tell": 519
+    },
+    "swat": {
+      "back": 1223,
+      "close": 506,
+      "fire": 243,
+      "flank": 343,
+      "hold": 467,
+      "tell": 13
+    }
+  },
+  "flank": 343,
+  "legs": [
+    {
+      "arrived": false,
+      "goal_m": 32.2792358398438,
+      "start": 2942,
+      "ticks": 98,
+      "wave": 3
+    },
+    {
+      "arrived": false,
+      "goal_m": 33.1615600585938,
+      "start": 2977,
+      "ticks": 97,
+      "wave": 3
+    },
+    {
+      "arrived": true,
+      "goal_m": 6.68643712997437,
+      "start": 3091,
+      "ticks": 77,
+      "wave": 3
+    },
+    {
+      "arrived": false,
+      "goal_m": 15.6035346984863,
+      "start": 3175,
+      "ticks": 71,
+      "wave": 3
+    }
+  ],
+  "schema": "gtai.foes-pair/1",
+  "seed": 7
+}

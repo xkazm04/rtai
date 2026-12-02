@@ -3,6 +3,8 @@ extends RefCounted
 ## n18 living police: the heat table's `city` block (data/tables/heat.json) for CityHeat and the
 ## sim's set_police(). Everything the ladder counts or times is read here, nothing in code.
 
+const COP_FIRE: String = "--cop-fire"
+
 ## false: the sim keeps its pre-n18 police (set_heat level -1, every cop pursues Rivet).
 var living: bool = true
 ## One level drains per this many ticks out of every cop's sight (the city's own drain).
@@ -47,6 +49,7 @@ static func load_table(path: String = HeatMeter.TABLE) -> CityHeatTune:
 	out.sim_tune[SimConst.PT_SQUAD_V0] = looks.x
 	out.sim_tune[SimConst.PT_SQUAD_V1] = looks.y
 	_roadblock(out, t, c)
+	_cop_fire(out, t, c)
 	var per: Array = t.array(c, "cars")
 	for k: int in mini(4, per.size()):
 		out.cars[k] = t.integer({"n": per[k]}, "n")
@@ -64,6 +67,17 @@ static func load_table(path: String = HeatMeter.TABLE) -> CityHeatTune:
 	if not t.ok():
 		Log.error("heat", str(t.errors()))
 	return out
+
+
+## wk 04 AI-08: --cop-fire=stop|on gives the engaged cops a told shot (cop_tell_s, the last
+## cop_lock_s held still) and Rivet's body stops their rounds; off (the default) is the before.
+static func _cop_fire(out: CityHeatTune, t: DataTable, c: Dictionary) -> void:
+	var mode: String = LaunchArgs.value(COP_FIRE)
+	if mode != "stop" and mode != "on":
+		return
+	out.sim_tune[SimConst.PT_TELL_S] = t.num(c, "cop_tell_s")
+	out.sim_tune[SimConst.PT_LOCK_S] = t.num(c, "cop_lock_s")
+	out.sim_tune[SimConst.PT_ROUND_HITS] = 1.0
 
 
 static func _roadblock(out: CityHeatTune, t: DataTable, c: Dictionary) -> void:

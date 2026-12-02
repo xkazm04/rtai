@@ -1,0 +1,16 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "04",
+  "purpose": "Headless A/B of squad.aim_lead over many seeds: the three-pairs staging of the rig fight clips,",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/moves/move_ttk_pilot.gd",
+    "dev project/dev/moves/move_ttk_run.gd",
+    "dev project/dev/moves/move_ttk_stats.gd",
+    "dev project/dev/moves/move_ttk_trial.gd",
+    "scenario project/tests/scenarios/scenario_arena_squad.gd",
+    "shipped project/data/tables/arena_stations/enemy-ai.json",
+    "test project/tests/unit/test_fight_probe.gd",
+    "test project/tests/unit/test_move_ttk_stats.gd"
+  ]
+}

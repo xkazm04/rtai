@@ -54,13 +54,23 @@ static func flame(t: float) -> float:
 	return clampf((BURN_S - t) / FADE_S, 0.0, 1.0)
 
 
+## A wreck, or (w07 VC-04, car combat) a car burning on its fuse.
+static func on_fire(b: VehicleBody) -> bool:
+	return b.state == VehicleBody.State.WRECK or b.fire_t >= 0.0
+
+
+## Seconds the fire has burned: since the wreck, else since the fuse was lit.
+static func fire_t(b: VehicleBody) -> float:
+	return b.wreck_t if b.state == VehicleBody.State.WRECK else b.fire_t
+
+
 ## The burning wrecks' ids this frame (evidence and tests).
 func burning() -> PackedInt32Array:
 	var out: PackedInt32Array = PackedInt32Array()
 	if service == null:
 		return out
 	for b: VehicleBody in service.cars:
-		if b.state == VehicleBody.State.WRECK and flame(b.wreck_t) > 0.0:
+		if on_fire(b) and flame(fire_t(b)) > 0.0:
 			@warning_ignore("return_value_discarded")
 			out.append(b.id)
 	return out
@@ -79,15 +89,18 @@ func _draw() -> void:
 	if _tex == null:
 		_tex = load(SHEET) as Texture2D
 	for b: VehicleBody in service.cars:
-		if b.state != VehicleBody.State.WRECK:
+		VehicleFuseLook.debris(self, b, service.wrecks.alpha(b.id))  # wk 05 GA-21 (car combat)
+		if not on_fire(b):
 			continue
-		var f: float = flame(b.wreck_t)
+		var f: float = flame(fire_t(b))
 		if f <= 0.0:
 			continue
 		var lift: Vector2 = hood_lift()
 		var at: Vector2 = (b.pos + b.head * NOSE_M) * SimConst.PX_PER_M + lift
-		var frame: int = int(b.wreck_t * FPS) % 4
+		var frame: int = int(fire_t(b) * FPS) % 4
 		var sheet: Texture2D = pitch_sheet() if lift != Vector2.ZERO else null
+		if sheet != null and VehicleFuseLook.draw(self, b, at, sheet):  # wk 05 GA-21: the fuse
+			continue
 		if sheet != null:
 			_standing(sheet, b, at, f)
 			continue
@@ -119,20 +132,20 @@ static func pitch_sheet() -> Texture2D:
 func _standing(sheet: Texture2D, b: VehicleBody, at: Vector2, f: float) -> void:
 	var px: float = SimConst.PX_PER_M
 	for k: int in 2:
-		var c: float = fposmod(b.wreck_t * SMOKE_HZ + 0.5 * k + 0.1 * float(b.id % 7), 1.0)
+		var c: float = fposmod(fire_t(b) * SMOKE_HZ + 0.5 * k + 0.1 * float(b.id % 7), 1.0)
 		var up: Vector2 = Vector2(0.15 * sin(c * TAU), -1.0) * (0.6 + c * SMOKE_RISE_M) * px
 		var a: float = f * sin(c * PI) * 0.85
-		_draw_cell(sheet, Vector2i(k, 1), at + up, 0.6 + 0.6 * c, Vector2(0.5, a))
-	var frame: int = (int(b.wreck_t * FPS) + b.id) % 4
+		draw_cell(sheet, Vector2i(k, 1), at + up, 0.6 + 0.6 * c, Vector2(0.5, a))
+	var frame: int = (int(fire_t(b) * FPS) + b.id) % 4
 	var flame_cell: Vector2i = Vector2i(frame, 0) if f >= 0.5 else Vector2i(3, 1)
 	var size: float = FLAME_SCALE * (0.75 + 0.25 * f)
-	_draw_cell(sheet, flame_cell, at, size, Vector2(PITCH_FOOT, 1.0))
-	_draw_cell(sheet, Vector2i(2, 1), at - Vector2(0.0, 0.8 * px), f, Vector2(0.5, f))
+	draw_cell(sheet, flame_cell, at, size, Vector2(PITCH_FOOT, 1.0))
+	draw_cell(sheet, Vector2i(2, 1), at - Vector2(0.0, 0.8 * px), f, Vector2(0.5, f))
 
 
 ## One square cell of `tex`, `k` x 2.5 m, at `at`; fa = (foot: where `at` sits in the cell from
 ## its top, alpha).
-func _draw_cell(tex: Texture2D, cell: Vector2i, at: Vector2, k: float, fa: Vector2) -> void:
+func draw_cell(tex: Texture2D, cell: Vector2i, at: Vector2, k: float, fa: Vector2) -> void:
 	var size: Vector2 = Vector2.ONE * k * CELL_M * SimConst.PX_PER_M
 	var src: Rect2 = Rect2(Vector2(cell) * CELL_PX, Vector2(CELL_PX, CELL_PX))
 	var top_left: Vector2 = at - Vector2(size.x * 0.5, size.y * fa.x)
@@ -166,6 +179,6 @@ func _light(ids: PackedInt32Array) -> void:
 		if _lit.has(b.id):
 			lights.move(_lit[b.id], at, 0.0)
 			continue
-		var h: int = lights.add(LIGHT_KIND, at, 0.0, int(b.wreck_t * SimClock.TICK_RATE))
+		var h: int = lights.add(LIGHT_KIND, at, 0.0, int(fire_t(b) * SimClock.TICK_RATE))
 		if h >= 0:
 			_lit[b.id] = h

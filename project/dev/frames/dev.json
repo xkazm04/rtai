@@ -1,0 +1,15 @@
+{
+  "keep": "permanent",
+  "owner_area": "05",
+  "purpose": "Frame grabber entry for quest 1 (collect-call). The work is in frame_grabber.gd, loaded",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/arena/arena_game.gd",
+    "dev project/dev/ghost-powers/ghost_review.gd",
+    "tool tools/film/film.test.mjs",
+    "tool tools/film/kill_reel.mjs",
+    "tool tools/film/shots.mjs",
+    "tool tools/film/side.mjs",
+    "tool tools/film/subject.mjs"
+  ]
+}

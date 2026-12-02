@@ -1,0 +1,47 @@
+any  features/characters/art/view/cop_riot_card.png  exact rig_head_card (features/characters/rig_head_card.gd:21) +1
+p55  features/characters/art/view/p55/cop_riot_armed_walk.png  exact cast_riot_anchors (features/characters/cast_riot_anchors.gd:5) +3
+p55  features/characters/art/view/p55/cop_riot_attack.png  exact riot_attack_card (features/characters/riot_attack_card.gd:9) +2
+p55  features/characters/art/view/p55/cop_riot_baton_overload.png  exact signature_kills:kills.baton_overload.cop/head_helmet (data/tables/signature_kills.json:kills.baton_overload.cells.grids.p55.cop/head_helmet)
+p55  features/characters/art/view/p55/cop_riot_block_hit.png  exact cast_card_kinds (features/characters/cast_card_kinds.gd:37) +2
+p55  features/characters/art/view/p55/cop_riot_card.png  exact rig_card_sets (features/characters/rig_card_sets.gd:25) +2
+p55  features/characters/art/view/p55/cop_riot_claw_throw.png  exact signature_kills:kills.claw_throw.cop/head_helmet (data/tables/signature_kills.json:kills.claw_throw.cells.grids.p55.cop/head_helmet)
+p55  features/characters/art/view/p55/cop_riot_fall.png  exact street_walker_fall (features/characters/street_walker_fall.gd:34) +8
+p55  features/characters/art/view/p55/cop_riot_gatling_shred.png  exact signature_kills:kills.gatling_shred.cop/head_helmet (data/tables/signature_kills.json:kills.gatling_shred.cells.grids.p55.cop/head_helmet)
+p55  features/characters/art/view/p55/cop_riot_gatling_shred_scraps.png  exact signature_kills:kills.gatling_shred.scraps.cop/head_helmet (data/tables/signature_kills.json:kills.gatling_shred.cells.scraps.p55.cop/head_helmet)
+p55  features/characters/art/view/p55/cop_riot_long_fall.png  exact street_walker_fall (features/characters/street_walker_fall.gd:66) +8
+p55  features/characters/art/view/p55/cop_riot_molotov_torch.png  exact signature_kills:kills.molotov_torch.cop/head_helmet (data/tables/signature_kills.json:kills.molotov_torch.cells.grids.p55.cop/head_helmet)
+p55  features/characters/art/view/p55/cop_riot_nail_pin.png  exact signature_kills:kills.nail_pin.cop/head_helmet (data/tables/signature_kills.json:kills.nail_pin.cells.grids.p55.cop/head_helmet)
+p55  features/characters/art/view/p55/cop_riot_pistol_snap.png  exact signature_kills:kills.claw_rake_kill.variants.riot_cop (data/tables/signature_kills.json:kills.claw_rake_kill.variants.riot_cop.cells.grids.p55.*) +1
+p55  features/characters/art/view/p55/cop_riot_planted8_armed_walk.png  exact cast_riot_anchors (features/characters/cast_riot_anchors.gd:4) +1
+p55  features/characters/art/view/p55/cop_riot_rifle_burst.png  exact signature_kills:kills.rifle_burst.variants.riot_cop (data/tables/signature_kills.json:kills.rifle_burst.variants.riot_cop.cells.grids.p55.*)
+p55  features/characters/art/view/p55/cop_riot_smg_stitch.png  exact signature_kills:kills.smg_stitch.cop/head_helmet (data/tables/signature_kills.json:kills.smg_stitch.cells.grids.p55.cop/head_helmet)
+p55  features/characters/art/view/p55/riot_shield_card.png  exact street_card_sets (features/characters/street_card_sets.gd:12) +1
+p70  features/characters/art/view/p70/cop_riot_armed_walk.png  exact cast_riot_anchors (features/characters/cast_riot_anchors.gd:5) +3
+p70  features/characters/art/view/p70/cop_riot_attack.png  exact riot_attack_card (features/characters/riot_attack_card.gd:9) +2
+p70  features/characters/art/view/p70/cop_riot_baton_overload.png  exact signature_kills:kills.baton_overload.cop/head_helmet (data/tables/signature_kills.json:kills.baton_overload.cells.grids.p70.cop/head_helmet) +2
+p70  features/characters/art/view/p70/cop_riot_between_fall.png  exact street_fall_between (features/characters/street_fall_between.gd:14) +9
+p70  features/characters/art/view/p70/cop_riot_block_hit.png  exact cast_card_kinds (features/characters/cast_card_kinds.gd:37) +2
+p70  features/characters/art/view/p70/cop_riot_burn_hit.png  exact street_walker_hit (features/characters/street_walker_hit.gd:46) +5
+p70  features/characters/art/view/p70/cop_riot_card.png  exact street:sets.cop/head_helmet.strip (data/tables/card_sets/street.json:sets.p70.cop/head_helmet.strip) +1
+p70  features/characters/art/view/p70/cop_riot_char_hit.png  exact kill_char_cells (features/combat/kills/kill_char_cells.gd:17) +1
+p70  features/characters/art/view/p70/cop_riot_claw_throw.png  exact signature_kills:kills.claw_throw.cop/head_helmet (data/tables/signature_kills.json:kills.claw_throw.cells.grids.p70.cop/head_helmet) +2
+p70  features/characters/art/view/p70/cop_riot_fall.png  exact street_walker_fall (features/characters/street_walker_fall.gd:34) +8
+p70  features/characters/art/view/p70/cop_riot_flail_burn_hit.png  template street_walker_hit (features/characters/street_walker_hit.gd:130) +3
+p70  features/characters/art/view/p70/cop_riot_gatling_shred.png  exact signature_kills:kills.gatling_shred.cop/head_helmet (data/tables/signature_kills.json:kills.gatling_shred.cells.grids.p70.cop/head_helmet) +2
+p70  features/characters/art/view/p70/cop_riot_gatling_shred_scraps.png  exact signature_kills:kills.gatling_shred.scraps.cop/head_helmet (data/tables/signature_kills.json:kills.gatling_shred.cells.scraps.p70.cop/head_helmet)
+p70  features/characters/art/view/p70/cop_riot_gib.png  exact gib_card_pieces (features/combat/kills/gib_card_pieces.gd:17)
+p70  features/characters/art/view/p70/cop_riot_headgear_tumble.png  exact signature_kills:kills.pistol_snap.loose.cop/head_helmet (data/tables/signature_kills.json:kills.pistol_snap.cells.loose.p70.cop/head_helmet) +1
+p70  features/characters/art/view/p70/cop_riot_heavy_hit.png  exact street_hit_class (features/characters/street_hit_class.gd:119) +2
+p70  features/characters/art/view/p70/cop_riot_hit.png  exact street_walker_hit (features/characters/street_walker_hit.gd:16) +2
+p70  features/characters/art/view/p70/cop_riot_jab_hit.png  exact street_hit_class (features/characters/street_hit_class.gd:118) +2
+p70  features/characters/art/view/p70/cop_riot_long_fall.png  exact street_fall_between (features/characters/street_fall_between.gd:14) +9
+p70  features/characters/art/view/p70/cop_riot_molotov_torch.png  exact signature_kills:kills.molotov_torch.cop/head_helmet (data/tables/signature_kills.json:kills.molotov_torch.cells.grids.p70.cop/head_helmet)
+p70  features/characters/art/view/p70/cop_riot_nail_pin.png  exact signature_kills:kills.nail_pin.cop/head_helmet (data/tables/signature_kills.json:kills.nail_pin.cells.grids.p70.cop/head_helmet) +2
+p70  features/characters/art/view/p70/cop_riot_pistol_snap.png  exact signature_kills:kills.claw_rake_kill.variants.riot_cop (data/tables/signature_kills.json:kills.claw_rake_kill.variants.riot_cop.cells.grids.p70.*) +3
+p70  features/characters/art/view/p70/cop_riot_planted8_armed_walk.png  exact cast_riot_anchors (features/characters/cast_riot_anchors.gd:4) +1
+p70  features/characters/art/view/p70/cop_riot_rifle_burst.png  exact signature_kills:kills.rifle_burst.variants.riot_cop (data/tables/signature_kills.json:kills.rifle_burst.variants.riot_cop.cells.grids.p70.*)
+p70  features/characters/art/view/p70/cop_riot_shock_hit.png  exact street_hit_class (features/characters/street_hit_class.gd:120) +2
+p70  features/characters/art/view/p70/cop_riot_smg_stitch.png  exact signature_kills:kills.smg_stitch.cop/head_helmet (data/tables/signature_kills.json:kills.smg_stitch.cells.grids.p70.cop/head_helmet) +2
+p70  features/characters/art/view/p70/riot_shield_card.png  exact prologue_command_view (boot/prologue/prologue_command_view.gd:7) +3
+plan features/characters/art/view/plan/dead_cop_riot.png  template street_dead_plan (features/characters/street_dead_plan.gd:75)
+riot_cop: 46 sheets, 46 reached, 0 unreached

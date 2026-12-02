@@ -1,0 +1,334 @@
+{
+  "assault-rifle/appliance_warden": {
+    "cause": "entry reads at feet or saw teeth",
+    "survived": true
+  },
+  "assault-rifle/robot_gunner": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "assault-rifle/robot_thug": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "assault-rifle/sentry_turret": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "assault-rifle/sergeant_mulroney": {
+    "cause": "entry reads at feet or saw teeth",
+    "survived": true
+  },
+  "assault-rifle/shield_robot": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "assault-rifle/war_machine": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "chainsaw/appliance_warden": {
+    "cause": "entry reads at feet or saw teeth",
+    "survived": true
+  },
+  "chainsaw/robot_gunner": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "chainsaw/robot_thug": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "chainsaw/sentry_turret": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "chainsaw/sergeant_mulroney": {
+    "cause": "entry reads at feet or saw teeth",
+    "survived": true
+  },
+  "chainsaw/shield_robot": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "chainsaw/war_machine": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "claw/sentry_turret": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "electro_baton/robot_gunner": {
+    "cause": "execution holds the upright silhouette",
+    "survived": false
+  },
+  "electro_baton/robot_thug": {
+    "cause": "execution holds the upright silhouette",
+    "survived": false
+  },
+  "electro_baton/rocket_trooper": {
+    "cause": "execution holds the upright silhouette",
+    "survived": false
+  },
+  "electro_baton/sentry_turret": {
+    "cause": "electric arc moves around a stationary chassis",
+    "survived": true
+  },
+  "electro_baton/shield_robot": {
+    "cause": "electric arc moves around a stationary chassis",
+    "survived": true
+  },
+  "electro_baton/war_machine": {
+    "cause": "electric arc moves around a stationary chassis",
+    "survived": true
+  },
+  "flamethrower/war_machine": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "gatling/appliance_warden": {
+    "cause": "entry reads at feet or saw teeth",
+    "survived": true
+  },
+  "gatling/robot_gunner": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "gatling/robot_thug": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "gatling/sentry_turret": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "gatling/sergeant_mulroney": {
+    "cause": "entry reads at feet or saw teeth",
+    "survived": true
+  },
+  "gatling/shield_robot": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "gatling/war_machine": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "gloria/appliance_warden": {
+    "cause": "entry reads at feet or saw teeth",
+    "survived": true
+  },
+  "gloria/robot_gunner": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "gloria/robot_thug": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "gloria/sentry_turret": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "gloria/sergeant_mulroney": {
+    "cause": "entry reads at feet or saw teeth",
+    "survived": true
+  },
+  "gloria/shield_robot": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "gloria/war_machine": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "hand_cannon/appliance_warden": {
+    "cause": "entry reads at feet or saw teeth",
+    "survived": true
+  },
+  "hand_cannon/robot_gunner": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "hand_cannon/robot_thug": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "hand_cannon/sentry_turret": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "hand_cannon/sergeant_mulroney": {
+    "cause": "entry reads at feet or saw teeth",
+    "survived": true
+  },
+  "hand_cannon/shield_robot": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "hand_cannon/war_machine": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "katana/appliance_warden": {
+    "cause": "execution holds the upright silhouette",
+    "survived": false
+  },
+  "katana/contractor": {
+    "cause": "execution holds the upright silhouette",
+    "survived": false
+  },
+  "katana/patrol_cop": {
+    "cause": "execution holds the upright silhouette",
+    "survived": false
+  },
+  "katana/rocket_trooper": {
+    "cause": "execution holds the upright silhouette",
+    "survived": false
+  },
+  "katana/sentry_turret": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "katana/swat": {
+    "cause": "execution holds the upright silhouette",
+    "survived": false
+  },
+  "machine_pistol/appliance_warden": {
+    "cause": "entry reads at feet or saw teeth",
+    "survived": true
+  },
+  "machine_pistol/robot_gunner": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "machine_pistol/robot_thug": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "machine_pistol/sentry_turret": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "machine_pistol/sergeant_mulroney": {
+    "cause": "entry reads at feet or saw teeth",
+    "survived": true
+  },
+  "machine_pistol/shield_robot": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "machine_pistol/war_machine": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "pistol/appliance_warden": {
+    "cause": "entry reads at feet or saw teeth",
+    "survived": true
+  },
+  "pistol/robot_gunner": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "pistol/robot_thug": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "pistol/sentry_turret": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "pistol/sergeant_mulroney": {
+    "cause": "entry reads at feet or saw teeth",
+    "survived": true
+  },
+  "pistol/shield_robot": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "pistol/war_machine": {
+    "cause": "metal contact reads at boots or attacking tool",
+    "survived": true
+  },
+  "plasma_rifle/appliance_warden": {
+    "cause": "entry reads at feet or saw teeth",
+    "survived": true
+  },
+  "plasma_rifle/sentry_turret": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "plasma_rifle/sergeant_mulroney": {
+    "cause": "entry reads at feet or saw teeth",
+    "survived": true
+  },
+  "plasma_rifle/shield_robot": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "plasma_rifle/war_machine": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "plasma_sword/appliance_warden": {
+    "cause": "execution holds the upright silhouette",
+    "survived": false
+  },
+  "plasma_sword/contractor": {
+    "cause": "execution holds the upright silhouette",
+    "survived": false
+  },
+  "plasma_sword/patrol_cop": {
+    "cause": "execution holds the upright silhouette",
+    "survived": false
+  },
+  "plasma_sword/riot_cop": {
+    "cause": "execution holds the upright silhouette",
+    "survived": false
+  },
+  "plasma_sword/rocket_trooper": {
+    "cause": "execution holds the upright silhouette",
+    "survived": false
+  },
+  "plasma_sword/sentry_turret": {
+    "cause": "plate flashes or translates with little articulation",
+    "survived": true
+  },
+  "plasma_sword/sergeant_mulroney": {
+    "cause": "human returns to aim through the contact",
+    "survived": true
+  },
+  "plasma_sword/swat": {
+    "cause": "execution holds the upright silhouette",
+    "survived": false
+  },
+  "rocket_launcher/appliance_warden": {
+    "cause": "opening flash covers the struck body",
+    "survived": true
+  },
+  "rocket_launcher/robot_gunner": {
+    "cause": "opening flash covers the struck body",
+    "survived": true
+  },
+  "rocket_launcher/robot_thug": {
+    "cause": "opening flash covers the struck body",
+    "survived": true
+  },
+  "rocket_launcher/sentry_turret": {
+    "cause": "opening flash covers the struck body",
+    "survived": true
+  },
+  "rocket_launcher/sergeant_mulroney": {
+    "cause": "opening flash covers the struck body",
+    "survived": true
+  },
+  "rocket_launcher/shield_robot": {
+    "cause": "opening flash covers the struck body",
+    "survived": true
+  },
+  "rocket_launcher/war_machine": {
+    "cause": "opening flash covers the struck body",
+    "survived": true
+  }
+}

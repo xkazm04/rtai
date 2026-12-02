@@ -7,6 +7,11 @@ extends RobotDeathFx
 ## with sparks and oil, the trunk slumps over a spreading oil pool. The war machine (wave boss)
 ## first shudders through internal pops (blast) or has its plates peeled by the bite (rend)
 ## before the big blow and the heavy fall. No red: oil is ink, fire amber.
+## n36 routes R2: the chainsaw's fatality on the war machine (its signature_kills.json row) first
+## holds the machine on the bar for the row's hit-stop + grind (`lead`, RobotDeathGrind across the
+## chest), then the rend finish runs as before.
+## n36 routes2 W1 (`--war-saw-pop`): after the plates, as the head tears off, the core blows out of
+## the torn opening with the katana's flash, spark column, smoke and cream shock ring.
 
 const TORN: PackedInt32Array = [0, 3, 2]
 const TEAR_GAP: int = 6
@@ -14,6 +19,8 @@ const WAR_POPS: PackedInt32Array = [0, 8, 16]
 const WAR_BLOW: int = 24
 const WAR_PEEL: int = 8
 const WAR_PLATES: int = 5
+## W1: the core pop, this many ticks into the finish (the last plate is off, the head goes).
+const POP_AT: int = WAR_PEEL * WAR_PLATES
 
 ## Per region: [holder, start position px, launch tick (-1 = stays on the trunk)].
 var bits: Array[Node2D] = []
@@ -21,10 +28,15 @@ var starts: PackedVector2Array = PackedVector2Array()
 var launch: PackedInt32Array = PackedInt32Array()
 var flyer: Node2D = null
 var blast: bool = true
+## W1: the chainsaw fatality ends with the core pop.
+var pop: bool = false
 
 
 func build() -> void:
 	blast = kind == &"robot_blown"
+	if row != null:
+		lead = row.hitstop_ticks + row.grind_ticks
+	pop = row != null and war and not blast and RobotDeathType.war_saw_pop()
 	flyer = Node2D.new()
 	flyer.z_index = 1
 	add_child(flyer)
@@ -145,10 +157,14 @@ func _z0(i: int) -> float:
 
 
 func paint_over(a: int) -> void:
+	if a < 0:
+		RobotDeathGrind.paint(self, a + lead, lead, on_body(0.32, -0.45), on_body(0.42, 0.6))
 	if blast:
 		RobotDeathBurstArt.blast(self, a)
 	else:
 		RobotDeathBurstArt.torn(self, a)
+	if pop:
+		RobotDeathBurstArt.core_pop(self, on_body(0.55, 0.1), a - POP_AT)
 
 
 func blow_tick() -> int:

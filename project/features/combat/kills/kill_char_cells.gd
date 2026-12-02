@@ -49,11 +49,17 @@ const COLLAPSE: Dictionary[String, Texture2D] = {
 	"ped/head_jogger":
 	preload("res://features/combat/weapons/art/gore/char_collapse_ped_jogger.png"),
 }
+const KIT_COLLAPSE: Dictionary[String, Texture2D] = {
+	"cop/head_helmet":
+	preload("res://features/combat/weapons/art/gore/char_collapse_cop_riot_kit.png"),
+	"cop/head_swat": preload("res://features/combat/weapons/art/gore/char_collapse_swat_kit.png"),
+}
+const CAST: String = "cast"
 const COLLAPSE_FRAMES: int = 3
 const META: StringName = &"kill_char_row"
 const CARD: StringName = &"head_card"
-## Soot over the warden's ochre workwear and tan cap while the embers burn.
-const WARDEN_SOOT: Color = Color(0.58, 0.53, 0.47)
+## Keep enough of the standing victim's cloth colour for the player to follow him into the ash.
+const SOOT: Color = Color(0.58, 0.53, 0.47)
 
 static var _off: int = -1
 static var _no_collapse: int = -1
@@ -71,16 +77,17 @@ static func enabled() -> bool:
 static func tag(body: Node2D, rig: CutRig) -> void:
 	if body == null or rig == null or rig.head_card == null or not enabled():
 		return
-	var row: String = GibCardPieces.row_of(rig)
-	if row == GibCardPieces.WARDEN:
-		body.set_meta(META, row)
+	if not GibCardPieces.cast_donor(rig).is_empty():
+		body.set_meta(META, CAST)
 		if collapses() and not KillCardFall.path_of(rig).is_empty():
 			# Keep the standing ember bounds before the wider, hidden fall grid joins the body.
 			@warning_ignore("return_value_discarded")
 			KillFigure.cached(body, 8.0)
 			@warning_ignore("return_value_discarded")
 			KillFallCells.attach(rig, body, Vector2.from_angle(rig.facing))
-	elif GRIDS.has(row) and ResourceLoader.exists(GRIDS[row]):
+		return
+	var row: String = StreetWalkerCards.row_of(rig)
+	if GRIDS.has(row) and ResourceLoader.exists(GRIDS[row]):
 		body.set_meta(META, row)
 
 
@@ -92,12 +99,12 @@ static func swap(body: Node2D) -> Sprite2D:
 	if card == null:
 		return null
 	var row: String = str(body.get_meta(META))
-	if row == GibCardPieces.WARDEN:
+	if row == CAST:
 		card.material = null
-		card.self_modulate = WARDEN_SOOT
+		card.self_modulate = SOOT
 		return card
 	var col: int = card.frame % RigHeadCard.FRAMES if card.hframes == RigHeadCard.FRAMES else 0
-	var tex: Texture2D = load(GRIDS[row]) as Texture2D
+	var tex: Texture2D = StreetStrips.get_tex(GRIDS[row])  # PF-06a: counted, warmable
 	card.texture = tex
 	card.region_enabled = false
 	card.hframes = RigHeadCard.FRAMES
@@ -140,13 +147,13 @@ static func collapse(body: Node2D, k: float) -> bool:
 		return false
 	var row: String = str(body.get_meta(META))
 	var card: Sprite2D = body.get_node_or_null(NodePath(String(CARD))) as Sprite2D
-	if row == GibCardPieces.WARDEN and card != null:
+	if row == CAST and card != null:
 		var fall: Sprite2D = KillFallCells.of(body)
 		if fall != null and k > 0.0:
 			card.hide()
 			fall.show()
 			fall.material = null
-			fall.self_modulate = WARDEN_SOOT.lerp(Color(0.28, 0.25, 0.22), k)
+			fall.self_modulate = SOOT.lerp(Color(0.28, 0.25, 0.22), k)
 			KillFallCells.step(fall, k)
 		return false  # KillCharFx fades the last drawing into the ash.
 	if not COLLAPSE.has(row) or card == null:
@@ -155,7 +162,9 @@ static func collapse(body: Node2D, k: float) -> bool:
 	if f < 0:
 		return true
 	if card.hframes != COLLAPSE_FRAMES:  # same cell size: the offset and scale hold
-		card.texture = COLLAPSE[row]
+		card.texture = (
+			KIT_COLLAPSE.get(row, COLLAPSE[row]) if GibCardPieces.own_enabled() else COLLAPSE[row]
+		)
 		card.hframes = COLLAPSE_FRAMES
 	card.frame = f
 	return true

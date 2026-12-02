@@ -98,7 +98,12 @@ void CityCore::police_fill(int want) {
 
 void CityCore::cop_heat(int i, double dt, double tgx, double tgy) {
 	if ((flags_[i] & F_ENGAGED) == 0) {
+		if (mode_[i] == M_AIM) mode_[i] = M_WALK;  // released mid-tell (wk 04 AI-08)
 		cop_walk(i, dt);
+		return;
+	}
+	if (mode_[i] == M_AIM) {
+		cop_aim(i, dt, tgx, tgy);
 		return;
 	}
 	double x = px_[i], y = py_[i];
@@ -125,14 +130,48 @@ void CityCore::cop_heat(int i, double dt, double tgx, double tgy) {
 	t2_[i] -= dt;
 	t1_[i] -= dt;
 	if (dr < 20.0 && t2_[i] <= 0.0 && sight(x, y, tgx, tgy)) {
-		double s = (rnd() - 0.5) * 0.16;
-		double fx = ax - ay * s, fy = ay + ax * s;
-		double l = std::sqrt(fx * fx + fy * fy);
-		fire(x + fx / l * 0.8, y + fy / l * 0.8, fx / l * 38.0, fy / l * 38.0, 1.5);
+		if (pol_[PT_TELL_S] > 0.0) {  // wk 04 AI-08: stand and aim first (M_AIM, cop_aim)
+			mode_[i] = M_AIM;
+			sx_[i] = pol_[PT_TELL_S];
+			t2_[i] = 0.8 + rnd() * 1.6;
+			person_move(i, x, y, ax, ay, 0.0, dt);
+			return;
+		}
+		cop_shot(i, x, y, ax, ay);
 		t2_[i] = 0.8 + rnd() * 1.6;
-		t1_[i] = 0.25;
 	}
 	person_move(i, x, y, mx, my, spd, dt);
+}
+
+// One round from cop i along (ax, ay) with the cops' spread; the shoot clip runs 0.25 s.
+void CityCore::cop_shot(int i, double x, double y, double ax, double ay) {
+	double s = (rnd() - 0.5) * 0.16;
+	double fx = ax - ay * s, fy = ay + ax * s;
+	double l = std::sqrt(fx * fx + fy * fy);
+	fire(x + fx / l * 0.8, y + fy / l * 0.8, fx / l * 38.0, fy / l * 38.0, 1.5);
+	t1_[i] = 0.25;
+}
+
+// wk 04 AI-08 (--cop-fire): a told shot. The cop stands PT_TELL_S facing Rivet (sx_ counts the
+// tell down); for the last PT_LOCK_S the heading holds still (the dodge window); then it fires
+// along the held heading and walks on (M_WALK).
+void CityCore::cop_aim(int i, double dt, double tgx, double tgy) {
+	double x = px_[i], y = py_[i];
+	double ax = hx_[i], ay = hy_[i];
+	double rx = tgx - x, ry = tgy - y;
+	double dr = std::sqrt(rx * rx + ry * ry);
+	if (sx_[i] > pol_[PT_LOCK_S] && dr > 0.001) {
+		ax = rx / dr;
+		ay = ry / dr;
+	}
+	t2_[i] -= dt;
+	t1_[i] -= dt;
+	sx_[i] -= dt;
+	if (sx_[i] <= 0.0) {
+		mode_[i] = M_WALK;
+		cop_shot(i, x, y, ax, ay);
+	}
+	person_move(i, x, y, ax, ay, 0.0, dt);
 }
 
 // Within PT_ARRIVE_M of the last-seen point: amble on a heading that turns every

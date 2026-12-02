@@ -46,8 +46,8 @@ UNARMED = {
         [(43, 78), (51, 76), (20, 49), (23, 50)],
     ],
 }
-# Direction order here is down-right, right. The slab occludes a supporting
-# boot in the three-quarter sequence, so that whole-contact gate stays open.
+# Direction order here is down-right, right. On the door profile the trailing
+# boot only exposes its toe beside the passing boot in drawing two.
 OTHERS = {
     'sergeant_mulroney': {
         70: [[(42, 71), (39, 57), (0, 24), (17, 43)],
@@ -74,8 +74,10 @@ OTHERS = {
              [(44, 72), (31, 51), (43, 72), (32, 52)]],
     },
     'shield_robot': {
-        70: [None, [(47, 79), (49, 69), (49, 79), (16, 68)]],
-        55: [None, [(41, 77), (43, 62), (47, 78), (18, 61)]],
+        70: [[(16, 47), (8, 40), (52, 80), (48, 73)],
+             [(52, 73), (57, 63), (52, 72), (30, 62)]],
+        55: [[(17, 48), (9, 38), (52, 81), (54, 74)],
+             [(45, 72), (54, 60), (50, 77), (31, 58)]],
     },
 }
 

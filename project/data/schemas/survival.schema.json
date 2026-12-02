@@ -19,6 +19,43 @@
       "minimum": 0,
       "type": "number"
     },
+    "composer_overrides": {
+      "additionalProperties": false,
+      "description": "wk 02 CL-08: replaces these keys of the composer table for the yard only; absent = the street rules",
+      "properties": {
+        "boss_every": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "budget": {
+          "additionalProperties": false,
+          "properties": {
+            "base": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "per_wave": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "unit": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "tier_unlock_wave": {
+          "items": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
     "composer_table": {
       "const": "gauntlet"
     },

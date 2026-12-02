@@ -1,0 +1,100 @@
+{
+  "alive": 1905,
+  "classes": {
+    "contractor": {
+      "back": 237,
+      "close": 932,
+      "fire": 256,
+      "flank": 273,
+      "flee": 26,
+      "hold": 810,
+      "tell": 14
+    },
+    "patrol_cop": {
+      "back": 4093,
+      "close": 7320,
+      "cover": 174,
+      "fire": 1750,
+      "flee": 1096,
+      "hold": 398,
+      "tell": 71
+    },
+    "riot_cop": {
+      "back": 245,
+      "close": 1274,
+      "fire": 3,
+      "hold": 27,
+      "tell": 105
+    },
+    "rocket_trooper": {
+      "back": 281,
+      "close": 433,
+      "fire": 6,
+      "hold": 531,
+      "tell": 549
+    },
+    "swat": {
+      "back": 465,
+      "close": 389,
+      "fire": 185,
+      "flank": 403,
+      "flee": 135,
+      "hold": 318,
+      "tell": 10
+    },
+    "war_machine": {
+      "back": 74,
+      "close": 127,
+      "fire": 7,
+      "hold": 417,
+      "tell": 360
+    }
+  },
+  "flank": 403,
+  "legs": [
+    {
+      "arrived": false,
+      "goal_m": 35.1348152160645,
+      "start": 2271,
+      "ticks": 36,
+      "wave": 3
+    },
+    {
+      "arrived": false,
+      "goal_m": 28.9080200195313,
+      "start": 2308,
+      "ticks": 150,
+      "wave": 3
+    },
+    {
+      "arrived": true,
+      "goal_m": 7.00525856018066,
+      "start": 2567,
+      "ticks": 73,
+      "wave": 3
+    },
+    {
+      "arrived": true,
+      "goal_m": 7.67713308334351,
+      "start": 2644,
+      "ticks": 75,
+      "wave": 3
+    },
+    {
+      "arrived": false,
+      "goal_m": 4.69914245605469,
+      "start": 2726,
+      "ticks": 14,
+      "wave": 3
+    },
+    {
+      "arrived": false,
+      "goal_m": 23.1871662139893,
+      "start": 3100,
+      "ticks": 55,
+      "wave": 4
+    }
+  ],
+  "schema": "gtai.foes-pair/1",
+  "seed": 1
+}

@@ -140,6 +140,12 @@
           "name": "M_DOWN",
           "type": "int",
           "value": 4
+        },
+        {
+          "doc": "a city cop's told aim before a round (wk 04 AI-08, --cop-fire)",
+          "name": "M_AIM",
+          "type": "int",
+          "value": 5
         }
       ],
       "doc": "Person modes.",
@@ -604,10 +610,16 @@
           "value": 5
         },
         {
+          "doc": "flow_stats(): cop rounds stopped by Rivet's body (AI-08)",
+          "name": "FS_BODY_STOPS",
+          "type": "int",
+          "value": 6
+        },
+        {
           "doc": "flow_stats() length",
           "name": "FS_LEN",
           "type": "int",
-          "value": 6
+          "value": 7
         }
       ],
       "doc": "Police flow field (WLD-09): integer BFS over 1 m cells in a window centred on the target.",
@@ -694,10 +706,28 @@
           "value": 12
         },
         {
+          "doc": "set_police(): s an engaged cop aims before a round (0 = before)",
+          "name": "PT_TELL_S",
+          "type": "int",
+          "value": 13
+        },
+        {
+          "doc": "set_police(): last s of the aim held still (dodge window)",
+          "name": "PT_LOCK_S",
+          "type": "int",
+          "value": 14
+        },
+        {
+          "doc": "set_police(): 1 = Rivet's body stops cop rounds (0 = before)",
+          "name": "PT_ROUND_HITS",
+          "type": "int",
+          "value": 15
+        },
+        {
           "doc": "set_police() length",
           "name": "PT_LEN",
           "type": "int",
-          "value": 13
+          "value": 16
         },
         {
           "doc": "crowd art id of a foot cop (the spawner's cop look)",

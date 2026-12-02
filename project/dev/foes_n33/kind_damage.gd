@@ -30,13 +30,16 @@ func note_struck(weapon: StringName) -> void:
 
 
 ## `strikers`: kinds with a melee release this tick; `alive`: kinds with a living member.
-func settle(hp: float, strikers: Array[StringName], alive: Dictionary, rows: Dictionary) -> void:
+## Returns the kinds credited with this tick's drop (empty when none or unattributed).
+func settle(
+	hp: float, strikers: Array[StringName], alive: Dictionary, rows: Dictionary
+) -> Array[StringName]:
 	var drop: float = _hp - hp if _hp >= 0.0 else 0.0
 	_hp = hp
 	var weapons: Array[StringName] = _pending.duplicate()
 	_pending.clear()
 	if drop <= 0.0:
-		return
+		return []
 	var kinds: Array[StringName] = []
 	for w: StringName in weapons:
 		kinds.append_array(_kinds(w, alive))
@@ -44,9 +47,10 @@ func settle(hp: float, strikers: Array[StringName], alive: Dictionary, rows: Dic
 		kinds = strikers
 	if kinds.is_empty():
 		unattributed += drop
-		return
+		return []
 	for k: StringName in kinds:
 		rows[k].damage += drop / kinds.size()
+	return kinds
 
 
 func _kinds(weapon: StringName, alive: Dictionary) -> Array[StringName]:

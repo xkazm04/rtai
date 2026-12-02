@@ -7,7 +7,12 @@ extends ArenaGame
 ## cone on the contact tick. Quits after the last swing. tools/melee/sweep_clip.mjs films it.
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--blade", "--swings", "--melee-sweep", "--ppm", "--cam-lock", "--clean", "--silent"
+	"--blade",
+	"--swings",
+	"--ppm",
+	"--cam-lock",
+	"--clean",
+	"--silent",
 ]
 const DUMMY: StringName = &"patrol_cop"
 const FROM: Vector2 = Vector2(-24, 26)

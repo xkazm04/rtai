@@ -1,0 +1,6922 @@
+{
+  "first_seed": 1,
+  "limit_s": 30.0,
+  "rows": [
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.533,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 3.283,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 1.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 3.083,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.567,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.183,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.583,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.75,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.917,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 1.117,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.567,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 1.733,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 1.733,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 0.933,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 0.933,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 9.75,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 9.75,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 3.183,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 3.183,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 8.883,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 8.883,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 0.583,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 0.583,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 0.983,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 0.983,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 1.05,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 1.05,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 0.95,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 0.95,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 1.183,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 1.183,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 2.517,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 2.517,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 0.567,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 0.567,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 2.933,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 2.933,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 1.533,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 1.533,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 17.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 17.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 2.183,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 2.183,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 5.767,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 5.767,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 14.75,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 14.75,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 2.967,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 2.967,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 0.75,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 0.75,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 0.933,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 0.933,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 0.583,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 0.583,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 1.383,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 1.383,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 1.35,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 1.35,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 2.25,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 2.25,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 0.917,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 0.917,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 3.917,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 3.917,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 1.467,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 1.467,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 11.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 6.817,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 6.533,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 4.733,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": null,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 26.667,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 2.183,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 2.183,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": null,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 7.267,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 23.917,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": null,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 9.767,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 6.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 2.567,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 0.733,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 6.9,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 0.933,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 2.183,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 0.583,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 12.183,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 2.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 7.483,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 2.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 16.983,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 4.417,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 1.183,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 1.183,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 22.117,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 5.317,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 11.817,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 2.817,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 3.983,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 10.033,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 7.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 6.35,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 4.933,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": null,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": null,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 3.983,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 3.983,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": null,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 9.267,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 29.75,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": null,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 9.367,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 6.567,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 0.583,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 0.583,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 12.033,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 2.583,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 2.583,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 9.9,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 2.4,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": null,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 6.15,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 7.983,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 1.717,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": null,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 6.717,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 21.267,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 4.167,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 11.533,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 10.033,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 6.733,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 6.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": null,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": null,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 7.583,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 7.583,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": null,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 16.933,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": null,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": null,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 10.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 9.367,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 4.9,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 1.733,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 12.033,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 3.433,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 4.383,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 1.483,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 6.65,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 6.65,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 5.083,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 5.083,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 8.35,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 3.1,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 22.183,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 7.45,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 3.583,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 2.383,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": null,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 11.967,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 15.417,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 5.067,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 7.833,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 2.333,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    }
+  ],
+  "rows_off": [
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "appliance_warden",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "appliance_warden",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "patrol_cop",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "patrol_cop",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "contractor",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "contractor",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.533,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 3.283,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 1.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 3.083,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.567,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.183,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.583,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.75,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.917,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 1.117,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.567,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "riot_cop",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "riot_cop",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "rocket_trooper",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "rocket_trooper",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "sergeant_mulroney",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 2.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.083,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.417,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "swat",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "swat",
+      "median_s": 0.133,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 1.333,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 1.333,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 0.833,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 0.833,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 6.283,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 6.283,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 2.183,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 2.183,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 3.183,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 3.183,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 6.4,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 6.4,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 1.367,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 1.367,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 0.583,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 0.583,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 0.1,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 0.383,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 0.85,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 0.85,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 1.0,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 1.0,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 1.383,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 1.383,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 1.717,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 1.717,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 2.517,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 2.517,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 1.017,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 1.017,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "robot_gunner",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_gunner",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 2.133,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 2.133,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 1.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 1.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 10.133,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 10.133,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 2.183,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 2.183,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 5.767,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 5.767,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 8.917,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 8.917,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 2.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 2.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 0.75,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 0.75,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 0.933,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 0.933,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 0.583,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 0.583,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 1.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 1.117,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 1.2,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 1.2,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 2.25,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 2.25,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 2.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 2.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 3.917,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 3.917,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 1.467,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 1.467,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "robot_thug",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "robot_thug",
+      "median_s": 0.683,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 13.917,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 2.917,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 9.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 1.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": null,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 12.8,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 3.983,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 3.983,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": null,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 7.267,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 12.233,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": null,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 12.567,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 2.967,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 3.733,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 1.067,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 6.9,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 0.933,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 3.183,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 0.783,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 6.233,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 1.383,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 1.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 3.983,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 1.4,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 13.517,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 3.117,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 12.783,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 3.317,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 22.117,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 5.317,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 9.567,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 2.367,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "sentry_turret",
+      "median_s": 5.633,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "sentry_turret",
+      "median_s": 1.233,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 22.933,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 3.733,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 14.65,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 2.033,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": null,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 17.0,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 5.783,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 5.783,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": null,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 9.267,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 14.75,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 22.633,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 20.167,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 3.767,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 5.75,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 1.25,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 12.033,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 1.767,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 6.983,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 0.983,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 1.65,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 1.65,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 5.083,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 5.083,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 6.15,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 1.65,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 21.75,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 3.983,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 19.85,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 4.117,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": null,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 6.717,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 14.967,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 2.817,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "shield_robot",
+      "median_s": 8.933,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "shield_robot",
+      "median_s": 1.783,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 23.333,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 7.633,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "pistol"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 14.933,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 5.033,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "machine_pistol"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": null,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 28.583,
+      "n": 5,
+      "type": "fire",
+      "weapon": "flamethrower"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 14.783,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 14.783,
+      "n": 5,
+      "type": "blast",
+      "weapon": "rocket_launcher"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": null,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 16.933,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_gun"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": null,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": null,
+      "n": 5,
+      "type": "fire",
+      "weapon": "molotov"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 20.567,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 6.967,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gloria"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 5.9,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 2.067,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_rifle"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 12.033,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 3.433,
+      "n": 5,
+      "type": "blunt",
+      "weapon": "hand_cannon"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 7.083,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 1.783,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "ray_gun"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 5.45,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 5.45,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "homing_shard"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 9.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 9.1,
+      "n": 5,
+      "type": "blast",
+      "weapon": "mini_nuke"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 6.4,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 2.433,
+      "n": 5,
+      "type": "pierce",
+      "weapon": "gatling"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 22.183,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 7.45,
+      "n": 5,
+      "type": "slash",
+      "weapon": "claw"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 20.517,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 6.917,
+      "n": 5,
+      "type": "rend",
+      "weapon": "chainsaw"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": null,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 11.967,
+      "n": 5,
+      "type": "electric",
+      "weapon": "electro_baton"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 15.417,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 5.067,
+      "n": 5,
+      "type": "slash",
+      "weapon": "katana"
+    },
+    {
+      "face": "front",
+      "kind": "war_machine",
+      "median_s": 9.483,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    },
+    {
+      "face": "rear",
+      "kind": "war_machine",
+      "median_s": 2.883,
+      "n": 5,
+      "type": "plasma",
+      "weapon": "plasma_sword"
+    }
+  ],
+  "schema": "gtai.ttk/1",
+  "seeds": 5
+}

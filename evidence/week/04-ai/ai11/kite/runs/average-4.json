@@ -1,0 +1,225 @@
+{
+  "controls": "wheel",
+  "death": {
+    "by": "patrol_cop",
+    "wave": 3
+  },
+  "mods": {
+    "damage": 1.1,
+    "speed": 1.1
+  },
+  "picks": [
+    {
+      "offered": [
+        "stat_damage_10",
+        "stat_guard_meter_10",
+        "stat_speed_10"
+      ],
+      "taken": "stat_damage_10",
+      "wave": 1
+    },
+    {
+      "offered": [
+        "stat_speed_10",
+        "weapon_gloria",
+        "weapon_pistol"
+      ],
+      "taken": "stat_speed_10",
+      "wave": 2
+    }
+  ],
+  "profile": "average",
+  "schema": "gtai.gauntlet-run/1",
+  "seed": 4,
+  "wave_reached": 3,
+  "waves": [
+    {
+      "bond": {
+        "dent": 0.0,
+        "kerf": 0.0,
+        "ohm": 0.0,
+        "tonnage": 0.0
+      },
+      "cover_ticks": 0,
+      "damage_taken": 62.4000000000001,
+      "dashes": 0,
+      "enemies": {
+        "patrol_cop": 13
+      },
+      "form_seconds": {
+        "rivet": 71.55
+      },
+      "guard_deflects": 35,
+      "guard_ticks": 582,
+      "hits": 13,
+      "hits_gun": 0,
+      "hits_melee": 0,
+      "hp": {
+        "end": 37.5999999999999,
+        "max": 100.0,
+        "min": 37.5999999999999,
+        "repaired": 0.0,
+        "start": 100.0
+      },
+      "n": 1,
+      "rolls": 27,
+      "seconds": 71.55,
+      "self_damage": 0.0,
+      "shots": 0,
+      "spawn_delayed": 0,
+      "style": {
+        "dist_m": {
+          "10": 42,
+          "11": 6,
+          "12": 6,
+          "13": 6,
+          "14": 6,
+          "15": 6,
+          "16": 7,
+          "17": 7,
+          "18": 7,
+          "19": 4,
+          "2": 20,
+          "3": 117,
+          "4": 157,
+          "5": 217,
+          "6": 279,
+          "7": 438,
+          "8": 1758,
+          "9": 1210
+        },
+        "id": "kite",
+        "kills": 13,
+        "melee_kills": 0,
+        "near_cover_ticks": 0,
+        "ticks": 4293
+      }
+    },
+    {
+      "bond": {
+        "dent": 0.0,
+        "kerf": 0.0,
+        "ohm": 0.0,
+        "tonnage": 0.0
+      },
+      "cover_ticks": 11,
+      "damage_taken": 56.4000000000001,
+      "dashes": 0,
+      "enemies": {
+        "patrol_cop": 14
+      },
+      "form_seconds": {
+        "rivet": 66.98
+      },
+      "guard_deflects": 36,
+      "guard_ticks": 642,
+      "hits": 14,
+      "hits_gun": 0,
+      "hits_melee": 0,
+      "hp": {
+        "end": 43.5999999999999,
+        "max": 100.0,
+        "min": 43.5999999999999,
+        "repaired": 0.0,
+        "start": 100.0
+      },
+      "n": 2,
+      "rolls": 20,
+      "seconds": 66.9833333333333,
+      "self_damage": 0.0,
+      "shots": 0,
+      "spawn_delayed": 0,
+      "style": {
+        "dist_m": {
+          "10": 46,
+          "11": 6,
+          "12": 6,
+          "13": 7,
+          "14": 7,
+          "15": 6,
+          "16": 7,
+          "17": 5,
+          "20": 1,
+          "5": 98,
+          "6": 155,
+          "7": 369,
+          "8": 2019,
+          "9": 1287
+        },
+        "id": "kite",
+        "kills": 14,
+        "melee_kills": 0,
+        "near_cover_ticks": 0,
+        "ticks": 4019
+      }
+    },
+    {
+      "bond": {
+        "dent": 0.0,
+        "kerf": 0.0,
+        "ohm": 0.0,
+        "tonnage": 0.0
+      },
+      "cover_ticks": 39,
+      "damage_taken": 99.9999999999997,
+      "dashes": 1,
+      "enemies": {
+        "contractor": 3,
+        "patrol_cop": 3,
+        "riot_cop": 1,
+        "rocket_trooper": 2,
+        "swat": 3
+      },
+      "form_seconds": {
+        "rivet": 28.55
+      },
+      "guard_deflects": 8,
+      "guard_ticks": 219,
+      "hits": 9,
+      "hits_gun": 0,
+      "hits_melee": 0,
+      "hp": {
+        "end": 0.0,
+        "max": 100.0,
+        "min": 0.0,
+        "repaired": 0.0,
+        "start": 100.0
+      },
+      "n": 3,
+      "rolls": 14,
+      "self_damage": 0.0,
+      "shots": 0,
+      "spawn_delayed": 0,
+      "style": {
+        "dist_m": {
+          "0": 92,
+          "1": 281,
+          "10": 13,
+          "11": 33,
+          "12": 62,
+          "13": 7,
+          "14": 29,
+          "15": 19,
+          "16": 45,
+          "17": 98,
+          "18": 77,
+          "19": 207,
+          "2": 111,
+          "20": 5,
+          "3": 27,
+          "4": 91,
+          "5": 94,
+          "6": 66,
+          "7": 71,
+          "8": 177,
+          "9": 107
+        },
+        "id": "kite",
+        "kills": 4,
+        "melee_kills": 0,
+        "near_cover_ticks": 0,
+        "ticks": 1712
+      }
+    }
+  ]
+}

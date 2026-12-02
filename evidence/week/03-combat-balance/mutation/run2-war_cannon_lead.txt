@@ -1,0 +1,12 @@
+mutate features/combat/squad/war_cannon_lead.gd: 10 mutant(s) (sampled from 22), tests: test_foe_walker, test_foe_walker_lead
+  features/combat/squad/war_cannon_lead.gd:15 literal  2 -> 3  survived
+  features/combat/squad/war_cannon_lead.gd:38 literal  1.0 -> 0.0  survived
+  features/combat/squad/war_cannon_lead.gd:22 return  mode == &"on" -> not (mode == &"  ")  killed
+  features/combat/squad/war_cannon_lead.gd:23 return  _flag() == "on" -> not (_flag() == "  ")  killed
+  features/combat/squad/war_cannon_lead.gd:23 cmp_flip  == -> !=  killed
+  features/combat/squad/war_cannon_lead.gd:29 boolean  or -> and  killed
+  features/combat/squad/war_cannon_lead.gd:32 cmp_flip  <= -> >  killed
+  features/combat/squad/war_cannon_lead.gd:34 literal  1 -> 0  killed
+  features/combat/squad/war_cannon_lead.gd:38 arith  / -> *  killed
+  features/combat/squad/war_cannon_lead.gd:39 arith  + -> -  killed
+score 80.0% = killed 8 / (killed 8 + survived 2); timeout 0, invalid 0; 291 s

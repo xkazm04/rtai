@@ -129,7 +129,7 @@ static func _build(rig: CutRig, card: Sprite2D, path: String) -> void:
 	card.use_parent_material = CastCards.painted_ink(path)
 	var fall: bool = path.ends_with("_fall.png")
 	var walk: bool = (
-		path.ends_with("_walk.png") or path.ends_with("_attack.png") or path.ends_with("_run.png")
+		path.get_basename().rsplit("_", true, 1)[-1] in ["walk", "attack", "run", "strike"]
 	)
 	card.vframes = (
 		StreetFallBetween.rows_of(path) if fall else (StreetCopWalk.rows_of(path) if walk else 1)
@@ -139,7 +139,7 @@ static func _build(rig: CutRig, card: Sprite2D, path: String) -> void:
 		card.texture.get_height() / float(card.vframes)
 	)
 	var seated: bool = card.has_meta(StreetCopWalk.CONTACT) or CastCardKinds.padded(path)
-	var foot_y: float = StreetCopWalk.FOOT_Y if seated else FOOT_Y
+	var foot_y: float = CastCardKinds.foot_y(path, StreetCopWalk.FOOT_Y) if seated else FOOT_Y
 	card.offset = Vector2(-cell.x * 0.5, -cell.y * (0.5 if fall else foot_y))
 	card.set_meta(ON, path)
 	card.remove_meta(StreetWalkerFall.OCT)
@@ -169,6 +169,7 @@ static func place(rig: CutRig, card: Sprite2D) -> void:
 	if pose != null:
 		k = pose.sheets.scale_of(rig.actor_id)
 	if StreetFallBetween.is_fall_card(card):
+		CopAimGlint.place(card, false)
 		StreetWalkerFall.draw(rig, card, k)
 		return
 	var h: float = HEIGHT_BY_ART.get(ViewMode.shared().art, HEIGHT_M)
@@ -194,6 +195,7 @@ static func place(rig: CutRig, card: Sprite2D) -> void:
 		rig.global_position - Vector2(0.0, absf(stride) * BOB_PX * walk) + Vector2(wound.x, wound.y)
 	)
 	StreetCopWalk.plant(rig, card)
+	CopAimGlint.place(card, rig.aim_tell, rig.speed_now > MOVING)
 	if hit and not StreetWalkerHit.is_burn(str(card.get_meta(ON, ""))):
 		CastCardPose.face_hit(rig, card, pose)
 		if StreetMulroneyHit.living(rig):

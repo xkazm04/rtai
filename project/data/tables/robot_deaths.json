@@ -1,0 +1,78 @@
+{
+  "blades": [
+    "chainsaw",
+    "katana",
+    "plasma_sword"
+  ],
+  "bosses": {
+    "war_machine": {
+      "blade_finishes": {
+        "chainsaw": "rend"
+      },
+      "deaths": {
+        "electric": {
+          "death": "robot_overloaded",
+          "doc": "n36 routes2 W2 (--war-overload): the boss's own electric death (it is never shut down: robot_finishers.json never_finish). Arcs crawl over the frame while the cockpit lights fail one by one, a last surge (a flash, the arcs leap to the street), then it sags on its legs and smokes from its stacks.",
+          "draw": "overload",
+          "id": "electric"
+        }
+      },
+      "doc": "The wave boss: every type death at boss scale (a bigger plasma hole, heavier parts). Its two finishes (n35 deaths D3): blast = three internal pops, then the big blow with a cream shock ring over a double scorch; rend = five plates peeled by the bite, the tear, the collapse, a large oil pool. n36 routes R2 (--war-fatality): a blade kill is its fatality (signature_kills.json war_machine variants): katana and plasma sword cut it in two after a long hold, then its core blows out of the seam with the cream shock ring; the chainsaw (blade_finishes: rend) holds it on the bar grinding across the chest, then runs the rend finish. n36 routes2: `deaths` are the boss's own type deaths ahead of the shared rows (electric: the overload, so a kill by the electro baton, electro gun or the claw's charged shock no longer just powers it down); the chainsaw fatality ends with the katana's core pop (--war-saw-pop).",
+      "finishes": [
+        "blast",
+        "rend"
+      ],
+      "id": "war_machine"
+    }
+  },
+  "deaths": {
+    "blast": {
+      "death": "robot_blown",
+      "doc": "The card thrown apart in six pieces on arcs over a soot scorch.",
+      "draw": "burst",
+      "id": "blast"
+    },
+    "blunt": {
+      "death": "robot_crumpled",
+      "doc": "A dent, then a squashed heap, plates pop; it lands on its drawn fall strip.",
+      "draw": "fall",
+      "id": "blunt"
+    },
+    "fire": {
+      "death": "robot_burnt",
+      "doc": "Amber flames, the shell blackens, collapses and smoulders.",
+      "draw": "fall",
+      "id": "fire"
+    },
+    "pierce": {
+      "death": "robot_riddled",
+      "doc": "Rounds land one by one with holes and sparks, then the robot topples away from Rivet onto its drawn fall strip.",
+      "draw": "fall",
+      "id": "pierce"
+    },
+    "plasma": {
+      "death": "robot_melted",
+      "doc": "A white-hot rimmed hole that cools, molten blobs out the back, the frame slumps around it.",
+      "draw": "hole",
+      "id": "plasma"
+    },
+    "rend": {
+      "death": "robot_torn",
+      "doc": "Head and arms torn off one by one, a ragged opening, oil; the trunk slumps over an oil pool.",
+      "draw": "burst",
+      "id": "rend"
+    },
+    "slash": {
+      "death": "robot_cut",
+      "doc": "Cut in two along the blow: the top slides off down the cut and topples, the legs stagger.",
+      "draw": "cut",
+      "id": "slash"
+    }
+  },
+  "doc": "n36 routes R1: how a robot dies, keyed on the killing blow's damage type (DamageTypes), read by RobotDeathType / RobotDeaths at runtime and by the enemy register's deaths_by_type stage (tools/enemy/stages.mjs) as the death routes of every robot kind. A type with no row (electric, none) keeps the standard power-down (death_robot); electric's robot deaths are the shutdown rows of signature_kills.json. `draw` names the RobotDeathFx that plays the death: fall (RobotDeathFall: the card tipped or squashed, then its drawn fall strip), cut (RobotDeathCut), hole (RobotDeathHole), burst (RobotDeathBurst: the card cut into its six drawn regions). Render only: no sim state, no RNG; --robot-deaths=off keeps every robot on the power-down.",
+  "kind_types": {
+    "blown": "blast",
+    "burned": "fire"
+  },
+  "schema": "gtai.robot_deaths/1"
+}

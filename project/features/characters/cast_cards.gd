@@ -11,6 +11,7 @@ var _by_id: Dictionary[StringName, Dictionary] = {}
 
 class Sheets:
 	extends RefCounted
+	var archetype: String
 	var body_scale: float = 1.0
 	## The +- share of the per-actor build variety (table `build_jitter`; absent = the crowd's).
 	var build_jitter: float = StreetCrowdCards.SCALE_VAR
@@ -18,6 +19,8 @@ class Sheets:
 	var run: String
 	var attack: String
 	var stomp: String
+	## wk 05 GA-19: the close strike (04 AI-02), RiotAttackCard's 5 x 4 layout ("" = none).
+	var strike: String
 	var hit: String
 	var fall: String
 
@@ -52,6 +55,7 @@ static func from_table(table: DataTable) -> CastCards:
 		for pitch: String in ["p55", "p70"]:
 			var paths: Dictionary = table.object(row, pitch)
 			pitches[pitch] = _sheets(table, paths, pitch)
+			pitches[pitch].archetype = key
 			pitches[pitch].build_jitter = jitter
 			if row.has("body_scale"):
 				pitches[pitch].body_scale = table.num(row, "body_scale")
@@ -88,6 +92,7 @@ static func _sheets(table: DataTable, row: Dictionary, pitch: String) -> Sheets:
 	out.walk = dir + (StreetMulroneyAnchors.WALK if walk == StreetMulroneyAnchors.FOUR else walk)
 	out.attack = dir + table.text(row, "attack")
 	out.stomp = dir + table.text(row, "stomp") if row.has("stomp") else ""
+	out.strike = dir + table.text(row, "strike") if row.has("strike") else ""
 	out.hit = dir + table.text(row, "hit")
 	out.fall = dir + table.text(row, "fall")
 	return out

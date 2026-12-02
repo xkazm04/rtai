@@ -35,6 +35,9 @@ var joint_m: float
 var fall_deg: float
 var pivot: Node2D = Node2D.new()
 var chassis: Node2D = Node2D.new()
+## wk03 CB-05 (--execution-open, the baton's lock on the thug and gunner): a rigid arc jolt on the
+## contact ticks and the fold starting halfway through the lock instead of after it.
+var opens: bool = false
 
 
 func mount_body(
@@ -45,9 +48,10 @@ func mount_body(
 	born = kills.tick
 	ppm = pixels
 	side = -1.0 if dir.x < 0.0 else 1.0
-	still = LaunchArgs.has("--reduced-motion")
+	still = MotionPolicy.reduced()
 	shake_ticks = maxi(1, row.stand_ticks)
 	fold_ticks = maxi(1, row.crumble_ticks)
+	opens = KillSplitHalves.opens() and row.victim in [&"robot_thug", &"robot_gunner"]
 	fall_deg = details.num("fold_deg", 65.0)
 	joint_m = details.num("joint_m", 0.65)
 	add_child(pivot)
@@ -89,10 +93,13 @@ func _copy(body: Node2D, victim: StringName, dir: Vector2) -> void:
 
 func _process(_delta: float) -> void:
 	var age: int = clock.tick - born
-	var fall: float = smoothstep(0.0, float(fold_ticks), float(age - shake_ticks))
+	var lead: int = floori(shake_ticks * 0.5) if opens else 0
+	var fall: float = smoothstep(0.0, float(fold_ticks), float(age - shake_ticks + lead))
 	var jerk: float = 0.0
 	if age < shake_ticks and not still:
 		jerk = sin(float(age / 2) * 19.0) * 0.045
+	if opens and not still:  # the arc's rigid jolt off the blow
+		jerk -= side * deg_to_rad(16.0) * (1.0 - smoothstep(0.0, 4.0, float(age)))
 	pivot.rotation = jerk + side * deg_to_rad(fall_deg) * fall
 	pivot.position = Vector2(jerk * ppm, -fall * 0.08 * ppm)
 	pivot.scale.y = lerpf(1.0, 0.56, fall)

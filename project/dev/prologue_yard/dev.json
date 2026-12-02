@@ -1,0 +1,12 @@
+{
+  "keep": "until 2026-12-15",
+  "owner_area": "01",
+  "purpose": "Freeze the real pilot. A second exposure with the actors hidden supplies the exact",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "scenario project/tests/scenarios/scenario_prologue_pilot.gd",
+    "tool tools/art/prologue_yard_film.mjs",
+    "tool tools/art/prologue_yard_stills.mjs",
+    "tool tools/ground/props/rule_stills.mjs"
+  ]
+}

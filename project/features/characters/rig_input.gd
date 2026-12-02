@@ -4,8 +4,7 @@ extends RefCounted
 ## tick (punch, roll, death, shoot, hit). The rig moves to the row's position (the sim owns it).
 
 ## n7-melee: a strike starts `late` ticks in (pack_strike), so the rig is out at full reach on the
-## sim's hit tick, which the hit-stop then holds; `--strike-sync=off` = the before (from 0).
-static var strike_sync: bool = not OS.get_cmdline_user_args().has("--strike-sync=off")
+## sim's hit tick, which the hit-stop then holds (its before, from 0, retired with --strike-sync).
 
 
 static func apply(rig: CutRig, feed: RigFeed, i: int) -> void:
@@ -15,6 +14,7 @@ static func apply(rig: CutRig, feed: RigFeed, i: int) -> void:
 	rig.aim_at = feed.aim[i]
 	rig.gun_out = feed.has_flag(i, RigFeed.Flag.GUN_OUT) and not rig.clips.rolling()
 	rig.aiming = rig.gun_out and feed.has_flag(i, RigFeed.Flag.AIMING)
+	rig.aim_tell = feed.has_flag(i, RigFeed.Flag.AIM_TELL)
 	rig.clips.fleeing = feed.has_flag(i, RigFeed.Flag.FLEE)
 	rig.clips.down = feed.has_flag(i, RigFeed.Flag.DOWN)
 	if feed.has_flag(i, RigFeed.Flag.DEAD):
@@ -51,9 +51,9 @@ static func pack_strike(windup: int, active: int, recovery: int, arm: int, late:
 
 
 ## A melee hit seen `tick_in` ticks into its windup, packed: the windup gone is tick_in + 1 (seen
-## one step in, drawn one behind: measured in the arena's claw reel); 0 under --strike-sync=off.
+## one step in, drawn one behind: measured in the arena's claw reel).
 static func pack_hit(h: MeleeHit, arm: int, tick_in: int) -> float:
-	var late: int = tick_in + 1 if strike_sync else 0
+	var late: int = tick_in + 1
 	return pack_strike(h.windup, h.active, h.recovery, arm, late)
 
 

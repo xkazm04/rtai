@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/sim/police_run.gd" id="1_policerun"]
+
+[node name="PoliceRun" type="Node"]
+script = ExtResource("1_policerun")

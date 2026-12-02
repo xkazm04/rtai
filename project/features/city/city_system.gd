@@ -22,6 +22,8 @@ var residency: CityResidency = null
 var spawner: CitySpawner = null
 var source: ChunkSource = null
 var gen: CityGen = null
+## w07 VC-16 (--props-break, enable_edits): knocked street props; null = off.
+var edits: CityEdits = null
 ## d9: the sim bike's traffic share; < 0 = the table's traffic.bike_share (boot: --bikes).
 var bike_share: float = -1.0
 ## Where the bubble is centred, and what police pursue (the player, once it exists).
@@ -57,6 +59,14 @@ func setup(ctx: WorldContext) -> void:
 	spawner.targets = CityTargets.street(270, 120, 10)
 	body = RivetBody.new(BodyTable.load_default(), target)
 	body.bind(ctx.events)
+
+
+## w07 VC-16: turns knockable props on (after setup; boot's CityVehicleWorld under --props-break).
+func enable_edits() -> CityEdits:
+	if edits == null:
+		edits = CityEdits.new(gen)
+		residency.edits = edits
+	return edits
 
 
 func step(_tick: int, input: TickInput) -> void:

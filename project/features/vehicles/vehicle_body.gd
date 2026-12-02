@@ -12,16 +12,10 @@ enum State { INTACT, D1, D2, HIJACKED, WRECK }
 ## The full parked card footprint, in metres, also bounds the door approach.
 const PARKED_HALF: Vector2 = Vector2(3.2, 1.6)
 
-## The steer rate reaches its full value at this forward speed (m/s) and fades above 60 % vmax.
-const STEER_FULL_V: float = 6.0
-const STEER_HIGH_FADE: float = 0.35
-const HANDBRAKE_YAW: float = 1.35
-const HANDBRAKE_DECEL: float = 6.0
-const GRIP_YAW: float = 0.85
-## Slip-restoring yaw (rad/s per unit of lateral/forward ratio): the nose follows the velocity
-## off the handbrake, so a slide ends instead of persisting. Drift leaves at DRIFT_EXIT x drift_at
-## (hysteresis: no flicker at the threshold).
-const RESTORE: float = 2.2
+## The shared handling constants (steer_full_v, steer_high_fade, handbrake_yaw, handbrake_decel,
+## grip_yaw, restore: the slip-restoring yaw, so a slide ends off the handbrake) are a data preset
+## since w07 VC-10 (VehicleTuning; `shipped` = the old constants). Drift leaves at DRIFT_EXIT x
+## drift_at (hysteresis: no flicker at the threshold).
 const DRIFT_EXIT: float = 0.6
 ## Impact spin (rad/s): kicked by an off-centre hit (VehicleDamage.collide), capped, and bled by
 ## the tyres at SPIN_DAMP rad/s2 so a shunt turns the car and the grip catches it.
@@ -45,6 +39,11 @@ var state: State = State.INTACT
 var soul_hijacked: bool = false
 ## Seconds since the car became a wreck.
 var wreck_t: float = 0.0
+## w07 VC-04: seconds a fight car has burned on its fuse (-1: not burning); view only, set by car
+## combat from its hashed fuse state.
+var fire_t: float = -1.0
+## w07 VC-07: Rivet sits in this car on a combat stage (ArenaCars skips it when pushing bodies).
+var seated: bool = false
 ## Last step's lateral slip (m/s) and whether the car was sliding (traces, skid FX).
 var slip: float = 0.0
 var sliding: bool = false
@@ -82,7 +81,8 @@ func step(dt: float, throttle: float, steer: float, handbrake: bool) -> void:
 	vel = head * vf + right * vl
 	_turn(vf, steer, handbrake, dt)
 	if not handbrake and absf(vf) > 1.0:
-		_rotate(clampf(RESTORE * vl / vf, -RESTORE, RESTORE) * dt)
+		var rs: float = VehicleTuning.active().restore
+		_rotate(clampf(rs * vl / vf, -rs, rs) * dt)
 	if spin != 0.0:
 		_rotate(spin * dt)
 		spin = _toward(spin, 0.0, SPIN_DAMP * dt)
@@ -121,7 +121,7 @@ func slip_angle_deg() -> float:
 func _longitudinal(vf: float, throttle: float, handbrake: bool, dt: float) -> float:
 	var p: VehicleProfile = profile
 	if handbrake:
-		vf = _toward(vf, 0.0, HANDBRAKE_DECEL * dt)
+		vf = _toward(vf, 0.0, VehicleTuning.active().handbrake_decel * dt)
 	if throttle > 0.0:
 		if vf < 0.0:
 			return minf(0.0, vf + p.brake * throttle * dt)
@@ -135,15 +135,16 @@ func _longitudinal(vf: float, throttle: float, handbrake: bool, dt: float) -> fl
 
 ## Rotates the heading by the tick's yaw (sin of the step angle, then renormalised).
 func _turn(vf: float, steer: float, handbrake: bool, dt: float) -> void:
+	var tu: VehicleTuning = VehicleTuning.active()
 	var a: float = absf(vf)
-	var shape: float = minf(1.0, a / STEER_FULL_V)
+	var shape: float = minf(1.0, a / tu.steer_full_v)
 	var high: float = maxf(0.0, a / profile.vmax - 0.6) / 0.4
-	shape *= 1.0 - STEER_HIGH_FADE * minf(1.0, high)
-	var yaw: float = steer * profile.steer_rate * shape * (HANDBRAKE_YAW if handbrake else 1.0)
+	shape *= 1.0 - tu.steer_high_fade * minf(1.0, high)
+	var yaw: float = steer * profile.steer_rate * shape * (tu.handbrake_yaw if handbrake else 1.0)
 	if not handbrake and a > 1.0:
-		# grip-limited yaw: v * yaw stays under GRIP_YAW * grip, so a full-lock turn at speed
+		# grip-limited yaw: v * yaw stays under grip_yaw * grip, so a full-lock turn at speed
 		# carves a wide arc instead of spinning; the handbrake is the way to rotate hard
-		var cap: float = GRIP_YAW * profile.grip / a
+		var cap: float = tu.grip_yaw * profile.grip / a
 		yaw = clampf(yaw, -cap, cap)
 	if vf < 0.0:
 		yaw = -yaw

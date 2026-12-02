@@ -110,3 +110,15 @@ test('guarded looks only inside the same function', () => {
   assert.equal(guarded(code, 5), false);
   assert.equal(guarded(code, 3), true);
 });
+
+test('rule 5 (09 CH-09): a features file naming a boot class fails, unless the ratchet allows it', async () => {
+  const { bootIssues } = await import('./layers.mjs');
+  const allow = { Ink: 2 };
+  const ok = bootIssues([['features/a.gd', [{ name: 'Ink', line: 3 }]], ['features/b.gd', [{ name: 'Ink', line: 1 }]]], allow);
+  assert.deepEqual(ok, []);
+  const planted = bootIssues([['features/x.gd', [{ name: 'Quest1Game', line: 7 }]]], allow);
+  assert.equal(planted.length, 1);
+  assert.match(planted[0], /^project\/features\/x\.gd:7: features names boot class Quest1Game/);
+  const over = bootIssues([1, 2, 3].map((i) => [`features/f${i}.gd`, [{ name: 'Ink', line: 1 }]]), allow);
+  assert.match(over[0], /Ink is named by 3 feature files, over its ratchet of 2/);
+});

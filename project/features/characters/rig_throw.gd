@@ -20,8 +20,7 @@ const REST_S: float = 0.1
 
 static var on: bool = not OS.get_cmdline_user_args().has("--throw-windup=off")
 ## n7-ranged it18 (n7-melee's FYI): the view sees a wind-up already `wound` ticks in, and draws
-## one behind, so the whip trailed the bottle by 2 frames. `--throw-sync=off` = the before.
-static var sync: bool = not OS.get_cmdline_user_args().has("--throw-sync=off")
+## one behind, so the whip trailed the bottle by 2 frames (its before is retired).
 
 
 ## The aimed claw of a ready bottle: cocked, out to `aimed` (the arm's aim target) while a
@@ -77,8 +76,6 @@ static func lag_frame(rig: CutRig) -> bool:
 ## The wind-up ticks the view's throw clip still has to draw, so the claw whips through on the
 ## sim's release tick: the class's ticks less the ones gone when seen (`wound`, +1 drawn behind).
 static func windup_left(windup_ticks: int, wound: int) -> int:
-	if not sync:
-		return windup_ticks
 	return maxi(windup_ticks - (wound + 1 if wound >= 0 else windup_ticks), 0)
 
 

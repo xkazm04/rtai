@@ -6,7 +6,6 @@ extends RefCounted
 const PERIOD: int = CityGen.PERIOD
 const T_PAVING: int = 13
 const T_BOLLARD: int = 37
-const SHED_U: int = 12
 const BOLLARD_V_M: Array[float] = [1.5, 4.0, 6.5]
 ## The 6.1 m container leaves a narrow clear margin at either end of an occupied bay.
 const STACK_EDGE_M: Array[float] = [0.5]
@@ -59,7 +58,7 @@ func block(g: CityGen, b: ChunkBuild, zone: CityZone, t: Vector2i) -> int:
 	var o: Vector2 = TilePainter.origin(t)
 	var c: Vector2 = o + Vector2(4.0, 4.0)
 	var last_u: int = PERIOD * zone.street_keep_x - 4
-	var edge: float = _edge(u, v, last_u)
+	var edge: float = CityOpenings.face(g, t, _edge(u, v, last_u))  # w07 VC-13: alley parapets
 	b.add(ChunkBuild.L_GROUND, 11 if edge >= 0.0 else 12, c, deg_to_rad(maxf(edge, 0.0)))
 	b.stamp(Rect2(o, Vector2(8, 8)), SimConst.C_BUILD)
 	var wx: int = water_x(zone)
@@ -119,7 +118,9 @@ func yard(g: CityGen, b: ChunkBuild, kerb: KerbDresser, zone: CityZone, t: Vecto
 			kerb.prop(g, b, tex, o + YARD_SLOTS[k], PI * int(g.rnd(t.x, t.y, k, 63) * 2.0))
 			if k == 1:
 				edge_marks = STACK_EDGE_M
-	if posmod(t.y, PERIOD) < PERIOD - 1 and not is_yard(g, zone, t + Vector2i.DOWN):
+	var below: Vector2i = t + Vector2i.DOWN  # an apron faces a warehouse, never an alley (VC-13)
+	var wall: bool = not is_yard(g, zone, below) and CityOpenings.of_tile(g, below) == 0
+	if posmod(t.y, PERIOD) < PERIOD - 1 and wall:
 		var apron := Rect2(o + Vector2(0, 8.0 - LOADING_APRON_M), Vector2(8, LOADING_APRON_M))
 		b.stamp(apron, SimConst.C_PROP)
 		for x: float in edge_marks:
