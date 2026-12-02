@@ -130,7 +130,7 @@ func _slice(chunk: CityChunk, t0: int) -> void:
 			RenderingServer.canvas_item_add_texture_rect(
 				item, Rect2(-sz * 0.5, sz), _tex.rids[t], false, SHADOW if shadow else Color.WHITE
 			)
-			CityOpeningArt.draw(item, _tex, t, chunk.xf[o + 2], pos)  # wk 05 (--city-openings-art)
+			CityOpeningArt.draw(item, _tex, t, pos)  # wk 05 (--city-openings-art, --turf-art)
 		if shadow and _core_on and _is_building[t]:
 			var core_item: RID = items[q + 4 * CORE_BAND]
 			_core(core_item, t, chunk.xf[o + 2], pos * SimConst.PX_PER_M)

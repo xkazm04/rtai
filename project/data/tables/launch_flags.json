@@ -616,7 +616,7 @@
       "flag": "--city-openings-art",
       "kind": "experiment",
       "lane": "wk-05-graphics",
-      "note": "05 (07 VC-13 asks): =on alleys draw the alley ground art and roof tiles draw the parapet band on every street or opening face the bake left bare (block corners, court inner faces); view only, the bake untouched; off = the before",
+      "note": "05 (07 VC-13 ask): =on alley tiles draw the alley ground art over the plain asphalt; view only, the bake untouched; off = the before",
       "retire": "7 days after default ON",
       "sim": false,
       "status": "live",
@@ -3353,6 +3353,24 @@
       "retire": "keep: dev",
       "sim": true,
       "status": "live"
+    },
+    "turf_art": {
+      "added": "2026-12-02",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-02 DECISION 05 wk turf art",
+      "default": "off",
+      "flag": "--turf-art",
+      "kind": "experiment",
+      "lane": "wk-05-graphics",
+      "note": "05 (07 VC-14 ask): =on a faction's turf (turf_a) shows hand-painted territory marks on 35 % of its street, kerb and plaza tiles; view only, the bake untouched; off = the before",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "type_hint": {
       "added": "2026-12-01",
