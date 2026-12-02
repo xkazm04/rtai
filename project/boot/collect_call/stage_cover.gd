@@ -27,6 +27,10 @@ static func cull(stage: CollectCallStage) -> void:
 	if stage.cells == null or not on():
 		return
 	var arena: CombatArena = stage.arena
+	if arena.guard_map == null:  # wk 04 AI-16: guards see the line the rounds stop at
+		var points: Array[Vector2] = [arena.rivet.pos]
+		points.append_array(stage.layout.spawn_points.values())
+		GuardCellSight.install(arena, stage.cells, points)
 	for s: Shot in arena.shots.duplicate():
 		var kind: int = s.spec.kind if s.spec != null else -1
 		if kind == WeaponSpec.Kind.THROWN:

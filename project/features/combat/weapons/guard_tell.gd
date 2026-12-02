@@ -60,7 +60,8 @@ func step(g: Fighter, target: Vector2, tuning: CombatTuning, rng: RandomNumberGe
 	if g.cooldown > 0:
 		g.cooldown -= 1
 		return null
-	if one_slot and not _slot_free(g):
+	# wk 04 AI-16: no tell starts into a wall either (quest 1 under --city-cover, GuardCellSight)
+	if (one_slot and not _slot_free(g)) or not GuardCellSight.clear(g, target):
 		return null
 	_holder = g
 	g.tell_left = tell_ticks

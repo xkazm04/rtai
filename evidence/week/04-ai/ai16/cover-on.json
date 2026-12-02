@@ -1,0 +1,87 @@
+{
+ "schema": "gtai.guard-sight/1",
+ "cover": "on",
+ "paid": true,
+ "tick": 19004,
+ "beat": "b6-hot-walk",
+ "starts": 22,
+ "starts_blocked": 0,
+ "rivet_hp": 100.0,
+ "rivet_damage": 74.8,
+ "rows": [
+  {
+   "tick": 1800,
+   "beat": "b2-payphone",
+   "rivet": "291.9,263.2",
+   "hp": 100.0,
+   "guards": []
+  },
+  {
+   "tick": 3600,
+   "beat": "b2-payphone",
+   "rivet": "291.9,263.2",
+   "hp": 100.0,
+   "guards": []
+  },
+  {
+   "tick": 5400,
+   "beat": "b2-payphone",
+   "rivet": "291.9,263.2",
+   "hp": 100.0,
+   "guards": []
+  },
+  {
+   "tick": 7200,
+   "beat": "b3-toner-room",
+   "rivet": "317.5,271.2",
+   "hp": 100.0,
+   "guards": []
+  },
+  {
+   "tick": 9000,
+   "beat": "b3-toner-room",
+   "rivet": "319.9,270.9",
+   "hp": 100.0,
+   "guards": []
+  },
+  {
+   "tick": 10800,
+   "beat": "b3-toner-room",
+   "rivet": "323.9,271.4",
+   "hp": 100.0,
+   "guards": []
+  },
+  {
+   "tick": 12600,
+   "beat": "b3-toner-room",
+   "rivet": "323.9,271.4",
+   "hp": 100.0,
+   "guards": []
+  },
+  {
+   "tick": 14400,
+   "beat": "b4-dock",
+   "rivet": "375.9,264.4",
+   "hp": 89.2333333333334,
+   "guards": [
+    "25 (358.7,264.5) d17.2 sees routing",
+    "27 (393.2,264.8) d17.3 sees",
+    "29 (358.4,264.5) d17.5 sees routing"
+   ]
+  },
+  {
+   "tick": 16200,
+   "beat": "b6-hot-walk",
+   "rivet": "384.0,264.3",
+   "hp": 82.0000000000004,
+   "guards": []
+  },
+  {
+   "tick": 18000,
+   "beat": "b6-hot-walk",
+   "rivet": "367.9,273.9",
+   "hp": 100.0,
+   "guards": []
+  }
+ ]
+}
