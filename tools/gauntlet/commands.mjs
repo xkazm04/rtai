@@ -3,7 +3,9 @@ import { parseArgs as parseOptions } from 'node:util';
 import { MAX_SEED, PROFILES } from './contract.mjs';
 
 const textFlags = ['seeds', 'seed0', 'salt', 'profile', 'pick', 'pick-filter', 'waves', 'jobs', 'out', 'runner', 'controls', 'from', 'entry',
-  'entry-flags', 'pause'];
+  'entry-flags', 'pause', 'bot-style'];
+// wk 04 AI-11: the bot's play style (project/features/gauntlet/bot/bot_style.gd); brawl writes no flag.
+export const BOT_STYLES = ['brawl', 'kite', 'rush', 'camp'];
 
 function integer(name, value, min, max = Number.MAX_SAFE_INTEGER) {
   const n = Number(value);
@@ -13,7 +15,7 @@ function integer(name, value, min, max = Number.MAX_SAFE_INTEGER) {
 }
 
 // Flags the batch itself writes for every job; an arm may not override them.
-const OWNED = ['seed', 'bot', 'pick', 'pick-filter', 'bot-salt', 'controls', 'waves', 'result', 'profile'];
+const OWNED = ['seed', 'bot', 'pick', 'pick-filter', 'bot-salt', 'controls', 'waves', 'result', 'profile', 'bot-style'];
 
 /** Split `--entry-flags="--a=1 --b"` into checked tokens, in order. */
 export function entryFlags(text) {
@@ -59,9 +61,12 @@ export function parseArgs(argv) {
   if (v.from && v['dry-run']) throw new Error('--from and --dry-run select different input modes');
   if (v.from && v.seed0 !== undefined && seeds === null) throw new Error('--seed0 needs --seeds in offline mode');
   const flags = entryFlags(v['entry-flags']);
+  const botStyle = choice('bot-style', v['bot-style'] ?? 'brawl', BOT_STYLES);
+  if (botStyle !== 'brawl' && runner === 'pit') throw new Error('--bot-style needs the gauntlet or survival runner');
   if (v.pause !== undefined && !isAbsolute(v.pause)) throw new Error('--pause must be an absolute file path');
   return { profile, pick, runner, controls, jobs, seeds, seed0, salt,
     ...(pickFilter && { pickFilter }), ...(flags.length && { entryFlags: flags }),
+    ...(botStyle !== 'brawl' && { botStyle }),
     ...(v.pause !== undefined && { pause: v.pause }),
     waves: v.waves === undefined ? null : integer('waves', v.waves, 1),
     out: resolve(v.out ?? (runner === 'survival' ? 'build/survival/batch' : 'build/gauntlet/batch')), from: v.from ? resolve(v.from) : null,
@@ -69,13 +74,15 @@ export function parseArgs(argv) {
 }
 
 /** Exact dev entry arguments for running or replaying one seed. */
-export function entryArgs({ runner, profile, seed, pick, controls, waves, salt = 0, pickFilter, entryFlags: extra = [] }, result) {
+export function entryArgs({ runner, profile, seed, pick, controls, waves, salt = 0, pickFilter, botStyle,
+  entryFlags: extra = [] }, result) {
   const args = runner === 'pit' ? ['bot_pit_probe', '--profile=' + profile, '--seed=' + seed]
     : [runner ?? 'gauntlet', '--seed=' + seed];
   if (runner !== 'pit') {
     if (profile !== 'human') args.push('--bot=' + profile, '--pick=' + pick);
     if (salt && profile !== 'human') args.push('--bot-salt=' + salt);
     if (pickFilter && profile !== 'human') args.push('--pick-filter=' + pickFilter);
+    if (botStyle && profile !== 'human') args.push('--bot-style=' + botStyle);
     args.push('--controls=' + controls);
   }
   if (waves != null) args.push('--waves=' + waves);

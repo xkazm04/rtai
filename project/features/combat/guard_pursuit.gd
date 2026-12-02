@@ -19,6 +19,10 @@ func _init(map: GuardRouteMap) -> void:
 	_map = map
 
 
+func route_map() -> GuardRouteMap:
+	return _map
+
+
 func blocked_goal() -> Vector2:
 	return _goal if _blocked else Vector2.INF
 

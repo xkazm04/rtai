@@ -1,0 +1,55 @@
+# --fixed-fps 60 --quit-after 216000 res://dev/gauntlet/gauntlet.tscn -- --seed=12 --bot=average --pick=greedy --bot-style=rush --controls=wheel --waves=10 --result=C:\Users\kazda\kiro\gtai-wt\wk-04-ai\evidence\week\04-ai\ai11\rush\runs\average-12.json
+# exit 0, 12.2 s
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[INFO] gauntlet: test player bound: average, greedy picks, seed 12
+[INFO] gauntlet: wave 1 tick 255 block 1, 1 alive
+[INFO] gauntlet: wave 2 tick 1373 block 2, 1 alive
+[INFO] gauntlet: wave 3 tick 1978 block 3, 1 alive
+[INFO] gauntlet: wave 4 tick 2624 block 4, 1 alive
+[INFO] gauntlet: wave 5 tick 2994 block 5, 1 alive
+[INFO] gauntlet: move opening SHORT on war_machine #53, accepted false
+[INFO] gauntlet: move opening SHORT on war_machine #53, accepted false
+[INFO] gauntlet: move opening CRACK on war_machine #53, accepted false
+[INFO] gauntlet: move opening CRACK on war_machine #53, accepted true
+[INFO] gauntlet: move opening CRACK on war_machine #53, accepted false
+[INFO] gauntlet: move opening CRACK on war_machine #53, accepted false
+[INFO] gauntlet: move opening CRACK on war_machine #53, accepted false
+[INFO] gauntlet: move opening CRACK on war_machine #53, accepted true
+[INFO] gauntlet: move opening CRACK on war_machine #53, accepted false
+[INFO] gauntlet: move opening SHORT on war_machine #53, accepted true
+[INFO] gauntlet: move opening CRACK on war_machine #53, accepted true
+[INFO] gauntlet: move opening CRACK on war_machine #53, accepted true
+[INFO] gauntlet: wave 6 tick 4704 block 6, 1 alive
+[INFO] gauntlet: move opening SHORT on sentry_turret #66, accepted false
+[INFO] gauntlet: move opening SHORT on sentry_turret #66, accepted true
+[INFO] gauntlet: move opening SHORT on sentry_turret #66, accepted true
+[INFO] gauntlet: wave 7 tick 6168 block 7, 1 alive
+[INFO] gauntlet: move opening SHORT on sentry_turret #74, accepted false
+[INFO] gauntlet: move opening SHORT on sentry_turret #79, accepted false
+[INFO] gauntlet: move opening SHORT on sentry_turret #79, accepted false
+[INFO] gauntlet: wave 8 tick 7604 block 8, 1 alive
+[INFO] gauntlet: move opening SHORT on sentry_turret #95, accepted false
+[INFO] gauntlet: wave 9 tick 8726 block 9, 1 alive
+[INFO] gauntlet: move opening SHORT on shield_robot #106, accepted false
+[INFO] gauntlet: move opening SHORT on shield_robot #106, accepted true
+[INFO] gauntlet: move opening SHORT on sentry_turret #98, accepted false
+[INFO] gauntlet: move opening SHORT on shield_robot #106, accepted false
+[INFO] gauntlet: move opening SHORT on sentry_turret #102, accepted true
+[INFO] gauntlet: move opening SHORT on sentry_turret #102, accepted true
+[INFO] gauntlet: move opening SHORT on shield_robot #106, accepted true
+[INFO] gauntlet: wave 10 tick 10564 block 10, 1 alive
+[INFO] gauntlet: move opening CRACK on war_machine #109, accepted true
+[INFO] gauntlet: move opening CRACK on war_machine #109, accepted true
+[INFO] gauntlet: move opening SHORT on war_machine #109, accepted true
+[INFO] gauntlet: tick 11758, segment 10
+[INFO] rocket-probe: wave 1 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 2 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 3 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 4 rocket_hits 0 troopers 2
+[INFO] rocket-probe: wave 5 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 6 rocket_hits 2 troopers 1
+[INFO] rocket-probe: wave 7 rocket_hits 0 troopers 1
+[INFO] rocket-probe: wave 8 rocket_hits 0 troopers 4
+[INFO] rocket-probe: wave 9 rocket_hits 1 troopers 2
+[INFO] rocket-probe: wave 10 rocket_hits 0 troopers 1

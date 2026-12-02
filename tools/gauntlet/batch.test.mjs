@@ -280,3 +280,14 @@ test('the scout picker is a pick policy the batch forwards', () => {
   assert.ok(job.argv.includes('--pick=scout'));
   assert.throws(() => parseArgs(['--profile=average', '--pick=clever', '--seeds=1']), /--pick must be/);
 });
+
+test('--bot-style is forwarded to every bot job, brawl writes nothing, and an entry flag may not set it', () => {
+  const [job] = plan(parseArgs(['--profile=average', '--pick=greedy', '--seeds=1', '--bot-style=kite']));
+  assert.ok(job.argv.includes('--bot-style=kite'));
+  assert.ok(job.argv.indexOf('--bot-style=kite') < job.argv.findIndex((a) => a.startsWith('--result=')));
+  const [plain] = plan(parseArgs(['--profile=average', '--pick=greedy', '--seeds=1', '--bot-style=brawl']));
+  assert.ok(!plain.argv.some((a) => a.startsWith('--bot-style')));
+  assert.throws(() => parseArgs(['--profile=average', '--pick=greedy', '--seeds=1', '--bot-style=turtle']), /--bot-style must be/);
+  assert.throws(() => parseArgs(['--profile=average', '--pick=greedy', '--seeds=1', '--entry-flags=--bot-style=rush']),
+    /entry-flags/);
+});

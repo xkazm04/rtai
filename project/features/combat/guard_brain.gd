@@ -10,6 +10,8 @@ static func step(
 ) -> Shot:
 	if approach(g, target, tuning):
 		return null
+	if g.burst_left == 0 and g.cooldown <= 0 and not GuardCellSight.clear(g, target):
+		return null  # wk 04 AI-16: no burst starts into a wall (quest 1 under --city-cover)
 	return trigger(g, tuning, rng)
 
 

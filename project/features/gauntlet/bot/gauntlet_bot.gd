@@ -37,6 +37,8 @@ func bind(run: GauntletRun, session: ArenaSession) -> void:
 	_brain = GauntletBot.new(view, session.actions, _skill, _bot_seed)
 	if session is GauntletSession:
 		session.stage.hooks.append(BotStreetStats.new(run, view, _brain.counters))
+		if _skill.style.id != BotStyle.BRAWL:
+			session.stage.hooks.append(BotStyleStats.new(run, _skill.style))
 	Log.info(
 		"gauntlet", "test player bound: %s, %s picks, seed %d" % [_profile, _pick_policy, _bot_seed]
 	)

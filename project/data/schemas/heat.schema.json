@@ -39,6 +39,14 @@
           "minItems": 4,
           "type": "array"
         },
+        "cop_lock_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "cop_tell_s": {
+          "minimum": 0,
+          "type": "number"
+        },
         "crew": {
           "minimum": 0,
           "type": "integer"

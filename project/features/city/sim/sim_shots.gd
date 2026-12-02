@@ -5,11 +5,23 @@ extends RefCounted
 
 var _s: CitySimState
 var _h: CitySimHash
+var _body: CitySimBody
+var _police: CitySimPolice
+var _flow: CitySimFlow
 
 
-func _init(state: CitySimState, hash_grid: CitySimHash) -> void:
+func _init(
+	state: CitySimState,
+	hash_grid: CitySimHash,
+	body: CitySimBody,
+	police: CitySimPolice,
+	flow: CitySimFlow,
+) -> void:
 	_s = state
 	_h = hash_grid
+	_body = body
+	_police = police
+	_flow = flow
 
 
 func step(dt: float) -> void:
@@ -38,6 +50,14 @@ func _blocked_or_hit(k: int, x: float, y: float) -> bool:
 	if c == 0 or c >= 4:
 		_s.qalive[k] = 0
 		return true
+	if _police.tune[SimConst.PT_ROUND_HITS] != 0.0 and _body.spec[SimConst.BD_ON] != 0.0:
+		var bxr: float = _body.bx - x  # wk 04 AI-08: Rivet's body stops a cop round
+		var byr: float = _body.by - y
+		var r: float = _body.spec[SimConst.BD_R] + 0.1
+		if bxr * bxr + byr * byr < r * r:
+			_flow.stats[SimConst.FS_BODY_STOPS] += 1
+			_s.qalive[k] = 0
+			return true
 	var hit: int = -1
 	for j: int in _h.query(x, y, 1):
 		if _s.kind[j] != SimConst.K_PED or _s.mode[j] == SimConst.M_DEAD:

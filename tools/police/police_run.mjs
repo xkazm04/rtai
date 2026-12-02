@@ -68,6 +68,8 @@ function pool(rs) {
     cop_dist_p10_med: median(rs.map((r) => r.cop_dist_p10)), cop_dist_p50_med: median(rs.map((r) => r.cop_dist_p50)),
     rounds_fired: fired, rounds_through_rivet: sum(rs, 'rounds_through_rivet'),
     through_share: round(fired ? sum(rs, 'rounds_through_rivet') / fired : 0, 4),
+    rounds_told: sum(rs, 'rounds_told'), told_share: round(fired ? sum(rs, 'rounds_told') / fired : 0, 4),
+    rounds_stopped: sum(rs, 'rounds_stopped'),
     peds_killed_hot: sum(rs, 'peds_killed_hot'), crews_out: sum(rs, 'crews_out'), bail_outs: sum(rs, 'bail_outs'),
     roadblock_runs: rs.filter((r) => r.roadblock_tick >= 0).length,
     roadblock_tick_med: median(rs.map((r) => r.roadblock_tick)),
@@ -93,13 +95,14 @@ const pc = (x) => (x == null ? '-' : `${Math.round(x * 1000) / 10}`);
 
 export function markdown(rows, meta = {}) {
   const head = '| mode | heat | runs | seen % | police car within 15 m % | nearest cop p10 / p50 m (median of runs) | ' +
-    'rounds fired | through Rivet (%) | peds killed (heat > 0) | crews out | bail-outs | roadblock runs, tick p50 | ' +
+    'rounds fired | told % | stopped at Rivet | through Rivet (%) | peds killed (heat > 0) | crews out | bail-outs | roadblock runs, tick p50 | ' +
     'to heat 0 runs, ticks p50 |';
   const lines = [`# Police runs (${meta.title ?? 'base'})`, '', ...(meta.method ? [meta.method, ''] : []), head,
     '|' + ' --- |'.repeat(head.split('|').length - 2)];
   for (const r of rows) {
     lines.push(`| ${r.mode} | ${r.heat} | ${r.runs} | ${pc(r.seen_share)} | ${pc(r.pcar_near_share)} | ` +
       `${cell(r.cop_dist_p10_med)} / ${cell(r.cop_dist_p50_med)} | ${r.rounds_fired} | ` +
+      `${pc(r.told_share)} | ${r.rounds_stopped} | ` +
       `${r.rounds_through_rivet} (${pc(r.through_share)}) | ${r.peds_killed_hot} | ${r.crews_out} | ${r.bail_outs} | ` +
       `${r.roadblock_runs}, ${cell(r.roadblock_tick_med)} | ${r.heat0_runs}, ${cell(r.ticks_to_heat0_med)} |`);
   }

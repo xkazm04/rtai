@@ -9,6 +9,8 @@ var moves: MoveTable = MoveTable.shipped()
 var carry: MoveCarry
 var shield_cover: FoeShieldCover = FoeShieldCover.new()
 var rockets: FoeRocketFlight = FoeRocketFlight.new()
+## wk 04: foes arriving by car (07's VC-17 asks through it; FoeArrivals).
+var arrivals: FoeArrivals = FoeArrivals.new()
 var pit: EnemyPit = EnemyPit.new(EnemyRoster.shipped(EnemyRoster.TABLE, true), null)
 var minds: Dictionary[int, SquadMind] = {}
 var gaits: FoeGaitDrive = FoeGaitDrive.new(pit.roster)

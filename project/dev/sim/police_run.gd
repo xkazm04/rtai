@@ -8,7 +8,7 @@ extends Node
 ##   [--mode=foot|car] [--heat=1|2|3] [--seed=1] [--seconds=90] [--backend=native|ref]
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--out", "--mode", "--heat", "--seed", "--seconds", "--backend"
+	"--out", "--mode", "--heat", "--seed", "--seconds", "--backend", "--cop-fire"
 ]
 const Episode = preload("res://dev/sim/police_run_episode.gd")
 

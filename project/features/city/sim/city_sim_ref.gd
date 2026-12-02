@@ -13,7 +13,7 @@ var _body: CitySimBody = CitySimBody.new(_s, _h)
 var _police: CitySimPolice = CitySimPolice.new(_s, _flow)
 var _people: CitySimPeople = CitySimPeople.new(_s, _h, _flow, _body, _police)
 var _cars: CitySimCars = CitySimCars.new(_s, _h, _flow, _police)
-var _shots: CitySimShots = CitySimShots.new(_s, _h)
+var _shots: CitySimShots = CitySimShots.new(_s, _h, _body, _police, _flow)
 var _render: CitySimRender = CitySimRender.new(_s)
 
 

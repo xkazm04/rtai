@@ -1,0 +1,295 @@
+{
+  "controls": "wheel",
+  "death": {
+    "by": "riot_cop",
+    "wave": 4
+  },
+  "mods": {
+    "damage": 1.1,
+    "hp_max": 1.1
+  },
+  "picks": [
+    {
+      "offered": [
+        "stat_damage_10",
+        "weapon_pistol",
+        "stat_guard_meter_10"
+      ],
+      "taken": "stat_damage_10",
+      "wave": 1
+    },
+    {
+      "offered": [
+        "stat_hp_max_10",
+        "stat_guard_meter_10",
+        "ghost_kerf"
+      ],
+      "taken": "stat_hp_max_10",
+      "wave": 2
+    },
+    {
+      "offered": [
+        "weapon_pistol",
+        "weapon_plasma_rifle",
+        "ghost_kerf"
+      ],
+      "taken": "ghost_kerf",
+      "wave": 3
+    }
+  ],
+  "profile": "average",
+  "schema": "gtai.gauntlet-run/1",
+  "seed": 10,
+  "wave_reached": 4,
+  "waves": [
+    {
+      "bond": {
+        "dent": 0.0,
+        "kerf": 0.0,
+        "ohm": 0.0,
+        "tonnage": 0.0
+      },
+      "cover_ticks": 0,
+      "damage_taken": 9.60000000000002,
+      "dashes": 0,
+      "enemies": {
+        "patrol_cop": 13
+      },
+      "form_seconds": {
+        "rivet": 10.1
+      },
+      "guard_deflects": 5,
+      "guard_ticks": 75,
+      "hits": 13,
+      "hits_gun": 0,
+      "hits_melee": 10,
+      "hp": {
+        "end": 90.4,
+        "max": 100.0,
+        "min": 90.4,
+        "repaired": 0.0,
+        "start": 100.0
+      },
+      "n": 1,
+      "rolls": 1,
+      "seconds": 10.1,
+      "self_damage": 0.0,
+      "shots": 0,
+      "spawn_delayed": 0,
+      "style": {
+        "dist_m": {
+          "1": 103,
+          "10": 5,
+          "11": 6,
+          "12": 5,
+          "13": 5,
+          "14": 4,
+          "15": 5,
+          "16": 5,
+          "17": 6,
+          "18": 7,
+          "19": 14,
+          "2": 140,
+          "20": 14,
+          "3": 122,
+          "4": 99,
+          "5": 45,
+          "6": 6,
+          "7": 5,
+          "8": 5,
+          "9": 5
+        },
+        "id": "rush",
+        "kills": 13,
+        "melee_kills": 10,
+        "near_cover_ticks": 0,
+        "ticks": 606
+      }
+    },
+    {
+      "bond": {
+        "dent": 0.0,
+        "kerf": 0.0,
+        "ohm": 0.0,
+        "tonnage": 0.0
+      },
+      "cover_ticks": 1,
+      "damage_taken": 14.4,
+      "dashes": 0,
+      "enemies": {
+        "patrol_cop": 14
+      },
+      "form_seconds": {
+        "rivet": 12.5
+      },
+      "guard_deflects": 9,
+      "guard_ticks": 121,
+      "hits": 14,
+      "hits_gun": 0,
+      "hits_melee": 9,
+      "hp": {
+        "end": 85.6,
+        "max": 100.0,
+        "min": 85.6,
+        "repaired": 0.0,
+        "start": 100.0
+      },
+      "n": 2,
+      "rolls": 4,
+      "seconds": 12.5,
+      "self_damage": 0.0,
+      "shots": 0,
+      "spawn_delayed": 0,
+      "style": {
+        "dist_m": {
+          "1": 188,
+          "10": 11,
+          "11": 13,
+          "12": 18,
+          "13": 5,
+          "14": 5,
+          "15": 5,
+          "16": 4,
+          "17": 5,
+          "18": 7,
+          "19": 2,
+          "2": 132,
+          "3": 87,
+          "4": 120,
+          "5": 13,
+          "6": 16,
+          "7": 97,
+          "8": 10,
+          "9": 12
+        },
+        "id": "rush",
+        "kills": 14,
+        "melee_kills": 9,
+        "near_cover_ticks": 0,
+        "ticks": 750
+      }
+    },
+    {
+      "bond": {
+        "dent": 0.0,
+        "kerf": 0.0,
+        "ohm": 0.0,
+        "tonnage": 0.0
+      },
+      "cover_ticks": 1,
+      "damage_taken": 9.60000000000002,
+      "dashes": 0,
+      "enemies": {
+        "contractor": 3,
+        "patrol_cop": 3,
+        "riot_cop": 4,
+        "rocket_trooper": 1,
+        "swat": 1
+      },
+      "form_seconds": {
+        "rivet": 11.25
+      },
+      "guard_deflects": 9,
+      "guard_ticks": 89,
+      "hits": 17,
+      "hits_gun": 0,
+      "hits_melee": 9,
+      "hp": {
+        "end": 100.4,
+        "max": 110.0,
+        "min": 100.4,
+        "repaired": 0.0,
+        "start": 110.0
+      },
+      "n": 3,
+      "rolls": 3,
+      "seconds": 11.25,
+      "self_damage": 0.0,
+      "shots": 0,
+      "spawn_delayed": 0,
+      "style": {
+        "dist_m": {
+          "0": 32,
+          "1": 99,
+          "10": 5,
+          "11": 5,
+          "12": 6,
+          "13": 8,
+          "14": 10,
+          "15": 11,
+          "16": 15,
+          "2": 87,
+          "3": 94,
+          "4": 94,
+          "5": 62,
+          "6": 102,
+          "7": 24,
+          "8": 15,
+          "9": 6
+        },
+        "id": "rush",
+        "kills": 12,
+        "melee_kills": 9,
+        "near_cover_ticks": 0,
+        "ticks": 675
+      }
+    },
+    {
+      "bond": {
+        "dent": 0.0,
+        "kerf": 0.0,
+        "ohm": 0.0,
+        "tonnage": 0.0
+      },
+      "cover_ticks": 0,
+      "damage_taken": 110.0,
+      "dashes": 6,
+      "enemies": {
+        "contractor": 1,
+        "patrol_cop": 1,
+        "riot_cop": 4,
+        "rocket_trooper": 2,
+        "swat": 4
+      },
+      "form_seconds": {
+        "rivet": 21.32
+      },
+      "guard_deflects": 0,
+      "guard_ticks": 0,
+      "hits": 0,
+      "hits_gun": 0,
+      "hits_melee": 0,
+      "hp": {
+        "end": 0.0,
+        "max": 110.0,
+        "min": 0.0,
+        "repaired": 0.0,
+        "start": 110.0
+      },
+      "n": 4,
+      "rolls": 0,
+      "self_damage": 0.0,
+      "shots": 0,
+      "spawn_delayed": 0,
+      "style": {
+        "dist_m": {
+          "0": 133,
+          "1": 817,
+          "12": 1,
+          "13": 4,
+          "15": 6,
+          "2": 83,
+          "3": 84,
+          "4": 99,
+          "5": 39,
+          "8": 12
+        },
+        "id": "rush",
+        "kills": 0,
+        "melee_kills": 0,
+        "near_cover_ticks": 0,
+        "ticks": 1278
+      }
+    }
+  ]
+}
