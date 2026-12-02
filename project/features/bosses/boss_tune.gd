@@ -1,9 +1,8 @@
 class_name BossTune
 extends RefCounted
 ## wk03 CB-12: `--boss-tune=on` applies a boss row's `boss_tune` block (bosses.json) over its
-## attacks at load: {"attacks": {<attack id>: {<field>: <number>}}}, fields in FIELDS. King's press
-## slam leaps onto a player who holds the 8 m band and his charge lane is wider, so a stander
-## is punished (docs/bosses/king.md: over 0.6 against the standing bot) while a dodger clears them.
+## attacks at load: {"attacks": {<attack id>: {<field>: <number>}}}, fields in FIELDS. King's
+## charge lane is wider (2 -> 2.6 m: the standing bot is hit 0.58, was 0.25); a dodger clears it.
 ## `off` (default) is the rows as written.
 
 const FLAG: String = "--boss-tune"
