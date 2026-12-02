@@ -475,7 +475,7 @@ Needs for VC-16:
 
 ### Needs
 - **04:** a wave request and roster API so `ArenaCarArrivals` can bring a cruiser or van in through `VehicleArrival` and spawn its crew beside it. The car is then VC-02 cover and can be shot to a fuse before the crew gets out.
-- **05:** turf art for `turf_a` (it reads as nothing without it). Alley ground art. The court screen and kiosk read fine with existing props.
+- **05:** turf art for `turf_a` (it reads as nothing without it). Alley ground art. The court screen and newsstand read fine with existing props. The roof overlay hook for corner and court parapets is ready (see "For 05").
 - **01 (with the owner, call 9 b):** which faction gets the first turf and where. Places `dock_alley` and `turf_a` are ready.
 - **03/02:** none new.
 
@@ -483,3 +483,18 @@ Needs for VC-16:
 - **Call 9 (stills):** court before/after, the docks alley before/after, the turf before/after, all at 32 and 48 px/m, in `evidence/week/07-vehicles-city/stills/`.
 - **Call 9 b:** the turf's faction and place; it is a placeholder named `unassigned`.
 - **Call 11 (breakable props):** built as option a behind `--props-break` (off). Stills are in `evidence/week/07-vehicles-city/props/`. The toppled look is a placeholder (flattened and dimmed), and the knocked prop's cast shadow stays: that is an art gap for 05.
+
+### For 05: the roof overlay hook (corner and court parapets)
+`ChunkLift.roof_hook` (a `RoofOverlay`, `features/city/view/roof_overlay.gd`) runs right after each lifted roof is drawn, so an edge drawn there sits ON the roof art. No flag. While nothing is connected, it costs one `is_valid()` check per roof and draws nothing (`test_roof_overlay`).
+
+- **Connect:** `city_view.chunks.lift.roof_hook.callback = my_func`. `lift` is null under a flat view; see "Views" below.
+- **Signature:** `my_func(item: RID, roof: RoofOverlay) -> void`. Read the roof from the object's fields, which hold only during the call:
+  - `item`: the canvas item the roof went into. Draw into it, so you share its band and draw order; the transform `roof.xf` is already set on it.
+  - `roof.tile: Vector2i`: the world tile (8 m) of the roof's north-west corner.
+  - `roof.tiles: Vector2i`: the roof's size in tiles (1×1 square, 2×1 long roof, 2×2 big plate).
+  - `roof.sides_open: int`: `SIDE_N | SIDE_E | SIDE_S | SIDE_W` (1, 2, 4, 8). A side is open when any neighbouring tile inside the chunk is not a building block (a street, kerb, plaza, alley or court tile). A neighbour across the chunk edge reads closed.
+  - `roof.xf: Transform2D`: the roof's draw transform in px (rotation and the lifted centre).
+  - `roof.tex: int`: the roof's city_textures id.
+- **Helper:** `RoofOverlay.sides(chunk, at, size)` is public, for a test or a planner.
+- **Views:** the hook lives in ChunkLift, so it runs under the tilted views (p55, p70, combo). Under the flat `top` view ChunkView draws roofs itself and the hook is not called. Say if you need it there; ChunkView is at its 200-line cap, so it needs a split first.
+- **Hook commit and gate:** `8aa1ff9ad`. The full gate passes there: lint 22/22; unit tests 5807 passed, 0 failed; scenarios 71/71; parity exact; selftest and export audit pass.
