@@ -34,7 +34,7 @@ func add_post(post: RangePost, max_hp: float) -> void:
 
 
 ## One settled tick of `post`: a hit row when it was struck this tick, a kill row when it died.
-func observe(post: RangePost, tick: int, died: bool, rivet_at: Vector2) -> void:
+func observe(post: RangePost, tick: int, died: bool, rivet_at: Vector2, k: float = 1.0) -> void:
 	if post.fighter == null:
 		return
 	if _seen.get(post) != post.fighter.get_instance_id():
@@ -43,7 +43,9 @@ func observe(post: RangePost, tick: int, died: bool, rivet_at: Vector2) -> void:
 	var life: int = _lives[post]
 	var side: String = "rear" if post.last_bearing < 0.0 else "front"
 	if post.struck_tick == tick:
-		hits.append(_hit(post, tick, life, side, rivet_at))
+		var row: Dictionary = _hit(post, tick, life, side, rivet_at)
+		row["k"] = snappedf(k, 0.001)
+		hits.append(row)
 	if died:
 		kills.append(_kill(post, tick, life, side))
 

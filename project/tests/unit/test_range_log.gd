@@ -23,8 +23,9 @@ func test_hit_and_kill_rows_equal_the_plate() -> void:
 	post.note(&"chainsaw", Vector2(0, -1))
 	post.fighter.hp = 2.5
 	var died: bool = post.settle(10, _rate)
-	rl.observe(post, 10, died, Vector2(0, 4.6))
+	rl.observe(post, 10, died, Vector2(0, 4.6), 1.5)
 	var hit: Dictionary = rl.hits[0]
+	assert_almost_eq(_f(hit, "k"), 1.5, 0.001, "03: the factor the game applied")
 	assert_almost_eq(_f(hit, "amount"), post.last_damage, 0.001)
 	assert_eq(str(hit["rating"]), "effective")
 	assert_eq(str(hit["side"]), "front")

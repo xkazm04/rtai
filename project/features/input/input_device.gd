@@ -43,7 +43,7 @@ func observe(event: InputEvent, now_ms: int) -> bool:
 	pad = want == 1
 	_switched_ms = now_ms
 	switches += 1
-	if pad and event.device >= 0:
+	if pad and Input.get_connected_joypads().has(event.device):  # a scripted event has no pad
 		family = PadGlyphs.family(
 			Input.get_joy_info(event.device), Input.get_joy_name(event.device)
 		)
