@@ -9,6 +9,8 @@ const FLAG: String = "--foe-moves"
 const ESCORT_PACE_K: float = 1.2
 
 var split: bool = true
+## wk 04 AI-02: the close-range answer (squad.close_answer); ArenaSquad.step consults it first.
+var close: FoeClose = FoeClose.new()
 
 
 func _init(roster: EnemyRoster) -> void:

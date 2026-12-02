@@ -33,7 +33,7 @@ static func left(h: Fighter, arena: CombatArena) -> int:
 		return 0
 	var squad: ArenaSquad = arena.squad_ai
 	var mind: SquadMind = squad.minds.get(h.id)
-	if mind == null or arena.tick < mind.stun_until:
+	if mind == null or arena.tick < mind.stun_until or squad.gaits.close.striking(h.id):
 		return 0
 	var e: EnemyAgent = mind.agent
 	if (
