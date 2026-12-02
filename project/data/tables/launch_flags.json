@@ -357,6 +357,25 @@
       "sim": false,
       "status": "live"
     },
+    "bot_style": {
+      "added": "2026-12-01",
+      "area": "04",
+      "before": "brawl",
+      "default": "brawl",
+      "flag": "--bot-style",
+      "kind": "dev",
+      "lane": "wk-04-ai",
+      "note": "wk 04 AI-11: the gauntlet bot's play style (BotStyle); brawl = the n-series brawler, byte-identical",
+      "retire": "keep: measurement option",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "brawl",
+        "kite",
+        "rush",
+        "camp"
+      ]
+    },
     "bot_switch": {
       "added": "2026-12-01",
       "area": "02",
@@ -641,6 +660,41 @@
         "wheel"
       ]
     },
+    "cop_fire": {
+      "added": "2026-12-01",
+      "area": "04",
+      "before": "off",
+      "default": "off",
+      "flag": "--cop-fire",
+      "kind": "experiment",
+      "lane": "wk-04-ai",
+      "note": "wk 04 AI-08: city cop rounds told by an aim (M_AIM) and stopped at Rivet (stop), and hurting him (on); off = today; sim true once 09 un-pins test_flag_registry (FP-5)",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "stop",
+        "on"
+      ]
+    },
+    "cop_pursuit": {
+      "added": "2026-12-01",
+      "area": "04",
+      "before": "off",
+      "default": "off",
+      "flag": "--cop-pursuit",
+      "kind": "experiment",
+      "lane": "wk-04-ai",
+      "note": "wk 04 AI-09: dispatched police cars see and pursue Rivet; off = today (park at the last-seen point); sim true once 09 un-pins test_flag_registry (FP-5)",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "cop_step": {
       "added": "2026-12-01",
       "area": "05",
@@ -666,6 +720,23 @@
       "retire": "keep: dev",
       "sim": true,
       "status": "live"
+    },
+    "crowd_fear": {
+      "added": "2026-12-01",
+      "area": "04",
+      "before": "off",
+      "default": "off",
+      "flag": "--crowd-fear",
+      "kind": "experiment",
+      "lane": "wk-04-ai",
+      "note": "wk 04 AI-13: pedestrian fear that lasts (M_SHAKEN) and spreads; off = today; sim true once 09 un-pins test_flag_registry (FP-5)",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "crowd_readback": {
       "added": "2026-12-01",
@@ -946,6 +1017,23 @@
       "sim": false,
       "status": "live"
     },
+    "foe_close": {
+      "added": "2026-12-01",
+      "area": "04",
+      "before": "run",
+      "default": "run",
+      "flag": "--foe-close",
+      "kind": "experiment",
+      "lane": "wk-04-ai",
+      "note": "wk 04 AI-02: a ranged gunman with a melee alt_weapon answers a rush inside danger_m with a told strike (FoeClose); run = today (turns and runs); overrides enemies.json squad.close_answer; sim true once 09 un-pins test_flag_registry (FP-5)",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "run",
+        "answer"
+      ]
+    },
     "foe_cover": {
       "added": "2026-12-01",
       "area": "04",
@@ -1023,6 +1111,23 @@
       "retire": "keep: dev",
       "sim": true,
       "status": "live"
+    },
+    "foe_legs": {
+      "added": "2026-12-01",
+      "area": "04",
+      "before": "cancel",
+      "default": "cancel",
+      "flag": "--foe-legs",
+      "kind": "experiment",
+      "lane": "wk-04-ai",
+      "note": "wk 04 AI-03: a SWAT pair leg runs until it arrives (commit); cancel = today (FoeSigPair._decide cancels it); sim true once 09 un-pins test_flag_registry (FP-5)",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "cancel",
+        "commit"
+      ]
     },
     "foe_mix": {
       "added": "2026-12-01",
@@ -1620,6 +1725,23 @@
       "retire": "7 days after default ON",
       "sim": false,
       "status": "live"
+    },
+    "jam_break": {
+      "added": "2026-12-01",
+      "area": "04",
+      "before": "off",
+      "default": "off",
+      "flag": "--jam-break",
+      "kind": "experiment",
+      "lane": "wk-04-ai",
+      "note": "wk 04 AI-14: do not block the junction box, and a stuck reservation releases; off = today; sim true once 09 un-pins test_flag_registry (FP-5)",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "kerf_cruise_wings": {
       "added": "2026-12-01",
@@ -3003,6 +3125,23 @@
       "sim": true,
       "status": "live"
     },
+    "siren_yield": {
+      "added": "2026-12-01",
+      "area": "04",
+      "before": "off",
+      "default": "off",
+      "flag": "--siren-yield",
+      "kind": "experiment",
+      "lane": "wk-04-ai",
+      "note": "wk 04 AI-10: traffic pulls over for an engaged police car behind it; off = today; sim true once 09 un-pins test_flag_registry (FP-5)",
+      "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "skip_prologue": {
       "added": "2026-12-01",
       "area": "01",
@@ -3469,6 +3608,23 @@
       "retire": "keep: dev",
       "sim": false,
       "status": "live"
+    },
+    "witness": {
+      "added": "2026-12-01",
+      "area": "04",
+      "before": "off",
+      "default": "off",
+      "flag": "--witness",
+      "kind": "experiment",
+      "lane": "wk-04-ai",
+      "note": "wk 04 AI-15: a pedestrian who saw a kill and lives 8 s calls the police; off = today; sim true once 09 un-pins test_flag_registry (FP-5)",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "wound_hold": {
       "added": "2026-12-01",

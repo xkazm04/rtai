@@ -21,6 +21,8 @@ var move_use: float
 var form_use: float
 var large_tell_bonus: float
 var threat_weights: Dictionary[StringName, float] = {}
+## wk 04 AI-11: how it moves in a fight (BotStyle; brawl = the n-series brawler, unchanged).
+var style: BotStyle = BotStyle.named("brawl")
 ## wk 02 CL-10: test_player.json `spend` (extra_min_value, max_rerolls); {} when absent.
 var spend_rules: Dictionary = {}
 var _pick_values: Dictionary = {}
@@ -50,6 +52,7 @@ static func shipped(profile_id: StringName) -> BotProfile:
 		profile._pick_values = table.object(table.raw, "pick_values")
 		profile.spend_rules = table.raw.get("spend", {})
 		profile.threat_weights.assign(table.object(table.raw, "threat_weights"))
+		profile.style = BotStyle.named(LaunchArgs.value("--bot-style"))
 		return profile if table.ok() else null
 	return null
 

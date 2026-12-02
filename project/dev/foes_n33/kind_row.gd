@@ -21,6 +21,12 @@ var survived: int = 0
 var removed: int = 0
 var causes: Dictionary[String, int] = {}
 var death_m: Array[float] = []
+## wk 04 AI-01 (kind_rush.gd); close_strikes: AI-02 close-strike blows (FoeClose).
+var rush_entries: int = 0
+var rush_answered: int = 0
+var rush_free_kills: int = 0
+var back_near_ticks: int = 0
+var close_strikes: int = 0
 
 
 func _init() -> void:
@@ -52,4 +58,9 @@ func to_dict() -> Dictionary:
 		"removed": removed,
 		"death_causes": causes,
 		"death_m": death_m,
+		"rush_entries": rush_entries,
+		"rush_answered": rush_answered,
+		"rush_free_kills": rush_free_kills,
+		"back_near_ticks": back_near_ticks,
+		"close_strikes": close_strikes,
 	}

@@ -1,0 +1,70 @@
+{
+  "alive": 2769,
+  "classes": {
+    "contractor": {
+      "back": 934,
+      "close": 1374,
+      "fire": 855,
+      "flank": 3348,
+      "hold": 1504,
+      "tell": 43
+    },
+    "patrol_cop": {
+      "back": 7457,
+      "close": 9344,
+      "cover": 243,
+      "fire": 2798,
+      "flee": 1271,
+      "hold": 732,
+      "tell": 105
+    },
+    "riot_cop": {
+      "back": 3551,
+      "close": 2152,
+      "fire": 21,
+      "hold": 153,
+      "tell": 693
+    },
+    "rocket_trooper": {
+      "back": 416,
+      "close": 480,
+      "fire": 11,
+      "hold": 468,
+      "tell": 611
+    },
+    "swat": {
+      "back": 1015,
+      "close": 651,
+      "fire": 285,
+      "flank": 314,
+      "hold": 489,
+      "tell": 15
+    }
+  },
+  "flank": 314,
+  "legs": [
+    {
+      "arrived": false,
+      "goal_m": 32.2792358398438,
+      "start": 2942,
+      "ticks": 98,
+      "wave": 3
+    },
+    {
+      "arrived": false,
+      "goal_m": 33.1615600585938,
+      "start": 2977,
+      "ticks": 97,
+      "wave": 3
+    },
+    {
+      "arrived": false,
+      "goal_m": 25.6463031768799,
+      "start": 3091,
+      "ticks": 119,
+      "wave": 3
+    }
+  ],
+  "schema": "gtai.foes-pair/1",
+  "seed": 7
+}

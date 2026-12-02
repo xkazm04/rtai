@@ -1,0 +1,25 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[INFO] gauntlet: test player bound: average, greedy picks, seed 8
+[INFO] gauntlet: wave 1 tick 272 block 1, 1 alive
+[INFO] gauntlet: wave 2 tick 1705 block 2, 1 alive
+[INFO] gauntlet: wave 3 tick 2918 block 3, 1 alive
+[INFO] gauntlet: wave 4 tick 3902 block 4, 1 alive
+[INFO] gauntlet: wave 5 tick 4474 block 5, 1 alive
+[INFO] gauntlet: wave 6 tick 5867 block 6, 1 alive
+[INFO] gauntlet: wave 7 tick 7783 block 7, 1 alive
+[INFO] gauntlet: wave 8 tick 9884 block 8, 1 alive
+[INFO] gauntlet: wave 9 tick 12259 block 9, 1 alive
+[INFO] gauntlet: wave 10 tick 14296 block 10, 1 alive
+[INFO] gauntlet: move opening CRACK on war_machine #105, accepted true
+[INFO] gauntlet: tick 16827, segment 10
+[INFO] rocket-probe: wave 1 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 2 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 3 rocket_hits 0 troopers 2
+[INFO] rocket-probe: wave 4 rocket_hits 0 troopers 2
+[INFO] rocket-probe: wave 5 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 6 rocket_hits 0 troopers 1
+[INFO] rocket-probe: wave 7 rocket_hits 6 troopers 4
+[INFO] rocket-probe: wave 8 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 9 rocket_hits 0 troopers 2
+[INFO] rocket-probe: wave 10 rocket_hits 0 troopers 0

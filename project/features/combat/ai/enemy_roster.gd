@@ -74,6 +74,7 @@ var max_shooters: int = 2:
 		signature = "none"  # The prologue and pit keep legacy squad rules unless --foe-sig is set.
 		gun_reload = false  # n34 FoePress: the trigger-only cooldown and the full ranged retreat
 		ranged_panic_scale = 1.0
+		close = FoeCloseRow.new()  # wk 04 AI-02: a capped stage keeps the run from a rush
 var max_shooters_share: float = 0.0
 var max_shooters_min: int = 0
 var max_melee: int = 2
@@ -95,6 +96,7 @@ var cover_sticky: bool = false  # n32 foes: squad.cover_hold "sticky" (SquadCove
 ## n31 lever 5: production squad members fire their own weapon (FoeOwnGun) at own_damage.
 var own_weapons: bool = false
 var own_damage: Dictionary[StringName, float] = {}
+var close: FoeCloseRow = FoeCloseRow.new()
 var fire_preset_known: bool = true
 var _explicit: Dictionary[StringName, Archetype] = {}
 var _fire_share: Dictionary[String, float] = {}
@@ -120,6 +122,7 @@ static func shipped(path: String = TABLE, production: bool = false) -> EnemyRost
 			a.uses_cover = a.cover_bias > 0.0
 		r.archetypes[a.id] = a
 	r._squad(t, t.object(t.raw, "squad"))
+	r.close = FoeCloseRow.read(t, t.object(t.raw, "squad"))
 	var fire: String = LaunchArgs.value("--foe-fire")
 	if production and not fire.is_empty():
 		r.fire_preset_known = r.apply_fire_preset(fire)
@@ -183,12 +186,8 @@ func _squad(t: DataTable, s: Dictionary) -> void:
 func _read_fire_presets(t: DataTable, presets: Dictionary) -> void:
 	for pid: String in presets:
 		var row: Dictionary = t.object(presets, pid)
-		_fire_share[pid] = max_shooters_share
-		if row.has("max_shooters_share"):
-			_fire_share[pid] = t.num(row, "max_shooters_share")
-		var dmg: Dictionary = (
-			t.object(row, "own_weapon_damage") if row.has("own_weapon_damage") else {}
-		)
+		_fire_share[pid] = row.get("max_shooters_share", max_shooters_share)
+		var dmg: Dictionary = row.get("own_weapon_damage", {})
 		for wid: String in dmg:
 			_fire_damage["%s:%s" % [pid, wid]] = t.num(dmg, wid)
 

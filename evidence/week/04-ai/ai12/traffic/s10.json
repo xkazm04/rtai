@@ -1,0 +1,12 @@
+{
+ "schema": "gtai.traffic-jam/1",
+ "seed": 10,
+ "seconds": 120.0,
+ "backend": "native",
+ "cars_seen": 122,
+ "stuck_gone": 71,
+ "stuck_gone_per_10min": 355.0,
+ "standstill_p50_s": 0.4,
+ "standstill_p99_s": 113.72,
+ "junction_entries_per_min": 319.5
+}

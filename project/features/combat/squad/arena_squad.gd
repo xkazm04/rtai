@@ -155,7 +155,7 @@ func step(h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
 		mind.shield.step(mind, h, arena, _map)
 	elif mind.sig is FoeSigPlant and (mind.sig as FoeSigPlant).engages(mind, h, self):
 		shot = (mind.sig as FoeSigPlant).step(mind, h, pit, _map)
-	else:
+	elif not gaits.close.step(mind, h, arena, _map, pit):
 		var desired: Vector2 = shield_cover.velocity(mind, self, _map, _fallen)
 		if h.swing_left > 0:
 			desired = Vector2.ZERO

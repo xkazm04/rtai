@@ -1,0 +1,64 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[INFO] gauntlet: test player bound: average, greedy picks, seed 7
+[INFO] gauntlet: wave 1 tick 272 block 1, 1 alive
+[INFO] gauntlet: wave 2 tick 1997 block 2, 1 alive
+[INFO] gauntlet: wave 3 tick 2930 block 3, 1 alive
+[INFO] gauntlet: wave 4 tick 4079 block 4, 1 alive
+[INFO] gauntlet: move opening BLINK on riot_cop #40, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #46, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #49, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #45, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #50, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #50, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #50, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #50, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #46, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #45, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #46, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #46, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #46, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #49, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #45, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #46, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #40, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #49, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #40, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #45, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #49, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #50, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #50, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #40, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #49, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #46, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #49, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #50, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #49, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #46, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #49, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #46, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #45, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #50, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #46, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #40, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #50, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #49, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #40, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #46, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #45, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #50, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #45, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #50, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #50, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #50, accepted false
+[INFO] gauntlet: move opening BLINK on riot_cop #50, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #50, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #45, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #45, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #40, accepted true
+[INFO] gauntlet: move opening BLINK on riot_cop #40, accepted true
+[INFO] gauntlet: tick 5394, segment 4
+[INFO] rocket-probe: wave 1 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 2 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 3 rocket_hits 2 troopers 1
+[INFO] rocket-probe: wave 4 rocket_hits 2 troopers 1

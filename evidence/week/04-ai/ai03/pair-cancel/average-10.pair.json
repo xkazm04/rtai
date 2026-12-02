@@ -1,0 +1,175 @@
+{
+  "alive": 3822,
+  "classes": {
+    "contractor": {
+      "back": 146,
+      "close": 413,
+      "fire": 123,
+      "flank": 327,
+      "hold": 328,
+      "tell": 7
+    },
+    "patrol_cop": {
+      "back": 3909,
+      "close": 7312,
+      "cover": 36,
+      "fire": 1013,
+      "flee": 1224,
+      "hold": 405,
+      "tell": 49
+    },
+    "riot_cop": {
+      "back": 1133,
+      "close": 2419,
+      "fire": 26,
+      "hold": 238,
+      "tell": 876
+    },
+    "rocket_trooper": {
+      "back": 519,
+      "close": 438,
+      "fire": 10,
+      "hold": 368,
+      "tell": 491
+    },
+    "swat": {
+      "back": 258,
+      "close": 949,
+      "fire": 369,
+      "flank": 805,
+      "hold": 1422,
+      "tell": 19
+    }
+  },
+  "flank": 805,
+  "legs": [
+    {
+      "arrived": false,
+      "goal_m": 20.4535732269287,
+      "start": 3048,
+      "ticks": 57,
+      "wave": 4
+    },
+    {
+      "arrived": false,
+      "goal_m": 22.6539916992188,
+      "start": 3036,
+      "ticks": 74,
+      "wave": 4
+    },
+    {
+      "arrived": false,
+      "goal_m": 6.21511030197144,
+      "start": 3178,
+      "ticks": 18,
+      "wave": 4
+    },
+    {
+      "arrived": false,
+      "goal_m": 10.2756567001343,
+      "start": 3180,
+      "ticks": 16,
+      "wave": 4
+    },
+    {
+      "arrived": true,
+      "goal_m": 6.02122497558594,
+      "start": 3197,
+      "ticks": 71,
+      "wave": 4
+    },
+    {
+      "arrived": true,
+      "goal_m": 8.96305656433105,
+      "start": 3296,
+      "ticks": 90,
+      "wave": 4
+    },
+    {
+      "arrived": true,
+      "goal_m": 9.06878471374512,
+      "start": 3308,
+      "ticks": 101,
+      "wave": 4
+    },
+    {
+      "arrived": true,
+      "goal_m": 2.30913829803467,
+      "start": 3393,
+      "ticks": 33,
+      "wave": 4
+    },
+    {
+      "arrived": true,
+      "goal_m": 5.15952301025391,
+      "start": 3410,
+      "ticks": 48,
+      "wave": 4
+    },
+    {
+      "arrived": true,
+      "goal_m": 5.66763401031494,
+      "start": 3433,
+      "ticks": 55,
+      "wave": 4
+    },
+    {
+      "arrived": false,
+      "goal_m": 0.882890284061432,
+      "start": 3523,
+      "ticks": 1,
+      "wave": 4
+    },
+    {
+      "arrived": true,
+      "goal_m": 5.08807039260864,
+      "start": 3465,
+      "ticks": 66,
+      "wave": 4
+    },
+    {
+      "arrived": false,
+      "goal_m": 0.855218112468719,
+      "start": 3540,
+      "ticks": 1,
+      "wave": 4
+    },
+    {
+      "arrived": true,
+      "goal_m": 3.21832180023193,
+      "start": 3587,
+      "ticks": 26,
+      "wave": 4
+    },
+    {
+      "arrived": true,
+      "goal_m": 4.71764039993286,
+      "start": 3595,
+      "ticks": 52,
+      "wave": 4
+    },
+    {
+      "arrived": true,
+      "goal_m": 3.14532780647278,
+      "start": 3619,
+      "ticks": 35,
+      "wave": 4
+    },
+    {
+      "arrived": true,
+      "goal_m": 1.90541017055511,
+      "start": 3653,
+      "ticks": 11,
+      "wave": 4
+    },
+    {
+      "arrived": true,
+      "goal_m": 2.18853044509888,
+      "start": 3725,
+      "ticks": 15,
+      "wave": 4
+    }
+  ],
+  "schema": "gtai.foes-pair/1",
+  "seed": 10
+}

@@ -36,7 +36,7 @@ export function sd(xs) {
 function emptyPool() {
   return { n: 0, alive_ticks: 0, stun_ticks: 0, side_ticks: 0, counts: Object.fromEntries(CLASSES.map((c) => [c, 0])),
     hist: [], bin: 0.5, first: [], never: 0, releases: 0, damage: 0, life: [], survived: 0, removed: 0, causes: {},
-    deathM: [], perSeed: [] };
+    deathM: [], perSeed: [], rush: 0, answered: 0, freeKills: 0, backNear: 0, closeStrikes: 0 };
 }
 
 function addKind(p, k, seed) {
@@ -48,6 +48,8 @@ function addKind(p, k, seed) {
   p.damage += k.damage_to_rivet; p.life.push(...k.life_s); p.survived += k.survived; p.removed += k.removed ?? 0;
   for (const [c, v] of Object.entries(k.death_causes)) p.causes[c] = (p.causes[c] ?? 0) + v;
   p.deathM.push(...k.death_m);
+  p.rush += k.rush_entries ?? 0; p.answered += k.rush_answered ?? 0; p.freeKills += k.rush_free_kills ?? 0;
+  p.backNear += k.back_near_ticks ?? 0; p.closeStrikes += k.close_strikes ?? 0;
   if (k.alive_ticks > 0) p.perSeed.push({ seed, shares: Object.fromEntries(CLASSES.map((c) => [c, (k.counts[c] ?? 0) / k.alive_ticks])) });
 }
 
@@ -66,8 +68,16 @@ function row(kind, p, hz) {
     life_p50_s: pct(p.life, 0.5), deaths: p.life.length, survived: p.survived, removed: p.removed,
     death_causes: Object.fromEntries(Object.entries(p.causes).sort((a, b) => b[1] - a[1])),
     death_m_p50: pct(p.deathM, 0.5),
+    ...rushCols(p),
     per_seed: p.perSeed,
   };
+}
+
+/** wk 04 AI-01: rush entries and what came of them (shares of entries), back-turned share of alive ticks. */
+export function rushCols(p) {
+  const of = (x) => (p.rush ? round(x / p.rush, 4) : null);
+  return { rush_n: p.rush, rush_answered: of(p.answered), rush_free_kill: of(p.freeKills),
+    back_near: round(p.alive_ticks ? p.backNear / p.alive_ticks : 0, 4), close_strikes: p.closeStrikes };
 }
 
 /** Pools run files into { kinds: [...], waves: {reached, seeds}, runs: [...] }. */
@@ -100,7 +110,7 @@ const num = (x, d = 1) => (x == null ? '-' : Number(x).toFixed(d));
 
 /** The kinds.md body: method paragraph (meta.method), waves reached, one row per kind. */
 export function markdown(sum, meta = {}) {
-  const head = `| kind | n | alive s | ${CLASSES.join(' | ')} | side | dist p10/p50/p90 m | first rel p50 s | rel/s | dmg/min | life p50 s | deaths by cause | death m p50 |`;
+  const head = `| kind | n | alive s | ${CLASSES.join(' | ')} | side | dist p10/p50/p90 m | first rel p50 s | rel/s | dmg/min | life p50 s | deaths by cause | death m p50 | rush n | answered % | free kill % | back near % |`;
   const sep = '|' + ' --- |'.repeat(head.split('|').length - 2);
   const lines = [`# Foe kinds: what each kind does (${meta.title ?? 'base'})`, '', ...(meta.method ? [meta.method, ''] : [])];
   lines.push(`Runs: ${sum.runs}. Waves reached (seeds reaching wave n): ` +
@@ -111,7 +121,7 @@ export function markdown(sum, meta = {}) {
     const causes = Object.entries(k.death_causes).map(([c, v]) => `${c} ${v}`).join(', ') || '-';
     lines.push(`| ${k.kind} | ${k.n} | ${num(k.alive_s, 0)} | ${shares} | ${pc(k.side_share)} | ${num(k.dist_m.p10)}/${num(k.dist_m.p50)}/${num(k.dist_m.p90)} | ` +
       `${num(k.first_release_p50_s, 2)} (${k.released_any} of ${k.released_any + k.never_released}) | ${num(k.releases_per_s, 2)} | ${num(k.damage_per_min, 2)} | ` +
-      `${num(k.life_p50_s)} | ${causes} | ${num(k.death_m_p50)} |`);
+      `${num(k.life_p50_s)} | ${causes} | ${num(k.death_m_p50)} | ${k.rush_n} | ${pc(k.rush_answered)} | ${pc(k.rush_free_kill)} | ${pc(k.back_near)} |`);
   }
   lines.push('', `Unattributed damage to Rivet (no foe kind could be named): ${sum.unattributed_damage}.`);
   return lines.join('\n') + '\n';

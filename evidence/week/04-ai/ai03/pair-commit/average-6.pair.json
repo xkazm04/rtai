@@ -1,0 +1,234 @@
+{
+  "alive": 7913,
+  "classes": {
+    "contractor": {
+      "back": 1078,
+      "close": 2666,
+      "cover": 48,
+      "fire": 839,
+      "flank": 1652,
+      "flee": 264,
+      "hold": 2366,
+      "tell": 45
+    },
+    "patrol_cop": {
+      "back": 7377,
+      "close": 10379,
+      "cover": 75,
+      "fire": 2166,
+      "flee": 1419,
+      "hold": 935,
+      "tell": 88
+    },
+    "riot_cop": {
+      "back": 406,
+      "close": 2933,
+      "fire": 22,
+      "hold": 95,
+      "tell": 752
+    },
+    "robot_gunner": {
+      "back": 272,
+      "close": 468,
+      "fire": 231,
+      "hold": 684,
+      "tell": 396
+    },
+    "robot_thug": {
+      "back": 120,
+      "close": 1322,
+      "fire": 6,
+      "hold": 9,
+      "tell": 353
+    },
+    "rocket_trooper": {
+      "back": 2118,
+      "close": 1077,
+      "fire": 16,
+      "hold": 952,
+      "tell": 1165
+    },
+    "sentry_turret": {
+      "back": 290,
+      "close": 15,
+      "fire": 795,
+      "hold": 4510,
+      "tell": 936
+    },
+    "swat": {
+      "back": 1654,
+      "close": 1693,
+      "fire": 648,
+      "flank": 1671,
+      "flee": 46,
+      "hold": 2166,
+      "tell": 35
+    },
+    "war_machine": {
+      "back": 185,
+      "close": 150,
+      "fire": 11,
+      "hold": 608,
+      "tell": 552
+    }
+  },
+  "flank": 1671,
+  "legs": [
+    {
+      "arrived": false,
+      "goal_m": 31.504093170166,
+      "start": 2459,
+      "ticks": 150,
+      "wave": 3
+    },
+    {
+      "arrived": false,
+      "goal_m": 26.1719570159912,
+      "start": 2610,
+      "ticks": 70,
+      "wave": 3
+    },
+    {
+      "arrived": false,
+      "goal_m": 16.7207717895508,
+      "start": 2719,
+      "ticks": 66,
+      "wave": 3
+    },
+    {
+      "arrived": false,
+      "goal_m": 13.960675239563,
+      "start": 2849,
+      "ticks": 28,
+      "wave": 3
+    },
+    {
+      "arrived": true,
+      "goal_m": 10.0861835479736,
+      "start": 2979,
+      "ticks": 113,
+      "wave": 3
+    },
+    {
+      "arrived": false,
+      "goal_m": 20.852819442749,
+      "start": 3902,
+      "ticks": 120,
+      "wave": 4
+    },
+    {
+      "arrived": false,
+      "goal_m": 15.4933481216431,
+      "start": 4073,
+      "ticks": 1,
+      "wave": 4
+    },
+    {
+      "arrived": false,
+      "goal_m": 15.3806428909302,
+      "start": 4093,
+      "ticks": 28,
+      "wave": 4
+    },
+    {
+      "arrived": true,
+      "goal_m": 8.55863475799561,
+      "start": 4353,
+      "ticks": 85,
+      "wave": 4
+    },
+    {
+      "arrived": true,
+      "goal_m": 5.8267035484314,
+      "start": 4440,
+      "ticks": 55,
+      "wave": 4
+    },
+    {
+      "arrived": true,
+      "goal_m": 5.39881181716919,
+      "start": 4502,
+      "ticks": 50,
+      "wave": 4
+    },
+    {
+      "arrived": true,
+      "goal_m": 4.74582529067993,
+      "start": 4559,
+      "ticks": 46,
+      "wave": 4
+    },
+    {
+      "arrived": true,
+      "goal_m": 7.83202886581421,
+      "start": 4632,
+      "ticks": 77,
+      "wave": 4
+    },
+    {
+      "arrived": false,
+      "goal_m": 31.311674118042,
+      "start": 8761,
+      "ticks": 150,
+      "wave": 7
+    },
+    {
+      "arrived": false,
+      "goal_m": 21.6634674072266,
+      "start": 8912,
+      "ticks": 69,
+      "wave": 7
+    },
+    {
+      "arrived": false,
+      "goal_m": 15.188551902771,
+      "start": 9015,
+      "ticks": 3,
+      "wave": 7
+    },
+    {
+      "arrived": false,
+      "goal_m": 11.840407371521,
+      "start": 9131,
+      "ticks": 79,
+      "wave": 7
+    },
+    {
+      "arrived": true,
+      "goal_m": 10.3051977157593,
+      "start": 9225,
+      "ticks": 130,
+      "wave": 7
+    },
+    {
+      "arrived": false,
+      "goal_m": 10.0992803573608,
+      "start": 9362,
+      "ticks": 28,
+      "wave": 7
+    },
+    {
+      "arrived": false,
+      "goal_m": 30.1198616027832,
+      "start": 10405,
+      "ticks": 150,
+      "wave": 8
+    },
+    {
+      "arrived": true,
+      "goal_m": 10.2573699951172,
+      "start": 10665,
+      "ticks": 114,
+      "wave": 8
+    },
+    {
+      "arrived": false,
+      "goal_m": 21.9181327819824,
+      "start": 10837,
+      "ticks": 70,
+      "wave": 8
+    }
+  ],
+  "schema": "gtai.foes-pair/1",
+  "seed": 6
+}

@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[INFO] gauntlet: test player bound: average, greedy picks, seed 6
+[INFO] gauntlet: wave 1 tick 272 block 1, 1 alive
+[INFO] gauntlet: wave 2 tick 1195 block 2, 1 alive
+[INFO] gauntlet: wave 3 tick 2403 block 3, 1 alive
+[INFO] gauntlet: wave 4 tick 3720 block 4, 1 alive
+[INFO] gauntlet: wave 5 tick 5320 block 5, 1 alive
+[INFO] gauntlet: wave 6 tick 7494 block 6, 1 alive
+[INFO] gauntlet: wave 7 tick 8696 block 7, 1 alive
+[INFO] gauntlet: wave 8 tick 10333 block 8, 1 alive
+[INFO] gauntlet: tick 11909, segment 8
+[INFO] rocket-probe: wave 1 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 2 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 3 rocket_hits 0 troopers 1
+[INFO] rocket-probe: wave 4 rocket_hits 2 troopers 1
+[INFO] rocket-probe: wave 5 rocket_hits 0 troopers 1
+[INFO] rocket-probe: wave 6 rocket_hits 0 troopers 0
+[INFO] rocket-probe: wave 7 rocket_hits 1 troopers 1
+[INFO] rocket-probe: wave 8 rocket_hits 1 troopers 2
