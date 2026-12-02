@@ -868,3 +868,18 @@ msgstr "Turn the aimed dummy"
 
 msgid "RANGE__TURN_ALL"
 msgstr "Turn all dummies"
+
+msgid "MENU__NEW_GAME"
+msgstr "New game"
+
+msgid "MENU__NEW_GAME_ASK"
+msgstr "Start a new game? It replaces the autosaves."
+
+msgid "MENU__CONTINUE_AT"
+msgstr "Continue: {quest}, {beat}, {minutes} min"
+
+msgid "MENU__MODE_ARENA"
+msgstr "Arena"
+
+msgid "MENU__MODE_ARENA_HINT"
+msgstr "The showcase arena and its stations"

@@ -60,6 +60,8 @@ func build() -> void:
 ## The title; `can_continue` adds Continue (the last beat checkpoint) above Start.
 func show_title(can_continue: bool = false) -> void:
 	build()
+	if Quest1TitleShell.show(self, can_continue):  # UX-10: the title on the menu shell
+		return
 	_clear()
 	_label(_t(&"SLICE__TITLE", "RTAI: Uprising"), 56, Ink.INK)
 	_label(_chapter_title(), 34, Ink.VERMILION)
