@@ -111,3 +111,19 @@ func _shot() -> Shot:
 	s.weapon = &"pistol"
 	s.damage = 1.0
 	return s
+
+
+func test_the_hint_api_for_06() -> void:
+	var car: VehicleBody = _svc.spawn_parked(&"sedan", Vector2(2, 0), Vector2.RIGHT)
+	assert_null(ArenaCarSeat.near_car(_svc, Vector2.ZERO), "seat off: nothing to get into")
+	_seat()
+	assert_same(ArenaCarSeat.near_car(_svc, Vector2.ZERO), car)
+	assert_null(ArenaCarSeat.near_car(_svc, Vector2(30, 0)))
+	assert_null(ArenaCarSeat.in_car(_svc))
+	_arena.rivet.pos = Vector2.ZERO
+	@warning_ignore("return_value_discarded")
+	_svc.try_enter(_cars.player_pos())
+	assert_same(ArenaCarSeat.in_car(_svc), car)
+	assert_null(ArenaCarSeat.near_car(_svc, Vector2.ZERO), "already in one")
+	assert_eq(ArenaCarCombat.screen_anchor(car), car.pos * SimConst.PX_PER_M)
+	assert_null(ArenaCarCombat.of(_arena), "no car combat attached")

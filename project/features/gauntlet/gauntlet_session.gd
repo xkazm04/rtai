@@ -8,6 +8,8 @@ var bonuses: GauntletBonusApply
 ## n31 melee 03: the signature-kill feed (BrutalityHook); on by default since 03p3, null with
 ## `--kill-feed=off` (SignatureKills.feed_on).
 var kills_hook: BrutalityHook
+## w07 VC-06: the street's parked cars (null without --street-cars).
+var cars: GauntletCars
 
 
 static func open_street(
@@ -33,6 +35,7 @@ static func open_street(
 	GauntletCombat.install(s.stage, s.world.context(), run)
 	s.stage.hooks.append(s.street)
 	s.street.setup(s.stage, s.world.context())
+	s.cars = GauntletCars.attach(s.world, s.stage, s.street)
 	if SignatureKills.feed_on():  # n31 melee 03p3: on unless --kill-feed=off
 		@warning_ignore("return_value_discarded")
 		s.install_kills()
