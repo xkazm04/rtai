@@ -292,3 +292,63 @@ Not done, because there was no GPU window. `play_takes.mjs` now passes `--pick-h
 - Takes.
 - The CL-10 yard arms.
 - CL-17.
+
+
+# Session 3 (saved by the director from the builder's final message)
+
+- **Branch:** last commit `f99469134`, with int-week `0d628afe8` merged in.
+- **Gate:** passes: lint 22/22; unit 5,779 passed, 0 failed; scenarios 71/71; parity, selftest and release compile (1,196 loaded, 0 failed).
+- **Defaults:** none changed.
+
+## CL-10 in the yard: MISS, `--purse` stays off (`f99469134`)
+Setup: 20 seeds, scout picks, intel and counter on, purse off vs on, at a re-roll price of 20 and a second card at 40.
+
+| | Purse off | Purse on |
+|---|---|---|
+| Average bot, median death wave | 5 | 5 |
+| Average bot, alive past wave 10 | 1/20 | 2/20 |
+| HP lost in waves 1-4 | 106.1 | 106.5 |
+| Expert bot, median death wave | 5 | 5 |
+| Expert bot, alive past wave 10 | 2/20 | 2/20 |
+| Seeds where the expert dies later than the average bot | 5/20 | 5/20 |
+
+- Scrap per ordinary wave: 27.6. The target at the retuned price of 20 is 20-30, so it holds.
+- The bar misses on the street and in the yard alike.
+
+## Stills (`e4ba7cf98`)
+`project/dev/gauntlet/pick_stills.tscn` stages the real pick screen (seed 7, street, wave 4, intel and purse on, 45 scrap) and the workshop (mid fixture, 120 salvage).
+
+| | 1920×1080 | 1280×800 |
+|---|---|---|
+| Pick screen | `evidence/week/02-core-loop-economy/stills/pick_boss_intel_purse_1920x1080.png` | `evidence/week/02-core-loop-economy/stills/pick_boss_intel_purse_1280x800.png` |
+| Workshop | `evidence/week/02-core-loop-economy/stills/workshop_mid_1920x1080.png` | `evidence/week/02-core-loop-economy/stills/workshop_mid_1280x800.png` |
+
+What the stills show:
+- **Banner:** "Next: War machine" and its weak types.
+- **Pips:** chainsaw up-chevrons, pistol ring.
+- **Spend bar:** re-roll 20 and second card 40, both enabled.
+- **Workshop:** owned rows greyed; Hull III disabled until Hull II is owned.
+
+Not done:
+- a street drawn behind the stills;
+- a bot film of a real run;
+- a re-roll take.
+
+## Decision line (session 3)
+- [2026-12-02] MEASURE + DECISION purse flip, yard (`evidence/week/02-core-loop-economy/flip/{K1,P1}-survival-*`).
+  - Setup: 20 seeds, scout picks, intel and counter on, purse off vs on, re-roll 20, second card 40.
+  - Average bot: median death wave 5 in both arms; alive past wave 10 rose from 1/20 to 2/20.
+  - Expert bot: median death wave 5 in both arms; alive past wave 10 stayed 2/20.
+  - The expert outlived the average bot on 5/20 seeds in both arms.
+  - HP lost in waves 1-4: 106.1 → 106.5.
+  - Scrap per ordinary wave: 27.6, inside the 20-30 target at a re-roll price of 20.
+
+  The bar misses in both modes, so `--purse` stays off.
+
+## Needs
+- **06's `card_reroll` and `card_extra` driving the spend bar:** done on int-week by 06 (`2366241c0`).
+- **CL-17:** held for integration.
+
+## For the owner
+- **Stills:** the pick-screen and workshop stills are ready.
+- **J1:** unchanged. The stomp floor is the lever.
