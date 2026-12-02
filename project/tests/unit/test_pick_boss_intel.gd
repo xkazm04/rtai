@@ -6,6 +6,16 @@ var run: GauntletRun
 var session: GauntletSession
 var waves: GauntletWaves
 
+var _guard: TestStateGuard  # 09 CH-04: the street installs the shipped InputMap
+
+
+func before_all() -> void:
+	_guard = TestStateGuard.snapshot(get_tree())
+
+
+func after_all() -> void:
+	_guard.restore(get_tree())
+
 
 func before_each() -> void:
 	PickBossIntel.mode = &"on"
@@ -77,3 +87,14 @@ func test_pick_view_puts_the_banner_and_pips_up_before_wave_five() -> void:
 	view._present(hand)
 	assert_false(view._intel.visible)
 	view.free()
+
+
+func test_next_kinds_previews_the_coming_wave_without_spawning_it() -> void:
+	run.wave = 4
+	var kinds: Array[StringName] = BossIntel.next_kinds(waves)
+	assert_eq(kinds[0], GauntletComposer.BOSS)
+	var roster: Array[StringName] = waves.composer().compose(5)
+	for id: StringName in roster:
+		assert_has(kinds, id)
+	assert_eq(session.stage.arena.hostiles.size(), 0, "nothing spawned")
+	assert_eq(BossIntel.next_kinds(null), [] as Array[StringName])

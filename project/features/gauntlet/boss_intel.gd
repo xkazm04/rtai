@@ -107,3 +107,15 @@ static func weak_types(kind: StringName, face: StringName = FRONT) -> Array[Stri
 		if TypeHint.rate(k, skips) == TypeHint.EFFECTIVE:
 			out.append(type)
 	return out
+
+
+## wk 02 (for area 08's kill-strip warm-up): the distinct enemy kinds of the wave `waves` fights
+## next, in roster order, readable before it spawns (the same deterministic preview).
+static func next_kinds(waves: GauntletWaves) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if waves == null or waves.composer() == null:
+		return out
+	for id: StringName in waves.composer().compose(waves.next_wave()):
+		if not out.has(id):
+			out.append(id)
+	return out

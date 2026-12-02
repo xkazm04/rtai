@@ -2,6 +2,16 @@ extends GutTest
 ## wk 02 CL-13: the workshop ladder (buy, afford, refuse, requires) and the rows applied at
 ## run start (loadout, starting ghost, hull, re-roll tokens); CL-12's run-end lines.
 
+var _guard: TestStateGuard  # 09 CH-04: the street installs the shipped InputMap
+
+
+func before_all() -> void:
+	_guard = TestStateGuard.snapshot(get_tree())
+
+
+func after_all() -> void:
+	_guard.restore(get_tree())
+
 
 func after_each() -> void:
 	RunMeta.mode = &""

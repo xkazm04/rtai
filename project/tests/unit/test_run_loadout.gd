@@ -4,6 +4,16 @@ extends GutTest
 var run: GauntletRun
 var session: GauntletSession
 
+var _guard: TestStateGuard  # 09 CH-04: the street installs the shipped InputMap
+
+
+func before_all() -> void:
+	_guard = TestStateGuard.snapshot(get_tree())
+
+
+func after_all() -> void:
+	_guard.restore(get_tree())
+
 
 func before_each() -> void:
 	run = GauntletRun.new()
