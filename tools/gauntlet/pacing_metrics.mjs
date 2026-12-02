@@ -95,7 +95,7 @@ function timingRows(records, runs, profile, targets, mode, economy) {
   const early = [1, 2, 3, 4].map((n) => bandMean(runs, n, n));
   const starts = finite(runs.flatMap((r) => r.waves.filter((w) => w.n >= 2 && w.hp?.max > 0).map((w) => w.hp.start / w.hp.max)));
   const scrap = finite(runs.flatMap((r) => r.waves.filter((w) => w.n % every !== 0).map((w) => w.scrap)));
-  const price = economy?.reroll_cost;
+  const price = economy?.prices?.reroll_cost ?? economy?.reroll_cost;
   const rerolls = targets.economy?.scrap_per_ordinary_wave_rerolls;
   const rail = targets.damage_rail ?? {};
   return [

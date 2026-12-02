@@ -80,7 +80,7 @@ test('survive shares, boss rates, killers, damage rail and timing rows carry exa
 test('survival reads its own mode block; scrap is judged against the reroll price; separation pairs profiles', () => {
   const results = [run('average', 1, 4, { s: 25, extra: { 1: { scrap: 15 }, 2: { scrap: 17 } } }),
     run('expert', 1, 9)];
-  const doc = pacingRows(manifest(results), targets, 'survival', { economy: { reroll_cost: 12 } });
+  const doc = pacingRows(manifest(results), targets, 'survival', { economy: { prices: { reroll_cost: 12 } } });
   assert.equal(row(doc, 'average', 'ordinary_s').target, '20–30 s');
   assert.equal(row(doc, 'average', 'ordinary_s').verdict, 'PASS');
   assert.equal(row(doc, 'average', 'scrap_wave').value, 16);
