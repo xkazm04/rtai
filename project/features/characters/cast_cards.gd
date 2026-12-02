@@ -19,6 +19,8 @@ class Sheets:
 	var run: String
 	var attack: String
 	var stomp: String
+	## wk 05 GA-19: the close strike (04 AI-02), RiotAttackCard's 5 x 4 layout ("" = none).
+	var strike: String
 	var hit: String
 	var fall: String
 
@@ -90,6 +92,7 @@ static func _sheets(table: DataTable, row: Dictionary, pitch: String) -> Sheets:
 	out.walk = dir + (StreetMulroneyAnchors.WALK if walk == StreetMulroneyAnchors.FOUR else walk)
 	out.attack = dir + table.text(row, "attack")
 	out.stomp = dir + table.text(row, "stomp") if row.has("stomp") else ""
+	out.strike = dir + table.text(row, "strike") if row.has("strike") else ""
 	out.hit = dir + table.text(row, "hit")
 	out.fall = dir + table.text(row, "fall")
 	return out

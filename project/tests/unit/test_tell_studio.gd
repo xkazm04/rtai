@@ -18,6 +18,9 @@ class Studio:
 func test_exposures_frame_a_real_first_round_at_the_table_deadline() -> void:
 	for kind: Array in DEFINITIONS.KINDS:
 		var id: StringName = kind[1]
+		var label: String = kind[0]
+		if label.ends_with("_close"):  # wk 05 GA-19: 04 AI-02's strikes, not a round
+			continue
 		if id not in RangedTell.STREET and id not in [&"sergeant_mulroney", &"appliance_warden"]:
 			continue
 		var studio: Studio = autofree(Studio.new())

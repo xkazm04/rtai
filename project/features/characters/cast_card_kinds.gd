@@ -48,6 +48,7 @@ static func padded(path: String) -> bool:
 			or file == "shield_robot_hit.png"
 			or file == "contractor_attack.png"
 			or file == "contractor_cast_hit.png"
+			or file == "contractor_strike.png"
 			or fitted_hit(file)
 		)
 		and not file.ends_with("_fall.png")

@@ -112,3 +112,39 @@ func test_wk05_every_strike_sheet_steps_and_fills_like_the_riot_one() -> void:
 	var riot: String = StreetWalkerCards.DIR + "p55/cop_riot_attack.png"
 	var fill: float = 1.08 * StreetCopWalk.CELL_RATIO
 	assert_almost_eq(StreetCopWalk.fill_of(riot), fill, 1e-6, "riot fill as before")
+
+
+func test_wk05_the_contractor_card_draws_its_strike_sheet_only_while_on_and_swinging() -> void:
+	var sheets: CastCards.Sheets = CastCards.shipped().lookup(&"contractor", "p70")
+	assert_true(sheets.strike.ends_with("p70/contractor_strike.png"), sheets.strike)
+	assert_true(ResourceLoader.exists(sheets.strike), "shipped at p70")
+	assert_true(ResourceLoader.exists(sheets.strike.replace("p70", "p55")), "shipped at p55")
+	var pose: CastCardPose = CastCardPose.new()
+	pose.sheets = sheets
+	var rig: CutRig = _cop()
+	rig.strike_arm = 0
+	assert_ne(pose.path_for(rig), sheets.strike, "--strike-cards off: the before")
+	RiotAttackCard.strikes = true
+	assert_eq(pose.path_for(rig), sheets.strike, "on and swinging: the strike sheet")
+	rig.strike_arm = -1
+	assert_ne(pose.path_for(rig), sheets.strike, "no swing: the walk or attack")
+	assert_true(RiotAttackCard.is_sheet(sheets.strike))
+	assert_true(CastCards.padded(sheets.strike), "seated like contractor_attack.png")
+
+
+func test_wk05_a_far_contractor_card_draws_the_wind_up_from_the_fighter() -> void:
+	var sheets: CastCards.Sheets = CastCards.shipped().lookup(&"contractor", "p70")
+	var pose: CastCardPose = CastCardPose.new()
+	pose.sheets = sheets
+	pose.attack = 2
+	var h: Fighter = Fighter.new()
+	h.swing_left = 15
+	assert_eq(RiotAttackCard.far_row(sheets.strike, h), -1, "off: the before")
+	assert_eq(RiotAttackCard.far_path(pose, h), sheets.attack)
+	RiotAttackCard.strikes = true
+	assert_eq(RiotAttackCard.far_row(sheets.strike, h), 0, "the first half: cocking")
+	h.swing_left = 6
+	assert_eq(RiotAttackCard.far_attack_row(pose, h), 1, "the second half: cocked")
+	assert_eq(RiotAttackCard.far_path(pose, h), sheets.strike)
+	h.swing_left = 0
+	assert_eq(RiotAttackCard.far_attack_row(pose, h), 2, "no wind-up: the shot row as before")

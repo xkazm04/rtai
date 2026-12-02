@@ -32,6 +32,8 @@ var cards: VehicleCards = VehicleCards.new()
 var _cars: Callable = Callable()
 ## () -> PackedVector2Array: the ground points (m) of the stage's living fighters.
 var _people: Callable = Callable()
+## wk 05 GA-21: the stage service's wreck ledger for the ink-out (null: car combat off).
+var _wrecks: VehicleWrecks = null
 var _on: bool = false
 ## The stage view whose Ink-px space the cards follow when hosted on a print's actor layer.
 var _view: Node2D = null
@@ -104,6 +106,7 @@ static func ensure(
 		return have
 	var node: VehicleStageCards = attach(view, stage.cars)
 	node._people = fighters.bind(stage.arena)
+	node._wrecks = VehicleFuseLook.attach_fire(node, stage.vehicles)  # wk 05 GA-21 (car combat)
 	node.refresh()  # stand this frame: the stage view's _draw follows and asks standing()
 	return node
 
@@ -163,7 +166,7 @@ func refresh() -> void:
 	var list: Array[VehicleBody] = _cars.call()
 	for b: VehicleBody in list:
 		var worn: int = VehicleCards.wear(b.state, b.id) + VehicleCards.duty(b.art, b.vel.length())
-		cards.put(b.art, b.pos, b.head, tint_of(b.state), worn)
+		cards.put(b.art, b.pos, b.head, tint_of(b.state) * VehicleFuseLook.fade(_wrecks, b), worn)
 	if _parked:  # the kerb cars round the screen (stage metres are the city's on the city)
 		var seen: Rect2 = VehicleCull.screen_m(cards, VehicleCards.CELL_M)
 		if seen.has_area():

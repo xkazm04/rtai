@@ -24,6 +24,8 @@ var _by_tex: Dictionary[int, Vector2] = {}
 var _heads: Dictionary[Vector2i, Array] = {}
 var _h: PackedInt32Array = PackedInt32Array()
 var _picked_at: Vector2 = Vector2.INF
+## wk 05 (--props-break): the knock count the heads were read at; a knocked lamp is dark
+var _knocks: int = 0
 
 
 func _init(layer: LightLayer, textures_table: Dictionary) -> void:
@@ -61,6 +63,10 @@ func update(res: CityResidency, focus_m: Vector2, tick: int) -> void:
 	var on: bool = grades.has(String(lights.grade))
 	if not on and held == 0:
 		return
+	if res.edits != null and res.edits.knocks != _knocks:  # wk 05: a lamp was knocked
+		_knocks = res.edits.knocks
+		_heads.clear()
+		_picked_at = Vector2.INF
 	if on and focus_m.distance_to(_picked_at) < REPICK_M:
 		return
 	var t0: int = Time.get_ticks_usec()
@@ -83,7 +89,7 @@ func _nearest(res: CityResidency, focus_m: Vector2) -> Array[Vector3]:
 		if CityResidency.rect_dist(key, focus_m) > radius_m:
 			continue
 		if not _heads.has(key):
-			_heads[key] = _read_heads(res.chunk_at(key))
+			_heads[key] = _read_heads(res.chunk_at(key), res.edits)
 		for p: Vector3 in _heads[key]:
 			var d: float = Vector2(p.x, p.y).distance_to(focus_m)
 			if d <= radius_m:
@@ -92,8 +98,8 @@ func _nearest(res: CityResidency, focus_m: Vector2) -> Array[Vector3]:
 	return cand.slice(0, max_props)
 
 
-## Every light-carrying prop's head in `chunk` (world metres; z unused).
-func _read_heads(chunk: CityChunk) -> Array[Vector3]:
+## Every standing light-carrying prop's head in `chunk` (world metres; z unused).
+func _read_heads(chunk: CityChunk, edits: CityEdits = null) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	if chunk == null:
 		return out
@@ -102,6 +108,8 @@ func _read_heads(chunk: CityChunk) -> Array[Vector3]:
 		var o: int = k * CityChunk.XF_STRIDE
 		if not _by_tex.has(t) or chunk.xf[o + 3] > 0.5:
 			continue  # not a lamp, or the lamp's baked shadow command
+		if edits != null and not CityFallenArt.before and edits.is_knocked(chunk.key(), k):
+			continue  # wk 05 (--props-break): a knocked lamp gives no light
 		var xf: Transform2D = Transform2D(chunk.xf[o + 2], Vector2(chunk.xf[o], chunk.xf[o + 1]))
 		var head: Vector2 = xf * _by_tex[t]
 		out.append(Vector3(head.x, head.y, 0.0))

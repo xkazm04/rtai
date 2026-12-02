@@ -1,4 +1,4 @@
-# 05 Graphics, art: week report (sessions 1-2)
+# 05 Graphics, art: week report (sessions 1-7)
 
 The builder could not write this file itself, so the director saved it from the builder's final message. Branch `wk-05-graphics`, last commit `cd12ee965`.
 
@@ -6,6 +6,125 @@ No item is finished end to end:
 - The end-of-lane gate and reels were not run. The machine was above 80 % CPU, so the builder ran lint and the unit tests for each changed file instead.
 - 09's flag registry reached `int-week` only after the session ended.
 - 04's AI-02 strike timing has not landed.
+
+## Session 7 (07's breakable props merged)
+
+| Item | State | Commits | What landed / measured |
+|---|---|---|---|
+| Toppled / debris art for the 12 breakables (07 VC-16 ask) | DONE under `--props-break` | `552299732` | `features/city/art/props/fallen_props.png` (Codex, a 4 × 3 sheet in `city_textures`' breakable order, keyed, BC7 + mips): each prop on its side with a few broken bits (the lamp's cracked globe, the hydrant's splash, spilled trash, letters, a snapped bench slat, the smashed signal head, a bent sign, a snapped bollard, broken barrier legs, scattered newspapers). `CityFallenArt.draw` replaces 07's flattened, dimmed copy through one hook line in 07's `chunk_view_marks.gd`. Poles lie at their height (lamp 4.2 m, signal 4.0 m); smalls draw a little wider than they stood. The bollard draws the stump and the fallen post from its cell. Unit: `test_city_fallen_art` (each breakable has art, a non-breakable keeps the placeholder) |
+| Cast shadow of a knocked prop | DONE | `552299732` | The cause: the bake pushes a prop's shadow command 0.18 m down-right of the prop (`ChunkBuild.add`), but `CityEdits.knock` marks only commands at the prop's exact spot, so the shadow was never marked. `CityFallenArt.knocked` also counts the knocked prop's offset shadow command (cached per chunk and knock count); 07's `chunk_view.gd` knock line calls it instead of `is_knocked` (same line count). View only: the sim ledger and cells are unchanged |
+| Light of a knocked lamp | DONE | `552299732` | `CityPropLights` skips knocked lamps when it reads the heads, and re-reads when the knock count moves. Unit: two lamps at night hold 2 lights, then 1 after one is knocked |
+| Stills, 48 px/m, combo | DONE | `552299732` | `dev/showcase/city_frame.tscn --props-break=on --knock=14`, standing / 07's placeholder (`--fallen-art=off`, a dev A/B switch) / drawn, day and night (`--grade=night`): `evidence/week/05-graphics-art/props_break/`. In the placeholder the knocked lamps keep their cast stroke and their light at night; in the drawn arm both are gone |
+| Corner / court parapets through 07's roof hook | DONE behind `--city-parapets` | `d973b7e23` | `CityParapets` is attached to `ChunkLift.roof_hook` (07's `RoofOverlay`, on int-week since this session) from one line in `city_view.gd`. On every exposed side of a lifted roof (`sides_open`: block corners get two, court and alley faces get theirs) it draws roof_edge_tone's coping band (the cap tiles and the hatched line, 0.9 m), world-aligned with the caps facing out, over the roof art. Tilted views only (the flat `top` view never calls the hook); a side across a chunk edge reads closed (07's rule). Stills, 48 px/m combo, off left / on right: `evidence/week/05-graphics-art/city_parapets/`. Unit: `test_city_parapets` (one band per open side, none on a closed roof). Seen in the stills: the band can cover roof gear right at the edge |
+
+`city_frame.gd` gains `--fallen-art=off` and `--grade=<id>` in its own `_art_arg`, which keeps 07's functions under 40 lines.
+
+**Session 7 gates** (`tools/evidence/run.mjs --no-bench`): at `a7556cd9d` (props-break art) all PASS; after the int-week merge with 07's roof hook and the parapets, re-baked, at `d795bb09f` all PASS: lint 22/22; unit 5,867 passed, 0 failed, 2 skipped; scenarios 71/71; parity bit-exact; selftest, 0 placeholders; release-compile 1,212/0.
+
+### Session 7 decision lines
+- [2026-12-02] DECISION 05 wk city parapets: drawn ON the lifted roof through 07's RoofOverlay hook, one coping band per exposed side, behind `--city-parapets` (default off); the flat view keeps none (the hook is tilt-only).
+- [2026-12-02] DECISION 05 wk props-break art: a knocked breakable draws a drawn toppled-and-debris cell (`fallen_props.png`), not a squashed copy; its offset shadow command is hidden from the view (the ledger is untouched); a knocked lamp gives no light. All only under `--props-break`.
+
+## Session 6 (int-week merged twice: city v36, then v39)
+
+| Item | State | Commits | What landed / measured |
+|---|---|---|---|
+| GA-05 pronged emitter | DONE (owner C1 pending) | `6aa7b2f6e`, `54b690937` | A drawn hilt edit on all 18 `plasma_blade` variant files. The sheets are packed into plates (`tools/art/kit_redraw.py`). Codex draws two curved dark-metal prongs clasping the glow (11 plates: strips p70/p55, run8 ×4, walk ×2, kit ×1). Each plate is fitted back by body IoU (min 0.934). Then `tools/melee/art/emitter_paste.py` pastes only the pixels inside a hilt mask: on Rivet, a disk of radius about 1.3 × the blade width at the blade's grip end, the end with more of his dark hand pixels around it; for the item drawings (`--kit`), the 12 % column window holding the most edit. Every pixel outside the mask, alpha included, stays byte-exact, so anchors, soles and reach tables hold (`test_art_variants` 9/9). Same paths as before, so no new texture-policy line was needed; 18 provenance lines. Crops, shipped left and edit right: `evidence/week/05-graphics-art/plasma/emitter/`. Weak spots: on the back-facing walk rows the edit mostly drew plain metal; a few p55 hilts show a white notch where the mask cuts the glow core |
+| Alley ground art (07 VC-13 ask) | DONE behind `--city-openings-art` | `e5392a951`, `03204d355` | `features/city/art/ground/alley_ground.png` (Codex, 768 px, cross-faded to tile east-west, BC7 + mips) is drawn over the baked plain asphalt on every alley tile, turned half a turn on odd columns. View only: `CityOpeningArt`, one hook line in 07's `chunk_view.gd` and one bind line in `city_view.gd`; the bake and its goldens are untouched. Stills (city v39, combo, 32/48 px/m, off left / on right): `evidence/week/05-graphics-art/city_openings/{downtown,dock}_alley_*` |
+| Corner / court parapets (07 VC-13 ask) | NOT DONE here (tried, dropped; done in session 7 through 07's hook) | `03204d355` | I drew roof_edge_tone's parapet band on each roof tile's bare faces (block corners, court inner faces). The roof plates cover the whole roof ground, in `top` as well as in `combo`, so the band never shows (`city_openings/downtown_court_top_48ppm_parapet_band_hidden.jpg`). I removed the code rather than ship dead code. A parapet has to be drawn in the roof pass (07's `ChunkLift` under a tilt, the roof band flat), at the lifted roof's edge |
+| Turf art for `turf_a` (07 VC-14 ask) | DONE behind `--turf-art` | `03204d355` | `features/city/art/decals/turf_tags.png`: six hand-painted territory marks (crown, struck circle, arrow, tallies, skull with wrench, smear), Codex, keyed and recoloured to a dull oxblood (strict-red share 0.0). `CityTurfArt` puts one mark on 35 % of a turf's street, kerb and plaza tiles. The mark, its spot and its turn come from the tile's own hash, and it stays inside the tile. Any zone with a `faction` gets them, so 01's real faction inherits them. The world grade draws the marks as dark ink paint on both cream pavement and asphalt. Stills: `city_openings/turf_a_{32,48}ppm_off_left_on_right.jpg`. Unit: `test_city_turf_art` (share 0.35 ± 0.1, stable, none off-turf, off draws nothing) |
+| Seated Rivet still | WAITS | | for 01's `seat_cars` (see Needs) |
+| GA-15, GA-16 | NOT DONE | | out of time |
+
+Also: `city_frame.gd` lost its registry-row fallback in 07's `--places` merge; restored, so `--city-bases`, `--city-openings-art` and `--turf-art` pass again. Each int-week merge was followed by a re-bake per BULLETIN (v36, then v39).
+
+**Session 6 gate** (`tools/evidence/run.mjs --no-bench` at `54b690937`, city v39 re-baked): all PASS. Lint 22/22; unit 5,843 passed, 0 failed, 2 skipped; scenarios 71/71; parity bit-exact; selftest goldens 11/11 and 5/5, 0 placeholders; release-compile 1,205/0.
+
+### Session 6 decision lines
+- [2026-12-02] DECISION 05 wk GA-05 emitter: a drawn hilt edit (Codex plate edit pasted through a hilt mask, `tools/melee/art/emitter_paste.py`), not procedural prongs; body pixels byte-exact; the 18 files stay at their paths inside `plasma_blade`.
+- [2026-12-02] DECISION 05 wk city openings art: the alley ground is drawn by the view over the baked asphalt behind `--city-openings-art` (default off), not baked, so 07's goldens do not move; the parapet half is dropped because a ground band hides under the roof plates.
+- [2026-12-02] DECISION 05 wk turf art: territory marks drawn by the view on any zone with a `faction`, behind `--turf-art` (default off); oxblood paint outside the strict signal red; the faction-specific mark waits for 01's call 9 b.
+
+## Session 5
+
+| Item | State | Commits | What landed / measured |
+|---|---|---|---|
+| GA-08 stills | DONE | `3227bff14` | `dev/showcase/city_frame.tscn` under `--view=combo` (p70), 32 and 64 px/m, `--city-bases=off` left / `on` right: `evidence/week/05-graphics-art/city_bases/focus{1,2,11}_{32,64}ppm_off_left_on_right.jpg`. At 64 px/m the base reads (focus 11: the plaza planters and bins); at 32 px/m it is faint. The base sits on the collision footprint, so it shows a little north of a card's foot where the art stands south of its box. `city_frame.gd` (05's) now accepts registry rows |
+| GA-21 (d) seated Rivet | PARTIAL | `58c54abba` | His held gun and reload magazine hide with his rig while seated (any node in his rig layer carrying his `rivet_id`); unit-tested. **No still:** no scene seats him without 01's `seat_cars` row or an input script, and none was built |
+| GA-19 real fight | DONE (measured) | evidence only | Gauntlet seed 1, rush bot, `--foe-close=answer`, windowed: per drawn frame of a striking figure (`evidence/week/05-graphics-art/strikes/rush/frame_counts.json`). `--strike-cards=on`: patrol 485 strike-card frames, 0 cut parts; SWAT 222, 0 cut parts; contractor 371 strike-sheet frames, 0 fallbacks (no far-card frames: his rig existed before every strike). `off`: patrol 485 and SWAT 222 cut-parts frames; the contractor 372 frames on his walk or shot sheet. The studio's contractor fallback was the studio's late rig only. No 64 px/m film was cut (the counts came from the same run; both arms hit the 1,200 s runner timeout under the governor) |
+| GA-05 pronged emitter | NOT DONE (rejected attempt) | | Procedural prongs splayed from the guard end, painted only over transparent or blade pixels, read as scratches at play size (`evidence/week/05-graphics-art/plasma/prongs_procedural_rejected.png`); not shipped. It needs a drawn hilt edit (a Codex cell edit pasted back through a hilt mask so his body stays byte-exact) |
+| GA-15, GA-16 | NOT DONE | | |
+
+**Session 5 gate** (`tools/evidence/run.mjs --no-bench` at `12779afe4`): all PASS. Lint 22/22; unit 5,778 passed, 0 failed, 2 skipped; scenarios 71/71; parity bit-exact; selftest goldens; release-compile 1,197/0.
+
+### Session 5 decision lines
+- [2026-12-02] DECISION 05 wk GA-19 flip evidence: in a gauntlet fight under `--foe-close=answer`, `--strike-cards=on` drew the strike card on 485/485 patrol, 222/222 SWAT and 371/371 contractor strike frames (0 cut parts, 0 fallbacks); off drew the cut parts on every cop strike frame. The flag can flip with 04's answer.
+- [2026-12-02] DECISION 05 wk GA-05 emitter: procedural prongs rejected (they read as scratches at 32 px/m); the emitter waits for a drawn hilt edit.
+
+## Session 4 (07 merged; 02's icon list)
+
+Merged `int-week` twice (07's car combat and its REPORT; then 02's merge). Two conflicts resolved at the
+second merge, both by keeping both sides: `bot_profile.gd` (04 AI-11's `style` from the carried 04
+merge, 02 CL-10's `spend_rules`) and `arena_car_seat.gd` (07's `riding` rename and `near_car`/`in_car`,
+my `SEATED` meta and `show_rivet`).
+
+| Item | State | Commits | What landed / measured |
+|---|---|---|---|
+| GA-21 (a) fuse on an intact card | DONE (behind `--car-combat`) | `2f360ec64` | `VehicleFuseLook` draws the fuse from the pitch's fire sheet: smoke and a low lick for the first 35 % of `fuse_s`, a bonnet flame growing 0.5 -> 0.95, a flare in the last 0.5 s pulsing 2 times a second (budget 3). On a combat stage a `VehicleFire` is attached under the stage cards (car combat only); before, a stage drew no fire on a fuse at all. Stills `evidence/week/05-graphics-art/cars/car_fuse_*_off_top_on_bottom.jpg` (p70/p55, 32/64 px/m) |
+| GA-21 (b) wreck ink-out | DONE | `2f360ec64` | Wreck cards take `VehicleWrecks.alpha(id)` on the stage cards and in `VehicleView`. Soot scorch not drawn (it would need a floor layer under the card) |
+| GA-21 (c) debris | PARTIAL | `2f360ec64` | A blown car's glass and parts: 9 flat ink-and-paper chips dealt from the car id, fading with the wreck. Knocked-prop debris waits for 07's VC-16 (not started) |
+| GA-21 (d) Rivet seated | DONE (behind `--car-seat`) | `2f360ec64` | `ArenaCarSeat` marks Rivet `SEATED`; `ArenaRigs._rivet_clips` hides his rig while seated. His held gun (`RivetHeldView`) is a separate node and is not hidden yet. No still (no seat scene in the dev tools) |
+| GA-08 city bases | DONE (behind `--city-bases`) | `282ac3bb8` | `PropBase` moved to `core/render` (draws at any px/m). `CityPropBases` keys off city_textures `prop` + `solid` (the flag `first_solid` reads); drawn into the prop card's own item just before the card. Audit test over the table: all 44 solid props get a base, no passable prop does, the rim stays within 0.25 m. Stills not made: `zone_frame` renders top-down here and the prop cards only stand under a tilt |
+| GA-19 contractor | PARTIAL | `e3b08819f` | Probe: in the tell studio the contractor is pooled about 21 ticks into his strike, so his near card met the clip already in recovery (row 3) and his far card had no strike row; the far card now draws the wind-up from `h.swing_left` (cocking, cocked). The studio still shows row 3 at mid and the shot sheet on the strike tick (it photographs the later shot tell); a fight take where his rig is pooled before the strike is the real check |
+| GA-22 icons | DONE (02's names and sizes) | `4412ae639` | `icon_reroll`, `icon_second_card` 32; `icon_scrap`, `icon_salvage` 24; workshop rows `reroll_token`, `intel_wave`, `loadout_slot`, `hull`, `ghost_start` 32; `boss_war_machine` 48 (the walk card's front cell). Lossless, no mips |
+| GA-05 pronged emitter | NOT DONE | | |
+| GA-15, GA-16 | NOT DONE | | |
+
+**Session 4 gate** (`tools/evidence/run.mjs --no-bench` at `87ad6a00e`): all PASS. Lint 22/22; unit 5,778 passed, 0 failed, 2 skipped; scenarios 71/71; parity bit-exact; selftest goldens; release-compile 1,197/0.
+
+**For 07 (hooks in 07's files, one line each):** `vehicle_fire.gd` (the fuse look and debris calls; `_draw_cell` renamed `draw_cell` for `VehicleFuseLook`), `vehicle_stage_cards.gd` (`attach_fire` in `ensure`, the wreck fade in `refresh`), `vehicle_view.gd` (the wreck fade), `chunk_lift.gd` (the `CityPropBases.draw` call before the prop card), `arena_car_seat.gd` (the `SEATED` meta and `show_rivet`). All are no-ops with `--car-combat`, `--car-seat` and `--city-bases` off.
+
+### Session 4 decision lines
+- [2026-12-02] DECISION 05 wk GA-21 car fuse: under `--car-combat` an intact burning car shows its fuse in three stages from the pitch fire sheet (smoke and a lick to 35 % of fuse_s, a bonnet flame growing 0.5 -> 0.95, a flare in the last 0.5 s at 2 pulses a second, inside the 3-a-second budget); a combat stage now draws a `VehicleFire` under its cards (before: no flame on a stage). Wreck cards fade by the wreck ledger; a blown car leaves 9 ink-and-paper chips. Rejected: a Codex fuse sheet (the shipped fire cells already read at 32 px/m once sized by stage).
+- [2026-12-02] DECISION 05 wk GA-21 seat: Rivet's rig hides while `ArenaCarSeat` seats him (`--car-seat`); the car card is his read.
+- [2026-12-02] DECISION 05 wk GA-08 city bases: under `--city-bases` every solid city prop (city_textures prop + solid, the `first_solid` flag) stands on PropBase's footprint base, drawn in the prop card's own item; PropBase moves to core/render. Flag `--city-bases` (experiment, before off, sim false; retire: 7 days after default ON).
+- [2026-12-02] DECISION 05 wk GA-22 icons: 02's names and HUD sizes (32 px pick buttons and workshop rows, 24 px wave clock and results/workshop salvage, a 48 px war machine boss thumbnail from its walk card).
+
+## Session 3 (after the int-week merge with 08's texture lint)
+
+Merged `int-week` (`59e1fb588`: the director's texture-policy exceptions for the plasma_blade
+variants). Every new variant PNG gets the same exception line (`tools/lint/texture_policy.json`);
+non-variant art ships as the policy wants (the contractor strike sheets were switched to BC7 before
+commit). Merged `wk-04-ai` at `2728b2337` (AI-02 measured, "stays run") so the tell ruler can run the
+close strikes under `--foe-close=answer`.
+
+| Item | State | Commits | What landed / measured |
+|---|---|---|---|
+| GA-06 claw p55 | PARTIAL (variant row `melee55`, default off) | `b6d9796b7` | Two Codex plate edits of `p55/rivet_strike.png`: the wind-up column (8 facings) and the strike cells at 270/315, pincer at collar/shoulder height, hose tucked; fitted by body IoU, 2 px shift to the shipped sole row, the shipped 16-row sole band pasted back byte-exact (guard passes with grid 3 x 8). Drawn reach p55, 0..315: 1.91 2.04 2.01 2.25 2.09 2.24 1.86 1.93 (before 1.91 2.08 2.25 2.55 2.40 2.43 2.46 2.11): **1/8 -> 4/8** within 10 % of 1.85. Left: 45 (+10.3 %), 135 (+22 %), 180 (+13 %), 225 (+21 %): at 135/225 the wind-up cell is already compact, so the far pixels are the planted stride boot (pasted back byte-exact by rule, as n35 found at p70 225); 180 is the strike cell. Evidence `evidence/week/05-graphics-art/melee55/claw-b/` |
+| GA-05 plasma reach at p55 | PARTIAL | `bfa0fd76b` | The p55 side wind-up cell's blade 22 px shorter along its chord (`blade_warp.py`) in the `plasma_blade` variant: 0/45/270/315 = 2.69/3.07/3.15/3.20 m (was 3.67/3.69/3.58/3.76), **4/8 -> 5/8**. 30 px left a dagger (rejected). The remaining facings draw this raised wind-up cell during cut ticks 4-13 (the hit is already live while the blade is still behind him): the fix is a lower wind-up pose, or starting the strike cell earlier, which is 03's timing |
+| GA-05 parts | PARTIAL | `5aa2caa9b` | Concept A also on the held part, pickup, p55 held part (+small) and both showcase cells (`plasma_core_halo.py --pale` for the n7 cream blade). HUD icon stays the cream silhouette. **Not done: the pronged emitter** (a drawn hilt edit on 18 files; body pixels must stay byte-exact) |
+| GA-19 SWAT p55 | DONE (behind the flag) | `4120c3137` | Redesigned from the p55 walk alone: his own slim proportions; the stock now reads as a short club |
+| GA-19 contractor | DONE (behind the flag) | `7a2e607cb` | `cast_cards.json` `strike` role, `CastCards.Sheets.strike`, `CastCardPose` draws it while `--strike-cards` is on and the rig swings (`RiotAttackCard.cast_strike`), strike rows win over a shot row; seated like `contractor_attack.png` (padded, sole 224/256). BC7 at both pitches. Far card (`CastFarCard`) not done |
+| GA-19 bars | PARTIAL | GA-19 ruler commit | Ruler rows `patrol_close`, `swat_close`, `contractor_close` in `dev/foes_n33/tell_stills.gd` (+ an idle exposure before the first tick in `tell_studio.gd`), run under `--foe-close=answer` with `--strike-cards=on` against `off`, p55 and p70. **Bug found and fixed:** a cop card only got its rows when the sheet name ended `_walk/_attack/_run`, so the strike sheets drew unsliced (all 20 cells in one card); `StreetWalkerCards._build` now also slices `_strike` sheets (no line added; file stays at 202). Results below |
+| GA-19 04 take | WAITING | | 04's 64 px/m rush take does not exist on `wk-04-ai`; AI-02 stays `run` there (its bars missed), so the strike only plays under `--foe-close=answer` |
+| GA-22 icons | DONE (shipped, unwired) | `bfa0fd76b`, `021bd803f` | 02 has no REPORT naming them, so the plan's names: `features/hud/art/run_icons/icon_{scrap,reroll,second_card,salvage,loadout_slot,intel,hull,ghost_start}.png`, 128 px, lossless, no mips. The 6-judge term match is not run |
+
+### GA-19 ruler (`evidence/week/05-graphics-art/strikes/ruler/`)
+| run | patrol mid / strike cell | SWAT mid / strike cell | contractor mid / strike cell |
+|---|---|---|---|
+| `--strike-cards=off`, p55 and p70 | `cop_cap_card` / `cop_cap_card` (the head card on the cut parts) | `swat_head_card` / `swat_head_card` (cut parts) | walk / `contractor_attack` |
+| `--strike-cards=on`, p55 and p70 | `cop_patrol_strike` row 0 (cocking) / row 2 (the blow) | `swat_strike` row 0 / row 2 | `contractor_strike` row 3 / `contractor_attack` |
+
+Read: with the flag on, patrol and SWAT draw a whole figure at both pitches through the strike in the studio, and off is the cut parts (the "no cut parts" bar for these two, studio only; 04's take still to come). The rows step in order. The **contractor is not right yet**: his mid cell is the strike sheet's recovery row and the strike tick falls back to the shot sheet, so his strike clip and the shot-tell row overlap; to debug next. The 300 px idle-to-mid bar is not measured: the new idle exposure lands after the strike starts (the idle cell is already strike row 2), so the `changed_px` figures in the JSON are not a valid idle-to-mid diff.
+
+### Session 3 decision lines
+- [2026-12-02] DECISION 05 wk GA-06 claw p55: variant row `melee55` (default off): two Codex plate edits of `p55/rivet_strike.png` (the wind-up column at all 8 facings, the strike cells at 270/315: pincer at collar or shoulder height, the spike hose tucked), fitted by body IoU with the shipped 16-row sole band pasted back byte-exact; drawn reach within 10 % of 1.85 m on 1 -> 4 of 8 facings (135/225 stay +21/22 %: the planted stride boot, kept byte-exact by rule). `--art-melee55=off` is the before.
+- [2026-12-02] DECISION 05 wk GA-05 plasma p55 wind-up: the side wind-up cell's blade is 22 px shorter in the `plasma_blade` variant (0/45/270/315 = 2.69/3.07/3.15/3.20 m, was 3.67/3.69/3.58/3.76; 4 -> 5 of 8 within 10 %). Rejected: 30 px (a dagger). The rest needs a lower wind-up pose or 03 starting the strike cell earlier (the cut window opens while the blade is still raised).
+- [2026-12-02] DECISION 05 wk GA-19 contractor and SWAT p55: the contractor's strike card ships behind `--strike-cards` (cast_cards `strike` role; seated like `contractor_attack.png`); SWAT p55 redesigned from the p55 walk alone (his proportions). A strike sheet now gets its rows from `StreetWalkerCards._build` (before: only `_walk/_attack/_run` sheets were sliced, so a strike sheet drew whole).
+- [2026-12-02] DECISION 05 wk GA-22 icons: shipped under the plan's working names in `features/hud/art/run_icons/` (128 px, lossless, no mips), unwired until 02 names them.
+
+### Session 3 gate
+`tools/evidence/run.mjs --no-bench` at `263fc51d3`: lint 22/22, scenarios 68/68, parity bit-exact, selftest goldens 11/11 and 5/5, release-compile 1,143/0 all PASS; unit tests failed once on `test_tell_studio` (it walked the new ruler rows as rounds). Fixed (`e406f1ee7`: it skips the `_close` rows), then the full unit suite at `e406f1ee7`: **5,515 passed, 0 failed, 2 skipped** (FLAKY 1: the known radio test in `test_audio_driving.gd`, 10 AF-01's).
 
 ## Session 2 (after the registry landed)
 
@@ -145,9 +264,12 @@ Drawn reach in metres by facing. The bar is within ±10 % of hit reach plus 0.45
 - [2026-12-02] DECISION 05 wk GA-19 strike sheets: `cop_patrol_strike.png` and `swat_strike.png` at p70 and p55 ship behind `--strike-cards` (default off): Codex 5 x 4 designs ("hammer-fist pound", "shove with the blunt rear end": the plain wording was refused) fitted by `cast_attack_fit.py` with one scale per design row (the walk's body height, sole to crown without a raised arm or tool). The recovery row is the walk cell. With 04's AI-02 (wind-up 18, ArenaSquadLooks packs 4 active and 12 recovery), the rows read 0-8 cocking, 9-17 cocked, 18-21 blow, 22-33 recovery. The flag stays off until the tell ruler, the cut-parts count and the read test pass.
 
 ## Needs
+- **01:** the `seat_cars` row (or a scene that seats Rivet), for the GA-21 (d) seated still; the faction for `turf_a` (call 9 b), so its marks can become that faction's.
+- **07 (done):** the roof hook landed; the parapets draw through it. (Earlier ask: for corner and court parapets, a hook in the roof pass (`ChunkLift` under a tilt and the flat roof band) where 05 can draw a parapet edge on a roof's bare faces. A ground band hides under the roof plates.) Also: turn `--city-openings-art` / `--turf-art` on in your stills when you judge the alleys and the turf.
 - **09:** the flag registry, now on `int-week`, and the `--art-` prefix rule.
 - **04:** AI-02's `pistol_whip` and `rifle_butt` rows and phases, and confirmation that a strike sets `strike_arm` on cop rigs.
-- **07:** for GA-08, `chunk_view.gd` (VC-16 split) to pass each solid prop's footprint into a `PropCards.base(item, t, rot, at, ext)` call (or into `PropCards.draw`), behind `--city-bases`; the Day 4 takes (GA-21).
+- **07 (done this session, by OK):** the GA-08 hook went into `chunk_lift.gd`; earlier note: for GA-08, `chunk_view.gd` (VC-16 split) to pass each solid prop's footprint into a `PropCards.base(item, t, rot, at, ext)` call (or into `PropCards.draw`), behind `--city-bases`; the Day 4 takes (GA-21).
+- **03:** the plasma sword's cut window opens while the p55 wind-up cell still shows the raised blade; starting the strike cell at the cut would close the last three p55 reach facings.
 - **04:** a 64 px/m rush take on the merged tree with `--foe-close=answer --strike-cards=on` against `=off`, for the cut-parts frame count.
 - **Director:** union `launch_flags.json` rows with `wk-02-core` at merge (the merge-clash hook flagged it).
 - **08:** the OC-2 study package.

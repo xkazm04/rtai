@@ -71,7 +71,7 @@ func _one(label: String, id: StringName, dist: float) -> void:
 	_plate.shots[label] = {}
 	if id == &"sergeant_mulroney":
 		await _shotgun(label, foe, mind, dist)
-	elif id in [&"patrol_cop", &"swat", &"contractor"]:
+	elif id in [&"patrol_cop", &"swat", &"contractor"] and not label.ends_with("_close"):
 		await _gun(label, foe, mind, dist)
 	else:
 		await _countdown(label, foe, mind, dist)
@@ -87,6 +87,8 @@ func _countdown(label: String, foe: Fighter, mind: SquadMind, dist: float) -> vo
 	var left_prev: int = 0
 	var ticks: Dictionary = {}
 	var forced: bool = false
+	if label.ends_with("_close"):  # wk 05 GA-19: a close strike starts on tick 1; idle first
+		_plate.shots[label]["idle"] = await _snap(foe)
 	for t: int in MAX_TICKS:
 		_arena.rivet.pos = foe.pos + Vector2.ONE.normalized() * dist
 		if forced:

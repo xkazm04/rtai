@@ -21,6 +21,8 @@ static func core(
 
 ## A knocked prop lying where it stood (`at` in px).
 static func fallen(item: RID, tex: CityTextures, t: int, rot: float, at: Vector2) -> void:
+	if CityFallenArt.draw(item, tex, t, rot, at):  # wk 05: the drawn toppled art
+		return
 	var sz: Vector2 = tex.size_px[t]
 	var drop: Vector2 = Vector2(0.0, sz.y * (1.0 - FALLEN_SQUASH) * 0.5)
 	var xf: Transform2D = Transform2D(rot, Vector2(1.0, FALLEN_SQUASH), 0.0, at + drop)

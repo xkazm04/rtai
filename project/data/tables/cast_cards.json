@@ -25,13 +25,15 @@
         "armed_walk": "contractor_armed_walk.png",
         "attack": "contractor_attack.png",
         "fall": "contractor_cast_fall.png",
-        "hit": "contractor_cast_hit.png"
+        "hit": "contractor_cast_hit.png",
+        "strike": "contractor_strike.png"
       },
       "p70": {
         "armed_walk": "contractor_armed_walk.png",
         "attack": "contractor_attack.png",
         "fall": "contractor_cast_fall.png",
-        "hit": "contractor_cast_hit.png"
+        "hit": "contractor_cast_hit.png",
+        "strike": "contractor_strike.png"
       }
     },
     "robot_gunner": {

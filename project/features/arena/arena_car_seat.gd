@@ -7,6 +7,8 @@ extends RefCounted
 ## Hits on the car reach him from D2 on (seat_share, owner Call 3 b; ArenaCarHits).
 
 const FLAG: String = "--car-seat"
+## wk 05 GA-21 (d): set on Rivet's fighter while he sits in a car; his rig hides then.
+const SEATED: StringName = &"car_seated"
 
 ## Tests and dev benches: &"on" / &"off" overrides the flag; &"" reads it.
 static var mode: StringName = &""
@@ -42,6 +44,7 @@ func player_pos() -> Vector2:
 func set_focus(at: Vector2, riding: bool, svc: VehicleService) -> void:
 	rivet.pos = at
 	rivet.exposed = not riding
+	rivet.set_meta(SEATED, riding)
 	for b: VehicleBody in svc.cars:
 		b.seated = riding and b == svc.driving
 
@@ -54,6 +57,20 @@ func solid(x: float, y: float) -> bool:
 			if box.has_point(Vector2(x, y)):
 				return true
 	return false
+
+
+## wk 05 GA-21 (d): Rivet's rig, held gun and reload magazine hide while he sits in a car; the
+## car card is his read. Before: his figure stood in the middle of the car's roof.
+static func show_rivet(rigs: CharacterRigs, r: Fighter) -> void:
+	var seated: bool = r.get_meta(SEATED, false)
+	var rig: CutRig = rigs.rig_for(r.id)
+	if rig != null:
+		rig.visible = not seated
+	var layer: Node = rigs.get_parent()
+	if layer != null:
+		for n: Node in layer.get_children():  # the held gun and the reload magazine follow his rig
+			if n is CanvasItem and n.get("rivet_id") == r.id:
+				(n as CanvasItem).visible = not seated
 
 
 ## For 06 ("1: drive"): the car Rivet at `at` could get into now (the nearest not wrecked within
