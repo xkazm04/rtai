@@ -4,7 +4,6 @@ extends Node
 ## --weapon=claw|chainsaw|electro_baton|katana|plasma_sword --seed=N --waves=N --result=<abs json>
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--weapon",
 	"--seed",
 	"--waves",
 	"--result",

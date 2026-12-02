@@ -2,7 +2,6 @@ extends Node
 ## Capture the arena at native camera scale. The optional trace records ticks, gait and damage.
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--ghost",
 	"--take",
 	"--ppm",
 	"--clean",
@@ -10,7 +9,6 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--shot-tick",
 	"--film-trace",
 	"--film-panel",
-	"--apparition"
 ]
 const RUN_TICKS: int = 402
 ## Camera marks in metres from the starting position, keeping the turn in frame at both zooms.

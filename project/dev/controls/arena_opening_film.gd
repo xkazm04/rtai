@@ -1,7 +1,7 @@
 extends ArenaGame
 ## The regular arena and pistol loadout, with a live-input route to its five-metre dummy.
 
-const KNOWN_FLAGS: PackedStringArray = ["--ppm", "--clean", "--loadout"]
+const KNOWN_FLAGS: PackedStringArray = ["--ppm", "--clean"]
 const FIXED_FPS: int = 60
 const DRAW: int = 580
 const HOLSTER: int = 864
