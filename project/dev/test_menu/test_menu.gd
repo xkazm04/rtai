@@ -2,7 +2,7 @@ extends Control
 ## n36 test menu (dev only): pick a test mode. Survival (the open yard), Waves (the gauntlet
 ## street) and the Shooting range (every enemy kind as a standing dummy), plus the seed, the
 ## settings card (Quest1SettingsPanel over PlayerSettings.shared()) and Quit. Mouse or keyboard
-## (arrows / Tab, Enter; 1-4 open a mode; Esc / pad B closes the settings card, else quits, asking
+## (arrows / Tab, Enter; 1-5 open a mode; Esc / pad B closes the settings card, else quits, asking
 ## first with ux_pause_menu on). The choice
 ## goes through TestModeLaunch; the mode comes back here on Esc or when its run ends.
 
@@ -13,6 +13,7 @@ const MODES: Array[Array] = [
 	[TestModeLaunch.WAVES, &"MENU__MODE_WAVES", &"MENU__MODE_WAVES_HINT"],
 	[TestModeLaunch.RANGE, &"MENU__MODE_RANGE", &"MENU__MODE_RANGE_HINT"],
 	[TestModeLaunch.ARENA, &"MENU__MODE_ARENA", &"MENU__MODE_ARENA_HINT"],  # UX-16 (C2 a)
+	[TestModeLaunch.CITY, &"MENU__MODE_CITY", &"MENU__MODE_CITY_HINT"],  # area 07's city drive
 ]
 const SEED_MAX: int = 9999
 
