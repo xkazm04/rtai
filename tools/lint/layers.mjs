@@ -43,10 +43,11 @@ export const CORE_FEATURE_ALLOWLIST = [
 ];
 
 /** Rule 5: boot/ class -> how many features/ files may name it (2026-12-02 census, 228 files). Shrink only:
- *  lower a count when files stop naming it, delete the row at 0 (Ink moves to core/render with 01's OK). */
+ *  lower a count when files stop naming it, delete the row at 0 (Ink moves to core/render with 01's OK;
+ *  StageCells moved to features/city on 2026-12-02: it wraps CityGen, so core/ would break rule 3). */
 export const BOOT_CLASS_ALLOWLIST = {
   Ink: 109, CollectCallStage: 49, World: 45, ArenaArgs: 29, StagePilot: 19, CollectCallView: 18, CastView: 9,
-  StageCells: 5 /* +1 wk07 arena_car_seat.gd (merged in parallel with rule 5); first_solid is a cross-area API: move StageCells to core/ next */, QuestArt: 3, FxView: 2, StageView: 1, StageLayout: 1, FrameCap: 1, StagePolice: 1, Quest1Session: 1,
+  QuestArt: 3, FxView: 2, StageView: 1, StageLayout: 1, FrameCap: 1, StagePolice: 1, Quest1Session: 1,
   Quest1Game: 1,
 };
 
