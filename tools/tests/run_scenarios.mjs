@@ -4,7 +4,9 @@
 // Scenarios may leave detail files in outDir (--evidence-dir): each quest scenario's file
 // (quest-selftest.json, quest-collect-call.json) becomes an artifact of the scenario-tests
 // envelope plus its metrics (quest*, collectCall*).
-//   node tools/tests/run_scenarios.mjs [--quiet-wait=<minutes, default 5>] [--only=<name>[,<name>]]
+//   node tools/tests/run_scenarios.mjs [--quiet-wait=<minutes, default 5>] [--only=<name>[,<name>]] [--changed[=<ref>]]
+// --changed (09 CH-08): only the scenarios the change reaches (tools/tests/scenario_map.mjs), printed with
+// the why; FULL reasons (autoloads, tests/support, schemas, project.godot) run all of them.
 //
 // CONTENDED: ~15 lanes share one machine, so the wall-clock budget scenarios (corpse_horde's step, city_chase nav
 // 2 ms, rig_stress p50 1 ms) cannot be judged while others run. The runner tells Godot how many other
@@ -137,7 +139,8 @@ export function parseArgs(argv) {
     const [k, v] = [a.split('=')[0], a.includes('=') ? a.slice(a.indexOf('=') + 1) : null];
     if (k === '--quiet-wait' && v !== null && v.trim() !== '' && Number(v) >= 0) o.quietWaitMs = Number(v) * 60000;
     else if (k === '--only' && v && v.split(',').every(Boolean)) o.only = v.split(',');
-    else throw new UsageError(`unknown or malformed argument: ${a} (usage: [--quiet-wait=<minutes>] [--only=<name>[,<name>]])`);
+    else if (k === '--changed') o.changed = v ?? true;
+    else throw new UsageError(`unknown or malformed argument: ${a} (usage: [--quiet-wait=<minutes>] [--only=<name>[,<name>]] [--changed[=<ref>]])`);
   }
   return o;
 }
@@ -148,6 +151,20 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     if (!(e instanceof UsageError)) throw e;
     console.error(`run_scenarios: ${e.message}`);
     process.exit(2);
+  }
+  if (opts.changed) {
+    const { changedFiles } = await import('./test_map.mjs');
+    const { mapScenarios, scenarioIndex } = await import('./scenario_map.mjs');
+    const m = mapScenarios(changedFiles(opts.changed === true ? null : opts.changed), scenarioIndex());
+    m.notes.forEach((n) => console.log(`run_scenarios: note: ${n}`));
+    if (m.full) console.log(`run_scenarios: --changed: FULL (${m.full})`);
+    else if (!m.names.length) {
+      console.log('run_scenarios: --changed: no scenario reached; nothing to run');
+      process.exit(0);
+    } else {
+      console.log(`run_scenarios: --changed: ${m.names.length} scenario(s): ${m.names.join(' ')}`);
+      opts.only = [...new Set([...(opts.only ?? []), ...m.names])];
+    }
   }
   const r = await runScenarios(join(ROOT, 'build', 'test-results'), opts);
   console.log(r.summary);

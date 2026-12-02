@@ -104,6 +104,11 @@ func row(flag: String) -> FlagRegistry.Row:
 	return FlagRegistry.shared().row(flag)
 
 
+## FP-4: the flag's after is live (its row's default unless the arg names its before).
+func on(flag: String) -> bool:
+	return FlagRegistry.shared().on(flag, has(flag), value(flag))
+
+
 ## "" when `flag=value` is allowed by the flag's row (`values`), else what to report.
 func invalid(flag: String, flag_value: String) -> String:
 	return FlagRegistry.shared().invalid(flag, flag_value)

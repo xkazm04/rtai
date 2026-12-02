@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { ROOT } from '../lib/repo.mjs';
-import { flagReads, knownFlags, launchFlagsCheck, unknownReads } from '../style/launch_flags.mjs';
+import { flagReads, knownFlags, launchFlagsCheck, literalIssues, unknownReads } from '../style/launch_flags.mjs';
 import { readRegistry } from '../flags/registry.mjs';
 
 const ARGS = 'const KNOWN_FLAGS: PackedStringArray = [\n\t"--seed",\n\t# "--old" commented out\n\t"--feel",  # trailing "--note"\n]\n';
@@ -58,4 +58,19 @@ test('launchFlagsCheck: a family row covers its members; an unreadable registry 
   assert.deepEqual(launchFlagsCheck(read, reg).issues.map((i) => i.split(': ')[0]), ['project/features/a.gd:3'], 'the bare prefix is no flag');
   const broken = launchFlagsCheck(read, { ...reg, error: 'project/data/tables/launch_flags.json: missing' });
   assert.deepEqual(broken.issues, ['project/data/tables/launch_flags.json: missing']);
+});
+
+test('literalIssues: a retired literal anywhere outside tests, a bad exact value in shipped code', () => {
+  const reg = { rows: {
+    pullback: { flag: '--pullback', status: 'retired', retired: '2026-12-01', before_commit: 'abc' },
+    gore: { flag: '--gore', status: 'live', values: ['full', 'reduced'] },
+  } };
+  const issues = literalIssues([
+    { path: 'project/features/a.gd', src: 'var x = args.has("--pullback=off")\nvar g = "--gore=redcued"\nvar ok = "--gore=full"  # "--gore=bad"\n' },
+    { path: 'project/dev/b.gd', src: 'var y = "--pullback"\nvar g = "--gore=anything"\n' },
+    { path: 'project/tests/unit/test_c.gd', src: 'LaunchArgs.parse(["--pullback=off", "--gore=x"])\n' },
+  ], reg);
+  assert.deepEqual(issues.map((i) => i.split(': ')[0]), ['project/features/a.gd:1', 'project/features/a.gd:2', 'project/dev/b.gd:1']);
+  assert.match(issues[0], /retired 2026-12-01 \(before = abc\)/);
+  assert.match(issues[1], /--gore takes full\|reduced/);
 });
