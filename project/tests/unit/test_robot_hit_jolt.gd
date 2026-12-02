@@ -159,3 +159,20 @@ func test_a_card_blow_keeps_its_clock_inside_the_window() -> void:
 		assert_lte(blow.gain * jolt.extent, jolt.cap_extent + 1e-6)
 	thug.hurt_tick = 40
 	assert_eq(blow.watch(thug, 40, &"gatling", 1.0, 40), 0, "outside the window: a new blow")
+
+
+func test_table_reads_mounts_classes_and_the_add_rule() -> void:
+	assert_almost_eq(jolt.mount_of(&"sentry_turret"), 0.72, 1e-6)
+	assert_almost_eq(jolt.mount_of(&"robot_thug"), 0.9, 1e-6, "the default row")
+	assert_eq(jolt.class_of(&"pistol"), &"light")
+	assert_eq(jolt.class_of(&"katana"), &"blade")
+	assert_eq(jolt.class_of(&"electro_baton"), &"blunt")
+	assert_eq(jolt.class_of(&"no_such_gun"), &"medium")
+	assert_almost_eq(jolt.add(0.1, 0.1, 1), 0.15, 1e-6, "the larger plus half the smaller")
+	assert_almost_eq(jolt.add(0.1, 0.04, 1), 0.12, 1e-6)
+	assert_almost_eq(jolt.add(0.2, 0.05, -1), 0.05, 1e-6, "no blow yet: the hit alone")
+	assert_almost_eq(jolt.kick(&"robot_thug", &"gatling", 1.0), 0.15 * 1.0 * 0.85, 1e-6)
+	assert_almost_eq(jolt.kick(&"war_machine", &"gatling", 1.0), 0.15 * 0.85 / 1.5, 1e-6)
+	assert_almost_eq(jolt.kick(&"robot_thug", &"pistol", 0.5), 0.15 * 0.8 * 0.55, 1e-6)
+	assert_eq(jolt.cap_window_ticks, 6)
+	assert_almost_eq(jolt.machine_tilt_deg, 10.0, 1e-6)
