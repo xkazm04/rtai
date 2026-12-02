@@ -58,14 +58,16 @@ static func attach(
 
 
 ## Mounts the overlays on the CollectCallView among `node`'s siblings, if any (the gauntlet's
-## and survival's HUD call it from their _ready; the arena rigs are found beside it later).
+## and survival's HUD call it from their _ready; the arena rigs are found beside it later), with
+## the first-time control hints (UX-09: test modes only).
 static func mount_beside(node: Node, p_stage: CollectCallStage) -> void:
 	if node.get_parent() == null or p_stage == null:
 		return
 	for child: Node in node.get_parent().get_children():
 		if child is CollectCallView:
+			var o: CombatOverlays = attach(child as CollectCallView, p_stage)
 			@warning_ignore("return_value_discarded")
-			attach(child as CollectCallView, p_stage)
+			HintLayer.mount(o, p_stage.arena, func() -> int: return p_stage.tick)  # UX-09
 			return
 
 

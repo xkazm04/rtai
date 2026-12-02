@@ -99,8 +99,9 @@ func _open_view(args: ArenaArgs) -> void:
 	add_child(cast)
 	@warning_ignore("return_value_discarded")
 	cast.attach(session.stage, view, session.world.context())
+	var overlays: CombatOverlays = CombatOverlays.attach(view, session.stage, cast)  # n36 hudfx
 	@warning_ignore("return_value_discarded")
-	CombatOverlays.attach(view, session.stage, cast)  # n36 hudfx: bars, numbers, hit tone
+	HintLayer.mount(overlays, session.stage.arena, func() -> int: return session.stage.tick)
 	hud = RangeHud.new()
 	hud.session = session
 	hud.dummies = dummies
