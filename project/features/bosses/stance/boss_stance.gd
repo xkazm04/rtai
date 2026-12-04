@@ -10,7 +10,9 @@ extends RefCounted
 var window: Callable = DuelParry.window_open
 var breaks: int = 0
 var parries: int = 0
+## The last parry: when, and where the blow met the guard (views).
 var parry_tick: int = -1000000
+var parry_at: Vector2 = Vector2.ZERO
 var _book: StanceBook
 var _row: Dictionary
 var _id: int = 0
@@ -84,7 +86,8 @@ func _tell_parry(arena: CombatArena, f: BossFight) -> void:
 		arena.guard.parry.landed()
 	_book.tally.note_parry(f.body, arena.tick)
 	var r: Fighter = arena.rivet
-	arena.duel.parried.emit(r.pos + r.facing * r.radius_m, r.facing)
+	parry_at = r.pos + r.facing * r.radius_m
+	arena.duel.parried.emit(parry_at, r.facing)
 	arena.duel.beat(arena, Duel.PARRY)
 
 
