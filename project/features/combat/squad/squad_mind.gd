@@ -24,6 +24,7 @@ var route_pending: bool = false
 var search_ceiling: int = 0
 var motion: EnemyAgent.State = S.ENGAGE
 var strafing: bool = false
+var press: float = 0.0  # weekend lab: OverclockFoes adds to the kind's aggression
 ## The hiding spot a token holder left, retained through its timed peek and return.
 var _hide: Vector2 = Vector2.INF
 var _peek: int = -1
@@ -94,9 +95,9 @@ func velocity(pit: EnemyPit, map: GuardRouteMap, fallen: float) -> Vector2:
 	e.state = motion
 	if strafing:
 		var ring: float = (
-			e.arch.preferred_m
+			e.arch.preferred_m * (1.0 if e.melee() else 1.0 - press)
 			if e.token
-			else lerpf(e.arch.attack_m, e.arch.preferred_m, e.arch.aggression)
+			else lerpf(e.arch.attack_m, e.arch.preferred_m, minf(e.arch.aggression + press, 1.0))
 		)
 		return EnemyBrain.strafe(e, pit.rivet_pos, ring)
 	return _walk()
@@ -127,7 +128,7 @@ func _plan(pit: EnemyPit, map: GuardRouteMap) -> void:
 	var e: EnemyAgent = agent
 	var slot: int = (pit.tick + e.id) / PLAN_TICKS
 	var draw: float = float(hash(Vector2i(e.id, slot)) & 0xffff) / 65536.0
-	var blind_limit: float = BLIND_LIMIT * lerpf(1.0, 0.25, e.arch.aggression)
+	var blind_limit: float = BLIND_LIMIT * lerpf(1.0, 0.25, minf(e.arch.aggression + press, 1.0))
 	var seek_cover: bool = not e.token and _blind <= blind_limit and draw < e.arch.cover_bias
 	plan_pending = pit.tick >= _return_until and seek_cover and map.cover_searches >= cover_ceiling
 	if plan_pending:

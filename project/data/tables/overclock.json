@@ -1,0 +1,69 @@
+{
+  "clean_s": 4,
+  "death_levels": 2,
+  "doc": "Weekend lab (--overclock=on): the one live difficulty authority. Level 0-4 with a charge 0-1 inside it. Arrays are indexed by level. A beat adds gain x gain_k[level]; each hp Rivet loses takes hurt_per_hp x hurt_k[level]. A full charge raises the level (it starts at rise_charge), an empty one drops it (fall_charge), and fall_grace_s follows every drop. Higher levels change how the squad plays, never its health or damage. reclaim: the share of each loss that stays winnable, held for hold_s, fading by fade_per_s, won back per hit and per kill.",
+  "fall_charge": 0.6,
+  "fall_grace_s": 2,
+  "foes": {
+    "gap_cut": [
+      0,
+      0,
+      0,
+      0.25,
+      0.35
+    ],
+    "press": [
+      0,
+      0.15,
+      0.25,
+      0.35,
+      0.4
+    ],
+    "rush_answer_level": 2
+  },
+  "gain": {
+    "finish": 0.22,
+    "kill_clean": 0.16,
+    "kill_hurt": 0.05,
+    "parry": 0.18,
+    "stance_break": 0.18
+  },
+  "gain_k": [
+    1,
+    0.8,
+    0.55,
+    0.35,
+    0.25
+  ],
+  "hurt_k": [
+    0.7,
+    1,
+    1.3,
+    1.7,
+    2
+  ],
+  "hurt_per_hp": 0.02,
+  "pay_k": [
+    1,
+    1.1,
+    1.25,
+    1.5,
+    1.8
+  ],
+  "reclaim": {
+    "fade_per_s": 5,
+    "hit_gap_s": 0.1,
+    "hold_s": 2,
+    "per_hit": 1,
+    "per_kill": 4,
+    "share": [
+      0.25,
+      0.35,
+      0.5,
+      0.6,
+      0.7
+    ]
+  },
+  "rise_charge": 0.35,
+  "schema": "gtai.overclock/1"
+}

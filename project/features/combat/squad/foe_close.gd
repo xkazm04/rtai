@@ -57,7 +57,9 @@ func blow_tick(id: int) -> int:
 func wants(mind: SquadMind, h: Fighter, arena: CombatArena, roster: EnemyRoster) -> bool:
 	var e: EnemyAgent = mind.agent
 	var w: EnemyWeapon = e.arch.alt_weapon
-	if not roster.close.answer or w == null or not w.melee or w.splash_radius_m > 0.0:
+	if not (roster.close.answer or Overclock.answers_rush(arena)) or roster.close.damage <= 0.0:
+		return false
+	if w == null or not w.melee or w.splash_radius_m > 0.0:
 		return false
 	if mind.motion == EnemyAgent.State.PANIC or e.state == EnemyAgent.State.PANIC or not e.sees:
 		return false

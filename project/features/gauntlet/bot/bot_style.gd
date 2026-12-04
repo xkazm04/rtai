@@ -14,7 +14,9 @@ const BRAWL: StringName = &"brawl"
 const KITE: StringName = &"kite"
 const RUSH: StringName = &"rush"
 const CAMP: StringName = &"camp"
-const ALL: Array[StringName] = [BRAWL, KITE, RUSH, CAMP]
+## Weekend lab: BotDuel reads melee blows, parries them and finishes broken enemies.
+const DUEL: StringName = &"duel"
+const ALL: Array[StringName] = [BRAWL, KITE, RUSH, CAMP, DUEL]
 const KITE_MIN_M: float = 9.0
 const KITE_MAX_M: float = 12.0
 const KITE_MELEE_M: float = 5.0
@@ -66,6 +68,8 @@ func steer(
 				rush_ticks += 1
 		CAMP:
 			_camp(intent, view, foe, cover_m)
+		DUEL:
+			BotDuel.steer(intent, view)
 	return intent
 
 

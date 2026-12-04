@@ -48,6 +48,17 @@ func locate(h: Fighter) -> Vector4:
 	return _fallback(h)
 
 
+## The standing card that draws `h` near Rivet, or null (far away, or drawn as cut parts).
+func card_of(h: Fighter) -> Sprite2D:
+	if _cast == null:
+		return null
+	var robot: bool = _cast.robots != null and ArenaRobotRigs.takes(h)
+	var rig: CutRig = _cast.robots.rig_for(h.id) if robot else _cast.rigs.rig_for(h.id)
+	if rig == null:
+		return null
+	return SparkBody.card_of(rig) if robot else rig.head_card
+
+
 ## The top centre of `card`'s drawn figure on screen: CELL_TOP of its cell above its origin.
 static func figure_top(card: Sprite2D) -> Vector2:
 	var r: Rect2 = card.get_rect()

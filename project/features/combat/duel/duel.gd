@@ -4,9 +4,14 @@ extends RefCounted
 ## parry, the overclock meter). It is null with every flag off, so nothing is stepped or hashed.
 ## Beats are the only link between the two: whoever sees one calls beat(), Overclock scores it.
 
+## Rivet turned a blow aside at `at`, back along `back` (view only).
+signal parried(at: Vector2, back: Vector2)
+
 const PARRY: StringName = &"parry"
 const STANCE_BREAK: StringName = &"stance_break"
 const FINISH: StringName = &"finish"
+## Rivet landed a hit that cost hp (KILL follows when it killed).
+const HIT: StringName = &"hit"
 const KILL: StringName = &"kill"
 const HURT: StringName = &"hurt"
 
@@ -44,23 +49,32 @@ func parries(
 		return false
 	if not DuelParry.takes(arena, killer_id, weapon):
 		return false
+	parried.emit(victim.pos + victim.facing * victim.radius_m, victim.facing)
 	beat(arena, PARRY)
 	return true
 
 
-## After hp changed: `took` is the hp the hit really cost.
-func after_hit(arena: CombatArena, victim: Fighter, took: float, weapon: StringName) -> void:
+## After hp changed: `took` is the hp the hit really cost. Only Rivet's own hits score.
+func after_hit(
+	arena: CombatArena, victim: Fighter, took: float, weapon: StringName, killer_id: int
+) -> void:
 	if victim == arena.rivet:
 		if took > 0.0:
 			beat(arena, HURT, took)
 		return
+	if stance != null and not victim.alive():
+		stance.forget(victim.id)
+	if killer_id != arena.rivet.id:
+		return
+	if took > 0.0:
+		beat(arena, HIT, took)
 	if stance != null and victim.alive():
 		DuelParry.struck(arena, stance, victim, weapon)
 	if took > 0.0 and not victim.alive():
 		beat(arena, KILL)
 
 
-## `amount` is the hp Rivet lost for HURT, else 0.
+## `amount` is the hp Rivet lost for HURT or took for HIT, else 0.
 func beat(arena: CombatArena, id: StringName, amount: float = 0.0) -> void:
 	if clock != null:
 		clock.report(arena, id, amount)

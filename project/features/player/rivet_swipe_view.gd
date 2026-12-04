@@ -126,6 +126,20 @@ func _draw() -> void:
 	BatonArc.draw(self, _baton, _root, a1, r_out, fade)
 
 
+## The arc on screen (trailing angle, leading angle, radius px, fade), about arc_root(); ZERO: none.
+## The acid look (features/fx/acid) lights it.
+func lit_arc() -> Vector4:
+	if _angles.size() < 2 or _wind:
+		return Vector4.ZERO
+	var s: Vector3 = _held()
+	var fade: float = RivetSwipeTip.fade_of(_after) if absf(s.y - s.x) >= MIN_SPAN else 0.0
+	return Vector4(s.x, s.y, s.z, fade)
+
+
+func arc_root() -> Vector2:
+	return _root
+
+
 func _shape() -> Vector3:
 	return RivetSwipeTip.shape_of(_angles, _lead, _from, _r, _tip_r)
 

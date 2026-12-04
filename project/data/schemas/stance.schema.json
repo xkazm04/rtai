@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "ammo": {
+      "additionalProperties": false,
+      "properties": {
+        "reserve_mags": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "reserve_mags"
+      ],
+      "type": "object"
+    },
+    "cost": {
+      "additionalProperties": false,
+      "properties": {
+        "heavy": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "melee": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "parry": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "ring": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "small": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "heavy",
+        "melee",
+        "parry",
+        "ring",
+        "small"
+      ],
+      "type": "object"
+    },
+    "doc": {
+      "type": "string"
+    },
+    "finish": {
+      "additionalProperties": false,
+      "properties": {
+        "chain_ticks": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "cone_dot": {
+          "maximum": 1,
+          "minimum": -1,
+          "type": "number"
+        },
+        "reach_m": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "ring_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "safe_ticks": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "chain_ticks",
+        "cone_dot",
+        "reach_m",
+        "ring_m",
+        "safe_ticks"
+      ],
+      "type": "object"
+    },
+    "foes": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "broken_ticks": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "finish_share": {
+            "exclusiveMinimum": 0,
+            "maximum": 1,
+            "type": "number"
+          },
+          "refill_per_s": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "size": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "broken_ticks",
+          "finish_share",
+          "refill_per_s",
+          "size"
+        ],
+        "type": "object"
+      },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "type": "object"
+    },
+    "parry": {
+      "additionalProperties": false,
+      "properties": {
+        "blow_k": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "foe_hold_ticks": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rearm_ticks": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "window_ticks": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blow_k",
+        "foe_hold_ticks",
+        "rearm_ticks",
+        "window_ticks"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.stance/1"
+    },
+    "unparryable": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*$",
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "ammo",
+    "cost",
+    "doc",
+    "finish",
+    "foes",
+    "parry",
+    "schema",
+    "unparryable"
+  ],
+  "type": "object"
+}
