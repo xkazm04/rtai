@@ -44,7 +44,7 @@ static func attach(
 	w._picker = picker
 	w._limit = limit
 	if RunPurse.on() and run.purse == null:  # wk 02 CL-09
-		run.purse = RunPurse.shipped()
+		run.purse = RunPurse.shipped(Overclock.of(session.stage.arena))
 	session.stage.hooks.append(w)
 	w.setup(session.stage, session.world.context())
 	return w

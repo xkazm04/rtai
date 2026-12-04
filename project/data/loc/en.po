@@ -975,3 +975,33 @@ msgstr "Buy a second card"
 
 msgid "MENU__WORKSHOP"
 msgstr "Workshop"
+
+msgid "OVERCLOCK__TITLE"
+msgstr "Overclock"
+
+msgid "OVERCLOCK__UP"
+msgstr "OVERCLOCK {level}"
+
+msgid "OVERCLOCK__DOWN"
+msgstr "Cooled to {level}"
+
+msgid "OVERCLOCK__KILL_CLEAN"
+msgstr "Clean kill"
+
+msgid "OVERCLOCK__KILL_HURT"
+msgstr "Kill while hurt"
+
+msgid "OVERCLOCK__PARRY"
+msgstr "Parry"
+
+msgid "OVERCLOCK__STANCE_BREAK"
+msgstr "Stance broken"
+
+msgid "OVERCLOCK__FINISH"
+msgstr "Finisher"
+
+msgid "OVERCLOCK__HURT"
+msgstr "Hit taken"
+
+msgid "OVERCLOCK__DEATH"
+msgstr "Rivet down"

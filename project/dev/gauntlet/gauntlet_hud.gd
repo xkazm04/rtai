@@ -10,6 +10,12 @@ const ENGLISH: Translation = preload("res://data/loc/en.po")
 class Meter:
 	extends Range
 
+	## Weekend lab: the share Rivet can still win back, drawn after the fill.
+	var tail: float = 0.0:
+		set(share):
+			tail = share
+			queue_redraw()
+
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		max_value = 1.0
@@ -21,6 +27,9 @@ class Meter:
 		var track: Rect2 = Rect2(Vector2.ZERO, size)
 		draw_rect(track, PLATE)
 		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x * ratio, size.y)), PAPER)
+		if tail > 0.0:
+			var lost: Vector2 = Vector2(size.x * minf(tail, 1.0 - ratio), size.y)
+			draw_rect(Rect2(Vector2(size.x * ratio, 0.0), lost), PlayerGuardView.AMBER)
 		draw_rect(track.grow(1.0), PAPER.darkened(0.45), false, 1.0)
 
 
@@ -47,6 +56,7 @@ func _ready() -> void:
 	guard_meter.name = &"GuardMeter"
 	guard_meter.hide()
 	if session != null:  # n36 hudfx: enemy bars, damage numbers, the hit reaction
+		OverclockHud.mount(self, session.stage.arena)
 		CombatOverlays.mount_beside(self, session.stage)
 
 
@@ -65,6 +75,8 @@ func _process(_delta: float) -> void:
 		{"hp": mini(ceili(rivet.hp), roundi(rivet.max_hp)), "max_hp": roundi(rivet.max_hp)}
 	)
 	_hp.value = clampf(rivet.hp / rivet.max_hp, 0.0, 1.0)
+	var clock: Overclock = Overclock.of(session.stage.arena)
+	_hp.tail = clock.reclaim.pool / rivet.max_hp if clock != null else 0.0
 	var guard: PlayerGuard = session.pilot.guard
 	if guard != null:
 		set_guard_meter(guard.meter(), guard.broken())
