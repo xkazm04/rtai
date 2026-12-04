@@ -7,7 +7,7 @@ shader_type canvas_item;
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_nearest;
 uniform sampler2D grime_tex : filter_linear, repeat_enable;
-uniform vec2 origin_px = vec2(0.0);   // screen px of the world's origin
+uniform vec2 world_px = vec2(0.0);    // the camera's world offset in screen px (0 = the world's origin)
 uniform vec2 m_per_px = vec2(0.02);   // metres of ground per screen px
 uniform vec4 deck = vec4(-22.0, -22.0, 44.0, 44.0);  // the lit floor (m): x, y, w, h
 uniform vec4 pools[2];                // the floodlights' patches (m): centre, half axes
@@ -36,7 +36,7 @@ vec3 lit_as(vec3 src, float l, vec3 hue, float k, float lev) {
 }
 
 void fragment() {
-	vec2 m = (FRAGCOORD.xy - origin_px) * m_per_px;
+	vec2 m = (FRAGCOORD.xy + world_px) * m_per_px;
 	vec3 src = texture(screen_tex, SCREEN_UV).rgb;
 	vec2 in_deck = step(deck.xy, m) * step(m, deck.xy + deck.zw);
 	float on_deck = in_deck.x * in_deck.y;

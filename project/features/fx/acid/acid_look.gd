@@ -106,7 +106,7 @@ func _process(_delta: float) -> void:
 		get_viewport().get_final_transform() * get_viewport().get_canvas_transform()
 	)
 	_front.place(get_viewport().get_canvas_transform())
-	_mat.set_shader_parameter(&"origin_px", xf.origin)
+	_mat.set_shader_parameter(&"world_px", -xf.origin)
 	_mat.set_shader_parameter(&"m_per_px", Vector2.ONE / (xf.get_scale() * SimConst.PX_PER_M))
 
 
