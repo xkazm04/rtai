@@ -1,0 +1,117 @@
+{
+  "$id": "gtai.boss_pools/1",
+  "additionalProperties": false,
+  "properties": {
+    "bosses": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "bite": {
+            "maximum": 50,
+            "minimum": 0,
+            "type": "number"
+          },
+          "bite_every_s": {
+            "maximum": 5,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "cover_max": {
+            "items": {
+              "maximum": 0.4,
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "doc": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "dry_s": {
+            "maximum": 10,
+            "minimum": 0,
+            "type": "number"
+          },
+          "exit_m": {
+            "maximum": 20,
+            "minimum": 1,
+            "type": "number"
+          },
+          "first_m": {
+            "maximum": 6,
+            "minimum": 0.5,
+            "type": "number"
+          },
+          "full_m": {
+            "maximum": 6,
+            "minimum": 0.5,
+            "type": "number"
+          },
+          "grace_s": {
+            "maximum": 3,
+            "minimum": 0,
+            "type": "number"
+          },
+          "live_s": {
+            "maximum": 120,
+            "minimum": 0.5,
+            "type": "number"
+          },
+          "open_min": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "short_hp": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number"
+          },
+          "spread_s": {
+            "maximum": 60,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "warn_s": {
+            "maximum": 5,
+            "minimum": 0.4,
+            "type": "number"
+          }
+        },
+        "required": [
+          "bite",
+          "bite_every_s",
+          "cover_max",
+          "doc",
+          "dry_s",
+          "exit_m",
+          "first_m",
+          "full_m",
+          "grace_s",
+          "live_s",
+          "open_min",
+          "short_hp",
+          "spread_s",
+          "warn_s"
+        ],
+        "type": "object"
+      },
+      "type": "object"
+    },
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema": {
+      "const": "gtai.boss_pools/1"
+    }
+  },
+  "required": [
+    "schema",
+    "doc",
+    "bosses"
+  ],
+  "type": "object"
+}

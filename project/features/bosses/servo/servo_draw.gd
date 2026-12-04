@@ -19,6 +19,8 @@ const SLING_M: float = 0.5
 ## Pixels per metre of the canvas drawn on (32 in the dev view, Ink.PX_PER_M in the arena).
 var px: float = 32.0
 var pal: PaletteTokens = PaletteTokens.shared()
+## --stance: the bay hop cannot be parried, and its ring says so (BossTellEdge).
+var saw: bool = false
 var drone_tex: Texture2D = load(ServoArt.path(&"drone")) as Texture2D
 var crate_tex: Texture2D = load(ServoRig.ART % "crate") as Texture2D
 
@@ -114,7 +116,9 @@ func tells(c: CanvasItem, f: BossFight, m: ServoMoves) -> void:
 			if f.attack.id == &"package_carpet":
 				_lane(c, m, f.aim, f.locked)
 		&"bay_hop":
-			_dashed_ring(c, m.mark, f.attack.range_m, verm, w)
+			_dashed_ring(c, m.mark, f.attack.range_m, verm if not saw else DuelParry.UNPARRYABLE, w)
+			if saw:
+				_saw_ring(c, m.mark, f.attack.range_m, w)
 
 
 ## The carpet's painted lane: one stripe per drop ring along the aim through the mark.
@@ -184,6 +188,17 @@ func _sprite(c: CanvasItem, t: Texture2D, at_px: Vector2, rot: float, k: float) 
 	c.draw_set_transform(at_px, rot, Vector2.ONE * k * px / ServoRig.ART_PPM)
 	c.draw_texture(t, -t.get_size() * 0.5)
 	c.draw_set_transform(Vector2.ZERO)
+
+
+func _saw_ring(c: CanvasItem, at: Vector2, r_m: float, w: float) -> void:
+	var ring: PackedVector2Array = PackedVector2Array()
+	for i: int in 40:
+		@warning_ignore("return_value_discarded")
+		ring.append((at + Vector2.from_angle(TAU * i / 40.0) * r_m) * px)
+	ring = BossTellEdge.saw(ring)
+	@warning_ignore("return_value_discarded")
+	ring.append(ring[0])
+	c.draw_polyline(ring, DuelParry.UNPARRYABLE, w * _line_k(), true)
 
 
 func _dashed_ring(c: CanvasItem, at: Vector2, r_m: float, col: Color, w: float) -> void:

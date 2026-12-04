@@ -29,7 +29,6 @@ var blast_hits: int = 0
 ## Of those, the kamikaze dives' (the rest are parcels), and the dives flown.
 var dive_hits: int = 0
 var dives: int = 0
-## The bay hop's landing ring once its tell locked (the bot's read), else none.
 ## The arena record's centre (the depot's dressing is laid round it): set once by bind().
 var depot_origin: Vector2 = Vector2.ZERO
 ## The defeat beat: the tick he went down (-1 while he stands) and where his flying drones crashed.
@@ -168,6 +167,15 @@ func solids() -> Array[Rect2]:
 
 func bodies() -> Array[Fighter]:
 	return drone_bodies.list()
+
+
+## Every bomb and dive that went off this tick spills its coolant cell.
+func spills() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for b: ServoParcels.Blast in swarm.parcels.blasts:
+		if b.fire:
+			out.append(b.pos)
+	return out
 
 
 func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:

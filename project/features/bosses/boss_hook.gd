@@ -29,6 +29,9 @@ var stuns: int = 0
 ## Kerf's blink line on the boss script's bodies (bosses.json kerf_line_m).
 var kerf_line: BossKerfLine = BossKerfLine.new()
 var dazes: int = 0
+## --stance: his stance and Rivet's parry; --boss-pools: the pools he leaves. Null with them off.
+var stance: BossStance = null
+var pools: BossPools = null
 var _arena: CombatArena = null
 var _last_hp: float = 0.0
 var _rng: RngRegistry = null
@@ -54,7 +57,7 @@ func setup(stage: ArenaStage, ctx: WorldContext) -> void:
 		spec.rivet_repair_delay_s = maxf(float(delay), 0.0)
 	spec.apply_repair(_arena.tuning)
 	_rng = ctx.rng
-	_clear_floor(stage)
+	BossFloor.clear(stage)
 	var area: ArenaPlan.Area = stage.plan.area(String(spec.arena.area))
 	origin = area.rect.get_center() if area != null else stage.arena.rivet.pos
 	bounds = area.rect if area != null else Rect2(origin - Vector2(20, 20), Vector2(40, 40))
@@ -64,6 +67,9 @@ func setup(stage: ArenaStage, ctx: WorldContext) -> void:
 	fight.body.id = 9000
 	_arena.hostiles.append(fight.body)
 	fight.moves.bind(fight, ctx.rng)
+	stance = BossStance.enrol(_arena, fight)
+	adds.stance = stance
+	pools = BossPools.from_flags(boss_id, bounds)
 	_connect()
 	fight.start(maxi(int(_arg(args, "--phase", "1")) - 1, 0))
 	_last_hp = fight.body.hp
@@ -86,11 +92,13 @@ func step(stage: ArenaStage, tick: int) -> void:
 		return
 	if not _hooks_cleared:  # hooks set up after this one (station files load in name order)
 		_hooks_cleared = true
-		_clear_claw_cops(stage)
-		_park(stage, fight.spec.arena)  # the car service is attached after the stage's setup
+		BossFloor.clear_claw_cops(stage)
+		BossFloor.park(stage, fight.spec.arena, origin)  # the car service comes after setup
 	BossAdds.route(fight, _last_hp, _ghost_k(stage))
 	@warning_ignore("return_value_discarded")
 	kerf_line.step(stage, fight)
+	if stance != null:
+		stance.step(_arena, fight)
 	_last_hp = fight.body.hp
 	adds.step(_arena, tick)
 	var r: Fighter = _arena.rivet
@@ -98,14 +106,25 @@ func step(stage: ArenaStage, tick: int) -> void:
 	_stun_check()
 	var hit: float = fight.step(tick, r.pos, r.radius_m)
 	hit = hit if r.alive() else 0.0  # the death beat: the boss plays on, a corpse takes no hit
+	if stance != null and r.exposed:
+		hit = stance.meet(_arena, fight, hit)
 	_sync_bodies()
 	_sync_solids(stage.walls)
 	_keep_in(fight)
 	adds.separate(fight)
 	for f: BossFight in adds.fights:
 		_keep_in(f)
+	if pools != null:
+		pools.step(_arena, fight, stage.walls.boxes, stance)
 	fight.body.exposed = fight.state != BossFight.State.TRANSITION
 	_last_hp = fight.body.hp
+	_land(r, hit)
+	if fight.state == BossFight.State.DEFEATED and defeated_tick < 0:
+		defeated_tick = tick
+
+
+## The fight's hit on Rivet, or the roll that went through it.
+func _land(r: Fighter, hit: float) -> void:
 	if hit > 0.0 and not r.exposed:  # rolled through it (the roll's i-frames)
 		rolled[fight.hit_id()] = rolled.get(fight.hit_id(), 0) + 1
 	elif hit > 0.0:
@@ -115,8 +134,6 @@ func step(stage: ArenaStage, tick: int) -> void:
 		var own: StringName = fight.hit_id() if hit > fight.late_hit else fight.spec.id
 		landed[own] = landed.get(own, 0) + 1  # a late hit alone is the boss's, not the attack's
 		dealt += hit
-	if fight.state == BossFight.State.DEFEATED and defeated_tick < 0:
-		defeated_tick = tick
 
 
 ## The boss's ghost_k while Rivet is settled in a ghost form (the hp lost then is the ghost's).
@@ -134,15 +151,6 @@ func _stun_check() -> void:
 		dazes += 1
 		Log.info("bosses", "%s dazed %d ticks" % [fight.spec.id, fight.dazed])
 	_stun_seen = s
-
-
-## rivet-arsenal's claw cops (real guards that walk at Rivet and respawn) leave the boss floor:
-## out of the hostiles, nothing steps, draws or hits them (their hook still ticks, harmlessly).
-func _clear_claw_cops(stage: ArenaStage) -> void:
-	for h: ArenaHook in stage.hooks:
-		if h is ArenaClawCops:
-			for f: Fighter in (h as ArenaClawCops).cops:
-				_arena.hostiles.erase(f)
 
 
 ## The arena's hostiles hold exactly the boss script's extra bodies (Servo's drones).
@@ -172,28 +180,14 @@ func _keep_in(f: BossFight) -> void:
 	f.body.pos = f.body.pos.clamp(inner.position, inner.end)
 
 
-## The boss owns the floor: the stations' dummies leave and the pit's own waves never start.
-## The arena record's parked vehicles into the stage's car service (Dent seizes them), once.
-func _park(stage: ArenaStage, a: BossSpec.Arena) -> void:
-	if stage.vehicles == null:
-		return
-	for pk: BossSpec.Parked in a.parked:
-		@warning_ignore("return_value_discarded")
-		stage.vehicles.spawn_parked(pk.kind, origin + pk.at, pk.head, pk.art)
-
-
-func _clear_floor(stage: ArenaStage) -> void:
-	for t: ArenaTargets.Target in stage.targets.targets:
-		_arena.hostiles.erase(t.fighter)
-	stage.pit.zone = Rect2()
-	for a: ArenaPlan.Area in stage.plan.areas:  # the dev stencils sat under the boss bar's band
-		a.stenciled = false
-
-
 func write_state(out: StreamPeerBuffer) -> void:
 	if fight != null:
 		fight.write_state(out)
 		adds.write_state(out)
+		if pools != null:
+			pools.write_state(out)
+		if stance != null:
+			stance.write_state(out)
 
 
 func telemetry() -> Dictionary:
@@ -217,6 +211,8 @@ func telemetry() -> Dictionary:
 		"adds_tries": adds.tries,
 		"adds_landed": adds.landed,
 		"moves": fight.moves.telemetry(),
+		"pools": pools.telemetry() if pools != null else {},
+		"stance": stance.telemetry() if stance != null else {},
 	}
 
 

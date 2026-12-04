@@ -10,6 +10,8 @@ const FIRST_ID: int = 9100
 
 var fights: Array[BossFight] = []
 var cap: int = 6
+## --stance: an add's parryable blow asks Rivet's parry too. Null with it off.
+var stance: BossStance = null
 var tries: int = 0
 var landed: int = 0
 ## The boss's buff on its standing adds (an attack's `buff_adds`) and the tick it ends.
@@ -78,6 +80,8 @@ func step(arena: CombatArena, tick: int) -> void:
 		f.moves.speed_k = speed_k
 		var hit: float = f.step(tick, r.pos, r.radius_m) * damage_k
 		tries += 1 if was == BossFight.State.IDLE and f.state == BossFight.State.WINDUP else 0
+		if stance != null and r.exposed:
+			hit = stance.meet(arena, f, hit)
 		if hit > 0.0 and r.exposed:
 			arena.hit_dir = f.aim
 			arena.hit_at = r.pos

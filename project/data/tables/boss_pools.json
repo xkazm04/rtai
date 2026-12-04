@@ -1,0 +1,26 @@
+{
+  "bosses": {
+    "servo": {
+      "bite": 4,
+      "bite_every_s": 0.5,
+      "cover_max": [
+        0.15,
+        0.21,
+        0.27
+      ],
+      "doc": "Live coolant from his drones' battery cells. A pool opens where a bomb or a dive went off, so Rivet chooses where it lies.",
+      "dry_s": 2,
+      "exit_m": 4,
+      "first_m": 1.5,
+      "full_m": 3,
+      "grace_s": 0.25,
+      "live_s": 18,
+      "open_min": 0.7,
+      "short_hp": 6,
+      "spread_s": 7,
+      "warn_s": 1.1
+    }
+  },
+  "doc": "Floor pools a boss leaves (--boss-pools=on; features/bosses/pools, never read with the flag off). warn_s: shown but harmless; then live_s in which it bites `bite` hp every bite_every_s once Rivet has stood in it for grace_s; dry_s: harmless again, fading. The radius grows from first_m to full_m over spread_s. cover_max: the most of the fight's floor all pools may cover at full size, per phase. A pool is refused when, at full size, Rivet could not reach safe floor within exit_m, or that floor joins up less than open_min of all the safe floor. short_hp: what the boss takes when his charge crosses a live pool (the pool is spent).",
+  "schema": "gtai.boss_pools/1"
+}

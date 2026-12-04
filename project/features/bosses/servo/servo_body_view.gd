@@ -28,6 +28,7 @@ func _ready() -> void:
 	_ground.z_index = -1
 	_air.z_index = 2
 	_rig.px = Ink.PX_PER_M
+	_paint.saw = stance != null
 	_rig.fight = fight
 	_rig.rack = moves().swarm.rack
 	add_child(_ground)
@@ -104,6 +105,7 @@ func _draw_marks() -> void:
 func _draw_air() -> void:
 	_cut.draw(_air, _paint.drone_tex, ServoDraw.DRONE_K, _frame)
 	_paint.drones(_air, moves().swarm)
+	ServoKneel.call_out(_air, fight, Ink.PX_PER_M)
 
 
 func _on_kill(

@@ -10,6 +10,8 @@ var fight: BossFight = null
 var adds: BossAdds = null
 ## The view's blood: the boss and its adds are robots (they leak oil, never red).
 var blood: CombatBlood = null
+## Null with --stance off.
+var stance: BossStance = null
 ## The fight's arena (a boss's view may listen to its kill_landed: render only, never steps it).
 var arena: CombatArena = null
 
@@ -21,11 +23,17 @@ static func attach(view: Node, hook: BossHook, p_arena: CombatArena = null) -> v
 	var tell: BossTellView = BossTellView.new()
 	tell.fight = hook.fight
 	tell.adds = hook.adds
+	tell.duel = hook.stance != null
 	var body: BossView = make(hook.fight.spec.id)
 	body.fight = hook.fight
 	body.adds = hook.adds
 	body.blood = v.blood
 	body.arena = p_arena
+	body.stance = hook.stance
+	if hook.stance != null:
+		body.add_child(BossParryFlash.of(hook.stance, hook.fight, Ink.PX_PER_M))
+	if hook.pools != null:
+		tell.add_child(BossPoolView.of(hook.pools))
 	BossDressing.attach(v.stage_view, String(hook.fight.spec.arena.id), hook.origin)  # n8 city
 	if v.print_stage != null:  # on the actors' layer like the cast rigs: true colours, no ink snap
 		tell.z_index = RenderLayers.z(&"actors") - 1 + RigDepthSort.ground_dz()
@@ -37,13 +45,7 @@ static func attach(view: Node, hook: BossHook, p_arena: CombatArena = null) -> v
 	else:
 		v.add_child(tell)
 		v.add_child(body)
-	var layer: CanvasLayer = CanvasLayer.new()
-	layer.layer = RenderLayers.canvas(&"hud")
-	v.add_child(layer)
-	var bar: BossBar = BossBar.new()
-	bar.fight = hook.fight
-	bar.crest = PortraitBook.new().face(String(hook.fight.spec.id))
-	layer.add_child(bar)
+	_attach_bars(v, hook)
 	@warning_ignore("return_value_discarded")
 	BossMusic.attach(v, hook.fight)
 	if BossCam.wanted():
@@ -51,6 +53,19 @@ static func attach(view: Node, hook: BossHook, p_arena: CombatArena = null) -> v
 		cam.view = v
 		cam.hook = hook
 		v.add_child(cam)
+
+
+static func _attach_bars(v: CollectCallView, hook: BossHook) -> void:
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.layer = RenderLayers.canvas(&"hud")
+	v.add_child(layer)
+	var bar: BossBar = BossBar.new()
+	bar.fight = hook.fight
+	bar.crest = PortraitBook.new().face(String(hook.fight.spec.id))
+	layer.add_child(bar)
+	if hook.stance != null and hook.stance.breakable():
+		bar.deeper = BossStanceBar.HEIGHT + BossStanceBar.GAP
+		bar.add_child(BossStanceBar.of(hook.stance, hook.fight))
 
 
 ## The boss's own body view, or the base disc.

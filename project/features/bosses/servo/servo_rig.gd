@@ -77,8 +77,8 @@ func pose(p_tick: int) -> void:
 		_seen_hurt = fight.body.hurt_tick
 		_flash = FLASH_TICKS
 	_flash = maxi(_flash - 1, 0)
-	if _down() >= 0:
-		_pad.rate = ServoFall.spin(_down())
+	if _low() >= 0:
+		_pad.rate = ServoFall.spin(_low())
 	else:
 		var rev: bool = fight.state == BossFight.State.TRANSITION or _stage(&"active", true)
 		_pad.rate = 0.9 if rev or _stage(&"windup", true) else 0.15
@@ -94,19 +94,25 @@ func _down() -> int:
 	return maxi(fight.now() - m.defeated_at, 0)
 
 
+## Ticks on the collapse's curves: the defeat, or a stance break (ServoKneel); -1 = standing.
+func _low() -> int:
+	return _down() if _down() >= 0 else ServoKneel.ticks(fight)
+
+
 func _draw() -> void:
-	var fwd: Vector2 = fight.body.facing
+	var fwd: Vector2 = ServoKneel.topple(fight, fight.body.facing)
 	var side: Vector2 = fwd.orthogonal()
 	var dt: int = _down()
-	var o: Vector2 = fight.body.pos + fwd * (_lean() if dt < 0 else ServoFall.slump_m(dt))
-	var k: float = 1.0 + 0.015 * sin(_walk * 2.0) if dt < 0 else ServoFall.scale_k(dt)
+	var low: int = _low()
+	var o: Vector2 = fight.body.pos + fwd * (_lean() if low < 0 else ServoFall.slump_m(low))
+	var k: float = 1.0 + 0.015 * sin(_walk * 2.0) if low < 0 else ServoFall.scale_k(low)
 	k *= ServoShift.lift_k(fight)
-	var tint: Color = _tint() if dt < 0 else ServoFall.tint(dt)
-	_up = ServoArt.stand(self, o, fwd, px) * (1.0 if dt < 0 else ServoFall.stand_k(dt))
+	var tint: Color = ServoKneel.tint(fight, _tint()) if dt < 0 else ServoFall.tint(dt)
+	_up = ServoArt.stand(self, o, fwd, px) * (1.0 if low < 0 else ServoFall.stand_k(low))
 	for s: float in [-1.0, 1.0]:
 		_leg(o, fwd, side, s, tint)
-	var pad_w: float = PAD_OUT_M - (ServoFall.pad_in_m(dt) if dt >= 0 else 0.0)
-	var pad_k: float = k * (ServoFall.pad_k(dt) if dt >= 0 else 1.0)
+	var pad_w: float = PAD_OUT_M - (ServoFall.pad_in_m(low) if low >= 0 else 0.0)
+	var pad_k: float = k * (ServoFall.pad_k(low) if low >= 0 else 1.0)
 	_pad.px = px
 	_pad.spin = _spin
 	_pad.tint = tint
@@ -126,9 +132,9 @@ func _draw() -> void:
 		_fall.crashes(self, (fight.moves as ServoMoves).crashes, dt)
 	_part(&"torso", o + fwd * 0.3, fwd.angle() - PI / 2, k, tint)
 	var head_rot: float = (fight.aim if _stage(&"windup", false) else fwd).angle() - PI / 2
-	if dt >= 0:
-		head_rot += ServoFall.head_droop(dt)
-	_part(&"head", o + fwd * (1.2 if dt < 0 else 1.0), head_rot, k, tint)
+	if low >= 0:
+		head_rot += ServoFall.head_droop(low)
+	_part(&"head", o + fwd * (1.2 if low < 0 else 1.0), head_rot, k, tint)
 	_visor(o + fwd * 1.2, head_rot)
 	if dt >= 0:
 		_fall.smoke(self, rack, dt)
