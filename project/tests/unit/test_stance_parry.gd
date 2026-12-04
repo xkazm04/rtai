@@ -45,14 +45,6 @@ func _swing(m: PlayerMelee, facing: Vector2) -> void:
 		arena.rivet.pos += m.step(arena, false, facing)
 
 
-func test_every_squad_archetype_has_a_row_and_the_table_reads_clean() -> void:
-	assert_eq(table.errors, [] as Array[String])
-	for id: StringName in table.foes:
-		assert_not_null(arena.squad_ai.pit.roster.archetype(id), "%s is an enemies.json row" % id)
-	for id: StringName in table.unparryable:
-		assert_true(EnemyRounds.is_melee(id), "%s is a melee weapon" % id)
-
-
 func test_a_fresh_guard_parries_and_a_held_one_only_blocks() -> void:
 	var thug: Fighter = _foe(&"robot_thug")
 	guard.step(true, true)
@@ -135,6 +127,19 @@ func test_the_finisher_kills_from_out_of_claw_reach_and_rings_the_neighbours() -
 	assert_eq(arena.duel.stance.tally.finishers, 1)
 
 
+func test_every_kind_can_be_finished_from_the_front() -> void:
+	for kind: StringName in table.foes:
+		var m: PlayerMelee = PlayerMelee.new()
+		arena.rivet.pos = Vector2.ZERO
+		var f: Fighter = _foe(kind, Vector2.RIGHT * 2.0)
+		f.facing = Vector2.LEFT
+		_break(f)
+		var before: int = arena.duel.stance.tally.finishers
+		_swing(m, Vector2.RIGHT)
+		assert_eq(arena.duel.stance.tally.finishers, before + 1, "%s" % kind)
+		f.hp = 0.0
+
+
 func test_a_herd_of_people_falls_in_a_chain() -> void:
 	var m: PlayerMelee = PlayerMelee.new()
 	var herd: Array[Fighter] = []
@@ -178,12 +183,6 @@ func test_the_tell_names_the_blow_and_whether_a_parry_takes_it() -> void:
 		var tell: StanceTell = StanceTell.of(arena, f)
 		assert_eq(tell.parryable, kind == &"robot_thug")
 		assert_gte(tell.left, f.swing_left)
-
-
-func test_heavy_weapons_cost_more_stance_than_small_rounds() -> void:
-	assert_gt(table.cost(&"hand_cannon"), table.cost(&"pistol"))
-	assert_gt(table.cost(&"pistol"), 0.0)
-	assert_eq(table.cost(&"burn"), 0.0)
 
 
 func test_with_the_flag_off_nothing_is_written_or_armed() -> void:

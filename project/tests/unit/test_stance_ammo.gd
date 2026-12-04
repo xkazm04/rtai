@@ -32,3 +32,17 @@ func test_ammo_modes() -> void:
 	link.feed()
 	assert_eq(hand.trigger.ammo, hand.trigger.spec.magazine)
 	assert_eq(hand.trigger.reserve, 1)
+
+
+func test_heavy_weapons_cost_more_stance_than_small_rounds() -> void:
+	assert_gt(table.cost(&"hand_cannon"), table.cost(&"pistol"))
+	assert_gt(table.cost(&"pistol"), 0.0)
+	assert_eq(table.cost(&"burn"), 0.0)
+
+
+func test_every_squad_archetype_has_a_row_and_the_table_reads_clean() -> void:
+	assert_eq(table.errors, [] as Array[String])
+	for id: StringName in table.foes:
+		assert_not_null(MeleeLethal.archetype(id), "%s is an enemies.json row" % id)
+	for id: StringName in table.unparryable:
+		assert_true(EnemyRounds.is_melee(id), "%s is a melee weapon" % id)

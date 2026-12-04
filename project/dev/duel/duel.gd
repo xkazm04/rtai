@@ -1,7 +1,8 @@
 extends "res://dev/survival/survival.gd"
 ## Weekend lab trial ground for --stance: the survival yard with squads that come to Rivet and hit
 ## him. Wave 1 is thugs and riot police; the shield robot (its shove cannot be parried) joins from
-## wave 2, a gunner and patrol cops from wave 3. Run it with --stance=on, and off for the before.
+## wave 2, a gunner and patrol cops from wave 3. He carries a pistol, so --stance-ammo shows.
+## Run it with --stance=on, and off for the before.
 
 
 class MeleeComposer:
@@ -23,3 +24,5 @@ func _arrange() -> void:
 	waves._composer = MeleeComposer.new(
 		session.world.context().rng, session.rules, roster.array(roster.raw, "archetypes")
 	)
+	@warning_ignore("return_value_discarded")
+	session.bonuses.apply({"kind": "weapon", "ref": "pistol"})
