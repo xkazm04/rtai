@@ -80,6 +80,12 @@ func threat_away(_at: Vector2, _r: float) -> Vector2:
 	return Vector2.ZERO
 
 
+## Where the boss spilled something on the floor this tick (Servo's bombs): BossPools, under
+## --boss-pools, makes a pool of each. Default: nothing.
+func spills() -> Array[Vector2]:
+	return []
+
+
 ## The phase changed (after its transition): a boss swaps its body or arena here.
 func phase_entered(_f: BossFight, _phase: int) -> void:
 	pass

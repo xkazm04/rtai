@@ -196,6 +196,10 @@
           "minimum": 0,
           "type": "number"
         },
+        "parryable": {
+          "description": "Only on a blow of the boss's own body: true = a timed parry takes it, false = it must be dodged (--stance=on; BossStance).",
+          "type": "boolean"
+        },
         "punish_k": {
           "maximum": 4,
           "minimum": 1,
@@ -382,6 +386,75 @@
         "script": {
           "pattern": "^res://features/bosses/[a-z0-9_]+/[a-z0-9_]+\\.gd$",
           "type": "string"
+        },
+        "stance": {
+          "additionalProperties": false,
+          "description": "--stance=on: most = the stance he starts with, grow_k = each refill is this much larger, refill_per_s while he stands; gun_k / melee_k = stance lost per hp of a hit, punish_k on top inside a punish window, parry = a parried blow, short = dashing through his own pool; down_s = how long he lies open, down_k = what a hit is worth then.",
+          "properties": {
+            "down_k": {
+              "maximum": 4,
+              "minimum": 1,
+              "type": "number"
+            },
+            "down_s": {
+              "maximum": 10,
+              "minimum": 0.5,
+              "type": "number"
+            },
+            "grow_k": {
+              "maximum": 4,
+              "minimum": 1,
+              "type": "number"
+            },
+            "gun_k": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            "melee_k": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            "most": {
+              "maximum": 10000,
+              "minimum": 1,
+              "type": "number"
+            },
+            "parry": {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "number"
+            },
+            "punish_k": {
+              "maximum": 10,
+              "minimum": 1,
+              "type": "number"
+            },
+            "refill_per_s": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            "short": {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "down_k",
+            "down_s",
+            "grow_k",
+            "gun_k",
+            "melee_k",
+            "most",
+            "parry",
+            "punish_k",
+            "refill_per_s",
+            "short"
+          ],
+          "type": "object"
         }
       },
       "required": [

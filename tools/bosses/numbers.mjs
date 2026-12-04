@@ -41,12 +41,28 @@ export function runRow(seed, t, log) {
     phase: bf.phase, taken: bf.dealt, deaths: t.deaths, tries: bf.tries, landed: bf.landed, rolled: bf.rolled,
     hp_min: bf.rivet_hp_min ?? null, repair_delay_s: bf.repair_delay_s ?? null,
     moves: Object.fromEntries(Object.entries(bf.moves || {}).filter(([k]) => k !== 'windups')),
+    pools: bf.pools?.made === undefined ? null : bf.pools, stance: bf.stance?.breaks === undefined ? null : bf.stance,
     phase_ticks: bf.phase_ticks ?? null, adds: [bf.adds_landed ?? 0, bf.adds_tries ?? 0], ticks: t.ticks,
     script_errors: (log.match(/SCRIPT ERROR/g) || []).length,
   };
 }
 
 const mean = (xs) => (xs.length ? +(xs.reduce((a, c) => a + c, 0) / xs.length).toFixed(1) : null);
+
+/** --boss-pools / --stance: the pools' share of all damage, the floor covered at most, breaks per fight. */
+export function duel(rs) {
+  const out = {};
+  const pooled = rs.filter((r) => r.pools);
+  const broke = rs.filter((r) => r.stance);
+  const sum = (xs) => xs.reduce((a, c) => a + c, 0);
+  if (pooled.length) {
+    const hurt = sum(pooled.map((r) => r.pools.hurt));
+    out.pools = { hurt_mean: mean(pooled.map((r) => r.pools.hurt)), hurt_share: +(hurt / Math.max(hurt + sum(pooled.map((r) => r.taken)), 1)).toFixed(2),
+      covered_max: +Math.max(...pooled.map((r) => r.pools.covered_max)).toFixed(3), made_mean: mean(pooled.map((r) => r.pools.made)), shorts_mean: mean(pooled.map((r) => r.pools.shorts)) };
+  }
+  if (broke.length) out.stance = { breaks: broke.map((r) => r.stance.breaks), breaks_mean: mean(broke.map((r) => r.stance.breaks)), parries_mean: mean(broke.map((r) => r.stance.parries)) };
+  return out;
+}
 
 /** Per-bot summary: downed, TTK, deaths, fights with a death, per-attack hit rates, SCRIPT ERRORs. */
 export function summarize(rows) {
@@ -73,7 +89,7 @@ export function summarize(rows) {
       fights_with_death: rs.filter((r) => r.deaths > 0).length,
       hp_min_mean: mean(rs.filter((r) => r.hp_min !== null).map((r) => r.hp_min)),
       adds_landed_tries: rs.reduce((a, r) => [a[0] + r.adds[0], a[1] + r.adds[1]], [0, 0]),
-      script_errors: rs.reduce((a, r) => a + r.script_errors, 0), per_attack: per,
+      script_errors: rs.reduce((a, r) => a + r.script_errors, 0), ...duel(rs), per_attack: per,
     };
   }
   return sum;

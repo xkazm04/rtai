@@ -86,7 +86,12 @@ func sample(tick: int) -> TickInput:
 		move = _unblock(across * _side, me) + to_boss.normalized() * 0.25  # wk03: round the open side
 	if off_floor:  # drifting off the floor: head back in
 		move = _home(me)
-	return _input(move, aim, fire, false, false)
+	return _input(_round_pools(move, me), aim, fire, false, false)
+
+
+## --boss-pools: the same move round the pools, or out of the one he is in.
+func _round_pools(move: Vector2, me: Vector2) -> Vector2:
+	return move if hook.pools == null else hook.pools.steer(me, move, stage.arena.rivet.radius_m)
 
 
 ## The standing bot's move: hold the band along the aim, or head back in off the floor.

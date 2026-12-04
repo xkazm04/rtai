@@ -14,6 +14,8 @@ const FILL_ACTIVE: float = 0.45
 var fight: BossFight = null
 ## The boss's adds: their tells draw by the same rules.
 var adds: BossAdds = null
+## --stance: a blow no parry takes has its own colour and a saw-toothed edge (BossTellEdge).
+var duel: bool = false
 
 
 func _process(_delta: float) -> void:
@@ -36,7 +38,8 @@ func _draw_fight(f: BossFight) -> void:
 		return
 	var a: BossAttack = f.attack
 	var k: float = 1.0 - float(f.tell_left()) / float(maxi(a.windup, 1))
-	var col: Color = Ink.VERMILION
+	var saw: bool = duel and a.melee and not a.parryable
+	var col: Color = DuelParry.UNPARRYABLE if saw else Ink.VERMILION
 	var fill: float = (
 		FILL_ACTIVE if s == BossFight.State.ACTIVE else (FILL_LOCK if f.locked else 0.0)
 	)
@@ -46,7 +49,9 @@ func _draw_fight(f: BossFight) -> void:
 	if pts.size() < 3:
 		return
 	if fill > 0.0:
-		draw_colored_polygon(pts, Color(Ink.VERMILION, fill))
+		draw_colored_polygon(pts, Color(col, fill))
+	if saw:
+		pts = BossTellEdge.saw(pts)
 	var closed: PackedVector2Array = pts + PackedVector2Array([pts[0]])
 	draw_polyline(closed, col, width, true)
 
