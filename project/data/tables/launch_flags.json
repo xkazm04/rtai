@@ -409,7 +409,8 @@
         "brawl",
         "kite",
         "rush",
-        "camp"
+        "camp",
+        "duel"
       ]
     },
     "bot_switch": {

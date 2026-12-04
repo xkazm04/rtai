@@ -15,7 +15,18 @@ static func read(fighter: Fighter, arena: CombatArena) -> BotView.Hostile:
 	foe.robot = fighter.machine
 	foe.shooter = fighter.weapon != &""
 	_read_tell(fighter, foe, arena)
+	_read_blow(fighter, foe, arena)
 	return foe
+
+
+## The `duel` style's read (BotDuel); the other styles ignore it.
+static func _read_blow(fighter: Fighter, foe: BotView.Hostile, arena: CombatArena) -> void:
+	foe.broken = DuelParry.on(arena) and arena.duel.stance.broken(fighter.id)
+	var blow: StanceTell = StanceTell.of(arena, fighter)
+	if blow != null:
+		foe.blow_ticks = blow.left
+		foe.blow_reach_m = blow.reach_m
+		foe.parryable = blow.parryable
 
 
 static func _read_tell(fighter: Fighter, foe: BotView.Hostile, arena: CombatArena) -> void:

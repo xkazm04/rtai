@@ -24,6 +24,8 @@ func step(stage: ArenaStage, _tick: int) -> void:
 		_arena = stage.arena
 		@warning_ignore("return_value_discarded")
 		_arena.kill_landed.connect(_on_kill)
+	if DuelParry.on(_arena) and not _style.wave_stats.is_empty():
+		_style.wave_stats["stance"] = _arena.duel.stance.tally.row()  # the run so far
 	if _run.waves.is_empty() or _wave == _run.wave:
 		return
 	_wave = _run.wave

@@ -27,6 +27,7 @@ var _pulled: bool = false
 static func make(table: WeaponTable, weapon: StringName, rng: RandomNumberGenerator) -> GunHand:
 	var g: GunHand = GunHand.new()
 	g.trigger = Trigger.new(table.weapon(weapon))
+	g.trigger.reserve = StanceAmmo.start_reserve()
 	var human_hp: float = table.target_hp.get(&"human", 100.0)
 	g._hp_scale = 1.0 / maxf(human_hp, 1.0)
 	g._rng = rng

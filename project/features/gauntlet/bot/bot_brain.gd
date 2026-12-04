@@ -27,6 +27,7 @@ var _aim_rng: RandomNumberGenerator
 var _defence: BotDefence
 var _dash: BotDash
 var _moves: BotMovePlan
+var _duel: BotDuel = null
 var _forms: BotForms
 var _deploy: GhostDeployBot
 var _machines: BotMachineFight = BotMachineFight.new()
@@ -49,6 +50,8 @@ func _init(view: BotView, actions: PlayerActions, profile: BotProfile, run_seed:
 	_forms = BotForms.new(registry)
 	_deploy = GhostDeployBot.new(view, actions, registry)
 	_moves = BotMovePlan.new(registry)
+	if profile.style.id == BotStyle.DUEL:
+		_duel = BotDuel.new(profile, registry)
 
 
 func sample(tick: int) -> TickInput:
@@ -80,7 +83,9 @@ func sample(tick: int) -> TickInput:
 	elif not active and ready:
 		intent.move = _view.forward()
 		intent.aim = intent.move
-	var dash: BotDefence.Choice = _dash.choose(_view, tick)
+	var dash: BotDefence.Choice = _duel.defend(_view, tick) if _duel != null else null
+	if dash == null or dash.action == &"":
+		dash = _dash.choose(_view, tick)
 	if dash.action != &"":
 		return _pack(intent, dash, me.form)
 	if active and _moves.foe != null:

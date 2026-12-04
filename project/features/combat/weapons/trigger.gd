@@ -3,11 +3,15 @@ extends RefCounted
 ## The trigger state of one weapon in one hand: cooldown, bloom (spread that grows per shot and
 ## recovers over time), magazine and reload. Pure data, stepped on the 60 Hz tick.
 
+## `reserve` of a gun whose spare magazines never run out: every gun without --stance-ammo=only.
+const ENDLESS: int = -1
+
 var spec: WeaponSpec
 var cooldown: int = 0
 var bloom_rad: float = 0.0
 var ammo: int = 0
 var reload_left: int = 0
+var reserve: int = ENDLESS
 ## Ticks a held charge gun has charged since it was ready (spec.charge_ticks = full).
 var charge: int = 0
 ## The shot pull() let go this tick was a full charge.
@@ -29,6 +33,7 @@ func step() -> void:
 		reload_left -= 1
 		if reload_left == 0:
 			ammo = spec.magazine
+			reserve = maxi(reserve - 1, 0) if reserve != ENDLESS else ENDLESS
 
 
 func reloading() -> bool:
@@ -36,7 +41,7 @@ func reloading() -> bool:
 
 
 func start_reload() -> void:
-	if spec.magazine > 0 and ammo < spec.magazine and not reloading():
+	if spec.magazine > 0 and ammo < spec.magazine and not reloading() and reserve != 0:
 		reload_left = spec.reload_ticks
 
 

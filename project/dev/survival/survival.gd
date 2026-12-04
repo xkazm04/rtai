@@ -70,12 +70,18 @@ func _ready() -> void:
 		SurvivalWaves.new(session, args.text("--breather", "on") == "on")
 	)
 	RunMeta.open_run(session, run, waves, args.text("--start-loadout"))  # wk 02
+	_arrange()
 	@warning_ignore("return_value_discarded")
 	session.stage.arena.struck.connect(_impact)
 	if DisplayServer.get_name() == "headless":
 		_simulate()
 	else:
 		_open_view(args)
+
+
+## A dev entry built on this one changes the waves here, before the first tick.
+func _arrange() -> void:
+	pass
 
 
 func _impact(victim: Fighter, direction: Vector2, _lethal: bool, _weapon: StringName) -> void:

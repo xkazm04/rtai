@@ -25,6 +25,7 @@ var landed: int = 0
 var whiffs: int = 0
 var last_land_tick: int = -1000000
 var last_land_index: int = 0
+var finish: StanceFinish = null  ## Weekend lab: a swing on a broken enemy; null without --stance.
 ## Hostile rounds the blade sent back (the plasma sword's deflect).
 var deflects: int = 0
 ## Shoves in flight: fighter id -> the metres still to slide (a vector).
@@ -45,11 +46,13 @@ func step(arena: CombatArena, press: bool, facing: Vector2) -> Vector2:
 	if press:
 		combo.press()
 	_contact.advance(arena, combo)
-	if combo.starts != starts:
-		starts = combo.starts
+	StanceFinish.watch(self, arena, facing)
+	starts = combo.starts
 	_slide(arena)
 	if MeleeSweep.on and _sweep.track(combo):
 		whiffs += 1
+	if finish != null and finish.playing(combo):
+		return finish.step(self, arena)
 	if MeleeSweep.on and not MeleeSweep.held(combo):
 		_sweep_tick(arena, facing)
 	elif combo.lands():
@@ -82,6 +85,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_32(deflects)
 	if MeleeSweep.on:  # off: the goldens hold
 		_sweep.write(out)
+	if finish != null:
+		finish.write_state(out)
 	var ids: Array = _shoves.keys()
 	ids.sort()
 	out.put_32(ids.size())

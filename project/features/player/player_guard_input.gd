@@ -7,8 +7,10 @@ static func prepare(pilot: StagePilot, stage: CollectCallStage, c: PlayerCommand
 	var arena: CombatArena = stage.arena
 	var g: PlayerGuard = pilot.guard
 	arena.guard = g
+	DuelParry.arm(arena, g)
 	var roll: bool = pilot.motion.can_roll() and c.was_pressed(pilot.actions, &"roll")
-	g.step(c.is_held(pilot.actions, &"guard"), available(pilot, arena) and not roll)
+	var free: bool = available(pilot, arena) and not roll and not _finishes(pilot, arena, c)
+	g.step(c.is_held(pilot.actions, &"guard"), free)
 	if not g.blocks_attack():
 		return
 	stage.intent.fire_at = Vector2.INF
@@ -25,6 +27,21 @@ static func prepare(pilot: StagePilot, stage: CollectCallStage, c: PlayerCommand
 	pilot.throw.wound = -1
 	if g.up() and c.aim == Vector2.ZERO:
 		c.aim = arena.rivet.facing
+
+
+## Weekend lab: a melee press on a broken enemy goes straight from the guard into the finisher, and
+## the guard stays down until that blow has landed.
+static func _finishes(pilot: StagePilot, arena: CombatArena, c: PlayerCommand) -> bool:
+	var f: StanceFinish = pilot.melee.finish
+	if f == null:
+		return false
+	if f.playing(pilot.melee.combo):
+		return pilot.melee.combo.phase() != MeleeCombo.Phase.RECOVERY
+	var press: bool = c.was_pressed(pilot.actions, &"melee")
+	if pilot.wheel != null and pilot.wheel.melee_selected():
+		press = press or c.was_pressed(pilot.actions, &"fire")
+	var aim: Vector2 = c.aim if c.aim != Vector2.ZERO else arena.rivet.facing
+	return press and StanceFinish.pick(arena, aim) != null
 
 
 static func available(pilot: StagePilot, arena: CombatArena) -> bool:
