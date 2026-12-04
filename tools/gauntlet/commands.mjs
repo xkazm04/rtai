@@ -5,7 +5,7 @@ import { MAX_SEED, PROFILES } from './contract.mjs';
 const textFlags = ['seeds', 'seed0', 'salt', 'profile', 'pick', 'pick-filter', 'waves', 'jobs', 'out', 'runner', 'controls', 'from', 'entry',
   'entry-flags', 'pause', 'bot-style'];
 // wk 04 AI-11: the bot's play style (project/features/gauntlet/bot/bot_style.gd); brawl writes no flag.
-export const BOT_STYLES = ['brawl', 'kite', 'rush', 'camp'];
+export const BOT_STYLES = ['brawl', 'kite', 'rush', 'camp', 'duel'];
 
 function integer(name, value, min, max = Number.MAX_SAFE_INTEGER) {
   const n = Number(value);

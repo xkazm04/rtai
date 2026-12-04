@@ -55,8 +55,9 @@ static func strike_hit(
 ) -> void:
 	arena.hit_dir = e.aim
 	arena.hit_at = arena.rivet.pos
+	amount *= DuelParry.blow_k(arena, w.id)  # 1 with --stance off
 	arena.damage(arena.rivet, amount, e.id, w.id, &"melee")
-	if w.knockback_m > 0.0:
+	if w.knockback_m > 0.0 and not DuelParry.turned(arena, e.id):
 		var end: Vector2 = arena.rivet.pos + e.aim * w.knockback_m
 		if map.region().has_point(end) and map.clear_line(arena.rivet.pos, end):
 			arena.rivet.pos = end

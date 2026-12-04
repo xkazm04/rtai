@@ -14,6 +14,8 @@ class Row:
 	var down: int = 0
 
 
+var tally: StanceTally = StanceTally.new()
+var ammo: StanceAmmo = StanceAmmo.new()
 var _rows: Dictionary[int, Row] = {}
 
 
@@ -60,6 +62,18 @@ func hit(id: int, amount: float) -> bool:
 	return true
 
 
+## Standing again with a full stance, before the break ran out.
+func restore(id: int) -> void:
+	if _rows.has(id):
+		_rows[id].down = 0
+		_rows[id].left = _rows[id].most
+
+
+## Ticks of the break still to run (0 = standing).
+func down_left(id: int) -> int:
+	return _rows[id].down if _rows.has(id) else 0
+
+
 func broken(id: int) -> bool:
 	return _rows.has(id) and _rows[id].down > 0
 
@@ -77,3 +91,4 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_32(id)
 		out.put_float(_rows[id].left)
 		out.put_32(_rows[id].down)
+	ammo.write_state(out)

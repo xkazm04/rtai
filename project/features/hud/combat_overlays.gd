@@ -102,6 +102,7 @@ func wire(p_arena: CombatArena, p_tick_of: Callable, p_figures: FigureTop) -> vo
 	if cars != null:
 		@warning_ignore("return_value_discarded")
 		cars.car_damaged.connect(_on_car_damaged)
+	StanceMarks.mount(self)  # weekend lab: tells, stance bars and finishers (--stance)
 
 
 func _process(_delta: float) -> void:
