@@ -1,5 +1,23 @@
 {
   "flags": {
+    "acid_look": {
+      "added": "2026-12-05",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-05 DECISION weekend-lab",
+      "default": "off",
+      "flag": "--acid-look",
+      "kind": "experiment",
+      "lane": "bw-look",
+      "note": "weekend lab: one arena in a saturated colour pair; the palette rule is suspended there only",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "alley_print": {
       "added": "2026-12-02",
       "area": "07",
@@ -281,6 +299,24 @@
       "note": "wk 02 CL-06: =on the pick screen before a boss wave names the boss and its weak types and puts a TypeHint pip on each weapon card (view only); off = no intel (before)",
       "retire": "7 days after default ON",
       "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "boss_pools": {
+      "added": "2026-12-05",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-05 DECISION weekend-lab",
+      "default": "off",
+      "flag": "--boss-pools",
+      "kind": "experiment",
+      "lane": "bw-boss",
+      "note": "weekend lab: Servo leaves floor pools that hurt Rivet",
+      "retire": "owner verdict",
+      "sim": true,
       "status": "live",
       "values": [
         "off",
@@ -2186,6 +2222,24 @@
         "quest1"
       ]
     },
+    "overclock": {
+      "added": "2026-12-05",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-05 DECISION weekend-lab",
+      "default": "off",
+      "flag": "--overclock",
+      "kind": "experiment",
+      "lane": "bw-clock",
+      "note": "weekend lab: the performance meter that raises enemy behaviour and pays recoverable health",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "own_pieces": {
       "added": "2026-12-01",
       "area": "03",
@@ -3254,6 +3308,43 @@
       "retire": "keep: dev",
       "sim": false,
       "status": "live"
+    },
+    "stance": {
+      "added": "2026-12-05",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-05 DECISION weekend-lab",
+      "default": "off",
+      "flag": "--stance",
+      "kind": "experiment",
+      "lane": "bw-stance",
+      "note": "weekend lab: timed parry, enemy stance bars and finishers",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "stance_ammo": {
+      "added": "2026-12-05",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-05 DECISION weekend-lab",
+      "default": "off",
+      "flag": "--stance-ammo",
+      "kind": "experiment",
+      "lane": "bw-stance",
+      "note": "weekend lab: reload = a finisher refills the magazine; only = finishers are the only refill",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "reload",
+        "only"
+      ]
     },
     "start_loadout": {
       "added": "2026-12-02",
