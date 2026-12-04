@@ -8,7 +8,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const BOTS = { dodge: [], human: ['--bot-human'], stand: ['--bot-stand'] };
+export const BOTS = { dodge: [], human: ['--bot-human'], stand: ['--bot-stand'], parry: ['--bot-parry'] };
 export const QUIT = { king: 18000, servo: 14400 };
 
 export function parseArgs(argv) {

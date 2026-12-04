@@ -68,6 +68,7 @@ func setup(stage: ArenaStage, ctx: WorldContext) -> void:
 	_arena.hostiles.append(fight.body)
 	fight.moves.bind(fight, ctx.rng)
 	stance = BossStance.enrol(_arena, fight)
+	adds.stance = stance
 	pools = BossPools.from_flags(boss_id, bounds)
 	_connect()
 	fight.start(maxi(int(_arg(args, "--phase", "1")) - 1, 0))

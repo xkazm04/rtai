@@ -372,6 +372,17 @@
       "sim": false,
       "status": "live"
     },
+    "bot_parry": {
+      "added": "2026-12-04",
+      "area": "03",
+      "flag": "--bot-parry",
+      "kind": "dev",
+      "lane": "bw-boss",
+      "note": "weekend lab: the boss bot parries the blows a parry takes (--stance=on)",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
     "bot_salt": {
       "added": "2026-12-01",
       "area": "02",

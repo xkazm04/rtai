@@ -101,6 +101,27 @@ func test_a_parried_blow_costs_nothing_and_ends() -> void:
 	assert_lt(_stance.share(), share, "and it cost him stance")
 
 
+func test_the_real_window_takes_the_dash() -> void:
+	var g: PlayerGuard = PlayerGuard.new()
+	_arena.guard = g
+	DuelParry.arm(_arena, g)
+	_arena.rivet.facing = _arena.rivet.pos.direction_to(_fight.body.pos)
+	_windup(&"rotor_dash", BossFight.State.ACTIVE)
+	var hit: float = _fight.attack.damage
+	assert_eq(_stance.meet(_arena, _fight, hit), hit, "guard down")
+	g.step(true, true)
+	assert_eq(_stance.meet(_arena, _fight, hit), 0.0, "a fresh guard toward him")
+	assert_eq(_arena.duel.stance.tally.parries, 1)
+
+
+func test_a_body_the_arena_thought_dead_keeps_a_stance() -> void:
+	_arena.duel.stance.forget(_fight.body.id)
+	_tick()
+	_shoot(_num("most") / _num("gun_k") + 1.0)
+	_tick()
+	assert_eq(_stance.breaks, 1)
+
+
 func test_a_bomb_comes_through_a_parry() -> void:
 	_stance.window = func(_a: CombatArena, _from: Vector2) -> bool: return true
 	_windup(&"rotor_dash", BossFight.State.ACTIVE)

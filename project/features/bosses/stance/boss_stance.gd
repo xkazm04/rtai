@@ -43,11 +43,14 @@ func step(arena: CombatArena, f: BossFight) -> void:
 	_owed = 0.0
 	if f.state == BossFight.State.DEFEATED:
 		_book.forget(_id)
-	if not _book.has(_id) or _book.broken(_id):
+		return
+	if not breakable() or _book.broken(_id):
 		return
 	if f.state in [BossFight.State.DOWN, BossFight.State.TRANSITION]:
 		return
-	if _grow:  # up again: more stance than before
+	if not _grow:  # the arena forgets a body whose hp it saw at 0 before the fight gave it back
+		_refill()
+	else:  # up again: more stance than before
 		_grow = false
 		_most *= _num("grow_k")
 		_book.forget(_id)
@@ -56,6 +59,7 @@ func step(arena: CombatArena, f: BossFight) -> void:
 		breaks += 1
 		Log.info("bosses", "%s stance broken, tick %d" % [f.spec.id, f.now()])
 		_grow = true
+		_book.tally.note_break(f.body)
 		arena.duel.beat(arena, Duel.STANCE_BREAK)
 
 
@@ -70,8 +74,18 @@ func meet(arena: CombatArena, f: BossFight, hit: float) -> float:
 	parry_tick = f.now()
 	_owed += _num("parry")
 	f.cut_short()
-	arena.duel.beat(arena, Duel.PARRY)
+	_tell_parry(arena, f)
 	return f.late_hit
+
+
+## What a squad's parry does (DuelParry.takes): the next raise is armed, the sound and burst play.
+func _tell_parry(arena: CombatArena, f: BossFight) -> void:
+	if arena.guard != null and arena.guard.parry != null:
+		arena.guard.parry.landed()
+	_book.tally.note_parry(f.body, arena.tick)
+	var r: Fighter = arena.rivet
+	arena.duel.parried.emit(r.pos + r.facing * r.radius_m, r.facing)
+	arena.duel.beat(arena, Duel.PARRY)
 
 
 ## His own charge went through a live pool (BossPools).

@@ -39,6 +39,9 @@ var _human: BossBotRead = null
 ## `--ghost=<id>`: the bot takes that ghost's soul and uses its melee on the fight (BossBotGhost).
 var _ghost: BossBotGhost = null
 var _bits: int = 0
+## `--bot-parry`: the guard's button while a blow he parries arrives.
+var _parry: bool = LaunchArgs.has(BossBotParry.FLAG)
+var _guard: int = 0
 
 
 func _init(p_stage: ArenaStage, p_actions: PlayerActions) -> void:
@@ -106,6 +109,11 @@ func _home(me: Vector2) -> Vector2:
 
 ## `--bot-human`: the aim sways and the reader sees the boss's and the adds' tells.
 func _read(f: BossFight, aim: Vector2, tick: int) -> Vector2:
+	var r: Fighter = stage.arena.rivet
+	_guard = 0
+	if _parry and BossBotParry.raise_now(f, r.pos, r.radius_m):
+		_guard = 1 << actions.bit(&"guard")
+		return r.pos.direction_to(f.body.pos)
 	if _human == null:
 		return aim
 	var swayed: Vector2 = BossBotRead.sway(aim, tick)
@@ -143,6 +151,8 @@ func _target(me: Vector2, boss_at: Vector2) -> Vector2:
 
 ## The way out of the coming attack's zone, or zero when it is safe (or not yet read).
 func _dodge(f: BossFight, me: Vector2) -> Vector2:
+	if _parry and BossBotParry.answers(f):
+		return Vector2.ZERO
 	var reading: bool = f.state == BossFight.State.WINDUP and f.t >= REACT_TICKS
 	if not reading and f.state != BossFight.State.ACTIVE:
 		return Vector2.ZERO
@@ -200,7 +210,7 @@ static func walled(walls: ArenaWalls, me: Vector2, dir: Vector2) -> bool:
 
 func _input(move: Vector2, aim: Vector2, fire: bool, hurry: bool, roll: bool) -> TickInput:
 	var m: Vector2 = move.limit_length(1.0) * TickInput.AXIS_MAX
-	var buttons: int = PlayerCommand.pack_aim(aim, actions) | _bits
+	var buttons: int = PlayerCommand.pack_aim(aim, actions) | _bits | _guard
 	if fire:
 		buttons |= 1 << actions.bit(&"fire")
 	if hurry:
