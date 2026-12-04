@@ -7,6 +7,8 @@ extends RefCounted
 
 ## A body's clearance (m) round every pool and solid when the way out is checked.
 const BODY_M: float = 0.45
+## He shorts himself through a pool's middle, not by clipping its edge (a share of its radius).
+const HEART_K: float = 0.55
 ## How far ahead of a step steer() reads the floor.
 const LOOK_M: float = 1.2
 
@@ -88,12 +90,13 @@ func _short(f: BossFight, stance: BossStance) -> void:
 	if f.state != BossFight.State.ACTIVE or f.attack.shape != BossAttack.Shape.CHARGE:
 		return
 	for p: BossPool in pools:
-		if not p.live() or p.pos.distance_to(f.body.pos) > p.radius() + f.body.radius_m * 0.5:
+		if not p.live() or p.pos.distance_to(f.body.pos) > p.radius() * HEART_K:
 			continue
 		pools.erase(p)
 		_shorts += 1
 		short_at = p.pos
 		short_tick = f.now()
+		Log.info("bosses", "%s shorted in his own pool, tick %d" % [f.spec.id, f.now()])
 		@warning_ignore("return_value_discarded")
 		f.hurt(tuning.short_hp)
 		if stance != null:

@@ -1,7 +1,7 @@
 {
   "bosses": {
     "servo": {
-      "bite": 5,
+      "bite": 4,
       "bite_every_s": 0.5,
       "cover_max": [
         0.15,
@@ -16,7 +16,7 @@
       "grace_s": 0.25,
       "live_s": 18,
       "open_min": 0.7,
-      "short_hp": 8,
+      "short_hp": 6,
       "spread_s": 7,
       "warn_s": 1.1
     }

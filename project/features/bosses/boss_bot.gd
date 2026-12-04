@@ -77,7 +77,7 @@ func sample(tick: int) -> TickInput:
 			return _input(dodge, aim, fire and not roll, true, roll)
 	var away: Vector2 = f.moves.threat_away(me, stage.arena.rivet.radius_m + CLEAR_M)
 	if away != Vector2.ZERO:  # the boss script's own late hazards (Servo's drop rings)
-		return _input(away, aim, fire, true, false)
+		return _input(_round_pools(away, me), aim, fire, true, false)
 	var move: Vector2 = aim * clampf(band, -1.0, 1.0) + aim.orthogonal() * _side * 0.35
 	if stage.walls.blocks(me, f.body.pos):  # cover in the line (a wreck, crates): walk round it
 		var across: Vector2 = to_boss.normalized().orthogonal()

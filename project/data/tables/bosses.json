@@ -472,10 +472,10 @@
       "stance": {
         "down_k": 1.75,
         "down_s": 2.5,
-        "grow_k": 1.35,
+        "grow_k": 1.25,
         "gun_k": 0.8,
         "melee_k": 1.6,
-        "most": 45,
+        "most": 36,
         "parry": 16,
         "punish_k": 1.5,
         "refill_per_s": 0.3,

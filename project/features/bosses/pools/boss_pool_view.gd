@@ -5,7 +5,9 @@ extends Node2D
 ## edge, drawn at the very radius that bites. Drying: the edge goes first. Render only.
 
 const SIDES: int = 40
-const ARCS: int = 4
+const ARCS: int = 6
+## How dark the slick is: what stands in it still shows through.
+const DEPTH: float = 0.64
 const SHORT_TICKS: int = 26
 
 var pools: BossPools
@@ -39,7 +41,7 @@ func _slick(p: BossPool) -> void:
 	var at: Vector2 = Ink.px(p.pos)
 	var r: float = p.radius() * Ink.PX_PER_M
 	var seep: float = clampf(float(p.age) / float(maxi(p.tuning.warn, 1)), 0.0, 1.0)
-	var a: float = 0.8 * (1.0 - p.dried())
+	var a: float = DEPTH * (1.0 - p.dried())
 	draw_colored_polygon(
 		_blob(p, at, r * (0.35 + 0.65 * seep)), Color(Ink.INK, a * (0.35 + 0.65 * seep))
 	)
@@ -49,6 +51,7 @@ func _slick(p: BossPool) -> void:
 		shine.append(at + Vector2.from_angle(3.5 + 0.11 * i) * r * 0.74)
 	draw_polyline(shine, Color(Ink.CREAM, 0.55 * a * seep), 4.0, true)
 	if p.live():
+		draw_colored_polygon(_blob(p, at, r * 0.72), Color(Ink.INK, 0.22))
 		_current(p)
 
 

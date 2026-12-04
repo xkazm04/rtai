@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseArgs, arenaArgs, runRow, summarize } from './numbers.mjs';
+import { parseArgs, arenaArgs, runRow, summarize, duel } from './numbers.mjs';
 
 test('parseArgs reads ranges, caps jobs at 2 and keeps game flags verbatim', () => {
   const o = parseArgs(['--boss=servo', '--seeds=1-3', '--jobs=5', '--game-flag=--boss-tune=on', '--out=build/x']);
@@ -46,4 +46,15 @@ test('summarize keeps late hits that land under the boss id (no tries) as their 
   assert.equal(s.per_attack.servo.landed, 3);
   assert.equal(s.per_attack.servo.late, true);
   assert.equal(s.per_attack.ram.landed, 1);
+});
+
+test('duel: the pool share of the damage and the breaks; nothing with the flags off', () => {
+  assert.deepEqual(duel([{ taken: 90, pools: null, stance: null }]), {});
+  const on = duel([
+    { taken: 60, pools: { hurt: 20, covered_max: 0.1, made: 4, shorts: 1 }, stance: { breaks: 2, parries: 0 } },
+    { taken: 80, pools: { hurt: 40, covered_max: 0.2, made: 6, shorts: 3 }, stance: { breaks: 4, parries: 1 } },
+  ]);
+  assert.equal(on.pools.hurt_share, 0.3);
+  assert.equal(on.pools.covered_max, 0.2);
+  assert.deepEqual(on.stance.breaks, [2, 4]);
 });
