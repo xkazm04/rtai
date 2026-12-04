@@ -228,6 +228,51 @@
           "minimum": 1,
           "type": "integer"
         },
+        "overclock": {
+          "additionalProperties": false,
+          "description": "Weekend lab (--overclock=on): the meter at the end of this wave, with run totals; ticks_at counts ticks with a hostile alive per level.",
+          "properties": {
+            "charge": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "downs": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "level": {
+              "maximum": 4,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "reclaimed": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "ticks_at": {
+              "items": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 5,
+              "minItems": 5,
+              "type": "array"
+            },
+            "ups": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "charge",
+            "downs",
+            "level",
+            "reclaimed",
+            "ticks_at",
+            "ups"
+          ],
+          "type": "object"
+        },
         "rolls": {
           "minimum": 0,
           "type": "integer"

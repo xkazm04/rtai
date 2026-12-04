@@ -93,6 +93,7 @@ func wire(p_arena: CombatArena, p_tick_of: Callable, p_figures: FigureTop) -> vo
 	bars.arena = arena
 	for child: CanvasItem in [tone, bars, numbers]:
 		add_child(child)
+	OverclockHeatView.mount(self)
 	# UX-13: Rivet's health bottom-left (setting hud_vitals)
 	vitals.rivet_of = func() -> Fighter: return arena.rivet
 	add_child(vitals)

@@ -1,0 +1,203 @@
+{
+  "$id": "gtai.overclock/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "clean_s": {
+      "minimum": 0,
+      "type": "number"
+    },
+    "death_levels": {
+      "maximum": 4,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "doc": {
+      "type": "string"
+    },
+    "fall_charge": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "fall_grace_s": {
+      "minimum": 0,
+      "type": "number"
+    },
+    "foes": {
+      "additionalProperties": false,
+      "properties": {
+        "gap_cut": {
+          "items": {
+            "maximum": 0.5,
+            "minimum": 0,
+            "type": "number"
+          },
+          "maxItems": 5,
+          "minItems": 5,
+          "type": "array"
+        },
+        "press": {
+          "items": {
+            "maximum": 0.6,
+            "minimum": 0,
+            "type": "number"
+          },
+          "maxItems": 5,
+          "minItems": 5,
+          "type": "array"
+        },
+        "rush_answer_level": {
+          "maximum": 4,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "gap_cut",
+        "press",
+        "rush_answer_level"
+      ],
+      "type": "object"
+    },
+    "gain": {
+      "additionalProperties": false,
+      "properties": {
+        "finish": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "kill_clean": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "kill_hurt": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "parry": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "stance_break": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "finish",
+        "kill_clean",
+        "kill_hurt",
+        "parry",
+        "stance_break"
+      ],
+      "type": "object"
+    },
+    "gain_k": {
+      "items": {
+        "minimum": 0,
+        "type": "number"
+      },
+      "maxItems": 5,
+      "minItems": 5,
+      "type": "array"
+    },
+    "hurt_k": {
+      "items": {
+        "minimum": 0,
+        "type": "number"
+      },
+      "maxItems": 5,
+      "minItems": 5,
+      "type": "array"
+    },
+    "hurt_per_hp": {
+      "minimum": 0,
+      "type": "number"
+    },
+    "pay_k": {
+      "items": {
+        "minimum": 1,
+        "type": "number"
+      },
+      "maxItems": 5,
+      "minItems": 5,
+      "type": "array"
+    },
+    "reclaim": {
+      "additionalProperties": false,
+      "properties": {
+        "fade_per_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "hit_gap_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "hold_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "per_hit": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "per_kill": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "share": {
+          "items": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "maxItems": 5,
+          "minItems": 5,
+          "type": "array"
+        }
+      },
+      "required": [
+        "fade_per_s",
+        "hit_gap_s",
+        "hold_s",
+        "per_hit",
+        "per_kill",
+        "share"
+      ],
+      "type": "object"
+    },
+    "rise_charge": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "schema": {
+      "const": "gtai.overclock/1",
+      "type": "string"
+    }
+  },
+  "required": [
+    "clean_s",
+    "death_levels",
+    "doc",
+    "fall_charge",
+    "fall_grace_s",
+    "foes",
+    "gain",
+    "gain_k",
+    "hurt_k",
+    "hurt_per_hp",
+    "pay_k",
+    "reclaim",
+    "rise_charge",
+    "schema"
+  ],
+  "type": "object"
+}
