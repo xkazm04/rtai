@@ -1,8 +1,8 @@
 class_name OverclockHeatView
 extends Node2D
-## Rivet running hot: from level 3 his back vents lick fire and shed embers and steam, and every
-## level change breaks out over him (a hot ring and the new level, or a burst of cold steam).
-## Screen px on CombatOverlays' layer, over the drawn figure. View only.
+## Rivet running hot: from level 3 his back sheds embers and steam (OverclockGroundView draws the
+## street under him), and every level change breaks out over him: a hot ring and the new level, or
+## a burst of cold steam. Screen px on CombatOverlays' layer, over the drawn figure. View only.
 
 const HOT_LEVEL: int = 3
 const RING_TICKS: int = 22
@@ -55,32 +55,19 @@ func _draw() -> void:
 
 func _vents(core: Vector2, tall: float) -> void:
 	var back: Vector2 = -arena.rivet.facing
-	var side: Vector2 = back.orthogonal()
 	var now: int = 0 if still else arena.tick
-	for s: float in [-1.0, 1.0]:
-		var vent: Vector2 = core + back * tall * 0.16 + side * s * tall * 0.15
-		var lick: float = 0.75 + 0.25 * sin(now * 0.9 + s * 1.7)
-		_flame(vent, (back + Vector2(0, -0.9)).normalized(), tall * 0.34 * _heat * lick)
 	for i: int in EMBERS:
 		var t: float = fposmod(now / 34.0 + i * 0.37, 1.0)
 		var drift: float = sin(i * 2.4 + t * 5.0) * tall * 0.2
 		var p: Vector2 = core + back * tall * 0.2 + Vector2(drift, -t * tall * 0.95)
-		draw_rect(Rect2(p, Vector2.ONE * 3.0), Color(AMBER, (1.0 - t) * _heat))
+		draw_rect(Rect2(p, Vector2.ONE * 4.0), Color(AMBER, (1.0 - t) * _heat))
 	for i: int in PUFFS:
 		var t: float = fposmod(now / 58.0 + i * 0.2, 1.0)
 		var p: Vector2 = core + back * tall * (0.2 + 0.2 * t) + Vector2(0, -t * tall * 0.8)
-		draw_circle(p, tall * (0.05 + 0.1 * t), Color(STEAM, 0.3 * (1.0 - t) * _heat))
-
-
-func _flame(root: Vector2, along: Vector2, length: float) -> void:
-	if length < 2.0:
-		return
-	var half: Vector2 = along.orthogonal() * length * 0.28
-	var tip: Vector2 = root + along * length
-	draw_colored_polygon(PackedVector2Array([root - half, tip, root + half]), AMBER)
-	var inner: Vector2 = root + along * length * 0.55
-	var core: PackedVector2Array = [root - half * 0.5, inner, root + half * 0.5]
-	draw_colored_polygon(core, UiTheme.PAPER)
+		var r: float = tall * (0.05 + 0.1 * t)
+		var fade: float = (1.0 - t) * _heat
+		draw_circle(p, r, Color(STEAM, 0.55 * fade))
+		draw_arc(p, r, 0.0, TAU, 20, Color(UiTheme.INK, 0.8 * fade), 1.5, true)
 
 
 func _turned(core: Vector2, tall: float, age: int) -> void:

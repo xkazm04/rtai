@@ -22,18 +22,18 @@
     "rush_answer_level": 2
   },
   "gain": {
-    "finish": 0.4,
+    "finish": 0.22,
     "kill_clean": 0.16,
     "kill_hurt": 0.05,
-    "parry": 0.25,
-    "stance_break": 0.3
+    "parry": 0.18,
+    "stance_break": 0.18
   },
   "gain_k": [
     1,
     0.8,
-    0.6,
-    0.45,
-    0.35
+    0.55,
+    0.35,
+    0.25
   ],
   "hurt_k": [
     0.7,
