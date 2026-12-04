@@ -75,7 +75,7 @@ func attach(p_stage: CollectCallStage, view: CollectCallView, ctx: WorldContext)
 	FoeOrdnanceView.attach(view.fx_view, p_stage.arena)
 	_pit = arena_stage.pit
 	_add_robots(layer, p_stage.arena, view.blood)
-	wave_cards = ArenaWaveCards.attach(rigs, _pit.standing)
+	wave_cards = ArenaWaveCards.attach(rigs, p_stage.arena.hostiles)
 	SquadOverlay.attach(rigs, arena_stage, self)
 	for t: ArenaTargets.Target in arena_stage.targets.targets:
 		var look: Vector2i = ReactLineBot.look_of(t.spawn.id)
