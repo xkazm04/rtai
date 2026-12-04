@@ -118,6 +118,8 @@ func _open_view(args: ArenaArgs) -> void:
 	add_child(cast)
 	@warning_ignore("return_value_discarded")
 	cast.attach(session.stage, view, session.world.context())
+	@warning_ignore("return_value_discarded")
+	AcidLook.attach(self, view.print_stage, session.stage.arena, session.interior)  # --acid-look
 	var hud: GauntletHud = YardHud.new()
 	hud.session = session
 	hud.waves = waves
@@ -136,6 +138,8 @@ func _open_view(args: ArenaArgs) -> void:
 
 
 func _floor(args: ArenaArgs) -> ArenaFloorView:
+	if AcidRules.wanted():  # the weekend lab's saturated yard
+		return AcidFloor.new()
 	var floor_view: ArenaFloorView = ArenaFloorView.new()
 	if args.text("--yard-floor", "yard") == "yard":
 		floor_view.floor_texture = preload("res://features/city/art/d5/ground/dock_yard.png")

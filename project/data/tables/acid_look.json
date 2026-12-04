@@ -1,0 +1,417 @@
+{
+  "cover": [
+    {
+      "art": "battery_bank",
+      "kind": "cover_low"
+    },
+    {
+      "art": "transformer",
+      "kind": "cover_high"
+    },
+    {
+      "art": "pipe_stack",
+      "kind": "cover_low_tall"
+    }
+  ],
+  "depth": {
+    "art": "abyss",
+    "follow": 0.45,
+    "tile_m": [
+      64,
+      36
+    ],
+    "tint": "#85729a"
+  },
+  "doc": "Weekend lab (--acid-look=on): the survival yard as a patinated copper deck over a plum abyss. One pair: acid green (light) and plum (shade). Colours are hex, not palette tokens: the palette rule is suspended in this one arena.",
+  "floodlights": [
+    {
+      "at": [
+        0,
+        0
+      ],
+      "half_m": [
+        40,
+        5.2
+      ],
+      "turn": 0.72
+    },
+    {
+      "at": [
+        4.75,
+        -5.4
+      ],
+      "half_m": [
+        40,
+        0.7
+      ],
+      "turn": 0.72
+    }
+  ],
+  "front": [
+    {
+      "art": "front_b1",
+      "at": [
+        -12,
+        -9
+      ],
+      "near": 1.35,
+      "turn": 0.5,
+      "w_m": 30
+    },
+    {
+      "art": "front_b2",
+      "at": [
+        13,
+        -9
+      ],
+      "near": 1.3,
+      "turn": 0.45,
+      "w_m": 30
+    },
+    {
+      "art": "front_b3",
+      "at": [
+        -9,
+        11
+      ],
+      "near": 1.35,
+      "turn": -0.2,
+      "w_m": 26
+    },
+    {
+      "art": "front_b1",
+      "at": [
+        14,
+        10
+      ],
+      "near": 1.4,
+      "turn": -0.5,
+      "w_m": 30
+    },
+    {
+      "art": "front_a3",
+      "at": [
+        -19,
+        1
+      ],
+      "near": 1.5,
+      "turn": 0,
+      "w_m": 7
+    },
+    {
+      "art": "front_a1",
+      "at": [
+        19,
+        1
+      ],
+      "near": 1.5,
+      "turn": 0.2,
+      "w_m": 11
+    },
+    {
+      "art": "front_b2",
+      "at": [
+        2,
+        -19
+      ],
+      "near": 1.3,
+      "turn": 0.1,
+      "w_m": 30
+    },
+    {
+      "art": "front_b2",
+      "at": [
+        0,
+        19
+      ],
+      "near": 1.35,
+      "turn": -0.1,
+      "w_m": 30
+    }
+  ],
+  "lamps": [
+    {
+      "at": [
+        -22.5,
+        -12
+      ]
+    },
+    {
+      "at": [
+        -22.5,
+        10
+      ]
+    },
+    {
+      "at": [
+        22.5,
+        -4
+      ]
+    },
+    {
+      "at": [
+        22.5,
+        14
+      ]
+    },
+    {
+      "at": [
+        -14,
+        -22.5
+      ]
+    },
+    {
+      "at": [
+        6,
+        -22.5
+      ]
+    },
+    {
+      "at": [
+        -6,
+        22.5
+      ]
+    },
+    {
+      "at": [
+        16,
+        22.5
+      ]
+    }
+  ],
+  "light": {
+    "hatch_m": 0.17,
+    "key_hue": "#b4e63c",
+    "lean": [
+      0.5,
+      0.35,
+      0.78
+    ],
+    "level": [
+      1.22,
+      0.94,
+      0.72
+    ],
+    "mid_hue": "#3f9a4a",
+    "shade_hue": "#642a5c",
+    "spill_m": 6,
+    "stain": 0.05
+  },
+  "light_kinds": [
+    {
+      "cone_deg": 0,
+      "flicker_hz": 0,
+      "hex": "#ff9a3c",
+      "id": "acid_lamp",
+      "intensity": 0.5,
+      "life_ticks": 0,
+      "radius_m": 3.4,
+      "rim": false,
+      "rim_hex": "#ff9a3c",
+      "steps": 3
+    },
+    {
+      "cone_deg": 0,
+      "flicker_hz": 0,
+      "hex": "#ff3f9e",
+      "id": "acid_hit",
+      "intensity": 0.42,
+      "life_ticks": 12,
+      "radius_m": 2.2,
+      "rim": false,
+      "rim_hex": "#ff3f9e",
+      "steps": 3
+    },
+    {
+      "cone_deg": 0,
+      "flicker_hz": 0,
+      "hex": "#ff3f9e",
+      "id": "acid_kill",
+      "intensity": 0.6,
+      "life_ticks": 26,
+      "radius_m": 4.6,
+      "rim": false,
+      "rim_hex": "#ff3f9e",
+      "steps": 3
+    }
+  ],
+  "plates": [
+    {
+      "at": [
+        2,
+        1
+      ],
+      "cell_turn": [
+        3,
+        0
+      ]
+    },
+    {
+      "at": [
+        6,
+        1
+      ],
+      "cell_turn": [
+        0,
+        0
+      ]
+    },
+    {
+      "at": [
+        3,
+        3
+      ],
+      "cell_turn": [
+        1,
+        0
+      ]
+    },
+    {
+      "at": [
+        0,
+        5
+      ],
+      "cell_turn": [
+        4,
+        0
+      ]
+    },
+    {
+      "at": [
+        6,
+        4
+      ],
+      "cell_turn": [
+        2,
+        0
+      ]
+    },
+    {
+      "at": [
+        7,
+        4
+      ],
+      "cell_turn": [
+        2,
+        0
+      ]
+    },
+    {
+      "at": [
+        2,
+        6
+      ],
+      "cell_turn": [
+        0,
+        1
+      ]
+    },
+    {
+      "at": [
+        5,
+        6
+      ],
+      "cell_turn": [
+        3,
+        0
+      ]
+    },
+    {
+      "at": [
+        3,
+        0
+      ],
+      "cell_turn": [
+        5,
+        0
+      ]
+    },
+    {
+      "at": [
+        4,
+        0
+      ],
+      "cell_turn": [
+        5,
+        0
+      ]
+    },
+    {
+      "at": [
+        7,
+        6
+      ],
+      "cell_turn": [
+        4,
+        2
+      ]
+    },
+    {
+      "at": [
+        0,
+        2
+      ],
+      "cell_turn": [
+        4,
+        1
+      ]
+    }
+  ],
+  "schema": "gtai.acid-look/1",
+  "shadows": [
+    {
+      "art": "cast_b1",
+      "at": [
+        -2,
+        5
+      ],
+      "turn": -0.5,
+      "w_m": 38
+    },
+    {
+      "art": "cast_b2",
+      "at": [
+        9,
+        -12
+      ],
+      "turn": -0.5,
+      "w_m": 34
+    }
+  ],
+  "strikes": {
+    "core": "#ffffff",
+    "glow": "#ff2fa8"
+  },
+  "tanks": [
+    {
+      "at": [
+        -18,
+        -24.2
+      ]
+    },
+    {
+      "at": [
+        -15,
+        -24.6
+      ]
+    },
+    {
+      "at": [
+        1,
+        -24.3
+      ]
+    },
+    {
+      "at": [
+        13,
+        -24.5
+      ]
+    },
+    {
+      "at": [
+        16.5,
+        -24.2
+      ]
+    }
+  ]
+}
