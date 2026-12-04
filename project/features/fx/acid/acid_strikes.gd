@@ -54,6 +54,9 @@ static func make(rules: AcidRules, p_arena: CombatArena, p_lights: LightLayer) -
 	p_arena.kill_landed.connect(out._on_kill)
 	@warning_ignore("return_value_discarded")
 	p_arena.deflected.connect(out.parry)
+	if p_arena.duel != null:
+		@warning_ignore("return_value_discarded")
+		p_arena.duel.parried.connect(out.parry)
 	return out
 
 

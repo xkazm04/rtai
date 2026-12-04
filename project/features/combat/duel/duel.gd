@@ -4,6 +4,9 @@ extends RefCounted
 ## parry, the overclock meter). It is null with every flag off, so nothing is stepped or hashed.
 ## Beats are the only link between the two: whoever sees one calls beat(), Overclock scores it.
 
+## Rivet turned a blow aside at `at`, back along `back` (view only).
+signal parried(at: Vector2, back: Vector2)
+
 const PARRY: StringName = &"parry"
 const STANCE_BREAK: StringName = &"stance_break"
 const FINISH: StringName = &"finish"
@@ -46,6 +49,7 @@ func parries(
 		return false
 	if not DuelParry.takes(arena, killer_id, weapon):
 		return false
+	parried.emit(victim.pos + victim.facing * victim.radius_m, victim.facing)
 	beat(arena, PARRY)
 	return true
 
@@ -58,6 +62,8 @@ func after_hit(
 		if took > 0.0:
 			beat(arena, HURT, took)
 		return
+	if stance != null and not victim.alive():
+		stance.forget(victim.id)
 	if killer_id != arena.rivet.id:
 		return
 	if took > 0.0:
