@@ -54,6 +54,9 @@ func report(arena: CombatArena, beat: StringName, amount: float) -> void:
 	if beat == Duel.HURT:
 		_hurt(arena, amount)
 		return
+	if beat == Duel.HIT:
+		reclaim.landed()
+		return
 	var id: StringName = beat
 	if beat == Duel.KILL:
 		reclaim.win(arena.rivet, tuning.per_kill)

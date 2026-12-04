@@ -47,3 +47,16 @@ func test_an_unknown_fighter_has_no_stance() -> void:
 	assert_false(book.hit(9, 5.0))
 	assert_false(book.broken(9))
 	assert_eq(book.share(9), 1.0)
+
+
+func test_only_rivets_own_hits_score() -> void:
+	var bus: EventBus = autofree(EventBus.new())
+	var reg: RngRegistry = RngRegistry.new(3)
+	var arena: CombatArena = CombatArena.new(CombatTuning.shipped(), bus, reg.stream(&"combat"))
+	arena.duel = Duel.make(false, true)
+	var foe: Fighter = arena.spawn_guard(Vector2(3.0, 0.0))
+	arena.damage(foe, foe.hp, 77, &"claw")
+	assert_eq(arena.duel.clock.charge(), 0.0, "someone else's kill")
+	foe = arena.spawn_guard(Vector2(3.0, 0.0))
+	arena.damage(foe, foe.hp, arena.rivet.id, &"claw")
+	assert_gt(arena.duel.clock.charge(), 0.0, "Rivet's kill")

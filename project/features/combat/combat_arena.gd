@@ -210,7 +210,7 @@ func damage(
 	if victim.hp < before:
 		damaged.emit(victim, before - victim.hp, weapon, hit_at, k)
 	if duel != null:
-		duel.after_hit(self, victim, before - victim.hp, weapon)
+		duel.after_hit(self, victim, before - victim.hp, weapon, killer_id)
 	@warning_ignore("return_value_discarded")  # n35 T3: an effective typed hit holds a robot
 	TypeStagger.after_hit(self, victim, weapon)
 
