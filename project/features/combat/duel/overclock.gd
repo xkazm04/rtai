@@ -7,7 +7,7 @@ func level() -> int:
 	return 0
 
 
-func report(_arena: CombatArena, _beat: StringName) -> void:
+func report(_arena: CombatArena, _beat: StringName, _amount: float) -> void:
 	pass
 
 

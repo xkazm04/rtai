@@ -52,7 +52,7 @@ func parries(
 func after_hit(arena: CombatArena, victim: Fighter, took: float, weapon: StringName) -> void:
 	if victim == arena.rivet:
 		if took > 0.0:
-			beat(arena, HURT)
+			beat(arena, HURT, took)
 		return
 	if stance != null and victim.alive():
 		DuelParry.struck(arena, stance, victim, weapon)
@@ -60,9 +60,10 @@ func after_hit(arena: CombatArena, victim: Fighter, took: float, weapon: StringN
 		beat(arena, KILL)
 
 
-func beat(arena: CombatArena, id: StringName) -> void:
+## `amount` is the hp Rivet lost for HURT, else 0.
+func beat(arena: CombatArena, id: StringName, amount: float = 0.0) -> void:
 	if clock != null:
-		clock.report(arena, id)
+		clock.report(arena, id, amount)
 
 
 func write_state(out: StreamPeerBuffer) -> void:
