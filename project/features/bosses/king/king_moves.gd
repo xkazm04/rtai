@@ -54,3 +54,12 @@ func solids() -> Array[Rect2]:
 ## The step-down offset from the car's centre (the throne's right-hand side).
 static func step_down(facing: Vector2) -> Vector2:
 	return facing.orthogonal() * STEP_DOWN_M + facing * KingRigs.THRONE_M
+
+
+## --boss-brain: on the throne-car (rolling or stalled) he moves as before; on foot, the brain's
+## dash and strafe.
+func brain_step(f: BossFight, brain: BossBrain) -> void:
+	if car_at == Vector2.INF:
+		idle_step(f, f.body.pos + brain.seen.rel)
+	else:
+		super.brain_step(f, brain)

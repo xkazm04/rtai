@@ -131,10 +131,57 @@
           "minimum": 0,
           "type": "number"
         },
+        "answers": {
+          "additionalProperties": false,
+          "description": "--boss-brain: the pick weight is weight x (1 + sum of k x that habit's level 0..1); a negative k makes the row rarer against that habit.",
+          "minProperties": 1,
+          "properties": {
+            "hide": {
+              "maximum": 10,
+              "minimum": -5,
+              "type": "number"
+            },
+            "hug": {
+              "maximum": 10,
+              "minimum": -5,
+              "type": "number"
+            },
+            "kite": {
+              "maximum": 10,
+              "minimum": -5,
+              "type": "number"
+            },
+            "orbit": {
+              "maximum": 10,
+              "minimum": -5,
+              "type": "number"
+            },
+            "roll_spam": {
+              "maximum": 10,
+              "minimum": -5,
+              "type": "number"
+            },
+            "rush": {
+              "maximum": 10,
+              "minimum": -5,
+              "type": "number"
+            },
+            "turtle": {
+              "maximum": 10,
+              "minimum": -5,
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
         "arc_deg": {
           "maximum": 360,
           "minimum": 5,
           "type": "number"
+        },
+        "blockable": {
+          "description": "--boss-brain: true = Rivet's raised guard (facing the boss) takes it for chip damage and guard_drain.",
+          "type": "boolean"
         },
         "buff_adds": {
           "additionalProperties": false,
@@ -176,6 +223,42 @@
           "minLength": 1,
           "type": "string"
         },
+        "follows": {
+          "description": "--boss-brain: rows that may start within within_s of this attack's recovery ending, skipping the gap (a combo).",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "within_s": {
+                "maximum": 5,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "within_s"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "guard_drain": {
+          "description": "--boss-brain: guard meter a blocked blow drains (absent = damage x boss_brain.json guard.drain_per_hp).",
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "lead_s": {
+          "description": "--boss-brain: the tell locks as it starts, at Rivet's position + his velocity x lead_s (the d8 fixed-target rule).",
+          "maximum": 1.5,
+          "minimum": 0,
+          "type": "number"
+        },
         "leap_m": {
           "maximum": 20,
           "minimum": 0,
@@ -210,6 +293,20 @@
           "minimum": 0,
           "type": "number"
         },
+        "punishes": {
+          "description": "--boss-brain: openings of Rivet's that waive the gap for this row.",
+          "items": {
+            "enum": [
+              "whiff",
+              "roll_end",
+              "reload",
+              "guard_broken"
+            ]
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
         "radius_m": {
           "maximum": 20,
           "minimum": 0.5,
@@ -232,6 +329,13 @@
             "cone",
             "line",
             "none"
+          ]
+        },
+        "tier": {
+          "description": "--boss-brain: quick = told in 0.45-0.6 s, at most 15 % of Rivet's hp, blockable or parryable; heavy = a tell of 0.9 s or more; a heavy blow that is not blockable breaks a raised guard.",
+          "enum": [
+            "quick",
+            "heavy"
           ]
         },
         "weight": {
@@ -333,6 +437,65 @@
           },
           "type": "object"
         },
+        "brain": {
+          "additionalProperties": false,
+          "description": "--boss-brain: the between-attack movement (BossBrainMoves) and the gap. gap_s replaces every phase's gap_s; move_mps the walk; keep_m where it stops; dash: beyond when_m (or against a kiter) it dashes m metres at mps, once per cd_s; strafe_k: the sideways share of the walk at mid range. Absent = today's walk and gaps.",
+          "properties": {
+            "dash": {
+              "additionalProperties": false,
+              "properties": {
+                "cd_s": {
+                  "maximum": 30,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "m": {
+                  "maximum": 40,
+                  "minimum": 0.5,
+                  "type": "number"
+                },
+                "mps": {
+                  "maximum": 60,
+                  "minimum": 1,
+                  "type": "number"
+                },
+                "when_m": {
+                  "maximum": 60,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "cd_s",
+                "m",
+                "mps",
+                "when_m"
+              ],
+              "type": "object"
+            },
+            "gap_s": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            "keep_m": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            },
+            "move_mps": {
+              "maximum": 30,
+              "minimum": 0,
+              "type": "number"
+            },
+            "strafe_k": {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
         "doc": {
           "minLength": 1,
           "type": "string"
@@ -399,6 +562,12 @@
             "down_s": {
               "maximum": 10,
               "minimum": 0.5,
+              "type": "number"
+            },
+            "finish_hp": {
+              "description": "--boss-brain + --stance: the hp a finisher takes from him while he is DOWN (absent = boss_brain.json finish.hp).",
+              "maximum": 200,
+              "minimum": 0,
               "type": "number"
             },
             "grow_k": {

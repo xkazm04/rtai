@@ -1,0 +1,63 @@
+{
+  "doc": "--boss-brain (features/bosses/brain, docs/bosses/brain.md). habits: each level 0..1 rises over rise_s while its condition holds and halves every half_life_s once it stops; floor = the level a habit must reach to count (BossHabits.top, the dash on a kiter). when: the conditions (kite: Rivet beyond kite_min_m; orbit: circling faster than orbit_min_dps between orbit_min_m and orbit_max_m; hug: inside hug_max_m; rush: closing faster than rush_min_mps inside rush_max_m; turtle = guard up, hide = no line of sight; roll_spam jumps roll_bump per roll). opening_s: how long an opening (whiff, roll_end, reload, guard_broken) stays readable. guard: a blockable blow into the raised guard costs damage x chip_k and drains damage x drain_per_hp of the 100 meter (a row's guard_drain overrides). finish: a swing on a DOWN boss lands hp (a row's stance.finish_hp overrides) hit_s after it starts, Rivet cannot be hurt for safe_s, the boss rises tail_s later. moves: the default strafe swaps side every strafe_flip_s unless Rivet circles faster than strafe_cut_dps (then it cuts him off). meter.far_m: telemetry's 'far' line.",
+  "finish": {
+    "hit_s": 0.2,
+    "hp": 12,
+    "safe_s": 0.6,
+    "tail_s": 0.3
+  },
+  "floor": 0.35,
+  "guard": {
+    "chip_k": 0.2,
+    "drain_per_hp": 2
+  },
+  "habits": {
+    "hide": {
+      "half_life_s": 2,
+      "rise_s": 1.5
+    },
+    "hug": {
+      "half_life_s": 3,
+      "rise_s": 2.5
+    },
+    "kite": {
+      "half_life_s": 3,
+      "rise_s": 2.5
+    },
+    "orbit": {
+      "half_life_s": 3,
+      "rise_s": 2.5
+    },
+    "roll_spam": {
+      "half_life_s": 2.5,
+      "rise_s": 1
+    },
+    "rush": {
+      "half_life_s": 3,
+      "rise_s": 2.5
+    },
+    "turtle": {
+      "half_life_s": 2.5,
+      "rise_s": 1.5
+    }
+  },
+  "meter": {
+    "far_m": 12
+  },
+  "moves": {
+    "strafe_cut_dps": 20,
+    "strafe_flip_s": 1.6
+  },
+  "opening_s": 0.45,
+  "schema": "gtai.boss_brain/1",
+  "when": {
+    "hug_max_m": 3.4,
+    "kite_min_m": 12,
+    "orbit_max_m": 13,
+    "orbit_min_dps": 30,
+    "orbit_min_m": 4,
+    "roll_bump": 0.34,
+    "rush_max_m": 12,
+    "rush_min_mps": 5
+  }
+}

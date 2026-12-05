@@ -44,8 +44,11 @@ var landed: bool = false
 ## The boss script's late hits in this step's return (BossMoves.tick: parcels, coins), so the
 ## hook credits them to the boss, not to the attack whose active window they fell in.
 var late_hit: float = 0.0
+## --boss-brain: the reactive picker and movement (BossBrain); null = the picker and walk below.
+var brain: BossBrain = null
+## The tick each attack is off cooldown.
+var ready_at: Dictionary[StringName, int] = {}
 var _rng: RandomNumberGenerator
-var _ready_at: Dictionary[StringName, int] = {}
 var _pending: int = -1
 var _tick: int = 0
 var _adds: BossCall = BossCall.new()
@@ -84,9 +87,12 @@ func step(tick: int, target: Vector2, target_r: float) -> float:
 		return extra
 	match state:
 		State.IDLE:
-			moves.idle_step(self, target)
-			if t >= spec.phases[phase].gap:
-				_try_attack(target)
+			if brain != null:
+				brain.idle(self, target)
+			else:
+				moves.idle_step(self, target)
+				if t >= spec.phases[phase].gap:
+					_try_attack(target)
 		State.WINDUP:
 			_step_windup(target)
 		State.ACTIVE:
@@ -205,7 +211,7 @@ func _try_attack(target: Vector2) -> void:
 	var pool: Array[BossAttack] = []
 	for a_id: StringName in spec.phases[phase].attacks:
 		var a: BossAttack = spec.attacks.get(a_id)
-		if a != null and a.fits(dist) and _tick >= _ready_at.get(a_id, 0):
+		if a != null and a.fits(dist) and _tick >= ready_at.get(a_id, 0):
 			pool.append(a)
 			total += a.weight
 	if pool.is_empty():
@@ -214,11 +220,16 @@ func _try_attack(target: Vector2) -> void:
 	for a: BossAttack in pool:
 		roll -= a.weight
 		if roll <= 0.0 or a == pool.back():
-			attack = a
-			break
+			begin(a, target)
+			return
+
+
+## Starts `a`'s tell on `target` (the pick above, or BossBrain's).
+func begin(a: BossAttack, target: Vector2) -> void:
+	attack = a
 	locked = false
 	landed = false
-	_ready_at[attack.id] = _tick + attack.length() + attack.cooldown
+	ready_at[attack.id] = _tick + attack.length() + attack.cooldown
 	_enter(State.WINDUP)
 	_track(target)
 	attack_windup.emit(attack.id)

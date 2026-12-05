@@ -31,6 +31,8 @@ var kerf_line: BossKerfLine = BossKerfLine.new()
 var dazes: int = 0
 ## --stance: his stance and Rivet's parry. Null with it off.
 var stance: BossStance = null
+## Idle and far-away time, flag on or off (telemetry `brain`).
+var meter: BossMeter = BossMeter.new()
 var _arena: CombatArena = null
 var _last_hp: float = 0.0
 var _rng: RngRegistry = null
@@ -66,6 +68,7 @@ func setup(stage: ArenaStage, ctx: WorldContext) -> void:
 	fight.body.id = 9000
 	_arena.hostiles.append(fight.body)
 	fight.moves.bind(fight, ctx.rng)
+	fight.brain = BossBrain.enrol(fight, ctx.rng.stream(spec.rng))
 	stance = BossStance.enrol(_arena, fight)
 	adds.stance = stance
 	_connect()
@@ -98,6 +101,7 @@ func step(stage: ArenaStage, tick: int) -> void:
 	if stance != null:
 		stance.step(_arena, fight)
 	_last_hp = fight.body.hp
+	BossBrain.tick(stage, self)
 	adds.step(_arena, tick)
 	var r: Fighter = _arena.rivet
 	rivet_hp_min = minf(rivet_hp_min, r.hp) if defeated_tick < 0 else rivet_hp_min
@@ -106,6 +110,7 @@ func step(stage: ArenaStage, tick: int) -> void:
 	hit = hit if r.alive() else 0.0  # the death beat: the boss plays on, a corpse takes no hit
 	if stance != null and r.exposed:
 		hit = stance.meet(_arena, fight, hit)
+	hit = BossGuard.meet(_arena, fight, fight.attack, hit)
 	_sync_bodies()
 	_sync_solids(stage.walls)
 	_keep_in(fight)
@@ -182,6 +187,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 		adds.write_state(out)
 		if stance != null:
 			stance.write_state(out)
+		if fight.brain != null:
+			fight.brain.write_state(out)
 
 
 func telemetry() -> Dictionary:
@@ -206,6 +213,7 @@ func telemetry() -> Dictionary:
 		"adds_landed": adds.landed,
 		"moves": fight.moves.telemetry(),
 		"stance": stance.telemetry() if stance != null else {},
+		"brain": meter.telemetry(fight.brain),
 	}
 
 

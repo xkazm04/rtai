@@ -1,4 +1,4 @@
-class_name BossBrain
+class_name MertzBrain
 extends RefCounted
 ## Quartermaster Mertz: steps along the cage front between his two cover posts while the
 ## Robo-tazer waits or charges (in cover: nails hit the crates), and stands still, exposed,
