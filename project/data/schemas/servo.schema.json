@@ -150,6 +150,33 @@
           "minimum": 1,
           "type": "number"
         },
+        "lunge": {
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "additionalProperties": {
+                "maximum": 20,
+                "minimum": 0,
+                "type": "number"
+              },
+              "minProperties": 1,
+              "propertyNames": {
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "type": "object"
+            },
+            "standoff_m": {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "rows",
+            "standoff_m"
+          ],
+          "type": "object"
+        },
         "phases": {
           "items": {
             "items": {
@@ -261,13 +288,22 @@
             "refill_per_s"
           ],
           "type": "object"
+        },
+        "sustained": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "type": "array"
         }
       },
       "required": [
         "hp",
+        "lunge",
         "phases",
         "shove",
-        "stance"
+        "stance",
+        "sustained"
       ],
       "type": "object"
     },

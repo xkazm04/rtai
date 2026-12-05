@@ -475,7 +475,7 @@
           },
           "arc_deg": 150,
           "blockable": true,
-          "cooldown_s": 1.4,
+          "cooldown_s": 2.2,
           "damage": 10,
           "doc": "--boss-brain: the other pad comes back wide (150 degrees): the second beat of the swipe combo, the one that catches a roll through the first. Blockable and parryable; chains into the spin, or the led dash when Rivet stepped back.",
           "follows": [
@@ -488,9 +488,9 @@
               "within_s": 0.4
             }
           ],
-          "guard_drain": 26,
+          "guard_drain": 16,
           "lead_s": 0.15,
-          "max_m": 4.8,
+          "max_m": 7,
           "min_m": 0,
           "parryable": true,
           "punish_k": 1.25,
@@ -642,14 +642,14 @@
           "windup_s": 0.95
         },
         "rotor_spin": {
-          "active_s": 0.2,
+          "active_s": 0.5,
           "aim_lock_s": 0.3,
           "answers": {
             "hug": 2.5,
             "roll_spam": 1,
             "turtle": 4
           },
-          "cooldown_s": 3.5,
+          "cooldown_s": 4.5,
           "damage": 24,
           "doc": "--boss-brain: both pads rev and the whole rack turns once: a 4.8 m ring round him (told 0.9 s). It breaks a raised guard and reaches a hugger at his back; step out of the ring or roll through it, then punish the 0.9 s wind-down. ServoDuel also starts it when a blade chain has just bitten him (servo.json duel.shove).",
           "max_m": 5.2,
@@ -687,9 +687,9 @@
               "within_s": 0.35
             }
           ],
-          "guard_drain": 22,
+          "guard_drain": 14,
           "lead_s": 0.15,
-          "max_m": 4.8,
+          "max_m": 8,
           "min_m": 0,
           "parryable": true,
           "punish_k": 1,

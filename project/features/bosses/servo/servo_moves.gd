@@ -66,9 +66,7 @@ func idle_step(f: BossFight, target: Vector2) -> void:
 func bind(f: BossFight, rng: RngRegistry) -> void:
 	depot_origin = f.body.pos - f.spec.arena.boss_at
 	setup_swarm(rng.stream(ServoSwarm.STREAM))
-	if LaunchArgs.on(BossBrain.FLAG):
-		duel = ServoDuel.shipped()
-		duel.apply(f)
+	duel = ServoDuel.enrol(f)
 	var err: Error = f.defeated.connect(_on_defeated.bind(f))
 	assert(err == OK)
 	err = f.attack_windup.connect(
@@ -199,6 +197,8 @@ func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 		if first:
 			f.body.pos += (mark - f.body.pos).limit_length(HOP_MAX_M)
 		return f.body.pos.distance_to(target) <= f.attack.range_m + target_r
+	if duel != null and duel.holds(f):
+		return false  # the spin waits out a roll
 	return super.active_step(f, target, target_r)
 
 
