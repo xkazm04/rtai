@@ -58,6 +58,19 @@
         8,
         0
       ]
+    },
+    "krump_parade": {
+      "add_spawns": [],
+      "area": "pit",
+      "boss_at": [
+        8,
+        0
+      ],
+      "doc": "Krump's parade ground (first pass: the arena pit and its own crate stacks, the cover a strike comes over). Once he ejects, the empty suit stands on it as cover too (KrumpMoves.solids).",
+      "rivet_at": [
+        -9,
+        0
+      ]
     }
   },
   "bosses": {
@@ -316,6 +329,395 @@
       ],
       "radius_m": 0.5,
       "rng": "boss_king_gang"
+    },
+    "krump": {
+      "arena": "krump_parade",
+      "attacks": {
+        "airstrike": {
+          "active_s": 0.25,
+          "aim_lock_s": 1.15,
+          "answers": {
+            "hide": 10,
+            "kite": 8
+          },
+          "cooldown_s": 5,
+          "damage": 26,
+          "doc": "He radios a strike: one ring where Rivet is heading, over any cover, gone when it lands (no mark stays). Phase 2 walks two more shells along Rivet's path (krump.json strikes). Called on a kiter or a hider.",
+          "lead_s": 0.35,
+          "max_m": 60,
+          "min_m": 5,
+          "punish_k": 1.25,
+          "punish_s": 0.7,
+          "radius_m": 3.6,
+          "range_m": 0,
+          "recovery_s": 0.7,
+          "shape": "circle",
+          "tier": "heavy",
+          "weight": 0.3,
+          "windup_s": 1.15
+        },
+        "backhand": {
+          "active_s": 0.15,
+          "aim_lock_s": 0.5,
+          "answers": {
+            "hug": 3,
+            "orbit": 2
+          },
+          "arc_deg": 170,
+          "blockable": true,
+          "cooldown_s": 1.6,
+          "damage": 11,
+          "doc": "The shield arm sweeps a half circle: the answer to Rivet at his side or back, and to a tight circle.",
+          "follows": [
+            {
+              "id": "fist_jab",
+              "within_s": 0.3
+            }
+          ],
+          "lead_s": 0.15,
+          "max_m": 4.8,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.5,
+          "range_m": 4.2,
+          "recovery_s": 0.5,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 1,
+          "windup_s": 0.5
+        },
+        "fist_cross": {
+          "active_s": 0.15,
+          "aim_lock_s": 0.45,
+          "arc_deg": 100,
+          "blockable": true,
+          "cooldown_s": 1.2,
+          "damage": 12,
+          "doc": "The second beat of the fist combo, a wider cross; the stomp or the megaphone may follow it.",
+          "follows": [
+            {
+              "id": "stomp",
+              "within_s": 0.35
+            },
+            {
+              "id": "megaphone",
+              "within_s": 0.35
+            }
+          ],
+          "max_m": 5,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.45,
+          "range_m": 4.2,
+          "recovery_s": 0.45,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 1,
+          "windup_s": 0.45
+        },
+        "fist_jab": {
+          "active_s": 0.15,
+          "aim_lock_s": 0.5,
+          "answers": {
+            "rush": 1
+          },
+          "arc_deg": 80,
+          "blockable": true,
+          "cooldown_s": 0.8,
+          "damage": 10,
+          "doc": "The suit's right fist snaps out: a short cone in front of him. Quick: block it, parry it or step back.",
+          "follows": [
+            {
+              "id": "fist_cross",
+              "within_s": 0.3
+            }
+          ],
+          "max_m": 4.6,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.35,
+          "punishes": [
+            "whiff"
+          ],
+          "range_m": 4,
+          "recovery_s": 0.35,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 3,
+          "windup_s": 0.5
+        },
+        "megaphone": {
+          "active_s": 0.3,
+          "aim_lock_s": 1,
+          "answers": {
+            "orbit": 1,
+            "turtle": 3
+          },
+          "arc_deg": 64,
+          "cooldown_s": 4,
+          "damage": 22,
+          "doc": "He leans out of the cockpit and bellows through the megaphone: a long shock cone. Heavy: it breaks a raised guard (the answer to a turtle) and is wide enough to catch a slow circle.",
+          "lead_s": 0.2,
+          "max_m": 13,
+          "min_m": 3,
+          "punish_k": 1.5,
+          "punish_s": 1.1,
+          "range_m": 12,
+          "recovery_s": 1.2,
+          "shape": "cone",
+          "tier": "heavy",
+          "weight": 2,
+          "windup_s": 1
+        },
+        "sabre_back": {
+          "active_s": 0.12,
+          "aim_lock_s": 0.45,
+          "answers": {
+            "hug": 2,
+            "orbit": 1
+          },
+          "arc_deg": 120,
+          "blockable": true,
+          "cooldown_s": 1.2,
+          "damage": 10,
+          "doc": "The back cut, wider; the lunge may follow it.",
+          "follows": [
+            {
+              "id": "sabre_lunge",
+              "within_s": 0.35
+            }
+          ],
+          "max_m": 3.4,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.45,
+          "range_m": 2.9,
+          "recovery_s": 0.45,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 1,
+          "windup_s": 0.45
+        },
+        "sabre_cut": {
+          "active_s": 0.12,
+          "aim_lock_s": 0.45,
+          "arc_deg": 90,
+          "blockable": true,
+          "cooldown_s": 0.7,
+          "damage": 9,
+          "doc": "On foot: a fast sabre cut. Quick: block, parry or step out.",
+          "follows": [
+            {
+              "id": "sabre_back",
+              "within_s": 0.3
+            }
+          ],
+          "max_m": 3.2,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.3,
+          "punishes": [
+            "whiff"
+          ],
+          "range_m": 2.7,
+          "recovery_s": 0.3,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 3,
+          "windup_s": 0.45
+        },
+        "sabre_lunge": {
+          "active_s": 0.4,
+          "aim_lock_s": 0.9,
+          "answers": {
+            "kite": 1,
+            "roll_spam": 2,
+            "turtle": 3
+          },
+          "cooldown_s": 3,
+          "damage": 22,
+          "doc": "He points the sabre, then lunges down a lane locked ahead of Rivet. Heavy: it breaks a raised guard; a timed parry takes it and costs him most of his stance. He throws it after dodging a swing.",
+          "lead_s": 0.2,
+          "max_m": 11,
+          "min_m": 2.5,
+          "move_mps": 20,
+          "parryable": true,
+          "punish_k": 1.75,
+          "punish_s": 1,
+          "punishes": [
+            "whiff",
+            "reload",
+            "roll_end"
+          ],
+          "range_m": 8,
+          "recovery_s": 1.1,
+          "shape": "charge",
+          "tier": "heavy",
+          "weight": 2,
+          "width_m": 1.3,
+          "windup_s": 0.9
+        },
+        "shield_charge": {
+          "active_s": 0.9,
+          "aim_lock_s": 0.9,
+          "answers": {
+            "kite": 2,
+            "roll_spam": 1
+          },
+          "cooldown_s": 4.5,
+          "damage": 24,
+          "doc": "Jets flare and he rams shield-first down a lane locked ahead of where Rivet runs: distance is not safe.",
+          "lead_s": 0.25,
+          "max_m": 22,
+          "min_m": 6,
+          "move_mps": 17,
+          "parryable": false,
+          "punish_k": 1.5,
+          "punish_s": 1.1,
+          "range_m": 15,
+          "recovery_s": 1.3,
+          "shape": "charge",
+          "tier": "heavy",
+          "weight": 2,
+          "width_m": 2.6,
+          "windup_s": 0.9
+        },
+        "sidearm": {
+          "active_s": 0.1,
+          "aim_lock_s": 0.55,
+          "answers": {
+            "kite": 3
+          },
+          "blockable": true,
+          "cooldown_s": 1.4,
+          "damage": 8,
+          "doc": "He backs off and snaps a pistol shot down a lane locked ahead of Rivet: his only answer to range on foot. Quick: the raised guard takes it.",
+          "lead_s": 0.3,
+          "max_m": 24,
+          "min_m": 5,
+          "punish_k": 1.25,
+          "punish_s": 0.4,
+          "range_m": 18,
+          "recovery_s": 0.4,
+          "shape": "line",
+          "tier": "quick",
+          "weight": 2,
+          "width_m": 0.8,
+          "windup_s": 0.55
+        },
+        "stomp": {
+          "active_s": 0.2,
+          "aim_lock_s": 0.9,
+          "answers": {
+            "hug": 3,
+            "roll_spam": 1.5,
+            "turtle": 2
+          },
+          "cooldown_s": 3,
+          "damage": 24,
+          "doc": "The suit rears and stomps: a shock ring round him. Heavy: it breaks a raised guard and catches a roll that ends inside it. Long recovery, the shield drops: the punish window.",
+          "max_m": 4.6,
+          "min_m": 0,
+          "parryable": false,
+          "punish_k": 1.5,
+          "punish_s": 1,
+          "punishes": [
+            "roll_end",
+            "guard_broken"
+          ],
+          "radius_m": 4.4,
+          "range_m": 0,
+          "recovery_s": 1.1,
+          "shape": "circle",
+          "tier": "heavy",
+          "weight": 1.5,
+          "windup_s": 0.9
+        }
+      },
+      "brain": {
+        "dash": {
+          "cd_s": 3.2,
+          "m": 9,
+          "mps": 17,
+          "when_m": 9.5
+        },
+        "gap_s": 0.45,
+        "keep_m": 3.2,
+        "move_mps": 4.6,
+        "strafe_k": 0.5
+      },
+      "doc": "Finale: General Krump, the loud, vain human general in a powered command suit (targets-2026-11-05-bosses/img/boss_finale_krump.jpg). Two parts: the SUIT (the medal shield turns gunfire back, fists, stomp, megaphone, shield charge, airstrikes), then he EJECTS and the last stand is a fast sabre duel. Moveset: docs/bosses/krump.md; his own numbers: data/tables/krump.json.",
+      "hp": 280,
+      "keep_m": 3.2,
+      "move_mps": 3.6,
+      "phases": [
+        {
+          "attacks": [
+            "fist_jab",
+            "fist_cross",
+            "backhand",
+            "stomp",
+            "megaphone",
+            "shield_charge",
+            "airstrike"
+          ],
+          "doc": "The suit on parade: the medal shield up, fist combos, the stomp, the megaphone, a shield charge and single airstrikes.",
+          "gap_s": 0.9,
+          "hp_below": 1,
+          "id": "parade",
+          "transition_s": 0
+        },
+        {
+          "attacks": [
+            "fist_jab",
+            "fist_cross",
+            "backhand",
+            "stomp",
+            "megaphone",
+            "shield_charge",
+            "airstrike"
+          ],
+          "doc": "Medals torn off: the same suit, but every airstrike walks two more shells along Rivet's path.",
+          "gap_s": 0.8,
+          "hp_below": 0.62,
+          "id": "barrage",
+          "transition_s": 1.5
+        },
+        {
+          "attacks": [
+            "sabre_cut",
+            "sabre_back",
+            "sabre_lunge",
+            "sidearm"
+          ],
+          "doc": "The suit is done: he ejects behind it and fights on foot with sabre and sidearm, fast and cowardly (he dodges a swing, then lunges).",
+          "gap_s": 0.6,
+          "hp_below": 0.24,
+          "id": "last_stand",
+          "transition_s": 2.5
+        }
+      ],
+      "radius_m": 1.5,
+      "rivet_repair_delay_s": 20,
+      "rng": "boss_krump",
+      "script": "res://features/bosses/krump/krump_moves.gd",
+      "stance": {
+        "down_k": 1.6,
+        "down_s": 2.5,
+        "finish_hp": 18,
+        "grow_k": 1.2,
+        "gun_k": 0.5,
+        "melee_k": 1.6,
+        "most": 40,
+        "parry": 16,
+        "punish_k": 1.5,
+        "refill_per_s": 0.3
+      }
     },
     "mulroney": {
       "arena": "depot",

@@ -1,0 +1,48 @@
+{
+  "doc": "General Krump (finale boss) only: the numbers the shared boss rows cannot hold, metres and seconds (KrumpTable turns them into 60 Hz ticks); docs/bosses/krump.md is the design. shield: the medal shield of the suit. A round of Rivet's that meets it (inside radius + reach_m of his centre, within arc_deg of his facing) while it is up (any state but an attack's recovery, a stance break or a transition; never once he has ejected) flies back at speed_mps toward where Rivet will be (his velocity x the flight time x lead_k), deals damage, dies after range_m; it is a small enemy round, so a roll passes it and the raised guard deflects it. strikes: an airstrike's extra shells per phase (extra: one number per phase), each told tell_s on a ring of radius_m where Rivet is heading (his velocity x lead_s), every_s apart, landing damage once; nothing stays on the floor after. general: the last stand. radius_m and where he lands behind the suit (eject_m); brain: his own brain block on foot (the bosses.json brain keys); walk_k: his walk as a multiple of the row's move_mps with --boss-brain off; dodge: when Rivet starts a swing within reach_m and the dodge is off its cd_s, he hops m metres back and to a side over s seconds (no attack starts during the hop), so the swing whiffs and the lunge punishes it. wreck_m: the side of the empty suit's solid box.",
+  "general": {
+    "brain": {
+      "dash": {
+        "cd_s": 2.2,
+        "m": 6,
+        "mps": 20,
+        "when_m": 7
+      },
+      "gap_s": 0.35,
+      "keep_m": 1.7,
+      "move_mps": 7.4,
+      "strafe_k": 0.9
+    },
+    "dodge": {
+      "cd_s": 2.6,
+      "m": 3.6,
+      "reach_m": 3.2,
+      "s": 0.18
+    },
+    "eject_m": 3.4,
+    "radius_m": 0.45,
+    "walk_k": 1.9
+  },
+  "schema": "gtai.krump/1",
+  "shield": {
+    "arc_deg": 200,
+    "damage": 4,
+    "lead_k": 1,
+    "range_m": 34,
+    "reach_m": 0.9,
+    "speed_mps": 26
+  },
+  "strikes": {
+    "damage": 16,
+    "every_s": 0.4,
+    "extra": [
+      0,
+      2,
+      0
+    ],
+    "lead_s": 0.5,
+    "radius_m": 2.6,
+    "tell_s": 0.95
+  },
+  "wreck_m": 2.6
+}

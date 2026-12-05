@@ -1,0 +1,246 @@
+{
+  "$id": "gtai.krump/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "general": {
+      "additionalProperties": false,
+      "properties": {
+        "brain": {
+          "additionalProperties": false,
+          "properties": {
+            "dash": {
+              "additionalProperties": false,
+              "properties": {
+                "cd_s": {
+                  "maximum": 30,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "m": {
+                  "maximum": 30,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "mps": {
+                  "maximum": 40,
+                  "minimum": 1,
+                  "type": "number"
+                },
+                "when_m": {
+                  "maximum": 60,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "cd_s",
+                "m",
+                "mps",
+                "when_m"
+              ],
+              "type": "object"
+            },
+            "gap_s": {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "number"
+            },
+            "keep_m": {
+              "maximum": 30,
+              "minimum": 0,
+              "type": "number"
+            },
+            "move_mps": {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "number"
+            },
+            "strafe_k": {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "dash",
+            "gap_s",
+            "keep_m",
+            "move_mps",
+            "strafe_k"
+          ],
+          "type": "object"
+        },
+        "dodge": {
+          "additionalProperties": false,
+          "properties": {
+            "cd_s": {
+              "maximum": 30,
+              "minimum": 0,
+              "type": "number"
+            },
+            "m": {
+              "maximum": 30,
+              "minimum": 0,
+              "type": "number"
+            },
+            "reach_m": {
+              "maximum": 4,
+              "minimum": 0,
+              "type": "number"
+            },
+            "s": {
+              "maximum": 2,
+              "minimum": 0.05,
+              "type": "number"
+            }
+          },
+          "required": [
+            "cd_s",
+            "m",
+            "reach_m",
+            "s"
+          ],
+          "type": "object"
+        },
+        "eject_m": {
+          "maximum": 10,
+          "minimum": 0,
+          "type": "number"
+        },
+        "radius_m": {
+          "maximum": 8,
+          "minimum": 0.2,
+          "type": "number"
+        },
+        "walk_k": {
+          "maximum": 5,
+          "minimum": 0.1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "brain",
+        "dodge",
+        "eject_m",
+        "radius_m",
+        "walk_k"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.krump/1"
+    },
+    "shield": {
+      "additionalProperties": false,
+      "properties": {
+        "arc_deg": {
+          "maximum": 360,
+          "minimum": 30,
+          "type": "number"
+        },
+        "damage": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
+        "lead_k": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "range_m": {
+          "maximum": 80,
+          "minimum": 1,
+          "type": "number"
+        },
+        "reach_m": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "number"
+        },
+        "speed_mps": {
+          "maximum": 80,
+          "minimum": 1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "arc_deg",
+        "damage",
+        "lead_k",
+        "range_m",
+        "reach_m",
+        "speed_mps"
+      ],
+      "type": "object"
+    },
+    "strikes": {
+      "additionalProperties": false,
+      "properties": {
+        "damage": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
+        "every_s": {
+          "maximum": 3,
+          "minimum": 0.05,
+          "type": "number"
+        },
+        "extra": {
+          "items": {
+            "maximum": 6,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "type": "array"
+        },
+        "lead_s": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "radius_m": {
+          "maximum": 8,
+          "minimum": 0.2,
+          "type": "number"
+        },
+        "tell_s": {
+          "maximum": 4,
+          "minimum": 0.9,
+          "type": "number"
+        }
+      },
+      "required": [
+        "damage",
+        "every_s",
+        "extra",
+        "lead_s",
+        "radius_m",
+        "tell_s"
+      ],
+      "type": "object"
+    },
+    "wreck_m": {
+      "maximum": 8,
+      "minimum": 0.5,
+      "type": "number"
+    }
+  },
+  "required": [
+    "doc",
+    "general",
+    "schema",
+    "shield",
+    "strikes",
+    "wreck_m"
+  ],
+  "type": "object"
+}

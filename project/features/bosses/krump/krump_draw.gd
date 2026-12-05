@@ -1,0 +1,138 @@
+class_name KrumpDraw
+extends RefCounted
+## Krump's own paint (KrumpBodyView's helper; render only): the medal shield, the cockpit glass,
+## the megaphone's rings, the sabre, the airstrike shells' rings. Colours: parade
+## olive and medal brass are his own (decisions.md 2026-12-05); every danger mark is vermilion.
+
+const PX: float = Ink.PX_PER_M
+const INK: Color = Ink.INK
+const CREAM: Color = Ink.CREAM
+const DANGER: Color = Ink.VERMILION
+const OLIVE: Color = Color("#aeb86a")
+const DOWN: Color = Color("#6f7650")
+const WRECK: Color = Color("#5a5a4a")
+const BRASS: Color = Color("#d2a63c")
+const BRASS_DARK: Color = Color("#8a6a22")
+const RIBBON: Color = Color("#b5482e")
+const GLASS: Color = Color(0.85, 0.93, 0.95, 0.38)
+## Where the feet sit in a sheet cell (share of its height from the top).
+const FEET_K: float = 0.86
+## The shield's disc and the height it is carried at (shares of the suit's cell), and how far in
+## front of his skin it stands (m).
+const SHIELD_R_K: float = 0.17
+const SHIELD_UP_K: float = 0.27
+const SHIELD_OUT_M: float = 0.55
+const RAYS: int = 12
+
+
+## Metres to the view's px (the one place Krump's paint names Ink).
+static func px(m: Vector2) -> Vector2:
+	return Ink.px(m)
+
+
+func shield(ci: CanvasItem, b: Fighter, cell_m: float, up: bool, flash: bool) -> void:
+	var side: Vector2 = Vector2.ZERO if up else b.facing.orthogonal() * b.radius_m * 0.9
+	var out: float = b.radius_m + SHIELD_OUT_M if up else b.radius_m * 0.2
+	var at: Vector2 = px(b.pos + b.facing * out + side) + Vector2(0.0, -SHIELD_UP_K * cell_m * PX)
+	var r: float = SHIELD_R_K * cell_m * PX * (1.0 if up else 0.7)
+	var squash: float = lerpf(0.45, 1.0, absf(b.facing.y))  # edge-on when he faces sideways
+	ci.draw_set_transform(at, 0.0, Vector2(squash, 1.0))
+	for k: int in [-1, 1]:  # the ribbon tails
+		var tail: PackedVector2Array = PackedVector2Array(
+			[
+				Vector2(k * r * 0.15, r * 0.5),
+				Vector2(k * r * 0.6, r * 1.7),
+				Vector2(k * r * 0.05, r * 1.4)
+			]
+		)
+		ci.draw_colored_polygon(tail, RIBBON if up else RIBBON.darkened(0.4))
+	var rays: Array[Vector2] = []
+	for i: int in RAYS * 2:
+		var len: float = r * (1.0 if i % 2 == 0 else 0.78)
+		rays.append(Vector2.from_angle(TAU * float(i) / float(RAYS * 2)) * len)
+	ci.draw_colored_polygon(PackedVector2Array(rays), INK)
+	var face: Color = CREAM if flash else (BRASS if up else BRASS_DARK)
+	ci.draw_circle(Vector2.ZERO, r * 0.74, face)
+	ci.draw_arc(Vector2.ZERO, r * 0.45, 0.0, TAU, 24, INK, 3.0)
+	ci.draw_circle(Vector2.ZERO, r * 0.2, BRASS_DARK)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## A round turned back: a brass burst where it met the medal.
+func spark(ci: CanvasItem, at: Vector2, cell_m: float) -> void:
+	var c: Vector2 = px(at) + Vector2(0.0, -SHIELD_UP_K * cell_m * PX)
+	for i: int in 6:
+		var d: Vector2 = Vector2.from_angle(TAU * float(i) / 6.0 + 0.3)
+		ci.draw_line(c + d * 10.0, c + d * 34.0, CREAM, 4.0)
+
+
+## The glass dome on the suit's shoulders, the general's cap inside (gone from the wreck).
+func cockpit(ci: CanvasItem, at: Vector2, cell_m: float, empty: bool) -> void:
+	var top: Vector2 = px(at) + Vector2(0.0, -cell_m * PX * 0.56)
+	var r: float = cell_m * PX * 0.105
+	if not empty:
+		ci.draw_circle(top + Vector2(0.0, r * 0.25), r * 0.55, OLIVE.darkened(0.35))
+		ci.draw_rect(Rect2(top + Vector2(-r * 0.75, r * 0.05), Vector2(r * 1.5, r * 0.22)), INK)
+		ci.draw_circle(top, r, GLASS)
+	ci.draw_arc(top, r, PI, TAU if not empty else PI * 1.4, 20, INK, 3.0)
+
+
+## The megaphone's tell: rings marching down the cone while he draws breath, brighter as it ends.
+func megaphone(ci: CanvasItem, f: BossFight) -> void:
+	if f.attack == null or f.attack.id != &"megaphone":
+		return
+	if f.state != BossFight.State.WINDUP and f.state != BossFight.State.ACTIVE:
+		return
+	var a: BossAttack = f.attack
+	var k: float = (
+		1.0 if f.state == BossFight.State.ACTIVE else 1.0 - float(f.tell_left()) / float(a.windup)
+	)
+	var half: float = deg_to_rad(a.arc_deg) * 0.5
+	var mid: float = f.aim.angle()
+	for i: int in 5:
+		var r: float = a.range_m * PX * (float(i) + k) / 5.0
+		var col: Color = Color(DANGER, 0.25 + 0.6 * k)
+		ci.draw_arc(px(f.origin), r, mid - half, mid + half, 16, col, 3.0 + 3.0 * k)
+
+
+## The sabre: raised through a tell, a cream sweep through the blow; the pistol's lane flash.
+func sabre(ci: CanvasItem, f: BossFight) -> void:
+	var b: Fighter = f.body
+	var hand: Vector2 = px(b.pos) + Vector2(0.0, -1.5 * PX)
+	var dir: Vector2 = b.facing
+	var busy: bool = (
+		f.attack != null and f.state in [BossFight.State.WINDUP, BossFight.State.ACTIVE]
+	)
+	if busy and f.attack.id == &"sidearm":
+		var len: float = 0.7 if f.state == BossFight.State.WINDUP else f.attack.range_m
+		ci.draw_line(hand, hand + f.aim * len * PX, CREAM, 3.0)
+		return
+	if busy and f.state == BossFight.State.WINDUP:
+		dir = f.aim.rotated(-1.9 * float(f.tell_left()) / float(maxi(f.attack.windup, 1)))
+	elif busy:
+		dir = f.aim.rotated(0.9)
+		var reach: float = maxf(f.attack.range_m, 2.0) * 0.5 * PX
+		ci.draw_arc(
+			hand, reach, f.aim.angle() - 0.9, f.aim.angle() + 0.9, 12, Color(CREAM, 0.8), 5.0
+		)
+	ci.draw_line(hand, hand + dir * 1.5 * PX, INK, 7.0)
+	ci.draw_line(hand, hand + dir * 1.5 * PX, CREAM, 3.0)
+
+
+## The general down at the end: his cap on the ground.
+func fallen(ci: CanvasItem, at: Vector2) -> void:
+	ci.draw_circle(px(at), 0.4 * PX, OLIVE.darkened(0.4))
+	ci.draw_arc(px(at), 0.4 * PX, 0.0, TAU, 16, INK, 3.0)
+
+
+## Each told shell: a vermilion ring that fills as it comes in; a cream burst the frame it lands.
+func strikes(ci: CanvasItem, s: KrumpStrikes) -> void:
+	var r: float = s.table.strike_radius_m * PX
+	for shell: KrumpStrikes.Shell in s.shells:
+		if shell.wait > 0:
+			continue
+		var k: float = s.progress(shell)
+		ci.draw_circle(px(shell.at), r * k, Color(DANGER, 0.22))
+		ci.draw_arc(px(shell.at), r, 0.0, TAU, 32, Color(DANGER, 0.4 + 0.6 * k), 5.0)
+	for at: Vector2 in s.burst:
+		ci.draw_circle(px(at), r, Color(CREAM, 0.7))

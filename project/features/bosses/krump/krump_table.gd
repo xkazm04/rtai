@@ -1,0 +1,75 @@
+class_name KrumpTable
+extends RefCounted
+## General Krump's own numbers (data/tables/krump.json, gtai.krump/1), seconds turned into 60 Hz
+## ticks once here. Krump-only: the shared boss framework never reads this table.
+
+const PATH: String = "res://data/tables/krump.json"
+const SCHEMA: String = "gtai.krump/1"
+
+static var _shared: KrumpTable = null
+
+## The medal shield: the cosine of half its arc, how far it stands off his skin, the round it
+## sends back (damage, m/s, range) and how much of Rivet's motion the return leads.
+var shield_dot: float = 0.0
+var shield_reach_m: float = 0.0
+var shield_damage: float = 0.0
+var shield_mps: float = 1.0
+var shield_lead_k: float = 0.0
+var shield_range_m: float = 0.0
+## An airstrike's extra shells per phase, their spacing, tell, ring, damage and lead (ticks).
+var strike_extra: Array[int] = []
+var strike_every: int = 1
+var strike_tell: int = 1
+var strike_radius_m: float = 1.0
+var strike_damage: float = 0.0
+var strike_lead: int = 0
+## The last stand: his body, where he lands behind the suit, his brain block, his walk with the
+## brain off, and the dodge (reach, metres, ticks, cooldown ticks).
+var general_radius_m: float = 0.5
+var eject_m: float = 0.0
+var general_walk_k: float = 1.0
+var general_brain: Dictionary = {}
+var dodge_reach_m: float = 0.0
+var dodge_m: float = 0.0
+var dodge_ticks: int = 1
+var dodge_cd: int = 0
+var wreck_m: float = 1.0
+
+
+static func shipped() -> KrumpTable:
+	if _shared == null:
+		_shared = from_table(DataTable.open(PATH, SCHEMA))
+	return _shared
+
+
+static func from_table(t: DataTable) -> KrumpTable:
+	var k: KrumpTable = KrumpTable.new()
+	var sh: Dictionary = t.object(t.raw, "shield")
+	k.shield_dot = cos(deg_to_rad(t.num(sh, "arc_deg")) * 0.5)
+	k.shield_reach_m = t.num(sh, "reach_m")
+	k.shield_damage = t.num(sh, "damage")
+	k.shield_mps = t.num(sh, "speed_mps")
+	k.shield_lead_k = t.num(sh, "lead_k")
+	k.shield_range_m = t.num(sh, "range_m")
+	var st: Dictionary = t.object(t.raw, "strikes")
+	for n: float in t.array(st, "extra"):
+		k.strike_extra.append(roundi(n))
+	k.strike_every = maxi(BossAttack.ticks(t.num(st, "every_s")), 1)
+	k.strike_tell = maxi(BossAttack.ticks(t.num(st, "tell_s")), 1)
+	k.strike_radius_m = t.num(st, "radius_m")
+	k.strike_damage = t.num(st, "damage")
+	k.strike_lead = BossAttack.ticks(t.num(st, "lead_s"))
+	var g: Dictionary = t.object(t.raw, "general")
+	k.general_radius_m = t.num(g, "radius_m")
+	k.eject_m = t.num(g, "eject_m")
+	k.general_walk_k = t.num(g, "walk_k")
+	k.general_brain = t.object(g, "brain")
+	var dg: Dictionary = t.object(g, "dodge")
+	k.dodge_reach_m = t.num(dg, "reach_m")
+	k.dodge_m = t.num(dg, "m")
+	k.dodge_ticks = maxi(BossAttack.ticks(t.num(dg, "s")), 1)
+	k.dodge_cd = BossAttack.ticks(t.num(dg, "cd_s"))
+	k.wreck_m = t.num(t.raw, "wreck_m")
+	if not t.ok():
+		Log.warn("bosses", "krump.json: %s" % ", ".join(t.errors()))
+	return k
