@@ -144,7 +144,7 @@
           },
           "blockable": true,
           "cooldown_s": 2.5,
-          "damage": 8,
+          "damage": 7,
           "doc": "--boss-brain, the procession: a quick burst of coins down a narrow lane from the hood cannon; the guard takes it. Opens the string shot, shot, volley.",
           "follows": [
             {
@@ -171,7 +171,7 @@
           "aim_lock_s": 0.3,
           "blockable": true,
           "cooldown_s": 1,
-          "damage": 8,
+          "damage": 7,
           "doc": "--boss-brain: the second quick burst of the string; the wide volley may follow it.",
           "follows": [
             {
@@ -197,21 +197,21 @@
           "active_s": 0.5,
           "aim_lock_s": 0.3,
           "answers": {
-            "kite": 2,
-            "orbit": 3
+            "kite": 3,
+            "orbit": 4
           },
-          "arc_deg": 56,
+          "arc_deg": 70,
           "blockable": true,
-          "cooldown_s": 3.5,
+          "cooldown_s": 3,
           "damage": 10,
-          "doc": "--boss-brain, on foot: a fan of coins flung from the megaphone hand, aimed ahead of a circling Rivet; the guard takes it.",
+          "doc": "--boss-brain, on foot: a 70 degree fan of coins flung from the megaphone hand out to 19 m, aimed ahead of a circling Rivet; the guard takes it, and it outlasts a roll (king.json hail).",
           "guard_drain": 30,
-          "lead_s": 0.25,
+          "lead_s": 0.3,
           "max_m": 20,
           "min_m": 6,
           "punish_k": 1.25,
           "punish_s": 0.5,
-          "range_m": 17,
+          "range_m": 19,
           "recovery_s": 0.7,
           "shape": "cone",
           "tier": "heavy",
@@ -222,16 +222,16 @@
           "active_s": 0.5,
           "aim_lock_s": 0.3,
           "answers": {
-            "kite": 2,
-            "orbit": 3
+            "kite": 3,
+            "orbit": 4
           },
-          "arc_deg": 64,
+          "arc_deg": 76,
           "blockable": true,
           "cooldown_s": 4,
           "damage": 12,
-          "doc": "--boss-brain, the procession: the coin fan grown wide and long against range: a 64 degree cone out to 20 m, aimed ahead of a circling Rivet. Too wide to run out of at range: raise the guard or get close.",
+          "doc": "--boss-brain, the procession: the coin fan grown wide and long against range: a 76 degree cone out to 20 m, aimed ahead of a circling Rivet. Too wide to run out of at range and it outlasts a roll (king.json hail): raise the guard or get close.",
           "guard_drain": 35,
-          "lead_s": 0.25,
+          "lead_s": 0.3,
           "max_m": 20,
           "min_m": 4,
           "punish_k": 1.25,
@@ -381,8 +381,8 @@
           "arc_deg": 80,
           "blockable": true,
           "cooldown_s": 0.8,
-          "damage": 10,
-          "doc": "--boss-brain, on foot: a quick jab of the left press plate, a short cone in front of him; block it or parry it. Opens the string jab, jab, slam, and punishes a whiffed swing or a reload in his face.",
+          "damage": 8,
+          "doc": "--boss-brain, on foot: a quick jab of the left press plate, a short cone thrown where Rivet is stepping to (lead), so circling him at arm's length does not slip it; block it, parry it, or step back the other way. Opens the string jab, jab, slam, and punishes a whiffed swing or a reload in his face.",
           "follows": [
             {
               "id": "press_jab_b",
@@ -390,7 +390,7 @@
             }
           ],
           "guard_drain": 18,
-          "lead_s": 0.1,
+          "lead_s": 0.45,
           "max_m": 4.4,
           "min_m": 0,
           "parryable": true,
@@ -413,7 +413,7 @@
           "arc_deg": 80,
           "blockable": true,
           "cooldown_s": 0.8,
-          "damage": 10,
+          "damage": 8,
           "doc": "--boss-brain, on foot: the right plate's jab, the string's second beat; the slam may follow it.",
           "follows": [
             {
@@ -422,7 +422,7 @@
             }
           ],
           "guard_drain": 18,
-          "lead_s": 0.1,
+          "lead_s": 0.45,
           "max_m": 4.4,
           "min_m": 0,
           "parryable": true,
@@ -528,15 +528,15 @@
           "windup_s": 0.9
         },
         "turn_sweep": {
-          "active_s": 0.2,
+          "active_s": 0.3,
           "aim_lock_s": 0.3,
           "answers": {
             "hug": 5
           },
           "blockable": true,
           "cooldown_s": 2.2,
-          "damage": 12,
-          "doc": "--boss-brain, on foot: he spins with both plates out, a ring round his own body: the answer to a Rivet at his back or glued to him. Quick: block it or parry it.",
+          "damage": 10,
+          "doc": "--boss-brain, on foot: he spins with both plates out, a ring round his own body: the answer to a Rivet at his back or glued to him. Quick: block it or parry it. The spin outlasts a roll through it (king.json hail): roll OUT of the ring, not along it.",
           "guard_drain": 25,
           "max_m": 3.6,
           "min_m": 0,

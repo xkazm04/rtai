@@ -89,8 +89,11 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 			f.body.facing = was.rotated(clampf(to, -duel.turn, duel.turn))
 
 
-## The spin row whips the car through one full turn over its active window.
+## The spin row whips the car through one full turn over its active window. A hail row never
+## strikes a Rivet mid-roll: it lands when the roll ends, if he is still in the cone.
 func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 	if duel != null and f.attack.id == duel.spin:
 		f.body.facing = f.aim.rotated(TAU * float(f.t) / float(maxi(f.attack.active, 1)))
+	if duel != null and f.brain != null and f.brain.seen.rolling and duel.hail.has(f.attack.id):
+		return false
 	return super.active_step(f, target, target_r)

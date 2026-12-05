@@ -3,7 +3,12 @@
     "spin": "car_spin",
     "turn_dps": 200
   },
-  "doc": "King under --boss-brain (features/bosses/king/king_duel.gd, docs/bosses/king.md 'The duel'); with the flag off nothing here is read and bosses.json's King is the fight. hp and stance replace the boss row's (Rivet's duel kit and blade chains hit far harder than the guns the row was tuned on). step_down: the phase King leaves the throne at (court: he comes down as the car stalls, so the court is a brawl and not a wait). phases.<id>: attacks = the phase's rows under the flag (bosses.json king.attacks), brain = the movement block the engine's mover reads in that phase (gap_s, move_mps, keep_m, strafe_k, dash), adds = the phase's gang under the flag (count 0 = none). car: the throne-car turns at turn_dps between attacks (it no longer snaps round) and `spin` names the row whose active window whips the car through one full turn.",
+  "doc": "King under --boss-brain (features/bosses/king/king_duel.gd, docs/bosses/king.md 'The duel'); with the flag off nothing here is read and bosses.json's King is the fight. hp and stance replace the boss row's (Rivet's duel kit and blade chains hit far harder than the guns the row was tuned on). step_down: the phase King leaves the throne at (court: he comes down as the car stalls, so the court is a brawl and not a wait). phases.<id>: attacks = the phase's rows under the flag (bosses.json king.attacks), brain = the movement block the engine's mover reads in that phase (gap_s, move_mps, keep_m, strafe_k, dash), adds = the phase's gang under the flag (count 0 = none). car: the throne-car turns at turn_dps between attacks (it no longer snaps round) and `spin` names the row whose active window whips the car through one full turn. hail: rows whose active window outlasts a roll (the coin fans, the turning sweep): it never strikes a Rivet who is mid-roll, so a roll through its first beat does not spend it; still in the cone when the roll ends, it lands (the answer to rolling through everything; the guard still takes it).",
+  "hail": [
+    "coin_volley",
+    "coin_toss",
+    "turn_sweep"
+  ],
   "hp": 300,
   "phases": {
     "court": {
@@ -30,7 +35,7 @@
         },
         "gap_s": 0.55,
         "keep_m": 3.2,
-        "move_mps": 4.5,
+        "move_mps": 5.2,
         "strafe_k": 0.6
       }
     },
@@ -52,7 +57,7 @@
         },
         "gap_s": 0.35,
         "keep_m": 3.2,
-        "move_mps": 5.5,
+        "move_mps": 6.2,
         "strafe_k": 0.7
       }
     },

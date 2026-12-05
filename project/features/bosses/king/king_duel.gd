@@ -18,6 +18,8 @@ var step_down: StringName = &""
 ## The throne-car's turn between attacks (radians per tick) and the row that spins it round.
 var turn: float = 0.0
 var spin: StringName = &""
+## Rows whose active window is a hail: it waits out a roll instead of being spent on it.
+var hail: Array[StringName] = []
 ## Per phase id: {attacks, brain, adds?} as king.json writes them.
 var phases: Dictionary[StringName, Dictionary] = {}
 
@@ -36,6 +38,8 @@ static func from_table(t: DataTable) -> KingDuel:
 	var car: Dictionary = t.object(t.raw, "car")
 	d.turn = deg_to_rad(t.num(car, "turn_dps")) * SimClock.TICK_DT
 	d.spin = StringName(t.text(car, "spin"))
+	for id: Variant in t.array(t.raw, "hail"):
+		d.hail.append(StringName(str(id)))
 	var rows: Dictionary = t.object(t.raw, "phases")
 	for k: Variant in rows.keys():
 		var row: Dictionary = t.object(rows, str(k))
