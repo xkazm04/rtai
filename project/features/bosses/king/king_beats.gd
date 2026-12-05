@@ -16,7 +16,7 @@ const CROWN_ROLL_M: float = 1.4
 static func king_px(f: BossFight, windup_px: Vector2) -> Vector2:
 	var b: Fighter = f.body
 	var at: Vector2 = Ink.px(b.pos) + windup_px
-	if f.phase >= 2:
+	if f.phase >= foot(f):
 		return at
 	var dir: Vector2 = car_dir(f)
 	var throne: Vector2 = at + dir * KingRigs.THRONE_M * Ink.PX_PER_M
@@ -32,11 +32,28 @@ static func car_dir(f: BossFight) -> Vector2:
 	return f.body.facing
 
 
+## The phase King is on foot from: 2, or the court under --boss-brain (KingMoves.foot_phase).
+static func foot(f: BossFight) -> int:
+	var km: KingMoves = f.moves as KingMoves
+	return km.foot_phase if km != null else 2
+
+
+## King is still on the throne-car (rolling or stalled).
+static func riding(f: BossFight) -> bool:
+	return f.phase < foot(f)
+
+
+## The way the drawn body points: the car's heading while he rides it, then his own facing.
+static func heading(f: BossFight) -> Vector2:
+	return car_dir(f) if riding(f) else f.body.facing
+
+
 ## 0..1 through the step-down (court -> on foot); 0 outside it.
 static func step_k(f: BossFight) -> float:
-	if f.phase != 1 or f.state != BossFight.State.TRANSITION or f.spec.phases.size() < 3:
+	var to: int = foot(f)
+	if f.phase != to - 1 or f.state != BossFight.State.TRANSITION or f.spec.phases.size() <= to:
 		return 0.0
-	var k: float = float(f.t) / float(maxi(f.spec.phases[2].transition, 1))
+	var k: float = float(f.t) / float(maxi(f.spec.phases[to].transition, 1))
 	return smoothstep(STEP_FROM_K, 1.0, k)
 
 
@@ -44,7 +61,7 @@ static func step_k(f: BossFight) -> float:
 static func smoke_amount(f: BossFight) -> float:
 	if f.phase == 0 and f.state == BossFight.State.TRANSITION:
 		return clampf(float(f.t) / float(maxi(f.spec.phases[1].transition, 1)) * 1.5, 0.0, 1.0)
-	return 0.0 if f.phase == 0 else (0.7 if f.phase == 1 else 0.4)
+	return 0.0 if f.phase == 0 else (0.7 if f.phase < foot(f) else 0.4)
 
 
 ## Smoke puffs rising off `at` (cast px), drifting along `drift`; `now` the sim tick.

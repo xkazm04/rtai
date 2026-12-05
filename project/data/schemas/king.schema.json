@@ -1,0 +1,236 @@
+{
+  "$id": "gtai.king/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "car": {
+      "additionalProperties": false,
+      "properties": {
+        "spin": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "turn_dps": {
+          "maximum": 3600,
+          "minimum": 10,
+          "type": "number"
+        }
+      },
+      "required": [
+        "turn_dps",
+        "spin"
+      ],
+      "type": "object"
+    },
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "hp": {
+      "maximum": 5000,
+      "minimum": 1,
+      "type": "number"
+    },
+    "phases": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "adds": {
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "maximum": 12,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "every_s": {
+                "maximum": 120,
+                "minimum": 0,
+                "type": "number"
+              },
+              "max_total": {
+                "maximum": 60,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "count",
+              "every_s",
+              "max_total"
+            ],
+            "type": "object"
+          },
+          "attacks": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "brain": {
+            "additionalProperties": false,
+            "properties": {
+              "dash": {
+                "additionalProperties": false,
+                "properties": {
+                  "cd_s": {
+                    "maximum": 30,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "m": {
+                    "maximum": 30,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "mps": {
+                    "maximum": 40,
+                    "minimum": 1,
+                    "type": "number"
+                  },
+                  "when_m": {
+                    "maximum": 60,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "mps",
+                  "m",
+                  "cd_s",
+                  "when_m"
+                ],
+                "type": "object"
+              },
+              "gap_s": {
+                "maximum": 5,
+                "minimum": 0,
+                "type": "number"
+              },
+              "keep_m": {
+                "maximum": 40,
+                "minimum": 0,
+                "type": "number"
+              },
+              "move_mps": {
+                "maximum": 20,
+                "minimum": 0,
+                "type": "number"
+              },
+              "strafe_k": {
+                "maximum": 2,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "gap_s",
+              "move_mps",
+              "keep_m",
+              "strafe_k",
+              "dash"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "attacks",
+          "brain"
+        ],
+        "type": "object"
+      },
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.king/1"
+    },
+    "stance": {
+      "additionalProperties": false,
+      "properties": {
+        "down_k": {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "down_s": {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "finish_hp": {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "grow_k": {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "gun_k": {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "melee_k": {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "most": {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "parry": {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "punish_k": {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "number"
+        },
+        "refill_per_s": {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "down_k",
+        "down_s",
+        "finish_hp",
+        "grow_k",
+        "gun_k",
+        "melee_k",
+        "most",
+        "parry",
+        "punish_k",
+        "refill_per_s"
+      ],
+      "type": "object"
+    },
+    "step_down": {
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "doc",
+    "hp",
+    "step_down",
+    "stance",
+    "car",
+    "phases"
+  ],
+  "type": "object"
+}

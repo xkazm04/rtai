@@ -1,0 +1,96 @@
+{
+  "car": {
+    "spin": "car_spin",
+    "turn_dps": 200
+  },
+  "doc": "King under --boss-brain (features/bosses/king/king_duel.gd, docs/bosses/king.md 'The duel'); with the flag off nothing here is read and bosses.json's King is the fight. hp and stance replace the boss row's (Rivet's duel kit and blade chains hit far harder than the guns the row was tuned on). step_down: the phase King leaves the throne at (court: he comes down as the car stalls, so the court is a brawl and not a wait). phases.<id>: attacks = the phase's rows under the flag (bosses.json king.attacks), brain = the movement block the engine's mover reads in that phase (gap_s, move_mps, keep_m, strafe_k, dash), adds = the phase's gang under the flag (count 0 = none). car: the throne-car turns at turn_dps between attacks (it no longer snaps round) and `spin` names the row whose active window whips the car through one full turn.",
+  "hp": 300,
+  "phases": {
+    "court": {
+      "adds": {
+        "count": 3,
+        "every_s": 20,
+        "max_total": 6
+      },
+      "attacks": [
+        "press_jab",
+        "press_jab_b",
+        "duel_slam",
+        "turn_sweep",
+        "royal_charge",
+        "coin_toss",
+        "decree_blast"
+      ],
+      "brain": {
+        "dash": {
+          "cd_s": 3,
+          "m": 8,
+          "mps": 16,
+          "when_m": 9
+        },
+        "gap_s": 0.55,
+        "keep_m": 3.2,
+        "move_mps": 4.5,
+        "strafe_k": 0.6
+      }
+    },
+    "on_foot": {
+      "attacks": [
+        "press_jab",
+        "press_jab_b",
+        "duel_slam",
+        "turn_sweep",
+        "royal_charge",
+        "coin_toss"
+      ],
+      "brain": {
+        "dash": {
+          "cd_s": 2.2,
+          "m": 9,
+          "mps": 17,
+          "when_m": 8
+        },
+        "gap_s": 0.35,
+        "keep_m": 3.2,
+        "move_mps": 5.5,
+        "strafe_k": 0.7
+      }
+    },
+    "procession": {
+      "attacks": [
+        "hunt_ram",
+        "coin_shot",
+        "coin_shot_b",
+        "coin_volley",
+        "car_spin",
+        "gang_leap"
+      ],
+      "brain": {
+        "dash": {
+          "cd_s": 3,
+          "m": 9,
+          "mps": 18,
+          "when_m": 15
+        },
+        "gap_s": 0.6,
+        "keep_m": 7,
+        "move_mps": 7.5,
+        "strafe_k": 0
+      }
+    }
+  },
+  "schema": "gtai.king/1",
+  "stance": {
+    "down_k": 1.5,
+    "down_s": 2.5,
+    "finish_hp": 24,
+    "grow_k": 1.2,
+    "gun_k": 0.8,
+    "melee_k": 1.2,
+    "most": 60,
+    "parry": 20,
+    "punish_k": 1.5,
+    "refill_per_s": 0.3
+  },
+  "step_down": "court"
+}

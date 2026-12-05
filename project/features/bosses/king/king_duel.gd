@@ -1,0 +1,84 @@
+class_name KingDuel
+extends RefCounted
+## King under `--boss-brain` (data/tables/king.json, docs/bosses/king.md "The duel"): the hp and
+## stance retuned for Rivet's duel kit, the rows each phase picks from, the movement block the
+## engine's mover reads in each phase, the gang each phase calls, and the phase he steps down off
+## the throne at (the court: it is a brawl, not a wait). With the flag off nothing here is read:
+## KingMoves.bind arms it only under the flag, so bosses.json's King is the fight, unchanged.
+
+const PATH: String = "res://data/tables/king.json"
+const SCHEMA: String = "gtai.king/1"
+
+static var _shared: KingDuel = null
+
+var hp: float = 0.0
+var stance: Dictionary = {}
+## The id of the phase King leaves the car at.
+var step_down: StringName = &""
+## The throne-car's turn between attacks (radians per tick) and the row that spins it round.
+var turn: float = 0.0
+var spin: StringName = &""
+## Per phase id: {attacks, brain, adds?} as king.json writes them.
+var phases: Dictionary[StringName, Dictionary] = {}
+
+
+static func shipped() -> KingDuel:
+	if _shared == null:
+		_shared = from_table(DataTable.open(PATH, SCHEMA))
+	return _shared
+
+
+static func from_table(t: DataTable) -> KingDuel:
+	var d: KingDuel = KingDuel.new()
+	d.hp = t.num(t.raw, "hp")
+	d.stance = t.object(t.raw, "stance")
+	d.step_down = StringName(t.text(t.raw, "step_down"))
+	var car: Dictionary = t.object(t.raw, "car")
+	d.turn = deg_to_rad(t.num(car, "turn_dps")) * SimClock.TICK_DT
+	d.spin = StringName(t.text(car, "spin"))
+	var rows: Dictionary = t.object(t.raw, "phases")
+	for k: Variant in rows.keys():
+		var row: Dictionary = t.object(rows, str(k))
+		d.phases[StringName(str(k))] = {
+			"attacks": t.array(row, "attacks"),
+			"brain": t.object(row, "brain"),
+			"adds": BossAttack.opt_object(row, "adds"),
+		}
+	if not t.ok():
+		Log.warn("bosses", "king.json: %s" % ", ".join(t.errors()))
+	return d
+
+
+## Retunes `f`'s own spec (BossSpec.shipped builds one per fight) and body for the duel. Returns
+## the index of the phase King steps down at.
+func apply(f: BossFight) -> int:
+	var s: BossSpec = f.spec
+	s.hp = hp
+	f.body.max_hp = hp
+	f.body.hp = hp
+	s.stance = stance
+	var foot: int = s.phases.size() - 1
+	for i: int in s.phases.size():
+		var p: BossSpec.Phase = s.phases[i]
+		if p.id == step_down:
+			foot = i
+		var row: Dictionary = phases.get(p.id, {})
+		if row.is_empty():
+			continue
+		p.attacks.clear()
+		for a: Variant in row["attacks"]:
+			if s.attacks.has(StringName(str(a))):
+				p.attacks.append(StringName(str(a)))
+		var adds: Dictionary = row["adds"]
+		if not adds.is_empty():
+			p.adds_count = roundi(BossAttack.opt(adds, "count", 0.0))
+			p.adds_every = BossAttack.ticks(BossAttack.opt(adds, "every_s", 0.0))
+			p.adds_max = roundi(BossAttack.opt(adds, "max_total", 0.0))
+	return foot
+
+
+## The movement block of phase `index` (the engine's mover reads f.spec.brain).
+func enter(f: BossFight, index: int) -> void:
+	var row: Dictionary = phases.get(f.spec.phases[index].id, {})
+	if not row.is_empty():
+		f.spec.brain = row["brain"]
