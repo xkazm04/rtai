@@ -143,14 +143,14 @@ func test_a_swing_steps_in_on_a_body_out_of_reach_and_lands() -> void:
 		var t: MeleeTable = _table(id)
 		var h: MeleeHit = t.hits[0]
 		var foe: Fighter = _foe(Vector2.ZERO)
-		foe.pos = Vector2.RIGHT * (h.reach_m + foe.radius_m + t.step.step_m * 0.8)
+		foe.pos = Vector2.RIGHT * (h.reach_m + foe.radius_m + t.step_m * 0.8)
 		var m: PlayerMelee = PlayerMelee.new(t)
 		var moved: float = _swing(m, Vector2.RIGHT)
 		assert_gt(moved, 0.0, "%s steps in" % id)
-		assert_lte(moved, t.step.step_m + 0.0001, "%s: never more than step_m" % id)
+		assert_lte(moved, t.step_m + 0.0001, "%s: never more than step_m" % id)
 		assert_gt(arena.rivet.pos.x, 0.0, "toward the body")
 		assert_eq(m.landed, 1, "%s lands on a body that was out of reach" % id)
-		var keep: float = foe.radius_m + h.reach_m * t.step.keep_k
+		var keep: float = foe.radius_m + h.reach_m * t.step_keep_k
 		assert_gte(arena.rivet.pos.distance_to(foe.pos), keep - 0.0001, "stops short of it")
 		foe.hp = 0.0
 
@@ -169,17 +169,17 @@ func test_a_step_follows_a_body_that_moves() -> void:
 
 func test_no_step_through_a_wall_behind_him_or_out_of_range() -> void:
 	var t: MeleeTable = _table(MeleeTable.CLAW)
-	var gap: float = t.hits[0].reach_m + t.step.step_m * 0.8
+	var gap: float = t.hits[0].reach_m + t.step_m * 0.8
 	var foe: Fighter = _foe(Vector2.RIGHT * (gap + 1.0))
 	arena.walls = ArenaWalls.new()
 	arena.walls.boxes.append(Rect2(1.0, -2.0, 0.3, 4.0))
-	assert_null(MeleeStep.pick(arena, t.step, Vector2.RIGHT), "a wall stands between")
+	assert_null(MeleeStep.pick(arena, t, Vector2.RIGHT), "a wall stands between")
 	assert_eq(_swing(PlayerMelee.new(t), Vector2.RIGHT), 0.0)
 	arena.walls.boxes.clear()
-	assert_eq(MeleeStep.pick(arena, t.step, Vector2.RIGHT), foe)
-	assert_null(MeleeStep.pick(arena, t.step, Vector2.LEFT), "behind him")
-	foe.pos = Vector2.RIGHT * (t.step.reach_m + foe.radius_m + arena.rivet.radius_m + 0.1)
-	assert_null(MeleeStep.pick(arena, t.step, Vector2.RIGHT), "past step_reach_m")
+	assert_eq(MeleeStep.pick(arena, t, Vector2.RIGHT), foe)
+	assert_null(MeleeStep.pick(arena, t, Vector2.LEFT), "behind him")
+	foe.pos = Vector2.RIGHT * (t.step_reach_m + foe.radius_m + arena.rivet.radius_m + 0.1)
+	assert_null(MeleeStep.pick(arena, t, Vector2.RIGHT), "past step_reach_m")
 	foe.pos = Vector2.RIGHT * (foe.radius_m + 0.3)
 	assert_eq(_swing(PlayerMelee.new(t), Vector2.RIGHT), 0.0, "already inside: no step")
 

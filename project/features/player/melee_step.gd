@@ -1,9 +1,9 @@
 class_name MeleeStep
 extends RefCounted
 ## --duel-kit: a swing's step-in. When a hit starts, the nearest exposed enemy inside the table's
-## step cone, within reach_m of Rivet's edge and not behind a wall becomes its target; through
+## step cone, within step_reach_m of Rivet's edge and not behind a wall becomes its target; through
 ## the wind-up Rivet slides toward where that enemy is NOW (so a chain stays on a moving body), at
-## most the hit's step_m in all, and stops keep_k of the hit's reach short of the body's edge.
+## most the hit's step_m in all, and stops step_keep_k of the hit's reach short of the body's edge.
 ## Returns a displacement only: the stage collides it like any walk, so a wall still stops it.
 
 var foe: Fighter = null
@@ -14,14 +14,14 @@ var _swing: int = -1
 
 
 ## The target a swing along `facing` steps toward, or null.
-static func pick(arena: CombatArena, spec: MeleeStepSpec, facing: Vector2) -> Fighter:
+static func pick(arena: CombatArena, table: MeleeTable, facing: Vector2) -> Fighter:
 	var at: Vector2 = arena.rivet.pos
 	var best: Fighter = null
 	for f: Fighter in arena.hostiles:
 		if not f.alive() or not f.exposed:
 			continue
 		var gap: float = at.distance_to(f.pos) - f.radius_m - arena.rivet.radius_m
-		if gap > spec.reach_m or at.direction_to(f.pos).dot(facing) < spec.cone_dot:
+		if gap > table.step_reach_m or at.direction_to(f.pos).dot(facing) < table.step_cone_dot:
 			continue
 		if arena.walls != null and arena.walls.blocks(at, f.pos):
 			continue
@@ -46,17 +46,17 @@ func step(arena: CombatArena, combo: MeleeCombo, facing: Vector2) -> Vector2:
 		foe = null
 		left_m = 0.0
 		return Vector2.ZERO
-	var spec: MeleeStepSpec = combo.table.step
-	var total: float = h.step_m if h.step_m >= 0.0 else spec.step_m
+	var table: MeleeTable = combo.table
+	var total: float = h.step_m if h.step_m >= 0.0 else table.step_m
 	if combo.starts != _swing:
 		_swing = combo.starts
-		foe = pick(arena, spec, facing)
+		foe = pick(arena, table, facing)
 		left_m = total
 		steps += 1 if foe != null else 0
 	if foe == null or not foe.alive() or combo.tick_in >= h.windup or left_m <= 0.0:
 		return Vector2.ZERO
 	var to: Vector2 = foe.pos - arena.rivet.pos
-	var keep: float = foe.radius_m + h.reach_m * spec.keep_k
+	var keep: float = foe.radius_m + h.reach_m * table.step_keep_k
 	var d: float = minf(minf(to.length() - keep, left_m), total / float(maxi(h.windup - 1, 1)))
 	if d <= 0.0:
 		return Vector2.ZERO
