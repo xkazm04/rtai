@@ -71,6 +71,25 @@ cream when it turns a round), megaphone rings down the cone; the general is the 
 in the same olive with a drawn sabre. Brass and olive are his own colours; every danger mark is
 vermilion. The portrait crest already existed (`PortraitBook`).
 
-## Measured
+## Measured (2026-12-06, commit 164eda0f4, 10 seeds each, bots only)
 
-See the table at the end (filled from `tools/bosses/numbers.mjs`).
+`node tools/bosses/numbers.mjs --boss=krump --seeds=1-10 --styles=duel,kite,orbit,turtle,hug --quit=10800 --game-flag=--boss-brain=on --game-flag=--duel-kit=on --game-flag=--stance=on`
+(180 s cap; "taken" counts the returned rounds too; a win = Krump down with no death of Rivet's).
+
+| style | wins | Krump down | length | his hp taken | Rivet hp lost / min | deaths | beyond 12 m | longest idle |
+|---|---|---|---|---|---|---|---|---|
+| duel | 9 / 10 | 10 / 10 | 83 s | 100 % | 59 | 0.1 | 0.6 % | 1.9 s |
+| duel, `--stance=off` | 6 / 10 | 10 / 10 | 113 s | 100 % | 55 | 0.4 | 1.1 % | 1.9 s |
+| kite | 0 / 10 | 0 / 10 | 180 s (cap) | 40 % | 125 | 3.2 | 17 % | 2.1 s |
+| orbit | 0 / 10 | 0 / 10 | 180 s (cap) | 41 % | 115 | 3.0 | 4.5 % | 2.2 s |
+| turtle | 0 / 10 | 0 / 10 | 180 s (cap) | 6 % | 423 | 10.7 | 5 % | 3.0 s |
+| hug | 10 / 10 | 10 / 10 | 130 s | 100 % | 18 | 0 | 0.3 % | 1.8 s |
+
+Duel per fight: 34 blocks, 1.6 parries, 2.7 stance breaks, 2.7 finishers, 4.9 openings punished, 21
+chains, 3.5 dodges by the general. Kite per fight: 185 rounds turned back, 112 of them hit (3 hp
+each); picks by habit over 10 fights: kite 90, hide 77, orbit 97. No script error in any run.
+
+Known weakness: the hug bot (inside 2.5 m at his back, shooting, rolling through every blow) is
+slower than the duel (130 s against 83 s) but safer (18 hp lost a minute against 59): no blow of
+his lands on it. The stomp and the backhand are told long enough to roll. Next step: a two-beat
+answer to a hugger (backhand into a short delayed stomp that catches the roll's end), measured.
