@@ -1,0 +1,206 @@
+{
+  "$id": "gtai.kronk/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "halo": {
+      "additionalProperties": false,
+      "properties": {
+        "after_hurl_s": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
+        "chunk_hp": {
+          "maximum": 50,
+          "minimum": 0.5,
+          "type": "number"
+        },
+        "chunk_radius_m": {
+          "maximum": 2,
+          "minimum": 0.2,
+          "type": "number"
+        },
+        "count": {
+          "maximum": 16,
+          "minimum": 0,
+          "type": "number"
+        },
+        "cultist_regrow_k": {
+          "maximum": 1,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "hurl_attack": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "hurl_min": {
+          "maximum": 24,
+          "minimum": 0,
+          "type": "number"
+        },
+        "max": {
+          "maximum": 24,
+          "minimum": 0,
+          "type": "number"
+        },
+        "orbit_m": {
+          "maximum": 15,
+          "minimum": 2,
+          "type": "number"
+        },
+        "per_cultist": {
+          "maximum": 6,
+          "minimum": 0,
+          "type": "number"
+        },
+        "regrow_s": {
+          "maximum": 30,
+          "minimum": 0.2,
+          "type": "number"
+        },
+        "spin_dps": {
+          "maximum": 360,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "after_hurl_s",
+        "chunk_hp",
+        "chunk_radius_m",
+        "count",
+        "cultist_regrow_k",
+        "hurl_attack",
+        "hurl_min",
+        "max",
+        "orbit_m",
+        "per_cultist",
+        "regrow_s",
+        "spin_dps"
+      ],
+      "type": "object"
+    },
+    "heaps": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "items": {
+              "maximum": 60,
+              "minimum": -60,
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "size": {
+            "items": {
+              "maximum": 10,
+              "minimum": 0.5,
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          }
+        },
+        "required": [
+          "at",
+          "size"
+        ],
+        "type": "object"
+      },
+      "maxItems": 12,
+      "type": "array"
+    },
+    "lasting": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*$",
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "pull": {
+      "additionalProperties": false,
+      "properties": {
+        "attack": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "max_s": {
+          "maximum": 3,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "mps": {
+          "maximum": 40,
+          "minimum": 1,
+          "type": "number"
+        },
+        "stop_m": {
+          "maximum": 15,
+          "minimum": 2,
+          "type": "number"
+        }
+      },
+      "required": [
+        "attack",
+        "max_s",
+        "mps",
+        "stop_m"
+      ],
+      "type": "object"
+    },
+    "reach": {
+      "additionalProperties": false,
+      "properties": {
+        "attacks": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "max_m": {
+          "maximum": 30,
+          "minimum": 1,
+          "type": "number"
+        },
+        "min_m": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "attacks",
+        "max_m",
+        "min_m"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.kronk/1",
+      "type": "string"
+    }
+  },
+  "required": [
+    "doc",
+    "halo",
+    "heaps",
+    "lasting",
+    "pull",
+    "reach",
+    "schema"
+  ],
+  "title": "Kronk's own numbers (features/bosses/kronk)",
+  "type": "object"
+}
