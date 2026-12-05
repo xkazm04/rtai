@@ -161,7 +161,7 @@ a circle, dashes 8 m at 16 m/s at a Rivet past 9 m.
 |---|---|---|---|
 | `press_jab` -> `press_jab_b` -> `duel_slam` | quick, quick, heavy | two 3.8 m plate jabs, then the slam | the duel string: block, block (or parry), leave the ring; the jab also punishes a whiffed swing or a reload in his face |
 | `duel_slam` | heavy 0.9 s | the leaping 3 m ring, led | turtling (breaks the guard), roll spam; punishes a roll's end and a broken guard |
-| `turn_sweep` | quick | a 3.3 m ring round his own body | hugging, standing at his back |
+| `turn_sweep` | quick | a 4.2 m ring round his own body; outlasts a roll along it | hugging, standing at his back, circling at arm's length |
 | `royal_charge` -> `press_jab` | heavy 0.9 s | a 13 m lane at 15 m/s, led 0.3 s; parryable | kiting, backing off |
 | `coin_toss` | heavy 0.95 s | a 56 deg x 17 m fan from the megaphone hand, led | circling, kiting; the guard takes it |
 | `decree_blast` | heavy 1.0 s | a 70 deg x 20 m megaphone cone THROUGH cover; buffs the gang | hiding (breaks the guard); its 1.3 s recovery is still the best window |
