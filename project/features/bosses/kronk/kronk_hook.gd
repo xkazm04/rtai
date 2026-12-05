@@ -1,0 +1,72 @@
+class_name KronkHook
+extends ArenaHook
+## Kronk's own arena hook (station `kronk_fight`), live only under --boss=kronk; it runs after
+## BossHook (station-file order). The magnet's pull: when the pull attack lands on Rivet he is
+## dragged toward Kronk until he is in the boom's reach; a roll breaks the grip and solid cover
+## stops the drag. It also counts the standing cultists for the halo (KronkMoves keeps the state,
+## so the replay hash has it) and keeps the halo's chunks in the arena's hostiles.
+
+const BOSS: StringName = &"kronk"
+
+var _boss: BossHook = null
+var _seen: int = 0
+## The halo's chunks in the arena's hostiles now.
+var _chunks: Array[Fighter] = []
+
+
+func step(stage: ArenaStage, _tick: int) -> void:
+	if _boss == null:
+		_boss = find(stage)
+	if _boss == null or _boss.fight == null or _boss.fight.spec.id != BOSS:
+		return
+	var moves: KronkMoves = _boss.fight.moves as KronkMoves
+	if moves == null:
+		return
+	moves.halo.cultists = _boss.adds.standing()
+	_sync(stage.arena.hostiles, moves.halo.list())
+	var landed: int = _boss.landed.get(moves.tuning.pull_attack, 0)
+	if landed > _seen:
+		moves.grab()
+	_seen = landed
+	if moves.pull_left > 0:
+		drag(moves, _boss.fight.body, stage.arena.rivet, stage.walls)
+
+
+## The arena's hostiles hold exactly the halo's live chunks (every weapon hits them).
+func _sync(hostiles: Array[Fighter], now: Array[Fighter]) -> void:
+	for c: Fighter in _chunks:
+		if not now.has(c):
+			hostiles.erase(c)
+	for c: Fighter in now:
+		if not _chunks.has(c):
+			hostiles.append(c)
+	_chunks = now.duplicate()
+
+
+## One tick of the drag on `rivet` toward `boss`.
+static func drag(moves: KronkMoves, boss: Fighter, rivet: Fighter, walls: ArenaWalls) -> void:
+	var to: Vector2 = boss.pos - rivet.pos
+	var t: KronkTuning = moves.tuning
+	if not rivet.alive() or not rivet.exposed:
+		moves.release(&"rolled")
+		return
+	if to.length() <= t.pull_stop_m:
+		moves.release(&"arrived")
+		return
+	var move: float = minf(t.pull_mps * SimClock.TICK_DT, to.length() - t.pull_stop_m)
+	var want: Vector2 = rivet.pos + to.normalized() * move
+	var got: Vector2 = walls.push_out(want, rivet.radius_m) if walls != null else want
+	rivet.pos = got
+	moves.pull_left -= 1
+	if got.distance_to(want) > move * 0.5:  # solid cover holds him: the grip slips
+		moves.release(&"cut")
+	elif moves.pull_left <= 0:
+		moves.release(&"spent")
+
+
+## The stage's boss hook, or null.
+static func find(stage: ArenaStage) -> BossHook:
+	for h: ArenaHook in stage.hooks:
+		if h is BossHook:
+			return h
+	return null

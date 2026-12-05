@@ -1,0 +1,74 @@
+{
+  "doc": "Kronk's own numbers (features/bosses/kronk, docs/bosses/kronk.md); the shared boss framework never reads this table. reach: the attacks whose ring is dropped by the crane boom anywhere between min_m and max_m from his centre (the body does not move). halo: the scrap ring that orbits orbit_m out and stops Rivet's shots: count chunks, plus per_cultist for each standing cultist up to max; a chunk has chunk_hp and radius chunk_radius_m, the ring turns spin_dps; a lost chunk regrows every regrow_s (times cultist_regrow_k per standing cultist); the hurl attack spends the whole halo and it starts to regrow after_hurl_s later; the hurl needs hurl_min chunks. pull: Rivet caught by the pull attack is dragged at mps for at most max_s, until stop_m from Kronk's centre; a roll or solid cover ends it. heaps: solid scrap heaps round the arena centre (at, size in metres): cover that breaks the pull's drag and the line of sight (the hurl goes over).",
+  "halo": {
+    "after_hurl_s": 5,
+    "chunk_hp": 3,
+    "chunk_radius_m": 0.7,
+    "count": 6,
+    "cultist_regrow_k": 0.6,
+    "hurl_attack": "scrap_hurl",
+    "hurl_min": 3,
+    "max": 10,
+    "orbit_m": 6,
+    "per_cultist": 2,
+    "regrow_s": 2.5,
+    "spin_dps": 40
+  },
+  "heaps": [
+    {
+      "at": [
+        -16,
+        -7
+      ],
+      "size": [
+        3,
+        2.2
+      ]
+    },
+    {
+      "at": [
+        -14,
+        8
+      ],
+      "size": [
+        2.4,
+        2.8
+      ]
+    },
+    {
+      "at": [
+        20,
+        -8
+      ],
+      "size": [
+        2.6,
+        2.4
+      ]
+    },
+    {
+      "at": [
+        24,
+        7
+      ],
+      "size": [
+        3,
+        2
+      ]
+    }
+  ],
+  "pull": {
+    "attack": "magnet_pull",
+    "max_s": 0.9,
+    "mps": 20,
+    "stop_m": 5.2
+  },
+  "reach": {
+    "attacks": [
+      "magnet_slam",
+      "magnet_slam_twin"
+    ],
+    "max_m": 12,
+    "min_m": 3.2
+  },
+  "schema": "gtai.kronk/1"
+}

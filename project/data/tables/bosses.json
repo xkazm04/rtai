@@ -58,6 +58,62 @@
         8,
         0
       ]
+    },
+    "kronk_yard": {
+      "add_spawns": [
+        [
+          -15,
+          -10
+        ],
+        [
+          15,
+          -10
+        ],
+        [
+          -15,
+          10
+        ],
+        [
+          15,
+          10
+        ]
+      ],
+      "area": "boulevard",
+      "boss_at": [
+        7,
+        0
+      ],
+      "doc": "Kronk's scrapyard (first pass: the dev arena's boulevard, 80 x 30 m, so a kiter has room and the magnet has to answer it). The cult walks in from the four corners (add_spawns round the area's centre). Scrap heaps are Kronk's own solids (data/tables/kronk.json heaps). parked: two wrecks at the kerbs (Dent's cars).",
+      "parked": [
+        {
+          "art": 2,
+          "at": [
+            -20,
+            -11
+          ],
+          "head": [
+            1,
+            0
+          ],
+          "kind": "sedan"
+        },
+        {
+          "art": 4,
+          "at": [
+            22,
+            11
+          ],
+          "head": [
+            -1,
+            0
+          ],
+          "kind": "van"
+        }
+      ],
+      "rivet_at": [
+        -9,
+        0
+      ]
     }
   },
   "bosses": {
@@ -316,6 +372,347 @@
       ],
       "radius_m": 0.5,
       "rng": "boss_king_gang"
+    },
+    "kronk": {
+      "arena": "kronk_yard",
+      "attacks": {
+        "claw_back": {
+          "active_s": 0.15,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hug": 1,
+            "orbit": 1,
+            "roll_spam": 2
+          },
+          "arc_deg": 120,
+          "blockable": true,
+          "cooldown_s": 1.6,
+          "damage": 10,
+          "doc": "Quick. The claw comes back as a backhand across a 120 degree fan: it catches the end of a roll and a step to the side. Block or parry.",
+          "follows": [
+            {
+              "id": "magnet_slam",
+              "within_s": 0.3
+            }
+          ],
+          "guard_drain": 18,
+          "max_m": 5.6,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.5,
+          "punishes": [
+            "roll_end",
+            "whiff"
+          ],
+          "range_m": 5.8,
+          "recovery_s": 0.6,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 2,
+          "windup_s": 0.45
+        },
+        "claw_jab": {
+          "active_s": 0.15,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "rush": 1
+          },
+          "blockable": true,
+          "cooldown_s": 1.2,
+          "damage": 11,
+          "doc": "Quick. The clawed left arm jabs straight down a short lane: block it, parry it, or step off the lane. Chains into the backhand or the slam.",
+          "follows": [
+            {
+              "id": "claw_back",
+              "within_s": 0.35
+            },
+            {
+              "id": "magnet_slam",
+              "within_s": 0.35
+            }
+          ],
+          "guard_drain": 18,
+          "lead_s": 0.15,
+          "max_m": 6.2,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.4,
+          "punishes": [
+            "whiff",
+            "reload"
+          ],
+          "range_m": 6.4,
+          "recovery_s": 0.45,
+          "shape": "line",
+          "tier": "quick",
+          "weight": 3,
+          "width_m": 1.8,
+          "windup_s": 0.5
+        },
+        "crane_sweep": {
+          "active_s": 0.25,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hug": 3,
+            "orbit": 3,
+            "rush": 1
+          },
+          "arc_deg": 200,
+          "cooldown_s": 3.5,
+          "damage": 20,
+          "doc": "Heavy. The whole boom sweeps low across 200 degrees out to 8 m: it leads a circle and clears his feet. A timed parry stops it and costs him stance; a held guard is broken by it; out of reach or behind him is safe.",
+          "max_m": 8,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.5,
+          "punish_s": 1,
+          "range_m": 8,
+          "recovery_s": 1.2,
+          "shape": "cone",
+          "tier": "heavy",
+          "weight": 2,
+          "windup_s": 0.95
+        },
+        "magnet_pull": {
+          "active_s": 0.5,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "kite": 4,
+            "turtle": 1
+          },
+          "arc_deg": 50,
+          "cooldown_s": 2,
+          "damage": 4,
+          "doc": "Heavy. The magnet turns on across a 50 degree fan locked ahead of Rivet and stays on for half a second (longer than a roll): the farther out he stands the wider it is, close in a step clears it. Caught, he is dragged in to the boom's reach (kronk.json pull) and a blow follows. Solid cover stops the drag and a roll during it breaks the grip. The answer to kiting: distance is never safe.",
+          "follows": [
+            {
+              "id": "crane_sweep",
+              "within_s": 0.6
+            },
+            {
+              "id": "claw_jab",
+              "within_s": 0.6
+            }
+          ],
+          "lead_s": 0.45,
+          "max_m": 60,
+          "min_m": 7,
+          "punish_k": 1,
+          "punish_s": 0,
+          "range_m": 30,
+          "recovery_s": 0.6,
+          "shape": "cone",
+          "tier": "heavy",
+          "weight": 2,
+          "windup_s": 0.9
+        },
+        "magnet_slam": {
+          "active_s": 0.2,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hug": 1,
+            "roll_spam": 1,
+            "turtle": 3
+          },
+          "cooldown_s": 1.6,
+          "damage": 26,
+          "doc": "Heavy. The crane boom swings the magnet over a ring locked ahead of Rivet anywhere in the boom's reach (kronk.json reach), then drops it: no guard holds it (it breaks a raised guard). The body does not move: the long recovery with the magnet stuck in the ground is the punish.",
+          "follows": [
+            {
+              "id": "magnet_slam_twin",
+              "within_s": 0.3
+            }
+          ],
+          "lead_s": 0.35,
+          "max_m": 14,
+          "min_m": 0,
+          "parryable": false,
+          "punish_k": 1.5,
+          "punish_s": 1.1,
+          "punishes": [
+            "guard_broken"
+          ],
+          "radius_m": 2.7,
+          "range_m": 12,
+          "recovery_s": 1.3,
+          "shape": "circle",
+          "tier": "heavy",
+          "weight": 3,
+          "windup_s": 1
+        },
+        "magnet_slam_twin": {
+          "active_s": 0.2,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "roll_spam": 3
+          },
+          "cooldown_s": 5,
+          "damage": 22,
+          "doc": "Heavy, the second beat (the storm): the magnet rips free and drops again on a new ring, timed for the end of a roll out of the first.",
+          "lead_s": 0.3,
+          "max_m": 14,
+          "min_m": 0,
+          "parryable": false,
+          "punish_k": 1.5,
+          "punish_s": 1.3,
+          "radius_m": 2.7,
+          "range_m": 12,
+          "recovery_s": 1.5,
+          "shape": "circle",
+          "tier": "heavy",
+          "weight": 1,
+          "windup_s": 0.9
+        },
+        "scrap_hurl": {
+          "active_s": 0.6,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hide": 4,
+            "kite": 2
+          },
+          "arc_deg": 40,
+          "blockable": true,
+          "cooldown_s": 5,
+          "damage": 18,
+          "doc": "Heavy. The scrap halo stops, gathers at the magnet and is hurled down a 34 m fan, over cover, as a hail that lasts longer than a roll: leave the fan or block it. It spends the halo: until it regrows (kronk.json halo) nothing stops Rivet's shots. The answer to range and to hiding.",
+          "guard_drain": 50,
+          "lead_s": 0.4,
+          "max_m": 60,
+          "min_m": 6.5,
+          "punish_k": 1.5,
+          "punish_s": 1.4,
+          "range_m": 34,
+          "recovery_s": 1.4,
+          "shape": "cone",
+          "tier": "heavy",
+          "weight": 2,
+          "windup_s": 1
+        }
+      },
+      "brain": {
+        "dash": {
+          "cd_s": 4,
+          "m": 5,
+          "mps": 11,
+          "when_m": 10.5
+        },
+        "gap_s": 0.45,
+        "keep_m": 3.6,
+        "move_mps": 3.8,
+        "strafe_k": 0
+      },
+      "doc": "Act 4: Kronk, the giant electromagnet crane-robot the scrap cult worships (targets-2026-11-05-bosses/img/boss_kronk.jpg). One of the rare humongous bosses: distance is never safe (the pull, the hurled halo), close in he is open but dangerous. Moveset: docs/bosses/kronk.md. The halo, the pull and the boom's reach are his own (features/bosses/kronk/, data/tables/kronk.json).",
+      "hp": 300,
+      "keep_m": 3.6,
+      "move_mps": 2.4,
+      "phases": [
+        {
+          "adds": {
+            "archetype": "kronk_cultist",
+            "count": 2,
+            "every_s": 24,
+            "max_total": 4
+          },
+          "attacks": [
+            "claw_jab",
+            "claw_back",
+            "magnet_slam",
+            "crane_sweep",
+            "scrap_hurl",
+            "magnet_pull"
+          ],
+          "doc": "The yard: jabs and the backhand up close, the slam anywhere in the boom's reach, the sweep at his feet, the halo hurled and the pull against range. Two cultists at a time feed the halo.",
+          "gap_s": 0.9,
+          "hp_below": 1,
+          "id": "yard",
+          "transition_s": 0
+        },
+        {
+          "adds": {
+            "archetype": "kronk_cultist",
+            "count": 3,
+            "every_s": 20,
+            "max_total": 6
+          },
+          "attacks": [
+            "claw_jab",
+            "claw_back",
+            "magnet_slam",
+            "magnet_slam_twin",
+            "crane_sweep",
+            "scrap_hurl",
+            "magnet_pull"
+          ],
+          "doc": "The storm: the slam comes in two beats, more of the cult walks in.",
+          "gap_s": 0.7,
+          "hp_below": 0.5,
+          "id": "storm",
+          "transition_s": 2
+        }
+      ],
+      "radius_m": 2,
+      "rivet_repair_delay_s": 25,
+      "rng": "boss_kronk",
+      "script": "res://features/bosses/kronk/kronk_moves.gd",
+      "stance": {
+        "down_k": 1.6,
+        "down_s": 3,
+        "finish_hp": 20,
+        "grow_k": 1.25,
+        "gun_k": 0.6,
+        "melee_k": 1.6,
+        "most": 44,
+        "parry": 14,
+        "punish_k": 1.5,
+        "refill_per_s": 0.3
+      }
+    },
+    "kronk_cultist": {
+      "arena": "kronk_yard",
+      "attacks": {
+        "swipe": {
+          "active_s": 0.35,
+          "aim_lock_s": 0.2,
+          "blockable": true,
+          "cooldown_s": 1.4,
+          "damage": 8,
+          "doc": "The scrap hook rears back, the aim locks, a 3 m lunge along it; sidestep, block or parry.",
+          "max_m": 3.4,
+          "min_m": 0,
+          "move_mps": 9,
+          "parryable": true,
+          "punish_k": 1,
+          "punish_s": 0.8,
+          "range_m": 3,
+          "recovery_s": 0.9,
+          "shape": "charge",
+          "tier": "heavy",
+          "weight": 1,
+          "width_m": 0.9,
+          "windup_s": 0.9
+        }
+      },
+      "body_class": "robot",
+      "doc": "Kronk's cultists: hooded scrap-robots that walk in from the yard's corners. While they stand the halo is denser and regrows faster (kronk.json halo): cutting them down is part of the duel.",
+      "hp": 5,
+      "keep_m": 1.6,
+      "move_mps": 3.4,
+      "phases": [
+        {
+          "attacks": [
+            "swipe"
+          ],
+          "doc": "Walk at Rivet, swipe.",
+          "gap_s": 0.7,
+          "hp_below": 1,
+          "id": "brawl",
+          "transition_s": 0
+        }
+      ],
+      "radius_m": 0.5,
+      "rng": "boss_kronk_cultist"
     },
     "mulroney": {
       "arena": "depot",

@@ -310,6 +310,13 @@
           "speed_mps": 0
         }
       ]
+    },
+    {
+      "area": "boulevard",
+      "doc": "Kronk's own hook (features/bosses/kronk/kronk_hook.gd), live only under --boss=kronk: the magnet's pull moves Rivet, and the standing cultists are counted for the halo. No props, no spawns: without --boss=kronk it does nothing.",
+      "id": "kronk_fight",
+      "name": "Kronk",
+      "script": "res://features/bosses/kronk/kronk_hook.gd"
     }
   ]
 }
