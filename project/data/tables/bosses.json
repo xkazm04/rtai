@@ -58,6 +58,69 @@
         8,
         0
       ]
+    },
+    "torque_lot": {
+      "add_spawns": [],
+      "area": "pit",
+      "boss_at": [
+        7,
+        0
+      ],
+      "doc": "The riveters' car lot (first pass: the arena pit, 36 x 26 m): four parked cars round an open middle, solid cover for Rivet and the kick-off points of Torque's wall-kick (TorqueMoves.solids, torque.json cars).",
+      "parked": [
+        {
+          "art": 1,
+          "at": [
+            -10,
+            -7
+          ],
+          "head": [
+            1,
+            0
+          ],
+          "kind": "sedan"
+        },
+        {
+          "art": 4,
+          "at": [
+            9,
+            -8
+          ],
+          "head": [
+            0,
+            1
+          ],
+          "kind": "van"
+        },
+        {
+          "art": 2,
+          "at": [
+            10,
+            7
+          ],
+          "head": [
+            1,
+            0
+          ],
+          "kind": "sedan"
+        },
+        {
+          "art": 3,
+          "at": [
+            -7,
+            8
+          ],
+          "head": [
+            0,
+            1
+          ],
+          "kind": "sedan"
+        }
+      ],
+      "rivet_at": [
+        -7,
+        0
+      ]
     }
   },
   "bosses": {
@@ -553,6 +616,364 @@
         "parry": 16,
         "punish_k": 1.5,
         "refill_per_s": 0.3
+      }
+    },
+    "torque": {
+      "arena": "torque_lot",
+      "attacks": {
+        "cross": {
+          "active_s": 0.1,
+          "aim_lock_s": 0.1,
+          "arc_deg": 70,
+          "blockable": true,
+          "cooldown_s": 0.6,
+          "damage": 10,
+          "doc": "The right forearm follows the jab across: a second quick cone, a little longer, too heavy to turn with a parry: the guard takes it (and pays), or a step back clears it. Chains into the rivet punch or the spin.",
+          "follows": [
+            {
+              "id": "rivet_punch",
+              "within_s": 0.3
+            },
+            {
+              "id": "spin_kick",
+              "within_s": 0.3
+            },
+            {
+              "id": "jab",
+              "within_s": 0.2
+            }
+          ],
+          "guard_drain": 30,
+          "max_m": 3.8,
+          "min_m": 0,
+          "parryable": false,
+          "punish_k": 1.25,
+          "punish_s": 0.3,
+          "range_m": 2.9,
+          "recovery_s": 0.3,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 1,
+          "windup_s": 0.45
+        },
+        "feint": {
+          "active_s": 0.05,
+          "aim_lock_s": 0.1,
+          "answers": {
+            "roll_spam": 4,
+            "turtle": 1
+          },
+          "arc_deg": 80,
+          "cooldown_s": 2.5,
+          "damage": 0,
+          "doc": "A jab that never comes: the forearm cocks, the cone draws, nothing lands. A roll spent on it is punished by what follows.",
+          "follows": [
+            {
+              "id": "spin_kick",
+              "within_s": 0.2
+            },
+            {
+              "id": "rivet_punch",
+              "within_s": 0.2
+            },
+            {
+              "id": "jab",
+              "within_s": 0.2
+            }
+          ],
+          "max_m": 3.6,
+          "min_m": 0,
+          "punish_k": 1,
+          "punish_s": 0,
+          "range_m": 2.6,
+          "recovery_s": 0.2,
+          "shape": "cone",
+          "weight": 0.6,
+          "windup_s": 0.4
+        },
+        "jab": {
+          "active_s": 0.1,
+          "aim_lock_s": 0.1,
+          "answers": {
+            "hug": 0.5,
+            "rush": 1
+          },
+          "arc_deg": 80,
+          "blockable": true,
+          "cooldown_s": 0.3,
+          "damage": 9,
+          "doc": "The left rivet-gun forearm snaps out: a short cone in front of him. Quick; the guard takes it, a parry turns it. Opens every combo.",
+          "follows": [
+            {
+              "id": "cross",
+              "within_s": 0.25
+            },
+            {
+              "id": "rivet_punch",
+              "within_s": 0.25
+            },
+            {
+              "id": "spin_kick",
+              "within_s": 0.25
+            }
+          ],
+          "guard_drain": 22,
+          "max_m": 3.4,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.3,
+          "punishes": [
+            "whiff",
+            "reload"
+          ],
+          "range_m": 2.6,
+          "recovery_s": 0.25,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 3,
+          "windup_s": 0.45
+        },
+        "lunge": {
+          "active_s": 0.4,
+          "aim_lock_s": 0.1,
+          "answers": {
+            "kite": 3,
+            "orbit": 1.5,
+            "rush": -0.5
+          },
+          "blockable": true,
+          "cooldown_s": 1.8,
+          "damage": 13,
+          "doc": "The sprint in: an 11 m lunge down a lane locked well ahead of where Rivet runs, the forearm leading. Quick; the answer to a whiff from range, a reload, backing off.",
+          "follows": [
+            {
+              "id": "jab",
+              "within_s": 0.3
+            },
+            {
+              "id": "spin_kick",
+              "within_s": 0.3
+            }
+          ],
+          "guard_drain": 30,
+          "lead_s": 0.45,
+          "max_m": 14,
+          "min_m": 4,
+          "move_mps": 28,
+          "parryable": true,
+          "punish_k": 1.5,
+          "punish_s": 0.35,
+          "punishes": [
+            "whiff",
+            "reload",
+            "roll_end"
+          ],
+          "range_m": 11,
+          "recovery_s": 0.35,
+          "shape": "charge",
+          "tier": "quick",
+          "weight": 2,
+          "width_m": 1.3,
+          "windup_s": 0.5
+        },
+        "rivet_burst": {
+          "active_s": 0.15,
+          "aim_lock_s": 0.1,
+          "answers": {
+            "hide": -5,
+            "kite": 3
+          },
+          "blockable": true,
+          "cooldown_s": 3,
+          "damage": 10,
+          "doc": "His only reach: both forearms level and spit a short burst of rivets down a lane locked ahead of Rivet's run. Quick; the guard takes it, cover stops it (no line of sight, no hit).",
+          "guard_drain": 12,
+          "lead_s": 0.3,
+          "max_m": 30,
+          "min_m": 8,
+          "punish_k": 1.25,
+          "punish_s": 0.5,
+          "range_m": 18,
+          "recovery_s": 0.5,
+          "shape": "line",
+          "tier": "quick",
+          "weight": 1,
+          "width_m": 0.9,
+          "windup_s": 0.55
+        },
+        "rivet_punch": {
+          "active_s": 0.12,
+          "aim_lock_s": 0.1,
+          "answers": {
+            "hug": 0.5,
+            "roll_spam": 2,
+            "turtle": 4
+          },
+          "cooldown_s": 2.2,
+          "damage": 24,
+          "doc": "Both forearms cock back and drive a rivet home: a narrow lane, the heavy end of a combo. It breaks a raised guard (a turtle's answer) and comes late enough to catch a roll's end; a timed parry turns it, a side step leaves him open.",
+          "max_m": 4.6,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.5,
+          "punish_s": 0.7,
+          "punishes": [
+            "guard_broken"
+          ],
+          "range_m": 3.8,
+          "recovery_s": 0.9,
+          "shape": "line",
+          "tier": "heavy",
+          "weight": 1,
+          "width_m": 1.3,
+          "windup_s": 0.9
+        },
+        "spin_kick": {
+          "active_s": 0.4,
+          "aim_lock_s": 0.1,
+          "answers": {
+            "hug": 2,
+            "kite": 2,
+            "orbit": 2,
+            "roll_spam": 3
+          },
+          "blockable": true,
+          "cooldown_s": 1.6,
+          "damage": 12,
+          "doc": "He darts onto a ring locked ahead of Rivet (up to 5 m) and whips a reverse-knee leg round and round: the ring about him stays live for 0.4 s, so a body at his back or flank is in it and a roll on the spot ends inside it (roll out of the ring, block or parry). Quick.",
+          "follows": [
+            {
+              "id": "jab",
+              "within_s": 0.25
+            }
+          ],
+          "guard_drain": 30,
+          "lead_s": 0.35,
+          "leap_m": 5,
+          "max_m": 6.5,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.3,
+          "punishes": [
+            "roll_end"
+          ],
+          "radius_m": 2.7,
+          "range_m": 2.7,
+          "recovery_s": 0.4,
+          "shape": "circle",
+          "tier": "quick",
+          "weight": 1.2,
+          "windup_s": 0.5
+        },
+        "wall_kick": {
+          "active_s": 0.35,
+          "aim_lock_s": 0.1,
+          "answers": {
+            "hide": 5,
+            "kite": 1.5,
+            "orbit": 4
+          },
+          "cooldown_s": 4.5,
+          "damage": 24,
+          "doc": "He darts to the nearest car, kicks off it and comes down on a ring locked ahead of Rivet: over cover, across a circle. Heavy: no guard takes it, step out of the ring; the landing leaves him open.",
+          "lead_s": 0.35,
+          "leap_m": 13,
+          "max_m": 14,
+          "min_m": 4,
+          "parryable": false,
+          "punish_k": 1.5,
+          "punish_s": 0.8,
+          "radius_m": 2.3,
+          "range_m": 2.3,
+          "recovery_s": 0.9,
+          "shape": "circle",
+          "tier": "heavy",
+          "weight": 1,
+          "windup_s": 0.95
+        }
+      },
+      "brain": {
+        "dash": {
+          "cd_s": 2.4,
+          "m": 7,
+          "mps": 20,
+          "when_m": 7
+        },
+        "keep_m": 1.7,
+        "move_mps": 7.5,
+        "strafe_k": 0.7
+      },
+      "doc": "Act 3: Torque, the fever-brained riveter (targets-2026-11-05-bosses/img/boss_torque.jpg): a wiry sprinter under Rivet's height on reverse-knee legs, rivet-gun forearms, an olive cooling pack. The pure duellist: quick jab and cross combos into a heavy rivet punch, a lunge that leads a runner, a spin against a body at his back, a short rivet burst as his only reach, a wall-kick off the lot's cars against a circler or a hider. His own moves (zigzag dash, back hop, heat) are features/bosses/torque/ and data/tables/torque.json. Moveset: docs/bosses/torque.md. Built for --boss-brain with --duel-kit and --stance.",
+      "hp": 360,
+      "keep_m": 1.7,
+      "move_mps": 6,
+      "phases": [
+        {
+          "attacks": [
+            "jab",
+            "cross",
+            "rivet_punch",
+            "spin_kick",
+            "lunge",
+            "rivet_burst"
+          ],
+          "doc": "The duel's grammar: jab-cross-punch combos, the spin for a body at his back, the lunge and the burst against distance.",
+          "gap_s": 0.35,
+          "hp_below": 1,
+          "id": "cold",
+          "transition_s": 0
+        },
+        {
+          "attacks": [
+            "jab",
+            "cross",
+            "rivet_punch",
+            "spin_kick",
+            "lunge",
+            "rivet_burst",
+            "wall_kick",
+            "feint"
+          ],
+          "doc": "The pack vents: he feints, and kicks off the cars to come down ahead of a circler or over a hider's cover. Heat builds faster.",
+          "gap_s": 0.3,
+          "hp_below": 0.6,
+          "id": "running_hot",
+          "transition_s": 1.2
+        },
+        {
+          "attacks": [
+            "jab",
+            "cross",
+            "rivet_punch",
+            "spin_kick",
+            "lunge",
+            "wall_kick",
+            "feint"
+          ],
+          "doc": "The fever: no more burst, he is on Rivet all the time and overheats again and again (faster, but his stance drains faster).",
+          "gap_s": 0.2,
+          "hp_below": 0.28,
+          "id": "fever",
+          "transition_s": 1.2
+        }
+      ],
+      "radius_m": 0.5,
+      "rivet_repair_delay_s": 20,
+      "rng": "boss_torque",
+      "script": "res://features/bosses/torque/torque_moves.gd",
+      "stance": {
+        "down_k": 1.3,
+        "down_s": 2,
+        "finish_hp": 18,
+        "grow_k": 1.25,
+        "gun_k": 0.6,
+        "melee_k": 1.6,
+        "most": 60,
+        "parry": 5,
+        "punish_k": 1.5,
+        "refill_per_s": 1
       }
     }
   },
