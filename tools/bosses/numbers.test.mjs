@@ -48,13 +48,12 @@ test('summarize keeps late hits that land under the boss id (no tries) as their 
   assert.equal(s.per_attack.ram.landed, 1);
 });
 
-test('duel: the pool share of the damage and the breaks; nothing with the flags off', () => {
-  assert.deepEqual(duel([{ taken: 90, pools: null, stance: null }]), {});
+test('duel: the breaks and parries; nothing with the flag off', () => {
+  assert.deepEqual(duel([{ taken: 90, stance: null }]), {});
   const on = duel([
-    { taken: 60, pools: { hurt: 20, covered_max: 0.1, made: 4, shorts: 1 }, stance: { breaks: 2, parries: 0 } },
-    { taken: 80, pools: { hurt: 40, covered_max: 0.2, made: 6, shorts: 3 }, stance: { breaks: 4, parries: 1 } },
+    { taken: 60, stance: { breaks: 2, parries: 0 } },
+    { taken: 80, stance: { breaks: 4, parries: 1 } },
   ]);
-  assert.equal(on.pools.hurt_share, 0.3);
-  assert.equal(on.pools.covered_max, 0.2);
   assert.deepEqual(on.stance.breaks, [2, 4]);
+  assert.equal(on.stance.parries_mean, 0.5);
 });

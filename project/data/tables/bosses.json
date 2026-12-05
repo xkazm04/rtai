@@ -478,8 +478,7 @@
         "most": 36,
         "parry": 16,
         "punish_k": 1.5,
-        "refill_per_s": 0.3,
-        "short": 10
+        "refill_per_s": 0.3
       }
     }
   },

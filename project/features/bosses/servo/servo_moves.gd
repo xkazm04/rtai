@@ -169,15 +169,6 @@ func bodies() -> Array[Fighter]:
 	return drone_bodies.list()
 
 
-## Every bomb and dive that went off this tick spills its coolant cell.
-func spills() -> Array[Vector2]:
-	var out: Array[Vector2] = []
-	for b: ServoParcels.Blast in swarm.parcels.blasts:
-		if b.fire:
-			out.append(b.pos)
-	return out
-
-
 func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 	var first: bool = f.t == 1
 	match f.attack.id:

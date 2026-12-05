@@ -389,7 +389,7 @@
         },
         "stance": {
           "additionalProperties": false,
-          "description": "--stance=on: most = the stance he starts with, grow_k = each refill is this much larger, refill_per_s while he stands; gun_k / melee_k = stance lost per hp of a hit, punish_k on top inside a punish window, parry = a parried blow, short = dashing through his own pool; down_s = how long he lies open, down_k = what a hit is worth then.",
+          "description": "--stance=on: most = the stance he starts with, grow_k = each refill is this much larger, refill_per_s while he stands; gun_k / melee_k = stance lost per hp of a hit, punish_k on top inside a punish window, parry = a parried blow; down_s = how long he lies open, down_k = what a hit is worth then.",
           "properties": {
             "down_k": {
               "maximum": 4,
@@ -435,11 +435,6 @@
               "maximum": 100,
               "minimum": 0,
               "type": "number"
-            },
-            "short": {
-              "maximum": 1000,
-              "minimum": 0,
-              "type": "number"
             }
           },
           "required": [
@@ -451,8 +446,7 @@
             "most",
             "parry",
             "punish_k",
-            "refill_per_s",
-            "short"
+            "refill_per_s"
           ],
           "type": "object"
         }

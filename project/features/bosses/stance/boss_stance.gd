@@ -2,7 +2,7 @@ class_name BossStance
 extends RefCounted
 ## `--stance=on`: a boss's stance (bosses.json `stance`) in the arena's StanceBook. Rivet's hits
 ## drain it by the hp they took: a blade more than a gun, a hit in a punish window more again. A
-## parried blow and a charge through his own pool cost him a fixed part. At zero he goes DOWN
+## parried blow costs him a fixed part. At zero he goes DOWN
 ## (BossFight.knock_down), and comes back with more of it, so a break stays an event. A boss with no
 ## `stance` block cannot be broken; his parryable blows can still be parried.
 
@@ -89,11 +89,6 @@ func _tell_parry(arena: CombatArena, f: BossFight) -> void:
 	parry_at = r.pos + r.facing * r.radius_m
 	arena.duel.parried.emit(parry_at, r.facing)
 	arena.duel.beat(arena, Duel.PARRY)
-
-
-## His own charge went through a live pool (BossPools).
-func short() -> void:
-	_owed += _num("short")
 
 
 func breakable() -> bool:

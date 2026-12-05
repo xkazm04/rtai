@@ -29,9 +29,8 @@ var stuns: int = 0
 ## Kerf's blink line on the boss script's bodies (bosses.json kerf_line_m).
 var kerf_line: BossKerfLine = BossKerfLine.new()
 var dazes: int = 0
-## --stance: his stance and Rivet's parry; --boss-pools: the pools he leaves. Null with them off.
+## --stance: his stance and Rivet's parry. Null with it off.
 var stance: BossStance = null
-var pools: BossPools = null
 var _arena: CombatArena = null
 var _last_hp: float = 0.0
 var _rng: RngRegistry = null
@@ -69,7 +68,6 @@ func setup(stage: ArenaStage, ctx: WorldContext) -> void:
 	fight.moves.bind(fight, ctx.rng)
 	stance = BossStance.enrol(_arena, fight)
 	adds.stance = stance
-	pools = BossPools.from_flags(boss_id, bounds)
 	_connect()
 	fight.start(maxi(int(_arg(args, "--phase", "1")) - 1, 0))
 	_last_hp = fight.body.hp
@@ -114,8 +112,6 @@ func step(stage: ArenaStage, tick: int) -> void:
 	adds.separate(fight)
 	for f: BossFight in adds.fights:
 		_keep_in(f)
-	if pools != null:
-		pools.step(_arena, fight, stage.walls.boxes, stance)
 	fight.body.exposed = fight.state != BossFight.State.TRANSITION
 	_last_hp = fight.body.hp
 	_land(r, hit)
@@ -184,8 +180,6 @@ func write_state(out: StreamPeerBuffer) -> void:
 	if fight != null:
 		fight.write_state(out)
 		adds.write_state(out)
-		if pools != null:
-			pools.write_state(out)
 		if stance != null:
 			stance.write_state(out)
 
@@ -211,7 +205,6 @@ func telemetry() -> Dictionary:
 		"adds_tries": adds.tries,
 		"adds_landed": adds.landed,
 		"moves": fight.moves.telemetry(),
-		"pools": pools.telemetry() if pools != null else {},
 		"stance": stance.telemetry() if stance != null else {},
 	}
 

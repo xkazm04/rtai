@@ -305,24 +305,6 @@
         "on"
       ]
     },
-    "boss_pools": {
-      "added": "2026-12-05",
-      "area": "03",
-      "before": "off",
-      "decision": "2026-12-05 DECISION weekend-lab",
-      "default": "off",
-      "flag": "--boss-pools",
-      "kind": "experiment",
-      "lane": "bw-boss",
-      "note": "weekend lab: Servo leaves floor pools that hurt Rivet",
-      "retire": "owner verdict",
-      "sim": true,
-      "status": "live",
-      "values": [
-        "off",
-        "on"
-      ]
-    },
     "boss_shapes": {
       "added": "2026-12-02",
       "area": "03",

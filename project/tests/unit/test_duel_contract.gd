@@ -13,7 +13,7 @@ func test_each_flag_brings_only_its_own_part() -> void:
 
 
 func test_the_flag_rows_read_on_only_when_asked() -> void:
-	for flag: String in ["--stance", "--overclock", "--boss-pools", "--acid-look"]:
+	for flag: String in ["--stance", "--overclock", "--acid-look"]:
 		assert_false(FlagRegistry.shared().on(flag, false, ""), "%s is off by default" % flag)
 		assert_true(FlagRegistry.shared().on(flag, true, "on"), "%s=on" % flag)
 		assert_false(FlagRegistry.shared().on(flag, true, "off"), "%s=off" % flag)
