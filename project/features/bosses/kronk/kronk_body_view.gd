@@ -11,10 +11,10 @@ const CELL: int = 288
 const FRAMES: int = 8
 ## The sheet's columns: front, front three-quarter, side, back three-quarter, back.
 const COLS: int = 5
-const BODY_SCALE: float = 1.7
+const BODY_SCALE: float = 2.4
 ## The feet sit this far up from the cell's bottom edge (px in the sheet).
 const FEET_PX: float = 26.0
-const RUST: Color = Color(1.0, 0.72, 0.5)
+const RUST: Color = Color(1.0, 0.62, 0.36)
 const HURT_FLASH: int = 5
 ## Metres walked per walk frame.
 const STRIDE_M: float = 0.55
@@ -72,8 +72,8 @@ func _draw() -> void:
 		var top_left: Vector2 = at - Vector2(size.x * 0.5, size.y - FEET_PX * BODY_SCALE)
 		var dst: Rect2 = Rect2(top_left, size)
 		if flip:
-			dst = Rect2(top_left + Vector2(size.x, 0.0), Vector2(-size.x, size.y))
-		var tint: Color = RUST.darkened(0.45) if down else RUST
+			dst = Rect2(top_left, Vector2(-size.x, size.y))  # a negative width mirrors in place
+		var tint: Color = RUST.darkened(0.5) if down else RUST
 		if fight.now() - fight.body.hurt_tick < HURT_FLASH:
 			tint = Color(1.6, 1.5, 1.4)
 		draw_texture_rect_region(_sheet, dst, src, tint)

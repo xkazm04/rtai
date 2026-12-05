@@ -1,10 +1,11 @@
 class_name KronkHook
 extends ArenaHook
-## Kronk's own arena hook (station `kronk_fight`), live only under --boss=kronk; it runs after
-## BossHook (station-file order). The magnet's pull: when the pull attack lands on Rivet he is
-## dragged toward Kronk until he is in the boom's reach; a roll breaks the grip and solid cover
-## stops the drag. It also counts the standing cultists for the halo (KronkMoves keeps the state,
-## so the replay hash has it) and keeps the halo's chunks in the arena's hostiles.
+## Kronk's own arena hook (station `kronk_fight`), live only under --boss=kronk; it runs before
+## BossHook (station-file order), so the boss steps on this tick's Rivet. The magnet's pull:
+## when the pull attack lands on Rivet he is dragged toward Kronk until he is in the boom's
+## reach; a roll breaks the grip and solid cover stops the drag. It also counts the standing
+## cultists for the halo, tells the moves whether Rivet can be hit (a roll's i-frames) and keeps
+## the halo's chunks in the arena's hostiles. KronkMoves keeps the state (the replay hash).
 
 const BOSS: StringName = &"kronk"
 
@@ -23,6 +24,7 @@ func step(stage: ArenaStage, _tick: int) -> void:
 	if moves == null:
 		return
 	moves.halo.cultists = _boss.adds.standing()
+	moves.rivet_open = stage.arena.rivet.exposed
 	_sync(stage.arena.hostiles, moves.halo.list())
 	var landed: int = _boss.landed.get(moves.tuning.pull_attack, 0)
 	if landed > _seen:

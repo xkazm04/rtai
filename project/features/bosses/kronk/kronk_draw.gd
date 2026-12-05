@@ -18,6 +18,9 @@ const REST_M: float = KronkPoses.REST_M
 const SHOULDER_H_M: float = 4.4
 const HURL_TICKS: int = 30
 const HURL_M: float = 30.0
+## The pull's inward rings: how many, and the share of the fan one runs per tick.
+const PULL_RINGS: int = 5
+const PULL_RUN: float = 0.025
 
 
 ## Metres to the print's px (the one place Kronk's views name Ink).
@@ -92,17 +95,29 @@ func heaps(ci: CanvasItem, boxes: Array[Rect2]) -> void:
 		ci.draw_line(r.position, r.end, Color(Ink.INK, 0.5), 3.0)
 
 
-## The pull: field lines from Rivet to the magnet while he is dragged.
+## The pull: through its tell and its active window rings run inward down the fan (it reads as
+## a pull, not a blast); while Rivet is dragged, field lines tie him to the magnet.
 func pull(ci: CanvasItem, f: BossFight, moves: KronkMoves, rivet: Vector2) -> void:
+	var a: BossAttack = f.attack
+	var telling: bool = f.state == BossFight.State.WINDUP or f.state == BossFight.State.ACTIVE
+	if a != null and a.id == moves.tuning.pull_attack and telling:
+		var half: float = deg_to_rad(a.arc_deg) * 0.5
+		var mid: float = f.aim.angle()
+		for k: int in PULL_RINGS:
+			var run: float = fposmod(float(f.now()) * PULL_RUN + float(k) / PULL_RINGS, 1.0)
+			var r: float = a.range_m * (1.0 - run) * PX
+			ci.draw_arc(
+				px(f.origin), r, mid - half, mid + half, 24, Color(Ink.CREAM, run * 0.6), 4.0
+			)
 	if moves.pull_left <= 0 or rivet == Vector2.INF:
 		return
 	var m: Vector3 = KronkPoses.magnet(f)
-	var from: Vector2 = Ink.px(rivet)
-	var to: Vector2 = Ink.px(Vector2(m.x, m.y))
+	var from: Vector2 = px(rivet)
+	var to: Vector2 = px(Vector2(m.x, m.y))
 	var side: Vector2 = (to - from).normalized().orthogonal()
 	for k: float in [-1.0, 0.0, 1.0]:
-		var mid: Vector2 = from.lerp(to, 0.5) + side * k * 26.0
-		ci.draw_polyline(PackedVector2Array([from, mid, to]), Color(Ink.CREAM, 0.7), 3.0)
+		var bend: Vector2 = from.lerp(to, 0.5) + side * k * 26.0
+		ci.draw_polyline(PackedVector2Array([from, bend, to]), Color(Ink.CREAM, 0.7), 3.0)
 
 
 ## A hooded scrap cultist (first pass: a robe, a hood, a hook arm along its facing).

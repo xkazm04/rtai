@@ -120,6 +120,13 @@
       "maxItems": 12,
       "type": "array"
     },
+    "lasting": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*$",
+        "type": "string"
+      },
+      "type": "array"
+    },
     "pull": {
       "additionalProperties": false,
       "properties": {
@@ -189,6 +196,7 @@
     "doc",
     "halo",
     "heaps",
+    "lasting",
     "pull",
     "reach",
     "schema"

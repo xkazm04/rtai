@@ -29,6 +29,8 @@ var pull_attack: StringName = &""
 var pull_mps: float = 20.0
 var pull_ticks: int = 54
 var pull_stop_m: float = 5.0
+## The attacks whose active window waits out a roll.
+var lasting: Array[StringName] = []
 ## The solid scrap heaps, as rects round the arena's centre.
 var heaps: Array[Rect2] = []
 var errors: Array[String] = []
@@ -53,6 +55,8 @@ static func from_table(t: DataTable) -> KronkTuning:
 	s.pull_mps = t.num(p, "mps")
 	s.pull_ticks = BossAttack.ticks(t.num(p, "max_s"))
 	s.pull_stop_m = t.num(p, "stop_m")
+	for id: Variant in t.array(t.raw, "lasting"):
+		s.lasting.append(StringName(str(id)))
 	for row: Variant in t.array(t.raw, "heaps"):
 		var h: Dictionary = row if row is Dictionary else {}
 		var size: Vector2 = t.vec(h, "size")

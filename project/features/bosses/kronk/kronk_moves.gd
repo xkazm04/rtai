@@ -15,6 +15,8 @@ var pull_left: int = 0
 var pulls: int = 0
 ## Why the last drag ended: &"arrived", &"rolled", &"spent", &"cut".
 var pull_end: StringName = &""
+## Whether a hit can land on Rivet this tick (false in a roll's i-frames): KronkHook sets it.
+var rivet_open: bool = true
 ## The arena record's centre (the heaps lie round it): set once by bind().
 var yard_origin: Vector2 = Vector2.ZERO
 var _heaps: Array[Rect2] = []
@@ -54,6 +56,14 @@ func reach_spot(f: BossFight, target: Vector2) -> Vector2:
 	var d: Vector2 = led - f.body.pos
 	var dir: Vector2 = d.normalized() if d.length() > 0.01 else f.aim
 	return f.body.pos + dir * clampf(d.length(), tuning.reach_min_m, tuning.reach_max_m)
+
+
+## A lasting attack (the pull, the hurl) waits out a roll: while Rivet cannot be hit it has not
+## struck, so it lands the moment his i-frames end if he is still in the zone.
+func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
+	if not rivet_open and f.attack.id in tuning.lasting:
+		return false
+	return super.active_step(f, target, target_r)
 
 
 ## KronkHook: the pull attack caught Rivet this tick.

@@ -139,6 +139,37 @@ func test_a_roll_breaks_the_grip_and_cover_stops_the_drag() -> void:
 	assert_gt(rivet.pos.x, 17.0, "the heap holds him")
 
 
+func test_the_pull_and_the_hurl_wait_out_a_roll() -> void:
+	for id: StringName in _t.lasting:
+		before_each()
+		var a: BossAttack = _fight.spec.attacks[id]
+		var at: Vector2 = Vector2(minf(a.min_m + 6.0, a.max_m), 0.0)
+		_tell(id, at)
+		for i: int in a.windup - 1:
+			@warning_ignore("return_value_discarded")
+			_fight.step(2 + i, at, 0.6)
+		assert_eq(_fight.state, BossFight.State.ACTIVE)
+		_moves.rivet_open = false  # the roll's i-frames
+		assert_eq(_fight.step(500, at, 0.6), 0.0, "%s does not spend itself on a roll" % id)
+		assert_false(_fight.landed)
+		_moves.rivet_open = true
+		assert_eq(_fight.step(501, at, 0.6), a.damage, "%s lands as the roll ends" % id)
+	var slam: BossAttack = _fight.spec.attacks[&"magnet_slam"]
+	assert_false(slam.id in _t.lasting, "a roll goes through the slam")
+
+
+func test_his_hook_runs_before_the_boss_hook() -> void:
+	var order: Array[String] = []
+	var t: DataTable = DataTable.open(
+		"res://data/tables/arena_stations/bosses.json", "gtai.arena-station/1"
+	)
+	for row: Variant in t.array(t.raw, "stations"):
+		var s: Dictionary = row
+		order.append(str(s["id"]))
+	assert_lt(order.find("kronk_fight"), order.find("boss_fight"))
+	assert_gte(order.find("kronk_fight"), 0)
+
+
 func test_the_heaps_are_solid_cover_round_the_arena_centre() -> void:
 	assert_eq(_moves.solids().size(), _t.heaps.size())
 	assert_gt(_moves.solids().size(), 0)
