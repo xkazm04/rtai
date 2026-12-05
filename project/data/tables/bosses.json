@@ -643,7 +643,7 @@
               "within_s": 0.2
             }
           ],
-          "guard_drain": 30,
+          "guard_drain": 36,
           "max_m": 3.8,
           "min_m": 0,
           "parryable": false,
@@ -717,7 +717,7 @@
               "within_s": 0.25
             }
           ],
-          "guard_drain": 22,
+          "guard_drain": 26,
           "max_m": 3.4,
           "min_m": 0,
           "parryable": true,
@@ -756,7 +756,7 @@
               "within_s": 0.3
             }
           ],
-          "guard_drain": 30,
+          "guard_drain": 36,
           "lead_s": 0.45,
           "max_m": 14,
           "min_m": 4,
@@ -788,7 +788,7 @@
           "cooldown_s": 3,
           "damage": 10,
           "doc": "His only reach: both forearms level and spit a short burst of rivets down a lane locked ahead of Rivet's run. Quick; the guard takes it, cover stops it (no line of sight, no hit).",
-          "guard_drain": 12,
+          "guard_drain": 20,
           "lead_s": 0.3,
           "max_m": 30,
           "min_m": 8,
@@ -848,7 +848,7 @@
               "within_s": 0.25
             }
           ],
-          "guard_drain": 30,
+          "guard_drain": 36,
           "lead_s": 0.35,
           "leap_m": 5,
           "max_m": 6.5,
@@ -906,7 +906,7 @@
         "strafe_k": 0.7
       },
       "doc": "Act 3: Torque, the fever-brained riveter (targets-2026-11-05-bosses/img/boss_torque.jpg): a wiry sprinter under Rivet's height on reverse-knee legs, rivet-gun forearms, an olive cooling pack. The pure duellist: quick jab and cross combos into a heavy rivet punch, a lunge that leads a runner, a spin against a body at his back, a short rivet burst as his only reach, a wall-kick off the lot's cars against a circler or a hider. His own moves (zigzag dash, back hop, heat) are features/bosses/torque/ and data/tables/torque.json. Moveset: docs/bosses/torque.md. Built for --boss-brain with --duel-kit and --stance.",
-      "hp": 360,
+      "hp": 420,
       "keep_m": 1.7,
       "move_mps": 6,
       "phases": [

@@ -31,6 +31,8 @@ var kick_reach_m: float = 0.0
 var kick_share: float = 0.5
 var kick_skin_m: float = 0.0
 var size_k: float = 1.0
+var card_k: float = 1.0
+var pack_h_m: float = 0.0
 
 
 static func shipped() -> TorqueTuning:
@@ -59,7 +61,10 @@ static func from_table(t: DataTable) -> TorqueTuning:
 	g.kick_reach_m = t.num(kick, "reach_m")
 	g.kick_share = t.num(kick, "share")
 	g.kick_skin_m = t.num(kick, "skin_m")
-	g.size_k = t.num(t.object(t.raw, "view"), "size_k")
+	var view: Dictionary = t.object(t.raw, "view")
+	g.size_k = t.num(view, "size_k")
+	g.card_k = t.num(view, "card_k")
+	g.pack_h_m = t.num(view, "pack_h_m")
 	if not t.ok():
 		Log.warn("bosses", "torque.json: %s" % ", ".join(t.errors()))
 	return g
