@@ -12,8 +12,9 @@ const FRAMES: int = 8
 ## The sheet's columns: front, front three-quarter, side, back three-quarter, back.
 const COLS: int = 5
 const BODY_SCALE: float = 2.4
-## The feet sit this far up from the cell's bottom edge (px in the sheet).
-const FEET_PX: float = 26.0
+## The body's ground point (between the feet) sits this far up from the cell's bottom edge (px
+## in the sheet): the rings and fans are centred there.
+const FEET_PX: float = 66.0
 const RUST: Color = Color(1.0, 0.62, 0.36)
 const HURT_FLASH: int = 5
 ## Metres walked per walk frame.
@@ -75,7 +76,7 @@ func _draw() -> void:
 			dst = Rect2(top_left, Vector2(-size.x, size.y))  # a negative width mirrors in place
 		var tint: Color = RUST.darkened(0.5) if down else RUST
 		if fight.now() - fight.body.hurt_tick < HURT_FLASH:
-			tint = Color(1.6, 1.5, 1.4)
+			tint = Color(1.5, 1.1, 0.8)
 		draw_texture_rect_region(_sheet, dst, src, tint)
 	for c: BossFight in standing_adds():
 		_paint.cultist(self, c)

@@ -387,7 +387,7 @@
           "arc_deg": 120,
           "blockable": true,
           "cooldown_s": 1.6,
-          "damage": 10,
+          "damage": 8,
           "doc": "Quick. The claw comes back as a backhand across a 120 degree fan: it catches the end of a roll and a step to the side. Block or parry.",
           "follows": [
             {
@@ -420,7 +420,7 @@
           },
           "blockable": true,
           "cooldown_s": 1.2,
-          "damage": 11,
+          "damage": 9,
           "doc": "Quick. The clawed left arm jabs straight down a short lane: block it, parry it, or step off the lane. Chains into the backhand or the slam.",
           "follows": [
             {
@@ -600,7 +600,7 @@
           },
           "blockable": true,
           "cooldown_s": 5,
-          "damage": 16,
+          "damage": 14,
           "doc": "Heavy. He rears up and stamps: a quake out to 4.8 m from his centre that lasts longer than a roll, so a roll on the spot does not save a hugger: get out of the ring or block it. The answer to a Rivet glued to his feet or his back.",
           "guard_drain": 40,
           "max_m": 4.4,
@@ -623,7 +623,7 @@
           "mps": 11,
           "when_m": 10.5
         },
-        "gap_s": 0.45,
+        "gap_s": 0.35,
         "keep_m": 3.6,
         "move_mps": 3.8,
         "strafe_k": 0
@@ -637,7 +637,7 @@
           "adds": {
             "archetype": "kronk_cultist",
             "count": 2,
-            "every_s": 24,
+            "every_s": 30,
             "max_total": 4
           },
           "attacks": [
@@ -659,7 +659,7 @@
           "adds": {
             "archetype": "kronk_cultist",
             "count": 2,
-            "every_s": 20,
+            "every_s": 30,
             "max_total": 4
           },
           "attacks": [
@@ -702,14 +702,13 @@
         "swipe": {
           "active_s": 0.35,
           "aim_lock_s": 0.2,
-          "blockable": true,
           "cooldown_s": 1.4,
-          "damage": 6,
-          "doc": "The scrap hook rears back, the aim locks, a 3 m lunge along it; sidestep, block or parry.",
+          "damage": 5,
+          "doc": "The scrap hook rears back, the aim locks, a 3 m lunge along it: a sidestep or a roll clears it (no parry: the boss bot's duel style stands still for a parryable add and never raises the guard for it; see docs/bosses/kronk.md).",
           "max_m": 3.4,
           "min_m": 0,
           "move_mps": 9,
-          "parryable": true,
+          "parryable": false,
           "punish_k": 1,
           "punish_s": 0.8,
           "range_m": 3,
