@@ -68,7 +68,7 @@ func halo(ci: CanvasItem, f: BossFight, h: KronkHalo) -> void:
 		var c: Fighter = h.list()[i]
 		var at: Vector2 = c.pos.lerp(Vector2(m.x, m.y), gather * 0.85)
 		ci.draw_circle(Ink.px(at), c.radius_m * p * 0.8, Color(Ink.INK, 0.25))
-		_scrap(ci, Ink.px(at) + Vector2(0.0, -1.6 * p), c.radius_m * p, float(c.id) + h.angle)
+		_scrap(ci, Ink.px(at) + Vector2(0.0, -1.6 * p), c.radius_m * p, Vector2(h.angle, c.id))
 	var since: int = f.now() - h.hurl_tick
 	if h.hurl_tick < 0 or since > HURL_TICKS or f.attack == null:
 		return
@@ -78,21 +78,13 @@ func halo(ci: CanvasItem, f: BossFight, h: KronkHalo) -> void:
 			deg_to_rad(f.attack.arc_deg) * (float(i) / float(h.tuning.halo_max - 1) - 0.5)
 		)
 		var fly: Vector2 = f.origin + f.aim.rotated(spread * 0.9) * (REST_M + HURL_M * k)
-		_scrap(ci, Ink.px(fly) + Vector2(0.0, -1.2 * p * (1.0 - k)), 0.7 * p, float(i) + k * 9.0)
+		_scrap(ci, Ink.px(fly) + Vector2(0.0, -1.2 * p * (1.0 - k)), 0.7 * p, Vector2(k * 9.0, i))
 
 
 ## The solid scrap heaps.
 func heaps(ci: CanvasItem, boxes: Array[Rect2]) -> void:
-	var p: float = Ink.PX_PER_M
 	for b: Rect2 in boxes:
-		var r: Rect2 = Rect2(b.position * p, b.size * p)
-		ci.draw_rect(r.grow(3.0), Ink.INK)
-		ci.draw_rect(r, RUST_DARK)
-		ci.draw_rect(Rect2(r.position + r.size * 0.12, r.size * 0.5), RUST)
-		ci.draw_rect(
-			Rect2(r.position + r.size * Vector2(0.5, 0.45), r.size * 0.38), STEEL.darkened(0.3)
-		)
-		ci.draw_line(r.position, r.end, Color(Ink.INK, 0.5), 3.0)
+		KronkScrap.heap(ci, Rect2(b.position * PX, b.size * PX), INK)
 
 
 ## The pull: through its tell and its active window rings run inward down the fan (it reads as
@@ -147,14 +139,7 @@ func cultist(ci: CanvasItem, c: BossFight) -> void:
 	ci.draw_line(hand, hand + c.body.facing * reach * p, HAZARD, 2.0)
 
 
-func _scrap(ci: CanvasItem, at: Vector2, r: float, turn: float) -> void:
-	var pts: Array[Vector2] = []
-	var inner: Array[Vector2] = []
-	for i: int in 5:
-		var k: float = 0.7 + 0.3 * absf(sin(turn * 1.7 + float(i) * 2.1))
-		var off: Vector2 = Vector2.from_angle(turn + TAU * float(i) / 5.0) * r * k
-		pts.append(at + off)
-		inner.append(at + off * 0.72)
-	ci.draw_colored_polygon(PackedVector2Array(pts), Ink.INK)
-	var fill: Color = RUST if int(turn) % 2 == 0 else STEEL.darkened(0.25)
-	ci.draw_colored_polygon(PackedVector2Array(inner), fill)
+## One piece of scrap; `turn_kind` is its turn (radians) and which piece it is.
+func _scrap(ci: CanvasItem, at: Vector2, r: float, turn_kind: Vector2) -> void:
+	var kind: int = roundi(turn_kind.y)
+	KronkScrap.piece(ci, at, r, turn_kind.x + float(kind), kind, INK)
