@@ -4,8 +4,8 @@ extends RefCounted
 ## player who fights with the blade does. He stays in the boss's face and swings between blows
 ## (the claw key, or the held attack with a blade drawn); an add in reach is fought first. Each
 ## tell he answers once, when it begins: PARRY a parryable blow (--stance=on; he trusts PARRY_P
-## of them, from the bot's own RNG stream, and only with the parry's window armed), BLOCK a
-## blockable one while the guard meter can pay for it (--boss-brain), else DODGE (BossBot's own
+## of them, from the bot's own RNG stream, and only when the window will be armed as it lands),
+## BLOCK a blockable one while the guard meter can pay for it (--boss-brain), else DODGE (BossBot's
 ## sidestep and roll). The guard goes up only for a blow that will reach him, just before it
 ## lands, so he is not a turtle. Reads only the sim, so a run replays.
 
@@ -43,10 +43,13 @@ var wields: Callable = func() -> bool: return false
 var _rng: RandomNumberGenerator
 var _answer: Answer = Answer.NONE
 var _seen: BossAttack = null
-var _seen_tick: int = -1
-## Ticks the guard has been down (the parry rearms after stance.json rearm_ticks).
+## The tell's tick when it was last read (a lower one is the same row told again).
+var _seen_t: int = 0
+## Ticks the guard has been down (the parry rearms after stance.json rearm_ticks, or at once
+## after a parry that landed: ParryTiming).
 var _down: int = 1000
 var _parries: int = 0
+var _waived: bool = false
 var _rearm: int = StanceTable.shipped().rearm_ticks
 var _target: Fighter = null
 
@@ -125,18 +128,25 @@ static func eta(f: BossFight, at: Vector2, r: float) -> int:
 ## Once per tick: the guard's rearm clock, the target, and the answer to a tell that just began.
 func _read(f: BossFight) -> void:
 	var g: PlayerGuard = arena.guard
-	_down = 0 if g != null and g.up() else _down + 1
+	var up: bool = g != null and g.up()
+	if stance != null and stance.parries != _parries:  # a parry landed: the next raise is armed
+		_parries = stance.parries
+		_waived = true
+	elif up and _down > 0:  # a fresh raise spends it
+		_waived = false
+	_down = 0 if up else _down + 1
 	_target = _nearest(f)
 	var telling: bool = f.state == BossFight.State.WINDUP or f.state == BossFight.State.ACTIVE
 	if not telling:
 		_answer = Answer.NONE
 		_seen = null
+		_seen_t = 0
 		return
-	var began: int = f.now() - f.t
-	if f.attack == _seen and began == _seen_tick:
-		return
+	var again: bool = f.state == BossFight.State.WINDUP and f.t < _seen_t
+	_seen_t = f.t if f.state == BossFight.State.WINDUP else 1 << 20
+	if f.attack == _seen and not again:
+		return  # the same tell, or its active window: the answer stands
 	_seen = f.attack
-	_seen_tick = began
 	_answer = _pick(f, g)
 	answers[_answer] = answers.get(_answer, 0) + 1
 
@@ -146,9 +156,9 @@ func _pick(f: BossFight, g: PlayerGuard) -> Answer:
 	if g == null or g.broken():
 		return Answer.DODGE
 	if a.parryable and stance != null:
-		var armed: bool = _down >= _rearm or stance.parries != _parries
-		_parries = stance.parries
-		if armed and _rng.randf() < PARRY_P:
+		var me: Fighter = arena.rivet
+		var wait: int = maxi(eta(f, me.pos, me.radius_m) - PARRY_EARLY, 0)
+		if (_waived or _down + wait >= _rearm) and _rng.randf() < PARRY_P:
 			return Answer.PARRY
 	if a.blockable and f.brain != null:
 		var cost: float = BossGuard.drain(a, f.brain.table) / maxf(g.tuning.meter_max, 1.0)

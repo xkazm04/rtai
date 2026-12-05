@@ -71,6 +71,21 @@ func test_blocks_a_blockable_blow_late_and_only_when_it_reaches() -> void:
 	assert_false(_duel.guards(_fight), "out of its zone: no guard")
 
 
+func test_the_answer_stands_through_the_active_window() -> void:
+	var a: BossAttack = _tell(true, false)
+	assert_false(_duel.swings(_fight, 1))
+	_fight.t = a.windup - 1
+	assert_false(_duel.swings(_fight, 1))
+	_guard.strain(_guard.tuning.meter_max * 0.95, true)
+	_fight.state = BossFight.State.ACTIVE
+	_fight.t = 0
+	assert_false(_duel.swings(_fight, 1))
+	assert_true(_duel.stands(_fight), "no second thoughts as the blow lands")
+	assert_true(_duel.guards(_fight))
+	var blocks: int = _duel.answers.get(BossBotDuel.Answer.BLOCK, 0)
+	assert_eq(blocks, 1, "one answer per tell")
+
+
 func test_a_drained_guard_dodges_instead() -> void:
 	_guard.strain(_guard.tuning.meter_max * (1.0 - BossBotDuel.METER_SPARE), true)
 	_begin(true, false)
@@ -105,14 +120,32 @@ func test_parries_most_parryable_blows_with_the_stance_on() -> void:
 
 func test_an_unarmed_parry_window_is_not_trusted() -> void:
 	_duel.stance = BossStance.new()
-	_guard.step(true, true)
-	_fight.state = BossFight.State.IDLE
-	assert_false(_duel.swings(_fight, 1), "the guard was just up")
+	var rearm: int = StanceTable.shipped().rearm_ticks
 	for i: int in 50:
-		_begin(false, true)
-		assert_false(_duel.swings(_fight, 1))
-		assert_false(_duel.stands(_fight), "the window is not rearmed: he dodges")
 		_guard.step(true, true)
+		_fight.state = BossFight.State.IDLE
+		assert_false(_duel.swings(_fight, 1), "the guard was just up")
+		var a: BossAttack = _tell(false, true)
+		a.windup = rearm + BossBotDuel.PARRY_EARLY - 2
+		assert_false(_duel.swings(_fight, 1))
+		assert_false(_duel.stands(_fight), "the window will not be rearmed in time: he dodges")
+
+
+func test_a_landed_parry_arms_the_next_raise_once() -> void:
+	_duel.stance = BossStance.new()
+	var rearm: int = StanceTable.shipped().rearm_ticks
+	var trusted: int = 0
+	for i: int in 50:
+		_guard.step(true, true)
+		_fight.state = BossFight.State.IDLE
+		assert_false(_duel.swings(_fight, 1))
+		_duel.stance.parries += 1
+		_guard.step(false, true)
+		var a: BossAttack = _tell(false, true)
+		a.windup = rearm + BossBotDuel.PARRY_EARLY - 2
+		assert_false(_duel.swings(_fight, 1))
+		trusted += 1 if _duel.stands(_fight) else 0
+	assert_gt(trusted, 25, "a parry that landed waives the wait")
 
 
 func test_a_heavy_blow_is_left_to_the_dodge() -> void:
