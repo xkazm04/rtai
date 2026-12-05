@@ -149,11 +149,12 @@ The car no longer holds 12 m: it drives at Rivet at 7.5 m/s, turns its nose at 2
 | `coin_volley` | heavy 0.95 s | the coin fan grown to 64 deg x 20 m, led | kiting, circling: too wide to run out of at range, so guard it or close in |
 | `hunt_ram` | heavy 1.0 s | a 24 m lane at 18 m/s, led 0.3 s | kiting, hiding (breaks the guard) |
 | `car_spin` | heavy 0.9 s | the whole car whips one full turn: a 4.8 m ring | hugging its flank or back, turtling (breaks the guard) |
+| `board_swat` -> `car_spin` | quick, heavy | the gang on the running boards swat a 3.8 m ring round the car | a Rivet beside the car with a blade: block or parry, then leave the spin |
 | `gang_leap` | - | two of the gang leap off the running boards | circling, hiding |
 
 ### Phase 2: the court comes down (hp 66-33 %)
 The car stalls AND King steps down in the same 2.5 s beat (`step_down: court`): the court is a brawl
-with three of the gang, not a wait on a stalled car. He walks at 4.5 m/s to 3.2 m, strafes to cut off
+with three of the gang (one wave, no refill), not a wait on a stalled car. He walks at 5.2 m/s to 3.2 m, strafes to cut off
 a circle, dashes 8 m at 16 m/s at a Rivet past 9 m.
 
 | Row | Tier | Shape | What it answers |
@@ -166,7 +167,7 @@ a circle, dashes 8 m at 16 m/s at a Rivet past 9 m.
 | `decree_blast` | heavy 1.0 s | a 70 deg x 20 m megaphone cone THROUGH cover; buffs the gang | hiding (breaks the guard); its 1.3 s recovery is still the best window |
 
 ### Phase 3: the king alone (hp 33-0 %)
-The same blows without the decree and without new gang, faster: gap 0.35 s, walk 5.5 m/s, the dash every
+The same blows without the decree and without new gang, faster: gap 0.35 s, walk 6.2 m/s, the dash every
 2.2 s from 8 m.
 
 ### What did not change

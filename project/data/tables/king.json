@@ -3,7 +3,7 @@
     "spin": "car_spin",
     "turn_dps": 200
   },
-  "doc": "King under --boss-brain (features/bosses/king/king_duel.gd, docs/bosses/king.md 'The duel'); with the flag off nothing here is read and bosses.json's King is the fight. hp and stance replace the boss row's (Rivet's duel kit and blade chains hit far harder than the guns the row was tuned on). step_down: the phase King leaves the throne at (court: he comes down as the car stalls, so the court is a brawl and not a wait). phases.<id>: attacks = the phase's rows under the flag (bosses.json king.attacks), brain = the movement block the engine's mover reads in that phase (gap_s, move_mps, keep_m, strafe_k, dash), adds = the phase's gang under the flag (count 0 = none). car: the throne-car turns at turn_dps between attacks (it no longer snaps round) and `spin` names the row whose active window whips the car through one full turn. hail: rows whose active window outlasts a roll (the coin fans, the turning sweep): it never strikes a Rivet who is mid-roll, so a roll through its first beat does not spend it; still in the cone when the roll ends, it lands (the answer to rolling through everything; the guard still takes it).",
+  "doc": "King under --boss-brain (features/bosses/king/king_duel.gd, docs/bosses/king.md 'The duel'); with the flag off nothing here is read and bosses.json's King is the fight. hp and stance replace the boss row's (Rivet's duel kit and blade chains hit far harder than the guns the row was tuned on). step_down: the phase King leaves the throne at (court: he comes down as the car stalls, so the court is a brawl and not a wait). phases.<id>: attacks = the phase's rows under the flag (bosses.json king.attacks), brain = the movement block the engine's mover reads in that phase (gap_s, move_mps, keep_m, strafe_k, dash), adds = the phase's gang under the flag (count 0 = none, every_s 0 = no second wave: the court is three bodyguards and King, a duel with company, not a crowd). car: the throne-car turns at turn_dps between attacks (it no longer snaps round) and `spin` names the row whose active window whips the car through one full turn. hail: rows whose active window outlasts a roll (the coin fans, the turning sweep): it never strikes a Rivet who is mid-roll, so a roll through its first beat does not spend it; still in the cone when the roll ends, it lands (the answer to rolling through everything; the guard still takes it).",
   "hail": [
     "coin_volley",
     "coin_toss",
@@ -14,8 +14,8 @@
     "court": {
       "adds": {
         "count": 3,
-        "every_s": 20,
-        "max_total": 6
+        "every_s": 0,
+        "max_total": 3
       },
       "attacks": [
         "press_jab",
@@ -68,7 +68,8 @@
         "coin_shot_b",
         "coin_volley",
         "car_spin",
-        "gang_leap"
+        "gang_leap",
+        "board_swat"
       ],
       "brain": {
         "dash": {
