@@ -7,6 +7,37 @@
       "minLength": 1,
       "type": "string"
     },
+    "echo": {
+      "additionalProperties": false,
+      "properties": {
+        "after_s": {
+          "maximum": 2,
+          "minimum": 0.05,
+          "type": "number"
+        },
+        "attack": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "damage": {
+          "maximum": 15,
+          "minimum": 0,
+          "type": "number"
+        },
+        "reach_k": {
+          "maximum": 3,
+          "minimum": 1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "after_s",
+        "attack",
+        "damage",
+        "reach_k"
+      ],
+      "type": "object"
+    },
     "general": {
       "additionalProperties": false,
       "properties": {
@@ -236,6 +267,7 @@
   },
   "required": [
     "doc",
+    "echo",
     "general",
     "schema",
     "shield",

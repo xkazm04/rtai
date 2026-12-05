@@ -94,6 +94,7 @@ func _draw_ground() -> void:
 		return
 	_paint.strikes(_ground, moves().strikes)
 	_paint.megaphone(_ground, fight)
+	_paint.echo(_ground, fight, moves().echo)
 
 
 ## The transition into the last stand is running.

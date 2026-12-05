@@ -13,6 +13,7 @@ const AIRSTRIKE: StringName = &"airstrike"
 var table: KrumpTable = KrumpTable.shipped()
 var shield: KrumpShield = KrumpShield.new(table)
 var strikes: KrumpStrikes = KrumpStrikes.new(table)
+var echo: KrumpEcho = KrumpEcho.new(table)
 var ejected: bool = false
 ## Where the empty suit stands once he has ejected, and the way it faces.
 var wreck_at: Vector2 = Vector2.INF
@@ -85,6 +86,9 @@ func telemetry() -> Dictionary:
 		"strikes_called": strikes.called,
 		"strikes_landed": strikes.landed,
 		"dodges": dodges,
+		"echo_landed": echo.landed,
+		"echo_blocked": echo.blocked,
+		"echo_rolled": echo.rolled,
 		"ejected": ejected,
 	}
 
@@ -93,6 +97,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	super.write_state(out)
 	shield.write_state(out)
 	strikes.write_state(out)
+	echo.write_state(out)
 	out.put_32(dodge_left)
 	out.put_32(_dodge_ready)
 	out.put_32(dodges)

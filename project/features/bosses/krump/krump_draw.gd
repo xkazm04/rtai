@@ -136,3 +136,14 @@ func strikes(ci: CanvasItem, s: KrumpStrikes) -> void:
 		ci.draw_arc(px(shell.at), r, 0.0, TAU, 32, Color(DANGER, 0.4 + 0.6 * k), 5.0)
 	for at: Vector2 in s.burst:
 		ci.draw_circle(px(at), r, Color(CREAM, 0.7))
+
+
+## The backhand's second beat: the wider cone outlined from the tell's first frame (one blow, two
+## beats), filled for a few frames when the arm whips back through it.
+func echo(ci: CanvasItem, f: BossFight, e: KrumpEcho) -> void:
+	if not e.live(f):
+		return
+	var pts: PackedVector2Array = BossTellView.outline(e.zone(f.attack), f.origin, f.aim)
+	if f.now() - e.last_tick <= 5:
+		ci.draw_colored_polygon(pts, Color(DANGER, 0.45))
+	ci.draw_polyline(pts + PackedVector2Array([pts[0]]), Color(DANGER, 0.8), 2.0, true)

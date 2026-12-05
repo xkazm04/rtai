@@ -357,17 +357,18 @@
           "windup_s": 1.15
         },
         "backhand": {
-          "active_s": 0.15,
+          "active_s": 0.4,
           "aim_lock_s": 0.5,
           "answers": {
-            "hug": 3,
-            "orbit": 2
+            "hug": 5,
+            "orbit": 2,
+            "roll_spam": 2
           },
           "arc_deg": 170,
           "blockable": true,
-          "cooldown_s": 1.6,
+          "cooldown_s": 1,
           "damage": 11,
-          "doc": "The shield arm sweeps a half circle: the answer to Rivet at his side or back, and to a tight circle.",
+          "doc": "The shield arm sweeps a half circle and whips back wider (krump.json echo: a second beat in the same tell): the answer to Rivet at his side or back, to a tight circle, and to a roll through the first beat, which ends inside the second.",
           "follows": [
             {
               "id": "fist_jab",

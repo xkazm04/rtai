@@ -34,6 +34,12 @@ var dodge_m: float = 0.0
 var dodge_ticks: int = 1
 var dodge_cd: int = 0
 var wreck_m: float = 1.0
+## The backhand's second beat: the row it belongs to, its tick in the active window, its damage
+## and how much wider than the first beat it reaches.
+var echo_attack: StringName = &""
+var echo_after: int = 1
+var echo_damage: float = 0.0
+var echo_reach_k: float = 1.0
 
 
 static func shipped() -> KrumpTable:
@@ -70,6 +76,11 @@ static func from_table(t: DataTable) -> KrumpTable:
 	k.dodge_ticks = maxi(BossAttack.ticks(t.num(dg, "s")), 1)
 	k.dodge_cd = BossAttack.ticks(t.num(dg, "cd_s"))
 	k.wreck_m = t.num(t.raw, "wreck_m")
+	var echo: Dictionary = t.object(t.raw, "echo")
+	k.echo_attack = StringName(t.text(echo, "attack"))
+	k.echo_after = maxi(BossAttack.ticks(t.num(echo, "after_s")), 1)
+	k.echo_damage = t.num(echo, "damage")
+	k.echo_reach_k = t.num(echo, "reach_k")
 	if not t.ok():
 		Log.warn("bosses", "krump.json: %s" % ", ".join(t.errors()))
 	return k
