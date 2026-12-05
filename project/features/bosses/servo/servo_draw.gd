@@ -108,17 +108,17 @@ func tells(c: CanvasItem, f: BossFight, m: ServoMoves) -> void:
 		return
 	var verm: Color = pal.color(&"vermilion")
 	var w: float = 5.0 if f.locked else 1.5
-	match f.attack.id:
-		&"scan_drop", &"kamikaze", &"package_carpet":
-			c.draw_line(f.body.pos * px, m.mark * px, Color(verm, 0.9), w * _line_k())
-			if f.locked:
-				_dashed_ring(c, m.mark, 1.0, verm, 4.0)
-			if f.attack.id == &"package_carpet":
-				_lane(c, m, f.aim, f.locked)
-		&"bay_hop":
-			_dashed_ring(c, m.mark, f.attack.range_m, verm if not saw else DuelParry.UNPARRYABLE, w)
-			if saw:
-				_saw_ring(c, m.mark, f.attack.range_m, w)
+	var call: StringName = ServoDuel.call_of(f.attack.id)
+	if call != &"":
+		c.draw_line(f.body.pos * px, m.mark * px, Color(verm, 0.9), w * _line_k())
+		if f.locked:
+			_dashed_ring(c, m.mark, 1.0, verm, 4.0)
+		if call == ServoDuel.CARPET:
+			_lane(c, m, f.aim, f.locked)
+	elif f.attack.id == &"bay_hop":
+		_dashed_ring(c, m.mark, f.attack.range_m, verm if not saw else DuelParry.UNPARRYABLE, w)
+		if saw:
+			_saw_ring(c, m.mark, f.attack.range_m, w)
 
 
 ## The carpet's painted lane: one stripe per drop ring along the aim through the mark.

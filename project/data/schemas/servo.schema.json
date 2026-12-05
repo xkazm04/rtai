@@ -142,6 +142,135 @@
       ],
       "type": "object"
     },
+    "duel": {
+      "additionalProperties": false,
+      "properties": {
+        "hp": {
+          "maximum": 5000,
+          "minimum": 1,
+          "type": "number"
+        },
+        "phases": {
+          "items": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "shove": {
+          "additionalProperties": false,
+          "properties": {
+            "attack": {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "half_life_s": {
+              "maximum": 20,
+              "minimum": 0.1,
+              "type": "number"
+            },
+            "hp": {
+              "maximum": 500,
+              "minimum": 1,
+              "type": "number"
+            },
+            "within_m": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "attack",
+            "half_life_s",
+            "hp",
+            "within_m"
+          ],
+          "type": "object"
+        },
+        "stance": {
+          "additionalProperties": false,
+          "properties": {
+            "down_k": {
+              "maximum": 4,
+              "minimum": 1,
+              "type": "number"
+            },
+            "down_s": {
+              "maximum": 10,
+              "minimum": 0.5,
+              "type": "number"
+            },
+            "finish_hp": {
+              "maximum": 200,
+              "minimum": 0,
+              "type": "number"
+            },
+            "grow_k": {
+              "maximum": 4,
+              "minimum": 1,
+              "type": "number"
+            },
+            "gun_k": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            "melee_k": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            "most": {
+              "maximum": 10000,
+              "minimum": 1,
+              "type": "number"
+            },
+            "parry": {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "number"
+            },
+            "punish_k": {
+              "maximum": 10,
+              "minimum": 1,
+              "type": "number"
+            },
+            "refill_per_s": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "down_k",
+            "down_s",
+            "finish_hp",
+            "grow_k",
+            "gun_k",
+            "melee_k",
+            "most",
+            "parry",
+            "punish_k",
+            "refill_per_s"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "hp",
+        "phases",
+        "shove",
+        "stance"
+      ],
+      "type": "object"
+    },
     "kamikaze": {
       "additionalProperties": false,
       "properties": {
@@ -330,6 +459,7 @@
     "depot",
     "doc",
     "drone",
+    "duel",
     "kamikaze",
     "parcels",
     "phases",

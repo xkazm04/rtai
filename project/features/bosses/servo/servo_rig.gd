@@ -100,7 +100,7 @@ func _low() -> int:
 
 
 func _draw() -> void:
-	var fwd: Vector2 = ServoKneel.topple(fight, fight.body.facing)
+	var fwd: Vector2 = ServoKneel.topple(fight, ServoStrike.turn(fight, fight.body.facing))
 	var side: Vector2 = fwd.orthogonal()
 	var dt: int = _down()
 	var low: int = _low()
@@ -117,7 +117,7 @@ func _draw() -> void:
 	_pad.spin = _spin
 	_pad.tint = tint
 	for s: float in [-1.0, 1.0]:
-		var pad: Vector2 = o + _up * 0.5 + side * s * pad_w + fwd * PAD_AHEAD_M
+		var pad: Vector2 = o + _up * 0.5 + ServoStrike.pad(fight, s * pad_w, fwd, side)
 		_strut(&"arm", o + _up + side * s * 0.9 + fwd * 0.2, pad, tint, ARM_W_K)
 		_pad.draw(self, pad, fwd.angle() - PI / 2, s, pad_k)
 		if _stage(&"recovery", false):
