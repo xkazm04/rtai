@@ -19,6 +19,9 @@ const MAN_CELL_M: float = 3.6
 const STRIDE_M: float = 0.55
 ## Frames the medal flashes after it turned a round back.
 const FLASH_FRAMES: int = 8
+## Frames the general flies from the cockpit to the floor when he ejects, and the arc's height (m).
+const EJECT_FRAMES: int = 26
+const EJECT_UP_M: float = 4.5
 
 var _suit: Texture2D = null
 var _man: Texture2D = null
@@ -27,6 +30,8 @@ var _paint: KrumpDraw = KrumpDraw.new()
 var _walked: float = 0.0
 var _last: Vector2 = Vector2.INF
 var _tint: Color = Color.WHITE
+## Frames since he ejected (-1 in the suit).
+var _eject: int = -1
 
 
 func _ready() -> void:
@@ -47,6 +52,8 @@ func _process(_delta: float) -> void:
 	if _last != Vector2.INF and _last.distance_to(fight.body.pos) < 1.0:
 		_walked += _last.distance_to(fight.body.pos)
 	_last = fight.body.pos
+	if moves() != null and moves().ejected:
+		_eject += 1
 	_ground.queue_redraw()
 
 
@@ -64,9 +71,12 @@ func _draw() -> void:
 	var b: Fighter = fight.body
 	_tint = KrumpDraw.OLIVE if fight.state != BossFight.State.DOWN else KrumpDraw.DOWN
 	if m.ejected:
-		_figure(_man, b.pos, b.facing, MAN_CELL_M, _frame())
-		_paint.sabre(self, fight)
+		_figure(_man, b.pos + _eject_lift(m), b.facing, MAN_CELL_M, _frame())
+		if _eject >= EJECT_FRAMES:
+			_paint.sabre(self, fight)
 		return
+	if _ejecting():  # the suit shudders while he reaches for the handle
+		b = _shaken(b)
 	var up: bool = KrumpShield.up(fight, false)
 	var flash: bool = fight.now() - m.shield.last_tick <= FLASH_FRAMES
 	if b.facing.y < 0.0:  # his back to the camera: the shield is behind the body
@@ -84,6 +94,29 @@ func _draw_ground() -> void:
 		return
 	_paint.strikes(_ground, moves().strikes)
 	_paint.megaphone(_ground, fight)
+
+
+## The transition into the last stand is running.
+func _ejecting() -> bool:
+	return fight.state == BossFight.State.TRANSITION and fight.phase == fight.spec.phases.size() - 2
+
+
+## The suit's body, shaken sideways for the frame (a copy: the view never moves the sim's body).
+func _shaken(b: Fighter) -> Fighter:
+	var copy: Fighter = Fighter.make(Fighter.Kind.BOSS, b.id, b.pos, b.hp)
+	copy.radius_m = b.radius_m
+	copy.facing = b.facing
+	copy.pos.x += 0.12 * (1.0 if fight.now() % 6 < 3 else -1.0)
+	return copy
+
+
+## The first frames on foot: he flies from the cockpit over the suit's back to where he lands.
+func _eject_lift(m: KrumpMoves) -> Vector2:
+	if _eject < 0 or _eject >= EJECT_FRAMES:
+		return Vector2.ZERO
+	var k: float = float(_eject) / float(EJECT_FRAMES)
+	var back: Vector2 = (m.wreck_at - fight.body.pos) * (1.0 - k)
+	return back + Vector2(0.0, -EJECT_UP_M * (1.0 - k * k))
 
 
 func _frame() -> int:

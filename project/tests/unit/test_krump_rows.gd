@@ -75,3 +75,33 @@ func _answers(p: BossSpec.Phase, habit: StringName) -> bool:
 		if _spec.attacks[id].answers.get(habit, 0.0) > 0.0:
 			return true
 	return false
+
+
+func test_phase_two_adds_the_fist_combo() -> void:
+	assert_false(&"fist_cross" in _spec.phases[0].attacks, "phase 1: single jabs")
+	assert_true(&"fist_cross" in _spec.phases[1].attacks)
+	assert_true(_spec.attacks[&"fist_jab"].follows.has(&"fist_cross"))
+
+
+func test_the_airstrike_is_for_a_kiter_or_a_hider() -> void:
+	var strike: BossAttack = _spec.attacks[KrumpMoves.AIRSTRIKE]
+	var calm: BossHabits = BossHabits.new()
+	var base: float = BossPicker.weight(strike, calm)
+	for id: StringName in _spec.phases[0].attacks:
+		if _spec.attacks[id].fits(10.0) and id != strike.id:
+			assert_lt(base, BossPicker.weight(_spec.attacks[id], calm), "rare against a duellist")
+	for habit: StringName in [BossHabits.KITE, BossHabits.HIDE]:
+		var h: BossHabits = BossHabits.new()
+		var seen: BossRead = BossRead.new()
+		seen.dist = h.table.when["kite_min_m"] + 4.0
+		seen.los_blocked = habit == BossHabits.HIDE
+		for i: int in 600:
+			h.step(seen)
+		assert_gt(h.level(habit), 0.9)
+		assert_gt(BossPicker.weight(strike, h), base * 5.0, "%s calls it in" % habit)
+		if habit != BossHabits.HIDE:
+			continue
+		for id: StringName in _spec.phases[0].attacks:
+			if _spec.attacks[id].fits(seen.dist) and id != strike.id:
+				var other: float = BossPicker.weight(_spec.attacks[id], h)
+				assert_gt(BossPicker.weight(strike, h), other, "over cover it outweighs %s" % id)

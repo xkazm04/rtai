@@ -310,13 +310,6 @@
           "speed_mps": 0
         }
       ]
-    },
-    {
-      "area": "pit",
-      "doc": "Lane krump (boss-duels night): hook only, live only under --boss=krump. It steps Krump's medal shield after the boss hook (KrumpShield: Rivet's rounds that meet the raised shield fly back at him).",
-      "id": "boss_krump",
-      "name": "Krump: the medal shield",
-      "script": "res://features/bosses/krump/krump_hook.gd"
     }
   ]
 }

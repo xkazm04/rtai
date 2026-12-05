@@ -353,7 +353,7 @@
           "recovery_s": 0.7,
           "shape": "circle",
           "tier": "heavy",
-          "weight": 0.3,
+          "weight": 0.4,
           "windup_s": 1.15
         },
         "backhand": {
@@ -652,21 +652,20 @@
         "strafe_k": 0.5
       },
       "doc": "Finale: General Krump, the loud, vain human general in a powered command suit (targets-2026-11-05-bosses/img/boss_finale_krump.jpg). Two parts: the SUIT (the medal shield turns gunfire back, fists, stomp, megaphone, shield charge, airstrikes), then he EJECTS and the last stand is a fast sabre duel. Moveset: docs/bosses/krump.md; his own numbers: data/tables/krump.json.",
-      "hp": 280,
+      "hp": 340,
       "keep_m": 3.2,
       "move_mps": 3.6,
       "phases": [
         {
           "attacks": [
             "fist_jab",
-            "fist_cross",
             "backhand",
             "stomp",
             "megaphone",
             "shield_charge",
             "airstrike"
           ],
-          "doc": "The suit on parade: the medal shield up, fist combos, the stomp, the megaphone, a shield charge and single airstrikes.",
+          "doc": "The suit on parade: the medal shield up, single fist jabs, the backhand, the stomp, the megaphone, a shield charge and single airstrikes. It teaches the shield and the punish windows.",
           "gap_s": 0.9,
           "hp_below": 1,
           "id": "parade",
@@ -682,11 +681,11 @@
             "shield_charge",
             "airstrike"
           ],
-          "doc": "Medals torn off: the same suit, but every airstrike walks two more shells along Rivet's path.",
+          "doc": "Medals torn off: the fists chain (jab, cross, then the stomp or the megaphone) and every airstrike walks two more shells along Rivet's path.",
           "gap_s": 0.8,
           "hp_below": 0.62,
           "id": "barrage",
-          "transition_s": 1.5
+          "transition_s": 1.2
         },
         {
           "attacks": [
