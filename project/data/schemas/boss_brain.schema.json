@@ -1,0 +1,334 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "finish": {
+      "additionalProperties": false,
+      "properties": {
+        "hit_s": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "hp": {
+          "maximum": 200,
+          "minimum": 0,
+          "type": "number"
+        },
+        "safe_s": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "tail_s": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "hit_s",
+        "hp",
+        "safe_s",
+        "tail_s"
+      ],
+      "type": "object"
+    },
+    "floor": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "guard": {
+      "additionalProperties": false,
+      "properties": {
+        "chip_k": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "drain_per_hp": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "chip_k",
+        "drain_per_hp"
+      ],
+      "type": "object"
+    },
+    "habits": {
+      "additionalProperties": false,
+      "properties": {
+        "hide": {
+          "additionalProperties": false,
+          "properties": {
+            "half_life_s": {
+              "maximum": 60,
+              "minimum": 0.05,
+              "type": "number"
+            },
+            "rise_s": {
+              "maximum": 60,
+              "minimum": 0.05,
+              "type": "number"
+            }
+          },
+          "required": [
+            "half_life_s",
+            "rise_s"
+          ],
+          "type": "object"
+        },
+        "hug": {
+          "additionalProperties": false,
+          "properties": {
+            "half_life_s": {
+              "maximum": 60,
+              "minimum": 0.05,
+              "type": "number"
+            },
+            "rise_s": {
+              "maximum": 60,
+              "minimum": 0.05,
+              "type": "number"
+            }
+          },
+          "required": [
+            "half_life_s",
+            "rise_s"
+          ],
+          "type": "object"
+        },
+        "kite": {
+          "additionalProperties": false,
+          "properties": {
+            "half_life_s": {
+              "maximum": 60,
+              "minimum": 0.05,
+              "type": "number"
+            },
+            "rise_s": {
+              "maximum": 60,
+              "minimum": 0.05,
+              "type": "number"
+            }
+          },
+          "required": [
+            "half_life_s",
+            "rise_s"
+          ],
+          "type": "object"
+        },
+        "orbit": {
+          "additionalProperties": false,
+          "properties": {
+            "half_life_s": {
+              "maximum": 60,
+              "minimum": 0.05,
+              "type": "number"
+            },
+            "rise_s": {
+              "maximum": 60,
+              "minimum": 0.05,
+              "type": "number"
+            }
+          },
+          "required": [
+            "half_life_s",
+            "rise_s"
+          ],
+          "type": "object"
+        },
+        "roll_spam": {
+          "additionalProperties": false,
+          "properties": {
+            "half_life_s": {
+              "maximum": 60,
+              "minimum": 0.05,
+              "type": "number"
+            },
+            "rise_s": {
+              "maximum": 60,
+              "minimum": 0.05,
+              "type": "number"
+            }
+          },
+          "required": [
+            "half_life_s",
+            "rise_s"
+          ],
+          "type": "object"
+        },
+        "rush": {
+          "additionalProperties": false,
+          "properties": {
+            "half_life_s": {
+              "maximum": 60,
+              "minimum": 0.05,
+              "type": "number"
+            },
+            "rise_s": {
+              "maximum": 60,
+              "minimum": 0.05,
+              "type": "number"
+            }
+          },
+          "required": [
+            "half_life_s",
+            "rise_s"
+          ],
+          "type": "object"
+        },
+        "turtle": {
+          "additionalProperties": false,
+          "properties": {
+            "half_life_s": {
+              "maximum": 60,
+              "minimum": 0.05,
+              "type": "number"
+            },
+            "rise_s": {
+              "maximum": 60,
+              "minimum": 0.05,
+              "type": "number"
+            }
+          },
+          "required": [
+            "half_life_s",
+            "rise_s"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "hide",
+        "hug",
+        "kite",
+        "orbit",
+        "roll_spam",
+        "rush",
+        "turtle"
+      ],
+      "type": "object"
+    },
+    "meter": {
+      "additionalProperties": false,
+      "properties": {
+        "far_m": {
+          "maximum": 60,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "far_m"
+      ],
+      "type": "object"
+    },
+    "moves": {
+      "additionalProperties": false,
+      "properties": {
+        "strafe_cut_dps": {
+          "maximum": 720,
+          "minimum": 0,
+          "type": "number"
+        },
+        "strafe_flip_s": {
+          "maximum": 20,
+          "minimum": 0.1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "strafe_cut_dps",
+        "strafe_flip_s"
+      ],
+      "type": "object"
+    },
+    "opening_s": {
+      "maximum": 5,
+      "minimum": 0,
+      "type": "number"
+    },
+    "schema": {
+      "const": "gtai.boss_brain/1"
+    },
+    "when": {
+      "additionalProperties": false,
+      "properties": {
+        "hug_max_m": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        },
+        "kite_min_m": {
+          "maximum": 60,
+          "minimum": 0,
+          "type": "number"
+        },
+        "orbit_max_m": {
+          "maximum": 60,
+          "minimum": 0,
+          "type": "number"
+        },
+        "orbit_min_dps": {
+          "maximum": 720,
+          "minimum": 0,
+          "type": "number"
+        },
+        "orbit_min_m": {
+          "maximum": 60,
+          "minimum": 0,
+          "type": "number"
+        },
+        "roll_bump": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "rush_max_m": {
+          "maximum": 60,
+          "minimum": 0,
+          "type": "number"
+        },
+        "rush_min_mps": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "hug_max_m",
+        "kite_min_m",
+        "orbit_max_m",
+        "orbit_min_dps",
+        "orbit_min_m",
+        "roll_bump",
+        "rush_max_m",
+        "rush_min_mps"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "doc",
+    "finish",
+    "floor",
+    "guard",
+    "habits",
+    "meter",
+    "moves",
+    "opening_s",
+    "schema",
+    "when"
+  ],
+  "title": "gtai.boss_brain/1",
+  "type": "object"
+}

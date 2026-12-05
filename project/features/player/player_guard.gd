@@ -107,6 +107,13 @@ func blocks_melee(
 	return false
 
 
+## A blow that is no enemies.json melee row (a boss's: BossGuard) into the raised guard: `blocked`
+## counts it as a block; a drain of the whole meter breaks the guard.
+func strain(amount: float, blocked: bool) -> void:
+	melee_blocks += 1 if blocked else 0
+	_drain(amount)
+
+
 func write_state(out: StreamPeerBuffer) -> void:
 	if parry != null:
 		parry.write_state(out)

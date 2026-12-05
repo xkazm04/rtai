@@ -246,6 +246,24 @@
       "sim": false,
       "status": "live"
     },
+    "boss_brain": {
+      "added": "2026-12-05",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-05 DECISION boss-duels brain",
+      "default": "off",
+      "flag": "--boss-brain",
+      "kind": "experiment",
+      "lane": "bd-brain",
+      "note": "boss-duels night: the reactive-boss engine (features/bosses/brain): bosses read Rivet's habits and openings, pick answers and combos, dash and strafe between blows, their blows meet his guard, a downed boss can be finished; off = the distance-only picker and walk",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "boss_cam": {
       "added": "2026-12-02",
       "area": "03",
@@ -394,7 +412,7 @@
       "flag": "--bot-style",
       "kind": "dev",
       "lane": "wk-04-ai",
-      "note": "wk 04 AI-11: the gauntlet bot's play style (BotStyle); brawl = the n-series brawler, byte-identical",
+      "note": "wk 04 AI-11: the gauntlet bot's play style (BotStyle); brawl = the n-series brawler, byte-identical; boss-duels night: the boss bot (--bot=boss) reads kite, orbit, turtle, hug, duel (BossBotStyle), the gauntlet bot plays an unknown one as brawl",
       "retire": "keep: measurement option",
       "sim": false,
       "status": "live",
@@ -403,7 +421,10 @@
         "kite",
         "rush",
         "camp",
-        "duel"
+        "duel",
+        "orbit",
+        "turtle",
+        "hug"
       ]
     },
     "bot_switch": {

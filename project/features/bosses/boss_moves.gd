@@ -42,6 +42,13 @@ func idle_step(f: BossFight, target: Vector2) -> void:
 		f.body.facing = d.normalized()
 
 
+## Between attacks under --boss-brain, in place of idle_step: the brain's default (dash in on a
+## far or kiting Rivet, strafe at mid range, always face him). A boss script overrides it and may
+## read brain.seen (BossRead), brain.habits and brain.mover.
+func brain_step(f: BossFight, brain: BossBrain) -> void:
+	brain.mover.step(f, brain)
+
+
 ## Each tick of the active window. Return true when the target is struck this tick (the fight
 ## lands the damage once per attack).
 func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:

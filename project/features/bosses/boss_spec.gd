@@ -65,6 +65,8 @@ var rivet_repair_delay_s: float = -1.0
 var body_class: StringName = &"boss"
 ## The stance block (optional `stance`, read by BossStance); empty = he cannot be broken.
 var stance: Dictionary = {}
+## The `brain` block (optional, BossBrain under --boss-brain); empty = today's walk and gaps.
+var brain: Dictionary = {}
 var rng: StringName = &""
 var script_path: String = ""
 var phases: Array[Phase] = []
@@ -102,6 +104,7 @@ static func from_table(t: DataTable, boss_id: StringName) -> BossSpec:
 	s.rivet_repair_delay_s = BossAttack.opt(row, "rivet_repair_delay_s", -1.0)
 	s.body_class = StringName(str(row.get("body_class", "boss")))
 	s.stance = BossAttack.opt_object(row, "stance")
+	s.brain = BossAttack.opt_object(row, "brain")
 	s.rng = StringName(t.text(row, "rng"))
 	s.script_path = str(row.get("script", ""))
 	var atk: Dictionary = t.object(row, "attacks")

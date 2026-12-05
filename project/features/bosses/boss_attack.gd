@@ -46,6 +46,17 @@ var buff_ticks: int = 0
 ## A blow of his own body (optional `parryable`): a timed parry takes it, or it must be dodged.
 var melee: bool = false
 var parryable: bool = false
+## --boss-brain (BossBrainRow; every key optional, absent = today): the habits it answers (id ->
+## k), the rows that may chain after it (id -> ticks), the openings that waive its gap, the lead
+## of its lock (ticks of Rivet's motion), its tier (&"", &"quick", &"heavy"), whether the guard
+## takes it, and the guard meter it drains (-1 = from its damage).
+var answers: Dictionary[StringName, float] = {}
+var follows: Dictionary[StringName, int] = {}
+var punishes: Array[StringName] = []
+var lead: int = 0
+var tier: StringName = &""
+var blockable: bool = false
+var guard_drain: float = -1.0
 
 
 static func from_row(t: DataTable, p_id: String, row: Dictionary) -> BossAttack:
@@ -78,6 +89,7 @@ static func from_row(t: DataTable, p_id: String, row: Dictionary) -> BossAttack:
 	a.buff_damage_k = opt(buff, "damage_k", 1.0)
 	a.buff_speed_k = opt(buff, "speed_k", 1.0)
 	a.buff_ticks = ticks(opt(buff, "s", 0.0))
+	BossBrainRow.apply(a, row)
 	return a
 
 
