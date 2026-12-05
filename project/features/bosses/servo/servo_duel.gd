@@ -36,6 +36,8 @@ var lunge: Dictionary[StringName, float] = {}
 var lunge_standoff_m: float = 0.0
 ## Rows whose active window waits out a roll.
 var sustained: Array[StringName] = []
+## Inside this he stands his ground between attacks (no strafe).
+var stand_m: float = 0.0
 var errors: Array[String] = []
 ## Spins started by the shove (telemetry).
 var shoves: int = 0
@@ -73,6 +75,7 @@ static func from_table(t: DataTable) -> ServoDuel:
 	d.shove_hp = t.num(shove, "hp")
 	d.shove_within_m = t.num(shove, "within_m")
 	d.shove_keep = pow(0.5, SimClock.TICK_DT / maxf(t.num(shove, "half_life_s"), 0.01))
+	d.stand_m = t.num(row, "stand_m")
 	var slide: Dictionary = t.object(row, "lunge")
 	d.lunge_standoff_m = t.num(slide, "standoff_m")
 	var rows: Dictionary = t.object(slide, "rows")
@@ -109,6 +112,16 @@ func apply(f: BossFight) -> void:
 func step(f: BossFight, target: Vector2) -> void:
 	_slide(f, target)
 	_shove(f, target)
+
+
+## Between attacks with Rivet inside stand_m: he turns to face him and holds his ground. True
+## when that was his move (ServoMoves.brain_step then skips the engine's walk and strafe).
+func stands(f: BossFight, brain: BossBrain) -> bool:
+	if brain.seen.dist > stand_m or brain.mover.dashing():
+		return false
+	if brain.seen.dist > 0.01:
+		f.body.facing = brain.seen.rel / brain.seen.dist
+	return true
 
 
 ## True while `f`'s active window must not land: a sustained row and Rivet mid-roll.

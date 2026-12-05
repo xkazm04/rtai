@@ -216,6 +216,12 @@ static func carpet(at: Vector2, dir: Vector2, n: int) -> Array[Vector2]:
 	return out
 
 
+## --boss-brain: close in he stands his ground (ServoDuel.stands), else the engine's moves.
+func brain_step(f: BossFight, brain: BossBrain) -> void:
+	if duel == null or not duel.stands(f, brain):
+		super.brain_step(f, brain)
+
+
 func phase_entered(_f: BossFight, phase: int) -> void:
 	swarm.phase = phase + 1
 	if phase >= 2 and _armed:

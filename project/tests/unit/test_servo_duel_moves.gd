@@ -129,6 +129,21 @@ func test_no_lunge_on_a_rivet_in_reach() -> void:
 	assert_almost_eq(f.body.pos, from, Vector2(0.001, 0.001), "he stands and swings")
 
 
+func test_close_in_he_stands_his_ground_and_turns() -> void:
+	var f: BossFight = _servo(4)
+	var from: Vector2 = f.body.pos
+	for id: StringName in f.spec.attacks:
+		f.ready_at[id] = 100000  # no attack: only the movement
+	var at: Vector2 = from + Vector2(0.0, _duel.stand_m - 0.5)
+	@warning_ignore("return_value_discarded")
+	_steps(f, 0, 60, at)
+	assert_almost_eq(f.body.pos, from, Vector2(0.001, 0.001), "no strafe in blade reach")
+	assert_almost_eq(f.body.facing, Vector2.DOWN, Vector2(0.01, 0.01), "he faces Rivet")
+	@warning_ignore("return_value_discarded")
+	_steps(f, 60, 60, from + Vector2(0.0, _duel.stand_m + 3.0))
+	assert_gt(f.body.pos.distance_to(from), 1.0, "further out he comes in")
+
+
 func test_the_spin_waits_out_a_roll_in_place() -> void:
 	var f: BossFight = _servo(4)
 	var spin: BossAttack = f.spec.attacks[&"rotor_spin"]

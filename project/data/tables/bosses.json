@@ -467,7 +467,7 @@
           "windup_s": 1.4
         },
         "rotor_backhand": {
-          "active_s": 0.12,
+          "active_s": 0.3,
           "aim_lock_s": 0.3,
           "answers": {
             "orbit": 2,
@@ -476,7 +476,7 @@
           "arc_deg": 150,
           "blockable": true,
           "cooldown_s": 2.2,
-          "damage": 10,
+          "damage": 9,
           "doc": "--boss-brain: the other pad comes back wide (150 degrees): the second beat of the swipe combo, the one that catches a roll through the first. Blockable and parryable; chains into the spin, or the led dash when Rivet stepped back.",
           "follows": [
             {
@@ -494,12 +494,12 @@
           "min_m": 0,
           "parryable": true,
           "punish_k": 1.25,
-          "punish_s": 0.45,
+          "punish_s": 0.6,
           "punishes": [
             "roll_end"
           ],
           "range_m": 4.4,
-          "recovery_s": 0.45,
+          "recovery_s": 0.6,
           "shape": "cone",
           "tier": "quick",
           "weight": 1.5,
@@ -645,7 +645,7 @@
           "active_s": 0.5,
           "aim_lock_s": 0.3,
           "answers": {
-            "hug": 2.5,
+            "hug": 1,
             "roll_spam": 1,
             "turtle": 4
           },
@@ -674,8 +674,8 @@
           },
           "arc_deg": 100,
           "blockable": true,
-          "cooldown_s": 0.5,
-          "damage": 12,
+          "cooldown_s": 1,
+          "damage": 10,
           "doc": "--boss-brain: a quick swipe of the leading hover pad, a 100 degree cone in front of him (told 0.5 s, fixed as it starts, led a little by Rivet's motion). The guard takes it, a timed parry takes it; it chains into the backhand or the spin, and it punishes a whiffed swing, a roll's end and a reload with no gap.",
           "follows": [
             {
@@ -764,7 +764,7 @@
           "mps": 17,
           "when_m": 10
         },
-        "gap_s": 0.4,
+        "gap_s": 0.5,
         "keep_m": 3.3,
         "move_mps": 5.2,
         "strafe_k": 0.5

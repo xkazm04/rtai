@@ -289,6 +289,11 @@
           ],
           "type": "object"
         },
+        "stand_m": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
         "sustained": {
           "items": {
             "pattern": "^[a-z][a-z0-9_]*$",
@@ -303,6 +308,7 @@
         "phases",
         "shove",
         "stance",
+        "stand_m",
         "sustained"
       ],
       "type": "object"
