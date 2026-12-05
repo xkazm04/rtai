@@ -9,7 +9,7 @@
       2.1
     ]
   },
-  "doc": "Torque's own numbers (features/bosses/torque, docs/bosses/torque.md); his attacks are bosses.json rows. cars: the footprint (length, width in m) of each parked kind of his arena record, solid cover and the wall-kick's kick-off points. zigzag: his dash in weaves side to side at amp_mps, swapping side every half period_s (a kiter's rounds miss a weaving body). hop: with Rivet swinging for after_s inside inside_m of his skin (so the chain's first hit can land) and the hop off its cd_s, he hops m metres back at mps, out of the blade's reach, so the chain's next hit is a whiff his lunge punishes; hot_cd_k scales the cooldown while he is overheated. heat: 0..1, up per_attack for every tell and per_dash for every dash and hop, times phase_k of the phase, down cool_per_s; at 1 he is overheated for hot_s: walk x speed_k, the gap between attacks runs gap_k times as fast, and Rivet's hits and parries drain his stance x stance_k; then he vents for vent_s (he stands in his own steam, the stance still drains x stance_k) and the heat is back at 0. wall_kick: the tell's first share is the dart to the nearest car within reach_m (skin_m off its side), the rest the leap onto the ring. view: the placeholder body (the robot thug's parts): under a pitched view the thug's facing card at card_k of its size with the cooling pack drawn pack_h_m up his back; straight down the thug's cutout rig at size_k of Rivet's skeleton.",
+  "doc": "Torque's own numbers (features/bosses/torque, docs/bosses/torque.md); his attacks are bosses.json rows. cars: the footprint (length, width in m) of each parked kind of his arena record, solid cover and the wall-kick's kick-off points. zigzag: his dash in weaves side to side at amp_mps, swapping side every half period_s (a kiter's rounds miss a weaving body). hop: with Rivet swinging for after_s inside inside_m of his skin (so the chain's first hit can land) and the hop off its cd_s, he hops m metres back at mps, out of the blade's reach, so the chain's next hit is a whiff his lunge punishes; hot_cd_k scales the cooldown while he is overheated. heat: 0..1, up per_attack for every tell and per_dash for every dash and hop, times phase_k of the phase, down cool_per_s; at 1 he is overheated for hot_s: walk x speed_k, the gap between attacks runs gap_k times as fast, and Rivet's hits and parries drain his stance x stance_k; then he vents for vent_s (he stands in his own steam, the stance still drains x stance_k) and the heat is back at 0. wall_kick: the tell's first share is the dart to the nearest car within reach_m (skin_m off its side), the rest the leap onto the ring. spin: the spin's dart lands short_m short of the spot the ring was locked on (the ring is drawn where it lands), so he comes down beside Rivet, not on him. view: the placeholder body (the robot thug's parts): under a pitched view the thug's facing card at card_k of its size with the cooling pack drawn pack_h_m up his back; straight down the thug's cutout rig at size_k of Rivet's skeleton.",
   "heat": {
     "cool_per_s": 0.03,
     "gap_k": 2,
@@ -34,6 +34,9 @@
     "mps": 16
   },
   "schema": "gtai.torque/1",
+  "spin": {
+    "short_m": 1.3
+  },
   "view": {
     "card_k": 0.8,
     "pack_h_m": 0.95,

@@ -137,6 +137,20 @@
     "schema": {
       "const": "gtai.torque/1"
     },
+    "spin": {
+      "additionalProperties": false,
+      "properties": {
+        "short_m": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "short_m"
+      ],
+      "type": "object"
+    },
     "view": {
       "additionalProperties": false,
       "properties": {
@@ -211,14 +225,15 @@
     }
   },
   "required": [
-    "schema",
-    "doc",
     "cars",
-    "zigzag",
-    "hop",
+    "doc",
     "heat",
+    "hop",
+    "schema",
+    "spin",
+    "view",
     "wall_kick",
-    "view"
+    "zigzag"
   ],
   "type": "object"
 }

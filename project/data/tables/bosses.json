@@ -627,7 +627,7 @@
           "arc_deg": 70,
           "blockable": true,
           "cooldown_s": 0.6,
-          "damage": 10,
+          "damage": 9,
           "doc": "The right forearm follows the jab across: a second quick cone, a little longer, too heavy to turn with a parry: the guard takes it (and pays), or a step back clears it. Chains into the rivet punch or the spin.",
           "follows": [
             {
@@ -653,7 +653,7 @@
           "recovery_s": 0.3,
           "shape": "cone",
           "tier": "quick",
-          "weight": 1,
+          "weight": 1.5,
           "windup_s": 0.45
         },
         "feint": {
@@ -701,7 +701,7 @@
           "arc_deg": 80,
           "blockable": true,
           "cooldown_s": 0.3,
-          "damage": 9,
+          "damage": 7,
           "doc": "The left rivet-gun forearm snaps out: a short cone in front of him. Quick; the guard takes it, a parry turns it. Opens every combo.",
           "follows": [
             {
@@ -744,7 +744,7 @@
           },
           "blockable": true,
           "cooldown_s": 1.8,
-          "damage": 13,
+          "damage": 12,
           "doc": "The sprint in: an 11 m lunge down a lane locked well ahead of where Rivet runs, the forearm leading. Quick; the answer to a whiff from range, a reload, backing off.",
           "follows": [
             {
@@ -786,7 +786,7 @@
           },
           "blockable": true,
           "cooldown_s": 3,
-          "damage": 10,
+          "damage": 8,
           "doc": "His only reach: both forearms level and spit a short burst of rivets down a lane locked ahead of Rivet's run. Quick; the guard takes it, cover stops it (no line of sight, no hit).",
           "guard_drain": 20,
           "lead_s": 0.3,
@@ -811,7 +811,7 @@
             "turtle": 4
           },
           "cooldown_s": 2.2,
-          "damage": 24,
+          "damage": 26,
           "doc": "Both forearms cock back and drive a rivet home: a narrow lane, the heavy end of a combo. It breaks a raised guard (a turtle's answer) and comes late enough to catch a roll's end; a timed parry turns it, a side step leaves him open.",
           "max_m": 4.6,
           "min_m": 0,
@@ -833,15 +833,15 @@
           "active_s": 0.4,
           "aim_lock_s": 0.1,
           "answers": {
-            "hug": 2,
+            "hug": 1.2,
             "kite": 2,
             "orbit": 2,
             "roll_spam": 3
           },
           "blockable": true,
           "cooldown_s": 1.6,
-          "damage": 12,
-          "doc": "He darts onto a ring locked ahead of Rivet (up to 5 m) and whips a reverse-knee leg round and round: the ring about him stays live for 0.4 s, so a body at his back or flank is in it and a roll on the spot ends inside it (roll out of the ring, block or parry). Quick.",
+          "damage": 10,
+          "doc": "He darts onto a ring locked ahead of Rivet (up to 5 m) and whips a reverse-knee leg round and round: the ring about him stays live for 0.4 s, so a body at his back or flank is in it and a roll on the spot ends inside it. No parry turns a whirl: roll out of the ring, or take it on the guard (and pay). Quick.",
           "follows": [
             {
               "id": "jab",
@@ -853,7 +853,7 @@
           "leap_m": 5,
           "max_m": 6.5,
           "min_m": 0,
-          "parryable": true,
+          "parryable": false,
           "punish_k": 1.25,
           "punish_s": 0.3,
           "punishes": [
@@ -864,7 +864,7 @@
           "recovery_s": 0.4,
           "shape": "circle",
           "tier": "quick",
-          "weight": 1.2,
+          "weight": 1,
           "windup_s": 0.5
         },
         "wall_kick": {
@@ -876,7 +876,7 @@
             "orbit": 4
           },
           "cooldown_s": 4.5,
-          "damage": 24,
+          "damage": 26,
           "doc": "He darts to the nearest car, kicks off it and comes down on a ring locked ahead of Rivet: over cover, across a circle. Heavy: no guard takes it, step out of the ring; the landing leaves him open.",
           "lead_s": 0.35,
           "leap_m": 13,
@@ -906,7 +906,7 @@
         "strafe_k": 0.7
       },
       "doc": "Act 3: Torque, the fever-brained riveter (targets-2026-11-05-bosses/img/boss_torque.jpg): a wiry sprinter under Rivet's height on reverse-knee legs, rivet-gun forearms, an olive cooling pack. The pure duellist: quick jab and cross combos into a heavy rivet punch, a lunge that leads a runner, a spin against a body at his back, a short rivet burst as his only reach, a wall-kick off the lot's cars against a circler or a hider. His own moves (zigzag dash, back hop, heat) are features/bosses/torque/ and data/tables/torque.json. Moveset: docs/bosses/torque.md. Built for --boss-brain with --duel-kit and --stance.",
-      "hp": 420,
+      "hp": 380,
       "keep_m": 1.7,
       "move_mps": 6,
       "phases": [

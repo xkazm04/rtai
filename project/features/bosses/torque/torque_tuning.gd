@@ -30,6 +30,7 @@ var hot_gap_k: float = 1.0
 var kick_reach_m: float = 0.0
 var kick_share: float = 0.5
 var kick_skin_m: float = 0.0
+var spin_short_m: float = 0.0
 var size_k: float = 1.0
 var card_k: float = 1.0
 var pack_h_m: float = 0.0
@@ -61,6 +62,7 @@ static func from_table(t: DataTable) -> TorqueTuning:
 	g.kick_reach_m = t.num(kick, "reach_m")
 	g.kick_share = t.num(kick, "share")
 	g.kick_skin_m = t.num(kick, "skin_m")
+	g.spin_short_m = t.num(t.object(t.raw, "spin"), "short_m")
 	var view: Dictionary = t.object(t.raw, "view")
 	g.size_k = t.num(view, "size_k")
 	g.card_k = t.num(view, "card_k")

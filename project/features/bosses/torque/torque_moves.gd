@@ -10,6 +10,7 @@ extends BossMoves
 
 const WALL_KICK: StringName = &"wall_kick"
 const BURST: StringName = &"rivet_burst"
+const SPIN: StringName = &"spin_kick"
 
 var tuning: TorqueTuning = TorqueTuning.shipped()
 var heat: TorqueHeat = TorqueHeat.new(tuning)
@@ -139,6 +140,9 @@ func _wants_hop(f: BossFight, read: BossRead) -> bool:
 func _on_windup(attack: StringName, f: BossFight) -> void:
 	heat.add(tuning.heat_per_attack, f.phase)
 	kick_at = Vector2.INF
+	if attack == SPIN:  # he comes down beside Rivet, not on him: the ring is drawn where he lands
+		var to: Vector2 = f.origin - f.body.pos
+		f.origin -= to.limit_length(tuning.spin_short_m)
 	if attack != WALL_KICK:
 		return
 	_kick_from = f.body.pos

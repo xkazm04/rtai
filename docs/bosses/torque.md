@@ -20,8 +20,9 @@ node tools/dev/run.mjs arena --windowed --boss=torque --boss-brain=on --duel-kit
 
 He is in Rivet's face from the first second. He opens with a jab, chains a cross, and ends the
 combo with a heavy rivet punch or a spin; every blow is told (a cone, a ring, a lane) and the
-target is fixed when the tell starts. Parry the jab, take the cross on the guard or step back,
-side-step the punch and hit him while he recovers. Swing a blade in his face too long and he
+target is fixed when the tell starts. Parry the jab, take the cross and the spin on the guard or get out of
+them (no parry turns those two: violet edge), side-step or parry the punch and hit him while he
+recovers. Swing a blade in his face too long and he
 hops back out of its reach and lunges in on the whiff. Back off and he zigzags in (rounds miss a
 weaving body), lunges down a lane locked ahead of where Rivet runs, or levels both forearms for a
 short rivet burst. Circle him or hide behind a car and he kicks off the nearest car and comes
@@ -36,8 +37,8 @@ stands venting steam. Break his stance and finish him.
 | `jab` | quick | cone 2.6 m | parry or block | the opener; a whiff, a reload |
 | `cross` | quick | cone 2.9 m | block (not parryable) or step back | chains from the jab |
 | `rivet_punch` | heavy | lane 3.8 m | parry or side-step; it breaks a raised guard | a turtle, a roller (it lands late), a broken guard |
-| `spin_kick` | quick | ring 2.7 m round him | parry or block | a body at his back or flank, a roll's end |
-| `lunge` | quick | charge 9 m, led 0.25 s | parry, block or side-step | a kiter, a circler, a whiff from range, a reload |
+| `spin_kick` | quick | ring 2.7 m, darts up to 5 m onto it, led 0.35 s, live 0.4 s | block (not parryable), or roll OUT of the ring | a body at his back or flank, a roller, a kiter, a circler |
+| `lunge` | quick | charge 11 m, led 0.45 s | parry, block or side-step | a kiter, a circler, a whiff from range, a reload |
 | `rivet_burst` | quick | lane 18 m, led 0.3 s | block, or stand behind a car | a kiter (his only reach; phases 1-2) |
 | `wall_kick` | heavy | ring 2.3 m, leaps up to 13 m, led 0.35 s | step out of the ring | a circler, a hider (phase 2 on) |
 | `feint` | - | a jab's cone, no blow | do not roll | a roller, a turtle (phase 2 on) |
@@ -50,8 +51,12 @@ Openings (`punishes`): a whiff (jab close, lunge from range), a reload (jab, lun
 ## His own moves (`TorqueMoves`, `torque.json`)
 
 - **Zigzag dash.** The brain's dash in (beyond 7 m, or against a kiter) weaves side to side.
-- **Back hop.** Rivet swinging inside 2 m of his skin: he hops 3.2 m back, once per 2.6 s
-  (shorter while overheated). The chain's next hit whiffs, and a whiff is an opening.
+- **Back hop.** Rivet swinging inside 2 m of his skin for 0.22 s (the chain's first hit can
+  land): he hops 3.2 m back, once per 2.6 s (shorter while overheated). The chain's next hit
+  whiffs, and a whiff is an opening.
+- **A roll never spends a live blow.** While Rivet rolls, a blow whose window is still open
+  waits; the spin's ring stays live 0.4 s, longer than a roll's i-frames, so a roll on the spot
+  ends inside it. Roll out of the ring (a roll covers 3.2 m, the ring is 2.7 m).
 - **Wall-kick.** The tell's first half is the dart to the nearest parked car within 12 m, the
   second half the leap from the car to the ring. No car in reach: a plain leap.
 - **Line of sight.** The rivet burst does not hit through a car.
@@ -68,9 +73,11 @@ Openings (`punishes`): a whiff (jab close, lunge from range), a reload (jab, lun
 
 ## Body (placeholder)
 
-The robot thug's cutout rig at 0.8 of Rivet's skeleton (`TorqueBodyView`), the olive pack and
-its two stacks drawn on his back; the stacks glow amber and steam with the heat, a plume stands
-over him while he vents, a dash leaves pale ghosts of his body. No generated sprite yet.
+Under a pitched view: the robot thug's facing card at 0.8 of its size, tinted toward the
+sheet's rust (`TorqueCard`); straight down: the thug's cutout rig. The olive pack and its two
+stacks are drawn on his back (`TorqueFx`); the stacks glow amber and steam with the heat, a
+plume stands over him while he vents, a dash leaves pale ghosts of his body. No sprite of his
+own yet: the reverse-knee legs and rivet-gun forearms of the sheet are not on screen.
 
 ## Measured
 

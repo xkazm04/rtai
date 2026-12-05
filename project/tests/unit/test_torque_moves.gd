@@ -164,3 +164,12 @@ func test_a_roll_on_the_spot_ends_inside_the_spin() -> void:
 	assert_gt(a.active, int(iframes), "the ring outlasts a roll's i-frames")
 	var roll_m: float = roll["roll_m"]
 	assert_gt(roll_m, a.radius_m, "and a roll out of it clears it")
+
+
+func test_the_spin_lands_beside_rivet_and_its_ring_still_holds_him() -> void:
+	var a: BossAttack = _fight.spec.attacks[&"spin_kick"]
+	var rivet: Vector2 = _fight.body.pos + Vector2(-4, 0)
+	_fight.begin(a, rivet)
+	assert_almost_eq(_fight.origin.distance_to(rivet), _t.spin_short_m, 0.01, "short of him")
+	assert_true(BossZone.hits(a, _fight.origin, _fight.aim, rivet, 0.6), "the ring holds him")
+	assert_lt(_t.spin_short_m + 0.6, a.radius_m, "well inside it")
