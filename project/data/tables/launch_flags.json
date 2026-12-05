@@ -924,6 +924,24 @@
       "sim": false,
       "status": "live"
     },
+    "duel_kit": {
+      "added": "2026-12-05",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-05 DECISION boss-duels kit",
+      "default": "off",
+      "flag": "--duel-kit",
+      "kind": "experiment",
+      "lane": "bd-kit",
+      "note": "Rivet's duel kit: blade chains (claw, katana, plasma sword, electro baton), a swing's recovery cancels into roll or dash, each swing steps in on the nearest enemy ahead",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "edge_marks": {
       "added": "2026-12-01",
       "area": "02",

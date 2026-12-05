@@ -33,6 +33,16 @@ var deflect_m: float = 0.0
 ## strike, in degrees about his feet; 0 = upright.
 var lean_back_deg: float = 0.0
 var lean_in_deg: float = 0.0
+## --duel-kit: the row's `duel` block runs (its chain in `hits`, single_swing off) and each swing
+## steps in (MeleeStep): at most step_m toward an enemy inside step_cone_dot of the aim and
+## step_reach_m of Rivet's edge, stopping step_keep_k of the hit's reach short of the body's edge.
+## Plain fields, read here: MeleeLethal's static initializer loads this table before any other
+## melee script's functions can be called.
+var duel: bool = false
+var step_m: float = 0.0
+var step_reach_m: float = 0.0
+var step_cone_dot: float = 1.0
+var step_keep_k: float = 1.0
 var errors: Array[String] = []
 var _single: Array[MeleeHit] = []
 var _chain: Array[MeleeHit] = []
@@ -129,7 +139,18 @@ static func _read_combo(t: DataTable, combo: Dictionary, m: MeleeTable) -> void:
 	if combo.has("swing") or m.single_swing:
 		m.swing_style = StringName(t.text(combo, "swing_style"))
 		m._single.append(_read_hit(t, t.object(combo, "swing")))
-	for raw: Variant in t.array(combo, "hits"):
+	var rows: Dictionary = combo
+	if MeleeHit.duel and combo.has("duel"):  # the duel block replaces the single swing
+		rows = t.object(combo, "duel")
+		m.duel = true
+		m.single_swing = false
+		m.step_m = t.num(rows, "step_m")
+		m.step_reach_m = t.num(rows, "step_reach_m")
+		m.step_cone_dot = t.num(rows, "step_cone_dot")
+		m.step_keep_k = t.num(rows, "step_keep_k")
+		m.cancel_ticks = t.integer(rows, "cancel_ticks")
+		m.combo_window_ticks = t.integer(rows, "combo_window_ticks")
+	for raw: Variant in t.array(rows, "hits"):
 		var row: Dictionary = raw if raw is Dictionary else {}
 		m._chain.append(_read_hit(t, row))
 
@@ -150,6 +171,8 @@ static func _read_hit(t: DataTable, row: Dictionary) -> MeleeHit:
 	if row.has("stun_ticks"):
 		h.stun_ticks = t.integer(row, "stun_ticks")
 		h.chain_hops = t.integer(row, "chain_hops")
+	if row.has("step_m"):
+		h.step_m = t.num(row, "step_m")
 	if row.has("lunge_m"):
 		h.lunge_m = t.num(row, "lunge_m")
 	if row.has("lunge_ticks"):

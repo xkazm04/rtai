@@ -89,7 +89,7 @@ static func pit_damage(
 
 ## The quick rake owns the finisher. Archived three-hit combos keep their own damage rows.
 static func _finishes_humans(table: MeleeTable) -> bool:
-	return table.kills_human and (table.id != MeleeTable.CLAW or table.single_swing)
+	return table.kills_human and (table.id != MeleeTable.CLAW or table.single_swing or table.duel)
 
 
 static func death_kind(kind: StringName) -> StringName:
