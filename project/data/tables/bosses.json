@@ -652,7 +652,7 @@
         "strafe_k": 0.5
       },
       "doc": "Finale: General Krump, the loud, vain human general in a powered command suit (targets-2026-11-05-bosses/img/boss_finale_krump.jpg). Two parts: the SUIT (the medal shield turns gunfire back, fists, stomp, megaphone, shield charge, airstrikes), then he EJECTS and the last stand is a fast sabre duel. Moveset: docs/bosses/krump.md; his own numbers: data/tables/krump.json.",
-      "hp": 340,
+      "hp": 320,
       "keep_m": 3.2,
       "move_mps": 3.6,
       "phases": [
@@ -696,7 +696,7 @@
           ],
           "doc": "The suit is done: he ejects behind it and fights on foot with sabre and sidearm, fast and cowardly (he dodges a swing, then lunges).",
           "gap_s": 0.6,
-          "hp_below": 0.24,
+          "hp_below": 0.2,
           "id": "last_stand",
           "transition_s": 2.5
         }

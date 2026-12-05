@@ -15,7 +15,7 @@ Two parts. The SUIT is big, and distance from it is never safe: the medal shield
 turns Rivet's own rounds back at him, a kiter gets a jet dash, a shield charge down a lane locked
 ahead of him and airstrikes, a turtle gets the megaphone, a hugger the backhand and the stomp.
 The way in is the blade, the punish window after each of his blows (the shield drops) and his
-back. At 24 % he EJECTS: the suit stays on the floor as cover and the general fights on foot, small,
+back. At 20 % he EJECTS: the suit stays on the floor as cover and the general fights on foot, small,
 faster than Rivet's walk, with sabre combos and a pistol. He is a coward: he hops out of the first
 swing aimed at him and lunges at the whiff. Parry the lunge and he breaks.
 
