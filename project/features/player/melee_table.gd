@@ -33,6 +33,11 @@ var deflect_m: float = 0.0
 ## strike, in degrees about his feet; 0 = upright.
 var lean_back_deg: float = 0.0
 var lean_in_deg: float = 0.0
+## --duel-kit: non-null = the row's `duel` block runs (its chain, a step-in on these numbers).
+var step: MeleeStepSpec = null
+var duel: bool:
+	get:
+		return step != null
 var errors: Array[String] = []
 var _single: Array[MeleeHit] = []
 var _chain: Array[MeleeHit] = []
@@ -129,7 +134,14 @@ static func _read_combo(t: DataTable, combo: Dictionary, m: MeleeTable) -> void:
 	if combo.has("swing") or m.single_swing:
 		m.swing_style = StringName(t.text(combo, "swing_style"))
 		m._single.append(_read_hit(t, t.object(combo, "swing")))
-	for raw: Variant in t.array(combo, "hits"):
+	var rows: Dictionary = combo
+	if MeleeHit.duel and combo.has("duel"):  # the duel block replaces the single swing
+		rows = t.object(combo, "duel")
+		m.step = MeleeStepSpec.read(t, rows)
+		m.single_swing = false
+		m.cancel_ticks = t.integer(rows, "cancel_ticks")
+		m.combo_window_ticks = t.integer(rows, "combo_window_ticks")
+	for raw: Variant in t.array(rows, "hits"):
 		var row: Dictionary = raw if raw is Dictionary else {}
 		m._chain.append(_read_hit(t, row))
 
@@ -150,6 +162,8 @@ static func _read_hit(t: DataTable, row: Dictionary) -> MeleeHit:
 	if row.has("stun_ticks"):
 		h.stun_ticks = t.integer(row, "stun_ticks")
 		h.chain_hops = t.integer(row, "chain_hops")
+	if row.has("step_m"):
+		h.step_m = t.num(row, "step_m")
 	if row.has("lunge_m"):
 		h.lunge_m = t.num(row, "lunge_m")
 	if row.has("lunge_ticks"):
