@@ -1,0 +1,102 @@
+class_name TorqueFx
+extends Node2D
+## What Torque's body shows beside the placeholder card or rig (render only), in the cast's px:
+## the olive cooling pack on his back with its two stacks, glowing amber as the heat builds;
+## steam off the stacks, a standing white plume while he vents; pale ghosts of his body along a
+## dash, a hop, a lunge or a kick (his speed is the read). The heat is on his own body, never on
+## the floor.
+
+const OLIVE: Color = Color("#6B7340")
+const OLIVE_DARK: Color = Color("#3F4526")
+const STEEL: Color = Color("#8E8B86")
+## The palette's amber (fire, heat) and ink.
+const AMBER: Color = Color("#edab42")
+const INK: Color = Color("#17131B")
+const STEAM: Color = Color(0.95, 0.93, 0.88, 0.6)
+## A body moving faster than this leaves ghosts (m/s).
+const GHOST_MPS: float = 11.0
+const GHOSTS: int = 6
+const PUFFS: int = 7
+## The pack's half size against his radius.
+const PACK_K: float = 0.75
+
+var _fight: BossFight = null
+var _moves: TorqueMoves = null
+var _standing: bool = false
+var _trail: Array[Vector2] = []
+var _last: Vector2 = Vector2.INF
+var _tick: int = -1
+var _frame: int = 0
+
+
+## Once per frame, after the body is posed: `standing` = the pitched card (the pack rides his
+## back at pack_h_m), else the top-down rig (the pack lies behind him).
+func follow(f: BossFight, moves: TorqueMoves, standing: bool) -> void:
+	_fight = f
+	_moves = moves
+	_standing = standing
+	_frame += 1
+	var at: Vector2 = f.body.pos * SimConst.PX_PER_M
+	if f.now() != _tick:
+		var steps: int = maxi(f.now() - _tick, 1)
+		var mps: float = at.distance_to(_last) / SimConst.PX_PER_M / (SimClock.TICK_DT * steps)
+		if _last != Vector2.INF and mps > GHOST_MPS:
+			_trail.append(_last)
+		elif not _trail.is_empty():
+			_trail.remove_at(0)
+		while _trail.size() > GHOSTS:
+			_trail.remove_at(0)
+		_last = at
+		_tick = f.now()
+	# over the card when his back is to the camera, under it when he faces it
+	z_index = 1 if not standing or f.body.facing.y < 0.0 else -1
+	queue_redraw()
+
+
+func _draw() -> void:
+	if _fight == null:
+		return
+	var r: float = _fight.body.radius_m * SimConst.PX_PER_M
+	var up: Vector2 = Vector2.ZERO
+	if _standing:
+		up = ViewMode.shared().lift_at(to_global(_last), _moves.tuning.pack_h_m)
+	for i: int in _trail.size():  # the ghosts: pale bodies along the way he came
+		var k: float = float(i + 1) / float(_trail.size() + 1)
+		var ghost: Vector2 = _trail[i] + up * 0.6
+		draw_circle(ghost, r * (0.5 + 0.4 * k), Color(STEEL, 0.1 + 0.22 * k))
+	if _fight.state == BossFight.State.DEFEATED:
+		return
+	var heat: TorqueHeat = _moves.heat
+	var glow: float = 1.0 if heat.state != TorqueHeat.State.COOL else heat.level
+	var back: Vector2 = -_fight.body.facing
+	var at: Vector2 = _last + up + back * r * (0.45 if _standing else 0.75)
+	_pack(at, back, r * PACK_K, glow)
+	_steam(at, r, glow, heat.state == TorqueHeat.State.VENT)
+
+
+## The olive pack and its two stacks, glowing amber with the heat.
+func _pack(at: Vector2, back: Vector2, r: float, glow: float) -> void:
+	var side: Vector2 = back.orthogonal()
+	var box: PackedVector2Array = PackedVector2Array()
+	for c: Vector2 in [Vector2(-0.6, -1), Vector2(0.6, -1), Vector2(0.6, 1), Vector2(-0.6, 1)]:
+		@warning_ignore("return_value_discarded")
+		box.append(at + back * c.x * r + side * c.y * r)
+	draw_colored_polygon(box, OLIVE.lerp(AMBER, glow * 0.55))
+	draw_polyline(box + PackedVector2Array([box[0]]), OLIVE_DARK, 1.5)
+	for s: float in [-0.55, 0.55]:
+		var stack: Vector2 = at + side * s * r
+		draw_circle(stack, r * 0.42, INK)
+		draw_circle(stack, r * 0.28, STEEL.lerp(AMBER, glow))
+
+
+## Steam off the stacks: puffs that drift up; a tall standing plume through the vent.
+func _steam(at: Vector2, r: float, glow: float, venting: bool) -> void:
+	if glow < 0.4:
+		return
+	var n: int = PUFFS if glow >= 1.0 else 3
+	for i: int in n:
+		var t: float = fmod(float(_frame) * 0.03 + float(i) / float(n), 1.0)
+		var sway: float = sin(float(_frame) * 0.11 + float(i) * 1.9) * r * 0.5
+		var rise: float = (3.2 if venting else 1.6) * r * t
+		var size: float = r * (0.3 + (1.0 if venting else 0.55) * t)
+		draw_circle(at + Vector2(sway, -rise), size, Color(STEAM, STEAM.a * (1.0 - t)))

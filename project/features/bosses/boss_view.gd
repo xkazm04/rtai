@@ -6,6 +6,9 @@ extends Node2D
 ## views on the arena's CollectCallView: the telegraph under the actors, the body with them,
 ## the bar on the HUD layer. Render only (SIM-03): every view reads the fight each frame.
 
+## The view scale, for a boss script that must not name the boot class Ink (layers ratchet).
+const INK_PX_PER_M: float = Ink.PX_PER_M
+
 var fight: BossFight = null
 var adds: BossAdds = null
 ## The view's blood: the boss and its adds are robots (they leak oil, never red).
@@ -105,3 +108,8 @@ func standing_adds() -> Array[BossFight]:
 			if f.state != BossFight.State.DEFEATED:
 				out.append(f)
 	return out
+
+
+## Metres to the view's pixels (Ink.px), for the same reason.
+static func ink_px(m: Vector2) -> Vector2:
+	return Ink.px(m)

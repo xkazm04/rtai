@@ -1,0 +1,239 @@
+{
+  "$id": "gtai.torque/1",
+  "additionalProperties": false,
+  "properties": {
+    "cars": {
+      "additionalProperties": {
+        "items": {
+          "maximum": 12,
+          "minimum": 0.5,
+          "type": "number"
+        },
+        "maxItems": 2,
+        "minItems": 2,
+        "type": "array"
+      },
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "type": "object"
+    },
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "heat": {
+      "additionalProperties": false,
+      "properties": {
+        "cool_per_s": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "gap_k": {
+          "maximum": 4,
+          "minimum": 1,
+          "type": "number"
+        },
+        "hot_s": {
+          "maximum": 30,
+          "minimum": 0.5,
+          "type": "number"
+        },
+        "per_attack": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "per_dash": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "phase_k": {
+          "items": {
+            "maximum": 10,
+            "minimum": 0,
+            "type": "number"
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "type": "array"
+        },
+        "speed_k": {
+          "maximum": 3,
+          "minimum": 1,
+          "type": "number"
+        },
+        "stance_k": {
+          "maximum": 5,
+          "minimum": 1,
+          "type": "number"
+        },
+        "vent_s": {
+          "maximum": 2.5,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "cool_per_s",
+        "gap_k",
+        "hot_s",
+        "per_attack",
+        "per_dash",
+        "phase_k",
+        "speed_k",
+        "stance_k",
+        "vent_s"
+      ],
+      "type": "object"
+    },
+    "hop": {
+      "additionalProperties": false,
+      "properties": {
+        "after_s": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "cd_s": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
+        "hot_cd_k": {
+          "maximum": 2,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "inside_m": {
+          "maximum": 10,
+          "minimum": 0,
+          "type": "number"
+        },
+        "m": {
+          "maximum": 10,
+          "minimum": 0.5,
+          "type": "number"
+        },
+        "mps": {
+          "maximum": 40,
+          "minimum": 1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "after_s",
+        "cd_s",
+        "hot_cd_k",
+        "inside_m",
+        "m",
+        "mps"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.torque/1"
+    },
+    "spin": {
+      "additionalProperties": false,
+      "properties": {
+        "short_m": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "short_m"
+      ],
+      "type": "object"
+    },
+    "view": {
+      "additionalProperties": false,
+      "properties": {
+        "card_k": {
+          "maximum": 1.5,
+          "minimum": 0.4,
+          "type": "number"
+        },
+        "pack_h_m": {
+          "maximum": 3,
+          "minimum": 0,
+          "type": "number"
+        },
+        "size_k": {
+          "maximum": 1.5,
+          "minimum": 0.4,
+          "type": "number"
+        }
+      },
+      "required": [
+        "card_k",
+        "pack_h_m",
+        "size_k"
+      ],
+      "type": "object"
+    },
+    "wall_kick": {
+      "additionalProperties": false,
+      "properties": {
+        "reach_m": {
+          "maximum": 40,
+          "minimum": 0,
+          "type": "number"
+        },
+        "share": {
+          "maximum": 0.8,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "skin_m": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "reach_m",
+        "share",
+        "skin_m"
+      ],
+      "type": "object"
+    },
+    "zigzag": {
+      "additionalProperties": false,
+      "properties": {
+        "amp_mps": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
+        "period_s": {
+          "maximum": 2,
+          "minimum": 0.05,
+          "type": "number"
+        }
+      },
+      "required": [
+        "amp_mps",
+        "period_s"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "cars",
+    "doc",
+    "heat",
+    "hop",
+    "schema",
+    "spin",
+    "view",
+    "wall_kick",
+    "zigzag"
+  ],
+  "type": "object"
+}
