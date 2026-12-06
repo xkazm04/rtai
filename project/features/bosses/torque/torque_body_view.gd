@@ -11,6 +11,8 @@ const HIT_SHOVE: float = 26.0
 const MAX_STEPS: int = 4
 ## The thug card's gunmetal lifted toward the sheet's rusty tan, so he reads against the lot.
 const RUST: Color = Color(1.3, 1.12, 0.9)
+## Overheated, his whole body burns toward amber (the heat is on him, never on the floor).
+const HOT: Color = Color(1.6, 1.05, 0.55)
 ## Which arm strikes per attack (BodyPlan.L / R); the others swap by tick.
 const ARMS: Dictionary[StringName, int] = {&"jab": BodyPlan.L, &"cross": BodyPlan.R}
 
@@ -55,8 +57,10 @@ func _pose_card(sheets: CastCards.Sheets) -> void:
 	if _card == null:
 		_card = TorqueCard.new()
 		_card.size_k = moves().tuning.card_k
-		_card.modulate = RUST
 		_cast.add_child(_card)
+	var heat: TorqueHeat = moves().heat
+	var glow: float = 1.0 if heat.state != TorqueHeat.State.COOL else heat.level * 0.4
+	_card.modulate = RUST.lerp(HOT, glow)
 	_card.pose.sheets = sheets
 	_card.update_boss(fight)
 	_card.sync_tint(fight.now() - fight.body.hurt_tick < 4 and fight.body.alive())

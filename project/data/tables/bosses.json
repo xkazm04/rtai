@@ -644,6 +644,7 @@
             }
           ],
           "guard_drain": 36,
+          "lead_s": 0.3,
           "max_m": 3.8,
           "min_m": 0,
           "parryable": false,
@@ -696,13 +697,14 @@
           "aim_lock_s": 0.1,
           "answers": {
             "hug": 0.5,
+            "orbit": 0.5,
             "rush": 1
           },
           "arc_deg": 80,
           "blockable": true,
           "cooldown_s": 0.3,
           "damage": 7,
-          "doc": "The left rivet-gun forearm snaps out: a short cone in front of him. Quick; the guard takes it, a parry turns it. Opens every combo.",
+          "doc": "The left rivet-gun forearm snaps out: a short cone in front of him, aimed a beat ahead of a body that circles him. Quick; the guard takes it, a parry turns it. Opens every combo.",
           "follows": [
             {
               "id": "cross",
@@ -718,6 +720,7 @@
             }
           ],
           "guard_drain": 26,
+          "lead_s": 0.3,
           "max_m": 3.4,
           "min_m": 0,
           "parryable": true,

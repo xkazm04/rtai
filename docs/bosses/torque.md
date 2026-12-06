@@ -34,8 +34,8 @@ stands venting steam. Break his stance and finish him.
 
 | Row | Tier | Shape | Answer it | He uses it against |
 |---|---|---|---|---|
-| `jab` | quick | cone 2.6 m | parry or block | the opener; a whiff, a reload |
-| `cross` | quick | cone 2.9 m | block (not parryable) or step back | chains from the jab |
+| `jab` | quick | cone 2.6 m, led 0.3 s | parry or block | the opener; a body circling him close; a whiff, a reload |
+| `cross` | quick | cone 2.9 m, led 0.3 s | block (not parryable) or step back | chains from the jab |
 | `rivet_punch` | heavy | lane 3.8 m | parry or side-step; it breaks a raised guard | a turtle, a roller (it lands late), a broken guard |
 | `spin_kick` | quick | ring 2.7 m, darts up to 5 m onto it, led 0.35 s, live 0.4 s | block (not parryable), or roll OUT of the ring | a body at his back or flank, a roller, a kiter, a circler |
 | `lunge` | quick | charge 11 m, led 0.45 s | parry, block or side-step | a kiter, a circler, a whiff from range, a reload |
@@ -79,10 +79,26 @@ stacks are drawn on his back (`TorqueFx`); the stacks glow amber and steam with 
 plume stands over him while he vents, a dash leaves pale ghosts of his body. No sprite of his
 own yet: the reverse-knee legs and rivet-gun forearms of the sheet are not on screen.
 
-## Measured
+## Measured (2026-12-06, 10 seeds, bots only, hp 380)
 
-See the lane report (boss-duels night, 2026-12-05) for the table; re-measure with
+`--boss-brain=on --duel-kit=on --stance=on`, 160 s cap per run:
+
+| Style | Wins | Fight (wins) | Taken / fight | Taken / min | Dealt / min | Beyond 12 m | Longest idle |
+|---|---|---|---|---|---|---|---|
+| duel | 9 / 10 | 59-97 s (mean 75) | 60 | 43 | 299 | 0.4 % | 2.5 s |
+| kite | 0 / 10 (91 % dealt) | - | 72 | 27 | 129 | 1.7 % | 2.4 s |
+| orbit | 0 / 10 (88 % dealt) | - | 70 | 26 | 126 | 0.2 % | 2.3 s |
+| hug | 2 / 10 at 158 s | - | 36 | 13 | 141 | 0.2 % | 2.3 s |
+| turtle | 0 / 10, 50 deaths | - | 575 | 224 | 36 | - | 2.4 s |
+
+Duel, all ten fights: 246 blows blocked, 237 parried, 30 stance breaks, 29 finishers, 20 openings
+punished, 452 chained blows, 72 back hops, 31 overheats. `--stance` off (same flags without it):
+duel wins 10 / 10 in 91-110 s taking 83 a fight (lowest hp left 8-31: tight). No script error in
+any run. The exploit bots dodge perfectly, so they take less per minute than the duel bot; what
+they lose is damage dealt (under half) and the kill inside the cap.
+
+Re-measure with
 
 ```
-node tools/bosses/numbers.mjs --boss=torque --seeds=1-10 --styles=duel,kite,orbit,turtle,hug --quit=10800 --game-flag=--boss-brain=on --game-flag=--duel-kit=on --game-flag=--stance=on
+node tools/bosses/numbers.mjs --boss=torque --seeds=1-10 --styles=duel,kite,orbit,turtle,hug --quit=9600 --game-flag=--boss-brain=on --game-flag=--duel-kit=on --game-flag=--stance=on
 ```
