@@ -8,6 +8,9 @@ extends Node2D
 
 ## The view scale, for a boss script that must not name the boot class Ink (layers ratchet).
 const INK_PX_PER_M: float = Ink.PX_PER_M
+const INK_INK: Color = Ink.INK
+const INK_CREAM: Color = Ink.CREAM
+const INK_VERMILION: Color = Ink.VERMILION
 
 var fight: BossFight = null
 var adds: BossAdds = null
