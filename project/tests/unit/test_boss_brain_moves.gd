@@ -56,7 +56,7 @@ func test_the_default_movement_dashes_at_a_far_rivet() -> void:
 
 
 func test_a_boss_without_a_brain_block_walks_as_today() -> void:
-	_enter(&"servo", 0)
+	_enter(&"king_gang", 0)  # servo gained a brain block on the boss-duels night
 	assert_true(_fight.spec.brain.is_empty())
 	_fight.moves = BossMoves.new()
 	_only([])
