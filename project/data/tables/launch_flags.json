@@ -1,5 +1,23 @@
 {
   "flags": {
+    "acid_look": {
+      "added": "2026-12-05",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-05 DECISION weekend-lab",
+      "default": "off",
+      "flag": "--acid-look",
+      "kind": "experiment",
+      "lane": "bw-look",
+      "note": "weekend lab: one arena in a saturated colour pair; the palette rule is suspended there only",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "alley_print": {
       "added": "2026-12-02",
       "area": "07",
@@ -228,6 +246,24 @@
       "sim": false,
       "status": "live"
     },
+    "boss_brain": {
+      "added": "2026-12-05",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-05 DECISION boss-duels brain",
+      "default": "off",
+      "flag": "--boss-brain",
+      "kind": "experiment",
+      "lane": "bd-brain",
+      "note": "boss-duels night: the reactive-boss engine (features/bosses/brain): bosses read Rivet's habits and openings, pick answers and combos, dash and strafe between blows, their blows meet his guard, a downed boss can be finished; off = the distance-only picker and walk",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "boss_cam": {
       "added": "2026-12-02",
       "area": "03",
@@ -336,6 +372,17 @@
       "sim": false,
       "status": "live"
     },
+    "bot_parry": {
+      "added": "2026-12-04",
+      "area": "03",
+      "flag": "--bot-parry",
+      "kind": "dev",
+      "lane": "bw-boss",
+      "note": "weekend lab: the boss bot parries the blows a parry takes (--stance=on)",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
     "bot_salt": {
       "added": "2026-12-01",
       "area": "02",
@@ -365,7 +412,7 @@
       "flag": "--bot-style",
       "kind": "dev",
       "lane": "wk-04-ai",
-      "note": "wk 04 AI-11: the gauntlet bot's play style (BotStyle); brawl = the n-series brawler, byte-identical",
+      "note": "wk 04 AI-11: the gauntlet bot's play style (BotStyle); brawl = the n-series brawler, byte-identical; boss-duels night: the boss bot (--bot=boss) reads kite, orbit, turtle, hug, duel (BossBotStyle), the gauntlet bot plays an unknown one as brawl",
       "retire": "keep: measurement option",
       "sim": false,
       "status": "live",
@@ -373,7 +420,11 @@
         "brawl",
         "kite",
         "rush",
-        "camp"
+        "camp",
+        "duel",
+        "orbit",
+        "turtle",
+        "hug"
       ]
     },
     "bot_switch": {
@@ -893,6 +944,24 @@
       "retire": "keep: dev",
       "sim": false,
       "status": "live"
+    },
+    "duel_kit": {
+      "added": "2026-12-05",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-05 DECISION boss-duels kit",
+      "default": "off",
+      "flag": "--duel-kit",
+      "kind": "experiment",
+      "lane": "bd-kit",
+      "note": "Rivet's duel kit: blade chains (claw, katana, plasma sword, electro baton), a swing's recovery cancels into roll or dash, each swing steps in on the nearest enemy ahead",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "edge_marks": {
       "added": "2026-12-01",
@@ -2186,6 +2255,24 @@
         "quest1"
       ]
     },
+    "overclock": {
+      "added": "2026-12-05",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-05 DECISION weekend-lab",
+      "default": "off",
+      "flag": "--overclock",
+      "kind": "experiment",
+      "lane": "bw-clock",
+      "note": "weekend lab: the performance meter that raises enemy behaviour and pays recoverable health",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "own_pieces": {
       "added": "2026-12-01",
       "area": "03",
@@ -3254,6 +3341,43 @@
       "retire": "keep: dev",
       "sim": false,
       "status": "live"
+    },
+    "stance": {
+      "added": "2026-12-05",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-05 DECISION weekend-lab",
+      "default": "off",
+      "flag": "--stance",
+      "kind": "experiment",
+      "lane": "bw-stance",
+      "note": "weekend lab: timed parry, enemy stance bars and finishers",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "stance_ammo": {
+      "added": "2026-12-05",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-05 DECISION weekend-lab",
+      "default": "off",
+      "flag": "--stance-ammo",
+      "kind": "experiment",
+      "lane": "bw-stance",
+      "note": "weekend lab: reload = a finisher refills the magazine; only = finishers are the only refill",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "reload",
+        "only"
+      ]
     },
     "start_loadout": {
       "added": "2026-12-02",

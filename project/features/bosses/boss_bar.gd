@@ -30,6 +30,8 @@ const COUNT_PX_COMPACT: int = 18
 var fight: BossFight = null
 ## n8-hud: the boss's face for the crest (BossView.attach fills it from PortraitBook); null = none.
 var crest: Texture2D = null
+## More paper under the bar (the stance bar's line).
+var deeper: float = 0.0
 ## The pale trail (lost hp); below 0 until the first frame sets it to the fight's hp (a
 ## --phase=N start never falls from a full bar).
 var _trail: float = -1.0
@@ -57,7 +59,7 @@ func _draw() -> void:
 	var w: float = size.x * WIDTH_K
 	var r: Rect2 = Rect2(Vector2((size.x - w) * 0.5, TOP), Vector2(w, BAR_H))
 	if PAPER:
-		HudPaper.draw(self, paper_of(r))
+		HudPaper.draw(self, paper_of(r).grow_side(SIDE_BOTTOM, deeper))
 	draw_rect(r.grow(3.0), Ink.INK)
 	draw_rect(r, Color(Ink.CREAM, 0.25))
 	draw_rect(Rect2(r.position, Vector2(w * _trail, BAR_H)), Color(Ink.CREAM, 0.7))

@@ -1,0 +1,96 @@
+# The reactive-boss engine (`--boss-brain`)
+
+Experiment, default off. With it off `BossFight` runs the old distance-only picker and walk, byte for byte.
+Code: `project/features/bosses/brain/`. Numbers: `project/data/tables/boss_brain.json`. A boss lane writes
+data in `bosses.json` and, when it needs its own movement, overrides one method of its `BossMoves` script.
+
+## What runs each tick
+
+1. `BossHook.step` calls `BossBrain.tick(stage, hook)`: the meter (always), then `brain.read(stage, fight)`
+   fills `brain.seen` (`BossRead`) and steps `brain.habits` (`BossHabits`), then the finisher.
+2. `BossFight.step`, state IDLE, calls `brain.idle(fight, target)`:
+   `fight.moves.brain_step(fight, brain)` moves the body, then `BossPicker.pick(...)` may start an attack
+   through `fight.begin(attack, target)`.
+3. `BossHook` passes the hit through `BossStance.meet` (parry) and then `BossGuard.meet` (block, guard break).
+
+## What a boss can read (`brain.seen`)
+
+`dist`, `rel` (Rivet - boss), `vel`, `closing` (m/s, + = coming in), `orbit_dps` (signed), `behind`,
+`guarding`, `rolling`, `rolled`, `sprinting`, `los_blocked`, `shooting`, `swinging`, `hp_frac` (Rivet's),
+`opening` (`&""`, `&"whiff"`, `&"roll_end"`, `&"reload"`, `&"guard_broken"`; readable for `opening_s`).
+
+Habits (`brain.habits.level(id)` 0..1, `top()`): `kite` (beyond 12 m), `orbit` (circling at 4-13 m),
+`turtle` (guard up), `hide` (no line of sight), `roll_spam`, `hug` (inside 3.4 m), `rush` (closing fast).
+A level rises over `rise_s` while its condition holds and halves every `half_life_s` after; it counts from
+`floor` (0.35).
+
+## Attack row keys (all optional; absent = today)
+
+| Key | Meaning |
+|---|---|
+| `answers: {habit: k}` | pick weight = `weight` x (1 + sum of k x level). A negative k makes the row rarer. |
+| `follows: [{id, within_s}]` | on THIS row: rows that may start within `within_s` of its recovery ending, no gap (a combo). The band and the cooldown of the follower still apply, and it must be in the phase's `attacks`. |
+| `punishes: [opening]` | the gap is waived for this row while Rivet shows that opening. |
+| `lead_s` | the tell locks on its first tick at Rivet's position + velocity x `lead_s` (the ring is fixed: a step out dodges). |
+| `tier` | `quick` (tell 0.45-0.6 s, at most 15 % of Rivet's hp, blockable or parryable) or `heavy` (tell 0.9 s or more). A heavy row that is not `blockable` breaks a raised guard. |
+| `blockable` | the raised guard, facing the boss, takes it: chip `damage x guard.chip_k`, drain `guard_drain`. |
+| `guard_drain` | guard meter (0-100) a block costs; absent = `damage x guard.drain_per_hp`. |
+
+Pick order: a chain, else an opening, else (once the gap is over) every row of the phase in its band and off
+cooldown. `fight.brain.why` says which (`chain`, `opening`, a habit id, `none`).
+
+## Boss row keys
+
+- `brain: {gap_s, move_mps, keep_m, strafe_k, dash: {mps, m, cd_s, when_m}}`. `gap_s` replaces every phase's
+  `gap_s`. With the block, `BossBrainMoves` moves the boss: it always faces Rivet, dashes `dash.m` metres at
+  `dash.mps` when he is beyond `dash.when_m` or his `kite` level counts (once per `cd_s`), walks in to
+  `keep_m` at `move_mps`, and inside `when_m` strafes (`strafe_k` of the walk), cutting off the side he
+  circles to. Without the block the boss walks as today and only the picker reacts.
+- `stance: {..., finish_hp}`: every boss may carry a stance (King and Servo do). With `--stance=on`, a melee
+  swing within reach of a DOWN boss, facing him, is a finisher (`BossFinish`): Rivet cannot be hurt for
+  `finish.safe_s`, the blow takes `finish_hp`, the boss rises `finish.tail_s` later. Beat `Duel.FINISH`.
+
+## Overriding the movement
+
+Override `brain_step` in the boss's `BossMoves` script. `brain.mover` is the default; call it, or parts of it.
+
+```gdscript
+func brain_step(f: BossFight, brain: BossBrain) -> void:
+	if brain.seen.behind and brain.habits.level(BossHabits.HUG) > 0.5:
+		f.body.pos -= f.body.facing * BACKSTEP_MPS * SimClock.TICK_DT  # hop away from a hugger
+		return
+	super.brain_step(f, brain)  # dash in, strafe, face
+```
+
+New state a boss script keeps goes into its `write_state` (call `super` first). Random numbers: the stream
+`bind()` gives it. `KingMoves.brain_step` is the shipped example: on the throne-car he moves as before, on
+foot the default dash and strafe run.
+
+## Worked example: King's on-foot phase
+
+```json
+"brain": {"gap_s": 0.5, "move_mps": 4.5, "keep_m": 3.5, "strafe_k": 0.6,
+          "dash": {"mps": 16, "m": 8, "cd_s": 3.5, "when_m": 9}},
+"press_slam": {..., "answers": {"hug": 2, "turtle": 2, "rush": 1}, "punishes": ["whiff", "roll_end"],
+               "follows": [{"id": "charge", "within_s": 0.4}], "tier": "heavy"},
+"charge":     {..., "answers": {"kite": 3, "roll_spam": 1}, "lead_s": 0.25, "tier": "heavy"}
+```
+
+Rivet backs off past 9 m: King dashes 8 m at 16 m/s instead of walking at 2.2. Rivet keeps kiting: `kite`
+rises to 1 and the charge's weight goes from 2 to 2 x (1 + 3) = 8, aimed 0.25 s ahead of where he runs.
+Rivet hugs or turtles: the slam's weight triples. Rivet whiffs a swing or comes out of a roll inside 10 m:
+the slam starts at once, no gap. After a slam recovers, the charge may follow within 0.4 s.
+
+## Measuring
+
+`--bot=boss --bot-style=kite|orbit|turtle|hug|duel` (`BossBotStyle`) plays one way of exploiting a fight.
+
+```
+node tools/bosses/numbers.mjs --boss=king --seeds=1-10 --styles=kite,orbit,turtle,hug,duel --game-flag=--boss-brain=on
+```
+
+prints per style: dealt, taken, fight length, share of time beyond 12 m, idle share and the longest idle gap
+(ticks with no tell, no active attack and no late hazard), picks by habit, chains, dashes. Run it again
+without the game flag for the before; the meter (`BossMeter`) runs either way and is never hashed.
+Telemetry: `boss_fight.brain` (`habit_peaks`, `picks_by_habit`, `chains`, `dashes`, `openings_punished`,
+`blocked`, `guard_breaks`, `finishers`, `far_share`, `idle_longest`, `idle_share`, `ticks`, `on`).

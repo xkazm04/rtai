@@ -13,6 +13,8 @@ static var sweep: bool = default_sweep()
 ## draws the swing crescent over its strike cell (RivetSwipe, RivetSwipeView read this) and its hit
 ## clamps to `sweep_arc_wide_deg`, the crescent's range. Sim-side so the sim names no view class.
 static var plasma_wide: bool = default_plasma_wide()
+## `--duel-kit=on` (DuelKit.on reads and sets it): the blades run their rows' `duel` blocks.
+static var duel: bool = default_duel()
 
 var id: StringName = &""
 var windup: int = 1
@@ -30,6 +32,8 @@ var lunge_m: float = 0.0
 ## tick (the body arrives as the hit lands, the feet planted through the wind-up before it);
 ## 0 = the before (lunge_m spread evenly over windup + active).
 var lunge_ticks: int = 0
+## --duel-kit: this hit's own step-in (m); below 0 = the table's step_m (MeleeStep).
+var step_m: float = -1.0
 var grind_ticks: int = 0
 ## The bite always holds this long, held or not (a tap of the chainsaw still grinds).
 var grind_min_ticks: int = 0
@@ -50,6 +54,12 @@ static func default_sweep() -> bool:
 ## The launch default: off unless `--plasma-wide` (a bare flag; `--plasma-wide=off` stays off).
 static func default_plasma_wide() -> bool:
 	return _user_args().has("--plasma-wide")
+
+
+## The launch default: off unless `--duel-kit=on` (or the bare flag), as FlagRegistry.on reads an
+## experiment.
+static func default_duel() -> bool:
+	return _user_args().has("--duel-kit=on") or _user_args().has("--duel-kit")
 
 
 func length() -> int:

@@ -3,6 +3,50 @@
     "cancel_ticks": 4,
     "combo_window_ticks": 12,
     "damage_type": "slash",
+    "duel": {
+      "cancel_ticks": 4,
+      "combo_window_ticks": 24,
+      "doc": "--duel-kit: jab, backhand, slam. A held chain is 10 + 9 + 20 = 39 ticks for 1 + 1 + 2 = 4 damage: 4 x 60 / 39 = 6.2 dps (the rake alone: 1 x 60 / 26 = 2.3). Each swing slides Rivet up to step_m toward the nearest enemy ahead within step_reach_m and stops step_keep_k of the reach short of its edge.",
+      "hits": [
+        {
+          "active_ticks": 2,
+          "cone_dot": 0.5,
+          "damage": 1,
+          "doc": "the jab: out in four ticks",
+          "id": "claw_d1",
+          "knockback_m": 0.15,
+          "reach_m": 1.4,
+          "recovery_ticks": 8,
+          "windup_ticks": 4
+        },
+        {
+          "active_ticks": 2,
+          "cone_dot": 0.5,
+          "damage": 1,
+          "doc": "the backhand: back across in three",
+          "id": "claw_d2",
+          "knockback_m": 0.15,
+          "reach_m": 1.4,
+          "recovery_ticks": 8,
+          "windup_ticks": 3
+        },
+        {
+          "active_ticks": 3,
+          "cone_dot": 0.5,
+          "damage": 2,
+          "doc": "the slam: both claws down, the heavy one",
+          "id": "claw_d3",
+          "knockback_m": 1,
+          "reach_m": 1.6,
+          "recovery_ticks": 11,
+          "windup_ticks": 6
+        }
+      ],
+      "step_cone_dot": 0.5,
+      "step_keep_k": 0.7,
+      "step_m": 0.9,
+      "step_reach_m": 3.2
+    },
     "electric": false,
     "hits": [
       {

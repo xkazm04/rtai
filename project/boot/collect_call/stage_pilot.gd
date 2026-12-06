@@ -159,7 +159,9 @@ func _move(stage: CollectCallStage, c: PlayerCommand) -> void:
 	var aim: Vector2 = c.aim
 	if melee.busy() and aim == Vector2.ZERO:
 		c.aim = motion.facing()  # a swing holds the heading it started on
+	var moves: int = motion.rolls + motion.dashes
 	motion.drive(stage, self, c, walk)
+	MeleeStep.cancel_into(melee.combo, motion.rolls + motion.dashes != moves)
 	c.aim = aim
 	rivet.facing = c.aim if guard != null and guard.up() else motion.heading(c.aim)
 	rivet.exposed = not motion.invulnerable()

@@ -23,18 +23,36 @@ var car_at: Vector2 = Vector2.INF
 var car_facing: Vector2 = Vector2.RIGHT
 ## The way the car points once it stalls (the court): it no longer turns, only its cannon does.
 var stall_facing: Vector2 = Vector2.INF
+## The phase King is on foot from: 2, or the court (1) once the duel is armed (king.json).
+var foot_phase: int = 2
+## --boss-brain: King's duel numbers (KingDuel); null = today's fight.
+var duel: KingDuel = null
 
 
 func _init() -> void:
 	keep_m = CAR_KEEP_M
 
 
+## Under --boss-brain the duel is armed here (BossHook binds before the fight starts).
+func bind(f: BossFight, _rng: RngRegistry) -> void:
+	if LaunchArgs.on(BossBrain.FLAG):
+		arm(f, KingDuel.shipped())
+
+
+## Arms the duel on `f`: its spec and body are retuned, the court becomes the step-down.
+func arm(f: BossFight, d: KingDuel) -> void:
+	duel = d
+	foot_phase = d.apply(f)
+
+
 func phase_entered(f: BossFight, phase: int) -> void:
 	keep_m = [CAR_KEEP_M, STALLED_KEEP_M, FOOT_KEEP_M][mini(phase, 2)]
-	f.body.radius_m = CAR_RADIUS_M if phase <= 1 else f.spec.radius_m
+	if duel != null:
+		duel.enter(f, phase)
+	f.body.radius_m = CAR_RADIUS_M if phase < foot_phase else f.spec.radius_m
 	if phase == 1 and stall_facing == Vector2.INF:
 		stall_facing = f.body.facing
-	if phase >= 2 and car_at == Vector2.INF:
+	if phase >= foot_phase and car_at == Vector2.INF:
 		car_at = f.body.pos
 		car_facing = stall_facing if stall_facing != Vector2.INF else f.body.facing
 		f.body.pos += step_down(car_facing)
@@ -54,3 +72,28 @@ func solids() -> Array[Rect2]:
 ## The step-down offset from the car's centre (the throne's right-hand side).
 static func step_down(facing: Vector2) -> Vector2:
 	return facing.orthogonal() * STEP_DOWN_M + facing * KingRigs.THRONE_M
+
+
+## --boss-brain. Armed (the duel): the car hunts with the mover's dash but turns like a car, and
+## on foot the dash and strafe run. Not armed: the car moves as before, the brain only on foot.
+func brain_step(f: BossFight, brain: BossBrain) -> void:
+	if car_at != Vector2.INF:
+		super.brain_step(f, brain)
+	elif duel == null:
+		idle_step(f, f.body.pos + brain.seen.rel)
+	else:
+		var was: Vector2 = f.body.facing
+		super.brain_step(f, brain)
+		if not brain.mover.dashing():  # a dash points the nose; else the car turns at its rate
+			var to: float = was.angle_to(f.body.facing)
+			f.body.facing = was.rotated(clampf(to, -duel.turn, duel.turn))
+
+
+## The spin row whips the car through one full turn over its active window. A hail row never
+## strikes a Rivet mid-roll: it lands when the roll ends, if he is still in the cone.
+func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
+	if duel != null and f.attack.id == duel.spin:
+		f.body.facing = f.aim.rotated(TAU * float(f.t) / float(maxi(f.attack.active, 1)))
+	if duel != null and f.brain != null and f.brain.seen.rolling and duel.hail.has(f.attack.id):
+		return false
+	return super.active_step(f, target, target_r)

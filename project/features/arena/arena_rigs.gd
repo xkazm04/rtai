@@ -75,7 +75,7 @@ func attach(p_stage: CollectCallStage, view: CollectCallView, ctx: WorldContext)
 	FoeOrdnanceView.attach(view.fx_view, p_stage.arena)
 	_pit = arena_stage.pit
 	_add_robots(layer, p_stage.arena, view.blood)
-	wave_cards = ArenaWaveCards.attach(rigs, _pit.standing)
+	wave_cards = ArenaWaveCards.attach(rigs, p_stage.arena.hostiles)
 	SquadOverlay.attach(rigs, arena_stage, self)
 	for t: ArenaTargets.Target in arena_stage.targets.targets:
 		var look: Vector2i = ReactLineBot.look_of(t.spawn.id)
@@ -95,6 +95,7 @@ func _add_hand_views(layer: CanvasLayer, p_stage: CollectCallStage) -> void:
 	held.z_index = rigs.z_index + 60  # above every rig part (they stack their own z offsets)
 	layer.add_child(held)  # showcase glue: the city view has no print stage
 	PlayerGuardView.attach(layer, p_stage, rigs)
+	OverclockGroundView.attach(layer, p_stage.arena, rigs)
 	var mag: WeaponMagView = WeaponMagView.new()  # weapon-art: the reload magazine in the off claw
 	mag.rigs = rigs
 	mag.pilot = p_stage.pilot

@@ -7,6 +7,8 @@ var tuning: GuardTuning
 var deflects: int = 0
 var breaks: int = 0
 var melee_blocks: int = 0
+## Weekend lab: the timed parry (DuelParry.arm); null with --stance off.
+var parry: ParryTiming = null
 ## Changing the capacity preserves the fraction of charge already earned.
 var meter_k: float = 1.0:
 	set(value):
@@ -30,6 +32,12 @@ func _init(config: GuardTuning = GuardTuning.load_table()) -> void:
 
 
 func step(held: bool, can_guard: bool) -> void:
+	_step_charge(held, can_guard)
+	if parry != null:
+		parry.step(_up)
+
+
+func _step_charge(held: bool, can_guard: bool) -> void:
 	if broken():
 		_stagger -= 1
 		return
@@ -57,6 +65,11 @@ func broken() -> bool:
 
 func up() -> bool:
 	return _up
+
+
+## True when the raised guard's arc covers a blow from `at` (metres).
+func faces(victim: Fighter, at: Vector2) -> bool:
+	return up() and _in_arc(victim.facing, at - victim.pos)
 
 
 func blocks_attack() -> bool:
@@ -94,7 +107,16 @@ func blocks_melee(
 	return false
 
 
+## A blow that is no enemies.json melee row (a boss's: BossGuard) into the raised guard: `blocked`
+## counts it as a block; a drain of the whole meter breaks the guard.
+func strain(amount: float, blocked: bool) -> void:
+	melee_blocks += 1 if blocked else 0
+	_drain(amount)
+
+
 func write_state(out: StreamPeerBuffer) -> void:
+	if parry != null:
+		parry.write_state(out)
 	if not _touched:
 		return
 	out.put_double(meter_k)

@@ -1,0 +1,343 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "cover": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "art": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "art",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "depth": {
+      "additionalProperties": false,
+      "properties": {
+        "art": {
+          "type": "string"
+        },
+        "follow": {
+          "type": "number"
+        },
+        "tile_m": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "tint": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "art",
+        "follow",
+        "tile_m",
+        "tint"
+      ],
+      "type": "object"
+    },
+    "doc": {
+      "type": "string"
+    },
+    "floodlights": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "half_m": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "turn": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "at",
+          "half_m",
+          "turn"
+        ],
+        "type": "object"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+    },
+    "front": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "art": {
+            "type": "string"
+          },
+          "at": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "near": {
+            "type": "number"
+          },
+          "turn": {
+            "type": "number"
+          },
+          "w_m": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "art",
+          "at",
+          "near",
+          "turn",
+          "w_m"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "lamps": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "at"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "light": {
+      "additionalProperties": false,
+      "properties": {
+        "hatch_m": {
+          "type": "number"
+        },
+        "key_hue": {
+          "type": "string"
+        },
+        "lean": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "level": {
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "mid_hue": {
+          "type": "string"
+        },
+        "shade_hue": {
+          "type": "string"
+        },
+        "spill_m": {
+          "type": "number"
+        },
+        "stain": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "hatch_m",
+        "key_hue",
+        "lean",
+        "level",
+        "mid_hue",
+        "shade_hue",
+        "spill_m",
+        "stain"
+      ],
+      "type": "object"
+    },
+    "light_kinds": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "cone_deg": {
+            "type": "number"
+          },
+          "flicker_hz": {
+            "type": "number"
+          },
+          "hex": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "intensity": {
+            "type": "number"
+          },
+          "life_ticks": {
+            "type": "number"
+          },
+          "radius_m": {
+            "type": "number"
+          },
+          "rim": {
+            "type": "boolean"
+          },
+          "rim_hex": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "cone_deg",
+          "flicker_hz",
+          "hex",
+          "id",
+          "intensity",
+          "life_ticks",
+          "radius_m",
+          "rim",
+          "rim_hex",
+          "steps"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "plates": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "cell_turn": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "at",
+          "cell_turn"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "const": "gtai.acid-look/1"
+    },
+    "shadows": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "art": {
+            "type": "string"
+          },
+          "at": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "turn": {
+            "type": "number"
+          },
+          "w_m": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "art",
+          "at",
+          "turn",
+          "w_m"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "strikes": {
+      "additionalProperties": false,
+      "properties": {
+        "core": {
+          "type": "string"
+        },
+        "glow": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "core",
+        "glow"
+      ],
+      "type": "object"
+    },
+    "tanks": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "at"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "cover",
+    "depth",
+    "doc",
+    "floodlights",
+    "front",
+    "lamps",
+    "light",
+    "light_kinds",
+    "plates",
+    "schema",
+    "shadows",
+    "strikes",
+    "tanks"
+  ],
+  "type": "object"
+}

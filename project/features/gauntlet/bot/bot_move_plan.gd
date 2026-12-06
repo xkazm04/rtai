@@ -21,7 +21,7 @@ func choose(view: BotView, chance: float) -> void:
 	foe = null
 	action = Action.NONE
 	for target: BotView.Hostile in view.hostiles():
-		if not target.alive:
+		if not target.alive or target.broken:  # a broken one is finished, not shot (--stance)
 			continue
 		if target.short_held and target.archetype == &"sentry_turret":
 			_prefer(me, target, Action.FLANK)

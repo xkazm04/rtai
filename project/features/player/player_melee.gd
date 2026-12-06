@@ -25,8 +25,11 @@ var landed: int = 0
 var whiffs: int = 0
 var last_land_tick: int = -1000000
 var last_land_index: int = 0
+var finish: StanceFinish = null  ## Weekend lab: a swing on a broken enemy; null without --stance.
 ## Hostile rounds the blade sent back (the plasma sword's deflect).
 var deflects: int = 0
+## --duel-kit: the swing's step toward the enemy ahead; null unless the table runs its duel block.
+var step_in: MeleeStep = null
 ## Shoves in flight: fighter id -> the metres still to slide (a vector).
 var _contact: MeleeContact = MeleeContact.new()
 var _shoves: Dictionary[int, Vector2] = {}
@@ -37,6 +40,7 @@ var _sweep: MeleeSweep = MeleeSweep.new()
 func _init(table: MeleeTable = MeleeTable.shipped()) -> void:
 	combo = MeleeCombo.new(table)
 	weapon_id = table.id
+	step_in = MeleeStep.new() if table.duel else null
 
 
 ## One tick: `press` is this tick's melee press; `facing` is Rivet's heading. Returns the lunge
@@ -45,18 +49,21 @@ func step(arena: CombatArena, press: bool, facing: Vector2) -> Vector2:
 	if press:
 		combo.press()
 	_contact.advance(arena, combo)
-	if combo.starts != starts:
-		starts = combo.starts
+	StanceFinish.watch(self, arena, facing)
+	starts = combo.starts
 	_slide(arena)
 	if MeleeSweep.on and _sweep.track(combo):
 		whiffs += 1
+	if finish != null and finish.playing(combo):
+		return finish.step(self, arena)
 	if MeleeSweep.on and not MeleeSweep.held(combo):
 		_sweep_tick(arena, facing)
 	elif combo.lands():
 		_land(arena, combo.current(), facing)
 	if combo.table.deflect_m > 0.0 and combo.phase() == MeleeCombo.Phase.ACTIVE:
 		deflects += PlayerDeflect.bat(arena, facing, combo.table.deflect_m)
-	return facing * combo.lunge_step_m()
+	var lunge: Vector2 = facing * combo.lunge_step_m()
+	return lunge + step_in.step(arena, combo, facing) if step_in != null else lunge
 
 
 ## Scale for the walk's top speed while a hit plays.
@@ -82,6 +89,10 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_32(deflects)
 	if MeleeSweep.on:  # off: the goldens hold
 		_sweep.write(out)
+	if finish != null:
+		finish.write_state(out)
+	if step_in != null:
+		step_in.write_state(out)
 	var ids: Array = _shoves.keys()
 	ids.sort()
 	out.put_32(ids.size())
@@ -155,7 +166,8 @@ func _strike(arena: CombatArena, f: Fighter, h: MeleeHit, dir: Vector2, near: Fi
 	var result: MeleeLethal.Contact = MeleeLethal.contact(f, arena.boss, combo, dir, arena.tick)
 	var shove: bool = _contact.land(arena, f, combo, dir, result)
 	var at: Vector2 = arena.rivet.pos
-	if combo.table.single_swing and h.chain_hops > 0 and (f.machine or arena.metal.has(f.pos)):
+	var arcs: bool = (combo.table.single_swing or combo.table.duel) and h.chain_hops > 0
+	if arcs and (f.machine or arena.metal.has(f.pos)):
 		if near == null or at.distance_squared_to(f.pos) < at.distance_squared_to(near.pos):
 			near = f
 	_shoves[f.id] = dir * h.knockback_m if shove else Vector2.ZERO

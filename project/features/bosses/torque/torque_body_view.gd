@@ -1,0 +1,112 @@
+class_name TorqueBodyView
+extends BossView
+## Torque in the arena (found by BossView.make at this path). A placeholder body from existing
+## robot parts (the night's rule: fight first). Under a pitched view he is the robot thug's
+## facing card at torque.json view.card_k of its size (TorqueCard), so he stands under Rivet's
+## height; straight down he is the thug's cutout rig (view.size_k). His olive cooling pack, its
+## steam and the ghosts his dashes leave are drawn by TorqueFx. Render only (SIM-03): posed from
+## the fight each frame.
+
+const HIT_SHOVE: float = 26.0
+const MAX_STEPS: int = 4
+## The thug card's gunmetal lifted toward the sheet's rusty tan, so he reads against the lot.
+const RUST: Color = Color(1.3, 1.12, 0.9)
+## Overheated, his whole body burns toward amber (the heat is on him, never on the floor).
+const HOT: Color = Color(1.6, 1.05, 0.55)
+## Which arm strikes per attack (BodyPlan.L / R); the others swap by tick.
+const ARMS: Dictionary[StringName, int] = {&"jab": BodyPlan.L, &"cross": BodyPlan.R}
+
+## The cast's own scale (SimConst.PX_PER_M) under this view's (BossView.INK_PX_PER_M): cards and fx.
+var _cast: Node2D = Node2D.new()
+var _card: TorqueCard = null
+var _fx: TorqueFx = TorqueFx.new()
+var _rig: CutRig = null
+var _tick: int = -1
+var _last: Vector2 = Vector2.ZERO
+var _hurt_seen: int = 0
+var _was: int = -1
+
+
+func moves() -> TorqueMoves:
+	return fight.moves as TorqueMoves
+
+
+func _ready() -> void:
+	_cast.scale = Vector2.ONE * (BossView.INK_PX_PER_M / SimConst.PX_PER_M)
+	add_child(_cast)
+	_cast.add_child(_fx)
+
+
+func _process(_delta: float) -> void:
+	super._process(0.0)  # the base reads no delta (render only)
+	if fight == null or moves() == null:
+		return
+	var sheets: CastCards.Sheets = CastCards.current(TorqueCard.ID)
+	if sheets != null:
+		_pose_card(sheets)
+	else:
+		_pose_rig()
+	if _card != null:
+		_card.visible = sheets != null
+	if _rig != null:
+		_rig.visible = sheets == null
+	_fx.follow(fight, moves(), sheets != null)
+
+
+func _pose_card(sheets: CastCards.Sheets) -> void:
+	if _card == null:
+		_card = TorqueCard.new()
+		_card.size_k = moves().tuning.card_k
+		_cast.add_child(_card)
+	var heat: TorqueHeat = moves().heat
+	var glow: float = 1.0 if heat.state != TorqueHeat.State.COOL else heat.level * 0.4
+	_card.modulate = RUST.lerp(HOT, glow)
+	_card.pose.sheets = sheets
+	_card.update_boss(fight)
+	_card.sync_tint(fight.now() - fight.body.hurt_tick < 4 and fight.body.alive())
+
+
+func _pose_rig() -> void:
+	var at: Vector2 = BossView.ink_px(fight.body.pos)
+	if _rig == null:
+		_rig = CutRig.new()
+		add_child(_rig)
+		_rig.setup(ThugPlan.build(moves().tuning.size_k), RigVariant.rivet())
+		_rig.actor_id = fight.body.id
+		_rig.position = at
+		_rig.snap_facing(fight.body.facing.angle())
+		_last = at
+		_hurt_seen = fight.body.hurt_tick
+	var steps: int = 0 if _tick < 0 else clampi(fight.now() - _tick, 0, MAX_STEPS)
+	_tick = fight.now()
+	if steps > 0:
+		_rig.vel_in = (at - _last) / (SimClock.TICK_DT * float(steps))
+		_last = at
+		_rig.position = at
+		_rig.face_to = fight.body.facing.angle()
+		_rig.aim_at = at + fight.body.facing * 4.0 * BossView.INK_PX_PER_M
+		for _k: int in steps:
+			_rig.drive(SimClock.TICK_DT)
+		RigDetail.sync(_rig)
+	_react()
+
+
+## The rig: a new hurt shoves the frame; each attack plays from its tell; death powers it down.
+func _react() -> void:
+	var b: Fighter = fight.body
+	if b.hurt_tick > _hurt_seen and b.alive():
+		_rig.hit(-b.facing, HIT_SHOVE)
+	_hurt_seen = b.hurt_tick
+	if fight.state == BossFight.State.WINDUP and _was != BossFight.State.WINDUP:
+		var a: BossAttack = fight.attack
+		var dt: float = SimClock.TICK_DT
+		var arm: int = ARMS.get(a.id, fight.now() % 2)
+		_rig.clips.strike(_rig, a.windup * dt, a.active * dt, a.recovery * dt, arm)
+	_was = fight.state
+	if fight.state == BossFight.State.DEFEATED and not _rig.clips.down:
+		_rig.clips.down = true
+		_rig.clips.die(false)
+
+
+func _draw() -> void:
+	pass  # the card or the rig is his body; the base disc stays off

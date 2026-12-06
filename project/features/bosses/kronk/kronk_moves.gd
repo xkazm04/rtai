@@ -1,0 +1,104 @@
+class_name KronkMoves
+extends BossMoves
+## Kronk on the shared boss framework (docs/bosses/kronk.md). Three things are his own:
+## the crane boom drops the magnet anywhere in its reach (the ring of a `reach` attack is locked
+## out on the floor, the body never hops); the scrap halo (KronkHalo) rides round him as arena
+## bodies that stop shots, and the hurl spends it; the magnet's pull drags a caught Rivet in.
+## The drag moves Rivet and the chunks are arena hostiles, so KronkHook applies both (this
+## class keeps their state). The chunks are not BossMoves.bodies(): the boss bot would aim at
+## the nearest one instead of at Kronk, and a player never needs to.
+
+var tuning: KronkTuning = KronkTuning.shipped()
+var halo: KronkHalo = KronkHalo.new(tuning)
+## Ticks of drag left on a caught Rivet (0 = none).
+var pull_left: int = 0
+var pulls: int = 0
+## Why the last drag ended: &"arrived", &"rolled", &"spent", &"cut".
+var pull_end: StringName = &""
+## Whether a hit can land on Rivet this tick (false in a roll's i-frames): KronkHook sets it.
+var rivet_open: bool = true
+## The arena record's centre (the heaps lie round it): set once by bind().
+var yard_origin: Vector2 = Vector2.ZERO
+var _heaps: Array[Rect2] = []
+
+
+func bind(f: BossFight, _rng: RngRegistry) -> void:
+	yard_origin = f.body.pos - f.spec.arena.boss_at
+	for h: Rect2 in tuning.heaps:
+		_heaps.append(Rect2(h.position + yard_origin, h.size))
+	halo.fill(f.body.pos)
+	var errs: Array[Error] = [
+		f.attack_active.connect(_on_active.bind(f)),
+		f.defeated.connect(func() -> void: halo.hurl(f.now())),
+	]
+	assert(errs.all(func(e: Error) -> bool: return e == OK))
+
+
+## Every tick, every state: a reach attack's ring goes out on the floor on the tell's first
+## tick, the halo turns, and the hurl waits for a halo worth hurling.
+func tick(f: BossFight, target: Vector2, _target_r: float) -> float:
+	if f.state == BossFight.State.WINDUP and f.t == 1 and f.attack.id in tuning.reach_attacks:
+		f.origin = reach_spot(f, target)
+		f.locked = true
+	halo.step(f.body.pos)
+	if halo.count() < tuning.hurl_min and tuning.hurl_attack != &"":
+		var ready: int = f.ready_at.get(tuning.hurl_attack, 0)
+		f.ready_at[tuning.hurl_attack] = maxi(ready, f.now() + 2)
+	return 0.0
+
+
+## Where the boom drops the magnet for the tell that just began: on Rivet (led by his motion
+## under --boss-brain), clamped into the boom's reach from the body's centre.
+func reach_spot(f: BossFight, target: Vector2) -> Vector2:
+	var led: Vector2 = target
+	if f.brain != null:
+		led += f.brain.seen.vel * (f.attack.lead * SimClock.TICK_DT)
+	var d: Vector2 = led - f.body.pos
+	var dir: Vector2 = d.normalized() if d.length() > 0.01 else f.aim
+	return f.body.pos + dir * clampf(d.length(), tuning.reach_min_m, tuning.reach_max_m)
+
+
+## A lasting attack (the pull, the hurl) waits out a roll: while Rivet cannot be hit it has not
+## struck, so it lands the moment his i-frames end if he is still in the zone.
+func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
+	if not rivet_open and f.attack.id in tuning.lasting:
+		return false
+	return super.active_step(f, target, target_r)
+
+
+## KronkHook: the pull attack caught Rivet this tick.
+func grab() -> void:
+	pull_left = tuning.pull_ticks
+	pulls += 1
+	pull_end = &""
+
+
+## KronkHook: the drag is over (`why`: arrived, rolled, spent, cut).
+func release(why: StringName) -> void:
+	pull_left = 0
+	pull_end = why
+
+
+func solids() -> Array[Rect2]:
+	return _heaps
+
+
+func telemetry() -> Dictionary:
+	return {
+		"pulls": pulls,
+		"hurls": halo.hurls,
+		"chunks_shot": halo.shot,
+		"halo": halo.count(),
+	}
+
+
+func write_state(out: StreamPeerBuffer) -> void:
+	super.write_state(out)
+	out.put_32(pull_left)
+	out.put_32(pulls)
+	halo.write_state(out)
+
+
+func _on_active(id: StringName, f: BossFight) -> void:
+	if id == tuning.hurl_attack:
+		halo.hurl(f.now())

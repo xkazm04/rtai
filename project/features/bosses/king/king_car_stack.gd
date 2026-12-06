@@ -118,15 +118,16 @@ static func _wheels(ci: CanvasItem, z: float, l: float, w: float, p: float) -> v
 static func sort_rigs(rigs: Dictionary, king_id: int, f: BossFight) -> void:
 	var car: Vector2 = f.body.pos
 	var km: KingMoves = f.moves as KingMoves
-	if f.phase >= 2:
+	var afoot: bool = f.phase >= KingBeats.foot(f)
+	if afoot:
 		car = km.car_at if km != null else Vector2.INF
 	RigDepthSort.far_box = Rect2()
 	for id: int in rigs:
 		var rig: CutRig = rigs[id]
 		if car != Vector2.INF and not RigDepthSort.far_box.has_area():  # the cast's rigs too
-			var dir: Vector2 = km.car_facing if f.phase >= 2 and km != null else f.body.facing
+			var dir: Vector2 = km.car_facing if afoot and km != null else f.body.facing
 			RigDepthSort.far_box = far_box(rig.get_parent() as Node2D, car, dir)
-		var behind: bool = car != Vector2.INF and (id != king_id or f.phase >= 2)
+		var behind: bool = car != Vector2.INF and (id != king_id or afoot)
 		var back: bool = behind and RigDepthSort.far_box.has_point(rig.global_position)
 		rig.depth_base = BEHIND_Z if back else 0  # RigDepthSort adds its level on top
 		rig.z_index = rig.depth_base

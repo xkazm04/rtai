@@ -1,5 +1,62 @@
 {
   "$defs": {
+    "duel": {
+      "additionalProperties": false,
+      "properties": {
+        "cancel_ticks": {
+          "maximum": 60,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "combo_window_ticks": {
+          "maximum": 120,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "doc": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "hits": {
+          "items": {
+            "$ref": "#/$defs/hit"
+          },
+          "minItems": 2,
+          "type": "array"
+        },
+        "step_cone_dot": {
+          "maximum": 1,
+          "minimum": -1,
+          "type": "number"
+        },
+        "step_keep_k": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "step_m": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "step_reach_m": {
+          "maximum": 10,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "cancel_ticks",
+        "combo_window_ticks",
+        "doc",
+        "hits",
+        "step_cone_dot",
+        "step_keep_k",
+        "step_m",
+        "step_reach_m"
+      ],
+      "type": "object"
+    },
     "hit": {
       "additionalProperties": false,
       "properties": {
@@ -45,6 +102,11 @@
           "maximum": 120,
           "minimum": 0,
           "type": "integer"
+        },
+        "step_m": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
         },
         "sweep_arc_deg": {
           "items": {
@@ -143,6 +205,9 @@
             "fire",
             "blast"
           ]
+        },
+        "duel": {
+          "$ref": "#/$defs/duel"
         },
         "electric": {
           "type": "boolean"

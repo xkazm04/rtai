@@ -28,6 +28,8 @@ const EDGE_M: float = 3.0
 const BLOCK_M: float = 1.5
 ## An add (or a boss script's body: a drone) this close is shot before the boss.
 const ADD_M: float = 7.0
+## The sideways share of the default bot's walk.
+const STRAFE: float = 0.35
 
 var stage: ArenaStage
 var actions: PlayerActions
@@ -39,6 +41,11 @@ var _human: BossBotRead = null
 ## `--ghost=<id>`: the bot takes that ghost's soul and uses its melee on the fight (BossBotGhost).
 var _ghost: BossBotGhost = null
 var _bits: int = 0
+## `--bot-parry`: the guard's button while a blow he parries arrives.
+var _parry: bool = LaunchArgs.has(BossBotParry.FLAG)
+var _guard: int = 0
+## `--bot-style=kite|orbit|turtle|hug|duel` (BossBotStyle); null = the bot above.
+var _style: BossBotStyle = null
 
 
 func _init(p_stage: ArenaStage, p_actions: PlayerActions) -> void:
@@ -57,10 +64,10 @@ func sample(tick: int) -> TickInput:
 	var to_boss: Vector2 = f.body.pos - me
 	var foe: Vector2 = _target(me, f.body.pos) - me  # the nearest add inside ADD_M, else King
 	var aim: Vector2 = _read(f, foe.normalized() if foe.length() > 0.01 else Vector2.RIGHT, tick)
-	var fire: bool = foe.length() <= FIRE_M and f.state != BossFight.State.DEFEATED
+	var fire: bool = foe.length() <= _fire_m(f) and f.state != BossFight.State.DEFEATED
 	var car: Vector2 = _ghost.car_goal(stage.cars(), me, hook.bounds) if _ghost else Vector2.INF
 	_bits = (_ghost.buttons(tick, hook, me, actions) if _ghost else 0) | actions.draw_sidearm(tick)
-	var band: float = to_boss.length() - (_ghost.hold_m(f, HOLD_M) if _ghost != null else HOLD_M)
+	var band: float = to_boss.length() - _hold_m(f)
 	if car != Vector2.INF:  # Dent: walk to a car, take the soul, aim and fire to seize it
 		aim = (car - me).normalized()
 		band = me.distance_to(car) - BossBotGhost.SEIZE_M * 0.7
@@ -78,7 +85,7 @@ func sample(tick: int) -> TickInput:
 	var away: Vector2 = f.moves.threat_away(me, stage.arena.rivet.radius_m + CLEAR_M)
 	if away != Vector2.ZERO:  # the boss script's own late hazards (Servo's drop rings)
 		return _input(away, aim, fire, true, false)
-	var move: Vector2 = aim * clampf(band, -1.0, 1.0) + aim.orthogonal() * _side * 0.35
+	var move: Vector2 = _walk(f, me, aim, band)
 	if stage.walls.blocks(me, f.body.pos):  # cover in the line (a wreck, crates): walk round it
 		var across: Vector2 = to_boss.normalized().orthogonal()
 		if off_floor:  # wk03 CB-12: round the inward side, or the edge pull-back deadlocks it
@@ -87,6 +94,26 @@ func sample(tick: int) -> TickInput:
 	if off_floor:  # drifting off the floor: head back in
 		move = _home(me)
 	return _input(move, aim, fire, false, false)
+
+
+## How far the bot shoots from: the style's, and none at all while a style holds its fire.
+func _fire_m(f: BossFight) -> float:
+	if _style == null:
+		return FIRE_M
+	return _style.fire_m() if _style.fires(f) else -1.0
+
+
+## The band the bot holds from the boss: the ghost's, the style's, or HOLD_M.
+func _hold_m(f: BossFight) -> float:
+	var hold: float = _style.hold_m(f) if _style != null else HOLD_M
+	return _ghost.hold_m(f, hold) if _ghost != null else hold
+
+
+## The walk with nothing to dodge: hold the band, strafe; a style may steer it (hug).
+func _walk(f: BossFight, me: Vector2, aim: Vector2, band: float) -> Vector2:
+	var strafe: float = _style.strafe() if _style != null else STRAFE
+	var move: Vector2 = aim * clampf(band, -1.0, 1.0) + aim.orthogonal() * _side * strafe
+	return _style.steer(move, f, me) if _style != null else move
 
 
 ## The standing bot's move: hold the band along the aim, or head back in off the floor.
@@ -101,6 +128,16 @@ func _home(me: Vector2) -> Vector2:
 
 ## `--bot-human`: the aim sways and the reader sees the boss's and the adds' tells.
 func _read(f: BossFight, aim: Vector2, tick: int) -> Vector2:
+	var r: Fighter = stage.arena.rivet
+	_guard = 0
+	if _parry and BossBotParry.raise_now(f, r.pos, r.radius_m):
+		_guard = 1 << actions.bit(&"guard")
+		return r.pos.direction_to(f.body.pos)
+	if _style != null:
+		_guard = (1 << actions.bit(&"melee")) if _style.swings(f, r.pos, tick) else 0
+		if _style.guards(f, DuelParry.on(stage.arena)):
+			_guard |= 1 << actions.bit(&"guard")
+			return r.pos.direction_to(f.body.pos)
 	if _human == null:
 		return aim
 	var swayed: Vector2 = BossBotRead.sway(aim, tick)
@@ -117,6 +154,7 @@ func _find_hook() -> void:
 				_human = BossBotRead.new(hook.stream(&"boss_bot"))
 			var g: String = BossHook._arg(OS.get_cmdline_user_args(), "--ghost")
 			_ghost = BossBotGhost.new(StringName(g)) if g != "" else null
+			_style = BossBotStyle.named(LaunchArgs.value("--bot-style"), stage, hook)
 
 
 ## The nearest standing add within ADD_M of Rivet (the gang closes in: shoot it first), else King.
@@ -138,6 +176,9 @@ func _target(me: Vector2, boss_at: Vector2) -> Vector2:
 
 ## The way out of the coming attack's zone, or zero when it is safe (or not yet read).
 func _dodge(f: BossFight, me: Vector2) -> Vector2:
+	var stands: bool = _style != null and _style.stands(f, DuelParry.on(stage.arena))
+	if stands or (_parry and BossBotParry.answers(f)):
+		return Vector2.ZERO
 	var reading: bool = f.state == BossFight.State.WINDUP and f.t >= REACT_TICKS
 	if not reading and f.state != BossFight.State.ACTIVE:
 		return Vector2.ZERO
@@ -195,7 +236,7 @@ static func walled(walls: ArenaWalls, me: Vector2, dir: Vector2) -> bool:
 
 func _input(move: Vector2, aim: Vector2, fire: bool, hurry: bool, roll: bool) -> TickInput:
 	var m: Vector2 = move.limit_length(1.0) * TickInput.AXIS_MAX
-	var buttons: int = PlayerCommand.pack_aim(aim, actions) | _bits
+	var buttons: int = PlayerCommand.pack_aim(aim, actions) | _bits | _guard
 	if fire:
 		buttons |= 1 << actions.bit(&"fire")
 	if hurry:

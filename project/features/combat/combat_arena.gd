@@ -51,6 +51,8 @@ var gun: GunHand = null
 ## Lane gunplay: readable contractor bursts (tell, lock, slowed rounds); null keeps GuardBrain.
 var guard_tell: GuardTell = null
 var guard: PlayerGuard = null
+## Weekend lab: stance, parry and overclock; null with their flags off.
+var duel: Duel = Duel.from_flags()
 var walls: ArenaWalls = null
 ## Area effects start with the first GunHand shot, so quest 1 (no gun) keeps its goldens.
 var areas: FightAreas = null
@@ -170,6 +172,8 @@ func step(p_tick: int) -> void:
 	if tazer != null and tazer.charge_began():
 		_events.attack_telegraphed.emit(boss.weapon)
 	_step_shots()
+	if duel != null:
+		duel.step(self)
 	ArenaProjectiles.step_balls(self, _events)
 	_repair()
 	if gun != null:
@@ -184,6 +188,8 @@ func damage(
 	victim: Fighter, amount: float, killer_id: int, weapon: StringName, kind: StringName = &"shot"
 ) -> void:
 	if not victim.alive() or not victim.exposed:
+		return
+	if duel != null and duel.parries(self, victim, killer_id, weapon, kind):
 		return
 	if guard != null and guard.blocks_melee(self, victim, killer_id, weapon, kind):
 		return
@@ -203,6 +209,8 @@ func damage(
 	MoveCarry.take(self, victim, amount, killer_id, weapon)
 	if victim.hp < before:
 		damaged.emit(victim, before - victim.hp, weapon, hit_at, k)
+	if duel != null:
+		duel.after_hit(self, victim, before - victim.hp, weapon, killer_id)
 	@warning_ignore("return_value_discarded")  # n35 T3: an effective typed hit holds a robot
 	TypeStagger.after_hit(self, victim, weapon)
 
@@ -222,13 +230,15 @@ func write_state(out: StreamPeerBuffer) -> void:
 		tazer.write_state(out)
 	if areas != null:
 		areas.write_state(out)
+	if duel != null:
+		duel.write_state(out)
 
 
 func _step_hostile(h: Fighter) -> void:
 	if h.brain_owned or (areas != null and h.archetype != &"war_machine" and areas.holds(self, h)):
 		return
 	if h.kind == Fighter.Kind.BOSS:
-		var ball: ArcBall = BossBrain.step(h, tazer, rivet.pos, boss_anchor, tuning)
+		var ball: ArcBall = MertzBrain.step(h, tazer, rivet.pos, boss_anchor, tuning)
 		if ball != null:
 			balls.append(ball)
 		return

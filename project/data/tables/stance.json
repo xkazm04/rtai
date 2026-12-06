@@ -1,0 +1,105 @@
+{
+  "ammo": {
+    "reserve_mags": 2
+  },
+  "cost": {
+    "heavy": 30,
+    "melee": 22,
+    "parry": 60,
+    "ring": 45,
+    "small": 3
+  },
+  "doc": "Weekend lab (--stance): timed parry, enemy stance and finishers. parry: a fresh guard parries for window_ticks; raising it again opens a window only after rearm_ticks with the guard down (a parry that lands waives the wait), and the parried foe stands still for foe_hold_ticks. cost: the stance a hit of Rivet takes, by weapon class; ring is what a finisher costs everyone within ring_m of it. finish: Rivet steps to a broken foe within reach_m inside cone_dot of his aim and cannot be hurt for safe_ticks. blow_k scales the hp a parryable blow costs him, so reading it matters. unparryable: enemies.json weapon ids a parry never takes. foes: one row per enemies.json archetype; stance size, ticks broken, stance back per second, and the share of its full hp a finisher takes (1 = a kill). ammo.reserve_mags: the spare magazines a gun holds under --stance-ammo=only.",
+  "finish": {
+    "chain_ticks": 180,
+    "cone_dot": 0.2,
+    "reach_m": 3,
+    "ring_m": 3.6,
+    "safe_ticks": 16
+  },
+  "foes": {
+    "appliance_warden": {
+      "broken_ticks": 120,
+      "finish_share": 1,
+      "refill_per_s": 12,
+      "size": 60
+    },
+    "contractor": {
+      "broken_ticks": 120,
+      "finish_share": 1,
+      "refill_per_s": 12,
+      "size": 40
+    },
+    "patrol_cop": {
+      "broken_ticks": 120,
+      "finish_share": 1,
+      "refill_per_s": 12,
+      "size": 40
+    },
+    "riot_cop": {
+      "broken_ticks": 120,
+      "finish_share": 1,
+      "refill_per_s": 10,
+      "size": 60
+    },
+    "robot_gunner": {
+      "broken_ticks": 130,
+      "finish_share": 1,
+      "refill_per_s": 10,
+      "size": 80
+    },
+    "robot_thug": {
+      "broken_ticks": 140,
+      "finish_share": 1,
+      "refill_per_s": 8,
+      "size": 100
+    },
+    "rocket_trooper": {
+      "broken_ticks": 120,
+      "finish_share": 1,
+      "refill_per_s": 12,
+      "size": 40
+    },
+    "sentry_turret": {
+      "broken_ticks": 130,
+      "finish_share": 1,
+      "refill_per_s": 10,
+      "size": 100
+    },
+    "sergeant_mulroney": {
+      "broken_ticks": 90,
+      "finish_share": 0.5,
+      "refill_per_s": 15,
+      "size": 120
+    },
+    "shield_robot": {
+      "broken_ticks": 140,
+      "finish_share": 1,
+      "refill_per_s": 8,
+      "size": 130
+    },
+    "swat": {
+      "broken_ticks": 120,
+      "finish_share": 1,
+      "refill_per_s": 12,
+      "size": 40
+    },
+    "war_machine": {
+      "broken_ticks": 150,
+      "finish_share": 0.35,
+      "refill_per_s": 12,
+      "size": 260
+    }
+  },
+  "parry": {
+    "blow_k": 3,
+    "foe_hold_ticks": 24,
+    "rearm_ticks": 18,
+    "window_ticks": 8
+  },
+  "schema": "gtai.stance/1",
+  "unparryable": [
+    "shove",
+    "stomp"
+  ]
+}

@@ -50,6 +50,11 @@ class Hostile:
 	var tell: StringName = &""
 	var tell_ticks: int = 0
 	var stomp_m: float = 0.0
+	## A melee blow on its way: ticks until it lands (-1 = none), its reach, and can it be parried.
+	var blow_ticks: int = -1
+	var blow_reach_m: float = 0.0
+	var parryable: bool = true
+	var broken: bool
 	var front_cos: float = 0.5
 	var opening: bool = false
 	var can_short: bool

@@ -29,7 +29,6 @@ var blast_hits: int = 0
 ## Of those, the kamikaze dives' (the rest are parcels), and the dives flown.
 var dive_hits: int = 0
 var dives: int = 0
-## The bay hop's landing ring once its tell locked (the bot's read), else none.
 ## The arena record's centre (the depot's dressing is laid round it): set once by bind().
 var depot_origin: Vector2 = Vector2.ZERO
 ## The defeat beat: the tick he went down (-1 while he stands) and where his flying drones crashed.
@@ -37,6 +36,8 @@ var defeated_at: int = -1
 var crashes: Array[Vector2] = []
 ## Every attack begun, as "tick:attack" (telemetry only: the films are cut on these ticks).
 var windups: Array[String] = []
+## --boss-brain: the duel (ServoDuel); null with the flag off (today's fight).
+var duel: ServoDuel = null
 var _hop_locked: bool = false
 var _hop_r: float = 0.0
 var _armed: bool = false
@@ -65,6 +66,7 @@ func idle_step(f: BossFight, target: Vector2) -> void:
 func bind(f: BossFight, rng: RngRegistry) -> void:
 	depot_origin = f.body.pos - f.spec.arena.boss_at
 	setup_swarm(rng.stream(ServoSwarm.STREAM))
+	duel = ServoDuel.enrol(f)
 	var err: Error = f.defeated.connect(_on_defeated.bind(f))
 	assert(err == OK)
 	err = f.attack_windup.connect(
@@ -94,8 +96,10 @@ func setup_swarm(rng: RandomNumberGenerator, tuning: ServoTuning = null) -> void
 ## Every tick, every state: the mark follows Rivet until the tell locks, the rack follows the body,
 ## the swarm flies, and each bomb that lands on the target returns its damage.
 func tick(f: BossFight, target: Vector2, target_r: float) -> float:
-	if f.state == BossFight.State.WINDUP and not f.locked:
-		mark = target
+	if duel != null:
+		duel.step(f, target)
+	if f.state == BossFight.State.WINDUP and (not f.locked or f.t == 1):
+		mark = target + ServoDuel.lead(f)  # a led call (--boss-brain) locks as it starts
 	_hop_locked = f.state == BossFight.State.WINDUP and f.locked and f.attack.id == &"bay_hop"
 	_hop_r = f.attack.range_m if _hop_locked else 0.0
 	if not _armed:
@@ -157,6 +161,7 @@ func telemetry() -> Dictionary:
 		"dive_hits": dive_hits,
 		"crates_smashed": swarm.parcels.smashed_total if _armed else 0,
 		"windups": windups,
+		"shoves": duel.shoves if duel != null else 0,
 	}
 
 
@@ -172,26 +177,28 @@ func bodies() -> Array[Fighter]:
 
 func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 	var first: bool = f.t == 1
-	match f.attack.id:
-		&"scan_drop":
+	match ServoDuel.call_of(f.attack.id):
+		ServoDuel.WAVE:
 			if first and _armed:
 				_launched(swarm.launch_wave(mark))
 			return false
-		&"kamikaze":
+		ServoDuel.DIVES:
 			if first and _armed:
 				var n: int = swarm.launch_dives(mark)
 				dives += n
 				_launched(n)
 			return false
-		&"package_carpet":
+		ServoDuel.CARPET:
 			if first and _armed:
 				var n: int = swarm.tuning.phase(swarm.phase).wave
 				_launched(swarm.launch_to(carpet(mark, f.aim, n)))
 			return false
-		&"bay_hop":
-			if first:
-				f.body.pos += (mark - f.body.pos).limit_length(HOP_MAX_M)
-			return f.body.pos.distance_to(target) <= f.attack.range_m + target_r
+	if f.attack.id == &"bay_hop":
+		if first:
+			f.body.pos += (mark - f.body.pos).limit_length(HOP_MAX_M)
+		return f.body.pos.distance_to(target) <= f.attack.range_m + target_r
+	if duel != null and duel.holds(f):
+		return false  # the spin waits out a roll
 	return super.active_step(f, target, target_r)
 
 
@@ -209,6 +216,12 @@ static func carpet(at: Vector2, dir: Vector2, n: int) -> Array[Vector2]:
 	return out
 
 
+## --boss-brain: close in he stands his ground (ServoDuel.stands), else the engine's moves.
+func brain_step(f: BossFight, brain: BossBrain) -> void:
+	if duel == null or not duel.stands(f, brain):
+		super.brain_step(f, brain)
+
+
 func phase_entered(_f: BossFight, phase: int) -> void:
 	swarm.phase = phase + 1
 	if phase >= 2 and _armed:
@@ -221,3 +234,5 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_float(mark.y)
 	if _armed:
 		swarm.write_state(out)
+	if duel != null:
+		duel.write_state(out)

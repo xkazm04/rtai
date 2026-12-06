@@ -125,3 +125,51 @@ moves, not a city-sim car. The sim's cars are a fixed set driven by traffic and 
 6.6 m stretch body with a throne, a gang and a scripted ram would need a new sim car class and
 parity re-bless. The alternative (a re-skinned sim car) stays open if the owner wants Dent to be
 able to seize the throne-car itself.
+
+## The duel (`--boss-brain`, boss-duels night 2026-12-05, lane bd-king)
+
+Owner: "he just spams 2-3 of his slow attacks like a machine". Under `--boss-brain` King is a different
+fight on the same body, car, cape and gang. Everything above is still the fight with the flag off: the
+duel's rows are extra rows of `bosses.king.attacks` that no shipped phase lists, and
+`data/tables/king.json` (`KingDuel`, armed by `KingMoves.bind` only under the flag) swaps them in, with
+its own hp, stance, per-phase movement block and gang. Design with `--stance=on --duel-kit=on`.
+
+Two tiers (owner): **quick** blows are told in 0.5 s, cost at most 12 of Rivet's 100, and the raised
+guard takes them (the body blows can be parried too); **heavy** blows keep a tell of 0.9 s or more,
+cost at most 28, and the ones marked "breaks the guard" must be left, not blocked. Every ring, lane
+and cone is fixed from the tell's first tick, aimed where Rivet is running to (`lead_s`).
+
+### Phase 1: the hunt (hp 100-66 %)
+The car no longer holds 12 m: it drives at Rivet at 7.5 m/s, turns its nose at 200 deg/s, and bursts
+9 m at 18 m/s when he is past 15 m or has been kiting.
+
+| Row | Tier | Shape | What it answers |
+|---|---|---|---|
+| `coin_shot` -> `coin_shot_b` -> `coin_volley` | quick, quick, heavy | two 18 m coin lanes, then the fan | the string; the guard takes all three |
+| `coin_volley` | heavy 0.95 s | the coin fan grown to 64 deg x 20 m, led | kiting, circling: too wide to run out of at range, so guard it or close in |
+| `hunt_ram` | heavy 1.0 s | a 24 m lane at 18 m/s, led 0.3 s | kiting, hiding (breaks the guard) |
+| `car_spin` | heavy 0.9 s | the whole car whips one full turn: a 4.8 m ring | hugging its flank or back, turtling (breaks the guard) |
+| `board_swat` -> `car_spin` | quick, heavy | the gang on the running boards swat a 3.8 m ring round the car | a Rivet beside the car with a blade: block or parry, then leave the spin |
+| `gang_leap` | - | two of the gang leap off the running boards | circling, hiding |
+
+### Phase 2: the court comes down (hp 66-33 %)
+The car stalls AND King steps down in the same 2.5 s beat (`step_down: court`): the court is a brawl
+with three of the gang (one wave, no refill), not a wait on a stalled car. He walks at 5.2 m/s to 3.2 m, strafes to cut off
+a circle, dashes 8 m at 16 m/s at a Rivet past 9 m.
+
+| Row | Tier | Shape | What it answers |
+|---|---|---|---|
+| `press_jab` -> `press_jab_b` -> `duel_slam` | quick, quick, heavy | two 3.8 m plate jabs, then the slam | the duel string: block, block (or parry), leave the ring; the jab also punishes a whiffed swing or a reload in his face |
+| `duel_slam` | heavy 0.9 s | the leaping 3 m ring, led | turtling (breaks the guard), roll spam; punishes a roll's end and a broken guard |
+| `turn_sweep` | quick | a 4.2 m ring round his own body; outlasts a roll along it | hugging, standing at his back, circling at arm's length |
+| `royal_charge` -> `press_jab` | heavy 0.9 s | a 13 m lane at 15 m/s, led 0.3 s; parryable | kiting, backing off |
+| `coin_toss` | heavy 0.95 s | a 56 deg x 17 m fan from the megaphone hand, led | circling, kiting; the guard takes it |
+| `decree_blast` | heavy 1.0 s | a 70 deg x 20 m megaphone cone THROUGH cover; buffs the gang | hiding (breaks the guard); its 1.3 s recovery is still the best window |
+
+### Phase 3: the king alone (hp 33-0 %)
+The same blows without the decree and without new gang, faster: gap 0.35 s, walk 6.2 m/s, the dash every
+2.2 s from 8 m.
+
+### What did not change
+His art, cape, gang art, the tell views, the shockwave and the coins (the new coin rows spray the same
+coins; a body blow throws none). No floor hazard anywhere: every answer is a move of the car or of King.

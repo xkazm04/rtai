@@ -52,17 +52,17 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	if fight == null:
 		return
-	var heading: Vector2 = KingBeats.car_dir(fight) if fight.phase <= 1 else fight.body.facing
+	var heading: Vector2 = KingBeats.heading(fight)
 	_cannon_rot = heading.angle_to(fight.aim)
 	var car_at: Vector2 = Ink.px(fight.body.pos) + _windup_px()
-	if fight.phase <= 1:  # view lab: the body's stack under a tilt, the roof on top of it
+	if KingBeats.riding(fight):  # view lab: the body's stack under a tilt, the roof on top of it
 		var l: float = CAR_LEN_M * Ink.PX_PER_M
 		KingCarStack.draw(self, car_at, heading.angle(), l, CAR_W_M * Ink.PX_PER_M)
 		car_at += ViewMode.shared().lift_at(to_global(car_at), KingCarStack.ROOF_M)
 		_car_up = ViewMode.shared().lift_at(to_global(car_at), 1.0).rotated(-heading.angle())
 	draw_set_transform(car_at, heading.angle(), Vector2.ONE)
 	var stepping: bool = KingBeats.step_k(fight) > 0.0
-	if fight.phase <= 1:  # the procession, then the court on the stalled car
+	if KingBeats.riding(fight):  # the procession, then the court on the stalled car
 		_car(not stepping)
 	else:
 		_on_foot()
@@ -102,12 +102,12 @@ func _windup_px() -> Vector2:
 ## one diagonal arc (a thin dotted line at 48 px/m); the sheet shows a dense spray.
 func _coins() -> void:
 	var a: BossAttack = fight.attack
-	if a == null or a.shape != BossAttack.Shape.CONE or fight.state != BossFight.State.ACTIVE:
+	var half: float = KingPoses.coin_half(a) if fight.state == BossFight.State.ACTIVE else -1.0
+	if half < 0.0:
 		return
 	var k: float = float(fight.t) / float(maxi(a.active, 1))
-	var half: float = deg_to_rad(a.arc_deg) * 0.5
 	var from: Vector2 = fight.origin
-	if fight.phase <= 1:  # out of the hood cannon's muzzle (see _car / _cannon), not the car's middle
+	if KingBeats.riding(fight):  # out of the hood cannon's muzzle, not its middle
 		var heading: Vector2 = KingBeats.car_dir(fight)
 		from = fight.body.pos + (heading * KingCarWalls.mount_k() + fight.aim * 0.22) * CAR_LEN_M
 	var span: float = maxf(a.range_m - from.distance_to(fight.origin), 0.5)
@@ -154,7 +154,7 @@ func _wreck() -> void:
 	var km: KingMoves = fight.moves as KingMoves
 	var at: Vector2 = fight.body.pos
 	var dir: Vector2 = fight.body.facing
-	if fight.phase >= 2 and km != null and km.car_at != Vector2.INF:
+	if fight.phase >= KingBeats.foot(fight) and km != null and km.car_at != Vector2.INF:
 		at = km.car_at
 		dir = km.car_facing
 		var l: float = CAR_LEN_M * Ink.PX_PER_M

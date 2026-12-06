@@ -58,26 +58,224 @@
         8,
         0
       ]
+    },
+    "kronk_yard": {
+      "add_spawns": [
+        [
+          -15,
+          -10
+        ],
+        [
+          15,
+          -10
+        ],
+        [
+          -15,
+          10
+        ],
+        [
+          15,
+          10
+        ]
+      ],
+      "area": "boulevard",
+      "boss_at": [
+        7,
+        0
+      ],
+      "doc": "Kronk's scrapyard (first pass: the dev arena's boulevard, 80 x 30 m, so a kiter has room and the magnet has to answer it). The cult walks in from the four corners (add_spawns round the area's centre). Scrap heaps are Kronk's own solids (data/tables/kronk.json heaps). parked: two wrecks at the kerbs (Dent's cars).",
+      "parked": [
+        {
+          "art": 2,
+          "at": [
+            -20,
+            -11
+          ],
+          "head": [
+            1,
+            0
+          ],
+          "kind": "sedan"
+        },
+        {
+          "art": 4,
+          "at": [
+            22,
+            11
+          ],
+          "head": [
+            -1,
+            0
+          ],
+          "kind": "van"
+        }
+      ],
+      "rivet_at": [
+        -9,
+        0
+      ]
+    },
+    "krump_parade": {
+      "add_spawns": [],
+      "area": "pit",
+      "boss_at": [
+        8,
+        0
+      ],
+      "doc": "Krump's parade ground (first pass: the arena pit and its own crate stacks, the cover a strike comes over). Once he ejects, the empty suit stands on it as cover too (KrumpMoves.solids).",
+      "rivet_at": [
+        -9,
+        0
+      ]
+    },
+    "torque_lot": {
+      "add_spawns": [],
+      "area": "pit",
+      "boss_at": [
+        7,
+        0
+      ],
+      "doc": "The riveters' car lot (first pass: the arena pit, 36 x 26 m): four parked cars round an open middle, solid cover for Rivet and the kick-off points of Torque's wall-kick (TorqueMoves.solids, torque.json cars).",
+      "parked": [
+        {
+          "art": 1,
+          "at": [
+            -10,
+            -7
+          ],
+          "head": [
+            1,
+            0
+          ],
+          "kind": "sedan"
+        },
+        {
+          "art": 4,
+          "at": [
+            9,
+            -8
+          ],
+          "head": [
+            0,
+            1
+          ],
+          "kind": "van"
+        },
+        {
+          "art": 2,
+          "at": [
+            10,
+            7
+          ],
+          "head": [
+            1,
+            0
+          ],
+          "kind": "sedan"
+        },
+        {
+          "art": 3,
+          "at": [
+            -7,
+            8
+          ],
+          "head": [
+            0,
+            1
+          ],
+          "kind": "sedan"
+        }
+      ],
+      "rivet_at": [
+        -7,
+        0
+      ]
     }
   },
   "bosses": {
     "king": {
       "arena": "king_boulevard",
       "attacks": {
+        "board_swat": {
+          "active_s": 0.15,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hug": 2,
+            "rush": 1
+          },
+          "blockable": true,
+          "cooldown_s": 1.4,
+          "damage": 8,
+          "doc": "--boss-brain, the procession: the gang on the running boards swat at a Rivet beside the car, a quick ring round it; block it or parry it. The spin may follow.",
+          "follows": [
+            {
+              "id": "car_spin",
+              "within_s": 0.3
+            }
+          ],
+          "guard_drain": 18,
+          "max_m": 4.6,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1,
+          "punish_s": 0.35,
+          "punishes": [
+            "whiff",
+            "reload"
+          ],
+          "radius_m": 3.8,
+          "range_m": 0,
+          "recovery_s": 0.35,
+          "shape": "circle",
+          "tier": "quick",
+          "weight": 2,
+          "windup_s": 0.5
+        },
+        "car_spin": {
+          "active_s": 0.5,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hug": 4,
+            "rush": 1,
+            "turtle": 2
+          },
+          "cooldown_s": 2.5,
+          "damage": 22,
+          "doc": "--boss-brain, the procession: the throne-car whips round on the spot, its whole length sweeping a ring: the answer to a Rivet hugging its flank or its back. Breaks a raised guard.",
+          "max_m": 5.6,
+          "min_m": 0,
+          "parryable": false,
+          "punish_k": 1.5,
+          "punish_s": 0.8,
+          "radius_m": 4.8,
+          "range_m": 0,
+          "recovery_s": 1,
+          "shape": "circle",
+          "tier": "heavy",
+          "weight": 2,
+          "windup_s": 0.9
+        },
         "charge": {
           "active_s": 0.9,
           "aim_lock_s": 0.35,
+          "answers": {
+            "kite": 3,
+            "roll_spam": 1
+          },
           "cooldown_s": 4,
           "damage": 24,
           "doc": "He drops his shoulder, cape flares, then barrels along the locked line.",
+          "lead_s": 0.25,
           "max_m": 18,
           "min_m": 4,
           "move_mps": 11,
+          "parryable": true,
           "punish_k": 1.5,
           "punish_s": 1,
           "range_m": 10,
           "recovery_s": 1.4,
           "shape": "charge",
+          "tier": "heavy",
           "weight": 2,
           "width_m": 2,
           "windup_s": 1
@@ -85,6 +283,10 @@
         "coin_fan": {
           "active_s": 0.6,
           "aim_lock_s": 0.5,
+          "answers": {
+            "orbit": 2,
+            "turtle": 1
+          },
           "arc_deg": 36,
           "cooldown_s": 2.5,
           "damage": 10,
@@ -96,8 +298,117 @@
           "range_m": 13,
           "recovery_s": 0.9,
           "shape": "cone",
+          "tier": "heavy",
           "weight": 2,
           "windup_s": 1.1
+        },
+        "coin_shot": {
+          "active_s": 0.12,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "kite": 1,
+            "orbit": 1
+          },
+          "blockable": true,
+          "cooldown_s": 2.5,
+          "damage": 7,
+          "doc": "--boss-brain, the procession: a quick burst of coins down a narrow lane from the hood cannon; the guard takes it. Opens the string shot, shot, volley.",
+          "follows": [
+            {
+              "id": "coin_shot_b",
+              "within_s": 0.3
+            }
+          ],
+          "guard_drain": 12,
+          "lead_s": 0.15,
+          "max_m": 18,
+          "min_m": 0,
+          "punish_k": 1,
+          "punish_s": 0.3,
+          "range_m": 18,
+          "recovery_s": 0.3,
+          "shape": "line",
+          "tier": "quick",
+          "weight": 2,
+          "width_m": 1.4,
+          "windup_s": 0.5
+        },
+        "coin_shot_b": {
+          "active_s": 0.12,
+          "aim_lock_s": 0.3,
+          "blockable": true,
+          "cooldown_s": 1,
+          "damage": 7,
+          "doc": "--boss-brain: the second quick burst of the string; the wide volley may follow it.",
+          "follows": [
+            {
+              "id": "coin_volley",
+              "within_s": 0.35
+            }
+          ],
+          "guard_drain": 12,
+          "lead_s": 0.2,
+          "max_m": 18,
+          "min_m": 0,
+          "punish_k": 1,
+          "punish_s": 0.3,
+          "range_m": 18,
+          "recovery_s": 0.3,
+          "shape": "line",
+          "tier": "quick",
+          "weight": 0.5,
+          "width_m": 1.4,
+          "windup_s": 0.5
+        },
+        "coin_toss": {
+          "active_s": 0.5,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "kite": 3,
+            "orbit": 4
+          },
+          "arc_deg": 70,
+          "blockable": true,
+          "cooldown_s": 3,
+          "damage": 10,
+          "doc": "--boss-brain, on foot: a 70 degree fan of coins flung from the megaphone hand out to 19 m, aimed ahead of a circling Rivet; the guard takes it, and it outlasts a roll (king.json hail).",
+          "guard_drain": 30,
+          "lead_s": 0.3,
+          "max_m": 20,
+          "min_m": 6,
+          "punish_k": 1.25,
+          "punish_s": 0.5,
+          "range_m": 19,
+          "recovery_s": 0.7,
+          "shape": "cone",
+          "tier": "heavy",
+          "weight": 1.5,
+          "windup_s": 0.95
+        },
+        "coin_volley": {
+          "active_s": 0.5,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "kite": 3,
+            "orbit": 4
+          },
+          "arc_deg": 76,
+          "blockable": true,
+          "cooldown_s": 4,
+          "damage": 12,
+          "doc": "--boss-brain, the procession: the coin fan grown wide and long against range: a 76 degree cone out to 20 m, aimed ahead of a circling Rivet. Too wide to run out of at range and it outlasts a roll (king.json hail): raise the guard or get close.",
+          "guard_drain": 35,
+          "lead_s": 0.3,
+          "max_m": 20,
+          "min_m": 4,
+          "punish_k": 1.25,
+          "punish_s": 0.6,
+          "range_m": 20,
+          "recovery_s": 0.8,
+          "shape": "cone",
+          "tier": "heavy",
+          "weight": 2,
+          "windup_s": 0.95
         },
         "decree": {
           "active_s": 0.5,
@@ -120,41 +431,292 @@
           "weight": 1,
           "windup_s": 1.2
         },
+        "decree_blast": {
+          "active_s": 0.4,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hide": 5,
+            "kite": 1,
+            "turtle": 1
+          },
+          "arc_deg": 70,
+          "buff_adds": {
+            "damage_k": 1.3,
+            "s": 6,
+            "speed_k": 1.2
+          },
+          "cooldown_s": 8,
+          "damage": 14,
+          "doc": "--boss-brain, the court: the decree as a megaphone blast, a wide cone that goes through cover (the answer to hiding) and breaks a raised guard; it still buffs the gang, and its long recovery is still the best window on him.",
+          "max_m": 22,
+          "min_m": 0,
+          "parryable": false,
+          "punish_k": 1.5,
+          "punish_s": 1.1,
+          "range_m": 20,
+          "recovery_s": 1.3,
+          "shape": "cone",
+          "tier": "heavy",
+          "weight": 0.8,
+          "windup_s": 1
+        },
+        "duel_slam": {
+          "active_s": 0.25,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "roll_spam": 1,
+            "turtle": 3
+          },
+          "cooldown_s": 2.5,
+          "damage": 26,
+          "doc": "--boss-brain, on foot: the press slam as a duel blow: a shorter tell, the ring locked ahead of Rivet's run as the plates rise, he hops onto it. It breaks a raised guard and catches the end of a roll; leave the ring.",
+          "lead_s": 0.2,
+          "leap_m": 6,
+          "max_m": 9,
+          "min_m": 0,
+          "parryable": false,
+          "punish_k": 1.5,
+          "punish_s": 0.9,
+          "punishes": [
+            "roll_end",
+            "guard_broken"
+          ],
+          "radius_m": 3,
+          "range_m": 2.5,
+          "recovery_s": 1.1,
+          "shape": "circle",
+          "tier": "heavy",
+          "weight": 2,
+          "windup_s": 0.9
+        },
+        "gang_leap": {
+          "active_s": 0.3,
+          "adds": {
+            "archetype": "king_gang",
+            "count": 2
+          },
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hide": 3,
+            "orbit": 5
+          },
+          "cooldown_s": 14,
+          "damage": 0,
+          "doc": "--boss-brain, the procession: King points and two of the gang leap off the running boards to cut off a Rivet who circles the car or hides from it.",
+          "max_m": 16,
+          "min_m": 0,
+          "punish_k": 1.25,
+          "punish_s": 0.4,
+          "range_m": 0,
+          "recovery_s": 0.4,
+          "shape": "none",
+          "weight": 0.1,
+          "windup_s": 0.6
+        },
+        "hunt_ram": {
+          "active_s": 1.3,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hide": 1,
+            "kite": 3
+          },
+          "cooldown_s": 3,
+          "damage": 28,
+          "doc": "--boss-brain, the procession: the car turns onto where Rivet is running to (lead) and rams the locked lane, faster and further than the ram; the answer to a kiter.",
+          "lead_s": 0.3,
+          "max_m": 40,
+          "min_m": 6,
+          "move_mps": 18,
+          "parryable": false,
+          "punish_k": 1.5,
+          "punish_s": 0.9,
+          "range_m": 24,
+          "recovery_s": 1.1,
+          "shape": "charge",
+          "tier": "heavy",
+          "weight": 2,
+          "width_m": 3.2,
+          "windup_s": 1
+        },
+        "press_jab": {
+          "active_s": 0.12,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hug": 1,
+            "rush": 1
+          },
+          "arc_deg": 80,
+          "blockable": true,
+          "cooldown_s": 0.8,
+          "damage": 8,
+          "doc": "--boss-brain, on foot: a quick jab of the left press plate, a short cone thrown where Rivet is stepping to (lead), so circling him at arm's length does not slip it; block it, parry it, or step back the other way. Opens the string jab, jab, slam, and punishes a whiffed swing or a reload in his face.",
+          "follows": [
+            {
+              "id": "press_jab_b",
+              "within_s": 0.3
+            }
+          ],
+          "guard_drain": 18,
+          "lead_s": 0.45,
+          "max_m": 4.4,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1,
+          "punish_s": 0.3,
+          "punishes": [
+            "whiff",
+            "reload"
+          ],
+          "range_m": 3.8,
+          "recovery_s": 0.3,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 3,
+          "windup_s": 0.5
+        },
+        "press_jab_b": {
+          "active_s": 0.12,
+          "aim_lock_s": 0.3,
+          "arc_deg": 80,
+          "blockable": true,
+          "cooldown_s": 0.8,
+          "damage": 8,
+          "doc": "--boss-brain, on foot: the right plate's jab, the string's second beat; the slam may follow it.",
+          "follows": [
+            {
+              "id": "duel_slam",
+              "within_s": 0.35
+            }
+          ],
+          "guard_drain": 18,
+          "lead_s": 0.45,
+          "max_m": 4.4,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1,
+          "punish_s": 0.3,
+          "range_m": 3.8,
+          "recovery_s": 0.3,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 1,
+          "windup_s": 0.5
+        },
         "press_slam": {
           "active_s": 0.25,
           "aim_lock_s": 0.35,
+          "answers": {
+            "hug": 2,
+            "rush": 1,
+            "turtle": 2
+          },
           "cooldown_s": 2,
           "damage": 28,
           "doc": "Both press plates rise over the head while the ring tracks Rivet up to 6 m out; at the lock he hops onto the ring and slams: a shockwave ring that showers coins.",
+          "follows": [
+            {
+              "id": "charge",
+              "within_s": 0.4
+            }
+          ],
           "leap_m": 6,
           "max_m": 10,
           "min_m": 0,
+          "parryable": false,
           "punish_k": 1.5,
           "punish_s": 1,
+          "punishes": [
+            "whiff",
+            "roll_end"
+          ],
           "radius_m": 3.2,
           "range_m": 2.5,
           "recovery_s": 1.3,
           "shape": "circle",
+          "tier": "heavy",
           "weight": 3,
           "windup_s": 1.1
         },
         "ram": {
           "active_s": 1.4,
           "aim_lock_s": 0.45,
+          "answers": {
+            "hide": 1,
+            "kite": 3
+          },
           "cooldown_s": 3.5,
           "damage": 30,
           "doc": "Engine rev and headlights flare, the car backs up, then rams along the locked line; it skids to a stop and the gang has to push.",
+          "lead_s": 0.3,
           "max_m": 40,
           "min_m": 5,
           "move_mps": 15,
+          "parryable": false,
           "punish_k": 1.5,
           "punish_s": 1.2,
           "range_m": 22,
           "recovery_s": 1.6,
           "shape": "charge",
+          "tier": "heavy",
           "weight": 3,
           "width_m": 3.2,
           "windup_s": 1.3
+        },
+        "royal_charge": {
+          "active_s": 0.9,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "kite": 4,
+            "orbit": 1,
+            "roll_spam": 1
+          },
+          "cooldown_s": 3,
+          "damage": 22,
+          "doc": "--boss-brain, on foot: the charge aimed where Rivet is running to (lead), longer and faster: backing off is answered. A timed parry turns it; a jab may follow his arrival.",
+          "follows": [
+            {
+              "id": "press_jab",
+              "within_s": 0.4
+            }
+          ],
+          "lead_s": 0.3,
+          "max_m": 22,
+          "min_m": 5,
+          "move_mps": 15,
+          "parryable": true,
+          "punish_k": 1.5,
+          "punish_s": 0.9,
+          "range_m": 13,
+          "recovery_s": 1.1,
+          "shape": "charge",
+          "tier": "heavy",
+          "weight": 2,
+          "width_m": 2.4,
+          "windup_s": 0.9
+        },
+        "turn_sweep": {
+          "active_s": 0.3,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hug": 5
+          },
+          "blockable": true,
+          "cooldown_s": 2.2,
+          "damage": 10,
+          "doc": "--boss-brain, on foot: he spins with both plates out, a 4.2 m ring round his own body: the answer to a Rivet at his back or circling him at arm's length (too wide to step out of in its half second). Quick: block it or parry it. The spin outlasts a roll through it (king.json hail): roll OUT of the ring, not along it.",
+          "guard_drain": 25,
+          "max_m": 4.4,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.45,
+          "radius_m": 4.2,
+          "range_m": 0,
+          "recovery_s": 0.45,
+          "shape": "circle",
+          "tier": "quick",
+          "weight": 1,
+          "windup_s": 0.5
         }
       },
       "boss_tune": {
@@ -163,6 +725,18 @@
             "width_m": 2.6
           }
         }
+      },
+      "brain": {
+        "dash": {
+          "cd_s": 3.5,
+          "m": 8,
+          "mps": 16,
+          "when_m": 9
+        },
+        "gap_s": 0.5,
+        "keep_m": 3.5,
+        "move_mps": 4.5,
+        "strafe_k": 0.6
       },
       "doc": "Act 1: REG-1 the press king on his gilded throne-car (targets-2026-11-05-bosses/img/boss_king.jpg). Moveset: docs/bosses/king.md.",
       "hp": 120,
@@ -212,7 +786,19 @@
       "radius_m": 1.1,
       "rivet_repair_delay_s": 20,
       "rng": "boss_king",
-      "script": "res://features/bosses/king/king_moves.gd"
+      "script": "res://features/bosses/king/king_moves.gd",
+      "stance": {
+        "down_k": 1.5,
+        "down_s": 2.5,
+        "finish_hp": 12,
+        "grow_k": 1.25,
+        "gun_k": 0.8,
+        "melee_k": 1.6,
+        "most": 30,
+        "parry": 14,
+        "punish_k": 1.5,
+        "refill_per_s": 0.3
+      }
     },
     "king_gang": {
       "arena": "king_boulevard",
@@ -226,6 +812,7 @@
           "max_m": 3.4,
           "min_m": 0,
           "move_mps": 9,
+          "parryable": true,
           "punish_k": 1,
           "punish_s": 0.8,
           "range_m": 3,
@@ -255,6 +842,762 @@
       ],
       "radius_m": 0.5,
       "rng": "boss_king_gang"
+    },
+    "kronk": {
+      "arena": "kronk_yard",
+      "attacks": {
+        "claw_back": {
+          "active_s": 0.15,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hug": 1,
+            "orbit": 1,
+            "roll_spam": 2
+          },
+          "arc_deg": 120,
+          "blockable": true,
+          "cooldown_s": 1.6,
+          "damage": 8,
+          "doc": "Quick. The claw comes back as a backhand across a 120 degree fan: it catches the end of a roll and a step to the side. Block or parry.",
+          "follows": [
+            {
+              "id": "magnet_slam",
+              "within_s": 0.3
+            }
+          ],
+          "guard_drain": 18,
+          "max_m": 5.6,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.5,
+          "punishes": [
+            "roll_end",
+            "whiff"
+          ],
+          "range_m": 5.8,
+          "recovery_s": 0.6,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 2,
+          "windup_s": 0.45
+        },
+        "claw_jab": {
+          "active_s": 0.15,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "rush": 1
+          },
+          "blockable": true,
+          "cooldown_s": 1.2,
+          "damage": 9,
+          "doc": "Quick. The clawed left arm jabs straight down a short lane: block it, parry it, or step off the lane. Chains into the backhand or the slam.",
+          "follows": [
+            {
+              "id": "claw_back",
+              "within_s": 0.35
+            },
+            {
+              "id": "magnet_slam",
+              "within_s": 0.35
+            }
+          ],
+          "guard_drain": 18,
+          "lead_s": 0.15,
+          "max_m": 6.2,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.4,
+          "punishes": [
+            "whiff",
+            "reload"
+          ],
+          "range_m": 6.4,
+          "recovery_s": 0.45,
+          "shape": "line",
+          "tier": "quick",
+          "weight": 3,
+          "width_m": 1.8,
+          "windup_s": 0.5
+        },
+        "crane_sweep": {
+          "active_s": 0.25,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hug": 3,
+            "orbit": 3,
+            "rush": 1
+          },
+          "arc_deg": 200,
+          "cooldown_s": 3.5,
+          "damage": 20,
+          "doc": "Heavy. The whole boom sweeps low across 200 degrees out to 9.5 m, aimed ahead of where Rivet runs: it leads a circle and clears his feet. A timed parry stops it and costs him stance; a held guard is broken by it; a roll goes through; behind him is safe.",
+          "lead_s": 0.5,
+          "max_m": 9.5,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.5,
+          "punish_s": 1,
+          "range_m": 9.5,
+          "recovery_s": 1.2,
+          "shape": "cone",
+          "tier": "heavy",
+          "weight": 2,
+          "windup_s": 0.95
+        },
+        "magnet_pull": {
+          "active_s": 0.5,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "kite": 4,
+            "turtle": 1
+          },
+          "arc_deg": 50,
+          "cooldown_s": 1.2,
+          "damage": 4,
+          "doc": "Heavy. The magnet turns on across a 50 degree fan locked ahead of Rivet and stays on for half a second (longer than a roll): the farther out he stands the wider it is, close in a step clears it. Caught, he is dragged in to the boom's reach (kronk.json pull) and a blow follows. Solid cover stops the drag and a roll during it breaks the grip. The answer to kiting: distance is never safe.",
+          "follows": [
+            {
+              "id": "crane_sweep",
+              "within_s": 0.6
+            },
+            {
+              "id": "claw_jab",
+              "within_s": 0.6
+            }
+          ],
+          "lead_s": 0.7,
+          "max_m": 60,
+          "min_m": 7,
+          "punish_k": 1,
+          "punish_s": 0,
+          "range_m": 30,
+          "recovery_s": 0.6,
+          "shape": "cone",
+          "tier": "heavy",
+          "weight": 2,
+          "windup_s": 0.9
+        },
+        "magnet_slam": {
+          "active_s": 0.2,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hug": 1,
+            "roll_spam": 1,
+            "turtle": 3
+          },
+          "cooldown_s": 1.6,
+          "damage": 26,
+          "doc": "Heavy. The crane boom swings the magnet over a ring locked ahead of Rivet anywhere in the boom's reach (kronk.json reach), then drops it: no guard holds it (it breaks a raised guard). The body does not move: the long recovery with the magnet stuck in the ground is the punish.",
+          "follows": [
+            {
+              "id": "magnet_slam_twin",
+              "within_s": 0.3
+            }
+          ],
+          "lead_s": 0.8,
+          "max_m": 14,
+          "min_m": 0,
+          "parryable": false,
+          "punish_k": 1.5,
+          "punish_s": 1,
+          "punishes": [
+            "guard_broken"
+          ],
+          "radius_m": 2.7,
+          "range_m": 12,
+          "recovery_s": 1.1,
+          "shape": "circle",
+          "tier": "heavy",
+          "weight": 3,
+          "windup_s": 1
+        },
+        "magnet_slam_twin": {
+          "active_s": 0.2,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "roll_spam": 3
+          },
+          "cooldown_s": 5,
+          "damage": 22,
+          "doc": "Heavy, the second beat (the storm): the magnet rips free and drops again on a new ring, timed for the end of a roll out of the first.",
+          "lead_s": 0.6,
+          "max_m": 14,
+          "min_m": 0,
+          "parryable": false,
+          "punish_k": 1.5,
+          "punish_s": 1.2,
+          "radius_m": 2.7,
+          "range_m": 12,
+          "recovery_s": 1.3,
+          "shape": "circle",
+          "tier": "heavy",
+          "weight": 1,
+          "windup_s": 0.9
+        },
+        "scrap_hurl": {
+          "active_s": 0.6,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hide": 4,
+            "kite": 2
+          },
+          "arc_deg": 40,
+          "blockable": true,
+          "cooldown_s": 5,
+          "damage": 18,
+          "doc": "Heavy. The scrap halo stops, gathers at the magnet and is hurled down a 34 m fan, over cover, as a hail that lasts longer than a roll: leave the fan or block it. It spends the halo: until it regrows (kronk.json halo) nothing stops Rivet's shots. The answer to range and to hiding.",
+          "guard_drain": 50,
+          "lead_s": 0.7,
+          "max_m": 60,
+          "min_m": 6.5,
+          "punish_k": 1.5,
+          "punish_s": 1.4,
+          "range_m": 34,
+          "recovery_s": 1.4,
+          "shape": "cone",
+          "tier": "heavy",
+          "weight": 2,
+          "windup_s": 1
+        },
+        "stomp": {
+          "active_s": 0.4,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hug": 3,
+            "roll_spam": 2
+          },
+          "blockable": true,
+          "cooldown_s": 5,
+          "damage": 14,
+          "doc": "Heavy. He rears up and stamps: a quake out to 4.8 m from his centre that lasts longer than a roll, so a roll on the spot does not save a hugger: get out of the ring or block it. The answer to a Rivet glued to his feet or his back.",
+          "guard_drain": 40,
+          "max_m": 4.4,
+          "min_m": 0,
+          "punish_k": 1.25,
+          "punish_s": 0.8,
+          "radius_m": 4.8,
+          "range_m": 0,
+          "recovery_s": 0.9,
+          "shape": "circle",
+          "tier": "heavy",
+          "weight": 1,
+          "windup_s": 0.9
+        }
+      },
+      "brain": {
+        "dash": {
+          "cd_s": 4,
+          "m": 5,
+          "mps": 11,
+          "when_m": 10.5
+        },
+        "gap_s": 0.35,
+        "keep_m": 3.6,
+        "move_mps": 3.8,
+        "strafe_k": 0
+      },
+      "doc": "Act 4: Kronk, the giant electromagnet crane-robot the scrap cult worships (targets-2026-11-05-bosses/img/boss_kronk.jpg). One of the rare humongous bosses: distance is never safe (the pull, the hurled halo), close in he is open but dangerous. Moveset: docs/bosses/kronk.md. The halo, the pull and the boom's reach are his own (features/bosses/kronk/, data/tables/kronk.json).",
+      "hp": 400,
+      "keep_m": 3.6,
+      "move_mps": 2.4,
+      "phases": [
+        {
+          "adds": {
+            "archetype": "kronk_cultist",
+            "count": 2,
+            "every_s": 30,
+            "max_total": 4
+          },
+          "attacks": [
+            "claw_jab",
+            "claw_back",
+            "magnet_slam",
+            "crane_sweep",
+            "scrap_hurl",
+            "magnet_pull",
+            "stomp"
+          ],
+          "doc": "The yard: jabs and the backhand up close, the slam anywhere in the boom's reach, the sweep at his feet, the halo hurled and the pull against range. Two cultists at a time feed the halo.",
+          "gap_s": 0.9,
+          "hp_below": 1,
+          "id": "yard",
+          "transition_s": 0
+        },
+        {
+          "adds": {
+            "archetype": "kronk_cultist",
+            "count": 2,
+            "every_s": 30,
+            "max_total": 4
+          },
+          "attacks": [
+            "claw_jab",
+            "claw_back",
+            "magnet_slam",
+            "magnet_slam_twin",
+            "crane_sweep",
+            "scrap_hurl",
+            "magnet_pull",
+            "stomp"
+          ],
+          "doc": "The storm: the slam comes in two beats, the cult keeps walking in.",
+          "gap_s": 0.7,
+          "hp_below": 0.5,
+          "id": "storm",
+          "transition_s": 2
+        }
+      ],
+      "radius_m": 2,
+      "rivet_repair_delay_s": 25,
+      "rng": "boss_kronk",
+      "script": "res://features/bosses/kronk/kronk_moves.gd",
+      "stance": {
+        "down_k": 1.6,
+        "down_s": 3,
+        "finish_hp": 20,
+        "grow_k": 1.25,
+        "gun_k": 0.6,
+        "melee_k": 1.6,
+        "most": 44,
+        "parry": 14,
+        "punish_k": 1.5,
+        "refill_per_s": 0.3
+      }
+    },
+    "kronk_cultist": {
+      "arena": "kronk_yard",
+      "attacks": {
+        "swipe": {
+          "active_s": 0.35,
+          "aim_lock_s": 0.2,
+          "cooldown_s": 1.4,
+          "damage": 5,
+          "doc": "The scrap hook rears back, the aim locks, a 3 m lunge along it: a sidestep or a roll clears it (no parry: the boss bot's duel style stands still for a parryable add and never raises the guard for it; see docs/bosses/kronk.md).",
+          "max_m": 3.4,
+          "min_m": 0,
+          "move_mps": 9,
+          "parryable": false,
+          "punish_k": 1,
+          "punish_s": 0.8,
+          "range_m": 3,
+          "recovery_s": 0.9,
+          "shape": "charge",
+          "tier": "heavy",
+          "weight": 1,
+          "width_m": 0.9,
+          "windup_s": 0.9
+        }
+      },
+      "body_class": "robot",
+      "doc": "Kronk's cultists: hooded scrap-robots that walk in from the yard's corners. While they stand the halo is denser and regrows faster (kronk.json halo): cutting them down is part of the duel.",
+      "hp": 5,
+      "keep_m": 1.6,
+      "move_mps": 3.4,
+      "phases": [
+        {
+          "attacks": [
+            "swipe"
+          ],
+          "doc": "Walk at Rivet, swipe.",
+          "gap_s": 0.7,
+          "hp_below": 1,
+          "id": "brawl",
+          "transition_s": 0
+        }
+      ],
+      "radius_m": 0.5,
+      "rng": "boss_kronk_cultist"
+    },
+    "krump": {
+      "arena": "krump_parade",
+      "attacks": {
+        "airstrike": {
+          "active_s": 0.25,
+          "aim_lock_s": 1.15,
+          "answers": {
+            "hide": 10,
+            "kite": 8
+          },
+          "cooldown_s": 5,
+          "damage": 26,
+          "doc": "He radios a strike: one ring where Rivet is heading, over any cover, gone when it lands (no mark stays). Phase 2 walks two more shells along Rivet's path (krump.json strikes). Called on a kiter or a hider.",
+          "lead_s": 0.35,
+          "max_m": 60,
+          "min_m": 5,
+          "punish_k": 1.25,
+          "punish_s": 0.7,
+          "radius_m": 3.6,
+          "range_m": 0,
+          "recovery_s": 0.7,
+          "shape": "circle",
+          "tier": "heavy",
+          "weight": 0.4,
+          "windup_s": 1.15
+        },
+        "backhand": {
+          "active_s": 0.4,
+          "aim_lock_s": 0.5,
+          "answers": {
+            "hug": 3,
+            "orbit": 2,
+            "roll_spam": 2
+          },
+          "arc_deg": 170,
+          "blockable": true,
+          "cooldown_s": 1.6,
+          "damage": 11,
+          "doc": "The shield arm sweeps a half circle and whips back wider (krump.json echo: a second beat in the same tell): the answer to Rivet at his side or back, to a tight circle, and to a roll through the first beat, which ends inside the second.",
+          "follows": [
+            {
+              "id": "fist_jab",
+              "within_s": 0.3
+            }
+          ],
+          "lead_s": 0.15,
+          "max_m": 4.8,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.5,
+          "range_m": 4.2,
+          "recovery_s": 0.5,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 1,
+          "windup_s": 0.5
+        },
+        "fist_cross": {
+          "active_s": 0.15,
+          "aim_lock_s": 0.45,
+          "arc_deg": 100,
+          "blockable": true,
+          "cooldown_s": 1.2,
+          "damage": 12,
+          "doc": "The second beat of the fist combo, a wider cross; the stomp or the megaphone may follow it.",
+          "follows": [
+            {
+              "id": "stomp",
+              "within_s": 0.35
+            },
+            {
+              "id": "megaphone",
+              "within_s": 0.35
+            }
+          ],
+          "max_m": 5,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.45,
+          "range_m": 4.2,
+          "recovery_s": 0.45,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 1,
+          "windup_s": 0.45
+        },
+        "fist_jab": {
+          "active_s": 0.15,
+          "aim_lock_s": 0.5,
+          "answers": {
+            "rush": 1
+          },
+          "arc_deg": 80,
+          "blockable": true,
+          "cooldown_s": 0.8,
+          "damage": 10,
+          "doc": "The suit's right fist snaps out: a short cone in front of him. Quick: block it, parry it or step back.",
+          "follows": [
+            {
+              "id": "fist_cross",
+              "within_s": 0.3
+            }
+          ],
+          "max_m": 4.6,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.35,
+          "punishes": [
+            "whiff"
+          ],
+          "range_m": 4,
+          "recovery_s": 0.35,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 3,
+          "windup_s": 0.5
+        },
+        "megaphone": {
+          "active_s": 0.3,
+          "aim_lock_s": 1,
+          "answers": {
+            "orbit": 1,
+            "turtle": 3
+          },
+          "arc_deg": 64,
+          "cooldown_s": 4,
+          "damage": 22,
+          "doc": "He leans out of the cockpit and bellows through the megaphone: a long shock cone. Heavy: it breaks a raised guard (the answer to a turtle) and is wide enough to catch a slow circle.",
+          "lead_s": 0.2,
+          "max_m": 13,
+          "min_m": 3,
+          "punish_k": 1.5,
+          "punish_s": 1.1,
+          "range_m": 12,
+          "recovery_s": 1.2,
+          "shape": "cone",
+          "tier": "heavy",
+          "weight": 2,
+          "windup_s": 1
+        },
+        "sabre_back": {
+          "active_s": 0.12,
+          "aim_lock_s": 0.45,
+          "answers": {
+            "hug": 2,
+            "orbit": 1
+          },
+          "arc_deg": 120,
+          "blockable": true,
+          "cooldown_s": 1.2,
+          "damage": 10,
+          "doc": "The back cut, wider; the lunge may follow it.",
+          "follows": [
+            {
+              "id": "sabre_lunge",
+              "within_s": 0.35
+            }
+          ],
+          "max_m": 3.4,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.45,
+          "range_m": 2.9,
+          "recovery_s": 0.45,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 1,
+          "windup_s": 0.45
+        },
+        "sabre_cut": {
+          "active_s": 0.12,
+          "aim_lock_s": 0.45,
+          "arc_deg": 90,
+          "blockable": true,
+          "cooldown_s": 0.7,
+          "damage": 9,
+          "doc": "On foot: a fast sabre cut. Quick: block, parry or step out.",
+          "follows": [
+            {
+              "id": "sabre_back",
+              "within_s": 0.3
+            }
+          ],
+          "max_m": 3.2,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.3,
+          "punishes": [
+            "whiff"
+          ],
+          "range_m": 2.7,
+          "recovery_s": 0.3,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 3,
+          "windup_s": 0.45
+        },
+        "sabre_lunge": {
+          "active_s": 0.4,
+          "aim_lock_s": 0.9,
+          "answers": {
+            "kite": 1,
+            "roll_spam": 2,
+            "turtle": 3
+          },
+          "cooldown_s": 3,
+          "damage": 22,
+          "doc": "He points the sabre, then lunges down a lane locked ahead of Rivet. Heavy: it breaks a raised guard; a timed parry takes it and costs him most of his stance. He throws it after dodging a swing.",
+          "lead_s": 0.2,
+          "max_m": 11,
+          "min_m": 2.5,
+          "move_mps": 20,
+          "parryable": true,
+          "punish_k": 1.75,
+          "punish_s": 1,
+          "punishes": [
+            "whiff",
+            "reload",
+            "roll_end"
+          ],
+          "range_m": 8,
+          "recovery_s": 1.1,
+          "shape": "charge",
+          "tier": "heavy",
+          "weight": 2,
+          "width_m": 1.3,
+          "windup_s": 0.9
+        },
+        "shield_charge": {
+          "active_s": 0.9,
+          "aim_lock_s": 0.9,
+          "answers": {
+            "kite": 2,
+            "roll_spam": 1
+          },
+          "cooldown_s": 4.5,
+          "damage": 24,
+          "doc": "Jets flare and he rams shield-first down a lane locked ahead of where Rivet runs: distance is not safe.",
+          "lead_s": 0.25,
+          "max_m": 22,
+          "min_m": 6,
+          "move_mps": 17,
+          "parryable": false,
+          "punish_k": 1.5,
+          "punish_s": 1.1,
+          "range_m": 15,
+          "recovery_s": 1.3,
+          "shape": "charge",
+          "tier": "heavy",
+          "weight": 2,
+          "width_m": 2.6,
+          "windup_s": 0.9
+        },
+        "sidearm": {
+          "active_s": 0.1,
+          "aim_lock_s": 0.55,
+          "answers": {
+            "kite": 3
+          },
+          "blockable": true,
+          "cooldown_s": 1.4,
+          "damage": 8,
+          "doc": "He backs off and snaps a pistol shot down a lane locked ahead of Rivet: his only answer to range on foot. Quick: the raised guard takes it.",
+          "lead_s": 0.3,
+          "max_m": 24,
+          "min_m": 5,
+          "punish_k": 1.25,
+          "punish_s": 0.4,
+          "range_m": 18,
+          "recovery_s": 0.4,
+          "shape": "line",
+          "tier": "quick",
+          "weight": 2,
+          "width_m": 0.8,
+          "windup_s": 0.55
+        },
+        "stomp": {
+          "active_s": 0.2,
+          "aim_lock_s": 0.9,
+          "answers": {
+            "hug": 3,
+            "roll_spam": 1.5,
+            "turtle": 2
+          },
+          "cooldown_s": 3,
+          "damage": 24,
+          "doc": "The suit rears and stomps: a shock ring round him. Heavy: it breaks a raised guard and catches a roll that ends inside it. Long recovery, the shield drops: the punish window.",
+          "max_m": 4.6,
+          "min_m": 0,
+          "parryable": false,
+          "punish_k": 1.5,
+          "punish_s": 1,
+          "punishes": [
+            "roll_end",
+            "guard_broken"
+          ],
+          "radius_m": 4.4,
+          "range_m": 0,
+          "recovery_s": 1.1,
+          "shape": "circle",
+          "tier": "heavy",
+          "weight": 1.5,
+          "windup_s": 0.9
+        }
+      },
+      "brain": {
+        "dash": {
+          "cd_s": 3.2,
+          "m": 9,
+          "mps": 17,
+          "when_m": 9.5
+        },
+        "gap_s": 0.45,
+        "keep_m": 3.2,
+        "move_mps": 4.6,
+        "strafe_k": 0.5
+      },
+      "doc": "Finale: General Krump, the loud, vain human general in a powered command suit (targets-2026-11-05-bosses/img/boss_finale_krump.jpg). Two parts: the SUIT (the medal shield turns gunfire back, fists, stomp, megaphone, shield charge, airstrikes), then he EJECTS and the last stand is a fast sabre duel. Moveset: docs/bosses/krump.md; his own numbers: data/tables/krump.json.",
+      "hp": 320,
+      "keep_m": 3.2,
+      "move_mps": 3.6,
+      "phases": [
+        {
+          "attacks": [
+            "fist_jab",
+            "backhand",
+            "stomp",
+            "megaphone",
+            "shield_charge",
+            "airstrike"
+          ],
+          "doc": "The suit on parade: the medal shield up, single fist jabs, the backhand, the stomp, the megaphone, a shield charge and single airstrikes. It teaches the shield and the punish windows.",
+          "gap_s": 0.9,
+          "hp_below": 1,
+          "id": "parade",
+          "transition_s": 0
+        },
+        {
+          "attacks": [
+            "fist_jab",
+            "fist_cross",
+            "backhand",
+            "stomp",
+            "megaphone",
+            "shield_charge",
+            "airstrike"
+          ],
+          "doc": "Medals torn off: the fists chain (jab, cross, then the stomp or the megaphone) and every airstrike walks two more shells along Rivet's path.",
+          "gap_s": 0.8,
+          "hp_below": 0.62,
+          "id": "barrage",
+          "transition_s": 1.2
+        },
+        {
+          "attacks": [
+            "sabre_cut",
+            "sabre_back",
+            "sabre_lunge",
+            "sidearm"
+          ],
+          "doc": "The suit is done: he ejects behind it and fights on foot with sabre and sidearm, fast and cowardly (he dodges a swing, then lunges).",
+          "gap_s": 0.6,
+          "hp_below": 0.2,
+          "id": "last_stand",
+          "transition_s": 2.5
+        }
+      ],
+      "radius_m": 1.5,
+      "rivet_repair_delay_s": 20,
+      "rng": "boss_krump",
+      "script": "res://features/bosses/krump/krump_moves.gd",
+      "stance": {
+        "down_k": 1.6,
+        "down_s": 2.5,
+        "finish_hp": 18,
+        "grow_k": 1.2,
+        "gun_k": 0.5,
+        "melee_k": 1.6,
+        "most": 40,
+        "parry": 16,
+        "punish_k": 1.5,
+        "refill_per_s": 0.3
+      }
     },
     "mulroney": {
       "arena": "depot",
@@ -322,6 +1665,7 @@
           "doc": "Rotors lift Servo to the loading bay nearest Rivet; the 3 m landing ring follows Rivet, locks 0.75 s before the jump (a step clears it), and the landing hurts inside it.",
           "max_m": 30,
           "min_m": 0,
+          "parryable": false,
           "punish_k": 1.25,
           "punish_s": 1,
           "range_m": 3,
@@ -329,6 +1673,48 @@
           "shape": "none",
           "weight": 1,
           "windup_s": 1.2
+        },
+        "carpet_call": {
+          "active_s": 0.2,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "kite": 4
+          },
+          "cooldown_s": 7,
+          "damage": 0,
+          "doc": "--boss-brain, rush hour: a package carpet laid along the line Rivet backs off on (the lane is painted first), while Servo closes in.",
+          "lead_s": 0.7,
+          "max_m": 40,
+          "min_m": 10,
+          "punish_k": 1,
+          "punish_s": 0.4,
+          "range_m": 20,
+          "recovery_s": 0.4,
+          "shape": "none",
+          "tier": "heavy",
+          "weight": 0.4,
+          "windup_s": 1.1
+        },
+        "dive_call": {
+          "active_s": 0.2,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hide": 6,
+            "kite": 4
+          },
+          "cooldown_s": 4,
+          "damage": 0,
+          "doc": "--boss-brain, overtime: the broken rack spits kamikaze drones at a Rivet who stays away or hides (each draws its dive line, locks, dives), and Servo keeps coming.",
+          "max_m": 40,
+          "min_m": 7,
+          "punish_k": 1,
+          "punish_s": 0.4,
+          "range_m": 20,
+          "recovery_s": 0.4,
+          "shape": "none",
+          "tier": "heavy",
+          "weight": 0.8,
+          "windup_s": 0.9
         },
         "kamikaze": {
           "active_s": 0.2,
@@ -362,20 +1748,66 @@
           "weight": 2,
           "windup_s": 1.4
         },
+        "rotor_backhand": {
+          "active_s": 0.3,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "orbit": 2,
+            "roll_spam": 2
+          },
+          "arc_deg": 150,
+          "blockable": true,
+          "cooldown_s": 2.2,
+          "damage": 7,
+          "doc": "--boss-brain: the other pad comes back wide (150 degrees): the second beat of the swipe combo, the one that catches a roll through the first. Blockable and parryable; chains into the spin, or the led dash when Rivet stepped back.",
+          "follows": [
+            {
+              "id": "rotor_spin",
+              "within_s": 0.4
+            },
+            {
+              "id": "rotor_dash_lead",
+              "within_s": 0.4
+            }
+          ],
+          "guard_drain": 16,
+          "lead_s": 0.15,
+          "max_m": 7,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.6,
+          "punishes": [
+            "roll_end"
+          ],
+          "range_m": 4.4,
+          "recovery_s": 0.6,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 1.5,
+          "windup_s": 0.45
+        },
         "rotor_dash": {
           "active_s": 0.75,
           "aim_lock_s": 0.35,
+          "answers": {
+            "kite": 3,
+            "orbit": 1
+          },
           "cooldown_s": 3,
           "damage": 30,
           "doc": "The pads spin up (dust ring, the lane arrow tracks Rivet, locks), then a 14 m dash at 22 m/s; a skid and vent after.",
+          "lead_s": 0.2,
           "max_m": 18,
           "min_m": 4,
           "move_mps": 22,
+          "parryable": true,
           "punish_k": 1.5,
           "punish_s": 1,
           "range_m": 14,
           "recovery_s": 1.2,
           "shape": "charge",
+          "tier": "heavy",
           "weight": 2,
           "width_m": 2.4,
           "windup_s": 0.9
@@ -389,6 +1821,7 @@
           "max_m": 18,
           "min_m": 3,
           "move_mps": 22,
+          "parryable": false,
           "punish_k": 2,
           "punish_s": 2.2,
           "range_m": 14,
@@ -398,12 +1831,179 @@
           "width_m": 2.4,
           "windup_s": 0.8
         },
+        "rotor_dash_lead": {
+          "active_s": 0.75,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "kite": 3,
+            "orbit": 2
+          },
+          "cooldown_s": 3.5,
+          "damage": 28,
+          "doc": "--boss-brain: the rotor dash, its lane fixed as the tell starts 0.5 s ahead of Rivet's motion (it leads an orbit and a retreat). A timed parry takes it and costs him most of his stance. In overtime a second dash may follow at once, and that one overheats him.",
+          "follows": [
+            {
+              "id": "rotor_dash_vent",
+              "within_s": 0.3
+            },
+            {
+              "id": "rotor_swipe",
+              "within_s": 0.4
+            }
+          ],
+          "lead_s": 0.5,
+          "max_m": 20,
+          "min_m": 6,
+          "move_mps": 22,
+          "parryable": true,
+          "punish_k": 1.5,
+          "punish_s": 0.9,
+          "range_m": 14,
+          "recovery_s": 0.9,
+          "shape": "charge",
+          "tier": "heavy",
+          "weight": 2,
+          "width_m": 2.4,
+          "windup_s": 0.9
+        },
+        "rotor_dash_vent": {
+          "active_s": 0.75,
+          "aim_lock_s": 0.3,
+          "cooldown_s": 6,
+          "damage": 28,
+          "doc": "--boss-brain, overtime: the second dash in a row. It overheats him into a 2.4 s vent (steam, glowing pads): the fight's biggest punish (x2).",
+          "lead_s": 0.5,
+          "max_m": 20,
+          "min_m": 5,
+          "move_mps": 22,
+          "parryable": true,
+          "punish_k": 2,
+          "punish_s": 2.2,
+          "range_m": 14,
+          "recovery_s": 2.4,
+          "shape": "charge",
+          "tier": "heavy",
+          "weight": 0.05,
+          "width_m": 2.4,
+          "windup_s": 0.9
+        },
+        "rotor_hop": {
+          "active_s": 0.15,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hide": 3,
+            "kite": 1.5,
+            "orbit": 3
+          },
+          "cooldown_s": 5,
+          "damage": 20,
+          "doc": "--boss-brain: the rotors lift him and he comes down on a 3 m ring fixed where Rivet's motion is taking him (0.6 s ahead): it cuts a circle, and it goes over crates and cover. He lands next to Rivet and swipes at once.",
+          "follows": [
+            {
+              "id": "rotor_swipe",
+              "within_s": 0.4
+            },
+            {
+              "id": "rotor_backhand",
+              "within_s": 0.4
+            }
+          ],
+          "lead_s": 0.6,
+          "leap_m": 11,
+          "max_m": 17,
+          "min_m": 5,
+          "parryable": false,
+          "punish_k": 1.25,
+          "punish_s": 0.5,
+          "radius_m": 3,
+          "range_m": 3,
+          "recovery_s": 0.5,
+          "shape": "circle",
+          "tier": "heavy",
+          "weight": 1,
+          "windup_s": 0.95
+        },
+        "rotor_spin": {
+          "active_s": 0.5,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hug": 1,
+            "roll_spam": 1,
+            "turtle": 4
+          },
+          "cooldown_s": 4.5,
+          "damage": 24,
+          "doc": "--boss-brain: both pads rev and the whole rack turns once: a 4.8 m ring round him (told 0.9 s). It breaks a raised guard and reaches a hugger at his back; step out of the ring or roll through it, then punish the 0.9 s wind-down. ServoDuel also starts it when a blade chain has just bitten him (servo.json duel.shove).",
+          "max_m": 5.2,
+          "min_m": 0,
+          "parryable": false,
+          "punish_k": 1.5,
+          "punish_s": 0.9,
+          "radius_m": 4.8,
+          "range_m": 4.8,
+          "recovery_s": 0.9,
+          "shape": "circle",
+          "tier": "heavy",
+          "weight": 1.2,
+          "windup_s": 0.9
+        },
+        "rotor_swipe": {
+          "active_s": 0.12,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hug": 1,
+            "rush": 1.5
+          },
+          "arc_deg": 100,
+          "blockable": true,
+          "cooldown_s": 1.3,
+          "damage": 8,
+          "doc": "--boss-brain: a quick swipe of the leading hover pad, a 100 degree cone in front of him (told 0.5 s, fixed as it starts, led a little by Rivet's motion). The guard takes it, a timed parry takes it; it chains into the backhand or the spin, and it punishes a whiffed swing, a roll's end and a reload with no gap.",
+          "follows": [
+            {
+              "id": "rotor_backhand",
+              "within_s": 0.35
+            },
+            {
+              "id": "rotor_spin",
+              "within_s": 0.35
+            }
+          ],
+          "guard_drain": 14,
+          "lead_s": 0.15,
+          "max_m": 8,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1,
+          "punish_s": 0.3,
+          "punishes": [
+            "whiff",
+            "roll_end",
+            "reload"
+          ],
+          "range_m": 4.4,
+          "recovery_s": 0.3,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 4,
+          "windup_s": 0.5
+        },
         "scan_drop": {
           "active_s": 0.3,
           "aim_lock_s": 0.4,
+          "answers": {
+            "hide": 2,
+            "turtle": 2
+          },
           "cooldown_s": 1.5,
           "damage": 0,
           "doc": "The visor beam sweeps, tracks Rivet (thin), locks (thick) and stamps a vermilion mark on his spot; the beam itself does not hurt. The wave launches on the stamp and drops on the mark during the recovery: the dock window is the punish.",
+          "follows": [
+            {
+              "id": "rotor_dash",
+              "within_s": 0.5
+            }
+          ],
           "max_m": 24,
           "min_m": 3,
           "punish_k": 1.5,
@@ -414,7 +2014,42 @@
           "weight": 3,
           "width_m": 0.6,
           "windup_s": 1.6
+        },
+        "swarm_call": {
+          "active_s": 0.2,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hide": 6,
+            "kite": 4
+          },
+          "cooldown_s": 4.5,
+          "damage": 0,
+          "doc": "--boss-brain: the swarm is his answer to range and to cover. The visor beam stamps the mark where Rivet is heading, the wave launches and drops on it, and Servo does not wait for it: he is moving again 0.4 s later. The drones fly over crates and walls.",
+          "lead_s": 0.5,
+          "max_m": 40,
+          "min_m": 7,
+          "punish_k": 1,
+          "punish_s": 0.4,
+          "range_m": 26,
+          "recovery_s": 0.4,
+          "shape": "line",
+          "tier": "heavy",
+          "weight": 0.6,
+          "width_m": 0.6,
+          "windup_s": 1
         }
+      },
+      "brain": {
+        "dash": {
+          "cd_s": 2.5,
+          "m": 9,
+          "mps": 17,
+          "when_m": 10
+        },
+        "gap_s": 0.5,
+        "keep_m": 3.3,
+        "move_mps": 5.2,
+        "strafe_k": 0.5
       },
       "doc": "Act 2: Servo, the courier-hub robot whose back is a launch rack of delivery drones (targets-2026-11-05-bosses/img/boss_servo.jpg). Moveset: docs/bosses/servo.md. The drones, parcels and rack are his own (features/bosses/servo/, data/tables/servo.json).",
       "hp": 220,
@@ -461,7 +2096,380 @@
       "radius_m": 1.6,
       "rivet_repair_delay_s": 30,
       "rng": "boss_servo",
-      "script": "res://features/bosses/servo/servo_moves.gd"
+      "script": "res://features/bosses/servo/servo_moves.gd",
+      "stance": {
+        "down_k": 1.75,
+        "down_s": 2.5,
+        "finish_hp": 16,
+        "grow_k": 1.25,
+        "gun_k": 0.8,
+        "melee_k": 1.6,
+        "most": 36,
+        "parry": 16,
+        "punish_k": 1.5,
+        "refill_per_s": 0.3
+      }
+    },
+    "torque": {
+      "arena": "torque_lot",
+      "attacks": {
+        "cross": {
+          "active_s": 0.1,
+          "aim_lock_s": 0.1,
+          "arc_deg": 70,
+          "blockable": true,
+          "cooldown_s": 0.6,
+          "damage": 9,
+          "doc": "The right forearm follows the jab across: a second quick cone, a little longer, too heavy to turn with a parry: the guard takes it (and pays), or a step back clears it. Chains into the rivet punch or the spin.",
+          "follows": [
+            {
+              "id": "rivet_punch",
+              "within_s": 0.3
+            },
+            {
+              "id": "spin_kick",
+              "within_s": 0.3
+            },
+            {
+              "id": "jab",
+              "within_s": 0.2
+            }
+          ],
+          "guard_drain": 36,
+          "lead_s": 0.3,
+          "max_m": 3.8,
+          "min_m": 0,
+          "parryable": false,
+          "punish_k": 1.25,
+          "punish_s": 0.3,
+          "range_m": 2.9,
+          "recovery_s": 0.3,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 1.5,
+          "windup_s": 0.45
+        },
+        "feint": {
+          "active_s": 0.05,
+          "aim_lock_s": 0.1,
+          "answers": {
+            "roll_spam": 4,
+            "turtle": 1
+          },
+          "arc_deg": 80,
+          "cooldown_s": 2.5,
+          "damage": 0,
+          "doc": "A jab that never comes: the forearm cocks, the cone draws, nothing lands. A roll spent on it is punished by what follows.",
+          "follows": [
+            {
+              "id": "spin_kick",
+              "within_s": 0.2
+            },
+            {
+              "id": "rivet_punch",
+              "within_s": 0.2
+            },
+            {
+              "id": "jab",
+              "within_s": 0.2
+            }
+          ],
+          "max_m": 3.6,
+          "min_m": 0,
+          "punish_k": 1,
+          "punish_s": 0,
+          "range_m": 2.6,
+          "recovery_s": 0.2,
+          "shape": "cone",
+          "weight": 0.6,
+          "windup_s": 0.4
+        },
+        "jab": {
+          "active_s": 0.1,
+          "aim_lock_s": 0.1,
+          "answers": {
+            "hug": 0.5,
+            "orbit": 0.5,
+            "rush": 1
+          },
+          "arc_deg": 80,
+          "blockable": true,
+          "cooldown_s": 0.3,
+          "damage": 7,
+          "doc": "The left rivet-gun forearm snaps out: a short cone in front of him, aimed a beat ahead of a body that circles him. Quick; the guard takes it, a parry turns it. Opens every combo.",
+          "follows": [
+            {
+              "id": "cross",
+              "within_s": 0.25
+            },
+            {
+              "id": "rivet_punch",
+              "within_s": 0.25
+            },
+            {
+              "id": "spin_kick",
+              "within_s": 0.25
+            }
+          ],
+          "guard_drain": 26,
+          "lead_s": 0.3,
+          "max_m": 3.4,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.3,
+          "punishes": [
+            "whiff",
+            "reload"
+          ],
+          "range_m": 2.6,
+          "recovery_s": 0.25,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 3,
+          "windup_s": 0.45
+        },
+        "lunge": {
+          "active_s": 0.4,
+          "aim_lock_s": 0.1,
+          "answers": {
+            "kite": 3,
+            "orbit": 1.5,
+            "rush": -0.5
+          },
+          "blockable": true,
+          "cooldown_s": 1.8,
+          "damage": 12,
+          "doc": "The sprint in: an 11 m lunge down a lane locked well ahead of where Rivet runs, the forearm leading. Quick; the answer to a whiff from range, a reload, backing off.",
+          "follows": [
+            {
+              "id": "jab",
+              "within_s": 0.3
+            },
+            {
+              "id": "spin_kick",
+              "within_s": 0.3
+            }
+          ],
+          "guard_drain": 36,
+          "lead_s": 0.45,
+          "max_m": 14,
+          "min_m": 4,
+          "move_mps": 28,
+          "parryable": true,
+          "punish_k": 1.5,
+          "punish_s": 0.35,
+          "punishes": [
+            "whiff",
+            "reload",
+            "roll_end"
+          ],
+          "range_m": 11,
+          "recovery_s": 0.35,
+          "shape": "charge",
+          "tier": "quick",
+          "weight": 2,
+          "width_m": 1.3,
+          "windup_s": 0.5
+        },
+        "rivet_burst": {
+          "active_s": 0.15,
+          "aim_lock_s": 0.1,
+          "answers": {
+            "hide": -5,
+            "kite": 3
+          },
+          "blockable": true,
+          "cooldown_s": 3,
+          "damage": 8,
+          "doc": "His only reach: both forearms level and spit a short burst of rivets down a lane locked ahead of Rivet's run. Quick; the guard takes it, cover stops it (no line of sight, no hit).",
+          "guard_drain": 20,
+          "lead_s": 0.3,
+          "max_m": 30,
+          "min_m": 8,
+          "punish_k": 1.25,
+          "punish_s": 0.5,
+          "range_m": 18,
+          "recovery_s": 0.5,
+          "shape": "line",
+          "tier": "quick",
+          "weight": 1,
+          "width_m": 0.9,
+          "windup_s": 0.55
+        },
+        "rivet_punch": {
+          "active_s": 0.12,
+          "aim_lock_s": 0.1,
+          "answers": {
+            "hug": 0.5,
+            "roll_spam": 2,
+            "turtle": 4
+          },
+          "cooldown_s": 2.2,
+          "damage": 26,
+          "doc": "Both forearms cock back and drive a rivet home: a narrow lane, the heavy end of a combo. It breaks a raised guard (a turtle's answer) and comes late enough to catch a roll's end; a timed parry turns it, a side step leaves him open.",
+          "max_m": 4.6,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.5,
+          "punish_s": 0.7,
+          "punishes": [
+            "guard_broken"
+          ],
+          "range_m": 3.8,
+          "recovery_s": 0.9,
+          "shape": "line",
+          "tier": "heavy",
+          "weight": 1,
+          "width_m": 1.3,
+          "windup_s": 0.9
+        },
+        "spin_kick": {
+          "active_s": 0.4,
+          "aim_lock_s": 0.1,
+          "answers": {
+            "hug": 1.2,
+            "kite": 2,
+            "orbit": 2,
+            "roll_spam": 3
+          },
+          "blockable": true,
+          "cooldown_s": 1.6,
+          "damage": 10,
+          "doc": "He darts onto a ring locked ahead of Rivet (up to 5 m) and whips a reverse-knee leg round and round: the ring about him stays live for 0.4 s, so a body at his back or flank is in it and a roll on the spot ends inside it. No parry turns a whirl: roll out of the ring, or take it on the guard (and pay). Quick.",
+          "follows": [
+            {
+              "id": "jab",
+              "within_s": 0.25
+            }
+          ],
+          "guard_drain": 36,
+          "lead_s": 0.35,
+          "leap_m": 5,
+          "max_m": 6.5,
+          "min_m": 0,
+          "parryable": false,
+          "punish_k": 1.25,
+          "punish_s": 0.3,
+          "punishes": [
+            "roll_end"
+          ],
+          "radius_m": 2.7,
+          "range_m": 2.7,
+          "recovery_s": 0.4,
+          "shape": "circle",
+          "tier": "quick",
+          "weight": 1,
+          "windup_s": 0.5
+        },
+        "wall_kick": {
+          "active_s": 0.35,
+          "aim_lock_s": 0.1,
+          "answers": {
+            "hide": 5,
+            "kite": 1.5,
+            "orbit": 4
+          },
+          "cooldown_s": 4.5,
+          "damage": 26,
+          "doc": "He darts to the nearest car, kicks off it and comes down on a ring locked ahead of Rivet: over cover, across a circle. Heavy: no guard takes it, step out of the ring; the landing leaves him open.",
+          "lead_s": 0.35,
+          "leap_m": 13,
+          "max_m": 14,
+          "min_m": 4,
+          "parryable": false,
+          "punish_k": 1.5,
+          "punish_s": 0.8,
+          "radius_m": 2.3,
+          "range_m": 2.3,
+          "recovery_s": 0.9,
+          "shape": "circle",
+          "tier": "heavy",
+          "weight": 1,
+          "windup_s": 0.95
+        }
+      },
+      "brain": {
+        "dash": {
+          "cd_s": 2.4,
+          "m": 7,
+          "mps": 20,
+          "when_m": 7
+        },
+        "keep_m": 1.7,
+        "move_mps": 7.5,
+        "strafe_k": 0.7
+      },
+      "doc": "Act 3: Torque, the fever-brained riveter (targets-2026-11-05-bosses/img/boss_torque.jpg): a wiry sprinter under Rivet's height on reverse-knee legs, rivet-gun forearms, an olive cooling pack. The pure duellist: quick jab and cross combos into a heavy rivet punch, a lunge that leads a runner, a spin against a body at his back, a short rivet burst as his only reach, a wall-kick off the lot's cars against a circler or a hider. His own moves (zigzag dash, back hop, heat) are features/bosses/torque/ and data/tables/torque.json. Moveset: docs/bosses/torque.md. Built for --boss-brain with --duel-kit and --stance.",
+      "hp": 380,
+      "keep_m": 1.7,
+      "move_mps": 6,
+      "phases": [
+        {
+          "attacks": [
+            "jab",
+            "cross",
+            "rivet_punch",
+            "spin_kick",
+            "lunge",
+            "rivet_burst"
+          ],
+          "doc": "The duel's grammar: jab-cross-punch combos, the spin for a body at his back, the lunge and the burst against distance.",
+          "gap_s": 0.35,
+          "hp_below": 1,
+          "id": "cold",
+          "transition_s": 0
+        },
+        {
+          "attacks": [
+            "jab",
+            "cross",
+            "rivet_punch",
+            "spin_kick",
+            "lunge",
+            "rivet_burst",
+            "wall_kick",
+            "feint"
+          ],
+          "doc": "The pack vents: he feints, and kicks off the cars to come down ahead of a circler or over a hider's cover. Heat builds faster.",
+          "gap_s": 0.3,
+          "hp_below": 0.6,
+          "id": "running_hot",
+          "transition_s": 1.2
+        },
+        {
+          "attacks": [
+            "jab",
+            "cross",
+            "rivet_punch",
+            "spin_kick",
+            "lunge",
+            "wall_kick",
+            "feint"
+          ],
+          "doc": "The fever: no more burst, he is on Rivet all the time and overheats again and again (faster, but his stance drains faster).",
+          "gap_s": 0.2,
+          "hp_below": 0.28,
+          "id": "fever",
+          "transition_s": 1.2
+        }
+      ],
+      "radius_m": 0.5,
+      "rivet_repair_delay_s": 20,
+      "rng": "boss_torque",
+      "script": "res://features/bosses/torque/torque_moves.gd",
+      "stance": {
+        "down_k": 1.3,
+        "down_s": 2,
+        "finish_hp": 18,
+        "grow_k": 1.25,
+        "gun_k": 0.6,
+        "melee_k": 1.6,
+        "most": 60,
+        "parry": 5,
+        "punish_k": 1.5,
+        "refill_per_s": 1
+      }
     }
   },
   "doc": "Act bosses as data (lane n7-king framework). A boss: hp, phases (entered by hp fraction), attacks with a tell (windup_s, aim_lock_s), an active window, a recovery whose first punish_s takes punish_k damage. Interface: n7-king JOURNAL REQUEST 1. One boss's special case lives in its script (features/bosses/<id>/), never here. aim_lock_at_windup (top level; owner d8 on the King's target circle): true = every attack's aim and ring freeze the moment its windup begins, so a step out of the ring dodges (aim_lock_s is then unused); false = the aim tracks Rivet until aim_lock_s before the active window (the d8 read).",

@@ -15,7 +15,7 @@ signal attack_recovered(attack: StringName)
 signal adds_wanted(archetype: StringName, count: int)
 signal defeated
 
-enum State { IDLE, WINDUP, ACTIVE, RECOVER, TRANSITION, DEFEATED }
+enum State { IDLE, WINDUP, ACTIVE, RECOVER, TRANSITION, DEFEATED, DOWN }
 
 ## A stun dazes a boss this many ticks at most (0.6 s: a read, never a lock-down).
 const DAZE_MAX: int = 36
@@ -36,17 +36,22 @@ var locked: bool = false
 var plant_no_lock: bool = false
 ## Ticks of daze left (a stun: the boss stands, no walk, no new attack).
 var dazed: int = 0
+## The stance break running now (State.DOWN): its ticks, and what a hit on him is worth in it.
+var down_ticks: int = 0
+var down_k: float = 1.0
 var hits: int = 0
 var landed: bool = false
 ## The boss script's late hits in this step's return (BossMoves.tick: parcels, coins), so the
 ## hook credits them to the boss, not to the attack whose active window they fell in.
 var late_hit: float = 0.0
+## --boss-brain: the reactive picker and movement (BossBrain); null = the picker and walk below.
+var brain: BossBrain = null
+## The tick each attack is off cooldown.
+var ready_at: Dictionary[StringName, int] = {}
 var _rng: RandomNumberGenerator
-var _ready_at: Dictionary[StringName, int] = {}
 var _pending: int = -1
 var _tick: int = 0
-var _adds_t: int = 0
-var _adds_asked: int = 0
+var _adds: BossCall = BossCall.new()
 
 
 func _init(p_spec: BossSpec, rng: RandomNumberGenerator, at: Vector2) -> void:
@@ -73,7 +78,8 @@ func step(tick: int, target: Vector2, target_r: float) -> float:
 	if state == State.DEFEATED:
 		return 0.0
 	t += 1
-	_step_adds()
+	if state != State.TRANSITION:
+		_call(_adds.step(spec.phases[phase]))
 	var extra: float = moves.tick(self, target, target_r)  # late hits (parcels, falling coins)
 	late_hit = extra
 	if dazed > 0:
@@ -81,9 +87,12 @@ func step(tick: int, target: Vector2, target_r: float) -> float:
 		return extra
 	match state:
 		State.IDLE:
-			moves.idle_step(self, target)
-			if t >= spec.phases[phase].gap:
-				_try_attack(target)
+			if brain != null:
+				brain.idle(self, target)
+			else:
+				moves.idle_step(self, target)
+				if t >= spec.phases[phase].gap:
+					_try_attack(target)
 		State.WINDUP:
 			_step_windup(target)
 		State.ACTIVE:
@@ -91,6 +100,9 @@ func step(tick: int, target: Vector2, target_r: float) -> float:
 		State.RECOVER:
 			if t >= attack.recovery:
 				attack_recovered.emit(attack.id)
+				_after_attack()
+		State.DOWN:
+			if t >= down_ticks:
 				_after_attack()
 		State.TRANSITION:
 			if t >= spec.phases[_pending].transition:
@@ -112,20 +124,40 @@ func daze(ticks: int) -> bool:
 	return true
 
 
+## The stance broke (BossStance): whatever he was doing is cut and he lies open for `ticks`.
+func knock_down(ticks: int, k: float) -> bool:
+	if state in [State.TRANSITION, State.DEFEATED, State.DOWN]:
+		return false
+	down_ticks = ticks
+	down_k = k
+	dazed = 0
+	_enter(State.DOWN)
+	return true
+
+
+## A parried blow ends there: the active window is over and the punish window begins.
+func cut_short() -> void:
+	if state == State.ACTIVE:
+		_enter(State.RECOVER)
+
+
 ## A hit on the boss; returns the hp it took (0 in a transition or once defeated).
 func hurt(amount: float) -> float:
 	if state == State.TRANSITION or state == State.DEFEATED or amount <= 0.0:
 		return 0.0
 	if state == State.RECOVER and t <= attack.punish:
 		amount *= attack.punish_k
-	var floor_hp: float = _floor_hp()
+	elif state == State.DOWN:
+		amount *= down_k
+	var line_hp: float = _line_hp(0.0)
+	var floor_hp: float = _line_hp(0.5) if state == State.DOWN else line_hp
 	var before: float = body.hp
 	body.hp = maxf(body.hp - amount, floor_hp)
 	body.hurt_tick = _tick
 	if body.hp <= 0.0:
 		_enter(State.DEFEATED)
 		defeated.emit()
-	elif body.hp <= floor_hp and _pending < 0 and phase + 1 < spec.phases.size():
+	elif body.hp <= line_hp and _pending < 0 and phase + 1 < spec.phases.size():
 		_pending = phase + 1
 		if state == State.IDLE or state == State.WINDUP:
 			_enter(State.TRANSITION)
@@ -160,13 +192,17 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_float(body.pos.y)
 	out.put_float(body.hp)
 	out.put_32(hits)
-	out.put_32(_adds_asked)
+	out.put_32(_adds.asked)
 	moves.write_state(out)
 
 
-func _floor_hp() -> float:
+## The hp the next phase begins at; `past` (0-1) is how far into that phase a blow may bite (a
+## stance break is worth its whole window, so it bites half way in).
+func _line_hp(past: float) -> float:
 	var next: int = _pending if _pending >= 0 else phase + 1
-	return spec.hp * spec.phases[next].hp_below if next < spec.phases.size() else 0.0
+	var p: Array[BossSpec.Phase] = spec.phases
+	var at: float = p[next].hp_below if next < p.size() else 0.0
+	return spec.hp * lerpf(at, p[next + 1].hp_below if next + 1 < p.size() else 0.0, past)
 
 
 func _try_attack(target: Vector2) -> void:
@@ -175,7 +211,7 @@ func _try_attack(target: Vector2) -> void:
 	var pool: Array[BossAttack] = []
 	for a_id: StringName in spec.phases[phase].attacks:
 		var a: BossAttack = spec.attacks.get(a_id)
-		if a != null and a.fits(dist) and _tick >= _ready_at.get(a_id, 0):
+		if a != null and a.fits(dist) and _tick >= ready_at.get(a_id, 0):
 			pool.append(a)
 			total += a.weight
 	if pool.is_empty():
@@ -184,11 +220,16 @@ func _try_attack(target: Vector2) -> void:
 	for a: BossAttack in pool:
 		roll -= a.weight
 		if roll <= 0.0 or a == pool.back():
-			attack = a
-			break
+			begin(a, target)
+			return
+
+
+## Starts `a`'s tell on `target` (the pick above, or BossBrain's).
+func begin(a: BossAttack, target: Vector2) -> void:
+	attack = a
 	locked = false
 	landed = false
-	_ready_at[attack.id] = _tick + attack.length() + attack.cooldown
+	ready_at[attack.id] = _tick + attack.length() + attack.cooldown
 	_enter(State.WINDUP)
 	_track(target)
 	attack_windup.emit(attack.id)
@@ -236,32 +277,14 @@ func _after_attack() -> void:
 
 
 func _begin_phase() -> void:
-	_adds_t = 0
-	_adds_asked = 0
 	moves.phase_entered(self, phase)
 	phase_changed.emit(phase, spec.phases[phase].id)
-	_ask_adds()
+	_call(_adds.begin(spec.phases[phase]))
 
 
-func _step_adds() -> void:
-	var p: BossSpec.Phase = spec.phases[phase]
-	if p.adds_every <= 0 or p.adds_count <= 0 or state == State.TRANSITION:
-		return
-	_adds_t += 1
-	if _adds_t >= p.adds_every:
-		_adds_t = 0
-		_ask_adds()
-
-
-## The phase's adds, never past its max_total (a phase is a pressure, not a wall of adds).
-func _ask_adds() -> void:
-	var p: BossSpec.Phase = spec.phases[phase]
-	var n: int = p.adds_count
-	if p.adds_max > 0:
-		n = mini(n, p.adds_max - _adds_asked)
+func _call(n: int) -> void:
 	if n > 0:
-		_adds_asked += n
-		adds_wanted.emit(p.adds_archetype, n)
+		adds_wanted.emit(spec.phases[phase].adds_archetype, n)
 
 
 func _enter(s: State) -> void:

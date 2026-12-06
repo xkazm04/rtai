@@ -14,6 +14,8 @@ static var mode: StringName = &""  # tests: &"on" / &"off" overrides the flag
 var earned: int = 0
 var spent: int = 0
 var prices: Dictionary = {}
+## Weekend lab: the run's Overclock meter; a wave cleared hot pays more (null = off).
+var clock: Overclock = null
 var _kill_value: Array = []
 var _clear_base: int = 0
 var _clear_per_wave: int = 0
@@ -24,9 +26,10 @@ static func on() -> bool:
 	return mode == &"on" if mode != &"" else LaunchArgs.value(FLAG) == "on"
 
 
-static func shipped() -> RunPurse:
+static func shipped(p_clock: Overclock = null) -> RunPurse:
 	var t: DataTable = DataTable.open(TABLE, SCHEMA)
 	var purse: RunPurse = RunPurse.new()
+	purse.clock = p_clock
 	purse._kill_value = t.array(t.raw, "kill_value_by_tier")
 	purse._clear_base = t.integer(t.raw, "clear_base")
 	purse._clear_per_wave = t.integer(t.raw, "clear_per_wave")
@@ -68,6 +71,8 @@ func credit(row: Dictionary, kinds: Array[StringName], tiers: Dictionary[StringN
 	var damage: float = row.get("damage_taken", 0.0)
 	var n: int = row.get("n", 0)
 	var value: int = wave_value(kinds, tiers, n, damage <= 0.0)
+	if clock != null:
+		value = roundi(value * clock.pay_k())
 	row["scrap"] = value
 	add(value, &"wave")
 	return value

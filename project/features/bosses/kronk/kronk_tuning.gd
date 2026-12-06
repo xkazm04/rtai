@@ -1,0 +1,81 @@
+class_name KronkTuning
+extends RefCounted
+## Kronk's own numbers (data/tables/kronk.json, gtai.kronk/1), seconds turned into 60 Hz ticks
+## once here. Kronk-only: the shared boss framework never reads this table.
+
+const TABLE: String = "res://data/tables/kronk.json"
+const SCHEMA: String = "gtai.kronk/1"
+
+static var _shipped: KronkTuning = null
+
+## The attacks the crane boom drops anywhere in its reach, and the reach from his centre.
+var reach_attacks: Array[StringName] = []
+var reach_min_m: float = 3.0
+var reach_max_m: float = 9.0
+var orbit_m: float = 6.0
+var halo_count: int = 6
+var halo_per_cultist: int = 2
+var halo_max: int = 10
+var chunk_hp: float = 3.0
+var chunk_radius_m: float = 0.7
+## Radians the halo turns per tick.
+var spin: float = 0.0
+var regrow_ticks: int = 150
+var cultist_regrow_k: float = 0.6
+var after_hurl_ticks: int = 300
+var hurl_attack: StringName = &""
+var hurl_min: int = 3
+var pull_attack: StringName = &""
+var pull_mps: float = 20.0
+var pull_ticks: int = 54
+var pull_stop_m: float = 5.0
+## The attacks whose active window waits out a roll.
+var lasting: Array[StringName] = []
+## The solid scrap heaps, as rects round the arena's centre.
+var heaps: Array[Rect2] = []
+var errors: Array[String] = []
+
+
+static func shipped() -> KronkTuning:
+	if _shipped == null:
+		_shipped = from_table(DataTable.open(TABLE, SCHEMA))
+	return _shipped
+
+
+static func from_table(t: DataTable) -> KronkTuning:
+	var s: KronkTuning = KronkTuning.new()
+	var r: Dictionary = t.object(t.raw, "reach")
+	for id: Variant in t.array(r, "attacks"):
+		s.reach_attacks.append(StringName(str(id)))
+	s.reach_min_m = t.num(r, "min_m")
+	s.reach_max_m = t.num(r, "max_m")
+	_read_halo(t, s)
+	var p: Dictionary = t.object(t.raw, "pull")
+	s.pull_attack = StringName(t.text(p, "attack"))
+	s.pull_mps = t.num(p, "mps")
+	s.pull_ticks = BossAttack.ticks(t.num(p, "max_s"))
+	s.pull_stop_m = t.num(p, "stop_m")
+	for id: Variant in t.array(t.raw, "lasting"):
+		s.lasting.append(StringName(str(id)))
+	for row: Variant in t.array(t.raw, "heaps"):
+		var h: Dictionary = row if row is Dictionary else {}
+		var size: Vector2 = t.vec(h, "size")
+		s.heaps.append(Rect2(t.vec(h, "at") - size * 0.5, size))
+	s.errors = t.errors()
+	return s
+
+
+static func _read_halo(t: DataTable, s: KronkTuning) -> void:
+	var h: Dictionary = t.object(t.raw, "halo")
+	s.orbit_m = t.num(h, "orbit_m")
+	s.halo_count = t.integer(h, "count")
+	s.halo_per_cultist = t.integer(h, "per_cultist")
+	s.halo_max = t.integer(h, "max")
+	s.chunk_hp = t.num(h, "chunk_hp")
+	s.chunk_radius_m = t.num(h, "chunk_radius_m")
+	s.spin = deg_to_rad(t.num(h, "spin_dps")) * SimClock.TICK_DT
+	s.regrow_ticks = BossAttack.ticks(t.num(h, "regrow_s"))
+	s.cultist_regrow_k = t.num(h, "cultist_regrow_k")
+	s.after_hurl_ticks = BossAttack.ticks(t.num(h, "after_hurl_s"))
+	s.hurl_attack = StringName(t.text(h, "hurl_attack"))
+	s.hurl_min = t.integer(h, "hurl_min")

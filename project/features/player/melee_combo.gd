@@ -84,6 +84,20 @@ func cancel() -> void:
 	last_index = 0
 
 
+## --duel-kit: ends a hit in its recovery now (a roll or dash takes over). The chain keeps its
+## place: a press inside the combo window starts the next hit. False outside a recovery.
+func cut_recovery() -> bool:
+	if phase() != Phase.RECOVERY:
+		return false
+	last_index = hit_index
+	hit_index = 0
+	tick_in = 0
+	since_end = 0
+	buffered = false
+	ground = 0
+	return true
+
+
 func phase() -> Phase:
 	var h: MeleeHit = current()
 	if h == null:

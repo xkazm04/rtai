@@ -5,6 +5,13 @@
   "stations": [
     {
       "area": "boulevard",
+      "doc": "Kronk's own hook (features/bosses/kronk/kronk_hook.gd), live only under --boss=kronk: the magnet's pull moves Rivet, the halo's chunks stand in the arena, the standing cultists are counted for the halo. It is listed before the boss hook so it runs first each tick (the boss then sees this tick's Rivet). No props, no spawns: without --boss=kronk it does nothing.",
+      "id": "kronk_fight",
+      "name": "Kronk",
+      "script": "res://features/bosses/kronk/kronk_hook.gd"
+    },
+    {
+      "area": "boulevard",
       "doc": "A boss fight on the arena floor: --boss=king jumps straight in (the boss and Rivet stand at the boss arena record). King's boulevard: planters along both kerbs, a painted centre line, two plinths in the plaza at the east end. Two sedans parked at the plaza's kerbs (spawns kind car, ArenaCars.park): Dent's cars to seize and drive into King and his gang.",
       "id": "boss_fight",
       "name": "Boss fight",

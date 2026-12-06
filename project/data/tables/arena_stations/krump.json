@@ -1,0 +1,20 @@
+{
+  "doc": "Lane krump (boss-duels night): General Krump's medal shield (features/bosses/krump). Hook only, live only under --boss=krump: after the boss hook's step (this file loads after bosses.json) KrumpShield turns back the rounds of Rivet's that would meet the raised shield in their next tick of flight. Measures: rounds turned back, and how many of them hit Rivet.",
+  "lane": "krump",
+  "schema": "gtai.arena-station/1",
+  "stations": [
+    {
+      "area": "pit",
+      "id": "boss_krump",
+      "measures": [
+        "reflected",
+        "reflected_hits"
+      ],
+      "name": "Krump: the medal shield",
+      "props": [],
+      "script": "res://features/bosses/krump/krump_hook.gd",
+      "spawns": [],
+      "tuning": []
+    }
+  ]
+}
