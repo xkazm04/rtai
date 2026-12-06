@@ -24,6 +24,11 @@
           "minimum": 0,
           "type": "number"
         },
+        "guard_drain": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
         "reach_k": {
           "maximum": 3,
           "minimum": 1,
@@ -34,6 +39,7 @@
         "after_s",
         "attack",
         "damage",
+        "guard_drain",
         "reach_k"
       ],
       "type": "object"

@@ -27,7 +27,7 @@ swing aimed at him and lunges at the whiff. Parry the lunge and he breaks.
 | circles | `backhand` (170 degree sweep, led), `megaphone` cone (wide), the strafe cuts him off | `sabre_back` (wide), the strafe |
 | turtles behind the guard | `megaphone` and `stomp` break the guard | `sabre_lunge` breaks it |
 | hides behind cover | `airstrike` comes over it; he walks round | he runs round (7.4 m/s) |
-| hugs his back | `backhand`, `stomp` (a ring round him) | `sabre_back`; he turns at once |
+| hugs his back | `backhand` (two beats: the second catches a roll's end), `stomp` (a ring round him) | `sabre_back`; he turns at once |
 | rolls through everything | `fist_jab` -> `fist_cross` -> `stomp`: the stomp's ring catches the roll's end; `stomp` punishes `roll_end` | `sabre_cut` -> `sabre_back` -> `sabre_lunge`; the lunge punishes `roll_end` |
 | whiffs a swing | `fist_jab` at once | he dodged it: `sabre_lunge` or `sabre_cut` at once |
 | reloads | - | `sabre_lunge` at once |
@@ -89,7 +89,28 @@ Duel per fight: 34 blocks, 1.6 parries, 2.7 stance breaks, 2.7 finishers, 4.9 op
 chains, 3.5 dodges by the general. Kite per fight: 185 rounds turned back, 112 of them hit (3 hp
 each); picks by habit over 10 fights: kite 90, hide 77, orbit 97. No script error in any run.
 
-Known weakness: the hug bot (inside 2.5 m at his back, shooting, rolling through every blow) is
-slower than the duel (130 s against 83 s) but safer (18 hp lost a minute against 59): no blow of
-his lands on it. The stomp and the backhand are told long enough to roll. Next step: a two-beat
-answer to a hugger (backhand into a short delayed stomp that catches the roll's end), measured.
+## The backhand's second beat (`KrumpEcho`, krump.json `echo`), added after the table above
+
+The first table's hug row was the missed target: the hug bot rolled through every blow at his back
+and was safer than the duel. The backhand is now one told blow with two beats: `after_s` into its
+active window the arm whips back through the same cone at `reach_k` times its range (the wide cone
+is outlined from the tell's first frame). A roll through the first beat ends inside the second:
+its i-frames are over and no new roll is ready. Quick tier: 14 hp, the raised guard takes it for
+`guard_drain` and no hp, a parry of the first beat cancels it.
+
+Re-measured, 10 seeds each, all flags on, 180 s cap:
+
+| style | wins | Krump down | length | his hp taken | Rivet hp lost / min | deaths |
+|---|---|---|---|---|---|---|
+| hug | 0 / 10 | 3 / 10 | 175 s | 81 % | 125 | 2.9 |
+| duel | 5 / 10 | 10 / 10 | 111 s | 100 % | 107 | 1.3 |
+
+The second beat lands 15.9 times a hug fight and never on the duel bot (it blocks 7.0 of them).
+The hug is no longer safer than the duel. But the duel bot fell from 9 / 10 to 5 / 10, and every
+death is in the last stand: once it dies there (a lunge it stood to parry and missed breaks its
+guard and lands in full) it respawns at the hub and dies again every 20-25 s. Five seeds end with
+no death in about 85 s, five spiral. The suit phases read the same as before in both groups (same
+backhands, stomps, breaks), so the cause is the last stand's lunge against this bot, not yet
+proven. Tried and thrown away: the second beat with the shared chip and drain (4 / 10) and a
+blockable lunge with a 60 guard drain (0 / 3: the bot then blocks it and its guard breaks on the
+second). Open: the lunge's parry timing for a charge, and a respawn that does not feed the spiral.

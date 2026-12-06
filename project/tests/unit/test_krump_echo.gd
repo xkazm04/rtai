@@ -65,8 +65,9 @@ func test_the_raised_guard_takes_it() -> void:
 	var guard: PlayerGuard = PlayerGuard.new()
 	_arena.guard = guard
 	guard.step(true, true)
-	var shared: BossBrainTable = BossBrainTable.shipped()
-	assert_almost_eq(_echo.step(_arena, _fight), _table.echo_damage * shared.chip_k, 0.001)
+	var before: float = _arena.rivet.hp
+	assert_eq(_echo.step(_arena, _fight), 0.0)
+	assert_eq(_arena.rivet.hp, before, "the first beat already paid the chip")
 	assert_eq(_echo.blocked, 1)
 	assert_lt(guard.meter(), 1.0)
 

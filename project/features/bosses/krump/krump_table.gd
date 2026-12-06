@@ -40,6 +40,8 @@ var echo_attack: StringName = &""
 var echo_after: int = 1
 var echo_damage: float = 0.0
 var echo_reach_k: float = 1.0
+## The guard meter a blocked second beat costs.
+var echo_guard_drain: float = 0.0
 
 
 static func shipped() -> KrumpTable:
@@ -81,6 +83,7 @@ static func from_table(t: DataTable) -> KrumpTable:
 	k.echo_after = maxi(BossAttack.ticks(t.num(echo, "after_s")), 1)
 	k.echo_damage = t.num(echo, "damage")
 	k.echo_reach_k = t.num(echo, "reach_k")
+	k.echo_guard_drain = t.num(echo, "guard_drain")
 	if not t.ok():
 		Log.warn("bosses", "krump.json: %s" % ", ".join(t.errors()))
 	return k

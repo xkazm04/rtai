@@ -3,9 +3,9 @@ extends RefCounted
 ## The second beat of Krump's backhand (krump.json `echo`): `after` ticks into the blow's active
 ## window the arm whips back through the same cone, wider. One told blow, two beats: a roll
 ## through the first beat ends inside the second (the roll's i-frames are over and no new roll is
-## ready), so rolling everything at his back is answered. The raised guard takes it like any
-## blocked boss blow (chip and drain), a parry of the first beat cuts the blow short and cancels
-## it. Stepped by KrumpHook after the boss hook (it needs the arena's guard and damage).
+## ready), so rolling everything at his back is answered. The raised guard takes it at no hp (a
+## small drain: the first beat already paid its chip); a parry of the first beat cuts the blow
+## short and cancels it. Stepped by KrumpHook after the boss hook (it needs the arena's guard).
 
 var table: KrumpTable
 var landed: int = 0
@@ -49,12 +49,10 @@ func step(arena: CombatArena, f: BossFight) -> float:
 	var hit: float = table.echo_damage
 	var g: PlayerGuard = arena.guard
 	if g != null and g.faces(r, f.body.pos):
-		var shared: BossBrainTable = BossBrainTable.shipped()
-		g.strain(hit * shared.drain_per_hp, true)
+		g.strain(table.echo_guard_drain, true)
 		blocked += 1
-		hit *= shared.chip_k
-	else:
-		landed += 1
+		return 0.0
+	landed += 1
 	arena.hit_dir = f.aim
 	arena.hit_at = r.pos
 	arena.damage(r, hit, f.body.id, StringName("boss_%s" % f.attack.id))
