@@ -35,12 +35,7 @@ const HORN_TURN: float = 0.35
 ## n7-king it12: 2.2 (was 1.6, a dark smudge under the plate at 32 px/m; 2.6 covers the plate).
 const HORN_K: float = 2.2
 const HORN_Z: int = 40
-## Which arm strikes per attack (BodyPlan.L / R, 2 = both press plates); others: by body id.
-const ATTACK_ARMS: Dictionary[StringName, int] = {
-	&"press_slam": 2, &"charge": BodyPlan.L, &"decree": BodyPlan.R, &"coin_fan": BodyPlan.L
-}
-## Attacks whose tell lifts both arms over the head (the press plates up before the slam).
-const RAISE_IN_TELL: Array[StringName] = [&"press_slam"]
+const RAISE_IN_TELL: Array[StringName] = KingPoses.RAISE_IN_TELL
 ## A downed add lies this long, then inks out and sinks into its oil over ADD_FADE_S (the
 ## arena's CorpseFade look: never alpha, the part print discards it), then leaves the floor.
 const ADD_LINGER_S: float = 6.0
@@ -62,9 +57,10 @@ func pose(fight: BossFight, adds: BossAdds, windup_px: Vector2) -> void:
 	_steps = 0 if _tick < 0 else clampi(fight.now() - _tick, 0, MAX_STEPS)
 	_tick = fight.now()
 	var b: Fighter = fight.body
-	var on_car: bool = fight.phase <= 1 and KingBeats.step_k(fight) <= 0.0
+	var riding: bool = fight.phase < KingBeats.foot(fight)
+	var on_car: bool = riding and KingBeats.step_k(fight) <= 0.0
 	var at: Vector2 = KingBeats.king_px(fight, windup_px)  # the throne, the step-down, on foot
-	if fight.phase <= 1:  # view lab: on the car's roof under a tilt, down with the step
+	if riding:  # view lab: on the car's roof under a tilt, down with the step
 		var roof: Vector2 = ViewMode.shared().lift_at(to_global(at), KingCarStack.ROOF_M)
 		at += roof * (1.0 - KingBeats.step_k(fight))
 	var king: CutRig = _rig(b.id, true, at, b.facing)
@@ -191,7 +187,7 @@ func _react(rig: CutRig, body: Fighter, f: BossFight) -> void:
 	if f.state == BossFight.State.WINDUP and _was.get(body.id, -1) != BossFight.State.WINDUP:
 		var a: BossAttack = f.attack
 		var dt: float = SimClock.TICK_DT
-		var arm: int = ATTACK_ARMS.get(a.id, body.id % 2)
+		var arm: int = KingPoses.ARMS.get(a.id, body.id % 2)
 		rig.clips.strike(rig, a.windup * dt, a.active * dt, a.recovery * dt, arm)
 	rig.clips.fleeing = (
 		f.state == BossFight.State.WINDUP and f.attack != null and RAISE_IN_TELL.has(f.attack.id)

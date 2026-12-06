@@ -23,10 +23,8 @@ const SWAY_TICKS: float = 96.0
 ## Hem reach through a charging attack's tell (gathered) and active window (flared).
 const GATHER_K: float = 0.88
 const FLARE_K: float = 1.22
-const CHARGING: Array[StringName] = [&"charge", &"ram", &"press_slam"]
 ## The slam's landing: the hem spreads this much wider with the shockwave (1.0 = no beat, it14a).
 const LAND_SPREAD_K: float = 1.14
-const LANDING: Array[StringName] = [&"press_slam"]
 ## The ease into each reach (ticks): gathered over this, flared over half, settled over twice.
 const EASE_TICKS: float = 12.0
 ## View lab: under a tilt or top_lift the cape drapes: the shoulders stand DRAPE_SHOULDER_M up,
@@ -112,7 +110,7 @@ static func _draped(
 static func _reach(fight: BossFight) -> float:
 	if FOLDS <= 0 or fight == null or fight.attack == null:
 		return 1.0
-	if not CHARGING.has(fight.attack.id):
+	if not KingPoses.CHARGING.has(fight.attack.id):
 		return 1.0
 	var t: float = float(fight.t)
 	match fight.state:
@@ -130,7 +128,7 @@ static func _reach(fight: BossFight) -> float:
 static func _spread(fight: BossFight) -> float:
 	if FOLDS <= 0 or fight == null or fight.attack == null:
 		return 1.0
-	if not LANDING.has(fight.attack.id) or fight.state != BossFight.State.RECOVER:
+	if not KingPoses.LANDING.has(fight.attack.id) or fight.state != BossFight.State.RECOVER:
 		return 1.0
 	return lerpf(LAND_SPREAD_K, 1.0, smoothstep(0.0, EASE_TICKS * 2.0, float(fight.t)))
 
