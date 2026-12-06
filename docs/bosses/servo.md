@@ -128,3 +128,77 @@ starts; the stinger and the boss loop are the framework's (`BossMusic`).
 ## 7. Measured (the bot)
 
 Not measured yet.
+
+## 8. The duel (`--boss-brain`, boss-duels night 2026-12-05)
+
+Owner: "he just spams 2-3 of his slow attacks like a machine". Under `--boss-brain` Servo stops
+being the hub that keeps 9 m and backs off: he is in Rivet's face and fights with his rotors and
+rack. With the flag off nothing here is read (sections 1-7 are the fight; `test_servo_moves` and
+the other Servo tests pass unchanged, `test_servo_duel.test_flag_off_the_row_is_todays`).
+
+How it is wired: the new attacks are ordinary rows of `bosses.json servo.attacks` that no phase of
+the row names. `servo.json duel` holds what replaces the row under the flag (`ServoDuel.apply`, on
+that fight's own spec, at bind): the attack ids of each phase, his hp (270; 220 was tuned for the
+single swing) and his stance block. Movement is the engine's (`bosses.json servo.brain`): walk
+5.2 m/s (was 2.0; Rivet walks 6.75) to 3.3 m, a 9 m gap-closing dash at 17 m/s when Rivet is
+beyond 10 m or kiting, a strafe that cuts off the side Rivet circles to, 0.5 s between attacks
+(was 0.6-1.0). Inside 4.5 m (`duel.stand_m`) he stands his ground and only turns: a 5 m body
+strafing at blade range slid out from under every swing (the duel bot whiffed 57 % of its claws).
+
+| id | Tier, tell | Shape | Hit | Guard / parry / roll | What it answers |
+|---|---|---|---|---|---|
+| `rotor_swipe` | quick 0.5 s | 100 deg cone, 4.4 m; he lunges up to 4.5 m | 8 | blockable, parryable, rollable | the bread and butter; a Rivet who backs off (the lunge); punishes a whiff, a roll's end, a reload with no gap; chains into the backhand or the spin |
+| `rotor_backhand` | quick 0.45 s | 150 deg cone, 4.4 m; lunges up to 3.5 m | 7 | blockable, parryable; waits out a roll | the second beat: it catches the roll through the swipe (roll spam) and a sidestep (orbit); chains into the spin or the led dash |
+| `rotor_spin` | heavy 0.9 s | 4.8 m ring round him, turning 0.5 s | 24 | breaks the guard, no parry; waits out a roll | a turtle, a hugger at his back, a blade chain (the shove) |
+| `rotor_hop` (phase 2+) | heavy 0.95 s | 3 m ring he lands on, up to 11 m away | 20 | no parry, rollable | an orbit (the ring is fixed 0.6 s ahead of Rivet's motion), cover (he comes over it), a kiter |
+| `rotor_dash_lead` | heavy 0.9 s | 14 m lane, 2.4 m wide | 28 | parryable, rollable | range and an orbit: the lane is fixed 0.5 s ahead of Rivet's motion |
+| `rotor_dash_vent` (phase 3) | heavy 0.9 s | the same lane | 28 | parryable, rollable | only as the second dash in a row: it overheats him into a 2.4 s vent (x2) |
+| `swarm_call` | heavy 1.0 s | the drone wave on a led mark | parcels 22 | - | range (7 m and more) and cover: the drones fly over crates; he is moving again 0.4 s later |
+| `carpet_call` (phase 2) | heavy 1.1 s | a carpet along Rivet's retreat | parcels 22 | - | a kiter (10 m and more) |
+| `dive_call` (phase 3) | heavy 0.9 s | kamikaze drones | dives 18 | - | range and cover |
+
+- **The lunge** (`duel.lunge`): a swipe's cone is drawn, from the first tick of its tell, where it
+  will land: up to 4.5 m ahead along the fixed aim, far enough to stand 3 m short of where Rivet's
+  motion is taking him, and Servo slides there through the tell (9 m/s at most, under Rivet's
+  9.3 m/s sprint). Backing straight off no longer dodges a swipe; a sidestep, the guard or a parry
+  does. Before it, a kiting bot was never touched: every swipe died in the air behind him.
+- **Sustained blows** (`duel.sustained`): the backhand and the spin do not land on a rolling
+  Rivet, they wait for the roll to end (their active windows, 0.3 s and 0.5 s, outlast the roll's
+  i-frames). Rolling through the swipe is fine; rolling through everything is not: block or parry
+  the backhand, walk or roll OUT of the spin's ring. The dash and the hop stay rollable.
+- **The swarm is reserved.** Close in he never calls it (its band starts at 7 m and its weight is
+  low until `kite` or `hide` counts); the old 2.6 s dock recovery is gone, so a wave no longer
+  buys Rivet a free window: Servo dashes in under his own drones.
+- **The shove** (`duel.shove`): the hp Rivet takes from him inside 5 m adds up and halves every
+  1.2 s; past 8 hp, between attacks, he starts the spin at once, gap or not. A --duel-kit chain
+  trips it; so does the finisher, so he rises from a break spinning. Leave the ring, then punish
+  its 0.9 s wind-down (x1.5).
+- **Stance** (`duel.stance`): 30, refilling 0.4 per second, growing x1.1 per break. A blade hit
+  takes its hp in stance (x1.5 in a punish window), a gun 0.4 of it, a parry 20: a parried dash or
+  swipe and one chain in its wind-down break him. Down 2.6 s (hits x1.6), the finisher takes 26.
+- **Unbuilt ideas of sections 2-4:** the overheat is built (the second dash in a row, phase 3);
+  the poise that cancels windups is dropped (the stance break does that job).
+- **Render** (`ServoStrike`, reads the fight only): the swipe throws the right pad out and across
+  his front, the backhand the left one, the spin holds both wide and turns the whole body once.
+
+### Measured (the bot, 2026-12-05)
+
+`node tools/bosses/numbers.mjs --boss=servo --styles=... --game-flag=--boss-brain=on
+--game-flag=--duel-kit=on --game-flag=--stance=on` (headless, contended machine, 0 script errors).
+A win = Servo down with no Rivet death (a death respawns Rivet and the fight goes on).
+
+| Bot style | Seeds | Wins | Servo down in | Rivet took | Beyond 12 m | Longest idle | Notes |
+|---|---|---|---|---|---|---|---|
+| `duel` | 1-10 | 8 / 10 | 81 s mean (66-72 s the wins, 123-126 s the two with a death) | 96 | 1 % | 1.6 s | 2 breaks and 2 finishers a fight, 27-48 blocks, 32 openings punished, 178 chains |
+| `duel`, `--stance` off | 1-5 | 2 / 5 | 90 s | 122 | 1 % | 1.4 s | no break, no finisher: the 30 % longer fight is what kills the blocking bot |
+| `kite` | 1-2 | 1 / 2 | 132 s | 124 | 14 % | 2.9 s | picks: kite 8, hide 6, orbit 5, roll_spam 5; 32 gap-closing dashes |
+| `orbit` | 1-2 | 0 / 2 | 143 s | 160 | 4 % | 2.9 s | picks: orbit 21 |
+| `turtle` | 1-2 | 0 / 2 | never (68 % hp left) | 1109 | 3 % | 1.4 s | 65 guard breaks: the spin |
+| `hug` (gun, at his back) | 1-2 | 0 / 2 | 234 s | 434 | 1 % | 2.9 s | picks: hug 80, roll_spam 32; the backhand and the spin catch its rolls |
+| `--boss-brain` off: `duel` | 1-2 | 2 / 2 | 55 s | 86 | 2 % | 4.2 s | today's fight: 9-11 attacks in the whole fight |
+| `--boss-brain` off: `kite` | 1-2 | 1 / 2 | 140 s | 57 | 41 % | 3.6 s | he never reaches the kiter |
+
+Not met: `--stance` off (2 of 5, the target is half); the longest idle gap against the kiting and
+circling bots is 2.9 s (target 2.5). The duel bot blocks every quick blow and never parries one
+(27-48 blocks a fight, about 1.5 hp of chip each): its wins are 9-35 hp from a death. Re-measure
+when lane torque's duel bot lands.
