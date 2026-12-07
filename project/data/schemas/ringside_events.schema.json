@@ -1,0 +1,90 @@
+{
+  "$id": "gtai.ringside-events/1",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "events": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "expires_hours": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "involved": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "min_args": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "min_gap_s": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "oblique": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "rating": {
+            "maximum": 3,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "signal": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "summary": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "urgency": {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expires_hours",
+          "id",
+          "involved",
+          "kind",
+          "rating",
+          "signal",
+          "summary",
+          "urgency"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "schema": {
+      "const": "gtai.ringside-events/1"
+    }
+  },
+  "required": [
+    "doc",
+    "events",
+    "schema"
+  ],
+  "type": "object"
+}

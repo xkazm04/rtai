@@ -1,0 +1,73 @@
+{
+  "doc": "Events signals -> protocol v1 world_event. summary/oblique are templates over the signal's parameter names ({id}, {level}, ...). min_args drops an emit whose named int argument is below the value (wanted_changed under 3). min_gap_s keeps a noisy signal (a wave of kills) to one event per gap. The event id is <kind>-s<session>-t<tick>, -<n> for a second one on the same tick. Phone text is data sent to an external service, not UI: no Loc.",
+  "events": [
+    {
+      "expires_hours": 12,
+      "id": "contract_started",
+      "involved": [
+        "don-fax"
+      ],
+      "kind": "contract_started",
+      "rating": 0,
+      "signal": "contract_started",
+      "summary": "Rivet took the {id} job.",
+      "urgency": 3
+    },
+    {
+      "expires_hours": 24,
+      "id": "contract_completed",
+      "involved": [
+        "don-fax"
+      ],
+      "kind": "contract_completed",
+      "rating": 0,
+      "signal": "contract_completed",
+      "summary": "Rivet finished the {id} job.",
+      "urgency": 2
+    },
+    {
+      "expires_hours": 2,
+      "id": "heat_peak",
+      "involved": [
+        "don-fax"
+      ],
+      "kind": "heat_peak",
+      "min_args": {
+        "level": 3
+      },
+      "oblique": "Rivet is drawing a lot of attention right now.",
+      "rating": 1,
+      "signal": "wanted_changed",
+      "summary": "The whole city is looking for Rivet: heat {level}.",
+      "urgency": 5
+    },
+    {
+      "expires_hours": 6,
+      "id": "actor_killed",
+      "involved": [
+        "don-fax"
+      ],
+      "kind": "actor_killed",
+      "min_gap_s": 60,
+      "oblique": "Rivet ran into some trouble on the street.",
+      "rating": 2,
+      "signal": "actor_killed",
+      "summary": "Rivet left somebody dead on the street.",
+      "urgency": 3
+    },
+    {
+      "expires_hours": 6,
+      "id": "vehicle_wrecked",
+      "involved": [
+        "don-fax"
+      ],
+      "kind": "vehicle_wrecked",
+      "oblique": "There was a crash near Rivet.",
+      "rating": 1,
+      "signal": "vehicle_wrecked",
+      "summary": "A car got wrecked near Rivet.",
+      "urgency": 2
+    }
+  ],
+  "schema": "gtai.ringside-events/1"
+}

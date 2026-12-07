@@ -1,0 +1,86 @@
+{
+  "$id": "gtai.ringside-residents/1",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "residents": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "facts": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "source": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "text": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "source",
+                "text"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "language": {
+            "const": "en"
+          },
+          "lies_about": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "persona": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "voice": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "wants": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "facts",
+          "id",
+          "language",
+          "name",
+          "persona",
+          "voice",
+          "wants"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "schema": {
+      "const": "gtai.ringside-residents/1"
+    }
+  },
+  "required": [
+    "doc",
+    "residents",
+    "schema"
+  ],
+  "type": "object"
+}

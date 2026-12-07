@@ -2652,6 +2652,24 @@
       "sim": false,
       "status": "live"
     },
+    "ringside": {
+      "added": "2026-12-07",
+      "area": "01",
+      "before": "off",
+      "decision": "2026-12-07 DECISION ringside",
+      "default": "off",
+      "flag": "--ringside",
+      "kind": "experiment",
+      "lane": "spark-ringside",
+      "note": "the Ringside bridge client (features/ringside): hello, Don Fax's character sheet and mapped Events over a local WebSocket; the bridge's intents (pay, tip, cool_off, snitch, offer_contract, delay_contract) are judged at the next session start on a tick boundary and recorded as replay/checkpoint externals; off = nothing is built",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "riot_tell": {
       "added": "2026-12-01",
       "area": "03",

@@ -1,0 +1,38 @@
+{
+  "backoff_ms": [
+    1000,
+    30000
+  ],
+  "caps": {
+    "delay_contract_days": 3,
+    "tip_amount": 50
+  },
+  "contracts": [
+    "collect-call"
+  ],
+  "cool_off_cost": 100,
+  "doc": "The Ringside bridge client (features/ringside, --ringside, experiment, default off): where the local bridge listens (ws://127.0.0.1:<port>), the game id it knows gtai by, and the game-side rules of the closed verb list. caps feed hello.limits (max_tip_amount = min(cash, caps.tip_amount), max_delay_contract_days = caps.delay_contract_days); cool_off_cost is the least a cool_off pays to drop one wanted level; snitch_targets are the only names snitch accepts; contracts the only ids offer_contract accepts. facts are the texts sent to the bridge as character facts after an intent is judged: phone text is data sent to an external service, not UI, so no Loc.",
+  "facts": {
+    "accepted": {
+      "cool_off": "Rivet paid you {amount} to make the heat go away, and it did: wanted is down one level.",
+      "delay_contract": "Rivet asked to sit out the next {days} job calls, and the phones went quiet for him.",
+      "offer_contract": "You put the {contract} job on Rivet's payphone.",
+      "pay": "Rivet paid you {amount} cash.",
+      "snitch": "Rivet sold out {who}. The cops noticed him too: wanted is up one level.",
+      "tip": "Rivet tipped you {amount}. He wants to stay on your good side."
+    },
+    "rejected": "Rivet could not do it ({verb}): {reason}."
+  },
+  "game_id": "gtai",
+  "memory_cap": 20,
+  "port": 7461,
+  "processed_cap": 200,
+  "promises_cap": 20,
+  "resident": "don-fax",
+  "schema": "gtai.ringside/1",
+  "snitch_targets": [
+    "dock-guard",
+    "patch",
+    "quartermaster-mertz"
+  ]
+}

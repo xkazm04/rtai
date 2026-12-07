@@ -1,0 +1,152 @@
+{
+  "$id": "gtai.ringside/1",
+  "additionalProperties": false,
+  "properties": {
+    "backoff_ms": {
+      "items": {
+        "minimum": 100,
+        "type": "integer"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+    },
+    "caps": {
+      "additionalProperties": false,
+      "properties": {
+        "delay_contract_days": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "tip_amount": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "delay_contract_days",
+        "tip_amount"
+      ],
+      "type": "object"
+    },
+    "contracts": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "cool_off_cost": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "facts": {
+      "additionalProperties": false,
+      "properties": {
+        "accepted": {
+          "additionalProperties": false,
+          "properties": {
+            "cool_off": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "delay_contract": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "offer_contract": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "pay": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "snitch": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "tip": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "cool_off",
+            "delay_contract",
+            "offer_contract",
+            "pay",
+            "snitch",
+            "tip"
+          ],
+          "type": "object"
+        },
+        "rejected": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "accepted",
+        "rejected"
+      ],
+      "type": "object"
+    },
+    "game_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "memory_cap": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "port": {
+      "maximum": 65535,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "processed_cap": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "promises_cap": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "resident": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema": {
+      "const": "gtai.ringside/1"
+    },
+    "snitch_targets": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "backoff_ms",
+    "caps",
+    "contracts",
+    "cool_off_cost",
+    "doc",
+    "facts",
+    "game_id",
+    "memory_cap",
+    "port",
+    "processed_cap",
+    "promises_cap",
+    "resident",
+    "schema",
+    "snitch_targets"
+  ],
+  "type": "object"
+}
