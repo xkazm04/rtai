@@ -61,8 +61,8 @@ func _exit_tree() -> void:
 	client.close()
 
 
-## A session began (Start or Continue) on `applier`'s world (`world`, its node): the payphone
-## hold of an earlier delay_contract, then every pending intent, scheduled on this tick.
+## A session began (Start or Continue) on `applier`'s world (`world`, its node): on this tick, the
+## settled intents a Retry lost, an earlier delay_contract's hold, then every pending intent.
 func session_started(applier: RingsideApplier, world: Node) -> void:
 	if applier == null:
 		return
@@ -72,6 +72,7 @@ func session_started(applier: RingsideApplier, world: Node) -> void:
 	applier.applied.connect(_on_applied)
 	store.sessions += 1
 	events_map.new_session()
+	applier.resettle(store.run_settled(applier.tick() == 0))
 	var held: bool = applier.state.router != null and applier.state.router.held
 	if store.hold_sessions > 0 or held:
 		applier.schedule_hold(store.hold_sessions > 0)
@@ -156,17 +157,16 @@ func _on_applied(outcome: Dictionary) -> void:
 		var d: Dictionary = fact if fact is Dictionary else {}
 		if not d.is_empty():
 			store.add_fact(config.resident, d)
+	if outcome.get("resettled", false) == true:  # judged and answered before a Retry: no result
+		store.save()
+		_send_sheet()
+		return
 	if outcome.get("accepted", false) and outcome.get("verb", "") == "delay_contract":
 		var args: Dictionary = outcome.get("args", {})
 		var days: int = args.get("days", 1)
 		store.hold_sessions = maxi(days - 1, 0)  # this session is the first one held
-	var result: Dictionary = {
-		"intent_id": str(outcome.get("intent_id", "")),
-		"accepted": outcome.get("accepted", false) == true,
-		"reason": str(outcome.get("reason", "")),
-		"new_facts": facts,
-	}
-	store.queue("intent_result", result)
+	store.settle(outcome)
+	store.queue("intent_result", RingsideInbox.result_of(outcome))
 	store.save()
 	_flush_outbox()
 	_send_sheet()

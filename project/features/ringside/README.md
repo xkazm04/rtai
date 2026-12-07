@@ -46,7 +46,10 @@ Reject reasons are snake_case: `bad_args`, `unknown_verb`, `bad_amount`, `not_en
 An intent is an input from outside the game, so it is recorded like one. The applier's plan
 (`{tick, kind, ...}` entries) rides in the replay tape's header under `externals` and in the save
 checkpoint (`Checkpoint.externals`, only when non-empty); `--replay` and Continue load it before
-re-simulating and land on the same state hash. The link is never built on `--replay`.
+re-simulating and land on the same state hash. The link is never built on `--replay`. Spends
+stick: a resume from a checkpoint taken before an intent this run already settled (a Retry after a
+death) applies it again on the resume tick as a recorded `settled` entry, with no second
+`intent_result` (`ringside_resettle.gd`; a spend the Wallet can no longer cover pays what is left).
 
 ## Run it with Ringside
 

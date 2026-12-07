@@ -16,7 +16,8 @@ folds it into the v2 save envelope later.
 Quest 1 wires it through `boot/collect_call/quest1_campaign.gd`: Start seeds the Wallet from the
 bank, the bank follows the Wallet in a real session only (a save path, not `--replay`; tests opt in
 by setting `Quest1Campaign.store` on a `TestTmp.dir` root). Spends stick however the run ends; only
-a paid run adds its payout. The run's starting cash is an input from outside the run, so it is
+a paid run adds its payout; a Retry from a checkpoint taken before a phone spend applies that spend
+again on the resume tick (`features/ringside/ringside_resettle.gd`). The run's starting cash is an input from outside the run, so it is
 recorded like one (`boot/collect_call/quest1_externals.gd`): `start_cash` in the replay tape header
 and in the checkpoint, each written only when above 0 (absent = 0: old tapes and saves load as
 before). `--replay` and Continue re-simulate from that record and never read the bank.
@@ -24,5 +25,3 @@ before). `--replay` and Continue re-simulate from that record and never read the
 ## Known limits
 
 - No sink yet (the Toner Room shop is later) and no cap: repeated paid runs add up to $1,500 each.
-- A Retry from a beat checkpoint taken before a mid-run spend re-simulates without that spend; the
-  bank keeps the post-spend cash until the Wallet next changes, and is then set to the Wallet's.

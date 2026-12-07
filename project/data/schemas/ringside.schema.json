@@ -88,11 +88,16 @@
         "rejected": {
           "minLength": 1,
           "type": "string"
+        },
+        "short": {
+          "minLength": 1,
+          "type": "string"
         }
       },
       "required": [
         "accepted",
-        "rejected"
+        "rejected",
+        "short"
       ],
       "type": "object"
     },

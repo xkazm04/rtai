@@ -32,6 +32,16 @@ static func intent_of(body: Dictionary) -> Dictionary:
 	}
 
 
+## The intent_result body of an applied outcome (protocol v1).
+static func result_of(outcome: Dictionary) -> Dictionary:
+	return {
+		"intent_id": str(outcome.get("intent_id", "")),
+		"accepted": outcome.get("accepted", false) == true,
+		"reason": str(outcome.get("reason", "")),
+		"new_facts": outcome.get("new_facts", []),
+	}
+
+
 static func _list(d: Dictionary, key: String) -> Array:
 	var raw: Variant = d.get(key, [])
 	return raw if raw is Array else []

@@ -8,7 +8,8 @@ extends WorldSystem
 ## of its tick (after the stage and the quest). Judging is deterministic (RingsideVerbs on
 ## RingsideState), so a replay re-judges to the same outcome; only `applied` listeners (the live
 ## link, never a replay) send results.
-##   kind "intent": {intent_id, verb, args}; kind "hold": {on} (delay_contract's later sessions).
+##   kind "intent": {intent_id, verb, args}; kind "hold": {on} (delay_contract's later sessions);
+##   kind "settled": {intent_id, verb, args} (an accepted intent re-applied, RingsideResettle).
 
 signal applied(outcome: Dictionary)
 
@@ -65,6 +66,12 @@ func schedule_hold(on: bool) -> void:
 	_add({"tick": tick(), "kind": "hold", "on": on})
 
 
+## A resume: this run's settled intents (RingsideStore.settled) that the plan lacks, on this tick.
+func resettle(settled: Array[Dictionary]) -> void:
+	for entry: Dictionary in RingsideResettle.entries(plan, settled, tick()):
+		_add(entry)
+
+
 ## Replaces the plan with recorded entries (a checkpoint's or a tape's) before re-simulation.
 func load_plan(entries: Array) -> void:
 	plan.clear()
@@ -89,6 +96,8 @@ func step(p_tick: int, _input: TickInput) -> void:
 		if entry.kind == "hold":
 			var on: bool = entry.on
 			state.hold_calls(on)
+		elif entry.kind == "settled":
+			_emit(RingsideResettle.apply(entry, state, config, p_tick))
 		else:
 			_apply(entry, p_tick)
 
@@ -118,6 +127,10 @@ func _apply(entry: Dictionary, p_tick: int) -> void:
 		"new_facts": [RingsideVerbs.fact(verb, args, reason, config)],
 		"tick": p_tick,
 	}
+	_emit(outcome)
+
+
+func _emit(outcome: Dictionary) -> void:
 	outcomes.append(outcome)
 	applied.emit(outcome)
 
@@ -153,7 +166,7 @@ static func normalise_entry(raw: Variant) -> Dictionary:
 	var d: Dictionary = raw if raw is Dictionary else {}
 	var at: int = RingsideEnvelope.as_int(d.get("tick"))
 	var kind: Variant = d.get("kind")
-	if at < 0 or not kind in ["intent", "hold"]:
+	if at < 0 or not kind in ["intent", "hold", "settled"]:
 		return {}
 	if kind == "hold":
 		return {"tick": at, "kind": "hold", "on": d.get("on") == true}
@@ -165,7 +178,7 @@ static func normalise_entry(raw: Variant) -> Dictionary:
 	var verb_name: String = verb
 	var raw_args: Dictionary = args
 	var typed: Dictionary = RingsideVerbs.normalise(verb_name, raw_args)
-	return {"tick": at, "kind": "intent", "intent_id": intent_id, "verb": verb_name, "args": typed}
+	return {"tick": at, "kind": kind, "intent_id": intent_id, "verb": verb_name, "args": typed}
 
 
 static func _tick_of(entry: Dictionary) -> int:

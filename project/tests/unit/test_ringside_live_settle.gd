@@ -101,3 +101,26 @@ func test_an_intent_with_no_live_world_waits_for_the_next_session() -> void:
 	assert_eq(link.store.pending.size(), 1)
 	assert_eq(applier.plan.size(), 0)
 	add_child(world)
+
+
+func test_a_settled_spend_the_wallet_cannot_cover_pays_what_is_left_and_sends_no_result() -> void:
+	applier.state.wallet.add(-450)
+	var done: Dictionary = {"intent_id": "int-x", "verb": "pay", "args": {"amount": 200}, "tick": 3}
+	applier.resettle([done] as Array[Dictionary])
+	loop.step()
+	assert_eq(applier.state.cash(), 0, "clamped at 0")
+	assert_eq(_results().size(), 0, "judged and answered before: no second intent_result")
+	var facts: Array = link.store.character("don-fax").facts
+	assert_eq(facts.size(), 1, "the resident learns it came back short")
+	var fact: Dictionary = facts[0]
+	assert_true(str(fact.text).contains("only 50 of 200"), str(fact.text))
+
+
+func test_an_accepted_intent_is_kept_and_a_fresh_start_forgets_it() -> void:
+	link.handle(_pay("e4", 100))
+	loop.step()
+	assert_eq(link.store.settled.size(), 1)
+	assert_eq(link.store.run_settled(false).size(), 1, "a resume keeps this run's")
+	applier.resettle(link.store.settled)
+	assert_eq(applier.plan.size(), 1, "already in the plan: not scheduled again")
+	assert_eq(link.store.run_settled(true).size(), 0, "a fresh Start empties them")

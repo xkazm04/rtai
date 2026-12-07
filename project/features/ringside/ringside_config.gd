@@ -26,6 +26,9 @@ var backoff_max_ms: int = 30000
 ## verb -> the accepted fact's template ({amount}, {who}, ...); `rejected` is one template.
 var accepted_facts: Dictionary[String, String] = {}
 var rejected_fact: String = ""
+## A settled spend applied again after a Retry that the Wallet could not cover ({verb}, {amount},
+## {paid}: RingsideResettle).
+var short_fact: String = ""
 
 
 ## The flag's after is live: the feature is constructed (flag off: never).
@@ -60,6 +63,7 @@ static func from_table(t: DataTable) -> RingsideConfig:
 	for verb: String in accepted:
 		c.accepted_facts[verb] = t.text(accepted, verb)
 	c.rejected_fact = t.text(facts, "rejected")
+	c.short_fact = t.text(facts, "short")
 	if not t.ok():
 		Log.error("ringside", str(t.errors()))
 	return c
