@@ -18,10 +18,11 @@ socket, no store, no system, and the replay hash is unchanged.
 - **Events** listed in `data/tables/ringside_events.json` go out as `world_event`s
   (contract_started, contract_completed, wanted_changed at level 3 or more, actor_killed rated 2
   with an oblique line and one per minute, vehicle_wrecked). Ids are `<kind>-s<session>-t<tick>`.
-- **Intents** are acked at once, deduped by envelope id and kept PENDING. At the next session
-  start (Start or Continue on the title card) `RingsideApplier` judges each one on a tick
-  boundary against the real state, applies or rejects it, sends `intent_result` and stores the
-  outcome as a Don Fax fact. Results wait in the store's outbox while the bridge is down.
+- **Intents** are acked at once and deduped by envelope id. During a live quest-1 session one is
+  scheduled on the next tick (live settle); otherwise it is kept PENDING until the next session
+  start (Start or Continue on the title card). Either way `RingsideApplier` judges it on a tick
+  boundary against the real state, applies or rejects it, sends `intent_result` right after and
+  stores the outcome as a Don Fax fact. Results wait in the store's outbox while the bridge is down.
 - **call_summary** leaves memory notes and promises on the character (last 20 each); **query**
   gets a one-line state answer (cash, wanted level, open contract).
 
@@ -60,7 +61,9 @@ The store lives under `<profile>/ringside/` (its own GTSV pair, not `ProgressLed
 
 ## Known limits (v1)
 
-- Quest 1's wallet starts each run at 0, so at a session start `pay`, `tip` and `cool_off`
-  usually reject with `not_enough_cash` (and `hello.limits` says 0 at the title card).
+- Quest 1's wallet starts each run from the campaign bank (`features/campaign`), so `pay`, `tip`
+  and `cool_off` can spend; a first run still starts at 0. `hello.limits` is sent on connect and at
+  session start only, not on every cash change (the bridge's pre-check may be stale mid-run; the
+  game judges again on the tick).
 - Events a replaced world emits while a Continue re-simulates are not sent: the link listens
   only to a live session's world.

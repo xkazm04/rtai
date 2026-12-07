@@ -2,7 +2,21 @@ extends GutTest
 ## --ringside on quest 1's real session (the invented arena, for speed): an intent applied on a
 ## tick boundary rides in the tape header and the checkpoint, so a replay (SIM-05) and a Continue
 ## re-simulate to the same state; with the flag off the session builds no applier, and an idle
-## applier leaves the state hash as it was.
+## applier leaves the state hash as it was; an intent arriving mid-run is settled live.
+
+
+## A socket that is always open and keeps the types it was asked to send.
+class SentLog:
+	extends RingsideClient
+	var types: Array[String] = []
+
+	func is_open() -> bool:
+		return true
+
+	func send(type: String, _body: Dictionary) -> bool:
+		types.append(type)
+		return true
+
 
 var _cli: PackedStringArray
 var _city: bool
@@ -109,3 +123,50 @@ func test_flag_off_builds_no_applier_and_an_idle_one_changes_no_hash() -> void:
 	_run(off, 60)
 	assert_eq(off.world.loop().state_hash(), on_hash)
 	assert_false(off.checkpoint("x").to_dict().has("externals"))
+
+
+func test_an_intent_mid_run_is_settled_live_and_the_tape_replays_identically() -> void:
+	var s: Quest1Session = _open()
+	s.externals.seed_cash(500)
+	add_child(s.world)
+	s.world.set_process(false)  # this test steps the loop itself
+	var root: String = TestTmp.dir("ringside_quest1").path_join("p%d" % Time.get_ticks_usec())
+	var config: RingsideConfig = RingsideConfig.shipped()
+	var link: RingsideLink = autofree(RingsideLink.new())
+	link.setup(config, RingsideStore.new(root, config), s.stage.events())
+	var fake: SentLog = SentLog.new("ws://127.0.0.1:1")
+	link.use_client(fake)
+	link.session_started(s.ringside, s.world)
+	s.world.loop().start_recording()
+	_run(s, 45)
+	link.handle(_pay_envelope("live-1", 200))
+	assert_eq(link.store.pending.size(), 0, "settled in this session, not the next")
+	_run(s, 1)
+	assert_eq(s.stage.wallet.cash, 300)
+	assert_true(fake.types.has("intent_result"), "answered right after")
+	_run(s, 60)
+	var tape: ReplayLog = s.world.loop().finish_recording()
+	var externals: Array = tape.to_dict().get(RingsideApplier.OPTION_KEY, [])
+	assert_eq(externals.size(), 1, "the intent is recorded in the tape header")
+	var path: String = TestTmp.dir("ringside_quest1").path_join("live.json")
+	assert_eq(tape.save(path), OK)
+	var loaded: ReplayLog = ReplayLog.load_file(path)
+	var again: Quest1Session = _open(loaded.master_seed)
+	assert_eq(again.world.verify_replay(loaded), "")
+	assert_eq(again.stage.wallet.cash, 300)
+	link.events_map.unlisten()
+	link.store.flush()
+	remove_child(s.world)
+
+
+func _pay_envelope(env_id: String, amount: int) -> Dictionary:
+	var body: Dictionary = {
+		"intent_id": "int-" + env_id,
+		"call_id": "c",
+		"character_id": "don-fax",
+		"verb": "pay",
+		"args": {"amount": amount},
+		"excerpt": "",
+		"precheck": "pass"
+	}
+	return {"v": 1, "type": "intent", "id": env_id, "sent_at": "", "body": body}

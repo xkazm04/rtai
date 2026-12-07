@@ -2,9 +2,9 @@ class_name RingsideLink
 extends Node
 ## The Ringside bridge client (--ringside, experiment, default off; protocol v1). The game side
 ## of a phone line to a resident (Don Fax): `hello` + his `character_sheet` on every connect and
-## session start, mapped Events as `world_event`s, and the bridge's `intent`s kept PENDING in
-## RingsideStore (deduped by envelope id, acked at once) until the next session start, where the
-## session's RingsideApplier judges them on a tick boundary; each outcome goes back as
+## session start, mapped Events as `world_event`s, and the bridge's `intent`s (deduped, acked at
+## once) judged by the session's RingsideApplier on a tick: a live session's next one, else at the
+## next session start (PENDING in RingsideStore till then). Each outcome goes back as
 ## `intent_result` and becomes one of his facts. `call_summary` notes and promises are stored,
 ## `query` gets the state line. Absent bridge: one Log line, background retries, no stall.
 
@@ -117,7 +117,7 @@ func handle(envelope: Dictionary) -> void:
 	match type:
 		"intent", "call_summary":
 			if not store.seen(id):
-				RingsideInbox.keep(type, body, store)
+				_take(type, body)
 				store.save()
 			@warning_ignore("return_value_discarded")
 			client.send("ack", {"ids": [id]})
@@ -138,6 +138,16 @@ func handle(envelope: Dictionary) -> void:
 			Log.warn(
 				"ringside", "bridge error %s: %s" % [body.get("code", ""), body.get("message", "")]
 			)
+
+
+## Live settle: an intent in a live session joins the applier's plan on its next tick (SIM-05).
+func _take(type: String, body: Dictionary) -> void:
+	if type != "intent" or _applier == null or not _live_world():
+		RingsideInbox.keep(type, body, store)
+		return
+	var intent: Dictionary = RingsideInbox.intent_of(body)
+	var args: Dictionary = intent.args
+	_applier.schedule_intent(str(intent.intent_id), str(intent.verb), args)
 
 
 func _on_applied(outcome: Dictionary) -> void:
