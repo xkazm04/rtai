@@ -53,7 +53,7 @@ re-simulating and land on the same state hash. The link is never built on `--rep
 # terminal 1: the bridge
 cd kiro/ringside && npm run serve
 # terminal 2: the game, flag on (Godot on the second screen)
-"$GODOT_BIN" --path project --position 0,1440 -- --ringside
+"$GODOT_BIN" --rendering-driver d3d12 --path project --position 0,1440 res://boot/quest1.tscn -- --ringside
 ```
 
 The store lives under `<profile>/ringside/` (its own GTSV pair, not `ProgressLedger`).
