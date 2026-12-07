@@ -24,6 +24,7 @@ var save_path: String = Checkpoint.DEFAULT_PATH
 ## The player's settings file ("" = defaults, never saved: tests).
 var settings_path: String = PlayerSettings.PATH
 var settings: PlayerSettings = PlayerSettings.new()
+var campaign: Quest1Campaign = Quest1Campaign.new()  # autosaves, the bank, unlocks (real runs)
 var _ended: bool = false
 ## Quest 1's sound (features/audio): the service, the Events hooks, the shot feed, the voice player.
 var _audio: StageAudio = null
@@ -72,7 +73,7 @@ func start(cp: Checkpoint = null) -> void:
 		set_paused(false)
 		return
 	var opened: Quest1Session = Quest1Session.resume(Events, Data, cp) if cp != null else null
-	_begin(opened if opened != null else Quest1Session.open(Events, Data))
+	_begin(opened if opened != null else campaign.open(Events, Data, save_path))
 
 
 ## Continue / Retry: the newest valid autosave slot (the other when one is damaged), else a
@@ -103,8 +104,7 @@ func _begin(opened: Quest1Session) -> void:
 		get_tree().quit(1)
 		return
 	settings.apply()
-	if save_path != "":
-		session.autosave.sink = Save.autosave
+	campaign.attach(session, save_path)
 	if LaunchArgs.has("--record"):
 		session.world.loop().start_recording()
 	add_child(session.world)
@@ -207,12 +207,10 @@ func restart(cp: Checkpoint) -> void:
 func _end() -> void:
 	_ended = true
 	session.live.enabled = false
-	var cash: int = session.stage.wallet.cash - session.cash_before
+	var cash: int = session.port.paid_amount
 	Log.info("quest1", "paid +%d at tick %d" % [cash, session.tick()])
 	card.show_paid(cash)
-	if save_path != "":  # wk 02 CL-14: quest unlocks persist (tests run with save_path "")
-		@warning_ignore("return_value_discarded")
-		Unlocks.grant(session.system.runner.granted_unlocks)
+	campaign.settle(session, save_path)  # wk 02 CL-14: quest unlocks persist
 
 
 ## `-- --replay=<file>` (SIM-05): re-runs a recorded slice log on a fresh session and quits
