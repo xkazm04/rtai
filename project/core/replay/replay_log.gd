@@ -67,6 +67,8 @@ static func load_file(path: String) -> ReplayLog:
 			Log.error("replay", "%s: flags must be an array of strings" % path)
 			return null
 		options["flags"] = flags
+	if d.get("externals") is Array:  # inputs from outside the game, by tick (--ringside)
+		options["externals"] = d.externals
 	log.set_meta(&"record_options", options)
 	log.ticks = _int(d.get("ticks"))
 	log.final_hash = str(d.get("final_hash", ""))

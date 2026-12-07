@@ -6,7 +6,9 @@ extends RefCounted
 ## load is exact or refused, never approximate. Read with the JSON class only (SEC-02); every
 ## field validated before use. Written tmp -> rename so a crash never leaves half a file.
 ## `build` names the build that wrote it (`ReplayLog.build_id()`); a file from before the field
-## existed reads as UNKNOWN_BUILD and is judged by its hash alone.
+## existed reads as UNKNOWN_BUILD and is judged by its hash alone. `externals` (only present
+## when non-empty: --ringside's recorded intents, RingsideApplier) are inputs from outside the
+## game that the re-simulation applies on their ticks, so the hash still holds.
 
 const SCHEMA: String = "gtai.checkpoint/1"
 const VERSION: int = 1
@@ -23,10 +25,11 @@ var state_hash: String = ""
 var input_ticks: Array[int] = []
 var inputs: Array[int] = []
 var build: String = ReplayLog.build_id()
+var externals: Array[Dictionary] = []
 
 
 func to_dict() -> Dictionary:
-	return {
+	var d: Dictionary = {
 		"schema": SCHEMA,
 		"version": VERSION,
 		"build": build,
@@ -39,6 +42,9 @@ func to_dict() -> Dictionary:
 		"input_ticks": input_ticks,
 		"inputs": inputs,
 	}
+	if not externals.is_empty():
+		d["externals"] = externals.duplicate(true)
+	return d
 
 
 ## null (with the reason logged) when the text is not a valid version-1 checkpoint.
@@ -71,6 +77,9 @@ static func from_json(text: String) -> Checkpoint:
 	for k: int in ticks.size():
 		c.input_ticks.append(_int(ticks[k]))
 		c.inputs.append(_int(packed[k]))
+	var ext: Variant = d.get("externals", [])
+	var entries: Array = ext if ext is Array else []
+	c.externals.assign(entries.filter(func(e: Variant) -> bool: return e is Dictionary))
 	return c
 
 
