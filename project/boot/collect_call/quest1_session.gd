@@ -47,6 +47,8 @@ var cash_before: int = 0
 var master_seed: int = MASTER_SEED
 ## n31 melee: the signature-kill feed; on with the rig cast since 03p3, null with `--kill-feed=off`.
 var kills_feed: QuestKillFeed = null
+## --ringside: the bridge's intents on a tick boundary (null with the flag off: nothing built).
+var ringside: RingsideApplier = null
 var _last_beat: String = ""
 
 
@@ -69,8 +71,7 @@ static func open(events: EventBus, data: DataStore, seed: int = MASTER_SEED) -> 
 	s.world.add_system(s.system)
 	if SignatureKills.feed_on() and QuestKillFeed.rig_cast(Quest1Game.RIGS_UNDER_CARDS):
 		s.kills_feed = QuestKillFeed.install(s.world.add_system, s.stage)
-	if on_city:
-		s._add_city()
+	s._add_late_systems()
 	s.master_seed = seed
 	s.live = PadAimAssist.wired(LiveInput.new(s.actions), s.stage.get.bind(&"arena"))
 	s.tape = InputTape.new(s.live)
@@ -148,6 +149,18 @@ func _add_city() -> void:
 	city.spawner.targets = CityTargets.street(CITY_PEDS, 0, 0)
 
 
+## The city (on_city), then --ringside's applier (flag off: none), after the stage and the quest.
+func _add_late_systems() -> void:
+	if on_city:
+		_add_city()
+	if RingsideConfig.wanted():
+		var places: QuestPlaces = stage.layout.places
+		var rs: RingsideState = RingsideState.of(
+			stage.wallet, stage.heat, stage.router, system, places
+		)
+		ringside = RingsideApplier.mount(world.add_system, world.loop(), rs)
+
+
 ## A session at `cp`: the tape's history re-simulated on a fresh world; null when the state
 ## there does not hash to the checkpoint's (a stale or tampered save is refused, not loaded).
 static func resume(events: EventBus, data: DataStore, cp: Checkpoint) -> Quest1Session:
@@ -155,6 +168,8 @@ static func resume(events: EventBus, data: DataStore, cp: Checkpoint) -> Quest1S
 	if s == null:
 		return null
 	s.stage.set_campaign_cadence(cp.cadence == "old")
+	if s.ringside != null:
+		s.ringside.load_plan(cp.externals)
 	s.tape.preload_history(cp.input_ticks, cp.inputs, cp.tick)
 	while s.tick() < cp.tick:
 		s.step()
@@ -188,6 +203,8 @@ func checkpoint(beat: String) -> Checkpoint:
 	var history: Array[Array] = tape.history_before(cp.tick)
 	cp.input_ticks.assign(history[0])
 	cp.inputs.assign(history[1])
+	if ringside != null:
+		cp.externals = ringside.plan_dicts()
 	return cp
 
 

@@ -30,6 +30,7 @@ var _audio: StageAudio = null
 ## The city's crowd atlas and near rigs (quest 1 on the city; Rivet is the quest's cast).
 var _characters: CityCharacters = null
 var _story: StoryForms = null  # the ghost forms and voices on the sprite cast (null on the rigs)
+var _ringside: RingsideLink = null  # --ringside: the bridge's phone line (null: flag off)
 
 
 func _enter_tree() -> void:
@@ -51,6 +52,7 @@ func boot() -> void:
 	StagePolice.sim_police = LaunchArgs.has("--sim-police")  # n18 police item 6
 	Quest1Session.blade = Quest1Game.blade_of(LaunchArgs.value("--quest-blade"))  # n7-melee
 	add_child(card)
+	_ringside = RingsideLink.mount(self, Events, Save.slots().root)
 	@warning_ignore("return_value_discarded")
 	card.start_pressed.connect(new_game_path.press_start.bind(self))
 	@warning_ignore("return_value_discarded")
@@ -106,6 +108,8 @@ func _begin(opened: Quest1Session) -> void:
 	if LaunchArgs.has("--record"):
 		session.world.loop().start_recording()
 	add_child(session.world)
+	if _ringside != null:
+		_ringside.session_started(session.ringside, session.world)
 	if DisplayServer.get_name() != "headless":
 		view = CollectCallView.new()
 		view.px_per_m = px_per_m * DeviceProfile.zoom()
