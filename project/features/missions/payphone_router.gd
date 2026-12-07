@@ -14,6 +14,8 @@ const SCHEMA: String = "gtai.payphone-router/1"
 ## Patch's refusal (a router line, not a quest line): id, speaker, symbolic key, source text.
 var refuse_line: Dictionary[String, String] = {}
 var refusals: int = 0
+## Ringside's delay_contract (--ringside): while held no call rings, whatever the heat.
+var held: bool = false
 var _phones: Dictionary[String, Phone] = {}
 
 
@@ -44,15 +46,22 @@ func connected(phone: String) -> bool:
 	return state(phone) == Phone.CONNECTED
 
 
-## One tick: waiting (and refused) calls ring at heat 0; a ringing phone goes quiet while hot.
+## Holds (or releases) the queue: a held router rings nothing, as if Rivet were hot.
+func hold(on: bool) -> void:
+	held = on
+
+
+## One tick: waiting (and refused) calls ring at heat 0; a ringing phone goes quiet while hot
+## (or held).
 func step(heat: int) -> void:
+	var quiet: bool = heat > 0 or held
 	for phone: String in _phones:
 		match _phones[phone]:
 			Phone.WAITING, Phone.REFUSED:
-				if heat == 0:
+				if not quiet:
 					_phones[phone] = Phone.RINGING
 			Phone.RINGING:
-				if heat > 0:
+				if quiet:
 					_phones[phone] = Phone.WAITING
 
 
@@ -69,8 +78,11 @@ func pick_up(phone: String, heat: int) -> Pickup:
 	return Pickup.DIAL_TONE
 
 
+## `held` is hashed only while true, so a run that never holds hashes as before.
 func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(refusals)
+	if held:
+		out.put_8(0x48)
 	var ids: Array[String] = _phones.keys()
 	ids.sort()
 	for phone: String in ids:
