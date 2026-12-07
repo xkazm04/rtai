@@ -69,6 +69,8 @@ static func load_file(path: String) -> ReplayLog:
 		options["flags"] = flags
 	if d.get("externals") is Array:  # inputs from outside the game, by tick (--ringside)
 		options["externals"] = d.externals
+	if d.get("start_cash") is float or d.get("start_cash") is int:  # the run's starting cash
+		options["start_cash"] = _int(d.start_cash)
 	log.set_meta(&"record_options", options)
 	log.ticks = _int(d.get("ticks"))
 	log.final_hash = str(d.get("final_hash", ""))

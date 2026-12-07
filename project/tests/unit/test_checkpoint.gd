@@ -60,3 +60,28 @@ func test_unknown_or_malformed_cadence_is_refused() -> void:
 		var data: Dictionary = _sample().to_dict()
 		data["cadence"] = profile
 		assert_null(Checkpoint.from_json(JSON.stringify(data)))
+
+
+func test_start_cash_rides_only_when_above_zero_and_absent_reads_as_zero() -> void:
+	var plain: Dictionary = _sample().to_dict()
+	assert_false(plain.has("start_cash"), "a run from 0 writes what it wrote before")
+	assert_eq(Checkpoint.from_json(JSON.stringify(plain)).start_cash, 0)
+	var banked: Checkpoint = _sample()
+	banked.start_cash = 1350
+	var back: Checkpoint = Checkpoint.from_json(JSON.stringify(banked.to_dict()))
+	assert_eq(back.start_cash, 1350)
+	var bad: Dictionary = banked.to_dict()
+	for value: Variant in [-5, "1350", null]:
+		bad["start_cash"] = value
+		assert_null(Checkpoint.from_json(JSON.stringify(bad)), str(value))
+
+
+func test_the_v1_fixture_reads_with_no_start_cash() -> void:
+	var bytes: PackedByteArray = FileAccess.get_file_as_bytes("res://tests/saves/v1.sav")
+	var d: GtsvContainer.Decoded = GtsvContainer.decode(bytes)
+	var body: Dictionary = SaveMigrations.migrate(d.envelope).get("body", {})
+	var cp: Checkpoint = CheckpointSlot.read(body)
+	assert_not_null(cp)
+	assert_eq(cp.start_cash, 0)
+	assert_eq(cp.to_dict(), Checkpoint.from_json(JSON.stringify(body)).to_dict())
+	assert_false(cp.to_dict().has("start_cash"))

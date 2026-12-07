@@ -8,7 +8,9 @@ extends RefCounted
 ## `build` names the build that wrote it (`ReplayLog.build_id()`); a file from before the field
 ## existed reads as UNKNOWN_BUILD and is judged by its hash alone. `externals` (only present
 ## when non-empty: --ringside's recorded intents, RingsideApplier) are inputs from outside the
-## game that the re-simulation applies on their ticks, so the hash still holds.
+## game that the re-simulation applies on their ticks, so the hash still holds. `start_cash` (only
+## present when above 0: the campaign bank's cash the run started with, money-between-runs) is
+## another; absent reads as 0, so a save from before it loads as it did.
 
 const SCHEMA: String = "gtai.checkpoint/1"
 const VERSION: int = 1
@@ -26,6 +28,7 @@ var input_ticks: Array[int] = []
 var inputs: Array[int] = []
 var build: String = ReplayLog.build_id()
 var externals: Array[Dictionary] = []
+var start_cash: int = 0
 
 
 func to_dict() -> Dictionary:
@@ -44,6 +47,8 @@ func to_dict() -> Dictionary:
 	}
 	if not externals.is_empty():
 		d["externals"] = externals.duplicate(true)
+	if start_cash > 0:
+		d["start_cash"] = start_cash
 	return d
 
 
@@ -67,11 +72,13 @@ static func from_json(text: String) -> Checkpoint:
 	c.tick = _int(d.get("tick"))
 	c.master_seed = _int(d.get("master_seed"))
 	c.state_hash = str(d.get("state_hash", ""))
+	c.start_cash = _int(d.get("start_cash", 0))
 	var t: Variant = d.get("input_ticks")
 	var i: Variant = d.get("inputs")
 	var ticks: Array = t if t is Array else []
 	var packed: Array = i if i is Array else []
-	if c.quest == "" or c.tick <= 0 or c.state_hash.length() != 64 or ticks.size() != packed.size():
+	var shape_ok: bool = ticks.size() == packed.size() and c.start_cash >= 0
+	if c.quest == "" or c.tick <= 0 or c.state_hash.length() != 64 or not shape_ok:
 		Log.warn("save", "checkpoint fields invalid")
 		return null
 	for k: int in ticks.size():

@@ -97,3 +97,17 @@ func test_tampering_past_the_last_change_inserts_it() -> void:
 	assert_eq(log.input_changes(), 2)
 	assert_eq(log.input_at(9).buttons, 4)
 	assert_eq(log.input_at(5).buttons, 1)
+
+
+func test_a_saved_tape_keeps_its_start_cash_and_an_old_one_has_none() -> void:
+	var log: ReplayLog = ReplayLog.new(7)
+	log.set_meta(&"record_options", {"start_cash": 1350})
+	assert_eq(log.save(_path), OK)
+	var back: ReplayLog = ReplayLog.load_file(_path)
+	var header: Dictionary = back.get_meta(&"record_options", {})
+	assert_eq(Quest1Externals.start_cash_of(header), 1350)
+	var plain: ReplayLog = ReplayLog.new(7)
+	assert_eq(plain.save(_path), OK)
+	var old: Dictionary = ReplayLog.load_file(_path).get_meta(&"record_options", {})
+	assert_false(old.has("start_cash"))
+	assert_eq(Quest1Externals.start_cash_of(old), 0)

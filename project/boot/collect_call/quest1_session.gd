@@ -43,12 +43,17 @@ var actions: PlayerActions
 var report: QuestReport = QuestReport.new()
 ## The quest's autosave points (set a `sink` to turn them on; see Quest1Autosave).
 var autosave: Quest1Autosave
-var cash_before: int = 0
+## The cash the run started with (the campaign bank's; 0 without one).
+var cash_before: int:
+	get:
+		return externals.start_cash
 var master_seed: int = MASTER_SEED
 ## n31 melee: the signature-kill feed; on with the rig cast since 03p3, null with `--kill-feed=off`.
 var kills_feed: QuestKillFeed = null
 ## --ringside: the bridge's intents on a tick boundary (null with the flag off: nothing built).
 var ringside: RingsideApplier = null
+## The run's inputs from outside it (starting cash, --ringside's plan): tape header + checkpoint.
+var externals: Quest1Externals
 var _last_beat: String = ""
 
 
@@ -89,7 +94,6 @@ static func open(events: EventBus, data: DataStore, seed: int = MASTER_SEED) -> 
 		ids.append(beat.id)
 	s.autosave = Quest1Autosave.new(s, ids)
 	s.system.runner.start()
-	s.cash_before = s.stage.wallet.cash
 	s._last_beat = s.beat_id()
 	return s
 
@@ -149,16 +153,12 @@ func _add_city() -> void:
 	city.spawner.targets = CityTargets.street(CITY_PEDS, 0, 0)
 
 
-## The city (on_city), then --ringside's applier (flag off: none), after the stage and the quest.
+## The city (on_city), then the externals (--ringside's applier), after the stage and the quest.
 func _add_late_systems() -> void:
 	if on_city:
 		_add_city()
-	if RingsideConfig.wanted():
-		var places: QuestPlaces = stage.layout.places
-		var rs: RingsideState = RingsideState.of(
-			stage.wallet, stage.heat, stage.router, system, places
-		)
-		ringside = RingsideApplier.mount(world.add_system, world.loop(), rs)
+	externals = Quest1Externals.mount(self)
+	ringside = externals.ringside
 
 
 ## A session at `cp`: the tape's history re-simulated on a fresh world; null when the state
@@ -168,8 +168,7 @@ static func resume(events: EventBus, data: DataStore, cp: Checkpoint) -> Quest1S
 	if s == null:
 		return null
 	s.stage.set_campaign_cadence(cp.cadence == "old")
-	if s.ringside != null:
-		s.ringside.load_plan(cp.externals)
+	s.externals.load_checkpoint(cp)
 	s.tape.preload_history(cp.input_ticks, cp.inputs, cp.tick)
 	while s.tick() < cp.tick:
 		s.step()
@@ -203,8 +202,7 @@ func checkpoint(beat: String) -> Checkpoint:
 	var history: Array[Array] = tape.history_before(cp.tick)
 	cp.input_ticks.assign(history[0])
 	cp.inputs.assign(history[1])
-	if ringside != null:
-		cp.externals = ringside.plan_dicts()
+	externals.save_checkpoint(cp)
 	return cp
 
 
@@ -221,9 +219,9 @@ func state() -> QuestRunner.State:
 	return system.runner.state
 
 
-## Paid: the contract succeeded and the payout is in the wallet.
+## Paid: the contract succeeded and paid out (a phone spend may leave less cash than at the start).
 func paid() -> bool:
-	return state() == QuestRunner.State.SUCCEEDED and stage.wallet.cash > cash_before
+	return state() == QuestRunner.State.SUCCEEDED and port.paid_amount > 0
 
 
 func failed() -> bool:

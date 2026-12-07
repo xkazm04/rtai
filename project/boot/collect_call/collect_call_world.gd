@@ -14,6 +14,8 @@ const CRATES_PLACE: String = "Dock 9 vault cage"
 ## Toner Room allies the quest has brought on stage (for the view).
 var allies: Array[String] = []
 var stage: CollectCallStage
+## What the contract paid, after the tape bills (0 until it pays).
+var paid_amount: int = 0
 
 
 func _init(p_stage: CollectCallStage) -> void:
@@ -52,7 +54,8 @@ func cap_wanted(level: int) -> void:
 
 ## The payout, less Juno's tape bill for every time Rivet was destroyed (fail state 1).
 func pay(amount: int) -> void:
-	stage.wallet.add(maxi(amount - stage.layout.tape_bill * stage.deaths, 0))
+	paid_amount = maxi(amount - stage.layout.tape_bill * stage.deaths, 0)
+	stage.wallet.add(paid_amount)
 
 
 func soul_name() -> String:
