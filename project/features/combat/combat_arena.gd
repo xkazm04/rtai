@@ -211,8 +211,8 @@ func damage(
 		damaged.emit(victim, before - victim.hp, weapon, hit_at, k)
 	if duel != null:
 		duel.after_hit(self, victim, before - victim.hp, weapon, killer_id)
-	@warning_ignore("return_value_discarded")  # n35 T3: an effective typed hit holds a robot
-	TypeStagger.after_hit(self, victim, weapon)
+	@warning_ignore("return_value_discarded")  # n35 T3 TypeStagger, else --hit-reactions
+	HitReaction.after_hit(self, victim, before - victim.hp, weapon, kind)
 
 
 func write_state(out: StreamPeerBuffer) -> void:

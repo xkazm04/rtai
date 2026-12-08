@@ -1714,6 +1714,24 @@
       "sim": false,
       "status": "live"
     },
+    "hit_reactions": {
+      "added": "2026-12-08",
+      "area": "04",
+      "before": "off",
+      "decision": "2026-12-08 DECISION combat sim-hit-reactions",
+      "default": "off",
+      "flag": "--hit-reactions",
+      "kind": "experiment",
+      "lane": "perfect-combat",
+      "note": "a non-lethal hit on a squad foe interrupts it for its archetype's enemies.json stagger_s (windup, burst and token cancelled; rapid hits cannot lock it); off = only a type-effective hit interrupts (TypeStagger, today)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "hit_shove": {
       "added": "2026-12-01",
       "area": "03",
