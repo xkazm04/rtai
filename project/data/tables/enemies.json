@@ -587,6 +587,12 @@
     "panic_s": 3,
     "ranged_panic_scale": 0.5,
     "recover_s": 0.5,
+    "run_gun": {
+      "interval_k": 2,
+      "spread_deg": 9,
+      "turn_rearm_s": 3,
+      "turn_s": 0.5
+    },
     "sight_deg": 120,
     "sight_m": 24,
     "signature": "robot_thug+riot_cop+swat+robot_gunner+contractor+shield_robot+sentry_turret",

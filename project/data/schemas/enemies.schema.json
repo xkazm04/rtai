@@ -825,6 +825,39 @@
           "minimum": 0,
           "type": "number"
         },
+        "run_gun": {
+          "additionalProperties": false,
+          "description": "--foe-run-gun=on: a ranged foe in TRAVEL may shoot (FoeRunGun). interval_k x the gun cooldown is the gap between its bursts, spread_deg is the extra aim offset, turn_s a FIGHT window when Rivet closes inside danger_m, rearmed after turn_rearm_s.",
+          "properties": {
+            "interval_k": {
+              "maximum": 10,
+              "minimum": 1,
+              "type": "number"
+            },
+            "spread_deg": {
+              "maximum": 45,
+              "minimum": 0,
+              "type": "number"
+            },
+            "turn_rearm_s": {
+              "maximum": 30,
+              "minimum": 0,
+              "type": "number"
+            },
+            "turn_s": {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "interval_k",
+            "spread_deg",
+            "turn_rearm_s",
+            "turn_s"
+          ],
+          "type": "object"
+        },
         "sight_deg": {
           "maximum": 360,
           "minimum": 10,

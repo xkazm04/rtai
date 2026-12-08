@@ -170,14 +170,15 @@ func step(h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
 			mind.swing(h, arena, _map)
 		else:
 			shot = _ranged(mind, h, arena, rng)
+			gaits.run_gun.note(mind, h, pit.tick)
 	return shot
 
 
 func _ranged(mind: SquadMind, h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
 	var e: EnemyAgent = mind.agent
 	if e.arch.explicit_spawn:
-		return FoeAttacks.trigger(e, h, arena, gaits.may_fire(mind, pit.tick))
-	var ready: bool = e.token and e.has_shot_at(pit.rivet_pos) and gaits.may_fire(mind, pit.tick)
+		return FoeAttacks.trigger(e, h, arena, gaits.may_fire(mind, pit.tick, h))
+	var ready: bool = e.token and e.has_shot_at(pit.rivet_pos) and gaits.may_fire(mind, pit.tick, h)
 	ready = ready and (mind.sig == null or mind.sig.may_fire(mind, pit.tick))
 	if not ready or not _map.sight_line(h.pos, pit.rivet_pos):
 		FoePress.gate(h, mind, pit.roster)

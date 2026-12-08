@@ -15,6 +15,13 @@ var mode: Mode = Mode.FIGHT
 var mode_since_tick: int = NEVER
 var settle_until_tick: int = NEVER
 var panic: bool = false
+## --foe-run-gun (FoeRunGun) bookkeeping: the turn-and-fire window, its rearm, last aim, cooldown.
+var turn_until: int = NEVER
+var turn_rearm: int = NEVER
+var run_aim_tick: int = NEVER
+var cooldown_seen: int = 0
+## First tick a running gunner (FoeRunGun) may start its next burst.
+var run_hold_until: int = NEVER
 
 
 ## The mode a foe wants this tick. `moving`: it walks to cover, a flank spot or along a route.

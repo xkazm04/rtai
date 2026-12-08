@@ -11,6 +11,8 @@ const ESCORT_PACE_K: float = 1.2
 var split: bool = true
 ## wk 04 AI-02: the close-range answer (squad.close_answer); ArenaSquad.step consults it first.
 var close: FoeClose = FoeClose.new()
+## --foe-run-gun: TRAVEL may fire (default off).
+var run_gun: FoeRunGun = FoeRunGun.shipped()
 
 
 func _init(roster: EnemyRoster) -> void:
@@ -31,6 +33,8 @@ func steer(mind: SquadMind, want: Vector2, pit: EnemyPit) -> void:
 	var dist: float = e.pos.distance_to(pit.rivet_pos)
 	g.panic = mind.motion == EnemyAgent.State.PANIC
 	var now: bool = FoeGait.urgent(g.panic, dist, e.arch)
+	if now and not g.panic and run_gun.turn_window(g, pit.tick):
+		now = false
 	var far: bool = dist > e.arch.attack_m or not e.sees
 	var mode: FoeGait.Mode = FoeGait.wanted(now, far, moving(mind))
 	g.update(pit.tick, mode, now, pit.roster.gait_min_ticks, pit.roster.gait_settle_ticks)
@@ -41,10 +45,12 @@ func steer(mind: SquadMind, want: Vector2, pit: EnemyPit) -> void:
 		EnemyMotor.steer(e, want, pit.rivet_pos, pit, cap)
 	else:
 		EnemyMotor.steer(e, want, Vector2.INF, pit)
+		run_gun.aim_line(e, pit)
 
 
-func may_fire(mind: SquadMind, tick: int) -> bool:
-	return not uses(mind.agent) or mind.agent.gait.may_fire(tick)
+func may_fire(mind: SquadMind, tick: int, h: Fighter = null) -> bool:
+	var e: EnemyAgent = mind.agent
+	return not uses(e) or e.gait.may_fire(tick) or run_gun.may_fire(e, h, tick)
 
 
 ## A ranged wave member on a TRAVEL run carries its gun low: no aim row, no aim arm.
@@ -53,7 +59,9 @@ static func gun_down(arena: CombatArena, h: Fighter) -> bool:
 	if squad == null or not squad.minds.has(h.id):
 		return false
 	var e: EnemyAgent = squad.minds[h.id].agent
-	return squad.gaits.uses(e) and e.gait.mode == FoeGait.Mode.TRAVEL
+	if not squad.gaits.uses(e) or e.gait.mode != FoeGait.Mode.TRAVEL:
+		return false
+	return arena.tick - e.gait.run_aim_tick > 1
 
 
 ## Only a moving squad member in TRAVEL draws a low-carry run. Read simulation velocity so

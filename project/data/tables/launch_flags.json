@@ -1290,6 +1290,24 @@
       "sim": false,
       "status": "live"
     },
+    "foe_run_gun": {
+      "added": "2026-12-08",
+      "area": "04",
+      "before": "off",
+      "decision": "2026-12-08 DECISION combat foe-run-gun",
+      "default": "off",
+      "flag": "--foe-run-gun",
+      "kind": "experiment",
+      "lane": "perfect-combat",
+      "note": "ranged foes may fire in TRAVEL (aim offset, stretched cooldown) and get a short turn-and-fire window when Rivet closes inside danger_m; off = FIGHT-only fire (FoeGait, today); numbers in enemies.json squad.run_gun",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "foe_shooters": {
       "added": "2026-12-01",
       "area": "04",
