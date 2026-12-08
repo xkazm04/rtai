@@ -155,6 +155,8 @@ func _find_hook() -> void:
 			var g: String = BossHook._arg(OS.get_cmdline_user_args(), "--ghost")
 			_ghost = BossBotGhost.new(StringName(g)) if g != "" else null
 			_style = BossBotStyle.named(LaunchArgs.value("--bot-style"), stage, hook)
+			if _style != null and _style.duel != null:
+				_style.duel.human = _human  # `--bot-human --bot-style=duel`: a person's reads
 
 
 ## The nearest standing add within ADD_M of Rivet (the gang closes in: shoot it first), else King.

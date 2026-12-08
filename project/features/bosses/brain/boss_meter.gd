@@ -9,7 +9,14 @@ var far: int = 0
 ## The longest run of ticks with no tell, no active attack and no late hazard on Rivet.
 var idle_longest: int = 0
 var idle_total: int = 0
+## Move variety, reaction latency and the dead-time histogram (BossFeel).
+var feel: BossFeel = BossFeel.new()
 var _idle: int = 0
+
+
+## BossHook, each tick before the fight steps: Rivet's hands for the reaction latency.
+func watch(stage: ArenaStage) -> void:
+	feel.hands(stage, ticks + 1)  # `step` counts this tick after
 
 
 func step(f: BossFight, r: Fighter) -> void:
@@ -22,6 +29,9 @@ func step(f: BossFight, r: Fighter) -> void:
 	calm = calm and not (f.brain != null and f.brain.mover.dashing())
 	if f.state == BossFight.State.TRANSITION or f.state == BossFight.State.DOWN:
 		return  # a scripted beat or a break: neither idle nor pressure
+	feel.pick(f, ticks)
+	if not calm:
+		feel.stretch(_idle)
 	_idle = _idle + 1 if calm else 0
 	idle_total += 1 if calm else 0
 	idle_longest = maxi(idle_longest, _idle)
@@ -35,4 +45,5 @@ func telemetry(brain: BossBrain) -> Dictionary:
 	out["far_share"] = snappedf(float(far) / float(maxi(ticks, 1)), 0.001)
 	out["idle_longest"] = idle_longest
 	out["idle_share"] = snappedf(float(idle_total) / float(maxi(ticks, 1)), 0.001)
+	out["feel"] = feel.telemetry(_idle)
 	return out

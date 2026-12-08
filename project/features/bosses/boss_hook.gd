@@ -101,6 +101,7 @@ func step(stage: ArenaStage, tick: int) -> void:
 	if stance != null:
 		stance.step(_arena, fight)
 	_last_hp = fight.body.hp
+	meter.watch(stage)
 	BossBrain.tick(stage, self)
 	adds.step(_arena, tick)
 	var r: Fighter = _arena.rivet

@@ -7,11 +7,16 @@
 //   [--styles=kite,orbit,turtle,hug,duel] the boss bot's play styles (--bot-style, BossBotStyle); with --styles and
 //   no --bots only the styles run. Each bot's `brain` block: dealt, taken, length, far share, longest idle gap,
 //   habit peaks, picks by habit (boss-duels night; compare --game-flag=--boss-brain=on with a run without it).
+//   --bots=humanduel is the duel style read like a person; every bot's `feel` block (move variety, reaction latency,
+//   dead-time histogram; feel.mjs) is printed, and --feel-out=<file> [--label=<text>] writes the small committed
+//   summary (evidence/bosses/<label>-<boss>.json, gtai.boss-feel/1).
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { feel, feelSummary, writeFeel, feelLines } from './feel.mjs';
 
-export const BOTS = { dodge: [], human: ['--bot-human'], stand: ['--bot-stand'], parry: ['--bot-parry'] };
+// humanduel: the duel style read like a person (BossBotRead: some tells unread, the rest late, aim sways).
+export const BOTS = { dodge: [], human: ['--bot-human'], humanduel: ['--bot-human', '--bot-style=duel'], stand: ['--bot-stand'], parry: ['--bot-parry'] };
 export const STYLES = ['kite', 'orbit', 'turtle', 'hug', 'duel'];
 for (const s of STYLES) BOTS[s] = [`--bot-style=${s}`];
 export const QUIT = { king: 18000, servo: 14400 };
@@ -31,7 +36,8 @@ export function parseArgs(argv) {
   const jobs = Math.min(Math.max(Number(one('jobs', '1')), 1), 2);
   const gameFlags = argv.filter((a) => a.startsWith('--game-flag=')).map((a) => a.slice('--game-flag='.length));
   const out = resolve(one('out', join('build', 'bosses', `${boss}-${Date.now()}`)));
-  return { boss, seeds, bots, jobs, quit: Number(one('quit', QUIT[boss] ?? DEFAULT_QUIT)), out, gameFlags };
+  const feelOut = one('feel-out', '');
+  return { boss, seeds, bots, jobs, quit: Number(one('quit', QUIT[boss] ?? DEFAULT_QUIT)), out, gameFlags, feelOut, label: one('label', '') };
 }
 
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -101,6 +107,8 @@ export function brainLines(summary) {
   });
 }
 
+const feelBlock = (rs) => { const f = feel(rs); return f ? { feel: f } : {}; };
+
 /** Per-bot summary: downed, TTK, deaths, fights with a death, per-attack hit rates, SCRIPT ERRORs. */
 export function summarize(rows) {
   const sum = {};
@@ -126,7 +134,7 @@ export function summarize(rows) {
       fights_with_death: rs.filter((r) => r.deaths > 0).length,
       hp_min_mean: mean(rs.filter((r) => r.hp_min !== null).map((r) => r.hp_min)),
       adds_landed_tries: rs.reduce((a, r) => [a[0] + r.adds[0], a[1] + r.adds[1]], [0, 0]),
-      script_errors: rs.reduce((a, r) => a + r.script_errors, 0), ...duel(rs), ...brain(rs), per_attack: per,
+      script_errors: rs.reduce((a, r) => a + r.script_errors, 0), ...duel(rs), ...brain(rs), ...feelBlock(rs), per_attack: per,
     };
   }
   return sum;
@@ -161,6 +169,11 @@ async function main() {
     game_flags: opt.gameFlags, contended: true, quit_after: opt.quit, missing, summary, runs: rows }, null, 2) + '\n');
   console.log(JSON.stringify(summary, null, 1));
   for (const line of brainLines(summary)) console.log(line);
+  for (const line of feelLines(summary)) console.log(line);
+  if (opt.feelOut) {
+    const f = writeFeel(opt.feelOut, feelSummary({ ...opt, summary }));
+    console.log(`feel summary: ${f}`);
+  }
   process.exit(missing ? 1 : 0);
 }
 

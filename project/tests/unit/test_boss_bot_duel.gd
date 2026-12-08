@@ -174,3 +174,25 @@ func test_the_style_binds_only_the_duel_bot() -> void:
 	s.duel = _duel
 	assert_almost_eq(s.hold_m(_fight), _fight.body.radius_m + _arena.rivet.radius_m + 0.5, 0.01)
 	assert_eq(s.strafe(), BossBotDuel.STRAFE)
+
+
+func test_a_human_duellist_reads_late_or_not_at_all() -> void:
+	_duel.human = BossBotRead.new(RngRegistry.new(11).stream(&"boss_bot"))
+	var read: int = 0
+	var late: int = 0
+	for i: int in 60:
+		_fight.state = BossFight.State.IDLE
+		_see()  # the tell ends: the reader forgets it
+		var a: BossAttack = _tell(true, false)
+		_fight.t = 0
+		_see()
+		late += 1 if _duel.stands(_fight) else 0  # t = 0: nobody has read it yet
+		_fight.t = a.windup
+		_see()
+		read += 1 if _duel.stands(_fight) else 0
+	assert_eq(late, 0, "no one answers a tell in its first tick")
+	assert_between(read, 25, 55, "about READ_P of the tells are read (%d of 60)" % read)
+
+
+func _see() -> void:
+	assert_not_null(_duel.swings(_fight, 1))

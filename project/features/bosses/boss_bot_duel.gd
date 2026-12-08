@@ -34,6 +34,8 @@ const ZONE_PAD_M: float = 0.4
 const STREAM: StringName = &"boss_bot_duel"
 
 var answers: Dictionary[Answer, int] = {}
+## `--bot-human` + duel: answers read like a person's (BossBotRead); null = a perfect read.
+var human: BossBotRead = null
 var arena: CombatArena
 var main: BossFight
 ## The boss's adds and stance (null: none), and whether a blade is drawn (the pilot's answer).
@@ -91,7 +93,7 @@ func fires(f: BossFight) -> bool:
 
 ## He stands up to the boss's blow he parries or blocks; an add's blow is dodged.
 func stands(f: BossFight) -> bool:
-	return f == main and _answer in [Answer.BLOCK, Answer.PARRY]
+	return f == main and _live(f) in [Answer.BLOCK, Answer.PARRY]
 
 
 func guards(f: BossFight) -> bool:
@@ -102,7 +104,7 @@ func guards(f: BossFight) -> bool:
 		return false
 	if f.state == BossFight.State.ACTIVE:
 		return true
-	var early: int = PARRY_EARLY if _answer == Answer.PARRY else BLOCK_EARLY
+	var early: int = PARRY_EARLY if _live(f) == Answer.PARRY else BLOCK_EARLY
 	return f.state == BossFight.State.WINDUP and eta(f, me.pos, me.radius_m) <= early
 
 
@@ -125,6 +127,11 @@ static func eta(f: BossFight, at: Vector2, r: float) -> int:
 	return left + ceili(maxf(gap, 0.0) / (a.move_mps * SimClock.TICK_DT))
 
 
+## The answer he acts on (a human reader may not have seen the tell yet).
+func _live(f: BossFight) -> Answer:
+	return _answer if human == null or human.reacts(f) else Answer.NONE
+
+
 ## Once per tick: the guard's rearm clock, the target, and the answer to a tell that just began.
 func _read(f: BossFight) -> void:
 	var g: PlayerGuard = arena.guard
@@ -136,6 +143,8 @@ func _read(f: BossFight) -> void:
 		_waived = false
 	_down = 0 if up else _down + 1
 	_target = _nearest(f)
+	if human != null:
+		human.see(f)
 	var telling: bool = f.state == BossFight.State.WINDUP or f.state == BossFight.State.ACTIVE
 	if not telling:
 		_answer = Answer.NONE
@@ -187,7 +196,7 @@ func _may_swing(f: BossFight) -> bool:
 	var me: Fighter = arena.rivet
 	if me.pos.distance_to(_target.pos) - _target.radius_m > SWING_M:
 		return false
-	var dodging: bool = _answer == Answer.DODGE and f.t >= BossBot.REACT_TICKS
+	var dodging: bool = _live(f) == Answer.DODGE and f.t >= BossBot.REACT_TICKS
 	return not (dodging and _reaches(f, me.pos, me.radius_m + BossBot.CLEAR_M))
 
 
