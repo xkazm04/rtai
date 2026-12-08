@@ -83,9 +83,7 @@ func mind_for(h: Fighter) -> SquadMind:
 ## Everyone outside the wave keeps the arena's original step order.
 func assign(arena: CombatArena) -> Array[Fighter]:
 	rockets.collect(arena)
-	pit.tick = arena.tick
-	pit.rivet_pos = arena.rivet.pos
-	pit.rivet_radius = arena.rivet.radius_m
+	RivetTrack.feed(pit, arena)
 	pit.agents.clear()
 	var shooters: Array[EnemyAgent] = []
 	var active: Dictionary[int, SquadMind] = {}
