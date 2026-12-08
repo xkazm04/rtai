@@ -75,3 +75,60 @@ in 9-18. The human bot dies 4-9 times over the 3-5 fights (taken 113-292 hp) whe
 0-1 times (taken 7-70): the gap between a perfect and a human read is the room for tuning, and it is the
 number to hold a change against. Orbit, hug and kite mostly cannot down a boss inside the cap (that is the
 point of them); what they show is whether he reaches them.
+
+## After direction 2 (engine gaps closed), same set
+
+A blow met by roll i-frames is no longer spent (`BossFight.step(..., open)`: it keeps its active window and
+lands the first tick Rivet is open again, decided once in the fight); hug is measured to the body edge
+(`hug_max_m` 3.4 from the centre became 2.0 from the skin, `BossHabits.body_r`); the meter ends an idle
+stretch at DOWN and TRANSITION. No script error in any run.
+
+**afterd2**
+
+| boss | bot | downed | ttk s | taken | deaths | picks/min | repeat % | entropy bits | react ticks | dead time (<0.5 / 0.5-1 / 1-2 / >=2 s) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| king | duel | 5/5 | 56.5 | 26 | 0 | 32.2 | 0.7 | 3.032 | 6.5 | 78/40/50/0 |
+| king | humanduel | 5/5 | 62.2 | 116.5 | 4 | 29.7 | 1.4 | 3.078 | 7.2 | 81/34/51/6 |
+| king | orbit | 2/2 | 143.8 | 56 | 0 | 25 | 0.9 | 3.284 | 66.4 | 47/26/63/0 |
+| king | hug | 2/2 | 146.8 | 179 | 2 | 31.9 | 0.6 | 3.086 | 53.3 | 77/33/53/2 |
+| king | kite | 2/2 | 138.7 | 163 | 1 | 21.7 | 2.0 | 3.145 | 71.9 | 61/18/54/2 |
+| kronk | duel | 3/3 | 80.1 | 65.9 | 0 | 26 | 2.0 | 2.429 | 11.7 | 22/15/74/0 |
+| kronk | humanduel | 3/3 | 91.4 | 209.9 | 5 | 24.5 | 1.9 | 2.755 | 9.8 | 33/22/67/4 |
+| kronk | orbit | 0/2 | - | 283 | 4 | 23.6 | 0.7 | 2.601 | 91.5 | 26/38/85/2 |
+| kronk | hug | 0/2 | - | 346 | 6 | 25.2 | 0.7 | 2.694 | 73.7 | 29/35/93/2 |
+| kronk | kite | 0/2 | - | 317 | 5 | 23.6 | 3.6 | 2.476 | 87.8 | 25/43/73/3 |
+| krump | duel | 3/3 | 54.7 | 46.1 | 0 | 32.5 | 0.0 | 2.919 | 8 | 43/23/29/0 |
+| krump | humanduel | 3/3 | 87 | 234 | 7 | 33.3 | 0.5 | 3.064 | 11.5 | 57/44/41/0 |
+| krump | orbit | 0/2 | - | 216.5 | 11 | 24.6 | 0.0 | 2.55 | 80.7 | 27/32/90/0 |
+| krump | hug | 0/2 | - | 490 | 14 | 30.8 | 0.5 | 2.612 | 70 | 59/39/73/1 |
+| krump | kite | 0/2 | - | 311.5 | 12 | 25 | 0.0 | 2.546 | 78.1 | 26/41/82/0 |
+| servo | duel | 3/3 | 55 | 70.3 | 0 | 33.1 | 0.0 | 1.707 | 7.5 | 33/16/43/0 |
+| servo | humanduel | 3/3 | 82.7 | 219.8 | 5 | 33.3 | 1.4 | 1.793 | 18.3 | 49/37/55/0 |
+| servo | orbit | 0/2 | - | 375 | 6 | 31.5 | 1.7 | 2.394 | 57.3 | 81/99/75/5 |
+| servo | hug | 0/2 | - | 435 | 8 | 34.3 | 0.0 | 1.694 | 60.9 | 71/74/130/0 |
+| servo | kite | 1/2 | 212.2 | 294.5 | 4 | 28.5 | 0.4 | 2.605 | 59.2 | 83/115/40/1 |
+| torque | duel | 3/3 | 75.9 | 55.3 | 0 | 47.9 | 1.4 | 2.122 | 11.2 | 154/2/30/2 |
+| torque | humanduel | 3/3 | 90 | 294.2 | 6 | 44.7 | 2.0 | 2.232 | 14.2 | 155/5/40/1 |
+| torque | orbit | 0/2 | - | 69 | 0 | 39.4 | 0.0 | 2.36 | 53.3 | 140/49/27/3 |
+| torque | hug | 0/2 | - | 97 | 0 | 45 | 1.7 | 2.185 | 49.9 | 203/0/41/3 |
+| torque | kite | 0/2 | - | 70 | 0 | 37.9 | 0.5 | 2.444 | 54.3 | 129/49/26/4 |
+
+Against the baseline: the perfect `duel` bot is nearly where it was (ttk within 1 s everywhere; taken
+King 14 -> 26, Kronk 18 -> 66, Krump 7 -> 46, Servo 70 -> 70, Torque 55 -> 55) because it blocks and parries
+rather than rolls; Kronk and Krump had been giving it free blows through rolls. The shooters that lived
+on rolling now pay: orbit, hug and kite take 2-30 times the damage and die in fights the baseline survived
+(Krump hug 16 -> 490 taken, 5 -> 14 deaths over 2 seeds; Kronk orbit 44 -> 283; King hug 5 -> 179). The
+human bot's deaths and ttk hold (King 4 -> 4 deaths, Kronk 6 -> 5, Krump 8 -> 7, Servo 7 -> 5, Torque 9 -> 6).
+Feel numbers do not move: repeat share, entropy and the pick rate are unchanged to within seed noise, as
+the engine change does not touch the picker. The hug habit now reads Torque (0.5 m body) more tightly
+and Kronk (2 m) more loosely than before.
+
+### What each per-boss patch did, and why it is gone (or kept)
+
+| patch | what it did | now |
+|---|---|---|
+| King `duel.hail` (`king_moves.gd`) | a hail row (`coin_volley`, `coin_toss`, `turn_sweep`) returned "not struck" while Rivet's `seen.rolling`, so the blow was not spent on a roll and landed when the roll ended | deleted: the fight holds every blow met by i-frames. Not exactly the same: the old hold lasted the whole roll animation, the new one only the i-frames (roll ticks 2-14), so a hail now catches a roll's tail. `king.json` `hail` is unread (see DECISION NEEDED in the report: drop the key and its schema row) |
+| Servo `sustained` (`servo_duel.gd`) | the rotor spin did not land on a `rolling` Rivet; it waited for the roll to end | deleted, same reasoning; `servo.json` `duel.sustained` unread |
+| Kronk `lasting` + `rivet_open` (`kronk_moves.gd`, `kronk_hook.gd`) | the pull and the hurl waited out a roll; the hook copied `rivet.exposed` into the moves each tick | deleted; the slam, which was meant to be spent on a roll, now waits too (the accepted direction: a roll is not a free parry). `kronk.json` `lasting` unread |
+| Torque `rolling` clause (`torque_moves.gd`) | any struck blow on a rolling Rivet returned false | the clause is deleted; the line-of-sight clause for the rivet burst stays (cover stops it: not a roll rule) |
+| Krump `KrumpEcho` (`krump_echo.gd`) | the second beat of a blow lands on one tick and counts a roll as `rolled` | kept: it is a single-tick beat with no window to keep alive, so there is nothing to hold; it already uses `rivet.exposed` |

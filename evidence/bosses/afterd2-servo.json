@@ -1,0 +1,198 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "servo",
+  "label": "afterd2",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "quit_after": 14400,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on"
+  ],
+  "bots": {
+    "duel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 55,
+      "taken_mean": 70.3,
+      "deaths": 0,
+      "script_errors": 0,
+      "idle_share": 0.433,
+      "idle_longest_mean_s": 1.4,
+      "far_share": 0.008,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 33.1,
+        "repeat_share": 0,
+        "entropy_bits": 1.707,
+        "react_mean_ticks": 7.5,
+        "react_p50_ticks": 6.7,
+        "react_samples": 86,
+        "dead_hist": {
+          "lt_0.5s": 33,
+          "0.5-1s": 16,
+          "1-2s": 43,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "picks": {
+          "rotor_backhand": 28,
+          "rotor_dash_lead": 1,
+          "rotor_spin": 22,
+          "rotor_swipe": 38,
+          "swarm_call": 2
+        }
+      }
+    },
+    "humanduel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 82.7,
+      "taken_mean": 219.8,
+      "deaths": 5,
+      "script_errors": 0,
+      "idle_share": 0.442,
+      "idle_longest_mean_s": 1.5,
+      "far_share": 0.033,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 33.3,
+        "repeat_share": 0.014,
+        "entropy_bits": 1.793,
+        "react_mean_ticks": 18.3,
+        "react_p50_ticks": 10.3,
+        "react_samples": 111,
+        "dead_hist": {
+          "lt_0.5s": 49,
+          "0.5-1s": 37,
+          "1-2s": 55,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "picks": {
+          "carpet_call": 1,
+          "rotor_backhand": 37,
+          "rotor_dash_lead": 2,
+          "rotor_spin": 33,
+          "rotor_swipe": 58,
+          "swarm_call": 3,
+          "rotor_hop": 1
+        }
+      }
+    },
+    "orbit": {
+      "n": 2,
+      "downed": 0,
+      "ttk_mean_s": null,
+      "taken_mean": 375,
+      "deaths": 6,
+      "script_errors": 0,
+      "idle_share": 0.425,
+      "idle_longest_mean_s": 2.9,
+      "far_share": 0.115,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 31.5,
+        "repeat_share": 0.017,
+        "entropy_bits": 2.394,
+        "react_mean_ticks": 57.3,
+        "react_p50_ticks": 57,
+        "react_samples": 162,
+        "dead_hist": {
+          "lt_0.5s": 81,
+          "0.5-1s": 99,
+          "1-2s": 75,
+          "ge_2s": 5
+        },
+        "dead_ge_2s_share": 0.019,
+        "picks": {
+          "carpet_call": 3,
+          "dive_call": 2,
+          "rotor_backhand": 71,
+          "rotor_dash_lead": 30,
+          "rotor_dash_vent": 3,
+          "rotor_hop": 10,
+          "rotor_spin": 41,
+          "rotor_swipe": 77,
+          "swarm_call": 11
+        }
+      }
+    },
+    "hug": {
+      "n": 2,
+      "downed": 0,
+      "ttk_mean_s": null,
+      "taken_mean": 435,
+      "deaths": 8,
+      "script_errors": 0,
+      "idle_share": 0.482,
+      "idle_longest_mean_s": 1.4,
+      "far_share": 0.015,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 34.3,
+        "repeat_share": 0,
+        "entropy_bits": 1.694,
+        "react_mean_ticks": 60.9,
+        "react_p50_ticks": 51,
+        "react_samples": 202,
+        "dead_hist": {
+          "lt_0.5s": 71,
+          "0.5-1s": 74,
+          "1-2s": 130,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "picks": {
+          "rotor_backhand": 82,
+          "rotor_dash_lead": 5,
+          "rotor_spin": 65,
+          "rotor_swipe": 116,
+          "swarm_call": 2
+        }
+      }
+    },
+    "kite": {
+      "n": 2,
+      "downed": 1,
+      "ttk_mean_s": 212.2,
+      "taken_mean": 294.5,
+      "deaths": 4,
+      "script_errors": 0,
+      "idle_share": 0.365,
+      "idle_longest_mean_s": 2.1,
+      "far_share": 0.245,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 28.5,
+        "repeat_share": 0.004,
+        "entropy_bits": 2.605,
+        "react_mean_ticks": 59.2,
+        "react_p50_ticks": 63,
+        "react_samples": 113,
+        "dead_hist": {
+          "lt_0.5s": 83,
+          "0.5-1s": 115,
+          "1-2s": 40,
+          "ge_2s": 1
+        },
+        "dead_ge_2s_share": 0.004,
+        "picks": {
+          "carpet_call": 4,
+          "dive_call": 4,
+          "rotor_backhand": 47,
+          "rotor_dash_lead": 43,
+          "rotor_hop": 10,
+          "rotor_spin": 31,
+          "rotor_swipe": 50,
+          "swarm_call": 23
+        }
+      }
+    }
+  },
+  "seeds_note": "duel and humanduel run seeds 1..3, orbit, hug and kite seeds 1-2"
+}
