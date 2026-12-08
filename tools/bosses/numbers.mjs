@@ -162,7 +162,9 @@ async function main() {
   for (const { s, b } of jobs) {
     const f = join(opt.out, `${b}-s${s}.json`);
     if (!existsSync(f)) { missing++; continue; }
-    (rows[b] ||= []).push(runRow(s, JSON.parse(readFileSync(f, 'utf8')), readFileSync(join(opt.out, `${b}-s${s}.log`), 'utf8')));
+    const tel = JSON.parse(readFileSync(f, 'utf8'));
+    if (!tel.boss_fight) { missing++; console.log(`${opt.boss} ${b} s${s}: telemetry has no boss_fight (the fight never started): counted missing`); continue; }
+    (rows[b] ||= []).push(runRow(s, tel, readFileSync(join(opt.out, `${b}-s${s}.log`), 'utf8')));
   }
   const summary = summarize(rows);
   writeFileSync(join(opt.out, 'boss-numbers.json'), JSON.stringify({ schema: 'gtai.boss-numbers/1', boss: opt.boss,

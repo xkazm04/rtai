@@ -1,0 +1,199 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "torque",
+  "label": "baseline",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "quit_after": 9600,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on"
+  ],
+  "bots": {
+    "duel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 75.9,
+      "taken_mean": 55.3,
+      "deaths": 0,
+      "script_errors": 0,
+      "idle_share": 0.4,
+      "idle_longest_mean_s": 2,
+      "far_share": 0.004,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 47.9,
+        "repeat_share": 0.014,
+        "entropy_bits": 2.122,
+        "react_mean_ticks": 11.2,
+        "react_p50_ticks": 6.3,
+        "react_samples": 174,
+        "dead_hist": {
+          "lt_0.5s": 148,
+          "0.5-1s": 3,
+          "1-2s": 29,
+          "ge_2s": 3
+        },
+        "dead_ge_2s_share": 0.016,
+        "picks": {
+          "cross": 29,
+          "jab": 69,
+          "lunge": 6,
+          "rivet_punch": 34,
+          "spin_kick": 41,
+          "feint": 2,
+          "rivet_burst": 1
+        }
+      }
+    },
+    "humanduel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 96,
+      "taken_mean": 292.1,
+      "deaths": 6,
+      "script_errors": 0,
+      "idle_share": 0.402,
+      "idle_longest_mean_s": 2.1,
+      "far_share": 0.016,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 44.7,
+        "repeat_share": 0.015,
+        "entropy_bits": 2.168,
+        "react_mean_ticks": 15.2,
+        "react_p50_ticks": 7.3,
+        "react_samples": 181,
+        "dead_hist": {
+          "lt_0.5s": 154,
+          "0.5-1s": 10,
+          "1-2s": 43,
+          "ge_2s": 2
+        },
+        "dead_ge_2s_share": 0.01,
+        "picks": {
+          "cross": 26,
+          "jab": 82,
+          "lunge": 8,
+          "rivet_punch": 39,
+          "spin_kick": 49,
+          "wall_kick": 5,
+          "rivet_burst": 1
+        }
+      }
+    },
+    "orbit": {
+      "n": 2,
+      "downed": 0,
+      "ttk_mean_s": null,
+      "taken_mean": 30,
+      "deaths": 0,
+      "script_errors": 0,
+      "idle_share": 0.386,
+      "idle_longest_mean_s": 2.2,
+      "far_share": 0.002,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 39.6,
+        "repeat_share": 0,
+        "entropy_bits": 2.343,
+        "react_mean_ticks": 53.4,
+        "react_p50_ticks": 52,
+        "react_samples": 167,
+        "dead_hist": {
+          "lt_0.5s": 130,
+          "0.5-1s": 56,
+          "1-2s": 24,
+          "ge_2s": 4
+        },
+        "dead_ge_2s_share": 0.019,
+        "picks": {
+          "cross": 16,
+          "jab": 48,
+          "lunge": 43,
+          "rivet_punch": 26,
+          "spin_kick": 68,
+          "wall_kick": 9,
+          "feint": 1
+        }
+      }
+    },
+    "hug": {
+      "n": 2,
+      "downed": 0,
+      "ttk_mean_s": null,
+      "taken_mean": 40,
+      "deaths": 0,
+      "script_errors": 0,
+      "idle_share": 0.382,
+      "idle_longest_mean_s": 2.3,
+      "far_share": 0.002,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 45.4,
+        "repeat_share": 0.013,
+        "entropy_bits": 2.122,
+        "react_mean_ticks": 49.4,
+        "react_p50_ticks": 51.5,
+        "react_samples": 226,
+        "dead_hist": {
+          "lt_0.5s": 201,
+          "0.5-1s": 2,
+          "1-2s": 38,
+          "ge_2s": 2
+        },
+        "dead_ge_2s_share": 0.008,
+        "picks": {
+          "cross": 13,
+          "feint": 3,
+          "jab": 93,
+          "lunge": 35,
+          "rivet_punch": 33,
+          "spin_kick": 65
+        }
+      }
+    },
+    "kite": {
+      "n": 2,
+      "downed": 0,
+      "ttk_mean_s": null,
+      "taken_mean": 45,
+      "deaths": 0,
+      "script_errors": 0,
+      "idle_share": 0.388,
+      "idle_longest_mean_s": 2.3,
+      "far_share": 0.023,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 37.1,
+        "repeat_share": 0.005,
+        "entropy_bits": 2.426,
+        "react_mean_ticks": 54.9,
+        "react_p50_ticks": 48.5,
+        "react_samples": 149,
+        "dead_hist": {
+          "lt_0.5s": 121,
+          "0.5-1s": 44,
+          "1-2s": 31,
+          "ge_2s": 4
+        },
+        "dead_ge_2s_share": 0.02,
+        "picks": {
+          "cross": 12,
+          "feint": 1,
+          "jab": 36,
+          "lunge": 44,
+          "rivet_burst": 2,
+          "rivet_punch": 29,
+          "spin_kick": 63,
+          "wall_kick": 11
+        }
+      }
+    }
+  },
+  "seeds_note": "duel and humanduel run seeds 1..3, orbit, hug and kite seeds 1-2"
+}

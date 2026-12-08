@@ -31,7 +31,11 @@ test('the summary keeps headline numbers and the feel block, and is written as s
   assert.equal(s.bots.duel.feel.runs, 1);
   const dir = mkdtempSync(join(tmpdir(), 'gtai-feel-'));
   const file = writeFeel(join(dir, 'sub', 'k.json'), s);
-  try { assert.equal(JSON.parse(readFileSync(file, 'utf8')).boss, 'king'); } finally { rmSync(dir, { recursive: true }); }
+  try {
+    assert.equal(JSON.parse(readFileSync(file, 'utf8')).boss, 'king');
+    writeFeel(file, { ...s, bots: { kite: { n: 1 } } });  // another call, same boss and label: merged
+    assert.deepEqual(Object.keys(JSON.parse(readFileSync(file, 'utf8')).bots).sort(), ['duel', 'kite']);
+  } finally { rmSync(dir, { recursive: true }); }
   assert.match(feelLines(summary)[0], /^duel\s+feel: /);
 });
 

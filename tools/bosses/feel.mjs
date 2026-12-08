@@ -1,7 +1,7 @@
 // Boss duel "feel" numbers (BossFeel, boss-feel-gauge): move variety, reaction latency and the
 // dead-time histogram, aggregated per bot from the runs' `brain.feel` blocks, and the small committed
 // summary under evidence/bosses/ (schema gtai.boss-feel/1: not a PoF envelope, so no new evidence kind).
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 export const FEEL_SCHEMA = 'gtai.boss-feel/1';
@@ -50,10 +50,18 @@ export function feelSummary({ boss, label, seeds, quit, gameFlags, summary }) {
   return { schema: FEEL_SCHEMA, boss, label, seeds, quit_after: quit, game_flags: gameFlags, bots };
 }
 
+/** Writes the summary; an existing file of the same boss and label keeps its other bots (one call per bot). */
 export function writeFeel(file, summary) {
   const path = resolve(file);
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, JSON.stringify(summary, null, 2) + '\n');
+  let out = summary;
+  if (existsSync(path)) {
+    const old = JSON.parse(readFileSync(path, 'utf8'));
+    if (old.schema === FEEL_SCHEMA && old.boss === summary.boss && old.label === summary.label) {
+      out = { ...summary, bots: { ...old.bots, ...summary.bots } };
+    }
+  }
+  writeFileSync(path, JSON.stringify(out, null, 2) + '\n');
   return path;
 }
 
