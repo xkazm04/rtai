@@ -63,7 +63,7 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 		_dodge(f, brain.seen)
 		return
 	super.brain_step(f, brain)
-	if brain.seen.los_blocked and not brain.mover.dashing():  # round the cover, not into it
+	if brain.seen.los_blocked and not brain.mover.lunging():  # round the cover, not into it
 		var side: Vector2 = f.body.facing.orthogonal() * _dodge_side
 		f.body.pos += side * f.spec.move_mps * SimClock.TICK_DT
 

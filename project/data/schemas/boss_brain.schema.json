@@ -66,6 +66,26 @@
     "habits": {
       "additionalProperties": false,
       "properties": {
+        "behind": {
+          "additionalProperties": false,
+          "properties": {
+            "half_life_s": {
+              "maximum": 60,
+              "minimum": 0.05,
+              "type": "number"
+            },
+            "rise_s": {
+              "maximum": 60,
+              "minimum": 0.05,
+              "type": "number"
+            }
+          },
+          "required": [
+            "half_life_s",
+            "rise_s"
+          ],
+          "type": "object"
+        },
         "hide": {
           "additionalProperties": false,
           "properties": {
@@ -208,6 +228,7 @@
         }
       },
       "required": [
+        "behind",
         "hide",
         "hug",
         "kite",

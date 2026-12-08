@@ -10,16 +10,19 @@ var dashes: int = 0
 var _dash_left: int = 0
 var _ready_tick: int = 0
 var _side: float = 1.0
+## He is still turning to face Rivet: no blow starts (BossBrain.idle asks dashing()).
+var _turning: bool = false
 
 
 func step(f: BossFight, brain: BossBrain) -> void:
 	var read: BossRead = brain.seen
 	var cfg: Dictionary = f.spec.brain
+	_turning = false
 	if cfg.is_empty():
 		f.moves.idle_step(f, f.body.pos + read.rel)
 		return
 	var to: Vector2 = read.rel / read.dist if read.dist > 0.01 else f.body.facing
-	f.body.facing = to
+	face(f, brain, to)
 	var keep: float = BossAttack.opt(cfg, "keep_m", f.moves.keep_m)
 	var dash_cfg: Dictionary = BossAttack.opt_object(cfg, "dash")
 	if _dash_left > 0:
@@ -52,14 +55,29 @@ func dash(f: BossFight, dash_cfg: Dictionary) -> void:
 	dashes += 1
 
 
+## Mid-dash, or still turning to face Rivet: BossBrain.idle starts no attack meanwhile.
 func dashing() -> bool:
+	return _dash_left > 0 or _turning
+
+
+## Mid-dash only (a boss script's own overlays on the dash).
+func lunging() -> bool:
 	return _dash_left > 0
+
+
+## Turns him toward `to` at his rate (BossTurn; snaps without one). While Rivet is outside the
+## cone a blow starts from, the pick waits, unless the answer to a Rivet behind is ready.
+func face(f: BossFight, brain: BossBrain, to: Vector2) -> void:
+	BossTurn.face(f, to)
+	var answer: bool = brain.habits.level(BossHabits.BEHIND) >= brain.table.level_floor
+	_turning = BossTurn.turning(f, to) and not answer
 
 
 func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(_dash_left)
 	out.put_32(_ready_tick)
 	out.put_float(_side)
+	out.put_32(int(_turning))
 
 
 ## The strafe's side: with Rivet's circling when he circles (it cuts him off), else swapping.

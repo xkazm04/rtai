@@ -78,7 +78,7 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 	if brain.mover.dashes != _dashes_seen:
 		_dashes_seen = brain.mover.dashes
 		heat.add(tuning.heat_per_dash, f.phase)
-	if brain.mover.dashing() and read.dist > 0.01:
+	if brain.mover.lunging() and read.dist > 0.01:
 		var side: float = 1.0 if (f.now() / tuning.zig_half) % 2 == 0 else -1.0
 		f.body.pos += (read.rel / read.dist).orthogonal() * side * tuning.zig_mps * SimClock.TICK_DT
 

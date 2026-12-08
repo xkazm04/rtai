@@ -18,6 +18,10 @@ var step_down: StringName = &""
 ## The throne-car's turn between attacks (radians per tick) and the row that spins it round.
 var turn: float = 0.0
 var spin: StringName = &""
+## The turn keys of bosses.json's brain block (BossTurn), laid over the on foot phases' blocks (the
+## throne-car keeps its own `car.turn_dps`), and the phase he is on foot from.
+var foot_turn: Dictionary = {}
+var foot_from: int = 0
 ## Per phase id: {attacks, brain, adds?} as king.json writes them.
 var phases: Dictionary[StringName, Dictionary] = {}
 
@@ -58,6 +62,10 @@ func apply(f: BossFight) -> int:
 	f.body.hp = hp
 	s.stance = stance
 	var foot: int = s.phases.size() - 1
+	foot_turn = {}
+	for k: String in ["turn_dps", "face_deg"]:
+		if s.brain.has(k):
+			foot_turn[k] = s.brain[k]
 	for i: int in s.phases.size():
 		var p: BossSpec.Phase = s.phases[i]
 		if p.id == step_down:
@@ -74,6 +82,7 @@ func apply(f: BossFight) -> int:
 			p.adds_count = roundi(BossAttack.opt(adds, "count", 0.0))
 			p.adds_every = BossAttack.ticks(BossAttack.opt(adds, "every_s", 0.0))
 			p.adds_max = roundi(BossAttack.opt(adds, "max_total", 0.0))
+	foot_from = foot
 	return foot
 
 
@@ -81,4 +90,8 @@ func apply(f: BossFight) -> int:
 func enter(f: BossFight, index: int) -> void:
 	var row: Dictionary = phases.get(f.spec.phases[index].id, {})
 	if not row.is_empty():
-		f.spec.brain = row["brain"]
+		var block: Dictionary = row["brain"]
+		if index >= foot_from and not foot_turn.is_empty():
+			block = block.duplicate()
+			block.merge(foot_turn)
+		f.spec.brain = block

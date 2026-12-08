@@ -136,6 +136,11 @@
           "description": "--boss-brain: the pick weight is weight x (1 + sum of k x that habit's level 0..1); a negative k makes the row rarer against that habit.",
           "minProperties": 1,
           "properties": {
+            "behind": {
+              "maximum": 10,
+              "minimum": -5,
+              "type": "number"
+            },
             "hide": {
               "maximum": 10,
               "minimum": -5,
@@ -331,6 +336,10 @@
             "none"
           ]
         },
+        "snap": {
+          "description": "--boss-brain: the tell's aim snaps to Rivet whatever the boss's facing (the answer to a Rivet behind: he whips round into it); other rows aim at him only inside the boss's face_deg cone.",
+          "type": "boolean"
+        },
         "tier": {
           "description": "--boss-brain: quick = told in 0.45-0.6 s, at most 15 % of Rivet's hp, blockable or parryable; heavy = a tell of 0.9 s or more; a heavy blow that is not blockable breaks a raised guard.",
           "enum": [
@@ -473,6 +482,12 @@
               ],
               "type": "object"
             },
+            "face_deg": {
+              "description": "half-angle (degrees) of the cone round his facing Rivet must be inside for a blow to start; default 40.",
+              "maximum": 180,
+              "minimum": 1,
+              "type": "number"
+            },
             "gap_s": {
               "maximum": 10,
               "minimum": 0,
@@ -490,6 +505,12 @@
             },
             "strafe_k": {
               "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            "turn_dps": {
+              "description": "degrees per second the boss turns toward Rivet between attacks and while a tell tracks (--boss-brain); absent or 0 = facing snaps to him.",
+              "maximum": 2000,
               "minimum": 0,
               "type": "number"
             }

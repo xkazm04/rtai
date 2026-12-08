@@ -272,7 +272,7 @@ func _step_active(target: Vector2, target_r: float, open: bool) -> float:
 func _track(target: Vector2) -> void:
 	var d: Vector2 = target - body.pos
 	if d.length() > 0.01:
-		aim = d.normalized()
+		aim = BossTurn.aim(self, d.normalized())
 		body.facing = aim
 	origin = body.pos
 	if attack != null and attack.leap_m > 0.0:

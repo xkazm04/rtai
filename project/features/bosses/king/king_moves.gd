@@ -84,7 +84,7 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 	else:
 		var was: Vector2 = f.body.facing
 		super.brain_step(f, brain)
-		if not brain.mover.dashing():  # a dash points the nose; else the car turns at its rate
+		if not brain.mover.lunging():  # a dash points the nose; else the car turns at its rate
 			var to: float = was.angle_to(f.body.facing)
 			f.body.facing = was.rotated(clampf(to, -duel.turn, duel.turn))
 

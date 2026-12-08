@@ -101,6 +101,7 @@ func test_a_swipe_lunges_after_a_rivet_who_backs_off() -> void:
 	var swipe: BossAttack = f.spec.attacks[&"rotor_swipe"]
 	var from: Vector2 = f.body.pos
 	var at: Vector2 = from + Vector2(-(_duel.lunge_standoff_m + 2.0), 0.0)
+	f.body.facing = Vector2.LEFT  # he faces Rivet: a blow only starts inside his face cone
 	f.begin(swipe, at)
 	f.locked = true
 	@warning_ignore("return_value_discarded")

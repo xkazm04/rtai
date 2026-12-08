@@ -113,10 +113,10 @@ func step(f: BossFight, target: Vector2) -> void:
 ## Between attacks with Rivet inside stand_m: he turns to face him and holds his ground. True
 ## when that was his move (ServoMoves.brain_step then skips the engine's walk and strafe).
 func stands(f: BossFight, brain: BossBrain) -> bool:
-	if brain.seen.dist > stand_m or brain.mover.dashing():
+	if brain.seen.dist > stand_m or brain.mover.lunging():
 		return false
 	if brain.seen.dist > 0.01:
-		f.body.facing = brain.seen.rel / brain.seen.dist
+		brain.mover.face(f, brain, brain.seen.rel / brain.seen.dist)
 	return true
 
 

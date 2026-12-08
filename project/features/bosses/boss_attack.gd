@@ -54,6 +54,8 @@ var answers: Dictionary[StringName, float] = {}
 var follows: Dictionary[StringName, int] = {}
 var punishes: Array[StringName] = []
 var lead: int = 0
+## The tell's aim snaps to Rivet whatever the boss's facing (BossTurn: the answer to a Rivet behind).
+var snap: bool = false
 var tier: StringName = &""
 var blockable: bool = false
 var guard_drain: float = -1.0

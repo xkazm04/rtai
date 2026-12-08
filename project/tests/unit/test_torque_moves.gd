@@ -105,6 +105,7 @@ func test_no_car_in_reach_is_a_plain_leap() -> void:
 func test_the_burst_needs_a_line_of_sight() -> void:
 	var a: BossAttack = _fight.spec.attacks[&"rivet_burst"]
 	var rivet: Vector2 = _fight.body.pos + Vector2(-10, 0)
+	_fight.body.facing = Vector2.LEFT  # a blow only starts with Rivet inside his face cone
 	_fight.begin(a, rivet)
 	_fight.state = BossFight.State.ACTIVE
 	assert_true(_moves.active_step(_fight, rivet, 0.6))

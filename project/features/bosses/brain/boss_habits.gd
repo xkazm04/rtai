@@ -11,7 +11,9 @@ const HIDE: StringName = &"hide"
 const ROLL_SPAM: StringName = &"roll_spam"
 const HUG: StringName = &"hug"
 const RUSH: StringName = &"rush"
-const IDS: Array[StringName] = [KITE, ORBIT, TURTLE, HIDE, ROLL_SPAM, HUG, RUSH]
+## Rivet in the boss's rear 120 degrees (the boss turns, so it can hold): rows answer it.
+const BEHIND: StringName = &"behind"
+const IDS: Array[StringName] = [KITE, ORBIT, TURTLE, HIDE, ROLL_SPAM, HUG, RUSH, BEHIND]
 
 ## The boss's body radius (BossHook hands it in each tick): hug is measured to his skin.
 var body_r: float = 0.0
@@ -51,6 +53,7 @@ func holds(id: StringName, read: BossRead) -> bool:
 		HIDE: read.los_blocked,
 		HUG: read.dist - body_r <= w["hug_max_m"],
 		RUSH: read.closing >= w["rush_min_mps"] and read.dist <= w["rush_max_m"],
+		BEHIND: read.behind,
 	}
 	return shows.get(id, false)
 
