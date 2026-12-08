@@ -266,6 +266,11 @@
       "minLength": 1,
       "type": "string"
     },
+    "press_buffer_ticks": {
+      "maximum": 30,
+      "minimum": 0,
+      "type": "integer"
+    },
     "schema": {
       "const": "gtai.rivet-melee/1"
     },

@@ -27,6 +27,9 @@ var electric_hits: Dictionary[Object, bool] = {}
 var holding: bool = false
 ## Ticks the current hit has held its grind (0 = not grinding yet).
 var ground: int = 0
+## Single-swing buffer: a press in the last `table.press_buffer_ticks` of a swing's recovery waits
+## here and starts the next swing on the first free tick (once; later presses fold into it).
+var queued: bool = false
 
 
 func _init(p_table: MeleeTable) -> void:
@@ -37,6 +40,8 @@ func press() -> void:
 	if table.single_swing:
 		if hit_index == 0:
 			_start(1)
+		elif not holding and _in_press_buffer():  # a fresh press; a held level repeats by itself
+			queued = true
 		return
 	if hit_index > 0:
 		buffered = true
@@ -49,6 +54,8 @@ func press() -> void:
 
 ## Advances one tick (call after press() for this tick's input).
 func step() -> void:
+	if hit_index == 0 and queued:
+		_start(1)  # the buffered press, on the first free tick (a fresh press() already took it)
 	if hit_index == 0:
 		since_end += 1
 		return
@@ -82,6 +89,7 @@ func cancel() -> void:
 	holding = false
 	ground = 0
 	last_index = 0
+	queued = false
 
 
 ## --duel-kit: ends a hit in its recovery now (a roll or dash takes over). The chain keeps its
@@ -95,6 +103,7 @@ func cut_recovery() -> bool:
 	since_end = 0
 	buffered = false
 	ground = 0
+	queued = false
 	return true
 
 
@@ -154,7 +163,16 @@ func move_scale() -> float:
 	return table.move_mult if hit_index > 0 else 1.0
 
 
+## True in the last `press_buffer_ticks` ticks of a single swing's recovery.
+func _in_press_buffer() -> bool:
+	var h: MeleeHit = current()
+	if h == null or table.press_buffer_ticks <= 0 or phase() != Phase.RECOVERY:
+		return false
+	return h.length() - tick_in <= table.press_buffer_ticks
+
+
 func _start(index: int) -> void:
+	queued = false
 	hit_index = index
 	starts += 1
 	electric_hits.clear()

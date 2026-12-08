@@ -19,6 +19,8 @@ var hits: Array[MeleeHit]:
 		return _single if single_swing else _chain
 var cancel_ticks: int = 4
 var combo_window_ticks: int = 12
+## Single-swing press buffer (rivet_melee.json): a press this many ticks before the end queues.
+var press_buffer_ticks: int = 0
 var shock: Dictionary = {}
 ## Weapon-only: top-speed scale while a hit plays, the metal-chain radius, the blade length and
 ## grip (for the rig). The claw keeps the defaults.
@@ -60,6 +62,7 @@ static func from_table(t: DataTable) -> MeleeTable:
 	var m: MeleeTable = MeleeTable.new()
 	_read_combo(t, t.object(t.raw, "claw"), m)
 	m.shock = t.object(t.raw, "shock")
+	m.press_buffer_ticks = _press_buffer(t)
 	m.errors.append_array(t.errors())
 	if m.hits.is_empty():
 		m.errors.append("rivet_melee.json: claw.hits is empty")
@@ -81,6 +84,7 @@ static func weapon_from(t: DataTable, weapon_id: StringName) -> MeleeTable:
 		return m
 	var row: Dictionary = t.object(rows, String(weapon_id))
 	_read_combo(t, row, m)
+	m.press_buffer_ticks = _press_buffer(DataTable.open(TABLE, SCHEMA))
 	m.move_mult = t.num(row, "move_mult")
 	m.chain_radius_m = t.num(row, "chain_radius_m")
 	m.length_m = t.num(row, "length_m")
@@ -153,6 +157,10 @@ static func _read_combo(t: DataTable, combo: Dictionary, m: MeleeTable) -> void:
 	for raw: Variant in t.array(rows, "hits"):
 		var row: Dictionary = raw if raw is Dictionary else {}
 		m._chain.append(_read_hit(t, row))
+
+
+static func _press_buffer(t: DataTable) -> int:
+	return t.integer(t.raw, "press_buffer_ticks") if t.raw.has("press_buffer_ticks") else 0
 
 
 static func _read_hit(t: DataTable, row: Dictionary) -> MeleeHit:
