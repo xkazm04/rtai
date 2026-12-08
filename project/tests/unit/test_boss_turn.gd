@@ -30,7 +30,9 @@ func test_a_turn_is_capped_at_the_rate_per_tick() -> void:
 	assert_almost_eq(swept, _step_deg(90.0), 0.01)
 	for i: int in 59:
 		BossTurn.face(_fight, Vector2.UP)
-	assert_almost_eq(_fight.body.facing.dot(Vector2.UP), 1.0, 0.001, "90 deg/s: a quarter turn in 1 s")
+	assert_almost_eq(
+		_fight.body.facing.dot(Vector2.UP), 1.0, 0.001, "90 deg/s: a quarter turn in 1 s"
+	)
 
 
 func test_without_the_flag_or_a_rate_facing_snaps() -> void:

@@ -34,6 +34,7 @@ A level rises over `rise_s` while its condition holds and halves every `half_lif
 | `lead_s` | the tell locks on its first tick at Rivet's position + velocity x `lead_s` (the ring is fixed: a step out dodges). |
 | `tier` | `quick` (tell 0.45-0.6 s, at most 15 % of Rivet's hp, blockable or parryable) or `heavy` (tell 0.9 s or more). A heavy row that is not `blockable` breaks a raised guard. |
 | `blockable` | the raised guard, facing the boss, takes it: chip `damage x guard.chip_k`, drain `guard_drain`. |
+| `snap` | the tell aims at Rivet whatever the boss faces (BossTurn): the answer to a Rivet behind. Each boss has one quick row with `snap` and `answers.behind`. |
 | `guard_drain` | guard meter (0-100) a block costs; absent = `damage x guard.drain_per_hp`. |
 
 Pick order: a chain, else an opening, else (once the gap is over) every row of the phase in its band and off
@@ -42,10 +43,11 @@ cooldown. `fight.brain.why` says which (`chain`, `opening`, a habit id, `none`).
 ## Boss row keys
 
 - `brain: {gap_s, move_mps, keep_m, strafe_k, dash: {mps, m, cd_s, when_m}}`. `gap_s` replaces every phase's
-  `gap_s`. With the block, `BossBrainMoves` moves the boss: it always faces Rivet, dashes `dash.m` metres at
+  `gap_s`. With the block, `BossBrainMoves` moves the boss: it turns toward Rivet at `turn_dps` (below; absent = snaps, as today), dashes `dash.m` metres at
   `dash.mps` when he is beyond `dash.when_m` or his `kite` level counts (once per `cd_s`), walks in to
   `keep_m` at `move_mps`, and inside `when_m` strafes (`strafe_k` of the walk), cutting off the side he
   circles to. Without the block the boss walks as today and only the picker reacts.
+- `brain.turn_dps`, `brain.face_deg` (BossTurn): the boss turns toward Rivet between attacks and while a tell tracks, at `turn_dps` degrees/s; no blow starts while Rivet is outside `face_deg` (half-angle) of his facing unless the `behind` habit counts, so a Rivet circling faster than the boss turns is never faced square. A tell never moves after its lock (d8). `snap` rows aim straight at Rivet. `behind` (Rivet in the rear 120 degrees; rises in 0.2 s, half-life 1.5 s) lifts the `snap` rows by `answers.behind` (20) and ends the hold. Without `--boss-brain`, or without `turn_dps`, nothing turns (BossTurn.dps is 0): the fight is as before. King's throne-car keeps its own `car.turn_dps`; on foot he takes the table's. Values: king 240, kronk 150, krump 200, servo 130, torque 330.
 - `stance: {..., finish_hp}`: every boss may carry a stance (King and Servo do). With `--stance=on`, a melee
   swing within reach of a DOWN boss, facing him, is a finisher (`BossFinish`): Rivet cannot be hurt for
   `finish.safe_s`, the blow takes `finish_hp`, the boss rises `finish.tail_s` later. Beat `Duel.FINISH`.

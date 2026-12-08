@@ -137,7 +137,7 @@
           "minProperties": 1,
           "properties": {
             "behind": {
-              "maximum": 10,
+              "maximum": 30,
               "minimum": -5,
               "type": "number"
             },

@@ -698,7 +698,7 @@
           "active_s": 0.3,
           "aim_lock_s": 0.3,
           "answers": {
-            "behind": 8,
+            "behind": 20,
             "hug": 5
           },
           "blockable": true,
@@ -854,7 +854,7 @@
           "active_s": 0.15,
           "aim_lock_s": 0.3,
           "answers": {
-            "behind": 8,
+            "behind": 20,
             "hug": 1,
             "orbit": 1,
             "roll_spam": 2
@@ -1248,7 +1248,7 @@
           "active_s": 0.4,
           "aim_lock_s": 0.5,
           "answers": {
-            "behind": 8,
+            "behind": 20,
             "hug": 3,
             "orbit": 2,
             "roll_spam": 2
@@ -1367,7 +1367,7 @@
           "active_s": 0.12,
           "aim_lock_s": 0.45,
           "answers": {
-            "behind": 8,
+            "behind": 20,
             "hug": 2,
             "orbit": 1
           },
@@ -1766,7 +1766,7 @@
           "active_s": 0.3,
           "aim_lock_s": 0.3,
           "answers": {
-            "behind": 8,
+            "behind": 20,
             "orbit": 2,
             "roll_spam": 2
           },
@@ -2346,7 +2346,7 @@
           "active_s": 0.4,
           "aim_lock_s": 0.1,
           "answers": {
-            "behind": 8,
+            "behind": 20,
             "hug": 1.2,
             "kite": 2,
             "orbit": 2,

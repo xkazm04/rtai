@@ -39,8 +39,19 @@ static func face(f: BossFight, want: Vector2) -> void:
 	f.body.facing = rotate(f.body.facing, want, dps(f))
 
 
-## The aim of a tell tracking `want` (BossFight._track).
+## The aim of a tell tracking `want` (BossFight).
 static func aim(f: BossFight, want: Vector2) -> Vector2:
 	if f.attack != null and f.attack.snap or not turning(f, want):
 		return want
 	return rotate(f.body.facing, want, dps(f))
+
+
+## A tell tracks `target`: the aim follows (BossTurn.aim), the leap ring is set from it.
+static func track(f: BossFight, target: Vector2) -> void:
+	var d: Vector2 = target - f.body.pos
+	if d.length() > 0.01:
+		f.aim = aim(f, d.normalized())
+		f.body.facing = f.aim
+	f.origin = f.body.pos
+	if f.attack != null and f.attack.leap_m > 0.0:
+		f.origin += f.aim * minf(d.length(), f.attack.leap_m)

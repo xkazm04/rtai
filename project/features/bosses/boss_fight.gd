@@ -41,6 +41,8 @@ var down_ticks: int = 0
 var down_k: float = 1.0
 var hits: int = 0
 var landed: bool = false
+## A blow met by i-frames this window (BossBlow): it keeps its window for the next open tick.
+var was_met: bool = false
 ## A blow met the target's i-frames this tick (once per attack): the hook counts it as rolled.
 var met: bool = false
 ## The boss script's late hits in this step's return (parcels, coins): credited to the boss.
@@ -51,7 +53,6 @@ var brain: BossBrain = null
 var ready_at: Dictionary[StringName, int] = {}
 var _rng: RandomNumberGenerator
 var _pending: int = -1
-var _was_met: bool = false
 var _tick: int = 0
 var _adds: BossCall = BossCall.new()
 
@@ -209,22 +210,9 @@ func _line_hp(past: float) -> float:
 
 
 func _try_attack(target: Vector2) -> void:
-	var dist: float = body.pos.distance_to(target)
-	var total: float = 0.0
-	var pool: Array[BossAttack] = []
-	for a_id: StringName in spec.phases[phase].attacks:
-		var a: BossAttack = spec.attacks.get(a_id)
-		if a != null and a.fits(dist) and _tick >= ready_at.get(a_id, 0):
-			pool.append(a)
-			total += a.weight
-	if pool.is_empty():
-		return
-	var roll: float = _rng.randf() * total
-	for a: BossAttack in pool:
-		roll -= a.weight
-		if roll <= 0.0 or a == pool.back():
-			begin(a, target)
-			return
+	var a: BossAttack = BossPool.roll(self, body.pos.distance_to(target), _tick, _rng)
+	if a != null:
+		begin(a, target)
 
 
 ## Starts `a`'s tell on `target` (the pick above, or BossBrain's).
@@ -232,22 +220,22 @@ func begin(a: BossAttack, target: Vector2) -> void:
 	attack = a
 	locked = false
 	landed = false
-	_was_met = false
+	was_met = false
 	ready_at[attack.id] = _tick + attack.length() + attack.cooldown
 	_enter(State.WINDUP)
-	_track(target)
+	BossTurn.track(self, target)
 	attack_windup.emit(attack.id)
 
 
 func _step_windup(target: Vector2) -> void:
 	if not locked:
-		_track(target)
+		BossTurn.track(self, target)
 		locked = t >= attack.windup - attack.lock and not plant_no_lock
 	elif attack.leap_m > 0.0:  # the hop onto the locked ring, landing as the windup ends
 		body.pos += (origin - body.pos) / float(maxi(attack.windup - t, 1))
 	if t >= attack.windup:
 		if plant_no_lock:
-			_track(target)
+			BossTurn.track(self, target)
 		_enter(State.ACTIVE)
 		if attack.adds_count > 0:
 			adds_wanted.emit(attack.adds_archetype, attack.adds_count)
@@ -255,28 +243,10 @@ func _step_windup(target: Vector2) -> void:
 
 
 func _step_active(target: Vector2, target_r: float, open: bool) -> float:
-	var struck: bool = moves.active_step(self, target, target_r)
-	var dealt: float = 0.0
-	met = false
-	if struck and not landed and attack.damage > 0.0:
-		met = not (open or _was_met)
-		_was_met = _was_met or not open
-		landed = open
-		hits += int(open)
-		dealt = attack.damage if open else 0.0
+	var dealt: float = BossBlow.step(self, target, target_r, open)
 	if t >= attack.active:
 		_enter(State.RECOVER)
 	return dealt
-
-
-func _track(target: Vector2) -> void:
-	var d: Vector2 = target - body.pos
-	if d.length() > 0.01:
-		aim = BossTurn.aim(self, d.normalized())
-		body.facing = aim
-	origin = body.pos
-	if attack != null and attack.leap_m > 0.0:
-		origin += aim * minf(d.length(), attack.leap_m)
 
 
 func _after_attack() -> void:

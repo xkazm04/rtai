@@ -31,7 +31,9 @@ func test_armed_king_comes_down_in_the_court() -> void:
 	assert_eq(KingBeats.foot(f), 1)
 	var court: Dictionary = _duel.phases[&"court"]["brain"]
 	var block: Dictionary = f.spec.brain.duplicate()
-	assert_true(block.erase("turn_dps") and block.erase("face_deg"), "on foot he turns (bosses.json)")
+	assert_true(
+		block.erase("turn_dps") and block.erase("face_deg"), "on foot he turns (bosses.json)"
+	)
 	assert_eq(block, court, "the court's movement block")
 
 
