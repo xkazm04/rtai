@@ -28,7 +28,9 @@ func step(f: BossFight, r: Fighter) -> void:
 	calm = calm and f.moves.threat_away(r.pos, r.radius_m) == Vector2.ZERO
 	calm = calm and not (f.brain != null and f.brain.mover.dashing())
 	if f.state == BossFight.State.TRANSITION or f.state == BossFight.State.DOWN:
-		return  # a scripted beat or a break: neither idle nor pressure
+		feel.stretch(_idle)  # a scripted beat or a break: neither idle nor pressure, and it ends
+		_idle = 0  # the stretch before it (idle stretches never join across a break)
+		return
 	feel.pick(f, ticks)
 	if not calm:
 		feel.stretch(_idle)

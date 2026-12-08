@@ -79,6 +79,13 @@ func test_each_habit_reads_its_own_condition() -> void:
 	assert_true(h.holds(BossHabits.TURTLE, r) and h.holds(BossHabits.HIDE, r))
 	r.dist = _table.when["hug_max_m"]
 	assert_true(h.holds(BossHabits.HUG, r))
+	h.body_r = 2.0  # measured to the boss's skin, not his centre
+	r.dist = _table.when["hug_max_m"] + 1.9
+	assert_true(h.holds(BossHabits.HUG, r), "inside the skin range of a big body")
+	r.dist = _table.when["hug_max_m"] + 2.1
+	assert_false(h.holds(BossHabits.HUG, r), "outside it")
+	h.body_r = 0.0
+	r.dist = _table.when["hug_max_m"]
 	r.closing = _table.when["rush_min_mps"]
 	assert_true(h.holds(BossHabits.RUSH, r))
 	r.rolled = true

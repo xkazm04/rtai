@@ -6,7 +6,7 @@ extends RefCounted
 ## blade chains of --duel-kit bite four times as fast as the single swing he was tuned for), and a
 ## blade chain that has just bitten him is answered at once with the spin (the shove), gap or not.
 ## A swipe lunges: he slides along its fixed aim through the tell, so backing off is no dodge. The
-## spin is sustained: it does not land on a rolling Rivet, it waits for the roll to end.
+## spin outlasts a roll: BossFight holds any blow met by i-frames, so it lands as the roll ends.
 ## ServoMoves makes one only with the flag on: with it off none of this is read and the fight is
 ## today's.
 
@@ -34,8 +34,6 @@ var shove_keep: float = 0.0
 ## Row id -> the most metres he slides through its tell, and how short of Rivet he stops.
 var lunge: Dictionary[StringName, float] = {}
 var lunge_standoff_m: float = 0.0
-## Rows whose active window waits out a roll.
-var sustained: Array[StringName] = []
 ## Inside this he stands his ground between attacks (no strafe).
 var stand_m: float = 0.0
 var errors: Array[String] = []
@@ -81,8 +79,6 @@ static func from_table(t: DataTable) -> ServoDuel:
 	var rows: Dictionary = t.object(slide, "rows")
 	for id: Variant in rows.keys():
 		d.lunge[StringName(str(id))] = t.num(rows, str(id))
-	for id: Variant in t.array(row, "sustained"):
-		d.sustained.append(StringName(str(id)))
 	d.errors = t.errors()
 	return d
 
@@ -122,11 +118,6 @@ func stands(f: BossFight, brain: BossBrain) -> bool:
 	if brain.seen.dist > 0.01:
 		f.body.facing = brain.seen.rel / brain.seen.dist
 	return true
-
-
-## True while `f`'s active window must not land: a sustained row and Rivet mid-roll.
-func holds(f: BossFight) -> bool:
-	return sustained.has(f.attack.id) and f.brain != null and f.brain.seen.rolling
 
 
 ## A lunging row's tell: once it is locked, the zone's origin is set ahead along the fixed aim

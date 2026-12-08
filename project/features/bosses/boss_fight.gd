@@ -41,8 +41,9 @@ var down_ticks: int = 0
 var down_k: float = 1.0
 var hits: int = 0
 var landed: bool = false
-## The boss script's late hits in this step's return (BossMoves.tick: parcels, coins), so the
-## hook credits them to the boss, not to the attack whose active window they fell in.
+## A blow met the target's i-frames this tick (once per attack): the hook counts it as rolled.
+var met: bool = false
+## The boss script's late hits in this step's return (parcels, coins): credited to the boss.
 var late_hit: float = 0.0
 ## --boss-brain: the reactive picker and movement (BossBrain); null = the picker and walk below.
 var brain: BossBrain = null
@@ -50,6 +51,7 @@ var brain: BossBrain = null
 var ready_at: Dictionary[StringName, int] = {}
 var _rng: RandomNumberGenerator
 var _pending: int = -1
+var _was_met: bool = false
 var _tick: int = 0
 var _adds: BossCall = BossCall.new()
 
@@ -73,7 +75,9 @@ func start(index: int = 0) -> void:
 	_begin_phase()
 
 
-func step(tick: int, target: Vector2, target_r: float) -> float:
+## `open`: the target can be hit this tick. A blow that reaches him while he cannot be (a roll's
+## i-frames) is not spent: it lands the first tick of its active window he is open again.
+func step(tick: int, target: Vector2, target_r: float, open: bool = true) -> float:
 	_tick = tick
 	if state == State.DEFEATED:
 		return 0.0
@@ -96,7 +100,7 @@ func step(tick: int, target: Vector2, target_r: float) -> float:
 		State.WINDUP:
 			_step_windup(target)
 		State.ACTIVE:
-			return _step_active(target, target_r) + extra
+			return _step_active(target, target_r, open) + extra
 		State.RECOVER:
 			if t >= attack.recovery:
 				attack_recovered.emit(attack.id)
@@ -196,8 +200,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	moves.write_state(out)
 
 
-## The hp the next phase begins at; `past` (0-1) is how far into that phase a blow may bite (a
-## stance break is worth its whole window, so it bites half way in).
+## The hp the next phase begins at; `past` (0-1) is how far into that phase a blow may bite.
 func _line_hp(past: float) -> float:
 	var next: int = _pending if _pending >= 0 else phase + 1
 	var p: Array[BossSpec.Phase] = spec.phases
@@ -229,6 +232,7 @@ func begin(a: BossAttack, target: Vector2) -> void:
 	attack = a
 	locked = false
 	landed = false
+	_was_met = false
 	ready_at[attack.id] = _tick + attack.length() + attack.cooldown
 	_enter(State.WINDUP)
 	_track(target)
@@ -250,13 +254,16 @@ func _step_windup(target: Vector2) -> void:
 		attack_active.emit(attack.id)
 
 
-func _step_active(target: Vector2, target_r: float) -> float:
+func _step_active(target: Vector2, target_r: float, open: bool) -> float:
 	var struck: bool = moves.active_step(self, target, target_r)
 	var dealt: float = 0.0
+	met = false
 	if struck and not landed and attack.damage > 0.0:
-		landed = true
-		hits += 1
-		dealt = attack.damage
+		met = not (open or _was_met)
+		_was_met = _was_met or not open
+		landed = open
+		hits += int(open)
+		dealt = attack.damage if open else 0.0
 	if t >= attack.active:
 		_enter(State.RECOVER)
 	return dealt

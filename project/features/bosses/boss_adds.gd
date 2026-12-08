@@ -78,7 +78,7 @@ func step(arena: CombatArena, tick: int) -> void:
 			continue
 		var was: BossFight.State = f.state
 		f.moves.speed_k = speed_k
-		var hit: float = f.step(tick, r.pos, r.radius_m) * damage_k
+		var hit: float = f.step(tick, r.pos, r.radius_m, r.exposed) * damage_k
 		tries += 1 if was == BossFight.State.IDLE and f.state == BossFight.State.WINDUP else 0
 		if stance != null and r.exposed:
 			hit = stance.meet(arena, f, hit)

@@ -152,11 +152,10 @@ func test_the_spin_waits_out_a_roll_in_place() -> void:
 	@warning_ignore("return_value_discarded")
 	_steps(f, 1, spin.windup, at)
 	assert_eq(f.state, BossFight.State.ACTIVE)
-	f.brain.seen.rolling = true
-	var rolling: float = _steps(f, 100, 10, at)
+	var rolling: float = 0.0
+	for i: int in 10:
+		rolling += f.step(100 + i, at, 0.6, false)  # the roll's i-frames
 	assert_eq(rolling, 0.0, "no hit to roll through")
-	f.brain.seen.rolling = false
-	var after: float = _steps(f, 110, 2, at)
-	assert_eq(after, spin.damage, "still in the ring when the roll ends: it lands")
+	assert_eq(f.step(110, at, 0.6, true), spin.damage, "still in the ring when it ends: it lands")
 	var roll_ticks: int = PlayerMotion.shipped().roll_ticks
 	assert_gt(spin.active, roll_ticks - 5, "the window outlasts most of a roll")

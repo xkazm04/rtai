@@ -139,8 +139,8 @@ func test_a_roll_breaks_the_grip_and_cover_stops_the_drag() -> void:
 	assert_gt(rivet.pos.x, 17.0, "the heap holds him")
 
 
-func test_the_pull_and_the_hurl_wait_out_a_roll() -> void:
-	for id: StringName in _t.lasting:
+func test_every_blow_waits_out_a_roll_in_the_fight() -> void:
+	for id: StringName in [_t.pull_attack, _t.hurl_attack, &"magnet_slam"]:
 		before_each()
 		var a: BossAttack = _fight.spec.attacks[id]
 		var at: Vector2 = Vector2(minf(a.min_m + 6.0, a.max_m), 0.0)
@@ -149,13 +149,9 @@ func test_the_pull_and_the_hurl_wait_out_a_roll() -> void:
 			@warning_ignore("return_value_discarded")
 			_fight.step(2 + i, at, 0.6)
 		assert_eq(_fight.state, BossFight.State.ACTIVE)
-		_moves.rivet_open = false  # the roll's i-frames
-		assert_eq(_fight.step(500, at, 0.6), 0.0, "%s does not spend itself on a roll" % id)
+		assert_eq(_fight.step(500, at, 0.6, false), 0.0, "%s does not spend itself on a roll" % id)
 		assert_false(_fight.landed)
-		_moves.rivet_open = true
-		assert_eq(_fight.step(501, at, 0.6), a.damage, "%s lands as the roll ends" % id)
-	var slam: BossAttack = _fight.spec.attacks[&"magnet_slam"]
-	assert_false(slam.id in _t.lasting, "a roll goes through the slam")
+		assert_eq(_fight.step(501, at, 0.6, true), a.damage, "%s lands as the roll ends" % id)
 
 
 func test_his_hook_runs_before_the_boss_hook() -> void:

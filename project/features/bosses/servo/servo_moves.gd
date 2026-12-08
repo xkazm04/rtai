@@ -197,8 +197,6 @@ func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 		if first:
 			f.body.pos += (mark - f.body.pos).limit_length(HOP_MAX_M)
 		return f.body.pos.distance_to(target) <= f.attack.range_m + target_r
-	if duel != null and duel.holds(f):
-		return false  # the spin waits out a roll
 	return super.active_step(f, target, target_r)
 
 

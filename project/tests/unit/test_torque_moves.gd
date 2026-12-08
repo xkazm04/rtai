@@ -154,9 +154,9 @@ func test_a_roll_on_the_spot_ends_inside_the_spin() -> void:
 	_fight.state = BossFight.State.ACTIVE
 	_fight.origin = _fight.body.pos
 	_brain.seen.rolling = true
-	assert_false(_moves.active_step(_fight, rivet, 0.6), "the roll does not spend the blow")
-	_brain.seen.rolling = false
-	assert_true(_moves.active_step(_fight, rivet, 0.6), "still in the ring when it ends: struck")
+	assert_true(_moves.active_step(_fight, rivet, 0.6), "his script no longer holds a blow back")
+	assert_eq(_fight.step(1, rivet, 0.6, false), 0.0, "the roll does not spend the blow")
+	assert_eq(_fight.step(2, rivet, 0.6, true), a.damage, "still in the ring when it ends: struck")
 	var roll: Dictionary = (
 		DataTable.open("res://data/tables/rivet_motion.json", "gtai.rivet-motion/1").raw["roll"]
 	)

@@ -24,7 +24,6 @@ func step(stage: ArenaStage, _tick: int) -> void:
 	if moves == null:
 		return
 	moves.halo.cultists = _boss.adds.standing()
-	moves.rivet_open = stage.arena.rivet.exposed
 	_sync(stage.arena.hostiles, moves.halo.list())
 	var landed: int = _boss.landed.get(moves.tuning.pull_attack, 0)
 	if landed > _seen:

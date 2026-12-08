@@ -13,6 +13,8 @@ const HUG: StringName = &"hug"
 const RUSH: StringName = &"rush"
 const IDS: Array[StringName] = [KITE, ORBIT, TURTLE, HIDE, ROLL_SPAM, HUG, RUSH]
 
+## The boss's body radius (BossHook hands it in each tick): hug is measured to his skin.
+var body_r: float = 0.0
 var table: BossBrainTable
 var _level: Dictionary[StringName, float] = {}
 var _peak: Dictionary[StringName, float] = {}
@@ -47,7 +49,7 @@ func holds(id: StringName, read: BossRead) -> bool:
 		ORBIT: ring and absf(read.orbit_dps) >= w["orbit_min_dps"],
 		TURTLE: read.guarding,
 		HIDE: read.los_blocked,
-		HUG: read.dist <= w["hug_max_m"],
+		HUG: read.dist - body_r <= w["hug_max_m"],
 		RUSH: read.closing >= w["rush_min_mps"] and read.dist <= w["rush_max_m"],
 	}
 	return shows.get(id, false)

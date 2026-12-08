@@ -183,3 +183,26 @@ func test_a_stun_never_cancels_an_active_attack() -> void:
 	assert_false(f.daze(30), "the active window runs on")
 	assert_eq(f.state, BossFight.State.ACTIVE)
 	assert_eq(f.dazed, 0)
+
+
+func test_a_blow_met_by_i_frames_keeps_its_window_and_lands_after_them() -> void:
+	var f: BossFight = _fight()
+	var dealt: float = 0.0
+	var met: int = 0
+	for i: int in 30 + 60 + 30:
+		var open: bool = f.state != BossFight.State.ACTIVE or f.t >= 10  # 10 ticks of i-frames
+		dealt += f.step(i, Vector2(5, 0), 0.5, open)
+		met += 1 if f.met else 0
+	assert_eq(dealt, 10.0, "it lands once, when the i-frames end inside its window")
+	assert_eq(f.hits, 1)
+	assert_eq(met, 1, "met by the roll once, not every tick")
+
+
+func test_a_blow_whose_whole_window_is_rolled_through_never_lands() -> void:
+	var f: BossFight = _fight()
+	var dealt: float = 0.0
+	for i: int in 30 + 60 + 30:
+		dealt += f.step(i, Vector2(5, 0), 0.5, f.state != BossFight.State.ACTIVE)
+	assert_eq(dealt, 0.0)
+	assert_false(f.landed)
+	assert_eq(f.hits, 0)

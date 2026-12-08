@@ -83,14 +83,12 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 		f.body.pos += (read.rel / read.dist).orthogonal() * side * tuning.zig_mps * SimClock.TICK_DT
 
 
-## A rolling Rivet does not spend the blow (a live ring catches the roll's end if he is still in
-## it), and the rivet burst is stopped by cover: no line of sight, no hit.
+## The rivet burst is stopped by cover: no line of sight, no hit. (A ring catching the roll's end
+## is the fight's own rule now: BossFight.step holds any blow met by i-frames.)
 func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 	var struck: bool = super.active_step(f, target, target_r)
 	if not struck or f.brain == null:
 		return struck
-	if f.brain.seen.rolling:
-		return false
 	if f.attack.id == BURST and f.brain.seen.los_blocked:
 		bursts_stopped += 1 if not f.landed else 0
 		return false

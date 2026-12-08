@@ -102,12 +102,14 @@ func step(stage: ArenaStage, tick: int) -> void:
 		stance.step(_arena, fight)
 	_last_hp = fight.body.hp
 	meter.watch(stage)
+	if fight.brain != null:
+		fight.brain.habits.body_r = fight.body.radius_m  # hug is measured to the skin
 	BossBrain.tick(stage, self)
 	adds.step(_arena, tick)
 	var r: Fighter = _arena.rivet
 	rivet_hp_min = minf(rivet_hp_min, r.hp) if defeated_tick < 0 else rivet_hp_min
 	_stun_check()
-	var hit: float = fight.step(tick, r.pos, r.radius_m)
+	var hit: float = fight.step(tick, r.pos, r.radius_m, r.exposed)
 	hit = hit if r.alive() else 0.0  # the death beat: the boss plays on, a corpse takes no hit
 	if stance != null and r.exposed:
 		hit = stance.meet(_arena, fight, hit)
@@ -127,6 +129,8 @@ func step(stage: ArenaStage, tick: int) -> void:
 
 ## The fight's hit on Rivet, or the roll that went through it.
 func _land(r: Fighter, hit: float) -> void:
+	if fight.met:  # a blow met the roll's i-frames: not spent, it may still land
+		rolled[fight.hit_id()] = rolled.get(fight.hit_id(), 0) + 1
 	if hit > 0.0 and not r.exposed:  # rolled through it (the roll's i-frames)
 		rolled[fight.hit_id()] = rolled.get(fight.hit_id(), 0) + 1
 	elif hit > 0.0:

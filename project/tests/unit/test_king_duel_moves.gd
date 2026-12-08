@@ -68,7 +68,7 @@ func test_the_spin_whips_the_car_round_once() -> void:
 	assert_true(BossZone.hits(a, f.origin, f.aim, f.body.pos - f.aim * 4.0, 0.6), "it hits behind")
 
 
-func test_a_hail_waits_out_a_roll_and_a_blow_does_not() -> void:
+func test_a_hail_is_held_by_the_fight_not_by_the_boss_script() -> void:
 	var f: BossFight = _brained(2)
 	var at: Vector2 = f.body.pos + Vector2(12, 0)
 	for id: StringName in [&"coin_toss", &"royal_charge"]:
@@ -78,13 +78,11 @@ func test_a_hail_waits_out_a_roll_and_a_blow_does_not() -> void:
 		f.origin = f.body.pos
 		f.body.pos = at - Vector2(1.5, 0) if a.shape == BossAttack.Shape.CHARGE else f.body.pos
 		f.brain.seen.rolling = true
-		var struck: bool = f.moves.active_step(f, at, 0.6)
-		assert_eq(struck, not _duel.hail.has(id), "%s on a rolling Rivet" % id)
-		f.brain.seen.rolling = false
-		assert_true(f.moves.active_step(f, at, 0.6), "%s once the roll is over" % id)
-	assert_true(_duel.hail.has(&"coin_toss"), "the coin fan is a hail")
-	for id: StringName in _duel.hail:
-		assert_true(f.spec.attacks[id].blockable, "%s: the guard takes a hail" % id)
+		assert_true(f.moves.active_step(f, at, 0.6), "%s: his script spends nothing on a roll" % id)
+		assert_eq(f.step(f.now() + 1, at, 0.6, false), 0.0, "%s: met by i-frames, held" % id)
+		assert_true(f.met)
+		assert_eq(f.step(f.now() + 1, at, 0.6, true), a.damage, "%s lands as the roll ends" % id)
+	assert_true(f.spec.attacks[&"coin_toss"].blockable, "the coin fan: the guard takes a hail")
 
 
 func test_the_court_is_never_out_of_reach() -> void:

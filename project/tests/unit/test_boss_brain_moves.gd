@@ -101,3 +101,22 @@ func test_the_meter_counts_the_longest_calm_run() -> void:
 	var was_off: bool = not off["on"]
 	assert_true(on and t.has("picks_by_habit") and t.has("habit_peaks"))
 	assert_true(was_off and not off.has("picks_by_habit"))
+
+
+func test_idle_stretches_do_not_join_across_a_break() -> void:
+	var meter: BossMeter = BossMeter.new()
+	var r: Fighter = Fighter.make(Fighter.Kind.RIVET, 1, Vector2(_table.far_m + 5.0, 0), 100.0)
+	for i: int in 5:
+		meter.step(_fight, r)
+	_fight.state = BossFight.State.DOWN
+	meter.step(_fight, r)
+	_fight.state = BossFight.State.IDLE
+	for i: int in 5:
+		meter.step(_fight, r)
+	var t: Dictionary = meter.telemetry(_brain)
+	var longest: int = t["idle_longest"]
+	var feel: Dictionary = t["feel"]
+	var hist: Array = feel["dead_hist"]
+	assert_eq(longest, 5, "5 + 5 across a break is not 10")
+	var short: int = hist[0]
+	assert_eq(short, 2, "two stretches, both under half a second")
