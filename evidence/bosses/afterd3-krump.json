@@ -1,0 +1,122 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "krump",
+  "label": "afterd3",
+  "seeds": [
+    1,
+    2
+  ],
+  "quit_after": 10800,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on"
+  ],
+  "bots": {
+    "orbit": {
+      "n": 2,
+      "downed": 0,
+      "ttk_mean_s": null,
+      "taken_mean": 220,
+      "deaths": 9,
+      "script_errors": 0,
+      "idle_share": 0.474,
+      "idle_longest_mean_s": 1.9,
+      "far_share": 0.069,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 24.4,
+        "repeat_share": 0,
+        "entropy_bits": 2.48,
+        "react_mean_ticks": 80.9,
+        "react_p50_ticks": 78.5,
+        "react_samples": 81,
+        "dead_hist": {
+          "lt_0.5s": 62,
+          "0.5-1s": 29,
+          "1-2s": 85,
+          "ge_2s": 1
+        },
+        "dead_ge_2s_share": 0.006,
+        "picks": {
+          "airstrike": 25,
+          "backhand": 14,
+          "fist_jab": 25,
+          "megaphone": 35,
+          "shield_charge": 23,
+          "stomp": 21
+        }
+      }
+    },
+    "hug": {
+      "n": 2,
+      "downed": 0,
+      "ttk_mean_s": null,
+      "taken_mean": 294,
+      "deaths": 10,
+      "script_errors": 0,
+      "idle_share": 0.453,
+      "idle_longest_mean_s": 1.9,
+      "far_share": 0.021,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 28.6,
+        "repeat_share": 0,
+        "entropy_bits": 2.445,
+        "react_mean_ticks": 76.3,
+        "react_p50_ticks": 66,
+        "react_samples": 127,
+        "dead_hist": {
+          "lt_0.5s": 100,
+          "0.5-1s": 46,
+          "1-2s": 68,
+          "ge_2s": 1
+        },
+        "dead_ge_2s_share": 0.005,
+        "picks": {
+          "airstrike": 21,
+          "backhand": 33,
+          "fist_jab": 45,
+          "megaphone": 21,
+          "shield_charge": 10,
+          "stomp": 37
+        }
+      }
+    },
+    "kite": {
+      "n": 2,
+      "downed": 0,
+      "ttk_mean_s": null,
+      "taken_mean": 249,
+      "deaths": 11,
+      "script_errors": 0,
+      "idle_share": 0.43,
+      "idle_longest_mean_s": 1.7,
+      "far_share": 0.195,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 24.9,
+        "repeat_share": 0,
+        "entropy_bits": 2.476,
+        "react_mean_ticks": 77.3,
+        "react_p50_ticks": 78.5,
+        "react_samples": 79,
+        "dead_hist": {
+          "lt_0.5s": 63,
+          "0.5-1s": 38,
+          "1-2s": 78,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "picks": {
+          "airstrike": 27,
+          "backhand": 16,
+          "fist_jab": 31,
+          "megaphone": 26,
+          "shield_charge": 25,
+          "stomp": 20
+        }
+      }
+    }
+  }
+}

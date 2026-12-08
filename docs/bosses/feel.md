@@ -132,3 +132,29 @@ and Kronk (2 m) more loosely than before.
 | Kronk `lasting` + `rivet_open` (`kronk_moves.gd`, `kronk_hook.gd`) | the pull and the hurl waited out a roll; the hook copied `rivet.exposed` into the moves each tick | deleted; the slam, which was meant to be spent on a roll, now waits too (the accepted direction: a roll is not a free parry). `kronk.json` `lasting` unread |
 | Torque `rolling` clause (`torque_moves.gd`) | any struck blow on a rolling Rivet returned false | the clause is deleted; the line-of-sight clause for the rivet burst stays (cover stops it: not a roll rule) |
 | Krump `KrumpEcho` (`krump_echo.gd`) | the second beat of a blow lands on one tick and counts a roll as `rolled` | kept: it is a single-tick beat with no window to keep alive, so there is nothing to hold; it already uses `rivet.exposed` |
+
+## After direction 3 (bosses turn), flank styles only
+
+Under `--boss-brain` a boss now turns toward Rivet at `turn_dps` (king 240, kronk 150, krump 200, servo 130, torque 330) instead of snapping; no blow starts until Rivet is inside `face_deg` of his facing, and a Rivet who stays behind him is answered by the boss's one `snap` row (`answers.behind` 20). The duel and humanduel columns were not re-measured (a turn rate only changes what a circling, hugging or kiting Rivet meets). Same set as the afterd2 flank rows: orbit, hug and kite, seeds 1-2, same caps and flags; contended machine. No script error in any run.
+
+**afterd3**
+
+| boss | bot | downed | ttk s | taken | deaths | picks/min | repeat % | entropy bits | react ticks | dead time (<0.5 / 0.5-1 / 1-2 / >=2 s) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| king | orbit | 2/2 | 143.3 | 43 | 0 | 24.7 | 0.9 | 3.432 | 71.5 | 62/29/59/0 |
+| king | hug | 2/2 | 175.1 | 257 | 4 | 28.9 | 1.3 | 3.245 | 65.1 | 95/32/61/6 |
+| king | kite | 2/2 | 146.6 | 125 | 1 | 22 | 0.0 | 3.181 | 74.3 | 71/18/58/1 |
+| kronk | orbit | 0/2 | - | 252.5 | 4 | 22.7 | 0.0 | 2.636 | 93.7 | 33/29/87/4 |
+| kronk | hug | 0/2 | - | 284 | 5 | 27 | 0.6 | 2.236 | 78.1 | 15/59/89/2 |
+| kronk | kite | 0/2 | - | 275 | 5 | 23.1 | 3.2 | 2.492 | 93.4 | 33/43/74/1 |
+| krump | orbit | 0/2 | - | 220 | 9 | 24.4 | 0.0 | 2.48 | 80.9 | 62/29/85/1 |
+| krump | hug | 0/2 | - | 294 | 10 | 28.6 | 0.0 | 2.445 | 76.3 | 100/46/68/1 |
+| krump | kite | 0/2 | - | 249 | 11 | 24.9 | 0.0 | 2.476 | 77.3 | 63/38/78/0 |
+| servo | orbit | 1/2 | 208 | 311 | 5 | 28.9 | 0.9 | 2.506 | 64.4 | 92/106/54/3 |
+| servo | hug | 1/2 | 209.6 | 378 | 6 | 32.5 | 0.4 | 1.861 | 66.4 | 105/98/82/0 |
+| servo | kite | 0/2 | - | 306.5 | 4 | 31.4 | 0.0 | 2.289 | 63.1 | 149/108/53/1 |
+| torque | orbit | 0/2 | - | 142 | 2 | 39.8 | 1.0 | 2.344 | 54 | 160/44/21/3 |
+| torque | hug | 2/2 | 156.9 | 60 | 0 | 40.7 | 3.4 | 2.046 | 50.9 | 185/16/25/0 |
+| torque | kite | 0/2 | - | 89 | 0 | 37.1 | 0.5 | 2.381 | 57.8 | 128/59/21/4 |
+
+Reading it, against afterd2: the boss now answers a flank, so King's hug run costs Rivet more (taken 179 to 257, 2 deaths to 4; the `behind` pick shows 22 times in it) and his orbit/kite stay about as they were. Krump is easier to hug and kite than before (hug taken 490 to 294, deaths 14 to 10). Kronk and Servo are within noise of afterd2 (Kronk is still not downed by any flank bot; Servo is downed 1/2 by orbit and hug, kite 0/2). Torque is the one to watch: hug downs him 2/2 in 157 s taking only 60, where afterd2 had 0/2. With 330 deg/s he still keeps up with an orbit (0/2); why the hug bot now gets through is not yet known (2 seeds); nothing here is broken enough to retune on 2 seeds, so `turn_dps` is unchanged. Reaction latency, idle share and move variety (entropy 1.9-3.4 bits, repeat 0-3 %) are unchanged within the spread.
