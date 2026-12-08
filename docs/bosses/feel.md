@@ -118,7 +118,7 @@ King 14 -> 26, Kronk 18 -> 66, Krump 7 -> 46, Servo 70 -> 70, Torque 55 -> 55) b
 rather than rolls; Kronk and Krump had been giving it free blows through rolls. The shooters that lived
 on rolling now pay: orbit, hug and kite take 2-30 times the damage and die in fights the baseline survived
 (Krump hug 16 -> 490 taken, 5 -> 14 deaths over 2 seeds; Kronk orbit 44 -> 283; King hug 5 -> 179). The
-human bot's deaths and ttk hold (King 4 -> 4 deaths, Kronk 6 -> 5, Krump 8 -> 7, Servo 7 -> 5, Torque 9 -> 6).
+human bot's deaths and ttk hold (deaths King 4 -> 4, Kronk 4 -> 5, Krump 6 -> 7, Servo 5 -> 5, Torque 6 -> 6).
 Feel numbers do not move: repeat share, entropy and the pick rate are unchanged to within seed noise, as
 the engine change does not touch the picker. The hug habit now reads Torque (0.5 m body) more tightly
 and Kronk (2 m) more loosely than before.
