@@ -16,6 +16,8 @@ var seen: BossRead = BossRead.new()
 var habits: BossHabits
 var mover: BossBrainMoves = BossBrainMoves.new()
 var finish: BossFinish = BossFinish.new()
+## Rivet's hands, read in this brain's own tick order (the squad has its own RivetRead).
+var hands: RivetRead = RivetRead.new()
 ## Why the last pick was made (BossPicker).
 var why: StringName = &""
 ## The attack that just recovered (a chain may follow it), &"" once it is spent.
@@ -29,7 +31,6 @@ var _rng: RandomNumberGenerator
 var _fresh: bool = false
 var _at: Vector2 = Vector2.INF
 var _open_left: int = 0
-var _was: Dictionary[StringName, int] = {}
 
 
 func _init(
@@ -145,40 +146,14 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(chains + openings_punished)
 
 
-## What Rivet's hands and feet do this tick, and the openings they leave.
+## What Rivet's hands and feet do this tick (the shared RivetRead), and the openings they leave.
 func _hands(arena: CombatArena, motion: PlayerMotion, melee: PlayerMelee) -> void:
-	var g: PlayerGuard = arena.guard
-	var gun: GunHand = arena.gun
-	seen.guarding = g != null and g.up()
-	seen.rolling = motion.phase == PlayerMotion.Phase.ROLL
-	seen.rolled = _edge(&"rolls", motion.rolls)
-	seen.sprinting = motion.sprinting
-	seen.shooting = _edge(&"shots", gun.shots_fired if gun != null else 0)
-	seen.swinging = melee.busy()
-	if _edge(&"starts", melee.combo.starts):
-		_was[&"landed"] = melee.landed
-	var whiff: bool = melee.combo.phase() == MeleeCombo.Phase.RECOVERY
-	whiff = whiff and melee.landed == _was.get(&"landed", 0)
-	var reloading: bool = gun != null and gun.trigger != null and gun.trigger.reloading()
-	if _rise(&"roll", seen.rolling) == -1:
-		open(&"roll_end")
-	if _rise(&"reload", reloading) == 1:
-		open(&"reload")
-	if _rise(&"whiff", whiff) == 1:
-		open(&"whiff")
-	if _rise(&"broken", g != null and g.broken()) == 1:
-		open(&"guard_broken")
-
-
-## True when the counter `key` changed since the last tick.
-func _edge(key: StringName, value: int) -> bool:
-	var changed: bool = _was.has(key) and _was[key] != value
-	_was[key] = value
-	return changed
-
-
-## 1 when `key` just turned true, -1 when it just turned false, else 0.
-func _rise(key: StringName, on: bool) -> int:
-	var before: int = _was.get(key, 0)
-	_was[key] = int(on)
-	return int(on) - before
+	hands.update(arena, motion, melee)
+	seen.guarding = hands.guarding
+	seen.rolling = hands.rolling
+	seen.rolled = hands.rolled
+	seen.sprinting = hands.sprinting
+	seen.shooting = hands.shooting
+	seen.swinging = hands.swinging
+	for id: StringName in hands.events:
+		open(id)
