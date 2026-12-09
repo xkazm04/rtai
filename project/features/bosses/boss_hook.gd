@@ -33,6 +33,8 @@ var dazes: int = 0
 var stance: BossStance = null
 ## Idle and far-away time, flag on or off (telemetry `brain`).
 var meter: BossMeter = BossMeter.new()
+## Mounted by a wave (GauntletBoss), not by --boss: its brain is on whatever the flag says.
+var embedded: bool = false
 var _arena: CombatArena = null
 var _last_hp: float = 0.0
 var _rng: RngRegistry = null
@@ -52,30 +54,43 @@ func setup(stage: ArenaStage, ctx: WorldContext) -> void:
 	var spec: BossSpec = BossSpec.shipped(boss_id)
 	if spec == null:
 		return
-	_arena = stage.arena
 	var delay: String = _arg(args, "--repair-delay")  # dev: try call C's lever without a data edit
 	if delay.is_valid_float():
 		spec.rivet_repair_delay_s = maxf(float(delay), 0.0)
-	spec.apply_repair(_arena.tuning)
-	_rng = ctx.rng
+	spec.apply_repair(stage.arena.tuning)
 	BossFloor.clear(stage)
 	var area: ArenaPlan.Area = stage.plan.area(String(spec.arena.area))
-	origin = area.rect.get_center() if area != null else stage.arena.rivet.pos
-	bounds = area.rect if area != null else Rect2(origin - Vector2(20, 20), Vector2(40, 40))
-	stage.arena.rivet.pos = origin + spec.arena.rivet_at
-	fight = BossFight.new(spec, ctx.rng.stream(spec.rng), origin + spec.arena.boss_at)
-	fight.body.brain_owned = true
-	fight.body.id = 9000
-	_arena.hostiles.append(fight.body)
-	fight.moves.bind(fight, ctx.rng)
-	fight.brain = BossBrain.enrol(fight, ctx.rng.stream(spec.rng))
-	stance = BossStance.enrol(_arena, fight)
-	adds.stance = stance
-	_connect()
+	var at: Vector2 = area.rect.get_center() if area != null else stage.arena.rivet.pos
+	var ground: Rect2 = area.rect if area != null else Rect2(at - Vector2(20, 20), Vector2(40, 40))
+	stage.arena.rivet.pos = at + spec.arena.rivet_at
+	engage(stage, ctx.rng, spec, at + spec.arena.boss_at, ground)
 	fight.start(maxi(int(_arg(args, "--phase", "1")) - 1, 0))
 	_last_hp = fight.body.hp
 	_arena.announce_boss(boss_id)
 	Log.info("bosses", "%s engaged in %s, phase %d" % [boss_id, spec.arena.id, fight.phase + 1])
+
+
+## Mounts `spec`'s fight at `boss_at` inside `ground` on a stage that is not the dev arena (the
+## gauntlet's boss wave, `embedded`): the brain is on, the floor is not cleared, Rivet stays put.
+## The caller starts the fight (`fight.start()`) and announces it.
+func engage(
+	stage: ArenaStage, rng: RngRegistry, spec: BossSpec, boss_at: Vector2, ground: Rect2
+) -> void:
+	_arena = stage.arena
+	_rng = rng
+	origin = ground.get_center()
+	bounds = ground
+	fight = BossFight.new(spec, rng.stream(spec.rng), boss_at)
+	fight.body.brain_owned = true
+	fight.body.id = 9000
+	_arena.hostiles.append(fight.body)
+	fight.moves.bind(fight, rng)
+	fight.brain = BossBrain.enrol(fight, rng.stream(spec.rng))
+	if fight.brain == null and embedded:
+		fight.brain = BossBrain.new(fight, rng.stream(spec.rng))
+	stance = BossStance.enrol(_arena, fight)
+	adds.stance = stance
+	_connect()
 
 
 ## A named stream of the fight's RNG registry (the human-like bot's reads: BossBotRead).
@@ -93,8 +108,9 @@ func step(stage: ArenaStage, tick: int) -> void:
 		return
 	if not _hooks_cleared:  # hooks set up after this one (station files load in name order)
 		_hooks_cleared = true
-		BossFloor.clear_claw_cops(stage)
-		BossFloor.park(stage, fight.spec.arena, origin)  # the car service comes after setup
+		if not embedded:
+			BossFloor.clear_claw_cops(stage)
+			BossFloor.park(stage, fight.spec.arena, origin)  # the car service comes after setup
 	BossAdds.route(fight, _last_hp, _ghost_k(stage))
 	@warning_ignore("return_value_discarded")
 	kerf_line.step(stage, fight)

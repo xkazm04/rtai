@@ -6,6 +6,15 @@
     "lookahead": 1
   },
   "boss_every": 5,
+  "boss_rotation": [
+    "torque"
+  ],
+  "boss_scale": {
+    "torque": {
+      "damage_k": 0.3,
+      "hp_k": 0.25
+    }
+  },
   "budget": {
     "base": 180,
     "per_wave": 16,

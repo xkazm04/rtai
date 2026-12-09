@@ -9,6 +9,11 @@ var members: Array[Fighter] = []
 var stats: GauntletWaveStats = GauntletWaveStats.new()
 var spawn_point: Callable
 var spacing_ticks: int = 0
+## --gauntlet-boss: mounts the real boss a roster names (null = every kind is a squad member).
+var bosses: GauntletBoss = null
+var rng: RngRegistry = null
+## The boss fight this wave mounted (its numbers go into the wave's row as `boss`).
+var boss_hook: BossHook = null
 var _roster: Array[StringName]
 var _next_spawn_tick: int = 0
 var _delayed: int
@@ -64,19 +69,40 @@ func spawn(
 			at = spawn_point.call(i)
 		else:
 			at = block.spawns[i % block.spawns.size()]
-		var foe: Fighter = stage.arena.squad_ai.spawn_member(stage.arena, at, _roster[i])
-		# Reused anchors keep the arena spawner's seeded spread, constrained to this block.
-		var offset: Vector2 = (
-			(foe.pos - at).limit_length(1.2)
-			if not spawn_point.is_valid() and i >= block.spawns.size()
-			else Vector2.ZERO
-		)
-		foe.pos = stage.walls.push_out(at + offset, foe.radius_m)
+		var foe: Fighter = _foe(stage, block, i, at)
 		members.append(foe)
 		var id: String = String(foe.archetype)
 		var previous: int = enemies.get(id, 0)
 		enemies[id] = previous + 1
 	return count
+
+
+func _foe(stage: ArenaStage, block: GauntletSegment, i: int, at: Vector2) -> Fighter:
+	if bosses != null and GauntletBoss.is_boss(_roster[i]):
+		boss_hook = bosses.mount(stage, rng, _roster[i])
+		return boss_hook.fight.body
+	var foe: Fighter = stage.arena.squad_ai.spawn_member(stage.arena, at, _roster[i])
+	# Reused anchors keep the arena spawner's seeded spread, constrained to this block.
+	var offset: Vector2 = (
+		(foe.pos - at).limit_length(1.2)
+		if not spawn_point.is_valid() and i >= block.spawns.size()
+		else Vector2.ZERO
+	)
+	foe.pos = stage.walls.push_out(at + offset, foe.radius_m)
+	return foe
+
+
+## The boss fight's numbers: its hp left, seconds to the kill (-1 = not downed), what it dealt.
+func _boss_row() -> Dictionary:
+	var down: int = boss_hook.defeated_tick
+	var closest: float = boss_hook.rivet_hp_min if boss_hook.rivet_hp_min < INF else -1.0
+	return {
+		"id": String(boss_hook.fight.spec.id),
+		"hp_frac": snappedf(boss_hook.fight.hp_frac(), 0.001),
+		"downed_s": snappedf(seconds(down), 0.01) if down >= 0 else -1.0,
+		"dealt": snappedf(boss_hook.dealt, 0.1),
+		"rivet_hp_min": snappedf(closest, 0.1),
+	}
 
 
 func contact(victim: Fighter, counter: StringName) -> void:
@@ -86,7 +112,11 @@ func contact(victim: Fighter, counter: StringName) -> void:
 
 func finish(stage: ArenaStage, pilot: GauntletPilot, tick: int, was_cleared: bool) -> void:
 	stats.finish(stage, row)
+	if boss_hook != null:  # the boss hook's hits land after the stage's own damage sample
+		row["damage_taken"] += boss_hook.dealt
 	stats.collect_pilot(pilot, row)
+	if boss_hook != null:
+		row["boss"] = _boss_row()
 	row.merge(_counts)
 	if was_cleared:
 		row["seconds"] = seconds(tick)

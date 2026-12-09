@@ -25,7 +25,10 @@ static func boss(waves: GauntletWaves) -> StringName:
 static func text(kind: StringName) -> String:
 	if kind == &"":
 		return ""
-	var name: String = TranslationServer.translate("RANGE__KIND__%s" % String(kind).to_upper())
+	var key: String = String(kind).to_upper()
+	if not GauntletBoss.is_boss(kind):
+		key = "RANGE__KIND__%s" % key  # a real boss (--gauntlet-boss) is named as its bar names it
+	var name: String = TranslationServer.translate(key)
 	var lines: PackedStringArray = [
 		TranslationServer.translate("GAUNTLET__NEXT_BOSS").format({"boss": name}),
 		(

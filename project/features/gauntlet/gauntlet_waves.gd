@@ -16,6 +16,8 @@ var owed_remaining: int:
 	get:
 		return owed_total - owed_index + int(not pending.is_empty())
 var spend: RestSpend = RestSpend.new()  # wk 02 CL-10
+## --gauntlet-boss: the real boss wave (null in survival or with the flag off).
+var bosses: GauntletBoss = null
 var _run: GauntletRun
 var _bonuses: GauntletBonusApply
 var _street: GauntletStreet
@@ -27,6 +29,7 @@ var _pick_wave: int
 var _next_wave_tick: int
 var _live: Array[GauntletLiveWave] = []
 var _counter: Dictionary = BossCounter.config()  # wk 02 CL-07; {} when off
+var _rng: RngRegistry
 
 
 static func attach(
@@ -53,6 +56,10 @@ static func attach(
 func setup(stage: ArenaStage, ctx: WorldContext) -> void:
 	if _composer == null:
 		_composer = GauntletComposer.shipped(ctx.rng)
+	_rng = ctx.rng
+	if encounter == &"gauntlet" and GauntletBoss.on():
+		bosses = GauntletBoss.new()
+		_composer.boss_rotation = GauntletBoss.rotation()
 	draw = GauntletDraw.new(ctx.rng)
 	@warning_ignore("return_value_discarded")
 	stage.arena.wounded.connect(_wounded)
@@ -81,7 +88,7 @@ func step(stage: ArenaStage, tick: int) -> void:
 			wave.finish(stage, _picker, tick, cleared)
 			if cleared and _run.purse != null:
 				@warning_ignore("return_value_discarded")
-				_run.purse.credit(wave.row, wave.kinds(), _composer.tiers)
+				_run.purse.credit(wave.row, wave.kinds(), _composer.scoring_tiers())
 			_live.remove_at(i)
 	if dead:
 		return
@@ -144,7 +151,10 @@ func _duration() -> int:
 
 
 func _make_wave(roster: Array[StringName], slots: int) -> GauntletLiveWave:
-	return GauntletLiveWave.new(roster, slots)
+	var wave: GauntletLiveWave = GauntletLiveWave.new(roster, slots)
+	wave.bosses = bosses
+	wave.rng = _rng
+	return wave
 
 
 func _schedule(stage: ArenaStage, tick: int) -> void:

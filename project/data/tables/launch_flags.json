@@ -323,6 +323,24 @@
         "on"
       ]
     },
+    "boss_reactions": {
+      "added": "2026-12-09",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-09 DECISION bosses boss-instant-reactions",
+      "default": "on",
+      "flag": "--boss-reactions",
+      "kind": "experiment",
+      "lane": "perfect-bosses",
+      "note": "under --boss-brain: bosses answer Rivet's hands the tick they see them (trigger -> move rows, bosses.json brain.reactions, BossReactions); =off keeps the brain without the instant layer (the A/B for the feel gauge); no effect without --boss-brain",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "boss_shapes": {
       "added": "2026-12-02",
       "area": "03",

@@ -7,6 +7,7 @@ var run: GauntletRun = GauntletRun.new()
 
 
 func before_each() -> void:
+	GauntletBoss.mode = &"off"  # these tests fight the war machine's boss wave
 	var bus: EventBus = autofree(EventBus.new())
 	var data: DataStore = autofree(DataStore.new())
 	run = GauntletRun.new()
@@ -18,6 +19,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	GauntletBoss.mode = &""
 	session.close()
 
 

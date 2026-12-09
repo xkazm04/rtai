@@ -24,7 +24,7 @@
           "type": "string"
         },
         "high_scale": {
-          "exclusiveMinimum": 0,
+          "minimum": 0.01,
           "type": "number"
         },
         "landmark": {
@@ -49,11 +49,11 @@
           "type": "string"
         },
         "low_scale": {
-          "exclusiveMinimum": 0,
+          "minimum": 0.01,
           "type": "number"
         },
         "sidewalk_m": {
-          "exclusiveMinimum": 0,
+          "minimum": 0.01,
           "type": "number"
         }
       },
@@ -81,7 +81,7 @@
           "$ref": "#/$defs/point"
         },
         "scale": {
-          "exclusiveMinimum": 0,
+          "minimum": 0.01,
           "type": "number"
         }
       },
@@ -115,7 +115,7 @@
         },
         "size": {
           "items": {
-            "exclusiveMinimum": 0,
+            "minimum": 0.01,
             "type": "number"
           },
           "maxItems": 2,
@@ -141,7 +141,7 @@
             },
             "size": {
               "items": {
-                "exclusiveMinimum": 0,
+                "minimum": 0.01,
                 "type": "number"
               },
               "maxItems": 2,
@@ -163,7 +163,7 @@
           "type": "string"
         },
         "length_m": {
-          "exclusiveMinimum": 0,
+          "minimum": 0.01,
           "type": "number"
         },
         "props": {
@@ -229,6 +229,34 @@
       "minimum": 1,
       "type": "integer"
     },
+    "boss_rotation": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]*$",
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "boss_scale": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "damage_k": {
+            "minimum": 0.01,
+            "type": "number"
+          },
+          "hp_k": {
+            "minimum": 0.01,
+            "type": "number"
+          }
+        },
+        "required": [
+          "damage_k",
+          "hp_k"
+        ],
+        "type": "object"
+      },
+      "type": "object"
+    },
     "budget": {
       "additionalProperties": false,
       "properties": {
@@ -267,7 +295,7 @@
     "enemy_damage_k": {
       "default": 1,
       "description": "Multiplies the damage gauntlet foes deal to Rivet. Rivet's own blast and quest 1 are unaffected.",
-      "exclusiveMinimum": 0,
+      "minimum": 0.01,
       "type": "number"
     },
     "max_alive": {
@@ -315,7 +343,7 @@
       "type": "array"
     },
     "target_wave_s": {
-      "exclusiveMinimum": 0,
+      "minimum": 0.01,
       "type": "number"
     },
     "tier_map": {

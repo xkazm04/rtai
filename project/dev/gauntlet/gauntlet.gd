@@ -124,9 +124,8 @@ func _open_view(film: bool) -> void:
 	view.px_per_m = camera_ppm
 	view.bind(session.stage, CollectCallWorld.new(session.stage), null)
 	add_child(view)
-	# n35 audio: the visible view voices foes and guns, as the arena does (headless stays silent).
 	@warning_ignore("return_value_discarded")
-	StageAudio.attach(self, session.stage, null, Events, run.seed)
+	StageAudio.attach(self, session.stage, null, Events, run.seed)  # n35 audio
 	view.hud_view.visible = false
 	hud = GauntletHud.new()
 	hud.session = session
@@ -148,9 +147,17 @@ func _open_view(film: bool) -> void:
 		pick_view.watch_deaths(session, cast)
 	if cast.ghost_view != null:
 		view.style_ghost_meter(cast.ghost_view.hud)
+	_boss_views()
 	session.live.viewport = get_viewport()
 	session.live.origin_px = func() -> Vector2: return get_viewport().get_visible_rect().size * 0.5
 	session.live.px_per_m = func() -> float: return view.px_per_m
+
+
+## --gauntlet-boss: the boss wave's tells, body and bar join the view as the boss is mounted.
+func _boss_views() -> void:
+	if waves.bosses != null:
+		@warning_ignore("return_value_discarded")
+		waves.bosses.mounted.connect(func(hook: BossHook) -> void: hook.attach_view(view))
 
 
 func _input(event: InputEvent) -> void:

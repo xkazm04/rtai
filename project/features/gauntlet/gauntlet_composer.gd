@@ -9,6 +9,9 @@ var tiers: Dictionary[StringName, int] = {}
 var costs: Dictionary[StringName, int] = {}
 var unlocks: Array[int] = []
 var boss_every: int
+## --gauntlet-boss: the real bosses a boss wave fields in the war machine's place, one per boss
+## wave in turn (GauntletBoss.rotation); empty = the war machine. Costs stay the war machine's.
+var boss_rotation: Array[StringName] = []
 var _base: int
 var _per_wave: int
 var _stream_seed: int
@@ -50,6 +53,20 @@ func budget(wave: int) -> int:
 	return _base + _per_wave * wave
 
 
+## The real boss of boss wave `wave` (boss_rotation, one per boss wave in turn).
+## `tiers` for scoring a cleared roster: a real boss pays as the war machine it replaces.
+func scoring_tiers() -> Dictionary[StringName, int]:
+	var out: Dictionary[StringName, int] = tiers.duplicate()
+	for id: StringName in boss_rotation:
+		out[id] = tiers.get(BOSS, 1)
+	return out
+
+
+@warning_ignore("integer_division")
+func real_boss(wave: int) -> StringName:
+	return boss_rotation[(wave / boss_every - 1) % boss_rotation.size()]
+
+
 func compose(wave: int) -> Array[StringName]:
 	var remaining: int = budget(wave)
 	var cheapest: int = remaining
@@ -65,7 +82,7 @@ func compose(wave: int) -> Array[StringName]:
 		if boss == &"" or (boss != BOSS and tier > tiers[boss]):
 			boss = id
 	if wave % boss_every == 0 and boss != &"":
-		selected.append(boss)
+		selected.append(real_boss(wave) if not boss_rotation.is_empty() else boss)
 		eligible.erase(boss)
 		remaining = maxi(0, remaining - costs[boss])
 	var wave_seed: int = RngRegistry.fnv1a32("%d:%d" % [_stream_seed, wave])

@@ -20,6 +20,7 @@ func after_all() -> void:
 func before_each() -> void:
 	PickBossIntel.mode = &"on"
 	DamageResist.mode = &"on"
+	GauntletBoss.mode = &"off"  # the war machine's boss wave; the real boss has its own test
 	run = GauntletRun.new()
 	run.seed = 7
 	var bus: EventBus = autofree(EventBus.new())
@@ -32,6 +33,7 @@ func before_each() -> void:
 func after_each() -> void:
 	PickBossIntel.mode = &""
 	DamageResist.mode = &""
+	GauntletBoss.mode = &""
 	session.close()
 
 
@@ -98,3 +100,13 @@ func test_next_kinds_previews_the_coming_wave_without_spawning_it() -> void:
 		assert_has(kinds, id)
 	assert_eq(session.stage.arena.hostiles.size(), 0, "nothing spawned")
 	assert_eq(BossIntel.next_kinds(null), [] as Array[StringName])
+
+
+func test_the_real_boss_wave_is_named_by_its_bar_name() -> void:
+	GauntletBoss.mode = &"on"
+	var picker: GauntletPilot = GauntletPilot.new()
+	var real: GauntletWaves = GauntletWaves.attach(session, run, picker, 0)
+	run.wave = 4
+	var boss: StringName = PickBossIntel.boss(real)
+	assert_eq(boss, &"torque")
+	assert_string_contains(PickBossIntel.text(boss), "TORQUE")

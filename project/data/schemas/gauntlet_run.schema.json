@@ -20,6 +20,39 @@
           },
           "type": "object"
         },
+        "boss": {
+          "additionalProperties": false,
+          "description": "The boss fight of a real-boss wave (--gauntlet-boss): hp fraction left, seconds from the wave start to the kill (-1 = not downed), the damage it dealt, Rivet's lowest hp.",
+          "properties": {
+            "dealt": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "downed_s": {
+              "type": "number"
+            },
+            "hp_frac": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "id": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "rivet_hp_min": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "hp_frac",
+            "downed_s",
+            "dealt",
+            "rivet_hp_min"
+          ],
+          "type": "object"
+        },
         "cover_ticks": {
           "description": "Simulation ticks during this wave when the bot chose cover.",
           "minimum": 0,

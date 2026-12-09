@@ -1,0 +1,335 @@
+{
+  "arms": {
+    "krump_unscaled": [
+      {
+        "boss": {
+          "dealt": 112.0,
+          "downed_s": -1.0,
+          "hp_frac": 0.994,
+          "id": "krump",
+          "rivet_hp_min": 5.0
+        },
+        "damage_taken": 116.0,
+        "died_to": "krump",
+        "seed": 1,
+        "wave_seconds": null
+      },
+      {
+        "boss": {
+          "dealt": 111.0,
+          "downed_s": -1.0,
+          "hp_frac": 0.988,
+          "id": "krump",
+          "rivet_hp_min": 7.8
+        },
+        "damage_taken": 112.2,
+        "died_to": "krump",
+        "seed": 2,
+        "wave_seconds": null
+      },
+      {
+        "boss": {
+          "dealt": 108.0,
+          "downed_s": -1.0,
+          "hp_frac": 0.465,
+          "id": "krump",
+          "rivet_hp_min": 7.0
+        },
+        "damage_taken": 114.0,
+        "died_to": "krump",
+        "seed": 3,
+        "wave_seconds": null
+      },
+      {
+        "boss": {
+          "dealt": 100.0,
+          "downed_s": -1.0,
+          "hp_frac": 1.0,
+          "id": "krump",
+          "rivet_hp_min": 7.4
+        },
+        "damage_taken": 103.6,
+        "died_to": "krump",
+        "seed": 4,
+        "wave_seconds": null
+      },
+      {
+        "boss": {
+          "dealt": 104.0,
+          "downed_s": -1.0,
+          "hp_frac": 0.988,
+          "id": "krump",
+          "rivet_hp_min": 10.0
+        },
+        "damage_taken": 105.2,
+        "died_to": "krump",
+        "seed": 5,
+        "wave_seconds": null
+      },
+      {
+        "boss": {
+          "dealt": 83.0,
+          "downed_s": -1.0,
+          "hp_frac": 0.988,
+          "id": "krump",
+          "rivet_hp_min": 22.0
+        },
+        "damage_taken": 101.3,
+        "died_to": "krump",
+        "seed": 6,
+        "wave_seconds": null
+      }
+    ],
+    "torque_hp0.25_dmg0.3_shipped": [
+      {
+        "boss": {
+          "dealt": 109.5,
+          "downed_s": -1.0,
+          "hp_frac": 0.674,
+          "id": "torque",
+          "rivet_hp_min": 0.4
+        },
+        "damage_taken": 120.1,
+        "died_to": "torque",
+        "seed": 1,
+        "wave_seconds": null
+      },
+      {
+        "boss": {
+          "dealt": 110.1,
+          "downed_s": -1.0,
+          "hp_frac": 0.958,
+          "id": "torque",
+          "rivet_hp_min": 2.0
+        },
+        "damage_taken": 110.1,
+        "died_to": "torque",
+        "seed": 2,
+        "wave_seconds": null
+      },
+      {
+        "boss": {
+          "dealt": 23.0,
+          "downed_s": 42.58,
+          "hp_frac": 0.0,
+          "id": "torque",
+          "rivet_hp_min": 65.4
+        },
+        "damage_taken": 47.0,
+        "died_to": null,
+        "seed": 3,
+        "wave_seconds": 44.35
+      },
+      {
+        "boss": {
+          "dealt": 101.7,
+          "downed_s": -1.0,
+          "hp_frac": 0.968,
+          "id": "torque",
+          "rivet_hp_min": 2.8
+        },
+        "damage_taken": 105.0,
+        "died_to": "torque",
+        "seed": 4,
+        "wave_seconds": null
+      },
+      {
+        "boss": {
+          "dealt": 79.0,
+          "downed_s": -1.0,
+          "hp_frac": 0.95,
+          "id": "torque",
+          "rivet_hp_min": 0.8
+        },
+        "damage_taken": 93.4,
+        "died_to": "torque",
+        "seed": 5,
+        "wave_seconds": null
+      },
+      {
+        "boss": {
+          "dealt": 79.6,
+          "downed_s": -1.0,
+          "hp_frac": 0.853,
+          "id": "torque",
+          "rivet_hp_min": 1.1
+        },
+        "damage_taken": 99.3,
+        "died_to": "patrol_cop",
+        "seed": 6,
+        "wave_seconds": null
+      }
+    ],
+    "torque_hp0.35_dmg0.5": [
+      {
+        "boss": {
+          "dealt": 122.0,
+          "downed_s": -1.0,
+          "hp_frac": 0.878,
+          "id": "torque",
+          "rivet_hp_min": 9.7
+        },
+        "damage_taken": 122.7,
+        "died_to": "torque",
+        "seed": 1,
+        "wave_seconds": null
+      },
+      {
+        "boss": {
+          "dealt": 120.5,
+          "downed_s": -1.0,
+          "hp_frac": 0.97,
+          "id": "torque",
+          "rivet_hp_min": 2.5
+        },
+        "damage_taken": 120.5,
+        "died_to": "torque",
+        "seed": 2,
+        "wave_seconds": null
+      },
+      {
+        "boss": {
+          "dealt": 77.4,
+          "downed_s": 57.53,
+          "hp_frac": 0.0,
+          "id": "torque",
+          "rivet_hp_min": 20.6
+        },
+        "damage_taken": 90.6,
+        "died_to": null,
+        "seed": 3,
+        "wave_seconds": 58.9
+      },
+      {
+        "boss": {
+          "dealt": 98.0,
+          "downed_s": -1.0,
+          "hp_frac": 1.0,
+          "id": "torque",
+          "rivet_hp_min": 3.7
+        },
+        "damage_taken": 101.3,
+        "died_to": "torque",
+        "seed": 4,
+        "wave_seconds": null
+      },
+      {
+        "boss": {
+          "dealt": 88.6,
+          "downed_s": -1.0,
+          "hp_frac": 0.964,
+          "id": "torque",
+          "rivet_hp_min": 3.6
+        },
+        "damage_taken": 100.6,
+        "died_to": "torque",
+        "seed": 5,
+        "wave_seconds": null
+      },
+      {
+        "boss": {
+          "dealt": 89.0,
+          "downed_s": -1.0,
+          "hp_frac": 0.917,
+          "id": "torque",
+          "rivet_hp_min": 0.0
+        },
+        "damage_taken": 102.8,
+        "died_to": "torque",
+        "seed": 6,
+        "wave_seconds": null
+      }
+    ],
+    "torque_unscaled": [
+      {
+        "boss": {
+          "dealt": 132.0,
+          "downed_s": -1.0,
+          "hp_frac": 0.957,
+          "id": "torque",
+          "rivet_hp_min": 3.2
+        },
+        "damage_taken": 0.7,
+        "died_to": "torque",
+        "seed": 1,
+        "wave_seconds": null
+      },
+      {
+        "boss": {
+          "dealt": 128.0,
+          "downed_s": -1.0,
+          "hp_frac": 0.989,
+          "id": "torque",
+          "rivet_hp_min": 8.0
+        },
+        "damage_taken": 0.0,
+        "died_to": "torque",
+        "seed": 2,
+        "wave_seconds": null
+      },
+      {
+        "boss": {
+          "dealt": 92.8,
+          "downed_s": -1.0,
+          "hp_frac": 0.725,
+          "id": "torque",
+          "rivet_hp_min": 9.2
+        },
+        "damage_taken": 18.0,
+        "died_to": "torque",
+        "seed": 3,
+        "wave_seconds": null
+      },
+      {
+        "boss": {
+          "dealt": 103.0,
+          "downed_s": -1.0,
+          "hp_frac": 1.0,
+          "id": "torque",
+          "rivet_hp_min": 0.7
+        },
+        "damage_taken": 3.3,
+        "died_to": "torque",
+        "seed": 4,
+        "wave_seconds": null
+      },
+      {
+        "boss": {
+          "dealt": 90.0,
+          "downed_s": -1.0,
+          "hp_frac": 0.993,
+          "id": "torque",
+          "rivet_hp_min": 3.4
+        },
+        "damage_taken": 4.8,
+        "died_to": "torque",
+        "seed": 5,
+        "wave_seconds": null
+      },
+      {
+        "boss": {
+          "dealt": 93.0,
+          "downed_s": -1.0,
+          "hp_frac": 0.989,
+          "id": "torque",
+          "rivet_hp_min": 6.1
+        },
+        "damage_taken": 10.2,
+        "died_to": "torque",
+        "seed": 6,
+        "wave_seconds": null
+      }
+    ]
+  },
+  "reading": "The average bot lands almost nothing on either boss (hp_frac stays 0.85-1.0 in most runs) and dies at wave 5 in 5 of 6 seeds in every arm; one seed per scaled Torque arm downs it (57 s, 43 s). The boss wave does not meet the 25-30 s target with this bot; needs a live play verdict.",
+  "schema": "gtai.evidence-note/1",
+  "target": {
+    "boss_clear_average": 0.85,
+    "boss_mean_damage_max": 60,
+    "boss_wave_seconds": [
+      25,
+      30
+    ]
+  },
+  "what": "gauntlet boss wave (wave 5), average bot, greedy picks, wheel controls, --waves=6, seeds 1-6, headless"
+}
