@@ -1418,7 +1418,7 @@
       "added": "2026-12-09",
       "area": "03",
       "before": "off",
-      "default": "on",
+      "default": "off",
       "flag": "--gauntlet-boss",
       "kind": "arm",
       "lane": "perfect-2026-12-08",

@@ -1,10 +1,11 @@
 class_name GauntletBoss
 extends RefCounted
 ## The gauntlet's boss wave fields a real boss (features/bosses) in the war machine's place
-## (`--gauntlet-boss`, default on; `off` restores the war-machine wave). The boss is mounted through
-## BossHook, the same driver as the dev arena's `--boss=`: the fight steps after the stage, the
-## brain is on, hits on Rivet go through the CombatArena chokepoint. The hook is one more stage
-## hook; its body is a member of the wave, so the wave clears when the boss is down.
+## (`--gauntlet-boss=on`; default off = the war-machine wave until the owner's play verdict).
+## The boss is mounted through BossHook, the same driver as the dev arena's `--boss=`: the fight
+## steps after the stage, the brain is on, hits on Rivet go through the CombatArena chokepoint.
+## The hook is one more stage hook; its body is a member of the wave, so the wave clears when the
+## boss is down.
 
 ## Fires with each mounted hook, so a live scene can attach the boss's view (BossView).
 signal mounted(hook: BossHook)
@@ -19,7 +20,7 @@ static var _read: bool = false
 
 
 static func on() -> bool:
-	return mode == &"on" if mode != &"" else LaunchArgs.value(FLAG) != "off"
+	return mode == &"on" if mode != &"" else LaunchArgs.value(FLAG) == "on"
 
 
 ## The boss ids the table rotates through, one per boss wave (empty when the flag is off).
