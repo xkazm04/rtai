@@ -19,6 +19,9 @@ export function feel(rs) {
   const stretches = hist.reduce((a, c) => a + c, 0);
   const reactN = fs.reduce((a, f) => a + f.react_n, 0);
   const lat = fs.reduce((a, f) => a + f.react_mean_ticks * f.react_n, 0);
+  const instN = fs.reduce((a, f) => a + (f.instant_n ?? 0), 0);
+  const instLat = fs.reduce((a, f) => a + (f.instant_mean_ticks ?? 0) * (f.instant_n ?? 0), 0);
+  const inst = fs.filter((f) => (f.instant_p50_ticks ?? -1) >= 0).map((f) => f.instant_p50_ticks);
   const picks = {};
   for (const f of fs) for (const [k, n] of Object.entries(f.picks || {})) picks[k] = (picks[k] || 0) + n;
   const minutes = b.reduce((a, r) => a + r.brain.ticks, 0) / TPS / 60;
@@ -30,6 +33,10 @@ export function feel(rs) {
     react_mean_ticks: reactN ? +(lat / reactN).toFixed(1) : null,
     react_p50_ticks: mean(fs.filter((f) => f.react_p50_ticks >= 0).map((f) => f.react_p50_ticks), 1),
     react_samples: reactN,
+    instant_n: instN,
+    instant_missed: fs.reduce((a, f) => a + (f.instant_missed ?? 0), 0),
+    instant_mean_ticks: instN ? +(instLat / instN).toFixed(1) : null,
+    instant_p50_ticks: mean(inst, 1),
     dead_hist: Object.fromEntries(DEAD_BUCKETS.map((k, i) => [k, hist[i]])),
     dead_ge_2s_share: stretches ? +(hist[3] / stretches).toFixed(3) : null,
     picks,
@@ -70,6 +77,6 @@ export function feelLines(summary) {
   return Object.entries(summary).filter(([, v]) => v.feel).map(([b, v]) => {
     const x = v.feel;
     return `${b.padEnd(9)} feel: ${x.picks_per_min}/min repeat ${(x.repeat_share * 100).toFixed(0)}% `
-      + `entropy ${x.entropy_bits} bits react ${x.react_mean_ticks}t (n ${x.react_samples}) dead ${JSON.stringify(x.dead_hist)}`;
+      + `entropy ${x.entropy_bits} bits react ${x.react_mean_ticks}t (n ${x.react_samples}) instant ${x.instant_mean_ticks ?? '-'}t (n ${x.instant_n ?? 0}, missed ${x.instant_missed ?? 0}) dead ${JSON.stringify(x.dead_hist)}`;
   });
 }

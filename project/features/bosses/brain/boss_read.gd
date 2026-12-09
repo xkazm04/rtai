@@ -27,3 +27,6 @@ var swinging: bool = false
 var opening: StringName = &""
 ## Rivet's own health, 0..1.
 var hp_frac: float = 1.0
+## Rivet's hit is winding up (not yet active): a swing the boss can still answer.
+var winding: bool = false
+var reloading: bool = false

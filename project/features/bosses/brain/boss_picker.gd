@@ -9,6 +9,8 @@ extends RefCounted
 const CHAIN: StringName = &"chain"
 const OPENING: StringName = &"opening"
 const NONE: StringName = &"none"
+## An instant reaction (BossReactions): Rivet's hands this tick, answered now, no gap.
+const REACTION: StringName = &"reaction"
 
 
 ## The row to start now, or null. Says why on fight.brain.why (CHAIN, OPENING, a habit id, NONE).
@@ -16,6 +18,10 @@ static func pick(
 	fight: BossFight, read: BossRead, habits: BossHabits, rng: RandomNumberGenerator
 ) -> BossAttack:
 	var brain: BossBrain = fight.brain
+	var react: BossAttack = brain.reactions.take(fight, read) if brain != null else null
+	if react != null:
+		brain.why = REACTION
+		return react
 	var why: StringName = CHAIN
 	var pool: Array[BossAttack] = _chain(fight, read.dist)
 	if pool.is_empty() and read.opening != &"":

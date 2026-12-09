@@ -83,6 +83,38 @@ rises to 1 and the charge's weight goes from 2 to 2 x (1 + 3) = 8, aimed 0.25 s 
 Rivet hugs or turtles: the slam's weight triples. Rivet whiffs a swing or comes out of a roll inside 10 m:
 the slam starts at once, no gap. After a slam recovers, the charge may follow within 0.4 s.
 
+## Instant reactions (`brain.reactions`)
+
+Habits answer what Rivet has been doing for seconds. `BossReactions` answers what his hands do this
+tick, on the same read (`RivetRead`, `brain.hands`): a boss row's `brain.reactions` is a list of
+`{on, move, range_m, cooldown_s, react_s, hp_below, closing_mps}`.
+
+| `on` | the trigger |
+|---|---|
+| `windup` | Rivet's melee hit is in its wind-up (not yet active) with the boss inside `range_m` |
+| `whiff` | his swing ended without a hit (the opening, so it overlaps the rows' `punishes`) |
+| `reload` | his gun is reloading |
+| `sprint` | he sprints in: `sprinting` and closing faster than `closing_mps` (default 3) |
+| `shoot` | a shot just left his gun |
+| `low_hp` | his health fraction is at or under `hp_below` |
+
+`move` is an attack row of the boss's CURRENT phase (not a row only a script throws) that fits the
+distance and is off its own cooldown. A trigger is seen at most once per `cooldown_s` (it cannot be
+farmed) and waits at most `react_s` (default 0.6 s) for the boss to be free to start a tell: busy, or
+still turning to Rivet (`BossTurn`, a blow starts only inside `face_deg`). The pick skips the gap and
+the chain pool (`BossPicker.REACTION`, `why` = reaction); the tell then locks as always, so a tell's
+target is fixed once it locks. Habits stay the slow layer: they keep weighing every other pick.
+`--boss-reactions=off` keeps the brain without this layer (the before of the feel gauge).
+
+Telemetry (feel block, `tools/bosses/feel.mjs`): `instant_n`, `instant_mean_ticks` / `instant_p50_ticks`
+(ticks from the trigger seen to the tell begun), `instant_missed` (triggers that expired unanswered),
+`instant_by` (per trigger).
+
+Not moved onto this layer: Krump's swing dodge (`krump_moves.gd`, `brain_step`) and Torque's hop out of a
+swinging Rivet (`torque_moves.gd`, `_wants_hop`). They answer with a MOVEMENT in the boss's idle step (a
+dodge step, a hop), not with a pick, and live in per-boss scripts outside this lot's write set; the shared
+layer answers by choosing the next blow. Different answers, both stay.
+
 ## Measuring
 
 `--bot=boss --bot-style=kite|orbit|turtle|hug|duel` (`BossBotStyle`) plays one way of exploiting a fight.

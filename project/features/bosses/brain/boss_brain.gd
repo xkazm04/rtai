@@ -16,6 +16,8 @@ var seen: BossRead = BossRead.new()
 var habits: BossHabits
 var mover: BossBrainMoves = BossBrainMoves.new()
 var finish: BossFinish = BossFinish.new()
+## The instant layer (bosses.json `brain.reactions`); no rows = inert.
+var reactions: BossReactions
 ## Rivet's hands, read in this brain's own tick order (the squad has its own RivetRead).
 var hands: RivetRead = RivetRead.new()
 ## Why the last pick was made (BossPicker).
@@ -38,6 +40,7 @@ func _init(
 ) -> void:
 	table = p_table
 	habits = BossHabits.new(table)
+	reactions = BossReactions.new(f.spec.brain)
 	_rng = rng
 	var err: Error = f.attack_recovered.connect(func(id: StringName) -> void: chain_from = id)
 	assert(err == OK)
@@ -72,6 +75,7 @@ func read(stage: ArenaStage, f: BossFight) -> BossRead:
 	if f.state in [BossFight.State.DOWN, BossFight.State.TRANSITION]:
 		chain_from = &""
 	settle()
+	reactions.step(seen, f.now(), habits)
 	_fresh = true
 	return seen
 
@@ -110,6 +114,7 @@ func idle(f: BossFight, target: Vector2) -> void:
 	if not _fresh:  # no hook read this tick (a unit test, an add): geometry only
 		feed(f, target)
 		settle()
+		reactions.step(seen, f.now(), habits)
 	_fresh = false
 	f.moves.brain_step(f, self)
 	if mover.dashing():
@@ -135,6 +140,7 @@ func telemetry() -> Dictionary:
 		"blocked": blocked,
 		"guard_breaks": guard_breaks,
 		"finishers": finish.count,
+		"reactions": reactions.telemetry(),
 	}
 
 
@@ -142,6 +148,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	habits.write_state(out)
 	mover.write_state(out)
 	finish.write_state(out)
+	reactions.write_state(out)
 	out.put_32(_open_left)
 	out.put_32(chains + openings_punished)
 
@@ -155,5 +162,7 @@ func _hands(arena: CombatArena, motion: PlayerMotion, melee: PlayerMelee) -> voi
 	seen.sprinting = hands.sprinting
 	seen.shooting = hands.shooting
 	seen.swinging = hands.swinging
+	seen.winding = hands.winding
+	seen.reloading = hands.reloading
 	for id: StringName in hands.events:
 		open(id)

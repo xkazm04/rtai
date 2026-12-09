@@ -739,6 +739,27 @@
         "gap_s": 0.5,
         "keep_m": 3.5,
         "move_mps": 4.5,
+        "reactions": [
+          {
+            "cooldown_s": 3,
+            "move": "press_jab",
+            "on": "windup",
+            "range_m": 4.4
+          },
+          {
+            "cooldown_s": 4,
+            "move": "press_jab",
+            "on": "reload",
+            "range_m": 4.4
+          },
+          {
+            "closing_mps": 3,
+            "cooldown_s": 6,
+            "move": "coin_fan",
+            "on": "sprint",
+            "range_m": 16
+          }
+        ],
         "strafe_k": 0.6,
         "turn_dps": 240
       },
@@ -1103,6 +1124,27 @@
         "gap_s": 0.35,
         "keep_m": 3.6,
         "move_mps": 3.8,
+        "reactions": [
+          {
+            "cooldown_s": 3,
+            "move": "claw_jab",
+            "on": "windup",
+            "range_m": 6.2
+          },
+          {
+            "closing_mps": 3,
+            "cooldown_s": 5,
+            "move": "magnet_slam",
+            "on": "sprint",
+            "range_m": 12
+          },
+          {
+            "cooldown_s": 6,
+            "move": "magnet_pull",
+            "on": "shoot",
+            "range_m": 40
+          }
+        ],
         "strafe_k": 0,
         "turn_dps": 150
       },
@@ -1543,6 +1585,27 @@
         "gap_s": 0.45,
         "keep_m": 3.2,
         "move_mps": 4.6,
+        "reactions": [
+          {
+            "cooldown_s": 3,
+            "move": "fist_jab",
+            "on": "windup",
+            "range_m": 4.6
+          },
+          {
+            "closing_mps": 3,
+            "cooldown_s": 7,
+            "move": "shield_charge",
+            "on": "sprint",
+            "range_m": 22
+          },
+          {
+            "cooldown_s": 6,
+            "move": "megaphone",
+            "on": "reload",
+            "range_m": 13
+          }
+        ],
         "strafe_k": 0.5,
         "turn_dps": 200
       },
@@ -2066,6 +2129,27 @@
         "gap_s": 0.5,
         "keep_m": 3.3,
         "move_mps": 5.2,
+        "reactions": [
+          {
+            "cooldown_s": 3,
+            "move": "rotor_swipe",
+            "on": "windup",
+            "range_m": 6
+          },
+          {
+            "cooldown_s": 5,
+            "move": "rotor_swipe",
+            "on": "reload",
+            "range_m": 8
+          },
+          {
+            "closing_mps": 3,
+            "cooldown_s": 6,
+            "move": "scan_drop",
+            "on": "sprint",
+            "range_m": 24
+          }
+        ],
         "strafe_k": 0.5,
         "turn_dps": 130
       },
@@ -2419,6 +2503,39 @@
         "face_deg": 40,
         "keep_m": 1.7,
         "move_mps": 7.5,
+        "reactions": [
+          {
+            "cooldown_s": 2.5,
+            "move": "jab",
+            "on": "windup",
+            "range_m": 3.4
+          },
+          {
+            "cooldown_s": 4,
+            "move": "jab",
+            "on": "reload",
+            "range_m": 3.4
+          },
+          {
+            "cooldown_s": 4,
+            "move": "cross",
+            "on": "shoot",
+            "range_m": 3.8
+          },
+          {
+            "closing_mps": 3,
+            "cooldown_s": 4,
+            "move": "lunge",
+            "on": "sprint",
+            "range_m": 14
+          },
+          {
+            "cooldown_s": 3,
+            "move": "spin_kick",
+            "on": "hug",
+            "range_m": 4
+          }
+        ],
         "strafe_k": 0.7,
         "turn_dps": 330
       },

@@ -503,6 +503,67 @@
               "minimum": 0,
               "type": "number"
             },
+            "reactions": {
+              "description": "--boss-brain instant layer (BossReactions): trigger -> move, seen once per cooldown_s, waiting at most react_s for the boss to be free. on: windup (Rivet's hit winding up, boss within range_m), whiff, reload, sprint (closing >= closing_mps), shoot, low_hp (Rivet hp fraction <= hp_below). move: an attack row of the current phase that fits the distance. Habits stay the slow layer. A habit id as `on` holds while that habit is at its floor.",
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "closing_mps": {
+                    "maximum": 30,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "cooldown_s": {
+                    "maximum": 60,
+                    "minimum": 0.5,
+                    "type": "number"
+                  },
+                  "hp_below": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "move": {
+                    "type": "string"
+                  },
+                  "on": {
+                    "enum": [
+                      "windup",
+                      "whiff",
+                      "reload",
+                      "sprint",
+                      "shoot",
+                      "low_hp",
+                      "kite",
+                      "orbit",
+                      "turtle",
+                      "hide",
+                      "roll_spam",
+                      "hug",
+                      "rush",
+                      "behind"
+                    ]
+                  },
+                  "range_m": {
+                    "maximum": 99,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "react_s": {
+                    "maximum": 3,
+                    "minimum": 0.1,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "on",
+                  "move",
+                  "cooldown_s"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
             "strafe_k": {
               "maximum": 2,
               "minimum": 0,

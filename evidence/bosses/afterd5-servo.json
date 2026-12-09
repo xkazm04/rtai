@@ -1,0 +1,95 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "servo",
+  "label": "afterd5",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "quit_after": 14400,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on"
+  ],
+  "bots": {
+    "duel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 53.8,
+      "taken_mean": 32.9,
+      "deaths": 0,
+      "script_errors": 0,
+      "idle_share": 0.413,
+      "idle_longest_mean_s": 1.5,
+      "far_share": 0.008,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 35.3,
+        "repeat_share": 0.021,
+        "entropy_bits": 1.672,
+        "react_mean_ticks": 6,
+        "react_p50_ticks": 4,
+        "react_samples": 91,
+        "instant_n": 22,
+        "instant_missed": 30,
+        "instant_mean_ticks": 7.9,
+        "instant_p50_ticks": 10.7,
+        "dead_hist": {
+          "lt_0.5s": 38,
+          "0.5-1s": 39,
+          "1-2s": 25,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "picks": {
+          "rotor_backhand": 28,
+          "rotor_dash_lead": 1,
+          "rotor_spin": 21,
+          "rotor_swipe": 43,
+          "swarm_call": 2
+        }
+      }
+    },
+    "humanduel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 81.4,
+      "taken_mean": 192,
+      "deaths": 4,
+      "script_errors": 0,
+      "idle_share": 0.44,
+      "idle_longest_mean_s": 1.5,
+      "far_share": 0.036,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 35,
+        "repeat_share": 0.023,
+        "entropy_bits": 1.69,
+        "react_mean_ticks": 18,
+        "react_p50_ticks": 8,
+        "react_samples": 116,
+        "instant_n": 8,
+        "instant_missed": 47,
+        "instant_mean_ticks": 17.4,
+        "instant_p50_ticks": 22.7,
+        "dead_hist": {
+          "lt_0.5s": 54,
+          "0.5-1s": 45,
+          "1-2s": 48,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "picks": {
+          "rotor_backhand": 42,
+          "rotor_dash_lead": 1,
+          "rotor_spin": 32,
+          "rotor_swipe": 62,
+          "rotor_hop": 1,
+          "swarm_call": 2
+        }
+      }
+    }
+  }
+}

@@ -158,3 +158,70 @@ Under `--boss-brain` a boss now turns toward Rivet at `turn_dps` (king 240, kron
 | torque | kite | 0/2 | - | 89 | 0 | 37.1 | 0.5 | 2.381 | 57.8 | 128/59/21/4 |
 
 Reading it, against afterd2: the boss now answers a flank, so King's hug run costs Rivet more (taken 179 to 257, 2 deaths to 4; the `behind` pick shows 22 times in it) and his orbit/kite stay about as they were. Krump is easier to hug and kite than before (hug taken 490 to 294, deaths 14 to 10). Kronk and Servo are within noise of afterd2 (Kronk is still not downed by any flank bot; Servo is downed 1/2 by orbit and hug, kite 0/2). Torque is the one to watch: hug downs him 2/2 in 157 s taking only 60, where afterd2 had 0/2. With 330 deg/s he still keeps up with an orbit (0/2); why the hug bot now gets through is not yet known (2 seeds); nothing here is broken enough to retune on 2 seeds, so `turn_dps` is unchanged. Reaction latency, idle share and move variety (entropy 1.9-3.4 bits, repeat 0-3 %) are unchanged within the spread.
+
+## After instant reactions (direction 2 of the 2026-12-09 bosses lot)
+
+`BossReactions` (`brain/boss_reactions.gd`, rows in bosses.json `brain.reactions`, docs/bosses/brain.md
+"Instant reactions"): a trigger of Rivet's hands (wind-up in reach, reload, shot, sprint in, or a held
+habit) answered by a move of the boss the tick it is seen, once per cooldown, never replacing the habits.
+The before is the same tree with `--boss-reactions=off` (so the turning bosses of direction 3 are in both
+columns). Set: `--boss-brain=on --duel-kit=on --stance=on`, `duel` and `humanduel` seeds 1-3 for each
+boss, Torque `hug` seeds 1-2, the caps of the verdict tables; contended machine, no script error in any
+run. The `instant ticks` column is the new latency number: ticks from the trigger seen to the tell begun
+(`n` answers, `missed` triggers that expired before the boss was free: busy, turning, or the move on its
+own cooldown). Evidence: `evidence/bosses/{reactoff,afterd4,afterd5,afterd6}-<boss>.json`.
+
+**reactoff (the before: `--boss-reactions=off`)**
+
+| boss | bot | downed | ttk s | taken | deaths | picks/min | repeat % | entropy bits | react ticks | instant ticks | dead time (<0.5 / 0.5-1 / 1-2 / >=2 s) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| king | duel | 3/3 | 57.9 | 28.9 | 0 | 31.8 | 1.1 | 3.073 | 6.1 | - | 64/16/33/0 |
+| king | humanduel | 3/3 | 62.2 | 143.9 | 3 | 28.4 | 1.1 | 3.051 | 8.2 | - | 57/15/32/3 |
+| kronk | duel | 3/3 | 81.2 | 42.7 | 0 | 26.6 | 0.0 | 2.495 | 18.6 | - | 36/23/69/0 |
+| kronk | humanduel | 3/3 | 90.3 | 259.3 | 6 | 24.7 | 1.0 | 2.707 | 12.6 | - | 45/28/61/4 |
+| krump | duel | 3/3 | 61.1 | 11.2 | 0 | 35.6 | 0.0 | 2.899 | 8.8 | - | 50/34/28/1 |
+| krump | humanduel | 3/3 | 76.8 | 221.6 | 6 | 31.5 | 0.0 | 3.044 | 14.9 | - | 63/31/37/0 |
+| servo | duel | 3/3 | 54.6 | 39.9 | 0 | 33 | 2.3 | 1.705 | 6.6 | - | 34/28/37/0 |
+| servo | humanduel | 3/3 | 87.2 | 200.1 | 5 | 34.1 | 1.3 | 1.801 | 20.7 | - | 59/42/54/0 |
+| torque | duel | 3/3 | 64.7 | 41.9 | 0 | 46.3 | 1.4 | 2.071 | 7.8 | - | 130/6/25/2 |
+| torque | humanduel | 3/3 | 86.7 | 269.9 | 7 | 48 | 1.3 | 2.159 | 13.2 | - | 172/5/29/3 |
+| torque | hug | 2/2 | 156.9 | 60 | 0 | 40.7 | 3.4 | 2.046 | 50.9 | - | 185/16/25/0 |
+
+**after (reactions on, final rows: king and servo afterd5, kronk and krump afterd4, torque afterd6)**
+
+| boss | bot | downed | ttk s | taken | deaths | picks/min | repeat % | entropy bits | react ticks | instant ticks | dead time (<0.5 / 0.5-1 / 1-2 / >=2 s) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| king | duel | 3/3 | 54.1 | 17.2 | 0 | 36.6 | 2.0 | 2.582 | 6.5 | 15.8 (n 32, missed 14) | 68/24/24/0 |
+| king | humanduel | 3/3 | 67.1 | 152.1 | 3 | 32.1 | 1.8 | 2.593 | 7.7 | 11.3 (n 29, missed 21) | 71/22/29/4 |
+| kronk | duel | 3/3 | 74.3 | 41.8 | 0 | 31.2 | 1.8 | 2.407 | 8.6 | 13.6 (n 32, missed 50) | 53/28/52/0 |
+| kronk | humanduel | 3/3 | 83.6 | 219.7 | 5 | 27.6 | 0.0 | 2.645 | 11.1 | 14 (n 24, missed 44) | 53/27/52/4 |
+| krump | duel | 3/3 | 50.7 | 10.3 | 0 | 38.3 | 0.0 | 2.717 | 6.6 | 5 (n 11, missed 34) | 57/29/18/0 |
+| krump | humanduel | 3/3 | 84 | 280.3 | 8 | 34.2 | 0.6 | 3.014 | 13.2 | 9.2 (n 13, missed 45) | 71/42/39/0 |
+| servo | duel | 3/3 | 53.8 | 32.9 | 0 | 35.3 | 2.1 | 1.672 | 6 | 7.9 (n 22, missed 30) | 38/39/25/0 |
+| servo | humanduel | 3/3 | 81.4 | 192 | 4 | 35 | 2.3 | 1.69 | 18 | 17.4 (n 8, missed 47) | 54/45/48/0 |
+| torque | hug | 2/2 | 154.6 | 65 | 0 | 38 | 6.7 | 1.968 | 48.7 | 15.4 (n 27, missed 81) | 162/16/23/1 |
+| torque | duel | 3/3 | 77.2 | 56.5 | 0 | 48.5 | 3.6 | 2.022 | 9.9 | 15 (n 47, missed 155) | 163/19/16/1 |
+| torque | humanduel | 3/3 | 104.5 | 288.1 | 8 | 47.1 | 2.2 | 2.083 | 16 | 16 (n 55, missed 135) | 193/19/33/1 |
+
+
+Reading it. The layer does what it is built for: it answers within 5-17 ticks (0.1-0.3 s) of the trigger,
+8-55 times over the 3 fights of a bot, and most triggers still expire unanswered (a boss that is mid-blow or
+turning cannot answer; that is the doctrine, a tell's target is fixed once it locks). What it does to Rivet
+is mixed and, at 3 seeds, mostly inside the noise: the perfect `duel` bot takes less from King (29 -> 17) and
+Servo (40 -> 33), the same from Kronk and Krump, and more from Torque (42 -> 57 hp, ttk 65 -> 77 s); the human bot takes more from Krump (222 -> 280 hp, 6 -> 8 deaths) and Torque (270 ->
+288, 7 -> 8 deaths, ttk 87 -> 105 s), less from Kronk (259 -> 220, 6 -> 5 deaths) and Servo (200 -> 192, 5 -> 4), and
+the same from King. Move variety is unchanged or slightly lower (entropy King 3.07 -> 2.58 because
+`press_jab` and `coin_fan` now answer often; repeat share 1-4 %, still no machine-like spam). Dead time
+moves little. The two weaker results are King and Servo's duel bots getting easier: their answers
+(`press_jab`, `rotor_swipe`) are quick, light rows that replace heavier picks.
+
+Torque's hug bot, still trivially huggable: before the layer 2/2 downs in 157 s taking 60; with the layer and
+a `hug` row (`spin_kick` while the hug habit holds) 2/2 in 155 s taking 65. The hug trigger answered 27 times,
+and none of it changed the result: a Rivet at his skin is not struck by a `spin_kick` (range 2.7 from the
+centre) or `jab`/`cross` (the windup and reload rows registered no answer against the hug bot). The lever to try next is not another reaction row but a close row that reaches a
+hugger: a short-range grab or shove (a new attack row, quick, a wide cone from the skin), or a hug
+answer that turns the facing bias (`face_deg` for Torque's close rows) so the existing rows connect;
+it needs a play to tune, so it is left as a proposal.
+
+`krump_moves.gd` and `torque_moves.gd` keep their own swing answers (a dodge step, a hop out): they are
+movements in the idle step, not picks, and outside this lot's write set; see brain.md.

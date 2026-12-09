@@ -47,5 +47,8 @@ func telemetry(brain: BossBrain) -> Dictionary:
 	out["far_share"] = snappedf(float(far) / float(maxi(ticks, 1)), 0.001)
 	out["idle_longest"] = idle_longest
 	out["idle_share"] = snappedf(float(idle_total) / float(maxi(ticks, 1)), 0.001)
-	out["feel"] = feel.telemetry(_idle)
+	var gauge: Dictionary = feel.telemetry(_idle)
+	if brain != null:  # the instant layer's latency rides the feel block (tools/bosses/feel.mjs)
+		gauge.merge(brain.reactions.telemetry())
+	out["feel"] = gauge
 	return out
