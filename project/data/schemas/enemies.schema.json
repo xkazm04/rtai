@@ -211,6 +211,103 @@
             "minimum": 0,
             "type": "number"
           },
+          "reacts": {
+            "additionalProperties": false,
+            "description": "--squad-reads=on (FoeReacts): instant answers to Rivet's hands. punish = Rivet's swing ended without a hit and the foe is within range_m: it may attack now (chance, then cooldown_s before the next roll; token and cooldown held for window_s). evade = Rivet winds up at the foe within range_m: step (a sidestep of step_m) or brace (turn to Rivet and plant, a shield raised). push = Rivet reloads and the foe is within range_m: its ring tightens by press (0..1). Absent key = off for the archetype.",
+            "properties": {
+              "evade": {
+                "additionalProperties": false,
+                "properties": {
+                  "chance": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "cooldown_s": {
+                    "maximum": 30,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "mode": {
+                    "enum": [
+                      "step",
+                      "brace"
+                    ]
+                  },
+                  "range_m": {
+                    "maximum": 30,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "step_m": {
+                    "maximum": 6,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "mode",
+                  "range_m",
+                  "chance",
+                  "cooldown_s"
+                ],
+                "type": "object"
+              },
+              "punish": {
+                "additionalProperties": false,
+                "properties": {
+                  "chance": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "cooldown_s": {
+                    "maximum": 30,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "range_m": {
+                    "maximum": 30,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "window_s": {
+                    "maximum": 5,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "range_m",
+                  "chance",
+                  "cooldown_s",
+                  "window_s"
+                ],
+                "type": "object"
+              },
+              "push": {
+                "additionalProperties": false,
+                "properties": {
+                  "press": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "range_m": {
+                    "maximum": 40,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "range_m",
+                  "press"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
           "rear_mult": {
             "description": "Damage multiplier inside the rear 90 degrees. Defaults to 1.",
             "minimum": 1,

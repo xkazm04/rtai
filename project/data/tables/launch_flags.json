@@ -1396,6 +1396,23 @@
       "sim": false,
       "status": "live"
     },
+    "gauntlet_boss": {
+      "added": "2026-12-09",
+      "area": "03",
+      "before": "off",
+      "default": "on",
+      "flag": "--gauntlet-boss",
+      "kind": "arm",
+      "lane": "perfect-2026-12-08",
+      "note": "the gauntlet's boss wave fields a real boss (features/bosses, the boss brain on: Torque) in place of the war machine; off = the old war-machine wave",
+      "retire": "owner verdict at the live play",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "ghost": {
       "added": "2026-12-02",
       "area": "03",
@@ -3395,6 +3412,24 @@
       "retire": "keep: dev",
       "sim": false,
       "status": "live"
+    },
+    "squad_reads": {
+      "added": "2026-12-09",
+      "area": "04",
+      "before": "off",
+      "decision": "2026-12-09 DECISION combat squad-reads",
+      "default": "off",
+      "flag": "--squad-reads",
+      "kind": "experiment",
+      "lane": "perfect-combat",
+      "note": "rank-and-file foes answer Rivet's hands the tick they see them (RivetRead): punish a whiff, evade a wind-up (shield carriers brace), push on a reload; per-archetype rows in enemies.json `reacts`; off = no row read, squad untouched",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "stance": {
       "added": "2026-12-05",

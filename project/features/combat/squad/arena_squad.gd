@@ -11,6 +11,8 @@ var shield_cover: FoeShieldCover = FoeShieldCover.new()
 var rockets: FoeRocketFlight = FoeRocketFlight.new()
 ## wk 04: foes arriving by car (07's VC-17 asks through it; FoeArrivals).
 var arrivals: FoeArrivals = FoeArrivals.new()
+## --squad-reads: instant answers to Rivet's hands (default off, untouched).
+var reacts: FoeReacts = FoeReacts.shipped()
 var pit: EnemyPit = EnemyPit.new(EnemyRoster.shipped(EnemyRoster.TABLE, true), null)
 var minds: Dictionary[int, SquadMind] = {}
 var gaits: FoeGaitDrive = FoeGaitDrive.new(pit.roster)
@@ -151,6 +153,8 @@ func step(h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
 	if mind.rocket != null:
 		return mind.rocket.step(mind, h, arena, self, _map)
 	var shot: Shot
+	if reacts.enabled and reacts.step(mind, h, arena, pit, _map):
+		return null
 	if mind.shield != null:
 		mind.shield.step(mind, h, arena, _map)
 	elif mind.sig is FoeSigPlant and (mind.sig as FoeSigPlant).engages(mind, h, self):

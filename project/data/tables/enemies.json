@@ -27,6 +27,25 @@
       "production_damage": 0,
       "production_weapon": "assault-rifle",
       "reaction_s": 0.45,
+      "reacts": {
+        "evade": {
+          "chance": 0.5,
+          "cooldown_s": 2.5,
+          "mode": "step",
+          "range_m": 4,
+          "step_m": 1.6
+        },
+        "punish": {
+          "chance": 0.6,
+          "cooldown_s": 3,
+          "range_m": 8,
+          "window_s": 0.5
+        },
+        "push": {
+          "press": 0.4,
+          "range_m": 14
+        }
+      },
       "shield_front_mult": 1,
       "signature": {
         "hide_s": 0.6,
@@ -65,6 +84,25 @@
       "production_damage": 2.4,
       "production_weapon": "assault-rifle",
       "reaction_s": 0.35,
+      "reacts": {
+        "evade": {
+          "chance": 0.5,
+          "cooldown_s": 2.5,
+          "mode": "step",
+          "range_m": 3,
+          "step_m": 1.4
+        },
+        "punish": {
+          "chance": 0.7,
+          "cooldown_s": 3,
+          "range_m": 3,
+          "window_s": 0.5
+        },
+        "push": {
+          "press": 0.3,
+          "range_m": 12
+        }
+      },
       "shield_front_mult": 0.2,
       "signature": {
         "kind": "wall",
@@ -107,6 +145,25 @@
       "production_damage": 0,
       "production_weapon": "assault-rifle",
       "reaction_s": 0.3,
+      "reacts": {
+        "evade": {
+          "chance": 0.4,
+          "cooldown_s": 3,
+          "mode": "step",
+          "range_m": 4,
+          "step_m": 1.6
+        },
+        "punish": {
+          "chance": 0.5,
+          "cooldown_s": 3,
+          "range_m": 9,
+          "window_s": 0.5
+        },
+        "push": {
+          "press": 0.4,
+          "range_m": 16
+        }
+      },
       "shield_front_mult": 1,
       "signature": {
         "flank_deg": 0,
@@ -146,6 +203,18 @@
       "production_damage": 3.6,
       "production_weapon": "assault-rifle",
       "reaction_s": 0.6,
+      "reacts": {
+        "punish": {
+          "chance": 0.6,
+          "cooldown_s": 3,
+          "range_m": 3,
+          "window_s": 0.5
+        },
+        "push": {
+          "press": 0.3,
+          "range_m": 12
+        }
+      },
       "resist": {
         "blast": 1.5,
         "blunt": 1.3,
@@ -191,6 +260,18 @@
       "production_damage": 0,
       "production_weapon": "assault-rifle",
       "reaction_s": 0.5,
+      "reacts": {
+        "punish": {
+          "chance": 0.5,
+          "cooldown_s": 3.5,
+          "range_m": 9,
+          "window_s": 0.5
+        },
+        "push": {
+          "press": 0.3,
+          "range_m": 14
+        }
+      },
       "resist": {
         "blast": 1.5,
         "fire": 0.7,
@@ -247,6 +328,25 @@
       "production_only": true,
       "production_weapon": "assault-rifle",
       "reaction_s": 0.3,
+      "reacts": {
+        "evade": {
+          "chance": 0.5,
+          "cooldown_s": 2.5,
+          "mode": "step",
+          "range_m": 4,
+          "step_m": 1.6
+        },
+        "punish": {
+          "chance": 0.6,
+          "cooldown_s": 3,
+          "range_m": 8,
+          "window_s": 0.5
+        },
+        "push": {
+          "press": 0.4,
+          "range_m": 14
+        }
+      },
       "shield_front_mult": 1,
       "signature": {
         "kind": "shift",
@@ -383,6 +483,24 @@
       "preferred_m": 1.5,
       "production_damage": 28,
       "reaction_s": 0.6,
+      "reacts": {
+        "evade": {
+          "chance": 0.7,
+          "cooldown_s": 3,
+          "mode": "brace",
+          "range_m": 3.5
+        },
+        "punish": {
+          "chance": 0.5,
+          "cooldown_s": 3.5,
+          "range_m": 3.5,
+          "window_s": 0.5
+        },
+        "push": {
+          "press": 0.3,
+          "range_m": 10
+        }
+      },
       "resist": {
         "blast": 1.5,
         "fire": 0.5,

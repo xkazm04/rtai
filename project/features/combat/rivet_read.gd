@@ -34,7 +34,9 @@ var _was: Dictionary[StringName, int] = {}
 
 ## The read StagePilot feeds for `arena`, or null before it has fed one.
 static func of(arena: CombatArena) -> RivetRead:
-	var r: RivetRead = arena.rivet.get_meta(META, null)
+	if not arena.rivet.has_meta(META):
+		return null
+	var r: RivetRead = arena.rivet.get_meta(META)
 	return r
 
 
