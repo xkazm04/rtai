@@ -243,3 +243,11 @@ At the base the fight on foot was one string on repeat: of the human bot's 89 pi
 | The hunt (car) | from range and with the car's mass: coin strings, the ram, the spin, the shunt, the gang's swat | the car's own heading and tyre marks; it stalls when his stance breaks; the hood smokes as it wears |
 | The court (on foot, three of the gang) | strings of three with two endings, a breath of 1 s after each, the megaphone blast through cover | the leap down from the throne; thrown plates; coins knocked off him |
 | The king alone | strings of four, breaths of 0.45 s, and the second slam: `frenzy_slam` (0.9 s tell, a 2.6 m ring led 0.25 s, 20 hp, recovery 1.3 s) chains off `duel_slam`, so leaving the first ring is not the end of it | the roar as the phase turns (three stomps with dust rings, a spilled purse, vermilion rings), then steam off him every 16 ticks |
+
+### Polish (cycle 8)
+- Under a card view the rig's top-down arm parts hung out beside his bust like a placard on a stick (the hand
+  part is the press plate); they are hidden there (`KingFooting.HIDE_ARMS`): `KingPlates` shows his plates.
+- The marks sound, from cues the game already has, through the fight's own `AudioService` (BossMusic's):
+  footfalls of the run, the push-off and the stop are `footstep`, a landing is `ghost_press_land`, a sliding or
+  spinning tyre is `tyre_screech` (`KingGroundFx.CUES`). Checked only as a difference in the film's audio track,
+  not by ear.

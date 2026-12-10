@@ -6,6 +6,9 @@ extends RefCounted
 
 const META: StringName = &"king_motion"
 const PUMP_EVERY: int = 30
+## Under a card view the rig's top-down arm parts hang out beside his bust like a placard on a
+## stick (the hand part is the press plate); true hides them: KingPlates shows his plates.
+const HIDE_ARMS: bool = true
 const STEAM_EVERY: int = 16
 
 var motion: KingMotion = KingMotion.new()
@@ -76,6 +79,11 @@ func _struck(fight: BossFight) -> void:
 ## card, arms) leans, squashes and lifts about his ground point; the legs take the forced row.
 func apply(rig: CutRig) -> void:
 	var m: KingMotion = motion
+	var bare: bool = rig.head_card == null or not rig.head_card.visible
+	for side: RigLimbs in rig.sides:  # under a card his blows are KingPlates': no dangling arm parts
+		for part: Sprite2D in [side.upper, side.fore, side.hand]:
+			if part != null:
+				part.visible = bare or not HIDE_ARMS
 	rig.set_meta(KingLegsCard.META_FORCE, m.legs_row)
 	rig.set_meta(META, m)
 	if rig.torso == null:

@@ -36,6 +36,15 @@ const STEAM_UP: Vector2 = Vector2(0.0, -86.0)
 ## Kinds that scuff the street, and the scuff's length (px).
 const SCUFFS: Dictionary[StringName, float] = {&"stop": 20.0, &"skid": 9.0}
 const FOOT_PX: float = 7.0
+## n37: what a mark sounds like, from cues the game already has (audio_cues.json): his footfalls
+## are steps on concrete, a landing is the press slam's, a sliding tyre screeches. {} = silent.
+const CUES: Dictionary[StringName, StringName] = {
+	&"step": &"footstep",
+	&"push": &"footstep",
+	&"stop": &"footstep",
+	&"land": &"ghost_press_land",
+	&"tyre": &"tyre_screech",
+}
 
 ## [at px, drift px, born tick, radius px]
 var _puffs: Array[Array] = []
@@ -45,6 +54,7 @@ var _scuffs: Array[Array] = []
 var _coins: Array[Array] = []
 var _now: int = 0
 var _n: int = 0
+var _sound: AudioService = null
 
 
 ## Takes KingMotion's marks of this step ([kind, where m, which way]) at sim tick `now`.
@@ -52,6 +62,7 @@ func take(marks: Array[Array], now: int) -> void:
 	_now = now
 	for m: Array in marks:
 		var kind: StringName = m[0]
+		_voice(kind)
 		var where: Vector2 = m[1]
 		var at: Vector2 = BossView.ink_px(where)
 		var dir: Vector2 = m[2]
@@ -93,6 +104,19 @@ func _throw(kind: StringName, at: Vector2, dir: Vector2) -> void:
 		var far: float = 0.5 + fposmod(float(_n) * 0.381966, 1.0)
 		var drift: Vector2 = Vector2.from_angle(back + u * spread) * reach * far
 		_puffs.append([at + drift * 0.25, drift, _now, size * (0.7 + 0.6 * far)])
+
+
+## The mark's sound, through the boss fight's own AudioService (BossMusic's: a second service
+## would take the listener); none found (a unit test, a view without the music): silent.
+func _voice(kind: StringName) -> void:
+	if not CUES.has(kind) or not is_inside_tree():
+		return
+	if _sound == null:
+		for n: Node in get_tree().root.find_children("*", "BossMusic", true, false):
+			_sound = (n as BossMusic).service
+	if _sound != null:
+		@warning_ignore("return_value_discarded")
+		_sound.cue(CUES[kind], _sound.listener_m, _now)
 
 
 ## Coins thrown the way the blow went (a purse: all round), scattered by the golden ratio.

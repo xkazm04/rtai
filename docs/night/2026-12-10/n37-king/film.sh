@@ -24,7 +24,8 @@ KING_OUT="$out" KING_STILLS="$stills" KING_CAM="$cam" timeout 1500 "$GODOT" "${h
   --boss-brain=on --duel-kit=on --stance=on "${extra[@]}" > "$out/film.log" 2>&1
 code=$?
 if [ $movie = 1 ] && [ -f "$out/take.avi" ]; then
-  /c/ffmpeg/bin/ffmpeg -y -loglevel error -i "$out/take.avi" -an -c:v libx264 -pix_fmt yuv420p -crf 24 "$out/take.mp4" && rm -f "$out/take.avi" "$out/take.wav"
+  [ -n "${KING_WAV:-}" ] && /c/ffmpeg/bin/ffmpeg -y -loglevel error -i "$out/take.avi" -vn -ac 1 -ar 8000 "$out/take.wav"
+  /c/ffmpeg/bin/ffmpeg -y -loglevel error -i "$out/take.avi" -an -c:v libx264 -pix_fmt yuv420p -crf 24 "$out/take.mp4" && rm -f "$out/take.avi"
 fi
 grep -c "SCRIPT ERROR" "$out/film.log" | sed 's/^/script errors: /'
 echo "film $name: exit $code, $(ls "$out" | wc -l) files in $out"

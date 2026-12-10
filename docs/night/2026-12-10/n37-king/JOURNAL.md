@@ -112,3 +112,10 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
 - By eye (c7-arc/): the roar's rings read once thickened; the steam I could not confirm in the 25 s take (the phase
   ended 49 ticks after the turn in that seed). The frenzy slam did not fire in the filmed seed (cooldown 5 s and
   Rivet in his face): UNSEEN on film, proven only by the chain test.
+
+## Cycle 8 (00:05 - 00:25): polish seen at 64 px/m
+- 64 px/m take (c8-64): the dash and the jab read; a gold plate on a stick hung beside his bust (the rig's arm
+  parts under the card): hidden under a card view (KingFooting.HIDE_ARMS).
+- Sounds for the marks through BossMusic's AudioService (a second service would steal the listener): footstep,
+  ghost_press_land, tyre_screech. Verified only as RMS differences in the movie's audio (film.sh KING_WAV=1);
+  NOT heard. If it grates, `KingGroundFx.CUES = {}` silences it.
