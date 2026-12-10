@@ -1,0 +1,54 @@
+# n37 lane KRONK: journal (night of 2026-12-10, ends 10:00 on 2026-12-11)
+
+Brief: `C:\Users\kazda\kiro\gtai-n37\briefs\common.md` + `kronk.md`. Slot `gtai-wt/n37-kronk`, branch `n37-kronk`,
+base `df26dcc87`. Takes go to `C:\Users\kazda\kiro\gtai-masters\n37\kronk\`. Close-out starts 09:15.
+
+How to run (every command: `export GODOT_BIN=...gtai-spike\tools\godot\Godot_v4.7.2-stable_win64_console.exe` and
+`source C:/Users/kazda/kiro/gtai-cap/gov/env.sh &&` first):
+- numbers: `node tools/bosses/numbers.mjs --boss=kronk --bots=duel,humanduel --seeds=1-3 --game-flag=--boss-brain=on --game-flag=--duel-kit=on --game-flag=--stance=on --feel-out=evidence/bosses/n37-<label>-kronk.json --label=n37-<label> --out=build/bosses/n37-<label>` (flank bots `orbit,hug,kite` seeds 1-2, a second call)
+- film: `node tools/film/film.mjs arena --lock=off --ppm=32 --view=tilt --out=build/film/<name> --ticks=<n> --movie -- --bot=boss --boss=kronk --boss-brain=on --duel-kit=on --stance=on --bot-human --bot-style=duel`
+
+## 21:59 start
+
+Read both briefs, kronk.md, brain.md, feel.md, the Kronk code.
+
+Premise check on grounding (brief's suspect confirmed in the sheet, not yet on film): the war machine's planted
+walk sheet moves its stance foot 19.3 px a frame in the side column (15.5 front/back, 17.6 three-quarter). At
+2.4x on the 48 px/m ink scale that is 0.965 m of ground a frame; `KronkBodyView.STRIDE_M` advances a frame every
+0.55 m. So the stance foot slides forward 0.55 m inside each frame and jumps back 0.965 m at each frame change:
+about 2.2 m of foot slide per metre walked (KronkGait's meter, `planted = false`). No shadow under the body, no
+footfall, instant starts and stops, the boom is rigidly glued to the facing.
+
+## 22:10 baseline (n37-base, `evidence/bosses/n37-base-kronk.json`)
+
+| bot | downed | ttk s | taken | deaths | picks/min | entropy | dead <0.5/0.5-1/1-2/>=2 | instant n / missed |
+|---|---|---|---|---|---|---|---|---|
+| duel (1-3) | 3/3 | 74.3 | 41.8 | 0 | 31.2 | 2.407 | 53/28/52/0 | 32 / 54 |
+| humanduel (1-3) | 3/3 | 83.6 | 219.7 | 5 | 27.6 | 2.645 | 53/27/52/4 | 24 / 44 |
+| orbit (1-2) | 2/2 | 209.4 | 270.5 | 4 | 22.7 | 2.616 | 40/30/105/4 | 1 / 35 |
+| hug (1-2) | 2/2 | 188.4 | 292 | 5 | 26.8 | 2.261 | 18/61/92/2 | 0 / 40 |
+| kite (1-2) | 0/2 | - | 345 | 5 | 23.4 | 2.428 | 41/57/100/2 | 2 / 39 |
+
+(The cap here is 240 s, numbers.mjs's default for kronk, so orbit and hug do down him, late.)
+
+## 22:30 cycle 1: grounding, view only (commit "the giant's feet stay where he puts them")
+
+- `KronkGait` (new): a walk frame per measured stride of the sheet column (0.775 / 0.88 / 0.965 m), the legs'
+  shear inside a frame so the stance foot stays put, footfalls every 4th frame, steps while turning in place
+  (feet on a 1.3 m circle), a stop that runs on to a two-footed frame and stands mid-frame. Its meter:
+  stance-foot slide per metre walked: before (planted = false) > 2.0 m/m, after 0 on a straight walk and a dash
+  (`test_kronk_gait.gd`).
+- `KronkTrunk` (new): the sheet cell as two quads (trunk leans, legs shear, the trunk dips on a footfall).
+- `KronkSteps` (new): a dent, a shock ring and dust per footfall. `KronkWeight`: a small camera kick per
+  footfall through the view's FeelCam (none under --feel=off).
+- `KronkBodyView`: a shadow ellipse under him; lean = behind a start, ahead of a stop, into a walk.
+- Film: `build/film/base-kite32` vs `build/film/c1-kite32` (kite bot, 32 px/m, 720 ticks, seed 20261109).
+  Seen in world-fixed crops (ticks 644-654): the rear striped foot holds its spot for about 10 ticks while the
+  body moves on 22 px, then lifts. Before, feet changed shape under a gliding body. The shadow reads but is
+  faint; the legs stretch visibly at full shear (a look to judge in motion).
+- Keeper: `gtai-masters/n37/kronk/c1_grounding_before_after_kite32.mp4`.
+
+Found while filming (not fixed yet): with the film's pistol every hit sets a 6-tick stun on the boss body, and
+`BossHook._stun_check` turns it into `fight.daze(6)`: the giant halts 0.1 s per pistol round and a tell is
+cancelled by it (17 dazes in 12 s). The numbers bots show 0 dazes (other weapons), so the tables never saw it.
+Next: cycle 2 = weight in the sim (he shrugs light stuns, speed ramps, the lurch gets a crouch and a landing).
