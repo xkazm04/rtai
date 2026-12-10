@@ -76,3 +76,11 @@ func test_a_blow_cut_short_has_no_second_beat() -> void:
 	_fight.cut_short()  # a parry of the first beat
 	assert_eq(_echo.step(_arena, _fight), 0.0)
 	assert_eq(_echo.landed, 0)
+
+
+func test_a_rivet_the_first_beat_struck_is_not_struck_again() -> void:
+	_fight.landed = true
+	var before: float = _arena.rivet.hp
+	assert_eq(_echo.step(_arena, _fight), 0.0)
+	assert_eq(_arena.rivet.hp, before)
+	assert_eq(_echo.landed, 0)

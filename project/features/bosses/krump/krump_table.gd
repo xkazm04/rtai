@@ -45,6 +45,8 @@ var echo_guard_drain: float = 0.0
 ## How each body meets the ground (KrumpGait.setup): the suit's and the general's rows.
 var gait_suit: Dictionary = {}
 var gait_general: Dictionary = {}
+## His rhythm per phase id (KrumpTempo.setup).
+var tempo: Dictionary = {}
 
 
 static func shipped() -> KrumpTable:
@@ -81,6 +83,14 @@ static func from_table(t: DataTable) -> KrumpTable:
 	k.dodge_ticks = maxi(BossAttack.ticks(t.num(dg, "s")), 1)
 	k.dodge_cd = BossAttack.ticks(t.num(dg, "cd_s"))
 	k.wreck_m = t.num(t.raw, "wreck_m")
+	_rest(k, t)
+	if not t.ok():
+		Log.warn("bosses", "krump.json: %s" % ", ".join(t.errors()))
+	return k
+
+
+## The second beat, and the rows other classes read whole (gait, tempo).
+static func _rest(k: KrumpTable, t: DataTable) -> void:
 	var echo: Dictionary = t.object(t.raw, "echo")
 	k.echo_attack = StringName(t.text(echo, "attack"))
 	k.echo_after = maxi(BossAttack.ticks(t.num(echo, "after_s")), 1)
@@ -90,6 +100,4 @@ static func from_table(t: DataTable) -> KrumpTable:
 	var gait: Dictionary = t.object(t.raw, "gait")
 	k.gait_suit = t.object(gait, "suit")
 	k.gait_general = t.object(gait, "general")
-	if not t.ok():
-		Log.warn("bosses", "krump.json: %s" % ", ".join(t.errors()))
-	return k
+	k.tempo = t.object(t.raw, "tempo")

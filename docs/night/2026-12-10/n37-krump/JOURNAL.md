@@ -60,3 +60,34 @@ Files: `evidence/bosses/n37-base-krump.json`, `build/bosses/n37-base-a|b/`.
 - Sim untouched: scenarios --changed 5/5 ok, unit --changed 37 ok, kite baseline re-run after the edit matches the afterd3 row (0/2, 249, 11).
 - Lint: gdformat/gdlint clean, debt ok (gait at exactly 200 lines).
 - Next: cycle 2 = why the human bot dies (per-blow hp and deaths per phase in KrumpHook telemetry), then tempo (pressure and breath).
+
+## Cycle 2 (22:40-23:35) why a person dies, and the answers: commit "bosses(krump): a person can read him"
+
+Tools made: `KrumpHook` telemetry `boss_krump.hp_by` ("phase:blow" -> hp), `deaths_by`, `death_chains` (the blows of the last 6 s before each
+death). `node build/probe.js <numbers out dir> <bot> <a-b>` prints them (scratch; rewrite from the telemetry keys if lost).
+Seeds are noisy (one change reshuffles every fight: 126..461 hp taken per fight on 5 seeds), so decisions were taken on 10 seeds.
+
+Found (premises checked in code, not in the brief):
+1. The lunge's "parry timing" is not the lunge, it is the duel BOT: `BossBotDuel.guards` raises the guard on the first ACTIVE tick of a
+   charge, the parry window is 8 ticks, the lunge travelled up to 24. Not fixed in the bot (shared yardstick, four lanes measure with it);
+   the lunge became a fencer's lunge instead (2.5-5 m, 30 m/s, <= 8 ticks of travel: "parry the launch"). 58 % -> 36-42 % on the human bot.
+2. On foot he threw the SUIT's reactions (fist_jab, megaphone, shield charge): `BossReactions` is built once from the boss row. Swapped at the eject.
+3. One fight in five on the new RNG course never ended: he ejects 3.4 m behind the suit whatever is there, and landed behind the parade wall.
+   `KrumpLanding` (also possible on the base).
+4. The backhand's second beat hit a Rivet the first had hit (25 hp from one quick tell). Skipped now.
+5. The stomp (0.2 s window) could not be rolled. 0.05 s now: roll on the slam.
+6. The human bot's floor: it does not read 30 % of tells at all, so intake ~ 0.3 x everything thrown. Only rhythm moves that: `KrumpTempo`
+   (burst, breath, gloat after a heavy hit or a kill, a heavy blow is the last beat of its burst, per-phase rows = an arc).
+
+humanduel, 10 seeds: baseline-equivalent probe (5 seeds) 306 hp / fight, 11 deaths in 5 -> tempo+landing+lunge+stomp 228 hp, 16 deaths in 10
+-> + arc and heavy-ends-burst: 158 hp, 9 deaths in 10, ttk 66.9 s, 10/10 downed. Picks/min 36 -> 30.6; calm stretches >= 2 s: 0 -> 30 of 369.
+Per blow landed/tried (10 seeds): jab 33/85, cross 11/38, backhand 21/45, stomp 11/49, megaphone 6/12, charge 3/9, airstrike 0/9,
+lunge 9/25, sabre_back 12/29, sabre_cut 10/22, sidearm 12/13 (mostly blocked chips).
+Not done / open: the perfect duel bot still takes ~11 hp (it parries or blocks everything it is told; a readable mix-up cannot cost a perfect
+reader, only chip can). Body language (`KrumpPose`) is in but only judged on stills.
+Cycle-2 set (`evidence/bosses/n37-c2-krump.json`): humanduel s1-3 3/3, 77.1 s, taken 217, deaths 4 (base 9); duel 3/3, 59.8 s, taken 11, 0;
+orbit 0/2 taken 128 deaths 8 (9); hug 0/2 226, 7 (10); kite 0/2 157, 8 (11). The shooters die of their own rounds off the medal (3 hp each,
+chains of 6-9 `krump_medal`), not of his blows; against them the tempo made him passive (13 picks/min, idle 63 %): next = no breath for a far Rivet.
+Unit --changed: all green except `test_city_cop_fire` / `test_city_police_run` (3 cases, "Out of bounds get index 6 on PackedInt32Array" in the
+native-vs-reference path): the slot's DLLs are older than the last native/ commit, not mine (noted once, as the brief says). Scenarios --changed 6/6.
+Feel telemetry note: `instant n 0` in this set is an artifact (the reactions object is replaced at the eject and its counters start again).

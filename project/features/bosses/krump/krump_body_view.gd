@@ -24,13 +24,12 @@ const MAN_FEET_K: float = 0.975
 ## How high each body rides mid-step and at full lift (m), and how far it leans (rad).
 const SUIT_RIDE: Vector3 = Vector3(0.16, 0.6, 0.09)
 const MAN_RIDE: Vector3 = Vector3(0.05, 0.4, 0.2)
+## The general's blows move his body this much of the suit's.
+const MAN_POSE_K: float = 0.45
 ## The jet pack's height on the suit (share of its cell).
 const JET_UP_K: float = 0.4
 ## Frames the medal flashes after it turned a round back.
 const FLASH_FRAMES: int = 8
-## Frames the general flies from the cockpit to the floor when he ejects, and the arc's height (m).
-const EJECT_FRAMES: int = 26
-const EJECT_UP_M: float = 4.5
 
 var _suit: Texture2D = null
 var _man: Texture2D = null
@@ -40,6 +39,7 @@ var _paint: KrumpDraw = KrumpDraw.new()
 var _floor: KrumpFloor = KrumpFloor.new()
 var _tint: Color = Color.WHITE
 var _tick: int = -1
+var _stomped: bool = false
 ## Frames since he ejected (-1 in the suit).
 var _eject: int = -1
 
@@ -71,7 +71,9 @@ func _process(_delta: float) -> void:
 			var at: Vector2 = m.gait.events_at[i]
 			_floor.add(m.gait.events[i], at, m.gait.heading, fight.body.radius_m * 2.0)
 	_floor.age()
-	_body.transform = _stance(m.gait, SUIT_RIDE if not m.ejected else MAN_RIDE)
+	var pose: KrumpPose = KrumpPose.of(fight, MAN_POSE_K if m.ejected else 1.0)
+	_stomp_dust(pose)
+	_body.transform = _stance(m.gait, SUIT_RIDE if not m.ejected else MAN_RIDE, pose)
 	_ground.queue_redraw()
 	_body.queue_redraw()
 
@@ -98,12 +100,15 @@ func _draw_body() -> void:
 	var b: Fighter = fight.body
 	_tint = KrumpDraw.OLIVE if fight.state != BossFight.State.DOWN else KrumpDraw.DOWN
 	if m.ejected:
-		_figure(_body, _man, b.pos + _eject_lift(m), b.facing, m.gait.frame())
-		if _eject >= EJECT_FRAMES:
+		var fly: Vector2 = KrumpEject.lift(fight, m, _eject)
+		_figure(_body, _man, b.pos + fly, b.facing, m.gait.frame())
+		if _eject >= KrumpEject.FRAMES:
 			_paint.sabre(_body, fight)
+		if m.tempo.left > 0 and m.tempo.gloating:
+			_paint.breath(_body, b.pos, MAN_CELL_M * 0.75, fight.now(), true)
 		return
-	if _ejecting():  # the suit shudders while he reaches for the handle
-		b = _shaken(b)
+	if KrumpEject.running(fight):  # the suit shudders while he reaches for the handle
+		b = KrumpEject.shaken(fight)
 	var up: bool = KrumpShield.up(fight, false)
 	var flash: bool = fight.now() - m.shield.last_tick <= FLASH_FRAMES
 	if b.facing.y < 0.0:  # his back to the camera: the shield is behind the body
@@ -114,6 +119,8 @@ func _draw_body() -> void:
 		_paint.shield(_body, b, SUIT_CELL_M, up, flash)
 	if flash:
 		_paint.spark(_body, m.shield.last_at, SUIT_CELL_M)
+	if m.tempo.left > 0 and fight.state == BossFight.State.IDLE:
+		_paint.breath(_body, b.pos, SUIT_CELL_M, fight.now(), m.tempo.gloating)
 	if m.gait.pose == KrumpGait.Pose.AIR:
 		var pack: Vector2 = Vector2(0.0, -SUIT_CELL_M * JET_UP_K * 0.819)  # m up the screen
 		_floor.jets(_body, b.pos + pack, m.gait.heading, b.radius_m, fight.now())
@@ -124,7 +131,7 @@ func _draw_ground() -> void:
 		return
 	var m: KrumpMoves = moves()
 	_floor.draw(_ground)
-	var flying: bool = m.ejected and _eject < EJECT_FRAMES
+	var flying: bool = m.ejected and _eject < KrumpEject.FRAMES
 	if fight.state != BossFight.State.DEFEATED and not flying:
 		_floor.shadow(_ground, fight.body.pos, fight.body.radius_m, m.gait.lift)
 		if not m.ejected:
@@ -135,39 +142,25 @@ func _draw_ground() -> void:
 
 
 ## The body's transform about its feet for this frame: up with the step's bob and the lift, turned
-## and stretched by the lean along his path, squashed while a landing plants. `ride` = (bob m,
-## lift m, lean rad).
-func _stance(g: KrumpGait, ride: Vector3) -> Transform2D:
+## and stretched by the lean along his path, squashed while a landing plants, and thrown about
+## by the blow he is in (KrumpPose). `ride` = (bob m, lift m, lean rad).
+func _stance(g: KrumpGait, ride: Vector3, pose: KrumpPose) -> Transform2D:
 	var feet: Vector2 = KrumpDraw.px(fight.body.pos)
-	var up: float = (g.bob() * ride.x + g.lift * ride.y) * KrumpDraw.PX
-	var squash: float = 0.07 * g.plant
-	var lean: Vector2 = g.heading * g.lean
+	var up: float = (g.bob() * ride.x + g.lift * ride.y + pose.up) * KrumpDraw.PX
+	var squash: float = 0.07 * g.plant + pose.squash
+	var lean: Vector2 = g.heading * g.lean + pose.dir * pose.lean * 0.8
 	var size: Vector2 = Vector2(1.0 + squash, 1.0 - squash + 0.05 * lean.y)
-	var t: Transform2D = Transform2D(lean.x * ride.z, size, 0.0, Vector2.ZERO)
-	return Transform2D(0.0, feet + Vector2(0.0, -up)) * t * Transform2D(0.0, -feet)
+	var t: Transform2D = Transform2D(lean.x * ride.z + pose.tip, size, 0.0, Vector2.ZERO)
+	var shift: Vector2 = KrumpDraw.px(Vector2(pose.shift.x, pose.shift.y * KrumpFloor.FLAT))
+	return Transform2D(0.0, feet + shift + Vector2(0.0, -up)) * t * Transform2D(0.0, -feet)
 
 
-## The transition into the last stand is running.
-func _ejecting() -> bool:
-	return fight.state == BossFight.State.TRANSITION and fight.phase == fight.spec.phases.size() - 2
-
-
-## The suit's body, shaken sideways for the frame (a copy: the view never moves the sim's body).
-func _shaken(b: Fighter) -> Fighter:
-	var copy: Fighter = Fighter.make(Fighter.Kind.BOSS, b.id, b.pos, b.hp)
-	copy.radius_m = b.radius_m
-	copy.facing = b.facing
-	copy.pos.x += 0.12 * (1.0 if fight.now() % 6 < 3 else -1.0)
-	return copy
-
-
-## The first frames on foot: he flies from the cockpit over the suit's back to where he lands.
-func _eject_lift(m: KrumpMoves) -> Vector2:
-	if _eject < 0 or _eject >= EJECT_FRAMES:
-		return Vector2.ZERO
-	var k: float = float(_eject) / float(EJECT_FRAMES)
-	var back: Vector2 = (m.wreck_at - fight.body.pos) * (1.0 - k)
-	return back + Vector2(0.0, -EJECT_UP_M * (1.0 - k * k))
+## The stomp comes down: dust and a mark where the foot lands, once.
+func _stomp_dust(pose: KrumpPose) -> void:
+	var flat: bool = pose.squash >= KrumpPose.STOMP_SQUASH and fight.state == BossFight.State.ACTIVE
+	if flat and not _stomped:
+		_floor.add(KrumpGait.Event.LAND, fight.body.pos, Vector2.DOWN, fight.body.radius_m * 3.0)
+	_stomped = flat
 
 
 ## One cell of `sheet` standing on `at` (metres), `cell_m` tall, facing `facing`, in `_tint`.

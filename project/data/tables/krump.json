@@ -1,5 +1,5 @@
 {
-  "doc": "General Krump (finale boss) only: the numbers the shared boss rows cannot hold, metres and seconds (KrumpTable turns them into 60 Hz ticks); docs/bosses/krump.md is the design. shield: the medal shield of the suit. A round of Rivet's that meets it (inside radius + reach_m of his centre, within arc_deg of his facing) while it is up (any state but an attack's recovery, a stance break or a transition; never once he has ejected) flies back at speed_mps toward where Rivet will be (his velocity x the flight time x lead_k), deals damage, dies after range_m; it is a small enemy round, so a roll passes it and the raised guard deflects it. strikes: an airstrike's extra shells per phase (extra: one number per phase), each told tell_s on a ring of radius_m where Rivet is heading (his velocity x lead_s), every_s apart, landing damage once; nothing stays on the floor after. general: the last stand. radius_m and where he lands behind the suit (eject_m); brain: his own brain block on foot (the bosses.json brain keys); walk_k: his walk as a multiple of the row's move_mps with --boss-brain off; dodge: when Rivet starts a swing within reach_m and the dodge is off its cd_s, he hops m metres back and to a side over s seconds (no attack starts during the hop), so the swing whiffs and the lunge punishes it. wreck_m: the side of the empty suit's solid box. echo: the second beat of one of his blows (attack = its bosses.json id): after_s into its active window the arm whips back through the same cone at reach_k times its range for damage. It is one told blow with two beats: a roll through the first ends inside the second; the raised guard takes it whole (no hp, guard_drain off the guard's meter: the first beat already paid its chip), a parry of the first beat cancels it. gait: how each body meets the ground (KrumpGait; render and telemetry only, never the sim): stride_m = metres of travel per walk frame the legs cycle at, drawn_m = the stride the sheet draws at this body's scale (measured from the sheet: equal means a planted foot stays put), side_k = the shorter step sideways and backwards, rise_s = the lift into a jet dash, hop or lunge, skid_s = the plant after it, track_m = half the distance between the foot tracks.",
+  "doc": "General Krump (finale boss) only: the numbers the shared boss rows cannot hold, metres and seconds (KrumpTable turns them into 60 Hz ticks); docs/bosses/krump.md is the design. shield: the medal shield of the suit. A round of Rivet's that meets it (inside radius + reach_m of his centre, within arc_deg of his facing) while it is up (any state but an attack's recovery, a stance break or a transition; never once he has ejected) flies back at speed_mps toward where Rivet will be (his velocity x the flight time x lead_k), deals damage, dies after range_m; it is a small enemy round, so a roll passes it and the raised guard deflects it. strikes: an airstrike's extra shells per phase (extra: one number per phase), each told tell_s on a ring of radius_m where Rivet is heading (his velocity x lead_s), every_s apart, landing damage once; nothing stays on the floor after. general: the last stand. radius_m and where he lands behind the suit (eject_m); brain: his own brain block on foot (the bosses.json brain keys); walk_k: his walk as a multiple of the row's move_mps with --boss-brain off; dodge: when Rivet starts a swing within reach_m and the dodge is off its cd_s, he hops m metres back and to a side over s seconds (no attack starts during the hop), so the swing whiffs and the lunge punishes it. wreck_m: the side of the empty suit's solid box. echo: the second beat of one of his blows (attack = its bosses.json id): after_s into its active window the arm whips back through the same cone at reach_k times its range for damage. It is one told blow with two beats: a roll through the first ends inside the second; the raised guard takes it whole (no hp, guard_drain off the guard's meter: the first beat already paid its chip), a parry of the first beat cancels it. gait: how each body meets the ground (KrumpGait; render and telemetry only, never the sim): stride_m = metres of travel per walk frame the legs cycle at, drawn_m = the stride the sheet draws at this body's scale (measured from the sheet: equal means a planted foot stays put), side_k = the shorter step sideways and backwards, rise_s = the lift into a jet dash, hop or lunge, skid_s = the plant after it, track_m = half the distance between the foot tracks. tempo: his rhythm per phase id under --boss-brain (KrumpTempo; the parade teaches with short bursts and long breaths, the last stand is the fastest): he presses for a burst of blows (a whole number rolled from burst [min, max] per press), a heavy blow is always the last beat of its burst, then breathes for breath_s [min, max] seconds: no blow starts, he gives ground to back_m and circles; hurt_end hits taken in a breath end it. A blow that takes 17 % of Rivet's health or more, and a Rivet he has just destroyed, are followed by a gloat of gloat_s (he stands and crows; for a destroyed Rivet it runs from the respawn). general.brain.reactions: the instant answers on foot (the boss row's are the suit's).",
   "echo": {
     "after_s": 0.23,
     "attack": "backhand",
@@ -36,6 +36,14 @@
       "gap_s": 0.35,
       "keep_m": 1.7,
       "move_mps": 7.4,
+      "reactions": [
+        {
+          "cooldown_s": 6,
+          "move": "sabre_lunge",
+          "on": "reload",
+          "range_m": 11
+        }
+      ],
       "strafe_k": 0.9
     },
     "dodge": {
@@ -68,6 +76,47 @@
     "lead_s": 0.5,
     "radius_m": 2.6,
     "tell_s": 0.95
+  },
+  "tempo": {
+    "barrage": {
+      "back_m": 6.5,
+      "breath_s": [
+        1.2,
+        1.8
+      ],
+      "burst": [
+        2,
+        4
+      ],
+      "gloat_s": 2.4,
+      "hurt_end": 2
+    },
+    "last_stand": {
+      "back_m": 4.5,
+      "breath_s": [
+        1,
+        1.6
+      ],
+      "burst": [
+        2,
+        3
+      ],
+      "gloat_s": 2,
+      "hurt_end": 2
+    },
+    "parade": {
+      "back_m": 6.5,
+      "breath_s": [
+        1.6,
+        2.4
+      ],
+      "burst": [
+        1,
+        3
+      ],
+      "gloat_s": 2.8,
+      "hurt_end": 2
+    }
   },
   "wreck_m": 2.6
 }

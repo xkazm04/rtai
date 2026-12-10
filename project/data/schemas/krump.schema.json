@@ -195,6 +195,52 @@
               "minimum": 0,
               "type": "number"
             },
+            "reactions": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "closing_mps": {
+                    "maximum": 40,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "cooldown_s": {
+                    "maximum": 60,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "hp_below": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "move": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "on": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "range_m": {
+                    "maximum": 99,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "react_s": {
+                    "maximum": 5,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "on",
+                  "move"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
             "strafe_k": {
               "maximum": 2,
               "minimum": 0,
@@ -363,6 +409,161 @@
       ],
       "type": "object"
     },
+    "tempo": {
+      "additionalProperties": false,
+      "properties": {
+        "barrage": {
+          "additionalProperties": false,
+          "properties": {
+            "back_m": {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "number"
+            },
+            "breath_s": {
+              "items": {
+                "maximum": 6,
+                "minimum": 0,
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "burst": {
+              "items": {
+                "maximum": 12,
+                "minimum": 1,
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "gloat_s": {
+              "maximum": 6,
+              "minimum": 0,
+              "type": "number"
+            },
+            "hurt_end": {
+              "maximum": 10,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          "required": [
+            "burst",
+            "breath_s",
+            "gloat_s",
+            "back_m",
+            "hurt_end"
+          ],
+          "type": "object"
+        },
+        "last_stand": {
+          "additionalProperties": false,
+          "properties": {
+            "back_m": {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "number"
+            },
+            "breath_s": {
+              "items": {
+                "maximum": 6,
+                "minimum": 0,
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "burst": {
+              "items": {
+                "maximum": 12,
+                "minimum": 1,
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "gloat_s": {
+              "maximum": 6,
+              "minimum": 0,
+              "type": "number"
+            },
+            "hurt_end": {
+              "maximum": 10,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          "required": [
+            "burst",
+            "breath_s",
+            "gloat_s",
+            "back_m",
+            "hurt_end"
+          ],
+          "type": "object"
+        },
+        "parade": {
+          "additionalProperties": false,
+          "properties": {
+            "back_m": {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "number"
+            },
+            "breath_s": {
+              "items": {
+                "maximum": 6,
+                "minimum": 0,
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "burst": {
+              "items": {
+                "maximum": 12,
+                "minimum": 1,
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "gloat_s": {
+              "maximum": 6,
+              "minimum": 0,
+              "type": "number"
+            },
+            "hurt_end": {
+              "maximum": 10,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          "required": [
+            "burst",
+            "breath_s",
+            "gloat_s",
+            "back_m",
+            "hurt_end"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "parade",
+        "barrage",
+        "last_stand"
+      ],
+      "type": "object"
+    },
     "wreck_m": {
       "maximum": 8,
       "minimum": 0.5,
@@ -377,6 +578,7 @@
     "schema",
     "shield",
     "strikes",
+    "tempo",
     "wreck_m"
   ],
   "type": "object"

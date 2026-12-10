@@ -18,7 +18,7 @@ const GLASS: Color = Color(0.85, 0.93, 0.95, 0.38)
 ## The shield's disc and the height it is carried at (shares of the suit's cell), and how far in
 ## front of his skin it stands (m).
 const SHIELD_R_K: float = 0.115
-const SHIELD_UP_K: float = 0.42
+const SHIELD_UP_K: float = 0.3
 const SHIELD_OUT_M: float = 0.55
 const RAYS: int = 12
 
@@ -74,6 +74,24 @@ func cockpit(ci: CanvasItem, at: Vector2, cell_m: float, empty: bool) -> void:
 		ci.draw_rect(Rect2(top + Vector2(-r * 0.75, r * 0.05), Vector2(r * 1.5, r * 0.22)), INK)
 		ci.draw_circle(top, r, GLASS)
 	ci.draw_arc(top, r, PI, TAU if not empty else PI * 1.4, 20, INK, 3.0)
+
+
+## A breath (KrumpTempo): the suit vents, cream steam rising off its shoulders: his guard is
+## down in his head, it is Rivet's turn. A gloat: he crows, cream arcs pulsing off the dome.
+func breath(ci: CanvasItem, at: Vector2, cell_m: float, tick: int, gloat: bool) -> void:
+	var top: Vector2 = px(at) + Vector2(0.0, -cell_m * PX * 0.6)
+	var r: float = cell_m * PX * 0.105
+	if gloat:
+		for i: int in 3:
+			var k: float = fposmod(float(tick) / 18.0 + float(i) / 3.0, 1.0)
+			var col: Color = Color(CREAM, 0.9 * (1.0 - k))
+			ci.draw_arc(top, r * (1.3 + 1.6 * k), PI * 1.15, PI * 1.85, 12, col, 4.0)
+		return
+	for side: int in [-1, 1]:
+		for i: int in 3:
+			var k: float = fposmod(float(tick) / 30.0 + float(i) / 3.0, 1.0)
+			var puff: Vector2 = top + Vector2(float(side) * r * 2.2, r * 0.6 - r * 3.0 * k)
+			ci.draw_circle(puff, r * (0.25 + 0.45 * k), Color(CREAM, 0.55 * (1.0 - k)))
 
 
 ## The megaphone's tell: rings marching down the cone while he draws breath, brighter as it ends.

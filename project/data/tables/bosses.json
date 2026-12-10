@@ -1467,7 +1467,7 @@
           "windup_s": 0.45
         },
         "sabre_lunge": {
-          "active_s": 0.4,
+          "active_s": 0.2,
           "aim_lock_s": 0.9,
           "answers": {
             "kite": 1,
@@ -1478,9 +1478,9 @@
           "damage": 22,
           "doc": "He points the sabre, then lunges down a lane locked ahead of Rivet. Heavy: it breaks a raised guard; a timed parry takes it and costs him most of his stance. He throws it after dodging a swing.",
           "lead_s": 0.2,
-          "max_m": 11,
+          "max_m": 5,
           "min_m": 2.5,
-          "move_mps": 20,
+          "move_mps": 30,
           "parryable": true,
           "punish_k": 1.75,
           "punish_s": 1,
@@ -1489,7 +1489,7 @@
             "reload",
             "roll_end"
           ],
-          "range_m": 8,
+          "range_m": 5,
           "recovery_s": 1.1,
           "shape": "charge",
           "tier": "heavy",
@@ -1546,7 +1546,7 @@
           "windup_s": 0.55
         },
         "stomp": {
-          "active_s": 0.2,
+          "active_s": 0.05,
           "aim_lock_s": 0.9,
           "answers": {
             "hug": 3,

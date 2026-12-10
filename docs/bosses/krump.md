@@ -114,3 +114,40 @@ backhands, stomps, breaks), so the cause is the last stand's lunge against this 
 proven. Tried and thrown away: the second beat with the shared chip and drain (4 / 10) and a
 blockable lunge with a 60 guard drain (0 / 3: the bot then blocks it and its guard breaks on the
 second). Open: the lunge's parry timing for a charge, and a respawn that does not feed the spiral.
+
+## n37 (2026-12-10 night): what changed, and why
+
+Everything below is under `--boss-brain`; with the flag off the sim is the base's.
+
+### He stands on the floor (`KrumpGait`, `KrumpFloor`, `KrumpPose`, krump.json `gait`)
+
+`KrumpGait` is a meter stepped in `KrumpMoves.tick` (never hashed, never writes the sim): the leg
+cycle advances by the metres covered over the sheet's drawn stride (suit 1.3 m a frame at 8 m a
+cell, general 0.68 m), a jet dash / shield charge / dodge hop / lunge is AIR (no leg cycle, the
+body lifts and leans, the shadow stays down) and lands in a SKID, a stop brings the lifted foot
+down. `KrumpFloor` draws the contact shadow, footfall dust and fading sole marks, take-off and
+landing dust, skid streaks, and the suit's jets (amber). `KrumpPose` throws the body with each
+blow: coil back through the tell, forward past the feet in the active window, home in the
+recovery; the stomp rises and lands flat; a broken stance slumps him; a hit he takes knocks him
+back. The grounding number is in the boss telemetry: `moves.gait` against `moves.gait_was` (the
+old view over the same travel).
+
+### Pressure and breath (`KrumpTempo`, krump.json `tempo`)
+
+He presses for a burst of 2-4 blows (the general 2-3), then breathes for 1.3-2.0 s (1.0-1.6 s):
+no blow starts, he gives ground to `back_m` and circles, steam off the suit's shoulders. Two hits
+taken in a breath end it and he answers at once. A blow that takes 17 % of Rivet's health or
+more, and a Rivet he has just destroyed, are followed by a gloat (2.6 s / 2.2 s, he stands and
+crows; after a death it runs from the respawn), so one missed read is not followed by the next
+blow in the same second and a Rivet back from the hub is not rushed.
+
+### Fairness for a person (what the human bot died of at 22:00, and the answer)
+
+| cause (measured, `boss_krump.hp_by` / `death_chains` in the telemetry) | answer |
+|---|---|
+| the lunge landed 58 % on the human bot and 0 % on the perfect one: it crossed up to 8 m at 20 m/s, 24 ticks of travel against a parry window of 8, so only a raise timed to the arrival worked | it is a fencer's lunge now: launched from 2.5-5 m at 30 m/s, at most 8 ticks of travel. The rule a person learns: parry the launch |
+| the backhand's second beat struck a Rivet the first beat had already struck: 25 hp for one missed quick tell | the whip back is for whoever slipped the first beat (`KrumpEcho`: skipped when the first beat landed) |
+| the stomp could only be walked out of (3 m in under a second from his feet): a roll's i-frames ended inside its 0.2 s window | its window is 0.05 s: a roll timed on the slam passes it (a roll at random is still caught: it punishes `roll_end`) |
+| strings of 4-5 blows inside 6 s with no gap over 2 s | the breath above |
+| on foot he answered with the SUIT's reactions: `fist_jab` on a wind-up, the megaphone on a reload, a shield charge on a sprint | `general.brain.reactions` (his own: the lunge on a reload) replace the row's at the eject |
+| a suit with its back to the parade wall ejected him behind it; he lunged out through it and could not be reached (one fight in five never ended) | `KrumpLanding`: the spot behind the suit only when it is open floor, else round the suit |

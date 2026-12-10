@@ -5,15 +5,28 @@ extends ArenaHook
 ## tick of flight, and KrumpEcho lands the backhand's second beat. Live only when the boss on
 ## the floor is Krump; otherwise it does nothing.
 
+## Ticks before a death whose blows are listed with it.
+const DEATH_WINDOW: int = 360
+
 var _fight: BossFight = null
 var _moves: KrumpMoves = null
 var _looked: bool = false
+var _boss: BossHook = null
+## The general's landing spot was checked (once, the tick he ejects).
+var _landed: bool = false
 var _rivet: Fighter = null
 ## Returned rounds that hit Rivet, and the hp they took (telemetry).
 var _hits: int = 0
 var _hp: float = 0.0
 ## The hp the backhand's second beat took (telemetry).
 var _echo_hp: float = 0.0
+## Telemetry (n37 fairness): hp each of his blows took off Rivet, per `phase:blow`; Rivet's deaths
+## per phase; and for each death the blows of its last DEATH_WINDOW ticks, oldest first.
+var _hp_by: Dictionary[String, float] = {}
+var _deaths_by: Dictionary[String, int] = {}
+var _death_chains: Array[String] = []
+var _recent: Array[String] = []
+var _recent_at: Array[int] = []
 
 
 func step(stage: ArenaStage, _tick: int) -> void:
@@ -26,6 +39,9 @@ func step(stage: ArenaStage, _tick: int) -> void:
 	@warning_ignore("return_value_discarded")
 	_moves.shield.step(stage.arena, _fight, _moves.ejected, vel)
 	_echo_hp += _moves.echo.step(stage.arena, _fight)
+	if _moves.ejected and not _landed:
+		_landed = true
+		_fight.body.pos = KrumpLanding.pick(_moves, _fight.body, stage.walls, _boss.bounds)
 
 
 func telemetry() -> Dictionary:
@@ -36,6 +52,9 @@ func telemetry() -> Dictionary:
 		"reflected_hits": _hits,
 		"reflected_hp": _hp,
 		"echo_hp": _echo_hp,
+		"hp_by": _hp_by.duplicate(),
+		"deaths_by": _deaths_by.duplicate(),
+		"death_chains": _death_chains.duplicate(),
 	}
 
 
@@ -45,6 +64,26 @@ func _on_damaged(
 	if victim == _rivet and weapon == KrumpShield.ROUND:
 		_hits += 1
 		_hp += amount
+	if victim == _rivet and amount > 0.0:
+		_note(String(weapon).trim_prefix("boss_"), amount)
+
+
+## One hit on Rivet in the per-blow numbers; a hit that kills closes its chain.
+func _note(blow: String, amount: float) -> void:
+	var phase: String = String(_fight.spec.phases[_fight.phase].id)
+	var key: String = "%s:%s" % [phase, blow]
+	_hp_by[key] = _hp_by.get(key, 0.0) + amount
+	var now: int = _fight.now()
+	while not _recent_at.is_empty() and now - _recent_at[0] > DEATH_WINDOW:
+		_recent_at.remove_at(0)
+		_recent.remove_at(0)
+	_recent.append("%s %d" % [blow, roundi(amount)])
+	_recent_at.append(now)
+	if _rivet.hp <= 0.0:
+		_deaths_by[phase] = _deaths_by.get(phase, 0) + 1
+		_death_chains.append("%s: %s" % [phase, " > ".join(_recent)])
+		_recent.clear()
+		_recent_at.clear()
 
 
 func _find(stage: ArenaStage) -> void:
@@ -52,6 +91,7 @@ func _find(stage: ArenaStage) -> void:
 		var boss: BossHook = h as BossHook
 		if boss != null and boss.fight != null and boss.fight.moves is KrumpMoves:
 			_fight = boss.fight
+			_boss = boss
 			_moves = boss.fight.moves as KrumpMoves
 			_rivet = stage.arena.rivet
 			var err: Error = stage.arena.damaged.connect(_on_damaged)
