@@ -1,0 +1,110 @@
+class_name KronkStride
+extends RefCounted
+## How Kronk's body moves between blows under --boss-brain (KronkMoves.brain_step; the sim, so
+## hashed): a giant with mass. His walk gets up to speed and brakes (kronk.json `weight`), it
+## heads for where Rivet is going (lead_s: he cuts a circler off instead of trailing him), and
+## his lurch is three beats: a crouch that holds the pick (the tell of the lurch), a push along
+## a line fixed when it starts, and a landing after which the next blow comes with no gap.
+## The row's `brain` block still says when (dash.when_m, cd_s) and how far and fast (m, mps).
+
+enum Lurch { NONE, CROUCH, PUSH, LAND }
+
+var speed: float = 0.0
+var lurch: Lurch = Lurch.NONE
+## Ticks in the lurch's current beat.
+var beat: int = 0
+## The tick of the last landing (the view's heavy footfall), -1 before the first.
+var landed_tick: int = -1
+var lurches: int = 0
+## It has stepped (KronkMoves hashes it only then).
+var used: bool = false
+var _dir: Vector2 = Vector2.RIGHT
+var _left_m: float = 0.0
+var _ready: int = 0
+var _last: int = -10
+
+
+func step(f: BossFight, brain: BossBrain, w: KronkTuning) -> void:
+	var read: BossRead = brain.seen
+	var cfg: Dictionary = f.spec.brain
+	var to: Vector2 = read.rel / read.dist if read.dist > 0.01 else f.body.facing
+	if f.now() - _last > 1:  # a blow, a break or a daze came between: he starts from a stand
+		speed = 0.0
+		lurch = Lurch.NONE
+	_last = f.now()
+	used = true
+	brain.mover.face(f, brain, to)
+	var keep: float = BossAttack.opt(cfg, "keep_m", f.moves.keep_m)
+	if lurch == Lurch.NONE and _wants_lurch(f, brain, keep + w.lurch_min_m):
+		_enter(Lurch.CROUCH)
+		lurches += 1
+		brain.mover.dashes += 1
+	if lurch != Lurch.NONE:
+		_lurch(f, brain, w, keep)
+	else:
+		_walk(f, brain, w, keep)
+	brain.mover.hold = lurch != Lurch.NONE
+
+
+## The walk: toward where Rivet will be in lead_s, speeding up and braking like a mass.
+func _walk(f: BossFight, brain: BossBrain, w: KronkTuning, keep: float) -> void:
+	var read: BossRead = brain.seen
+	var top: float = BossAttack.opt(f.spec.brain, "move_mps", f.spec.move_mps) * f.moves.speed_k
+	var want: float = top if read.dist > keep else 0.0
+	var rate: float = w.accel_mps2 if want > speed else w.brake_mps2
+	speed = move_toward(speed, want, rate * SimClock.TICK_DT)
+	var led: Vector2 = read.rel + read.vel * w.lead_s
+	if led.length() > 0.01:
+		_dir = led.normalized()
+	f.body.pos += _dir * speed * SimClock.TICK_DT
+
+
+func _lurch(f: BossFight, brain: BossBrain, w: KronkTuning, keep: float) -> void:
+	var read: BossRead = brain.seen
+	var dash: Dictionary = BossAttack.opt_object(f.spec.brain, "dash")
+	beat += 1
+	match lurch:
+		Lurch.CROUCH:
+			speed = move_toward(speed, 0.0, w.brake_mps2 * SimClock.TICK_DT)
+			f.body.pos += _dir * speed * SimClock.TICK_DT
+			if beat >= w.crouch_ticks:
+				var led: Vector2 = read.rel + read.vel * w.lead_s
+				_dir = led.normalized() if led.length() > 0.01 else f.body.facing
+				_left_m = BossAttack.opt(dash, "m", 0.0)
+				_enter(Lurch.PUSH)
+		Lurch.PUSH:
+			speed = BossAttack.opt(dash, "mps", 0.0)
+			var m: float = minf(speed * SimClock.TICK_DT, _left_m)
+			f.body.pos += _dir * m
+			_left_m -= m
+			if _left_m <= 0.0 or read.dist <= keep:
+				speed = 0.0
+				landed_tick = f.now()
+				_ready = f.now() + BossAttack.ticks(BossAttack.opt(dash, "cd_s", 0.0))
+				_enter(Lurch.LAND)
+		Lurch.LAND:
+			if beat >= w.land_ticks:
+				_enter(Lurch.NONE)
+				f.t = maxi(f.t, BossPicker.gap(f))  # the landing sets up a blow: no gap
+
+
+## A lurch is due: off cooldown, Rivet beyond `beyond` m, and far (dash.when_m) or a kiter.
+func _wants_lurch(f: BossFight, brain: BossBrain, beyond: float) -> bool:
+	var dash: Dictionary = BossAttack.opt_object(f.spec.brain, "dash")
+	if dash.is_empty() or f.now() < _ready or brain.seen.dist <= beyond:
+		return false
+	var kiting: bool = brain.habits.level(BossHabits.KITE) >= brain.table.level_floor
+	return brain.seen.dist > BossAttack.opt(dash, "when_m", INF) or kiting
+
+
+func _enter(to: Lurch) -> void:
+	lurch = to
+	beat = 0
+
+
+func write_state(out: StreamPeerBuffer) -> void:
+	out.put_float(speed)
+	out.put_32(lurch)
+	out.put_32(beat)
+	out.put_32(_ready)
+	out.put_float(_left_m)

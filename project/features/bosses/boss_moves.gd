@@ -61,6 +61,11 @@ func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 	return BossZone.hits(a, f.origin, f.aim, target, target_r)
 
 
+## A stun of `ticks` on the body does not daze this boss (BossHook). Default: every stun dazes.
+func shrugs(_ticks: int) -> bool:
+	return false
+
+
 ## Once, by whoever builds the fight (BossHook): a boss script takes its own named RNG streams
 ## here (Servo's swarm), never a global or an unnamed one.
 func bind(_f: BossFight, _rng: RngRegistry) -> void:

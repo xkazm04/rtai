@@ -29,6 +29,16 @@ var pull_attack: StringName = &""
 var pull_mps: float = 20.0
 var pull_ticks: int = 54
 var pull_stop_m: float = 5.0
+## His mass (`weight`): the walk's acceleration and braking (m/s2), how far ahead of Rivet he
+## heads (s), the lurch's crouch and landing, and the stuns he shrugs off (shorter than this).
+var accel_mps2: float = 9.0
+var brake_mps2: float = 14.0
+var lead_s: float = 0.35
+var crouch_ticks: int = 12
+var land_ticks: int = 9
+## He lurches only with this much ground (m) to cover beyond his keep distance.
+var lurch_min_m: float = 3.0
+var shrug_ticks: int = 24
 ## The solid scrap heaps, as rects round the arena's centre.
 var heaps: Array[Rect2] = []
 var errors: Array[String] = []
@@ -53,6 +63,7 @@ static func from_table(t: DataTable) -> KronkTuning:
 	s.pull_mps = t.num(p, "mps")
 	s.pull_ticks = BossAttack.ticks(t.num(p, "max_s"))
 	s.pull_stop_m = t.num(p, "stop_m")
+	_read_weight(t, s)
 	for row: Variant in t.array(t.raw, "heaps"):
 		var h: Dictionary = row if row is Dictionary else {}
 		var size: Vector2 = t.vec(h, "size")
@@ -75,3 +86,14 @@ static func _read_halo(t: DataTable, s: KronkTuning) -> void:
 	s.after_hurl_ticks = BossAttack.ticks(t.num(h, "after_hurl_s"))
 	s.hurl_attack = StringName(t.text(h, "hurl_attack"))
 	s.hurl_min = t.integer(h, "hurl_min")
+
+
+static func _read_weight(t: DataTable, s: KronkTuning) -> void:
+	var w: Dictionary = t.object(t.raw, "weight")
+	s.accel_mps2 = t.num(w, "accel_mps2")
+	s.brake_mps2 = t.num(w, "brake_mps2")
+	s.lead_s = t.num(w, "lead_s")
+	s.crouch_ticks = BossAttack.ticks(t.num(w, "crouch_s"))
+	s.land_ticks = BossAttack.ticks(t.num(w, "land_s"))
+	s.lurch_min_m = t.num(w, "lurch_min_m")
+	s.shrug_ticks = BossAttack.ticks(t.num(w, "shrug_s"))

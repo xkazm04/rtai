@@ -52,3 +52,32 @@ Found while filming (not fixed yet): with the film's pistol every hit sets a 6-t
 `BossHook._stun_check` turns it into `fight.daze(6)`: the giant halts 0.1 s per pistol round and a tell is
 cancelled by it (17 dazes in 12 s). The numbers bots show 0 dazes (other weapons), so the tables never saw it.
 Next: cycle 2 = weight in the sim (he shrugs light stuns, speed ramps, the lurch gets a crouch and a landing).
+
+## 22:45 cycle 2: weight in the sim (commit "a giant with mass: he lurches in three beats and a pistol round no longer stops him")
+
+Premise verified: `FightShove.land` (hit_feel.json `shove`, on by default) holds every living body a gun's round
+shoves for the hit class's `stagger_ticks` (6 for the pistol), boss included (`mass_scale.boss` 0.24 only scales
+the push); `BossHook._stun_check` turns any new stun into `fight.daze()`, which also cancels a tell. So every
+pistol round stopped Kronk for 0.1 s and cancelled his wind-up. All five bosses have this; only Kronk is fixed
+here (report: cross-boss finding).
+
+- `KronkStride` (new, sim, hashed only once it has stepped = only under --boss-brain): the walk accelerates at
+  9 m/s2 and brakes at 14 m/s2, heads for Rivet's position 0.35 s ahead (cuts a circler off), and the lurch is
+  crouch 0.2 s (holds the pick) -> push 5 m at 11 m/s along a line fixed at the push -> landing 0.15 s, after
+  which the next blow comes with no gap. He lurches only with 3 m of ground to cover beyond keep_m (a first
+  film showed a 0.7 m twitch-lurch at 4 m).
+- `KronkMoves.shrugs`: stuns under 0.4 s do not daze him (Ohm's bolt, 0.6 s, still does).
+- Shared edits: `BossMoves.shrugs()` (default false) + one condition in `BossHook._stun_check`;
+  `BossBrainMoves.hold` (a boss script's own movement holds the pick; default false).
+- View: the crouch sinks the trunk 22 px, the landing is a heavy footfall (dent 1.8x, dust, camera kick).
+- Numbers n37-c2 (duel, humanduel, seeds 1-3): duel 3/3, ttk 78.2 (74.3), taken 66.5 (41.8), 0 deaths, dead
+  52/22/59/0; humanduel 3/3, ttk 82.9 (83.6), taken 205.7 (219.7), 4 deaths (5), dead 47/25/53/4. Within seed
+  noise: the fight is as hard as it was; what changed is how he moves. Film `build/film/c2-kite32`: 0 dazes
+  (17 before), tells are no longer cancelled by pistol fire.
+- Scenarios --changed: 19 passed (no digest moved).
+
+Not judged yet: how the lurch reads in motion (the moving camera crops him in the stills I cut).
+
+Next (cycle 3, interactivity): the magnet stuck in the ground after a slam becomes a body Rivet can hit; what it
+takes goes to Kronk's hp and stance, and enough of it jams the magnet (no slam, pull, hurl for a few seconds: he
+has to come in). Then cycle 4: the boom and claw drawn as machinery (`kronk_boom.gd` is written, not wired).

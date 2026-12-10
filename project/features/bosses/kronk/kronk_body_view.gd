@@ -20,6 +20,8 @@ const HURT_FLASH: int = 5
 ## A footfall drops the trunk this far (px) and it comes back over DIP_TICKS.
 const DIP_PX: float = 10.0
 const DIP_TICKS: int = 12
+## The crouch before a lurch sinks the trunk this far (px).
+const CROUCH_PX: float = 22.0
 ## The trunk's lean in px per m/s: behind a start and ahead of a stop (LAG), into a steady walk
 ## (FWD), and how fast the lean follows (per tick).
 const LEAN_LAG: float = 6.0
@@ -39,6 +41,7 @@ var _steps: KronkSteps = KronkSteps.new()
 var _trunk: KronkTrunk = KronkTrunk.new()
 var _vel: Vector2 = Vector2.ZERO
 var _tick: int = -1
+var _landed: int = -1
 
 
 func _ready() -> void:
@@ -78,6 +81,11 @@ func _walk(ticks: int) -> void:
 	for at: Vector2 in _gait.falls:
 		_steps.add(at, fight.now())
 		KronkWeight.footfall(self, fight, arena)
+	var landed: int = moves().stride.landed_tick if moves() != null else -1
+	if landed > _landed:  # the lurch comes down: both feet, heavy
+		_steps.add(fight.body.pos, fight.now(), KronkSteps.HEAVY)
+		KronkWeight.footfall(self, fight, arena, KronkSteps.HEAVY)
+	_landed = landed
 
 
 func _draw() -> void:
@@ -114,9 +122,13 @@ func lean_px() -> Vector2:
 func dip_px() -> float:
 	var last: Vector2 = _steps.last()
 	var age: float = float(fight.now()) - last.x
-	if last.x < 0.0 or age >= float(DIP_TICKS):
-		return 0.0
-	return DIP_PX * last.y * (1.0 - age / float(DIP_TICKS))
+	var dip: float = 0.0
+	if last.x >= 0.0 and age < float(DIP_TICKS):
+		dip = DIP_PX * last.y * (1.0 - age / float(DIP_TICKS))
+	var st: KronkStride = moves().stride if moves() != null else null
+	if st != null and st.lurch == KronkStride.Lurch.CROUCH:  # he gathers himself for the lurch
+		dip = maxf(dip, CROUCH_PX * float(st.beat) / float(maxi(moves().tuning.crouch_ticks, 1)))
+	return dip
 
 
 ## The sheet column for a facing: 0 toward the camera (down the screen) .. 4 away from it.
