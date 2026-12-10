@@ -132,6 +132,14 @@ func pull(ci: CanvasItem, f: BossFight, moves: KronkMoves, rivet: Vector2) -> vo
 		ci.draw_polyline(PackedVector2Array([from, bend, to]), Color(Ink.CREAM, 0.7), 3.0)
 
 
+## The cultists on one side of him: `behind` = those farther up the floor than `line_y` (drawn
+## under his body), else the ones in front of him (drawn over it).
+func cultists(ci: CanvasItem, list: Array[BossFight], line_y: float, behind: bool) -> void:
+	for c: BossFight in list:
+		if (c.body.pos.y < line_y) == behind:
+			cultist(ci, c)
+
+
 ## A hooded scrap cultist (first pass: a robe, a hood, a hook arm along its facing).
 func cultist(ci: CanvasItem, c: BossFight) -> void:
 	var p: float = Ink.PX_PER_M

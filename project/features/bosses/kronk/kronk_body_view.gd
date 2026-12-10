@@ -125,8 +125,7 @@ func _draw() -> void:
 		_trunk.lean_px = lean_px() + Vector2(carry.x, carry.y)
 		_trunk.dip_px = dip_px() + carry.z
 		_trunk.draw(self, _sheet, src, Rect2(top_left, size))
-	for c: BossFight in standing_adds():
-		_paint.cultist(self, c)
+	_paint.cultists(self, standing_adds(), fight.body.pos.y, false)
 
 
 ## 0..1: Rivet stands behind the drawn body (farther up the floor, inside its width and
@@ -181,6 +180,7 @@ func _draw_ground() -> void:
 	_paint.heaps(_ground, moves().solids())
 	_paint.quake(_ground, moves().stride, moves().tuning)
 	_plates.draw(_ground, fight.now(), KronkDraw.PX, false)
+	_paint.cultists(_ground, standing_adds(), fight.body.pos.y, true)
 	_steps.draw(_ground, fight.now(), KronkDraw.PX, KronkDraw.INK, DUST)
 	var squash: Vector2 = Vector2(1.0, SHADOW_M.y / SHADOW_M.x)
 	_ground.draw_set_transform(KronkDraw.px(fight.body.pos), 0.0, squash)
