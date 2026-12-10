@@ -22,6 +22,10 @@ var bursts_stopped: int = 0
 ## --boss-brain: the rhythm (null with the flag off) and his feet.
 var phrase: TorquePhrase = null
 var feet: TorqueFootwork = TorqueFootwork.new(tuning)
+var ward: TorqueWard = TorqueWard.new(tuning)
+var mind: TorqueRead = TorqueRead.new(tuning)
+## The phrase (TorquePhrase.phrases) whose opener was already tried.
+var opened_at: int = -1
 ## The kick-off point of the wall-kick being told (INF: no car in reach, a plain leap).
 var kick_at: Vector2 = Vector2.INF
 var lot: TorqueLot = TorqueLot.new()
@@ -32,6 +36,8 @@ var _dashes_seen: int = 0
 var _swung: int = 0
 var _reg: RngRegistry = null
 var _active_t: int = 0
+var _began: int = -1
+var _blocked: int = 0
 
 
 ## Once: the lot's cars from the arena record, and this fight's own stance row and heat.
@@ -56,6 +62,9 @@ func tick(f: BossFight, _target: Vector2, _target_r: float) -> float:
 		_active_t = f.t
 	if phrase != null and heat.state == TorqueHeat.State.VENT:
 		phrase.press()  # the vent is his breath: he comes out of it attacking
+	if phrase != null and f.brain != null:
+		var open: bool = phrase.rebuffed or _hop_left > 0 or heat.state == TorqueHeat.State.VENT
+		ward.step(f, f.brain.seen, open)
 	if f.state != BossFight.State.WINDUP or f.attack.id != WALL_KICK or kick_at == Vector2.INF:
 		return 0.0
 	var dart: int = maxi(roundi(float(f.attack.windup) * tuning.kick_share), 1)
@@ -85,11 +94,12 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 		hops += 1
 		heat.add(tuning.heat_per_dash, f.phase)
 		return
-	if _breathes(f, brain):
+	if TorqueDuel.breathes(self, f, brain):
 		return
 	var from: Vector2 = f.body.pos
 	super.brain_step(f, brain)
 	feet.unstick(f, brain, from, keep_m)
+	_began = f.now() if TorqueDuel.opens(self, f, brain) else _began
 	if brain.mover.dashes != _dashes_seen:
 		_dashes_seen = brain.mover.dashes
 		heat.add(tuning.heat_per_dash, f.phase)
@@ -98,28 +108,8 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 		f.body.pos += (read.rel / read.dist).orthogonal() * side * tuning.zig_mps * SimClock.TICK_DT
 
 
-## The breath and the step-in out of it (true = his feet were moved here this tick).
-func _breathes(f: BossFight, brain: BossBrain) -> bool:
-	var read: BossRead = brain.seen
-	var was: bool = phrase.holds()
-	phrase.step(phrase.in_duel(brain), read.opening != &"")
-	if phrase.holds():  # rebuffed he holds his ground (Rivet's reach), else he breaks off
-		var keep: float = (
-			minf(read.dist, tuning.breath_keep_m) if phrase.rebuffed else tuning.breath_keep_m
-		)
-		feet.prowl(f, brain, phrase.side, keep)
-		return true
-	var dash_m: float = BossAttack.opt(BossAttack.opt_object(f.spec.brain, "dash"), "when_m", INF)
-	if was and read.opening == &"" and feet.begin_step(read.dist, keep_m, dash_m) > 0:
-		heat.add(tuning.heat_per_dash, f.phase)
-	if feet.stepping():
-		feet.step_in(f, brain, keep_m)
-		return true
-	return false
-
-
-func holds_pick(_f: BossFight, _brain: BossBrain) -> bool:
-	return phrase != null and (phrase.holds() or feet.stepping())
+func holds_pick(f: BossFight, _brain: BossBrain) -> bool:
+	return phrase != null and (phrase.holds() or feet.stepping() or _began == f.now())
 
 
 ## The rivet burst is stopped by cover: no line of sight, no hit. (A ring catching the roll's end
@@ -156,6 +146,9 @@ func telemetry() -> Dictionary:
 		"breaths_cut": phrase.breaths_cut if phrase != null else 0,
 		"steps": feet.steps,
 		"detours": feet.detours,
+		"warded": ward.turned,
+		"read": mind.top(),
+		"opened": mind.opened.duplicate(),
 	}
 
 
@@ -169,6 +162,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 		phrase.write_state(out)
 		out.put_32(feet.step_left)
 		out.put_32(feet.detours)
+		ward.write_state(out)
+		mind.write_state(out)
 
 
 ## Rivet has been swinging in his face for hop.after_s (the chain's first hit could land).
@@ -184,6 +179,10 @@ func _on_recovered(attack: StringName, f: BossFight) -> void:
 	if phrase == null or f.attack == null:
 		return
 	var parried: bool = f.attack.damage > 0.0 and _active_t < f.attack.active
+	var blocked: bool = f.brain != null and f.brain.blocked > _blocked
+	_blocked = f.brain.blocked if f.brain != null else 0
+	var clean: bool = f.landed and not parried and not blocked
+	mind.blow(attack, TorqueDuel.answer_of(f, parried, blocked), clean)
 	phrase.blow_done(f.phase, heat.hot(), attack in tuning.enders, parried)
 
 

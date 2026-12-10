@@ -22,6 +22,10 @@ const SHOVE_TICKS: int = 14
 const WHIRL_TURNS: float = 1.5
 ## Airborne, his contact shadow shrinks to this share at the top of a full hop.
 const SHADOW_MIN: float = 0.55
+## A round turned on his forearms holds the guard pose this long (ticks).
+const WARD_TICKS: int = 10
+## His shoulder line in the sheet's own px above the sole (both sheets share the cell height).
+const SHOULDER_PX: float = 128.0
 
 var size_k: float = 1.0
 var gait: TorqueGait = TorqueGait.new()
@@ -39,7 +43,7 @@ func update_boss(f: BossFight, moves: TorqueMoves) -> void:
 	pose.travel(h.pos)
 	pose.hit_hold = HIT_HOLD_S
 	pose.opens_on_hit = false
-	pose.attack = pose_row(f, gait.kind)
+	pose.attack = pose_row(f, gait.kind, f.now() - moves.ward.turn_tick < WARD_TICKS)
 	draw_pose(pose, h, moved, f.now())
 	_hold_stop(moved, h)
 	if air and pose.attack < 0 and texture.resource_path == pose.sheets.walk:
@@ -54,6 +58,11 @@ func update_boss(f: BossFight, moves: TorqueMoves) -> void:
 	_shadow.follow(self, ground)
 	var top: float = TorqueGait.LIFT_M[TorqueGait.Kind.HOP]
 	_shadow.scale *= lerpf(1.0, SHADOW_MIN, clampf(gait.lift_m / top, 0.0, 1.0))
+
+
+## Where his shoulders are drawn, in the card's parent px (the pack rides there).
+func shoulders() -> Vector2:
+	return transform * Vector2(0.0, -SHOULDER_PX)
 
 
 ## The gait move the fight is in now (TorqueGait.Kind).
@@ -72,12 +81,13 @@ static func move_of(f: BossFight, moves: TorqueMoves) -> TorqueGait.Kind:
 
 
 ## The attack sheet's row for the fight's state and the gait: the tell's rows, the strike, the
-## recovery; off an attack the hop back is a tuck and a charge a reach; or -1 (the walk sheet).
-static func pose_row(f: BossFight, kind: TorqueGait.Kind) -> int:
+## recovery; off an attack the hop back and a round turned on his forearms (`warding`) are a
+## tuck and a charge a reach; or -1 (the walk sheet).
+static func pose_row(f: BossFight, kind: TorqueGait.Kind, warding: bool = false) -> int:
 	var row: int = boss_row(f)
 	if row >= 0:
 		return row
-	if kind == TorqueGait.Kind.HOP:
+	if kind == TorqueGait.Kind.HOP or warding:
 		return TUCK
 	return REACH if kind == TorqueGait.Kind.LUNGE else -1
 

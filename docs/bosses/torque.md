@@ -43,9 +43,10 @@ stands venting steam. Break his stance and finish him.
 | `rivet_burst` | quick | lane 18 m, led 0.3 s | block, or stand behind a car | a kiter (his only reach; phases 1-2) |
 | `wall_kick` | heavy | ring 2.3 m, leaps up to 13 m, led 0.35 s | step out of the ring | a circler, a hider (phase 2 on) |
 | `feint` | - | a jab's cone, no blow | do not roll | a roller, a turtle (phase 2 on) |
+| `hook` | quick | cone 2.8 m, 100 degrees, told 0.6 s (the jab's is 0.45), led 0.3 s | wait for it: parry, block or step back | opens a phrase against a parrier (phase 2 on); never a string's second beat |
 
 Combos (`follows`): jab -> cross / rivet punch / spin; cross -> rivet punch / spin / jab;
-spin -> jab; lunge -> jab / spin; feint -> spin / rivet punch / jab.
+spin -> jab; lunge -> jab / spin; feint -> spin / rivet punch / jab; hook -> cross / spin.
 Openings (`punishes`): a whiff (jab close, lunge from range), a reload (jab, lunge), a roll's end
 (spin, lunge), a broken guard (rivet punch).
 
@@ -69,8 +70,8 @@ Openings (`punishes`): a whiff (jab close, lunge from range), a reload (jab, lun
 ## Phases
 
 1. `cold` (100 %): the grammar. Jab, cross, rivet punch, spin, lunge, burst.
-2. `running_hot` (60 %): adds the wall-kick and the feint; heat builds 1.5 x as fast.
-3. `fever` (28 %): no more burst, he is on Rivet all the time; heat builds 2.4 x as fast.
+2. `running_hot` (60 %): adds the wall-kick, the feint and the hook; phrases of 2-3; heat builds 1.5 x as fast.
+3. `fever` (28 %): no more burst, phrases of 3 and breaths of 0.7-1.0 s; heat builds 2.4 x as fast.
 
 ## Rhythm: phrases and breaths (n37, `TorquePhrase`, `--boss-brain` only)
 
@@ -92,6 +93,31 @@ He no longer throws an even stream of blows. He fights in PHRASES and breathes b
 - A breath is a courtesy to a duellist. Rivet beyond 6 m, out of sight, or kiting / circling at range
   (the habit at its floor) gets none.
 
+## The read: he learns this Rivet (n37, `TorqueRead`, `--boss-brain` only)
+
+He remembers how Rivet met each of his last 8 blows: parried, blocked, rolled, or not at all. Once
+4 blows are in that window, an answer that makes up half of it or more is Rivet's HABIT, and the
+next phrase opens on it (`torque.json` `read.vs`):
+
+| Rivet's habit | he opens with | why |
+|---|---|---|
+| parries | the feint, else the delayed hook, else the cross | a parry on the jab's rhythm meets air; no parry turns the cross |
+| blocks | the rivet punch | it breaks a raised guard |
+| rolls | the spin, else the feint | the ring outlasts a roll; a roll spent on a feint is punished |
+
+A Rivet who mixes his answers shows no habit. Then the row that has been getting through (over 60 %
+of its blows, after 3 tries) opens the phrase, and a row Rivet keeps beating never does. The phrase
+after one opened on a read is always the picker's: he answers a habit, he does not become one.
+No dice are rolled for a read, so a fight replays. Telemetry: `moves.opened` (by reason), `moves.read`.
+
+## The ward: his forearms against a gun (n37, `TorqueWard`, `--boss-brain` only)
+
+Between blows, on his feet and facing Rivet (70 degrees either side), a round that meets him is
+turned on his forearms: it takes 0.35 of its damage, he snaps into the guard pose and a steel spark
+flies. Committed (a tell, a live blow, a recovery), rebuffed, hopping, venting, down, or shot from
+behind, he takes all of it; a blade is never warded. So a gun on Torque is a timing weapon: shoot
+him when he has thrown something, or get behind him. Telemetry: `moves.warded`.
+
 ## Grounding (n37, `TorqueGait`, `TorqueDust`, render only)
 
 Beyond a prowl he never slides a walk pose: he BOUNDS. The dash and the step-in are low bounds
@@ -107,11 +133,13 @@ then `node tools/bosses/ground.mjs build/take/x`.
 
 ## Body (placeholder)
 
-Under a pitched view: the robot thug's facing card at 0.8 of its size, tinted toward the
-sheet's rust (`TorqueCard`); straight down: the thug's cutout rig. The olive pack and its two
-stacks are drawn on his back (`TorqueFx`); the stacks glow amber and steam with the heat, a
-plume stands over him while he vents, a dash leaves pale ghosts of his body. No sprite of his
-own yet: the reverse-knee legs and rivet-gun forearms of the sheet are not on screen.
+Under a pitched view: the robot thug's facing card at its full size (`card_k` 1; at 0.8 with the
+old rust tint he was a small tan figure lost beside Rivet) in the sheet's own charcoal and hazard
+amber (`TorqueCard`); straight down: the thug's cutout rig. The olive pack sits on his shoulders
+with its two stacks rising from it (`TorqueFx`, placed on the card's shoulder line); the stacks glow
+amber and steam with the heat, a plume stands over him while he vents, a dash leaves pale ghosts of
+his body. No sprite of his own yet: the reverse-knee legs and rivet-gun forearms of the sheet are
+not on screen.
 
 ## Measured (2026-12-06, 10 seeds, bots only, hp 380)
 

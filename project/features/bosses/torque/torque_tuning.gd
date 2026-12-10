@@ -46,7 +46,16 @@ var duel_m: float = 6.0
 var step_mps: float = 14.0
 var step_min_m: float = 0.5
 var detour_mps: float = 6.0
+var ward_k: float = 1.0
+var ward_deg: float = 70.0
+## The read (TorqueRead).
+var read_window: int = 8
+var read_least: int = 4
+var read_floor: float = 1.0
+var read_proven: float = 1.0
+var read_proven_tries: int = 1
 var enders: Array[StringName] = []
+var _read_vs: Dictionary[StringName, Array] = {}
 
 
 static func shipped() -> TorqueTuning:
@@ -81,6 +90,10 @@ static func from_table(t: DataTable) -> TorqueTuning:
 	g.card_k = t.num(view, "card_k")
 	g.pack_h_m = t.num(view, "pack_h_m")
 	_phrase(g, t, t.object(t.raw, "phrase"))
+	var ward: Dictionary = t.object(t.raw, "ward")
+	g.ward_k = t.num(ward, "k")
+	g.ward_deg = t.num(ward, "deg")
+	_read(g, t, t.object(t.raw, "read"))
 	if not t.ok():
 		Log.warn("bosses", "torque.json: %s" % ", ".join(t.errors()))
 	return g
@@ -117,6 +130,20 @@ static func _heat(g: TorqueTuning, t: DataTable, heat: Dictionary) -> void:
 	g.hot_gap_k = t.num(heat, "gap_k")
 
 
+static func _read(g: TorqueTuning, t: DataTable, row: Dictionary) -> void:
+	g.read_window = roundi(t.num(row, "window"))
+	g.read_least = roundi(t.num(row, "least"))
+	g.read_floor = t.num(row, "floor")
+	g.read_proven = t.num(row, "proven")
+	g.read_proven_tries = roundi(t.num(row, "proven_tries"))
+	var vs: Dictionary = t.object(row, "vs")
+	for k: Variant in vs.keys():
+		var ids: Array[StringName] = []
+		for v: Variant in t.array(vs, str(k)):
+			ids.append(StringName(str(v)))
+		g._read_vs[StringName(str(k))] = ids
+
+
 ## A [least, most] row of the table.
 static func _pair(v: Variant) -> Vector2:
 	var a: Array = v if v is Array else []
@@ -144,3 +171,11 @@ func breath_of(phase: int) -> Vector2:
 	if phrase_breath.is_empty():
 		return Vector2.ONE
 	return phrase_breath[clampi(phase, 0, phrase_breath.size() - 1)]
+
+
+## The rows that answer `answer` (TorqueRead: parry, block, roll), best first.
+func read_vs(answer: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var ids: Array = _read_vs[answer] if _read_vs.has(answer) else []
+	out.assign(ids)
+	return out

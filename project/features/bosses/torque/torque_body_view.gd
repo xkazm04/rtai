@@ -10,7 +10,7 @@ extends BossView
 const HIT_SHOVE: float = 26.0
 const MAX_STEPS: int = 4
 ## The thug card's gunmetal lifted toward the sheet's rusty tan, so he reads against the lot.
-const RUST: Color = Color(1.3, 1.12, 0.9)
+const RUST: Color = Color(1.0, 1.0, 1.0)
 ## Overheated, his whole body burns toward amber (the heat is on him, never on the floor).
 const HOT: Color = Color(1.6, 1.05, 0.55)
 ## Which arm strikes per attack (BodyPlan.L / R); the others swap by tick.
@@ -53,7 +53,7 @@ func _process(_delta: float) -> void:
 		_card.visible = sheets != null
 	if _rig != null:
 		_rig.visible = sheets == null
-	_fx.lift_m = _card.gait.lift_m if sheets != null and _card != null else 0.0
+	_fx.shoulders = _card.shoulders() if sheets != null and _card != null else Vector2.INF
 	_fx.follow(fight, moves(), sheets != null)
 
 

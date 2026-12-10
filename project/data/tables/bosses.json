@@ -2286,6 +2286,41 @@
           "weight": 0.6,
           "windup_s": 0.4
         },
+        "hook": {
+          "active_s": 0.1,
+          "aim_lock_s": 0.1,
+          "answers": {
+            "orbit": 0.5
+          },
+          "arc_deg": 100,
+          "blockable": true,
+          "cooldown_s": 1.4,
+          "damage": 10,
+          "doc": "The delayed beat: the forearm hangs a moment longer than the jab's before it comes round, wide. A parry pressed on the jab's rhythm meets air; wait for it (a parry still turns it), block it or step back. It opens a phrase (never a string's second beat) and chains into the cross or the spin.",
+          "follows": [
+            {
+              "id": "cross",
+              "within_s": 0.25
+            },
+            {
+              "id": "spin_kick",
+              "within_s": 0.25
+            }
+          ],
+          "guard_drain": 30,
+          "lead_s": 0.3,
+          "max_m": 3.6,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.35,
+          "range_m": 2.8,
+          "recovery_s": 0.35,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 1.2,
+          "windup_s": 0.6
+        },
         "jab": {
           "active_s": 0.1,
           "aim_lock_s": 0.1,
@@ -2568,7 +2603,8 @@
             "lunge",
             "rivet_burst",
             "wall_kick",
-            "feint"
+            "feint",
+            "hook"
           ],
           "doc": "The pack vents: he feints, and kicks off the cars to come down ahead of a circler or over a hider's cover. Heat builds faster.",
           "gap_s": 0.3,
@@ -2584,7 +2620,8 @@
             "spin_kick",
             "lunge",
             "wall_kick",
-            "feint"
+            "feint",
+            "hook"
           ],
           "doc": "The fever: no more burst, he is on Rivet all the time and overheats again and again (faster, but his stance drains faster).",
           "gap_s": 0.2,

@@ -75,3 +75,25 @@ C6 his own sheet (after 02:00, one Opus sub-agent, gtai-art/gen.mjs).
   What I saw in the strip: the rhythm is there, but TORQUE IS HARD TO SEE: the thug card at 0.8 with the rust tint is a
   small tan figure half hidden behind Rivet. Visual presence is now the worst thing (size, contrast) -> cycle 3/6.
 - Shared edits so far: boss_moves.gd (+holds_pick), brain/boss_brain.gd (1 line), tools/bosses/{take,ground}.mjs (new).
+
+## Cycle 3 (23:25-23:45) presence + the ward against guns  [sim under brain: body.damage_k; render]
+- Card at full size (card_k 1.0), no rust tint: he reads as a dark hazard-striped robot now (stills build/take/c3b-k1).
+  Pack redrawn as a box on the card's shoulder line with two stacks (was a flat green sticker at his hip).
+- `TorqueWard`: ready + facing + Rivet not swinging -> damage_k 0.35, guard pose 10 ticks, steel spark. Tests: test_torque_ward (4).
+- n37-c3b (hug/kite/orbit seeds 1-2): hug 1/2 156 s taken 20 -> 0/2 (89 % dealt) taken 55, 70-80 rounds turned a fight;
+  kite 92 % -> 84 % dealt; orbit 90 % -> 83 %. humanduel and duel identical to c2g (they use the blade): 95 s / 5 deaths, 90 s.
+  HONEST: hug is only just inside "does not win in 160 s"; the ward is up only between blows and the hug bot fires mostly
+  during his tells. A perfect dodger cannot be hit by a fair tell; I stop chasing that bot here.
+- Next: cycle 4 intelligence. Drafted in build/next/ (torque_read.gd, torque_duel.gd, apply_c4.py): TorqueRead levels
+  (parry/block/roll) + per-row hit record -> the phrase's opener; new row `hook` (0.6 s delayed beat) in phases 2-3.
+
+## Cycle 4 (23:45-00:05) intelligence: the read and the delayed hook  [sim under brain]  (committed with cycle 3)
+- `TorqueRead` (window of the last 8 answers; a habit = half of it after 4), `TorqueDuel` (static: the breath/step code
+  moved out of TorqueMoves to stay at 200 lines, plus `opens`: he begins the phrase's first tell himself), row `hook`.
+- Reverted on the way: c4a decaying levels (bump 0.34, half-life 8 s): every duellist read as parrier AND blocker at
+  ~1.0, the punch opened 12 phrases, humanduel 129 s / 8 deaths / taken 326. c4b hook as a follower of the jab:
+  chains 75 -> 121, 40 picks/min, humanduel 122 s / 7 deaths. Kept c4c: hook opens phrases only.
+- n37-c4c humanduel seeds 1-6: 6/6, ttk 104 s (58-150), taken 228, deaths 10 (1.7 a fight), 38.8 picks/min, entropy
+  2.16, dead 276/39/91/27. Reads opened 1-4 phrases a fight. 3-seed runs cannot tell 95 s from 122 s: USE 6 SEEDS for humanduel.
+- duel (c4b, 3 seeds): 85 s, taken 37.
+- Next: cycle 5 (build/next/apply_c5.py is drafted): vent cash-in x1.5, a parry adds heat, poses for DOWN / VENT / TRANSITION.

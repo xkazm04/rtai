@@ -236,6 +236,77 @@
       ],
       "type": "object"
     },
+    "read": {
+      "additionalProperties": false,
+      "properties": {
+        "floor": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "least": {
+          "maximum": 40,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "proven": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "proven_tries": {
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "vs": {
+          "additionalProperties": false,
+          "properties": {
+            "block": {
+              "items": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "parry": {
+              "items": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "roll": {
+              "items": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "block",
+            "parry",
+            "roll"
+          ],
+          "type": "object"
+        },
+        "window": {
+          "maximum": 40,
+          "minimum": 2,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "floor",
+        "least",
+        "proven",
+        "proven_tries",
+        "vs",
+        "window"
+      ],
+      "type": "object"
+    },
     "schema": {
       "const": "gtai.torque/1"
     },
@@ -305,6 +376,26 @@
       ],
       "type": "object"
     },
+    "ward": {
+      "additionalProperties": false,
+      "properties": {
+        "deg": {
+          "maximum": 180,
+          "minimum": 10,
+          "type": "number"
+        },
+        "k": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "deg",
+        "k"
+      ],
+      "type": "object"
+    },
     "zigzag": {
       "additionalProperties": false,
       "properties": {
@@ -332,10 +423,12 @@
     "heat",
     "hop",
     "phrase",
+    "read",
     "schema",
     "spin",
     "view",
     "wall_kick",
+    "ward",
     "zigzag"
   ],
   "type": "object"
