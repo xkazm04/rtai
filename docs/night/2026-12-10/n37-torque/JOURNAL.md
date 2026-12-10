@@ -122,3 +122,16 @@ C6 his own sheet (after 02:00, one Opus sub-agent, gtai-art/gen.mjs).
   8 times in 40 s, because the kiter's rolls raised its roll_spam weight). Not yet re-measured.
 - Kite film (build/take/c6a-k1, 32 px/m): against a runner he loops lunge -> spin -> dash -> lunge. One hit in 40 s on the
   perfect dodger. At 32 px/m with the boss cam both fighters are small in a wide frame; nothing to judge impact by.
+
+## Cycle 7 (00:35-00:50) readability: heavy tells charge, depth order, idle breath  [render only]
+- n37-c6 numbers after the punch / rounds fixes: hug 0/3 (90 % dealt, taken 40, 61-76 rounds turned); kite 0/3 (82 %);
+  humanduel seeds 1-6 identical to c5b (90.5 s, 10 deaths) as no duel-side sim changed.
+- `TorqueStrikeFx.charging`: amber glow + tightening ring through a heavy tell. `TorqueCard.breath`: idle swell.
+  `TorqueBodyView`: z +40 when he stands nearer the camera than Rivet (Rivet's rig was always drawn over him, even
+  when Torque was in front: stills build/take/c7a-h3/sheet.png t440/t468 now show him over Rivet).
+- Still weak, seen in the stills: at duel range the two bodies overlap by half (centres 1.6 m apart, sprites 1.5 m
+  wide). Not changed: the spacing is the duel bot's and Rivet's reach.
+- The sheet brief is written: C:\Users\kazda\kiro\gtai-art\torque-n37\BRIEF.txt (refs copied). Launch ONE Opus sub-agent
+  at 02:00 with it (restyle the thug sheets cell for cell; same file names so the thug foot anchors apply; deliver to
+  gtai-masters/n37/torque/art/sheets). Integration plan: copy to project/features/bosses/torque/art/p70/, make
+  TorqueCard use its own CastCards.Sheets pointing there, film, keep only if it looks better.

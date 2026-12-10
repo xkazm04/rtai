@@ -163,3 +163,25 @@ func test_a_blow_flashes_through_its_live_window_and_a_little_after() -> void:
 	f.begin(spec.attacks[&"feint"], Vector2(2, 0))
 	f.state = BossFight.State.ACTIVE
 	assert_eq(TorqueStrikeFx.progress(f), -1.0, "a feint fires nothing")
+
+
+func test_a_heavy_tell_charges_and_a_quick_one_does_not() -> void:
+	var spec: BossSpec = BossSpec.shipped(&"torque")
+	var f: BossFight = BossFight.new(spec, RngRegistry.new(5).stream(spec.rng), Vector2.ZERO)
+	f.start()
+	f.begin(spec.attacks[&"jab"], Vector2(2, 0))
+	f.t = 10
+	assert_eq(TorqueStrikeFx.charging(f), 0.0, "quick")
+	f.begin(spec.attacks[&"rivet_punch"], Vector2(2, 0))
+	f.t = f.attack.windup / 2
+	assert_eq(TorqueStrikeFx.charging(f), 0.5, "half way through the heavy tell")
+	f.state = BossFight.State.ACTIVE
+	assert_eq(TorqueStrikeFx.charging(f), 0.0, "the charge is the tell's")
+
+
+func test_he_breathes_standing_and_not_in_a_bound() -> void:
+	var quarter: int = roundi(TorqueCard.BREATH_S / SimClock.TICK_DT / 4.0)
+	assert_eq(TorqueCard.breath(0, TorqueGait.Kind.PROWL), 1.0)
+	var top: float = TorqueCard.breath(quarter, TorqueGait.Kind.PROWL)
+	assert_almost_eq(top, 1.0 + TorqueCard.BREATH_K, 0.001, "a quarter period in: the top")
+	assert_eq(TorqueCard.breath(quarter, TorqueGait.Kind.BOUND), 1.0)

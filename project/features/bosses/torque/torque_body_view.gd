@@ -11,6 +11,8 @@ const HIT_SHOVE: float = 26.0
 const MAX_STEPS: int = 4
 ## His forearms ride this share of the way up to his shoulder line.
 const ARMS_K: float = 0.6
+## Standing nearer the camera than Rivet he is drawn over Rivet's rig (its parts span 32 z).
+const FRONT_Z: int = 40
 ## The thug card's gunmetal lifted toward the sheet's rusty tan, so he reads against the lot.
 const RUST: Color = Color(1.0, 1.0, 1.0)
 ## Overheated, his whole body burns toward amber (the heat is on him, never on the floor).
@@ -29,6 +31,7 @@ var _tick: int = -1
 var _last: Vector2 = Vector2.ZERO
 var _hurt_seen: int = 0
 var _was: int = -1
+var _base_z: int = 0
 
 
 func moves() -> TorqueMoves:
@@ -36,6 +39,7 @@ func moves() -> TorqueMoves:
 
 
 func _ready() -> void:
+	_base_z = z_index
 	_cast.scale = Vector2.ONE * (BossView.INK_PX_PER_M / SimConst.PX_PER_M)
 	add_child(_cast)
 	_dust.z_index = -2
@@ -49,6 +53,8 @@ func _process(_delta: float) -> void:
 	super._process(0.0)  # the base reads no delta (render only)
 	if fight == null or moves() == null:
 		return
+	if arena != null and not ViewMode.shared().is_flat():  # nearer the camera than Rivet: over him
+		z_index = _base_z + (FRONT_Z if fight.body.pos.y > arena.rivet.pos.y else 0)
 	var sheets: CastCards.Sheets = CastCards.current(TorqueCard.ID)
 	if sheets != null:
 		_pose_card(sheets)

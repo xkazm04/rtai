@@ -144,7 +144,7 @@ A walk toward a far Rivet that a car or crate stops now goes round it (`TorqueFo
 His blows flash (`TorqueStrikeFx`): a thrust streak and muzzle spark on the jab, cross and hook, a
 rivet down the punch's lane, a string of rivets on the burst, a sweeping arc round the spin, speed
 lines on the lunge, a shock ring with cracks where the wall-kick lands. Motion is cream and steel;
-only a fired rivet is amber. Forwards faster than 4.5 m/s he RUNS in low bounds (the walk cycle
+only a fired rivet is amber. A HEAVY tell (the rivet punch, the wall-kick) charges on his body: an amber glow that grows while a ring tightens onto it, so heavy and quick read apart without the floor. Standing he breathes (his height swells 1.8 % every 1.1 s). Nearer the camera than Rivet he is drawn over Rivet's rig, farther he is drawn under it. Forwards faster than 4.5 m/s he RUNS in low bounds (the walk cycle
 would blur).
 Measure: `node tools/bosses/take.mjs --boss=torque --out=build/take/x --bot=humanduel --movie`
 then `node tools/bosses/ground.mjs build/take/x`.

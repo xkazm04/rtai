@@ -4,7 +4,8 @@ extends Node2D
 ## forearms FIRE. A jab, cross or hook is a thrust streak with a muzzle spark at its end; the
 ## rivet punch a double flash and a rivet driven down its lane; the burst a string of rivets;
 ## the spin a sweeping arc that goes round with his whirl; the lunge speed lines off his back;
-## the wall-kick's landing a shock ring with cracks. Motion is pale steel and cream; only a
+## the wall-kick's landing a shock ring with cracks. A HEAVY blow's tell charges at the
+## muzzles. Motion is pale steel and cream; only a
 ## fired rivet is amber (the colour law: amber = fire). Drawn from the fight's own origin and aim,
 ## so what flashes is where the blow lands.
 
@@ -39,9 +40,20 @@ static func progress(f: BossFight) -> float:
 	return -1.0
 
 
+## How far a HEAVY blow's tell has run (0..1; 0 = no heavy tell): its rivet guns charge where a
+## quick blow's do not, so the heavy tell reads on his body as well as on the floor.
+static func charging(f: BossFight) -> float:
+	if f.state != BossFight.State.WINDUP or f.attack.tier != &"heavy":
+		return 0.0
+	return clampf(float(f.t) / float(maxi(f.attack.windup, 1)), 0.0, 1.0)
+
+
 func _draw() -> void:
 	if _fight == null:
 		return
+	var charge: float = charging(_fight)
+	if charge > 0.0:
+		_charge(_fight.body.pos * SimConst.PX_PER_M + _up + _fight.aim * 20.0, charge)
 	var k: float = progress(_fight)
 	if k < 0.0:
 		return
@@ -116,6 +128,13 @@ func _streaks(at: Vector2, aim: Vector2, k: float) -> void:
 		draw_line(
 			from, from - aim * (46.0 + 9.0 * float(i % 2)), Color(CREAM, 0.6 * (1.0 - k)), 2.0
 		)
+
+
+## The heavy tell: a glow at the muzzles that grows and tightens to a point as the blow comes.
+func _charge(at: Vector2, k: float) -> void:
+	draw_circle(at, 6.0 + 16.0 * k, Color(AMBER, 0.18 + 0.2 * k))
+	draw_circle(at, 3.0 + 6.0 * k, Color(AMBER, 0.5 + 0.4 * k))
+	draw_arc(at, 30.0 * (1.0 - k) + 8.0, 0.0, TAU, 20, Color(CREAM, 0.7 * k), 2.0)
 
 
 func _spark(at: Vector2, size: float, alpha: float) -> void:

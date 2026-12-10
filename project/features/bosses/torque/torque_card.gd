@@ -27,6 +27,9 @@ const SHADOW_MIN: float = 0.55
 const WARD_TICKS: int = 10
 ## Broken (DOWN) he sags to this share of his height.
 const SLUMP: float = 0.86
+## His idle breath: the share of his height it moves, and its period (s).
+const BREATH_K: float = 0.018
+const BREATH_S: float = 1.1
 ## His shoulder line in the sheet's own px above the sole (both sheets share the cell height).
 const SHOULDER_PX: float = 128.0
 
@@ -56,7 +59,7 @@ func update_boss(f: BossFight, moves: TorqueMoves) -> void:
 	transform = Transform2D(transform.x * size_k, transform.y * size_k, transform.origin * size_k)
 	var ground: Vector2 = f.body.pos * SimConst.PX_PER_M
 	var up: Vector2 = ViewMode.shared().lift_px(gait.lift_m)
-	var sag: float = SLUMP if f.state == BossFight.State.DOWN else 1.0
+	var sag: float = SLUMP if f.state == BossFight.State.DOWN else breath(f.now(), gait.kind)
 	var bend: Vector2 = Vector2(2.0 - gait.squash, gait.squash * sag)
 	transform = (
 		Transform2D(gait.lean, bend, 0.0, ground + up) * Transform2D(0.0, -ground) * transform
@@ -69,6 +72,13 @@ func update_boss(f: BossFight, moves: TorqueMoves) -> void:
 ## Where his shoulders are drawn, in the card's parent px (the pack rides there).
 func shoulders() -> Vector2:
 	return transform * Vector2(0.0, -SHOULDER_PX)
+
+
+## Standing or prowling he breathes: his height swells and settles by BREATH_K every BREATH_S.
+static func breath(tick: int, kind: TorqueGait.Kind) -> float:
+	if kind != TorqueGait.Kind.PROWL and kind != TorqueGait.Kind.SHUFFLE:
+		return 1.0
+	return 1.0 + BREATH_K * sin(TAU * float(tick) * SimClock.TICK_DT / BREATH_S)
 
 
 ## The gait move the fight is in now (TorqueGait.Kind).
