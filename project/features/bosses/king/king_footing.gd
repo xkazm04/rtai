@@ -1,0 +1,48 @@
+class_name KingFooting
+extends RefCounted
+## n37 grounding (render only): lays KingMotion's pose on the King's rig each frame and hands its
+## marks to KingGroundFx (a child of KingRigs, added before any rig: drawn under them). Seated on
+## the throne-car nothing here runs.
+
+const META: StringName = &"king_motion"
+
+var motion: KingMotion = KingMotion.new()
+var fx: KingGroundFx = null
+
+
+## `steps` sim ticks passed since the last frame (0: nothing to do, the pose stands).
+func drive(host: Node2D, king: CutRig, fight: BossFight, riding: bool, steps: int) -> void:
+	if steps <= 0:
+		return
+	if fx == null:
+		fx = KingGroundFx.new()
+		host.add_child(fx)
+		host.move_child(fx, 0)
+	if riding:
+		king.set_meta(KingLegsCard.META_FORCE, -1)
+		return
+	motion.step(fight, steps)
+	apply(king)
+	fx.take(motion.marks, fight.now())
+
+
+## Lays the pose on `rig` after it is placed and dressed: the whole upper figure (card, legs
+## card, arms) leans, squashes and lifts about his ground point; the legs take the forced row.
+func apply(rig: CutRig) -> void:
+	var m: KingMotion = motion
+	rig.set_meta(KingLegsCard.META_FORCE, m.legs_row)
+	rig.set_meta(META, m)
+	if rig.torso == null:
+		return
+	var ground: Vector2 = rig.global_position
+	var host: Node2D = rig.get_parent() as Node2D
+	var up: Vector2 = ViewMode.shared().lift_at(ground, m.hop_m)
+	up = host.global_transform.basis_xform(up) if host != null else up
+	rig.set_meta(RigCastShadows.CAST_HIP, RigTilt.hip_h(rig) * absf(rig.global_scale.x))
+	rig.set_meta(RigCastShadows.CAST_LIFT, up.length())
+	var wide: float = 1.0 + (1.0 - m.squash) * 0.5
+	var pose: Transform2D = Transform2D(m.lean, Vector2(wide, m.squash), 0.0, Vector2.ZERO)
+	var about: Transform2D = Transform2D(0.0, ground + up) * pose * Transform2D(0.0, -ground)
+	rig.torso.scale = Vector2.ONE
+	rig.torso.skew = 0.0
+	rig.torso.global_transform = about * rig.torso.global_transform

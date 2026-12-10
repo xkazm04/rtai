@@ -173,3 +173,22 @@ The same blows without the decree and without new gang, faster: gap 0.35 s, walk
 ### What did not change
 His art, cape, gang art, the tell views, the shockwave and the coins (the new coin rows spray the same
 coins; a body blow throws none). No floor hazard anywhere: every answer is a move of the car or of King.
+
+## n37: the fight on its feet (night run 2026-12-10, lane n37-king)
+
+Owner: "the combat is still mediocre ... their movement often looks like they are flying on the floor even
+if running". Everything below is under `--boss-brain` (the duel); the flag-off fight is byte for byte the old one.
+
+### Grounding on foot
+His card is one drawing per facing, so weight cannot come from new poses; it comes from how the whole figure
+moves about his feet and from what his feet leave on the street.
+
+| What | Where | Numbers |
+|---|---|---|
+| Mass (sim) | `king_stride.gd`, `king.json` `stride` | he gets up to speed at 70 m/s2, brakes at 55 m/s2, slows as he nears his keep distance (v2 = 2 a d, never under 4 m/s); a tell that still tracks takes the last of his speed as a planting step (from 4 m/s at most, never after the lock); the charge ends in a 1 m stumble past its lane |
+| Lean, squash, hop (render) | `king_motion.gd` | lean 4 degrees walking, 15 running, 11 skidding, on a spring that overshoots when he stops; the slam's leap is an arc of g T2 / 8 (1.0 m for the 0.9 s leap) with a squash on landing; the dash and the charge are a bounding run: a footfall every 1.9 m with a 16 cm hop between, the legs one row per footfall |
+| Shove | `king_motion.gd` | travel he did not make himself (Rivet's blade) is a braced skid: standing legs, body thrown the way he slides, scuffs under both feet; never the walk cycle |
+| Dust and scuffs | `king_ground_fx.gd` | cream puffs with an ink edge on the push-off, each footfall of the run, the stop, a skid and the landing; ink scuffs after a hard stop and a skid, fading over 1.8 s |
+
+The grounding number (`docs/night/2026-12-10/n37-king/ground.mjs` over a `king_film` probe): the share of
+moving ticks whose drawn figure does not show the kind of travel the sim makes (shove, leap, run, walk).

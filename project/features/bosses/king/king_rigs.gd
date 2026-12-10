@@ -43,6 +43,7 @@ const ADD_FADE_S: float = 1.5
 ## Pose steps caught up in one frame at most (a hitch never fast-forwards a long clip).
 const MAX_STEPS: int = 4
 
+var footing: KingFooting = KingFooting.new()  # n37: his lean, hop, skid and dust on foot
 var _rigs: Dictionary[int, CutRig] = {}
 var _last: Dictionary[int, Vector2] = {}
 var _hurt_seen: Dictionary[int, int] = {}
@@ -66,6 +67,7 @@ func pose(fight: BossFight, adds: BossAdds, windup_px: Vector2) -> void:
 	var king: CutRig = _rig(b.id, true, at, b.facing)
 	_place(king, b.id, at, b.facing, Vector2.ZERO if on_car else Vector2.INF)
 	_react(king, b, fight)
+	footing.drive(self, king, fight, riding, _steps)
 	for i: int in RIDERS.size():
 		var id: int = RIDER_ID + i
 		var ride: Vector2 = b.facing * RIDERS[i].x + b.facing.orthogonal() * RIDERS[i].y

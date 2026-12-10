@@ -228,6 +228,32 @@
     "step_down": {
       "pattern": "^[a-z][a-z0-9_]*$",
       "type": "string"
+    },
+    "stride": {
+      "additionalProperties": false,
+      "properties": {
+        "accel_mps2": {
+          "maximum": 500,
+          "minimum": 1,
+          "type": "number"
+        },
+        "arrive_floor_mps": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
+        "brake_mps2": {
+          "maximum": 500,
+          "minimum": 1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "accel_mps2",
+        "brake_mps2",
+        "arrive_floor_mps"
+      ],
+      "type": "object"
     }
   },
   "required": [

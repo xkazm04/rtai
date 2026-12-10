@@ -22,6 +22,8 @@ var spin: StringName = &""
 ## throne-car keeps its own `car.turn_dps`), and the phase he is on foot from.
 var foot_turn: Dictionary = {}
 var foot_from: int = 0
+## n37: his mass on foot (KingStride: accel_mps2, brake_mps2, arrive_floor_mps); empty = none.
+var stride: Dictionary = {}
 ## Per phase id: {attacks, brain, adds?} as king.json writes them.
 var phases: Dictionary[StringName, Dictionary] = {}
 
@@ -40,6 +42,7 @@ static func from_table(t: DataTable) -> KingDuel:
 	var car: Dictionary = t.object(t.raw, "car")
 	d.turn = deg_to_rad(t.num(car, "turn_dps")) * SimClock.TICK_DT
 	d.spin = StringName(t.text(car, "spin"))
+	d.stride = BossAttack.opt_object(t.raw, "stride")
 	var rows: Dictionary = t.object(t.raw, "phases")
 	for k: Variant in rows.keys():
 		var row: Dictionary = t.object(rows, str(k))

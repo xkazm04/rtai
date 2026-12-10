@@ -27,6 +27,8 @@ var stall_facing: Vector2 = Vector2.INF
 var foot_phase: int = 2
 ## --boss-brain: King's duel numbers (KingDuel); null = today's fight.
 var duel: KingDuel = null
+## n37: his velocity on foot (mass); inert until the duel is armed.
+var stride: KingStride = KingStride.new()
 
 
 func _init() -> void:
@@ -43,6 +45,7 @@ func bind(f: BossFight, _rng: RngRegistry) -> void:
 func arm(f: BossFight, d: KingDuel) -> void:
 	duel = d
 	foot_phase = d.apply(f)
+	stride = KingStride.new(d.stride)
 
 
 func phase_entered(f: BossFight, phase: int) -> void:
@@ -78,7 +81,10 @@ static func step_down(facing: Vector2) -> Vector2:
 ## on foot the dash and strafe run. Not armed: the car moves as before, the brain only on foot.
 func brain_step(f: BossFight, brain: BossBrain) -> void:
 	if car_at != Vector2.INF:
+		var before: Vector2 = f.body.pos
 		super.brain_step(f, brain)
+		var keep: float = BossAttack.opt(f.spec.brain, "keep_m", keep_m)
+		f.body.pos = stride.carry(before, f.body.pos, brain.seen.dist - keep)
 	elif duel == null:
 		idle_step(f, f.body.pos + brain.seen.rel)
 	else:
@@ -94,4 +100,29 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 	if duel != null and f.attack.id == duel.spin:
 		f.body.facing = f.aim.rotated(TAU * float(f.t) / float(maxi(f.attack.active, 1)))
-	return super.active_step(f, target, target_r)
+	var from: Vector2 = f.body.pos
+	var struck: bool = super.active_step(f, target, target_r)
+	if car_at != Vector2.INF and f.attack.shape == BossAttack.Shape.CHARGE:
+		stride.vel = (f.body.pos - from) / SimClock.TICK_DT  # the charge's speed carries on
+	return struck
+
+
+## n37: off the walk (a tell, a blow, a recovery) he sheds his speed; while a tell's aim still
+## tracks, the last of it is a planting step (a locked tell's zone never moves: the d8 rule), and
+## his charge ends in a stumble past the lane's end instead of a dead stop.
+func tick(f: BossFight, target: Vector2, target_r: float) -> float:
+	var a: BossAttack = f.attack
+	if f.state != BossFight.State.IDLE and car_at != Vector2.INF and a != null:
+		var planting: bool = f.state == BossFight.State.WINDUP and not f.locked
+		var charged: bool = a.shape == BossAttack.Shape.CHARGE
+		if charged and f.state == BossFight.State.RECOVER:
+			f.body.pos += stride.coast(true, INF) / KingStride.STUMBLE_K
+		else:
+			f.body.pos += stride.coast(planting and a.leap_m <= 0.0)
+	return super.tick(f, target, target_r)
+
+
+func write_state(out: StreamPeerBuffer) -> void:
+	super.write_state(out)
+	if duel != null:  # the flag-off fight hashes as it always did
+		stride.write_state(out)
