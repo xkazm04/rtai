@@ -3,6 +3,10 @@
 Builder: Claude (Fable 5.2), alone, 2026-12-10 21:59 -> 2026-12-11 10:00. Slot `gtai-wt/n37-king`, branch `n37-king`,
 base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-masters/n37/king/`.
 
+NOTE on times: the cycle headings were first written from my own guess and ran up to an hour ahead of the
+shell's clock; they are corrected to the commit times. The steps are shorter than the brief's 60-90 minutes: each is
+one change, filmed, tested and committed.
+
 ## How to resume (read this first if the context was summarised)
 - Tools of this lane, all in this folder: `film.sh` (one take: probe.json, stills, mp4, through the dev entry
   `project/dev/n37_king/king_film.gd`), `sheet.sh` (contact sheet of consecutive stills), `ground.mjs` (the
@@ -30,7 +34,7 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
   file) FAILS on the base too (a class-cycle load order: melee_lethal's static initializer). `quick.mjs` therefore
   reports FAIL for King files with the engine on; `quick.mjs --no-godot` plus the unit run is what I gate on.
 
-## Cycle 1 (22:10 - 23:10): he pushes off the street (grounding on foot)
+## Cycle 1 (21:59 - 23:02, commit times by `date`): he pushes off the street (grounding on foot)
 - Sim: `king_stride.gd` + `king.json stride` (accel 70, brake 55, arrive floor 4): velocity kept between ticks, a
   planting step into a tracking tell, a 1 m stumble after the charge. Flag off: no stride block is read and
   `KingMoves.write_state` writes the old 8 bytes (test).
@@ -48,7 +52,7 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
 - Next: cycle 2, the throne-car (it translates toward Rivet whatever its heading and snaps its nose at every
   tell: verified in `KingMoves.brain_step` + `BossTurn.track`).
 
-## Cycle 2 (23:05 - 23:40): the throne-car drives on its wheels
+## Cycle 2 (23:02 - 23:18, commit times by `date`): the throne-car drives on its wheels
 - Premise checked in code: `KingMoves.brain_step` let the mover translate the car at Rivet (crabbing), and
   `BossTurn.track` snapped the car's facing to the aim at every tell (the procession has no `turn_dps`).
 - Sim: `king_car_drive.gd` (heading, speed, grip, reverse), `KingMoves._drive/_car_tick`, `KingBeats.car_dir`
@@ -63,7 +67,7 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
   code (`BossReactions.take`) takes any row.
 - Tests: test_king_car_drive (10). run_unit --changed 950 passed; scenarios --changed 6 passed.
 
-## Cycle 3 (23:18 - 23:35): strings, breaths, memory, phase reactions
+## Cycle 3 (23:18 - 23:27, commit times by `date`): strings, breaths, memory, phase reactions
 - Premise: baseline humanduel picks on foot were 79 of 89 jab / jab_b / slam (evidence n37-base-king.json).
 - Built: `press_crush` row + follows; `king_rhythm.gd`, `king_memory.gd`, `king_wits.gd`; `KingDuel.enter` always
   hands the fight a COPY of the phase's brain block (a breath mutates its gap_s); king.json rhythm / memory /
@@ -75,7 +79,7 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
 - c2 numbers (seeds 1-3, from build/snap at df294ed6b): duel 3/3 53.7 s taken 48.1 (base 17.2), 0 deaths;
   humanduel 3/3 62.2 s taken 124.5 (base 152.1). The car now reaches the perfect bot more; nothing broke.
 
-## Cycle 4 (23:28 - 23:45): steps with intent (sidestep, cut-off)
+## Cycle 4 (23:27 - 23:36, commit times by `date`): steps with intent (sidestep, cut-off)
 - Built `king_steps.gd` + king.json `steps`; KingMotion treats his own step as a bound, not a shove.
 - Probe from the step-down, seed 1: humanduel 6 sidesteps, 2 cut-offs, King down at tick 2772, Rivet took 142 with
   1 death in those two phases (harder than before: watch the full numbers); orbit bot: 15 cut-offs, 37 of 40 blows
@@ -85,7 +89,7 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
   the sweep are only a zone on the floor.
 - Tests: test_king_steps (6). run_unit --changed 1130 passed, scenarios 7 passed.
 
-## Cycle 5 (23:38 - 23:55): blows and hurts on his body (render only)
+## Cycle 5 (23:36 - 23:44, commit times by `date`): blows and hurts on his body (render only)
 - Built `king_plates.gd` (thrown plates per blow style, stars while DOWN), `KingFooting._struck` (rock, coins,
   purse, slump), coins in `king_ground_fx.gd`. No sim change.
 - By eye (c5-blows/): the jab is now a plate on a piston reaching Rivet; the sweep is two plates on a bar whipping
@@ -95,7 +99,7 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
 - c4 numbers (f9a9bc145, seeds 1-3): duel 3/3 54.0 s taken 22.8; humanduel 3/3 67.4 s taken 167.4 (base 152.1);
   entropy duel 2.58 -> 3.03, humanduel 2.59 -> 3.12 bits. Exploit rows: see evidence/bosses/n37-c4-king.json.
 
-## Cycle 6 (23:50 - 00:10): the car phase answers back
+## Cycle 6 (23:44 - 23:51, commit times by `date`): the car phase answers back
 - Built: `bumper_shunt` row + `car.shunt` (tail-first shunt), stall and wear smoke, coins off the car, stars on the
   throne when DOWN, the step-down as a leap with a landing. KingHop split out of KingMotion (size cap).
 - By eye (c6-car-fight/): the shunt reads (violet lane off the nose, the car lurches with dust); the step-down's
@@ -105,7 +109,7 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
 - c4 exploit rows (seeds 1-2): orbit 2/2 150.7 s taken 69; hug 2/2 152.9 s taken 246, 4 deaths; kite 2/2 149.1 s
   taken 174, 2 deaths. humanduel deaths 3 in 3 fights (as the base).
 
-## Cycle 7 (00:00 - 00:15 by the shell's clock): the arc
+## Cycle 7 (23:51 - 00:03, commit times by `date`): the arc
 - Looked at a whole filmed human-bot fight (build/n37/c6-full, 71 s): after a death Rivet respawns far off and the
   fight moves onto the plaza; nothing wrong, but a `mid` camera is useless across a respawn.
 - Built: `frenzy_slam` (last phase only), the roar and steam (`KingFooting._rage`, `KingPlates._roar`, fx `steam`).
@@ -113,26 +117,26 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
   ended 49 ticks after the turn in that seed). The frenzy slam did not fire in the filmed seed (cooldown 5 s and
   Rivet in his face): UNSEEN on film, proven only by the chain test.
 
-## Cycle 8 (00:05 - 00:25): polish seen at 64 px/m
+## Cycle 8 (00:03 - 00:09, commit times by `date`): polish seen at 64 px/m
 - 64 px/m take (c8-64): the dash and the jab read; a gold plate on a stick hung beside his bust (the rig's arm
   parts under the card): hidden under a card view (KingFooting.HIDE_ARMS).
 - Sounds for the marks through BossMusic's AudioService (a second service would steal the listener): footstep,
   ghost_press_land, tyre_screech. Verified only as RMS differences in the movie's audio (film.sh KING_WAV=1);
   NOT heard. If it grates, `KingGroundFx.CUES = {}` silences it.
 
-## Cycle 9 (00:25 - 00:35): a parry shows on his plate
+## Cycle 9 (00:09 - 00:13, commit times by `date`): a parry shows on his plate
 - `KingWits.met` (how the blow he recovers from was met), `KingPlates._knocked` (a parried plate swings 1.3 rad off
   its line and sags back), a harder rock of his body; signs (stars, roar) split to `king_signs.gd` for the size cap.
 - By eye (c9-parry/parried_jab_64ppm.png): reads at a glance at 64 px/m.
 
-## Cycle 10 (00:35 - 00:45): the defeat, and the flag-off look
+## Cycle 10 (00:13 - 00:17, commit times by `date`): the defeat, and the flag-off look
 - The defeat popped from the upright card to a top-down heap in one frame (c7-last sheet). Now a 50-tick beat:
   he reels, sinks and topples with two purses spilling, then lies down (`KingFooting.fallen`, asked by KingRigs).
 - FOUND AND FIXED: my render layer (lean, dust, plates, hidden arms) also ran with `--boss-brain` OFF on the old
   on-foot phase. Sim digests never saw it, but the brief says the flag-off game stays as on the base: the whole
   layer is now gated on `KingFooting.armed` (the duel armed).
 
-## Cycle 11 (00:45 - 01:00): the slam's tell on his body
+## Cycle 11 (00:17 - 00:24, commit times by `date`): the slam's tell on his body
 - The slam's tell was two 0.5 m accent plates; now both press plates rise over his crown on pistons and come down
   (c11-slam/). Found on the way: his card is drawn ~7 m "tall" by the view's lift scale, so heights for anything
   drawn over him are in that scale; and KingPlates at z 41 was sorted BEHIND him by the rig depth levels (z 900).
@@ -148,7 +152,7 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
   Seen and NOT mine to fix: after a death the bot respawns at the boulevard's west edge and the rest of the fight
   is fought in that corner with half the screen off the floor.
 
-## Cycle 12 (01:00 - 01:20): the rhythm did not show; now it does
+## Cycle 12 (00:24 - 00:36, commit times by `date`): the rhythm did not show; now it does
 - Measured: over three human-bot fights the King breathed 0, 3 and 1 times: the "rhythm" of cycle 3 was mostly not
   there. Causes, traced tick by tick with the probe (`string`, `breath`, `why` columns): (1) a burst only counted
   CHAINED blows, and most chains break (Rivet steps out of the next row's band, a reaction starts a new one);
@@ -160,7 +164,7 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
   out of the breath's distance (a retreat that sets up a blow).
 - Probe also says the fight got longer and Rivet took 176 in 50 s: full numbers next.
 
-## Cycle 13 (01:20 - 01:30): the car sheds its riders; reaction telemetry
+## Cycle 13 (00:36 - 00:40, commit times by `date`): the car sheds its riders; reaction telemetry
 - The running-board riders are shaken off as phase 1's health goes (35 %, 70 %), with a purse and dust: something
   Rivet does to the car that shows. `KingWits.enter` carries the reactions' telemetry over the phases.
 - c13-car take: the spin's circle marks are clean now (no lines across the street).
@@ -169,6 +173,6 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
   get index '6' (on base: 'PackedInt32Array')" in the city sim's native path (dev/sim/police_run_episode.gd:71):
   the slot's DLLs are older than the last native/ commit, as common.md warns. Noted once, not touched.
 
-## Cycle 14 (01:35 - 01:50): the breath is a sign
+## Cycle 14 (00:40 - 00:48, commit times by `date`): the breath is a sign
 - In a breath he flips a coin beside him (c14 take, 64 px/m: visible, small). Step-down hop raised to 2.4 m of
   drawn height (not re-filmed).
