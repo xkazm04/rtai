@@ -36,6 +36,8 @@ var lunge: Dictionary[StringName, float] = {}
 var lunge_standoff_m: float = 0.0
 ## Inside this he stands his ground between attacks (no strafe).
 var stand_m: float = 0.0
+## Degrees a second he pivots in the air on top of his standing turn (0 = none).
+var air_turn_dps: float = 0.0
 var errors: Array[String] = []
 ## Spins started by the shove (telemetry).
 var shoves: int = 0
@@ -74,6 +76,7 @@ static func from_table(t: DataTable) -> ServoDuel:
 	d.shove_within_m = t.num(shove, "within_m")
 	d.shove_keep = pow(0.5, SimClock.TICK_DT / maxf(t.num(shove, "half_life_s"), 0.01))
 	d.stand_m = t.num(row, "stand_m")
+	d.air_turn_dps = BossAttack.opt(row, "air_turn_dps", 0.0)
 	var slide: Dictionary = t.object(row, "lunge")
 	d.lunge_standoff_m = t.num(slide, "standoff_m")
 	var rows: Dictionary = t.object(slide, "rows")
@@ -118,6 +121,14 @@ func stands(f: BossFight, brain: BossBrain) -> bool:
 	if brain.seen.dist > 0.01:
 		brain.mover.face(f, brain, brain.seen.rel / brain.seen.dist)
 	return true
+
+
+## n37: carried by his rotors in the gap-closing dash he banks round to face where he flies
+## (air_turn_dps on top of the standing turn BossBrainMoves just made).
+func pivot(f: BossFight, brain: BossBrain) -> void:
+	if air_turn_dps <= 0.0 or not brain.mover.lunging() or brain.seen.dist <= 0.01:
+		return
+	f.body.facing = BossTurn.rotate(f.body.facing, brain.seen.rel / brain.seen.dist, air_turn_dps)
 
 
 ## A lunging row's tell: once it is locked, the zone's origin is set ahead along the fixed aim

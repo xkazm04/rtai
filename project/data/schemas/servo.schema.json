@@ -145,6 +145,11 @@
     "duel": {
       "additionalProperties": false,
       "properties": {
+        "air_turn_dps": {
+          "maximum": 2000,
+          "minimum": 0,
+          "type": "number"
+        },
         "hp": {
           "maximum": 5000,
           "minimum": 1,

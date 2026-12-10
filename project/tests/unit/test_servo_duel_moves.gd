@@ -160,3 +160,26 @@ func test_the_spin_waits_out_a_roll_in_place() -> void:
 	assert_eq(f.step(110, at, 0.6, true), spin.damage, "still in the ring when it ends: it lands")
 	var roll_ticks: int = PlayerMotion.shipped().roll_ticks
 	assert_gt(spin.active, roll_ticks - 5, "the window outlasts most of a roll")
+
+
+## n37: degrees between his facing and Rivet after `ticks` of a dash begun side-on to him.
+func _side_on_dash(air_dps: float, ticks: int) -> float:
+	var f: BossFight = _servo(4)
+	(f.moves as ServoMoves).duel.air_turn_dps = air_dps
+	for id: StringName in f.spec.attacks:
+		f.ready_at[id] = 100000  # no attack: only the movement
+	var at: Vector2 = f.body.pos + Vector2(-25.0, 0.0)
+	f.body.facing = Vector2.UP
+	@warning_ignore("return_value_discarded")
+	_steps(f, 0, ticks, at)
+	assert_true(f.brain.mover.lunging(), "he is in his gap-closing dash")
+	return rad_to_deg(absf(f.body.facing.angle_to((at - f.body.pos).normalized())))
+
+
+func test_in_the_air_he_banks_round_to_face_his_dash() -> void:
+	var turn: float = BossAttack.opt(BossSpec.shipped(&"servo").brain, "turn_dps", 0.0)
+	assert_eq(_duel.air_turn_dps, 420.0)
+	assert_almost_eq(_side_on_dash(0.0, 12), 90.0 - turn * 12.0 / 60.0, 0.5, "the standing turn")
+	var left: float = 90.0 - (turn + _duel.air_turn_dps) * 6.0 / 60.0
+	assert_almost_eq(_side_on_dash(_duel.air_turn_dps, 6), left, 0.5, "550 degrees a second")
+	assert_almost_eq(_side_on_dash(_duel.air_turn_dps, 12), 0.0, 0.5, "square to it in 0.2 s")

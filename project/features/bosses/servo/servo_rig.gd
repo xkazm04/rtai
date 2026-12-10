@@ -2,15 +2,15 @@ class_name ServoRig
 extends Node2D
 ## Servo's cutout rig, top-down (docs/bosses/servo.md section 1): parts cut from the Codex part
 ## sheets (tools/art/servo_parts.py, art/ at ART_PPM), posed procedurally from the fight each tick.
-## Layers, low to high: legs, arms, pads, pelvis, rack wings, torso, head. Motion: a two-leg gait
-## from the distance walked and a bob; every tell leans back (anticipation) and the active window
-## lunges (follow-through); the head tracks the aim and its visor glows vermilion only in a tell;
+## Layers, low to high: legs, arms, pads, pelvis, rack wings, torso, head. Motion: two legs
+## planted on the floor that step (ServoLegs, ServoTread), the rotors carrying him when he is too
+## fast for them (ServoHover); every tell leans back (anticipation) and the active window lunges
+## (follow-through); the head tracks the aim and its visor glows vermilion only in a tell;
 ## the pads spin up for a dash and vent steam in the punish window; rack bays go dark while their
 ## drone is out; phase 3 loses a wing; a hit flashes the body and never touches the fight's state.
 
 const ART_PPM: float = 96.0
 const ART: String = "res://features/bosses/servo/art/%s.png"
-const STRIDE_M: float = 2.2
 const FLASH_TICKS: int = 5
 ## A docked drone: a cream body (metres square, ink rim) in each full rack cell (the wing art alone
 ## printed dark cells; the flying drone's sprite there was noise at 32 px/m). 0 = off.
@@ -35,9 +35,17 @@ var px: float = 32.0
 var fight: BossFight = null
 var rack: ServoRack = null
 var tick: int = 0
+var legs: ServoLegs = ServoLegs.new()
+var hover: ServoHover = ServoHover.new()
+var meter: ServoGaitMeter = ServoGaitMeter.new()
+## The upper body's lift over the feet (canvas m; ServoArt.stand): now, and standing. ZERO in top.
+var up: Vector2 = Vector2.ZERO
+var up1: Vector2 = Vector2.ZERO
 var _parts: ServoParts = ServoParts.new()  # n8: the view's parts, by art key
-var _walk: float = 0.0
-var _last_pos: Vector2 = Vector2.ZERO
+## This draw's body scale and tint.
+var _k: float = 1.0
+var _tint_now: Color = Color.WHITE
+var _sim_tick: int = -1
 var _spin: float = 0.0
 var _seen_hurt: int = -1000000
 var _flash: int = 0
@@ -45,9 +53,8 @@ var _pal: PaletteTokens = PaletteTokens.shared()
 var _fall: ServoFall = ServoFall.new()
 var _shift: ServoShift = ServoShift.new()
 var _spine: ServoSpine = ServoSpine.new()
-var _bays: ServoBays = ServoBays.new()
+var _wings: ServoWings = ServoWings.new()
 var _pad: ServoPad = ServoPad.new()
-var _up: Vector2 = Vector2.ZERO  # d8: the upper body's lift (m; ServoArt.stand); ZERO in top
 
 
 func _ready() -> void:
@@ -70,9 +77,13 @@ func pose(p_tick: int) -> void:
 	_spine.px = px
 	_spine.gap_m = rack.spine_m()
 	_shift.observe(fight)
-	var moved: float = fight.body.pos.distance_to(_last_pos)
-	_last_pos = fight.body.pos
-	_walk = fmod(_walk + moved / STRIDE_M * TAU, TAU)
+	if fight.now() != _sim_tick:  # a held frame (hit-stop) moves nothing
+		_sim_tick = fight.now()
+		hover.step(fight, _sim_tick)
+		legs.step(fight.body.pos, fight.body.facing, hover.level, _sim_tick)
+		meter.step(fight.body.pos, fight.body.facing, legs, hover)
+		if meter.ticks % ServoGaitMeter.LOG_TICKS == 0 or _down() == 0:
+			Log.info("bosses", meter.line(legs, hover))
 	if fight.body.hurt_tick != _seen_hurt:
 		_seen_hurt = fight.body.hurt_tick
 		_flash = FLASH_TICKS
@@ -81,7 +92,7 @@ func pose(p_tick: int) -> void:
 		_pad.rate = ServoFall.spin(_low())
 	else:
 		var rev: bool = fight.state == BossFight.State.TRANSITION or _stage(&"active", true)
-		_pad.rate = 0.9 if rev or _stage(&"windup", true) else 0.15
+		_pad.rate = 0.9 if rev or _stage(&"windup", true) or hover.level > 0.2 else 0.15
 	_spin += _pad.rate
 	queue_redraw()
 
@@ -101,34 +112,57 @@ func _low() -> int:
 
 func _draw() -> void:
 	var fwd: Vector2 = ServoKneel.topple(fight, ServoStrike.turn(fight, fight.body.facing))
-	var side: Vector2 = fwd.orthogonal()
 	var dt: int = _down()
 	var low: int = _low()
+	if low < 0:
+		fwd = fwd.rotated(ServoHover.ROCK_RAD * legs.rock())
 	var o: Vector2 = fight.body.pos + fwd * (_lean() if low < 0 else ServoFall.slump_m(low))
-	var k: float = 1.0 + 0.015 * sin(_walk * 2.0) if low < 0 else ServoFall.scale_k(low)
-	k *= ServoShift.lift_k(fight)
-	var tint: Color = ServoKneel.tint(fight, _tint()) if dt < 0 else ServoFall.tint(dt)
-	_up = ServoArt.stand(self, o, fwd, px) * (1.0 if low < 0 else ServoFall.stand_k(low))
-	for s: float in [-1.0, 1.0]:
-		_leg(o, fwd, side, s, tint)
+	o += hover.lean if low < 0 else Vector2.ZERO
+	_k = 1.0 + ServoHover.TOP_SCALE_K * hover.level if low < 0 else ServoFall.scale_k(low)
+	_k *= ServoShift.lift_k(fight)
+	_tint_now = ServoKneel.tint(fight, _tint()) if dt < 0 else ServoFall.tint(dt)
+	var hk: float = hover.height_k(fight, fight.now()) if low < 0 else ServoFall.stand_k(low)
+	hk -= ServoHover.THUD_K * legs.thud(fight.now(), ServoHover.THUD_TICKS) if low < 0 else 0.0
+	up1 = ServoArt.stand(self, o, fwd, px, hk, hover.level if low < 0 else 0.0)
+	up = up1 * hk
+	ServoTread.draw(self, legs, o, fwd, _tint_now)
+	_pads(o, fwd, low)
+	_upper(o + up, fwd, dt, low)  # the upper body stands over the feet
+
+
+## The pad arms and pads, and under each pad what its rotor blows over the floor.
+func _pads(o: Vector2, fwd: Vector2, low: int) -> void:
+	var side: Vector2 = fwd.orthogonal()
 	var pad_w: float = PAD_OUT_M - (ServoFall.pad_in_m(low) if low >= 0 else 0.0)
-	var pad_k: float = k * (ServoFall.pad_k(low) if low >= 0 else 1.0)
+	var pad_k: float = _k * (ServoFall.pad_k(low) if low >= 0 else 1.0)
 	_pad.px = px
 	_pad.spin = _spin
-	_pad.tint = tint
+	_pad.tint = _tint_now
 	for s: float in [-1.0, 1.0]:
-		var pad: Vector2 = o + _up * 0.5 + ServoStrike.pad(fight, s * pad_w, fwd, side)
-		_strut(&"arm", o + _up + side * s * 0.9 + fwd * 0.2, pad, tint, ARM_W_K)
+		var pad_at: Vector2 = o + ServoStrike.pad(fight, s * pad_w, fwd, side)
+		hover.draw_wash(self, pad_at, px, fight.now(), fight)
+		var pad: Vector2 = pad_at + up * 0.5
+		strut(&"arm", o + up + side * s * 0.9 + fwd * 0.2, pad, _tint_now, ARM_W_K)
 		_pad.draw(self, pad, fwd.angle() - PI / 2, s, pad_k)
 		if _stage(&"recovery", false):
 			_pad.steam(self, pad, tick)
-	o += _up  # the upper body stands over the feet
+
+
+func _upper(o: Vector2, fwd: Vector2, dt: int, low: int) -> void:
+	var k: float = _k
+	var tint: Color = _tint_now
 	_part(&"pelvis", o + fwd * 0.5, fwd.angle() - PI / 2, k, tint)
-	_wings(o, fwd, side, k, tint)
+	_wings.px = px
+	_wings.rack = rack
+	_wings.parts = _parts
+	_wings.fight = fight
+	_wings.k = k
+	_wings.tint = tint
+	_wings.draw(self, o, fwd)
 	_spine.draw(self, o, fwd, k, tint)
 	_shift.draw(self, fight, rack)
 	if dt >= 0:
-		_fall.spill(self, rack, dt, _bay_points(o, fwd, k))
+		_fall.spill(self, rack, dt, _wings.points(o, fwd))
 		_fall.crashes(self, (fight.moves as ServoMoves).crashes, dt)
 	_part(&"torso", o + fwd * 0.3, fwd.angle() - PI / 2, k, tint)
 	var head_rot: float = (fight.aim if _stage(&"windup", false) else fwd).angle() - PI / 2
@@ -140,89 +174,6 @@ func _draw() -> void:
 		_fall.smoke(self, rack, dt)
 
 
-func _leg(o: Vector2, fwd: Vector2, side: Vector2, s: float, tint: Color) -> void:
-	# The target's top view: the legs step out in front of the rack, between the pads.
-	var hip: Vector2 = o + _up + side * s * 0.6 + fwd * 0.5
-	var swing: float = sin(_walk + (PI if s > 0.0 else 0.0))
-	var foot: Vector2 = hip - _up + side * s * LEG_SPLAY_M + fwd * (1.9 + 0.7 * swing)
-	var knee: Vector2 = (hip + foot) * 0.5 + side * s * KNEE_OUT_M
-	_strut(&"thigh", hip, knee, tint, LEG_W_K)
-	_strut(&"shin", knee, foot, tint, LEG_W_K)
-
-
-func _wings(o: Vector2, fwd: Vector2, side: Vector2, k: float, tint: Color) -> void:
-	var rot: float = fwd.angle() - PI / 2
-	var wing: Texture2D = _parts.tex[&"rack"]
-	for s: float in [-1.0, 1.0]:
-		if s > 0.0 and rack.count(ServoRack.Cell.BROKEN) > 0:
-			continue  # phase 3: the wing of ServoRack.break_wing (its across < 0 is our side +1)
-		var at: Vector2 = o + side * s * (1.305 + rack.spine_m() * 0.5) - fwd * 0.765
-		at += ServoShift.shake(fight) if s > 0.0 else Vector2.ZERO
-		var flip: float = -1.0 if s > 0.0 else 1.0
-		draw_set_transform(at * px, rot, Vector2(flip, 1.0) * k * px / ART_PPM)
-		_wing_art(wing, tint)
-		ServoWingBand.draw(self, wing.get_height() * 0.5, wing.get_width() * 0.5, tint)
-	draw_set_transform(Vector2.ZERO)
-	_bay_cells(o, fwd, k, tint)
-
-
-## Each rack cell: an empty bay goes dark, a full one holds its docked drone.
-func _bay_cells(o: Vector2, fwd: Vector2, k: float, tint: Color) -> void:
-	var rot: float = fwd.angle() - PI / 2
-	var bay: Color = Color(_pal.color(&"ink"), 0.85)
-	var pts: Array[Vector2] = _bay_points(o, fwd, k)  # sets _bays.rack first
-	var on: bool = DOCKED_ON_BAYS and _bays.on_art()
-	for i: int in rack.state.size():
-		var st: int = rack.state[i]
-		var at: Vector2 = pts[i]
-		if st == ServoRack.Cell.OUT or st == ServoRack.Cell.REFILL:
-			draw_circle(at * px, 0.3 * px, bay)
-		elif st != ServoRack.Cell.FULL or DOCKED_M <= 0.0 or _down() >= 0:  # down: ServoFall.spill
-			continue
-		elif on:
-			_bays.docked(self, at * px, rot, k, tint)
-		else:
-			_docked(at, rot, k, tint)
-
-
-## Where each cell's bay is drawn: on the rack art's bays (ServoBays), else the sim's cells.
-func _bay_points(o: Vector2, fwd: Vector2, k: float) -> Array[Vector2]:
-	_bays.rack = rack
-	_bays.px = px
-	_bays.wing_c_m = 1.305 + rack.spine_m() * 0.5
-	return _bays.points(o, fwd, k, ServoShift.shake(fight), DOCKED_ON_BAYS)
-
-
-## Three rows: rack3.png (tools/art/servo_rack3.py, one frame 3 bays deep) with its bottom on
-## the 2-row wing's; other row counts keep the repeated back row (_extra_rows).
-func _wing_art(wing: Texture2D, tint: Color) -> void:
-	var sz: Vector2 = wing.get_size()
-	if rack.rows() == 3:
-		var deep: Texture2D = _parts.tex[&"rack3"]
-		draw_texture(deep, Vector2(-sz.x * 0.5, sz.y * 0.5 - deep.get_height()), tint)
-		return
-	draw_texture(wing, -sz * 0.5, tint)
-	_extra_rows(wing, tint)
-
-
-## The wing art is two bay rows deep (its +y faces forward); each further rack row repeats its
-## back row (the texture's top half) one row further back, so the bays sit on rack.cell_pos.
-func _extra_rows(wing: Texture2D, tint: Color) -> void:
-	var sz: Vector2 = wing.get_size()
-	var row_px: float = sz.y * 0.5
-	for r: int in range(2, rack.rows()):
-		var dst: Rect2 = Rect2(-sz.x * 0.5, -sz.y * 0.5 - row_px * (r - 1), sz.x, row_px)
-		draw_texture_rect_region(wing, dst, Rect2(0.0, 0.0, sz.x, row_px), tint)
-
-
-func _docked(at: Vector2, rot: float, k: float, tint: Color) -> void:
-	var h: float = DOCKED_M * 0.5 * k * px
-	draw_set_transform(at * px, rot)
-	draw_rect(Rect2(-h - 1.5, -h - 1.5, h * 2.0 + 3.0, h * 2.0 + 3.0), _pal.color(&"ink") * tint)
-	draw_rect(Rect2(-h, -h, h * 2.0, h * 2.0), _pal.color(&"paper_2") * tint)
-	draw_set_transform(Vector2.ZERO)
-
-
 func _part(n: StringName, at: Vector2, rot: float, k: float, tint: Color) -> void:
 	var t: Texture2D = _parts.tex[n]
 	draw_set_transform(at * px, rot, Vector2(k, k) * px / ART_PPM)
@@ -231,7 +182,7 @@ func _part(n: StringName, at: Vector2, rot: float, k: float, tint: Color) -> voi
 
 
 ## A strut part (art long axis down the page) stretched from a to b.
-func _strut(n: StringName, a: Vector2, b: Vector2, tint: Color, wk: float) -> void:
+func strut(n: StringName, a: Vector2, b: Vector2, tint: Color, wk: float) -> void:
 	var t: Texture2D = _parts.tex[n]
 	var len_px: float = a.distance_to(b) * px
 	var w: float = px / ART_PPM * wk

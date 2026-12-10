@@ -218,6 +218,8 @@ static func carpet(at: Vector2, dir: Vector2, n: int) -> Array[Vector2]:
 func brain_step(f: BossFight, brain: BossBrain) -> void:
 	if duel == null or not duel.stands(f, brain):
 		super.brain_step(f, brain)
+		if duel != null:
+			duel.pivot(f, brain)
 
 
 func phase_entered(_f: BossFight, phase: int) -> void:
