@@ -31,6 +31,8 @@ var duel: KingDuel = null
 var stride: KingStride = KingStride.new()
 ## n37: the throne-car's own heading and speed (it drives like a car); inert until armed.
 var drive: KingCarDrive = KingCarDrive.new()
+## n37: his rhythm, memory and per-phase reactions; inert until armed.
+var wits: KingWits = KingWits.new()
 
 
 func _init() -> void:
@@ -49,6 +51,7 @@ func arm(f: BossFight, d: KingDuel) -> void:
 	foot_phase = d.apply(f)
 	stride = KingStride.new(d.stride)
 	drive = KingCarDrive.new(d.car, d.turn)
+	wits = KingWits.new(d)
 	drive.heading = f.body.facing
 
 
@@ -56,6 +59,8 @@ func phase_entered(f: BossFight, phase: int) -> void:
 	keep_m = [CAR_KEEP_M, STALLED_KEEP_M, FOOT_KEEP_M][mini(phase, 2)]
 	if duel != null:
 		duel.enter(f, phase)
+		var row: Dictionary = duel.phases.get(f.spec.phases[phase].id, {})
+		wits.enter(f, row)
 	f.body.radius_m = CAR_RADIUS_M if phase < foot_phase else f.spec.radius_m
 	if phase == 1 and stall_facing == Vector2.INF:
 		stall_facing = drive.heading if drive.on() else f.body.facing
@@ -84,7 +89,9 @@ static func step_down(facing: Vector2) -> Vector2:
 ## --boss-brain. Armed (the duel): the car hunts with the mover's dash but turns like a car, and
 ## on foot the dash and strafe run. Not armed: the car moves as before, the brain only on foot.
 func brain_step(f: BossFight, brain: BossBrain) -> void:
-	if car_at != Vector2.INF:
+	if car_at != Vector2.INF and wits.idle(f, brain, stride):
+		brain.mover.hold = false  # a breath: he circles, and still answers an opening
+	elif car_at != Vector2.INF:
 		var before: Vector2 = f.body.pos
 		super.brain_step(f, brain)
 		var keep: float = BossAttack.opt(f.spec.brain, "keep_m", keep_m)
@@ -139,6 +146,7 @@ func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 ## his charge ends in a stumble past the lane's end instead of a dead stop.
 func tick(f: BossFight, target: Vector2, target_r: float) -> float:
 	var a: BossAttack = f.attack
+	wits.watch(f)
 	if f.state != BossFight.State.IDLE and a != null:
 		var charged: bool = a.shape == BossAttack.Shape.CHARGE
 		var skid: bool = charged and f.state == BossFight.State.RECOVER
@@ -168,3 +176,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 	if duel != null:  # the flag-off fight hashes as it always did
 		stride.write_state(out)
 		drive.write_state(out)
+		wits.write_state(out)
+
+
+func telemetry() -> Dictionary:
+	return wits.telemetry() if duel != null else {}

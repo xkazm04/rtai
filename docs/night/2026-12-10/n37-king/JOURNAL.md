@@ -62,3 +62,13 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
   plate) from the THRONE in the car phase (ticks 253, 665 of the take). brain.md says "current phase", the
   code (`BossReactions.take`) takes any row.
 - Tests: test_king_car_drive (10). run_unit --changed 950 passed; scenarios --changed 6 passed.
+
+## Cycle 3 (23:18 - 23:35): strings, breaths, memory, phase reactions
+- Premise: baseline humanduel picks on foot were 79 of 89 jab / jab_b / slam (evidence n37-base-king.json).
+- Built: `press_crush` row + follows; `king_rhythm.gd`, `king_memory.gd`, `king_wits.gd`; `KingDuel.enter` always
+  hands the fight a COPY of the phase's brain block (a breath mutates its gap_s); king.json rhythm / memory /
+  phases.*.brain.reactions / phases.on_foot.rhythm; schema.
+- Probe (seed 1, from the step-down): picks now royal_charge, crush, slam, sweep, jab, crush, jab_b, slam, ...;
+  gaps 56 (chain) to 176 ticks (breath) instead of an even stream.
+- Tests: test_king_wits (9). run_unit --changed 1124 passed (bosses.json reaches every boss's tests).
+- Numbers: see the table in the next entry (c2 measured while this was built; c3 after the commit).

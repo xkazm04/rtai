@@ -538,6 +538,30 @@
           "width_m": 3.2,
           "windup_s": 1
         },
+        "press_crush": {
+          "active_s": 0.15,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hug": 1,
+            "turtle": 3
+          },
+          "arc_deg": 70,
+          "cooldown_s": 3.5,
+          "damage": 20,
+          "doc": "--boss-brain, on foot (n37): the string's other ending. He draws both plates back a long beat and drives them through a short cone: it breaks a raised guard, so the two jabs that came before cannot be answered by holding block; a timed parry turns it, a step out of the cone slips it. Also his answer to a whiffed swing in his face.",
+          "lead_s": 0.3,
+          "max_m": 5.2,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.5,
+          "punish_s": 0.8,
+          "range_m": 4.6,
+          "recovery_s": 0.9,
+          "shape": "cone",
+          "tier": "heavy",
+          "weight": 0.6,
+          "windup_s": 0.9
+        },
         "press_jab": {
           "active_s": 0.12,
           "aim_lock_s": 0.3,
@@ -553,6 +577,10 @@
           "follows": [
             {
               "id": "press_jab_b",
+              "within_s": 0.3
+            },
+            {
+              "id": "press_crush",
               "within_s": 0.3
             }
           ],
@@ -585,6 +613,10 @@
           "follows": [
             {
               "id": "duel_slam",
+              "within_s": 0.35
+            },
+            {
+              "id": "press_crush",
               "within_s": 0.35
             }
           ],
@@ -705,6 +737,12 @@
           "cooldown_s": 2.2,
           "damage": 10,
           "doc": "--boss-brain, on foot: he spins with both plates out, a 4.2 m ring round his own body: the answer to a Rivet at his back or circling him at arm's length (too wide to step out of in its half second). Quick: block it or parry it. The spin outlasts a roll through it (king.json hail): roll OUT of the ring, not along it.",
+          "follows": [
+            {
+              "id": "press_jab",
+              "within_s": 0.3
+            }
+          ],
           "guard_drain": 25,
           "max_m": 4.4,
           "min_m": 0,

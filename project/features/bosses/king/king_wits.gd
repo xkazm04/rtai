@@ -1,0 +1,92 @@
+class_name KingWits
+extends RefCounted
+## n37: what the King does with his head on foot (--boss-brain): his rhythm (KingRhythm: strings
+## and breaths), his memory (KingMemory: what worked comes back) and the reactions each phase
+## owns (king.json phases.<id>.brain.reactions: the car answers with the car's rows, never with
+## a plate jab from the throne). KingMoves calls watch() every tick and idle() between blows.
+
+var rhythm: KingRhythm = KingRhythm.new()
+var memory: KingMemory = KingMemory.new()
+var _base: Dictionary = {}
+var _was_state: BossFight.State = BossFight.State.IDLE
+var _was_t: int = 0
+var _blocked: int = 0
+## The movement block whose gap a breath stretched, and the gap it had.
+var _stretched: Dictionary = {}
+var _gap: float = 0.0
+
+
+func _init(d: KingDuel = null) -> void:
+	if d != null:
+		_base = d.rhythm
+		memory = KingMemory.new(d.memory)
+
+
+## A phase begins: its rhythm over the fight's, and its own reactions.
+func enter(f: BossFight, row: Dictionary) -> void:
+	rhythm = KingRhythm.new(_base)
+	rhythm.set_from(BossAttack.opt_object(row, "rhythm"))
+	_stretched = {}
+	if f.brain != null and f.spec.brain.has("reactions"):
+		f.brain.reactions = BossReactions.new(f.spec.brain)
+
+
+## Every tick, before the fight's own step: a tell that began, a blow that ended.
+func watch(f: BossFight) -> void:
+	var a: BossAttack = f.attack
+	var brain: BossBrain = f.brain
+	if f.state == BossFight.State.WINDUP and f.t == 1:
+		rhythm.blow(brain != null and brain.why == BossPicker.CHAIN)
+		_relax(f)
+	if f.state == BossFight.State.RECOVER and f.t == 1 and a != null:
+		var parried: bool = _was_state == BossFight.State.ACTIVE and _was_t < a.active
+		var blocked: bool = brain != null and brain.blocked > _blocked
+		memory.note(f.spec, a, KingMemory.outcome(f.landed, parried, blocked))
+	_blocked = brain.blocked if brain != null else 0
+	_was_state = f.state
+	_was_t = f.t
+
+
+## Between blows on foot. True when he spent the tick breathing (he moved himself).
+func idle(f: BossFight, brain: BossBrain, stride: KingStride) -> bool:
+	var read: BossRead = brain.seen
+	if f.t == 1:
+		var open: bool = read.opening == RivetRead.GUARD_BROKEN
+		if rhythm.ends(open or read.hp_frac < rhythm.press_hp):
+			brain.chain_from = &""  # the string is over: nothing chains off its last blow
+			_stretch(f)
+	if not rhythm.breathing():
+		_relax(f)
+		return false
+	var to: Vector2 = read.rel / read.dist if read.dist > 0.01 else f.body.facing
+	brain.mover.face(f, brain, to)
+	var side: float = 1.0 if rhythm.breaths % 2 == 0 else -1.0
+	var step: Vector2 = rhythm.step_dir(to, read.dist, side) * rhythm.breath_mps
+	f.body.pos = stride.carry(f.body.pos, f.body.pos + step * SimClock.TICK_DT, INF)
+	return true
+
+
+## The breath is a longer gap on this phase's own movement block (KingDuel.enter hands the fight
+## a copy), so openings and reactions, which skip the gap, still fire.
+func _stretch(f: BossFight) -> void:
+	if rhythm.left <= 0:
+		return
+	_stretched = f.spec.brain
+	_gap = BossAttack.opt(_stretched, "gap_s", 0.0)
+	_stretched["gap_s"] = float(rhythm.left) * SimClock.TICK_DT
+
+
+func _relax(f: BossFight) -> void:
+	if not _stretched.is_empty() and is_same(_stretched, f.spec.brain):
+		_stretched["gap_s"] = _gap
+	_stretched = {}
+
+
+func telemetry() -> Dictionary:
+	return {"breaths": rhythm.breaths, "memory": memory.tally.duplicate()}
+
+
+func write_state(out: StreamPeerBuffer) -> void:
+	rhythm.write_state(out)
+	memory.write_state(out)
+	out.put_32(_blocked)

@@ -13,6 +13,7 @@ const ARMS: Dictionary[StringName, int] = {
 	&"turn_sweep": 2,
 	&"press_jab": BodyPlan.L,
 	&"press_jab_b": BodyPlan.R,
+	&"press_crush": 2,
 	&"royal_charge": BodyPlan.L,
 	&"coin_toss": BodyPlan.R,
 	&"decree_blast": BodyPlan.R,

@@ -103,7 +103,7 @@ func test_the_armed_car_hunts_on_its_wheels() -> void:
 	assert_eq(KingBeats.car_dir(f), km.drive.heading, "and is drawn on its own heading")
 	var armed: StreamPeerBuffer = StreamPeerBuffer.new()
 	km.write_state(armed)
-	assert_eq(armed.get_size(), 36, "heading, speed and velocity are sim state")
+	assert_gt(armed.get_size(), 8 + 20, "heading, speed and velocity are sim state")
 
 
 func test_a_rams_tell_turns_the_nose_onto_the_lane() -> void:

@@ -63,6 +63,62 @@
       "minimum": 1,
       "type": "number"
     },
+    "memory": {
+      "additionalProperties": false,
+      "properties": {
+        "blocked": {
+          "maximum": 1,
+          "minimum": -1,
+          "type": "number"
+        },
+        "k": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "keep": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "landed": {
+          "maximum": 1,
+          "minimum": -1,
+          "type": "number"
+        },
+        "max": {
+          "maximum": 5,
+          "minimum": 1,
+          "type": "number"
+        },
+        "min": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "missed": {
+          "maximum": 1,
+          "minimum": -1,
+          "type": "number"
+        },
+        "parried": {
+          "maximum": 1,
+          "minimum": -1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "landed",
+        "blocked",
+        "parried",
+        "missed",
+        "keep",
+        "k",
+        "min",
+        "max"
+      ],
+      "type": "object"
+    },
     "phases": {
       "additionalProperties": {
         "additionalProperties": false,
@@ -151,6 +207,66 @@
                 "minimum": 0,
                 "type": "number"
               },
+              "reactions": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "closing_mps": {
+                      "maximum": 30,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "cooldown_s": {
+                      "maximum": 60,
+                      "minimum": 0.5,
+                      "type": "number"
+                    },
+                    "hp_below": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "move": {
+                      "type": "string"
+                    },
+                    "on": {
+                      "enum": [
+                        "windup",
+                        "whiff",
+                        "reload",
+                        "sprint",
+                        "shoot",
+                        "low_hp",
+                        "kite",
+                        "orbit",
+                        "turtle",
+                        "hide",
+                        "roll_spam",
+                        "hug",
+                        "rush",
+                        "behind"
+                      ]
+                    },
+                    "range_m": {
+                      "maximum": 99,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "react_s": {
+                      "maximum": 3,
+                      "minimum": 0.1,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "on",
+                    "move",
+                    "cooldown_s"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
               "strafe_k": {
                 "maximum": 2,
                 "minimum": 0,
@@ -165,6 +281,37 @@
               "dash"
             ],
             "type": "object"
+          },
+          "rhythm": {
+            "additionalProperties": false,
+            "properties": {
+              "breath_keep_m": {
+                "maximum": 30,
+                "minimum": 0,
+                "type": "number"
+              },
+              "breath_mps": {
+                "maximum": 20,
+                "minimum": 0,
+                "type": "number"
+              },
+              "breath_s": {
+                "maximum": 5,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "press_hp": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "string_max": {
+                "maximum": 12,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "type": "object"
           }
         },
         "required": [
@@ -177,6 +324,44 @@
       "propertyNames": {
         "pattern": "^[a-z][a-z0-9_]*$"
       },
+      "type": "object"
+    },
+    "rhythm": {
+      "additionalProperties": false,
+      "properties": {
+        "breath_keep_m": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
+        "breath_mps": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        },
+        "breath_s": {
+          "maximum": 5,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "press_hp": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "string_max": {
+          "maximum": 12,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "string_max",
+        "breath_s",
+        "breath_keep_m",
+        "breath_mps",
+        "press_hp"
+      ],
       "type": "object"
     },
     "schema": {

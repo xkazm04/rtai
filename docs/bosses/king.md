@@ -203,3 +203,14 @@ and `BossTurn.track` set the car's facing to the aim on the first tick of every 
 | Tells | `KingMoves._car_tick` | the cannon swivels for the coin rows (no turn of the car); a ram's tell turns the nose onto the locked lane at the full rate; the ram ends in a ~4 m skid; no tell starts above 9 m/s (the shared mover's `hold`), then it rolls to a stop inside a metre |
 | Body (render) | `king_car_sway.gd`, `KingCarWalls.sway` | the roof, the throne and the King shift over the wheels against the push: 0.2 px per m/s2 along the nose (squat, dive), 0.22 across it (roll), 7 px at most, on a spring; each wall slice shifts by its height; an idle shake of 0.6 px |
 | Tyres (render) | `king_car_sway.gd`, `king_ground_fx.gd` | dust off the back wheels on a launch, above 9 m/s and in a slide; black marks from all four wheels in a slide and through the spin (a circle on the street), from the front pair under hard braking; marks fade over 4.3 s |
+
+### The duel has a rhythm and he learns (cycle 3)
+At the base the fight on foot was one string on repeat: of the human bot's 89 picks on foot, 79 were
+`press_jab`, `press_jab_b` or `duel_slam`, each recovery chaining straight into the next blow.
+
+| What | Where | Numbers |
+|---|---|---|
+| The string has two endings | `bosses.json` `press_crush`, `follows` | `press_crush`: heavy, 0.9 s tell, a 70 degree cone out to 4.6 m, 20 hp, breaks a raised guard, parryable. It may follow either jab (so the string is jab-crush, jab-jab-slam or jab-jab-crush), and `turn_sweep` now opens a string (sweep-jab-...). The slam says "leave the ring", the crush says "parry or step out": holding block through the jabs no longer answers the finisher |
+| Strings and breaths | `king_rhythm.gd`, `king.json` `rhythm` | a string is at most 3 blows (4 in the last phase); then he breathes 1.0 s (0.45 s in the last phase): backs off to 5.5 m at 3.2 m/s, circling. No breath while Rivet is under 35 % health or his guard just broke: he presses. A breath is a longer gap, so an opening or a trigger of Rivet's hands is still answered at once |
+| Memory | `king_memory.gd`, `king.json` `memory` | each finished blow scores its row: landed +0.5, blocked -0.15, missed -0.25, parried -0.6; all scores fade x0.92 per blow; the row's weight is its table weight x (1 + 0.8 x score) inside 0.4..1.8 |
+| Reactions per phase | `king_wits.gd`, `king.json` `phases.<id>.brain.reactions` | the car answers a wind-up beside it with `board_swat`, a reload with `coin_shot`, a sprint in with `coin_volley`; on foot a wind-up gets the jab (which opens the string), a reload in his face the slam, a sprint in the charge, a whiffed swing the crush. Before, the boss row's reactions ran in every phase and he threw the plate jab from the throne |
