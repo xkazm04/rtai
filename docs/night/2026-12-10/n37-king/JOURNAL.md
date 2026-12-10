@@ -102,3 +102,13 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
   arc is hard to see (he mostly slides off the far side of the throne): NOT fixed. The transition smoke is hidden
   behind his card.
 - Tests: test_king_car_shunt (3).
+- c4 exploit rows (seeds 1-2): orbit 2/2 150.7 s taken 69; hug 2/2 152.9 s taken 246, 4 deaths; kite 2/2 149.1 s
+  taken 174, 2 deaths. humanduel deaths 3 in 3 fights (as the base).
+
+## Cycle 7 (00:00 - 00:15 by the shell's clock): the arc
+- Looked at a whole filmed human-bot fight (build/n37/c6-full, 71 s): after a death Rivet respawns far off and the
+  fight moves onto the plaza; nothing wrong, but a `mid` camera is useless across a respawn.
+- Built: `frenzy_slam` (last phase only), the roar and steam (`KingFooting._rage`, `KingPlates._roar`, fx `steam`).
+- By eye (c7-arc/): the roar's rings read once thickened; the steam I could not confirm in the 25 s take (the phase
+  ended 49 ticks after the turn in that seed). The frenzy slam did not fire in the filmed seed (cooldown 5 s and
+  Rivet in his face): UNSEEN on film, proven only by the chain test.

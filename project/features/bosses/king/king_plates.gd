@@ -7,16 +7,15 @@ extends Node2D
 ##   to the blow's reach on its piston, and comes back over the recovery;
 ## - crush: both plates draw back wide and tremble through the long tell, then drive through;
 ## - sweep: both plates stand out at his sides and whip one full turn with his spin;
-## - slam: the raised plates of the tell (KingAccents) come down flat on the ring;
-## - ram: a plate held out in front as he charges.
-## While he is DOWN (the stance broke) three coins circle over his crown: a king seeing stars.
-## The plate is the court's own art for this view's pitch (KingArt.part), else a gold slab.
+## - slam: the tell's raised plates (KingAccents) come down flat on the ring; ram: one in front.
+## DOWN (the stance broke), three coins circle his crown. The plate is the court's art for this
+## view's pitch (KingArt.part), else a gold slab.
 
 const GOLD: Color = Color("#D9A933")
 const GOLD_HI: Color = Color("#F6D678")
 const STEEL: Color = Color("#8E8B86")
 const OVER_Z: int = 41
-## The plate (m), his shoulder's half-width and height, and how far a plate draws back.
+## The plate (m), his shoulder's half-width and height, how far a plate draws back.
 const PLATE_M: Vector2 = Vector2(1.05, 0.95)
 const SHOULDER_M: float = 0.6
 const CHEST_M: float = 1.05
@@ -30,10 +29,14 @@ const STYLES: Dictionary[StringName, StringName] = {
 	&"turn_sweep": &"sweep",
 	&"duel_slam": &"slam",
 	&"press_slam": &"slam",
+	&"frenzy_slam": &"slam",
 	&"royal_charge": &"ram",
 	&"charge": &"ram",
 }
 const STARS: int = 3
+## The roar as he goes into his last phase: danger rings off him through the transition.
+const ROAR_RINGS: int = 3
+const ROAR_M: float = 4.5
 const STAR_M: float = 0.55
 const CROWN_M: float = 2.5
 
@@ -52,8 +55,7 @@ func show_fight(f: BossFight, on_throne: bool) -> void:
 	queue_redraw()
 
 
-## How far along the aim a plate of `style` is thrown (m) at this point of the blow, and how
-## far it stands out to its side (m). `k` runs 0..1 through the state `s`.
+## (Along the aim, out to its side) in metres for a plate of `style`, `k` 0..1 through state `s`.
 static func throw_m(style: StringName, s: BossFight.State, k: float, reach: float) -> Vector2:
 	var wide: float = 1.5 if style == &"crush" else 1.0
 	match s:
@@ -75,6 +77,9 @@ func _draw() -> void:
 	if fight.state == BossFight.State.DOWN:
 		_stars(at + (ViewMode.shared().lift_px(KingCarStack.ROOF_M) if riding else Vector2.ZERO))
 	if riding or fight.state == BossFight.State.DOWN:
+		return
+	if fight.state == BossFight.State.TRANSITION:
+		_roar(at)
 		return
 	var a: BossAttack = fight.attack
 	var style: StringName = STYLES.get(a.id, &"") if a != null else &""
@@ -184,3 +189,12 @@ func _stars(at: Vector2) -> void:
 		draw_circle(c, 6.0, BossView.INK_INK)
 		draw_circle(c, 4.6, GOLD)
 		draw_circle(c + Vector2(-1.4, -1.4), 1.6, GOLD_HI)
+
+
+## The last stand's roar: vermilion (danger) rings off him while the phase turns.
+func _roar(at: Vector2) -> void:
+	for i: int in ROAR_RINGS:
+		var k: float = fposmod(float(fight.t) / 40.0 + float(i) / float(ROAR_RINGS), 1.0)
+		var r: float = (0.6 + ROAR_M * k) * BossView.INK_PX_PER_M
+		draw_arc(at, r, 0.0, TAU, 40, Color(BossView.INK_INK, (1.0 - k) * 0.8), 11.0)
+		draw_arc(at, r, 0.0, TAU, 40, Color(BossView.INK_VERMILION, 1.0 - k), 7.0)

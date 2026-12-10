@@ -29,7 +29,10 @@ const KINDS: Dictionary[StringName, Array] = {
 	&"skid": [2, 0.7, 10.0, 5.0],
 	&"land": [12, TAU, 30.0, 7.5],
 	&"tyre_dust": [1, 1.1, 16.0, 6.0],
+	&"steam": [2, 0.9, 26.0, 6.0],
 }
+## Steam leaves him over his crown, not at his feet (px up the screen: the fx draw under him).
+const STEAM_UP: Vector2 = Vector2(0.0, -86.0)
 ## Kinds that scuff the street, and the scuff's length (px).
 const SCUFFS: Dictionary[StringName, float] = {&"stop": 20.0, &"skid": 9.0}
 const FOOT_PX: float = 7.0
@@ -58,7 +61,7 @@ func take(marks: Array[Array], now: int) -> void:
 		if kind == TYRE:
 			_scuffs.append([BossView.ink_px(where - dir), at, now, TYRE_TICKS, TYRE_W])
 			continue
-		_throw(kind, at, dir)
+		_throw(kind, at + (STEAM_UP if kind == &"steam" else Vector2.ZERO), dir)
 		if SCUFFS.has(kind) and dir != Vector2.ZERO:
 			for side: float in [-1.0, 1.0]:
 				var foot: Vector2 = at + dir.orthogonal() * side * FOOT_PX

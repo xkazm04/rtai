@@ -236,3 +236,10 @@ At the base the fight on foot was one string on repeat: of the human bot's 89 pi
 | The stall | `KingBeats.smoke_amount`, `KingPlates` | a stance break in the car phase stalls it: the hood smokes at 0.9 and three coins circle the King on his throne until it restarts |
 | Wear | `KingBeats.smoke_amount`, `KingFooting._struck` | the hood smokes more as the phase's health goes (0.55 x worn2), and every hit knocks coins off the car |
 | The step-down | `KingBeats.step_lift`, `KingMotion.land` | he leaves the throne in a leap (0.9 m over the falling line) and lands with a squash and a ring of dust |
+
+### The arc: showman, brawler, last stand (cycle 7)
+| Phase | How he fights | What marks it |
+|---|---|---|
+| The hunt (car) | from range and with the car's mass: coin strings, the ram, the spin, the shunt, the gang's swat | the car's own heading and tyre marks; it stalls when his stance breaks; the hood smokes as it wears |
+| The court (on foot, three of the gang) | strings of three with two endings, a breath of 1 s after each, the megaphone blast through cover | the leap down from the throne; thrown plates; coins knocked off him |
+| The king alone | strings of four, breaths of 0.45 s, and the second slam: `frenzy_slam` (0.9 s tell, a 2.6 m ring led 0.25 s, 20 hp, recovery 1.3 s) chains off `duel_slam`, so leaving the first ring is not the end of it | the roar as the phase turns (three stomps with dust rings, a spilled purse, vermilion rings), then steam off him every 16 ticks |

@@ -3,6 +3,8 @@ extends GutTest
 ## picks from, its combos and reach, and the answer each exploit meets.
 
 const QUICK: StringName = &"quick"
+## n37: followers only the last phase throws (a chain into them is inert before it: the arc).
+const LAST_ONLY: Array[StringName] = [&"frenzy_slam"]
 const HEAVY: StringName = &"heavy"
 ## The owner's tell tiers (boss-duels night): seconds and shares of Rivet's health.
 const QUICK_TELL_S: Array[float] = [0.45, 0.6]
@@ -79,7 +81,9 @@ func test_every_phase_mixes_quick_and_heavy_and_chains() -> void:
 			var a: BossAttack = f.spec.attacks[id]
 			tiers[a.tier] += 1
 			for next: StringName in a.follows:
-				assert_true(p.attacks.has(next), "%s -> %s is in %s" % [id, next, p.id])
+				var last: BossSpec.Phase = f.spec.phases[f.spec.phases.size() - 1]
+				var later: bool = LAST_ONLY.has(next) and last.attacks.has(next)
+				assert_true(p.attacks.has(next) or later, "%s -> %s is in %s" % [id, next, p.id])
 				chains += 1
 		assert_gt(tiers[QUICK], 0, "%s has a quick blow" % p.id)
 		assert_gt(tiers[HEAVY], 0, "%s has a heavy blow" % p.id)

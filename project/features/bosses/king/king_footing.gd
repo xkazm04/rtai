@@ -5,6 +5,8 @@ extends RefCounted
 ## the throne-car nothing here runs.
 
 const META: StringName = &"king_motion"
+const PUMP_EVERY: int = 30
+const STEAM_EVERY: int = 16
 
 var motion: KingMotion = KingMotion.new()
 var fx: KingGroundFx = null
@@ -48,6 +50,7 @@ func drive(host: Node2D, king: CutRig, fight: BossFight, riding: bool, steps: in
 	if _rode:  # n37: he has just come down off the throne
 		motion.land(fight.body.pos)
 	_rode = false
+	_rage(fight)
 	motion.step(fight, steps)
 	apply(king)
 	fx.take(motion.marks, fight.now())
@@ -89,3 +92,16 @@ func apply(rig: CutRig) -> void:
 	rig.torso.scale = Vector2.ONE
 	rig.torso.skew = 0.0
 	rig.torso.global_transform = about * rig.torso.global_transform
+
+
+## n37, the arc: turning into his last phase he roars (he stomps, a purse spills), and through it
+## the press runs hot: steam off him every STEAM_EVERY ticks.
+func _rage(fight: BossFight) -> void:
+	var last: int = fight.spec.phases.size() - 1
+	var turning: bool = fight.state == BossFight.State.TRANSITION and fight.phase == last - 1
+	if turning and fight.t % PUMP_EVERY == 1:
+		motion.land(fight.body.pos)  # a stomp
+		var kind: StringName = &"purse" if fight.t < PUMP_EVERY else &"steam"
+		motion.marks.append([kind, fight.body.pos, Vector2.DOWN])
+	if fight.phase == last and fight.now() % STEAM_EVERY == 0 and fight.body.alive():
+		motion.marks.append([&"steam", fight.body.pos, Vector2.DOWN])  # thrown up the screen

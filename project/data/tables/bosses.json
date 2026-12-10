@@ -501,6 +501,12 @@
           "cooldown_s": 2.5,
           "damage": 26,
           "doc": "--boss-brain, on foot: the press slam as a duel blow: a shorter tell, the ring locked ahead of Rivet's run as the plates rise, he hops onto it. It breaks a raised guard and catches the end of a roll; leave the ring.",
+          "follows": [
+            {
+              "id": "frenzy_slam",
+              "within_s": 0.35
+            }
+          ],
           "lead_s": 0.2,
           "leap_m": 6,
           "max_m": 9,
@@ -518,6 +524,31 @@
           "shape": "circle",
           "tier": "heavy",
           "weight": 2,
+          "windup_s": 0.9
+        },
+        "frenzy_slam": {
+          "active_s": 0.25,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "kite": 1,
+            "roll_spam": 2
+          },
+          "cooldown_s": 5,
+          "damage": 20,
+          "doc": "--boss-brain, the last phase only (n37): the king alone does not stop at one slam. As the first lands he is already in the air again, onto a second ring led ahead of where Rivet ran to: leaving the first ring is not the end of it. A smaller ring, a lighter blow, and the longest recovery he has: the reward for reading both.",
+          "lead_s": 0.25,
+          "leap_m": 7,
+          "max_m": 10,
+          "min_m": 0,
+          "parryable": false,
+          "punish_k": 1.5,
+          "punish_s": 1.1,
+          "radius_m": 2.6,
+          "range_m": 2.5,
+          "recovery_s": 1.3,
+          "shape": "circle",
+          "tier": "heavy",
+          "weight": 0.4,
           "windup_s": 0.9
         },
         "gang_leap": {

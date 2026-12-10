@@ -14,18 +14,27 @@ const ARMS: Dictionary[StringName, int] = {
 	&"press_jab": BodyPlan.L,
 	&"press_jab_b": BodyPlan.R,
 	&"press_crush": 2,
+	&"frenzy_slam": 2,
 	&"royal_charge": BodyPlan.L,
 	&"coin_toss": BodyPlan.R,
 	&"decree_blast": BodyPlan.R,
 }
 ## Attacks whose tell lifts both arms over the head (the press plates up before the slam).
-const RAISE_IN_TELL: Array[StringName] = [&"press_slam", &"duel_slam"]
+const RAISE_IN_TELL: Array[StringName] = [&"press_slam", &"duel_slam", &"frenzy_slam"]
 ## Attacks that gather the cape through the tell and flare it through the active window.
 const CHARGING: Array[StringName] = [
-	&"charge", &"ram", &"press_slam", &"royal_charge", &"hunt_ram", &"duel_slam", &"turn_sweep"
+	&"charge",
+	&"ram",
+	&"press_slam",
+	&"royal_charge",
+	&"hunt_ram",
+	&"duel_slam",
+	&"turn_sweep",
+	&"frenzy_slam",
+	&"bumper_shunt",
 ]
 ## Attacks whose landing spreads the cape's hem.
-const LANDING: Array[StringName] = [&"press_slam", &"duel_slam"]
+const LANDING: Array[StringName] = [&"press_slam", &"duel_slam", &"frenzy_slam"]
 
 
 ## Half the angle the coins of `a` spray over, or -1 when it throws none: a cone of coins, a

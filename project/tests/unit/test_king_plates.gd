@@ -50,3 +50,26 @@ func test_a_jab_throws_one_plate_out_to_its_reach_and_back() -> void:
 		&"press_jab", &"press_jab_b", &"press_crush", &"turn_sweep", &"duel_slam"
 	]:
 		assert_true(KingPlates.STYLES.has(id), "%s shows on his body" % id)
+
+
+func test_the_last_phase_has_its_own_blow_and_runs_hot() -> void:
+	var f: BossFight = _fight()
+	var last: BossSpec.Phase = f.spec.phases[f.spec.phases.size() - 1]
+	assert_true(last.attacks.has(&"frenzy_slam"), "the second slam is the last phase's")
+	assert_false(f.spec.phases[1].attacks.has(&"frenzy_slam"), "and not the court's")
+	assert_true(f.spec.attacks[&"duel_slam"].follows.has(&"frenzy_slam"), "it chains off the slam")
+	var foot: KingFooting = KingFooting.new()
+	f.phase = f.spec.phases.size() - 2
+	f.state = BossFight.State.TRANSITION
+	f.t = 1
+	foot._rage(f)
+	var kinds: Array[StringName] = []
+	for m: Array in foot.motion.marks:
+		var kind: StringName = m[0]
+		kinds.append(kind)
+	assert_true(kinds.has(&"land") and kinds.has(&"purse"), "the roar: a stomp and a spilled purse")
+	foot.motion.marks.clear()
+	f.phase = f.spec.phases.size() - 1
+	f.state = BossFight.State.IDLE
+	foot._rage(f)  # the fight's tick is 0: a steam tick
+	assert_eq(foot.motion.marks.size(), 1, "the press runs hot")
