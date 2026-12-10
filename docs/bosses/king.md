@@ -253,3 +253,7 @@ At the base the fight on foot was one string on repeat: of the human bot's 89 pi
   not by ear.
 - A parried blow shows: the thrown plate is knocked 1.3 rad off its line and sags back over 0.7 of the recovery
   (`KingPlates._knocked`, from `KingWits.met`), and he reels (2.2 x the rock of a hit).
+- The defeat is a beat (`KingFooting.fallen`): for 50 ticks he reels on his feet, sinking to 0.62 of his height and
+  toppling, two purses spilling, before the rig lies down. Before, his card popped to a top-down heap in one frame.
+- Every render change of the night is gated on the duel being armed (`KingFooting.armed`): with `--boss-brain` off
+  the King is drawn as on the base.

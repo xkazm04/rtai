@@ -89,3 +89,18 @@ func test_a_parried_blow_is_remembered_for_the_view() -> void:
 	km.wits.watch(f)
 	assert_eq(km.wits.met, KingMemory.PARRIED)
 	assert_eq(km.wits.memory.tally[KingMemory.PARRIED], 1)
+
+
+func test_his_defeat_is_a_beat_and_only_the_duels() -> void:
+	var f: BossFight = _fight()
+	var foot: KingFooting = KingFooting.new()
+	f.state = BossFight.State.DEFEATED
+	assert_false(foot.fallen(f.body, f), "he reels on his feet first")
+	assert_eq(foot.motion.sag, KingFooting.FALL_SAG)
+	assert_eq(foot.motion.marks.size(), KingFooting.FALL_PURSES, "his purses spill")
+	var add: Fighter = Fighter.make(Fighter.Kind.BOSS, 901, Vector2.ZERO, 10.0)
+	assert_true(foot.fallen(add, f), "the gang falls at once")
+	var spec: BossSpec = BossSpec.shipped(&"king")
+	var plain: BossFight = BossFight.new(spec, RngRegistry.new(5).stream(spec.rng), Vector2(10, 4))
+	assert_false(KingFooting.armed(plain), "the flag-off King is drawn as he always was")
+	assert_true(KingFooting.new().fallen(plain.body, plain))

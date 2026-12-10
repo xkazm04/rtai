@@ -124,3 +124,10 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
 - `KingWits.met` (how the blow he recovers from was met), `KingPlates._knocked` (a parried plate swings 1.3 rad off
   its line and sags back), a harder rock of his body; signs (stars, roar) split to `king_signs.gd` for the size cap.
 - By eye (c9-parry/parried_jab_64ppm.png): reads at a glance at 64 px/m.
+
+## Cycle 10 (00:35 - 00:45): the defeat, and the flag-off look
+- The defeat popped from the upright card to a top-down heap in one frame (c7-last sheet). Now a 50-tick beat:
+  he reels, sinks and topples with two purses spilling, then lies down (`KingFooting.fallen`, asked by KingRigs).
+- FOUND AND FIXED: my render layer (lean, dust, plates, hidden arms) also ran with `--boss-brain` OFF on the old
+  on-foot phase. Sim digests never saw it, but the brief says the flag-off game stays as on the base: the whole
+  layer is now gated on `KingFooting.armed` (the duel armed).

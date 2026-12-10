@@ -195,6 +195,6 @@ func _react(rig: CutRig, body: Fighter, f: BossFight) -> void:
 		f.state == BossFight.State.WINDUP and f.attack != null and RAISE_IN_TELL.has(f.attack.id)
 	)
 	_was[body.id] = f.state
-	if f.state == BossFight.State.DEFEATED and not rig.clips.down:
+	if f.state == BossFight.State.DEFEATED and not rig.clips.down and footing.fallen(body, f):
 		rig.clips.down = true
 		rig.clips.die(false)

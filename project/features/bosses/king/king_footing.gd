@@ -7,6 +7,11 @@ extends RefCounted
 const META: StringName = &"king_motion"
 const PUMP_EVERY: int = 30
 const PARRY_ROCK: float = 2.2
+## The defeat: he reels and sinks on his feet this long (ticks) before he lies down, to this
+## share of his height, spilling this many purses.
+const FALL_TICKS: int = 50
+const FALL_SAG: float = 0.62
+const FALL_PURSES: int = 2
 ## Under a card view the rig's top-down arm parts hang out beside his bust like a placard on a
 ## stick (the hand part is the press plate); true hides them: KingPlates shows his plates.
 const HIDE_ARMS: bool = true
@@ -21,11 +26,18 @@ var plates: KingPlates = null
 var _hurt_seen: int = -1
 var _down: bool = false
 var _rode: bool = false
+var _fell_at: int = -1
+
+
+## All of this is the duel's (--boss-brain): the flag-off King is drawn as he always was.
+static func armed(f: BossFight) -> bool:
+	var km: KingMoves = f.moves as KingMoves
+	return km != null and km.duel != null
 
 
 ## `steps` sim ticks passed since the last frame (0: nothing to do, the pose stands).
 func drive(host: Node2D, king: CutRig, fight: BossFight, riding: bool, steps: int) -> void:
-	if steps <= 0:
+	if steps <= 0 or not armed(fight):
 		return
 	if fx == null:
 		fx = KingGroundFx.new()
@@ -77,7 +89,7 @@ func _struck(fight: BossFight) -> void:
 	if down and not _down:
 		motion.marks.append([&"purse", b.pos, away])
 	_down = down
-	motion.slump = down
+	motion.slump = down or _fell_at >= 0
 
 
 ## Lays the pose on `rig` after it is placed and dressed: the whole upper figure (card, legs
@@ -118,3 +130,17 @@ func _rage(fight: BossFight) -> void:
 		motion.marks.append([kind, fight.body.pos, Vector2.DOWN])
 	if fight.phase == last and fight.now() % STEAM_EVERY == 0 and fight.body.alive():
 		motion.marks.append([&"steam", fight.body.pos, Vector2.DOWN])  # thrown up the screen
+
+
+## n37: the King's defeat is a beat, not a pop from his card to a heap: KingRigs asks before it
+## lays `body` down. Anybody else (the gang) falls at once.
+func fallen(body: Fighter, f: BossFight) -> bool:
+	if body != f.body or not armed(f):
+		return true
+	if _fell_at < 0:
+		_fell_at = f.now()
+		motion.sag = FALL_SAG
+		motion.rock(Vector2.RIGHT * PARRY_ROCK)
+		for i: int in FALL_PURSES:
+			motion.marks.append([&"purse", body.pos, Vector2.UP])
+	return f.now() - _fell_at >= FALL_TICKS

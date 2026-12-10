@@ -33,7 +33,7 @@ const SQUASH_LAND: float = -2.4
 const SQUASH_START: float = -1.3
 const SQUASH_STOP: float = -1.8
 const SQUASH_HIT: float = -0.9
-const SQUASH_MIN: float = 0.8
+const SQUASH_MIN: float = 0.6
 const SLUMP: float = 0.86
 ## A hit rocks him this hard away from the blow (radians/s into the lean's spring).
 const ROCK: float = 3.2
@@ -48,6 +48,7 @@ var lean: float = 0.0
 var squash: float = 1.0
 ## He sags (the stance broke: KingFooting): the squash rests at SLUMP until he is up.
 var slump: bool = false
+var sag: float = SLUMP
 ## Metres his feet are off the street.
 var hop_m: float = 0.0
 ## The legs row a mode forces (-1 = the walk cycle's own).
@@ -108,7 +109,7 @@ func _settle(want: float, ticks: int) -> void:
 	for _i: int in ticks:
 		_lean_v += ((want - lean) * LEAN_K - _lean_v * LEAN_D) * dt
 		lean += _lean_v * dt
-		var rest: float = SLUMP if slump else 1.0
+		var rest: float = sag if slump else 1.0
 		_squash_v += ((rest - squash) * SQUASH_K - _squash_v * SQUASH_D) * dt
 		squash = clampf(squash + _squash_v * dt, SQUASH_MIN, SQUASH_MAX)
 
