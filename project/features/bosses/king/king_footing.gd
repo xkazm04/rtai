@@ -7,6 +7,8 @@ extends RefCounted
 const META: StringName = &"king_motion"
 const PUMP_EVERY: int = 30
 const PARRY_ROCK: float = 2.2
+## While he is down he sways once per this many ticks.
+const DIZZY_EVERY: int = 22
 ## The defeat: he reels and sinks on his feet this long (ticks) before he lies down, to this
 ## share of his height, spilling this many purses.
 const FALL_TICKS: int = 50
@@ -90,6 +92,8 @@ func _struck(fight: BossFight) -> void:
 	if turned and fight.state == BossFight.State.RECOVER and fight.t == 1:
 		motion.rock(away * PARRY_ROCK)  # his blow was turned: he reels
 	var down: bool = fight.state == BossFight.State.DOWN
+	if down and fight.t % DIZZY_EVERY == 0:  # down, he sways on his feet
+		motion.rock(Vector2.RIGHT * (0.6 if (fight.t / DIZZY_EVERY) % 2 == 0 else -0.6))
 	if down and not _down:
 		motion.marks.append([&"purse", b.pos, away])
 	_down = down

@@ -187,3 +187,6 @@ one change, filmed, tested and committed.
   1-3). This is the best-looking blow he has now.
 - land.sh: gate then commit, stops on red (one commit tonight went in with a red test of mine: the pose test did
   not name its view; fixed in the next commit, 2f4cf9d8f).
+- 01:00 TRIED AND DROPPED: a hit flash on his card through the rig's own tint (`rig.set_tint`): filmed at 64 px/m, no
+  visible change on the court's raw card (frames 149-152 of the take). Removed; a flash would need a shader on the
+  card, which is shared cast code. Kept: while DOWN he sways (a rock every 22 ticks).
