@@ -23,9 +23,9 @@ static func watch(m: TorqueMoves, f: BossFight) -> void:
 ## The breath and the step-in out of it (true = his feet were moved here this tick).
 static func breathes(m: TorqueMoves, f: BossFight, brain: BossBrain) -> bool:
 	var read: BossRead = brain.seen
-	var was: bool = m.phrase.holds()
+	var was: bool = m.phrase.breathing()
 	m.phrase.step(m.phrase.in_duel(brain), read.opening != &"")
-	if m.phrase.holds():  # rebuffed he holds his ground (Rivet's reach), else he breaks off
+	if m.phrase.breathing():  # rebuffed he holds his ground (Rivet's reach), else he breaks off
 		var far: float = m.tuning.breath_keep_m
 		m.feet.prowl(f, brain, m.phrase.side, minf(read.dist, far) if m.phrase.rebuffed else far)
 		return true

@@ -25,6 +25,9 @@ var side: float = 1.0
 var turned: bool = false
 ## Blows of Rivet's that landed on him in this breath.
 var taken: int = 0
+## Ticks he still hangs before the string's next beat (the delayed beat; 0 = none).
+var hold: int = 0
+var holds_made: int = 0
 ## This breath follows a phrase Rivet turned: he is rebuffed (holds his ground, no hop away).
 var rebuffed: bool = false
 var _rng: RandomNumberGenerator
@@ -43,6 +46,9 @@ func blow_done(phase: int, hot: bool, ender: bool, parried: bool) -> void:
 	turned = turned or parried
 	if blows >= plan or ender:
 		_breathe(phase, hot, turned)
+	elif _rng.randf() < tuning.hold_p_of(phase):  # the delayed beat: he hangs before the next blow
+		hold = BossAttack.ticks(_rng.randf_range(tuning.hold_s.x, tuning.hold_s.y))
+		holds_made += 1
 
 
 ## Rivet's blow landed on him. In a breath he broke off for he takes phrase.takes of them, then
@@ -60,6 +66,7 @@ func struck() -> void:
 ## `opening`: he just left himself open (the bait of a breath he broke off for; rebuffed, he is
 ## in no state to punish it).
 func step(duelling: bool, opening: bool) -> void:
+	hold = maxi(hold - 1, 0)
 	if mode != Mode.BREATH:
 		return
 	left -= 1
@@ -84,13 +91,18 @@ func press() -> void:
 	mode = Mode.PRESS
 	blows = 0
 	left = 0
+	hold = 0
 	taken = 0
 	turned = false
 	rebuffed = false
 
 
-## No blow may start: he is breathing.
+## No blow may start: he is breathing, or hanging on a delayed beat.
 func holds() -> bool:
+	return mode == Mode.BREATH or hold > 0
+
+
+func breathing() -> bool:
 	return mode == Mode.BREATH
 
 
@@ -99,6 +111,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(blows)
 	out.put_32(plan)
 	out.put_32(left)
+	out.put_32(hold)
 	out.put_float(side)
 	out.put_32(int(turned) + 2 * int(rebuffed) + 4 * taken)
 

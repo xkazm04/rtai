@@ -97,6 +97,9 @@ He no longer throws an even stream of blows. He fights in PHRASES and breathes b
 - A parry does not stop the string: the next beat still comes, parry that too. But a phrase in which
   Rivet turned a blow leaves him REBUFFED: he holds his ground inside Rivet's reach for the whole
   breath (at least 1.2 s), cannot hop away and cannot punish a whiff. That is the opening a parry earns.
+- From `running_hot` on a string's next beat is sometimes DELAYED (25 % of them, 35 % in the fever):
+  he hangs 0.3-0.45 s in his guard, then the blow is told as always. A parry or a roll pressed on the
+  string's rhythm is early; watch the tell, not the beat.
 - Out of a breath he STEPS IN: one bound at 14 m/s to his striking distance, and the next phrase starts.
 - The vent after an overheat is his breath: he comes out of it attacking.
 - In a breath he broke off for he takes TWO of Rivet's blows, then the breath is over and he answers

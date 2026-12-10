@@ -143,6 +143,7 @@ func telemetry() -> Dictionary:
 		"bursts_stopped": bursts_stopped,
 		"phrases": phrase.phrases if phrase != null else 0,
 		"breaths_cut": phrase.breaths_cut if phrase != null else 0,
+		"holds": phrase.holds_made if phrase != null else 0,
 		"steps": feet.steps,
 		"detours": feet.detours,
 		"warded": ward.turned,
@@ -169,7 +170,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 func _wants_hop(f: BossFight, read: BossRead) -> bool:
 	var close: bool = read.dist - f.body.radius_m <= tuning.hop_inside_m
 	_swung = _swung + 1 if read.swinging and close else 0
-	var rebuffed: bool = phrase != null and phrase.holds() and phrase.rebuffed
+	var rebuffed: bool = phrase != null and phrase.breathing() and phrase.rebuffed
 	return _swung > tuning.hop_after and f.now() >= _hop_ready and not rebuffed
 
 

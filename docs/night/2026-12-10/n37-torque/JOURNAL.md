@@ -135,3 +135,19 @@ C6 his own sheet (after 02:00, one Opus sub-agent, gtai-art/gen.mjs).
   at 02:00 with it (restyle the thug sheets cell for cell; same file names so the thug foot anchors apply; deliver to
   gtai-masters/n37/torque/art/sheets). Integration plan: copy to project/features/bosses/torque/art/p70/, make
   TorqueCard use its own CastCards.Sheets pointing there, film, keep only if it looks better.
+
+NOTE ON CLOCK: the cycle times written above were my estimates and ran ahead of the wall clock. Real times by `date`:
+cycle 1 committed ~22:35, cycle 2 ~23:25, cycles 3-4 ~23:55, cycle 5 ~00:15, cycle 6 ~00:23, cycle 7 ~00:35. Cycles are
+taking 15-30 minutes, not 60-90; there is far more night left than the labels suggest. Check `date` every cycle.
+
+## Cycle 8 (00:36-00:55 by the clock) variety and the delayed beat  [sim under brain: data + TorquePhrase.hold]
+- Picks over 6 human fights were jab 40 %, spin 26 %: the hug habit (always 1 in melee) more than doubled the spin.
+  Weights changed (see decisions). c8a kept spin.answers.hug at 0.4 and broke test_every_exploit_has_an_answer -> spin
+  weight 0.6 with hug 1.2 instead. c8b a cross-before-jab windup reaction broke the shared test_boss_reactions -> reverted.
+- `TorquePhrase.hold`: from phase 2 a string's next beat hangs 0.3-0.45 s (25 % / 35 %), guard pose, then the tell.
+- n37-c9a humanduel seeds 1-6: 6/6, ttk 78.3 s (55-115), taken 173, deaths 6 (1.0 a fight), 37.6 picks/min, entropy 2.30,
+  dead 192/53/70/16; picks jab 116, spin 68, cross 45, punch 30, lunge 13, wall_kick 9, feint 7, hook 5. duel 3/3 63 s taken 36.
+  This is inside the brief's target shape (1-2 deaths, 60-100 s).
+- TODO list for later cycles: (a) the gauntlet boss wave mounts Torque with the brain on, so the ward and the phrases
+  apply there too: measure or at least say so in the report; (b) film phase 2 (`-- --phase=2`) to look at the wall-kick
+  leap; (c) refresh the masters folder with a full final fight; (d) full unit suite + scenarios before the close.

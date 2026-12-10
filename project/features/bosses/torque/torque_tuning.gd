@@ -49,6 +49,8 @@ var step_mps: float = 14.0
 var step_min_m: float = 0.5
 var detour_mps: float = 6.0
 var breath_takes: int = 2
+var hold_p: Array[float] = []
+var hold_s: Vector2 = Vector2.ZERO
 var ward_k: float = 1.0
 var ward_deg: float = 70.0
 ## The read (TorqueRead).
@@ -117,6 +119,9 @@ static func _phrase(g: TorqueTuning, t: DataTable, row: Dictionary) -> void:
 	g.step_min_m = t.num(row, "step_min_m")
 	g.detour_mps = t.num(row, "detour_mps")
 	g.breath_takes = roundi(t.num(row, "takes"))
+	for v: Variant in t.array(row, "hold_p"):
+		g.hold_p.append(v if v is float else 0.0)
+	g.hold_s = _pair(t.array(row, "hold_s"))
 	for v: Variant in t.array(row, "enders"):
 		g.enders.append(StringName(str(v)))
 
@@ -185,3 +190,10 @@ func read_vs(answer: StringName) -> Array[StringName]:
 	var ids: Array = _read_vs[answer] if _read_vs.has(answer) else []
 	out.assign(ids)
 	return out
+
+
+## The chance a string's next beat is delayed in `phase` (0-based).
+func hold_p_of(phase: int) -> float:
+	if hold_p.is_empty():
+		return 0.0
+	return hold_p[clampi(phase, 0, hold_p.size() - 1)]

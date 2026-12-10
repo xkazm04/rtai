@@ -196,6 +196,26 @@
           },
           "type": "array"
         },
+        "hold_p": {
+          "items": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "type": "array"
+        },
+        "hold_s": {
+          "items": {
+            "maximum": 2,
+            "minimum": 0,
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
         "hot_breath_k": {
           "maximum": 1,
           "minimum": 0.1,
@@ -243,6 +263,8 @@
         "detour_mps",
         "duel_m",
         "enders",
+        "hold_p",
+        "hold_s",
         "hot_breath_k",
         "keep_m",
         "parry_breath_s",

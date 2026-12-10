@@ -50,7 +50,8 @@ func update_boss(f: BossFight, moves: TorqueMoves) -> void:
 	pose.travel(h.pos)
 	pose.hit_hold = HIT_HOLD_S
 	pose.opens_on_hit = false
-	pose.attack = pose_row(f, gait.kind, f.now() - moves.ward.turn_tick < WARD_TICKS)
+	var coiled: bool = moves.phrase != null and moves.phrase.hold > 0
+	pose.attack = pose_row(f, gait.kind, coiled or f.now() - moves.ward.turn_tick < WARD_TICKS)
 	pose.attack = rest_row(f, moves.heat.state == TorqueHeat.State.VENT, pose.attack)
 	draw_pose(pose, h, moved, f.now())
 	_hold_stop(moved, h)

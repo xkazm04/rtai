@@ -2218,6 +2218,9 @@
         "cross": {
           "active_s": 0.1,
           "aim_lock_s": 0.1,
+          "answers": {
+            "hug": 0.3
+          },
           "arc_deg": 70,
           "blockable": true,
           "cooldown_s": 0.6,
@@ -2248,7 +2251,7 @@
           "recovery_s": 0.3,
           "shape": "cone",
           "tier": "quick",
-          "weight": 1.5,
+          "weight": 2.2,
           "windup_s": 0.45
         },
         "feint": {
@@ -2318,7 +2321,7 @@
           "recovery_s": 0.35,
           "shape": "cone",
           "tier": "quick",
-          "weight": 1.2,
+          "weight": 2,
           "windup_s": 0.6
         },
         "jab": {
@@ -2363,7 +2366,7 @@
           "recovery_s": 0.25,
           "shape": "cone",
           "tier": "quick",
-          "weight": 3,
+          "weight": 2.5,
           "windup_s": 0.45
         },
         "lunge": {
@@ -2500,7 +2503,7 @@
           "shape": "circle",
           "snap": true,
           "tier": "quick",
-          "weight": 1,
+          "weight": 0.6,
           "windup_s": 0.5
         },
         "wall_kick": {

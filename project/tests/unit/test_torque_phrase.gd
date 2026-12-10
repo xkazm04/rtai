@@ -161,3 +161,26 @@ func test_in_a_breath_he_takes_two_blows_then_answers() -> void:
 	for i: int in 5:
 		p.struck()
 	assert_true(p.holds(), "rebuffed he takes them all")
+
+
+func test_from_the_second_phase_a_strings_next_beat_is_sometimes_delayed() -> void:
+	assert_eq(_t.hold_p_of(0), 0.0, "the cold grammar is on the beat")
+	assert_eq(_t.hold_p_of(1), 0.25)
+	assert_eq(_t.hold_s, Vector2(0.3, 0.45))
+	var cold: TorquePhrase = _phrase()
+	cold.blow_done(0, false, false, false)
+	assert_eq(cold.hold, 0)
+	var held: int = 0
+	for i: int in 40:  # a fever phrase is three blows: after its first, the beat may hang
+		var p: TorquePhrase = TorquePhrase.new(_t, RngRegistry.new(100 + i).stream(&"p"))
+		p.plan = 3
+		p.blow_done(2, false, false, false)
+		if p.hold > 0:
+			held += 1
+			assert_true(p.holds(), "no blow starts while he hangs")
+			assert_false(p.breathing(), "and it is not a breath: he stays where he is")
+			assert_between(p.hold, BossAttack.ticks(0.3), BossAttack.ticks(0.45))
+			for t: int in p.hold:
+				p.step(true, false)
+			assert_false(p.holds(), "then the beat comes")
+	assert_between(held, 6, 22, "about 35 %% of 40 strings (got %d)" % held)
