@@ -14,6 +14,13 @@ const MAX_SCUFFS: int = 220
 const TYRE: StringName = &"tyre"
 const TYRE_TICKS: int = 260
 const TYRE_W: float = 5.0
+## Coins knocked off his chains by a hit (`coins`) and spilled by a stance break (`purse`): they
+## fly out, land, lie a moment and fade. [count, throw px].
+const COINS: Dictionary[StringName, Array] = {&"coins": [3, 34.0], &"purse": [14, 60.0]}
+const COIN_TICKS: int = 110
+const COIN_FLY: float = 0.25
+const GOLD: Color = Color("#D9A933")
+const GOLD_HI: Color = Color("#F6D678")
 ## Per mark kind: puffs, spread (radians about the throw), throw (px), radius (px).
 const KINDS: Dictionary[StringName, Array] = {
 	&"step": [3, 0.9, 12.0, 5.0],
@@ -31,6 +38,8 @@ const FOOT_PX: float = 7.0
 var _puffs: Array[Array] = []
 ## [from px, to px, born tick, life ticks, width px]
 var _scuffs: Array[Array] = []
+## [from px, to px, born tick]
+var _coins: Array[Array] = []
 var _now: int = 0
 var _n: int = 0
 
@@ -43,6 +52,9 @@ func take(marks: Array[Array], now: int) -> void:
 		var where: Vector2 = m[1]
 		var at: Vector2 = BossView.ink_px(where)
 		var dir: Vector2 = m[2]
+		if COINS.has(kind):
+			_spill(kind, at, dir)
+			continue
 		if kind == TYRE:
 			_scuffs.append([BossView.ink_px(where - dir), at, now, TYRE_TICKS, TYRE_W])
 			continue
@@ -80,6 +92,25 @@ func _throw(kind: StringName, at: Vector2, dir: Vector2) -> void:
 		_puffs.append([at + drift * 0.25, drift, _now, size * (0.7 + 0.6 * far)])
 
 
+## Coins thrown the way the blow went (a purse: all round), scattered by the golden ratio.
+func _spill(kind: StringName, at: Vector2, dir: Vector2) -> void:
+	var count: int = COINS[kind][0]
+	var reach: float = COINS[kind][1]
+	var fan: float = TAU if kind == &"purse" else 1.6
+	for i: int in count:
+		_n += 1
+		var u: float = fposmod(float(_n) * 0.618034, 1.0) - 0.5
+		var far: float = 0.45 + fposmod(float(_n) * 0.381966, 1.0)
+		var to: Vector2 = at + Vector2.from_angle(dir.angle() + u * fan) * reach * far
+		_coins.append([at, to, _now])
+	while _coins.size() > MAX_PUFFS:
+		_coins.pop_front()
+
+
+func coins() -> int:
+	return _coins.size()
+
+
 func puffs() -> int:
 	return _puffs.size()
 
@@ -98,6 +129,8 @@ func _draw() -> void:
 		var wide: float = s[4]
 		if age < 1.0:
 			draw_line(from, to, Color(BossView.INK_INK, 0.55 * (1.0 - age * age)), wide)
+	for c: Array in _coins:
+		_coin(c)
 	for p: Array in _puffs:
 		var born: int = p[2]
 		var life: float = float(_now - born) / float(PUFF_TICKS)
@@ -112,3 +145,19 @@ func _draw() -> void:
 		var a: float = 1.0 - life
 		draw_circle(c, r + 1.5, Color(BossView.INK_INK, a * 0.7))
 		draw_circle(c, r, Color(DUST, a * 0.95))
+
+
+## A coin in flight (a low arc for COIN_FLY of its life), then lying where it fell and fading.
+func _coin(c: Array) -> void:
+	var born: int = c[2]
+	var life: float = float(_now - born) / float(COIN_TICKS)
+	if life >= 1.0 or life < 0.0:
+		return
+	var from: Vector2 = c[0]
+	var to: Vector2 = c[1]
+	var fly: float = minf(life / COIN_FLY, 1.0)
+	var at: Vector2 = from.lerp(to, fly) + Vector2(0.0, -26.0 * sin(PI * fly))
+	var a: float = 1.0 - smoothstep(0.7, 1.0, life)
+	draw_circle(at, 4.6, Color(BossView.INK_INK, a))
+	draw_circle(at, 3.4, Color(GOLD, a))
+	draw_circle(at + Vector2(-1.0, -1.0), 1.2, Color(GOLD_HI, a))

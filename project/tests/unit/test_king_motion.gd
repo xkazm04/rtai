@@ -191,3 +191,9 @@ func test_the_ground_fx_keeps_the_marks() -> void:
 	assert_true(marks.is_empty(), "taken")
 	assert_eq(fx.puffs(), 3 + 2 + 12)
 	assert_eq(fx.scuffs(), 2, "a skid scuffs under both feet; a footfall and a landing do not")
+	var hit: Array[Array] = [
+		[&"coins", Vector2(1, 1), Vector2.LEFT], [&"purse", Vector2(1, 1), Vector2.UP]
+	]
+	fx.take(hit, 12)
+	assert_eq(fx.coins(), 3 + 14, "a hit knocks three coins off him, a stance break spills a purse")
+	assert_eq(fx.puffs(), 3 + 2 + 12, "coins are not dust")

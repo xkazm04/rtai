@@ -221,3 +221,10 @@ At the base the fight on foot was one string on repeat: of the human bot's 89 pi
 | The sidestep | `king_steps.gd`, `king.json` `steps.side` | Rivet winds up a swing within 4.6 m while the King is free: he hops 1.8 m at 12 m/s across the blow and 0.35 of it back, alternating sides, once per 5 s. The whiff it makes is punished by the phase's `whiff` reaction (the crush) |
 | The cut-off | `king_steps.gd`, `king.json` `steps.cut` | the orbit or kite habit counts and Rivet is 5-14 m off: he runs 0.45 s at 15 m/s at where Rivet will be in 0.5 s (re-aimed each tick), once per 4 s, and stops when he is on him |
 | No blow mid-step | `KingMoves.brain_step` | the shared mover's `hold`, as for the full run |
+
+### His blows and his hurts show on him (cycle 5, render only)
+| What | Where | Numbers |
+|---|---|---|
+| Thrown plates | `king_plates.gd` | each blow of his body throws the engraved press plates (the court's own art, 1.05 x 0.95 m) on steel pistons: the jab draws one back 0.45 m through its tell and punches it to 0.82 of the row's reach; the crush draws both back wide, trembling, and drives them through; the sweep stands both out at 0.75 of its radius and whips one full turn with a gold arc; the slam's plates lie flat on the ring through the first 0.7 of the recovery; the charge holds one out in front |
+| A hit on him | `KingFooting._struck`, `KingMotion.rock`, `KingGroundFx` | every hit rocks him away from Rivet (3.2 rad/s into the lean's spring) and knocks 3 gold coins off his chains; they fly a low arc, lie where they fell and fade over 1.8 s |
+| The stance break | same | a purse of 14 coins spills all round, he sags to 0.86 of his height while he is down, and three coins circle over his crown |

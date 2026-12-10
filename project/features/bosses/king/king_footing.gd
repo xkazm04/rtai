@@ -10,6 +10,10 @@ var motion: KingMotion = KingMotion.new()
 var fx: KingGroundFx = null
 ## n37: the throne-car's body sway and tyre marks while he rides it.
 var car: KingCarSway = KingCarSway.new()
+## n37: his blows on his body (the thrown press plates), over the rigs.
+var plates: KingPlates = null
+var _hurt_seen: int = -1
+var _down: bool = false
 
 
 ## `steps` sim ticks passed since the last frame (0: nothing to do, the pose stands).
@@ -20,6 +24,9 @@ func drive(host: Node2D, king: CutRig, fight: BossFight, riding: bool, steps: in
 		fx = KingGroundFx.new()
 		host.add_child(fx)
 		host.move_child(fx, 0)
+		plates = KingPlates.new()
+		host.add_child(plates)
+	plates.show_fight(null if riding else fight)
 	var km: KingMoves = fight.moves as KingMoves
 	var rolling: bool = riding and km != null and km.drive.on() and fight.phase == 0
 	KingCarWalls.sway = Vector2.ZERO
@@ -34,9 +41,26 @@ func drive(host: Node2D, king: CutRig, fight: BossFight, riding: bool, steps: in
 	if riding:
 		king.set_meta(KingLegsCard.META_FORCE, -1)
 		return
+	_struck(fight)
 	motion.step(fight, steps)
 	apply(king)
 	fx.take(motion.marks, fight.now())
+
+
+## n37: a hit shows on him: his body rocks away from Rivet and coins fly off his chains; the
+## stance break spills a purse of them and he sags until he is up again.
+func _struck(fight: BossFight) -> void:
+	var b: Fighter = fight.body
+	var away: Vector2 = -fight.brain.seen.rel.normalized() if fight.brain != null else -b.facing
+	if b.hurt_tick > _hurt_seen and _hurt_seen >= 0:
+		motion.rock(away)
+		motion.marks.append([&"coins", b.pos, away])
+	_hurt_seen = b.hurt_tick
+	var down: bool = fight.state == BossFight.State.DOWN
+	if down and not _down:
+		motion.marks.append([&"purse", b.pos, away])
+	_down = down
+	motion.slump = down
 
 
 ## Lays the pose on `rig` after it is placed and dressed: the whole upper figure (card, legs

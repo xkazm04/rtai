@@ -1,8 +1,7 @@
 class_name KingMotion
 extends RefCounted
-## n37 grounding (render only, stepped on the fight's own ticks, no RNG): the King's drawn body
-## answers what his sim body does, so he pushes off the street instead of gliding over it. His
-## card is one drawing per facing, so the weight is in how the whole figure moves about his feet:
+## n37 grounding (render only, on the fight's ticks, no RNG): the King's drawn body answers his
+## sim body. His card is one drawing per facing: the weight is in how it moves about his feet:
 ## - a lean into the way he travels (a spring: it overshoots and rocks back when he stops);
 ## - a bounding run above RUN_MPS (the dash, the charge): the walk rows would turn eight times a
 ##   second, so the legs take one row per footfall, BOUND_M apart, with a low hop between them;
@@ -15,17 +14,15 @@ extends RefCounted
 enum Mode { STAND, WALK, BOUND, SKID, HOP }
 
 const MOVING_MPS: float = 0.5
-## A gain of more than this in one tick is a blow (his own push-off gains 1.2 m/s a tick), and
-## the slide it starts lasts about this long.
+## A gain over this in one tick is a blow (his push-off gains 1.2 m/s a tick); its slide's ticks.
 const KICK_MPS: float = 4.0
 const KICK_TICKS: int = 14
 const RUN_MPS: float = 8.0
-## Metres between footfalls of the bounding run, and the hop between them.
-const BOUND_M: float = 1.9
+const BOUND_M: float = 1.9  # metres between footfalls of the bounding run; the hop between
 const BOUND_HOP_M: float = 0.16
 const GRAVITY: float = 9.8
 const HOP_MAX_M: float = 1.1
-## A leap shorter than this is lower, down to HOP_SPOT_K of the arc for a slam on the spot.
+## A leap under this is lower, down to HOP_SPOT_K of the arc on the spot.
 const HOP_FULL_M: float = 2.5
 const HOP_SPOT_K: float = 0.45
 const LEAN_WALK_DEG: float = 4.0
@@ -33,7 +30,7 @@ const LEAN_RUN_DEG: float = 15.0
 const LEAN_SKID_DEG: float = 11.0
 const LEAN_TELL_DEG: float = 8.0
 const LEAN_BLOW_DEG: float = 10.0
-## The lean's and the squash's springs (stiffness 1/s^2, damping 1/s): under-damped on purpose.
+## The lean's and the squash's springs (stiffness, damping): under-damped on purpose.
 const LEAN_K: float = 240.0
 const LEAN_D: float = 17.0
 const SQUASH_K: float = 320.0
@@ -43,6 +40,9 @@ const SQUASH_START: float = -1.3
 const SQUASH_STOP: float = -1.8
 const SQUASH_HIT: float = -0.9
 const SQUASH_MIN: float = 0.8
+const SLUMP: float = 0.86
+## A hit rocks him this hard away from the blow (radians/s into the lean's spring).
+const ROCK: float = 3.2
 const SQUASH_MAX: float = 1.12
 ## A skidding body scuffs the street every this many ticks.
 const SKID_EVERY: int = 3
@@ -52,6 +52,8 @@ var mode: Mode = Mode.STAND
 var lean: float = 0.0
 ## The figure's height factor about his feet (1 = as drawn).
 var squash: float = 1.0
+## He sags (the stance broke: KingFooting): the squash rests at SLUMP until he is up.
+var slump: bool = false
 ## Metres his feet are off the street.
 var hop_m: float = 0.0
 ## The legs row a mode forces (-1 = the walk cycle's own).
@@ -63,7 +65,6 @@ var _squash_v: float = 0.0
 var _at: Vector2 = Vector2.INF
 var _speed: float = 0.0
 var _bound: float = 0.0
-var _hurt_seen: int = -1
 var _skid_t: int = 0
 var _kicked: int = 0
 
@@ -92,13 +93,20 @@ func step(f: BossFight, ticks: int = 1) -> void:
 	_speed = speed
 
 
+## A hit: he rocks `away` from it (its screen side) and gives under it.
+func rock(away: Vector2) -> void:
+	_lean_v += signf(away.x) * ROCK * maxf(absf(away.x), 0.35)
+	_squash_v += SQUASH_HIT
+
+
 ## The springs, one sim tick at a time: the lean toward `want`, the squash back to 1.
 func _settle(want: float, ticks: int) -> void:
 	var dt: float = SimClock.TICK_DT
 	for _i: int in ticks:
 		_lean_v += ((want - lean) * LEAN_K - _lean_v * LEAN_D) * dt
 		lean += _lean_v * dt
-		_squash_v += ((1.0 - squash) * SQUASH_K - _squash_v * SQUASH_D) * dt
+		var rest: float = SLUMP if slump else 1.0
+		_squash_v += ((rest - squash) * SQUASH_K - _squash_v * SQUASH_D) * dt
 		squash = clampf(squash + _squash_v * dt, SQUASH_MIN, SQUASH_MAX)
 
 
@@ -178,9 +186,6 @@ func _legs_row() -> int:
 
 ## The beats a mode change or a hit makes: a kick of the squash spring and a mark for the dust.
 func _events(f: BossFight, was: Mode, dir: Vector2) -> void:
-	if f.body.hurt_tick > _hurt_seen and _hurt_seen >= 0:
-		_squash_v += SQUASH_HIT
-	_hurt_seen = f.body.hurt_tick
 	if was == Mode.HOP and mode != Mode.HOP:
 		_squash_v += SQUASH_LAND
 		marks.append([&"land", f.body.pos, Vector2.ZERO])

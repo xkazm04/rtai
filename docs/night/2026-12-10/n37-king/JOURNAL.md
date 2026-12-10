@@ -84,3 +84,11 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
   Seen for the next cycle: his BLOWS do not show on his body at all (the card is static): the jab, the crush and
   the sweep are only a zone on the floor.
 - Tests: test_king_steps (6). run_unit --changed 1130 passed, scenarios 7 passed.
+
+## Cycle 5 (23:38 - 23:55): blows and hurts on his body (render only)
+- Built `king_plates.gd` (thrown plates per blow style, stars while DOWN), `KingFooting._struck` (rock, coins,
+  purse, slump), coins in `king_ground_fx.gd`. No sim change.
+- By eye (c5-blows/): the jab is now a plate on a piston reaching Rivet; the sweep is two plates on a bar whipping
+  round; the crush pulls both plates back and drives them through. At 32 px/m the plates are ~33 px: readable,
+  not loud. Coins on the street after hits read as his wealth being knocked off him.
+- Tests: test_king_plates (2) + the fx test. run_unit --changed 1132 passed.
