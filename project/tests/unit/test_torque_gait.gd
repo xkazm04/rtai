@@ -99,3 +99,33 @@ func test_the_spin_whirls_through_its_live_window() -> void:
 	f.t = f.attack.active / 3
 	var turned: float = absf(TorqueCard.drawn_facing(f).angle_to(f.body.facing))
 	assert_almost_eq(turned, PI, 0.01, "a third of the window: half a turn of one and a half")
+
+
+func test_sideways_or_backwards_at_a_prowl_he_shuffles() -> void:
+	var step: Vector2 = Vector2.RIGHT * 3.2 * DT
+	assert_false(TorqueGait.shuffles(step, Vector2.RIGHT), "forwards: the walk")
+	assert_true(TorqueGait.shuffles(step, Vector2.UP), "across his facing")
+	assert_true(TorqueGait.shuffles(step, Vector2.LEFT), "backing off")
+	assert_false(TorqueGait.shuffles(step * 0.1, Vector2.UP), "barely moving: no move at all")
+	var g: TorqueGait = TorqueGait.new()
+	_run(g, TorqueGait.Kind.SHUFFLE, 3.2, 20)
+	assert_eq(g.kind, TorqueGait.Kind.SHUFFLE)
+	assert_true(g.marks.is_empty(), "quiet feet: no dust")
+	assert_lte(g.lift_m, 0.09)
+	assert_eq(g.bounds, 1, "1.07 m in 0.55 m skips")
+	assert_almost_eq(g.lean, 0.0, 0.0001, "his guard stays square to Rivet")
+
+
+func test_broken_or_venting_he_doubles_over_and_between_phases_he_rears() -> void:
+	var spec: BossSpec = BossSpec.shipped(&"torque")
+	var f: BossFight = BossFight.new(spec, RngRegistry.new(5).stream(spec.rng), Vector2.ZERO)
+	f.start()
+	assert_eq(TorqueCard.rest_row(f, false, -1), -1)
+	assert_eq(TorqueCard.rest_row(f, true, -1), TorqueCard.TUCK, "venting")
+	f.state = BossFight.State.DOWN
+	assert_eq(TorqueCard.rest_row(f, false, 2), TorqueCard.TUCK, "broken")
+	f.state = BossFight.State.TRANSITION
+	assert_eq(TorqueCard.rest_row(f, false, -1), TorqueCard.REAR)
+	assert_eq(
+		TorqueCard.pose_row(f, TorqueGait.Kind.SHUFFLE), TorqueCard.TUCK, "the shuffle's guard"
+	)

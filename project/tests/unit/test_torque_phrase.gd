@@ -145,3 +145,19 @@ func test_a_walk_that_cover_stops_goes_round_it() -> void:
 	at = _fight.body.pos
 	feet.unstick(_fight, _brain, at, 1.7)
 	assert_eq(_fight.body.pos, at, "Rivet in reach: no detour")
+
+
+func test_in_a_breath_he_takes_two_blows_then_answers() -> void:
+	var p: TorquePhrase = _phrase()
+	p.struck()
+	assert_eq(p.taken, 0, "pressing: a hit on him is not counted")
+	p.blow_done(0, false, true, false)
+	p.struck()
+	assert_true(p.holds(), "one blow: he takes it")
+	p.struck()
+	assert_false(p.holds(), "the second: he is back on Rivet")
+	assert_eq(p.breaths_cut, 1)
+	p.blow_done(0, false, true, true)
+	for i: int in 5:
+		p.struck()
+	assert_true(p.holds(), "rebuffed he takes them all")

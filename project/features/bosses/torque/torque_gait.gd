@@ -3,23 +3,32 @@ extends RefCounted
 ## How Torque's body leaves the ground and meets it again (render only, stepped on the sim tick).
 ## A sprinter on spring legs never slides: beyond a prowl he BOUNDS. His dash in is a row of low
 ## bounds, the hop back one arc, the dart of a spin a skip, the wall-kick's second half one high
-## LEAP, the lunge a low charge; a blow that shoves him is a SHOVE (his soles skid, no lift). Each
+## LEAP, the lunge a low charge; a blow that shoves him is a SHOVE (his soles skid, no lift);
+## sideways or backwards at a prowl he SHUFFLES like a boxer (small quick skips, his guard to
+## Rivet: a walk cycle drawn across its own travel is the slide this class exists to end). Each
 ## push-off, footfall, landing and skid is an event for the dust (TorqueDust); a landing plants
 ## him (a short squash). The card lifts, leans and squashes by what this says.
 
-enum Kind { PROWL, BOUND, HOP, DART, LEAP, LUNGE, SHOVE }
+enum Kind { PROWL, BOUND, HOP, DART, LEAP, LUNGE, SHOVE, SHUFFLE }
 enum Mark { PUSH, STEP, LAND, SKID }
 
 ## Slower than this he is not travelling (a turn on the spot, a nudge).
 const MOVING_MPS: float = 1.5
 ## Ground covered per bound when the move gives no span of its own (the dash: one zig of his weave).
-const STRIDE_M: Dictionary[Kind, float] = {Kind.BOUND: 2.4, Kind.LUNGE: 3.6}
+const STRIDE_M: Dictionary[Kind, float] = {Kind.BOUND: 2.4, Kind.LUNGE: 3.6, Kind.SHUFFLE: 0.55}
 ## A span longer than this is covered in equal bounds, not one floating arc.
 const LONGEST_M: float = 3.4
 ## The top of a full bound (m); shorter spans rise in proportion (never under SHORT_K of it).
 const LIFT_M: Dictionary[Kind, float] = {
-	Kind.BOUND: 0.3, Kind.HOP: 0.45, Kind.DART: 0.4, Kind.LEAP: 1.2, Kind.LUNGE: 0.1
+	Kind.BOUND: 0.3,
+	Kind.HOP: 0.45,
+	Kind.DART: 0.4,
+	Kind.LEAP: 1.2,
+	Kind.LUNGE: 0.1,
+	Kind.SHUFFLE: 0.09
 }
+## Travel more than this far off his facing (cosine) is not a forward walk: he shuffles.
+const FORWARD_DOT: float = 0.64
 const FULL_M: float = 2.6
 const SHORT_K: float = 0.3
 const PLANT_TICKS: int = 5
@@ -100,13 +109,14 @@ static func plan(k: Kind, span_m: float) -> Vector2:
 	var stride: float = STRIDE_M[k] if STRIDE_M.has(k) else FULL_M
 	if span_m > 0.0:
 		stride = span_m if k == Kind.LEAP else span_m / float(ceili(span_m / LONGEST_M))
-	var rise: float = 1.0 if k == Kind.LEAP else clampf(stride / FULL_M, SHORT_K, 1.0)
+	var whole: bool = k == Kind.LEAP or k == Kind.SHUFFLE
+	var rise: float = 1.0 if whole else clampf(stride / FULL_M, SHORT_K, 1.0)
 	var top: float = LIFT_M[k] if LIFT_M.has(k) else 0.0
 	return Vector2(stride, top * rise)
 
 
 func _switch(next: Kind, at: Vector2, span_m: float) -> void:
-	if airborne(kind):
+	if airborne(kind) and kind != Kind.SHUFFLE:
 		_plant = PLANT_TICKS
 		marks.append(Event.new(Mark.LAND, at, _dir, clampf(_top / LIFT_M[Kind.HOP], 0.3, 1.0)))
 	kind = next
@@ -117,7 +127,8 @@ func _switch(next: Kind, at: Vector2, span_m: float) -> void:
 		var p: Vector2 = plan(next, span_m)
 		_stride = p.x
 		_top = p.y
-		marks.append(Event.new(Mark.PUSH, at, _dir, clampf(_top / LIFT_M[Kind.HOP], 0.3, 1.0)))
+		if next != Kind.SHUFFLE:
+			marks.append(Event.new(Mark.PUSH, at, _dir, clampf(_top / LIFT_M[Kind.HOP], 0.3, 1.0)))
 
 
 func _fly(at: Vector2, moved: float) -> void:
@@ -125,12 +136,13 @@ func _fly(at: Vector2, moved: float) -> void:
 	_run += moved
 	if floori(_run / _stride) > before:
 		bounds += 1
-		marks.append(Event.new(Mark.STEP, at, _dir, 0.5))
+		if kind != Kind.SHUFFLE:
+			marks.append(Event.new(Mark.STEP, at, _dir, 0.5))
 	lift_m = arc(_run, _stride, _top)
 
 
 func _settle(mps: float) -> void:
-	var back: float = -0.6 if kind == Kind.SHOVE else 1.0
+	var back: float = -0.6 if kind == Kind.SHOVE else (0.0 if kind == Kind.SHUFFLE else 1.0)
 	var target: float = clampf(mps / LEAN_FULL_MPS, 0.0, 1.0) * LEAN_MAX * _dir.x * back
 	lean = lerpf(lean, target, LEAN_EASE)
 	if _plant > 0:
@@ -140,3 +152,11 @@ func _settle(mps: float) -> void:
 		squash = 1.0 + STRETCH * lift_m / _top
 	else:
 		squash = 1.0
+
+
+## A prowl that travels across or against `facing` is a shuffle, not a walk.
+static func shuffles(travel: Vector2, facing: Vector2) -> bool:
+	return (
+		travel.length() >= MOVING_MPS * SimClock.TICK_DT
+		and travel.normalized().dot(facing) < FORWARD_DOT
+	)

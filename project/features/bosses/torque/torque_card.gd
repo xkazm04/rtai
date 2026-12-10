@@ -14,6 +14,7 @@ const LOCK_SHARE: float = 0.5
 ## The attack sheet's rows used as poses of his own: the tuck (recovery crouch) and the reach.
 const TUCK: int = 3
 const REACH: int = 2
+const REAR: int = 0
 ## The walk sheet's two widest strides (rows): a bound holds one, the next bound the other.
 const STRIDES: Array[int] = [0, 4]
 ## A blow shoves him for this long after it lands (the hit sheet's hold, in ticks).
@@ -24,6 +25,8 @@ const WHIRL_TURNS: float = 1.5
 const SHADOW_MIN: float = 0.55
 ## A round turned on his forearms holds the guard pose this long (ticks).
 const WARD_TICKS: int = 10
+## Broken (DOWN) he sags to this share of his height.
+const SLUMP: float = 0.86
 ## His shoulder line in the sheet's own px above the sole (both sheets share the cell height).
 const SHOULDER_PX: float = 128.0
 
@@ -31,6 +34,7 @@ var size_k: float = 1.0
 var gait: TorqueGait = TorqueGait.new()
 var _stand_in: Fighter = Fighter.new()
 var _tick: int = -1
+var _at: Vector2 = Vector2.INF
 
 
 ## One frame: the card for `f`'s body, scaled about the world origin, then lifted by the gait.
@@ -44,6 +48,7 @@ func update_boss(f: BossFight, moves: TorqueMoves) -> void:
 	pose.hit_hold = HIT_HOLD_S
 	pose.opens_on_hit = false
 	pose.attack = pose_row(f, gait.kind, f.now() - moves.ward.turn_tick < WARD_TICKS)
+	pose.attack = rest_row(f, moves.heat.state == TorqueHeat.State.VENT, pose.attack)
 	draw_pose(pose, h, moved, f.now())
 	_hold_stop(moved, h)
 	if air and pose.attack < 0 and texture.resource_path == pose.sheets.walk:
@@ -51,7 +56,8 @@ func update_boss(f: BossFight, moves: TorqueMoves) -> void:
 	transform = Transform2D(transform.x * size_k, transform.y * size_k, transform.origin * size_k)
 	var ground: Vector2 = f.body.pos * SimConst.PX_PER_M
 	var up: Vector2 = ViewMode.shared().lift_px(gait.lift_m)
-	var bend: Vector2 = Vector2(2.0 - gait.squash, gait.squash)
+	var sag: float = SLUMP if f.state == BossFight.State.DOWN else 1.0
+	var bend: Vector2 = Vector2(2.0 - gait.squash, gait.squash * sag)
 	transform = (
 		Transform2D(gait.lean, bend, 0.0, ground + up) * Transform2D(0.0, -ground) * transform
 	)
@@ -81,15 +87,23 @@ static func move_of(f: BossFight, moves: TorqueMoves) -> TorqueGait.Kind:
 
 
 ## The attack sheet's row for the fight's state and the gait: the tell's rows, the strike, the
-## recovery; off an attack the hop back and a round turned on his forearms (`warding`) are a
-## tuck and a charge a reach; or -1 (the walk sheet).
+## recovery; off an attack the hop back, the shuffle and a round turned on his forearms
+## (`warding`) are the tuck (his guard) and a charge a reach; or -1 (the walk sheet).
 static func pose_row(f: BossFight, kind: TorqueGait.Kind, warding: bool = false) -> int:
 	var row: int = boss_row(f)
 	if row >= 0:
 		return row
-	if kind == TorqueGait.Kind.HOP or warding:
+	if kind in [TorqueGait.Kind.HOP, TorqueGait.Kind.SHUFFLE] or warding:
 		return TUCK
 	return REACH if kind == TorqueGait.Kind.LUNGE else -1
+
+
+## Out of the fight for a moment: broken (DOWN) or venting he doubles over (the tuck); between
+## phases he rears up (the draw-back row); else `row`.
+static func rest_row(f: BossFight, venting: bool, row: int) -> int:
+	if f.state == BossFight.State.DOWN or (venting and f.state == BossFight.State.IDLE):
+		return TUCK
+	return REAR if f.state == BossFight.State.TRANSITION else row
 
 
 ## The attack sheet's row for the fight's state: draw-back, lock, strike, recovery, or -1.
@@ -120,6 +134,10 @@ func _step_gait(f: BossFight, moves: TorqueMoves) -> void:
 		return
 	_tick = f.now()
 	var kind: TorqueGait.Kind = move_of(f, moves)
+	var prowling: bool = kind == TorqueGait.Kind.PROWL and _at.is_finite()
+	if prowling and TorqueGait.shuffles(f.body.pos - _at, f.body.facing):
+		kind = TorqueGait.Kind.SHUFFLE
+	_at = f.body.pos
 	var span: float = 0.0
 	if kind == TorqueGait.Kind.HOP:
 		span = moves.tuning.hop_m

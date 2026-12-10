@@ -23,6 +23,8 @@ var breaths_cut: int = 0
 var side: float = 1.0
 ## Rivet parried a blow of this phrase.
 var turned: bool = false
+## Blows of Rivet's that landed on him in this breath.
+var taken: int = 0
 ## This breath follows a phrase Rivet turned: he is rebuffed (holds his ground, no hop away).
 var rebuffed: bool = false
 var _rng: RandomNumberGenerator
@@ -41,6 +43,17 @@ func blow_done(phase: int, hot: bool, ender: bool, parried: bool) -> void:
 	turned = turned or parried
 	if blows >= plan or ender:
 		_breathe(phase, hot, turned)
+
+
+## Rivet's blow landed on him. In a breath he broke off for he takes phrase.takes of them, then
+## he is back on Rivet (rebuffed, he takes them all: the opening a parry earned).
+func struck() -> void:
+	if mode != Mode.BREATH or rebuffed:
+		return
+	taken += 1
+	if taken >= tuning.breath_takes:
+		breaths_cut += 1
+		press()
 
 
 ## Once per idle tick. `duelling`: Rivet is in the duel (close, in front, not an exploit style);
@@ -71,6 +84,7 @@ func press() -> void:
 	mode = Mode.PRESS
 	blows = 0
 	left = 0
+	taken = 0
 	turned = false
 	rebuffed = false
 
@@ -86,7 +100,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(plan)
 	out.put_32(left)
 	out.put_float(side)
-	out.put_32(int(turned) + 2 * int(rebuffed))
+	out.put_32(int(turned) + 2 * int(rebuffed) + 4 * taken)
 
 
 func _breathe(phase: int, hot: bool, parried: bool) -> void:

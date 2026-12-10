@@ -97,3 +97,16 @@ C6 his own sheet (after 02:00, one Opus sub-agent, gtai-art/gen.mjs).
   2.16, dead 276/39/91/27. Reads opened 1-4 phrases a fight. 3-seed runs cannot tell 95 s from 122 s: USE 6 SEEDS for humanduel.
 - duel (c4b, 3 seeds): 85 s, taken 37.
 - Next: cycle 5 (build/next/apply_c5.py is drafted): vent cash-in x1.5, a parry adds heat, poses for DOWN / VENT / TRANSITION.
+
+## Cycle 5 (00:05-00:25) interactivity: the overheat is the player's, the breath has a rule, the shuffle  [sim under brain + render]
+- heat.per_parry 0.12 (a parry heats him), heat.vent_k 1.5 (hits x1.5 through the vent), phrase.takes 2 (in a breath he
+  takes two blade hits then answers; rebuffed he takes them all; rounds do not count, they are the ward's business).
+- Render: DOWN and VENT = doubled over (tuck, sag 0.86), TRANSITION = rears up + two steam rings; SHUFFLE gait: sideways /
+  backwards at a prowl he skips in his guard pose (the thug walk sheet slid on every diagonal facing: probe showed the sole
+  moving with the body except on the side-view column).
+- n37-c5b humanduel seeds 1-6: 6/6, ttk 90.5 s (70-125) [c4c 104], taken 231, deaths 10 (1.7), 39.3 picks/min, dead 245/40/76/19.
+  duel 3/3 65 s taken 32. hug 0/2 (93.5 % dealt, taken 15; measured BEFORE rounds stopped cutting the breath). kite 0/2 85 %, orbit 0/2 83 %.
+- Seen in strips (build/take/c5a-h3): the breath now looks like two robots trading at arm's length; the transition reads.
+  Still weak: when Torque is wedged against a car he is hidden behind it (DOWN next to the sedan showed only his claws).
+- Next: launch the sheet sub-agent at 02:00 (brief to write); meanwhile look at blows landing on Rivet (impact), the 32 px/m
+  default view, and the kite/orbit fights (agility).

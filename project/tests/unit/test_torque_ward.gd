@@ -67,3 +67,12 @@ func test_a_round_that_lands_on_the_ward_is_counted_once() -> void:
 	_fight.body.hurt_tick = 50
 	_ward.step(_fight, _read, false)
 	assert_eq(_ward.turned, 1, "a hit while the ward is down is not a turned round")
+
+
+func test_through_the_vent_every_hit_is_cashed_in() -> void:
+	_ward.step(_fight, _read, false, true)
+	assert_false(_ward.up, "no ward in his own steam")
+	assert_eq(_fight.body.damage_k, _t.vent_k)
+	assert_eq(_t.vent_k, 1.5)
+	_ward.step(_fight, _read, false, false)
+	assert_eq(_fight.body.damage_k, _t.ward_k, "the vent over: the forearms are up again")

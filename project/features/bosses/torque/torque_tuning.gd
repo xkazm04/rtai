@@ -20,6 +20,8 @@ var hop_inside_m: float = 0.0
 var hop_after: int = 0
 var heat_per_attack: float = 0.0
 var heat_per_dash: float = 0.0
+var heat_per_parry: float = 0.0
+var vent_k: float = 1.0
 var heat_phase_k: Array[float] = []
 var cool_per_tick: float = 0.0
 var hot_ticks: int = 0
@@ -46,6 +48,7 @@ var duel_m: float = 6.0
 var step_mps: float = 14.0
 var step_min_m: float = 0.5
 var detour_mps: float = 6.0
+var breath_takes: int = 2
 var ward_k: float = 1.0
 var ward_deg: float = 70.0
 ## The read (TorqueRead).
@@ -113,6 +116,7 @@ static func _phrase(g: TorqueTuning, t: DataTable, row: Dictionary) -> void:
 	g.step_mps = t.num(row, "step_mps")
 	g.step_min_m = t.num(row, "step_min_m")
 	g.detour_mps = t.num(row, "detour_mps")
+	g.breath_takes = roundi(t.num(row, "takes"))
 	for v: Variant in t.array(row, "enders"):
 		g.enders.append(StringName(str(v)))
 
@@ -120,6 +124,8 @@ static func _phrase(g: TorqueTuning, t: DataTable, row: Dictionary) -> void:
 static func _heat(g: TorqueTuning, t: DataTable, heat: Dictionary) -> void:
 	g.heat_per_attack = t.num(heat, "per_attack")
 	g.heat_per_dash = t.num(heat, "per_dash")
+	g.heat_per_parry = t.num(heat, "per_parry")
+	g.vent_k = t.num(heat, "vent_k")
 	for v: Variant in t.array(heat, "phase_k"):
 		g.heat_phase_k.append(v if v is float else 1.0)
 	g.cool_per_tick = t.num(heat, "cool_per_s") * SimClock.TICK_DT

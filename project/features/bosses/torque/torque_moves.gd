@@ -26,6 +26,8 @@ var ward: TorqueWard = TorqueWard.new(tuning)
 var mind: TorqueRead = TorqueRead.new(tuning)
 ## The phrase (TorquePhrase.phrases) whose opener was already tried.
 var opened_at: int = -1
+## The tick of Rivet's last blow already counted (TorqueDuel.watch).
+var hurt_seen: int = -1000000
 ## The kick-off point of the wall-kick being told (INF: no car in reach, a plain leap).
 var kick_at: Vector2 = Vector2.INF
 var lot: TorqueLot = TorqueLot.new()
@@ -60,11 +62,8 @@ func tick(f: BossFight, _target: Vector2, _target_r: float) -> float:
 	heat.step(f)
 	if f.state == BossFight.State.ACTIVE:
 		_active_t = f.t
-	if phrase != null and heat.state == TorqueHeat.State.VENT:
-		phrase.press()  # the vent is his breath: he comes out of it attacking
-	if phrase != null and f.brain != null:
-		var open: bool = phrase.rebuffed or _hop_left > 0 or heat.state == TorqueHeat.State.VENT
-		ward.step(f, f.brain.seen, open)
+	if phrase != null:
+		TorqueDuel.watch(self, f)
 	if f.state != BossFight.State.WINDUP or f.attack.id != WALL_KICK or kick_at == Vector2.INF:
 		return 0.0
 	var dart: int = maxi(roundi(float(f.attack.windup) * tuning.kick_share), 1)
@@ -179,6 +178,7 @@ func _on_recovered(attack: StringName, f: BossFight) -> void:
 	if phrase == null or f.attack == null:
 		return
 	var parried: bool = f.attack.damage > 0.0 and _active_t < f.attack.active
+	heat.add(tuning.heat_per_parry if parried else 0.0, f.phase)
 	var blocked: bool = f.brain != null and f.brain.blocked > _blocked
 	_blocked = f.brain.blocked if f.brain != null else 0
 	var clean: bool = f.landed and not parried and not blocked

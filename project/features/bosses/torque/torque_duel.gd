@@ -7,6 +7,19 @@ extends RefCounted
 const READ: StringName = &"read"
 
 
+## Every tick, every state: the vent is his breath (he comes out of it attacking), a blow of
+## Rivet's blade that lands counts against the breath, and the ward goes up or down.
+static func watch(m: TorqueMoves, f: BossFight) -> void:
+	var venting: bool = m.heat.state == TorqueHeat.State.VENT
+	if venting:
+		m.phrase.press()
+	if f.body.hurt_tick > m.hurt_seen and f.brain != null and f.brain.seen.swinging:
+		m.phrase.struck()  # a blade's blow; a round is the ward's business
+	m.hurt_seen = f.body.hurt_tick
+	if f.brain != null:
+		m.ward.step(f, f.brain.seen, m.phrase.rebuffed or m.hopping(), venting)
+
+
 ## The breath and the step-in out of it (true = his feet were moved here this tick).
 static func breathes(m: TorqueMoves, f: BossFight, brain: BossBrain) -> bool:
 	var read: BossRead = brain.seen

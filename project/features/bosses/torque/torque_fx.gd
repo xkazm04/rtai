@@ -22,6 +22,9 @@ const PACK_K: float = 0.75
 ## A turned round's spark: pale steel (not amber: nothing burns), this many ticks.
 const SPARK: Color = Color(0.96, 0.95, 0.9)
 const SPARK_TICKS: int = 7
+## The phase change's steam ring: its period (ticks) and how far it runs (body radii).
+const BURST_TICKS: int = 36
+const BURST_REACH: float = 7.0
 
 ## The card's shoulder line in this node's space (the pack sits there); INF = no card (the rig).
 var shoulders: Vector2 = Vector2.INF
@@ -77,6 +80,8 @@ func _draw() -> void:
 	var at: Vector2 = _last + up + back * r * (0.3 if _standing else 0.75)
 	_pack(at, back, r * PACK_K, glow)
 	_steam(at + (Vector2(0.0, -r * 0.7) if _standing else Vector2.ZERO), r, glow, _venting())
+	if _fight.state == BossFight.State.TRANSITION:
+		_burst(_last, r)
 	var age: int = _fight.now() - _moves.ward.turn_tick
 	if age < SPARK_TICKS:
 		var arms: Vector2 = ViewMode.shared().lift_at(
@@ -120,6 +125,17 @@ func _spark(at: Vector2, r: float, age: int) -> void:
 		var way: Vector2 = Vector2.RIGHT.rotated(TAU * float(i) / 6.0 + 0.4)
 		draw_line(at + way * r * 0.2, at + way * r * (0.5 + 0.7 * (1.0 - k)), Color(SPARK, k), 2.0)
 	draw_circle(at, r * 0.22 * k, Color(SPARK, k))
+
+
+## Between phases the pack blows: a ring of steam off him across the lot, twice.
+func _burst(at: Vector2, r: float) -> void:
+	var k: float = fmod(float(_fight.t) / float(BURST_TICKS), 1.0)
+	var pts: PackedVector2Array = PackedVector2Array()
+	for i: int in 33:
+		var a: float = TAU * float(i) / 32.0
+		@warning_ignore("return_value_discarded")
+		pts.append(at + Vector2(cos(a), sin(a)) * r * (1.0 + BURST_REACH * k))
+	draw_polyline(pts, Color(STEAM, STEAM.a * (1.0 - k)), 5.0 * (1.0 - k) + 1.0)
 
 
 func _venting() -> bool:

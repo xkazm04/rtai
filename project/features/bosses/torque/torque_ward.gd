@@ -19,15 +19,16 @@ func _init(p_tuning: TorqueTuning) -> void:
 	tuning = p_tuning
 
 
-## Once per tick, before the fight's own step. `open`: he is rebuffed, hopping or venting.
-func step(f: BossFight, read: BossRead, open: bool) -> void:
+## Once per tick, before the fight's own step. `open`: he is rebuffed or hopping; `venting`: he
+## stands in his own steam and every hit takes heat.vent_k of its damage (the cash-in).
+func step(f: BossFight, read: BossRead, open: bool, venting: bool = false) -> void:
 	if up and f.body.hurt_tick > _hurt_seen:
 		turned += 1
 		turn_tick = f.body.hurt_tick
 	_hurt_seen = f.body.hurt_tick
-	up = not open and stands_ready(f) and faces(f.body.facing, read, tuning.ward_deg)
+	up = not (open or venting) and stands_ready(f) and faces(f.body.facing, read, tuning.ward_deg)
 	up = up and not (read.swinging or read.winding)
-	f.body.damage_k = tuning.ward_k if up else 1.0
+	f.body.damage_k = tuning.ward_k if up else (tuning.vent_k if venting else 1.0)
 
 
 ## Between blows and on his feet.

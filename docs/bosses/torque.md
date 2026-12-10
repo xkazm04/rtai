@@ -67,6 +67,15 @@ Openings (`punishes`): a whiff (jab close, lunge from range), a reload (jab, lun
   hop adds heat (more in later phases); at full he is HOT for 6 s (walk x 1.3, gap x 0.5, his
   stance drains x 1.7), then he VENTS for 1.4 s standing in his own steam, and starts cold.
 
+## The overheat is the player's to cause and to cash in (n37)
+
+Every blow Rivet PARRIES adds heat (`heat.per_parry` 0.12, times the phase's factor), on top of the
+heat of his own tells and dashes: a player who turns his blows drives him into the fever sooner.
+Overheated he is faster and breathes less, but his stance drains 1.7 x. When the fever runs out he
+VENTS for 1.4 s, doubled over in his own steam, and through the vent every hit on him takes 1.5 x
+its damage (`heat.vent_k`). Broken (stance at zero) he sags in the same pose until he rises.
+Between phases the pack blows: he rears up and two rings of steam run out across the lot.
+
 ## Phases
 
 1. `cold` (100 %): the grammar. Jab, cross, rivet punch, spin, lunge, burst.
@@ -90,6 +99,8 @@ He no longer throws an even stream of blows. He fights in PHRASES and breathes b
   breath (at least 1.2 s), cannot hop away and cannot punish a whiff. That is the opening a parry earns.
 - Out of a breath he STEPS IN: one bound at 14 m/s to his striking distance, and the next phrase starts.
 - The vent after an overheat is his breath: he comes out of it attacking.
+- In a breath he broke off for he takes TWO of Rivet's blows, then the breath is over and he answers
+  (rebuffed, he takes them all). He is never a punching bag, and the player can count on it.
 - A breath is a courtesy to a duellist. Rivet beyond 6 m, out of sight, or kiting / circling at range
   (the habit at its floor) gets none.
 
@@ -120,7 +131,9 @@ him when he has thrown something, or get behind him. Telemetry: `moves.warded`.
 
 ## Grounding (n37, `TorqueGait`, `TorqueDust`, render only)
 
-Beyond a prowl he never slides a walk pose: he BOUNDS. The dash and the step-in are low bounds
+Beyond a prowl he never slides a walk pose: he BOUNDS. Sideways or backwards at a prowl (the
+breath's circle) he SHUFFLES like a boxer: small quick skips in his guard pose, square to Rivet
+(the walk cycle only plays when he walks the way he faces). The dash and the step-in are low bounds
 (2.4 m, a footfall puff each), the hop back one arc, the spin's dart a skip, the wall-kick's second
 half one high leap, the lunge a low charge; a blow that shoves him skids his soles and leaves scuffs.
 The card lifts, leans into travel and squashes on landing; his contact shadow shrinks in the air; a

@@ -51,6 +51,11 @@
           "minimum": 0,
           "type": "number"
         },
+        "per_parry": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
         "phase_k": {
           "items": {
             "maximum": 10,
@@ -71,6 +76,11 @@
           "minimum": 1,
           "type": "number"
         },
+        "vent_k": {
+          "maximum": 4,
+          "minimum": 1,
+          "type": "number"
+        },
         "vent_s": {
           "maximum": 2.5,
           "minimum": 0,
@@ -83,9 +93,11 @@
         "hot_s",
         "per_attack",
         "per_dash",
+        "per_parry",
         "phase_k",
         "speed_k",
         "stance_k",
+        "vent_k",
         "vent_s"
       ],
       "type": "object"
@@ -218,6 +230,11 @@
           "maximum": 3,
           "minimum": 0,
           "type": "number"
+        },
+        "takes": {
+          "maximum": 20,
+          "minimum": 1,
+          "type": "integer"
         }
       },
       "required": [
@@ -232,7 +249,8 @@
         "prowl_mps",
         "step_min_m",
         "step_mps",
-        "strafe_k"
+        "strafe_k",
+        "takes"
       ],
       "type": "object"
     },
