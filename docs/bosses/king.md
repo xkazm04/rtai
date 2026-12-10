@@ -265,3 +265,5 @@ At the base the fight on foot was one string on repeat: of the human bot's 89 pi
   boards are shaken off at 35 % and 70 % of phase 1's health gone, each with a spilled purse and dust
   (`KingFooting._shed`); the two pushers stay to the stall. Render only.
 - `BossReactions` telemetry now runs across the phases (each phase builds its own rows; the counts used to restart).
+- While he breathes he flips a coin beside him (`KingSigns.coin_flip`, one flip per 30 ticks): the showman's idle
+  hand, and the player's sign that this is the window. The step-down's leap is 2.4 m of drawn height.

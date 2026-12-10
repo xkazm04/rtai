@@ -13,7 +13,7 @@ const CROWN_ROLL_M: float = 1.4
 ## n37: the hood's smoke when the car's stance breaks, and at the end of its health in phase 1.
 const STALL_SMOKE: float = 0.9
 const WORN_SMOKE: float = 0.55
-const STEP_HOP_M: float = 0.9
+const STEP_HOP_M: float = 2.4  # drawn height (his card stands ~7 m tall on the lift scale)
 ## The share of phase 1's health gone at which each running-board rider is shaken off the car.
 const RIDER_OFF: Dictionary[int, float] = {2: 0.35, 3: 0.7}
 

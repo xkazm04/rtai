@@ -86,6 +86,8 @@ func _draw() -> void:
 	var busy: bool = (
 		fight.state in [BossFight.State.WINDUP, BossFight.State.ACTIVE, BossFight.State.RECOVER]
 	)
+	if not busy and _breathing() > 0:
+		KingSigns.coin_flip(self, at, fight.t)
 	if style == &"" or not busy:
 		return
 	var k: float = _progress(a)
@@ -108,6 +110,12 @@ func _draw() -> void:
 					_knocked(at, reach, hand, k / TURNED_K)
 				elif mine and (fight.state != BossFight.State.RECOVER or k < RETRACT_K):
 					_throw(at, t, hand, k)
+
+
+## Ticks of breath he has left (KingRhythm): he flips a coin through it.
+func _breathing() -> int:
+	var km: KingMoves = fight.moves as KingMoves
+	return km.wits.rhythm.left if km != null and fight.state == BossFight.State.IDLE else 0
 
 
 ## Rivet's parry turned this blow (KingWits.met).

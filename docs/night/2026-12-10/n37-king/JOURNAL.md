@@ -164,3 +164,11 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
 - The running-board riders are shaken off as phase 1's health goes (35 %, 70 %), with a purse and dust: something
   Rivet does to the car that shows. `KingWits.enter` carries the reactions' telemetry over the phases.
 - c13-car take: the spin's circle marks are clean now (no lines across the street).
+- Full unit suite at bdff33e73: 6267 tests, 6261 passing, 3 failing, none mine: test_city_cop_fire
+  (test_told_rounds_are_bit_exact_native_vs_reference) and test_city_police_run (2 tests), all with "Out of bounds
+  get index '6' (on base: 'PackedInt32Array')" in the city sim's native path (dev/sim/police_run_episode.gd:71):
+  the slot's DLLs are older than the last native/ commit, as common.md warns. Noted once, not touched.
+
+## Cycle 14 (01:35 - 01:50): the breath is a sign
+- In a breath he flips a coin beside him (c14 take, 64 px/m: visible, small). Step-down hop raised to 2.4 m of
+  drawn height (not re-filmed).
