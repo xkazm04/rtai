@@ -52,3 +52,26 @@ What the first filmed take showed (humanduel seed 1, `build/take/base-h1`):
 C2 rhythm + prowl: phrases (2-3 blows) then a breath where he circles/hops/baits; slow prowl that fits the walk cycle.
 C3 the hug/point-blank shooter; C4 intelligence (adapt to parry/block/roll); C5 interactivity (stagger, overheat cash-in);
 C6 his own sheet (after 02:00, one Opus sub-agent, gtai-art/gen.mjs).
+
+## Cycle 2 (22:40-23:25) rhythm: phrases and breaths  [sim, --boss-brain only]  commit follows a6b1c6d3d
+- `TorquePhrase` + `TorqueFootwork` (new), hooked in `TorqueMoves.brain_step`; shared: `BossMoves.holds_pick` (default
+  false) and one line in `BossBrain.idle`. Data: torque.json `phrase`. Docs: docs/bosses/torque.md "Rhythm".
+- Tried and dropped on the way (all measured on humanduel):
+  - c2a: a parry ENDS the phrase -> every phrase was one poke (jab. pause. spin. pause). Deaths 3 in 3 but no bursts.
+  - c2b: real strings, breath 1.0-1.5 -> deaths back to 8 in 3, ttk 109. The human bot's deaths track picks/min.
+  - c2e: breaths 0.9-1.3 s -> 41 picks/min, 10 deaths in 4. Too hot.
+  - c2c: breaths 1.2-1.7 s but he backpedalled + hopped through every breath -> ttk 122 s, 66 lulls >= 2 s. Slow.
+  - kept (c2g): cold phrases of 2, breath 1.2-1.7; a phrase Rivet PARRIED leaves him rebuffed (holds ground, no hop,
+    no whiff punish); the vent counts as the breath; breath clock runs through hops.
+- Bug found by film: after a Rivet death he stood against a car for 30 s (BossBrainMoves has no detour; the bot stood
+  behind the pit wall). `TorqueFootwork.unstick` walks round cover. Not seen again in 9 runs (detours 0: unproven in a
+  fight, proven in a unit test).
+- n37-c2g (seeds 1-3; orbit/kite/hug 1-2), base -> now:
+  humanduel 3/3 104.5 s taken 288 deaths 8 picks 47/min dead 193/19/33/1 -> 3/3 95.3 s taken 222 deaths 5 picks 36.7 dead 114/14/48/12
+  duel 3/3 77 s taken 57 -> 3/3 86 s taken 51 (42.5 -> 40.3 picks/min)
+  orbit 0/3 -> 0/2 (90 % dealt, taken 98); kite 0/3 -> 0/2 (92 %, taken 91)
+  hug 3/3 155 s taken 50 -> 1/2 156 s taken 20: STILL FREE. The hug bot is a perfect dodger; next cycle.
+- Film `build/take/c2g-h3`: the timeline now reads jab | breath | jab-spin | breath | jab-punch | breath.
+  What I saw in the strip: the rhythm is there, but TORQUE IS HARD TO SEE: the thug card at 0.8 with the rust tint is a
+  small tan figure half hidden behind Rivet. Visual presence is now the worst thing (size, contrast) -> cycle 3/6.
+- Shared edits so far: boss_moves.gd (+holds_pick), brain/boss_brain.gd (1 line), tools/bosses/{take,ground}.mjs (new).

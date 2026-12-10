@@ -49,6 +49,12 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 	brain.mover.step(f, brain)
 
 
+## Under --boss-brain, after brain_step: true = no blow starts this tick (a boss script's own
+## rhythm: Torque's breath between phrases). Default: the picker is never held.
+func holds_pick(_f: BossFight, _brain: BossBrain) -> bool:
+	return false
+
+
 ## Each tick of the active window. Return true when the target is struck this tick (the fight
 ## lands the damage once per attack).
 func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:

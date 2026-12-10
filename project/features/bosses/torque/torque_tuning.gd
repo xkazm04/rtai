@@ -34,6 +34,19 @@ var spin_short_m: float = 0.0
 var size_k: float = 1.0
 var card_k: float = 1.0
 var pack_h_m: float = 0.0
+## The phrase (TorquePhrase): per phase [least, most] blows and seconds of breath.
+var phrase_blows: Array[Vector2i] = []
+var phrase_breath: Array[Vector2] = []
+var hot_breath_k: float = 1.0
+var parry_breath_s: float = 0.0
+var breath_keep_m: float = 3.0
+var prowl_mps: float = 3.0
+var prowl_strafe_k: float = 1.0
+var duel_m: float = 6.0
+var step_mps: float = 14.0
+var step_min_m: float = 0.5
+var detour_mps: float = 6.0
+var enders: Array[StringName] = []
 
 
 static func shipped() -> TorqueTuning:
@@ -67,9 +80,28 @@ static func from_table(t: DataTable) -> TorqueTuning:
 	g.size_k = t.num(view, "size_k")
 	g.card_k = t.num(view, "card_k")
 	g.pack_h_m = t.num(view, "pack_h_m")
+	_phrase(g, t, t.object(t.raw, "phrase"))
 	if not t.ok():
 		Log.warn("bosses", "torque.json: %s" % ", ".join(t.errors()))
 	return g
+
+
+static func _phrase(g: TorqueTuning, t: DataTable, row: Dictionary) -> void:
+	for v: Variant in t.array(row, "blows"):
+		g.phrase_blows.append(Vector2i(_pair(v)))
+	for v: Variant in t.array(row, "breath_s"):
+		g.phrase_breath.append(_pair(v))
+	g.hot_breath_k = t.num(row, "hot_breath_k")
+	g.parry_breath_s = t.num(row, "parry_breath_s")
+	g.breath_keep_m = t.num(row, "keep_m")
+	g.prowl_mps = t.num(row, "prowl_mps")
+	g.prowl_strafe_k = t.num(row, "strafe_k")
+	g.duel_m = t.num(row, "duel_m")
+	g.step_mps = t.num(row, "step_mps")
+	g.step_min_m = t.num(row, "step_min_m")
+	g.detour_mps = t.num(row, "detour_mps")
+	for v: Variant in t.array(row, "enders"):
+		g.enders.append(StringName(str(v)))
 
 
 static func _heat(g: TorqueTuning, t: DataTable, heat: Dictionary) -> void:
@@ -85,8 +117,30 @@ static func _heat(g: TorqueTuning, t: DataTable, heat: Dictionary) -> void:
 	g.hot_gap_k = t.num(heat, "gap_k")
 
 
+## A [least, most] row of the table.
+static func _pair(v: Variant) -> Vector2:
+	var a: Array = v if v is Array else []
+	var lo: float = a[0] if a.size() > 1 and a[0] is float else 1.0
+	var hi: float = a[1] if a.size() > 1 and a[1] is float else lo
+	return Vector2(lo, hi)
+
+
 ## The heat a tell or a dash is worth in `phase` (0-based).
 func phase_k(phase: int) -> float:
 	if heat_phase_k.is_empty():
 		return 1.0
 	return heat_phase_k[clampi(phase, 0, heat_phase_k.size() - 1)]
+
+
+## The [least, most] blows of a phrase in `phase` (0-based).
+func blows_of(phase: int) -> Vector2i:
+	if phrase_blows.is_empty():
+		return Vector2i(2, 2)
+	return phrase_blows[clampi(phase, 0, phrase_blows.size() - 1)]
+
+
+## The [least, most] seconds of a breath in `phase`.
+func breath_of(phase: int) -> Vector2:
+	if phrase_breath.is_empty():
+		return Vector2.ONE
+	return phrase_breath[clampi(phase, 0, phrase_breath.size() - 1)]

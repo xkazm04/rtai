@@ -134,6 +134,108 @@
       ],
       "type": "object"
     },
+    "phrase": {
+      "additionalProperties": false,
+      "properties": {
+        "blows": {
+          "items": {
+            "items": {
+              "maximum": 6,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "type": "array"
+        },
+        "breath_s": {
+          "items": {
+            "items": {
+              "maximum": 5,
+              "minimum": 0.1,
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "type": "array"
+        },
+        "detour_mps": {
+          "maximum": 20,
+          "minimum": 1,
+          "type": "number"
+        },
+        "duel_m": {
+          "maximum": 20,
+          "minimum": 2,
+          "type": "number"
+        },
+        "enders": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "hot_breath_k": {
+          "maximum": 1,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "keep_m": {
+          "maximum": 8,
+          "minimum": 1,
+          "type": "number"
+        },
+        "parry_breath_s": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "prowl_mps": {
+          "maximum": 10,
+          "minimum": 0.5,
+          "type": "number"
+        },
+        "step_min_m": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "step_mps": {
+          "maximum": 40,
+          "minimum": 1,
+          "type": "number"
+        },
+        "strafe_k": {
+          "maximum": 3,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "blows",
+        "breath_s",
+        "detour_mps",
+        "duel_m",
+        "enders",
+        "hot_breath_k",
+        "keep_m",
+        "parry_breath_s",
+        "prowl_mps",
+        "step_min_m",
+        "step_mps",
+        "strafe_k"
+      ],
+      "type": "object"
+    },
     "schema": {
       "const": "gtai.torque/1"
     },
@@ -229,6 +331,7 @@
     "doc",
     "heat",
     "hop",
+    "phrase",
     "schema",
     "spin",
     "view",

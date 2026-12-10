@@ -20,11 +20,11 @@ const round = (v, n = 3) => (Number.isFinite(v) ? +v.toFixed(n) : null);
 
 /** The numbers of one take's rows. */
 export function ground(rows) {
-  let moving = 0; let noStep = 0; let slid = 0; let covered = 0; let walked = 0; let cells = 0; let posed = 0; let sinceCell = HOLD;
+  let moving = 0; let noStep = 0; let slid = 0; let covered = 0; let walked = 0; let cells = 0; let posed = 0; let sinceCell = 0;
   const by = {};
   for (let i = 1; i < rows.length; i++) {
     const a = rows[i - 1]; const b = rows[i];
-    if (b.tick !== a.tick + 1) { sinceCell = HOLD; continue; }
+    if (b.tick !== a.tick + 1) { sinceCell = 0; continue; }
     const d = dist(a.pos, b.pos);
     const sheet = b.card?.sheet ?? '';
     const stepSheet = STEP_SHEET.test(sheet);

@@ -7,48 +7,55 @@ extends BossMoves
 ## parked car first and leaps from there. The rivet burst needs a line of sight; a roll never
 ## spends a blow whose window is still live (the spin catches a roll's end). The lot's
 ## parked cars are solid (solids()). His HEAT is TorqueHeat. Numbers: data/tables/torque.json.
+## Under --boss-brain: phrases and breaths (TorquePhrase) on his own feet (TorqueFootwork).
 
 const WALL_KICK: StringName = &"wall_kick"
 const BURST: StringName = &"rivet_burst"
 const SPIN: StringName = &"spin_kick"
+const PHRASE_STREAM: StringName = &"boss_torque_phrase"
 
 var tuning: TorqueTuning = TorqueTuning.shipped()
 var heat: TorqueHeat = TorqueHeat.new(tuning)
 var hops: int = 0
 var car_kicks: int = 0
 var bursts_stopped: int = 0
+## --boss-brain: the rhythm (null with the flag off) and his feet.
+var phrase: TorquePhrase = null
+var feet: TorqueFootwork = TorqueFootwork.new(tuning)
 ## The kick-off point of the wall-kick being told (INF: no car in reach, a plain leap).
 var kick_at: Vector2 = Vector2.INF
-var _cars: Array[Rect2] = []
+var lot: TorqueLot = TorqueLot.new()
 var _hop_left: int = 0
 var _hop_ready: int = 0
 var _kick_from: Vector2 = Vector2.ZERO
 var _dashes_seen: int = 0
 var _swung: int = 0
+var _reg: RngRegistry = null
+var _active_t: int = 0
 
 
 ## Once: the lot's cars from the arena record, and this fight's own stance row and heat.
-func bind(f: BossFight, _rng: RngRegistry) -> void:
-	var origin: Vector2 = f.body.pos - f.spec.arena.boss_at
-	for pk: BossSpec.Parked in f.spec.arena.parked:
-		var size: Vector2 = tuning.cars.get(pk.kind, Vector2.ZERO)
-		if size == Vector2.ZERO:
-			continue
-		var along: bool = absf(pk.head.x) >= absf(pk.head.y)
-		var box: Vector2 = size if along else Vector2(size.y, size.x)
-		_cars.append(Rect2(origin + pk.at - box * 0.5, box))
+func bind(f: BossFight, rng: RngRegistry) -> void:
+	_reg = rng
+	lot.park(f.spec.arena, f.body.pos - f.spec.arena.boss_at, tuning)
 	heat.own_stance(f)
 	var err: Error = f.attack_windup.connect(_on_windup.bind(f))
+	assert(err == OK)
+	err = f.attack_recovered.connect(_on_recovered.bind(f))
 	assert(err == OK)
 
 
 func solids() -> Array[Rect2]:
-	return _cars
+	return lot.cars
 
 
 ## Every tick, every state: the heat, and the wall-kick's dart to its car.
 func tick(f: BossFight, _target: Vector2, _target_r: float) -> float:
 	heat.step(f)
+	if f.state == BossFight.State.ACTIVE:
+		_active_t = f.t
+	if phrase != null and heat.state == TorqueHeat.State.VENT:
+		phrase.press()  # the vent is his breath: he comes out of it attacking
 	if f.state != BossFight.State.WINDUP or f.attack.id != WALL_KICK or kick_at == Vector2.INF:
 		return 0.0
 	var dart: int = maxi(roundi(float(f.attack.windup) * tuning.kick_share), 1)
@@ -57,11 +64,15 @@ func tick(f: BossFight, _target: Vector2, _target_r: float) -> float:
 	return 0.0
 
 
-## Between attacks: the hop back from a swinging blade, else the brain's dash and strafe with
-## the zigzag laid over the dash.
+## Between attacks: the hop back from a swinging blade; in a breath the prowl; out of it the
+## step-in; else the brain's dash and strafe with the zigzag laid over the dash.
 func brain_step(f: BossFight, brain: BossBrain) -> void:
 	var read: BossRead = brain.seen
+	if phrase == null:  # unbound (a bare fight in a test): a registry of its own
+		_reg = _reg if _reg != null else RngRegistry.new(0)
+		phrase = TorquePhrase.new(tuning, _reg.stream(PHRASE_STREAM))
 	if _hop_left > 0:
+		phrase.step(true, false)  # the breath's clock runs through a hop
 		_hop_left -= 1
 		var away: Vector2 = -read.rel / read.dist if read.dist > 0.01 else -f.body.facing
 		f.body.pos += away * tuning.hop_mps * SimClock.TICK_DT
@@ -74,13 +85,41 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 		hops += 1
 		heat.add(tuning.heat_per_dash, f.phase)
 		return
+	if _breathes(f, brain):
+		return
+	var from: Vector2 = f.body.pos
 	super.brain_step(f, brain)
+	feet.unstick(f, brain, from, keep_m)
 	if brain.mover.dashes != _dashes_seen:
 		_dashes_seen = brain.mover.dashes
 		heat.add(tuning.heat_per_dash, f.phase)
 	if brain.mover.lunging() and read.dist > 0.01:
 		var side: float = 1.0 if (f.now() / tuning.zig_half) % 2 == 0 else -1.0
 		f.body.pos += (read.rel / read.dist).orthogonal() * side * tuning.zig_mps * SimClock.TICK_DT
+
+
+## The breath and the step-in out of it (true = his feet were moved here this tick).
+func _breathes(f: BossFight, brain: BossBrain) -> bool:
+	var read: BossRead = brain.seen
+	var was: bool = phrase.holds()
+	phrase.step(phrase.in_duel(brain), read.opening != &"")
+	if phrase.holds():  # rebuffed he holds his ground (Rivet's reach), else he breaks off
+		var keep: float = (
+			minf(read.dist, tuning.breath_keep_m) if phrase.rebuffed else tuning.breath_keep_m
+		)
+		feet.prowl(f, brain, phrase.side, keep)
+		return true
+	var dash_m: float = BossAttack.opt(BossAttack.opt_object(f.spec.brain, "dash"), "when_m", INF)
+	if was and read.opening == &"" and feet.begin_step(read.dist, keep_m, dash_m) > 0:
+		heat.add(tuning.heat_per_dash, f.phase)
+	if feet.stepping():
+		feet.step_in(f, brain, keep_m)
+		return true
+	return false
+
+
+func holds_pick(_f: BossFight, _brain: BossBrain) -> bool:
+	return phrase != null and (phrase.holds() or feet.stepping())
 
 
 ## The rivet burst is stopped by cover: no line of sight, no hit. (A ring catching the roll's end
@@ -95,12 +134,11 @@ func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 	return true
 
 
-## Mid hop back (views: the hop is an arc, not a slide).
 func hopping() -> bool:
 	return _hop_left > 0
 
 
-## The wall-kick's second half: off the car (or with no car, the whole tell), in the air.
+## The wall-kick's second half (with no car the whole tell): in the air.
 func kick_leaping(f: BossFight) -> bool:
 	if f.state != BossFight.State.WINDUP or f.attack.id != WALL_KICK:
 		return false
@@ -114,6 +152,10 @@ func telemetry() -> Dictionary:
 		"hops": hops,
 		"car_kicks": car_kicks,
 		"bursts_stopped": bursts_stopped,
+		"phrases": phrase.phrases if phrase != null else 0,
+		"breaths_cut": phrase.breaths_cut if phrase != null else 0,
+		"steps": feet.steps,
+		"detours": feet.detours,
 	}
 
 
@@ -123,29 +165,26 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(_hop_left)
 	out.put_32(_hop_ready)
 	out.put_32(_swung)
-
-
-## The nearest point just off a car's side within the kick's reach of `from`, or INF.
-func car_point(from: Vector2, r: float) -> Vector2:
-	var best: Vector2 = Vector2.INF
-	for c: Rect2 in _cars:
-		var grown: Rect2 = c.grow(r + tuning.kick_skin_m)
-		var on: Vector2 = from.clamp(grown.position, grown.end)
-		if grown.has_point(from):
-			continue  # he is against this car already
-		if (
-			from.distance_to(on) <= tuning.kick_reach_m
-			and from.distance_to(on) < from.distance_to(best)
-		):
-			best = on
-	return best
+	if phrase != null:
+		phrase.write_state(out)
+		out.put_32(feet.step_left)
+		out.put_32(feet.detours)
 
 
 ## Rivet has been swinging in his face for hop.after_s (the chain's first hit could land).
 func _wants_hop(f: BossFight, read: BossRead) -> bool:
 	var close: bool = read.dist - f.body.radius_m <= tuning.hop_inside_m
 	_swung = _swung + 1 if read.swinging and close else 0
-	return _swung > tuning.hop_after and f.now() >= _hop_ready
+	var rebuffed: bool = phrase != null and phrase.holds() and phrase.rebuffed
+	return _swung > tuning.hop_after and f.now() >= _hop_ready and not rebuffed
+
+
+## A blow recovered: it counts in the phrase (a parried one was cut short of its window).
+func _on_recovered(attack: StringName, f: BossFight) -> void:
+	if phrase == null or f.attack == null:
+		return
+	var parried: bool = f.attack.damage > 0.0 and _active_t < f.attack.active
+	phrase.blow_done(f.phase, heat.hot(), attack in tuning.enders, parried)
 
 
 func _on_windup(attack: StringName, f: BossFight) -> void:
@@ -157,5 +196,5 @@ func _on_windup(attack: StringName, f: BossFight) -> void:
 	if attack != WALL_KICK:
 		return
 	_kick_from = f.body.pos
-	kick_at = car_point(f.body.pos, f.body.radius_m)
+	kick_at = lot.car_point(f.body.pos, f.body.radius_m, tuning)
 	car_kicks += 1 if kick_at != Vector2.INF else 0

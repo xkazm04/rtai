@@ -18,8 +18,9 @@ node tools/dev/run.mjs arena --windowed --boss=torque --boss-brain=on --duel-kit
 
 ## The fight in one paragraph
 
-He is in Rivet's face from the first second. He opens with a jab, chains a cross, and ends the
-combo with a heavy rivet punch or a spin; every blow is told (a cone, a ring, a lane) and the
+He is in Rivet's face from the first second, in bursts: two or three chained blows, then a short
+breath in which he circles at the edge of Rivet's reach (see Rhythm). He opens with a jab, chains a
+cross, and ends the combo with a heavy rivet punch or a spin; every blow is told (a cone, a ring, a lane) and the
 target is fixed when the tell starts. Parry the jab, take the cross and the spin on the guard or get out of
 them (no parry turns those two: violet edge), side-step or parry the punch and hit him while he
 recovers. Swing a blade in his face too long and he
@@ -70,6 +71,39 @@ Openings (`punishes`): a whiff (jab close, lunge from range), a reload (jab, lun
 1. `cold` (100 %): the grammar. Jab, cross, rivet punch, spin, lunge, burst.
 2. `running_hot` (60 %): adds the wall-kick and the feint; heat builds 1.5 x as fast.
 3. `fever` (28 %): no more burst, he is on Rivet all the time; heat builds 2.4 x as fast.
+
+## Rhythm: phrases and breaths (n37, `TorquePhrase`, `--boss-brain` only)
+
+He no longer throws an even stream of blows. He fights in PHRASES and breathes between them
+(`torque.json` `phrase`):
+
+- A phrase is 2 chained blows in `cold`, 2-3 in `running_hot`, 3 in `fever` (one more while he is
+  overheated). The heavy rivet punch and the wall-kick end a phrase at once.
+- Then a BREATH of 1.2-1.7 s (`cold`), 1.0-1.4 s, 0.7-1.0 s (`fever`): no blow starts. He breaks off
+  to 3.4 m, the edge of Rivet's reach, and circles him at a prowl (3.2 m/s, the walk cycle on his
+  feet), still hopping back out of a blade swung in his face. It is the player's turn, and it is short.
+- The breath is BAIT: a whiff, a reload or a roll's end inside it cuts it short and the punish comes
+  (jab close, lunge from range).
+- A parry does not stop the string: the next beat still comes, parry that too. But a phrase in which
+  Rivet turned a blow leaves him REBUFFED: he holds his ground inside Rivet's reach for the whole
+  breath (at least 1.2 s), cannot hop away and cannot punish a whiff. That is the opening a parry earns.
+- Out of a breath he STEPS IN: one bound at 14 m/s to his striking distance, and the next phrase starts.
+- The vent after an overheat is his breath: he comes out of it attacking.
+- A breath is a courtesy to a duellist. Rivet beyond 6 m, out of sight, or kiting / circling at range
+  (the habit at its floor) gets none.
+
+## Grounding (n37, `TorqueGait`, `TorqueDust`, render only)
+
+Beyond a prowl he never slides a walk pose: he BOUNDS. The dash and the step-in are low bounds
+(2.4 m, a footfall puff each), the hop back one arc, the spin's dart a skip, the wall-kick's second
+half one high leap, the lunge a low charge; a blow that shoves him skids his soles and leaves scuffs.
+The card lifts, leans into travel and squashes on landing; his contact shadow shrinks in the air; a
+landing throws a ring of grit. The card walks at his own size (the sheet cycles in its full-size
+space and is scaled about the world origin). A tell or live blow keeps its pose when Rivet hits him
+(the hit sheet no longer hides the tell). The spin whirls one and a half turns over its live window.
+A walk toward a far Rivet that a car or crate stops now goes round it (`TorqueFootwork.unstick`).
+Measure: `node tools/bosses/take.mjs --boss=torque --out=build/take/x --bot=humanduel --movie`
+then `node tools/bosses/ground.mjs build/take/x`.
 
 ## Body (placeholder)
 

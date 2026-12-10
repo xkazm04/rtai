@@ -99,7 +99,7 @@ func test_the_wall_kick_darts_to_a_car_and_lands_on_its_ring() -> void:
 
 
 func test_no_car_in_reach_is_a_plain_leap() -> void:
-	assert_eq(_moves.car_point(Vector2(9000, 9000), 0.5), Vector2.INF)
+	assert_eq(_moves.lot.car_point(Vector2(9000, 9000), 0.5, _t), Vector2.INF)
 
 
 func test_the_burst_needs_a_line_of_sight() -> void:

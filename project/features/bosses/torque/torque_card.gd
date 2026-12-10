@@ -60,7 +60,7 @@ func update_boss(f: BossFight, moves: TorqueMoves) -> void:
 static func move_of(f: BossFight, moves: TorqueMoves) -> TorqueGait.Kind:
 	if moves.hopping():
 		return TorqueGait.Kind.HOP
-	if f.brain != null and f.brain.mover.lunging():
+	if moves.feet.stepping() or (f.brain != null and f.brain.mover.lunging()):
 		return TorqueGait.Kind.BOUND
 	if f.state == BossFight.State.WINDUP and f.attack.leap_m > 0.0:
 		return TorqueGait.Kind.LEAP if moves.kick_leaping(f) else TorqueGait.Kind.DART
