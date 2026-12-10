@@ -42,6 +42,9 @@ var echo_damage: float = 0.0
 var echo_reach_k: float = 1.0
 ## The guard meter a blocked second beat costs.
 var echo_guard_drain: float = 0.0
+## How each body meets the ground (KrumpGait.setup): the suit's and the general's rows.
+var gait_suit: Dictionary = {}
+var gait_general: Dictionary = {}
 
 
 static func shipped() -> KrumpTable:
@@ -84,6 +87,9 @@ static func from_table(t: DataTable) -> KrumpTable:
 	k.echo_damage = t.num(echo, "damage")
 	k.echo_reach_k = t.num(echo, "reach_k")
 	k.echo_guard_drain = t.num(echo, "guard_drain")
+	var gait: Dictionary = t.object(t.raw, "gait")
+	k.gait_suit = t.object(gait, "suit")
+	k.gait_general = t.object(gait, "general")
 	if not t.ok():
 		Log.warn("bosses", "krump.json: %s" % ", ".join(t.errors()))
 	return k

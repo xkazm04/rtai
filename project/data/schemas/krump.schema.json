@@ -44,6 +44,104 @@
       ],
       "type": "object"
     },
+    "gait": {
+      "additionalProperties": false,
+      "properties": {
+        "general": {
+          "additionalProperties": false,
+          "properties": {
+            "drawn_m": {
+              "maximum": 5,
+              "minimum": 0.05,
+              "type": "number"
+            },
+            "rise_s": {
+              "maximum": 1,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "side_k": {
+              "maximum": 1,
+              "minimum": 0.2,
+              "type": "number"
+            },
+            "skid_s": {
+              "maximum": 1,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "stride_m": {
+              "maximum": 5,
+              "minimum": 0.05,
+              "type": "number"
+            },
+            "track_m": {
+              "maximum": 3,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "stride_m",
+            "drawn_m",
+            "side_k",
+            "rise_s",
+            "skid_s",
+            "track_m"
+          ],
+          "type": "object"
+        },
+        "suit": {
+          "additionalProperties": false,
+          "properties": {
+            "drawn_m": {
+              "maximum": 5,
+              "minimum": 0.05,
+              "type": "number"
+            },
+            "rise_s": {
+              "maximum": 1,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "side_k": {
+              "maximum": 1,
+              "minimum": 0.2,
+              "type": "number"
+            },
+            "skid_s": {
+              "maximum": 1,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "stride_m": {
+              "maximum": 5,
+              "minimum": 0.05,
+              "type": "number"
+            },
+            "track_m": {
+              "maximum": 3,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "stride_m",
+            "drawn_m",
+            "side_k",
+            "rise_s",
+            "skid_s",
+            "track_m"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "suit",
+        "general"
+      ],
+      "type": "object"
+    },
     "general": {
       "additionalProperties": false,
       "properties": {
@@ -274,6 +372,7 @@
   "required": [
     "doc",
     "echo",
+    "gait",
     "general",
     "schema",
     "shield",

@@ -15,12 +15,10 @@ const BRASS: Color = Color("#d2a63c")
 const BRASS_DARK: Color = Color("#8a6a22")
 const RIBBON: Color = Color("#b5482e")
 const GLASS: Color = Color(0.85, 0.93, 0.95, 0.38)
-## Where the feet sit in a sheet cell (share of its height from the top).
-const FEET_K: float = 0.86
 ## The shield's disc and the height it is carried at (shares of the suit's cell), and how far in
 ## front of his skin it stands (m).
-const SHIELD_R_K: float = 0.17
-const SHIELD_UP_K: float = 0.27
+const SHIELD_R_K: float = 0.115
+const SHIELD_UP_K: float = 0.42
 const SHIELD_OUT_M: float = 0.55
 const RAYS: int = 12
 
@@ -31,7 +29,8 @@ static func px(m: Vector2) -> Vector2:
 
 
 func shield(ci: CanvasItem, b: Fighter, cell_m: float, up: bool, flash: bool) -> void:
-	var side: Vector2 = Vector2.ZERO if up else b.facing.orthogonal() * b.radius_m * 0.9
+	# on his shield arm, clear of the legs (n37: the disc hid his feet); dropped, at his side
+	var side: Vector2 = b.facing.orthogonal() * b.radius_m * (0.5 if up else 0.9)
 	var out: float = b.radius_m + SHIELD_OUT_M if up else b.radius_m * 0.2
 	var at: Vector2 = px(b.pos + b.facing * out + side) + Vector2(0.0, -SHIELD_UP_K * cell_m * PX)
 	var r: float = SHIELD_R_K * cell_m * PX * (1.0 if up else 0.7)
@@ -68,7 +67,7 @@ func spark(ci: CanvasItem, at: Vector2, cell_m: float) -> void:
 
 ## The glass dome on the suit's shoulders, the general's cap inside (gone from the wreck).
 func cockpit(ci: CanvasItem, at: Vector2, cell_m: float, empty: bool) -> void:
-	var top: Vector2 = px(at) + Vector2(0.0, -cell_m * PX * 0.56)
+	var top: Vector2 = px(at) + Vector2(0.0, -cell_m * PX * 0.6)
 	var r: float = cell_m * PX * 0.105
 	if not empty:
 		ci.draw_circle(top + Vector2(0.0, r * 0.25), r * 0.55, OLIVE.darkened(0.35))

@@ -9,11 +9,16 @@ extends BossMoves
 
 const LAST_STAND: StringName = &"last_stand"
 const AIRSTRIKE: StringName = &"airstrike"
+const OLD_STRIDE_M: float = 0.55
 
 var table: KrumpTable = KrumpTable.shipped()
 var shield: KrumpShield = KrumpShield.new(table)
 var strikes: KrumpStrikes = KrumpStrikes.new(table)
 var echo: KrumpEcho = KrumpEcho.new(table)
+## How the body on the floor meets the ground (the view draws from it; a meter, never hashed),
+## and the same travel judged as the old view drew it (every metre walked at 0.55 m a frame).
+var gait: KrumpGait = KrumpGait.new().setup(table.gait_suit)
+var gait_was: KrumpGait = _old_gait(table.gait_suit)
 var ejected: bool = false
 ## Where the empty suit stands once he has ejected, and the way it faces.
 var wreck_at: Vector2 = Vector2.INF
@@ -40,6 +45,8 @@ func phase_entered(f: BossFight, phase: int) -> void:
 	f.body.radius_m = table.general_radius_m
 	f.body.pos = wreck_at - wreck_facing * table.eject_m
 	f.spec.brain = table.general_brain
+	gait = KrumpGait.new().setup(table.gait_general)
+	gait_was = _old_gait(table.gait_general)
 	keep_m = BossAttack.opt(table.general_brain, "keep_m", keep_m)
 	speed_k = table.general_walk_k
 	strikes.shells.clear()
@@ -48,6 +55,8 @@ func phase_entered(f: BossFight, phase: int) -> void:
 func tick(f: BossFight, target: Vector2, target_r: float) -> float:
 	_vel = _velocity(f, target)
 	_place_strike(f, target)
+	gait.step(f.body.pos, f.body.facing, _in_air(f))
+	gait_was.step(f.body.pos, f.body.facing, false)
 	if dodge_left > 0:
 		dodge_left -= 1
 		f.body.pos += _dodge_step
@@ -90,6 +99,8 @@ func telemetry() -> Dictionary:
 		"echo_blocked": echo.blocked,
 		"echo_rolled": echo.rolled,
 		"ejected": ejected,
+		"gait": gait.telemetry(),
+		"gait_was": gait_was.telemetry(),
 	}
 
 
@@ -102,6 +113,24 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(_dodge_ready)
 	out.put_32(dodges)
 	out.put_8(int(ejected))
+
+
+## The body is carried, not walking: the brain's dash (the suit's jets, the general's fleche),
+## the dodge hop, or a charge row driving him down its lane (the shield charge, the lunge).
+func _in_air(f: BossFight) -> bool:
+	if dodge_left > 0 or (f.brain != null and f.brain.mover.lunging()):
+		return true
+	var charging: bool = f.attack != null and f.attack.shape == BossAttack.Shape.CHARGE
+	var driving: bool = charging and f.origin.distance_to(f.body.pos) < f.attack.range_m
+	return driving and f.state == BossFight.State.ACTIVE
+
+
+## The old view's legs over the same travel: 0.55 m a frame whatever the sheet, never in the air.
+static func _old_gait(cfg: Dictionary) -> KrumpGait:
+	var g: KrumpGait = KrumpGait.new().setup(cfg)
+	g.stride_m = OLD_STRIDE_M
+	g.airs = false
+	return g
 
 
 ## Rivet's velocity (m/s): the brain's read under --boss-brain, else from his last position.
