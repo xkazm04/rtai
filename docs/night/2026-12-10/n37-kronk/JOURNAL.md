@@ -162,3 +162,41 @@ Committed 00:05 as 399c39133 (adapt, delayed slam, storm).
   baseline. Sources (3 fights): slam 10 of 28 landed = 220 hp, sweep 7 of 12 = 119, stomp 7 of 8 = 98 (the
   bot backs out slowly, a known bot limit), backhand 11 of 26 = 88. Trying longer heavy tells (slam 1.0 ->
   1.15 s, twin 0.9 -> 1.0, sweep 0.95 -> 1.05, slow 1.55 -> 1.7) so a late reader can still leave the ring.
+- Longer heavy tells (n37-c5t, duel + humanduel 1-3): duel 3/3 ttk 72.1 taken 49.6 deaths 0, dead 41/80/0/0;
+  humanduel 3/3 ttk 76.3 taken 156.3 (214.7 without them) deaths 4, dead 41/80/1/3. Kept.
+- A whole filmed fight showed Kronk standing in the top strip of the street with most of his 9 m body under the
+  boss bar (BossCam keeps 4 m of a boss's top, a shared constant). Lane-local fix: `weight.headroom_m` 6.5, he
+  never walks or lands nearer than that to the floor's far edge (`KronkStride.top_y` from the hook's bounds).
+- Committed 00:35 as dd1f19186. Keeper: `gtai-masters/n37/kronk/c5_full_fight_humanbot_32ppm.mp4` (87 s).
+- 64 px/m close view (`build/film/c6-human64`): at 64 px/m he does not fit the screen (9 m of sprite on a
+  12.5 m screen), the drawn arms are flat beside the painted body, the halo's chunks are plain shapes. The dev
+  arena plays at 32 px/m by default, where he fits.
+- 00:39 commit 7e1329428: the magnet rests higher and farther out (3.9 m ahead, 5 m up: the jib rises over his
+  shoulder like the target sheet's crane), cultists behind him are drawn under his body.
+
+## 00:45 cycle 6: reactions and the "hit me" ring (numbers running)
+
+- bosses.json kronk `brain.reactions`: the ranged answers wait longer for him to be free (sprint -> slam
+  react_s 1.0, shoot -> pull 1.2), and two more: Rivet under 35 % hp -> the pull (he goes for the kill), a
+  reload inside 9 m -> the sweep.
+- View: the stuck magnet shows a cream ring that runs out with the time it can be hit and five pips that fill
+  toward the jam (`KronkBoom.open_ring`), so a player can find out it is a target.
+- 02:00 plan (art, one Opus sub-agent, cap 12 images): his own trunk in five views to replace the war machine's
+  upper body (KronkTrunk already draws trunk and legs as two quads, so the walk's legs can stay), and painted
+  parts for the magnet, claw and scrap chunks. Refs prepared in `C:\Users\kazda\kiro\gtai-art\kronk-n37\refs`.
+- Numbers n37-c6 (`evidence/bosses/n37-c6-kronk.json`), against n37-base:
+  | bot | downed | ttk | taken | deaths | picks/min | entropy | dead <0.5/0.5-1/1-2/>=2 | instant n / missed |
+  |---|---|---|---|---|---|---|---|---|
+  | duel | 3/3 | 65.3 (74.3) | 44.9 (41.8) | 0 | 33.7 | 2.466 | 45/71/0/0 | 27 / 51 (32 / 54) |
+  | humanduel | 3/3 | 77.8 (83.6) | 159.3 (219.7) | 4 (5) | 30.5 | 2.733 | 43/81/1/3 | 21 / 74 (24 / 44) |
+  | orbit | 2/2 | 184.4 (209.4) | 142 (270.5) | 0 (4) | 24.7 | 2.627 | 21/138/0/0 | 6 / 28 |
+  | hug | 2/2 | 184.1 (188.4) | 275.5 (292) | 4 (5) | 28.2 | 2.573 | 18/158/1/2 | 16 / 38 |
+  | kite | 2/2 | 216.4 (0/2) | 170.5 (345) | 2 (5) | 23 | 2.579 | 28/153/2/2 | 36 / 20 (2 / 39) |
+  Reaction misses did NOT fall in the duel (51 of 78, 74 of 95): a `windup` trigger is Rivet swinging, and he
+  swings in Kronk's recovery, exactly when Kronk cannot answer; the low_hp row holds for seconds and expires
+  again and again. Against a kiter the layer now answers (36 answered, 20 missed; 2 / 39 at the baseline).
+  The brief's "misses under a third" is met only at range. Not chasing it further: a counter out of a
+  recovery would make the punish window a lie.
+  Flank styles are softer than at the baseline (orbit 142 hp and no death, kite 170 hp and 2 deaths, both
+  still need 3 minutes or more against 65-78 s for the duel): the longer heavy tells and lower heavy damage
+  that the human bot needed also help a bot that walks out of every ring. 2 seeds; noted for the report.

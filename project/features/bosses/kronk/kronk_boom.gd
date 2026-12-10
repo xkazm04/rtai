@@ -115,6 +115,19 @@ func joint(ci: CanvasItem, at: Vector2, r: float) -> void:
 	ci.draw_circle(at, r * 0.35, ink)
 
 
+## The stuck magnet can be hit: a ring round it that runs out with the time left (`k.x`), and
+## five pips that fill as the jam nears (`k.y`).
+func open_ring(ci: CanvasItem, at: Vector2, r: float, k: Vector2, col: Color) -> void:
+	ci.draw_set_transform(at + Vector2(0.0, 0.2 * p), 0.0, Vector2(1.0, FLAT))
+	ci.draw_arc(Vector2.ZERO, r, -PI * 0.5, -PI * 0.5 + TAU * k.x, 40, ink, 8.0)
+	ci.draw_arc(Vector2.ZERO, r, -PI * 0.5, -PI * 0.5 + TAU * k.x, 40, col, 4.0)
+	for i: int in 5:
+		var pip: Vector2 = Vector2.from_angle(PI * (0.3 + 0.1 * float(i))) * (r + 0.42 * p)
+		ci.draw_circle(pip, 0.17 * p, ink)
+		ci.draw_circle(pip, 0.17 * p - 3.0, HAZARD if k.y * 5.0 > float(i) + 0.01 else STEEL_DARK)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 ## Electric sparks round `at` (a jammed or struck magnet); `tick` makes them crackle.
 func sparks(ci: CanvasItem, at: Vector2, tick: int, col: Color) -> void:
 	for i: int in 5:

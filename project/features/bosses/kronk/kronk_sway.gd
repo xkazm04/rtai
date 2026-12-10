@@ -16,6 +16,10 @@ var at: Vector3 = Vector3.ZERO
 var live: float = 0.0
 var dead: bool = false
 var flash: float = 0.0
+## While the magnet is stuck in the ground: the share of that time left (0 = not stuck), and
+## how near the jam is (0..1): the view's open ring and its pips.
+var stuck_k: float = 0.0
+var jam_k: float = 0.0
 var lean_px: Vector2 = Vector2.ZERO
 var _vel: Vector3 = Vector3.ZERO
 var _set: bool = false
@@ -41,6 +45,12 @@ func follow(f: BossFight, m: KronkMagnet, ticks: int) -> void:
 	flash = 0.0
 	if m != null and m.hit_tick >= 0:
 		flash = clampf(1.0 - float(f.now() - m.hit_tick) / 8.0, 0.0, 1.0)
+	stuck_k = 0.0
+	if m != null and m.stuck:
+		var total: int = f.attack.active + m.tuning.magnet_stuck_ticks
+		var gone: int = f.t if f.state == BossFight.State.ACTIVE else f.attack.active + f.t
+		stuck_k = clampf(1.0 - float(gone) / float(maxi(total, 1)), 0.0, 1.0)
+		jam_k = clampf(m.jam / maxf(m.tuning.magnet_jam_hp, 0.001), 0.0, 1.0)
 	var a: BossAttack = f.attack
 	live = 0.0
 	if m != null and a != null and a.id in m.tuning.magnet_rows:

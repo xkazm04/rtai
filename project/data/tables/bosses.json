@@ -1160,13 +1160,30 @@
             "cooldown_s": 5,
             "move": "magnet_slam",
             "on": "sprint",
-            "range_m": 12
+            "range_m": 12,
+            "react_s": 1
           },
           {
             "cooldown_s": 6,
             "move": "magnet_pull",
             "on": "shoot",
-            "range_m": 40
+            "range_m": 40,
+            "react_s": 1.2
+          },
+          {
+            "cooldown_s": 8,
+            "hp_below": 0.35,
+            "move": "magnet_pull",
+            "on": "low_hp",
+            "range_m": 40,
+            "react_s": 1.2
+          },
+          {
+            "cooldown_s": 5,
+            "move": "crane_sweep",
+            "on": "reload",
+            "range_m": 9,
+            "react_s": 1
           }
         ],
         "strafe_k": 0,

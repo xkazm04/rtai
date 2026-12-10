@@ -47,6 +47,8 @@ func arms(ci: CanvasItem, f: BossFight, s: KronkSway) -> void:
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_boom.jib(ci, root, disc, lerpf(0.5, 1.5, high))
 	_boom.magnet(ci, disc, DISC_M * p, s.live, Vector2(1.0 if s.dead else 0.0, s.flash))
+	if s.stuck_k > 0.0:
+		_boom.open_ring(ci, disc, DISC_M * p * 1.25, Vector2(s.stuck_k, s.jam_k), Ink.CREAM)
 	if s.dead or s.flash > 0.0:
 		_boom.sparks(ci, disc, f.now(), Ink.AMBER)
 	var claw: Vector2 = Ink.px(KronkPoses.claw_at(f)) + Vector2(0.0, -1.2 * p)
