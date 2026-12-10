@@ -24,6 +24,7 @@ var adapt: KronkAdapt = KronkAdapt.new(tuning)
 ## The arena record's centre (the heaps lie round it): set once by bind().
 var yard_origin: Vector2 = Vector2.ZERO
 var _heaps: Array[Rect2] = []
+var _heavy_done: bool = false
 
 
 func bind(f: BossFight, _rng: RngRegistry) -> void:
@@ -34,6 +35,7 @@ func bind(f: BossFight, _rng: RngRegistry) -> void:
 	var errs: Array[Error] = [
 		f.attack_active.connect(_on_active.bind(f)),
 		f.attack_recovered.connect(adapt.note.bind(f)),
+		f.attack_recovered.connect(_on_recovered.bind(f)),
 		f.defeated.connect(func() -> void: halo.hurl(f.now())),
 	]
 	assert(errs.all(func(e: Error) -> bool: return e == OK))
@@ -58,6 +60,9 @@ func tick(f: BossFight, target: Vector2, target_r: float) -> float:
 
 ## Between blows under --boss-brain: his own walk and lurch (KronkStride), not the default.
 func brain_step(f: BossFight, brain: BossBrain) -> void:
+	if _heavy_done:  # the recovery was the player's turn: no second wait on top of it
+		f.t = maxi(f.t, BossPicker.gap(f) - tuning.heavy_gap_ticks)
+		_heavy_done = false
 	stride.eager = magnet.jammed(f.now())  # no magnet: he has to come in
 	stride.step(f, brain, tuning)
 
@@ -150,6 +155,12 @@ func write_state(out: StreamPeerBuffer) -> void:
 		magnet.write_state(out)
 	if adapt.used:
 		adapt.write_state(out)
+		out.put_32(int(_heavy_done))
+
+
+func _on_recovered(id: StringName, f: BossFight) -> void:
+	var a: BossAttack = f.spec.attacks.get(id)
+	_heavy_done = f.brain != null and a != null and a.tier == &"heavy"
 
 
 func _on_active(id: StringName, f: BossFight) -> void:

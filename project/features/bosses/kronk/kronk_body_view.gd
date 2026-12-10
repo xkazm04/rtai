@@ -46,6 +46,7 @@ var _trunk: KronkTrunk = KronkTrunk.new()
 var _vel: Vector2 = Vector2.ZERO
 var _tick: int = -1
 var _beats: KronkBeats = KronkBeats.new()
+var _plates: KronkPlates = KronkPlates.new()
 var _sway: KronkSway = KronkSway.new()
 
 
@@ -91,6 +92,11 @@ func _walk(ticks: int) -> void:
 	for at: Vector2 in _gait.falls:
 		_beats.footfall(fight, at)
 	_beats.watch(fight, moves())
+	var from: Vector2 = Vector2.RIGHT
+	if arena != null:
+		from = (fight.body.pos - arena.rivet.pos).normalized()
+	if _plates.watch(fight.hp_frac(), fight.body.pos, from, fight.now()) > 0:
+		_beats.sound.play(KronkSound.CLANG, fight.body.pos, fight.now())
 	var carry: Vector3 = carriage()
 	_sway.lean_px = lean_px() + Vector2(carry.x, carry.y + carry.z)
 	_sway.follow(fight, moves().magnet if moves() != null else null, ticks)
@@ -174,6 +180,7 @@ func _draw_ground() -> void:
 		return
 	_paint.heaps(_ground, moves().solids())
 	_paint.quake(_ground, moves().stride, moves().tuning)
+	_plates.draw(_ground, fight.now(), KronkDraw.PX, false)
 	_steps.draw(_ground, fight.now(), KronkDraw.PX, KronkDraw.INK, DUST)
 	var squash: Vector2 = Vector2(1.0, SHADOW_M.y / SHADOW_M.x)
 	_ground.draw_set_transform(KronkDraw.px(fight.body.pos), 0.0, squash)
@@ -186,5 +193,6 @@ func _draw_ground() -> void:
 func _draw_air() -> void:
 	if fight == null or moves() == null:
 		return
+	_plates.draw(_air, fight.now(), KronkDraw.PX, true)
 	_paint.arms(_air, fight, _sway)
 	_paint.halo(_air, fight, moves().halo, false)

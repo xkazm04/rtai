@@ -29,6 +29,7 @@ func step(stage: ArenaStage, tick: int) -> void:
 		return
 	moves.halo.cultists = _boss.adds.standing()
 	moves.adapt.hurts = _boss.landed
+	moves.stride.top_y = _boss.bounds.position.y
 	_sync(stage.arena.hostiles, moves.halo.list())
 	_pass_on(stage.arena, moves, tick)
 	var landed: int = _boss.landed.get(moves.tuning.pull_attack, 0)

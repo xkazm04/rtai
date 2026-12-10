@@ -38,7 +38,11 @@ var crouch_ticks: int = 12
 var land_ticks: int = 9
 ## He lurches only with this much ground (m) to cover beyond his keep distance.
 var lurch_min_m: float = 3.0
+## He keeps this far (m) below the floor's far edge: the tall body stays on screen.
+var headroom_m: float = 6.5
 var shrug_ticks: int = 24
+## After a heavy blow's recovery the next pick waits only this long (ticks), not the gap.
+var heavy_gap_ticks: int = 3
 ## The magnet in the ground after a slam (`magnet`): how long it can be hit, its size, the share
 ## of that damage Kronk takes, the damage that jams it, how long, and the rows a jam turns off.
 var magnet_stuck_ticks: int = 48
@@ -131,7 +135,9 @@ static func _read_weight(t: DataTable, s: KronkTuning) -> void:
 	s.crouch_ticks = BossAttack.ticks(t.num(w, "crouch_s"))
 	s.land_ticks = BossAttack.ticks(t.num(w, "land_s"))
 	s.lurch_min_m = t.num(w, "lurch_min_m")
+	s.headroom_m = t.num(w, "headroom_m")
 	s.shrug_ticks = BossAttack.ticks(t.num(w, "shrug_s"))
+	s.heavy_gap_ticks = BossAttack.ticks(t.num(w, "heavy_gap_s"))
 
 
 static func _read_magnet(t: DataTable, s: KronkTuning) -> void:

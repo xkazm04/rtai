@@ -22,6 +22,9 @@ var land_at: Vector2 = Vector2.ZERO
 ## the lurch's cooldown is scaled by cd_k.
 var quake_r: float = 0.0
 var cd_k: float = 1.0
+## The floor's far edge (its smallest y; KronkHook sets it): he keeps headroom_m below it, so
+## the 9 m of him drawn up the screen stays under the boss bar.
+var top_y: float = -INF
 var lurches: int = 0
 ## It has stepped (KronkMoves hashes it only then).
 var used: bool = false
@@ -50,6 +53,7 @@ func step(f: BossFight, brain: BossBrain, w: KronkTuning) -> void:
 		_lurch(f, w)
 	else:
 		_walk(f, brain, w, keep)
+	f.body.pos.y = maxf(f.body.pos.y, top_y + w.headroom_m)
 	brain.mover.hold = lurch != Lurch.NONE
 
 
@@ -101,6 +105,7 @@ func _begin(f: BossFight, brain: BossBrain, w: KronkTuning, keep: float) -> void
 	var reach: float = BossAttack.opt(BossAttack.opt_object(f.spec.brain, "dash"), "m", 0.0)
 	var dir: Vector2 = led.normalized() if led.length() > 0.01 else f.body.facing
 	land_at = f.body.pos + dir * clampf(led.length() - keep, 0.0, reach)
+	land_at.y = maxf(land_at.y, top_y + w.headroom_m)
 	_enter(Lurch.CROUCH)
 	lurches += 1
 	brain.mover.dashes += 1

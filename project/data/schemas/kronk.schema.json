@@ -331,6 +331,16 @@
           "minimum": 0,
           "type": "number"
         },
+        "headroom_m": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
+        "heavy_gap_s": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
         "land_s": {
           "maximum": 2,
           "minimum": 0,
@@ -356,6 +366,8 @@
         "accel_mps2",
         "brake_mps2",
         "crouch_s",
+        "headroom_m",
+        "heavy_gap_s",
         "land_s",
         "lead_s",
         "lurch_min_m",

@@ -119,3 +119,39 @@ func test_the_stride_and_the_magnet_are_hashed_only_under_the_brain() -> void:
 	var used: StreamPeerBuffer = StreamPeerBuffer.new()
 	_moves.write_state(used)
 	assert_eq(used.get_size() - fresh.get_size(), 24 + 12, "the stride's 24 bytes, the magnet's 12")
+
+
+func test_after_a_heavy_blow_the_next_pick_waits_only_the_heavy_gap() -> void:
+	_fight.spec.brain["gap_s"] = 0.35
+	var near: Vector2 = Vector2(3.0, 0.0)
+	_fight.begin(_fight.spec.attacks[&"stomp"], near)
+	while _fight.state != BossFight.State.IDLE:
+		@warning_ignore("return_value_discarded")
+		_run(near, 1)
+	var idle: int = 1  # the tick the recovery ended is his first idle tick
+	while _fight.state == BossFight.State.IDLE and idle < 60:
+		@warning_ignore("return_value_discarded")
+		_run(near, 1)
+		idle += 1
+	assert_eq(_fight.state, BossFight.State.WINDUP)
+	assert_lte(idle, _t.heavy_gap_ticks + 2, "not the row's 21-tick gap on top of the recovery")
+
+
+func test_after_a_quick_blow_the_gap_is_the_rows() -> void:
+	_fight.spec.brain["gap_s"] = 0.35
+	var near: Vector2 = Vector2(3.0, 0.0)
+	_fight.spec.attacks[&"claw_jab"].follows = {}
+	_fight.begin(_fight.spec.attacks[&"claw_jab"], near)
+	while _fight.state != BossFight.State.IDLE:
+		@warning_ignore("return_value_discarded")
+		_run(near, 1)
+	@warning_ignore("return_value_discarded")
+	_run(near, 10)
+	assert_eq(_fight.state, BossFight.State.IDLE, "10 ticks into a 21-tick gap")
+
+
+func test_he_keeps_headroom_below_the_floors_far_edge() -> void:
+	_moves.stride.top_y = -6.0
+	@warning_ignore("return_value_discarded")
+	_run(Vector2(0.0, -12.0), 240)
+	assert_almost_eq(_fight.body.pos.y, -6.0 + _t.headroom_m, 0.0001, "never into the top strip")

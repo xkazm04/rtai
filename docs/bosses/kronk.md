@@ -43,11 +43,12 @@ No floor hazard anywhere: every answer is his body, his boom or his halo.
 |---|---|---|---|---|---|---|---|
 | `claw_jab` | quick | 0.5 s | lane 6.4 x 1.8 m | 9 | block, parry | rush; punishes a whiff, a reload | chains into the backhand or the slam |
 | `claw_back` | quick | 0.45 s | fan 120 deg, 5.8 m | 8 | block, parry | hug, roll spam, orbit; punishes a roll's end, a whiff | chains into the slam |
-| `magnet_slam` | heavy | 1.0 s | ring 2.7 m, dropped 3.2-12 m out, led 0.8 s | 26 | breaks a guard | turtle, hug, roll spam; punishes a broken guard | 1.1 s recovery with the magnet in the ground: the punish |
-| `magnet_slam_twin` | heavy | 0.9 s | ring 2.7 m | 22 | breaks a guard | roll spam | phase 2 only, follows the slam: catches a roll's end |
-| `crane_sweep` | heavy | 0.95 s | fan 200 deg, 9.5 m, led 0.5 s | 20 | parry (a held guard breaks) | hug, orbit, rush | leads a circle, clears his feet; behind him is safe |
+| `magnet_slam` | heavy | 1.15 s | ring 2.7 m, dropped 3.2-12 m out, led 0.8 s | 22 | breaks a guard | turtle, hug, roll spam; punishes a broken guard | 0.9 s recovery with the magnet in the ground: the punish, and the magnet itself can be hit (n37) |
+| `magnet_slam_slow` | heavy | 1.7 s | the slam's ring, led 0.35 s | 22 | breaks a guard | roll spam, hug | n37: the delayed beat; the ring fills more slowly |
+| `magnet_slam_twin` | heavy | 1.0 s | ring 2.7 m | 18 | breaks a guard | roll spam | phase 2 only, follows the slam: catches a roll's end |
+| `crane_sweep` | heavy | 1.05 s | fan 200 deg, 9.5 m, led 0.5 s | 17 | parry (a held guard breaks) | hug, orbit, rush | leads a circle, clears his feet; behind him is safe |
 | `stomp` | heavy | 0.9 s | ring 4.8 m round him, 0.4 s quake | 14 | block | hug, roll spam | lasts longer than a roll: leave the ring or block |
-| `scrap_hurl` | heavy | 1.0 s | fan 40 deg, 34 m, 0.6 s hail | 18 | block | kite, hide | spends the halo; over cover; lasts longer than a roll |
+| `scrap_hurl` | heavy | 1.0 s | fan 40 deg, 34 m, 0.6 s hail | 16 | block | kite, hide | spends the halo; over cover; lasts longer than a roll |
 | `magnet_pull` | heavy | 0.9 s | fan 50 deg, 30 m, on for 0.5 s | 4 + the drag | none | kite, turtle | the farther out, the wider; lasts longer than a roll; a blow follows |
 
 Tell tiers (owner): a quick blow is told in 0.45-0.6 s, costs at most 15 % of Rivet's health and
@@ -145,6 +146,12 @@ feet for 8 hp, told by a vermilion ring on the landing spot from the crouch's fi
 lurch), answered by a roll or a step out, not by the guard. The landing spot is fixed when he crouches (it is
 in phase 1 too: the lurch commits). The lurch's cooldown is 0.6 times as long and the halo turns twice as
 fast. So the yard is the giant who reaches for you, and the storm is the giant who comes at you.
+
+**Pacing** (n37). Heavy recoveries are 0.9 s (they were 1.1-1.4 s) and the pick after one waits 0.05 s, not the
+0.35 s gap: the recovery is the player's turn, and nothing is added to it. He throws about 11 % more blows a
+minute, so the heavy blows cost less (the table above) and are told 0.1-0.15 s longer: a reader who is late by
+0.3-0.5 s can still leave a 2.7 m ring. A plate flies off his trunk for every twelfth of his health
+(`KronkPlates`).
 
 ## Known limits
 

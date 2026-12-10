@@ -958,20 +958,20 @@
           },
           "arc_deg": 200,
           "cooldown_s": 3.5,
-          "damage": 20,
+          "damage": 17,
           "doc": "Heavy. The whole boom sweeps low across 200 degrees out to 9.5 m, aimed ahead of where Rivet runs: it leads a circle and clears his feet. A timed parry stops it and costs him stance; a held guard is broken by it; a roll goes through; behind him is safe.",
           "lead_s": 0.5,
           "max_m": 9.5,
           "min_m": 0,
           "parryable": true,
           "punish_k": 1.5,
-          "punish_s": 1,
+          "punish_s": 0.9,
           "range_m": 9.5,
-          "recovery_s": 1.2,
+          "recovery_s": 0.9,
           "shape": "cone",
           "tier": "heavy",
           "weight": 2,
-          "windup_s": 0.95
+          "windup_s": 1.05
         },
         "magnet_pull": {
           "active_s": 0.5,
@@ -1015,7 +1015,7 @@
             "turtle": 3
           },
           "cooldown_s": 1.6,
-          "damage": 26,
+          "damage": 22,
           "doc": "Heavy. The crane boom swings the magnet over a ring locked ahead of Rivet anywhere in the boom's reach (kronk.json reach), then drops it: no guard holds it (it breaks a raised guard). The body does not move: the long recovery with the magnet stuck in the ground is the punish.",
           "follows": [
             {
@@ -1028,17 +1028,17 @@
           "min_m": 0,
           "parryable": false,
           "punish_k": 1.5,
-          "punish_s": 1,
+          "punish_s": 0.9,
           "punishes": [
             "guard_broken"
           ],
           "radius_m": 2.7,
           "range_m": 12,
-          "recovery_s": 1.1,
+          "recovery_s": 0.9,
           "shape": "circle",
           "tier": "heavy",
           "weight": 3,
-          "windup_s": 1
+          "windup_s": 1.15
         },
         "magnet_slam_slow": {
           "active_s": 0.2,
@@ -1048,21 +1048,21 @@
             "roll_spam": 3
           },
           "cooldown_s": 7,
-          "damage": 26,
+          "damage": 22,
           "doc": "Heavy, the delayed beat. The same ring as the slam, but the magnet hangs over it half a second longer before it drops: a roll thrown on the slam's rhythm ends inside it. The ring is on the floor from the first tick and fills more slowly, so it is read, not guessed.",
           "lead_s": 0.35,
           "max_m": 14,
           "min_m": 0,
           "parryable": false,
           "punish_k": 1.5,
-          "punish_s": 1,
+          "punish_s": 0.9,
           "radius_m": 2.7,
           "range_m": 12,
-          "recovery_s": 1.1,
+          "recovery_s": 0.9,
           "shape": "circle",
           "tier": "heavy",
           "weight": 1,
-          "windup_s": 1.55
+          "windup_s": 1.7
         },
         "magnet_slam_twin": {
           "active_s": 0.2,
@@ -1071,21 +1071,21 @@
             "roll_spam": 3
           },
           "cooldown_s": 5,
-          "damage": 22,
+          "damage": 18,
           "doc": "Heavy, the second beat (the storm): the magnet rips free and drops again on a new ring, timed for the end of a roll out of the first.",
           "lead_s": 0.6,
           "max_m": 14,
           "min_m": 0,
           "parryable": false,
           "punish_k": 1.5,
-          "punish_s": 1.2,
+          "punish_s": 0.9,
           "radius_m": 2.7,
           "range_m": 12,
-          "recovery_s": 1.3,
+          "recovery_s": 0.9,
           "shape": "circle",
           "tier": "heavy",
           "weight": 1,
-          "windup_s": 0.9
+          "windup_s": 1
         },
         "scrap_hurl": {
           "active_s": 0.6,
@@ -1097,16 +1097,16 @@
           "arc_deg": 40,
           "blockable": true,
           "cooldown_s": 5,
-          "damage": 18,
+          "damage": 16,
           "doc": "Heavy. The scrap halo stops, gathers at the magnet and is hurled down a 34 m fan, over cover, as a hail that lasts longer than a roll: leave the fan or block it. It spends the halo: until it regrows (kronk.json halo) nothing stops Rivet's shots. The answer to range and to hiding.",
           "guard_drain": 50,
           "lead_s": 0.7,
           "max_m": 60,
           "min_m": 6.5,
           "punish_k": 1.5,
-          "punish_s": 1.4,
+          "punish_s": 0.9,
           "range_m": 34,
-          "recovery_s": 1.4,
+          "recovery_s": 0.9,
           "shape": "cone",
           "tier": "heavy",
           "weight": 2,

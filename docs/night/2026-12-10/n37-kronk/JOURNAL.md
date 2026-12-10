@@ -136,3 +136,29 @@ through it (`hides_rivet`), halo chunks passing behind him are drawn under the b
   heavy recoveries (0.9-1.4 s) plus the 0.35 s gap. Next cycle: that.
 - Where the human bot's damage comes from (3 fights, raw): slam 8 of 27 landed = 208 hp, sweep 8 of 15 = 160,
   stomp 7 of 7 = 98, twin 4 of 7 = 88, jab 8 of 17 = 72. The slam at 26 hp is a quarter of Rivet's health.
+
+## 00:20 cycle 5: pacing (heavy recoveries, no second wait) and plates knocked off him
+
+Committed 00:05 as 399c39133 (adapt, delayed slam, storm).
+- Premise: the 1-2 s calm bucket was heavy recoveries (slam 1.1, sweep 1.2, twin 1.3, hurl 1.4 s) + the 0.35 s
+  gap. Changed (bosses.json kronk rows): those recoveries are 0.9 s (punish_s capped to it), and after a heavy
+  blow's recovery the next pick waits 0.05 s instead of the gap (`weight.heavy_gap_s`, `KronkMoves._heavy_done`).
+  Damage trimmed with it because he now throws more: slam and slow 26 -> 22, twin 22 -> 18, sweep 20 -> 17,
+  hurl 18 -> 16. `magnet.stuck_s` 0.8 -> 0.75.
+- `KronkPlates` (view): a plate flies off his trunk for every twelfth of his health, away from Rivet, and lies
+  on the yard.
+- Numbers n37-c5 (`evidence/bosses/n37-c5-kronk.json`) against n37-base:
+  | bot | downed | ttk | taken | deaths | picks/min | entropy | dead <0.5/0.5-1/1-2/>=2 |
+  |---|---|---|---|---|---|---|---|
+  | duel | 3/3 | 77.6 (74.3) | 19 (41.8) | 0 | 34.8 (31.2) | 2.416 | 50/88/0/0 (53/28/52/0) |
+  | humanduel | 3/3 | 83.2 (83.6) | 214.7 (219.7) | 5 (5) | 30.8 (27.6) | 2.812 | 44/91/0/3 (53/27/52/4) |
+  | orbit | 2/2 | 199.9 (209.4) | 191.5 (270.5) | 1 (4) | 25.3 (22.7) | 2.602 | 22/160/2/1 (40/30/105/4) |
+  | hug | 2/2 | 193.4 (188.4) | 375.5 (292) | 6 (5) | 29.3 (26.8) | 2.569 | 21/167/1/2 (18/61/92/2) |
+  | kite | 2/2 | 232.2 (0/2) | 319 (345) | 5 (5) | 22.9 (23.4) | 2.516 | 34/148/6/5 (41/57/100/2) |
+  Calm stretches of 1 s or more: duel 52 -> 0, humanduel 56 -> 3. Honest reading: they did not vanish, they
+  moved to the 0.5-1 s bucket (a heavy blow is now followed by about 0.95 s of calm instead of 1.45 s); the
+  waiting after each heavy blow is a third shorter and he picks 11 % more often.
+- Still too hard for the human bot by the brief's target (1-2 deaths): 5 deaths in 3 fights, as at the
+  baseline. Sources (3 fights): slam 10 of 28 landed = 220 hp, sweep 7 of 12 = 119, stomp 7 of 8 = 98 (the
+  bot backs out slowly, a known bot limit), backhand 11 of 26 = 88. Trying longer heavy tells (slam 1.0 ->
+  1.15 s, twin 0.9 -> 1.0, sweep 0.95 -> 1.05, slow 1.55 -> 1.7) so a late reader can still leave the ring.
