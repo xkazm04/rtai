@@ -39,6 +39,14 @@ var land_ticks: int = 9
 ## He lurches only with this much ground (m) to cover beyond his keep distance.
 var lurch_min_m: float = 3.0
 var shrug_ticks: int = 24
+## The magnet in the ground after a slam (`magnet`): how long it can be hit, its size, the share
+## of that damage Kronk takes, the damage that jams it, how long, and the rows a jam turns off.
+var magnet_stuck_ticks: int = 48
+var magnet_radius_m: float = 1.3
+var magnet_hp_k: float = 1.0
+var magnet_jam_hp: float = 30.0
+var magnet_jam_ticks: int = 420
+var magnet_rows: Array[StringName] = []
 ## The solid scrap heaps, as rects round the arena's centre.
 var heaps: Array[Rect2] = []
 var errors: Array[String] = []
@@ -64,6 +72,7 @@ static func from_table(t: DataTable) -> KronkTuning:
 	s.pull_ticks = BossAttack.ticks(t.num(p, "max_s"))
 	s.pull_stop_m = t.num(p, "stop_m")
 	_read_weight(t, s)
+	_read_magnet(t, s)
 	for row: Variant in t.array(t.raw, "heaps"):
 		var h: Dictionary = row if row is Dictionary else {}
 		var size: Vector2 = t.vec(h, "size")
@@ -97,3 +106,14 @@ static func _read_weight(t: DataTable, s: KronkTuning) -> void:
 	s.land_ticks = BossAttack.ticks(t.num(w, "land_s"))
 	s.lurch_min_m = t.num(w, "lurch_min_m")
 	s.shrug_ticks = BossAttack.ticks(t.num(w, "shrug_s"))
+
+
+static func _read_magnet(t: DataTable, s: KronkTuning) -> void:
+	var m: Dictionary = t.object(t.raw, "magnet")
+	s.magnet_stuck_ticks = BossAttack.ticks(t.num(m, "stuck_s"))
+	s.magnet_radius_m = t.num(m, "radius_m")
+	s.magnet_hp_k = t.num(m, "hp_k")
+	s.magnet_jam_hp = t.num(m, "jam_hp")
+	s.magnet_jam_ticks = BossAttack.ticks(t.num(m, "jam_s"))
+	for id: Variant in t.array(m, "rows"):
+		s.magnet_rows.append(StringName(str(id)))

@@ -14,13 +14,16 @@ const HAZARD: Color = Color("#E8962A")
 const HOOD: Color = Color("#6B4A2E")
 const DISC_M: float = KronkPoses.DISC_M
 const REST_M: float = KronkPoses.REST_M
-## The boom's root above the body's feet (m).
-const SHOULDER_H_M: float = 4.4
+## The jib's root and the claw arm's shoulder above the body's feet (m).
+const SHOULDER_H_M: float = 6.0
+const ARM_H_M: float = 3.4
 const HURL_TICKS: int = 30
 const HURL_M: float = 30.0
 ## The pull's inward rings: how many, and the share of the fan one runs per tick.
 const PULL_RINGS: int = 5
 const PULL_RUN: float = 0.025
+
+var _boom: KronkBoom = KronkBoom.new()
 
 
 ## Metres to the print's px (the one place Kronk's views name Ink).
@@ -28,33 +31,33 @@ static func px(m: Vector2) -> Vector2:
 	return Ink.px(m)
 
 
-## The boom, the magnet and the claw arm.
-func arms(ci: CanvasItem, f: BossFight) -> void:
+## The crane jib, the magnet where `s` has swung it, and the claw arm (KronkBoom).
+func arms(ci: CanvasItem, f: BossFight, s: KronkSway) -> void:
 	var p: float = Ink.PX_PER_M
-	var root: Vector2 = Ink.px(f.body.pos) + Vector2(0.0, -SHOULDER_H_M * p)
-	var m: Vector3 = KronkPoses.magnet(f)
-	var ground: Vector2 = Ink.px(Vector2(m.x, m.y))
-	var disc: Vector2 = ground + Vector2(0.0, -m.z * p)
-	ci.draw_circle(ground, DISC_M * p * 0.9, Color(Ink.INK, 0.28))  # its shadow on the floor
-	ci.draw_line(root, disc, Ink.INK, 16.0)
-	ci.draw_line(root, disc, RUST, 9.0)
-	ci.draw_dashed_line(root, disc, HAZARD, 3.0, 14.0)
-	ci.draw_circle(disc, DISC_M * p, Ink.INK)
-	ci.draw_circle(disc, DISC_M * p - 4.0, STEEL)
-	ci.draw_arc(disc, DISC_M * p * 0.72, 0.0, TAU, 28, HAZARD, 7.0)
-	ci.draw_circle(disc, DISC_M * p * 0.34, RUST_DARK)
+	_boom.ink = Ink.INK
+	_boom.p = p
+	var root: Vector2 = Ink.px(f.body.pos) + Vector2(0.0, -SHOULDER_H_M * p) + s.lean_px
+	var ground: Vector2 = Ink.px(Vector2(s.at.x, s.at.y))
+	var disc: Vector2 = ground + Vector2(0.0, -s.at.z * p)
+	var high: float = clampf(s.at.z / KronkPoses.REST_H_M, 0.0, 1.0)
+	ci.draw_set_transform(ground, 0.0, Vector2(1.0, KronkBoom.FLAT))  # its shadow on the floor
+	ci.draw_circle(
+		Vector2.ZERO, DISC_M * p * (1.0 - 0.2 * high), Color(Ink.INK, 0.36 - 0.14 * high)
+	)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_boom.jib(ci, root, disc, lerpf(0.5, 1.5, high))
+	_boom.magnet(ci, disc, DISC_M * p, s.live, Vector2(1.0 if s.dead else 0.0, s.flash))
+	if s.dead or s.flash > 0.0:
+		_boom.sparks(ci, disc, f.now(), Ink.AMBER)
 	var claw: Vector2 = Ink.px(KronkPoses.claw_at(f)) + Vector2(0.0, -1.2 * p)
-	var elbow: Vector2 = Ink.px(f.body.pos) + Vector2(0.0, -2.6 * p)
-	ci.draw_line(elbow, claw, Ink.INK, 13.0)
-	ci.draw_line(elbow, claw, RUST, 7.0)
-	var grip: Vector2 = (claw - elbow).normalized()
-	for side: float in [-0.6, 0.0, 0.6]:
-		ci.draw_line(claw, claw + grip.rotated(side) * 0.7 * p, Ink.INK, 6.0)
+	var shoulder: Vector2 = Ink.px(f.body.pos) + Vector2(0.0, -ARM_H_M * p) + s.lean_px * 0.6
+	_boom.claw(ci, shoulder, claw, KronkPoses.claw_open(f))
 
 
 ## The halo's chunks over their shadows; through the hurl's tell they gather at the magnet, and
-## for HURL_TICKS after it the spent scrap flies down the fan.
-func halo(ci: CanvasItem, f: BossFight, h: KronkHalo) -> void:
+## for HURL_TICKS after it the spent scrap flies down the fan. Called twice a frame: `behind`
+## draws the chunks farther up the floor than his feet (under the body), then the rest over it.
+func halo(ci: CanvasItem, f: BossFight, h: KronkHalo, behind: bool) -> void:
 	var p: float = Ink.PX_PER_M
 	var gather: float = 0.0
 	if (
@@ -67,10 +70,12 @@ func halo(ci: CanvasItem, f: BossFight, h: KronkHalo) -> void:
 	for i: int in h.list().size():
 		var c: Fighter = h.list()[i]
 		var at: Vector2 = c.pos.lerp(Vector2(m.x, m.y), gather * 0.85)
+		if (at.y < f.body.pos.y) != behind:  # each chunk is drawn once: behind him or in front
+			continue
 		ci.draw_circle(Ink.px(at), c.radius_m * p * 0.8, Color(Ink.INK, 0.25))
 		_scrap(ci, Ink.px(at) + Vector2(0.0, -1.6 * p), c.radius_m * p, Vector2(h.angle, c.id))
 	var since: int = f.now() - h.hurl_tick
-	if h.hurl_tick < 0 or since > HURL_TICKS or f.attack == null:
+	if behind or h.hurl_tick < 0 or since > HURL_TICKS or f.attack == null:
 		return
 	var k: float = float(since) / float(HURL_TICKS)
 	for i: int in h.tuning.halo_max:

@@ -179,7 +179,7 @@ func _pick(f: BossFight, g: PlayerGuard) -> Answer:
 ## The boss, or a standing add nearer than ADD_M.
 func _nearest(f: BossFight) -> Fighter:
 	var me: Vector2 = arena.rivet.pos
-	var best: Fighter = f.body
+	var best: Fighter = f.moves.strike_first(me, ADD_M, f.body)  # Kronk's stuck magnet
 	var best_d: float = minf(ADD_M, me.distance_to(f.body.pos) - f.body.radius_m)
 	for a: BossFight in adds.fights if adds != null else []:
 		var d: float = me.distance_to(a.body.pos) - a.body.radius_m

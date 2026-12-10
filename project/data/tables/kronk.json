@@ -1,5 +1,5 @@
 {
-  "doc": "Kronk's own numbers (features/bosses/kronk, docs/bosses/kronk.md); the shared boss framework never reads this table. reach: the attacks whose ring is dropped by the crane boom anywhere between min_m and max_m from his centre (the body does not move). halo: the scrap ring that orbits orbit_m out and stops Rivet's shots: count chunks, plus per_cultist for each standing cultist up to max; a chunk has chunk_hp and radius chunk_radius_m, the ring turns spin_dps; a lost chunk regrows every regrow_s (times cultist_regrow_k per standing cultist); the hurl attack spends the whole halo and it starts to regrow after_hurl_s later; the hurl needs hurl_min chunks. pull: Rivet caught by the pull attack is dragged at mps for at most max_s, until stop_m from Kronk's centre; a roll or solid cover ends it. lasting: the attacks whose active window waits out a roll (they land the moment Rivet's i-frames end if he is still in the zone: leave the fan, block or take cover). heaps: solid scrap heaps round the arena centre (at, size in metres): cover that breaks the pull's drag and the line of sight (the hurl goes over). weight (under --boss-brain): his walk speeds up at accel_mps2 and brakes at brake_mps2, and heads for where Rivet will be in lead_s; the lurch (the row's brain.dash) crouches crouch_s first, pushes along a fixed line (only with lurch_min_m of ground to cover beyond his keep distance), and stands land_s on landing before the next blow; a stun shorter than shrug_s does not daze him (a pistol round does not stop a giant; Ohm's bolt does).",
+  "doc": "Kronk's own numbers (features/bosses/kronk, docs/bosses/kronk.md); the shared boss framework never reads this table. reach: the attacks whose ring is dropped by the crane boom anywhere between min_m and max_m from his centre (the body does not move). halo: the scrap ring that orbits orbit_m out and stops Rivet's shots: count chunks, plus per_cultist for each standing cultist up to max; a chunk has chunk_hp and radius chunk_radius_m, the ring turns spin_dps; a lost chunk regrows every regrow_s (times cultist_regrow_k per standing cultist); the hurl attack spends the whole halo and it starts to regrow after_hurl_s later; the hurl needs hurl_min chunks. pull: Rivet caught by the pull attack is dragged at mps for at most max_s, until stop_m from Kronk's centre; a roll or solid cover ends it. lasting: the attacks whose active window waits out a roll (they land the moment Rivet's i-frames end if he is still in the zone: leave the fan, block or take cover). heaps: solid scrap heaps round the arena centre (at, size in metres): cover that breaks the pull's drag and the line of sight (the hurl goes over). weight (under --boss-brain): his walk speeds up at accel_mps2 and brakes at brake_mps2, and heads for where Rivet will be in lead_s; the lurch (the row's brain.dash) crouches crouch_s first, pushes along a fixed line (only with lurch_min_m of ground to cover beyond his keep distance), and stands land_s on landing before the next blow; a stun shorter than shrug_s does not daze him (a pistol round does not stop a giant; Ohm's bolt does). magnet (under --boss-brain): through a reach attack's active window and the first stuck_s of its recovery the magnet is a body of radius_m at the ring that every weapon hits; hp_k of what it takes goes to Kronk's own hp (and so his stance); after jam_hp it is jammed for jam_s and the rows listed are off until it clears.",
   "halo": {
     "after_hurl_s": 5,
     "chunk_hp": 3,
@@ -61,6 +61,19 @@
     "scrap_hurl",
     "stomp"
   ],
+  "magnet": {
+    "hp_k": 1,
+    "jam_hp": 20,
+    "jam_s": 7,
+    "radius_m": 1.3,
+    "rows": [
+      "magnet_slam",
+      "magnet_slam_twin",
+      "magnet_pull",
+      "scrap_hurl"
+    ],
+    "stuck_s": 0.8
+  },
   "pull": {
     "attack": "magnet_pull",
     "max_s": 0.9,

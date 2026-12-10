@@ -110,11 +110,11 @@ func test_he_shrugs_off_a_short_stun_only() -> void:
 	assert_false(BossMoves.new().shrugs(6), "the default: every stun dazes")
 
 
-func test_the_stride_is_hashed_only_once_it_has_stepped() -> void:
+func test_the_stride_and_the_magnet_are_hashed_only_under_the_brain() -> void:
 	var fresh: StreamPeerBuffer = StreamPeerBuffer.new()
 	_moves.write_state(fresh)
 	@warning_ignore("return_value_discarded")
 	_run(Vector2(9.0, 0.0), 1)
 	var used: StreamPeerBuffer = StreamPeerBuffer.new()
 	_moves.write_state(used)
-	assert_eq(used.get_size() - fresh.get_size(), 20)
+	assert_eq(used.get_size() - fresh.get_size(), 20 + 12, "the stride's 20 bytes, the magnet's 12")

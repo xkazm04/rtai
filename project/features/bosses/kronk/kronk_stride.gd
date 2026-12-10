@@ -18,6 +18,8 @@ var landed_tick: int = -1
 var lurches: int = 0
 ## It has stepped (KronkMoves hashes it only then).
 var used: bool = false
+## He lurches whenever there is ground to cover (KronkMoves: the magnet is jammed).
+var eager: bool = false
 var _dir: Vector2 = Vector2.RIGHT
 var _left_m: float = 0.0
 var _ready: int = 0
@@ -94,7 +96,7 @@ func _wants_lurch(f: BossFight, brain: BossBrain, beyond: float) -> bool:
 	if dash.is_empty() or f.now() < _ready or brain.seen.dist <= beyond:
 		return false
 	var kiting: bool = brain.habits.level(BossHabits.KITE) >= brain.table.level_floor
-	return brain.seen.dist > BossAttack.opt(dash, "when_m", INF) or kiting
+	return eager or kiting or brain.seen.dist > BossAttack.opt(dash, "when_m", INF)
 
 
 func _enter(to: Lurch) -> void:

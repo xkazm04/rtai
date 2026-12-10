@@ -81,3 +81,26 @@ Not judged yet: how the lurch reads in motion (the moving camera crops him in th
 Next (cycle 3, interactivity): the magnet stuck in the ground after a slam becomes a body Rivet can hit; what it
 takes goes to Kronk's hp and stance, and enough of it jams the magnet (no slam, pull, hurl for a few seconds: he
 has to come in). Then cycle 4: the boom and claw drawn as machinery (`kronk_boom.gd` is written, not wired).
+
+## 23:30 cycle 3: the magnet is a thing Rivet works on, the crane is drawn as machinery, blows are told on the body
+
+Sim (under --boss-brain only, hashed only then):
+- `KronkMagnet`: through a slam's active window + the first 0.8 s of its recovery the magnet is an arena body at
+  the ring (radius 1.3 m; `KronkMoves.bodies()`, so BossHook keeps it in the hostiles and the bot aims at it).
+  `KronkHook._pass_on` listens to `arena.damaged` and lands what it took on Kronk through `arena.damage`
+  (hp_k 1; the punish window and the stance see it). 20 hp on it = a jam of 7 s: slams, pull, hurl off
+  (`ready_at` pushed), `KronkStride.eager` (he lurches in from any distance worth a lurch).
+- Shared: `BossMoves.strike_first()` (default: the boss) replaces one line of `BossBotDuel._nearest` (zero
+  growth; a first version with a loop tripped the debt ratchet on the file's soft cap).
+View:
+- `KronkBoom` (lattice jib over a raised elbow, cable, the magnet as a striped disc seen from above, live ring,
+  dark + amber sparks when jammed, a claw arm with fingers), `KronkSway` (the magnet trails on its cable:
+  0.55 s swing, rigid where a blow needs it), `KronkCarriage` (he rears back in a slam's tell and throws his
+  weight after it, rises for the stomp and drops, twists into the sweep, rocks from a hit, kneels in a stance
+  break, sags when beaten), `KronkBeats` + `KronkSound` (mark + camera kick + cue when the magnet or his feet
+  land, the lurch lands, the magnet is struck or jams; five `kronk_*` rows added to audio_cues.json).
+Mistakes: I edited scripts while a numbers batch was running, twice; the second time the batch came back with
+7 script errors and had to be thrown away. Rule from here: no project edits while a Godot batch runs.
+Seen in `build/film/c4-human32` (human duel bot, 32 px/m): the crane now reads as a crane; hit bursts appear
+on the stuck magnet. Bad: Rivet standing behind Kronk is drawn on his chest (the body is 9 m of sprite), and
+the halo's flat chunks clutter the picture. Next: fade the trunk when Rivet is behind it; then the halo.

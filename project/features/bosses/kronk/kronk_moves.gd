@@ -6,7 +6,7 @@ extends BossMoves
 ## bodies that stop shots, and the hurl spends it; the magnet's pull drags a caught Rivet in.
 ## The drag moves Rivet and the chunks are arena hostiles, so KronkHook applies both (this
 ## class keeps their state). The chunks are not BossMoves.bodies(): the boss bot would aim at
-## the nearest one instead of at Kronk, and a player never needs to.
+## the nearest one instead of at Kronk, and a player never needs to. The stuck magnet is.
 
 var tuning: KronkTuning = KronkTuning.shipped()
 var halo: KronkHalo = KronkHalo.new(tuning)
@@ -17,6 +17,8 @@ var pulls: int = 0
 var pull_end: StringName = &""
 ## His walk and lurch under --boss-brain.
 var stride: KronkStride = KronkStride.new()
+## The magnet as a body Rivet can hit while a slam has it in the ground, and its jam.
+var magnet: KronkMagnet = KronkMagnet.new(tuning)
 ## The arena record's centre (the heaps lie round it): set once by bind().
 var yard_origin: Vector2 = Vector2.ZERO
 var _heaps: Array[Rect2] = []
@@ -41,6 +43,7 @@ func tick(f: BossFight, target: Vector2, _target_r: float) -> float:
 		f.origin = reach_spot(f, target)
 		f.locked = true
 	halo.step(f.body.pos)
+	magnet.step(f)
 	if halo.count() < tuning.hurl_min and tuning.hurl_attack != &"":
 		var ready: int = f.ready_at.get(tuning.hurl_attack, 0)
 		f.ready_at[tuning.hurl_attack] = maxi(ready, f.now() + 2)
@@ -49,7 +52,23 @@ func tick(f: BossFight, target: Vector2, _target_r: float) -> float:
 
 ## Between blows under --boss-brain: his own walk and lurch (KronkStride), not the default.
 func brain_step(f: BossFight, brain: BossBrain) -> void:
+	stride.eager = magnet.jammed(f.now())  # no magnet: he has to come in
 	stride.step(f, brain, tuning)
+
+
+## His own arena body besides the halo: the magnet while it is in the ground (BossHook keeps
+## it in the hostiles, the boss bot aims at it when it is the nearest thing).
+func bodies() -> Array[Fighter]:
+	var out: Array[Fighter] = []
+	if magnet.stuck:
+		out.append(magnet.body)
+	return out
+
+
+## The duel bot strikes a stuck magnet in reach before him.
+func strike_first(me: Vector2, within: float, boss: Fighter) -> Fighter:
+	var b: Fighter = magnet.body
+	return b if magnet.stuck and me.distance_to(b.pos) - b.radius_m < within else boss
 
 
 ## A stun this short does not daze him (BossHook): a pistol round does not stop a giant.
@@ -91,6 +110,10 @@ func telemetry() -> Dictionary:
 		"hurls": halo.hurls,
 		"chunks_shot": halo.shot,
 		"halo": halo.count(),
+		"lurches": stride.lurches,
+		"magnet_hits": magnet.hits,
+		"magnet_taken": magnet.taken,
+		"jams": magnet.jams,
 	}
 
 
@@ -101,6 +124,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 	halo.write_state(out)
 	if stride.used:  # only under --boss-brain: the hash without it is the base's
 		stride.write_state(out)
+	if magnet.used:
+		magnet.write_state(out)
 
 
 func _on_active(id: StringName, f: BossFight) -> void:

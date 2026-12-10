@@ -13,9 +13,13 @@ var _boss: BossHook = null
 var _seen: int = 0
 ## The halo's chunks in the arena's hostiles now.
 var _chunks: Array[Fighter] = []
+## What hit the stuck magnet since the last step: the hp each hit took, and its weapon.
+var _struck: Array[float] = []
+var _struck_by: Array[StringName] = []
+var _magnet: Fighter = null
 
 
-func step(stage: ArenaStage, _tick: int) -> void:
+func step(stage: ArenaStage, tick: int) -> void:
 	if _boss == null:
 		_boss = find(stage)
 	if _boss == null or _boss.fight == null or _boss.fight.spec.id != BOSS:
@@ -25,12 +29,35 @@ func step(stage: ArenaStage, _tick: int) -> void:
 		return
 	moves.halo.cultists = _boss.adds.standing()
 	_sync(stage.arena.hostiles, moves.halo.list())
+	_pass_on(stage.arena, moves, tick)
 	var landed: int = _boss.landed.get(moves.tuning.pull_attack, 0)
 	if landed > _seen:
 		moves.grab()
 	_seen = landed
 	if moves.pull_left > 0:
 		drag(moves, _boss.fight.body, stage.arena.rivet, stage.walls)
+
+
+## What the stuck magnet took goes on to Kronk through the arena's own chokepoint (his stance
+## and BossHook's routing see it like any hit on him).
+func _pass_on(arena: CombatArena, moves: KronkMoves, tick: int) -> void:
+	if _magnet == null:
+		_magnet = moves.magnet.body
+		var err: Error = arena.damaged.connect(_on_damaged)
+		assert(err == OK)
+	for i: int in _struck.size():
+		var hp: float = moves.magnet.take(_struck[i], tick)
+		arena.damage(_boss.fight.body, hp, arena.rivet.id, _struck_by[i])
+	_struck.clear()
+	_struck_by.clear()
+
+
+func _on_damaged(
+	victim: Fighter, amount: float, weapon: StringName, _at: Vector2, _k: float
+) -> void:
+	if victim == _magnet:
+		_struck.append(amount)
+		_struck_by.append(weapon)
 
 
 ## The arena's hostiles hold exactly the halo's live chunks (every weapon hits them).

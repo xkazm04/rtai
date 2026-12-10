@@ -29,6 +29,10 @@ const LEAN_FWD: float = 2.4
 const LEAN_MAX: float = 36.0
 const LEAN_FOLLOW: float = 0.1
 const DUST: Color = Color("#B9AD98")
+## A Rivet behind the body (within this half-width and this far up the floor, m) shows through
+## it: the body is drawn this much lighter.
+const BEHIND_M: Vector2 = Vector2(3.2, 9.5)
+const SEE_THROUGH: float = 0.55
 ## The shadow he stands on: its half-size round the feet (m).
 const SHADOW_M: Vector2 = Vector2(2.7, 1.5)
 
@@ -41,12 +45,16 @@ var _steps: KronkSteps = KronkSteps.new()
 var _trunk: KronkTrunk = KronkTrunk.new()
 var _vel: Vector2 = Vector2.ZERO
 var _tick: int = -1
-var _landed: int = -1
+var _beats: KronkBeats = KronkBeats.new()
+var _sway: KronkSway = KronkSway.new()
 
 
 func _ready() -> void:
 	if ResourceLoader.exists(SHEET):
 		_sheet = load(SHEET) as Texture2D
+	_beats.steps = _steps
+	_beats.view = self
+	_beats.sound = KronkSound.attach(self)
 	_ground.z_index = -1
 	_air.z_index = 2
 	add_child(_ground)
@@ -63,6 +71,7 @@ func _process(_delta: float) -> void:
 	super._process(0.0)  # the base reads no delta (render only)
 	if fight == null:
 		return
+	_beats.arena = arena
 	if blood != null and moves() != null:  # scrap is metal: sparks and oil, never red
 		for b: Fighter in moves().halo.list():
 			blood.victims.robot_ids[b.id] = true
@@ -70,6 +79,7 @@ func _process(_delta: float) -> void:
 	_tick = fight.now()
 	if ticks > 0:  # a held frame (hit-stop) steps nothing
 		_walk(mini(ticks, 6))
+	_air.modulate.a = 1.0 - SEE_THROUGH * 0.7 * hides_rivet()
 	_ground.queue_redraw()
 	_air.queue_redraw()
 
@@ -79,20 +89,19 @@ func _walk(ticks: int) -> void:
 	_gait.step(fight.body.pos, fight.body.facing, column(fight.body.facing), ticks)
 	_vel = _vel.lerp(_gait.vel, 1.0 - pow(1.0 - LEAN_FOLLOW, float(ticks)))
 	for at: Vector2 in _gait.falls:
-		_steps.add(at, fight.now())
-		KronkWeight.footfall(self, fight, arena)
-	var landed: int = moves().stride.landed_tick if moves() != null else -1
-	if landed > _landed:  # the lurch comes down: both feet, heavy
-		_steps.add(fight.body.pos, fight.now(), KronkSteps.HEAVY)
-		KronkWeight.footfall(self, fight, arena, KronkSteps.HEAVY)
-	_landed = landed
+		_beats.footfall(fight, at)
+	_beats.watch(fight, moves())
+	var carry: Vector3 = carriage()
+	_sway.lean_px = lean_px() + Vector2(carry.x, carry.y + carry.z)
+	_sway.follow(fight, moves().magnet if moves() != null else null, ticks)
 
 
 func _draw() -> void:
 	if fight == null:
 		return
 	var at: Vector2 = KronkDraw.px(fight.body.pos)
-	var down: bool = fight.state in [BossFight.State.DOWN, BossFight.State.DEFEATED]
+	var beaten: bool = fight.state == BossFight.State.DEFEATED
+	var down: bool = beaten or fight.state == BossFight.State.DOWN
 	if _sheet == null:
 		draw_circle(at, fight.body.radius_m * KronkDraw.PX, KronkDraw.INK)
 	else:
@@ -101,15 +110,38 @@ func _draw() -> void:
 		var src: Rect2 = Rect2(col * CELL, _gait.frame() * CELL, CELL, CELL)
 		var top_left: Vector2 = at - Vector2(size.x * 0.5, size.y - FEET_PX * BODY_SCALE)
 		_trunk.flip = fight.body.facing.x < -0.3
-		_trunk.tint = RUST.darkened(0.5) if down else RUST
+		var carry: Vector3 = carriage()
+		_trunk.tint = RUST.darkened(0.45 if beaten else 0.2) if down else RUST
 		if fight.now() - fight.body.hurt_tick < HURT_FLASH:
 			_trunk.tint = Color(1.5, 1.1, 0.8)
+		_trunk.tint.a = 1.0 - SEE_THROUGH * hides_rivet()
 		_trunk.feet_px = KronkDraw.px(_gait.shear_m)
-		_trunk.lean_px = lean_px()
-		_trunk.dip_px = dip_px()
+		_trunk.lean_px = lean_px() + Vector2(carry.x, carry.y)
+		_trunk.dip_px = dip_px() + carry.z
 		_trunk.draw(self, _sheet, src, Rect2(top_left, size))
 	for c: BossFight in standing_adds():
 		_paint.cultist(self, c)
+
+
+## 0..1: Rivet stands behind the drawn body (farther up the floor, inside its width and
+## height), so the giant is drawn see-through and the player never loses him.
+func hides_rivet() -> float:
+	if arena == null:
+		return 0.0
+	var d: Vector2 = arena.rivet.pos - fight.body.pos
+	var side: float = 1.0 - smoothstep(BEHIND_M.x * 0.6, BEHIND_M.x, absf(d.x))
+	var depth: float = (
+		smoothstep(0.2, 1.2, -d.y) * (1.0 - smoothstep(BEHIND_M.y * 0.8, BEHIND_M.y, -d.y))
+	)
+	return side * depth
+
+
+## How he carries the trunk for the blow, the hit or the break he is in (KronkCarriage).
+func carriage() -> Vector3:
+	var from: Vector2 = Vector2.ZERO
+	if arena != null:
+		from = (fight.body.pos - arena.rivet.pos).normalized()
+	return KronkCarriage.of(fight, from)
 
 
 ## The trunk's lean (px): it hangs back as he starts, carries on as he stops, tips into a walk.
@@ -146,11 +178,12 @@ func _draw_ground() -> void:
 	_ground.draw_set_transform(KronkDraw.px(fight.body.pos), 0.0, squash)
 	_ground.draw_circle(Vector2.ZERO, SHADOW_M.x * KronkDraw.PX, Color(KronkDraw.INK, 0.34))
 	_ground.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_paint.halo(_ground, fight, moves().halo, true)  # the chunks passing behind him
 	_paint.pull(_ground, fight, moves(), arena.rivet.pos if arena != null else Vector2.INF)
 
 
 func _draw_air() -> void:
 	if fight == null or moves() == null:
 		return
-	_paint.arms(_air, fight)
-	_paint.halo(_air, fight, moves().halo)
+	_paint.arms(_air, fight, _sway)
+	_paint.halo(_air, fight, moves().halo, false)

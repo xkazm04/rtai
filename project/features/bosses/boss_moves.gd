@@ -85,6 +85,12 @@ func bodies() -> Array[Fighter]:
 	return []
 
 
+## What a duelling player at `me` strikes when no add is nearer (the duel bot asks): a body of
+## the boss script within `within` m (Kronk's magnet stuck in the ground), else `boss`.
+func strike_first(_me: Vector2, _within: float, boss: Fighter) -> Fighter:
+	return boss
+
+
 ## The way out of the boss script's own hazards that land outside the attack zone (Servo's drop
 ## rings, a late hail) for a body at `at` with clearance `r`, or zero when none threatens it. Only
 ## what a player can see by now: the bot reads it (BossBot). Default: none.

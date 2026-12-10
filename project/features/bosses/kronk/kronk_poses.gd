@@ -63,3 +63,19 @@ static func claw_at(f: BossFight) -> Vector2:
 	if f.state == BossFight.State.ACTIVE:
 		return out
 	return out.lerp(rest, clampf(float(f.t) / float(maxi(a.recovery, 1)), 0.0, 1.0))
+
+
+## The jammed magnet: dead on its cable, low in front of him.
+static func limp(f: BossFight) -> Vector3:
+	var at: Vector2 = f.body.pos + f.body.facing * (REST_M - 0.6)
+	return Vector3(at.x, at.y, 0.7)
+
+
+## How far the claw's fingers are spread: wide in a quick blow's tell, shut as it lands.
+static func claw_open(f: BossFight) -> float:
+	var a: BossAttack = f.attack
+	if a == null or a.tier != &"quick":
+		return 0.35
+	if f.state == BossFight.State.WINDUP:
+		return lerpf(0.35, 1.0, clampf(float(f.t) / float(maxi(a.windup, 1)) * 2.0, 0.0, 1.0))
+	return 0.0 if f.state == BossFight.State.ACTIVE else 0.35

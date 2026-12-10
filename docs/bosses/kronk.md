@@ -107,6 +107,31 @@ and takes the most damage a minute of any style that fights back; turtling dies.
 less damage than the duel (the bot rolls 143 of 161 sweeps on the tick) but deals 39 % less a
 minute and needs the whole cap. The idle maxima over 2.5 s are the meter, not him: see below.
 
+## n37 (2026-12-10 night): weight, the magnet, the look (all under `--boss-brain`)
+
+**How he moves** (`KronkStride`, `kronk.json weight`). His walk gets up to 3.8 m/s at 9 m/s2 and brakes at 14,
+and heads for where Rivet will be in 0.35 s (he cuts a circler off). The lurch is three beats: a 0.2 s crouch
+in which no blow starts (it is the lurch's tell), a 5 m push at 11 m/s along a line fixed when it starts, and a
+0.15 s landing after which the next blow comes with no gap. He lurches only with 3 m to cover beyond his keep
+distance. A stun shorter than 0.4 s does not daze him (`shrugs`): a pistol round's 6-tick shove hold used to
+stop him and cancel his tell; Ohm's bolt still dazes.
+
+**The magnet is a thing Rivet works on** (`KronkMagnet`, `kronk.json magnet`). Through a slam's active window and
+the first 0.8 s of its recovery the magnet is in the ground at the ring as a body every weapon hits (radius
+1.3 m). What it takes goes on to Kronk's own hp at `hp_k` 1 through the arena's chokepoint, so the punish
+window's 1.5 and his stance count it like a hit on him: a slam dodged 10 m from him is still an opening. After
+20 hp on it the magnet is **jammed** for 7 s: it hangs dark and sparking on its cable, the slams, the pull and
+the hurl are off, and he lurches in from any distance worth a lurch to fight with the claw, the sweep and his
+feet. The duel bot strikes a stuck magnet in reach first (`BossMoves.strike_first`).
+
+**Feet and weight on screen** (`KronkGait`, `KronkTrunk`, `KronkSteps`, `KronkWeight`, `KronkSway`, `KronkBoom`).
+One walk frame per stride measured on the sheet (0.775 / 0.88 / 0.965 m by column; it was 0.55 m), the legs
+sheared inside a frame so the stance foot stays where it was put down, steps while he turns in place, a stop
+that settles on two feet, a shadow, a dent, dust and a camera kick per footfall, a heavy one when the lurch
+lands, a trunk that hangs back on a start and carries on at a stop. The crane is drawn as machinery: a
+two-part lattice jib over a raised elbow, a cable, the magnet as a striped disc seen from above that trails
+his turns on its cable and settles, a claw arm with three fingers that spread in a tell.
+
 ## Known limits
 
 - **Only bots have fought him.** The boss bot's reads are perfect and its rolls are frame-exact;
@@ -125,7 +150,7 @@ minute and needs the whole cap. The idle maxima over 2.5 s are the meter, not hi
   own needs an area in `arena.json`.
 - **No crest and no translated name**: the bar shows `KRONK` (the bar asks `tr("KRONK")`).
 
-## Placeholder body
+## Placeholder body (as of 2026-12-06; see the n37 section for what changed)
 
 `KronkBodyView`: the war machine's planted walk sheet, drawn 2.4 times its size and tinted to
 rust, under a drawn crane boom whose magnet follows every tell (`KronkPoses`): over the slam's

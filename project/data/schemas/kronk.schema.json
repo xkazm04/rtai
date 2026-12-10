@@ -127,6 +127,52 @@
       },
       "type": "array"
     },
+    "magnet": {
+      "additionalProperties": false,
+      "properties": {
+        "hp_k": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "jam_hp": {
+          "maximum": 1000,
+          "minimum": 1,
+          "type": "number"
+        },
+        "jam_s": {
+          "maximum": 60,
+          "minimum": 0,
+          "type": "number"
+        },
+        "radius_m": {
+          "maximum": 5,
+          "minimum": 0.2,
+          "type": "number"
+        },
+        "rows": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "stuck_s": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "hp_k",
+        "jam_hp",
+        "jam_s",
+        "radius_m",
+        "rows",
+        "stuck_s"
+      ],
+      "type": "object"
+    },
     "pull": {
       "additionalProperties": false,
       "properties": {
@@ -247,6 +293,7 @@
     "halo",
     "heaps",
     "lasting",
+    "magnet",
     "pull",
     "reach",
     "schema",
