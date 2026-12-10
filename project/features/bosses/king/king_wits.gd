@@ -34,7 +34,11 @@ func enter(f: BossFight, row: Dictionary) -> void:
 	rhythm.set_from(BossAttack.opt_object(row, "rhythm"))
 	_stretched = {}
 	if f.brain != null and f.spec.brain.has("reactions"):
+		var was: BossReactions = f.brain.reactions
 		f.brain.reactions = BossReactions.new(f.spec.brain)
+		f.brain.reactions.latencies = was.latencies  # the fight's telemetry runs on
+		f.brain.reactions.fired = was.fired
+		f.brain.reactions.missed = was.missed
 
 
 ## Every tick, before the fight's own step: a tell that began, a blow that ended.

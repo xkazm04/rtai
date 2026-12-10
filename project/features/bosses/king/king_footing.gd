@@ -27,6 +27,7 @@ var _hurt_seen: int = -1
 var _down: bool = false
 var _rode: bool = false
 var _fell_at: int = -1
+var _riders: int = -1
 
 
 ## All of this is the duel's (--boss-brain): the flag-off King is drawn as he always was.
@@ -51,6 +52,7 @@ func drive(host: Node2D, king: CutRig, fight: BossFight, riding: bool, steps: in
 	var rolling: bool = riding and km != null and km.drive.on() and fight.phase == 0
 	KingCarWalls.sway = Vector2.ZERO
 	if rolling:
+		_shed(fight, km)
 		var a: BossAttack = fight.attack
 		var spin: bool = (
 			a != null and a.id == km.duel.spin and fight.state == BossFight.State.ACTIVE
@@ -145,3 +147,13 @@ func fallen(body: Fighter, f: BossFight) -> bool:
 		for i: int in FALL_PURSES:
 			motion.marks.append([&"purse", body.pos, Vector2.UP])
 	return f.now() - _fell_at >= FALL_TICKS
+
+
+## n37: a rider shaken off the worn car goes with a spill of coins and dust where he stood.
+func _shed(fight: BossFight, km: KingMoves) -> void:
+	var now: int = KingBeats.riders(fight)
+	if _riders > now:
+		var at: Vector2 = fight.body.pos + km.drive.heading.orthogonal() * KingCarSway.HALF_W_M
+		car.marks.append([&"purse", at, km.drive.heading.orthogonal()])
+		car.marks.append([&"land", at, Vector2.ZERO])
+	_riders = now

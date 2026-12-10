@@ -261,3 +261,7 @@ At the base the fight on foot was one string on repeat: of the human bot's 89 pi
   (over the crown of his 2.0x card), growing 1.3x and straining at the top, then lie flat on the ring. The old
   accent plates (0.5 m, `KingAccents._raised_plates`) stand down while the duel is armed. A slam on the spot hops
   0.65 of the full arc (was 0.45). `KingPlates` draws over every rig (z 900): the depth sort put it behind him.
+- The entourage is stripped as the car wears (`KingBeats.rider_on`, `RIDER_OFF`): the two riders on the running
+  boards are shaken off at 35 % and 70 % of phase 1's health gone, each with a spilled purse and dust
+  (`KingFooting._shed`); the two pushers stay to the stall. Render only.
+- `BossReactions` telemetry now runs across the phases (each phase builds its own rows; the counts used to restart).

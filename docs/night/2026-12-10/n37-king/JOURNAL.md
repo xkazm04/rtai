@@ -159,3 +159,8 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
   punished: openings skip the gap). Probe, seed 1 from the step-down: 4 breaths in 50 s, and the charge now comes
   out of the breath's distance (a retreat that sets up a blow).
 - Probe also says the fight got longer and Rivet took 176 in 50 s: full numbers next.
+
+## Cycle 13 (01:20 - 01:30): the car sheds its riders; reaction telemetry
+- The running-board riders are shaken off as phase 1's health goes (35 %, 70 %), with a purse and dust: something
+  Rivet does to the car that shows. `KingWits.enter` carries the reactions' telemetry over the phases.
+- c13-car take: the spin's circle marks are clean now (no lines across the street).

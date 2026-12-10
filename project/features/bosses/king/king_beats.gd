@@ -14,6 +14,8 @@ const CROWN_ROLL_M: float = 1.4
 const STALL_SMOKE: float = 0.9
 const WORN_SMOKE: float = 0.55
 const STEP_HOP_M: float = 0.9
+## The share of phase 1's health gone at which each running-board rider is shaken off the car.
+const RIDER_OFF: Dictionary[int, float] = {2: 0.35, 3: 0.7}
 
 
 ## Where King's body is drawn (cast px): the throne on the car, the step-down, then on foot.
@@ -68,10 +70,33 @@ static func smoke_amount(f: BossFight) -> float:
 	if f.phase == 0:  # n37: the car shows what Rivet has done to it, and a broken stance stalls it
 		if f.state == BossFight.State.DOWN:
 			return STALL_SMOKE
-		var next: float = f.spec.phases[1].hp_below if f.spec.phases.size() > 1 else 0.0
-		var worn: float = 1.0 - clampf((f.hp_frac() - next) / maxf(1.0 - next, 0.01), 0.0, 1.0)
-		return WORN_SMOKE * worn * worn if (f.moves as KingMoves).duel != null else 0.0
+		var w: float = worn(f)
+		return WORN_SMOKE * w * w if (f.moves as KingMoves).duel != null else 0.0
 	return 0.7 if f.phase < foot(f) else 0.4
+
+
+## n37: how far phase 1's health is gone (0 whole .. 1 the stall), armed or not.
+static func worn(f: BossFight) -> float:
+	var next: float = f.spec.phases[1].hp_below if f.spec.phases.size() > 1 else 0.0
+	return 1.0 - clampf((f.hp_frac() - next) / maxf(1.0 - next, 0.01), 0.0, 1.0)
+
+
+## n37: rider `i` (KingRigs.RIDERS) is still on the car. In the duel the two on the running
+## boards are shaken off as the car is worn down (RIDER_OFF: the entourage Rivet strips from
+## him); the two who push stay to the stall.
+static func rider_on(f: BossFight, i: int) -> bool:
+	if f.phase != 0:
+		return false
+	var off: float = RIDER_OFF.get(i, 2.0)
+	return (f.moves as KingMoves).duel == null or worn(f) < off
+
+
+## The riders the car still carries.
+static func riders(f: BossFight) -> int:
+	var n: int = 0
+	for i: int in KingRigs.RIDERS.size():
+		n += int(rider_on(f, i))
+	return n
 
 
 ## n37: where the King's rig stands over its ground point `at_global` while he rides: on the

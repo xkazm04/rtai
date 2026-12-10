@@ -75,7 +75,7 @@ func pose(fight: BossFight, adds: BossAdds, windup_px: Vector2) -> void:
 		var out: Vector2 = nose.orthogonal() * signf(RIDERS[i].y)
 		var r_face: Vector2 = out if RIDING[i] else nose
 		var r: CutRig = _rig(id, false, r_at, r_face)
-		r.visible = fight.phase == 0
+		r.visible = KingBeats.rider_on(fight, i)
 		_place(r, id, r_at, r_face, Vector2.ZERO if RIDING[i] else Vector2.INF)
 	for f: BossFight in adds.fights if adds != null else []:
 		var g: CutRig = _rig(f.body.id, false, Ink.px(f.body.pos), f.body.facing)

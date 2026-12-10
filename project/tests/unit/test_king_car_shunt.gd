@@ -66,3 +66,24 @@ func test_a_broken_stance_stalls_the_car_and_wear_shows_as_smoke() -> void:
 	plain.start(0)
 	plain.body.hp = plain.spec.hp * 0.7
 	assert_eq(KingBeats.smoke_amount(plain), 0.0, "the flag-off car is the old car")
+
+
+func test_the_worn_car_sheds_its_running_board_riders() -> void:
+	var spec: BossSpec = BossSpec.shipped(&"king")
+	var f: BossFight = BossFight.new(spec, RngRegistry.new(5).stream(spec.rng), Vector2(10, 4))
+	(f.moves as KingMoves).arm(f, KingDuel.shipped())
+	f.start(0)
+	assert_eq(KingBeats.riders(f), 4, "a whole car carries all four")
+	var span: float = 1.0 - f.spec.phases[1].hp_below
+	f.body.hp = f.spec.hp * (1.0 - span * 0.5)
+	assert_almost_eq(KingBeats.worn(f), 0.5, 0.001)
+	assert_eq(KingBeats.riders(f), 3, "half worn: one is shaken off the running board")
+	assert_true(KingBeats.rider_on(f, 0) and KingBeats.rider_on(f, 1), "the pushers stay")
+	f.body.hp = f.spec.hp * (1.0 - span * 0.8)
+	assert_eq(KingBeats.riders(f), 2)
+	var plain: BossFight = BossFight.new(spec, RngRegistry.new(5).stream(spec.rng), Vector2(10, 4))
+	plain.start(0)
+	plain.body.hp = plain.spec.hp * 0.7
+	assert_eq(KingBeats.riders(plain), 4, "the flag-off car keeps its four")
+	plain.phase = 1
+	assert_eq(KingBeats.riders(plain), 0, "nobody rides a stalled car")
