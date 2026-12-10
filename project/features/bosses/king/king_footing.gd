@@ -68,6 +68,7 @@ func drive(host: Node2D, king: CutRig, fight: BossFight, riding: bool, steps: in
 	_rode = false
 	_rage(fight)
 	motion.step(fight, steps)
+	plates.hop_m = motion.hop_m
 	apply(king)
 	fx.take(motion.marks, fight.now())
 

@@ -257,3 +257,7 @@ At the base the fight on foot was one string on repeat: of the human bot's 89 pi
   toppling, two purses spilling, before the rig lies down. Before, his card popped to a top-down heap in one frame.
 - Every render change of the night is gated on the duel being armed (`KingFooting.armed`): with `--boss-brain` off
   the King is drawn as on the base.
+- The slam's tell is on his body (`KingPlateBlows.slam`): both plates rise on their pistons to 7.2 m of drawn height
+  (over the crown of his 2.0x card), growing 1.3x and straining at the top, then lie flat on the ring. The old
+  accent plates (0.5 m, `KingAccents._raised_plates`) stand down while the duel is armed. A slam on the spot hops
+  0.65 of the full arc (was 0.45). `KingPlates` draws over every rig (z 900): the depth sort put it behind him.

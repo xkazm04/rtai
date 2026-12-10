@@ -134,7 +134,7 @@ func _shout(f: BossFight, at: Vector2) -> void:
 func _raised_plates(f: BossFight, at: Vector2) -> void:
 	if not RAISED_PLATES or f.state != BossFight.State.WINDUP or f.attack == null:
 		return
-	if not KingPoses.RAISE_IN_TELL.has(f.attack.id):
+	if not KingPoses.RAISE_IN_TELL.has(f.attack.id) or KingFooting.armed(f):  # n37: KingPlates'
 		return
 	var p: float = 1.0 - float(f.tell_left()) / float(maxi(f.attack.windup, 1))
 	var side: Vector2 = f.body.facing.orthogonal() * PLATE_OUT_M * Ink.PX_PER_M

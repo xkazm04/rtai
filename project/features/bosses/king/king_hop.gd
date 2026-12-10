@@ -8,7 +8,7 @@ const GRAVITY: float = 9.8
 const HOP_MAX_M: float = 1.1
 ## A leap under this is lower, down to HOP_SPOT_K of the arc on the spot.
 const HOP_FULL_M: float = 2.5
-const HOP_SPOT_K: float = 0.45
+const HOP_SPOT_K: float = 0.65
 
 
 ## The leap's height now (m): the arc a jump of its length needs, smaller for a short step.

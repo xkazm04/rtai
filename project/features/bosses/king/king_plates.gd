@@ -14,12 +14,13 @@ extends Node2D
 const GOLD: Color = Color("#D9A933")
 const GOLD_HI: Color = Color("#F6D678")
 const STEEL: Color = Color("#8E8B86")
-const OVER_Z: int = 41
+const OVER_Z: int = 900  # over every rig, whatever its depth level
 ## The plate (m), his shoulder's half-width and height, how far a plate draws back.
 const PLATE_M: Vector2 = Vector2(1.05, 0.95)
 const SHOULDER_M: float = 0.6
 const CHEST_M: float = 1.05
 const BACK_M: float = 0.45
+const RAISE_M: float = 7.2
 const REACH_K: float = 0.82
 const RETRACT_K: float = 0.45
 ## A parried plate swings this far off its line over this share of the recovery.
@@ -40,6 +41,8 @@ const STYLES: Dictionary[StringName, StringName] = {
 var fight: BossFight = null
 ## He is on the throne: only the stars of a broken stance show (the car's rows are the car's).
 var riding: bool = false
+## His feet are this far off the street (KingMotion's hop): the plates go up with him.
+var hop_m: float = 0.0
 
 
 func _init() -> void:
@@ -70,7 +73,7 @@ static func throw_m(style: StringName, s: BossFight.State, k: float, reach: floa
 func _draw() -> void:
 	if fight == null or fight.state == BossFight.State.DEFEATED:
 		return
-	var at: Vector2 = BossView.ink_px(fight.body.pos)
+	var at: Vector2 = BossView.ink_px(fight.body.pos) + ViewMode.shared().lift_px(hop_m)
 	if fight.state == BossFight.State.DOWN:
 		KingSigns.stars(self, fight, at + (_roof() if riding else Vector2.ZERO))
 	if riding or fight.state == BossFight.State.DOWN:
@@ -88,12 +91,12 @@ func _draw() -> void:
 	var k: float = _progress(a)
 	match style:
 		&"sweep":
-			_sweep(at, a, k)
+			KingPlateBlows.sweep(self, at, a, k)
 		&"slam":
-			_slam(a, k)
+			KingPlateBlows.slam(self, at, a, k)
 		&"ram":
 			if fight.state == BossFight.State.ACTIVE:
-				_plate(at, at + fight.aim * 0.9 * BossView.INK_PX_PER_M, CHEST_M * 0.7, 1.15)
+				plate(at, at + fight.aim * 0.9 * BossView.INK_PX_PER_M, CHEST_M * 0.7, 1.15)
 		_:
 			var reach: float = a.range_m * REACH_K
 			var t: Vector2 = throw_m(style, fight.state, k, reach)
@@ -119,7 +122,7 @@ func _knocked(at: Vector2, reach: float, hand: float, k: float) -> void:
 	var off: float = hand * TURNED_RAD * (1.0 - (1.0 - k) * (1.0 - k))
 	var dir: Vector2 = fight.aim.rotated(off)
 	var shoulder: Vector2 = at + fight.aim.orthogonal() * hand * SHOULDER_M * p
-	_plate(shoulder, at + dir * reach * lerpf(1.0, 0.45, k) * p, CHEST_M * (1.0 - 0.5 * k), 1.0)
+	plate(shoulder, at + dir * reach * lerpf(1.0, 0.45, k) * p, CHEST_M * (1.0 - 0.5 * k), 1.0)
 
 
 func _roof() -> Vector2:
@@ -143,13 +146,13 @@ func _throw(at: Vector2, t: Vector2, hand: float, k: float) -> void:
 	var to: Vector2 = at + (aim * t.x + aim.orthogonal() * hand * t.y) * p
 	if fight.state == BossFight.State.WINDUP and k > 0.6:  # it strains before it goes
 		to += aim.orthogonal() * sin(float(fight.t) * 2.3) * 1.5
-	_plate(shoulder, to, CHEST_M, 1.0 + 0.15 * k if fight.state == BossFight.State.WINDUP else 1.0)
+	plate(shoulder, to, CHEST_M, 1.0 + 0.15 * k if fight.state == BossFight.State.WINDUP else 1.0)
 
 
-## A plate at `to` (ground px) drawn `h_m` up, on a piston from `from`.
-func _plate(from: Vector2, to: Vector2, h_m: float, scale_k: float) -> void:
+## A plate at `to` (ground px) drawn `h_m` up, on a piston from `from` (`from_h` m up).
+func plate(from: Vector2, to: Vector2, h_m: float, scale_k: float, from_h: float = -1.0) -> void:
 	var up: Vector2 = ViewMode.shared().lift_px(h_m)
-	var a: Vector2 = from + up
+	var a: Vector2 = from + (ViewMode.shared().lift_px(from_h) if from_h >= 0.0 else up)
 	var b: Vector2 = to + up
 	if a.distance_to(b) > 6.0:
 		draw_line(a, b, BossView.INK_INK, 13.0)
@@ -163,35 +166,3 @@ func _plate(from: Vector2, to: Vector2, h_m: float, scale_k: float) -> void:
 	draw_rect(Rect2(b - half - Vector2(3, 3), half * 2.0 + Vector2(6, 6)), BossView.INK_INK)
 	draw_rect(Rect2(b - half, half * 2.0), GOLD)
 	draw_rect(Rect2(b - half * 0.6, half * 0.7), GOLD_HI)
-
-
-## The sweep: both plates at arm's length, one full turn through the active window.
-func _sweep(at: Vector2, a: BossAttack, k: float) -> void:
-	var p: float = BossView.INK_PX_PER_M
-	var turn: float = TAU * k if fight.state == BossFight.State.ACTIVE else 0.0
-	var r: float = a.radius_m * 0.75
-	if fight.state == BossFight.State.WINDUP:
-		r = lerpf(SHOULDER_M, a.radius_m * 0.75, k)
-	elif fight.state == BossFight.State.RECOVER:
-		r = lerpf(a.radius_m * 0.75, SHOULDER_M, smoothstep(0.0, RETRACT_K, k))
-		if k >= RETRACT_K:
-			return
-	var up: Vector2 = ViewMode.shared().lift_px(CHEST_M)
-	for hand: float in [-1.0, 1.0]:
-		var dir: Vector2 = fight.aim.orthogonal().rotated(turn) * hand
-		if fight.state == BossFight.State.ACTIVE:  # the arc it has just swept
-			var from: float = dir.angle() - minf(turn, 1.2)
-			draw_arc(at + up, r * p, from, dir.angle(), 12, Color(GOLD_HI, 0.7), 7.0)
-		_plate(at, at + dir * r * p, CHEST_M, 1.0)
-
-
-## The slam: the plates come down flat on the ring and stay there while he recovers.
-func _slam(a: BossAttack, k: float) -> void:
-	if fight.state == BossFight.State.WINDUP:
-		return
-	if fight.state == BossFight.State.RECOVER and k > 0.7:
-		return
-	var at: Vector2 = BossView.ink_px(fight.origin)
-	var side: Vector2 = fight.aim.orthogonal() * a.radius_m * 0.3 * BossView.INK_PX_PER_M
-	for hand: float in [-1.0, 1.0]:
-		_plate(at + side * hand, at + side * hand, 0.1, 1.35)

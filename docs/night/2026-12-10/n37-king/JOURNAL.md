@@ -131,3 +131,8 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
 - FOUND AND FIXED: my render layer (lean, dust, plates, hidden arms) also ran with `--boss-brain` OFF on the old
   on-foot phase. Sim digests never saw it, but the brief says the flag-off game stays as on the base: the whole
   layer is now gated on `KingFooting.armed` (the duel armed).
+
+## Cycle 11 (00:45 - 01:00): the slam's tell on his body
+- The slam's tell was two 0.5 m accent plates; now both press plates rise over his crown on pistons and come down
+  (c11-slam/). Found on the way: his card is drawn ~7 m "tall" by the view's lift scale, so heights for anything
+  drawn over him are in that scale; and KingPlates at z 41 was sorted BEHIND him by the rig depth levels (z 900).
