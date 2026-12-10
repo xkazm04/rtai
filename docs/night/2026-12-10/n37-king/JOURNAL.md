@@ -176,3 +176,5 @@ one change, filmed, tested and committed.
 ## Cycle 14 (00:40 - 00:48, commit times by `date`): the breath is a sign
 - In a breath he flips a coin beside him (c14 take, 64 px/m: visible, small). Step-down hop raised to 2.4 m of
   drawn height (not re-filmed).
+- 00:55 Checked the straight-down view (`--view=top`, c15-top take): the lean about his feet is skipped there (it would
+  twist a top-down rig); dust, coins and the thrown plates (gold slabs on pistons) work as drawn.

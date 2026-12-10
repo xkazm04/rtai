@@ -106,8 +106,8 @@ func apply(rig: CutRig) -> void:
 				part.visible = bare or not HIDE_ARMS
 	rig.set_meta(KingLegsCard.META_FORCE, m.legs_row)
 	rig.set_meta(META, m)
-	if rig.torso == null:
-		return
+	if rig.torso == null or ViewMode.shared().is_flat():
+		return  # straight down a lean about his feet would read as a twist: dust and plates only
 	var ground: Vector2 = rig.global_position
 	var host: Node2D = rig.get_parent() as Node2D
 	var up: Vector2 = ViewMode.shared().lift_at(ground, m.hop_m)
