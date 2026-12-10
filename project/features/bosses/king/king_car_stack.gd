@@ -125,7 +125,7 @@ static func sort_rigs(rigs: Dictionary, king_id: int, f: BossFight) -> void:
 	for id: int in rigs:
 		var rig: CutRig = rigs[id]
 		if car != Vector2.INF and not RigDepthSort.far_box.has_area():  # the cast's rigs too
-			var dir: Vector2 = km.car_facing if afoot and km != null else f.body.facing
+			var dir: Vector2 = km.car_facing if afoot and km != null else KingBeats.car_dir(f)
 			RigDepthSort.far_box = far_box(rig.get_parent() as Node2D, car, dir)
 		var behind: bool = car != Vector2.INF and (id != king_id or afoot)
 		var back: bool = behind and RigDepthSort.far_box.has_point(rig.global_position)

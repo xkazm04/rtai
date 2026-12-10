@@ -58,7 +58,7 @@ func _draw() -> void:
 	if KingBeats.riding(fight):  # view lab: the body's stack under a tilt, the roof on top of it
 		var l: float = CAR_LEN_M * Ink.PX_PER_M
 		KingCarStack.draw(self, car_at, heading.angle(), l, CAR_W_M * Ink.PX_PER_M)
-		car_at += ViewMode.shared().lift_at(to_global(car_at), KingCarStack.ROOF_M)
+		car_at += KingCarWalls.roof_lift(to_global(car_at))  # n37: with the body's sway
 		_car_up = ViewMode.shared().lift_at(to_global(car_at), 1.0).rotated(-heading.angle())
 	draw_set_transform(car_at, heading.angle(), Vector2.ONE)
 	var stepping: bool = KingBeats.step_k(fight) > 0.0

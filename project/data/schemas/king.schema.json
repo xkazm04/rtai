@@ -6,6 +6,31 @@
     "car": {
       "additionalProperties": false,
       "properties": {
+        "accel_mps2": {
+          "maximum": 500,
+          "minimum": 1,
+          "type": "number"
+        },
+        "brake_mps2": {
+          "maximum": 500,
+          "minimum": 1,
+          "type": "number"
+        },
+        "grip_mps2": {
+          "maximum": 500,
+          "minimum": 1,
+          "type": "number"
+        },
+        "pivot_k": {
+          "maximum": 1,
+          "minimum": 0.05,
+          "type": "number"
+        },
+        "reverse_mps": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
         "spin": {
           "pattern": "^[a-z][a-z0-9_]*$",
           "type": "string"

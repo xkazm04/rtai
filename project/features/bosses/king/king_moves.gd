@@ -29,6 +29,8 @@ var foot_phase: int = 2
 var duel: KingDuel = null
 ## n37: his velocity on foot (mass); inert until the duel is armed.
 var stride: KingStride = KingStride.new()
+## n37: the throne-car's own heading and speed (it drives like a car); inert until armed.
+var drive: KingCarDrive = KingCarDrive.new()
 
 
 func _init() -> void:
@@ -46,6 +48,8 @@ func arm(f: BossFight, d: KingDuel) -> void:
 	duel = d
 	foot_phase = d.apply(f)
 	stride = KingStride.new(d.stride)
+	drive = KingCarDrive.new(d.car, d.turn)
+	drive.heading = f.body.facing
 
 
 func phase_entered(f: BossFight, phase: int) -> void:
@@ -54,7 +58,7 @@ func phase_entered(f: BossFight, phase: int) -> void:
 		duel.enter(f, phase)
 	f.body.radius_m = CAR_RADIUS_M if phase < foot_phase else f.spec.radius_m
 	if phase == 1 and stall_facing == Vector2.INF:
-		stall_facing = f.body.facing
+		stall_facing = drive.heading if drive.on() else f.body.facing
 	if phase >= foot_phase and car_at == Vector2.INF:
 		car_at = f.body.pos
 		car_facing = stall_facing if stall_facing != Vector2.INF else f.body.facing
@@ -85,8 +89,11 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 		super.brain_step(f, brain)
 		var keep: float = BossAttack.opt(f.spec.brain, "keep_m", keep_m)
 		f.body.pos = stride.carry(before, f.body.pos, brain.seen.dist - keep)
+		brain.mover.hold = stride.vel.length() > KingStride.RUN_MPS  # no blow out of a full run
 	elif duel == null:
 		idle_step(f, f.body.pos + brain.seen.rel)
+	elif drive.on():
+		_drive(f, brain)
 	else:
 		var was: Vector2 = f.body.facing
 		super.brain_step(f, brain)
@@ -95,15 +102,35 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 			f.body.facing = was.rotated(clampf(to, -duel.turn, duel.turn))
 
 
+## n37: the mover says how fast it wants to go (the walk, the burst); the car does the going.
+func _drive(f: BossFight, brain: BossBrain) -> void:
+	var before: Vector2 = f.body.pos
+	super.brain_step(f, brain)
+	var want: float = f.body.pos.distance_to(before) / SimClock.TICK_DT
+	var read: BossRead = brain.seen
+	var to: Vector2 = read.rel / read.dist if read.dist > 0.01 else drive.heading
+	var keep: float = BossAttack.opt(f.spec.brain, "keep_m", keep_m)
+	f.body.pos = drive.drive(before, to, want, read.dist - keep)
+	f.body.facing = drive.heading
+	brain.mover.hold = absf(drive.speed) > KingCarDrive.TELL_MPS  # it brakes before it fires
+
+
 ## The spin row whips the car through one full turn over its active window. (A hail waiting out
 ## a roll is the fight's own rule now: BossFight.step holds any blow met by i-frames.)
 func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 	if duel != null and f.attack.id == duel.spin:
 		f.body.facing = f.aim.rotated(TAU * float(f.t) / float(maxi(f.attack.active, 1)))
+		drive.heading = f.body.facing
 	var from: Vector2 = f.body.pos
 	var struck: bool = super.active_step(f, target, target_r)
-	if car_at != Vector2.INF and f.attack.shape == BossAttack.Shape.CHARGE:
-		stride.vel = (f.body.pos - from) / SimClock.TICK_DT  # the charge's speed carries on
+	if f.attack.shape == BossAttack.Shape.CHARGE:
+		var mps: float = f.body.pos.distance_to(from) / SimClock.TICK_DT
+		if car_at != Vector2.INF:
+			stride.vel = f.aim * mps  # the charge's speed carries on into the stumble
+		elif mps > 0.0:
+			drive.rammed(f.aim, mps)
+		else:
+			drive.halt()  # the lane's end, or the boulevard's edge
 	return struck
 
 
@@ -112,17 +139,32 @@ func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 ## his charge ends in a stumble past the lane's end instead of a dead stop.
 func tick(f: BossFight, target: Vector2, target_r: float) -> float:
 	var a: BossAttack = f.attack
-	if f.state != BossFight.State.IDLE and car_at != Vector2.INF and a != null:
-		var planting: bool = f.state == BossFight.State.WINDUP and not f.locked
+	if f.state != BossFight.State.IDLE and a != null:
 		var charged: bool = a.shape == BossAttack.Shape.CHARGE
-		if charged and f.state == BossFight.State.RECOVER:
+		var skid: bool = charged and f.state == BossFight.State.RECOVER
+		if car_at == Vector2.INF:
+			_car_tick(f, charged, skid)
+		elif skid:
 			f.body.pos += stride.coast(true, INF) / KingStride.STUMBLE_K
 		else:
+			var planting: bool = f.state == BossFight.State.WINDUP and not f.locked
 			f.body.pos += stride.coast(planting and a.leap_m <= 0.0)
 	return super.tick(f, target, target_r)
+
+
+## n37, the car through a blow: it rolls to a stop (hard: under a metre from TELL_MPS), a ram's
+## tell turns the nose onto its lane, and the ram ends in a skid past the lane's end.
+func _car_tick(f: BossFight, charged: bool, skid: bool) -> void:
+	if not drive.on() or f.phase >= foot_phase:
+		return
+	if skid or f.state != BossFight.State.ACTIVE:
+		f.body.pos = drive.roll(f.body.pos, 0.0, KingCarDrive.SKID_K)  # it rolls to a stop
+	if charged and f.state == BossFight.State.WINDUP:
+		drive.steer(f.aim)
 
 
 func write_state(out: StreamPeerBuffer) -> void:
 	super.write_state(out)
 	if duel != null:  # the flag-off fight hashes as it always did
 		stride.write_state(out)
+		drive.write_state(out)

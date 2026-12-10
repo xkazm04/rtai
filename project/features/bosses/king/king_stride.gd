@@ -11,6 +11,8 @@ extends RefCounted
 ## A tell that starts while he runs faster than this plants at this speed (a locked tell cannot
 ## be carried along, so the rest is shed at once).
 const PLANT_MPS: float = 4.0
+## No tell starts while he runs faster than this (KingMoves holds the pick): he slows first.
+const RUN_MPS: float = 8.0
 ## The stumble after a charge brakes this much harder than a walk (he digs in).
 const STUMBLE_K: float = 2.0
 

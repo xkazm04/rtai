@@ -8,6 +8,8 @@ const META: StringName = &"king_motion"
 
 var motion: KingMotion = KingMotion.new()
 var fx: KingGroundFx = null
+## n37: the throne-car's body sway and tyre marks while he rides it.
+var car: KingCarSway = KingCarSway.new()
 
 
 ## `steps` sim ticks passed since the last frame (0: nothing to do, the pose stands).
@@ -18,6 +20,17 @@ func drive(host: Node2D, king: CutRig, fight: BossFight, riding: bool, steps: in
 		fx = KingGroundFx.new()
 		host.add_child(fx)
 		host.move_child(fx, 0)
+	var km: KingMoves = fight.moves as KingMoves
+	var rolling: bool = riding and km != null and km.drive.on() and fight.phase == 0
+	KingCarWalls.sway = Vector2.ZERO
+	if rolling:
+		var a: BossAttack = fight.attack
+		var spin: bool = (
+			a != null and a.id == km.duel.spin and fight.state == BossFight.State.ACTIVE
+		)
+		car.step(fight, km.drive, steps, spin)
+		KingCarWalls.sway = car.sway
+		fx.take(car.marks, fight.now())
 	if riding:
 		king.set_meta(KingLegsCard.META_FORCE, -1)
 		return

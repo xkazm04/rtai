@@ -18,6 +18,8 @@ var step_down: StringName = &""
 ## The throne-car's turn between attacks (radians per tick) and the row that spins it round.
 var turn: float = 0.0
 var spin: StringName = &""
+## n37: the `car` block itself (KingCarDrive reads its drive numbers; without them it is inert).
+var car: Dictionary = {}
 ## The turn keys of bosses.json's brain block (BossTurn), laid over the on foot phases' blocks (the
 ## throne-car keeps its own `car.turn_dps`), and the phase he is on foot from.
 var foot_turn: Dictionary = {}
@@ -39,9 +41,9 @@ static func from_table(t: DataTable) -> KingDuel:
 	d.hp = t.num(t.raw, "hp")
 	d.stance = t.object(t.raw, "stance")
 	d.step_down = StringName(t.text(t.raw, "step_down"))
-	var car: Dictionary = t.object(t.raw, "car")
-	d.turn = deg_to_rad(t.num(car, "turn_dps")) * SimClock.TICK_DT
-	d.spin = StringName(t.text(car, "spin"))
+	d.car = t.object(t.raw, "car")
+	d.turn = deg_to_rad(t.num(d.car, "turn_dps")) * SimClock.TICK_DT
+	d.spin = StringName(t.text(d.car, "spin"))
 	d.stride = BossAttack.opt_object(t.raw, "stride")
 	var rows: Dictionary = t.object(t.raw, "phases")
 	for k: Variant in rows.keys():

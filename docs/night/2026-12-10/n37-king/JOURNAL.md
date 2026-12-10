@@ -47,3 +47,18 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
 - Tests: test_king_stride (7), test_king_motion (9); `run_unit --changed` 164 passed; scenarios --changed 5 passed.
 - Next: cycle 2, the throne-car (it translates toward Rivet whatever its heading and snaps its nose at every
   tell: verified in `KingMoves.brain_step` + `BossTurn.track`).
+
+## Cycle 2 (23:05 - 23:40): the throne-car drives on its wheels
+- Premise checked in code: `KingMoves.brain_step` let the mover translate the car at Rivet (crabbing), and
+  `BossTurn.track` snapped the car's facing to the aim at every tell (the procession has no `turn_dps`).
+- Sim: `king_car_drive.gd` (heading, speed, grip, reverse), `KingMoves._drive/_car_tick`, `KingBeats.car_dir`
+  now the drive's heading; riders and the depth box follow it. Shared: `brain/boss_brain_moves.gd` `hold` (3 lines,
+  identical to n37-kronk's). Also on foot: no tell above 8 m/s (`KingStride.RUN_MPS`).
+- Render: `king_car_sway.gd` (squat, dive, roll, idle shake, tyre dust and marks), `KingCarWalls.sway/roof_lift`.
+- By eye (`gtai-masters/n37/king/c2-car/`): the spin leaves a black circle on the street and the car turns
+  through its headings instead of popping; side-on drives show dust and dotted marks. The sway is small at
+  32 px/m (up to 7 px) and I could not judge it from sheets alone.
+- Seen, for cycle 3: the reaction rows are not phase-bound: King throws `press_jab` (a 3.8 m cone of his
+  plate) from the THRONE in the car phase (ticks 253, 665 of the take). brain.md says "current phase", the
+  code (`BossReactions.take`) takes any row.
+- Tests: test_king_car_drive (10). run_unit --changed 950 passed; scenarios --changed 6 passed.

@@ -192,3 +192,14 @@ moves about his feet and from what his feet leave on the street.
 
 The grounding number (`docs/night/2026-12-10/n37-king/ground.mjs` over a `king_film` probe): the share of
 moving ticks whose drawn figure does not show the kind of travel the sim makes (shove, leap, run, walk).
+
+### Grounding on the throne-car (cycle 2)
+Verified in the base: the engine's mover slid the 6.6 m car straight at Rivet whatever way its nose pointed,
+and `BossTurn.track` set the car's facing to the aim on the first tick of every tell (a snap).
+
+| What | Where | Numbers |
+|---|---|---|
+| It drives (sim) | `king_car_drive.gd`, `king.json` `car` | its own heading: it goes where the nose points, 16 m/s2 up, 26 m/s2 down, steering at 200 deg/s at speed and half that standing, slowing for a corner (speed x cos2 of the angle off its nose), 4 m/s in reverse when Rivet is 1.5 m inside its keep distance; the tyres hold 38 m/s2 sideways, so the 18 m/s burst slides in a hard turn |
+| Tells | `KingMoves._car_tick` | the cannon swivels for the coin rows (no turn of the car); a ram's tell turns the nose onto the locked lane at the full rate; the ram ends in a ~4 m skid; no tell starts above 9 m/s (the shared mover's `hold`), then it rolls to a stop inside a metre |
+| Body (render) | `king_car_sway.gd`, `KingCarWalls.sway` | the roof, the throne and the King shift over the wheels against the push: 0.2 px per m/s2 along the nose (squat, dive), 0.22 across it (roll), 7 px at most, on a spring; each wall slice shifts by its height; an idle shake of 0.6 px |
+| Tyres (render) | `king_car_sway.gd`, `king_ground_fx.gd` | dust off the back wheels on a launch, above 9 m/s and in a slide; black marks from all four wheels in a slide and through the spin (a circle on the street), from the front pair under hard braking; marks fade over 4.3 s |

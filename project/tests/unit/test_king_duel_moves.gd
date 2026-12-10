@@ -50,8 +50,9 @@ func test_the_car_turns_at_its_rate_and_not_at_once() -> void:
 	var f: BossFight = _brained(0)
 	f.body.facing = Vector2.RIGHT
 	f.brain.idle(f, f.body.pos + Vector2(0, -6.0))  # Rivet at the car's side
-	assert_almost_eq(absf(Vector2.RIGHT.angle_to(f.body.facing)), _duel.turn, 0.0001)
-	for i: int in ceili(PI * 0.5 / _duel.turn) + 2:
+	var pivot: float = BossAttack.opt(_duel.car, "pivot_k", 1.0)  # n37: standing, it steers slower
+	assert_almost_eq(absf(Vector2.RIGHT.angle_to(f.body.facing)), _duel.turn * pivot, 0.0001)
+	for i: int in ceili(PI * 0.5 / (_duel.turn * pivot)) + 2:
 		f.state = BossFight.State.IDLE
 		f.brain.idle(f, f.body.pos + Vector2(0, -6.0))
 	assert_gt(f.body.facing.dot(Vector2.UP), 0.99, "it has turned its nose to him")

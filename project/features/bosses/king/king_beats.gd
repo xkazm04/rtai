@@ -29,7 +29,7 @@ static func car_dir(f: BossFight) -> Vector2:
 	var km: KingMoves = f.moves as KingMoves
 	if f.phase >= 1 and km != null and km.stall_facing != Vector2.INF:
 		return km.stall_facing
-	return f.body.facing
+	return km.drive.heading if km != null and km.drive.on() else f.body.facing
 
 
 ## The phase King is on foot from: 2, or the court under --boss-brain (KingMoves.foot_phase).
