@@ -72,6 +72,7 @@ func drive(host: Node2D, king: CutRig, fight: BossFight, riding: bool, steps: in
 	motion.step(fight, steps)
 	plates.hop_m = motion.hop_m
 	apply(king)
+	_spin(king, fight)
 	fx.take(motion.marks, fight.now())
 
 
@@ -157,3 +158,22 @@ func _shed(fight: BossFight, km: KingMoves) -> void:
 		car.marks.append([&"purse", at, km.drive.heading.orthogonal()])
 		car.marks.append([&"land", at, Vector2.ZERO])
 	_riders = now
+
+
+## n37: the sweep turns HIM, not only his plates: through its active window his card runs once
+## round its facings (and the legs card with it).
+func _spin(rig: CutRig, fight: BossFight) -> void:
+	var a: BossAttack = fight.attack
+	var card: Sprite2D = rig.head_card
+	if card == null or a == null or fight.state != BossFight.State.ACTIVE:
+		return
+	if KingPlates.STYLES.get(a.id, &"") != &"sweep":
+		return
+	var turn: float = TAU * float(fight.t) / float(maxi(a.active, 1))
+	var look: Vector2i = RigHeadCard.frame_of(fight.aim.angle() + turn)
+	card.frame = look.x
+	card.flip_h = look.y == 1
+	var legs: Sprite2D = card.get_parent().get_node_or_null(NodePath(KingLegsCard.NAME)) as Sprite2D
+	if legs != null:
+		legs.frame = (legs.frame / KingLegsCard.COLS) * KingLegsCard.COLS + look.x
+		legs.flip_h = card.flip_h

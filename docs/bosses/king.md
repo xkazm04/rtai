@@ -267,3 +267,5 @@ At the base the fight on foot was one string on repeat: of the human bot's 89 pi
 - `BossReactions` telemetry now runs across the phases (each phase builds its own rows; the counts used to restart).
 - While he breathes he flips a coin beside him (`KingSigns.coin_flip`, one flip per 30 ticks): the showman's idle
   hand, and the player's sign that this is the window. The step-down's leap is 2.4 m of drawn height.
+- The sweep turns HIM (`KingFooting._spin`): through its 0.3 s active window his card and his legs card run once
+  round their eight facings, so the spin is his body's and not only his plates'.

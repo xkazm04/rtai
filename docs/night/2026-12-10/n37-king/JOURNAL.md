@@ -178,3 +178,12 @@ one change, filmed, tested and committed.
   drawn height (not re-filmed).
 - 00:55 Checked the straight-down view (`--view=top`, c15-top take): the lean about his feet is skipped there (it would
   twist a top-down rig); dust, coins and the thrown plates (gold slabs on pistons) work as drawn.
+- c12 numbers (c07f101ad, FIVE seeds for the duel bots): duel 5/5 66.2 s taken 44.7; humanduel 5/5 68.6 s taken
+  149.0. The perfect bot now takes 45 (base 17) and needs 66 s (base 54): he is no longer the free one.
+
+## Cycle 15 (00:48 - 01:05): he turns in the sweep
+- The existing five facings of his card are a spin for free: in the sweep's active window the card runs once round
+  them (c16-spin/, filmed against the hug bot because the human bot parried the sweep on its first tick in seeds
+  1-3). This is the best-looking blow he has now.
+- land.sh: gate then commit, stops on red (one commit tonight went in with a red test of mine: the pose test did
+  not name its view; fixed in the next commit, 2f4cf9d8f).
