@@ -95,6 +95,19 @@ func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 	return true
 
 
+## Mid hop back (views: the hop is an arc, not a slide).
+func hopping() -> bool:
+	return _hop_left > 0
+
+
+## The wall-kick's second half: off the car (or with no car, the whole tell), in the air.
+func kick_leaping(f: BossFight) -> bool:
+	if f.state != BossFight.State.WINDUP or f.attack.id != WALL_KICK:
+		return false
+	var dart: int = maxi(roundi(float(f.attack.windup) * tuning.kick_share), 1)
+	return kick_at == Vector2.INF or f.t > dart
+
+
 func telemetry() -> Dictionary:
 	return {
 		"overheats": heat.overheats,

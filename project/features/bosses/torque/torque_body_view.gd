@@ -20,6 +20,7 @@ const ARMS: Dictionary[StringName, int] = {&"jab": BodyPlan.L, &"cross": BodyPla
 var _cast: Node2D = Node2D.new()
 var _card: TorqueCard = null
 var _fx: TorqueFx = TorqueFx.new()
+var _dust: TorqueDust = TorqueDust.new()
 var _rig: CutRig = null
 var _tick: int = -1
 var _last: Vector2 = Vector2.ZERO
@@ -34,6 +35,8 @@ func moves() -> TorqueMoves:
 func _ready() -> void:
 	_cast.scale = Vector2.ONE * (BossView.INK_PX_PER_M / SimConst.PX_PER_M)
 	add_child(_cast)
+	_dust.z_index = -2
+	_cast.add_child(_dust)
 	_cast.add_child(_fx)
 
 
@@ -50,6 +53,7 @@ func _process(_delta: float) -> void:
 		_card.visible = sheets != null
 	if _rig != null:
 		_rig.visible = sheets == null
+	_fx.lift_m = _card.gait.lift_m if sheets != null and _card != null else 0.0
 	_fx.follow(fight, moves(), sheets != null)
 
 
@@ -62,8 +66,20 @@ func _pose_card(sheets: CastCards.Sheets) -> void:
 	var glow: float = 1.0 if heat.state != TorqueHeat.State.COOL else heat.level * 0.4
 	_card.modulate = RUST.lerp(HOT, glow)
 	_card.pose.sheets = sheets
-	_card.update_boss(fight)
+	_card.update_boss(fight, moves())
+	_dust.radius_px = fight.body.radius_m * SimConst.PX_PER_M
+	_dust.feed(_card.gait, fight.now())
 	_card.sync_tint(fight.now() - fight.body.hurt_tick < 4 and fight.body.alive())
+
+
+## The take probe's row (dev): the gait's move when it is a pose of his own, and its lift.
+func take_row() -> Dictionary:
+	if _card == null or not _card.visible:
+		return {}
+	var kind: TorqueGait.Kind = _card.gait.kind
+	var own: bool = kind != TorqueGait.Kind.PROWL
+	var label: String = TorqueGait.Kind.keys()[kind]
+	return {"pose": label.to_lower() if own else "", "lift": _card.gait.lift_m}
 
 
 func _pose_rig() -> void:

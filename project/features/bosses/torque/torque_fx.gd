@@ -20,6 +20,8 @@ const PUFFS: int = 7
 ## The pack's half size against his radius.
 const PACK_K: float = 0.75
 
+## How far the gait has him off the ground (m): the pack rides with his body.
+var lift_m: float = 0.0
 var _fight: BossFight = null
 var _moves: TorqueMoves = null
 var _standing: bool = false
@@ -59,7 +61,7 @@ func _draw() -> void:
 	var r: float = _fight.body.radius_m * SimConst.PX_PER_M
 	var up: Vector2 = Vector2.ZERO
 	if _standing:
-		up = ViewMode.shared().lift_at(to_global(_last), _moves.tuning.pack_h_m)
+		up = ViewMode.shared().lift_at(to_global(_last), _moves.tuning.pack_h_m + lift_m)
 	for i: int in _trail.size():  # the ghosts: pale bodies along the way he came
 		var k: float = float(i + 1) / float(_trail.size() + 1)
 		var ghost: Vector2 = _trail[i] + up * 0.6

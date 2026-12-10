@@ -1,0 +1,101 @@
+extends GutTest
+## Torque's grounding (TorqueGait, TorqueCard): beyond a prowl he bounds; every bound pushes off,
+## rises and lands; the card walks at his own size.
+
+const DT: float = SimClock.TICK_DT
+
+
+func _run(g: TorqueGait, kind: TorqueGait.Kind, mps: float, ticks: int, span: float = 0.0) -> void:
+	var at: Vector2 = Vector2.ZERO
+	g.step(at, TorqueGait.Kind.PROWL)
+	for i: int in ticks:
+		at += Vector2.RIGHT * mps * DT
+		g.step(at, kind, span)
+
+
+func test_plan_splits_a_long_span_into_equal_bounds() -> void:
+	assert_eq(TorqueGait.plan(TorqueGait.Kind.HOP, 3.2), Vector2(3.2, 0.45))
+	assert_eq(TorqueGait.plan(TorqueGait.Kind.DART, 5.0), Vector2(2.5, 0.4 * 2.5 / 2.6))
+	assert_eq(TorqueGait.plan(TorqueGait.Kind.DART, 0.5), Vector2(0.5, 0.4 * 0.3), "a short skip")
+	assert_eq(TorqueGait.plan(TorqueGait.Kind.LEAP, 9.0), Vector2(9.0, 1.2), "one arc")
+	assert_eq(TorqueGait.plan(TorqueGait.Kind.BOUND, 0.0), Vector2(2.4, 0.3 * 2.4 / 2.6))
+
+
+func test_arc_is_zero_at_both_feet_and_full_in_the_middle() -> void:
+	assert_almost_eq(TorqueGait.arc(0.0, 2.0, 0.4), 0.0, 0.0001)
+	assert_almost_eq(TorqueGait.arc(1.0, 2.0, 0.4), 0.4, 0.0001)
+	assert_almost_eq(TorqueGait.arc(3.0, 2.0, 0.4), 0.4, 0.0001, "the next bound")
+
+
+func test_a_hop_pushes_off_rises_and_lands_planted() -> void:
+	var g: TorqueGait = TorqueGait.new()
+	_run(g, TorqueGait.Kind.HOP, 16.0, 6, 3.2)
+	assert_eq(g.kind, TorqueGait.Kind.HOP)
+	assert_almost_eq(g.lift_m, 0.45 * sin(PI * 0.5), 0.0001, "half way: the top")
+	var first: TorqueGait.Event = g.marks[0]
+	assert_eq(first.mark, TorqueGait.Mark.PUSH)
+	g.step(Vector2.RIGHT * 1.6, TorqueGait.Kind.PROWL)
+	assert_eq(g.kind, TorqueGait.Kind.PROWL)
+	assert_eq(g.lift_m, 0.0, "down")
+	var last: TorqueGait.Event = g.marks[g.marks.size() - 1]
+	assert_eq(last.mark, TorqueGait.Mark.LAND)
+	assert_lt(g.squash, 1.0, "the landing squashes him")
+	for i: int in TorqueGait.PLANT_TICKS:
+		g.step(Vector2.RIGHT * 1.6, TorqueGait.Kind.PROWL)
+	assert_eq(g.squash, 1.0, "and he stands up again")
+
+
+func test_a_dash_is_a_row_of_bounds_with_a_footfall_each() -> void:
+	var g: TorqueGait = TorqueGait.new()
+	_run(g, TorqueGait.Kind.BOUND, 20.0, 21)  # 7 m at 20 m/s: his dash
+	var steps: int = 0
+	for e: TorqueGait.Event in g.marks:
+		steps += 1 if e.mark == TorqueGait.Mark.STEP else 0
+	assert_eq(steps, 2, "7 m in 2.4 m bounds: two footfalls on the way")
+	assert_eq(g.bounds, 2)
+	assert_gt(g.lean, 0.0, "he leans the way he goes")
+
+
+func test_a_shove_skids_and_never_lifts() -> void:
+	var g: TorqueGait = TorqueGait.new()
+	_run(g, TorqueGait.Kind.SHOVE, 9.0, 9)
+	assert_eq(g.lift_m, 0.0)
+	assert_lt(g.lean, 0.0, "shoved right, he leans back")
+	var skids: int = 0
+	for e: TorqueGait.Event in g.marks:
+		skids += 1 if e.mark == TorqueGait.Mark.SKID else 0
+	assert_eq(skids, 3, "a scuff every third tick")
+
+
+func test_standing_still_is_never_a_move() -> void:
+	var g: TorqueGait = TorqueGait.new()
+	g.step(Vector2.ZERO, TorqueGait.Kind.PROWL)
+	g.step(Vector2.ZERO, TorqueGait.Kind.DART, 3.0)
+	assert_eq(g.kind, TorqueGait.Kind.PROWL, "a tell that does not travel stays on the ground")
+	assert_true(g.marks.is_empty())
+
+
+func test_the_fight_names_the_move() -> void:
+	var spec: BossSpec = BossSpec.shipped(&"torque")
+	var f: BossFight = BossFight.new(spec, RngRegistry.new(5).stream(spec.rng), Vector2.ZERO)
+	var moves: TorqueMoves = f.moves as TorqueMoves
+	f.start()
+	assert_eq(TorqueCard.move_of(f, moves), TorqueGait.Kind.PROWL)
+	f.begin(spec.attacks[&"spin_kick"], Vector2(3, 0))
+	assert_eq(TorqueCard.move_of(f, moves), TorqueGait.Kind.DART)
+	assert_eq(TorqueCard.pose_row(f, TorqueGait.Kind.DART), 0, "the tell's draw-back row")
+	f.begin(spec.attacks[&"wall_kick"], Vector2(8, 0))
+	assert_eq(TorqueCard.move_of(f, moves), TorqueGait.Kind.LEAP, "no car: one leap")
+	assert_eq(TorqueCard.pose_row(f, TorqueGait.Kind.HOP), 0)
+
+
+func test_the_spin_whirls_through_its_live_window() -> void:
+	var spec: BossSpec = BossSpec.shipped(&"torque")
+	var f: BossFight = BossFight.new(spec, RngRegistry.new(5).stream(spec.rng), Vector2.ZERO)
+	f.start()
+	f.begin(spec.attacks[&"spin_kick"], Vector2(1, 0))
+	assert_eq(TorqueCard.drawn_facing(f), f.body.facing, "the tell faces Rivet")
+	f.state = BossFight.State.ACTIVE
+	f.t = f.attack.active / 3
+	var turned: float = absf(TorqueCard.drawn_facing(f).angle_to(f.body.facing))
+	assert_almost_eq(turned, PI, 0.01, "a third of the window: half a turn of one and a half")
