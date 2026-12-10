@@ -147,3 +147,15 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
   from a snap onto the aim): marks are capped at 1.3 m and the spin now turns from the car's own heading.
   Seen and NOT mine to fix: after a death the bot respawns at the boulevard's west edge and the rest of the fight
   is fought in that corner with half the screen off the floor.
+
+## Cycle 12 (01:00 - 01:20): the rhythm did not show; now it does
+- Measured: over three human-bot fights the King breathed 0, 3 and 1 times: the "rhythm" of cycle 3 was mostly not
+  there. Causes, traced tick by tick with the probe (`string`, `breath`, `why` columns): (1) a burst only counted
+  CHAINED blows, and most chains break (Rivet steps out of the next row's band, a reaction starts a new one);
+  (2) the first free tick was detected as `f.t == 1`, which a daze after a stance break skips; (3) a broken guard
+  counted as "press", and both string endings break the guard.
+- Fixed: a burst is every blow between two breaths (3 in the court, 4 at the end); the first free tick is seen as
+  a state change (`KingWits._freed`); only Rivet under 35 % health makes him press (a broken guard is still
+  punished: openings skip the gap). Probe, seed 1 from the step-down: 4 breaths in 50 s, and the charge now comes
+  out of the breath's distance (a retreat that sets up a blow).
+- Probe also says the fight got longer and Rivet took 176 in 50 s: full numbers next.

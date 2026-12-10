@@ -2,10 +2,10 @@ class_name KingRhythm
 extends RefCounted
 ## n37: the King's fight on foot has a rhythm (--boss-brain; king.json `rhythm`). Before, every
 ## recovery chained straight into the next blow or waited one flat gap, so the duel was an even
-## stream: jab, jab, slam, again. Now a string is at most `string_max` blows; after it he takes
+## stream: jab, jab, slam, again. Now a burst is at most `string_max` blows; after it he takes
 ## a breath of `breath_s` (he backs off to `breath_keep_m` and circles: the showman lets it sink
-## in), then comes again. He does not breathe while Rivet is hurt under `press_hp` or has just
-## had his guard broken: then he presses. A breath is a longer gap, not a hold: an opening or a
+## in), then comes again. He does not breathe while Rivet is hurt under `press_hp`: then he
+## presses. A breath is a longer gap, not a hold: an opening (a broken guard, a whiff) or a
 ## trigger of Rivet's hands is still answered at once. Sim state: hashed by KingMoves.
 
 var string_max: int = 0
@@ -36,14 +36,15 @@ func on() -> bool:
 	return string_max > 0 and breath > 0
 
 
-## A tell began; `chained`: it followed the last blow with no gap.
-func blow(chained: bool) -> void:
-	string = string + 1 if chained else 1
+## A tell began: one more blow of this burst (chained or not: a burst is what he throws between
+## two breaths).
+func blow() -> void:
+	string += 1
 	left = 0
 
 
 ## His first free tick after a blow. True when the string ends here: no chain, and a breath
-## unless he presses (`pressing`: Rivet is hurt or open).
+## unless he presses (`pressing`: Rivet is hurt).
 func ends(pressing: bool) -> bool:
 	if not on() or string < string_max:
 		return false

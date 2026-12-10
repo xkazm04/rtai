@@ -88,6 +88,10 @@ func _row(tick: int, f: BossFight, rivet: Fighter, game: ArenaGame) -> Dictionar
 		"leap": a != null and a.leap_m > 0.0,
 		"charge": a != null and a.shape == BossAttack.Shape.CHARGE,
 	}
+	var km: KingMoves = f.moves as KingMoves
+	row["why"] = String(f.brain.why) if f.brain != null else ""
+	row["string"] = km.wits.rhythm.string if km != null else 0
+	row["breath"] = km.wits.rhythm.left if km != null else 0
 	row.merge(_drawn(rig))
 	return row
 

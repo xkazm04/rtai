@@ -14,6 +14,7 @@ var _base: Dictionary = {}
 var _was_state: BossFight.State = BossFight.State.IDLE
 var _was_t: int = 0
 var _blocked: int = 0
+var _freed: bool = false
 ## The movement block whose gap a breath stretched, and the gap it had.
 var _stretched: Dictionary = {}
 var _gap: float = 0.0
@@ -41,7 +42,7 @@ func watch(f: BossFight) -> void:
 	var a: BossAttack = f.attack
 	var brain: BossBrain = f.brain
 	if f.state == BossFight.State.WINDUP and f.t == 1:
-		rhythm.blow(brain != null and brain.why == BossPicker.CHAIN)
+		rhythm.blow()
 		_relax(f)
 	if f.state == BossFight.State.RECOVER and f.t == 1 and a != null:
 		var parried: bool = _was_state == BossFight.State.ACTIVE and _was_t < a.active
@@ -49,6 +50,7 @@ func watch(f: BossFight) -> void:
 		met = KingMemory.outcome(f.landed, parried, blocked)
 		memory.note(f.spec, a, met)
 	_blocked = brain.blocked if brain != null else 0
+	_freed = _freed or (f.state == BossFight.State.IDLE and _was_state != BossFight.State.IDLE)
 	_was_state = f.state
 	_was_t = f.t
 
@@ -56,9 +58,9 @@ func watch(f: BossFight) -> void:
 ## Between blows on foot. True when he spent the tick breathing (he moved himself).
 func idle(f: BossFight, brain: BossBrain, stride: KingStride) -> bool:
 	var read: BossRead = brain.seen
-	if f.t == 1:
-		var open: bool = read.opening == RivetRead.GUARD_BROKEN
-		if rhythm.ends(open or read.hp_frac < rhythm.press_hp):
+	if _freed:  # his first free tick after a blow (a daze may have eaten the state's tick 1)
+		_freed = false
+		if rhythm.ends(read.hp_frac < rhythm.press_hp):
 			brain.chain_from = &""  # the string is over: nothing chains off its last blow
 			_stretch(f)
 	if not rhythm.breathing():
@@ -96,3 +98,4 @@ func write_state(out: StreamPeerBuffer) -> void:
 	rhythm.write_state(out)
 	memory.write_state(out)
 	out.put_32(_blocked)
+	out.put_32(int(_freed))

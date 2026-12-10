@@ -26,14 +26,14 @@ func _fight(phase: int) -> BossFight:
 	return f
 
 
-func test_a_string_ends_at_its_cap_and_he_breathes() -> void:
+func test_a_burst_ends_at_its_cap_and_he_breathes() -> void:
 	var r: KingRhythm = KingRhythm.new(RHYTHM)
-	r.blow(false)
-	assert_false(r.ends(false), "one blow is not a string")
-	r.blow(true)
+	r.blow()
+	assert_false(r.ends(false), "one blow is not a burst")
+	r.blow()
 	assert_false(r.ends(false))
-	r.blow(true)
-	assert_true(r.ends(false), "the third chained blow ends it")
+	r.blow()
+	assert_true(r.ends(false), "the third blow ends it, chained or not")
 	assert_eq(r.left, 60, "a breath of 1 s")
 	assert_eq(r.string, 0)
 	var breathed: int = 0
@@ -42,19 +42,11 @@ func test_a_string_ends_at_its_cap_and_he_breathes() -> void:
 	assert_eq(breathed, 60)
 
 
-func test_a_blow_that_was_not_chained_starts_a_new_string() -> void:
-	var r: KingRhythm = KingRhythm.new(RHYTHM)
-	r.blow(false)
-	r.blow(true)
-	r.blow(false)
-	assert_eq(r.string, 1)
-
-
 func test_he_does_not_breathe_while_rivet_is_hurt() -> void:
 	var r: KingRhythm = KingRhythm.new(RHYTHM)
 	for i: int in 3:
-		r.blow(i > 0)
-	assert_true(r.ends(true), "the string still ends")
+		r.blow()
+	assert_true(r.ends(true), "the burst still ends")
 	assert_eq(r.left, 0, "but he presses")
 	assert_eq(r.breaths, 0)
 
@@ -130,10 +122,15 @@ func test_after_a_full_string_he_breathes_and_still_answers_an_opening() -> void
 	var rivet: Vector2 = f.body.pos + Vector2(3.0, 0.0)
 	f.body.facing = Vector2.RIGHT
 	for i: int in 3:
-		km.wits.rhythm.blow(i > 0)
+		km.wits.rhythm.blow()
 	f.brain.chain_from = &"press_jab_b"
+	f.attack = f.spec.attacks[&"duel_slam"]
+	f.state = BossFight.State.RECOVER
+	f.t = 5
+	km.wits.watch(f)
 	f.state = BossFight.State.IDLE
-	f.t = 1
+	f.t = 3  # a daze ate the first ticks of his freedom: the string still ends here
+	km.wits.watch(f)
 	var base_gap: float = BossAttack.opt(f.spec.brain, "gap_s", 0.0)
 	var from: Vector2 = f.body.pos
 	f.brain.idle(f, rivet)
