@@ -72,3 +72,15 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
   gaps 56 (chain) to 176 ticks (breath) instead of an even stream.
 - Tests: test_king_wits (9). run_unit --changed 1124 passed (bosses.json reaches every boss's tests).
 - Numbers: see the table in the next entry (c2 measured while this was built; c3 after the commit).
+- c2 numbers (seeds 1-3, from build/snap at df294ed6b): duel 3/3 53.7 s taken 48.1 (base 17.2), 0 deaths;
+  humanduel 3/3 62.2 s taken 124.5 (base 152.1). The car now reaches the perfect bot more; nothing broke.
+
+## Cycle 4 (23:28 - 23:45): steps with intent (sidestep, cut-off)
+- Built `king_steps.gd` + king.json `steps`; KingMotion treats his own step as a bound, not a shove.
+- Probe from the step-down, seed 1: humanduel 6 sidesteps, 2 cut-offs, King down at tick 2772, Rivet took 142 with
+  1 death in those two phases (harder than before: watch the full numbers); orbit bot: 15 cut-offs, 37 of 40 blows
+  still missed (the orbit bot rolls everything; 46 hp taken).
+- By eye (c4-steps/): the sidestep reads: Rivet swings, the King is gone to the side with dust, his cone answers.
+  Seen for the next cycle: his BLOWS do not show on his body at all (the card is static): the jab, the crush and
+  the sweep are only a zone on the floor.
+- Tests: test_king_steps (6). run_unit --changed 1130 passed, scenarios 7 passed.

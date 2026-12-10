@@ -214,3 +214,10 @@ At the base the fight on foot was one string on repeat: of the human bot's 89 pi
 | Strings and breaths | `king_rhythm.gd`, `king.json` `rhythm` | a string is at most 3 blows (4 in the last phase); then he breathes 1.0 s (0.45 s in the last phase): backs off to 5.5 m at 3.2 m/s, circling. No breath while Rivet is under 35 % health or his guard just broke: he presses. A breath is a longer gap, so an opening or a trigger of Rivet's hands is still answered at once |
 | Memory | `king_memory.gd`, `king.json` `memory` | each finished blow scores its row: landed +0.5, blocked -0.15, missed -0.25, parried -0.6; all scores fade x0.92 per blow; the row's weight is its table weight x (1 + 0.8 x score) inside 0.4..1.8 |
 | Reactions per phase | `king_wits.gd`, `king.json` `phases.<id>.brain.reactions` | the car answers a wind-up beside it with `board_swat`, a reload with `coin_shot`, a sprint in with `coin_volley`; on foot a wind-up gets the jab (which opens the string), a reload in his face the slam, a sprint in the charge, a whiffed swing the crush. Before, the boss row's reactions ran in every phase and he threw the plate jab from the throne |
+
+### Steps with intent (cycle 4)
+| What | Where | Numbers |
+|---|---|---|
+| The sidestep | `king_steps.gd`, `king.json` `steps.side` | Rivet winds up a swing within 4.6 m while the King is free: he hops 1.8 m at 12 m/s across the blow and 0.35 of it back, alternating sides, once per 5 s. The whiff it makes is punished by the phase's `whiff` reaction (the crush) |
+| The cut-off | `king_steps.gd`, `king.json` `steps.cut` | the orbit or kite habit counts and Rivet is 5-14 m off: he runs 0.45 s at 15 m/s at where Rivet will be in 0.5 s (re-aimed each tick), once per 4 s, and stops when he is on him |
+| No blow mid-step | `KingMoves.brain_step` | the shared mover's `hold`, as for the full run |

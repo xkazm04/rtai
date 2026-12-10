@@ -76,7 +76,9 @@ func step(f: BossFight, ticks: int = 1) -> void:
 	var speed: float = vel.length()
 	var was: Mode = mode
 	mode = mode_of(f, speed)
+	var km: KingMoves = f.moves as KingMoves
 	var burst: bool = f.state == BossFight.State.ACTIVE or mode == Mode.HOP  # his charge, his leap
+	burst = burst or (km != null and km.steps.left > 0)  # his sidestep, his cut-off
 	var struck: bool = speed - _speed > KICK_MPS and not burst
 	_kicked = KICK_TICKS if struck else maxi(_kicked - maxi(ticks, 1), 0)
 	if _kicked > 0 and mode in [Mode.WALK, Mode.BOUND]:

@@ -439,6 +439,94 @@
       "pattern": "^[a-z][a-z0-9_]*$",
       "type": "string"
     },
+    "steps": {
+      "additionalProperties": false,
+      "properties": {
+        "cut": {
+          "additionalProperties": false,
+          "properties": {
+            "cd_s": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            },
+            "from_m": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            },
+            "lead_s": {
+              "maximum": 3,
+              "minimum": 0,
+              "type": "number"
+            },
+            "mps": {
+              "maximum": 40,
+              "minimum": 1,
+              "type": "number"
+            },
+            "s": {
+              "maximum": 3,
+              "minimum": 0.05,
+              "type": "number"
+            },
+            "to_m": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "mps",
+            "s",
+            "cd_s",
+            "lead_s",
+            "from_m",
+            "to_m"
+          ],
+          "type": "object"
+        },
+        "side": {
+          "additionalProperties": false,
+          "properties": {
+            "back_k": {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            "cd_s": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            },
+            "m": {
+              "maximum": 10,
+              "minimum": 0.1,
+              "type": "number"
+            },
+            "mps": {
+              "maximum": 40,
+              "minimum": 1,
+              "type": "number"
+            },
+            "range_m": {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "m",
+            "mps",
+            "cd_s",
+            "range_m",
+            "back_k"
+          ],
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
     "stride": {
       "additionalProperties": false,
       "properties": {

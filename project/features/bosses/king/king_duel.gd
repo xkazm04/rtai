@@ -23,6 +23,8 @@ var car: Dictionary = {}
 ## n37: his rhythm and his memory on foot (KingWits); empty = none.
 var rhythm: Dictionary = {}
 var memory: Dictionary = {}
+## n37: his sidestep and cut-off (KingSteps); empty = none.
+var steps: Dictionary = {}
 ## The turn keys of bosses.json's brain block (BossTurn), laid over the on foot phases' blocks (the
 ## throne-car keeps its own `car.turn_dps`), and the phase he is on foot from.
 var foot_turn: Dictionary = {}
@@ -50,6 +52,7 @@ static func from_table(t: DataTable) -> KingDuel:
 	d.stride = BossAttack.opt_object(t.raw, "stride")
 	d.rhythm = BossAttack.opt_object(t.raw, "rhythm")
 	d.memory = BossAttack.opt_object(t.raw, "memory")
+	d.steps = BossAttack.opt_object(t.raw, "steps")
 	var rows: Dictionary = t.object(t.raw, "phases")
 	for k: Variant in rows.keys():
 		var row: Dictionary = t.object(rows, str(k))

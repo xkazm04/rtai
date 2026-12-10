@@ -33,6 +33,7 @@ var stride: KingStride = KingStride.new()
 var drive: KingCarDrive = KingCarDrive.new()
 ## n37: his rhythm, memory and per-phase reactions; inert until armed.
 var wits: KingWits = KingWits.new()
+var steps: KingSteps = KingSteps.new()  # n37: the sidestep and the cut-off
 
 
 func _init() -> void:
@@ -52,6 +53,7 @@ func arm(f: BossFight, d: KingDuel) -> void:
 	stride = KingStride.new(d.stride)
 	drive = KingCarDrive.new(d.car, d.turn)
 	wits = KingWits.new(d)
+	steps = KingSteps.new(d.steps)
 	drive.heading = f.body.facing
 
 
@@ -89,7 +91,9 @@ static func step_down(facing: Vector2) -> Vector2:
 ## --boss-brain. Armed (the duel): the car hunts with the mover's dash but turns like a car, and
 ## on foot the dash and strafe run. Not armed: the car moves as before, the brain only on foot.
 func brain_step(f: BossFight, brain: BossBrain) -> void:
-	if car_at != Vector2.INF and wits.idle(f, brain, stride):
+	if car_at != Vector2.INF and steps.step(f, brain, stride):
+		brain.mover.hold = true  # mid-step: no blow
+	elif car_at != Vector2.INF and wits.idle(f, brain, stride):
 		brain.mover.hold = false  # a breath: he circles, and still answers an opening
 	elif car_at != Vector2.INF:
 		var before: Vector2 = f.body.pos
@@ -177,7 +181,13 @@ func write_state(out: StreamPeerBuffer) -> void:
 		stride.write_state(out)
 		drive.write_state(out)
 		wits.write_state(out)
+		steps.write_state(out)
 
 
 func telemetry() -> Dictionary:
-	return wits.telemetry() if duel != null else {}
+	if duel == null:
+		return {}
+	var out: Dictionary = wits.telemetry()
+	out["sidesteps"] = steps.sidesteps
+	out["cutoffs"] = steps.cutoffs
+	return out

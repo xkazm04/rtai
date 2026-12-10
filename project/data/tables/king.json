@@ -8,7 +8,7 @@
     "spin": "car_spin",
     "turn_dps": 200
   },
-  "doc": "King under --boss-brain (features/bosses/king/king_duel.gd, docs/bosses/king.md 'The duel'); with the flag off nothing here is read and bosses.json's King is the fight. hp and stance replace the boss row's (Rivet's duel kit and blade chains hit far harder than the guns the row was tuned on). step_down: the phase King leaves the throne at (court: he comes down as the car stalls, so the court is a brawl and not a wait). phases.<id>: attacks = the phase's rows under the flag (bosses.json king.attacks), brain = the movement block the engine's mover reads in that phase (gap_s, move_mps, keep_m, strafe_k, dash), adds = the phase's gang under the flag (count 0 = none, every_s 0 = no second wave: the court is three bodyguards and King, a duel with company, not a crowd). car: the throne-car turns at turn_dps between attacks (it no longer snaps round) and `spin` names the row whose active window whips the car through one full turn. hail: rows whose active window outlasts a roll (the coin fans, the turning sweep): it never strikes a Rivet who is mid-roll, so a roll through its first beat does not spend it; still in the cone when the roll ends, it lands (the answer to rolling through everything; the guard still takes it). stride (n37): on foot he has mass: he gets up to speed at accel_mps2, brakes at brake_mps2 and slows as he nears his keep distance (never under arrive_floor_mps), features/bosses/king/king_stride.gd. car drive (n37, features/bosses/king/king_car_drive.gd): the throne-car goes where its nose points: accel_mps2 and brake_mps2 along the nose, reverse_mps when Rivet is under its bumper, the tyres hold grip_mps2 sideways (a hard turn at the burst slides), and standing it steers at pivot_k of turn_dps. rhythm (n37, king_rhythm.gd): on foot a string is at most string_max blows, then he breathes breath_s (backs off to breath_keep_m at breath_mps, circling) unless Rivet is under press_hp of his health or his guard just broke; phases.<id>.rhythm overrides per phase. memory (n37, king_memory.gd): each finished blow moves its row's score by landed / blocked / parried / missed, all scores fade by keep per blow, and the row's weight is its table weight x (1 + k x score) inside min..max. phases.<id>.brain.reactions (n37): that phase's own instant reactions (bosses.json brain.reactions keys), so the car answers with the car's rows.",
+  "doc": "King under --boss-brain (features/bosses/king/king_duel.gd, docs/bosses/king.md 'The duel'); with the flag off nothing here is read and bosses.json's King is the fight. hp and stance replace the boss row's (Rivet's duel kit and blade chains hit far harder than the guns the row was tuned on). step_down: the phase King leaves the throne at (court: he comes down as the car stalls, so the court is a brawl and not a wait). phases.<id>: attacks = the phase's rows under the flag (bosses.json king.attacks), brain = the movement block the engine's mover reads in that phase (gap_s, move_mps, keep_m, strafe_k, dash), adds = the phase's gang under the flag (count 0 = none, every_s 0 = no second wave: the court is three bodyguards and King, a duel with company, not a crowd). car: the throne-car turns at turn_dps between attacks (it no longer snaps round) and `spin` names the row whose active window whips the car through one full turn. hail: rows whose active window outlasts a roll (the coin fans, the turning sweep): it never strikes a Rivet who is mid-roll, so a roll through its first beat does not spend it; still in the cone when the roll ends, it lands (the answer to rolling through everything; the guard still takes it). stride (n37): on foot he has mass: he gets up to speed at accel_mps2, brakes at brake_mps2 and slows as he nears his keep distance (never under arrive_floor_mps), features/bosses/king/king_stride.gd. car drive (n37, features/bosses/king/king_car_drive.gd): the throne-car goes where its nose points: accel_mps2 and brake_mps2 along the nose, reverse_mps when Rivet is under its bumper, the tyres hold grip_mps2 sideways (a hard turn at the burst slides), and standing it steers at pivot_k of turn_dps. rhythm (n37, king_rhythm.gd): on foot a string is at most string_max blows, then he breathes breath_s (backs off to breath_keep_m at breath_mps, circling) unless Rivet is under press_hp of his health or his guard just broke; phases.<id>.rhythm overrides per phase. memory (n37, king_memory.gd): each finished blow moves its row's score by landed / blocked / parried / missed, all scores fade by keep per blow, and the row's weight is its table weight x (1 + k x score) inside min..max. phases.<id>.brain.reactions (n37): that phase's own instant reactions (bosses.json brain.reactions keys), so the car answers with the car's rows. steps (n37, king_steps.gd): side = the sidestep across a swing Rivet winds up inside range_m (m metres at mps, back_k of it backwards, once per cd_s); cut = the cut-off run at where a circling or backing Rivet will be in lead_s (s seconds at mps, between from_m and to_m, once per cd_s).",
   "hail": [
     "coin_volley",
     "coin_toss",
@@ -202,6 +202,23 @@
     "refill_per_s": 0.3
   },
   "step_down": "court",
+  "steps": {
+    "cut": {
+      "cd_s": 4,
+      "from_m": 5,
+      "lead_s": 0.5,
+      "mps": 15,
+      "s": 0.45,
+      "to_m": 14
+    },
+    "side": {
+      "back_k": 0.35,
+      "cd_s": 5,
+      "m": 1.8,
+      "mps": 12,
+      "range_m": 4.6
+    }
+  },
   "stride": {
     "accel_mps2": 70,
     "arrive_floor_mps": 4,

@@ -24,7 +24,9 @@ func _init(d: KingDuel = null) -> void:
 
 ## A phase begins: its rhythm over the fight's, and its own reactions.
 func enter(f: BossFight, row: Dictionary) -> void:
+	var breaths: int = rhythm.breaths
 	rhythm = KingRhythm.new(_base)
+	rhythm.breaths = breaths  # the fight's count, for the telemetry
 	rhythm.set_from(BossAttack.opt_object(row, "rhythm"))
 	_stretched = {}
 	if f.brain != null and f.spec.brain.has("reactions"):
