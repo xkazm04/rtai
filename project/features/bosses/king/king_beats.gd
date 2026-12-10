@@ -10,6 +10,10 @@ const PUFFS: int = 7
 const SMOKE: Color = Color("#EFE6D2")
 const CROWN_FALL_S: float = 0.8
 const CROWN_ROLL_M: float = 1.4
+## n37: the hood's smoke when the car's stance breaks, and at the end of its health in phase 1.
+const STALL_SMOKE: float = 0.9
+const WORN_SMOKE: float = 0.55
+const STEP_HOP_M: float = 0.9
 
 
 ## Where King's body is drawn (cast px): the throne on the car, the step-down, then on foot.
@@ -61,7 +65,21 @@ static func step_k(f: BossFight) -> float:
 static func smoke_amount(f: BossFight) -> float:
 	if f.phase == 0 and f.state == BossFight.State.TRANSITION:
 		return clampf(float(f.t) / float(maxi(f.spec.phases[1].transition, 1)) * 1.5, 0.0, 1.0)
-	return 0.0 if f.phase == 0 else (0.7 if f.phase < foot(f) else 0.4)
+	if f.phase == 0:  # n37: the car shows what Rivet has done to it, and a broken stance stalls it
+		if f.state == BossFight.State.DOWN:
+			return STALL_SMOKE
+		var next: float = f.spec.phases[1].hp_below if f.spec.phases.size() > 1 else 0.0
+		var worn: float = 1.0 - clampf((f.hp_frac() - next) / maxf(1.0 - next, 0.01), 0.0, 1.0)
+		return WORN_SMOKE * worn * worn if (f.moves as KingMoves).duel != null else 0.0
+	return 0.7 if f.phase < foot(f) else 0.4
+
+
+## n37: where the King's rig stands over its ground point `at_global` while he rides: on the
+## roof, and through the step-down a leap off it (an arc STEP_HOP_M high over the falling line).
+static func step_lift(f: BossFight, at_global: Vector2) -> Vector2:
+	var s: float = step_k(f)
+	var roof: Vector2 = KingCarWalls.roof_lift(at_global) * (1.0 - s)
+	return roof + ViewMode.shared().lift_px(STEP_HOP_M * 4.0 * s * (1.0 - s))
 
 
 ## Smoke puffs rising off `at` (cast px), drifting along `drift`; `now` the sim tick.

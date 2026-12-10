@@ -228,3 +228,11 @@ At the base the fight on foot was one string on repeat: of the human bot's 89 pi
 | Thrown plates | `king_plates.gd` | each blow of his body throws the engraved press plates (the court's own art, 1.05 x 0.95 m) on steel pistons: the jab draws one back 0.45 m through its tell and punches it to 0.82 of the row's reach; the crush draws both back wide, trembling, and drives them through; the sweep stands both out at 0.75 of its radius and whips one full turn with a gold arc; the slam's plates lie flat on the ring through the first 0.7 of the recovery; the charge holds one out in front |
 | A hit on him | `KingFooting._struck`, `KingMotion.rock`, `KingGroundFx` | every hit rocks him away from Rivet (3.2 rad/s into the lean's spring) and knocks 3 gold coins off his chains; they fly a low arc, lie where they fell and fade over 1.8 s |
 | The stance break | same | a purse of 14 coins spills all round, he sags to 0.86 of his height while he is down, and three coins circle over his crown |
+
+### The car phase answers back (cycle 6)
+| What | Where | Numbers |
+|---|---|---|
+| The shunt | `bosses.json` `bumper_shunt`, `king.json` `car.shunt`, `KingCarDrive.rammed/steer_axis` | quick (0.5 s tell), a 4.2 m lurch at 14 m/s down a 3 m lane, 14 hp, the guard takes it; nose first, or tail first when the lane lies behind the car (it never swaps ends to bump somebody). Answers `hug` 3 and `rush` 1, and may follow the gang's `board_swat` as the spin does: standing on its bumper and hacking is no longer free |
+| The stall | `KingBeats.smoke_amount`, `KingPlates` | a stance break in the car phase stalls it: the hood smokes at 0.9 and three coins circle the King on his throne until it restarts |
+| Wear | `KingBeats.smoke_amount`, `KingFooting._struck` | the hood smokes more as the phase's health goes (0.55 x worn2), and every hit knocks coins off the car |
+| The step-down | `KingBeats.step_lift`, `KingMotion.land` | he leaves the throne in a leap (0.9 m over the falling line) and lands with a squash and a ring of dust |

@@ -80,12 +80,19 @@ func slide() -> float:
 	return vel.dot(heading.orthogonal())
 
 
-## The ram carries the car: its speed and heading are the lane's.
-func rammed(aim: Vector2, mps: float) -> void:
-	heading = aim
-	speed = mps
+## The ram carries the car: its speed and heading are the lane's. `tail`: a shunt may go tail
+## first when the lane lies behind it (it does not swap ends to bump somebody).
+func rammed(aim: Vector2, mps: float, tail: bool = false) -> void:
+	var back: bool = tail and heading.dot(aim) < 0.0
+	heading = -aim if back else aim
+	speed = -mps if back else mps
 	vel = aim * mps
 	gain = 0.0
+
+
+## Turns the car's long axis onto `aim`, nose or tail, whichever is nearer.
+func steer_axis(aim: Vector2) -> void:
+	steer(aim if heading.dot(aim) >= 0.0 else -aim)
 
 
 ## It stands (a locked tell, a blow): no speed is carried.

@@ -139,7 +139,7 @@ func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 		if car_at != Vector2.INF:
 			stride.vel = f.aim * mps  # the charge's speed carries on into the stumble
 		elif mps > 0.0:
-			drive.rammed(f.aim, mps)
+			drive.rammed(f.aim, mps, f.attack.id == duel.shunt if duel != null else false)
 		else:
 			drive.halt()  # the lane's end, or the boulevard's edge
 	return struck
@@ -171,7 +171,9 @@ func _car_tick(f: BossFight, charged: bool, skid: bool) -> void:
 		return
 	if skid or f.state != BossFight.State.ACTIVE:
 		f.body.pos = drive.roll(f.body.pos, 0.0, KingCarDrive.SKID_K)  # it rolls to a stop
-	if charged and f.state == BossFight.State.WINDUP:
+	if charged and f.state == BossFight.State.WINDUP and f.attack.id == duel.shunt:
+		drive.steer_axis(f.aim)
+	elif charged and f.state == BossFight.State.WINDUP:
 		drive.steer(f.aim)
 
 

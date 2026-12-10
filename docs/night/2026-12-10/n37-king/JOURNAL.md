@@ -92,3 +92,13 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
   round; the crush pulls both plates back and drives them through. At 32 px/m the plates are ~33 px: readable,
   not loud. Coins on the street after hits read as his wealth being knocked off him.
 - Tests: test_king_plates (2) + the fx test. run_unit --changed 1132 passed.
+- c4 numbers (f9a9bc145, seeds 1-3): duel 3/3 54.0 s taken 22.8; humanduel 3/3 67.4 s taken 167.4 (base 152.1);
+  entropy duel 2.58 -> 3.03, humanduel 2.59 -> 3.12 bits. Exploit rows: see evidence/bosses/n37-c4-king.json.
+
+## Cycle 6 (23:50 - 00:10): the car phase answers back
+- Built: `bumper_shunt` row + `car.shunt` (tail-first shunt), stall and wear smoke, coins off the car, stars on the
+  throne when DOWN, the step-down as a leap with a landing. KingHop split out of KingMotion (size cap).
+- By eye (c6-car-fight/): the shunt reads (violet lane off the nose, the car lurches with dust); the step-down's
+  arc is hard to see (he mostly slides off the far side of the throne): NOT fixed. The transition smoke is hidden
+  behind his card.
+- Tests: test_king_car_shunt (3).

@@ -62,7 +62,7 @@ func pose(fight: BossFight, adds: BossAdds, windup_px: Vector2) -> void:
 	var on_car: bool = riding and KingBeats.step_k(fight) <= 0.0
 	var at: Vector2 = KingBeats.king_px(fight, windup_px)  # the throne, the step-down, on foot
 	if riding:  # view lab: on the car's roof under a tilt, down with the step
-		at += KingCarWalls.roof_lift(to_global(at)) * (1.0 - KingBeats.step_k(fight))
+		at += KingBeats.step_lift(fight, to_global(at))
 	var king: CutRig = _rig(b.id, true, at, b.facing)
 	_place(king, b.id, at, b.facing, Vector2.ZERO if on_car else Vector2.INF)
 	_react(king, b, fight)

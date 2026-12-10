@@ -18,6 +18,8 @@ var step_down: StringName = &""
 ## The throne-car's turn between attacks (radians per tick) and the row that spins it round.
 var turn: float = 0.0
 var spin: StringName = &""
+## n37: the row that lurches the car at somebody beside it, nose or tail first (&"" = none).
+var shunt: StringName = &""
 ## n37: the `car` block itself (KingCarDrive reads its drive numbers; without them it is inert).
 var car: Dictionary = {}
 ## n37: his rhythm and his memory on foot (KingWits); empty = none.
@@ -49,6 +51,7 @@ static func from_table(t: DataTable) -> KingDuel:
 	d.car = t.object(t.raw, "car")
 	d.turn = deg_to_rad(t.num(d.car, "turn_dps")) * SimClock.TICK_DT
 	d.spin = StringName(t.text(d.car, "spin"))
+	d.shunt = StringName(str(d.car.get("shunt", "")))
 	d.stride = BossAttack.opt_object(t.raw, "stride")
 	d.rhythm = BossAttack.opt_object(t.raw, "rhythm")
 	d.memory = BossAttack.opt_object(t.raw, "memory")

@@ -31,6 +31,10 @@
           "minimum": 0,
           "type": "number"
         },
+        "shunt": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
         "spin": {
           "pattern": "^[a-z][a-z0-9_]*$",
           "type": "string"

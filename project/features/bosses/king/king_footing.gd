@@ -14,6 +14,7 @@ var car: KingCarSway = KingCarSway.new()
 var plates: KingPlates = null
 var _hurt_seen: int = -1
 var _down: bool = false
+var _rode: bool = false
 
 
 ## `steps` sim ticks passed since the last frame (0: nothing to do, the pose stands).
@@ -26,7 +27,8 @@ func drive(host: Node2D, king: CutRig, fight: BossFight, riding: bool, steps: in
 		host.move_child(fx, 0)
 		plates = KingPlates.new()
 		host.add_child(plates)
-	plates.show_fight(null if riding else fight)
+	plates.show_fight(fight, riding)
+	_struck(fight)
 	var km: KingMoves = fight.moves as KingMoves
 	var rolling: bool = riding and km != null and km.drive.on() and fight.phase == 0
 	KingCarWalls.sway = Vector2.ZERO
@@ -40,8 +42,12 @@ func drive(host: Node2D, king: CutRig, fight: BossFight, riding: bool, steps: in
 		fx.take(car.marks, fight.now())
 	if riding:
 		king.set_meta(KingLegsCard.META_FORCE, -1)
+		fx.take(motion.marks, fight.now())  # coins off the car
+		_rode = true
 		return
-	_struck(fight)
+	if _rode:  # n37: he has just come down off the throne
+		motion.land(fight.body.pos)
+	_rode = false
 	motion.step(fight, steps)
 	apply(king)
 	fx.take(motion.marks, fight.now())

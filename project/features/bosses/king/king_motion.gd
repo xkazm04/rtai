@@ -19,12 +19,6 @@ const KICK_MPS: float = 4.0
 const KICK_TICKS: int = 14
 const RUN_MPS: float = 8.0
 const BOUND_M: float = 1.9  # metres between footfalls of the bounding run; the hop between
-const BOUND_HOP_M: float = 0.16
-const GRAVITY: float = 9.8
-const HOP_MAX_M: float = 1.1
-## A leap under this is lower, down to HOP_SPOT_K of the arc on the spot.
-const HOP_FULL_M: float = 2.5
-const HOP_SPOT_K: float = 0.45
 const LEAN_WALK_DEG: float = 4.0
 const LEAN_RUN_DEG: float = 15.0
 const LEAN_SKID_DEG: float = 11.0
@@ -87,7 +81,11 @@ func step(f: BossFight, ticks: int = 1) -> void:
 	var dir: Vector2 = vel / speed if speed > 0.01 else Vector2.ZERO
 	_events(f, was, dir)
 	_bound_step(speed * float(maxi(ticks, 1)), dir, f.body.pos)
-	hop_m = hop_of(f) if mode == Mode.HOP else bound_hop(_bound) if mode == Mode.BOUND else 0.0
+	hop_m = (
+		KingHop.hop_of(f)
+		if mode == Mode.HOP
+		else KingHop.bound_hop(_bound) if mode == Mode.BOUND else 0.0
+	)
 	legs_row = _legs_row()
 	_settle(deg_to_rad(lean_deg(f, mode, vel)), maxi(ticks, 1))
 	_speed = speed
@@ -97,6 +95,11 @@ func step(f: BossFight, ticks: int = 1) -> void:
 func rock(away: Vector2) -> void:
 	_lean_v += signf(away.x) * ROCK * maxf(absf(away.x), 0.35)
 	_squash_v += SQUASH_HIT
+
+
+func land(at: Vector2) -> void:
+	_squash_v += SQUASH_LAND
+	marks.append([&"land", at, Vector2.ZERO])
 
 
 ## The springs, one sim tick at a time: the lean toward `want`, the squash back to 1.
@@ -149,22 +152,6 @@ static func lean_deg(f: BossFight, m: Mode, vel: Vector2) -> float:
 	return 0.0
 
 
-## The leap's height now (m): the arc a jump of its length needs, smaller for a short step.
-static func hop_of(f: BossFight) -> float:
-	var a: BossAttack = f.attack
-	var from: int = 0 if a.lead > 0 else a.windup - a.lock
-	var span: float = float(maxi(a.windup - from, 1))
-	var u: float = clampf(float(f.t - from) / span, 0.0, 1.0)
-	var top: float = minf(GRAVITY * pow(span * SimClock.TICK_DT, 2.0) / 8.0, HOP_MAX_M)
-	var far: float = f.origin.distance_to(f.body.pos) / maxf(1.0 - u, 0.05)
-	return top * clampf(far / HOP_FULL_M, HOP_SPOT_K, 1.0) * 4.0 * u * (1.0 - u)
-
-
-## The low hop between two footfalls of the bounding run (`bound` counts footfalls).
-static func bound_hop(bound: float) -> float:
-	return BOUND_HOP_M * sin(PI * fposmod(bound, 1.0))
-
-
 func _bound_step(speed: float, dir: Vector2, at: Vector2) -> void:
 	if mode != Mode.BOUND:
 		_bound = 0.0
@@ -187,8 +174,7 @@ func _legs_row() -> int:
 ## The beats a mode change or a hit makes: a kick of the squash spring and a mark for the dust.
 func _events(f: BossFight, was: Mode, dir: Vector2) -> void:
 	if was == Mode.HOP and mode != Mode.HOP:
-		_squash_v += SQUASH_LAND
-		marks.append([&"land", f.body.pos, Vector2.ZERO])
+		land(f.body.pos)
 	if mode == Mode.BOUND and was != Mode.BOUND:
 		_squash_v += SQUASH_START
 		marks.append([&"push", f.body.pos, dir])

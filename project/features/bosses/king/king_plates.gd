@@ -38,14 +38,17 @@ const STAR_M: float = 0.55
 const CROWN_M: float = 2.5
 
 var fight: BossFight = null
+## He is on the throne: only the stars of a broken stance show (the car's rows are the car's).
+var riding: bool = false
 
 
 func _init() -> void:
 	z_index = OVER_Z
 
 
-func show_fight(f: BossFight) -> void:
+func show_fight(f: BossFight, on_throne: bool) -> void:
 	fight = f
+	riding = on_throne
 	queue_redraw()
 
 
@@ -70,7 +73,8 @@ func _draw() -> void:
 		return
 	var at: Vector2 = BossView.ink_px(fight.body.pos)
 	if fight.state == BossFight.State.DOWN:
-		_stars(at)
+		_stars(at + (ViewMode.shared().lift_px(KingCarStack.ROOF_M) if riding else Vector2.ZERO))
+	if riding or fight.state == BossFight.State.DOWN:
 		return
 	var a: BossAttack = fight.attack
 	var style: StringName = STYLES.get(a.id, &"") if a != null else &""

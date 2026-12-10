@@ -153,7 +153,7 @@ func _car(with_king: bool = true) -> void:
 func _wreck() -> void:
 	var km: KingMoves = fight.moves as KingMoves
 	var at: Vector2 = fight.body.pos
-	var dir: Vector2 = fight.body.facing
+	var dir: Vector2 = KingBeats.car_dir(fight)
 	if fight.phase >= KingBeats.foot(fight) and km != null and km.car_at != Vector2.INF:
 		at = km.car_at
 		dir = km.car_facing

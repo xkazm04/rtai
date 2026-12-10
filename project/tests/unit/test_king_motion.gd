@@ -73,10 +73,8 @@ func test_the_dash_is_a_bounding_run_with_footfalls() -> void:
 		var kind: StringName = mark[0]
 		kinds.append(kind)
 	assert_eq(kinds.count(&"step"), 4, "8 m at 1.9 m a footfall")
-	assert_almost_eq(
-		KingMotion.bound_hop(0.5), KingMotion.BOUND_HOP_M, 0.0001, "mid-stride he is up"
-	)
-	assert_almost_eq(KingMotion.bound_hop(1.0), 0.0, 0.0001, "on a footfall he is down")
+	assert_almost_eq(KingHop.bound_hop(0.5), KingHop.BOUND_HOP_M, 0.0001, "mid-stride he is up")
+	assert_almost_eq(KingHop.bound_hop(1.0), 0.0, 0.0001, "on a footfall he is down")
 
 
 func test_stopping_from_a_run_rocks_him_and_marks_the_street() -> void:
@@ -131,8 +129,8 @@ func test_the_slams_leap_is_an_arc_and_lands() -> void:
 		m.step(f)
 		top = maxf(top, m.hop_m)
 		assert_eq(m.mode, KingMotion.Mode.HOP)
-	var want: float = KingMotion.GRAVITY * pow(float(a.windup) * DT, 2.0) / 8.0
-	assert_almost_eq(top, minf(want, KingMotion.HOP_MAX_M), 0.03, "the height a 0.9 s jump needs")
+	var want: float = KingHop.GRAVITY * pow(float(a.windup) * DT, 2.0) / 8.0
+	assert_almost_eq(top, minf(want, KingHop.HOP_MAX_M), 0.03, "the height a 0.9 s jump needs")
 	var spot: BossFight = _fight()
 	spot.attack = a
 	spot.state = BossFight.State.WINDUP
@@ -140,7 +138,7 @@ func test_the_slams_leap_is_an_arc_and_lands() -> void:
 	spot.origin = spot.body.pos
 	spot.t = a.windup / 2
 	assert_almost_eq(
-		KingMotion.hop_of(spot), top * KingMotion.HOP_SPOT_K, 0.03, "a slam on the spot still jumps"
+		KingHop.hop_of(spot), top * KingHop.HOP_SPOT_K, 0.03, "a slam on the spot still jumps"
 	)
 	f.state = BossFight.State.ACTIVE
 	f.t = 0
