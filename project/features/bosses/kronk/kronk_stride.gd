@@ -3,8 +3,9 @@ extends RefCounted
 ## How Kronk's body moves between blows under --boss-brain (KronkMoves.brain_step; the sim, so
 ## hashed): a giant with mass. His walk gets up to speed and brakes (kronk.json `weight`), it
 ## heads for where Rivet is going (lead_s: he cuts a circler off instead of trailing him), and
-## his lurch is three beats: a crouch that holds the pick (the tell of the lurch), a push along
-## a line fixed when it starts, and a landing after which the next blow comes with no gap.
+## his lurch is three beats: a crouch that holds the pick (the tell of the lurch), a push to a
+## landing spot fixed when the crouch began, and a landing after which the next blow comes with
+## no gap. In the storm (phase 2) the landing is a quake: a told blow of his own body.
 ## The row's `brain` block still says when (dash.when_m, cd_s) and how far and fast (m, mps).
 
 enum Lurch { NONE, CROUCH, PUSH, LAND }
@@ -15,6 +16,12 @@ var lurch: Lurch = Lurch.NONE
 var beat: int = 0
 ## The tick of the last landing (the view's heavy footfall), -1 before the first.
 var landed_tick: int = -1
+## Where the lurch under way will come down (fixed when the crouch begins).
+var land_at: Vector2 = Vector2.ZERO
+## The storm (KronkMoves.phase_entered): the landing is a quake of this radius (0 = none), and
+## the lurch's cooldown is scaled by cd_k.
+var quake_r: float = 0.0
+var cd_k: float = 1.0
 var lurches: int = 0
 ## It has stepped (KronkMoves hashes it only then).
 var used: bool = false
@@ -38,11 +45,9 @@ func step(f: BossFight, brain: BossBrain, w: KronkTuning) -> void:
 	brain.mover.face(f, brain, to)
 	var keep: float = BossAttack.opt(cfg, "keep_m", f.moves.keep_m)
 	if lurch == Lurch.NONE and _wants_lurch(f, brain, keep + w.lurch_min_m):
-		_enter(Lurch.CROUCH)
-		lurches += 1
-		brain.mover.dashes += 1
+		_begin(f, brain, w, keep)
 	if lurch != Lurch.NONE:
-		_lurch(f, brain, w, keep)
+		_lurch(f, w)
 	else:
 		_walk(f, brain, w, keep)
 	brain.mover.hold = lurch != Lurch.NONE
@@ -61,8 +66,7 @@ func _walk(f: BossFight, brain: BossBrain, w: KronkTuning, keep: float) -> void:
 	f.body.pos += _dir * speed * SimClock.TICK_DT
 
 
-func _lurch(f: BossFight, brain: BossBrain, w: KronkTuning, keep: float) -> void:
-	var read: BossRead = brain.seen
+func _lurch(f: BossFight, w: KronkTuning) -> void:
 	var dash: Dictionary = BossAttack.opt_object(f.spec.brain, "dash")
 	beat += 1
 	match lurch:
@@ -70,24 +74,50 @@ func _lurch(f: BossFight, brain: BossBrain, w: KronkTuning, keep: float) -> void
 			speed = move_toward(speed, 0.0, w.brake_mps2 * SimClock.TICK_DT)
 			f.body.pos += _dir * speed * SimClock.TICK_DT
 			if beat >= w.crouch_ticks:
-				var led: Vector2 = read.rel + read.vel * w.lead_s
-				_dir = led.normalized() if led.length() > 0.01 else f.body.facing
-				_left_m = BossAttack.opt(dash, "m", 0.0)
+				_dir = (land_at - f.body.pos).normalized()
+				_left_m = land_at.distance_to(f.body.pos)
 				_enter(Lurch.PUSH)
 		Lurch.PUSH:
 			speed = BossAttack.opt(dash, "mps", 0.0)
 			var m: float = minf(speed * SimClock.TICK_DT, _left_m)
 			f.body.pos += _dir * m
 			_left_m -= m
-			if _left_m <= 0.0 or read.dist <= keep:
+			if _left_m <= 0.0:
 				speed = 0.0
 				landed_tick = f.now()
-				_ready = f.now() + BossAttack.ticks(BossAttack.opt(dash, "cd_s", 0.0))
+				var cd: float = BossAttack.opt(dash, "cd_s", 0.0) * cd_k
+				_ready = f.now() + BossAttack.ticks(cd * (w.jam_lurch_cd_k if eager else 1.0))
 				_enter(Lurch.LAND)
 		Lurch.LAND:
 			if beat >= w.land_ticks:
 				_enter(Lurch.NONE)
 				f.t = maxi(f.t, BossPicker.gap(f))  # the landing sets up a blow: no gap
+
+
+## The crouch begins: where he will land is fixed now, keep_m short of where Rivet is going
+## and no farther than the lurch reaches, so the landing is told for the whole crouch and push.
+func _begin(f: BossFight, brain: BossBrain, w: KronkTuning, keep: float) -> void:
+	var led: Vector2 = brain.seen.rel + brain.seen.vel * w.lead_s
+	var reach: float = BossAttack.opt(BossAttack.opt_object(f.spec.brain, "dash"), "m", 0.0)
+	var dir: Vector2 = led.normalized() if led.length() > 0.01 else f.body.facing
+	land_at = f.body.pos + dir * clampf(led.length() - keep, 0.0, reach)
+	_enter(Lurch.CROUCH)
+	lurches += 1
+	brain.mover.dashes += 1
+
+
+## The landing of a storm lurch shakes the ground round it: true on the tick after he lands
+## for a body of radius `r` at `at` inside quake_r of his feet.
+func quake_hits(now: int, feet: Vector2, at: Vector2, r: float) -> bool:
+	return quake_r > 0.0 and now == landed_tick + 1 and feet.distance_to(at) <= quake_r + r
+
+
+## The way out of the coming landing's quake for a body at `at` (radius `r`), or zero.
+func quake_away(at: Vector2, r: float) -> Vector2:
+	var coming: bool = lurch == Lurch.CROUCH or lurch == Lurch.PUSH
+	if quake_r <= 0.0 or not coming or land_at.distance_to(at) > quake_r + r:
+		return Vector2.ZERO
+	return (at - land_at).normalized() if at.distance_to(land_at) > 0.05 else Vector2.UP
 
 
 ## A lurch is due: off cooldown, Rivet beyond `beyond` m, and far (dash.when_m) or a kiter.
@@ -110,3 +140,4 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(beat)
 	out.put_32(_ready)
 	out.put_float(_left_m)
+	out.put_float(quake_r)

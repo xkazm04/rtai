@@ -132,6 +132,20 @@ lands, a trunk that hangs back on a start and carries on at a stop. The crane is
 two-part lattice jib over a raised elbow, a cable, the magnet as a striped disc seen from above that trails
 his turns on its cable and settles, a claw arm with three fingers that spread in a tell.
 
+**He learns the player** (`KronkAdapt`, `kronk.json adapt`). When a blow's recovery ends its row's weight is
+scaled: +0.2 if it cost Rivet hp, -0.15 if he got out of it or parried it, between 0.6 and 1.5 times the table
+weight. What works on this player comes back, what he reads is dropped; no row ever leaves the fight.
+
+**The delayed slam** (`magnet_slam_slow`, both phases). The slam's ring, told 1.55 s instead of 1.0 s: the ring
+is on the floor from the first tick and fills more slowly, so a roll thrown on the slam's rhythm ends inside
+it. Weight 1 (3 more per level of `roll_spam`), cooldown 7 s.
+
+**The storm is a different fight** (`kronk.json storm`, phase 2). His lurch lands as a quake: 4.6 m round his
+feet for 8 hp, told by a vermilion ring on the landing spot from the crouch's first tick (0.65 s for a full
+lurch), answered by a roll or a step out, not by the guard. The landing spot is fixed when he crouches (it is
+in phase 1 too: the lurch commits). The lurch's cooldown is 0.6 times as long and the halo turns twice as
+fast. So the yard is the giant who reaches for you, and the storm is the giant who comes at you.
+
 ## Known limits
 
 - **Only bots have fought him.** The boss bot's reads are perfect and its rolls are frame-exact;

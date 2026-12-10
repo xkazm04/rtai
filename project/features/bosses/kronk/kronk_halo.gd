@@ -14,6 +14,8 @@ var cultists: int = 0
 var angle: float = 0.0
 var shot: int = 0
 var hurls: int = 0
+## The storm turns the ring faster (KronkMoves.phase_entered).
+var spin_k: float = 1.0
 ## The tick of the last hurl (views fling the scrap on it), -1 before the first.
 var hurl_tick: int = -1
 ## One per slot: the chunk's body, or null while the slot is empty.
@@ -51,7 +53,7 @@ func step(centre: Vector2) -> void:
 		if _slots[i] != null and not _slots[i].alive():
 			_slots[i] = null
 			shot += 1
-	angle = wrapf(angle + tuning.spin, 0.0, TAU)
+	angle = wrapf(angle + tuning.spin * spin_k, 0.0, TAU)
 	if count() >= want():
 		_regrow = regrow_ticks()
 	else:

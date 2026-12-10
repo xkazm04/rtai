@@ -104,3 +104,35 @@ Mistakes: I edited scripts while a numbers batch was running, twice; the second 
 Seen in `build/film/c4-human32` (human duel bot, 32 px/m): the crane now reads as a crane; hit bursts appear
 on the stuck magnet. Bad: Rivet standing behind Kronk is drawn on his chest (the body is 9 m of sprite), and
 the halo's flat chunks clutter the picture. Next: fade the trunk when Rivet is behind it; then the halo.
+Committed 23:31 as 9fa9ea426. Numbers n37-c3 (duel, humanduel 1-3; the bot aims at a stuck magnet in reach):
+duel 3/3, ttk 73, taken 23.6, 0 deaths, dead 43/27/52/0; humanduel 3/3, ttk 86.7, taken 239.3, 6 deaths, dead
+42/26/53/5; magnet hits 10-31 a fight (12-42 hp, mostly the bot's pistol at 1 hp a round), jams 0 for the
+perfect bot and 1-2 a fight for the human bot. The bots barely melee the magnet (they stand at his skin), so
+the tables cannot say whether the mechanic is good: only a person can. View: Rivet behind the body now shows
+through it (`hides_rivet`), halo chunks passing behind him are drawn under the body.
+
+## 23:40 cycle 4: he learns the player, and a delayed slam (running numbers on all five bots)
+
+- `KronkAdapt` (sim, brain only): on `attack_recovered` the row's weight is scaled +0.3 if the blow reached Rivet,
+  -0.15 if he got out, clamped 0.6..1.8 of the table weight.
+- New row `magnet_slam_slow` (both phases, weight 1, answers roll_spam 3 / hug 1, cooldown 7 s): the slam's ring
+  told 1.55 s instead of 1.0 s (lead 0.35 s); in `kronk.json` reach + magnet rows.
+- First numbers with adapt judging by "the zone reached him" (n37-c4 run 1, thrown away): the duel bot blocks
+  the claw, so claw rows went to 1.8 although they cost it almost nothing; the orbit bot took 490 hp and died
+  9 times in 2 fights (270 / 4 at the baseline) because sweep and pull saturated at 1.8. Changed: a blow counts
+  as working only if it cost Rivet hp (`BossHook.landed`, handed in by KronkHook; a parried blow is a loss),
+  gain 0.2, most 1.5.
+- The storm (phase 2): the lurch's landing spot is fixed when the crouch begins and the landing is a quake
+  (4.6 m, 8 hp, a late hit: roll or step out), told by a ring from the crouch's first tick; lurch cooldown x0.6,
+  halo spin x2. While the magnet is jammed the lurch cooldown is x0.5 in either phase (the first numbers showed
+  the human bot's >= 2 s calm stretches going from 4 to 8: a jammed Kronk 15 m from Rivet had nothing to do).
+- Film `build/film/c5-storm-kite` (--phase=2, kite bot): four lurches in 15 s, each with its ring on the floor
+  before he moves; still at `gtai-masters/n37/kronk/c4_storm_lurch_quake_t228-276.png`.
+- Numbers n37-c4 (`evidence/bosses/n37-c4-kronk.json`; duel, humanduel 1-3; flank 1-2), against n37-base:
+  duel 3/3 ttk 76.1 (74.3) taken 41.9 (41.8) deaths 0, dead 45/27/57/0; humanduel 3/3 ttk 86 (83.6) taken
+  227 (220) deaths 5 (5), dead 54/31/46/4; orbit 2/2 ttk 215 taken 377 (270) deaths 5 (4); hug 2/2 ttk 183
+  taken 281 (292) deaths 4 (5); kite 1/2 (0/2) taken 427 (345) deaths 7 (5), 43-44 lurches a fight. The duel
+  is as hard as it was; distance costs more (the storm's lurch). Dead time has NOT moved: the 1-2 s bucket is
+  heavy recoveries (0.9-1.4 s) plus the 0.35 s gap. Next cycle: that.
+- Where the human bot's damage comes from (3 fights, raw): slam 8 of 27 landed = 208 hp, sweep 8 of 15 = 160,
+  stomp 7 of 7 = 98, twin 4 of 7 = 88, jab 8 of 17 = 72. The slam at 26 hp is a quarter of Rivet's health.

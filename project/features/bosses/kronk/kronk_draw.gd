@@ -86,6 +86,21 @@ func halo(ci: CanvasItem, f: BossFight, h: KronkHalo, behind: bool) -> void:
 		_scrap(ci, Ink.px(fly) + Vector2(0.0, -1.2 * p * (1.0 - k)), 0.7 * p, Vector2(k * 9.0, i))
 
 
+## The storm lurch's landing, told on the floor from the crouch's first tick: a vermilion ring
+## of the quake's radius round the landing spot that fills as he comes.
+func quake(ci: CanvasItem, st: KronkStride, t: KronkTuning) -> void:
+	var coming: bool = st.lurch == KronkStride.Lurch.CROUCH or st.lurch == KronkStride.Lurch.PUSH
+	if st.quake_r <= 0.0 or not coming:
+		return
+	var at: Vector2 = px(st.land_at)
+	var done: float = float(st.beat) / float(maxi(t.crouch_ticks, 1)) * 0.4
+	if st.lurch == KronkStride.Lurch.PUSH:
+		done = 0.4 + 0.6 * clampf(float(st.beat) / 27.0, 0.0, 1.0)
+	ci.draw_circle(at, st.quake_r * PX, Color(Ink.VERMILION, 0.16))
+	ci.draw_circle(at, st.quake_r * PX * done, Color(Ink.VERMILION, 0.22))
+	ci.draw_arc(at, st.quake_r * PX, 0.0, TAU, 56, Color(Ink.VERMILION, 0.9), 4.0)
+
+
 ## The solid scrap heaps.
 func heaps(ci: CanvasItem, boxes: Array[Rect2]) -> void:
 	for b: Rect2 in boxes:

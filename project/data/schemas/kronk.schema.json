@@ -3,6 +3,38 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
+    "adapt": {
+      "additionalProperties": false,
+      "properties": {
+        "gain": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "least": {
+          "maximum": 1,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "loss": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "most": {
+          "maximum": 5,
+          "minimum": 1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "gain",
+        "least",
+        "loss",
+        "most"
+      ],
+      "type": "object"
+    },
     "doc": {
       "minLength": 1,
       "type": "string"
@@ -140,6 +172,11 @@
           "minimum": 1,
           "type": "number"
         },
+        "jam_lurch_cd_k": {
+          "maximum": 5,
+          "minimum": 0.1,
+          "type": "number"
+        },
         "jam_s": {
           "maximum": 60,
           "minimum": 0,
@@ -166,6 +203,7 @@
       "required": [
         "hp_k",
         "jam_hp",
+        "jam_lurch_cd_k",
         "jam_s",
         "radius_m",
         "rows",
@@ -237,6 +275,44 @@
       "const": "gtai.kronk/1",
       "type": "string"
     },
+    "storm": {
+      "additionalProperties": false,
+      "properties": {
+        "halo_spin_k": {
+          "maximum": 10,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "lurch_cd_k": {
+          "maximum": 5,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "phase": {
+          "maximum": 9,
+          "minimum": 0,
+          "type": "number"
+        },
+        "quake_damage": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "quake_radius_m": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "halo_spin_k",
+        "lurch_cd_k",
+        "phase",
+        "quake_damage",
+        "quake_radius_m"
+      ],
+      "type": "object"
+    },
     "weight": {
       "additionalProperties": false,
       "properties": {
@@ -289,6 +365,7 @@
     }
   },
   "required": [
+    "adapt",
     "doc",
     "halo",
     "heaps",
@@ -297,6 +374,7 @@
     "pull",
     "reach",
     "schema",
+    "storm",
     "weight"
   ],
   "title": "Kronk's own numbers (features/bosses/kronk)",

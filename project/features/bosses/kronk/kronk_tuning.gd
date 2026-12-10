@@ -47,6 +47,21 @@ var magnet_hp_k: float = 1.0
 var magnet_jam_hp: float = 30.0
 var magnet_jam_ticks: int = 420
 var magnet_rows: Array[StringName] = []
+## Jammed, his lurch comes back this much sooner.
+var jam_lurch_cd_k: float = 0.5
+## How he learns the player (`adapt`): a row's weight scale gains this when its blow reached
+## Rivet, loses this when he got out, and stays between least and most.
+var adapt_gain: float = 0.3
+var adapt_loss: float = 0.15
+var adapt_least: float = 0.6
+var adapt_most: float = 1.8
+## The storm (`storm`): from this phase index on his lurch lands as a quake (radius, damage),
+## its cooldown is scaled, and the halo turns faster.
+var storm_phase: int = 1
+var quake_radius_m: float = 4.6
+var quake_damage: float = 8.0
+var storm_lurch_cd_k: float = 0.6
+var storm_spin_k: float = 2.0
 ## The solid scrap heaps, as rects round the arena's centre.
 var heaps: Array[Rect2] = []
 var errors: Array[String] = []
@@ -73,6 +88,17 @@ static func from_table(t: DataTable) -> KronkTuning:
 	s.pull_stop_m = t.num(p, "stop_m")
 	_read_weight(t, s)
 	_read_magnet(t, s)
+	var st: Dictionary = t.object(t.raw, "storm")
+	s.storm_phase = t.integer(st, "phase")
+	s.quake_radius_m = t.num(st, "quake_radius_m")
+	s.quake_damage = t.num(st, "quake_damage")
+	s.storm_lurch_cd_k = t.num(st, "lurch_cd_k")
+	s.storm_spin_k = t.num(st, "halo_spin_k")
+	var a: Dictionary = t.object(t.raw, "adapt")
+	s.adapt_gain = t.num(a, "gain")
+	s.adapt_loss = t.num(a, "loss")
+	s.adapt_least = t.num(a, "least")
+	s.adapt_most = t.num(a, "most")
 	for row: Variant in t.array(t.raw, "heaps"):
 		var h: Dictionary = row if row is Dictionary else {}
 		var size: Vector2 = t.vec(h, "size")
@@ -115,5 +141,6 @@ static func _read_magnet(t: DataTable, s: KronkTuning) -> void:
 	s.magnet_hp_k = t.num(m, "hp_k")
 	s.magnet_jam_hp = t.num(m, "jam_hp")
 	s.magnet_jam_ticks = BossAttack.ticks(t.num(m, "jam_s"))
+	s.jam_lurch_cd_k = t.num(m, "jam_lurch_cd_k")
 	for id: Variant in t.array(m, "rows"):
 		s.magnet_rows.append(StringName(str(id)))

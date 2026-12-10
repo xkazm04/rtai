@@ -19,6 +19,8 @@ var pull_end: StringName = &""
 var stride: KronkStride = KronkStride.new()
 ## The magnet as a body Rivet can hit while a slam has it in the ground, and its jam.
 var magnet: KronkMagnet = KronkMagnet.new(tuning)
+## What works on this Rivet comes back, what he reads is dropped.
+var adapt: KronkAdapt = KronkAdapt.new(tuning)
 ## The arena record's centre (the heaps lie round it): set once by bind().
 var yard_origin: Vector2 = Vector2.ZERO
 var _heaps: Array[Rect2] = []
@@ -31,6 +33,7 @@ func bind(f: BossFight, _rng: RngRegistry) -> void:
 	halo.fill(f.body.pos)
 	var errs: Array[Error] = [
 		f.attack_active.connect(_on_active.bind(f)),
+		f.attack_recovered.connect(adapt.note.bind(f)),
 		f.defeated.connect(func() -> void: halo.hurl(f.now())),
 	]
 	assert(errs.all(func(e: Error) -> bool: return e == OK))
@@ -38,16 +41,19 @@ func bind(f: BossFight, _rng: RngRegistry) -> void:
 
 ## Every tick, every state: a reach attack's ring goes out on the floor on the tell's first
 ## tick, the halo turns, and the hurl waits for a halo worth hurling.
-func tick(f: BossFight, target: Vector2, _target_r: float) -> float:
+func tick(f: BossFight, target: Vector2, target_r: float) -> float:
 	if f.state == BossFight.State.WINDUP and f.t == 1 and f.attack.id in tuning.reach_attacks:
 		f.origin = reach_spot(f, target)
 		f.locked = true
 	halo.step(f.body.pos)
 	magnet.step(f)
+	var quake: float = 0.0
+	if stride.quake_hits(f.now(), f.body.pos, target, target_r):
+		quake = tuning.quake_damage  # the storm lurch came down beside him
 	if halo.count() < tuning.hurl_min and tuning.hurl_attack != &"":
 		var ready: int = f.ready_at.get(tuning.hurl_attack, 0)
 		f.ready_at[tuning.hurl_attack] = maxi(ready, f.now() + 2)
-	return 0.0
+	return quake
 
 
 ## Between blows under --boss-brain: his own walk and lurch (KronkStride), not the default.
@@ -100,6 +106,21 @@ func release(why: StringName) -> void:
 	pull_end = why
 
 
+## The storm (under --boss-brain): his lurch lands as a quake and comes more often, the halo
+## turns faster.
+func phase_entered(f: BossFight, phase: int) -> void:
+	if f.brain == null or phase < tuning.storm_phase:
+		return
+	stride.quake_r = tuning.quake_radius_m
+	stride.cd_k = tuning.storm_lurch_cd_k
+	halo.spin_k = tuning.storm_spin_k
+
+
+## The way out of a storm lurch's coming landing (the bot reads it like a tell).
+func threat_away(at: Vector2, r: float) -> Vector2:
+	return stride.quake_away(at, r)
+
+
 func solids() -> Array[Rect2]:
 	return _heaps
 
@@ -114,6 +135,7 @@ func telemetry() -> Dictionary:
 		"magnet_hits": magnet.hits,
 		"magnet_taken": magnet.taken,
 		"jams": magnet.jams,
+		"adapt": adapt.k.duplicate(),
 	}
 
 
@@ -126,6 +148,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 		stride.write_state(out)
 	if magnet.used:
 		magnet.write_state(out)
+	if adapt.used:
+		adapt.write_state(out)
 
 
 func _on_active(id: StringName, f: BossFight) -> void:

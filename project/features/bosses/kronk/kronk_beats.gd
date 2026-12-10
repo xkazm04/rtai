@@ -31,7 +31,8 @@ func watch(f: BossFight, moves: KronkMoves) -> void:
 		return
 	if moves.stride.landed_tick > _landed:  # the lurch comes down on both feet
 		_landed = moves.stride.landed_tick
-		_thud(f, f.body.pos, KronkSteps.HEAVY, KronkSound.LAND)
+		var heavy: float = STOMP if moves.stride.quake_r > 0.0 else KronkSteps.HEAVY
+		_thud(f, f.body.pos, heavy, KronkSound.LAND)
 	if moves.magnet.hit_tick > _hit:
 		_hit = moves.magnet.hit_tick
 		clangs += 1

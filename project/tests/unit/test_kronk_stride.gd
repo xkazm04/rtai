@@ -83,6 +83,7 @@ func test_the_lurch_crouches_pushes_and_lands() -> void:
 	@warning_ignore("return_value_discarded")
 	_run(far, 28)
 	assert_almost_eq(_fight.body.pos.x, 5.0, 0.0001, "5 m at 11 m/s is 28 ticks")
+	assert_almost_eq(_moves.stride.land_at.x, 5.0, 0.0001, "the spot fixed when he crouched")
 	assert_eq(_moves.stride.lurch, KronkStride.Lurch.LAND)
 	assert_eq(_moves.stride.landed_tick, _tick)
 	assert_eq(_fight.state, BossFight.State.IDLE)
@@ -117,4 +118,4 @@ func test_the_stride_and_the_magnet_are_hashed_only_under_the_brain() -> void:
 	_run(Vector2(9.0, 0.0), 1)
 	var used: StreamPeerBuffer = StreamPeerBuffer.new()
 	_moves.write_state(used)
-	assert_eq(used.get_size() - fresh.get_size(), 20 + 12, "the stride's 20 bytes, the magnet's 12")
+	assert_eq(used.get_size() - fresh.get_size(), 24 + 12, "the stride's 24 bytes, the magnet's 12")
