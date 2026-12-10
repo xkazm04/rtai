@@ -73,3 +73,19 @@ func test_the_last_phase_has_its_own_blow_and_runs_hot() -> void:
 	f.state = BossFight.State.IDLE
 	foot._rage(f)  # the fight's tick is 0: a steam tick
 	assert_eq(foot.motion.marks.size(), 1, "the press runs hot")
+
+
+func test_a_parried_blow_is_remembered_for_the_view() -> void:
+	var f: BossFight = _fight()
+	var km: KingMoves = f.moves as KingMoves
+	var a: BossAttack = f.spec.attacks[&"press_jab"]
+	f.attack = a
+	f.state = BossFight.State.ACTIVE
+	f.t = 2
+	km.wits.watch(f)
+	f.landed = true
+	f.state = BossFight.State.RECOVER  # cut short at tick 2 of 7: a parry
+	f.t = 1
+	km.wits.watch(f)
+	assert_eq(km.wits.met, KingMemory.PARRIED)
+	assert_eq(km.wits.memory.tally[KingMemory.PARRIED], 1)

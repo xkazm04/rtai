@@ -119,3 +119,8 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
 - Sounds for the marks through BossMusic's AudioService (a second service would steal the listener): footstep,
   ghost_press_land, tyre_screech. Verified only as RMS differences in the movie's audio (film.sh KING_WAV=1);
   NOT heard. If it grates, `KingGroundFx.CUES = {}` silences it.
+
+## Cycle 9 (00:25 - 00:35): a parry shows on his plate
+- `KingWits.met` (how the blow he recovers from was met), `KingPlates._knocked` (a parried plate swings 1.3 rad off
+  its line and sags back), a harder rock of his body; signs (stars, roar) split to `king_signs.gd` for the size cap.
+- By eye (c9-parry/parried_jab_64ppm.png): reads at a glance at 64 px/m.

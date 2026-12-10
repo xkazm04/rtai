@@ -22,6 +22,9 @@ const CHEST_M: float = 1.05
 const BACK_M: float = 0.45
 const REACH_K: float = 0.82
 const RETRACT_K: float = 0.45
+## A parried plate swings this far off its line over this share of the recovery.
+const TURNED_RAD: float = 1.3
+const TURNED_K: float = 0.7
 const STYLES: Dictionary[StringName, StringName] = {
 	&"press_jab": &"jab",
 	&"press_jab_b": &"jab",
@@ -33,12 +36,6 @@ const STYLES: Dictionary[StringName, StringName] = {
 	&"royal_charge": &"ram",
 	&"charge": &"ram",
 }
-const STARS: int = 3
-## The roar as he goes into his last phase: danger rings off him through the transition.
-const ROAR_RINGS: int = 3
-const ROAR_M: float = 4.5
-const STAR_M: float = 0.55
-const CROWN_M: float = 2.5
 
 var fight: BossFight = null
 ## He is on the throne: only the stars of a broken stance show (the car's rows are the car's).
@@ -75,11 +72,11 @@ func _draw() -> void:
 		return
 	var at: Vector2 = BossView.ink_px(fight.body.pos)
 	if fight.state == BossFight.State.DOWN:
-		_stars(at + (ViewMode.shared().lift_px(KingCarStack.ROOF_M) if riding else Vector2.ZERO))
+		KingSigns.stars(self, fight, at + (_roof() if riding else Vector2.ZERO))
 	if riding or fight.state == BossFight.State.DOWN:
 		return
 	if fight.state == BossFight.State.TRANSITION:
-		_roar(at)
+		KingSigns.roar(self, fight, at)
 		return
 	var a: BossAttack = fight.attack
 	var style: StringName = STYLES.get(a.id, &"") if a != null else &""
@@ -101,10 +98,32 @@ func _draw() -> void:
 			var reach: float = a.range_m * REACH_K
 			var t: Vector2 = throw_m(style, fight.state, k, reach)
 			var arm: int = KingPoses.ARMS.get(a.id, BodyPlan.L)
+			var turned: bool = fight.state == BossFight.State.RECOVER and _parried()
 			for hand: float in [-1.0, 1.0]:
 				var mine: bool = arm == 2 or (hand < 0.0) == (arm == BodyPlan.L)
-				if mine and (fight.state != BossFight.State.RECOVER or k < RETRACT_K):
+				if mine and turned and k < TURNED_K:
+					_knocked(at, reach, hand, k / TURNED_K)
+				elif mine and (fight.state != BossFight.State.RECOVER or k < RETRACT_K):
 					_throw(at, t, hand, k)
+
+
+## Rivet's parry turned this blow (KingWits.met).
+func _parried() -> bool:
+	var km: KingMoves = fight.moves as KingMoves
+	return km != null and km.wits.met == KingMemory.PARRIED
+
+
+## A parried plate: struck off its line, it swings wide on its piston and sags back.
+func _knocked(at: Vector2, reach: float, hand: float, k: float) -> void:
+	var p: float = BossView.INK_PX_PER_M
+	var off: float = hand * TURNED_RAD * (1.0 - (1.0 - k) * (1.0 - k))
+	var dir: Vector2 = fight.aim.rotated(off)
+	var shoulder: Vector2 = at + fight.aim.orthogonal() * hand * SHOULDER_M * p
+	_plate(shoulder, at + dir * reach * lerpf(1.0, 0.45, k) * p, CHEST_M * (1.0 - 0.5 * k), 1.0)
+
+
+func _roof() -> Vector2:
+	return ViewMode.shared().lift_px(KingCarStack.ROOF_M)
 
 
 func _progress(a: BossAttack) -> float:
@@ -176,25 +195,3 @@ func _slam(a: BossAttack, k: float) -> void:
 	var side: Vector2 = fight.aim.orthogonal() * a.radius_m * 0.3 * BossView.INK_PX_PER_M
 	for hand: float in [-1.0, 1.0]:
 		_plate(at + side * hand, at + side * hand, 0.1, 1.35)
-
-
-## Three coins circling over the crown of a King who is DOWN.
-func _stars(at: Vector2) -> void:
-	var up: Vector2 = ViewMode.shared().lift_px(CROWN_M)
-	for i: int in STARS:
-		var ang: float = float(fight.now()) * 0.14 + TAU * float(i) / float(STARS)
-		var c: Vector2 = (
-			at + up + Vector2(cos(ang), sin(ang) * 0.4) * STAR_M * BossView.INK_PX_PER_M
-		)
-		draw_circle(c, 6.0, BossView.INK_INK)
-		draw_circle(c, 4.6, GOLD)
-		draw_circle(c + Vector2(-1.4, -1.4), 1.6, GOLD_HI)
-
-
-## The last stand's roar: vermilion (danger) rings off him while the phase turns.
-func _roar(at: Vector2) -> void:
-	for i: int in ROAR_RINGS:
-		var k: float = fposmod(float(fight.t) / 40.0 + float(i) / float(ROAR_RINGS), 1.0)
-		var r: float = (0.6 + ROAR_M * k) * BossView.INK_PX_PER_M
-		draw_arc(at, r, 0.0, TAU, 40, Color(BossView.INK_INK, (1.0 - k) * 0.8), 11.0)
-		draw_arc(at, r, 0.0, TAU, 40, Color(BossView.INK_VERMILION, 1.0 - k), 7.0)

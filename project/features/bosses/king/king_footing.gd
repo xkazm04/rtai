@@ -6,6 +6,7 @@ extends RefCounted
 
 const META: StringName = &"king_motion"
 const PUMP_EVERY: int = 30
+const PARRY_ROCK: float = 2.2
 ## Under a card view the rig's top-down arm parts hang out beside his bust like a placard on a
 ## stick (the hand part is the press plate); true hides them: KingPlates shows his plates.
 const HIDE_ARMS: bool = true
@@ -68,6 +69,10 @@ func _struck(fight: BossFight) -> void:
 		motion.rock(away)
 		motion.marks.append([&"coins", b.pos, away])
 	_hurt_seen = b.hurt_tick
+	var km: KingMoves = fight.moves as KingMoves
+	var turned: bool = km != null and km.wits.met == KingMemory.PARRIED
+	if turned and fight.state == BossFight.State.RECOVER and fight.t == 1:
+		motion.rock(away * PARRY_ROCK)  # his blow was turned: he reels
 	var down: bool = fight.state == BossFight.State.DOWN
 	if down and not _down:
 		motion.marks.append([&"purse", b.pos, away])

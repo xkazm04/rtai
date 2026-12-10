@@ -7,6 +7,9 @@ extends RefCounted
 
 var rhythm: KingRhythm = KingRhythm.new()
 var memory: KingMemory = KingMemory.new()
+## How the blow he is recovering from was met (KingMemory's outcome; &"" before any): the view
+## shows a parried plate knocked aside.
+var met: StringName = &""
 var _base: Dictionary = {}
 var _was_state: BossFight.State = BossFight.State.IDLE
 var _was_t: int = 0
@@ -43,7 +46,8 @@ func watch(f: BossFight) -> void:
 	if f.state == BossFight.State.RECOVER and f.t == 1 and a != null:
 		var parried: bool = _was_state == BossFight.State.ACTIVE and _was_t < a.active
 		var blocked: bool = brain != null and brain.blocked > _blocked
-		memory.note(f.spec, a, KingMemory.outcome(f.landed, parried, blocked))
+		met = KingMemory.outcome(f.landed, parried, blocked)
+		memory.note(f.spec, a, met)
 	_blocked = brain.blocked if brain != null else 0
 	_was_state = f.state
 	_was_t = f.t

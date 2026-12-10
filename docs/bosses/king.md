@@ -251,3 +251,5 @@ At the base the fight on foot was one string on repeat: of the human bot's 89 pi
   footfalls of the run, the push-off and the stop are `footstep`, a landing is `ghost_press_land`, a sliding or
   spinning tyre is `tyre_screech` (`KingGroundFx.CUES`). Checked only as a difference in the film's audio track,
   not by ear.
+- A parried blow shows: the thrown plate is knocked 1.3 rad off its line and sags back over 0.7 of the recovery
+  (`KingPlates._knocked`, from `KingWits.met`), and he reels (2.2 x the rock of a hit).
