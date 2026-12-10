@@ -159,4 +159,10 @@ func test_the_tyres_mark_a_slide_and_dust_a_launch() -> void:
 		var kind: StringName = m[0]
 		tyres += 1 if kind == KingGroundFx.TYRE else 0
 	assert_eq(tyres, 4, "a slide: all four tyres mark")
+	sway.marks.clear()
+	d.vel = Vector2(300.0, 400.0)  # a snap of the numbers must not draw a line across the street
+	sway.step(f, d, 2, false)
+	for m: Array in sway.marks:
+		var reach: Vector2 = m[2]
+		assert_lte(reach.length(), KingCarSway.MARK_MAX_M + 0.001)
 	assert_eq(KingCarSway.wheel(Vector2.ZERO, Vector2.RIGHT, 3), Vector2(0.3 * 6.6, -1.25))

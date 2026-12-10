@@ -34,6 +34,7 @@ var drive: KingCarDrive = KingCarDrive.new()
 ## n37: his rhythm, memory and per-phase reactions; inert until armed.
 var wits: KingWits = KingWits.new()
 var steps: KingSteps = KingSteps.new()  # n37: the sidestep and the cut-off
+var _spin_from: Vector2 = Vector2.RIGHT
 
 
 func _init() -> void:
@@ -130,7 +131,9 @@ func _drive(f: BossFight, brain: BossBrain) -> void:
 ## a roll is the fight's own rule now: BossFight.step holds any blow met by i-frames.)
 func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 	if duel != null and f.attack.id == duel.spin:
-		f.body.facing = f.aim.rotated(TAU * float(f.t) / float(maxi(f.attack.active, 1)))
+		if f.t <= 1:  # n37: it whips round from where it points, not from a snap onto the aim
+			_spin_from = drive.heading if drive.on() else f.aim
+		f.body.facing = _spin_from.rotated(TAU * float(f.t) / float(maxi(f.attack.active, 1)))
 		drive.heading = f.body.facing
 	var from: Vector2 = f.body.pos
 	var struck: bool = super.active_step(f, target, target_r)
@@ -184,6 +187,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 		drive.write_state(out)
 		wits.write_state(out)
 		steps.write_state(out)
+		out.put_float(_spin_from.angle())
 
 
 func telemetry() -> Dictionary:

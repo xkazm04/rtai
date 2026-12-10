@@ -136,3 +136,14 @@ base `df26dcc87`. Brief: `gtai-n37/briefs/common.md` + `king.md`. Takes: `gtai-m
 - The slam's tell was two 0.5 m accent plates; now both press plates rise over his crown on pistons and come down
   (c11-slam/). Found on the way: his card is drawn ~7 m "tall" by the view's lift scale, so heights for anything
   drawn over him are in that scale; and KingPlates at z 41 was sorted BEHIND him by the rig depth levels (z 900).
+- c7 numbers (597f890d9): duel 3/3 56.5 s taken 17.6, 0 deaths; humanduel 3/3 65.3 s taken 158.4, 3 deaths; orbit
+  2/2 149.6 s taken 69; hug 2/2 155.6 s taken 296, 5 deaths; kite 2/2 149.1 s taken 158, 2 deaths. Entropy 3.1-3.5.
+  NOTE: `instant_n` in the feel block now counts only the LAST phase (each phase builds its own BossReactions), so
+  it reads 4-6 where the base read ~30: a telemetry undercount, not fewer reactions.
+- Looked at a whole fight under `--boss-cam` (c11-full, 64.6 s, 1 death). Per phase (seed 1): car 19.1 s, idle 9 %,
+  longest idle 0.6 s; court 31.8 s, idle 30 %, longest 5.7 s (Rivet's death and his walk back: mean distance
+  14 m); last 13.8 s, idle 8 %. The frenzy slam fired once.
+  Seen and fixed: tyre marks drew lines across the whole street when the car's heading snapped (the spin started
+  from a snap onto the aim): marks are capped at 1.3 m and the spin now turns from the car's own heading.
+  Seen and NOT mine to fix: after a death the bot respawns at the boulevard's west edge and the rest of the fight
+  is fought in that corner with half the screen off the floor.

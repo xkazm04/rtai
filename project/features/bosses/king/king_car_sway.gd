@@ -19,6 +19,9 @@ const LAUNCH_MPS2: float = 8.0
 const BRAKE_MPS2: float = -20.0
 const SLIDE_MPS: float = 1.2
 const MARK_EVERY: int = 2
+## No tyre mark is longer than this (a heading that snaps, a ram's first tick, would draw a
+## line across the street).
+const MARK_MAX_M: float = 1.3
 ## The wheels along the car (KingCarStack.WHEELS_K) and its size (KingBodyView), metres.
 const WHEELS_K: Array[float] = KingCarStack.WHEELS_K
 const LEN_M: float = 6.6
@@ -77,6 +80,6 @@ func _tyres(at: Vector2, d: KingCarDrive, spinning: bool, yaw: float) -> void:
 		if spinning:  # the wheel sweeps a circle round the car's middle
 			covered = (w - at).orthogonal() * yaw * SimClock.TICK_DT * float(MARK_EVERY)
 		if sliding or (braking and front):
-			marks.append([&"tyre", w, covered])
+			marks.append([&"tyre", w, covered.limit_length(MARK_MAX_M)])
 		if not front and (launch or sliding or d.speed > KingCarDrive.TELL_MPS):
 			marks.append([&"tyre_dust", w, d.heading])
