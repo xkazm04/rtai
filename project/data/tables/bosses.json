@@ -2439,6 +2439,8 @@
           "aim_lock_s": 0.1,
           "answers": {
             "hug": 0.5,
+            "kite": -0.8,
+            "orbit": -0.5,
             "roll_spam": 2,
             "turtle": 4
           },

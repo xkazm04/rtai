@@ -9,6 +9,8 @@ extends BossView
 
 const HIT_SHOVE: float = 26.0
 const MAX_STEPS: int = 4
+## His forearms ride this share of the way up to his shoulder line.
+const ARMS_K: float = 0.6
 ## The thug card's gunmetal lifted toward the sheet's rusty tan, so he reads against the lot.
 const RUST: Color = Color(1.0, 1.0, 1.0)
 ## Overheated, his whole body burns toward amber (the heat is on him, never on the floor).
@@ -21,6 +23,7 @@ var _cast: Node2D = Node2D.new()
 var _card: TorqueCard = null
 var _fx: TorqueFx = TorqueFx.new()
 var _dust: TorqueDust = TorqueDust.new()
+var _strikes: TorqueStrikeFx = TorqueStrikeFx.new()
 var _rig: CutRig = null
 var _tick: int = -1
 var _last: Vector2 = Vector2.ZERO
@@ -38,6 +41,8 @@ func _ready() -> void:
 	_dust.z_index = -2
 	_cast.add_child(_dust)
 	_cast.add_child(_fx)
+	_strikes.z_index = 2
+	_cast.add_child(_strikes)
 
 
 func _process(_delta: float) -> void:
@@ -55,6 +60,11 @@ func _process(_delta: float) -> void:
 		_rig.visible = sheets == null
 	_fx.shoulders = _card.shoulders() if sheets != null and _card != null else Vector2.INF
 	_fx.follow(fight, moves(), sheets != null)
+	var ground: Vector2 = fight.body.pos * SimConst.PX_PER_M
+	var arms: Vector2 = (
+		(_fx.shoulders - ground) * ARMS_K if _fx.shoulders.is_finite() else Vector2.ZERO
+	)
+	_strikes.follow(fight, arms)
 
 
 func _pose_card(sheets: CastCards.Sheets) -> void:

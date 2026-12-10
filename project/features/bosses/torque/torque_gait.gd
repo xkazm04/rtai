@@ -4,18 +4,21 @@ extends RefCounted
 ## A sprinter on spring legs never slides: beyond a prowl he BOUNDS. His dash in is a row of low
 ## bounds, the hop back one arc, the dart of a spin a skip, the wall-kick's second half one high
 ## LEAP, the lunge a low charge; a blow that shoves him is a SHOVE (his soles skid, no lift);
+## forwards at speed he RUNS in low bounds (the walk cycle would blur);
 ## sideways or backwards at a prowl he SHUFFLES like a boxer (small quick skips, his guard to
 ## Rivet: a walk cycle drawn across its own travel is the slide this class exists to end). Each
 ## push-off, footfall, landing and skid is an event for the dust (TorqueDust); a landing plants
 ## him (a short squash). The card lifts, leans and squashes by what this says.
 
-enum Kind { PROWL, BOUND, HOP, DART, LEAP, LUNGE, SHOVE, SHUFFLE }
+enum Kind { PROWL, BOUND, HOP, DART, LEAP, LUNGE, SHOVE, SHUFFLE, RUN }
 enum Mark { PUSH, STEP, LAND, SKID }
 
 ## Slower than this he is not travelling (a turn on the spot, a nudge).
 const MOVING_MPS: float = 1.5
 ## Ground covered per bound when the move gives no span of its own (the dash: one zig of his weave).
-const STRIDE_M: Dictionary[Kind, float] = {Kind.BOUND: 2.4, Kind.LUNGE: 3.6, Kind.SHUFFLE: 0.55}
+const STRIDE_M: Dictionary[Kind, float] = {
+	Kind.BOUND: 2.4, Kind.LUNGE: 3.6, Kind.SHUFFLE: 0.55, Kind.RUN: 1.7
+}
 ## A span longer than this is covered in equal bounds, not one floating arc.
 const LONGEST_M: float = 3.4
 ## The top of a full bound (m); shorter spans rise in proportion (never under SHORT_K of it).
@@ -25,10 +28,15 @@ const LIFT_M: Dictionary[Kind, float] = {
 	Kind.DART: 0.4,
 	Kind.LEAP: 1.2,
 	Kind.LUNGE: 0.1,
-	Kind.SHUFFLE: 0.09
+	Kind.SHUFFLE: 0.09,
+	Kind.RUN: 0.16
 }
 ## Travel more than this far off his facing (cosine) is not a forward walk: he shuffles.
 const FORWARD_DOT: float = 0.64
+## Forwards faster than this the walk cycle would blur (1.4 m a cycle): he RUNS in low bounds.
+const RUN_MPS: float = 4.5
+## A skip or a running bound never lasts under this long (s): a fast shuffle lengthens its skips.
+const SHORTEST_S: float = 0.15
 const FULL_M: float = 2.6
 const SHORT_K: float = 0.3
 const PLANT_TICKS: int = 5
@@ -77,6 +85,11 @@ static func airborne(k: Kind) -> bool:
 	return k != Kind.PROWL and k != Kind.SHOVE
 
 
+## A move that starts and ends without a kick of dust or a landing plant.
+static func quiet(k: Kind) -> bool:
+	return k == Kind.SHUFFLE or k == Kind.RUN
+
+
 ## One sim tick: the body is at `at` (m) and the fight says the move is `want`, covering `span_m`
 ## in all when the move knows it (the hop, a dart, the leap; 0 = unknown).
 func step(at: Vector2, want: Kind, span_m: float = 0.0) -> void:
@@ -88,6 +101,8 @@ func step(at: Vector2, want: Kind, span_m: float = 0.0) -> void:
 	var next: Kind = want if mps >= MOVING_MPS else Kind.PROWL
 	if next != kind:
 		_switch(next, at, span_m)
+	if kind == Kind.SHUFFLE or kind == Kind.RUN:
+		_stride = maxf(STRIDE_M[kind], mps * SHORTEST_S)
 	_ticks += 1
 	if airborne(kind):
 		_fly(at, d.length())
@@ -109,14 +124,14 @@ static func plan(k: Kind, span_m: float) -> Vector2:
 	var stride: float = STRIDE_M[k] if STRIDE_M.has(k) else FULL_M
 	if span_m > 0.0:
 		stride = span_m if k == Kind.LEAP else span_m / float(ceili(span_m / LONGEST_M))
-	var whole: bool = k == Kind.LEAP or k == Kind.SHUFFLE
+	var whole: bool = k in [Kind.LEAP, Kind.SHUFFLE, Kind.RUN]
 	var rise: float = 1.0 if whole else clampf(stride / FULL_M, SHORT_K, 1.0)
 	var top: float = LIFT_M[k] if LIFT_M.has(k) else 0.0
 	return Vector2(stride, top * rise)
 
 
 func _switch(next: Kind, at: Vector2, span_m: float) -> void:
-	if airborne(kind) and kind != Kind.SHUFFLE:
+	if airborne(kind) and not quiet(kind):
 		_plant = PLANT_TICKS
 		marks.append(Event.new(Mark.LAND, at, _dir, clampf(_top / LIFT_M[Kind.HOP], 0.3, 1.0)))
 	kind = next
@@ -127,7 +142,7 @@ func _switch(next: Kind, at: Vector2, span_m: float) -> void:
 		var p: Vector2 = plan(next, span_m)
 		_stride = p.x
 		_top = p.y
-		if next != Kind.SHUFFLE:
+		if not quiet(next):
 			marks.append(Event.new(Mark.PUSH, at, _dir, clampf(_top / LIFT_M[Kind.HOP], 0.3, 1.0)))
 
 
@@ -137,7 +152,7 @@ func _fly(at: Vector2, moved: float) -> void:
 	if floori(_run / _stride) > before:
 		bounds += 1
 		if kind != Kind.SHUFFLE:
-			marks.append(Event.new(Mark.STEP, at, _dir, 0.5))
+			marks.append(Event.new(Mark.STEP, at, _dir, 0.3 if kind == Kind.RUN else 0.5))
 	lift_m = arc(_run, _stride, _top)
 
 
@@ -152,6 +167,11 @@ func _settle(mps: float) -> void:
 		squash = 1.0 + STRETCH * lift_m / _top
 	else:
 		squash = 1.0
+
+
+## A prowl forwards at RUN_MPS or more is a run.
+static func runs(travel: Vector2, facing: Vector2) -> bool:
+	return travel.length() >= RUN_MPS * SimClock.TICK_DT and not shuffles(travel, facing)
 
 
 ## A prowl that travels across or against `facing` is a shuffle, not a walk.

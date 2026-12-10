@@ -129,3 +129,37 @@ func test_broken_or_venting_he_doubles_over_and_between_phases_he_rears() -> voi
 	assert_eq(
 		TorqueCard.pose_row(f, TorqueGait.Kind.SHUFFLE), TorqueCard.TUCK, "the shuffle's guard"
 	)
+
+
+func test_forwards_at_speed_he_runs_in_low_bounds_and_a_fast_shuffle_lengthens() -> void:
+	assert_false(TorqueGait.runs(Vector2.RIGHT * 3.2 * DT, Vector2.RIGHT), "a prowl walks")
+	assert_true(TorqueGait.runs(Vector2.RIGHT * 7.5 * DT, Vector2.RIGHT), "his approach runs")
+	assert_false(TorqueGait.runs(Vector2.RIGHT * 7.5 * DT, Vector2.UP), "sideways is the shuffle")
+	var g: TorqueGait = TorqueGait.new()
+	_run(g, TorqueGait.Kind.RUN, 7.5, 28)  # 3.5 m: two bounds of 1.7 m
+	assert_eq(g.bounds, 2)
+	assert_lte(g.lift_m, 0.16)
+	var fast: TorqueGait = TorqueGait.new()
+	_run(fast, TorqueGait.Kind.SHUFFLE, 7.5, 18)  # 2.25 m in skips of 7.5 x 0.15 = 1.125 m
+	assert_eq(fast.bounds, 2, "nine ticks a skip, never the 0.55 m flutter")
+
+
+func test_a_blow_flashes_through_its_live_window_and_a_little_after() -> void:
+	var spec: BossSpec = BossSpec.shipped(&"torque")
+	var f: BossFight = BossFight.new(spec, RngRegistry.new(5).stream(spec.rng), Vector2.ZERO)
+	f.start()
+	assert_eq(TorqueStrikeFx.progress(f), -1.0, "no attack")
+	f.begin(spec.attacks[&"jab"], Vector2(2, 0))
+	assert_eq(TorqueStrikeFx.progress(f), -1.0, "a tell does not flash")
+	f.state = BossFight.State.ACTIVE
+	f.t = 3
+	var whole: float = float(f.attack.active + TorqueStrikeFx.FADE_TICKS)
+	assert_eq(TorqueStrikeFx.progress(f), 3.0 / whole)
+	f.state = BossFight.State.RECOVER
+	f.t = TorqueStrikeFx.FADE_TICKS
+	assert_eq(TorqueStrikeFx.progress(f), 1.0, "the fade's last tick")
+	f.t += 1
+	assert_eq(TorqueStrikeFx.progress(f), -1.0)
+	f.begin(spec.attacks[&"feint"], Vector2(2, 0))
+	f.state = BossFight.State.ACTIVE
+	assert_eq(TorqueStrikeFx.progress(f), -1.0, "a feint fires nothing")

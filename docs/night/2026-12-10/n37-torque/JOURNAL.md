@@ -110,3 +110,15 @@ C6 his own sheet (after 02:00, one Opus sub-agent, gtai-art/gen.mjs).
   Still weak: when Torque is wedged against a car he is hidden behind it (DOWN next to the sedan showed only his claws).
 - Next: launch the sheet sub-agent at 02:00 (brief to write); meanwhile look at blows landing on Rivet (impact), the 32 px/m
   default view, and the kite/orbit fights (agility).
+
+## Cycle 6 (00:30-00:55) his blows have a body: strike FX, the run  [render; one data line]
+- Film sheet of every attack's key frames (build/take/c5a-h3/attacks.png) showed NONE of his blows had an effect of its
+  own: the burst fired no rivets, the spin had no kick. `TorqueStrikeFx`: thrust + muzzle spark (cones), rivets down the
+  lane (punch 1, burst 5), sweep arc with the whirl (spin), speed lines (lunge), shock ring + cracks (wall-kick). After:
+  build/take/c6b-h3/attacks.png.
+- `TorqueGait.RUN`: forwards over 4.5 m/s low bounds of 1.7 m (he approached at 7.5 m/s on walk cells: 73 ticks in a
+  take); shuffle skips never shorter than 0.15 s.
+- Data: rivet_punch answers kite -0.8, orbit -0.5 (the kite film showed him throwing the 0.9 s punch at a Rivet 8 m away,
+  8 times in 40 s, because the kiter's rolls raised its roll_spam weight). Not yet re-measured.
+- Kite film (build/take/c6a-k1, 32 px/m): against a runner he loops lunge -> spin -> dash -> lunge. One hit in 40 s on the
+  perfect dodger. At 32 px/m with the boss cam both fighters are small in a wide frame; nothing to judge impact by.

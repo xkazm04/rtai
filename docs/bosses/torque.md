@@ -141,6 +141,11 @@ landing throws a ring of grit. The card walks at his own size (the sheet cycles 
 space and is scaled about the world origin). A tell or live blow keeps its pose when Rivet hits him
 (the hit sheet no longer hides the tell). The spin whirls one and a half turns over its live window.
 A walk toward a far Rivet that a car or crate stops now goes round it (`TorqueFootwork.unstick`).
+His blows flash (`TorqueStrikeFx`): a thrust streak and muzzle spark on the jab, cross and hook, a
+rivet down the punch's lane, a string of rivets on the burst, a sweeping arc round the spin, speed
+lines on the lunge, a shock ring with cracks where the wall-kick lands. Motion is cream and steel;
+only a fired rivet is amber. Forwards faster than 4.5 m/s he RUNS in low bounds (the walk cycle
+would blur).
 Measure: `node tools/bosses/take.mjs --boss=torque --out=build/take/x --bot=humanduel --movie`
 then `node tools/bosses/ground.mjs build/take/x`.
 

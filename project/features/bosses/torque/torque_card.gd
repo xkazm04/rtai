@@ -137,6 +137,8 @@ func _step_gait(f: BossFight, moves: TorqueMoves) -> void:
 	var prowling: bool = kind == TorqueGait.Kind.PROWL and _at.is_finite()
 	if prowling and TorqueGait.shuffles(f.body.pos - _at, f.body.facing):
 		kind = TorqueGait.Kind.SHUFFLE
+	elif prowling and TorqueGait.runs(f.body.pos - _at, f.body.facing):
+		kind = TorqueGait.Kind.RUN
 	_at = f.body.pos
 	var span: float = 0.0
 	if kind == TorqueGait.Kind.HOP:
