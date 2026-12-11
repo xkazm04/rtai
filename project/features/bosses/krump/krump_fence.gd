@@ -8,9 +8,13 @@ extends RefCounted
 ## front reaches him (the swing whiffs: the opening his cut and lunge punish, so the riposte is
 ## the picker's own, told like any blow), then the parry is on its own cooldown and the next
 ## swing lands. The DODGE itself (krump.json general.dodge) lives here too: a hop of `m` metres
-## back and to a side over `s`. Sim state: hashed through KrumpMoves.write_state.
+## back and to a side over `s`. The held beat of his cuts is KrumpBeat (`beat`). Sim state:
+## hashed through KrumpMoves.write_state.
+
+const BEAT_STREAM: StringName = &"boss_krump_beat"
 
 var table: KrumpTable
+var beat: KrumpBeat = KrumpBeat.new()
 var dodges: int = 0
 ## The dodge hop running now: ticks left; the side the last one went to.
 var dodge_left: int = 0
@@ -35,8 +39,10 @@ func _init(p_table: KrumpTable) -> void:
 	table = p_table
 
 
-func setup(cfg: Dictionary) -> void:
+func setup(cfg: Dictionary, rngs: RngRegistry = null) -> void:
 	_cfg = cfg
+	var row: Dictionary = BossAttack.opt_object(cfg, "beat")
+	beat.setup(row, rngs.stream(BEAT_STREAM) if rngs != null and not row.is_empty() else null)
 
 
 ## Rivet began a swing: the hop when it is ready, else the blade. False = the swing is his to land.
@@ -102,6 +108,7 @@ func parry(f: BossFight, read: BossRead) -> bool:
 ## Every tick: the hop carries him; the cover runs out; a swing of Rivet's inside it is a clash
 ## (once per parry).
 func step(f: BossFight, swinging: bool) -> void:
+	beat.step(f, f.brain.seen.hp_frac if f.brain != null else 1.0)
 	if dodge_left > 0:
 		dodge_left -= 1
 		f.body.pos += _dodge_step
@@ -119,7 +126,7 @@ func covered() -> bool:
 
 
 func telemetry() -> Dictionary:
-	return {"steps": steps, "parries": parries, "clashes": clashes}
+	return {"steps": steps, "parries": parries, "clashes": clashes, "beat": beat.telemetry()}
 
 
 ## The hop out of Rivet's swing: back and to a side; no attack starts until it ends (the caller).
@@ -142,3 +149,5 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(dodge_left)
 	out.put_32(_dodge_ready)
 	out.put_32(dodges)
+	if beat.on():
+		beat.write_state(out)

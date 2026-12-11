@@ -187,3 +187,18 @@ The art agent finished (25 min, 5 of 12 images): `gtai-masters/n37/krump/art/kru
 - Not perfect: the back-facing en garde pose holds the blade out sideways at shoulder height, which reads a little stiff; the walk sheet's
   passing frames are near copies in the back band. Owner's eye.
 - unit --changed 346 passed 0 failed; lint 22/22 after the two fixes above.
+
+## Cycle 6 (06:50-07:10) the held beat: commit "bosses(krump): the general holds a cut and makes you wait"
+
+- Premise checked in code: `BossBotDuel.guards` raises the guard at `eta <= PARRY_EARLY` (5 ticks) off `f.tell_left()`, and the parry
+  window is 8 ticks (stance.json). So a perfect reader parries every sabre blow by the clock; a tell that stands still at 5 ticks left
+  for longer than 8 ticks turns its parry into a block (chip), while a player who holds the guard blocks and one who waits parries.
+- Built `KrumpBeat` (new file; fence owns it: `fence.beat`, ticked in `KrumpFence.step`, hashed only when on), krump.json `fence.beat`
+  + schema, the glint in `KrumpDraw.sabre`, `test_krump_beat.gd` (5: exact +15 ticks for hold_s 0.25, never at p 0, never for a blow
+  outside ids, off without a row, learning up/down/clamped). One-line hook in `KrumpMoves.phase_entered` (`fence.setup(..., _rngs)`).
+- humanduel 10 seeds (`build/bosses/c6-h10`): 10/10, 55.3 s, 133 hp a fight, 8 deaths (c4b: 55.2 s, 131, 9). Last-stand hp over 10
+  fights 232 -> 262, deaths there 3 -> 2. 26 held cuts, 16 cost the bot hp.
+- duel (perfect) 5 seeds (`build/bosses/c6-d5`): 5/5, 66.6 s, 18 hp a fight (seeds 1-3: 18; c4b 11). 18 held, 18 cost it chip.
+- Film (`build/film/c6-beat`, seed 2, last stand, human bot, 64 px/m; holds at fight ticks 82, 172, 467, 772 found with a temporary
+  TRACE line, removed): t84-96 he stands en garde, blade levelled at Rivet, the cream glint on the tip, the tell zone held, then the cut
+  falls at t100 and the block star bursts. It reads as a held breath before a cut. Still: `gtai-masters/n37/krump/c6_held_beat_64.png`.

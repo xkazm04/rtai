@@ -169,6 +169,12 @@ picker's own cut, told like any blow; the swing after that lands. His back is ne
 The lunge is on a 5 s cooldown and the last stand begins at 27 % of his health (was 20 %): the
 duel is long enough to have turns.
 
+The held beat (`KrumpBeat`, `fence.beat`): a cut or back-cut is sometimes held at the top of
+its tell (0.07 s before it falls, 0.2-0.35 s, the blade tip glints cream), then thrown at the
+place it locked. A raised guard still blocks it and a player who waits for the cut can parry
+it; a parry timed off the tell's usual length alone misses its window. He learns: a held cut
+that cost Rivet hp comes back more often, one that did not comes back less (chance 0.15-0.6).
+
 ### Cover, the hub and the eject (`KrumpSight`, `KrumpLanding`)
 
 The arena's boxes stop bodies and rounds but not a blow's zone, and the stage pushes a body out

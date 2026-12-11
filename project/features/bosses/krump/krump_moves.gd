@@ -58,7 +58,7 @@ func phase_entered(f: BossFight, phase: int) -> void:
 	f.spec.brain = table.general_brain
 	gait = KrumpGait.new().setup(table.gait_general)
 	gait_was = _old_gait(table.gait_general)
-	fence.setup(table.fence if f.brain != null else {})
+	fence.setup(table.fence if f.brain != null else {}, _rngs)
 	if f.brain != null:
 		_hold_blows(f, DRAW_TICKS)  # he lands, straightens and draws: no blow yet
 	keep_m = BossAttack.opt(table.general_brain, "keep_m", keep_m)

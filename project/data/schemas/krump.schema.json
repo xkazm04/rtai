@@ -47,6 +47,62 @@
     "fence": {
       "additionalProperties": false,
       "properties": {
+        "beat": {
+          "additionalProperties": false,
+          "properties": {
+            "at_s": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "hold_s": {
+              "items": {
+                "maximum": 2,
+                "minimum": 0,
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "ids": {
+              "items": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "learn": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "p": {
+              "items": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "p_start": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "at_s",
+            "hold_s",
+            "ids",
+            "learn",
+            "p",
+            "p_start"
+          ],
+          "type": "object"
+        },
         "far_m": {
           "maximum": 30,
           "minimum": 0,

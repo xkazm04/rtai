@@ -147,6 +147,11 @@ func sabre(ci: CanvasItem, f: BossFight, fence: KrumpFence) -> void:
 				var d: Vector2 = Vector2.from_angle(TAU * float(i) / 7.0 + 0.2)
 				ci.draw_line(guard + d * 8.0, guard + d * 30.0, CREAM, 4.0)
 		return
+	if fence.beat.left > 0:  # the held beat: the cocked blade glints until he cuts
+		var tip: Vector2 = hand + b.facing * PX + Vector2(0.0, -0.4 * PX)
+		var r: float = 12.0 + 2.0 * float(f.now() % 5)
+		ci.draw_line(tip - Vector2(r, 0.0), tip + Vector2(r, 0.0), CREAM, 3.0)
+		ci.draw_line(tip - Vector2(0.0, r * 1.5), tip + Vector2(0.0, r * 1.5), CREAM, 3.0)
 	if f.attack == null or f.state not in [BossFight.State.WINDUP, BossFight.State.ACTIVE]:
 		return
 	if f.attack.id == &"sidearm":
