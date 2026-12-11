@@ -220,3 +220,7 @@ one change, filmed, tested and committed.
 - Built: `Fighter.shove_k` (shared, default 1) x the blade's `knockback_m` in `PlayerMelee`; King 0.35 on foot, the
   car 0. Same seed, 17 s from the step-down: shove 20 m -> 4 m, pops 88 -> 53 a minute, ungrounded 0.125 (base
   0.641). The numbers will move (he stays in Rivet's reach): measured next.
+- 01:52 LANDING MISTAKE, fixed: `land.sh` staged only the King's paths, so edb3c50fe went in without the two shared
+  lines it needs (`Fighter.shove_k`, the multiply in `PlayerMelee`); they are the next commit, ac5f95cfa. The tree
+  was green throughout (unit 3451 passed, scenarios 45 passed with the shared change: the flag-off digests hold),
+  but edb3c50fe alone does not compile. land.sh now stages those two files too.

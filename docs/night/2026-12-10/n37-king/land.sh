@@ -12,7 +12,7 @@ if [ "${2:-}" = "--scenarios" ]; then
   sc=$(node tools/tests/run_scenarios.mjs --changed 2>&1 | tail -1); echo "$sc"
   echo "$sc" | grep -q "passed" || { echo "land: RED scenarios, nothing committed"; exit 1; }
 fi
-git add docs project/data project/features/bosses project/tests/unit project/dev/n37_king evidence/bosses
+git add docs project/data project/features/bosses project/features/combat/fighter.gd project/features/player/player_melee.gd project/tests/unit project/dev/n37_king evidence/bosses
 git commit -q -m "$1
 
 Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>" 2>&1 | grep -v "^ok" | tail -2
