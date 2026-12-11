@@ -87,7 +87,7 @@ func _draw() -> void:
 	var at: Vector2 = _last + up + back * r * (0.3 if _standing else 0.75)
 	_pack(at, back, r * PACK_K, glow)
 	_steam(at + (Vector2(0.0, -r * 0.7) if _standing else Vector2.ZERO), r, glow, _venting())
-	if _fight.state == BossFight.State.TRANSITION:
+	if _fight.state == BossFight.State.TRANSITION or _moves.squaring_up(_fight):
 		_burst(_last, r)
 	if _moves.reeling() and _standing:
 		_stars(_last + up + Vector2(0.0, -r * 1.5), r)

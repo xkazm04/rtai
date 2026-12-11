@@ -2470,7 +2470,7 @@
           "active_s": 0.4,
           "aim_lock_s": 0.1,
           "answers": {
-            "behind": 20,
+            "behind": 30,
             "hug": 1.2,
             "kite": 2,
             "orbit": 2,
@@ -2503,7 +2503,7 @@
           "shape": "circle",
           "snap": true,
           "tier": "quick",
-          "weight": 0.6,
+          "weight": 0.68,
           "windup_s": 0.5
         },
         "wall_kick": {

@@ -26,6 +26,8 @@ var ward: TorqueWard = TorqueWard.new(tuning)
 var mind: TorqueRead = TorqueRead.new(tuning)
 ## The phrase (TorquePhrase.phrases) whose opener was already tried.
 var opened_at: int = -1
+## The tick his opening beat ends (he rears and vents before the first blow).
+var squared_at: int = -1
 ## The tick of Rivet's last blow already counted (TorqueDuel.watch).
 var hurt_seen: int = -1000000
 ## The kick-off point of the wall-kick being told (INF: no car in reach, a plain leap).
@@ -76,6 +78,8 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 	if phrase == null:  # unbound (a bare fight in a test): a registry of its own
 		_reg = _reg if _reg != null else RngRegistry.new(0)
 		phrase = TorquePhrase.new(tuning, _reg.stream(PHRASE_STREAM))
+		squared_at = f.now() + tuning.intro_ticks  # the fight opens on a beat: he squares up
+		f.dazed = tuning.intro_ticks
 	if hop.hopping():
 		phrase.step(true, false)  # the breath's clock runs through a hop
 		hop.fly(f, read)
@@ -119,6 +123,10 @@ func reeling() -> bool:
 	return phrase != null and phrase.breathing() and phrase.rebuffed
 
 
+func squaring_up(f: BossFight) -> bool:
+	return f.now() < squared_at
+
+
 func hopping() -> bool:
 	return hop.hopping()
 
@@ -156,6 +164,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 		phrase.write_state(out)
 		out.put_32(feet.step_left)
 		out.put_float(hop.turn)
+		out.put_32(squared_at)
 		out.put_32(feet.detours)
 		ward.write_state(out)
 		mind.write_state(out)

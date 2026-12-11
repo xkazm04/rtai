@@ -108,6 +108,7 @@ func test_no_blow_starts_in_a_breath_and_he_keeps_his_distance() -> void:
 	_brain.feed(_fight, Vector2(2.0, 0.0))
 	@warning_ignore("return_value_discarded")
 	_fight.step(1, Vector2(2.0, 0.0), 0.6)
+	_fight.dazed = 0  # past the opening beat
 	_moves.phrase.blow_done(0, false, true, false)
 	assert_true(_moves.holds_pick(_fight, _brain))
 	var from: Vector2 = _fight.body.pos

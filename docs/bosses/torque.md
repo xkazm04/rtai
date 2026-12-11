@@ -85,6 +85,11 @@ wreck and his plate cools from fever amber to cold steel over two seconds.
 2. `running_hot` (60 %): adds the wall-kick, the feint and the hook; phrases of 2-3; heat builds 1.5 x as fast.
 3. `fever` (28 %): no more burst, phrases of 3 and breaths of 0.7-1.0 s; heat builds 2.4 x as fast.
 
+## The opening beat (n37)
+
+The fight opens on a beat (`phrase.intro_s` 0.9 s, `--boss-brain` only): he rears up, the pack blows
+a ring of steam, and nothing starts. Then he comes.
+
 ## Rhythm: phrases and breaths (n37, `TorquePhrase`, `--boss-brain` only)
 
 He no longer throws an even stream of blows. He fights in PHRASES and breathes between them

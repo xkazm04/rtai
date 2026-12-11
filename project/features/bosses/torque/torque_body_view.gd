@@ -113,6 +113,12 @@ func take_row() -> Dictionary:
 	var row: Dictionary = {"pose": label.to_lower() if own else "", "lift": _card.gait.lift_m}
 	row["reel"] = moves().reeling()
 	row["warded"] = moves().ward.up
+	var ph: TorquePhrase = moves().phrase
+	row["breath"] = ph != null and ph.breathing()
+	row["hold"] = ph != null and ph.hold > 0
+	row["vent"] = moves().heat.state == TorqueHeat.State.VENT
+	row["hot"] = moves().heat.hot()
+	row["intro"] = moves().squaring_up(fight)
 	return row
 
 

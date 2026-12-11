@@ -186,3 +186,23 @@ taking 15-30 minutes, not 60-90; there is far more night left than the labels su
 - A strip of the rebuffed state showed him BRONZE on the walk sheet and CHARCOAL on the attack and hit sheets: he changed
   colour every time he stopped hitting. `WALK_MATCH` (0.7, 0.73, 0.82) on the walk sheet only; stills build/take/c11-tint.
 - Blow-out z fixed (the per-frame z in follow() overwrote it).
+
+## 02:00 the sheet sub-agent is running (ONE Opus agent, background)
+- Brief: C:\Users\kazda\kiro\gtai-art\torque-n37\BRIEF.txt. It restyles the thug's three p70 sheets cell for cell, cap 12
+  images, deadline 05:00, delivers to C:\Users\kazda\kiro\gtai-masters\n37\torque\art\sheets\ (same file names).
+  Its state file: gtai-art\torque-n37\STATE.md. If my context is lost: check that folder and the masters art folder.
+- The game side is ready (commit d06c0ede7): `TorqueWardrobe` swaps in any file found at
+  project/features/bosses/torque/art/p70/<thug sheet file name>. To land a sheet: copy it there, run a headless import
+  (`"$GODOT_BIN" --headless --path project --import`), commit the png AND its .import (PNGs are Git LFS), add one line per
+  generated image to steam/ai-provenance/2026-12.jsonl, film before | after, keep only if it looks better.
+- n37-c12 (the build at d06c0ede7, seeds 1-3; humanduel 1-6): orbit 0/3 83 % dealt taken 61; kite 0/3 88 % taken 102;
+  hug 0/3 88 % taken 49; duel 3/3 66.7 s taken 33; humanduel identical to c10 (6/6, 71 s, 7 deaths).
+
+## Cycle 12 (02:00-02:10) the fight opens on a beat; the flank answer keeps its strength  [sim under brain]
+- phrase.intro_s 0.9: at his first brain step he is dazed for 54 ticks in the rear-up pose with a steam ring (the fight used
+  to start with a dash on tick 2). `TorqueMoves.squaring_up`.
+- The shared test_boss_turn_behind fell to 6/12 (needs 7): my spin weight 1 -> 0.6 had weakened the answer to a Rivet behind
+  him. spin.answers.behind 20 -> 30 (the schema cap) with weight 0.68 (0.68 x 30 = the old 1 x 20). A real regression caught by another lot's test.
+- n37-c14 (final weights) humanduel seeds 1-6: 6/6, 86 s (60-114), taken 181, 8 deaths (1.3), 37.4 picks/min, entropy 2.29,
+  dead 188/75/75/16. hug 0/2 91 % dealt taken 35 (measured at behind 34). (c10 was 71 s / 7 deaths: the two builds differ by seed-level chaos,
+  both inside the target.)

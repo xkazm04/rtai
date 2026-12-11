@@ -233,6 +233,11 @@
           "minimum": 0.1,
           "type": "number"
         },
+        "intro_s": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
         "keep_m": {
           "maximum": 8,
           "minimum": 1,
@@ -278,6 +283,7 @@
         "hold_p",
         "hold_s",
         "hot_breath_k",
+        "intro_s",
         "keep_m",
         "parry_breath_s",
         "prowl_mps",

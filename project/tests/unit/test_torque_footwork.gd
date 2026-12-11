@@ -73,3 +73,19 @@ func test_rebuffed_he_is_reeling_and_only_then() -> void:
 	_moves.phrase.press()
 	_moves.phrase.blow_done(0, false, true, true)
 	assert_true(_moves.reeling(), "a turned phrase: open")
+
+
+func test_the_fight_opens_on_a_beat() -> void:
+	assert_eq(_t.intro_ticks, BossAttack.ticks(0.9))
+	assert_false(_moves.squaring_up(_fight), "no brain step yet")
+	_brain.feed(_fight, Vector2(8.0, 0.0))
+	@warning_ignore("return_value_discarded")
+	_fight.step(1, Vector2(8.0, 0.0), 0.6)
+	assert_true(_moves.squaring_up(_fight))
+	var at: Vector2 = _fight.body.pos
+	for i: int in _t.intro_ticks:
+		@warning_ignore("return_value_discarded")
+		_fight.step(2 + i, Vector2(8.0, 0.0), 0.6)
+		assert_eq(_fight.state, BossFight.State.IDLE, "nothing starts in the beat")
+	assert_eq(_fight.body.pos, at, "and he stands where he stood")
+	assert_false(_moves.squaring_up(_fight), "then the fight is on")

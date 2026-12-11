@@ -49,6 +49,7 @@ var step_mps: float = 14.0
 var step_min_m: float = 0.5
 var detour_mps: float = 6.0
 var breath_takes: int = 2
+var intro_ticks: int = 0
 var hold_p: Array[float] = []
 var hold_s: Vector2 = Vector2.ZERO
 var ward_k: float = 1.0
@@ -120,6 +121,7 @@ static func _phrase(g: TorqueTuning, t: DataTable, row: Dictionary) -> void:
 	g.step_min_m = t.num(row, "step_min_m")
 	g.detour_mps = t.num(row, "detour_mps")
 	g.breath_takes = roundi(t.num(row, "takes"))
+	g.intro_ticks = BossAttack.ticks(t.num(row, "intro_s"))
 	for v: Variant in t.array(row, "hold_p"):
 		g.hold_p.append(v if v is float else 0.0)
 	g.hold_s = _pair(t.array(row, "hold_s"))
@@ -166,23 +168,28 @@ static func _pair(v: Variant) -> Vector2:
 
 ## The heat a tell or a dash is worth in `phase` (0-based).
 func phase_k(phase: int) -> float:
-	if heat_phase_k.is_empty():
-		return 1.0
-	return heat_phase_k[clampi(phase, 0, heat_phase_k.size() - 1)]
+	return _of(heat_phase_k, phase, 1.0)
+
+
+## The chance a string's next beat is delayed in `phase` (0-based).
+func hold_p_of(phase: int) -> float:
+	return _of(hold_p, phase, 0.0)
+
+
+static func _of(list: Array[float], phase: int, fallback: float) -> float:
+	return fallback if list.is_empty() else list[clampi(phase, 0, list.size() - 1)]
 
 
 ## The [least, most] blows of a phrase in `phase` (0-based).
 func blows_of(phase: int) -> Vector2i:
-	if phrase_blows.is_empty():
-		return Vector2i(2, 2)
-	return phrase_blows[clampi(phase, 0, phrase_blows.size() - 1)]
+	var last: int = phrase_blows.size() - 1
+	return Vector2i(2, 2) if last < 0 else phrase_blows[clampi(phase, 0, last)]
 
 
 ## The [least, most] seconds of a breath in `phase`.
 func breath_of(phase: int) -> Vector2:
-	if phrase_breath.is_empty():
-		return Vector2.ONE
-	return phrase_breath[clampi(phase, 0, phrase_breath.size() - 1)]
+	var last: int = phrase_breath.size() - 1
+	return Vector2.ONE if last < 0 else phrase_breath[clampi(phase, 0, last)]
 
 
 ## The rows that answer `answer` (TorqueRead: parry, block, roll), best first.
@@ -191,10 +198,3 @@ func read_vs(answer: StringName) -> Array[StringName]:
 	var ids: Array = _read_vs[answer] if _read_vs.has(answer) else []
 	out.assign(ids)
 	return out
-
-
-## The chance a string's next beat is delayed in `phase` (0-based).
-func hold_p_of(phase: int) -> float:
-	if hold_p.is_empty():
-		return 0.0
-	return hold_p[clampi(phase, 0, hold_p.size() - 1)]

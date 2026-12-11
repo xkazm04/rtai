@@ -58,6 +58,8 @@ func update_boss(f: BossFight, moves: TorqueMoves) -> void:
 	if moves.reeling() and f.state == BossFight.State.IDLE:
 		pose.attack = -1  # rebuffed: the guard is down (the walk sheet's standing drawing)
 	pose.attack = rest_row(f, moves.heat.state == TorqueHeat.State.VENT, pose.attack)
+	if moves.squaring_up(f):
+		pose.attack = REAR
 	draw_pose(pose, h, moved, f.now())
 	_hold_stop(moved, h)
 	if air and pose.attack < 0 and texture.resource_path == pose.sheets.walk:
