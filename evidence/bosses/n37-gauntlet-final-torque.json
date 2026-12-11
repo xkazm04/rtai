@@ -1,0 +1,73 @@
+{
+  "schema": "gtai.n37-gauntlet-boss/1",
+  "what": "gauntlet boss wave (wave 5, average bot, --gauntlet-boss=on) at the final build (after c7371e6b9: hug reaction 1.3 m, read.fade); before = evidence/bosses/n37-gauntlet-torque.json (00cae7a0b)",
+  "command": "node tools/dev/run.mjs gauntlet --seed=<n> --bot=average --waves=5 --gauntlet-boss=on --result=<file>",
+  "runs": [
+    {
+      "seed": 1,
+      "boss": {
+        "dealt": 103.2,
+        "downed_s": -1,
+        "hp_frac": 0.141,
+        "id": "torque",
+        "rivet_hp_min": 0.6
+      },
+      "wave_seconds": null
+    },
+    {
+      "seed": 2,
+      "boss": {
+        "dealt": 91.2,
+        "downed_s": -1,
+        "hp_frac": 0.947,
+        "id": "torque",
+        "rivet_hp_min": 0.1
+      },
+      "wave_seconds": null
+    },
+    {
+      "seed": 3,
+      "boss": {
+        "dealt": 53.4,
+        "downed_s": 30.1,
+        "hp_frac": 0,
+        "id": "torque",
+        "rivet_hp_min": 41.8
+      },
+      "wave_seconds": null
+    },
+    {
+      "seed": 4,
+      "boss": {
+        "dealt": 99.9,
+        "downed_s": -1,
+        "hp_frac": 0.916,
+        "id": "torque",
+        "rivet_hp_min": 5.5
+      },
+      "wave_seconds": null
+    },
+    {
+      "seed": 5,
+      "boss": {
+        "dealt": 19.6,
+        "downed_s": 43.03,
+        "hp_frac": 0,
+        "id": "torque",
+        "rivet_hp_min": 63.6
+      },
+      "wave_seconds": null
+    },
+    {
+      "seed": 6,
+      "boss": {
+        "dealt": 84,
+        "downed_s": -1,
+        "hp_frac": 0.916,
+        "id": "torque",
+        "rivet_hp_min": 2.4
+      },
+      "wave_seconds": null
+    }
+  ]
+}

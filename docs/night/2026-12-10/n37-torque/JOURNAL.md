@@ -301,3 +301,11 @@ taking 15-30 minutes, not 60-90; there is far more night left than the labels su
   reverted file by file (torque_card.gd, torque_topple.gd, test_torque_topple.gd). Doing it right needs the drawn body's axis.
 - Final numbers for orbit and kite on this build (n37-r5c, seeds 1-3): orbit 0/3, 85 % dealt, taken 75, 0 deaths;
   kite 0/3, 77 % dealt, taken 67, 1 death.
+
+## Session 2, R9 (07:58-08:05) the lying shadow, second try: reverted
+- Shadow placed on the drawn cell's centre (transform * get_rect().get_center()) and turned along feet -> body, x2 stretch.
+  Filmed (phase 3, duel s3, 64 px/m, frames 1040/1140): it now lies under his body (R7's band beside him is gone), but at
+  normal size the gain over the dot at his feet is barely visible, and it would push update_boss past 40 lines. Not a change a
+  player sees: reverted file by file.
+- Gauntlet boss wave on the final build (6 seeds, average bot): 2 of 6 down him (30 s, 43 s), 4 die; the same shape as at
+  00cae7a0b (2 of 6, 33 s / 46 s). evidence/bosses/n37-gauntlet-final-torque.json.
