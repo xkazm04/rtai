@@ -87,3 +87,12 @@ func test_beaten_he_sags() -> void:
 	_fight.state = BossFight.State.DEFEATED
 	_fight.t = KronkCarriage.SAG_TICKS
 	assert_almost_eq(_pose().z, KronkCarriage.SAG_PX, 0.01)
+
+
+func test_the_storm_rises_he_draws_himself_up() -> void:
+	_fight.state = BossFight.State.TRANSITION
+	_fight.t = int(KronkCarriage.ROAR_TICKS / 2.0)
+	assert_almost_eq(_pose().z, -KronkCarriage.RISE_PX * 1.3, 0.01, "taller than for a stomp")
+	assert_gt(KronkPoses.magnet(_fight).z, KronkPoses.REST_H_M + 2.0, "the magnet over him")
+	_fight.t = int(KronkCarriage.ROAR_TICKS)
+	assert_almost_eq(_pose().z, 0.0, 0.01, "and comes back down before the storm begins")

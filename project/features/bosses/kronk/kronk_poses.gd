@@ -21,7 +21,11 @@ static func magnet(f: BossFight) -> Vector3:
 	var s: BossFight.State = f.state
 	if s == BossFight.State.DOWN or s == BossFight.State.DEFEATED:
 		return Vector3(rest.x, rest.y, 0.0)
-	if a == null or s == BossFight.State.IDLE or s == BossFight.State.TRANSITION:
+	if s == BossFight.State.TRANSITION:  # the storm rises: the magnet goes up over him
+		var up: float = sin(clampf(float(f.t) / KronkCarriage.ROAR_TICKS, 0.0, 1.0) * PI)
+		var over: Vector2 = rest.lerp(f.body.pos, 0.6 * up)
+		return Vector3(over.x, over.y, REST_H_M + 2.2 * up)
+	if a == null or s == BossFight.State.IDLE:
 		return Vector3(rest.x, rest.y, REST_H_M)
 	var k: float = clampf(float(f.t) / float(maxi(a.windup, 1)), 0.0, 1.0)
 	var back: float = clampf(float(f.t) / float(maxi(a.recovery, 1)), 0.0, 1.0)

@@ -20,6 +20,8 @@ const KNEEL_TICKS: int = 14
 const RISE_TICKS: int = 24
 const SAG_PX: float = 96.0
 const SAG_TICKS: int = 50
+## The phase change's roar: he draws himself up over this many ticks.
+const ROAR_TICKS: float = 110.0
 ## A Rivet behind the body (within this half-width and this far up the floor, m) shows through
 ## it: the body is drawn this much lighter.
 const BEHIND_M: Vector2 = Vector2(2.8, 8.0)
@@ -46,8 +48,11 @@ static func _state(f: BossFight) -> Vector3:
 		BossFight.State.DEFEATED:
 			var k: float = smoothstep(0.0, 1.0, float(f.t) / float(SAG_TICKS))
 			return _v(face * KNEEL_LEAN_PX * 1.6 * k, SAG_PX * k)
+		BossFight.State.TRANSITION:  # the storm rises: he draws himself up and shakes
+			var up: float = sin(clampf(float(f.t) / ROAR_TICKS, 0.0, 1.0) * PI)
+			return Vector3(sin(float(f.t) * 1.9) * 4.0 * up, 0.0, -RISE_PX * 1.3 * up)
 	var a: BossAttack = f.attack
-	if a == null or f.state in [BossFight.State.IDLE, BossFight.State.TRANSITION]:
+	if a == null or f.state == BossFight.State.IDLE:
 		return Vector3.ZERO
 	var tell: float = clampf(float(f.t) / float(maxi(a.windup, 1)), 0.0, 1.0)
 	var back: float = 1.0 - clampf(float(f.t) / float(maxi(a.recovery, 1)) * 2.5, 0.0, 1.0)

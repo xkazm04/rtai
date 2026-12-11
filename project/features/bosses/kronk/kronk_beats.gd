@@ -28,6 +28,8 @@ func watch(f: BossFight, moves: KronkMoves) -> void:
 	var now: int = f.now()
 	if f.state == BossFight.State.ACTIVE and _state != BossFight.State.ACTIVE:
 		_strike(f, now)
+	if f.state == BossFight.State.TRANSITION and _state != BossFight.State.TRANSITION:
+		_thud(f, f.body.pos, STOMP, KronkSound.JAM)  # the storm rises
 	_state = f.state
 	if moves == null:
 		return

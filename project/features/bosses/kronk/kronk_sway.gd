@@ -52,7 +52,7 @@ func follow(f: BossFight, m: KronkMagnet, ticks: int) -> void:
 		stuck_k = clampf(1.0 - float(gone) / float(maxi(total, 1)), 0.0, 1.0)
 		jam_k = clampf(m.jam / maxf(m.tuning.magnet_jam_hp, 0.001), 0.0, 1.0)
 	var a: BossAttack = f.attack
-	live = 0.0
+	live = 1.0 if f.state == BossFight.State.TRANSITION and not dead else 0.0
 	if m != null and a != null and a.id in m.tuning.magnet_rows:
 		if f.state == BossFight.State.WINDUP:
 			live = float(f.t) / float(maxi(a.windup, 1))
