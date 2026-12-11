@@ -194,3 +194,18 @@ views, 320 px cells, hip point at (160, 250)) it replaces the sheet's trunk; the
 (`magnet`, `magnet_dead`, `claw_open`, `claw_closed`, `scrap_0..3`, `cultist`) replace the drawn ones the same
 way. Without those files everything above the legs is the sheet's trunk plus drawn machinery (`KronkBoom`).
 He keeps 8 m of headroom at the street's far edge so the body stays under the boss bar.
+
+## n37 morning (session 2): mass against Rivet's fists, the bound, the blow after it
+
+- **A hit's shove moves him 0.12 of what it moves another boss** (`kronk.json weight.shoved_k`, set by
+  `KronkHook` into the per-fighter `FightShove.mass_k` under `--boss-brain`; the gun-round shove, HitLink's
+  knock and Rivet's melee shove each scale by `FightShove.share`). Before, Rivet's melee knockback (built for
+  cops) slid him about 1 m per landed blow: 61 jolts at 15 m/s and more than half of his 109.5 m of travel in
+  one fight were pushes (52.6 m of travel after). Every other boss still takes the full shove.
+- **The lurch is a bound** in the view: the drawn body rises up to 50 px on a sine through a push of 2 m or
+  more, the legs split into the sheet column's widest frame (`KronkGait.WIDE`), the shadow shrinks under him.
+  The sim's body stays on the floor.
+- **His landing flows into a blow** (`weight.land_rows`: stomp, claw_jab, crane_sweep; `KronkLanding`): when
+  one fits Rivet and is off its cooldown, the pick made on the landing is one of them.
+- **Plates knocked off him go flat and dusty on the yard** and are gone after 9 s (6 kept), so the floating
+  halo chunks (which stop shots) are the only bright scrap. **A hit flashes him cream**, not orange.
