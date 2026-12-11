@@ -3,51 +3,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
-    "doc": {
-      "minLength": 1,
-      "type": "string"
-    },
-    "echo": {
+    "beat": {
       "additionalProperties": false,
       "properties": {
-        "after_s": {
-          "maximum": 2,
-          "minimum": 0.05,
-          "type": "number"
-        },
-        "attack": {
-          "minLength": 1,
-          "type": "string"
-        },
-        "damage": {
-          "maximum": 15,
-          "minimum": 0,
-          "type": "number"
-        },
-        "guard_drain": {
-          "maximum": 100,
-          "minimum": 0,
-          "type": "number"
-        },
-        "reach_k": {
-          "maximum": 3,
-          "minimum": 1,
-          "type": "number"
-        }
-      },
-      "required": [
-        "after_s",
-        "attack",
-        "damage",
-        "guard_drain",
-        "reach_k"
-      ],
-      "type": "object"
-    },
-    "fence": {
-      "additionalProperties": false,
-      "properties": {
-        "beat": {
+        "barrage": {
           "additionalProperties": false,
           "properties": {
             "at_s": {
@@ -103,6 +62,165 @@
           ],
           "type": "object"
         },
+        "last_stand": {
+          "additionalProperties": false,
+          "properties": {
+            "at_s": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "hold_s": {
+              "items": {
+                "maximum": 2,
+                "minimum": 0,
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "ids": {
+              "items": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "learn": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "p": {
+              "items": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "p_start": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "at_s",
+            "hold_s",
+            "ids",
+            "learn",
+            "p",
+            "p_start"
+          ],
+          "type": "object"
+        },
+        "parade": {
+          "additionalProperties": false,
+          "properties": {
+            "at_s": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "hold_s": {
+              "items": {
+                "maximum": 2,
+                "minimum": 0,
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "ids": {
+              "items": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "learn": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "p": {
+              "items": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "p_start": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "at_s",
+            "hold_s",
+            "ids",
+            "learn",
+            "p",
+            "p_start"
+          ],
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "echo": {
+      "additionalProperties": false,
+      "properties": {
+        "after_s": {
+          "maximum": 2,
+          "minimum": 0.05,
+          "type": "number"
+        },
+        "attack": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "damage": {
+          "maximum": 15,
+          "minimum": 0,
+          "type": "number"
+        },
+        "guard_drain": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "reach_k": {
+          "maximum": 3,
+          "minimum": 1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "after_s",
+        "attack",
+        "damage",
+        "guard_drain",
+        "reach_k"
+      ],
+      "type": "object"
+    },
+    "fence": {
+      "additionalProperties": false,
+      "properties": {
         "far_m": {
           "maximum": 30,
           "minimum": 0,

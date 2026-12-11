@@ -8,8 +8,8 @@ extends RefCounted
 ## front reaches him (the swing whiffs: the opening his cut and lunge punish, so the riposte is
 ## the picker's own, told like any blow), then the parry is on its own cooldown and the next
 ## swing lands. The DODGE itself (krump.json general.dodge) lives here too: a hop of `m` metres
-## back and to a side over `s`. The held beat of his cuts is KrumpBeat (`beat`). Sim state:
-## hashed through KrumpMoves.write_state.
+## back and to a side over `s`. The held beat (KrumpBeat, krump.json `beat` by phase, set by
+## KrumpMoves) is stepped here in every phase. Sim state: hashed through KrumpMoves.write_state.
 
 const BEAT_STREAM: StringName = &"boss_krump_beat"
 
@@ -39,10 +39,8 @@ func _init(p_table: KrumpTable) -> void:
 	table = p_table
 
 
-func setup(cfg: Dictionary, rngs: RngRegistry = null) -> void:
+func setup(cfg: Dictionary) -> void:
 	_cfg = cfg
-	var row: Dictionary = BossAttack.opt_object(cfg, "beat")
-	beat.setup(row, rngs.stream(BEAT_STREAM) if rngs != null and not row.is_empty() else null)
 
 
 ## Rivet began a swing: the hop when it is ready, else the blade. False = the swing is his to land.

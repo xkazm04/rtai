@@ -101,6 +101,8 @@ func breath(ci: CanvasItem, at: Vector2, cell_m: float, tick: int, gloat: bool) 
 ## height: the strike the tell promised, seen.
 func swing(ci: CanvasItem, f: BossFight, cell_m: float) -> void:
 	var a: BossAttack = f.attack
+	if (f.moves as KrumpMoves).fence.beat.left > 0:  # a held punch: the cocked fist glints
+		glint(ci, px(f.body.pos + f.aim * 1.6) + Vector2(0.0, -cell_m * PX * 0.35), f.now())
 	if a == null or f.state != BossFight.State.ACTIVE or a.shape != BossAttack.Shape.CONE:
 		return
 	if a.id == &"megaphone" or f.t > SWING_FRAMES:
@@ -115,6 +117,13 @@ func swing(ci: CanvasItem, f: BossFight, cell_m: float) -> void:
 	ci.draw_arc(Vector2.ZERO, r, from, to, 14, Color(OLIVE.darkened(0.45), 0.9), 26.0)
 	ci.draw_arc(Vector2.ZERO, r + 13.0, lerpf(from, to, 0.5), to, 10, CREAM, 5.0)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## A held beat's glint at `at` (px): a cream star that twinkles until the blow falls.
+static func glint(ci: CanvasItem, at: Vector2, now: int) -> void:
+	var r: float = 12.0 + 2.0 * float(now % 5)
+	ci.draw_line(at - Vector2(r, 0.0), at + Vector2(r, 0.0), CREAM, 3.0)
+	ci.draw_line(at - Vector2(0.0, r * 1.5), at + Vector2(0.0, r * 1.5), CREAM, 3.0)
 
 
 ## The megaphone's tell: rings marching down the cone while he draws breath, brighter as it ends.
@@ -148,10 +157,7 @@ func sabre(ci: CanvasItem, f: BossFight, fence: KrumpFence) -> void:
 				ci.draw_line(guard + d * 8.0, guard + d * 30.0, CREAM, 4.0)
 		return
 	if fence.beat.left > 0:  # the held beat: the cocked blade glints until he cuts
-		var tip: Vector2 = hand + b.facing * PX + Vector2(0.0, -0.4 * PX)
-		var r: float = 12.0 + 2.0 * float(f.now() % 5)
-		ci.draw_line(tip - Vector2(r, 0.0), tip + Vector2(r, 0.0), CREAM, 3.0)
-		ci.draw_line(tip - Vector2(0.0, r * 1.5), tip + Vector2(0.0, r * 1.5), CREAM, 3.0)
+		glint(ci, hand + b.facing * PX + Vector2(0.0, -0.4 * PX), f.now())
 	if f.attack == null or f.state not in [BossFight.State.WINDUP, BossFight.State.ACTIVE]:
 		return
 	if f.attack.id == &"sidearm":

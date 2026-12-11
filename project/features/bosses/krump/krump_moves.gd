@@ -17,8 +17,7 @@ var table: KrumpTable = KrumpTable.shipped()
 var shield: KrumpShield = KrumpShield.new(table)
 var strikes: KrumpStrikes = KrumpStrikes.new(table)
 var echo: KrumpEcho = KrumpEcho.new(table)
-## How the body on the floor meets the ground (the view draws from it; a meter, never hashed),
-## and the same travel judged as the old view drew it (every metre walked at 0.55 m a frame).
+## The body's ground meter (the view draws it; never hashed) and the old view's (0.55 m a frame).
 var gait: KrumpGait = KrumpGait.new().setup(table.gait_suit)
 var gait_was: KrumpGait = _old_gait(table.gait_suit)
 var sight: KrumpSight = KrumpSight.new()  # no blow through cover, no hunt along it
@@ -58,7 +57,7 @@ func phase_entered(f: BossFight, phase: int) -> void:
 	f.spec.brain = table.general_brain
 	gait = KrumpGait.new().setup(table.gait_general)
 	gait_was = _old_gait(table.gait_general)
-	fence.setup(table.fence if f.brain != null else {}, _rngs)
+	fence.setup(table.fence if f.brain != null else {})
 	if f.brain != null:
 		_hold_blows(f, DRAW_TICKS)  # he lands, straightens and draws: no blow yet
 	keep_m = BossAttack.opt(table.general_brain, "keep_m", keep_m)
@@ -158,10 +157,11 @@ func write_state(out: StreamPeerBuffer) -> void:
 	sight.write_state(out)
 
 
-## The rhythm of the phase he is in (krump.json tempo, keyed by phase id).
+## The rhythm of the phase he is in and its held beat (krump.json tempo and beat, by phase id).
 func _tempo_for(f: BossFight) -> void:
-	var row: Dictionary = BossAttack.opt_object(table.tempo, String(f.spec.phases[f.phase].id))
-	tempo.setup(row, _rngs.stream(TEMPO_STREAM))
+	var id: String = String(f.spec.phases[f.phase].id)
+	tempo.setup(BossAttack.opt_object(table.tempo, id), _rngs.stream(TEMPO_STREAM))
+	fence.beat.setup(BossAttack.opt_object(table.beat, id), _rngs.stream(KrumpFence.BEAT_STREAM))
 
 
 ## The body is carried, not walking: the brain's dash (the suit's jets, the general's fleche),

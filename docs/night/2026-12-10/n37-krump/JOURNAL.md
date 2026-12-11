@@ -202,3 +202,20 @@ The art agent finished (25 min, 5 of 12 images): `gtai-masters/n37/krump/art/kru
 - Film (`build/film/c6-beat`, seed 2, last stand, human bot, 64 px/m; holds at fight ticks 82, 172, 467, 772 found with a temporary
   TRACE line, removed): t84-96 he stands en garde, blade levelled at Rivet, the cream glint on the tip, the tell zone held, then the cut
   falls at t100 and the block star bursts. It reads as a held breath before a cut. Still: `gtai-masters/n37/krump/c6_held_beat_64.png`.
+
+## Cycle 7 (07:05-07:35) two ideas tried and dropped: commit "bosses(krump): the held beat by phase"
+
+- Hug, current build (`build/bosses/c7-hug0`, seeds 1-2): 2/2 downed in 156 s, 239 hp a fight, 5 deaths. The brief wants hug not to win.
+  Premise I had (the hug bot sits at the general's back in the last stand) was WRONG: a trace (temporary TRACE line, removed) shows it
+  at 1.6 m in FRONT of him (`behind` false in 59 of 60 samples): it shoots point blank and rolls his cuts (8 of 11 rolled). I built a
+  volte anyway first (`KrumpFence.volte`: glued to his back 0.4 s -> the dodge hop, turning to face) with 3 tests: 0 voltes in both hug
+  fights, numbers identical. REVERTED file by file (test kept in `build/test_krump_volte.gd.reverted`). Hug still wins at 156 s: open.
+- Full human-bot fight filmed at 32 px/m (`build/film/c7-full`, seed 1, 55 s, kill at tick 3309), contact sheets every 0.75 s: the suit
+  fights 10 s pinned at the parade wall (top edge) early on, the general's bout ends near the floor's bottom edge; the tell zones are
+  vermilion, the stomp and airstrike rings purple (framework colour, not mine).
+- The held beat for the suit's jab and cross (krump.json `beat` now one row per phase id, set in `KrumpMoves._tempo_for`; the suit's
+  fist glints through `KrumpDraw.glint`): perfect bot 18 -> 22 hp a fight (5 seeds), but the human bot 133 -> 143, deaths 8 -> 9,
+  parade jab hp 182 -> 206 over 10 fights. It cost the person more than the clock-reader: the human bot's parry is also timed off the
+  tell, just late. Suit rows DROPPED; the per-phase table and the suit's glint stay (data-only, off). With only the last-stand row the
+  fights are identical to cycle 6 (humanduel s1-3 taken 212/126/167 both).
+- New test: every beat row names only parryable, blockable quick blows thrown in that phase.

@@ -98,3 +98,13 @@ func test_what_worked_comes_back_and_what_failed_is_dropped() -> void:
 	_fight.state = BossFight.State.RECOVER
 	_beat.step(_fight, 1.0)
 	assert_true(_beat.p >= 0.2 - 0.0001, "never below p's min")
+
+
+func test_only_quick_blows_a_guard_stops_are_held_in_each_phase() -> void:
+	var table: KrumpTable = KrumpTable.shipped()
+	for phase: BossSpec.Phase in _fight.spec.phases:
+		var row: Dictionary = BossAttack.opt_object(table.beat, String(phase.id))
+		for id: Variant in row.get("ids", []):
+			var a: BossAttack = _fight.spec.attacks[StringName(str(id))]
+			assert_true(phase.attacks.has(a.id), "%s is thrown in %s" % [id, phase.id])
+			assert_true(a.parryable and a.blockable and a.tier == &"quick", String(a.id))

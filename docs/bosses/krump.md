@@ -169,11 +169,14 @@ picker's own cut, told like any blow; the swing after that lands. His back is ne
 The lunge is on a 5 s cooldown and the last stand begins at 27 % of his health (was 20 %): the
 duel is long enough to have turns.
 
-The held beat (`KrumpBeat`, `fence.beat`): a cut or back-cut is sometimes held at the top of
-its tell (0.07 s before it falls, 0.2-0.35 s, the blade tip glints cream), then thrown at the
-place it locked. A raised guard still blocks it and a player who waits for the cut can parry
-it; a parry timed off the tell's usual length alone misses its window. He learns: a held cut
-that cost Rivet hp comes back more often, one that did not comes back less (chance 0.15-0.6).
+The held beat (`KrumpBeat`, krump.json `beat`, one row per phase): a cut or back-cut is
+sometimes held at the top of its tell (0.07 s before it falls, 0.2-0.35 s, the blade tip glints
+cream), then thrown at the place it locked. A raised guard still blocks it and a player who
+waits for the cut can parry it; a parry timed off the tell's usual length alone misses its
+window. He learns: a held cut that cost Rivet hp comes back more often, one that did not comes
+back less (chance 0.15-0.6). Only parryable, blockable quick blows may be held (a test holds
+the table to it). Tried and dropped (n37): the same for the suit's jab and cross; it cost the
+human bot more (+10 hp a fight, jab hp 182 -> 206 over 10 fights) than the perfect one (+4).
 
 ### Cover, the hub and the eject (`KrumpSight`, `KrumpLanding`)
 
