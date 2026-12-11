@@ -7,6 +7,7 @@
 //   leap   the slam's hop onto the ring (windup, locked, leap row)           -> his feet off the street (hop > 5 cm)
 //   run    faster than 8 m/s on his own (dash, charge)                       -> stepping legs under 3.5 cycles/s and a lean of 4 degrees or more
 //                                                                               (a run straight up or down the screen cannot show a lean: stepping legs only)
+//   (his own sidestep, flank and cut-off hops are runs: the probe's `stepping` column, cycle 18)
 //   walk   slower, on his own                                                -> stepping legs under 3.5 cycles/s
 // ungrounded = unexplained moving ticks / moving ticks. pops = ticks whose speed changed by more than 4 m/s (an instant start or stop).
 import { readFileSync } from 'node:fs';
@@ -24,10 +25,10 @@ for (let i = 1; i < rows.length; i += 1) {
   changes = changes.filter((t) => i - t < 30);
   const cycles = changes.length / 4 * 2;
   const pop = Math.abs(v - prev) > 4;
-  kicked = v - prev > 4 && !b.charge && !(b.state === WINDUP && b.leap) ? 14 : Math.max(kicked - 1, 0); prev = v;
+  kicked = v - prev > 4 && !b.charge && !b.stepping && !(b.state === WINDUP && b.leap) ? 14 : Math.max(kicked - 1, 0); prev = v;
   if (pop) out.pop += 1;
   if (v <= 0.5) continue;
-  const own = kicked > 0 ? false : b.state === IDLE || (b.charge && (b.state === ACTIVE || b.state === RECOVER)) || (b.state === WINDUP && !b.locked);
+  const own = b.stepping ? true : kicked > 0 ? false : b.state === IDLE || (b.charge && (b.state === ACTIVE || b.state === RECOVER)) || (b.state === WINDUP && !b.locked);
   const kind = b.state === WINDUP && b.leap && b.locked ? 'leap' : !own ? 'shove' : v > 8 ? 'run' : 'walk';
   const lean = Math.abs(b.lean) * 57.3;
   const ok = kind === 'leap' ? b.hop_m > 0.05

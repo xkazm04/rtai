@@ -65,6 +65,8 @@ func phase_entered(f: BossFight, phase: int) -> void:
 		var row: Dictionary = duel.phases.get(f.spec.phases[phase].id, {})
 		wits.enter(f, row)
 	f.body.radius_m = CAR_RADIUS_M if phase < foot_phase else f.spec.radius_m
+	if duel != null:  # n37: a heavy body is not batted about by a blade
+		f.body.shove_k = duel.shove_car if phase < foot_phase else duel.shove_foot
 	if phase == 1 and stall_facing == Vector2.INF:
 		stall_facing = drive.heading if drive.on() else f.body.facing
 	if phase >= foot_phase and car_at == Vector2.INF:
@@ -194,7 +196,5 @@ func telemetry() -> Dictionary:
 	if duel == null:
 		return {}
 	var out: Dictionary = wits.telemetry()
-	out["sidesteps"] = steps.sidesteps
-	out["cutoffs"] = steps.cutoffs
-	out["flanks"] = steps.flanks
+	out.merge(steps.telemetry())
 	return out

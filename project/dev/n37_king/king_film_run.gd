@@ -92,6 +92,7 @@ func _row(tick: int, f: BossFight, rivet: Fighter, game: ArenaGame) -> Dictionar
 	row["why"] = String(f.brain.why) if f.brain != null else ""
 	row["string"] = km.wits.rhythm.string if km != null else 0
 	row["breath"] = km.wits.rhythm.left if km != null else 0
+	row["stepping"] = km != null and km.steps.left > 0
 	row.merge(_drawn(rig))
 	return row
 

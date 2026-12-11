@@ -212,3 +212,11 @@ one change, filmed, tested and committed.
   floaty (the horizontal part is the base's lerp, shared with the flag-off fight: left alone). He also flips his
   coin while Rivet is down (the wait for the respawn used to be a statue).
 - c16 numbers (cafb2c2f1, with the knock, 5 seeds): duel 5/5 59.3 s taken 27.8; humanduel 5/5 63.1 s taken 135.8.
+
+## Cycle 18 (01:35 - 01:55): a blade does not bat him about
+- The final takes' grounding number came out WORSE than after cycle 1 (0.163 against 0.093). Two causes: the gauge
+  classed his own sidestep / flank / cut-off hops as shoves (fixed: the probe's `stepping` column), and a real one:
+  Rivet's blade slid him 20 m in 17 s (the `shove` class), 15 m/s kicks on every third hit.
+- Built: `Fighter.shove_k` (shared, default 1) x the blade's `knockback_m` in `PlayerMelee`; King 0.35 on foot, the
+  car 0. Same seed, 17 s from the step-down: shove 20 m -> 4 m, pops 88 -> 53 a minute, ungrounded 0.125 (base
+  0.641). The numbers will move (he stays in Rivet's reach): measured next.

@@ -106,6 +106,10 @@ func _hop(now: int, cfg: Dictionary, to: Vector2, back_k: float) -> int:
 	return now + left + BossAttack.ticks(BossAttack.opt(cfg, "cd_s", 0.0))
 
 
+func telemetry() -> Dictionary:
+	return {"sidesteps": sidesteps, "cutoffs": cutoffs, "flanks": flanks}
+
+
 func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(kind)
 	out.put_32(left)

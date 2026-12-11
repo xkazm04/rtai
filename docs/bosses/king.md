@@ -289,3 +289,10 @@ Against a guard held up within 4.6 m (the turtle habit counts) he does not hamme
 12 m/s round Rivet, across the line and a quarter of it inwards, once per 4 s, and strikes from where the guard does
 not face (`KingSteps`, `king.json` `steps.flank`). Probe, turtle bot, 70 s from the step-down: 2 flanks, blocked
 blows 6 -> 0, taken 189 -> 210. The human duel bot only raises its guard for a few ticks, so it never draws one.
+
+### A blade does not bat him about (cycle 18)
+Measured on the final takes: in 17 s on foot Rivet's blade slid the King 20 m (he walked 11.6 m himself): every
+third hit of a chain shoved him a metre, and the throne-car skidded the same way. `Fighter.shove_k` (shared, default
+1: the share of a melee blow's shove a body takes; `PlayerMelee` multiplies by it) is 0.35 for him on foot
+(`king.json` `stride.shove_k`) and 0 for the car (`car.shove_k`). After: 4 m of shove in the same 17 s, and the
+speed pops (a change of more than 4 m/s in a tick) fall from 82-88 to 53 a minute.
