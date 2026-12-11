@@ -1,7 +1,7 @@
 class_name BossBrainRow
 extends RefCounted
 ## The --boss-brain keys of a bosses.json attack row (all optional; absent = today's behaviour):
-## answers, follows, punishes, lead_s, snap, tier, blockable, guard_drain.
+## answers, follows, punishes, lead_s, snap, tier, blockable, guard_drain, knock_m.
 
 
 static func apply(a: BossAttack, row: Dictionary) -> void:
@@ -23,3 +23,4 @@ static func apply(a: BossAttack, row: Dictionary) -> void:
 	a.tier = StringName(str(row.get("tier", "")))
 	a.blockable = row.get("blockable", false) == true
 	a.guard_drain = BossAttack.opt(row, "guard_drain", -1.0)
+	a.knock_m = BossAttack.opt(row, "knock_m", 0.0)

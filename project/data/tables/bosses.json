@@ -218,6 +218,7 @@
             }
           ],
           "guard_drain": 18,
+          "knock_m": 1,
           "max_m": 4.6,
           "min_m": 0,
           "parryable": true,
@@ -247,6 +248,7 @@
           "damage": 14,
           "doc": "--boss-brain, the procession (n37): the throne-car lurches a car's length at whoever stands by it, nose or tail first, whichever end is nearer the lane: standing on its bumper and hacking is answered by the car itself. Quick: the guard takes it, a step across its width slips it.",
           "guard_drain": 30,
+          "knock_m": 2.2,
           "lead_s": 0.1,
           "max_m": 5.2,
           "min_m": 0,
@@ -273,6 +275,7 @@
           "cooldown_s": 2.5,
           "damage": 22,
           "doc": "--boss-brain, the procession: the throne-car whips round on the spot, its whole length sweeping a ring: the answer to a Rivet hugging its flank or its back. Breaks a raised guard.",
+          "knock_m": 3,
           "max_m": 5.6,
           "min_m": 0,
           "parryable": false,
@@ -507,6 +510,7 @@
               "within_s": 0.35
             }
           ],
+          "knock_m": 2.6,
           "lead_s": 0.2,
           "leap_m": 6,
           "max_m": 9,
@@ -536,6 +540,7 @@
           "cooldown_s": 5,
           "damage": 20,
           "doc": "--boss-brain, the last phase only (n37): the king alone does not stop at one slam. As the first lands he is already in the air again, onto a second ring led ahead of where Rivet ran to: leaving the first ring is not the end of it. A smaller ring, a lighter blow, and the longest recovery he has: the reward for reading both.",
+          "knock_m": 2.2,
           "lead_s": 0.25,
           "leap_m": 7,
           "max_m": 10,
@@ -585,6 +590,7 @@
           "cooldown_s": 3,
           "damage": 28,
           "doc": "--boss-brain, the procession: the car turns onto where Rivet is running to (lead) and rams the locked lane, faster and further than the ram; the answer to a kiter.",
+          "knock_m": 4,
           "lead_s": 0.3,
           "max_m": 40,
           "min_m": 6,
@@ -611,6 +617,7 @@
           "cooldown_s": 3.5,
           "damage": 20,
           "doc": "--boss-brain, on foot (n37): the string's other ending. He draws both plates back a long beat and drives them through a short cone: it breaks a raised guard, so the two jabs that came before cannot be answered by holding block; a timed parry turns it, a step out of the cone slips it. Also his answer to a whiffed swing in his face.",
+          "knock_m": 2.4,
           "lead_s": 0.3,
           "max_m": 5.2,
           "min_m": 0,
@@ -647,6 +654,7 @@
             }
           ],
           "guard_drain": 18,
+          "knock_m": 0.6,
           "lead_s": 0.45,
           "max_m": 4.4,
           "min_m": 0,
@@ -683,6 +691,7 @@
             }
           ],
           "guard_drain": 18,
+          "knock_m": 0.6,
           "lead_s": 0.45,
           "max_m": 4.4,
           "min_m": 0,
@@ -773,6 +782,7 @@
               "within_s": 0.4
             }
           ],
+          "knock_m": 3,
           "lead_s": 0.3,
           "max_m": 22,
           "min_m": 5,
@@ -806,6 +816,7 @@
             }
           ],
           "guard_drain": 25,
+          "knock_m": 1.8,
           "max_m": 4.4,
           "min_m": 0,
           "parryable": true,

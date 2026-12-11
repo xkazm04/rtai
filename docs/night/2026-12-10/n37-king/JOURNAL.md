@@ -190,3 +190,12 @@ one change, filmed, tested and committed.
 - 01:00 TRIED AND DROPPED: a hit flash on his card through the rig's own tint (`rig.set_tint`): filmed at 64 px/m, no
   visible change on the court's raw card (frames 149-152 of the take). Removed; a flash would need a shader on the
   card, which is shared cast code. Kept: while DOWN he sways (a rock every 22 ticks).
+- c12 exploit rows (seeds 1-2): orbit 2/2 148.3 s taken 81; hug 2/2 156.6 s taken 324, 6 deaths; kite 2/2 141.2 s
+  taken 149, 1 death. duel deaths 1 in 5, humanduel 5 in 5.
+
+## Cycle 16 (01:00 - 01:15): his blows throw Rivet
+- Premise checked: `BossHook._land` only takes health. Built the shared, opt-in `BossKnock` (+ `knock_m` on
+  BossAttack / BossBrainRow / the bosses schema, 3 hook lines in `BossBrain`), King's rows carry it.
+- Probe (seed 1, from the step-down): the slam at tick 622 moved Rivet from 1.68 m to 3.34 m off the King in 11 ticks
+  (the bot walks back in at once, so less than the row's 2.6 m). On the sheets (build/n37/c18) it is a small shift
+  at 32 px/m: felt more than seen. No pose on Rivet for it.

@@ -269,3 +269,17 @@ At the base the fight on foot was one string on repeat: of the human bot's 89 pi
   hand, and the player's sign that this is the window. The step-down's leap is 2.4 m of drawn height.
 - The sweep turns HIM (`KingFooting._spin`): through its 0.3 s active window his card and his legs card run once
   round their eight facings, so the spin is his body's and not only his plates'.
+
+### His blows throw Rivet (cycle 16)
+Verified in `BossHook._land`: a boss's blow only took health; a 26 hp slam left Rivet standing where he was.
+`BossKnock` (shared engine, `brain/boss_knock.gd`, opt-in per row by `knock_m`): a blow that costs Rivet health
+slides him `knock_m` metres over 10 ticks, out of a ring or along the aim; a blocked blow by the share of its damage
+that got through (0.3 at least); a parried or rolled blow not at all; a wall stops the slide.
+
+| Row | knock_m | | Row | knock_m |
+|---|---|---|---|---|
+| `press_jab`, `press_jab_b` | 0.6 | | `hunt_ram` | 4.0 |
+| `turn_sweep` | 1.8 | | `car_spin` | 3.0 |
+| `press_crush` | 2.4 | | `bumper_shunt` | 2.2 |
+| `duel_slam` / `frenzy_slam` | 2.6 / 2.2 | | `board_swat` | 1.0 |
+| `royal_charge` | 3.0 | | | |
