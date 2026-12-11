@@ -5,7 +5,10 @@ extends RefCounted
 ## raised guard deflects it). The shield is up in every state but an attack's recovery (the punish
 ## window), a stance break and a transition, and only in the suit; it covers the front arc, so
 ## his back is always open. Shooting from range is answered by Rivet's own rounds; the blade and
-## the punish windows are the way in. Stepped by KrumpHook after the boss hook each tick.
+## the punish windows are the way in. It sends back ONE round per `return_every_s`; the rounds
+## that meet it in between ring off it and are gone (n37: a kiter's whole burst came back, 3 hp
+## a round, and the shooting bots died of their own magazine six times a fight). Stepped by
+## KrumpHook after the boss hook each tick.
 
 ## The weapon id a returned round carries; one Rivet's guard sent back is not turned again.
 const ROUND: StringName = &"krump_medal"
@@ -15,6 +18,9 @@ var table: KrumpTable
 var reflected: int = 0
 var last_tick: int = -1000000
 var last_at: Vector2 = Vector2.ZERO
+## Rounds that rang off it and were gone, and the tick the next one is sent back.
+var swallowed: int = 0
+var _next: int = 0
 
 
 func _init(p_table: KrumpTable = KrumpTable.shipped()) -> void:
@@ -48,6 +54,10 @@ func step(arena: CombatArena, f: BossFight, ejected: bool, vel: Vector2) -> int:
 		var at: Vector2 = meets(f.body, s)
 		if at == Vector2.INF:
 			continue
+		if f.now() < _next and f.brain != null:  # n37: one round a beat, the duel only
+			_swallow(s, at)
+			continue
+		_next = f.now() + table.shield_every
 		_turn(arena, f, s, at, vel)
 		n += 1
 	if n > 0:
@@ -72,6 +82,21 @@ func meets(body: Fighter, s: Shot) -> Vector2:
 
 func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(reflected)
+	out.put_32(swallowed)
+	out.put_32(_next)
+
+
+## The round stops on the medal: no damage, no flight left (the arena drops it next tick).
+func _swallow(s: Shot, at: Vector2) -> void:
+	s.pos = at
+	s.vel = Vector2.ZERO
+	s.from_rivet = false
+	s.weapon = ROUND
+	s.spec = null
+	s.damage = 0.0
+	s.left_m = 0.0
+	swallowed += 1
+	last_at = at
 
 
 func _turn(arena: CombatArena, f: BossFight, s: Shot, at: Vector2, vel: Vector2) -> void:

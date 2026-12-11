@@ -101,7 +101,7 @@ func test_on_foot_he_hops_out_of_a_swing_then_may_strike() -> void:
 	brain.feed(_fight, rivet)
 	brain.seen.swinging = true
 	_moves.brain_step(_fight, brain)
-	assert_eq(_moves.dodges, 1)
+	assert_eq(_moves.fence.dodges, 1)
 	for id: StringName in _fight.spec.phases[_fight.phase].attacks:
 		assert_gte(_fight.ready_at[id], _fight.now() + _table.dodge_ticks, "no blow mid hop")
 	for i: int in _table.dodge_ticks:
@@ -113,7 +113,7 @@ func test_on_foot_he_hops_out_of_a_swing_then_may_strike() -> void:
 	_moves.brain_step(_fight, brain)
 	brain.seen.swinging = true
 	_moves.brain_step(_fight, brain)
-	assert_eq(_moves.dodges, 1, "the dodge has a cooldown")
+	assert_eq(_moves.fence.dodges, 1, "the dodge has a cooldown")
 
 
 func test_the_suit_never_dodges() -> void:
@@ -121,7 +121,7 @@ func test_the_suit_never_dodges() -> void:
 	brain.feed(_fight, _fight.body.pos + Vector2.LEFT * 2.0)
 	brain.seen.swinging = true
 	_moves.brain_step(_fight, brain)
-	assert_eq(_moves.dodges, 0)
+	assert_eq(_moves.fence.dodges, 0)
 
 
 func test_the_sheet_column_follows_the_facing() -> void:

@@ -94,3 +94,26 @@ func test_a_round_the_guard_sent_back_goes_through() -> void:
 func test_the_hook_does_nothing_without_krump() -> void:
 	var hook: KrumpHook = KrumpHook.new()
 	assert_eq(hook.telemetry(), {})
+
+
+func test_it_sends_back_one_round_per_beat_and_the_rest_ring_off() -> void:
+	_fight.brain = BossBrain.new(_fight, RngRegistry.new(3).stream(&"t"))  # n37: the duel only
+	assert_eq(_table.shield_every, 48, "return_every_s 0.8")
+	var first: Shot = _round(_edge(), Vector2.RIGHT)
+	var second: Shot = _round(_edge() + Vector2(0, 0.3), Vector2.RIGHT)
+	assert_eq(_shield.step(_arena, _fight, false, Vector2.ZERO), 1)
+	assert_eq(first.damage, _table.shield_damage)
+	assert_eq(second.damage, 0.0, "it rang off the medal")
+	assert_true(second.left_m <= 0.0, "and is gone")
+	assert_false(second.from_rivet, "it never reaches him")
+	assert_eq(_shield.swallowed, 1)
+	assert_eq(_shield.reflected, 1)
+
+
+func test_without_the_brain_every_round_comes_back() -> void:
+	@warning_ignore("return_value_discarded")
+	_round(_edge(), Vector2.RIGHT)
+	@warning_ignore("return_value_discarded")
+	_round(_edge() + Vector2(0, 0.3), Vector2.RIGHT)
+	assert_eq(_shield.step(_arena, _fight, false, Vector2.ZERO), 2, "the base fight")
+	assert_eq(_shield.swallowed, 0)

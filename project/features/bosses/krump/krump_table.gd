@@ -16,6 +16,8 @@ var shield_damage: float = 0.0
 var shield_mps: float = 1.0
 var shield_lead_k: float = 0.0
 var shield_range_m: float = 0.0
+## Ticks between two rounds it sends back.
+var shield_every: int = 0
 ## An airstrike's extra shells per phase, their spacing, tell, ring, damage and lead (ticks).
 var strike_extra: Array[int] = []
 var strike_every: int = 1
@@ -42,6 +44,15 @@ var echo_damage: float = 0.0
 var echo_reach_k: float = 1.0
 ## The guard meter a blocked second beat costs.
 var echo_guard_drain: float = 0.0
+## How each body meets the ground (KrumpGait.setup): the suit's and the general's rows.
+var gait_suit: Dictionary = {}
+var gait_general: Dictionary = {}
+## The general's footwork and parry (KrumpFence.setup).
+var fence: Dictionary = {}
+## His rhythm per phase id (KrumpTempo.setup).
+var tempo: Dictionary = {}
+var beat: Dictionary = {}  # the held beat's rows by phase id (KrumpBeat)
+var duel_rows: Dictionary = {}  # bosses.json changes under --boss-brain (KrumpDuelRows)
 
 
 static func shipped() -> KrumpTable:
@@ -59,6 +70,7 @@ static func from_table(t: DataTable) -> KrumpTable:
 	k.shield_mps = t.num(sh, "speed_mps")
 	k.shield_lead_k = t.num(sh, "lead_k")
 	k.shield_range_m = t.num(sh, "range_m")
+	k.shield_every = BossAttack.ticks(BossAttack.opt(sh, "return_every_s", 0.0))
 	var st: Dictionary = t.object(t.raw, "strikes")
 	for n: float in t.array(st, "extra"):
 		k.strike_extra.append(roundi(n))
@@ -78,12 +90,24 @@ static func from_table(t: DataTable) -> KrumpTable:
 	k.dodge_ticks = maxi(BossAttack.ticks(t.num(dg, "s")), 1)
 	k.dodge_cd = BossAttack.ticks(t.num(dg, "cd_s"))
 	k.wreck_m = t.num(t.raw, "wreck_m")
+	_rest(k, t)
+	if not t.ok():
+		Log.warn("bosses", "krump.json: %s" % ", ".join(t.errors()))
+	return k
+
+
+## The second beat, and the rows other classes read whole (gait, tempo).
+static func _rest(k: KrumpTable, t: DataTable) -> void:
 	var echo: Dictionary = t.object(t.raw, "echo")
 	k.echo_attack = StringName(t.text(echo, "attack"))
 	k.echo_after = maxi(BossAttack.ticks(t.num(echo, "after_s")), 1)
 	k.echo_damage = t.num(echo, "damage")
 	k.echo_reach_k = t.num(echo, "reach_k")
 	k.echo_guard_drain = t.num(echo, "guard_drain")
-	if not t.ok():
-		Log.warn("bosses", "krump.json: %s" % ", ".join(t.errors()))
-	return k
+	var gait: Dictionary = t.object(t.raw, "gait")
+	k.gait_suit = t.object(gait, "suit")
+	k.gait_general = t.object(gait, "general")
+	k.tempo = t.object(t.raw, "tempo")
+	k.beat = t.object(t.raw, "beat")
+	k.duel_rows = t.object(t.raw, "duel_rows")
+	k.fence = t.object(t.raw, "fence")

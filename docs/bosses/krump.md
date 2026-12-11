@@ -63,12 +63,17 @@ side over `s` seconds; no blow starts during the hop. The swing whiffs (the `whi
 a punish window 1.5x, a parry takes a fixed 16. A break opens the finisher (`finish_hp` 18).
 With `--stance=off` nothing breaks and the fight is the same blows without parries.
 
-## Body (placeholder, fight first)
+## Body
 
-`KrumpBodyView`: the war machine's walk sheet at suit size in parade olive, a glass dome with his
-cap, the brass medal shield carried on his front (it drops and darkens when it is down, flashes
-cream when it turns a round), megaphone rings down the cone; the general is the sergeant's sheet
-in the same olive with a drawn sabre. Brass and olive are his own colours; every danger mark is
+`KrumpBodyView`: the suit is still a placeholder, the war machine's walk sheet at suit size in
+parade olive, a glass dome with his cap, the brass medal shield carried on his arm (it drops and
+darkens when it is down, flashes cream when it turns a round), megaphone rings down the cone.
+The general on foot has his own generated sheets since n37 (`KrumpGeneral`,
+`krump/art/krump_general_walk.png` and `krump_general_fence.png`, provenance in
+`steam/ai-provenance/2026-12.jsonl`): peaked cap, walrus moustache, epaulettes, medals and a
+cavalry sabre, walking with the blade low; in the duel he is drawn en garde, in the cut, in the
+lunge (held through its punish window) or in the parry, whichever `KrumpGeneral.row` reads from
+the fight. Brass and olive are his own colours; every danger mark is
 vermilion. The portrait crest already existed (`PortraitBook`).
 
 ## Measured (2026-12-06, commit 164eda0f4, 10 seeds each, bots only)
@@ -114,3 +119,82 @@ backhands, stomps, breaks), so the cause is the last stand's lunge against this 
 proven. Tried and thrown away: the second beat with the shared chip and drain (4 / 10) and a
 blockable lunge with a 60 guard drain (0 / 3: the bot then blocks it and its guard breaks on the
 second). Open: the lunge's parry timing for a charge, and a respawn that does not feed the spiral.
+
+## n37 (2026-12-10 night): what changed, and why
+
+Everything below is under `--boss-brain`; with the flag off the sim is the base's.
+
+### He stands on the floor (`KrumpGait`, `KrumpFloor`, `KrumpPose`, krump.json `gait`)
+
+`KrumpGait` is a meter stepped in `KrumpMoves.tick` (never hashed, never writes the sim): the leg
+cycle advances by the metres covered over the sheet's drawn stride (suit 1.3 m a frame at 8 m a
+cell, general 0.68 m), a jet dash / shield charge / dodge hop / lunge is AIR (no leg cycle, the
+body lifts and leans, the shadow stays down) and lands in a SKID, a stop brings the lifted foot
+down. `KrumpFloor` draws the contact shadow, footfall dust and fading sole marks, take-off and
+landing dust, skid streaks, and the suit's jets (amber). `KrumpPose` throws the body with each
+blow: coil back through the tell, forward past the feet in the active window, home in the
+recovery; the stomp rises and lands flat; a broken stance slumps him; a hit he takes knocks him
+back. The grounding number is in the boss telemetry: `moves.gait` against `moves.gait_was` (the
+old view over the same travel).
+
+### Pressure and breath (`KrumpTempo`, krump.json `tempo`)
+
+He presses for a burst of 2-4 blows (the general 2-3), then breathes for 1.3-2.0 s (1.0-1.6 s):
+no blow starts, he gives ground to `back_m` and circles, steam off the suit's shoulders. Two hits
+taken in a breath end it and he answers at once. A blow that takes 17 % of Rivet's health or
+more, and a Rivet he has just destroyed, are followed by a gloat (2.6 s / 2.2 s, he stands and
+crows; after a death it runs from the respawn), so one missed read is not followed by the next
+blow in the same second and a Rivet back from the hub is not rushed.
+
+### Fairness for a person (what the human bot died of at 22:00, and the answer)
+
+| cause (measured, `boss_krump.hp_by` / `death_chains` in the telemetry) | answer |
+|---|---|
+| the lunge landed 58 % on the human bot and 0 % on the perfect one: it crossed up to 8 m at 20 m/s, 24 ticks of travel against a parry window of 8, so only a raise timed to the arrival worked | it is a fencer's lunge now: launched from 2.5-5 m at 30 m/s, at most 8 ticks of travel. The rule a person learns: parry the launch |
+| the backhand's second beat struck a Rivet the first beat had already struck: 25 hp for one missed quick tell | the whip back is for whoever slipped the first beat (`KrumpEcho`: skipped when the first beat landed) |
+| the stomp could only be walked out of (3 m in under a second from his feet): a roll's i-frames ended inside its 0.2 s window | its window is 0.05 s: a roll timed on the slam passes it (a roll at random is still caught: it punishes `roll_end`) |
+| strings of 4-5 blows inside 6 s with no gap over 2 s | the breath above |
+| on foot he answered with the SUIT's reactions: `fist_jab` on a wind-up, the megaphone on a reload, a shield charge on a sprint | `general.brain.reactions` (his own: the lunge on a reload) replace the row's at the eject |
+| a suit with its back to the parade wall ejected him behind it; he lunged out through it and could not be reached (one fight in five never ended) | `KrumpLanding`: the spot behind the suit only when it is open floor, else round the suit |
+
+### The last stand is a fencing bout (`KrumpFence`, krump.json `fence`)
+
+On foot and inside `far_m` (4.5 m) he does not run at Rivet: he advances, retreats and steps
+round him in single steps (0.9 m in 0.13 s, a plant of 0.12 s between them), holding 2.2 m.
+Beyond it the shared mover runs and dashes him in. Rivet's swings get three answers in a fixed,
+learnable order: the first is hopped out of (the dodge, cooldown 2.6 s) and his lunge or cut
+answers the whiff; a swing begun while the dodge is on its cooldown meets his blade (the parry:
+0.35 s in which nothing reaches his front, sparks, cooldown 3.5 s) and the riposte is the
+picker's own cut, told like any blow; the swing after that lands. His back is never covered.
+The lunge is on a 5 s cooldown and the last stand begins at 27 % of his health (was 20 %): the
+duel is long enough to have turns.
+
+The held beat (`KrumpBeat`, krump.json `beat`, one row per phase): a cut or back-cut is
+sometimes held at the top of its tell (0.07 s before it falls, 0.2-0.35 s, the blade tip glints
+cream), then thrown at the place it locked. A raised guard still blocks it and a player who
+waits for the cut can parry it; a parry timed off the tell's usual length alone misses its
+window. He learns: a held cut that cost Rivet hp comes back more often, one that did not comes
+back less (chance 0.15-0.6). Only parryable, blockable quick blows may be held (a test holds
+the table to it). Tried and dropped (n37): the same for the suit's jab and cross; it cost the
+human bot more (+10 hp a fight, jab hp 182 -> 206 over 10 fights) than the perfect one (+4).
+
+### Cover, the hub and the eject (`KrumpSight`, `KrumpLanding`)
+
+The arena's boxes stop bodies and rounds but not a blow's zone, and the stage pushes a body out
+of a box by its nearest side. Three things followed, all gone under `--boss-brain`:
+- He cut, jabbed and lunged THROUGH the hub's wall at a Rivet who had just come back from a
+  death, and followed him along it. Now no blow of his starts while Rivet is out of sight
+  (`seen.los_blocked`) except the two that go over cover by design, the airstrike and the
+  megaphone; and after a second out of sight he stops hunting along the cover and falls back
+  to the middle of the floor, facing Rivet. A Rivet who is off the floor behind cover (the
+  hub) is not shelled or shouted at either, and is waited for at once.
+- His dash, charge, hop and lunge (0.28-0.5 m a tick) went through the 0.6 m parade wall into
+  the strip behind it. `KrumpLanding.stopped`: a step over 0.2 m that crosses a box is undone
+  (a walk still slides round cover; a body that starts inside a box is left to the stage).
+- A suit by the wall ejected him behind it. `KrumpLanding.pick`: the spot behind the suit when
+  it is open floor in sight of Rivet or of the floor's middle, else the first such spot round
+  the suit, else 2.5 m past Rivet.
+For the bots only: `BossBot` walks a respawned Rivet straight at the floor's middle, into the
+hub's wall (x 5..19), and stays there; `KrumpMoves.threat_away` hands it `KrumpSight.route`
+(the box end from which the middle is in sight) so the bot leaves the hub as a player does.
+After the eject he takes 50 ticks to land and draw before his first blow on foot.

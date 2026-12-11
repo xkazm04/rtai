@@ -1670,7 +1670,7 @@
         "grow_k": 1.2,
         "gun_k": 0.5,
         "melee_k": 1.6,
-        "most": 40,
+        "most": 50,
         "parry": 16,
         "punish_k": 1.5,
         "refill_per_s": 0.3

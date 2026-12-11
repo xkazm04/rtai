@@ -5,7 +5,9 @@ extends RefCounted
 ## through the first beat ends inside the second (the roll's i-frames are over and no new roll is
 ## ready), so rolling everything at his back is answered. The raised guard takes it at no hp (a
 ## small drain: the first beat already paid its chip); a parry of the first beat cuts the blow
-## short and cancels it. Stepped by KrumpHook after the boss hook (it needs the arena's guard).
+## short and cancels it, and a Rivet the first beat struck is not struck again (n37: one missed
+## read is one quick blow, never two). Stepped by KrumpHook after the boss hook (it needs the
+## arena's guard).
 
 var table: KrumpTable
 var landed: int = 0
@@ -40,6 +42,8 @@ func step(arena: CombatArena, f: BossFight) -> float:
 	if not live(f) or f.state != BossFight.State.ACTIVE or f.t != table.echo_after:
 		return 0.0
 	last_tick = f.now()
+	if f.landed and f.brain != null:  # n37 duel: the first beat struck him, so no second
+		return 0.0
 	var r: Fighter = arena.rivet
 	if not r.alive() or not BossZone.hits(zone(f.attack), f.origin, f.aim, r.pos, r.radius_m):
 		return 0.0

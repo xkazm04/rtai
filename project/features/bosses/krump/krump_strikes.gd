@@ -20,10 +20,27 @@ var called: int = 0
 var landed: int = 0
 ## Shells that landed this tick (views: the burst).
 var burst: Array[Vector2] = []
+## The airstrike's own ring this attack (INF = not placed yet).
+var _ring_at: Vector2 = Vector2.INF
 
 
 func _init(p_table: KrumpTable) -> void:
 	table = p_table
+
+
+## The airstrike's ring stands where Rivet was heading (`vel` m/s) when the tell began, not on
+## the suit; it is fixed for the whole tell (a step out dodges). Phase 2 calls the extra shells
+## with it. KrumpMoves asks every tick.
+func place(f: BossFight, target: Vector2, vel: Vector2) -> void:
+	var live: bool = f.state == BossFight.State.WINDUP or f.state == BossFight.State.ACTIVE
+	if not live or f.attack == null or f.attack.id != KrumpMoves.AIRSTRIKE:
+		_ring_at = Vector2.INF
+		return
+	if _ring_at == Vector2.INF:
+		_ring_at = target + vel * (f.attack.lead * SimClock.TICK_DT)
+		call_in(table.strike_extra[mini(f.phase, table.strike_extra.size() - 1)])
+	f.origin = _ring_at
+	f.locked = true
 
 
 ## Queues `count` shells, the first `every` ticks from now.
