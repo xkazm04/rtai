@@ -14,8 +14,10 @@ const REACH: int = 2
 const REAR: int = 0
 ## The walk sheet's two widest strides (rows): a bound holds one, the next bound the other.
 const STRIDES: Array[int] = [0, 4]
-## A blow shoves him for this long after it lands (the hit sheet's hold, in ticks).
-const SHOVE_TICKS: int = 14
+## A blow shoves him for this long after it lands (ticks): Rivet's knockback eases out over
+## PlayerMelee.SHOVE_TICKS (8); past it the feet moving him are his own (n37: at 14 his own
+## circling under a string of hits was drawn as a skidding flinch).
+const SHOVE_TICKS: int = 8
 ## The spin's ring is live while he whirls: this many turns over the active window.
 const WHIRL_TURNS: float = 1.5
 ## Airborne, his contact shadow shrinks to this share at the top of a full hop.

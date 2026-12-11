@@ -257,3 +257,14 @@ taking 15-30 minutes, not 60-90; there is far more night left than the labels su
   seed: r3_fever_tint_before_after_48ppm.png. Better: landed.
 - Looked at and left: the long white stretches in the strips are the shared hit flash (4 ticks a hit) under a human-bot
   string that lands every 9-12 ticks; my 40-tick sampling happened to land on hit ticks. The shared rule, not mine.
+
+## Session 2, cycle R4 (07:15-07:35) the shove is only the shove  [render only]
+- ground.mjs on the full human fight: he never walks (1 tick); 878 of 1543 moving ticks are SHOVE. Probe after each hit:
+  Rivet's knockback is real but spent in ~6-8 ticks (5.7 m/s on the hit tick, 2 m/s six later; PlayerMelee eases it over 8).
+  TorqueCard held the SHOVE gait 14 ticks, so under a string landing every ~10 ticks his own circling in a breath was drawn
+  as a skidding flinch (lean back, skid scuffs, no skip).
+- SHOVE_TICKS 14 -> 8. New number (scratch slide.mjs): moving ticks drawn as SHOVE more than 8 ticks after the last hit =
+  his own feet drawn as a skid. humanduel s6 48 px/m 6.4 % -> 0 %; humanduel s2 64 px/m 6.3 % (3.1 m) -> 0; his shuffle
+  skip 94 -> 223 ticks on s6.
+- HONEST: by eye (64 px/m follow, every 2nd frame) the difference is small: a little less backward lean and fewer scuffs
+  between hits. Kept as a correctness fix that is not worse; it is not a change a player will notice.
