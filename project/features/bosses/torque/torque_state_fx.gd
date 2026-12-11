@@ -18,6 +18,8 @@ const BURST_REACH: float = 7.0
 ## The blow-out when he is beaten lasts this long (ticks).
 const BLOWOUT_TICKS: int = 150
 const PUFFS: int = 10
+## The pack sits this share of the way up his shoulder line.
+const PACK_UP: float = 0.85
 
 var _fight: BossFight = null
 var _moves: TorqueMoves = null
@@ -84,10 +86,13 @@ func _stars(at: Vector2, r: float) -> void:
 
 
 ## Beaten, the pack blows out: rivets and sparks fly, three rings of steam run out across the
-## lot, and a plume stands over the wreck until it thins (`age` ticks since he fell).
+## lot, and a plume stands over the wreck until it thins (`age` ticks since he fell). The rings run
+## from his ground point; the rivets and the plume leave the pack (his shoulder line: lying on his
+## side after TorqueTopple, it lies beside him).
 func _blowout(at: Vector2, r: float, age: int) -> void:
 	if age > BLOWOUT_TICKS:
 		return
+	var pack: Vector2 = at + _up * PACK_UP
 	var k: float = float(age) / float(BLOWOUT_TICKS)
 	for i: int in 3:
 		var ring: float = k * 3.0 - float(i) * 0.35
@@ -101,10 +106,12 @@ func _blowout(at: Vector2, r: float, age: int) -> void:
 	for i: int in 10:
 		var way: Vector2 = Vector2.RIGHT.rotated(TAU * float(i) / 10.0 + 0.2)
 		var fly: float = minf(k * 5.0, 1.0)
-		var tip: Vector2 = at + way * r * (1.0 + 5.0 * fly) - Vector2(0.0, r * 2.0 * sin(PI * fly))
+		var tip: Vector2 = (
+			pack + way * r * (1.0 + 5.0 * fly) - Vector2(0.0, r * 2.0 * sin(PI * fly))
+		)
 		draw_line(tip - way * r * 0.5, tip, Color(AMBER, 1.0 - fly), 3.0)
 	for i: int in PUFFS:
 		var t: float = fmod(k * 2.0 + float(i) / float(PUFFS), 1.0)
 		var sway: float = sin(float(age) * 0.07 + float(i) * 1.9) * r * 0.8
-		var puff: Vector2 = at + Vector2(sway, -r * (0.5 + 4.0 * t))
+		var puff: Vector2 = pack + Vector2(sway, -r * (0.5 + 4.0 * t))
 		draw_circle(puff, r * (0.4 + 1.0 * t), Color(STEAM, (1.0 - t) * (1.0 - k * k)))

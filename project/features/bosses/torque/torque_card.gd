@@ -1,13 +1,10 @@
 class_name TorqueCard
 extends FoeThugCardView
-## Torque's standing body under a pitched view: the robot thug's facing card (CastCards
-## `robot_thug`) at torque.json view.card_k of its size, posed from the fight (walk by distance
-## travelled, the attack rows from his tells, the hit and fall sheets). A placeholder from existing
-## parts until his own sheet is drawn. Lives in a holder at the cast's 32 px/m (SimConst).
-## Grounding (n37): the sheet walks in its own full-size space (his position over size_k) and the
-## whole drawing is scaled back about the world origin, so the stride it cycles and the sole it
-## plants fit his size. Beyond a prowl TorqueGait takes him off the ground: the card lifts, leans
-## and squashes about his ground point, and holds a pose of its own instead of a sliding walk.
+## Torque's standing body under a pitched view: a facing card on the robot thug's cells (his own
+## sheets when TorqueWardrobe finds them, else the thug's), posed from the fight. Lives in a holder
+## at the cast's 32 px/m. Grounding (n37): the sheet walks in its own full-size space and the
+## drawing is scaled back about the world origin, so stride and planted sole fit his size; beyond a
+## prowl TorqueGait lifts, leans and squashes him about his ground point. Beaten, he topples.
 
 ## The tell's second half draws the sheet's lock row.
 const LOCK_SHARE: float = 0.5
@@ -41,11 +38,14 @@ var gait: TorqueGait = TorqueGait.new()
 var _stand_in: Fighter = Fighter.new()
 var _tick: int = -1
 var _at: Vector2 = Vector2.INF
+var _topple: TorqueTopple = TorqueTopple.new()
 
 
 ## One frame: the card for `f`'s body, scaled about the world origin, then lifted by the gait.
 func update_boss(f: BossFight, moves: TorqueMoves) -> void:
-	var h: Fighter = _proxy(f)
+	var own: bool = pose.sheets != null and pose.sheets.walk.begins_with(TorqueWardrobe.ART_DIR)
+	var down: int = _topple.since(f, own, gait)
+	var h: Fighter = _proxy(f, down >= 0)
 	_step_gait(f, moves)
 	var air: bool = TorqueGait.airborne(gait.kind)
 	var moved: bool = pose.previous.is_finite() and pose.previous != h.pos and not air
@@ -58,7 +58,7 @@ func update_boss(f: BossFight, moves: TorqueMoves) -> void:
 	if moves.reeling() and f.state == BossFight.State.IDLE:
 		pose.attack = -1  # rebuffed: the guard is down (the walk sheet's standing drawing)
 	pose.attack = rest_row(f, moves.heat.state == TorqueHeat.State.VENT, pose.attack)
-	if moves.squaring_up(f):
+	if moves.squaring_up(f) or down >= 0:
 		pose.attack = REAR
 	draw_pose(pose, h, moved, f.now())
 	_hold_stop(moved, h)
@@ -68,11 +68,14 @@ func update_boss(f: BossFight, moves: TorqueMoves) -> void:
 	var ground: Vector2 = f.body.pos * SimConst.PX_PER_M
 	var up: Vector2 = ViewMode.shared().lift_px(gait.lift_m)
 	var sag: float = SLUMP if f.state == BossFight.State.DOWN else breath(f.now(), gait.kind)
+	sag = TorqueTopple.flat(down) if down >= 0 else sag
 	if moves.reeling():
 		gait.lean = REEL_LEAN * sin(float(f.now()) * REEL_RATE)
 	var bend: Vector2 = Vector2(2.0 - gait.squash, gait.squash * sag)
 	transform = (
-		Transform2D(gait.lean, bend, 0.0, ground + up) * Transform2D(0.0, -ground) * transform
+		Transform2D(gait.lean + _topple.angle_now(down), bend, 0.0, ground + up)
+		* Transform2D(0.0, -ground)
+		* transform
 	)
 	_shadow.follow(self, ground)
 	var top: float = TorqueGait.LIFT_M[TorqueGait.Kind.HOP]
@@ -171,14 +174,14 @@ func _step_gait(f: BossFight, moves: TorqueMoves) -> void:
 ## The body the sheet draws: Torque's own, standing at his position over size_k (the sheet's
 ## full-size space). A tell or a live blow keeps its pose through a hit (the hit sheet would hide
 ## the tell he must show), so the hurt is only passed on outside them.
-func _proxy(f: BossFight) -> Fighter:
+func _proxy(f: BossFight, toppling: bool = false) -> Fighter:
 	var b: Fighter = f.body
-	var busy: bool = f.state in [BossFight.State.WINDUP, BossFight.State.ACTIVE]
+	var busy: bool = toppling or f.state in [BossFight.State.WINDUP, BossFight.State.ACTIVE]
 	_stand_in.id = b.id
 	_stand_in.kind = b.kind
 	_stand_in.pos = b.pos / size_k
 	_stand_in.facing = drawn_facing(f)
-	_stand_in.hp = b.hp
+	_stand_in.hp = maxf(b.hp, 1.0) if toppling else b.hp  # toppling: his own drawing, not the fall
 	_stand_in.max_hp = b.max_hp
 	_stand_in.hurt_tick = _stand_in.hurt_tick if busy else b.hurt_tick
 	_stand_in.hurt_dir = b.hurt_dir

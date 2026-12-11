@@ -174,8 +174,10 @@ file names and anchor tables. Provenance: `steam/ai-provenance/2026-12.jsonl`; t
 alignment log is `gtai-masters/n37/torque/art/align.txt`. There is no 55-degree set yet: under the
 boss camera the 70-degree sheets stand in (`TorqueWardrobe.FALLBACK`). His frame is leaner than
 the thug's bulk in the same cells, so his own sheets draw at `OWN_K` 1.25 of `card_k` and he stands
-about Rivet's height. The sheets draw the pack, so `TorqueFx` adds only its steam. The fall is still
-the thug's. With no file of his own (straight down, or the folder removed) he wears the thug's card
+about Rivet's height. The sheets draw the pack, so `TorqueFx` adds only its steam. Beaten, he does not
+switch to the thug's fall sheet (another robot's body): he rears back in his own drawing and
+topples onto his side about his feet (`TorqueTopple`: 16 ticks, a 0.12 rad rebound, drawn at 0.8
+of his height lying), a landing ring of dust, and the blow-out's rivets and plume leave from his pack. With no file of his own (straight down, or the folder removed) he wears the thug's card
 in charcoal and hazard amber, and straight down the thug's cutout rig.
 
 ## Measured (2026-12-11, n37, bots only, hp 380, 160 s cap)

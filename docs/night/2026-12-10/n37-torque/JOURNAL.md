@@ -235,3 +235,16 @@ taking 15-30 minutes, not 60-90; there is far more night left than the labels su
   are measured under a p55 camera, so the probe's sole may be off for his sheet. Not chased further.
 - Known faults kept: no 55-degree set (the 70-degree drawing stands in); palette drift between facings (col 0/4 a little
   yellower); his fall is still the thug's.
+
+## Session 2, cycle R2 (07:00-07:25) he dies in his own body  [render only]
+- Looked at the kill with the new sheets (phase 3, duel bot s3, 64 px/m): at the climax he switched to the thug's fall sheet,
+  a bigger charcoal robot with claws lying across Rivet. The worst visible thing left after R1.
+- `TorqueTopple` (new): beaten in his own sheets he rears (attack row 0) and topples onto his side about his ground point,
+  accelerating over 16 ticks, a 0.12 rad rebound over 8, lying at 0.8 of his height, one landing ring of dust. TorqueCard
+  hooks (proxy kept "alive" so his own drawing is used; no breath while dead). TorqueStateFx: the blow-out's rivets and
+  plume now leave from the pack (his shoulder line, which turns with the card), the rings still from his feet.
+- First film ran on a script that did not compile (a parameter `side` shadowed the function `side()`; warnings are
+  errors): the card fell back silently. Lesson: run the unit test BEFORE filming and grep the take log for SCRIPT ERROR.
+- Before | after at the same seed: gtai-masters/n37/torque/r2_kill_before_after_64ppm.{png,mp4}. Better: landed.
+- Weak spot kept: his contact shadow stays a round blob at his feet while he lies along the ground.
+- Tests: test_torque_topple (4).
