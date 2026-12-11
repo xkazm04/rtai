@@ -88,7 +88,7 @@ func _row(tick: int) -> Dictionary:
 	if card != null and card.texture != null and card.is_visible_in_tree():
 		var at: Vector2 = card.get_global_transform_with_canvas().origin
 		row["card"] = {
-			"sheet": card.texture.resource_path.get_file(),
+			"sheet": card.texture.resource_path.trim_prefix("res://features/"),
 			"cell": [card.frame_coords.x, card.frame_coords.y],
 			"flip": card.flip_h,
 			"origin": [at.x, at.y],

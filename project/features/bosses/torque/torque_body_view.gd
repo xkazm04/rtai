@@ -77,6 +77,7 @@ func _process(_delta: float) -> void:
 	if _rig != null:
 		_rig.visible = sheets == null
 	_fx.shoulders = _card.shoulders() if sheets != null and _card != null else Vector2.INF
+	_fx.drawn_pack = sheets != null and sheets.walk.begins_with(TorqueWardrobe.ART_DIR)
 	_fx.follow(fight, moves(), sheets != null)
 	var ground: Vector2 = fight.body.pos * SimConst.PX_PER_M
 	var arms: Vector2 = (
@@ -99,6 +100,8 @@ func _pose_card(sheets: CastCards.Sheets) -> void:
 		_dead = fight.now() if _dead < 0 else _dead
 		var gone: float = clampf(float(fight.now() - _dead) / float(COOL_TICKS), 0.0, 1.0)
 		_card.modulate = _card.modulate.lerp(COLD, gone)
+	var own: bool = sheets.walk.begins_with(TorqueWardrobe.ART_DIR)
+	_card.size_k = moves().tuning.card_k * (TorqueWardrobe.OWN_K if own else 1.0)
 	_card.pose.sheets = sheets
 	_card.update_boss(fight, moves())
 	var thug_walk: bool = not sheets.walk.begins_with(TorqueWardrobe.ART_DIR)

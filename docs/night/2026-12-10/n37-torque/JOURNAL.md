@@ -214,3 +214,24 @@ taking 15-30 minutes, not 60-90; there is far more night left than the labels su
 - PHASE_GLOW [0, 0.18, 0.42]: he warms phase by phase; stacks smoke from phase 2.
 - `TorqueStateFx` (new): the steam ring, stars, ward spark and blow-out moved out of TorqueFx (it had hit 200 lines).
 - Stills gtai-masters/n37/torque/c13_intro_reel_phase_kill_stills.png.
+
+## (gap) 02:30-06:30: the first session died on a rate limit
+- The art sub-agent finished at 02:25 (10 of 12 images; walk_c0 rejected, 9 shipped into three packed sheets; its log is
+  gtai-art/torque-n37/STATE.md, alignment per cell in gtai-masters/n37/torque/art/align.txt). The session had copied
+  the sheets into project/features/bosses/torque/art/p70/, imported them and started the wiring (OWN_K, p70 fallback
+  under the 55-degree boss camera, drawn pack), then died before filming or committing. No provenance lines had been
+  written. The stray masters file c16_dash_in_fixed_camera_strip.png is from that session; it is not in the journal.
+
+## Session 2, cycle R1 (06:30-07:00) his own body  [render only]
+- Finished the wiring as found, added 10 provenance lines (one per generated image; the rejected one says ships_in none),
+  a wardrobe test for the p55 -> p70 stand-in, the Body section of docs/bosses/torque.md, a decision line.
+- Filmed before (art folder moved aside, so he wears the thug's p55 card) | after at the same seed: humanduel s3 48 px/m
+  and kite s1 64 px/m follow. Same sim both ways (628/1329 and 411/900 moving ticks).
+- What I saw (gtai-masters/n37/torque/r1_*): BEFORE a charcoal blob with claws that vanishes behind Rivet; AFTER a lean
+  brass riveter with reverse-knee legs, two striped rivet guns and the olive pack, readable at 48 px/m, about Rivet's height
+  (a little over him at 64 px/m with the guns spread). Feet sit on the shadow. Clearly better: landed.
+- Grounding number on the slow walk (kite s1): sole slide 1.07 -> 1.45 of the ground covered, but over only ~20 walking ticks
+  (2.3 m; 43 of 411 moving ticks are a plain walk, the rest are his own gait poses). Not readable either way. The p70 marks
+  are measured under a p55 camera, so the probe's sole may be off for his sheet. Not chased further.
+- Known faults kept: no 55-degree set (the 70-degree drawing stands in); palette drift between facings (col 0/4 a little
+  yellower); his fall is still the thug's.

@@ -164,15 +164,19 @@ would blur).
 Measure: `node tools/bosses/take.mjs --boss=torque --out=build/take/x --bot=humanduel --movie`
 then `node tools/bosses/ground.mjs build/take/x`.
 
-## Body (placeholder)
+## Body (his own sheets, n37)
 
-Under a pitched view: the robot thug's facing card at its full size (`card_k` 1; at 0.8 with the
-old rust tint he was a small tan figure lost beside Rivet) in the sheet's own charcoal and hazard
-amber (`TorqueCard`); straight down: the thug's cutout rig. The olive pack sits on his shoulders
-with its two stacks rising from it (`TorqueFx`, placed on the card's shoulder line); the stacks glow
-amber and steam with the heat, a plume stands over him while he vents, a dash leaves pale ghosts of
-his body. No sprite of his own yet: the reverse-knee legs and rivet-gun forearms of the sheet are
-not on screen.
+Under a pitched view he wears sheets of his own (`TorqueWardrobe`):
+`project/features/bosses/torque/art/p70/` holds the thug's three p70 sheets (walk, attack, hit)
+restyled cell for cell into Torque (reverse-knee legs, two rivet-gun forearms, the olive pack with
+its two stacks), generated and then cut onto the thug cells' foot anchors, so they keep the thug's
+file names and anchor tables. Provenance: `steam/ai-provenance/2026-12.jsonl`; the art director's
+alignment log is `gtai-masters/n37/torque/art/align.txt`. There is no 55-degree set yet: under the
+boss camera the 70-degree sheets stand in (`TorqueWardrobe.FALLBACK`). His frame is leaner than
+the thug's bulk in the same cells, so his own sheets draw at `OWN_K` 1.25 of `card_k` and he stands
+about Rivet's height. The sheets draw the pack, so `TorqueFx` adds only its steam. The fall is still
+the thug's. With no file of his own (straight down, or the folder removed) he wears the thug's card
+in charcoal and hazard amber, and straight down the thug's cutout rig.
 
 ## Measured (2026-12-11, n37, bots only, hp 380, 160 s cap)
 

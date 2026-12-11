@@ -22,6 +22,8 @@ const PACK_K: float = 0.75
 
 ## The card's shoulder line in this node's space (the pack sits there); INF = no card (the rig).
 var shoulders: Vector2 = Vector2.INF
+## His own sheet draws the pack: only the steam is added here.
+var drawn_pack: bool = false
 var _fight: BossFight = null
 var _moves: TorqueMoves = null
 var _standing: bool = false
@@ -73,7 +75,8 @@ func _draw() -> void:
 	glow = maxf(glow, TorqueBodyView.phase_glow(_fight.phase) * 1.4)
 	var back: Vector2 = -_fight.body.facing
 	var at: Vector2 = _last + up + back * r * (0.3 if _standing else 0.75)
-	_pack(at, back, r * PACK_K, glow)
+	if not drawn_pack:
+		_pack(at, back, r * PACK_K, glow)
 	_steam(at + (Vector2(0.0, -r * 0.7) if _standing else Vector2.ZERO), r, glow, _venting())
 
 
