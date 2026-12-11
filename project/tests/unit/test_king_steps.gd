@@ -93,3 +93,19 @@ func test_he_cuts_off_a_circling_rivet() -> void:
 	var tangent: Vector2 = Vector2.from_angle(a + PI * 0.5)
 	assert_gt(km.steps.dir.dot(tangent), 0.1, "ahead of him, not at him")
 	assert_gt(km.steps.dir.dot((rivet - f.body.pos).normalized()), 0.8)
+
+
+func test_he_flanks_a_rivet_who_holds_his_guard_up() -> void:
+	var f: BossFight = _fight()
+	var km: KingMoves = f.moves as KingMoves
+	var rivet: Vector2 = f.body.pos + Vector2(2.5, 0.0)
+	for i: int in 120:  # the guard stays up: the turtle habit comes to count
+		f.brain.seen.guarding = true
+		_idle(f, rivet)
+		if km.steps.flanks > 0:
+			break
+	assert_eq(km.steps.flanks, 1, "he does not hammer a shut guard: he goes round it")
+	assert_eq(km.steps.kind, KingSteps.Kind.SIDE)
+	assert_gt(km.steps.dir.dot(Vector2.RIGHT), 0.0, "across and a little in, round him")
+	assert_gt(absf(km.steps.dir.y), 0.9)
+	assert_eq(km.steps.sidesteps, 0)

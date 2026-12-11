@@ -490,6 +490,44 @@
           ],
           "type": "object"
         },
+        "flank": {
+          "additionalProperties": false,
+          "properties": {
+            "cd_s": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            },
+            "in_k": {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            "m": {
+              "maximum": 10,
+              "minimum": 0.1,
+              "type": "number"
+            },
+            "mps": {
+              "maximum": 40,
+              "minimum": 1,
+              "type": "number"
+            },
+            "range_m": {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "m",
+            "mps",
+            "cd_s",
+            "range_m",
+            "in_k"
+          ],
+          "type": "object"
+        },
         "side": {
           "additionalProperties": false,
           "properties": {

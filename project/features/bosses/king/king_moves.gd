@@ -196,4 +196,5 @@ func telemetry() -> Dictionary:
 	var out: Dictionary = wits.telemetry()
 	out["sidesteps"] = steps.sidesteps
 	out["cutoffs"] = steps.cutoffs
+	out["flanks"] = steps.flanks
 	return out

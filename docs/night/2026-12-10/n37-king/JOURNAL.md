@@ -200,3 +200,8 @@ one change, filmed, tested and committed.
   (the bot walks back in at once, so less than the row's 2.6 m). On the sheets (build/n37/c18) it is a small shift
   at 32 px/m: felt more than seen. No pose on Rivet for it.
 - 01:10 a thrown plate clangs (`clang` mark -> `hit_metal`, on the first active tick of a blow of his body). Not heard.
+
+## Cycle 17 (01:08 - 01:20): the flank against a held guard
+- `KingSteps` flank: a hop round a Rivet who holds his guard up (turtle habit), then he strikes off the guard's
+  facing. Turtle bot probe: 2 flanks in 70 s, blocked 6 -> 0, taken 189 -> 210. Not filmed (the turtle bot holds
+  8 m and the flank needs 4.6 m: it is rare against it; a human who turtles in his face will meet it).

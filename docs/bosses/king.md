@@ -283,3 +283,9 @@ that got through (0.3 at least); a parried or rolled blow not at all; a wall sto
 | `press_crush` | 2.4 | | `bumper_shunt` | 2.2 |
 | `duel_slam` / `frenzy_slam` | 2.6 / 2.2 | | `board_swat` | 1.0 |
 | `royal_charge` | 3.0 | | | |
+
+### The flank (cycle 17)
+Against a guard held up within 4.6 m (the turtle habit counts) he does not hammer the shield: he hops 2.4 m at
+12 m/s round Rivet, across the line and a quarter of it inwards, once per 4 s, and strikes from where the guard does
+not face (`KingSteps`, `king.json` `steps.flank`). Probe, turtle bot, 70 s from the step-down: 2 flanks, blocked
+blows 6 -> 0, taken 189 -> 210. The human duel bot only raises its guard for a few ticks, so it never draws one.
