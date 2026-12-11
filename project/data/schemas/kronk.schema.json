@@ -465,6 +465,11 @@
           "minimum": 0,
           "type": "number"
         },
+        "shoved_k": {
+          "maximum": 1,
+          "minimum": 0.01,
+          "type": "number"
+        },
         "shrug_s": {
           "maximum": 2,
           "minimum": 0,
@@ -481,6 +486,7 @@
         "land_s",
         "lead_s",
         "lurch_min_m",
+        "shoved_k",
         "shrug_s"
       ],
       "type": "object"

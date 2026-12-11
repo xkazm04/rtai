@@ -93,5 +93,6 @@ func _on_struck(victim: Fighter, dir: Vector2, lethal: bool, weapon: StringName)
 	):
 		return  # FightAreas already owns this living fighter's recoil.
 	var push: Vector2 = dir.normalized() * knock_mps * feel.knock_scale(hit_class)
+	push *= FightShove.share(_arena, victim)  # n37 kronk: a giant takes a share of it
 	if push != Vector2.ZERO:
 		_knock[victim] = _knock.get(victim, Vector2.ZERO) + push

@@ -13,6 +13,9 @@ static var on: bool:
 	get:
 		return LaunchArgs.value("--hit-shove") != "off"
 static var _feel: HitFeel
+## A fighter's own share of the shove on top of the table's mass_scale, by id (n37 kronk: a
+## giant under --boss-brain); empty = every fighter as the table says.
+var mass_k: Dictionary[int, float] = {}
 var _active: Dictionary[int, Recoil] = {}
 
 
@@ -25,6 +28,12 @@ static func tuning() -> HitFeel:
 static func mass_scale(f: Fighter) -> float:
 	var mass: Dictionary = tuning().shove["mass_scale"]
 	return mass.get("boss" if f.kind == Fighter.Kind.BOSS else String(f.archetype), 1.0)
+
+
+## The share of a push `f` takes on top of the table's mass: its mass_k, 1 without an entry
+## (FightShove, HitLink's knock and Rivet's melee shove all scale by it).
+static func share(arena: CombatArena, f: Fighter) -> float:
+	return arena.areas.shove.mass_k.get(f.id, 1.0) if arena.areas != null else 1.0
 
 
 ## Every round uses the table's speed and class, with weapon overrides for living targets.
@@ -41,7 +50,7 @@ func land(arena: CombatArena, f: Fighter, w: WeaponSpec, dir: Vector2, first_bur
 		return
 	var speed: float = w.knockback_mps * feel.knock_scale(w.hit_class)
 	speed = feel.weapon_num(w.id, "shove_mps", speed) * feel.weapon_num(w.id, "shove_scale", 1.0)
-	var k: float = mass_scale(f)
+	var k: float = mass_scale(f) * mass_k.get(f.id, 1.0)
 	if speed <= 0.0 or k <= 0.0:
 		return
 	var burst_m: float = cfg["burst_m"]

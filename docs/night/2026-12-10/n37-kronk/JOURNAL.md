@@ -313,3 +313,28 @@ Committed 02:27 as f9edb55ee (his own body). Keeper: `gtai-masters/n37/kronk/a3_
   floating chunks (which stop shots), 20+ similar pieces on screen. Now a lying plate goes flat and dusty in
   0.5 s and is gone after 9 s, 6 kept (`KronkPlates.tint`, test). After (`build/film/b3-plates`): the floating
   chunks with their shadows are the bright pieces; the debris reads as floor.
+
+## 07:00 cycle 11: Rivet's fists no longer push the giant across the yard (sim, under --boss-brain)
+
+- Found in the probe of the full human-bot fight (`build/film/b2-full`): Kronk jumps to 15 m/s and slides
+  about 1 m, decaying by 0.75 a tick, every time Rivet's melee lands (61 such jolts in an 83 s fight, plus 126
+  smaller ones of 0.15-0.4 m). The cause is Rivet's melee shove (`PlayerMelee._slide`: knockback_m eased out
+  25 % a tick), which ignores the victim's mass: a 0.4-1 m knockback built for cops moves the 900 kg giant just
+  as far. Over the fight he travelled 109.5 m, and more than half of it was being pushed. That is the owner's
+  "flying on the floor" on the biggest body in the game. (My first two guesses were wrong and are in the diff
+  history of this cycle only: FightShove, the gun-round shove, does not move him; HitLink's gun knock is a
+  separate path.)
+- Change: `FightShove.mass_k` (per fighter id, empty = the table) and `FightShove.share(arena, f)`; the
+  gun-round shove, HitLink's knock and Rivet's melee shove each scale by it (one line each). KronkHook sets
+  Kronk's entry to `kronk.json weight.shoved_k` 0.12 under --boss-brain only. Test `test_kronk_shoved.gd`
+  (the first tick of a round's push is exactly k of a boss's).
+- Measured (same seed, `build/jolts.js` over the probe): jolts above 8 m/s 61 -> 0, small ones 126 -> 55,
+  his path over the fight 109.5 m -> 52.6 m. A hit still shows on his body (the carriage rocks, the flash,
+  plates fly); he no longer slides.
+- Unit --changed: 6228 of 6231 pass; the 3 failures are the known native-DLL city tests (01:28 note).
+- Numbers n37-c10 (`evidence/bosses/n37-c10-kronk.json`, duel + humanduel 1-3) against c9 (the same sim
+  without this): duel 3/3 ttk 74.0 (71.4) taken 25.3 (52.9) deaths 0, dead 53/80/0/0, reactions 33 answered /
+  42 missed (24 / 84); humanduel 3/3 ttk 73.7 (89.4) taken 145.3 (197.9) deaths 3 (5), dead 39/76/3/2,
+  reactions 22 / 49 (26 / 61). Reading: a Rivet who no longer shoves him out of his own reach every blow has
+  him in reach for the next blow and is not walking back in after each combo; Kronk's answers start from where
+  he stands, so fewer of them expire. The human bot is inside the brief's band (1 death a fight, ttk 74 s).

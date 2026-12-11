@@ -170,7 +170,7 @@ func _strike(arena: CombatArena, f: Fighter, h: MeleeHit, dir: Vector2, near: Fi
 	if arcs and (f.machine or arena.metal.has(f.pos)):
 		if near == null or at.distance_squared_to(f.pos) < at.distance_squared_to(near.pos):
 			near = f
-	_shoves[f.id] = dir * h.knockback_m if shove else Vector2.ZERO
+	_shoves[f.id] = dir * h.knockback_m * FightShove.share(arena, f) if shove else Vector2.ZERO
 	return near
 
 

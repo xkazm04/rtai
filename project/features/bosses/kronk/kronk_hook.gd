@@ -35,6 +35,8 @@ func step(stage: ArenaStage, tick: int) -> void:
 	_sync(stage.arena.hostiles, moves.halo.list())
 	_pass_on(stage.arena, moves, tick)
 	if _boss.fight.brain != null:
+		if stage.arena.areas != null:  # a punch does not push a giant across the yard
+			stage.arena.areas.shove.mass_k[_boss.fight.body.id] = moves.tuning.shoved_k
 		_throw(moves, stage.arena.rivet, stage.walls, tick)
 	var landed: int = _boss.landed.get(moves.tuning.pull_attack, 0)
 	if landed > _seen:
