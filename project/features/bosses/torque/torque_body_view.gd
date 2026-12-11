@@ -63,6 +63,7 @@ func _process(_delta: float) -> void:
 	if arena != null and not ViewMode.shared().is_flat():  # nearer the camera than Rivet: over him
 		z_index = _base_z + (FRONT_Z if fight.body.pos.y > arena.rivet.pos.y else 0)
 	var sheets: CastCards.Sheets = CastCards.current(TorqueCard.ID)
+	sheets = TorqueWardrobe.dressed(sheets) if sheets != null else null
 	if sheets != null:
 		_pose_card(sheets)
 	else:
@@ -94,7 +95,8 @@ func _pose_card(sheets: CastCards.Sheets) -> void:
 		_card.modulate = _card.modulate.lerp(COLD, gone)
 	_card.pose.sheets = sheets
 	_card.update_boss(fight, moves())
-	if _card.texture != null and _card.texture.resource_path == sheets.walk:
+	var thug_walk: bool = not sheets.walk.begins_with(TorqueWardrobe.ART_DIR)
+	if thug_walk and _card.texture != null and _card.texture.resource_path == sheets.walk:
 		_card.modulate *= WALK_MATCH  # the walk sheet is bronze, the attack and hit sheets charcoal
 	_dust.radius_px = fight.body.radius_m * SimConst.PX_PER_M
 	_dust.feed(_card.gait, fight.now())
