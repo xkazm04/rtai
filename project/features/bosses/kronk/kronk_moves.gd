@@ -32,6 +32,7 @@ var hit_tick: int = -1
 var hit_heavy: bool = false
 var _heaps: Array[Rect2] = []
 var _heavy_done: bool = false
+var _duel: bool = false
 
 
 func bind(f: BossFight, _rng: RngRegistry) -> void:
@@ -54,6 +55,9 @@ func tick(f: BossFight, target: Vector2, target_r: float) -> float:
 	if f.state == BossFight.State.WINDUP and f.t == 1 and f.attack.id in tuning.reach_attacks:
 		f.origin = reach_spot(f, target)
 		f.locked = true
+	if f.brain != null and not _duel:  # the duel's own row numbers, once, before any pick
+		_duel = true
+		KronkDuel.apply(f, tuning)
 	halo.step(f.body.pos)
 	magnet.step(f)
 	var quake: float = 0.0

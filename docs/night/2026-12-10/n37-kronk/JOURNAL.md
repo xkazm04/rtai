@@ -234,3 +234,13 @@ Committed 01:10 as 192daab09 (the throw, the trunk slot).
   last native commit, as the brief says). Noted once; not mine to fix.
 - Scaffolding for painted parts is in the tree, uncommitted until art exists: `KronkArt` (optional
   `art/<name>.png`), used by the magnet, the hand, the scrap and the cultist with the drawn shape as fallback.
+
+## 01:50 a rule I had broken: the flag-off fight must be the base's
+
+My pacing cycle had edited Kronk's rows in bosses.json (recoveries, damage, tells) and listed the delayed slam
+in both phases: that changes his fight with `--boss-brain` OFF too. Fixed: bosses.json's kronk rows and phase
+lists are the base's again (only the new, unlisted row `magnet_slam_slow` and the brain-only `brain.reactions`
+differ), and the duel's numbers live in `kronk.json duel` (`KronkDuel.apply`, on the fight's own spec, on the
+first tick under the brain). Proof it is the same duel: n37-c8 re-run after the move gives the same row to
+the digit (duel 68.8 / 48.5 / 0 / 42-75-0-0, humanduel 82.2 / 161.5 / 4 / 49-81-0-3). Tests: the base rows
+without the brain (`test_without_the_brain_his_rows_are_the_bases`).

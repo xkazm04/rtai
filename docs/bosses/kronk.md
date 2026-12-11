@@ -147,6 +147,10 @@ lurch), answered by a roll or a step out, not by the guard. The landing spot is 
 in phase 1 too: the lurch commits). The lurch's cooldown is 0.6 times as long and the halo turns twice as
 fast. So the yard is the giant who reaches for you, and the storm is the giant who comes at you.
 
+**Where the duel's numbers live.** `kronk.json duel` (`KronkDuel`), applied to the fight's own copy of the
+rows on its first tick under `--boss-brain`: bosses.json's kronk rows and phase lists are the base's, so
+with the flag off he fights exactly as before n37. The move table above shows the duel's values.
+
 **Pacing** (n37). Heavy recoveries are 0.9 s (they were 1.1-1.4 s) and the pick after one waits 0.05 s, not the
 0.35 s gap: the recovery is the player's turn, and nothing is added to it. He throws about 11 % more blows a
 minute, so the heavy blows cost less (the table above) and are told 0.1-0.15 s longer: a reader who is late by

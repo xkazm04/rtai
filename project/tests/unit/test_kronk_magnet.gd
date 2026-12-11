@@ -17,6 +17,8 @@ func before_each() -> void:
 	_fight.start()
 	_fight.brain = BossBrain.new(_fight, reg.stream(&"magnet_test"))
 	_moves = _fight.moves as KronkMoves
+	@warning_ignore("return_value_discarded")
+	_fight.step(0, Vector2(8.0, 0.0), 0.6)  # the first tick under the brain arms the duel rows
 	_tick = 0
 
 
@@ -52,6 +54,7 @@ func test_the_magnet_is_a_body_at_the_ring_while_it_is_in_the_ground() -> void:
 
 func test_without_the_brain_there_is_no_magnet_body() -> void:
 	_fight.brain = null
+	_moves.magnet.used = false  # before_each stepped once under the brain
 	_slam(Vector2(8.0, 0.0))
 	_step(Vector2(8.0, 0.0), 3)
 	assert_false(_moves.magnet.stuck)

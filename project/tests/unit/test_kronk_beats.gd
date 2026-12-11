@@ -16,6 +16,8 @@ func before_each() -> void:
 	_fight.start()
 	_fight.brain = BossBrain.new(_fight, reg.stream(&"beats_test"))
 	_moves = _fight.moves as KronkMoves
+	@warning_ignore("return_value_discarded")
+	_fight.step(0, Vector2(8.0, 0.0), 0.6)  # the first tick under the brain arms the duel rows
 	_beats = KronkBeats.new()
 	_beats.steps = KronkSteps.new()
 	_beats.sound = autofree(KronkSound.new())  # no service: it only counts what was asked

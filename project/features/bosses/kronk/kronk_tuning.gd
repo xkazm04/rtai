@@ -70,6 +70,10 @@ var storm_spin_k: float = 2.0
 var shove_heavy_m: float = 3.0
 var shove_quick_m: float = 1.2
 var shove_mps: float = 14.0
+## The duel's own row numbers and extra rows (`duel`, KronkDuel).
+var duel_rows: Dictionary[StringName, Dictionary] = {}
+var duel_extra: Array[StringName] = []
+var duel_after: StringName = &""
 ## The solid scrap heaps, as rects round the arena's centre.
 var heaps: Array[Rect2] = []
 var errors: Array[String] = []
@@ -96,6 +100,7 @@ static func from_table(t: DataTable) -> KronkTuning:
 	s.pull_stop_m = t.num(p, "stop_m")
 	_read_weight(t, s)
 	_read_magnet(t, s)
+	_read_duel(t, s)
 	var sh: Dictionary = t.object(t.raw, "shove")
 	s.shove_heavy_m = t.num(sh, "heavy_m")
 	s.shove_quick_m = t.num(sh, "quick_m")
@@ -158,3 +163,13 @@ static func _read_magnet(t: DataTable, s: KronkTuning) -> void:
 	s.jam_lurch_cd_k = t.num(m, "jam_lurch_cd_k")
 	for id: Variant in t.array(m, "rows"):
 		s.magnet_rows.append(StringName(str(id)))
+
+
+static func _read_duel(t: DataTable, s: KronkTuning) -> void:
+	var du: Dictionary = t.object(t.raw, "duel")
+	s.duel_after = StringName(t.text(du, "after"))
+	for id: Variant in t.array(du, "extra"):
+		s.duel_extra.append(StringName(str(id)))
+	var rows: Dictionary = t.object(du, "rows")
+	for id: Variant in rows:
+		s.duel_rows[StringName(str(id))] = rows[id] if rows[id] is Dictionary else {}

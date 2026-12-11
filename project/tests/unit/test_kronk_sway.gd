@@ -33,6 +33,8 @@ func test_the_stuck_magnet_shows_its_time_left_and_how_near_the_jam_is() -> void
 	f.moves.bind(f, reg)
 	f.start()
 	f.brain = BossBrain.new(f, reg.stream(&"sway_test"))
+	@warning_ignore("return_value_discarded")
+	f.step(0, Vector2(8.0, 0.0), 0.6)  # arms the duel rows
 	var m: KronkMagnet = (f.moves as KronkMoves).magnet
 	var s: KronkSway = KronkSway.new()
 	var at: Vector2 = Vector2(8.0, 0.0)

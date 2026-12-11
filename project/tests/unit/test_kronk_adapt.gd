@@ -74,9 +74,15 @@ func test_without_the_brain_nothing_is_learned() -> void:
 
 
 func test_the_delayed_slam_is_the_slams_ring_told_half_a_second_longer() -> void:
+	_tick += 1
+	@warning_ignore("return_value_discarded")
+	_fight.step(_tick, Vector2(8.0, 0.0), 0.6)  # the first tick under the brain arms the duel rows
 	var slam: BossAttack = _fight.spec.attacks[&"magnet_slam"]
 	var slow: BossAttack = _fight.spec.attacks[&"magnet_slam_slow"]
-	assert_eq(slow.windup - slam.windup, 33, "1.55 s against 1.0 s")
+	assert_eq(slam.windup, 69, "1.15 s in the duel")
+	assert_eq(slow.windup - slam.windup, 33, "1.7 s against 1.15 s")
+	assert_eq(slam.damage, 22.0)
+	assert_eq(slam.recovery, 54)
 	assert_eq(slow.radius_m, slam.radius_m)
 	assert_true(&"magnet_slam_slow" in _t.reach_attacks, "the boom drops it")
 	assert_true(&"magnet_slam_slow" in _t.magnet_rows, "a jam turns it off")
@@ -87,4 +93,20 @@ func test_the_delayed_slam_is_the_slams_ring_told_half_a_second_longer() -> void
 	assert_true(_fight.locked, "the ring is on the floor from the first tick")
 	assert_almost_eq(_fight.origin, Vector2(8.0, 0.0), Vector2(0.01, 0.01))
 	for phase: BossSpec.Phase in _fight.spec.phases:
-		assert_true(&"magnet_slam_slow" in phase.attacks)
+		var at: int = phase.attacks.find(&"magnet_slam_slow")
+		assert_eq(at, phase.attacks.find(&"magnet_slam") + 1, "listed right after the slam")
+
+
+func test_without_the_brain_his_rows_are_the_bases() -> void:
+	_fight.brain = null
+	for i: int in 5:
+		_tick += 1
+		@warning_ignore("return_value_discarded")
+		_fight.step(_tick, Vector2(30.0, 0.0), 0.6)
+	var slam: BossAttack = _fight.spec.attacks[&"magnet_slam"]
+	assert_eq(slam.windup, 60)
+	assert_eq(slam.recovery, 66)
+	assert_eq(slam.damage, 26.0)
+	assert_eq(_fight.spec.attacks[&"crane_sweep"].damage, 20.0)
+	for phase: BossSpec.Phase in _fight.spec.phases:
+		assert_false(&"magnet_slam_slow" in phase.attacks, "no phase of the base fight lists it")

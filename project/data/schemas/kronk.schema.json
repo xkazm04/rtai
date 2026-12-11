@@ -39,6 +39,57 @@
       "minLength": 1,
       "type": "string"
     },
+    "duel": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "extra": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "rows": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "damage": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "punish_s": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "recovery_s": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "windup_s": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "after",
+        "extra",
+        "rows"
+      ],
+      "type": "object"
+    },
     "halo": {
       "additionalProperties": false,
       "properties": {
@@ -405,6 +456,7 @@
   "required": [
     "adapt",
     "doc",
+    "duel",
     "halo",
     "heaps",
     "lasting",
