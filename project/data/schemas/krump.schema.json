@@ -409,6 +409,11 @@
           "minimum": 0,
           "type": "number"
         },
+        "return_every_s": {
+          "maximum": 10,
+          "minimum": 0,
+          "type": "number"
+        },
         "speed_mps": {
           "maximum": 80,
           "minimum": 1,

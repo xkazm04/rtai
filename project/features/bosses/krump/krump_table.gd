@@ -16,6 +16,8 @@ var shield_damage: float = 0.0
 var shield_mps: float = 1.0
 var shield_lead_k: float = 0.0
 var shield_range_m: float = 0.0
+## Ticks between two rounds it sends back.
+var shield_every: int = 0
 ## An airstrike's extra shells per phase, their spacing, tell, ring, damage and lead (ticks).
 var strike_extra: Array[int] = []
 var strike_every: int = 1
@@ -66,6 +68,7 @@ static func from_table(t: DataTable) -> KrumpTable:
 	k.shield_mps = t.num(sh, "speed_mps")
 	k.shield_lead_k = t.num(sh, "lead_k")
 	k.shield_range_m = t.num(sh, "range_m")
+	k.shield_every = BossAttack.ticks(BossAttack.opt(sh, "return_every_s", 0.0))
 	var st: Dictionary = t.object(t.raw, "strikes")
 	for n: float in t.array(st, "extra"):
 		k.strike_extra.append(roundi(n))

@@ -64,19 +64,24 @@ func test_a_burst_ends_in_a_breath_with_no_blow() -> void:
 	assert_gt(tries.size(), 0, "the press is back")
 
 
-func test_four_hits_end_the_breath() -> void:
+func _hurt_end() -> int:
+	return roundi(BossAttack.opt(BossAttack.opt_object(_table.tempo, "parade"), "hurt_end", 0.0))
+
+
+func test_hurt_end_hits_end_the_breath() -> void:
 	var target: Vector2 = Vector2(5.5, 0)
 	_step(1, target)
 	_blows(4)
 	_step(5, target)
 	assert_gt(_tempo.left, 0)
-	for i: int in 3:
+	assert_eq(_hurt_end(), 3, "the parade's row")
+	for i: int in _hurt_end() - 1:
 		_fight.body.hurt_tick = _tick + 1
 		_step(1, target)
-	assert_gt(_tempo.left, 0, "three hits are still Rivet's turn")
+	assert_gt(_tempo.left, 0, "one hit short: still Rivet's turn")
 	_fight.body.hurt_tick = _tick + 1
 	_step(1, target)
-	assert_eq(_tempo.left, 0, "hurt_end 4 in the parade")
+	assert_eq(_tempo.left, 0, "the last one: he answers")
 	assert_eq(_tempo.cut_short, 1)
 
 
@@ -165,7 +170,7 @@ func test_shots_at_him_end_a_breath_like_hits() -> void:
 	_step(1, Vector2(5.5, 0))
 	_blows(3)
 	_fight.state = BossFight.State.IDLE
-	for i: int in 3:
-		assert_true(_tempo.breathing(_fight, true, 5.0, true), "three shots: he still breathes")
-	assert_false(_tempo.breathing(_fight, true, 5.0, true), "the fourth: he answers")
+	for i: int in _hurt_end() - 1:
+		assert_true(_tempo.breathing(_fight, true, 5.0, true), "one short: he still breathes")
+	assert_false(_tempo.breathing(_fight, true, 5.0, true), "the last: he answers")
 	assert_eq(_tempo.cut_short, 1)

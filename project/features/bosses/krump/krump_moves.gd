@@ -24,11 +24,9 @@ var gait_was: KrumpGait = _old_gait(table.gait_suit)
 var sight: KrumpSight = KrumpSight.new()  # no blow through cover, no hunt along it
 var tempo: KrumpTempo = KrumpTempo.new()  # pressure and breath (--boss-brain only)
 var ejected: bool = false
-## Where the empty suit stands once he has ejected, and its facing.
-var wreck_at: Vector2 = Vector2.INF
+var wreck_at: Vector2 = Vector2.INF  # where the empty suit stands once he has ejected
 var wreck_facing: Vector2 = Vector2.RIGHT
-## The last stand's fencing: the dodge hop, the parry, the footwork (krump.json fence).
-var fence: KrumpFence = KrumpFence.new(table)
+var fence: KrumpFence = KrumpFence.new(table)  # the last stand: dodge, parry, footwork
 var _swinging: bool = false
 var _vel: Vector2 = Vector2.ZERO
 var _last_target: Vector2 = Vector2.INF
@@ -100,8 +98,9 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 	if sight.step(f, brain):
 		return  # out of sight too long: he falls back to the middle of the floor
 	var seen: BossRead = brain.seen
-	var shot: bool = seen.shooting or shield.reflected != _reflected  # a round off the medal
-	_reflected = shield.reflected
+	var rounds: int = shield.reflected + shield.swallowed
+	var shot: bool = seen.shooting or rounds != _reflected  # a round off the medal
+	_reflected = rounds
 	if tempo.breathing(f, seen.hp_frac > 0.0, seen.dist, shot):
 		tempo.step_back(f, brain)
 		_hold_blows(f, 2)
@@ -132,6 +131,7 @@ func threat_away(at: Vector2, r: float) -> Vector2:
 func telemetry() -> Dictionary:
 	return {
 		"reflected": shield.reflected,
+		"swallowed": shield.swallowed,
 		"strikes_called": strikes.called,
 		"strikes_landed": strikes.landed,
 		"dodges": fence.dodges,
@@ -143,7 +143,7 @@ func telemetry() -> Dictionary:
 		"gait": gait.telemetry(),
 		"gait_was": gait_was.telemetry(),
 		"tempo": tempo.telemetry(),
-		"fallbacks": sight.fallbacks,
+		"sight": sight.telemetry(),
 	}
 
 

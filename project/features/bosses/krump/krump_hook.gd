@@ -9,6 +9,8 @@ extends ArenaHook
 const DEATH_WINDOW: int = 360
 ## Rivet is "off the floor" outside the fight's floor shrunk by this (the hub's side of its wall).
 const FLOOR_IN_M: float = 0.5
+## He keeps this far inside the floor's edge.
+const EDGE_M: float = 4.0
 
 var _fight: BossFight = null
 var _moves: KrumpMoves = null
@@ -50,6 +52,11 @@ func step(stage: ArenaStage, _tick: int) -> void:
 	_moves.sight.way = Vector2.ZERO
 	if off and _rivet.alive():
 		_moves.sight.way = KrumpSight.route(stage.walls, _rivet.pos, _boss.origin, _rivet.radius_m)
+	var b: Fighter = _fight.body
+	var lost: bool = _moves.sight.blind > 0
+	_moves.sight.home_way = (
+		KrumpSight.route(stage.walls, b.pos, _boss.origin, b.radius_m) if lost else Vector2.ZERO
+	)
 	if _moves.fence.covered():  # his blade takes what comes at his front this tick
 		_fight.body.exposed = false
 	if _moves.ejected and not _landed:
@@ -109,6 +116,7 @@ func _find(stage: ArenaStage) -> void:
 			_boss = boss
 			_moves = boss.fight.moves as KrumpMoves
 			_moves.sight.home = boss.origin
+			_moves.sight.inner = boss.bounds.grow(-EDGE_M)
 			_rivet = stage.arena.rivet
 			var err: Error = stage.arena.damaged.connect(_on_damaged)
 			assert(err == OK)

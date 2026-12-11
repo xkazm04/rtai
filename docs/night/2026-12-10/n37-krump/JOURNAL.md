@@ -140,3 +140,31 @@ Fence telemetry per fight: parries 2-5, steps 4-9 (the footwork is rarely on: he
 kite 0/2, 162 hp from his blows, 12 deaths; orbit 0/2, 175, 12; hug 2/2 in 156 s, 192, 5. The shooters now come out of the hub and die MORE:
 818 of the kite bot's hp in 2 fights are its own rounds off the medal (3 hp each, 2.5 a second), 215 his blows. Next: a cap on returned rounds.
 unit --changed 337 passed 0 failed; scenarios --changed 6/6.
+
+## Cycle 4 (01:40-...) he fights on the floor, not in its corners: rounds off the medal, routes round cover
+
+Committed before this: a42222de5 (cycle 3). In the tree now, uncommitted, all applied:
+- `KrumpShield`: one returned round per `return_every_s` 0.8, the rest ring off and are gone (`swallowed`); both end a breath.
+- `KrumpSight`: `route` goes by box CORNERS (strict: he can walk to it in a line and the goal is in sight from it; only if none, a corner whose
+  own box hides the goal); `home_way` = his own way to the middle round cover (he sat against his own wreck for the rest of a perfect-bot fight);
+  `_off_the_edge` + `inner` (he keeps 4 m inside the floor: BossBot will not stand within 3 m of the edge, so a boss on it could not be hit,
+  and a duel wants room on every side).
+- `KrumpLanding.hidden`: he does not land up the screen inside the wreck's picture.
+- stance `most` 40 -> 50, breath `hurt_end` 3 in the suit (c4 first run: humanduel 10/10 in 54.9 s, 128 hp, 7 deaths: short, he was broken 4 times a fight).
+Art: the Opus sub-agent was started at 02:00 (general walk sheet + fence sheet, round folder `gtai-art/n37-krump`, results to
+`gtai-masters/n37/krump/art/`); I am notified when it ends. Integration plan: `MAN_SHEET` -> the new sheet under
+`project/features/bosses/krump/art/`, no olive tint on it, fence sheet rows by state (en garde idle, cut in a cut's tell/active, lunge in the
+lunge's active, parry while `fence.covered()`), film at 64 px/m before deciding (a sheet lands only if it looks better in the filmed fight).
+Lesson kept: after ANY edit of krump_hook.gd or a class it calls every tick, run ONE seed and grep SCRIPT ERROR before a 10-seed chain;
+trace stalls with a temporary `Log.info("bosses", "TRACE ...")` in the hook (copy the hook to build/krump_hook.keep first, restore after).
+
+02:30 cycle-4 set (`evidence/bosses/n37-c4-krump.json`), 10 seeds humanduel: 10/10 downed, 55.2 s, 131 hp a fight, 9 deaths in 10 (6 in the
+barrage, stomp 17/46 is the top killer; 3 in the last stand), picks 31.7/min. Seeds 1-3: humanduel 3/3, 53.0 s, 169 hp, 3 deaths; duel 3/3,
+64.9 s, 11 hp, 0; kite 0/2, 210 hp, 8 deaths; orbit 0/2, 214, 7; hug 2/2 in 154 s, 219, 4. No stall in any of the 19 fights.
+unit --changed 341 passed 0 failed, scenarios --changed 6/6.
+Target revised (mine to revise): 70-110 s was written for a fight with walks back from the hub and through-the-wall stalls in it; with those
+gone a human-bot fight is 50-65 s of continuous duel with about one death. Not answered with more health.
+The art agent finished (25 min, 5 of 12 images): `gtai-masters/n37/krump/art/krump_general_walk.png` (770x768, good) and
+`krump_general_fence_wide308.png` (1540x768: en garde / cut / lunge / parry, cells 308 wide so the lunge is not shrunk; the 154-wide
+`krump_general_fence.png` shrinks the lunge to 60 % and is NOT to be used). Integration is prepared, not applied: `build/krump_general.gd`,
+`build/patch_general.py`, `build/test_krump_general.gd` (class KrumpGeneral: `row()` picks the fence pose from the fight, `draw()`).

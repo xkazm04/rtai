@@ -25,10 +25,16 @@ const REACHED_M: float = 0.7
 
 ## The middle of the fight's floor (KrumpHook sets it; INF = unknown: he never falls back).
 var home: Vector2 = Vector2.INF
+## The floor he keeps to, its edge strip left out (KrumpHook sets it; no area = no rule).
+var inner: Rect2 = Rect2()
+var edge_ticks: int = 0
 var blind: int = 0
 var fallbacks: int = 0
 ## Rivet is off the floor behind cover: the unit way round it for him (ZERO = he is not).
 var way: Vector2 = Vector2.ZERO
+## His own way to the middle round what stands between (ZERO = straight; KrumpHook sets it:
+## he ejected into a corner behind his own wreck and walked into it for the rest of the fight).
+var home_way: Vector2 = Vector2.ZERO
 var _back: bool = false
 
 
@@ -37,7 +43,7 @@ func step(f: BossFight, brain: BossBrain) -> bool:
 	blind = blind + 1 if brain.seen.los_blocked else 0
 	if blind == 0:
 		_back = false
-		return false
+		return _off_the_edge(f, brain)
 	for id: StringName in f.spec.phases[f.phase].attacks:
 		if not id in OVER or way != Vector2.ZERO:
 			var was: int = f.ready_at.get(id, 0)
@@ -52,33 +58,68 @@ func step(f: BossFight, brain: BossBrain) -> bool:
 	var to: Vector2 = home - f.body.pos
 	if to.length() > HOME_M:
 		var mps: float = BossAttack.opt(f.spec.brain, "move_mps", f.spec.move_mps)
-		f.body.pos += to.normalized() * mps * SimClock.TICK_DT
+		var dir: Vector2 = home_way if home_way != Vector2.ZERO else to.normalized()
+		f.body.pos += dir * mps * SimClock.TICK_DT
+	return true
+
+
+## He does not fight with his back on the floor's edge: outside `inner` he walks back in, still
+## facing Rivet (his blows may start as he does). A duel wants room on every side, and BossBot
+## will not stand within 3 m of the edge, so a boss on it cannot be reached.
+func _off_the_edge(f: BossFight, brain: BossBrain) -> bool:
+	if not inner.has_area() or inner.has_point(f.body.pos) or brain.mover.lunging():
+		return false
+	var read: BossRead = brain.seen
+	brain.mover.face(f, brain, read.rel / read.dist if read.dist > 0.01 else f.body.facing)
+	var mps: float = BossAttack.opt(f.spec.brain, "move_mps", f.spec.move_mps)
+	f.body.pos += f.body.pos.direction_to(home) * mps * SimClock.TICK_DT
+	edge_ticks += 1
 	return true
 
 
 ## The unit direction a body of radius `r` at `from` takes to get to `to` round what is solid
-## between them: toward the end of a box from which `to` is in sight and which no OTHER box
-## hides from him (his own box he slides along), the one with the shortest whole path; then on
-## to `to`. ZERO when nothing is between them, or there is no such end.
+## between them: toward a corner of a box (stood off it by r + ROUND_M) that he can walk to in a
+## straight line and from which `to` is in sight, the one with the shortest whole path; at the
+## corner, on to `to`. With no such corner, one from which only its own box hides `to` (he slides
+## round it). ZERO when nothing is between them, or there is no corner at all.
 static func route(walls: ArenaWalls, from: Vector2, to: Vector2, r: float) -> Vector2:
 	if not walls.blocks(from, to):
 		return Vector2.ZERO
-	var best: Vector2 = Vector2.INF
-	var least: float = INF
-	var others: ArenaWalls = ArenaWalls.new()
-	for box: Rect2 in walls.boxes:
-		others.boxes = walls.boxes.filter(func(b: Rect2) -> bool: return b != box)
-		var reach: Vector2 = box.size * 0.5 + Vector2.ONE * (r + ROUND_M)
-		var wide: bool = box.size.x >= box.size.y
-		var long: Vector2 = Vector2(reach.x, 0.0) if wide else Vector2(0.0, reach.y)
-		for end: Vector2 in [box.get_center() - long, box.get_center() + long]:
-			var path: float = from.distance_to(end) + end.distance_to(to)
-			if path < least and not walls.blocks(end, to) and not others.blocks(from, end):
-				least = path
-				best = end
+	var best: Vector2 = _corner(walls, from, to, r, false)
+	if best == Vector2.INF:
+		best = _corner(walls, from, to, r, true)
 	if best == Vector2.INF:
 		return Vector2.ZERO
 	return from.direction_to(to if from.distance_to(best) <= REACHED_M else best)
+
+
+## The corner route() heads for, or INF. `slide`: its own box may stand between it and `to`.
+static func _corner(
+	walls: ArenaWalls, from: Vector2, to: Vector2, r: float, slide: bool
+) -> Vector2:
+	var best: Vector2 = Vector2.INF
+	var least: float = INF
+	var past: ArenaWalls = walls
+	for box: Rect2 in walls.boxes:
+		if slide:
+			past = ArenaWalls.new()
+			past.boxes = walls.boxes.filter(func(b: Rect2) -> bool: return b != box)
+		var out: Rect2 = box.grow(r + ROUND_M)
+		for c: Vector2 in [
+			out.position,
+			out.end,
+			Vector2(out.end.x, out.position.y),
+			Vector2(out.position.x, out.end.y)
+		]:
+			var path: float = from.distance_to(c) + c.distance_to(to)
+			if path < least and not walls.blocks(from, c) and not past.blocks(c, to):
+				least = path
+				best = c
+	return best
+
+
+func telemetry() -> Dictionary:
+	return {"fallbacks": fallbacks, "edge_ticks": edge_ticks}
 
 
 func write_state(out: StreamPeerBuffer) -> void:
