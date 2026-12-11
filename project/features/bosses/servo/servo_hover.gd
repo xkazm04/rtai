@@ -88,7 +88,9 @@ static func wants(f: BossFight, body_mps: float) -> bool:
 	if body_mps >= FLY_MPS:
 		return true
 	# A locked tell that still has ground to cover (a hop to its ring, a swipe's long lunge).
-	var locked: bool = f.attack != null and f.state == BossFight.State.WINDUP and f.locked
+	var locked: bool = (
+		f.attack != null and f.state == BossFight.State.WINDUP and ServoTrack.locked(f)
+	)
 	var moves: bool = (
 		locked and (f.attack.leap_m > 0.0 or f.attack.shape != BossAttack.Shape.CIRCLE)
 	)

@@ -202,7 +202,7 @@ func _visor(at: Vector2, rot: float) -> void:
 		return
 	if not _stage(&"windup", false):
 		return
-	var w: float = 6.0 if fight.locked else 3.0
+	var w: float = 6.0 if ServoTrack.locked(fight) else 3.0
 	var dir: Vector2 = Vector2.from_angle(rot + PI / 2)
 	var c: Vector2 = (at + dir * 0.32) * px
 	var half: Vector2 = dir.orthogonal() * 0.25 * px

@@ -455,6 +455,32 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "track": {
+          "additionalProperties": false,
+          "properties": {
+            "lock_s": {
+              "additionalProperties": {
+                "maximum": 2,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "propertyNames": {
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "type": "object"
+            },
+            "stalk_mps": {
+              "maximum": 7,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "lock_s",
+            "stalk_mps"
+          ],
+          "type": "object"
         }
       },
       "required": [

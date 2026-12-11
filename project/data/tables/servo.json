@@ -162,7 +162,17 @@
     "sustained": [
       "rotor_backhand",
       "rotor_spin"
-    ]
+    ],
+    "track": {
+      "lock_s": {
+        "pad_slam": 0.55,
+        "rotor_backhand": 0.3,
+        "rotor_lance": 0.3,
+        "rotor_swipe": 0.3,
+        "rotor_vault": 0.45
+      },
+      "stalk_mps": 4
+    }
   },
   "kamikaze": {
     "blast_m": 2.2,
