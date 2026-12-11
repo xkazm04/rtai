@@ -240,3 +240,14 @@ The art agent finished (25 min, 5 of 12 images): `gtai-masters/n37/krump/art/kru
   identical to the final gauge (humanduel and duel seeds 1-3 same numbers to the decimal). Left: `stance.most` 40 -> 50 still in
   bosses.json (read only with `--stance`, at enrol before the brain exists): a brain-off + stance-on Krump differs. Noted, not fixed.
 - Tests: `test_krump_duel_rows.gd` (3), brain-off cases added to `test_krump_echo` and `test_krump_shield`. unit --changed 357/0.
+
+## Close-out (08:05-08:30)
+
+- Final feel gauge (`evidence/bosses/n37-final-krump.json`, label n37-final, commit 3a4a9e12f behaviour): humanduel 3/3, 54.2 s, 168.3 hp,
+  3 deaths; duel 3/3, 65.3 s, 18.3 hp, 0; orbit 0/2, 213.5, 7; hug 2/2 in 156 s, 238.5, 5; kite 0/2, 210, 8. No script errors.
+- Full unit suite: 6286 passed, 3 failed, 2 skipped. The 3 are `test_city_cop_fire` (1) and `test_city_police_run` (2), "Out of bounds
+  get index 6 on PackedInt32Array" in the native path: the slot's DLLs are older than the last native/ commit (noted in cycle 2, not mine).
+- Scenarios: 71/71 passed. Lint: 22/22 over 3132 files.
+- Takes: `gtai-masters/n37/krump/` with `frames.json` (best first: the final full human-bot fight, the general before | after, the last
+  stand at 64 px/m with held beats, the held-beat strip, the suit's grounding before | after).
+- The report is the lane's final message (the session's tool harness refused to write a report file; the director saves it as REPORT.md).
