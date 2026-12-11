@@ -1,38 +1,31 @@
 class_name KrumpBodyView
 extends BossView
-## General Krump in the arena (found by BossView.make at this path). Placeholder bodies from
-## existing art: the SUIT is the war machine's walk sheet at command-suit size in parade olive
-## (glass cockpit, medal shield, megaphone rings), the GENERAL the sergeant sheet with a sabre.
+## General Krump in the arena (found by BossView.make at this path). The SUIT is a placeholder
+## from existing art, the war machine's walk sheet at command-suit size in parade olive
+## (glass cockpit, medal shield, megaphone rings); the GENERAL has his own sheets (KrumpGeneral).
 ## Both stand on the floor through KrumpGait and throw their blows with KrumpPose (n37);
 ## KrumpFloor draws the shadow, dust and marks under him, KrumpEject the eject. The framework's
 ## BossTellView still draws every attack's zone. Render only (SIM-03).
 
 const SUIT_SHEET: String = "res://features/characters/art/view/p55/war_machine_armed_walk.png"
-const MAN_SHEET: String = "res://features/characters/art/view/p55/sergeant_mulroney_armed_walk.png"
-## Both sheets: 5 facings across (front .. back), 4 walk frames down.
+## The suit's sheet: 5 facings across (front .. back), 4 walk frames down; a cell's drawn height
+## (m, about three Rivets) and where the soles sit in it (share of its height from the top).
 const COLS: int = 5
 const ROWS: int = 4
-## A cell's drawn height in metres (the suit about three Rivets tall, the general a touch over one).
 const SUIT_CELL_M: float = 8.0
-const MAN_CELL_M: float = 3.6
-## Where the soles sit in a cell of each sheet (share of its height from the top, measured).
 const SUIT_FEET_K: float = 0.9
-const MAN_FEET_K: float = 0.975
 ## How high each body rides mid-step and at full lift (m), and how far it leans (rad).
 const SUIT_RIDE: Vector3 = Vector3(0.16, 0.6, 0.09)
 const MAN_RIDE: Vector3 = Vector3(0.05, 0.4, 0.2)
 ## The general's blows move his body this much of the suit's.
 const MAN_POSE_K: float = 0.45
-## The empty suit stands this much lower than the live one.
-const WRECK_SAG: float = 0.9
+const WRECK_SAG: float = 0.9  # the empty suit stands this much lower than the live one
 const HURT_FLASH: int = 3  # frames his body flashes cream after a hit
-## The jet pack's height on the suit (share of its cell).
-const JET_UP_K: float = 0.4
-## Frames the medal flashes after it turned a round back.
-const FLASH_FRAMES: int = 8
+const JET_UP_K: float = 0.4  # the jet pack's height on the suit (share of its cell)
+const FLASH_FRAMES: int = 8  # frames the medal flashes after it turned a round back
 
 var _suit: Texture2D = null
-var _man: Texture2D = null
+var _man: KrumpGeneral = null
 var _ground: Node2D = Node2D.new()
 var _body: Node2D = Node2D.new()
 var _paint: KrumpDraw = KrumpDraw.new()
@@ -40,15 +33,13 @@ var _floor: KrumpFloor = KrumpFloor.new()
 var _tint: Color = Color.WHITE
 var _tick: int = -1
 var _stomped: bool = false
-## The drawn height of the next _figure against the sheet's (the wreck sags).
-var _sag: float = 1.0
-## Frames since he ejected (-1 in the suit).
-var _eject: int = -1
+var _sag: float = 1.0  # the drawn height of the next _figure against the sheet's (wreck sags)
+var _eject: int = -1  # frames since he ejected (-1 in the suit)
 
 
 func _ready() -> void:
 	_suit = load(SUIT_SHEET) as Texture2D
-	_man = load(MAN_SHEET) as Texture2D
+	_man = KrumpGeneral.new()
 	_ground.z_index = -1
 	add_child(_ground)
 	add_child(_body)
@@ -106,16 +97,12 @@ func _draw_body() -> void:
 	if fight.state == BossFight.State.DEFEATED and m.ejected:
 		return
 	var b: Fighter = fight.body
-	_tint = KrumpDraw.OLIVE if fight.state != BossFight.State.DOWN else KrumpDraw.DOWN
+	var down: bool = fight.state == BossFight.State.DOWN
+	_tint = KrumpDraw.DOWN if down else (Color.WHITE if m.ejected else KrumpDraw.OLIVE)
 	if fight.now() - b.hurt_tick < HURT_FLASH:  # a hit shows on him
 		_tint = _tint.lerp(KrumpDraw.CREAM, 0.65)
 	if m.ejected:
-		var fly: Vector2 = KrumpEject.lift(fight, m, _eject)
-		_figure(_body, _man, b.pos + fly, b.facing, m.gait.frame())
-		if _eject >= KrumpEject.FRAMES:
-			_paint.sabre(_body, fight, m.fence)
-		if m.tempo.left > 0 and m.tempo.gloating:
-			_paint.breath(_body, b.pos, MAN_CELL_M * 0.75, fight.now(), true)
+		_draw_general(m, b)
 		return
 	var ejecting: bool = KrumpEject.running(fight)
 	if ejecting:  # the suit shudders while he reaches for the handle
@@ -138,6 +125,20 @@ func _draw_body() -> void:
 	if m.gait.pose == KrumpGait.Pose.AIR:
 		var pack: Vector2 = Vector2(0.0, -SUIT_CELL_M * JET_UP_K * 0.819)  # m up the screen
 		_floor.jets(_body, b.pos + pack, m.gait.heading, b.radius_m, fight.now())
+
+
+## The general on foot: his walk or fence cell, his blade's marks, his gloat.
+func _draw_general(m: KrumpMoves, b: Fighter) -> void:
+	var fly: Vector2 = KrumpEject.lift(fight, m, _eject)
+	var moving: bool = m.gait.pose != KrumpGait.Pose.STAND
+	var near: float = fight.brain.seen.dist if fight.brain != null else INF
+	var pose: int = KrumpGeneral.row(fight, m.fence, near, moving)
+	var cell: Vector2i = Vector2i(pose if fly == Vector2.ZERO else -1, m.gait.frame())
+	_man.draw(_body, b.pos + fly, b.facing, cell, _tint)
+	if _eject >= KrumpEject.FRAMES:
+		_paint.sabre(_body, fight, m.fence)
+	if m.tempo.left > 0 and m.tempo.gloating:
+		_paint.breath(_body, b.pos, KrumpGeneral.CELL_M * 0.75, fight.now(), true)
 
 
 func _draw_ground() -> void:
@@ -183,13 +184,12 @@ func _figure(ci: CanvasItem, sheet: Texture2D, at: Vector2, facing: Vector2, fra
 		return
 	var cell: Vector2 = Vector2(sheet.get_width() / float(COLS), sheet.get_height() / float(ROWS))
 	var col: int = column(facing)
-	var h: float = (SUIT_CELL_M if sheet == _suit else MAN_CELL_M) * KrumpDraw.PX
+	var h: float = SUIT_CELL_M * KrumpDraw.PX
 	var w: float = h * cell.x / cell.y
 	var src: Rect2 = Rect2(Vector2(col, frame) * cell, cell)
 	var flip: float = -1.0 if facing.x < 0.0 else 1.0
-	var feet_k: float = SUIT_FEET_K if sheet == _suit else MAN_FEET_K
 	ci.draw_set_transform(KrumpDraw.px(at), 0.0, Vector2(flip, _sag))
-	var dest: Rect2 = Rect2(Vector2(-w * 0.5, -h * feet_k), Vector2(w, h))
+	var dest: Rect2 = Rect2(Vector2(-w * 0.5, -h * SUIT_FEET_K), Vector2(w, h))
 	ci.draw_texture_rect_region(sheet, dest, src, _tint)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 

@@ -168,3 +168,22 @@ The art agent finished (25 min, 5 of 12 images): `gtai-masters/n37/krump/art/kru
 `krump_general_fence_wide308.png` (1540x768: en garde / cut / lunge / parry, cells 308 wide so the lunge is not shrunk; the 154-wide
 `krump_general_fence.png` shrinks the lunge to 60 % and is NOT to be used). Integration is prepared, not applied: `build/krump_general.gd`,
 `build/patch_general.py`, `build/test_krump_general.gd` (class KrumpGeneral: `row()` picks the fence pose from the fight, `draw()`).
+
+## Session 2 (06:30-, resumed after the first session died on a rate limit at ~02:40)
+
+## Cycle 5 (02:00-06:50, across both sessions) the general is the general: commit "bosses(krump): the general fences in his own body"
+
+- Found applied in the tree: `KrumpGeneral` (walk sheet + 308-wide fence sheet, `row()` picks en garde / cut / lunge / parry from the
+  fight, the lunge held 14 ticks into its recovery = the punish window), `KrumpBodyView` wired to it (white tint on foot, his own sheets
+  carry the colour), `KrumpDraw.sabre` reduced to the marks round the drawn blade (cut sweep, parry sparks, pistol lane). The shipped fence
+  sheet is byte-identical to `gtai-masters/n37/krump/art/krump_general_fence_wide308.png` (md5 checked), not the 154-wide one.
+- Done now: 5 provenance lines in `steam/ai-provenance/2026-12.jsonl` (2 shipped sheets, 3 unshipped takes; 5 of the 12-image cap),
+  `_draw_body` split (`_draw_general`, gd-size 44 > 40), body view back to 200 lines (debt ratchet), krump.md Body section, DECISION line.
+- Film before (ea8113987) | after, last stand, human bot, seed 2, 64 px/m, 1500 ticks (`build/film/c5-gen-before|after`): before he is a
+  green riot cop with a shotgun on his back and a white line drawn over him for a sabre; after he is a stout general with cap, walrus
+  moustache, gold epaulettes and medals, the blade in his hand, en garde with it pointed at Rivet between blows, and the cut and lunge
+  read as poses. Size: about Rivet's height (same 3.6 m cell as the sergeant), so the duel stays at Rivet's scale. Sim unchanged (same kill
+  tick 1056 both sides). It is better: landed. Takes: `gtai-masters/n37/krump/c5_general_before_after.mp4`, `c5_general_*_64.png`.
+- Not perfect: the back-facing en garde pose holds the blade out sideways at shoulder height, which reads a little stiff; the walk sheet's
+  passing frames are near copies in the back band. Owner's eye.
+- unit --changed 346 passed 0 failed; lint 22/22 after the two fixes above.

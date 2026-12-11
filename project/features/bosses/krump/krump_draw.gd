@@ -135,38 +135,27 @@ func megaphone(ci: CanvasItem, f: BossFight) -> void:
 		ci.draw_arc(px(f.origin), r, mid - half, mid + half, 16, col, 3.0 + 3.0 * k)
 
 
-## The sabre: raised through a tell, a cream sweep through the blow; the pistol's lane flash.
+## Round the general's drawn sabre: the cream sweep of a cut, the sparks of a parry, the
+## pistol's lane flash (the blade itself is in his sheets now).
 func sabre(ci: CanvasItem, f: BossFight, fence: KrumpFence) -> void:
 	var b: Fighter = f.body
 	var hand: Vector2 = px(b.pos) + Vector2(0.0, -1.5 * PX)
-	var dir: Vector2 = b.facing
-	if fence.covered():  # the parry: the blade across his front, sparks where the swing met it
-		var guard: Vector2 = hand + b.facing * 0.5 * PX
-		var across: Vector2 = b.facing.orthogonal().rotated(0.35) * 0.9 * PX
-		ci.draw_line(guard - across, guard + across, INK, 8.0)
-		ci.draw_line(guard - across, guard + across, CREAM, 4.0)
+	if fence.covered():  # the parry: sparks where Rivet's swing met his blade
+		var guard: Vector2 = hand + b.facing * 0.7 * PX
 		if f.now() - fence.clash_tick <= 6:
 			for i: int in 7:
 				var d: Vector2 = Vector2.from_angle(TAU * float(i) / 7.0 + 0.2)
 				ci.draw_line(guard + d * 8.0, guard + d * 30.0, CREAM, 4.0)
 		return
-	var busy: bool = (
-		f.attack != null and f.state in [BossFight.State.WINDUP, BossFight.State.ACTIVE]
-	)
-	if busy and f.attack.id == &"sidearm":
+	if f.attack == null or f.state not in [BossFight.State.WINDUP, BossFight.State.ACTIVE]:
+		return
+	if f.attack.id == &"sidearm":
 		var len: float = 0.7 if f.state == BossFight.State.WINDUP else f.attack.range_m
 		ci.draw_line(hand, hand + f.aim * len * PX, CREAM, 3.0)
-		return
-	if busy and f.state == BossFight.State.WINDUP:
-		dir = f.aim.rotated(-1.9 * float(f.tell_left()) / float(maxi(f.attack.windup, 1)))
-	elif busy:
-		dir = f.aim.rotated(0.9)
-		var reach: float = maxf(f.attack.range_m, 2.0) * 0.5 * PX
-		ci.draw_arc(
-			hand, reach, f.aim.angle() - 0.9, f.aim.angle() + 0.9, 12, Color(CREAM, 0.8), 5.0
-		)
-	ci.draw_line(hand, hand + dir * 1.5 * PX, INK, 7.0)
-	ci.draw_line(hand, hand + dir * 1.5 * PX, CREAM, 3.0)
+	elif f.state == BossFight.State.ACTIVE and f.attack.shape == BossAttack.Shape.CONE:
+		var reach: float = maxf(f.attack.range_m, 2.0) * 0.6 * PX
+		var mid: float = f.aim.angle()
+		ci.draw_arc(hand, reach, mid - 0.9, mid + 0.9, 12, Color(CREAM, 0.8), 5.0)
 
 
 ## The general down at the end: his cap on the ground.

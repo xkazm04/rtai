@@ -63,12 +63,17 @@ side over `s` seconds; no blow starts during the hop. The swing whiffs (the `whi
 a punish window 1.5x, a parry takes a fixed 16. A break opens the finisher (`finish_hp` 18).
 With `--stance=off` nothing breaks and the fight is the same blows without parries.
 
-## Body (placeholder, fight first)
+## Body
 
-`KrumpBodyView`: the war machine's walk sheet at suit size in parade olive, a glass dome with his
-cap, the brass medal shield carried on his front (it drops and darkens when it is down, flashes
-cream when it turns a round), megaphone rings down the cone; the general is the sergeant's sheet
-in the same olive with a drawn sabre. Brass and olive are his own colours; every danger mark is
+`KrumpBodyView`: the suit is still a placeholder, the war machine's walk sheet at suit size in
+parade olive, a glass dome with his cap, the brass medal shield carried on his arm (it drops and
+darkens when it is down, flashes cream when it turns a round), megaphone rings down the cone.
+The general on foot has his own generated sheets since n37 (`KrumpGeneral`,
+`krump/art/krump_general_walk.png` and `krump_general_fence.png`, provenance in
+`steam/ai-provenance/2026-12.jsonl`): peaked cap, walrus moustache, epaulettes, medals and a
+cavalry sabre, walking with the blade low; in the duel he is drawn en garde, in the cut, in the
+lunge (held through its punish window) or in the parry, whichever `KrumpGeneral.row` reads from
+the fight. Brass and olive are his own colours; every danger mark is
 vermilion. The portrait crest already existed (`PortraitBook`).
 
 ## Measured (2026-12-06, commit 164eda0f4, 10 seeds each, bots only)
