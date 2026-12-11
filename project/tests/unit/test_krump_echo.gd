@@ -79,8 +79,14 @@ func test_a_blow_cut_short_has_no_second_beat() -> void:
 
 
 func test_a_rivet_the_first_beat_struck_is_not_struck_again() -> void:
+	_fight.brain = BossBrain.new(_fight, RngRegistry.new(3).stream(&"t"))  # n37: the duel only
 	_fight.landed = true
 	var before: float = _arena.rivet.hp
 	assert_eq(_echo.step(_arena, _fight), 0.0)
 	assert_eq(_arena.rivet.hp, before)
 	assert_eq(_echo.landed, 0)
+
+
+func test_without_the_brain_the_first_beat_does_not_spare_him() -> void:
+	_fight.landed = true  # the base fight, byte for byte: the whip back still lands
+	assert_gt(_echo.step(_arena, _fight), 0.0)

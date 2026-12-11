@@ -3,9 +3,7 @@ extends BossMoves
 ## General Krump's own moves (docs/bosses/krump.md). The SUIT (phases 1-2): the shared brain's
 ## dash and strafe, the medal shield (KrumpShield), and an airstrike whose ring is placed where
 ## Rivet is heading instead of on the suit (plus extra shells in phase 2, KrumpStrikes). The LAST
-## STAND (the phase named `last_stand`): he ejects behind the suit, which stays as a solid wreck;
-## on foot he is small and fast, and when Rivet starts a swing in reach he hops back out of it,
-## so the swing whiffs and his lunge punishes it.
+## STAND (`last_stand`): he ejects behind the suit (a solid wreck) and fences on foot (KrumpFence).
 
 const LAST_STAND: StringName = &"last_stand"
 const AIRSTRIKE: StringName = &"airstrike"
@@ -159,6 +157,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 
 ## The rhythm of the phase he is in and its held beat (krump.json tempo and beat, by phase id).
 func _tempo_for(f: BossFight) -> void:
+	KrumpDuelRows.apply(f, table.duel_rows)  # the duel's row changes, never with the brain off
 	var id: String = String(f.spec.phases[f.phase].id)
 	tempo.setup(BossAttack.opt_object(table.tempo, id), _rngs.stream(TEMPO_STREAM))
 	fence.beat.setup(BossAttack.opt_object(table.beat, id), _rngs.stream(KrumpFence.BEAT_STREAM))

@@ -219,3 +219,24 @@ The art agent finished (25 min, 5 of 12 images): `gtai-masters/n37/krump/art/kru
   tell, just late. Suit rows DROPPED; the per-phase table and the suit's glint stay (data-only, off). With only the last-stand row the
   fights are identical to cycle 6 (humanduel s1-3 taken 212/126/167 both).
 - New test: every beat row names only parryable, blockable quick blows thrown in that phase.
+- 07:35 tried and reverted (not committed): the stomp's aftershock (`KrumpQuake`, a second kick 0.27 s into the recovery within 3.2 m,
+  10 hp, on a Rivet the slam missed who is not rolling, a wider dust ring in the view). Hug seed 1: it landed 2 times in the whole fight
+  (most of the hug bot's rolls go out of the ring), the hug bot still downed him (155 s). It does not answer the hug; and the stomp is
+  already the human bot's top killer, so I did not keep a change that can only add to it. File kept at `build/krump_quake.gd.reverted`.
+- Measured: the general's new walk sheet against the old one, same method (side-view foot band at contact minus passing): 1.25 m vs
+  1.24 m, so `gait.general.stride_m` 0.68 still matches the drawn stride (1 %); no gait change needed for the new body.
+- 07:40 close-out begins (early: the hug win needs a new answer I could not find in a safe 40 minutes; see REPORT).
+
+## Cycle 8 (07:40-08:05) with the brain off he is the base fight again: commit "bosses(krump): the duel's changes stay in the duel"
+
+- Found while writing the report: the night's edits to Krump's bosses.json row (lunge active/cooldown/max/speed/range/weight, stomp
+  active 0.2 -> 0.05, last stand from 0.2 -> 0.27 hp) and four code changes (echo skipped after a landed first beat, one returned
+  round a beat, `KrumpLanding.stopped`/`pick`, the route shown to the bot) acted with `--boss-brain` OFF too. No scenario fights Krump,
+  so the digests never showed it. Proof: a brain-off fight (duel bot, seed 1, `--no-movie` film probe) at HEAD 65127ca79 left the base's
+  path at tick 418.
+- Fix: bosses.json row back to the base values; the n37 values live in krump.json `duel_rows` and are laid over his fight's spec at each
+  phase entry under the brain (`KrumpDuelRows`, re-parsed through `BossAttack.from_row`, idempotent); echo, shield, landing and route
+  gated on `f.brain`. Brain-off fight now identical to the base for all 4671 compared ticks (`build/cmp_probe.py`); brain-on fights
+  identical to the final gauge (humanduel and duel seeds 1-3 same numbers to the decimal). Left: `stance.most` 40 -> 50 still in
+  bosses.json (read only with `--stance`, at enrol before the brain exists): a brain-off + stance-on Krump differs. Noted, not fixed.
+- Tests: `test_krump_duel_rows.gd` (3), brain-off cases added to `test_krump_echo` and `test_krump_shield`. unit --changed 357/0.

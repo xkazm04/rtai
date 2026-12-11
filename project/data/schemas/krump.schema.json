@@ -181,6 +181,35 @@
       "minLength": 1,
       "type": "string"
     },
+    "duel_rows": {
+      "additionalProperties": false,
+      "properties": {
+        "attacks": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "phases": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "hp_below": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
     "echo": {
       "additionalProperties": false,
       "properties": {

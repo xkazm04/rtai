@@ -54,7 +54,7 @@ func step(arena: CombatArena, f: BossFight, ejected: bool, vel: Vector2) -> int:
 		var at: Vector2 = meets(f.body, s)
 		if at == Vector2.INF:
 			continue
-		if f.now() < _next:
+		if f.now() < _next and f.brain != null:  # n37: one round a beat, the duel only
 			_swallow(s, at)
 			continue
 		_next = f.now() + table.shield_every

@@ -42,7 +42,7 @@ func step(arena: CombatArena, f: BossFight) -> float:
 	if not live(f) or f.state != BossFight.State.ACTIVE or f.t != table.echo_after:
 		return 0.0
 	last_tick = f.now()
-	if f.landed:  # the first beat reached him: the whip back is for whoever slipped it
+	if f.landed and f.brain != null:  # n37 duel: the first beat struck him, so no second
 		return 0.0
 	var r: Fighter = arena.rivet
 	if not r.alive() or not BossZone.hits(zone(f.attack), f.origin, f.aim, r.pos, r.radius_m):

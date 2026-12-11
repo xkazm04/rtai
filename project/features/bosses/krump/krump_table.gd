@@ -52,6 +52,7 @@ var fence: Dictionary = {}
 ## His rhythm per phase id (KrumpTempo.setup).
 var tempo: Dictionary = {}
 var beat: Dictionary = {}  # the held beat's rows by phase id (KrumpBeat)
+var duel_rows: Dictionary = {}  # bosses.json changes under --boss-brain (KrumpDuelRows)
 
 
 static func shipped() -> KrumpTable:
@@ -108,4 +109,5 @@ static func _rest(k: KrumpTable, t: DataTable) -> void:
 	k.gait_general = t.object(gait, "general")
 	k.tempo = t.object(t.raw, "tempo")
 	k.beat = t.object(t.raw, "beat")
+	k.duel_rows = t.object(t.raw, "duel_rows")
 	k.fence = t.object(t.raw, "fence")

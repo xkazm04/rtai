@@ -45,12 +45,13 @@ func step(stage: ArenaStage, _tick: int) -> void:
 	@warning_ignore("return_value_discarded")
 	_moves.shield.step(stage.arena, _fight, _moves.ejected, vel)
 	_echo_hp += _moves.echo.step(stage.arena, _fight)
-	if _landed or not _moves.ejected:  # the eject's own jump is KrumpLanding.pick's, below
+	var duel: bool = _fight.brain != null  # n37: walls, routes and landing are the duel's only
+	if duel and (_landed or not _moves.ejected):  # the eject's jump is KrumpLanding.pick's
 		_fight.body.pos = KrumpLanding.stopped(stage.walls, _prev, _fight.body.pos)
 	_prev = _fight.body.pos
 	var off: bool = not _boss.bounds.grow(-FLOOR_IN_M).has_point(_rivet.pos)
 	_moves.sight.way = Vector2.ZERO
-	if off and _rivet.alive():
+	if duel and off and _rivet.alive():
 		_moves.sight.way = KrumpSight.route(stage.walls, _rivet.pos, _boss.origin, _rivet.radius_m)
 	var b: Fighter = _fight.body
 	var lost: bool = _moves.sight.blind > 0
@@ -59,7 +60,7 @@ func step(stage: ArenaStage, _tick: int) -> void:
 	)
 	if _moves.fence.covered():  # his blade takes what comes at his front this tick
 		_fight.body.exposed = false
-	if _moves.ejected and not _landed:
+	if _moves.ejected and not _landed and duel:
 		_landed = true
 		var floor: Rect2 = _boss.bounds
 		_fight.body.pos = KrumpLanding.pick(_moves, _fight.body, stage.walls, floor, _rivet.pos)
