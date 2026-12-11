@@ -258,3 +258,11 @@ were chains), so the fight read as one even stream. Now his blows come in string
 hour, 4 in overtime (the pressure rises with the fight). When a string's last blow has recovered he breathes 0.9 s:
 every row waits (the shove too), and his footwork steps him while Rivet gets a free window. A gap of 0.9 s on its
 own (Rivet out of reach, a turn) starts a new string; a stance break or a phase change ends one.
+
+### 9.6 Impact on the rig (`ServoHover.kick`, render only)
+
+A hit (the body's `hurt_tick` changes) shoves the drawn body away from Rivet on the lean spring that already rocks him
+at a stop: 0.12 m a tick of spring speed plus 0.01 for each hp of the bite, 0.35 at most. A claw bite of 1-2 hp
+presses him back about 0.17 m (5 px at 32 px/m), a punish or a finisher throws him back 0.43 m (14 px), and the
+spring settles him within a third of a second. The white hit flash stays. First try (0.08 + 0.006/hp, cap 0.2:
+0.11-0.25 m) did not read in the before | after film.

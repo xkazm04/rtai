@@ -32,6 +32,11 @@ const LEAN_S: float = 0.035
 const LEAN_MAX_M: float = 0.5
 const SPRING: float = 0.22
 const DAMP: float = 0.72
+## n37: a hit shoves the drawn body away from Rivet on that spring (metres a tick of spring speed:
+## KICK_M at the least, KICK_PER_HP more for each hp of the bite, KICK_MAX at most).
+const KICK_M: float = 0.12
+const KICK_PER_HP: float = 0.01
+const KICK_MAX: float = 0.35
 ## Rows whose tell is a spin-up on the spot.
 const LAUNCHES: Array[StringName] = [
 	&"rotor_dash",
@@ -55,6 +60,7 @@ var flown: int = 0
 var _last: Vector2 = Vector2.ZERO
 var _lean_v: Vector2 = Vector2.ZERO
 var _set: bool = false
+var _hp: float = -1.0
 
 
 func step(f: BossFight, tick: int) -> void:
@@ -126,3 +132,14 @@ func draw_wash(c: CanvasItem, at: Vector2, px: float, tick: int, f: BossFight) -
 		var col: Color = Color(dust, 0.5 * w * (1.0 - u))
 		c.draw_arc((at + back * u) * px, r, 0.0, TAU, 28, col, maxf(2.0, 0.09 * px * (1.0 - u)))
 	c.draw_circle(at * px, 0.5 * px, Color(Color.BLACK, 0.12 * w))
+
+
+## A hit landed (ServoRig sees the body's hurt_tick change): the body rocks away from Rivet and the
+## lean spring brings it back, harder for a bigger bite. Render only.
+func kick(f: BossFight) -> void:
+	var lost: float = maxf((_hp if _hp >= 0.0 else f.body.max_hp) - f.body.hp, 0.0)
+	_hp = f.body.hp
+	var away: Vector2 = -f.body.facing
+	if f.brain != null and f.brain.seen.dist > 0.01:
+		away = -f.brain.seen.rel / f.brain.seen.dist
+	_lean_v += away * minf(KICK_M + KICK_PER_HP * lost, KICK_MAX)

@@ -87,6 +87,7 @@ func pose(p_tick: int) -> void:
 	if fight.body.hurt_tick != _seen_hurt:
 		_seen_hurt = fight.body.hurt_tick
 		_flash = FLASH_TICKS
+		hover.kick(fight)
 	_flash = maxi(_flash - 1, 0)
 	if _low() >= 0:
 		_pad.rate = ServoFall.spin(_low())

@@ -174,3 +174,15 @@ rose (6 -> 26 against the human bot): that is the breath, on purpose, and no gap
 Seen in film (`build/film/c4-fight`, seed 1, 80 s): the windups now come in visible strings (swipe, backhand, then a
 gap; in rush hour swipe, backhand, spin, then a gap), and in each gap he steps on his feet with both pads venting.
 Between attacks close in he is motionless 25 % of the time (c3 29 %, c2 84 %).
+
+## Cycle 5 (07:50 - 08:05): impact on the rig
+
+Worst thing seen in the c4 film: a hit only flashes him white; the body does not move, so a claw chain or a punish
+on 5 m of machine reads as nothing. Built (render only, `ServoHover.kick`, called by the rig when the body's
+`hurt_tick` changes): the drawn body is shoved away from Rivet on the existing lean spring, 0.12 m/tick of spring
+speed + 0.01 per hp of the bite, capped 0.35: a 1-2 hp claw bite presses him back about 0.17 m, a heavy blow 0.43 m,
+settled in a third of a second. First try (0.08 + 0.006/hp, cap 0.2) was invisible in the before | after film;
+raised. Seen (`gtai-masters/n37/servo/c5_hit_flinch_before_after_64.mp4`, frame diff at tick 268): the whole rig
+rocks back a few pixels under each bite. Honest limits: modest at 32 px/m, and nothing while he is down (the
+kneel draws him without the lean), where the biggest hits land. Sim untouched: no numbers to re-run.
+Tests: `test_servo_flinch` (4).
