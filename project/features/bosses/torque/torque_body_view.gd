@@ -17,6 +17,9 @@ const FRONT_Z: int = 40
 const RUST: Color = Color(1.0, 1.0, 1.0)
 ## Overheated, his whole body burns toward amber (the heat is on him, never on the floor).
 const HOT: Color = Color(1.6, 1.05, 0.55)
+## Beaten, his plate cools to this over COOL_TICKS.
+const COLD: Color = Color(0.62, 0.62, 0.68)
+const COOL_TICKS: int = 110
 ## Which arm strikes per attack (BodyPlan.L / R); the others swap by tick.
 const ARMS: Dictionary[StringName, int] = {&"jab": BodyPlan.L, &"cross": BodyPlan.R}
 
@@ -32,6 +35,7 @@ var _last: Vector2 = Vector2.ZERO
 var _hurt_seen: int = 0
 var _was: int = -1
 var _base_z: int = 0
+var _dead: int = -1
 
 
 func moves() -> TorqueMoves:
@@ -81,6 +85,10 @@ func _pose_card(sheets: CastCards.Sheets) -> void:
 	var heat: TorqueHeat = moves().heat
 	var glow: float = 1.0 if heat.state != TorqueHeat.State.COOL else heat.level * 0.4
 	_card.modulate = RUST.lerp(HOT, glow)
+	if fight.state == BossFight.State.DEFEATED:  # the fever goes out of the wreck
+		_dead = fight.now() if _dead < 0 else _dead
+		var gone: float = clampf(float(fight.now() - _dead) / float(COOL_TICKS), 0.0, 1.0)
+		_card.modulate = _card.modulate.lerp(COLD, gone)
 	_card.pose.sheets = sheets
 	_card.update_boss(fight, moves())
 	_dust.radius_px = fight.body.radius_m * SimConst.PX_PER_M

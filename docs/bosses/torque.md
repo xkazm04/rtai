@@ -76,6 +76,8 @@ Overheated he is faster and breathes less, but his stance drains 1.7 x. When the
 VENTS for 1.4 s, doubled over in his own steam, and through the vent every hit on him takes 1.5 x
 its damage (`heat.vent_k`). Broken (stance at zero) he sags in the same pose until he rises.
 Between phases the pack blows: he rears up and two rings of steam run out across the lot.
+Beaten, the pack blows out: rivets fly, three rings of steam run out, a plume stands over the
+wreck and his plate cools from fever amber to cold steel over two seconds.
 
 ## Phases
 

@@ -166,3 +166,14 @@ taking 15-30 minutes, not 60-90; there is far more night left than the labels su
 - Masters folder refreshed (frames.json): full fight c9_full_fight_humanduel_s4_48ppm.mp4.
 - WORRY to check next: bosses.json weight changes also change a brain-OFF Torque fight (the old picker reads the same
   rows). Run the full scenario suite and see whether a digest moved; say so in the report.
+- 01:20 full scenario suite: 71 passed, no digest moved. 01:24 full unit suite: 6251 passed, 3 failed, none mine:
+  test_city_cop_fire (native vs reference rounds) and test_city_police_run x2 (the brief: the slot's DLLs are older than
+  the last native commit; city / police code is untouched by this lane). Note once, go on.
+- The c9 "full fight" film stops 1 s short of the kill (5100 frames, hit-stop frames eat ticks): re-film with --ticks=6600.
+
+## Cycle 10 (01:27-01:40) the kill has an ending  [render only]
+- The full-fight film's last second showed the kill as a body lying down, still fever amber, nothing else.
+  `TorqueFx._blowout` (rivets, three steam rings, a plume, 150 ticks) and the card cools to cold steel over 110 ticks.
+  Strip build/take/c11-end/strip_end.png (phase 3, duel bot): rings and the cooled wreck read; the plume was too faint in
+  that strip (alpha raised after it, not re-filmed yet).
+- Masters: c10_full_fight_humanduel_s5_48ppm.mp4 (58 s, to the kill, before the blow-out landed: re-film at close).

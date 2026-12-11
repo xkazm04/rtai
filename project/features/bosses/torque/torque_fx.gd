@@ -25,6 +25,8 @@ const SPARK_TICKS: int = 7
 ## The phase change's steam ring: its period (ticks) and how far it runs (body radii).
 const BURST_TICKS: int = 36
 const BURST_REACH: float = 7.0
+## The blow-out when he is beaten lasts this long (ticks).
+const BLOWOUT_TICKS: int = 150
 
 ## The card's shoulder line in this node's space (the pack sits there); INF = no card (the rig).
 var shoulders: Vector2 = Vector2.INF
@@ -35,6 +37,7 @@ var _trail: Array[Vector2] = []
 var _last: Vector2 = Vector2.INF
 var _tick: int = -1
 var _frame: int = 0
+var _dead: int = -1
 
 
 ## Once per frame, after the body is posed: `standing` = the pitched card (the pack rides his
@@ -73,6 +76,9 @@ func _draw() -> void:
 		var ghost: Vector2 = _trail[i] + up * 0.6
 		draw_circle(ghost, r * (0.5 + 0.4 * k), Color(STEEL, 0.1 + 0.22 * k))
 	if _fight.state == BossFight.State.DEFEATED:
+		_dead = _fight.now() if _dead < 0 else _dead
+		z_index = 3  # over the wreck and over Rivet's feet: the blow-out is the fight's last word
+		_blowout(_last, r, _fight.now() - _dead)
 		return
 	var heat: TorqueHeat = _moves.heat
 	var glow: float = 1.0 if heat.state != TorqueHeat.State.COOL else heat.level
@@ -147,6 +153,33 @@ func _stars(at: Vector2, r: float) -> void:
 		var p: Vector2 = at + Vector2(cos(a) * r * 0.9, sin(a) * r * 0.3)
 		draw_circle(p, r * 0.26, Color(INK, 0.85))
 		draw_circle(p, r * 0.19, Color(SPARK, 0.95))
+
+
+## Beaten, the pack blows out: rivets and sparks fly, three rings of steam run out across the
+## lot, and a plume stands over the wreck until it thins (`age` ticks since he fell).
+func _blowout(at: Vector2, r: float, age: int) -> void:
+	if age > BLOWOUT_TICKS:
+		return
+	var k: float = float(age) / float(BLOWOUT_TICKS)
+	for i: int in 3:
+		var ring: float = k * 3.0 - float(i) * 0.35
+		if ring > 0.0 and ring < 1.0:
+			var pts: PackedVector2Array = PackedVector2Array()
+			for j: int in 33:
+				var a: float = TAU * float(j) / 32.0
+				@warning_ignore("return_value_discarded")
+				pts.append(at + Vector2(cos(a), sin(a)) * r * (1.0 + BURST_REACH * ring))
+			draw_polyline(pts, Color(STEAM, STEAM.a * (1.0 - ring)), 6.0 * (1.0 - ring) + 1.0)
+	for i: int in 10:
+		var way: Vector2 = Vector2.RIGHT.rotated(TAU * float(i) / 10.0 + 0.2)
+		var fly: float = minf(k * 5.0, 1.0)
+		var tip: Vector2 = at + way * r * (1.0 + 5.0 * fly) - Vector2(0.0, r * 2.0 * sin(PI * fly))
+		draw_line(tip - way * r * 0.5, tip, Color(AMBER, 1.0 - fly), 3.0)
+	for i: int in PUFFS + 3:
+		var t: float = fmod(k * 2.0 + float(i) / float(PUFFS + 3), 1.0)
+		var sway: float = sin(float(age) * 0.07 + float(i) * 1.9) * r * 0.8
+		var puff: Vector2 = at + Vector2(sway, -r * (0.5 + 4.0 * t))
+		draw_circle(puff, r * (0.4 + 1.0 * t), Color(STEAM, (1.0 - t) * (1.0 - k * k)))
 
 
 func _venting() -> bool:
