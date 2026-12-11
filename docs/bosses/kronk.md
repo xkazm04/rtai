@@ -181,10 +181,12 @@ reload inside 9 m -> the sweep.
   own needs an area in `arena.json`.
 - **No crest and no translated name**: the bar shows `KRONK` (the bar asks `tr("KRONK")`).
 
-## Placeholder body (as of 2026-12-06; see the n37 section for what changed)
+## Body (n37)
 
-`KronkBodyView`: the war machine's planted walk sheet, drawn 2.4 times its size and tinted to
-rust, under a drawn crane boom whose magnet follows every tell (`KronkPoses`): over the slam's
-ring and down on it, low across the sweep's fan, held out for the hurl and the pull. The halo's
-chunks (doors, wheels, girders, plates: `KronkScrap`), the heaps and the cultists are first-pass
-drawn shapes (`KronkDraw`). No new sprites.
+`KronkBodyView`: the war machine's planted walk sheet at 2.0 times its size (2.4 before n37: 9.8 m of sprite on
+a body of 2 m radius), tinted rust, drawn as two quads by `KronkTrunk`: the legs (sheared so the stance foot
+stays put) and the trunk (leaning, sinking). If `features/bosses/kronk/art/kronk_trunk.png` exists (five
+views, 320 px cells, hip point at (160, 250)) it replaces the sheet's trunk; the painted parts of `KronkArt`
+(`magnet`, `magnet_dead`, `claw_open`, `claw_closed`, `scrap_0..3`, `cultist`) replace the drawn ones the same
+way. Without those files everything above the legs is the sheet's trunk plus drawn machinery (`KronkBoom`).
+He keeps 8 m of headroom at the street's far edge so the body stays under the boss bar.

@@ -76,9 +76,12 @@ func _pass_on(arena: CombatArena, moves: KronkMoves, tick: int) -> void:
 		_magnet = moves.magnet.body
 		var err: Error = arena.damaged.connect(_on_damaged)
 		assert(err == OK)
+	var jams: int = moves.magnet.jams
 	for i: int in _struck.size():
 		var hp: float = moves.magnet.take(_struck[i], tick)
 		arena.damage(_boss.fight.body, hp, arena.rivet.id, _struck_by[i])
+	if moves.magnet.jams > jams:
+		Log.info("bosses", "kronk magnet jammed, tick %d" % tick)
 	_struck.clear()
 	_struck_by.clear()
 

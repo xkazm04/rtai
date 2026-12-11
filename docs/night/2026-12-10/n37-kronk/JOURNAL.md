@@ -225,3 +225,12 @@ Committed 01:10 as 192daab09 (the throw, the trunk slot).
   Cost: his feet never enter the top 8 m of the 30 m street; his sweep (9.5 m), slam, pull and hurl reach it,
   his claw (6.4 m) does not reach its far edge. A call for the owner (the camera keeps 4 m of a boss's top,
   a constant in the shared BossCam; a per-boss drawn height there would lift this restriction).
+- 01:22 commits cb69d01aa (scale 2.0, headroom 8 m) and 23df8a9a1 (the storm's rising beat: he draws himself
+  up, the magnet goes live over him, a ground thud). Numbers n37-c8 (duel, humanduel): duel 3/3 ttk 68.8 taken
+  48.5 deaths 0 dead 42/75/0/0; humanduel 3/3 ttk 82.2 taken 161.5 deaths 4 dead 49/81/0/3.
+- 01:28 full unit suite: all green except 3 tests in `test_city_cop_fire.gd` and `test_city_police_run.gd`
+  ("Out of bounds get index '6' (on base: 'PackedInt32Array')" in `dev/sim/police_run_episode.gd` / the cop
+  fire parity test): the city's native path, not touched by this lane (the slot's DLLs are older than the
+  last native commit, as the brief says). Noted once; not mine to fix.
+- Scaffolding for painted parts is in the tree, uncommitted until art exists: `KronkArt` (optional
+  `art/<name>.png`), used by the magnet, the hand, the scrap and the cultist with the drawn shape as fallback.
