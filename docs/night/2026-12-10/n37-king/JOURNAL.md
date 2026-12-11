@@ -315,3 +315,20 @@ one change, filmed, tested and committed.
 - FINAL numbers (this build, every bot fresh, `n37-final-king.json`): duel 58.8 s taken 25.1, 0 deaths (as c21: the
   orbit habit never counts against it); humanduel 61.4 s taken 143.2, 3 deaths (as c21); orbit 144.3 s taken 90.0,
   1 death; hug 146.8 s taken 252.7, 5 deaths (c21 232.7); kite 140.5 s taken 150.0, 1 death (c21 123.3, 0 deaths).
+- Takes (final build): `final/full_fight_humanbot_bosscam.mp4` (seed 1, 59 s, 1 death), `final/foot_kingcam_32ppm.mp4`
+  and the grounding pair against the base (ungrounded 0.641 -> 0.144, pops 81.9 -> 65.9 a minute; session 1's final
+  read 0.133: the detour's walking adds a few unexplained walk ticks), `s2-orbit/` (the led coin toss: the cone is
+  laid ahead of the circling Rivet, he runs into it, rolls, and the coins land as the roll ends). Session 1's three
+  final takes moved to `final/session1/`; `frames.json` reordered, best first.
+- SEEN, a cost of cycle 21: in the final full fight, after the death the rest of the fight is fought at the
+  boulevard's west end, and for the last ~30 s a third to half of the boss camera's screen is plaza. Before, he
+  waited 14 s and the fight went back to the court. I judge the 14 s statue worse for play; the cure is Rivet's
+  respawn distance (owner call 7), which is the arena's, shared by all five bosses.
+
+## Close-out (08:18 -)
+- 08:18: no new cycle. A sim change needs a fresh numbers run (~25 min) and re-filmed takes before 09:15, which does
+  not fit beside a safe close-out. Full lint, full unit suite, full scenarios started; report written meanwhile.
+- 08:16-08:29 close-out gates on 94f1fa206: lint all 22 checks pass (3141 GDScript files); full unit suite 6283
+  passed, 3 failed (the known native-path tests: test_city_cop_fire 1, test_city_police_run 2), 2 skipped;
+  scenarios 71 passed. `calls.md` call 3 brought up to the final numbers, call 8 added (the led aim).
+- REPORT.md written beside this journal (session 1's REPORT.draft.md template removed). Lane closed at 08:30.
