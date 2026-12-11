@@ -6,6 +6,8 @@ extends Node2D
 ## outline thickens (the "move now" beat); in the active window a bright flash. Vermilion is the
 ## danger colour (standing palette verdict). Render only: reads the fight each frame.
 
+## n38: auto (default) hides the zones under --boss-brain=on, where the boss's body tells.
+const FLAG_ZONES: String = "--tell-zones"
 const LINE_THIN: float = 2.0
 const LINE_LOCK: float = 5.0
 const FILL_LOCK: float = 0.22
@@ -16,6 +18,21 @@ var fight: BossFight = null
 var adds: BossAdds = null
 ## --stance: a blow no parry takes has its own colour and a saw-toothed edge (BossTellEdge).
 var duel: bool = false
+## Read once in _ready from --tell-zones (zones_shown); false draws nothing.
+var shown: bool = true
+
+
+## --tell-zones: on/off force the floor zones; auto shows them only without --boss-brain=on.
+## A boss's own telegraph drawing (servo_draw, krump_draw, ...) asks this too.
+static func zones_shown() -> bool:
+	var v: String = LaunchArgs.value(FLAG_ZONES)
+	if v == "on" or v == "off":
+		return v == "on"
+	return not LaunchArgs.on(BossBrain.FLAG)
+
+
+func _ready() -> void:
+	shown = zones_shown()
 
 
 func _process(_delta: float) -> void:
@@ -23,6 +40,8 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
+	if not shown:
+		return
 	if fight != null:
 		_draw_fight(fight)
 	if adds != null:

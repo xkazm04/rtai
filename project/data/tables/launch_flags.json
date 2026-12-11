@@ -3603,6 +3603,25 @@
       "sim": false,
       "status": "live"
     },
+    "tell_zones": {
+      "added": "2026-12-12",
+      "area": "03",
+      "before": "on",
+      "decision": "2026-12-12 DECISION bosses tell-zones",
+      "default": "auto",
+      "flag": "--tell-zones",
+      "kind": "experiment",
+      "lane": "n38",
+      "note": "n38 boss night: the vermilion floor zones of boss attacks (BossTellView); auto = hidden under --boss-brain=on (the boss body tells), shown otherwise; on/off force them",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "auto",
+        "off",
+        "on"
+      ]
+    },
     "throw_sync": {
       "added": "2026-12-01",
       "area": "05",
