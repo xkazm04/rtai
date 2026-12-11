@@ -44,6 +44,71 @@
       ],
       "type": "object"
     },
+    "fence": {
+      "additionalProperties": false,
+      "properties": {
+        "far_m": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
+        "guard_m": {
+          "maximum": 10,
+          "minimum": 0.5,
+          "type": "number"
+        },
+        "parry": {
+          "additionalProperties": false,
+          "properties": {
+            "cd_s": {
+              "maximum": 30,
+              "minimum": 0,
+              "type": "number"
+            },
+            "reach_m": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            "s": {
+              "maximum": 2,
+              "minimum": 0.05,
+              "type": "number"
+            }
+          },
+          "required": [
+            "s",
+            "cd_s",
+            "reach_m"
+          ],
+          "type": "object"
+        },
+        "rest_s": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "step_m": {
+          "maximum": 5,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "step_s": {
+          "maximum": 2,
+          "minimum": 0.02,
+          "type": "number"
+        }
+      },
+      "required": [
+        "guard_m",
+        "step_m",
+        "step_s",
+        "rest_s",
+        "far_m",
+        "parry"
+      ],
+      "type": "object"
+    },
     "gait": {
       "additionalProperties": false,
       "properties": {
@@ -440,6 +505,11 @@
               "minItems": 2,
               "type": "array"
             },
+            "far_m": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            },
             "gloat_s": {
               "maximum": 6,
               "minimum": 0,
@@ -487,6 +557,11 @@
               "maxItems": 2,
               "minItems": 2,
               "type": "array"
+            },
+            "far_m": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
             },
             "gloat_s": {
               "maximum": 6,
@@ -536,6 +611,11 @@
               "minItems": 2,
               "type": "array"
             },
+            "far_m": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            },
             "gloat_s": {
               "maximum": 6,
               "minimum": 0,
@@ -573,6 +653,7 @@
   "required": [
     "doc",
     "echo",
+    "fence",
     "gait",
     "general",
     "schema",

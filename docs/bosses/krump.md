@@ -151,3 +151,36 @@ blow in the same second and a Rivet back from the hub is not rushed.
 | strings of 4-5 blows inside 6 s with no gap over 2 s | the breath above |
 | on foot he answered with the SUIT's reactions: `fist_jab` on a wind-up, the megaphone on a reload, a shield charge on a sprint | `general.brain.reactions` (his own: the lunge on a reload) replace the row's at the eject |
 | a suit with its back to the parade wall ejected him behind it; he lunged out through it and could not be reached (one fight in five never ended) | `KrumpLanding`: the spot behind the suit only when it is open floor, else round the suit |
+
+### The last stand is a fencing bout (`KrumpFence`, krump.json `fence`)
+
+On foot and inside `far_m` (4.5 m) he does not run at Rivet: he advances, retreats and steps
+round him in single steps (0.9 m in 0.13 s, a plant of 0.12 s between them), holding 2.2 m.
+Beyond it the shared mover runs and dashes him in. Rivet's swings get three answers in a fixed,
+learnable order: the first is hopped out of (the dodge, cooldown 2.6 s) and his lunge or cut
+answers the whiff; a swing begun while the dodge is on its cooldown meets his blade (the parry:
+0.35 s in which nothing reaches his front, sparks, cooldown 3.5 s) and the riposte is the
+picker's own cut, told like any blow; the swing after that lands. His back is never covered.
+The lunge is on a 5 s cooldown and the last stand begins at 27 % of his health (was 20 %): the
+duel is long enough to have turns.
+
+### Cover, the hub and the eject (`KrumpSight`, `KrumpLanding`)
+
+The arena's boxes stop bodies and rounds but not a blow's zone, and the stage pushes a body out
+of a box by its nearest side. Three things followed, all gone under `--boss-brain`:
+- He cut, jabbed and lunged THROUGH the hub's wall at a Rivet who had just come back from a
+  death, and followed him along it. Now no blow of his starts while Rivet is out of sight
+  (`seen.los_blocked`) except the two that go over cover by design, the airstrike and the
+  megaphone; and after a second out of sight he stops hunting along the cover and falls back
+  to the middle of the floor, facing Rivet. A Rivet who is off the floor behind cover (the
+  hub) is not shelled or shouted at either, and is waited for at once.
+- His dash, charge, hop and lunge (0.28-0.5 m a tick) went through the 0.6 m parade wall into
+  the strip behind it. `KrumpLanding.stopped`: a step over 0.2 m that crosses a box is undone
+  (a walk still slides round cover; a body that starts inside a box is left to the stage).
+- A suit by the wall ejected him behind it. `KrumpLanding.pick`: the spot behind the suit when
+  it is open floor in sight of Rivet or of the floor's middle, else the first such spot round
+  the suit, else 2.5 m past Rivet.
+For the bots only: `BossBot` walks a respawned Rivet straight at the floor's middle, into the
+hub's wall (x 5..19), and stays there; `KrumpMoves.threat_away` hands it `KrumpSight.route`
+(the box end from which the middle is in sight) so the bot leaves the hub as a player does.
+After the eject he takes 50 ticks to land and draw before his first blow on foot.

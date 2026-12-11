@@ -7,6 +7,7 @@ var _body: Fighter
 var _walls: ArenaWalls
 var _floor: Rect2 = Rect2(-20, -20, 40, 40)
 var _table: KrumpTable = KrumpTable.shipped()
+var _rivet: Vector2 = Vector2(0, 8)
 
 
 func before_each() -> void:
@@ -21,7 +22,7 @@ func before_each() -> void:
 
 
 func _pick() -> Vector2:
-	return KrumpLanding.pick(_moves, _body, _walls, _floor)
+	return KrumpLanding.pick(_moves, _body, _walls, _floor, _rivet)
 
 
 func test_open_floor_behind_the_suit_is_kept() -> void:
@@ -49,3 +50,32 @@ func test_a_crate_on_the_spot_sends_him_to_the_next_one() -> void:
 func test_the_floors_edge_is_not_a_landing_spot() -> void:
 	_floor = Rect2(-20, -4.5, 40, 30)  # the edge 1.1 m behind him
 	assert_gt(_pick().y, -4.5 + KrumpLanding.EDGE_M - 0.001)
+	assert_eq(KrumpLanding.EDGE_M, 1.2)
+
+
+func test_a_pocket_behind_the_wall_is_not_a_landing_spot_even_for_a_suit_in_the_wall() -> void:
+	# the parade wall runs through the suit itself: behind it is open floor nobody can reach
+	_walls.boxes.append(Rect2(-12, -1.0, 24, 1.2))
+	var at: Vector2 = _pick()
+	assert_gt(at.y, 0.2, "Rivet's side of the wall")
+	assert_false(_walls.blocks(at, _rivet) and _walls.blocks(at, _floor.get_center()))
+
+
+func test_with_no_open_spot_he_lands_on_rivets_side() -> void:
+	_floor = Rect2(-20, 6.0, 40, 30)  # the suit stands off the floor: nothing round it is on it
+	var at: Vector2 = _pick()
+	assert_almost_eq(at, Vector2(0, 8.0 + KrumpLanding.PAST_RIVET_M), Vector2(0.01, 0.01))
+	assert_eq(_walls.push_out(at, _body.radius_m), at, "in no box, the wreck's included")
+
+
+func test_a_fast_step_does_not_cross_a_wall_and_a_walk_is_left_alone() -> void:
+	_walls.boxes.append(Rect2(-12, 4.0, 24, 1.2))
+	var from: Vector2 = Vector2(0, 3.5)
+	assert_eq(KrumpLanding.stopped(_walls, from, Vector2(0, 4.0)), from, "a lunge's 0.5 m step")
+	assert_eq(KrumpLanding.stopped(_walls, from, Vector2(0, 3.62)), Vector2(0, 3.62), "a walk")
+	assert_eq(
+		KrumpLanding.stopped(_walls, from, Vector2(0.5, 3.5)), Vector2(0.5, 3.5), "open floor"
+	)
+	assert_eq(
+		KrumpLanding.stopped(_walls, Vector2.INF, Vector2(0, 9)), Vector2(0, 9), "the first tick"
+	)

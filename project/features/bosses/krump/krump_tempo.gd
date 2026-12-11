@@ -3,7 +3,8 @@ extends RefCounted
 ## Krump's rhythm under --boss-brain (krump.json `tempo`, one row per phase; n37): pressure and
 ## breath, not an even stream of picks. He PRESSES for a burst of blows (rolled per press), then
 ## takes a BREATH: no blow starts, he gives ground to `back_m` and circles with his guard up; it
-## is Rivet's turn. Two hits taken in a breath end it (he answers at once). A heavy blow that
+## is Rivet's turn. Two hits taken or shots fired at him end it (he answers at once), as does a
+## Rivet beyond `far_m`: a breath is a duellist's turn, a kiter is pressed. A heavy blow that
 ## lands, and a Rivet he has just destroyed, get a longer breath (the vain general gloats): one
 ## missed read is never followed by the next blow in the same second, and a Rivet back from the
 ## hub is not rushed. Sim state: hashed through KrumpMoves.write_state.
@@ -14,6 +15,7 @@ const HEAVY_FRAC: float = 0.17
 var breaths: int = 0
 var gloats: int = 0
 var cut_short: int = 0
+var kept_away: int = 0
 var breath_ticks: int = 0
 ## Ticks of breath left (0 = pressing), and whether this one is a gloat (views).
 var left: int = 0
@@ -62,18 +64,21 @@ func watch(hp: float) -> void:
 
 ## His IDLE step. True = he is breathing this tick (the caller starts no blow and moves him with
 ## step_back); false = he presses (the shared mover and picker run).
-func breathing(f: BossFight, rivet_alive: bool) -> bool:
+func breathing(f: BossFight, rivet_alive: bool, dist: float = 0.0, shot: bool = false) -> bool:
 	if not on():
 		return false
 	if left <= 0 and (_owed > 0 or _blows >= _burst):
 		_begin(f)
+	if left > 0 and not gloating and dist > BossAttack.opt(_cfg, "far_m", INF):
+		left = 0  # a Rivet who keeps away gets no breath: he is pressed
+		kept_away += 1
 	if left <= 0:
 		return false
 	if not rivet_alive:
 		return true  # he waits over the body; the breath runs from the respawn
 	left -= 1
 	breath_ticks += 1
-	_hurts += 1 if f.body.hurt_tick != _hurt_seen else 0
+	_hurts += 1 if f.body.hurt_tick != _hurt_seen or shot else 0  # a shot at him counts
 	_hurt_seen = f.body.hurt_tick
 	if _hurts >= roundi(BossAttack.opt(_cfg, "hurt_end", 2.0)):
 		left = 0

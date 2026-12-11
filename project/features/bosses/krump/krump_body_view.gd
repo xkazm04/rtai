@@ -1,14 +1,11 @@
 class_name KrumpBodyView
 extends BossView
-## General Krump in the arena (found by BossView.make at this path). A placeholder body from
-## existing art, fight first (boss-duels night): the SUIT is the war machine's walk sheet at
-## command-suit size in parade olive, with a glass cockpit, the medal shield on his front and the
-## megaphone rings; the GENERAL of the last stand is the sergeant sheet in the same olive with
-## a sabre. Both stand on the floor through KrumpGait (n37): the legs cycle by the metres he
-## covers, the body bobs with its steps, leans into a push and back on a brake, lifts off the
-## floor for a jet dash, a hop or a lunge and plants when it lands; KrumpFloor draws the shadow,
-## the dust and the marks under him. The framework's BossTellView still draws every attack's
-## zone. Render only (SIM-03).
+## General Krump in the arena (found by BossView.make at this path). Placeholder bodies from
+## existing art: the SUIT is the war machine's walk sheet at command-suit size in parade olive
+## (glass cockpit, medal shield, megaphone rings), the GENERAL the sergeant sheet with a sabre.
+## Both stand on the floor through KrumpGait and throw their blows with KrumpPose (n37);
+## KrumpFloor draws the shadow, dust and marks under him, KrumpEject the eject. The framework's
+## BossTellView still draws every attack's zone. Render only (SIM-03).
 
 const SUIT_SHEET: String = "res://features/characters/art/view/p55/war_machine_armed_walk.png"
 const MAN_SHEET: String = "res://features/characters/art/view/p55/sergeant_mulroney_armed_walk.png"
@@ -26,6 +23,9 @@ const SUIT_RIDE: Vector3 = Vector3(0.16, 0.6, 0.09)
 const MAN_RIDE: Vector3 = Vector3(0.05, 0.4, 0.2)
 ## The general's blows move his body this much of the suit's.
 const MAN_POSE_K: float = 0.45
+## The empty suit stands this much lower than the live one.
+const WRECK_SAG: float = 0.9
+const HURT_FLASH: int = 3  # frames his body flashes cream after a hit
 ## The jet pack's height on the suit (share of its cell).
 const JET_UP_K: float = 0.4
 ## Frames the medal flashes after it turned a round back.
@@ -40,6 +40,8 @@ var _floor: KrumpFloor = KrumpFloor.new()
 var _tint: Color = Color.WHITE
 var _tick: int = -1
 var _stomped: bool = false
+## The drawn height of the next _figure against the sheet's (the wreck sags).
+var _sag: float = 1.0
 ## Frames since he ejected (-1 in the suit).
 var _eject: int = -1
 
@@ -65,6 +67,8 @@ func _process(_delta: float) -> void:
 		return
 	if m.ejected:
 		_eject += 1
+		if _eject == KrumpEject.FRAMES:  # he lands
+			_floor.add(KrumpGait.Event.LAND, fight.body.pos, m.wreck_facing * -1.0, 1.6)
 	if fight.now() != _tick:  # the gait's events of this sim tick, once
 		_tick = fight.now()
 		for i: int in m.gait.events.size():
@@ -84,8 +88,12 @@ func _draw() -> void:
 	var m: KrumpMoves = moves()
 	if m.wreck_at != Vector2.INF:
 		_tint = KrumpDraw.WRECK
+		_sag = WRECK_SAG  # the empty suit sags
 		_figure(self, _suit, m.wreck_at, m.wreck_facing, 0)
-		_paint.cockpit(self, m.wreck_at, SUIT_CELL_M, true)
+		_sag = 1.0
+		_paint.cockpit(self, m.wreck_at, SUIT_CELL_M * WRECK_SAG, true)
+		KrumpEject.smoke(self, m.wreck_at, SUIT_CELL_M * WRECK_SAG, fight.now())
+		KrumpEject.burst(self, fight, m, _eject, SUIT_CELL_M)
 	if fight.state == BossFight.State.DEFEATED and m.ejected:
 		_paint.fallen(self, fight.body.pos)
 
@@ -99,15 +107,18 @@ func _draw_body() -> void:
 		return
 	var b: Fighter = fight.body
 	_tint = KrumpDraw.OLIVE if fight.state != BossFight.State.DOWN else KrumpDraw.DOWN
+	if fight.now() - b.hurt_tick < HURT_FLASH:  # a hit shows on him
+		_tint = _tint.lerp(KrumpDraw.CREAM, 0.65)
 	if m.ejected:
 		var fly: Vector2 = KrumpEject.lift(fight, m, _eject)
 		_figure(_body, _man, b.pos + fly, b.facing, m.gait.frame())
 		if _eject >= KrumpEject.FRAMES:
-			_paint.sabre(_body, fight)
+			_paint.sabre(_body, fight, m.fence)
 		if m.tempo.left > 0 and m.tempo.gloating:
 			_paint.breath(_body, b.pos, MAN_CELL_M * 0.75, fight.now(), true)
 		return
-	if KrumpEject.running(fight):  # the suit shudders while he reaches for the handle
+	var ejecting: bool = KrumpEject.running(fight)
+	if ejecting:  # the suit shudders while he reaches for the handle
 		b = KrumpEject.shaken(fight)
 	var up: bool = KrumpShield.up(fight, false)
 	var flash: bool = fight.now() - m.shield.last_tick <= FLASH_FRAMES
@@ -119,6 +130,9 @@ func _draw_body() -> void:
 		_paint.shield(_body, b, SUIT_CELL_M, up, flash)
 	if flash:
 		_paint.spark(_body, m.shield.last_at, SUIT_CELL_M)
+	_paint.swing(_body, fight, SUIT_CELL_M)
+	if ejecting:
+		KrumpEject.sparks(_body, fight, SUIT_CELL_M)
 	if m.tempo.left > 0 and fight.state == BossFight.State.IDLE:
 		_paint.breath(_body, b.pos, SUIT_CELL_M, fight.now(), m.tempo.gloating)
 	if m.gait.pose == KrumpGait.Pose.AIR:
@@ -174,7 +188,7 @@ func _figure(ci: CanvasItem, sheet: Texture2D, at: Vector2, facing: Vector2, fra
 	var src: Rect2 = Rect2(Vector2(col, frame) * cell, cell)
 	var flip: float = -1.0 if facing.x < 0.0 else 1.0
 	var feet_k: float = SUIT_FEET_K if sheet == _suit else MAN_FEET_K
-	ci.draw_set_transform(KrumpDraw.px(at), 0.0, Vector2(flip, 1.0))
+	ci.draw_set_transform(KrumpDraw.px(at), 0.0, Vector2(flip, _sag))
 	var dest: Rect2 = Rect2(Vector2(-w * 0.5, -h * feet_k), Vector2(w, h))
 	ci.draw_texture_rect_region(sheet, dest, src, _tint)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

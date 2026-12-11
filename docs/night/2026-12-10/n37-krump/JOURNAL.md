@@ -91,3 +91,52 @@ chains of 6-9 `krump_medal`), not of his blows; against them the tempo made him 
 Unit --changed: all green except `test_city_cop_fire` / `test_city_police_run` (3 cases, "Out of bounds get index 6 on PackedInt32Array" in the
 native-vs-reference path): the slot's DLLs are older than the last native/ commit, not mine (noted once, as the brief says). Scenarios --changed 6/6.
 Feel telemetry note: `instant n 0` in this set is an artifact (the reactions object is replaced at the eject and its counters start again).
+
+## Cycle 3 (23:45-...) the last stand as a fencing bout, the eject as a moment, blows you can see
+
+State when this was written: cycle 2 committed (f29eec9ee). Uncommitted and APPLIED in the tree: `KrumpFence` (dodge moved into it, parry,
+footwork; krump.json `fence`), tempo `far_m` + shots end a breath, lunge cooldown 5 s, last_stand hp_below 0.27, test_krump_fence.gd.
+Prepared but NOT applied (scratch patch scripts in build/, re-create from this note if lost):
+- `build/patch_eject.py`: eject moment (growing shudder, amber joint sparks, dome burst, trail lines, landing dust, sagging smoking wreck) + `build/test_krump_eject.gd`.
+- `build/patch_blow.py`: the suit's arm sweep through a cone blow (`KrumpDraw.swing`), cream flash on him for 3 frames after a hit.
+Art: brief for the Opus sub-agent is at scratchpad `krump_art_brief.md` (walk sheet + fence sheet for the general, pipeline of
+`gtai-art/foes-n26/mulroney`); spawn at 02:00, cap 12 images, results to `gtai-masters/n37/krump/art/`.
+First fence measurement (10 seeds, before the retune): parries 0-2 a fight, steps 2-17: the last stand lasted 10-15 s (20 % of 320 hp), and it
+cost the human bot MORE (last-stand hp 402 -> 521 over 10 fights, deaths there 3 -> 5): a parried swing is a whiff and the lunge punishes whiffs.
+Retune under test: lunge cooldown 3 -> 5 s, last stand from 27 % hp.
+
+00:30 update (cycle 3 still open, nothing committed since f29eec9ee; ALL patches above are now applied in the tree):
+- BUG found twice on film (`build/film/c3-eject`, perfect duel bot, 15 s with the general at 72 hp): he stands in the strip BEHIND the parade wall
+  (y ~6.4) and Rivet cannot reach him. Cause: `ArenaStage._collide_hostiles` pushes a body out the NEAREST side of a box, so a dash, charge, hop
+  or lunge (0.28-0.5 m a tick) goes through the 1.x m wall; and a suit standing in the wall band ejected him behind it. Fix (mine, no shared edit):
+  `KrumpLanding.stopped` (KrumpHook: a step over 0.2 m that crosses a box is undone) and `KrumpLanding.pick` now wants sight of Rivet or the
+  floor's middle. This also explains the two 150 s+ fights in each 10-seed run.
+- `seen.shooting` (RivetRead, `arena.gun.shots_fired`) never fires for the bots' shots (cut_short 0 against kite and orbit): the breath is ended by
+  rounds off the medal instead (`shield.reflected` rising), in KrumpMoves.
+- Tuning now under test (c3d): hurt_end 4/4/3 (a breath is a real turn: 3-4 hits), last stand = counter-fencer (burst 1-2, breath 1.5-2.2 s,
+  lunge weight 0.6 so it comes as a punish of a whiff / reload / roll end, cooldown 5 s), general gap 0.45, last stand from 27 % hp,
+  a 50-tick "draw" beat after the eject before his first blow.
+- c3c numbers before these fixes (10 seeds humanduel): 9/10, 173 hp, 11 deaths (8 in the last stand; 2 fights were wall stalls).
+- Film tool note: movie frame != tick (hit-stop adds frames); `build/strip.py` maps through probe.json `frame` and pulls frames from arena.mp4.
+
+00:55 THE SPIRAL, found by trace (seed 10, humanduel): Rivet respawns at the HUB, which is a strip behind the parade wall (y ~6.1, the wall face
+at y ~7.75). The duel bot slides along the wall and never finds a gap while the boss follows it on the other side; Krump's zones ignore cover,
+so he cuts, jabs and (before `stopped`) lunges through the wall for 60-70 s until the next death. The "general behind the wall" stall was the
+same strip from the other side. This is `krump.md`'s open item "a respawn that feeds the spiral", and probably not Krump-only (every boss zone
+ignores cover; noted for the director, not touched in shared code).
+Mine: `KrumpSight` (no blow starts while `seen.los_blocked` except airstrike and megaphone; after 60 ticks out of sight he falls back toward the
+floor's middle, `sight.home` = BossHook.origin, facing Rivet), `KrumpLanding.stopped` (fast steps do not cross boxes; a body that starts
+inside a box is left to the stage's push-out, or he froze in the wreck's corner), `KrumpLanding.pick` last resort = 2.5 m past Rivet.
+Run c3e (before KrumpSight): 9/10, 149 hp, 9 deaths, 76 s. c3f (with it) is running.
+
+01:27 c3k (the cycle-3 build, 10 seeds humanduel): 9/10 downed, ttk 64.8 s, 121 hp a fight, 9 deaths in 10 (6 of them in the last stand: he
+arrives there hurt, no repair in a boss fight), picks 23.8/min, calm >= 2 s: 53 of 323. Seed 8 ends at the cap with him at 4 % (1 death): not looked at.
+What it took after the 00:55 note: `KrumpSight.route` + `KrumpMoves.threat_away` (the bots are shown the way out of the hub; first version
+picked the nearest blocking box and flipped between two; second sent Rivet at a crate through the wall; third = an end that sees the middle and
+that no OTHER box hides), hook order bug (`_moves` nil in `_find`, 10 script errors, one whole 10-seed run lost: run ONE seed after any hook edit).
+Fence telemetry per fight: parries 2-5, steps 4-9 (the footwork is rarely on: he is in a blow, a breath or beyond 4.5 m most of the time).
+
+01:37 cycle-3 set (`evidence/bosses/n37-c3-krump.json`): humanduel s1-3 3/3, 71.4 s, 160 hp, 4 deaths; duel 3/3, 54.6 s, 10 hp, 0;
+kite 0/2, 162 hp from his blows, 12 deaths; orbit 0/2, 175, 12; hug 2/2 in 156 s, 192, 5. The shooters now come out of the hub and die MORE:
+818 of the kite bot's hp in 2 fights are its own rounds off the medal (3 hp each, 2.5 a second), 215 his blows. Next: a cap on returned rounds.
+unit --changed 337 passed 0 failed; scenarios --changed 6/6.

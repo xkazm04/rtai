@@ -1474,7 +1474,7 @@
             "roll_spam": 2,
             "turtle": 3
           },
-          "cooldown_s": 3,
+          "cooldown_s": 5,
           "damage": 22,
           "doc": "He points the sabre, then lunges down a lane locked ahead of Rivet. Heavy: it breaks a raised guard; a timed parry takes it and costs him most of his stance. He throws it after dodging a swing.",
           "lead_s": 0.2,
@@ -1493,7 +1493,7 @@
           "recovery_s": 1.1,
           "shape": "charge",
           "tier": "heavy",
-          "weight": 2,
+          "weight": 0.6,
           "width_m": 1.3,
           "windup_s": 0.9
         },
@@ -1654,7 +1654,7 @@
           ],
           "doc": "The suit is done: he ejects behind it and fights on foot with sabre and sidearm, fast and cowardly (he dodges a swing, then lunges).",
           "gap_s": 0.6,
-          "hp_below": 0.2,
+          "hp_below": 0.27,
           "id": "last_stand",
           "transition_s": 2.5
         }

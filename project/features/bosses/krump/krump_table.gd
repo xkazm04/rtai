@@ -45,6 +45,8 @@ var echo_guard_drain: float = 0.0
 ## How each body meets the ground (KrumpGait.setup): the suit's and the general's rows.
 var gait_suit: Dictionary = {}
 var gait_general: Dictionary = {}
+## The general's footwork and parry (KrumpFence.setup).
+var fence: Dictionary = {}
 ## His rhythm per phase id (KrumpTempo.setup).
 var tempo: Dictionary = {}
 
@@ -101,3 +103,4 @@ static func _rest(k: KrumpTable, t: DataTable) -> void:
 	k.gait_suit = t.object(gait, "suit")
 	k.gait_general = t.object(gait, "general")
 	k.tempo = t.object(t.raw, "tempo")
+	k.fence = t.object(t.raw, "fence")

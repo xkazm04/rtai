@@ -10,7 +10,7 @@ const CREAM: Color = BossView.INK_CREAM
 const DANGER: Color = BossView.INK_VERMILION
 const OLIVE: Color = Color("#aeb86a")
 const DOWN: Color = Color("#6f7650")
-const WRECK: Color = Color("#5a5a4a")
+const WRECK: Color = Color("#8c8c78")
 const BRASS: Color = Color("#d2a63c")
 const BRASS_DARK: Color = Color("#8a6a22")
 const RIBBON: Color = Color("#b5482e")
@@ -21,6 +21,8 @@ const SHIELD_R_K: float = 0.115
 const SHIELD_UP_K: float = 0.3
 const SHIELD_OUT_M: float = 0.55
 const RAYS: int = 12
+## Frames the suit's arm takes across a cone blow.
+const SWING_FRAMES: int = 6
 
 
 ## Metres to the view's px (through BossView, so Krump's paint never names Ink).
@@ -94,6 +96,27 @@ func breath(ci: CanvasItem, at: Vector2, cell_m: float, tick: int, gloat: bool) 
 			ci.draw_circle(puff, r * (0.25 + 0.45 * k), Color(CREAM, 0.55 * (1.0 - k)))
 
 
+## The suit's arm through a cone blow (fists, backhand): the sheet has no arm to throw, so the
+## blow is a thick olive sweep with a cream edge crossing the cone in its first frames, at chest
+## height: the strike the tell promised, seen.
+func swing(ci: CanvasItem, f: BossFight, cell_m: float) -> void:
+	var a: BossAttack = f.attack
+	if a == null or f.state != BossFight.State.ACTIVE or a.shape != BossAttack.Shape.CONE:
+		return
+	if a.id == &"megaphone" or f.t > SWING_FRAMES:
+		return
+	var k: float = float(f.t) / float(SWING_FRAMES)
+	var half: float = deg_to_rad(a.arc_deg) * 0.5
+	var from: float = f.aim.angle() - half
+	var to: float = lerpf(from, f.aim.angle() + half, k)
+	var c: Vector2 = px(f.origin) + Vector2(0.0, -cell_m * PX * 0.3)
+	var r: float = a.range_m * PX * 0.8
+	ci.draw_set_transform(c, 0.0, Vector2(1.0, 0.7))
+	ci.draw_arc(Vector2.ZERO, r, from, to, 14, Color(OLIVE.darkened(0.45), 0.9), 26.0)
+	ci.draw_arc(Vector2.ZERO, r + 13.0, lerpf(from, to, 0.5), to, 10, CREAM, 5.0)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 ## The megaphone's tell: rings marching down the cone while he draws breath, brighter as it ends.
 func megaphone(ci: CanvasItem, f: BossFight) -> void:
 	if f.attack == null or f.attack.id != &"megaphone":
@@ -113,10 +136,20 @@ func megaphone(ci: CanvasItem, f: BossFight) -> void:
 
 
 ## The sabre: raised through a tell, a cream sweep through the blow; the pistol's lane flash.
-func sabre(ci: CanvasItem, f: BossFight) -> void:
+func sabre(ci: CanvasItem, f: BossFight, fence: KrumpFence) -> void:
 	var b: Fighter = f.body
 	var hand: Vector2 = px(b.pos) + Vector2(0.0, -1.5 * PX)
 	var dir: Vector2 = b.facing
+	if fence.covered():  # the parry: the blade across his front, sparks where the swing met it
+		var guard: Vector2 = hand + b.facing * 0.5 * PX
+		var across: Vector2 = b.facing.orthogonal().rotated(0.35) * 0.9 * PX
+		ci.draw_line(guard - across, guard + across, INK, 8.0)
+		ci.draw_line(guard - across, guard + across, CREAM, 4.0)
+		if f.now() - fence.clash_tick <= 6:
+			for i: int in 7:
+				var d: Vector2 = Vector2.from_angle(TAU * float(i) / 7.0 + 0.2)
+				ci.draw_line(guard + d * 8.0, guard + d * 30.0, CREAM, 4.0)
+		return
 	var busy: bool = (
 		f.attack != null and f.state in [BossFight.State.WINDUP, BossFight.State.ACTIVE]
 	)

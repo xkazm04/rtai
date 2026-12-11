@@ -64,16 +64,19 @@ func test_a_burst_ends_in_a_breath_with_no_blow() -> void:
 	assert_gt(tries.size(), 0, "the press is back")
 
 
-func test_two_hits_end_the_breath() -> void:
+func test_four_hits_end_the_breath() -> void:
 	var target: Vector2 = Vector2(5.5, 0)
 	_step(1, target)
 	_blows(4)
 	_step(5, target)
 	assert_gt(_tempo.left, 0)
-	for i: int in 2:
+	for i: int in 3:
 		_fight.body.hurt_tick = _tick + 1
 		_step(1, target)
-	assert_eq(_tempo.left, 0)
+	assert_gt(_tempo.left, 0, "three hits are still Rivet's turn")
+	_fight.body.hurt_tick = _tick + 1
+	_step(1, target)
+	assert_eq(_tempo.left, 0, "hurt_end 4 in the parade")
 	assert_eq(_tempo.cut_short, 1)
 
 
@@ -101,12 +104,17 @@ func test_a_heavy_blow_is_the_last_beat_of_the_burst() -> void:
 
 func test_the_fight_has_an_arc() -> void:
 	var least: Array[float] = []
+	var most_blows: Array[float] = []
 	for id: String in ["parade", "barrage", "last_stand"]:
-		var pair: Array = BossAttack.opt_object(_table.tempo, id)["breath_s"]
-		var lo: float = pair[0]
+		var breath: Array = BossAttack.opt_object(_table.tempo, id)["breath_s"]
+		var burst: Array = BossAttack.opt_object(_table.tempo, id)["burst"]
+		var lo: float = breath[0]
+		var hi: float = burst[1]
 		least.append(lo)
-	assert_gt(least[0], least[1], "the parade teaches: longer breaths")
-	assert_gt(least[1], least[2], "the last stand is the fastest")
+		most_blows.append(hi)
+	assert_gt(least[0], least[1], "the parade teaches: longer breaths than the barrage")
+	assert_gt(most_blows[1], most_blows[0], "the barrage presses longest")
+	assert_lt(most_blows[2], most_blows[0], "on foot he counters: his own bursts are the shortest")
 
 
 func test_a_light_hit_owes_nothing() -> void:
@@ -139,3 +147,25 @@ func test_on_foot_he_keeps_his_own_answers_and_rhythm() -> void:
 	_blows(3)
 	_fight.state = BossFight.State.IDLE
 	assert_true(_tempo.breathing(_fight, true), "the general's burst is 2-3")
+
+
+func test_a_rivet_who_keeps_away_gets_no_breath() -> void:
+	_step(1, Vector2(5.5, 0))
+	_blows(3)
+	_fight.state = BossFight.State.IDLE
+	assert_true(_tempo.breathing(_fight, true, 5.0))
+	assert_false(_tempo.breathing(_fight, true, 9.6), "beyond far_m 9.5 he presses")
+	assert_eq(_tempo.kept_away, 1)
+	_tempo.watch(1.0)
+	_tempo.watch(0.7)
+	assert_true(_tempo.breathing(_fight, true, 30.0), "a gloat is his whatever the distance")
+
+
+func test_shots_at_him_end_a_breath_like_hits() -> void:
+	_step(1, Vector2(5.5, 0))
+	_blows(3)
+	_fight.state = BossFight.State.IDLE
+	for i: int in 3:
+		assert_true(_tempo.breathing(_fight, true, 5.0, true), "three shots: he still breathes")
+	assert_false(_tempo.breathing(_fight, true, 5.0, true), "the fourth: he answers")
+	assert_eq(_tempo.cut_short, 1)
