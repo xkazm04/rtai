@@ -3,9 +3,92 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
+    "adapt": {
+      "additionalProperties": false,
+      "properties": {
+        "gain": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "least": {
+          "maximum": 1,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "loss": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "most": {
+          "maximum": 5,
+          "minimum": 1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "gain",
+        "least",
+        "loss",
+        "most"
+      ],
+      "type": "object"
+    },
     "doc": {
       "minLength": 1,
       "type": "string"
+    },
+    "duel": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "extra": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "rows": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "damage": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "punish_s": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "recovery_s": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "windup_s": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "after",
+        "extra",
+        "rows"
+      ],
+      "type": "object"
     },
     "halo": {
       "additionalProperties": false,
@@ -127,6 +210,58 @@
       },
       "type": "array"
     },
+    "magnet": {
+      "additionalProperties": false,
+      "properties": {
+        "hp_k": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "jam_hp": {
+          "maximum": 1000,
+          "minimum": 1,
+          "type": "number"
+        },
+        "jam_lurch_cd_k": {
+          "maximum": 5,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "jam_s": {
+          "maximum": 60,
+          "minimum": 0,
+          "type": "number"
+        },
+        "radius_m": {
+          "maximum": 5,
+          "minimum": 0.2,
+          "type": "number"
+        },
+        "rows": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "stuck_s": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "hp_k",
+        "jam_hp",
+        "jam_lurch_cd_k",
+        "jam_s",
+        "radius_m",
+        "rows",
+        "stuck_s"
+      ],
+      "type": "object"
+    },
     "pull": {
       "additionalProperties": false,
       "properties": {
@@ -190,16 +325,195 @@
     "schema": {
       "const": "gtai.kronk/1",
       "type": "string"
+    },
+    "shove": {
+      "additionalProperties": false,
+      "properties": {
+        "heavy_m": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        },
+        "mps": {
+          "maximum": 100,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "quick_m": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "heavy_m",
+        "mps",
+        "quick_m"
+      ],
+      "type": "object"
+    },
+    "storm": {
+      "additionalProperties": false,
+      "properties": {
+        "halo_spin_k": {
+          "maximum": 10,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "lurch_cd_k": {
+          "maximum": 5,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "phase": {
+          "maximum": 9,
+          "minimum": 0,
+          "type": "number"
+        },
+        "quake_damage": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "quake_radius_m": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "halo_spin_k",
+        "lurch_cd_k",
+        "phase",
+        "quake_damage",
+        "quake_radius_m"
+      ],
+      "type": "object"
+    },
+    "weight": {
+      "additionalProperties": false,
+      "properties": {
+        "accel_mps2": {
+          "maximum": 200,
+          "minimum": 0.5,
+          "type": "number"
+        },
+        "back": {
+          "additionalProperties": false,
+          "properties": {
+            "cd_s": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            },
+            "m": {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "number"
+            },
+            "mps": {
+              "maximum": 50,
+              "minimum": 0.1,
+              "type": "number"
+            },
+            "when_m": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "cd_s",
+            "m",
+            "mps",
+            "when_m"
+          ],
+          "type": "object"
+        },
+        "brake_mps2": {
+          "maximum": 200,
+          "minimum": 0.5,
+          "type": "number"
+        },
+        "crouch_s": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "headroom_m": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
+        "heavy_gap_s": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "land_rows": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "land_s": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "lead_s": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "lurch_min_m": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        },
+        "shoved_k": {
+          "maximum": 1,
+          "minimum": 0.01,
+          "type": "number"
+        },
+        "shrug_s": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "accel_mps2",
+        "back",
+        "brake_mps2",
+        "crouch_s",
+        "headroom_m",
+        "heavy_gap_s",
+        "land_rows",
+        "land_s",
+        "lead_s",
+        "lurch_min_m",
+        "shoved_k",
+        "shrug_s"
+      ],
+      "type": "object"
     }
   },
   "required": [
+    "adapt",
     "doc",
+    "duel",
     "halo",
     "heaps",
     "lasting",
+    "magnet",
     "pull",
     "reach",
-    "schema"
+    "schema",
+    "shove",
+    "storm",
+    "weight"
   ],
   "title": "Kronk's own numbers (features/bosses/kronk)",
   "type": "object"

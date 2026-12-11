@@ -1040,6 +1040,30 @@
           "weight": 3,
           "windup_s": 1
         },
+        "magnet_slam_slow": {
+          "active_s": 0.2,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hug": 1,
+            "roll_spam": 3
+          },
+          "cooldown_s": 7,
+          "damage": 22,
+          "doc": "Heavy, the delayed beat. The same ring as the slam, but the magnet hangs over it half a second longer before it drops: a roll thrown on the slam's rhythm ends inside it. The ring is on the floor from the first tick and fills more slowly, so it is read, not guessed.",
+          "lead_s": 0.35,
+          "max_m": 14,
+          "min_m": 0,
+          "parryable": false,
+          "punish_k": 1.5,
+          "punish_s": 0.9,
+          "radius_m": 2.7,
+          "range_m": 12,
+          "recovery_s": 0.9,
+          "shape": "circle",
+          "tier": "heavy",
+          "weight": 1,
+          "windup_s": 1.7
+        },
         "magnet_slam_twin": {
           "active_s": 0.2,
           "aim_lock_s": 0.3,
@@ -1136,13 +1160,30 @@
             "cooldown_s": 5,
             "move": "magnet_slam",
             "on": "sprint",
-            "range_m": 12
+            "range_m": 12,
+            "react_s": 1
           },
           {
             "cooldown_s": 6,
             "move": "magnet_pull",
             "on": "shoot",
-            "range_m": 40
+            "range_m": 40,
+            "react_s": 1.2
+          },
+          {
+            "cooldown_s": 8,
+            "hp_below": 0.35,
+            "move": "magnet_pull",
+            "on": "low_hp",
+            "range_m": 40,
+            "react_s": 1.2
+          },
+          {
+            "cooldown_s": 5,
+            "move": "crane_sweep",
+            "on": "reload",
+            "range_m": 9,
+            "react_s": 1
           }
         ],
         "strafe_k": 0,

@@ -15,6 +15,10 @@ const GLASS: Color = Color("#5E6E72")
 static func piece(
 	ci: CanvasItem, at: Vector2, r: float, turn: float, kind: int, ink: Color
 ) -> void:
+	var art: Texture2D = KronkArt.tex(StringName("scrap_%d" % posmod(kind, KINDS)))
+	if art != null:
+		KronkArt.stamp(ci, art, at, r * 2.6, Vector2(turn, ink.a))
+		return
 	ci.draw_set_transform(at, turn, Vector2.ONE)
 	match posmod(kind, KINDS):
 		0:  # a car door: a panel with its window

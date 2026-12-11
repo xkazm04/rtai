@@ -212,7 +212,7 @@ func _slide(arena: CombatArena) -> void:
 			continue
 		var left: Vector2 = _shoves[f.id]
 		var d: Vector2 = left * minf(k, 1.0)
-		f.pos += d
+		f.pos += d * FightShove.share(arena, f)
 		left -= d
 		if left.length() < 0.01:
 			@warning_ignore("return_value_discarded")

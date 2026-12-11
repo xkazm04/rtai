@@ -73,6 +73,11 @@ func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 	return BossZone.hits(a, f.origin, f.aim, target, target_r)
 
 
+## A stun of `ticks` on the body does not daze this boss (BossHook). Default: every stun dazes.
+func shrugs(_ticks: int) -> bool:
+	return false
+
+
 ## Once, by whoever builds the fight (BossHook): a boss script takes its own named RNG streams
 ## here (Servo's swarm), never a global or an unnamed one.
 func bind(_f: BossFight, _rng: RngRegistry) -> void:
@@ -90,6 +95,12 @@ func tick(_f: BossFight, _target: Vector2, _target_r: float) -> float:
 ## the boss script reads their hp back itself. Default: none.
 func bodies() -> Array[Fighter]:
 	return []
+
+
+## What a duelling player at `me` strikes when no add is nearer (the duel bot asks): a body of
+## the boss script within `within` m (Kronk's magnet stuck in the ground), else `boss`.
+func strike_first(_me: Vector2, _within: float, boss: Fighter) -> Fighter:
+	return boss
 
 
 ## The way out of the boss script's own hazards that land outside the attack zone (Servo's drop

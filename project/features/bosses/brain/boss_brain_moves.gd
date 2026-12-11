@@ -7,6 +7,8 @@ extends RefCounted
 ## step() or dash() here.
 
 var dashes: int = 0
+## A boss script's own movement holds the pick this tick (a lurch's crouch): set it each tick.
+var hold: bool = false
 var _dash_left: int = 0
 var _ready_tick: int = 0
 var _side: float = 1.0
@@ -57,7 +59,7 @@ func dash(f: BossFight, dash_cfg: Dictionary) -> void:
 
 ## Mid-dash, or still turning to face Rivet: BossBrain.idle starts no attack meanwhile.
 func dashing() -> bool:
-	return _dash_left > 0 or _turning
+	return _dash_left > 0 or _turning or hold
 
 
 ## Mid-dash only (a boss script's own overlays on the dash).

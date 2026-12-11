@@ -43,11 +43,12 @@ No floor hazard anywhere: every answer is his body, his boom or his halo.
 |---|---|---|---|---|---|---|---|
 | `claw_jab` | quick | 0.5 s | lane 6.4 x 1.8 m | 9 | block, parry | rush; punishes a whiff, a reload | chains into the backhand or the slam |
 | `claw_back` | quick | 0.45 s | fan 120 deg, 5.8 m | 8 | block, parry | hug, roll spam, orbit; punishes a roll's end, a whiff | chains into the slam |
-| `magnet_slam` | heavy | 1.0 s | ring 2.7 m, dropped 3.2-12 m out, led 0.8 s | 26 | breaks a guard | turtle, hug, roll spam; punishes a broken guard | 1.1 s recovery with the magnet in the ground: the punish |
-| `magnet_slam_twin` | heavy | 0.9 s | ring 2.7 m | 22 | breaks a guard | roll spam | phase 2 only, follows the slam: catches a roll's end |
-| `crane_sweep` | heavy | 0.95 s | fan 200 deg, 9.5 m, led 0.5 s | 20 | parry (a held guard breaks) | hug, orbit, rush | leads a circle, clears his feet; behind him is safe |
+| `magnet_slam` | heavy | 1.15 s | ring 2.7 m, dropped 3.2-12 m out, led 0.8 s | 22 | breaks a guard | turtle, hug, roll spam; punishes a broken guard | 0.9 s recovery with the magnet in the ground: the punish, and the magnet itself can be hit (n37) |
+| `magnet_slam_slow` | heavy | 1.7 s | the slam's ring, led 0.35 s | 22 | breaks a guard | roll spam, hug | n37: the delayed beat; the ring fills more slowly |
+| `magnet_slam_twin` | heavy | 1.0 s | ring 2.7 m | 18 | breaks a guard | roll spam | phase 2 only, follows the slam: catches a roll's end |
+| `crane_sweep` | heavy | 1.05 s | fan 200 deg, 9.5 m, led 0.5 s | 17 | parry (a held guard breaks) | hug, orbit, rush | leads a circle, clears his feet; behind him is safe |
 | `stomp` | heavy | 0.9 s | ring 4.8 m round him, 0.4 s quake | 14 | block | hug, roll spam | lasts longer than a roll: leave the ring or block |
-| `scrap_hurl` | heavy | 1.0 s | fan 40 deg, 34 m, 0.6 s hail | 18 | block | kite, hide | spends the halo; over cover; lasts longer than a roll |
+| `scrap_hurl` | heavy | 1.0 s | fan 40 deg, 34 m, 0.6 s hail | 16 | block | kite, hide | spends the halo; over cover; lasts longer than a roll |
 | `magnet_pull` | heavy | 0.9 s | fan 50 deg, 30 m, on for 0.5 s | 4 + the drag | none | kite, turtle | the farther out, the wider; lasts longer than a roll; a blow follows |
 
 Tell tiers (owner): a quick blow is told in 0.45-0.6 s, costs at most 15 % of Rivet's health and
@@ -107,6 +108,65 @@ and takes the most damage a minute of any style that fights back; turtling dies.
 less damage than the duel (the bot rolls 143 of 161 sweeps on the tick) but deals 39 % less a
 minute and needs the whole cap. The idle maxima over 2.5 s are the meter, not him: see below.
 
+## n37 (2026-12-10 night): weight, the magnet, the look (all under `--boss-brain`)
+
+**How he moves** (`KronkStride`, `kronk.json weight`). His walk gets up to 3.8 m/s at 9 m/s2 and brakes at 14,
+and heads for where Rivet will be in 0.35 s (he cuts a circler off). The lurch is three beats: a 0.2 s crouch
+in which no blow starts (it is the lurch's tell), a 5 m push at 11 m/s along a line fixed when it starts, and a
+0.15 s landing after which the next blow comes with no gap. He lurches only with 3 m to cover beyond his keep
+distance. A stun shorter than 0.4 s does not daze him (`shrugs`): a pistol round's 6-tick shove hold used to
+stop him and cancel his tell; Ohm's bolt still dazes.
+
+**The magnet is a thing Rivet works on** (`KronkMagnet`, `kronk.json magnet`). Through a slam's active window and
+the first 0.8 s of its recovery the magnet is in the ground at the ring as a body every weapon hits (radius
+1.3 m). What it takes goes on to Kronk's own hp at `hp_k` 1 through the arena's chokepoint, so the punish
+window's 1.5 and his stance count it like a hit on him: a slam dodged 10 m from him is still an opening. After
+20 hp on it the magnet is **jammed** for 7 s: it hangs dark and sparking on its cable, the slams, the pull and
+the hurl are off, and he lurches in from any distance worth a lurch to fight with the claw, the sweep and his
+feet. The duel bot strikes a stuck magnet in reach first (`BossMoves.strike_first`).
+
+**Feet and weight on screen** (`KronkGait`, `KronkTrunk`, `KronkSteps`, `KronkWeight`, `KronkSway`, `KronkBoom`).
+One walk frame per stride measured on the sheet (0.775 / 0.88 / 0.965 m by column; it was 0.55 m), the legs
+sheared inside a frame so the stance foot stays where it was put down, steps while he turns in place, a stop
+that settles on two feet, a shadow, a dent, dust and a camera kick per footfall, a heavy one when the lurch
+lands, a trunk that hangs back on a start and carries on at a stop. The crane is drawn as machinery: a
+two-part lattice jib over a raised elbow, a cable, the magnet as a striped disc seen from above that trails
+his turns on its cable and settles, a claw arm with three fingers that spread in a tell.
+
+**He learns the player** (`KronkAdapt`, `kronk.json adapt`). When a blow's recovery ends its row's weight is
+scaled: +0.2 if it cost Rivet hp, -0.15 if he got out of it or parried it, between 0.6 and 1.5 times the table
+weight. What works on this player comes back, what he reads is dropped; no row ever leaves the fight.
+
+**The delayed slam** (`magnet_slam_slow`, both phases). The slam's ring, told 1.55 s instead of 1.0 s: the ring
+is on the floor from the first tick and fills more slowly, so a roll thrown on the slam's rhythm ends inside
+it. Weight 1 (3 more per level of `roll_spam`), cooldown 7 s.
+
+**The storm is a different fight** (`kronk.json storm`, phase 2). His lurch lands as a quake: 4.6 m round his
+feet for 8 hp, told by a vermilion ring on the landing spot from the crouch's first tick (0.65 s for a full
+lurch), answered by a roll or a step out, not by the guard. The landing spot is fixed when he crouches (it is
+in phase 1 too: the lurch commits). The lurch's cooldown is 0.6 times as long and the halo turns twice as
+fast. So the yard is the giant who reaches for you, and the storm is the giant who comes at you.
+
+**Where the duel's numbers live.** `kronk.json duel` (`KronkDuel`), applied to the fight's own copy of the
+rows on its first tick under `--boss-brain`: bosses.json's kronk rows and phase lists are the base's, so
+with the flag off he fights exactly as before n37. The move table above shows the duel's values.
+
+**Pacing** (n37). Heavy recoveries are 0.9 s (they were 1.1-1.4 s) and the pick after one waits 0.05 s, not the
+0.35 s gap: the recovery is the player's turn, and nothing is added to it. He throws about 11 % more blows a
+minute, so the heavy blows cost less (the table above) and are told 0.1-0.15 s longer: a reader who is late by
+0.3-0.5 s can still leave a 2.7 m ring. A plate flies off his trunk for every twelfth of his health
+(`KronkPlates`).
+
+**His blows throw Rivet** (`kronk.json shove`, `KronkHook._throw`). A blow that cost Rivet hp throws him 3 m
+(a heavy row, the lurch's quake) or 1.2 m (the claw) at 14 m/s, out of the slam's ring or away from Kronk, and
+the screen takes the shared hit feel's `slam` class (the long stop, the big shake) for a heavy one. A parried
+or rolled blow throws nobody. The stuck magnet shows a cream ring that runs out with the time it can be hit
+and five pips that fill toward the jam.
+
+**Reactions** (`bosses.json kronk.brain.reactions`): a swing winding up inside 6.2 m -> the jab; a sprint in
+-> the slam (waits up to 1 s to be free); a shot -> the pull (1.2 s); Rivet under 35 % hp -> the pull; a
+reload inside 9 m -> the sweep.
+
 ## Known limits
 
 - **Only bots have fought him.** The boss bot's reads are perfect and its rolls are frame-exact;
@@ -125,10 +185,27 @@ minute and needs the whole cap. The idle maxima over 2.5 s are the meter, not hi
   own needs an area in `arena.json`.
 - **No crest and no translated name**: the bar shows `KRONK` (the bar asks `tr("KRONK")`).
 
-## Placeholder body
+## Body (n37)
 
-`KronkBodyView`: the war machine's planted walk sheet, drawn 2.4 times its size and tinted to
-rust, under a drawn crane boom whose magnet follows every tell (`KronkPoses`): over the slam's
-ring and down on it, low across the sweep's fan, held out for the hurl and the pull. The halo's
-chunks (doors, wheels, girders, plates: `KronkScrap`), the heaps and the cultists are first-pass
-drawn shapes (`KronkDraw`). No new sprites.
+`KronkBodyView`: the war machine's planted walk sheet at 2.0 times its size (2.4 before n37: 9.8 m of sprite on
+a body of 2 m radius), tinted rust, drawn as two quads by `KronkTrunk`: the legs (sheared so the stance foot
+stays put) and the trunk (leaning, sinking). If `features/bosses/kronk/art/kronk_trunk.png` exists (five
+views, 320 px cells, hip point at (160, 250)) it replaces the sheet's trunk; the painted parts of `KronkArt`
+(`magnet`, `magnet_dead`, `claw_open`, `claw_closed`, `scrap_0..3`, `cultist`) replace the drawn ones the same
+way. Without those files everything above the legs is the sheet's trunk plus drawn machinery (`KronkBoom`).
+He keeps 8 m of headroom at the street's far edge so the body stays under the boss bar.
+
+## n37 morning (session 2): mass against Rivet's fists, the bound, the blow after it
+
+- **A hit's shove moves him 0.12 of what it moves another boss** (`kronk.json weight.shoved_k`, set by
+  `KronkHook` into the per-fighter `FightShove.mass_k` under `--boss-brain`; the gun-round shove, HitLink's
+  knock and Rivet's melee shove each scale by `FightShove.share`). Before, Rivet's melee knockback (built for
+  cops) slid him about 1 m per landed blow: 61 jolts at 15 m/s and more than half of his 109.5 m of travel in
+  one fight were pushes (52.6 m of travel after). Every other boss still takes the full shove.
+- **The lurch is a bound** in the view: the drawn body rises up to 50 px on a sine through a push of 2 m or
+  more, the legs split into the sheet column's widest frame (`KronkGait.WIDE`), the shadow shrinks under him.
+  The sim's body stays on the floor.
+- **His landing flows into a blow** (`weight.land_rows`: stomp, claw_jab, crane_sweep; `KronkLanding`): when
+  one fits Rivet and is off its cooldown, the pick made on the landing is one of them.
+- **Plates knocked off him go flat and dusty on the yard** and are gone after 9 s (6 kept), so the floating
+  halo chunks (which stop shots) are the only bright scrap. **A hit flashes him cream**, not orange.

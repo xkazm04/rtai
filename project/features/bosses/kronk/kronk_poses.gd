@@ -6,8 +6,8 @@ extends RefCounted
 ## quick blow's tell and thrown out in its active window. Render only.
 
 ## The magnet at rest: this far ahead of his centre, this high (m); its disc's radius.
-const REST_M: float = 3.4
-const REST_H_M: float = 3.2
+const REST_M: float = 3.9
+const REST_H_M: float = 4.4
 const DISC_M: float = 1.5
 ## The claw arm's rest reach and side angle.
 const CLAW_REST_M: float = 2.8
@@ -21,7 +21,11 @@ static func magnet(f: BossFight) -> Vector3:
 	var s: BossFight.State = f.state
 	if s == BossFight.State.DOWN or s == BossFight.State.DEFEATED:
 		return Vector3(rest.x, rest.y, 0.0)
-	if a == null or s == BossFight.State.IDLE or s == BossFight.State.TRANSITION:
+	if s == BossFight.State.TRANSITION:  # the storm rises: the magnet goes up over him
+		var up: float = sin(clampf(float(f.t) / KronkCarriage.ROAR_TICKS, 0.0, 1.0) * PI)
+		var over: Vector2 = rest.lerp(f.body.pos, 0.6 * up)
+		return Vector3(over.x, over.y, REST_H_M + 2.2 * up)
+	if a == null or s == BossFight.State.IDLE:
 		return Vector3(rest.x, rest.y, REST_H_M)
 	var k: float = clampf(float(f.t) / float(maxi(a.windup, 1)), 0.0, 1.0)
 	var back: float = clampf(float(f.t) / float(maxi(a.recovery, 1)), 0.0, 1.0)
@@ -63,3 +67,19 @@ static func claw_at(f: BossFight) -> Vector2:
 	if f.state == BossFight.State.ACTIVE:
 		return out
 	return out.lerp(rest, clampf(float(f.t) / float(maxi(a.recovery, 1)), 0.0, 1.0))
+
+
+## The jammed magnet: dead on its cable, low in front of him.
+static func limp(f: BossFight) -> Vector3:
+	var at: Vector2 = f.body.pos + f.body.facing * (REST_M - 0.6)
+	return Vector3(at.x, at.y, 0.7)
+
+
+## How far the claw's fingers are spread: wide in a quick blow's tell, shut as it lands.
+static func claw_open(f: BossFight) -> float:
+	var a: BossAttack = f.attack
+	if a == null or a.tier != &"quick":
+		return 0.35
+	if f.state == BossFight.State.WINDUP:
+		return lerpf(0.35, 1.0, clampf(float(f.t) / float(maxi(a.windup, 1)) * 2.0, 0.0, 1.0))
+	return 0.0 if f.state == BossFight.State.ACTIVE else 0.35
