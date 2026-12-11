@@ -325,7 +325,7 @@ Committed 02:27 as f9edb55ee (his own body). Keeper: `gtai-masters/n37/kronk/a3_
   history of this cycle only: FightShove, the gun-round shove, does not move him; HitLink's gun knock is a
   separate path.)
 - Change: `FightShove.mass_k` (per fighter id, empty = the table) and `FightShove.share(arena, f)`; the
-  gun-round shove, HitLink's knock and Rivet's melee shove each scale by it (one line each). KronkHook sets
+  gun-round shove, HitLink's knock and Rivet's melee shove each scale by it (one line each; the melee one where the shove is applied, `_slide`, off lane n37-king's line that scales the same shove by its own `Fighter.shove_k`: at the merge both multiply). KronkHook sets
   Kronk's entry to `kronk.json weight.shoved_k` 0.12 under --boss-brain only. Test `test_kronk_shoved.gd`
   (the first tick of a round's push is exactly k of a boss's).
 - Measured (same seed, `build/jolts.js` over the probe): jolts above 8 m/s 61 -> 0, small ones 126 -> 55,
