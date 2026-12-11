@@ -233,4 +233,20 @@ flight speed while drawn on legs.
 
 Chains: swipe -> backhand / spin / thrust; backhand -> spin / led dash / slam / vault; thrust -> swipe / vault;
 spin -> break-off; vault -> backhand / thrust; break-off -> led dash / rack spit; rack spit -> swipe / slam.
-A Rivet behind him is answered by the backhand (`answers.behind` 60) or the vault (16), both `snap`.
+A Rivet behind him is answered by the backhand (`answers.behind` 30, the schema's cap) or the vault (16), both `snap`.
+
+### 9.3 Footwork between blows (`ServoFootwork`, `servo.json duel.footwork`)
+
+Before n37 he stood his ground between blows with Rivet inside `stand_m` (4.5 m) and only turned. Now he steps on
+planted feet in a rhythm: 0.45 s on the move (a half-sine speed up to 3 m/s, a walk the legs carry), 0.3 s planted.
+Each step goes back when Rivet is inside 2.1 m of his centre (a true hug), in when Rivet is past 3.6 m, and across
+by a full step to the side Rivet circles to when he circles faster than 20 deg/s (the cut-off keeps Rivet in front
+of the pads), else alternating sides. A blow in between restarts the rhythm from a step.
+
+### 9.4 A parried rotor stutters (`ServoStutter`, `servo.json duel.stutter`)
+
+A parry cuts a blow's active window short (`BossStance.meet` -> `BossFight.cut_short`). When that blow is one a pad
+leads (swipe and thrust: the right pad; backhand: the left), that pad's rotor chokes for 3 s: every row it leads
+waits that long (its cooldown is pushed out), and the rig draws the pad's blades nearly still, kicking round in
+jerks, with ink-dark smoke coughing off it. A parried swipe takes the swipe and the thrust away for 3 s, so the
+fight turns on his backhand, spin, slam and vault; a parried backhand leaves him the right pad's blows.

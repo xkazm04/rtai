@@ -41,6 +41,10 @@ var stand_m: float = 0.0
 var air_turn_dps: float = 0.0
 ## n37: the rows whose tell places the blow or his body (the slam, the vault, the break-off).
 var kit: ServoKit = ServoKit.new()
+## n37: between blows close in he steps on planted feet instead of standing (servo.json footwork).
+var footwork: ServoFootwork = ServoFootwork.new()
+## n37: a parried pad's rotor chokes and the rows it leads wait (servo.json stutter).
+var stutter: ServoStutter = ServoStutter.new()
 var errors: Array[String] = []
 ## Spins started by the shove (telemetry).
 var shoves: int = 0
@@ -81,6 +85,8 @@ static func from_table(t: DataTable) -> ServoDuel:
 	d.stand_m = t.num(row, "stand_m")
 	d.air_turn_dps = BossAttack.opt(row, "air_turn_dps", 0.0)
 	d.kit = ServoKit.from_row(row)
+	d.footwork = ServoFootwork.from_row(row)
+	d.stutter = ServoStutter.from_row(row)
 	var slide: Dictionary = t.object(row, "lunge")
 	d.lunge_standoff_m = t.num(slide, "standoff_m")
 	var rows: Dictionary = t.object(slide, "rows")
@@ -115,16 +121,20 @@ func apply(f: BossFight) -> void:
 func step(f: BossFight, target: Vector2) -> void:
 	_slide(f, target)
 	kit.step(f, target)
+	stutter.step(f)
 	_shove(f, target)
 
 
-## Between attacks with Rivet inside stand_m: he turns to face him and holds his ground. True
-## when that was his move (ServoMoves.brain_step then skips the engine's walk and strafe).
+## Between attacks with Rivet inside stand_m: he turns to face him and keeps his feet (n37: steps
+## in his footwork's rhythm, or holds his ground without one). True when that was his move
+## (ServoMoves.brain_step then skips the engine's walk and strafe).
 func stands(f: BossFight, brain: BossBrain) -> bool:
 	if brain.seen.dist > stand_m or brain.mover.lunging():
 		return false
 	if brain.seen.dist > 0.01:
 		brain.mover.face(f, brain, brain.seen.rel / brain.seen.dist)
+	@warning_ignore("return_value_discarded")
+	footwork.step(f, brain.seen)
 	return true
 
 
@@ -183,3 +193,5 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(shoves)
 	out.put_32(_lunge_of)
 	kit.write_state(out)
+	footwork.write_state(out)
+	stutter.write_state(out)

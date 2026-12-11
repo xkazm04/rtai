@@ -105,3 +105,45 @@ reads (pads up over the rack, a ring, both pads in the floor, a white stagger ri
 vault and the break-off are hard to read at 32 px/m when he is pinned against the bay doors and the van (he cannot
 back off 6 m there, so the break-off is a short shuffle). He still stands still between blows close in: the next
 cycle.
+
+## Cycle 3 (06:40 - 07:35): he keeps his feet between blows, and a parry chokes a rotor
+
+Worst thing seen: between blows close in he stands and turns (`ServoDuel.stands`, the c2 film: 84 % of his close-in
+ticks between attacks are motionless). Second: a parry does nothing to him beyond the stance meter, so the
+duel bot's 21 parries a fight leave no mark on the fight.
+Premise checked: `ServoDuel.stands` only faced Rivet; `BossBrain.idle` calls `brain_step` every idle tick, so a
+step there runs every idle tick. A parry is `BossStance.meet` -> `BossFight.cut_short` (ACTIVE -> RECOVER early).
+Built (sim under `--boss-brain` only; servo files only, no shared edit):
+- `ServoFootwork` (`servo.json duel.footwork`): 0.45 s steps at a half-sine walk up to 3 m/s, 0.3 s planted;
+  back from a true hug (< 2.1 m from his centre), in past 3.6 m, across to the side Rivet circles to (> 20 deg/s,
+  the cut-off), else alternating. First try (near 2.6, far 3.8, 3.4 m/s) backed off from every exchange: the human
+  bot's deaths went up (11 in 3 fights); tuned to 2.1 / 3.6 / 3.0 and a full side step.
+- `ServoStutter` (`servo.json duel.stutter`): a parried swipe or thrust chokes the right pad for 3 s, a parried
+  backhand the left; every row that pad leads waits that long. The rig draws the choked pad dark, its blades
+  nearly still and kicking round in jerks, ink smoke coughing off it (`ServoPad._choked`). First look: the smoke
+  alone did not read at 64 px/m; darkening the pad made it read.
+Measured (`evidence/bosses/n37-c3-servo.json`; the "c2" column is the committed c2 re-measured at 07:00 with the
+two schema fixes, `build/bosses/n37-c2b`, humanduel only):
+
+| bot | c2 (committed) | c3 |
+|---|---|---|
+| humanduel 1-3 | 3/3 downed, ttk 118 s, 10 deaths, entropy 3.04 | 3/3, ttk 127 s, 9 deaths, 39.4 picks/min, entropy 2.84, repeat 0.3 %, dead 135/98/20/0 |
+| duel 1-3 | (23:04: 3/3, 64.5 s, taken 98.6, 1 death) | 3/3, 59.8 s, taken 42.3, 0 deaths, entropy 2.73 |
+| orbit 1-2 | (23:10: 2/2 downed, 220 s, taken 211) | 0/2 downed, taken 260.5, 4 deaths, entropy 3.09 |
+| hug 1-2 | (0/2, taken 502) | 1/2, 217 s, taken 451.5, 8 deaths |
+| kite 1-2 | (0/2, taken 346) | 2/2, 205 s, taken 191.5, 2 deaths |
+
+Stillness (seed 1 human fight, close in = Rivet within 4.5 m, up to his defeat; `still2.mjs` over film probes):
+between attacks 84 % of ticks motionless (c2 film) -> 29 % (c3 film). Inside his attacks it is 56 % -> 37 %, and
+that part is by design: a tell that does not lunge and a punish window stand still (the d8 rule; a body drifting in
+a wind-up is a grounding fault). Seed 1 human fight: he went down at 66 s with 7 parries and 5 breaks (the c2 film of
+the same seed ran 100 s without a win).
+Read: the footwork answers the circling bot (orbit no longer wins: the cut-off keeps it in front); the duel bot
+parries a lot and now profits from the stutter (taken 98.6 -> 42.3). The human bot is unchanged and still dies
+about 3 times a fight in 2 minutes: too hard and too long against the target (2 of 3, 1-2 deaths, 60-100 s). Kite
+now downs him in both seeds (slowly, 205 s); the footwork does not run at range, so that is the run-to-run spread
+of a changed fight, not a kite answer lost.
+Seen in film (`c3-close`, `c3-full` vs `c3-full-before`, `c3-stutter`): between blows he now takes short steps on
+his planted feet, sidestepping with Rivet and backing out of a hug, legs stepping, dust at each footfall; the choked
+pad hangs dark with its blades stalled while the other one keeps working.
+Next: the human bot's difficulty and the fight's rhythm. He chains 130 of 230 picks back to back: one even stream.

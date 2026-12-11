@@ -130,7 +130,8 @@ func test_no_lunge_on_a_rivet_in_reach() -> void:
 	assert_almost_eq(f.body.pos, from, Vector2(0.001, 0.001), "he stands and swings")
 
 
-func test_close_in_he_stands_his_ground_and_turns() -> void:
+## n37: close in he no longer stands: he steps at a walk (ServoFootwork), in blade reach, facing.
+func test_close_in_he_steps_at_a_walk_and_turns() -> void:
 	var f: BossFight = _servo(4)
 	var from: Vector2 = f.body.pos
 	for id: StringName in f.spec.attacks:
@@ -138,8 +139,11 @@ func test_close_in_he_stands_his_ground_and_turns() -> void:
 	var at: Vector2 = from + Vector2(0.0, _duel.stand_m - 0.5)
 	@warning_ignore("return_value_discarded")
 	_steps(f, 0, 60, at)
-	assert_almost_eq(f.body.pos, from, Vector2(0.001, 0.001), "no strafe in blade reach")
-	assert_almost_eq(f.body.facing, Vector2.DOWN, Vector2(0.01, 0.01), "he faces Rivet")
+	var moved: float = f.body.pos.distance_to(from)
+	assert_between(moved, 0.3, _duel.footwork.mps, "a second of footwork, never past a walk")
+	assert_lt(f.body.pos.distance_to(at), _duel.stand_m, "still in blade reach")
+	var to: Vector2 = (at - f.body.pos).normalized()
+	assert_gt(f.body.facing.dot(to), 0.9, "he faces Rivet")
 	@warning_ignore("return_value_discarded")
 	_steps(f, 60, 60, from + Vector2(0.0, _duel.stand_m + 3.0))
 	assert_gt(f.body.pos.distance_to(from), 1.0, "further out he comes in")

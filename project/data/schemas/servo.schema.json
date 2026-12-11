@@ -150,6 +150,56 @@
           "minimum": 0,
           "type": "number"
         },
+        "footwork": {
+          "additionalProperties": false,
+          "properties": {
+            "cut_dps": {
+              "maximum": 720,
+              "minimum": 0,
+              "type": "number"
+            },
+            "far_m": {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "number"
+            },
+            "mps": {
+              "maximum": 7,
+              "minimum": 0,
+              "type": "number"
+            },
+            "near_m": {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "number"
+            },
+            "plant_s": {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            "side_k": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "step_s": {
+              "maximum": 2,
+              "minimum": 0.05,
+              "type": "number"
+            }
+          },
+          "required": [
+            "cut_dps",
+            "far_m",
+            "mps",
+            "near_m",
+            "plant_s",
+            "side_k",
+            "step_s"
+          ],
+          "type": "object"
+        },
         "hp": {
           "maximum": 5000,
           "minimum": 1,
@@ -346,6 +396,33 @@
           "maximum": 30,
           "minimum": 0,
           "type": "number"
+        },
+        "stutter": {
+          "additionalProperties": false,
+          "properties": {
+            "pads": {
+              "additionalProperties": {
+                "enum": [
+                  -1,
+                  1
+                ]
+              },
+              "propertyNames": {
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "type": "object"
+            },
+            "s": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "pads",
+            "s"
+          ],
+          "type": "object"
         },
         "sustained": {
           "items": {

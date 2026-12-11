@@ -25,6 +25,8 @@ var tint: Color = Color.WHITE
 ## The rotor's accumulated spin and its rate this tick (ServoRig._spin and its step).
 var spin: float = 0.0
 var rate: float = 0.0
+## n37: 0 .. 1, how choked this pad's rotor is (ServoStutter: a parry stalled it).
+var choke: float = 0.0
 var _pal: PaletteTokens = PaletteTokens.shared()
 
 
@@ -32,9 +34,11 @@ var _pal: PaletteTokens = PaletteTokens.shared()
 func draw(c: Node2D, at: Vector2, face: float, s: float, k: float) -> void:
 	var rot: float = face + (spin * s * TURN_K if TURN else 0.0)
 	c.draw_set_transform(at * px, rot, Vector2(k, k) * px / ServoRig.ART_PPM)
-	c.draw_texture(tex, -tex.get_size() * 0.5, tint)
+	c.draw_texture(tex, -tex.get_size() * 0.5, tint.darkened(0.5 * choke))
 	c.draw_set_transform(Vector2.ZERO)
-	if not TURN and rate > BLADE_SHOW:
+	if choke > 0.0:
+		_choked(c, at, s, k)
+	elif not TURN and rate > BLADE_SHOW:
 		_blades(c, at, s, k)
 
 
@@ -57,3 +61,20 @@ func steam(c: Node2D, at: Vector2, tick: int) -> void:
 	for j: int in 3:
 		var off: Vector2 = Vector2.from_angle(tick * 0.05 + j * TAU / 3.0) * 0.5
 		c.draw_circle((at + off) * px, (0.3 + 0.08 * j) * px, Color(_pal.color(&"paper"), a))
+
+
+## A choked rotor (ServoStutter): the blades stand nearly still and kick round in jerks, and the
+## motor coughs ink-dark smoke that drifts off the pad, thinning as it clears.
+func _choked(c: Node2D, at: Vector2, s: float, k: float) -> void:
+	var r: float = BLADE_R_M * k * px
+	var a: float = spin * s * 0.08 + 0.5 * maxf(sin(spin * 1.7), 0.0)
+	var col: Color = Color(_pal.color(&"paper") * tint, 0.9)
+	for q: int in 2:
+		var d: Vector2 = Vector2.from_angle(a + q * PI / 2.0) * r
+		c.draw_line(at * px - d, at * px + d, col, maxf(1.5, 0.06 * px * k))
+	var ink: Color = _pal.color(&"ink")
+	for j: int in 3:
+		var age: float = fposmod(spin * 0.05 + j / 3.0, 1.0)
+		var off: Vector2 = Vector2(0.25 * sin(j * 2.1 + spin * 0.1), -1.2 * age) * k
+		var puff: Color = Color(ink, 0.8 * choke * (1.0 - 0.7 * age))
+		c.draw_circle((at + off) * px, (0.25 + 0.4 * age) * k * px, puff)
