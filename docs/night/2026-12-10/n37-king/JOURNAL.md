@@ -277,3 +277,21 @@ one change, filmed, tested and committed.
   fight 164 / 129 / 100 -> 170 / 152 / 134; the King falls at 58.8 / 63.1 / 62.5 s (was 67.1 / 64.7 / 62.4).
 - Tests: test_king_detour (8, incl. a walk round the car with no stage walls: red without the hook, he walks
   through the car at tick 8). run_unit --changed 3460 passed.
+- c21 numbers (12a3d90fa, from build/snap, seeds 1-3, every bot run fresh: `evidence/bosses/n37-c21-king.json`):
+  duel 3/3 58.8 s taken 25.1 (c20 13.6, base 17.2), 0 deaths; humanduel 3/3 61.5 s taken 143.2 (c20 133.1), 3 deaths,
+  dead stretches >= 2 s 8 -> 4 (base 4); orbit 3/3 143.7 s taken 75.3 (c18 81.3); hug 3/3 143.9 s taken 232.7
+  (264), 5 deaths (6); kite 3/3 138.2 s taken 123.3 (138), 0 deaths (2). So: both duel bots pay more (the perfect
+  parrier is no longer below the base), the three exploit bots take a little less in slightly shorter fights.
+- Takes: `gtai-masters/n37/king/s2-detour/` (before | after at the respawn, boss camera, seed 1, plus one-a-second
+  stills). By eye: before, he stands at his throne for all 14 s; after, he leaves the car at once and is trading
+  with Rivet by second 8. Side effect, seen: the fight is now fought nearer Rivet's respawn, at the boulevard's
+  west end, where the boss camera shows a strip of plaza at the screen's edge (owner call 7 in calls.md).
+
+## Cycle 22 (07:25 -): the sweep answers a circler
+- The orbit bot is the weakest answer he has: 75 hp in 144 s, 0 deaths (31 hp a minute; the human bot gets 140).
+  On foot only `royal_charge` (weight 1) answered the orbit habit: a locked lane a circler steps out of sideways.
+  `turn_sweep`'s own doc says it is "the answer to a Rivet ... circling him at arm's length", but its `answers`
+  had no `orbit` key (verified in bosses.json). Added `"orbit": 5` (as hug). A/B on the orbit bot, seeds 1-3.
+- Result (`evidence/bosses/n37-c22-king.json`, orbit only): taken 75.3 -> 66.7, fight 143.7 -> 146.5 s. WORSE.
+  Picks: sweep 14 -> 19, jab_b 10 -> 6, slam 24 -> 22: the circler rolls out of the 4.2 m ring and the sweep
+  took the place of blows that land. REVERTED (bosses.json and the test line back as at 12a3d90fa).

@@ -14,3 +14,8 @@
    it once per 8 s (`steps.side.cd_s`) rather than remove it: it is his only dodge.
 6. **Attack poses for his card (generated art).** Not done: the lane file said polish, not new sheets. It is the
    one thing that would lift the look most now. Recommendation: yes, as the next art job (3 cells x 5 facings).
+7. **After a death Rivet respawns about 98 m from the King, at the boulevard's west end.** The King now walks out to
+   meet him (he used to stand pinned to his own car for 14 s), but it is still about 10 s of walking per death, and
+   the rest of the fight is fought near that end, where the boss camera shows a strip of plaza beside the street.
+   Recommendation: in a boss fight respawn Rivet 20-25 m from the boss (the arena's respawn, shared by all five
+   bosses, so not changed tonight).
