@@ -199,3 +199,4 @@ one change, filmed, tested and committed.
 - Probe (seed 1, from the step-down): the slam at tick 622 moved Rivet from 1.68 m to 3.34 m off the King in 11 ticks
   (the bot walks back in at once, so less than the row's 2.6 m). On the sheets (build/n37/c18) it is a small shift
   at 32 px/m: felt more than seen. No pose on Rivet for it.
+- 01:10 a thrown plate clangs (`clang` mark -> `hit_metal`, on the first active tick of a blow of his body). Not heard.

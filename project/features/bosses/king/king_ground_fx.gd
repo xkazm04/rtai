@@ -37,13 +37,15 @@ const STEAM_UP: Vector2 = Vector2(0.0, -86.0)
 const SCUFFS: Dictionary[StringName, float] = {&"stop": 20.0, &"skid": 9.0}
 const FOOT_PX: float = 7.0
 ## n37: what a mark sounds like, from cues the game already has (audio_cues.json): his footfalls
-## are steps on concrete, a landing is the press slam's, a sliding tyre screeches. {} = silent.
+## are steps on concrete, a landing is the press slam's, a sliding tyre screeches, a thrown plate
+## clangs (`clang`: a mark with a sound and nothing drawn). {} = silent.
 const CUES: Dictionary[StringName, StringName] = {
 	&"step": &"footstep",
 	&"push": &"footstep",
 	&"stop": &"footstep",
 	&"land": &"ghost_press_land",
 	&"tyre": &"tyre_screech",
+	&"clang": &"hit_metal",
 }
 
 ## [at px, drift px, born tick, radius px]

@@ -91,6 +91,9 @@ func _struck(fight: BossFight) -> void:
 	var turned: bool = km != null and km.wits.met == KingMemory.PARRIED
 	if turned and fight.state == BossFight.State.RECOVER and fight.t == 1:
 		motion.rock(away * PARRY_ROCK)  # his blow was turned: he reels
+	var a: BossAttack = fight.attack
+	if fight.state == BossFight.State.ACTIVE and fight.t == 1 and a != null and a.melee:
+		motion.marks.append([&"clang", b.pos, Vector2.ZERO])  # the plate goes out: heard
 	var down: bool = fight.state == BossFight.State.DOWN
 	if down and fight.t % DIZZY_EVERY == 0:  # down, he sways on his feet
 		motion.rock(Vector2.RIGHT * (0.6 if (fight.t / DIZZY_EVERY) % 2 == 0 else -0.6))
