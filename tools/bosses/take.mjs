@@ -3,7 +3,7 @@
 // windowed on the secondary screen, fixed 60 Hz, a probe row per tick (gtai.boss-take/1), stills at the
 // ticks asked, an mp4 when --movie (the raw avi is deleted after the encode), then the grounding numbers.
 //   node tools/bosses/take.mjs --boss=torque --out=<dir> [--bot=humanduel|duel|orbit|hug|kite] [--seed=1]
-//     [--ticks=1200] [--ppm=32] [--follow=boss|mid] [--stills=300,400-410] [--movie] [--res=1280x800]
+//     [--ticks=1200] [--ppm=32] [--view=combo|top] [--follow=boss|mid] [--stills=300,400-410] [--movie] [--res=1280x800]
 //     [--timeout=<s>] [-- extra arena flags]
 // The duel flags (--boss-brain=on --duel-kit=on --stance=on) are always passed; an extra flag wins.
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -22,7 +22,7 @@ export function parseArgs(argv) {
   const own = dash >= 0 ? argv.slice(0, dash) : argv;
   const one = (k, d) => { const a = own.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
   const o = { boss: one('boss', ''), out: one('out', ''), bot: one('bot', 'humanduel'), seed: one('seed', '1'), ticks: Number(one('ticks', '1200')),
-    ppm: one('ppm', '32'), follow: one('follow', ''), stills: one('stills', ''), res: one('res', '1280x800'), movie: own.includes('--movie'),
+    ppm: one('ppm', '32'), view: one('view', 'combo'), follow: one('follow', ''), stills: one('stills', ''), res: one('res', '1280x800'), movie: own.includes('--movie'),
     timeoutMs: Number(one('timeout', '900')) * 1000, extra: dash >= 0 ? argv.slice(dash + 1) : [] };
   if (!/^[a-z][a-z0-9_]*$/.test(o.boss)) throw new Error('take: --boss=<id> is required');
   if (!o.out) throw new Error('take: --out=<dir> is required');
@@ -35,7 +35,7 @@ export function parseArgs(argv) {
 export function godotArgs(o) {
   const movie = o.movie ? ['--write-movie', join(o.out, 'take.avi')] : [];
   return ['--rendering-driver', 'd3d12', '--position', '0,1440', '--resolution', o.res, '--fixed-fps', '60', ...movie,
-    '--quit-after', String(o.ticks), SCENE, '--', '--rigs', '--clean', '--silent', '--view=combo', `--ppm=${o.ppm}`,
+    '--quit-after', String(o.ticks), SCENE, '--', '--rigs', '--clean', '--silent', `--view=${o.view}`, `--ppm=${o.ppm}`,
     `--boss=${o.boss}`, '--bot=boss', `--seed=${o.seed}`, ...BOTS[o.bot], ...(o.follow ? [] : ['--boss-cam']), ...DUEL, ...o.extra];
 }
 

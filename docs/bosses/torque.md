@@ -166,23 +166,25 @@ amber and steam with the heat, a plume stands over him while he vents, a dash le
 his body. No sprite of his own yet: the reverse-knee legs and rivet-gun forearms of the sheet are
 not on screen.
 
-## Measured (2026-12-06, 10 seeds, bots only, hp 380)
+## Measured (2026-12-11, n37, bots only, hp 380, 160 s cap)
 
-`--boss-brain=on --duel-kit=on --stance=on`, 160 s cap per run:
+`--boss-brain=on --duel-kit=on --stance=on`, `node tools/bosses/numbers.mjs --boss=torque --quit=9600 ...`
+(evidence/bosses/n37-*-torque.json). Base = the tree at 22:00 on 2026-12-10 (`n37-base`).
 
-| Style | Wins | Fight (wins) | Taken / fight | Taken / min | Dealt / min | Beyond 12 m | Longest idle |
-|---|---|---|---|---|---|---|---|
-| duel | 9 / 10 | 59-97 s (mean 75) | 60 | 43 | 299 | 0.4 % | 2.5 s |
-| kite | 0 / 10 (91 % dealt) | - | 72 | 27 | 129 | 1.7 % | 2.4 s |
-| orbit | 0 / 10 (88 % dealt) | - | 70 | 26 | 126 | 0.2 % | 2.3 s |
-| hug | 2 / 10 at 158 s | - | 36 | 13 | 141 | 0.2 % | 2.3 s |
-| turtle | 0 / 10, 50 deaths | - | 575 | 224 | 36 | - | 2.4 s |
+| Bot | Base | Now (`n37-c10` unless said) |
+|---|---|---|
+| humanduel (reads 70 % of tells) | 3/3, 104.5 s, taken 288, 8 deaths in 3, 47 picks/min | 6/6, 71 s (57-91), taken 171, 7 deaths in 6, 38.5 picks/min |
+| duel (perfect read) | 3/3, 77 s, taken 57 | 3/3, 67 s, taken 33 |
+| hug (perfect dodge, point blank, gun) | 3/3 in 155 s, taken 50 | 0/3, 90 % dealt, taken 40 (`n37-c6`) |
+| kite (perfect dodge) | 0/3, taken 121 | 0/3, 82 % dealt, taken 67 (`n37-c6`) |
+| orbit (perfect dodge) | 0/3, 82 % dealt, taken 105 | 0/2, 83 % dealt, taken 105 (`n37-c5b`) |
+| hug, read like a person (`--bot-human`) | not measured | 0/3, 66 % dealt, taken 412, 3-4 deaths a fight |
+| kite, read like a person | not measured | 0/3, 50 % dealt, taken 381, 2-4 deaths a fight |
 
-Duel, all ten fights: 246 blows blocked, 237 parried, 30 stance breaks, 29 finishers, 20 openings
-punished, 452 chained blows, 72 back hops, 31 overheats. `--stance` off (same flags without it):
-duel wins 10 / 10 in 91-110 s taking 83 a fight (lowest hp left 8-31: tight). No script error in
-any run. The exploit bots dodge perfectly, so they take less per minute than the duel bot; what
-they lose is damage dealt (under half) and the kill inside the cap.
+Dead time (calm stretches < 0.5 / 0.5-1 / 1-2 / >= 2 s), humanduel: base 193/19/33/1 over 3 fights (79 % under
+half a second), now 180/57/57/15 over 6 (58 %). Grounding (`tools/bosses/ground.mjs` on a filmed take): moving
+ticks with no stepping pose or pose of his own 89-90 % at base, 0-2 % now.
+The gauntlet boss wave (he is its candidate): evidence/bosses/n37-gauntlet-torque.json.
 
 Re-measure with
 
