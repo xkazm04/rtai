@@ -202,3 +202,67 @@ Not met: `--stance` off (2 of 5, the target is half); the longest idle gap again
 circling bots is 2.9 s (target 2.5). The duel bot blocks every quick blow and never parries one
 (27-48 blocks a fight, about 1.5 hp of chip each): its wins are 9-35 hp from a death. Re-measure
 when lane torque's duel bot lands.
+
+## 9. n37 (2026-12-10 night): grounding, and a wider kit
+
+Owner: "combat is still mediocre... bosses look like they fly over the floor even when they run". What changed
+under `--boss-brain` (with the flag off sections 1-7 stand, except the rig's legs, which are render only).
+
+### 9.1 What is ground and what is flight (render: `ServoLegs`, `ServoHover`, `ServoTread`)
+
+| Movement | Speed | Read as | How it is drawn |
+|---|---|---|---|
+| walk, strafe, turn on the spot, a short lunge | up to 7 m/s | ground | feet planted on the WORLD's floor; one steps when its rest point has left it by 0.5 m; a contact shadow per foot, a dust puff per footfall, the rack dips on the footfall and rocks onto the standing foot; the body leans into its travel and rocks back at a stop |
+| gap-closing dash (17 m/s), rotor dash (22), a long swipe lunge, the hop, the vault, the break-off | 7 m/s and more, or a told move with > 1.5 m to cover | flight | legs tuck under him, upper body rides 60 % higher, its shadow leaves the body, both pads blow rings of dust over the floor, he banks to face his travel (`duel.air_turn_dps` 420) |
+| a dash or hop tell | 0 | launch | he crouches on his feet (22 % lower) while the wash builds under the pads |
+| coming down | - | landing | both feet plant, a wide ring of dust, the body squashes for 0.2 s |
+
+The grounding number is `ServoGaitMeter` (the rig logs `servo ground: ...` every 600 ticks): metres a foot drawn on
+the floor slides per second, the old sine gait against the planted feet on the same motion, and the ticks he moves at
+flight speed while drawn on legs.
+
+### 9.2 Five new rows (`bosses.json servo.attacks`, placed by `ServoKit`, `servo.json duel.kit`)
+
+| id | Tier, tell | Shape | Hit | The question | The answer |
+|---|---|---|---|---|---|
+| `rotor_lance` | quick 0.55 s | lane 7.5 x 1.5 m in front | 10 | "will you back off?" | sidestep, block or parry; backing off is in it |
+| `pad_slam` | heavy 0.9 s | 2.7 m ring set on Rivet, 2.8-5 m ahead of Servo | 22 | "will you turtle or trade?" | leave the ring, best round his side; then punish 0.9 s (x1.5). No guard, no parry |
+| `rotor_vault` | heavy 0.9 s (0.5 s crouch, 0.4 s flight) | 2.6 m ring 3.4 m PAST Rivet; Servo lands on it turned round | 14 | "will you panic-roll?" | stand or step toward where he was; turn and answer the backhand or thrust that follows |
+| `rotor_backstep` (rush hour on) | quick 0.45 s | none: he flies 6 m back | 0 | "will you chase?" | stay on him and hit the dash's wind-up, or set the parry |
+| `rack_spit` (rush hour on) | quick 0.5 s | none: 2 dive drones on Rivet's spot | dives 18 | "can you fight on the move?" | step off each dive line after its lock while the swipes keep coming |
+
+Chains: swipe -> backhand / spin / thrust; backhand -> spin / led dash / slam / vault; thrust -> swipe / vault;
+spin -> break-off; vault -> backhand / thrust; break-off -> led dash / rack spit; rack spit -> swipe / slam.
+A Rivet behind him is answered by the backhand (`answers.behind` 30, the schema's cap) or the vault (16), both `snap`.
+
+### 9.3 Footwork between blows (`ServoFootwork`, `servo.json duel.footwork`)
+
+Before n37 he stood his ground between blows with Rivet inside `stand_m` (4.5 m) and only turned. Now he steps on
+planted feet in a rhythm: 0.45 s on the move (a half-sine speed up to 3 m/s, a walk the legs carry), 0.3 s planted.
+Each step goes back when Rivet is inside 2.1 m of his centre (a true hug), in when Rivet is past 3.6 m, and across
+by a full step to the side Rivet circles to when he circles faster than 20 deg/s (the cut-off keeps Rivet in front
+of the pads), else alternating sides. A blow in between restarts the rhythm from a step.
+
+### 9.4 A parried rotor stutters (`ServoStutter`, `servo.json duel.stutter`)
+
+A parry cuts a blow's active window short (`BossStance.meet` -> `BossFight.cut_short`). When that blow is one a pad
+leads (swipe and thrust: the right pad; backhand: the left), that pad's rotor chokes for 3 s: every row it leads
+waits that long (its cooldown is pushed out), and the rig draws the pad's blades nearly still, kicking round in
+jerks, with ink-dark smoke coughing off it. A parried swipe takes the swipe and the thrust away for 3 s, so the
+fight turns on his backhand, spin, slam and vault; a parried backhand leaves him the right pad's blows.
+
+### 9.5 Pressure and breath (`ServoBreath`, `servo.json duel.breath`)
+
+The picker chains a blow out of every recovery while a chain row is ready (130 of 230 picks against the human bot
+were chains), so the fight read as one even stream. Now his blows come in strings: 2 in the depot phase, 3 in rush
+hour, 4 in overtime (the pressure rises with the fight). When a string's last blow has recovered he breathes 0.9 s:
+every row waits (the shove too), and his footwork steps him while Rivet gets a free window. A gap of 0.9 s on its
+own (Rivet out of reach, a turn) starts a new string; a stance break or a phase change ends one.
+
+### 9.6 Impact on the rig (`ServoHover.kick`, render only)
+
+A hit (the body's `hurt_tick` changes) shoves the drawn body away from Rivet on the lean spring that already rocks him
+at a stop: 0.12 m a tick of spring speed plus 0.01 for each hp of the bite, 0.35 at most. A claw bite of 1-2 hp
+presses him back about 0.17 m (5 px at 32 px/m), a punish or a finisher throws him back 0.43 m (14 px), and the
+spring settles him within a third of a second. The white hit flash stays. First try (0.08 + 0.006/hp, cap 0.2:
+0.11-0.25 m) did not read in the before | after film.

@@ -75,7 +75,12 @@ func test_every_duel_row_keeps_its_tier() -> void:
 			if a.tier == &"quick":
 				assert_between(tell_s, 0.45, 0.6, "%s: a quick tell" % id)
 				assert_lte(a.damage, 0.15 * _rivet_hp, "%s: a quick blow" % id)
-				assert_true(a.blockable or a.parryable, "%s: blockable or parryable" % id)
+				# n37: a quick row with no blow of its own (the break-off, the rack spit) has
+				# nothing to block: what follows it carries its own tell
+				var blow: bool = a.shape != BossAttack.Shape.NONE or a.damage > 0.0
+				assert_true(
+					a.blockable or a.parryable or not blow, "%s: blockable or parryable" % id
+				)
 			else:
 				assert_eq(a.tier, &"heavy", "%s has a tier" % id)
 				assert_gte(tell_s, 0.9, "%s: a heavy tell" % id)

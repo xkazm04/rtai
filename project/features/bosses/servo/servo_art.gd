@@ -13,6 +13,8 @@ const FALLBACK_PITCH: int = 55
 const STAND_M: float = 1.6
 ## The stood body's footprint for its cast shadow (m: across the wings, along the facing).
 const FOOT_M: Vector2 = Vector2(4.4, 2.4)
+## In the air the shadow's near edge leaves the body by this share of its sweep.
+const OFF_FLOOR_K: float = 0.7
 
 
 ## The texture path ServoRig loads for part `n` under the active view: keyed by the row's art
@@ -51,16 +53,25 @@ static func parts(names: Array[StringName]) -> Dictionary[StringName, Texture2D]
 ## Under a view with lift: draws the stood body's cast shadow (its footprint FOOT_M, across x
 ## along, swept down-right by its height like the arena props') at the ground point `o_m`, and
 ## returns the upper body's lift (metres of the rig's canvas at `px` per metre). ZERO and nothing
-## drawn straight down (`top` draws today's rig).
-static func stand(ci: CanvasItem, o_m: Vector2, fwd: Vector2, px: float) -> Vector2:
+## drawn straight down (`top` draws today's rig). n37: `h_k` is his height against the stand
+## (ServoHover: up in the air, crouched), and `off_floor` 0..1 how far his underside has left the
+## floor: the shadow then starts that far along its own sweep, clear of the body.
+static func stand(
+	ci: CanvasItem, o_m: Vector2, fwd: Vector2, px: float, h_k: float = 1.0, off_floor: float = 0.0
+) -> Vector2:
 	var view: ViewMode = ViewMode.shared()
 	if not view.has_lift() or STAND_M <= 0.0:
 		return Vector2.ZERO
 	var a: Vector2 = fwd.orthogonal() * FOOT_M.x * 0.5 * px
 	var b: Vector2 = fwd * FOOT_M.y * 0.5 * px
 	var c: Vector2 = o_m * px
-	var off: Vector2 = view.cast_dir() * STAND_M * view.cast_k * px
-	RigCastShadows.sweep(ci, PackedVector2Array([c - a - b, c + a - b, c + a + b, c - a + b]), off)
+	var off: Vector2 = view.cast_dir() * STAND_M * view.cast_k * px * h_k
+	c += off * off_floor * OFF_FLOOR_K
+	RigCastShadows.sweep(
+		ci,
+		PackedVector2Array([c - a - b, c + a - b, c + a + b, c - a + b]),
+		off * (1.0 - off_floor * OFF_FLOOR_K)
+	)
 	return stand_m(ci, o_m, px)
 
 

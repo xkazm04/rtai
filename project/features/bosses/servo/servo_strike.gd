@@ -18,6 +18,19 @@ const ACROSS_M: float = 2.6
 const SPIN_OUT_M: float = 1.3
 const SPIN_TAIL: int = 14
 const HOP_IN_M: float = 0.5
+## n37 kit. The thrust: the right pad pulls back to his centre line and stabs LANCE_OUT_M ahead.
+## The slam: both pads meet over his head (SLAM_UP_M high) and come down on the ring. The vault
+## tucks like the hop. The break-off throws both pads forward (they blow him back).
+const LANCE: StringName = &"rotor_lance"
+const SLAM: StringName = &"pad_slam"
+const VAULT: StringName = &"rotor_vault"
+const BACKSTEP: StringName = &"rotor_backstep"
+const LANCE_BACK_M: float = 1.2
+const LANCE_OUT_M: float = 4.2
+const SLAM_IN_M: float = 1.2
+const SLAM_UP_M: float = 1.3
+const SLAM_APART_M: float = 1.1
+const BLOW_M: float = 0.9
 const BUSY: Array[BossFight.State] = [
 	BossFight.State.WINDUP, BossFight.State.ACTIVE, BossFight.State.RECOVER
 ]
@@ -37,12 +50,37 @@ static func reach(f: BossFight, s: float, fwd: Vector2, side: Vector2) -> Vector
 	var hit: float = _hit_k(f)
 	if f.attack.id == SPIN:
 		return side * s * SPIN_OUT_M * maxf(k, hit) - fwd * BACK_M * maxf(k, hit)
-	if f.attack.id == HOP:
+	if f.attack.id == HOP or f.attack.id == VAULT:
 		return -side * s * HOP_IN_M * k
+	if f.attack.id == SLAM:
+		return _slam(f, s, fwd, side, k, hit)
+	if f.attack.id == BACKSTEP:
+		return fwd * BLOW_M * maxf(k, hit)
+	if f.attack.id == LANCE and s > 0.0:
+		var pull: Vector2 = (-fwd * LANCE_BACK_M - side * s * ServoRig.PAD_OUT_M * 0.6) * k
+		return pull.lerp(fwd * LANCE_OUT_M - side * s * ServoRig.PAD_OUT_M, hit)
 	if LEAD.get(f.attack.id, 0.0) != s:
 		return Vector2.ZERO
 	var back: Vector2 = (side * s * OUT_M - fwd * BACK_M) * k
 	return back.lerp(fwd * THROW_M - side * s * ACROSS_M, hit)
+
+
+## The slam: the pads come in over his head through the tell, then land SLAM_APART_M either side
+## of the ring's centre (the fight's origin: where the blow was told).
+static func _slam(
+	f: BossFight, s: float, fwd: Vector2, side: Vector2, k: float, hit: float
+) -> Vector2:
+	var up: Vector2 = (-side * s * SLAM_IN_M - fwd * BACK_M) * k
+	var ahead: float = f.origin.distance_to(f.body.pos) - ServoRig.PAD_AHEAD_M
+	var down: Vector2 = fwd * ahead - side * s * (ServoRig.PAD_OUT_M - SLAM_APART_M)
+	return up.lerp(down, hit)
+
+
+## How high pad `s` is carried over its rest (m): the slam's pads rise through its tell.
+static func lift(f: BossFight) -> float:
+	if f.attack == null or f.attack.id != SLAM or f.state != BossFight.State.WINDUP:
+		return 0.0
+	return SLAM_UP_M * _tell_k(f)
 
 
 ## The rig's facing: turned once round through the spin's active window and the first ticks of

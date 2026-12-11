@@ -164,9 +164,8 @@ func kill(d: ServoDrone) -> void:
 	_finish(d, &"shot")
 
 
-## The hub went down (the defeat beat): every drone in the air crashes where it flies (a carried
-## crate lands there, a bomb is a dud), falling bombs are duds and falling crates land now. Returns
-## the crash spots (the view's wrecks).
+## The hub went down (the defeat beat): every flying drone crashes where it is (a carried crate
+## lands, a bomb is a dud), falling bombs are duds, falling crates land now. Returns the wrecks.
 func ground() -> Array[Vector2]:
 	var spots: Array[Vector2] = []
 	for d: ServoDrone in drones:
@@ -183,8 +182,9 @@ func ground() -> Array[Vector2]:
 
 
 ## Phase 3: kamikaze drones to a standoff ring round `mark` (the ring turned by the stream).
-func launch_dives(mark: Vector2) -> int:
-	return ServoDive.launch(self, mark, tuning.phase(phase).wave, _rng.randf() * TAU)
+func launch_dives(mark: Vector2, count: int = -1) -> int:
+	var n: int = count if count >= 0 else tuning.phase(phase).wave
+	return ServoDive.launch(self, mark, n, _rng.randf() * TAU)
 
 
 ## Every live drone whose ground shadow is within `radius_m` of `pos` (Ohm's fork, a blast).

@@ -184,7 +184,7 @@ func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 			return false
 		ServoDuel.DIVES:
 			if first and _armed:
-				var n: int = swarm.launch_dives(mark)
+				var n: int = swarm.launch_dives(mark, ServoKit.drones_of(duel, f.attack.id))
 				dives += n
 				_launched(n)
 			return false
@@ -218,6 +218,8 @@ static func carpet(at: Vector2, dir: Vector2, n: int) -> Array[Vector2]:
 func brain_step(f: BossFight, brain: BossBrain) -> void:
 	if duel == null or not duel.stands(f, brain):
 		super.brain_step(f, brain)
+		if duel != null:
+			duel.pivot(f, brain)
 
 
 func phase_entered(_f: BossFight, phase: int) -> void:
