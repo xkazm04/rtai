@@ -398,6 +398,38 @@
           "minimum": 0.5,
           "type": "number"
         },
+        "back": {
+          "additionalProperties": false,
+          "properties": {
+            "cd_s": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            },
+            "m": {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "number"
+            },
+            "mps": {
+              "maximum": 50,
+              "minimum": 0.1,
+              "type": "number"
+            },
+            "when_m": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "cd_s",
+            "m",
+            "mps",
+            "when_m"
+          ],
+          "type": "object"
+        },
         "brake_mps2": {
           "maximum": 200,
           "minimum": 0.5,
@@ -441,6 +473,7 @@
       },
       "required": [
         "accel_mps2",
+        "back",
         "brake_mps2",
         "crouch_s",
         "headroom_m",

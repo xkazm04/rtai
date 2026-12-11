@@ -75,9 +75,10 @@ func step(pos: Vector2, facing: Vector2, col: int, ticks: int = 1) -> void:
 	var stride: float = art if planted else OLD_STRIDE_M
 	var before: int = floori(phase)
 	var frac: float = phase - floorf(phase)
-	if moving:
-		_dir = d.normalized()
-		phase += d.length() / stride
+	if moving:  # backing away from where he faces, the walk runs backwards (`_dir` = the art's way)
+		var back: bool = planted and d.dot(facing) < 0.0
+		_dir = -d.normalized() if back else d.normalized()
+		phase += d.length() / stride * (-1.0 if back else 1.0)
 	elif arc > STILL_M:
 		phase += arc / stride
 	elif planted:  # the stop: the walk runs on until a foot is down, then stands mid-frame
@@ -93,7 +94,8 @@ func step(pos: Vector2, facing: Vector2, col: int, ticks: int = 1) -> void:
 		_slack = shear_m + _dir * (frac - 0.5) * stride
 	_shear(moving, stride)
 	_meter(pos, d.length(), art)
-	for f: int in range(before + 1, floori(phase) + 1):
+	var lo: int = mini(before, floori(phase))
+	for f: int in range(lo + 1, maxi(before, floori(phase)) + 1):
 		if posmod(f - PLANT[col], STEP) == 0:
 			_fall(pos)
 

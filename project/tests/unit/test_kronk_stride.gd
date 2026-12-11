@@ -118,7 +118,7 @@ func test_the_stride_and_the_magnet_are_hashed_only_under_the_brain() -> void:
 	_run(Vector2(9.0, 0.0), 1)
 	var used: StreamPeerBuffer = StreamPeerBuffer.new()
 	_moves.write_state(used)
-	assert_eq(used.get_size() - fresh.get_size(), 24 + 12, "the stride's 24 bytes, the magnet's 12")
+	assert_eq(used.get_size() - fresh.get_size(), 32 + 12, "the stride's 32 bytes, the magnet's 12")
 
 
 func test_after_a_heavy_blow_the_next_pick_waits_only_the_heavy_gap() -> void:
@@ -155,3 +155,24 @@ func test_he_keeps_headroom_below_the_floors_far_edge() -> void:
 	@warning_ignore("return_value_discarded")
 	_run(Vector2(0.0, -12.0), 240)
 	assert_almost_eq(_fight.body.pos.y, -6.0 + _t.headroom_m, 0.0001, "never into the top strip")
+
+
+func test_a_rivet_at_his_feet_makes_him_give_ground_once() -> void:
+	_fight.spec.attacks = {}
+	var at: Vector2 = Vector2(2.0, 0.0)  # 1.6 m inside keep_m (3.6)
+	@warning_ignore("return_value_discarded")
+	_run(at, 1)
+	assert_eq(_moves.stride.backsteps, 1)
+	assert_almost_eq(_fight.body.pos.x, -_t.back_mps * DT, 0.0001, "away from Rivet")
+	@warning_ignore("return_value_discarded")
+	_run(at, 60)
+	assert_almost_eq(
+		_fight.body.pos.x, -1.6, 0.0001, "one step, to keep_m from Rivet (under back.m)"
+	)
+	assert_eq(_fight.body.facing, Vector2.RIGHT, "still facing him")
+	@warning_ignore("return_value_discarded")
+	_run(Vector2(-1.6 + 2.0, 0.0), 100)
+	assert_eq(_moves.stride.backsteps, 1, "not again inside back.cd_s")
+	@warning_ignore("return_value_discarded")
+	_run(Vector2(_fight.body.pos.x + 2.0, 0.0), 100)
+	assert_eq(_moves.stride.backsteps, 2)

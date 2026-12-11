@@ -26,6 +26,7 @@ var cd_k: float = 1.0
 ## the 9 m of him drawn up the screen stays under the boss bar.
 var top_y: float = -INF
 var lurches: int = 0
+var backsteps: int = 0
 ## It has stepped (KronkMoves hashes it only then).
 var used: bool = false
 ## He lurches whenever there is ground to cover (KronkMoves: the magnet is jammed).
@@ -34,6 +35,8 @@ var _dir: Vector2 = Vector2.RIGHT
 var _left_m: float = 0.0
 var _ready: int = 0
 var _last: int = -10
+var _back_left: float = 0.0
+var _back_ready: int = 0
 
 
 func step(f: BossFight, brain: BossBrain, w: KronkTuning) -> void:
@@ -43,6 +46,7 @@ func step(f: BossFight, brain: BossBrain, w: KronkTuning) -> void:
 	if f.now() - _last > 1:  # a blow, a break or a daze came between: he starts from a stand
 		speed = 0.0
 		lurch = Lurch.NONE
+		_back_left = 0.0
 	_last = f.now()
 	used = true
 	brain.mover.face(f, brain, to)
@@ -61,6 +65,9 @@ func step(f: BossFight, brain: BossBrain, w: KronkTuning) -> void:
 func _walk(f: BossFight, brain: BossBrain, w: KronkTuning, keep: float) -> void:
 	var read: BossRead = brain.seen
 	var top: float = BossAttack.opt(f.spec.brain, "move_mps", f.spec.move_mps) * f.moves.speed_k
+	if _back_left > 0.0 or _wants_room(f, read.dist, keep, w):
+		_give_ground(f, read, w, keep)
+		return
 	var want: float = top if read.dist > keep else 0.0
 	var rate: float = w.accel_mps2 if want > speed else w.brake_mps2
 	speed = move_toward(speed, want, rate * SimClock.TICK_DT)
@@ -68,6 +75,25 @@ func _walk(f: BossFight, brain: BossBrain, w: KronkTuning, keep: float) -> void:
 	if led.length() > 0.01:
 		_dir = led.normalized()
 	f.body.pos += _dir * speed * SimClock.TICK_DT
+
+
+## A Rivet glued to his feet: he is inside keep_m by back_when_m and the step is off cooldown.
+func _wants_room(f: BossFight, dist: float, keep: float, w: KronkTuning) -> bool:
+	return w.back_m > 0.0 and f.now() >= _back_ready and dist < keep - w.back_when_m
+
+
+## One heavy step back from Rivet, facing him (up to back_m, at back_mps): he makes room for his own
+## blows instead of standing over a hugger. A blow may start in the middle of it.
+func _give_ground(f: BossFight, read: BossRead, w: KronkTuning, keep: float) -> void:
+	if _back_left <= 0.0:
+		_back_left = minf(w.back_m, keep - read.dist)  # never past keep_m: he does not walk back in
+		_back_ready = f.now() + w.back_cd_ticks
+		backsteps += 1
+	var away: Vector2 = -read.rel / read.dist if read.dist > 0.01 else -f.body.facing
+	var m: float = minf(w.back_mps * SimClock.TICK_DT, _back_left)
+	f.body.pos += away * m
+	_back_left -= m
+	speed = 0.0
 
 
 func _lurch(f: BossFight, w: KronkTuning) -> void:
@@ -146,3 +172,5 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(_ready)
 	out.put_float(_left_m)
 	out.put_float(quake_r)
+	out.put_float(_back_left)
+	out.put_32(_back_ready)

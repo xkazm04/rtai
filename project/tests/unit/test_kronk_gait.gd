@@ -98,3 +98,14 @@ func test_the_view_reads_speed_and_its_change() -> void:
 	g.step(Vector2(WALK_MPS * SimClock.TICK_DT, 0.0), Vector2.RIGHT, SIDE)
 	assert_almost_eq(g.speed, WALK_MPS, 0.001)
 	assert_almost_eq(g.accel, WALK_MPS, 0.001)
+
+
+func test_backing_away_the_walk_runs_backwards_and_stays_planted() -> void:
+	var g: KronkGait = KronkGait.new()
+	var falls: int = 0
+	for i: int in 120:  # facing right, stepping left: 2.2 m/s for 2 s
+		g.step(Vector2(-2.2 * SimClock.TICK_DT * float(i), 0.0), Vector2.RIGHT, SIDE)
+		falls += g.falls.size()
+	assert_lt(g.phase, 0.5 - 4.0, "frames ran backwards: 4.4 m is over 4 frames")
+	assert_lt(g.slide_per_m(), 0.001)
+	assert_eq(falls, 2, "frames 0 and -4 are footfalls")

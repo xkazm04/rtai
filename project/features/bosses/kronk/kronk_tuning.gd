@@ -40,6 +40,12 @@ var land_ticks: int = 9
 var lurch_min_m: float = 3.0
 ## He keeps this far (m) below the floor's far edge: the tall body stays on screen.
 var headroom_m: float = 6.5
+## The step back from a Rivet at his feet: how far, how fast, how often, and how far inside
+## keep_m Rivet must be.
+var back_m: float = 2.2
+var back_mps: float = 5.0
+var back_cd_ticks: int = 240
+var back_when_m: float = 1.2
 var shrug_ticks: int = 24
 ## After a heavy blow's recovery the next pick waits only this long (ticks), not the gap.
 var heavy_gap_ticks: int = 3
@@ -149,6 +155,11 @@ static func _read_weight(t: DataTable, s: KronkTuning) -> void:
 	s.land_ticks = BossAttack.ticks(t.num(w, "land_s"))
 	s.lurch_min_m = t.num(w, "lurch_min_m")
 	s.headroom_m = t.num(w, "headroom_m")
+	var b: Dictionary = t.object(w, "back")
+	s.back_m = t.num(b, "m")
+	s.back_mps = t.num(b, "mps")
+	s.back_cd_ticks = BossAttack.ticks(t.num(b, "cd_s"))
+	s.back_when_m = t.num(b, "when_m")
 	s.shrug_ticks = BossAttack.ticks(t.num(w, "shrug_s"))
 	s.heavy_gap_ticks = BossAttack.ticks(t.num(w, "heavy_gap_s"))
 

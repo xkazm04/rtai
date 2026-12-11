@@ -148,6 +148,7 @@ func telemetry() -> Dictionary:
 		"chunks_shot": halo.shot,
 		"halo": halo.count(),
 		"lurches": stride.lurches,
+		"backsteps": stride.backsteps,
 		"magnet_hits": magnet.hits,
 		"magnet_taken": magnet.taken,
 		"jams": magnet.jams,

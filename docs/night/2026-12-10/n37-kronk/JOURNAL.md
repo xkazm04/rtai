@@ -244,3 +244,30 @@ differ), and the duel's numbers live in `kronk.json duel` (`KronkDuel.apply`, on
 first tick under the brain). Proof it is the same duel: n37-c8 re-run after the move gives the same row to
 the digit (duel 68.8 / 48.5 / 0 / 42-75-0-0, humanduel 82.2 / 161.5 / 4 / 49-81-0-3). Tests: the base rows
 without the brain (`test_without_the_brain_his_rows_are_the_bases`).
+Committed 01:51 as 75e8a149d.
+
+## 02:00 art round started (one Opus sub-agent, cap 8 images this round)
+
+Brief `C:\Users\kazda\kiro\gtai-art\kronk-n37\BRIEF.md`; outputs land in `...\kronk-n37\out\`. Deliverable A: his
+own trunk in five views (cut with `cut.py` into `project/features/bosses/kronk/art/kronk_trunk.png`);
+B: painted magnet, hand, scrap. The game side is ready (`KronkTrunk.torso`, `KronkArt`, uncommitted edits in
+kronk_boom / kronk_draw / kronk_scrap + `kronk_art.gd`). If the session dies here: the art agent's images
+are in that out folder; integrate only what looks better in a filmed fight than the tinted trunk.
+Meanwhile: flank numbers of the current build.
+- Numbers n37-c8 flank (2 seeds): orbit 2/2 198.1 s taken 188.5 deaths 1; hug 2/2 184.9 / 297 / 4; kite 2/2
+  230.8 / 227 / 3.
+
+## 02:20 cycle 8: he gives ground to a hugger (and the art is back)
+
+- `KronkStride._give_ground` (`weight.back`): Rivet inside keep_m by 1.2 m -> one step back, facing him, at
+  5 m/s, at most 2.2 m and never past keep_m (a first version stepped 2.2 m and then walked back in), once
+  per 4 s. `KronkGait` runs the walk backwards when he moves against his facing (still planted: test).
+- Numbers n37-c9: duel 3/3 ttk 71.4 taken 52.9 deaths 0 dead 43/80/0/0; humanduel 3/3 ttk 89.4 taken 197.9
+  deaths 5 dead 49/89/0/2; orbit and kite as c8 (they never come that close: 0 backsteps); hug 2/2 195.9 s
+  taken 395 (297) deaths 6 (4), 16 backsteps a fight. The duel bots trigger it once a fight at most (they
+  stand at the skin, outside keep_m - 1.2), so their rows moved only by seed noise: the human bot's band over
+  the last four builds is 160-200 hp and 4-5 deaths.
+- The art sub-agent finished in 8 minutes with 4 images, all kept (`gtai-art/kronk-n37/out/`): the trunk in
+  five views (a turret ring on top: the crane's mount), magnet live / idle, claw open / closed, door, wheel,
+  girder, plate, a truss jib, a dead magnet and a cultist. Keyed and cut (`cut.py`, `cut_parts.py`) into
+  `gtai-art/kronk-n37/final/`. Integrating next; it lands only if the filmed fight looks better with it.
