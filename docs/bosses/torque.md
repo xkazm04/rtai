@@ -81,6 +81,9 @@ wreck and his plate cools from fever amber to cold steel over two seconds.
 
 ## Phases
 
+The fever shows on him phase by phase (`TorqueBodyView.PHASE_GLOW`): cold steel in `cold`, a warm
+cast and smoking stacks in `running_hot`, half amber in `fever` (full amber whenever he overheats).
+
 1. `cold` (100 %): the grammar. Jab, cross, rivet punch, spin, lunge, burst.
 2. `running_hot` (60 %): adds the wall-kick, the feint and the hook; phrases of 2-3; heat builds 1.5 x as fast.
 3. `fever` (28 %): no more burst, phrases of 3 and breaths of 0.7-1.0 s; heat builds 2.4 x as fast.

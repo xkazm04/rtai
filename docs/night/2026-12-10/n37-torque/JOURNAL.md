@@ -206,3 +206,11 @@ taking 15-30 minutes, not 60-90; there is far more night left than the labels su
 - n37-c14 (final weights) humanduel seeds 1-6: 6/6, 86 s (60-114), taken 181, 8 deaths (1.3), 37.4 picks/min, entropy 2.29,
   dead 188/75/75/16. hug 0/2 91 % dealt taken 35 (measured at behind 34). (c10 was 71 s / 7 deaths: the two builds differ by seed-level chaos,
   both inside the target.)
+
+## Cycle 13 (02:17-02:30) the arc shows on his body  [render only]
+- Time budget of a human fight (build/budget.mjs on a take; the probe row now carries breath/hold/vent/reel/intro):
+  tell 32 %, recover 22 %, active 11 %, rebuffed 7.7 %, vent 6.5 %, hold 3.7 %, breath 3.5 %, hop 2.7 %, step/dash 2.1 %,
+  press-idle 0.8 % (no unexplained standing about). Non-rebuffed breaths are short in practice: the bot's two hits end them.
+- PHASE_GLOW [0, 0.18, 0.42]: he warms phase by phase; stacks smoke from phase 2.
+- `TorqueStateFx` (new): the steam ring, stars, ward spark and blow-out moved out of TorqueFx (it had hit 200 lines).
+- Stills gtai-masters/n37/torque/c13_intro_reel_phase_kill_stills.png.

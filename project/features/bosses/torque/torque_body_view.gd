@@ -20,6 +20,7 @@ const HOT: Color = Color(1.6, 1.05, 0.55)
 ## The thug's walk sheet was painted warmer than its attack and hit sheets: this pulls it to them,
 ## so he does not change colour between a step and a blow.
 const WALK_MATCH: Color = Color(0.7, 0.73, 0.82)
+const PHASE_GLOW: Array[float] = [0.0, 0.18, 0.42]
 ## Beaten, his plate cools to this over COOL_TICKS.
 const COLD: Color = Color(0.62, 0.62, 0.68)
 const COOL_TICKS: int = 110
@@ -32,6 +33,7 @@ var _card: TorqueCard = null
 var _fx: TorqueFx = TorqueFx.new()
 var _dust: TorqueDust = TorqueDust.new()
 var _strikes: TorqueStrikeFx = TorqueStrikeFx.new()
+var _states: TorqueStateFx = TorqueStateFx.new()
 var _rig: CutRig = null
 var _tick: int = -1
 var _last: Vector2 = Vector2.ZERO
@@ -54,6 +56,8 @@ func _ready() -> void:
 	_cast.add_child(_fx)
 	_strikes.z_index = 2
 	_cast.add_child(_strikes)
+	_states.z_index = 3
+	_cast.add_child(_states)
 
 
 func _process(_delta: float) -> void:
@@ -79,6 +83,7 @@ func _process(_delta: float) -> void:
 		(_fx.shoulders - ground) * ARMS_K if _fx.shoulders.is_finite() else Vector2.ZERO
 	)
 	_strikes.follow(fight, arms)
+	_states.follow(fight, moves(), arms / ARMS_K)
 
 
 func _pose_card(sheets: CastCards.Sheets) -> void:
@@ -88,6 +93,7 @@ func _pose_card(sheets: CastCards.Sheets) -> void:
 		_cast.add_child(_card)
 	var heat: TorqueHeat = moves().heat
 	var glow: float = 1.0 if heat.state != TorqueHeat.State.COOL else heat.level * 0.4
+	glow = maxf(glow, phase_glow(fight.phase))
 	_card.modulate = RUST.lerp(HOT, glow)
 	if fight.state == BossFight.State.DEFEATED:  # the fever goes out of the wreck
 		_dead = fight.now() if _dead < 0 else _dead
@@ -101,6 +107,12 @@ func _pose_card(sheets: CastCards.Sheets) -> void:
 	_dust.radius_px = fight.body.radius_m * SimConst.PX_PER_M
 	_dust.feed(_card.gait, fight.now())
 	_card.sync_tint(fight.now() - fight.body.hurt_tick < 4 and fight.body.alive())
+
+
+## The fever shows on him phase by phase: cold steel, a warm cast running hot, half amber in
+## the fever (and his stacks smoke from the second phase on: TorqueFx).
+static func phase_glow(phase: int) -> float:
+	return PHASE_GLOW[clampi(phase, 0, PHASE_GLOW.size() - 1)]
 
 
 ## The take probe's row (dev): the gait's move when it is a pose of his own, and its lift.
