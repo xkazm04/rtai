@@ -61,6 +61,8 @@ func follow(f: BossFight, moves: TorqueMoves, standing: bool) -> void:
 		_tick = f.now()
 	# over the card when his back is to the camera, under it when he faces it
 	z_index = 1 if not standing or f.body.facing.y < 0.0 else -1
+	if f.state == BossFight.State.DEFEATED:
+		z_index = 3  # the blow-out is the fight's last word: over the wreck
 	queue_redraw()
 
 
@@ -77,7 +79,6 @@ func _draw() -> void:
 		draw_circle(ghost, r * (0.5 + 0.4 * k), Color(STEEL, 0.1 + 0.22 * k))
 	if _fight.state == BossFight.State.DEFEATED:
 		_dead = _fight.now() if _dead < 0 else _dead
-		z_index = 3  # over the wreck and over Rivet's feet: the blow-out is the fight's last word
 		_blowout(_last, r, _fight.now() - _dead)
 		return
 	var heat: TorqueHeat = _moves.heat

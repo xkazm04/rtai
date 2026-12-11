@@ -177,3 +177,12 @@ taking 15-30 minutes, not 60-90; there is far more night left than the labels su
   Strip build/take/c11-end/strip_end.png (phase 3, duel bot): rings and the cooled wreck read; the plume was too faint in
   that strip (alpha raised after it, not re-filmed yet).
 - Masters: c10_full_fight_humanduel_s5_48ppm.mp4 (58 s, to the kill, before the blow-out landed: re-film at close).
+- 01:37 human-read shooters (`--game-flag=--bot-human` on the hug and kite styles, seeds 1-3, build/bosses/n37-human-*):
+  hug 0/3, 66 % dealt, taken 412, 3-4 deaths a fight; kite 0/3, 50 % dealt, taken 381, 2-4 deaths. So for a player who
+  reads like a person the exploit styles pay heavily (the melee duellist wins in 71 s with 1.2 deaths); only the perfect
+  dodger still hugs for free. Owner call for the report: is a gun meant to be this weak on Torque?
+
+## Cycle 11 (01:38-01:48) one colour between a step and a blow  [render only]
+- A strip of the rebuffed state showed him BRONZE on the walk sheet and CHARCOAL on the attack and hit sheets: he changed
+  colour every time he stopped hitting. `WALK_MATCH` (0.7, 0.73, 0.82) on the walk sheet only; stills build/take/c11-tint.
+- Blow-out z fixed (the per-frame z in follow() overwrote it).

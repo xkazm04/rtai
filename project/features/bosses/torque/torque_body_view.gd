@@ -17,6 +17,9 @@ const FRONT_Z: int = 40
 const RUST: Color = Color(1.0, 1.0, 1.0)
 ## Overheated, his whole body burns toward amber (the heat is on him, never on the floor).
 const HOT: Color = Color(1.6, 1.05, 0.55)
+## The thug's walk sheet was painted warmer than its attack and hit sheets: this pulls it to them,
+## so he does not change colour between a step and a blow.
+const WALK_MATCH: Color = Color(0.7, 0.73, 0.82)
 ## Beaten, his plate cools to this over COOL_TICKS.
 const COLD: Color = Color(0.62, 0.62, 0.68)
 const COOL_TICKS: int = 110
@@ -91,6 +94,8 @@ func _pose_card(sheets: CastCards.Sheets) -> void:
 		_card.modulate = _card.modulate.lerp(COLD, gone)
 	_card.pose.sheets = sheets
 	_card.update_boss(fight, moves())
+	if _card.texture != null and _card.texture.resource_path == sheets.walk:
+		_card.modulate *= WALK_MATCH  # the walk sheet is bronze, the attack and hit sheets charcoal
 	_dust.radius_px = fight.body.radius_m * SimConst.PX_PER_M
 	_dust.feed(_card.gait, fight.now())
 	_card.sync_tint(fight.now() - fight.body.hurt_tick < 4 and fight.body.alive())
