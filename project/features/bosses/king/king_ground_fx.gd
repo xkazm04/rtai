@@ -36,6 +36,8 @@ const STEAM_UP: Vector2 = Vector2(0.0, -86.0)
 ## Kinds that scuff the street, and the scuff's length (px).
 const SCUFFS: Dictionary[StringName, float] = {&"stop": 20.0, &"skid": 9.0}
 const FOOT_PX: float = 7.0
+const SHOCK_PX: float = 4.0
+const SHOCK_TICKS: int = 9
 ## n37: what a mark sounds like, from cues the game already has (audio_cues.json): his footfalls
 ## are steps on concrete, a landing is the press slam's, a sliding tyre screeches, a thrown plate
 ## clangs (`clang`: a mark with a sound and nothing drawn). {} = silent.
@@ -65,6 +67,9 @@ func take(marks: Array[Array], now: int) -> void:
 	for m: Array in marks:
 		var kind: StringName = m[0]
 		_voice(kind)
+		if kind == &"land":  # his weight shakes the print's plates (the game's own blast shock)
+			@warning_ignore("return_value_discarded")
+			PlateShock.kick(SHOCK_PX, SHOCK_TICKS, Vector2.DOWN, now)
 		var where: Vector2 = m[1]
 		var at: Vector2 = BossView.ink_px(where)
 		var dir: Vector2 = m[2]

@@ -205,3 +205,6 @@ one change, filmed, tested and committed.
 - `KingSteps` flank: a hop round a Rivet who holds his guard up (turtle habit), then he strikes off the guard's
   facing. Turtle bot probe: 2 flanks in 70 s, blocked 6 -> 0, taken 189 -> 210. Not filmed (the turtle bot holds
   8 m and the flank needs 4.6 m: it is rare against it; a human who turtles in his face will meet it).
+- 01:20 his landings (slam, step-down, the roar's stomps) kick the print's own plate shock (`PlateShock.kick`, 4 px,
+  9 ticks: the game's blast effect, no new colour). NOT confirmed on film: the take I cut frames from had no slam
+  at the ticks I expected (the sim moved with the knock). If it reads wrong, `SHOCK_PX = 0` turns it off.
