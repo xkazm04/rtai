@@ -8,7 +8,6 @@ const SCHEMA: String = "gtai.torque/1"
 
 static var _shipped: TorqueTuning = null
 
-## Parked kind -> its footprint (length, width), metres.
 var cars: Dictionary[StringName, Vector2] = {}
 var zig_mps: float = 0.0
 var zig_half: int = 1
@@ -18,6 +17,8 @@ var hop_cd: int = 0
 var hop_hot_cd_k: float = 1.0
 var hop_inside_m: float = 0.0
 var hop_after: int = 0
+var hop_side_p: float = 0.0
+var hop_side_deg: float = 0.0
 var heat_per_attack: float = 0.0
 var heat_per_dash: float = 0.0
 var heat_per_parry: float = 0.0
@@ -36,7 +37,6 @@ var spin_short_m: float = 0.0
 var size_k: float = 1.0
 var card_k: float = 1.0
 var pack_h_m: float = 0.0
-## The phrase (TorquePhrase): per phase [least, most] blows and seconds of breath.
 var phrase_blows: Array[Vector2i] = []
 var phrase_breath: Array[Vector2] = []
 var hot_breath_k: float = 1.0
@@ -53,7 +53,6 @@ var hold_p: Array[float] = []
 var hold_s: Vector2 = Vector2.ZERO
 var ward_k: float = 1.0
 var ward_deg: float = 70.0
-## The read (TorqueRead).
 var read_window: int = 8
 var read_least: int = 4
 var read_floor: float = 1.0
@@ -84,6 +83,8 @@ static func from_table(t: DataTable) -> TorqueTuning:
 	g.hop_hot_cd_k = t.num(hop, "hot_cd_k")
 	g.hop_inside_m = t.num(hop, "inside_m")
 	g.hop_after = BossAttack.ticks(t.num(hop, "after_s"))
+	g.hop_side_p = t.num(hop, "side_p")
+	g.hop_side_deg = t.num(hop, "side_deg")
 	_heat(g, t, t.object(t.raw, "heat"))
 	var kick: Dictionary = t.object(t.raw, "wall_kick")
 	g.kick_reach_m = t.num(kick, "reach_m")

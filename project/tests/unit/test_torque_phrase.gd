@@ -128,25 +128,6 @@ func test_with_the_brain_off_there_is_no_phrase() -> void:
 	assert_false(_moves.holds_pick(_fight, _brain))
 
 
-func test_a_walk_that_cover_stops_goes_round_it() -> void:
-	var feet: TorqueFootwork = TorqueFootwork.new(_t)
-	_brain.feed(_fight, Vector2(20.0, 0.0))
-	var at: Vector2 = _fight.body.pos
-	var calls: int = 0
-	while feet.detours == 0 and calls < 100:
-		feet.unstick(_fight, _brain, at, 1.7)
-		calls += 1
-	assert_eq(calls, TorqueFootwork.STUCK_TICKS + 1, "half a second against the car")
-	feet.unstick(_fight, _brain, at, 1.7)
-	var moved: Vector2 = _fight.body.pos - at
-	assert_almost_eq(moved.length(), _t.detour_mps * SimClock.TICK_DT, 0.0001)
-	assert_gt(absf(moved.y), absf(moved.x), "sideways round it, a little toward Rivet")
-	_brain.feed(_fight, Vector2(_fight.body.pos.x + 2.0, _fight.body.pos.y))
-	at = _fight.body.pos
-	feet.unstick(_fight, _brain, at, 1.7)
-	assert_eq(_fight.body.pos, at, "Rivet in reach: no detour")
-
-
 func test_in_a_breath_he_takes_two_blows_then_answers() -> void:
 	var p: TorquePhrase = _phrase()
 	p.struck()

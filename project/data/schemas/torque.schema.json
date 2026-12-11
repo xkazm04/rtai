@@ -134,6 +134,16 @@
           "maximum": 40,
           "minimum": 1,
           "type": "number"
+        },
+        "side_deg": {
+          "maximum": 120,
+          "minimum": 0,
+          "type": "number"
+        },
+        "side_p": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
         }
       },
       "required": [
@@ -142,7 +152,9 @@
         "hot_cd_k",
         "inside_m",
         "m",
-        "mps"
+        "mps",
+        "side_deg",
+        "side_p"
       ],
       "type": "object"
     },

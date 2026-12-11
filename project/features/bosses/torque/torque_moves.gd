@@ -16,7 +16,7 @@ const PHRASE_STREAM: StringName = &"boss_torque_phrase"
 
 var tuning: TorqueTuning = TorqueTuning.shipped()
 var heat: TorqueHeat = TorqueHeat.new(tuning)
-var hops: int = 0
+var hop: TorqueHop = TorqueHop.new(tuning)
 var car_kicks: int = 0
 var bursts_stopped: int = 0
 ## --boss-brain: the rhythm (null with the flag off) and his feet.
@@ -31,11 +31,8 @@ var hurt_seen: int = -1000000
 ## The kick-off point of the wall-kick being told (INF: no car in reach, a plain leap).
 var kick_at: Vector2 = Vector2.INF
 var lot: TorqueLot = TorqueLot.new()
-var _hop_left: int = 0
-var _hop_ready: int = 0
 var _kick_from: Vector2 = Vector2.ZERO
 var _dashes_seen: int = 0
-var _swung: int = 0
 var _reg: RngRegistry = null
 var _active_t: int = 0
 var _began: int = -1
@@ -79,18 +76,12 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 	if phrase == null:  # unbound (a bare fight in a test): a registry of its own
 		_reg = _reg if _reg != null else RngRegistry.new(0)
 		phrase = TorquePhrase.new(tuning, _reg.stream(PHRASE_STREAM))
-	if _hop_left > 0:
+	if hop.hopping():
 		phrase.step(true, false)  # the breath's clock runs through a hop
-		_hop_left -= 1
-		var away: Vector2 = -read.rel / read.dist if read.dist > 0.01 else -f.body.facing
-		f.body.pos += away * tuning.hop_mps * SimClock.TICK_DT
-		f.body.facing = -away
+		hop.fly(f, read)
 		return
-	if _wants_hop(f, read):
-		_hop_left = BossAttack.ticks(tuning.hop_m / tuning.hop_mps)
-		var cd: float = float(tuning.hop_cd) * (tuning.hop_hot_cd_k if heat.hot() else 1.0)
-		_hop_ready = f.now() + _hop_left + roundi(cd)
-		hops += 1
+	if hop.wants(f, read, reeling()):
+		hop.begin(f.now(), heat.hot(), phrase.slip(tuning.hop_side_p, tuning.hop_side_deg))
 		heat.add(tuning.heat_per_dash, f.phase)
 		return
 	if TorqueDuel.breathes(self, f, brain):
@@ -123,8 +114,13 @@ func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 	return true
 
 
+## Rebuffed: a phrase Rivet turned has left him open (views: guard down, a sway, stars).
+func reeling() -> bool:
+	return phrase != null and phrase.breathing() and phrase.rebuffed
+
+
 func hopping() -> bool:
-	return _hop_left > 0
+	return hop.hopping()
 
 
 ## The wall-kick's second half (with no car the whole tell): in the air.
@@ -138,7 +134,7 @@ func kick_leaping(f: BossFight) -> bool:
 func telemetry() -> Dictionary:
 	return {
 		"overheats": heat.overheats,
-		"hops": hops,
+		"hops": hop.count,
 		"car_kicks": car_kicks,
 		"bursts_stopped": bursts_stopped,
 		"phrases": phrase.phrases if phrase != null else 0,
@@ -155,23 +151,14 @@ func telemetry() -> Dictionary:
 func write_state(out: StreamPeerBuffer) -> void:
 	super.write_state(out)
 	heat.write_state(out)
-	out.put_32(_hop_left)
-	out.put_32(_hop_ready)
-	out.put_32(_swung)
+	hop.write_state(out)
 	if phrase != null:
 		phrase.write_state(out)
 		out.put_32(feet.step_left)
+		out.put_float(hop.turn)
 		out.put_32(feet.detours)
 		ward.write_state(out)
 		mind.write_state(out)
-
-
-## Rivet has been swinging in his face for hop.after_s (the chain's first hit could land).
-func _wants_hop(f: BossFight, read: BossRead) -> bool:
-	var close: bool = read.dist - f.body.radius_m <= tuning.hop_inside_m
-	_swung = _swung + 1 if read.swinging and close else 0
-	var rebuffed: bool = phrase != null and phrase.breathing() and phrase.rebuffed
-	return _swung > tuning.hop_after and f.now() >= _hop_ready and not rebuffed
 
 
 ## A blow recovered: it counts in the phrase (a parried one was cut short of its window).

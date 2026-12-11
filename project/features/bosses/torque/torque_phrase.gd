@@ -86,6 +86,14 @@ func in_duel(brain: BossBrain) -> bool:
 	return true
 
 
+## The turn of a hop off the straight line back (radians): with chance `p` he slips `deg` to one
+## side, round Rivet's blade to his flank, else 0 (straight back). From the phrase's own stream.
+func slip(p: float, deg: float) -> float:
+	if _rng.randf() >= p:
+		return 0.0
+	return deg_to_rad(deg) * (1.0 if _rng.randf() < 0.5 else -1.0)
+
+
 ## Back to the attack (the next phrase's length was rolled when the breath began).
 func press() -> void:
 	mode = Mode.PRESS

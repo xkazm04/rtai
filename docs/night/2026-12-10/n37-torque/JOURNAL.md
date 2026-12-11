@@ -151,3 +151,18 @@ taking 15-30 minutes, not 60-90; there is far more night left than the labels su
 - TODO list for later cycles: (a) the gauntlet boss wave mounts Torque with the brain on, so the ward and the phrases
   apply there too: measure or at least say so in the report; (b) film phase 2 (`-- --phase=2`) to look at the wall-kick
   leap; (c) refresh the masters folder with a full final fight; (d) full unit suite + scenarios before the close.
+
+## Cycle 9 (00:55-01:15 by the clock) the slip hop, the rebuffed state shows, gauntlet check, phase-2 film
+- `TorqueHop` (the hop moved out of TorqueMoves; its three hashed fields keep their order, the turn is hashed with the
+  phrase so a brain-off fight's state bytes are unchanged). 40 % of hops slip 65 degrees to Rivet's flank.
+- Rebuffed now reads: guard down (the walk sheet's stand drawing), a sway, three stars round his head (`TorqueFx._stars`).
+- n37-c10 humanduel seeds 1-6: 6/6, ttk 71.1 s (57-91), taken 171, deaths 7 (1.2), 38.5 picks/min, entropy 2.23,
+  dead 180/57/57/15. duel 3/3 66.7 s taken 33.
+- Gauntlet boss wave (he is its candidate; brain is forced on there): 6 seeds, average bot, `--gauntlet-boss=on`:
+  2 of 6 down him (33 s, 46 s) and 4 die, against 1 of 6 (43 s) and 5 deaths on 2026-12-09. Not harder with the ward.
+  evidence/bosses/n37-gauntlet-torque.json. Command: `node tools/dev/run.mjs gauntlet --seed=N --bot=average --waves=5 --gauntlet-boss=on --result=<abs file>` (13 s a run).
+- Phase 2 film (`-- --phase=2`, orbit bot): the wall-kick reads now: dart to the sedan with the charge glow, kick-off
+  spark, a 1.2 m leap over his shadow, landing ring and cracks (gtai-masters/n37/torque/c9_wall_kick_stills.png).
+- Masters folder refreshed (frames.json): full fight c9_full_fight_humanduel_s4_48ppm.mp4.
+- WORRY to check next: bosses.json weight changes also change a brain-OFF Torque fight (the old picker reads the same
+  rows). Run the full scenario suite and see whether a digest moved; say so in the report.

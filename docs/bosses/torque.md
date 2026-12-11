@@ -55,7 +55,8 @@ Openings (`punishes`): a whiff (jab close, lunge from range), a reload (jab, lun
 - **Zigzag dash.** The brain's dash in (beyond 7 m, or against a kiter) weaves side to side.
 - **Back hop.** Rivet swinging inside 2 m of his skin for 0.22 s (the chain's first hit can
   land): he hops 3.2 m back, once per 2.6 s (shorter while overheated). The chain's next hit
-  whiffs, and a whiff is an opening.
+  whiffs, and a whiff is an opening. Under `--boss-brain` four hops in ten SLIP 65 degrees
+  to one side instead (`hop.side_p`): he comes down on Rivet's flank, still facing him (`TorqueHop`).
 - **A roll never spends a live blow.** While Rivet rolls, a blow whose window is still open
   waits; the spin's ring stays live 0.4 s, longer than a roll's i-frames, so a roll on the spot
   ends inside it. Roll out of the ring (a roll covers 3.2 m, the ring is 2.7 m).
@@ -97,6 +98,7 @@ He no longer throws an even stream of blows. He fights in PHRASES and breathes b
 - A parry does not stop the string: the next beat still comes, parry that too. But a phrase in which
   Rivet turned a blow leaves him REBUFFED: he holds his ground inside Rivet's reach for the whole
   breath (at least 1.2 s), cannot hop away and cannot punish a whiff. That is the opening a parry earns.
+  It shows: his guard is down, he sways, and three pale stars go round his head.
 - From `running_hot` on a string's next beat is sometimes DELAYED (25 % of them, 35 % in the fever):
   he hangs 0.3-0.45 s in his guard, then the blow is told as always. A parry or a roll pressed on the
   string's rhythm is early; watch the tell, not the beat.

@@ -95,7 +95,10 @@ func take_row() -> Dictionary:
 	var kind: TorqueGait.Kind = _card.gait.kind
 	var own: bool = kind != TorqueGait.Kind.PROWL
 	var label: String = TorqueGait.Kind.keys()[kind]
-	return {"pose": label.to_lower() if own else "", "lift": _card.gait.lift_m}
+	var row: Dictionary = {"pose": label.to_lower() if own else "", "lift": _card.gait.lift_m}
+	row["reel"] = moves().reeling()
+	row["warded"] = moves().ward.up
+	return row
 
 
 func _pose_rig() -> void:

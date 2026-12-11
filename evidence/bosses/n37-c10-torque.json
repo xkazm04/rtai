@@ -1,0 +1,101 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "torque",
+  "label": "n37-c10",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "quit_after": 9600,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on"
+  ],
+  "bots": {
+    "humanduel": {
+      "n": 6,
+      "downed": 6,
+      "ttk_mean_s": 72.3,
+      "taken_mean": 171.3,
+      "deaths": 7,
+      "script_errors": 0,
+      "idle_share": 0.494,
+      "idle_longest_mean_s": 2.4,
+      "far_share": 0.017,
+      "feel": {
+        "runs": 6,
+        "picks_per_min": 38.5,
+        "repeat_share": 0.097,
+        "entropy_bits": 2.225,
+        "react_mean_ticks": 11.6,
+        "react_p50_ticks": 5.3,
+        "react_samples": 251,
+        "instant_n": 72,
+        "instant_missed": 250,
+        "instant_mean_ticks": 16.3,
+        "instant_p50_ticks": 16.7,
+        "dead_hist": {
+          "lt_0.5s": 180,
+          "0.5-1s": 57,
+          "1-2s": 57,
+          "ge_2s": 15
+        },
+        "dead_ge_2s_share": 0.049,
+        "picks": {
+          "cross": 32,
+          "hook": 8,
+          "jab": 119,
+          "lunge": 10,
+          "rivet_punch": 34,
+          "spin_kick": 59,
+          "wall_kick": 4,
+          "feint": 7,
+          "rivet_burst": 1
+        }
+      }
+    },
+    "duel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 66.8,
+      "taken_mean": 32.7,
+      "deaths": 0,
+      "script_errors": 0,
+      "idle_share": 0.527,
+      "idle_longest_mean_s": 2.4,
+      "far_share": 0.004,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 34.8,
+        "repeat_share": 0.058,
+        "entropy_bits": 2.241,
+        "react_mean_ticks": 7.6,
+        "react_p50_ticks": 6,
+        "react_samples": 111,
+        "instant_n": 30,
+        "instant_missed": 161,
+        "instant_mean_ticks": 20.8,
+        "instant_p50_ticks": 25.3,
+        "dead_hist": {
+          "lt_0.5s": 72,
+          "0.5-1s": 18,
+          "1-2s": 32,
+          "ge_2s": 10
+        },
+        "dead_ge_2s_share": 0.076,
+        "picks": {
+          "cross": 15,
+          "feint": 3,
+          "hook": 3,
+          "jab": 38,
+          "lunge": 3,
+          "rivet_punch": 25,
+          "spin_kick": 28,
+          "rivet_burst": 1
+        }
+      }
+    }
+  }
+}

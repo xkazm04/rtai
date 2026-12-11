@@ -30,6 +30,9 @@ const SLUMP: float = 0.86
 ## His idle breath: the share of his height it moves, and its period (s).
 const BREATH_K: float = 0.018
 const BREATH_S: float = 1.1
+## Rebuffed he sways: the lean's size (radians) and its rate (radians a tick).
+const REEL_LEAN: float = 0.09
+const REEL_RATE: float = 0.22
 ## His shoulder line in the sheet's own px above the sole (both sheets share the cell height).
 const SHOULDER_PX: float = 128.0
 
@@ -52,6 +55,8 @@ func update_boss(f: BossFight, moves: TorqueMoves) -> void:
 	pose.opens_on_hit = false
 	var coiled: bool = moves.phrase != null and moves.phrase.hold > 0
 	pose.attack = pose_row(f, gait.kind, coiled or f.now() - moves.ward.turn_tick < WARD_TICKS)
+	if moves.reeling() and f.state == BossFight.State.IDLE:
+		pose.attack = -1  # rebuffed: the guard is down (the walk sheet's standing drawing)
 	pose.attack = rest_row(f, moves.heat.state == TorqueHeat.State.VENT, pose.attack)
 	draw_pose(pose, h, moved, f.now())
 	_hold_stop(moved, h)
@@ -61,6 +66,8 @@ func update_boss(f: BossFight, moves: TorqueMoves) -> void:
 	var ground: Vector2 = f.body.pos * SimConst.PX_PER_M
 	var up: Vector2 = ViewMode.shared().lift_px(gait.lift_m)
 	var sag: float = SLUMP if f.state == BossFight.State.DOWN else breath(f.now(), gait.kind)
+	if moves.reeling():
+		gait.lean = REEL_LEAN * sin(float(f.now()) * REEL_RATE)
 	var bend: Vector2 = Vector2(2.0 - gait.squash, gait.squash * sag)
 	transform = (
 		Transform2D(gait.lean, bend, 0.0, ground + up) * Transform2D(0.0, -ground) * transform

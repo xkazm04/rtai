@@ -82,6 +82,8 @@ func _draw() -> void:
 	_steam(at + (Vector2(0.0, -r * 0.7) if _standing else Vector2.ZERO), r, glow, _venting())
 	if _fight.state == BossFight.State.TRANSITION:
 		_burst(_last, r)
+	if _moves.reeling() and _standing:
+		_stars(_last + up + Vector2(0.0, -r * 1.5), r)
 	var age: int = _fight.now() - _moves.ward.turn_tick
 	if age < SPARK_TICKS:
 		var arms: Vector2 = ViewMode.shared().lift_at(
@@ -136,6 +138,15 @@ func _burst(at: Vector2, r: float) -> void:
 		@warning_ignore("return_value_discarded")
 		pts.append(at + Vector2(cos(a), sin(a)) * r * (1.0 + BURST_REACH * k))
 	draw_polyline(pts, Color(STEAM, STEAM.a * (1.0 - k)), 5.0 * (1.0 - k) + 1.0)
+
+
+## Rebuffed: three pale stars go round his head (he is open: the parry's reward, at a glance).
+func _stars(at: Vector2, r: float) -> void:
+	for i: int in 3:
+		var a: float = float(_frame) * 0.12 + TAU * float(i) / 3.0
+		var p: Vector2 = at + Vector2(cos(a) * r * 0.9, sin(a) * r * 0.3)
+		draw_circle(p, r * 0.26, Color(INK, 0.85))
+		draw_circle(p, r * 0.19, Color(SPARK, 0.95))
 
 
 func _venting() -> bool:
