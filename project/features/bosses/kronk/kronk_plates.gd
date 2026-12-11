@@ -11,7 +11,7 @@ const FLIGHT_TICKS: int = 34
 const LIE_TICKS: int = 1500
 const KEEP: int = 14
 ## Where on the trunk a plate comes off (m above his feet), how far it flies, how high.
-const FROM_H_M: float = 4.6
+const FROM_H_M: float = 3.9
 const FAR_M: float = 5.5
 const ARC_M: float = 2.4
 

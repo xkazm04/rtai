@@ -15,8 +15,8 @@ const HOOD: Color = Color("#6B4A2E")
 const DISC_M: float = KronkPoses.DISC_M
 const REST_M: float = KronkPoses.REST_M
 ## The jib's root and the claw arm's shoulder above the body's feet (m).
-const SHOULDER_H_M: float = 6.0
-const ARM_H_M: float = 3.4
+const SHOULDER_H_M: float = 5.0
+const ARM_H_M: float = 2.85
 const HURL_TICKS: int = 30
 const HURL_M: float = 30.0
 ## The pull's inward rings: how many, and the share of the fan one runs per tick.

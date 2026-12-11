@@ -17,6 +17,8 @@ const STEP: int = 4
 const STRIDE_M: Array[float] = [0.775, 0.88, 0.965, 0.89, 0.775]
 ## The frame (mod STEP) a new foot comes down on, per sheet column.
 const PLANT: Array[int] = [3, 3, 0, 1, 1]
+## The body scale STRIDE_M was measured at; `scale_k` is the drawn scale over it.
+const SHEET_SCALE: float = 2.4
 ## Before n37: metres per frame, whatever the column.
 const OLD_STRIDE_M: float = 0.55
 ## Turning in place, the feet walk a circle of this radius (m).
@@ -32,6 +34,8 @@ const SLACK_KEEP: float = 0.7
 const TRACK_M: float = 1.05
 
 var planted: bool = true
+## The drawn body's scale over SHEET_SCALE: the strides and the track scale with it.
+var scale_k: float = 1.0
 ## Walk frames since the start (the sheet row is its floor mod FRAMES); he stands mid-frame.
 var phase: float = 0.5
 ## Where the feet are drawn relative to the body (m): the stance foot stays put.
@@ -67,7 +71,8 @@ func step(pos: Vector2, facing: Vector2, col: int, ticks: int = 1) -> void:
 	var d: Vector2 = pos - _last
 	var arc: float = absf(_facing.angle_to(facing)) * TURN_R_M
 	var moving: bool = d.length() > STILL_M
-	var stride: float = STRIDE_M[col] if planted else OLD_STRIDE_M
+	var art: float = STRIDE_M[col] * scale_k
+	var stride: float = art if planted else OLD_STRIDE_M
 	var before: int = floori(phase)
 	var frac: float = phase - floorf(phase)
 	if moving:
@@ -87,7 +92,7 @@ func step(pos: Vector2, facing: Vector2, col: int, ticks: int = 1) -> void:
 	if moving and not _was_moving and planted:  # a start before the stand settled: no pop
 		_slack = shear_m + _dir * (frac - 0.5) * stride
 	_shear(moving, stride)
-	_meter(pos, d.length(), STRIDE_M[col])
+	_meter(pos, d.length(), art)
 	for f: int in range(before + 1, floori(phase) + 1):
 		if posmod(f - PLANT[col], STEP) == 0:
 			_fall(pos)
@@ -131,4 +136,4 @@ func _meter(pos: Vector2, moved: float, art_stride: float) -> void:
 func _fall(pos: Vector2) -> void:
 	_side = -_side
 	steps += 1
-	falls.append(pos + _dir.orthogonal() * _side * TRACK_M + _dir * 0.6)
+	falls.append(pos + (_dir.orthogonal() * _side * TRACK_M + _dir * 0.6) * scale_k)

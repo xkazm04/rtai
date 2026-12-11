@@ -216,3 +216,12 @@ Committed 00:52 as d56927e74 (reactions, the open ring).
   humanduel 3/3 ttk 84.3 taken 183.9 deaths 4 dead 49/85/0/2; orbit 2/2 191.1 / 167.5 / 0; hug 2/2 184.9 /
   297 / 4; kite 2/2 228.9 / 236.5 / 3. The throw costs the human bot a little time and health (it is thrown
   off its swing), nothing else moved.
+Committed 01:10 as 192daab09 (the throw, the trunk slot).
+- 01:20 A film of that build showed his stacks under the boss bar again at headroom 6.5 m: the sprite was 9.8 m
+  tall at BODY_SCALE 2.4 on a body of 2 m radius (the trunk alone 7.5 m wide). BODY_SCALE 2.4 -> 2.0 (8.2 m
+  tall, about 3.5 Rivets; strides, track, shoulder heights, shadow, plates scale with it: `KronkGait.scale_k`)
+  and headroom 8 m. Film `build/film/c8-human32`: at his highest stand (tick 1040) the whole body is under the
+  bar's lower edge. Still: `gtai-masters/n37/kronk/c8_scale2_in_frame_six_stills.png`.
+  Cost: his feet never enter the top 8 m of the 30 m street; his sweep (9.5 m), slam, pull and hurl reach it,
+  his claw (6.4 m) does not reach its far edge. A call for the owner (the camera keeps 4 m of a boss's top,
+  a constant in the shared BossCam; a per-boss drawn height there would lift this restriction).

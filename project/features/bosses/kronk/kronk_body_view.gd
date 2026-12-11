@@ -13,7 +13,9 @@ const CELL: int = 288
 const FRAMES: int = 8
 ## The sheet's columns: front, front three-quarter, side, back three-quarter, back.
 const COLS: int = 5
-const BODY_SCALE: float = 2.4
+## 2.0 since n37 (it was 2.4: 9.8 m of sprite on a body of 2 m radius, taller than the screen
+## has room for under the boss bar).
+const BODY_SCALE: float = 2.0
 ## The body's ground point (between the feet) sits this far up from the cell's bottom edge (px
 ## in the sheet): the rings and fans are centred there.
 const FEET_PX: float = 66.0
@@ -32,7 +34,7 @@ const LEAN_FOLLOW: float = 0.1
 const DUST: Color = Color("#B9AD98")
 const SEE_THROUGH: float = KronkCarriage.SEE_THROUGH
 ## The shadow he stands on: its half-size round the feet (m).
-const SHADOW_M: Vector2 = Vector2(2.7, 1.5)
+const SHADOW_M: Vector2 = Vector2(2.3, 1.3)
 
 var _sheet: Texture2D = null
 var _ground: Node2D = Node2D.new()
@@ -53,6 +55,7 @@ func _ready() -> void:
 		_sheet = load(SHEET) as Texture2D
 	if ResourceLoader.exists(TORSO):
 		_trunk.torso = load(TORSO) as Texture2D
+	_gait.scale_k = BODY_SCALE / KronkGait.SHEET_SCALE
 	_beats.steps = _steps
 	_beats.view = self
 	_beats.sound = KronkSound.attach(self)

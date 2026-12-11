@@ -7,7 +7,7 @@ extends RefCounted
 
 ## The magnet at rest: this far ahead of his centre, this high (m); its disc's radius.
 const REST_M: float = 3.9
-const REST_H_M: float = 5.0
+const REST_H_M: float = 4.4
 const DISC_M: float = 1.5
 ## The claw arm's rest reach and side angle.
 const CLAW_REST_M: float = 2.8

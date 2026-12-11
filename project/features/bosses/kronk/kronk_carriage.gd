@@ -22,7 +22,7 @@ const SAG_PX: float = 96.0
 const SAG_TICKS: int = 50
 ## A Rivet behind the body (within this half-width and this far up the floor, m) shows through
 ## it: the body is drawn this much lighter.
-const BEHIND_M: Vector2 = Vector2(3.2, 9.5)
+const BEHIND_M: Vector2 = Vector2(2.8, 8.0)
 const SEE_THROUGH: float = 0.55
 const HURT_FLASH: int = 5
 
