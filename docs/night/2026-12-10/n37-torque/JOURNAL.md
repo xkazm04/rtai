@@ -248,3 +248,12 @@ taking 15-30 minutes, not 60-90; there is far more night left than the labels su
 - Before | after at the same seed: gtai-masters/n37/torque/r2_kill_before_after_64ppm.{png,mp4}. Better: landed.
 - Weak spot kept: his contact shadow stays a round blob at his feet while he lies along the ground.
 - Tests: test_torque_topple (4).
+
+## Session 2, cycle R3 (07:00-07:15) the fever keeps his drawing  [render only]
+- Full human fight on the current build filmed (humanduel s6, 48 px/m, to the kill and the blow-out, 0 Rivet deaths):
+  gtai-masters/n37/torque/r3_full_fight_humanduel_s6_48ppm.mp4.
+- Worst visible thing in its flow: hot (overheat or phase 3) the thug card's HOT tint (x1.6 red, x0.55 blue) burnt his brass
+  sheet into a flat saturated orange, no plates, no guns. HOT_OWN (1.22, 1.0, 0.8) on his own sheets. Before | after same
+  seed: r3_fever_tint_before_after_48ppm.png. Better: landed.
+- Looked at and left: the long white stretches in the strips are the shared hit flash (4 ticks a hit) under a human-bot
+  string that lands every 9-12 ticks; my 40-tick sampling happened to land on hit ticks. The shared rule, not mine.

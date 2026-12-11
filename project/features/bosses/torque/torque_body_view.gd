@@ -17,6 +17,9 @@ const FRONT_Z: int = 40
 const RUST: Color = Color(1.0, 1.0, 1.0)
 ## Overheated, his whole body burns toward amber (the heat is on him, never on the floor).
 const HOT: Color = Color(1.6, 1.05, 0.55)
+## His own sheets are brass already: the thug's HOT burnt them to a flat orange with no detail
+## left, so on them the fever is a warm cast that keeps the plates readable.
+const HOT_OWN: Color = Color(1.22, 1.0, 0.8)
 ## The thug's walk sheet was painted warmer than its attack and hit sheets: this pulls it to them,
 ## so he does not change colour between a step and a blow.
 const WALK_MATCH: Color = Color(0.7, 0.73, 0.82)
@@ -95,17 +98,16 @@ func _pose_card(sheets: CastCards.Sheets) -> void:
 	var heat: TorqueHeat = moves().heat
 	var glow: float = 1.0 if heat.state != TorqueHeat.State.COOL else heat.level * 0.4
 	glow = maxf(glow, phase_glow(fight.phase))
-	_card.modulate = RUST.lerp(HOT, glow)
+	var own: bool = sheets.walk.begins_with(TorqueWardrobe.ART_DIR)
+	_card.modulate = RUST.lerp(HOT_OWN if own else HOT, glow)
 	if fight.state == BossFight.State.DEFEATED:  # the fever goes out of the wreck
 		_dead = fight.now() if _dead < 0 else _dead
 		var gone: float = clampf(float(fight.now() - _dead) / float(COOL_TICKS), 0.0, 1.0)
 		_card.modulate = _card.modulate.lerp(COLD, gone)
-	var own: bool = sheets.walk.begins_with(TorqueWardrobe.ART_DIR)
 	_card.size_k = moves().tuning.card_k * (TorqueWardrobe.OWN_K if own else 1.0)
 	_card.pose.sheets = sheets
 	_card.update_boss(fight, moves())
-	var thug_walk: bool = not sheets.walk.begins_with(TorqueWardrobe.ART_DIR)
-	if thug_walk and _card.texture != null and _card.texture.resource_path == sheets.walk:
+	if not own and _card.texture != null and _card.texture.resource_path == sheets.walk:
 		_card.modulate *= WALK_MATCH  # the walk sheet is bronze, the attack and hit sheets charcoal
 	_dust.radius_px = fight.body.radius_m * SimConst.PX_PER_M
 	_dust.feed(_card.gait, fight.now())
