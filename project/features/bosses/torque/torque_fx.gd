@@ -20,6 +20,10 @@ const PUFFS: int = 7
 ## The pack's half size against his radius.
 const PACK_K: float = 0.75
 
+## The card's shoulder line in this node's space (the pack sits there); INF = no card (the rig).
+var shoulders: Vector2 = Vector2.INF
+## His own sheet draws the pack: only the steam is added here.
+var drawn_pack: bool = false
 var _fight: BossFight = null
 var _moves: TorqueMoves = null
 var _standing: bool = false
@@ -58,8 +62,8 @@ func _draw() -> void:
 		return
 	var r: float = _fight.body.radius_m * SimConst.PX_PER_M
 	var up: Vector2 = Vector2.ZERO
-	if _standing:
-		up = ViewMode.shared().lift_at(to_global(_last), _moves.tuning.pack_h_m)
+	if _standing and shoulders.is_finite():
+		up = shoulders - _last
 	for i: int in _trail.size():  # the ghosts: pale bodies along the way he came
 		var k: float = float(i + 1) / float(_trail.size() + 1)
 		var ghost: Vector2 = _trail[i] + up * 0.6
@@ -68,25 +72,44 @@ func _draw() -> void:
 		return
 	var heat: TorqueHeat = _moves.heat
 	var glow: float = 1.0 if heat.state != TorqueHeat.State.COOL else heat.level
+	glow = maxf(glow, TorqueBodyView.phase_glow(_fight.phase) * 1.4)
 	var back: Vector2 = -_fight.body.facing
-	var at: Vector2 = _last + up + back * r * (0.45 if _standing else 0.75)
-	_pack(at, back, r * PACK_K, glow)
-	_steam(at, r, glow, heat.state == TorqueHeat.State.VENT)
+	var at: Vector2 = _last + up + back * r * (0.3 if _standing else 0.75)
+	if not drawn_pack:
+		_pack(at, back, r * PACK_K, glow)
+	_steam(at + (Vector2(0.0, -r * 0.7) if _standing else Vector2.ZERO), r, glow, _venting())
 
 
-## The olive pack and its two stacks, glowing amber with the heat.
+## The olive pack and its two stacks, glowing amber with the heat. Standing (the pitched card)
+## it is a box on his shoulders with the stacks rising from it; straight down it lies behind him.
 func _pack(at: Vector2, back: Vector2, r: float, glow: float) -> void:
+	var olive: Color = OLIVE.lerp(AMBER, glow * 0.55)
+	if _standing:
+		var box: Rect2 = Rect2(at + Vector2(-r * 0.62, -r * 0.4), Vector2(r * 1.24, r * 0.8))
+		draw_rect(box, olive)
+		draw_rect(box, OLIVE_DARK, false, 1.5)
+		for s: float in [-0.36, 0.36]:
+			var stack: Rect2 = Rect2(
+				at + Vector2(s * r - r * 0.16, -r * 1.0), Vector2(r * 0.32, r * 0.62)
+			)
+			draw_rect(stack, STEEL.lerp(AMBER, glow))
+			draw_rect(stack, INK, false, 1.5)
+		return
 	var side: Vector2 = back.orthogonal()
-	var box: PackedVector2Array = PackedVector2Array()
+	var lid: PackedVector2Array = PackedVector2Array()
 	for c: Vector2 in [Vector2(-0.6, -1), Vector2(0.6, -1), Vector2(0.6, 1), Vector2(-0.6, 1)]:
 		@warning_ignore("return_value_discarded")
-		box.append(at + back * c.x * r + side * c.y * r)
-	draw_colored_polygon(box, OLIVE.lerp(AMBER, glow * 0.55))
-	draw_polyline(box + PackedVector2Array([box[0]]), OLIVE_DARK, 1.5)
+		lid.append(at + back * c.x * r + side * c.y * r)
+	draw_colored_polygon(lid, olive)
+	draw_polyline(lid + PackedVector2Array([lid[0]]), OLIVE_DARK, 1.5)
 	for s: float in [-0.55, 0.55]:
 		var stack: Vector2 = at + side * s * r
 		draw_circle(stack, r * 0.42, INK)
 		draw_circle(stack, r * 0.28, STEEL.lerp(AMBER, glow))
+
+
+func _venting() -> bool:
+	return _moves.heat.state == TorqueHeat.State.VENT
 
 
 ## Steam off the stacks: puffs that drift up; a tall standing plume through the vent.

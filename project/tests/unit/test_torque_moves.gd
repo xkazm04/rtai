@@ -63,18 +63,18 @@ func test_a_swinging_blade_in_his_face_makes_him_hop_back() -> void:
 		_see(rivet)
 		_brain.seen.swinging = true
 		_moves.brain_step(_fight, _brain)
-	assert_eq(_moves.hops, 0, "the chain's first hit may land")
+	assert_eq(_moves.hop.count, 0, "the chain's first hit may land")
 	_see(rivet)
 	_brain.seen.swinging = true
 	_moves.brain_step(_fight, _brain)
-	assert_eq(_moves.hops, 1)
+	assert_eq(_moves.hop.count, 1)
 	for i: int in BossAttack.ticks(_t.hop_m / _t.hop_mps):
 		_see(rivet)
 		_brain.seen.swinging = true
 		_moves.brain_step(_fight, _brain)
 	var gap: float = _fight.body.pos.distance_to(rivet)
 	assert_gt(gap, 1.6 + _t.hop_m * 0.6, "out of the blade's reach")
-	assert_eq(_moves.hops, 1, "one hop per cooldown")
+	assert_eq(_moves.hop.count, 1, "one hop per cooldown")
 	assert_true(_fight.spec.attacks[&"lunge"].fits(gap), "where his lunge punishes the whiff")
 
 
@@ -99,7 +99,7 @@ func test_the_wall_kick_darts_to_a_car_and_lands_on_its_ring() -> void:
 
 
 func test_no_car_in_reach_is_a_plain_leap() -> void:
-	assert_eq(_moves.car_point(Vector2(9000, 9000), 0.5), Vector2.INF)
+	assert_eq(_moves.lot.car_point(Vector2(9000, 9000), 0.5, _t), Vector2.INF)
 
 
 func test_the_burst_needs_a_line_of_sight() -> void:

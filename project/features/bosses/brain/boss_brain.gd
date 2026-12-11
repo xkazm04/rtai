@@ -117,7 +117,7 @@ func idle(f: BossFight, target: Vector2) -> void:
 		reactions.step(seen, f.now(), habits)
 	_fresh = false
 	f.moves.brain_step(f, self)
-	if mover.dashing():
+	if mover.dashing() or f.moves.holds_pick(f, self):
 		return
 	var a: BossAttack = BossPicker.pick(f, seen, habits, _rng)
 	if a == null:

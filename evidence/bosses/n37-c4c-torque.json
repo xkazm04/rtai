@@ -1,0 +1,63 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "torque",
+  "label": "n37-c4c",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "quit_after": 9600,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on"
+  ],
+  "bots": {
+    "humanduel": {
+      "n": 6,
+      "downed": 6,
+      "ttk_mean_s": 106.1,
+      "taken_mean": 228.1,
+      "deaths": 10,
+      "script_errors": 0,
+      "idle_share": 0.499,
+      "idle_longest_mean_s": 2.6,
+      "far_share": 0.018,
+      "feel": {
+        "runs": 6,
+        "picks_per_min": 38.8,
+        "repeat_share": 0.081,
+        "entropy_bits": 2.159,
+        "react_mean_ticks": 13.9,
+        "react_p50_ticks": 6.3,
+        "react_samples": 354,
+        "instant_n": 114,
+        "instant_missed": 272,
+        "instant_mean_ticks": 14.5,
+        "instant_p50_ticks": 12.3,
+        "dead_hist": {
+          "lt_0.5s": 276,
+          "0.5-1s": 39,
+          "1-2s": 91,
+          "ge_2s": 27
+        },
+        "dead_ge_2s_share": 0.062,
+        "picks": {
+          "cross": 38,
+          "feint": 8,
+          "hook": 4,
+          "jab": 175,
+          "lunge": 12,
+          "rivet_burst": 3,
+          "rivet_punch": 49,
+          "spin_kick": 107,
+          "wall_kick": 9
+        }
+      }
+    }
+  }
+}

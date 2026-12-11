@@ -51,6 +51,11 @@
           "minimum": 0,
           "type": "number"
         },
+        "per_parry": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
         "phase_k": {
           "items": {
             "maximum": 10,
@@ -71,6 +76,11 @@
           "minimum": 1,
           "type": "number"
         },
+        "vent_k": {
+          "maximum": 4,
+          "minimum": 1,
+          "type": "number"
+        },
         "vent_s": {
           "maximum": 2.5,
           "minimum": 0,
@@ -83,9 +93,11 @@
         "hot_s",
         "per_attack",
         "per_dash",
+        "per_parry",
         "phase_k",
         "speed_k",
         "stance_k",
+        "vent_k",
         "vent_s"
       ],
       "type": "object"
@@ -122,6 +134,16 @@
           "maximum": 40,
           "minimum": 1,
           "type": "number"
+        },
+        "side_deg": {
+          "maximum": 120,
+          "minimum": 0,
+          "type": "number"
+        },
+        "side_p": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
         }
       },
       "required": [
@@ -130,7 +152,242 @@
         "hot_cd_k",
         "inside_m",
         "m",
-        "mps"
+        "mps",
+        "side_deg",
+        "side_p"
+      ],
+      "type": "object"
+    },
+    "phrase": {
+      "additionalProperties": false,
+      "properties": {
+        "blows": {
+          "items": {
+            "items": {
+              "maximum": 6,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "type": "array"
+        },
+        "breath_s": {
+          "items": {
+            "items": {
+              "maximum": 5,
+              "minimum": 0.1,
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "type": "array"
+        },
+        "detour_mps": {
+          "maximum": 20,
+          "minimum": 1,
+          "type": "number"
+        },
+        "duel_m": {
+          "maximum": 20,
+          "minimum": 2,
+          "type": "number"
+        },
+        "enders": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "hold_p": {
+          "items": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "type": "array"
+        },
+        "hold_s": {
+          "items": {
+            "maximum": 2,
+            "minimum": 0,
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "hot_breath_k": {
+          "maximum": 1,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "intro_s": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "keep_m": {
+          "maximum": 8,
+          "minimum": 1,
+          "type": "number"
+        },
+        "parry_breath_s": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "prowl_mps": {
+          "maximum": 10,
+          "minimum": 0.5,
+          "type": "number"
+        },
+        "step_min_m": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "step_mps": {
+          "maximum": 40,
+          "minimum": 1,
+          "type": "number"
+        },
+        "strafe_k": {
+          "maximum": 3,
+          "minimum": 0,
+          "type": "number"
+        },
+        "takes": {
+          "maximum": 20,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blows",
+        "breath_s",
+        "detour_mps",
+        "duel_m",
+        "enders",
+        "hold_p",
+        "hold_s",
+        "hot_breath_k",
+        "intro_s",
+        "keep_m",
+        "parry_breath_s",
+        "prowl_mps",
+        "step_min_m",
+        "step_mps",
+        "strafe_k",
+        "takes"
+      ],
+      "type": "object"
+    },
+    "read": {
+      "additionalProperties": false,
+      "properties": {
+        "fade": {
+          "additionalProperties": false,
+          "properties": {
+            "full": {
+              "maximum": 1,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "min": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "tries": {
+              "maximum": 50,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "full",
+            "min",
+            "tries"
+          ],
+          "type": "object"
+        },
+        "floor": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "least": {
+          "maximum": 40,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "proven": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "proven_tries": {
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "vs": {
+          "additionalProperties": false,
+          "properties": {
+            "block": {
+              "items": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "parry": {
+              "items": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "roll": {
+              "items": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "block",
+            "parry",
+            "roll"
+          ],
+          "type": "object"
+        },
+        "window": {
+          "maximum": 40,
+          "minimum": 2,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "floor",
+        "least",
+        "proven",
+        "proven_tries",
+        "vs",
+        "window"
       ],
       "type": "object"
     },
@@ -203,6 +460,26 @@
       ],
       "type": "object"
     },
+    "ward": {
+      "additionalProperties": false,
+      "properties": {
+        "deg": {
+          "maximum": 180,
+          "minimum": 10,
+          "type": "number"
+        },
+        "k": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "deg",
+        "k"
+      ],
+      "type": "object"
+    },
     "zigzag": {
       "additionalProperties": false,
       "properties": {
@@ -229,10 +506,13 @@
     "doc",
     "heat",
     "hop",
+    "phrase",
+    "read",
     "schema",
     "spin",
     "view",
     "wall_kick",
+    "ward",
     "zigzag"
   ],
   "type": "object"

@@ -18,8 +18,9 @@ node tools/dev/run.mjs arena --windowed --boss=torque --boss-brain=on --duel-kit
 
 ## The fight in one paragraph
 
-He is in Rivet's face from the first second. He opens with a jab, chains a cross, and ends the
-combo with a heavy rivet punch or a spin; every blow is told (a cone, a ring, a lane) and the
+He is in Rivet's face from the first second, in bursts: two or three chained blows, then a short
+breath in which he circles at the edge of Rivet's reach (see Rhythm). He opens with a jab, chains a
+cross, and ends the combo with a heavy rivet punch or a spin; every blow is told (a cone, a ring, a lane) and the
 target is fixed when the tell starts. Parry the jab, take the cross and the spin on the guard or get out of
 them (no parry turns those two: violet edge), side-step or parry the punch and hit him while he
 recovers. Swing a blade in his face too long and he
@@ -42,9 +43,10 @@ stands venting steam. Break his stance and finish him.
 | `rivet_burst` | quick | lane 18 m, led 0.3 s | block, or stand behind a car | a kiter (his only reach; phases 1-2) |
 | `wall_kick` | heavy | ring 2.3 m, leaps up to 13 m, led 0.35 s | step out of the ring | a circler, a hider (phase 2 on) |
 | `feint` | - | a jab's cone, no blow | do not roll | a roller, a turtle (phase 2 on) |
+| `hook` | quick | cone 2.8 m, 100 degrees, told 0.6 s (the jab's is 0.45), led 0.3 s | wait for it: parry, block or step back | opens a phrase against a parrier (phase 2 on); never a string's second beat |
 
 Combos (`follows`): jab -> cross / rivet punch / spin; cross -> rivet punch / spin / jab;
-spin -> jab; lunge -> jab / spin; feint -> spin / rivet punch / jab.
+spin -> jab; lunge -> jab / spin; feint -> spin / rivet punch / jab; hook -> cross / spin.
 Openings (`punishes`): a whiff (jab close, lunge from range), a reload (jab, lunge), a roll's end
 (spin, lunge), a broken guard (rivet punch).
 
@@ -53,7 +55,8 @@ Openings (`punishes`): a whiff (jab close, lunge from range), a reload (jab, lun
 - **Zigzag dash.** The brain's dash in (beyond 7 m, or against a kiter) weaves side to side.
 - **Back hop.** Rivet swinging inside 2 m of his skin for 0.22 s (the chain's first hit can
   land): he hops 3.2 m back, once per 2.6 s (shorter while overheated). The chain's next hit
-  whiffs, and a whiff is an opening.
+  whiffs, and a whiff is an opening. Under `--boss-brain` four hops in ten SLIP 65 degrees
+  to one side instead (`hop.side_p`): he comes down on Rivet's flank, still facing him (`TorqueHop`).
 - **A roll never spends a live blow.** While Rivet rolls, a blow whose window is still open
   waits; the spin's ring stays live 0.4 s, longer than a roll's i-frames, so a roll on the spot
   ends inside it. Roll out of the ring (a roll covers 3.2 m, the ring is 2.7 m).
@@ -65,37 +68,144 @@ Openings (`punishes`): a whiff (jab close, lunge from range), a reload (jab, lun
   hop adds heat (more in later phases); at full he is HOT for 6 s (walk x 1.3, gap x 0.5, his
   stance drains x 1.7), then he VENTS for 1.4 s standing in his own steam, and starts cold.
 
+## The overheat is the player's to cause and to cash in (n37)
+
+Every blow Rivet PARRIES adds heat (`heat.per_parry` 0.12, times the phase's factor), on top of the
+heat of his own tells and dashes: a player who turns his blows drives him into the fever sooner.
+Overheated he is faster and breathes less, but his stance drains 1.7 x. When the fever runs out he
+VENTS for 1.4 s, doubled over in his own steam, and through the vent every hit on him takes 1.5 x
+its damage (`heat.vent_k`). Broken (stance at zero) he sags in the same pose until he rises.
+Between phases the pack blows: he rears up and two rings of steam run out across the lot.
+Beaten, the pack blows out: rivets fly, three rings of steam run out, a plume stands over the
+wreck and his plate cools from fever amber to cold steel over two seconds.
+
 ## Phases
 
+The fever shows on him phase by phase (`TorqueBodyView.PHASE_GLOW`): cold steel in `cold`, a warm
+cast and smoking stacks in `running_hot`, half amber in `fever` (full amber whenever he overheats).
+
 1. `cold` (100 %): the grammar. Jab, cross, rivet punch, spin, lunge, burst.
-2. `running_hot` (60 %): adds the wall-kick and the feint; heat builds 1.5 x as fast.
-3. `fever` (28 %): no more burst, he is on Rivet all the time; heat builds 2.4 x as fast.
+2. `running_hot` (60 %): adds the wall-kick, the feint and the hook; phrases of 2-3; heat builds 1.5 x as fast.
+3. `fever` (28 %): no more burst, phrases of 3 and breaths of 0.7-1.0 s; heat builds 2.4 x as fast.
 
-## Body (placeholder)
+## The opening beat (n37)
 
-Under a pitched view: the robot thug's facing card at 0.8 of its size, tinted toward the
-sheet's rust (`TorqueCard`); straight down: the thug's cutout rig. The olive pack and its two
-stacks are drawn on his back (`TorqueFx`); the stacks glow amber and steam with the heat, a
-plume stands over him while he vents, a dash leaves pale ghosts of his body. No sprite of his
-own yet: the reverse-knee legs and rivet-gun forearms of the sheet are not on screen.
+The fight opens on a beat (`phrase.intro_s` 0.9 s, `--boss-brain` only): he rears up, the pack blows
+a ring of steam, and nothing starts. Then he comes.
 
-## Measured (2026-12-06, 10 seeds, bots only, hp 380)
+## Rhythm: phrases and breaths (n37, `TorquePhrase`, `--boss-brain` only)
 
-`--boss-brain=on --duel-kit=on --stance=on`, 160 s cap per run:
+He no longer throws an even stream of blows. He fights in PHRASES and breathes between them
+(`torque.json` `phrase`):
 
-| Style | Wins | Fight (wins) | Taken / fight | Taken / min | Dealt / min | Beyond 12 m | Longest idle |
-|---|---|---|---|---|---|---|---|
-| duel | 9 / 10 | 59-97 s (mean 75) | 60 | 43 | 299 | 0.4 % | 2.5 s |
-| kite | 0 / 10 (91 % dealt) | - | 72 | 27 | 129 | 1.7 % | 2.4 s |
-| orbit | 0 / 10 (88 % dealt) | - | 70 | 26 | 126 | 0.2 % | 2.3 s |
-| hug | 2 / 10 at 158 s | - | 36 | 13 | 141 | 0.2 % | 2.3 s |
-| turtle | 0 / 10, 50 deaths | - | 575 | 224 | 36 | - | 2.4 s |
+- A phrase is 2 chained blows in `cold`, 2-3 in `running_hot`, 3 in `fever` (one more while he is
+  overheated). The heavy rivet punch and the wall-kick end a phrase at once.
+- Then a BREATH of 1.2-1.7 s (`cold`), 1.0-1.4 s, 0.7-1.0 s (`fever`): no blow starts. He breaks off
+  to 3.4 m, the edge of Rivet's reach, and circles him at a prowl (3.2 m/s, the walk cycle on his
+  feet), still hopping back out of a blade swung in his face. It is the player's turn, and it is short.
+- The breath is BAIT: a whiff, a reload or a roll's end inside it cuts it short and the punish comes
+  (jab close, lunge from range).
+- A parry does not stop the string: the next beat still comes, parry that too. But a phrase in which
+  Rivet turned a blow leaves him REBUFFED: he holds his ground inside Rivet's reach for the whole
+  breath (at least 1.2 s), cannot hop away and cannot punish a whiff. That is the opening a parry earns.
+  It shows: his guard is down, he sways, and three pale stars go round his head.
+- From `running_hot` on a string's next beat is sometimes DELAYED (25 % of them, 35 % in the fever):
+  he hangs 0.3-0.45 s in his guard, then the blow is told as always. A parry or a roll pressed on the
+  string's rhythm is early; watch the tell, not the beat.
+- Out of a breath he STEPS IN: one bound at 14 m/s to his striking distance, and the next phrase starts.
+- The vent after an overheat is his breath: he comes out of it attacking.
+- In a breath he broke off for he takes TWO of Rivet's blows, then the breath is over and he answers
+  (rebuffed, he takes them all). He is never a punching bag, and the player can count on it.
+- A breath is a courtesy to a duellist. Rivet beyond 6 m, out of sight, or kiting / circling at range
+  (the habit at its floor) gets none.
 
-Duel, all ten fights: 246 blows blocked, 237 parried, 30 stance breaks, 29 finishers, 20 openings
-punished, 452 chained blows, 72 back hops, 31 overheats. `--stance` off (same flags without it):
-duel wins 10 / 10 in 91-110 s taking 83 a fight (lowest hp left 8-31: tight). No script error in
-any run. The exploit bots dodge perfectly, so they take less per minute than the duel bot; what
-they lose is damage dealt (under half) and the kill inside the cap.
+## The read: he learns this Rivet (n37, `TorqueRead`, `--boss-brain` only)
+
+He remembers how Rivet met each of his last 8 blows: parried, blocked, rolled, or not at all. Once
+4 blows are in that window, an answer that makes up half of it or more is Rivet's HABIT, and the
+next phrase opens on it (`torque.json` `read.vs`):
+
+| Rivet's habit | he opens with | why |
+|---|---|---|
+| parries | the feint, else the delayed hook, else the cross | a parry on the jab's rhythm meets air; no parry turns the cross |
+| blocks | the rivet punch | it breaks a raised guard |
+| rolls | the spin, else the feint | the ring outlasts a roll; a roll spent on a feint is punished |
+
+A Rivet who mixes his answers shows no habit. Then the row that has been getting through (over 60 %
+of its blows, after 3 tries) opens the phrase, and a row Rivet keeps beating never does. The phrase
+after one opened on a read is always the picker's: he answers a habit, he does not become one.
+No dice are rolled for a read, so a fight replays. Telemetry: `moves.opened` (by reason), `moves.read`.
+
+Inside a phrase the picker chooses, but it weighs what he has learned too (`read.fade`, the shared
+hook `BossMoves.pick_k`): once a row has 3 blows behind it, its pick weight is scaled from 0.15
+(Rivet beats it every time: blocked, parried, rolled or dodged) up to 1 (it gets through 60 % of the
+time or more), by its smoothed clean record (lands + 1) / (tries + 2). The feint is bait and keeps
+no record. A spin Rivet blocks every time soon comes out at a fifth of its weight or less; a row
+that starts landing again comes back.
+
+## The ward: his forearms against a gun (n37, `TorqueWard`, `--boss-brain` only)
+
+Between blows, on his feet and facing Rivet (70 degrees either side), a round that meets him is
+turned on his forearms: it takes 0.35 of its damage, he snaps into the guard pose and a steel spark
+flies. Committed (a tell, a live blow, a recovery), rebuffed, hopping, venting, down, or shot from
+behind, he takes all of it; a blade is never warded. So a gun on Torque is a timing weapon: shoot
+him when he has thrown something, or get behind him. Telemetry: `moves.warded`.
+
+## Grounding (n37, `TorqueGait`, `TorqueDust`, render only)
+
+Beyond a prowl he never slides a walk pose: he BOUNDS. Sideways or backwards at a prowl (the
+breath's circle) he SHUFFLES like a boxer: small quick skips in his guard pose, square to Rivet
+(the walk cycle only plays when he walks the way he faces). The dash and the step-in are low bounds
+(2.4 m, a footfall puff each), the hop back one arc, the spin's dart a skip, the wall-kick's second
+half one high leap, the lunge a low charge; a blow that shoves him skids his soles and leaves scuffs.
+The card lifts, leans into travel and squashes on landing; his contact shadow shrinks in the air; a
+landing throws a ring of grit. The card walks at his own size (the sheet cycles in its full-size
+space and is scaled about the world origin). A tell or live blow keeps its pose when Rivet hits him
+(the hit sheet no longer hides the tell). The spin whirls one and a half turns over its live window.
+A walk toward a far Rivet that a car or crate stops now goes round it (`TorqueFootwork.unstick`).
+His blows flash (`TorqueStrikeFx`): a thrust streak and muzzle spark on the jab, cross and hook, a
+rivet down the punch's lane, a string of rivets on the burst, a sweeping arc round the spin, speed
+lines on the lunge, a shock ring with cracks where the wall-kick lands. Motion is cream and steel;
+only a fired rivet is amber. A HEAVY tell (the rivet punch, the wall-kick) charges on his body: an amber glow that grows while a ring tightens onto it, so heavy and quick read apart without the floor. Standing he breathes (his height swells 1.8 % every 1.1 s). Nearer the camera than Rivet he is drawn over Rivet's rig, farther he is drawn under it. Forwards faster than 4.5 m/s he RUNS in low bounds (the walk cycle
+would blur).
+Measure: `node tools/bosses/take.mjs --boss=torque --out=build/take/x --bot=humanduel --movie`
+then `node tools/bosses/ground.mjs build/take/x`.
+
+## Body (his own sheets, n37)
+
+Under a pitched view he wears sheets of his own (`TorqueWardrobe`):
+`project/features/bosses/torque/art/p70/` holds the thug's three p70 sheets (walk, attack, hit)
+restyled cell for cell into Torque (reverse-knee legs, two rivet-gun forearms, the olive pack with
+its two stacks), generated and then cut onto the thug cells' foot anchors, so they keep the thug's
+file names and anchor tables. Provenance: `steam/ai-provenance/2026-12.jsonl`; the art director's
+alignment log is `gtai-masters/n37/torque/art/align.txt`. There is no 55-degree set yet: under the
+boss camera the 70-degree sheets stand in (`TorqueWardrobe.FALLBACK`). His frame is leaner than
+the thug's bulk in the same cells, so his own sheets draw at `OWN_K` 1.25 of `card_k` and he stands
+about Rivet's height. The sheets draw the pack, so `TorqueFx` adds only its steam. Beaten, he does not
+switch to the thug's fall sheet (another robot's body): he rears back in his own drawing and
+topples onto his side about his feet (`TorqueTopple`: 16 ticks, a 0.12 rad rebound, drawn at 0.8
+of his height lying), a landing ring of dust, and the blow-out's rivets and plume leave from his pack. With no file of his own (straight down, or the folder removed) he wears the thug's card
+in charcoal and hazard amber, and straight down the thug's cutout rig.
+
+## Measured (2026-12-11, n37, bots only, hp 380, 160 s cap)
+
+`--boss-brain=on --duel-kit=on --stance=on`, `node tools/bosses/numbers.mjs --boss=torque --quit=9600 ...`
+(evidence/bosses/n37-*-torque.json). Base = the tree at 22:00 on 2026-12-10 (`n37-base`).
+
+| Bot | Base | Now (`n37-c10` unless said) |
+|---|---|---|
+| humanduel (reads 70 % of tells) | 3/3, 104.5 s, taken 288, 8 deaths in 3, 47 picks/min | 6/6, 71 s (57-91), taken 171, 7 deaths in 6, 38.5 picks/min |
+| duel (perfect read) | 3/3, 77 s, taken 57 | 3/3, 67 s, taken 33 |
+| hug (perfect dodge, point blank, gun) | 3/3 in 155 s, taken 50 | 0/3, 90 % dealt, taken 40 (`n37-c6`) |
+| kite (perfect dodge) | 0/3, taken 121 | 0/3, 82 % dealt, taken 67 (`n37-c6`) |
+| orbit (perfect dodge) | 0/3, 82 % dealt, taken 105 | 0/2, 83 % dealt, taken 105 (`n37-c5b`) |
+| hug, read like a person (`--bot-human`) | not measured | 0/3, 66 % dealt, taken 412, 3-4 deaths a fight |
+| kite, read like a person | not measured | 0/3, 50 % dealt, taken 381, 2-4 deaths a fight |
+
+Dead time (calm stretches < 0.5 / 0.5-1 / 1-2 / >= 2 s), humanduel: base 193/19/33/1 over 3 fights (79 % under
+half a second), now 180/57/57/15 over 6 (58 %). Grounding (`tools/bosses/ground.mjs` on a filmed take): moving
+ticks with no stepping pose or pose of his own 89-90 % at base, 0-2 % now.
+The gauntlet boss wave (he is its candidate): evidence/bosses/n37-gauntlet-torque.json.
 
 Re-measure with
 

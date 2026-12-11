@@ -49,6 +49,18 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 	brain.mover.step(f, brain)
 
 
+## Under --boss-brain, after brain_step: true = no blow starts this tick (a boss script's own
+## rhythm: Torque's breath between phrases). Default: the picker is never held.
+func holds_pick(_f: BossFight, _brain: BossBrain) -> bool:
+	return false
+
+
+## Under --boss-brain: the picker's factor on row `id`'s weight (a boss script that learns which
+## of its rows Rivet beats: Torque). Default 1: the table's weights as they are.
+func pick_k(_id: StringName) -> float:
+	return 1.0
+
+
 ## Each tick of the active window. Return true when the target is struck this tick (the fight
 ## lands the damage once per attack).
 func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:

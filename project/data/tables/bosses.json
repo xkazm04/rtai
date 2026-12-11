@@ -2218,6 +2218,9 @@
         "cross": {
           "active_s": 0.1,
           "aim_lock_s": 0.1,
+          "answers": {
+            "hug": 0.3
+          },
           "arc_deg": 70,
           "blockable": true,
           "cooldown_s": 0.6,
@@ -2248,7 +2251,7 @@
           "recovery_s": 0.3,
           "shape": "cone",
           "tier": "quick",
-          "weight": 1.5,
+          "weight": 2.2,
           "windup_s": 0.45
         },
         "feint": {
@@ -2285,6 +2288,41 @@
           "shape": "cone",
           "weight": 0.6,
           "windup_s": 0.4
+        },
+        "hook": {
+          "active_s": 0.1,
+          "aim_lock_s": 0.1,
+          "answers": {
+            "orbit": 0.5
+          },
+          "arc_deg": 100,
+          "blockable": true,
+          "cooldown_s": 1.4,
+          "damage": 10,
+          "doc": "The delayed beat: the forearm hangs a moment longer than the jab's before it comes round, wide. A parry pressed on the jab's rhythm meets air; wait for it (a parry still turns it), block it or step back. It opens a phrase (never a string's second beat) and chains into the cross or the spin.",
+          "follows": [
+            {
+              "id": "cross",
+              "within_s": 0.25
+            },
+            {
+              "id": "spin_kick",
+              "within_s": 0.25
+            }
+          ],
+          "guard_drain": 30,
+          "lead_s": 0.3,
+          "max_m": 3.6,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.35,
+          "range_m": 2.8,
+          "recovery_s": 0.35,
+          "shape": "cone",
+          "tier": "quick",
+          "weight": 2,
+          "windup_s": 0.6
         },
         "jab": {
           "active_s": 0.1,
@@ -2328,7 +2366,7 @@
           "recovery_s": 0.25,
           "shape": "cone",
           "tier": "quick",
-          "weight": 3,
+          "weight": 2.5,
           "windup_s": 0.45
         },
         "lunge": {
@@ -2404,6 +2442,8 @@
           "aim_lock_s": 0.1,
           "answers": {
             "hug": 0.5,
+            "kite": -0.8,
+            "orbit": -0.5,
             "roll_spam": 2,
             "turtle": 4
           },
@@ -2430,7 +2470,7 @@
           "active_s": 0.4,
           "aim_lock_s": 0.1,
           "answers": {
-            "behind": 20,
+            "behind": 30,
             "hug": 1.2,
             "kite": 2,
             "orbit": 2,
@@ -2463,7 +2503,7 @@
           "shape": "circle",
           "snap": true,
           "tier": "quick",
-          "weight": 1,
+          "weight": 0.68,
           "windup_s": 0.5
         },
         "wall_kick": {
@@ -2533,7 +2573,7 @@
             "cooldown_s": 3,
             "move": "spin_kick",
             "on": "hug",
-            "range_m": 4
+            "range_m": 1.3
           }
         ],
         "strafe_k": 0.7,
@@ -2568,7 +2608,8 @@
             "lunge",
             "rivet_burst",
             "wall_kick",
-            "feint"
+            "feint",
+            "hook"
           ],
           "doc": "The pack vents: he feints, and kicks off the cars to come down ahead of a circler or over a hider's cover. Heat builds faster.",
           "gap_s": 0.3,
@@ -2584,7 +2625,8 @@
             "spin_kick",
             "lunge",
             "wall_kick",
-            "feint"
+            "feint",
+            "hook"
           ],
           "doc": "The fever: no more burst, he is on Rivet all the time and overheats again and again (faster, but his stance drains faster).",
           "gap_s": 0.2,

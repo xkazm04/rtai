@@ -33,7 +33,7 @@ static func pick(
 		why = NONE
 		if fight.t >= gap(fight):
 			pool = _ready(fight, read.dist)
-	var a: BossAttack = _roll(pool, habits, rng)
+	var a: BossAttack = _roll(pool, habits, rng, fight.moves)
 	if a != null and brain != null:
 		brain.why = credit(a, habits) if why == NONE else why
 	return a
@@ -86,17 +86,18 @@ static func _chain(fight: BossFight, dist: float) -> Array[BossAttack]:
 	return out
 
 
+## `moves` (may be null) scales each row by its pick_k (1 for every boss but one that learns).
 static func _roll(
-	pool: Array[BossAttack], habits: BossHabits, rng: RandomNumberGenerator
+	pool: Array[BossAttack], habits: BossHabits, rng: RandomNumberGenerator, moves: BossMoves = null
 ) -> BossAttack:
 	var total: float = 0.0
 	for a: BossAttack in pool:
-		total += weight(a, habits)
+		total += weight(a, habits) * (moves.pick_k(a.id) if moves != null else 1.0)
 	if total <= 0.0:
 		return null
 	var roll: float = rng.randf() * total
 	for a: BossAttack in pool:
-		roll -= weight(a, habits)
+		roll -= weight(a, habits) * (moves.pick_k(a.id) if moves != null else 1.0)
 		if roll <= 0.0:
 			return a
 	return pool.back()

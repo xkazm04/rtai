@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-31",
+  "owner_area": "03",
+  "purpose": "n37 torque: a filmed take of a boss fight in the dev arena with the boss's own numbers per tick",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/bosses/take.mjs"
+  ]
+}
