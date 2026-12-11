@@ -112,10 +112,13 @@ func _draw() -> void:
 					_throw(at, t, hand, k)
 
 
-## Ticks of breath he has left (KingRhythm): he flips a coin through it.
+## Ticks of breath he has left (KingRhythm): he flips a coin through it, and over a beaten Rivet.
 func _breathing() -> int:
 	var km: KingMoves = fight.moves as KingMoves
-	return km.wits.rhythm.left if km != null and fight.state == BossFight.State.IDLE else 0
+	if km == null or fight.state != BossFight.State.IDLE:
+		return 0
+	var beaten: bool = fight.brain != null and fight.brain.seen.hp_frac <= 0.0
+	return 1 if beaten else km.wits.rhythm.left  # over a beaten Rivet he flips it too
 
 
 ## Rivet's parry turned this blow (KingWits.met).

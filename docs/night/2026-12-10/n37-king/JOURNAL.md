@@ -208,3 +208,7 @@ one change, filmed, tested and committed.
 - 01:20 his landings (slam, step-down, the roar's stomps) kick the print's own plate shock (`PlateShock.kick`, 4 px,
   9 ticks: the game's blast effect, no new colour). NOT confirmed on film: the take I cut frames from had no slam
   at the ticks I expected (the sim moved with the knock). If it reads wrong, `SHOCK_PX = 0` turns it off.
+- 01:30 Filmed the step-down (c21): he leaves the throne in an arc and lands beside the car; it takes 1.3 s and reads
+  floaty (the horizontal part is the base's lerp, shared with the flag-off fight: left alone). He also flips his
+  coin while Rivet is down (the wait for the respawn used to be a statue).
+- c16 numbers (cafb2c2f1, with the knock, 5 seeds): duel 5/5 59.3 s taken 27.8; humanduel 5/5 63.1 s taken 135.8.
