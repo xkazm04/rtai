@@ -245,3 +245,13 @@ one change, filmed, tested and committed.
   live tree): 0-3 swaps a fight, duel taken 13.6, humanduel 133.1: visible adaptation, no difficulty. Kept.
 - What would make a perfect parrier pay is a blow that is neither parried nor walked out of for free: not found
   tonight without breaking a doctrine line (every blow told and answerable). Left as a call for the owner.
+
+## Session 2 (06:30 -, Claude Opus 5.5): the first session died at ~02:40 on a rate limit
+- Found untracked: `calls.md` (the owner calls, drafted 02:30: kept, it feeds the report), `report_fill.mjs` (a
+  report helper: moved out of the repo), `evidence/bosses/n37-final-king.json` (written 02:51). That file is NOT a
+  final measurement: its duel and humanduel rows are cycle 20's (ac893eb9c, live tree), its orbit / hug / kite rows
+  are byte for byte c18's (copied, not re-run). Renamed to `n37-c20-king.json` (label `n37-c20`); the real final
+  numbers are run at close-out.
+- Base -> c20, honestly: the numbers barely moved. humanduel taken 152 -> 133, deaths 3 -> 3, ttk 67 -> 65; duel
+  taken 17 -> 14; orbit 54 -> 81; hug 273 -> 264; kite 133 -> 138; entropy ~2.6 -> ~3.1 (duel bots); idle share
+  ~0.42 both; humanduel dead stretches >= 2 s 4 -> 8. Most of the night's change is in what is drawn and felt.
