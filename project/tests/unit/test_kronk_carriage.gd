@@ -96,3 +96,9 @@ func test_the_storm_rises_he_draws_himself_up() -> void:
 	assert_gt(KronkPoses.magnet(_fight).z, KronkPoses.REST_H_M + 2.0, "the magnet over him")
 	_fight.t = int(KronkCarriage.ROAR_TICKS)
 	assert_almost_eq(_pose().z, 0.0, 0.01, "and comes back down before the storm begins")
+
+
+func test_a_hit_lights_him_cream_not_orange() -> void:
+	var f: Color = KronkCarriage.FLASH
+	assert_gt(f.v, 1.0, "brighter")
+	assert_lt(f.r - f.b, 0.1, "no warm cast: amber is fire in the colour law")

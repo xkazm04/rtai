@@ -338,3 +338,11 @@ Committed 02:27 as f9edb55ee (his own body). Keeper: `gtai-masters/n37/kronk/a3_
   reactions 22 / 49 (26 / 61). Reading: a Rivet who no longer shoves him out of his own reach every blow has
   him in reach for the next blow and is not walking back in after each combo; Kronk's answers start from where
   he stands, so fewer of them expire. The human bot is inside the brief's band (1 death a fight, ttk 74 s).
+
+## 07:25 cycle 12: a hit lights him cream, not orange
+
+- In the full fight's contact sheet he was a saturated orange in 5 of 32 sampled frames: the hit flash was a
+  warm gain (1.5, 1.3, 1.1) on rust legs and a brown trunk, and under steady fire (a hit every 0.3-0.5 s,
+  5-tick flash) it stayed on. Orange-amber is fire in the colour law. Now `KronkCarriage.FLASH` (1.32, 1.3,
+  1.26): a cream lift (test). Before | after at the same tick:
+  `gtai-masters/n37/kronk/b7_hit_flash_before_top_after_bottom_t486-488.png`.

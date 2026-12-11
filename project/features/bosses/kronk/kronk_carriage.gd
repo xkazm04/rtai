@@ -27,6 +27,9 @@ const ROAR_TICKS: float = 110.0
 const BEHIND_M: Vector2 = Vector2(2.8, 8.0)
 const SEE_THROUGH: float = 0.55
 const HURT_FLASH: int = 5
+## A hit lights him cream, not warm: a warm gain on his rust read as an orange (fire) glow that
+## stayed on under steady fire.
+const FLASH: Color = Color(1.32, 1.3, 1.26)
 
 
 ## The trunk's lean (x, y) and sink (z) for `f` now; `from_rivet` is the unit vector Rivet -> him.
@@ -102,6 +105,6 @@ static func shade(f: BossFight, see: float) -> Color:
 	elif f.state == BossFight.State.DOWN:
 		c = c.darkened(0.2)
 	if f.now() - f.body.hurt_tick < HURT_FLASH:
-		c = Color(1.5, 1.3, 1.1)
+		c = FLASH
 	c.a = 1.0 - SEE_THROUGH * see
 	return c
