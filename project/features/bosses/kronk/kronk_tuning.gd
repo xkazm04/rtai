@@ -51,6 +51,8 @@ var shrug_ticks: int = 24
 var shoved_k: float = 1.0
 ## After a heavy blow's recovery the next pick waits only this long (ticks), not the gap.
 var heavy_gap_ticks: int = 3
+## The blow after a lurch's landing is one of these when one fits (KronkMoves._after_landing).
+var land_rows: Array[StringName] = []
 ## The magnet in the ground after a slam (`magnet`): how long it can be hit, its size, the share
 ## of that damage Kronk takes, the damage that jams it, how long, and the rows a jam turns off.
 var magnet_stuck_ticks: int = 48
@@ -165,6 +167,8 @@ static func _read_weight(t: DataTable, s: KronkTuning) -> void:
 	s.shrug_ticks = BossAttack.ticks(t.num(w, "shrug_s"))
 	s.shoved_k = t.num(w, "shoved_k")
 	s.heavy_gap_ticks = BossAttack.ticks(t.num(w, "heavy_gap_s"))
+	for v: Variant in w.get("land_rows", []):
+		s.land_rows.append(StringName(str(v)))
 
 
 static func _read_magnet(t: DataTable, s: KronkTuning) -> void:

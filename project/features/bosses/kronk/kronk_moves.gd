@@ -30,6 +30,8 @@ var shove_left: float = 0.0
 ## hit-stop and shake); -1 before the first.
 var hit_tick: int = -1
 var hit_heavy: bool = false
+## Landings whose next blow was a land row (the lurch's follow-up).
+var land_follows: int = 0
 var _heaps: Array[Rect2] = []
 var _heavy_done: bool = false
 var _duel: bool = false
@@ -76,6 +78,9 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 		_heavy_done = false
 	stride.eager = magnet.jammed(f.now())  # no magnet: he has to come in
 	stride.step(f, brain, tuning)
+	if stride.just_landed:
+		stride.just_landed = false
+		land_follows += KronkLanding.follow(f, brain.seen.dist, tuning.land_rows)
 
 
 ## His own arena body besides the halo: the magnet while it is in the ground (BossHook keeps
@@ -149,6 +154,7 @@ func telemetry() -> Dictionary:
 		"halo": halo.count(),
 		"lurches": stride.lurches,
 		"backsteps": stride.backsteps,
+		"land_follows": land_follows,
 		"magnet_hits": magnet.hits,
 		"magnet_taken": magnet.taken,
 		"jams": magnet.jams,

@@ -346,3 +346,21 @@ Committed 02:27 as f9edb55ee (his own body). Keeper: `gtai-masters/n37/kronk/a3_
   5-tick flash) it stayed on. Orange-amber is fire in the colour law. Now `KronkCarriage.FLASH` (1.32, 1.3,
   1.26): a cream lift (test). Before | after at the same tick:
   `gtai-masters/n37/kronk/b7_hit_flash_before_top_after_bottom_t486-488.png`.
+
+## 07:30 cycle 13: he bounds in and strikes (the blow after a lurch's landing)
+
+- `KronkMoves._after_landing` (sim, brain only): when the landing beat ends and one of `weight.land_rows`
+  fits Rivet and is off its cooldown, the other rows wait one tick, so the pick made on the landing is a land
+  row (no shared edit; tests: a landing beside Rivet picks a land row, a far one holds nothing back).
+- First with stomp and jab only (n37-c11, all five bots): it fired 0 times in 15 duel lurches and 1-4 times in
+  9-41 flank lurches: after a lurch Rivet is usually past 4.4 m (stomp) and 6.2 m (jab). A lurch is the gap
+  closer for a runner, so the sweep (9.5 m) joined the rows (n37-c12f, orbit + kite): 9 of 19 orbit lurches and
+  12 of 87 kite lurches now flow into a blow. Against the kiter most landings are still 14 m short (a 5 m bound
+  does not catch a 7 m/s runner; the pull and the hurl are his answer there).
+- n37-c11 (stomp + jab rows): duel 3/3 ttk 70.4 taken 42.2 deaths 0; humanduel 3/3 ttk 74.0 taken 171.3
+  deaths 4; orbit 2/2 209.8 / 181 / 2; hug 2/2 201.1 / 392.5 / 6; kite 2/2 223.1 / 186 / 2. With the sweep
+  (n37-c12f): orbit 2/2 197.6 / 187.5 / 1; kite 1/2 downed inside 240 s, taken 245, 3 deaths. Within the seed
+  noise I have seen all night for these bots; the effect is in how a lurch ends, not in the totals.
+- Seen (`build/film/b8-follow`, kite bot, t1326-1436): he lands beside Rivet, turns, and the sweep's fan comes
+  over him about 0.7 s after the landing. Still:
+  `gtai-masters/n37/kronk/b8_lurch_then_sweep_kite_t1326-1436.png`.

@@ -19,6 +19,8 @@ var lurch: Lurch = Lurch.NONE
 var beat: int = 0
 ## The tick of the last landing (the view's heavy footfall), -1 before the first.
 var landed_tick: int = -1
+## The landing beat ended this tick: the next blow is picked now (KronkMoves reads and clears it).
+var just_landed: bool = false
 ## Where the lurch under way will come down (fixed when the crouch begins).
 var land_at: Vector2 = Vector2.ZERO
 ## The storm (KronkMoves.phase_entered): the landing is a quake of this radius (0 = none), and
@@ -126,6 +128,7 @@ func _lurch(f: BossFight, w: KronkTuning) -> void:
 		Lurch.LAND:
 			if beat >= w.land_ticks:
 				_enter(Lurch.NONE)
+				just_landed = true
 				f.t = maxi(f.t, BossPicker.gap(f))  # the landing sets up a blow: no gap
 
 

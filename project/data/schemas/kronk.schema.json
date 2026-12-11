@@ -450,6 +450,13 @@
           "minimum": 0,
           "type": "number"
         },
+        "land_rows": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
         "land_s": {
           "maximum": 2,
           "minimum": 0,
@@ -483,6 +490,7 @@
         "crouch_s",
         "headroom_m",
         "heavy_gap_s",
+        "land_rows",
         "land_s",
         "lead_s",
         "lurch_min_m",

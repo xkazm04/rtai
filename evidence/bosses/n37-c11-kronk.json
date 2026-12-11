@@ -1,0 +1,102 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "kronk",
+  "label": "n37-c11",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "quit_after": 14400,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on"
+  ],
+  "bots": {
+    "duel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 70.4,
+      "taken_mean": 42.2,
+      "deaths": 0,
+      "script_errors": 0,
+      "idle_share": 0.397,
+      "idle_longest_mean_s": 1,
+      "far_share": 0.006,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 32.4,
+        "repeat_share": 0,
+        "entropy_bits": 2.55,
+        "react_mean_ticks": 13.2,
+        "react_p50_ticks": 9.3,
+        "react_samples": 110,
+        "instant_n": 27,
+        "instant_missed": 67,
+        "instant_mean_ticks": 23.2,
+        "instant_p50_ticks": 29.7,
+        "dead_hist": {
+          "lt_0.5s": 38,
+          "0.5-1s": 82,
+          "1-2s": 0,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "picks": {
+          "claw_back": 24,
+          "claw_jab": 27,
+          "crane_sweep": 11,
+          "magnet_slam": 31,
+          "magnet_slam_slow": 5,
+          "magnet_slam_twin": 6,
+          "scrap_hurl": 2,
+          "stomp": 7,
+          "magnet_pull": 1
+        }
+      }
+    },
+    "humanduel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 74,
+      "taken_mean": 171.3,
+      "deaths": 4,
+      "script_errors": 0,
+      "idle_share": 0.396,
+      "idle_longest_mean_s": 2.7,
+      "far_share": 0.15,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 31.2,
+        "repeat_share": 0,
+        "entropy_bits": 2.574,
+        "react_mean_ticks": 8.9,
+        "react_p50_ticks": 6.7,
+        "react_samples": 103,
+        "instant_n": 30,
+        "instant_missed": 63,
+        "instant_mean_ticks": 13.8,
+        "instant_p50_ticks": 12.3,
+        "dead_hist": {
+          "lt_0.5s": 50,
+          "0.5-1s": 74,
+          "1-2s": 0,
+          "ge_2s": 3
+        },
+        "dead_ge_2s_share": 0.024,
+        "picks": {
+          "claw_back": 21,
+          "claw_jab": 31,
+          "crane_sweep": 10,
+          "magnet_pull": 5,
+          "magnet_slam": 32,
+          "magnet_slam_twin": 4,
+          "scrap_hurl": 4,
+          "stomp": 5,
+          "magnet_slam_slow": 2
+        }
+      }
+    }
+  }
+}
