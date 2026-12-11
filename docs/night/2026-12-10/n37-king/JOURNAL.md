@@ -234,3 +234,14 @@ one change, filmed, tested and committed.
 ## Cycle 19 (02:00 -): the step-down is a jump
 - Under the duel he sits through the stall and leaps in the last 0.7 s of the transition (was a 1.4 s float beside
   the throne, seen in the c21 take). The flag-off step is untouched (`STEP_FROM_K`).
+- c18 numbers (ac5f95cfa, with the mass change, seeds 1-3): duel 3/3 54.8 s taken 13.9; humanduel 3/3 64.7 s taken
+  135.7, 3 deaths; orbit 81.3, hug 264 (6 deaths), kite 138 (2 deaths) as c17 (shooters do not shove him).
+  HONEST READING: the mass change (he stays in Rivet's reach) and the knock (Rivet is thrown out of the follow-up)
+  both made him EASIER for the perfect bot: taken 44.7 at c12 -> 27.8 with the knock -> 13.9 with the mass; the base
+  was 17.2. The human bot is at 136 (base 152). He is again the boss a perfect parrier takes almost nothing from.
+
+## Cycle 20 (02:12 - 02:35): he stops feeding a parrier
+- `memory.swap`: a parried jab turns the wind-up reaction into the slam until the memory fades. Measured (seeds 1-3,
+  live tree): 0-3 swaps a fight, duel taken 13.6, humanduel 133.1: visible adaptation, no difficulty. Kept.
+- What would make a perfect parrier pay is a blow that is neither parried nor walked out of for free: not found
+  tonight without breaking a doctrine line (every blow told and answerable). Left as a call for the owner.

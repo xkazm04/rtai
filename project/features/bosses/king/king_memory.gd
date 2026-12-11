@@ -17,6 +17,8 @@ var keep: float = 1.0
 var k: float = 0.0
 var least: float = 1.0
 var most: float = 1.0
+## {from, to, below}: KingWits swaps a reaction's move while `from` is remembered under `below`.
+var swap: Dictionary = {}
 var score: Dictionary[StringName, float] = {}
 var tally: Dictionary[StringName, int] = {LANDED: 0, BLOCKED: 0, PARRIED: 0, MISSED: 0}
 var _base: Dictionary[StringName, float] = {}
@@ -29,6 +31,7 @@ func _init(cfg: Dictionary = {}) -> void:
 	k = BossAttack.opt(cfg, "k", 0.0)
 	least = BossAttack.opt(cfg, "min", 1.0)
 	most = BossAttack.opt(cfg, "max", 1.0)
+	swap = BossAttack.opt_object(cfg, "swap")
 
 
 func on() -> bool:

@@ -114,6 +114,30 @@
           "maximum": 1,
           "minimum": -1,
           "type": "number"
+        },
+        "swap": {
+          "additionalProperties": false,
+          "properties": {
+            "below": {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            "from": {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "to": {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "from",
+            "to",
+            "below"
+          ],
+          "type": "object"
         }
       },
       "required": [

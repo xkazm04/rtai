@@ -296,3 +296,10 @@ third hit of a chain shoved him a metre, and the throne-car skidded the same way
 1: the share of a melee blow's shove a body takes; `PlayerMelee` multiplies by it) is 0.35 for him on foot
 (`king.json` `stride.shove_k`) and 0 for the car (`car.shove_k`). After: 4 m of shove in the same 17 s, and the
 speed pops (a change of more than 4 m/s in a tick) fall from 82-88 to 53 a minute.
+
+### He stops feeding a parrier (cycle 20)
+`king.json` `memory.swap` {from `press_jab`, to `duel_slam`, below 0.65}: while the jab is remembered under 0.65
+(one parry does it; it fades back over about four blows), the reactions that threw the jab throw the slam instead:
+parry his jab, and your next wind-up in his face is answered by the leap no parry takes (`KingWits._adapt`).
+Measured, seeds 1-3: 0-3 swaps a fight; the perfect duel bot is not hurt by it (taken 13.9 -> 13.6: it leaves the
+ring every time), the human bot is the same (135.7 -> 133.1). It is adaptation a player can see, not difficulty.

@@ -10,11 +10,13 @@ var memory: KingMemory = KingMemory.new()
 ## How the blow he is recovering from was met (KingMemory's outcome; &"" before any): the view
 ## shows a parried plate knocked aside.
 var met: StringName = &""
+var swaps: int = 0
 var _base: Dictionary = {}
 var _was_state: BossFight.State = BossFight.State.IDLE
 var _was_t: int = 0
 var _blocked: int = 0
 var _freed: bool = false
+var _swapped: Array[BossReactions.Row] = []
 ## The movement block whose gap a breath stretched, and the gap it had.
 var _stretched: Dictionary = {}
 var _gap: float = 0.0
@@ -33,6 +35,7 @@ func enter(f: BossFight, row: Dictionary) -> void:
 	rhythm.breaths = breaths  # the fight's count, for the telemetry
 	rhythm.set_from(BossAttack.opt_object(row, "rhythm"))
 	_stretched = {}
+	_swapped = []
 	if f.brain != null and f.spec.brain.has("reactions"):
 		var was: BossReactions = f.brain.reactions
 		f.brain.reactions = BossReactions.new(f.spec.brain)
@@ -53,10 +56,31 @@ func watch(f: BossFight) -> void:
 		var blocked: bool = brain != null and brain.blocked > _blocked
 		met = KingMemory.outcome(f.landed, parried, blocked)
 		memory.note(f.spec, a, met)
+		_adapt(brain)
 	_blocked = brain.blocked if brain != null else 0
 	_freed = _freed or (f.state == BossFight.State.IDLE and _was_state != BossFight.State.IDLE)
 	_was_state = f.state
 	_was_t = f.t
+
+
+## What Rivet keeps beating he stops feeding him (king.json memory.swap): while the row `from`
+## is remembered under `below`, the reactions that threw it throw `to` instead (a parried jab
+## answers the next wind-up with the slam, which no parry takes), and back once it has faded.
+func _adapt(brain: BossBrain) -> void:
+	var swap: Dictionary = memory.swap
+	if brain == null or swap.is_empty():
+		return
+	var from: StringName = StringName(str(swap.get("from", "")))
+	var to: StringName = StringName(str(swap.get("to", "")))
+	var beaten: bool = memory.factor(from) <= BossAttack.opt(swap, "below", 0.0)
+	for r: BossReactions.Row in brain.reactions.rows:
+		if r.move == (from if beaten else to) and (beaten or _swapped.has(r)):
+			r.move = to if beaten else from
+			if beaten:
+				_swapped.append(r)
+				swaps += 1
+			else:
+				_swapped.erase(r)
 
 
 ## Between blows on foot. True when he spent the tick breathing (he moved himself).
@@ -95,7 +119,7 @@ func _relax(f: BossFight) -> void:
 
 
 func telemetry() -> Dictionary:
-	return {"breaths": rhythm.breaths, "memory": memory.tally.duplicate()}
+	return {"breaths": rhythm.breaths, "memory": memory.tally.duplicate(), "swaps": swaps}
 
 
 func write_state(out: StreamPeerBuffer) -> void:

@@ -151,3 +151,30 @@ func test_after_a_full_string_he_breathes_and_still_answers_an_opening() -> void
 	assert_almost_eq(
 		BossAttack.opt(f.spec.brain, "gap_s", 0.0), base_gap, 0.0001, "the gap is back"
 	)
+
+
+func test_a_parried_jab_turns_his_answer_to_a_wind_up_into_the_slam() -> void:
+	var f: BossFight = _fight(1)
+	var km: KingMoves = f.moves as KingMoves
+	var row: BossReactions.Row = null
+	for r: BossReactions.Row in f.brain.reactions.rows:
+		if r.on == &"windup":
+			row = r
+	assert_eq(row.move, &"press_jab", "a wind-up gets the jab")
+	var jab: BossAttack = f.spec.attacks[&"press_jab"]
+	f.attack = jab
+	f.state = BossFight.State.ACTIVE
+	f.t = 2
+	km.wits.watch(f)
+	f.landed = true
+	f.state = BossFight.State.RECOVER  # cut short: parried
+	f.t = 1
+	km.wits.watch(f)
+	assert_eq(
+		row.move, &"duel_slam", "parried: the next wind-up is answered by a blow no parry takes"
+	)
+	assert_eq(km.wits.swaps, 1)
+	for i: int in 8:  # other blows land; the memory of the parry fades
+		km.wits.memory.note(f.spec, f.spec.attacks[&"duel_slam"], KingMemory.LANDED)
+	km.wits._adapt(f.brain)
+	assert_eq(row.move, &"press_jab", "and back to the jab once it has faded")
