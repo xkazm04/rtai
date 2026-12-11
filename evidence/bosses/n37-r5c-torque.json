@@ -136,6 +136,89 @@
           "hook": 4
         }
       }
+    },
+    "orbit": {
+      "n": 3,
+      "downed": 0,
+      "ttk_mean_s": null,
+      "taken_mean": 74.7,
+      "deaths": 0,
+      "script_errors": 0,
+      "idle_share": 0.396,
+      "idle_longest_mean_s": 2.4,
+      "far_share": 0.006,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 37.9,
+        "repeat_share": 0.013,
+        "entropy_bits": 2.602,
+        "react_mean_ticks": 56.6,
+        "react_p50_ticks": 58,
+        "react_samples": 233,
+        "instant_n": 0,
+        "instant_missed": 15,
+        "instant_mean_ticks": null,
+        "instant_p50_ticks": null,
+        "dead_hist": {
+          "lt_0.5s": 210,
+          "0.5-1s": 86,
+          "1-2s": 31,
+          "ge_2s": 8
+        },
+        "dead_ge_2s_share": 0.024,
+        "picks": {
+          "cross": 26,
+          "feint": 11,
+          "hook": 16,
+          "jab": 52,
+          "lunge": 44,
+          "rivet_punch": 39,
+          "spin_kick": 105,
+          "wall_kick": 10
+        }
+      }
+    },
+    "kite": {
+      "n": 3,
+      "downed": 0,
+      "ttk_mean_s": null,
+      "taken_mean": 67.3,
+      "deaths": 1,
+      "script_errors": 0,
+      "idle_share": 0.422,
+      "idle_longest_mean_s": 2.5,
+      "far_share": 0.036,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 34.8,
+        "repeat_share": 0.033,
+        "entropy_bits": 2.654,
+        "react_mean_ticks": 59.9,
+        "react_p50_ticks": 61,
+        "react_samples": 193,
+        "instant_n": 0,
+        "instant_missed": 15,
+        "instant_mean_ticks": null,
+        "instant_p50_ticks": null,
+        "dead_hist": {
+          "lt_0.5s": 166,
+          "0.5-1s": 88,
+          "1-2s": 44,
+          "ge_2s": 10
+        },
+        "dead_ge_2s_share": 0.032,
+        "picks": {
+          "cross": 34,
+          "feint": 5,
+          "hook": 9,
+          "jab": 38,
+          "lunge": 49,
+          "rivet_burst": 4,
+          "rivet_punch": 33,
+          "spin_kick": 92,
+          "wall_kick": 14
+        }
+      }
     }
   }
 }

@@ -286,3 +286,18 @@ taking 15-30 minutes, not 60-90; there is far more night left than the labels su
 - Shared edits: boss_moves.gd (+pick_k, default 1), brain/boss_picker.gd (_roll takes the moves, 3 lines),
   tests/unit/test_boss_reactions.gd (the hug read at 1.2 m, inside the new range). Scenarios --changed 6/6; unit --changed 350.
 - Masters: r5_full_fight_humanduel_s6_48ppm.mp4 replaces the r3 full fight (same seed, this build).
+
+## Session 2, R6 (07:45-07:55) tried and reverted: a close-range shoot answer for the hugger
+- Idea: the hugger shoots at point blank, the duellist never does, so a second `shoot` reaction (spin within 2.6 m, cd 3 s)
+  would win back what R5 cost against hug without touching the sword fight. n37-r6 hug seeds 1-3: identical to r5c to the
+  digit (0 reactions; the existing cross-on-shoot never fires either): the hug bot fires during his tells, and a reaction
+  seen while he is busy expires. Reverted (bosses.json restored). The hug bot still never wins; noted for the owner.
+- Also looked: the new body at the game's own 32 px/m (humanduel s3): a distinct brass robot of Rivet's size, readable.
+
+## Session 2, R7 (07:50-07:58) tried and reverted: the lying shadow
+- TorqueTopple.shadow: when he lies, the contact shadow slides to the middle of his body and stretches x2.6. Filmed (phase 3,
+  duel s3, 64 px/m): the stretched ellipse lay as a long dark band to his RIGHT while he lay diagonally down-left (the card's
+  shoulder point is not where the drawn body lies, and an x stretch does not follow a diagonal body). Worse than the dot:
+  reverted file by file (torque_card.gd, torque_topple.gd, test_torque_topple.gd). Doing it right needs the drawn body's axis.
+- Final numbers for orbit and kite on this build (n37-r5c, seeds 1-3): orbit 0/3, 85 % dealt, taken 75, 0 deaths;
+  kite 0/3, 77 % dealt, taken 67, 1 death.
