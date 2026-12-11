@@ -1,0 +1,245 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "servo",
+  "label": "n37-c2",
+  "seeds": [
+    1,
+    2
+  ],
+  "quit_after": 14400,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on"
+  ],
+  "bots": {
+    "duel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 64.5,
+      "taken_mean": 98.6,
+      "deaths": 1,
+      "script_errors": 0,
+      "idle_share": 0.315,
+      "idle_longest_mean_s": 1.2,
+      "far_share": 0.01,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 39.5,
+        "repeat_share": 0,
+        "entropy_bits": 2.798,
+        "react_mean_ticks": 10.9,
+        "react_p50_ticks": 8,
+        "react_samples": 119,
+        "instant_n": 29,
+        "instant_missed": 37,
+        "instant_mean_ticks": 15.9,
+        "instant_p50_ticks": 11.3,
+        "dead_hist": {
+          "lt_0.5s": 84,
+          "0.5-1s": 50,
+          "1-2s": 3,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "picks": {
+          "dive_call": 1,
+          "rack_spit": 6,
+          "rotor_backhand": 22,
+          "rotor_backstep": 6,
+          "rotor_dash_lead": 3,
+          "rotor_lance": 10,
+          "rotor_spin": 23,
+          "rotor_swipe": 39,
+          "rotor_vault": 8,
+          "pad_slam": 7,
+          "swarm_call": 2
+        }
+      }
+    },
+    "humanduel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 80.9,
+      "taken_mean": 239.5,
+      "deaths": 5,
+      "script_errors": 0,
+      "idle_share": 0.339,
+      "idle_longest_mean_s": 1.8,
+      "far_share": 0.17,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 35.3,
+        "repeat_share": 0,
+        "entropy_bits": 2.98,
+        "react_mean_ticks": 17,
+        "react_p50_ticks": 9,
+        "react_samples": 117,
+        "instant_n": 21,
+        "instant_missed": 40,
+        "instant_mean_ticks": 13.6,
+        "instant_p50_ticks": 11.7,
+        "dead_hist": {
+          "lt_0.5s": 76,
+          "0.5-1s": 71,
+          "1-2s": 6,
+          "ge_2s": 2
+        },
+        "dead_ge_2s_share": 0.013,
+        "picks": {
+          "carpet_call": 3,
+          "pad_slam": 8,
+          "rack_spit": 1,
+          "rotor_backhand": 21,
+          "rotor_backstep": 6,
+          "rotor_dash_lead": 6,
+          "rotor_lance": 14,
+          "rotor_spin": 24,
+          "rotor_swipe": 35,
+          "rotor_vault": 11,
+          "swarm_call": 8,
+          "rotor_hop": 3
+        }
+      }
+    },
+    "orbit": {
+      "n": 2,
+      "downed": 2,
+      "ttk_mean_s": 220.4,
+      "taken_mean": 211,
+      "deaths": 3,
+      "script_errors": 0,
+      "idle_share": 0.371,
+      "idle_longest_mean_s": 2.5,
+      "far_share": 0.062,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 36,
+        "repeat_share": 0.011,
+        "entropy_bits": 2.976,
+        "react_mean_ticks": 55.9,
+        "react_p50_ticks": 63,
+        "react_samples": 137,
+        "instant_n": 1,
+        "instant_missed": 19,
+        "instant_mean_ticks": 1,
+        "instant_p50_ticks": 1,
+        "dead_hist": {
+          "lt_0.5s": 133,
+          "0.5-1s": 136,
+          "1-2s": 19,
+          "ge_2s": 3
+        },
+        "dead_ge_2s_share": 0.01,
+        "picks": {
+          "carpet_call": 1,
+          "dive_call": 5,
+          "pad_slam": 12,
+          "rack_spit": 4,
+          "rotor_backhand": 55,
+          "rotor_backstep": 3,
+          "rotor_dash_lead": 28,
+          "rotor_hop": 8,
+          "rotor_lance": 38,
+          "rotor_spin": 10,
+          "rotor_swipe": 72,
+          "rotor_vault": 21,
+          "scan_drop": 1,
+          "swarm_call": 4,
+          "rotor_dash_vent": 1
+        }
+      }
+    },
+    "hug": {
+      "n": 2,
+      "downed": 0,
+      "ttk_mean_s": null,
+      "taken_mean": 501.5,
+      "deaths": 8,
+      "script_errors": 0,
+      "idle_share": 0.357,
+      "idle_longest_mean_s": 1.4,
+      "far_share": 0.041,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 38.1,
+        "repeat_share": 0,
+        "entropy_bits": 3.013,
+        "react_mean_ticks": 62.9,
+        "react_p50_ticks": 63,
+        "react_samples": 185,
+        "instant_n": 0,
+        "instant_missed": 31,
+        "instant_mean_ticks": null,
+        "instant_p50_ticks": null,
+        "dead_hist": {
+          "lt_0.5s": 143,
+          "0.5-1s": 140,
+          "1-2s": 27,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "picks": {
+          "pad_slam": 22,
+          "rack_spit": 12,
+          "rotor_backhand": 74,
+          "rotor_backstep": 16,
+          "rotor_dash_lead": 15,
+          "rotor_hop": 2,
+          "rotor_lance": 30,
+          "rotor_spin": 29,
+          "rotor_swipe": 60,
+          "rotor_vault": 34,
+          "swarm_call": 5
+        }
+      }
+    },
+    "kite": {
+      "n": 2,
+      "downed": 0,
+      "ttk_mean_s": null,
+      "taken_mean": 345.5,
+      "deaths": 6,
+      "script_errors": 0,
+      "idle_share": 0.348,
+      "idle_longest_mean_s": 2,
+      "far_share": 0.114,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 33.2,
+        "repeat_share": 0,
+        "entropy_bits": 3.158,
+        "react_mean_ticks": 61.9,
+        "react_p50_ticks": 63,
+        "react_samples": 166,
+        "instant_n": 3,
+        "instant_missed": 28,
+        "instant_mean_ticks": 19.3,
+        "instant_p50_ticks": 20.5,
+        "dead_hist": {
+          "lt_0.5s": 119,
+          "0.5-1s": 135,
+          "1-2s": 26,
+          "ge_2s": 2
+        },
+        "dead_ge_2s_share": 0.007,
+        "picks": {
+          "dive_call": 1,
+          "pad_slam": 14,
+          "rack_spit": 4,
+          "rotor_backhand": 59,
+          "rotor_backstep": 5,
+          "rotor_dash_lead": 35,
+          "rotor_hop": 10,
+          "rotor_lance": 32,
+          "rotor_spin": 17,
+          "rotor_swipe": 50,
+          "rotor_vault": 19,
+          "scan_drop": 3,
+          "swarm_call": 12,
+          "carpet_call": 1
+        }
+      }
+    }
+  }
+}

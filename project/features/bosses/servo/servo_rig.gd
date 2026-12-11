@@ -134,14 +134,15 @@ func _draw() -> void:
 func _pads(o: Vector2, fwd: Vector2, low: int) -> void:
 	var side: Vector2 = fwd.orthogonal()
 	var pad_w: float = PAD_OUT_M - (ServoFall.pad_in_m(low) if low >= 0 else 0.0)
-	var pad_k: float = _k * (ServoFall.pad_k(low) if low >= 0 else 1.0)
+	var high: float = ServoStrike.lift(fight)
+	var pad_k: float = _k * (ServoFall.pad_k(low) if low >= 0 else 1.0) * (1.0 + 0.2 * high)
 	_pad.px = px
 	_pad.spin = _spin
 	_pad.tint = _tint_now
 	for s: float in [-1.0, 1.0]:
 		var pad_at: Vector2 = o + ServoStrike.pad(fight, s * pad_w, fwd, side)
 		hover.draw_wash(self, pad_at, px, fight.now(), fight)
-		var pad: Vector2 = pad_at + up * 0.5
+		var pad: Vector2 = pad_at + up * 0.5 + up1 / ServoArt.STAND_M * high
 		strut(&"arm", o + up + side * s * 0.9 + fwd * 0.2, pad, _tint_now, ARM_W_K)
 		_pad.draw(self, pad, fwd.angle() - PI / 2, s, pad_k)
 		if _stage(&"recovery", false):

@@ -155,6 +155,54 @@
           "minimum": 1,
           "type": "number"
         },
+        "kit": {
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "additionalProperties": {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "reach",
+                      "vault",
+                      "back"
+                    ]
+                  },
+                  "m": {
+                    "maximum": 20,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "near_m": {
+                    "maximum": 20,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "m"
+                ],
+                "type": "object"
+              },
+              "propertyNames": {
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "type": "object"
+            },
+            "spit_drones": {
+              "maximum": 8,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "rows",
+            "spit_drones"
+          ],
+          "type": "object"
+        },
         "lunge": {
           "additionalProperties": false,
           "properties": {

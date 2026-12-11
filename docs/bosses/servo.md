@@ -202,3 +202,35 @@ Not met: `--stance` off (2 of 5, the target is half); the longest idle gap again
 circling bots is 2.9 s (target 2.5). The duel bot blocks every quick blow and never parries one
 (27-48 blocks a fight, about 1.5 hp of chip each): its wins are 9-35 hp from a death. Re-measure
 when lane torque's duel bot lands.
+
+## 9. n37 (2026-12-10 night): grounding, and a wider kit
+
+Owner: "combat is still mediocre... bosses look like they fly over the floor even when they run". What changed
+under `--boss-brain` (with the flag off sections 1-7 stand, except the rig's legs, which are render only).
+
+### 9.1 What is ground and what is flight (render: `ServoLegs`, `ServoHover`, `ServoTread`)
+
+| Movement | Speed | Read as | How it is drawn |
+|---|---|---|---|
+| walk, strafe, turn on the spot, a short lunge | up to 7 m/s | ground | feet planted on the WORLD's floor; one steps when its rest point has left it by 0.5 m; a contact shadow per foot, a dust puff per footfall, the rack dips on the footfall and rocks onto the standing foot; the body leans into its travel and rocks back at a stop |
+| gap-closing dash (17 m/s), rotor dash (22), a long swipe lunge, the hop, the vault, the break-off | 7 m/s and more, or a told move with > 1.5 m to cover | flight | legs tuck under him, upper body rides 60 % higher, its shadow leaves the body, both pads blow rings of dust over the floor, he banks to face his travel (`duel.air_turn_dps` 420) |
+| a dash or hop tell | 0 | launch | he crouches on his feet (22 % lower) while the wash builds under the pads |
+| coming down | - | landing | both feet plant, a wide ring of dust, the body squashes for 0.2 s |
+
+The grounding number is `ServoGaitMeter` (the rig logs `servo ground: ...` every 600 ticks): metres a foot drawn on
+the floor slides per second, the old sine gait against the planted feet on the same motion, and the ticks he moves at
+flight speed while drawn on legs.
+
+### 9.2 Five new rows (`bosses.json servo.attacks`, placed by `ServoKit`, `servo.json duel.kit`)
+
+| id | Tier, tell | Shape | Hit | The question | The answer |
+|---|---|---|---|---|---|
+| `rotor_lance` | quick 0.55 s | lane 7.5 x 1.5 m in front | 10 | "will you back off?" | sidestep, block or parry; backing off is in it |
+| `pad_slam` | heavy 0.9 s | 2.7 m ring set on Rivet, 2.8-5 m ahead of Servo | 22 | "will you turtle or trade?" | leave the ring, best round his side; then punish 0.9 s (x1.5). No guard, no parry |
+| `rotor_vault` | heavy 0.9 s (0.5 s crouch, 0.4 s flight) | 2.6 m ring 3.4 m PAST Rivet; Servo lands on it turned round | 14 | "will you panic-roll?" | stand or step toward where he was; turn and answer the backhand or thrust that follows |
+| `rotor_backstep` (rush hour on) | quick 0.45 s | none: he flies 6 m back | 0 | "will you chase?" | stay on him and hit the dash's wind-up, or set the parry |
+| `rack_spit` (rush hour on) | quick 0.5 s | none: 2 dive drones on Rivet's spot | dives 18 | "can you fight on the move?" | step off each dive line after its lock while the swipes keep coming |
+
+Chains: swipe -> backhand / spin / thrust; backhand -> spin / led dash / slam / vault; thrust -> swipe / vault;
+spin -> break-off; vault -> backhand / thrust; break-off -> led dash / rack spit; rack spit -> swipe / slam.
+A Rivet behind him is answered by the backhand (`answers.behind` 60) or the vault (16), both `snap`.

@@ -65,3 +65,43 @@ and walks the last metres on stepping feet. Honest limits: under the 55 degree v
 legs whenever he faces up-screen; the shadow in flight is faint; in the close fight he still mostly stands.
 Tests: `test_servo_legs` (13), `test_servo_duel_moves.test_in_the_air_he_banks_round_to_face_his_dash`.
 Next: cycle 2 = agility and kit (he stands still for the whole close fight; entropy 1.69).
+
+## Cycle 2 (22:40 - 23:15, committed at 06:50 by the resumed session): a wider kit
+
+The first session died on a rate limit at about 23:15 with this cycle built, measured and filmed but not committed.
+The resumed session (06:30) read the diff, ran the changed tests (341 passed) and lint, fixed what lint caught
+(servo.json not canonical: `5.0` written by Python; `rotor_backhand.answers.behind` 60 is over the schema's 30, set
+to 30; `rotor_backstep.recovery_s` 0.1 under the schema's 0.2, set to 0.2; two files one line over their debt
+ratchet, trimmed back) and committed it. The numbers below were measured at 23:04-23:10 with behind 60 and the
+0.1 s recovery; the next cycle's measurement carries the two schema fixes.
+
+Worst thing seen: his kit repeats (entropy 1.69 bits: swipe, backhand, spin and little else close in).
+Built (`ServoKit`, `servo.json duel.kit`, five rows in `bosses.json`, docs/bosses/servo.md section 9.2):
+- `rotor_lance` (quick 0.55 s): a 7.5 x 1.5 m lane; backing off is in it, a sidestep clears it; block or parry.
+- `pad_slam` (heavy 0.9 s): both pads rise over his head and come down on a 2.7 m ring set on Rivet 2.8-5 m ahead;
+  no guard or parry takes it; leave the ring and punish 0.9 s.
+- `rotor_vault` (heavy 0.9 s): crouch 0.5 s, fly over Rivet, land 3.4 m past him turned round on a 2.6 m ring; the
+  backhand or the thrust chains out of it. A roll back is into the ring.
+- `rotor_backstep` (rush hour): he flies 6 m straight back and the led dash or the rack spit follows.
+- `rack_spit` (rush hour): two dive drones leave the rack on Rivet's spot while he keeps swinging.
+Chains and the `answers.behind` weights are in section 9.2.
+
+| bot (seeds 1-2) | downed | ttk s | taken | deaths | picks/min | repeat | entropy | dead <0.5/0.5-1/1-2/>=2 | idle |
+|---|---|---|---|---|---|---|---|---|---|
+| duel base -> c2 | 3/3 -> 3/3 | 53.8 -> 64.5 | 32.9 -> 98.6 | 0 -> 1 | 35.3 -> 39.5 | 2 % -> 0 | 1.67 -> 2.80 | 38/39/25/0 -> 84/50/3/0 | 41 -> 32 % |
+| humanduel | 3/3 -> 3/3 | 81.4 -> 80.9 | 192 -> 240 | 4 -> 5 | 35.0 -> 35.3 | 2 % -> 0 | 1.69 -> 2.98 | 54/45/48/0 -> 76/71/6/2 | 44 -> 34 % |
+| orbit | 0/2 -> 2/2 | cap -> 220 | 383 -> 211 | 6 -> 3 | 30 -> 36 | 1 % -> 1 % | 2.50 -> 2.98 | 103/124/52/4 -> 133/136/19/3 | 41 -> 37 % |
+| hug | 1/2 -> 0/2 | 210 -> cap | 378 -> 502 | 6 -> 8 | 32.5 -> 38.1 | 0 -> 0 | 1.86 -> 3.01 | 105/98/82/0 -> 143/140/27/0 | 45 -> 36 % |
+| kite | 0/2 -> 0/2 | cap | 307 -> 346 | 4 -> 6 | 31 -> 33.2 | 0 -> 0 | 2.36 -> 3.16 | 145/109/49/3 -> 119/135/26/2 | 40 -> 35 % |
+
+Read: entropy is past the 2.5 target for every bot with no repeats; the 1-2 s dead gaps fell from 48 to 6 against
+the human bot. The duelling bots now take three times the damage (the slam and the vault go through a guard). The
+human bot still wins 3 of 3, with 5 deaths over 3 fights (target: 2 of 3, 1-2 deaths each): about right.
+NOT better: the orbit bot now downs him in both seeds (it took 383 and never won; now 211 and wins in 220 s). The
+new rows are front-loaded (lane, ring ahead, vault along the aim) and a circling Rivet is rarely in front long
+enough; the backhand weight against a Rivet behind him helps only while he turns. Hug and kite got harder.
+Seen in film (`build/film/c2-moves`, `c2-fight`, `gtai-masters/n37/servo/c2_full_fight_humanduel_32.mp4`): the slam
+reads (pads up over the rack, a ring, both pads in the floor, a white stagger ring when the bot punishes it); the
+vault and the break-off are hard to read at 32 px/m when he is pinned against the bay doors and the van (he cannot
+back off 6 m there, so the break-off is a short shuffle). He still stands still between blows close in: the next
+cycle.

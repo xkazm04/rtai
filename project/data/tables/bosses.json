@@ -1825,11 +1825,68 @@
           "weight": 2,
           "windup_s": 1.4
         },
+        "pad_slam": {
+          "active_s": 0.15,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hug": 1,
+            "rush": 1,
+            "turtle": 3
+          },
+          "cooldown_s": 5.5,
+          "damage": 22,
+          "doc": "--boss-brain (n37): the overhead. Both pads go up over his head and come down on a 2.7 m ring in front of him, set where Rivet stands as the tell starts (servo.json duel.kit: between 2.8 and 5 m ahead; told 0.9 s). No guard and no parry takes it: get out of the ring, best round his side, and punish the 0.9 s his pads sit in the floor (x1.5).",
+          "lead_s": 0.1,
+          "max_m": 6.5,
+          "min_m": 0,
+          "parryable": false,
+          "punish_k": 1.5,
+          "punish_s": 0.9,
+          "radius_m": 2.7,
+          "range_m": 2.7,
+          "recovery_s": 0.9,
+          "shape": "circle",
+          "tier": "heavy",
+          "weight": 1.3,
+          "windup_s": 0.9
+        },
+        "rack_spit": {
+          "active_s": 0.1,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hide": 1,
+            "hug": 1,
+            "turtle": 2
+          },
+          "cooldown_s": 8,
+          "damage": 0,
+          "doc": "--boss-brain (n37): the rack joins his blows. Two dive drones leave the rack (servo.json duel.kit spit_drones) for Rivet's spot while Servo keeps swinging: each draws its dive line, locks and dives (their blasts are the damage, told by the drones themselves), so the next exchange has to be fought on the move.",
+          "follows": [
+            {
+              "id": "rotor_swipe",
+              "within_s": 0.4
+            },
+            {
+              "id": "pad_slam",
+              "within_s": 0.4
+            }
+          ],
+          "max_m": 9,
+          "min_m": 0,
+          "punish_k": 1,
+          "punish_s": 0.2,
+          "range_m": 9,
+          "recovery_s": 0.2,
+          "shape": "none",
+          "tier": "quick",
+          "weight": 0.9,
+          "windup_s": 0.5
+        },
         "rotor_backhand": {
           "active_s": 0.3,
           "aim_lock_s": 0.3,
           "answers": {
-            "behind": 20,
+            "behind": 30,
             "orbit": 2,
             "roll_spam": 2
           },
@@ -1845,6 +1902,14 @@
             },
             {
               "id": "rotor_dash_lead",
+              "within_s": 0.4
+            },
+            {
+              "id": "pad_slam",
+              "within_s": 0.4
+            },
+            {
+              "id": "rotor_vault",
               "within_s": 0.4
             }
           ],
@@ -1864,6 +1929,39 @@
           "snap": true,
           "tier": "quick",
           "weight": 1.5,
+          "windup_s": 0.45
+        },
+        "rotor_backstep": {
+          "active_s": 0.05,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "hug": 2,
+            "turtle": 1.5
+          },
+          "cooldown_s": 9,
+          "damage": 0,
+          "doc": "--boss-brain (n37): the break-off. The pads blow forward and he flies 6 m straight back from Rivet (servo.json duel.kit) in 0.45 s, and the led dash or the rack's dive drones come out of it: a retreat that sets up a blow. Stay on him to punish the dash's wind-up, or get ready to parry it.",
+          "follows": [
+            {
+              "id": "rotor_dash_lead",
+              "within_s": 0.35
+            },
+            {
+              "id": "rack_spit",
+              "within_s": 0.35
+            }
+          ],
+          "lead_s": 0.1,
+          "max_m": 5,
+          "min_m": 0,
+          "punish_k": 1,
+          "punish_s": 0.1,
+          "range_m": 0,
+          "recovery_s": 0.2,
+          "shape": "none",
+          "snap": true,
+          "tier": "quick",
+          "weight": 0.9,
           "windup_s": 0.45
         },
         "rotor_dash": {
@@ -2002,6 +2100,42 @@
           "weight": 1,
           "windup_s": 0.95
         },
+        "rotor_lance": {
+          "active_s": 0.12,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "kite": 1,
+            "rush": 1
+          },
+          "blockable": true,
+          "cooldown_s": 3.5,
+          "damage": 10,
+          "doc": "--boss-brain (n37): the thrust. One pad pulls straight back and stabs down a narrow lane in front of him (7.5 m long, 1.5 m wide, told 0.55 s, fixed as it starts). Backing off does not clear it, a sidestep does; the guard takes it, a timed parry takes it. It chains into the swipe.",
+          "follows": [
+            {
+              "id": "rotor_swipe",
+              "within_s": 0.35
+            },
+            {
+              "id": "rotor_vault",
+              "within_s": 0.35
+            }
+          ],
+          "guard_drain": 20,
+          "lead_s": 0.1,
+          "max_m": 8.5,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1.25,
+          "punish_s": 0.5,
+          "range_m": 7.5,
+          "recovery_s": 0.5,
+          "shape": "line",
+          "tier": "quick",
+          "weight": 1.6,
+          "width_m": 1.5,
+          "windup_s": 0.55
+        },
         "rotor_spin": {
           "active_s": 0.5,
           "aim_lock_s": 0.3,
@@ -2013,6 +2147,12 @@
           "cooldown_s": 4.5,
           "damage": 24,
           "doc": "--boss-brain: both pads rev and the whole rack turns once: a 4.8 m ring round him (told 0.9 s). It breaks a raised guard and reaches a hugger at his back; step out of the ring or roll through it, then punish the 0.9 s wind-down. ServoDuel also starts it when a blade chain has just bitten him (servo.json duel.shove).",
+          "follows": [
+            {
+              "id": "rotor_backstep",
+              "within_s": 0.4
+            }
+          ],
           "max_m": 5.2,
           "min_m": 0,
           "parryable": false,
@@ -2046,6 +2186,10 @@
             {
               "id": "rotor_spin",
               "within_s": 0.35
+            },
+            {
+              "id": "rotor_lance",
+              "within_s": 0.35
             }
           ],
           "guard_drain": 14,
@@ -2066,6 +2210,44 @@
           "tier": "quick",
           "weight": 4,
           "windup_s": 0.5
+        },
+        "rotor_vault": {
+          "active_s": 0.15,
+          "aim_lock_s": 0.3,
+          "answers": {
+            "behind": 16,
+            "hug": 2,
+            "orbit": 1,
+            "roll_spam": 1,
+            "turtle": 2
+          },
+          "cooldown_s": 6.5,
+          "damage": 14,
+          "doc": "--boss-brain (n37): the vault. He crouches on spinning rotors for the first half of the tell, then they throw him over Rivet's head and he comes down 3.4 m past him (servo.json duel.kit) on a 2.6 m ring, turned round to face him, and the backhand or the thrust follows at once. Standing still is outside the ring; a roll backwards is into it. Turn with him and answer the second beat.",
+          "follows": [
+            {
+              "id": "rotor_backhand",
+              "within_s": 0.4
+            },
+            {
+              "id": "rotor_lance",
+              "within_s": 0.4
+            }
+          ],
+          "lead_s": 0.1,
+          "max_m": 7,
+          "min_m": 0,
+          "parryable": false,
+          "punish_k": 1.25,
+          "punish_s": 0.35,
+          "radius_m": 2.6,
+          "range_m": 2.6,
+          "recovery_s": 0.35,
+          "shape": "circle",
+          "snap": true,
+          "tier": "heavy",
+          "weight": 1.1,
+          "windup_s": 0.9
         },
         "scan_drop": {
           "active_s": 0.3,

@@ -19,6 +19,7 @@ const CALLS: Dictionary[StringName, StringName] = {
 	&"swarm_call": WAVE,
 	&"kamikaze": DIVES,
 	&"dive_call": DIVES,
+	ServoKit.SPIT: DIVES,
 	&"package_carpet": CARPET,
 	&"carpet_call": CARPET,
 }
@@ -38,6 +39,8 @@ var lunge_standoff_m: float = 0.0
 var stand_m: float = 0.0
 ## Degrees a second he pivots in the air on top of his standing turn (0 = none).
 var air_turn_dps: float = 0.0
+## n37: the rows whose tell places the blow or his body (the slam, the vault, the break-off).
+var kit: ServoKit = ServoKit.new()
 var errors: Array[String] = []
 ## Spins started by the shove (telemetry).
 var shoves: int = 0
@@ -77,6 +80,7 @@ static func from_table(t: DataTable) -> ServoDuel:
 	d.shove_keep = pow(0.5, SimClock.TICK_DT / maxf(t.num(shove, "half_life_s"), 0.01))
 	d.stand_m = t.num(row, "stand_m")
 	d.air_turn_dps = BossAttack.opt(row, "air_turn_dps", 0.0)
+	d.kit = ServoKit.from_row(row)
 	var slide: Dictionary = t.object(row, "lunge")
 	d.lunge_standoff_m = t.num(slide, "standoff_m")
 	var rows: Dictionary = t.object(slide, "rows")
@@ -110,6 +114,7 @@ func apply(f: BossFight) -> void:
 ## Every tick (ServoMoves.tick, before the fight's own state step): the lunge and the shove.
 func step(f: BossFight, target: Vector2) -> void:
 	_slide(f, target)
+	kit.step(f, target)
 	_shove(f, target)
 
 
@@ -177,3 +182,4 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_float(_heat)
 	out.put_32(shoves)
 	out.put_32(_lunge_of)
+	kit.write_state(out)

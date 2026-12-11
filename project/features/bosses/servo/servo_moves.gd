@@ -184,7 +184,7 @@ func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 			return false
 		ServoDuel.DIVES:
 			if first and _armed:
-				var n: int = swarm.launch_dives(mark)
+				var n: int = swarm.launch_dives(mark, ServoKit.drones_of(duel, f.attack.id))
 				dives += n
 				_launched(n)
 			return false

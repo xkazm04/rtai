@@ -39,7 +39,8 @@ const LAUNCHES: Array[StringName] = [
 	&"rotor_dash_lead",
 	&"rotor_dash_vent",
 	&"rotor_hop",
-	&"bay_hop"
+	&"bay_hop",
+	&"rotor_vault"
 ]
 
 var level: float = 0.0
@@ -82,7 +83,10 @@ static func wants(f: BossFight, body_mps: float) -> bool:
 		return true
 	# A locked tell that still has ground to cover (a hop to its ring, a swipe's long lunge).
 	var locked: bool = f.attack != null and f.state == BossFight.State.WINDUP and f.locked
-	return locked and f.origin.distance_to(f.body.pos) > CARRY_M
+	var moves: bool = (
+		locked and (f.attack.leap_m > 0.0 or f.attack.shape != BossAttack.Shape.CIRCLE)
+	)
+	return moves and f.origin.distance_to(f.body.pos) > CARRY_M
 
 
 ## 0..1 through the spin-up of a launching row's tell (the crouch, the wash building).

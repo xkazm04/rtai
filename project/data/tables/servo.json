@@ -32,7 +32,7 @@
       ]
     ]
   },
-  "doc": "Servo (Act 2 boss) only: the delivery-drone swarm and its parcels, metres and seconds (the sim converts to 60 Hz ticks); docs/bosses/servo.md is the design. drone: flight (cruise_mps, accel_mps2, sep_m keeps drones apart, fly_h_m the hover height, launch_s the climb out of the rack, hover_s over the drop ring before release, arrive_m), hp a drone's hit points as an arena body (1 = one round, as a human), ring_from_launch shows each drop ring from the drone's launch (true) or only over its hover (false, the owner call), life_s a fail-safe despawn, refill_s before an emptied rack cell holds a new drone. parcels: fall_s from release to the ground, bomb_share the chance (servo_swarm stream) a parcel is a bomb, else a CS crate that stays crate_life_s as an obstacle (crate_damage: what a crate landing on Rivet deals, 0 = harmless, the owner call; crate_hp hits; crates_solid: it blocks bodies and shots like the arena's cover, false = paint only, the owner call; dash_smash: the rotor dash smashes the crates in its lane, false = they stop him), ring_m the drop marker radius = the bomb blast radius. rack: the 18 cells (rows = 3 rows of 6 across the back, cell_dx_m apart, row_dy_m deep; the target's wings are 3 bays deep; 12 cells in 2 rows = the it3 look; spine_m sets the two wings that much further apart across the back for the target's wide central spine, moving every cell and so the drones' launch points, 0 = the wings meet and the spine is drawn over their inner panels). phases: per phase the alive cap and the wave size and spread (spread_m between drop rings). kamikaze (phase 3): the drones fly to a ring standoff_m round the mark, each strike point tracks Rivet track_s then locks lock_s (the dodge cue), then a dive at dive_mps to a blast_m blast for damage; the drone is spent; hp a dive drone's hit points (armoured, 1 = a parcel drone's: shot before it dives). depot: the arena dressing round the arena record's centre (metres): loading-bay doors (bays, bay_w_m wide) and the conveyor (from, to; belt_w_m wide), its belt running at belt_mps from phase 2 (rush hour). duel (--boss-brain only, ServoDuel; with the flag off none of it is read): hp replaces the row's hp, phases the attack ids of each phase (the rotor blows; the swarm rows are kept for range and cover), stance replaces the row's stance block (same keys as bosses.json stance), shove: when Rivet has taken hp from him inside within_m (a level that halves every half_life_s) he starts attack at once, gap or not (the answer to a blade chain). lunge: through the tell of each row in rows he slides that many metres at most along the fixed aim (the cone is drawn where it will land from the first tick), far enough to stand standoff_m short of where Rivet's motion is taking him: backing straight off does not dodge a swipe, a sidestep does. sustained: rows whose active window does not land on a rolling Rivet but waits for the roll to end (the spin outlasts a roll in place: leave the ring). stand_m: with Rivet inside it he stands his ground between attacks and only turns to face him (no strafe: a 5 m body sliding sideways takes itself out from under every blade); beyond it the engine's walk, dash and strafe run. air_turn_dps (n37): while the rotors carry him in a gap-closing dash he pivots this many degrees a second on top of his standing turn (bosses.json brain.turn_dps), so he banks to face where he flies instead of sliding sideways; absent or 0 = the standing rate only.",
+  "doc": "Servo (Act 2 boss) only: the delivery-drone swarm and its parcels, metres and seconds (the sim converts to 60 Hz ticks); docs/bosses/servo.md is the design. drone: flight (cruise_mps, accel_mps2, sep_m keeps drones apart, fly_h_m the hover height, launch_s the climb out of the rack, hover_s over the drop ring before release, arrive_m), hp a drone's hit points as an arena body (1 = one round, as a human), ring_from_launch shows each drop ring from the drone's launch (true) or only over its hover (false, the owner call), life_s a fail-safe despawn, refill_s before an emptied rack cell holds a new drone. parcels: fall_s from release to the ground, bomb_share the chance (servo_swarm stream) a parcel is a bomb, else a CS crate that stays crate_life_s as an obstacle (crate_damage: what a crate landing on Rivet deals, 0 = harmless, the owner call; crate_hp hits; crates_solid: it blocks bodies and shots like the arena's cover, false = paint only, the owner call; dash_smash: the rotor dash smashes the crates in its lane, false = they stop him), ring_m the drop marker radius = the bomb blast radius. rack: the 18 cells (rows = 3 rows of 6 across the back, cell_dx_m apart, row_dy_m deep; the target's wings are 3 bays deep; 12 cells in 2 rows = the it3 look; spine_m sets the two wings that much further apart across the back for the target's wide central spine, moving every cell and so the drones' launch points, 0 = the wings meet and the spine is drawn over their inner panels). phases: per phase the alive cap and the wave size and spread (spread_m between drop rings). kamikaze (phase 3): the drones fly to a ring standoff_m round the mark, each strike point tracks Rivet track_s then locks lock_s (the dodge cue), then a dive at dive_mps to a blast_m blast for damage; the drone is spent; hp a dive drone's hit points (armoured, 1 = a parcel drone's: shot before it dives). depot: the arena dressing round the arena record's centre (metres): loading-bay doors (bays, bay_w_m wide) and the conveyor (from, to; belt_w_m wide), its belt running at belt_mps from phase 2 (rush hour). duel (--boss-brain only, ServoDuel; with the flag off none of it is read): hp replaces the row's hp, phases the attack ids of each phase (the rotor blows; the swarm rows are kept for range and cover), stance replaces the row's stance block (same keys as bosses.json stance), shove: when Rivet has taken hp from him inside within_m (a level that halves every half_life_s) he starts attack at once, gap or not (the answer to a blade chain). lunge: through the tell of each row in rows he slides that many metres at most along the fixed aim (the cone is drawn where it will land from the first tick), far enough to stand standoff_m short of where Rivet's motion is taking him: backing straight off does not dodge a swipe, a sidestep does. sustained: rows whose active window does not land on a rolling Rivet but waits for the roll to end (the spin outlasts a roll in place: leave the ring). stand_m: with Rivet inside it he stands his ground between attacks and only turns to face him (no strafe: a 5 m body sliding sideways takes itself out from under every blade); beyond it the engine's walk, dash and strafe run. air_turn_dps (n37): while the rotors carry him in a gap-closing dash he pivots this many degrees a second on top of his standing turn (bosses.json brain.turn_dps), so he banks to face where he flies instead of sliding sideways; absent or 0 = the standing rate only. kit (n37, ServoKit): rows whose tell places the blow or the body. kind reach: the ring is set m ahead of him at most and near_m at least, where Rivet's motion takes him by the tell's end (the pad slam; he does not move). kind vault: he leaps to a point m past Rivet along the fixed aim (the row's leap_m carries him) and lands turned round. kind back: he flies m straight back through the tell. spit_drones: the dive drones a rack_spit sends (the phase's wave size is the swarm calls').",
   "drone": {
     "accel_mps2": 28,
     "arrive_m": 0.35,
@@ -50,6 +50,24 @@
   "duel": {
     "air_turn_dps": 420,
     "hp": 420,
+    "kit": {
+      "rows": {
+        "pad_slam": {
+          "kind": "reach",
+          "m": 5,
+          "near_m": 2.8
+        },
+        "rotor_backstep": {
+          "kind": "back",
+          "m": 6
+        },
+        "rotor_vault": {
+          "kind": "vault",
+          "m": 3.4
+        }
+      },
+      "spit_drones": 2
+    },
     "lunge": {
       "rows": {
         "rotor_backhand": 3.5,
@@ -62,6 +80,9 @@
         "rotor_swipe",
         "rotor_backhand",
         "rotor_spin",
+        "rotor_lance",
+        "pad_slam",
+        "rotor_vault",
         "rotor_dash_lead",
         "swarm_call"
       ],
@@ -69,6 +90,11 @@
         "rotor_swipe",
         "rotor_backhand",
         "rotor_spin",
+        "rotor_lance",
+        "pad_slam",
+        "rotor_vault",
+        "rotor_backstep",
+        "rack_spit",
         "rotor_dash_lead",
         "rotor_hop",
         "swarm_call",
@@ -78,6 +104,11 @@
         "rotor_swipe",
         "rotor_backhand",
         "rotor_spin",
+        "rotor_lance",
+        "pad_slam",
+        "rotor_vault",
+        "rotor_backstep",
+        "rack_spit",
         "rotor_dash_lead",
         "rotor_hop",
         "rotor_dash_vent",
