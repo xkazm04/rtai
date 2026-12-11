@@ -200,3 +200,19 @@ Committed 00:05 as 399c39133 (adapt, delayed slam, storm).
   Flank styles are softer than at the baseline (orbit 142 hp and no death, kite 170 hp and 2 deaths, both
   still need 3 minutes or more against 65-78 s for the duel): the longer heavy tells and lower heavy damage
   that the human bot needed also help a bot that walks out of every ring. 2 seeds; noted for the report.
+Committed 00:52 as d56927e74 (reactions, the open ring).
+
+## 01:00 cycle 7: his blows throw Rivet; scaffolding for his own trunk (numbers running)
+
+- `KronkHook._throw` (sim, brain only): a new `BossHook.landed` count = a blow that cost Rivet hp; Rivet is
+  moved 3 m (heavy, quake) or 1.2 m (claw) at 14 m/s away from the slam's ring or from Kronk (walls stop it).
+  View: `KronkWeight.blow` -> `FeelCam.hit(boss_kronk, slam | heavy)`.
+- `KronkTrunk.torso` + `KronkBodyView.TORSO` (`features/bosses/kronk/art/kronk_trunk.png`, optional): when
+  the file exists the sheet's trunk quad is replaced by his own trunk (5 views x 320 px, hip point at
+  (160, 250)); the legs keep walking. Proved with the war machine's own trunks cut by
+  `gtai-art/kronk-n37/cut.py` (blue trunk on rust legs, aligned in all four stills); the test file is removed.
+- The art brief for the 02:00 Opus sub-agent: `C:\Users\kazda\kiro\gtai-art\kronk-n37\BRIEF.md`.
+- Numbers n37-c7 (`evidence/bosses/n37-c7-kronk.json`): duel 3/3 ttk 68.7 taken 43.1 deaths 0 dead 42/77/0/0;
+  humanduel 3/3 ttk 84.3 taken 183.9 deaths 4 dead 49/85/0/2; orbit 2/2 191.1 / 167.5 / 0; hug 2/2 184.9 /
+  297 / 4; kite 2/2 228.9 / 236.5 / 3. The throw costs the human bot a little time and health (it is thrown
+  off its swing), nothing else moved.

@@ -16,10 +16,12 @@ var arena: CombatArena = null
 ## Impacts seen (slams and stomps), strikes on the magnet, jams: the tests' and the films' count.
 var impacts: int = 0
 var clangs: int = 0
+var blows: int = 0
 var _state: BossFight.State = BossFight.State.IDLE
 var _landed: int = -1
 var _hit: int = -1
 var _jams: int = 0
+var _blow: int = -1
 
 
 func watch(f: BossFight, moves: KronkMoves) -> void:
@@ -37,6 +39,11 @@ func watch(f: BossFight, moves: KronkMoves) -> void:
 		_hit = moves.magnet.hit_tick
 		clangs += 1
 		_cue(KronkSound.CLANG, moves.magnet.body.pos, now)
+	if moves.hit_tick > _blow:  # his blow cost Rivet hp: the screen feels it
+		_blow = moves.hit_tick
+		blows += 1
+		if view != null:
+			KronkWeight.blow(view, moves.shove_dir, moves.hit_heavy, now)
 	if moves.magnet.jams > _jams:
 		_jams = moves.magnet.jams
 		_cue(KronkSound.JAM, moves.magnet.body.pos, now)

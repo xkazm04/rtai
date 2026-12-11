@@ -23,6 +23,13 @@ var magnet: KronkMagnet = KronkMagnet.new(tuning)
 var adapt: KronkAdapt = KronkAdapt.new(tuning)
 ## The arena record's centre (the heaps lie round it): set once by bind().
 var yard_origin: Vector2 = Vector2.ZERO
+## A blow that cost Rivet hp throws him (KronkHook): the way, and the metres still to go.
+var shove_dir: Vector2 = Vector2.ZERO
+var shove_left: float = 0.0
+## The tick of his last blow that cost Rivet hp and whether it was a heavy one (the view's
+## hit-stop and shake); -1 before the first.
+var hit_tick: int = -1
+var hit_heavy: bool = false
 var _heaps: Array[Rect2] = []
 var _heavy_done: bool = false
 
@@ -155,6 +162,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 		magnet.write_state(out)
 	if adapt.used:
 		adapt.write_state(out)
+		out.put_float(shove_left)
 		out.put_32(int(_heavy_done))
 
 

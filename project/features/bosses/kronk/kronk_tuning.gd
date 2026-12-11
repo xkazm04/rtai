@@ -66,6 +66,10 @@ var quake_radius_m: float = 4.6
 var quake_damage: float = 8.0
 var storm_lurch_cd_k: float = 0.6
 var storm_spin_k: float = 2.0
+## A blow that cost Rivet hp throws him (`shove`): how far for a heavy and a quick one, how fast.
+var shove_heavy_m: float = 3.0
+var shove_quick_m: float = 1.2
+var shove_mps: float = 14.0
 ## The solid scrap heaps, as rects round the arena's centre.
 var heaps: Array[Rect2] = []
 var errors: Array[String] = []
@@ -92,6 +96,10 @@ static func from_table(t: DataTable) -> KronkTuning:
 	s.pull_stop_m = t.num(p, "stop_m")
 	_read_weight(t, s)
 	_read_magnet(t, s)
+	var sh: Dictionary = t.object(t.raw, "shove")
+	s.shove_heavy_m = t.num(sh, "heavy_m")
+	s.shove_quick_m = t.num(sh, "quick_m")
+	s.shove_mps = t.num(sh, "mps")
 	var st: Dictionary = t.object(t.raw, "storm")
 	s.storm_phase = t.integer(st, "phase")
 	s.quake_radius_m = t.num(st, "quake_radius_m")

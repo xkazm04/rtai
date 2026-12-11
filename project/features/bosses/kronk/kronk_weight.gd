@@ -9,6 +9,8 @@ extends RefCounted
 const STEP_SHARE: float = 0.05
 ## Past this distance (m) a footfall is not felt.
 const FELT_M: float = 26.0
+## The weapon id his blows carry into the hit feel (no hit_feel.json row: the class's own feel).
+const BLOW: StringName = &"boss_kronk"
 
 
 ## One footfall of `f`'s body this tick.
@@ -21,6 +23,16 @@ static func footfall(view: Node, f: BossFight, arena: CombatArena, weight: float
 		return
 	@warning_ignore("return_value_discarded")
 	cam.hurt(STEP_SHARE * weight * near, 1.0, Vector2.DOWN, f.now())
+
+
+## A blow of his landed on Rivet along `dir`: the shared hit feel's `slam` class for a heavy one
+## (the long stop, the big shake, a kick along the throw), `heavy` for the claw.
+static func blow(view: Node, dir: Vector2, heavy: bool, tick: int) -> void:
+	var cam: FeelCam = feel_of(view)
+	if cam == null:
+		return
+	@warning_ignore("return_value_discarded")
+	cam.hit(BLOW, &"slam" if heavy else &"heavy", dir, false, tick)
 
 
 ## The FeelCam of the view `node` is drawn in, or null.

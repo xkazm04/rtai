@@ -20,6 +20,11 @@ const KNEEL_TICKS: int = 14
 const RISE_TICKS: int = 24
 const SAG_PX: float = 96.0
 const SAG_TICKS: int = 50
+## A Rivet behind the body (within this half-width and this far up the floor, m) shows through
+## it: the body is drawn this much lighter.
+const BEHIND_M: Vector2 = Vector2(3.2, 9.5)
+const SEE_THROUGH: float = 0.55
+const HURT_FLASH: int = 5
 
 
 ## The trunk's lean (x, y) and sink (z) for `f` now; `from_rivet` is the unit vector Rivet -> him.
@@ -72,3 +77,26 @@ static func _beat(s: BossFight.State, tell: Vector3, blow: Vector3, back: float)
 
 static func _v(lean: Vector2, sink: float) -> Vector3:
 	return Vector3(lean.x, lean.y, sink)
+
+
+## 0..1: Rivet at `rivet` stands behind the drawn body (farther up the floor, inside its width
+## and height), so the giant is drawn see-through and the player never loses him.
+static func hides(f: BossFight, rivet: Vector2) -> float:
+	var d: Vector2 = rivet - f.body.pos
+	var side: float = 1.0 - smoothstep(BEHIND_M.x * 0.6, BEHIND_M.x, absf(d.x))
+	var far: float = 1.0 - smoothstep(BEHIND_M.y * 0.8, BEHIND_M.y, -d.y)
+	return side * smoothstep(0.2, 1.2, -d.y) * far
+
+
+## The body's shade: darker on his knees and beaten, a flash on a hit, `see` (hides) of
+## SEE_THROUGH lighter.
+static func shade(f: BossFight, see: float) -> Color:
+	var c: Color = Color.WHITE
+	if f.state == BossFight.State.DEFEATED:
+		c = c.darkened(0.45)
+	elif f.state == BossFight.State.DOWN:
+		c = c.darkened(0.2)
+	if f.now() - f.body.hurt_tick < HURT_FLASH:
+		c = Color(1.5, 1.3, 1.1)
+	c.a = 1.0 - SEE_THROUGH * see
+	return c

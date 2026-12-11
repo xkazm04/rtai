@@ -153,6 +153,16 @@ minute, so the heavy blows cost less (the table above) and are told 0.1-0.15 s l
 0.3-0.5 s can still leave a 2.7 m ring. A plate flies off his trunk for every twelfth of his health
 (`KronkPlates`).
 
+**His blows throw Rivet** (`kronk.json shove`, `KronkHook._throw`). A blow that cost Rivet hp throws him 3 m
+(a heavy row, the lurch's quake) or 1.2 m (the claw) at 14 m/s, out of the slam's ring or away from Kronk, and
+the screen takes the shared hit feel's `slam` class (the long stop, the big shake) for a heavy one. A parried
+or rolled blow throws nobody. The stuck magnet shows a cream ring that runs out with the time it can be hit
+and five pips that fill toward the jam.
+
+**Reactions** (`bosses.json kronk.brain.reactions`): a swing winding up inside 6.2 m -> the jab; a sprint in
+-> the slam (waits up to 1 s to be free); a shot -> the pull (1.2 s); Rivet under 35 % hp -> the pull; a
+reload inside 9 m -> the sweep.
+
 ## Known limits
 
 - **Only bots have fought him.** The boss bot's reads are perfect and its rolls are frame-exact;

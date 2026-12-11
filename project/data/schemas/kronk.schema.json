@@ -275,6 +275,32 @@
       "const": "gtai.kronk/1",
       "type": "string"
     },
+    "shove": {
+      "additionalProperties": false,
+      "properties": {
+        "heavy_m": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        },
+        "mps": {
+          "maximum": 100,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "quick_m": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "heavy_m",
+        "mps",
+        "quick_m"
+      ],
+      "type": "object"
+    },
     "storm": {
       "additionalProperties": false,
       "properties": {
@@ -386,6 +412,7 @@
     "pull",
     "reach",
     "schema",
+    "shove",
     "storm",
     "weight"
   ],

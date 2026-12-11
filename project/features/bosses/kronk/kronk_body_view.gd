@@ -7,6 +7,8 @@ extends BossView
 ## Render only (SIM-03): reads the fight each frame.
 
 const SHEET: String = "res://features/characters/art/view/p55/war_machine_planted8_armed_walk.png"
+## His own trunk, five views in a row (optional: without it the sheet's trunk shows).
+const TORSO: String = "res://features/bosses/kronk/art/kronk_trunk.png"
 const CELL: int = 288
 const FRAMES: int = 8
 ## The sheet's columns: front, front three-quarter, side, back three-quarter, back.
@@ -16,7 +18,6 @@ const BODY_SCALE: float = 2.4
 ## in the sheet): the rings and fans are centred there.
 const FEET_PX: float = 66.0
 const RUST: Color = Color(1.0, 0.62, 0.36)
-const HURT_FLASH: int = 5
 ## A footfall drops the trunk this far (px) and it comes back over DIP_TICKS.
 const DIP_PX: float = 10.0
 const DIP_TICKS: int = 12
@@ -29,10 +30,7 @@ const LEAN_FWD: float = 2.4
 const LEAN_MAX: float = 36.0
 const LEAN_FOLLOW: float = 0.1
 const DUST: Color = Color("#B9AD98")
-## A Rivet behind the body (within this half-width and this far up the floor, m) shows through
-## it: the body is drawn this much lighter.
-const BEHIND_M: Vector2 = Vector2(3.2, 9.5)
-const SEE_THROUGH: float = 0.55
+const SEE_THROUGH: float = KronkCarriage.SEE_THROUGH
 ## The shadow he stands on: its half-size round the feet (m).
 const SHADOW_M: Vector2 = Vector2(2.7, 1.5)
 
@@ -53,6 +51,8 @@ var _sway: KronkSway = KronkSway.new()
 func _ready() -> void:
 	if ResourceLoader.exists(SHEET):
 		_sheet = load(SHEET) as Texture2D
+	if ResourceLoader.exists(TORSO):
+		_trunk.torso = load(TORSO) as Texture2D
 	_beats.steps = _steps
 	_beats.view = self
 	_beats.sound = KronkSound.attach(self)
@@ -106,8 +106,6 @@ func _draw() -> void:
 	if fight == null:
 		return
 	var at: Vector2 = KronkDraw.px(fight.body.pos)
-	var beaten: bool = fight.state == BossFight.State.DEFEATED
-	var down: bool = beaten or fight.state == BossFight.State.DOWN
 	if _sheet == null:
 		draw_circle(at, fight.body.radius_m * KronkDraw.PX, KronkDraw.INK)
 	else:
@@ -115,12 +113,11 @@ func _draw() -> void:
 		var col: int = column(fight.body.facing)
 		var src: Rect2 = Rect2(col * CELL, _gait.frame() * CELL, CELL, CELL)
 		var top_left: Vector2 = at - Vector2(size.x * 0.5, size.y - FEET_PX * BODY_SCALE)
+		_trunk.view = col
 		_trunk.flip = fight.body.facing.x < -0.3
 		var carry: Vector3 = carriage()
-		_trunk.tint = RUST.darkened(0.45 if beaten else 0.2) if down else RUST
-		if fight.now() - fight.body.hurt_tick < HURT_FLASH:
-			_trunk.tint = Color(1.5, 1.1, 0.8)
-		_trunk.tint.a = 1.0 - SEE_THROUGH * hides_rivet()
+		_trunk.shade = KronkCarriage.shade(fight, hides_rivet())
+		_trunk.tint = RUST * _trunk.shade
 		_trunk.feet_px = KronkDraw.px(_gait.shear_m)
 		_trunk.lean_px = lean_px() + Vector2(carry.x, carry.y)
 		_trunk.dip_px = dip_px() + carry.z
@@ -128,17 +125,9 @@ func _draw() -> void:
 	_paint.cultists(self, standing_adds(), fight.body.pos.y, false)
 
 
-## 0..1: Rivet stands behind the drawn body (farther up the floor, inside its width and
-## height), so the giant is drawn see-through and the player never loses him.
+## 0..1: Rivet stands behind the drawn body (KronkCarriage.hides): it is drawn see-through.
 func hides_rivet() -> float:
-	if arena == null:
-		return 0.0
-	var d: Vector2 = arena.rivet.pos - fight.body.pos
-	var side: float = 1.0 - smoothstep(BEHIND_M.x * 0.6, BEHIND_M.x, absf(d.x))
-	var depth: float = (
-		smoothstep(0.2, 1.2, -d.y) * (1.0 - smoothstep(BEHIND_M.y * 0.8, BEHIND_M.y, -d.y))
-	)
-	return side * depth
+	return KronkCarriage.hides(fight, arena.rivet.pos) if arena != null else 0.0
 
 
 ## How he carries the trunk for the blow, the hit or the break he is in (KronkCarriage).

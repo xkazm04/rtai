@@ -1,0 +1,226 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "kronk",
+  "label": "n37-c7",
+  "seeds": [
+    1,
+    2
+  ],
+  "quit_after": 14400,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on"
+  ],
+  "bots": {
+    "duel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 68.7,
+      "taken_mean": 43.1,
+      "deaths": 0,
+      "script_errors": 0,
+      "idle_share": 0.389,
+      "idle_longest_mean_s": 1,
+      "far_share": 0.022,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 32,
+        "repeat_share": 0.01,
+        "entropy_bits": 2.579,
+        "react_mean_ticks": 12.3,
+        "react_p50_ticks": 10.3,
+        "react_samples": 107,
+        "instant_n": 25,
+        "instant_missed": 69,
+        "instant_mean_ticks": 22.9,
+        "instant_p50_ticks": 23.7,
+        "dead_hist": {
+          "lt_0.5s": 42,
+          "0.5-1s": 77,
+          "1-2s": 0,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "picks": {
+          "claw_back": 19,
+          "claw_jab": 28,
+          "crane_sweep": 13,
+          "magnet_slam": 30,
+          "magnet_slam_slow": 3,
+          "magnet_slam_twin": 4,
+          "stomp": 9,
+          "scrap_hurl": 3,
+          "magnet_pull": 1
+        }
+      }
+    },
+    "humanduel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 84.3,
+      "taken_mean": 183.9,
+      "deaths": 4,
+      "script_errors": 0,
+      "idle_share": 0.382,
+      "idle_longest_mean_s": 2.8,
+      "far_share": 0.17,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 29.9,
+        "repeat_share": 0,
+        "entropy_bits": 2.731,
+        "react_mean_ticks": 13.6,
+        "react_p50_ticks": 7.3,
+        "react_samples": 112,
+        "instant_n": 26,
+        "instant_missed": 65,
+        "instant_mean_ticks": 17.9,
+        "instant_p50_ticks": 18.7,
+        "dead_hist": {
+          "lt_0.5s": 49,
+          "0.5-1s": 85,
+          "1-2s": 0,
+          "ge_2s": 2
+        },
+        "dead_ge_2s_share": 0.015,
+        "picks": {
+          "claw_back": 25,
+          "claw_jab": 25,
+          "crane_sweep": 10,
+          "magnet_pull": 7,
+          "magnet_slam": 33,
+          "magnet_slam_slow": 5,
+          "magnet_slam_twin": 5,
+          "scrap_hurl": 6,
+          "stomp": 8
+        }
+      }
+    },
+    "orbit": {
+      "n": 2,
+      "downed": 2,
+      "ttk_mean_s": 191.1,
+      "taken_mean": 167.5,
+      "deaths": 0,
+      "script_errors": 0,
+      "idle_share": 0.34,
+      "idle_longest_mean_s": 1,
+      "far_share": 0.037,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 23.9,
+        "repeat_share": 0,
+        "entropy_bits": 2.534,
+        "react_mean_ticks": 79.6,
+        "react_p50_ticks": 79.5,
+        "react_samples": 67,
+        "instant_n": 4,
+        "instant_missed": 36,
+        "instant_mean_ticks": 54.3,
+        "instant_p50_ticks": 55,
+        "dead_hist": {
+          "lt_0.5s": 19,
+          "0.5-1s": 143,
+          "1-2s": 0,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "picks": {
+          "claw_back": 1,
+          "claw_jab": 4,
+          "crane_sweep": 43,
+          "magnet_pull": 24,
+          "magnet_slam": 39,
+          "magnet_slam_slow": 13,
+          "magnet_slam_twin": 10,
+          "scrap_hurl": 18
+        }
+      }
+    },
+    "hug": {
+      "n": 2,
+      "downed": 2,
+      "ttk_mean_s": 184.9,
+      "taken_mean": 297,
+      "deaths": 4,
+      "script_errors": 0,
+      "idle_share": 0.397,
+      "idle_longest_mean_s": 2.9,
+      "far_share": 0.11,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 27.9,
+        "repeat_share": 0.024,
+        "entropy_bits": 2.532,
+        "react_mean_ticks": 71,
+        "react_p50_ticks": 74,
+        "react_samples": 87,
+        "instant_n": 18,
+        "instant_missed": 38,
+        "instant_mean_ticks": 47.3,
+        "instant_p50_ticks": 55,
+        "dead_hist": {
+          "lt_0.5s": 22,
+          "0.5-1s": 152,
+          "1-2s": 1,
+          "ge_2s": 2
+        },
+        "dead_ge_2s_share": 0.011,
+        "picks": {
+          "claw_back": 61,
+          "claw_jab": 7,
+          "crane_sweep": 17,
+          "magnet_pull": 6,
+          "magnet_slam": 47,
+          "magnet_slam_slow": 6,
+          "magnet_slam_twin": 13,
+          "scrap_hurl": 4,
+          "stomp": 9
+        }
+      }
+    },
+    "kite": {
+      "n": 2,
+      "downed": 2,
+      "ttk_mean_s": 228.9,
+      "taken_mean": 236.5,
+      "deaths": 3,
+      "script_errors": 0,
+      "idle_share": 0.317,
+      "idle_longest_mean_s": 2.9,
+      "far_share": 0.492,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 22.7,
+        "repeat_share": 0.036,
+        "entropy_bits": 2.665,
+        "react_mean_ticks": 81.7,
+        "react_p50_ticks": 78,
+        "react_samples": 72,
+        "instant_n": 7,
+        "instant_missed": 39,
+        "instant_mean_ticks": 43.2,
+        "instant_p50_ticks": 43.5,
+        "dead_hist": {
+          "lt_0.5s": 26,
+          "0.5-1s": 155,
+          "1-2s": 3,
+          "ge_2s": 2
+        },
+        "dead_ge_2s_share": 0.011,
+        "picks": {
+          "claw_back": 5,
+          "claw_jab": 11,
+          "crane_sweep": 29,
+          "magnet_pull": 54,
+          "magnet_slam": 28,
+          "magnet_slam_slow": 9,
+          "magnet_slam_twin": 11,
+          "scrap_hurl": 24,
+          "stomp": 1
+        }
+      }
+    }
+  }
+}

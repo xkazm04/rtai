@@ -10,13 +10,24 @@ extends RefCounted
 const HIP_K: float = 0.556
 ## The soles sit at this share of the cell's height (row 255): the shear is exact there.
 const SOLE_K: float = 0.885
+## A torso cell's side (px), where the sheet cell's centre line and hip row sit in it, and the
+## sheet cell's side: the torso is drawn at the sheet's own scale.
+const TORSO_CELL: float = 320.0
+const TORSO_HIP: Vector2 = Vector2(160.0, 250.0)
+const SHEET_CELL: float = 288.0
 
 var lean_px: Vector2 = Vector2.ZERO
 var feet_px: Vector2 = Vector2.ZERO
 var dip_px: float = 0.0
 var tint: Color = Color.WHITE
+## The same without the sheet's rust (his own trunk is painted in its colours).
+var shade: Color = Color.WHITE
 ## Mirrored left to right (he faces left).
 var flip: bool = false
+## Kronk's own trunk (art/kronk_trunk.png: one TORSO_CELL square per view, front .. back), drawn
+## over the legs in place of the sheet's trunk when it is there; `view` is the column.
+var torso: Texture2D = null
+var view: int = 0
 
 
 ## `src` is the cell in the sheet (px), `dst` where it goes.
@@ -37,17 +48,47 @@ func draw(ci: CanvasItem, sheet: Texture2D, src: Rect2, dst: Rect2) -> void:
 	var cols: PackedColorArray = PackedColorArray([tint, tint, tint, tint])
 	ci.draw_polygon(
 		PackedVector2Array(
-			[Vector2(x0, y0) + top, Vector2(x1, y0) + top, Vector2(x1, yh), Vector2(x0, yh)]
-		),
-		cols,
-		PackedVector2Array([Vector2(u0, v0), Vector2(u1, v0), Vector2(u1, vh), Vector2(u0, vh)]),
-		sheet
-	)
-	ci.draw_polygon(
-		PackedVector2Array(
 			[Vector2(x0, yh), Vector2(x1, yh), Vector2(x1, y1) + foot, Vector2(x0, y1) + foot]
 		),
 		cols,
 		PackedVector2Array([Vector2(u0, vh), Vector2(u1, vh), Vector2(u1, v1), Vector2(u0, v1)]),
 		sheet
+	)
+	if torso == null:
+		ci.draw_polygon(
+			PackedVector2Array(
+				[Vector2(x0, y0) + top, Vector2(x1, y0) + top, Vector2(x1, yh), Vector2(x0, yh)]
+			),
+			cols,
+			PackedVector2Array(
+				[Vector2(u0, v0), Vector2(u1, v0), Vector2(u1, vh), Vector2(u0, vh)]
+			),
+			sheet
+		)
+	else:
+		_torso(ci, Vector2((x0 + x1) * 0.5, yh), dst.size.x / SHEET_CELL)
+
+
+## His own trunk over the legs: its hip point on `hip`, `k` dst px per sheet px; the top leans.
+func _torso(ci: CanvasItem, hip: Vector2, k: float) -> void:
+	var cols: PackedColorArray = PackedColorArray([shade, shade, shade, shade])
+	var tl: Vector2 = hip - TORSO_HIP * k
+	var side: float = TORSO_CELL * k
+	var n: float = torso.get_size().x / TORSO_CELL
+	var u0: float = (float(view) + (1.0 if flip else 0.0)) / n
+	var u1: float = (float(view) + (0.0 if flip else 1.0)) / n
+	ci.draw_polygon(
+		PackedVector2Array(
+			[
+				tl + lean_px,
+				tl + Vector2(side, 0.0) + lean_px,
+				tl + Vector2(side, side),
+				tl + Vector2(0.0, side)
+			]
+		),
+		cols,
+		PackedVector2Array(
+			[Vector2(u0, 0.0), Vector2(u1, 0.0), Vector2(u1, 1.0), Vector2(u0, 1.0)]
+		),
+		torso
 	)

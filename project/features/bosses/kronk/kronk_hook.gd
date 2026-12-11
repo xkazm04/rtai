@@ -17,6 +17,8 @@ var _chunks: Array[Fighter] = []
 var _struck: Array[float] = []
 var _struck_by: Array[StringName] = []
 var _magnet: Fighter = null
+## BossHook's landed counts as last seen, by attack id (a new one is a blow that cost Rivet hp).
+var _landed: Dictionary[StringName, int] = {}
 
 
 func step(stage: ArenaStage, tick: int) -> void:
@@ -32,12 +34,39 @@ func step(stage: ArenaStage, tick: int) -> void:
 	moves.stride.top_y = _boss.bounds.position.y
 	_sync(stage.arena.hostiles, moves.halo.list())
 	_pass_on(stage.arena, moves, tick)
+	if _boss.fight.brain != null:
+		_throw(moves, stage.arena.rivet, stage.walls, tick)
 	var landed: int = _boss.landed.get(moves.tuning.pull_attack, 0)
 	if landed > _seen:
 		moves.grab()
 	_seen = landed
 	if moves.pull_left > 0:
 		drag(moves, _boss.fight.body, stage.arena.rivet, stage.walls)
+
+
+## A blow of his that cost Rivet hp throws him away from it (from the ring for a slam, from
+## Kronk for the rest): shove.heavy_m or quick_m at shove.mps, stopped by solid cover.
+func _throw(moves: KronkMoves, rivet: Fighter, walls: ArenaWalls, tick: int) -> void:
+	var f: BossFight = _boss.fight
+	for id: StringName in _boss.landed:
+		var n: int = _boss.landed[id]
+		if n > _landed.get(id, 0):
+			var a: BossAttack = f.spec.attacks.get(id)
+			var from: Vector2 = f.origin if a != null and f.attack == a else f.body.pos
+			var away: Vector2 = rivet.pos - from
+			moves.hit_heavy = a == null or a.tier == &"heavy"
+			moves.hit_tick = tick
+			moves.shove_dir = away.normalized() if away.length() > 0.05 else f.body.facing
+			moves.shove_left = (
+				moves.tuning.shove_heavy_m if moves.hit_heavy else moves.tuning.shove_quick_m
+			)
+		_landed[id] = n
+	if moves.shove_left <= 0.0 or not rivet.alive():
+		return
+	var go: float = minf(moves.tuning.shove_mps * SimClock.TICK_DT, moves.shove_left)
+	var want: Vector2 = rivet.pos + moves.shove_dir * go
+	rivet.pos = walls.push_out(want, rivet.radius_m) if walls != null else want
+	moves.shove_left -= go
 
 
 ## What the stuck magnet took goes on to Kronk through the arena's own chokepoint (his stance
