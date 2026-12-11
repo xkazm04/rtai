@@ -309,3 +309,10 @@ taking 15-30 minutes, not 60-90; there is far more night left than the labels su
   player sees: reverted file by file.
 - Gauntlet boss wave on the final build (6 seeds, average bot): 2 of 6 down him (30 s, 43 s), 4 die; the same shape as at
   00cae7a0b (2 of 6, 33 s / 46 s). evidence/bosses/n37-gauntlet-final-torque.json.
+
+## Close (08:00-08:15)
+- Full lint: 22 of 22 pass. Full unit suite: 6264 passed, 3 failed, 2 skipped; the 3 are the same native/city tests as at
+  01:24 (test_city_cop_fire bit-exact rounds, test_city_police_run x2: the slot's DLLs predate the last native commit;
+  this lane never touched city or police code). Full scenarios: 71 passed, no digest moved.
+- REPORT.md: the harness refused a sub-agent writing a report file, so the report is the session's final message for the
+  director to save beside this journal.
