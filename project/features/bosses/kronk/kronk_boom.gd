@@ -11,8 +11,20 @@ const STEEL_DARK: Color = Color("#5A5853")
 const RUST: Color = Color("#8A5A32")
 const RUST_DARK: Color = Color("#4F3320")
 const HAZARD: Color = Color("#E8962A")
+## The pivots' iron (the painted parts' own dark brown).
+const PIN: Color = Color("#5B4330")
+const ARM: Color = Color("#7A5A3C")
 ## The disc is seen from above: its height on screen over its width.
 const FLAT: float = 0.58
+## The magnet disc's radius (m): KronkPoses.DISC_M.
+const DISC_R: float = KronkPoses.DISC_M
+## The painted magnet's width over the disc's radius, and the painted hand's length (m).
+const ART_W: float = 2.3
+## The painted magnet's centre sits this far (in disc radii) above the disc's centre (its ring
+## and chains rise over the disc), and its lifting ring this far above it.
+const ART_UP: float = 0.14
+const RING_UP: float = 1.05
+const HAND_M: float = 1.9
 
 var ink: Color = Color.BLACK
 ## Px per metre.
@@ -25,16 +37,20 @@ func jib(ci: CanvasItem, root: Vector2, disc: Vector2, cable_m: float) -> void:
 	var span: Vector2 = tip - root
 	var rise: float = clampf(2.4 - span.length() / p * 0.12, 0.6, 2.4) * p
 	var elbow: Vector2 = root + span * 0.45 + Vector2(0.0, -rise)
-	ci.draw_line(tip + Vector2(-5.0, 0.0), disc + Vector2(-9.0, 0.0), ink, 3.0)
-	ci.draw_line(tip + Vector2(5.0, 0.0), disc + Vector2(9.0, 0.0), ink, 3.0)
-	beam(ci, root, elbow, Vector2(0.95, 0.7) * p, RUST)
-	lattice(ci, root, elbow, Vector2(0.95, 0.7) * p * 0.62, 5)
-	beam(ci, elbow, tip, Vector2(0.62, 0.4) * p, RUST)
-	lattice(ci, elbow, tip, Vector2(0.62, 0.4) * p * 0.6, 6)
-	_stripes(ci, elbow.lerp(tip, 0.72), tip, 0.4 * p)
-	joint(ci, root, 0.7 * p)
-	joint(ci, elbow, 0.48 * p)
-	joint(ci, tip, 0.3 * p)
+	var truss: Texture2D = KronkArt.tex(&"jib")
+	if truss != null:  # the painted truss, and one chain down to the magnet's lifting ring
+		var ring: Vector2 = disc + Vector2(0.0, -DISC_R * RING_UP * p)
+		ci.draw_line(tip, ring, ink, 7.0)
+		ci.draw_dashed_line(tip, ring, RUST.lightened(0.15), 3.5, 7.0)
+		truss_beam(ci, truss, Vector4(elbow.x, elbow.y, root.x, root.y), Vector2(1.0, 1.25) * p)
+		truss_beam(ci, truss, Vector4(elbow.x, elbow.y, tip.x, tip.y), Vector2(0.95, 0.7) * p)
+	else:  # no art in the build: plain beams and a cable
+		ci.draw_line(tip, disc, ink, 4.0)
+		beam(ci, root, elbow, Vector2(0.95, 0.7) * p, RUST)
+		beam(ci, elbow, tip, Vector2(0.62, 0.4) * p, RUST)
+	joint(ci, root, 0.52 * p)
+	joint(ci, elbow, 0.4 * p)
+	joint(ci, tip, 0.26 * p)
 
 
 ## The magnet at `disc` (its top face's centre), radius `r` px. `live` 0..1 lights the ring
@@ -47,6 +63,16 @@ func magnet(ci: CanvasItem, disc: Vector2, r: float, live: float, state: Vector2
 	ci.draw_set_transform(disc + Vector2(0.0, wall), 0.0, Vector2(1.0, FLAT))
 	if live > 0.0 and not dead:
 		ci.draw_arc(Vector2.ZERO, r * (1.06 + 0.1 * live), 0.0, TAU, 40, Color(HAZARD, live), 9.0)
+	var which: StringName = &"magnet_live" if live > 0.3 else &"magnet"
+	var art: Texture2D = KronkArt.tex(&"magnet_dead" if dead else which)
+	if art != null:  # the painted magnet over its live ring
+		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		KronkArt.stamp(ci, art, disc + Vector2(0.0, -r * ART_UP), r * ART_W, Vector2(0.0, 1.0))
+		if state.y > 0.0:  # a hit on it: a white flash over the paint
+			ci.draw_set_transform(disc + Vector2(0.0, wall * 0.5), 0.0, Vector2(1.0, FLAT))
+			ci.draw_circle(Vector2.ZERO, r, Color(1.0, 1.0, 1.0, 0.45 * state.y))
+			ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 	ci.draw_circle(Vector2.ZERO, r, ink)
 	ci.draw_set_transform(disc, 0.0, Vector2(1.0, FLAT))
 	ci.draw_circle(Vector2.ZERO, r, ink)
@@ -69,11 +95,16 @@ func claw(ci: CanvasItem, shoulder: Vector2, tip: Vector2, open: float) -> void:
 	if side.y > 0.0:
 		side = -side  # the elbow rides up the screen
 	var elbow: Vector2 = shoulder + span * 0.5 + side * 0.9 * p
-	beam(ci, shoulder, elbow, Vector2(0.62, 0.5) * p, RUST)
-	beam(ci, elbow, tip, Vector2(0.48, 0.34) * p, RUST_DARK.lightened(0.2))
+	beam(ci, shoulder, elbow, Vector2(0.62, 0.5) * p, ARM)
+	beam(ci, elbow, tip, Vector2(0.48, 0.34) * p, ARM.darkened(0.18))
 	joint(ci, shoulder, 0.44 * p)
 	joint(ci, elbow, 0.36 * p)
 	var grip: Vector2 = (tip - elbow).normalized()
+	var hand: Texture2D = KronkArt.tex(&"claw_open" if open > 0.5 else &"claw_closed")
+	if hand != null:  # the painted hand, its wrist on the arm's end
+		var mid: Vector2 = tip + grip * HAND_M * 0.35 * p
+		KronkArt.stamp(ci, hand, mid, HAND_M * p, Vector2(grip.angle(), 1.0))
+		return
 	for s: float in [-1.0, 0.0, 1.0]:
 		var dir: Vector2 = grip.rotated(s * lerpf(0.28, 0.85, open))
 		var knuckle: Vector2 = tip + dir * 0.55 * p
@@ -81,6 +112,25 @@ func claw(ci: CanvasItem, shoulder: Vector2, tip: Vector2, open: float) -> void:
 		ci.draw_polyline(PackedVector2Array([tip, knuckle, nail]), ink, 0.26 * p)
 		ci.draw_polyline(PackedVector2Array([tip, knuckle, nail]), STEEL, 0.26 * p - 5.0)
 	joint(ci, tip, 0.3 * p)
+
+
+## The painted truss from `ab.xy` to `ab.zw` (its plain end at a, its striped end at b),
+## `w.x` high at a and `w.y` at b.
+func truss_beam(ci: CanvasItem, t: Texture2D, ab: Vector4, w: Vector2) -> void:
+	var a: Vector2 = Vector2(ab.x, ab.y)
+	var b: Vector2 = Vector2(ab.z, ab.w)
+	var n: Vector2 = (b - a).orthogonal().normalized()
+	var white: PackedColorArray = PackedColorArray(
+		[Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE]
+	)
+	ci.draw_polygon(
+		PackedVector2Array(
+			[a + n * w.x * 0.5, b + n * w.y * 0.5, b - n * w.y * 0.5, a - n * w.x * 0.5]
+		),
+		white,
+		PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]),
+		t
+	)
 
 
 ## A tapered box beam from `a` to `b`, `w.x` wide at a and `w.y` at b, inked.
@@ -95,24 +145,12 @@ func beam(ci: CanvasItem, a: Vector2, b: Vector2, w: Vector2, fill: Color) -> vo
 	ci.draw_line(a + n * w.x * 0.2, b + n * w.y * 0.2, fill.lightened(0.22), 3.0)
 
 
-## The zigzag bracing inside a beam.
-func lattice(ci: CanvasItem, a: Vector2, b: Vector2, w: Vector2, bays: int) -> void:
-	var n: Vector2 = (b - a).orthogonal().normalized()
-	var pts: PackedVector2Array = PackedVector2Array()
-	@warning_ignore("return_value_discarded")
-	pts.resize(bays + 1)
-	for i: int in bays + 1:
-		var k: float = float(i) / float(bays)
-		var half: float = lerpf(w.x, w.y, k) * 0.5
-		pts[i] = a.lerp(b, k) + n * half * (1.0 if i % 2 == 0 else -1.0)
-	ci.draw_polyline(pts, Color(ink, 0.8), 3.0)
-
-
 ## A pivot: an inked steel pin.
 func joint(ci: CanvasItem, at: Vector2, r: float) -> void:
 	ci.draw_circle(at, r, ink)
-	ci.draw_circle(at, r - 3.5, STEEL_DARK)
-	ci.draw_circle(at, r * 0.35, ink)
+	ci.draw_circle(at, r - 3.5, PIN)
+	ci.draw_arc(at, r * 0.62, 0.0, TAU, 20, PIN.lightened(0.25), 2.5)
+	ci.draw_circle(at, r * 0.3, ink)
 
 
 ## The stuck magnet can be hit: a ring round it that runs out with the time left (`k.x`), and
@@ -137,11 +175,3 @@ func sparks(ci: CanvasItem, at: Vector2, tick: int, col: Color) -> void:
 		var mid: Vector2 = from + Vector2.from_angle(ang + 0.6) * 0.45 * p
 		var to: Vector2 = mid + Vector2.from_angle(ang - 0.5) * 0.4 * p
 		ci.draw_polyline(PackedVector2Array([from, mid, to]), col, 3.0)
-
-
-func _stripes(ci: CanvasItem, a: Vector2, b: Vector2, w: float) -> void:
-	for i: int in 3:
-		var at: Vector2 = a.lerp(b, (float(i) + 0.5) / 3.0)
-		var along: Vector2 = (b - a).normalized()
-		var n: Vector2 = along.orthogonal() * w * 0.42
-		ci.draw_line(at + n - along * 4.0, at - n + along * 4.0, HAZARD, 5.0)

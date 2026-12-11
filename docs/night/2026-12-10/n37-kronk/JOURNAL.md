@@ -271,3 +271,23 @@ Meanwhile: flank numbers of the current build.
   five views (a turret ring on top: the crane's mount), magnet live / idle, claw open / closed, door, wheel,
   girder, plate, a truss jib, a dead magnet and a cultist. Keyed and cut (`cut.py`, `cut_parts.py`) into
   `gtai-art/kronk-n37/final/`. Integrating next; it lands only if the filmed fight looks better with it.
+Committed 02:20 as 8f22ffdef (the backstep).
+
+## 02:35 cycle 9: his own body (generated art, in the fight)
+
+- 4 generated images (of the 12 allowed), all used: `gtai-masters/n37/kronk/art/`. Game files:
+  `project/features/bosses/kronk/art/` = `kronk_trunk.png` (5 views x 320 px, cut with --height=140 --drop=26),
+  `magnet`, `magnet_live`, `magnet_dead`, `claw_open`, `claw_closed`, `scrap_0..3`, `jib`, `cultist`.
+  Provenance: 4 lines in `steam/ai-provenance/2026-12.jsonl` (file = the game files cut from each image).
+- Wiring: `KronkTrunk.torso` replaces the war machine's trunk quad (the legs still walk and plant); the jib
+  is the painted truss as two textured beams (`KronkBoom.truss_beam`) mounted in the trunk's turret ring
+  (SHOULDER_H_M 6.8), one chain to the magnet's lifting ring; the magnet is painted in three states (idle,
+  live while a tell uses it, dead while jammed); the claw arm leaves from his shoulder stub (ARM_H_M 5.0,
+  ARM_SIDE_M 3.0) and ends in the painted hand (open in a tell, closed otherwise); the halo's chunks, the
+  hurled scrap, the knocked-off plates and the heaps use the four painted scrap pieces; the cultists are the
+  painted hooded robot.
+- First try put the trunk at 165 px (8.3 m tall again, joint pins in the middle of his chest because I had
+  the hip maths wrong); 140 px and the mount at 6.8 m fixed both. Stills:
+  `gtai-masters/n37/kronk/a2_own_trunk_and_painted_parts_four_stills.png`.
+- Verdict from the stills: he no longer reads as a tinted war machine: a chained scrap trunk with an amber
+  lamp slit, a truss crane out of a turret ring, a real magnet. Still the war machine's: the legs.

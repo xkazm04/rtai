@@ -15,8 +15,10 @@ const HOOD: Color = Color("#6B4A2E")
 const DISC_M: float = KronkPoses.DISC_M
 const REST_M: float = KronkPoses.REST_M
 ## The jib's root and the claw arm's shoulder above the body's feet (m).
-const SHOULDER_H_M: float = 5.0
-const ARM_H_M: float = 2.85
+const SHOULDER_H_M: float = 6.8
+const ARM_H_M: float = 5.0
+## The claw arm's shoulder sits this far to his claw side of the centre line (m).
+const ARM_SIDE_M: float = 3.0
 const HURL_TICKS: int = 30
 const HURL_M: float = 30.0
 ## The pull's inward rings: how many, and the share of the fan one runs per tick.
@@ -52,7 +54,8 @@ func arms(ci: CanvasItem, f: BossFight, s: KronkSway) -> void:
 	if s.dead or s.flash > 0.0:
 		_boom.sparks(ci, disc, f.now(), Ink.AMBER)
 	var claw: Vector2 = Ink.px(KronkPoses.claw_at(f)) + Vector2(0.0, -1.2 * p)
-	var shoulder: Vector2 = Ink.px(f.body.pos) + Vector2(0.0, -ARM_H_M * p) + s.lean_px * 0.6
+	var side: Vector2 = f.body.facing.orthogonal() * ARM_SIDE_M
+	var shoulder: Vector2 = Ink.px(f.body.pos + side) + Vector2(0.0, -ARM_H_M * p) + s.lean_px * 0.6
 	_boom.claw(ci, shoulder, claw, KronkPoses.claw_open(f))
 
 
@@ -148,6 +151,10 @@ func cultist(ci: CanvasItem, c: BossFight) -> void:
 	var at: Vector2 = Ink.px(c.body.pos)
 	var r: float = c.body.radius_m * p
 	ci.draw_circle(at, r * 1.1, Color(Ink.INK, 0.25))
+	var art: Texture2D = KronkArt.tex(&"cultist")
+	if art != null:
+		KronkArt.stamp(ci, art, at + Vector2(0.0, -r * 1.5), r * 3.4, Vector2(0.0, 1.0))
+		return
 	var robe: PackedVector2Array = PackedVector2Array(
 		[
 			at + Vector2(-r, 0.0),
