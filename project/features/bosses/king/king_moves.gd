@@ -6,8 +6,7 @@ extends BossMoves
 
 const CAR_KEEP_M: float = 12.0
 const FOOT_KEEP_M: float = 3.5
-## Phase 2, the court: the car has stalled, King rules from it (he never walks).
-const STALLED_KEEP_M: float = 1000.0
+const STALLED_KEEP_M: float = 1000.0  # phase 2, the court: King rules from the stalled car
 ## The throne-car's hit radius (its 6.6 x 2.5 m body, round enough for a first pass).
 const CAR_RADIUS_M: float = 2.0
 ## Phase 3: King steps down off the car's right side this far; the car stays where it stalled.
@@ -27,13 +26,11 @@ var stall_facing: Vector2 = Vector2.INF
 var foot_phase: int = 2
 ## --boss-brain: King's duel numbers (KingDuel); null = today's fight.
 var duel: KingDuel = null
-## n37: his velocity on foot (mass); inert until the duel is armed.
-var stride: KingStride = KingStride.new()
-## n37: the throne-car's own heading and speed (it drives like a car); inert until armed.
-var drive: KingCarDrive = KingCarDrive.new()
-## n37: his rhythm, memory and per-phase reactions; inert until armed.
-var wits: KingWits = KingWits.new()
+var stride: KingStride = KingStride.new()  # n37: his velocity on foot (mass); inert until armed
+var drive: KingCarDrive = KingCarDrive.new()  # n37: the car drives on its own heading
+var wits: KingWits = KingWits.new()  # n37: rhythm, memory, per-phase reactions; inert until armed
 var steps: KingSteps = KingSteps.new()  # n37: the sidestep and the cut-off
+var detour: KingDetour = KingDetour.new()  # n37: he walks round his stalled car
 var _spin_from: Vector2 = Vector2.RIGHT
 
 
@@ -100,7 +97,9 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 		brain.mover.hold = false  # a breath: he circles, and still answers an opening
 	elif car_at != Vector2.INF:
 		var before: Vector2 = f.body.pos
+		var rel: Vector2 = detour.lend(brain.seen, before, car_at, car_facing, f.body.radius_m)
 		super.brain_step(f, brain)
+		brain.seen.rel = rel
 		var keep: float = BossAttack.opt(f.spec.brain, "keep_m", keep_m)
 		f.body.pos = stride.carry(before, f.body.pos, brain.seen.dist - keep)
 		brain.mover.hold = stride.vel.length() > KingStride.RUN_MPS  # no blow out of a full run
@@ -190,6 +189,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 		wits.write_state(out)
 		steps.write_state(out)
 		out.put_float(_spin_from.angle())
+		detour.write_state(out)
 
 
 func telemetry() -> Dictionary:

@@ -255,3 +255,25 @@ one change, filmed, tested and committed.
 - Base -> c20, honestly: the numbers barely moved. humanduel taken 152 -> 133, deaths 3 -> 3, ttk 67 -> 65; duel
   taken 17 -> 14; orbit 54 -> 81; hug 273 -> 264; kite 133 -> 138; entropy ~2.6 -> ~3.1 (duel bots); idle share
   ~0.42 both; humanduel dead stretches >= 2 s 4 -> 8. Most of the night's change is in what is drawn and felt.
+
+## Cycle 21 (06:30 - 07:05): he walks round his own car
+- Looked for the dead time: humanduel's >= 2 s calm stretches doubled since the base (4 -> 8). A probe of three
+  whole human-bot fights (`build/n37/s2-full-s1..3`, headless, `film.sh --cam=off`) and a calm-stretch scan:
+  seed 1 had 13.5 s of calm in four 3 s blocks, all at 35-99 m from Rivet. Cause, read from the probe and verified
+  in the code: Rivet died and respawned 98 m down the boulevard; the King stood at (99.9, -20.0) pressed against
+  the west box of his own stalled wreck (`KingMoves.WRECK_SOLID`, boxes at (97.7, -19.7), (98.7, -17.7),
+  (99.6, -15.8)), dashing in place every 3.5 s, because the engine's mover walks straight at Rivet and the stage
+  pushes him back out of the box. The session-1 take `final/full_fight_humanbot_bosscam.mp4` shows it (about 12 s of
+  him standing by his throne while Rivet walks in from the left edge). A Rivet who stands behind the car gets the
+  same free wall.
+- Built `king_detour.gd` (KingDetour): while the straight line to Rivet runs into the wreck (each box as a circle of
+  its half diagonal + his radius + 0.25 m), the mover is lent a bent direction for that step (`lend`): the near end
+  of the car on his own side, then round to Rivet's side; the end holds until the line is clear. The distance stays
+  Rivet's (keep, dash, arrival unchanged); the brain's picks read the real Rivet. Hook: 3 lines in
+  `KingMoves.brain_step` + 1 in `write_state` (comments condensed to keep the file at 200 lines).
+- Probe after (`s2-det-s1..3`): pinned ticks (idle, > 6 m off, not moving) 728 / 2 / 2 -> 2 / 23 / 3; no other
+  cover pins him in any seed. Time with Rivet more than 12 m off 18.7 / 10.5 / 9.8 s -> 10.0 / 9.8 / 9.9 s (what is
+  left is Rivet's own walk back from the respawn: the King now meets him halfway). Rivet's damage taken in the
+  fight 164 / 129 / 100 -> 170 / 152 / 134; the King falls at 58.8 / 63.1 / 62.5 s (was 67.1 / 64.7 / 62.4).
+- Tests: test_king_detour (8, incl. a walk round the car with no stage walls: red without the hook, he walks
+  through the car at tick 8). run_unit --changed 3460 passed.

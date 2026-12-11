@@ -303,3 +303,15 @@ speed pops (a change of more than 4 m/s in a tick) fall from 82-88 to 53 a minut
 parry his jab, and your next wind-up in his face is answered by the leap no parry takes (`KingWits._adapt`).
 Measured, seeds 1-3: 0-3 swaps a fight; the perfect duel bot is not hurt by it (taken 13.9 -> 13.6: it leaves the
 ring every time), the human bot is the same (135.7 -> 133.1). It is adaptation a player can see, not difficulty.
+
+### He walks round his own car (session 2, cycle 21)
+The stalled car is solid on foot (`KingMoves.WRECK_SOLID`, three 2.3 m boxes), and the engine's mover walks straight
+at Rivet. Seen in a probe of a whole human-bot fight (seed 1): after Rivet died and respawned 98 m down the
+boulevard, the King stood pressed against his own wreck for 14 s, dashing in place every 3.5 s, until Rivet had
+walked all the way back to him. A Rivet who stood behind the car had a wall the King could not get round.
+`KingDetour` (`king_detour.gd`): while the straight line to Rivet runs within a box's half diagonal + his radius +
+0.25 m of a box, his walk heads for the near end of the car on his own side, then round it to Rivet's side; the
+end he picked holds until the line is clear. Only the direction bends (the distance stays Rivet's, so keep, dash and
+arrival are as before). Probe, seeds 1-3, the human bot: the 14 s stand-off is gone (he walks out to meet the
+respawned Rivet), time with Rivet more than 12 m off 18.7 / 10.5 / 9.8 s -> 10.0 / 9.8 / 9.9 s, Rivet's damage
+taken 164 / 129 / 100 -> 170 / 152 / 134.
