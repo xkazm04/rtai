@@ -100,6 +100,18 @@ func step(pos: Vector2, facing: Vector2, col: int, ticks: int = 1) -> void:
 			_fall(pos)
 
 
+## He is off the ground at `pos` (the lurch's hop): no step is taken, the legs hang under him.
+func glide(pos: Vector2, facing: Vector2) -> void:
+	falls.clear()
+	vel = (pos - _last) / SimClock.TICK_DT if _last != Vector2.INF else Vector2.ZERO
+	speed = vel.length()
+	_last = pos
+	_facing = facing
+	_foot = Vector2.INF
+	shear_m *= 0.7
+	_was_moving = false
+
+
 ## The sheet row to draw.
 func frame() -> int:
 	return posmod(floori(phase), FRAMES)

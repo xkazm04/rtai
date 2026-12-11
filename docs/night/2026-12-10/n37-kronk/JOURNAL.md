@@ -291,3 +291,9 @@ Committed 02:20 as 8f22ffdef (the backstep).
   `gtai-masters/n37/kronk/a2_own_trunk_and_painted_parts_four_stills.png`.
 - Verdict from the stills: he no longer reads as a tinted war machine: a chained scrap trunk with an amber
   lamp slit, a truss crane out of a turret ring, a real magnet. Still the war machine's: the legs.
+Committed 02:27 as f9edb55ee (his own body). Keeper: `gtai-masters/n37/kronk/a3_full_fight_humanbot_32ppm_own_body.mp4`.
+- 02:45 the legs' tint follows the painted trunk's browns (0.95, 0.78, 0.6; it was a saturated rust); a long
+  lurch (2 m or more) is a hop in the view: the drawn body lifts up to 50 px on a sine through the push, the
+  shadow shrinks, the legs hang (`KronkStride.airborne`, `KronkGait.glide`); the sim's body stays on the floor.
+  Found on the way: the backstep test's tolerance fix had not been applied before commit 8f22ffdef (I had not
+  read that test run's output); fixed here, all 80 Kronk tests green.

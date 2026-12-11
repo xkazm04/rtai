@@ -109,3 +109,16 @@ func test_backing_away_the_walk_runs_backwards_and_stays_planted() -> void:
 	assert_lt(g.phase, 0.5 - 4.0, "frames ran backwards: 4.4 m is over 4 frames")
 	assert_lt(g.slide_per_m(), 0.001)
 	assert_eq(falls, 2, "frames 0 and -4 are footfalls")
+
+
+func test_off_the_ground_no_step_is_taken() -> void:
+	var g: KronkGait = KronkGait.new()
+	g.step(Vector2.ZERO, Vector2.RIGHT, SIDE)
+	var phase: float = g.phase
+	for i: int in 20:
+		g.glide(Vector2(0.18 * float(i + 1), 0.0), Vector2.RIGHT)
+	assert_eq(g.phase, phase, "the legs hang")
+	assert_eq(g.walked_m, 0.0, "a hop is not walked ground")
+	assert_almost_eq(g.speed, 0.18 / SimClock.TICK_DT, 0.01)
+	g.step(Vector2(0.18 * 20.0, 0.0), Vector2.RIGHT, SIDE)
+	assert_eq(g.slid_m, 0.0, "and coming down is a put-down, not a slide")

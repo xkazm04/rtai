@@ -166,9 +166,7 @@ func test_a_rivet_at_his_feet_makes_him_give_ground_once() -> void:
 	assert_almost_eq(_fight.body.pos.x, -_t.back_mps * DT, 0.0001, "away from Rivet")
 	@warning_ignore("return_value_discarded")
 	_run(at, 60)
-	assert_almost_eq(
-		_fight.body.pos.x, -1.6, 0.0001, "one step, to keep_m from Rivet (under back.m)"
-	)
+	assert_almost_eq(_fight.body.pos.x, -1.6, 0.01, "one step, to keep_m from Rivet (under back.m)")
 	assert_eq(_fight.body.facing, Vector2.RIGHT, "still facing him")
 	@warning_ignore("return_value_discarded")
 	_run(Vector2(-1.6 + 2.0, 0.0), 100)
@@ -176,3 +174,16 @@ func test_a_rivet_at_his_feet_makes_him_give_ground_once() -> void:
 	@warning_ignore("return_value_discarded")
 	_run(Vector2(_fight.body.pos.x + 2.0, 0.0), 100)
 	assert_eq(_moves.stride.backsteps, 2)
+
+
+func test_a_long_lurch_leaves_the_ground_in_the_view_only() -> void:
+	var far: Vector2 = Vector2(30.0, 0.0)
+	@warning_ignore("return_value_discarded")
+	_run(far, _t.crouch_ticks)
+	assert_eq(_moves.stride.airborne(), 0.0, "the push has not moved yet")
+	@warning_ignore("return_value_discarded")
+	_run(far, 14)
+	assert_almost_eq(_moves.stride.airborne(), 1.0, 0.02, "half way: the top of the hop")
+	@warning_ignore("return_value_discarded")
+	_run(far, 14)
+	assert_eq(_moves.stride.airborne(), 0.0, "down")

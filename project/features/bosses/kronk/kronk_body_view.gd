@@ -19,10 +19,13 @@ const BODY_SCALE: float = 2.0
 ## The body's ground point (between the feet) sits this far up from the cell's bottom edge (px
 ## in the sheet): the rings and fans are centred there.
 const FEET_PX: float = 66.0
-const RUST: Color = Color(1.0, 0.62, 0.36)
+## The legs are the war machine's: tinted to the painted trunk's browns (its mean over the legs').
+const RUST: Color = Color(0.95, 0.78, 0.6)
 ## A footfall drops the trunk this far (px) and it comes back over DIP_TICKS.
 const DIP_PX: float = 10.0
 const DIP_TICKS: int = 12
+## The lurch's hop lifts the drawn body this far at its top (px).
+const HOP_PX: float = 50.0
 ## The crouch before a lurch sinks the trunk this far (px).
 const CROUCH_PX: float = 22.0
 ## The trunk's lean in px per m/s: behind a start and ahead of a stop (LAG), into a steady walk
@@ -45,6 +48,7 @@ var _steps: KronkSteps = KronkSteps.new()
 var _trunk: KronkTrunk = KronkTrunk.new()
 var _vel: Vector2 = Vector2.ZERO
 var _tick: int = -1
+var _hop: float = 0.0
 var _beats: KronkBeats = KronkBeats.new()
 var _plates: KronkPlates = KronkPlates.new()
 var _sway: KronkSway = KronkSway.new()
@@ -90,7 +94,11 @@ func _process(_delta: float) -> void:
 
 ## The feet for the sim ticks since the last frame: frame, shear, footfalls, the trunk's lean.
 func _walk(ticks: int) -> void:
-	_gait.step(fight.body.pos, fight.body.facing, column(fight.body.facing), ticks)
+	_hop = moves().stride.airborne() if moves() != null else 0.0
+	if _hop > 0.0:
+		_gait.glide(fight.body.pos, fight.body.facing)
+	else:
+		_gait.step(fight.body.pos, fight.body.facing, column(fight.body.facing), ticks)
 	_vel = _vel.lerp(_gait.vel, 1.0 - pow(1.0 - LEAN_FOLLOW, float(ticks)))
 	for at: Vector2 in _gait.falls:
 		_beats.footfall(fight, at)
@@ -101,7 +109,7 @@ func _walk(ticks: int) -> void:
 	if _plates.watch(fight.hp_frac(), fight.body.pos, from, fight.now()) > 0:
 		_beats.sound.play(KronkSound.CLANG, fight.body.pos, fight.now())
 	var carry: Vector3 = carriage()
-	_sway.lean_px = lean_px() + Vector2(carry.x, carry.y + carry.z)
+	_sway.lean_px = lean_px() + Vector2(carry.x, carry.y + carry.z - HOP_PX * _hop)
 	_sway.follow(fight, moves().magnet if moves() != null else null, ticks)
 
 
@@ -116,6 +124,7 @@ func _draw() -> void:
 		var col: int = column(fight.body.facing)
 		var src: Rect2 = Rect2(col * CELL, _gait.frame() * CELL, CELL, CELL)
 		var top_left: Vector2 = at - Vector2(size.x * 0.5, size.y - FEET_PX * BODY_SCALE)
+		top_left.y -= HOP_PX * _hop  # the lurch leaves the ground
 		_trunk.view = col
 		_trunk.flip = fight.body.facing.x < -0.3
 		var carry: Vector3 = carriage()
@@ -176,7 +185,8 @@ func _draw_ground() -> void:
 	_steps.draw(_ground, fight.now(), KronkDraw.PX, KronkDraw.INK, DUST)
 	var squash: Vector2 = Vector2(1.0, SHADOW_M.y / SHADOW_M.x)
 	_ground.draw_set_transform(KronkDraw.px(fight.body.pos), 0.0, squash)
-	_ground.draw_circle(Vector2.ZERO, SHADOW_M.x * KronkDraw.PX, Color(KronkDraw.INK, 0.34))
+	var shadow_r: float = SHADOW_M.x * KronkDraw.PX * (1.0 - 0.22 * _hop)
+	_ground.draw_circle(Vector2.ZERO, shadow_r, Color(KronkDraw.INK, 0.34 - 0.1 * _hop))
 	_ground.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_paint.halo(_ground, fight, moves().halo, true)  # the chunks passing behind him
 	_paint.pull(_ground, fight, moves(), arena.rivet.pos if arena != null else Vector2.INF)

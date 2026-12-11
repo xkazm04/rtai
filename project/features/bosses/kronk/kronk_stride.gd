@@ -10,6 +10,9 @@ extends RefCounted
 
 enum Lurch { NONE, CROUCH, PUSH, LAND }
 
+## A push shorter than this (m) stays a step on the ground.
+const HOP_MIN_M: float = 2.0
+
 var speed: float = 0.0
 var lurch: Lurch = Lurch.NONE
 ## Ticks in the lurch's current beat.
@@ -33,6 +36,7 @@ var used: bool = false
 var eager: bool = false
 var _dir: Vector2 = Vector2.RIGHT
 var _left_m: float = 0.0
+var _push_m: float = 0.0
 var _ready: int = 0
 var _last: int = -10
 var _back_left: float = 0.0
@@ -106,6 +110,7 @@ func _lurch(f: BossFight, w: KronkTuning) -> void:
 			if beat >= w.crouch_ticks:
 				_dir = (land_at - f.body.pos).normalized()
 				_left_m = land_at.distance_to(f.body.pos)
+				_push_m = _left_m
 				_enter(Lurch.PUSH)
 		Lurch.PUSH:
 			speed = BossAttack.opt(dash, "mps", 0.0)
@@ -149,6 +154,14 @@ func quake_away(at: Vector2, r: float) -> Vector2:
 	if quake_r <= 0.0 or not coming or land_at.distance_to(at) > quake_r + r:
 		return Vector2.ZERO
 	return (at - land_at).normalized() if at.distance_to(land_at) > 0.05 else Vector2.UP
+
+
+## 0..1..0 through the push of a lurch long enough to leave the ground (the view's hop: the
+## sim's body stays on the floor), else 0.
+func airborne() -> float:
+	if lurch != Lurch.PUSH or _push_m < HOP_MIN_M:
+		return 0.0
+	return sin(PI * clampf(1.0 - _left_m / _push_m, 0.0, 1.0))
 
 
 ## A lurch is due: off cooldown, Rivet beyond `beyond` m, and far (dash.when_m) or a kiter.
