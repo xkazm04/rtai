@@ -224,3 +224,13 @@ one change, filmed, tested and committed.
   lines it needs (`Fighter.shove_k`, the multiply in `PlayerMelee`); they are the next commit, ac5f95cfa. The tree
   was green throughout (unit 3451 passed, scenarios 45 passed with the shared change: the flag-off digests hold),
   but edb3c50fe alone does not compile. land.sh now stages those two files too.
+- c17 numbers (78aa239c0, before the mass change, seeds 1-3 all bots): duel 3/3 59.7 s taken 20.3; humanduel 3/3
+  64.8 s taken 159.2, 3 deaths; orbit 3/3 148.3 s taken 81.3; hug 3/3 151.7 s taken 264, 6 deaths; kite 3/3 142.4 s
+  taken 138, 2 deaths (`evidence/bosses/n37-c17-king.json`).
+- 02:00 DECISION not to generate art tonight: the brief says King has his own art (polish poses and impact), and
+  attack cells for a five-facing card would need a consistent sheet, a cut and a new cell switch that I could not
+  land and judge on film with what is left of the night. It is item 1 of "next".
+
+## Cycle 19 (02:00 -): the step-down is a jump
+- Under the duel he sits through the stall and leaps in the last 0.7 s of the transition (was a 1.4 s float beside
+  the throne, seen in the c21 take). The flag-off step is untouched (`STEP_FROM_K`).

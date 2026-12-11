@@ -6,6 +6,8 @@ extends RefCounted
 ## stalled, steaming, for the rest of the fight; on the defeat his crown falls off and rolls.
 
 const STEP_FROM_K: float = 0.45
+## n37, the duel: he sits through the stall and jumps late: the leap takes 0.7 s, not 1.4.
+const STEP_FROM_DUEL: float = 0.72
 const PUFFS: int = 7
 const SMOKE: Color = Color("#EFE6D2")
 const CROWN_FALL_S: float = 0.8
@@ -60,7 +62,9 @@ static func step_k(f: BossFight) -> float:
 	if f.phase != to - 1 or f.state != BossFight.State.TRANSITION or f.spec.phases.size() <= to:
 		return 0.0
 	var k: float = float(f.t) / float(maxi(f.spec.phases[to].transition, 1))
-	return smoothstep(STEP_FROM_K, 1.0, k)
+	var km: KingMoves = f.moves as KingMoves
+	var from: float = STEP_FROM_DUEL if km != null and km.duel != null else STEP_FROM_K
+	return smoothstep(from, 1.0, k)
 
 
 ## How hard the car smokes: building through the stall, steady in the court, low as a wreck.
