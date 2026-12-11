@@ -364,3 +364,11 @@ Committed 02:27 as f9edb55ee (his own body). Keeper: `gtai-masters/n37/kronk/a3_
 - Seen (`build/film/b8-follow`, kite bot, t1326-1436): he lands beside Rivet, turns, and the sweep's fan comes
   over him about 0.7 s after the landing. Still:
   `gtai-masters/n37/kronk/b8_lurch_then_sweep_kite_t1326-1436.png`.
+
+## 08:30 close-out
+
+- Final feel gauge (`evidence/bosses/n37-final-kronk.json`, `n37-finalf-kronk.json`) and the final film
+  (`gtai-masters/n37/kronk/final_full_fight_humanbot_32ppm.mp4`). A 64 px/m look (`build/film/final-64`):
+  with the camera on Rivet the giant is mostly off the screen's edge (the BossCam limit, a call for the owner).
+- Full gates at 08:27: unit 6280 passed / 3 failed (the known native-DLL city tests) / 2 skipped,
+  scenarios 71/71, lint all pass. Report: `REPORT.md` beside this journal.
