@@ -27,6 +27,8 @@ const FRAMES_PER_CYCLE: float = 4.0
 const CYCLE_CELL: Dictionary[int, float] = {55: 232.0, 70: 80.0}
 const META_PH: StringName = &"legs_walk_phase"
 const META_AT: StringName = &"legs_walk_at"
+## n37: a row forced on the legs (KingFooting: the bounding run, the skid, the hop); -1 = none.
+const META_FORCE: StringName = &"legs_row_force"
 ## How far the bust rises onto the legs, as a share of the legs' cell height (the bust card reaches
 ## the ground: with 0 the legs stand hidden behind it), per art pitch. The owner's call (REPORT
 ## call 1).
@@ -73,7 +75,9 @@ static func step(rig: CutRig) -> void:
 	legs.global_rotation = 0.0
 	legs.global_scale = card.global_scale
 	var cycle: float = CYCLE_CELL.get(pitch, 0.0)
-	legs.frame = walk_row(rig, legs, cycle * legs.global_scale.x) * COLS + card.frame
+	var row: int = walk_row(rig, legs, cycle * legs.global_scale.x)
+	var forced: int = rig.get_meta(META_FORCE, -1)  # n37: the bound, the skid, the hop
+	legs.frame = (forced if forced >= 0 else row) * COLS + card.frame
 	var cell_h: float = legs.texture.get_height() / float(ROWS)
 	var lift: float = cell_h * LIFT.get(pitch, 0.5) * legs.global_scale.y
 	# The whole upper body rises (the torso carries the head, its card, this legs card and the arm

@@ -36,6 +36,7 @@ A level rises over `rise_s` while its condition holds and halves every `half_lif
 | `blockable` | the raised guard, facing the boss, takes it: chip `damage x guard.chip_k`, drain `guard_drain`. |
 | `snap` | the tell aims at Rivet whatever the boss faces (BossTurn): the answer to a Rivet behind. Each boss has one quick row with `snap` and `answers.behind`. |
 | `guard_drain` | guard meter (0-100) a block costs; absent = `damage x guard.drain_per_hp`. |
+| `knock_m` | n37: a blow of this row that costs Rivet health throws him this many metres over 10 ticks (`BossKnock`): out of a ring, along the aim otherwise; by the share of the damage that got through a block (0.3 at least); a wall stops it. Absent = no knock (every boss but King tonight). |
 
 Pick order: a chain, else an opening, else (once the gap is over) every row of the phase in its band and off
 cooldown. `fight.brain.why` says which (`chain`, `opening`, a habit id, `none`).

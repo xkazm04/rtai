@@ -258,6 +258,12 @@
           "minimum": 0,
           "type": "number"
         },
+        "knock_m": {
+          "description": "--boss-brain (BossKnock): a blow of this row that costs Rivet health throws him this many metres (out of a ring, along the aim otherwise); absent = no knock.",
+          "maximum": 12,
+          "minimum": 0,
+          "type": "number"
+        },
         "lead_s": {
           "description": "--boss-brain: the tell locks as it starts, at Rivet's position + his velocity x lead_s (the d8 fixed-target rule).",
           "maximum": 1.5,

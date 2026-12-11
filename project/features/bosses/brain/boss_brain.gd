@@ -20,6 +20,8 @@ var finish: BossFinish = BossFinish.new()
 var reactions: BossReactions
 ## Rivet's hands, read in this brain's own tick order (the squad has its own RivetRead).
 var hands: RivetRead = RivetRead.new()
+## A landed blow throws Rivet (rows with `knock_m`; none = inert).
+var knock: BossKnock = BossKnock.new()
 ## Why the last pick was made (BossPicker).
 var why: StringName = &""
 ## The attack that just recovered (a chain may follow it), &"" once it is spent.
@@ -58,6 +60,7 @@ static func tick(stage: ArenaStage, hook: BossHook) -> void:
 	hook.meter.step(f, stage.arena.rivet)
 	if f.brain == null:
 		return
+	f.brain.knock.step(f, stage.arena.rivet, stage.walls)
 	@warning_ignore("return_value_discarded")
 	f.brain.read(stage, f)
 	if stage.pilot != null:
@@ -149,6 +152,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	mover.write_state(out)
 	finish.write_state(out)
 	reactions.write_state(out)
+	knock.write_state(out)
 	out.put_32(_open_left)
 	out.put_32(chains + openings_punished)
 

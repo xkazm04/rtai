@@ -3,9 +3,57 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
+    "aim": {
+      "additionalProperties": false,
+      "properties": {
+        "orbit_lead_k": {
+          "maximum": 1.5,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "orbit_lead_k"
+      ],
+      "type": "object"
+    },
     "car": {
       "additionalProperties": false,
       "properties": {
+        "accel_mps2": {
+          "maximum": 500,
+          "minimum": 1,
+          "type": "number"
+        },
+        "brake_mps2": {
+          "maximum": 500,
+          "minimum": 1,
+          "type": "number"
+        },
+        "grip_mps2": {
+          "maximum": 500,
+          "minimum": 1,
+          "type": "number"
+        },
+        "pivot_k": {
+          "maximum": 1,
+          "minimum": 0.05,
+          "type": "number"
+        },
+        "reverse_mps": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
+        "shove_k": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "shunt": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
         "spin": {
           "pattern": "^[a-z][a-z0-9_]*$",
           "type": "string"
@@ -37,6 +85,86 @@
       "maximum": 5000,
       "minimum": 1,
       "type": "number"
+    },
+    "memory": {
+      "additionalProperties": false,
+      "properties": {
+        "blocked": {
+          "maximum": 1,
+          "minimum": -1,
+          "type": "number"
+        },
+        "k": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "keep": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "landed": {
+          "maximum": 1,
+          "minimum": -1,
+          "type": "number"
+        },
+        "max": {
+          "maximum": 5,
+          "minimum": 1,
+          "type": "number"
+        },
+        "min": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "missed": {
+          "maximum": 1,
+          "minimum": -1,
+          "type": "number"
+        },
+        "parried": {
+          "maximum": 1,
+          "minimum": -1,
+          "type": "number"
+        },
+        "swap": {
+          "additionalProperties": false,
+          "properties": {
+            "below": {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            "from": {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "to": {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "from",
+            "to",
+            "below"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "landed",
+        "blocked",
+        "parried",
+        "missed",
+        "keep",
+        "k",
+        "min",
+        "max"
+      ],
+      "type": "object"
     },
     "phases": {
       "additionalProperties": {
@@ -126,6 +254,66 @@
                 "minimum": 0,
                 "type": "number"
               },
+              "reactions": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "closing_mps": {
+                      "maximum": 30,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "cooldown_s": {
+                      "maximum": 60,
+                      "minimum": 0.5,
+                      "type": "number"
+                    },
+                    "hp_below": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "move": {
+                      "type": "string"
+                    },
+                    "on": {
+                      "enum": [
+                        "windup",
+                        "whiff",
+                        "reload",
+                        "sprint",
+                        "shoot",
+                        "low_hp",
+                        "kite",
+                        "orbit",
+                        "turtle",
+                        "hide",
+                        "roll_spam",
+                        "hug",
+                        "rush",
+                        "behind"
+                      ]
+                    },
+                    "range_m": {
+                      "maximum": 99,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "react_s": {
+                      "maximum": 3,
+                      "minimum": 0.1,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "on",
+                    "move",
+                    "cooldown_s"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
               "strafe_k": {
                 "maximum": 2,
                 "minimum": 0,
@@ -140,6 +328,37 @@
               "dash"
             ],
             "type": "object"
+          },
+          "rhythm": {
+            "additionalProperties": false,
+            "properties": {
+              "breath_keep_m": {
+                "maximum": 30,
+                "minimum": 0,
+                "type": "number"
+              },
+              "breath_mps": {
+                "maximum": 20,
+                "minimum": 0,
+                "type": "number"
+              },
+              "breath_s": {
+                "maximum": 5,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "press_hp": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "string_max": {
+                "maximum": 12,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "type": "object"
           }
         },
         "required": [
@@ -152,6 +371,44 @@
       "propertyNames": {
         "pattern": "^[a-z][a-z0-9_]*$"
       },
+      "type": "object"
+    },
+    "rhythm": {
+      "additionalProperties": false,
+      "properties": {
+        "breath_keep_m": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
+        "breath_mps": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        },
+        "breath_s": {
+          "maximum": 5,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "press_hp": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "string_max": {
+          "maximum": 12,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "string_max",
+        "breath_s",
+        "breath_keep_m",
+        "breath_mps",
+        "press_hp"
+      ],
       "type": "object"
     },
     "schema": {
@@ -228,6 +485,163 @@
     "step_down": {
       "pattern": "^[a-z][a-z0-9_]*$",
       "type": "string"
+    },
+    "steps": {
+      "additionalProperties": false,
+      "properties": {
+        "cut": {
+          "additionalProperties": false,
+          "properties": {
+            "cd_s": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            },
+            "from_m": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            },
+            "lead_s": {
+              "maximum": 3,
+              "minimum": 0,
+              "type": "number"
+            },
+            "mps": {
+              "maximum": 40,
+              "minimum": 1,
+              "type": "number"
+            },
+            "s": {
+              "maximum": 3,
+              "minimum": 0.05,
+              "type": "number"
+            },
+            "to_m": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "mps",
+            "s",
+            "cd_s",
+            "lead_s",
+            "from_m",
+            "to_m"
+          ],
+          "type": "object"
+        },
+        "flank": {
+          "additionalProperties": false,
+          "properties": {
+            "cd_s": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            },
+            "in_k": {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            "m": {
+              "maximum": 10,
+              "minimum": 0.1,
+              "type": "number"
+            },
+            "mps": {
+              "maximum": 40,
+              "minimum": 1,
+              "type": "number"
+            },
+            "range_m": {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "m",
+            "mps",
+            "cd_s",
+            "range_m",
+            "in_k"
+          ],
+          "type": "object"
+        },
+        "side": {
+          "additionalProperties": false,
+          "properties": {
+            "back_k": {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            "cd_s": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            },
+            "m": {
+              "maximum": 10,
+              "minimum": 0.1,
+              "type": "number"
+            },
+            "mps": {
+              "maximum": 40,
+              "minimum": 1,
+              "type": "number"
+            },
+            "range_m": {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "m",
+            "mps",
+            "cd_s",
+            "range_m",
+            "back_k"
+          ],
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "stride": {
+      "additionalProperties": false,
+      "properties": {
+        "accel_mps2": {
+          "maximum": 500,
+          "minimum": 1,
+          "type": "number"
+        },
+        "arrive_floor_mps": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
+        "brake_mps2": {
+          "maximum": 500,
+          "minimum": 1,
+          "type": "number"
+        },
+        "shove_k": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "accel_mps2",
+        "brake_mps2",
+        "arrive_floor_mps"
+      ],
+      "type": "object"
     }
   },
   "required": [

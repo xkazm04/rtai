@@ -33,7 +33,15 @@ const CANNON_W_M: float = 0.7
 
 const QUAD_UV: PackedVector2Array = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
 
+## n37: the body's sway at roof height (px, KingCarSway): each slice shifts by its height's share,
+## so the walls lean over the wheels; ZERO = the car as it always stood.
+static var sway: Vector2 = Vector2.ZERO
 static var _tex: Dictionary[String, Texture2D] = {}
+
+
+## n37: the roof's place over a ground point (global px): its lift, and the body's sway.
+static func roof_lift(at_global: Vector2) -> Vector2:
+	return ViewMode.shared().lift_at(at_global, KingCarStack.ROOF_M) + sway
 
 
 ## Draws the stack from art and returns true; false (nothing drawn) when this pitch has no walls.
@@ -47,12 +55,12 @@ static func draw(ci: CanvasItem, at: Vector2, heading: float, l: float, w: float
 	var origin: Vector2 = ci.get_global_transform() * at
 	var body: Rect2 = Rect2(-l * 0.5, -w * 0.5, l, w)
 	for i: int in SLICES:  # the ink pass: the stack's outline, the bumpers' past the ends
-		_at(ci, at, heading, view.lift_at(origin, _z(i)))
+		_at(ci, at, heading, view.lift_at(origin, _z(i)) + sway * _z(i) / KingCarStack.ROOF_M)
 		var b: float = _proud(i)
 		ci.draw_rect(body.grow_individual(b, 0.0, b, 0.0).grow(INK_PX), Ink.INK)
 	var t: float = BAND_M * Ink.PX_PER_M
 	for i: int in SLICES:
-		var lift: Vector2 = view.lift_at(origin, _z(i))
+		var lift: Vector2 = view.lift_at(origin, _z(i)) + sway * _z(i) / KingCarStack.ROOF_M
 		var k: float = 1.0 - float(i) / float(SLICES - 1)  # the wall row: 0 at the roof line
 		var b: float = _proud(i)
 		_at(ci, at, heading, lift)

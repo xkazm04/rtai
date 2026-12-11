@@ -43,6 +43,7 @@ const ADD_FADE_S: float = 1.5
 ## Pose steps caught up in one frame at most (a hitch never fast-forwards a long clip).
 const MAX_STEPS: int = 4
 
+var footing: KingFooting = KingFooting.new()  # n37: his lean, hop, skid and dust on foot
 var _rigs: Dictionary[int, CutRig] = {}
 var _last: Dictionary[int, Vector2] = {}
 var _hurt_seen: Dictionary[int, int] = {}
@@ -61,19 +62,20 @@ func pose(fight: BossFight, adds: BossAdds, windup_px: Vector2) -> void:
 	var on_car: bool = riding and KingBeats.step_k(fight) <= 0.0
 	var at: Vector2 = KingBeats.king_px(fight, windup_px)  # the throne, the step-down, on foot
 	if riding:  # view lab: on the car's roof under a tilt, down with the step
-		var roof: Vector2 = ViewMode.shared().lift_at(to_global(at), KingCarStack.ROOF_M)
-		at += roof * (1.0 - KingBeats.step_k(fight))
+		at += KingBeats.step_lift(fight, to_global(at))
 	var king: CutRig = _rig(b.id, true, at, b.facing)
 	_place(king, b.id, at, b.facing, Vector2.ZERO if on_car else Vector2.INF)
 	_react(king, b, fight)
+	footing.drive(self, king, fight, riding, _steps)
+	var nose: Vector2 = KingBeats.car_dir(fight)  # n37: the car's own heading, not his aim
 	for i: int in RIDERS.size():
 		var id: int = RIDER_ID + i
-		var ride: Vector2 = b.facing * RIDERS[i].x + b.facing.orthogonal() * RIDERS[i].y
+		var ride: Vector2 = nose * RIDERS[i].x + nose.orthogonal() * RIDERS[i].y
 		var r_at: Vector2 = Ink.px(b.pos + ride) + windup_px
-		var out: Vector2 = b.facing.orthogonal() * signf(RIDERS[i].y)
-		var r_face: Vector2 = out if RIDING[i] else b.facing
+		var out: Vector2 = nose.orthogonal() * signf(RIDERS[i].y)
+		var r_face: Vector2 = out if RIDING[i] else nose
 		var r: CutRig = _rig(id, false, r_at, r_face)
-		r.visible = fight.phase == 0
+		r.visible = KingBeats.rider_on(fight, i)
 		_place(r, id, r_at, r_face, Vector2.ZERO if RIDING[i] else Vector2.INF)
 	for f: BossFight in adds.fights if adds != null else []:
 		var g: CutRig = _rig(f.body.id, false, Ink.px(f.body.pos), f.body.facing)
@@ -193,6 +195,6 @@ func _react(rig: CutRig, body: Fighter, f: BossFight) -> void:
 		f.state == BossFight.State.WINDUP and f.attack != null and RAISE_IN_TELL.has(f.attack.id)
 	)
 	_was[body.id] = f.state
-	if f.state == BossFight.State.DEFEATED and not rig.clips.down:
+	if f.state == BossFight.State.DEFEATED and not rig.clips.down and footing.fallen(body, f):
 		rig.clips.down = true
 		rig.clips.die(false)

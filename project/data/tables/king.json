@@ -1,15 +1,40 @@
 {
+  "aim": {
+    "orbit_lead_k": 1
+  },
   "car": {
+    "accel_mps2": 16,
+    "brake_mps2": 26,
+    "grip_mps2": 38,
+    "pivot_k": 0.5,
+    "reverse_mps": 4,
+    "shove_k": 0,
+    "shunt": "bumper_shunt",
     "spin": "car_spin",
     "turn_dps": 200
   },
-  "doc": "King under --boss-brain (features/bosses/king/king_duel.gd, docs/bosses/king.md 'The duel'); with the flag off nothing here is read and bosses.json's King is the fight. hp and stance replace the boss row's (Rivet's duel kit and blade chains hit far harder than the guns the row was tuned on). step_down: the phase King leaves the throne at (court: he comes down as the car stalls, so the court is a brawl and not a wait). phases.<id>: attacks = the phase's rows under the flag (bosses.json king.attacks), brain = the movement block the engine's mover reads in that phase (gap_s, move_mps, keep_m, strafe_k, dash), adds = the phase's gang under the flag (count 0 = none, every_s 0 = no second wave: the court is three bodyguards and King, a duel with company, not a crowd). car: the throne-car turns at turn_dps between attacks (it no longer snaps round) and `spin` names the row whose active window whips the car through one full turn. hail: rows whose active window outlasts a roll (the coin fans, the turning sweep): it never strikes a Rivet who is mid-roll, so a roll through its first beat does not spend it; still in the cone when the roll ends, it lands (the answer to rolling through everything; the guard still takes it).",
+  "doc": "King under --boss-brain (features/bosses/king/king_duel.gd, docs/bosses/king.md 'The duel'); with the flag off nothing here is read and bosses.json's King is the fight. hp and stance replace the boss row's (Rivet's duel kit and blade chains hit far harder than the guns the row was tuned on). step_down: the phase King leaves the throne at (court: he comes down as the car stalls, so the court is a brawl and not a wait). phases.<id>: attacks = the phase's rows under the flag (bosses.json king.attacks), brain = the movement block the engine's mover reads in that phase (gap_s, move_mps, keep_m, strafe_k, dash), adds = the phase's gang under the flag (count 0 = none, every_s 0 = no second wave: the court is three bodyguards and King, a duel with company, not a crowd). car: the throne-car turns at turn_dps between attacks (it no longer snaps round) and `spin` names the row whose active window whips the car through one full turn. hail: rows whose active window outlasts a roll (the coin fans, the turning sweep): it never strikes a Rivet who is mid-roll, so a roll through its first beat does not spend it; still in the cone when the roll ends, it lands (the answer to rolling through everything; the guard still takes it). stride (n37): on foot he has mass: he gets up to speed at accel_mps2, brakes at brake_mps2 and slows as he nears his keep distance (never under arrive_floor_mps), features/bosses/king/king_stride.gd. car drive (n37, features/bosses/king/king_car_drive.gd): the throne-car goes where its nose points: accel_mps2 and brake_mps2 along the nose, reverse_mps when Rivet is under its bumper, the tyres hold grip_mps2 sideways (a hard turn at the burst slides), and standing it steers at pivot_k of turn_dps. rhythm (n37, king_rhythm.gd): on foot a string is at most string_max blows, then he breathes breath_s (backs off to breath_keep_m at breath_mps, circling) unless Rivet is under press_hp of his health or his guard just broke; phases.<id>.rhythm overrides per phase. memory (n37, king_memory.gd): each finished blow moves its row's score by landed / blocked / parried / missed, all scores fade by keep per blow, and the row's weight is its table weight x (1 + k x score) inside min..max. phases.<id>.brain.reactions (n37): that phase's own instant reactions (bosses.json brain.reactions keys), so the car answers with the car's rows. steps (n37, king_steps.gd): side = the sidestep across a swing Rivet winds up inside range_m (m metres at mps, back_k of it backwards, once per cd_s); cut = the cut-off run at where a circling or backing Rivet will be in lead_s (s seconds at mps, between from_m and to_m, once per cd_s). car.shunt (n37): the row that lurches the car at somebody beside it, tail first when the lane lies behind it. steps.flank (n37): against a guard held up inside range_m (the turtle habit counts) he hops m metres round Rivet, in_k of it inwards, once per cd_s, and strikes from where the guard does not face. stride.shove_k / car.shove_k (n37): the share of Rivet's blade shove his body takes on foot and on the throne-car (Fighter.shove_k; 1 = all of it). memory.swap (n37): while row `from` is remembered under factor `below` (Rivet keeps parrying it), the instant reactions that threw it throw `to` instead. aim.orbit_lead_k (n37, king_lead.gd): while the orbit habit counts, a led tell he begins on foot is aimed at Rivet plus the part of his velocity that goes round the King x the tell's length x orbit_lead_k (0 = the rows' own lead only).",
   "hail": [
     "coin_volley",
     "coin_toss",
     "turn_sweep"
   ],
   "hp": 300,
+  "memory": {
+    "blocked": -0.15,
+    "k": 0.8,
+    "keep": 0.92,
+    "landed": 0.5,
+    "max": 1.8,
+    "min": 0.4,
+    "missed": -0.25,
+    "parried": -0.6,
+    "swap": {
+      "below": 0.65,
+      "from": "press_jab",
+      "to": "duel_slam"
+    }
+  },
   "phases": {
     "court": {
       "adds": {
@@ -24,7 +49,8 @@
         "turn_sweep",
         "royal_charge",
         "coin_toss",
-        "decree_blast"
+        "decree_blast",
+        "press_crush"
       ],
       "brain": {
         "dash": {
@@ -36,6 +62,33 @@
         "gap_s": 0.55,
         "keep_m": 3.2,
         "move_mps": 5.2,
+        "reactions": [
+          {
+            "cooldown_s": 3,
+            "move": "press_jab",
+            "on": "windup",
+            "range_m": 4.4
+          },
+          {
+            "cooldown_s": 5,
+            "move": "duel_slam",
+            "on": "reload",
+            "range_m": 8
+          },
+          {
+            "closing_mps": 4,
+            "cooldown_s": 6,
+            "move": "royal_charge",
+            "on": "sprint",
+            "range_m": 16
+          },
+          {
+            "cooldown_s": 4,
+            "move": "press_crush",
+            "on": "whiff",
+            "range_m": 4.6
+          }
+        ],
         "strafe_k": 0.6
       }
     },
@@ -46,7 +99,9 @@
         "duel_slam",
         "turn_sweep",
         "royal_charge",
-        "coin_toss"
+        "coin_toss",
+        "press_crush",
+        "frenzy_slam"
       ],
       "brain": {
         "dash": {
@@ -58,7 +113,38 @@
         "gap_s": 0.35,
         "keep_m": 3.2,
         "move_mps": 6.2,
+        "reactions": [
+          {
+            "cooldown_s": 3,
+            "move": "press_jab",
+            "on": "windup",
+            "range_m": 4.4
+          },
+          {
+            "cooldown_s": 5,
+            "move": "duel_slam",
+            "on": "reload",
+            "range_m": 8
+          },
+          {
+            "closing_mps": 4,
+            "cooldown_s": 6,
+            "move": "royal_charge",
+            "on": "sprint",
+            "range_m": 16
+          },
+          {
+            "cooldown_s": 4,
+            "move": "press_crush",
+            "on": "whiff",
+            "range_m": 4.6
+          }
+        ],
         "strafe_k": 0.7
+      },
+      "rhythm": {
+        "breath_s": 0.45,
+        "string_max": 4
       }
     },
     "procession": {
@@ -69,7 +155,8 @@
         "coin_volley",
         "car_spin",
         "gang_leap",
-        "board_swat"
+        "board_swat",
+        "bumper_shunt"
       ],
       "brain": {
         "dash": {
@@ -81,9 +168,37 @@
         "gap_s": 0.6,
         "keep_m": 7,
         "move_mps": 7.5,
+        "reactions": [
+          {
+            "cooldown_s": 3,
+            "move": "board_swat",
+            "on": "windup",
+            "range_m": 4.6
+          },
+          {
+            "cooldown_s": 5,
+            "move": "coin_shot",
+            "on": "reload",
+            "range_m": 16
+          },
+          {
+            "closing_mps": 3,
+            "cooldown_s": 6,
+            "move": "coin_volley",
+            "on": "sprint",
+            "range_m": 18
+          }
+        ],
         "strafe_k": 0
       }
     }
+  },
+  "rhythm": {
+    "breath_keep_m": 5.5,
+    "breath_mps": 3.2,
+    "breath_s": 1,
+    "press_hp": 0.35,
+    "string_max": 3
   },
   "schema": "gtai.king/1",
   "stance": {
@@ -98,5 +213,35 @@
     "punish_k": 1.5,
     "refill_per_s": 0.3
   },
-  "step_down": "court"
+  "step_down": "court",
+  "steps": {
+    "cut": {
+      "cd_s": 4,
+      "from_m": 5,
+      "lead_s": 0.5,
+      "mps": 15,
+      "s": 0.45,
+      "to_m": 14
+    },
+    "flank": {
+      "cd_s": 4,
+      "in_k": 0.25,
+      "m": 2.4,
+      "mps": 12,
+      "range_m": 4.6
+    },
+    "side": {
+      "back_k": 0.35,
+      "cd_s": 5,
+      "m": 1.8,
+      "mps": 12,
+      "range_m": 4.6
+    }
+  },
+  "stride": {
+    "accel_mps2": 70,
+    "arrive_floor_mps": 4,
+    "brake_mps2": 55,
+    "shove_k": 0.35
+  }
 }

@@ -59,6 +59,8 @@ var snap: bool = false
 var tier: StringName = &""
 var blockable: bool = false
 var guard_drain: float = -1.0
+## --boss-brain (BossKnock): a landed blow throws Rivet this many metres; 0 = none.
+var knock_m: float = 0.0
 
 
 static func from_row(t: DataTable, p_id: String, row: Dictionary) -> BossAttack:
