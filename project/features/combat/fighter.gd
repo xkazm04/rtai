@@ -39,6 +39,9 @@ var damage_k: float = 1.0
 ## Lane n7-king (boss framework): an outside brain (BossFight, through BossHook) steps this
 ## fighter; CombatArena never moves it, and the arena's cop and robot rigs never draw it.
 var brain_owned: bool = false
+## The share of a melee blow's shove this body takes (PlayerMelee): 1 = all of it, as always; a
+## heavy body sets less (n37: the King on foot, his throne-car none).
+var shove_k: float = 1.0
 ## Lane n7-king: the bodies.json class Rivet meets this fighter as (ArenaBodies); empty = a person.
 var body_class: StringName = &""
 ## Lane n7-servo: a machine that is not the boss (Servo's drones): its death is a robot's (sparks
