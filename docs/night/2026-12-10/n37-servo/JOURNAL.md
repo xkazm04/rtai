@@ -186,3 +186,37 @@ raised. Seen (`gtai-masters/n37/servo/c5_hit_flinch_before_after_64.mp4`, frame 
 rocks back a few pixels under each bite. Honest limits: modest at 32 px/m, and nothing while he is down (the
 kneel draws him without the lean), where the biggest hits land. Sim untouched: no numbers to re-run.
 Tests: `test_servo_flinch` (4).
+
+## Cycle 6 (08:00 - 08:12): he remembers what worked. REVERTED
+
+Tried (`ServoMemory`, `servo.json duel.memory`, servo files only): each of his blows judged on its first recovery
+tick; landed and not parried = its row's pick weight x1.3, parried or met nothing = x0.85, kept within 0.5-2.5 of
+the table weight for the fight. Tests passed (6).
+
+| bot | c4/c5 | memory |
+|---|---|---|
+| humanduel 1-3 | 3/3, 80 s, taken 214, 4 deaths, entropy 3.00 | 3/3, 78 s, taken 182, 4 deaths, entropy 2.96 |
+| duel 1-3 | 3/3, 64 s, taken 108, 1 death | 3/3, 67 s, taken 96, 1 death |
+| orbit 1-2 | 0/2, taken 303 | **2/2 downed at 209 s, taken 203** |
+| hug 1-2 | 2/2 at 203 s, taken 407.5 | 1/2 at 234 s, taken 566.5 |
+| kite 1-2 | 1/2 at 237 s, taken 263 | 1/2 at 236 s, taken 250 |
+
+Reverted file by file (`git checkout HEAD --` on servo_duel.gd, servo.json, its schema; the two new files removed;
+a copy kept outside the repo). Why: nothing a player would see changed against the human bot, and the circling
+exploit got its win back: against an orbiting Rivet his front-loaded blows miss, so the memory turned their weight
+down and fed the circler. An adaptation layer needs an exploit-aware judge (a miss on a circler should raise the
+answers to circling, not just lower the blow); that is a bigger piece than the time left.
+
+## Cycle 7 (08:32 - 08:40): the hit rocks him while he kneels too
+
+The c5 flinch did nothing while he was down after a stance break, where the biggest hits (the finisher, 27 hp) land:
+the rig only added the lean while he stood. One line in `servo_rig.gd`: the lean is added unless he is defeated
+(the fall keeps its own curves). Seen at tick 463 of the seed 1 close-up (`build/film/c7-down-flinch.png`): the
+kneeling rack is thrown back under the finisher. Render only; tests and scenarios unaffected.
+
+## Close-out (08:20 - 08:45)
+
+Full unit suite: all pass except 3 city tests (`test_city_cop_fire.test_told_rounds_are_bit_exact_native_vs_reference`,
+`test_city_police_run` x2), which fail with `Out of bounds get index '6' (on base: 'PackedInt32Array')`: the slot's
+native DLLs are older than the `native/` commits e93e59b1b / 6283f3a23 (the counters array grew). Not mine (common.md).
+Lint: all 22 checks pass. Scenarios: 71 of 71 pass (no digest moved).

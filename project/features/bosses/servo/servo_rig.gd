@@ -118,7 +118,7 @@ func _draw() -> void:
 	if low < 0:
 		fwd = fwd.rotated(ServoHover.ROCK_RAD * legs.rock())
 	var o: Vector2 = fight.body.pos + fwd * (_lean() if low < 0 else ServoFall.slump_m(low))
-	o += hover.lean if low < 0 else Vector2.ZERO
+	o += hover.lean if dt < 0 else Vector2.ZERO  # n37: a hit rocks him while he kneels too
 	_k = 1.0 + ServoHover.TOP_SCALE_K * hover.level if low < 0 else ServoFall.scale_k(low)
 	_k *= ServoShift.lift_k(fight)
 	_tint_now = ServoKneel.tint(fight, _tint()) if dt < 0 else ServoFall.tint(dt)
