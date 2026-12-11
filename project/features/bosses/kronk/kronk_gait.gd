@@ -17,6 +17,9 @@ const STEP: int = 4
 const STRIDE_M: Array[float] = [0.775, 0.88, 0.965, 0.89, 0.775]
 ## The frame (mod STEP) a new foot comes down on, per sheet column.
 const PLANT: Array[int] = [3, 3, 0, 1, 1]
+## The frame whose legs are split widest, per sheet column (measured on the sheet: the feet's
+## spread, px, front 73 deep, three-quarter 167, side 185, three-quarter back 165, back 73 deep).
+const WIDE: Array[int] = [0, 4, 0, 0, 3]
 ## The body scale STRIDE_M was measured at; `scale_k` is the drawn scale over it.
 const SHEET_SCALE: float = 2.4
 ## Before n37: metres per frame, whatever the column.
@@ -100,9 +103,11 @@ func step(pos: Vector2, facing: Vector2, col: int, ticks: int = 1) -> void:
 			_fall(pos)
 
 
-## He is off the ground at `pos` (the lurch's hop): no step is taken, the legs hang under him.
-func glide(pos: Vector2, facing: Vector2) -> void:
+## He is off the ground at `pos` (the lurch's hop): no step is taken, the legs are split in a
+## bound (column `col`'s WIDE frame).
+func glide(pos: Vector2, facing: Vector2, col: int) -> void:
 	falls.clear()
+	phase = floorf(phase / float(FRAMES)) * float(FRAMES) + float(WIDE[col]) + 0.5
 	vel = (pos - _last) / SimClock.TICK_DT if _last != Vector2.INF else Vector2.ZERO
 	speed = vel.length()
 	_last = pos

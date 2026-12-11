@@ -297,3 +297,19 @@ Committed 02:27 as f9edb55ee (his own body). Keeper: `gtai-masters/n37/kronk/a3_
   shadow shrinks, the legs hang (`KronkStride.airborne`, `KronkGait.glide`); the sim's body stays on the floor.
   Found on the way: the backstep test's tolerance fix had not been applied before commit 8f22ffdef (I had not
   read that test run's output); fixed here, all 80 Kronk tests green.
+
+## 06:30 session 2 (the first died on a rate limit after 0e26e260f; 4 hours lost)
+
+- Filmed the hop (`build/film/b1-hop`, storm kite, phase 2; locked-camera stills `b1-hoplock` t324-372): the lurch
+  pushes 5 m in 28 ticks; the body rises about 25 px and comes down on the quake ring. It reads as a bound, but
+  the legs hung in a mid-walk frame and his shadow was barely visible under the ring (alpha 0.34 ink on the road).
+  Kept the hop; tuned: in the air the legs split into the column's widest frame (`KronkGait.WIDE`: measured
+  leg spread per frame on the sheet, front 73 px deep, 3/4 167, side 185, 3/4 back 165, back 73 deep; the
+  footfall frame PLANT was tried first and was the feet-together frame in the 3/4 column), shadow alpha 0.44.
+  Still: `gtai-masters/n37/kronk/b4_storm_lurch_hop_before_left_bound_after_right_t333-362.png` (left before:
+  legs hanging mid-stride; right after: the front foot reaches, the rear trails, shadow under him).
+- A full human-bot fight of HEAD (`build/film/b2-full`, 91 s, 1 death): the worst thing I could see in stills
+  was the yard: up to 14 knocked-off plates lying for 25 s, drawn with the same painted scrap as the halo's
+  floating chunks (which stop shots), 20+ similar pieces on screen. Now a lying plate goes flat and dusty in
+  0.5 s and is gone after 9 s, 6 kept (`KronkPlates.tint`, test). After (`build/film/b3-plates`): the floating
+  chunks with their shadows are the bright pieces; the debris reads as floor.

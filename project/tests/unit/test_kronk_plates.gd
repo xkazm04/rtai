@@ -15,7 +15,17 @@ func test_a_plate_comes_off_for_every_twelfth_of_his_health() -> void:
 	assert_eq(p.shed, 6)
 	assert_eq(p.watch(0.0, Vector2.ZERO, Vector2.RIGHT, 30), 6)
 	assert_eq(p.shed, KronkPlates.LINES)
-	assert_eq(p.count(), KronkPlates.LINES)
+	assert_eq(p.count(), mini(KronkPlates.LINES, KronkPlates.KEEP))
+
+
+func test_a_plate_on_the_yard_is_flat_dust_and_goes() -> void:
+	assert_eq(KronkPlates.tint(10), Color.WHITE, "painted in flight")
+	var lying: Color = KronkPlates.tint(KronkPlates.FLIGHT_TICKS + KronkPlates.SETTLE_TICKS)
+	var dusty: bool = Color(lying, 1.0).is_equal_approx(KronkPlates.DUST)
+	assert_true(dusty, "in the floor's dust once it lies")
+	assert_almost_eq(lying.a, 1.0, 0.001)
+	assert_almost_eq(KronkPlates.tint(KronkPlates.LIE_TICKS).a, 0.0, 0.001, "gone")
+	assert_lt(KronkPlates.LIE_TICKS, 600, "debris clears within ten seconds")
 
 
 func test_it_flies_away_from_rivet_in_an_arc_and_lands() -> void:

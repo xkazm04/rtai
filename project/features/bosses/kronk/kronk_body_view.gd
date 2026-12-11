@@ -96,7 +96,7 @@ func _process(_delta: float) -> void:
 func _walk(ticks: int) -> void:
 	_hop = moves().stride.airborne() if moves() != null else 0.0
 	if _hop > 0.0:
-		_gait.glide(fight.body.pos, fight.body.facing)
+		_gait.glide(fight.body.pos, fight.body.facing, column(fight.body.facing))
 	else:
 		_gait.step(fight.body.pos, fight.body.facing, column(fight.body.facing), ticks)
 	_vel = _vel.lerp(_gait.vel, 1.0 - pow(1.0 - LEAN_FOLLOW, float(ticks)))
@@ -186,7 +186,7 @@ func _draw_ground() -> void:
 	var squash: Vector2 = Vector2(1.0, SHADOW_M.y / SHADOW_M.x)
 	_ground.draw_set_transform(KronkDraw.px(fight.body.pos), 0.0, squash)
 	var shadow_r: float = SHADOW_M.x * KronkDraw.PX * (1.0 - 0.22 * _hop)
-	_ground.draw_circle(Vector2.ZERO, shadow_r, Color(KronkDraw.INK, 0.34 - 0.1 * _hop))
+	_ground.draw_circle(Vector2.ZERO, shadow_r, Color(KronkDraw.INK, 0.44 - 0.08 * _hop))
 	_ground.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_paint.halo(_ground, fight, moves().halo, true)  # the chunks passing behind him
 	_paint.pull(_ground, fight, moves(), arena.rivet.pos if arena != null else Vector2.INF)
