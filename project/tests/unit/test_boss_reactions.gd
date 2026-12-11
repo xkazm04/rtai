@@ -88,7 +88,7 @@ func test_no_rows_is_inert() -> void:
 
 
 func test_a_held_habit_is_a_trigger() -> void:
-	var read: BossRead = _read(2.0)
+	var read: BossRead = _read(1.2)  # inside Torque's hug answer (range_m 1.3: a skin hug, n37)
 	for i: int in 600:
 		_brain.habits.step(read)
 	assert_eq(_brain.habits.top(), BossHabits.HUG)

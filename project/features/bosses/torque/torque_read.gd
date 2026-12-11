@@ -33,10 +33,11 @@ func _init(p_tuning: TorqueTuning) -> void:
 
 
 ## A blow of his recovered: `answer` is how Rivet met it (&"" = he did not), `landed` whether it
-## got through clean.
-func blow(id: StringName, answer: StringName, landed: bool) -> void:
-	tries[id] = _n(tries, id) + 1
-	lands[id] = _n(lands, id) + int(landed)
+## got through clean. A blow that is not `judged` (a feint: bait, it never lands) keeps no record.
+func blow(id: StringName, answer: StringName, landed: bool, judged: bool = true) -> void:
+	if judged:
+		tries[id] = _n(tries, id) + 1
+		lands[id] = _n(lands, id) + int(landed)
 	recent.append(answer)
 	while recent.size() > tuning.read_window:
 		recent.remove_at(0)
@@ -52,6 +53,17 @@ func share(answer: StringName) -> float:
 ## The share of `id`'s blows that got through, smoothed (no tries = a half).
 func record(id: StringName) -> float:
 	return float(_n(lands, id) + 1) / float(_n(tries, id) + 2)
+
+
+## The picker's weight factor for row `id` (BossMoves.pick_k): once `id` has read.fade.tries
+## blows behind it, a row Rivet keeps beating (blocked, parried, rolled or dodged) comes out
+## less, down to fade.min of its weight; one that gets through fade.full of the time or more keeps
+## all of it. What worked on this Rivet comes back, what he beat is dropped. No dice.
+func fade(id: StringName) -> float:
+	var f: Vector3 = tuning.read_fade
+	if f.x >= 1.0 or _n(tries, id) < roundi(f.y):
+		return 1.0
+	return lerpf(f.x, 1.0, clampf(record(id) / maxf(f.z, 0.01), 0.0, 1.0))
 
 
 ## His habit: the answer with read.floor of the window or more, or &"".

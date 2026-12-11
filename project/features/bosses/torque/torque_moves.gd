@@ -106,6 +106,10 @@ func holds_pick(f: BossFight, _brain: BossBrain) -> bool:
 	return phrase != null and (phrase.holds() or feet.stepping() or _began == f.now())
 
 
+func pick_k(id: StringName) -> float:
+	return mind.fade(id)
+
+
 ## The rivet burst is stopped by cover: no line of sight, no hit. (A ring catching the roll's end
 ## is the fight's own rule now: BossFight.step holds any blow met by i-frames.)
 func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
@@ -179,7 +183,7 @@ func _on_recovered(attack: StringName, f: BossFight) -> void:
 	var blocked: bool = f.brain != null and f.brain.blocked > _blocked
 	_blocked = f.brain.blocked if f.brain != null else 0
 	var clean: bool = f.landed and not parried and not blocked
-	mind.blow(attack, TorqueDuel.answer_of(f, parried, blocked), clean)
+	mind.blow(attack, TorqueDuel.answer_of(f, parried, blocked), clean, f.attack.damage > 0.0)
 	phrase.blow_done(f.phase, heat.hot(), attack in tuning.enders, parried)
 
 

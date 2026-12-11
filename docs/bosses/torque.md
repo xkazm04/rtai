@@ -136,6 +136,13 @@ of its blows, after 3 tries) opens the phrase, and a row Rivet keeps beating nev
 after one opened on a read is always the picker's: he answers a habit, he does not become one.
 No dice are rolled for a read, so a fight replays. Telemetry: `moves.opened` (by reason), `moves.read`.
 
+Inside a phrase the picker chooses, but it weighs what he has learned too (`read.fade`, the shared
+hook `BossMoves.pick_k`): once a row has 3 blows behind it, its pick weight is scaled from 0.15
+(Rivet beats it every time: blocked, parried, rolled or dodged) up to 1 (it gets through 60 % of the
+time or more), by its smoothed clean record (lands + 1) / (tries + 2). The feint is bait and keeps
+no record. A spin Rivet blocks every time soon comes out at a fifth of its weight or less; a row
+that starts landing again comes back.
+
 ## The ward: his forearms against a gun (n37, `TorqueWard`, `--boss-brain` only)
 
 Between blows, on his feet and facing Rivet (70 degrees either side), a round that meets him is

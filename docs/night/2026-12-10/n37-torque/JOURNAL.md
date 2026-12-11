@@ -268,3 +268,21 @@ taking 15-30 minutes, not 60-90; there is far more night left than the labels su
   skip 94 -> 223 ticks on s6.
 - HONEST: by eye (64 px/m follow, every 2nd frame) the difference is small: a little less backward lean and fewer scuffs
   between hits. Kept as a correctness fix that is not worse; it is not a change a player will notice.
+
+## Session 2, cycle R5 (07:15-07:45) the duellist stops getting the hugger's answer; he drops what you beat  [sim, --boss-brain only]
+- The flow of the full human fight read "spin jab | spin jab | ... spin" (spin in 11 of 15 phrases, 9 of 10 blocked).
+- First idea, read.fade (TorqueRead.fade via a new shared hook BossMoves.pick_k in BossPicker._roll): r5 (min 0.35, 4 tries)
+  spin 77 -> 70, r5b (min 0.15, 3 tries) 75. NOTHING. Probe + tables: the spins were the instant `hug` reaction (range 4 m,
+  cooldown 3 s), which skips the picker. The shared hug habit counts Rivet within 2.5 m of his centre; the duellist fights at
+  1.6-1.7 m (2202 of 4174 ticks at 1.5-2 m), so the sword player was always a "hugger".
+- r5c: the hug reaction's range_m 4 -> 1.3 (a skin hug) + the fade kept (feints keep no record). Seeds 1-6 humanduel:
+  c14 -> r5c: ttk 87.3 -> 79.8 s (62-89), taken 181 -> 177, deaths 8 -> 7, 37.4 picks/min both, entropy 2.29 -> 2.37,
+  instant reactions 89 -> 46, spin 77 -> 51, cross 48 -> 63, hook 12 -> 7, rivet punch 35 -> 37.
+  duel (1-3): 66.8 s taken 33 -> 61.6 s taken 27. hug (1-3): 0/3 both, dealt 88 -> 90 %, taken 49 -> 23 (it no longer draws the
+  instant spin: it stands outside 1.3 m too). Distance cannot tell the hugger from the duellist; the hug bot pays less but
+  still never wins. Owner call in the report.
+- Film (humanduel s6, same seed as r3): the first 6 phrases are identical, then "cross jab | spin jab cross | feint cross hook |
+  hook cross rpunch": he opens on other blows and the hook appears. Modest, visible in the strings. Kept.
+- Shared edits: boss_moves.gd (+pick_k, default 1), brain/boss_picker.gd (_roll takes the moves, 3 lines),
+  tests/unit/test_boss_reactions.gd (the hug read at 1.2 m, inside the new range). Scenarios --changed 6/6; unit --changed 350.
+- Masters: r5_full_fight_humanduel_s6_48ppm.mp4 replaces the r3 full fight (same seed, this build).

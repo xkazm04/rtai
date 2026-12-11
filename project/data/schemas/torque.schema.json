@@ -297,6 +297,32 @@
     "read": {
       "additionalProperties": false,
       "properties": {
+        "fade": {
+          "additionalProperties": false,
+          "properties": {
+            "full": {
+              "maximum": 1,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "min": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "tries": {
+              "maximum": 50,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "full",
+            "min",
+            "tries"
+          ],
+          "type": "object"
+        },
         "floor": {
           "maximum": 1,
           "minimum": 0,

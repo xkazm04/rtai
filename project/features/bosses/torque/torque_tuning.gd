@@ -1,7 +1,6 @@
 class_name TorqueTuning
 extends RefCounted
-## Torque's own numbers (data/tables/torque.json, gtai.torque/1), seconds turned into 60 Hz
-## ticks once here. Torque-only: the shared boss framework never reads this table.
+## Torque's own numbers (data/tables/torque.json), seconds turned into ticks once; Torque-only.
 
 const TABLE: String = "res://data/tables/torque.json"
 const SCHEMA: String = "gtai.torque/1"
@@ -59,6 +58,7 @@ var read_least: int = 4
 var read_floor: float = 1.0
 var read_proven: float = 1.0
 var read_proven_tries: int = 1
+var read_fade: Vector3 = Vector3(1.0, 0.0, 1.0)  # min, tries, full (TorqueRead.fade)
 var enders: Array[StringName] = []
 var _read_vs: Dictionary[StringName, Array] = {}
 
@@ -150,6 +150,8 @@ static func _read(g: TorqueTuning, t: DataTable, row: Dictionary) -> void:
 	g.read_floor = t.num(row, "floor")
 	g.read_proven = t.num(row, "proven")
 	g.read_proven_tries = roundi(t.num(row, "proven_tries"))
+	var fade: Dictionary = row.get("fade", {"min": 1.0, "tries": 0.0, "full": 1.0})
+	g.read_fade = Vector3(t.num(fade, "min"), t.num(fade, "tries"), t.num(fade, "full"))
 	var vs: Dictionary = t.object(row, "vs")
 	for k: Variant in vs.keys():
 		var ids: Array[StringName] = []
@@ -158,8 +160,7 @@ static func _read(g: TorqueTuning, t: DataTable, row: Dictionary) -> void:
 		g._read_vs[StringName(str(k))] = ids
 
 
-## A [least, most] row of the table.
-static func _pair(v: Variant) -> Vector2:
+static func _pair(v: Variant) -> Vector2:  # a [least, most] row
 	var a: Array = v if v is Array else []
 	var lo: float = a[0] if a.size() > 1 and a[0] is float else 1.0
 	var hi: float = a[1] if a.size() > 1 and a[1] is float else lo
@@ -195,6 +196,5 @@ func breath_of(phase: int) -> Vector2:
 ## The rows that answer `answer` (TorqueRead: parry, block, roll), best first.
 func read_vs(answer: StringName) -> Array[StringName]:
 	var out: Array[StringName] = []
-	var ids: Array = _read_vs[answer] if _read_vs.has(answer) else []
-	out.assign(ids)
+	out.assign(_read_vs[answer] if _read_vs.has(answer) else [])
 	return out
