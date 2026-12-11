@@ -315,3 +315,14 @@ end he picked holds until the line is clear. Only the direction bends (the dista
 arrival are as before). Probe, seeds 1-3, the human bot: the 14 s stand-off is gone (he walks out to meet the
 respawned Rivet), time with Rivet more than 12 m off 18.7 / 10.5 / 9.8 s -> 10.0 / 9.8 / 9.9 s, Rivet's damage
 taken 164 / 129 / 100 -> 170 / 152 / 134.
+
+### He aims where a circling Rivet will be (session 2, cycle 23)
+Against the orbit bot his blows on foot missed almost without being rolled (slam 1 in 24, jab 0 in 19, coin toss 3
+in 13): `BossBrain.idle` begins a tell at Rivet + his velocity x the row's lead (0.2-0.45 s), and a Rivet running
+round him through a 0.9 s tell is metres past that point when it lands. `KingLead` (`king_lead.gd`, `king.json`
+`aim.orbit_lead_k` 1.0): while the orbit habit counts, a tell of a leading row that he begins on foot is re-aimed (in
+the same tick, on the fight's `attack_windup`) at Rivet + the part of his velocity that goes round the King x the
+whole tell x orbit_lead_k; the part toward or away from him keeps the row's lead. The zone is fixed and drawn from
+the tell's first tick, so a circling player sees it ahead of him and can stop or turn back. Orbit bot, seeds 1-3:
+taken 75.3 -> 90.0 in the same 144 s, almost all of it the coin toss (3 -> 9 landed in 13-14): his melee rows still
+miss a circler who stays outside their 3-4 m reach.

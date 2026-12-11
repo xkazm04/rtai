@@ -295,3 +295,23 @@ one change, filmed, tested and committed.
 - Result (`evidence/bosses/n37-c22-king.json`, orbit only): taken 75.3 -> 66.7, fight 143.7 -> 146.5 s. WORSE.
   Picks: sweep 14 -> 19, jab_b 10 -> 6, slam 24 -> 22: the circler rolls out of the 4.2 m ring and the sweep
   took the place of blows that land. REVERTED (bosses.json and the test line back as at 12a3d90fa).
+
+## Cycle 23 (07:35 -): he aims where a circling Rivet will be
+- Why the orbit bot gets away (per-attack numbers of the c21 orbit run, `build/snap/build/bosses/king-*/boss-numbers.json`):
+  on foot slam 1 landed of 24, jab 0 of 19, crush 0 of 7, charge 0 of 11, and only 1-3 of each were rolled. The
+  circler is simply not where the blow lands. Verified in `BossBrain.idle`: a tell begins at `target + vel x lead`
+  with the row's lead 0.2-0.45 s, against tells of 0.5-0.9 s: at 6 m/s round him the ring lands metres behind.
+- Built `king_lead.gd` (KingLead, king.json `aim.orbit_lead_k` 1.0 + schema): listens to the fight's
+  `attack_windup` (emitted inside `begin`, before the brain locks a led tell) and, on foot while the orbit habit
+  counts (boss_brain.json floor 0.35), re-aims the tell at Rivet + his velocity round the King x the whole tell
+  (the in / out part keeps the row's lead). Only rows that lead (fixed zone from the first tick): the zone is drawn
+  where it lands from the start, so it stays told and answerable (stop, or turn back). No shared file touched.
+- Tests: test_king_lead (4); run_unit --changed 3464 passed; scenarios --changed 45 passed.
+- A/B, orbit bot seeds 1-3 (`n37-c23-king.json`): taken 75.3 -> 90.0, deaths 0 -> 1, fight 143.7 -> 144.0 s. Per
+  attack: the coin toss (on foot, his ranged answer to the orbit habit) 3 -> 9 landed of 13-14; the melee rows did
+  not move (slam 1 of 27, jab 0 of 18): a circler stays outside their 3-4 m reach. The car rows are identical
+  between runs (coin_volley 18 tries / 10 landed both), so the runs are deterministic and the difference is real.
+  KEPT.
+- FINAL numbers (this build, every bot fresh, `n37-final-king.json`): duel 58.8 s taken 25.1, 0 deaths (as c21: the
+  orbit habit never counts against it); humanduel 61.4 s taken 143.2, 3 deaths (as c21); orbit 144.3 s taken 90.0,
+  1 death; hug 146.8 s taken 252.7, 5 deaths (c21 232.7); kite 140.5 s taken 150.0, 1 death (c21 123.3, 0 deaths).

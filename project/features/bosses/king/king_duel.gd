@@ -27,6 +27,8 @@ var rhythm: Dictionary = {}
 var memory: Dictionary = {}
 ## n37: his sidestep and cut-off (KingSteps); empty = none.
 var steps: Dictionary = {}
+## n37: how he aims at a circling Rivet (KingLead); empty = as the rows say.
+var aim: Dictionary = {}
 ## n37: the share of Rivet's blade shove he takes on foot, and his throne-car (Fighter.shove_k).
 var shove_foot: float = 1.0
 var shove_car: float = 1.0
@@ -59,6 +61,7 @@ static func from_table(t: DataTable) -> KingDuel:
 	d.rhythm = BossAttack.opt_object(t.raw, "rhythm")
 	d.memory = BossAttack.opt_object(t.raw, "memory")
 	d.steps = BossAttack.opt_object(t.raw, "steps")
+	d.aim = BossAttack.opt_object(t.raw, "aim")
 	d.shove_foot = BossAttack.opt(d.stride, "shove_k", 1.0)
 	d.shove_car = BossAttack.opt(d.car, "shove_k", 1.0)
 	var rows: Dictionary = t.object(t.raw, "phases")

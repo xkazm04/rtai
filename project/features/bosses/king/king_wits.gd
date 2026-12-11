@@ -7,6 +7,7 @@ extends RefCounted
 
 var rhythm: KingRhythm = KingRhythm.new()
 var memory: KingMemory = KingMemory.new()
+var lead: KingLead = KingLead.new()  # he aims where a circling Rivet will be
 ## How the blow he is recovering from was met (KingMemory's outcome; &"" before any): the view
 ## shows a parried plate knocked aside.
 var met: StringName = &""
@@ -26,6 +27,7 @@ func _init(d: KingDuel = null) -> void:
 	if d != null:
 		_base = d.rhythm
 		memory = KingMemory.new(d.memory)
+		lead = KingLead.new(d.aim)
 
 
 ## A phase begins: its rhythm over the fight's, and its own reactions.
@@ -36,6 +38,7 @@ func enter(f: BossFight, row: Dictionary) -> void:
 	rhythm.set_from(BossAttack.opt_object(row, "rhythm"))
 	_stretched = {}
 	_swapped = []
+	lead.hook(f)
 	if f.brain != null and f.spec.brain.has("reactions"):
 		var was: BossReactions = f.brain.reactions
 		f.brain.reactions = BossReactions.new(f.spec.brain)
@@ -119,7 +122,12 @@ func _relax(f: BossFight) -> void:
 
 
 func telemetry() -> Dictionary:
-	return {"breaths": rhythm.breaths, "memory": memory.tally.duplicate(), "swaps": swaps}
+	return {
+		"breaths": rhythm.breaths,
+		"memory": memory.tally.duplicate(),
+		"swaps": swaps,
+		"led": lead.led
+	}
 
 
 func write_state(out: StreamPeerBuffer) -> void:

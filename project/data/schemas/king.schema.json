@@ -3,6 +3,20 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
+    "aim": {
+      "additionalProperties": false,
+      "properties": {
+        "orbit_lead_k": {
+          "maximum": 1.5,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "orbit_lead_k"
+      ],
+      "type": "object"
+    },
     "car": {
       "additionalProperties": false,
       "properties": {
