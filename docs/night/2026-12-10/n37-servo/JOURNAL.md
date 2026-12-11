@@ -147,3 +147,30 @@ Seen in film (`c3-close`, `c3-full` vs `c3-full-before`, `c3-stutter`): between 
 his planted feet, sidestepping with Rivet and backing out of a hug, legs stepping, dust at each footfall; the choked
 pad hangs dark with its blades stalled while the other one keeps working.
 Next: the human bot's difficulty and the fight's rhythm. He chains 130 of 230 picks back to back: one even stream.
+
+## Cycle 4 (07:30 - 08:00): pressure and breath
+
+Worst thing measured and seen: the human bot died about 3 times a fight and needed 2 minutes (c3: 9 deaths in 3
+fights, ttk 127 s), and the fight read as one even stream: 130 of 230 picks against it were chains, a blow out of
+every recovery.
+Premise checked: `BossPicker` takes a chain row with no gap whenever the recovered blow lists one that is ready;
+nothing ever ends a string except a cooldown.
+Built (`ServoBreath`, `servo.json duel.breath`; servo files only): his blows come in strings of 2 (depot), 3 (rush
+hour), 4 (overtime). After a string's last blow recovers he breathes 0.9 s: every row of the phase waits (the shove
+too), the footwork steps him, and both pads vent steam (the punish window's own cue, `ServoPad.steam`), so the
+player sees the window. A 0.9 s gap on its own, a break or a phase change starts a new string.
+
+| bot | c3 | c4 |
+|---|---|---|
+| humanduel 1-3 | 3/3, ttk 127 s, taken 373, 9 deaths, 39.4/min, entropy 2.84, dead 135/98/20/0 | 3/3, ttk 80 s, taken 214, 4 deaths (1, 2, 1), 32.8/min, entropy 3.00, repeat 0.9 %, dead 70/47/26/1 |
+| duel 1-3 | 3/3, 59.8 s, taken 42, 0 deaths | 3/3, 64.3 s, taken 108, 1 death, entropy 2.77 |
+| orbit 1-2 | 0/2, taken 260.5, 4 deaths | 0/2, taken 303, 5 deaths |
+| hug 1-2 | 1/2 at 217 s, taken 451.5, 8 deaths | 2/2 at 203 s, taken 407.5, 6 deaths |
+| kite 1-2 | 2/2 at 205 s, taken 191.5, 2 deaths | 1/2 at 237 s, taken 263, 4 deaths |
+
+Read: the human bot now lands in the target band (1-2 deaths, 70-94 s; it still wins 3 of 3, the target is 2 of 3).
+Every exploit still costs 2.5-4 lives and takes 2.5-3 times as long as fighting him straight. The 1-2 s dead gaps
+rose (6 -> 26 against the human bot): that is the breath, on purpose, and no gap is over 2.4 s.
+Seen in film (`build/film/c4-fight`, seed 1, 80 s): the windups now come in visible strings (swipe, backhand, then a
+gap; in rush hour swipe, backhand, spin, then a gap), and in each gap he steps on his feet with both pads venting.
+Between attacks close in he is motionless 25 % of the time (c3 29 %, c2 84 %).

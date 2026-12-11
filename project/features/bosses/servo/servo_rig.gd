@@ -146,7 +146,7 @@ func _pads(o: Vector2, fwd: Vector2, low: int) -> void:
 		_pad.choke = ServoStutter.of(fight, s)
 		strut(&"arm", o + up + side * s * 0.9 + fwd * 0.2, pad, _tint_now, ARM_W_K)
 		_pad.draw(self, pad, fwd.angle() - PI / 2, s, pad_k)
-		if _stage(&"recovery", false):
+		if _stage(&"recovery", false) or ServoBreath.of(fight):
 			_pad.steam(self, pad, tick)
 
 

@@ -250,3 +250,11 @@ leads (swipe and thrust: the right pad; backhand: the left), that pad's rotor ch
 waits that long (its cooldown is pushed out), and the rig draws the pad's blades nearly still, kicking round in
 jerks, with ink-dark smoke coughing off it. A parried swipe takes the swipe and the thrust away for 3 s, so the
 fight turns on his backhand, spin, slam and vault; a parried backhand leaves him the right pad's blows.
+
+### 9.5 Pressure and breath (`ServoBreath`, `servo.json duel.breath`)
+
+The picker chains a blow out of every recovery while a chain row is ready (130 of 230 picks against the human bot
+were chains), so the fight read as one even stream. Now his blows come in strings: 2 in the depot phase, 3 in rush
+hour, 4 in overtime (the pressure rises with the fight). When a string's last blow has recovered he breathes 0.9 s:
+every row waits (the shove too), and his footwork steps him while Rivet gets a free window. A gap of 0.9 s on its
+own (Rivet out of reach, a turn) starts a new string; a stance break or a phase change ends one.

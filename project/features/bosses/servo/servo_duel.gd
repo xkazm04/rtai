@@ -39,12 +39,12 @@ var lunge_standoff_m: float = 0.0
 var stand_m: float = 0.0
 ## Degrees a second he pivots in the air on top of his standing turn (0 = none).
 var air_turn_dps: float = 0.0
-## n37: the rows whose tell places the blow or his body (the slam, the vault, the break-off).
+## n37 (servo.json kit, footwork, stutter, breath): the rows that place a blow or his body, his
+## steps between blows, a parried pad's choke, and his strings of blows with a breath after each.
 var kit: ServoKit = ServoKit.new()
-## n37: between blows close in he steps on planted feet instead of standing (servo.json footwork).
 var footwork: ServoFootwork = ServoFootwork.new()
-## n37: a parried pad's rotor chokes and the rows it leads wait (servo.json stutter).
 var stutter: ServoStutter = ServoStutter.new()
+var breath: ServoBreath = ServoBreath.new()
 var errors: Array[String] = []
 ## Spins started by the shove (telemetry).
 var shoves: int = 0
@@ -87,6 +87,7 @@ static func from_table(t: DataTable) -> ServoDuel:
 	d.kit = ServoKit.from_row(row)
 	d.footwork = ServoFootwork.from_row(row)
 	d.stutter = ServoStutter.from_row(row)
+	d.breath = ServoBreath.from_row(row)
 	var slide: Dictionary = t.object(row, "lunge")
 	d.lunge_standoff_m = t.num(slide, "standoff_m")
 	var rows: Dictionary = t.object(slide, "rows")
@@ -122,12 +123,12 @@ func step(f: BossFight, target: Vector2) -> void:
 	_slide(f, target)
 	kit.step(f, target)
 	stutter.step(f)
+	breath.step(f)
 	_shove(f, target)
 
 
-## Between attacks with Rivet inside stand_m: he turns to face him and keeps his feet (n37: steps
-## in his footwork's rhythm, or holds his ground without one). True when that was his move
-## (ServoMoves.brain_step then skips the engine's walk and strafe).
+## Between attacks with Rivet inside stand_m: he faces him and steps in his footwork's rhythm (or
+## holds his ground). True when that was his move (ServoMoves.brain_step skips the engine's).
 func stands(f: BossFight, brain: BossBrain) -> bool:
 	if brain.seen.dist > stand_m or brain.mover.lunging():
 		return false
@@ -195,3 +196,4 @@ func write_state(out: StreamPeerBuffer) -> void:
 	kit.write_state(out)
 	footwork.write_state(out)
 	stutter.write_state(out)
+	breath.write_state(out)

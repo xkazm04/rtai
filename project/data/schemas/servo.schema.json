@@ -150,6 +150,31 @@
           "minimum": 0,
           "type": "number"
         },
+        "breath": {
+          "additionalProperties": false,
+          "properties": {
+            "s": {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "number"
+            },
+            "strings": {
+              "items": {
+                "maximum": 12,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxItems": 3,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "s",
+            "strings"
+          ],
+          "type": "object"
+        },
         "footwork": {
           "additionalProperties": false,
           "properties": {
