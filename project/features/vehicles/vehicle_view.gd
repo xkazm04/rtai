@@ -24,6 +24,9 @@ var skids: VehicleSkids = VehicleSkids.new()
 var fire: VehicleFire = VehicleFire.new()
 ## n8: every car as a rotation set from art under a tilted view (null until setup).
 var cards: VehicleCards = null
+## Night n39 (CarsN39.on()): smoke and lamps; glass, sparks and soot. Null = the before.
+var motion: VehicleMotion = null
+var crash_fx: VehicleCrashFx = null
 var _bodies: Array[MultiMesh] = []
 var _shadow: MultiMesh = null
 var _burnt: bool = false  # the burnt wreck atlas was handed in
@@ -31,6 +34,9 @@ var _burnt: bool = false  # the burnt wreck atlas was handed in
 var _mirrors: Array[Array] = []
 var _crowd_car: MultiMeshInstance2D = null
 var _carded: bool = false
+## Night n39: the drawn lean (null = the before), each car's drawn heading this frame.
+var _attitude: VehicleAttitude = null
+var _drawn: Dictionary[int, Vector2] = {}
 
 
 ## textures: one per VehicleBody.State (intact, d1, d2, hijacked, wreck); a null or missing entry
@@ -59,6 +65,10 @@ func setup(
 	fire.z_index = car.z_index + 1
 	add_child(fire)
 	_crowd_car = car
+	if CarsN39.on():
+		_attitude = VehicleAttitude.new()
+		motion = VehicleMotion.attach(self, svc, car.z_index + 1)
+		crash_fx = VehicleCrashFx.attach(self, svc, car.z_index + 1)
 	cards = VehicleCards.new()
 	cards.z_index = car.z_index
 	cards.cull = true
@@ -106,7 +116,7 @@ func _process(_delta: float) -> void:
 		var wreck: bool = b.state == VehicleBody.State.WRECK
 		var k: int = b.state
 		var mm: MultiMesh = _bodies[k]
-		var xf: Transform2D = car_xf(door_view.car_position(b), b.head)
+		var xf: Transform2D = car_xf(door_view.car_position(b), _head(b))
 		var tint: Color = WRECK_TINT if wreck and not _burnt else Color.WHITE
 		_put(mm, counts[k], xf, tint, b)
 		counts[k] += 1
@@ -144,7 +154,8 @@ func _draw_cards() -> void:
 	for b: VehicleBody in service.cars:
 		var wear: int = VehicleCards.wear(b.state, b.id) + VehicleCards.duty(b.art, b.speed())
 		var ink: Color = VehicleFuseLook.fade(service.wrecks, b)  # wk 05 GA-21: the wreck ink-out
-		cards.put(b.art, door_view.car_position(b), b.head, ink, wear)
+		var head: Vector2 = _drawn.get(b.id, b.head)
+		cards.put(b.art, door_view.car_position(b), head, ink, wear)
 	var book: Dictionary[int, int] = service.traffic.state if service.traffic != null else {}
 	var recs: PackedFloat64Array = service.world.cars_near(me, VehicleCull.reach_m(cards.seen, me))
 	for r: int in range(0, recs.size(), VehicleWorld.CAR_STRIDE):
@@ -157,6 +168,14 @@ func _draw_cards() -> void:
 		cards.put(art, at, head, Color.WHITE, worn)
 	VehicleParked.put_near(cards, me, PARKED_M)
 	cards.finish()
+
+
+## The heading `b` is drawn with: its own, or under n39 the leaned one (kept for the cards).
+func _head(b: VehicleBody) -> Vector2:
+	if _attitude == null:
+		return b.head
+	_drawn[b.id] = _attitude.head_for(b)
+	return _drawn[b.id]
 
 
 ## The car shadow's offset: SHADOW_OFF (top), plus under cast shadows (cast_k) half the roof's

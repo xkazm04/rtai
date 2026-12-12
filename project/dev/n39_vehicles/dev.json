@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-31",
+  "owner_area": "07",
+  "purpose": "n39 vehicles: the handling numbers of a car profile (car_numbers) and the filmed drive reel (car_reel)",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "none found by the census"
+  ]
+}

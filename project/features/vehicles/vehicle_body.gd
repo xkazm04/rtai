@@ -50,6 +50,12 @@ var sliding: bool = false
 var spin: float = 0.0
 ## The shaped steer actually applied (-1..1), slewed toward the input each tick.
 var wheel: float = 0.0
+## Braking or on the handbrake while moving (view only: the n39 brake lamps; not hashed).
+var braking: bool = false
+## The speed (m/s) the hull dragged along a wall at this tick, 0 when clear, and where (view
+## only: the n39 scrape sparks; not hashed).
+var scrape: float = 0.0
+var scrape_at: Vector2 = Vector2.ZERO
 
 
 func _init(p_id: int, p_profile: VehicleProfile, p_pos: Vector2, p_head: Vector2) -> void:
@@ -68,20 +74,27 @@ func step(dt: float, throttle: float, steer: float, handbrake: bool) -> void:
 	steer = _slew(steer, dt)
 	var right: Vector2 = Vector2(-head.y, head.x)
 	var vf: float = vel.dot(head)
+	braking = state != State.WRECK and vf > 0.5 and (handbrake or throttle < 0.0)
+	scrape = 0.0
 	var vl: float = vel.dot(right)
 	vf = _longitudinal(vf, throttle, handbrake, dt)
 	slip = vl
 	var exit_at: float = profile.drift_at * (DRIFT_EXIT if sliding else 1.0)
 	sliding = handbrake or absf(vl) > exit_at
+	var tu: VehicleTuning = VehicleTuning.active()
 	var g: float = profile.slide_grip if sliding else profile.grip
 	if handbrake:
 		g = minf(g, profile.grip * profile.handbrake_grip)
+	elif sliding:
+		g += tu.slide_visc * absf(vl)
+	else:
+		g *= tu.corner_grip
 	var bleed: float = minf(absf(vl), g * dt)
 	vl -= bleed if vl > 0.0 else -bleed
 	vel = head * vf + right * vl
-	_turn(vf, steer, handbrake, dt)
+	_turn(vf, steer, handbrake, throttle, dt)
 	if not handbrake and absf(vf) > 1.0:
-		var rs: float = VehicleTuning.active().restore
+		var rs: float = tu.restore_slide if sliding and tu.restore_slide >= 0.0 else tu.restore
 		_rotate(clampf(rs * vl / vf, -rs, rs) * dt)
 	if spin != 0.0:
 		_rotate(spin * dt)
@@ -106,6 +119,12 @@ func kick(lever: float, n: Vector2, dv: float) -> void:
 	var r: Vector2 = head * lever
 	var j: Vector2 = -n * dv
 	spin = clampf(spin + (r.x * j.y - r.y * j.x) / GYRATION_SQ, -SPIN_MAX, SPIN_MAX)
+
+
+## The hull dragged along a wall at `at` this tick (view only).
+func mark_scrape(at: Vector2) -> void:
+	scrape = vel.length()
+	scrape_at = at
 
 
 func speed() -> float:
@@ -134,19 +153,26 @@ func _longitudinal(vf: float, throttle: float, handbrake: bool, dt: float) -> fl
 
 
 ## Rotates the heading by the tick's yaw (sin of the step angle, then renormalised).
-func _turn(vf: float, steer: float, handbrake: bool, dt: float) -> void:
+func _turn(vf: float, steer: float, handbrake: bool, throttle: float, dt: float) -> void:
 	var tu: VehicleTuning = VehicleTuning.active()
 	var a: float = absf(vf)
-	var shape: float = minf(1.0, a / tu.steer_full_v)
-	var high: float = maxf(0.0, a / profile.vmax - 0.6) / 0.4
+	# n39 hb_spin: the handbrake's yaw follows the whole speed, so the tail keeps swinging when
+	# the car is already sideways (vf near 0), and never flips sign mid-swing
+	var spin_on: bool = handbrake and tu.hb_spin
+	var turn_v: float = vel.length() if spin_on else a
+	var shape: float = minf(1.0, turn_v / tu.steer_full_v)
+	var high: float = maxf(0.0, turn_v / profile.vmax - 0.6) / 0.4
 	shape *= 1.0 - tu.steer_high_fade * minf(1.0, high)
 	var yaw: float = steer * profile.steer_rate * shape * (tu.handbrake_yaw if handbrake else 1.0)
 	if not handbrake and a > 1.0:
 		# grip-limited yaw: v * yaw stays under grip_yaw * grip, so a full-lock turn at speed
 		# carves a wide arc instead of spinning; the handbrake is the way to rotate hard
+		# (n39 power_yaw: a little more at full throttle, past what the tyres hold)
 		var cap: float = tu.grip_yaw * profile.grip / a
+		if throttle > 0.9:
+			cap *= tu.power_yaw
 		yaw = clampf(yaw, -cap, cap)
-	if vf < 0.0:
+	if vf < 0.0 and not spin_on:
 		yaw = -yaw
 	_rotate(yaw * dt)
 

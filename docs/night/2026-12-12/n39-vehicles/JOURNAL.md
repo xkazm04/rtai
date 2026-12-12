@@ -1,0 +1,89 @@
+# n39 vehicles: journal
+
+## Design note (22:30)
+
+What I saw driving the base (scripted stick, `dev/n39_vehicles/car_reel.tscn`, filmed at 720p, and the
+numbers of `dev/n39_vehicles/car_numbers.gd` on the sedan):
+
+- The car is on rails until the handbrake. Full lock at 20 m/s holds 0.7 degrees of slip on a 26 m radius
+  (51 m at top speed) in a street with 12 m of asphalt: a 90 degree corner taken at 22 m/s runs across the
+  oncoming lane into the far kerb's parked cars. There is no state between "grips" and "handbrake".
+- The handbrake swings the tail and then the car un-swings it. A 0.35 s tap at 20 m/s turns the nose 51
+  degrees, and 2.5 s later the car points 26 degrees: the slip-restoring yaw (2.2 rad/s) pulls the nose back
+  to the velocity faster than the slide grip (10 m/s2) pulls the velocity to the nose. Held longer the swing
+  dies at 84 degrees, because the steer rate follows the forward speed and a sideways car has none. At
+  28 m/s into a junction the handbrake corner ends in the wall (83 hp lost).
+- Nothing on the car answers speed: no lean, no smoke from a sliding tyre, no brake lights; the camera is
+  fixed at 48 px/m with a 7 m lead (the speed camera exists behind `--car-cam=speed`, never judged).
+  Already there and good: skid marks, crash sparks and shake, damage states, wreck fire and smoke.
+
+Approaches weighed for handling: (a) flip the default to the existing `tight` preset (only a grip_yaw
+number; it still snaps back and never swings past 84); (b) a slip-angle tyre model (pacejka-like; too much
+to tune blind in one night, and trig in the state breaks the replay rule); (c) keep the model and add five
+optional preset fields. Chosen (c), as preset `n39`, in force under `--cars-n39=on` / `--n39=on`:
+`corner_grip` 1.5 (tighter arc while the tyres hold), `power_yaw` 1.3 (full lock with the throttle floored
+asks for more than the tyres hold: the tail steps out, lifting catches it), `slide_visc` 1.6 (a slide bites
+harder the faster it slips, so it ends in the street), `restore_slide` 0.7 (the nose stays where the
+handbrake put it), `hb_spin` (the handbrake yaw follows the whole speed: a bootleg turn). Defaults of the
+five reproduce the old model exactly, so `shipped` is bit-identical.
+
+Then, in order: motion cues (speed camera, lean, tyre smoke, brake lights), the crash (jolt, spin, glass),
+car combat as far as the night goes.
+
+## Cycle 1 (22:00-22:40): the n39 handling preset
+
+- `CarsN39.on()` (flag row `cars_n39`, sim), `VehicleTuning` optional fields, `VehicleBody.step/_turn`.
+- Numbers, sedan, off -> on: radius at 12 / 20 / 28 m/s 9.4 / 26.1 / 51.2 m -> 5.5 / 15.3 / 30.0 m; slip in
+  a held corner 0.7 -> 1.2 degrees (still grip); flat-out corner from 20 m/s: 0.7 degrees -> 20 degrees of
+  slide after 90 degrees of turn, a 40 degree donut if held 3 s; handbrake tap 0.35 s: swing 51 -> 50, kept
+  after 2.5 s 26 -> 45 degrees; handbrake held 0.8 s: 84 -> 137 degrees. 0-20 m/s 2.62 s, 0-top 3.8 s,
+  braking 21.5 m: unchanged (no engine or brake change).
+- Reel, same stick both arms: `corner` (22 m/s entry): off runs wide to x 902 and hits the parked car on
+  the far kerb (52 hp), on stays in its lane (x 909, 0 hp, slip 1.8). `handbrake` (28 m/s entry): off slides
+  into the wall (83 hp), on leaves the junction pointing south at 0 hp and is back at 28 m/s by the next
+  junction. Looked at both pair sheets: the on car is visibly rotated further at the same frame and its
+  skid marks curve into the new street.
+- Not judged by hands: nobody drove it with a pad tonight. The risk is the flat-out slide on a keyboard
+  (W + A held through a corner now slides); it is catchable by lifting (test) but may want a lower
+  `power_yaw`.
+
+## Cycle 2 (22:30-22:50): what the car shows at speed (render only)
+
+- Worst thing after the handling: at 28 m/s the fixed camera shows 0.96 s of road and the car is a rigid
+  sticker; a slide and a grip corner look the same apart from the skid marks.
+- Cause checked: `CarCamera.block_id()` is "" without `--car-cam`; `VehicleView` draws `car_xf(pos, head)`
+  with nothing reading `sliding`, `wheel` or the pedals.
+- Built, all under `CarsN39.on()`, none of it sim: the speed camera is the default (36 px/m at rest to
+  26 at top speed, 10 m lead; an explicit `--car-cam=fixed` wins); `VehicleMotion`: tyre smoke (flat paper
+  puffs off both rear wheels while sliding above 5 m/s, a puff per 0.9 m of travel) and vermilion brake
+  lamps while braking or on the handbrake; `VehicleAttitude`: the drawn heading leans up to 6 degrees into
+  a gripping corner (wheel x speed share, eased), so the body shows weight; the hull keeps the true heading.
+- Looked at `handbrake_on2` (12 frames across the handbrake corner): the wider view shows the whole
+  junction and the next block; the lamps light as the handbrake goes on; the smoke trail follows the two
+  skid lines round the corner and thins behind the car. The lean is small at this zoom: readable in motion,
+  not in a still. DECISION colour: brake lamps are vermilion (hazard), smoke is paper, soot is the shadow ink.
+- Tests: `test_cars_n39_motion.gd` (smoke only in a slide and it clears, the brake flag, the lean and its
+  settle, nothing built without the flag).
+
+## Cycle 3 (22:50-23:15): the crash
+
+- Worst thing: a crash is a bounce, a spark and a shake, and the last one turns the car into an explosion
+  with no warning. Checked in `VehicleContacts.hull` (bounce only, no yaw), `fx_triggers.json` `crash`
+  (no hitstop) and `VehicleDamage.hurt` (state WRECK the tick hp runs out, `VehicleCues` fires `car_wreck`).
+- Built under the flag:
+  - sim: a hull corner that clips a wall is turned off it (`WALL_SPIN` 0.35 of the bounce through
+    `VehicleBody.kick`; a head-on hit has no lever and is not turned); damage unchanged.
+  - sim: `VehicleFuse`: a crash that would wreck a car lights it instead (held one knock from the wreck,
+    still driving; knocks do not shorten the fuse) and it blows `blast.fuse_s` (4 s, the car combat table)
+    later: the wreck and explosion as before, plus a blast that gives service cars within `chain_m`
+    `chain_hp` and a shove (one pushed past its hp lights its own fuse: a ripple), books the same on sim
+    traffic as a ram, and kills people within `blast_m`. Hashed only when the flag is on.
+  - render: `crash_hard` (22+ hp in a tick) holds the clock 4 ticks (new hitstop `car_crash`) and smokes;
+    `VehicleCrashFx`: a fan of paper glass off the end that hit (skids out, lies 5 s), amber sparks off a
+    wall scrape above 6 m/s, dark soot off a D2 engine; `VehicleFuseLook.on()` now also under the flag, so
+    the staged fuse flame (lick, bonnet flame, flare) and the wreck's shards show in the city.
+- Looked at `crash_on` (16 crops, 0.4 s apart): the sedan hits the kerb furniture, goes to its D2 card,
+  glass speckles lie by the nose, the lick on the bonnet grows to a full flame over the fuse while the car
+  still pushes; `crash_off` at the same stick: one explosion the tick it dies. The glass is small at
+  26 px/m: it reads as grit, not shards; kept, noted.
+- A shared scratchpad: another lane overwrote my `film.sh`; my scripts and takes moved to a private folder.

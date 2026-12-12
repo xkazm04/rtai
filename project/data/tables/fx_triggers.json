@@ -81,6 +81,17 @@
     },
     {
       "cue": "vehicles",
+      "doc": "night n39 (fired only under --cars-n39=on / --n39=on, after `crash`): a car loses 22+ hp in one tick (a wall or a ram at 9 m/s and more; VehicleCues): the jolt, a 4-tick hold of the clock, and smoke off the bent nose; the sparks, debris, shake and sound are `crash`'s",
+      "fx": [
+        "smoke"
+      ],
+      "hitstop": "car_crash",
+      "id": "crash_hard",
+      "shake": "",
+      "shake_near_m": 0
+    },
+    {
+      "cue": "vehicles",
       "doc": "a light knock (under 8 hp; VehicleCues): a spark, no shake (the audio lane's metal hit)",
       "fx": [
         "spark"

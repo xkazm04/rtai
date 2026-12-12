@@ -11,6 +11,8 @@ extends RefCounted
 ## out to pass (CitySimCarPass waits 2.5 s).
 
 const CRASH_HP: float = 8.0
+## n39: hp lost in one tick from which a crash also jolts (`crash_hard`: the clock holds).
+const HARD_HP: float = 22.0
 const SCREECH_V: float = 7.0
 const COOLDOWN: int = 12
 const HORN_GAP: int = 45
@@ -55,6 +57,8 @@ func observe(
 			_fire(&"car_wreck", b, tick)
 		if lost > 0.0 and (wrecked or tick >= _quiet_until.get(b.id, 0)):
 			_fire(&"crash" if lost >= CRASH_HP or wrecked else &"hit_metal", b, tick)
+			if lost >= HARD_HP and CarsN39.on():
+				_fire(&"crash_hard", b, tick, b.head * NOSE_M)
 			_quiet_until[b.id] = tick + COOLDOWN
 		if b.state == VehicleBody.State.WRECK and not wrecked and (tick + b.id) % SMOKE_GAP == 0:
 			_fire(&"wreck_smoke", b, tick, b.head * NOSE_M)

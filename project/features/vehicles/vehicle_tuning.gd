@@ -10,6 +10,10 @@ const FIELDS: Array[String] = [
 	"grip_yaw", "steer_full_v", "steer_high_fade", "restore", "handbrake_yaw", "handbrake_decel"
 ]
 
+const OPTIONAL: Array[String] = [
+	"corner_grip", "power_yaw", "slide_visc", "restore_slide", "hb_spin"
+]
+
 ## A menu mode's pick (the DamageResist.mode pattern); "" reads the flag.
 static var override: String = ""
 static var _active: VehicleTuning = null
@@ -26,13 +30,21 @@ var handbrake_decel: float = 6.0
 var kerb_bump: bool = false
 var kerb_bump_mps: float = 4.0
 var kerb_bump_k: float = 0.94
+## n39 (optional in a preset row; these defaults are the old model exactly): the grip multiplier
+## while the tyres hold, the yaw cap multiplier at full throttle, the slide grip per m/s of slip,
+## the slip-restoring yaw while sliding (-1 = restore), the handbrake yaw off the total speed.
+var corner_grip: float = 1.0
+var power_yaw: float = 1.0
+var slide_visc: float = 0.0
+var restore_slide: float = -1.0
+var hb_spin: bool = false
 
 
 ## The preset in force: the override, else the flag, else shipped (re-read when the pick changes).
 static func active() -> VehicleTuning:
 	var want: String = override if override != "" else LaunchArgs.value(FLAG)
 	if want == "":
-		want = "shipped"
+		want = "n39" if CarsN39.on() else "shipped"
 	if _active == null or _active_id != want:
 		_active = load_preset(VehicleProfile.TABLE, want)
 		_active_id = want
@@ -53,4 +65,7 @@ static func load_preset(path: String, want: String) -> VehicleTuning:
 	for f: String in FIELDS:
 		t.set(f, table.num(row, f))
 	t.kerb_bump = row.get("kerb_bump", false)
+	for f: String in OPTIONAL:
+		if row.has(f):
+			t.set(f, row[f])
 	return t

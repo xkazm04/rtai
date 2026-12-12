@@ -19,7 +19,7 @@
   },
   "kill_at": 4,
   "presets": {
-    "doc": "w07 VC-10: the handling constants every car shares, picked with --car-handling=<id> (VehicleTuning). grip_yaw caps the yaw at grip_yaw x grip / speed (the turn radius at speed: R = v^2 / (grip_yaw x grip)); steer_full_v: the steer rate is full from this forward speed; steer_high_fade: how much of it fades above 60 % vmax; restore: the slip-restoring yaw; handbrake_yaw / handbrake_decel: the handbrake's extra rotation and braking; kerb_bump: crossing from kerb-side asphalt onto the walk above 4 m/s costs 6 % speed. shipped = the old VehicleBody constants exactly (the before).",
+    "doc": "w07 VC-10: the handling constants every car shares, picked with --car-handling=<id> (VehicleTuning). grip_yaw caps the yaw at grip_yaw x grip / speed (the turn radius at speed: R = v^2 / (grip_yaw x grip)); steer_full_v: the steer rate is full from this forward speed; steer_high_fade: how much of it fades above 60 % vmax; restore: the slip-restoring yaw; handbrake_yaw / handbrake_decel: the handbrake's extra rotation and braking; kerb_bump: crossing from kerb-side asphalt onto the walk above 4 m/s costs 6 % speed. shipped = the old VehicleBody constants exactly (the before). n39 (night n39, the preset in force under --cars-n39=on / --n39=on when --car-handling names none) adds: corner_grip, the lateral grip multiplier while the tyres hold (a tighter arc at speed); power_yaw, the yaw cap multiplier at full throttle (above corner_grip / grip_yaw the tail steps out of a flat-out corner); slide_visc, extra slide grip per m/s of lateral slip (a slide bites instead of carrying across the street); restore_slide, the slip-restoring yaw while sliding (low: the nose stays where the handbrake swung it); hb_spin, the handbrake yaw follows the total speed, not the forward part (the tail keeps swinging past 90 degrees: a bootleg turn).",
     "loose": {
       "grip_yaw": 0.75,
       "handbrake_decel": 5,
@@ -28,6 +28,20 @@
       "restore": 1.6,
       "steer_full_v": 6,
       "steer_high_fade": 0.35
+    },
+    "n39": {
+      "corner_grip": 1.5,
+      "grip_yaw": 1.45,
+      "handbrake_decel": 4,
+      "handbrake_yaw": 1.35,
+      "hb_spin": true,
+      "kerb_bump": false,
+      "power_yaw": 1.3,
+      "restore": 2.2,
+      "restore_slide": 0.7,
+      "slide_visc": 1.6,
+      "steer_full_v": 5,
+      "steer_high_fade": 0.25
     },
     "shipped": {
       "grip_yaw": 0.85,

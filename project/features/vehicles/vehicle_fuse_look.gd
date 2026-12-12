@@ -26,7 +26,7 @@ static var _fuse_s: float = -1.0
 
 
 static func on() -> bool:
-	return ArenaCarCombat.on()
+	return ArenaCarCombat.on() or CarsN39.on()  # n39: the city's crash fuse shows the same tell
 
 
 ## The table's fuse in seconds (vehicle_combat.json blast.fuse_s).

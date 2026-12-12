@@ -577,6 +577,17 @@
         "loose"
       ]
     },
+    "car_reel": {
+      "added": "2026-12-12",
+      "area": "07",
+      "flag": "--car-reel",
+      "kind": "dev",
+      "lane": "n39-vehicles",
+      "note": "n39 vehicles: the take of dev/n39_vehicles/car_reel.tscn (corner, handbrake, power, crash, bootleg, traffic, chase)",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
     "car_seat": {
       "added": "2026-12-02",
       "area": "07",
@@ -611,6 +622,24 @@
       "values": [
         "car",
         "screen"
+      ]
+    },
+    "cars_n39": {
+      "added": "2026-12-12",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-12 DECISION n39 vehicles",
+      "default": "off",
+      "flag": "--cars-n39",
+      "kind": "experiment",
+      "lane": "n39-vehicles",
+      "note": "night n39 cars: on (or --n39=on) = the n39 handling preset (throttle-on slide, a handbrake that swings the tail), the speed camera, body lean, tyre smoke, car lights and the crash jolt; off = the cars as on e363c5b36 (an explicit off wins over the umbrella)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
       ]
     },
     "cast_mulroney_trace": {
