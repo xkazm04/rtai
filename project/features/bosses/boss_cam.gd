@@ -61,6 +61,9 @@ var _follow: CamFollow = CamFollow.new()
 var _tick: int = -1
 var _accel_px: float = 0.0 if _has(EASE_OFF) else ACCEL_PX
 var _tall: bool = LaunchArgs.on(BossBrain.FLAG)
+## n38: `--duel-zoom=on` closes the view in on the duel (DuelZoom); null = the zoom as set.
+var _zoom: DuelZoom = DuelZoom.new() if DuelZoom.wanted() else null
+var _zoomer: Node = null
 
 
 ## The dev flag, or a device row with `boss_cam` (the handheld rows: DeviceProfile.boss_cam).
@@ -110,6 +113,8 @@ func _process(_delta: float) -> void:
 		return
 	var r: Vector2 = hook.rivet_pos()
 	var b: Vector2 = hook.fight.body.pos
+	if _zoom != null:
+		_set_ppm(_zoom.step(_ppm(), r.distance_to(b)))
 	var at: Vector2 = aim(r, b)
 	var half: Vector2 = _half_m()
 	var m_per_px: float = half.y / maxf(view.get_viewport_rect().size.y * 0.5, 1.0)
@@ -151,6 +156,27 @@ func _top_m() -> float:
 		return BOSS_TOP_M
 	var f: BossFight = hook.fight
 	return BossBody.shipped().drawn_h_m(f.spec.id, BossBody.phase_of(f), BOSS_TOP_M)
+
+
+## The view's zoom now, px per m.
+func _ppm() -> float:
+	return view.print_stage.zoom * SimConst.PX_PER_M if view.print_stage != null else view.px_per_m
+
+
+## Applies a zoom through the scene's own setter (the dev arena's set_zoom keeps its HUD and the
+## mouse aim on the same px/m); without one, the print stage's zoom alone.
+func _set_ppm(ppm: float) -> void:
+	if is_equal_approx(ppm, _ppm()):
+		return
+	if _zoomer == null:
+		var n: Node = get_parent()
+		while n != null and not n.has_method(&"set_zoom"):
+			n = n.get_parent()
+		_zoomer = n if n != null else self
+	if _zoomer != self:
+		_zoomer.call(&"set_zoom", ppm)
+	elif view.print_stage != null:
+		view.print_stage.zoom = ppm / SimConst.PX_PER_M
 
 
 ## Half the screen in metres at the view's zoom now.

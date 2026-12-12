@@ -981,6 +981,24 @@
         "on"
       ]
     },
+    "duel_zoom": {
+      "added": "2026-12-12",
+      "area": "10",
+      "before": "off",
+      "decision": "2026-12-12 DECISION bosses core duel-zoom",
+      "default": "off",
+      "flag": "--duel-zoom",
+      "kind": "experiment",
+      "lane": "n38-core",
+      "note": "n38 core: with the boss camera (--boss-cam or a boss_cam device row), the view eases in to 48 px/m when Rivet is within 14 m of the boss and back to the player's own zoom past 28 m (DuelZoom), so a boss body's wind-up reads with the floor zones off; off = the zoom as set",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "edge_marks": {
       "added": "2026-12-01",
       "area": "02",

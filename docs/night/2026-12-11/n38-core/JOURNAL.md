@@ -240,3 +240,19 @@ play pass. It is a call for the owner.
 King run was 18 000 ticks of which ~3 600 were the fight; every number the tool prints stops at the defeat already
 (the brain's ticks, the feel gauge), so only the post-defeat empty floor is cut. The regress table also shows the
 idle-in-reach causes.
+
+### C6, 05:00-05:45: `--duel-zoom`, a camera that closes in on the duel (experiment, default off)
+
+Design idea: C4's film showed the body tells read at 48 px/m and not at 32; the reason not to build a zoom was the
+dev arena's mouse aim. Its own `set_zoom` keeps the HUD and the aim on the screen's px/m, so a camera that zooms
+through it is safe. `DuelZoom` (new) eases the zoom to 48 px/m while Rivet is within 14 m of the boss and back to
+the player's zoom past 28 m (BossCam's own lean band), 0.5 px/m a frame, never out from a closer zoom the player
+chose; a zoom set by hand becomes the base. View only, flag `--duel-zoom` (off by default).
+- Film `c6_duel_zoom_off_LEFT_on_RIGHT.mp4` (Krump, humanduel, seed 1, the same sim both sides): with it on the
+  suit's arm, stance and stride are readable through the whole exchange. Seen as well: with the boss at the floor's
+  top edge the floor clamp keeps him at the top of a zoomed screen and two thirds of it are empty floor below
+  (the clamp is BossCam's n9 rule, not changed); and Krump's backhand cone outline is drawn with the zones off
+  (`krump_draw`, listed in the audit).
+- Unit: test_duel_zoom 4/4, the BossCam suites green.
+- The base with the game's gun is in (`n38-core-basegun`, all five, three bots): the humanduel numbers match the
+  legacy base within noise; the hug and kite rows are the stun-locked fights (picks/min 56-68, the tells cut short).
