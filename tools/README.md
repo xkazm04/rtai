@@ -704,7 +704,7 @@ line, changes nothing under `--dry-run` (clean: without `--apply`), and never to
 node tools/night/night.mjs setup  --night=n40 --lanes=unify,gfx,foes --int [--base=main] [--reuse=<idle worktree,...>] [--donor=<worktree>] [--dry-run]
 node tools/night/night.mjs status --night=n40                 # per lane: ahead, behind, last commit, dirty, REPORT, DLLs, live runs
 node tools/night/night.mjs collect --night=n40 [--masters=<dir>] [--out=<file.md>] [--json]   # reports, flags and takes per lane, checked
-node tools/night/night.mjs rehearse --night=n40 --lanes=unify,gfx,foes [--lint=scoped|full|off] [--keep]   # the merge, on a throwaway worktree
+node tools/night/night.mjs rehearse --night=n40 [--lanes=unify,gfx,foes] [--lint=scoped|full|off] [--keep]   # the merge, on a throwaway worktree
 node tools/night/night.mjs merge  --night=n40 --lanes=unify,gfx,foes [--lint=scoped|full|off] [--debt-reason="<why>"] [--dry-run] [--resume]
 node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
 ```
@@ -721,7 +721,8 @@ node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
   `rehearse-<night>-<pid>`, both removed at the end) and runs the per-lane lint and the debt check there. It
   does not stop: a conflicting lane is left out and named, a red lint is recorded, the next lane goes on. One
   run before the merge window lists everything a person will have to settle; `merge --dry-run` is the 6 s
-  version that sees textual conflicts only.
+  version that sees textual conflicts only. Without `--lanes` it takes every lane, tooling first. Like the
+  merge it says which lanes hold uncommitted work (a builder cut off mid-step): that work is not merged.
 - **merge** is `tools/merge/morning.mjs` with the night's steps: per lane `git merge --no-ff`, a conflict stops
   with the files named, then lint (`scoped`: whole-tree checks + gdformat/gdlint on the lane's files; a lane
   that touched `tools/` gets the full lint), then `native` (sync fresh DLLs in, build only if no worktree has

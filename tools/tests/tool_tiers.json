@@ -23,6 +23,6 @@
     "tools/merge/step_guard.break.test.mjs": "timing-bound adversarial test; failed in hooks under load (n33-n35 FRICTION, step_guard.break.test.mjs:277)",
     "tools/mutate/bake_process.test.mjs": "spawns the bake process (4 s)",
     "tools/native/native.test.mjs": "real git repos and worktrees for the DLL stamp and sync (5 s)",
-    "tools/night/night.test.mjs": "real git repos, worktrees and merges for setup/status/merge/clean (14 s)"
+    "tools/night/night.test.mjs": "real git repos, worktrees and merges for setup/status/collect/rehearse/merge/clean (30 s)"
   }
 }

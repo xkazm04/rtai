@@ -25,7 +25,7 @@ import { STEP_RUNNERS, main as morning, mergeLane } from '../merge/morning.mjs';
 import { gitIn, main as preview } from '../merge/preview.mjs';
 import { freshness, readStamp } from '../native/stamp.mjs';
 import { copyInto } from '../native/sync.mjs';
-import { git, intBranch, laneBranch, nightTrees, parseFlags } from './lib.mjs';
+import { dirtyLanes, git, intBranch, laneBranch, nightTrees, parseFlags } from './lib.mjs';
 
 const USAGE = 'usage: node tools/night/night.mjs merge --night=<name> --lanes=<a,b,c> [--int=<worktree>] [--lint=scoped|full|off] [--steps=merge,native,gates,debt] [--debt-reason="<why>"] [--date=<yyyy-mm-dd>] [--timeout=<min>] [--resume] [--dry-run]';
 const SPEC = { night: 'value', lanes: 'value', int: 'value', lint: 'value', steps: 'value', 'debt-reason': 'value', date: 'value', timeout: 'value', resume: 'switch', 'dry-run': 'switch' };
@@ -135,6 +135,7 @@ export function main(argv, { out = console.log, err = console.error, here = film
   const missing = lanes.filter((b) => !known(b));
   if (missing.length) { err(`merge: no such branch: ${missing.join(', ')}`); return 2; }
   const lint = f.lint ?? 'scoped';
+  for (const d of dirtyLanes(trees, lanes, run)) out(`merge: note: ${d.branch} has ${d.files} uncommitted file(s) (${d.sample}${d.files > 3 ? ', ...' : ''}): only what is committed is merged`);
   const target = run(int, ['symbolic-ref', '--short', '-q', 'HEAD']).stdout || '(detached)';
   if (f['dry-run']) {
     out(`merge: DRY RUN into ${target} at ${int}: ${steps.join(' -> ')}; lint per merge: ${lint}`);

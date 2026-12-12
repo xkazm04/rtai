@@ -4,9 +4,9 @@
 // check (a lint whose only red check is the debt ratchet is `debt`: the merge folds that once, at the
 // end). Unlike the merge it does not stop: a lane that conflicts is left out and named, a red lint is
 // recorded and the next lane goes on, so one run lists everything a person will have to settle.
-//   node tools/night/night.mjs rehearse --night=n39 --lanes=a,b,c [--base=<ref>] [--lint=scoped|full|off] [--no-tool-tests] [--keep]
+//   node tools/night/night.mjs rehearse --night=n39 [--lanes=a,b,c] [--base=<ref>] [--lint=scoped|full|off] [--no-tool-tests] [--keep]
 // After the last lane the fast tier of the tool tests runs once on the merged tree (--no-tool-tests skips it).
-// --base defaults to int-<night>. The worktree is `<temp>/gtai-rehearse-<night>-<pid>` on the branch
+// --lanes defaults to every lane of the night, tooling first, the rest by name. --base defaults to int-<night>. The worktree is `<temp>/gtai-rehearse-<night>-<pid>` on the branch
 // `rehearse-<night>-<pid>` (not a `<night>-*` name: the lanes' commit-time clash check must not see it);
 // both are removed at the end, also after an error, unless --keep. Nothing else is written: no lane, not
 // the integration branch, not main. Lint reads this worktree's pass cache through a copy.
@@ -21,9 +21,9 @@ import { pathToFileURL } from 'node:url';
 import { filmedRoot } from '../film/side.mjs';
 import { cacheDir } from '../lint/pass_cache.mjs';
 import { git as morningGit, mergeLane } from '../merge/morning.mjs';
-import { git, intBranch, laneBranch, parseFlags, table } from './lib.mjs';
+import { defaultOrder, dirtyLanes, git, intBranch, laneBranch, nightTrees, parseFlags, table } from './lib.mjs';
 
-const USAGE = 'usage: node tools/night/night.mjs rehearse --night=<name> --lanes=<a,b,c> [--base=<ref>] [--lint=scoped|full|off] [--no-tool-tests] [--keep]';
+const USAGE = 'usage: node tools/night/night.mjs rehearse --night=<name> [--lanes=<a,b,c>] [--base=<ref>] [--lint=scoped|full|off] [--no-tool-tests] [--keep]';
 const SPEC = { night: 'value', lanes: 'value', base: 'value', lint: 'value', keep: 'switch', 'no-tool-tests': 'switch' };
 const LINT = ['scoped', 'full', 'off'];
 const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -72,8 +72,10 @@ export function rehearseLane({ tree, lane, lintMode, run, env, date, mg = (args)
 export function main(argv, { out = console.log, err = console.error, here = filmedRoot(), run = nodeIn, gitRun = git, tmp = tmpdir(), pid = process.pid, env = process.env } = {}) {
   const p = parseFlags(argv, SPEC, 'rehearse');
   const f = p.flags ?? {};
-  const names = (f.lanes ?? '').split(',').filter(Boolean);
-  const bad = p.error ?? (!f.night ? 'rehearse: --night=<name> is required' : !names.length ? 'rehearse: --lanes=<a,b,c> (in merge order) is required'
+  const trees = f.night ? nightTrees(here, f.night, gitRun) : { lanes: [] };
+  // Without --lanes: every lane of the night, tooling first, the rest by name.
+  const names = f.lanes ? f.lanes.split(',').filter(Boolean) : defaultOrder(trees);
+  const bad = p.error ?? (!f.night ? 'rehearse: --night=<name> is required' : !names.length ? `rehearse: no worktree is on a ${f.night}-* branch: give --lanes=<a,b,c> (in merge order)`
     : f.lint && !LINT.includes(f.lint) ? `rehearse: --lint is one of ${LINT.join(', ')}` : null);
   if (bad) { err(`${bad}\n${USAGE}`); return 2; }
   const known = (b) => gitRun(here, ['rev-parse', '--verify', '-q', `${b}^{commit}`]).ok;
@@ -85,6 +87,7 @@ export function main(argv, { out = console.log, err = console.error, here = film
   const branch = `rehearse-${f.night}-${pid}`;
   const added = gitRun(here, ['worktree', 'add', '-q', '-b', branch, tree, base]);
   if (!added.ok) { err(`rehearse: could not make the rehearsal worktree: ${added.out.trim().split('\n').at(-1)}`); return 2; }
+  for (const d of dirtyLanes(trees, lanes, gitRun)) out(`rehearse: note: ${d.branch} has ${d.files} uncommitted file(s) (${d.sample}${d.files > 3 ? ', ...' : ''}): they are not in this rehearsal, nor in the merge`);
   out(`rehearse: ${lanes.length} lane(s) onto ${base} (${gitRun(tree, ['rev-parse', '--short', 'HEAD']).stdout}) in ${tree}; lint per lane: ${f.lint ?? 'scoped'}`);
   const rows = [];
   let debt = null;

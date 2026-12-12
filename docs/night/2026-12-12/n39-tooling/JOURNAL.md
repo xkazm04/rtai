@@ -160,3 +160,11 @@ Order: 1 (the build runs in the background, -j4, alone), 2, 3, 4, 5.
   impact wrapped its list in an object (now read too). 715 MB of takes over ten lanes.
 - lint removes a green check's spill file (`build/lint/tool-tests.txt` listed four FAILED tests through
   three green lints and cost me a look).
+- 00:13 commit c2314f0c2 (collect, spill files, the report draft). Hook 12.4 s.
+- 00:14 the REAL `night setup` for a scratch night (`zz39t`, one lane, under my own Temp folder, removed
+  after): a worktree from `int-n39` ready in 32.9 s with the fresh DLLs synced in (`build.mjs --check`:
+  FRESH), bake, import cache, godot-cpp and the hooks path; a second run keeps it (masters `27`). So every
+  night command has now run for real at least once: setup (one lane), status, collect, rehearse (ten
+  lanes, three times), merge (three lanes on a scratch int), clean (dry run only: nothing of mine to remove).
+- `merge` and `rehearse` now say which lanes hold uncommitted work (a builder cut off mid-step leaves that,
+  and only committed work is merged); `rehearse` without `--lanes` takes every lane, tooling first.

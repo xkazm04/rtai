@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, w
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { ago, nightTrees, parseFlags, reportOf, table, worktrees } from './lib.mjs';
+import { ago, defaultOrder, dirtyLanes, nightTrees, parseFlags, reportOf, table, worktrees } from './lib.mjs';
 import { main as night } from './night.mjs';
 import { main as status } from './status.mjs';
 import { main as setup, plan } from './setup.mjs';
@@ -403,7 +403,7 @@ test('rehearse: all green is exit 0; --keep leaves the worktree on its branch; c
   assert.notEqual(git(r.main, 'branch', '--list', 'rehearse-n3-5'), '');
   assert.equal(clean(['--night=n3', '--apply'], { ...say(), ...deps }), 0);
   assert.equal(git(r.main, 'branch', '--list', 'rehearse-n3-5'), '');
-  for (const argv of [[], ['--night=n3'], ['--night=n3', '--lanes=nope'], ['--night=n3', '--lanes=gfx', '--lint=maybe'], ['--night=n3', '--lanes=gfx', '--base=nope']]) {
+  for (const argv of [[], ['--night=n3', '--lanes=nope'], ['--night=n3', '--lanes=gfx', '--lint=maybe'], ['--night=n3', '--lanes=gfx', '--base=nope']]) {
     assert.equal(rehearse(argv, { ...say(), here: r.main, run, tmp, pid: 6, env: {} }), 2, argv.join(' '));
   }
 });
@@ -485,4 +485,23 @@ test('collect: per lane its report, commits since the night began, its flags and
   assert.match(mastersOf(join(masters, 'odd')).problem, /neither a list nor/);
   assert.equal(collect([], { ...say(), here: r.main }), 2);
   assert.equal(collect(['--night=n9'], { ...say(), here: r.main }), 2);
+});
+
+test('uncommitted work in a lane is said before a merge or a rehearsal; rehearse without --lanes takes every lane, tooling first', (t) => {
+  const r = nightRepo(t, { gfx: { 'project/g.gd': 'g' }, tooling: { 'tools/t.mjs': 't' }, cars: { 'project/c.gd': 'c' } });
+  write(join(r.dir, 'n3-gfx'), 'project/half.gd', 'cut off mid-step');
+  write(join(r.dir, 'n3-gfx'), 'project/g.gd', 'edited');
+  const trees = nightTrees(r.main, 'n3');
+  assert.deepEqual(defaultOrder(trees), ['n3-tooling', 'n3-cars', 'n3-gfx']);
+  assert.deepEqual(dirtyLanes(trees, ['n3-gfx', 'n3-cars']).map((d) => [d.branch, d.files]), [['n3-gfx', 2]]);
+  const dry = say();
+  merge(['--night=n3', '--lanes=cars,gfx', '--dry-run'], { ...dry, here: r.main });
+  assert.ok(dry.lines.some((l) => /^merge: note: n3-gfx has 2 uncommitted file\(s\) \(.*\): only what is committed is merged$/.test(l)), dry.lines.join('\n'));
+  const tmp = join(r.dir, 'tmp');
+  mkdirSync(tmp);
+  const log = say();
+  assert.equal(rehearse(['--night=n3', '--lint=off'], { ...log, here: r.main, run: () => ({ status: 0, out: '' }), tmp, pid: 3, env: {} }), 0, log.lines.join('\n'));
+  assert.ok(log.lines.some((l) => /^rehearse: note: n3-gfx has 2 uncommitted file\(s\)/.test(l)));
+  assert.deepEqual(log.lines.filter((l) => /: merge (clean|auto)/.test(l)).map((l) => l.split(':')[1].trim()), ['n3-tooling', 'n3-cars', 'n3-gfx']);
+  assert.equal(rehearse(['--night=n8'], { ...say(), here: r.main, run: () => ({ status: 0, out: '' }), tmp, pid: 4, env: {} }), 2);
 });

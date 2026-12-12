@@ -71,3 +71,18 @@ export function ago(ms) {
   if (min < 90) return `${Math.max(0, Math.round(min))} min`;
   return min < 48 * 60 ? `${(min / 60).toFixed(1)} h` : `${Math.round(min / 1440)} d`;
 }
+
+/** Lanes whose worktree holds uncommitted work a merge will not carry: [{branch, files, sample}]. A
+ *  builder cut off mid-step leaves exactly this, and the merge takes only what was committed. */
+export function dirtyLanes(trees, branches, run = git) {
+  const out = [];
+  for (const w of trees.lanes.filter((l) => branches.includes(l.branch))) {
+    const lines = run(w.path, ['status', '--porcelain']).stdout.split('\n').filter(Boolean);
+    if (lines.length) out.push({ branch: w.branch, files: lines.length, sample: lines.slice(0, 3).map((l) => l.slice(3)).join(', ') });
+  }
+  return out;
+}
+
+/** The night's lane names in the default merge order: tooling first (the integration tree then has
+ *  the tools the merge runs), the rest by name. */
+export const defaultOrder = (trees) => [...trees.lanes].sort((a, b) => (b.lane === 'tooling') - (a.lane === 'tooling') || a.lane.localeCompare(b.lane)).map((w) => w.branch);
