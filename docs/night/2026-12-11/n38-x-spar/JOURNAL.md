@@ -371,3 +371,27 @@ as cycle 11. Changed GUT 64/64. Lint on this code was 22/22, running
 it again for close. Checked the keeper manifest against all 14 files.
 All nine films 60 fps. The first five recommended in the report run
 120 s together.
+
+## 09:14 / final audit
+
+8fd63383d. Checked the film against both guide tables. Human-like seed 1
+dies at frames 1,335 and 3,555. The defeat is at frame 4,171. All 43
+plants in that film held the same facing throughout their locked and
+active ticks, 571 ticks in total. I found two isolated stationary idle
+ticks with both alive, both coming out of DOWN. Hug had eight of those,
+also all leaving DOWN. No run of stationary idle ticks in either film.
+The gap is the physical return after an otherwise good defence, and
+whether a person sees the high corner in time. Keep that question for
+a blind playtest. Rebuilt both tables from the batch and compared all
+16 rows against both documents, no differences. The full gates and
+their final results go in REPORT.md.
+
+## 09:44 / close
+
+Ran the governor-prefixed full gates in order from 09:15 to 09:43.
+Lint 22/22. GUT 6,546 passed, 3 failed, 2 skipped. All 26 Spar tests
+passed. The runner's retry confirmed the three stale-DLL cases in
+test_city_cop_fire and test_city_police_run. No changed dependency
+in any of their triage entries. No native change. Scenarios 71/71,
+including city_chase after the runner rechecked its budget alone.
+The full report and viewing order are beside this journal.
