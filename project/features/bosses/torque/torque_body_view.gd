@@ -83,7 +83,7 @@ func _process(_delta: float) -> void:
 	var arms: Vector2 = (
 		(_fx.shoulders - ground) * ARMS_K if _fx.shoulders.is_finite() else Vector2.ZERO
 	)
-	_strikes.follow(fight, arms)
+	_strikes.follow(fight, arms, _card)
 	_states.follow(fight, moves(), arms / ARMS_K)
 
 

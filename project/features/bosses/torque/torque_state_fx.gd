@@ -27,6 +27,11 @@ var _moves: TorqueMoves = null
 var _up: Vector2 = Vector2.ZERO
 var _frame: int = 0
 var _dead: int = -1
+var _zones: bool = true
+
+
+func _ready() -> void:
+	_zones = BossTellView.zones_shown()
 
 
 ## Once per frame, after the body is posed.
@@ -47,7 +52,7 @@ func _draw() -> void:
 		_dead = _fight.now() if _dead < 0 else _dead
 		_blowout(at, r, _fight.now() - _dead)
 		return
-	if _fight.state == BossFight.State.TRANSITION or _moves.squaring_up(_fight):
+	if _zones and (_fight.state == BossFight.State.TRANSITION or _moves.squaring_up(_fight)):
 		_burst(at, r)
 	if _moves.reeling():
 		_stars(at + _up + Vector2(0.0, -r * 1.5), r)
@@ -96,7 +101,7 @@ func _blowout(at: Vector2, r: float, age: int) -> void:
 	var k: float = float(age) / float(BLOWOUT_TICKS)
 	for i: int in 3:
 		var ring: float = k * 3.0 - float(i) * 0.35
-		if ring > 0.0 and ring < 1.0:
+		if _zones and ring > 0.0 and ring < 1.0:
 			var pts: PackedVector2Array = PackedVector2Array()
 			for j: int in 33:
 				var a: float = TAU * float(j) / 32.0

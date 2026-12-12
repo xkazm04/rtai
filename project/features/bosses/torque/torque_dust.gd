@@ -16,6 +16,11 @@ const RING_K: float = 2.2
 var radius_px: float = 16.0
 var _now: int = 0
 var _live: Array[TorqueGait.Event] = []
+var _zones: bool = true
+
+
+func _ready() -> void:
+	_zones = BossTellView.zones_shown()
 
 
 ## The gait's new marks (drained) on tick `now`.
@@ -51,7 +56,9 @@ func _draw() -> void:
 					var to: Vector2 = from - e.dir * radius_px * 0.9
 					draw_line(from, to, Color(SCUFF, 0.34 * (1.0 - age)), 2.5)
 			TorqueGait.Mark.LAND:
-				_ring(at, radius_px * RING_K * e.k * (0.45 + 0.55 * age), 0.55 * (1.0 - age))
+				if _zones:
+					var r: float = radius_px * RING_K * e.k * (0.45 + 0.55 * age)
+					_ring(at, r, 0.55 * (1.0 - age))
 				_puffs(at, e.dir, e.k, age, 5)
 			TorqueGait.Mark.PUSH:
 				_puffs(at - e.dir * radius_px * 0.5, -e.dir, e.k, age, 4)

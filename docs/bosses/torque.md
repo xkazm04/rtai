@@ -36,6 +36,9 @@ stands venting steam. Break his stance and finish him.
 With `--boss-brain=on`, watch the outside hand. A jab tucks it close. A cross stretches
 it out behind him. The heavy sinks onto both heels. He winds the spin in the opposite
 direction to the kick. At the plant his shoulders drop sharply. Now he cannot turn.
+The metal catches the light for eight ticks. A single cream glint means a parry
+can turn the blow. Two vermilion sparks mean a parry will fail. His feint drops the
+hand early. Neither a feint nor a pulled strike catches the light.
 Move on the plant, or wait for the hand to start forward to parry. Raising the guard
 right at the plant is too early for the eight-tick parry. A lunge still has to reach you.
 
@@ -178,15 +181,18 @@ breath's circle) he SHUFFLES like a boxer: small quick skips in his guard pose, 
 (2.4 m, a footfall puff each), the hop back one arc, the spin's dart a skip, the wall-kick's second
 half one high leap, the lunge a low charge; a blow that shoves him skids his soles and leaves scuffs.
 The card lifts, leans into travel and squashes on landing; his contact shadow shrinks in the air; a
-landing throws a ring of grit. The card walks at his own size (the sheet cycles in its full-size
+landing kicks up grit. The card walks at his own size (the sheet cycles in its full-size
 space and is scaled about the world origin). A tell or live blow keeps its pose when Rivet hits him
 (the hit sheet no longer hides the tell). The spin whirls one and a half turns over its live window.
 A walk toward a far Rivet that a car or crate stops now goes round it (`TorqueFootwork.unstick`).
-His blows flash (`TorqueStrikeFx`): a thrust streak and muzzle spark on the jab, cross and hook, a
-rivet down the punch's lane, a string of rivets on the burst, a sweeping arc round the spin, speed
-lines on the lunge, a shock ring with cracks where the wall-kick lands. Motion is cream and steel;
-only a fired rivet is amber. A HEAVY tell (the rivet punch, the wall-kick) charges on his body: an amber glow that grows while a ring tightens onto it, so heavy and quick read apart without the floor. Standing he breathes (his height swells 1.8 % every 1.1 s). Nearer the camera than Rivet he is drawn over Rivet's rig, farther he is drawn under it. Forwards faster than 4.5 m/s he RUNS in low bounds (the walk cycle
-would blur).
+In a duel, `TorqueGlint` locates the tool or elbow on each of the twenty drawings of
+the attack sheet. Its sockets are relative to the 380 × 256 cells before mirroring and
+applying the full card transform. A heavy heats the brass. `TorqueStrikeFx` flashes at
+the extended tip and sends the punch or burst down its lane. The original ground
+sweep, shock, cracks and steam rings follow the optional zone setting. Scuffs and
+dust puffs stay at his feet. Standing he breathes (his height swells 1.8 % every
+1.1 s). Nearer the camera than Rivet he is drawn over Rivet's rig, farther he is
+drawn under it. Forwards faster than 4.5 m/s he runs in low bounds.
 Measure: `node tools/bosses/take.mjs --boss=torque --out=build/take/x --bot=humanduel --movie`
 then `node tools/bosses/ground.mjs build/take/x`.
 

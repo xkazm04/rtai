@@ -125,3 +125,34 @@ Rivet is on the other side. Left the shared arena and the bot alone.
 03:46. Changed units 2,270 passed. Lint subprocesses exited with 3221225794 during
 the interruption, then 22/22 passed on retry. Changed scenarios 44/44 green.
 Next fix the heavy charge at his feet and find a crisp commit cue on the arm.
+
+## C4 • 03:47 • Catch the light at the plant
+
+C3 film, humanduel 1, 5,400 frames. At 848 and 906 I can see the shapes of the
+two attacks, but not the instant the aim stops tracking. The heavy glow floats
+at his elbow at 2445 and down in his knee at 2467. The landing still draws a
+ring at 2476. TorqueStrikeFx adds 20 px of aim to an estimated shoulder height.
+Instead, find the actual metal tip on the 20 drawings. Catch a thin steel spark
+there when the aim fixes. Use a split vermilion spark for blows no parry turns.
+Stop drawing ground shapes with the zones hidden.
+
+04:36. Human seeds 1–2 at the 160 s cap 2/2 (78.2, 78.9 s), duel 2/2, hug,
+orbit and kite all 0/2. Render-only work. The first test caught my assumed
+384 px sockets. The real cells measure 380 × 256. All 20 now hit metal,
+including the cuff in the tuck. C4a's parallel sparks looked like a hash and
+his heated tool showed through Rivet's face. Replaced with tapered points,
+a shorter glow and a flash from the exposed valve when he tucks. Only the
+instant of commitment draws over Rivet.
+
+C4b, human 1 at 48 px/m. At 848 I read the forked vermilion off the far
+arm. At 909 the single glint stays by his elbow, away from Rivet. The same
+glint at 86 on kite 1 reads even at 32 px/m, though its outline can be lost
+against the gun flashes. The two 3,060-frame clips match each other and the
+start of the before probe (2,802 sim samples). Off removes the zone, whirl,
+landing shock, cracks and steam rings. Found one last thin circle of dust at
+2476 and gated it too. Combat values unchanged. Changed units 2,274 passed,
+lint 22/22. No sim or digest edits.
+
+04:42. Re-shot 5,400 frames. At 2476 and 2480 only grit and contact shadow
+remain at his feet. The hold before the next punch at 4456 still looks
+like he is loading a jab. Next separate that pause from the wind-ups.
