@@ -5,7 +5,8 @@ extends RefCounted
 ## that crosses Rivet inside the roll's invulnerable ticks) is paid once per gap_ticks: every
 ## cooling soul comes back refund_ticks sooner and the soul that rode last answers the nearest
 ## attacker with its own short strike (Kerf cuts, Ohm arcs, Dent shoves, Tonnage stamps).
-## A held or mashed guard never opens the window; ghost_n39.json answer; off with the flag.
+## A held or mashed guard never opens the window, and a broken guard coming back does not
+## either; ghost_n39.json answer; off with the flag.
 
 const PARRY: StringName = &"parry"
 const DODGE: StringName = &"dodge"
@@ -34,6 +35,8 @@ var _down: int = 1000
 var _fresh: int = 0
 var _blocks: int = 0
 var _roll_paid: bool = false
+## The guard broke since it was last raised: its next raise is not a parry.
+var _spoiled: bool = false
 var _gap: int = 0
 
 
@@ -65,8 +68,11 @@ func parried(guard: PlayerGuard) -> bool:
 	var perfect: bool = blocks > _blocks and _fresh > 0
 	_blocks = blocks
 	_fresh = 0 if perfect or not up else maxi(0, _fresh - 1)
-	if up and not _was_up and _down >= tuning.answer_rearm_ticks:
-		_fresh = tuning.answer_window_ticks
+	_spoiled = _spoiled or guard.broken()
+	if up and not _was_up:
+		if _down >= tuning.answer_rearm_ticks and not _spoiled:
+			_fresh = tuning.answer_window_ticks
+		_spoiled = false
 	_down = 0 if up else mini(_down + 1, 1000)
 	_was_up = up
 	return perfect
@@ -148,6 +154,6 @@ func write_state(ghosts: GhostPilot, out: StreamPeerBuffer) -> void:
 	out.put_32(_gap)
 	out.put_32(_fresh)
 	out.put_32(_down)
-	out.put_8(int(_roll_paid))
+	out.put_8(int(_roll_paid) | (int(_spoiled) << 1))
 	ghosts.deploy.dump.kerf.chain.write_state(out)
 	ghosts.deploy.dump.dread.write_state(out)

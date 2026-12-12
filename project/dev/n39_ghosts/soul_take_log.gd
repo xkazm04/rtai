@@ -28,7 +28,7 @@ func step(stage: ArenaStage, tick: int) -> void:
 		_log(
 			tick,
 			(
-				"release %s kills=%d stuns=%d near=%d alive=%d hp=%.0f chained=%d dread=%d"
+				"release %s kills=%d stuns=%d near=%d alive=%d hp=%.0f chained=%d dread=%d bowled=%d"
 				% [
 					form,
 					strike.release_kills,
@@ -37,7 +37,8 @@ func step(stage: ArenaStage, tick: int) -> void:
 					_alive(stage),
 					stage.arena.rivet.hp,
 					int(deploy.dump.kerf.chain.cut_at(tick)),
-					deploy.dump.dread.routs
+					deploy.dump.dread.routs,
+					deploy.dump.bowl.hits
 				]
 			)
 		)

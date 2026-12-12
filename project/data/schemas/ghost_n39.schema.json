@@ -77,6 +77,38 @@
       ],
       "type": "object"
     },
+    "dent_bowl": {
+      "additionalProperties": false,
+      "properties": {
+        "damage": {
+          "maximum": 10,
+          "minimum": 0,
+          "type": "number"
+        },
+        "push_m": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "reach_m": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "number"
+        },
+        "stagger_ticks": {
+          "maximum": 180,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "damage",
+        "push_m",
+        "reach_m",
+        "stagger_ticks"
+      ],
+      "type": "object"
+    },
     "doc": {
       "type": "string"
     },
@@ -162,6 +194,7 @@
   },
   "required": [
     "answer",
+    "dent_bowl",
     "doc",
     "dread",
     "kerf_chain",

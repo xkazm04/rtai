@@ -41,7 +41,7 @@ dodge pays the souls). Tonnage's size is a call for the owner, not a table I tou
 | 3 | Ohm | no preview of the 5 m ring | yes: ring, X-ray kills | machines short out | machines, knots | where to drop it |
 | 4 | Tonnage | cracks spread in the charge | yes: the screen shakes | no (they die) | always | none: a button |
 
-## Cycle 1 (22:05-22:50): Kerf's chain, and enemies that answer a soul
+## Cycle 1 (22:05-22:40): Kerf's chain, and enemies that answer a soul
 
 Worst thing: Kerf (see the design note). Cause checked in the code, not the brief:
 `GhostDeployStrike._kerf` hits exactly one `Fighter` (the lock) and nothing after it; no code
@@ -78,12 +78,13 @@ Routs per run with the flag on: Kerf 6-15, Tonnage 33-37, Ohm 28-29.
 What I see on film (`n39-kerf.mp4`, seed 3, the press at tick 560, normal speed): the line runs
 through three brackets before the cut, so it is clear which three will fall; the cut is three
 beats in a quarter of a second with a teal zigzag left between the bodies; the cops beside them
-turn and run instead of walking on. It reads as an assassin going through a patrol, where the
+turn their backs and run about 2.5 m, then come back (frame +45: backs to Rivet, spread; frame
++70: aiming again). The run is short: it reads as a flinch of the whole knot, not as a rout. It reads as an assassin going through a patrol, where the
 base take reads as one cop dropping for no visible reason. Not better: with a single cop in
 reach Kerf is exactly as before (one cut, 10 s), and the bot shows that without a file he is
 still the weakest drop.
 
-## Cycle 2 (22:50-23:10): defence pays the souls (`SoulAnswer`)
+## Cycle 2 (22:40-23:10): defence pays the souls (`SoulAnswer`)
 
 Design question: the owner cares that defence pays; the souls come back on a clock whatever the
 player does. Can a perfect parry or dodge be the way a soul comes back sooner, and can the soul
@@ -103,3 +104,95 @@ Rules as built (`ghost_n39.json` answer):
 Readable without an icon: a teal ring closes onto Rivet on the paid tick, and the answer is a
 teal stroke from him to the struck body in the soul's own hand (cut, bolt, heavy bar, ring).
 
+
+What I see on film (`n39-answer-kerf.mp4`, seed 3, tick 1015, normal speed): Rivet raises the
+guard into a rifle volley, a round is turned, a thin teal ring closes on him and in the same
+frame a teal cut runs from him to a cop 8 m away, who splits. Kerf's chip on the HUD goes from
+dim to lit two frames later (the refund ended his cooldown) and the bot drops Kerf on the next
+file at once. The stroke reads; the ring is thin and easy to miss at 32 px/m.
+
+First play numbers (average bot, seed 3, Kerf alone, six waves, 4766 ticks = 79 s): 5 perfect
+parries, 4 paid (one fell in the gap, 2 ticks after a paid one), 4 Kerf answers, 4 kills by
+answers, 595 ticks of cooldown refunded (Kerf's cooldown is 600). The run reached the end of wave 6 at 84 hp; the
+same seed with the flag off died in wave 3.
+
+Lint taught me two things I then fixed before the commit: new feature files may not name the
+boot classes `CollectCallStage` / `StagePilot` (LAY-05 ratchet), so the lane's classes take the
+stage from `TonnageDump.stage_now` (set each tick by `GhostPilot.drive`); and the two deploy
+files were at the 200 line cap, so the hooks went into `TonnageDump._land` and `GhostPilot`
+instead (`ghost_deploy.gd` is untouched, `ghost_deploy_strike.gd` only renames `_boss`).
+
+Committed `c102c23a5` (23:07; full lint 22/22 in the hook).
+
+## Cycle 3 (23:10-): Dent, the next weakest: thrown bodies are missiles
+
+Worst thing after Kerf: Dent. His ram shoves bodies 2.6 m out of the lane and they simply land;
+2 kills a press, and nothing in it says "bomber". Cause in code: `GhostDeployStrike._dent` moves
+each rammed body with `push_out` and stops there. Dent's idea is that he turns what is on the
+street into missiles (cars in the full form). In the drop there are no cars, but there are the
+cops he just threw.
+
+Built: `DentBowl` (table `ghost_n39.json` dent_bowl): a body the ram shoves hits every hostile
+standing within 0.9 m of where it lands: 1 damage once per hostile per ram (the kill is Dent's,
+it plays his own blowback death), a survivor is knocked 1.2 m on and held 45 ticks. Aim the lane
+along the edge of a crowd and the shove carries into it. Dent's seized-car side is untouched
+(the `vehicles` lane's seam).
+
+Film (`n39-dent.mp4`, seed 3, the press at tick 1386, flag on; `base-dent.mp4` is the base's
+press at tick 719 of the same seed, the runs diverge after the first soul): four cops go down in
+one ram with a hit star on each; two of them stood beside the lane, not in it. The two survivors
+at the top turn and run. At normal speed I cannot tell a bowled body from a rammed one: they
+fall in the same frame with the same blowback. It reads as "Dent hit a bigger group", which is
+the point, but there is no moment that says "that one was hit by a thrown cop".
+
+Numbers, Dent alone (average bot, seeds 3 4 5, six waves): flag off 50 kills in 21 presses
+(2.4 a press, waves 5, 5, 5); flag on 68 kills in 32 presses (2.1 a press, waves 5, 6, 6). Kills
+per press did not rise: with the flag on the runs last longer, the refund brings Dent back
+sooner and the bot spends him on thinner groups, and the running survivors spread the wave.
+The bowl itself is counted from the next census on (`bowled=` in the soul log).
+
+Also in this cycle:
+- `SoulAnswer`: a broken guard coming back never opens the parry window (the first raise after a
+  break is spoiled). Found by reading `PlayerGuard`: holding the button through a break raised
+  the guard again after the refill delay, which looked like a fresh raise to my detector.
+- `SoulAnswerView`: the paid ring is heavier (ink 9 px, teal 5 px, eight short spokes, 18 ticks):
+  the first one was easy to miss on film.
+- `SoulReadyView`: when a soul's cooldown ends a teal ring opens out from Rivet with one tick
+  mark per returned soul (in = the souls took it, out = one is back).
+- `project/dev/bots/soul_guard_bot.gd`: the shipped bot with its guard hand on a fixed pattern
+  (`--guard-bot=mash|hold`, no roll), to measure farming.
+
+## Measurement of the mechanic (23:27-23:45): is it used, is it degenerate
+
+All four souls owned from wave 1 (`--start-loadout=ghost_kerf,ghost_ohm,ghost_dent,ghost_tonnage`),
+six waves, seeds 3 4 5, headless, `--souls-n39=on` unless said. Per run: perfect defences seen /
+paid / answers / kills by answers / ticks refunded; soul presses; last wave reached; ticks.
+
+| arm (bot) | perfect / paid / answers / answer kills | refunded ticks | soul presses | kills by drops | waves | ticks |
+|---|---|---|---|---|---|---|
+| flag off, average | - | - | 8, 4, 1 | 30, 28, 7 | 5, 5, 3 | 4200, 3900, 2636 |
+| on, average | 2/1/1/1, 4/3/3/2, 2/2/2/2 | 145, 393, 0 | 4, 9, 4 | 16, 32, 16 | 3, 5, 3 | 2761, 3659, 2559 |
+| on, expert | 4/2/2/1, 4/3/3/2, 3/3/1/1 | 287, 357, 173 | 9, 8, 13 | 30, 36, 44 | 5, 5, 6 | 3972, 3796, 6629 |
+| on, novice | 5/4/4/4, 5/3/2/0, 8/6/6/5 | 600, 269, 300 | 6, 4, 4 | 19, 17, 27 | 5, 5, 5 | 3415, 3654, 3651 |
+| on, guard mashed 4 up / 4 down, no roll | 1/1/1/1, 0, 0 | 0, 0, 0 | 9, 10, 4 | 40, 36, 21 | 6, 5, 3 | 216000 (tick cap), 11812, 7906 |
+| on, guard held for the whole run, no roll | 1/1/1/0, 0, 0 | 150, 0, 0 | 4, 6, 7 | 28, 27, 32 | 3, 3, 4 | 9048, 9182, 13886 |
+
+Read:
+- Used: the three shipped bots earn 8 (average), 11 (expert) and 18 (novice) perfect defences
+  in 8979, 14397 and 10720 ticks: 3.2, 2.8 and 6.0 a minute, about two thirds of them paid, and
+  the paid ones return 0 to 600 ticks of cooldown a run.
+- The novice earns the most. Not skill at the game: his profile raises the guard 5 ticks before
+  a round lands (the average 10, the expert 18), and a raise that late is exactly the timed
+  parry; the expert raises early and holds, which is safe blocking and by the rules does not
+  pay. A bot that parried on purpose would do better than all three; none exists.
+- Not farmable by the guard alone: mashing earned 1 perfect defence in 235718 ticks (65 minutes
+  of play: 0.015 a minute), holding 1 in 32116 ticks (0.11 a minute). Both single events come
+  from the guard being forced down for more than 24 ticks by something else (a soul drop, a
+  melee swing) and the pattern raising it again as a round arrived.
+- Not shown: that the mechanic makes the run go further. Waves reached with all four souls are
+  5, 5, 3 off and 3, 5, 3 on (average bot): three seeds cannot tell these apart, and seed 3 is
+  worse with the flag on. The Kerf-alone gain in cycle 1 (3, 3, 3 -> 6, 6, 3) is the chain and
+  the rout, not the answer.
+- Dent's bowl with reach 0.9 m bowled 9 bodies in 28 presses (0.32 a press): too rare to be
+  felt. Raised to 1.4 m (the mechanic's own number): 17 in 25 presses (0.68 a press), kills per
+  press 2.5 (off 2.4). Still a small effect; it needs a tight crowd beside the lane.

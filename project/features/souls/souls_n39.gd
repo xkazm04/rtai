@@ -22,6 +22,10 @@ var dread_flee_m: float = 0.0
 var dread_flee_ticks: int = 0
 var dread_behold_ticks: int = 0
 var dread_react_ticks: int = 0
+var bowl_reach_m: float = 0.0
+var bowl_damage: float = 0.0
+var bowl_push_m: float = 0.0
+var bowl_stagger_ticks: int = 0
 var answer_window_ticks: int = 0
 var answer_rearm_ticks: int = 0
 var answer_graze_m: float = 0.0
@@ -64,6 +68,11 @@ static func from_table(t: DataTable) -> SoulsN39:
 	s.dread_flee_ticks = t.integer(dread, "flee_ticks")
 	s.dread_behold_ticks = t.integer(dread, "behold_ticks")
 	s.dread_react_ticks = t.integer(dread, "react_ticks")
+	var bowl: Dictionary = t.object(t.raw, "dent_bowl")
+	s.bowl_reach_m = t.num(bowl, "reach_m")
+	s.bowl_damage = t.num(bowl, "damage")
+	s.bowl_push_m = t.num(bowl, "push_m")
+	s.bowl_stagger_ticks = t.integer(bowl, "stagger_ticks")
 	_answer(t, s)
 	s._errors = t.errors()
 	return s

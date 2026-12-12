@@ -11,7 +11,11 @@ const KNOWN: PackedStringArray = [
 	"--pick-view",
 	"--wave-timeout",
 	"--soul-eager",
+	"--guard-bot",
 ]
+
+## --guard-bot=mash|hold: the bot's guard hand follows that pattern (SoulGuardBot).
+var _guard_bot: StringName = &""
 
 
 ## --soul-eager: the bot deploys its soul on any body in reach (the parent's list lacks it).
@@ -20,7 +24,21 @@ func _invalid_arg(args: ArenaArgs) -> String:
 		@warning_ignore("return_value_discarded")
 		args.values.erase("--soul-eager")
 		GhostDeployBot.eager = true
+	if args.has("--guard-bot"):
+		_guard_bot = StringName(args.text("--guard-bot"))
+		@warning_ignore("return_value_discarded")
+		args.values.erase("--guard-bot")
+		if _guard_bot not in [&"mash", &"hold"]:
+			return "--guard-bot=" + _guard_bot
 	return super._invalid_arg(args)
+
+
+func _bot() -> GauntletPilot:
+	if _guard_bot == &"":
+		return super._bot()
+	var bot: SoulGuardBot = SoulGuardBot.new()
+	bot.pattern = _guard_bot
+	return bot
 
 
 func _open_street(args: ArenaArgs) -> GauntletSession:

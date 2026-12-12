@@ -125,3 +125,19 @@ func test_a_landing_blow_slipped_in_the_roll_is_a_perfect_dodge() -> void:
 	thug.swing_left = 1
 	assert_true(answer.dodged(arena, true))
 	assert_eq(answer.from_id, thug.id)
+
+
+func test_a_broken_guard_coming_back_does_not_open_the_window() -> void:
+	assert_eq(_guard(false, tuning.answer_rearm_ticks), 0)
+	guard.strain(1000.0, false)
+	assert_true(guard.broken(), "the whole meter went: the guard is broken")
+	var perfect: int = 0
+	var raised: int = 0
+	for _i: int in 900:
+		guard.step(true, true)
+		perfect += int(answer.parried(guard))
+		if guard.up():
+			raised += 1
+			guard.deflects += 1
+	assert_gt(raised, 0, "the held guard came back by itself")
+	assert_eq(perfect, 0, "holding the button through a break is not a parry")

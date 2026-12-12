@@ -52,6 +52,10 @@ func _ready() -> void:
 		answer.host = self
 		answer.z_index = KerfSightLine.z_band()
 		add_child(answer)
+		var back: SoulReadyView = SoulReadyView.new()
+		back.host = self
+		back.z_index = KerfSightLine.z_band()
+		add_child(back)
 	process_priority = 23
 
 

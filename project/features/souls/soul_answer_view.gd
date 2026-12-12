@@ -5,8 +5,10 @@ extends Node2D
 ## to each struck body in that soul's own hand: Kerf a straight cut, Ohm a forked bolt, Dent a
 ## heavy shove, Tonnage a ring. View only; a child of GhostDeployView; teal is the souls'.
 
-const RING_TICKS: int = 14
+const RING_TICKS: int = 18
 const RING_FROM_M: float = 2.4
+const SPOKES: int = 8
+const SPOKE_M: float = 0.7
 const STROKE_TICKS: int = 16
 const BOLT_STEP_M: float = 0.7
 const BOLT_JAG_M: float = 0.28
@@ -60,8 +62,12 @@ func _draw() -> void:
 	if answer.paid_tick >= 0 and k > 0.0:
 		var at: Vector2 = host.stage.arena.rivet.pos * ppm
 		var radius: float = lerpf(host.stage.arena.rivet.radius_m + 0.15, RING_FROM_M, k * k) * ppm
-		draw_arc(at, radius, 0.0, TAU, 40, Color(ink, 0.5 * (1.0 - k) + 0.2), 6.0, true)
-		draw_arc(at, radius, 0.0, TAU, 40, Color(teal, 0.95 - 0.5 * k), 3.0, true)
+		draw_arc(at, radius, 0.0, TAU, 48, Color(ink, 0.7 - 0.4 * k), 9.0, true)
+		draw_arc(at, radius, 0.0, TAU, 48, Color(teal, 1.0 - 0.4 * k), 5.0, true)
+		for i: int in SPOKES:
+			var dir: Vector2 = Vector2.from_angle(TAU * i / SPOKES + 0.2)
+			var tip: Vector2 = at + dir * (radius + SPOKE_M * ppm * k)
+			draw_line(at + dir * radius, tip, Color(teal, 0.9 * k), 3.0, true)
 	var s: float = stroke_k(host.stage.tick - answer.answer_tick)
 	if answer.answer_tick < 0 or s <= 0.0:
 		return

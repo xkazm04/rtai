@@ -59,17 +59,25 @@ func react(ghost: GhostDeploy, soul_at: Vector2, spared: Array[Fighter]) -> void
 	if not enabled or _hp.is_empty():
 		return
 	var arena: CombatArena = ghost.dump.stage_now.arena
-	var struck: PackedVector2Array = PackedVector2Array()
-	for foe: Fighter in arena.hostiles:
-		if _hp.has(foe.id) and foe.hp < _hp[foe.id]:
-			@warning_ignore("return_value_discarded")
-			struck.append(foe.pos)
+	var at: PackedVector2Array = PackedVector2Array()
+	for foe: Fighter in wounded(arena):
+		@warning_ignore("return_value_discarded")
+		at.append(foe.pos)
 	_hp.clear()
-	if struck.is_empty():
+	if at.is_empty():
 		return
 	for foe: Fighter in arena.hostiles:
-		if not spared.has(foe) and _beside(foe.pos, struck):
+		if not spared.has(foe) and _beside(foe.pos, at):
 			_rout(arena, foe, soul_at, tuning.dread_flee_ticks)
+
+
+## The bodies that lost hp since watch(), in the arena's order (dead ones too).
+func wounded(arena: CombatArena) -> Array[Fighter]:
+	var out: Array[Fighter] = []
+	for foe: Fighter in arena.hostiles:
+		if _hp.has(foe.id) and foe.hp < _hp[foe.id]:
+			out.append(foe)
+	return out
 
 
 ## True for a body that can fear: a living human the squad owns (no machine, no boss).
