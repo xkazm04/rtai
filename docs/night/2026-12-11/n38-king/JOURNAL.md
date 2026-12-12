@@ -226,3 +226,23 @@ should often lose" is not met for the human bot; "defending pays" is.
   breath, which is the design I would choose anyway). Not fixed tonight: it changes the sim and would void the final
   numbers 75 minutes before the close. Fix: take the brain's block count at the tell's first tick and compare at the
   recovery's.
+
+### The blocked-outcome fix, and the final numbers again (07:55-08:42)
+- Fixed after all (07:55, `70adc49bf`): the block count is taken at the tell's first tick, so a blow blocked in its
+  active window is BLOCKED in his memory (-0.15, he turns to what the guard cannot take). A blocked blow still presses
+  on like a hit (only a parry or a dodge earns his breath). Test: `test_king_defence`.
+- Re-measured all five bots, seeds 1-3, on this build (`evidence/bosses/n38-final-king.json` now; the pre-fix
+  file is kept as `build/bosses/n38-final-prefix-king.json`, not committed):
+
+| bot | downed | ttk s | taken | deaths | picks/min | entropy bits | dead time (<0.5 / 0.5-1 / 1-2 / >=2 s) |
+|---|---|---|---|---|---|---|---|
+| humanduel | 3/3 -> 3/3 | 61.4 -> 71.5 | 143.2 -> 166.7 | 3 -> 4 | 28.8 -> 27.7 | 3.134 -> 3.551 | 66/13/30/4 -> 55/24/43/6 |
+| duel | 3/3 -> 3/3 | 58.8 -> 57.2 | 25.1 -> 30 | 0 -> 0 | 31.6 -> 28 | 3.245 -> 3.416 | 65/19/29/2 -> 39/18/40/2 |
+| orbit | 3/3 -> 3/3 | 144.3 -> 155 | 90 -> 142.7 | 1 -> 3 | 22.9 -> 23.6 | 3.532 -> 3.579 | 73/46/85/3 -> 89/50/82/11 |
+| hug | 3/3 -> 3/3 | 146.8 -> 152.8 | 252.7 -> 278.7 | 5 -> 6 | 27.6 -> 27.7 | 3.504 -> 3.622 | 103/35/82/10 -> 86/81/70/15 |
+| kite | 3/3 -> 3/3 | 140.5 -> 148.2 | 150 -> 168 | 1 -> 3 | 20.7 -> 22.3 | 3.409 -> 3.511 | 83/33/76/3 -> 89/43/79/9 |
+
+- The fix moved only the fights with blocks (the human bot and the parrier); the circler, the kiter and the hugger
+  never block and their seeds replay identically. The human bot now takes 167 with 4 deaths (152.5 / 3 before the
+  fix); the perfect parrier still wins fastest (57.2 s against 71.4 s) but takes 30 (21.9 before the fix, 25.1 at
+  the base): his memory now steers away from the jabs it blocks. The seeds 4-6 table above is the pre-fix build.
