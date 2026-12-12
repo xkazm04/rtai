@@ -812,3 +812,4 @@
 {"branch":"n38-x-spar","date":"2026-12-12","file":"project/dev/n38_spar","from":0,"metric":"dev_loc","reason":"n38 x-spar: requested isolated sparring prototype and camera probe, remove or re-evaluate the dev folder by 2026-12-31","to":496}
 {"branch":"n38-x-spar","date":"2026-12-12","file":"project/dev/n38_spar","from":0,"metric":"lane_named_dev_dirs","reason":"n38 x-spar: requested isolated sparring prototype and camera probe, remove or re-evaluate the dev folder by 2026-12-31","to":1}
 {"branch":"n38-x-spar","date":"2026-12-12","file":"project/dev/n38_spar","from":0,"metric":"dev_loc","reason":"n38 x-spar: outside step and local removal of stock pit cover for visible close tells (dev study until 2026-12-31)","to":519}
+{"branch":"n38-x-spar","date":"2026-12-12","file":"project/dev/n38_spar","from":0,"metric":"dev_loc","reason":"n38 x-spar: freeze drive stopping distance and separate spar footwork (dev study until 2026-12-31)","to":529}

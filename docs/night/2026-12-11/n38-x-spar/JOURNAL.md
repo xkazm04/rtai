@@ -122,10 +122,41 @@ identity, fresh arena, tangent, spacing and frozen plant. Resuming the missing
 rows under the governor using the same numbers runner functions.
 
 03:59. Finished all 24 rows, zero script errors. Human taken remained 179.2,
-four deaths, no repeats, win time 57.4 ? 57.6 s. Perfect 3/3 with zero deaths.
-Without the crates, hug taken fell 60 ? 12. Kite now sees Drive on 345/357
+four deaths, no repeats, win time 57.4 -> 57.6 s. Perfect 3/3 with zero deaths.
+Without the crates, hug taken fell 60 -> 12. Kite now sees Drive on 345/357
 picks. Orbit faces the same issue. Keep the outside step for the substantial
 improvement on film. Checked 51/51 changed units, 22/22 lint and 37/37
 changed scenarios. Accepted the local increase to 519 lines under the same
 December expiry. Next, watch whether a committed drive takes him so far past
 a runner that another drive becomes his only choice.
+
+## 04:04 / cycle 4 / Brake on contact
+
+08206c156. Kite in the clear pit repeats Drive 94% of the time. In the 15 s
+seed 1 chase, he looks like a low sliding puck even after hitting. The first
+miss does carry him past Rivet, but the next two hits are the bigger problem.
+At t74 and 147 he commits from 1.8 m, hits after 0.8 m of travel, then waits
+out 19 more active ticks facing the same way. Rivet is 4.4 m off by recovery.
+Then the picker calls 3 m remote and charges again. Turn the spent active
+tail into moving recovery. Require space to wind up another drive. Check the
+same chase, human success, orbit and pursuit of anyone leaving the pit.
+
+05:16. Tried a 4.8 m minimum and a variant with a running exception. Both
+gave the kiter a spotless first 15 s. Reverted both. Braking on contact alone
+made the first landed Drive end 2 m away instead of 4.4, but he repeatedly
+skated 8 m on a miss, often more than 5 m past his mark. The kept version
+locks the stop one shove past the mark at the plant, ends a spent Drive on
+the following step and sprints after a runner while closing. Split out
+SparFootwork. In the 15 s take Rivet slips the first five charges but has
+to roll through five square checks. The useful change is the turn back in
+and the face-to-face follow-up. Those rolls are good defence.
+
+Seeds 1-3, all 24 clean. Kite repeats 94 -> 35%, 336 -> 300 taken, 6 deaths
+both times. Orbit 79 -> 32%, 3 -> 6 deaths. Even hug now takes 216 and dies
+6 times. Human taken 179.2 -> 181.8, 4 deaths each, zero repeats. 55/55
+changed units before and after the split, 37/37 scenarios. Fixed the UID
+staging and format issues after import. The paired shoulder film is in the
+keeper folder. At 8.7 s both poses are visible side by side on the right.
+Next concern is losing a runner at the edge of the pit. The sampled stands
+in reach so far are single ticks entering recovery, not long pauses.
+Final lint rerun passed all 22 checks.
