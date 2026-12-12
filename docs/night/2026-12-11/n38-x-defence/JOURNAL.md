@@ -149,3 +149,19 @@ scrap. The change is only in the view. Kept it after checking the probes for the
 strike, full fight and comparison were each byte identical. Replaced the affected masters.
 Added kronk-reach.mp4 to show this pair of parries at normal speed. Changed tests 2438,
 lint 22 passed. Next check the exact off path and the hand-off to a player before close.
+
+## Cycle 9 — make the input sequence reproducible
+
+08:58. The explicit --stance=off recording with the duel kit and the defence flag has the
+same SHA-256 as the final Torque MP4. Guard still works. But which button? The old player
+README says Space or right click for melee, and the raw table includes right click in both
+rows. Wheel controls reserve right click for guard. PlayerGuardInput masks the strike while
+the guard is up. Give the owner a tested release-and-strike sequence beside the films.
+
+09:06. Verified default wheel bindings from the action table and the installer. Added a
+pilot-driven test of guard, a suppressed press, release and fresh melee, with global stance
+off. Added PLAYTEST.md beside this journal. The arena runner accepts its flags in a dry run.
+At t210 of the Torque brain-off take I see the ordinary brawl without a shield. Both the
+470-frame MP4 and the probe have identical SHA-256 with defence on and off under brain off.
+Focused 15, changed 2439, full lint 22 passed. No gameplay change. Next reconcile the
+per-seed outcomes and delivered films before the closing gates.
