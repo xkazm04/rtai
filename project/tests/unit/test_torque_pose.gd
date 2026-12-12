@@ -1,0 +1,76 @@
+extends GutTest
+
+var _f: BossFight
+var _pose: TorquePose
+
+
+func before_each() -> void:
+	var spec: BossSpec = BossSpec.shipped(&"torque")
+	var rng: RngRegistry = RngRegistry.new(11)
+	_f = BossFight.new(spec, rng.stream(spec.rng), Vector2.ZERO)
+	_f.start()
+	_f.brain = BossBrain.new(_f, rng.stream(&"pose"))
+	_pose = TorquePose.new()
+
+
+func _wind(id: StringName, t: int, face: Vector2 = Vector2.RIGHT) -> void:
+	_f.body.facing = face
+	_f.begin(_f.spec.attacks[id], face * 2.0)
+	_f.t = t
+	_pose.read(_f)
+
+
+func test_two_opposite_answers_load_opposite_shoulders_by_seven_ticks() -> void:
+	_wind(&"jab", 7)
+	assert_eq(_pose.row, TorqueCard.TUCK)
+	var k: float = 0.8 + 0.2 * 7.0 / 27.0
+	assert_almost_eq(_pose.lean, 0.12 * k, 0.0001)
+	assert_almost_eq(_pose.height, 1.0 + 0.07 * k, 0.0001)
+	_wind(&"cross", 7)
+	assert_eq(_pose.row, TorqueCard.REAR)
+	assert_almost_eq(_pose.lean, -0.22 * k, 0.0001)
+	assert_almost_eq(_pose.width, 1.0 + 0.1 * k * 0.52, 0.0001)
+	_wind(&"cross", 7, Vector2.LEFT)
+	assert_almost_eq(_pose.lean, 0.22 * k, 0.0001)
+
+
+func test_either_foot_stays_on_the_floor_and_the_body_winds_against_the_spin() -> void:
+	_wind(TorqueMoves.SPIN, 15)
+	assert_almost_eq(_pose.turn, -PI * 0.735, 0.0001)
+	assert_eq(_f.aim, Vector2.RIGHT)
+	for x: int in [-18, 18]:
+		assert_eq((_pose.bend() * Vector2(x, 0)).y, 0.0)
+
+
+func test_feint_starts_tucked_but_drops_the_arm_before_a_parry() -> void:
+	_wind(&"feint", 4)
+	assert_eq(_pose.row, TorqueCard.TUCK)
+	_wind(&"feint", 5)
+	assert_eq(_pose.row, TorquePose.LOW)
+	assert_lt(_pose.lean, 0.0)
+
+
+func test_a_hit_just_before_the_tell_cannot_replace_its_first_frame() -> void:
+	var card: TorqueCard = autofree(TorqueCard.new())
+	card.pose.sheets = TorqueWardrobe.dressed(CastCards.shipped().lookup(TorqueCard.ID, "p55"))
+	_f.body.hurt_tick = _f.now()
+	card.update_boss(_f, _f.moves as TorqueMoves)
+	assert_eq(card.texture.resource_path, card.pose.sheets.hit)
+	_wind(&"cross", 0)
+	card.update_boss(_f, _f.moves as TorqueMoves)
+	assert_eq(card.texture.resource_path, card.pose.sheets.attack)
+	assert_eq(card.frame_coords.y, TorqueCard.REAR)
+
+
+func test_the_pose_does_not_leak_into_a_break_or_a_legacy_fight() -> void:
+	_wind(&"hook", 9)
+	assert_ne(_pose.turn, 0.0)
+	_f.state = BossFight.State.DOWN
+	_pose.read(_f)
+	assert_eq(_pose.row, -1)
+	assert_eq(_pose.turn, 0.0)
+	assert_eq(_pose.bend(), Transform2D.IDENTITY)
+	_f.brain = null
+	_wind(&"cross", 9)
+	assert_eq(_pose.row, -1)
+	assert_eq(_pose.bend(), Transform2D.IDENTITY)

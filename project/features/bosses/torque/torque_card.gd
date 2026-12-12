@@ -6,8 +6,6 @@ extends FoeThugCardView
 ## drawing is scaled back about the world origin, so stride and planted sole fit his size; beyond a
 ## prowl TorqueGait lifts, leans and squashes him about his ground point. Beaten, he topples.
 
-## The tell's second half draws the sheet's lock row.
-const LOCK_SHARE: float = 0.5
 ## The attack sheet's rows used as poses of his own: the tuck (recovery crouch) and the reach.
 const TUCK: int = 3
 const REACH: int = 2
@@ -37,6 +35,7 @@ const SHOULDER_PX: float = 128.0
 
 var size_k: float = 1.0
 var gait: TorqueGait = TorqueGait.new()
+var tell: TorquePose = TorquePose.new()
 var _stand_in: Fighter = Fighter.new()
 var _tick: int = -1
 var _at: Vector2 = Vector2.INF
@@ -47,25 +46,37 @@ var _topple: TorqueTopple = TorqueTopple.new()
 func update_boss(f: BossFight, moves: TorqueMoves) -> void:
 	var own: bool = pose.sheets != null and pose.sheets.walk.begins_with(TorqueWardrobe.ART_DIR)
 	var down: int = _topple.since(f, own, gait)
+	tell.read(f)
 	var h: Fighter = _proxy(f, down >= 0)
 	_step_gait(f, moves)
 	var air: bool = TorqueGait.airborne(gait.kind)
 	var moved: bool = pose.previous.is_finite() and pose.previous != h.pos and not air
 	pose.actor_id = h.id
 	pose.travel(h.pos)
-	pose.hit_hold = HIT_HOLD_S
+	_select_pose(f, moves, down)
+	draw_pose(pose, h, moved, f.now())
+	_hold_stop(moved, h)
+	if air and pose.attack < 0 and texture.resource_path == pose.sheets.walk:
+		frame_coords.y = STRIDES[gait.bounds % STRIDES.size()]
+	_place_card(f, moves, down)
+
+
+func _select_pose(f: BossFight, moves: TorqueMoves, down: int) -> void:
 	pose.opens_on_hit = false
 	var coiled: bool = moves.phrase != null and moves.phrase.hold > 0
+	var busy: bool = coiled or f.state in [BossFight.State.WINDUP, BossFight.State.ACTIVE]
+	pose.hit_hold = 0.0 if f.brain != null and busy else HIT_HOLD_S
 	pose.attack = pose_row(f, gait.kind, coiled or f.now() - moves.ward.turn_tick < WARD_TICKS)
+	if tell.row >= 0:
+		pose.attack = tell.row
 	if moves.reeling() and f.state == BossFight.State.IDLE:
 		pose.attack = -1  # rebuffed: the guard is down (the walk sheet's standing drawing)
 	pose.attack = rest_row(f, moves.heat.state == TorqueHeat.State.VENT, pose.attack)
 	if moves.squaring_up(f) or down >= 0:
 		pose.attack = REAR
-	draw_pose(pose, h, moved, f.now())
-	_hold_stop(moved, h)
-	if air and pose.attack < 0 and texture.resource_path == pose.sheets.walk:
-		frame_coords.y = STRIDES[gait.bounds % STRIDES.size()]
+
+
+func _place_card(f: BossFight, moves: TorqueMoves, down: int) -> void:
 	transform = Transform2D(transform.x * size_k, transform.y * size_k, transform.origin * size_k)
 	var ground: Vector2 = f.body.pos * SimConst.PX_PER_M
 	var up: Vector2 = ViewMode.shared().lift_px(gait.lift_m)
@@ -76,6 +87,7 @@ func update_boss(f: BossFight, moves: TorqueMoves) -> void:
 	var bend: Vector2 = Vector2(2.0 - gait.squash, gait.squash * sag)
 	transform = (
 		Transform2D(gait.lean + _topple.angle_now(down), bend, 0.0, ground + up)
+		* tell.bend()
 		* Transform2D(0.0, -ground)
 		* transform
 	)
@@ -115,7 +127,7 @@ static func move_of(f: BossFight, moves: TorqueMoves) -> TorqueGait.Kind:
 ## recovery; off an attack the hop back, the shuffle and a round turned on his forearms
 ## (`warding`) are the tuck (his guard) and a charge a reach; or -1 (the walk sheet).
 static func pose_row(f: BossFight, kind: TorqueGait.Kind, warding: bool = false) -> int:
-	var row: int = boss_row(f)
+	var row: int = TorquePose.base_row(f)
 	if row >= 0:
 		return row
 	if kind in [TorqueGait.Kind.HOP, TorqueGait.Kind.SHUFFLE] or warding:
@@ -129,21 +141,6 @@ static func rest_row(f: BossFight, venting: bool, row: int) -> int:
 	if f.state == BossFight.State.DOWN or (venting and f.state == BossFight.State.IDLE):
 		return TUCK
 	return REAR if f.state == BossFight.State.TRANSITION else row
-
-
-## The attack sheet's row for the fight's state: draw-back, lock, strike, recovery, or -1.
-static func boss_row(f: BossFight) -> int:
-	if f.attack == null:
-		return -1
-	match f.state:
-		BossFight.State.WINDUP:
-			var lock: int = ceili(float(f.attack.windup) * LOCK_SHARE)
-			return CastCardPose.attack_frame(maxi(f.tell_left(), 1), lock, -1)
-		BossFight.State.ACTIVE:
-			return CastCardPose.attack_frame(0, 0, 0)
-		BossFight.State.RECOVER:
-			return CastCardPose.attack_frame(0, 0, f.t + 1)
-	return -1
 
 
 ## The facing he is drawn with: through the spin's live window he whirls WHIRL_TURNS round.
@@ -183,6 +180,8 @@ func _proxy(f: BossFight, toppling: bool = false) -> Fighter:
 	_stand_in.kind = b.kind
 	_stand_in.pos = b.pos / size_k
 	_stand_in.facing = drawn_facing(f)
+	if tell.turn != 0.0:
+		_stand_in.facing = _stand_in.facing.rotated(tell.turn)
 	_stand_in.hp = maxf(b.hp, 1.0) if toppling else b.hp  # toppling: his own drawing, not the fall
 	_stand_in.max_hp = b.max_hp
 	_stand_in.hurt_tick = _stand_in.hurt_tick if busy else b.hurt_tick
