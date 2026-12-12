@@ -119,7 +119,8 @@ func _process(_delta: float) -> void:
 	var half: Vector2 = _half_m()
 	var m_per_px: float = half.y / maxf(view.get_viewport_rect().size.y * 0.5, 1.0)
 	var hud_m: float = HUD_PX * m_per_px
-	var on_floor: Vector2 = clamp_focus(at, half, hook.bounds.grow_side(SIDE_TOP, hud_m))
+	var floor_r: Rect2 = hook.bounds.grow(DuelZoom.OFF_FLOOR_M) if _zoom != null else hook.bounds
+	var on_floor: Vector2 = clamp_focus(at, half, floor_r.grow_side(SIDE_TOP, hud_m))
 	var bands: Vector2 = Vector2(hud_m, FOOT_PX * m_per_px)
 	var with_r: Vector2 = keep_in(on_floor, half, r, RIVET_MARGIN_M, bands)
 	var held_x: Vector2 = keep_in(with_r, half, b, BOSS_MARGIN_X_M, bands)

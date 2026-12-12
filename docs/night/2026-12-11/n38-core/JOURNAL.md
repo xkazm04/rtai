@@ -321,3 +321,10 @@ Servo, Torque and Krump in a whole fight on the base; now he takes 42-345 hp and
 Torque. That is gap 4's "constant offence wins" in its purest form, and it was invisible in the arena's numbers.
 Torque's hugger still pays little (42 hp, 0 deaths): his own hold (`held`/`free` 13 %/44 % of his idle-in-reach)
 is the next lever, for the x-tells lane.
+
+### C7, 06:30-06:50: the zoomed duel is framed, not pinned to the floor's edge
+With `--duel-zoom` on, BossCam lets the view run `DuelZoom.OFF_FLOOR_M` (4 m) past the fight's floor. Before, the
+floor clamp kept a duel at the floor's top edge at the very top of a zoomed screen with two thirds of it empty floor
+(C6's film); after, the pair sits in the upper third with the wall and the yard beyond in view
+(`c6_duel_zoom_11s.png`; the c6 film is re-cut from this build). Off by default, view only. Unit 14/14 (BossCam
+suites, DuelZoom).
