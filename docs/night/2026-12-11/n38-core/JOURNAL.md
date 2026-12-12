@@ -165,3 +165,25 @@ Reading it:
   one, and it says the suit stands still a third of the time Rivet is in his reach.
 - King's kite rows are identical to the base: no death, no shoot reaction row, and the legacy Gloria rounds do
   not shove (FightShove only moves `GunHand` rounds), so nothing of this branch reaches that fight.
+
+### C2, 03:25-03:45: why a boss stands while Rivet is in his reach
+
+Design idea: gap 2's "stands idle while Rivet is in reach" has three different causes that need three different
+fixes; a number that names the cause tells each boss lane which lever to pull, and keeps me off their folders and
+off x-react's tracking layer.
+- `BossGaps.idle_why` / `feel.mjs` `idle_why`: each idle-in-reach tick is `gap` (the picker's gap after a blow),
+  `cooldown` (every row for that distance cooling down) or `free` (a row was free, nothing started).
+- humanduel, seeds 1-2, branch (`n38-core-c2`):
+
+| boss | idle in reach | gap | cooldown | free | the lever |
+|---|---|---|---|---|---|
+| Krump | 37 % | 43 % | 56 % | 0 % | more rows or shorter cooldowns at close range, footwork in the gap |
+| Kronk | 30 % | 95 % | 0 % | 5 % | footwork in the gap (his heavy_gap after a heavy blow) |
+| Torque | 25 % | 21 % | 0 % | 78 % | his own script holds a free row: the pick is held, not missing |
+| Servo | 22 % | 41 % | 58 % | 0 % | as Krump |
+| King | 6 % | 100 % | 0 % | 0 % | fine |
+
+  Torque's 78 % "free" is the surprise: with a row ready and Rivet in its band he starts nothing for 473 ticks
+  over two fights. For the x-tells lane: look at what holds his pick (`holds_pick`, the turn gate) while
+  Rivet stands in reach.
+- Unit 10/10 on test_boss_gaps.

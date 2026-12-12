@@ -14,7 +14,12 @@ telemetry only, never hashed, on with `--boss-brain` on or off) measures it:
 | `lost target` (n38) | of the free ticks with Rivet outside every band, the share in which the boss does not close on him at 0.5 m/s or more: Rivet gets away and nothing follows (gap 2) |
 | `longest lock s`, `locks > 2 s` (n38) | the longest run of hits on the boss, each within 0.5 s of the last and with Rivet inside one of his attack bands (rounds from out of reach are a chase), in which he begins no tell (a break or phase change ends it): a stream he cannot answer (gap 4); and how many such runs passed 2 s |
 
-`BossGaps` (`project/features/bosses/brain/boss_gaps.gd`) counts the three, `tools/bosses/feel.mjs`
+`idle why` (n38) splits the idle-in-reach ticks by cause: `gap` (the picker's gap after a blow is not over),
+`cooldown` (every row that fits Rivet's distance is cooling down), `free` (a row was free and nothing started:
+the boss script held the pick, a dash, or the roll gave nothing). It says which lever a boss lane should pull:
+footwork during the gap, more rows for that band, or the script's own hold.
+
+`BossGaps` (`project/features/bosses/brain/boss_gaps.gd`) counts them, `tools/bosses/feel.mjs`
 aggregates them over runs (the shares weighted by each run's own denominator, the lock as the max and mean).
 Since n38 the react ticks count a shot by the stage's own count (`ArenaStage.shots_fired`): the arena's Gloria
 fires without a `GunHand`, so before n38 no bot's shot was ever an action here, and the brain's `seen.shooting`

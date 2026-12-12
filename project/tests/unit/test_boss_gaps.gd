@@ -109,3 +109,24 @@ func test_rounds_from_out_of_reach_are_a_chase_not_a_lock() -> void:
 		g.step(f, rivet)
 	assert_eq(g.lock_longest, 0)
 	assert_eq(g.locks_over_2s, 0)
+
+
+func test_why_idle_names_the_gap_the_cooldown_or_a_free_row() -> void:
+	f.brain = BossBrain.new(f, RngRegistry.new(3).stream(&"t"))
+	f.t = 0
+	assert_eq(BossGaps.why_idle(f, near_m), &"gap" if BossPicker.gap(f) > 0 else &"free")
+	f.t = 100000
+	assert_eq(BossGaps.why_idle(f, near_m), &"free")
+	for id: StringName in f.spec.phases[0].attacks:
+		f.ready_at[id] = f.now() + 600
+	assert_eq(BossGaps.why_idle(f, near_m), &"cooldown")
+
+
+func test_idle_ticks_are_split_by_why() -> void:
+	var g: BossGaps = BossGaps.new()
+	rivet.pos = Vector2(near_m, 0.0)
+	f.t = 100000
+	for i: int in 5:
+		g.step(f, rivet)
+	assert_eq(g.idle_why[&"free"], 5)
+	assert_eq(g.idle_in, 5)

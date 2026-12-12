@@ -25,6 +25,10 @@ var free_out: int = 0
 var lost_out: int = 0
 var lock_longest: int = 0
 var locks_over_2s: int = 0
+## Why each idle-in-reach tick stood: the picker's gap after a blow not over yet (`gap`), every row
+## that fits Rivet's distance still on its cooldown (`cooldown`), or a row was free and nothing
+## started (`free`: the boss script held the pick, a dash, or the roll gave nothing).
+var idle_why: Dictionary[StringName, int] = {&"gap": 0, &"cooldown": 0, &"free": 0}
 var _pos: Vector2 = Vector2.INF
 var _facing: Vector2 = Vector2.ZERO
 var _hp: float = -1.0
@@ -51,7 +55,9 @@ func step(f: BossFight, r: Fighter) -> void:
 	if near:
 		free_in += 1
 		var still: bool = mps < MOVE_MPS and turned / SimClock.TICK_DT < TURN_DPS
-		idle_in += 1 if still else 0
+		if still:
+			idle_in += 1
+			idle_why[why_idle(f, to.length())] += 1
 	else:
 		free_out += 1
 		var closing: float = (
@@ -69,6 +75,17 @@ static func in_reach(f: BossFight, dist: float) -> bool:
 		if a != null and a.fits(dist):
 			return true
 	return false
+
+
+## Why a boss free to act with Rivet at `dist` started nothing (see idle_why).
+static func why_idle(f: BossFight, dist: float) -> StringName:
+	if f.brain != null and f.t < BossPicker.gap(f):
+		return &"gap"
+	for id: StringName in f.spec.phases[f.phase].attacks:
+		var a: BossAttack = f.spec.attacks.get(id)
+		if a != null and a.fits(dist) and f.now() >= f.ready_at.get(id, 0):
+			return &"free"
+	return &"cooldown"
 
 
 ## A hit (his hp fell) with Rivet `near` extends or starts a lock; a tell begun, a gap past
@@ -104,4 +121,5 @@ func telemetry() -> Dictionary:
 		"free_out_ticks": free_out,
 		"longest_lock_s": snappedf(float(maxi(lock_longest, open)) / 60.0, 0.01),
 		"locks_over_2s": locks_over_2s + (1 if open > 120 else 0),
+		"idle_why": idle_why.duplicate(),
 	}

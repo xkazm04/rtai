@@ -1,0 +1,70 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "kronk",
+  "label": "n38-core-c2",
+  "seeds": [
+    1,
+    2
+  ],
+  "quit_after": 14400,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on",
+    "--quit-on-down=120"
+  ],
+  "bots": {
+    "humanduel": {
+      "n": 2,
+      "downed": 2,
+      "ttk_mean_s": 64,
+      "taken_mean": 179.3,
+      "deaths": 2,
+      "script_errors": 0,
+      "idle_share": 0.391,
+      "idle_longest_mean_s": 1,
+      "far_share": 0.034,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 31.4,
+        "repeat_share": 0,
+        "entropy_bits": 2.516,
+        "react_mean_ticks": 12.6,
+        "react_p50_ticks": 7,
+        "react_samples": 66,
+        "instant_n": 8,
+        "instant_missed": 47,
+        "instant_mean_ticks": 22.3,
+        "instant_p50_ticks": 24,
+        "dead_hist": {
+          "lt_0.5s": 23,
+          "0.5-1s": 50,
+          "1-2s": 0,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "idle_in_reach": 0.302,
+        "lost_target": null,
+        "longest_lock_s": 1.15,
+        "longest_lock_mean_s": 1.09,
+        "locks_over_2s": 0,
+        "free_out_ticks": 0,
+        "idle_why": {
+          "cooldown": 0,
+          "free": 8,
+          "gap": 152
+        },
+        "picks": {
+          "claw_back": 18,
+          "claw_jab": 8,
+          "crane_sweep": 9,
+          "magnet_slam": 18,
+          "magnet_slam_twin": 4,
+          "scrap_hurl": 1,
+          "stomp": 7,
+          "magnet_slam_slow": 1
+        }
+      }
+    }
+  }
+}
