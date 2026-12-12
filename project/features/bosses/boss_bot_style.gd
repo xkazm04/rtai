@@ -14,7 +14,8 @@ const ORBIT: StringName = &"orbit"
 const TURTLE: StringName = &"turtle"
 const HUG: StringName = &"hug"
 const DUEL: StringName = &"duel"
-const ALL: Array[StringName] = [KITE, ORBIT, TURTLE, HUG, DUEL]
+const PRESS: StringName = &"press"
+const ALL: Array[StringName] = [KITE, ORBIT, TURTLE, HUG, DUEL, PRESS]
 ## The band each style holds from the boss's centre (m); the default bot's is BossBot.HOLD_M.
 const HOLD_M: Dictionary[StringName, float] = {KITE: 17.0, ORBIT: 8.5, TURTLE: 8.0}
 ## Hug holds this far off the boss's skin.

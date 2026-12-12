@@ -11,6 +11,8 @@ static func step(f: BossFight, target: Vector2, target_r: float, open: bool) -> 
 	f.met = false
 	if struck and not f.landed and f.attack.damage > 0.0:
 		f.met = not (open or f.was_met)
+		if f.met and f.brain != null and f.brain.defence != null:
+			f.brain.defence.evaded(f)
 		f.was_met = f.was_met or not open
 		f.landed = open
 		f.hits += int(open)

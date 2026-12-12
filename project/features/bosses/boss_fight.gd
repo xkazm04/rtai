@@ -41,9 +41,8 @@ var down_ticks: int = 0
 var down_k: float = 1.0
 var hits: int = 0
 var landed: bool = false
-## A blow met by i-frames this window (BossBlow): it keeps its window for the next open tick.
+## I-frame contact this window and its first tick (BossBlow).
 var was_met: bool = false
-## A blow met the target's i-frames this tick (once per attack): the hook counts it as rolled.
 var met: bool = false
 ## The boss script's late hits in this step's return (parcels, coins): credited to the boss.
 var late_hit: float = 0.0
@@ -103,7 +102,7 @@ func step(tick: int, target: Vector2, target_r: float, open: bool = true) -> flo
 		State.ACTIVE:
 			return _step_active(target, target_r, open) + extra
 		State.RECOVER:
-			if t >= attack.recovery:
+			if t >= attack.recovery or BossDefence.rebuffed(self):
 				attack_recovered.emit(attack.id)
 				_after_attack()
 		State.DOWN:
@@ -118,9 +117,10 @@ func step(tick: int, target: Vector2, target_r: float, open: bool = true) -> flo
 	return extra
 
 
-## A stun (Ohm's bolt, the electro gun): cancels a tell (never an active attack, its recovery or
-## a transition) and dazes the boss for at most DAZE_MAX ticks. Returns whether it took.
+## A stun can interrupt a tell, never an active attack, a recovery, a transition or a brace.
 func daze(ticks: int) -> bool:
+	if brain != null and brain.defence != null and brain.defence.braced:
+		return false
 	if state != State.IDLE and state != State.WINDUP:
 		return false
 	if state == State.WINDUP:

@@ -49,6 +49,8 @@ static func attach(view: Node, hook: BossHook, p_arena: CombatArena = null) -> v
 	else:
 		v.add_child(tell)
 		v.add_child(body)
+	if hook.stance != null:
+		BossDefenceView.mount(body, func() -> FeelCam: return v.feel_cam)
 	_attach_bars(v, hook)
 	@warning_ignore("return_value_discarded")
 	BossMusic.attach(v, hook.fight)

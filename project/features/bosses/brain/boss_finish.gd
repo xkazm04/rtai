@@ -22,10 +22,13 @@ func step(arena: CombatArena, f: BossFight, melee: PlayerMelee) -> void:
 		if _left == _hit_at:
 			_blow(arena, f)
 		return
+	var ready: bool = swung and in_reach(arena.rivet, f.body)
+	if f.brain != null and f.brain.defence != null:
+		ready = f.brain.defence.follow_up(swung, ready)
 	if f.state != BossFight.State.DOWN:
 		_done = false
 		return
-	if _done or not swung or not DuelParry.on(arena) or not in_reach(arena.rivet, f.body):
+	if _done or not ready or not DuelParry.on(arena):
 		return
 	start(arena, f)
 
@@ -36,6 +39,8 @@ func start(arena: CombatArena, f: BossFight) -> void:
 	_done = true
 	_left = maxi(table.finish_safe, table.finish_hit + 1)
 	_hit_at = _left - table.finish_hit
+	if f.brain.defence != null and f.brain.defence.riposte:
+		f.down_ticks = maxi(f.down_ticks, f.t + table.finish_hit + table.finish_tail)
 	arena.rivet.exposed = false
 
 
@@ -64,6 +69,8 @@ func _blow(arena: CombatArena, f: BossFight) -> void:
 	var took: float = f.hurt(hp / maxf(f.down_k, 0.001))
 	f.down_ticks = mini(f.down_ticks, f.t + f.brain.table.finish_tail)
 	count += 1
+	if f.brain.defence != null:
+		f.brain.defence.finish(arena, f)
 	if arena.duel != null:
 		arena.duel.beat(arena, Duel.FINISH)
 	Log.info("bosses", "%s finished: %.1f hp, tick %d" % [f.spec.id, took, f.now()])

@@ -1,0 +1,59 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "torque",
+  "label": "n38-x-base",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "quit_after": 14400,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on",
+    "--tell-zones=off"
+  ],
+  "bots": {
+    "press": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 69.5,
+      "taken_mean": 426.3,
+      "deaths": 11,
+      "script_errors": 0,
+      "idle_share": 0.401,
+      "idle_longest_mean_s": 1.8,
+      "far_share": 0.058,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 42.8,
+        "repeat_share": 0.081,
+        "entropy_bits": 2.201,
+        "react_mean_ticks": 9.7,
+        "react_p50_ticks": 6.3,
+        "react_samples": 129,
+        "instant_n": 13,
+        "instant_missed": 195,
+        "instant_mean_ticks": 15.2,
+        "instant_p50_ticks": 13,
+        "dead_hist": {
+          "lt_0.5s": 94,
+          "0.5-1s": 47,
+          "1-2s": 13,
+          "ge_2s": 1
+        },
+        "dead_ge_2s_share": 0.006,
+        "picks": {
+          "cross": 19,
+          "hook": 4,
+          "jab": 61,
+          "lunge": 8,
+          "rivet_punch": 13,
+          "spin_kick": 33,
+          "wall_kick": 3
+        }
+      }
+    }
+  }
+}

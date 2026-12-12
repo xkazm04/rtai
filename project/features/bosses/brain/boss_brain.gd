@@ -16,6 +16,7 @@ var seen: BossRead = BossRead.new()
 var habits: BossHabits
 var mover: BossBrainMoves = BossBrainMoves.new()
 var finish: BossFinish = BossFinish.new()
+var defence: BossDefence = null
 ## The instant layer (bosses.json `brain.reactions`); no rows = inert.
 var reactions: BossReactions
 ## Rivet's hands, read in this brain's own tick order (the squad has its own RivetRead).
@@ -71,6 +72,8 @@ static func tick(stage: ArenaStage, hook: BossHook) -> void:
 	@warning_ignore("return_value_discarded")
 	f.brain.read(stage, f)
 	if stage.pilot != null:
+		if f.brain.defence != null:
+			f.brain.defence.watch(stage.pilot.motion)
 		f.brain.finish.step(stage.arena, f, stage.pilot.melee)
 
 
@@ -158,6 +161,8 @@ func telemetry() -> Dictionary:
 
 
 func write_state(out: StreamPeerBuffer) -> void:
+	if defence != null:
+		defence.write_state(out)
 	habits.write_state(out)
 	mover.write_state(out)
 	finish.write_state(out)

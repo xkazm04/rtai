@@ -1,13 +1,8 @@
 class_name BossBotDuel
 extends RefCounted
-## The duel bot's read of a fight (BossBotStyle `duel`, bound to the stage by BossBot): what a
-## player who fights with the blade does. He stays in the boss's face and swings between blows
-## (the claw key, or the held attack with a blade drawn); an add in reach is fought first. Each
-## tell he answers once, when it begins: PARRY a parryable blow (--stance=on; he trusts PARRY_P
-## of them, from the bot's own RNG stream, and only when the window will be armed as it lands),
-## BLOCK a blockable one while the guard meter can pay for it (--boss-brain), else DODGE (BossBot's
-## sidestep and roll). The guard goes up only for a blow that will reach him, just before it
-## lands, so he is not a turtle. Reads only the sim, so a run replays.
+## The duel bot stays in the boss's face and swings between blows
+## and picks one answer per tell. With defence paying, time the guard to the last few ticks
+## and prefer rolling through a blow to holding a block. Human reads still miss and arrive late.
 
 enum Answer { NONE, DODGE, BLOCK, PARRY }
 
@@ -105,6 +100,8 @@ func guards(f: BossFight) -> bool:
 	if f.state == BossFight.State.ACTIVE:
 		return true
 	var early: int = PARRY_EARLY if _live(f) == Answer.PARRY else BLOCK_EARLY
+	if stance != null and stance.defence != null and _live(f) == Answer.PARRY:
+		early = stance.defence.row.parry_ticks - 2
 	return f.state == BossFight.State.WINDUP and eta(f, me.pos, me.radius_m) <= early
 
 
@@ -167,8 +164,11 @@ func _pick(f: BossFight, g: PlayerGuard) -> Answer:
 	if a.parryable and stance != null:
 		var me: Fighter = arena.rivet
 		var wait: int = maxi(eta(f, me.pos, me.radius_m) - PARRY_EARLY, 0)
-		if (_waived or _down + wait >= _rearm) and _rng.randf() < PARRY_P:
+		var perfect: bool = stance.defence != null and human == null
+		if (_waived or _down + wait >= _rearm) and (perfect or _rng.randf() < PARRY_P):
 			return Answer.PARRY
+	if human == null and stance != null and stance.defence != null:
+		return Answer.DODGE
 	if a.blockable and f.brain != null:
 		var cost: float = BossGuard.drain(a, f.brain.table) / maxf(g.tuning.meter_max, 1.0)
 		if g.meter() - cost >= METER_SPARE:

@@ -13,6 +13,7 @@ var parries: int = 0
 ## The last parry: when, and where the blow met the guard (views).
 var parry_tick: int = -1000000
 var parry_at: Vector2 = Vector2.ZERO
+var defence: BossDefence = null
 var _book: StanceBook
 var _row: Dictionary
 var _id: int = 0
@@ -25,6 +26,7 @@ var _blades: Array[StringName] = MeleeTable.weapon_ids()
 
 ## Null with --stance off.
 static func enrol(arena: CombatArena, f: BossFight) -> BossStance:
+	BossDefence.enrol(arena, f)
 	if arena.duel == null or arena.duel.stance == null:
 		return null
 	var s: BossStance = BossStance.new()
@@ -32,6 +34,7 @@ static func enrol(arena: CombatArena, f: BossFight) -> BossStance:
 	s._row = f.spec.stance
 	s._id = f.body.id
 	s._fight = f
+	s.defence = f.brain.defence if f.brain != null else null
 	s._most = s._num("most")
 	s._refill()
 	var err: Error = arena.damaged.connect(s._on_damaged)
@@ -43,6 +46,8 @@ static func enrol(arena: CombatArena, f: BossFight) -> BossStance:
 func step(arena: CombatArena, f: BossFight) -> void:
 	var owed: float = _owed
 	_owed = 0.0
+	if defence != null:
+		owed += defence.step(arena, f)
 	if f.state == BossFight.State.DEFEATED:
 		_book.forget(_id)
 		return
@@ -58,6 +63,8 @@ func step(arena: CombatArena, f: BossFight) -> void:
 		_book.forget(_id)
 		_refill()
 	if _book.hit(_id, owed) and f.knock_down(BossAttack.ticks(_num("down_s")), _num("down_k")):
+		if defence != null:
+			defence.lower(f)
 		breaks += 1
 		Log.info("bosses", "%s stance broken, tick %d" % [f.spec.id, f.now()])
 		_grow = true
@@ -74,7 +81,8 @@ func meet(arena: CombatArena, f: BossFight, hit: float) -> float:
 		return hit
 	parries += 1
 	parry_tick = f.now()
-	_owed += _num("parry")
+	if defence == null or f != _fight or not defence.parried(f, arena.guard.parry):
+		_owed += _num("parry")
 	f.cut_short()
 	_tell_parry(arena, f)
 	return f.late_hit
@@ -103,7 +111,9 @@ func share() -> float:
 
 
 func telemetry() -> Dictionary:
-	return {"breaks": breaks, "parries": parries}
+	var stats: Dictionary = defence.telemetry() if defence != null else {}
+	stats.merge({"breaks": breaks, "parries": parries})
+	return stats
 
 
 func write_state(out: StreamPeerBuffer) -> void:
@@ -120,6 +130,9 @@ func _on_damaged(
 	victim: Fighter, amount: float, weapon: StringName, _at: Vector2, _k: float
 ) -> void:
 	if victim != _fight.body:
+		return
+	if defence != null:
+		defence.contact(weapon == MeleeTable.CLAW or weapon in _blades)
 		return
 	var f: BossFight = _fight
 	var k: float = _num("melee_k") if weapon in _blades else _num("gun_k")

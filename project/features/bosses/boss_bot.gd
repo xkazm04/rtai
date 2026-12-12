@@ -1,15 +1,8 @@
 class_name BossBot
 extends InputSource
-## `--bot=boss --boss=<id>`: a scripted player for boss clips and numbers (deterministic: it reads
-## only the sim). It holds a band of HOLD_M from the boss and fires at it once the boss is in
-## FIRE_M. The dodging bot reads the tell like a player: REACT_TICKS after a windup begins it
-## checks whether it stands in the attack's zone (BossZone, the same numbers that land the hit)
-## and, if so, sprints out sideways of the aim, and rolls if it is still in the zone ROLL_LEFT
-## ticks before the active window. `--bot-stand` is the standing bot: the same band, but it never
-## strafes or dodges (the other end of each attack's hit rate). `--bot-human` is the middle
-## (BossBotRead). With cover between it and the boss (BossMoves.solids, the arena's props) the
-## dodging bot walks round it sideways for a line of sight, as a player would; a sidestep into
-## cover turns to the open side, and walled on both sides in an active attack it rolls.
+## `--bot=boss --boss=<id>` reads only the sim. The default bot holds HOLD_M, shoots within
+## FIRE_M and sprints sideways out of danger. --bot-stand never strafes or dodges.
+## --bot-human uses BossBotRead. BossBotStyle supplies the other walks and answers.
 
 const HOLD_M: float = 8.0
 const FIRE_M: float = 16.0
@@ -28,7 +21,6 @@ const EDGE_M: float = 3.0
 const BLOCK_M: float = 1.5
 ## An add (or a boss script's body: a drone) this close is shot before the boss.
 const ADD_M: float = 7.0
-## The sideways share of the default bot's walk.
 const STRAFE: float = 0.35
 
 var stage: ArenaStage
@@ -44,8 +36,8 @@ var _bits: int = 0
 ## `--bot-parry`: the guard's button while a blow he parries arrives.
 var _parry: bool = LaunchArgs.has(BossBotParry.FLAG)
 var _guard: int = 0
-## `--bot-style=kite|orbit|turtle|hug|duel` (BossBotStyle); null = the bot above.
 var _style: BossBotStyle = null
+var _detour: BossBotDetour = BossBotDetour.new()
 
 
 func _init(p_stage: ArenaStage, p_actions: PlayerActions) -> void:
@@ -60,6 +52,15 @@ func sample(tick: int) -> TickInput:
 	if hook == null or hook.fight == null:
 		return TickInput.new(actions.draw_sidearm(tick))  # wk03 CB-12: draw on tick 0 (a01c1e530)
 	var f: BossFight = hook.fight
+	var cmd: TickInput = _sample(tick, f)
+	if _style != null and f.brain != null and f.brain.defence != null and not standing:
+		_detour.steer(cmd, stage, f, _style)
+	return cmd
+
+
+func _sample(tick: int, f: BossFight) -> TickInput:
+	if _style != null and _style.id == BossBotStyle.PRESS:
+		return BossBotPress.sample(stage.arena.rivet, f.body, actions, tick, stage.walls)
 	var me: Vector2 = stage.arena.rivet.pos
 	var to_boss: Vector2 = f.body.pos - me
 	var foe: Vector2 = _target(me, f.body.pos) - me  # the nearest add inside ADD_M, else King
@@ -91,9 +92,7 @@ func sample(tick: int) -> TickInput:
 		if off_floor:  # wk03 CB-12: round the inward side, or the edge pull-back deadlocks it
 			_side = 1.0 if across.dot(hook.bounds.get_center() - me) >= 0.0 else -1.0
 		move = _unblock(across * _side, me) + to_boss.normalized() * 0.25  # wk03: round the open side
-	if off_floor:  # drifting off the floor: head back in
-		move = _home(me)
-	return _input(move, aim, fire, false, false)
+	return _input(_home(me) if off_floor else move, aim, fire, false, false)
 
 
 ## How far the bot shoots from: the style's, and none at all while a style holds its fire.
@@ -182,9 +181,8 @@ func _dodge(f: BossFight, me: Vector2) -> Vector2:
 	if stands or (_parry and BossBotParry.answers(f)):
 		return Vector2.ZERO
 	var reading: bool = f.state == BossFight.State.WINDUP and f.t >= REACT_TICKS
-	if not reading and f.state != BossFight.State.ACTIVE:
-		return Vector2.ZERO
-	if _human != null and not _human.reacts(f):
+	var live: bool = reading or f.state == BossFight.State.ACTIVE
+	if not live or (_human != null and not _human.reacts(f)):
 		return Vector2.ZERO
 	var a: BossAttack = f.attack
 	var r: float = stage.arena.rivet.radius_m + CLEAR_M
@@ -193,6 +191,8 @@ func _dodge(f: BossFight, me: Vector2) -> Vector2:
 		in_zone = in_zone or BossZone.body_hits(f.body.pos, f.body.radius_m, a, me, r)
 	if not in_zone:
 		return Vector2.ZERO
+	if BossBotRiposte.wants(f, _style):
+		return BossBotRiposte.roll(f, stage.arena.rivet)
 	if a.shape == BossAttack.Shape.CIRCLE:
 		return (me - f.origin).normalized()  # out of the ring
 	var across: float = (me - f.origin).dot(f.aim.orthogonal())
@@ -200,8 +200,6 @@ func _dodge(f: BossFight, me: Vector2) -> Vector2:
 	return f.aim.orthogonal() * _side
 
 
-## A sidestep into cover (a wall, a crate, the wreck) turns to the other side when that is open
-## (servo's ask: the crate-slowed dodging bot).
 func _unblock(dodge: Vector2, me: Vector2) -> Vector2:
 	var out: Vector2 = sidestep(stage.walls, me, dodge)
 	_side = -_side if out != dodge else _side
@@ -209,9 +207,10 @@ func _unblock(dodge: Vector2, me: Vector2) -> Vector2:
 
 
 ## Roll: still in the zone just before the active window, or walled in on an active attack.
-## A charge is rolled on its body, CHARGE_ROLL_TICKS away along the lane (a dash crosses 14 m:
-## the tell's end is too early).
+## A charge is rolled on its body, CHARGE_ROLL_TICKS away along the lane.
 func _rolls(f: BossFight, me: Vector2, dodge: Vector2) -> bool:
+	if BossBotRiposte.wants(f, _style):
+		return true
 	var charge: bool = f.attack.shape == BossAttack.Shape.CHARGE
 	if f.state == BossFight.State.WINDUP:
 		return not charge and f.tell_left() <= ROLL_LEFT
