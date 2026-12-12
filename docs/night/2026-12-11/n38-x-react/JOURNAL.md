@@ -1,0 +1,49 @@
+## Design note
+
+00:19–00:51 Prague, 12 December. Zones off, base 4b54d4c75. King seeds 1–3 took
+7.7 / 65.5 / 66.8 ticks from action to pick against humanduel / kite / orbit. The
+existing meter calls 41 / 33 / 40 percent of those fights idle even if he walks.
+In the Kronk kite film (seed 1) the worst moment was the opening. He threw the
+scrap looking away, then kept the same pose as Rivet ran across him. The probe
+holds his facing at −125 degrees from tick 49 to 199. His centre stays at
+(102, −15) through the hurl, pull and sweep, even as the sweep loses Rivet.
+
+The picker runs every free tick. Led attacks freeze at pick, often while the
+body is still turning. Special placements also write their own locks. IDLE is
+usually mobile already. RECOVER can cost another second standing still.
+
+I considered shortening gaps, snapping straight onto Rivet, and separating
+commitment from attention. Short gaps eat punish time. Snapping hides the turn
+and makes a flank cheap to defeat. I chose the third. Keep the attack clock and
+the reward window. Turn at a bounded speed during preparation, show a definite
+plant, and keep the hit geometry fixed after it. If the blow cannot reach even
+at that plant, let the body check the swing and step after Rivet. On cooldown
+use a slow closing or lateral step with an extra reaction to a hand or foot
+start. Preserve each boss's own locomotion and any forced vulnerability.
+
+### Cycle 1 — measure and turn
+
+Build a read-only meter that sees the difference between a missed commitment
+and a late dodge. First test the turn and plant on the hurl above.
+
+01:46. The root cause was stronger than the lead rule. BossSpec sets lock equal
+to windup for every row when aim_lock_at_windup is true, as it is here. On the
+three-seed Kronk baseline every observed lock occurred by tick 1. He stood still
+for 81.7 / 72.9 / 85.6 percent of live in-band waits (humanduel / kite / orbit).
+At 18 ticks to impact the zone already missed on 17.9 / 35.0 / 41.0 percent of
+direct activations. Bot measurements use the real ArenaSession without the
+renderer, stopping at defeat. Checked all nine King runs against numbers.mjs.
+The only summary discrepancy is an expired instant reaction after defeat.
+
+Kept the turn. On the same seed the hurl starts at 49, turns through −164 by
+60 and plants at +178 rather than freezing at −125. At 120 the junk crosses
+Rivet's lane and you see the side of the crane and its lit face. He still
+stands for the next recovery. Keep the 0.30 s commitment as a starting point.
+The test caught a timing assumption in the test itself (Kronk applies his
+duel timings in step one). Corrected it to check the live countdown.
+
+2,250 changed tests and 44 changed scenarios passed. The two Node meter tests
+passed. Initial lint flagged the new dev folder. Renamed it boss_attention
+and recorded the 168-line standalone probe in the debt ledger. No baseline edit.
+Full lint rerun passed all 22 checks. Next, stop a tell if the plant cannot
+cover Rivet and measure the cost in cancelled attacks.

@@ -50,7 +50,10 @@ func _init(
 
 ## The fight's brain, or null with --boss-brain off.
 static func enrol(f: BossFight, rng: RandomNumberGenerator) -> BossBrain:
-	return BossBrain.new(f, rng) if LaunchArgs.on(FLAG) else null
+	if not LaunchArgs.on(FLAG):
+		return null
+	f.track = BossTrack.enrol(f.spec.id)
+	return BossBrain.new(f, rng)
 
 
 ## BossHook, once per tick before the fight steps: the meter always, the read and the finisher

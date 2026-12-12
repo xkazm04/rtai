@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "bosses": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "lead_s": {
+            "maximum": 0.6,
+            "minimum": 0,
+            "type": "number"
+          },
+          "lock_s": {
+            "maximum": 0.6,
+            "minimum": 0.2,
+            "type": "number"
+          },
+          "turn_dps": {
+            "maximum": 720,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "lead_s",
+          "lock_s",
+          "turn_dps"
+        ],
+        "type": "object"
+      },
+      "required": [
+        "king",
+        "kronk",
+        "krump",
+        "servo",
+        "torque"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.boss_track/1"
+    }
+  },
+  "required": [
+    "bosses",
+    "schema"
+  ],
+  "type": "object"
+}
