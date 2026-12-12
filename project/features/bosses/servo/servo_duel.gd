@@ -117,7 +117,7 @@ func apply(f: BossFight) -> void:
 
 ## Every tick (ServoMoves.tick, before the fight's own state step): the lunge and the shove.
 func step(f: BossFight, target: Vector2) -> void:
-	answer.step(f, target, self)
+	answer.step(f, target)
 	_slide(f, target)
 	kit.step(f, target)
 	stutter.step(f)

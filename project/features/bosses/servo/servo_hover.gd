@@ -115,15 +115,16 @@ func height_k(f: BossFight, tick: int) -> float:
 	return k
 
 
-## How hard the pads blow on the floor, 0..1: flying, or spinning up.
-func wash(f: BossFight) -> float:
-	return maxf(level, spin_up(f))
+## How hard pad `s` blows on the floor, 0..1: flying, spinning up, or firing a burst pivot.
+func wash(f: BossFight, s: float = 0.0) -> float:
+	return maxf(maxf(level, spin_up(f)), ServoPivot.wash(f, s))
 
 
 ## The rings of dust a pad blows over the floor under it (`at`, metres, on the ground): they run
 ## outward and fade, pushed back along his travel when he moves.
-func draw_wash(c: CanvasItem, at: Vector2, px: float, tick: int, f: BossFight) -> void:
-	var w: float = wash(f)
+func draw_wash(c: CanvasItem, at: Vector2, px: float, f: BossFight, s: float) -> void:
+	var w: float = wash(f, s)
+	var tick: int = f.now()
 	if w <= 0.05:
 		return
 	var dust: Color = PaletteTokens.shared().color(&"paper")

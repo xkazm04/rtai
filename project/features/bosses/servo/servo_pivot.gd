@@ -71,7 +71,7 @@ func _start(f: BossFight, read: BossRead, off: float) -> void:
 	_hop = read.rel / read.dist * clampf(read.dist - stand_m, -hop_m, hop_m)
 
 
-## 0..1 through the pivot `f`'s Servo is making now (render), 0 when none; the side by `side_of`.
+## 0..1 through the pivot `f`'s Servo is making now (render), 0 when none; the pad by `pad_of`.
 static func of(f: BossFight) -> float:
 	var p: ServoPivot = _of(f)
 	if p == null or p.ticks <= 0:
@@ -85,6 +85,11 @@ static func of(f: BossFight) -> float:
 static func pad_of(f: BossFight) -> float:
 	var p: ServoPivot = _of(f)
 	return p.side if p != null else 0.0
+
+
+## How hard pad `s` blows for the pivot running now (render: ServoHover.wash), 0..1.
+static func wash(f: BossFight, s: float) -> float:
+	return of(f) if s != 0.0 and pad_of(f) == s else 0.0
 
 
 static func _of(f: BossFight) -> ServoPivot:

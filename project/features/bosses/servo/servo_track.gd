@@ -4,14 +4,16 @@ extends RefCounted
 ## lock. bosses.json `aim_lock_at_windup` freezes every tell on its first tick, so Servo swung at
 ## where Rivet had stood and stood through the whole wind-up. For the rows listed here the lock
 ## comes `lock_s` before the blow: until then the engine turns his aim and body after Rivet each
-## tick (BossFight._step_windup -> BossTurn.track), a lunging row walks him in toward its
-## standoff (stalk_mps, a walk his legs carry), and a Rivet who leaves the row's band drops the
-## tell: he lets the blow go and goes after him. From the lock nothing moves the blow (d8).
-## No `track` block: every row locks as before.
+## tick (BossFight._step_windup -> BossTurn.track) and he walks (stalk_mps, a walk his legs
+## carry): in to the row's `stand_m`, and across with a Rivet circling faster than cut_dps. A
+## Rivet who leaves the row's band drops the tell: he lets the blow go and goes after him. From
+## the lock nothing moves the blow (d8). No `track` block: every row locks as before.
 
-## Row id -> ticks before the blow its aim locks.
+## Row id -> ticks before the blow its aim locks, and how close he walks in meanwhile (m).
 var lock: Dictionary[StringName, int] = {}
+var stand: Dictionary[StringName, float] = {}
 var stalk_mps: float = 0.0
+var cut_dps: float = 0.0
 ## Telemetry: tells that tracked, tells he dropped, metres he stalked in.
 var tracked: int = 0
 var dropped: int = 0
@@ -24,7 +26,11 @@ static func from_row(duel: Dictionary) -> ServoTrack:
 	var locks: Dictionary = BossAttack.opt_object(row, "lock_s")
 	for id: Variant in locks.keys():
 		k.lock[StringName(str(id))] = BossAttack.ticks(BossAttack.opt(locks, str(id), 0.0))
+	var near: Dictionary = BossAttack.opt_object(row, "stand_m")
+	for id: Variant in near.keys():
+		k.stand[StringName(str(id))] = BossAttack.opt(near, str(id), 0.0)
 	k.stalk_mps = BossAttack.opt(row, "stalk_mps", 0.0)
+	k.cut_dps = BossAttack.opt(row, "cut_dps", 0.0)
 	return k
 
 
@@ -36,8 +42,7 @@ func tracking(f: BossFight) -> bool:
 
 
 ## Every tick, first thing in ServoDuel.step (before the lunge and the kit read the lock).
-## `standoff_m` > 0: the row lunges, and he walks in to stand that far short of Rivet.
-func step(f: BossFight, target: Vector2, standoff_m: float) -> void:
+func step(f: BossFight, target: Vector2) -> void:
 	if not tracking(f):
 		return
 	tracked += 1 if f.t == 1 else 0
@@ -46,11 +51,26 @@ func step(f: BossFight, target: Vector2, standoff_m: float) -> void:
 	if not f.attack.fits(rel.length()):
 		_drop(f)
 		return
-	var ahead: float = rel.length() - standoff_m
-	if standoff_m > 0.0 and ahead > 0.0:
-		var move: Vector2 = rel.normalized() * minf(ahead, stalk_mps * SimClock.TICK_DT)
-		f.body.pos += move
-		stalked_m += move.length()
+	var move: Vector2 = stalk(f, rel)
+	f.body.pos += move
+	stalked_m += move.length()
+
+
+## This tick's walk through the tracked part: in to stand_m, across with a circling Rivet.
+func stalk(f: BossFight, rel: Vector2) -> Vector2:
+	var dist: float = rel.length()
+	if dist <= 0.01:
+		return Vector2.ZERO
+	var to: Vector2 = rel / dist
+	var most: float = stalk_mps * SimClock.TICK_DT
+	var move: Vector2 = Vector2.ZERO
+	var near: float = stand.get(f.attack.id, -1.0)
+	if near >= 0.0 and dist > near:
+		move += to * minf(dist - near, most)
+	var orbit: float = f.brain.seen.orbit_dps if f.brain != null else 0.0
+	if cut_dps > 0.0 and absf(orbit) >= cut_dps:
+		move += to.orthogonal() * signf(orbit) * most
+	return move.limit_length(most)
 
 
 ## The aim of `f`'s tell is fixed (render: the visor flares at the lock, ServoRig).

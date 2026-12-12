@@ -266,3 +266,33 @@ at a stop: 0.12 m a tick of spring speed plus 0.01 for each hp of the bite, 0.35
 presses him back about 0.17 m (5 px at 32 px/m), a punish or a finisher throws him back 0.43 m (14 px), and the
 spring settles him within a third of a second. The white hit flash stays. First try (0.08 + 0.006/hp, cap 0.2:
 0.11-0.25 m) did not read in the before | after film.
+
+## 10. n38 (2026-12-11 night): he answers Rivet, and his body tells
+
+Owner gaps of 2026-12-11 (`docs/bosses/next.md`): the zones are hidden under `--boss-brain` and the body must tell;
+the boss must follow Rivet until the lock and never stand while Rivet is in reach. Everything here is under
+`--boss-brain` (sim) or render only.
+
+### 10.1 Tracked tells (`ServoTrack`, `servo.json duel.track`)
+
+`bosses.json aim_lock_at_windup` (the d8 call) freezes every tell on its first tick, and his close rows are led, so
+until n38 his aim, his body and the blow's zone were fixed on where Rivet stood when the wind-up began. For the
+swipe, backhand, thrust, slam and vault the lock now comes `lock_s` before the blow (0.3 s the quick blows, 0.45 s
+the vault, 0.55 s the slam: from the ring's centre a walk still leaves it). Until then the engine's own tracking
+turns his aim and body after Rivet each tick, a lunging row walks him in at `stalk_mps` (4, a walk), and a Rivet who
+leaves the row's band drops the tell (`BossFight.daze(0)`: he lets it go and goes after him; the row is back a
+tell's length later). From the lock nothing moves the blow. The visor flares thick at the real lock (`ServoTrack.locked`).
+
+### 10.2 The burst pivot (`ServoPivot`, `servo.json duel.pivot`)
+
+Between blows close in he turns at 130 deg/s. Once Rivet is 70 degrees or more off his facing, the pad on the
+trailing side of the turn fires (its dust wash, `ServoHover.wash`): in 0.25 s he whips round at 720 deg/s on top of
+his turn and hops up to 1.2 m in or out to stand 3.2 m from Rivet. A blow can start the moment Rivet is in his cone,
+which ends the pivot. Then 2.5 s before the next: he out-turns Rivet once, then has to commit.
+
+### 10.3 No floor drawings without the zones (`ServoDraw.zones`, `ServoGlint`)
+
+With `BossTellView.zones_shown()` false his drop rings, dive lines, the mark's ring, the carpet lane and the bay-hop
+ring are not drawn. What stays is what has a body: the drones over their shadows, the slung parcel falling into its
+growing shadow, the visor's scan beam to the mark, and on a dive drone a swelling spark and, once its strike locks,
+a 1.4 m vermilion sight-beam off its nose (`ServoGlint`).

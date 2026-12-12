@@ -1,13 +1,9 @@
 extends GutTest
 ## n38 gap 2: Servo's close tells follow Rivet until the lock (ServoTrack, servo.json duel.track),
-## then stay fixed (d8); a Rivet who leaves the row's band drops the tell; a lunging row walks him
-## in while it tracks. Between blows a Rivet far off his facing meets a burst pivot (ServoPivot).
+## then stay fixed (d8); a Rivet who leaves the row's band drops the tell; he walks in to each
+## row's distance and across with a circler while it tracks.
 
 const RIVET_R: float = 0.6
-## The pivot the tests run (the shipped block may differ; these numbers pin the formulas).
-const PIVOT: Dictionary = {
-	"pivot": {"cd_s": 2.0, "deg": 70.0, "dps": 720.0, "hop_m": 1.2, "s": 0.25, "stand_m": 3.2}
-}
 
 
 func _servo(seed_v: int = 4) -> BossFight:
@@ -137,42 +133,33 @@ func test_the_slam_locks_early_enough_to_walk_out_of() -> void:
 	assert_gte(float(lock) * SimClock.TICK_DT * walk, out_m, "from its centre at the lock, a walk")
 
 
-## Degrees between his facing and Rivet after `ticks` with Rivet at his flank.
-func _flank(pivot: bool, ticks: int) -> float:
+func test_a_circling_rivet_is_cut_off_through_the_tracked_part() -> void:
 	var f: BossFight = _servo()
-	if pivot:
-		_answer(f).pivot = ServoPivot.from_row(PIVOT)
-	for id: StringName in f.spec.attacks:
-		f.ready_at[id] = 100000  # no attack: only the movement
-	var at: Vector2 = f.body.pos + Vector2(0.0, 3.2)
+	var p: Vector2 = f.body.pos
+	var at: Vector2 = p + Vector2(-3.6, 0.0)  # at the slam's stand_m: no walk in
+	var a: BossAttack = _begin(f, &"pad_slam", at)
+	f.brain.seen.orbit_dps = 60.0  # circling him
+	var track: ServoTrack = _answer(f).track
+	var ticks: int = a.windup - track.lock[a.id] - 1
 	for i: int in ticks:
 		@warning_ignore("return_value_discarded")
-		f.step(i, at, RIVET_R)
-	return rad_to_deg(absf(f.body.facing.angle_to((at - f.body.pos).normalized())))
+		f.step(1 + i, at, RIVET_R)
+	var across: float = absf((f.body.pos - p).dot(Vector2.UP))
+	assert_almost_eq(across, track.stalk_mps * float(ticks) * SimClock.TICK_DT, 0.15, "a side step")
+	var before: Vector2 = f.body.pos
+	for i: int in a.windup - ticks:
+		@warning_ignore("return_value_discarded")
+		f.step(1 + ticks + i, at, RIVET_R)
+	assert_almost_eq(f.body.pos, before, Vector2(0.001, 0.001), "from the lock he stands (d8)")
 
 
-func test_a_rivet_at_his_flank_meets_a_burst_pivot() -> void:
-	var turn: float = BossAttack.opt(BossSpec.shipped(&"servo").brain, "turn_dps", 0.0)
-	assert_gt(_flank(false, 15), 90.0 - turn * 16.0 / 60.0 - 1.0, "his standing turn: 130 deg/s")
-	assert_lt(_flank(true, 15), 1.0, "the pivot: square to Rivet in a quarter second")
-
-
-func test_the_pivot_hops_him_to_his_standoff_and_waits_its_cooldown() -> void:
+func test_the_spin_walks_him_into_a_rivet_who_stepped_off() -> void:
 	var f: BossFight = _servo()
-	var pv: ServoPivot = ServoPivot.from_row(PIVOT)
-	_answer(f).pivot = pv
-	for id: StringName in f.spec.attacks:
-		f.ready_at[id] = 100000
 	var p: Vector2 = f.body.pos
-	var hug: Vector2 = p + Vector2(1.8, 0.0)  # at his back, inside his standoff
-	for i: int in pv.ticks + 1:
+	var at: Vector2 = p + Vector2(-4.0, 0.0)
+	var a: BossAttack = _begin(f, &"rotor_spin", at)
+	for i: int in a.windup:
 		@warning_ignore("return_value_discarded")
-		f.step(i, hug, RIVET_R)
-	assert_eq(pv.count, 1)
-	assert_almost_eq(f.body.pos.distance_to(hug), 3.0, 0.3, "1.2 m out, then a footwork step")
-	var other: Vector2 = f.body.pos + f.body.facing.rotated(PI) * 3.0  # round to his back again
-	for i: int in 60:
-		@warning_ignore("return_value_discarded")
-		f.step(pv.ticks + 1 + i, other, RIVET_R)
-	assert_eq(pv.count, 1, "no second pivot inside cd_s")
-	assert_eq(ServoPivot.from_row({}).on(), false, "no block: no pivot")
+		f.step(1 + i, at, RIVET_R)
+	assert_gt(p.distance_to(f.body.pos), 0.5, "he closed in before the lock")
+	assert_almost_eq(f.origin, f.body.pos, Vector2(0.001, 0.001), "the ring is round him")

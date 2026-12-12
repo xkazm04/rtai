@@ -9,7 +9,7 @@ const SHADOW: Vector2 = Vector2(0.25, 0.35)
 ## The drone sprite drawn this much over its art size (a 0.7 m drone at 32 px/m is too small).
 const DRONE_K: float = 1.4
 ## The carried parcel: a kraft box slung under the drone, drawn under the sprite, falling into its
-## ring as the same box (its shadow closing in). false = it16: a cream square on the hub.
+## ring as the same box (its shadow closing in). false = no slung box.
 const SLUNG_PARCEL: bool = true
 ## The slung box's side (m); the landed crate is ServoTuning.crate_m.
 const PARCEL_M: float = 0.62
@@ -21,6 +21,8 @@ var px: float = 32.0
 var pal: PaletteTokens = PaletteTokens.shared()
 ## --stance: the bay hop cannot be parried, and its ring says so (BossTellEdge).
 var saw: bool = false
+## n38: floor drawings only with the boss zones (BossTellView.zones_shown); bodies always draw.
+var zones: bool = BossTellView.zones_shown()
 var drone_tex: Texture2D = load(ServoArt.path(&"drone")) as Texture2D
 var crate_tex: Texture2D = load(ServoRig.ART % "crate") as Texture2D
 
@@ -29,15 +31,18 @@ var crate_tex: Texture2D = load(ServoRig.ART % "crate") as Texture2D
 func parcels(c: CanvasItem, s: ServoSwarm) -> void:
 	var verm: Color = pal.color(&"vermilion")
 	for d: ServoDrone in s.drones:
-		if d.carrying() and (s.tuning.ring_from_launch or d.state == ServoDrone.State.HOVER):
+		var ring: bool = s.tuning.ring_from_launch or d.state == ServoDrone.State.HOVER
+		if zones and d.carrying() and ring:
 			_dashed_ring(c, d.goal, s.tuning.ring_m, Color(verm, 0.8), 3.0)
 	for d: ServoDrone in s.drones:
-		if d.dive and (d.state == ServoDrone.State.HOVER or d.state == ServoDrone.State.DIVE):
+		var told: bool = d.state == ServoDrone.State.HOVER or d.state == ServoDrone.State.DIVE
+		if zones and d.dive and told:
 			_dive_tell(c, s, d)
 	for p: ServoParcels.Parcel in s.parcels.falling:
 		var k: float = 1.0 - float(p.fall_left) / p.fall_total
-		c.draw_circle(p.pos * px, s.tuning.ring_m * px * k, Color(verm, 0.28))
-		_dashed_ring(c, p.pos, s.tuning.ring_m, verm, 3.0)
+		if zones:
+			c.draw_circle(p.pos * px, s.tuning.ring_m * px * k, Color(verm, 0.28))
+			_dashed_ring(c, p.pos, s.tuning.ring_m, verm, 3.0)
 		if SLUNG_PARCEL:
 			_falling_box(c, p.pos, k, s.tuning)
 	for b: ServoParcels.Blast in s.parcels.booms:
@@ -102,7 +107,7 @@ func _dive_tell(c: CanvasItem, s: ServoSwarm, d: ServoDrone) -> void:
 
 
 ## Servo's own telegraphs (attacks with shape "none" in bosses.json; the framework's BossTellView
-## draws the dash lane and the beam line from BossZone).
+## draws the dash lane and the beam line from BossZone). Without the zones only the scan beam.
 func tells(c: CanvasItem, f: BossFight, m: ServoMoves) -> void:
 	if f.attack == null or f.state != BossFight.State.WINDUP:
 		return
@@ -111,11 +116,13 @@ func tells(c: CanvasItem, f: BossFight, m: ServoMoves) -> void:
 	var call: StringName = ServoDuel.call_of(f.attack.id)
 	if call != &"":
 		c.draw_line(f.body.pos * px, m.mark * px, Color(verm, 0.9), w * _line_k())
+		if not zones:
+			return
 		if f.locked:
 			_dashed_ring(c, m.mark, 1.0, verm, 4.0)
 		if call == ServoDuel.CARPET:
 			_lane(c, m, f.aim, f.locked)
-	elif f.attack.id == &"bay_hop":
+	elif f.attack.id == &"bay_hop" and zones:
 		_dashed_ring(c, m.mark, f.attack.range_m, verm if not saw else DuelParry.UNPARRYABLE, w)
 		if saw:
 			_saw_ring(c, m.mark, f.attack.range_m, w)
@@ -146,12 +153,8 @@ func drones(c: CanvasItem, s: ServoSwarm) -> void:
 		if d.dive:  # the broken rack's drones spark (danger)
 			var spark: Vector2 = Vector2.from_angle(float(d.age) * 2.3) * px * 0.3
 			c.draw_circle(p + spark, px * 0.07, pal.color(&"vermilion"))
-		if d.carrying() and not SLUNG_PARCEL:
-			var h: float = px * 0.2
-			c.draw_rect(Rect2(p - Vector2(h, h), Vector2(h, h) * 2.0), pal.color(&"paper_2"))
-			c.draw_rect(
-				Rect2(p - Vector2(h, h), Vector2(h, h) * 2.0), pal.color(&"ink"), false, 1.0
-			)
+		if d.dive and not zones:  # it16's cream-square parcel branch went here (n38)
+			ServoGlint.draw(c, s, d, px, pal.color(&"vermilion"))
 
 
 ## A dropped parcel, k 0..1 through its fall: the slung box grows to the crate's size over its

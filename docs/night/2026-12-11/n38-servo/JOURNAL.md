@@ -41,3 +41,53 @@ Takes: `C:\Users\kazda\kiro\gtai-masters\n38\servo\`.
   (the machine is loaded: about 15-20 min for 6 runs). No `.gd` edits while a batch runs (n37 lesson).
 - Zones are OFF in every run and film (the default under `--boss-brain=on`).
 
+## Baseline (00:20-01:10) `evidence/bosses/n38-base-servo.json`
+
+Measured on a snapshot of the cycle-1 commit with its `track` block removed (ServoTrack inert: the fight is the base,
+byte for byte the n37 final: humanduel 79.9 s / 214 taken / 4 deaths, duel 64.3 s / 108 / 1, as in the n37 report).
+The first try was killed by my own outer `timeout 590` (each run takes ~2.5 min on the loaded machine).
+Measurements now run from a temp snapshot (`tools/lib/snapshot.mjs`) so I can keep editing while they run.
+
+| bot (seeds 1-3) | downed | ttk s | taken | deaths | picks/min | entropy | react | dead <0.5/0.5-1/1-2/>=2 | breaks / parries |
+|---|---|---|---|---|---|---|---|---|---|
+| humanduel | 3/3 | 79.9 | 214 | 4 | 32.8 | 3.07 | 15.9 | 70/47/26/1 | 15 / 28 |
+| duel | 3/3 | 64.3 | 108 | 1 | 34.1 | 2.81 | 14.4 | 57/45/22/0 | 18 / 41 |
+
+Stillness close in (`ServoStill`, Rivet within 4.5 m; share of those ticks his body did not move):
+
+| bot | idle (between blows) | tell | blow | punish (recovery) |
+|---|---|---|---|---|
+| humanduel | 19 % of 2290 | 42 % of 4126 | 51 % of 828 | 55 % of 2743 |
+| duel | 16 % of 1663 | 36 % of 3523 | 81 % of 542 | 48 % of 2103 |
+
+Read: between blows the n37 footwork works (16-19 % still). The tell is where he stands (36-42 %, and the moving
+part is almost all the swipe's lunge AFTER a first-tick lock, sliding along a fixed line). The human bot wins 3 of 3:
+"he plays easy" holds, so the approved strings 3/3/4 come in after the tracking is measured.
+
+## Cycle 1 (00:40-01:30): his close tells follow Rivet until the lock (commit 5d58d640f)
+
+Design idea: a tell is "aim at Rivet, then commit". Before, the commit came on the tell's first tick (the global
+`aim_lock_at_windup` plus the brain locking every led row at once), so Servo's body froze for the whole wind-up.
+Premise checked in code: `BossSpec` sets `a.lock = a.windup` for every row when `aim_lock_at_windup` is true, and
+`BossBrain.idle` sets `f.locked = a.lead > 0`; my first build (unlock on tick 1 and let the engine lock at
+`aim_lock_s`) did nothing because of the first line, which a test caught. Built (servo files only): `ServoTrack`
+keeps its own lock per row (`duel.track.lock_s`), re-opens the aim each tick until then (the engine's own
+`BossTurn.track` turns aim and body), walks a lunging row in at 4 m/s, and drops the tell (`daze(0)`) when Rivet
+leaves the row's band. The visor flares thick at the real lock. `ServoStill` meter. Tests: `test_servo_track`.
+
+| bot (1-3) | base | c1 |
+|---|---|---|
+| humanduel | 3/3, 79.9 s, taken 214, 4 deaths, react 15.9, dead 70/47/26/1 | 3/3, 93.6 s, taken 290, 6 deaths, react 14.9, dead 83/46/33/3 |
+| duel | 3/3, 64.3 s, taken 108, 1 death, 41 parries | 3/3, 63.9 s, taken 70, 0 deaths, 43 parries |
+| still in tell (human / duel) | 42 % / 36 % | 45 % / 41 % |
+
+Read: what changed is who wins the read. The perfect bot (it reads the locked zone 0.3 s ahead and parries) takes
+a third less; the human bot (late, partial reads) takes a third more and dies 6 times in 3 fights. That is the
+gap-4 shape the owner asked for (defence pays, sloppy play loses), reached by the aim, not by damage. Stillness in
+the tell did NOT fall: he turns more, but the meter counts metres, and the walk-in hardly fires (7-26 m stalked over
+3 fights: the bots stand inside 3 m). Seen in stills (`build/film/{base,c1}-s1`, seed 1 human, the swipe at 143
+and the slam at 374): the human bot hugs him and hardly moves in his tells, so the two takes differ by 2-3 degrees
+of facing. The change shows only when Rivet moves in the wind-up: the circling and kiting bots, and a person.
+Next: he must also MOVE in the tracked part (walk in to each row's distance, step across with a circler), and the
+burst pivot; film the orbit bot.
+

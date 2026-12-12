@@ -18,10 +18,9 @@ static func from_row(duel: Dictionary) -> ServoAnswer:
 
 
 ## Every tick, first in ServoDuel.step (before the lunge and the kit read the lock).
-func step(f: BossFight, target: Vector2, duel: ServoDuel) -> void:
+func step(f: BossFight, target: Vector2) -> void:
 	still.step(f, target)
-	var lunges: bool = f.attack != null and duel.lunge.has(f.attack.id)
-	track.step(f, target, duel.lunge_standoff_m if lunges else 0.0)
+	track.step(f, target)
 
 
 ## Between blows close in (ServoDuel.stands): true while a pivot moves him.
