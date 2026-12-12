@@ -1,0 +1,172 @@
+{
+  "aim_lock_at_windup": false,
+  "arenas": {
+    "spar": {
+      "add_spawns": [],
+      "area": "pit",
+      "boss_at": [
+        4,
+        0
+      ],
+      "doc": "Bare sparring floor.",
+      "rivet_at": [
+        -4,
+        0
+      ]
+    }
+  },
+  "bosses": {
+    "latch": {
+      "arena": "spar",
+      "attacks": {
+        "knock": {
+          "active_s": 0.1,
+          "aim_lock_s": 0.15,
+          "arc_deg": 82,
+          "blockable": true,
+          "cooldown_s": 0,
+          "damage": 9,
+          "doc": "Square the door and snap it forward. A short check to open the pair.",
+          "follows": [
+            {
+              "id": "hinge",
+              "within_s": 0.25
+            }
+          ],
+          "knock_m": 0.55,
+          "max_m": 2.6,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1,
+          "punish_s": 0.2,
+          "range_m": 2.1,
+          "recovery_s": 0.2,
+          "shape": "cone",
+          "snap": true,
+          "tier": "quick",
+          "weight": 1,
+          "windup_s": 0.55
+        },
+        "hinge": {
+          "active_s": 0.15,
+          "aim_lock_s": 0.15,
+          "arc_deg": 228,
+          "blockable": true,
+          "cooldown_s": 0,
+          "damage": 12,
+          "doc": "Show the edge then swing the door across the front. Breaks a crowding rhythm.",
+          "follows": [
+            {
+              "id": "latch",
+              "within_s": 0.25
+            }
+          ],
+          "knock_m": 1.8,
+          "max_m": 2.9,
+          "min_m": 0,
+          "parryable": true,
+          "punish_k": 1,
+          "punish_s": 0.35,
+          "range_m": 2.4,
+          "recovery_s": 0.35,
+          "shape": "cone",
+          "snap": true,
+          "tier": "quick",
+          "weight": 1,
+          "windup_s": 0.6
+        },
+        "latch": {
+          "active_s": 0.13,
+          "aim_lock_s": 0.2,
+          "arc_deg": 108,
+          "blockable": false,
+          "cooldown_s": 0,
+          "damage": 18,
+          "doc": "Stay high on the catch, then drop the whole plate. Breaks a held guard.",
+          "knock_m": 2,
+          "max_m": 3.1,
+          "min_m": 0,
+          "parryable": false,
+          "punish_k": 1,
+          "punish_s": 0.5,
+          "range_m": 2.6,
+          "recovery_s": 0.5,
+          "shape": "cone",
+          "snap": true,
+          "tier": "heavy",
+          "weight": 1,
+          "windup_s": 1
+        },
+        "drive": {
+          "active_s": 0.35,
+          "aim_lock_s": 0.15,
+          "blockable": true,
+          "cooldown_s": 0,
+          "damage": 12,
+          "doc": "Tuck behind the plate then drive the body down the locked line.",
+          "follows": [
+            {
+              "id": "knock",
+              "within_s": 0.25
+            }
+          ],
+          "knock_m": 1.1,
+          "max_m": 8,
+          "min_m": 2.6,
+          "move_mps": 24,
+          "parryable": true,
+          "punish_k": 1,
+          "punish_s": 0.25,
+          "range_m": 8,
+          "recovery_s": 0.25,
+          "shape": "charge",
+          "snap": true,
+          "tier": "quick",
+          "weight": 1,
+          "width_m": 1.2,
+          "windup_s": 0.6
+        }
+      },
+      "brain": {
+        "strafe_k": 0.52,
+        "turn_dps": 640
+      },
+      "doc": "Dev only. Latch uses the door carrier's generated plates. Order of attacks gives the opening stroke of each phrase.",
+      "hp": 380,
+      "keep_m": 1.85,
+      "move_mps": 7.5,
+      "phases": [
+        {
+          "attacks": [
+            "knock",
+            "hinge",
+            "drive"
+          ],
+          "doc": "Pairs, led with the face of the door.",
+          "gap_s": 0.65,
+          "hp_below": 1,
+          "id": "double",
+          "transition_s": 0
+        },
+        {
+          "attacks": [
+            "hinge",
+            "latch",
+            "knock",
+            "drive"
+          ],
+          "doc": "Reverse the hinge and catch on a held third beat.",
+          "gap_s": 0.65,
+          "hp_below": 0.55,
+          "id": "catch",
+          "transition_s": 0.55
+        }
+      ],
+      "radius_m": 0.55,
+      "rivet_repair_delay_s": 20,
+      "rng": "boss_latch"
+    }
+  },
+  "doc": "Dev only, n38 spar. Uses the shared bosses schema and loader. No shipped list names this table.",
+  "schema": "gtai.bosses/1"
+}

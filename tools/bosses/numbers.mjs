@@ -33,7 +33,7 @@ export function parseArgs(argv) {
   const styles = one('styles', '').split(',').filter(Boolean);
   for (const s of styles) if (!STYLES.includes(s)) throw new Error(`unknown style ${s} (${STYLES.join(', ')})`);
   const bots = [...one('bots', styles.length ? '' : 'dodge,human,stand').split(',').filter(Boolean), ...styles];
-  for (const b of bots) if (!(b in BOTS)) throw new Error(`unknown bot ${b}`);
+  for (const b of bots) if (!(b in BOTS) && !(boss === 'spar' && ['sparpress', 'sparroll'].includes(b))) throw new Error(`unknown bot ${b}`);
   const jobs = Math.min(Math.max(Number(one('jobs', '1')), 1), 2);
   const gameFlags = argv.filter((a) => a.startsWith('--game-flag=')).map((a) => a.slice('--game-flag='.length));
   const out = resolve(one('out', join('build', 'bosses', `${boss}-${Date.now()}`)));
@@ -46,6 +46,9 @@ const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
 // n38 core: a won run quits 2 s after the boss falls (--quit-on-down, BossQuitBot); --full-length plays on to --quit.
 export function arenaArgs({ boss, quit, gameFlags, full = false }, seed, bot, telemetry) {
+  // The dev-only Latch scene mounts its own table. Never pass a fictitious --boss id to the arena.
+  if (boss === 'spar') return ['res://dev/n38_spar/spar.tscn', '--fixed-fps', '60', '--quit-after', String(quit), '--',
+    '--rigs', `--bot=${bot in BOTS ? 'boss' : bot}`, `--seed=${seed}`, `--telemetry=${telemetry}`, ...(BOTS[bot] ?? []), ...gameFlags];
   return ['res://dev/arena/arena.tscn', '--fixed-fps', '60', '--quit-after', String(quit), '--',
     '--rigs', `--boss=${boss}`, '--bot=boss', `--seed=${seed}`, `--telemetry=${telemetry}`,
     ...(full ? [] : [QUIT_ON_DOWN]), ...BOTS[bot], ...gameFlags];

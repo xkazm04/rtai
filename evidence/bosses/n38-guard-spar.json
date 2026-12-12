@@ -1,0 +1,93 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "spar",
+  "label": "n38-guard",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "quit_after": 2400,
+  "game_flags": [
+    "--tell-zones=off",
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on",
+    "--phase=2"
+  ],
+  "bots": {
+    "turtle": {
+      "n": 3,
+      "downed": 0,
+      "ttk_mean_s": null,
+      "taken_mean": 290.4,
+      "deaths": 6,
+      "script_errors": 0,
+      "idle_share": 0.379,
+      "idle_longest_mean_s": 1.1,
+      "far_share": 0.011,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 42.6,
+        "repeat_share": 0.077,
+        "entropy_bits": 1.545,
+        "react_mean_ticks": null,
+        "react_p50_ticks": null,
+        "react_samples": 0,
+        "instant_n": 0,
+        "instant_missed": 0,
+        "instant_mean_ticks": null,
+        "instant_p50_ticks": null,
+        "dead_hist": {
+          "lt_0.5s": 39,
+          "0.5-1s": 36,
+          "1-2s": 9,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "picks": {
+          "drive": 21,
+          "knock": 24,
+          "latch": 36
+        }
+      }
+    },
+    "humanduel": {
+      "n": 3,
+      "downed": 1,
+      "ttk_mean_s": 30.4,
+      "taken_mean": 133.2,
+      "deaths": 2,
+      "script_errors": 0,
+      "idle_share": 0.247,
+      "idle_longest_mean_s": 0.8,
+      "far_share": 0.01,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 40.9,
+        "repeat_share": 0,
+        "entropy_bits": 1.903,
+        "react_mean_ticks": 6,
+        "react_p50_ticks": 4,
+        "react_samples": 65,
+        "instant_n": 0,
+        "instant_missed": 0,
+        "instant_mean_ticks": null,
+        "instant_p50_ticks": null,
+        "dead_hist": {
+          "lt_0.5s": 58,
+          "0.5-1s": 10,
+          "1-2s": 0,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "picks": {
+          "drive": 8,
+          "hinge": 22,
+          "knock": 19,
+          "latch": 19
+        }
+      }
+    }
+  }
+}

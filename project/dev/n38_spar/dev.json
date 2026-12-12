@@ -1,0 +1,10 @@
+{
+  "keep": "until 2026-12-31",
+  "owner_area": "03",
+  "purpose": "Latch, an isolated study of readable shield duels using the arena pilot and bots.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/dev/run.mjs",
+    "tool tools/bosses/numbers.mjs"
+  ]
+}
