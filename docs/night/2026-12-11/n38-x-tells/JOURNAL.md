@@ -293,3 +293,26 @@ at 160 s. 28 selected tests then 2,284 changed passed. Lint caught a
 201-line test. Removed a redundant local and check. All 22 lint checks
 passed. Retest the short hand distinction at ordinary play scale before
 the close. The wall jump still looks like a hand strike on landing.
+
+## C10 • 08:55 • What is left when Rivet covers him?
+
+Human 1 at 32 px/m. At 903 Rivet covers almost all of the jab. The
+outside edge of the pack and absence of the long arm still sell it vs
+845. The 150 ms measure uses an unobstructed drawing. Stress it by
+hiding a body-width strip down the centre at tick 7, when the shoulders
+should already be set. Check the same eight headings and all nine moves.
+Keep the actual footage beside the number. A straight strip can only
+approximate overlap. Do not spend a flash to solve a problem the body
+has already solved.
+
+09:02. New check in test_torque_silhouette. Remove the centre 38 px
+and compare the remaining edges. At tick 7 all 288 pairs cleared 0.25,
+mean 0.7576, minimum 0.3573 (burst vs wall-kick facing right). The
+legacy control stays at zero. Do not compare this score directly with
+the full mask. Hiding the centre shrinks the denominator. The 32 px/m
+film agrees for the hands. Compare 648/709 and 845/903 in scale.png.
+No additional glint. The jab at 903 is easiest to read by the absence
+of a long arm. Focused 14/14, changed 2,285 passed, lint 22/22. All
+eleven entries in the keeper list opened with ffprobe. The side-by-side
+is 1,050 frames at normal speed. Next check the time from the read to
+the plant across the real film, especially the heavy and the pulls.

@@ -3,6 +3,8 @@ extends GutTest
 ## Sample the production card transform at a fixed sole, without travel, FX or colour.
 
 const SAMPLE: int = 9
+const HALF_WIDTH: int = 96
+const HALF_COVER: int = 19
 const MIN_DIFFERENCE: float = 0.25
 
 var _spec: BossSpec = BossSpec.shipped(&"torque")
@@ -12,10 +14,12 @@ var _sheet: CastCards.Sheets = TorqueWardrobe.dressed(
 var _ink: Image = Image.load_from_file(ProjectSettings.globalize_path(_sheet.attack))
 
 
-func _sample(f: BossFight, card: TorqueCard, id: StringName, facing: Vector2) -> PackedByteArray:
+func _sample(
+	f: BossFight, card: TorqueCard, id: StringName, facing: Vector2, tick: int = SAMPLE
+) -> PackedByteArray:
 	f.body.facing = facing
 	f.begin(_spec.attacks[id], facing * 2.0)
-	f.t = SAMPLE
+	f.t = tick
 	f.locked = f.tell_left() <= f.attack.lock
 	return _mask(f, card)
 
@@ -28,7 +32,7 @@ func _mask(f: BossFight, card: TorqueCard) -> PackedByteArray:
 	var start: Vector2 = Vector2(card.frame_coords) * cell
 	var bits: PackedByteArray = PackedByteArray()
 	for y: int in range(-120, 32):
-		for x: int in range(-96, 96):
+		for x: int in range(-HALF_WIDTH, HALF_WIDTH):
 			var uv: Vector2 = inverse * Vector2(x + 0.5, y + 0.5) - card.offset
 			if card.flip_h:
 				uv.x = cell.x - uv.x
@@ -48,7 +52,16 @@ func _difference(a: PackedByteArray, b: PackedByteArray) -> float:
 	return float(changed) / float(maxi(either, 1))
 
 
-func _measure(brain: bool) -> float:
+## One 1.2 m body centred on the sole at 32 px/m. Remove the centre on
+## every scanline, leaving only the outside arms, shoulders and feet.
+func _hide_centre(mask: PackedByteArray) -> void:
+	for i: int in mask.size():
+		var x: int = i % (2 * HALF_WIDTH) - HALF_WIDTH
+		if x >= -HALF_COVER and x < HALF_COVER:
+			mask[i] = 0
+
+
+func _measure(brain: bool, tick: int = SAMPLE, covered: bool = false) -> float:
 	var rng: RngRegistry = RngRegistry.new(5)
 	var f: BossFight = BossFight.new(_spec, rng.stream(_spec.rng), Vector2.ZERO)
 	if brain:
@@ -65,7 +78,9 @@ func _measure(brain: bool) -> float:
 		var masks: Dictionary[StringName, PackedByteArray] = {}
 		for id: StringName in _spec.attacks:
 			var face: Vector2 = Vector2.from_angle(PI * 0.25 * octant)
-			var mask: PackedByteArray = _sample(f, card, id, face)
+			var mask: PackedByteArray = _sample(f, card, id, face, tick)
+			if covered:
+				_hide_centre(mask)
 			for other: StringName in masks:
 				var d: float = _difference(mask, masks[other])
 				total += d
@@ -74,14 +89,19 @@ func _measure(brain: bool) -> float:
 					least = d
 					worst = "%s/%s at %d" % [other, id, octant]
 			masks[id] = mask
-	var fmt: String = "brain %s tick %d, %d pairs, mean %.4f, min %.4f (%s)"
-	Log.info("torque", fmt % [brain, SAMPLE, count, total / count, least, worst])
+	var fmt: String = "brain %s tick %d covered %s, %d pairs, mean %.4f, min %.4f (%s)"
+	Log.info("torque", fmt % [brain, tick, covered, count, total / count, least, worst])
 	return least
 
 
 func test_all_nine_tells_separate_in_every_octant() -> void:
 	assert_eq(_measure(false), 0.0, "legacy shared draw-back")
 	assert_gte(_measure(true), MIN_DIFFERENCE)
+
+
+func test_the_outside_contour_carries_the_read_by_tick_seven() -> void:
+	assert_eq(_measure(false, 7, true), 0.0, "legacy edges")
+	assert_gte(_measure(true, 7, true), MIN_DIFFERENCE)
 
 
 func test_the_held_beat_has_its_own_outline_in_all_eight_facings() -> void:
