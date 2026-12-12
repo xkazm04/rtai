@@ -5,6 +5,8 @@ extends Node
 
 const METAL: Shader = preload("res://features/combat/react/plate_recoil.gdshader")
 const RELEASE: int = 8
+## n39 impact (--impact): how much further the struck plate kicks away from the blow.
+const IMPACT_SNAP: float = 1.7
 
 
 class Blow:
@@ -111,6 +113,8 @@ func _dress(card: Sprite2D, h: Fighter, b: Blow, age: int) -> void:
 	if is_zero_approx(kick):
 		return
 	var extent: float = b.kick if b.kick > 0.0 else (0.19 if hold > 0 else 0.13)
+	if ImpactFlag.on():  # n39 impact: the plate snaps further off the blow (0.13 read as no move)
+		extent *= IMPACT_SNAP
 	var warp: Vector2 = Vector2(b.direction.x, 0.55 + b.direction.y * 0.35) * extent * kick
 	if card.flip_h:
 		warp.x = -warp.x

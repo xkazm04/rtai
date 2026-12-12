@@ -155,3 +155,14 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   him down), `break_robot` and `break_human` for street enemies (small, no camera; a human never sparks).
 - Filmed (Torque, duel bot, plain stance, break at tick 917): base = the bar empties and he sags; with the flag
   the frame holds on the burst and he sparks until he is up. `stance_break_before_after.png`.
+
+## Cycle 8 (00:15-00:35): the plain parry on film, the plate snap
+
+- Filmed a plain timed parry in plain `--stance` (Torque, tick 311), off and on: the base's own star there is
+  1.9 m and sits over the boss for 16 ticks; my flare and sparks are mostly under it. What the flag adds there is
+  the 3-tick stop and the kick. Left as is, and raised as a call (shrink the base star): the file is unify's.
+- The struck robot still did not move on film: `RobotHitAnswer` warps the plate 0.13 of its cell. Under the flag
+  the extent is x1.7 (`IMPACT_SNAP`). Matrix film, three arms (base / sprays / sprays + snap): with the snap the
+  torso visibly bends away from a claw at +2 and from a katana at +2 and +6, and is back by +12. Kept.
+- The machine sat at 99 % CPU and 100 GB from 00:22: every Godot launch of mine queued behind the governor for
+  minutes. From here: verification first, no new work that needs a film.
