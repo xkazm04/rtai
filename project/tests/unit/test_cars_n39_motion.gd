@@ -36,6 +36,20 @@ func test_a_sliding_car_smokes_and_a_gripping_one_does_not() -> void:
 	assert_eq(smoke.live_puffs(), 0, "the smoke thins out once the car grips or stands")
 
 
+func test_pulling_away_hard_smokes_and_cruising_does_not() -> void:
+	var smoke: VehicleMotion = autofree(VehicleMotion.new())
+	var b: VehicleBody = _car(0.0)
+	var cars: Array[VehicleBody] = [b]
+	for t: int in 24:
+		b.step(DT, 1.0, 0.0, false)
+		smoke.advance(cars)
+	assert_gt(smoke.live_puffs(), 6, "floored from a standstill: wheelspin smoke")
+	for t: int in 120:
+		b.step(DT, 1.0, 0.0, false)
+		smoke.advance(cars)
+	assert_eq(smoke.live_puffs(), 0, "past 7 m/s it is gone")
+
+
 func test_the_brake_flag_follows_the_pedal_while_moving() -> void:
 	var b: VehicleBody = _car(15.0)
 	b.step(DT, 1.0, 0.0, false)

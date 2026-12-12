@@ -135,7 +135,9 @@ func _draw() -> void:
 				var r: Vector2 = (
 					Vector2.from_angle(float(h) * 0.01) * (0.07 + 0.05 * (h & 3) / 3.0) * ppm
 				)
-				draw_colored_polygon(PackedVector2Array([p + r, p - r.orthogonal(), p - r]), c)
+				# a chip is a short fat stroke: a polygon this far from the origin fails to
+				# triangulate (the area sum loses a 4 px shape at 60 000 px)
+				draw_line(p - r, p + r, c, r.length() * 0.9)
 			Kind.SPARK:
 				var p: Vector2 = (_at[k] + _vel[k] * float(age)) * ppm
 				var c: Color = SPARK

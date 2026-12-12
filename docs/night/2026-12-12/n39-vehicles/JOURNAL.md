@@ -109,3 +109,28 @@ car combat as far as the night goes.
   away, so it is untested against a player who dodges); the pin was never reached in the take because the
   bot never slowed under 5 m/s; cruisers have no siren light or sound (gfx / audio lanes); no officer gets
   out of a stopped cruiser.
+
+## Cycle 5 (23:35-00:00): the flat-out corner, the pin, pulling away
+
+- The `power` take (brake to 19 m/s, then full lock with the throttle floored) ran wide into the far kerb
+  with `slide_visc` 1.6: in the slide the car's centripetal grip is slide_grip + visc x slip = about 23
+  m/s2 against 27 gripping, so flooring it opened the line by half. Raised `slide_visc` to 2.2: the slide
+  now holds about the gripping line (flat-out from 20 m/s: 18 degrees of slip after 90 degrees of turn,
+  a 30 degree donut on an 8.8 m radius if held 3 s). `power` now leaves the junction in its street with a
+  13 degree slide; the handbrake tap keeps 46.5 of 50 degrees and the slide after it lasts 0.45 s.
+- The scripted takes are sensitive to the turn-in point (a 28 m/s handbrake entry passes 2 m from the far
+  kerb's parked ambulance): the handbrake and power turn-ins moved 4-6 m earlier so both arms film the same
+  manoeuvre without the parked car deciding it. The base still ends in the wall at that entry.
+- The pin: aiming straight at the nose from behind drove the cruiser through Rivet's boot. It now rounds
+  his flank (2.9 m out, entry 6 m/s) until it is past his centre, then turns across the nose and stops;
+  test `test_a_cruiser_pins_a_stopped_car_across_its_nose`.
+- Pulling away: under 7 m/s and gaining 6 m/s2 or more the rear tyres smoke (a pair of puffs every 4
+  frames, left behind), so the launch reads before the camera starts to pull back.
+- A bug the long chase film showed: 33 000 "triangulation failed" errors in one take (and the film ran at
+  a third of the speed). `draw_colored_polygon` cannot triangulate a 4 px chip at city coordinates (about
+  60 000 px from the origin: the area sum loses it). The glass is now a short fat stroke, and the wreck
+  shards of `VehicleFuseLook.debris` (on in the city since cycle 3) are drawn round the origin under a
+  transform. Zero such errors after.
+- The cruisers closed at 32 m/s on a braking car (the pin test's trace): they now hold their closing speed
+  to 7 m/s at the bumper plus 0.35 per metre of gap, so a ram is a shunt of about 12 hp, not a wreck; the
+  pinning cruiser stops once it is across the nose (it used to orbit).

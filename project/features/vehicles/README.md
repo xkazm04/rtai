@@ -19,6 +19,24 @@ Depends only on `core/` and WorldContext (LAY-05); the city is reached through t
 | `vehicle_world.gd` | the port (an empty world in tests) |
 | `vehicle_view.gd` | draws the service cars with the crowd car layer's mesh + look material, one MultiMesh per damage atlas; wrecks print `art/traffic_atlas_wreck.png` (n-d4's burnt wrecks packed in the traffic atlas layout, cell = art id; built by masters `day-d5/vehicles/build_wreck_atlas.py`) |
 
+Night n39 (`--cars-n39=on`, also under `--n39=on`; an explicit `=off` wins; off = everything above, bit for bit):
+
+| File | What |
+|---|---|
+| `cars_n39.gd` | `CarsN39.on()`: the switch (`override` for tests and dev entries) |
+| `vehicle_tuning.gd` | preset `n39` in force when `--car-handling` names none: `corner_grip`, `power_yaw`, `slide_visc`, `restore_slide`, `hb_spin` (optional preset fields; their defaults are the old model) |
+| `vehicle_motion.gd` | render: tyre smoke off the rear wheels in a slide, vermilion brake lamps |
+| `vehicle_attitude.gd` | render: the drawn heading leans up to 6 degrees into a gripping corner |
+| `vehicle_crash_fx.gd` | render: glass off a hard hit, amber sparks off a wall scrape, soot off a D2 engine |
+| `vehicle_night.gd` | the sim additions the service calls: fuse + pursuit |
+| `vehicle_fuse.gd` | sim: a crash wreck burns `blast.fuse_s` first, still driving, then blasts cars, traffic and people near it |
+| `vehicle_pursuit.gd` | sim: up to two police cruisers on Rivet's trail from wanted level 2: follow, ram the rear quarter, pin a slow car |
+
+Also under the flag: a hull corner that clips a wall is turned off it (`VehicleContacts.WALL_SPIN`), a
+22+ hp hit fires `crash_hard` (a 4-tick hold of the clock), the car camera defaults to `speed`.
+Numbers and takes: `dev/n39_vehicles/car_numbers.gd` (handling numbers of a profile, `--cars=off|on`),
+`dev/n39_vehicles/car_reel.tscn` (`--car-reel=corner|handbrake|power|crash|bootleg|traffic|chase`).
+
 Input (TickInput): bit `BIT_USE` (0) enter/exit on the press, bit `BIT_HANDBRAKE` (1), `move_y < 0`
 throttle (`> 0` brake, then reverse), `move_x` steer.
 

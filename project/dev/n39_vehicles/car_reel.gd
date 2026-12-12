@@ -31,7 +31,7 @@ const TAKES: Dictionary[String, Array] = {
 	],
 	"handbrake":
 	[
-		{"aim": WEST, "until": ["x_lt", 924.0]},
+		{"aim": WEST, "until": ["x_lt", 928.0]},
 		{"lock": -1.0, "gas": 0.0, "hb": true, "until": ["head", Vector2.DOWN, 0.94]},
 		{"aim": SOUTH, "until": ["y_gt", 1088.0]},
 		STOP,
@@ -40,7 +40,7 @@ const TAKES: Dictionary[String, Array] = {
 	[
 		{"aim": WEST, "until": ["x_lt", 946.0]},
 		{"aim": WEST, "gas": -1.0, "until": ["mps_lt", 19.0]},
-		{"aim": WEST, "until": ["x_lt", 923.0]},
+		{"aim": WEST, "until": ["x_lt", 929.0]},
 		{"lock": -1.0, "until": ["head", Vector2.DOWN, 0.9]},
 		{"lock": 0.0, "until": ["ticks", 24.0]},
 		{"aim": SOUTH, "until": ["y_gt", 1088.0]},

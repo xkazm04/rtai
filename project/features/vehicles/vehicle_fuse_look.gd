@@ -106,9 +106,13 @@ static func debris(ci: CanvasItem, b: VehicleBody, alpha: float) -> void:
 		var at: Vector2 = (b.pos + Vector2.from_angle(ang) * r * Vector2(1.0, gk)) * px
 		var s: float = (0.06 + 0.06 * float((h >> 22) % 4)) * px
 		var spin: float = float((h >> 8) % 628) / 100.0
-		var pts: PackedVector2Array = shard(at, s, spin)
+		# drawn round the origin and moved by the transform: a chip this small does not
+		# triangulate at city coordinates (n39: the look is on in the city too)
+		var pts: PackedVector2Array = shard(Vector2.ZERO, s, spin)
+		ci.draw_set_transform(at)
 		ci.draw_colored_polygon(pts, Color(PAPER if k % 3 else INK, alpha))
 		ci.draw_polyline(pts + PackedVector2Array([pts[0]]), Color(INK, alpha), 1.0)
+	ci.draw_set_transform(Vector2.ZERO)
 
 
 ## A three-cornered chip of size `s` px turned `spin` rad at `at`.

@@ -1,11 +1,11 @@
 class_name VehicleMotion
 extends Node2D
 ## Night n39 motion cues on the service cars (render only, VehicleView's child, only under
-## CarsN39.on()): tyre smoke off both rear wheels while a car slides, and brake lamps at the tail
-## while it brakes. Smoke is a ring of flat paper puffs that grow and thin over PUFF_LIFE frames
-## and drift with a share of the car's speed; a puff is stamped every STEP_M the wheel travels,
-## so a faster slide smokes thicker. Ages count drawn frames: no frame delta, no clock, no RNG,
-## nothing goes back to the sim.
+## CarsN39.on()): tyre smoke off both rear wheels while a car slides or pulls away hard, and
+## brake lamps at the tail while it brakes. Smoke is a ring of flat paper puffs that grow and
+## thin over PUFF_LIFE frames and drift with a share of the car's speed; a puff is stamped
+## every STEP_M the wheel travels, so a faster slide smokes thicker. Ages count drawn frames:
+## no frame delta, no clock, no RNG, nothing goes back to the sim.
 
 const CAP: int = 160
 const MIN_V: float = 5.0
@@ -17,6 +17,12 @@ const PUFF_R0_M: float = 0.28
 const PUFF_R1_M: float = 1.05
 ## How much of the car's velocity a puff keeps (m per frame per m/s).
 const DRIFT: float = 0.0022
+## Pulling away: under LAUNCH_V and gaining more than LAUNCH_GAIN m/s a frame (6 m/s2), a pair
+## of puffs every LAUNCH_EVERY frames, left behind at LAUNCH_DRIFT m a frame.
+const LAUNCH_V: float = 7.0
+const LAUNCH_GAIN: float = 0.1
+const LAUNCH_EVERY: int = 4
+const LAUNCH_DRIFT: float = 0.012
 ## palette.json `paper` (#F2E8D5), thinned: smoke prints as paper over the charcoal street.
 const SMOKE: Color = Color(0.949, 0.91, 0.835, 0.5)
 ## palette.json `vermilion` (#E8502A): a braking car is a hazard (red is blood only).
@@ -34,6 +40,7 @@ var _head: int = 0
 var _frame: int = 0
 ## Per car id: where its rear axle last stamped a puff (world m).
 var _last: Dictionary[int, Vector2] = {}
+var _was_v: Dictionary[int, float] = {}
 
 
 func _init() -> void:
@@ -74,20 +81,32 @@ func _process(_delta: float) -> void:
 func advance(cars: Array[VehicleBody]) -> void:
 	_frame += 1
 	for b: VehicleBody in cars:
-		if not b.sliding or b.speed() < MIN_V or b.state == VehicleBody.State.WRECK:
+		var v: float = b.speed()
+		var gain: float = v - _was_v.get(b.id, v)
+		_was_v[b.id] = v
+		var rear: Vector2 = b.pos - b.head * REAR_M
+		if b.state != VehicleBody.State.WRECK and v < LAUNCH_V and gain > LAUNCH_GAIN:
+			if _frame % LAUNCH_EVERY == 0:  # pulling away hard: the rear tyres smoke
+				_puffs(b, rear, -b.head * LAUNCH_DRIFT)
+			continue
+		if not b.sliding or v < MIN_V or b.state == VehicleBody.State.WRECK:
 			@warning_ignore("return_value_discarded")
 			_last.erase(b.id)
 			continue
-		var rear: Vector2 = b.pos - b.head * REAR_M
 		if _last.has(b.id) and _last[b.id].distance_to(rear) < STEP_M:
 			continue
 		_last[b.id] = rear
-		var right: Vector2 = Vector2(-b.head.y, b.head.x)
-		for side: float in [-1.0, 1.0]:
-			_at[_head] = rear + right * TRACK_M * side
-			_vel[_head] = b.vel * DRIFT
-			_born[_head] = _frame
-			_head = (_head + 1) % CAP
+		_puffs(b, rear, b.vel * DRIFT)
+
+
+## One puff off each rear wheel of `b`, drifting at `vel` metres a frame.
+func _puffs(b: VehicleBody, rear: Vector2, vel: Vector2) -> void:
+	var right: Vector2 = Vector2(-b.head.y, b.head.x)
+	for side: float in [-1.0, 1.0]:
+		_at[_head] = rear + right * TRACK_M * side
+		_vel[_head] = vel
+		_born[_head] = _frame
+		_head = (_head + 1) % CAP
 
 
 func _draw() -> void:

@@ -78,6 +78,23 @@ func test_the_cruiser_brakes_when_rivet_gets_out() -> void:
 	assert_lt(cop.speed(), 0.5, "nobody to hunt: it stops")
 
 
+func test_a_cruiser_pins_a_stopped_car_across_its_nose() -> void:
+	var bus: EventBus = autofree(EventBus.new())
+	var svc: VehicleService = _service(true, bus)
+	var car: VehicleBody = _seated(svc)
+	bus.wanted_changed.emit(2)
+	_cruise(svc, 0, 250)
+	var cop: VehicleBody = svc.cars[1]
+	var pinned: int = 0
+	for t: int in 540:  # Rivet stands on the brake and stays in the car
+		svc.step(250 + t, TickInput.new(1 << VehicleService.BIT_HANDBRAKE, 0, 0))
+		var rel: Vector2 = cop.pos - car.pos
+		if rel.dot(car.head) > 1.5 and rel.length() < 8.0 and cop.speed() < 1.0:
+			pinned += 1
+	assert_gt(pinned, 90, "a cruiser sits stopped ahead of his centre, close on his nose")
+	assert_lt(car.hp_lost, 40.0, "without ramming him to pieces on the way")
+
+
 ## One bystander standing in the cruiser's way, counted when struck.
 class WalkWorld:
 	extends VehicleWorld
