@@ -16,8 +16,6 @@ const P_RECOVER: int = 1
 const P_STAGGER: int = 2
 ## Ticks the strike drawing stays up after the blow.
 const STRIKE_HOLD: int = 10
-const BOX_REACH_M: float = 6.0
-const BOX_TICKS: int = 20
 
 var row: NewFoeTable.Row
 var phase: int = P_STALK
@@ -30,8 +28,6 @@ var cooldown_until: int = 0
 var struck_pose: StringName = &""
 ## The tick being stepped (resync writes it before every step).
 var now: int = -1
-var _boxes: Array[Rect2] = []
-var _boxes_at: int = 0
 
 
 func step(_mind: SquadMind, _h: Fighter, _arena: CombatArena, _map: GuardRouteMap) -> void:
@@ -134,33 +130,38 @@ func roam(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap, r
 	)
 	want += EnemyMotor.separation(e, pit.agents, pit, EnemyMotor.SEPARATION_GAP_M, true)
 	EnemyMotor.steer(e, want, pit.rivet_pos, pit)
-	h.pos = keep_out(map, slide(map, h.pos, e.pos, e.strafe_sign), h.radius_m)
+	h.pos = keep_out(arena, slide(arena, map, h.pos, e.pos), h.radius_m)
 	e.pos = h.pos
 	h.facing = e.facing
 
 
-## `p` pushed out of the props near it (the list is re-read every BOX_TICKS; a read is not one
-## of the squad's cover searches, so its planning budget is handed back).
-func keep_out(map: GuardRouteMap, p: Vector2, radius: float, fresh: bool = false) -> Vector2:
-	if fresh or now >= _boxes_at:
-		_boxes = map.boxes_near(p, BOX_REACH_M)
-		map.cover_searches -= 1
-		_boxes_at = now + BOX_TICKS
-	return EnemySenses.push_out(p, radius, _boxes)
+## `p` pushed out of the stage's props, as the stage does for every body each tick.
+static func keep_out(arena: CombatArena, p: Vector2, radius: float) -> Vector2:
+	return arena.walls.push_out(p, radius) if arena.walls != null else p
 
 
-## Where a step from `from` toward `to` ends: `to` when the line is clear, else along the prop's
+## True when a prop or the arena's edge stands between `a` and `b`. The stage's own boxes decide
+## where there are any: the route map's lines carry a margin, and a body standing inside that
+## margin (where the stage's push leaves it) would find every step blocked and freeze.
+static func blocked(arena: CombatArena, map: GuardRouteMap, a: Vector2, b: Vector2) -> bool:
+	if not map.region().has_point(b):
+		return true
+	return arena.walls.blocks(a, b) if arena.walls != null else not map.clear_line(a, b)
+
+
+## Where a step from `from` toward `to` ends: `to` when the way is clear, else along the prop's
 ## face (the freer axis at the step's full length), so a kind pressed on a box walks round it.
-static func slide(map: GuardRouteMap, from: Vector2, to: Vector2, side: float) -> Vector2:
-	if map.clear_line(from, to):
+## With no clear way it steps anyway and the stage's push keeps it out of the prop.
+static func slide(arena: CombatArena, map: GuardRouteMap, from: Vector2, to: Vector2) -> Vector2:
+	if not blocked(arena, map, from, to):
 		return to
 	var d: Vector2 = to - from
-	var along_y: Vector2 = Vector2(0.0, signf(d.y) if d.y != 0.0 else side) * d.length()
-	var along_x: Vector2 = Vector2(signf(d.x) if d.x != 0.0 else side, 0.0) * d.length()
+	var along_y: Vector2 = Vector2(0.0, signf(d.y) if d.y != 0.0 else 1.0) * d.length()
+	var along_x: Vector2 = Vector2(signf(d.x) if d.x != 0.0 else 1.0, 0.0) * d.length()
 	var tries: Array[Vector2] = [along_y, along_x]
 	if absf(d.x) < absf(d.y):
 		tries.reverse()
 	for hop: Vector2 in tries:
-		if map.region().has_point(from + hop) and map.clear_line(from, from + hop):
+		if not blocked(arena, map, from, from + hop):
 			return from + hop
-	return from
+	return to if map.region().has_point(to) else from

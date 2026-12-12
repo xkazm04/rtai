@@ -200,3 +200,26 @@ everything; the lab is where the questions show.
   with the same flags: 0 script errors.
 - Masters: 10 clips, 9 stills, `frames.json` (19 rows), 51 MB. No raw frames left under `build/n39`.
 - Not done: the register's evidence stages; a bot that answers the tells; quest 1 placement.
+
+## Cycle 7 (00:45 - 01:10): a freeze found by measuring a claim, and fixed
+
+I had written that two pouncers beat a held guard without measuring it. The lab said the
+opposite: a pair made 2 leaps in 40 s and then both stood still in their walk pose for the rest
+of the run. Traced it (`--lab-trace`): phase 0, positions frozen, one of them 3.3 m from Rivet.
+
+**Cause, verified in code.** My kinds tested every step with `GuardRouteMap.clear_line`, whose
+boxes carry the route margin. `ArenaStage` pushes every body out of the real boxes each tick
+(`arena_stage.gd:139`), which leaves a body at a prop's face, inside that margin: from there
+every line is "blocked", `slide` returned the same spot, and the kind froze. The squad's own
+members never test a line at all, which is why they never showed it. My earlier "keep out of
+props" fix (cycle 2) treated the symptom with the wrong list of boxes.
+
+**Fix.** `NewFoeBrain.blocked` asks the stage's own boxes (`arena.walls.blocks`), `slide` never
+refuses a step outright, `keep_out` is the stage's own push. Leap, hook flight and reel use the
+same test. Pair of pouncers, same lab, before -> after: held guard 2 leaps, 0 hp lost -> 36 leaps,
+8 hits, 48 hp lost; ignored 12 leaps, 4 hits -> 14 leaps, 5 hits; sidestepped 22 leaps, 3 hits ->
+18 leaps, 2 hits and 4 kills both.
+
+**What this does to tonight's earlier numbers.** Any earlier run could have had a kind frozen at
+a prop. The single-kind lab tables above are superseded by the rerun below; the bot's gauntlet
+numbers were taken before the fix and are marked so in the report.

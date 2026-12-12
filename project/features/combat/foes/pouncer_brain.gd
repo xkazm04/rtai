@@ -82,7 +82,7 @@ func _juke(h: Fighter, arena: CombatArena, map: GuardRouteMap) -> bool:
 	if arena.tick >= _juke_until:
 		return false
 	var hop: float = row.num("juke_m") / maxf(float(row.ticks("juke_s")), 1.0)
-	h.pos = keep_out(map, slide(map, h.pos, h.pos + _juke_dir * hop, 1.0), h.radius_m)
+	h.pos = keep_out(arena, slide(arena, map, h.pos, h.pos + _juke_dir * hop), h.radius_m)
 	return true
 
 
@@ -124,9 +124,9 @@ func _leap(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) 
 	var e: EnemyAgent = mind.agent
 	var step_m: float = row.num("leap_mps") * SimClock.TICK_DT
 	var next: Vector2 = h.pos + aim * step_m
-	var blocked: bool = not (map.region().has_point(next) and map.clear_line(h.pos, next))
+	var walled: bool = blocked(arena, map, h.pos, next)
 	pose = STRIKE_A
-	if not blocked:
+	if not walled:
 		h.pos = next
 		leap_left_m -= step_m
 	e.pos = h.pos
@@ -139,7 +139,7 @@ func _leap(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) 
 		landed = NewFoeStrike.land(e, arena, map, e.arch.weapon, e.arch.production_damage)
 		if landed == NewFoeStrike.Result.PARRIED or landed == NewFoeStrike.Result.BLOCKED:
 			var parried: bool = landed == NewFoeStrike.Result.PARRIED
-			h.pos = slide(map, h.pos, h.pos - aim * BOUNCE_M, 1.0)  # thrown back off his arm
+			h.pos = slide(arena, map, h.pos, h.pos - aim * BOUNCE_M)  # thrown back off his arm
 			e.pos = h.pos
 			if not parried:
 				arena.guard.strain(row.num("block_strain"), false)  # the whole body on the guard
@@ -147,8 +147,8 @@ func _leap(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) 
 			var key: String = "parry_stagger_s" if parried else "land_block_s"
 			_end(rest_as, STAGGER if parried else RECOVER, key, mind, h)
 			return
-	if blocked or leap_left_m <= 0.0:
-		h.pos = keep_out(map, h.pos, h.radius_m, true)
+	if walled or leap_left_m <= 0.0:
+		h.pos = keep_out(arena, h.pos, h.radius_m)
 		e.pos = h.pos
 		var hit: bool = landed == NewFoeStrike.Result.HIT
 		struck_pose = STRIKE_A if hit else &""
@@ -161,7 +161,7 @@ func _rake(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) 
 	if winding(TELL_B, until - began, mind, h, arena):
 		return
 	var next: Vector2 = h.pos + aim * row.num("rake_step_m")
-	if map.region().has_point(next) and map.clear_line(h.pos, next):
+	if not blocked(arena, map, h.pos, next):
 		h.pos = next
 		e.pos = next
 	e.aim = aim

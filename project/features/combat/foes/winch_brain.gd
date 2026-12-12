@@ -94,7 +94,7 @@ func _throw(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap)
 	var next: Vector2 = hook_at + aim * step_m
 	pose = STRIKE_A
 	e.aim = aim
-	if not map.clear_line(hook_at, next) or _flown_m >= row.num("hook_reach_m"):
+	if blocked(arena, map, hook_at, next) or _flown_m >= row.num("hook_reach_m"):
 		_miss(mind, h)
 		return
 	hook_at = next
@@ -127,13 +127,13 @@ func _reel(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) 
 		cooldown_until = until + mind.agent.arch.weapon.cooldown_ticks
 		return
 	var slipped: bool = not rivet.exposed or not rivet.alive()
-	if slipped or arena.tick >= until or not map.clear_line(h.pos, rivet.pos):
+	if slipped or arena.tick >= until or blocked(arena, map, h.pos, rivet.pos):
 		_miss(mind, h)
 		return
 	var pull: Vector2 = (
 		rivet.pos + rivet.pos.direction_to(h.pos) * row.num("reel_mps") * SimClock.TICK_DT
 	)
-	if map.region().has_point(pull) and map.clear_line(rivet.pos, pull):
+	if not blocked(arena, map, rivet.pos, pull):
 		rivet.pos = pull
 	hook_at = rivet.pos
 	if h.pos.distance_to(rivet.pos) <= row.num("reel_stop_m"):

@@ -49,9 +49,18 @@ func observe(arena: CombatArena) -> void:
 func _enter(h: Fighter, brain: NewFoeBrain) -> void:
 	if brain.phase == NewFoeBrain.P_STAGGER:
 		staggers += 1
-	elif brain.attacking() and brain.pose in [NewFoeBrain.TELL_A, NewFoeBrain.TELL_B]:
+	elif _winding(brain):
 		var key: String = "%s:%s" % [h.archetype, brain.pose]
 		tells[key] = tells.get(key, 0) + 1
+
+
+## True when `brain` has just entered one of its kind's wind-ups (a tell a player can read).
+static func _winding(brain: NewFoeBrain) -> bool:
+	if brain is PouncerBrain:
+		return brain.phase in [PouncerBrain.P_CROUCH, PouncerBrain.P_RAKE]
+	if brain is WinchBrain:
+		return brain.phase in [WinchBrain.P_WINDUP, WinchBrain.P_PUNCH]
+	return brain.phase in [LobberBrain.P_WIND, LobberBrain.P_SWAT]
 
 
 func row(lab: String, answer: String, rivet: Fighter) -> Dictionary:
