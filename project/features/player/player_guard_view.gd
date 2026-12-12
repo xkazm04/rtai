@@ -24,6 +24,10 @@ static func attach(layer: CanvasLayer, stage: CollectCallStage, rigs: CharacterR
 		DeflectPassView.attach(layer, stage.arena, rigs.z_index + 71)
 	if stage.pilot == null or stage.pilot.guard == null:
 		return
+	var feel: RivetBeatsView = RivetBeatsView.attach(layer, stage.arena, rigs)  # n39: --rivet-feel
+	PlayerGuardPose.late = feel != null
+	if feel != null:
+		feel.bind(stage.pilot.guard, stage.pilot.melee, stage.pilot.motion)
 	var view: PlayerGuardView = PlayerGuardView.new()
 	view._guard = stage.pilot.guard
 	view._arena = stage.arena
@@ -64,10 +68,12 @@ func phase_at(guard: PlayerGuard, tick: int) -> PlayerGuardPose.Phase:
 
 
 static func pose(rig: CutRig, phase: PlayerGuardPose.Phase) -> void:
+	phase = RivetBeatsDraw.phase(rig, phase) as PlayerGuardPose.Phase  # n39: the beat's row
 	if rig.dead or rig.clips.rolling() or (rig.react != null and rig.react.dying):
 		phase = PlayerGuardPose.Phase.REST
 	if RivetFrames.drawn(rig):
 		PlayerGuardPose.apply(rig.head_card, ViewMode.shared().art, phase, RivetFrames.oct_of(rig))
+		RivetBeatsDraw.guard(rig)
 	elif phase != PlayerGuardPose.Phase.REST:
 		_flat(rig, phase)
 

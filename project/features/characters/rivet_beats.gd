@@ -1,0 +1,118 @@
+class_name RivetBeats
+extends RefCounted
+## n39 rivet (`--rivet-feel`, also on under `--n39`): the defence loop on Rivet's own body. One
+## beat plays at a time: a blocked blow rocks him back on his boots (BLOCK), a timed parry snaps
+## the cross-block up and flares the collar (PARRY), a parry in its first ticks shoves INTO the
+## blow and pops (PERFECT), an opening he earned holds him crouched and leaning at the foe with
+## the collar pulsing (READY: "now"), the swing he answers with pulls back (WIND), throws his
+## weight through it (LUNGE) and hangs on the contact (IMPACT), and a blow that lands tips him
+## the way it travelled (HURT). Render only: the view (RivetBeatsView) feeds it what the sim did,
+## RivetFrames and PlayerGuardView draw it. The lean is RivetLean's: a shear about the boot line.
+
+enum Beat { NONE, BLOCK, PARRY, PERFECT, READY, WIND, LUNGE, IMPACT, HURT }
+
+const FLAG: String = "--rivet-feel"
+const UMBRELLA: String = "--n39"
+const META: StringName = &"rivet_beats"
+## A parry this early in its window is a perfect one (boss_defence.json parry_ticks, every row).
+const PERFECT_TICKS: int = 4
+## Ticks a beat plays before it ends by itself (READY: the longest he holds the stance).
+const LENGTH: Dictionary[int, int] = {
+	Beat.BLOCK: 12,
+	Beat.PARRY: 12,
+	Beat.PERFECT: 7,
+	Beat.READY: 66,
+	Beat.WIND: 30,
+	Beat.LUNGE: 12,
+	Beat.IMPACT: 16,
+	Beat.HURT: 14,
+}
+## The contact's hold inside IMPACT: his weight stays through the blow this long, then eases.
+const IMPACT_HOLD: int = 5
+
+var beat: Beat = Beat.NONE
+var age: int = 0
+## Screen axes (+x right, +y toward the camera), at most unit length: toward the foe; for HURT
+## the way the blow travelled.
+var dir: Vector2 = Vector2.RIGHT
+## The view: he stands still with no clip playing, so READY may take the crouch.
+var posed: bool = false
+## An opening came while a PERFECT still played: READY follows it.
+var _opening: bool = false
+
+
+## The flag: on with `--rivet-feel=on`, or under the umbrella unless `--rivet-feel=off` is given.
+static func on() -> bool:
+	var off: bool = LaunchArgs.has(FLAG) and LaunchArgs.value(FLAG) == "off"
+	return LaunchArgs.on(FLAG) or (LaunchArgs.on(UMBRELLA) and not off)
+
+
+func start(next: Beat, toward: Vector2 = Vector2.ZERO) -> void:
+	beat = next
+	age = 0
+	_opening = _opening and next == Beat.PERFECT
+	if toward.length_squared() > 0.0001:
+		dir = toward.limit_length(1.0)
+
+
+## One sim tick.
+func step() -> void:
+	if beat == Beat.NONE:
+		return
+	age += 1
+	if age < LENGTH[beat]:
+		return
+	if beat == Beat.PERFECT and _opening:
+		start(Beat.READY)
+	else:
+		start(Beat.NONE)
+
+
+## A blow met the raised guard. `parry`: inside the parry window; `fresh`: in its first ticks.
+func on_guard(parry: bool, fresh: bool, toward: Vector2) -> void:
+	start(Beat.PERFECT if parry and fresh else (Beat.PARRY if parry else Beat.BLOCK), toward)
+
+
+## A foe's stance broke (an opening to finish him). `evaded`: Rivet rolled through the blow.
+func on_opening(evaded: bool, toward: Vector2) -> void:
+	if beat == Beat.PERFECT:
+		_opening = true
+		return
+	if evaded:
+		start(Beat.PERFECT, toward)
+		_opening = true
+	elif beat not in [Beat.WIND, Beat.LUNGE, Beat.IMPACT]:
+		start(Beat.READY, toward)
+
+
+## His own melee swing: `began` on its first tick, `cutting` while its active ticks run.
+func on_swing(began: bool, cutting: bool, toward: Vector2) -> void:
+	if began and (beat == Beat.READY or (beat == Beat.PERFECT and _opening)):
+		start(Beat.WIND, toward)
+	elif cutting and beat == Beat.WIND:
+		start(Beat.LUNGE, toward)
+
+
+## The answering blow landed.
+func on_finish(toward: Vector2) -> void:
+	start(Beat.IMPACT, toward)
+
+
+## A blow cost him hp; `along` is the way it travelled.
+func on_hurt(along: Vector2) -> void:
+	start(Beat.HURT, along)
+
+
+## READY ends early (he rolled, raised the guard again, walked off, the foe got up).
+func drop_ready() -> void:
+	if beat == Beat.READY:
+		start(Beat.NONE)
+
+
+## The guard sheet's row this beat forces (PlayerGuardPose.Phase as int), else `base`.
+func guard_phase(base: int) -> int:
+	if beat in [Beat.BLOCK, Beat.PARRY, Beat.PERFECT]:
+		return 2  # HELD: the cross-block, at once, however late the guard came up
+	if beat == Beat.READY and posed:
+		return 1  # MID: crouched, claws forward
+	return base

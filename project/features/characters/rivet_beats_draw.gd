@@ -1,0 +1,120 @@
+class_name RivetBeatsDraw
+extends RefCounted
+## n39 rivet: draws a RivetBeats beat on Rivet's drawn figure. RivetFrames calls card() after it
+## placed the card (rotation, scale and position fresh that pose, so nothing adds up), and
+## PlayerGuardView calls lean() on the guard pose it just placed. The lean shears about the boot
+## line (RivetLean.snap_card's way), the slide moves the whole figure, the collar glow is a twin
+## sprite that adds only the vermilion pixels of the same cell (rivet_collar_glow.gdshader).
+
+const GLOW: NodePath = ^"feel_glow"
+const SHAPE: StringName = &"beat_shape"
+const NO_SHAPE: Vector3 = Vector3(0.0, 1.0, 1.0)
+const SHADER: Shader = preload("res://features/characters/rivet_collar_glow.gdshader")
+
+static var _mat: ShaderMaterial = null
+
+
+static func of(rig: CutRig) -> RivetBeats:
+	if not rig.has_meta(RivetBeats.META):
+		return null
+	var feel: RivetBeats = rig.get_meta(RivetBeats.META)
+	return feel
+
+
+## RivetFrames.step's last call on the placed card: the round's bend (n34 R1), then the beat.
+static func finish(rig: CutRig, item: Sprite2D) -> void:
+	RivetRecoilDraw.apply(rig, item)
+	card(rig, item)
+
+
+## The posed card: lean, size and slide of the beat on top of what RivetFrames placed.
+static func card(rig: CutRig, item: Sprite2D) -> void:
+	var feel: RivetBeats = of(rig)
+	if feel == null:
+		return
+	if feel.beat != RivetBeats.Beat.NONE and not rig.dead:
+		lean(rig, item)
+		item.global_position += RivetBeatPose.slide(feel) * CharacterRigs.PX_PER_M
+	glow(item, RivetBeatPose.glow(feel) if item.self_modulate.a > 0.0 and not rig.dead else 0.0)
+
+
+## Shears and sizes `item` (placed, its origin on the boot line) by the beat.
+static func lean(rig: CutRig, item: Node2D) -> void:
+	reshape(item, shape(rig))
+
+
+## The beat as (shear in radians, x factor, y factor); NO_SHAPE while nothing plays.
+static func shape(rig: CutRig) -> Vector3:
+	var feel: RivetBeats = of(rig)
+	if feel == null or feel.beat == RivetBeats.Beat.NONE or rig.dead:
+		return NO_SHAPE
+	var size: Vector2 = RivetBeatPose.scale(feel)
+	if rig.clips.rolling():  # the roll ball only pops: a shear would bend its spin
+		return Vector3(0.0, size.x, size.x)
+	var d: Vector2 = RivetBeatPose.push(feel) / maxf(RivetLean.SNAP_REF * height_m(), 0.01)
+	var shear: float = atan(clampf(d.x, -0.6, 0.6))
+	var tall: float = size.x * size.y * (1.0 - clampf(d.y, -0.5, 0.5)) / cos(shear)
+	return Vector3(shear, size.x, tall)
+
+
+static func reshape(item: Node2D, by: Vector3) -> void:
+	if by == NO_SHAPE:
+		return
+	item.global_skew += by.x
+	var gs: Vector2 = item.global_scale
+	item.global_scale = Vector2(gs.x * by.y, gs.y * by.z)
+
+
+## The guard sheet's row for `rig` this frame: the beat's, else `base` (PlayerGuardPose.Phase).
+static func phase(rig: CutRig, base: int) -> int:
+	var feel: RivetBeats = of(rig)
+	return feel.guard_phase(base) if feel != null else base
+
+
+## The guard pose PlayerGuardView just placed over the card: the same lean, and the collar.
+static func guard(rig: CutRig) -> void:
+	var feel: RivetBeats = of(rig)
+	var pose: Sprite2D = rig.head_card.get_node_or_null(^"guard_pose") as Sprite2D
+	if feel == null or pose == null:
+		return
+	var by: Vector3 = shape(rig) if pose.visible else NO_SHAPE
+	pose.set_meta(SHAPE, by)  # PlayerGuardPose places itself again, last in the frame
+	reshape(pose, by)
+	glow(pose, RivetBeatPose.glow(feel) if pose.visible else 0.0)
+
+
+## His standing height on screen (m) under the current art key.
+static func height_m() -> float:
+	var art: String = ViewMode.shared().art
+	var h: float = RivetFrames.HEIGHT_BY_ART.get(art, RivetFrames.HEIGHT_M)
+	return h * RivetFrames.height_k * PlayerScale.k()
+
+
+## The collar's glow over `src` (the card or the guard pose): `amount` 0 hides it.
+static func glow(src: Sprite2D, amount: float) -> void:
+	var twin: Sprite2D = src.get_node_or_null(GLOW) as Sprite2D
+	if amount <= 0.01:
+		if twin != null:
+			twin.hide()
+		return
+	if twin == null:
+		twin = Sprite2D.new()
+		twin.name = GLOW.get_name(0)
+		twin.centered = false
+		twin.material = _material()
+		src.add_child(twin)
+	twin.texture = src.texture
+	twin.hframes = src.hframes
+	twin.vframes = src.vframes
+	twin.frame = src.frame
+	twin.offset = src.offset
+	twin.flip_h = src.flip_h
+	_material().set_shader_parameter(&"amount", clampf(amount, 0.0, 1.0))
+	twin.show()
+
+
+static func _material() -> ShaderMaterial:
+	if _mat == null:
+		_mat = ShaderMaterial.new()
+		_mat.shader = SHADER
+	return _mat

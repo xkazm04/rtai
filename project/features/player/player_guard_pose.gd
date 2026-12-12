@@ -11,9 +11,18 @@ const CHILD: NodePath = ^"guard_pose"
 const STRIP: String = "rivet_guard.png"
 const PHASES: int = 4
 const SOLE_PAD: int = 2
+## n39: the boss pitch's guard sheet draws his helmet 63 px wide where the strike and walk sheets
+## he switches from draw it 92 px: filmed, the guard was a robot 2/3 his size (kronk seed 1,
+## t111). The factor that puts the helmets level; the street pitch's sheet already matches.
+const FIT: Dictionary[String, float] = {"p55": 1.5}
+
+## n39 (--rivet-feel): the pose places itself once more after every other node of the frame (a
+## card re-posed after PlayerGuardView would carry its child along), and takes FIT.
+static var late: bool = false
 
 var _art: String
 var _px: float
+var _size_k: float = 0.0
 
 
 static func apply(card: Sprite2D, art: String, phase: Phase, octant: int) -> void:
@@ -44,8 +53,25 @@ static func apply(card: Sprite2D, art: String, phase: Phase, octant: int) -> voi
 	pose.show()
 	pose.frame = phase * RigHeadCard.FRAMES + RigHeadCard.OCT_FRAME[octant]
 	pose.flip_h = RigHeadCard.OCT_FLIP[octant] == 1
-	var size_k: float = pose._px * RivetFrames.height_k * PlayerScale.k()
-	pose.global_transform = Transform2D(0.0, Vector2.ONE * size_k, 0.0, card.global_position)
+	pose._size_k = pose._px * RivetFrames.height_k * PlayerScale.k()
+	pose._size_k *= FIT.get(art, 1.0) if late else 1.0
+	pose._place(card)
+
+
+func _ready() -> void:
+	process_priority = 1000
+
+
+func _process(_delta: float) -> void:
+	var card: Sprite2D = get_parent() as Sprite2D
+	if late and visible and card != null and _size_k > 0.0:
+		var by: Vector3 = get_meta(RivetBeatsDraw.SHAPE, RivetBeatsDraw.NO_SHAPE)
+		_place(card)
+		RivetBeatsDraw.reshape(self, by)
+
+
+func _place(card: Sprite2D) -> void:
+	global_transform = Transform2D(0.0, Vector2.ONE * _size_k, 0.0, card.global_position)
 
 
 func _set_strip(art: String) -> void:
