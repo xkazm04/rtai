@@ -139,3 +139,19 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   `rivet_hit_hard` for a hit of 15 % of his hp or more (FeelCam's own shake threshold): a flare on his chest, 18
   sparks along the blow, a ring off his feet, four of his own plates on the ground. On film it reads as "that one
   hurt" within two frames. `rivet_hard_hit_before_after.png`.
+
+## Cycle 7 (00:05-00:25): checks, and the duel without --defence-pays
+
+- The sim is the same tick for tick with the flag off and on: Torque duel 471 ticks and Krump duel 380 ticks,
+  probe rows compared (boss and Rivet position, hp, state, attack, facing): 0 differing ticks. `--n39=on` alone
+  turns the layer on (328 ticks in 400 frames: the holds), `--n39=on --impact=off` is the base (366 ticks).
+- Smoke with the flag on: the city arena fight (`film.mjs city`, humans and a crowd) PASS, 0 script errors; the
+  duel with the stage audio attached (Dummy driver, so the layered cues are asked for): 0 script errors. I cannot
+  hear them: the mix is unjudged. `film.mjs quest1` fails on the base too (`dev/frames/quest1_clip.gd:47` names
+  the LaunchArgs autoload in a `-s` script): not mine, for the tooling lane.
+- The brief's own duel command has no `--defence-pays`: there the reward of defence is the STANCE BREAK, and my
+  layer answered it with nothing (`_on_broke` only knew the perfect roll). Built `break_boss` (held 7 ticks, a
+  flare on his chest, sparks all round, ring, focus lines, plating; then the drip while the stance book holds
+  him down), `break_robot` and `break_human` for street enemies (small, no camera; a human never sparks).
+- Filmed (Torque, duel bot, plain stance, break at tick 917): base = the bar empties and he sags; with the flag
+  the frame holds on the burst and he sparks until he is up. `stance_break_before_after.png`.

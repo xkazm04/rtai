@@ -92,3 +92,37 @@ func test_a_street_finisher_is_a_shorter_answer_and_a_human_never_sparks() -> vo
 	for id: StringName in [ClashWatch.FINISHER_HUMAN, ClashWatch.FINISHER_ROBOT]:
 		assert_eq(t.rows[id].stop_ticks, 0, "finishers chain: no hold past the camera's caps")
 	assert_not_null(w)
+
+
+func test_an_ordinary_stance_break_is_answered_by_who_broke() -> void:
+	var arena: CombatArena = _arena()
+	var w: ClashWatch = _watch(arena)
+	var boss: Fighter = Fighter.make(Fighter.Kind.BOSS, 900, Vector2(2.0, 0.0), 300.0)
+	var robot: Fighter = arena.spawn_guard(Vector2(3.0, 0.0))
+	robot.machine = true
+	var human: Fighter = arena.spawn_guard(Vector2(4.0, 0.0))
+	for foe: Fighter in [boss, robot, human]:
+		arena.duel.stance.tally.broke.emit(foe)
+	var want: Array[StringName] = [
+		ClashWatch.BREAK_BOSS, ClashWatch.BREAK_ROBOT, ClashWatch.BREAK_HUMAN
+	]
+	assert_eq(_seen, want)
+	var t: ImpactTable = ImpactTable.shipped()
+	assert_eq(t.rows[ClashWatch.BREAK_HUMAN].sparks, 0, "humans do not spark")
+	assert_eq(t.rows[ClashWatch.BREAK_ROBOT].stop_ticks, 0)
+	assert_gt(t.rows[ClashWatch.BREAK_BOSS].stop_ticks, 0, "the boss's break holds the frame")
+	assert_not_null(w)
+
+
+func test_a_broken_boss_drips_while_the_stance_book_holds_him_down() -> void:
+	var arena: CombatArena = _arena()
+	var w: ClashWatch = _watch(arena)
+	var boss: Fighter = Fighter.make(Fighter.Kind.BOSS, 900, Vector2(2.0, 0.0), 300.0)
+	arena.duel.stance.enrol(boss.id, 1.0, 60, 0.0)
+	assert_true(arena.duel.stance.hit(boss.id, 5.0), "broken")
+	arena.duel.stance.tally.broke.emit(boss)
+	arena.tick += 10
+	assert_eq(w.open_foe(), boss)
+	arena.duel.stance.restore(boss.id)  # he is up again
+	arena.tick += 10
+	assert_null(w.open_foe())

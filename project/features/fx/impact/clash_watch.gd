@@ -15,6 +15,9 @@ const PERFECT: StringName = &"perfect"
 const SLIP: StringName = &"slip"
 const RIPOSTE: StringName = &"riposte"
 const OPENING: StringName = &"opening"
+const BREAK_BOSS: StringName = &"break_boss"
+const BREAK_ROBOT: StringName = &"break_robot"
+const BREAK_HUMAN: StringName = &"break_human"
 const FINISHER_ROBOT: StringName = &"finisher_robot"
 const FINISHER_HUMAN: StringName = &"finisher_human"
 
@@ -59,13 +62,16 @@ func defence() -> BossDefence:
 	return _duel.brace.get_object() as BossDefence
 
 
-## The foe a perfect parry or roll opened, while the opening lasts (BossDefence.riposte: until he
-## gets up or the counter-strike lands); null otherwise. The earning tick itself still counts.
+## The foe a perfect answer or a stance break opened, while the opening lasts (BossDefence.riposte,
+## or the stance book's broken window: until he gets up or the counter-strike lands); null
+## otherwise. The earning tick itself still counts.
 func open_foe() -> Fighter:
 	if _opened == null:
 		return null
 	var d: BossDefence = defence()
-	if d == null or not _opened.alive() or not (d.riposte or arena.tick - _open_tick <= 2):
+	var book: StanceBook = _duel.stance
+	var down: bool = (d != null and d.riposte) or (book != null and book.broken(_opened.id))
+	if not _opened.alive() or not (down or arena.tick - _open_tick <= 2):
 		_opened = null
 	return _opened
 
@@ -78,11 +84,23 @@ func _on_parried(at: Vector2, back: Vector2) -> void:
 
 
 func _on_broke(foe: Fighter) -> void:
-	if not _fresh_earn():
-		return  # an ordinary stance break, or the perfect parry already answered a tick ago
-	_open(foe)
 	var from: Vector2 = arena.rivet.pos
-	clashed.emit(SLIP, from, from.direction_to(foe.pos))
+	var dir: Vector2 = from.direction_to(foe.pos)
+	if _fresh_earn():  # a perfect roll: no blades met
+		_open(foe)
+		clashed.emit(SLIP, from, dir)
+	elif foe != _opened:  # an ordinary stance break (a perfect parry answered a tick ago)
+		if foe.kind == Fighter.Kind.BOSS:
+			_open(foe)
+		clashed.emit(break_kind(foe), foe.pos, dir)
+
+
+## What a stance broken by ordinary parries and hits gives: the boss's is the duel's big beat when
+## perfect answers are not in play; a street enemy's is small (the finisher is the big one).
+static func break_kind(foe: Fighter) -> StringName:
+	if foe.kind == Fighter.Kind.BOSS:
+		return BREAK_BOSS
+	return BREAK_ROBOT if foe.machine else BREAK_HUMAN
 
 
 func _open(foe: Fighter) -> void:

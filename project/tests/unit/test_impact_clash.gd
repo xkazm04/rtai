@@ -51,10 +51,12 @@ func test_a_parry_that_earned_an_opening_is_perfect_once() -> void:
 	var arena: CombatArena = _arena()
 	var d: BossDefence = _defence(arena)
 	var w: ClashWatch = _watch(arena)
+	var foe: Fighter = arena.spawn_guard(Vector2(2.0, 0.0))
 	assert_eq(w.defence(), d)
 	d.earned = 40
+	arena.duel.stance.tally.parried.emit(foe)  # BossStance tells the tally first
 	arena.duel.parried.emit(Vector2(1.0, 0.0), Vector2.RIGHT)
-	arena.duel.stance.tally.broke.emit(arena.rivet)  # the opening, a tick later: not a second answer
+	arena.duel.stance.tally.broke.emit(foe)  # the opening, a tick later: not a second answer
 	arena.duel.parried.emit(Vector2(1.0, 0.0), Vector2.RIGHT)  # a later, late parry
 	assert_eq(_seen, [ClashWatch.PERFECT, ClashWatch.PARRY] as Array[StringName])
 
@@ -63,11 +65,12 @@ func test_an_opening_earned_without_a_parry_is_a_perfect_roll() -> void:
 	var arena: CombatArena = _arena()
 	var d: BossDefence = _defence(arena)
 	var w: ClashWatch = _watch(arena)
-	arena.duel.stance.tally.broke.emit(arena.rivet)  # an ordinary stance break: nothing
-	assert_eq(_seen.size(), 0)
+	var foe: Fighter = arena.spawn_guard(Vector2(2.0, 0.0))
+	arena.duel.stance.tally.broke.emit(foe)  # an ordinary stance break: its own, smaller answer
+	assert_eq(_seen, [ClashWatch.BREAK_HUMAN] as Array[StringName])
 	d.earned = 12
-	arena.duel.stance.tally.broke.emit(arena.rivet)
-	assert_eq(_seen, [ClashWatch.SLIP] as Array[StringName])
+	arena.duel.stance.tally.broke.emit(foe)
+	assert_eq(_seen[-1], ClashWatch.SLIP)
 	assert_not_null(w)
 
 
