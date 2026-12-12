@@ -10,15 +10,17 @@
 //           (a data table that conflicts only as text is merged row by row); then lint without the tool
 //           tests: `scoped` (default) runs the whole-tree checks and gdformat/gdlint on the files the
 //           lane changed (a lane that touched tools/ gets every file), `full` the whole lint, `off` none.
+//           A lint whose only red check is the debt ratchet does not stop: the debt step folds it once.
 //   native  DLLs that are not this tree's are synced from a worktree that has them fresh, else built.
 //   gates   the tool tests (`run_tools.mjs --all`), `run_unit.mjs`, `run_scenarios.mjs`: each once.
 //   debt    the ratchet; a rise needs --debt-reason (09 CH-06: the merge step folds and tightens).
 // --dry-run changes nothing: it prints the plan and what `git merge-tree` says each lane would conflict on.
 // Logs: <int>/build/merge/logs/<step>.log. Exit: 0 done, 1 stopped at a red step (fix, commit, --resume), 2 refused.
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { filmedRoot } from '../film/side.mjs';
+import { cacheDir } from '../lint/pass_cache.mjs';
 import { STEP_RUNNERS, main as morning, mergeLane } from '../merge/morning.mjs';
 import { gitIn, main as preview } from '../merge/preview.mjs';
 import { freshness, readStamp } from '../native/stamp.mjs';
@@ -43,6 +45,10 @@ export function lintAfter(ctx, lane, mode, paths) {
   }
   const r = ctx.run(`lint-${lane}`, 'node', args);
   if (r.status === 0) return { ok: true };
+  // Each lane accepted its own debt against the base; merged, the sums are new numbers nobody accepted.
+  // That is the debt step's fold, once, not a reason to stop after every lane (n39 rehearsal: six of ten).
+  const checks = red(r.out, /^FAIL /).map((l) => l.slice(5).trim());
+  if (checks.length && checks.every((c) => c === 'debt-ratchet')) return { ok: true, debt: true };
   return { ok: false, advice: [`STOPPED: lint is red after merging ${lane} (it was green before this lane); log ${r.log}`, ...red(r.out, /^FAIL |^✖ /).map((l) => `  ${l}`),
     'Fix it in the integration worktree, commit, and run again with --resume (the lint of this lane runs again first).'] };
 }
@@ -65,7 +71,8 @@ export function nightRunners({ lint = 'scoped', trees = [], fresh = freshness, c
         const l = lintAfter(ctx, lane, lint, paths);
         if (!l.ok) return l;
         ctx.mark(`lint:${lane}`);
-        ctx.out(`merge: lint green after ${lane} (${lint})`);
+        ctx.out(l.debt ? `merge: lint after ${lane}: only the debt ratchet is red (the merged sums are over the baseline: the debt step folds it${ctx.debtReason ? '' : ', and will ask for --debt-reason'})`
+          : `merge: lint green after ${lane} (${lint})`);
       }
       return { ok: true };
     },
@@ -95,6 +102,21 @@ export function nightRunners({ lint = 'scoped', trees = [], fresh = freshness, c
   };
 }
 
+/** Gives the integration worktree this worktree's gdformat/gdlint pass cache when it has none: the cache
+ *  is keyed by file bytes, tool version and rc bytes, so it is as true there, and the first lane's lint
+ *  does not re-judge 3330 files (3 min of the merge window). Returns the files copied. */
+export function warmLintCache(here, int) {
+  const [from, to] = [cacheDir(here, {}), cacheDir(int, {})];
+  const copied = [];
+  for (const name of ['gdformat.json', 'gdlint.json']) {
+    if (!existsSync(join(from, name)) || existsSync(join(to, name))) continue;
+    mkdirSync(to, { recursive: true });
+    cpSync(join(from, name), join(to, name));
+    copied.push(name);
+  }
+  return copied;
+}
+
 const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 export function main(argv, { out = console.log, err = console.error, here = filmedRoot(), run = git, morningMain = morning, previewMain = preview, runner = null, env = process.env, deps = {} } = {}) {
@@ -121,6 +143,7 @@ export function main(argv, { out = console.log, err = console.error, here = film
     out(`merge: DRY RUN: ${code === 0 ? 'every lane would merge without a person' : code === 1 ? 'a lane would STOP on a conflict (named above)' : 'the preview could not run'}; nothing was changed`);
     return code === 0 ? 0 : code === 1 ? 1 : 2;
   }
+  if (resolve(int) !== resolve(here) && lint !== 'off' && warmLintCache(here, int).length) out(`merge: lint pass cache copied from ${here} (keyed by file bytes: the first lint there does not start cold)`);
   if (!env.GTAI_CAP_STATUS) out('merge: note: GTAI_CAP_STATUS is not set: the gates run without the governor (source gtai-cap/gov/env.sh first)');
   const args = [`--worktree=${int}`, `--lanes=${lanes.join(',')}`, `--date=${f.date ?? today()}`, `--steps=${steps.join(',')}`,
     ...(f['debt-reason'] ? [`--debt-reason=${f['debt-reason']}`] : []), ...(f.timeout ? [`--timeout=${f.timeout}`] : []), ...(f.resume ? ['--resume'] : [])];

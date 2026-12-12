@@ -133,3 +133,14 @@ Order: 1 (the build runs in the background, -j4, alone), 2, 3, 4, 5.
      folder, and lint strips the variable from the tool tests' environment (`toolTestEnv`, tested).
 - Also: a file committed with the bytes the tool tests passed on (or the size/mtime the import saw) no longer
   counts as changed in either stamp: a commit after a green lint does not cost the next lint its tool tests.
+- 23:41 commit 2b8896f52 (rehearse; lint per lane without the tool tests). Hook 11.4 s.
+- 23:42 second real rehearsal, 3 min 54 s for ten lanes (masters `22`): all ten merge; lint green through
+  foes; from squad on the lint is red on the debt ratchet only. So the real merge would have STOPPED after
+  squad, and again after each of the five lanes behind it, for something the debt step exists to fold once.
+  Fixed: a lint whose only red check is `debt-ratchet` does not stop `night merge` (it says so and goes on);
+  the rehearsal calls that `debt`, not RED, and prints the unaccepted debt lines instead of the last twelve.
+- 23:48 third rehearsal, 3 min 36 s (masters `23`): 10 of 10 merge, tool tests green on the merged tree, and
+  the debt the fold has to answer for is ONE line: `project/features/combat/squad/arena_squad.gd grew from
+  203 to 211 lines` (files_past_soft_cap 114 -> 115); 17 other lines are already accepted by their lanes.
+- `night merge` now also copies this worktree's gdformat/gdlint pass cache into the integration worktree
+  when it has none (keyed by bytes, so true there): the first lane's lint does not start cold.

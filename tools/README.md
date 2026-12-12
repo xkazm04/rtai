@@ -712,7 +712,11 @@ node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
 - **merge** is `tools/merge/morning.mjs` with the night's steps: per lane `git merge --no-ff`, a conflict stops
   with the files named, then lint (`scoped`: whole-tree checks + gdformat/gdlint on the lane's files; a lane
   that touched `tools/` gets the full lint), then `native` (sync fresh DLLs in, build only if no worktree has
-  them), `gates` (`run_unit` + `run_scenarios`, once), `debt` (the fold). Red: fix, commit, `--resume`.
+  them), `gates` (the tool tests, `run_unit`, `run_scenarios`: each once), `debt` (the fold). Red: fix,
+  commit, `--resume`. The lint after a lane runs without the tool tests (`--no-tool-tests`; a flag row is a
+  tool-test input, so they were 3 min after every lane), and a lint whose only red check is the debt ratchet
+  does not stop the merge: each lane accepted its own debt, the merged sums are for the debt step to fold
+  once (`--debt-reason`). The integration worktree gets this worktree's gdformat/gdlint pass cache.
   `--dry-run` prints `git merge-tree`'s conflicts per lane and lane pair.
   A data table (`project/data/tables/*.json`) that conflicts only as text, as when two lanes each added a
   flag row into the same gap of `launch_flags.json`, is merged key by key (`tools/merge/json_merge.mjs`) and

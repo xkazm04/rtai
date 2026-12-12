@@ -10,7 +10,7 @@ import { ago, nightTrees, parseFlags, reportOf, table, worktrees } from './lib.m
 import { main as night } from './night.mjs';
 import { main as status } from './status.mjs';
 import { main as setup, plan } from './setup.mjs';
-import { main as merge } from './merge.mjs';
+import { main as merge, warmLintCache } from './merge.mjs';
 import { main as clean, rawCaptures } from './clean.mjs';
 import { main as rehearse } from './rehearse.mjs';
 
@@ -405,4 +405,38 @@ test('rehearse: all green is exit 0; --keep leaves the worktree on its branch; c
   for (const argv of [[], ['--night=n3'], ['--night=n3', '--lanes=nope'], ['--night=n3', '--lanes=gfx', '--lint=maybe'], ['--night=n3', '--lanes=gfx', '--base=nope']]) {
     assert.equal(rehearse(argv, { ...say(), here: r.main, run, tmp, pid: 6, env: {} }), 2, argv.join(' '));
   }
+});
+
+test('merge: the integration worktree gets this worktree\'s gdformat/gdlint pass cache when it has none, never the tool-test record, never over its own', (t) => {
+  const r = nightRepo(t, { gfx: { 'project/a.gd': 'a' } });
+  for (const f of ['gdformat.json', 'gdlint.json', 'tool-tests.json']) write(r.main, `build/lint-cache/${f}`, `{"from":"main","file":"${f}"}`);
+  write(r.int, 'build/lint-cache/gdlint.json', '{"from":"int"}');
+  assert.deepEqual(warmLintCache(r.main, r.int), ['gdformat.json']);
+  assert.equal(readFileSync(join(r.int, 'build/lint-cache/gdlint.json'), 'utf8'), '{"from":"int"}');
+  assert.equal(existsSync(join(r.int, 'build/lint-cache/tool-tests.json')), false);
+  assert.deepEqual(warmLintCache(r.main, r.int), [], 'a second call copies nothing');
+  assert.equal(git(r.int, 'status', '--porcelain'), '', 'build/ is ignored: the tree stays clean for the merge');
+});
+
+test('a lint whose only red check is the debt ratchet does not stop the merge (the debt step folds once); with another red check it does', (t) => {
+  const r = nightRepo(t, { gfx: { 'project/a.gd': 'a' }, foes: { 'project/b.gd': 'b' } });
+  const debtRed = { status: 1, out: 'ok   layers\nFAIL debt-ratchet\n     files_past_soft_cap: 114 -> 115\nlint: 1 of 22 checks failed (debt-ratchet)\n' };
+  const run = runner({ 'lint-n3-gfx': debtRed, 'lint-n3-foes': { status: 1, out: 'FAIL debt-ratchet\nFAIL gdlint\n' } });
+  const log = say();
+  assert.equal(merge(['--night=n3', '--lanes=gfx,foes', '--steps=merge'], { ...log, here: r.main, runner: run, env: { GTAI_CAP_STATUS: 'x' } }), 1);
+  assert.ok(log.lines.some((l) => /^merge: lint after n3-gfx: only the debt ratchet is red .*and will ask for --debt-reason\)$/.test(l)), log.lines.join('\n'));
+  assert.ok(existsSync(join(r.int, 'project/b.gd')), 'the next lane was merged');
+  assert.ok(log.lines.some((l) => /^STOPPED: lint is red after merging n3-foes/.test(l)));
+  const tmp = join(r.dir, 'tmp');
+  mkdirSync(tmp);
+  const reh = say();
+  const fake = (cwd, args) => (args[0] === 'tools/lint/lint.mjs' ? debtRed : args[0] === 'tools/debt/debt.mjs'
+    ? { status: 1, out: 'dev_loc:  NEW project/dev/n3_x (40) (accepted in tools/debt/accepted.jsonl)\nfiles_past_soft_cap: 114 -> 115 project/a.gd (212)\ndebt-ratchet: FAIL (debt went up)\n' } : { status: 0, out: '' });
+  const r2 = nightRepo(t, { gfx: { 'project/a.gd': 'a' } });
+  assert.equal(rehearse(['--night=n3', '--lanes=gfx'], { ...reh, here: r2.main, run: fake, tmp, pid: 9, env: {} }), 1);
+  assert.ok(reh.lines.includes('rehearse: n3-gfx: merge clean, lint green but the debt ratchet (lint: debt-ratchet: files_past_soft_cap: 114 -> 115)'), reh.lines.join('\n'));
+  assert.ok(reh.lines.includes('rehearse: debt: files_past_soft_cap: 114 -> 115 project/a.gd (212)'));
+  assert.ok(reh.lines.includes('rehearse: debt: 1 more line(s) are accepted in tools/debt/accepted.jsonl'));
+  assert.match(reh.lines.at(-1), /^rehearse: WOULD STOP: 1 of 1 lane\(s\) merge; tool tests: green; debt: OVER the baseline \(the merge needs --debt-reason, or shrink what it names\)/);
+  assert.ok(!/lint red after/.test(reh.lines.at(-1)), 'debt alone is not a red lint');
 });

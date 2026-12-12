@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // What the night's merge will hit, found before the merge window: every lane really merged, in order,
 // into a THROWAWAY integration worktree, with the lint the merge runs after each lane, then the debt
-// check. Unlike the merge it does not stop: a lane that conflicts is left out and named, a red lint is
+// check (a lint whose only red check is the debt ratchet is `debt`: the merge folds that once, at the
+// end). Unlike the merge it does not stop: a lane that conflicts is left out and named, a red lint is
 // recorded and the next lane goes on, so one run lists everything a person will have to settle.
 //   node tools/night/night.mjs rehearse --night=n39 --lanes=a,b,c [--base=<ref>] [--lint=scoped|full|off] [--no-tool-tests] [--keep]
 // After the last lane the fast tier of the tool tests runs once on the merged tree (--no-tool-tests skips it).
@@ -62,7 +63,9 @@ export function rehearseLane({ tree, lane, lintMode, run, env, date, mg = (args)
   }
   const l = run(tree, args, env);
   const checks = l.status === 0 ? [] : failing(l.out);
-  return { lane, merge: auto, files: paths, lint: l.status === 0 ? 'green' : 'RED', checks,
+  // As the merge: a lint whose only red check is the debt ratchet does not stop it (the debt step folds).
+  const debtOnly = checks.length > 0 && checks.every((c) => c.split(':')[0] === 'debt-ratchet');
+  return { lane, merge: auto, files: paths, lint: l.status === 0 ? 'green' : debtOnly ? 'debt' : 'RED', checks,
     note: [note ? `resolved by the tool: ${note}` : '', l.status === 0 ? '' : `lint: ${checks.join(', ') || `exit ${l.status}`}`].filter(Boolean).join('; ') };
 }
 
@@ -94,7 +97,7 @@ export function main(argv, { out = console.log, err = console.error, here = film
     for (const lane of lanes) {
       const row = rehearseLane({ tree, lane, lintMode: f.lint ?? 'scoped', run, env: lintEnv, date: today() });
       rows.push(row);
-      out(`rehearse: ${lane}: merge ${row.merge}${row.lint === '-' ? '' : `, lint ${row.lint}`}${row.note ? ` (${row.note})` : ''}`);
+      out(`rehearse: ${lane}: merge ${row.merge}${row.lint === '-' ? '' : `, lint ${row.lint === 'debt' ? 'green but the debt ratchet' : row.lint}`}${row.note ? ` (${row.note})` : ''}`);
     }
     if (!f['no-tool-tests']) {
       const t = run(tree, ['tools/tests/run_tools.mjs', '--fast'], lintEnv);
@@ -104,7 +107,13 @@ export function main(argv, { out = console.log, err = console.error, here = film
     }
     const d = run(tree, ['tools/debt/debt.mjs', '--check'], lintEnv);
     debt = d.status === 0 ? (/tighten/.test(d.out) ? 'can tighten' : 'green') : 'OVER the baseline';
-    if (d.status !== 0) for (const l of d.out.trim().split(/\r?\n/).slice(-12)) out(`rehearse: debt: ${l}`);
+    // What nobody accepted is what the fold has to answer for; the accepted lines are only counted.
+    const lines = d.out.trim().split(/\r?\n/).filter(Boolean);
+    const open = lines.filter((l) => !/\(accepted in /.test(l));
+    if (d.status !== 0) {
+      for (const l of open.slice(0, 20)) out(`rehearse: debt: ${l.trim()}`);
+      out(`rehearse: debt: ${lines.length - open.length} more line(s) are accepted in tools/debt/accepted.jsonl${open.length > 20 ? `; ${open.length - 20} unaccepted line(s) not shown` : ''}`);
+    }
   } finally {
     if (!f.keep) {
       const gone = gitRun(here, ['worktree', 'remove', '--force', tree]);
