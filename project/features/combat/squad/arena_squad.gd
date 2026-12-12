@@ -155,7 +155,9 @@ func step(h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
 	var shot: Shot
 	if reacts.enabled and reacts.step(mind, h, arena, pit, _map):
 		return null
-	if mind.shield != null:
+	if NewFoes.is_kind(h.archetype):  # n39 foes: the new kinds' own brains (--new-foes)
+		shot = NewFoes.step(mind, h, arena, _map)
+	elif mind.shield != null:
 		mind.shield.step(mind, h, arena, _map)
 	elif mind.sig is FoeSigPlant and (mind.sig as FoeSigPlant).engages(mind, h, self):
 		shot = (mind.sig as FoeSigPlant).step(mind, h, pit, _map)

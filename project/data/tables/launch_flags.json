@@ -2217,6 +2217,24 @@
         "on"
       ]
     },
+    "new_foes": {
+      "added": "2026-12-12",
+      "area": "04",
+      "before": "off",
+      "decision": "2026-12-12 DECISION n39 foes new-foes",
+      "default": "off",
+      "flag": "--new-foes",
+      "kind": "experiment",
+      "lane": "n39-foes",
+      "note": "n39 foes: two new street enemy kinds (pouncer: a leap to sidestep and punish; winch: a hook that reels Rivet in) join the gauntlet waves; on also under --n39=on, an explicit --new-foes=off wins; off = the waves as composed",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "no_cover": {
       "added": "2026-12-01",
       "area": "03",

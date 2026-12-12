@@ -1,0 +1,241 @@
+{
+  "$id": "gtai.new_foes/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "type": "string"
+    },
+    "pouncer": {
+      "additionalProperties": false,
+      "properties": {
+        "block_strain": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "contact_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "crouch_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "juke_cooldown_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "juke_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "juke_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "juke_see_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "land_block_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "land_hit_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "land_miss_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "leap_max_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "leap_min_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "leap_mps": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "lock_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "overshoot_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "parry_stagger_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "provoke_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "rake_damage": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "rake_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "rake_recover_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "rake_step_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "rake_tell_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "ring_m": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "block_strain",
+        "contact_m",
+        "crouch_s",
+        "juke_cooldown_s",
+        "juke_m",
+        "juke_s",
+        "juke_see_m",
+        "land_block_s",
+        "land_hit_s",
+        "land_miss_s",
+        "leap_max_m",
+        "leap_min_m",
+        "leap_mps",
+        "lock_s",
+        "overshoot_m",
+        "parry_stagger_s",
+        "provoke_s",
+        "rake_damage",
+        "rake_m",
+        "rake_recover_s",
+        "rake_step_m",
+        "rake_tell_s",
+        "ring_m"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.new_foes/1"
+    },
+    "winch": {
+      "additionalProperties": false,
+      "properties": {
+        "cut_stagger_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "haul_tell_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "hook_mps": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "hook_r_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "hook_reach_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "lock_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "parry_stagger_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "punch_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "punch_recover_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "punch_tell_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "reel_max_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "reel_mps": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "reel_stop_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "retract_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "ring_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "throw_max_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "throw_min_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "windup_s": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "cut_stagger_s",
+        "haul_tell_s",
+        "hook_mps",
+        "hook_r_m",
+        "hook_reach_m",
+        "lock_s",
+        "parry_stagger_s",
+        "punch_m",
+        "punch_recover_s",
+        "punch_tell_s",
+        "reel_max_s",
+        "reel_mps",
+        "reel_stop_m",
+        "retract_s",
+        "ring_m",
+        "throw_max_m",
+        "throw_min_m",
+        "windup_s"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "doc",
+    "pouncer",
+    "schema",
+    "winch"
+  ],
+  "type": "object"
+}

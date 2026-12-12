@@ -1,0 +1,166 @@
+class_name NewFoeBrain
+extends RefCounted
+## What the n39 street kinds share: a phase with an absolute end tick (a stun that skips their
+## steps still runs the clock), the pose the card draws, and the walk between attacks.
+
+const WALK: StringName = &"walk"
+const TELL_A: StringName = &"tell_a"
+const STRIKE_A: StringName = &"strike_a"
+const TELL_B: StringName = &"tell_b"
+const STRIKE_B: StringName = &"strike_b"
+const RECOVER: StringName = &"recover"
+const STAGGER: StringName = &"stagger"
+## Phases every kind has; a kind's own start at 10.
+const P_STALK: int = 0
+const P_RECOVER: int = 1
+const P_STAGGER: int = 2
+## Ticks the strike drawing stays up after the blow.
+const STRIKE_HOLD: int = 10
+const BOX_REACH_M: float = 6.0
+const BOX_TICKS: int = 20
+
+var row: NewFoeTable.Row
+var phase: int = P_STALK
+var pose: StringName = WALK
+var began: int = 0
+var until: int = 0
+var aim: Vector2 = Vector2.RIGHT
+var cooldown_until: int = 0
+## The strike drawing to hold through the first ticks of a recovery ("" = none).
+var struck_pose: StringName = &""
+## The tick being stepped (resync writes it before every step).
+var now: int = -1
+var _boxes: Array[Rect2] = []
+var _boxes_at: int = 0
+
+
+func step(_mind: SquadMind, _h: Fighter, _arena: CombatArena, _map: GuardRouteMap) -> void:
+	pass
+
+
+## A step skipped (a stun, a broken stance) in the middle of an attack cancels the attack.
+func resync(tick: int, h: Fighter, mind: SquadMind) -> void:
+	var held: bool = now >= 0 and tick - now > 1
+	now = tick
+	if held and phase >= 10:
+		interrupt(tick, h, mind)
+
+
+func interrupt(tick: int, h: Fighter, mind: SquadMind) -> void:
+	h.swing_left = 0
+	mind.agent.token = false
+	mind.agent.enter(EnemyAgent.State.ENGAGE)
+	phase = P_STALK
+	pose = WALK
+	cooldown_until = maxi(cooldown_until, tick + SimClock.TICK_RATE / 2)
+
+
+func attacking() -> bool:
+	return phase >= 10
+
+
+## 0..1 through the current phase.
+func progress(tick: int) -> float:
+	return clampf(float(tick - began) / maxf(float(until - began), 1.0), 0.0, 1.0)
+
+
+func begin(next: int, tick: int, ticks: int) -> void:
+	phase = next
+	began = tick
+	until = tick + ticks
+
+
+## The wind-up every attack starts with: planted, the squad's WINDUP state, the tell announced.
+func wind_up(next: int, ticks: int, mind: SquadMind, h: Fighter, arena: CombatArena) -> void:
+	begin(next, arena.tick, ticks)
+	aim = h.pos.direction_to(arena.rivet.pos)
+	mind.agent.vel = Vector2.ZERO
+	mind.agent.enter(EnemyAgent.State.WINDUP, ticks)
+	h.swing_tick = arena.tick
+	h.swing_left = ticks
+	h.facing = aim
+
+
+## One tick of a wind-up: the tell's pose, the count the cards read, and an aim that follows Rivet
+## until the last `lock` ticks. True while it is still winding.
+func winding(
+	pose_name: StringName, lock: int, mind: SquadMind, h: Fighter, arena: CombatArena
+) -> bool:
+	var left: int = until - arena.tick
+	pose = pose_name
+	h.swing_left = maxi(left, 0)
+	mind.agent.state = EnemyAgent.State.WINDUP
+	mind.agent.timer = left
+	if left > lock and h.pos.distance_to(arena.rivet.pos) > 0.01:
+		aim = h.pos.direction_to(arena.rivet.pos)
+	h.facing = aim
+	mind.agent.facing = aim
+	return left > 0
+
+
+## Stand still and open until `ticks` from now: after a miss, a blow, or a parry (STAGGER).
+func rest(next: int, pose_name: StringName, ticks: int, mind: SquadMind, h: Fighter) -> void:
+	begin(next, now, ticks)
+	pose = struck_pose if struck_pose != &"" and next == P_RECOVER else pose_name
+	h.swing_left = 0
+	mind.agent.vel = Vector2.ZERO
+	mind.agent.token = false
+	var state: EnemyAgent.State = EnemyAgent.State.RECOVER
+	if next == P_STAGGER:
+		state = EnemyAgent.State.STAGGER
+	mind.agent.enter(state, ticks)
+
+
+## P_RECOVER and P_STAGGER: wait the phase out, then walk again.
+func wait_out(mind: SquadMind, tick: int) -> void:
+	mind.agent.vel = Vector2.ZERO
+	if phase == P_RECOVER:
+		pose = struck_pose if struck_pose != &"" and tick - began < STRIKE_HOLD else RECOVER
+	if tick >= until:
+		struck_pose = &""
+		phase = P_STALK
+		pose = WALK
+		mind.agent.enter(EnemyAgent.State.ENGAGE)
+
+
+## Between attacks: hold `ring` metres off Rivet while he is in sight, else walk the route to him.
+func roam(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap, ring: float) -> void:
+	var pit: EnemyPit = arena.squad_ai.pit
+	var e: EnemyAgent = mind.agent
+	pose = WALK
+	e.state = EnemyAgent.State.ENGAGE
+	var want: Vector2 = (
+		EnemyBrain.strafe(e, pit.rivet_pos, ring) if e.sees else mind.walk_to(pit.rivet_pos, map)
+	)
+	want += EnemyMotor.separation(e, pit.agents, pit, EnemyMotor.SEPARATION_GAP_M, true)
+	EnemyMotor.steer(e, want, pit.rivet_pos, pit)
+	h.pos = keep_out(map, slide(map, h.pos, e.pos, e.strafe_sign), h.radius_m)
+	e.pos = h.pos
+	h.facing = e.facing
+
+
+## `p` pushed out of the props near it (the list is re-read every BOX_TICKS; a read is not one
+## of the squad's cover searches, so its planning budget is handed back).
+func keep_out(map: GuardRouteMap, p: Vector2, radius: float, fresh: bool = false) -> Vector2:
+	if fresh or now >= _boxes_at:
+		_boxes = map.boxes_near(p, BOX_REACH_M)
+		map.cover_searches -= 1
+		_boxes_at = now + BOX_TICKS
+	return EnemySenses.push_out(p, radius, _boxes)
+
+
+## Where a step from `from` toward `to` ends: `to` when the line is clear, else along the prop's
+## face (the freer axis at the step's full length), so a kind pressed on a box walks round it.
+static func slide(map: GuardRouteMap, from: Vector2, to: Vector2, side: float) -> Vector2:
+	if map.clear_line(from, to):
+		return to
+	var d: Vector2 = to - from
+	var along_y: Vector2 = Vector2(0.0, signf(d.y) if d.y != 0.0 else side) * d.length()
+	var along_x: Vector2 = Vector2(signf(d.x) if d.x != 0.0 else side, 0.0) * d.length()
+	var tries: Array[Vector2] = [along_y, along_x]
+	if absf(d.x) < absf(d.y):
+		tries.reverse()
+	for hop: Vector2 in tries:
+		if map.region().has_point(from + hop) and map.clear_line(from, from + hop):
+			return from + hop
+	return from

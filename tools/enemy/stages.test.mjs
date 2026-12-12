@@ -50,7 +50,10 @@ test('sheets: exact roles on the twelve equipped views', () => {
     rocket_trooper: 'walk, attack, hit, fall', war_machine: 'walk, attack, stomp, hit, fall',
     sentry_turret: 'attack, hit, fall',
   };
-  assert.deepEqual(Object.fromEntries(inp.enemies.map(({ id }) => [id, state(id, inp)])),
+  // n39 foes: the two in_pipeline kinds draw from their own card (NewFoeCard), not an equipped view yet.
+  const pipeline = ['pouncer', 'winch'];
+  for (const id of pipeline) assert.equal(state(id, inp)[0], 'fail');
+  assert.deepEqual(Object.fromEntries(inp.enemies.filter(({ id }) => !pipeline.includes(id)).map(({ id }) => [id, state(id, inp)])),
     Object.fromEntries(Object.entries(expected).map(([id, roles]) => [id, ['pass', roles]])));
 });
 

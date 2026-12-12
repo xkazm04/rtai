@@ -14,6 +14,7 @@ const CARDS: Array[StringName] = [
 	&"door_carrier_card",
 	&"sentry_turret_card",
 	&"pile_driver_card",
+	&"new_foe_card",  # n39 foes: the pouncer and the winch (NewFoeCard.CARD)
 ]
 
 static var _table: SignatureKillTable = null

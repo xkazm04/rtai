@@ -34,7 +34,9 @@
   },
   "roster_exclude": [
     "appliance_warden",
-    "sergeant_mulroney"
+    "pouncer",
+    "sergeant_mulroney",
+    "winch"
   ],
   "schema": "gtai.gauntlet/1",
   "segments": [

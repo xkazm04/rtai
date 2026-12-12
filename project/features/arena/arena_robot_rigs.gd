@@ -103,6 +103,7 @@ func _pose_fighter(h: Fighter, steps: int) -> void:
 	rig.visible = FoeWarCardView.show_rig(self, h, rig, rig.visible)
 	rig.visible = FoeGunnerCardView.show_rig(self, h, rig, rig.visible)
 	rig.visible = FoeThugCardView.show_rig(self, h, rig, rig.visible)
+	rig.visible = NewFoeCard.show_rig(self, h, rig, rig.visible)  # n39 foes
 	_row(h)
 	RigInput.apply(rig, _feed, 0)
 	_react(h, rig)
