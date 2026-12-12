@@ -9,7 +9,7 @@ static func push(f: RivetBeats) -> Vector2:
 	var k: float = 0.0
 	match f.beat:
 		RivetBeats.Beat.BLOCK:
-			k = -0.20 * out(f, 10)
+			k = -0.20 * out(f, 10) * f.weight
 		RivetBeats.Beat.PARRY:
 			k = -0.12 * out(f, 8)
 		RivetBeats.Beat.PERFECT:
@@ -23,7 +23,7 @@ static func push(f: RivetBeats) -> Vector2:
 		RivetBeats.Beat.IMPACT:
 			k = (0.42 + (0.04 if f.age % 2 == 0 else -0.04) * hold(f)) * impact(f)
 		RivetBeats.Beat.HURT:
-			k = 0.40 * out(f, 14)
+			k = 0.40 * out(f, 14) * f.weight
 	return f.dir * k
 
 
@@ -32,7 +32,7 @@ static func slide(f: RivetBeats) -> Vector2:
 	var k: float = 0.0
 	match f.beat:
 		RivetBeats.Beat.BLOCK:
-			k = -0.10 * out(f, 8)
+			k = -0.10 * out(f, 8) * f.weight
 		RivetBeats.Beat.PARRY:
 			k = -0.05 * out(f, 8)
 		RivetBeats.Beat.PERFECT:
@@ -44,7 +44,7 @@ static func slide(f: RivetBeats) -> Vector2:
 		RivetBeats.Beat.IMPACT:
 			k = 0.10 * impact(f)
 		RivetBeats.Beat.HURT:
-			k = 0.12 * out(f, 10)
+			k = 0.12 * out(f, 10) * f.weight
 	return f.dir * k
 
 
@@ -53,7 +53,7 @@ static func scale(f: RivetBeats) -> Vector2:
 	var size: Vector2 = Vector2.ONE
 	match f.beat:
 		RivetBeats.Beat.BLOCK:
-			size.y = 1.0 - 0.07 * out(f, 6)
+			size.y = 1.0 - 0.07 * out(f, 6) * f.weight
 		RivetBeats.Beat.PARRY:
 			size.x = 1.0 + 0.07 * out(f, 6)
 		RivetBeats.Beat.PERFECT:
@@ -67,7 +67,7 @@ static func scale(f: RivetBeats) -> Vector2:
 		RivetBeats.Beat.IMPACT:
 			size.x = 1.0 + 0.08 * hold(f)
 		RivetBeats.Beat.HURT:
-			size.y = 1.0 - 0.10 * out(f, 6)
+			size.y = 1.0 - 0.10 * out(f, 6) * f.weight
 	return size
 
 

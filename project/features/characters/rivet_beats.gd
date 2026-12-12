@@ -35,6 +35,8 @@ var age: int = 0
 ## Screen axes (+x right, +y toward the camera), at most unit length: toward the foe; for HURT
 ## the way the blow travelled.
 var dir: Vector2 = Vector2.RIGHT
+## How hard the blow was, 0..1 (HURT: the hp it cost; BLOCK: a round weighs less than a slab).
+var weight: float = 1.0
 ## The view: he stands still with no clip playing, so READY may take the crouch.
 var posed: bool = false
 ## An opening came while a PERFECT still played: READY follows it.
@@ -69,7 +71,8 @@ func step() -> void:
 
 
 ## A blow met the raised guard. `parry`: inside the parry window; `fresh`: in its first ticks.
-func on_guard(parry: bool, fresh: bool, toward: Vector2) -> void:
+func on_guard(parry: bool, fresh: bool, toward: Vector2, hard: float = 1.0) -> void:
+	weight = hard
 	start(Beat.PERFECT if parry and fresh else (Beat.PARRY if parry else Beat.BLOCK), toward)
 
 
@@ -98,8 +101,9 @@ func on_finish(toward: Vector2) -> void:
 	start(Beat.IMPACT, toward)
 
 
-## A blow cost him hp; `along` is the way it travelled.
-func on_hurt(along: Vector2) -> void:
+## A blow cost him hp; `along` is the way it travelled, `hard` its weight (0..1).
+func on_hurt(along: Vector2, hard: float = 1.0) -> void:
+	weight = hard
 	start(Beat.HURT, along)
 
 

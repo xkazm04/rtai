@@ -45,3 +45,28 @@ Filmed after (same take, `--rivet-feel=on`): t111-112 the guard stands at his si
 cross-block snaps up at once, popped and leaning into the crane, collar white-hot; t117-122 the
 swing pulls back and leans through; the collar stays lit through the answer. It reads without the
 icon. Not seen yet: the READY crouch (the bot swings on the first free tick), HURT, BLOCK.
+
+## Cycle 2 (22:40 - ): the rest of the list, filmed; hurt and block weights
+
+Filmed a human-style duel (kronk, seed 2, `humanduel`, 64 px/m), flag off | on, at the ticks the
+probe names: the heavy magnet slam (t392, 22 hp), a blocked stomp (t516), a perfect roll (t946), a
+perfect parry read by the human bot (t1047).
+
+- Heavy hit, base: NOTHING on his body. He takes 22 hp at t392 and starts a claw swing at t393 as
+  if untouched (the strike cell outranks the hit cell; even alone the hit is one cell for every
+  direction). On: t393-398 he is sheared away from the magnet, upright again by t399. Reads.
+- Perfect roll, on: the ball pops and its stripes flare at t948-952; out of the roll the collar
+  stays lit through READY into the answering swing (t966-992).
+- Human perfect parry, on: cross-block, popped, collar white-hot t1048-1058, then the swing.
+- Boss pitch colour pop: the unarmed walk / run / knock grids (p55 rivet_walk8, rivet_run8,
+  rivet_knock) average (117, 76, 59) where every other p55 sheet is about (92, 63, 44): he turns
+  pink copper whenever he walks with the claw out. The p70 grids are within 10 %.
+- Tool: `project/dev/rivet_motion/frame_grab.tscn` saves a png per frame of any dev scene (a
+  movie writes ~1.5 fps here, pngs ~8 fps); ffmpeg makes the clips.
+- HURT and BLOCK now carry a weight: a round tips him 0.35 of what a 20 hp slab does, so a burst
+  of police fire rattles him without throwing him about.
+- Street check (dev/duel, the melee yard, seed 7, `--bot-style=duel --stance=on`, 32 px/m, every
+  frame 380-900, off | on diffed): a riot baton parried at f612. Off: he stands in his idle cell,
+  the star burst is all there is. On: f612-620 the cross-block is up, popped, collar white-hot,
+  then the swing leans through. The street pitch's guard pose is already his size. A shield
+  robot's shove at f818 squashes him back (BLOCK).

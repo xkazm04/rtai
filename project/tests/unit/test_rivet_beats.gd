@@ -122,6 +122,15 @@ func test_hurt_tips_him_the_way_the_blow_went() -> void:
 	assert_gt(RivetBeatPose.slide(feel).y, 0.05)
 
 
+func test_a_round_tips_him_less_than_a_slab() -> void:
+	var slab: RivetBeats = RivetBeats.new()
+	slab.on_hurt(Vector2.RIGHT, 1.0)
+	var round_hit: RivetBeats = RivetBeats.new()
+	round_hit.on_hurt(Vector2.RIGHT, 0.35)
+	assert_gt(RivetBeatPose.push(slab).x, RivetBeatPose.push(round_hit).x * 2.0)
+	assert_gt(RivetBeatPose.push(round_hit).x, 0.05, "but a round still shows")
+
+
 func test_a_new_roll_drops_the_stance() -> void:
 	var feel: RivetBeats = RivetBeats.new()
 	feel.on_opening(false, Vector2.RIGHT)

@@ -4,6 +4,10 @@ extends Node
 ## Signals carry the defence loop (the duel's parry, a stance that broke, the finisher's landing),
 ## counters carry the rest (blocked blows, hp lost, his own swings). Reads the sim, writes none.
 
+## A blow that costs this much hp tips him all the way; a round tips him LIGHT of that.
+const HEAVY_HP: float = 20.0
+const LIGHT: float = 0.35
+
 var feel: RivetBeats = RivetBeats.new()
 var _arena: CombatArena
 var _rigs: CharacterRigs
@@ -15,6 +19,7 @@ var _tally: StanceTally = null
 var _combo: MeleeCombo = null
 var _tick: int = -1
 var _blocks: int = 0
+var _melee_blocks: int = 0
 var _starts: int = 0
 var _hp: float = 0.0
 var _rolling: bool = false
@@ -40,6 +45,7 @@ func bind(guard: PlayerGuard, melee: PlayerMelee, motion: PlayerMotion) -> void:
 	_melee = melee
 	_motion = motion
 	_blocks = _guard_hits()
+	_melee_blocks = guard.melee_blocks if guard != null else 0
 
 
 func _process(_delta: float) -> void:
@@ -78,14 +84,16 @@ func _poll() -> void:
 	var rivet: Fighter = _arena.rivet
 	if rivet.hp < _hp - 0.001 and rivet.alive():
 		var along: Vector2 = rivet.hurt_dir if rivet.hurt_dir != Vector2.ZERO else -rivet.facing
-		feel.on_hurt(_screen(along))
+		feel.on_hurt(_screen(along), clampf((_hp - rivet.hp) / HEAVY_HP, LIGHT, 1.0))
 		_fresh = true
 	_hp = rivet.hp
 	var blocks: int = _guard_hits()
 	if blocks != _blocks and feel.beat not in [RivetBeats.Beat.PARRY, RivetBeats.Beat.PERFECT]:
-		feel.on_guard(false, false, _screen(rivet.facing))
+		var slab: bool = _guard.melee_blocks != _melee_blocks
+		feel.on_guard(false, false, _screen(rivet.facing), 1.0 if slab else LIGHT)
 		_fresh = true
 	_blocks = blocks
+	_melee_blocks = _guard.melee_blocks if _guard != null else 0
 	var rolling: bool = _motion != null and _motion.phase == PlayerMotion.Phase.ROLL
 	if rolling and not _rolling:
 		feel.drop_ready()
