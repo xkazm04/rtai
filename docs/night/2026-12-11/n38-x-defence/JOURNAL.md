@@ -165,3 +165,10 @@ At t210 of the Torque brain-off take I see the ordinary brawl without a shield. 
 470-frame MP4 and the probe have identical SHA-256 with defence on and off under brain off.
 Focused 15, changed 2439, full lint 22 passed. No gameplay change. Next reconcile the
 per-seed outcomes and delivered films before the closing gates.
+
+09:08. Evidence pass for the hand-off. An average can hide a single seed that did not work.
+Checked all 90 headless logs and their raw outcomes against the summary rows, flags and
+tracked feel files. The ordering holds on all 15 paired seeds. All 90 are marked contended
+and all 90 have the shader compiler message, including the controls. None have a script
+error. Saved the paired outcomes with the event counts in SEEDS.md. Verified all 11 files
+in the film index exist. No further sim changes.
