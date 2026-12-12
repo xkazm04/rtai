@@ -26,6 +26,11 @@
             "minimum": 0.2,
             "type": "number"
           },
+          "reset_mps": {
+            "maximum": 6,
+            "minimum": 1,
+            "type": "number"
+          },
           "turn_dps": {
             "maximum": 720,
             "minimum": 1,
@@ -37,6 +42,7 @@
           "cut_s",
           "lead_s",
           "lock_s",
+          "reset_mps",
           "turn_dps"
         ],
         "type": "object"

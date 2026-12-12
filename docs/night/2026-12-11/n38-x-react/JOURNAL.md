@@ -90,3 +90,29 @@ within three seconds rose 32 / 41 → 42 / 61 percent. Still a cost. Empty kite
 activations rose 4.9 → 11.2 percent even with zero misses at the plant.
 Changed unit 2260, lint 22, scenarios 44 passed. Next tackle the dead feet
 in recovery (Krump kite 96.6 percent still) while leaving punish time intact.
+
+### Cycle 4 — keep the feet alive
+
+04:02. Kronk kite seed 1 still holds the exact same spot through three attacks,
+ticks 49–456. Orbit (two seeds) shows 98.97 percent still in recovery. At 150
+and 450 the feet seem posed for motion while the floor says he is bolted down.
+Try spending the recovery on a slower intercept at range, and a short circular
+step close in. Keep the player at the same distance when he earns a punish.
+Aim the moving throne's nose and cannon via its own steering limits.
+
+04:47. Kept the step. The hurl, pull and sweep still begin at 49, 203 and
+324. Instead of standing at (102,−15) until 456 he steps to (97.9,−13.1).
+At 180 the boot is down and the crane turned into Rivet's path. The sweep
+catches this runner. The film encoder took the following shell line as input
+and timed out. Ran it separately with stdin disabled. The repeat's probe is
+byte identical, H.264 820 frames. No raw kept.
+
+Kronk, seeds 1–2. In-band still 72 / 60 / 74 → 9 / 22 / 19 percent for
+human / kite / orbit. Answered departures take 7 / 33 / 31 ticks, down from
+40 / 59 / 59. Three-second return rates moved 90 / 23 / 47 → 100 / 42 / 39.
+Less consistent versus orbit. Human wins both with four deaths total, orbit
+neither, 13 deaths. No drift. King and Servo now spend 16–21 percent still
+in these styles. Two-seed Servo human has 1 apparent lost whiff in 73 blows.
+Count vaults separately to check whether the move went over or wide.
+Unit 2264, lint 22, scenarios 44 green. Next make a hand or foot start
+earn an immediate and visible answer even before the next pick.

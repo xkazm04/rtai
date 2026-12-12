@@ -7,17 +7,22 @@ const ROUTE_AFTER: int = 12
 const ROUTE_SPAN: int = 30
 const CLEARANCE_M: float = 0.35
 const AHEAD_LIMIT: float = 0.65
+const CLOSE_K: float = 0.55
+const MAX_ARC: float = 1.0  # radians / s
 
 var _blind: int = 0
 var _corner: Vector2 = Vector2.INF
 var _walls: ArenaWalls
 var _bounds: Rect2
+var _side: float = 1.0
 
 
 func observe(f: BossFight, walls: ArenaWalls, bounds: Rect2) -> void:
 	_walls = walls
 	_bounds = bounds
 	var s: BossRead = f.brain.seen
+	if absf(s.orbit_dps) >= f.brain.table.strafe_cut_dps:
+		_side = signf(s.orbit_dps)
 	var here: bool = bounds.has_point(f.body.pos + s.rel) and bounds.has_point(f.body.pos)
 	if here and s.los_blocked and s.hp_frac > 0.0 and walls != null:
 		_blind += 1
@@ -43,6 +48,9 @@ func idle(f: BossFight, before: Vector2, target: Vector2) -> void:
 	if _blind >= ROUTE_AFTER and not brain.mover.lunging():
 		if _round(f, before, target):
 			return
+	if moved == Vector2.ZERO and not brain.seen.los_blocked and not brain.mover.lunging():
+		_step(f, target, keep)
+		return
 	if brain.seen.los_blocked or d.length() <= keep or moved.dot(to) <= moved.length() * 0.6:
 		return  # don't redirect a breath, a backstep or a lateral slip
 	var way: Vector2 = intercept(d, brain.seen.vel, f.track.row.cut_s)
@@ -52,8 +60,54 @@ func idle(f: BossFight, before: Vector2, target: Vector2) -> void:
 	f.body.pos = before + way * moved.length()
 
 
+## His attack has finished. The punish clock still runs. Face the player again and
+## start closing as soon as the boss's own skid has stopped.
+func recover(f: BossFight, before: Vector2, target: Vector2) -> void:
+	var s: BossRead = f.brain.seen
+	if s.hp_frac <= 0.0 or f.dazed > 0:
+		return
+	var d: Vector2 = target - f.body.pos
+	var to: Vector2 = d.normalized() if d != Vector2.ZERO else f.body.facing
+	f.body.facing = BossTurn.rotate(f.body.facing, to, f.track.row.turn_dps)
+	f.aim = f.body.facing
+	if BossTrackSpot.riding(f):
+		var drive: KingCarDrive = (f.moves as KingMoves).drive
+		drive.steer(intercept(d, s.vel, f.track.row.cut_s), drive.pivot_k)
+		return
+	if f.body.pos == before and not s.los_blocked:
+		_step(f, target, BossAttack.opt(f.spec.brain, "keep_m", f.moves.keep_m))
+
+
+## Spend an otherwise stationary tick. At blade distance arc around Rivet so that an
+## earned punish stays in reach. Keep the line open during a planted guard or hop.
+func _step(f: BossFight, target: Vector2, keep: float) -> void:
+	var s: BossRead = f.brain.seen
+	var pilot: KrumpMoves = f.moves as KrumpMoves
+	if pilot != null and (pilot.fence.covered() or pilot.fence.dodge_left > 0):
+		return
+	var boxer: TorqueMoves = f.moves as TorqueMoves
+	if boxer != null and (boxer.hop.hopping() or boxer.reeling()):
+		return
+	if s.hp_frac <= 0.0:
+		return
+	var row: BossTrackRow = f.track.row
+	var d: Vector2 = target - f.body.pos
+	var dist: float = d.length()
+	var step: float = row.reset_mps * SimClock.TICK_DT
+	var next: Vector2
+	if dist > keep + step:
+		next = f.body.pos + intercept(d, s.vel, row.cut_s) * step
+	elif dist > 0.01:
+		var arc: float = minf(MAX_ARC * SimClock.TICK_DT, step * CLOSE_K / dist)
+		next = target - d.rotated(-_side * arc)
+	else:
+		next = f.body.pos + f.body.facing.orthogonal() * step * CLOSE_K
+	f.body.pos = next if _walls == null else _walls.push_out(next, f.body.radius_m)
+
+
 func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(_blind)
+	out.put_float(_side)
 	out.put_8(int(_corner != Vector2.INF))
 	if _corner != Vector2.INF:
 		out.put_float(_corner.x)

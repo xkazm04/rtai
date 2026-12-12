@@ -5,6 +5,7 @@
       "cut_s": 0.6,
       "lead_s": 0.19,
       "lock_s": 0.3,
+      "reset_mps": 2.8,
       "turn_dps": 300
     },
     "kronk": {
@@ -12,6 +13,7 @@
       "cut_s": 0.63,
       "lead_s": 0.23,
       "lock_s": 0.3,
+      "reset_mps": 2.1,
       "turn_dps": 210
     },
     "krump": {
@@ -19,6 +21,7 @@
       "cut_s": 0.5,
       "lead_s": 0.16,
       "lock_s": 0.3,
+      "reset_mps": 2.6,
       "turn_dps": 260
     },
     "servo": {
@@ -26,6 +29,7 @@
       "cut_s": 0.55,
       "lead_s": 0.18,
       "lock_s": 0.3,
+      "reset_mps": 3.2,
       "turn_dps": 290
     },
     "torque": {
@@ -33,6 +37,7 @@
       "cut_s": 0.39,
       "lead_s": 0.12,
       "lock_s": 0.3,
+      "reset_mps": 4.2,
       "turn_dps": 420
     }
   },
