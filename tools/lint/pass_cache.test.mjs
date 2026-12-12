@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { cacheDir, configKey, fileKey, load, partition, save } from './pass_cache.mjs';
-import { cachedTool, skipNote, toolTestEnv } from './lint.mjs';
+import { cachedTool, clearSpill, skipNote, toolTestEnv } from './lint.mjs';
 
 function root(t, files) {
   const dir = mkdtempSync(join(tmpdir(), 'gtai-test-lintcache-'));
@@ -92,4 +92,13 @@ test('skipNote: says how many files each cached check skipped, and nothing when 
 test('the tool tests never inherit the hook\'s lint cache or its GIT_* variables', () => {
   const env = toolTestEnv({ PATH: 'p', GIT_DIR: 'x', git_index_file: 'y', GTAI_LINT_CACHE_DIR: 'C:/lane/build/lint-cache', GTAI_CAP_STATUS: 's' });
   assert.deepEqual(env, { PATH: 'p', GTAI_CAP_STATUS: 's' });
+});
+
+test('a green check removes its spill file from an earlier red run; a red one keeps it', (t) => {
+  const dir = root(t, { 'tool-tests.txt': 'FAILED tools/x.test.mjs:1:1 old\n', 'gdlint.txt': 'a.gd:1: Error\n' });
+  clearSpill({ name: 'tool-tests', ok: true }, dir);
+  clearSpill({ name: 'gdlint', ok: false }, dir);
+  clearSpill({ name: 'layers', ok: true }, dir);
+  assert.equal(existsSync(join(dir, 'tool-tests.txt')), false);
+  assert.equal(existsSync(join(dir, 'gdlint.txt')), true);
 });

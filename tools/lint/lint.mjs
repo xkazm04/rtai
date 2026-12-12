@@ -5,7 +5,7 @@
 // gdformat and gdlint skip a file that passed with the same bytes, tool version and rc files
 // (tools/lint/pass_cache.mjs, n39); --no-cache judges every file. The gates (runLint() from
 // tools/evidence/run.mjs) never use the cache.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { canonicalJson } from '../lib/canonical_json.mjs';
@@ -57,6 +57,12 @@ export function report(c, spill) {
   lines.push(...c.issues.slice(0, SHOWN));
   if (c.issues.length > SHOWN) lines.push(`... ${c.issues.length - SHOWN} more not shown: all ${c.issues.length} lines in ${spill(c)}`);
   return lines;
+}
+
+/** A green check's spill file from an earlier red run is removed: `build/lint/tool-tests.txt` kept listing
+ *  four FAILED tests through three green lints (n39), and reads as a failure to whoever opens it. */
+export function clearSpill(c, dir = join(ROOT, 'build', 'lint')) {
+  if (c.ok) rmSync(join(dir, `${c.name}.txt`), { force: true });
 }
 
 const spillFile = (c) => {
@@ -281,6 +287,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     for (const c of result.checks) {
       console.log(`${c.ok ? 'ok  ' : 'FAIL'} ${c.name}${process.argv.includes('--timing') ? ` (${c.ms} ms${c.cached ? `, ${c.cached} file(s) unchanged since they passed` : ''})` : ''}${c.note ? ` (${c.note})` : ''}`);
       for (const i of report(c, spillFile)) console.log(`     ${i}`);
+      clearSpill(c);
     }
     console.log(result.summary);
   }

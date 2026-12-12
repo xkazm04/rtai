@@ -144,3 +144,19 @@ Order: 1 (the build runs in the background, -j4, alone), 2, 3, 4, 5.
   203 to 211 lines` (files_past_soft_cap 114 -> 115); 17 other lines are already accepted by their lanes.
 - `night merge` now also copies this worktree's gdformat/gdlint pass cache into the integration worktree
   when it has none (keyed by bytes, so true there): the first lane's lint does not start cold.
+- 23:56 commit 8772b8358. Its hook really ran the fast tool tier (README changed after the lint began):
+  60 s, green, with the hook's `GTAI_LINT_CACHE_DIR` set: the env fix holds where it broke.
+- 00:03 the whole unit suite on the rebuilt DLLs: 6780 passed, 0 failed, 4 skipped, 7 min 18 s under load
+  (masters `24`). No known failures left to carry.
+- 00:04 the REAL `night merge` on a scratch integration worktree of my own (Temp, branch
+  `rehearse-n39-manual` from `int-n39`, removed after): tooling, rivet, squad merged and linted through
+  morning's own step guard in 40.7 s, about 13 s a lane (masters `25`).
+
+## Cycle 7 (00:05 - ): what the lanes left
+
+- `night collect`: per lane its REPORT, commits since the lanes forked, its flag rows, and the takes its
+  `frames.json` lists, each file checked. First real run, 0.9 s, mid-night (masters `26`): gfx's list names a
+  take that is not on disk (`rain_gauntlet_first_look.png`), unify and vehicles have no `frames.json` yet,
+  impact wrapped its list in an object (now read too). 715 MB of takes over ten lanes.
+- lint removes a green check's spill file (`build/lint/tool-tests.txt` listed four FAILED tests through
+  three green lints and cost me a look).
