@@ -250,3 +250,5 @@ should often lose" is not met for the human bot; "defending pays" is.
   passed (22 checks); the full unit suite at 06:55: 6548 passed, the 3 known native-path failures only; the full
   scenario suite at 06:50: 71 passed. Everything after those runs was the blocked-outcome fix (its own tests, the
   scoped lint of its commit, the changed scenarios) and docs.
+- REPORT.md: the harness refused to let this builder write a report file; the report is the session's final message
+  (the director saves it). Ended at 08:50: any further sim change needed a 45-minute re-measure past 09:15.
