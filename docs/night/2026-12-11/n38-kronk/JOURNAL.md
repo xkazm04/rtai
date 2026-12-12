@@ -355,3 +355,16 @@ humanduel), and the misses still outnumber the answers. I added a `windup -> cla
 his bosses.json reactions, so a swing seen while the jab is on cooldown still gets an answer. Seeds 1-5 came out
 identical to final2 except +3 misses (the extra row is counted). The misses are not the jab's cooldown.
 Reverted. Reading them needs per-trigger miss telemetry in the shared `BossReactions` (left as a next step).
+
+## 07:10 where orbiting's cost comes from (n38-orbitoff: orbit seeds 1-2, `press.on: false`)
+
+| orbit | downed | ttk | taken | deaths |
+|---|---|---|---|---|
+| base (n37-finalf) | 2/2 | 197.6 | 187.5 | 1 |
+| press off (everything else of tonight on) | 2/2 | 205.2 | 165.5 | 1 |
+| c6f (press on, before `advance`) | 2/2 | 223 | 269 | 3 |
+| final (press with `advance`, stumble, counter) | 1/2 | 227.9 | 361 | 6 |
+
+The press is the whole of it. The hunting slam and the tracked jab cost the orbiter about 100 hp a fight, and
+walking on through the pull and the hurl another 90. Orbiting is an exploit, and it is now answered by his own
+moves, so I keep it and put it to the owner.
