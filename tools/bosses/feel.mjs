@@ -8,6 +8,25 @@ export const FEEL_SCHEMA = 'gtai.boss-feel/1';
 export const DEAD_BUCKETS = ['lt_0.5s', '0.5-1s', '1-2s', 'ge_2s'];
 const TPS = 60;
 
+/** n38 core: a share weighted by each run's own denominator (BossGaps), null when no run has one. */
+const weighted = (fs, key, weight) => {
+  const w = fs.filter((f) => f[key] !== undefined && f[weight] > 0);
+  const total = w.reduce((a, f) => a + f[weight], 0);
+  return total ? +(w.reduce((a, f) => a + f[key] * f[weight], 0) / total).toFixed(3) : null;
+};
+
+/** n38 core: the owner's gaps 2 and 4 (BossGaps): idle in reach, lost target, the longest lock. */
+export function gaps(fs) {
+  const locks = fs.filter((f) => f.longest_lock_s !== undefined).map((f) => f.longest_lock_s);
+  return {
+    idle_in_reach: weighted(fs, 'idle_in_reach', 'free_in_reach_ticks'),
+    lost_target: weighted(fs, 'lost_target', 'free_out_ticks'),
+    longest_lock_s: locks.length ? Math.max(...locks) : null,
+    longest_lock_mean_s: locks.length ? +(locks.reduce((a, c) => a + c, 0) / locks.length).toFixed(2) : null,
+    locks_over_2s: locks.length ? fs.reduce((a, f) => a + (f.locks_over_2s ?? 0), 0) : null,
+  };
+}
+
 const mean = (xs, d = 2) => (xs.length ? +(xs.reduce((a, c) => a + c, 0) / xs.length).toFixed(d) : null);
 
 /** One bot's feel block from its runs' rows (runRow output), or null when no run carries one. */
@@ -39,6 +58,7 @@ export function feel(rs) {
     instant_p50_ticks: mean(inst, 1),
     dead_hist: Object.fromEntries(DEAD_BUCKETS.map((k, i) => [k, hist[i]])),
     dead_ge_2s_share: stretches ? +(hist[3] / stretches).toFixed(3) : null,
+    ...gaps(fs),
     picks,
   };
 }
@@ -77,6 +97,8 @@ export function feelLines(summary) {
   return Object.entries(summary).filter(([, v]) => v.feel).map(([b, v]) => {
     const x = v.feel;
     return `${b.padEnd(9)} feel: ${x.picks_per_min}/min repeat ${(x.repeat_share * 100).toFixed(0)}% `
-      + `entropy ${x.entropy_bits} bits react ${x.react_mean_ticks}t (n ${x.react_samples}) instant ${x.instant_mean_ticks ?? '-'}t (n ${x.instant_n ?? 0}, missed ${x.instant_missed ?? 0}) dead ${JSON.stringify(x.dead_hist)}`;
+      + `entropy ${x.entropy_bits} bits react ${x.react_mean_ticks}t (n ${x.react_samples}) instant ${x.instant_mean_ticks ?? '-'}t (n ${x.instant_n ?? 0}, missed ${x.instant_missed ?? 0}) dead ${JSON.stringify(x.dead_hist)}`
+      + (x.idle_in_reach === null || x.idle_in_reach === undefined ? ''
+        : ` idle-in-reach ${(x.idle_in_reach * 100).toFixed(0)}% lost ${((x.lost_target ?? 0) * 100).toFixed(0)}% lock ${x.longest_lock_s}s (>2s x${x.locks_over_2s})`);
   });
 }

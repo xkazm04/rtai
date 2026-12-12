@@ -47,8 +47,6 @@ var back_mps: float = 5.0
 var back_cd_ticks: int = 240
 var back_when_m: float = 1.2
 var shrug_ticks: int = 24
-## A hit's shove moves him this share of what it moves another boss (FightShove.mass_k).
-var shoved_k: float = 1.0
 ## After a heavy blow's recovery the next pick waits only this long (ticks), not the gap.
 var heavy_gap_ticks: int = 3
 ## The blow after a lurch's landing is one of these when one fits (KronkMoves._after_landing).
@@ -165,7 +163,6 @@ static func _read_weight(t: DataTable, s: KronkTuning) -> void:
 	s.back_cd_ticks = BossAttack.ticks(t.num(b, "cd_s"))
 	s.back_when_m = t.num(b, "when_m")
 	s.shrug_ticks = BossAttack.ticks(t.num(w, "shrug_s"))
-	s.shoved_k = t.num(w, "shoved_k")
 	s.heavy_gap_ticks = BossAttack.ticks(t.num(w, "heavy_gap_s"))
 	for v: Variant in w.get("land_rows", []):
 		s.land_rows.append(StringName(str(v)))

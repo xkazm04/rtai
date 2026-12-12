@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "bosses": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "drawn_h_m": {
+            "maximum": 16,
+            "minimum": 0.5,
+            "type": "number"
+          },
+          "phases": {
+            "additionalProperties": {
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "drawn_h_m": {
+                  "maximum": 16,
+                  "minimum": 0.5,
+                  "type": "number"
+                },
+                "shove_k": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "type": "object"
+          },
+          "shove_k": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "type": "object"
+    },
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema": {
+      "const": "gtai.boss_body/1"
+    }
+  },
+  "required": [
+    "bosses",
+    "doc",
+    "schema"
+  ],
+  "title": "gtai.boss_body/1",
+  "type": "object"
+}

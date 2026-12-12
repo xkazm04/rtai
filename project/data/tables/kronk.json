@@ -161,7 +161,6 @@
     "land_s": 0.15,
     "lead_s": 0.35,
     "lurch_min_m": 3,
-    "shoved_k": 0.12,
     "shrug_s": 0.4
   }
 }

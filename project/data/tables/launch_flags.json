@@ -2588,6 +2588,18 @@
       "sim": false,
       "status": "live"
     },
+    "quit_on_down": {
+      "added": "2026-12-12",
+      "area": "03",
+      "decision": "2026-12-12 DECISION bosses core quit-on-down",
+      "flag": "--quit-on-down",
+      "kind": "dev",
+      "lane": "n38-core",
+      "note": "n38 core: --bot=boss runs quit this many ticks after the boss is defeated (dev/bosses/boss_quit_bot.gd) instead of playing on to --quit-after; the telemetry is written at quit as before",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
     "ranged_tell": {
       "added": "2026-12-01",
       "area": "04",

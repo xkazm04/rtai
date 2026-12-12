@@ -15,15 +15,16 @@ var weapon: StringName = &""
 var _taken: bool = false
 
 
-## `bot` itself without `--boss-blade`, else wrapped to swing that blade at the boss.
+## `bot` itself without `--boss-blade`, else wrapped to swing that blade at the boss (either one
+## wrapped once more by `--quit-on-down`: BossQuitBot).
 static func wrap(bot: BossBot, args: ArenaArgs) -> InputSource:
 	var w: String = args.text("--boss-blade")
 	if w == "":
-		return bot
+		return BossQuitBot.wrap(bot, bot, args)
 	var b: BossBladeBot = BossBladeBot.new()
 	b.base = bot
 	b.weapon = StringName(w)
-	return b
+	return BossQuitBot.wrap(b, bot, args)
 
 
 func sample(tick: int) -> TickInput:

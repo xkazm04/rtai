@@ -10,6 +10,15 @@ telemetry only, never hashed, on with `--boss-brain` on or off) measures it:
 | `entropy bits` | Shannon entropy of the picks by attack id (0 = one move, log2 n = even over n moves) |
 | `react ticks` | ticks from Rivet's latest action (a swing start, a roll, the first shot of a burst) to the boss's next pick; sampled only when an action came since the previous pick and within 120 ticks. Read it for the duel bots; the shooting styles act continuously so theirs mostly measures the pick period |
 | dead time | calm stretches (no tell, no active blow, no late hazard on Rivet, no dash) bucketed < 0.5 s / 0.5-1 s / 1-2 s / >= 2 s |
+| `idle in reach` (n38) | of the ticks the boss is free to act (IDLE: no tell, blow, recovery, break or phase change) with Rivet inside the band of one of the phase's attacks (`BossAttack.fits`, cooldowns aside), the share in which he neither moves (>= 0.5 m/s) nor turns (>= 30 deg/s): he stands while he could strike (gap 2) |
+| `lost target` (n38) | of the free ticks with Rivet outside every band, the share in which the boss does not close on him at 0.5 m/s or more: Rivet gets away and nothing follows (gap 2) |
+| `longest lock s`, `locks > 2 s` (n38) | the longest run of hits on the boss, each within 0.5 s of the last, in which he begins no tell (a break or phase change ends it): a stream he cannot answer (gap 4); and how many such runs passed 2 s |
+
+`BossGaps` (`project/features/bosses/brain/boss_gaps.gd`) counts the three, `tools/bosses/feel.mjs`
+aggregates them over runs (the shares weighted by each run's own denominator, the lock as the max and mean).
+Since n38 the react ticks count a shot by the stage's own count (`ArenaStage.shots_fired`): the arena's Gloria
+fires without a `GunHand`, so before n38 no bot's shot was ever an action here, and the brain's `seen.shooting`
+never fired for a bot either (`BossBrain._shot`).
 
 The `humanduel` bot is the duel style read like a person: `--bot-human --bot-style=duel`. Its dodge
 and its parry/block answers go through `BossBotRead` (about 70 % of tells read, the rest late by 0.3-0.55 s,

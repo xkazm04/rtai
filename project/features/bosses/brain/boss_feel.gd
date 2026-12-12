@@ -33,7 +33,7 @@ func hands(stage: ArenaStage, tick: int) -> void:
 		return
 	var swung: bool = _edge(&"starts", stage.pilot.melee.combo.starts)
 	var rolled: bool = _edge(&"rolls", stage.pilot.motion.rolls)
-	var shot: bool = _edge(&"shots", stage.arena.gun.shots_fired if stage.arena.gun != null else 0)
+	var shot: bool = _edge(&"shots", stage.shots_fired)  # n38: every fire path, not only a GunHand
 	if shot:
 		shot = tick - _shot_tick > BURST_GAP
 		_shot_tick = tick

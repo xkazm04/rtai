@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { feel, feelSummary, feelLines, writeFeel, FEEL_SCHEMA } from './feel.mjs';
+import { feel, feelSummary, feelLines, gaps, writeFeel, FEEL_SCHEMA } from './feel.mjs';
 import { parseArgs, BOTS, summarize, runRow } from './numbers.mjs';
 
 const run = (feelBlock, ticks = 3600) => ({ brain: { ticks, feel: feelBlock } });
@@ -46,4 +46,19 @@ test('numbers knows the human duel bot and the feel-out flags', () => {
   assert.equal(o.label, 'baseline');
   const t = { deaths: 0, ticks: 100, boss_fight: { defeated_tick: 60, hp_frac: 0, phase: 1, dealt: 1, tries: {}, landed: {}, rolled: {}, brain: { on: true, ticks: 60, far_share: 0, idle_share: 0, idle_longest: 0, feel: f1 } } };
   assert.equal(summarize({ duel: [runRow(1, t, '')] }).duel.feel.runs, 1);
+});
+
+test('n38 gaps: shares weighted by their own ticks, the longest lock over runs, null on old runs', () => {
+  const g = gaps([
+    { idle_in_reach: 0.5, free_in_reach_ticks: 100, lost_target: 0.2, free_out_ticks: 300, longest_lock_s: 1.5, locks_over_2s: 0 },
+    { idle_in_reach: 0.1, free_in_reach_ticks: 300, lost_target: 0.6, free_out_ticks: 100, longest_lock_s: 2.5, locks_over_2s: 2 },
+  ]);
+  assert.equal(g.idle_in_reach, 0.2);
+  assert.equal(g.lost_target, 0.3);
+  assert.equal(g.longest_lock_s, 2.5);
+  assert.equal(g.longest_lock_mean_s, 2);
+  assert.equal(g.locks_over_2s, 2);
+  const old = gaps([{ react_n: 1 }]);
+  assert.equal(old.idle_in_reach, null);
+  assert.equal(old.longest_lock_s, null);
 });

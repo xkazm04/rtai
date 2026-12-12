@@ -92,19 +92,3 @@ func test_his_dash_no_longer_starts_at_full_speed() -> void:
 		top = maxf(top, f.body.pos.distance_to(last) / DT)
 		last = f.body.pos
 	assert_almost_eq(top, 16.0, 0.01, "he still reaches the dash's 16 m/s")
-
-
-func test_a_heavy_body_takes_a_share_of_a_blades_shove() -> void:
-	var spec: BossSpec = BossSpec.shipped(&"king")
-	var f: BossFight = BossFight.new(spec, RngRegistry.new(5).stream(spec.rng), Vector2(10, 4))
-	assert_eq(f.body.shove_k, 1.0, "every body takes the whole shove unless it says otherwise")
-	var d: KingDuel = KingDuel.shipped()
-	(f.moves as KingMoves).arm(f, d)
-	f.start(0)
-	assert_eq(f.body.shove_k, 0.0, "a blade does not move the throne-car")
-	f.moves.phase_entered(f, 1)
-	assert_eq(f.body.shove_k, d.shove_foot, "on foot he gives a third of a step")
-	assert_almost_eq(d.shove_foot, 0.35, 0.0001)
-	var plain: BossFight = BossFight.new(spec, RngRegistry.new(5).stream(spec.rng), Vector2(10, 4))
-	plain.start(2)
-	assert_eq(plain.body.shove_k, 1.0, "the flag-off King is shoved as he always was")

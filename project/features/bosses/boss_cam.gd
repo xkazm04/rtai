@@ -36,6 +36,11 @@ const FOOT_PX: float = 198.0
 ## throne-car reaches ~4 m. The top margin is kept round that lifted top (n8 it7: at 64 px/m the
 ## bust rose into the boss bar). Straight down the lift is 0 (today's frame, exact).
 const BOSS_TOP_M: float = 4.0
+## n38: under --boss-brain the lift is the boss's own drawn height (BossBody `drawn_h_m`, Kronk's
+## 8 m) and, when the screen cannot hold both, the top wins until FEET_MIN_M is left under the feet,
+## counted from the screen's bottom edge, not FOOT_PX's band (the card it kept clear is gone since
+## n11; the body's wind-up is the tell, his feet need only a step of floor).
+const FEET_MIN_M: float = 1.0
 ## Kept above that lifted top (the crown's air under the bar). 3 m (BOSS_MARGIN_M) round the
 ## ground point plus 3 m over a 2.8 m lift did not fit 12.5 m of screen at 64 px/m.
 const TOP_MARGIN_M: float = 1.0
@@ -55,6 +60,7 @@ var hook: BossHook = null
 var _follow: CamFollow = CamFollow.new()
 var _tick: int = -1
 var _accel_px: float = 0.0 if _has(EASE_OFF) else ACCEL_PX
+var _tall: bool = LaunchArgs.on(BossBrain.FLAG)
 
 
 ## The dev flag, or a device row with `boss_cam` (the handheld rows: DeviceProfile.boss_cam).
@@ -113,22 +119,38 @@ func _process(_delta: float) -> void:
 	var with_r: Vector2 = keep_in(on_floor, half, r, RIVET_MARGIN_M, bands)
 	var held_x: Vector2 = keep_in(with_r, half, b, BOSS_MARGIN_X_M, bands)
 	var y: float = keep_in(with_r, half, b, BOSS_MARGIN_M, bands).y
-	var framed: Vector2 = Vector2(held_x.x, hold_top(Vector2(held_x.x, y), half, b, bands))
+	var top_m: float = _top_m()
+	var framed: Vector2 = Vector2(held_x.x, hold_top(Vector2(held_x.x, y), half, b, bands, top_m))
 	var now: int = hook.fight.now()
 	var ticks: int = now - _tick if _tick >= 0 and now >= _tick else 1
 	_tick = now
 	view.focus = _follow.advance(framed, ticks, _accel_px * m_per_px, SNAP_M)
 
 
-## The focus y that keeps the boss's lifted top (BOSS_TOP_M up the screen under a tilt) and
-## TOP_MARGIN_M above it under the boss bar; the ground point's bottom margin is kept first.
-static func hold_top(focus: Vector2, half_m: Vector2, b: Vector2, bands: Vector2) -> float:
-	var top: Vector2 = b + ViewMode.shared().lift_px(BOSS_TOP_M) / SimConst.PX_PER_M
+## The focus y that keeps the boss's lifted top (`top_m` up the screen under a tilt) and
+## TOP_MARGIN_M above it under the boss bar; the ground point's bottom margin is kept first. A
+## top above BOSS_TOP_M (n38: a tall boss) wins over the bottom margin down to FEET_MIN_M.
+static func hold_top(
+	focus: Vector2, half_m: Vector2, b: Vector2, bands: Vector2, top_m: float = BOSS_TOP_M
+) -> float:
+	var top: Vector2 = b + ViewMode.shared().lift_px(top_m) / SimConst.PX_PER_M
 	if top.is_equal_approx(b):
 		return focus.y
 	var lo: float = b.y + BOSS_MARGIN_M - half_m.y + bands.y
 	var hi: float = top.y - TOP_MARGIN_M + half_m.y - bands.x
-	return clampf(focus.y, lo, hi) if lo <= hi else focus.y
+	if lo <= hi:
+		return clampf(focus.y, lo, hi)
+	if top_m <= BOSS_TOP_M:
+		return focus.y
+	return maxf(hi, b.y + FEET_MIN_M - half_m.y)
+
+
+## The boss's drawn height now: its BossBody line under --boss-brain, else BOSS_TOP_M.
+func _top_m() -> float:
+	if not _tall:
+		return BOSS_TOP_M
+	var f: BossFight = hook.fight
+	return BossBody.shipped().drawn_h_m(f.spec.id, BossBody.phase_of(f), BOSS_TOP_M)
 
 
 ## Half the screen in metres at the view's zoom now.

@@ -11,6 +11,8 @@ var idle_longest: int = 0
 var idle_total: int = 0
 ## Move variety, reaction latency and the dead-time histogram (BossFeel).
 var feel: BossFeel = BossFeel.new()
+## n38: idle in reach, lost target, longest lock (BossGaps).
+var gaps: BossGaps = BossGaps.new()
 var _idle: int = 0
 
 
@@ -31,6 +33,7 @@ func step(f: BossFight, r: Fighter) -> void:
 		feel.stretch(_idle)  # a scripted beat or a break: neither idle nor pressure, and it ends
 		_idle = 0  # the stretch before it (idle stretches never join across a break)
 		return
+	gaps.step(f, r)
 	feel.pick(f, ticks)
 	if not calm:
 		feel.stretch(_idle)
@@ -50,5 +53,6 @@ func telemetry(brain: BossBrain) -> Dictionary:
 	var gauge: Dictionary = feel.telemetry(_idle)
 	if brain != null:  # the instant layer's latency rides the feel block (tools/bosses/feel.mjs)
 		gauge.merge(brain.reactions.telemetry())
+	gauge.merge(gaps.telemetry())
 	out["feel"] = gauge
 	return out
