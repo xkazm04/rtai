@@ -187,3 +187,28 @@ off x-react's tracking layer.
   over two fights. For the x-tells lane: look at what holds his pick (`holds_pick`, the turn gate) while
   Rivet stands in reach.
 - Unit 10/10 on test_boss_gaps.
+
+### C3, 03:45-04:30: the game's own gun locked every boss but Kronk
+
+Design idea: item 4 asked that a bot's shot read exactly like a player's. The premise behind it is wider than the
+brain's read: the dev arena's Rivet fires the legacy `combat.json` Gloria (no `GunHand`), but quest 1 and the
+gauntlet fire the table Gloria (`GunHand`, FightShove, HitLink). So I measured the duels with the game's gun
+(`--weapon=gloria`, the gunplay station's existing switch) instead of trusting the arena's.
+- Found: every table-Gloria round's FightShove flinch puts a short stun on the boss body, and BossHook dazes the
+  fight on every new stun. Hug bot, seeds 1-2, `--weapon=gloria`, base: King dazed 271 times and landed 1-2 blows
+  a fight, 0 deaths; Servo 397 dazes, **0 blows**; Krump 290 dazes, **0 blows**; Torque 382 dazes, **0 blows**
+  (kite 420, 0). Kronk alone shrugs (his own shrug_s 0.4). With the gun a player actually holds, holding the
+  trigger stun-locks four of the five bosses: gap 4 at its worst, invisible in every arena number since n7.
+- Candidates: (a) drop FightShove's hold on a boss body; (b) scale the hold by shove_k; (c) generalise Kronk's
+  shrug: under the brain a stun shorter than `shrug_s` does not daze. Chose (c): one daze rule for every stun,
+  Ohm's bolt and the electro gun still daze, Torque (Rivet's size, full shove) is protected too, and it is one
+  data key per boss in `boss_body.json` plus one changed line in BossHook (still 299 lines).
+- After (`n38-core-c3fix`, the same runs): dazes 0 on all four; blows landed King 22-23, Servo 33-40, Krump 20-25,
+  Torque 1-6 (hug) and 10-14 (kite); the hug bot dies 2-4 times a fight instead of never. Torque's kite fight
+  goes from 0 hp taken to 136.
+- Film `c3_gun_lock_before_LEFT_after_RIGHT.mp4` (King, hug bot, table Gloria, zones off): left the King twitches
+  in place through every wind-up and Rivet stays at full health (rivet hp min 100 over 25 s); right he swings,
+  his actives run 279 ticks against 78, and Rivet goes down.
+- Not changed: the arena still fires the legacy Gloria by default. Call for the owner: measure and play duels
+  with `--weapon=gloria`, the gun the game hands Rivet.
+- Unit (`--changed`, 3545 tests reached through BossHook): all pass. Scenarios (`--changed`, 50): all pass, digests unchanged (brain-only).

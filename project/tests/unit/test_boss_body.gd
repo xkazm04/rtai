@@ -115,3 +115,13 @@ func test_a_tall_boss_keeps_his_top_over_the_ground_margin() -> void:
 	var old: float = BossCam.hold_top(Vector2(0.0, 0.5), half, Vector2.ZERO, bands)
 	assert_gte(old, lo - 0.0001, "the default height keeps the 3 m ground margin")
 	ViewMode._shared = saved
+
+
+func test_under_the_brain_a_short_stun_does_not_daze() -> void:
+	var spec: BossSpec = BossSpec.shipped(&"torque")
+	var f: BossFight = BossFight.new(spec, RngRegistry.new(5).stream(spec.rng), Vector2.ZERO)
+	var short: int = BossAttack.ticks(0.4) - 1
+	assert_false(BossBody.shrugs(f, short), "flag off: every stun dazes, as before")
+	f.brain = BossBrain.new(f, RngRegistry.new(5).stream(&"t"))
+	assert_true(BossBody.shrugs(f, short), "a round's flinch does not stop his tell")
+	assert_false(BossBody.shrugs(f, BossAttack.ticks(0.4)), "Ohm's bolt still does")

@@ -38,6 +38,11 @@
             "maximum": 1,
             "minimum": 0,
             "type": "number"
+          },
+          "shrug_s": {
+            "maximum": 2,
+            "minimum": 0,
+            "type": "number"
           }
         },
         "type": "object"

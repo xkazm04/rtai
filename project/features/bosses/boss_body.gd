@@ -9,6 +9,8 @@ extends RefCounted
 ##   every tick under --boss-brain (BossBrain.tick); with the flag off every body takes 1.
 ## - `drawn_h_m`: how far up the screen his drawing reaches above his ground point (BossCam keeps
 ##   it under the boss bar); absent = BossCam.BOSS_TOP_M.
+## - `shrug_s`: under --boss-brain a stun shorter than this does not daze him (BossHook): a gun
+##   round's flinch cannot stop a tell, so a stream of rounds cannot lock him.
 ## This replaces n37's two mechanisms (King's KingDuel shove_foot / shove_car, Kronk's
 ## FightShove.mass_k / kronk.json shoved_k) with one.
 
@@ -47,7 +49,7 @@ static func from_table(t: DataTable) -> BossBody:
 
 static func _keys(t: DataTable, row: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
-	for key: String in ["shove_k", "drawn_h_m"]:
+	for key: String in ["shove_k", "drawn_h_m", "shrug_s"]:
 		if row.has(key):
 			out[key] = t.num(row, key)
 	return out
@@ -75,6 +77,15 @@ func drawn_h_m(id: StringName, phase: StringName, fallback: float) -> float:
 ## The id of the phase fight `f` is in (&"" past the last).
 static func phase_of(f: BossFight) -> StringName:
 	return f.spec.phases[f.phase].id if f.phase < f.spec.phases.size() else &""
+
+
+## BossHook's daze check: a stun of `ticks` on the body does not daze fight `f` (its script's own
+## shrugs(), or under the brain one shorter than its table `shrug_s`).
+static func shrugs(f: BossFight, ticks: int) -> bool:
+	if f.moves.shrugs(ticks):
+		return true
+	var shrug_s: float = shipped().value(f.spec.id, phase_of(f), "shrug_s", 0.0)
+	return f.brain != null and ticks < BossAttack.ticks(shrug_s)
 
 
 ## BossBrain.tick: the fight's body takes its table share of every push in the phase it is in.

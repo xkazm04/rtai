@@ -169,7 +169,7 @@ func _stun_check() -> void:
 	var fx: FighterFx = _arena.areas.fx.get(fight.body.id) if _arena.areas != null else null
 	var s: int = fx.stun_ticks if fx != null else 0
 	stuns += 1 if s > _stun_seen else 0
-	if s > _stun_seen and not fight.moves.shrugs(s) and fight.daze(s):
+	if s > _stun_seen and not BossBody.shrugs(fight, s) and fight.daze(s):
 		dazes += 1
 		Log.info("bosses", "%s dazed %d ticks" % [fight.spec.id, fight.dazed])
 	_stun_seen = s

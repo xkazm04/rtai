@@ -1,0 +1,79 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "king",
+  "label": "n38-core-c3fix",
+  "seeds": [
+    1,
+    2
+  ],
+  "quit_after": 18000,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on",
+    "--quit-on-down=120",
+    "--weapon=gloria"
+  ],
+  "bots": {
+    "hug": {
+      "n": 2,
+      "downed": 2,
+      "ttk_mean_s": 146.3,
+      "taken_mean": 338,
+      "deaths": 6,
+      "script_errors": 0,
+      "idle_share": 0.429,
+      "idle_longest_mean_s": 1.9,
+      "far_share": 0.072,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 29.5,
+        "repeat_share": 0.007,
+        "entropy_bits": 3.393,
+        "react_mean_ticks": 52.6,
+        "react_p50_ticks": 40,
+        "react_samples": 112,
+        "instant_n": 0,
+        "instant_missed": 22,
+        "instant_mean_ticks": null,
+        "instant_p50_ticks": null,
+        "dead_hist": {
+          "lt_0.5s": 67,
+          "0.5-1s": 27,
+          "1-2s": 59,
+          "ge_2s": 1
+        },
+        "dead_ge_2s_share": 0.006,
+        "idle_in_reach": 0.058,
+        "lost_target": 0.437,
+        "longest_lock_s": 2.43,
+        "longest_lock_mean_s": 1.99,
+        "locks_over_2s": 1,
+        "free_out_ticks": 119,
+        "idle_why": {
+          "cooldown": 0,
+          "free": 0,
+          "gap": 174
+        },
+        "picks": {
+          "board_swat": 8,
+          "bumper_shunt": 9,
+          "car_spin": 12,
+          "coin_shot": 3,
+          "coin_shot_b": 5,
+          "coin_toss": 1,
+          "coin_volley": 2,
+          "decree_blast": 3,
+          "duel_slam": 25,
+          "hunt_ram": 3,
+          "press_crush": 7,
+          "press_jab": 25,
+          "press_jab_b": 8,
+          "royal_charge": 4,
+          "turn_sweep": 23,
+          "frenzy_slam": 3
+        }
+      }
+    }
+  }
+}
