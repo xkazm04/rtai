@@ -10,7 +10,7 @@ extends RefCounted
 ## only: the view (RivetBeatsView) feeds it what the sim did, RivetFrames and PlayerGuardView
 ## draw it. The lean is RivetLean's: a shear about the boot line.
 
-enum Beat { NONE, BLOCK, PARRY, PERFECT, READY, WIND, LUNGE, IMPACT, HURT, DEATH }
+enum Beat { NONE, BLOCK, PARRY, PERFECT, READY, WIND, LUNGE, IMPACT, HURT, DEATH, TUCK, LAND }
 
 const FLAG: String = "--rivet-feel"
 const UMBRELLA: String = "--n39"
@@ -28,6 +28,8 @@ const LENGTH: Dictionary[int, int] = {
 	Beat.IMPACT: 16,
 	Beat.HURT: 14,
 	Beat.DEATH: 1 << 20,
+	Beat.TUCK: 5,
+	Beat.LAND: 8,
 }
 ## A blow at least this heavy (RivetBeats.weight) flings his arms wide for STAGGER_TICKS.
 const HEAVY: float = 0.75
@@ -149,6 +151,17 @@ func drift(acc: Vector2) -> void:
 func on_death(along: Vector2) -> void:
 	open_left = 0
 	start(Beat.DEATH, along)
+
+
+## His dodge roll: he tucks into the ball as it starts and lands with a squash as it ends. A beat
+## the roll earned (the pop of a perfect dodge, the stance after it) is never cut by the landing.
+func on_roll(began: bool) -> void:
+	if began:
+		drop_ready()
+		if beat in [Beat.NONE, Beat.BLOCK, Beat.PARRY]:
+			start(Beat.TUCK)
+	elif beat in [Beat.NONE, Beat.TUCK]:
+		start(Beat.LAND)
 
 
 ## READY ends early (he rolled, raised the guard again, walked off, the foe got up).

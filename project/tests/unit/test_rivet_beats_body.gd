@@ -74,3 +74,30 @@ func test_hurt_tips_him_the_way_the_blow_went() -> void:
 	assert_gt(RivetBeatPose.push(feel).y, 0.3)
 	assert_almost_eq(RivetBeatPose.push(feel).x, 0.0, 0.001)
 	assert_gt(RivetBeatPose.slide(feel).y, 0.05)
+
+
+func test_the_roll_tucks_in_and_lands_with_a_squash() -> void:
+	var feel: RivetBeats = RivetBeats.new()
+	feel.on_roll(true)
+	assert_eq(feel.beat, RivetBeats.Beat.TUCK)
+	assert_lt(RivetBeatPose.scale(feel).x, 0.9, "the ball starts small")
+	_run(feel, 6)
+	assert_eq(feel.beat, RivetBeats.Beat.NONE)
+	feel.on_roll(false)
+	assert_eq(feel.beat, RivetBeats.Beat.LAND)
+	assert_lt(RivetBeatPose.scale(feel).y, 0.9, "he lands low")
+	assert_gt(RivetBeatPose.scale(feel).x, 1.0, "and wide")
+	_run(feel, 8)
+	assert_eq(feel.beat, RivetBeats.Beat.NONE)
+
+
+func test_a_roll_keeps_what_it_earned() -> void:
+	var feel: RivetBeats = RivetBeats.new()
+	feel.on_roll(true)
+	feel.on_opening(true, Vector2.RIGHT)
+	assert_eq(feel.beat, RivetBeats.Beat.PERFECT)
+	_run(feel, 7)
+	feel.on_roll(false)
+	assert_eq(feel.beat, RivetBeats.Beat.READY, "the landing does not cut the stance")
+	feel.on_roll(true)
+	assert_eq(feel.beat, RivetBeats.Beat.TUCK, "a new roll drops it")

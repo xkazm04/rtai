@@ -75,6 +75,10 @@ static func scale(f: RivetBeats) -> Vector2:
 			size.y = 1.0 - 0.10 * out(f, 6) * f.weight
 		RivetBeats.Beat.DEATH:
 			size = Vector2(1.0 + 0.10 * out(f, 8), drop(f))
+		RivetBeats.Beat.TUCK:
+			size.x = 1.0 - 0.14 * out(f, 5)
+		RivetBeats.Beat.LAND:
+			size = Vector2(1.0 + 0.06 * out(f, 6), 1.0 - 0.16 * out(f, 8))
 	return size
 
 

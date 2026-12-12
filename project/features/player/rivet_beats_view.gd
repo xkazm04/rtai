@@ -111,8 +111,9 @@ func _poll() -> void:
 	_blocks = blocks
 	_melee_blocks = _guard.melee_blocks if _guard != null else 0
 	var rolling: bool = _motion != null and _motion.phase == PlayerMotion.Phase.ROLL
-	if rolling and not _rolling:
-		feel.drop_ready()
+	if rolling != _rolling:
+		feel.on_roll(rolling)
+		_fresh = true
 	_rolling = rolling
 	_poll_swing(rivet)
 

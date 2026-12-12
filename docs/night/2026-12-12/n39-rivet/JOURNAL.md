@@ -143,3 +143,14 @@ Gates after it, flag off: `run_scenarios.mjs --changed` 40 passed (no digest mov
 - The 20 s street take, looked at in crops every 6 frames: nothing breaks; the cross-block at the
   parry (f616) reads at 32 px/m; his own weight in the turns is small there (a 3-4 px shift of
   the helmet), I could not call it out by eye at normal zoom.
+
+## Cycle 7 (00:05 - 00:12): the dodge roll's ends; the umbrella
+
+- The roll popped in as a full-size ball and popped out as a standing cell. Now the ball starts
+  14 % small and grows over 5 ticks (he tucks in), and he lands 16 % low and 6 % wide, upright in
+  8 ticks. A beat the roll earned (the perfect dodge's pop, the stance after it) is not cut by
+  the landing. Filmed under `--n39=on` (kronk, duel bot, seed 1): t251 the ball is small, t252-253
+  it grows; t254 the slam passes through it and the stripes flare white through t262. The
+  landing itself fell outside the stills (unit-tested).
+- `--n39=on` alone turns the lane on (that take: 0 script errors, perfect roll logged at 254; the
+  fight differs from the draw-only tape because the bot's attack-under-guard presses now swing).
