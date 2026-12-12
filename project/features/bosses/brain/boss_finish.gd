@@ -22,10 +22,13 @@ func step(arena: CombatArena, f: BossFight, melee: PlayerMelee) -> void:
 		if _left == _hit_at:
 			_blow(arena, f)
 		return
+	var ready: bool = swung and in_reach(arena.rivet, f.body)
+	if f.brain != null and f.brain.defence != null:
+		ready = f.brain.defence.follow_up(swung, ready)
 	if f.state != BossFight.State.DOWN:
 		_done = false
 		return
-	if _done or not swung or not DuelParry.on(arena) or not in_reach(arena.rivet, f.body):
+	if _done or not ready or not DuelParry.on(arena):
 		return
 	start(arena, f)
 

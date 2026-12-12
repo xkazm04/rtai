@@ -67,3 +67,19 @@ duel 3/3 in 29.7. The challenge is still severe for anyone who can't read a body
 unit 2428/2428, the split timing and table tests 11/11, full lint 22/22, changed scenarios
 45/45. Verified Servo and Kronk baseline logs in this slot (all nine exits zero per boss).
 Next check the big bodies, particularly whether a roll through the giant buys a reachable hit.
+
+## Cycle 4 — count the blade that actually landed
+
+04:45. In the Kronk film, seed 1, the magnet slam goes through a roll at t219. The split shield
+then stays up through five real hits without a riposte. A temporary take probe (removed) gave
+the first swing a facing dot of 0.19 at t249, just outside the finisher's 0.2 cone. It hits
+for 1 at t250. The old check looked only at swing start. Let an actual blade hit on the opened
+boss count after a new swing. Remember a well-aimed fresh press in the single parry recovery
+tick too. Keep misses, old attacks and rounds out.
+
+05:21. The same seed now gives the existing 20 HP finisher at t260. In the second take the
+marker is gone by t266, so I can tell exactly when I have spent it. Both the contact fallback
+and first recovery tick are covered by tests. Duel converted 45/45 openings and won 3/3 in
+33.1 s, human 40/42 and 3/3 in 58.3 s. Press lost 3/3 with Kronk still at 61/58/66%.
+No change to the damage or reach table. Focused 19, changed 2432, lint 22 and changed
+scenarios 45 passed. Next look at Krump's suit and Servo to check what the guard hides.

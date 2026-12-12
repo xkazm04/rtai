@@ -132,7 +132,7 @@ func _on_damaged(
 	if victim != _fight.body:
 		return
 	if defence != null:
-		defence.contact()
+		defence.contact(weapon == MeleeTable.CLAW or weapon in _blades)
 		return
 	var f: BossFight = _fight
 	var k: float = _num("melee_k") if weapon in _blades else _num("gun_k")

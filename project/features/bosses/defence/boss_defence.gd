@@ -26,6 +26,9 @@ var _touch: bool = false
 var _pending: bool = false
 var _roll_age: int = -1
 var _dodge: bool = false
+var _fresh: bool = false
+var _cut: bool = false
+var _aimed: bool = false
 
 
 ## A boss-only arena may not have asked for the global stance experiment. Give it the same
@@ -62,8 +65,20 @@ func absorb(id: int) -> bool:
 	return true
 
 
-func contact() -> void:
+func contact(blade: bool = false) -> void:
 	_touch = true
+	_cut = _cut or (blade and (_pending or riposte))
+
+
+## Keep a press during the parry's recovery tick. If the aim just missed the cone at startup,
+## a fresh blade can still prove itself by actually striking this boss during the opening.
+func follow_up(swung: bool, aimed: bool) -> bool:
+	if not (_pending or riposte):
+		return aimed
+	_fresh = _fresh or swung
+	_aimed = _aimed or aimed or (_fresh and _cut)
+	_cut = false
+	return _aimed
 
 
 func watch(motion: PlayerMotion) -> void:
@@ -146,6 +161,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(earned)
 	out.put_u8(int(_pending) | int(_dodge) << 1 | int(braced) << 2)
 	out.put_u8(int(_touch) | int(riposte) << 1)
+	out.put_u8(int(_fresh) | int(_cut) << 1 | int(_aimed) << 2)
 
 
 ## An honest block or a pause lets a player start attacking again, without a free finisher.
@@ -167,6 +183,9 @@ func _clean_miss(r: Fighter, f: BossFight) -> bool:
 
 
 func _earn(f: BossFight, dodge: bool) -> void:
+	_fresh = false
+	_cut = false
+	_aimed = false
 	earned = f.now()
 	_pending = true
 	_dodge = dodge
@@ -177,6 +196,5 @@ func _open(arena: CombatArena, f: BossFight) -> void:
 	riposte = f.knock_down(row.opening_ticks, 1.0)
 	if riposte:
 		arena.duel.stance.tally.broke.emit(f.body)
-		Log.info(
-			"bosses", "%s perfect %s at %d" % [f.spec.id, "roll" if _dodge else "parry", earned]
-		)
+		var kind: String = "roll" if _dodge else "parry"
+		Log.info("bosses", "%s perfect %s at %d" % [f.spec.id, kind, earned])
