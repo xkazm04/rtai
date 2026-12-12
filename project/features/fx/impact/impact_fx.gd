@@ -87,6 +87,7 @@ func cam() -> FeelCam:
 
 
 func _process(_delta: float) -> void:
+	LiveInput.latch_latest()  # a tap made inside a held frame reaches the sim when it ends
 	watch.bind()
 	spray.body.find(get_parent())
 	var now: int = arena.tick

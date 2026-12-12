@@ -6,6 +6,9 @@ extends InputSource
 ## when it is pushed, else from the mouse relative to `origin_px` (Rivet on screen), unprojected
 ## onto the ground under a tilted --view (ViewMode.ground_of).
 
+## n39 impact: the newest live input made with --impact on (latch_latest).
+static var _latest: WeakRef = null
+
 var actions: PlayerActions
 ## Rivet's position in viewport pixels; the mouse aim is the heading from here to the cursor.
 var origin_px: Callable = func() -> Vector2: return Vector2.INF
@@ -36,6 +39,8 @@ var cursor_px: Callable = func() -> Vector2: return viewport.get_mouse_position(
 ## rivet-arsenal: a wheel notch presses and releases inside one frame, so polling misses it; the
 ## notch's action bits are latched here and ride the next sampled tick as one press.
 var _latched: int = 0
+## n39 impact: the buttons down on the last process frame (latch_presses finds the new ones).
+var _was_down: int = 0
 
 
 func _init(p_actions: PlayerActions) -> void:
@@ -45,6 +50,20 @@ func _init(p_actions: PlayerActions) -> void:
 	pad_last = DeviceProfile.shared().is_handheld()
 	mouse_aims = not pad_last
 	click_flips = pad_last
+	if ImpactFlag.on():  # n39 impact (--impact): a tap inside a hit-stop is kept (latch_presses)
+		_latest = weakref(self)
+
+
+## n39 impact: the newest live input latches this frame's presses. Called once a process frame by
+## the fight's impact layer (ImpactFx): a LiveInput is never freed while its own lambdas hold it,
+## so it must not sit on a frame signal itself.
+static func latch_latest() -> void:
+	if _latest == null:
+		return
+	var ref: Object = _latest.get_ref()
+	if ref is LiveInput:
+		var live: LiveInput = ref
+		live.latch_presses()
 
 
 func sample(_tick: int) -> TickInput:
@@ -60,6 +79,23 @@ func sample(_tick: int) -> TickInput:
 	buttons |= PlayerCommand.pack_aim(_aim(), actions, _reach_m())
 	var k: float = float(TickInput.AXIS_MAX)
 	return TickInput.new(buttons, roundi(move.x * k), roundi(move.y * k))
+
+
+## n39 impact: a press that starts and ends while the sim holds still (a hit-stop samples no tick)
+## was never seen by sample(): the tap that asks for the counter-strike vanished inside the stop
+## that rewards the parry. Run every process frame (latch_latest): a button that went down since
+## the last frame is latched like a wheel notch and rides the next sampled tick as one press. A
+## held button reads as before.
+func latch_presses() -> void:
+	var down: int = 0
+	if enabled:
+		for action: StringName in actions.bits:
+			if InputMap.has_action(action) and Input.is_action_pressed(action):
+				down |= 1 << actions.bits[action]
+	else:
+		_latched = 0
+	_latched |= down & ~_was_down
+	_was_down = down
 
 
 ## The game forwards its input events here to track which device aims.

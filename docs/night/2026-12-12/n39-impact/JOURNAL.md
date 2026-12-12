@@ -108,3 +108,21 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   off, 0.57 / 0.57 / 0.56 on; GPU 2.28 ms off, 2.27 / 3.65 / 2.70 on across three runs: the GPU figure moves more
   between two identical runs than between the arms (nine other lanes film on the same card), so it resolves
   nothing; the CPU side shows no cost.
+
+## Cycle 5 (23:35-23:50): the stop must not eat the counter's tap
+
+- Guard rail checked in code, not assumed: `LiveInput.sample()` polls `Input.is_action_pressed` once per sim
+  tick, and `SimClock.hold` samples no tick. A tap that starts and ends inside a hold never reaches the sim. The
+  base has the hole for its own stops (4-8 ticks); my 9- and 10-tick holds sit exactly where the player taps
+  for the counter-strike, so the reward would have swallowed the answer to it.
+- Built `LiveInput.latch_presses` under the flag: a button that went down since the last process frame is
+  latched, like the wheel notch already is, and rides the next sampled tick once. Shared edit:
+  `features/player/live_input.gd` (the rivet lane's), about 30 lines, gated.
+- First wiring, reverted: the LiveInput connected itself to `SceneTree.process_frame`. `run_unit --changed` came
+  back with 13 FLAKY tests in files after mine: a LiveInput is never freed (its own lambdas capture it), so every
+  one a test made kept polling the InputMap for the rest of the run. Now the impact layer calls
+  `LiveInput.latch_latest()` once a frame through a weak reference: no layer in the tree, no polling.
+- Second dead end: `Input.is_action_just_pressed` missed a press made right after `InputMap.add_action` on a
+  first run (my own two tests were FLAKY). Own edge detection instead (`down & ~_was_down`): deterministic.
+- Tests: a tap inside a hold arrives once when the hold ends; a closed input (menu) drops the latch; off, the
+  base's polling is unchanged. Not verified with a hand on a pad: nobody is awake to press one.
