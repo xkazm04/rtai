@@ -398,7 +398,7 @@ moves, so I keep it and put it to the owner.
 Orbiting is back near the base: the sprint answers were most of its extra cost. Kiting is the slow way (229 s).
 Hugging stays expensive. These are the report's final numbers. The full checks run next.
 
-## 08:35 close-out checks on 87ab… (the final build, 21b0b1c18 + docs)
+## 08:35 close-out checks on the final build (21b0b1c18 plus docs)
 
 - Unit, full suite: 6545 passed, 3 failed, 2 skipped. The 3 are the known native-DLL city tests
   (`test_city_cop_fire`, `test_city_police_run` x2).
