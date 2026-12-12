@@ -72,13 +72,17 @@ export function ago(ms) {
   return min < 48 * 60 ? `${(min / 60).toFixed(1)} h` : `${Math.round(min / 1440)} d`;
 }
 
+/** The path of one `git status --porcelain` line. `git()` trims its output, so the first line can arrive
+ *  as `M path` where the others are ` M path`: a fixed slice(3) ate a letter of the first path. */
+export const porcelainPath = (line) => line.replace(/^[ MADRCTU?!]{1,2}\s+/, '').split(' -> ').pop().replace(/^"|"$/g, '');
+
 /** Lanes whose worktree holds uncommitted work a merge will not carry: [{branch, files, sample}]. A
  *  builder cut off mid-step leaves exactly this, and the merge takes only what was committed. */
 export function dirtyLanes(trees, branches, run = git) {
   const out = [];
   for (const w of trees.lanes.filter((l) => branches.includes(l.branch))) {
     const lines = run(w.path, ['status', '--porcelain']).stdout.split('\n').filter(Boolean);
-    if (lines.length) out.push({ branch: w.branch, files: lines.length, sample: lines.slice(0, 3).map((l) => l.slice(3)).join(', ') });
+    if (lines.length) out.push({ branch: w.branch, files: lines.length, sample: lines.slice(0, 3).map(porcelainPath).join(', ') });
   }
   return out;
 }

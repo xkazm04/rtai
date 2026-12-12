@@ -11,7 +11,7 @@ import { relative } from 'node:path';
 import { filmedRoot } from '../film/side.mjs';
 import { activeRuns } from '../lib/run_ledger.mjs';
 import { freshness } from '../native/stamp.mjs';
-import { ago, git, intBranch, nightTrees, parseFlags, reportOf, table } from './lib.mjs';
+import { ago, git, intBranch, nightTrees, parseFlags, porcelainPath, reportOf, table } from './lib.mjs';
 
 const USAGE = 'usage: node tools/night/night.mjs status --night=<name> [--base=<ref>] [--json]';
 const SPEC = { night: 'value', base: 'value', json: 'switch' };
@@ -24,7 +24,7 @@ export function laneFacts(w, base, { run = git, now = Date.now(), runs = [], fre
   const dirty = run(w.path, ['status', '--porcelain']).stdout.split('\n').filter(Boolean);
   const report = reportOf(w.path, w.branch);
   const relReport = report ? relative(w.path, report).replace(/\\/g, '/') : null;
-  const committed = relReport ? run(w.path, ['ls-files', '--error-unmatch', relReport]).ok && !dirty.some((l) => l.slice(3) === relReport) : false;
+  const committed = relReport ? run(w.path, ['ls-files', '--error-unmatch', relReport]).ok && !dirty.some((l) => porcelainPath(l) === relReport) : false;
   let native = '?';
   try { native = fresh(w.path).state; } catch { /* not a game tree */ }
   return { lane: w.lane ?? w.branch, branch: w.branch, path: w.path, ahead: count(`${base}..HEAD`), behind: count(`HEAD..${base}`),

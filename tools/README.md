@@ -718,8 +718,10 @@ node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
   (best first). It names a lane with no committed REPORT, no or a broken `frames.json`, a take the list
   names that is not on disk, or more than 3 GB of takes; `--out` writes the page, `--json` feeds one.
 - **rehearse** really merges every lane, in order, into a throwaway worktree in Temp (branch
-  `rehearse-<night>-<pid>`, both removed at the end) and runs the per-lane lint and the debt check there. It
-  does not stop: a conflicting lane is left out and named, a red lint is recorded, the next lane goes on. One
+  `rehearse-<night>-<pid>`, both removed at the end) and runs the per-lane lint, the fast tool tests once
+  and the debt check there. It does not stop: a conflicting lane is left out and named, a red lint is
+  recorded, the next lane goes on. Verdict: `OK`, `NEEDS --debt-reason` (everything merges and lints, the
+  merged debt is over the baseline), or `WOULD STOP` (a conflict, a red lint or red tool tests). One
   run before the merge window lists everything a person will have to settle; `merge --dry-run` is the 6 s
   version that sees textual conflicts only. Without `--lanes` it takes every lane, tooling first. Like the
   merge it says which lanes hold uncommitted work (a builder cut off mid-step): that work is not merged.
@@ -737,7 +739,8 @@ node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
   written canonical; a value both sides changed stops the merge and is named (`flags.alpha.default`). The
   dry run and the commit hook's merge-clash warning judge tables the same way.
 - **clean** lists (and with `--apply` ends) the Godot runs the ledger knows in the integration worktree,
-  runs the Temp sweep, and lists raw `.avi` under the night's `build/` folders.
+  runs the Temp sweep, lists raw `.avi` under the night's `build/` folders and any `rehearse-<night>-*`
+  branch a killed rehearsal left.
 
 **Native DLLs.** They are git-ignored and copied between worktrees, so a build stamps them
 (`project/native/bin/gtai_sim.stamp.json`: the git tree object of `native/` and each DLL's hash):
@@ -749,8 +752,8 @@ node tools/native/sync.mjs [--dry-run]    # copies fresh DLLs + stamp into every
 ```
 
 `wt_init` refuses a donor's stale DLLs (exit 3; `--allow-stale` copies them anyway, loudly), prefers a donor
-with fresh ones, and exits 3 for a tree whose own DLLs are stale. `run_unit` prints a `note:` when the DLLs
-are stale or missing. Measured 2026-12-12: both targets with a cold godot-cpp, `-j4`: 4 min + 4 min.
+with fresh ones, and exits 3 for a tree whose own DLLs are stale. `run_unit` and `run_scenarios` print a
+`note:` when the DLLs are stale or missing. Measured 2026-12-12: both targets with a cold godot-cpp, `-j4`: 4 min + 4 min.
 
 **Temp.** `node tools/merge/sweep.mjs [--older=<minutes>] [--apply]` lists every `gtai-*` leftover with age,
 size and verdict. Stale = older than `--older` (default 360) and owned by no live process (run ledger,

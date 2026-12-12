@@ -12,7 +12,9 @@
 // the integration branch, not main. Lint reads this worktree's pass cache through a copy.
 // `merge --dry-run` is the 6 s version (git merge-tree: textual conflicts only); this one takes a few
 // minutes and also finds what only shows on the merged tree: lint, data tables, the debt ratchet.
-// Exit: 0 every lane merges and lints green and the debt check passes, 1 something would stop the merge, 2 usage.
+// Verdict: OK, NEEDS --debt-reason (everything merges and lints; the merged debt is over the baseline, which
+// the merge folds when given a reason), or WOULD STOP (a conflict, a red lint or red tool tests).
+// Exit: 0 OK, 1 the other two, 2 usage.
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -129,10 +131,12 @@ export function main(argv, { out = console.log, err = console.error, here = film
   const conflicts = rows.filter((r) => r.merge === 'CONFLICT');
   const red = rows.filter((r) => r.lint === 'RED');
   const clean = !conflicts.length && !red.length && debt !== 'OVER the baseline' && tools !== 'RED';
-  out(`rehearse: ${clean ? 'OK' : 'WOULD STOP'}: ${rows.length - conflicts.length} of ${rows.length} lane(s) merge`
+  // Debt alone does not stop a merge that was given a reason for it: say that, not WOULD STOP.
+  const debtOnly = !clean && !conflicts.length && !red.length && tools !== 'RED';
+  out(`rehearse: ${clean ? 'OK' : debtOnly ? 'NEEDS --debt-reason' : 'WOULD STOP'}: ${rows.length - conflicts.length} of ${rows.length} lane(s) merge`
     + `${conflicts.length ? `; conflict: ${conflicts.map((r) => `${r.lane} (${r.files.slice(0, 3).join(', ') || 'see above'})`).join(', ')}` : ''}`
     + `${red.length ? `; lint red after: ${red.map((r) => `${r.lane} (${r.checks.map((c) => c.split(':')[0]).join(', ') || 'see above'})`).join(', ')}` : ''}`
-    + `; tool tests: ${tools}; debt: ${debt}${debt === 'OVER the baseline' ? ' (the merge needs --debt-reason, or shrink what it names)' : ''}`
+    + `; tool tests: ${tools}; debt: ${debt}${debt === 'OVER the baseline' ? ' (give the merge --debt-reason="<why>", or shrink what is named above)' : ''}`
     + `${f.keep ? `; kept ${tree} on ${branch}` : '; the rehearsal worktree and branch are removed'}`);
   return clean ? 0 : 1;
 }

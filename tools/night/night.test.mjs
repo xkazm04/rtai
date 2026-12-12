@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, w
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { ago, defaultOrder, dirtyLanes, nightTrees, parseFlags, reportOf, table, worktrees } from './lib.mjs';
+import { ago, defaultOrder, dirtyLanes, nightTrees, parseFlags, porcelainPath, reportOf, table, worktrees } from './lib.mjs';
 import { main as night } from './night.mjs';
 import { main as status } from './status.mjs';
 import { main as setup, plan } from './setup.mjs';
@@ -382,7 +382,7 @@ test('rehearse: a conflicting lane is left out and named, a red lint is recorded
   assert.ok(log.lines.includes('rehearse: n3-rivet: merge clean, lint green'));
   assert.deepEqual(lints, ['project/g.gd\nproject/same.gd', 'project/c.gd', 'project/r.gd'], 'each lint is scoped to what its lane brought');
   assert.ok(log.lines.includes('rehearse: debt: debt-ratchet: gd_over_200 project/c.gd 0 -> 1'));
-  assert.match(log.lines.at(-1), /^rehearse: WOULD STOP: 3 of 4 lane\(s\) merge; conflict: n3-foes \(project\/same\.gd\); lint red after: n3-cars \(gd-size\); tool tests: green; debt: OVER the baseline \(the merge needs --debt-reason, or shrink what it names\); the rehearsal worktree and branch are removed$/);
+  assert.match(log.lines.at(-1), /^rehearse: WOULD STOP: 3 of 4 lane\(s\) merge; conflict: n3-foes \(project\/same\.gd\); lint red after: n3-cars \(gd-size\); tool tests: green; debt: OVER the baseline \(give the merge --debt-reason="<why>", or shrink what is named above\); the rehearsal worktree and branch are removed$/);
   assert.equal(existsSync(join(tmp, 'gtai-rehearse-n3-77')), false);
   assert.equal(git(r.main, 'branch', '--list', 'rehearse-*'), '');
   assert.equal(worktrees(r.main).some((w) => /rehearse/.test(w.path)), false);
@@ -441,7 +441,7 @@ test('a lint whose only red check is the debt ratchet does not stop the merge (t
   assert.ok(reh.lines.includes('rehearse: n3-gfx: merge clean, lint green but the debt ratchet (lint: debt-ratchet: files_past_soft_cap: 114 -> 115)'), reh.lines.join('\n'));
   assert.ok(reh.lines.includes('rehearse: debt: files_past_soft_cap: 114 -> 115 project/a.gd (212)'));
   assert.ok(reh.lines.includes('rehearse: debt: 1 more line(s) are accepted in tools/debt/accepted.jsonl'));
-  assert.match(reh.lines.at(-1), /^rehearse: WOULD STOP: 1 of 1 lane\(s\) merge; tool tests: green; debt: OVER the baseline \(the merge needs --debt-reason, or shrink what it names\)/);
+  assert.match(reh.lines.at(-1), /^rehearse: NEEDS --debt-reason: 1 of 1 lane\(s\) merge; tool tests: green; debt: OVER the baseline \(give the merge --debt-reason="<why>", or shrink what is named above\)/);
   assert.ok(!/lint red after/.test(reh.lines.at(-1)), 'debt alone is not a red lint');
 });
 
@@ -497,6 +497,8 @@ test('uncommitted work in a lane is said before a merge or a rehearsal; rehearse
   const trees = nightTrees(r.main, 'n3');
   assert.deepEqual(defaultOrder(trees), ['n3-tooling', 'n3-cars', 'n3-gfx']);
   assert.deepEqual(dirtyLanes(trees, ['n3-gfx', 'n3-cars']).map((d) => [d.branch, d.files]), [['n3-gfx', 2]]);
+  assert.deepEqual(dirtyLanes(trees, ['n3-gfx'])[0].sample.split(', ').sort(), ['project/g.gd', 'project/half.gd'], 'whole paths: the first porcelain line arrives trimmed');
+  assert.deepEqual(['M project/a.gd', ' M project/a.gd', '?? project/a.gd', 'MM project/a.gd', 'R  old.gd -> project/a.gd', 'A  "project/a.gd"'].map(porcelainPath), Array(6).fill('project/a.gd'));
   const dry = say();
   merge(['--night=n3', '--lanes=cars,gfx', '--dry-run'], { ...dry, here: r.main });
   assert.ok(dry.lines.some((l) => /^merge: note: n3-gfx has 2 uncommitted file\(s\) \(.*\): only what is committed is merged$/.test(l)), dry.lines.join('\n'));

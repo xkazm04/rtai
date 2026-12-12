@@ -188,3 +188,15 @@ Order: 1 (the build runs in the background, -j4, alone), 2, 3, 4, 5.
   a fresh snapshot costs about 30 s create + 15 s first run + 10 s remove. They stay removed at exit; the
   keep switch is one environment line.
 - Also: `run_scenarios` prints the same stale-DLL note as `run_unit`; `night help` lists the six commands.
+- 00:37 commit c7bc3dfde. Hook 10.8 s.
+- 00:39 the real film tool end to end (masters `30`): `film.mjs arena --rev=a1bcdd005` (a commit only this
+  lane has, so no other lane's old code can be in that snapshot): snapshot made, film PASS, exit, and Temp
+  holds no folder, marker or lease of it. The lease code had only run under tests and my probe until now.
+- 00:40 fourth rehearsal, now with no `--lanes` (masters `31`), 3 min 37 s: 10 of 10 merge, tool tests green,
+  the debt is still the one line (`arena_squad.gd` 203 -> 211). It named eight lanes with uncommitted work,
+  and showed a bug of mine in that note: the first path of each list had lost a letter ("roject/...",
+  "ocs/..."), because the git helper trims its output and the first porcelain line arrives one column short.
+  Fixed (`porcelainPath`, tested on every status shape); `status` used the same slice for "is the REPORT
+  committed" and now uses the helper too.
+- The rehearsal's verdict for "everything merges, only the merged debt is over" now reads
+  `NEEDS --debt-reason`, not `WOULD STOP`: the merge folds it when given a reason.
