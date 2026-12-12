@@ -59,20 +59,20 @@ func watch(f: BossFight) -> void:
 	if f.state == BossFight.State.WINDUP and f.t == 1:
 		rhythm.blow()
 		_relax(f)
+		_blocked = brain.blocked if brain != null else 0  # n38: the blow's blocks are counted from here
 	if f.state == BossFight.State.RECOVER and f.t == 1 and a != null:
 		var parried: bool = _was_state == BossFight.State.ACTIVE and _was_t < a.active
 		var blocked: bool = brain != null and brain.blocked > _blocked
 		met = KingMemory.outcome(f.landed, parried, blocked)
 		memory.note(f.spec, a, met)
-		if met == KingMemory.LANDED:
-			rhythm.landed()  # n38: he presses on a Rivet who did not defend
+		if met == KingMemory.LANDED or met == KingMemory.BLOCKED:
+			rhythm.landed()  # n38: he presses on a Rivet who did not parry or dodge
 		_adapt(brain)
 	stagger.tick(f, met, f.was_met and not f.landed)
 	var km: KingMoves = f.moves as KingMoves
 	if km != null and km.car_at != Vector2.INF:  # on foot
 		@warning_ignore("return_value_discarded")
 		shrug.tick(f, stagger.reeling())
-	_blocked = brain.blocked if brain != null else 0
 	_freed = _freed or (f.state == BossFight.State.IDLE and _was_state != BossFight.State.IDLE)
 	_was_state = f.state
 	_was_t = f.t

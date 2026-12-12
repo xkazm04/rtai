@@ -137,3 +137,28 @@ func test_a_landed_blow_gives_back_its_place_in_the_burst() -> void:
 func test_the_shipped_rhythm_presses_on_a_hit() -> void:
 	var on: bool = KingDuel.shipped().rhythm.get("landed_free", false) == true
 	assert_true(on)
+
+
+func test_a_blow_blocked_in_its_active_window_is_remembered_as_blocked() -> void:
+	var f: BossFight = _fight()
+	var w: KingWits = _wits(f)
+	f.attack = f.spec.attacks[&"press_jab"]
+	f.state = BossFight.State.WINDUP
+	f.t = 1
+	w.watch(f)
+	f.state = BossFight.State.ACTIVE
+	f.t = f.attack.active
+	f.landed = true  # a block still chips: the blow counts as landed in the fight
+	w.watch(f)
+	f.brain.blocked += 1  # BossGuard.meet on the active window's last tick
+	w.watch(f)
+	f.state = BossFight.State.RECOVER
+	f.t = 1
+	var string: int = w.rhythm.string
+	w.watch(f)
+	assert_eq(w.met, KingMemory.BLOCKED, "n37 scored it as landed: the block was seen a tick late")
+	assert_eq(
+		w.rhythm.string,
+		maxi(string - 1, 0),
+		"a block does not earn his breath: only a parry or a dodge"
+	)
