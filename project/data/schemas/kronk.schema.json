@@ -273,6 +273,13 @@
     "press": {
       "additionalProperties": false,
       "properties": {
+        "advance": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
         "cancel_cd_s": {
           "maximum": 30,
           "minimum": 0,
@@ -328,6 +335,7 @@
         }
       },
       "required": [
+        "advance",
         "cancel_cd_s",
         "cancel_m",
         "fresh",

@@ -86,8 +86,11 @@ func _tell(f: BossFight, moves: KronkMoves, target: Vector2) -> void:
 	if f.t == 1:
 		_begin(f, moves, target, reach)
 	var free: bool = f.t < lock_t if reach else (tuning.lock_s.has(a.id) and not f.locked)
-	if not free:
-		_brake(moves.tuning)
+	if not free:  # locked; the far blows (`advance`) still come on while the magnet charges
+		if a.id in tuning.advance:
+			_walk(f, moves, target)
+		else:
+			_brake(moves.tuning)
 		return
 	var reach_m: float = maxf(moves.tuning.reach_max_m, a.max_m) if reach else a.range_m
 	if f.body.pos.distance_to(target) > reach_m + tuning.cancel_m:

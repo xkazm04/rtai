@@ -254,3 +254,20 @@ c6 (reel 0.8) in brackets:
 The duel bot does not use the extra 0.4 s. Its own swing cadence caps its damage, so a longer reel only adds
 calm. Reverted to 0.8. Defence pays on Kronk in damage taken (about 30 against 165-175) and in stance breaks;
 it does not pay in time-to-kill by more than seed noise. Gap 5 says not to chase ttk, so I leave it there.
+
+## 04:10 full human-bot fight (`build/film/c8-full`, 80 s of film)
+
+He is down at tick 4003 (66.7 s): 4 stance breaks and finishers, 1 Rivet death (the respawn walk back is the
+core lane's), the storm at about 45 s, and one magnet jam. Keeper: `gtai-masters/n38/kronk/c1_...`. In the
+sheet he is never a ghost now, he moves along the street with the fight, and the magnet is up, over Rivet or in
+the ground at every sample. There is no frame of him standing with his arms at rest while Rivet is in reach.
+
+## 04:15 cycle 9: he comes on through his far blows (commit after this entry)
+
+Design idea (gap 2, against a runner): through the pull's and the hurl's tells he stood still at range, and
+against the kiter that was the meter's 0.45. `press.advance` (`magnet_pull`, `scrap_hurl`): he walks on at half
+pace through those whole tells. The zone stays where the tell began (the blow is fixed from its first tick, as
+before).
+- n38-c10f, kite seeds 1-2: still_share 0.45 -> 0.34-0.37; taken 244 (c6f 255, base 245); 4 deaths (3); 1 of 2
+  downed (1 of 2). Kiting stays the slow way.
+- n38-c10, humanduel seeds 1-3: ttk 72.8, taken 186.9, 3 deaths, still_share 0.35-0.36 (noise against c6).

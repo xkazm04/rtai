@@ -27,6 +27,9 @@ var turn_k: float = 0.5
 var walk_from_k: float = 0.5
 ## The reaction triggers (BossReactions `on`) he answers only from what he sees once he is free.
 var fresh: Array[StringName] = []
+## Rows he walks on through for their whole tell (the far blows: he comes on while the magnet
+## charges or the halo gathers, and the blow comes from where he started).
+var advance: Array[StringName] = []
 ## A parried blow sets his recovery back this long (s): the stagger.
 var reel_s: float = 0.0
 var errors: Array[String] = []
@@ -52,6 +55,8 @@ static func from_table(t: DataTable) -> KronkPressTuning:
 	s.turn_k = t.num(p, "turn_k")
 	s.walk_from_k = t.num(p, "walk_from_k")
 	s.reel_s = t.num(p, "reel_s")
+	for row: Variant in t.array(p, "advance"):
+		s.advance.append(StringName(str(row)))
 	for row: Variant in t.array(p, "fresh"):
 		s.fresh.append(StringName(str(row)))
 	s.errors = t.errors()

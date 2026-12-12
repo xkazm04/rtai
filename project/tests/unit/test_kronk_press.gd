@@ -181,3 +181,15 @@ func test_a_swing_seen_mid_blow_is_let_go_so_he_answers_what_he_sees_once_free()
 	assert_eq(row.ready, 0, "no cooldown started")
 	assert_eq(r.missed, 0, "not a miss")
 	assert_eq(_moves.press.unseen, 1)
+
+
+func test_he_comes_on_through_a_far_blows_whole_tell() -> void:
+	assert_true(&"magnet_pull" in _p.advance)
+	var a: BossAttack = _begin(&"magnet_pull", Vector2(16.0, 0.0))
+	_fight.locked = a.lead > 0  # as BossBrain.idle does: a led row is fixed from its first tick
+	var zone: Vector2 = _fight.origin
+	while _fight.state == BossFight.State.WINDUP:
+		_step(Vector2(16.0, 0.0))
+	assert_gt(_fight.body.pos.x, 0.3, "he walked on while the magnet charged")
+	assert_eq(_fight.origin, zone, "the pull comes from where its tell began")
+	assert_eq(_fight.attack, a)
