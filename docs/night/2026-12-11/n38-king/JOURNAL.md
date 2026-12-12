@@ -138,3 +138,11 @@ faster) and `hug` (should lose more).
 - Seeds 1-3, c3 -> c6 (`build/bosses/n38-c6`): humanduel taken 137.7 -> 158.5, ttk 61.3 -> 62.3, deaths 3 -> 3;
   duel 10.3 -> 10.5 (never hit, so untouched: seed 1 is the same fight); hug 304.7 -> 284.0 (noise band: the
   hugger is hit by the car and the gang as much as by his blows on foot). Kept.
+
+### Cycle 7 (04:30-04:45): the blows his plates do not throw
+- With the pose cards in, the coin toss (a 70 degree fan to 19 m, the blow that lands most on a circler) and the
+  decree blast wore the same wind-up pose as the plate jab: with the zones off a jab at arm's length and a fan that
+  reaches the far kerb looked alike until they landed.
+- Built (render only): coins gather and swirl in at his throwing hand through the coin toss's tell, fanned and still
+  once his aim is set; vermilion sound arcs grow off his megaphone through the decree's tell. Filmed the toss (kite
+  bot, seed 1): visible at 40 px/m, small. The decree did not come up in that take: not seen on film.

@@ -8,8 +8,7 @@ extends Node2D
 ## - crush: both plates draw back wide and tremble through the long tell, then drive through;
 ## - sweep: both plates stand out at his sides and whip one full turn with his spin;
 ## - slam: the tell's raised plates (KingAccents) come down flat on the ring; ram: one in front.
-## DOWN (the stance broke), three coins circle his crown. The plate is the court's art for this
-## view's pitch (KingArt.part), else a gold slab.
+## DOWN, coins circle his crown. The plate is the court's art (KingArt.part), else a gold slab.
 
 const GOLD: Color = Color("#D9A933")
 const GOLD_HI: Color = Color("#F6D678")
@@ -90,6 +89,7 @@ func _draw() -> void:
 	)
 	if not busy and _breathing() > 0:
 		KingSigns.coin_flip(self, at, fight.t)
+	KingHandTells.draw(self, fight, at)  # n38: the coin toss's and the decree's own tells
 	if style == &"" or not busy:
 		return
 	var k: float = _progress(a)
