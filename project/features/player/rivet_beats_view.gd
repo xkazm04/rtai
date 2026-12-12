@@ -25,6 +25,7 @@ var _melee_blocks: int = 0
 var _starts: int = 0
 var _hp: float = 0.0
 var _rolling: bool = false
+var _alive: bool = true
 var _pos: Vector2 = Vector2.ZERO
 var _step: Vector2 = Vector2.ZERO
 ## A signal started a beat inside this tick: it draws its first tick before it ages.
@@ -91,6 +92,14 @@ func _listen() -> void:
 
 func _poll() -> void:
 	var rivet: Fighter = _arena.rivet
+	if rivet.alive() != _alive:
+		_alive = rivet.alive()
+		var blow: Vector2 = rivet.hurt_dir if rivet.hurt_dir != Vector2.ZERO else -rivet.facing
+		if _alive:
+			feel.start(RivetBeats.Beat.NONE)
+		else:
+			feel.on_death(_screen(blow))
+		_fresh = true
 	if rivet.hp < _hp - 0.001 and rivet.alive():
 		var along: Vector2 = rivet.hurt_dir if rivet.hurt_dir != Vector2.ZERO else -rivet.facing
 		feel.on_hurt(_screen(along), clampf((_hp - rivet.hp) / HEAVY_HP, LIGHT, 1.0))

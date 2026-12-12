@@ -5,11 +5,12 @@ extends RefCounted
 ## the cross-block up and flares the collar (PARRY), a parry in its first ticks shoves INTO the
 ## blow and pops (PERFECT), an opening he earned holds him crouched and leaning at the foe with
 ## the collar pulsing (READY: "now"), the swing he answers with pulls back (WIND), throws his
-## weight through it (LUNGE) and hangs on the contact (IMPACT), and a blow that lands tips him
-## the way it travelled (HURT). Render only: the view (RivetBeatsView) feeds it what the sim did,
-## RivetFrames and PlayerGuardView draw it. The lean is RivetLean's: a shear about the boot line.
+## weight through it (LUNGE) and hangs on the contact (IMPACT), a blow that lands tips him the
+## way it travelled (HURT), and the one that kills him drops him with a bounce (DEATH). Render
+## only: the view (RivetBeatsView) feeds it what the sim did, RivetFrames and PlayerGuardView
+## draw it. The lean is RivetLean's: a shear about the boot line.
 
-enum Beat { NONE, BLOCK, PARRY, PERFECT, READY, WIND, LUNGE, IMPACT, HURT }
+enum Beat { NONE, BLOCK, PARRY, PERFECT, READY, WIND, LUNGE, IMPACT, HURT, DEATH }
 
 const FLAG: String = "--rivet-feel"
 const UMBRELLA: String = "--n39"
@@ -26,6 +27,7 @@ const LENGTH: Dictionary[int, int] = {
 	Beat.LUNGE: 12,
 	Beat.IMPACT: 16,
 	Beat.HURT: 14,
+	Beat.DEATH: 1 << 20,
 }
 ## A blow at least this heavy (RivetBeats.weight) flings his arms wide for STAGGER_TICKS.
 const HEAVY: float = 0.75
@@ -51,8 +53,12 @@ var sway: Vector2 = Vector2.ZERO
 var swinging: bool = false
 ## The view: he stands still with no clip playing, so READY may take the crouch.
 var posed: bool = false
-## An opening came while a PERFECT still played: READY follows it.
-var _opening: bool = false
+## Ticks the opening he earned is still live: every swing of his in it is an answer.
+var open_left: int = 0
+## The cell the contact froze on (RivetBeatsDraw holds it through IMPACT_HOLD); -1 = not taken.
+var held_frame: int = -1
+var held_cells: int = 0
+var held_flip: bool = false
 
 
 ## The flag: on with `--rivet-feel=on`, or under the umbrella unless `--rivet-feel=off` is given.
@@ -70,20 +76,22 @@ static func strikes() -> bool:
 func start(next: Beat, toward: Vector2 = Vector2.ZERO) -> void:
 	beat = next
 	age = 0
-	_opening = _opening and next == Beat.PERFECT
+	held_frame = -1
 	if toward.length_squared() > 0.0001:
 		dir = toward.limit_length(1.0)
 
 
 ## One sim tick.
 func step() -> void:
+	open_left = maxi(open_left - 1, 0)
 	if beat == Beat.NONE:
 		return
 	age += 1
 	if age < LENGTH[beat]:
 		return
-	if beat == Beat.PERFECT and _opening:
-		start(Beat.READY)
+	if open_left > 0 and beat in [Beat.PERFECT, Beat.WIND, Beat.LUNGE]:
+		start(Beat.READY)  # the opening is still live: back to the stance, what is left of it
+		age = LENGTH[Beat.READY] - open_left
 	else:
 		start(Beat.NONE)
 
@@ -96,19 +104,20 @@ func on_guard(parry: bool, fresh: bool, toward: Vector2, hard: float = 1.0) -> v
 
 ## A foe's stance broke (an opening to finish him). `evaded`: Rivet rolled through the blow.
 func on_opening(evaded: bool, toward: Vector2) -> void:
+	open_left = LENGTH[Beat.READY]
 	if beat == Beat.PERFECT:
-		_opening = true
 		return
 	if evaded:
 		start(Beat.PERFECT, toward)
-		_opening = true
 	elif beat not in [Beat.WIND, Beat.LUNGE, Beat.IMPACT]:
 		start(Beat.READY, toward)
 
 
-## His own melee swing: `began` on its first tick, `cutting` while its active ticks run.
+## His own melee swing: `began` on its first tick, `cutting` while its active ticks run. Every
+## swing while the opening is live is an answer (a blade chain's first cut may not be the one that
+## lands it).
 func on_swing(began: bool, cutting: bool, toward: Vector2) -> void:
-	if began and (beat == Beat.READY or (beat == Beat.PERFECT and _opening)):
+	if began and open_left > 0 and beat not in [Beat.IMPACT, Beat.HURT]:
 		start(Beat.WIND, toward)
 	elif cutting and beat == Beat.WIND:
 		start(Beat.LUNGE, toward)
@@ -116,12 +125,14 @@ func on_swing(began: bool, cutting: bool, toward: Vector2) -> void:
 
 ## The answering blow landed.
 func on_finish(toward: Vector2) -> void:
+	open_left = 0
 	start(Beat.IMPACT, toward)
 
 
 ## A blow cost him hp; `along` is the way it travelled, `hard` its weight (0..1).
 func on_hurt(along: Vector2, hard: float = 1.0) -> void:
 	weight = hard
+	open_left = 0
 	start(Beat.HURT, along)
 
 
@@ -131,6 +142,13 @@ func drift(acc: Vector2) -> void:
 	sway = sway.lerp(target, SWAY_EASE)
 	if sway.length_squared() < 0.000004:
 		sway = Vector2.ZERO
+
+
+## The blow that killed him: he drops with a bounce and the collar flickers out. Holds until the
+## view sees him alive again.
+func on_death(along: Vector2) -> void:
+	open_left = 0
+	start(Beat.DEATH, along)
 
 
 ## READY ends early (he rolled, raised the guard again, walked off, the foe got up).

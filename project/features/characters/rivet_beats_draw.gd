@@ -42,9 +42,28 @@ static func card(rig: CutRig, item: Sprite2D) -> void:
 		return
 	grade(item)
 	lean(rig, item)
+	_hang(item, feel)
 	if feel.beat != RivetBeats.Beat.NONE and not rig.dead:
 		item.global_position += RivetBeatPose.slide(feel) * CharacterRigs.PX_PER_M
-	glow(item, RivetBeatPose.glow(feel) if item.self_modulate.a > 0.0 and not rig.dead else 0.0)
+	var lit: bool = (
+		item.self_modulate.a > 0.0 and (not rig.dead or feel.beat == RivetBeats.Beat.DEATH)
+	)
+	glow(item, RivetBeatPose.glow(feel) if lit else 0.0)
+
+
+## The contact's hang: through IMPACT_HOLD the figure stays on the cell the blow landed in (his
+## body's own pause; the screen's hit-stop is the impact lane's).
+static func _hang(item: Sprite2D, feel: RivetBeats) -> void:
+	if feel.beat != RivetBeats.Beat.IMPACT or feel.age >= RivetBeats.IMPACT_HOLD:
+		return
+	var cells: int = item.hframes * item.vframes
+	if feel.held_frame < 0 or feel.held_cells != cells:
+		feel.held_frame = item.frame
+		feel.held_cells = cells
+		feel.held_flip = item.flip_h
+	else:
+		item.frame = feel.held_frame
+		item.flip_h = feel.held_flip
 
 
 ## Levels a sheet painted off his colours (GRADE); the alpha is the guard pose's and stays.
@@ -64,7 +83,7 @@ static func lean(rig: CutRig, item: Node2D) -> void:
 ## The beat and his sway as (shear in radians, x factor, y factor); NO_SHAPE at rest.
 static func shape(rig: CutRig) -> Vector3:
 	var feel: RivetBeats = of(rig)
-	if feel == null or rig.dead:
+	if feel == null or (rig.dead and feel.beat != RivetBeats.Beat.DEATH):
 		return NO_SHAPE
 	var size: Vector2 = RivetBeatPose.scale(feel)
 	if rig.clips.rolling():  # the roll ball only pops: a shear would bend its spin

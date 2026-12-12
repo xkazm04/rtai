@@ -92,7 +92,7 @@ umbrella on / lane flag off wins; flag-off hash size).
 Gates after it, flag off: `run_scenarios.mjs --changed` 40 passed (no digest moved),
 `run_unit.mjs --changed` 2459 passed, 0 failed.
 
-## Cycle 4 (23:12 - 23:30): his weight, a heavy blow, the pink walk; one tape for before | after
+## Cycle 4 (23:12 - 23:20): his weight, a heavy blow, the pink walk; one tape for before | after
 
 - Sheet grade: the three bright p55 grids are multiplied to the other sheets' mean (per channel
   0.79 / 0.83 / 0.75). Filmed (t388-391, t966-976): he no longer turns pink when he walks with the
@@ -105,3 +105,22 @@ Gates after it, flag off: `run_scenarios.mjs --changed` 40 passed (no digest mov
 - The flag turned out to move the fight once the input half landed (the bots press attack under
   the guard), so a before | after at one seed no longer matched tick for tick. `--rivet-feel=draw`
   plays the body without the input half: before = off, after = draw, one tape.
+
+## Cycle 5 (23:20 - 23:45): the answer is the swing that lands; death
+
+- Paired the riposte frame by frame (kronk seed 1, off | draw, t112-139). The wind-up and lunge
+  played on the blade chain's FIRST cut (t117, 1 hp), and the cut that takes the opening (t129,
+  21 hp) came after the lunge beat had run out: the heavy swing was the wrong one. Now every swing
+  while the opening is live is an answer (open_left counts the opening down; a missed cut goes
+  back to the stance), and the opening closes when the answer lands.
+- The answer is heavier: pulls back 0.12 m and squashes 12 % in the wind-up, comes 0.20 m forward
+  and 8 % bigger in the cut, and on the landing the figure HANGS on its contact cell for 5 ticks,
+  14 % bigger, with a shudder, collar at full (t129-133 on: one cell; off: the cells run on).
+- Death, base (press bot, kronk seed 1, t765): standing at t764, the sprawl cell at t765, nothing
+  between. On: he lands stretched (130 %), squashes to 86 % in 5 ticks, settles by tick 14, and the
+  collar gutters twice and goes dark. Still one cell: a real fall needs drawn cells.
+- Not seen on film: the READY crouch. Every bot swings or walks inside the opening, so the stance
+  showed only as the lean and the pulsing collar (t966-976). Unit-tested; the owner sees it by
+  standing still after a perfect parry.
+- Still there on the base and with the flag: one frame of the idle / walk cell between two chained
+  claw swings (t117, t125, t134).
