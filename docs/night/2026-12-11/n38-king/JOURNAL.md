@@ -173,3 +173,31 @@ faster) and `hug` (should lose more).
 - 05:40: the reel row landed (art sub-agent: 2 images, 9 of 15 in all; reel B kept, A clipped its cell). Filmed a
   parried jab at 64 px/m: he is thrown sideways with the crown sliding and coins popping, and Rivet's hits land in
   it; the ordinary recovery keeps the slump. Scenarios (`--changed`) at 05:30: 19 passed.
+
+### Final numbers (05:28-06:10, the build of `f6a720320`; every later change is render only)
+`evidence/bosses/n38-final-king.json`, seeds 1-3, against n37-final (the base's sim):
+
+| bot | downed | ttk s | taken | deaths | picks/min | entropy bits | dead time (<0.5 / 0.5-1 / 1-2 / >=2 s) |
+|---|---|---|---|---|---|---|---|
+| humanduel | 3/3 -> 3/3 | 61.4 -> 68 | 143.2 -> 152.5 | 3 -> 3 | 28.8 -> 28.7 | 3.134 -> 3.629 | 66/13/30/4 -> 50/22/46/4 |
+| duel | 3/3 -> 3/3 | 58.8 -> 55.7 | 25.1 -> 21.9 | 0 -> 0 | 31.6 -> 28.7 | 3.245 -> 3.281 | 65/19/29/2 -> 37/16/41/2 |
+| orbit | 3/3 -> 3/3 | 144.3 -> 155 | 90 -> 142.7 | 1 -> 3 | 22.9 -> 23.6 | 3.532 -> 3.579 | 73/46/85/3 -> 89/50/82/11 |
+| hug | 3/3 -> 3/3 | 146.8 -> 152.8 | 252.7 -> 278.7 | 5 -> 6 | 27.6 -> 27.7 | 3.504 -> 3.622 | 103/35/82/10 -> 86/81/70/15 |
+| kite | 3/3 -> 3/3 | 140.5 -> 148.2 | 150 -> 168 | 1 -> 3 | 20.7 -> 22.3 | 3.409 -> 3.511 | 83/33/76/3 -> 89/43/79/9 |
+
+- The perfect parrier wins fastest (55.7 s, against the human bot's 68.0) and takes a seventh of what the human bot
+  takes; every exploit style takes more and dies more. Every bot still downs him 3 of 3.
+- Worse: dead stretches of 2 s or more grew for the circling and kiting styles (orbit 3 -> 11, kite 3 -> 9). The car
+  tracking (c8) drops tells a kiter leaves, and a dropped tell is a gap before the next pick. Not chased: a sim change
+  now would void these numbers before the close.
+
+### Cycle 11 (06:15-06:35): a dropped blow turns into the charge (tried, reverted)
+- Design idea: the final numbers showed more dead stretches of 2 s or more for the circler and the kiter; a blow he
+  drops because Rivet left would turn at once into the blow that answers leaving (`royal_charge` on foot,
+  `hunt_ram` on the car), when ready and in its band.
+- Seed 1 of every bot: it fired once in four fights (the car's drops are mostly the ram itself, on its own cooldown,
+  and on foot the charge was cooling or out of band), yet it moved the human bot's fight by RNG divergence alone
+  (taken 136 -> 224). Too rare to show, impossible to measure at this size: stopped the run, reverted.
+- Also filmed the final build's whole human-bot fight (seed 1, 80 s, king cam): `gtai-masters/n38/king/final/`. After
+  Rivet's death at about 0:30 the King walks out to meet him and the fight runs on the plaza's edge for ~25 s (the
+  core lane's respawn distance is the cure).
