@@ -40,6 +40,7 @@ func mount(session: ArenaSession, spec: BossSpec, phase: int) -> void:
 	var floor_rect: Rect2 = stage.plan.area(String(spec.arena.area)).rect
 	var at: Vector2 = floor_rect.get_center()
 	BossFloor.clear(stage)
+	clear_pit(stage)
 	spec.apply_repair(stage.arena.tuning)
 	stage.arena.rivet.pos = at + spec.arena.rivet_at
 	stage.plan.rivet_start = stage.arena.rivet.pos
@@ -50,6 +51,17 @@ func mount(session: ArenaSession, spec: BossSpec, phase: int) -> void:
 	fight.start(phase)
 	_last_hp = fight.body.hp
 	stage.arena.announce_boss(ID)
+
+
+## BossFloor removes occupants but leaves the pit's stacked crates and cover in place.
+## Rebuild only this session's static collisions, retaining the shared walls object.
+static func clear_pit(stage: ArenaStage) -> void:
+	for site: ArenaStation in stage.stations.stations:
+		if site.id == "pit":
+			site.props.clear()
+	var floor_walls: ArenaWalls = ArenaWalls.from_stations(stage.stations, stage.plan.base)
+	stage.walls.boxes.assign(floor_walls.boxes)
+	stage.walls.kinds.assign(floor_walls.kinds)
 
 
 func step(stage: ArenaStage, tick: int) -> void:

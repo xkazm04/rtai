@@ -34,7 +34,7 @@ the true same-fight baseline. Compare deaths as well as downs since the arena
 allows retries. The bot reads sim geometry, so only a person can judge whether
 the poses actually teach the timing.
 
-## 01:36 ? cycle 1 ? Give the parry the rest of the phrase
+## 01:36 / cycle 1 / Give the parry the rest of the phrase
 
 Built the dev entry, stand-in card, local table and hook. The stance hook tells
 me a parry actually landed. A roll has to meet the blow or leave a threatened
@@ -50,14 +50,14 @@ mostly covered in white effects. In v1 a white parry at the opening drive
 leaves Latch sideways at Rivet's feet with the whole back exposed. The engine
 logged a follow-up at tick 51. I can pick out the carrier's twist at 2 s
 and the fall away at 10 s. Too small next to Rivet, especially in the crouch.
-At 3?8 s both keep sliding up the same line. Worst: the twist plays again
+At 3-8 s both keep sliding up the same line. Worst: the twist plays again
 and again. The impact counter overrides the opener AND the chain. It also
 erases the second phase against both duel bots.
 
-Seeds 1?3, 160 s, zones off, 0 script errors. Torque reference ? first Spar
-is a comparison across different fights. Human 81.1 ? 53.6 s, taken 213.1 ?
-185.6, deaths 5 ? 4, entropy 2.42 ? 0.322 (111 hinges in 118 picks).
-Perfect 61.6 ? 41.4 s, taken 26.8 ? 13.6, no deaths, 83 hinges in 86 picks.
+Seeds 1-3, 160 s, zones off, 0 script errors. Torque reference -> first Spar
+is a comparison across different fights. Human 81.1 -> 53.6 s, taken 213.1 ->
+185.6, deaths 5 -> 4, entropy 2.42 -> 0.322 (111 hinges in 118 picks).
+Perfect 61.6 -> 41.4 s, taken 26.8 -> 13.6, no deaths, 83 hinges in 86 picks.
 Hug survives (12 taken, 64 dodge openings per seed). Pressure never downs
 Latch and dies 39 times. Blind rolls down him after 21 deaths. Gun styles
 have identical seeds in this deterministic drill. The three seeds matter
@@ -70,7 +70,7 @@ Changed GUT 47/47, changed scenarios 37/37, tool subset 9/9. Full lint passed
 both via the acceptance ledger, checked the ratchet green. Heavy queue time
 made this cycle 93 min. The worktree also selects the base tell-zones diff.
 
-## 01:55 ? cycle 2 ? The spring must rewind
+## 01:55 / cycle 2 / The spring must rewind
 
 5ccc03cc3 passed all 22 hook checks. The hook warned about the n38-base-torque
 filename also used by two lanes. Renamed that evidence to n38-spar-reference-torque
@@ -85,16 +85,47 @@ close before it can swing again. Retain a protected minimum breath.
 recovery. Pressure can bring the next pair forward, never spend the recovery.
 Phase one alternates the face and edge. Phase two catches high after the edge.
 Seed 1 at 64 px/m, same 18 s, now has a square check at 185 then a sweep at
-237. The 4?6 s beat resolves with a distinct change in facing and a parry.
-Across three runs human repeat 90.5% ? 0, entropy 0.322 ? 1.684, quiet buckets
-118/0/0/0 ? 98/19/0/0, deaths 4 ? 4. Perfect wins three without dying, four
-moves seen. Hug 12 ? 60 taken, still no deaths. Orbit now gets 100 drives per
+237. The 4-6 s beat resolves with a distinct change in facing and a parry.
+Across three runs human repeat 90.5% -> 0, entropy 0.322 -> 1.684, quiet buckets
+118/0/0/0 -> 98/19/0/0, deaths 4 -> 4. Perfect wins three without dying, four
+moves seen. Hug 12 -> 60 taken, still no deaths. Orbit now gets 100 drives per
 seed and little else. Keep the improvement up close. All 24 runs script-clean,
 49/49 changed GUT, lint 22/22, scenarios 37/37.
 
 Worst thing left on film: the held door disappears behind Rivet. Counted a
 proxy for this in the probes: within 3 m while both live, abs(dx) < 1.15 m
 and abs(dy) < 2.2 m. This is potential overlap, not an occlusion test.
-First ? second opening film 223/427 ? 198/426 close tell ticks overlapping.
+First -> second opening film 223/427 -> 198/426 close tell ticks overlapping.
 The 15 s phase-two take, also seed 1, has 275/366. Look at t696 or the
 last row of the sampled frames. Next: use the space alongside Rivet.
+
+## 02:51 / cycle 3 / Keep two silhouettes in the exchange
+
+Rechecked c4444f29f. On entering the heavy at t185 in the phase-two film
+the horizontal gap is only 0.43 m. The hook's approach is axial throughout
+a tell and the between-pick circle can carry him straight behind Rivet.
+Try a short outside step while loading, giving priority to the closing
+distance and giving up all course changes at the plant. Compare the same
+two 64 px/m films and check whether he starts sliding or avoiding contact.
+
+03:28 CET. Resumed in this slot with the step and the pit edit staged, 11/24
+numbers rows saved, films v2, v3, catch2, catch3 and floor3 present. Rechecked
+the films and ran the probe audit. In the first 18 s, potential overlap during
+a close tell went from 198/426 to 0/426. The attacks begin on the same ticks.
+In the 15 s catch take it went from 275/366 to 28/365 with the step, then
+0/366 with the pit cleared as well. At 7-10 seconds Rivet now swings towards
+a visible shield on the right. The white swing still cuts across the drawing,
+particularly during the first held beat. The stock pit's crate stack looked
+like something to hide behind and crowded a pass at the bottom of the screen.
+The clean pit is worth keeping. Checked 51/51 changed GUT including wall
+identity, fresh arena, tangent, spacing and frozen plant. Resuming the missing
+rows under the governor using the same numbers runner functions.
+
+03:59. Finished all 24 rows, zero script errors. Human taken remained 179.2,
+four deaths, no repeats, win time 57.4 ? 57.6 s. Perfect 3/3 with zero deaths.
+Without the crates, hug taken fell 60 ? 12. Kite now sees Drive on 345/357
+picks. Orbit faces the same issue. Keep the outside step for the substantial
+improvement on film. Checked 51/51 changed units, 22/22 lint and 37/37
+changed scenarios. Accepted the local increase to 519 lines under the same
+December expiry. Next, watch whether a committed drive takes him so far past
+a runner that another drive becomes his only choice.

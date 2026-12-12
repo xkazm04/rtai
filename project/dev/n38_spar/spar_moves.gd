@@ -1,7 +1,6 @@
 class_name SparMoves
 extends BossMoves
-## Latch's spring. A pair in double, a three-beat return in catch. A defence that earns
-## the floor cuts off the remaining beats. An escaped tell costs the approach again.
+## Latch's spring. A timed defence steals the remaining beats of a pair or triple.
 
 const KNOCK: StringName = &"knock"
 const HINGE: StringName = &"hinge"
@@ -54,7 +53,18 @@ func _load(f: BossFight, offset: Vector2, target_r: float) -> void:
 			beat = 0
 			f.body.pos += offset.normalized() * step
 		return
-	f.body.pos += offset.normalized() * minf(step, travel)
+	var move: Vector2 = offset.normalized() * minf(step, travel)
+	if travel < step and remain > 0:
+		move += outside(offset, side) * step * BossAttack.opt(f.spec.brain, "strafe_k", 0.0)
+	f.body.pos += move.limit_length(step)
+
+
+## Step round the near shoulder while bodies line up. Tangential motion preserves reach.
+static func outside(offset: Vector2, preferred: float) -> Vector2:
+	var across: Vector2 = offset.normalized().orthogonal()
+	var hand: float = -signf(offset.x * across.x)
+	var weight: float = 1.0 - smoothstep(0.9, 1.6, absf(offset.x))
+	return across * (hand if hand != 0.0 else preferred) * weight
 
 
 func _footwork(f: BossFight, offset: Vector2, breathing: bool) -> void:
@@ -69,7 +79,9 @@ func _footwork(f: BossFight, offset: Vector2, breathing: bool) -> void:
 		if gap > f.spec.attacks[DRIVE].max_m:
 			pace *= 1.6
 	else:
-		step += n.orthogonal() * side * BossAttack.opt(f.spec.brain, "strafe_k", 0.0)
+		var cut: Vector2 = outside(offset, side)
+		var arc: Vector2 = cut if cut.length_squared() > 0.1 else n.orthogonal() * side
+		step += arc * BossAttack.opt(f.spec.brain, "strafe_k", 0.0)
 		if breathing:
 			pace *= 0.6
 	f.body.pos += step.limit_length(1.0) * pace * SimClock.TICK_DT

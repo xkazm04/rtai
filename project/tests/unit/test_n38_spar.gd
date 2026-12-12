@@ -40,13 +40,13 @@ func test_face_tracks_until_lock_then_misses_a_late_crossing() -> void:
 	var a: BossAttack = _spec.attacks[SparMoves.KNOCK]
 	_fight.begin(a, Vector2.RIGHT)
 	for t: int in range(1, a.windup - a.lock + 1):
-		_step(t, Vector2.DOWN)
+		_step(t, Vector2.LEFT * 1.8)
 		assert_eq(_fight.locked, t == 24)
-	assert_eq(_fight.aim, Vector2.DOWN)
+	assert_eq(_fight.aim, Vector2.LEFT)
 	var origin: Vector2 = _fight.origin
 	for t: int in range(25, a.windup + a.active + 1):
-		_step(t, Vector2.UP)
-		assert_eq(_fight.aim, Vector2.DOWN)
+		_step(t, Vector2.RIGHT)
+		assert_eq(_fight.aim, Vector2.LEFT)
 		assert_eq(_fight.origin, origin)
 	assert_false(_fight.landed)
 
