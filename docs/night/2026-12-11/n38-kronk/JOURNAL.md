@@ -166,3 +166,19 @@ Design ideas:
   - The cost shows in the dead-time meter: 1-2 s calm stretches 0 -> 35 (duel) and 3 -> 24 (human). Those are
     the reels: a parried blow's recovery is now 1.25-1.7 s. The meter counts them as calm, but they are Rivet's
     turn by design.
+
+## 02:40 films of cycle 4, the next worst thing
+
+- `build/film/c4-storm-kite` (`--phase=2`, kite bot): the kiter runs to the bottom of the street and Kronk ends
+  up at the top of the frame with his body cut off under the boss bar. That is the boss camera's framing of a
+  9 m giant, which the core lane is fixing (a per-boss drawn height). Not mine; noted for the report.
+- `build/film/c4-duel` and `c4-hug`: the worst thing on screen is that **the giant is a ghost for much of the
+  fight**. His drawn body is 8 m tall, so a Rivet anywhere up the floor behind him (the duel bot works his back
+  a lot) faded the whole giant 55 %. Half the duel showed a see-through Kronk.
+
+## 02:45 cycle 5: Rivet behind him is a silhouette, the giant stays solid (commit 3279c5c3d)
+
+Design idea: use the arena's own occlusion language instead of erasing the boss. `KronkXray` (new, view) draws
+Rivet over the giant as `PropOcclusion`'s ink silhouette with its cream rim, as strong as he is hidden. The body
+now fades only 25 % (`KronkCarriage.SEE_THROUGH` 0.55 -> 0.25). Rejected: cutting a hole in the body around
+Rivet. It reads as a bug, and it would need a mask the two-quad drawing does not have.

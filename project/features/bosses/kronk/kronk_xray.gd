@@ -13,12 +13,11 @@ const RIM_PX: float = 1.5
 var view: KronkBodyView = null
 
 
-static func attach(to: KronkBodyView) -> KronkXray:
+static func attach(to: KronkBodyView) -> void:
 	var x: KronkXray = KronkXray.new()
 	x.view = to
 	x.z_index = 3
 	to.add_child(x)
-	return x
 
 
 func _process(_delta: float) -> void:
@@ -35,5 +34,6 @@ func _draw() -> void:
 	var head: Vector2 = feet + Vector2(0.0, -RIVET_H_M * KronkDraw.PX)
 	var fig: PackedVector2Array = PropOcclusion.silhouette(feet, head)
 	draw_colored_polygon(fig, Color(PropOcclusion.SILHOUETTE, PropOcclusion.SILHOUETTE.a * k))
+	@warning_ignore("return_value_discarded")
 	fig.append(fig[0])
 	draw_polyline(fig, Color(PropOcclusion.RIM, PropOcclusion.RIM.a * k), RIM_PX)
