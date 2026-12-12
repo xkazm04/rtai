@@ -3,10 +3,10 @@ extends RefCounted
 ## n38 gap 4, the King's side (--boss-brain, on foot; king.json `defence.shrug`): a stream of hits
 ## does not hold him. Rivet's blows never cancel his (the engine's rule), but between his blows a
 ## Rivet in his face or at his back could chain hits into him until his stance broke. Now, when
-## `hits` close hits land within `within_s` while he is free (between blows, or in a recovery past
-## its punish window and not staggered), he breaks out with `row` (a quick, told shove round his
-## body: the guard takes it, a parry turns it, a step out slips it). Once per `cd_s`. Hits in his
-## stagger or while he is down never count: those windows were earned.
+## `hits` close hits land within `within_s` between his blows, he breaks out with `row` (a quick,
+## told shove round his body: the guard takes it, a parry turns it, a step out slips it). Once per
+## `cd_s`. Hits in his recovery (the player's punish, c3), his stagger or while he is down never
+## count: those windows were earned.
 
 var row: StringName = &""
 ## Hits that count are landed with Rivet this close (m): a stream from the blade, not a gun.
@@ -38,7 +38,7 @@ func tick(f: BossFight, earned: bool) -> bool:
 	if row == &"" or f.brain == null or not f.spec.attacks.has(row):
 		return false
 	var near: bool = f.brain.seen.dist <= near_m
-	if struck and near and not earned and f.state != BossFight.State.DOWN:
+	if struck and near and not earned and f.state == BossFight.State.IDLE:
 		_times.append(now)
 	while not _times.is_empty() and now - _times[0] > within:
 		_times.pop_front()
@@ -53,11 +53,7 @@ func tick(f: BossFight, earned: bool) -> bool:
 
 ## He may break out now: between blows, or in a recovery past its punish window (not staggered).
 static func may_break(f: BossFight, earned: bool) -> bool:
-	if earned:
-		return false
-	if f.state == BossFight.State.IDLE:
-		return true
-	return f.state == BossFight.State.RECOVER and f.t > f.attack.punish
+	return not earned and f.state == BossFight.State.IDLE
 
 
 func telemetry() -> Dictionary:

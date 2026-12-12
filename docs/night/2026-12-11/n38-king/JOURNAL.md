@@ -90,3 +90,12 @@ faster) and `hug` (should lose more).
   recovery pose and the plate knocked wide. Three tries to make the stance coins visible: at n37's 2.5 m they sat on
   his gold chain, at 5.6 / 6.8 m inside his crown; at 9 m they circle his head. Seen on film: the duel bot does not
   use the window in that take (it rolls off after the parry); its faster win comes from the windows it does use.
+
+### Cycle 3 (02:30-02:50): the shrug was his most common move; pistons out of his hem
+- Watched a 40 s human-bot take (seed 2, on foot): `royal_shrug` was 6 of his 17 tells. A break-out that is a third
+  of his moveset is a tic, not an answer, and it took the human bot's punish of his recovery as "a stream".
+  Changed: only hits between his blows count (his recovery is the player's punish window), once per 5 s (was 4).
+  Same seed after: 1 shrug in 18 tells; jabs 6, crush 3, second jab 3, slam 2.
+- The plates' pistons started at his hem (1.05 m), so a jab looked pushed out of his skirt. Under a card they now
+  start at his elbow sockets (5 m of drawn height, 0.9 m out: the pose cells' arm stubs) and slant down to the
+  plate: arms. Still: `gtai-masters/n38/king/c3-pistons/`.

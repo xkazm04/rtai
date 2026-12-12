@@ -19,6 +19,9 @@ const OVER_Z: int = 900  # over every rig, whatever its depth level
 const PLATE_M: Vector2 = Vector2(1.05, 0.95)
 const SHOULDER_M: float = 0.6
 const CHEST_M: float = 1.05
+## n38: under a card the pistons start at his elbow sockets (drawn m up, m out), not his hem.
+const SOCKET_M: float = 5.0
+const SOCKET_SIDE_M: float = 0.9
 const BACK_M: float = 0.45
 const RAISE_M: float = 7.2
 const REACH_K: float = 0.82
@@ -139,8 +142,9 @@ func _knocked(at: Vector2, reach: float, hand: float, k: float) -> void:
 	var p: float = BossView.INK_PX_PER_M
 	var off: float = hand * TURNED_RAD * (1.0 - (1.0 - k) * (1.0 - k))
 	var dir: Vector2 = fight.aim.rotated(off)
-	var shoulder: Vector2 = at + fight.aim.orthogonal() * hand * SHOULDER_M * p
-	plate(shoulder, at + dir * reach * lerpf(1.0, 0.45, k) * p, CHEST_M * (1.0 - 0.5 * k), 1.0)
+	var shoulder: Vector2 = at + fight.aim.orthogonal() * hand * _side() * p
+	var to: Vector2 = at + dir * reach * lerpf(1.0, 0.45, k) * p
+	plate(shoulder, to, CHEST_M * (1.0 - 0.5 * k), 1.0, _socket_h())
 
 
 func _roof() -> Vector2:
@@ -160,11 +164,21 @@ func _progress(a: BossAttack) -> float:
 func _throw(at: Vector2, t: Vector2, hand: float, k: float) -> void:
 	var p: float = BossView.INK_PX_PER_M
 	var aim: Vector2 = fight.aim
-	var shoulder: Vector2 = at + aim.orthogonal() * hand * SHOULDER_M * p
+	var shoulder: Vector2 = at + aim.orthogonal() * hand * _side() * p
 	var to: Vector2 = at + (aim * t.x + aim.orthogonal() * hand * t.y) * p
 	if fight.state == BossFight.State.WINDUP and k > 0.6:  # it strains before it goes
 		to += aim.orthogonal() * sin(float(fight.t) * 2.3) * 1.5
-	plate(shoulder, to, CHEST_M, 1.0 + 0.15 * k if fight.state == BossFight.State.WINDUP else 1.0)
+	var grow: float = 1.0 + 0.15 * k if fight.state == BossFight.State.WINDUP else 1.0
+	plate(shoulder, to, CHEST_M, grow, _socket_h())
+
+
+## Where his pistons start: the elbow sockets under a card, else his shoulders at chest height.
+static func _socket_h() -> float:
+	return SOCKET_M if ViewMode.shared().cards else -1.0
+
+
+static func _side() -> float:
+	return SOCKET_SIDE_M if ViewMode.shared().cards else SHOULDER_M
 
 
 ## A plate at `to` (ground px) drawn `h_m` up, on a piston from `from` (`from_h` m up).

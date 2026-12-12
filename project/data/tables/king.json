@@ -23,7 +23,7 @@
   },
   "defence": {
     "shrug": {
-      "cd_s": 4,
+      "cd_s": 5,
       "hits": 4,
       "near_m": 3.5,
       "row": "royal_shrug",
