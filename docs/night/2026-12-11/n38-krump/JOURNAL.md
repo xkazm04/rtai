@@ -224,3 +224,27 @@ killer) and for the charge and airstrike (their lead IS the read: he aims where 
 - orbit with the 0.6 s lock (s1-2): 0/2, 226 hp, 8 deaths (c2 225.5 / 8): the megaphone lands 13 of 37 (35 %), the horn
   still swings onto a circler for the first 0.4 s of the bellow and then holds. Kept. The c6 humanduel/duel set above ran
   with the 0.4 s lock (megaphone picked once in 3 human fights: no effect there). `evidence/bosses/n38-c6-krump.json`.
+
+## Cycle 7 (04:15-) the general's wind-ups get their own bodies
+
+Premise found while writing krump.md's tell table: on foot, `KrumpGeneral.row` drew EN GARDE through every wind-up, so
+with the zones off the cut, the back-cut, the lunge and the pistol shot all looked the same until they landed (the n37
+fencing bout was judged with the zones on). Gap 1 for the last stand. Built: `KrumpGeneral` reads a third sheet
+(`krump_general_tells.png`: the sabre raised for a cut, the point aimed for a lunge, the pistol aimed) for the wind-up,
+falling back to en garde while the sheet is missing. The same art sub-agent was resumed with `gtai-art/krump-n38/
+BRIEF2.md` (cap: 10 for the round, 3 used). Meanwhile: kite regression run.
+- Six-seed set before the tells (`evidence/bosses/n38-c7-krump.json`, c6 build): humanduel 6/6, 57.8 s, 141 hp, 6 deaths
+  in 6 (1 a fight); duel 5/6 downed, 18 hp, 0 deaths; reels 3.2 / 4.2 a fight, clangs 18.7 / 16. Duel seed 5 NEVER
+  ended: 122 s with nobody moving. Trace (temporary TRACE log, removed): the duel bot wedged behind the wreck and a crate
+  (its walk pinned into a box), out of his sight; the general had fallen back to the middle and waited, as n37 built it
+  for the hub. Showing the bot the way round (sight.way) did not free it (the corner route pointed into the wreck). Fix:
+  a Rivet out of his sight 3 s while ON the floor is hunted: `sight.home` becomes Rivet's spot and he walks round the
+  cover to him (KrumpHook HUNT_TICKS). Seed 5 re-run: downed at 81.6 s, 12 hp. Likely possible on the base too (it needs
+  the wreck to land next to a crate); not proven there.
+- The tells sheet came back after 2 images (5 of 10 used for the round): cut wind-up (sabre raised over the shoulder),
+  lunge wind-up (crouched, point aimed), pistol aimed. Shipped `krump_general_tells.png`; the agent also repacked the
+  suit sheets one pixel lower (soles' bottom edge on row 259, matching FEET_K) and they are updated.
+- Film (`build/film/c7-tells`, last stand, human bot seed 2, 64 px/m; masters `c7_general_windups_*`): the cut is
+  told by the raised sabre (held with the glint on a held beat), the lunge by the crouch and the levelled point, then
+  the cut and the lunge land as before. Before tonight every one of them was told en garde.
+- unit 10/10 (general, suit sheet).

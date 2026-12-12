@@ -38,8 +38,10 @@ func test_he_walks_when_his_feet_step_and_stands_en_garde_near_rivet() -> void:
 	assert_eq(KrumpGeneral.row(_fight, _fence, 9.0, false), KrumpGeneral.NO_ROW, "far off: at ease")
 
 
-func test_a_cut_is_told_en_garde_and_thrown_as_the_cut() -> void:
-	assert_eq(_row(&"sabre_cut", BossFight.State.WINDUP, 5), KrumpGeneral.Row.GUARD)
+func test_a_cut_is_told_with_the_sabre_raised_and_thrown_as_the_cut() -> void:
+	assert_eq(_row(&"sabre_cut", BossFight.State.WINDUP, 5), KrumpGeneral.Row.WIND_CUT)
+	assert_eq(_row(&"sabre_lunge", BossFight.State.WINDUP, 5), KrumpGeneral.Row.WIND_LUNGE)
+	assert_eq(_row(&"sidearm", BossFight.State.WINDUP, 5), KrumpGeneral.Row.AIM)
 	assert_eq(_row(&"sabre_cut", BossFight.State.ACTIVE, 1), KrumpGeneral.Row.CUT)
 	assert_eq(
 		_row(&"sabre_cut", BossFight.State.RECOVER, 3), KrumpGeneral.Row.CUT, "the follow-through"

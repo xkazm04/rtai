@@ -11,6 +11,9 @@ const DEATH_WINDOW: int = 360
 const FLOOR_IN_M: float = 0.5
 ## He keeps this far inside the floor's edge.
 const EDGE_M: float = 4.0
+## n38: Rivet out of his sight this long ON the floor (wedged behind the wreck and a crate) is
+## hunted round the cover instead of waited for in the middle (a duel bot sat 2 minutes there).
+const HUNT_TICKS: int = 180
 
 var _fight: BossFight = null
 var _moves: KrumpMoves = null
@@ -57,8 +60,12 @@ func step(stage: ArenaStage, _tick: int) -> void:
 		_moves.sight.way = KrumpSight.route(stage.walls, _rivet.pos, _boss.origin, _rivet.radius_m)
 	var b: Fighter = _fight.body
 	var lost: bool = _moves.sight.blind > 0
+	var hunt: bool = duel and not off and _moves.sight.blind > HUNT_TICKS and _rivet.alive()
+	_moves.sight.home = _rivet.pos if hunt else _boss.origin
 	_moves.sight.home_way = (
-		KrumpSight.route(stage.walls, b.pos, _boss.origin, b.radius_m) if lost else Vector2.ZERO
+		KrumpSight.route(stage.walls, b.pos, _moves.sight.home, b.radius_m)
+		if lost
+		else Vector2.ZERO
 	)
 	_n38(stage, duel)
 	if _moves.fence.covered():  # his blade takes what comes at his front this tick
