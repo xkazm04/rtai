@@ -37,7 +37,7 @@ Ranked weakest first on the base. "Stop" is the hit-stop in ticks, "kick" the ca
 | 1 | **Perfect parry** (boss duel, `--defence-pays`) | stop 4 (the same as any heavy hit); a 10 px spark at the guard and a small star at Rivet's feet; no debris; the boss folds next tick, thin lines round him, a split-shield icon above his head; kick 4, hit shake; the parry ring; no mark | stop 9, held on a 1.7 m clash flare between the bodies; 30 sparks sprayed toward the attacker; a 3 m ring off the feet; 12 focus lines outside the bodies for 5 ticks; 5 plates that land and stay 15 s; kick 7 along the repel; two cues layered on the ring; then the boss drips sparks every 7 ticks while his opening lasts |
 | 2 | **The counter-strike it opens** | stop 0 (asked for, refused by the 16-tick stop cooldown: it lands 15 ticks after the parry); a cream flash on the body and the same thin lines; no debris; kick 4; the finisher crash; no mark | stop 10, held on a 1.5 m flare on the struck body; 26 sparks out the far side, amber heads; a ring; 10 focus lines; 11 plates that stay 25 s; kick 8 and the crash shake; two cues layered |
 | 3 | **A hit on a robot that does not kill** (claw / pistol / katana) | the weapon's own stop (claw 4, pistol 0, katana 4); one small cream X on the plate; 3-4 chips at the feet by frame 6; the plate warps 0.13 of its cell (reads as no move); the weapon's own kick; the metal knock | the same stop and kick, plus: a flare on the plate at frame 0 (0.85 / 0.5 / 1.15 m), a fan of 10 / 6 / 15 sparks (a blade's follow the cut, a round's glance back toward the muzzle), the katana sheds 3 plates that are in the air at frame 6 and on the ground by 12; the plate snaps 1.7x further off the blow; a blocked hit on a shield only glances, an effective one bites a tier harder |
-| 4 | **The hit that kills a robot** (not fire, not a blast) | kill stop 6; a bullet hole or the blade's streak; the death's own pieces | the same stop, plus the biggest flare of the exchange (1.4 m) on the kill frame, 20 sparks, a ring off the feet, 4 plates by the wreck |
+| 4 | **The hit that kills a robot** (not fire, not a blast) | kill stop 6; a bullet hole or the blade's streak; the death's own pieces | the same stop, plus on the kill frame the biggest flare of the exchange for a round (1.25 m) and a small one for a blade (0.75 m, so its own slash streak stays whole), 20 sparks, a ring off the feet, 4 plates by the wreck |
 | 5 | **A boss's stance break** (plain `--stance`, no `--defence-pays`: there this is what defence earns) | no stop; the bar empties and he sags; the break cue | stop 7-8, held on a flare on his chest; 26 sparks all round; ring, 12 focus lines, 7 plates; then the drip while he is down |
 | 6 | **Rivet takes a hard hit** (15 % of his hp or more) | nothing on his body; the hud's hurt kick 2.5-7 and shake | a 1.2 m flare on his chest, 18 sparks along the blow, a ring off his feet, 4 of his own plates on the ground |
 | 7 | **A timed parry that is not perfect** | from frame 1 a 1.9 m star and ring at the guard (it covers the boss for 16 ticks); no stop, no kick | plus stop 3, kick 3.5, the hit shake, 12 sparks (mostly lost under the base's own star) |
@@ -45,6 +45,19 @@ Ranked weakest first on the base. "Stop" is the hit-stop in ticks, "kick" the ca
 | 9 | A round on a human | flinch pose and a blood spurt from frame 0 | unchanged (good as it is; humans never spark) |
 | 10 | Melee kill on a human, an explosion, a robot's death by type | splits, gibs, blood trails, the rocket's ink burst, six death routes | unchanged |
 | - | A stance finisher or a stance break on a street enemy | not filmed | built and unit-tested only: sparks and plating off a robot, a flare and a ring off a human, no topped-up hold (finishers chain) |
+
+## What landed
+
+| commit | what the player gets |
+|---|---|
+| `ac53cf270` | the layer: a perfect parry, a perfect roll, the counter-strike and a hit on a robot are answered at the contact; the flag, the table, the layered cues |
+| `162be73a3` | the hit that kills a robot is the biggest of the exchange; a timed parry kicks the camera; the layer's draw cut to 0.34 ms |
+| `11323885d` | the opened boss shorts out until the counter lands; hits scale by what they did; rows grown to read at 32 px/m; the crowded street take (dev) |
+| `3b18ef05c` | a tap made inside a held frame still reaches the sim |
+| `69fcca409` | a hard hit on Rivet shows on his body; street finishers get their own, shorter answers |
+| `ed90f46b0` | a boss's stance break holds the frame and he sparks until he is up |
+| `ea14aa48c` | the struck robot's body bends away from the blow |
+| `dceca2afe` | a blade kill keeps its own slash streak under a smaller flare |
 
 ## Tried and reverted (each is a result)
 

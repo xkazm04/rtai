@@ -93,6 +93,7 @@ func test_the_ground_never_holds_more_chips_than_the_cap() -> void:
 	var host: Node2D = autofree(Node2D.new())
 	var fx: ImpactFx = ImpactFx.attach(host, arena, 48.0)
 	ImpactFlag.mode = &""
+	fx.land(HitSpray.LIGHT, Vector2.ZERO, Vector2.RIGHT)  # no chips: the cap must not take it
 	for n: int in 12:
 		arena.tick = n * 30
 		fx.land(ClashWatch.RIPOSTE, Vector2(n, 0.0), Vector2.RIGHT)
@@ -101,6 +102,7 @@ func test_the_ground_never_holds_more_chips_than_the_cap() -> void:
 		chips += b.row.chips
 	assert_lte(chips, fx.table.chip_cap)
 	assert_eq(fx.bursts[-1].tick, 330, "the newest stays")
+	assert_eq(fx.bursts[0].row.id, HitSpray.LIGHT, "a burst without chips is not trimmed for them")
 
 
 func test_drawing_a_burst_at_every_age_is_clean() -> void:

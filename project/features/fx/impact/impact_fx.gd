@@ -172,7 +172,7 @@ func _trim() -> void:
 	var chips: int = 0
 	for i: int in range(bursts.size() - 1, -1, -1):
 		chips += bursts[i].row.chips
-		if chips > table.chip_cap and i < bursts.size() - 1:
+		if chips > table.chip_cap and bursts[i].row.chips > 0 and i < bursts.size() - 1:
 			bursts.remove_at(i)
 			_chips_dirty = true
 
