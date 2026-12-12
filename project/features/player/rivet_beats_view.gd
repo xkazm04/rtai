@@ -68,7 +68,8 @@ func _process(_delta: float) -> void:
 			feel.step()
 		_fresh = false
 	feel.swinging = _swinging(rig)
-	feel.posed = rig != null and rig.speed_now < 0.4 and not feel.swinging
+	var bare: bool = rig != null and not rig.gun_out  # the guard rows draw bare claws
+	feel.posed = bare and rig.speed_now < 0.4 and not feel.swinging
 
 
 ## The duel is made late in a boss arena (BossDefence.enrol), so the signals are looked up live.

@@ -154,3 +154,21 @@ Gates after it, flag off: `run_scenarios.mjs --changed` 40 passed (no digest mov
   landing itself fell outside the stills (unit-tested).
 - `--n39=on` alone turns the lane on (that take: 0 script errors, perfect roll logged at 254; the
   fight differs from the draw-only tape because the bot's attack-under-guard presses now swing).
+
+## Cycle 8 (00:12 - 00:22): no guard needed; the claw chain's idle frame
+
+- The beats view hung off the guard view, so a pilot without a guard (legacy controls) got none
+  of it. Attached for every pilot now: a hit, a roll, his death and his weight are his body's
+  with or without a guard. Smoke runs, headless, 900 frames, `--n39=on`: gauntlet with
+  `--controls=legacy` and with `--controls=wheel --stance=on`: both exit 0, SCRIPT ERROR 0.
+- The READY crouch only when his hands are bare: the guard rows draw bare claws, and a crouch over
+  a gun or a blade would take the weapon out of his hands for a second.
+- The one-frame walk cell between two chained claw swings: the bare claw's strike clip now holds 3
+  ticks past its recovery (the blades have held 6 since n16). Filmed (kronk seed 1, t114-137): the
+  frame at t125 is gone; the one at t134, after the answering blow's hang, is still there (the
+  finisher cuts its swing short by another path). Half fixed.
+- The showcase reel (film.mjs chapter:katana) is not covered: its bot has no pilot. Off | on of
+  that chapter is pixel-identical (181 frames diffed), so the blades and guns were not judged
+  under the flag tonight. `film.mjs quest1` fails on this tree with the flag or without it in my
+  one try ("Identifier not found: LaunchArgs" in dev/frames/quest1_clip.gd, a -s script): not
+  mine, not chased; quest 1 itself goes through the same ArenaRigs attach as the gauntlet.
