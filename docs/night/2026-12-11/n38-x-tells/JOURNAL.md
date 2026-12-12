@@ -245,3 +245,25 @@ Changed units 2,280 green and lint 22/22. Kept the recoil. Wrote the three
 kick poses I would want next into ART-BRIEF.md. The spin makes a clear
 turn now but his extended tool still does the work of a shin. Next check
 the alternate camera and the rare burst, missed by the human film.
+
+## C8 • 07:39 • Read the other camera
+
+With final combat numbers and the two human cuts in hand, checked kite 3
+and top-down human 1. The rare burst opens kite 3. I see the level barrel
+by frame 84, a forked spark at 89 and live rivets at 109. Top-down frame
+845 against 903 is much worse. He is a black triangle on both. The rig
+has a single strike clip, even on a feint or pull. Pose its existing arm
+joints by the fight clock and put the flash on the joint. Keep the 55°
+card path and the brain-off rig untouched.
+
+08:00. Top camera, human 1, same 1,100 frames. At 845 the cross
+reaches back past the pack. At 903 the jab still has both hands in front.
+The heavy loads both hands behind him at 495. I can lose the near hand
+in the black of the pack, but the outer arm and flash survive. The
+before and after probe hashes match. Both takes logged the same shutdown
+warnings (one CanvasItem RID, 1,012 instances, 192 resources, allocator).
+17 focused tests after using a tolerance on the interpolated points,
+2,283 changed units and lint 22/22 green. No gameplay change.
+
+Look next at the moment the spin stops. The drawing turns one and a
+half times then resets to the movement heading in one tick.

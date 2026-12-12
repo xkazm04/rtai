@@ -42,6 +42,11 @@ hand early. Neither a feint nor a pulled strike catches the light.
 Move on the plant, or wait for the hand to start forward to parry. Raising the guard
 right at the plant is too early for the eight-tick parry. A lunge still has to reach you.
 
+In the straight-down camera TorqueRigPose moves the existing cutout arms. Look
+for the right arm cocked behind the pack on a cross, the left hand tucked on a jab,
+both back on a punch, both out to the sides on a spin. His hands close together
+during the held beat. The glint follows the actual hand joint.
+
 The rows below give ticks of **fixed aim left** after the plant, at 60 ticks/s.
 TorqueAim restores the authored `aim_lock_s` on this fight's instance at phase entry.
 It leads the four travelling or ranged moves while he tracks, capping Rivet's projected

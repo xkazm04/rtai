@@ -83,7 +83,7 @@ func _process(_delta: float) -> void:
 	var arms: Vector2 = (
 		(_fx.shoulders - ground) * ARMS_K if _fx.shoulders.is_finite() else Vector2.ZERO
 	)
-	_strikes.follow(fight, arms, _card)
+	_strikes.follow(fight, arms, _card, _rig)
 	_states.follow(fight, moves(), arms / ARMS_K)
 
 
@@ -172,6 +172,7 @@ func _pose_rig() -> void:
 		_rig.aim_at = at + fight.body.facing * 4.0 * BossView.INK_PX_PER_M
 		for _k: int in steps:
 			_rig.drive(SimClock.TICK_DT)
+		TorqueRigPose.pose(_rig, fight)
 		RigDetail.sync(_rig)
 	_react()
 
@@ -182,7 +183,8 @@ func _react() -> void:
 	if b.hurt_tick > _hurt_seen and b.alive():
 		_rig.hit(-b.facing, HIT_SHOVE)
 	_hurt_seen = b.hurt_tick
-	if fight.state == BossFight.State.WINDUP and _was != BossFight.State.WINDUP:
+	var legacy: bool = fight.brain == null or _rig.tilt_up != Vector2.ZERO
+	if legacy and fight.state == BossFight.State.WINDUP and _was != BossFight.State.WINDUP:
 		var a: BossAttack = fight.attack
 		var dt: float = SimClock.TICK_DT
 		var arm: int = ARMS.get(a.id, fight.now() % 2)

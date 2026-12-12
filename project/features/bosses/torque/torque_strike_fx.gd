@@ -23,12 +23,14 @@ func _ready() -> void:
 
 
 ## Once per frame. `arms`: how far up the screen his forearms ride above his ground point (px).
-func follow(f: BossFight, arms: Vector2, card: TorqueCard = null) -> void:
+func follow(f: BossFight, arms: Vector2, card: TorqueCard = null, rig: CutRig = null) -> void:
 	_fight = f
 	_up = arms
 	z_index = 2 + (TorqueBodyView.FRONT_Z if TorqueGlint.pulse(f) > 0.0 else 0)
 	if f.brain != null and f.state in [BossFight.State.WINDUP, BossFight.State.ACTIVE]:
 		_tip = TorqueGlint.tip(card, f.body.pos * SimConst.PX_PER_M + arms + f.aim * 20.0)
+		if rig != null and rig.visible:
+			_tip = TorqueRigPose.tip(rig, self, f.attack.id)
 	queue_redraw()
 
 
