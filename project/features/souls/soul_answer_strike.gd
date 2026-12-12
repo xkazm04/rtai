@@ -1,0 +1,114 @@
+class_name SoulAnswerStrike
+extends RefCounted
+## n39 ghosts: the four short strikes a soul answers a perfect defence with (SoulAnswer), each
+## on the soul's own weapon id and kill kind so its own death plays. No boss is answered: a
+## boss duel pays defence its own way (the bosses' lane).
+
+
+## The body to answer: the one whose round or blow was slipped when known, else the nearest
+## living exposed hostile (no boss) within reach with a clear line.
+func attacker(ghosts: GhostPilot, from_id: int, reach_m: float) -> Fighter:
+	var dump: TonnageDump = ghosts.deploy.dump
+	var arena: CombatArena = dump.stage_now.arena
+	var best: Fighter = null
+	var best_d: float = INF
+	for foe: Fighter in arena.hostiles:
+		if not foe.alive() or not foe.exposed or ghosts.deploy.strike.is_boss(dump.stage_now, foe):
+			continue
+		var d: float = foe.pos.distance_to(arena.rivet.pos)
+		if d > reach_m or not GhostDeploySpot.clear(dump.stage_now, arena.rivet.pos, foe.pos):
+			continue
+		if foe.id == from_id:
+			return foe
+		if d < best_d:
+			best = foe
+			best_d = d
+	return best
+
+
+## Strikes `foe` as `form`; returns where each struck body stood (m), the first one first.
+func strike(
+	ghosts: GhostPilot, form: StringName, foe: Fighter, tuning: SoulsN39
+) -> PackedVector2Array:
+	var dump: TonnageDump = ghosts.deploy.dump
+	var arena: CombatArena = dump.stage_now.arena
+	var attacks: GhostAttacks = ghosts.deploy.strike.attacks
+	var at: Vector2 = arena.rivet.pos
+	var dir: Vector2 = at.direction_to(foe.pos) if foe.pos != at else arena.rivet.facing
+	var struck: PackedVector2Array = PackedVector2Array([foe.pos])
+	var kills: int = arena.kills
+	var stuns: int = 0
+	dump.dread.watch(arena)
+	match form:
+		KerfStage.GHOST:
+			var key: StringName = &"robot_damage" if foe.machine else &"human_damage"
+			_hit(arena, foe, dir, attacks.num(form, key), &"deploy_kerf")
+		OhmStage.GHOST:
+			stuns = _ohm(arena, foe, attacks, struck)
+		DentStage.GHOST:
+			var row: GhostAttacks.DeployRow = attacks.deploy[form]
+			_hit(arena, foe, dir, attacks.num(form, &"jab_damage"), &"deploy_dent")
+			foe.pos = DentStage.push_out(dump.stage_now, foe.pos + dir * row.shove_m, foe.radius_m)
+			DentLane.stagger(arena, foe, row.stagger_ticks)
+		HaulerStage.GHOST:
+			struck = _tonnage(dump, tuning)
+	ghosts.forms.bond.record(form, arena.kills - kills, stuns)
+	var none: Array[Fighter] = []
+	dump.dread.react(ghosts.deploy, at, none)
+	return struck
+
+
+## The bolt takes the attacker and forks to the nearest bodies round it; machines short out.
+func _ohm(
+	arena: CombatArena, foe: Fighter, attacks: GhostAttacks, struck: PackedVector2Array
+) -> int:
+	var targets: Array[Fighter] = [foe]
+	var reach: float = attacks.num(OhmStage.GHOST, &"fork_radius_m")
+	var forks: int = int(attacks.num(OhmStage.GHOST, &"forks"))
+	for other: Fighter in arena.hostiles:
+		if targets.size() > forks:
+			break
+		if other != foe and other.alive() and other.exposed and other != arena.boss:
+			if other.pos.distance_to(foe.pos) <= reach:
+				targets.append(other)
+				@warning_ignore("return_value_discarded")
+				struck.append(other.pos)
+	var stuns: int = 0
+	for body: Fighter in targets:
+		stuns += int(OhmShortCircuit.short_machine(arena, body, arena.tick))
+		var dir: Vector2 = TonnageDump.push_dir(arena.rivet.pos, body.pos, arena.rivet.facing)
+		var damage: float = attacks.num(OhmStage.GHOST, &"bolt_damage")
+		_hit(arena, body, dir, damage, &"deploy_ohm")
+	return stuns
+
+
+## Tonnage stamps where Rivet stands: every body in the small ring is hit, shoved and held.
+func _tonnage(dump: TonnageDump, tuning: SoulsN39) -> PackedVector2Array:
+	var arena: CombatArena = dump.stage_now.arena
+	var at: Vector2 = arena.rivet.pos
+	var struck: PackedVector2Array = PackedVector2Array()
+	for body: Fighter in TonnageDump.victims(arena.hostiles, at, tuning.answer_ring_m):
+		if not body.exposed or body == arena.boss:
+			continue
+		@warning_ignore("return_value_discarded")
+		struck.append(body.pos)
+		var dir: Vector2 = TonnageDump.push_dir(at, body.pos, arena.rivet.facing)
+		_hit(arena, body, dir, tuning.answer_ring_damage, &"stomp_wave")
+		if body.alive():
+			var to: Vector2 = body.pos + dir * tuning.answer_ring_push_m
+			body.pos = DentStage.push_out(dump.stage_now, to, body.radius_m)
+			DentLane.stagger(arena, body, tuning.answer_ring_stagger_ticks)
+	return struck
+
+
+func _hit(
+	arena: CombatArena, foe: Fighter, dir: Vector2, damage: float, weapon: StringName
+) -> void:
+	arena.hit_dir = dir
+	arena.hit_at = foe.pos - dir * foe.radius_m
+	var kind: StringName = &"shot"
+	if weapon == &"deploy_kerf":
+		kind = KerfStage.KILL_KIND
+	elif weapon == &"deploy_ohm":
+		kind = OhmStage.KILL_KIND
+	arena.damage(foe, damage, arena.rivet.id, weapon, kind)

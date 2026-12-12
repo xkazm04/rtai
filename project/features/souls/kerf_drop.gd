@@ -26,6 +26,8 @@ var relocked: bool = false
 ## The press's aim direction and aim point (the relock picks along them).
 var aim: Vector2 = Vector2.ZERO
 var aim_spot: Vector2 = Vector2.ZERO
+## n39: the file behind the first victim (empty with the flag off).
+var chain: KerfChain = KerfChain.new()
 
 
 func reset() -> void:
@@ -34,6 +36,7 @@ func reset() -> void:
 	broke = &""
 	lost = null
 	relocked = false
+	chain.reset()
 
 
 ## The press. False when nothing is locked and the row refuses (no deployment, no cooldown);

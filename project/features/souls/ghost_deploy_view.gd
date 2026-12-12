@@ -43,6 +43,15 @@ func _ready() -> void:
 	add_child(_fx)
 	_sight.z_index = KerfSightLine.z_band()
 	add_child(_sight)
+	if SoulsN39.on():
+		var chain: KerfChainView = KerfChainView.new()
+		chain.host = self
+		chain.z_index = KerfSightLine.z_band()
+		add_child(chain)
+		var answer: SoulAnswerView = SoulAnswerView.new()
+		answer.host = self
+		answer.z_index = KerfSightLine.z_band()
+		add_child(answer)
 	process_priority = 23
 
 

@@ -18,6 +18,8 @@ var jab: DentJab = DentJab.new()
 var transforms: int = 0
 var deploy: GhostDeploy
 var transform_unlocked: bool
+## n39: defence pays the souls (a perfect parry or dodge; nothing with the flag off).
+var answer: SoulAnswer = SoulAnswer.new()
 
 
 func _init(table: PowerTable, form_table: GhostFormTable) -> void:
@@ -68,7 +70,9 @@ func drive(
 	var move_by: Vector2 = stage.intent.move_by
 	if free and stage.arena.rivet.alive():
 		_select(stage, c, actions)
+	deploy.dump.stage_now = stage
 	deploy.step(stage, c, actions, forms)
+	answer.step(self)
 	if not free:
 		return move_by
 	powers.tick()
@@ -136,3 +140,4 @@ func write_state(out: StreamPeerBuffer) -> void:
 	ohm.write_state(out)
 	jab.write_state(out)
 	deploy.write_state(out)
+	answer.write_state(self, out)

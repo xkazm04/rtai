@@ -3472,6 +3472,24 @@
       "sim": false,
       "status": "live"
     },
+    "souls_n39": {
+      "added": "2026-12-12",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-12 DECISION n39 ghosts",
+      "default": "off",
+      "flag": "--souls-n39",
+      "kind": "experiment",
+      "lane": "n39-ghosts",
+      "note": "night n39 ghosts: Kerf drop chains through a file of up to three, humans recoil from a soul strike beside them, a perfect parry or dodge pays the souls (cooldown refund and the riding soul answers); also on under --n39=on, an explicit --souls-n39=off wins",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "spans": {
       "added": "2026-12-02",
       "area": "08",

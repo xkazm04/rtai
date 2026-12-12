@@ -3,6 +3,11 @@ extends RefCounted
 ## Score the cursor positions the input word can send. Equal scores keep the bearing nearest
 ## the gun aim, then the shortest reach. The worth probe accepts single-body opportunities.
 
+## n39: what each body the cut would chain into is worth to the bot (KerfChain; 0 bodies off).
+const CHAIN_SCORE: float = 600.0
+## n39: an ordinary body is worth Kerf when the cut carries on through this many more.
+const FILE_OF: int = 2
+
 var _stage: ArenaStage
 var _actions: PlayerActions
 var _attacks: GhostAttacks
@@ -130,9 +135,10 @@ func _kerf() -> Vector2:
 	var best_cursor: Vector2 = Vector2.ZERO
 	var high: float = 0.0
 	var from: Vector2 = _stage.arena.rivet.pos
+	var files: bool = _stage.pilot.ghosts.deploy.dump.kerf.chain.enabled
 	for foe: BotView.Hostile in _nearby:
 		var cursor: Vector2 = foe.pos - from
-		if not eligible.has(foe.id) or cursor.length() > _row.range_m:
+		if (not eligible.has(foe.id) and not files) or cursor.length() > _row.range_m:
 			continue
 		var word: TickInput = TickInput.new(
 			PlayerCommand.pack_aim(cursor, _actions, cursor.length())
@@ -140,13 +146,23 @@ func _kerf() -> Vector2:
 		var c: PlayerCommand = PlayerCommand.decode(word, 0, _actions)
 		var at: Vector2 = from + c.aim * minf(_row.range_m, c.aim_m)
 		var victim: Fighter = GhostDeploySpot.kerf_target(_stage, at, c.aim, _attacks)
-		if victim == null or not eligible.has(victim.id):
+		if victim == null:
+			continue
+		var extra: int = _chain(from, victim)
+		if not eligible.has(victim.id) and extra < FILE_OF:
 			continue
 		var damage: float = _attacks.num(
 			_form, &"robot_damage" if victim.machine else &"human_damage"
 		)
 		var score: float = minf(victim.hp, damage) + (1000.0 if victim.hp <= damage else 0.0)
+		score += CHAIN_SCORE * extra
 		if score > high:
 			best_cursor = cursor
 			high = score
 	return best_cursor
+
+
+## n39: how many more bodies a cut on `victim` would carry on through (0 with the flag off).
+func _chain(from: Vector2, victim: Fighter) -> int:
+	var deploy: GhostDeploy = _stage.pilot.ghosts.deploy
+	return deploy.dump.kerf.chain.plan(deploy, from, victim).size()

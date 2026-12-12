@@ -1,0 +1,31 @@
+{
+  "answer": {
+    "blow_m": 2.4,
+    "gap_ticks": 150,
+    "graze_m": 0.45,
+    "reach_m": 9,
+    "rearm_ticks": 24,
+    "refund_ticks": 150,
+    "ring_damage": 1,
+    "ring_m": 2.6,
+    "ring_push_m": 1.6,
+    "ring_stagger_ticks": 36,
+    "window_ticks": 12
+  },
+  "doc": "Night n39 ghosts (--souls-n39=on, also under --n39=on). kerf_chain: after the drop cut Kerf carries on through the file behind the first victim: up to cuts more live exposed hostiles (no boss) whose body lies within half_m of the line from Kerf wind-up spot through the first victim, at most reach_m past it, nearest first, one every gap_ticks; hold_ticks is the least he stays after each chained cut. dread: a living human (no machine, no boss) breaks into the squad own panic run, away from the soul and without shooting: for flee_ticks when a soul strikes a body within reach_m of him (not the bodies Kerf chain is about to cut), and from react_ticks after an area soul (Tonnage, Ohm) lands with him inside its circle until behold_ticks past its dump (he has to see it first, so only the rim gets clear); flee_m is how far the first goal lies. answer (defence pays the souls): a perfect parry is a round deflected or a blow blocked inside the first window_ticks of a guard raised after at least rearm_ticks down (a held or mashed guard never opens the window); a perfect dodge is a hostile round passing within graze_m of Rivet body, or a blow about to land from within blow_m, during the roll invulnerable ticks (once per roll). At most one perfect defence per gap_ticks is paid: every cooling soul drop comes back refund_ticks sooner, and the soul that struck last (else the selected, else the first owned) answers the attacker (the dodged shooter when known, else the nearest live exposed non-boss hostile within reach_m with a clear line) with its own strike: Kerf one cut, Ohm a bolt that forks as his own, Dent his shove and stagger, Tonnage a stamp on every body within ring_m of Rivet (ring_damage, thrown ring_push_m, held ring_stagger_ticks).",
+  "dread": {
+    "behold_ticks": 6,
+    "flee_m": 4,
+    "flee_ticks": 48,
+    "reach_m": 3.5,
+    "react_ticks": 14
+  },
+  "kerf_chain": {
+    "cuts": 2,
+    "gap_ticks": 7,
+    "half_m": 1.2,
+    "hold_ticks": 22,
+    "reach_m": 5
+  },
+  "schema": "gtai.ghost_n39/1"
+}
