@@ -1,19 +1,15 @@
 class_name KrumpBodyView
 extends BossView
-## General Krump in the arena (found by BossView.make at this path). The SUIT is a placeholder
-## from existing art, the war machine's walk sheet at command-suit size in parade olive
-## (glass cockpit, medal shield, megaphone rings); the GENERAL has his own sheets (KrumpGeneral).
-## Both stand on the floor through KrumpGait and throw their blows with KrumpPose (n37);
-## KrumpFloor draws the shadow, dust and marks under him, KrumpEject the eject. The framework's
-## BossTellView still draws every attack's zone. Render only (SIM-03).
+## General Krump in the arena (found by BossView.make at this path). The SUIT has its own
+## sheets since n38 (KrumpSuitSheet: walk, attack poses, stagger, wreck; the medal shield is
+## drawn on its arm); the GENERAL has his own since n37 (KrumpGeneral). Both stand on the floor
+## through KrumpGait and throw their blows with KrumpPose; KrumpFloor draws the shadow, dust and
+## marks under him, KrumpEject the eject, KrumpTells his own marks (zones on) or the body tells
+## (zones off). Render only (SIM-03).
 
-const SUIT_SHEET: String = "res://features/characters/art/view/p55/war_machine_armed_walk.png"
-## The suit's sheet: 5 facings across (front .. back), 4 walk frames down; a cell's drawn height
-## (m, about three Rivets) and where the soles sit in it (share of its height from the top).
 const COLS: int = 5
-const ROWS: int = 4
-const SUIT_CELL_M: float = 8.0
-const SUIT_FEET_K: float = 0.9
+## The suit's drawn height (m, about three Rivets).
+const SUIT_CELL_M: float = KrumpSuitSheet.CELL_M
 ## How high each body rides mid-step and at full lift (m), and how far it leans (rad).
 const SUIT_RIDE: Vector3 = Vector3(0.16, 0.6, 0.09)
 const MAN_RIDE: Vector3 = Vector3(0.05, 0.4, 0.2)
@@ -23,22 +19,25 @@ const WRECK_SAG: float = 0.9  # the empty suit stands this much lower than the l
 const HURT_FLASH: int = 3  # frames his body flashes cream after a hit
 const JET_UP_K: float = 0.4  # the jet pack's height on the suit (share of its cell)
 const FLASH_FRAMES: int = 8  # frames the medal flashes after it turned a round back
+## A Rivet clearly north of the suit (farther from the camera by more than its radius) is drawn
+## behind it: past his rig's parts. Nearer than that he stays on top (never lost behind it).
+const OVER_Z: int = RigDepthSort.STEP
 
-var _suit: Texture2D = null
+var _suit: KrumpSuitSheet = null
 var _man: KrumpGeneral = null
 var _ground: Node2D = Node2D.new()
 var _body: Node2D = Node2D.new()
 var _paint: KrumpDraw = KrumpDraw.new()
+var _tells: KrumpTells = KrumpTells.new()  # n38: zones on, or the body tells
 var _floor: KrumpFloor = KrumpFloor.new()
 var _tint: Color = Color.WHITE
 var _tick: int = -1
 var _stomped: bool = false
-var _sag: float = 1.0  # the drawn height of the next _figure against the sheet's (wreck sags)
 var _eject: int = -1  # frames since he ejected (-1 in the suit)
 
 
 func _ready() -> void:
-	_suit = load(SUIT_SHEET) as Texture2D
+	_suit = KrumpSuitSheet.new()
 	_man = KrumpGeneral.new()
 	_ground.z_index = -1
 	add_child(_ground)
@@ -69,6 +68,9 @@ func _process(_delta: float) -> void:
 	var pose: KrumpPose = KrumpPose.of(fight, MAN_POSE_K if m.ejected else 1.0)
 	_stomp_dust(pose)
 	_body.transform = _stance(m.gait, SUIT_RIDE if not m.ejected else MAN_RIDE, pose)
+	var far: float = fight.body.pos.y - fight.body.radius_m  # n38: clearly behind the suit
+	var behind: bool = arena != null and arena.rivet.pos.y < far
+	_body.z_index = OVER_Z if behind and not m.ejected else 0
 	_ground.queue_redraw()
 	_body.queue_redraw()
 
@@ -78,11 +80,8 @@ func _draw() -> void:
 		return
 	var m: KrumpMoves = moves()
 	if m.wreck_at != Vector2.INF:
-		_tint = KrumpDraw.WRECK
-		_sag = WRECK_SAG  # the empty suit sags
-		_figure(self, _suit, m.wreck_at, m.wreck_facing, 0)
-		_sag = 1.0
-		_paint.cockpit(self, m.wreck_at, SUIT_CELL_M * WRECK_SAG, true)
+		var empty: Vector2i = Vector2i(KrumpSuitSheet.Sheet.HURT, KrumpSuitSheet.Hurt.WRECK)
+		_suit.draw(self, m.wreck_at, m.wreck_facing, empty, Color(0.85, 0.85, 0.82))
 		KrumpEject.smoke(self, m.wreck_at, SUIT_CELL_M * WRECK_SAG, fight.now())
 		KrumpEject.burst(self, fight, m, _eject, SUIT_CELL_M)
 	if fight.state == BossFight.State.DEFEATED and m.ejected:
@@ -98,7 +97,7 @@ func _draw_body() -> void:
 		return
 	var b: Fighter = fight.body
 	var down: bool = fight.state == BossFight.State.DOWN
-	_tint = KrumpDraw.DOWN if down else (Color.WHITE if m.ejected else KrumpDraw.OLIVE)
+	_tint = KrumpDraw.DOWN if down and m.ejected else Color.WHITE  # the suit's own colours
 	if fight.now() - b.hurt_tick < HURT_FLASH:  # a hit shows on him
 		_tint = _tint.lerp(KrumpDraw.CREAM, 0.65)
 	if m.ejected:
@@ -111,13 +110,13 @@ func _draw_body() -> void:
 	var flash: bool = fight.now() - m.shield.last_tick <= FLASH_FRAMES
 	if b.facing.y < 0.0:  # his back to the camera: the shield is behind the body
 		_paint.shield(_body, b, SUIT_CELL_M, up, flash)
-	_figure(_body, _suit, b.pos, b.facing, m.gait.frame())
-	_paint.cockpit(_body, b.pos, SUIT_CELL_M, false)
+	_suit.draw(_body, b.pos, b.facing, KrumpSuitSheet.cell(fight, m.gait.frame()), _tint)
 	if b.facing.y >= 0.0:
 		_paint.shield(_body, b, SUIT_CELL_M, up, flash)
 	if flash:
 		_paint.spark(_body, m.shield.last_at, SUIT_CELL_M)
 	_paint.swing(_body, fight, SUIT_CELL_M)
+	_tells.body(_body, fight, m, SUIT_CELL_M)
 	if ejecting:
 		KrumpEject.sparks(_body, fight, SUIT_CELL_M)
 	if m.tempo.left > 0 and fight.state == BossFight.State.IDLE:
@@ -151,9 +150,7 @@ func _draw_ground() -> void:
 		_floor.shadow(_ground, fight.body.pos, fight.body.radius_m, m.gait.lift)
 		if not m.ejected:
 			_floor.wash(_ground, fight.body.pos, fight.body.radius_m, m.gait.lift)
-	_paint.strikes(_ground, m.strikes)
-	_paint.megaphone(_ground, fight)
-	_paint.echo(_ground, fight, m.echo)
+	_tells.ground(_ground, fight, m, _paint)
 
 
 ## The body's transform about its feet for this frame: up with the step's bob and the lift, turned
@@ -176,22 +173,6 @@ func _stomp_dust(pose: KrumpPose) -> void:
 	if flat and not _stomped:
 		_floor.add(KrumpGait.Event.LAND, fight.body.pos, Vector2.DOWN, fight.body.radius_m * 3.0)
 	_stomped = flat
-
-
-## One cell of `sheet` standing on `at` (metres), `cell_m` tall, facing `facing`, in `_tint`.
-func _figure(ci: CanvasItem, sheet: Texture2D, at: Vector2, facing: Vector2, frame: int) -> void:
-	if sheet == null:
-		return
-	var cell: Vector2 = Vector2(sheet.get_width() / float(COLS), sheet.get_height() / float(ROWS))
-	var col: int = column(facing)
-	var h: float = SUIT_CELL_M * KrumpDraw.PX
-	var w: float = h * cell.x / cell.y
-	var src: Rect2 = Rect2(Vector2(col, frame) * cell, cell)
-	var flip: float = -1.0 if facing.x < 0.0 else 1.0
-	ci.draw_set_transform(KrumpDraw.px(at), 0.0, Vector2(flip, _sag))
-	var dest: Rect2 = Rect2(Vector2(-w * 0.5, -h * SUIT_FEET_K), Vector2(w, h))
-	ci.draw_texture_rect_region(sheet, dest, src, _tint)
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## The sheet column for a facing: 0 = toward the camera (south) .. 4 = away (north).

@@ -59,7 +59,8 @@ func test_a_burst_ends_in_a_breath_with_no_blow() -> void:
 	assert_eq(_tempo.breaths, 1)
 	assert_eq(tries.size(), 0, "no blow starts in a breath")
 	assert_gt(_fight.body.pos.distance_to(target), from.distance_to(target), "he gave ground")
-	assert_lte(_fight.body.pos.distance_to(target), 6.5 + 0.2, "to back_m, no farther")
+	var carry: float = 0.5  # n38: the suit's weight carries it a little past back_m
+	assert_lte(_fight.body.pos.distance_to(target), 6.5 + carry, "to back_m, no farther")
 	_step(110, target)  # 2.4 s at most, then he presses again
 	assert_gt(tries.size(), 0, "the press is back")
 

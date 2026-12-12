@@ -11,6 +11,9 @@ const DEATH_WINDOW: int = 360
 const FLOOR_IN_M: float = 0.5
 ## He keeps this far inside the floor's edge.
 const EDGE_M: float = 4.0
+## n38: Rivet out of his sight this long ON the floor (wedged behind the wreck and a crate) is
+## hunted round the cover instead of waited for in the middle (a duel bot sat 2 minutes there).
+const HUNT_TICKS: int = 180
 
 var _fight: BossFight = null
 var _moves: KrumpMoves = null
@@ -21,6 +24,8 @@ var _landed: bool = false
 ## Where his body stood after the last tick (a fast step through a wall is undone).
 var _prev: Vector2 = Vector2.INF
 var _rivet: Fighter = null
+var _swung: bool = false  # Rivet was swinging last tick (n38: the medal's clang)
+var _shots: int = 0  # the stage's shot count after the last tick (n38: the deflect)
 ## Returned rounds that hit Rivet, and the hp they took (telemetry).
 var _hits: int = 0
 var _hp: float = 0.0
@@ -55,9 +60,14 @@ func step(stage: ArenaStage, _tick: int) -> void:
 		_moves.sight.way = KrumpSight.route(stage.walls, _rivet.pos, _boss.origin, _rivet.radius_m)
 	var b: Fighter = _fight.body
 	var lost: bool = _moves.sight.blind > 0
+	var hunt: bool = duel and not off and _moves.sight.blind > HUNT_TICKS and _rivet.alive()
+	_moves.sight.home = _rivet.pos if hunt else _boss.origin
 	_moves.sight.home_way = (
-		KrumpSight.route(stage.walls, b.pos, _boss.origin, b.radius_m) if lost else Vector2.ZERO
+		KrumpSight.route(stage.walls, b.pos, _moves.sight.home, b.radius_m)
+		if lost
+		else Vector2.ZERO
 	)
+	_n38(stage, duel)
 	if _moves.fence.covered():  # his blade takes what comes at his front this tick
 		_fight.body.exposed = false
 	if _moves.ejected and not _landed and duel:
@@ -65,6 +75,40 @@ func step(stage: ArenaStage, _tick: int) -> void:
 		var floor: Rect2 = _boss.bounds
 		_fight.body.pos = KrumpLanding.pick(_moves, _fight.body, stage.walls, floor, _rivet.pos)
 		_prev = _fight.body.pos
+
+
+## n38: the suit keeps off cover and reels from perfect defence; any parry buys a beat (the suit
+## and the general alike); on foot a point-blank gun is batted aside.
+func _n38(stage: ArenaStage, duel: bool) -> void:
+	var b: Fighter = _fight.body
+	if not _moves.ejected and duel and stage.walls != null:
+		_moves.suit.stride.room = _moves.suit.stride.room_from(stage.walls.boxes, b.pos, b.radius_m)
+	var parry: int = _boss.stance.parry_tick if _boss.stance != null else -1
+	@warning_ignore("return_value_discarded")
+	_moves.suit.reel.step(_fight, parry)  # on foot too: a parried sabre buys its beat (c10)
+	if not _moves.ejected:
+		_medal()
+	if _moves.ejected and _landed:
+		@warning_ignore("return_value_discarded")
+		_moves.fence.deflect.step(stage.arena, _fight, _moves.fence, stage.shots_fired != _shots)
+	_shots = stage.shots_fired
+
+
+## The medal turns a blade at the suit's front: nothing of Rivet's reaches it next tick; a swing
+## begun into it clangs (the medal's flash and spark).
+func _medal() -> void:
+	var swinging: bool = _fight.brain != null and _fight.brain.seen.swinging
+	var swung: bool = swinging and not _swung
+	_swung = swinging
+	var clangs: int = _moves.suit.medal.clangs
+	var breathing: bool = _moves.tempo.left > 0
+	if not _moves.suit.medal.step(_fight, _rivet, _moves.ejected, swung, breathing):
+		return
+	_fight.body.exposed = false
+	if _moves.suit.medal.clangs != clangs:
+		_moves.shield.last_tick = _fight.now()
+		var b: Fighter = _fight.body
+		_moves.shield.last_at = b.pos + b.facing * (b.radius_m + KrumpDraw.SHIELD_OUT_M)
 
 
 func telemetry() -> Dictionary:
