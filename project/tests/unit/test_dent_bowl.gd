@@ -68,6 +68,10 @@ func test_a_shoved_body_hits_the_man_standing_where_it_lands() -> void:
 	assert_gt(squad.mind_for(beside).stun_until, arena.tick, "and held")
 	assert_gt(beside.pos.y, 1.2 + row.shove_m + 0.8, "knocked on, away from the body")
 	assert_eq(far.hp, 50.0, "out of the bowl's reach")
+	var bowl: DentBowl = ghost.dump.bowl
+	assert_eq(bowl.last_at.size(), 1, "the view is told where the bowl landed")
+	assert_eq(bowl.last_tick, stage.tick)
+	assert_gt(bowl.last_dir[0].y, 0.0, "and which way the man was knocked")
 
 
 func test_a_bowled_kill_is_dents_kill() -> void:
@@ -99,3 +103,9 @@ func test_flag_off_the_shove_stops_at_the_body() -> void:
 	_ram()
 	assert_lt(rammed.hp, 50.0)
 	assert_eq(beside.hp, 50.0, "flag off: nobody is bowled")
+
+
+func test_the_bowl_burst_lives_for_its_ticks() -> void:
+	assert_eq(DentBowlView.burst_k(-1), 0.0)
+	assert_eq(DentBowlView.burst_k(0), 1.0)
+	assert_eq(DentBowlView.burst_k(DentBowlView.TICKS), 0.0)

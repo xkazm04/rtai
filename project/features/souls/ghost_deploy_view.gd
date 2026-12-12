@@ -52,6 +52,13 @@ func _ready() -> void:
 		answer.host = self
 		answer.z_index = KerfSightLine.z_band()
 		add_child(answer)
+		var soul: SoulAnswerBody = SoulAnswerBody.new()
+		soul.host = self
+		add_child(soul)
+		var bowl: DentBowlView = DentBowlView.new()
+		bowl.host = self
+		bowl.z_index = KerfSightLine.z_band()
+		add_child(bowl)
 		var back: SoulReadyView = SoulReadyView.new()
 		back.host = self
 		back.z_index = KerfSightLine.z_band()

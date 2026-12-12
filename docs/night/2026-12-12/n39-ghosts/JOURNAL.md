@@ -196,3 +196,56 @@ Read:
 - Dent's bowl with reach 0.9 m bowled 9 bodies in 28 presses (0.32 a press): too rare to be
   felt. Raised to 1.4 m (the mechanic's own number): 17 in 25 presses (0.68 a press), kills per
   press 2.5 (off 2.4). Still a small effect; it needs a tight crowd beside the lane.
+
+Committed `028575db6` (23:50, full lint 22/22 in the hook). Takes re-filmed with
+the heavier ring and the "soul is back" ring: `n39-answer-kerf.mp4` now shows two rings on
+Rivet at the paid parry (the paid ring closing, Kerf's return ring opening with one tick mark).
+
+Note for whoever runs lanes side by side: the session scratchpad is shared by all ten
+builders. Another lane overwrote my `films.sh` there (and I may have overwritten a file of
+theirs with the same name before I noticed). From 23:50 my scripts live in
+`scratchpad/n39_ghosts/`.
+
+## Ranking after (weakest first, as mechanics; flag on)
+
+| # | Soul | What changed | Why it sits here |
+|---|---|---|---|
+| 1 | Dent | thrown bodies hit the men they land on (0.68 bowled a press) | still about 2.5 kills a press for an 8 s cooldown; the bowl cannot be told from the ram on film; the reason to pick him is a file of cops along a street, which the gauntlet's knots rarely give |
+| 2 | Ohm | the humans at the rim run | unchanged as a power: a button with the best look of the four and a real role against machines; nothing to aim but the spot |
+| 3 | Kerf | cuts through a file of three, shows the three before the cut, the knot breaks | from 1.0 to 2.5 kills a press when the player gives him a file; the only soul whose result depends on where Rivet stands |
+| 4 | Tonnage | the crowd breaks a third of a second before the dump, the rim gets clear (4.8 -> 4.1 kills a press) | still the strongest and still a button; placement matters a little now |
+
+Scenarios with the flag off (`node tools/tests/run_scenarios.mjs --changed=main`, 23:54-00:05, on
+`028575db6`): 43 of 43 passed, no digest moved (ghost_attacks, city_replay, moves_replay,
+react_line and the smoke set among them).
+
+## Cycle 4 (00:06-): the soul itself answers
+
+Worst thing left in the new mechanic: the answer was a teal line. Nothing on screen said a soul
+did it; it could have been a beam weapon. The souls are bodies in this game.
+
+Built: `SoulAnswerBody` (view only). On an answer the soul's real deploy body
+(`GhostDeployBody`, the same rig and wash the drops use) stands for 26 ticks where the answer
+lands, in its strike pose: Kerf past the body he cut, Dent at the end of his shove, Ohm at
+Rivet's side, Tonnage in front of him. A puppet `GhostDeploy` only carries the pose; the sim
+never sees it.
+
+Film (`n39-answer-kerf.mp4`, same seed and tick as before): two frames after the parry the
+spectral Kerf is behind the cop in his cut pose with the teal line running back to Rivet, and
+two rings on Rivet. Now it reads as "Kerf stepped out of him and cut the man who shot".
+
+The other three souls' answers, filmed to check the bodies (no script error in any log):
+- `n39-answer-ohm.mp4`: a perfect dodge (Rivet is in his roll), Ohm stands at his side for
+  half a second and the bolt forks to three cops who die his X-ray death. Three kills for one
+  dodge is a lot; the bolts start at Rivet's middle, not at Ohm's hand.
+- `n39-answer-tonnage.mp4`: Tonnage stands in front of Rivet, half faded from the first frame
+  (his fade is a third of his 81 tick life), the ring knocks one cop down. In this take the
+  bot's own Tonnage drop stands two metres away at the same time: two Tonnages in one frame.
+- `n39-answer-dent.mp4`: Dent punches out beside Rivet with the heavy teal bar; one cop falls.
+
+## Cycle 5 (00:20-): the bowl gets its frame
+
+`DentBowlView`: where a thrown body hit a standing man, seven ink rays and two tan dust puffs
+fan out along the knock for 14 ticks (Dent's own ground palette: dust, soot, ink, no teal).
+`DentBowl` records the spots for it (view data only). Film pending: at 00:26 the machine sat at
+86-99 GB against the 75 GB cap and the launcher held my Godot back.

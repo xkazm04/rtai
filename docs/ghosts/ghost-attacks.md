@@ -72,3 +72,37 @@ guards spawned beside Rivet after a 420-tick warm-up, a scripted pad through the
 Read across: Kerf clears five spread guards fastest and alone (one per press), Tonnage takes a group and a car
 in one slam but must walk to it, Dent needs a car on the line, Ohm is the slowest on humans and the only one
 that wrecks a car from range.
+
+## Night n39 (2026-12-12): the drops in a real wave, behind `--souls-n39=on`
+
+Tuning lives in `project/data/tables/ghost_n39.json`; the code is `KerfChain`, `SoulDread`,
+`DentBowl`, `SoulAnswer` (+ `SoulAnswerStrike`) in `features/souls/`. Nothing in
+`ghost_attacks.json` or `powers.json` changed. With the flag off the game is the base.
+
+| Drop | Base | With the flag |
+|---|---|---|
+| Kerf | one cut on the locked body, 10 s | the cut carries on through up to 2 more live exposed hostiles (no boss) whose body lies within 1.2 m of the line from Kerf's wind-up spot through the first victim, at most 5 m past it, nearest first, one every 7 ticks; the wind-up draws the line and a bracket on each |
+| Dent | ram lane 8 m x 2.6 m, 1 damage, 2.6 m side shove, 60 tick stagger | a shoved body hits every live exposed hostile (no boss) within 1.4 m of where it lands: 1 damage once per ram, knocked 1.2 m on, held 45 ticks |
+| Ohm | 5 m discharge, 2 damage, machines short out | unchanged |
+| Tonnage | 7 m dump, 3 damage | unchanged |
+
+Enemies answer a soul (`dread`): a living human the squad owns (no machine, no boss) enters the
+squad's own PANIC for 48 ticks when a soul wounds a body within 3.5 m of him, and from 14 ticks
+after Tonnage or Ohm lands with him inside the circle until 6 ticks past the dump.
+
+Defence pays the souls (`answer`): see the five rules in `docs/night/2026-12-12/n39-ghosts/REPORT.md`.
+
+Measured (average bot, gauntlet seeds 3 4 5, six waves, one soul owned, headless; kills by the
+soul's drops per press):
+
+| Soul | flag off | flag on |
+|---|---|---|
+| Kerf (bot presses on any body) | 16 / 16 = 1.0 | 32 / 20 = 1.6 |
+| Kerf (bot waits for a file of three) | never pressed on plain cops | 35 / 14 = 2.5 |
+| Dent | 50 / 21 = 2.4 | 63 / 25 = 2.5 (17 bodies bowled) |
+| Ohm (any body) | 71 / 19 = 3.7 | 74 / 19 = 3.9 |
+| Tonnage | 101 / 21 = 4.8 | 95 / 23 = 4.1 (the rim runs clear) |
+
+The log behind these numbers: `node tools/dev/run.mjs soul_take --bot=average --seed=3
+--start-loadout=ghost_kerf --pick-filter=ghost --waves=6 [--soul-eager] [--souls-n39=on]`
+(one `soul-take:` line per press and release, one `soul-n39:` line per perfect defence and answer).

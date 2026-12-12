@@ -8,6 +8,10 @@ extends RefCounted
 ## Bodies bowled and the kills among them (a run's count).
 var hits: int = 0
 var kills: int = 0
+## View only: the last ram's bowled spots (m), the way each was knocked, and its tick.
+var last_at: PackedVector2Array = PackedVector2Array()
+var last_dir: PackedVector2Array = PackedVector2Array()
+var last_tick: int = -1
 
 
 ## After Dent's ram landed (TonnageDump._land): returns the kills the thrown bodies made.
@@ -20,6 +24,9 @@ func run(ghost: GhostDeploy) -> int:
 	var thrown: Array[Fighter] = dump.dread.wounded(arena)
 	var hit: Dictionary[int, bool] = {}
 	var made: int = 0
+	last_at = PackedVector2Array()
+	last_dir = PackedVector2Array()
+	last_tick = dump.stage_now.tick
 	for body: Fighter in thrown:
 		for other: Fighter in arena.hostiles:
 			if thrown.has(other) or hit.has(other.id) or not _bowls(ghost, body, other):
@@ -27,6 +34,10 @@ func run(ghost: GhostDeploy) -> int:
 			hit[other.id] = true
 			var away: Vector2 = ghost.facing.orthogonal()
 			var dir: Vector2 = body.pos.direction_to(other.pos) if other.pos != body.pos else away
+			@warning_ignore("return_value_discarded")
+			last_at.append(other.pos)
+			@warning_ignore("return_value_discarded")
+			last_dir.append(dir)
 			arena.hit_dir = dir
 			arena.hit_at = other.pos - dir * other.radius_m
 			arena.damage(other, tuning.bowl_damage, arena.rivet.id, &"deploy_dent", &"shot")

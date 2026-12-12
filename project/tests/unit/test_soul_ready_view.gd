@@ -42,3 +42,15 @@ func test_the_answer_views_clocks_end() -> void:
 func test_the_chain_streak_fades() -> void:
 	assert_eq(KerfChainView.streak_k(0), 1.0)
 	assert_eq(KerfChainView.streak_k(KerfChainView.STREAK_TICKS), 0.0)
+
+
+func test_the_answering_soul_stands_where_its_strike_lands() -> void:
+	var from: Vector2 = Vector2.ZERO
+	var to: Vector2 = Vector2(6, 0)
+	assert_gt(SoulAnswerBody.stand(&"kerf", from, to).x, to.x, "Kerf is past the body he cut")
+	var dent: Vector2 = SoulAnswerBody.stand(&"dent", from, to)
+	assert_between(dent.x, 4.0, 6.0, "Dent stops just short of the body he shoved")
+	var ohm: Vector2 = SoulAnswerBody.stand(&"ohm", from, to)
+	assert_almost_eq(ohm.length(), SoulAnswerBody.OHM_SIDE_M, 0.001, "Ohm casts from Rivet's side")
+	var tonnage: Vector2 = SoulAnswerBody.stand(&"tonnage", from, to)
+	assert_almost_eq(tonnage.x, SoulAnswerBody.TONNAGE_AHEAD_M, 0.001, "Tonnage stamps in front")
