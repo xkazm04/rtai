@@ -99,6 +99,8 @@ func velocity(pit: EnemyPit, map: GuardRouteMap, fallen: float) -> Vector2:
 			if e.token
 			else lerpf(e.arch.attack_m, e.arch.preferred_m, minf(e.arch.aggression + press, 1.0))
 		)
+		if pit.tactics != null:  # n39 --squad-tactics: to its slot, off a mate's line
+			return pit.tactics.strafe(e, pit, ring)
 		return EnemyBrain.strafe(e, pit.rivet_pos, ring)
 	return _walk()
 
@@ -149,21 +151,24 @@ func _plan(pit: EnemyPit, map: GuardRouteMap) -> void:
 			_hold.take(spot, pit.rivet_pos, e.radius(), boxes)
 			_set_goal(spot, map)
 			return
-	if (
-		not e.melee()
-		and not e.token
-		and e.arch.flanks
-		and pit.holder_centroid() != Vector2.INF
-		and (_blind <= blind_limit and pit.tick >= _return_until)
-	):
+	var flanks: bool = _flanks(pit, blind_limit)
+	# n39 --squad-tactics: a gunman far from its slot runs the arc to it (SquadSlots).
+	if flanks or (e.sees and pit.tactics != null and pit.tactics.runs(e)):
 		motion = S.FLANK
-		_set_goal(EnemyBrain.flank_spot(e, pit), map)
+		_set_goal(EnemyBrain.flank_spot(e, pit) if flanks else pit.tactics.waypoint(e, pit), map)
 	elif e.sees:
 		strafing = true
 		_destination = Vector2.INF
 		route_pending = false
 	else:
 		_set_goal(pit.rivet_pos, map, true)
+
+
+func _flanks(pit: EnemyPit, blind_limit: float) -> bool:
+	var e: EnemyAgent = agent
+	if e.melee() or e.token or not e.arch.flanks or pit.holder_centroid() == Vector2.INF:
+		return false
+	return _blind <= blind_limit and pit.tick >= _return_until
 
 
 ## n32 sticky cover: a token-less holder keeps its spot until SquadCoverHold names an event.

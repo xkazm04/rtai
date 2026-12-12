@@ -3534,6 +3534,24 @@
         "on"
       ]
     },
+    "squad_tactics": {
+      "added": "2026-12-12",
+      "area": "04",
+      "before": "off",
+      "decision": "2026-12-12 DECISION n39 squad tactics",
+      "default": "off",
+      "flag": "--squad-tactics",
+      "kind": "experiment",
+      "lane": "n39-squad",
+      "note": "the street wave fights as a group (SquadTactics): a slot around Rivet per member so it surrounds instead of queueing, no round fired through a mate (the shooter sidesteps), and what later cycles add; also on under --n39=on (an explicit =off wins); off = no object, the squad untouched",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "stance": {
       "added": "2026-12-05",
       "area": "03",
