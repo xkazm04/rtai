@@ -103,7 +103,7 @@ func test_a_window_rivet_earned_never_braces_and_wears_the_bosses_own_stance() -
 	var d: BossDefence = _enrol(&"king", STACK)
 	d.own.stream = false
 	_tell()
-	for i: int in 6:
+	for i: int in d.own.row.brace_hits + 2:
 		d.contact(true)
 		_step()
 	assert_true(d.braced)
@@ -119,7 +119,7 @@ func test_a_window_rivet_earned_never_braces_and_wears_the_bosses_own_stance() -
 	_step()
 	assert_false(d.braced, "he swung at nothing: the brace is down for the punish window")
 	assert_true(d.own.earned(_fight))
-	for i: int in 6:
+	for i: int in d.own.row.brace_hits + 2:
 		d.contact(true)
 		_step()
 	assert_false(d.braced, "hits in the earned window never raise it")

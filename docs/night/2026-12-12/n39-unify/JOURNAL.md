@@ -189,3 +189,14 @@ Torque is the lane fight plus the brace: the perfect parry has nothing of his ow
 
 Servo at brace 8: `duel` 46.8 s / 0 / 49, `humanduel` 63.2 s / 3 / 206 (lane 59.7 / 3 / 192), `press` not
 down (42 % left, 8 deaths).
+
+Correction (00:55), after reading the per-seed rows and Torque's own telemetry: the "more breaks made
+his fight longer" line above is a guess I cannot stand behind. The triple-stance trial was 83.3 s on
+seed 1 and 53.9 s on seed 2 (lane 58.1 / 62.9): one bad seed, not a trend. The hold trial was slower on
+both seeds (62.7 / 67.9), and in it he cut 10 breaths short against 5 in the lane (`breaths_cut`), which
+fits "a held recovery pushes his next phrase into the breath where the bot lands its chain" but does not
+prove it. Two seeds cannot carry a Torque decision; his row went back to his lane's own answers because
+nothing was reliably better, and the report says so.
+
+Umbrella check: `--n39=on --boss=king`, `duel` seed 1, gives the same fight as `--duel-stack=on` to the
+tick (51.5 s, 5.2 hp taken, 3208 ticks, same stance block).

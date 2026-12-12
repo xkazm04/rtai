@@ -60,3 +60,27 @@ Per boss:
 
 No person has judged the held beats, the delayed second blows or the parry windows yet: the bots
 time every attack perfectly. The next night ends with a play pass, not only bot numbers.
+
+## After n39 (2026-12-13): the unified duel
+
+One switch, `--duel-stack=on` (also under `--n39=on`), turns on the brain, the duel kit, the timed
+parry, the tracking layer and the defence economy, zones off. Under it each concern has one owner per
+boss, named in `project/data/tables/boss_duel.json`:
+
+- `windup`, `check`: every boss aims, locks and drops his own tells, as in his lane.
+- `between`: the shared walk fills the ticks a boss's own script stands still (Servo, Kronk, Krump,
+  King); Torque keeps his own footwork.
+- `perfect`: a perfectly timed parry pays through the boss's own answer (King's stagger, Kronk's reel,
+  Krump's batted arm, Servo's rock), held `perfect_hold_s` longer and costing his stance `perfect_k`
+  times his own parry cost. Torque's row adds nothing: that is the open design point.
+- `stream`: the shared brace, as poise through his own blows. Only hits that land while he tells or
+  strikes count (`brace_hits`); hits between blows are fair and use his own stance block; a window Rivet
+  earned is never braced.
+
+`BossDuelState` gives a view the duel's state in one word (tracking, planted, striking, recovering,
+staggered, checked, guard_broken) plus `braced`, `window_left` and `perfect_age`. Nothing poses from it
+yet. Numbers and what is still wrong: `docs/night/2026-12-12/n39-unify/REPORT.md`.
+
+Still open from the five gaps: a hand-play pass (nobody has judged the brace cue or the perfect window
+at full speed); Torque's own reel; the perfect parry shown on the boss's body; whether a death resets
+the boss.

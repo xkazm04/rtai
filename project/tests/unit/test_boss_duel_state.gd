@@ -98,7 +98,7 @@ func test_down_is_guard_broken_and_the_brace_overlays() -> void:
 	var d: BossDefence = _enrol(["--duel-stack=on", "--boss=krump"])
 	_fight.attack.windup = 600
 	_fight.state = BossFight.State.WINDUP
-	for i: int in 6:
+	for i: int in d.own.row.brace_hits + 2:
 		d.contact(true)
 		_step()
 	assert_true(BossDuelState.braced(_fight))
