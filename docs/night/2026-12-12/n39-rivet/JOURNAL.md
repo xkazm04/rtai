@@ -70,3 +70,24 @@ perfect parry read by the human bot (t1047).
   the star burst is all there is. On: f612-620 the cross-block is up, popped, collar white-hot,
   then the swing leans through. The street pitch's guard pose is already his size. A shield
   robot's shove at f818 squashes him back (BLOCK).
+
+## Cycle 3 (22:58 - ): the counter's input
+
+Checked the cancel and buffer windows around the defence loop in the code and the tests:
+- roll out of the guard: taken (PlayerGuardInput: a roll press lowers the guard the same tick);
+- guard out of a swing: taken (a guard press cancels the swing at any phase);
+- finisher out of the guard: taken when a broken foe is in reach and in the aim cone;
+- a boss riposte press on the parry's recovery tick: kept (n38 x-defence);
+- **melee press under a held guard with nobody broken in reach: eaten.** The press is masked and
+  nothing happens; `test_boss_riposte` writes it down (guard | strike -> 0 swings, then release,
+  then strike). After a parry the natural input is "still holding block, hit attack".
+
+Built (sim, `--rivet-feel`): the press swings. The guard gives way that tick and stays down while
+its button is only held; a new guard press raises it (and cuts the swing short, as a guard press
+always did). Rejected: letting the held guard come back by itself after the cut (mash attack under
+a held guard and every swing would end in a fresh parry window: defence with no timing). The
+guard's hash gains one byte only once a press went through, so flag-off tapes are unchanged.
+Tests: `test_guard_strike` (off: lost; on: swings, stays down 90 ticks, re-press blocks and cuts;
+umbrella on / lane flag off wins; flag-off hash size).
+Gates after it, flag off: `run_scenarios.mjs --changed` 40 passed (no digest moved),
+`run_unit.mjs --changed` 2459 passed, 0 failed.
