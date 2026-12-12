@@ -91,3 +91,38 @@ turn), not into the tell. The tell gets the beat it lacked: "it stopped followin
 - Tests: `test_kronk_press.gd` (9). `test_kronk_adapt` "got out of it" now stands Rivet 7.6 m away (the old 30 m
   drops the jab, the new behaviour), and `_play` puts him back on his spot. `test_kronk_stride`'s hash size counts
   the press's 20 bytes. Lint: gdformat and gdlint fixed; the other 20 checks are ok.
+
+Film `build/film/c1-human` (same seed as base): the fight now drifts along the street with him. He turns between
+blows, and the magnet hangs over Rivet's side of him and rises before it drops. At 32 px/m the hitch is visible
+as the disc jumping up above the jib's head. In stills it is subtle; in motion it is a clear up-then-down.
+
+## 01:30 cycle 2: gap 1 on his body, his own legs (commit d49b53ba4)
+
+Design idea: with the zones off, two of his blows shared one pose (the jab and the backhand both drew the claw
+back) and two of his drawings were still zones on the floor. Each blow should have its own silhouette, and
+nothing should paint a shape on the floor.
+- His own legs (`art/kronk_legs.png`). The art sub-agent (opus) used 5 of the 8 allowed images, one per view
+  column, repainted over the war machine's poses and fitted frame by frame. The planted foot sits within 0.5 px
+  of the old one, so `KronkGait`'s measured stride still holds. They are drawn in their own colours (no rust
+  tint). `KronkTrunk.load_art()` now loads the trunk and the legs; it only uses the legs when his own trunk is
+  there. Provenance: 5 lines in `steam/ai-provenance/2026-12.jsonl`. Seen in `build/film/c2-human` against
+  `base-human` at the same second: heavy riveted pillars with striped stamp feet under the chained trunk. It
+  reads as one machine; before, it was thin grey pipe legs tinted brown. Kept.
+- The backhand (`claw_back`) winds the claw across his body to the far side (2.1 rad off the aim, 2.6 m out) and
+  swings back across the fan. The jab draws it straight back (`KronkPoses.claw_at`).
+- `KronkDraw` asks `BossTellView.zones_shown()` once. With the zones off, the storm lurch's landing ring is not
+  drawn (the crouch and the bound tell it), and the pull's inward rings run round the magnet disc where it hangs
+  (3.2 m) instead of down the whole 30 m fan.
+- `press.fresh` (`reload`, `windup`): a reaction trigger seen while he is mid-blow is let go, with no miss and no
+  cooldown. Whatever Rivet's hands are doing when Kronk is free is what he answers, so a swing still running as
+  his recovery ends gets the jab. This is the boss side of gap 4: staying greedy past your window is told and
+  punished, and the jab is parryable.
+- Tests: `test_kronk_tells.gd` (3); `test_kronk_press.gd` +1 (the let-go trigger). 61 Kronk tests pass.
+- Numbers n38-c2 (duel, humanduel, seeds 1-3; base in brackets):
+  - Reactions: duel answered 32 (27), missed 39 (64). Humanduel answered 30 (22), missed 43 (58), at a mean
+    latency of 1.1 ticks (17.7). He answers on the tick he is free.
+  - The human bot pays for it: taken 199.7 (base 168.7, c1b 161.5), 5 deaths in 3 fights (3). The jab landed 15
+    of 32 (6 of 20 at the base).
+  - The duel bot, which parries the jab, is untouched: taken 29.5 (28.7), 0 deaths.
+  - This is the gap 4 split I want: defence is what separates the two bots now.
+  - still_share 0.31-0.36. `unseen` counts the ticks a trigger was let go, not sightings.
