@@ -17,18 +17,27 @@ const pct = (v) => (v === null || v === undefined ? '-' : `${Math.round(v * 100)
 
 /** One table row's cells from a bot block of a feel summary (null = no runs). */
 export function cells(b) {
-  if (!b) return Array(11).fill('-');
+  if (!b) return Array(12).fill('-');
   const f = b.feel ?? {};
   return [
     `${b.downed}/${b.n}`, num(b.ttk_mean_s), num(b.taken_mean, 0), String(b.deaths ?? '-'),
     num(f.picks_per_min), num(f.entropy_bits, 2), num(f.react_mean_ticks), pct(f.dead_ge_2s_share),
     pct(f.idle_in_reach), f.lost_target === null || f.lost_target === undefined ? '-'
-      : `${pct(f.lost_target)} of ${f.free_out_ticks ?? '?'}t`, num(f.longest_lock_s, 2),
+      : `${pct(f.lost_target)} of ${f.free_out_ticks ?? '?'}t`, num(f.longest_lock_s, 2), why(f.idle_why),
   ];
 }
 
+/** The idle-in-reach causes as shares: gap / cooldown / held / free (n38 core, BossGaps.idle_why). */
+export function why(w) {
+  if (!w) return '-';
+  const n = Object.values(w).reduce((a, c) => a + c, 0);
+  if (!n) return '0t';
+  return ['gap', 'cooldown', 'held', 'free'].map((k) => `${Math.round(((w[k] ?? 0) / n) * 100)}`).join('/');
+}
+
 export const HEAD = ['boss', 'label', 'downed', 'ttk s', 'taken', 'deaths', 'picks/min', 'entropy', 'react t',
-  'dead>=2s', 'idle in reach', 'lost (of free out-of-reach ticks)', 'lock s'];
+  'dead>=2s', 'idle in reach', 'lost (of free out-of-reach ticks)', 'lock s',
+  'idle why % gap/cd/held/free'];
 
 /** The markdown table of one bot over bosses x labels; `read(label, boss)` gives a summary or null. */
 export function table(bot, bosses, labels, read) {
