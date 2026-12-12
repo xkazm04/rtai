@@ -344,3 +344,13 @@ Design ideas:
 - Suites on the c9 build: unit 6563 passed, 3 failed (the known native-DLL cases), 2 skipped; scenarios 71/71; lint
   22/22. Masters frames.json updated (19 entries).
 - c9 human-bot death chains (s1-6): fist strings (jab, cross, backhand), no longer the stomp; the stomp lands 6 of 29.
+
+## Cycle 10 (08:00-) a parried sabre buys its beat too
+
+Design idea (priority 4, the next worst thing): defence bought time only in the suit; on foot a parried sabre cut gave
+the general's usual recovery and nothing more (only the lunge's parry breaks his stance). The human bot's last-stand
+deaths are a third of its deaths. Now any parried blow on foot also leaves no blow of his for 0.6 s (KrumpReel's beat,
+stepped in both parts; its reel rows still name suit blows only). One-line hook change.
+- c10 (`evidence/bosses/n38-c10-krump.json`, s1-6): humanduel 6/6, 63.4 s, 133 hp, 5 deaths; duel 6/6, **55.1 s**, 17.5 hp,
+  0. The perfect defender's lead grows from 6.1 to 8.3 s (c9b: 61.8 / 55.7). Seed 1 of the human bot runs 78.6 s
+  (c9b: 67.1), the rest 52-66 s. Kept. unit 144/144 krump tests; scenarios --changed 37/37.

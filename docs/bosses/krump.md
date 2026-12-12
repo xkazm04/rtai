@@ -266,7 +266,7 @@ of gap 2 is in the tells: the fist tracking and shuffling in, the horn and the a
 ### Defence buys time; a failed read throws Rivet clear (n38 c9)
 
 - A parried suit blow leaves the suit's arm batted wide: no blow of his for 0.6 s (`stride.reel.parry_beat_s`); a reel
-  is followed by 0.6 s more (`after_s`). No damage factor.
+  is followed by 0.6 s more (`after_s`). On foot a parried sabre buys the same beat (c10). No damage factor.
 - The suit's landed blows throw Rivet out of reach (`knock_m` in `duel_rows`, the shared BossKnock): jab 1.2 m, cross and
   backhand 2 m, megaphone 3 m, stomp 3.5 m. A parried or rolled blow throws nothing. A missed read costs time and
   spacing, so the defender who reads him wins fastest.

@@ -77,16 +77,16 @@ func step(stage: ArenaStage, _tick: int) -> void:
 		_prev = _fight.body.pos
 
 
-## n38: the suit keeps off cover and reels from perfect defence; on foot a point-blank gun is
-## batted aside.
+## n38: the suit keeps off cover and reels from perfect defence; any parry buys a beat (the suit
+## and the general alike); on foot a point-blank gun is batted aside.
 func _n38(stage: ArenaStage, duel: bool) -> void:
 	var b: Fighter = _fight.body
 	if not _moves.ejected and duel and stage.walls != null:
 		_moves.suit.stride.room = _moves.suit.stride.room_from(stage.walls.boxes, b.pos, b.radius_m)
+	var parry: int = _boss.stance.parry_tick if _boss.stance != null else -1
+	@warning_ignore("return_value_discarded")
+	_moves.suit.reel.step(_fight, parry)  # on foot too: a parried sabre buys its beat (c10)
 	if not _moves.ejected:
-		var parry: int = _boss.stance.parry_tick if _boss.stance != null else -1
-		@warning_ignore("return_value_discarded")
-		_moves.suit.reel.step(_fight, parry)
 		_medal()
 	if _moves.ejected and _landed:
 		@warning_ignore("return_value_discarded")
