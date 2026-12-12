@@ -64,6 +64,11 @@ static func clear_pit(stage: ArenaStage) -> void:
 	stage.walls.kinds.assign(floor_walls.kinds)
 
 
+## The pit is a starting mark. Only real cover stops pursuit beyond it.
+func _keep_in(f: BossFight) -> void:
+	f.body.pos = _arena.walls.push_out(f.body.pos, f.body.radius_m)
+
+
 func step(stage: ArenaStage, tick: int) -> void:
 	var r: Fighter = stage.arena.rivet
 	if fight.body.hp < _last_hp and fight.state != BossFight.State.DOWN:

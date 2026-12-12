@@ -110,3 +110,37 @@ func test_a_missed_drive_brakes_one_shove_past_the_locked_mark() -> void:
 	_step(47, Vector2.DOWN * 6.0)
 	assert_eq(_fight.state, BossFight.State.RECOVER)
 	assert_gt(_fight.body.pos.y, 0.0)
+
+
+func test_pursuit_crosses_the_training_rect_but_respects_real_cover() -> void:
+	var hook: SparHook = SparHook.new()
+	var rng: RandomNumberGenerator = RngRegistry.new(1).stream(&"combat")
+	hook._arena = CombatArena.new(CombatTuning.shipped(), Events, rng)
+	hook._arena.walls = ArenaWalls.new()
+	hook.bounds = Rect2(-4.0, -4.0, 8.0, 8.0)
+	_fight.body.pos = Vector2(0.0, 4.0)
+	var goal: Vector2 = Vector2(0.0, 18.0)
+	for t: int in range(1, 21):
+		_brain.feed(_fight, goal)
+		_step(t, goal)
+		hook._keep_in(_fight)
+	assert_almost_eq(_fight.body.pos.y, 8.0, 0.00001)
+	hook._arena.walls.boxes.append(Rect2(-1.0, 8.25, 2.0, 1.0))
+	hook._keep_in(_fight)
+	assert_almost_eq(_fight.body.pos.y, 7.7, 0.00001)
+
+
+func test_runner_holds_sprint_for_four_seconds_then_stops() -> void:
+	const SparScene = preload("res://dev/n38_spar/spar.gd")
+	var actions: PlayerActions = PlayerActions.shipped()
+	var runner: InputSource = SparScene.Runner.new(actions)
+	assert_true(runner.sample(1).is_pressed(actions.bit(&"sprint")))
+	assert_eq(runner.sample(240).move_y, 127)
+	assert_eq(runner.sample(241).pack(), TickInput.new().pack())
+
+
+func test_drive_budgets_the_outward_step_over_the_plant_only() -> void:
+	var a: BossAttack = _spec.attacks[SparMoves.DRIVE]
+	assert_almost_eq(SparMoves.run_length(a, 3.5, 9.3), 4.6, 0.00001)
+	assert_almost_eq(SparMoves.run_length(a, 3.5, -9.3), 5.995, 0.00001)
+	assert_eq(SparMoves.run_length(a, 6.5, -9.3), 8.0)

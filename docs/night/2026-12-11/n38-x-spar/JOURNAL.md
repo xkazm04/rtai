@@ -160,3 +160,33 @@ keeper folder. At 8.7 s both poses are visible side by side on the right.
 Next concern is losing a runner at the edge of the pit. The sampled stands
 in reach so far are single ticks entering recovery, not long pauses.
 Final lint rerun passed all 22 checks.
+
+## 05:22 / cycle 5 / Cross the line
+
+abc81e0ae. The kite, orbit and human runs above miss an obvious way to
+leave the fight. BossBot steers back from the edge. Ran a new control that
+sprints straight down for 240 ticks and stops. Seed 1, same switches as
+before, 48 px/m. Rivet crosses at tick 95. I watched Latch stand at the
+lip alone for most of the take. His y stays at 31.45 for 488 of 600 ticks,
+including 414 consecutive idle ticks with no movement. Final gap 24.2 m.
+BossHook._keep_in clamps a boss to the pit even though Rivet is free to go.
+Use actual solids for this drill. Leave the start and bot practice area
+alone. Never give either fighter an invisible wall.
+
+06:18. The first fix replaced the pit clamp with the stage's wall push-out.
+In the next film Latch crossed, but spent four Drives chasing the last footfall
+and only hit at t337 after the runner stopped at 240. Accounted for ground
+gained during the nine planted ticks. No prediction of turns. Same take now
+shows the shield catching up at the lip and coming down the pale floor beside
+Rivet. Contact at t120, three Drives connect, ending gap 1.9 m, zero stationary
+idle ticks. Kept the comparison as run.mp4. The straight sprint control is
+--bot=sparrun. No route finding round props on the other training stations.
+
+All 24 rows clean. Human 181.8 -> 182.8 taken, 4 deaths each, no repeats.
+Kite 6 -> 12 deaths, repeats 35 -> 44%. Orbit and hug both 6 -> 9 deaths.
+The runner sees more of one move again. Worth it for catching a straight
+sprint. The runner test first used an empty action map and failed. Loaded
+the shipped bindings as in the actual game. Changed GUT 58/58, lint 22/22,
+scenarios 37/37. Worst visual issue at 6.5 s on the right is the stubby
+body. At full stretch the gate barely reaches Rivet's chin. Look next at
+the difference between the crouch and lift during a close exchange.

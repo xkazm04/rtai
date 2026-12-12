@@ -22,7 +22,7 @@ var dodges: int = 0
 var parries: int = 0
 var _prev: StringName = &""
 var _last_pick: int = -1000
-var _run_m: float = INF  # One shove past the mark. Freezes with aim.
+var _run_m: float = INF  # One shove past the expected mark. Freezes with aim.
 
 
 func phase_entered(f: BossFight, _phase: int) -> void:
@@ -39,10 +39,16 @@ func tick(f: BossFight, target: Vector2, target_r: float) -> float:
 	if f.state == BossFight.State.WINDUP and not f.locked:
 		_load(f, delta_m, target_r)
 		if f.attack.id == DRIVE:
-			_run_m = minf(f.attack.range_m, f.body.pos.distance_to(target) + f.attack.knock_m)
+			_run_m = run_length(f.attack, f.body.pos.distance_to(target), f.brain.seen.closing)
 	elif f.state in [BossFight.State.RECOVER, BossFight.State.TRANSITION]:
 		SparFootwork.approach(f, delta_m, side, true)
 	return 0.0
+
+
+## Budget the ground a runner gains while the plate is planted. No steering.
+static func run_length(a: BossAttack, gap: float, closing: float) -> float:
+	var drift: float = maxf(0.0, -closing) * a.lock * SimClock.TICK_DT
+	return minf(a.range_m, gap + a.knock_m + drift)
 
 
 func _load(f: BossFight, offset: Vector2, target_r: float) -> void:
