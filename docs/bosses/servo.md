@@ -310,3 +310,5 @@ a 1.4 m vermilion sight-beam off its nose (`ServoGlint`).
 - **No-parry blows glow violet.** Through the tell of a blow no parry takes (slam, spin, vault, hop) both pad rims
   glow the duel kit's no-parry violet (`DuelParry.UNPARRYABLE`, `ServoPad.hot`), brighter toward the blow: the
   body's own version of the floor zone's saw edge.
+- **He holds the opening.** Through his breath and a parry's reel his footwork never steps him back out of a
+  hugging Rivet's reach (it still steps across or in): the window stays where Rivet earned it.

@@ -54,28 +54,33 @@ func test_a_parry_reels_him_past_every_chain_window() -> void:
 	assert_gt(at + st.reel_ticks, chain_end, "no blow chains out of a parried one")
 
 
-func test_a_hit_in_the_breath_holds_it_once() -> void:
+## Caught breaths after a breath begins and two hits land on him, Rivet `m` metres off.
+func _catches(m: float) -> Array[int]:
 	var f: BossFight = _servo()
 	var b: ServoBreath = _duel(f).breath
-	var far: Vector2 = f.body.pos + Vector2(-30.0, 0.0)
+	var at: Vector2 = f.body.pos + Vector2(-m, 0.0)
 	@warning_ignore("return_value_discarded")
-	f.step(1, far, RIVET_R)
-	b.rest_until = 0
-	b.count = 0
+	f.step(1, at, RIVET_R)
 	b.call(&"_breathe", f)  # a string just ended
 	var end: int = b.rest_until
-	@warning_ignore("return_value_discarded")
-	f.hurt(2.0)
-	@warning_ignore("return_value_discarded")
-	f.step(2, far, RIVET_R)
-	assert_eq(b.caught, 1)
-	assert_eq(b.rest_until, end + b.catch_ticks, "0.4 s more to punish")
-	@warning_ignore("return_value_discarded")
-	f.hurt(2.0)
-	@warning_ignore("return_value_discarded")
-	f.step(3, far, RIVET_R)
-	assert_eq(b.caught, 1, "once a breath: a stream of hits does not hold him")
-	assert_eq(b.rest_until, end + b.catch_ticks)
+	var out: Array[int] = []
+	for i: int in 2:
+		@warning_ignore("return_value_discarded")
+		f.hurt(2.0)
+		@warning_ignore("return_value_discarded")
+		f.step(2 + i, at, RIVET_R)
+		out.append(b.caught)
+		out.append(b.rest_until - end)
+	return out
+
+
+func test_a_close_hit_in_the_breath_holds_it_once() -> void:
+	var catch: int = ServoDuel.shipped().breath.catch_ticks
+	assert_eq(catch, 24, "0.4 s")
+	var once: Array[int] = [1, catch, 1, catch]
+	var none: Array[int] = [0, 0, 0, 0]
+	assert_eq(_catches(3.0), once, "once a breath: a stream does not hold him")
+	assert_eq(_catches(ServoBreath.CATCH_M + 3.0), none, "a shot from range does not")
 
 
 ## Pivots fired in 10 ticks with Rivet 90 degrees off his facing, the firing pad choked or not.
@@ -97,3 +102,12 @@ func _pivots(choked: bool) -> int:
 func test_a_choked_pad_cannot_fire_the_pivot() -> void:
 	assert_eq(_pivots(false), 1, "a free pad fires it")
 	assert_eq(_pivots(true), 0, "his turn toward the choked side is the slow one")
+
+
+func test_in_an_opening_he_never_steps_back_out_of_a_hug() -> void:
+	var w: ServoFootwork = ServoDuel.shipped().footwork
+	var read: BossRead = BossRead.new()
+	read.rel = Vector2(-1.5, 0.0)
+	read.dist = 1.5
+	assert_lt(w.way(read).dot(Vector2.LEFT), 0.0, "a hug: he steps back")
+	assert_almost_eq(w.way(read, true).dot(Vector2.LEFT), 0.0, 0.0001, "reeling: he holds")

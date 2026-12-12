@@ -17,6 +17,8 @@ var reel_ticks: int = 0
 ## Stutters begun, and reels (telemetry).
 var count: int = 0
 var reels: int = 0
+## The tick the running reel ends (ServoFootwork holds his ground until then).
+var reel_until: int = 0
 var _last_state: BossFight.State = BossFight.State.IDLE
 var _last_t: int = 0
 
@@ -46,7 +48,8 @@ func step(f: BossFight) -> void:
 	_last_t = f.t
 	if cut and reel_ticks > 0:
 		reels += 1
-		_wait(f, f.spec.phases[f.phase].attacks, f.now() + reel_ticks)
+		reel_until = f.now() + reel_ticks
+		_wait(f, f.spec.phases[f.phase].attacks, reel_until)
 	if not cut or ticks <= 0 or not pads.has(f.attack.id):
 		return
 	var pad: int = pads[f.attack.id]
@@ -77,6 +80,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(until[-1])
 	out.put_32(count)
 	out.put_32(reels)
+	out.put_32(reel_until)
 	out.put_32(_last_state)
 	out.put_32(_last_t)
 
@@ -87,3 +91,9 @@ static func of(f: BossFight, s: float) -> float:
 	if m == null or m.duel == null:
 		return 0.0
 	return m.duel.stutter.choke(s, f.now())
+
+
+## `f`'s Servo is reeling from a parry now (no step back out of the opening it gave).
+static func reeling(f: BossFight) -> bool:
+	var m: ServoMoves = f.moves as ServoMoves
+	return m != null and m.duel != null and f.now() < m.duel.stutter.reel_until

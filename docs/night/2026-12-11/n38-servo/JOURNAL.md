@@ -127,3 +127,35 @@ swipe's (8) and the vault's (7) band; a tracked tell DROPS the moment Rivet is o
 locked swipe lunged 4.5 m after him and caught him. My drop was too eager. Fix (c3): drop only 2 m past the band
 (`track.drop_m`), inside it the lunge still reaches.
 
+## Cycle 3 (02:00-02:15 build, commit 1c7556462): his openings pay
+
+Design idea: Servo already HAS openings (the parry's choke, the breath after a string); they did not pay because
+the picker chained a blow out of a parried one at once (the swipe's recovery is 0.3 s and its chains wait 0.35 s),
+and a hit in the breath was just a hit. Premise checked: `ServoStutter.step` only pushed the parried pad's rows;
+`BossPicker._chain` takes any ready follow-up inside `within_s`. Built (servo files only): a parry reels him (every
+row waits 0.8 s from the parry, past recovery + any chain window; the rig throws the body back, `ServoHover.REEL_M`);
+a parried pad cannot fire the burst pivot (his slow side); a hit in the breath holds it 0.4 s longer, once per
+breath (a stream never holds him); the no-parry blows glow violet on the pad rims through the tell (the floor's saw
+edge, now on the body). Also the c2 fix: `track.drop_m` 2. Tests: `test_servo_openings` (3), track updated.
+Art: the opus sub-agent made 5 part sheets (A-E, no failures), recommends E (`gtai-masters/n38/servo/art/E`,
+`compare.png`): a visor head whose front reads, an amber cargo window, octagon pads with rotor discs, legs lighter
+than the floor. Trial in the fight after the c3 numbers.
+
+Measured (`evidence/bosses/n38-c3-servo.json`, `n38-c3flank-servo.json`):
+
+| bot | base | c2 | c3 |
+|---|---|---|---|
+| humanduel (1-3) | 79.9 s, 214, 4 deaths | 98.8 s, 297, 7 | 93.6 s, 307, 7 deaths, 38 parries |
+| duel (1-3) | 64.3 s, 108, 1 | 66.5 s, 70, 0 | 71.2 s, 84, 1 death, 35 parries |
+| orbit (1-2) | 0/2, 303, 5 deaths | 2/2 at 219 s, 368, 6 | 1/2 at 224 s, 398, 6 deaths |
+| hug (1-2) | 2/2 at 203 s, 407, 6 | 0/2, 517, 8 | 0/2, 534, 9 deaths |
+| kite (1-2) | 1/2 at 237 s, 263, 4 | 2/2 at 218 s, 278, 4 | 1/2 at 234 s, 284, 5 deaths |
+| dead gaps >= 2 s (orbit / kite) | 2 / 3 (n37) | 0 / 2 | 16 / 12 |
+
+Read, honestly: the drop margin gave the circler back most of its cost (2/2 -> 1/2, base 0/2). The reel did NOT
+speed the duel bot up (71 s against 66): a parry now ends his string, so there are fewer blows to parry (35 against
+42) and fewer stance breaks; and the bot's own footwork rule had Servo step BACK out of the hug through the reel and
+the breath (near_m 2.1), carrying the opening away. The catch fired on GUNFIRE too: the shooting bots (orbit, kite)
+held his breath from range and the 2 s dead gaps jumped (2-3 -> 12-16). Two fixes for c4: no back steps in an
+opening (`ServoFootwork.way(read, open)`), and only a hit from within 5 m catches the vent (`ServoBreath.CATCH_M`).
+

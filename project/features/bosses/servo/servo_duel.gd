@@ -121,7 +121,7 @@ func step(f: BossFight, target: Vector2) -> void:
 	_slide(f, target)
 	kit.step(f, target)
 	stutter.step(f)
-	breath.step(f)
+	breath.step(f, target)
 	_shove(f, target)
 
 

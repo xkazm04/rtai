@@ -5,8 +5,12 @@ extends RefCounted
 ## string of blows is `strings[phase]` long (it grows as the fight goes on: the phases' arc); when
 ## its last blow has recovered he breathes for breath s, every row waiting, and steps (his
 ## footwork) before the next string. A gap of breath s or more on its own starts a new string.
-## n38 (gap 4): a hit that lands while he breathes catches him venting: the breath runs `catch_s`
-## longer, once a breath, so reading the vent buys a follow-up. No `breath` block: as before.
+## n38 (gap 4): a hit that lands while he breathes, from within CATCH_M, catches him venting:
+## the breath runs `catch_s` longer, once a breath, so walking into the vent buys a follow-up (a
+## shot from range does not: it fed the circling bot dead time). No `breath` block: as before.
+
+## Rivet must be this close for a hit to catch the vent (the shove's own close-in reach).
+const CATCH_M: float = 5.0
 
 var strings: Array[int] = []
 var ticks: int = 0
@@ -42,10 +46,11 @@ func string_of(phase: int) -> int:
 
 
 ## Every tick (ServoDuel.step, after BossFight.step counted the tick).
-func step(f: BossFight) -> void:
+func step(f: BossFight, target: Vector2) -> void:
 	var was: BossFight.State = _last_state
 	_last_state = f.state
-	var hit: bool = _hp >= 0.0 and f.body.hp < _hp
+	var near: bool = f.body.pos.distance_to(target) <= CATCH_M
+	var hit: bool = near and _hp >= 0.0 and f.body.hp < _hp
 	_hp = f.body.hp
 	if ticks <= 0:
 		return
