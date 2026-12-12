@@ -93,3 +93,36 @@ faster under the look, which is contention, not a gain). `ab.mjs` waited 10 minu
 - Rain frame, gauntlet after wave 1: reads as a wet evening street; blood stays the only red and the brightest
   thing on the page; Rivet is clear. Honest: the lamp pools print as flat grey discs with a hatched rim, more
   fog than light, and they lift the kerb strip harder than the road.
+
+## Cycle 4 (23:05-23:25): a fight under the look, and what it cost
+
+- Filmed gauntlet wave 1 (`dev/gauntlet/gauntlet.tscn --bot=average --seed=7`, 1280x720, fixed 60) with the
+  flag off and on; same sim, same frames. Looked at frames 420 / 700 / 960 / 1260 side by side.
+- Honest read at frame 700 (eight cops, two bodies, tracers): the cops, the tracers and the blood read the
+  same; the hatched shadows pin every pair of feet to the ground, which helps count bodies in a clump. The
+  cost was on the ground: a puddle's paper rim and two tyre arcs sat exactly under the clump and a dropped
+  rifle (a small dark shape) sat beside a crack of the same ink.
+- So the wear got quieter where it competes: cracks 0.9 -> 0.72 ink (a dropped gun stays the darkest small
+  shape), puddles rarer (cut 0.76 -> 0.80) with a weaker rim (0.5 -> 0.3) and glints, patches lighter
+  (0.76 -> 0.84), tyre arcs 0.85 -> 0.7. Re-filmed: the ground still reads as drawn, the clump reads as before.
+- Colour law, PNG stills, PaletteTokens gates counted before -> after: blood, vermilion, teal +0 px on the
+  city block, quest 1, arena and both gauntlet frames; cop blue -2 / -12 px (a stroke crossing a boot edge).
+- Quest 1 payphone street (48 px/m, rigs): the pedestrians, Rivet, the hydrant and the bin now all stand on the
+  same hatched shadow. The city crowd MultiMesh takes the same material (`CityCrowdContact`).
+- Poster | game (city block t300): close now. What a stranger still sees: (1) the game's wall, crate and
+  dumpster shadows are flat grey tints where the poster hatches them; (2) the poster's tile joints carry dirt;
+  (3) flat poster figures against painted game figures. Taking (1) next, in the same pass.
+
+## Tried and reverted (23:30-23:40): hatching flat prop shadows in the wear pass
+
+- Idea: the same screen pass finds flat shadow tints on the paper (density 0.38-0.54, still warm) and hatches
+  them, so a wall's or a dumpster's flat grey shadow becomes pen work like the poster's.
+- Cause check after the first frame showed no change: on the city block the arena's props and their cast
+  shadows (`ArenaFloorView._cast` -> `RigCastShadows.sweep`) draw on the ACTOR canvas (collect_call_view
+  `_ready_on_city`), above every print layer, so a print overlay never sees them. In the arena and gauntlet
+  (world canvas) there is no such tint to find: the branch moved 96-996 stray pixels per frame.
+- Reverted. The honest fix is a material on its own shadow item in `ArenaFloorView` (a shared file, and the
+  floor and props share one canvas item today): left for the owner call list, not forced tonight.
+- Scenarios: `run_scenarios.mjs --changed=main` 46 passed, no digest moved (flag off).
+- Flag proof (arena film, 1280x800, same seed): flag off now vs the still taken at the start of the night:
+  0 px differ at t300 and t600. `--n39=on` vs `--look-n39=on`: 0 px. `--n39=on --look-n39=off` vs base: 0 px.
