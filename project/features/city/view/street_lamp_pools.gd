@@ -7,8 +7,8 @@ extends RefCounted
 
 const SPACING_M: float = 14.0
 ## How far inside the kerb line the pool's centre sits (m): the lamp head leans over the road.
-const INSET_M: float = 1.2
-const KIND: StringName = &"street_lamp"
+const INSET_M: float = 2.0
+const KIND: StringName = &"lamp_pool"
 
 var lights: LightLayer
 var held: PackedInt32Array = PackedInt32Array()

@@ -126,3 +126,14 @@ faster under the look, which is contention, not a gain). `ab.mjs` waited 10 minu
 - Scenarios: `run_scenarios.mjs --changed=main` 46 passed, no digest moved (flag off).
 - Flag proof (arena film, 1280x800, same seed): flag off now vs the still taken at the start of the night:
   0 px differ at t300 and t600. `--n39=on` vs `--look-n39=on`: 0 px. `--n39=on --look-n39=off` vs base: 0 px.
+
+## Cycle 5 (23:36-23:48): the rain fight, lamp pools as drawn light
+
+- Filmed gauntlet wave 1 under `--look-n39=on --sky-n39=rain`. Frame 700: the page is darker, the cops keep
+  their blue (accent_keep 0.9), tracers and blood are the brightest things, rain strokes cross the frame without
+  hiding anyone. The lamp pools were the weak part: `street_lamp` (0.38, 4.5 m, two bands) printed as fog.
+- New light kind `lamp_pool` (0.5, 3.6 m, three bands) for `StreetLampPools`, set 2 m inside the kerb so the
+  disc lies on the road and not on the pale pavement. Frame 1260: three clear bands with a hatched fringe, a
+  drawn disc of light; a cop inside one reads better than one outside. `street_lamp` (city lamp props) untouched.
+- Tests: lamp spots stagger across both kerbs; nothing held by day, seven at dusk on a 42 m road, none again
+  by day; no pools object under a day sky.
