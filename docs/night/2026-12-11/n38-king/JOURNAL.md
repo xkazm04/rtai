@@ -201,3 +201,18 @@ faster) and `hug` (should lose more).
 - Also filmed the final build's whole human-bot fight (seed 1, 80 s, king cam): `gtai-masters/n38/king/final/`. After
   Rivet's death at about 0:30 the King walks out to meet him and the fight runs on the plaza's edge for ~25 s (the
   core lane's respawn distance is the cure).
+
+### Seeds 4-6, base against final (06:57-07:45)
+To check the main claims past three seeds, the final build and the base (the base's versions of my modified files
+put back for the run, then restored and re-tested) on seeds 4-6:
+
+| bot | base ttk / taken / deaths | final ttk / taken / deaths |
+|---|---|---|
+| humanduel | 55.4 / 118.8 / 1 | 56.0 / 84.8 / 1 |
+| duel | 62.0 / 29.5 / 0 | 50.2 / 26.4 / 0 |
+| hug | 149.4 / 282.7 / 6 | 154.9 / 294.0 / 7 |
+
+Over six seeds: the perfect parrier wins 12 % faster (60.4 -> 53.0 s), the hugger takes 7 % more (267.7 -> 286.3);
+the human bot takes LESS (131.0 -> 118.7), because it parries about a third of the parryable blows and every parry is
+now a window. The press on a landed blow (c6) does not outweigh that. Gap 4's "without a good parry or dodge Rivet
+should often lose" is not met for the human bot; "defending pays" is.
