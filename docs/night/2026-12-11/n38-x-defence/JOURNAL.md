@@ -172,3 +172,13 @@ tracked feel files. The ordering holds on all 15 paired seeds. All 90 are marked
 and all 90 have the shader compiler message, including the controls. None have a script
 error. Saved the paired outcomes with the event counts in SEEDS.md. Verified all 11 files
 in the film index exist. No further sim changes.
+
+## Close
+
+09:43. The pressure control adds context to the earlier take. The first spin death was sooner
+on base (t766 versus t948), but by then Torque had lost 75.5 HP instead of 3. Added that
+control to the index. Verified the seven movies decode with sound and all 12 indexed files
+are present. No raw film left. Headless player start with the ten arena flags exited 0.
+Closing lint 22/22. Full unit runner 6541 passed, 3 known stale-native failures and 2 skipped.
+The runner confirmed no diff for all three. Full scenarios 71/71, no digest changes. No
+human controller trial or combined-lane playtest. Keep the experiment off by default.
