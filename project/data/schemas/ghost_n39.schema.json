@@ -21,6 +21,11 @@
           "minimum": 0,
           "type": "number"
         },
+        "ohm_hold_ticks": {
+          "maximum": 180,
+          "minimum": 0,
+          "type": "integer"
+        },
         "reach_m": {
           "maximum": 20,
           "minimum": 0,
@@ -66,6 +71,7 @@
         "blow_m",
         "gap_ticks",
         "graze_m",
+        "ohm_hold_ticks",
         "reach_m",
         "rearm_ticks",
         "refund_ticks",

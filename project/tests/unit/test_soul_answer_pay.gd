@@ -98,9 +98,10 @@ func test_ohm_forks_and_tonnage_stamps_a_ring() -> void:
 	var b: Fighter = _spawn(Vector2(5, 1), 50.0)
 	ghosts.deploy.strike.release_form = &"ohm"
 	answer.pay(ghosts, SoulAnswer.PARRY)
-	assert_lt(a.hp, 50.0)
-	assert_lt(b.hp, 50.0, "the bolt forks to the body beside him")
-	assert_eq(answer.answer_to.size(), 2)
+	assert_lt(a.hp, 50.0, "the attacker takes the bolt")
+	assert_eq(b.hp, 50.0, "the fork does not wound")
+	assert_gt(squad.mind_for(b).stun_until, arena.tick, "it holds the body beside him")
+	assert_eq(answer.answer_to.size(), 2, "the view still draws the fork")
 	var close: Fighter = _spawn(Vector2(1.5, 0), 50.0)
 	ghosts.deploy.strike.release_form = &"tonnage"
 	var second: SoulAnswer = SoulAnswer.new()

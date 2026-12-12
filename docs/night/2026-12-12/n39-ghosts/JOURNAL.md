@@ -249,3 +249,27 @@ The other three souls' answers, filmed to check the bodies (no script error in a
 fan out along the knock for 14 ticks (Dent's own ground palette: dust, soot, ink, no teal).
 `DentBowl` records the spots for it (view data only). Film pending: at 00:26 the machine sat at
 86-99 GB against the 75 GB cap and the launcher held my Godot back.
+
+Committed `2f7c3e26a` (00:26). At 00:27 I stopped my own two waiting film processes (pids 42256
+and 32372, both mine, both still held by the memory governor, no Godot started) so that the
+next edits could not land under a launching Godot.
+
+## Cycle 6 (00:27-): three fixes to the answer, from the films
+
+- Ohm's answer killed three cops for one dodge (his bolt forked with full damage). An answer is
+  one strike: now the attacker takes the bolt and the two forks only hold the bodies beside him
+  (a machine shorts out, a human is held 45 ticks). Kerf, Dent and Tonnage were already one
+  body or a small ring.
+- Ohm's bolts started at Rivet's middle; they now leave from where Ohm stands.
+- Tonnage's answering body was half faded from its first frame (the deploy body fades over a
+  third of the soul's own life, 27 ticks for him): the puppet now holds every soul solid until
+  its last 10 ticks.
+
+Films after the fixes (00:31-00:40, the machine above its memory cap for most of it, so each
+launch waited): `n39-answer-ohm.mp4` now shows Ohm solid at Rivet's side, three bolts leaving
+him, the shooter dead in his X-ray, two cops beside him wearing the yellow stun marks (the
+right marks this time: it is Ohm). `n39-answer-tonnage.mp4`: Tonnage solid in front of Rivet
+with his fists down, one cop thrown. `n39-dent.mp4` (the press at tick 739, bowled=1): the
+third man, outside the lane, falls with a hit star and a tan dust puff; zoomed 2x in
+`dent-n39-bowl-zoom.png`. At normal speed the puff is there if you know where to look. Honest
+verdict on the bowl's frame: better than nothing, still a detail.

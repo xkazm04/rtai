@@ -54,3 +54,14 @@ func test_the_answering_soul_stands_where_its_strike_lands() -> void:
 	assert_almost_eq(ohm.length(), SoulAnswerBody.OHM_SIDE_M, 0.001, "Ohm casts from Rivet's side")
 	var tonnage: Vector2 = SoulAnswerBody.stand(&"tonnage", from, to)
 	assert_almost_eq(tonnage.x, SoulAnswerBody.TONNAGE_AHEAD_M, 0.001, "Tonnage stamps in front")
+
+
+func test_the_answering_body_is_solid_until_its_last_ticks() -> void:
+	var attacks: GhostAttacks = GhostAttacks.shipped()
+	var puppet: GhostDeploy = GhostDeploy.new(attacks, null)
+	puppet.form = &"tonnage"
+	var fade: int = ceili(attacks.deploy[&"tonnage"].life_ticks / 3.0)
+	assert_eq(SoulAnswerBody.hold_ticks(puppet, SoulAnswerBody.SOUL_TICKS), fade, "no fade yet")
+	assert_eq(SoulAnswerBody.hold_ticks(puppet, SoulAnswerBody.FADE_TICKS), fade)
+	assert_lt(SoulAnswerBody.hold_ticks(puppet, 3), fade, "fading over the last ticks")
+	assert_eq(SoulAnswerBody.hold_ticks(puppet, 0), 0)

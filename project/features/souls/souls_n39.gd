@@ -37,6 +37,7 @@ var answer_ring_m: float = 0.0
 var answer_ring_damage: float = 0.0
 var answer_ring_push_m: float = 0.0
 var answer_ring_stagger_ticks: int = 0
+var answer_ohm_hold_ticks: int = 0
 var _errors: Array[String] = []
 
 
@@ -91,6 +92,7 @@ static func _answer(t: DataTable, s: SoulsN39) -> void:
 	s.answer_ring_damage = t.num(answer, "ring_damage")
 	s.answer_ring_push_m = t.num(answer, "ring_push_m")
 	s.answer_ring_stagger_ticks = t.integer(answer, "ring_stagger_ticks")
+	s.answer_ohm_hold_ticks = t.integer(answer, "ohm_hold_ticks")
 
 
 func ok() -> bool:

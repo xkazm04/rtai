@@ -58,27 +58,29 @@ func strike(
 	return struck
 
 
-## The bolt takes the attacker and forks to the nearest bodies round it; machines short out.
+## The bolt takes the attacker; its forks only hold the bodies round him (a machine shorts
+## out, a human is held hold_ticks): an answer is one strike, not a discharge.
 func _ohm(
 	arena: CombatArena, foe: Fighter, attacks: GhostAttacks, struck: PackedVector2Array
 ) -> int:
-	var targets: Array[Fighter] = [foe]
+	var hold: int = SoulsN39.shipped().answer_ohm_hold_ticks
 	var reach: float = attacks.num(OhmStage.GHOST, &"fork_radius_m")
 	var forks: int = int(attacks.num(OhmStage.GHOST, &"forks"))
+	var stuns: int = int(OhmShortCircuit.short_machine(arena, foe, arena.tick))
+	var dir: Vector2 = TonnageDump.push_dir(arena.rivet.pos, foe.pos, arena.rivet.facing)
+	_hit(arena, foe, dir, attacks.num(OhmStage.GHOST, &"bolt_damage"), &"deploy_ohm")
 	for other: Fighter in arena.hostiles:
-		if targets.size() > forks:
+		if struck.size() > forks:
 			break
-		if other != foe and other.alive() and other.exposed and other != arena.boss:
-			if other.pos.distance_to(foe.pos) <= reach:
-				targets.append(other)
-				@warning_ignore("return_value_discarded")
-				struck.append(other.pos)
-	var stuns: int = 0
-	for body: Fighter in targets:
-		stuns += int(OhmShortCircuit.short_machine(arena, body, arena.tick))
-		var dir: Vector2 = TonnageDump.push_dir(arena.rivet.pos, body.pos, arena.rivet.facing)
-		var damage: float = attacks.num(OhmStage.GHOST, &"bolt_damage")
-		_hit(arena, body, dir, damage, &"deploy_ohm")
+		if other == foe or not other.alive() or not other.exposed or other == arena.boss:
+			continue
+		if other.pos.distance_to(foe.pos) <= reach:
+			@warning_ignore("return_value_discarded")
+			struck.append(other.pos)
+			if OhmShortCircuit.short_machine(arena, other, arena.tick):
+				stuns += 1
+			else:
+				DentLane.stagger(arena, other, hold)
 	return stuns
 
 

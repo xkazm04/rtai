@@ -11,6 +11,8 @@ const KERF_PAST_M: float = 0.9
 const DENT_SHORT_M: float = 0.5
 const OHM_SIDE_M: float = 1.0
 const TONNAGE_AHEAD_M: float = 1.4
+## The body is solid until its last FADE_TICKS, whatever the soul's own life is.
+const FADE_TICKS: int = 10
 
 ## The deploy view this draws under (its stage is the one drawn).
 var host: GhostDeployView
@@ -39,10 +41,18 @@ func _process(_delta: float) -> void:
 		_puppet = null
 		_body.dismiss()
 		return
-	_puppet.ticks_left = SOUL_TICKS - (now - _tick)
+	_puppet.ticks_left = hold_ticks(_puppet, SOUL_TICKS - (now - _tick))
 	_body.calm = host.reduced_motion
 	_body.z_index = RenderLayers.z(&"actors") + GhostFormView.Z_OVER_RIGS
 	_body.show_strike(_puppet, now - _puppet.start_tick, steps)
+
+
+## The puppet's `ticks_left` that makes GhostDeployBody fade it only over the last FADE_TICKS
+## (the body fades over a third of the soul's own drop life).
+static func hold_ticks(puppet: GhostDeploy, left: int) -> int:
+	var life: int = puppet.strike.attacks.deploy[puppet.form].life_ticks
+	var fade: int = maxi(2, ceili(life / 3.0))
+	return ceili(fade * minf(1.0, float(left) / FADE_TICKS))
 
 
 ## Where the soul stands (m) for an answer from `from` on the body at `to`.

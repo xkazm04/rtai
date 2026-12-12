@@ -72,6 +72,10 @@ func _draw() -> void:
 	if answer.answer_tick < 0 or s <= 0.0:
 		return
 	var from: Vector2 = answer.answer_from * ppm
+	if answer.answer_form == OhmStage.GHOST and not answer.answer_to.is_empty():
+		# The bolt leaves Ohm's hand, not Rivet: he stands at Rivet's side (SoulAnswerBody).
+		var first: Vector2 = answer.answer_to[0]
+		from = SoulAnswerBody.stand(OhmStage.GHOST, answer.answer_from, first) * ppm
 	var beat: int = (host.stage.tick - answer.answer_tick) / 2
 	for to_m: Vector2 in answer.answer_to:
 		_stroke(answer.answer_form, from, to_m * ppm, s, beat)
