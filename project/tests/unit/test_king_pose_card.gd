@@ -25,10 +25,13 @@ func test_each_beat_of_a_blow_has_its_pose() -> void:
 	f.attack = f.spec.attacks[&"press_crush"]
 	f.state = BossFight.State.WINDUP
 	assert_eq(KingPoseCard.pose_of(f, false), KingPoseCard.Pose.WINDUP)
-	assert_eq(KingPoseCard.pose_of(f, true), KingPoseCard.Pose.NONE, "on the throne: never")
+	assert_eq(
+		KingPoseCard.pose_of(f, true), KingPoseCard.Pose.WINDUP, "on the throne he hunches too"
+	)
 	f.state = BossFight.State.ACTIVE
 	assert_eq(KingPoseCard.pose_of(f, false), KingPoseCard.Pose.STRIKE)
 	f.state = BossFight.State.RECOVER
+	assert_eq(KingPoseCard.pose_of(f, true), KingPoseCard.Pose.NONE, "on the throne he sits back")
 	f.t = KingPoseCard.FOLLOW_TICKS
 	assert_eq(KingPoseCard.pose_of(f, false), KingPoseCard.Pose.STRIKE, "the follow-through")
 	f.t = KingPoseCard.FOLLOW_TICKS + 1

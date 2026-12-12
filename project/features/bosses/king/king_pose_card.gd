@@ -9,7 +9,7 @@ extends RefCounted
 ## a blow of his on foot a pose card stands in for the bust card: the bust card's facing column and
 ## flip (so the sweep's spin turns it too), its scale x POSE_K, the cell's hem on the card's hem. A
 ## broken stance and the defeat's reel show the recovery. No sheet for the live pitch: the bust card
-## as before.
+## as before. On the throne (n38, c5) the car's tells and blows show on him too (wind-up, strike).
 
 enum Pose { NONE = -1, WINDUP, STRIKE, RECOVER }
 
@@ -32,8 +32,10 @@ static var _tex: Dictionary[int, Texture2D] = {}
 
 ## The pose the fight shows now (NONE: the bust card).
 static func pose_of(f: BossFight, riding: bool) -> Pose:
-	if riding or f == null:
+	if f == null:
 		return Pose.NONE
+	if riding:  # n38: on the throne he hunches into the car's tell and throws it, then sits back
+		return _riding(f)
 	if f.state == BossFight.State.DOWN or f.state == BossFight.State.DEFEATED:
 		return Pose.RECOVER
 	var km: KingMoves = f.moves as KingMoves
@@ -50,6 +52,15 @@ static func pose_of(f: BossFight, riding: bool) -> Pose:
 		BossFight.State.RECOVER:
 			return Pose.STRIKE if f.t <= FOLLOW_TICKS else Pose.RECOVER
 	return Pose.NONE
+
+
+static func _riding(f: BossFight) -> Pose:
+	var shaped: bool = f.attack != null and f.attack.shape != BossAttack.Shape.NONE
+	if not shaped or not KingFooting.armed(f):
+		return Pose.NONE
+	if f.state == BossFight.State.WINDUP:
+		return Pose.WINDUP
+	return Pose.STRIKE if f.state == BossFight.State.ACTIVE else Pose.NONE
 
 
 static func sheet(pitch: int) -> Texture2D:

@@ -99,3 +99,34 @@ faster) and `hug` (should lose more).
 - The plates' pistons started at his hem (1.05 m), so a jab looked pushed out of his skirt. Under a card they now
   start at his elbow sockets (5 m of drawn height, 0.9 m out: the pose cells' arm stubs) and slant down to the
   plate: arms. Still: `gtai-masters/n38/king/c3-pistons/`.
+- Numbers, all five bots, seeds 1-3, base (n37-final) -> c3 (`evidence/bosses/n38-c3-king.json`):
+  | bot | ttk s | taken | deaths |
+  |---|---|---|---|
+  | humanduel | 61.4 -> 61.3 | 143.2 -> 137.7 | 3 -> 3 |
+  | duel | 58.8 -> 55.4 | 25.1 -> 10.3 | 0 -> 0 |
+  | orbit | 144.3 -> 146.6 | 90.0 -> 110.0 | 1 -> 1 |
+  | kite | 140.5 -> 147.9 | 150.0 -> 190.0 | 1 -> 5 |
+  | hug | 146.8 -> 155.9 | 252.7 -> 304.7 | 5 -> 8 |
+  Honest reading: c2's harder human bot (176 taken, 4 deaths) came from the shrug firing on its punish of his
+  recoveries (17 break-outs); with the shrug restricted to hits between his blows (c3), the human bot is back at the
+  base (138). The perfect parrier is the fastest win now and takes a tenth of what the hugger takes. Orbit read 145
+  on the c1 build and 110 on c3, with no change that can touch a gunner at 8 m (0 staggers, 0 break-outs): the same
+  seeds diverge as soon as anything moves the RNG's use, so three seeds are a coarse instrument (+-30 hp).
+
+### Cycle 4 (03:20-03:50): a cut-off that ends in a blow (tried, reverted)
+- Design idea (gap 2, "a circling Rivet must be reached"): his cut-off run (14 a fight against the orbit bot) ended
+  beside Rivet and then nothing; make its end the start of the plate jab (`cut.strike`), led and tracked like any
+  tell.
+- Orbit bot, seeds 1-3, c3 -> c4: 36 cut-off jabs, 1 landed; the bot keeps 8.5 m and is out of the jab's 3.8 m cone
+  before the blow, or rolls it. Taken 110.0 -> 98.7 (noise, but not better). Humanduel and kite unchanged (the cut
+  needs the orbit or kite habit). Reverted; the numbers stay in `build/bosses/n38-c4` (not committed).
+- What it says: against a gunner who holds 8-10 m, his melee cannot be the answer without a gap-closer that is
+  itself the blow (a leap, a charge). His answers there are the coin toss (it lands now) and the charge.
+
+### Cycle 5 (03:50-04:15): the car phase tells with the car
+- Looked at the hunt (phase 1) with the zones off: the coin shots and the 76 degree volley were told by nothing
+  (the cannon swivels onto Rivet between blows as well), the spin by nothing; only the ram rocked back.
+- Built (render only): the cannon recoils and its muzzle glows amber through a coin tell, then flashes; the car rocks
+  before the spin; on the throne the King takes the wind-up and strike poses through the car's tells. The first
+  glow (3-13 px, no rim) did not show on the gold barrel at 32 px/m; with an ink rim and 4-20 px it does.
+- Film: `gtai-masters/n38/king/c5-car/` (seed 1, kite bot, 32 px/m, zones off).
