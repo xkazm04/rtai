@@ -75,15 +75,29 @@ func test_a_body_sprays_once_per_gap() -> void:
 	assert_not_null(s)
 
 
-func test_humans_and_the_dead_do_not_spray() -> void:
+func test_humans_do_not_spray() -> void:
 	var arena: CombatArena = _arena()
 	var s: HitSpray = _spray(arena)
 	var human: Fighter = arena.spawn_guard(Vector2(4.0, 0.0))
 	arena.damaged.emit(human, 1.0, &"claw", human.pos, 1.0)
-	var dead: Fighter = _robot(arena)
-	dead.hp = 0.0
-	arena.damaged.emit(dead, 1.0, &"claw", dead.pos, 1.0)
+	human.hp = 0.0
+	arena.damaged.emit(human, 1.0, &"claw", human.pos, 1.0)
 	assert_eq(_got.size(), 0)
+	assert_not_null(s)
+
+
+func test_the_killing_hit_is_the_biggest_answer() -> void:
+	var arena: CombatArena = _arena()
+	var s: HitSpray = _spray(arena)
+	var h: Fighter = _robot(arena)
+	h.hp = 0.0
+	arena.damaged.emit(h, 1.0, &"pistol", h.pos, 1.0)
+	assert_eq(_got, [HitSpray.KILL] as Array[StringName])
+	var t: ImpactTable = ImpactTable.shipped()
+	assert_gt(t.rows[HitSpray.KILL].sparks, t.rows[HitSpray.HEAVY].sparks)
+	assert_gt(t.rows[HitSpray.KILL].flash_m, t.rows[HitSpray.HEAVY].flash_m)
+	assert_eq(HitSpray.kill_of(&"rocket_launcher"), &"", "a blast has its own burst")
+	assert_eq(HitSpray.kill_of(&"flamethrower"), &"")
 	assert_not_null(s)
 
 

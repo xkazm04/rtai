@@ -21,8 +21,13 @@ var spray: HitSpray
 ## The canvas's px per metre.
 var px: float = 48.0
 var bursts: Array[ClashBurst] = []
+## The plating on the ground: its own canvas item, drawn under the live marks and redrawn only
+## while a chip flies or fades (resting chips cost nothing a frame).
+var ground: Node2D = Node2D.new()
 ## Evidence: contacts answered since the mount, by kind.
 var answered: Dictionary[StringName, int] = {}
+var _was_live: bool = false
+var _chips_dirty: bool = false
 
 
 ## Called every frame by the fx view's own draw (TypeSparks.draw): mounts the layer under `host`
@@ -63,6 +68,11 @@ static func attach(host: Node, p_arena: CombatArena, p_px: float) -> ImpactFx:
 	fx.spray = HitSpray.attach(p_arena, fx.table)
 	@warning_ignore("return_value_discarded")
 	fx.spray.sprayed.connect(fx._on_sprayed)
+	fx.ground.use_parent_material = true
+	fx.ground.show_behind_parent = true
+	@warning_ignore("return_value_discarded")
+	fx.ground.draw.connect(fx._draw_ground)
+	fx.add_child(fx.ground)
 	host.add_child(fx)
 	return fx
 
@@ -77,10 +87,18 @@ func cam() -> FeelCam:
 func _process(_delta: float) -> void:
 	watch.bind()
 	spray.body.find(get_parent())
+	var now: int = arena.tick
+	var live: bool = false
+	var chips: bool = false
 	for b: ClashBurst in bursts:
-		if b.moving(arena.tick - b.tick, ClashArt.FADE_TICKS):
-			queue_redraw()
-			return
+		live = live or b.moving(now - b.tick)
+		chips = chips or b.chips_moving(now - b.tick, ClashArt.FADE_TICKS)
+	if live or _was_live:
+		queue_redraw()
+	if chips or _chips_dirty:
+		ground.queue_redraw()
+	_was_live = live
+	_chips_dirty = false
 
 
 func _draw() -> void:
@@ -88,9 +106,15 @@ func _draw() -> void:
 	for i: int in range(bursts.size() - 1, -1, -1):
 		if bursts[i].done(now - bursts[i].tick):
 			bursts.remove_at(i)
+			_chips_dirty = true
 	for b: ClashBurst in bursts:
 		_seat(b, now - b.tick)
 		ClashArt.draw(self, b, px, now)
+
+
+func _draw_ground() -> void:
+	for b: ClashBurst in bursts:
+		ClashArt.chips(ground, b, px, arena.tick - b.tick)
 
 
 ## One contact of `kind` at `at` (m) along `dir`: the burst, the camera, the sound.
@@ -104,6 +128,7 @@ func land(kind: StringName, at: Vector2, dir: Vector2) -> void:
 	_feel(row, dir)
 	@warning_ignore("return_value_discarded")
 	ImpactSound.play(arena, row.cues, at)
+	_chips_dirty = true
 	queue_redraw()
 
 
@@ -117,7 +142,7 @@ func _on_sprayed(kind: StringName, at: Vector2, dir: Vector2) -> void:
 ## A live contact can shove the chassis before its next draw (TypeSparks.follow_plate): for its
 ## first SEAT_TICKS a spray sits on the plate of the card on screen, then its sparks leave it.
 func _seat(b: ClashBurst, age: int) -> void:
-	if b.follow == null or age > SEAT_TICKS or not b.follow.alive():
+	if b.follow == null or age > SEAT_TICKS:
 		b.follow = null
 		return
 	var plate: Vector3 = spray.body.plate(b.follow)
@@ -134,6 +159,7 @@ func _trim() -> void:
 		chips += bursts[i].row.chips
 		if chips > table.chip_cap and i < bursts.size() - 1:
 			bursts.remove_at(i)
+			_chips_dirty = true
 
 
 ## The camera's answer: the row's hit_feel class (kick, shake, stop), then the held frame topped

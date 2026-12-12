@@ -1,9 +1,9 @@
 class_name HitSpray
 extends RefCounted
-## n39 impact: a hit that costs a robot hp and does not kill it throws sparks off the struck plate,
-## by the weight of the weapon (fx_impact.json robot_hit_light / robot_hit / robot_hit_heavy): a
-## round glances back toward the shooter, a blade's sparks follow the cut through. A hit that costs
-## Rivet hp answers the same way at his chest (rivet_hit): he is a robot too. Listens to
+## n39 impact: a hit that costs a robot hp throws sparks off the struck plate, by the weight of the
+## weapon (fx_impact.json robot_hit_light / robot_hit / robot_hit_heavy; robot_kill when it kills):
+## a round glances back toward the shooter, a blade's sparks follow the cut through. A hit that
+## costs Rivet hp answers the same way at his chest (rivet_hit): he is a robot too. Listens to
 ## CombatArena.damaged (after the hp moved); the spot is the robot as drawn (SparkBody) when a card
 ## is drawn for it, else the body's chest above its feet. View only. Humans bleed: not here.
 
@@ -12,6 +12,7 @@ signal sprayed(kind: StringName, at: Vector2, dir: Vector2)
 const LIGHT: StringName = &"robot_hit_light"
 const PLAIN: StringName = &"robot_hit"
 const HEAVY: StringName = &"robot_hit_heavy"
+const KILL: StringName = &"robot_kill"
 const RIVET: StringName = &"rivet_hit"
 const CLAW: StringName = &"claw"
 ## A body sprays at most once per this many ticks (the gatling and the saw land every few).
@@ -46,6 +47,13 @@ static func kind_of(weapon: StringName) -> StringName:
 	return LIGHT if cls in [&"light", &"shock"] else PLAIN
 
 
+## The row a killing hit by `weapon` on a robot asks for: one answer bigger than any surviving hit,
+## so the last blow never reads smaller than the ones before it. Fire and blasts have their own.
+static func kill_of(weapon: StringName) -> StringName:
+	var cls: StringName = RobotHitJolt.shipped().class_of(weapon)
+	return &"" if cls in [&"burn", &"blast"] else KILL
+
+
 ## A machine, or an act boss (every boss is a robot: sparks, never red).
 static func robot(v: Fighter) -> bool:
 	return v.machine or v.kind == Fighter.Kind.BOSS
@@ -58,9 +66,9 @@ static func follows(weapon: StringName) -> bool:
 
 func _on_damaged(v: Fighter, _amount: float, weapon: StringName, _at: Vector2, _k: float) -> void:
 	var mine: bool = v == arena.rivet
-	if not v.alive() or not (mine or robot(v)):
+	if not (mine or robot(v)):
 		return
-	var kind: StringName = RIVET if mine else kind_of(weapon)
+	var kind: StringName = RIVET if mine else (kind_of(weapon) if v.alive() else kill_of(weapon))
 	var row: ImpactTable.Row = table.rows.get(kind)
 	if row == null or arena.tick - _last.get(v.id, -GAP_TICKS) < GAP_TICKS:
 		return

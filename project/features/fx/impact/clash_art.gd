@@ -16,8 +16,6 @@ static func draw(ci: CanvasItem, b: ClashBurst, px: float, tick: int) -> void:
 	var age: int = tick - b.tick
 	if age < 0:
 		return
-	if b.row.chips > 0:
-		_chips(ci, b, px, age)
 	if age < b.row.ring_ticks:
 		_ring(ci, b, px, float(age) / b.row.ring_ticks)
 	if age < b.row.lines_ticks:
@@ -28,22 +26,45 @@ static func draw(ci: CanvasItem, b: ClashBurst, px: float, tick: int) -> void:
 		_flare(ci, b, px, float(age) / b.row.flash_ticks)
 
 
-## The clash flare: a four-point star, long across the blow, short along it, full on the contact
-## frame (the frame the stop holds) and closing after.
+## One flat shape of three or four corners (no triangulation, no antialiasing: a frame can hold
+## hundreds; draw_colored_polygon and an antialiased polyline cost 5 ms for 28 bursts).
+static func shape(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> void:
+	var cols: PackedColorArray = PackedColorArray()
+	@warning_ignore("return_value_discarded")
+	cols.resize(pts.size())
+	cols.fill(col)
+	ci.draw_primitive(pts, cols, PackedVector2Array())
+
+
+## `pts` pushed out from their centre by `by` px: the ink edge under a cream or steel shape.
+static func grown(pts: PackedVector2Array, by: float) -> PackedVector2Array:
+	var mid: Vector2 = Vector2.ZERO
+	for p: Vector2 in pts:
+		mid += p / pts.size()
+	var out: PackedVector2Array = PackedVector2Array()
+	for p: Vector2 in pts:
+		@warning_ignore("return_value_discarded")
+		out.append(p + (p - mid).normalized() * by)
+	return out
+
+
+## The clash flare: a four-point star (two crossed diamonds), long across the blow, short along
+## it, full on the contact frame (the frame the stop holds) and closing after.
 static func _flare(ci: CanvasItem, b: ClashBurst, px: float, t: float) -> void:
 	var size: float = b.row.flash_m * px * (1.0 - 0.75 * t * t)
-	var across: Vector2 = b.dir.orthogonal()
-	for pass_i: int in 2:
-		var k: float = 1.0 if pass_i == 1 else 1.0 + 5.0 / maxf(size, 1.0)
-		var pts: PackedVector2Array = PackedVector2Array()
-		for i: int in 8:
-			var a: float = TAU * i / 8.0
-			var reach: float = 0.13 if i % 2 == 1 else (1.0 if i % 4 == 0 else 0.42)
-			var v: Vector2 = across * cos(a) + b.dir * sin(a)
-			@warning_ignore("return_value_discarded")
-			pts.append(b.at * px + v * reach * size * k + v * (0.0 if pass_i == 1 else 2.5))
-		ci.draw_colored_polygon(pts, ink if pass_i == 0 else cream)
-	ci.draw_circle(b.at * px, size * 0.16, cream)
+	var c: Vector2 = b.at * px
+	var long: Vector2 = b.dir.orthogonal() * size
+	var short: Vector2 = b.dir * size
+	var wide: PackedVector2Array = PackedVector2Array(
+		[c + long, c + short * 0.17, c - long, c - short * 0.17]
+	)
+	var tall: PackedVector2Array = PackedVector2Array(
+		[c + short * 0.45, c + long * 0.15, c - short * 0.45, c - long * 0.15]
+	)
+	shape(ci, grown(wide, 3.5), ink)
+	shape(ci, grown(tall, 3.5), ink)
+	shape(ci, wide, cream)
+	shape(ci, tall, cream)
 
 
 static func _sparks(ci: CanvasItem, b: ClashBurst, px: float, age: int) -> void:
@@ -63,10 +84,10 @@ static func _sparks(ci: CanvasItem, b: ClashBurst, px: float, age: int) -> void:
 ## An ink ring leaving the contact on the ground: it thins to nothing instead of fading (a faded
 ## cream over ink reads as a grey smear on the asphalt).
 static func _ring(ci: CanvasItem, b: ClashBurst, px: float, t: float) -> void:
-	var r: float = b.row.ring_m * px * (1.0 - pow(1.0 - t, 3.0))
+	var r: float = b.row.ring_m * px * (0.3 + 0.7 * (1.0 - pow(1.0 - t, 3.0)))
 	var w: float = 6.0 * (1.0 - t)
-	ci.draw_arc(b.ground * px, r, 0.0, TAU, 48, ink, w + 3.0 * (1.0 - t * t), true)
-	ci.draw_arc(b.ground * px, r, 0.0, TAU, 48, cream, w, true)
+	ci.draw_arc(b.ground * px, r, 0.0, TAU, 40, ink, w + 3.0 * (1.0 - t * t))
+	ci.draw_arc(b.ground * px, r, 0.0, TAU, 40, cream, w)
 
 
 ## Focus lines: wedges pointing at the contact from outside the bodies (LINE_IN_M and out), for
@@ -81,30 +102,29 @@ static func _lines(ci: CanvasItem, b: ClashBurst, px: float, t: float) -> void:
 		var tri: PackedVector2Array = PackedVector2Array(
 			[c + u * r0, c + u * r1 + half, c + u * r1 - half]
 		)
-		var edge: PackedVector2Array = PackedVector2Array([tri[1], tri[0], tri[2]])
-		ci.draw_polyline(edge, ink, 4.0, true)
-		ci.draw_colored_polygon(tri, cream)
+		shape(ci, grown(tri, 2.5), ink)
+		shape(ci, tri, cream)
 
 
-## Plating: steel quads with an ink edge that hop out along the blow, land and stay.
-static func _chips(ci: CanvasItem, b: ClashBurst, px: float, age: int) -> void:
+## Plating: steel quads with an ink edge that hop out along the blow, land and stay. Drawn by the
+## ground node (ImpactChips), which redraws only while a chip flies or fades.
+static func chips(ci: CanvasItem, b: ClashBurst, px: float, age: int) -> void:
 	var alpha: float = b.chip_alpha(age, FADE_TICKS)
-	if alpha <= 0.0:
+	if alpha <= 0.0 or age < 0:
 		return
 	for i: int in b.row.chips:
 		var c: Vector4 = b.chip(i, age)
-		var ground: Vector2 = Vector2(c.x, c.y) * px
-		var size: float = (0.13 + 0.16 * b.rnd(i, 12)) * px
-		if c.z > 0.02:
-			ci.draw_circle(ground, size * 0.7, Color(ink, 0.3 * alpha))
-		var mid: Vector2 = ground - Vector2(0.0, c.z * px)
+		var mid: Vector2 = Vector2(c.x, c.y - c.z) * px
+		var size: float = (0.16 + 0.18 * b.rnd(i, 12)) * px
+		var squash: Vector2 = Vector2(1.0, 0.62 + 0.3 * b.rnd(i, 14))
 		var pts: PackedVector2Array = PackedVector2Array()
 		for corner: int in 4:
-			var a: float = c.w + TAU * corner / 4.0 + 0.5 * b.rnd(i * 4 + corner, 13)
-			var squash: Vector2 = Vector2(1.0, 0.62 + 0.3 * b.rnd(i, 14))
+			var a: float = c.w + TAU * corner / 4.0 + 0.7 * b.rnd(i * 4 + corner, 13)
+			var r: float = size * (0.45 + 0.55 * b.rnd(i * 4 + corner, 16))
 			@warning_ignore("return_value_discarded")
-			pts.append(mid + Vector2.from_angle(a) * size * squash)
-		ci.draw_colored_polygon(pts, Color(steel.lerp(cream, 0.25 * b.rnd(i, 15)), alpha))
-		@warning_ignore("return_value_discarded")
-		pts.append(pts[0])
-		ci.draw_polyline(pts, Color(ink, alpha), 2.5, true)
+			pts.append(mid + Vector2.from_angle(a) * r * squash)
+		if c.z > 0.02:  # in the air: its shadow on the ground
+			var under: Vector2 = Vector2(0.0, c.z * px)
+			shape(ci, PackedVector2Array([pts[0] + under, pts[1] + under, pts[2] + under]), ink)
+		shape(ci, grown(pts, 2.5), Color(ink, alpha))
+		shape(ci, pts, Color(steel.lerp(ink, 0.35 * b.rnd(i, 15)), alpha))

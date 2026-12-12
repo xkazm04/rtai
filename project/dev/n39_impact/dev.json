@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-20",
+  "owner_area": "03",
+  "purpose": "n39 impact (dev only): the CPU cost of the impact layer's draw with every burst slot live (impact_cost.gd), for the lane's frame-time guard rail.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/dev/run.mjs"
+  ]
+}

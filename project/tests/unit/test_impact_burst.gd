@@ -24,7 +24,7 @@ func test_the_perfect_parry_is_a_bigger_answer_than_the_plain_one() -> void:
 	assert_gt(best.sparks, plain.sparks * 2)
 	assert_gt(best.flash_m, plain.flash_m * 2.0)
 	assert_gt(best.stop_ticks, 0)
-	assert_eq(plain.stop_ticks, 0, "a plain parry holds nothing of its own")
+	assert_eq(plain.stop_ticks, 0, "a plain parry tops nothing up past the camera's own stop")
 	assert_gt(_row(ClashWatch.RIPOSTE).chips, best.chips, "the counter throws the most plating")
 
 
@@ -77,8 +77,11 @@ func test_chips_land_inside_their_reach_rest_and_fade_out() -> void:
 		assert_eq(b.chip(i, 60), b.chip(i, 400), "and it stays put")
 	assert_eq(b.chip_alpha(100, ClashArt.FADE_TICKS), 1.0)
 	assert_eq(b.chip_alpha(row.chip_stay_ticks, ClashArt.FADE_TICKS), 0.0)
-	assert_true(b.moving(5, ClashArt.FADE_TICKS))
-	assert_false(b.moving(200, ClashArt.FADE_TICKS), "resting chips ask for no redraw")
+	assert_true(b.moving(5))
+	assert_true(b.chips_moving(5, ClashArt.FADE_TICKS))
+	assert_false(b.moving(200))
+	assert_false(b.chips_moving(200, ClashArt.FADE_TICKS), "resting chips ask for no redraw")
+	assert_true(b.chips_moving(row.chip_stay_ticks - 5, ClashArt.FADE_TICKS), "fading")
 	assert_true(b.done(row.chip_stay_ticks + 1))
 
 
@@ -107,8 +110,10 @@ func test_drawing_a_burst_at_every_age_is_clean() -> void:
 	@warning_ignore("return_value_discarded")
 	host.draw.connect(
 		func() -> void:
-			for age: int in [0, 1, 4, 12, 30, row.chip_stay_ticks - 20]:
+			var ages: Array[int] = [0, 1, 4, 12, 30, row.chip_stay_ticks - 20]
+			for age: int in ages:
 				ClashArt.draw(host, b, 48.0, 10 + age)
+				ClashArt.chips(host, b, 48.0, age)
 	)
 	host.queue_redraw()
 	await wait_frames(2)

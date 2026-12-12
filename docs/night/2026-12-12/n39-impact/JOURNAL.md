@@ -61,3 +61,21 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   is mounted from `TypeSparks.draw` (the fx view's own draw, lane-owned) and the camera is offered by
   `MeleeFeel.attach` (lane-owned). One shared edit left: `features/audio/stage_audio.gd`, one line.
 - `run_unit.mjs --changed`: 763 passed, 0 failed.
+
+## Cycle 3 (22:42-22:57): the killing hit, the plain parry, the layer's cost
+
+- Seen on the cycle 2 film: with sprays on surviving hits, the hit that killed a robot was now the smallest one
+  (HitSpray skipped the dead). Built `robot_kill`: one row bigger than any surviving hit (flare 1.05 m, 18 sparks,
+  a short ring, 4 plates), for every lethal hit on a robot except fire and blasts (they have their own bursts).
+- A timed parry that is not a perfect one had no camera answer at all on the base (only the star at the feet):
+  new `hit_feel.json` class `parry` (3-tick stop, 3.5 px kick along the repel, the hit shake), 12 sparks.
+- Cost probe `node tools/dev/run.mjs impact_cost` (headless, CPU side of the draw, machine at 86-93 % load):
+  first run 4.9 ms a frame with all 28 slots a counter-strike. Cut: three- and four-corner shapes through
+  `draw_primitive` (no triangulation, no antialiased outline: an ink shape under a cream one), chips on their own
+  canvas item redrawn only while one flies or fades, spark constants cast once per burst. Now: a gatling on a
+  robot crowd (12 live bursts, all inside their first 20 ticks) 0.34 ms mean a frame; the 28-counter-strike case
+  (cannot happen: one a second at most) 4.3 ms. Real play holds 1-4 live bursts.
+- `run_scenarios.mjs --changed` on the cycle 1+2 tree: 42 passed, no digest moved (flag off).
+- Matrix film: the kill frame of a pistol and a claw kill now carries the biggest flare of the exchange, a ring
+  leaves the feet, four plates rest by the wreck. The first ring frame drew as a cream donut (radius 0): it now
+  starts at 30 % of its radius. Chips were uniform lavender squares: now uneven three/four-corner shards, darker.
