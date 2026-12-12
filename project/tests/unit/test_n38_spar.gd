@@ -187,3 +187,14 @@ func test_catch_opens_edge_first_then_holds_then_knocks_under_pressure() -> void
 func _step(t: int, pos: Vector2) -> void:
 	@warning_ignore("return_value_discarded")
 	_fight.step(t, pos, 0.5)
+
+
+func test_an_outward_sprint_can_still_draw_a_second_drive() -> void:
+	_brain.feed(_fight, Vector2.RIGHT * 5.0)
+	_moves.brain_step(_fight, _brain)
+	_fight.landed = true
+	_fight.state = BossFight.State.IDLE
+	_brain.seen.rel = Vector2.RIGHT * 2.8
+	_brain.seen.closing = -4.51
+	_moves.brain_step(_fight, _brain)
+	assert_eq([_brain.chains, _fight.attack.id], [1, SparMoves.DRIVE])

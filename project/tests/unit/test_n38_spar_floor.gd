@@ -77,11 +77,20 @@ func test_drive_spent_on_contact_steps_after_rivet_on_the_next_tick() -> void:
 
 
 func test_no_second_drive_across_a_knock_sized_gap() -> void:
-	_fight.t = 39
-	_brain.feed(_fight, Vector2.RIGHT * 2.7)
+	_brain.feed(_fight, Vector2.RIGHT * 5.0)
+	_moves.brain_step(_fight, _brain)
+	assert_eq(_fight.attack.id, SparMoves.DRIVE)
+	_fight.landed = true
+	_fight.state = BossFight.State.IDLE
+	var mark: Vector2 = _fight.body.pos + Vector2.RIGHT * 2.8
+	_brain.feed(_fight, mark)
+	_brain.seen.closing = -4.5
+	_moves.brain_step(_fight, _brain)
+	assert_eq(_fight.state, BossFight.State.IDLE)
+	_brain.feed(_fight, mark)
 	_moves.brain_step(_fight, _brain)
 	assert_eq(_fight.state, BossFight.State.WINDUP)
-	assert_gt(_fight.body.pos.x, 0.0)
+	assert_eq(_brain.chains, 1)
 	assert_eq(_fight.attack.id, SparMoves.KNOCK)
 
 

@@ -42,6 +42,12 @@ he drops his guard for the recovery and a further 39 ticks of footwork. Two hits
 within 36 ticks of each other since his pick can shorten that gap to 18. They
 cannot remove the recovery or rewrite a link.
 
+After a Drive connects, the shove can leave Rivet just beyond the 2.6 m
+check. If he is still within the 2.9 m sweep and moving away no faster than
+4.5 m/s, Latch steps back in to finish the pair or takes his breath. He
+used to chase the knockback itself. In the 20 s hug film he opened with
+ten Drives in a row. Now the second pick is a check at tick 57.
+
 **Catch** starts at the 55% line. The first close phrase can start edge first,
 hang high on the return and snap shut on three. Guarding through tells or rolling
 repeatedly can bring the hold forward. The same tilt that looked like a quick
@@ -89,8 +95,8 @@ not plan a route around them.
 
 ## Fight record
 
-Left is the first playable Latch. Right is the pursuit revision, the last
-combat edit. Each side ran seeds 1-3 for up to 9,600 ticks with the duel kit,
+Left is the first playable Latch. Right is the final return after a shove.
+Each side ran seeds 1-3 for up to 9,600 ticks with the duel kit,
 stance and boss brain on and the floor zones off. Down counts runs where
 Rivet defeated Latch. Mean time to win is in seconds. Taken is mean damage
 across retries. Deaths are summed. A dash means no win or no reaction sample.
@@ -101,10 +107,10 @@ least 2 s. A quiet stretch can include walking and the opening Rivet earned.
 |---|---|---|---|---|---|---|---|---|---|
 | duel | 3 → 3 | 41.4 → 44.6 | 13.6 → 13.2 | 0 → 0 | 41.5 → 42.2 | 0.219 → 1.833 | 5.3 → 8 | 86/0/0/0 → 93/1/0/0 | 96.4 → 2.2 |
 | humanduel | 3 → 3 | 53.6 → 59.6 | 185.6 → 182.8 | 4 → 4 | 45.1 → 42.5 | 0.322 → 1.827 | 4.1 → 7.5 | 118/0/0/0 → 105/19/0/0 | 90.5 → 0 |
-| orbit | 0 → 0 | - → - | 180 → 348 | 3 → 9 | 32.1 → 46.2 | 1.321 → 1.106 | 78.9 → 44 | 138/114/0/3 → 336/27/0/0 | 75 → 40.8 |
-| hug | 0 → 0 | - → - | 12 → 324 | 0 → 9 | 24.8 → 31.7 | 0.551 → 1.783 | 116.7 → 82.5 | 9/189/0/0 → 93/156/0/0 | 80 → 31.7 |
-| kite | 0 → 0 | - → - | 252 → 516 | 3 → 12 | 44.1 → 46.5 | 0.66 → 1.078 | 45 → 41.9 | 351/3/0/0 → 336/27/0/0 | 74.1 → 44.2 |
-| turtle | 0 → 0 | - → - | 745.8 → 639 | 21 → 18 | 49.8 → 52.6 | 0.899 → 1.224 | - → - | 336/39/6/0 → 333/72/0/0 | 58.7 → 40.3 |
+| orbit | 0 → 0 | - → - | 180 → 228 | 3 → 6 | 32.1 → 40.6 | 1.321 → 1.506 | 78.9 → 55.6 | 138/114/0/3 → 288/33/0/0 | 75 → 11.3 |
+| hug | 0 → 0 | - → - | 12 → 12 | 0 → 0 | 24.8 → 24.8 | 0.551 → 1.497 | 116.7 → 117 | 9/189/0/0 → 9/189/0/0 | 80 → 0 |
+| kite | 0 → 0 | - → - | 252 → 204 | 3 → 3 | 44.1 → 39.2 | 0.66 → 1.54 | 45 → 55.4 | 351/3/0/0 → 261/48/3/0 | 74.1 → 20.4 |
+| turtle | 0 → 0 | - → - | 745.8 → 707.4 | 21 → 18 | 49.8 → 52.6 | 0.899 → 1.473 | - → - | 336/39/6/0 → 309/78/21/0 | 58.7 → 35.1 |
 | sparpress | 0 → 0 | - → - | 1416 → 1290 | 39 → 36 | 56.1 → 54.1 | 0.523 → 1.713 | 6.7 → 6.9 | 357/0/0/0 → 195/156/0/0 | 77.1 → 0 |
 | sparroll | 3 → 0 | 146.9 → - | 867 → 960 | 21 → 27 | 37.3 → 39.1 | 1.796 → 1.805 | 14.2 → 12.7 | 90/159/12/0 → 102/150/24/0 | 15.1 → 0 |
 
@@ -119,15 +125,18 @@ blows through a facing guard.
 |---|---|---|---|---|---|---|---|
 | duel | 69 → 69 | 0 → 8 | 69 → 69 | 83 → 71 | 16 → 16 | 2/1859 → 4/1531 | 0 → 0 |
 | humanduel | 66 → 57 | 0 → 12 | 66 → 64 | 115 → 111 | 40 → 44 | 32/2443 → 26/2383 | 0 → 0 |
-| orbit | 0 → 0 | 144 → 114 | 0 → 0 | 201 → 201 | 63 → 168 | 432/4386 → 3/1119 | 0 → 0 |
-| hug | 0 → 0 | 192 → 162 | 0 → 0 | 195 → 234 | 3 → 45 | 186/7098 → 150/6144 | 0 → 0 |
-| kite | 0 → 0 | 75 → 108 | 0 → 0 | 204 → 213 | 159 → 171 | 3/264 → 0/978 | 0 → 0 |
-| turtle | 9 → 48 | 0 → 0 | 0 → 0 | 0 → 0 | 186 → 177 | 81/2907 → 66/6219 | 0 → 0 |
+| orbit | 0 → 0 | 144 → 150 | 0 → 0 | 201 → 168 | 63 → 141 | 432/4386 → 9/1518 | 0 → 0 |
+| hug | 0 → 0 | 192 → 195 | 0 → 0 | 195 → 195 | 3 → 3 | 186/7098 → 189/7179 | 0 → 0 |
+| kite | 0 → 0 | 75 → 138 | 0 → 0 | 204 → 177 | 159 → 132 | 3/264 → 9/1692 | 0 → 0 |
+| turtle | 9 → 21 | 0 → 0 | 0 → 0 | 0 → 0 | 186 → 192 | 81/2907 → 108/7740 | 0 → 0 |
 | sparpress | 0 → 0 | 0 → 0 | 0 → 0 | 354 → 345 | 177 → 195 | 138/6327 → 147/7710 | 0 → 0 |
 | sparroll | 0 → 0 | 78 → 66 | 78 → 63 | 21 → 12 | 135 → 144 | 165/7662 → 153/8202 | 0 → 0 |
 
-The human-like bot cashed 64 of 69 openings. The hug bot earned 162 and
-cashed none. It shoots through an opening. Blind rolling with constant
+The human-like bot cashed 64 of 69 openings. The hug bot earned 195 and
+cashed none. It shoots through an opening. It also reads the simulation
+and rolls 65 of 66 attacks each run. It survives and leaves Latch at 41%
+health after 160 s. Sustained perfect evasion with a gun remains a weakness.
+Blind rolling with constant
 swings earned 66 openings and still lost all three runs. That difference
 matters more than the win time. A player can make a real decision after
 defending. A perfect read matters more than a fixed roll cadence.
@@ -145,5 +154,5 @@ node tools/bosses/numbers.mjs --jobs=1 --timeout=900 --boss=spar --bots=duel,hum
 ```
 
 The feel summaries are in `evidence/bosses/n38-first-spar.json` and
-`evidence/bosses/n38-pursuit-spar.json`. The counters for the second table
+`evidence/bosses/n38-return-spar.json`. The counters for the second table
 come from each run's `boss_fight`, including `moves` and `brain`.

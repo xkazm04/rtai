@@ -77,7 +77,9 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 	SparFootwork.approach(f, read.rel, side, false)
 	var dist: float = f.body.pos.distance_to(target)
 	var phase: BossSpec.Phase = f.spec.phases[f.phase]
-	var remote: bool = dist > f.spec.attacks[KNOCK].max_m
+	# Don't mistake our own shove for a runner. Walk the last step back into the pair.
+	var pushed: bool = _prev == DRIVE and f.landed and read.closing >= -f.spec.move_mps * 0.6
+	var remote: bool = dist > f.spec.attacks[HINGE if pushed else KNOCK].max_m
 	if dist > f.spec.attacks[DRIVE].max_m or read.hp_frac <= 0.0:
 		return
 	var chain: bool = beat > 0 and beat < 2 + f.phase

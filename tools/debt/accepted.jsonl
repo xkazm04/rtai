@@ -816,3 +816,4 @@
 {"branch":"n38-x-spar","date":"2026-12-12","file":"project/dev/n38_spar","from":0,"metric":"dev_loc","reason":"n38 x-spar: straight sprint probe, real cover boundary and projected drive stop (dev study until 2026-12-31)","to":557}
 {"branch":"n38-x-spar","date":"2026-12-12","file":"project/dev/n38_spar","from":0,"metric":"dev_loc","reason":"n38 x-spar: animate the held plate and scale before sole placement (dev study until 2026-12-31)","to":576}
 {"branch":"n38-x-spar","date":"2026-12-12","file":"project/dev/n38_spar","from":0,"metric":"dev_loc","reason":"n38 x-spar: plant the carrier diagonal step against its actual support boot (dev study until 2026-12-31)","to":579}
+{"branch":"n38-x-spar","date":"2026-12-12","file":"project/dev/n38_spar","from":0,"metric":"dev_loc","reason":"n38 x-spar: distinguish the shield shove from a fleeing opponent (dev study until 2026-12-31)","to":581}

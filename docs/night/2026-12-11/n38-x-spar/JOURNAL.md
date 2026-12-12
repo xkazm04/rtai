@@ -249,3 +249,33 @@ both pitches, lint 22/22. Repeated the entire 24-run pursuit batch and
 compared the boss_fight objects and feel summaries. All identical. Added
 the table, response notes and replication commands to spar.md. Next, look
 at who owns the first second after the parry and how the opening ends.
+
+## 07:37 / cycle 8 / Don't chase your own shove
+
+a41df1d5e. Watched the t51 reward and the late roll from Catch at 14 s.
+The open pose is stiff but I can see the back. The worse problem came
+from filming the last 24-run build against hug. Ten Drives in succession,
+including eight at 54-tick intervals that travel only 0.4 m. The aggregate
+repeat figure of 31.7% hides an entire life spent taking one move.
+After a shove the player is 2.6-2.7 m away, moving outward at about 3.2 m/s.
+brain_step treats a gap past Knock range as a runner and skips the breath.
+After contact, let the close exchange continue within sweep reach. Preserve
+the full chase against someone really sprinting out.
+
+08:33. Kept the contact rule. A successful Drive now treats up to 2.9 m
+as close while outward speed is at most 4.5 m/s. At -4.51 closing, the
+sprint can still draw Drive. At -4.5 he takes the extra step. Same 20 s
+hug film has a check at t57, interrupted by a timed roll. Later the moving
+bodies still cross, particularly during close rolls. All 24 rows finished,
+0 script errors. Duel and human results identical, orbit repeat 41 -> 11%,
+kite 44 -> 20%. Hug survived by rolling 65 of 66 attacks per run. No win,
+41% boss hp left. I prefer letting near-perfect defence pay to killing
+that bot by repeating the point-blank ram. The pressure control took 1290,
+36 deaths, 0 wins. 61/61 changed tests, 22/22 lint and 37/37 scenarios.
+
+Watched samples across the full 75 s take, two deaths, 21 finishers, final
+hit at frame 4171. Potential close tell overlaps 3/1554, all in the locked
+part of Catch. Looked closer at frames around 2358, 3417 and the last blow.
+Those two locked moments show the roll crossing under the plate. The last
+parry goes straight from flash to collapse. Earlier rolls leave a rigid
+tilted drawing until he suddenly stands up. That is the next rough edge.
