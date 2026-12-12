@@ -198,3 +198,51 @@ For the bots only: `BossBot` walks a respawned Rivet straight at the floor's mid
 hub's wall (x 5..19), and stays there; `KrumpMoves.threat_away` hands it `KrumpSight.route`
 (the box end from which the middle is in sight) so the bot leaves the hub as a player does.
 After the eject he takes 50 ticks to land and draw before his first blow on foot.
+
+## n38 (2026-12-11 night): the suit answers Rivet, tells with its body, and pays perfect defence
+
+Everything below is under `--boss-brain` (nothing in the sim moves with it off); the floor zones are off by default
+there (`--tell-zones`), so the body is the tell.
+
+### The suit's own body (`KrumpSuitSheet`, art round `gtai-art/krump-n38`, 3 generated images)
+
+Three sheets replace the war machine placeholder: WALK (5 facings x 4 frames, 288 px cells, soles on row 259), MOVES
+(stomp, punch, sweep, bellow; 576 px wide cells so a full blow fits) and HURT (stagger, coil, wreck). The general sits in
+the dome and the megaphone is on it, so the code-drawn cockpit is gone; the medal shield is still drawn on his arm
+(it drops and flashes). `KrumpSuitSheet.cell` picks the pose from the fight: the stomp's tell is the one-leg balance with
+the arms out, the jab / cross / backhand tell is the cocked fist, the megaphone is the general bellowing into the horn;
+the blow is the punch or the sweep, held 10 ticks into the recovery (the arm is still out: that is the opening); a
+broken stance or a reel is the stagger; the wreck is the empty suit with its dome open.
+
+### Zones off (`KrumpTells`)
+
+Krump's own floor marks are zones and draw only when `BossTellView.zones_shown()`: the megaphone's rings marching
+down the cone during its tell, the backhand's second-beat outline, the shells' rings. Without them the shells are seen
+falling onto a darkening ink shadow, the second beat is the shield arm whipping back, and the megaphone's rings show
+only in the blast itself.
+
+### The suit walks with weight and answers (`KrumpSuit`: `KrumpStride`, `KrumpWindup`; krump.json `stride`)
+
+- WEIGHT: the suit's velocity eases toward what it wants (`accel_mps2` 6 up, `brake_mps2` 10 down): a turn is a curve, a
+  stop a plant. The breath (KrumpTempo) and the landing of a jet dash go through it too.
+- CUT-OFF: it walks at where Rivet will be when it could get there (his velocity x the time, at most `lead_s` 0.8 s).
+- GEARS: inside `stalk_m` 7 it stalks at 0.6x, sliding toward the side Rivet circles to; a Rivet moving away faster than
+  1.5 m/s gets a surge (1.35x); otherwise it strides.
+- THROUGH A TELL: the jab and the cross name their own `aim_lock_s` in `duel_rows` (0.25 / 0.22 s), which KrumpDuelRows
+  honours over the global `aim_lock_at_windup`; until that lock the aim tracks Rivet and the suit shuffles in at 2.4 m/s
+  toward a Rivet beyond 0.8 of the blow's reach, and it DROPS the blow (back to its walk; the row is ready in 0.5 s) when
+  Rivet gets beyond the blow's max_m + 1 m moving away. After the lock nothing moves (d8). The stomp, backhand,
+  megaphone, charge and airstrike keep the freeze at their tell's start.
+
+### Perfect defence pays: the suit reels (`KrumpReel`, krump.json `stride.reel`)
+
+The suit's equivalent of the parried lunge: a parry of the cross or the backhand (the arm is batted wide), or a stomp
+whose window closed on Rivet's roll i-frames without landing (the slam lands on nothing), knocks the suit down for
+`down_s` with every hit worth `down_k`, at most once per `cd_s`. A held guard or a roll at random does not.
+
+### The general bats a point-blank gun aside (`KrumpDeflect`, krump.json `fence.deflect`)
+
+A round of Rivet's fired from within `reach_m` 3 of the general's front that would reach him next tick meets his blade:
+the round is knocked away, Rivet's gun cannot fire for `jam_s` 0.7, the blade covers his front for 0.3 s (the parry pose
+and sparks) and his riposte cut follows (it punishes `whiff`); once per 3 s, never mid-blow or mid-hop. It reads the
+rounds from the arena, so it works for a player's gun and for the bots alike.

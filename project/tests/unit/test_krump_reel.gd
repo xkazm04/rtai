@@ -5,7 +5,12 @@ extends GutTest
 var _fight: BossFight
 var _reel: KrumpReel
 var _cfg: Dictionary = {
-	"cd_s": 5.0, "down_k": 1.5, "down_s": 1.0, "parried": ["fist_cross"], "rolled": ["stomp"]
+	"calm_s": 0.8,
+	"cd_s": 5.0,
+	"down_k": 1.5,
+	"down_s": 1.0,
+	"parried": ["fist_cross"],
+	"rolled": ["stomp"],
 }
 
 
@@ -22,6 +27,7 @@ func before_each() -> void:
 
 ## `id` just ended its active window (cut short by a parry, or run out) on tick `now`.
 func _after(id: StringName, now: int) -> void:
+	_fight.brain.feed(_fight, Vector2(3, 0))
 	_fight.begin(_fight.spec.attacks[id], Vector2(3, 0))
 	_fight.state = BossFight.State.RECOVER
 	_fight.t = 0
@@ -51,12 +57,44 @@ func test_a_parried_jab_does_not() -> void:
 	assert_false(_reel.step(_fight, 100), "only the committed blows in `parried`")
 
 
+## Rivet's roll began on tick `at` (the reel reads it from the brain's read).
+func _roll(at: int) -> void:
+	_fight.brain.seen.rolled = true
+	_fight.t = 0
+	_fight.state = BossFight.State.IDLE
+	_fight.attack = null
+	@warning_ignore("return_value_discarded")
+	_fight.step(at, Vector2(3, 0), 0.4)
+	@warning_ignore("return_value_discarded")
+	_reel.step(_fight, -1)
+	_fight.brain.seen.rolled = false
+
+
 func test_a_slipped_stomp_makes_him_reel() -> void:
+	_roll(190)
 	_after(&"stomp", 200)
 	_fight.was_met = true
 	_fight.landed = false
 	assert_true(_reel.step(_fight, -1))
 	assert_eq(_reel.by_roll, 1)
+
+
+func test_a_roll_at_his_back_does_not_earn_it() -> void:
+	_roll(190)
+	_after(&"stomp", 200)
+	_fight.body.facing = Vector2.LEFT  # Rivet (east) at his back
+	_fight.was_met = true
+	_fight.landed = false
+	assert_false(_reel.step(_fight, -1))
+
+
+func test_a_roll_spammer_does_not_earn_it() -> void:
+	_roll(160)
+	_roll(190)  # 0.5 s after the last one: spam, not a read
+	_after(&"stomp", 200)
+	_fight.was_met = true
+	_fight.landed = false
+	assert_false(_reel.step(_fight, -1))
 
 
 func test_a_stomp_that_landed_after_the_roll_does_not() -> void:

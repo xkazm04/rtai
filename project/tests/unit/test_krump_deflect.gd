@@ -51,7 +51,7 @@ func test_on_only_on_foot_under_the_brain() -> void:
 func test_a_point_blank_round_meets_his_blade() -> void:
 	var s: Shot = _fire()
 	s.pos = _fight.body.pos + Vector2.LEFT * (_fight.body.radius_m + 0.2)  # one tick short
-	assert_true(_deflect.step(_arena, _fight, _moves.fence))
+	assert_true(_deflect.step(_arena, _fight, _moves.fence, false))
 	assert_false(s.from_rivet, "the round is knocked away")
 	assert_eq(s.damage, 0.0)
 	var jam: int = BossAttack.ticks(_cfg("jam_s"))
@@ -64,13 +64,15 @@ func test_a_point_blank_round_meets_his_blade() -> void:
 func test_once_per_cooldown() -> void:
 	var s: Shot = _fire()
 	s.pos = _fight.body.pos + Vector2.LEFT * (_fight.body.radius_m + 0.2)
-	assert_true(_deflect.step(_arena, _fight, _moves.fence))
+	assert_true(_deflect.step(_arena, _fight, _moves.fence, false))
 	var t: Shot = Shot.new()
 	t.origin = Vector2.ZERO
 	t.pos = s.pos
 	t.vel = Vector2.RIGHT * 40.0
 	_arena.shots.append(t)
-	assert_false(_deflect.step(_arena, _fight, _moves.fence), "cd_s: the next one is his to take")
+	assert_false(
+		_deflect.step(_arena, _fight, _moves.fence, false), "cd_s: the next one is his to take"
+	)
 	assert_eq(_deflect.count, 1)
 
 
@@ -78,18 +80,35 @@ func test_a_round_from_range_or_at_his_back_is_not_his() -> void:
 	_arena.rivet.pos = Vector2(-6, 0)  # beyond reach_m
 	var s: Shot = _fire()
 	s.pos = _fight.body.pos + Vector2.LEFT * (_fight.body.radius_m + 0.2)
-	assert_false(_deflect.step(_arena, _fight, _moves.fence), "a shooter at range is not batted")
+	assert_false(
+		_deflect.step(_arena, _fight, _moves.fence, false), "a shooter at range is not batted"
+	)
 	_arena.shots.clear()
 	_arena.rivet.pos = Vector2(4, 0)  # close, but at his back
 	_arena.gun.trigger.cooldown = 0
 	_arena.gun.trigger.reload_left = 0
 	var b: Shot = _fire()
 	b.pos = _fight.body.pos + Vector2.RIGHT * (_fight.body.radius_m + 0.2)
-	assert_false(_deflect.step(_arena, _fight, _moves.fence), "his back is open")
+	assert_false(_deflect.step(_arena, _fight, _moves.fence, false), "his back is open")
+
+
+func test_a_shot_fired_point_blank_is_answered_though_it_landed() -> void:
+	_arena.rivet.pos = Vector2(0.4, 0)  # 1.6 m in front of him
+	assert_true(_deflect.step(_arena, _fight, _moves.fence, true), "the stage counted a shot")
+	assert_true(_moves.fence.covered())
+	_arena.rivet.pos = Vector2(4, 0)
+	assert_false(_deflect.step(_arena, _fight, _moves.fence, true), "cd_s")
+
+
+func test_a_shot_fired_from_his_back_or_range_is_not() -> void:
+	_arena.rivet.pos = Vector2(-4, 0)
+	assert_false(_deflect.step(_arena, _fight, _moves.fence, true), "beyond reach_m")
+	_arena.rivet.pos = Vector2(3.5, 0)
+	assert_false(_deflect.step(_arena, _fight, _moves.fence, true), "at his back")
 
 
 func test_not_in_the_middle_of_his_own_blow() -> void:
 	var s: Shot = _fire()
 	s.pos = _fight.body.pos + Vector2.LEFT * (_fight.body.radius_m + 0.2)
 	_fight.begin(_fight.spec.attacks[&"sabre_cut"], _arena.rivet.pos)
-	assert_false(_deflect.step(_arena, _fight, _moves.fence))
+	assert_false(_deflect.step(_arena, _fight, _moves.fence, false))

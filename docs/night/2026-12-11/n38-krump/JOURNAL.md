@@ -89,3 +89,40 @@ node tools/bosses/numbers.mjs --boss=krump --bots=humanduel,duel --seeds=1-3 --q
   now has a silhouette you can tell apart at normal speed. Seen and not fixed: Rivet is drawn over the suit when he
   stands just north of it (draw order), and the fight still starts against the parade wall.
 - unit: 127/127 krump tests; lint: gdformat/gdlint/json fixed (draw() had 6 args; krump.json floats); commit below.
+
+## Cycle 2 (01:35-) perfect defence knocks the suit off balance; the gun-hugger meets the blade
+
+Design idea: the parried lunge is the model (one committed blow, read and answered perfectly, opens a real window). The
+suit's committed blows are the cross and the backhand (parryable) and the stomp (not parryable: the answer is a roll on
+the slam). So: a parried cross / backhand or a slipped stomp makes the suit REEL (the stance break's DOWN state for
+1.4 s, hits worth 1.5x, once per 6 s; `KrumpReel`, krump.json `stride.reel`). Rejected: more stance per parry (it only
+shortens the time to the same break; it is not an event a player feels the moment he parries).
+
+- c2a (reel on, any roll): humanduel 3/3, 51.8 s, 134 hp (base 168), 2 deaths (3), reels 2-3 a fight; duel 3/3, 48.8 s
+  (base 65.3), 14.9 hp, reels 2-4. The perfect defender now wins FASTEST (48.8 vs the human bot's 51.8; at the base it
+  was the slowest, 65.3 vs 53.2): gap 4's target, on bots.
+  BUT hug s1-2: reels 5 and 11 a fight, ALL by roll: the hug bot spams rolls and its rolls cover the slam by chance;
+  hug 2/2 downed in 147 s, 169.5 hp, 1.5 deaths (base 156 s, 238.5, 2.5). It rewarded roll spam. Fix: the roll that
+  slips the stomp must begin `calm_s` 0.8 s or more after the roll before it (a read, not spam).
+- Deflect: 0 in both hug fights. Premise check (stage order): `StageDriveBy.fire` makes the round, then `arena.step`
+  flies it and lands it, THEN the hooks run; a point-blank round is out of the muzzle and into him inside that one tick,
+  so the hook never sees it in flight. Changed: the trigger is the stage's shot count rising this tick with Rivet within
+  3 m of his front (player and bots alike; it does not wait for the core lane's `seen.shooting` fix); the first
+  point-blank round lands, then the blade bats the gun aside (jam 0.7 s, riposte). The in-flight check stays for rounds
+  that are still out.
+- c2b (calm roll + shot-count deflect): humanduel/duel identical to c2a (no roll was ever "spam" by 0.8 s there).
+  hug s1-2: deflects 11 and 10 a fight now (was 0), the riposte cut lands 4/23 (the hug bot rolls it), but the roll reels
+  are unchanged (5 and 11): the hug bot's rolls are spaced over 0.8 s and timed on the slam: by the numbers they are
+  perfect reads. Where it stands: `hug` keeps "inside 2.5 m BEHIND the boss". Decision: the slipped stomp reels the suit
+  only when Rivet is in FRONT of it (he rolled through the slam aimed at him); at his back the backhand is the answer.
+- c2c (front rule): hug numbers identical again (5 / 11 roll reels): the hug bot is in FRONT of him when it rolls the slam
+  (n37 found the same in the last stand). So by every rule I can write, the hug bot's stomp rolls ARE perfect reads.
+  Kept the front rule (it is right for a person rolling about at his back) and accepted the hug result: 2/2 downed in
+  147-152 s (base 156), 177.5 hp taken (238.5), 1.5 deaths (2.5). Owner call written for the report: a perfect-reading
+  gun-hugger now beats the suit slightly faster than before; the alternative (no reel for a gun-holder) would make the
+  reel a melee-only reward.
+- Films (zones off; masters `c2_stomp_slipped_reel_*`, `c2_general_bats_gun_aside_*`): the stomp's tell is the huge
+  raised sole aimed at Rivet; he rolls on the slam (the dust ring), and the suit lurches over in the stagger pose, slumped,
+  for 1.4 s. On foot, a hugging shooter at 1.6 m gets the general's blade across his muzzle (the parry pose, sparks),
+  then the cut. Both read at normal speed.
+- Draw order: the suit now draws over a Rivet who is north of it (z +RigDepthSort.STEP; render only).

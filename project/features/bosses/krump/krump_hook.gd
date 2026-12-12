@@ -21,6 +21,7 @@ var _landed: bool = false
 ## Where his body stood after the last tick (a fast step through a wall is undone).
 var _prev: Vector2 = Vector2.INF
 var _rivet: Fighter = null
+var _shots: int = 0  # the stage's shot count after the last tick (n38: the deflect)
 ## Returned rounds that hit Rivet, and the hp they took (telemetry).
 var _hits: int = 0
 var _hp: float = 0.0
@@ -64,7 +65,8 @@ func step(stage: ArenaStage, _tick: int) -> void:
 		_moves.suit.reel.step(_fight, parry)
 	if _moves.ejected and _landed:  # n38: a point-blank gun is batted aside
 		@warning_ignore("return_value_discarded")
-		_moves.fence.deflect.step(stage.arena, _fight, _moves.fence)
+		_moves.fence.deflect.step(stage.arena, _fight, _moves.fence, stage.shots_fired != _shots)
+	_shots = stage.shots_fired
 	if _moves.fence.covered():  # his blade takes what comes at his front this tick
 		_fight.body.exposed = false
 	if _moves.ejected and not _landed and duel:

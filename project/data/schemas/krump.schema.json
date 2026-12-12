@@ -701,6 +701,11 @@
         "reel": {
           "additionalProperties": false,
           "properties": {
+            "calm_s": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
             "cd_s": {
               "maximum": 60,
               "minimum": 0,
