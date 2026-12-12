@@ -36,6 +36,11 @@ node tools/bosses/numbers.mjs --boss=<id> --bots=duel,humanduel,orbit,hug,kite -
   --feel-out=evidence/bosses/<label>-<id>.json --label=<label>
 ```
 
+**Which gun.** The dev arena's Rivet fires the legacy `combat.json` Gloria (no `GunHand`: no FightShove flinch,
+no HitLink knock). Quest 1 and the gauntlet hand him the table Gloria. Add `--game-flag=--weapon=gloria` to measure
+the duel against the gun the game uses (n38: before `boss_body.json shrug_s` it dazed King, Servo, Krump and Torque
+on every round and they landed almost nothing; `--quit-on-down=120` ends a won run early).
+
 `--feel-out` writes the small committed summary (`gtai.boss-feel/1`: the headline numbers and the feel
 block per bot, no logs; a second call with the same boss and label adds its bots to the file).
 `evidence/bosses/<label>-<boss>.json` are those files.

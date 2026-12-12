@@ -212,3 +212,14 @@ gauntlet fire the table Gloria (`GunHand`, FightShove, HitLink). So I measured t
 - Not changed: the arena still fires the legacy Gloria by default. Call for the owner: measure and play duels
   with `--weapon=gloria`, the gun the game hands Rivet.
 - Unit (`--changed`, 3545 tests reached through BossHook): all pass. Scenarios (`--changed`, 50): all pass, digests unchanged (brain-only).
+
+### 04:40-04:50 checks after C3
+- Other table guns against Torque's hugger, seed 1: the hand cannon (heavy, 103 shots) puts no stun on him at all
+  (its knockback is a knockdown, which FightShove leaves alone); the shotgun and the electro gun runs fired 0 shots
+  in the dev arena (GunplayHook's telemetry then fails on a null gun at quit: not mine, noted for the gunplay owner).
+- Blades: `--boss-blade=electro_baton` and `katana` (BossBladeBot, `--loadout=pistol`) gave the same fight to the
+  tick and 0 stuns on the boss: the baton's long stuns (45/45/90 ticks on the duel chain) never reach a boss body
+  here, so I could not reproduce a baton lock. Left for x-defence's poise work if a player finds one.
+- Spawn kills: the shortest life after a near respawn in every 0330 run is 25 s (Krump kite, 1500 ticks); no
+  death came within seconds of a respawn, so 22 m does not drop Rivet into a hazard.
+- feel.md: how to measure with the game's gun.
