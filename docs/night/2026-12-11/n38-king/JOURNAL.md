@@ -216,3 +216,13 @@ Over six seeds: the perfect parrier wins 12 % faster (60.4 -> 53.0 s), the hugge
 the human bot takes LESS (131.0 -> 118.7), because it parries about a third of the parryable blows and every parry is
 now a window. The press on a landed blow (c6) does not outweigh that. Gap 4's "without a good parry or dodge Rivet
 should often lose" is not met for the human bot; "defending pays" is.
+
+### A bug found, not fixed (07:50)
+- Tried, as an information-only A/B, letting a blocked blow press too (07:48, stopped and reverted at once): the
+  human bot's memory tally shows `blocked: 0` in every fight while the brain counts 4-5 blocks a fight. Cause (n37,
+  `KingWits.watch`): `_blocked` is refreshed every tick, and the block is counted during the active window, so by
+  the recovery's first tick `brain.blocked > _blocked` is false. A blocked blow is scored as LANDED: his memory
+  rewards it (+0.5, not -0.15), and the c6 press treats it as a hit (so in effect only a parry or a dodge earns his
+  breath, which is the design I would choose anyway). Not fixed tonight: it changes the sim and would void the final
+  numbers 75 minutes before the close. Fix: take the brain's block count at the tell's first tick and compare at the
+  recovery's.
