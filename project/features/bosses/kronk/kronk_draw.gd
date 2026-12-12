@@ -150,38 +150,7 @@ func pull(ci: CanvasItem, f: BossFight, moves: KronkMoves, rivet: Vector2) -> vo
 func cultists(ci: CanvasItem, list: Array[BossFight], line_y: float, behind: bool) -> void:
 	for c: BossFight in list:
 		if (c.body.pos.y < line_y) == behind:
-			cultist(ci, c)
-
-
-## A hooded scrap cultist (first pass: a robe, a hood, a hook arm along its facing).
-func cultist(ci: CanvasItem, c: BossFight) -> void:
-	var p: float = Ink.PX_PER_M
-	var at: Vector2 = Ink.px(c.body.pos)
-	var r: float = c.body.radius_m * p
-	ci.draw_circle(at, r * 1.1, Color(Ink.INK, 0.25))
-	var art: Texture2D = KronkArt.tex(&"cultist")
-	if art != null:
-		KronkArt.stamp(ci, art, at + Vector2(0.0, -r * 1.5), r * 3.4, Vector2(0.0, 1.0))
-		return
-	var robe: PackedVector2Array = PackedVector2Array(
-		[
-			at + Vector2(-r, 0.0),
-			at + Vector2(r, 0.0),
-			at + Vector2(r * 0.6, -r * 2.6),
-			at + Vector2(-r * 0.6, -r * 2.6),
-		]
-	)
-	ci.draw_colored_polygon(robe, Ink.INK)
-	ci.draw_colored_polygon(
-		PackedVector2Array([robe[0] + Vector2(3, -2), robe[1] + Vector2(-3, -2), robe[2], robe[3]]),
-		HOOD
-	)
-	ci.draw_circle(at + Vector2(0.0, -r * 2.9), r * 0.75, Ink.INK)
-	ci.draw_circle(at + Vector2(0.0, -r * 2.9), r * 0.55, STEEL)
-	var reach: float = 1.2 if c.state == BossFight.State.ACTIVE else 0.7
-	var hand: Vector2 = at + Vector2(0.0, -r * 1.6)
-	ci.draw_line(hand, hand + c.body.facing * reach * p, Ink.INK, 6.0)
-	ci.draw_line(hand, hand + c.body.facing * reach * p, HAZARD, 2.0)
+			KronkCultistView.draw(ci, c)
 
 
 ## One piece of scrap; `turn_kind` is its turn (radians) and which piece it is.
