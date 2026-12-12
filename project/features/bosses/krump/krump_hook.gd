@@ -21,6 +21,7 @@ var _landed: bool = false
 ## Where his body stood after the last tick (a fast step through a wall is undone).
 var _prev: Vector2 = Vector2.INF
 var _rivet: Fighter = null
+var _swung: bool = false  # Rivet was swinging last tick (n38: the medal's clang)
 var _shots: int = 0  # the stage's shot count after the last tick (n38: the deflect)
 ## Returned rounds that hit Rivet, and the hp they took (telemetry).
 var _hits: int = 0
@@ -79,10 +80,28 @@ func _n38(stage: ArenaStage, duel: bool) -> void:
 		var parry: int = _boss.stance.parry_tick if _boss.stance != null else -1
 		@warning_ignore("return_value_discarded")
 		_moves.suit.reel.step(_fight, parry)
+		_medal()
 	if _moves.ejected and _landed:
 		@warning_ignore("return_value_discarded")
 		_moves.fence.deflect.step(stage.arena, _fight, _moves.fence, stage.shots_fired != _shots)
 	_shots = stage.shots_fired
+
+
+## The medal turns a blade at the suit's front: nothing of Rivet's reaches it next tick; a swing
+## begun into it clangs (the medal's flash and spark).
+func _medal() -> void:
+	var swinging: bool = _fight.brain != null and _fight.brain.seen.swinging
+	var swung: bool = swinging and not _swung
+	_swung = swinging
+	var clangs: int = _moves.suit.medal.clangs
+	var breathing: bool = _moves.tempo.left > 0
+	if not _moves.suit.medal.step(_fight, _rivet, _moves.ejected, swung, breathing):
+		return
+	_fight.body.exposed = false
+	if _moves.suit.medal.clangs != clangs:
+		_moves.shield.last_tick = _fight.now()
+		var b: Fighter = _fight.body
+		_moves.shield.last_at = b.pos + b.facing * (b.radius_m + KrumpDraw.SHIELD_OUT_M)
 
 
 func telemetry() -> Dictionary:

@@ -165,3 +165,43 @@ feels. So `stride.reel.down_k` 1.5 -> 1.0. Also: the shield charge's tell was th
   With 1.5x the two were level (c3: 46.8 / 46.1). I keep 1.0 (no damage numbers, gap 5) and report the gap-4 target
   "the perfect bot wins fastest" as NOT met on bots; the fights are at the low edge of 50-65 s (47.6 s).
 - unit 14/14 (sheet + reel); `evidence/bosses/n38-c4-krump.json` = c4a (s1-3).
+
+## Cycle 5 (03:10-) the medal turns a blade at his front: constant offence is not how the suit falls
+
+Design idea (gap 4, "constant offence wins; defence has no value"): the c4 numbers say the human bot, which trades blows,
+finishes sooner than the perfect parrier. Read in the code: a hit on the suit always lands (hits never cancel an attack,
+the shield only turns rounds), so mashing into his tell is as good as waiting for the opening. Candidates: (a) a damage
+factor on the reel (a number; dropped in c4), (b) hyper-armour on heavy tells (an hp refund behind BossFight.hurt's back;
+fragile with phase lines), (c) the medal shield turns BLADES too while it is up and Rivet is at its front. Chosen (c): it
+is the suit's own prop doing what it already does to rounds, it reads (a clang and the medal's flash), and it makes the
+loop "defend the tell, punish the recovery" the only way in from the front: the recovery (the medal drops), a parried
+blow, a reel, a stance break, or his back. `KrumpMedal`, krump.json `stride.medal` (reach 2.5 m of his skin, 140 degree
+arc), the hook clears `exposed` for the next tick like the general's parry does.
+- 03:05 base seeds 4-6 started in the base checkout (for a 6-seed baseline).
+- Base seeds 4-6 (`build/base-b-krump.json`): humanduel 53.2 s, 90.5 hp, 1 death; duel 65.0 s, 19.2 hp. Six-seed base:
+  humanduel 53.2 s, 129 hp, 4 deaths in 6; duel 65.2 s, 18.8 hp, 0.
+- unit 32/32 (medal, suit, moves, shield).
+- c5a seed 1 (stopped after it): humanduel 94.0 s (!), 216 hp, 2 deaths, 82 clangs, breath 26 s; duel 65.6 s, 21 hp,
+  29 clangs, 5 reels. The perfect bot is now far faster than the trader (gap 4 on bots), but the human fight doubled.
+  Cause in the code: the breath ends after 3 HITS TAKEN, and with the medal up through the breath no hit landed, so the
+  breaths ran to full length with the suit untouchable: the breath is supposed to be Rivet's turn (the suit vents,
+  "his guard is down"). Fixed: the medal is down in a breath. Re-running.
+- c5b (medal up whenever the shield is, but not in a breath): humanduel 3/3, 71.3 s, 199 hp, 5 deaths in 3 (2 in the
+  parade: stomp 156 hp, jab 123); duel 3/3, 60.1 s, 17 hp, 0, 4-5 reels a fight. The perfect defender now wins clearly
+  faster than the trader (60 vs 71 s), the gap-4 target on bots, but the human bot pays 1.7 deaths a fight and 71 s:
+  too hard for the person the brief wants at 50-65 s with about one death. It stands at his front mashing into the
+  medal while the next blow comes.
+- c5c: the medal covers only through his BLOWS (tell + active), not between them: trading into a tell clangs; the gaps
+  between blows, the recoveries, the breath, a reel, a break and his back are open.
+- c5c (`evidence/bosses/n38-c5-krump.json`): humanduel 3/3, 59.4 s, 163 hp, 4 deaths in 3 (barrage 3: stomp, cross);
+  duel 3/3, 60.8 s, 16.5 hp, 0; clangs 18-22 a human fight, 13-19 a perfect one; reels 2-4. Fights back inside 50-65 s.
+  The trader now dies 1.3 times a fight (base 1.0 on s1-3, 0.67 on s1-6) and takes 10x the perfect bot's damage; the
+  perfect bot is level on time, not faster. Kept c5c: the target band and "about one death" outrank a faster perfect bot,
+  and on the way the gap-4 rule became visible in the fight (a blade into a tell clangs).
+- hug c5 (s1-2): 2/2 downed only at 175.6 / 176.2 s (cap 180), 232 hp, 3 deaths each (c2: 147-152 s, 1.5 deaths; base
+  156 s, 2.5). Its point-blank rounds during his blows now meet the medal too, and its roll reels remain (10-13). The
+  gun-hugger is close to losing, as the brief wants; it still downs him.
+- Film (`build/film/c5-medal`, 64 px/m, human bot seed 2; masters `c5_jab_tell_clang_64ppm.*`): the jab's cocked fist,
+  Rivet's claw into the tell flashes on the suit (the clang), then the punch lands on his raised guard (the block star).
+  Seen: at 64 px/m the suit drew over a Rivet standing level with its shoulder (the c2 draw-order rule: any Rivet north
+  of its feet). Now only a Rivet more than the suit's radius north is drawn behind it.

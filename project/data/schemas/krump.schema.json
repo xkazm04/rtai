@@ -698,6 +698,26 @@
           "minimum": 0,
           "type": "number"
         },
+        "medal": {
+          "additionalProperties": false,
+          "properties": {
+            "arc_deg": {
+              "maximum": 360,
+              "minimum": 0,
+              "type": "number"
+            },
+            "reach_m": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "arc_deg",
+            "reach_m"
+          ],
+          "type": "object"
+        },
         "reel": {
           "additionalProperties": false,
           "properties": {

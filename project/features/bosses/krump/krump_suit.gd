@@ -2,13 +2,15 @@ class_name KrumpSuit
 extends RefCounted
 ## The command suit's own body under --boss-brain (n38, krump.json `stride`): its weighted,
 ## cutting-off walk (KrumpStride), what it does through a tell before the lock (KrumpWindup) and
-## the reel that perfect defence knocks it into (KrumpReel).
+## the reel that perfect defence knocks it into (KrumpReel), the medal that turns a blade at its
+## front (KrumpMedal).
 ## KrumpMoves owns one and asks it each tick; off without the row or once he has ejected.
 ## Sim state: hashed through KrumpMoves.write_state.
 
 var stride: KrumpStride = KrumpStride.new()
 var windup: KrumpWindup = KrumpWindup.new()
 var reel: KrumpReel = KrumpReel.new()
+var medal: KrumpMedal = KrumpMedal.new()
 var breath_ticks: int = 0
 
 
@@ -16,6 +18,7 @@ func setup(cfg: Dictionary) -> void:
 	stride.setup(cfg)
 	windup.setup(BossAttack.opt_object(cfg, "windup"))
 	reel.setup(BossAttack.opt_object(cfg, "reel"))
+	medal.setup(BossAttack.opt_object(cfg, "medal"))
 
 
 ## Every tick, before the fight's own step (KrumpMoves.tick): the tell's step-in or drop. Outside
@@ -53,6 +56,7 @@ func telemetry() -> Dictionary:
 	out["breath_s"] = snappedf(breath_ticks / 60.0, 0.1)
 	out.merge(windup.telemetry())
 	out.merge(reel.telemetry())
+	out.merge(medal.telemetry())
 	return out
 
 
@@ -62,3 +66,4 @@ func write_state(out: StreamPeerBuffer) -> void:
 	stride.write_state(out)
 	windup.write_state(out)
 	reel.write_state(out)
+	medal.write_state(out)

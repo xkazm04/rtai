@@ -19,7 +19,8 @@ const WRECK_SAG: float = 0.9  # the empty suit stands this much lower than the l
 const HURT_FLASH: int = 3  # frames his body flashes cream after a hit
 const JET_UP_K: float = 0.4  # the jet pack's height on the suit (share of its cell)
 const FLASH_FRAMES: int = 8  # frames the medal flashes after it turned a round back
-## A Rivet north of the suit (farther from the camera) is drawn behind it: past his rig's parts.
+## A Rivet clearly north of the suit (farther from the camera by more than its radius) is drawn
+## behind it: past his rig's parts. Nearer than that he stays on top (never lost behind it).
 const OVER_Z: int = RigDepthSort.STEP
 
 var _suit: KrumpSuitSheet = null
@@ -67,7 +68,8 @@ func _process(_delta: float) -> void:
 	var pose: KrumpPose = KrumpPose.of(fight, MAN_POSE_K if m.ejected else 1.0)
 	_stomp_dust(pose)
 	_body.transform = _stance(m.gait, SUIT_RIDE if not m.ejected else MAN_RIDE, pose)
-	var behind: bool = arena != null and arena.rivet.pos.y < fight.body.pos.y  # n38: he is farther
+	var far: float = fight.body.pos.y - fight.body.radius_m  # n38: clearly behind the suit
+	var behind: bool = arena != null and arena.rivet.pos.y < far
 	_body.z_index = OVER_Z if behind and not m.ejected else 0
 	_ground.queue_redraw()
 	_body.queue_redraw()

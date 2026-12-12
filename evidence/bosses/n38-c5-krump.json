@@ -1,0 +1,106 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "krump",
+  "label": "n38-c5c",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "quit_after": 10800,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on"
+  ],
+  "bots": {
+    "humanduel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 60.7,
+      "taken_mean": 162.8,
+      "deaths": 4,
+      "script_errors": 0,
+      "idle_share": 0.485,
+      "idle_longest_mean_s": 2.2,
+      "far_share": 0.036,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 31.3,
+        "repeat_share": 0.012,
+        "entropy_bits": 2.792,
+        "react_mean_ticks": 8.9,
+        "react_p50_ticks": 6.7,
+        "react_samples": 88,
+        "instant_n": 10,
+        "instant_missed": 29,
+        "instant_mean_ticks": 13.2,
+        "instant_p50_ticks": 12,
+        "dead_hist": {
+          "lt_0.5s": 35,
+          "0.5-1s": 36,
+          "1-2s": 30,
+          "ge_2s": 2
+        },
+        "dead_ge_2s_share": 0.019,
+        "picks": {
+          "backhand": 17,
+          "fist_cross": 7,
+          "fist_jab": 22,
+          "sabre_back": 11,
+          "sabre_cut": 12,
+          "sabre_lunge": 3,
+          "shield_charge": 2,
+          "stomp": 16,
+          "megaphone": 1,
+          "airstrike": 1,
+          "sidearm": 1
+        }
+      }
+    },
+    "duel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 60.8,
+      "taken_mean": 16.5,
+      "deaths": 0,
+      "script_errors": 0,
+      "idle_share": 0.499,
+      "idle_longest_mean_s": 2.7,
+      "far_share": 0.007,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 31.3,
+        "repeat_share": 0.054,
+        "entropy_bits": 2.891,
+        "react_mean_ticks": 6.7,
+        "react_p50_ticks": 7,
+        "react_samples": 87,
+        "instant_n": 12,
+        "instant_missed": 22,
+        "instant_mean_ticks": 9.3,
+        "instant_p50_ticks": 6.3,
+        "dead_hist": {
+          "lt_0.5s": 40,
+          "0.5-1s": 25,
+          "1-2s": 33,
+          "ge_2s": 5
+        },
+        "dead_ge_2s_share": 0.049,
+        "picks": {
+          "backhand": 15,
+          "fist_cross": 9,
+          "fist_jab": 22,
+          "megaphone": 3,
+          "sabre_back": 12,
+          "sabre_cut": 13,
+          "sabre_lunge": 3,
+          "shield_charge": 2,
+          "sidearm": 1,
+          "stomp": 14,
+          "airstrike": 1
+        }
+      }
+    }
+  }
+}
