@@ -20,9 +20,9 @@ node tools/dev/run.mjs arena --windowed --boss=torque --boss-brain=on --duel-kit
 
 He is in Rivet's face from the first second, in bursts: two or three chained blows, then a short
 breath in which he circles at the edge of Rivet's reach (see Rhythm). He opens with a jab, chains a
-cross, and ends the combo with a heavy rivet punch or a spin; every blow is told (a cone, a ring, a lane) and the
-target is fixed when the tell starts. Parry the jab, take the cross and the spin on the guard or get out of
-them (no parry turns those two: violet edge), side-step or parry the punch and hit him while he
+cross, and can end the combo with a heavy rivet punch or a spin. His shoulders track Rivet
+until he plants. Parry the jab, take the cross and the spin on the guard or get out of
+them (no parry turns those two), side-step or parry the punch and hit him while he
 recovers. Swing a blade in his face too long and he
 hops back out of its reach and lunges in on the whiff. Back off and he zigzags in (rounds miss a
 weaving body), lunges down a lane locked ahead of where Rivet runs, or levels both forearms for a
@@ -31,19 +31,51 @@ down on a ring ahead of Rivet. As he works he heats up: overheated he is faster 
 halve, but every hit and parry drains his stance much faster, and when the fever runs out he
 stands venting steam. Break his stance and finish him.
 
+## Reading the body with the floor bare (n38)
+
+With `--boss-brain=on`, watch the outside hand. A jab tucks it close. A cross stretches
+it out behind him. The heavy sinks onto both heels. He winds the spin in the opposite
+direction to the kick. The live spin slows through one full turn and ends with
+his arm low. At the plant his shoulders drop sharply. Now his aim is fixed.
+The metal catches the light for eight ticks. A single cream glint means a parry
+can turn the blow. Two vermilion sparks mean a parry will fail. His feint drops the
+hand early. Neither a feint nor a pulled strike catches the light.
+Move on the plant, or wait for the hand to start forward to parry. Raising the guard
+right at the plant is too early for the eight-tick parry. A lunge still has to reach you.
+
+To practise the timing, watch one jab and one heavy punch from close up.
+On the jab he tucks the hand, plants ten ticks in and strikes 17 ticks later.
+On the heavy his whole body sinks for 30 ticks and he has another 24 ticks
+after planting. On both, the shoulder starts driving forward in the last seven
+ticks. Pick the answer as he loads up. Step when he plants or time a parry to
+the forward drive. If he stretches the arm back for a cross, guard or step away.
+The cross shares the jab's timing, but parrying it will fail.
+
+In the straight-down camera TorqueRigPose moves the existing cutout arms. Look
+for the right arm cocked behind the pack on a cross, the left hand tucked on a jab,
+both back on a punch, both out to the sides on a spin. His hands close together
+during the held beat. The glint follows the actual hand joint.
+
+The rows below give ticks of **fixed aim left** after the plant, at 60 ticks/s.
+TorqueAim restores the authored `aim_lock_s` on this fight's instance at phase entry.
+It leads the four travelling or ranged moves while he tracks, capping Rivet's projected
+speed at Torque's 6 m/s walk so a roll cannot throw the line across the screen.
+BossFight locks the target once. The wall-kick plants on the car when one is in reach.
+Legacy fights keep the global lock rule. `--tell-zones=on` shows the optional floor read.
+
 ## Attacks (tells: quick 0.45-0.6 s, heavy 0.9 s or more)
 
 | Row | Tier | Shape | Answer it | He uses it against |
 |---|---|---|---|---|
-| `jab` | quick | cone 2.6 m, led 0.3 s | parry or block | the opener; a body circling him close; a whiff, a reload |
-| `cross` | quick | cone 2.9 m, led 0.3 s | block (not parryable) or step back | chains from the jab |
-| `rivet_punch` | heavy | lane 3.8 m | parry or side-step; it breaks a raised guard | a turtle, a roller (it lands late), a broken guard |
-| `spin_kick` | quick | ring 2.7 m, darts up to 5 m onto it, led 0.35 s, live 0.4 s | block (not parryable), or roll OUT of the ring | a body at his back or flank, a roller, a kiter, a circler |
-| `lunge` | quick | charge 11 m, led 0.45 s | parry, block or side-step | a kiter, a circler, a whiff from range, a reload |
-| `rivet_burst` | quick | lane 18 m, led 0.3 s | block, or stand behind a car | a kiter (his only reach; phases 1-2) |
-| `wall_kick` | heavy | ring 2.3 m, leaps up to 13 m, led 0.35 s | step out of the ring | a circler, a hider (phase 2 on) |
-| `feint` | - | a jab's cone, no blow | do not roll | a roller, a turtle (phase 2 on) |
-| `hook` | quick | cone 2.8 m, 100 degrees, told 0.6 s (the jab's is 0.45), led 0.3 s | wait for it: parry, block or step back | opens a phrase against a parrier (phase 2 on); never a string's second beat |
+| `jab` | quick | cone 2.6 m, 17 ticks | parry or block | opener, circling close, a whiff or reload |
+| `cross` | quick | cone 2.9 m, 17 ticks | block or step back | chains from the jab |
+| `rivet_punch` | heavy | lane 3.8 m, 24 ticks | parry or side-step, breaks guard | a turtle, a roller, a broken guard |
+| `spin_kick` | quick | ring 2.7 m, darts up to 5 m, 20 ticks, live 0.4 s | block or roll OUT | back, flank, roller, kiter, circler |
+| `lunge` | quick | charge 11 m, 19 ticks | parry, block or side-step | kiter, circler, distant whiff, reload |
+| `rivet_burst` | quick | lane 18 m, 19 ticks | block or find cover | kiter, phases 1–2 |
+| `wall_kick` | heavy | ring 2.3 m, leaps up to 13 m, 28 ticks | step out | circler, hider from phase 2 |
+| `feint` | - | 14 ticks, no blow | hand drops early, save the roll | roller, turtle from phase 2 |
+| `hook` | quick | wide cone 2.8 m, 0.6 s tell, 17 ticks | wait for the high hand, parry or block | opens against a parrier from phase 2 |
 
 Combos (`follows`): jab -> cross / rivet punch / spin; cross -> rivet punch / spin / jab;
 spin -> jab; lunge -> jab / spin; feint -> spin / rivet punch / jab; hook -> cross / spin.
@@ -62,7 +94,11 @@ Openings (`punishes`): a whiff (jab close, lunge from range), a reload (jab, lun
   ends inside it. Roll out of the ring (a roll covers 3.2 m, the ring is 2.7 m).
 - **Wall-kick.** The tell's first half is the dart to the nearest parked car within 12 m, the
   second half the leap from the car to the ring. No car in reach: a plain leap.
-- **Line of sight.** The rivet burst does not hit through a car.
+- **Line of sight.** In a brain duel, a car or wall between the fighters stops contact.
+  At the plant he pulls a hand strike or burst if he cannot see or reach Rivet. It still
+  goes on cooldown. Step out after the plant and he follows through into empty space.
+  A lunge, spin or wall-kick can still carry him into range. With the brain off only
+  the old rules apply.
 - **The cars are solid** (`solids()`): cover for Rivet, kick-off points for him.
 - **Heat** (`TorqueHeat`): a state of his body, never a mark on the floor. Every tell, dash and
   hop adds heat (more in later phases); at full he is HOT for 6 s (walk x 1.3, gap x 0.5, his
@@ -108,10 +144,14 @@ He no longer throws an even stream of blows. He fights in PHRASES and breathes b
 - A parry does not stop the string: the next beat still comes, parry that too. But a phrase in which
   Rivet turned a blow leaves him REBUFFED: he holds his ground inside Rivet's reach for the whole
   breath (at least 1.2 s), cannot hop away and cannot punish a whiff. That is the opening a parry earns.
-  It shows: his guard is down, he sways, and three pale stars go round his head.
+  His guard hangs low and three pale stars circle his head. He straightens in the
+  last 12 ticks. A follow-up still flashes and shoves him. During this opening or
+  recovery from a damaging attack he rocks along the hit for six ticks, keeping
+  the open posture visible. The same hit elsewhere uses the regular hurt drawing.
 - From `running_hot` on a string's next beat is sometimes DELAYED (25 % of them, 35 % in the fever):
-  he hangs 0.3-0.45 s in his guard, then the blow is told as always. A parry or a roll pressed on the
-  string's rhythm is early; watch the tell, not the beat.
+  he raises his guard over four ticks and leans away. His legs can still hop.
+  In the last six ticks of this 0.3–0.45 s pause he settles back down. No plant,
+  no glint. The next blow gets its full wind-up. Watch for that before you parry.
 - Out of a breath he STEPS IN: one bound at 14 m/s to his striking distance, and the next phrase starts.
 - The vent after an overheat is his breath: he comes out of it attacking.
 - In a breath he broke off for he takes TWO of Rivet's blows, then the breath is over and he answers
@@ -159,15 +199,18 @@ breath's circle) he SHUFFLES like a boxer: small quick skips in his guard pose, 
 (2.4 m, a footfall puff each), the hop back one arc, the spin's dart a skip, the wall-kick's second
 half one high leap, the lunge a low charge; a blow that shoves him skids his soles and leaves scuffs.
 The card lifts, leans into travel and squashes on landing; his contact shadow shrinks in the air; a
-landing throws a ring of grit. The card walks at his own size (the sheet cycles in its full-size
+landing kicks up grit. The card walks at his own size (the sheet cycles in its full-size
 space and is scaled about the world origin). A tell or live blow keeps its pose when Rivet hits him
 (the hit sheet no longer hides the tell). The spin whirls one and a half turns over its live window.
 A walk toward a far Rivet that a car or crate stops now goes round it (`TorqueFootwork.unstick`).
-His blows flash (`TorqueStrikeFx`): a thrust streak and muzzle spark on the jab, cross and hook, a
-rivet down the punch's lane, a string of rivets on the burst, a sweeping arc round the spin, speed
-lines on the lunge, a shock ring with cracks where the wall-kick lands. Motion is cream and steel;
-only a fired rivet is amber. A HEAVY tell (the rivet punch, the wall-kick) charges on his body: an amber glow that grows while a ring tightens onto it, so heavy and quick read apart without the floor. Standing he breathes (his height swells 1.8 % every 1.1 s). Nearer the camera than Rivet he is drawn over Rivet's rig, farther he is drawn under it. Forwards faster than 4.5 m/s he RUNS in low bounds (the walk cycle
-would blur).
+In a duel, `TorqueGlint` locates the tool or elbow on each of the twenty drawings of
+the attack sheet. Its sockets are relative to the 380 × 256 cells before mirroring and
+applying the full card transform. A heavy heats the brass. `TorqueStrikeFx` flashes at
+the extended tip and sends the punch or burst down its lane. The original ground
+sweep, shock, cracks and steam rings follow the optional zone setting. Scuffs and
+dust puffs stay at his feet. Standing he breathes (his height swells 1.8 % every
+1.1 s). Nearer the camera than Rivet he is drawn over Rivet's rig, farther he is
+drawn under it. Forwards faster than 4.5 m/s he runs in low bounds.
 Measure: `node tools/bosses/take.mjs --boss=torque --out=build/take/x --bot=humanduel --movie`
 then `node tools/bosses/ground.mjs build/take/x`.
 

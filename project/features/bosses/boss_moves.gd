@@ -67,6 +67,12 @@ func track_target(_f: BossFight, target: Vector2) -> Vector2:
 	return target
 
 
+## Each tick a tell can still turn (n38 x-tells): turn toward track_target. A boss may override it
+## to lead a moving target or offset its landing (Torque).
+func track_windup(f: BossFight, target: Vector2) -> void:
+	BossTurn.track(f, track_target(f, target))
+
+
 ## Each tick of the active window. Return true when the target is struck this tick (the fight
 ## lands the damage once per attack).
 func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:

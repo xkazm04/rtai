@@ -2576,7 +2576,7 @@
       "attacks": {
         "cross": {
           "active_s": 0.1,
-          "aim_lock_s": 0.1,
+          "aim_lock_s": 0.28,
           "answers": {
             "hug": 0.3
           },
@@ -2600,7 +2600,6 @@
             }
           ],
           "guard_drain": 36,
-          "lead_s": 0.3,
           "max_m": 3.8,
           "min_m": 0,
           "parryable": false,
@@ -2615,7 +2614,7 @@
         },
         "feint": {
           "active_s": 0.05,
-          "aim_lock_s": 0.1,
+          "aim_lock_s": 0.23,
           "answers": {
             "roll_spam": 4,
             "turtle": 1
@@ -2650,7 +2649,7 @@
         },
         "hook": {
           "active_s": 0.1,
-          "aim_lock_s": 0.1,
+          "aim_lock_s": 0.28,
           "answers": {
             "orbit": 0.5
           },
@@ -2670,7 +2669,6 @@
             }
           ],
           "guard_drain": 30,
-          "lead_s": 0.3,
           "max_m": 3.6,
           "min_m": 0,
           "parryable": true,
@@ -2685,7 +2683,7 @@
         },
         "jab": {
           "active_s": 0.1,
-          "aim_lock_s": 0.1,
+          "aim_lock_s": 0.28,
           "answers": {
             "hug": 0.5,
             "orbit": 0.5,
@@ -2711,7 +2709,6 @@
             }
           ],
           "guard_drain": 26,
-          "lead_s": 0.3,
           "max_m": 3.4,
           "min_m": 0,
           "parryable": true,
@@ -2730,7 +2727,7 @@
         },
         "lunge": {
           "active_s": 0.4,
-          "aim_lock_s": 0.1,
+          "aim_lock_s": 0.32,
           "answers": {
             "kite": 3,
             "orbit": 1.5,
@@ -2751,7 +2748,7 @@
             }
           ],
           "guard_drain": 36,
-          "lead_s": 0.45,
+          "lead_s": 0.32,
           "max_m": 14,
           "min_m": 4,
           "move_mps": 28,
@@ -2773,7 +2770,7 @@
         },
         "rivet_burst": {
           "active_s": 0.15,
-          "aim_lock_s": 0.1,
+          "aim_lock_s": 0.32,
           "answers": {
             "hide": -5,
             "kite": 3
@@ -2783,7 +2780,7 @@
           "damage": 8,
           "doc": "His only reach: both forearms level and spit a short burst of rivets down a lane locked ahead of Rivet's run. Quick; the guard takes it, cover stops it (no line of sight, no hit).",
           "guard_drain": 20,
-          "lead_s": 0.3,
+          "lead_s": 0.15,
           "max_m": 30,
           "min_m": 8,
           "punish_k": 1.25,
@@ -2798,7 +2795,7 @@
         },
         "rivet_punch": {
           "active_s": 0.12,
-          "aim_lock_s": 0.1,
+          "aim_lock_s": 0.4,
           "answers": {
             "hug": 0.5,
             "kite": -0.8,
@@ -2827,7 +2824,7 @@
         },
         "spin_kick": {
           "active_s": 0.4,
-          "aim_lock_s": 0.1,
+          "aim_lock_s": 0.33,
           "answers": {
             "behind": 30,
             "hug": 1.2,
@@ -2846,7 +2843,7 @@
             }
           ],
           "guard_drain": 36,
-          "lead_s": 0.35,
+          "lead_s": 0.22,
           "leap_m": 5,
           "max_m": 6.5,
           "min_m": 0,
@@ -2867,7 +2864,7 @@
         },
         "wall_kick": {
           "active_s": 0.35,
-          "aim_lock_s": 0.1,
+          "aim_lock_s": 0.47,
           "answers": {
             "hide": 5,
             "kite": 1.5,
@@ -2876,7 +2873,7 @@
           "cooldown_s": 4.5,
           "damage": 26,
           "doc": "He darts to the nearest car, kicks off it and comes down on a ring locked ahead of Rivet: over cover, across a circle. Heavy: no guard takes it, step out of the ring; the landing leaves him open.",
-          "lead_s": 0.35,
+          "lead_s": 0.25,
           "leap_m": 13,
           "max_m": 14,
           "min_m": 4,

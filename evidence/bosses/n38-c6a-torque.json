@@ -1,0 +1,97 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "torque",
+  "label": "n38-c6a",
+  "seeds": [
+    1,
+    4
+  ],
+  "quit_after": 9600,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on"
+  ],
+  "bots": {
+    "humanduel": {
+      "n": 2,
+      "downed": 2,
+      "ttk_mean_s": 84.1,
+      "taken_mean": 179.7,
+      "deaths": 2,
+      "script_errors": 0,
+      "idle_share": 0.542,
+      "idle_longest_mean_s": 4.4,
+      "far_share": 0.022,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 33.2,
+        "repeat_share": 0.104,
+        "entropy_bits": 2.463,
+        "react_mean_ticks": 8.9,
+        "react_p50_ticks": 5,
+        "react_samples": 84,
+        "instant_n": 12,
+        "instant_missed": 40,
+        "instant_mean_ticks": 8.3,
+        "instant_p50_ticks": 7.5,
+        "dead_hist": {
+          "lt_0.5s": 50,
+          "0.5-1s": 17,
+          "1-2s": 23,
+          "ge_2s": 11
+        },
+        "dead_ge_2s_share": 0.109,
+        "picks": {
+          "cross": 19,
+          "feint": 3,
+          "hook": 4,
+          "jab": 30,
+          "lunge": 3,
+          "rivet_punch": 14,
+          "spin_kick": 13,
+          "wall_kick": 6
+        }
+      }
+    },
+    "turtle": {
+      "n": 2,
+      "downed": 0,
+      "ttk_mean_s": null,
+      "taken_mean": 462.1,
+      "deaths": 7,
+      "script_errors": 0,
+      "idle_share": 0.535,
+      "idle_longest_mean_s": 8.9,
+      "far_share": 0.034,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 37.6,
+        "repeat_share": 0.016,
+        "entropy_bits": 2.301,
+        "react_mean_ticks": null,
+        "react_p50_ticks": null,
+        "react_samples": 0,
+        "instant_n": 0,
+        "instant_missed": 0,
+        "instant_mean_ticks": null,
+        "instant_p50_ticks": null,
+        "dead_hist": {
+          "lt_0.5s": 121,
+          "0.5-1s": 34,
+          "1-2s": 24,
+          "ge_2s": 23
+        },
+        "dead_ge_2s_share": 0.114,
+        "picks": {
+          "cross": 31,
+          "jab": 44,
+          "lunge": 20,
+          "rivet_burst": 2,
+          "rivet_punch": 45,
+          "spin_kick": 54
+        }
+      }
+    }
+  }
+}

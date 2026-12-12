@@ -1,13 +1,9 @@
 class_name TorqueStrikeFx
 extends Node2D
-## What Torque's blows look like when they go off (render only, the cast's px): his rivet-gun
-## forearms FIRE. A jab, cross or hook is a thrust streak with a muzzle spark at its end; the
-## rivet punch a double flash and a rivet driven down its lane; the burst a string of rivets;
-## the spin a sweeping arc that goes round with his whirl; the lunge speed lines off his back;
-## the wall-kick's landing a shock ring with cracks. A HEAVY blow's tell charges at the
-## muzzles. Motion is pale steel and cream; only a
-## fired rivet is amber (the colour law: amber = fire). Drawn from the fight's own origin and aim,
-## so what flashes is where the blow lands.
+## In the duel the arm catches the light on the plant and fires from its
+## drawn tip. Rivets travel to the end of the actual lane. The spin's arc
+## and the wall-kick's landing ring belong to the optional ground zones.
+## Legacy thrust and charge keep their original origins. Render only.
 
 const CREAM: Color = Color(0.96, 0.93, 0.85)
 const AMBER: Color = Color("#edab42")
@@ -18,12 +14,23 @@ const RIVETS: int = 5
 
 var _fight: BossFight = null
 var _up: Vector2 = Vector2.ZERO
+var _tip: Vector2 = Vector2.ZERO
+var _zones: bool = true
+
+
+func _ready() -> void:
+	_zones = BossTellView.zones_shown()
 
 
 ## Once per frame. `arms`: how far up the screen his forearms ride above his ground point (px).
-func follow(f: BossFight, arms: Vector2) -> void:
+func follow(f: BossFight, arms: Vector2, card: TorqueCard = null, rig: CutRig = null) -> void:
 	_fight = f
 	_up = arms
+	z_index = 2 + (TorqueBodyView.FRONT_Z if TorqueGlint.pulse(f) > 0.0 else 0)
+	if f.brain != null and f.state in [BossFight.State.WINDUP, BossFight.State.ACTIVE]:
+		_tip = TorqueGlint.tip(card, f.body.pos * SimConst.PX_PER_M + arms + f.aim * 20.0)
+		if rig != null and rig.visible:
+			_tip = TorqueRigPose.tip(rig, self, f.attack.id)
 	queue_redraw()
 
 
@@ -52,7 +59,9 @@ func _draw() -> void:
 	if _fight == null:
 		return
 	var charge: float = charging(_fight)
-	if charge > 0.0:
+	if _fight.brain != null:
+		TorqueGlint.show(self, _fight, _tip, charge)
+	elif charge > 0.0:
 		_charge(_fight.body.pos * SimConst.PX_PER_M + _up + _fight.aim * 20.0, charge)
 	var k: float = progress(_fight)
 	if k < 0.0:
@@ -63,11 +72,22 @@ func _draw() -> void:
 	var aim: Vector2 = _fight.aim
 	match a.shape:
 		BossAttack.Shape.CONE:
-			_thrust(at + _up, aim, a.range_m * px, k)
+			if _fight.brain != null:
+				_spark(_tip, a.range_m * px * 0.16 * (1.0 - k), 1.0 - k)
+			else:
+				_thrust(at + _up, aim, a.range_m * px, k)
 		BossAttack.Shape.LINE:
-			_rivets(at + _up, aim, a.range_m * px, k, RIVETS if a.range_m > 8.0 else 1)
+			var n: int = RIVETS if a.range_m > 8.0 else 1
+			if _fight.brain != null:
+				var path: Vector2 = at + _up + aim * a.range_m * px - _tip
+				_rivets(_tip, path.normalized(), path.length(), k, n)
+			else:
+				_rivets(at + _up, aim, a.range_m * px, k, n)
 		BossAttack.Shape.CIRCLE:
-			if a.id == TorqueMoves.SPIN:
+			if not _zones:
+				if _fight.brain != null:
+					_spark(_tip, 13.0 * (1.0 - k), 1.0 - k)
+			elif a.id == TorqueMoves.SPIN:
 				_sweep(at, a.radius_m * px, k)
 			else:
 				_shock(at, a.radius_m * px, k)
@@ -86,7 +106,7 @@ func _thrust(from: Vector2, aim: Vector2, reach: float, k: float) -> void:
 
 ## Rivets down a lane: each a short bright streak that runs out to the lane's end.
 func _rivets(from: Vector2, aim: Vector2, reach: float, k: float, n: int) -> void:
-	_spark(from + aim * 18.0, 16.0 * (1.0 - k), 1.0 - k)
+	_spark(from if _fight.brain != null else from + aim * 18.0, 16.0 * (1.0 - k), 1.0 - k)
 	for i: int in n:
 		var run: float = k * 1.6 - float(i) * 0.14
 		if run <= 0.0 or run >= 1.0:
@@ -97,8 +117,14 @@ func _rivets(from: Vector2, aim: Vector2, reach: float, k: float, n: int) -> voi
 
 
 ## The spin: an arc a third of the ring wide that goes round with his whirl.
+static func sweep_angle(f: BossFight, k: float) -> float:
+	if f.brain != null:
+		return TorqueCard.drawn_facing(f).angle()
+	return f.aim.angle() + TAU * TorqueCard.WHIRL_TURNS * minf(k * 1.2, 1.0)
+
+
 func _sweep(at: Vector2, radius: float, k: float) -> void:
-	var turn: float = _fight.aim.angle() + TAU * TorqueCard.WHIRL_TURNS * minf(k * 1.2, 1.0)
+	var turn: float = sweep_angle(_fight, k)
 	var fade: float = 1.0 - maxf(k * 1.2 - 1.0, 0.0) / 0.2
 	for i: int in 3:
 		var back: float = float(i) * 0.5
