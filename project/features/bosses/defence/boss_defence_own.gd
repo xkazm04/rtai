@@ -24,6 +24,8 @@ var stream: bool = false
 var paid: int = 0
 ## This recovery is a window Rivet earned: the blow was parried, or it hit nothing.
 var won: bool = false
+## The tick of the last perfect answer that paid (BossDuelState.perfect_age).
+var perfect_at: int = NEVER
 var _owed: int = 0
 var _at: int = NEVER
 var _held: int = 0
@@ -52,6 +54,8 @@ func pays(f: BossFight, dodge: bool) -> bool:
 	_owed = row.perfect_hold
 	_at = f.now()
 	_k = 1.0 if dodge else row.perfect_k
+	if not dodge:
+		perfect_at = _at  # a roll is judged when the blow has missed
 	return true
 
 
@@ -76,6 +80,7 @@ func step(f: BossFight) -> bool:
 		if f.state == BossFight.State.RECOVER and (f.t >= 2 or f.t < 0):
 			if not (_must_miss and f.landed):
 				paid += 1
+				perfect_at = _at
 				_held = 0 if _reel_more(f, _owed) else _owed
 			_owed = 0
 		elif f.state not in [BossFight.State.ACTIVE, BossFight.State.RECOVER]:
@@ -111,6 +116,14 @@ static func opens(d: BossDefence) -> bool:
 ## He is held open by a perfect answer right now (views: "staggered").
 func reeling() -> bool:
 	return _held > 0
+
+
+## Ticks his recovery is still held open past its own clock: this hold, the King's stagger,
+## Kronk's set-back recovery.
+func held(f: BossFight) -> int:
+	var king: KingMoves = f.moves as KingMoves
+	var his: int = king.wits.stagger.left if king != null else maxi(-f.t, 0)
+	return _held + his
 
 
 ## The bosses whose scripts own a reel: the King's stagger runs longer, Kronk's recovery is
