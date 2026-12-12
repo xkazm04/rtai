@@ -171,7 +171,7 @@ func test_the_spin_walks_him_into_a_rivet_who_stepped_off() -> void:
 func test_the_lock_leads_a_circling_rivet() -> void:
 	var f: BossFight = _servo()
 	var p: Vector2 = f.body.pos
-	var at: Vector2 = p + Vector2(-7.0, 0.0)  # a circler's range: the lead is under LEAD_DEG
+	var at: Vector2 = p + Vector2(-5.0, 0.0)  # a circler's range: the lead is under LEAD_DEG
 	var a: BossAttack = _begin(f, &"rotor_swipe", at)
 	var vel: Vector2 = Vector2(0.0, 6.0)
 	f.brain.seen.vel = vel  # circling him
@@ -194,4 +194,4 @@ func test_the_lead_never_turns_the_aim_past_its_cap() -> void:
 		@warning_ignore("return_value_discarded")
 		f.step(1 + i, at, RIVET_R)
 	var turned: float = rad_to_deg(absf(f.aim.angle_to((at - f.body.pos).normalized())))
-	assert_almost_eq(turned, ServoTrack.LEAD_DEG, 0.5, "capped")
+	assert_almost_eq(turned, ServoTrack.HUG_DEG, 0.5, "a hugger: capped tight")

@@ -252,3 +252,10 @@ parrier now beats him as fast as on the base with a third less damage and no dea
 hugger downs him again (2/2, slowly, 9 deaths): a 30-degree lead at 2.5 m throws a blow past a Rivet running round
 his legs. Cycle 8: cap the lead at 10 degrees (a circler at 8 m needs about 7).
 
+## Cycle 8 (04:30-04:40, commit 4e7277ee8): the lead capped at 10 degrees
+
+c8 flank (`n38-c8flank-servo.json`): hug 0/2 (552 taken, 10 deaths), orbit 1/2 at 215 s (354, 5), kite 1/2 at 199 s
+(359, 5). The cap fixed the hugger and gave the circler half its win back: the orbit bot is met at 4-6 m (he walks
+in through the tracked part), where its lead is 12-15 degrees. Cycle 9: a cap that depends on range (10 degrees
+inside 3.5 m, 30 beyond).
+

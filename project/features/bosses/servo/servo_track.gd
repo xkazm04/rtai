@@ -10,9 +10,12 @@ extends RefCounted
 ## him (inside that margin the lunge still reaches). From the lock nothing moves the blow (d8).
 ## No `track` block: every row locks as before.
 
-## The most the lock's lead turns the aim (degrees): a circler at 8 m needs about 7; at 30 the
-## lead threw his blows past a hugger moving round him (n38 c7: the hug bot won 2/2 again).
-const LEAD_DEG: float = 10.0
+## The most the lock's lead turns the aim (degrees): LEAD_DEG, or HUG_DEG with Rivet inside HUG_M.
+## n38 c7: 30 everywhere threw his blows past a hugger running round his legs (the hug bot won);
+## c8: 10 everywhere gave the circler, met at 4-6 m, its win back.
+const LEAD_DEG: float = 30.0
+const HUG_DEG: float = 10.0
+const HUG_M: float = 3.5
 
 ## Row id -> ticks before the blow its aim locks, and how close he walks in meanwhile (m).
 var lock: Dictionary[StringName, int] = {}
@@ -95,7 +98,8 @@ func _lead(f: BossFight, target: Vector2) -> void:
 	var led: Vector2 = target + f.brain.seen.vel * (a.lead * SimClock.TICK_DT) - f.body.pos
 	if led.length() <= 0.01:
 		return
-	var turn: float = clampf(f.aim.angle_to(led), -deg_to_rad(LEAD_DEG), deg_to_rad(LEAD_DEG))
+	var cap: float = deg_to_rad(HUG_DEG if (target - f.body.pos).length() < HUG_M else LEAD_DEG)
+	var turn: float = clampf(f.aim.angle_to(led), -cap, cap)
 	f.aim = f.aim.rotated(turn)
 	f.body.facing = f.aim
 	leads += 1
