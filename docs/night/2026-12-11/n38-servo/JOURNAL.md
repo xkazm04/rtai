@@ -330,3 +330,8 @@ build and on the true base (`4b54d4c75`, a snapshot): base 81.4 s, taken 230, 5 
 were mostly seed noise; the n37 report's call for 5-6 seeds was right. Also a 27 s close take
 (`final_close_humanduel_64.mp4`).
 
+More seeds for the exploits (07:30-07:46; true base `4b54d4c75` in a snapshot): base orbit seeds 3-6 2/4 downed
+(8 deaths), so over six seeds the base loses to the circler 2/6 with 13 deaths, the final 1/6 with 18. Hug seeds
+3-4: base 2/2 (6 deaths), final 1/2 (9 deaths); over four seeds base 4/4 with 12 deaths, final 2/4 with 19. The
+exploits pay more than on the base and win less often; two-seed reads along the night were noise-prone.
+
