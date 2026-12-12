@@ -279,3 +279,14 @@ darkening shadow through the 1.15 s tell, and bursts on landing (render only).
   high above its spot, its shadow darkens under it as it falls, the kite bot steps off, the cream burst. Also the suit's
   airstrike tell is now the bellow pose (he shouts the strike in): every suit blow has a body tell now.
 - unit (suit sheet) green; `evidence/bosses/n38-final10-krump.json` = the ten-seed set.
+- Turtle (s1-2), final vs base: 0/2 both, Krump's hp taken 21.3 % vs 18.9 %, Rivet's taken 777 vs 742. Unchanged: the
+  turtle still loses.
+- Honest note on the tell drop (KrumpWindup): 0 cancels in every bot fight tonight. The window is the 0.25 s before a
+  fist's lock and needs Rivet beyond 5.6 m going away; the duel bots stand close, the kiter is never jabbed. It is there
+  for a person backing out of a jab; no bot exercises it.
+
+## Close-out started early (06:00): the full unit suite, the scenarios and lint, then the report
+- Full unit suite: 6557 passed, 3 failed, 2 skipped; the 3 are the known native-DLL cases (`test_city_cop_fire`,
+  `test_city_police_run` x2, "Out of bounds get index 6"), not mine. Scenarios: 71/71 passed. Lint: 22/22 over 3240 files.
+- The report is the lane's final message (the harness refuses a sub-agent's report file); the director saves it.
+- The clean base checkout `build/base` (a detached git worktree with copied caches) is removed at the end.
