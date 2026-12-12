@@ -223,3 +223,14 @@ gauntlet fire the table Gloria (`GunHand`, FightShove, HitLink). So I measured t
 - Spawn kills: the shortest life after a near respawn in every 0330 run is 25 s (Krump kite, 1500 ticks); no
   death came within seconds of a respawn, so 22 m does not drop Rivet into a hazard.
 - feel.md: how to measure with the game's gun.
+
+### C4, 04:55-05:10: what zoom shows a body tell (a film for an owner call, no code)
+
+Design idea: gap 1 asks the body to tell, but at the arena's 32 px/m a boss is 60-170 px tall; I filmed the same
+Krump fight (humanduel, seed 1, zones off) at 32 and 48 px/m to show what a duel zoom would buy before anyone
+builds one. `c4_krump_32_LEFT_48_RIGHT.mp4`: at 48 px/m the suit's gun arm, stance and stride read; at 32 they are
+a silhouette. A dynamic duel zoom in BossCam was considered and not built: the arena's mouse aim reads the
+dev view's own px/m (`session.live.px_per_m`), so a camera that zooms by itself would break a human's aim in the
+play pass. It is a call for the owner.
+- From the same stills: the Krump suit's drawing reaches ~4 m above his feet at 32 px/m, not the 7 m I first set
+  (`SUIT_CELL_M` 8 x 0.9 counted empty cell). `boss_body.json` krump `drawn_h_m` 7 -> 4.5 (view only).
