@@ -240,9 +240,12 @@ sheet's, so the measured stride (`KronkGait`) still holds. They are drawn in the
 **Defence pays on him** (gap 4). The duel's stance (`kronk.json duel.stance`, laid over his bosses.json row
 under the brain only): a free blade hit drains 0.6 of its damage, a hit in the punish window 2.5 times that,
 and a parry 22 of his 44. Two parries break him; a stream of hits wears him down slowly. A parried blow
-staggers him (`press.reel_s` 0.8): his recovery is set back 0.8 s, all of it the punish window. He rocks back
-off the blow and neither turns nor walks while he reels. With this the perfect duel bot beats him fastest
-(66.6 s against the human bot's 80.1 s). Before this, the two were within 3 s of each other in every build.
+staggers him (`press.reel_s` 0.8): his recovery is set back 0.8 s, all of it the punish window. He stumbles
+0.8 m back off Rivet (`press.stumble_m`), rocks back off the blow, and neither turns nor walks while he reels.
+A hit in the reel is a counter: it takes 1.6 times its hp (`press.counter_k`), then the punish window's factor.
+With this the perfect duel bot beats him fastest (seeds 1-3: 62.1 s against the human bot's 69.0 s; at the
+base they were 69.8 and 74.5). Tried and dropped: armour while he is free (everyone 13 s slower) and a 1.2 s
+reel (only more calm).
 
 **His reads show.** A tell picked as an instant reaction starts with his trunk snapping 26 px at Rivet over
 0.2 s ("I saw that") before it draws back into the blow.
