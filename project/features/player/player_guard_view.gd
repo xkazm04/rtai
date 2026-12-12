@@ -20,14 +20,15 @@ var _flash_tick: int = -FLASH_TICKS
 
 
 static func attach(layer: CanvasLayer, stage: CollectCallStage, rigs: CharacterRigs) -> void:
-	if stage.pilot != null:
-		DeflectPassView.attach(layer, stage.arena, rigs.z_index + 71)
-	if stage.pilot == null or stage.pilot.guard == null:
+	if stage.pilot == null:
 		return
+	DeflectPassView.attach(layer, stage.arena, rigs.z_index + 71)
 	var feel: RivetBeatsView = RivetBeatsView.attach(layer, stage.arena, rigs)  # n39: --rivet-feel
 	PlayerGuardPose.late = feel != null
-	if feel != null:
+	if feel != null:  # with or without a guard: a hit, a roll and his death are his body's too
 		feel.bind(stage.pilot.guard, stage.pilot.melee, stage.pilot.motion)
+	if stage.pilot.guard == null:
+		return
 	var view: PlayerGuardView = PlayerGuardView.new()
 	view._guard = stage.pilot.guard
 	view._arena = stage.arena
