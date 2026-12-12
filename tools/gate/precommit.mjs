@@ -95,6 +95,9 @@ export function main({ cwd = ROOT, git = spawnSync, lint = spawnSync, err = cons
   if (d.skip) return 0;
   const t = lintTarget(cwd, { git, exporter, remover });
   if (t.line) err(t.line);
+  // n39: lint's per-file pass cache lives in the worktree, also when lint runs on an export of the index.
+  // Set on this process so both env shapes below carry it (staged_tree.break.test.mjs pins those shapes).
+  process.env.GTAI_LINT_CACHE_DIR ??= join(cwd, 'build', 'lint-cache');
   const env = t.dir === cwd ? process.env : withoutGitEnv();
   const scopeDir = paths ? mkdtempSync(join(tmpdir(), 'gtai-lintscope-')) : null;
   const scopeArg = [];

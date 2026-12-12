@@ -66,3 +66,32 @@ Order: 1 (the build runs in the background, -j4, alone), 2, 3, 4, 5.
   "keep: a running process names it"), setup `--dry-run` (`10`).
 - Baseline for item 4: full `node tools/lint/lint.mjs --timing` here: 5 min 35 s; tool-tests 154 s,
   gdlint 93 s, gdformat 82 s, everything else under 6 s together.
+- 22:33 commit a1bcdd005 (items 1-3). The hook on this tooling commit: 3 min 54 s (full lint because a
+  path outside project/ is staged; masters `11-precommit-hook-before-cache.txt`).
+
+## Cycle 4 (22:33 - ): the play page, then the inner loop
+
+- `tools/play/play.mjs` + `modes.json` + 6 tests: 9 modes (one line per boss for the arena), tonight's
+  switches from the registry's newest `added` date (umbrella `--n39=on` on every line), 127 dev entries
+  with their own flags. The guard test runs `problems()` on the real tree, so a retired flag or a moved
+  scene in `modes.json` fails lint.
+- Inner loop, measured before touching anything:
+  full lint 5 min 35 s = tool-tests 154 s + gdlint 93 s + gdformat 82 s + 6 s of everything else;
+  `run_unit` map building (`realIndex`) 90 ms, `changedFiles` 0.5 s: not the cost.
+  `import_stamp.mjs` re-imports whenever project/ differs from the last import OR HEAD moved, so every
+  edit and every commit pays an `--import` before GUT even when only a script changed.
+- 22:39 `tools/lint/pass_cache.mjs`: gdformat 86.4 s -> 0.25 s, gdlint 90.8 s -> 0.26 s on an unchanged
+  tree (masters `12`). A red batch records nothing. The hook's lint child gets the worktree's cache dir
+  through `GTAI_LINT_CACHE_DIR` (set on the hook's own process: `staged_tree.break.test.mjs` pins the env
+  shapes, and my first version, a new env object, broke four of its tests; fixed before the commit).
+- 22:45 wrong probe: I edited `core/clock/sim_clock.gd` as "one file"; it is reached by 267 files, so
+  `--changed` ran 4678 tests (4 min 17 s). Useful by accident: 4678 passed, 0 failed, 4 skipped on the
+  rebuilt DLLs (masters `13`). Re-did the probe on a leaf (`features/hud/hud_vitals.gd`, 25 tests).
+- 22:52 `tools/tests/import_stamp.mjs`: `run_unit --changed` after a leaf script edit 33.6 s -> 13.9 s
+  (the import was 20.1 s of it; masters `14`). Control: a syntax error planted in the edited script with
+  the import skipped is still caught (`Parse Error: Could not parse global class "HudVitals"`, exit 1).
+  The probe lines are out of the tree again (`git status project` clean).
+- 22:53 the hook on one staged project script: 17.1 s (masters `15`); nothing cut there.
+- 22:58 `tools/lint/tool_test_stamp.mjs`: the full lint does not re-run the tool tests when nothing they
+  read changed since they passed (the hook's `narrow()` over the diff since the green run). All 203 tool
+  test files green before this (176 s).

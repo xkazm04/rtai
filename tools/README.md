@@ -729,6 +729,50 @@ size and verdict. Stale = older than `--older` (default 360) and owned by no liv
 locked worktree, mutate lock, snapshot lease, or a running process whose command line names the folder).
 Snapshots themselves now go when their last user exits (see compare's **Disk** note above).
 
+## tools/play/play.mjs: how to play this build, one page (n39)
+
+```
+node tools/play/play.mjs                      # prints the game modes, writes build/play/PLAY.md
+node tools/play/play.mjs --shell=bash --with=--seed=7 --out=<file.md> --all
+node tools/play/play.mjs --check              # only: does tools/play/modes.json still match the tree
+# play: OK: 9 modes, 4 switch(es) added 2026-12-12, 127 dev entries; the page is ...\build\play\PLAY.md
+```
+
+Ready-to-paste launch lines (PowerShell by default, absolute paths, `--position 0,1440`) for every
+playable mode, one per boss for the arena, then the night's switches and every dev entry with its own
+flags. Nothing on the page is typed by hand except `tools/play/modes.json` (which scenes are modes and
+the flags a mode needs): the night's switches are the registry rows added on its newest date (an
+"umbrella" row such as `--n39` goes on every line), the bosses come from `bosses.json`, the dev entries
+are every `project/dev` script that declares `KNOWN_FLAGS`. A mode whose scene moved or whose flag was
+retired is exit 1 with the line named, and `play.test.mjs` runs that check in lint.
+
+## Lint skips files that already passed (`tools/lint/pass_cache.mjs`, n39)
+
+`gdformat --check` and `gdlint` judge a file by that file alone, and were 82 s + 93 s of every full lint
+(3330 files, a loaded night machine). `node tools/lint/lint.mjs` and the commit hook now skip a file whose
+bytes passed under the same gdtoolkit version, flags and rc file; the summary says how many
+(`gdformat: 3329, gdlint: 3329 unchanged since they passed`). A failing file is never cached. The cache is
+`build/lint-cache/*.json` (per worktree, git-ignored). `--no-cache` judges everything, and the gates
+(`tools/evidence/run.mjs`) always do.
+
+The tool tests (154-168 s of a full lint, sequential under the governor) are skipped by the same full lint
+when nothing they could read changed since they last passed in this worktree
+(`tools/lint/tool_test_stamp.mjs`). The rule is the commit hook's own `narrow()` over every path that
+differs from that green tree: a path outside project/ (tools/, AGENTS.md, ...), `project/project.godot`,
+`project/data/`, `project/dev/` or a `join(ROOT, '<path>')` literal of a test runs them and is named;
+feature code, tests and docs do not. The check line says `ok   tool-tests (not run: <why>)`. `--no-cache`
+runs them; the gates and the commit hook are unchanged (the hook already narrows by its staged paths).
+
+## `run_unit` imports only when an import would read the change (`tools/tests/import_stamp.mjs`, n39)
+
+The explicit `--import` before GUT ran whenever project/ differed from the last import or HEAD had moved,
+so every script edit and every commit paid it (20 s of a 34 s `run_unit --changed` on a leaf script). An
+import reads assets and the class list, not script bodies or data tables: when the only paths that differ
+from the last import are `*.gd` and `project/data/**/*.json`, and the class cache is fresh (a new, moved or
+removed `class_name` makes it stale), the run says `import skipped (only scripts and data tables changed
+since the last import: N file(s); class cache fresh)`. Anything else (an asset, a scene, a `.uid`,
+`project.godot`) imports and names the first such path; `--import` forces it.
+
 ## Command reference
 
 Moved from AGENTS.md on 2026-12-02 (09 CH-11) to keep AGENTS.md short; the rows are unchanged.
@@ -741,6 +785,7 @@ Moved from AGENTS.md on 2026-12-02 (09 CH-11) to keep AGENTS.md short; the rows 
 | `node tools/native/sync.mjs [--from=<worktree>] [--to=<worktree,...>] [--dry-run]` | | copies fresh DLLs + stamp into every worktree on the same `native/` (skips other code, reports `IN USE`); exit 3 when the source is not fresh |
 | `node tools/night/night.mjs setup\|status\|merge\|clean --night=<name> ...` | | the night run: lane worktrees from a base, the lanes' table, the ordered merge with lint per lane + unit/scenario gate + debt fold, and the cleanup (section above) |
 | `node tools/merge/sweep.mjs [--older=<minutes>] [--apply]` | | `gtai-*` Temp leftovers with age, size, owner and verdict; `--apply` removes the stale ones (no live owner, older than `--older`, default 360 min) |
+| `node tools/play/play.mjs [--out=<file.md>] [--shell=powershell\|bash] [--with=<flags>] [--all] [--check]` | | "how to play this build": launch lines for every mode (one per boss), the night's switches, every dev entry, generated from `modes.json`, the flag registry, `bosses.json` and the entries' `KNOWN_FLAGS`; writes `build/play/PLAY.md` |
 | `node tools/tests/run_parity.mjs` | `just parity` | NAT-06 gate: native vs GDScript reference, 1200 steps exact + a planted mutation caught |
 | `"$GODOT_BIN" --headless --path project -s res://dev/bake_city.gd [-- --check]` | `just bake` | bakes the 256 GTCH chunks (git-ignored) + the golden hash list; `--check` = AST-12 |
 | `node tools/bench/run.mjs [--headless]` | `just bench` | exports `windows-bench`, runs the crowded drive + 400-actor riot, judges section 20 |

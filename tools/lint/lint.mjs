@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // The lint job (TST-04 job 1): every check runs; exit 1 if any fails.
-//   node tools/lint/lint.mjs [--json] [--scope=<file of staged paths>]   (--scope: tools/lint/scope.mjs)
+//   node tools/lint/lint.mjs [--json] [--timing] [--no-cache] [--scope=<file of staged paths>]   (--scope: tools/lint/scope.mjs)
+// gdformat and gdlint skip a file that passed with the same bytes, tool version and rc files
+// (tools/lint/pass_cache.mjs, n39); --no-cache judges every file. The gates (runLint() from
+// tools/evidence/run.mjs) never use the cache.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -18,6 +21,8 @@ import { lintCheck as enemyRegisterCheck } from '../enemy/register.mjs';
 import { narrow, readScope, toolTestInputs } from './scope.mjs';
 import { loadPlugins, runPlugins } from './plugins.mjs';
 import { readTiers, split, toolTests } from '../tests/run_tools.mjs';
+import { cacheDir, configKey, load, partition, rcBytes, save } from './pass_cache.mjs';
+import * as toolStamp from './tool_test_stamp.mjs';
 
 /** tools/lint/checks/*.mjs (CH-05): loaded once, run after the built-in checks. */
 const PLUGINS = await loadPlugins();
@@ -61,7 +66,7 @@ const spillFile = (c) => {
   return rel(file);
 };
 
-const tool = (name, cmd, flags, files = null, env = null) => {
+const tool = (name, cmd, flags, files = null, env = null, onPass = null) => {
   const batches = [];
   for (let i = 0; files && i < files.length; i += FILE_BATCH) batches.push(files.slice(i, i + FILE_BATCH));
   const issues = [];
@@ -69,7 +74,7 @@ const tool = (name, cmd, flags, files = null, env = null) => {
   let ok = true;
   for (const batch of files ? batches : [[]]) {
     const res = run(cmd, [...flags, ...batch], { cwd: ROOT, ...(env ? { env } : {}) });
-    if (res.status === 0) continue;
+    if (res.status === 0) { if (onPass) onPass(batch); continue; }
     ok = false;
     const out = res.out.split('\n').filter((l) => l.trim());
     issues.push(...(out.length ? out : [`${cmd} exit ${res.status} with no output`]));
@@ -77,6 +82,22 @@ const tool = (name, cmd, flags, files = null, env = null) => {
   }
   return { name, ok, issues, ...(failing.length ? { failing } : {}) };
 };
+
+let toolkit = null;
+/** gdtoolkit's version line, asked once per run: a new version empties the pass cache. */
+const toolkitVersion = () => (toolkit ??= run('gdlint', ['--version'], { cwd: ROOT }).out.trim());
+
+/** `tool` for a check whose verdict on a file depends on that file alone: files that passed with the
+ *  same bytes under the same version, flags and rc files are not judged again (pass_cache.mjs). */
+export function cachedTool(name, cmd, flags, files, rc, { root = ROOT, dir = cacheDir(root), version = toolkitVersion, runTool = tool } = {}) {
+  const config = configKey([name, cmd, flags, version(), ...rcBytes(root, rc)]);
+  const passed = load(dir, name, config);
+  const { todo, keys } = partition(files, passed, root);
+  const before = passed.size;
+  const r = runTool(name, cmd, flags, todo, null, (batch) => { for (const f of batch) if (keys.has(f)) passed.add(keys.get(f)); });
+  if (passed.size !== before) save(dir, name, config, passed);
+  return { ...r, cached: files.length - todo.length };
+}
 
 function jsonCanonical() {
   const files = [
@@ -194,15 +215,22 @@ const timed = (fn) => {
   return [].concat(r);
 };
 
-export function runLint(scope = null, { toolTier = 'all' } = {}) {
+/** What the caches skipped, for the summary line: files gdformat/gdlint did not judge again, tool tests not run. */
+export const skipNote = (checks) => {
+  const hit = checks.filter((c) => c.cached > 0).map((c) => `${c.name}: ${c.cached} file(s) unchanged since they passed`);
+  const notes = [...hit, ...checks.filter((c) => c.note).map((c) => `${c.name} ${c.note}`)];
+  return notes.length ? ` (${notes.join('; ')}; --no-cache judges everything)` : '';
+};
+
+export function runLint(scope = null, { toolTier = 'all', cache = false } = {}) {
   const all = ownGdFiles().map(rel);
   const gd = scope ? scope.gd : all;
   const node = process.execPath;
   const gen = join('tools', 'achievements', 'gen.mjs');
   const conc = process.env.GTAI_CAP_STATUS ? ['--test-concurrency=1'] : [];
   const checks = [
-    () => tool('gdformat', 'gdformat', ['--check', '--line-length', '100'], gd),
-    () => tool('gdlint', 'gdlint', [], gd),
+    () => (cache ? cachedTool('gdformat', 'gdformat', ['--check', '--line-length', '100'], gd, ['gdformatrc']) : tool('gdformat', 'gdformat', ['--check', '--line-length', '100'], gd)),
+    () => (cache ? cachedTool('gdlint', 'gdlint', [], gd, ['gdlintrc']) : tool('gdlint', 'gdlint', [], gd)),
     () => styleChecks(),
     () => uidCheck(),
     () => launchFlagsCheck(),
@@ -218,13 +246,21 @@ export function runLint(scope = null, { toolTier = 'all' } = {}) {
     () => tool('achievements-validate', node, [gen, 'validate']),
     () => tool('achievements-drift', node, [gen, '--check']),
     () => runPlugins(PLUGINS, { scope, root: ROOT }),
-    ...(scope && !scope.toolTests ? [] : [() => tool('tool-tests', node,
-      ['--test', '--test-reporter=spec', ...conc, ...toolTestFiles(toolTier)], null, withoutGitEnv())]),
+    ...(scope && !scope.toolTests ? [] : [() => {
+      const files = toolTestFiles(toolTier);
+      // Only the full lint asks the stamp: a scoped (hook) run was already narrowed by its staged paths.
+      const d = cache && !scope ? toolStamp.decide(cacheDir(ROOT), { root: ROOT, tier: toolTier, allGd: all,
+        inputs: toolTestInputs(files.map((f) => readFileSync(join(ROOT, f), 'utf8'))) }) : null;
+      if (d?.skip) return { name: 'tool-tests', ok: true, issues: [], note: `not run: ${d.reason}` };
+      const r = tool('tool-tests', node, ['--test', '--test-reporter=spec', ...conc, ...files], null, withoutGitEnv());
+      if (d && r.ok) toolStamp.save(cacheDir(ROOT), d.state, toolTier);
+      return r;
+    }]),
   ].flatMap(timed);
   const failed = checks.filter((c) => !c.ok);
   const summary = failed.length
     ? `lint: ${failed.length} of ${checks.length} checks failed (${failed.map((c) => c.name).join(', ')})`
-    : `lint: all ${checks.length} checks pass over ${scope ? `${gd.length} staged of ${all.length}` : gd.length} GDScript files`;
+    : `lint: all ${checks.length} checks pass over ${scope ? `${gd.length} staged of ${all.length}` : gd.length} GDScript files${skipNote(checks)}`;
   return { ok: !failed.length, checks, summary, fileCount: gd.length };
 }
 
@@ -232,12 +268,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { scope, line } = scopeOf(process.argv);
   if (line) console.log(line);
   // the commit hook always passes --scope (even when it widens to a full lint): it runs the fast tier
-  const result = runLint(scope, { toolTier: process.argv.some((a) => a.startsWith('--scope=')) ? 'fast' : 'all' });
+  const result = runLint(scope, { toolTier: process.argv.some((a) => a.startsWith('--scope=')) ? 'fast' : 'all', cache: !process.argv.includes('--no-cache') });
   if (process.argv.includes('--json')) {
     console.log(JSON.stringify(result, null, 2));
   } else {
     for (const c of result.checks) {
-      console.log(`${c.ok ? 'ok  ' : 'FAIL'} ${c.name}${process.argv.includes('--timing') ? ` (${c.ms} ms)` : ''}`);
+      console.log(`${c.ok ? 'ok  ' : 'FAIL'} ${c.name}${process.argv.includes('--timing') ? ` (${c.ms} ms${c.cached ? `, ${c.cached} file(s) unchanged since they passed` : ''})` : ''}${c.note ? ` (${c.note})` : ''}`);
       for (const i of report(c, spillFile)) console.log(`     ${i}`);
     }
     console.log(result.summary);

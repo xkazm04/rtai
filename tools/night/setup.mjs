@@ -8,8 +8,8 @@
 //   repoint  `<root>/<night>-<lane>` is a worktree on another branch, or a --reuse worktree is free: it
 //            is switched to the new branch (keeps its 1 GB checkout and import cache). Only when clean.
 //   add      `git worktree add <root>/<night>-<lane> -b <branch> <base>`
-// then tools/dev/wt_init.mjs (DLLs, bake, import cache, godot-cpp, hooks) and, when the donor's DLLs
-// are fresh and the lane's are not, tools/native/sync.mjs's copy. --root defaults to the folder the
+// then, when the donor's DLLs are fresh and the lane's are not, tools/native/sync.mjs's copy, and
+// tools/dev/wt_init.mjs (bake, import cache, godot-cpp, hooks; it refuses a stale donor DLL). --root defaults to the folder the
 // existing lane worktrees sit in. It only ever adds, switches and fast-forwards: nothing is reset,
 // removed or overwritten, and the main worktree and main/master are never touched.
 // Exit: 0 every lane ready, 1 a lane is not ready, 2 usage or a refused plan (nothing changed).
@@ -105,9 +105,11 @@ export function main(argv, { out = console.log, err = console.error, here = film
   const done = rows.map((r) => {
     const step = carryOut(r, { here, base, run });
     if (!step.ok) return [r, step, 'not run', '-'];
+    // DLLs first: with a fresh pair in place wt_init has nothing stale to refuse or to report.
+    const dll = native(r.path, f.donor ? resolve(f.donor) : here);
     const lines = [];
     const code = init([r.path, ...(f.donor ? [`--donor=${resolve(f.donor)}`] : [])], { out: (l) => lines.push(l), err: (l) => lines.push(l) });
-    return [r, step, code === 0 ? 'ready' : (lines.at(-1) ?? '').replace(/^wt_init: /, '').slice(0, 70), native(r.path, f.donor ? resolve(f.donor) : here)];
+    return [r, step, code === 0 ? 'ready' : (lines.at(-1) ?? '').replace(/^wt_init: /, '').slice(0, 70), dll];
   });
   for (const l of table(['lane', 'branch', 'did', 'head', 'wt_init', 'native', 'worktree', 'note'], done.map(([r, step, init_, dll]) => [r.lane, r.branch,
     step.ok ? r.action : 'FAILED', run(r.path, ['rev-parse', '--short', 'HEAD']).stdout || '-', init_, dll, r.path, step.note]))) out(l);
