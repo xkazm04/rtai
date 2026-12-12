@@ -18,6 +18,10 @@ const HUNT_H_M: float = 3.4
 const HITCH_M: float = 3.2
 const HITCH_TICKS: float = 6.0
 const SHUDDER_M: float = 0.12
+## The backhand's wind-up: the claw goes across his body to the far side, behind his shoulder
+## (radians off the aim, toward the side it swings from) and this far out (m).
+const BACKHAND_WIND: float = 2.1
+const BACKHAND_M: float = 2.6
 
 
 ## Where the magnet hangs now: ground x, y (m) and its height (m), from the attack's tell.
@@ -66,12 +70,18 @@ static func claw_at(f: BossFight) -> Vector2:
 	if a == null or a.tier != &"quick" or f.state == BossFight.State.IDLE:
 		return rest
 	var out: Vector2 = f.body.pos + f.aim * (a.range_m - 0.4)
-	if a.shape == BossAttack.Shape.CONE and f.state == BossFight.State.ACTIVE:
-		var half: float = deg_to_rad(a.arc_deg) * 0.5
-		var swing: float = lerpf(-half, half, float(f.t) / float(maxi(a.active, 1)))
+	var back: bool = a.shape == BossAttack.Shape.CONE  # the backhand: wound across, swung back
+	var half: float = deg_to_rad(a.arc_deg) * 0.5
+	if back and f.state == BossFight.State.ACTIVE:
+		var swing: float = lerpf(half, -half, float(f.t) / float(maxi(a.active, 1)))
 		out = f.body.pos + f.aim.rotated(swing) * (a.range_m - 0.4)
-	if f.state == BossFight.State.WINDUP:
-		return rest.lerp(f.body.pos - f.aim * 0.8, float(f.t) / float(maxi(a.windup, 1)))
+	elif back:
+		out = f.body.pos + f.aim.rotated(-half) * (a.range_m - 0.4)
+	if f.state == BossFight.State.WINDUP:  # the jab draws straight back, the backhand across him
+		var wind: Vector2 = f.body.pos - f.aim * 0.8
+		if back:
+			wind = f.body.pos + f.aim.rotated(BACKHAND_WIND) * BACKHAND_M
+		return rest.lerp(wind, smoothstep(0.0, 0.8, float(f.t) / float(maxi(a.windup, 1))))
 	if f.state == BossFight.State.ACTIVE:
 		return out
 	return out.lerp(rest, clampf(float(f.t) / float(maxi(a.recovery, 1)), 0.0, 1.0))

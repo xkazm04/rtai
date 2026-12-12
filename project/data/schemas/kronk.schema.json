@@ -275,6 +275,13 @@
           "minimum": 0,
           "type": "number"
         },
+        "fresh": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
         "lock_s": {
           "additionalProperties": {
             "maximum": 5,
@@ -310,6 +317,7 @@
       "required": [
         "cancel_cd_s",
         "cancel_m",
+        "fresh",
         "lock_s",
         "on",
         "ring_mps",

@@ -25,6 +25,8 @@ var walk_k: float = 0.5
 ## In a recovery: his turn rate's share, and the share of the recovery before he walks on.
 var turn_k: float = 0.5
 var walk_from_k: float = 0.5
+## The reaction triggers (BossReactions `on`) he answers only from what he sees once he is free.
+var fresh: Array[StringName] = []
 var errors: Array[String] = []
 
 
@@ -47,5 +49,7 @@ static func from_table(t: DataTable) -> KronkPressTuning:
 	s.walk_k = t.num(p, "walk_k")
 	s.turn_k = t.num(p, "turn_k")
 	s.walk_from_k = t.num(p, "walk_from_k")
+	for row: Variant in t.array(p, "fresh"):
+		s.fresh.append(StringName(str(row)))
 	s.errors = t.errors()
 	return s

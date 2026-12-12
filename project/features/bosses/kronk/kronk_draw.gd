@@ -24,8 +24,12 @@ const HURL_M: float = 30.0
 ## The pull's inward rings: how many, and the share of the fan one runs per tick.
 const PULL_RINGS: int = 5
 const PULL_RUN: float = 0.025
+## With the floor zones off the pull's rings run in round the magnet only, out to this (m).
+const FIELD_M: float = 3.2
 
 var _boom: KronkBoom = KronkBoom.new()
+## BossTellView.zones_shown() (n38): the blow's shape painted on the floor only when zones show.
+var _zones: bool = BossTellView.zones_shown()
 
 
 ## Metres to the print's px (the one place Kronk's views name Ink).
@@ -95,7 +99,7 @@ func halo(ci: CanvasItem, f: BossFight, h: KronkHalo, behind: bool) -> void:
 ## of the quake's radius round the landing spot that fills as he comes.
 func quake(ci: CanvasItem, st: KronkStride, t: KronkTuning) -> void:
 	var coming: bool = st.lurch == KronkStride.Lurch.CROUCH or st.lurch == KronkStride.Lurch.PUSH
-	if st.quake_r <= 0.0 or not coming:
+	if st.quake_r <= 0.0 or not coming or not _zones:
 		return
 	var at: Vector2 = px(st.land_at)
 	var done: float = float(st.beat) / float(maxi(t.crouch_ticks, 1)) * 0.4
@@ -120,12 +124,16 @@ func pull(ci: CanvasItem, f: BossFight, moves: KronkMoves, rivet: Vector2) -> vo
 	if a != null and a.id == moves.tuning.pull_attack and telling:
 		var half: float = deg_to_rad(a.arc_deg) * 0.5
 		var mid: float = f.aim.angle()
+		var reach: float = a.range_m if _zones else FIELD_M  # zones off: a field round the disc
+		var from: Vector2 = px(f.origin)
+		if not _zones:  # round the disc where it hangs, not on the floor
+			var at: Vector3 = KronkPoses.magnet(f)
+			from = px(Vector2(at.x, at.y)) + Vector2(0.0, -at.z * PX)
+			half = PI
 		for k: int in PULL_RINGS:
 			var run: float = fposmod(float(f.now()) * PULL_RUN + float(k) / PULL_RINGS, 1.0)
-			var r: float = a.range_m * (1.0 - run) * PX
-			ci.draw_arc(
-				px(f.origin), r, mid - half, mid + half, 24, Color(Ink.CREAM, run * 0.6), 4.0
-			)
+			var r: float = reach * (1.0 - run) * PX
+			ci.draw_arc(from, r, mid - half, mid + half, 24, Color(Ink.CREAM, run * 0.6), 4.0)
 	if moves.pull_left <= 0 or rivet == Vector2.INF:
 		return
 	var m: Vector3 = KronkPoses.magnet(f)

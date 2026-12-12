@@ -1,0 +1,70 @@
+extends GutTest
+## Kronk's blows told by his body with the floor zones off (n38 gap 1, KronkPoses): the hunting
+## magnet hangs over its ring and hitches up its cable on the lock tick; the jab draws the claw
+## straight back, the backhand winds it across his body to the far side and swings back.
+
+var _fight: BossFight
+var _moves: KronkMoves
+var _tick: int = 0
+
+
+func before_each() -> void:
+	var spec: BossSpec = BossSpec.shipped(&"kronk")
+	var reg: RngRegistry = RngRegistry.new(4)
+	_fight = BossFight.new(spec, reg.stream(spec.rng), Vector2.ZERO)
+	_fight.moves.bind(_fight, reg)
+	_fight.start()
+	_fight.brain = BossBrain.new(_fight, reg.stream(&"tells_test"))
+	_moves = _fight.moves as KronkMoves
+	_tick = 0
+
+
+func _step(at: Vector2) -> void:
+	_tick += 1
+	_fight.brain.feed(_fight, at)
+	@warning_ignore("return_value_discarded")
+	_fight.step(_tick, at, 0.6)
+
+
+func _tell(id: StringName, at: Vector2) -> void:
+	_fight.brain.feed(_fight, at)
+	_fight.begin(_fight.spec.attacks[id], at)
+	_step(at)
+
+
+func test_the_hunting_magnet_hitches_up_its_cable_at_the_lock() -> void:
+	_tell(&"magnet_slam", Vector2(8.0, 0.0))
+	var lock: int = KronkPoses.hitch_at(_fight)
+	assert_eq(lock, _moves.press.lock_t)
+	while _fight.t < lock - 1:
+		_step(Vector2(8.0, 0.0))
+	assert_almost_eq(KronkPoses.magnet(_fight).z, KronkPoses.HUNT_H_M, 0.001, "hangs low")
+	for i: int in int(KronkPoses.HITCH_TICKS) + 1:
+		_step(Vector2(8.0, 0.0))
+	var up: float = KronkPoses.HUNT_H_M + KronkPoses.HITCH_M
+	assert_almost_eq(KronkPoses.magnet(_fight).z, up, 0.001, "hitched up: move now")
+
+
+func test_without_the_brain_the_magnet_does_not_hunt() -> void:
+	_fight.brain = null
+	_fight.begin(_fight.spec.attacks[&"magnet_slam"], Vector2(8.0, 0.0))
+	_tick += 1
+	@warning_ignore("return_value_discarded")
+	_fight.step(_tick, Vector2(8.0, 0.0), 0.6)
+	assert_eq(KronkPoses.hitch_at(_fight), -1)
+
+
+func test_the_jab_draws_back_and_the_backhand_winds_across_him() -> void:
+	_tell(&"claw_jab", Vector2(4.5, 0.0))
+	while _fight.state == BossFight.State.WINDUP and _fight.t < _fight.attack.windup - 1:
+		_step(Vector2(4.5, 0.0))
+	var jab: Vector2 = KronkPoses.claw_at(_fight) - _fight.body.pos
+	assert_lt(jab.dot(_fight.aim), 0.0, "the jab's claw is drawn back behind him")
+	var rest_side: float = signf(sin(-KronkPoses.CLAW_SIDE))  # the claw rests on this side
+	_fight.state = BossFight.State.IDLE
+	_tell(&"claw_back", Vector2(4.5, 0.0))
+	while _fight.state == BossFight.State.WINDUP and _fight.t < _fight.attack.windup - 1:
+		_step(Vector2(4.5, 0.0))
+	var back: Vector2 = KronkPoses.claw_at(_fight) - _fight.body.pos
+	assert_ne(signf(_fight.aim.cross(back)), rest_side, "wound across to the far side")
+	assert_gt(back.length(), 2.0, "out wide, not tucked in")

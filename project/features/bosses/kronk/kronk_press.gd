@@ -22,6 +22,8 @@ var ring: Vector2 = Vector2.ZERO
 var lock_t: int = -1
 var speed: float = 0.0
 var cancels: int = 0
+## Triggers let go while he was busy (telemetry).
+var unseen: int = 0
 var used: bool = false
 ## The meter (telemetry only, never hashed): live ticks, the ticks of them he neither moved nor
 ## turned, slams dropped and the sum of Rivet's distance from the ring's centre at each drop.
@@ -43,6 +45,8 @@ func step(f: BossFight, moves: KronkMoves, target: Vector2) -> void:
 	_meter(f)
 	if not tuning.on:
 		return
+	if f.state != BossFight.State.IDLE:
+		_unsee(f.brain.reactions)
 	match f.state:
 		BossFight.State.WINDUP:
 			_tell(f, moves, target)
@@ -55,6 +59,16 @@ func step(f: BossFight, moves: KronkMoves, target: Vector2) -> void:
 			speed = 0.0
 		_:
 			speed = 0.0
+
+
+## A giant in the middle of a blow does not take in what Rivet's hands do: a trigger of the
+## `fresh` rows seen while he is busy is let go (no miss, no cooldown), so what Rivet is doing the
+## moment Kronk is free is what he answers (a swing still running as his recovery ends is jabbed).
+func _unsee(r: BossReactions) -> void:
+	for row: BossReactions.Row in r.rows:
+		if row.seen >= 0 and row.on in tuning.fresh:
+			row.seen = -1
+			unseen += 1
 
 
 ## Ticks of a row's tell left after its ring (a reach row) or its aim stops following.
@@ -166,6 +180,7 @@ func telemetry() -> Dictionary:
 	return {
 		"still_share": snappedf(float(still_ticks) / float(maxi(live_ticks, 1)), 0.001),
 		"cancels": cancels,
+		"unseen": unseen,
 		"drops": drops,
 		"drop_miss_m": snappedf(miss_m / float(maxi(drops, 1)), 0.01),
 	}
