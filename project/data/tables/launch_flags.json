@@ -2100,6 +2100,24 @@
       "sim": false,
       "status": "live"
     },
+    "look_n39": {
+      "added": "2026-12-12",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-12 DECISION n39 gfx look",
+      "default": "off",
+      "flag": "--look-n39",
+      "kind": "experiment",
+      "lane": "n39-gfx",
+      "note": "n39 gfx: the street wear print (cracks, patches, tyre arcs, oil, puddles on the flat charcoal), inked actor contact shadows, light pools; render only; also on under --n39=on (an explicit =off wins)",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "machine_jolt": {
       "added": "2026-12-01",
       "area": "03",

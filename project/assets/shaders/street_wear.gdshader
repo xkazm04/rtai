@@ -1,0 +1,158 @@
+shader_type canvas_item;
+// n39 gfx "street wear": a print layer over the printed world frame, under the actors (core/render/street_wear.gd).
+// The poster's asphalt is drawn (cracks, repair patches, tyre arcs, oil, puddles, grit); the game's road and arena
+// floor were one flat charcoal field. This pass finds that field by tone (the charcoal density band, neutral chroma)
+// plus a flatness test (four taps flat_m away must be charcoal too, so the wear stops short of every prop, wall,
+// marking and drawn line) and prints the wear into it.
+//  - anchored in world METRES (inv_x / inv_y / inv_o: FRAGCOORD -> world px), so nothing swims or rescales when the
+//    camera moves, zooms or tilts; line widths are in screen px (px_per_m)
+//  - ink and paper only: every term mixes toward ink_tone / paper_tone or multiplies by a neutral, so the colour law
+//    (red = blood, teal = souls) cannot move
+//  - wet (0..1): the share of the street under water (a rain look raises it; 0 = a few standing puddles)
+
+uniform sampler2D screen_tex : hint_screen_texture, filter_nearest;
+uniform sampler2D grime_tex : filter_linear, repeat_enable; // GrimeLattice, 128 x 128 value lattice
+uniform vec2 inv_x = vec2(1.0, 0.0);
+uniform vec2 inv_y = vec2(0.0, 1.0);
+uniform vec2 inv_o = vec2(0.0);
+uniform float px_per_m = 32.0;   // render px per world metre
+uniform float amount = 1.0;
+uniform float wet = 0.0;
+uniform float band_lo = 0.52;    // the charcoal's print density band (dens(): street 0.71-0.86, arena floor 0.6-0.72)
+uniform float band_hi = 0.93;
+uniform float flat_m = 0.22;     // the flatness taps' reach in metres
+uniform vec3 warm = vec3(1.035, 1.0, 0.945); // the poster's warm charcoal (82,75,67) against the game's (78,69,70)
+uniform float crack_k = 0.9;
+uniform float patch_k = 0.75;
+uniform float tyre_k = 0.85;
+uniform float oil_k = 0.6;
+uniform float puddle_k = 0.7;
+uniform float grit_k = 0.4;
+uniform vec3 paper_tone = vec3(0.949, 0.910, 0.835);
+uniform vec3 ink_tone = vec3(0.090, 0.075, 0.106);
+
+float vnoise(vec2 p) {
+	vec2 i = floor(p), f = fract(p);
+	return texture(grime_tex, (i + f * f * (3.0 - 2.0 * f) + 0.5) / 128.0).r;
+}
+
+// one random value per cell and channel k (the lattice's own values, read at texel centres)
+float cellv(vec2 cell, float k) {
+	return texture(grime_tex, (cell + k * vec2(17.0, 59.0) + 0.5) / 128.0).r;
+}
+
+float dens(vec3 c) { return clamp((0.93 - dot(c, vec3(0.299, 0.587, 0.114))) * 1.2, 0.0, 1.0); }
+
+float band(vec3 c) {
+	float d = dens(c);
+	float ch = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+	return smoothstep(band_lo, band_lo + 0.05, d) * (1.0 - smoothstep(band_hi, band_hi + 0.04, d)) * (1.0 - smoothstep(0.09, 0.16, ch));
+}
+
+// one crack family: half-integer isolines of a warped coordinate across dir, each line broken into its own runs;
+// the pen pressure (width) wanders along the line. px = metres per screen px.
+float crack(vec2 m, vec2 dir, float seed, float px) {
+	vec2 q = m * 0.15;
+	float x = dot(q, dir) + 0.5 * vnoise(q * 0.7 + seed) + 0.07 * vnoise(q * 9.0 + seed * 1.7);
+	float press = 0.9 + 1.8 * vnoise(q * 2.3 + seed * 5.0);
+	float ln = 1.0 - smoothstep(0.5, 1.0, abs(fract(x) - 0.5) / (0.15 * px * press));
+	return ln * smoothstep(0.56, 0.62, vnoise(q * 1.3 + seed * 3.1 + floor(x) * 7.3));
+}
+
+// a repair patch: 0 outside; x = fill, y = outline. One candidate per 8 m cell.
+vec2 patch(vec2 m, float px) {
+	vec2 cell = floor(m / 8.0);
+	if (cellv(cell, 1.0) < 0.6) {
+		return vec2(0.0);
+	}
+	vec2 f = m - cell * 8.0;
+	vec2 ctr = vec2(2.5) + 3.0 * vec2(cellv(cell, 2.0), cellv(cell, 3.0));
+	vec2 half = vec2(0.7 + 1.3 * cellv(cell, 4.0), 0.5 + 0.9 * cellv(cell, 5.0));
+	vec2 dq = abs(f - ctr) - half;
+	float sd = max(dq.x, dq.y) + 0.06 * (vnoise(m * 2.6 + cell) - 0.5);
+	float fill = 1.0 - smoothstep(-px, px, sd);
+	float line = (1.0 - smoothstep(1.2 * px, 2.4 * px, abs(sd))) * step(0.22, vnoise(m * 1.7 + cell * 3.0));
+	return vec2(fill, line);
+}
+
+// a pair of tyre arcs through a 16 m cell: dry-brush rubber, fading out toward the cell's rim
+float tyre(vec2 m) {
+	vec2 cell = floor(m / 16.0);
+	if (cellv(cell, 6.0) < 0.45) {
+		return 0.0;
+	}
+	vec2 g = m - cell * 16.0 - 8.0;
+	float fade = 1.0 - smoothstep(4.5, 7.5, length(g));
+	if (fade <= 0.0) {
+		return 0.0;
+	}
+	float r = 6.0 + 12.0 * cellv(cell, 7.0);
+	float a = 6.2832 * cellv(cell, 8.0);
+	vec2 rel = g - r * vec2(cos(a), sin(a));
+	float dist = length(rel) - r;
+	float track = 1.0 - smoothstep(0.12, 0.2, min(abs(dist - 0.72), abs(dist + 0.72)));
+	float along = atan(rel.y, rel.x) * r;
+	float tread = 0.5 + 0.5 * smoothstep(0.35, 0.65, vnoise(vec2(dist * 22.0, along * 0.35) + cell * 5.0));
+	float skip = smoothstep(0.3, 0.5, vnoise(vec2(along * 0.5, 3.7) + cell * 9.0));
+	return track * tread * skip * fade;
+}
+
+void fragment() {
+	vec2 uv = SCREEN_UV;
+	vec3 c = texture(screen_tex, uv).rgb;
+	float b0 = band(c) * amount;
+	if (b0 <= 0.0) {
+		COLOR = vec4(c, 1.0);
+	} else {
+		// flatness: the four neighbours flat_m away are charcoal too (else this is a line, a prop or an edge)
+		vec2 r = SCREEN_PIXEL_SIZE * flat_m * px_per_m;
+		vec3 n1 = texture(screen_tex, uv + vec2(r.x, 0.0)).rgb;
+		vec3 n2 = texture(screen_tex, uv - vec2(r.x, 0.0)).rgb;
+		vec3 n3 = texture(screen_tex, uv + vec2(0.0, r.y)).rgb;
+		vec3 n4 = texture(screen_tex, uv - vec2(0.0, r.y)).rgb;
+		float flatness = (band(n1) + band(n2) + band(n3) + band(n4)) * 0.25;
+		float k = b0 * smoothstep(0.7, 0.98, flatness);
+		vec3 o = c;
+		if (k > 0.0) {
+			vec2 m = (inv_x * FRAGCOORD.x + inv_y * FRAGCOORD.y + inv_o) / 32.0;
+			float px = 1.0 / px_per_m;
+			o = mix(o, clamp(o * warm, 0.0, 1.0), k);
+			// repair patches: a darker, cooler slab in a broken ink outline
+			vec2 pt = patch(m, px);
+			o = mix(o, o * 0.76, pt.x * patch_k * k);
+			o = mix(o, ink_tone, pt.y * patch_k * k);
+			// tyre arcs
+			o = mix(o, ink_tone, tyre(m) * tyre_k * k);
+			// cracks: two families, long and branching
+			float cr = max(crack(m, vec2(0.8, 0.6), 1.3, px), crack(m, vec2(-0.5, 0.866), 7.9, px));
+			o = mix(o, ink_tone, cr * crack_k * k);
+			// oil blots with satellite drops
+			float field = vnoise(m * 0.9 + 31.7) * (0.74 + 0.26 * vnoise(m * 3.9 + 3.3));
+			float blot = smoothstep(0.86, 0.875, field);
+			float near = smoothstep(0.74, 0.84, field);
+			blot = max(blot, smoothstep(0.82, 0.85, vnoise(m * 6.3 + 17.1)) * near);
+			o = mix(o, ink_tone, blot * oil_k * k);
+			// puddles: a calm darker sheet, a paper rim on the lit (up-left) side, an ink rim opposite, short glints
+			float cut = mix(0.76, 0.46, wet);
+			float p = vnoise(m * 0.22 + 50.3) * 0.7 + vnoise(m * 0.6 + 9.1) * 0.3;
+			if (p > cut - 0.02) {
+				float inside = smoothstep(cut, cut + 0.006, p);
+				float rim = inside * (1.0 - smoothstep(cut + 0.006, cut + 0.022, p));
+				vec2 m2 = m + vec2(0.2, 0.2);
+				float p2 = vnoise(m2 * 0.22 + 50.3) * 0.7 + vnoise(m2 * 0.6 + 9.1) * 0.3;
+				float lit = step(p, p2);
+				vec3 calm = (c + n1 + n2 + n3 + n4) * 0.2 * warm;
+				o = mix(o, calm * 0.78, inside * puddle_k * k);
+				o = mix(o, mix(ink_tone, paper_tone, lit), rim * mix(0.75, 0.5, lit) * puddle_k * k);
+				float row = floor(m.y * 3.2);
+				float glint = step(0.72, vnoise(vec2(m.x * 1.4, row * 5.7))) * (1.0 - smoothstep(0.0, 1.5 * px * 3.2, abs(fract(m.y * 3.2) - 0.5)));
+				o = mix(o, paper_tone, glint * inside * (1.0 - rim) * 0.3 * puddle_k * k);
+			}
+			// grit: sparse light and dark specks, one per 6 cm cell
+			float hv = cellv(floor(m * 16.0), 11.0);
+			o = mix(o, paper_tone, step(0.988, hv) * 0.3 * grit_k * k);
+			o = mix(o, ink_tone, step(hv, 0.01) * 0.6 * grit_k * k);
+		}
+		COLOR = vec4(o, 1.0);
+	}
+}

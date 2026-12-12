@@ -52,6 +52,19 @@ static func create(row: Dictionary) -> LookOverlay:
 	return o
 
 
+## Every table overlay under `look` (a host's print CanvasLayer), in table order, then the n39
+## street wear above them when its flag is on (StreetWear.mount: nothing otherwise).
+static func mount_all(look: Node) -> Array[LookOverlay]:
+	var out: Array[LookOverlay] = []
+	for row: Dictionary in LookProfiles.shared().overlays:
+		var o: LookOverlay = create(row)
+		out.append(o)
+		look.add_child(o)
+	@warning_ignore("return_value_discarded")
+	StreetWear.mount(look)
+	return out
+
+
 ## The overlay amount for look `id` at `ppm`: 1 for a `full_looks` id, the amount_ppm ramp for a
 ## `zoom_looks` id, 0 otherwise (and for `off`).
 static func amount_for(

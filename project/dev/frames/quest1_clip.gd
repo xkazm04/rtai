@@ -34,6 +34,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--blade",
 ]
 const RECORDER: String = "res://dev/frames/quest1_clip_rec.gd"
+const FLAG_TABLE: String = "res://data/tables/launch_flags.json"
 const COUNTER: String = "res://tests/support/error_counter.gd"
 
 ## Counts engine/script errors during the capture; finish() exits 1 when there were any.
@@ -42,9 +43,10 @@ var _errors: Logger = null
 
 func _initialize() -> void:
 	var values: Dictionary[String, String] = {}
+	var rows: PackedStringArray = _registry_flags()
 	for arg: String in OS.get_cmdline_user_args():
 		var flag: String = arg.get_slice("=", 0)
-		if not KNOWN_FLAGS.has(flag) and not LaunchArgs.is_known(flag):
+		if not KNOWN_FLAGS.has(flag) and not rows.has(flag):
 			printerr("quest1_clip: unknown argument %s" % arg)
 			quit(2)
 			return
@@ -106,3 +108,24 @@ func finish() -> void:
 	if count > 0:
 		printerr("quest1_clip: %d engine/script error(s) during the capture" % count)
 	quit(1 if count > 0 else 0)
+
+
+## The registry's flags, read straight from the table: an -s main script compiles before the
+## autoloads exist, so neither LaunchArgs nor FlagRegistry (it logs through Log) can be named here
+## (n39 gfx: `film.mjs quest1` died on "Identifier not found: LaunchArgs" since wk 09 CH-01b).
+static func _registry_flags() -> PackedStringArray:
+	var out: PackedStringArray = []
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(FLAG_TABLE))
+	if not parsed is Dictionary:
+		return out
+	var table: Dictionary = parsed
+	var flags: Variant = table.get("flags", {})
+	if not flags is Dictionary:
+		return out
+	var rows: Dictionary = flags
+	for row: Variant in rows.values():
+		if row is Dictionary:
+			var d: Dictionary = row
+			@warning_ignore("return_value_discarded")
+			out.append(str(d.get("flag", "")))
+	return out

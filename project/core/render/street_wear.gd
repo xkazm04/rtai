@@ -1,0 +1,79 @@
+class_name StreetWear
+extends Control
+## n39 gfx: the street's wear as a print layer (assets/shaders/street_wear.gdshader). It reads the
+## printed world frame, finds the flat charcoal field (the road, the arena floor) by tone and a
+## flatness test, and draws what the poster's asphalt has and the game's did not: cracks, repair
+## patches, tyre arcs, oil blots, puddles, grit. Anchored in world metres through the canvas
+## transform (stable under any zoom or tilt), drawn in ink and paper only (the colour law cannot
+## move), under the actors (nothing a fight needs is covered). Only mounted when LookN39.on().
+
+const SHADER: String = "res://assets/shaders/street_wear.gdshader"
+
+## The share of the street under water, 0..1 (a rain look raises it; every layer reads it).
+static var wet: float = 0.0
+
+var _mat: ShaderMaterial = ShaderMaterial.new()
+
+
+## The layer under `parent` (a host's print CanvasLayer), or null when the look is off.
+static func mount(parent: Node) -> StreetWear:
+	if not LookN39.on() or not ResourceLoader.exists(SHADER):
+		return null
+	var s: StreetWear = StreetWear.new()
+	s._build()
+	parent.add_child(s)
+	return s
+
+
+## As LookOverlay.create: sized and filled before it enters the tree.
+func _build() -> void:
+	z_index = RenderLayers.z(&"print_overlay")
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var copy: BackBufferCopy = BackBufferCopy.new()
+	copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	add_child(copy)
+	var rect: ColorRect = ColorRect.new()
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_mat.shader = load(SHADER)
+	_mat.set_shader_parameter(&"grime_tex", GrimeLattice.texture())
+	var ink: Color = PaletteTokens.shared().color(&"ink")
+	var paper: Color = PaletteTokens.shared().color(&"paper")
+	_mat.set_shader_parameter(&"ink_tone", Vector3(ink.r, ink.g, ink.b))
+	_mat.set_shader_parameter(&"paper_tone", Vector3(paper.r, paper.g, paper.b))
+	rect.material = _mat
+	add_child(rect)
+
+
+func _ready() -> void:
+	@warning_ignore("return_value_discarded")
+	RenderingServer.frame_pre_draw.connect(_lock)
+
+
+func _exit_tree() -> void:
+	if RenderingServer.frame_pre_draw.is_connected(_lock):
+		RenderingServer.frame_pre_draw.disconnect(_lock)
+
+
+## Just before the frame draws: FRAGCOORD -> world px for the camera as it stands now.
+func _lock() -> void:
+	var vp: Viewport = get_viewport()
+	if vp == null:
+		return
+	var inv: Transform2D = frag_to_world(vp.get_final_transform(), vp.canvas_transform)
+	_mat.set_shader_parameter(&"inv_x", inv.x)
+	_mat.set_shader_parameter(&"inv_y", inv.y)
+	_mat.set_shader_parameter(&"inv_o", inv.origin)
+	_mat.set_shader_parameter(&"px_per_m", px_per_m(inv))
+	_mat.set_shader_parameter(&"wet", clampf(wet, 0.0, 1.0))
+
+
+## The transform from a fragment (render px) to the world canvas (world px).
+static func frag_to_world(final_xf: Transform2D, canvas_xf: Transform2D) -> Transform2D:
+	return (final_xf * canvas_xf).affine_inverse()
+
+
+## Render px per world metre along x under `inv` (line widths and the flatness radius).
+static func px_per_m(inv: Transform2D) -> float:
+	return FxPool.PX_PER_M / maxf(inv.x.length(), 0.0001)
