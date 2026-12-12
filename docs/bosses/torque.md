@@ -77,7 +77,11 @@ Openings (`punishes`): a whiff (jab close, lunge from range), a reload (jab, lun
   ends inside it. Roll out of the ring (a roll covers 3.2 m, the ring is 2.7 m).
 - **Wall-kick.** The tell's first half is the dart to the nearest parked car within 12 m, the
   second half the leap from the car to the ring. No car in reach: a plain leap.
-- **Line of sight.** The rivet burst does not hit through a car.
+- **Line of sight.** In a brain duel, a car or wall between the fighters stops contact.
+  At the plant he pulls a hand strike or burst if he cannot see or reach Rivet. It still
+  goes on cooldown. Step out after the plant and he follows through into empty space.
+  A lunge, spin or wall-kick can still carry him into range. With the brain off only
+  the old rules apply.
 - **The cars are solid** (`solids()`): cover for Rivet, kick-off points for him.
 - **Heat** (`TorqueHeat`): a state of his body, never a mark on the floor. Every tell, dash and
   hop adds heat (more in later phases); at full he is HOT for 6 s (walk x 1.3, gap x 0.5, his

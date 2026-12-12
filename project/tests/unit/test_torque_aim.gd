@@ -39,7 +39,7 @@ func test_every_row_tracks_until_the_plant_and_never_through_it() -> void:
 			assert_false(f.locked, String(id))
 		var before: Vector2 = f.body.facing
 		@warning_ignore("return_value_discarded")
-		f.step(plant, f.body.pos + Vector2(3, 1), 0.6)
+		f.step(plant, f.body.pos + Vector2(2.5, 1), 0.6)
 		assert_true(f.locked, String(id))
 		assert_ne(f.aim, before, String(id))
 		var fixed: Vector2 = f.aim
@@ -81,3 +81,52 @@ func test_phase_changes_preserve_tracking_and_legacy_freezes_up_front() -> void:
 		@warning_ignore("return_value_discarded")
 		legacy.step(1, Vector2(2, 0), 0.6)
 		assert_true(legacy.locked, String(id))
+
+
+func _before_plant(id: StringName) -> BossFight:
+	var f: BossFight = _fight()
+	var a: BossAttack = f.spec.attacks[id]
+	f.begin(a, Vector2(2, 0))
+	f.t = a.windup - a.lock - 1
+	return f
+
+
+func test_pull_only_at_plant_and_the_cone_counts_a_grazing_body() -> void:
+	for id: StringName in [&"jab", &"cross", &"hook", &"rivet_punch", &"rivet_burst"]:
+		var f: BossFight = _before_plant(id)
+		var a: BossAttack = f.attack
+		var edge: float = a.range_m + (0.6 if a.shape == BossAttack.Shape.CONE else 0.0)
+		var outside: Vector2 = Vector2(edge + 0.01, 0)
+		TorqueCover.pull(f, outside, 0.6)
+		assert_eq(f.state, BossFight.State.WINDUP, "room to come back before plant")
+		@warning_ignore("return_value_discarded")
+		f.step(1, Vector2(edge - 0.001, 0), 0.6)
+		assert_true(f.locked)
+		f = _before_plant(id)
+		@warning_ignore("return_value_discarded")
+		f.step(1, outside, 0.6)
+		assert_eq(f.state, BossFight.State.IDLE, String(id))
+		assert_eq(f.ready_at[id], a.length() + a.cooldown, "no instant retry")
+
+
+func test_cover_can_pull_a_hand_but_never_a_whirl_leap_charge_or_feint() -> void:
+	for id: StringName in [&"jab", &"feint", &"wall_kick", &"spin_kick", &"lunge"]:
+		var f: BossFight = _before_plant(id)
+		f.brain.seen.los_blocked = true
+		@warning_ignore("return_value_discarded")
+		f.step(1, Vector2(2, 0), 0.6)
+		assert_eq(f.locked, id != &"jab", String(id))
+
+
+func test_cover_after_plant_shields_rivet_without_cancelling_the_blow() -> void:
+	var f: BossFight = _before_plant(&"jab")
+	var at: Vector2 = Vector2(2, 0)
+	assert_eq(f.step(1, at, 0.6), 0.0)
+	f.brain.seen.los_blocked = true
+	for i: int in f.attack.lock:
+		assert_eq(f.step(i + 2, at, 0.6), 0.0)
+	assert_eq(f.state, BossFight.State.ACTIVE)
+	assert_eq(f.step(20, at, 0.6), 0.0)
+	assert_false(f.landed)
+	f.brain.seen.los_blocked = false
+	assert_eq(f.step(21, at, 0.6), 7.0)

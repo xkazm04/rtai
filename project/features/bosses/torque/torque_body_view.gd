@@ -1,11 +1,7 @@
 class_name TorqueBodyView
 extends BossView
-## Torque in the arena (found by BossView.make at this path). A placeholder body from existing
-## robot parts (the night's rule: fight first). Under a pitched view he is the robot thug's
-## facing card at torque.json view.card_k of its size (TorqueCard), so he stands under Rivet's
-## height; straight down he is the thug's cutout rig (view.size_k). His olive cooling pack, its
-## steam and the ghosts his dashes leave are drawn by TorqueFx. Render only (SIM-03): posed from
-## the fight each frame.
+## Torque in the arena. Pitched views use TorqueCard, straight down uses the thug rig.
+## TorqueFx handles his pack, steam and dash ghosts. Render only (SIM-03).
 
 const HIT_SHOVE: float = 26.0
 const MAX_STEPS: int = 4
@@ -68,7 +64,8 @@ func _process(_delta: float) -> void:
 	if fight == null or moves() == null:
 		return
 	if arena != null and not ViewMode.shared().is_flat():  # nearer the camera than Rivet: over him
-		z_index = _base_z + (FRONT_Z if fight.body.pos.y > arena.rivet.pos.y else 0)
+		var walls: ArenaWalls = arena.walls if fight.brain != null else null
+		z_index = _base_z + depth(fight.body.pos, arena.rivet.pos, walls)
 	var sheets: CastCards.Sheets = CastCards.current(TorqueCard.ID)
 	sheets = TorqueWardrobe.dressed(sheets) if sheets != null else null
 	if sheets != null:
@@ -88,6 +85,21 @@ func _process(_delta: float) -> void:
 	)
 	_strikes.follow(fight, arms)
 	_states.follow(fight, moves(), arms / ARMS_K)
+
+
+## PropOcclusion redraws a wall in front of Rivet, lifting CutRigs on the near side.
+## Torque's card lives outside that sort. Lift it only across the same wall.
+static func depth(at: Vector2, hero: Vector2, walls: ArenaWalls) -> int:
+	if at.y <= hero.y:
+		return 0
+	if walls != null:
+		for b: Rect2 in walls.boxes:
+			if hero.y >= b.position.y or at.y < b.position.y:
+				continue
+			var edge: Rect2 = b.grow(PropOcclusion.BODY_W_M * 0.5)
+			if minf(at.x, hero.x) >= edge.position.x and maxf(at.x, hero.x) <= edge.end.x:
+				return FRONT_Z + PropOcclusion.FRONT_DZ
+	return FRONT_Z
 
 
 func _pose_card(sheets: CastCards.Sheets) -> void:

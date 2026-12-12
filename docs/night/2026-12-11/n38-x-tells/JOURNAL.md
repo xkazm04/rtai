@@ -96,3 +96,32 @@ reels, even on parries at under 3 m, and the middle stance break spends 119 tick
 reach. Check the fight at the wall before attributing this to the defence economy.
 Shared edits only to BossMoves (default track_windup calls BossTurn.track) and BossFight
 (one call to that method while unlocked). No edited digest. Next, fix this blind fight.
+
+## C3 • 02:40 • Can he find daylight?
+
+Verified the wall in the arena station. The pit wall runs from x=5 to 19 across y=7.
+At y=6.1 Rivet is off the bot's inner floor and its last movement rule replaces the
+detour with a run straight at the centre, x=15. Torque is clamped inside the pit.
+His close picker still starts attacks, the cones can hit through the wall, and LOS
+loss cuts a reel. This isn't a reason to lengthen the breath. Try his own feet first,
+breaking wide for sight or a wall-kick. Keep the bot, respawn and arena untouched.
+
+03:27. Resumed in C3 at b58b229b9 with the working changes, two before films and
+the C3a/b evidence in this slot. C3a's forced skirt and kick put Torque along or
+behind the north wall for 1,465 ticks of the 3,735 sampled. Dropped. C3b pulls a
+blind or out-of-range cone or line on the last tracking step. No refund, no new
+aim after the lock. Cover also stops contact. In humanduel 1 the split across the
+north wall fell from 3,350 to 713 ticks (proxy x of Rivet 5–19, y < 6.8 and boss
+y > 7.2). Eight pulls. C2b to C3b at 160 s, same seeds 1–3, human 3/3 in both,
+89.5 to 80.5 s, deaths 5 to 4, hug and kite still 0/3.
+
+The C3b film shows the black band still covering him. The C3c probe survived
+without its movie. Repeated as stills at the same seed. At tick 2062 I see his
+pack, knees and both forearms on the near side. At 2289 he looks like he is
+standing on the wall as he goes over. A real problem remains when BOTH are
+behind it and their legs are hidden. The new depth check only applies when
+Rivet is on the other side. Left the shared arena and the bot alone.
+
+03:46. Changed units 2,270 passed. Lint subprocesses exited with 3221225794 during
+the interruption, then 22/22 passed on retry. Changed scenarios 44/44 green.
+Next fix the heavy charge at his feet and find a crisp commit cue on the arm.

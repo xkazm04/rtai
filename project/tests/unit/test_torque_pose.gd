@@ -114,3 +114,17 @@ func test_the_pull_never_extends_and_a_missed_heavy_folds_over() -> void:
 	_pose.read(_f)
 	assert_eq(_pose.row, TorqueCard.TUCK)
 	assert_gt(_pose.height, 0.99)
+
+
+func test_a_wall_redrawn_over_rivet_does_not_hide_torque_on_the_near_side() -> void:
+	var walls: ArenaWalls = ArenaWalls.new()
+	walls.boxes.append(Rect2(5, 6.5, 14, 1))
+	var near: Vector2 = Vector2(10, 8)
+	var far: Vector2 = Vector2(11, 6)
+	var front: int = TorqueBodyView.FRONT_Z
+	assert_eq(TorqueBodyView.depth(near, far, walls), front + PropOcclusion.FRONT_DZ)
+	assert_eq(TorqueBodyView.depth(far, near, walls), 0)
+	assert_eq(TorqueBodyView.depth(near, far, null), front, "legacy order")
+	assert_eq(TorqueBodyView.depth(near, Vector2(11, 7.9), walls), front)
+	assert_eq(TorqueBodyView.depth(near, Vector2(22, 6), walls), front)
+	assert_eq(TorqueBodyView.depth(Vector2(22, 8), far, walls), front)

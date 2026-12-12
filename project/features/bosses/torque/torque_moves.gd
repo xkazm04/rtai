@@ -20,7 +20,6 @@ var ward: TorqueWard = TorqueWard.new(tuning)
 var mind: TorqueRead = TorqueRead.new(tuning)
 ## The phrase (TorquePhrase.phrases) whose opener was already tried.
 var opened_at: int = -1
-## The tick his opening beat ends (he rears and vents before the first blow).
 var squared_at: int = -1
 ## The tick of Rivet's last blow already counted (TorqueDuel.watch).
 var hurt_seen: int = -1000000
@@ -35,7 +34,6 @@ var _began: int = -1
 var _blocked: int = 0
 
 
-## Once: the lot's cars from the arena record, and this fight's own stance row and heat.
 func bind(f: BossFight, rng: RngRegistry) -> void:
 	_reg = rng
 	lot.park(f.spec.arena, f.body.pos - f.spec.arena.boss_at, tuning)
@@ -59,7 +57,8 @@ func track_windup(f: BossFight, target: Vector2) -> void:
 	sight.follow(f, target, tuning.spin_short_m)
 
 
-func tick(f: BossFight, _target: Vector2, _target_r: float) -> float:
+func tick(f: BossFight, target: Vector2, target_r: float) -> float:
+	TorqueCover.pull(f, target, target_r)
 	heat.step(f)
 	if f.state == BossFight.State.ACTIVE:
 		_active_t = f.t
@@ -73,8 +72,6 @@ func tick(f: BossFight, _target: Vector2, _target_r: float) -> float:
 	return 0.0
 
 
-## Between attacks: the hop back from a swinging blade; in a breath the prowl; out of it the
-## step-in; else the brain's dash and strafe with the zigzag laid over the dash.
 func brain_step(f: BossFight, brain: BossBrain) -> void:
 	var read: BossRead = brain.seen
 	if phrase == null:  # unbound (a bare fight in a test): a registry of its own
@@ -116,8 +113,8 @@ func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 	var struck: bool = super.active_step(f, target, target_r)
 	if not struck or f.brain == null:
 		return struck
-	if f.attack.id == BURST and f.brain.seen.los_blocked:
-		bursts_stopped += 1 if not f.landed else 0
+	if f.brain.seen.los_blocked:
+		bursts_stopped += 1 if f.attack.id == BURST and not f.landed else 0
 		return false
 	return true
 
