@@ -246,3 +246,34 @@ against 12 / 11. No pre-plant losses or drift on either tracked boss.
 22 lint checks and 44 changed scenarios passed. Next check the off path
 against the original runs and see how much of the remaining miss rate a
 runner already earned against Torque on the base.
+
+### Cycle 10 — check the visible answer against the off path
+
+09:07. The least convincing moment left in the new film is the opening spin.
+On orbit seed 1 Torque lands the first spin at 106 and the next at 324 with
+tracking off. With tracking on, Rivet escapes both and has 100 hp through
+the first twelve seconds. At 270 the old Torque faces down the lane past
+the rolling player. The new one is close by the left car. The two-seed
+comparison puts this in context. Orbit attacks opening empty 68 → 47.6%,
+reacquisition 40 → 24 ticks, 0 → 1 death. Keep the escapes after commitment.
+Moving the plant to force the first hit would erase the roll.
+
+Check that the other, smaller responses actually change the step on the
+action tick. Repeated the off runs with the extended meter. Verified the
+game telemetry and shared measures before comparing. The glint counter
+alone could be perfect with the boss still standing there. Among free
+kite cue ticks a ≥1.5 m/s change of velocity on that tick rises 1 → 47%
+for King, 5 → 89% for Servo and 4 → 71% for Kronk. This counts shoves too.
+Kept the comparison as evidence. No simulation edits in this pass.
+
+09:11. Repeated all 39 off duels. Deep equality for all original game
+telemetry after removing only the probe block. Also matched all eight
+shared measures (still, lost whiff, empty, prompt, answer time, return
+share and time, early lock). My first count assumed 23 fields for all.
+Krump has 24 including boss_krump. Matched that too. Torque's off sample
+was taken on the final revision. The other four came from the earlier
+measurements. All 30 focused tests plus both tool tests passed.
+
+09:14. Also matched every field including the meter on 13 tracked repeats
+(the King human film seed and all three styles, seed one, for each of the
+other four bosses). Ending the experiment here. Next the full checks.
