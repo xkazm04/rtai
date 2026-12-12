@@ -13,6 +13,7 @@ func _servo() -> BossFight:
 	var m: ServoMoves = f.moves as ServoMoves
 	m.duel = ServoDuel.shipped()
 	m.duel.apply(f)
+	m.duel.answer.track = ServoTrack.new()  # n38: the tracked tells are test_servo_track's
 	f.start(0)
 	f.body.facing = Vector2.LEFT
 	return f
@@ -67,6 +68,6 @@ func test_a_long_gap_starts_a_new_string() -> void:
 	for i: int in b.string_of(0) - 1:
 		t = _blow(f, &"rotor_swipe", t)
 	for i: int in b.ticks + 2:  # he stood off for a breath of his own
-		b.step(f)
+		b.step(f, f.body.pos + Vector2(-30.0, 0.0))
 	t = _blow(f, &"rotor_swipe", t + b.ticks + 2)
 	assert_eq(b.count, 0, "the string started again")

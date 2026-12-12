@@ -5,14 +5,21 @@ extends RefCounted
 ## stutter s: every row it leads waits that long (its cooldown is pushed out), so the parry takes a
 ## part of his kit away for a while and the fight turns on what the other pad can still do. The rig
 ## draws the choked pad slowed, jerking and smoking. No `stutter` block: a parry is as before.
+## n38 (gap 4): any parried blow also reels him: the rig throws him back, and with `reel_s` every
+## row of his phase waits that long (0 since n38 c7: measured, the wait turned his chained quick
+## blows into fresh heavies and the human bot died more).
 
 ## Pad side (+1 right, -1 left) -> its choked-until tick (0 = turning freely).
 var until: Dictionary[int, int] = {1: 0, -1: 0}
 ## Row id -> the pad (+1 / -1) that leads it.
 var pads: Dictionary[StringName, int] = {}
 var ticks: int = 0
-## Stutters begun (telemetry).
+var reel_ticks: int = 0
+## Stutters begun, and reels (telemetry).
 var count: int = 0
+var reels: int = 0
+## The tick the running reel ends.
+var reel_until: int = 0
 var _last_state: BossFight.State = BossFight.State.IDLE
 var _last_t: int = 0
 
@@ -22,6 +29,7 @@ static func from_row(duel: Dictionary) -> ServoStutter:
 	var st: ServoStutter = ServoStutter.new()
 	var row: Dictionary = BossAttack.opt_object(duel, "stutter")
 	st.ticks = BossAttack.ticks(BossAttack.opt(row, "s", 0.0))
+	st.reel_ticks = BossAttack.ticks(BossAttack.opt(row, "reel_s", 0.0))
 	var rows: Dictionary = BossAttack.opt_object(row, "pads")
 	for id: Variant in rows.keys():
 		st.pads[StringName(str(id))] = 1 if BossAttack.opt(rows, str(id), 1.0) > 0.0 else -1
@@ -39,15 +47,27 @@ func step(f: BossFight) -> void:
 	)
 	_last_state = f.state
 	_last_t = f.t
+	if cut:
+		reels += 1  # the rig throws the drawn body back on every parry (ServoHover.REEL_M)
+		reel_until = f.now() + reel_ticks
+		_wait(f, f.spec.phases[f.phase].attacks, reel_until)
 	if not cut or ticks <= 0 or not pads.has(f.attack.id):
 		return
 	var pad: int = pads[f.attack.id]
 	until[pad] = f.now() + ticks
 	count += 1
+	var led: Array[StringName] = []
 	for id: StringName in pads:
 		if pads[id] == pad:
-			var ready: int = f.ready_at.get(id, 0)
-			f.ready_at[id] = maxi(ready, until[pad])
+			led.append(id)
+	_wait(f, led, until[pad])
+
+
+## Rows `ids` wait until tick `to` at least.
+static func _wait(f: BossFight, ids: Array[StringName], to: int) -> void:
+	for id: StringName in ids:
+		var ready: int = f.ready_at.get(id, 0)
+		f.ready_at[id] = maxi(ready, to)
 
 
 ## 0 turning freely .. 1 just choked, for pad `s` (-1 / +1) at tick `now` (the rig's read).
@@ -60,6 +80,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(until[1])
 	out.put_32(until[-1])
 	out.put_32(count)
+	out.put_32(reels)
+	out.put_32(reel_until)
 	out.put_32(_last_state)
 	out.put_32(_last_t)
 

@@ -1,14 +1,10 @@
 class_name ServoDuel
 extends RefCounted
-## Servo under `--boss-brain` (docs/bosses/servo.md section 8, servo.json `duel`): he stops running
-## away. The row's phases are swapped for the rotor blows (swipe, backhand, spin, hop, the led dash;
-## the swarm rows stay as his answer to range and cover), his hp and stance are the duel's (the
-## blade chains of --duel-kit bite four times as fast as the single swing he was tuned for), and a
-## blade chain that has just bitten him is answered at once with the spin (the shove), gap or not.
-## A swipe lunges: he slides along its fixed aim through the tell, so backing off is no dodge. The
-## spin outlasts a roll: BossFight holds any blow met by i-frames, so it lands as the roll ends.
-## ServoMoves makes one only with the flag on: with it off none of this is read and the fight is
-## today's.
+## Servo under `--boss-brain` (docs/bosses/servo.md sections 8-10, servo.json `duel`): the row's
+## phases are swapped for the rotor blows (the swarm rows stay as his answer to range and cover),
+## his hp and stance are the duel's, a blade chain that has just bitten him is answered with the
+## spin (the shove), a swipe lunges along its fixed aim. ServoMoves makes one only with the flag
+## on: with it off none of this is read and the fight is today's.
 
 ## What an attack id asks of the swarm (ServoMoves.active_step, ServoDraw.tells).
 const WAVE: StringName = &"wave"
@@ -30,8 +26,7 @@ var stance: Dictionary = {}
 var shove_attack: StringName = &""
 var shove_hp: float = 0.0
 var shove_within_m: float = 0.0
-## The share of the shove level kept each tick (from half_life_s).
-var shove_keep: float = 0.0
+var shove_keep: float = 0.0  # the share of the shove level kept each tick (from half_life_s)
 ## Row id -> the most metres he slides through its tell, and how short of Rivet he stops.
 var lunge: Dictionary[StringName, float] = {}
 var lunge_standoff_m: float = 0.0
@@ -39,12 +34,13 @@ var lunge_standoff_m: float = 0.0
 var stand_m: float = 0.0
 ## Degrees a second he pivots in the air on top of his standing turn (0 = none).
 var air_turn_dps: float = 0.0
-## n37 (servo.json kit, footwork, stutter, breath): the rows that place a blow or his body, his
-## steps between blows, a parried pad's choke, and his strings of blows with a breath after each.
+## n37 (servo.json kit, footwork, stutter, breath): placed blows, steps, a pad's choke, strings.
 var kit: ServoKit = ServoKit.new()
 var footwork: ServoFootwork = ServoFootwork.new()
 var stutter: ServoStutter = ServoStutter.new()
 var breath: ServoBreath = ServoBreath.new()
+## n38: how he answers Rivet (tracked tells, the burst pivot) and the stillness meter.
+var answer: ServoAnswer = ServoAnswer.new()
 var errors: Array[String] = []
 ## Spins started by the shove (telemetry).
 var shoves: int = 0
@@ -88,6 +84,7 @@ static func from_table(t: DataTable) -> ServoDuel:
 	d.footwork = ServoFootwork.from_row(row)
 	d.stutter = ServoStutter.from_row(row)
 	d.breath = ServoBreath.from_row(row)
+	d.answer = ServoAnswer.from_row(row)
 	var slide: Dictionary = t.object(row, "lunge")
 	d.lunge_standoff_m = t.num(slide, "standoff_m")
 	var rows: Dictionary = t.object(slide, "rows")
@@ -120,22 +117,24 @@ func apply(f: BossFight) -> void:
 
 ## Every tick (ServoMoves.tick, before the fight's own state step): the lunge and the shove.
 func step(f: BossFight, target: Vector2) -> void:
+	answer.step(f, target)
 	_slide(f, target)
 	kit.step(f, target)
 	stutter.step(f)
-	breath.step(f)
+	breath.step(f, target)
 	_shove(f, target)
 
 
-## Between attacks with Rivet inside stand_m: he faces him and steps in his footwork's rhythm (or
-## holds his ground). True when that was his move (ServoMoves.brain_step skips the engine's).
+## Between attacks with Rivet inside stand_m: he faces him and steps in his footwork's rhythm, or
+## pivots. True when that was his move (ServoMoves.brain_step skips the engine's).
 func stands(f: BossFight, brain: BossBrain) -> bool:
 	if brain.seen.dist > stand_m or brain.mover.lunging():
 		return false
 	if brain.seen.dist > 0.01:
 		brain.mover.face(f, brain, brain.seen.rel / brain.seen.dist)
-	@warning_ignore("return_value_discarded")
-	footwork.step(f, brain.seen)
+	if not answer.pivots(f, brain.seen):
+		@warning_ignore("return_value_discarded")
+		footwork.step(f, brain.seen)
 	return true
 
 
@@ -197,3 +196,4 @@ func write_state(out: StreamPeerBuffer) -> void:
 	footwork.write_state(out)
 	stutter.write_state(out)
 	breath.write_state(out)
+	answer.write_state(out)

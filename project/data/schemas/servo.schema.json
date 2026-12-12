@@ -153,6 +153,11 @@
         "breath": {
           "additionalProperties": false,
           "properties": {
+            "catch_s": {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "number"
+            },
             "s": {
               "maximum": 5,
               "minimum": 0,
@@ -318,6 +323,50 @@
           "minItems": 3,
           "type": "array"
         },
+        "pivot": {
+          "additionalProperties": false,
+          "properties": {
+            "cd_s": {
+              "maximum": 30,
+              "minimum": 0,
+              "type": "number"
+            },
+            "deg": {
+              "maximum": 180,
+              "minimum": 0,
+              "type": "number"
+            },
+            "dps": {
+              "maximum": 3000,
+              "minimum": 0,
+              "type": "number"
+            },
+            "hop_m": {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "number"
+            },
+            "s": {
+              "maximum": 2,
+              "minimum": 0.05,
+              "type": "number"
+            },
+            "stand_m": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "cd_s",
+            "deg",
+            "dps",
+            "hop_m",
+            "s",
+            "stand_m"
+          ],
+          "type": "object"
+        },
         "shove": {
           "additionalProperties": false,
           "properties": {
@@ -437,6 +486,11 @@
               },
               "type": "object"
             },
+            "reel_s": {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "number"
+            },
             "s": {
               "maximum": 10,
               "minimum": 0,
@@ -455,6 +509,53 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "track": {
+          "additionalProperties": false,
+          "properties": {
+            "cut_dps": {
+              "maximum": 720,
+              "minimum": 0,
+              "type": "number"
+            },
+            "drop_m": {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "number"
+            },
+            "lock_s": {
+              "additionalProperties": {
+                "maximum": 2,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "propertyNames": {
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "type": "object"
+            },
+            "stalk_mps": {
+              "maximum": 7,
+              "minimum": 0,
+              "type": "number"
+            },
+            "stand_m": {
+              "additionalProperties": {
+                "maximum": 10,
+                "minimum": 0,
+                "type": "number"
+              },
+              "propertyNames": {
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "lock_s",
+            "stalk_mps"
+          ],
+          "type": "object"
         }
       },
       "required": [

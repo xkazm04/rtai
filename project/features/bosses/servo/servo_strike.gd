@@ -11,7 +11,6 @@ const SPIN: StringName = &"rotor_spin"
 const HOP: StringName = &"rotor_hop"
 ## The pull-back through the tell and the throw in the active window (metres).
 const BACK_M: float = 0.7
-const OUT_M: float = 0.9
 const THROW_M: float = 1.5
 const ACROSS_M: float = 2.6
 ## The spin: how far the pads stand out, and the ticks of wind-down the turn still runs.
@@ -26,11 +25,28 @@ const SLAM: StringName = &"pad_slam"
 const VAULT: StringName = &"rotor_vault"
 const BACKSTEP: StringName = &"rotor_backstep"
 const LANCE_BACK_M: float = 1.2
+## n38 c12: the drawn-back pad stays out at his side, in front of the wing (inward it went under
+## his body and vanished at 32 px/m).
+const LANCE_OUT_SIDE_M: float = 0.6
 const LANCE_OUT_M: float = 4.2
 const SLAM_IN_M: float = 1.2
 const SLAM_UP_M: float = 1.3
 const SLAM_APART_M: float = 1.1
 const BLOW_M: float = 0.9
+## n38 c12 (gap 1, zones off): three wind-ups told apart by the body at 32 px/m.
+## The swipe and backhand COIL: the body twists away from the leading pad (TWIST_RAD at the
+## tell's end) and the pad swings wide, then the twist snaps back as the blow lands.
+## The thrust DRAWS BACK: the pad pulls straight back at his side and the body leans back.
+## The led dash TUCKS: both pads come in tight to the body and the body leans into the lane.
+const TWIST_RAD: float = 0.45
+const SWIPE_OUT_M: float = 1.5
+const DASH: StringName = &"rotor_dash_lead"
+const DASH_IN_M: float = 0.9
+## The tell's lean along the facing at its end (m): the rig's old -0.25 for every other tell.
+const LEANS: Dictionary[StringName, float] = {
+	&"rotor_lance": -0.7, &"rotor_dash_lead": 0.35, &"rotor_dash": 0.35
+}
+const LEAN_M: float = -0.25
 const BUSY: Array[BossFight.State] = [
 	BossFight.State.WINDUP, BossFight.State.ACTIVE, BossFight.State.RECOVER
 ]
@@ -56,12 +72,14 @@ static func reach(f: BossFight, s: float, fwd: Vector2, side: Vector2) -> Vector
 		return _slam(f, s, fwd, side, k, hit)
 	if f.attack.id == BACKSTEP:
 		return fwd * BLOW_M * maxf(k, hit)
+	if f.attack.id == DASH and f.state == BossFight.State.WINDUP:
+		return -side * s * DASH_IN_M * k
 	if f.attack.id == LANCE and s > 0.0:
-		var pull: Vector2 = (-fwd * LANCE_BACK_M - side * s * ServoRig.PAD_OUT_M * 0.6) * k
+		var pull: Vector2 = (-fwd * LANCE_BACK_M + side * s * LANCE_OUT_SIDE_M) * k
 		return pull.lerp(fwd * LANCE_OUT_M - side * s * ServoRig.PAD_OUT_M, hit)
 	if LEAD.get(f.attack.id, 0.0) != s:
 		return Vector2.ZERO
-	var back: Vector2 = (side * s * OUT_M - fwd * BACK_M) * k
+	var back: Vector2 = (side * s * SWIPE_OUT_M - fwd * BACK_M) * k
 	return back.lerp(fwd * THROW_M - side * s * ACROSS_M, hit)
 
 
@@ -84,8 +102,10 @@ static func lift(f: BossFight) -> float:
 
 
 ## The rig's facing: turned once round through the spin's active window and the first ticks of
-## its wind-down.
+## its wind-down; coiled away from the leading pad through a swipe's or backhand's tell.
 static func turn(f: BossFight, fwd: Vector2) -> Vector2:
+	if f.attack != null and LEAD.has(f.attack.id):
+		return fwd.rotated(-LEAD[f.attack.id] * TWIST_RAD * _tell_k(f) * _tell_k(f))
 	if f.attack == null or f.attack.id != SPIN:
 		return fwd
 	var span: float = float(f.attack.active + SPIN_TAIL)
@@ -110,3 +130,8 @@ static func _hit_k(f: BossFight) -> float:
 	if f.state == BossFight.State.RECOVER:
 		return maxf(1.0 - float(f.t) / float(maxi(f.attack.recovery, 1)), 0.0)
 	return 0.0
+
+
+## The tell's lean along the facing (m) at share `k` of it (ServoRig._lean).
+static func lean(f: BossFight, k: float) -> float:
+	return LEANS.get(f.attack.id, LEAN_M) * k

@@ -1,0 +1,68 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "servo",
+  "label": "n38-c11orbit",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "quit_after": 14400,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on"
+  ],
+  "bots": {
+    "orbit": {
+      "n": 6,
+      "downed": 1,
+      "ttk_mean_s": 197.6,
+      "taken_mean": 366.3,
+      "deaths": 18,
+      "script_errors": 0,
+      "idle_share": 0.472,
+      "idle_longest_mean_s": 2.4,
+      "far_share": 0.022,
+      "feel": {
+        "runs": 6,
+        "picks_per_min": 30.1,
+        "repeat_share": 0.008,
+        "entropy_bits": 3.041,
+        "react_mean_ticks": 68.9,
+        "react_p50_ticks": 63.5,
+        "react_samples": 449,
+        "instant_n": 4,
+        "instant_missed": 62,
+        "instant_mean_ticks": 13.5,
+        "instant_p50_ticks": 10.5,
+        "dead_hist": {
+          "lt_0.5s": 257,
+          "0.5-1s": 271,
+          "1-2s": 232,
+          "ge_2s": 18
+        },
+        "dead_ge_2s_share": 0.023,
+        "picks": {
+          "dive_call": 3,
+          "pad_slam": 57,
+          "rack_spit": 14,
+          "rotor_backhand": 176,
+          "rotor_backstep": 14,
+          "rotor_dash_lead": 53,
+          "rotor_hop": 27,
+          "rotor_lance": 45,
+          "rotor_spin": 57,
+          "rotor_swipe": 139,
+          "rotor_vault": 85,
+          "swarm_call": 15,
+          "carpet_call": 1,
+          "scan_drop": 4
+        }
+      }
+    }
+  }
+}

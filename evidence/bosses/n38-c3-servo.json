@@ -1,0 +1,109 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "servo",
+  "label": "n38-c3",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "quit_after": 14400,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on"
+  ],
+  "bots": {
+    "duel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 71.2,
+      "taken_mean": 84.3,
+      "deaths": 1,
+      "script_errors": 86406,
+      "idle_share": 0.424,
+      "idle_longest_mean_s": 2.4,
+      "far_share": 0.018,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 31.9,
+        "repeat_share": 0.009,
+        "entropy_bits": 2.822,
+        "react_mean_ticks": 10,
+        "react_p50_ticks": 5.7,
+        "react_samples": 106,
+        "instant_n": 23,
+        "instant_missed": 38,
+        "instant_mean_ticks": 16,
+        "instant_p50_ticks": 18,
+        "dead_hist": {
+          "lt_0.5s": 58,
+          "0.5-1s": 49,
+          "1-2s": 16,
+          "ge_2s": 7
+        },
+        "dead_ge_2s_share": 0.054,
+        "picks": {
+          "pad_slam": 8,
+          "rack_spit": 6,
+          "rotor_backhand": 15,
+          "rotor_backstep": 9,
+          "rotor_dash_lead": 2,
+          "rotor_spin": 25,
+          "rotor_swipe": 32,
+          "rotor_vault": 9,
+          "rotor_lance": 1,
+          "swarm_call": 2,
+          "dive_call": 1,
+          "rotor_hop": 2,
+          "scan_drop": 1
+        }
+      }
+    },
+    "humanduel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 93.6,
+      "taken_mean": 307.5,
+      "deaths": 7,
+      "script_errors": 86406,
+      "idle_share": 0.421,
+      "idle_longest_mean_s": 2.2,
+      "far_share": 0.024,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 32,
+        "repeat_share": 0.018,
+        "entropy_bits": 2.936,
+        "react_mean_ticks": 20.2,
+        "react_p50_ticks": 7.3,
+        "react_samples": 128,
+        "instant_n": 20,
+        "instant_missed": 51,
+        "instant_mean_ticks": 15.6,
+        "instant_p50_ticks": 21,
+        "dead_hist": {
+          "lt_0.5s": 63,
+          "0.5-1s": 57,
+          "1-2s": 32,
+          "ge_2s": 5
+        },
+        "dead_ge_2s_share": 0.032,
+        "picks": {
+          "rack_spit": 5,
+          "rotor_backhand": 17,
+          "rotor_backstep": 9,
+          "rotor_dash_lead": 5,
+          "rotor_lance": 10,
+          "rotor_spin": 28,
+          "rotor_swipe": 44,
+          "rotor_vault": 13,
+          "scan_drop": 1,
+          "swarm_call": 4,
+          "pad_slam": 8,
+          "rotor_hop": 2
+        }
+      }
+    }
+  }
+}

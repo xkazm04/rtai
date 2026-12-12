@@ -266,3 +266,99 @@ at a stop: 0.12 m a tick of spring speed plus 0.01 for each hp of the bite, 0.35
 presses him back about 0.17 m (5 px at 32 px/m), a punish or a finisher throws him back 0.43 m (14 px), and the
 spring settles him within a third of a second. The white hit flash stays. First try (0.08 + 0.006/hp, cap 0.2:
 0.11-0.25 m) did not read in the before | after film.
+
+## 10. n38 (2026-12-11 night): he answers Rivet, and his body tells
+
+Owner gaps of 2026-12-11 (`docs/bosses/next.md`): the zones are hidden under `--boss-brain` and the body must tell;
+the boss must follow Rivet until the lock and never stand while Rivet is in reach. Everything here is under
+`--boss-brain` (sim) or render only.
+
+### 10.1 Tracked tells (`ServoTrack`, `servo.json duel.track`)
+
+On the lock tick the aim leads Rivet's motion by the row's own `lead_s` (at most 30 degrees, 10 inside 3.5 m: 30 there threw blows past a hugger), as the first-tick
+lock used to: without it a circling Rivet was always 2 m past the blow (n38 c7).
+
+`bosses.json aim_lock_at_windup` (the d8 call) freezes every tell on its first tick, and his close rows are led, so
+until n38 his aim, his body and the blow's zone were fixed on where Rivet stood when the wind-up began. For the
+swipe, backhand, thrust, slam and vault the lock now comes `lock_s` before the blow (0.3 s the quick blows, 0.45 s
+the vault, 0.55 s the slam: from the ring's centre a walk still leaves it). Until then the engine's own tracking
+turns his aim and body after Rivet each tick, a lunging row walks him in at `stalk_mps` (4, a walk), and a Rivet who
+leaves the row's band drops the tell (`BossFight.daze(0)`: he lets it go and goes after him; the row is back a
+tell's length later). From the lock nothing moves the blow. The visor flares thick at the real lock (`ServoTrack.locked`).
+
+### 10.2 The burst pivot (`ServoPivot`, `servo.json duel.pivot`)
+
+Between blows close in he turns at 130 deg/s. Once Rivet is 70 degrees or more off his facing but still at his
+flank (in the rear 120 degrees his snap blows answer instead, the backhand and the vault: n38 c11), the pad on the
+trailing side of the turn fires (its dust wash, `ServoHover.wash`): in 0.25 s he whips round at 720 deg/s on top of
+his turn and hops up to 1.2 m in or out to stand 3.2 m from Rivet. A blow can start the moment Rivet is in his cone,
+which ends the pivot. Then 2.5 s before the next: he out-turns Rivet once, then has to commit.
+
+### 10.3 No floor drawings without the zones (`ServoDraw.zones`, `ServoGlint`)
+
+With `BossTellView.zones_shown()` false his drop rings, dive lines, the mark's ring, the carpet lane and the bay-hop
+ring are not drawn. What stays is what has a body: the drones over their shadows, the slung parcel falling into its
+growing shadow, the visor's scan beam to the mark, and on a dive drone a swelling spark and, once its strike locks,
+a 1.4 m vermilion sight-beam off its nose (`ServoGlint`).
+
+### 10.4 His openings pay (gap 4: `duel.stutter.reel_s`, `duel.breath.catch_s`)
+
+- **A parry rocks him.** Any parried blow throws the drawn body back on the lean spring (`ServoHover.REEL_M`, bigger
+  than any hit), and the n37 choke stays (the parried pad's rows wait 3 s). A sim reel (every row waiting
+  `stutter.reel_s` 0.8 s) was built and measured in n38 c3-c6, then set to 0: it made the parrier safer (taken
+  129 -> 84) but slower (66 -> 71 s), and it turned his chained quick blows into fresh picks, heavies among them, so
+  the human bot died more (6 -> 9 in 3 fights).
+- **A choked pad cannot fire the pivot.** After a parry his burst pivot toward that pad's side is gone until the
+  rotor clears: the side of the parried pad is his slow side, a flank Rivet can take.
+- **A hit in the breath catches him venting.** The breath (0.9 s after each string) runs 0.4 s longer when a hit
+  lands in it, once a breath, so a stream of hits never holds him.
+- **No-parry blows glow violet.** Through the tell of a blow no parry takes (slam, spin, vault, hop) both pad rims
+  glow the duel kit's no-parry violet (`DuelParry.UNPARRYABLE`, `ServoPad.hot`), brighter toward the blow: the
+  body's own version of the floor zone's saw edge.
+- Tried and reverted (n38 c6): holding his ground through the breath and the reel (no back step out of a hug).
+  He stayed in point-blank range for his next string and the duel bot got slower (71 -> 78 s).
+- **A parryable blow glints cream.** From the lock of a blow a parry takes, the rim of the pad that leads it (the
+  right pad for the swipe and the thrust, the left for the backhand, both for the dash) glints cream, brighter toward
+  the blow (`ServoPad.glint`): with the zones off it is the "parry now" beat the zone's lock gave. Violet = do not
+  parry (move); cream = parry this pad.
+
+### 10.5 Against a circler (n38 c11, bosses.json answers)
+
+Over every n38 run against the circling bot the swipe landed 0 of 50-97 tries and the thrust 0 of 21-28: both are
+told in front and a Rivet circling at 8.5 m is never there. They now get rarer as the `orbit` habit rises
+(`answers.orbit` -0.7 each); the vault's weight against it doubles (1 -> 2: it lands about one try in three), and
+the led dash's falls (2 -> 0.5: 0-4 of 13-47).
+
+### 10.6 Measured (n38, `node tools/bosses/numbers.mjs`, `--boss-brain=on --duel-kit=on --stance=on`, zones off)
+
+Base = the n37 final (`evidence/bosses/n38-base-servo.json`; its flank rows are the n37 c4 evidence, the same code).
+Final = cycle 11 (`evidence/bosses/n38-c11orbit-servo.json`, `n38-c11flank-servo.json`; the duel bots' seed-3 runs
+were lost, so their final row is seeds 1-2 and the 3-seed row is cycle 9, which matches cycle 11 on seeds 1-2).
+"Still in tell" is `ServoStill`: the share of close-in tell ticks his body did not move.
+
+| bot | base | final |
+|---|---|---|
+| duel (1-3, c9) | 3/3, 64.3 s, taken 108, 1 death, still in tell 36 % | 3/3, 64.8 s, taken 74, 0 deaths, still in tell 31 % |
+| humanduel (1-3, c9) | 3/3, 79.9 s, taken 214, 4 deaths, still in tell 42 % | 3/3, 90.6 s, taken 297, 7 deaths, still in tell 33 % |
+| duel / humanduel (1-3, c11; seed 3 rerun alone) | - | 64.7 s, 74, 0 deaths / 89.4 s, 280, 7 deaths |
+| humanduel (4-6) | 3/3, 81.4 s, taken 230, 5 deaths | 3/3, 80.5 s, taken 178, 3 deaths |
+| orbit (1-6; base 3-6 run at close) | 2/6 at 222 s, 13 deaths in 6 fights | 1/6 at 198 s, 18 deaths in 6 fights |
+| hug (1-4) | 4/4 at 203-222 s, 12 deaths in 4 fights | 2/4 at 203-207 s, 19 deaths in 4 fights |
+| kite (1-2) | 1/2 at 237 s, 263, 4 deaths | 0/2, 328, 6 deaths |
+
+### 10.7 Three wind-ups a player can tell apart (n38 c12, `ServoStrike`, render only)
+
+At 32 px/m with the zones off the swipe, the thrust and the led dash all read as "one pad drawn out". Now:
+- **The swipe and backhand coil.** The body twists away from the leading pad (0.45 rad by the end of the tell) and
+  that pad swings wide (1.5 m out); the twist snaps back as the blow lands, which IS the swing.
+- **The thrust draws back.** The right pad pulls 1.2 m straight back at his side, in front of the wing (inward it
+  vanished under his body), and the body leans back 0.7 m (other tells 0.25).
+- **The led dash tucks.** Both pads come 0.9 m in to the body and the body leans 0.35 m into the lane, on top of
+  the crouch and the pads' wash.
+
+### 10.8 Where things land, without a floor ring (n38 c13, `ServoGlint`, render only)
+
+- **A hop, the bay hop and the vault are aimed by his visor:** a thin vermilion scan line from him to where he comes
+  down, firming through the crouch (the swarm call's own beam). The vault's appears at its lock, when it is placed.
+- **A carrying drone's latch** blinks vermilion over the drop point through the last 0.4 s of its hover and holds
+  for the last 8 ticks: the parcel falls straight down under the drone, and the latch says when.

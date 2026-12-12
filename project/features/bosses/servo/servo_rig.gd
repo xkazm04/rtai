@@ -64,7 +64,7 @@ func _ready() -> void:
 func _sync_art() -> void:  # n8: the view's parts, again on an art key change (combo's swap)
 	if _parts.sync():
 		_pad.tex = _parts.tex[ServoParts.PAD]
-		_spine.cap = _parts.tex[&"head"]
+		_spine.cap = _parts.tex[&"cap"]  # n38: its own art (the head's visor read as a back face)
 		_fall.drone_tex = _parts.tex[&"drone"]
 
 
@@ -142,9 +142,9 @@ func _pads(o: Vector2, fwd: Vector2, low: int) -> void:
 	_pad.tint = _tint_now
 	for s: float in [-1.0, 1.0]:
 		var pad_at: Vector2 = o + ServoStrike.pad(fight, s * pad_w, fwd, side)
-		hover.draw_wash(self, pad_at, px, fight.now(), fight)
+		hover.draw_wash(self, pad_at, px, fight, s)
 		var pad: Vector2 = pad_at + up * 0.5 + up1 / ServoArt.STAND_M * high
-		_pad.choke = ServoStutter.of(fight, s)
+		_pad.read(fight, s)
 		strut(&"arm", o + up + side * s * 0.9 + fwd * 0.2, pad, _tint_now, ARM_W_K)
 		_pad.draw(self, pad, fwd.angle() - PI / 2, s, pad_k)
 		if _stage(&"recovery", false) or ServoBreath.of(fight):
@@ -202,7 +202,7 @@ func _visor(at: Vector2, rot: float) -> void:
 		return
 	if not _stage(&"windup", false):
 		return
-	var w: float = 6.0 if fight.locked else 3.0
+	var w: float = 6.0 if ServoTrack.locked(fight) else 3.0
 	var dir: Vector2 = Vector2.from_angle(rot + PI / 2)
 	var c: Vector2 = (at + dir * 0.32) * px
 	var half: Vector2 = dir.orthogonal() * 0.25 * px
@@ -215,7 +215,7 @@ func _lean() -> float:
 		return 0.0
 	var a: BossAttack = fight.attack
 	if fight.state == BossFight.State.WINDUP:
-		return -0.25 * minf(float(fight.t) / maxi(a.windup, 1), 1.0)
+		return ServoStrike.lean(fight, minf(float(fight.t) / maxi(a.windup, 1), 1.0))
 	if fight.state == BossFight.State.ACTIVE:
 		return 0.3
 	if fight.state == BossFight.State.RECOVER:

@@ -1,10 +1,9 @@
 class_name ServoMoves
 extends BossMoves
-## Servo on the shared boss framework (docs/bosses/servo.md): he keeps his distance (a hub, not a
-## brawler), and his attacks launch his own drone swarm (ServoSwarm). The framework's tell tracks
-## Rivet and locks; the spot Rivet stood on at the lock is the MARK every drone attack drops on,
-## so moving after the lock dodges. The parcels land after the attack window, so their damage
-## comes through tick() (BossFight calls it every tick in every state), not active_step.
+## Servo on the shared boss framework (docs/bosses/servo.md): a hub whose attacks launch his own
+## drone swarm (ServoSwarm). The spot Rivet stood on at the tell's lock is the MARK every drone
+## attack drops on, so moving after the lock dodges. The parcels land after the attack window, so
+## their damage comes through tick() (called every tick in every state), not active_step.
 
 const KEEP_M: float = 9.0
 ## The idle band round KEEP_M he walks to hold.
@@ -162,6 +161,7 @@ func telemetry() -> Dictionary:
 		"crates_smashed": swarm.parcels.smashed_total if _armed else 0,
 		"windups": windups,
 		"shoves": duel.shoves if duel != null else 0,
+		"answer": duel.answer.telemetry(duel) if duel != null else {},
 	}
 
 

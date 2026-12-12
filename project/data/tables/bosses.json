@@ -2165,7 +2165,7 @@
           "aim_lock_s": 0.3,
           "answers": {
             "kite": 3,
-            "orbit": 2
+            "orbit": 0.5
           },
           "cooldown_s": 3.5,
           "damage": 28,
@@ -2257,6 +2257,7 @@
           "aim_lock_s": 0.3,
           "answers": {
             "kite": 1,
+            "orbit": -0.7,
             "rush": 1
           },
           "blockable": true,
@@ -2323,6 +2324,7 @@
           "aim_lock_s": 0.3,
           "answers": {
             "hug": 1,
+            "orbit": -0.7,
             "rush": 1.5
           },
           "arc_deg": 100,
@@ -2369,7 +2371,7 @@
           "answers": {
             "behind": 16,
             "hug": 2,
-            "orbit": 1,
+            "orbit": 2,
             "roll_spam": 1,
             "turtle": 2
           },

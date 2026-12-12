@@ -50,6 +50,7 @@
   "duel": {
     "air_turn_dps": 420,
     "breath": {
+      "catch_s": 0.4,
       "s": 0.9,
       "strings": [
         2,
@@ -132,6 +133,14 @@
         "dive_call"
       ]
     ],
+    "pivot": {
+      "cd_s": 2.5,
+      "deg": 70,
+      "dps": 720,
+      "hop_m": 1.2,
+      "s": 0.25,
+      "stand_m": 3.2
+    },
     "shove": {
       "attack": "rotor_spin",
       "half_life_s": 1.2,
@@ -157,12 +166,33 @@
         "rotor_lance": 1,
         "rotor_swipe": 1
       },
+      "reel_s": 0,
       "s": 3
     },
     "sustained": [
       "rotor_backhand",
       "rotor_spin"
-    ]
+    ],
+    "track": {
+      "cut_dps": 20,
+      "drop_m": 2,
+      "lock_s": {
+        "pad_slam": 0.55,
+        "rotor_backhand": 0.3,
+        "rotor_lance": 0.3,
+        "rotor_spin": 0.5,
+        "rotor_swipe": 0.3,
+        "rotor_vault": 0.45
+      },
+      "stalk_mps": 4,
+      "stand_m": {
+        "pad_slam": 3.6,
+        "rotor_backhand": 3,
+        "rotor_lance": 3.5,
+        "rotor_spin": 2.2,
+        "rotor_swipe": 3
+      }
+    }
   },
   "kamikaze": {
     "blast_m": 2.2,
