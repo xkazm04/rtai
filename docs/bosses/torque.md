@@ -43,6 +43,14 @@ hand early. Neither a feint nor a pulled strike catches the light.
 Move on the plant, or wait for the hand to start forward to parry. Raising the guard
 right at the plant is too early for the eight-tick parry. A lunge still has to reach you.
 
+To practise the timing, watch one jab and one heavy punch from close up.
+On the jab he tucks the hand, plants ten ticks in and strikes 17 ticks later.
+On the heavy his whole body sinks for 30 ticks and he has another 24 ticks
+after planting. On both, the shoulder starts driving forward in the last seven
+ticks. Pick the answer as he loads up. Step when he plants or time a parry to
+the forward drive. If he stretches the arm back for a cross, guard or step away.
+The cross shares the jab's timing, but parrying it will fail.
+
 In the straight-down camera TorqueRigPose moves the existing cutout arms. Look
 for the right arm cocked behind the pack on a cross, the left hand tucked on a jab,
 both back on a punch, both out to the sides on a spin. His hands close together

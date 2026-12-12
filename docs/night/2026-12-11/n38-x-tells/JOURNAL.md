@@ -316,3 +316,27 @@ of a long arm. Focused 14/14, changed 2,285 passed, lint 22/22. All
 eleven entries in the keeper list opened with ffprobe. The side-by-side
 is 1,050 frames at normal speed. Next check the time from the read to
 the plant across the real film, especially the heavy and the pulls.
+
+## C11 • 09:03 • Which beat do I act on?
+
+Against the 32 px/m human 2 the white glint can look like the instant to
+parry. It comes much too early. Check plant vs release in actual film
+frames and give a player one exercise for separating them. Preserve the
+earlier glint because it tells a player stepping out when to move.
+
+09:12. Same humanduel 1 before and after, frames 174–196, 490–542
+and the second cross. The base shows the draw-back on all three.
+Now I see the jab and punch tuck at very different heights. In human
+2, 3,000 frames at 32 px/m, the cream jab glint overlaps the blade
+at 177 and the heavy catches through the same arc at 920. The forward
+drive is clearer on the punch than on the jab seen from behind. Show
+the two timings together in the boss notes. The step is safe to start
+at lock, the close parry belongs to the last seven ticks.
+
+Read each complete wind-up in sim samples, skipping hit stop, from
+the authored plant to the last wind-up tick. Human 1 had 40 complete,
+eight pulled to idle at the plant and two interrupted by a stance break.
+27 complete in the second human clip and 33 in kite 3. No late change
+of heading in those 100. No gameplay or rendering change this cycle.
+2,285 changed units passed, lint 22/22. All twelve files including the
+new timing.png opened with ffprobe. Next close with the full suites.
