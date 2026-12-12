@@ -11,6 +11,7 @@ var braced: bool = false
 var earned: int = NEVER
 var glanced: int = NEVER
 var raised: int = NEVER
+var released: int = NEVER
 var struck: int = NEVER
 var riposte: bool = false
 var perfect_parries: int = 0
@@ -74,7 +75,7 @@ func watch(motion: PlayerMotion) -> void:
 func evaded(f: BossFight) -> void:
 	if _roll_age < 0 or f.brain.finish.active():
 		return
-	_lower()
+	lower(f)
 	if _roll_age < row.dodge_ticks:
 		perfect_dodges += 1
 		_earn(f, true)
@@ -82,7 +83,7 @@ func evaded(f: BossFight) -> void:
 
 ## A normal parry still costs the boss stance and lowers his guard.
 func parried(f: BossFight, timing: ParryTiming) -> bool:
-	_lower()
+	lower(f)
 	if timing == null or not timing.fresh(row.parry_ticks):
 		return false
 	perfect_parries += 1
@@ -99,11 +100,11 @@ func step(arena: CombatArena, f: BossFight) -> float:
 			_open(arena, f)
 		return 0.0
 	if f.state in [BossFight.State.DOWN, BossFight.State.DEFEATED, BossFight.State.TRANSITION]:
-		_lower()
+		lower(f)
 		return 0.0
 	riposte = false
-	if f.now() - _last > row.gap_ticks and BossFinish.in_reach(arena.rivet, f.body):
-		_lower()
+	if f.now() - _last > row.gap_ticks or (not touched and _clean_miss(arena.rivet, f)):
+		lower(f)
 	if not touched:
 		return 0.0
 	if braced:
@@ -147,9 +148,22 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_u8(int(_touch) | int(riposte) << 1)
 
 
-func _lower() -> void:
+## An honest block or a pause lets a player start attacking again, without a free finisher.
+func lower(f: BossFight) -> void:
+	if braced:
+		released = f.now()
 	braced = false
 	_contacts = 0
+
+
+## Step around a swing and turn back in time. Trading into his armour during the live frames
+## doesn't count, nor does a harmless summon or a miss on the far side of the arena.
+func _clean_miss(r: Fighter, f: BossFight) -> bool:
+	if not braced or f.state != BossFight.State.RECOVER or f.t != 0 or f.landed:
+		return false
+	if f.attack == null or f.attack.damage <= 0.0 or f.now() - _last < f.attack.active:
+		return false
+	return r.alive() and BossFinish.in_reach(r, f.body)
 
 
 func _earn(f: BossFight, dodge: bool) -> void:

@@ -22,6 +22,8 @@ static func meet(arena: CombatArena, fight: BossFight, attack: BossAttack, hit: 
 	if attack.blockable:
 		g.strain(drain(attack, brain.table), true)
 		brain.blocked += 1
+		if brain.defence != null and not g.broken():
+			brain.defence.lower(fight)
 		return fight.late_hit + blow * brain.table.chip_k
 	if attack.tier == &"heavy":
 		g.strain(g.tuning.meter_max * g.meter_k, false)

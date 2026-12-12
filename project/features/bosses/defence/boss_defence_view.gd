@@ -53,6 +53,9 @@ func _draw() -> void:
 		_shield(above, split, true)
 		_spark(above, 0.34 + 0.18 * cos(age * 0.27))
 		_burst(at, age)
+	elif now - defence.released < BURST:
+		var left: float = 1.0 - float(now - defence.released) / BURST
+		_spark(above, 0.45 * left)
 	_burst(at, now - defence.struck)
 
 

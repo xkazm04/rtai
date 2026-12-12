@@ -46,6 +46,6 @@
       "wear": 0.45
     }
   },
-  "doc": "With the boss brain, a perfect raise or roll opens one existing finisher. Count the first parry_ticks of an armed raise and the first dodge_ticks of actual roll invulnerability. A stream of contacts within gap_ticks raises the brace at brace_hits. Each contact tick takes wear stance. Quiet at close quarters, a defence or a stance break lowers the brace.",
+  "doc": "With the boss brain, a perfect raise or roll opens one existing finisher. Count the first parry_ticks of an armed raise and the first dodge_ticks of actual roll invulnerability. A stream of contacts within gap_ticks raises the brace at brace_hits. Each contact tick takes wear stance. Pause longer than gap_ticks, slip a blow up close, defend it or break stance to lower the brace.",
   "schema": "gtai.boss_defence/1"
 }

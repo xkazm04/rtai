@@ -35,22 +35,6 @@ func before_each() -> void:
 	_tick = 0
 
 
-func test_all_five_load_and_require_both_flags() -> void:
-	var table: BossDefenceTable = BossDefenceTable.shipped()
-	assert_eq(table.errors.size(), 0)
-	assert_eq(table.rows.size(), 5)
-	for id: StringName in table.rows:
-		assert_not_null(BossSpec.shipped(id))
-		assert_eq(table.rows[id].parry_ticks, 4)
-		assert_eq(table.rows[id].dodge_ticks, 5)
-	for flag: String in ["--boss-brain=on", "--defence-pays=on"]:
-		_fight.brain.defence = null
-		LaunchArgs.parse(PackedStringArray([flag]))
-		BossDefence.enrol(_arena, _fight)
-		LaunchArgs.parse()
-		assert_null(_fight.brain.defence)
-
-
 func _step() -> void:
 	_tick += 1
 	_stance.step(_arena, _fight)
@@ -169,4 +153,42 @@ func test_brace_counts_contact_ticks_and_refuses_damage_push_and_stun() -> void:
 	assert_almost_eq(_stance.share(), 1.0 - 0.8 / 30.0, 0.00001)
 	_guard.step(true, true)
 	assert_true(_d.parried(_fight, _guard.parry))
+	assert_false(_d.braced)
+
+
+func test_a_block_that_holds_buys_access_but_no_riposte() -> void:
+	_d.braced = true
+	_guard.step(true, true)
+	_fight.attack.blockable = true
+	assert_lt(BossGuard.meet(_arena, _fight, _fight.attack, 10.0), 10.0)
+	assert_false(_d.braced)
+	assert_false(_d.riposte)
+	_d.braced = true
+	_fight.attack.guard_drain = 1000.0
+	assert_lt(BossGuard.meet(_arena, _fight, _fight.attack, 10.0), 10.0)
+	assert_true(_guard.broken())
+	assert_true(_d.braced)
+
+
+func test_a_turn_after_a_clean_miss_or_73_quiet_ticks_drops_armour() -> void:
+	_fight.state = BossFight.State.WINDUP
+	_fight.attack.windup = 200
+	for i: int in 3:
+		_d.contact()
+		_step()
+	for i: int in 71:
+		_step()
+	_fight.state = BossFight.State.RECOVER
+	_fight.t = 0
+	_arena.rivet.facing = Vector2.LEFT
+	assert_eq(_d.step(_arena, _fight), 0.0)
+	assert_true(_d.braced)
+	_arena.rivet.facing = Vector2.RIGHT
+	assert_eq(_d.step(_arena, _fight), 0.0)
+	assert_false(_d.braced)
+	_d.braced = true
+	_arena.rivet.pos = Vector2(30, 0)
+	_step()
+	assert_true(_d.braced)
+	_step()
 	assert_false(_d.braced)

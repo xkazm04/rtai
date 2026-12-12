@@ -63,6 +63,8 @@ func step(arena: CombatArena, f: BossFight) -> void:
 		_book.forget(_id)
 		_refill()
 	if _book.hit(_id, owed) and f.knock_down(BossAttack.ticks(_num("down_s")), _num("down_k")):
+		if defence != null:
+			defence.lower(f)
 		breaks += 1
 		Log.info("bosses", "%s stance broken, tick %d" % [f.spec.id, f.now()])
 		_grow = true

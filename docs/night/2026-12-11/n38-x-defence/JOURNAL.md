@@ -49,3 +49,21 @@ parry at 302 pays at 315. Reduced the old star. The new closed shield was coveri
 too sticky (903 deflections in each of the two pressure takes). Next, check its exit, especially
 for someone holding off and waiting for the boss to miss. Changed tests 2426 green, scenarios
 45 green, fixed formatting, order and returns after first lint. The commit hook runs full lint.
+
+## Cycle 3 — let the brace go
+
+03:36. The follow-up film has the marker off Torque's face but his HP stands at 377 from
+tick 68 all the way through Rivet's death at tick 948. A guard surviving a whole retreat and
+blocking the first hit on return looks permanent. Let a player break contact for 73 ticks, or
+make the boss miss cleanly at arm's length, or hold a block. All three should simply let the
+next hit in. Only a precise defence should open the full riposte.
+
+04:24. Added the three exits and a small closing glint. Torque press seed 1 still dies under
+the spin at tick 948 and that is clear on screen. The quiet gap on the way back now lets its
+hits through (1252, 1261, 1273). That gap is long here because core's respawn edit isn't in this
+branch. A fairer check is King across seeds 1–3. Press lost all three but King raised 14–15
+braces instead of two on the original seed 1, ending at 69/69/81%. Human won 3/3 in 53.3 s,
+duel 3/3 in 29.7. The challenge is still severe for anyone who can't read a body cue. Changed
+unit 2428/2428, the split timing and table tests 11/11, full lint 22/22, changed scenarios
+45/45. Verified Servo and Kronk baseline logs in this slot (all nine exits zero per boss).
+Next check the big bodies, particularly whether a roll through the giant buys a reachable hit.
