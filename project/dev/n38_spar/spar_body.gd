@@ -18,6 +18,9 @@ class GateCard:
 	func _configure(pose: CastCardPose, path: String) -> void:
 		super._configure(pose, path)
 		_base_scale = Vector2.ONE * HEIGHT_M * SimConst.PX_PER_M / FoeShieldCardView.BODY_PX
+		if _contact != null and _contact.registered != null:
+			# During the outside step the lead boot changes with direction of travel.
+			_contact.registered.plant_diagonals = true
 
 
 var _cast: Node2D = Node2D.new()

@@ -9,9 +9,10 @@ bots. Only the spar scene installs the local boss table. There is no story encou
 gauntlet slot or shipped boss ID. From the repo root, with the governor loaded, run
 
 ```sh
-node tools/dev/run.mjs spar --windowed --timeout=300 --boss-brain=on --duel-kit=on --stance=on --tell-zones=off --ppm=64
+node tools/dev/run.mjs spar --timeout=300 --boss-brain=on --duel-kit=on --stance=on --tell-zones=off --ppm=64 --fixed-fps=60 --quit-after=4800 --bot=boss --bot-style=duel --bot-human --seed=1
 ```
 
+For manual practice add `--windowed` and omit the flags from `--fixed-fps` onward.
 Omit `--boss`. Add `--phase=2` to practise the return. The drill starts eight metres
 apart on the cleared pit floor. Respawns use Rivet's starting mark. The prototype
 has no floor tells even if debug zones are enabled.
@@ -21,14 +22,15 @@ has no floor tells even if debug zones are enabled.
 The stand-in is the generated **shield_robot** set in
 `project/features/characters/art/view/`. The striped lip, tank on the back and
 full push give the same character three different silhouettes. Latch uses the
-pitched cards at the carrier's normal scale. Only the drawn shoulder turns to load
+pitched cards with the walk scaled to 2.45 m so his bent stance comes near
+Rivet's shoulder. Only the drawn shoulder turns to load
 the swing. His feet still track you. Read the shape first, then the plant.
 
 | Stroke | Body tell | Commitment at 60 Hz | Answer |
 |---|---|---|---|
 | Knock | The broad face comes in tight to the chest. He rocks back. | 33 ticks, last 9 fixed. Short straight check, 82 degrees. | Parry at the snap or cross the shoulder after he plants. A block leaves him the next beat. |
 | Hinge | A quarter turn shows the thin edge. He swings it across both shoulders. | 36 ticks, last 9 fixed. Broad sweep, 228 degrees. | Parry or roll through. A small sidestep stays in the sweep. If already clear, take his back. |
-| Catch (`latch`) | He stands high and leans away. The door hangs there in violet before it drops. | 60 ticks, last 12 fixed. Heavy front, 108 degrees. | Wait through the extra beat, then roll across the drop. Neither block nor parry works. |
+| Catch (`latch`) | Same crouch as Knock, then the corner rises on ticks 10–28. It hangs in violet until 48 and pitches forward at the plant. | 60 ticks, last 12 fixed. Heavy front, 108 degrees. | Wait through the extra beat, then roll across the drop. Neither block nor parry works. |
 | Drive | Helmet down behind the slab. The whole body gets low and wide. | 36 ticks, last 9 fixed. The moving body has to reach you. | Cut across the locked line or parry on arrival. At range the plant is too early to parry. |
 
 ## Who owns the next beat
@@ -52,6 +54,23 @@ early. Even if you miss the swing you already cancelled the next stroke.
 Hitting the braced front buys little and cannot stun him. The back, the spent
 breath and the fold give full purchase.
 
+## What if I keep doing one thing?
+
+| Habit | Latch's answer | Where the player can still win |
+|---|---|---|
+| Kite | Lead the chase by 0.18 s. Drive at the runner. Budget the distance gained while planted, then stop one shove past that mark, at most 8 m. A hit spends the charge immediately. | A late cross wins the line. Run the same way twice and the second Drive can catch you. |
+| Orbit | Cut across the arc between attacks. Enter with the broad Hinge against a fast circle, then turn again for the return. | Reversing after lock can still make him miss. He does not steer through it. |
+| Hug | Step round the near shoulder while gathering. Hinge can open from behind and the rear stays vulnerable. | Keep reaching the back with well-timed rolls. The hug bot does that often, but never uses its melee finisher. |
+| Turtle | A block leaves the link intact. Guard fatigue accumulates. In Catch a guard habit invites the high unguardable return. | A fresh guard timed to parry takes the whole phrase. The turtle bot never brings him to phase two in these runs. |
+| Roll on cooldown | The two rhythms diverge. In Catch he can hold early when he sees repeated rolls. | A roll that actually meets the stroke still earns the window. |
+| Buffer every swing | The braced plate shrugs off stun and scales frontal damage and shove to 15%. A stream buys him an earlier reply. | Stop, answer the first beat and take the finisher. Attack his exposed side during the ordinary breath. |
+
+Neither the runner nor Latch is confined to the pit. In a straight four-second
+sprint (`--bot=sparrun`), Rivet crossed the practice boundary at tick 95. Latch
+previously stayed behind for 414 consecutive idle ticks. He now connects on
+tick 120. Other training stations still have solid props. The prototype does
+not plan a route around them.
+
 ## Lessons for the five
 
 * **Stage the two bodies together.** A perfectly good wind-up behind Rivet's head
@@ -67,3 +86,64 @@ breath and the fold give full purchase.
   bot saw 111 sweeps in 118 picks. Letting pressure buy *time* on the next entry
   kept a dangerous reply and gave back the pattern. Count links that survive
   under fire as well as which attacks the picker knows.
+
+## Fight record
+
+Left is the first playable Latch. Right is the pursuit revision, the last
+combat edit. Each side ran seeds 1-3 for up to 9,600 ticks with the duel kit,
+stance and boss brain on and the floor zones off. Down counts runs where
+Rivet defeated Latch. Mean time to win is in seconds. Taken is mean damage
+across retries. Deaths are summed. A dash means no win or no reaction sample.
+Dead time counts quiet stretches under 0.5 s, then 0.5-1 s, 1-2 s and at
+least 2 s. A quiet stretch can include walking and the opening Rivet earned.
+
+| Style | Down /3 | Time | Taken | Deaths | Picks/min | Bits | React ticks | Dead time | Repeat % |
+|---|---|---|---|---|---|---|---|---|---|
+| duel | 3 → 3 | 41.4 → 44.6 | 13.6 → 13.2 | 0 → 0 | 41.5 → 42.2 | 0.219 → 1.833 | 5.3 → 8 | 86/0/0/0 → 93/1/0/0 | 96.4 → 2.2 |
+| humanduel | 3 → 3 | 53.6 → 59.6 | 185.6 → 182.8 | 4 → 4 | 45.1 → 42.5 | 0.322 → 1.827 | 4.1 → 7.5 | 118/0/0/0 → 105/19/0/0 | 90.5 → 0 |
+| orbit | 0 → 0 | - → - | 180 → 348 | 3 → 9 | 32.1 → 46.2 | 1.321 → 1.106 | 78.9 → 44 | 138/114/0/3 → 336/27/0/0 | 75 → 40.8 |
+| hug | 0 → 0 | - → - | 12 → 324 | 0 → 9 | 24.8 → 31.7 | 0.551 → 1.783 | 116.7 → 82.5 | 9/189/0/0 → 93/156/0/0 | 80 → 31.7 |
+| kite | 0 → 0 | - → - | 252 → 516 | 3 → 12 | 44.1 → 46.5 | 0.66 → 1.078 | 45 → 41.9 | 351/3/0/0 → 336/27/0/0 | 74.1 → 44.2 |
+| turtle | 0 → 0 | - → - | 745.8 → 639 | 21 → 18 | 49.8 → 52.6 | 0.899 → 1.224 | - → - | 336/39/6/0 → 333/72/0/0 | 58.7 → 40.3 |
+| sparpress | 0 → 0 | - → - | 1416 → 1290 | 39 → 36 | 56.1 → 54.1 | 0.523 → 1.713 | 6.7 → 6.9 | 357/0/0/0 → 195/156/0/0 | 77.1 → 0 |
+| sparroll | 3 → 0 | 146.9 → - | 867 → 960 | 21 → 27 | 37.3 → 39.1 | 1.796 → 1.805 | 14.2 → 12.7 | 90/159/12/0 → 102/150/24/0 | 15.1 → 0 |
+
+Each count below sums all three runs. A parry or roll here actually opened the
+shield. Finishes count follow-up blows. Replies count picks with a pending
+counter, including links whose timing that counter cannot change. Still counts
+stationary ticks in reach over ticks in reach while idle or recovering. This
+includes the tick a stationary strike becomes a recovery. Breaks count heavy
+blows through a facing guard.
+
+| Style | Parry | Roll | Finishes | Replies | Links | Still | Breaks |
+|---|---|---|---|---|---|---|---|
+| duel | 69 → 69 | 0 → 8 | 69 → 69 | 83 → 71 | 16 → 16 | 2/1859 → 4/1531 | 0 → 0 |
+| humanduel | 66 → 57 | 0 → 12 | 66 → 64 | 115 → 111 | 40 → 44 | 32/2443 → 26/2383 | 0 → 0 |
+| orbit | 0 → 0 | 144 → 114 | 0 → 0 | 201 → 201 | 63 → 168 | 432/4386 → 3/1119 | 0 → 0 |
+| hug | 0 → 0 | 192 → 162 | 0 → 0 | 195 → 234 | 3 → 45 | 186/7098 → 150/6144 | 0 → 0 |
+| kite | 0 → 0 | 75 → 108 | 0 → 0 | 204 → 213 | 159 → 171 | 3/264 → 0/978 | 0 → 0 |
+| turtle | 9 → 48 | 0 → 0 | 0 → 0 | 0 → 0 | 186 → 177 | 81/2907 → 66/6219 | 0 → 0 |
+| sparpress | 0 → 0 | 0 → 0 | 0 → 0 | 354 → 345 | 177 → 195 | 138/6327 → 147/7710 | 0 → 0 |
+| sparroll | 0 → 0 | 78 → 66 | 78 → 63 | 21 → 12 | 135 → 144 | 165/7662 → 153/8202 | 0 → 0 |
+
+The human-like bot cashed 64 of 69 openings. The hug bot earned 162 and
+cashed none. It shoots through an opening. Blind rolling with constant
+swings earned 66 openings and still lost all three runs. That difference
+matters more than the win time. A player can make a real decision after
+defending. A perfect read matters more than a fixed roll cadence.
+
+These controls are deterministic. Only the two duel bots varied across these
+seeds. Reaction time measures the interval from a recent action to a pick.
+For a continuous shooter that mostly describes the attack cycle. None of the
+bots reads pixels. The stock Torque reference gave the human bot three wins,
+81.1 s mean time, 213.1 taken and five deaths. Its move set and arena differ.
+
+Run the comparison from the repository root with the machine governor active.
+
+```sh
+node tools/bosses/numbers.mjs --jobs=1 --timeout=900 --boss=spar --bots=duel,humanduel,orbit,hug,kite,turtle,sparpress,sparroll --seeds=1-3 --quit=9600 --game-flag=--tell-zones=off --game-flag=--boss-brain=on --game-flag=--duel-kit=on --game-flag=--stance=on --out=build/spar --feel-out=build/spar/feel.json --label=spar
+```
+
+The feel summaries are in `evidence/bosses/n38-first-spar.json` and
+`evidence/bosses/n38-pursuit-spar.json`. The counters for the second table
+come from each run's `boss_fight`, including `moves` and `brain`.

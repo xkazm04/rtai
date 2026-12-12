@@ -168,3 +168,22 @@ func test_catch_starts_like_knock_then_rises_and_drops_on_the_plant() -> void:
 	assert_eq(SparBody.lift(_fight), 0.0)
 	assert_eq(_fight.aim, Vector2.RIGHT)
 	assert_eq(_fight.body.pos, Vector2.ZERO)
+
+
+func test_diagonal_step_pivots_about_the_inked_boot_in_both_pitches() -> void:
+	var card: SparBody.GateCard = autofree(SparBody.GateCard.new())
+	var pose: CastCardPose = CastCardPose.new()
+	for pitch: String in ["p55", "p70"]:
+		pose.sheets = CastCards.shipped().lookup(SparBody.CARD_ID, pitch)
+		card._configure(pose, pose.sheets.walk)
+		var walk: StreetCopWalk.Contact = card._contact
+		assert_true(walk.registered.plants(3))
+		var ppm: float = SimConst.PX_PER_M
+		var face: Vector2i = Vector2i(3, 1)
+		var start: Transform2D = walk.place(Vector2.ZERO, face, card._base_scale, ppm)
+		var ink: Vector4 = walk.registered.marks[3 * walk.drawings]
+		var boot: Vector2 = Vector2(-ink.x, ink.y)
+		var to: Vector2 = Vector2.DOWN * 0.05 * ppm
+		var step: Transform2D = walk.place(to, face, card._base_scale, ppm)
+		assert_eq(walk.cell, 0)
+		assert_almost_eq((start * boot).distance_to(step * boot), 0.0, 0.00001)

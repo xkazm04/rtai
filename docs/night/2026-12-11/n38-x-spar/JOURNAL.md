@@ -219,3 +219,33 @@ cycle 5 numbers. 59/59 changed GUT, lint 22/22. No sim or combat edit.
 The next thing I can see is sliding between strokes. At 64 px/m the sole
 travel ratio worsened from 1.194 to 1.226 in Double and 1.389 to 1.469
 in Catch. The gauge assumes eight drawings, this walk has four.
+
+## 06:49 / cycle 7 / Give the outside step a supporting foot
+
+8880d82df. In the 18 s opening from main6 the shield carrier steps up
+screen facing left. At t70-92 the profile foot actually holds while the
+body moves. The support changes at t76 and 80. The gauge assumes the same
+boot throughout. Compared like boots using the half stride of the actual
+sheet, including all moving ticks above 1.5 m/s with a known support.
+Ratio 0.873 in Double and 0.938 in Catch, 0.15 and 0.10 in profile but over
+one on both diagonals. StreetPatrolPose.glides explicitly enables full glide
+there. First try letting the current marks plant. Compare the carrier's
+existing eight-drawing walk. Reject either if it just trades slip for pop.
+
+07:29. Four with glide disabled cut the support slip ratio to 0.218 in
+Catch but landed hard at t171. Tried the carrier's existing eight and its
+sole marks locally. The body jumped sideways about 97 px at t622, measuring
+movement of the drawing origin minus camera and projected body travel.
+Reverted the sheet swap and probe change. Kept the four and enabled the
+existing diagonal plant, which chooses the lead at touchdown and can step
+backwards. In the 3 s exchange he now leans into the grounded boot before
+coming round. Still pops on the change of shoe. Largest such jumps in
+Double and Catch are about 29 and 28 px.
+
+Measured on the same boots as before, 0.873 -> 0.129 and 0.938 -> 0.130.
+Stock gauge including some changes of support gives 1.226 -> 1.032 and
+1.469 -> 1.071. No change to attack timing. 60/60 changed tests including
+both pitches, lint 22/22. Repeated the entire 24-run pursuit batch and
+compared the boss_fight objects and feel summaries. All identical. Added
+the table, response notes and replication commands to spar.md. Next, look
+at who owns the first second after the parry and how the opening ends.
