@@ -218,6 +218,7 @@
     "breath_keep_m": 5.5,
     "breath_mps": 3.2,
     "breath_s": 1,
+    "landed_free": true,
     "press_hp": 0.35,
     "string_max": 3
   },

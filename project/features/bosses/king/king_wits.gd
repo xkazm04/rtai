@@ -64,6 +64,8 @@ func watch(f: BossFight) -> void:
 		var blocked: bool = brain != null and brain.blocked > _blocked
 		met = KingMemory.outcome(f.landed, parried, blocked)
 		memory.note(f.spec, a, met)
+		if met == KingMemory.LANDED:
+			rhythm.landed()  # n38: he presses on a Rivet who did not defend
 		_adapt(brain)
 	stagger.tick(f, met, f.was_met and not f.landed)
 	var km: KingMoves = f.moves as KingMoves

@@ -117,3 +117,23 @@ func test_no_break_out_from_a_stagger_from_far_or_inside_the_cooldown() -> void:
 		f.body.hurt_tick = 100 + i * 10
 		assert_false(sh.tick(f, false), "a gun from 8 m is not a stream he shrugs off")
 	assert_eq(sh.breakouts, 0)
+
+
+func test_a_landed_blow_gives_back_its_place_in_the_burst() -> void:
+	var r: KingRhythm = KingRhythm.new({"string_max": 3.0, "breath_s": 1.0, "landed_free": true})
+	r.blow()
+	r.blow()
+	r.landed()  # the second blow landed: no breath is earned by it
+	r.blow()
+	assert_false(r.ends(false), "two blows of three count: he presses on")
+	r.blow()
+	assert_true(r.ends(false), "the third that counts ends the burst")
+	var plain: KingRhythm = KingRhythm.new({"string_max": 3.0, "breath_s": 1.0})
+	plain.blow()
+	plain.landed()
+	assert_eq(plain.string, 1, "without the switch a hit counts as before")
+
+
+func test_the_shipped_rhythm_presses_on_a_hit() -> void:
+	var on: bool = KingDuel.shipped().rhythm.get("landed_free", false) == true
+	assert_true(on)

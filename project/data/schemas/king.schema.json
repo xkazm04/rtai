@@ -480,6 +480,9 @@
           "minimum": 0.1,
           "type": "number"
         },
+        "landed_free": {
+          "type": "boolean"
+        },
         "press_hp": {
           "maximum": 1,
           "minimum": 0,

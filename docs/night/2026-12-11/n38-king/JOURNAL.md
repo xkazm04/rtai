@@ -130,3 +130,11 @@ faster) and `hug` (should lose more).
   before the spin; on the throne the King takes the wind-up and strike poses through the car's tells. The first
   glow (3-13 px, no rim) did not show on the gold barrel at 32 px/m; with an ink rim and 4-20 px it does.
 - Film: `gtai-masters/n38/king/c5-car/` (seed 1, kite bot, 32 px/m, zones off).
+
+### Cycle 6 (04:00-04:25): a hit buys him the next blow
+- Design idea (gap 4's other half: without defence Rivet should often lose): his breath is a reward Rivet earns by
+  defending. A blow that lands no longer counts toward his burst, so a Rivet who takes it meets the next blow
+  instead of the breath.
+- Seeds 1-3, c3 -> c6 (`build/bosses/n38-c6`): humanduel taken 137.7 -> 158.5, ttk 61.3 -> 62.3, deaths 3 -> 3;
+  duel 10.3 -> 10.5 (never hit, so untouched: seed 1 is the same fight); hug 304.7 -> 284.0 (noise band: the
+  hugger is hit by the car and the gang as much as by his blows on foot). Kept.
