@@ -126,3 +126,43 @@ nothing should paint a shape on the floor.
   - The duel bot, which parries the jab, is untouched: taken 29.5 (28.7), 0 deaths.
   - This is the gap 4 split I want: defence is what separates the two bots now.
   - still_share 0.31-0.36. `unseen` counts the ticks a trigger was let go, not sightings.
+
+## 01:50 cycle 3: a stream wears his stance down slowly (commit 8136a005c)
+
+Design idea (gap 4, boss side): a parry was worth 14 stance and a free blade hit about 13 (8 hp x 1.6), so
+hitting him without stopping broke him as fast as defending did. Offence paid twice. The duel overrides this:
+- Kronk's own stance numbers under the brain (`kronk.json duel.stance`, laid over his bosses.json row in place,
+  so `BossStance` reads them live): melee_k 0.6, gun_k 0.3, parry 22, punish_k 2.5.
+- A free hit is now worth about 4.8, a hit in the punish window 12, a parry 22: two parries break him.
+- n38-c3 against c2:
+  - duel: breaks 12 -> 16, ttk 72.7 -> 76.2, taken 28.0.
+  - humanduel: breaks 12 -> 13, ttk 76.4 -> 73.6, taken 202.3, 5 deaths.
+  - Honest read: more breaks for the defender, but no faster kill. The duel bot is still not the fastest
+    winner. A parry only bought him the same punish window a dodged blow gives.
+- Flank bots on c3 (`n38-c3f`, seeds 1-2), base in brackets (n37-finalf):
+  - hug: 2/2, ttk 210.7, taken 502.5 (425), deaths 9 (7). Hugging stays expensive, more so.
+  - kite: 1/2, ttk 220.9, taken 408 (245), deaths 7 (3). Kiting is still the slow way, but it costs much more.
+    The pull caught 35 of 48 and the sweep that follows it landed 28 of 31. I did not bisect which change did
+    this. Suspects: he walks on through a tell (he closes), and the sweep aims until 0.35 s before its blow.
+
+## 02:20 cycle 4: the parry staggers him; the storm bound is told by his body (commit after 8136a005c)
+
+Design ideas:
+- Gap 4: a perfect parry must open more than any dodge. `press.reel_s` 0.8: a parried blow sets his recovery
+  back 0.8 s, and all of it is the punish window (`BossFight.hurt` counts `t <= punish`, negative included). He
+  rocks back off the blow, shaking (`KronkCarriage`), does not turn or walk while reeling, and the claw stays
+  thrown out. KronkHook sees the parry by `BossStance.parry_tick`.
+- Gap 1 (storm): with the ring gone, a 0.2 s crouch was the only warning of a quake. The storm crouch is now
+  0.35 s, and the trunk leans 34 px toward the landing spot through it. This is movement before the blow: the
+  push and the landing are unchanged.
+- Refactor so no file passes 200 lines: `KronkQuake` (the storm helpers) out of `KronkStride`, and `KronkStill`
+  (the turret meter) out of `KronkPress`.
+- Numbers n38-c4 (duel, humanduel, seeds 1-3), c3 in brackets:
+  - duel: ttk **66.6** (76.2; base 69.8), taken 27.3, 0 deaths, 49 parries -> 49 reels, 14 breaks.
+  - humanduel: ttk 80.1 (73.6; base 74.5), taken 193.1, 4 deaths, 33 reels, 12 breaks.
+  - Reaction misses: duel 32 (37), humanduel 22 (54).
+  - **The perfect defender now wins fastest, by 13.5 s.** Before this cycle the two bots were within 3 s of each
+    other in every build, base included. Gap 4's target shape is met on Kronk.
+  - The cost shows in the dead-time meter: 1-2 s calm stretches 0 -> 35 (duel) and 3 -> 24 (human). Those are
+    the reels: a parried blow's recovery is now 1.25-1.7 s. The meter counts them as calm, but they are Rivet's
+    turn by design.
