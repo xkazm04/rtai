@@ -37,7 +37,7 @@ func test_each_beat_of_a_blow_has_its_pose() -> void:
 	f.t = KingPoseCard.FOLLOW_TICKS + 1
 	assert_eq(KingPoseCard.pose_of(f, false), KingPoseCard.Pose.RECOVER)
 	f.state = BossFight.State.DOWN
-	assert_eq(KingPoseCard.pose_of(f, false), KingPoseCard.Pose.RECOVER, "a broken stance sags")
+	assert_eq(KingPoseCard.pose_of(f, false), KingPoseCard.Pose.REEL, "a broken stance: he reels")
 
 
 func test_a_blow_with_no_shape_keeps_the_card() -> void:

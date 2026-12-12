@@ -30,6 +30,7 @@ var _down: bool = false
 var _rode: bool = false
 var _fell_at: int = -1
 var _riders: int = -1
+var _dropped: int = 0
 
 
 ## All of this is the duel's (--boss-brain): the flag-off King is drawn as he always was.
@@ -72,12 +73,20 @@ func drive(host: Node2D, king: CutRig, fight: BossFight, riding: bool, steps: in
 		motion.land(fight.body.pos)
 	_rode = false
 	_rage(fight)
+	_stamp(fight, km)
 	motion.step(fight, steps)
 	plates.hop_m = motion.hop_m
 	apply(king)
 	_spin(king, fight)
 	KingPoseCard.step(king, KingPoseCard.pose_of(fight, false))  # n38: his body tells the blow
 	fx.take(motion.marks, fight.now())
+
+
+## n38: a blow Rivet left before its lock is dropped with a stamp (a squash and a ring of dust).
+func _stamp(fight: BossFight, km: KingMoves) -> void:
+	if km != null and km.track.dropped > _dropped:
+		motion.land(fight.body.pos)
+	_dropped = km.track.dropped if km != null else 0
 
 
 ## n37: a hit shows on him: his body rocks away from Rivet and coins fly off his chains; the

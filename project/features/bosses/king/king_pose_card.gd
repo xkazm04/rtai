@@ -11,9 +11,12 @@ extends RefCounted
 ## broken stance and the defeat's reel show the recovery. No sheet for the live pitch: the bust card
 ## as before. On the throne (n38, c5) the car's tells and blows show on him too (wind-up, strike).
 
-enum Pose { NONE = -1, WINDUP, STRIKE, RECOVER }
+enum Pose { NONE = -1, WINDUP, STRIKE, RECOVER, REEL }
 
 const DIR: String = "res://features/bosses/king/art/p%d/king_bust_poses.png"
+## n38 c10: the reel (dazed, thrown sideways) for his stagger and a broken stance: one row, the
+## same cells; no sheet for the pitch: the recovery stands in.
+const REEL_DIR: String = "res://features/bosses/king/art/p%d/king_bust_reel.png"
 const NAME: StringName = &"pose_card"
 ## The bust card's own scale while a pose hides it (RigHeadCard places it afresh each step).
 const META: StringName = &"pose_card_scale"
@@ -27,7 +30,7 @@ const POSE_K: float = 1.0
 ## The strike holds this many ticks into the recovery (the follow-through), then he sags.
 const FOLLOW_TICKS: int = 8
 
-static var _tex: Dictionary[int, Texture2D] = {}
+static var _tex: Dictionary[String, Texture2D] = {}
 
 
 ## The pose the fight shows now (NONE: the bust card).
@@ -36,11 +39,11 @@ static func pose_of(f: BossFight, riding: bool) -> Pose:
 		return Pose.NONE
 	if riding:  # n38: on the throne he hunches into the car's tell and throws it, then sits back
 		return _riding(f)
-	if f.state == BossFight.State.DOWN or f.state == BossFight.State.DEFEATED:
+	if f.state == BossFight.State.DEFEATED:
 		return Pose.RECOVER
 	var km: KingMoves = f.moves as KingMoves
-	if km != null and km.wits.stagger.reeling():
-		return Pose.RECOVER  # n38: a parry staggered him
+	if f.state == BossFight.State.DOWN or km != null and km.wits.stagger.reeling():
+		return Pose.REEL  # n38: a parry staggered him, or his stance broke
 	var a: BossAttack = f.attack
 	if a == null or a.shape == BossAttack.Shape.NONE:
 		return Pose.NONE
@@ -63,11 +66,11 @@ static func _riding(f: BossFight) -> Pose:
 	return Pose.STRIKE if f.state == BossFight.State.ACTIVE else Pose.NONE
 
 
-static func sheet(pitch: int) -> Texture2D:
-	if not _tex.has(pitch):
-		var path: String = DIR % pitch
-		_tex[pitch] = load(path) as Texture2D if ResourceLoader.exists(path) else null
-	return _tex[pitch]
+static func sheet(pitch: int, dir: String = DIR) -> Texture2D:
+	var path: String = dir % pitch
+	if not _tex.has(path):
+		_tex[path] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _tex[path]
 
 
 ## After the bust card is placed, dressed and posed (KingFooting.drive): the pose card over it.
@@ -76,7 +79,10 @@ static func step(rig: CutRig, pose: Pose) -> void:
 	if card == null:
 		return
 	var spr: Sprite2D = card.get_parent().get_node_or_null(NodePath(NAME)) as Sprite2D
-	var tex: Texture2D = sheet(roundi(ViewMode.shared().art_pitch()))
+	var pitch: int = roundi(ViewMode.shared().art_pitch())
+	var reel: Texture2D = sheet(pitch, REEL_DIR) if pose == Pose.REEL else null
+	pose = Pose.RECOVER if pose == Pose.REEL and reel == null else pose
+	var tex: Texture2D = reel if reel != null else sheet(pitch)
 	var shown: bool = tex != null and pose != Pose.NONE and card.visible
 	var scale: Vector2 = (
 		card.scale if card.scale != Vector2.ZERO else card.get_meta(META, card.scale)
@@ -90,6 +96,7 @@ static func step(rig: CutRig, pose: Pose) -> void:
 	if spr == null:
 		spr = _make(card)
 	spr.texture = tex
+	spr.vframes = 1 if reel != null else ROWS
 	var card_cell_h: float = card.texture.get_height()
 	var hem_below: float = card_cell_h + card.offset.y  # the card's hem under its origin (px)
 	spr.offset = -ANCHOR + Vector2(0.0, hem_below / POSE_K)
@@ -99,7 +106,7 @@ static func step(rig: CutRig, pose: Pose) -> void:
 	card.scale = Vector2.ZERO  # hidden: its print ignores alpha, and others read its `visible`
 	spr.flip_h = card.flip_h
 	spr.material = card.material  # the print look (and the hit flash) as the card's
-	spr.frame = int(pose) * COLS + card.frame % COLS
+	spr.frame = (0 if reel != null else int(pose)) * COLS + card.frame % COLS
 	spr.visible = true
 
 
