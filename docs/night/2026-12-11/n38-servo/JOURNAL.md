@@ -237,3 +237,18 @@ tracked lock now leads by the same row value on its lock tick (at most 30 degree
 parry keeps its visible rock and the n37 choke but no sim wait (decision line). Tests: `test_the_lock_leads_a_
 circling_rivet`, the reel test now sets its own reel.
 
+c7 measured (`n38-c7-servo.json`, `n38-c7flank-servo.json`):
+
+| bot | base | c6 | c7 |
+|---|---|---|---|
+| humanduel (1-3) | 79.9 s, 214, 4 deaths | 115.5 s, 365, 9 | 99.6 s, 292, 7 deaths, 43 parries |
+| duel (1-3) | 64.3 s, 108, 1 | 71.2 s, 84, 1 | **64.8 s, 74, 0 deaths**, 40 parries, 19 breaks |
+| orbit (1-2) | 0/2, 303, 5 | 2/2 at 222 s, 233, 4 | **0/2, 527, 9 deaths** |
+| hug (1-2) | 2/2 at 203 s, 407, 6 | 0/2, 568, 10 | 2/2 at 223 s, 498, 9 deaths |
+| kite (1-2) | 1/2 at 237 s, 263, 4 | 1/2 at 211 s, 326, 5 | 1/2 at 219 s, 356, 6 |
+
+Read: the lead turned the circler from a 2/2 win into the worst fight of any bot (9 deaths, no win), and the perfect
+parrier now beats him as fast as on the base with a third less damage and no death: the defence pays. But the
+hugger downs him again (2/2, slowly, 9 deaths): a 30-degree lead at 2.5 m throws a blow past a Rivet running round
+his legs. Cycle 8: cap the lead at 10 degrees (a circler at 8 m needs about 7).
+

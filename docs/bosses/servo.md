@@ -275,7 +275,7 @@ the boss must follow Rivet until the lock and never stand while Rivet is in reac
 
 ### 10.1 Tracked tells (`ServoTrack`, `servo.json duel.track`)
 
-On the lock tick the aim leads Rivet's motion by the row's own `lead_s` (at most 30 degrees), as the first-tick
+On the lock tick the aim leads Rivet's motion by the row's own `lead_s` (at most 10 degrees; 30 threw blows past a hugger), as the first-tick
 lock used to: without it a circling Rivet was always 2 m past the blow (n38 c7).
 
 `bosses.json aim_lock_at_windup` (the d8 call) freezes every tell on its first tick, and his close rows are led, so

@@ -10,8 +10,9 @@ extends RefCounted
 ## him (inside that margin the lunge still reaches). From the lock nothing moves the blow (d8).
 ## No `track` block: every row locks as before.
 
-## The most the lock's lead turns the aim (degrees).
-const LEAD_DEG: float = 30.0
+## The most the lock's lead turns the aim (degrees): a circler at 8 m needs about 7; at 30 the
+## lead threw his blows past a hugger moving round him (n38 c7: the hug bot won 2/2 again).
+const LEAD_DEG: float = 10.0
 
 ## Row id -> ticks before the blow its aim locks, and how close he walks in meanwhile (m).
 var lock: Dictionary[StringName, int] = {}
