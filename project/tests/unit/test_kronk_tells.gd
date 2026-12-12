@@ -88,3 +88,12 @@ func test_a_rivet_behind_him_leaves_the_giant_near_solid() -> void:
 		KronkCarriage.shade(_fight, 1.0).a, 0.75, 0.001, "KronkXray draws Rivet over him"
 	)
 	assert_almost_eq(KronkCarriage.shade(_fight, 0.0).a, 1.0, 0.001)
+
+
+func test_a_reaction_snaps_his_trunk_at_rivet_at_the_tell_start() -> void:
+	_tell(&"claw_jab", Vector2(4.5, 0.0))
+	var plain: Vector3 = KronkCarriage.of(_fight, Vector2.LEFT)
+	_fight.brain.why = BossPicker.REACTION
+	var snap: Vector3 = KronkCarriage.of(_fight, Vector2.LEFT)
+	var k: float = 1.0 - 1.0 / KronkCarriage.NOTICE_TICKS
+	assert_almost_eq((snap - plain).x, KronkCarriage.NOTICE_PX * k, 0.01, "at Rivet: I saw that")

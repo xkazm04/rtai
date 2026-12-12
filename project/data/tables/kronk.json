@@ -128,7 +128,6 @@
     ],
     "lock_s": {
       "claw_jab": 0.3,
-      "crane_sweep": 0.35,
       "magnet_slam": 0.7,
       "magnet_slam_slow": 0.85,
       "magnet_slam_twin": 0.55

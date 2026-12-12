@@ -36,16 +36,29 @@ const FLASH: Color = Color(1.32, 1.3, 1.26)
 ## Through a lurch's crouch he leans this far (px) toward where he will land (n38: with the floor
 ## zones off the bound is told by his body).
 const CROUCH_LEAN_PX: float = 34.0
+## He saw what Rivet did (a reaction pick): the trunk snaps this far (px) at Rivet and comes back
+## over NOTICE_TICKS, before the tell draws it back into the blow.
+const NOTICE_PX: float = 26.0
+const NOTICE_TICKS: float = 12.0
 
 
 ## The trunk's lean (x, y) and sink (z) for `f` now; `from_rivet` is the unit vector Rivet -> him.
 static func of(f: BossFight, from_rivet: Vector2) -> Vector3:
-	var out: Vector3 = _state(f) + _crouch(f)
+	var out: Vector3 = _state(f) + _crouch(f) + _notice(f)
 	var since: int = f.now() - f.body.hurt_tick
 	if since >= 0 and since < HURT_TICKS and f.state != BossFight.State.DEFEATED:
 		var k: float = 1.0 - float(since) / float(HURT_TICKS)
 		out += Vector3(from_rivet.x, from_rivet.y, 0.0) * HURT_PX * k
 	return out
+
+
+## A tell picked as an instant reaction (BossBrain.why): the "I saw that" snap at its start.
+static func _notice(f: BossFight) -> Vector3:
+	var react: bool = f.brain != null and f.brain.why == BossPicker.REACTION
+	if not react or f.state != BossFight.State.WINDUP:
+		return Vector3.ZERO
+	var k: float = 1.0 - clampf(float(f.t) / NOTICE_TICKS, 0.0, 1.0)
+	return _v(f.aim * NOTICE_PX * k, -NOTICE_PX * 0.4 * k)
 
 
 ## The lurch's crouch (KronkStride): his weight goes toward the landing spot.
