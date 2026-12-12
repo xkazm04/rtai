@@ -115,12 +115,12 @@ them: they are in `roster_exclude` and `in_pipeline`.
 
 - **Digests:** none moved. `node tools/tests/run_scenarios.mjs --changed=main` on the three-kind
   tree, flag off: 49 of 49 pass (and 47 of 47 on the two-kind tree before it). The two commits
-  after that run touch only the new kinds' own card, marks and lobber brain.
-- **Unit:** `node tools/tests/run_unit.mjs --changed=main` at `f7bc43ac7`: 2262 passed, 2 failed.
-  Both failures were mine (`test_damage_factor_seam` and `test_range_dummies` count the kinds of
-  `enemies.json`) and are fixed in `f94086553`; with the five new-kind test files they pass on the
-  final tree (47 tests in the last selected run of those seven files). The lane-wide known
-  failures (`test_city_cop_fire`, two in `test_city_police_run`) were not in the changed set.
+  after that run touch only the new kinds' own card, marks and lobber brain, and the dev range.
+- **Unit:** `node tools/tests/run_unit.mjs --changed=main` on the final tree (`425f2b6d2`):
+  2265 passed, 0 failed. (The same run at `f7bc43ac7` had 2 failures, both mine:
+  `test_damage_factor_seam` and `test_range_dummies` count the kinds of `enemies.json`; fixed in
+  `f94086553`.) The lane-wide known failures (`test_city_cop_fire`, two in
+  `test_city_police_run`) were not in the changed set. The full suite was not run.
 - **Lint:** `node tools/lint/lint.mjs`: all 22 checks pass (the commit hook's full run at
   `f94086553`; 22 of 22 again on the staged files of `425f2b6d2`).
 - **Debt:** five accepted rises in `tools/debt/accepted.jsonl` (the dev lab folder and its name,
@@ -133,7 +133,8 @@ them: they are in `roster_exclude` and `in_pipeline`.
 1. `pouncer_parry.mp4`: fold, glint, leap, parry, thrown back, killed (9 s).
 2. `winch_dodge_punish.mp4`: arm back, hook thrown past Rivet, shot while it reels the cable in.
 3. `lobber_parry_back.mp4`: a canister batted back onto the lobber.
-4. `mixed_three_kinds.mp4`: the game's bot against all three and three cops (28 s).
+4. `mixed_three_kinds.mp4`: the game's bot against all three and three cops (28 s; it loses 22 hp
+   and is on the hook for 1 s).
 5. `wave4_before.mp4` | `wave4_after.mp4`: the same seed and bot, flag off | on.
 6. `winch_ignored.mp4`: what ignoring it costs. Then `pouncer_dodge_punish`, `winch_parry`,
    `lobber_leave_punish`, and `still_three_kinds_poses.png` for the cards.
@@ -162,6 +163,9 @@ them: they are in `roster_exclude` and `in_pipeline`.
   judges, the react matrix, sounds of their own.
 - A pouncer pair that leaps from two sides of the guard arc; a reward tier for their kills (they
   pay as tier 1 today).
+
+Smoke test for the morning: the gauntlet with `--n39=on --stance=on --squad-reads=on` (seed 4, bot,
+5 waves) and the mixed lab with the same flags ran with 0 script errors on this branch.
 
 ## Where it is still mediocre
 

@@ -177,3 +177,26 @@ everything; the lab is where the questions show.
   mine and both fixed after it (they count the kinds of `enemies.json`); the 46 tests of the new
   kinds and those two pass on the final tree. `run_scenarios.mjs --changed=main` 49 of 49 pass
   with the flag off (no digest moved). Full lint: 22 of 22 checks pass (the commit hook's run).
+
+## Cycle 6 (00:15 - 00:45): the lobber's lead, masters re-filmed on the final build
+
+- **The lobber leads a walking Rivet** (`425f2b6d2`). The lab's Rivet who simply walked at it was
+  missed 6 times in 9. The canister is now aimed 0.6 of the way ahead of his walk over its 1 s
+  flight. Same lab, before -> after: 3 hits and 28.6 hp -> 6 hits and 57.5 hp in 40 s; leaving the
+  spot, a roll and a parry still cost 0; the parry answer kills 4 -> 7 lobbers (they stand under
+  their own canisters more often). One seed.
+- Every master was filmed again on `425f2b6d2` (the glint and the lead are in all of them) and the
+  stills cut from the new clips. Looked at the lobber sheet: arm back with the glint, the parry
+  star on Rivet, the burst on the lobber with its damage number.
+- `node tools/enemy/register.mjs --check`: exit 0, 0 issues, 17 waivers (unchanged); the three
+  kinds stand at `in_pipeline`, 1 of 14 stages.
+
+## Close (00:45)
+
+- `node tools/tests/run_unit.mjs --changed=main` on the final tree: 2265 passed, 0 failed.
+- `node tools/tests/run_scenarios.mjs --changed=main`, flag off: 49 of 49 (three-kind tree).
+- Lint: 22 of 22 checks pass at the last code commit's hook.
+- Smoke with the umbrella: gauntlet `--n39=on --stance=on --squad-reads=on` seed 4 and the mixed lab
+  with the same flags: 0 script errors.
+- Masters: 10 clips, 9 stills, `frames.json` (19 rows), 51 MB. No raw frames left under `build/n39`.
+- Not done: the register's evidence stages; a bot that answers the tells; quest 1 placement.
