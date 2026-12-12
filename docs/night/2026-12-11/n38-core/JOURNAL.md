@@ -335,3 +335,17 @@ per hit, the metres the boss travels away from Rivet in the next 10 ticks (moves
 windows once). Re-measured with it: Servo 0.351 m a hit, 43 % of his travel being pushed -> 0.068 m a hit, 18 %
 (0.19 of before, his 0.17 share); Kronk 0.044 -> 0.037 m (unchanged share). **Correction:** my C1 figure
 "0.003 m a hit" summed signed motion, so his own steps toward Rivet cancelled the slide; 0.068 is the honest one.
+- Krump suit with `recoil.mjs` (humanduel, seed 1, 1200 ticks): 0.36 m a hit, 44 % of his travel pushed -> 0.043 m,
+  8.5 % (his 0.19 share). King (the respawn takes): identical to the tick before the death (0.052 m a hit, the
+  throne-car phases); after the respawn the branch reads 0.338 m a hit against 0.159 on the base. The profile is a
+  decaying shove in both, larger on the branch; the code path for a blade's shove on King is unchanged (0.35 in
+  `_strike`, no other scale on the arena's legacy gun), and the branch's fight after the respawn is a different
+  fight (more downs: 40 DOWN ticks after hits against 26; more close exchanges). Not explained tonight; listed as
+  an open point, not claimed as a regression or a gain.
+
+### Cross-boss regression 3 (close, 07:20, `n38-core-close`, legacy gun, as 03:30)
+Every number of all 15 bot x boss rows is identical to `n38-core-0330` (downed, ttk, taken, deaths, the feel
+gauge): nothing after 03:30 changes a fight with the arena's legacy gun, as predicted. The idle-why column is new
+(it was added after 03:30). `node tools/bosses/regress.mjs --labels=n38-core-base,n38-core-0330,n38-core-close`.
+The report could not be written to REPORT.md (the harness refuses report files from a sub-agent); it is the
+lane's final message.
