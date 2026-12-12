@@ -171,3 +171,29 @@ func test_the_hold_cannot_mask_a_transition_or_the_next_tell() -> void:
 	assert_eq(_pose.row, -1)
 	_wind(&"jab", 7)
 	assert_eq(_pose.row, TorqueCard.TUCK)
+
+
+func test_whirl_brakes_into_the_opening_without_an_extra_hit_backwards() -> void:
+	_wind(TorqueMoves.SPIN, 0)
+	_f.state = BossFight.State.ACTIVE
+	var previous_step: float = PI
+	var drawn: Vector2 = _f.body.facing
+	var total: float = 0.0
+	for tick: int in _f.attack.active + 1:
+		_f.t = tick
+		if tick == _f.attack.active:
+			_f.state = BossFight.State.RECOVER
+		var next: Vector2 = TorqueCard.drawn_facing(_f)
+		var sweep: float = TorqueStrikeFx.sweep_angle(_f, TorqueStrikeFx.progress(_f))
+		assert_almost_eq(sweep, next.angle(), 0.0001)
+		if tick > 0:
+			var step: float = drawn.angle_to(next)
+			assert_gt(step, 0.0)
+			assert_lt(step, previous_step)
+			previous_step = step
+			total += step
+		drawn = next
+		if tick == 12:
+			assert_almost_eq(total, TAU * 0.625, 0.0001)
+	assert_eq(drawn, _f.body.facing)
+	assert_almost_eq(total, TAU, 0.0001)

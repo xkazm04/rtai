@@ -117,8 +117,14 @@ func _rivets(from: Vector2, aim: Vector2, reach: float, k: float, n: int) -> voi
 
 
 ## The spin: an arc a third of the ring wide that goes round with his whirl.
+static func sweep_angle(f: BossFight, k: float) -> float:
+	if f.brain != null:
+		return TorqueCard.drawn_facing(f).angle()
+	return f.aim.angle() + TAU * TorqueCard.WHIRL_TURNS * minf(k * 1.2, 1.0)
+
+
 func _sweep(at: Vector2, radius: float, k: float) -> void:
-	var turn: float = _fight.aim.angle() + TAU * TorqueCard.WHIRL_TURNS * minf(k * 1.2, 1.0)
+	var turn: float = sweep_angle(_fight, k)
 	var fade: float = 1.0 - maxf(k * 1.2 - 1.0, 0.0) / 0.2
 	for i: int in 3:
 		var back: float = float(i) * 0.5

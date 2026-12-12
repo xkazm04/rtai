@@ -35,7 +35,8 @@ stands venting steam. Break his stance and finish him.
 
 With `--boss-brain=on`, watch the outside hand. A jab tucks it close. A cross stretches
 it out behind him. The heavy sinks onto both heels. He winds the spin in the opposite
-direction to the kick. At the plant his shoulders drop sharply. Now he cannot turn.
+direction to the kick. The live spin slows through one full turn and ends with
+his arm low. At the plant his shoulders drop sharply. Now his aim is fixed.
 The metal catches the light for eight ticks. A single cream glint means a parry
 can turn the blow. Two vermilion sparks mean a parry will fail. His feint drops the
 hand early. Neither a feint nor a pulled strike catches the light.

@@ -267,3 +267,29 @@ warnings (one CanvasItem RID, 1,012 instances, 192 resources, allocator).
 
 Look next at the moment the spin stops. The drawing turns one and a
 half times then resets to the movement heading in one tick.
+
+## C9 • 08:02 • Stop the spin on the right foot
+
+At frames 134–135 and 1102–1103 in human 1 the barrel jumps the
+width of the body and seems to hit toward Rivet again. Reading the
+eight facings on consecutive frames at the end of each spin gives
+four 180° and four 135° reversals, plus twelve of twelve on kite 3.
+TorqueCard draws 1.5 turns while live then snaps back to face forward.
+Try braking through one full turn. Keep the first angular speed,
+stop on the recovery heading and lower the arm. Don't keep whirling
+through the opening, which would look like another live attack.
+
+08:53. Kept the turn. At 134–135 and 1102–1103 the arm now drops on
+the same side of his body. In the eight filmed spins, the drawing steps
+forward one octant once, stays on heading seven times and never reverses.
+The last few ticks are slower but his arm stays out until the low drawing
+takes over. The zones-on sweep now follows the same clock. All 4,959 probe
+rows agree with C7 apart from the card. The 5,400-frame on and off probes
+match each other byte for byte. Saved both, the normal-speed comparison,
+stills and frames.json to the x-tells masters.
+
+Additional seeds 6–7, human 2/2 (one death), orbit, hug and kite all 0/2
+at 160 s. 28 selected tests then 2,284 changed passed. Lint caught a
+201-line test. Removed a redundant local and check. All 22 lint checks
+passed. Retest the short hand distinction at ordinary play scale before
+the close. The wall jump still looks like a hand strike on landing.

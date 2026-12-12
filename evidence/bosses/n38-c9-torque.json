@@ -1,0 +1,181 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "torque",
+  "label": "n38-c9",
+  "seeds": [
+    6,
+    7
+  ],
+  "quit_after": 9600,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on"
+  ],
+  "bots": {
+    "humanduel": {
+      "n": 2,
+      "downed": 2,
+      "ttk_mean_s": 71,
+      "taken_mean": 124.5,
+      "deaths": 1,
+      "script_errors": 0,
+      "idle_share": 0.499,
+      "idle_longest_mean_s": 2.6,
+      "far_share": 0.015,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 40,
+        "repeat_share": 0.043,
+        "entropy_bits": 2.47,
+        "react_mean_ticks": 8.6,
+        "react_p50_ticks": 5,
+        "react_samples": 87,
+        "instant_n": 12,
+        "instant_missed": 31,
+        "instant_mean_ticks": 13.7,
+        "instant_p50_ticks": 12.5,
+        "dead_hist": {
+          "lt_0.5s": 58,
+          "0.5-1s": 18,
+          "1-2s": 17,
+          "ge_2s": 6
+        },
+        "dead_ge_2s_share": 0.061,
+        "picks": {
+          "cross": 19,
+          "feint": 3,
+          "hook": 7,
+          "jab": 32,
+          "lunge": 3,
+          "rivet_punch": 13,
+          "spin_kick": 16,
+          "wall_kick": 1
+        }
+      }
+    },
+    "orbit": {
+      "n": 2,
+      "downed": 0,
+      "ttk_mean_s": null,
+      "taken_mean": 111.5,
+      "deaths": 1,
+      "script_errors": 0,
+      "idle_share": 0.41,
+      "idle_longest_mean_s": 2.2,
+      "far_share": 0.019,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 42.7,
+        "repeat_share": 0.022,
+        "entropy_bits": 2.617,
+        "react_mean_ticks": 55.3,
+        "react_p50_ticks": 56,
+        "react_samples": 162,
+        "instant_n": 0,
+        "instant_missed": 11,
+        "instant_mean_ticks": null,
+        "instant_p50_ticks": null,
+        "dead_hist": {
+          "lt_0.5s": 178,
+          "0.5-1s": 44,
+          "1-2s": 22,
+          "ge_2s": 4
+        },
+        "dead_ge_2s_share": 0.016,
+        "picks": {
+          "cross": 31,
+          "feint": 12,
+          "hook": 9,
+          "jab": 44,
+          "lunge": 25,
+          "rivet_punch": 29,
+          "spin_kick": 72,
+          "wall_kick": 5
+        }
+      }
+    },
+    "hug": {
+      "n": 2,
+      "downed": 0,
+      "ttk_mean_s": null,
+      "taken_mean": 5,
+      "deaths": 0,
+      "script_errors": 0,
+      "idle_share": 0.435,
+      "idle_longest_mean_s": 2.3,
+      "far_share": 0.006,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 37.5,
+        "repeat_share": 0.015,
+        "entropy_bits": 2.392,
+        "react_mean_ticks": 50.1,
+        "react_p50_ticks": 39,
+        "react_samples": 158,
+        "instant_n": 0,
+        "instant_missed": 11,
+        "instant_mean_ticks": null,
+        "instant_p50_ticks": null,
+        "dead_hist": {
+          "lt_0.5s": 160,
+          "0.5-1s": 46,
+          "1-2s": 30,
+          "ge_2s": 4
+        },
+        "dead_ge_2s_share": 0.017,
+        "picks": {
+          "cross": 37,
+          "feint": 12,
+          "hook": 10,
+          "jab": 56,
+          "lunge": 1,
+          "rivet_punch": 36,
+          "spin_kick": 48
+        }
+      }
+    },
+    "kite": {
+      "n": 2,
+      "downed": 0,
+      "ttk_mean_s": null,
+      "taken_mean": 106,
+      "deaths": 0,
+      "script_errors": 0,
+      "idle_share": 0.419,
+      "idle_longest_mean_s": 2.3,
+      "far_share": 0.014,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 40.9,
+        "repeat_share": 0.004,
+        "entropy_bits": 2.659,
+        "react_mean_ticks": 60.2,
+        "react_p50_ticks": 59.5,
+        "react_samples": 145,
+        "instant_n": 0,
+        "instant_missed": 9,
+        "instant_mean_ticks": null,
+        "instant_p50_ticks": null,
+        "dead_hist": {
+          "lt_0.5s": 150,
+          "0.5-1s": 57,
+          "1-2s": 24,
+          "ge_2s": 4
+        },
+        "dead_ge_2s_share": 0.017,
+        "picks": {
+          "cross": 26,
+          "feint": 9,
+          "hook": 6,
+          "jab": 28,
+          "lunge": 33,
+          "rivet_punch": 29,
+          "spin_kick": 74,
+          "wall_kick": 12,
+          "rivet_burst": 1
+        }
+      }
+    }
+  }
+}

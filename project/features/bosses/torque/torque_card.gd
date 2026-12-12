@@ -16,7 +16,7 @@ const STRIDES: Array[int] = [0, 4]
 ## PlayerMelee.SHOVE_TICKS (8); past it the feet moving him are his own (n37: at 14 his own
 ## circling under a string of hits was drawn as a skidding flinch).
 const SHOVE_TICKS: int = 8
-## The spin's ring is live while he whirls: this many turns over the active window.
+## Turns over the live window in the original spin, initial rate in the duel.
 const WHIRL_TURNS: float = 1.5
 ## Airborne, his contact shadow shrinks to this share at the top of a full hop.
 const SHADOW_MIN: float = 0.55
@@ -143,12 +143,16 @@ static func rest_row(f: BossFight, venting: bool, row: int) -> int:
 	return REAR if f.state == BossFight.State.TRANSITION else row
 
 
-## The facing he is drawn with: through the spin's live window he whirls WHIRL_TURNS round.
+## The duel brakes from the original speed to finish one turn at the opening.
+## Otherwise the last active frame faces away and the low arm snaps across Rivet.
 static func drawn_facing(f: BossFight) -> Vector2:
 	if f.state != BossFight.State.ACTIVE or f.attack.id != TorqueMoves.SPIN:
 		return f.body.facing
 	var done: float = float(f.t) / float(maxi(f.attack.active, 1))
-	return f.body.facing.rotated(TAU * WHIRL_TURNS * done)
+	var turns: float = WHIRL_TURNS * done
+	if f.brain != null:
+		turns -= (WHIRL_TURNS - 1.0) * done * done
+	return f.body.facing.rotated(TAU * turns)
 
 
 func _step_gait(f: BossFight, moves: TorqueMoves) -> void:

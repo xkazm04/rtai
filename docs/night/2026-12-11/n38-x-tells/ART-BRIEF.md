@@ -17,7 +17,7 @@ leg. The following three rows would let the body finish the promise it makes.
 2. **Spin, live.** Kick out with one long straight shin. Keep the tool arm
    compact against his ribs. Preserve that ankle as the pivot through all
    five facings. Check the folded knee to long shin transition while the
-   body turns one and a half times in 24 ticks.
+   body brakes through one full turn in 24 ticks.
 3. **Wall-kick, descending.** Long vertical body. Lift both elbows over his
    head, tuck one leg under the pack and point one heel at the landing.
    Keep the heel at the ground anchor. The leap already lifts the card.
