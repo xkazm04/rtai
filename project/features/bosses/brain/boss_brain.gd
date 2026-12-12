@@ -68,6 +68,7 @@ static func tick(stage: ArenaStage, hook: BossHook) -> void:
 	f.brain.read(stage, f)
 	if f.track != null:
 		f.track.walk.observe(f, stage.walls, hook.bounds)
+		f.track.reflex.shots(stage.shots_fired)
 	if stage.pilot != null:
 		f.brain.finish.step(stage.arena, f, stage.pilot.melee)
 

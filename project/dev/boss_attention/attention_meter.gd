@@ -20,11 +20,21 @@ var _lock_at: Vector2 = Vector2.INF
 var _aim: Vector2 = Vector2.ZERO
 var _drift: bool = false
 var _bad: bool = false
+var _wind: bool = false
+var _swing: bool = false
+var _move: Vector2 = Vector2.ZERO
+var _shots: int = 0
 
 
 func step(stage: ArenaStage, tick: int) -> void:
 	var f: BossFight = boss.fight
 	var r: Fighter = stage.arena.rivet
+	var s: BossRead = f.brain.seen
+	var hand: bool = s.winding and not _wind or s.swinging and not _swing
+	var shot: bool = stage.shots_fired > _shots or s.shooting
+	_shots = stage.shots_fired
+	_wind = s.winding
+	_swing = s.swinging
 	if (
 		not r.alive()
 		or f.state in [BossFight.State.DOWN, BossFight.State.DEFEATED, BossFight.State.TRANSITION]
@@ -37,8 +47,10 @@ func step(stage: ArenaStage, tick: int) -> void:
 		return
 	var d: Vector2 = r.pos - f.body.pos
 	if _pos != Vector2.INF:
+		_action(f, hand, shot)
 		_wait(f, d.length())
 		_flight(f, d, tick)
+	_move = f.body.pos - _pos if _pos != Vector2.INF else Vector2.ZERO
 	_blow(f, r)
 	_dist = d.length()
 	_pos = f.body.pos
@@ -48,6 +60,24 @@ func step(stage: ArenaStage, tick: int) -> void:
 
 func telemetry() -> Dictionary:
 	return {"schema": "gtai.attention/1", "counts": counts}
+
+
+## A sudden change of step on the action tick while free. Includes natural acceleration
+## and shoves. Count all the cues the brain actually received separately.
+func _action(f: BossFight, hand: bool, shot: bool) -> void:
+	var s: BossRead = f.brain.seen
+	if not (hand or s.rolled or shot) or s.los_blocked or f.dazed > 0:
+		return
+	var key: String = "roll" if s.rolled else ("hand" if hand else "shot")
+	_add(key)
+	if f.track != null and f.track.reflex.at == f.now():
+		_add("seen_" + key)
+		if f.track.reflex.stepped == f.now():
+			_add("step_" + key)
+	if _state in BossMeter.BETWEEN:
+		_add("free")
+		if (f.body.pos - _pos - _move).length() >= SimClock.TICK_DT * 1.5:
+			_add("quick")
 
 
 func _wait(f: BossFight, dist: float) -> void:
@@ -60,6 +90,12 @@ func _wait(f: BossFight, dist: float) -> void:
 			_add(kind)
 			if f.body.pos.distance_to(_pos) < STEP_M and absf(_face.angle_to(f.body.facing)) < TURN:
 				_add(kind + "_still")
+				if f.brain.seen.los_blocked:
+					_add("blind_still")
+				elif f.brain.mover.hold:
+					_add("held_still")
+				elif BossTrackSpot.riding(f):
+					_add("car_still")
 			return
 
 
@@ -122,6 +158,7 @@ func _blow(f: BossFight, r: Fighter) -> void:
 			_add("whiff")
 			if _bad:
 				_add("lost_whiff")
+				_add("lost_" + String(a.id))
 
 
 func _covers(f: BossFight, r: Fighter) -> bool:

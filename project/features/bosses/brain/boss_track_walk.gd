@@ -48,6 +48,8 @@ func idle(f: BossFight, before: Vector2, target: Vector2) -> void:
 	if _blind >= ROUTE_AFTER and not brain.mover.lunging():
 		if _round(f, before, target):
 			return
+	if _respond(f, before, target):
+		return
 	if moved == Vector2.ZERO and not brain.seen.los_blocked and not brain.mover.lunging():
 		_step(f, target, keep)
 		return
@@ -74,21 +76,33 @@ func recover(f: BossFight, before: Vector2, target: Vector2) -> void:
 		var drive: KingCarDrive = (f.moves as KingMoves).drive
 		drive.steer(intercept(d, s.vel, f.track.row.cut_s), drive.pivot_k)
 		return
-	if f.body.pos == before and not s.los_blocked:
+	if f.body.pos == before and not s.los_blocked and not _respond(f, before, target):
 		_step(f, target, BossAttack.opt(f.spec.brain, "keep_m", f.moves.keep_m))
+
+
+func _respond(f: BossFight, from: Vector2, target: Vector2) -> bool:
+	if not f.track.reflex.live(f) or f.brain.mover.lunging() or _busy(f):
+		return false
+	if from.distance_to(f.body.pos) > f.track.row.reset_mps * 2.0 * SimClock.TICK_DT:
+		return false  # leave a fast scripted step alone
+	var next: Vector2 = f.track.reflex.step(f, from, target)
+	f.body.pos = next if _walls == null else _walls.push_out(next, f.body.radius_m)
+	return true
+
+
+static func _busy(f: BossFight) -> bool:
+	var pilot: KrumpMoves = f.moves as KrumpMoves
+	if pilot != null and (pilot.fence.covered() or pilot.fence.dodge_left > 0):
+		return true
+	var boxer: TorqueMoves = f.moves as TorqueMoves
+	return boxer != null and (boxer.hop.hopping() or boxer.reeling())
 
 
 ## Spend an otherwise stationary tick. At blade distance arc around Rivet so that an
 ## earned punish stays in reach. Keep the line open during a planted guard or hop.
 func _step(f: BossFight, target: Vector2, keep: float) -> void:
 	var s: BossRead = f.brain.seen
-	var pilot: KrumpMoves = f.moves as KrumpMoves
-	if pilot != null and (pilot.fence.covered() or pilot.fence.dodge_left > 0):
-		return
-	var boxer: TorqueMoves = f.moves as TorqueMoves
-	if boxer != null and (boxer.hop.hopping() or boxer.reeling()):
-		return
-	if s.hp_frac <= 0.0:
+	if s.hp_frac <= 0.0 or _busy(f):
 		return
 	var row: BossTrackRow = f.track.row
 	var d: Vector2 = target - f.body.pos

@@ -116,3 +116,31 @@ in these styles. Two-seed Servo human has 1 apparent lost whiff in 73 blows.
 Count vaults separately to check whether the move went over or wide.
 Unit 2264, lint 22, scenarios 44 green. Next make a hand or foot start
 earn an immediate and visible answer even before the next pick.
+
+### Cycle 5 — a visible answer on the action tick
+
+04:51. In Servo's first human recovery (89–143) Rivet is swinging into him
+at 120. There is ordinary movement but I cannot see an answer to that hand.
+The existing instant layer queues choices for the picker. It cannot change
+what we see now. Count the read edges and abrupt changes of step on free
+ticks, then try a quick slip or intercept and a brief glint on the body.
+Keep commitment absolute, even when the action is a roll behind the boss.
+
+05:28. Kept the short response. Servo seeds 1–2 human, quick changes in
+velocity (≥1.5 m/s on the action tick while between blows) went from 22/179
+for hands and rolls to 138/173 including accepted shots. Eighty percent still
+includes natural shoves. Of 324 observed hands, 168 started an actual step
+then and there. Saw 428/428 kite shots on the tick, 203 steps, and 68/68
+rolls (already committed, glint only). The original read missed intent shots,
+so take the union with stage shots locally. No change to other consumers.
+The two-seed kite went from one win to none and human still won twice,
+deaths 4 → 5. All 8 previous kite pre-plant whiffs were vaults. Now 1.
+
+Replaced the first glint. I failed to account for the actor scale (48 local px
+per metre vs 32 world). At 114 it is now on the forward rotor and on the shot
+at 60 two inked flecks answer from the casing. Harder to read in a parry star.
+Kept small. The body itself changes direction sharply at 93 and 112 while the
+next pick still waits to 144. The film runner reports resource leaks on exit
+both before and after, no script error. New read-only probe counters took
+dev_loc 168 → 205 in the ledger. Unit 2280, lint 22, scenarios 44 green.
+Next, 4620 of Servo's 5557 in-band still kite ticks had blocked sight.
