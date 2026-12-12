@@ -288,7 +288,8 @@ tell's length later). From the lock nothing moves the blow. The visor flares thi
 
 ### 10.2 The burst pivot (`ServoPivot`, `servo.json duel.pivot`)
 
-Between blows close in he turns at 130 deg/s. Once Rivet is 70 degrees or more off his facing, the pad on the
+Between blows close in he turns at 130 deg/s. Once Rivet is 70 degrees or more off his facing but still at his
+flank (in the rear 120 degrees his snap blows answer instead, the backhand and the vault: n38 c11), the pad on the
 trailing side of the turn fires (its dust wash, `ServoHover.wash`): in 0.25 s he whips round at 720 deg/s on top of
 his turn and hops up to 1.2 m in or out to stand 3.2 m from Rivet. A blow can start the moment Rivet is in his cone,
 which ends the pivot. Then 2.5 s before the next: he out-turns Rivet once, then has to commit.
@@ -320,3 +321,10 @@ a 1.4 m vermilion sight-beam off its nose (`ServoGlint`).
   right pad for the swipe and the thrust, the left for the backhand, both for the dash) glints cream, brighter toward
   the blow (`ServoPad.glint`): with the zones off it is the "parry now" beat the zone's lock gave. Violet = do not
   parry (move); cream = parry this pad.
+
+### 10.5 Against a circler (n38 c11, bosses.json answers)
+
+Over every n38 run against the circling bot the swipe landed 0 of 50-97 tries and the thrust 0 of 21-28: both are
+told in front and a Rivet circling at 8.5 m is never there. They now get rarer as the `orbit` habit rises
+(`answers.orbit` -0.7 each); the vault's weight against it doubles (1 -> 2: it lands about one try in three), and
+the led dash's falls (2 -> 0.5: 0-4 of 13-47).

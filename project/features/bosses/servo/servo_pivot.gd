@@ -3,7 +3,8 @@ extends RefCounted
 ## n38 gap 2, the burst pivot (--boss-brain only, servo.json `duel.pivot`). Close in he turns at
 ## his standing 130 deg/s, and a Rivet who rolls or circles round to his flank could stay out of
 ## the cone a blow starts from for as long as he kept moving. Now, between blows, once Rivet is
-## `deg` or more off his facing, the outer pad fires: in `s` he whips round at `dps` on top of his
+## `deg` or more off his facing but still at his flank (not in the rear 120 degrees, which his snap
+## blows answer: n38 c11), the outer pad fires: in `s` he whips round at `dps` on top of his
 ## turn and hops up to `hop_m` in or out to stand at `stand_m` from Rivet, and the next blow can
 ## start at once. Then `cd_s` before the next: he out-turns Rivet once, then has to commit. A pad a
 ## parry choked cannot fire it: after a parry his turn toward that side is his slow one.
@@ -54,8 +55,8 @@ func step(f: BossFight, read: BossRead) -> bool:
 	_last = f.now()
 	if _left <= 0:
 		var off: float = f.body.facing.angle_to(to)
-		if f.now() < _ready or absf(off) < deg_to_rad(deg):
-			return false
+		if f.now() < _ready or absf(off) < deg_to_rad(deg) or read.behind:
+			return false  # right behind him the snap blows answer (backhand, vault)
 		if ServoStutter.of(f, signf(off)) > 0.0:
 			return false  # n38 gap 4: the pad that would fire it is choked by a parry
 		_start(f, read, off)

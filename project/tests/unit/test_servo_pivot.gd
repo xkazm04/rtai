@@ -53,13 +53,13 @@ func test_the_pivot_hops_him_to_his_standoff_and_waits_its_cooldown() -> void:
 	for id: StringName in f.spec.attacks:
 		f.ready_at[id] = 100000
 	var p: Vector2 = f.body.pos
-	var hug: Vector2 = p + Vector2(1.8, 0.0)  # at his back, inside his standoff
+	var hug: Vector2 = p + Vector2(0.0, 1.8)  # at his flank, inside his standoff
 	for i: int in pv.ticks + 1:
 		@warning_ignore("return_value_discarded")
 		f.step(i, hug, RIVET_R)
 	assert_eq(pv.count, 1)
 	assert_almost_eq(f.body.pos.distance_to(hug), 3.0, 0.3, "1.2 m out, then a footwork step")
-	var other: Vector2 = f.body.pos + f.body.facing.rotated(PI) * 3.0  # round to his back again
+	var other: Vector2 = f.body.pos + f.body.facing.rotated(PI / 2.0) * 3.0  # to his flank again
 	for i: int in 60:
 		@warning_ignore("return_value_discarded")
 		f.step(pv.ticks + 1 + i, other, RIVET_R)
@@ -72,3 +72,16 @@ func test_the_shipped_pivot_is_on() -> void:
 	assert_true(pv.on())
 	assert_eq(pv.ticks, 15, "a quarter second")
 	assert_gt(pv.dps, 3.0 * BossAttack.opt(BossSpec.shipped(&"servo").brain, "turn_dps", 0.0))
+
+
+func test_right_behind_him_the_snap_blows_answer_not_the_pivot() -> void:
+	var f: BossFight = _servo()
+	var pv: ServoPivot = ServoPivot.from_row(PIVOT)
+	_answer(f).pivot = pv
+	for id: StringName in f.spec.attacks:
+		f.ready_at[id] = 100000
+	var back: Vector2 = f.body.pos + Vector2(3.0, 0.0)  # facing LEFT: dead behind
+	for i: int in 10:
+		@warning_ignore("return_value_discarded")
+		f.step(i, back, RIVET_R)
+	assert_eq(pv.count, 0)

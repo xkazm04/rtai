@@ -292,3 +292,12 @@ growing to the blow (`ServoPad.glint`; the dash: both pads). Violet = move, crea
 (`pad_tells_glint_violet_64.png`): the swipe's right pad rimmed cream while the visor flares; the spin's two violet
 rims. Tests: `test_servo_pad_tells` (2).
 
+## Cycle 11 (05:55-06:10): what he throws at a circler, and the pivot leaves his back to the snap blows
+
+Design idea: against the circling bot his two most-picked quick blows never land (swipe 0/97, thrust 0/28 on seeds
+3-6), so his variety there is wasted picks; make them rarer as the orbit habit rises and lean on the vault, which
+lands. Found on the way: `--changed` ran the whole boss suite (6493 tests) and `test_boss_turn_behind` failed for
+Servo (4/12 picks answer a Rivet behind, want >= 7): the c2 pivot whipped him round before his snap blows could
+answer. Fix: the pivot fires at the flank only (`read.behind` -> no pivot), 10/12. The other 3 failures are the
+known city tests (native DLLs).
+
