@@ -58,6 +58,9 @@ test('n38 gaps: shares weighted by their own ticks, the longest lock over runs, 
   assert.equal(g.longest_lock_s, 2.5);
   assert.equal(g.longest_lock_mean_s, 2);
   assert.equal(g.locks_over_2s, 2);
+  assert.equal(g.free_out_ticks, 400);
+  assert.equal(g.idle_why, null);
+  assert.deepEqual(gaps([{ idle_why: { gap: 2, free: 1 } }, { idle_why: { gap: 3, cooldown: 4 } }]).idle_why, { gap: 5, free: 1, cooldown: 4 });
   const old = gaps([{ react_n: 1 }]);
   assert.equal(old.idle_in_reach, null);
   assert.equal(old.longest_lock_s, null);

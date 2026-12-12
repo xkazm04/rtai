@@ -80,3 +80,88 @@ Films (zones off, `gtai-masters/n38/core/`):
   `recoil.py`-style arithmetic, written into this entry, not a tool.
 
 Gauge fix: the lock now needs Rivet inside one of the boss's attack bands (rounds from out of reach are a chase).
+
+### The `--tell-zones` audit (code read + stills of every tell in the c1 takes, zones off)
+
+Shared drawing code is clean: `BossTellView` asks `zones_shown()`; `BossTellEdge` is only drawn through it and
+through `servo_draw`; `BossView`'s fallback draws the body disc and facing line; `BossParryFlash` and the stance
+bar are body/HUD marks. No shared fix was needed. The boss folders' own floor paint with the zones off (for the
+boss lanes; not touched here):
+- **Kronk** (`kronk_draw.gd`): the storm lurch's landing ring from the crouch's first tick (vermilion, a floor
+  zone); the pull's rings running down the fan; the stuck magnet's "hit me" ring (cream, on the floor round the
+  magnet: a state marker, seen in the 64 px/m take at 12 s).
+- **Krump** (`krump_draw.gd`): the megaphone's rings marching down the cone; each told shell's filling ring (a
+  shell from above has no body to tell, so this one may be the honest exception); the backhand's second-beat cone
+  outline (`BossTellView.outline`, drawn outside the view's gate).
+- **Servo** (`servo_draw.gd`): the mark ring and the lock ring of his own telegraphs (`tells()`), the saw ring
+  of the bay hop, the carpet lane, the drones' dive line and blast ring. In the stills at 32 px/m none of them
+  showed for his rotor rows; the pad slam / hop / carpet frames were not in this take.
+- **King**: no floor paint during tells in the stills; `king_shock` is the landing's aftermath (after the blow),
+  not a tell.
+- **Torque**: none found in code (`torque_*_fx.gd` are strike and state FX on the body).
+Seen in every still at 32 px/m: with the zones off the bodies are small (King ~60 px, Servo's rack ~170 px
+wide but flat); the wind-up pose is what has to carry the tell, and only Kronk at 64 px/m reads from across
+the screen.
+
+### Cross-boss regression 1 (03:20, `n38-core-0330`, branch at 787e4290b; base = `n38-core-base`)
+
+humanduel, hug, kite; seeds 1-2; zones off; `--quit-on-down=120`. `node tools/bosses/regress.mjs --labels=n38-core-base,n38-core-0330`.
+
+### humanduel
+
+| boss | label | downed | ttk s | taken | deaths | picks/min | entropy | react t | dead>=2s | idle in reach | lost (of free out-of-reach ticks) | lock s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| king | n38-core-base | 2/2 | 61.0 | 152 | 2 | 30.0 | 3.11 | 7.7 | 4% | 7% | 5% of ?t | 1.33 |
+| king | n38-core-0330 | 2/2 | 54.2 | 145 | 2 | 31.6 | 3.10 | 7.7 | 0% | 6% | - | 1.53 |
+| servo | n38-core-base | 2/2 | 81.9 | 225 | 3 | 33.6 | 2.98 | 14.9 | 0% | 15% | - | 1.82 |
+| servo | n38-core-0330 | 2/2 | 60.4 | 183 | 2 | 33.3 | 2.91 | 10.9 | 1% | 22% | - | 2.00 |
+| torque | n38-core-base | 2/2 | 84.0 | 251 | 4 | 37.3 | 2.51 | 13.4 | 5% | 35% | 15% of ?t | 2.87 |
+| torque | n38-core-0330 | 2/2 | 66.9 | 182 | 2 | 37.8 | 2.33 | 10.5 | 3% | 25% | - | 2.87 |
+| kronk | n38-core-base | 2/2 | 73.9 | 174 | 2 | 29.6 | 2.69 | 10.4 | 2% | 32% | 14% of ?t | 1.33 |
+| kronk | n38-core-0330 | 2/2 | 64.0 | 179 | 2 | 31.4 | 2.52 | 12.6 | 0% | 30% | - | 1.15 |
+| krump | n38-core-base | 2/2 | 55.5 | 169 | 2 | 32.5 | 2.81 | 6.9 | 0% | 11% | - | 1.68 |
+| krump | n38-core-0330 | 2/2 | 60.6 | 174 | 3 | 30.5 | 2.81 | 8.6 | 2% | 37% | - | 2.00 |
+
+### hug
+
+| boss | label | downed | ttk s | taken | deaths | picks/min | entropy | react t | dead>=2s | idle in reach | lost (of free out-of-reach ticks) | lock s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| king | n38-core-base | 2/2 | 148.3 | 269 | 4 | 28.3 | 3.45 | 54.1 | 5% | 9% | 20% of ?t | 2.12 |
+| king | n38-core-0330 | 2/2 | 172.3 | 356 | 4 | 25.5 | 3.53 | 63.0 | 1% | 5% | 44% of ?t | 2.07 |
+| servo | n38-core-base | 2/2 | 203.1 | 408 | 6 | 31.8 | 3.01 | 58.0 | 1% | 16% | - | 2.00 |
+| servo | n38-core-0330 | 2/2 | 181.9 | 327 | 5 | 31.6 | 2.86 | 66.0 | 0% | 11% | - | 2.00 |
+| torque | n38-core-base | 2/2 | 180.2 | 30 | 0 | 34.5 | 2.37 | 42.8 | 4% | 12% | - | 4.00 |
+| torque | n38-core-0330 | 2/2 | 174.0 | 60 | 0 | 35.9 | 2.40 | 39.9 | 3% | 15% | - | 3.53 |
+| kronk | n38-core-base | 2/2 | 199.5 | 425 | 7 | 27.1 | 2.71 | 59.4 | 1% | 18% | 17% of ?t | 1.97 |
+| kronk | n38-core-0330 | 2/2 | 172.5 | 367 | 5 | 29.1 | 2.45 | 55.8 | 0% | 13% | - | 1.20 |
+| krump | n38-core-base | 2/2 | 156.0 | 239 | 5 | 28.3 | 2.82 | 60.9 | 9% | 8% | 100% of ?t | 2.37 |
+| krump | n38-core-0330 | 2/2 | 154.3 | 261 | 5 | 29.2 | 2.79 | 60.9 | 7% | 11% | - | 2.00 |
+
+### kite
+
+| boss | label | downed | ttk s | taken | deaths | picks/min | entropy | react t | dead>=2s | idle in reach | lost (of free out-of-reach ticks) | lock s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| king | n38-core-base | 2/2 | 135.8 | 144 | 0 | 21.2 | 3.27 | 64.6 | 0% | 3% | - | 2.65 |
+| king | n38-core-0330 | 2/2 | 135.8 | 144 | 0 | 21.2 | 3.27 | 64.6 | 0% | 3% | - | 2.65 |
+| servo | n38-core-base | 1/2 | 237.1 | 263 | 4 | 28.4 | 3.14 | 58.6 | 1% | 14% | - | 3.57 |
+| servo | n38-core-0330 | 2/2 | 222.4 | 264 | 4 | 28.6 | 3.08 | 62.8 | 0% | 10% | - | 2.38 |
+| torque | n38-core-base | 2/2 | 207.4 | 65 | 0 | 34.6 | 2.71 | 49.1 | 2% | 26% | 92% of ?t | 2.40 |
+| torque | n38-core-0330 | 2/2 | 196.0 | 89 | 0 | 35.2 | 2.65 | 49.7 | 2% | 25% | - | 2.42 |
+| kronk | n38-core-base | 1/2 | 233.8 | 245 | 3 | 22.9 | 2.57 | 73.3 | 1% | 26% | 15% of ?t | 4.40 |
+| kronk | n38-core-0330 | 2/2 | 221.8 | 264 | 4 | 24.2 | 2.62 | 72.0 | 0% | 26% | 100% of ?t | 1.92 |
+| krump | n38-core-base | 0/2 | - | 381 | 12 | 18.8 | 2.23 | 85.1 | 7% | 25% | - | 1.58 |
+| krump | n38-core-0330 | 0/2 | - | 386 | 13 | 21.1 | 2.40 | 77.4 | 1% | 8% | - | 1.75 |
+
+Reading it:
+- The respawn shortens every human-bot fight but Krump's (ttk King 61 -> 54 s, Servo 82 -> 60, Torque 84 -> 67,
+  Kronk 74 -> 64; Krump 56 -> 61 with one more death). Fewer walks back, so the out-of-reach ticks almost
+  vanish ("lost" is `-` = no free out-of-reach tick at all; base had 350-620 a fight, mostly the walk back).
+- Torque against the kiter: base lost 92 % of his out-of-reach free time; now he has none. His instant layer
+  answers the kiter's shots (instant n 0 -> 18; the hugger 0 -> 25): the brain seeing bot shots switched on
+  answers that were dead in every n37 number. The hugger pays twice as much (taken 30 -> 60 hp) and his
+  longest lock falls 4.0 -> 3.5 s.
+- Idle in reach rises for Krump (11 -> 37 %) and Servo (15 -> 22 %). It is not that they stand more: before,
+  Rivet's blade pushed them about and the gauge counted the slide as movement. The honest number is the new
+  one, and it says the suit stands still a third of the time Rivet is in his reach.
+- King's kite rows are identical to the base: no death, no shoot reaction row, and the legacy Gloria rounds do
+  not shove (FightShove only moves `GunHand` rounds), so nothing of this branch reaches that fight.

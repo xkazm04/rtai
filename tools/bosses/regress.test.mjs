@@ -9,7 +9,7 @@ const bot = {
 };
 
 test('a bot block becomes the row cells, old summaries without the n38 gaps show dashes', () => {
-  assert.deepEqual(cells(bot), ['1/2', '58.8', '81', '1', '31.1', '1.50', '7.4', '3%', '21%', '50%', '1.25']);
+  assert.deepEqual(cells(bot), ['1/2', '58.8', '81', '1', '31.1', '1.50', '7.4', '3%', '21%', '50% of ?t', '1.25']);
   const old = { ...bot, feel: { ...bot.feel, idle_in_reach: undefined, lost_target: undefined, longest_lock_s: undefined } };
   assert.deepEqual(cells(old).slice(8), ['-', '-', '-']);
   assert.equal(cells(null).length, HEAD.length - 2);

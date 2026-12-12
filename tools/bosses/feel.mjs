@@ -15,6 +15,15 @@ const weighted = (fs, key, weight) => {
   return total ? +(w.reduce((a, f) => a + f[key] * f[weight], 0) / total).toFixed(3) : null;
 };
 
+/** n38 core: the idle-in-reach ticks by cause (gap, cooldown, free), summed over runs; null on old runs. */
+const whySum = (fs) => {
+  const w = fs.filter((f) => f.idle_why);
+  if (!w.length) return null;
+  const out = {};
+  for (const f of w) for (const [k, n] of Object.entries(f.idle_why)) out[k] = (out[k] || 0) + n;
+  return out;
+};
+
 /** n38 core: the owner's gaps 2 and 4 (BossGaps): idle in reach, lost target, the longest lock. */
 export function gaps(fs) {
   const locks = fs.filter((f) => f.longest_lock_s !== undefined).map((f) => f.longest_lock_s);
@@ -24,6 +33,8 @@ export function gaps(fs) {
     longest_lock_s: locks.length ? Math.max(...locks) : null,
     longest_lock_mean_s: locks.length ? +(locks.reduce((a, c) => a + c, 0) / locks.length).toFixed(2) : null,
     locks_over_2s: locks.length ? fs.reduce((a, f) => a + (f.locks_over_2s ?? 0), 0) : null,
+    free_out_ticks: locks.length ? fs.reduce((a, f) => a + (f.free_out_ticks ?? 0), 0) : null,
+    idle_why: whySum(fs),
   };
 }
 

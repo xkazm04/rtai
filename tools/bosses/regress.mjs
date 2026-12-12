@@ -22,12 +22,13 @@ export function cells(b) {
   return [
     `${b.downed}/${b.n}`, num(b.ttk_mean_s), num(b.taken_mean, 0), String(b.deaths ?? '-'),
     num(f.picks_per_min), num(f.entropy_bits, 2), num(f.react_mean_ticks), pct(f.dead_ge_2s_share),
-    pct(f.idle_in_reach), pct(f.lost_target), num(f.longest_lock_s, 2),
+    pct(f.idle_in_reach), f.lost_target === null || f.lost_target === undefined ? '-'
+      : `${pct(f.lost_target)} of ${f.free_out_ticks ?? '?'}t`, num(f.longest_lock_s, 2),
   ];
 }
 
 export const HEAD = ['boss', 'label', 'downed', 'ttk s', 'taken', 'deaths', 'picks/min', 'entropy', 'react t',
-  'dead>=2s', 'idle in reach', 'lost', 'lock s'];
+  'dead>=2s', 'idle in reach', 'lost (of free out-of-reach ticks)', 'lock s'];
 
 /** The markdown table of one bot over bosses x labels; `read(label, boss)` gives a summary or null. */
 export function table(bot, bosses, labels, read) {
