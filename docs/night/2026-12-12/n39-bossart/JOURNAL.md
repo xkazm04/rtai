@@ -176,3 +176,11 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
   37 of 37 passed (00:33): no digest moved. Lint 22/22 in the hook of abce4c066.
 - The machine sat at 94-100 % CPU from 00:17: every Godot launch waited minutes for the governor.
 - Report written (`REPORT.md`); masters indexed in `gtai-masters/n39/bossart/frames.json` (20 files, 174 MB).
+- 00:25-00:40, while the scenarios queued: Servo's four drone calls got one shared pose (both
+  wings eased back 0.3 rad, the pads spread 1 m wide: "the racks are open"); the wing tables moved
+  to `ServoWingPose` so `ServoStrike` stays under the size cap. Meter: Servo pairs 0.388 -> 0.406,
+  closest 0.133 -> 0.174, wind-up against idle 0.339 -> 0.383; a call against the nearest rotor
+  blow 0.33. Looked at the swarm call's cells off | on: arms wide, wings in a shallow V. Tests 19
+  of 19 (Servo and King selects) at 00:37.
+- King's pose placement takes its scale factor as a parameter (it was derived by a division that
+  would be 0 / 0 for a card not yet placed).

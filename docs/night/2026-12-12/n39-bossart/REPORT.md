@@ -37,7 +37,8 @@ duel ran tick for tick the same as with it off. Journal: `docs/night/2026-12-12/
   just tucked the pads. Now a tell is struck in 0.2 s and held, the vault swings its pads back and
   crouches, and the rack wings (his biggest shape) sweep with the blow: back like a dart for the
   dash, cocked forward for the vault and the slam, a pinwheel for the spin, one wing back with the
-  drawn pad. A perfect parry slaps both wings back.
+  drawn pad. A drone call (swarm, carpet, dive, rack spit) eases both wings back and spreads the
+  pads wide: one "the racks are open" look for all four. A perfect parry slaps both wings back.
 - **Kronk.** Blows unchanged (his claw, jib and magnet already separate them). New: while his
   stance is broken or a parry has him reeling, his trunk is drawn from a generated broken row
   (listing, lamps out, a plate hanging, steam). It is the clearest hurt read of the five.
@@ -53,7 +54,9 @@ duel ran tick for tick the same as with it off. Journal: `docs/night/2026-12-12/
   (3 poses); Servo's wings take a parry; the meter mounts a fresh fight per phase.
 - 9e417ac75 Kronk's broken trunk (1 generated row); King's gestures for the cannon's shots and
   the gang's leap; decisions; the per-boss outline reports.
-- The last commit: this report and the journal's close.
+- 099579144 this report and the journal's close.
+- The last commit: Servo's drone calls open the racks (`ServoWingPose`, split out of
+  `ServoStrike`); the report's Servo numbers.
 
 Tried and replaced:
 - King's slam wind-up at full scale drew him 1.6 times his standing height: re-packed at 0.88.
@@ -64,8 +67,6 @@ Tried and replaced:
   arms rise over the crown): unreliable, dropped; each row's scale is set from its crown width
   and checked on the contact sheet against the n38 row.
 - Kronk's broken row cut into fixed fifths clipped a plate: cut by connected islands instead.
-- Considered and not built: a shared pose for Servo's four drone calls. It needed a file split to
-  stay under the size cap and the machine had no Godot slot left to film it before the close.
 
 Images: 14 of 40 (King 9, Krump suit 3, the general 1, Kronk 1); 13 kept, 1 rejected.
 Provenance: 13 lines in `steam/ai-provenance/2026-12.jsonl`.
@@ -87,7 +88,7 @@ Every row of each boss's duel pools, pairs inside one phase, flag off -> on
 | boss | pairs mean | closest pair | wind-up vs idle | pairs under 0.25 |
 |---|---|---|---|---|
 | King | 0.192 -> 0.300 | 0 -> 0 (cannon shot / shot_b) | 0.335 -> 0.328 | 39 -> 13 of 56 |
-| Servo | 0.280 -> 0.388 | 0.056 -> 0.133 | 0.243 -> 0.339 | 13 -> 2 of 35 |
+| Servo | 0.280 -> 0.406 | 0.056 -> 0.174 | 0.243 -> 0.383 | 13 -> 1 of 35 |
 | Krump | 0.329 -> 0.379 | 0 -> 0.165 | 0.432 -> 0.428 | 3 -> 0 of 21 |
 | Kronk | 0.463 (no change) | 0.082 | 0.478 | 0 of 21 |
 | Torque | 0.592 (no change) | 0.390 | 0.662 | 0 of 18 |
@@ -109,11 +110,11 @@ Pairs that were the problem:
 | Krump | airstrike / megaphone | 0.005 | 0.329 |
 | Krump (general) | sabre cut / backhand | 0.008 | 0.338 |
 | Servo | led dash / vault | 0.153 | 0.394 |
-| Servo | vault / swarm call | 0.151 | 0.316 |
+| Servo | vault / swarm call | 0.151 | 0.361 |
 | Servo | slam / led dash | 0.167 | 0.366 |
 | Servo | thrust / swipe | 0.237 | 0.382 |
 
-Strike against its own wind-up (mean): Servo 0.388 -> 0.456, Krump 0.506 -> 0.528, King 0.345 ->
+Strike against its own wind-up (mean): Servo 0.388 -> 0.463, Krump 0.506 -> 0.528, King 0.345 ->
 0.335. Recovery against strike: Krump 0.382 -> 0.440 (the spent cell).
 
 What the measure is and is not: outlines only, at one tick, the body alone. It cannot see
@@ -128,8 +129,10 @@ built), and a later run leaked Krump's phase 3 into phase 1; the fixes are in th
    of it. Shunt against ram is 0.16, spin against volley 0.11, and the cannon's three rows are
    one shape. The tells there are motion (rocking, the cannon's swivel and glow) plus the new
    gesture; I would not trust a first-time player to tell a shunt from a ram without the zone.
-2. **Servo's drone calls** (swarm, carpet, dive, rack spit: 0.16-0.25 among themselves). They
-   are read from the drones and the marks they paint, not from him. His rotor blows now read.
+2. **Servo's drone calls among themselves** (carpet against rack spit 0.235: they share one
+   look on purpose). Which call it is you read from the drones and the marks they paint, not from
+   him; that a call is coming, and every rotor blow, now reads from him (the nearest call to
+   any rotor blow is 0.33).
 3. **King on foot.** Good except the jab's two hands (one shape by design) and toss / decree at
    0.24 (an arm up against a megaphone up; the megaphone is big enough at game zoom).
 4. **Kronk.** Reads by claw, jib and magnet (nothing under 0.25); one facing of claw jab against
@@ -153,6 +156,9 @@ built), and a later run leaked Krump's phase 3 into phase 1; the fixes are in th
   94-100 % CPU through the close and each Godot launch waited minutes for a slot.
 - Unit: `node tools/tests/run_unit.mjs --changed=main`: 305 passed, 0 failed (00:19, tree
   9e417ac75). The full suite was not run, so the three known city DLL failures were not in the set.
+  After that run only Servo's call pose and a parameter of King's pose placement changed:
+  `--select=test_servo_poses,test_servo_windups,test_king_blow_poses,test_king_pose_card`
+  19 passed, 0 failed (00:37).
 - Lint: all 22 checks pass (the full lint in the hook of abce4c066; the staged lint of 9e417ac75:
   21 of 21). Tool tests: the 8 tests of `tools/bossart/` run in lint's tool-tests.
 - Filmed with the flag on and off at the same seed: King (from phase 2), Krump, Servo, the
@@ -190,7 +196,6 @@ built), and a later run leaked Krump's phase 3 into phase 1; the fixes are in th
 
 - Play the five duels with zones off: no person has yet (the bots time everything).
 - The gang riders' tells (call 3); a one-arm jab pair for King so left and right hands differ.
-- A shared "racks open, arms wide" pose for Servo's drone calls.
 - Torque's three kick rows from the n38 x-tells art brief (his spin still has no shin).
 - Kronk: a trunk row per blow family (reach, slam, sweep), now that a second trunk sheet is wired.
 - The pose meter in the evidence gate with a floor per boss (0.25 holds for Krump, Kronk, Torque).

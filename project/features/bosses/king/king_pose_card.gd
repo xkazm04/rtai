@@ -109,22 +109,24 @@ static func step(rig: CutRig, pose: Pose, blow: int = -1) -> void:
 	if own != null:
 		spr.vframes = KingBlowPoses.ROWS.size()
 		spr.frame = blow * COLS + card.frame % COLS
-		_place(spr, card, scale * k * KingBlowPoses.K, KingBlowPoses.ANCHOR)
+		_place(spr, card, scale, k * KingBlowPoses.K, KingBlowPoses.ANCHOR)
 	else:
 		spr.vframes = 1 if reel != null else ROWS
 		spr.frame = (0 if reel != null else int(pose)) * COLS + card.frame % COLS
-		_place(spr, card, scale * k, ANCHOR)
+		_place(spr, card, scale, k, ANCHOR)
 	card.scale = Vector2.ZERO  # hidden: its print ignores alpha, and others read its `visible`
 
 
-## The pose cell's hem (`anchor`, px in its cell) on the bust card's hem, drawn at `scale`.
-static func _place(spr: Sprite2D, card: Sprite2D, scale: Vector2, anchor: Vector2) -> void:
+## The pose cell's hem (`anchor`, px in its cell) on the bust card's hem, drawn at the card's
+## `scale` x `k`.
+static func _place(
+	spr: Sprite2D, card: Sprite2D, scale: Vector2, k: float, anchor: Vector2
+) -> void:
 	var hem_below: float = card.texture.get_height() + card.offset.y  # under the card's origin
-	var k: float = scale.x / card.get_meta(META, scale).x
 	spr.offset = -anchor + Vector2(0.0, hem_below / k)
 	spr.position = card.position
 	spr.rotation = card.rotation
-	spr.scale = scale
+	spr.scale = scale * k
 	spr.flip_h = card.flip_h
 	spr.material = card.material  # the print look (and the hit flash) as the card's
 	spr.visible = true

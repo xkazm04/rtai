@@ -12,10 +12,10 @@
     2,
     3
    ],
-   "windup_idle": 0.22,
-   "strike_windup": 0.36,
-   "recover_idle": 0.261,
-   "recover_strike": 0.131
+   "windup_idle": 0.394,
+   "strike_windup": 0.389,
+   "recover_idle": 0.268,
+   "recover_strike": 0.172
   },
   {
    "id": "dive_call",
@@ -25,10 +25,10 @@
     2,
     3
    ],
-   "windup_idle": 0.217,
-   "strike_windup": 0.419,
-   "recover_idle": 0.307,
-   "recover_strike": 0.223
+   "windup_idle": 0.4,
+   "strike_windup": 0.444,
+   "recover_idle": 0.322,
+   "recover_strike": 0.27
   },
   {
    "id": "pad_slam",
@@ -51,10 +51,10 @@
     2,
     3
    ],
-   "windup_idle": 0.278,
-   "strike_windup": 0.259,
-   "recover_idle": 0.311,
-   "recover_strike": 0.12
+   "windup_idle": 0.398,
+   "strike_windup": 0.273,
+   "recover_idle": 0.318,
+   "recover_strike": 0.15
   },
   {
    "id": "rotor_backhand",
@@ -181,30 +181,18 @@
     2,
     3
    ],
-   "windup_idle": 0.265,
-   "strike_windup": 0.338,
-   "recover_idle": 0.291,
-   "recover_strike": 0.146
+   "windup_idle": 0.403,
+   "strike_windup": 0.361,
+   "recover_idle": 0.295,
+   "recover_strike": 0.186
   }
  ],
  "pairs": [
   {
-   "a": "dive_call",
-   "b": "rotor_dash_vent",
-   "mean": 0.158,
-   "min": 0.133
-  },
-  {
    "a": "carpet_call",
    "b": "rack_spit",
-   "mean": 0.231,
-   "min": 0.173
-  },
-  {
-   "a": "rack_spit",
-   "b": "rotor_backstep",
-   "mean": 0.251,
-   "min": 0.184
+   "mean": 0.235,
+   "min": 0.174
   },
   {
    "a": "rotor_swipe",
@@ -219,16 +207,16 @@
    "min": 0.266
   },
   {
-   "a": "rotor_vault",
-   "b": "swarm_call",
-   "mean": 0.316,
-   "min": 0.289
-  },
-  {
    "a": "rotor_lance",
    "b": "rotor_vault",
    "mean": 0.317,
    "min": 0.281
+  },
+  {
+   "a": "rotor_spin",
+   "b": "swarm_call",
+   "mean": 0.327,
+   "min": 0.28
   },
   {
    "a": "rotor_spin",
@@ -237,10 +225,16 @@
    "min": 0.309
   },
   {
-   "a": "carpet_call",
+   "a": "rack_spit",
    "b": "rotor_backstep",
-   "mean": 0.349,
-   "min": 0.292
+   "mean": 0.344,
+   "min": 0.271
+  },
+  {
+   "a": "dive_call",
+   "b": "rotor_dash_vent",
+   "mean": 0.348,
+   "min": 0.326
   },
   {
    "a": "pad_slam",
@@ -249,28 +243,22 @@
    "min": 0.295
   },
   {
-   "a": "pad_slam",
-   "b": "swarm_call",
-   "mean": 0.359,
-   "min": 0.293
-  },
-  {
    "a": "rotor_lance",
    "b": "swarm_call",
    "mean": 0.361,
-   "min": 0.328
+   "min": 0.341
+  },
+  {
+   "a": "rotor_vault",
+   "b": "swarm_call",
+   "mean": 0.361,
+   "min": 0.342
   },
   {
    "a": "pad_slam",
    "b": "rotor_dash_lead",
    "mean": 0.366,
    "min": 0.332
-  },
-  {
-   "a": "rotor_spin",
-   "b": "swarm_call",
-   "mean": 0.374,
-   "min": 0.335
   },
   {
    "a": "rotor_lance",
@@ -283,12 +271,6 @@
    "b": "rotor_spin",
    "mean": 0.389,
    "min": 0.364
-  },
-  {
-   "a": "rotor_swipe",
-   "b": "swarm_call",
-   "mean": 0.389,
-   "min": 0.356
   },
   {
    "a": "rotor_dash_lead",
@@ -333,16 +315,28 @@
    "min": 0.399
   },
   {
-   "a": "rotor_dash_lead",
+   "a": "pad_slam",
    "b": "swarm_call",
-   "mean": 0.43,
-   "min": 0.403
+   "mean": 0.426,
+   "min": 0.369
+  },
+  {
+   "a": "rotor_swipe",
+   "b": "swarm_call",
+   "mean": 0.426,
+   "min": 0.388
   },
   {
    "a": "rotor_backhand",
    "b": "rotor_dash_lead",
    "mean": 0.435,
    "min": 0.419
+  },
+  {
+   "a": "carpet_call",
+   "b": "rotor_backstep",
+   "mean": 0.445,
+   "min": 0.399
   },
   {
    "a": "rotor_dash_lead",
@@ -357,16 +351,10 @@
    "min": 0.435
   },
   {
-   "a": "carpet_call",
-   "b": "rotor_hop",
-   "mean": 0.472,
-   "min": 0.415
-  },
-  {
-   "a": "rack_spit",
-   "b": "rotor_hop",
+   "a": "rotor_dash_lead",
+   "b": "swarm_call",
    "mean": 0.474,
-   "min": 0.383
+   "min": 0.456
   },
   {
    "a": "rotor_backhand",
@@ -382,25 +370,37 @@
   },
   {
    "a": "rotor_backhand",
-   "b": "swarm_call",
-   "mean": 0.488,
-   "min": 0.464
-  },
-  {
-   "a": "rotor_backhand",
    "b": "rotor_spin",
    "mean": 0.492,
    "min": 0.459
+  },
+  {
+   "a": "rack_spit",
+   "b": "rotor_hop",
+   "mean": 0.497,
+   "min": 0.402
+  },
+  {
+   "a": "carpet_call",
+   "b": "rotor_hop",
+   "mean": 0.501,
+   "min": 0.441
   },
   {
    "a": "rotor_backstep",
    "b": "rotor_hop",
    "mean": 0.505,
    "min": 0.472
+  },
+  {
+   "a": "rotor_backhand",
+   "b": "swarm_call",
+   "mean": 0.516,
+   "min": 0.492
   }
  ],
- "pair_mean": 0.388,
- "pair_min": 0.133,
- "windup_idle_mean": 0.339,
+ "pair_mean": 0.406,
+ "pair_min": 0.174,
+ "windup_idle_mean": 0.383,
  "windup_idle_min": 0.184
 }

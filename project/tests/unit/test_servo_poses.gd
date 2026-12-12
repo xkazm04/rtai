@@ -85,6 +85,19 @@ func test_the_wings_sweep_with_the_blow() -> void:
 	assert_eq(ServoStrike.sweep(idle, 1.0), 0.0, "between blows the wings are square")
 
 
+func test_a_drone_call_opens_the_racks() -> void:
+	BossPoseFlag.forced = 1
+	var summon: BossFight = _told(&"swarm_call", ServoStrike.SNAP_TICKS)
+	var side: Vector2 = summon.body.facing.orthogonal()
+	assert_almost_eq(ServoStrike.sweep(summon, 1.0), 0.3, 0.001, "both wings ease back")
+	assert_eq(ServoStrike.sweep(summon, -1.0), ServoStrike.sweep(summon, 1.0))
+	assert_almost_eq(_pad(summon, 1.0).dot(side), ServoWingPose.CALL_OUT_M, 0.001, "pads wide")
+	assert_almost_eq(_pad(summon, -1.0).dot(side), -ServoWingPose.CALL_OUT_M, 0.001)
+	BossPoseFlag.forced = 0
+	var plain: BossFight = _told(&"swarm_call", ServoStrike.SNAP_TICKS)
+	assert_eq(_pad(plain, 1.0), Vector2.ZERO, "off: a call never moved a pad")
+
+
 func test_off_the_wings_never_move() -> void:
 	BossPoseFlag.forced = 0
 	var dash: BossFight = _told(&"rotor_dash_lead", ServoStrike.SNAP_TICKS)

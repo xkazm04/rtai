@@ -18,14 +18,14 @@ krump: pairs 0.329 -> 0.379; closest 0 -> 0.165; vs idle 0.432 -> 0.428; pairs u
   backhand / fist_jab: 0.407 -> 0.407
   fist_jab / stomp: 0.406 -> 0.406
   strike vs wind-up mean 0.506 -> 0.528; recovery vs strike mean 0.382 -> 0.440
-servo: pairs 0.28 -> 0.388; closest 0.056 -> 0.133; vs idle 0.243 -> 0.339; pairs under 0.10: 0 -> 0 of 35; under 0.25: 13 -> 2
+servo: pairs 0.28 -> 0.406; closest 0.056 -> 0.174; vs idle 0.243 -> 0.383; pairs under 0.10: 0 -> 0 of 35; under 0.25: 13 -> 1
   rotor_dash_lead / rotor_vault: 0.153 -> 0.394
-  rotor_vault / swarm_call: 0.151 -> 0.316
+  rotor_vault / swarm_call: 0.151 -> 0.361
   rotor_spin / rotor_vault: 0.241 -> 0.338
   rotor_dash_lead / rotor_swipe: 0.284 -> 0.412
   pad_slam / rotor_dash_lead: 0.167 -> 0.366
   rotor_lance / rotor_swipe: 0.237 -> 0.382
-  carpet_call / rack_spit: 0.243 -> 0.231
-  strike vs wind-up mean 0.388 -> 0.456; recovery vs strike mean 0.253 -> 0.271
+  carpet_call / rack_spit: 0.243 -> 0.235
+  strike vs wind-up mean 0.388 -> 0.463; recovery vs strike mean 0.253 -> 0.283
 kronk: pairs 0.463; closest 0.082; vs idle 0.478; pairs under 0.25: 0 of 21
 torque: pairs 0.592; closest 0.39; vs idle 0.662; pairs under 0.25: 0 of 18
