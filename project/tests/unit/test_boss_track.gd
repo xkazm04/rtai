@@ -109,3 +109,64 @@ func test_crane_respects_the_actual_boom_length() -> void:
 	assert_eq(f.origin, Vector2.RIGHT * 12.0)
 	_step(f, Vector2.RIGHT * 1.0)
 	assert_almost_eq(f.origin.x, 3.2, 0.001)
+
+
+func test_checked_swing_has_a_short_punishable_step_and_no_completion_signal() -> void:
+	var f: BossFight = _tracked(&"king")
+	f.moves = BossMoves.new()
+	var a: BossAttack = f.spec.attacks[&"press_jab"]
+	var at: Vector2 = Vector2.RIGHT * 3.0
+	watch_signals(f)
+	f.begin(a, at)
+	var ready: int = f.ready_at[a.id]
+	for i: int in a.windup - 19:
+		_step(f, at)
+	assert_eq(f.state, BossFight.State.WINDUP)
+	at = Vector2.RIGHT * 8.0
+	_step(f, at)
+	assert_eq(f.state, BossFight.State.CHECK)
+	assert_false(f.locked)
+	assert_almost_eq(f.hurt(1.0), a.punish_k, 0.001)
+	assert_eq(f.track.row.check_ticks, 21)
+	for i: int in 20:
+		var before: Vector2 = f.body.pos
+		_step(f, at)
+		assert_eq(f.state, BossFight.State.CHECK)
+		assert_ne(before, f.body.pos)
+	_step(f, at)
+	assert_eq(f.state, BossFight.State.IDLE)
+	assert_eq(f.ready_at[a.id], ready)
+	assert_signal_not_emitted(f, "attack_active")
+	assert_signal_not_emitted(f, "attack_recovered")
+	assert_eq(f.brain.chain_from, &"")
+
+
+func test_charge_reach_is_swept_contact_limited_by_active_ticks() -> void:
+	var f: BossFight = _tracked(&"king")
+	f.body.radius_m = 1.0
+	var a: BossAttack = f.spec.attacks[&"royal_charge"]
+	a.width_m = 1.0
+	a.active = 12  # 15 m/s for 12 ticks, plus 1.0 + 0.5 + 0.5 contact
+	f.begin(a, Vector2.RIGHT * 3.0)
+	assert_true(BossTrackCheck.reaches(f, Vector2(5.0, 0.0), 0.5))
+	assert_false(BossTrackCheck.reaches(f, Vector2(5.01, 0.0), 0.5))
+	assert_false(BossTrackCheck.reaches(f, Vector2(2.0, 2.01), 0.5))
+	a.active = 120
+	assert_false(BossTrackCheck.reaches(f, Vector2(15.1, 0.0), 0.5))
+
+
+func test_aborted_slam_cannot_leave_a_stuck_magnet() -> void:
+	var f: BossFight = _tracked(&"kronk")
+	var crane: KronkMoves = f.moves as KronkMoves
+	f.begin(f.spec.attacks[&"magnet_slam"], Vector2.RIGHT * 6.0)
+	while f.state == BossFight.State.WINDUP:
+		_step(f, Vector2.RIGHT * 21.0)
+	assert_eq(f.state, BossFight.State.CHECK)
+	_step(f, Vector2.RIGHT * 21.0)
+	assert_false(crane.magnet.stuck)
+
+
+func test_a_feint_or_drone_call_can_still_play_out_of_range() -> void:
+	var f: BossFight = _tracked(&"servo")
+	f.begin(f.spec.attacks[&"rack_spit"], Vector2.RIGHT)
+	assert_true(BossTrackCheck.reaches(f, Vector2.LEFT * 40.0, 0.5))

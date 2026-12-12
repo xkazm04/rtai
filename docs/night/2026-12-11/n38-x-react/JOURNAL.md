@@ -47,3 +47,26 @@ passed. Initial lint flagged the new dev folder. Renamed it boss_attention
 and recorded the 168-line standalone probe in the debt ledger. No baseline edit.
 Full lint rerun passed all 22 checks. Next, stop a tell if the plant cannot
 cover Rivet and measure the cost in cancelled attacks.
+
+### Cycle 2 — check a lost swing
+
+02:01. King with the turn alone (seeds 1–2) still loses 11 of 101 kite and 12 of
+108 orbit activations before the plant. In the phase 2 kite film he winds up
+royal_charge at 21.9 m, locks at 18 m, spends 54 ticks driving a 13 m attack
+and slides to a stop looking at Rivet across the street. Check the actual
+swept reach, then pull the blow before it can fire if the target has escaped.
+No follow, hit, parry or magnet stuck in the ground for the aborted swing.
+
+02:52. Kept CHECK (15–27 ticks, by boss). Its first third pulls the foot across,
+then the body steps in. King's first charge stops at tick 103 and he offers a
+coin toss at 157 instead. The visible scuff and change of direction are there
+but starting a charge this far out is still wasteful. Keep the deliberate
+Servo vault over a reachable player. Unit 2,254, scenarios 44, lint 22 green.
+
+King (same two seeds) pre-plant losses that whiffed fell to zero in all three
+styles. The kite still avoided 48/93 active blows. 14 checks against kite and
+8 against orbit. Torque's two orbit runs checked 60 with 195 activations.
+No observed post-plant drift on King, Torque or Krump. A bad result on Krump
+humanduel seed 1 was more urgent. HP stuck at .27 after ejection, 11,903 ticks
+of calm through the cap. Investigate with a take before writing the movement.
+No assumption yet that this is a regression.

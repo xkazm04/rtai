@@ -15,7 +15,7 @@ signal attack_recovered(attack: StringName)
 signal adds_wanted(archetype: StringName, count: int)
 signal defeated
 
-enum State { IDLE, WINDUP, ACTIVE, RECOVER, TRANSITION, DEFEATED, DOWN }
+enum State { IDLE, WINDUP, ACTIVE, RECOVER, TRANSITION, DEFEATED, DOWN, CHECK }
 
 ## A stun dazes a boss this many ticks at most (0.6 s: a read, never a lock-down).
 const DAZE_MAX: int = 36
@@ -110,8 +110,8 @@ func step(tick: int, target: Vector2, target_r: float, open: bool = true) -> flo
 			if t >= attack.recovery:
 				attack_recovered.emit(attack.id)
 				_after_attack()
-		State.DOWN:
-			if t >= down_ticks:
+		State.DOWN, State.CHECK:
+			if t >= (down_ticks if state == State.DOWN else track.row.check_ticks):
 				_after_attack()
 		State.TRANSITION:
 			if t >= spec.phases[_pending].transition:
@@ -154,7 +154,7 @@ func cut_short() -> void:
 func hurt(amount: float) -> float:
 	if state == State.TRANSITION or state == State.DEFEATED or amount <= 0.0:
 		return 0.0
-	if state == State.RECOVER and t <= attack.punish:
+	if state in [State.RECOVER, State.CHECK] and t <= attack.punish:
 		amount *= attack.punish_k
 	elif state == State.DOWN:
 		amount *= down_k
@@ -234,6 +234,9 @@ func begin(a: BossAttack, target: Vector2) -> void:
 
 
 func _step_windup(target: Vector2) -> void:
+	if track != null and track.lost:
+		_enter(State.CHECK)
+		return
 	if not locked and track == null:
 		BossTurn.track(self, target)
 		locked = t >= attack.windup - attack.lock and not plant_no_lock

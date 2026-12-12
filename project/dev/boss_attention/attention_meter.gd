@@ -51,7 +51,7 @@ func telemetry() -> Dictionary:
 
 
 func _wait(f: BossFight, dist: float) -> void:
-	if f.dazed > 0 or f.state not in [BossFight.State.IDLE, BossFight.State.RECOVER]:
+	if f.dazed > 0 or f.state not in BossMeter.BETWEEN:
 		return
 	for id: StringName in f.spec.phases[f.phase].attacks:
 		var a: BossAttack = f.spec.attacks[id]
@@ -115,10 +115,10 @@ func _blow(f: BossFight, r: Fighter) -> void:
 			_add("outside")
 		if not _covers(f, r):
 			_add("empty")
+	if f.state == BossFight.State.CHECK and f.t == 0:
+		_add("cancel")
 	if f.state == BossFight.State.RECOVER and f.t == 0:
-		if _state == BossFight.State.WINDUP:
-			_add("cancel")
-		elif not f.landed and not f.was_met:
+		if not f.landed and not f.was_met:
 			_add("whiff")
 			if _bad:
 				_add("lost_whiff")

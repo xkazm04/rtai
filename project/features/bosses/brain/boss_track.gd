@@ -7,6 +7,7 @@ const FLAG: String = "--boss-track"
 
 var row: BossTrackRow
 var planted: bool = false
+var lost: bool = false
 var _point: Vector2 = Vector2.ZERO
 var _aim: Vector2 = Vector2.RIGHT
 var _began: int = -1
@@ -31,6 +32,7 @@ func begin(f: BossFight, target: Vector2) -> void:
 		return
 	_began = f.now()
 	planted = false
+	lost = false
 	var read: BossRead = f.brain.seen
 	var at: Vector2 = f.body.pos + read.rel if read.dist > 0.0 else target
 	var reach: float = _follow(f, at)
@@ -55,8 +57,12 @@ func tick(f: BossFight, target: Vector2, radius: float) -> float:
 	if following:
 		f.origin = BossTrackSpot.place(f, reach)
 		if planted:
+			lost = not BossTrackCheck.reaches(f, target, radius)
+			planted = not lost
 			_point = f.origin
 			_aim = f.aim
+	elif f.state == BossFight.State.CHECK:
+		BossTrackCheck.step(f, target, row)
 	elif planted and f.state in [BossFight.State.WINDUP, BossFight.State.ACTIVE]:
 		f.origin = _point
 		f.aim = _aim
@@ -66,6 +72,7 @@ func tick(f: BossFight, target: Vector2, radius: float) -> float:
 func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(_began)
 	out.put_8(int(planted))
+	out.put_8(int(lost))
 	out.put_float(_point.x)
 	out.put_float(_point.y)
 	out.put_float(_aim.angle())

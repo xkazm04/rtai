@@ -22,3 +22,13 @@ static func place(f: BossFight, distance: float) -> Vector2:
 	if f.moves is KrumpMoves and a.id == KrumpMoves.AIRSTRIKE:
 		return at + f.aim * distance
 	return f.origin if f.locked else at
+
+
+static func riding(f: BossFight) -> bool:
+	var car: KingMoves = f.moves as KingMoves
+	return car != null and car.drive.on() and f.phase < car.foot_phase
+
+
+static func vault(f: BossFight) -> bool:
+	var m: ServoMoves = f.moves as ServoMoves
+	return m != null and m.duel != null and m.duel.kit.kind(f.attack.id) == ServoKit.VAULT
