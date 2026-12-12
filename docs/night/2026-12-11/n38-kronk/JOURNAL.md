@@ -242,3 +242,15 @@ middle, lock and blow:
 - The pull (`b5_...`): the disc glows live with its field rings round it, and the drag's field lines tie Rivet
   to it. It reads without the 30 m fan.
 - The sweep (`b6_...`): the magnet swings low out to one side before it crosses. It reads.
+
+## 04:00 tried and reverted: a longer reel (reel_s 1.2, n38-c9)
+
+Idea: if the parry's reel is longer, the parrier should kill faster. Measured on duel and humanduel, seeds 1-3,
+c6 (reel 0.8) in brackets:
+- duel: ttk 70.4 (67.5), taken 27.1 (32.2).
+- humanduel: ttk 71.1 (70.4), taken 163.8 (174.5).
+- Dead stretches of 2 s or more appeared: 5 for duel and 6 for humanduel.
+
+The duel bot does not use the extra 0.4 s. Its own swing cadence caps its damage, so a longer reel only adds
+calm. Reverted to 0.8. Defence pays on Kronk in damage taken (about 30 against 165-175) and in stance breaks;
+it does not pay in time-to-kill by more than seed noise. Gap 5 says not to chase ttk, so I leave it there.
