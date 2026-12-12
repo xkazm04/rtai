@@ -358,3 +358,9 @@ kite bot in rush hour, seed 1): the hop's violet rims plus the line to its landi
 sampled frame (a 24-tick window), so it is pinned by `test_servo_glint` and its radius raised 0.14 -> 0.24 m.
 Rejected: a shadow growing at the landing point before he is over it (nothing casts it).
 
+## Second close (08:14-08:37)
+
+Changed tests 637 passed, 0 failed; scenarios 71/71; full lint 22/22 (in the c13 commit hook). Final full fight
+refilmed with the c12-c13 tells (`final_full_fight_humanduel_32.mp4`), `frames.json` updated (9 takes). The sim has
+not changed since cycle 11 (cycles 12-13 are render only), so the cycle 11 numbers are the final ones.
+
