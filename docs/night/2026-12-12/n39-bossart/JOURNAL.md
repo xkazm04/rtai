@@ -184,3 +184,7 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
   of 19 (Servo and King selects) at 00:37.
 - King's pose placement takes its scale factor as a parameter (it was derived by a division that
   would be 0 / 0 for a card not yet placed).
+- 00:40-00:46: the worst-ranked phase once more. On the throne King's gesture is drawn 18 %
+  bigger from the hem up (`KingBlowPoses.RIDE_GROW`): he rises into it. Filmed from phase 1
+  (700 ticks, seed 1): the megaphone, the T and the raised arm now clear the car's roof line.
+  Meter: shunt / ram 0.156 -> 0.169, spin / volley 0.112 -> 0.142. Still the weakest phase.

@@ -77,12 +77,14 @@ static func sheet(pitch: int, dir: String = DIR) -> Texture2D:
 
 ## The n38 pose of the fight's beat, or under --boss-poses the blow's own row (n39).
 static func show(rig: CutRig, f: BossFight, riding: bool = false) -> void:
-	step(rig, pose_of(f, riding), KingBlowPoses.row_of(f, riding))
+	var row: int = KingBlowPoses.row_of(f, riding)
+	step(rig, pose_of(f, riding), row, KingBlowPoses.grow_of(row, riding))
 
 
 ## After the bust card is placed, dressed and posed (KingFooting.drive): the pose card over it.
-## `blow` (n39, --boss-poses): the blow's own row of KingBlowPoses' sheet, or -1.
-static func step(rig: CutRig, pose: Pose, blow: int = -1) -> void:
+## `blow` (n39, --boss-poses): the blow's own row of KingBlowPoses' sheet, or -1; `grow`: that
+## row's scale over the n38 poses' (KingBlowPoses.grow_of).
+static func step(rig: CutRig, pose: Pose, blow: int = -1, grow: float = 1.0) -> void:
 	var card: Sprite2D = rig.head_card
 	if card == null:
 		return
@@ -109,7 +111,7 @@ static func step(rig: CutRig, pose: Pose, blow: int = -1) -> void:
 	if own != null:
 		spr.vframes = KingBlowPoses.ROWS.size()
 		spr.frame = blow * COLS + card.frame % COLS
-		_place(spr, card, scale, k * KingBlowPoses.K, KingBlowPoses.ANCHOR)
+		_place(spr, card, scale, k * grow, KingBlowPoses.ANCHOR)
 	else:
 		spr.vframes = 1 if reel != null else ROWS
 		spr.frame = (0 if reel != null else int(pose)) * COLS + card.frame % COLS

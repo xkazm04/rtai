@@ -116,3 +116,9 @@ func test_on_the_throne_each_car_blow_has_his_gesture() -> void:
 	f.state = BossFight.State.RECOVER
 	f.t = 1
 	assert_eq(KingBlowPoses.row_of(f, true), -1, "on the throne he sits back at once")
+
+
+func test_on_the_throne_he_rises_into_his_gesture() -> void:
+	assert_eq(KingBlowPoses.grow_of(2, false), KingBlowPoses.K, "on foot: as drawn")
+	assert_eq(KingBlowPoses.grow_of(-1, true), KingBlowPoses.K, "no row: the n38 pose's scale")
+	assert_gt(KingBlowPoses.grow_of(2, true), KingBlowPoses.K, "a throne gesture is drawn bigger")

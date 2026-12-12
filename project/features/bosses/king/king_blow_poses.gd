@@ -48,6 +48,9 @@ const RIDE_STYLE: Dictionary[StringName, StringName] = {
 	&"board_swat": &"decree",
 	&"gang_leap": &"decree",
 }
+## On the throne he RISES into his gesture: the row is drawn this much bigger from the hem up
+## (the car is most of his outline there, so the gesture has to be seen over it).
+const RIDE_GROW: float = 1.18
 ## A blow that strikes in another family's row: the shrug (his break-out shove after a stream of
 ## hits) coils as in n38 and then throws both arms wide, the crush's T.
 const STRIKES_AS: Dictionary[StringName, String] = {&"royal_shrug": "crush/windup"}
@@ -88,6 +91,11 @@ static func row_of(f: BossFight, riding: bool) -> int:
 	if not riding and f.state == BossFight.State.RECOVER:
 		striking = f.t <= _follow(f, style)
 	return ROWS.find("%s/strike" % style) if striking else -1
+
+
+## The scale of row `row` over the n38 poses': he rises on the throne, stands as drawn on foot.
+static func grow_of(row: int, riding: bool) -> float:
+	return K * (RIDE_GROW if riding and row >= 0 else 1.0)
 
 
 static func _follow(f: BossFight, style: StringName) -> int:

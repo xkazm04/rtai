@@ -12,10 +12,10 @@
     2,
     3
    ],
-   "windup_idle": 0.069,
-   "strike_windup": 0.131,
+   "windup_idle": 0.144,
+   "strike_windup": 0.163,
    "recover_idle": 0.044,
-   "recover_strike": 0.138
+   "recover_strike": 0.159
   },
   {
    "id": "bumper_shunt",
@@ -25,8 +25,8 @@
     2,
     3
    ],
-   "windup_idle": 0.406,
-   "strike_windup": 0.27,
+   "windup_idle": 0.402,
+   "strike_windup": 0.277,
    "recover_idle": 0.384,
    "recover_strike": 0.174
   },
@@ -38,10 +38,10 @@
     2,
     3
    ],
-   "windup_idle": 0.393,
-   "strike_windup": 0.288,
+   "windup_idle": 0.379,
+   "strike_windup": 0.323,
    "recover_idle": 0.36,
-   "recover_strike": 0.254
+   "recover_strike": 0.296
   },
   {
    "id": "coin_shot",
@@ -51,8 +51,8 @@
     2,
     3
    ],
-   "windup_idle": 0.37,
-   "strike_windup": 0.121,
+   "windup_idle": 0.344,
+   "strike_windup": 0.145,
    "recover_idle": 0.342,
    "recover_strike": 0.116
   },
@@ -64,8 +64,8 @@
     2,
     3
    ],
-   "windup_idle": 0.37,
-   "strike_windup": 0.121,
+   "windup_idle": 0.344,
+   "strike_windup": 0.145,
    "recover_idle": 0.342,
    "recover_strike": 0.116
   },
@@ -90,8 +90,8 @@
     2,
     3
    ],
-   "windup_idle": 0.37,
-   "strike_windup": 0.137,
+   "windup_idle": 0.344,
+   "strike_windup": 0.158,
    "recover_idle": 0.342,
    "recover_strike": 0.13
   },
@@ -155,8 +155,8 @@
     2,
     3
    ],
-   "windup_idle": 0.396,
-   "strike_windup": 0.276,
+   "windup_idle": 0.4,
+   "strike_windup": 0.294,
    "recover_idle": 0.359,
    "recover_strike": 0.148
   },
@@ -252,52 +252,52 @@
    "min": 0.013
   },
   {
-   "a": "coin_shot",
-   "b": "gang_leap",
-   "mean": 0.056,
-   "min": 0.037
-  },
-  {
    "a": "coin_shot_b",
    "b": "gang_leap",
-   "mean": 0.056,
-   "min": 0.037
+   "mean": 0.072,
+   "min": 0.058
   },
   {
    "a": "coin_volley",
    "b": "gang_leap",
-   "mean": 0.056,
-   "min": 0.037
+   "mean": 0.072,
+   "min": 0.059
+  },
+  {
+   "a": "coin_shot",
+   "b": "gang_leap",
+   "mean": 0.073,
+   "min": 0.058
   },
   {
    "a": "car_spin",
    "b": "coin_shot",
-   "mean": 0.112,
-   "min": 0.053
+   "mean": 0.142,
+   "min": 0.085
   },
   {
    "a": "car_spin",
    "b": "coin_shot_b",
-   "mean": 0.112,
-   "min": 0.053
+   "mean": 0.142,
+   "min": 0.085
   },
   {
    "a": "car_spin",
    "b": "coin_volley",
-   "mean": 0.112,
-   "min": 0.053
+   "mean": 0.142,
+   "min": 0.085
   },
   {
    "a": "car_spin",
    "b": "gang_leap",
-   "mean": 0.13,
-   "min": 0.092
+   "mean": 0.145,
+   "min": 0.111
   },
   {
    "a": "bumper_shunt",
    "b": "hunt_ram",
-   "mean": 0.156,
-   "min": 0.111
+   "mean": 0.169,
+   "min": 0.128
   },
   {
    "a": "coin_toss",
@@ -398,26 +398,20 @@
   {
    "a": "coin_shot",
    "b": "hunt_ram",
-   "mean": 0.343,
-   "min": 0.218
+   "mean": 0.341,
+   "min": 0.238
   },
   {
    "a": "coin_shot_b",
    "b": "hunt_ram",
-   "mean": 0.343,
-   "min": 0.218
+   "mean": 0.341,
+   "min": 0.238
   },
   {
    "a": "coin_volley",
    "b": "hunt_ram",
-   "mean": 0.343,
-   "min": 0.217
-  },
-  {
-   "a": "gang_leap",
-   "b": "hunt_ram",
-   "mean": 0.347,
-   "min": 0.221
+   "mean": 0.341,
+   "min": 0.238
   },
   {
    "a": "press_crush",
@@ -432,34 +426,28 @@
    "min": 0.281
   },
   {
-   "a": "board_swat",
-   "b": "gang_leap",
-   "mean": 0.365,
-   "min": 0.345
-  },
-  {
-   "a": "car_spin",
+   "a": "gang_leap",
    "b": "hunt_ram",
-   "mean": 0.375,
-   "min": 0.23
+   "mean": 0.363,
+   "min": 0.225
   },
   {
    "a": "board_swat",
    "b": "coin_shot",
-   "mean": 0.38,
-   "min": 0.361
+   "mean": 0.373,
+   "min": 0.346
   },
   {
    "a": "board_swat",
    "b": "coin_shot_b",
-   "mean": 0.38,
-   "min": 0.361
+   "mean": 0.373,
+   "min": 0.346
   },
   {
    "a": "board_swat",
    "b": "coin_volley",
-   "mean": 0.38,
-   "min": 0.361
+   "mean": 0.373,
+   "min": 0.346
   },
   {
    "a": "coin_toss",
@@ -468,16 +456,40 @@
    "min": 0.324
   },
   {
-   "a": "decree_blast",
-   "b": "duel_slam",
-   "mean": 0.394,
-   "min": 0.354
+   "a": "car_spin",
+   "b": "hunt_ram",
+   "mean": 0.384,
+   "min": 0.269
+  },
+  {
+   "a": "bumper_shunt",
+   "b": "coin_shot",
+   "mean": 0.386,
+   "min": 0.271
+  },
+  {
+   "a": "bumper_shunt",
+   "b": "coin_shot_b",
+   "mean": 0.386,
+   "min": 0.271
+  },
+  {
+   "a": "bumper_shunt",
+   "b": "coin_volley",
+   "mean": 0.386,
+   "min": 0.271
   },
   {
    "a": "board_swat",
    "b": "hunt_ram",
-   "mean": 0.397,
-   "min": 0.26
+   "mean": 0.39,
+   "min": 0.258
+  },
+  {
+   "a": "decree_blast",
+   "b": "duel_slam",
+   "mean": 0.394,
+   "min": 0.354
   },
   {
    "a": "coin_toss",
@@ -487,39 +499,27 @@
   },
   {
    "a": "bumper_shunt",
-   "b": "coin_shot",
-   "mean": 0.399,
-   "min": 0.267
-  },
-  {
-   "a": "bumper_shunt",
-   "b": "coin_shot_b",
-   "mean": 0.399,
-   "min": 0.267
-  },
-  {
-   "a": "bumper_shunt",
-   "b": "coin_volley",
-   "mean": 0.399,
-   "min": 0.266
-  },
-  {
-   "a": "bumper_shunt",
    "b": "gang_leap",
-   "mean": 0.402,
-   "min": 0.267
+   "mean": 0.405,
+   "min": 0.249
+  },
+  {
+   "a": "board_swat",
+   "b": "gang_leap",
+   "mean": 0.408,
+   "min": 0.383
   },
   {
    "a": "board_swat",
    "b": "car_spin",
-   "mean": 0.405,
-   "min": 0.387
+   "mean": 0.409,
+   "min": 0.386
   },
   {
    "a": "board_swat",
    "b": "bumper_shunt",
    "mean": 0.415,
-   "min": 0.178
+   "min": 0.206
   },
   {
    "a": "decree_blast",
@@ -528,16 +528,16 @@
    "min": 0.356
   },
   {
+   "a": "bumper_shunt",
+   "b": "car_spin",
+   "mean": 0.426,
+   "min": 0.304
+  },
+  {
    "a": "duel_slam",
    "b": "press_crush",
    "mean": 0.427,
    "min": 0.38
-  },
-  {
-   "a": "bumper_shunt",
-   "b": "car_spin",
-   "mean": 0.428,
-   "min": 0.281
   },
   {
    "a": "duel_slam",
@@ -564,8 +564,8 @@
    "min": 0.422
   }
  ],
- "pair_mean": 0.3,
+ "pair_mean": 0.303,
  "pair_min": 0,
- "windup_idle_mean": 0.328,
- "windup_idle_min": 0.069
+ "windup_idle_mean": 0.327,
+ "windup_idle_min": 0.144
 }

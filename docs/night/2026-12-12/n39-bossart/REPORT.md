@@ -24,7 +24,8 @@ duel ran tick for tick the same as with it off. Journal: `docs/night/2026-12-12/
   the crush spreads a T; the decree swings the megaphone to his face; the coin toss winds one
   arm up; the shrug bursts with both arms wide. On the throne he gestures per car blow (arm up
   for the cannon, the bull before the ram, the T for the shunt, the coil with the spin, the
-  megaphone for the gang). At game zoom the megaphone and the slam are the clearest.
+  megaphone for the gang) and rises into it (the gesture is drawn 18 % bigger from the hem up, so
+  it shows over the car). At game zoom the megaphone and the slam are the clearest.
 - **Krump.** Base: the jab, the cross and the charge shared the cocked fist; the airstrike and the
   megaphone shared the bellow; the stomp and the charge had no strike cell (he walked through
   them); nothing showed a spent blow. Now: the charge braces low behind a shoulder and then
@@ -55,8 +56,8 @@ duel ran tick for tick the same as with it off. Journal: `docs/night/2026-12-12/
 - 9e417ac75 Kronk's broken trunk (1 generated row); King's gestures for the cannon's shots and
   the gang's leap; decisions; the per-boss outline reports.
 - 099579144 this report and the journal's close.
-- The last commit: Servo's drone calls open the racks (`ServoWingPose`, split out of
-  `ServoStrike`); the report's Servo numbers.
+- b569cbfd3 Servo's drone calls open the racks (`ServoWingPose`, split out of `ServoStrike`).
+- The last commit: on the throne King rises into his gesture; the report's final numbers.
 
 Tried and replaced:
 - King's slam wind-up at full scale drew him 1.6 times his standing height: re-packed at 0.88.
@@ -87,7 +88,7 @@ Every row of each boss's duel pools, pairs inside one phase, flag off -> on
 
 | boss | pairs mean | closest pair | wind-up vs idle | pairs under 0.25 |
 |---|---|---|---|---|
-| King | 0.192 -> 0.300 | 0 -> 0 (cannon shot / shot_b) | 0.335 -> 0.328 | 39 -> 13 of 56 |
+| King | 0.192 -> 0.303 | 0 -> 0 (cannon shot / shot_b) | 0.335 -> 0.327 | 39 -> 13 of 56 |
 | Servo | 0.280 -> 0.406 | 0.056 -> 0.174 | 0.243 -> 0.383 | 13 -> 1 of 35 |
 | Krump | 0.329 -> 0.379 | 0 -> 0.165 | 0.432 -> 0.428 | 3 -> 0 of 21 |
 | Kronk | 0.463 (no change) | 0.082 | 0.478 | 0 of 21 |
@@ -104,8 +105,8 @@ Pairs that were the problem:
 | King | crush / jab | 0.143 | 0.320 |
 | King | coin toss / decree | 0.025 | 0.238 |
 | King | coin toss / crush | 0.075 | 0.253 |
-| King (car) | shunt / ram | 0.118 | 0.156 |
-| King (car) | spin / volley | 0.083 | 0.112 |
+| King (car) | shunt / ram | 0.118 | 0.169 |
+| King (car) | spin / volley | 0.083 | 0.142 |
 | Krump | jab / charge | 0.046 | 0.412 |
 | Krump | airstrike / megaphone | 0.005 | 0.329 |
 | Krump (general) | sabre cut / backhand | 0.008 | 0.338 |
@@ -115,7 +116,7 @@ Pairs that were the problem:
 | Servo | thrust / swipe | 0.237 | 0.382 |
 
 Strike against its own wind-up (mean): Servo 0.388 -> 0.463, Krump 0.506 -> 0.528, King 0.345 ->
-0.335. Recovery against strike: Krump 0.382 -> 0.440 (the spent cell).
+0.344. Recovery against strike: Krump 0.382 -> 0.440 (the spent cell).
 
 What the measure is and is not: outlines only, at one tick, the body alone. It cannot see
 motion (King's car rocks, the cannon swivels and glows), colour or glints, and Kronk's and
@@ -126,7 +127,7 @@ built), and a later run leaked Krump's phase 3 into phase 1; the fixes are in th
 ## Honest ranking: who still cannot be read without zones
 
 1. **King on the throne** (worst). The car is most of the outline; his gesture is about a sixth
-   of it. Shunt against ram is 0.16, spin against volley 0.11, and the cannon's three rows are
+   of it. Shunt against ram is 0.17, spin against volley 0.14, and the cannon's three rows are
    one shape. The tells there are motion (rocking, the cannon's swivel and glow) plus the new
    gesture; I would not trust a first-time player to tell a shunt from a ram without the zone.
 2. **Servo's drone calls among themselves** (carpet against rack spit 0.235: they share one
@@ -158,13 +159,13 @@ built), and a later run leaked Krump's phase 3 into phase 1; the fixes are in th
   9e417ac75). The full suite was not run, so the three known city DLL failures were not in the set.
   After that run only Servo's call pose and a parameter of King's pose placement changed:
   `--select=test_servo_poses,test_servo_windups,test_king_blow_poses,test_king_pose_card`
-  19 passed, 0 failed (00:37).
+  19 passed, 0 failed (00:37); after the throne rise the two King files again, 11 passed (00:42).
 - Lint: all 22 checks pass (the full lint in the hook of abce4c066; the staged lint of 9e417ac75:
   21 of 21). Tool tests: the 8 tests of `tools/bossart/` run in lint's tool-tests.
 - Filmed with the flag on and off at the same seed: King (from phase 2), Krump, Servo, the
   general: the same blows, hp and Rivet hp at the last tick on both sides.
 
-## Takes worth two minutes (`C:\Users\kazda\kiro\gtai-masters\n39\bossart\`, best first; `frames.json` indexes all 20)
+## Takes worth two minutes (`C:\Users\kazda\kiro\gtai-masters\n39\bossart\`, best first; `frames.json` indexes all 21)
 
 1. `king_foot_before_LEFT_after_RIGHT_slam_sweep_crush_toss_shrug_48ppm.mp4` (13 s).
 2. `krump_before_LEFT_after_RIGHT_charge_cross_stomp_48ppm.mp4` (8 s).
