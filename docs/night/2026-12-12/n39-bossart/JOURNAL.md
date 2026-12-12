@@ -169,3 +169,10 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
   leap and shunt / ram, and toss / decree at 0.238). Servo 0.280 -> 0.388, under 0.25: 13 -> 2 of 35.
 - A test of mine failed to parse (`assert_eq(seen.get(...))`, an untyped Variant): fixed before the
   commit; the unit run that caught it is `build/n39/unit8.txt`.
+
+## Close (00:20-)
+
+- `run_unit.mjs --changed=main`: 305 passed, 0 failed (00:19). `run_scenarios.mjs --changed=main`:
+  37 of 37 passed (00:33): no digest moved. Lint 22/22 in the hook of abce4c066.
+- The machine sat at 94-100 % CPU from 00:17: every Godot launch waited minutes for the governor.
+- Report written (`REPORT.md`); masters indexed in `gtai-masters/n39/bossart/frames.json` (20 files, 174 MB).
