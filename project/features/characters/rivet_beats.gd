@@ -51,7 +51,7 @@ var dir: Vector2 = Vector2.RIGHT
 var weight: float = 1.0
 ## The lean of his own weight: into a start, back off a stop, into a turn (drift()).
 var sway: Vector2 = Vector2.ZERO
-## The view: one of his own strikes is playing or showing (its cells keep the figure).
+## The view: one of his own swings is running (its cells keep the figure).
 var swinging: bool = false
 ## The view: he stands still with no clip playing, so READY may take the crouch.
 var posed: bool = false

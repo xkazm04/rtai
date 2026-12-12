@@ -67,7 +67,7 @@ func _process(_delta: float) -> void:
 		for i: int in elapsed - int(_fresh):
 			feel.step()
 		_fresh = false
-	feel.swinging = _swinging(rig)
+	feel.swinging = _swinging()
 	var bare: bool = rig != null and not rig.gun_out  # the guard rows draw bare claws
 	feel.posed = bare and rig.speed_now < 0.4 and not feel.swinging
 
@@ -160,14 +160,10 @@ func _guard_hits() -> int:
 	return _guard.melee_blocks + _guard.deflects if _guard != null else 0
 
 
-## A swing of the combo, or any strike clip his rig still shows (the claw, the shock).
-func _swinging(rig: CutRig) -> bool:
-	var combo: bool = (
-		_melee != null and _melee.combo != null and _melee.combo.phase() != MeleeCombo.Phase.NONE
-	)
-	if rig == null:
-		return combo
-	return combo or rig.clips.strike_t >= 0.0 or rig.clips.active() == RigClips.Clip.PUNCH
+## One of his combo's swings is running in the sim. Not the rig's strike clip: a swing the guard
+## cancelled leaves its clip running, and the parry that follows must still show its row.
+func _swinging() -> bool:
+	return _melee != null and _melee.combo != null and _melee.combo.phase() != MeleeCombo.Phase.NONE
 
 
 ## His acceleration over the tick, from where the sim put him (a respawn or a warp is no motion).

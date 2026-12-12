@@ -172,3 +172,20 @@ Gates after it, flag off: `run_scenarios.mjs --changed` 40 passed (no digest mov
   under the flag tonight. `film.mjs quest1` fails on this tree with the flag or without it in my
   one try ("Identifier not found: LaunchArgs" in dev/frames/quest1_clip.gd, a -s script): not
   mine, not chased; quest 1 itself goes through the same ArenaRigs attach as the gauntlet.
+
+## Cycle 9 (00:22 - 00:58): looked at normal zoom, found my own regression
+
+- The READY crouch: tried to force it onto film with a throwaway local patch; the bot's swing
+  starts inside the PERFECT beat, so READY never held. Still not on film.
+- His weight, paired off | draw in the yard (f516-546, 32 px/m): the helmet goes 3-5 px into a
+  turn for a few frames and comes back; it does not wobble. Reads only side by side.
+- Filmed the perfect parry at the game's own 32 px/m for the first time (everything before was
+  64) and the cross-block was GONE: a standing gun cell with a lit collar at t113-116. A per-tick
+  log gave the cause: "no guard row over a strike" (c8e7499ba) asked the rig whether a strike clip
+  was running, and a swing the guard cancels leaves its clip running; the 3-tick claw hold
+  (e58ef0a3f) stretched that clip over the parry. Both zooms were broken from e58ef0a3f on; the
+  masters were built before it and show the right thing. Fix: the rows give way only to a swing
+  that is running in the sim (the combo's phase). Re-filmed at 32 and 64 px/m: guard stand
+  t111-112 at his size, cross-block with the white collar t113-116, swing from t117. It reads at
+  32 px/m.
+- Lesson kept: film at the zoom the owner plays at before the last commit, not only at 64.
