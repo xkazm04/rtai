@@ -42,6 +42,8 @@ static func cell(f: BossFight, frame: int) -> Vector2i:
 	if a.id == &"megaphone" and f.state in [BossFight.State.WINDUP, BossFight.State.ACTIVE]:
 		return Vector2i(Sheet.MOVES, Move.BELLOW)
 	if f.state == BossFight.State.WINDUP:
+		if a.id == KrumpMoves.AIRSTRIKE:
+			return Vector2i(Sheet.MOVES, Move.BELLOW)  # he shouts the strike in; the shell falls
 		if KrumpPose.stomps(a):
 			return Vector2i(Sheet.MOVES, Move.STOMP)  # the raised foot: the stomp's tell
 		if a.id in FISTS or KrumpPose.charges(a):

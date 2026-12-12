@@ -248,3 +248,34 @@ BRIEF2.md` (cap: 10 for the round, 3 used). Meanwhile: kite regression run.
   told by the raised sabre (held with the glint on a held beat), the lunge by the crouch and the levelled point, then
   the cut and the lunge land as before. Before tonight every one of them was told en garde.
 - unit 10/10 (general, suit sheet).
+
+## Gauge of the c7 build (04:45-05:00, `evidence/bosses/n38-final-krump.json`; the machine went quiet, fights ran fast)
+
+| bot | downed | ttk s | taken | deaths | picks/min | entropy | react t | dead <0.5/0.5-1/1-2/>=2 |
+|---|---|---|---|---|---|---|---|---|
+| humanduel s1-3 | 3/3 | 60.2 | 167.9 | 4 | 31.2 | 2.799 | 9.1 | 33/36/31/2 |
+| duel s1-3 | 3/3 | 56.8 | 15.3 | 0 | 34.2 | 2.902 | 6.6 | 47/28/26/2 |
+| hug s1-2 | 2/2 | 177 | 259 | 6 | 28.1 | 2.837 | 74.2 | 100/65/33/11 |
+| kite s1-2 | 0/2 | - | 329 | 10 | 18.8 | 2.258 | 92.7 | 43/29/67/10 |
+| orbit s1-2 | 0/2 | - | 226 | 8 | 18.6 | 1.966 | 94.2 | 26/31/59/24 |
+No script errors. Base (n38-base / n37-final rows): humanduel 54.2 s / 168.3 / 3; duel 65.3 / 18.3 / 0; hug 156 / 238.5 / 5;
+kite - / 210 / 8; orbit - / 213.5 / 7.
+- Brain-off parity (duel bot, seed 1, 4000 ticks, no flags): slot and base identical (tries, landed, rolled, dealt, hp,
+  deaths, shots, ticks). Everything tonight is under `--boss-brain` (sim) or render-only.
+- Final film: `gtai-masters/n38/krump/final_full_fight_humanbot_s3_40ppm.mp4` (58.6 s, downed) + frames.json.
+
+## Cycle 8 (05:05-) the airstrike's own shell is told with the zones off
+
+Found while reviewing every blow against the zones-off rule: the airstrike's own ring (its attack zone, placed where
+Rivet heads) was drawn only by BossTellView; KrumpTells drew the extra barrage shells but not the first one. With the
+zones off the airstrike's main blow (26 hp) had no tell at all. Now its shell is seen falling onto its ring's spot over a
+darkening shadow through the 1.15 s tell, and bursts on landing (render only).
+- Ten seeds (05:00-05:40; final build = c7 + render-only airstrike tell): humanduel 10/10, 58.0 s, 135.8 hp, 10 deaths
+  in 10 (barrage 6, last stand 4); duel 10/10, 58.3 s, 24 hp, 0. Base, same seeds (`build/bosses/n38-base-a|b|c`):
+  humanduel 55.3 s, 133 hp, 8 deaths; duel 63.7 s, 18.7 hp, 0. So: the person-like bot's fight is 2.7 s longer with the
+  same damage and 0.2 more deaths; the perfect defender's is 5.4 s shorter and level with the trader (it was 8.4 s
+  slower). 50-65 s with about one death: met.
+- Film (`build/film/c8-air`, kite seed 1, 32 px/m; masters `c8_airstrike_shell_told_kite_frames.png`): the shell is seen
+  high above its spot, its shadow darkens under it as it falls, the kite bot steps off, the cream burst. Also the suit's
+  airstrike tell is now the bellow pose (he shouts the strike in): every suit blow has a body tell now.
+- unit (suit sheet) green; `evidence/bosses/n38-final10-krump.json` = the ten-seed set.

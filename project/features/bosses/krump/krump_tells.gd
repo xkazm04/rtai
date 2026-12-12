@@ -26,7 +26,7 @@ func ground(ci: CanvasItem, f: BossFight, m: KrumpMoves, paint: KrumpDraw) -> vo
 		paint.megaphone(ci, f)
 		paint.echo(ci, f, m.echo)
 		return
-	shells(ci, m.strikes)
+	shells(ci, m.strikes, f)
 	if f.attack != null and f.attack.id == &"megaphone" and f.state == BossFight.State.ACTIVE:
 		paint.megaphone(ci, f)  # the shout itself, not its tell
 
@@ -38,26 +38,39 @@ func body(ci: CanvasItem, f: BossFight, m: KrumpMoves, cell_m: float) -> void:
 	whip(ci, f, m.echo, cell_m)
 
 
-## Each told shell: a dark shadow that grows and firms under a shell seen falling onto it.
-func shells(ci: CanvasItem, s: KrumpStrikes) -> void:
+## Each told shell: a dark shadow that grows and firms under a shell seen falling onto it. The
+## airstrike's own first shell too (n38: its ring was a zone only, nothing told it with them off).
+func shells(ci: CanvasItem, s: KrumpStrikes, f: BossFight) -> void:
 	var r: float = s.table.strike_radius_m * KrumpDraw.PX
 	for shell: KrumpStrikes.Shell in s.shells:
-		if shell.wait > 0:
-			continue
-		var k: float = s.progress(shell)
-		var at: Vector2 = KrumpDraw.px(shell.at)
-		ci.draw_set_transform(at, 0.0, Vector2(1.0, KrumpFloor.FLAT))
-		var dark: Color = Color(KrumpDraw.INK, 0.12 + 0.4 * k)
-		ci.draw_circle(Vector2.ZERO, r * SHADOW_K * (0.3 + 0.7 * k), dark)
-		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		var nose: Vector2 = at + Vector2(0.0, -FALL_M * (1.0 - k) * KrumpDraw.PX)
-		var case: PackedVector2Array = PackedVector2Array(
-			[nose, nose + SHELL[0], nose + SHELL[1], nose + SHELL[2], nose + SHELL[3]]
-		)
-		ci.draw_colored_polygon(case, KrumpDraw.DOWN)
-		ci.draw_polyline(case + PackedVector2Array([nose]), KrumpDraw.INK, 3.0)
+		if shell.wait <= 0:
+			fall(ci, KrumpDraw.px(shell.at), s.progress(shell), r)
 	for at: Vector2 in s.burst:
 		ci.draw_circle(KrumpDraw.px(at), r * 0.7, Color(KrumpDraw.CREAM, 0.7))
+	var a: BossAttack = f.attack
+	if a == null or a.id != KrumpMoves.AIRSTRIKE:
+		return
+	if f.state == BossFight.State.WINDUP:
+		var k: float = clampf(float(f.t) / float(maxi(a.windup, 1)), 0.0, 1.0)
+		fall(ci, KrumpDraw.px(f.origin), k, a.radius_m * KrumpDraw.PX)
+	elif f.state == BossFight.State.ACTIVE:
+		ci.draw_circle(
+			KrumpDraw.px(f.origin), a.radius_m * KrumpDraw.PX * 0.7, Color(KrumpDraw.CREAM, 0.7)
+		)
+
+
+## One shell `k` (0..1) of the way down onto `at` (px), over its shadow for a ring of `r` px.
+func fall(ci: CanvasItem, at: Vector2, k: float, r: float) -> void:
+	ci.draw_set_transform(at, 0.0, Vector2(1.0, KrumpFloor.FLAT))
+	var dark: Color = Color(KrumpDraw.INK, 0.12 + 0.4 * k)
+	ci.draw_circle(Vector2.ZERO, r * SHADOW_K * (0.3 + 0.7 * k), dark)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var nose: Vector2 = at + Vector2(0.0, -FALL_M * (1.0 - k) * KrumpDraw.PX)
+	var case: PackedVector2Array = PackedVector2Array(
+		[nose, nose + SHELL[0], nose + SHELL[1], nose + SHELL[2], nose + SHELL[3]]
+	)
+	ci.draw_colored_polygon(case, KrumpDraw.DOWN)
+	ci.draw_polyline(case + PackedVector2Array([nose]), KrumpDraw.INK, 3.0)
 
 
 ## The backhand's second beat: the shield arm whipping back across the wider cone.
