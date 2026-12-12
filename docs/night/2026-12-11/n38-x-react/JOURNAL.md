@@ -277,3 +277,12 @@ measurements. All 30 focused tests plus both tool tests passed.
 09:14. Also matched every field including the meter on 13 tracked repeats
 (the King human film seed and all three styles, seed one, for each of the
 other four bosses). Ending the experiment here. Next the full checks.
+
+## Close
+
+09:43 Prague. Full lint green, 22 checks. One full unit pass with automatic
+reruns off, 6,550 passed, 3 known native failures (city cop fire and both
+police run cases), 2 ghost-card skips. No changed dependency in triage.
+Full scenarios 71/71 green. No golden edits. The off control in the move
+replay deliberately diverges at tick 180. No further tuning. Keep opt-in
+for the owner's read of the plant and the cost to human defence.
