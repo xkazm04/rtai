@@ -21,6 +21,8 @@ var react: React = React.new()
 var _last: Dictionary[int, Vector2] = {}
 var _streak: Dictionary[int, int] = {}
 var _motion: Dictionary[String, int] = {}
+var _hp: float = -1.0
+var _hp_lost: float = 0.0
 var _idle_by: Dictionary[String, int] = {}
 var _n: Dictionary[String, int] = {
 	"ticks": 0,
@@ -47,6 +49,8 @@ func observe(stage: ArenaStage) -> void:
 	if squad == null or arena.rivet == null or not arena.rivet.alive():
 		return
 	_n["ticks"] += 1
+	_hp_lost += maxf(0.0, _hp - arena.rivet.hp) if _hp > 0.0 else 0.0
+	_hp = arena.rivet.hp
 	var seen: Array[Fighter] = []
 	var living: Array[Fighter] = []
 	for h: Fighter in arena.hostiles:
@@ -184,6 +188,7 @@ func to_dict() -> Dictionary:
 	out["surround_share"] = _share("surround_ticks", "group_ticks")
 	out["lane_blocked_share"] = _share("lane_blocked_ticks", "shooter_ticks")
 	out["rounds_through_mate_share"] = _share("rounds_through_mate", "rounds")
+	out["rivet_hp_lost"] = snappedf(_hp_lost, 0.1)
 	out["motion"] = _motion.duplicate()
 	out["idle_by_motion"] = _idle_by.duplicate()
 	out["react"] = react.to_dict()

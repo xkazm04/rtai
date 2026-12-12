@@ -7,6 +7,7 @@ extends RefCounted
 
 const WINDOW: int = SimClock.TICK_RATE / 2
 const SAME_COUNTER: int = 45
+const FED_TICKS: int = 48
 const TURN_RAD: float = 1.2
 const MOVING_MPS: float = 0.5
 const DASH_MPS: float = 9.0
@@ -44,6 +45,8 @@ var _blocks: int = 0
 var _block_tick: int = -1
 var _swinging: Dictionary[int, bool] = {}
 var _counter: Dictionary[String, int] = {"melee_parries": 0, "swing_within_45": 0}
+var _parry_tick: int = -1000
+var _fed: Dictionary[String, int] = {"parries": 0, "rounds_into_guard": 0, "swings_into_guard": 0}
 
 
 func observe(stage: ArenaStage, living: Array[Fighter], seen: Array[Fighter]) -> void:
@@ -77,13 +80,32 @@ func _events(stage: ArenaStage, seen: Array[Fighter]) -> Array[String]:
 	var parries: int = arena.guard.deflects + arena.guard.melee_blocks if arena.guard else 0
 	if parries > _parries:
 		out.append("parry")
+		_fed["parries"] += 1
+		_parry_tick = arena.tick
 	_parries = parries
+	_note_fed(arena)
 	if seen.is_empty() and _seen_run >= LOS_HELD:
 		out.append("los_break")
 	_seen_run = 0 if seen.is_empty() else _seen_run + 1
 	if arena.tick % CONTROL_EVERY == 0 and _open.is_empty():
 		out.append("control")
 	return out
+
+
+## Rounds and swings that members inside the arc of the still-raised guard start in the 0.8 s
+## after it parried: the wave feeding the same counter again.
+func _note_fed(arena: CombatArena) -> void:
+	var g: PlayerGuard = arena.guard
+	if g == null or not g.up() or arena.tick - _parry_tick > FED_TICKS or arena.squad_ai == null:
+		return
+	for h: Fighter in arena.hostiles:
+		var mind: SquadMind = arena.squad_ai.minds.get(h.id, null)
+		if mind == null or not h.alive() or not g.faces(arena.rivet, h.pos):
+			continue
+		_fed["rounds_into_guard"] += int(
+			not mind.agent.melee() and mind.agent.shot_tick == arena.tick
+		)
+		_fed["swings_into_guard"] += int(h.swing_tick == arena.tick)
 
 
 ## A sight break is watched on every living foe near; the others on the foes that saw it.
@@ -142,7 +164,9 @@ static func changed(s: Snap, vel: Vector2, h: Fighter) -> bool:
 
 
 func to_dict() -> Dictionary:
-	var out: Dictionary = {"after_melee_parry": _counter.duplicate()}
+	var out: Dictionary = {
+		"after_melee_parry": _counter.duplicate(), "after_parry": _fed.duplicate()
+	}
 	for kind: String in _lat:
 		var firsts: Array[int] = []
 		var share: float = 0.0

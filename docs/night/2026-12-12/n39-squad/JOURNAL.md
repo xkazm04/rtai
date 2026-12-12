@@ -78,3 +78,28 @@ cops west, south and east. The runners are easy to read (gun low, running the ke
 Honest: surround is still only a quarter of the group time. The signature kinds (36 % of foe-ticks)
 ignore slots, and a five-wave run spends most of its seconds with the wave still arriving.
 Tests: `tests/unit/test_squad_tactics.gd` (14). Flag off: the squad has no tactics object.
+
+## Cycle 2 (22:40-23:05): the answer to a parry
+
+Worst thing after c1: nobody answers a parry. Gauge (new counter, base, seeds 39/2026/11): 78 deflects,
+and in the 0.8 s after them the members inside the still-raised guard's arc fired 50 more rounds into
+it. Cause in code: nothing in the squad reads `PlayerGuard`; `_ranged` fires whenever it has a token and
+a sight line.
+
+Built `squad_parry.gd` (SquadParry): the tick `guard.deflects` or `guard.melee_blocks` rises, a hold of
+48 ticks opens for as long as the guard stays up. Members inside the guard's arc (120 degrees + a pad) are
+wary: gunmen hold fire (`SquadTactics.may_fire`) and walk round Rivet out of the arc, toward their slot
+when they have one, else by the nearer edge; a baton starts no new swing (`FoeAttacks.swing`) and the
+charging thug circles out (`FoeSigCharge`). Members outside the arc carry on, so the shield has to turn or
+drop. The hold ends by itself: holding the guard up forever does not silence the front for good.
+
+| run (seeds 39/2026/11) | deflects | rounds into the guard within 0.8 s | parry answered (share of watchers that change) | control | Rivet hp lost | rounds per 100 armed ticks |
+|---|---|---|---|---|---|---|
+| base | 78 | 50 | 0.25 | 0.41 | 329 | 1.45 |
+| c2 | 68 | 2 | 0.38 | 0.41 | 299 | 1.15 |
+
+Honest: the wave's fire rate is down a fifth against base (runners carry the gun low, wary members hold),
+Rivet's hp loss about the same (-9 %, inside the seed noise). Not filmed on its own: the bot's deflects are
+scattered through the run; the final side-by-side has them. Three seeds are noisy (surround moved 0.25 ->
+0.13 between two runs of the same slots code); the final table uses eight.
+Tests: `tests/unit/test_squad_parry.gd` (4).
