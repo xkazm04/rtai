@@ -190,3 +190,32 @@ the shipped bindings as in the actual game. Changed GUT 58/58, lint 22/22,
 scenarios 37/37. Worst visual issue at 6.5 s on the right is the stubby
 body. At full stretch the gate barely reaches Rivet's chin. Look next at
 the difference between the crouch and lift during a close exchange.
+
+## 06:27 / cycle 6 / Let the plate catch high
+
+e69744691. Same 24 fights as cycle 5. Watched two 18 s takes with human
+seed 1, fresh and straight into Catch. The bodies are spaced now, zero
+overlaps in 435 close tell ticks in Catch, but compare the stroke at t185
+in each film. Rivet's white arc covers the door and I am relying on violet
+to tell the two apart. The card inspection confirms every wind-up is on
+the correct sheet. The scale uses the 2 m carrier's walk height and the
+attack frames are shorter. The hold goes thin and still after 14 ticks.
+Bring the shoulder near Rivet's height and make the spring change direction
+twice. Gather like a check, rise, catch, then tip into the plant. No change
+to the combat clock, stance, range or collision.
+
+06:44. Resumed before the last montage with both movie files intact. The
+2.45 m drawing scale brings the actual crouched carrier closer to Rivet.
+The heavy now starts with the same low cell as Knock. It rises on ticks
+10-28, holds through 48 and pitches forward as it locks. At 8.2-9.5 s
+the yellow corner now rises above the white claw and the tank is visible
+to the right of it. I can distinguish the ordinary check on the first film
+from this one even when the colour is obscured. It still looks like a
+tilted slab, not an overhead slam. Needs a drawing for that.
+
+Checked the two 18 s pairs against their probes. All 948 regular and 957
+Catch ticks are identical after excluding the drawing data. Reused the
+cycle 5 numbers. 59/59 changed GUT, lint 22/22. No sim or combat edit.
+The next thing I can see is sliding between strokes. At 64 px/m the sole
+travel ratio worsened from 1.194 to 1.226 in Double and 1.389 to 1.469
+in Catch. The gauge assumes eight drawings, this walk has four.

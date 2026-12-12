@@ -814,3 +814,4 @@
 {"branch":"n38-x-spar","date":"2026-12-12","file":"project/dev/n38_spar","from":0,"metric":"dev_loc","reason":"n38 x-spar: outside step and local removal of stock pit cover for visible close tells (dev study until 2026-12-31)","to":519}
 {"branch":"n38-x-spar","date":"2026-12-12","file":"project/dev/n38_spar","from":0,"metric":"dev_loc","reason":"n38 x-spar: freeze drive stopping distance and separate spar footwork (dev study until 2026-12-31)","to":529}
 {"branch":"n38-x-spar","date":"2026-12-12","file":"project/dev/n38_spar","from":0,"metric":"dev_loc","reason":"n38 x-spar: straight sprint probe, real cover boundary and projected drive stop (dev study until 2026-12-31)","to":557}
+{"branch":"n38-x-spar","date":"2026-12-12","file":"project/dev/n38_spar","from":0,"metric":"dev_loc","reason":"n38 x-spar: animate the held plate and scale before sole placement (dev study until 2026-12-31)","to":576}

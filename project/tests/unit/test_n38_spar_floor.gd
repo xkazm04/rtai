@@ -144,3 +144,27 @@ func test_drive_budgets_the_outward_step_over_the_plant_only() -> void:
 	assert_almost_eq(SparMoves.run_length(a, 3.5, 9.3), 4.6, 0.00001)
 	assert_almost_eq(SparMoves.run_length(a, 3.5, -9.3), 5.995, 0.00001)
 	assert_eq(SparMoves.run_length(a, 6.5, -9.3), 8.0)
+
+
+func test_catch_starts_like_knock_then_rises_and_drops_on_the_plant() -> void:
+	var at: Vector2 = Vector2.RIGHT * 1.8
+	_fight.begin(_spec.attacks[SparMoves.KNOCK], at)
+	var check: int = SparBody.row(_fight)
+	_fight.begin(_spec.attacks[SparMoves.HOLD], at)
+	_fight.t = 10
+	assert_eq(SparBody.row(_fight), check)
+	assert_eq(SparBody.lift(_fight), 0.0)
+	_fight.t = 19
+	assert_almost_eq(SparBody.lift(_fight), 0.5, 0.00001)
+	for t: int in range(28, 49):
+		_fight.t = t
+		assert_eq(SparBody.lift(_fight), 1.0)
+		assert_eq(SparBody.row(_fight), 0)
+	_fight.locked = true
+	_fight.t = 54
+	assert_almost_eq(SparBody.lift(_fight), 0.5, 0.00001)
+	assert_eq(SparBody.row(_fight), check)
+	_fight.t = 60
+	assert_eq(SparBody.lift(_fight), 0.0)
+	assert_eq(_fight.aim, Vector2.RIGHT)
+	assert_eq(_fight.body.pos, Vector2.ZERO)
