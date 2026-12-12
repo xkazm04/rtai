@@ -1,0 +1,290 @@
+// The night commands (n39): setup, status, merge, clean, on real throwaway repos.
+// Run: node --test tools/night/night.test.mjs
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import test from 'node:test';
+import { ago, nightTrees, parseFlags, reportOf, table, worktrees } from './lib.mjs';
+import { main as night } from './night.mjs';
+import { main as status } from './status.mjs';
+import { main as setup, plan } from './setup.mjs';
+import { main as merge } from './merge.mjs';
+import { main as clean, rawCaptures } from './clean.mjs';
+
+const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+const write = (root, rel, text) => { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), text); };
+const commit = (root, rel, text, msg) => { write(root, rel, text); git(root, 'add', rel); git(root, 'commit', '-q', '-m', msg); };
+const say = () => { const lines = []; return { lines, out: (l) => lines.push(l), err: (l) => lines.push(l) }; };
+
+/** {dir, main}: a repo on `main` with one commit, inside a folder the test removes. Worktrees go beside it. */
+function repo(t) {
+  const dir = mkdtempSync(join(tmpdir(), 'gtai-test-night-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const main = join(dir, 'gtai');
+  mkdirSync(main);
+  git(main, 'init', '-q', '-b', 'main');
+  git(main, 'config', 'user.email', 't@t'); git(main, 'config', 'user.name', 't'); git(main, 'config', 'commit.gpgsign', 'false');
+  write(main, '.gitignore', '/build/\n');
+  write(main, 'project/project.godot', '');
+  write(main, 'native/SConstruct', '');
+  git(main, 'add', '.'); git(main, 'commit', '-q', '-m', 'base');
+  return { dir, main };
+}
+const lane = (r, night_, name, from = 'main') => { const path = join(r.dir, `${night_}-${name}`); git(r.main, 'worktree', 'add', '-q', '-b', `${night_}-${name}`, path, from); return path; };
+
+test('lib: flags, table, ago, and a night\'s lanes and integration worktree by branch name', (t) => {
+  const r = repo(t);
+  const a = lane(r, 'n1', 'gfx');
+  git(r.main, 'worktree', 'add', '-q', '-b', 'int-n1', join(r.dir, 'n1-int'));
+  git(r.main, 'worktree', 'add', '-q', '-b', 'n1-squad', join(r.dir, 'old-krump'));
+  assert.equal(worktrees(r.main)[0].main, true);
+  const trees = nightTrees(r.main, 'n1');
+  assert.deepEqual(trees.lanes.map((w) => w.lane), ['gfx', 'squad'], 'a re-pointed worktree is found by its branch, not its folder');
+  assert.equal(trees.int.branch, 'int-n1');
+  assert.equal(nightTrees(r.main, 'n2').lanes.length, 0);
+  assert.deepEqual(parseFlags(['--night=n1', '--json'], { night: 'value', json: 'switch' }, 'x'), { flags: { night: 'n1', json: true } });
+  assert.equal(parseFlags(['--json=1'], { json: 'switch' }, 'x').error, 'x: bad argument --json=1');
+  assert.equal(parseFlags(['--night'], { night: 'value' }, 'x').error, 'x: bad argument --night');
+  assert.deepEqual(table(['a', 'bb'], [['ccc', 'd']]), ['a    bb', 'ccc  d']);
+  assert.deepEqual([ago(0), ago(89 * 60000), ago(150 * 60000), ago(3 * 86400000)], ['0 min', '89 min', '2.5 h', '3 d']);
+  assert.equal(reportOf(a, 'n1-gfx'), null);
+  write(a, 'docs/night/2026-12-12/n1-gfx/REPORT.md', 'r');
+  assert.match(reportOf(a, 'n1-gfx'), /REPORT\.md$/);
+});
+
+test('status: one row per lane with commits ahead, dirty files and the report state; a merged lane reads 0 ahead', (t) => {
+  const r = repo(t);
+  const [gfx, foes] = [lane(r, 'n1', 'gfx'), lane(r, 'n1', 'foes')];
+  git(r.main, 'worktree', 'add', '-q', '-b', 'int-n1', join(r.dir, 'n1-int'));
+  commit(gfx, 'a.gd', 'a', 'n1(gfx): light');
+  commit(gfx, 'docs/night/2026-12-12/n1-gfx/REPORT.md', 'done', 'n1(gfx): report');
+  write(foes, 'b.gd', 'b');
+  write(foes, 'docs/night/2026-12-12/n1-foes/REPORT.md', 'wip');
+  const deps = { here: r.main, runs: [{ worktree: foes, pid: 1 }], fresh: () => ({ state: 'stale' }) };
+  const log = say();
+  assert.equal(status(['--night=n1', '--json'], { ...log, ...deps }), 0);
+  const rows = Object.fromEntries(JSON.parse(log.lines.join('\n')).lanes.map((l) => [l.lane, l]));
+  assert.deepEqual([rows.gfx.ahead, rows.gfx.dirty, rows.gfx.report, rows.gfx.subject], [2, 0, 'yes', 'n1(gfx): report']);
+  assert.deepEqual([rows.foes.ahead, rows.foes.dirty > 0, rows.foes.report, rows.foes.runs], [0, true, 'uncommitted', 1]);
+  assert.equal(rows['(int)'].branch, 'int-n1');
+  git(join(r.dir, 'n1-int'), 'merge', '-q', '--no-ff', '-m', 'merge gfx', 'n1-gfx');
+  const text = say();
+  assert.equal(status(['--night=n1'], { ...text, ...deps }), 0);
+  assert.match(text.lines[0], /^lane +branch +ahead +behind +last commit +dirty +report +native +runs +subject$/);
+  assert.match(text.lines.find((l) => l.startsWith('gfx')), /^gfx +n1-gfx +0 +1 /, 'merged into int: nothing ahead of it');
+  assert.match(text.lines.at(-1), /^status: n1: 2 lane\(s\), 0 with commits \(0 ahead of int-n1\), 1 dirty, 1 report\(s\) committed, 0 with fresh DLLs, 1 live Godot run\(s\)$/);
+  assert.equal(status(['--night=n9'], { ...say(), ...deps }), 2);
+  assert.equal(status([], { ...say(), ...deps }), 2);
+});
+
+test('setup plan: keep a lane that exists, re-point its folder or a --reuse worktree, add the rest; refuse main, dirt and a plain folder', () => {
+  const trees = [{ path: '/k/gtai', branch: 'main', main: true }, { path: '/k/wt/n2-gfx', branch: 'n2-gfx' }, { path: '/k/wt/n2-foes', branch: 'n1-foes' },
+    { path: '/k/wt/n1-old', branch: 'n1-old' }, { path: '/k/wt/dirty', branch: 'x' }];
+  const rows = plan({ night: 'n2', lanes: ['gfx', 'foes', 'rivet', 'squad', 'cars'], root: '/k/wt', reuse: ['/k/wt/n1-old', '/k/wt/dirty'], withInt: true }, trees,
+    { dirty: (p) => (p.endsWith('dirty') ? 3 : 0), exists: () => false });
+  assert.deepEqual(rows.map((x) => [x.lane, x.branch, x.action]), [['gfx', 'n2-gfx', 'keep'], ['foes', 'n2-foes', 'repoint'], ['rivet', 'n2-rivet', 'repoint'],
+    ['squad', 'n2-squad', 'refuse'], ['cars', 'n2-cars', 'add'], ['(int)', 'int-n2', 'add']]);
+  assert.match(rows[3].why, /--reuse worktree has 3 uncommitted file\(s\)/);
+  assert.match(rows[5].path, /n2-int$/);
+  const no = plan({ night: 'n2', lanes: ['a', 'b', 'c'], root: '/k/wt', reuse: ['/k/gtai', '/k/nowhere'] }, trees, { exists: (p) => p.endsWith('n2-c') });
+  assert.deepEqual(no.map((x) => x.action), ['refuse', 'refuse', 'refuse']);
+  assert.match(no[0].why, /the main worktree/);
+  assert.match(no[1].why, /not a worktree git lists/);
+  assert.match(no[2].why, /the folder exists and is not a worktree/);
+});
+
+test('setup: --dry-run changes nothing; a real run adds lanes and int from the base, re-points a reused worktree, runs wt_init on each', (t) => {
+  const r = repo(t);
+  const old = lane(r, 'n1', 'krump');
+  commit(r.main, 'base.txt', 'newer', 'main moves on');
+  const inits = [];
+  const deps = { here: r.main, init: (argv) => { inits.push(argv[0]); return 0; }, native: () => 'fresh' };
+  const dry = say();
+  assert.equal(setup(['--night=n2', '--lanes=gfx,squad', '--int', `--reuse=${old}`, '--dry-run'], { ...dry, ...deps }), 0);
+  assert.match(dry.lines.at(-1), /^setup: DRY RUN: 3 worktree\(s\) from main: 2 add, 1 repoint, 0 keep; nothing was changed$/);
+  assert.equal(worktrees(r.main).length, 2);
+  assert.deepEqual(inits, []);
+  const log = say();
+  assert.equal(setup(['--night=n2', '--lanes=gfx,squad', '--int', `--reuse=${old}`], { ...log, ...deps }), 0);
+  const now = Object.fromEntries(worktrees(r.main).map((w) => [w.branch, w]));
+  assert.deepEqual(Object.keys(now).sort(), ['int-n2', 'main', 'n2-gfx', 'n2-squad']);
+  assert.equal(now['n2-gfx'].path, old, 'the first lane took the reused worktree');
+  assert.equal(now['n2-squad'].path, join(r.dir, 'n2-squad'), 'new worktrees sit beside the existing ones');
+  for (const b of ['n2-gfx', 'n2-squad', 'int-n2']) assert.equal(now[b].head, git(r.main, 'rev-parse', 'main'), `${b} starts at the base`);
+  assert.equal(inits.length, 3);
+  assert.match(log.lines.at(-1), /^setup: OK: 3 of 3 worktree\(s\) ready on n2 from main; native DLLs fresh everywhere$/);
+  assert.equal(git(r.main, 'rev-parse', 'n1-krump') !== '', true, 'the old branch still exists');
+});
+
+test('setup: a second run keeps lanes and fast-forwards only clean ones without commits; a failing wt_init is exit 1; bad input is exit 2', (t) => {
+  const r = repo(t);
+  const [a, b] = [lane(r, 'n2', 'a'), lane(r, 'n2', 'b')];
+  commit(b, 'own.txt', 'x', 'n2(b): work');
+  commit(r.main, 'base.txt', 'newer', 'main moves on');
+  const log = say();
+  assert.equal(setup(['--night=n2', '--lanes=a,b'], { ...log, here: r.main, init: () => 0, native: () => 'stale' }), 0);
+  assert.equal(git(a, 'rev-parse', 'HEAD'), git(r.main, 'rev-parse', 'main'));
+  assert.ok(log.lines.some((l) => /^a .*keep .*fast-forwarded 1 commit/.test(l)), log.lines.join('\n'));
+  assert.ok(log.lines.some((l) => /^b .*keep .*1 behind main, not moved \(1 commit\(s\) of its own\)/.test(l)));
+  assert.match(log.lines.at(-1), /2 without fresh native DLLs \(node tools\/native\/build\.mjs once, then node tools\/native\/sync\.mjs\)$/);
+  const red = say();
+  assert.equal(setup(['--night=n2', '--lanes=a'], { ...red, here: r.main, init: (argv, d) => { d.out('wt_init: UNVERIFIABLE: still not usable: baked city'); return 3; }, native: () => 'fresh' }), 1);
+  assert.match(red.lines.at(-1), /^setup: FAIL: 0 of 1/);
+  for (const argv of [[], ['--night=n2'], ['--night=n2', '--lanes=Bad Name'], ['--night=n2', '--lanes=a', '--base=nope'], ['--night=n2', '--lanes=a', '--nope']]) {
+    assert.equal(setup(argv, { ...say(), here: r.main }), 2, argv.join(' '));
+  }
+  write(a, 'dirty.txt', 'x');
+  git(a, 'switch', '-q', '-c', 'elsewhere');
+  const refused = say();
+  assert.equal(setup(['--night=n2', '--lanes=a'], { ...refused, here: r.main, init: () => 0 }), 2);
+  assert.match(refused.lines.at(-1), /^setup: REFUSED: 1 lane\(s\) cannot be set up as asked; nothing was changed$/);
+});
+
+/** A night with an int worktree and lanes whose commits are given as {file: text}. */
+function nightRepo(t, lanes) {
+  const r = repo(t);
+  const int = join(r.dir, 'n3-int');
+  git(r.main, 'worktree', 'add', '-q', '-b', 'int-n3', int);
+  for (const [name, files] of Object.entries(lanes)) {
+    const path = lane(r, 'n3', name);
+    for (const [f, text] of Object.entries(files)) commit(path, f, text, `n3(${name}): ${f}`);
+  }
+  return { ...r, int };
+}
+const runner = (script) => { const seen = []; const fn = (name, cmd, args) => { seen.push([name, ...args].join(' ')); return { status: 0, out: '', log: `${name}.log`, ...(script[name] ?? {}) }; }; fn.seen = seen; return fn; };
+
+test('merge: lanes merge in order with a scoped lint after each, then DLLs, unit, scenarios and the debt check, and it says OK', (t) => {
+  const r = nightRepo(t, { gfx: { 'project/a.gd': 'a' }, foes: { 'project/b.gd': 'b', 'tools/x.mjs': 'x' } });
+  const run = runner({ unit: { out: 'unit-tests: 9 passed, 0 failed, 0 skipped (GUT, headless)\n' }, scenarios: { out: 'scenario-tests: 2 passed (headless)\n' } });
+  const log = say();
+  const code = merge(['--night=n3', '--lanes=gfx,foes'], { ...log, here: r.main, runner: run, env: { GTAI_CAP_STATUS: 'x' }, deps: { fresh: () => ({ state: 'fresh' }) } });
+  assert.equal(code, 0, log.lines.join('\n'));
+  assert.deepEqual(run.seen.map((s) => s.split(' ')[0]), ['lint-n3-gfx', 'lint-n3-foes', 'unit', 'scenarios', 'debt-check']);
+  assert.match(run.seen[0], /tools\/lint\/lint\.mjs --scope=.*scope-n3-gfx\.txt$/);
+  assert.equal(readFileSync(join(r.int, 'build/merge/scope-n3-foes.txt'), 'utf8'), 'project/b.gd\ntools/x.mjs\n');
+  assert.ok(existsSync(join(r.int, 'project/a.gd')) && existsSync(join(r.int, 'tools/x.mjs')));
+  assert.ok(log.lines.includes('merge: unit-tests: 9 passed, 0 failed, 0 skipped (GUT, headless)'));
+  assert.match(log.lines.at(-1), /^merge: OK: 2 lane\(s\) in int-n3 at [0-9a-f]+; steps merge, native, gates, debt green; nothing was pushed\. Next: node tools\/night\/night\.mjs clean --night=n3$/);
+  assert.equal(git(r.main, 'rev-parse', 'main'), git(r.main, 'rev-parse', 'HEAD'), 'main is untouched');
+});
+
+test('merge: the first conflict stops with the files named; after the fix --resume goes on and does not merge a lane twice', (t) => {
+  const r = nightRepo(t, { gfx: { 'project/same.gd': 'gfx side' }, foes: { 'project/same.gd': 'foes side' }, cars: { 'project/c.gd': 'c' } });
+  const run = runner({});
+  const log = say();
+  const argv = ['--night=n3', '--lanes=gfx,foes,cars', '--lint=off', '--steps=merge'];
+  assert.equal(merge(argv, { ...log, here: r.main, runner: run, env: { GTAI_CAP_STATUS: 'x' } }), 1);
+  assert.ok(log.lines.some((l) => /^STOPPED: merging n3-foes conflicted on 1 file\(s\):$/.test(l)), log.lines.join('\n'));
+  assert.ok(log.lines.includes('  project/same.gd'));
+  assert.match(log.lines.at(-1), /^merge: STOPPED at merge \(what to do is above\)\. Then: node tools\/night\/night\.mjs merge --night=n3 --lanes=gfx,foes,cars --lint=off --steps=merge --resume$/);
+  assert.equal(existsSync(join(r.int, 'project/c.gd')), false, 'nothing after the conflict was merged');
+  write(r.int, 'project/same.gd', 'both');
+  git(r.int, 'add', 'project/same.gd'); git(r.int, 'commit', '-q', '--no-edit');
+  const again = say();
+  assert.equal(merge([...argv, '--resume'], { ...again, here: r.main, runner: run, env: { GTAI_CAP_STATUS: 'x' } }), 0, again.lines.join('\n'));
+  assert.ok(existsSync(join(r.int, 'project/c.gd')));
+  assert.equal(git(r.int, 'log', '--merges', '--format=%s').split('\n').length, 3);
+});
+
+test('merge: a red lint after a lane names that lane and stops; --resume lints it again before the next lane; a red gate names the failures', (t) => {
+  const r = nightRepo(t, { gfx: { 'project/a.gd': 'a' }, foes: { 'project/b.gd': 'b' } });
+  const script = { 'lint-n3-gfx': { status: 1, out: 'ok   layers\nFAIL gdlint\n  project/a.gd:1: Error: bad\n' } };
+  const run = runner(script);
+  const log = say();
+  const base = { here: r.main, runner: run, env: {}, deps: { fresh: () => ({ state: 'fresh' }) } };
+  assert.equal(merge(['--night=n3', '--lanes=gfx,foes', '--lint=full'], { ...log, ...base }), 1);
+  assert.ok(log.lines.some((l) => /note: GTAI_CAP_STATUS is not set/.test(l)));
+  assert.ok(log.lines.some((l) => /^STOPPED: lint is red after merging n3-gfx \(it was green before this lane\); log lint-n3-gfx\.log$/.test(l)), log.lines.join('\n'));
+  assert.ok(log.lines.includes('  FAIL gdlint'));
+  assert.equal(existsSync(join(r.int, 'project/b.gd')), false, 'the next lane waits');
+  assert.equal(run.seen[0], 'lint-n3-gfx tools/lint/lint.mjs', '--lint=full passes no scope');
+  delete script['lint-n3-gfx'];
+  script.unit = { status: 1, out: 'unit-tests: 1 failing (8 passed, 1 failed, 0 skipped)\n  FAIL res://tests/unit/test_x.gd:3 test_it - no\n' };
+  const again = say();
+  assert.equal(merge(['--night=n3', '--lanes=gfx,foes', '--lint=full', '--resume'], { ...again, ...base }), 1);
+  assert.deepEqual(run.seen.slice(1).map((s) => s.split(' ')[0]), ['lint-n3-gfx', 'lint-n3-foes', 'unit']);
+  assert.ok(again.lines.some((l) => /^STOPPED: the unit gate is red; log unit\.log$/.test(l)));
+  assert.ok(again.lines.includes('  FAIL res://tests/unit/test_x.gd:3 test_it - no'));
+  assert.match(again.lines.at(-1), /^merge: STOPPED at gates /);
+});
+
+test('merge: stale DLLs are synced from a worktree with fresh ones before the gates, and built only when none has them', (t) => {
+  const r = nightRepo(t, { gfx: { 'project/a.gd': 'a' } });
+  const built = join(r.dir, 'n3-gfx');
+  write(built, 'project/native/bin/gtai_sim.stamp.json', JSON.stringify({ schema: 'gtai.native-stamp/1', native_tree: 'want', targets: {} }));
+  const copies = [];
+  const fresh = (tree) => (tree === built ? { state: 'fresh', want: 'want' } : { state: 'stale', want: 'want' });
+  const run = runner({});
+  const log = say();
+  assert.equal(merge(['--night=n3', '--lanes=gfx', '--lint=off', '--steps=merge,native'], { ...log, here: r.main, runner: run, env: { GTAI_CAP_STATUS: 'x' },
+    deps: { fresh, copy: (from, to) => copies.push([from, to]) } }), 0, log.lines.join('\n'));
+  assert.deepEqual(copies, [[built, r.int]]);
+  assert.deepEqual(run.seen, [], 'no build ran');
+  const none = say();
+  const run2 = runner({ native: { status: 1 } });
+  assert.equal(merge(['--night=n3', '--lanes=gfx', '--lint=off', '--steps=native'], { ...none, here: r.main, runner: run2, env: { GTAI_CAP_STATUS: 'x' }, deps: { fresh: () => ({ state: 'stale', want: 'w' }) } }), 1);
+  assert.deepEqual(run2.seen, ['native tools/native/build.mjs --jobs=4']);
+});
+
+test('merge --dry-run names the conflict a lane would stop on and changes nothing; bad input and a missing int worktree are exit 2', (t) => {
+  const r = nightRepo(t, { gfx: { 'project/same.gd': 'gfx side' }, foes: { 'project/same.gd': 'foes side' } });
+  const head = git(r.int, 'rev-parse', 'HEAD');
+  const log = say();
+  assert.equal(merge(['--night=n3', '--lanes=gfx,foes', '--dry-run'], { ...log, here: r.main }), 1);
+  assert.match(log.lines[0], /^merge: DRY RUN into int-n3 at .*: merge -> native -> gates -> debt; lint per merge: scoped$/);
+  assert.ok(log.lines.includes('merge:   n3-gfx: 1 commit(s) not in int-n3'));
+  assert.ok(log.lines.some((l) => /project\/same\.gd/.test(l)), log.lines.join('\n'));
+  assert.match(log.lines.at(-1), /a lane would STOP on a conflict \(named above\); nothing was changed$/);
+  assert.equal(git(r.int, 'rev-parse', 'HEAD'), head);
+  assert.equal(git(r.int, 'status', '--porcelain'), '');
+  const ok = say();
+  assert.equal(merge(['--night=n3', '--lanes=gfx', '--dry-run'], { ...ok, here: r.main }), 0);
+  for (const argv of [[], ['--night=n3'], ['--night=n3', '--lanes=nope'], ['--night=n3', '--lanes=gfx', '--lint=maybe'], ['--night=n3', '--lanes=gfx', '--steps=export'], ['--night=n7', '--lanes=n3-gfx']]) {
+    assert.equal(merge(argv, { ...say(), here: r.main }), 2, argv.join(' '));
+  }
+});
+
+test('clean: lists runs in the int worktree, the sweep\'s leftovers and old raw avi; nothing changes without --apply', (t) => {
+  const r = nightRepo(t, { gfx: { 'project/a.gd': 'a' } });
+  const gfx = join(r.dir, 'n3-gfx');
+  write(gfx, 'build/film/take/shot.avi', 'x'.repeat(2048));
+  write(gfx, 'build/film/take/new.avi', 'y');
+  write(gfx, 'build/film/take/shot.mp4', 'z');
+  const old = new Date(Date.now() - 3 * 3600000);
+  utimesSync(join(gfx, 'build/film/take/shot.avi'), old, old);
+  assert.deepEqual(rawCaptures(join(gfx, 'build')).map((c) => c.path.replace(/\\/g, '/').split('/').pop()).sort(), ['new.avi', 'shot.avi']);
+  const runs = [{ pid: 11, childPid: 12, kind: 'unit', start: Date.now() - 600000, worktree: r.int, branch: 'int-n3' }, { pid: 21, childPid: 22, kind: 'film', start: Date.now(), worktree: gfx, branch: 'n3-gfx' }];
+  const killed = [];
+  const sweeps = [];
+  const deps = { here: r.main, runs, kill: (pid) => { killed.push(pid); return true; },
+    sweepMain: (argv, d) => { sweeps.push(argv.join(' ')); d.out('stale  9 h  1800 MB worktree T/gtai-film-abc'); d.out('sweep: 1 gtai-* leftover(s), 1800 MB, 1 stale (older than 60 min, no live owner) (dry run; --apply removes them)'); return 0; } };
+  const dry = say();
+  assert.equal(clean(['--night=n3'], { ...dry, ...deps }), 0);
+  assert.deepEqual(killed, []);
+  assert.deepEqual(sweeps, ['--older=60']);
+  assert.ok(dry.lines.some((l) => /^clean: run   unit pid 12\/11 for 10 min in /.test(l)), dry.lines.join('\n'));
+  assert.ok(dry.lines.some((l) => /^clean: note  1 live Godot run\(s\) in lane worktrees are left alone \(n3-gfx\); --lanes includes them$/.test(l)));
+  assert.ok(dry.lines.some((l) => /^clean: temp  stale .*gtai-film-abc$/.test(l)));
+  assert.ok(dry.lines.some((l) => /^clean: avi .* 3\.0 h old .*shot\.avi$/.test(l)));
+  assert.match(dry.lines.at(-1), /^clean: DRY RUN: 1 Godot run\(s\); temp: 1 gtai-\* leftover\(s\), .*; 1 raw avi older than 60 min, 0 MB; --apply removes what is listed as stale$/);
+  assert.ok(existsSync(join(gfx, 'build/film/take/shot.avi')));
+  const real = say();
+  assert.equal(clean(['--night=n3', '--older=30', '--lanes', '--apply'], { ...real, ...deps }), 0);
+  assert.deepEqual(killed, [12, 11, 22, 21], '--lanes ends the lane runs too, by the ledger\'s pids only');
+  assert.deepEqual(sweeps.at(-1), '--older=30 --apply');
+  assert.equal(existsSync(join(gfx, 'build/film/take/shot.avi')), false);
+  assert.ok(existsSync(join(gfx, 'build/film/take/new.avi')) && existsSync(join(gfx, 'build/film/take/shot.mp4')), 'a young avi and every mp4 stay');
+  assert.match(real.lines.at(-1), /^clean: DONE: 2 Godot run\(s\) \(2 ended\); .*1 raw avi older than 30 min, 0 MB \(1 removed\)$/);
+  assert.equal(clean(['--older=x', '--night=n3'], { ...say(), ...deps }), 2);
+  assert.equal(clean([], { ...say(), ...deps }), 2);
+});
+
+test('night.mjs: routes to a command, and an unknown or missing one is usage', async () => {
+  const log = say();
+  assert.equal(await night(['nope'], log), 2);
+  assert.match(log.lines[0], /unknown command nope/);
+  assert.equal(await night([], say()), 2);
+  assert.equal(await night(['status'], say()), 2, 'the command saw its own (missing) flags');
+});

@@ -25,6 +25,9 @@ the real engine as a child) and keep the partial log. The shell commands below s
 | `node tools/tests/run_tools.mjs [--fast\|--slow\|--all] [--changed] [--list]` | | the Node tooling's own tests: EVERY `tools/**/*.test.mjs` (a new dir is gated with no edit here), tiered by `tools/tests/tool_tiers.json` (slow and quarantine need a reason). The commit hook runs the fast tier, a full lint all of them |
 | `node tools/dev/run.mjs <entry> [--windowed] [--timeout=<s>] [--dry-run] [entry flags]` | `just dev` | one front door for a dev scene or -s script; flags are checked against the entry's own list plus the flag registry; ends with one verdict line to paste into a REPORT |
 | `node tools/evidence/cites.mjs <REPORT.md>...` | `just cites` | resolves every backtick path a REPORT cites (MISSING / UNTRACKED / ...); run it at REPORT time |
+| `node tools/native/build.mjs [--check]`, then `node tools/native/sync.mjs [--dry-run]` | | the native DLLs: built from this tree's `native/` only when stale, stamped; `sync` copies them into every worktree on the same `native/`. `wt_init` refuses a stale donor DLL; `run_unit` notes stale ones |
+| `node tools/night/night.mjs setup\|status\|merge\|clean --night=<name>` | | a night run's lanes: worktrees from a base, the status table, the ordered merge (lint per lane, unit + scenario gate, debt fold; `--dry-run`, `--resume`), the cleanup |
+| `node tools/merge/sweep.mjs [--older=<min>] [--apply]` | | `gtai-*` Temp leftovers no live process owns; film and gate snapshots remove themselves when their last user exits (`GTAI_SNAPSHOT_KEEP_MIN` keeps one) |
 
 Lint's `layers` check: boot/core/features never name a `dev/` or `tests/` class or an unguarded
 `res://dev` path (a release export drops them), core never names a features class, features never

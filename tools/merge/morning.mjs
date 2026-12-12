@@ -127,7 +127,7 @@ function mergeBaselineConflict(g, cwd, lane) {
   return added.ok ? null : stop(`git add failed: ${added.out.trim().slice(0, 200)}`);
 }
 
-function mergeLane(g, cwd, lane, date, out) {
+export function mergeLane(g, cwd, lane, date, out) {
   const subject = g(['log', '-1', '--format=%s', lane]).stdout.slice(0, 110);
   const merged = g(['merge', '--no-ff', '--no-edit', '-m', `merge ${lane}: ${subject}`, lane]);
   if (!merged.ok) {
@@ -181,12 +181,14 @@ export const STEP_RUNNERS = {
     if (!c.ok && !/nothing to commit/.test(c.out)) return { ok: false, advice: [`STOPPED: the baseline commit failed: ${c.out.slice(-400)}`, 'Fix it and run again with --resume.'] };
     return { ok: true };
   },
+  // n39: through tools/native/build.mjs, which builds nothing when the DLLs are already this tree's,
+  // waits for the governor, and writes the build stamp wt_init and sync judge freshness by.
   native: (ctx) => {
+    const r = ctx.run('native', 'node', ['tools/native/build.mjs', '--jobs=4']);
+    if (r.status !== 0) return { ok: false, advice: [`STOPPED: the native DLLs did not build; log ${r.log}`, 'Fix it and run again with --resume.'] };
     for (const target of ['template_debug', 'template_release']) {
-      const r = ctx.run(`native-${target}`, 'scons', ['platform=windows', 'arch=x86_64', `target=${target}`, '-j4'], { cwd: join(ctx.cwd, 'native') });
-      if (r.status !== 0) return { ok: false, advice: [`STOPPED: the ${target} DLL did not build; log ${r.log}`, 'Fix it and run again with --resume.'] };
       const dll = join(ctx.cwd, `project/native/bin/gtai_sim.windows.${target}.x86_64.dll`);
-      if (!existsSync(dll)) return { ok: false, advice: [`STOPPED: scons exited 0 but ${dll} is not there`] };
+      if (!existsSync(dll)) return { ok: false, advice: [`STOPPED: the build exited 0 but ${dll} is not there`] };
     }
     return { ok: true };
   },

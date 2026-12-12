@@ -356,19 +356,22 @@ test('a film stops at its first SCRIPT ERROR unless --keep-going; the verdict is
   rmSync(root, { recursive: true, force: true });
 });
 
-test('compare: a commit side\'s temp checkout is named as kept, or removed with --clean, never left unseen', async () => {
+test('compare: a commit side\'s temp checkout is released at exit, or now with --clean, and what became of it is said', async () => {
   const { snapshotLines } = await import('./compare.mjs');
   assert.equal(parseCompare(['arena', '--a=HEAD', '--b=.', '--at=60', '--out=x', '--clean']).flags.clean, true);
   assert.equal(parseCompare(['arena', '--a=HEAD', '--b=.', '--at=60', '--out=x']).flags.clean, undefined);
   const snap = { tree: 'T/gtai-film-abc', snapshot: true };
   const tree = { tree: 'C:/lane', snapshot: false };
   const removed = [];
-  const kept = snapshotLines([snap, tree], false, (p) => removed.push(p));
+  const rel = (p) => { removed.push(p); return 'removed'; };
+  const kept = snapshotLines([snap, tree], false, rel, 0);
   assert.equal(kept.length, 1);
-  assert.match(kept[0], /kept the temp checkout T\/gtai-film-abc .*--clean removes it/);
-  assert.deepEqual(removed, [], 'without --clean nothing is removed');
-  assert.deepEqual(snapshotLines([tree, tree], true, (p) => removed.push(p)), [], 'a worktree side is never removed');
-  const lines = snapshotLines([snap, { ...snap }], true, (p) => removed.push(p));
+  assert.match(kept[0], /the temp checkout T\/gtai-film-abc is removed as this run ends, unless another run is using it/);
+  assert.match(snapshotLines([snap], false, rel, 20)[0], /stays 20 min for the next compare/);
+  assert.deepEqual(removed, [], 'without --clean nothing is removed before the exit');
+  assert.deepEqual(snapshotLines([tree, tree], true, rel), [], 'a worktree side is never removed');
+  assert.match(snapshotLines([snap], true, () => 'kept: 1 other process(es) use it (pid 7)')[0], /was kept: 1 other process/);
+  const lines = snapshotLines([snap, { ...snap }], true, rel);
   assert.deepEqual(removed, ['T/gtai-film-abc'], 'both sides on one commit: removed once');
   assert.match(lines[0], /removed the temp checkout/);
   const failed = snapshotLines([snap], true, () => { throw new Error('in use'); });
