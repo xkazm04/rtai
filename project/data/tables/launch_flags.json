@@ -323,6 +323,24 @@
         "on"
       ]
     },
+    "boss_poses": {
+      "added": "2026-12-12",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-12 DECISION n39 bossart",
+      "default": "off",
+      "flag": "--boss-poses",
+      "kind": "experiment",
+      "lane": "n39-bossart",
+      "note": "n39 bossart: each boss blow has its own anticipation, strike and recovery pose on the boss's body, and a staggered or parried boss reels (render only); also on under --n39=on unless --boss-poses=off; off = the n38 poses",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "boss_reactions": {
       "added": "2026-12-09",
       "area": "03",

@@ -1,0 +1,81 @@
+extends GutTest
+## n39 bossart (--boss-poses): each of the King's blows on foot has its own wind-up (and the slam,
+## the sweep and the decree their own strike) on the blows sheet; off, the n38 poses as before.
+
+
+func after_each() -> void:
+	BossPoseFlag.forced = -1
+
+
+func _fight() -> BossFight:
+	var spec: BossSpec = BossSpec.shipped(&"king")
+	var f: BossFight = BossFight.new(spec, RngRegistry.new(9).stream(spec.rng), Vector2(10, 4))
+	(f.moves as KingMoves).arm(f, KingDuel.shipped())
+	f.start(1)
+	return f
+
+
+func _row(f: BossFight, id: StringName, state: BossFight.State, t: int = 0) -> int:
+	f.attack = f.spec.attacks[id]
+	f.state = state
+	f.t = t
+	return KingBlowPoses.row_of(f, false)
+
+
+func test_the_sheet_is_five_facings_by_one_row_per_pose() -> void:
+	var tex: Texture2D = KingBlowPoses.sheet(55)
+	assert_not_null(tex, "art/p55/king_bust_blows.png")
+	assert_eq(tex.get_width() % KingBlowPoses.COLS, 0)
+	assert_eq(tex.get_height() % KingBlowPoses.ROWS.size(), 0)
+	var cell: Vector2 = Vector2(
+		tex.get_width() / float(KingBlowPoses.COLS),
+		tex.get_height() / float(KingBlowPoses.ROWS.size())
+	)
+	assert_lt(KingBlowPoses.ANCHOR.x, cell.x, "the hem anchor is inside a cell")
+	assert_lt(KingBlowPoses.ANCHOR.y, cell.y)
+	assert_null(KingBlowPoses.sheet(90), "straight down there is no card, so no poses")
+
+
+func test_off_every_blow_keeps_the_n38_pose() -> void:
+	BossPoseFlag.forced = 0
+	var f: BossFight = _fight()
+	for id: StringName in KingBlowPoses.STYLE:
+		if f.spec.attacks.has(id):
+			assert_eq(_row(f, id, BossFight.State.WINDUP), -1, String(id))
+
+
+func test_on_each_family_winds_up_in_its_own_row() -> void:
+	BossPoseFlag.forced = 1
+	var f: BossFight = _fight()
+	var seen: Dictionary[int, StringName] = {}
+	for id: StringName in [
+		&"duel_slam", &"turn_sweep", &"royal_charge", &"press_crush", &"coin_toss"
+	]:
+		var row: int = _row(f, id, BossFight.State.WINDUP)
+		assert_gte(row, 0, "%s has a wind-up row" % id)
+		assert_false(seen.has(row), "%s shares a row with %s" % [id, seen.get(row, &"")])
+		seen[row] = id
+	assert_eq(_row(f, &"press_jab", BossFight.State.WINDUP), -1, "the jab keeps the n38 coil")
+
+
+func test_the_slam_strikes_and_stays_stuck_in_the_floor() -> void:
+	BossPoseFlag.forced = 1
+	var f: BossFight = _fight()
+	var strike: int = KingBlowPoses.ROWS.find("slam/strike")
+	assert_eq(_row(f, &"duel_slam", BossFight.State.ACTIVE), strike)
+	var a: BossAttack = f.spec.attacks[&"duel_slam"]
+	var stuck: int = roundi(float(a.recovery) * KingBlowPoses.SLAM_STUCK_K)
+	assert_eq(_row(f, &"duel_slam", BossFight.State.RECOVER, stuck), strike, "the opening")
+	assert_eq(_row(f, &"duel_slam", BossFight.State.RECOVER, stuck + 1), -1, "then he sags")
+	assert_eq(_row(f, &"press_crush", BossFight.State.ACTIVE), -1, "the crush lunges as in n38")
+
+
+func test_riding_and_reeling_never_take_a_blow_row() -> void:
+	BossPoseFlag.forced = 1
+	var f: BossFight = _fight()
+	f.attack = f.spec.attacks[&"duel_slam"]
+	f.state = BossFight.State.WINDUP
+	assert_eq(KingBlowPoses.row_of(f, true), -1, "on the throne the car tells")
+	f.state = BossFight.State.DOWN
+	assert_eq(KingBlowPoses.row_of(f, false), -1, "a broken stance reels")
+	assert_eq(KingBlowPoses.row_of(null, false), -1)

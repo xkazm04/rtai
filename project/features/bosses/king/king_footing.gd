@@ -78,7 +78,7 @@ func drive(host: Node2D, king: CutRig, fight: BossFight, riding: bool, steps: in
 	plates.hop_m = motion.hop_m
 	apply(king)
 	_spin(king, fight)
-	KingPoseCard.step(king, KingPoseCard.pose_of(fight, false))  # n38: his body tells the blow
+	KingPoseCard.show(king, fight)  # n38: his body tells the blow; n39: each blow its own
 	fx.take(motion.marks, fight.now())
 
 
