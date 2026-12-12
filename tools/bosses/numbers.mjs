@@ -3,7 +3,7 @@
 // Full fights, seeds x bots, headless, through tools/lib/godot.mjs (resolved Godot, tree-kill timeouts,
 // the run ledger). Writes <out>/<bot>-s<seed>.{json,log} and <out>/boss-numbers.json (gtai.boss-numbers/1).
 // node tools/bosses/numbers.mjs --boss=king|servo [--seeds=1-10|1,2,3] [--bots=dodge,human,stand] [--jobs=1|2]
-//   [--quit=<ticks>] [--out=<dir>] [--game-flag=<flag>]... (each --game-flag is passed to the arena verbatim)
+//   [--quit=<ticks>] [--full-length] [--out=<dir>] [--game-flag=<flag>]... (each --game-flag is passed to the arena verbatim)
 //   [--styles=kite,orbit,turtle,hug,duel] the boss bot's play styles (--bot-style, BossBotStyle); with --styles and
 //   no --bots only the styles run. Each bot's `brain` block: dealt, taken, length, far share, longest idle gap,
 //   habit peaks, picks by habit (boss-duels night; compare --game-flag=--boss-brain=on with a run without it).
@@ -21,6 +21,7 @@ export const STYLES = ['kite', 'orbit', 'turtle', 'hug', 'duel'];
 for (const s of STYLES) BOTS[s] = [`--bot-style=${s}`];
 export const QUIT = { king: 18000, servo: 14400 };
 const DEFAULT_QUIT = 14400;
+export const QUIT_ON_DOWN = '--quit-on-down=120';
 
 export function parseArgs(argv) {
   const one = (k, d) => { const a = argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
@@ -37,14 +38,17 @@ export function parseArgs(argv) {
   const gameFlags = argv.filter((a) => a.startsWith('--game-flag=')).map((a) => a.slice('--game-flag='.length));
   const out = resolve(one('out', join('build', 'bosses', `${boss}-${Date.now()}`)));
   const feelOut = one('feel-out', '');
-  return { boss, seeds, bots, jobs, quit: Number(one('quit', QUIT[boss] ?? DEFAULT_QUIT)), out, gameFlags, feelOut, label: one('label', '') };
+  return { boss, seeds, bots, jobs, quit: Number(one('quit', QUIT[boss] ?? DEFAULT_QUIT)), out, gameFlags, feelOut, label: one('label', ''),
+    full: argv.includes('--full-length') };
 }
 
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
-export function arenaArgs({ boss, quit, gameFlags }, seed, bot, telemetry) {
+// n38 core: a won run quits 2 s after the boss falls (--quit-on-down, BossQuitBot); --full-length plays on to --quit.
+export function arenaArgs({ boss, quit, gameFlags, full = false }, seed, bot, telemetry) {
   return ['res://dev/arena/arena.tscn', '--fixed-fps', '60', '--quit-after', String(quit), '--',
-    '--rigs', `--boss=${boss}`, '--bot=boss', `--seed=${seed}`, `--telemetry=${telemetry}`, ...BOTS[bot], ...gameFlags];
+    '--rigs', `--boss=${boss}`, '--bot=boss', `--seed=${seed}`, `--telemetry=${telemetry}`,
+    ...(full ? [] : [QUIT_ON_DOWN]), ...BOTS[bot], ...gameFlags];
 }
 
 /** One run's row from its telemetry object and log text. */

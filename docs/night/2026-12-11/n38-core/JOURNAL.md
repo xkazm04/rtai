@@ -234,3 +234,9 @@ dev view's own px/m (`session.live.px_per_m`), so a camera that zooms by itself 
 play pass. It is a call for the owner.
 - From the same stills: the Krump suit's drawing reaches ~4 m above his feet at 32 px/m, not the 7 m I first set
   (`SUIT_CELL_M` 8 x 0.9 counted empty cell). `boss_body.json` krump `drawn_h_m` 7 -> 4.5 (view only).
+
+### C5, 05:00-05:10: every lane measures 4-5x faster after the merge
+`tools/bosses/numbers.mjs` now passes `--quit-on-down=120` by default (`--full-length` plays on to `--quit`). A won
+King run was 18 000 ticks of which ~3 600 were the fight; every number the tool prints stops at the defeat already
+(the brain's ticks, the feel gauge), so only the post-defeat empty floor is cut. The regress table also shows the
+idle-in-reach causes.

@@ -18,7 +18,10 @@ test('arenaArgs puts engine flags before -- and the bot and game flags after', (
   const dash = a.indexOf('--');
   assert.ok(a.indexOf('--quit-after') < dash);
   assert.deepEqual(a.slice(dash + 1), ['--rigs', '--boss=king', '--bot=boss', '--seed=3', '--telemetry=C:/t.json',
-    '--bot-human', '--x=1']);
+    '--quit-on-down=120', '--bot-human', '--x=1']);
+  const full = arenaArgs({ boss: 'king', quit: 100, gameFlags: [], full: true }, 3, 'human', 'C:/t.json');
+  assert.ok(!full.includes('--quit-on-down=120'), '--full-length plays on to --quit-after');
+  assert.equal(parseArgs(['--boss=king', '--full-length']).full, true);
 });
 
 const tel = (down, deaths, landed) => ({
