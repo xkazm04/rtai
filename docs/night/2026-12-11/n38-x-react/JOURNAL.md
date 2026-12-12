@@ -187,3 +187,29 @@ bumper, so he can punish the ram. Fixed a skid test that equated wheel speed
 with actual motion even while traction limited it. Unit 29 focused, 2285
 changed, lint 22 and 44 changed scenarios passed. Next look across the other
 four fights, in particular punish chances against the crane.
+
+### Cycle 8 — give the heavy machine a heavier commitment
+
+07:20. Watching the kite run, at 120 the scrap hides Rivet completely and by
+360 the crane is stepping down on his lane. A better chase. But across three
+orbit seeds he used to kill twice and now kills 19 times. Human still wins
+three, with six deaths instead of three. Heavy attacks track until as late
+as Torque's. Try a 24-tick plant on Kronk, preserving his measured turn,
+lead and windup. This gives another tenth of a second to react to commitment.
+Continue to sample coverage at −18 on both sides, even if a dodge after the
+earlier commitment now counts against the new build.
+
+08:05. Reverted both trials. An earlier plant let kite down him once at
+238 s and orbit died 16 times. But human died the same six times and his
+first response slowed in all three styles, e.g. human 5.7 → 12.5 ticks.
+In the kite film Rivet took the same first hurl and then a sweep, at 63 hp
+by tick 402. Tried a shorter prediction (0.12 s) with the normal commitment.
+It looked much the same in the take and cost human two more deaths. Stayed
+with 18 ticks and 0.23 s. This remains a hard fight for runners.
+
+Kept the original base and the rolling build's three-seed summaries (King,
+Servo and Kronk), plus the matching kite film, full King fight and Servo
+example in the lane folder. Zero snapshot changes after plant. The 16 losses
+on Servo all belonged to rotor_vault. Changed unit 2285, lint 22, scenarios
+44 green. Next exercise the early hand reads and the other two bosses at
+the same revision. Check the baseline still plays identically.
