@@ -80,8 +80,17 @@ func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap)
 		if dist >= row.num("lob_min_m") and dist <= row.num("lob_max_m"):
 			wind_up(P_WIND, row.ticks("windup_s"), mind, h, arena)
 			pose = TELL_A
-			target = arena.rivet.pos
+			target = _lead(arena)
 			arena.announce_tell(e.arch.weapon.id)
+
+
+## Where the canister is meant to land: lead_k of the way Rivet will have walked by then, so a
+## straight walk is not an answer by itself and a change of course after the lock is.
+func _lead(arena: CombatArena) -> Vector2:
+	var pit: EnemyPit = arena.squad_ai.pit
+	var ahead: Vector2 = pit.rivet_vel * row.num("flight_s") * row.num("lead_k")
+	var region: Rect2 = arena.guard_map.region()
+	return (arena.rivet.pos + ahead).clamp(region.position, region.end)
 
 
 ## The tick the next lob may start: sooner at a Rivet who has stood still for camp_s.
@@ -95,7 +104,7 @@ func _ready_at(e: EnemyAgent) -> int:
 func _wind(mind: SquadMind, h: Fighter, arena: CombatArena) -> void:
 	var e: EnemyAgent = mind.agent
 	if until - arena.tick > row.ticks("lock_s"):
-		target = arena.rivet.pos
+		target = _lead(arena)
 	if winding(TELL_A, row.ticks("lock_s"), mind, h, arena):
 		return
 	shell_from = h.pos + aim * SCOOP_M

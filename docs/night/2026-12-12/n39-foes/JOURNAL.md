@@ -156,3 +156,24 @@ rolls from), so it is the player who ignores them; even so it loses no more hp o
 three. The one death is the winch doing its job (reeled into five riot cops). Read: in a mixed
 wave one new kind among a dozen cops changes little for a player who is already shooting
 everything; the lab is where the questions show.
+
+## Cycle 5 (00:00 - 00:15): the lock glint; a bot change tried and reverted
+
+- **Lock glint (kept).** At the street's 32 px/m the fold and the arm are small. For the ticks a
+  first attack's aim is locked a cream four-point star sits on the kind's head (on the body, never
+  on the floor; the guns' muzzle glint is the precedent). Looked at it in the re-filmed
+  `pouncer_dodge_punish.mp4`: it shows over the folded pouncer for the lock's 13 frames.
+- **The dev range** listed every `enemies.json` kind, so three more dummies pushed the robot row
+  out of the rig bubble (`test_range_dummies` failed: 13.7 m > 13). The new kinds now stand on the
+  range only with `--new-foes`; flag off it keeps its 12 posts.
+- **Teaching the game's bot the tells: tried, measured, reverted.** One line in `BotArenaFoe` made
+  the new kinds' wind-ups "large" tells, which the bot rolls from or takes cover from as soon as
+  it notices them. Same three seeds, flag on, before -> after: seed 1 132 -> 162 hp lost; seed 2
+  dies in wave 3 both; seed 3 survives 6 waves (117 hp) -> dies in wave 5 (203 hp). Worse: it
+  rolls while the aim is still following, so the roll is spent before the lock. The right bot
+  answer waits for the lock (as the lab's scripted Rivet does); that is a bot change of its own,
+  not a list entry. Reverted with `git checkout`.
+- Closing gate on the three-kind tree: `run_unit.mjs --changed=main` 2262 passed, 2 failed, both
+  mine and both fixed after it (they count the kinds of `enemies.json`); the 46 tests of the new
+  kinds and those two pass on the final tree. `run_scenarios.mjs --changed=main` 49 of 49 pass
+  with the flag off (no digest moved). Full lint: 22 of 22 checks pass (the commit hook's run).

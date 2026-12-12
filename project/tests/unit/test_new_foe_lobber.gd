@@ -158,3 +158,32 @@ func test_standing_still_brings_the_next_lob_sooner() -> void:
 	)
 	assert_eq(brain._ready_at(mind.agent), 1000 - saved)
 	assert_gt(saved, 60, "a wait a player can feel")
+
+
+func test_a_straight_walk_is_led_and_a_turn_after_the_lock_is_not() -> void:
+	_until(LobberBrain.P_WIND)
+	var walk: Vector2 = Vector2(0, 3.0) * SimClock.TICK_DT
+	for i: int in row.ticks("windup_s") + 1:
+		arena.rivet.pos += walk
+		_tick()
+		if _brain().shell_lands >= 0:
+			break
+	var ahead: float = _brain().shell_to.y - arena.rivet.pos.y
+	assert_gt(ahead, 0.5, "the canister is aimed ahead of a walking Rivet")
+	var hp: float = arena.rivet.hp
+	for i: int in row.ticks("flight_s") + 1:
+		arena.rivet.pos += walk
+		_tick()
+	assert_lt(arena.rivet.hp, hp, "a straight walk is caught by the edge of the burst")
+	_open(false, [])
+	_until(LobberBrain.P_WIND)
+	for i: int in row.ticks("windup_s") + 1:
+		arena.rivet.pos += walk
+		_tick()
+		if _brain().shell_lands >= 0:
+			break
+	hp = arena.rivet.hp
+	for i: int in row.ticks("flight_s") + 1:
+		arena.rivet.pos -= walk
+		_tick()
+	assert_eq(arena.rivet.hp, hp, "turning back after the lock walks out of it")

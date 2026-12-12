@@ -29,6 +29,10 @@
           "minimum": 0,
           "type": "number"
         },
+        "lead_k": {
+          "minimum": 0,
+          "type": "number"
+        },
         "lob_max_m": {
           "minimum": 0,
           "type": "number"
@@ -80,6 +84,7 @@
         "camp_cooldown_k",
         "camp_s",
         "flight_s",
+        "lead_k",
         "lob_max_m",
         "lob_min_m",
         "lock_s",
