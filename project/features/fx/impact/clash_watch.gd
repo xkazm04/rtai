@@ -13,11 +13,17 @@ const PARRY: StringName = &"parry"
 const PERFECT: StringName = &"perfect"
 const SLIP: StringName = &"slip"
 const RIPOSTE: StringName = &"riposte"
+const OPENING: StringName = &"opening"
 
 var arena: CombatArena
 var _duel: Duel = null
 var _tally: StanceTally = null
 var _earned_seen: int = -1000000
+## The foe whose blow was last parried (StanceTally.parried comes before Duel.parried).
+var _parried: Fighter = null
+## The foe a perfect answer opened, while his opening lasts.
+var _opened: Fighter = null
+var _open_tick: int = 0
 
 
 func _init(p_arena: CombatArena) -> void:
@@ -37,6 +43,7 @@ func bind() -> void:
 	if tally != null and tally != _tally:
 		_tally = tally
 		@warning_ignore_start("return_value_discarded")
+		tally.parried.connect(func(foe: Fighter) -> void: _parried = foe)
 		tally.broke.connect(_on_broke)
 		tally.finished.connect(_on_finished)
 		@warning_ignore_restore("return_value_discarded")
@@ -49,18 +56,39 @@ func defence() -> BossDefence:
 	return _duel.brace.get_object() as BossDefence
 
 
+## The foe a perfect parry or roll opened, while the opening lasts (BossDefence.riposte: until he
+## gets up or the counter-strike lands); null otherwise. The earning tick itself still counts.
+func open_foe() -> Fighter:
+	if _opened == null:
+		return null
+	var d: BossDefence = defence()
+	if d == null or not _opened.alive() or not (d.riposte or arena.tick - _open_tick <= 2):
+		_opened = null
+	return _opened
+
+
 func _on_parried(at: Vector2, back: Vector2) -> void:
-	clashed.emit(PERFECT if _fresh_earn() else PARRY, at, back)
+	var perfect: bool = _fresh_earn()
+	if perfect:
+		_open(_parried)
+	clashed.emit(PERFECT if perfect else PARRY, at, back)
 
 
 func _on_broke(foe: Fighter) -> void:
 	if not _fresh_earn():
 		return  # an ordinary stance break, or the perfect parry already answered a tick ago
+	_open(foe)
 	var from: Vector2 = arena.rivet.pos
 	clashed.emit(SLIP, from, from.direction_to(foe.pos))
 
 
+func _open(foe: Fighter) -> void:
+	_opened = foe
+	_open_tick = arena.tick
+
+
 func _on_finished(foe: Fighter, at: Vector2) -> void:
+	_opened = null
 	var dir: Vector2 = arena.rivet.pos.direction_to(foe.pos)
 	clashed.emit(RIPOSTE, at, dir if dir != Vector2.ZERO else Vector2.RIGHT)
 

@@ -1,7 +1,7 @@
 {
   "keep": "until 2026-12-20",
   "owner_area": "03",
-  "purpose": "n39 impact (dev only): the CPU cost of the impact layer's draw with every burst slot live (impact_cost.gd), for the lane's frame-time guard rail.",
+  "purpose": "n39 impact (dev only): impact_cost, the CPU cost of the impact layer's draw with every burst slot live (the lane's frame-time guard rail), and street_take, the real gauntlet at a seed plus a mob of robots dropped round Rivet, for the crowded before | after takes.",
   "schema": "gtai.dev-manifest/1",
   "users": [
     "tool tools/dev/run.mjs"

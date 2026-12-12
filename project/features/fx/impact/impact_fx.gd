@@ -11,6 +11,7 @@ extends Node2D
 const KEEP: int = 28
 
 const SEAT_TICKS: int = 2
+const DRIP_TICKS: int = 7
 const NODE: StringName = &"ImpactFx"
 const CAM_KEY: StringName = &"impact_feel_cam"
 
@@ -28,6 +29,7 @@ var ground: Node2D = Node2D.new()
 var answered: Dictionary[StringName, int] = {}
 var _was_live: bool = false
 var _chips_dirty: bool = false
+var _drip_tick: int = -1
 
 
 ## Called every frame by the fx view's own draw (TypeSparks.draw): mounts the layer under `host`
@@ -88,6 +90,7 @@ func _process(_delta: float) -> void:
 	watch.bind()
 	spray.body.find(get_parent())
 	var now: int = arena.tick
+	_drip(now)
 	var live: bool = false
 	var chips: bool = false
 	for b: ClashBurst in bursts:
@@ -130,6 +133,17 @@ func land(kind: StringName, at: Vector2, dir: Vector2) -> void:
 	ImpactSound.play(arena, row.cues, at)
 	_chips_dirty = true
 	queue_redraw()
+
+
+## While a perfect answer's opening lasts the opened foe shorts out: a few sparks off his chest
+## every DRIP_TICKS, so the reward is read on the body (hit him now), not only on the icon.
+func _drip(now: int) -> void:
+	if now == _drip_tick or now % DRIP_TICKS != 0:
+		return
+	_drip_tick = now
+	var foe: Fighter = watch.open_foe()
+	if foe != null:
+		land(ClashWatch.OPENING, foe.pos, Vector2.UP.rotated(sin(now * 1.7) * 0.6))
 
 
 func _on_sprayed(kind: StringName, at: Vector2, dir: Vector2) -> void:

@@ -47,6 +47,14 @@ func test_the_weight_of_the_weapon_picks_the_row() -> void:
 	assert_eq(t.rows[HitSpray.PLAIN].stop_ticks, 0, "a plain hit holds nothing of its own")
 
 
+func test_what_the_hit_did_moves_the_row() -> void:
+	assert_eq(HitSpray.tier(&"katana", 0.2), HitSpray.LIGHT, "a blocked cut only glances")
+	assert_eq(HitSpray.tier(&"claw", 1.0), HitSpray.PLAIN)
+	assert_eq(HitSpray.tier(&"claw", 2.0), HitSpray.HEAVY, "an effective hit bites harder")
+	assert_eq(HitSpray.tier(&"pistol", 2.0), HitSpray.PLAIN)
+	assert_eq(HitSpray.tier(&"flamethrower", 2.0), &"")
+
+
 func test_a_round_glances_back_and_a_blade_follows_through() -> void:
 	var arena: CombatArena = _arena()
 	var s: HitSpray = _spray(arena)

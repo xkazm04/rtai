@@ -47,6 +47,21 @@ static func kind_of(weapon: StringName) -> StringName:
 	return LIGHT if cls in [&"light", &"shock"] else PLAIN
 
 
+## kind_of, moved by what the hit did (the hit's whole factor `k`, as the damage number reads it):
+## a resisted hit (a shield, armour of the wrong type) only glances; an effective one bites a
+## tier harder.
+static func tier(weapon: StringName, k: float) -> StringName:
+	var kind: StringName = kind_of(weapon)
+	if kind == &"":
+		return kind
+	match RobotHitJolt.shipped().read(k):
+		RobotHitJolt.RESISTED:
+			return LIGHT
+		RobotHitJolt.EFFECTIVE:
+			return HEAVY if kind != LIGHT else PLAIN
+	return kind
+
+
 ## The row a killing hit by `weapon` on a robot asks for: one answer bigger than any surviving hit,
 ## so the last blow never reads smaller than the ones before it. Fire and blasts have their own.
 static func kill_of(weapon: StringName) -> StringName:
@@ -64,11 +79,11 @@ static func follows(weapon: StringName) -> bool:
 	return RobotHitJolt.shipped().melee_class.has(weapon)
 
 
-func _on_damaged(v: Fighter, _amount: float, weapon: StringName, _at: Vector2, _k: float) -> void:
+func _on_damaged(v: Fighter, _amount: float, weapon: StringName, _at: Vector2, k: float) -> void:
 	var mine: bool = v == arena.rivet
 	if not (mine or robot(v)):
 		return
-	var kind: StringName = RIVET if mine else (kind_of(weapon) if v.alive() else kill_of(weapon))
+	var kind: StringName = RIVET if mine else (tier(weapon, k) if v.alive() else kill_of(weapon))
 	var row: ImpactTable.Row = table.rows.get(kind)
 	if row == null or arena.tick - _last.get(v.id, -GAP_TICKS) < GAP_TICKS:
 		return

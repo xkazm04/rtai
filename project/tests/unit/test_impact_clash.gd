@@ -156,3 +156,40 @@ func test_ensure_mounts_one_layer_per_arena() -> void:
 	ImpactFx.ensure(host, _arena(), 48.0)  # a new fight: a new layer, the old one leaves
 	assert_true(first.is_queued_for_deletion())
 	assert_ne(host.get_node(NodePath(ImpactFx.NODE)), first)
+
+
+func test_the_opened_foe_drips_sparks_while_his_opening_lasts() -> void:
+	var arena: CombatArena = _arena()
+	var d: BossDefence = _defence(arena)
+	var host: Node2D = autofree(Node2D.new())
+	var fx: ImpactFx = ImpactFx.attach(host, arena, 48.0)
+	fx.watch.bind()
+	var foe: Fighter = arena.spawn_guard(Vector2(2.0, 0.0))
+	arena.tick = 70
+	d.earned = 70
+	arena.duel.stance.tally.parried.emit(foe)
+	arena.duel.parried.emit(Vector2(1.0, 0.0), Vector2.RIGHT)
+	d.riposte = true  # BossDefence._open, a tick later
+	assert_eq(fx.watch.open_foe(), foe)
+	arena.tick = 77
+	fx._drip(77)
+	fx._drip(77)  # once a tick
+	assert_eq(fx.answered[ClashWatch.OPENING], 1)
+	d.riposte = false  # he got up
+	arena.tick = 84
+	fx._drip(84)
+	assert_eq(fx.answered[ClashWatch.OPENING], 1)
+	assert_null(fx.watch.open_foe())
+
+
+func test_the_counter_strike_ends_the_drip() -> void:
+	var arena: CombatArena = _arena()
+	var d: BossDefence = _defence(arena)
+	var w: ClashWatch = _watch(arena)
+	var foe: Fighter = arena.spawn_guard(Vector2(2.0, 0.0))
+	d.earned = 5
+	arena.duel.stance.tally.broke.emit(foe)  # a perfect roll opened him
+	d.riposte = true
+	assert_eq(w.open_foe(), foe)
+	arena.duel.stance.tally.finished.emit(foe, foe.pos)
+	assert_null(w.open_foe())

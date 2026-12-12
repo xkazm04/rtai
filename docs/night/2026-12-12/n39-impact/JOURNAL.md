@@ -79,3 +79,32 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
 - Matrix film: the kill frame of a pistol and a claw kill now carries the biggest flare of the exchange, a ring
   leaves the feet, four plates rest by the wreck. The first ring frame drew as a cream donut (radius 0): it now
   starts at 30 % of its radius. Chips were uniform lavender squares: now uneven three/four-corner shards, darker.
+
+## Cycle 4 (23:00-23:30): the reward on the body, hits by what they did, a crowded fight
+
+- Masters filmed at 48 px/m: `parry_counter_before_after.mp4` (same seed, ticks 280-345 at speed, then the parry
+  and the counter at quarter speed). At speed the base's parry is a blink; with the flag the frame visibly stops
+  on the flare, the lines pull back and the counter reads as a second, heavier beat with debris.
+- The perfect roll's hold stacked on the duel's own 4-tick stop (10 frames frozen): `slip.stop_ticks` 6 -> 4.
+- The reward still lived on the icon once the flare was gone. Built the opening drip: while the opening a perfect
+  answer earned lasts (`BossDefence.riposte`), the opened boss shorts out: every 7 ticks a glint and a few sparks
+  pop off his chest (`opening` row). It ends when he gets up or the counter lands. First film: three 2 px dashes
+  inside his silhouette. Row grown (7 sparks, 2.3 m reach, lift 1.2 m) so they leave the body.
+- A blocked hit on a shield robot (damage 0.1) sprayed like a clean one. `HitSpray.tier`: the hit's whole factor
+  (`CombatArena.damaged` k, what the damage number shows) moves the row: resisted = the light glance, effective
+  = a tier harder.
+- A crowded robot fight in real play is wave 6 (tick 4909, 80 s in): an 18-minute Movie Maker take a side, stopped
+  after 2 minutes. Instead `project/dev/n39_impact/street_take` (extends the gauntlet entry): the real gauntlet,
+  seed 1, the average bot, plus 6 robots dropped round Rivet at tick 2 and 5 more at tick 620 through the squad
+  AI. Note for whoever reuses it: without `--pick-view` the gauntlet steps in `World._process`, a subclass's
+  `_physics_process` never runs and nothing is dropped (two wasted takes).
+- Street film, 32 px/m (the game's own scale): the two arms are the same fight frame for frame (same positions,
+  same hp at frames 60 and 300), so the pair is honest. The plain spray was a 15 px smudge at that scale, sitting
+  on Rivet (in the tilted view the struck robot's chest overlaps him). Rows grown about 1.35x (plain: flare
+  0.85 m, 10 sparks, 2.4 m): the flare and the fan now read at speed. `street_crowd_before_after.mp4`.
+- Opening drip refilmed: sparks with amber heads leave Torque's silhouette every 7 ticks from the perfect roll to
+  the counter. It reads as "he is shorting out", not as a new tell.
+- Frame time, same crowded take (1500 frames, 11 robots, Movie Maker's own counters): CPU render 0.57 ms a frame
+  off, 0.57 / 0.57 / 0.56 on; GPU 2.28 ms off, 2.27 / 3.65 / 2.70 on across three runs: the GPU figure moves more
+  between two identical runs than between the arms (nine other lanes film on the same card), so it resolves
+  nothing; the CPU side shows no cost.
