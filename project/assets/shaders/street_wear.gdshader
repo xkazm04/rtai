@@ -23,9 +23,9 @@ uniform float band_lo = 0.52;    // the charcoal's print density band (dens(): s
 uniform float band_hi = 0.93;
 uniform float flat_m = 0.22;     // the flatness taps' reach in metres
 uniform vec3 warm = vec3(1.035, 1.0, 0.945); // the poster's warm charcoal (82,75,67) against the game's (78,69,70)
-uniform float crack_k = 0.9;
+uniform float crack_k = 0.72;
 uniform float patch_k = 0.75;
-uniform float tyre_k = 0.85;
+uniform float tyre_k = 0.7;
 uniform float oil_k = 0.6;
 uniform float puddle_k = 0.7;
 uniform float grit_k = 0.4;
@@ -121,7 +121,7 @@ void fragment() {
 			o = mix(o, clamp(o * warm, 0.0, 1.0), k);
 			// repair patches: a darker, cooler slab in a broken ink outline
 			vec2 pt = patch(m, px);
-			o = mix(o, o * 0.76, pt.x * patch_k * k);
+			o = mix(o, o * 0.84, pt.x * patch_k * k);
 			o = mix(o, ink_tone, pt.y * patch_k * k);
 			// tyre arcs
 			o = mix(o, ink_tone, tyre(m) * tyre_k * k);
@@ -135,7 +135,7 @@ void fragment() {
 			blot = max(blot, smoothstep(0.82, 0.85, vnoise(m * 6.3 + 17.1)) * near);
 			o = mix(o, ink_tone, blot * oil_k * k);
 			// puddles: a calm darker sheet, a paper rim on the lit (up-left) side, an ink rim opposite, short glints
-			float cut = mix(0.76, 0.46, wet);
+			float cut = mix(0.8, 0.46, wet);
 			float p = vnoise(m * 0.22 + 50.3) * 0.7 + vnoise(m * 0.6 + 9.1) * 0.3;
 			float inside = 0.0;
 			if (p > cut - 0.02) {
@@ -145,11 +145,11 @@ void fragment() {
 				float p2 = vnoise(m2 * 0.22 + 50.3) * 0.7 + vnoise(m2 * 0.6 + 9.1) * 0.3;
 				float lit = step(p, p2);
 				vec3 calm = (c + n1 + n2 + n3 + n4) * 0.2 * warm;
-				o = mix(o, calm * 0.78, inside * puddle_k * k);
-				o = mix(o, mix(ink_tone, paper_tone, lit), rim * mix(0.75, 0.5, lit) * puddle_k * k);
+				o = mix(o, calm * 0.82, inside * puddle_k * k);
+				o = mix(o, mix(ink_tone, paper_tone, lit), rim * mix(0.6, 0.3 + 0.2 * wet, lit) * puddle_k * k);
 				float row = floor(m.y * 3.2);
 				float glint = step(0.72, vnoise(vec2(m.x * 1.4, row * 5.7))) * (1.0 - smoothstep(0.0, 1.5 * px * 3.2, abs(fract(m.y * 3.2) - 0.5)));
-				o = mix(o, paper_tone, glint * inside * (1.0 - rim) * 0.3 * puddle_k * k);
+				o = mix(o, paper_tone, glint * inside * (1.0 - rim) * 0.22 * puddle_k * k);
 			}
 			// rain: one drop ring per 0.9 m cell, born on its own phase, widening and fading; bolder on water
 			if (rain > 0.0) {
