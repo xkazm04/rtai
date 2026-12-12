@@ -1,6 +1,6 @@
 class_name KingTrack
 extends RefCounted
-## n38 gap 2 (--boss-brain, on foot; king.json `track`): he answers where Rivet goes during a tell.
+## n38 gap 2 (--boss-brain, on foot; king.json `aim.track`): he answers where Rivet goes in a tell.
 ## Verified in the base: bosses.json `aim_lock_at_windup` (owner d8) sets every row's lock to its
 ## whole windup, and BossBrain.idle locks led rows on the tell's first tick, so all his blows on
 ## foot (the jabs, the crush, the slams, the charge, the coin toss) were committed 0.5-0.95 s before

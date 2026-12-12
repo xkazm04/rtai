@@ -1,6 +1,14 @@
 {
   "aim": {
-    "orbit_lead_k": 1
+    "orbit_lead_k": 1,
+    "track": {
+      "lock_s": 0.3,
+      "reach_k": 1.2,
+      "rows": {
+        "duel_slam": 0.45,
+        "frenzy_slam": 0.4
+      }
+    }
   },
   "car": {
     "accel_mps2": 16,
@@ -243,13 +251,5 @@
     "arrive_floor_mps": 4,
     "brake_mps2": 55,
     "shove_k": 0.35
-  },
-  "track": {
-    "lock_s": 0.3,
-    "reach_k": 1.2,
-    "rows": {
-      "duel_slam": 0.45,
-      "frenzy_slam": 0.4
-    }
   }
 }

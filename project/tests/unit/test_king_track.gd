@@ -1,6 +1,6 @@
 extends GutTest
 ## n38 gap 2: a led tell of the King on foot tracks Rivet until its lock, is fixed from there (d8),
-## and is dropped when Rivet leaves its reach before the lock (KingTrack, king.json `track`).
+## and is dropped when Rivet leaves its reach before the lock (KingTrack, king.json `aim.track`).
 
 const DT: float = SimClock.TICK_DT
 const R: float = 0.45
