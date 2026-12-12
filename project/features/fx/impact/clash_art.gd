@@ -85,7 +85,7 @@ static func _sparks(ci: CanvasItem, b: ClashBurst, px: float, age: int) -> void:
 ## cream over ink reads as a grey smear on the asphalt).
 static func _ring(ci: CanvasItem, b: ClashBurst, px: float, t: float) -> void:
 	var r: float = b.row.ring_m * px * (0.3 + 0.7 * (1.0 - pow(1.0 - t, 3.0)))
-	var w: float = 6.0 * (1.0 - t)
+	var w: float = 4.5 * (1.0 - t)
 	ci.draw_arc(b.ground * px, r, 0.0, TAU, 40, ink, w + 3.0 * (1.0 - t * t))
 	ci.draw_arc(b.ground * px, r, 0.0, TAU, 40, cream, w)
 

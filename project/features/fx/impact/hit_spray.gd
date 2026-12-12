@@ -13,6 +13,7 @@ const LIGHT: StringName = &"robot_hit_light"
 const PLAIN: StringName = &"robot_hit"
 const HEAVY: StringName = &"robot_hit_heavy"
 const KILL: StringName = &"robot_kill"
+const KILL_BLADE: StringName = &"robot_kill_blade"
 const RIVET: StringName = &"rivet_hit"
 const RIVET_HARD: StringName = &"rivet_hit_hard"
 ## A hit that costs Rivet this share of his hp or more is a hard one (FeelCam shakes from here).
@@ -69,7 +70,9 @@ static func tier(weapon: StringName, k: float) -> StringName:
 ## so the last blow never reads smaller than the ones before it. Fire and blasts have their own.
 static func kill_of(weapon: StringName) -> StringName:
 	var cls: StringName = RobotHitJolt.shipped().class_of(weapon)
-	return &"" if cls in [&"burn", &"blast"] else KILL
+	if cls in [&"burn", &"blast"]:
+		return &""
+	return KILL_BLADE if follows(weapon) else KILL
 
 
 ## A machine, or an act boss (every boss is a robot: sparks, never red).

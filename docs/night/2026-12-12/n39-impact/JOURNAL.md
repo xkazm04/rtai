@@ -166,3 +166,7 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   torso visibly bends away from a claw at +2 and from a katana at +2 and +6, and is back by +12. Kept.
 - The machine sat at 99 % CPU and 100 GB from 00:22: every Godot launch of mine queued behind the governor for
   minutes. From here: verification first, no new work that needs a film.
+- Looking at the final kill sheet: my 1.4 m kill flare sat on top of the claw kill's own diagonal slash streak on
+  frame 0, and the ring's first frame was a thick donut. A blade or claw kill now uses `robot_kill_blade` (flare
+  0.75 m for 4 ticks: the streak stays the statement), a round's kill keeps the big one (1.25 m), the ring starts
+  thinner. Refilmed: the streak is whole, the fan and the plates follow the cut.

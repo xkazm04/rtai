@@ -105,6 +105,10 @@ func test_the_killing_hit_is_the_biggest_answer() -> void:
 	assert_gt(t.rows[HitSpray.KILL].sparks, t.rows[HitSpray.HEAVY].sparks)
 	assert_gt(t.rows[HitSpray.KILL].flash_m, t.rows[HitSpray.HEAVY].flash_m)
 	assert_eq(HitSpray.kill_of(&"rocket_launcher"), &"", "a blast has its own burst")
+	assert_eq(HitSpray.kill_of(&"katana"), HitSpray.KILL_BLADE)
+	assert_lt(
+		t.rows[HitSpray.KILL_BLADE].flash_m, t.rows[HitSpray.KILL].flash_m, "the streak stays"
+	)
 	assert_eq(HitSpray.kill_of(&"flamethrower"), &"")
 	assert_not_null(s)
 
