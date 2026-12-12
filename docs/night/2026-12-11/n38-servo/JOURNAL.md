@@ -171,3 +171,25 @@ render SCRIPT ERROR every tick since c2 (`ServoPivot._of` read `m.duel.pivot`, t
 `m.duel.answer.pivot`); render only, the sim numbers stand, but every numbers log since c2 carries 28802 errors.
 Lesson: a short take after every render change. Note: the p55 pngs are Git LFS; `git show` gives the pointer.
 
+Films (03:05-03:15): `gtai-masters/n38/servo/orbit_before_after_32.mp4` (seed 1, the circling bot, base left, c5
+right, 25 s, zones off) and `orbit_swipe_before_after_32.png` (ticks 200-236, the first close swipe): in the base the
+body and the swipe stay on the spot the bot left; in c5 he turns down after it through the tracked part, and walks
+on his legs while he does. Both whiff: the bot rolls after the lock, which is the d8 answer working. The violet
+no-parry rim shows on a slam at 32 px/m, small but there.
+
+## Cycle 4 (02:40-02:47, commit 4828aecab) and its measurement (03:10-03:25): partly reverted in cycle 6
+
+Built: (a) no back step out of a hug through his breath and a parry's reel; (b) only a hit from within 5 m holds
+the breath. Measured with the c5 art (render only) as `evidence/bosses/n38-c5-servo.json` (duel bots; the flank run
+was stopped to free the slot for the revert):
+
+| bot (1-3) | c3 | c5 (= c4 sim) |
+|---|---|---|
+| humanduel | 93.6 s, 307, 7 deaths | 115.5 s, 365, **9 deaths** |
+| duel | 71.2 s, 84, 1 death | 77.7 s, 98, 2 deaths |
+
+Read: holding his ground kept him at point-blank for his next string; the bots hug at 0.5 m, so his next blows
+caught them. It made the fight longer and harder for both, the human bot most: too hard (3 deaths a fight). The
+idea was right on paper (do not carry the opening away) and wrong in play: the opening ends, he is still on top
+of Rivet. Reverted (a) in cycle 6; (b) stays.
+

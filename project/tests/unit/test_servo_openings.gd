@@ -102,12 +102,3 @@ func _pivots(choked: bool) -> int:
 func test_a_choked_pad_cannot_fire_the_pivot() -> void:
 	assert_eq(_pivots(false), 1, "a free pad fires it")
 	assert_eq(_pivots(true), 0, "his turn toward the choked side is the slow one")
-
-
-func test_in_an_opening_he_never_steps_back_out_of_a_hug() -> void:
-	var w: ServoFootwork = ServoDuel.shipped().footwork
-	var read: BossRead = BossRead.new()
-	read.rel = Vector2(-1.5, 0.0)
-	read.dist = 1.5
-	assert_lt(w.way(read).dot(Vector2.LEFT), 0.0, "a hug: he steps back")
-	assert_almost_eq(w.way(read, true).dot(Vector2.LEFT), 0.0, 0.0001, "reeling: he holds")

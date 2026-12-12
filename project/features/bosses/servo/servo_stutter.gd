@@ -17,7 +17,7 @@ var reel_ticks: int = 0
 ## Stutters begun, and reels (telemetry).
 var count: int = 0
 var reels: int = 0
-## The tick the running reel ends (ServoFootwork holds his ground until then).
+## The tick the running reel ends.
 var reel_until: int = 0
 var _last_state: BossFight.State = BossFight.State.IDLE
 var _last_t: int = 0
@@ -91,9 +91,3 @@ static func of(f: BossFight, s: float) -> float:
 	if m == null or m.duel == null:
 		return 0.0
 	return m.duel.stutter.choke(s, f.now())
-
-
-## `f`'s Servo is reeling from a parry now (no step back out of the opening it gave).
-static func reeling(f: BossFight) -> bool:
-	var m: ServoMoves = f.moves as ServoMoves
-	return m != null and m.duel != null and f.now() < m.duel.stutter.reel_until

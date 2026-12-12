@@ -6,8 +6,6 @@ extends RefCounted
 ## goes back when Rivet crowds him inside near_m, in when Rivet is past far_m, and across to the
 ## side Rivet circles to (the cut-off keeps him in front of the blades), else alternating. It is a
 ## walk (mps under ServoHover.FLY_MPS): the legs carry it. No `footwork` block: he stands.
-## n38 (gap 4): in an opening (his breath, a parry's reel) he never steps back out of Rivet's
-## reach: the window stays where Rivet earned it.
 
 var mps: float = 0.0
 var near_m: float = 0.0
@@ -59,18 +57,17 @@ func step(f: BossFight, read: BossRead) -> Vector2:
 	_t = (_t + 1) % (step_ticks + plant_ticks)
 	if t >= step_ticks:
 		return Vector2.ZERO  # planted
-	var open: bool = ServoBreath.of(f) or ServoStutter.reeling(f)
-	var move: Vector2 = way(read, open) * mps * speed_k(t) * SimClock.TICK_DT
+	var move: Vector2 = way(read) * mps * speed_k(t) * SimClock.TICK_DT
 	f.body.pos += move
 	return move
 
 
 ## The unit-or-shorter direction of the step: radial (out of a crowd, in from afar) plus across.
-func way(read: BossRead, open: bool = false) -> Vector2:
+func way(read: BossRead) -> Vector2:
 	var to: Vector2 = read.rel / read.dist
 	var radial: float = 0.0
 	if read.dist < near_m:
-		radial = 0.0 if open else -1.0
+		radial = -1.0
 	elif read.dist > far_m:
 		radial = 1.0
 	return (to * radial + to.orthogonal() * _side * side_k).limit_length(1.0)
