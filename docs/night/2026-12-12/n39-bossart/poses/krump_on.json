@@ -1,0 +1,283 @@
+{
+ "schema": "gtai.boss-poses-report/1",
+ "boss": "krump",
+ "poses_on": true,
+ "facings": 8,
+ "blows": [
+  {
+   "id": "airstrike",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.309,
+   "strike_windup": 0.519,
+   "recover_idle": 0.25,
+   "recover_strike": 0.517
+  },
+  {
+   "id": "backhand",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.349,
+   "strike_windup": 0.436,
+   "recover_idle": 0.49,
+   "recover_strike": 0.432
+  },
+  {
+   "id": "fist_cross",
+   "phase": 1,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.334,
+   "strike_windup": 0.433,
+   "recover_idle": 0.492,
+   "recover_strike": 0.446
+  },
+  {
+   "id": "fist_jab",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.361,
+   "strike_windup": 0.461,
+   "recover_idle": 0.331,
+   "recover_strike": 0.267
+  },
+  {
+   "id": "megaphone",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.322,
+   "strike_windup": 0.407,
+   "recover_idle": 0.25,
+   "recover_strike": 0.418
+  },
+  {
+   "id": "sabre_back",
+   "phase": 2,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.575,
+   "strike_windup": 0.549,
+   "recover_idle": 0.546,
+   "recover_strike": 0.381
+  },
+  {
+   "id": "sabre_cut",
+   "phase": 2,
+   "states": [
+    1,
+    1,
+    1
+   ],
+   "windup_idle": 0.575,
+   "strike_windup": 0.492,
+   "recover_idle": 0.585,
+   "recover_strike": 0.261
+  },
+  {
+   "id": "sabre_lunge",
+   "phase": 2,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.599,
+   "strike_windup": 0.591,
+   "recover_idle": 0.528,
+   "recover_strike": 0.494
+  },
+  {
+   "id": "shield_charge",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.399,
+   "strike_windup": 0.562,
+   "recover_idle": 0.457,
+   "recover_strike": 0.572
+  },
+  {
+   "id": "sidearm",
+   "phase": 2,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.578,
+   "strike_windup": 0.594,
+   "recover_idle": 0.557,
+   "recover_strike": 0.377
+  },
+  {
+   "id": "stomp",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.357,
+   "strike_windup": 0.664,
+   "recover_idle": 0.196,
+   "recover_strike": 0.617
+  }
+ ],
+ "pairs": [
+  {
+   "a": "sabre_back",
+   "b": "sabre_cut",
+   "mean": 0.008,
+   "min": 0
+  },
+  {
+   "a": "backhand",
+   "b": "megaphone",
+   "mean": 0.286,
+   "min": 0.165
+  },
+  {
+   "a": "megaphone",
+   "b": "shield_charge",
+   "mean": 0.325,
+   "min": 0.298
+  },
+  {
+   "a": "fist_jab",
+   "b": "megaphone",
+   "mean": 0.338,
+   "min": 0.266
+  },
+  {
+   "a": "airstrike",
+   "b": "megaphone",
+   "mean": 0.34,
+   "min": 0.298
+  },
+  {
+   "a": "backhand",
+   "b": "shield_charge",
+   "mean": 0.342,
+   "min": 0.289
+  },
+  {
+   "a": "airstrike",
+   "b": "backhand",
+   "mean": 0.35,
+   "min": 0.319
+  },
+  {
+   "a": "sabre_cut",
+   "b": "sidearm",
+   "mean": 0.35,
+   "min": 0.274
+  },
+  {
+   "a": "airstrike",
+   "b": "stomp",
+   "mean": 0.353,
+   "min": 0.245
+  },
+  {
+   "a": "sabre_back",
+   "b": "sidearm",
+   "mean": 0.353,
+   "min": 0.274
+  },
+  {
+   "a": "airstrike",
+   "b": "fist_jab",
+   "mean": 0.379,
+   "min": 0.348
+  },
+  {
+   "a": "fist_jab",
+   "b": "stomp",
+   "mean": 0.406,
+   "min": 0.342
+  },
+  {
+   "a": "backhand",
+   "b": "fist_jab",
+   "mean": 0.407,
+   "min": 0.369
+  },
+  {
+   "a": "megaphone",
+   "b": "stomp",
+   "mean": 0.41,
+   "min": 0.367
+  },
+  {
+   "a": "fist_jab",
+   "b": "shield_charge",
+   "mean": 0.412,
+   "min": 0.354
+  },
+  {
+   "a": "backhand",
+   "b": "stomp",
+   "mean": 0.415,
+   "min": 0.351
+  },
+  {
+   "a": "sabre_lunge",
+   "b": "sidearm",
+   "mean": 0.448,
+   "min": 0.319
+  },
+  {
+   "a": "airstrike",
+   "b": "shield_charge",
+   "mean": 0.453,
+   "min": 0.401
+  },
+  {
+   "a": "sabre_cut",
+   "b": "sabre_lunge",
+   "mean": 0.463,
+   "min": 0.368
+  },
+  {
+   "a": "sabre_back",
+   "b": "sabre_lunge",
+   "mean": 0.464,
+   "min": 0.368
+  },
+  {
+   "a": "shield_charge",
+   "b": "stomp",
+   "mean": 0.473,
+   "min": 0.382
+  }
+ ],
+ "pair_mean": 0.37,
+ "pair_min": 0,
+ "windup_idle_mean": 0.433,
+ "windup_idle_min": 0.309
+}

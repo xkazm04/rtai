@@ -28,6 +28,7 @@ const STAGES: Array[String] = ["windup", "strike", "recover"]
 
 var _vp: SubViewport = SubViewport.new()
 var _f: BossFight = null
+var _body: BossView = null
 var _tick: int = 0
 var _facings: int = 8
 var _sheets: Dictionary[String, Image] = {}
@@ -47,12 +48,12 @@ func _run() -> void:
 		return
 	if OS.get_environment("GTAI_POSE_FACINGS").to_int() > 0:
 		_facings = OS.get_environment("GTAI_POSE_FACINGS").to_int()
-	var rng: RngRegistry = RngRegistry.new(5)
-	_f = BossFight.new(spec, rng.stream(spec.rng), Vector2.ZERO)
-	_f.moves.bind(_f, rng)
-	_f.brain = BossBrain.enrol(_f, rng.stream(spec.rng))
-	_stage(spec.id)
-	var blows: Array[PoseBlows.Blow] = PoseBlows.of(spec, OS.get_environment("GTAI_POSE_PROBE"))
+	_vp.size = Vector2i(SIZE, SIZE)
+	_vp.transparent_bg = true
+	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_vp)
+	_mount(spec.id)
+	var blows: Array[PoseBlows.Blow] = PoseBlows.of(_f.spec, OS.get_environment("GTAI_POSE_PROBE"))
 	var phases: Array[int] = []
 	for b: PoseBlows.Blow in blows:
 		if not phases.has(b.phase):
@@ -62,27 +63,34 @@ func _run() -> void:
 		_sheets[name] = Image.create_empty(wide, SIZE * blows.size(), false, Image.FORMAT_RGBA8)
 	_sheets["idle"] = Image.create_empty(wide, SIZE * phases.size(), false, Image.FORMAT_RGBA8)
 	for i: int in phases.size():
+		if i > 0:
+			_mount(spec.id)
 		for o: int in _facings:
 			_reset(phases[i], o)
 			await _stand(o)
 			await _shot("idle", i, o)
-	for i: int in blows.size():
-		_rows.append(blows[i])
-		for o: int in _facings:
-			await _blow(blows[i], i, o)
+		for row: int in blows.size():
+			for o: int in _facings if blows[row].phase == phases[i] else 0:
+				await _blow(blows[row], row, o)
+	_rows = blows
 	_write(out, phases)
 	get_tree().quit(0)
 
 
-func _stage(id: StringName) -> void:
-	_vp.size = Vector2i(SIZE, SIZE)
-	_vp.transparent_bg = true
-	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	add_child(_vp)
-	var body: BossView = BossView.make(id)
-	body.fight = _f
-	body.scale = Vector2.ONE * SimConst.PX_PER_M / BossView.INK_PX_PER_M
-	_vp.add_child(body)
+## A fresh fight and body per phase: what a phase leaves in the boss's own script (Krump out of
+## his suit, King's stalled car) must not show in another phase's cells.
+func _mount(id: StringName) -> void:
+	if _body != null:
+		_body.queue_free()
+	var spec: BossSpec = BossSpec.shipped(id)
+	var rng: RngRegistry = RngRegistry.new(5)
+	_f = BossFight.new(spec, rng.stream(spec.rng), Vector2.ZERO)
+	_f.moves.bind(_f, rng)
+	_f.brain = BossBrain.enrol(_f, rng.stream(spec.rng))
+	_body = BossView.make(id)
+	_body.fight = _f
+	_body.scale = Vector2.ONE * SimConst.PX_PER_M / BossView.INK_PX_PER_M
+	_vp.add_child(_body)
 
 
 func _face(o: int) -> Vector2:

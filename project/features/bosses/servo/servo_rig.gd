@@ -33,6 +33,7 @@ const LEG_W_K: float = 1.3
 ## Pixels per metre of the canvas (32 in the dev view, Ink.PX_PER_M in the arena).
 var px: float = 32.0
 var fight: BossFight = null
+var stance: BossStance = null
 var rack: ServoRack = null
 var tick: int = 0
 var legs: ServoLegs = ServoLegs.new()
@@ -159,6 +160,7 @@ func _upper(o: Vector2, fwd: Vector2, dt: int, low: int) -> void:
 	_wings.rack = rack
 	_wings.parts = _parts
 	_wings.fight = fight
+	_wings.stance = stance
 	_wings.k = k
 	_wings.tint = tint
 	_wings.draw(self, o, fwd)

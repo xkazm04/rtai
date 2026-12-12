@@ -108,3 +108,40 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
 - King again: on the throne each car blow now has his gesture from the same sheet (arm up for
   the volley, the bull for the ram, the T for the shunt, the coil for the spin, the megaphone for
   the running-board swat), and the shrug throws both arms wide when it bursts.
+
+## Cycle 4 (23:25-23:50): Krump's last three blows, Servo's parry, the meter's phases
+
+- The meter over EVERY row of a boss's pools (no probe) showed what the humanduel takes had not
+  thrown. Krump: the airstrike and the megaphone both wind up in the bellow cell (pair 0.014), and
+  the stomp and the charge have no strike cell at all (he walks through them). Second Krump
+  image (11 of 40): POINT (an arm stretched out, calling the strike in), STOMP DOWN (the foot
+  driven in, crouched over it), CHARGE (sprinting shoulder first). Wired in `KrumpSuitSheet._own`.
+  Filmed: the stomp now lands (the crouch over the planted foot is the frame you see at the
+  shockwave) and the charge is a sprint, not a walk cycle sliding on jets.
+  Flaw kept for now: POINT points to the picture's right in every facing, so facing the camera or
+  away he points sideways, not at the mark. A retry that asks for the arm along his facing is
+  running (12 of 40); it replaces the row only if it is right in all five facings.
+- Meter bug found and fixed on the way: the idle cells of all phases were shot first on ONE
+  fight, so Krump's phase 3 (out of the suit) leaked into the phase 1 cells of the no-probe run
+  (every suit blow drew the general on foot). A fresh fight and body view per phase now. The
+  probe-mode numbers above were not affected (their idle phases were 0 and 1 only, checked in
+  cells.json: every blow reached wind-up, strike and recovery, states 1 2 3).
+- Servo, reward body language: a perfect parry slaps both rack wings back (0.8 rad at the parry,
+  easing home over 0.6 s, `BossHurt.parry_k`), on top of n38's throw-back and smoking pad.
+- King: the shrug's burst shows the T row (filmed: arms wide as the ring goes out).
+- Tests: `test_boss_pose_flag` (the umbrella rule: --n39=on switches it on, --boss-poses=off
+  wins), Krump acts, Servo parry flop.
+- The POINT retry came back right (the arm along his facing in all five bands; stomp and charge
+  as before): it replaced the first acts image (kept in masters `art/` as a reject).
+- The general on foot (Krump phase 3): the all-rows meter showed sabre_cut / sabre_back at 0.008:
+  both cuts wind up with the blade over the right shoulder. One image (13 of 40,
+  `gtai-art/n39-bossart-general`, the n38 general refs): WIND_BACK (the blade wrapped back over
+  the LEFT shoulder), CUT_BACK (the arm flung out wide) and REEL (knocked back on his heels, both
+  arms up, the cap in the air): a turned blow or a broken stance now shows on him too.
+  Known flaw: the wide cut is placed off-centre in its cell (the packer shifts a figure that would
+  leave the cell), so his body steps about half a metre for that pose.
+- Final all-rows meter (fresh fight per phase), wind-up pairs mean / closest, off -> on:
+  King 0.192 / 0 -> 0.302 / 0 (the 0 is coin_shot against coin_shot_b, the same cannon shot);
+  Servo 0.280 / 0.056 -> 0.388 / 0.133; Krump 0.329 / 0 -> 0.370 / 0 (before the general's sheet:
+  the 0 was his two sabre cuts); Kronk 0.463 / 0.082 and Torque 0.592 / 0.390 unchanged (no work
+  on them). Reports kept in `docs/night/2026-12-12/n39-bossart/poses/`.

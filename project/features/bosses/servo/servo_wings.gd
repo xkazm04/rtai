@@ -5,10 +5,16 @@ extends RefCounted
 ## repeated; an empty bay goes dark, a full one holds its docked drone; phase 3 loses a wing.
 ## Render only.
 
+## n39 (--boss-poses): a perfect parry slaps both wings back this far (radians at the parry,
+## easing home with BossHurt.parry_k).
+const PARRY_FLOP: float = 0.8
+
 var px: float = 32.0
 var rack: ServoRack = null
 var parts: ServoParts = null
 var fight: BossFight = null
+## The duel's stance (null with --stance off): its last perfect parry shows on the wings.
+var stance: BossStance = null
 ## The body's scale and tint this draw.
 var k: float = 1.0
 var tint: Color = Color.WHITE
@@ -47,12 +53,13 @@ func _root(o: Vector2, fwd: Vector2, s: float) -> Vector2:
 ## The canvas angle a wing on side `s` turns by now (ServoStrike.sweep: + is swept back).
 func _turn(fwd: Vector2, s: float) -> float:
 	var out: Vector2 = fwd.orthogonal() * s
-	return ServoStrike.sweep(fight, s) * signf(out.cross(-fwd))
+	var back: float = ServoStrike.sweep(fight, s) + PARRY_FLOP * BossHurt.parry_k(fight, stance)
+	return back * signf(out.cross(-fwd))
 
 
 ## The bays ride their wing's sweep.
 func _swept(pts: Array[Vector2], o: Vector2, fwd: Vector2) -> Array[Vector2]:
-	if ServoStrike.sweep(fight, -1.0) == 0.0 and ServoStrike.sweep(fight, 1.0) == 0.0:
+	if _turn(fwd, -1.0) == 0.0 and _turn(fwd, 1.0) == 0.0:
 		return pts
 	var out: Array[Vector2] = []
 	for p: Vector2 in pts:

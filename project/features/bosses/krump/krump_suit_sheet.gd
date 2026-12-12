@@ -7,18 +7,23 @@ extends RefCounted
 ## coil, wreck). The general sits in the dome and the megaphone is on it: no drawn cockpit. `cell`
 ## says which pose the fight is in: with the floor zones off, this pose IS the tell (n38 gap 1).
 
-enum Sheet { WALK, MOVES, HURT, TELLS }
+enum Sheet { WALK, MOVES, HURT, TELLS, ACTS }
 enum Move { STOMP, PUNCH, SWEEP, BELLOW }
 enum Hurt { STAGGER, COIL, WRECK }
 ## n39 (--boss-poses; generated: gtai-art/n39-bossart-krump): the charge's own brace (crouched
 ## low behind a dropped shoulder), the cross's hammer (a fist straight up), and SPENT: bent
 ## double with the fist stuck in the floor, the rest of a blow's recovery (the opening).
 enum Tell { BRACE, HAMMER, SPENT }
+## n39, a second sheet: POINT (an arm stretched out, calling the airstrike in: not the
+## megaphone's bellow), STOMP_DOWN (the foot driven into the floor, crouched over it) and CHARGE
+## (sprinting shoulder first): the stomp and the charge had no strike cell, he walked through them.
+enum Act { POINT, STOMP_DOWN, CHARGE }
 
 const WALK: String = "res://features/bosses/krump/art/krump_suit_walk.png"
 const MOVES: String = "res://features/bosses/krump/art/krump_suit_moves.png"
 const HURT: String = "res://features/bosses/krump/art/krump_suit_hurt.png"
 const TELLS: String = "res://features/bosses/krump/art/krump_suit_tells.png"
+const ACTS: String = "res://features/bosses/krump/art/krump_suit_acts.png"
 const COLS: int = 5
 ## A walk cell's drawn height (m, about three Rivets), and where the soles sit (row 259 of 288).
 const CELL_M: float = 8.0
@@ -35,7 +40,7 @@ var _sheets: Array[Texture2D] = []
 
 
 func _init() -> void:
-	for path: String in [WALK, MOVES, HURT, TELLS]:
+	for path: String in [WALK, MOVES, HURT, TELLS, ACTS]:
 		_sheets.append(load(path) as Texture2D)
 
 
@@ -72,15 +77,23 @@ static func cell(f: BossFight, frame: int, parried: bool = false) -> Vector2i:
 	return walk
 
 
-## n39: the cell of the tells sheet this beat of blow `a` has, or the walk cell (none).
+## n39: the cell of the tells or acts sheet this beat of blow `a` has, or NO_CELL.
 static func _own(f: BossFight, a: BossAttack) -> Vector2i:
+	var held: bool = f.state == BossFight.State.RECOVER and f.t <= HOLD_TICKS
+	var striking: bool = f.state == BossFight.State.ACTIVE or held
+	if a.id == KrumpMoves.AIRSTRIKE and (f.state == BossFight.State.WINDUP or striking):
+		return Vector2i(Sheet.ACTS, Act.POINT)
 	if f.state == BossFight.State.WINDUP:
 		if KrumpPose.charges(a):
 			return Vector2i(Sheet.TELLS, Tell.BRACE)
 		if a.id == CROSS:
 			return Vector2i(Sheet.TELLS, Tell.HAMMER)
+	if striking and KrumpPose.stomps(a):
+		return Vector2i(Sheet.ACTS, Act.STOMP_DOWN)
+	if striking and KrumpPose.charges(a):
+		return Vector2i(Sheet.ACTS, Act.CHARGE)
 	var spends: bool = a.id in SPENDS or KrumpPose.charges(a)
-	if f.state == BossFight.State.RECOVER and f.t > HOLD_TICKS and spends:
+	if f.state == BossFight.State.RECOVER and not held and spends:
 		return Vector2i(Sheet.TELLS, Tell.SPENT)
 	return NO_CELL
 
@@ -90,7 +103,7 @@ func draw(ci: CanvasItem, at: Vector2, facing: Vector2, of: Vector2i, tint: Colo
 	var sheet: Texture2D = _sheets[of.x]
 	if sheet == null:
 		return
-	var rows: int = 3 if of.x in [Sheet.HURT, Sheet.TELLS] else 4
+	var rows: int = 4 if of.x in [Sheet.WALK, Sheet.MOVES] else 3
 	var cell_px: Vector2 = Vector2(
 		sheet.get_width() / float(COLS), sheet.get_height() / float(rows)
 	)

@@ -91,3 +91,20 @@ func test_off_the_wings_never_move() -> void:
 	assert_eq(ServoStrike.sweep(dash, 1.0), 0.0)
 	var vault: BossFight = _told(&"rotor_vault", ServoStrike.SNAP_TICKS)
 	assert_almost_eq(_pad(vault, 1.0).dot(vault.body.facing), 0.0, 0.001, "the n38 tuck")
+
+
+func test_a_perfect_parry_slaps_both_wings_back() -> void:
+	BossPoseFlag.forced = 1
+	var f: BossFight = _told(&"rotor_swipe", 3)
+	var wings: ServoWings = ServoWings.new()
+	wings.fight = f
+	assert_eq(wings._turn(f.body.facing, -1.0), 0.0, "the swipe's other wing stays square")
+	wings.stance = BossStance.new()
+	wings.stance.parry_tick = f.now()
+	var left: float = wings._turn(f.body.facing, -1.0)
+	assert_almost_eq(absf(left), ServoWings.PARRY_FLOP, 0.001, "slapped back at the parry")
+	wings.stance.parry_tick = f.now() - BossHurt.PARRY_TICKS
+	assert_eq(wings._turn(f.body.facing, -1.0), 0.0, "home again")
+	BossPoseFlag.forced = 0
+	wings.stance.parry_tick = f.now()
+	assert_eq(wings._turn(f.body.facing, -1.0), 0.0, "off: the n38 wings never move")
