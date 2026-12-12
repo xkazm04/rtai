@@ -56,6 +56,8 @@ static func step(f: BossFight, target: Vector2, row: BossTrackRow) -> void:
 	f.body.facing = BossTurn.rotate(f.body.facing, to, row.turn_dps)
 	f.aim = f.body.facing
 	if BossTrackSpot.riding(f):
+		var car: KingCarDrive = (f.moves as KingMoves).drive
+		car.steer(to, car.pivot_k)
 		return
 	var mps: float = BossAttack.opt(f.spec.brain, "move_mps", f.spec.move_mps)
 	var side: float = 1.0 if f.brain.seen.orbit_dps < 0.0 else -1.0

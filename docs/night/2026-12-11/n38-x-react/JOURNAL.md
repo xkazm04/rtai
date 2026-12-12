@@ -167,3 +167,23 @@ Moved routing and its tests out of walk to keep file sizes down. Identical
 on a crate edge. All 27 focused, 2283 changed tests, 22 lint checks and 44
 scenarios passed. Next look for the worst remaining wait and whether the
 human still gets a real chance to change the outcome after seeing a turn.
+
+### Cycle 7 — keep the chase on wheels
+
+06:35. Three King seeds with tracking. The car accounts for 722 of 855 still
+ticks against human and 1842 of 2441 against orbit. Kite seed 1 at 435–483,
+King watches from the same lane stripe while the gap opens 10.6 → 13.3 m.
+The drive bleeds all speed through a tell, then keeps braking through recovery.
+Let the existing tyres take the same slow intercept as the feet, after the skid
+and only with room ahead. No brake release during a tell or an active blow.
+
+07:04. Kept the creep. At tick 256 after the first skid the gap is 9.5 m
+instead of 11. The new coin sequence starts from closer in. The volley now
+recovers at 491–539 and he follows the runner about 2 m down the stripe while
+the cannon turns. Three seeds still 20 / 33 / 19 → 19 / 8 / 13 percent.
+Kite now finishes all three, orbit suffers nine deaths against seven.
+Human wins all three, same five deaths. Still a pause with Rivet under the
+bumper, so he can punish the ram. Fixed a skid test that equated wheel speed
+with actual motion even while traction limited it. Unit 29 focused, 2285
+changed, lint 22 and 44 changed scenarios passed. Next look across the other
+four fights, in particular punish chances against the crane.

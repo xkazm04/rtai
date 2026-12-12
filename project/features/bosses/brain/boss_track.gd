@@ -59,7 +59,7 @@ func tick(f: BossFight, target: Vector2, radius: float) -> float:
 		reach = _follow(f, target)
 		planted = f.tell_left() <= row.lock_ticks and not f.plant_no_lock
 	var before: Vector2 = f.body.pos
-	var late: float = f.moves.tick(f, target, radius)
+	var late: float = BossTrackWalk.moves_tick(f, target, radius)
 	if following:
 		f.origin = BossTrackSpot.place(f, reach)
 		if planted:

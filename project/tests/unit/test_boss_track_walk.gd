@@ -132,3 +132,52 @@ func test_car_steers_at_its_standing_rate_without_strafing() -> void:
 	assert_eq(f.body.pos, Vector2.ZERO)
 	assert_almost_eq(car.drive.heading.angle(), car.drive.turn * car.drive.pivot_k, 0.0001)
 	assert_almost_eq(rad_to_deg(f.aim.angle()), 5.0, 0.0001)
+
+
+func _drive(speed: float) -> KingCarDrive:
+	var car: KingMoves = KingMoves.new()
+	f.moves = car
+	car.arm(f, KingDuel.shipped())
+	f.start()
+	f.state = BossFight.State.RECOVER
+	f.attack = f.spec.attacks[&"hunt_ram"]
+	f.body.facing = Vector2.RIGHT
+	car.drive.rammed(Vector2.RIGHT, speed)
+	return car.drive
+
+
+func _drive_tick(at: Vector2) -> void:
+	f.brain.feed(f, at)
+	@warning_ignore("return_value_discarded")
+	f.step(f.now() + 1, at, 0.4)
+
+
+func test_car_takes_one_driven_step_a_tick_once_the_skid_ends() -> void:
+	var drive: KingCarDrive = _drive(0.0)
+	var metres: float = 0.0
+	for tick: int in 18:
+		_drive_tick(Vector2.RIGHT * 18.0)
+		var mps: float = minf(2.8, (tick + 1) * drive.accel * SimClock.TICK_DT)
+		metres += mps * SimClock.TICK_DT
+		assert_almost_eq(drive.speed, mps, 0.0001)
+		assert_almost_eq(f.body.pos.x, metres, 0.0001)
+		assert_eq(f.body.pos.y, 0.0)
+	assert_eq(f.state, BossFight.State.RECOVER)
+
+
+func test_car_keeps_a_fast_skid_and_stops_for_a_punish() -> void:
+	var drive: KingCarDrive = _drive(12.0)
+	_drive_tick(Vector2.RIGHT * 18.0)
+	var skid: float = 12.0 - drive.brake * KingCarDrive.SKID_K * SimClock.TICK_DT
+	var ground: float = maxf(skid, 12.0 - drive.grip * SimClock.TICK_DT)
+	assert_almost_eq(f.body.pos.x, ground * SimClock.TICK_DT, 0.0001)
+	assert_almost_eq(drive.speed, skid, 0.0001)
+	drive.halt()
+	var before: Vector2 = f.body.pos
+	_drive_tick(before + Vector2.RIGHT * 2.0)
+	assert_eq(f.body.pos, before)
+	_drive_tick(before + Vector2.LEFT * 14.0)
+	assert_eq(f.body.pos, before)
+	f.brain.seen.los_blocked = true
+	_drive_tick(before + Vector2.RIGHT * 14.0)
+	assert_eq(f.body.pos, before)

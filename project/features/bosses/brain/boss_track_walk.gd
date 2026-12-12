@@ -24,6 +24,37 @@ static func intercept(d: Vector2, vel: Vector2, seconds: float) -> Vector2:
 	return (d + advance).normalized()
 
 
+## The mounted mover normally brakes through the entire recovery. Keep the ram's
+## skid. At walking speed with room ahead, replace only that braking displacement
+## with one driven step from the same velocity. The attack script still ticks once.
+static func moves_tick(f: BossFight, target: Vector2, radius: float) -> float:
+	if (
+		f.state not in [BossFight.State.RECOVER, BossFight.State.CHECK]
+		or not BossTrackSpot.riding(f)
+	):
+		return f.moves.tick(f, target, radius)
+	var car: KingCarDrive = (f.moves as KingMoves).drive
+	var s: BossRead = f.brain.seen
+	var top: float = f.track.row.reset_mps
+	var keep: float = BossAttack.opt(f.spec.brain, "keep_m", f.moves.keep_m)
+	var d: Vector2 = target - f.body.pos
+	var room: float = d.length() - maxf(keep, f.body.radius_m + radius)
+	var to: Vector2 = intercept(d, s.vel, f.track.row.cut_s)
+	var nose: float = car.heading.dot(to)
+	var coast: bool = room <= 0.0 or nose <= 0.0 or car.speed < 0.0 or car.speed > top
+	if coast or BossTrackReflex.disabled(f):
+		return f.moves.tick(f, target, radius)
+	var from: Vector2 = f.body.pos
+	var speed: float = car.speed
+	var vel: Vector2 = car.vel
+	var late: float = f.moves.tick(f, target, radius)
+	car.speed = speed
+	car.vel = vel
+	var mps: float = minf(top * nose * nose, room / SimClock.TICK_DT)
+	f.body.pos = car.roll(from, mps, 1.0)
+	return late
+
+
 func idle(f: BossFight, before: Vector2, target: Vector2) -> void:
 	var brain: BossBrain = f.brain
 	if f.dazed > 0 or brain.mover.hold or BossTrackSpot.riding(f):
