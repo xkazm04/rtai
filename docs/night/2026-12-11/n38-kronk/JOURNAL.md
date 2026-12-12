@@ -217,3 +217,28 @@ press off) is the stance and seed noise. I did not chase it further.
     - kite: 1/2, taken 255 (245), 3 deaths (3). Back to the slow way.
     - orbit: 2/2, ttk 223 (197.6), taken 269 (187.5), 3 deaths (1). Harder, but it wins again.
 - Film `build/film/c6-human` passes (the reaction snap parses and draws).
+
+## 03:40 cycle 7: the hitch is heard, he tugs at the stuck magnet (commit 9d57f412b)
+
+- `kronk_hitch` cue (audio_cues.json, impact_metal pitched up, -6 dB), played once by `KronkBeats` on the tick the
+  hunting ring stops following. The "move now" is heard as well as seen.
+- While the magnet is stuck after a slam he leans after it and strains on the cable (`KronkCarriage`, 22 px
+  pulsing). Before, he stood over it.
+- Checks: `run_unit --changed=4b54d4c75` 182 passed; `run_scenarios --changed` 5 of 5 (the smoke set; no Kronk
+  scenario is mapped).
+
+## 03:50 cycle 8: walking his tells with the zones off (take.mjs probes give each attack's ticks)
+
+`tools/bosses/take.mjs --boss=kronk --follow=boss` with the hug and kite bots, and stills at each tell's start,
+middle, lock and blow:
+- **The stomp was told wrong.** `KronkPoses` treated it as a slam whose ring sits on him. Through the tell the
+  magnet swung in over his own trunk, and at the blow it lay on the floor at his feet, so it read as the magnet
+  dropped on himself. The trunk's rise (26 px) did not read at 32 px/m. Fix (commit a8defbd25): the magnet is
+  hoisted 2.4 m up at his side and stays up, and the trunk rears 50 px and comes down 44 px. Before | after:
+  `gtai-masters/n38/kronk/b3_...`. The legs now visibly stretch as he rears and squat as he lands.
+- The slam against the kiter (`b4_...`): the magnet hangs over the running kiter, stops and hitches up at the
+  lock, then drops on the ring. The kiter turned back after the hitch and the ring came down behind him: the
+  intended read.
+- The pull (`b5_...`): the disc glows live with its field rings round it, and the drag's field lines tie Rivet
+  to it. It reads without the 30 m fan.
+- The sweep (`b6_...`): the magnet swings low out to one side before it crosses. It reads.
