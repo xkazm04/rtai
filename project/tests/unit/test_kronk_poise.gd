@@ -70,3 +70,24 @@ func test_a_parried_blow_staggers_him_inside_the_punish_window() -> void:
 	@warning_ignore("return_value_discarded")
 	f.hurt(10.0)
 	assert_almost_eq(hp - f.body.hp, 10.0 * f.attack.punish_k, 0.001, "all of it is the punish")
+
+
+func test_a_parried_giant_stumbles_a_step_back_off_rivet() -> void:
+	var f: BossFight = _fight(true)
+	var p: KronkPress = (f.moves as KronkMoves).press
+	f.begin(f.spec.attacks[&"claw_jab"], Vector2(4.0, 0.0))
+	var tick: int = 1
+	while f.state != BossFight.State.ACTIVE:
+		tick += 1
+		@warning_ignore("return_value_discarded")
+		f.step(tick, Vector2(4.0, 0.0), 0.6)
+	f.cut_short()
+	p.reel(f)
+	var from: Vector2 = f.body.pos
+	while f.t < 0:
+		tick += 1
+		@warning_ignore("return_value_discarded")
+		f.step(tick, Vector2(4.0, 0.0), 0.6)
+	assert_almost_eq(
+		from.x - f.body.pos.x, p.tuning.stumble_m, 0.001, "one step back, away from him"
+	)

@@ -120,8 +120,8 @@ func test_the_stride_and_the_magnet_are_hashed_only_under_the_brain() -> void:
 	_moves.write_state(used)
 	assert_eq(
 		used.get_size() - fresh.get_size(),
-		32 + 12 + 20,
-		"the stride's 32 bytes, the magnet's 12, the press's 20 (n38)"
+		32 + 12 + 24,
+		"the stride's 32 bytes, the magnet's 12, the press's 24 (n38)"
 	)
 
 

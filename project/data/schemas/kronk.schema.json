@@ -318,6 +318,11 @@
           "minimum": 0,
           "type": "number"
         },
+        "stumble_m": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
         "turn_k": {
           "maximum": 5,
           "minimum": 0,
@@ -343,6 +348,7 @@
         "on",
         "reel_s",
         "ring_mps",
+        "stumble_m",
         "turn_k",
         "walk_from_k",
         "walk_k"

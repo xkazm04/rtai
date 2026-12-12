@@ -32,6 +32,8 @@ var fresh: Array[StringName] = []
 var advance: Array[StringName] = []
 ## A parried blow sets his recovery back this long (s): the stagger.
 var reel_s: float = 0.0
+## and stumbles him this far (m) back off Rivet.
+var stumble_m: float = 0.0
 var errors: Array[String] = []
 
 
@@ -55,6 +57,7 @@ static func from_table(t: DataTable) -> KronkPressTuning:
 	s.turn_k = t.num(p, "turn_k")
 	s.walk_from_k = t.num(p, "walk_from_k")
 	s.reel_s = t.num(p, "reel_s")
+	s.stumble_m = t.num(p, "stumble_m")
 	for row: Variant in t.array(p, "advance"):
 		s.advance.append(StringName(str(row)))
 	for row: Variant in t.array(p, "fresh"):

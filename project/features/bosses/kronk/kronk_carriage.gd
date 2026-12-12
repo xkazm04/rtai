@@ -14,8 +14,8 @@ const DROP_PX: float = 44.0
 const TWIST_PX: float = 22.0
 const HURT_PX: float = 12.0
 ## A parried blow's stagger (KronkPress.reel): he rocks back this far and sinks this much (px).
-const REEL_PX: float = 30.0
-const REEL_SINK_PX: float = 16.0
+const REEL_PX: float = 40.0
+const REEL_SINK_PX: float = 24.0
 ## The magnet stuck in the ground after a slam: he leans after it and strains on the cable (px).
 const TUG_PX: float = 22.0
 const TUG_SINK_PX: float = 10.0
@@ -95,7 +95,7 @@ static func _state(f: BossFight) -> Vector3:
 		var strain: float = 0.6 + 0.4 * sin(float(f.t) * 0.9)
 		return _v(to * TUG_PX * strain, TUG_SINK_PX * strain)
 	if f.state == BossFight.State.RECOVER and f.t < 0:  # parried: he reels back off his blow
-		var shake: float = sin(float(f.t) * 1.7) * 5.0
+		var shake: float = sin(float(f.t) * 1.7) * 9.0
 		return _v(-f.aim * REEL_PX + f.aim.orthogonal() * shake, REEL_SINK_PX)
 	var tell: float = clampf(float(f.t) / float(maxi(a.windup, 1)), 0.0, 1.0)
 	var back: float = 1.0 - clampf(float(f.t) / float(maxi(a.recovery, 1)) * 2.5, 0.0, 1.0)

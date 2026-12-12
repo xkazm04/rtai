@@ -15,6 +15,9 @@ extends RefCounted
 ##   keep_m; in a recovery he turns his body to Rivet (turn_k of his rate) and, once the magnet is
 ##   out of the ground and walk_from_k of it has run, walks on too.
 
+## The reel's stumble back (m/s): a heavy step, over about a quarter second.
+const STUMBLE_MPS: float = 3.0
+
 var tuning: KronkPressTuning
 ## Where the ring is now (reach rows).
 var ring: Vector2 = Vector2.ZERO
@@ -28,6 +31,8 @@ var reels: int = 0
 var used: bool = false
 ## The turret meter (telemetry only).
 var meter: KronkStill = KronkStill.new()
+## How far this reel has stumbled him back (m).
+var _stumbled: float = 0.0
 
 
 func _init(p_tuning: KronkPressTuning = KronkPressTuning.shipped()) -> void:
@@ -124,9 +129,16 @@ func _begin(f: BossFight, moves: KronkMoves, target: Vector2, reach: bool) -> vo
 
 
 func _recover(f: BossFight, moves: KronkMoves, target: Vector2) -> void:
-	if f.t < 0:  # reeling from a parry: he neither turns nor walks
+	if f.t < 0:  # reeling from a parry: he stumbles a step back off Rivet, no turn, no walk
 		_brake(moves.tuning)
+		var away: Vector2 = (f.body.pos - target).normalized()
+		var left: float = tuning.stumble_m - _stumbled
+		if left > 0.0 and away != Vector2.ZERO:
+			var m: float = minf(STUMBLE_MPS * SimClock.TICK_DT, left)
+			f.body.pos += away * m
+			_stumbled += m
 		return
+	_stumbled = 0.0
 	var to: Vector2 = target - f.body.pos
 	if to.length() > 0.01:
 		var rate: float = BossTurn.dps(f) * tuning.turn_k
@@ -178,3 +190,4 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(lock_t)
 	out.put_float(speed)
 	out.put_32(cancels)
+	out.put_float(_stumbled)
