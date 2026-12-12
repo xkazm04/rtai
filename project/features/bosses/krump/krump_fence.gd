@@ -15,6 +15,7 @@ const BEAT_STREAM: StringName = &"boss_krump_beat"
 
 var table: KrumpTable
 var beat: KrumpBeat = KrumpBeat.new()
+var deflect: KrumpDeflect = KrumpDeflect.new()  # n38: a point-blank gun batted aside
 var dodges: int = 0
 ## The dodge hop running now: ticks left; the side the last one went to.
 var dodge_left: int = 0
@@ -41,6 +42,7 @@ func _init(p_table: KrumpTable) -> void:
 
 func setup(cfg: Dictionary) -> void:
 	_cfg = cfg
+	deflect.setup(BossAttack.opt_object(cfg, "deflect"))
 
 
 ## Rivet began a swing: the hop when it is ready, else the blade. False = the swing is his to land.
@@ -124,7 +126,13 @@ func covered() -> bool:
 
 
 func telemetry() -> Dictionary:
-	return {"steps": steps, "parries": parries, "clashes": clashes, "beat": beat.telemetry()}
+	return {
+		"steps": steps,
+		"parries": parries,
+		"clashes": clashes,
+		"deflects": deflect.count,
+		"beat": beat.telemetry(),
+	}
 
 
 ## The hop out of Rivet's swing: back and to a side; no attack starts until it ends (the caller).
@@ -149,3 +157,4 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(dodges)
 	if beat.on():
 		beat.write_state(out)
+	deflect.write_state(out)

@@ -250,6 +250,38 @@
     "fence": {
       "additionalProperties": false,
       "properties": {
+        "deflect": {
+          "additionalProperties": false,
+          "properties": {
+            "cd_s": {
+              "maximum": 30,
+              "minimum": 0,
+              "type": "number"
+            },
+            "cover_s": {
+              "maximum": 2,
+              "minimum": 0.02,
+              "type": "number"
+            },
+            "jam_s": {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "number"
+            },
+            "reach_m": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "cd_s",
+            "cover_s",
+            "jam_s",
+            "reach_m"
+          ],
+          "type": "object"
+        },
         "far_m": {
           "maximum": 30,
           "minimum": 0,
@@ -630,6 +662,145 @@
         "range_m",
         "reach_m",
         "speed_mps"
+      ],
+      "type": "object"
+    },
+    "stride": {
+      "additionalProperties": false,
+      "properties": {
+        "accel_mps2": {
+          "maximum": 100,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "away_mps": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        },
+        "brake_mps2": {
+          "maximum": 100,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "cut_dps": {
+          "maximum": 720,
+          "minimum": 0,
+          "type": "number"
+        },
+        "cut_k": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "lead_s": {
+          "maximum": 3,
+          "minimum": 0,
+          "type": "number"
+        },
+        "reel": {
+          "additionalProperties": false,
+          "properties": {
+            "cd_s": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            },
+            "down_k": {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "number"
+            },
+            "down_s": {
+              "maximum": 5,
+              "minimum": 0.1,
+              "type": "number"
+            },
+            "parried": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "rolled": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "cd_s",
+            "down_k",
+            "down_s",
+            "parried",
+            "rolled"
+          ],
+          "type": "object"
+        },
+        "stalk_k": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "stalk_m": {
+          "maximum": 40,
+          "minimum": 0,
+          "type": "number"
+        },
+        "surge_k": {
+          "maximum": 3,
+          "minimum": 0,
+          "type": "number"
+        },
+        "windup": {
+          "additionalProperties": false,
+          "properties": {
+            "cancel_cd_s": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            "ids": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "in_k": {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            "leave_m": {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "number"
+            },
+            "step_mps": {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "ids",
+            "step_mps",
+            "in_k",
+            "leave_m",
+            "cancel_cd_s"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "accel_mps2",
+        "brake_mps2",
+        "lead_s",
+        "stalk_m",
+        "stalk_k",
+        "surge_k",
+        "away_mps"
       ],
       "type": "object"
     },

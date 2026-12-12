@@ -88,16 +88,22 @@ func breathing(f: BossFight, rivet_alive: bool, dist: float = 0.0, shot: bool = 
 
 ## The breath's footwork: back off to back_m facing Rivet, and drift round him.
 func step_back(f: BossFight, brain: BossBrain) -> void:
+	f.body.pos += back_vel(f, brain) * SimClock.TICK_DT
+
+
+## The breath's velocity (m/s), turning him to face Rivet: zero while he gloats (he stands and
+## crows), else back off to back_m and drift round him (KrumpSuit eases the suit into it, n38).
+func back_vel(f: BossFight, brain: BossBrain) -> Vector2:
 	var read: BossRead = brain.seen
 	var to: Vector2 = read.rel / read.dist if read.dist > 0.01 else f.body.facing
 	brain.mover.face(f, brain, to)
 	if gloating:
-		return  # he stands and crows
+		return Vector2.ZERO
 	var mps: float = BossAttack.opt(f.spec.brain, "move_mps", f.spec.move_mps)
 	var move: Vector2 = to.orthogonal() * _side * 0.35
 	if read.dist < BossAttack.opt(_cfg, "back_m", 5.0):
 		move -= to * 0.6
-	f.body.pos += move * mps * SimClock.TICK_DT
+	return move * mps
 
 
 func telemetry() -> Dictionary:

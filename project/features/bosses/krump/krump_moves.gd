@@ -24,6 +24,7 @@ var ejected: bool = false
 var wreck_at: Vector2 = Vector2.INF  # where the empty suit stands once he has ejected
 var wreck_facing: Vector2 = Vector2.RIGHT
 var fence: KrumpFence = KrumpFence.new(table)  # the last stand: dodge, parry, footwork
+var suit: KrumpSuit = KrumpSuit.new()  # n38: the suit's weighted walk and its tells (brain only)
 var _swinging: bool = false
 var _vel: Vector2 = Vector2.ZERO
 var _last_target: Vector2 = Vector2.INF
@@ -56,12 +57,11 @@ func phase_entered(f: BossFight, phase: int) -> void:
 	gait = KrumpGait.new().setup(table.gait_general)
 	gait_was = _old_gait(table.gait_general)
 	fence.setup(table.fence if f.brain != null else {})
-	if f.brain != null:
-		_hold_blows(f, DRAW_TICKS)  # he lands, straightens and draws: no blow yet
 	keep_m = BossAttack.opt(table.general_brain, "keep_m", keep_m)
 	speed_k = table.general_walk_k
 	strikes.shells.clear()
 	if f.brain != null:  # the suit's answers (megaphone, shield charge) stay in the suit
+		_hold_blows(f, DRAW_TICKS)  # he lands, straightens and draws: no blow yet
 		var was: BossReactions = f.brain.reactions
 		f.brain.reactions = BossReactions.new(table.general_brain)
 		f.brain.reactions.latencies = was.latencies  # the fight's telemetry runs on
@@ -77,6 +77,7 @@ func tick(f: BossFight, target: Vector2, target_r: float) -> float:
 	if f.brain != null:
 		tempo.watch(f.brain.seen.hp_frac)
 	fence.step(f, _swinging)
+	suit.tick(f, ejected)
 	return strikes.step(target, target_r, _vel)
 
 
@@ -99,12 +100,12 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 	var shot: bool = seen.shooting or rounds != _reflected  # a round off the medal
 	_reflected = rounds
 	if tempo.breathing(f, seen.hp_frac > 0.0, seen.dist, shot):
-		tempo.step_back(f, brain)
+		suit.back(f, brain, tempo, ejected)
 		_hold_blows(f, 2)
 		return
 	if fence.engaged(brain.seen.dist) and not brain.mover.lunging():
 		fence.footwork(f, brain)
-	else:
+	elif not suit.walk(f, brain, ejected):
 		super.brain_step(f, brain)
 	if brain.seen.los_blocked and not brain.mover.lunging():  # round the cover, not into it
 		var side: Vector2 = f.body.facing.orthogonal() * fence.side
@@ -129,18 +130,16 @@ func telemetry() -> Dictionary:
 	return {
 		"reflected": shield.reflected,
 		"swallowed": shield.swallowed,
-		"strikes_called": strikes.called,
-		"strikes_landed": strikes.landed,
+		"strikes": [strikes.called, strikes.landed],
 		"dodges": fence.dodges,
 		"fence": fence.telemetry(),
-		"echo_landed": echo.landed,
-		"echo_blocked": echo.blocked,
-		"echo_rolled": echo.rolled,
+		"echo": [echo.landed, echo.blocked, echo.rolled],
 		"ejected": ejected,
 		"gait": gait.telemetry(),
 		"gait_was": gait_was.telemetry(),
 		"tempo": tempo.telemetry(),
 		"sight": sight.telemetry(),
+		"suit": suit.telemetry(),
 	}
 
 
@@ -153,6 +152,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_8(int(ejected))
 	tempo.write_state(out)
 	sight.write_state(out)
+	suit.write_state(out)
 
 
 ## The rhythm of the phase he is in and its held beat (krump.json tempo and beat, by phase id).
@@ -161,6 +161,7 @@ func _tempo_for(f: BossFight) -> void:
 	var id: String = String(f.spec.phases[f.phase].id)
 	tempo.setup(BossAttack.opt_object(table.tempo, id), _rngs.stream(TEMPO_STREAM))
 	fence.beat.setup(BossAttack.opt_object(table.beat, id), _rngs.stream(KrumpFence.BEAT_STREAM))
+	suit.setup(table.stride)
 
 
 ## The body is carried, not walking: the brain's dash (the suit's jets, the general's fleche),
@@ -173,7 +174,7 @@ func _in_air(f: BossFight) -> bool:
 	return driving and f.state == BossFight.State.ACTIVE
 
 
-## The old view's legs over the same travel: 0.55 m a frame whatever the sheet, never in the air.
+## The old view's legs over the same travel (0.55 m a frame whatever the sheet, never in air).
 static func _old_gait(cfg: Dictionary) -> KrumpGait:
 	var g: KrumpGait = KrumpGait.new().setup(cfg)
 	g.stride_m = OLD_STRIDE_M
@@ -192,7 +193,7 @@ func _velocity(f: BossFight, target: Vector2) -> Vector2:
 	return v if v.length() <= BossBrain.SANE_MPS else Vector2.ZERO
 
 
-## No blow of this phase starts for `ticks` (a hop, a breath): each cooldown runs at least so long.
+## No blow of this phase starts for `ticks` (a hop, a breath): each cooldown runs at least that.
 func _hold_blows(f: BossFight, ticks: int) -> void:
 	for id: StringName in f.spec.phases[f.phase].attacks:
 		var was: int = f.ready_at.get(id, 0)

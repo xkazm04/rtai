@@ -58,6 +58,13 @@ func step(stage: ArenaStage, _tick: int) -> void:
 	_moves.sight.home_way = (
 		KrumpSight.route(stage.walls, b.pos, _boss.origin, b.radius_m) if lost else Vector2.ZERO
 	)
+	if not _moves.ejected:  # n38: a parried cross or a slipped stomp makes the suit reel
+		var parry: int = _boss.stance.parry_tick if _boss.stance != null else -1
+		@warning_ignore("return_value_discarded")
+		_moves.suit.reel.step(_fight, parry)
+	if _moves.ejected and _landed:  # n38: a point-blank gun is batted aside
+		@warning_ignore("return_value_discarded")
+		_moves.fence.deflect.step(stage.arena, _fight, _moves.fence)
 	if _moves.fence.covered():  # his blade takes what comes at his front this tick
 		_fight.body.exposed = false
 	if _moves.ejected and not _landed and duel:

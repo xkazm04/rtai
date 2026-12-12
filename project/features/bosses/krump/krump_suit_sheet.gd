@@ -1,0 +1,74 @@
+class_name KrumpSuitSheet
+extends RefCounted
+## The command suit as it is drawn (n38 art, generated: steam/ai-provenance/2026-12.jsonl, round
+## gtai-art/krump-n38; render only). Three sheets, 5 facings across (toward the camera .. away,
+## the side view facing right; the left views mirrored): WALK (4 walk frames down, 288 px cells),
+## MOVES (stomp, punch, sweep, bellow; cells twice as wide so a full blow fits) and HURT (stagger,
+## coil, wreck). The general sits in the dome and the megaphone is on it: no drawn cockpit. `cell`
+## says which pose the fight is in: with the floor zones off, this pose IS the tell (n38 gap 1).
+
+enum Sheet { WALK, MOVES, HURT }
+enum Move { STOMP, PUNCH, SWEEP, BELLOW }
+enum Hurt { STAGGER, COIL, WRECK }
+
+const WALK: String = "res://features/bosses/krump/art/krump_suit_walk.png"
+const MOVES: String = "res://features/bosses/krump/art/krump_suit_moves.png"
+const HURT: String = "res://features/bosses/krump/art/krump_suit_hurt.png"
+const COLS: int = 5
+## A walk cell's drawn height (m, about three Rivets), and where the soles sit (row 259 of 288).
+const CELL_M: float = 8.0
+const FEET_K: float = 259.0 / 288.0
+## Ticks of a blow's recovery the suit holds the blow's pose (the arm still out: the opening).
+const HOLD_TICKS: int = 10
+const FISTS: Array[StringName] = [&"fist_jab", &"fist_cross"]
+
+var _sheets: Array[Texture2D] = []
+
+
+func _init() -> void:
+	for path: String in [WALK, MOVES, HURT]:
+		_sheets.append(load(path) as Texture2D)
+
+
+## The (sheet, row) the suit of fight `f` is drawn in now; `frame` = the gait's walk frame.
+static func cell(f: BossFight, frame: int) -> Vector2i:
+	var walk: Vector2i = Vector2i(Sheet.WALK, frame)
+	if f.state == BossFight.State.DOWN:
+		return Vector2i(Sheet.HURT, Hurt.STAGGER)
+	var a: BossAttack = f.attack
+	if a == null:
+		return walk
+	var held: bool = f.state == BossFight.State.RECOVER and f.t <= HOLD_TICKS
+	if a.id == &"megaphone" and f.state in [BossFight.State.WINDUP, BossFight.State.ACTIVE]:
+		return Vector2i(Sheet.MOVES, Move.BELLOW)
+	if f.state == BossFight.State.WINDUP:
+		if KrumpPose.stomps(a):
+			return Vector2i(Sheet.MOVES, Move.STOMP)  # the raised foot: the stomp's tell
+		if a.id in FISTS or a.id == &"backhand":
+			return Vector2i(Sheet.HURT, Hurt.COIL)  # the cocked fist
+		return walk
+	if f.state == BossFight.State.ACTIVE or held:
+		if a.id in FISTS:
+			return Vector2i(Sheet.MOVES, Move.PUNCH)
+		if a.id == &"backhand":
+			return Vector2i(Sheet.MOVES, Move.SWEEP)
+	return walk
+
+
+## One cell standing on `at` (m) facing `facing`.
+func draw(ci: CanvasItem, at: Vector2, facing: Vector2, of: Vector2i, tint: Color) -> void:
+	var sheet: Texture2D = _sheets[of.x]
+	if sheet == null:
+		return
+	var rows: int = 4 if of.x != Sheet.HURT else 3
+	var cell_px: Vector2 = Vector2(
+		sheet.get_width() / float(COLS), sheet.get_height() / float(rows)
+	)
+	var h: float = CELL_M * KrumpDraw.PX
+	var w: float = h * cell_px.x / cell_px.y
+	var src: Rect2 = Rect2(Vector2(KrumpBodyView.column(facing), of.y) * cell_px, cell_px)
+	var flip: float = -1.0 if facing.x < 0.0 else 1.0
+	ci.draw_set_transform(KrumpDraw.px(at), 0.0, Vector2(flip, 1.0))
+	var dest: Rect2 = Rect2(Vector2(-w * 0.5, -h * FEET_K), Vector2(w, h))
+	ci.draw_texture_rect_region(sheet, dest, src, tint)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
