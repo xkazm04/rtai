@@ -256,3 +256,68 @@ chose; a zoom set by hand becomes the base. View only, flag `--duel-zoom` (off b
 - Unit: test_duel_zoom 4/4, the BossCam suites green.
 - The base with the game's gun is in (`n38-core-basegun`, all five, three bots): the humanduel numbers match the
   legacy base within noise; the hug and kite rows are the stun-locked fights (picks/min 56-68, the tells cut short).
+
+### Cross-boss regression 2 (06:30, with the game's gun: `--weapon=gloria`; base = int-n38 + gauges with the same gun)
+
+The legacy-gun regression is not re-run at 06:30: nothing since 03:30 changes a legacy-gun sim (the shrug acts only on stuns, which the legacy Gloria never makes; the rest is view, telemetry and tools). The close run checks that. `node tools/bosses/regress.mjs --labels=n38-core-basegun,n38-core-0630gun`
+
+### humanduel
+
+| boss | label | downed | ttk s | taken | deaths | picks/min | entropy | react t | dead>=2s | idle in reach | lost (of free out-of-reach ticks) | lock s | idle why % gap/cd/held/free |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| king | n38-core-basegun | 2/2 | 61.9 | 150 | 2 | 30.0 | 3.06 | 8.1 | 3% | 6% | 9% of ?t | 1.33 | - |
+| king | n38-core-0630gun | 2/2 | 54.4 | 131 | 2 | 32.0 | 3.08 | 7.0 | 0% | 6% | - | 1.48 | 100/0/0/0 |
+| servo | n38-core-basegun | 2/2 | 118.3 | 368 | 5 | 34.5 | 3.10 | 18.4 | 0% | 20% | - | 1.98 | - |
+| servo | n38-core-0630gun | 2/2 | 62.7 | 153 | 2 | 34.0 | 2.83 | 13.6 | 0% | 20% | - | 2.00 | 35/65/0/0 |
+| torque | n38-core-basegun | 2/2 | 93.4 | 274 | 4 | 37.1 | 2.54 | 14.6 | 5% | 35% | 15% of ?t | 2.87 | - |
+| torque | n38-core-0630gun | 2/2 | 66.9 | 182 | 2 | 37.8 | 2.33 | 10.5 | 3% | 25% | - | 2.87 | 21/0/24/55 |
+| kronk | n38-core-basegun | 2/2 | 70.5 | 170 | 2 | 30.6 | 2.63 | 12.1 | 1% | 32% | 15% of ?t | 1.18 | - |
+| kronk | n38-core-0630gun | 2/2 | 59.8 | 159 | 2 | 34.2 | 2.38 | 11.9 | 0% | 26% | - | 1.12 | 94/0/6/0 |
+| krump | n38-core-basegun | 2/2 | 59.0 | 180 | 3 | 33.4 | 3.02 | 9.7 | 0% | 16% | - | 1.68 | - |
+| krump | n38-core-0630gun | 2/2 | 60.6 | 174 | 3 | 30.5 | 2.81 | 8.6 | 2% | 37% | - | 2.00 | 44/56/0/0 |
+
+### hug
+
+| boss | label | downed | ttk s | taken | deaths | picks/min | entropy | react t | dead>=2s | idle in reach | lost (of free out-of-reach ticks) | lock s | idle why % gap/cd/held/free |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| king | n38-core-basegun | 2/2 | 134.1 | 15 | 0 | 68.2 | 3.45 | 64.4 | 0% | 52% | - | 1.07 | - |
+| king | n38-core-0630gun | 2/2 | 146.3 | 338 | 6 | 29.5 | 3.39 | 52.6 | 1% | 6% | 44% of 119t | 2.43 | 100/0/0/0 |
+| servo | n38-core-basegun | 2/2 | 169.0 | 0 | 0 | 68.3 | 2.79 | 22.0 | 0% | 60% | - | 1.00 | - |
+| servo | n38-core-0630gun | 2/2 | 189.4 | 345 | 6 | 30.7 | 2.89 | 68.0 | 0% | 12% | - | 2.22 | 41/59/0/0 |
+| torque | n38-core-basegun | 2/2 | 159.8 | 0 | 0 | 109.8 | 2.33 | 72.0 | 0% | 66% | - | 1.60 | - |
+| torque | n38-core-0630gun | 2/2 | 175.7 | 42 | 0 | 36.0 | 2.38 | 42.9 | 2% | 13% | - | 3.15 | 44/0/13/44 |
+| kronk | n38-core-basegun | 2/2 | 205.3 | 395 | 7 | 27.5 | 2.75 | 57.3 | 1% | 19% | 23% of ?t | 2.80 | - |
+| kronk | n38-core-0630gun | 2/2 | 170.6 | 332 | 5 | 28.9 | 2.46 | 60.9 | 0% | 9% | - | 1.97 | 91/0/9/0 |
+| krump | n38-core-basegun | 2/2 | 129.6 | 0 | 0 | 44.9 | 2.53 | 22.0 | 1% | 57% | - | 1.95 | - |
+| krump | n38-core-0630gun | 2/2 | 150.8 | 258 | 5 | 29.1 | 2.73 | 58.2 | 7% | 14% | - | 2.38 | 25/75/0/0 |
+
+### kite
+
+| boss | label | downed | ttk s | taken | deaths | picks/min | entropy | react t | dead>=2s | idle in reach | lost (of free out-of-reach ticks) | lock s | idle why % gap/cd/held/free |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| king | n38-core-basegun | 2/2 | 134.1 | 5 | 0 | 55.7 | 3.57 | 76.0 | 1% | 60% | - | 4.73 | - |
+| king | n38-core-0630gun | 2/2 | 134.1 | 145 | 0 | 22.4 | 3.49 | 63.7 | 1% | 4% | - | 2.70 | 100/0/0/0 |
+| servo | n38-core-basegun | 2/2 | 172.4 | 4 | 0 | 66.1 | 2.93 | 67.2 | 0% | 68% | - | 2.02 | - |
+| servo | n38-core-0630gun | 1/2 | 208.2 | 264 | 4 | 28.6 | 3.20 | 62.6 | 1% | 11% | - | 2.55 | 47/49/4/0 |
+| torque | n38-core-basegun | 2/2 | 198.3 | 0 | 0 | 87.0 | 2.83 | 59.9 | 1% | 60% | - | 2.93 | - |
+| torque | n38-core-0630gun | 2/2 | 196.5 | 136 | 1 | 35.0 | 2.69 | 47.9 | 4% | 26% | 58% of 182t | 2.50 | 31/5/11/54 |
+| kronk | n38-core-basegun | 2/2 | 210.4 | 188 | 2 | 24.2 | 2.76 | 69.5 | 0% | 26% | 21% of ?t | 1.95 | - |
+| kronk | n38-core-0630gun | 2/2 | 202.9 | 203 | 3 | 23.8 | 2.73 | 71.8 | 0% | 24% | 100% of 1t | 1.62 | 29/7/64/0 |
+| krump | n38-core-basegun | 0/2 | - | 387 | 13 | 21.2 | 2.26 | 86.6 | 1% | 17% | - | 1.73 | - |
+| krump | n38-core-0630gun | 0/2 | - | 366 | 13 | 20.0 | 2.13 | 84.3 | 2% | 12% | - | 1.73 | 50/48/2/0 |
+
+Dazes and blows landed by the boss, two fights each (base | 06:30):
+
+| boss | hug: dazes / blows | kite: dazes / blows |
+|---|---|---|
+| King | 539 / 3 -> 0 / 45 | 529 / 1 -> 0 / 22 |
+| Servo | 794 / 0 -> 0 / 73 | 791 / 1 -> 0 / 49 |
+| Torque | 764 / 0 -> 0 / 7 | 850 / 0 -> 0 / 24 |
+| Kronk | 0 / 78 -> 0 / 67 | 0 / 49 -> 0 / 50 |
+| Krump | 580 / 0 -> 0 / 45 | 47 / 39 -> 0 / 34 |
+
+Reading it: with the gun the game hands Rivet, a player who holds the trigger point blank took 0-15 hp from King,
+Servo, Torque and Krump in a whole fight on the base; now he takes 42-345 hp and dies 5-6 times against all but
+Torque. That is gap 4's "constant offence wins" in its purest form, and it was invisible in the arena's numbers.
+Torque's hugger still pays little (42 hp, 0 deaths): his own hold (`held`/`free` 13 %/44 % of his idle-in-reach)
+is the next lever, for the x-tells lane.
