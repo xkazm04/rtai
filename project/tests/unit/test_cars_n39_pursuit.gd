@@ -8,10 +8,19 @@ func after_each() -> void:
 	CarsN39.override = ""
 
 
+## An empty free-roam city: the cruisers act only where the port says so.
+class City:
+	extends VehicleWorld
+
+	func open_city() -> bool:
+		return true
+
+
 func _service(night: bool, bus: EventBus) -> VehicleService:
 	CarsN39.override = "on" if night else "off"
 	var svc: VehicleService = VehicleService.new()
 	svc.setup(World.build_context(bus, DataStore.new(), 1))
+	svc.world = City.new()
 	return svc
 
 
@@ -100,6 +109,9 @@ class WalkWorld:
 	extends VehicleWorld
 	var struck: int = 0
 
+	func open_city() -> bool:
+		return true
+
 	func people_near(at: Vector2, _radius: float) -> PackedFloat64Array:
 		return PackedFloat64Array([3.0, at.x, at.y, 0.0])
 
@@ -119,7 +131,7 @@ func test_a_cruiser_runs_nobody_over() -> void:
 	var mine: int = world.struck
 	assert_gt(mine, 0, "Rivet's car does strike the person in its footprint")
 	bus.wanted_changed.emit(2)
-	svc.world = VehicleWorld.new()
+	svc.world = City.new()
 	_cruise(svc, 60, 240)
 	assert_eq(svc.night.pursuit.cars.size(), 1)
 	var cop: VehicleBody = svc.cars[1]
@@ -129,3 +141,14 @@ func test_a_cruiser_runs_nobody_over() -> void:
 	world.struck = 0
 	svc._collide(cop)
 	assert_eq(world.struck, 0, "the cruiser strikes nobody")
+
+
+func test_no_cruiser_outside_the_city() -> void:
+	var bus: EventBus = autofree(EventBus.new())
+	var svc: VehicleService = _service(true, bus)
+	svc.world = VehicleWorld.new()
+	@warning_ignore("return_value_discarded")
+	_seated(svc)
+	bus.wanted_changed.emit(3)
+	_cruise(svc, 0, 400)
+	assert_eq(svc.night.pursuit.sent, 0, "a quest stage or an arena: no cruiser joins")

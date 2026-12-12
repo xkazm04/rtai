@@ -74,7 +74,10 @@ func sample(tick: int) -> TickInput:
 
 func summary() -> Dictionary:
 	var car: VehicleBody = service.driving
+	var night: VehicleNight = service.night
 	return {
+		"cruisers_sent": night.pursuit.sent if night != null else 0,
+		"fuses_blown": night.fuse.blown if night != null else 0,
 		"top_mps": snappedf(top_mps, 0.1),
 		"peak_slip_deg": snappedf(peak_slip, 0.1),
 		"hp_lost": snappedf(car.hp_lost if car != null else -1.0, 0.1),

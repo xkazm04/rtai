@@ -142,7 +142,7 @@ func _step(input: TickInput) -> void:
 	_use_was = use
 	_contacts.begin()
 	if night != null:
-		night.begin(cars)
+		night.begin(self)
 	for b: VehicleBody in cars:
 		controls.read(input, b, world, b == driving and b != doors.car)
 		if night != null:

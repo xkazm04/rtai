@@ -134,3 +134,10 @@ car combat as far as the night goes.
 - The cruisers closed at 32 m/s on a braking car (the pin test's trace): they now hold their closing speed
   to 7 m/s at the bumper plus 0.35 per metre of gap, so a ram is a shunt of about 12 hp, not a wreck; the
   pinning cruiser stops once it is across the nose (it used to orbit).
+- City only: the service also runs quest stages and arenas, where a wanted level from the quest's own
+  meter would have sent cruisers into a scripted stage and the fuse would have delayed Dent's and the car
+  combat lane's wrecks. `VehicleWorld.open_city()` (true only in `boot/city_vehicle_world.gd`) now gates
+  both; tests for "no cruiser outside the city" and "a stage wrecks at once even at night".
+- Frame time, 1280x720, vsync off, the `traffic` take, two runs each with nine other lanes loading the
+  machine: off 482 and 713 fps, on 558 and 517 fps. No cost that shows over the noise (the wider speed
+  camera draws about 3.4 times the street area and is the only real addition).

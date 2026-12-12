@@ -12,6 +12,9 @@ class BlastWorld:
 	var person: Vector2 = Vector2.INF
 	var struck: Array[int] = []
 
+	func open_city() -> bool:
+		return true
+
 	func solid(x: float, _y: float) -> bool:
 		return x >= 30.0
 
@@ -113,3 +116,16 @@ func test_the_fuse_is_hashed_only_with_the_flag() -> void:
 		svc.write_state(out)
 		sizes.append(out.get_size())
 	assert_gt(sizes[1], sizes[0], "off writes exactly what it wrote before")
+
+
+func test_outside_the_city_a_crash_wrecks_at_once_even_at_night() -> void:
+	var svc: VehicleService = _service(true, VehicleWorld.new())
+	var car: VehicleBody = svc.spawn_parked(&"sedan", Vector2(20, 0), Vector2.RIGHT)
+	@warning_ignore("return_value_discarded")
+	svc.try_enter(car.pos)
+	svc.step(0, TickInput.new())
+	car.hp_lost = svc.rules.hp
+	car.state = VehicleBody.State.WRECK
+	svc.step(1, TickInput.new())
+	assert_eq(car.state, VehicleBody.State.WRECK, "a stage or an arena keeps its own wrecks")
+	assert_false(svc.night.fuse.blast.fuses.has(car.id))
