@@ -329,3 +329,23 @@ and its separate feel gauge to the guide. No game change. The public
 command finished 4,800 frames, exit 0, no script or argument errors.
 Changed GUT 62/62, lint 22/22. Next, check timing advice against the
 actual guard and dodge inputs, especially the last point to wait.
+
+## 09:05 / cycle 11 / Don't parry the plant
+
+3ca0a92a5. In read.mp4 the check changes colour at t209 and lands at
+219. Telling someone to press guard on the colour would cost them the
+parry. Compare the seed 1 pair with the 24-run table and the six guard
+trials. Verify the input windows against the actual stance and motion
+tables, then give a player one cue for the check and one for the hold.
+
+09:10. Kept two tests with the guide. On a stationary target the quick
+blow hits 34 ticks after the gather. Raising at 24 loses the parry,
+27 still takes it. The heavy meets a real sideways roll started at
+59 on its first protected tick at 61. In the 7.5 s read.mp4 I put
+the two hits first, then matched two successful answers by the start
+of their tells in the same full seed 1 take. The parry flashes while
+the other plate is still up. The later roll buys enough time to run
+back in and swing. Two earlier rolls in the same fight left the bot
+too far away to cash in before Latch stood up. Worth testing with
+people. Same game and same evidence, no sim edit. 64/64 changed GUT
+and 22/22 lint. Closing with full gates from 09:15.

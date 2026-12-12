@@ -175,6 +175,15 @@ Knock stays low. Knock hits at 219 and Catch at 246. Learn the low
 timing first, then wait when you see the stripe rise. Counting from
 the drawing change alone gives you just 14 ticks to answer Knock.
 
+**Low plate, guard just after the plant. High plate, roll as it drops.**
+The first flash of the low plant at 209 is early. A fresh guard parries
+for eight ticks. Face him and raise it from 212 through 219, holding
+until contact. A failed raise needs 18 ticks down to rearm. On the high
+side the plant is at 233. Roll across as the plate tips, before it lands.
+The first two ticks of a roll are exposed. A free roll started at 244
+is just in time for the contact at 246. These are simulation ticks for
+this close exchange. Drive has travel time, so read its approach.
+
 These are separate 40 s trials. Damage is a mean. Breaks, deaths,
 openings and finishes are totals across seeds 1-3.
 

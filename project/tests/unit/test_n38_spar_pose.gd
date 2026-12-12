@@ -53,6 +53,40 @@ func test_catch_starts_like_knock_then_rises_and_drops_on_the_plant() -> void:
 	assert_eq(_fight.body.pos, Vector2.ZERO)
 
 
+## Count from the plant in the paired drill. Input is sampled before the boss steps.
+func test_knock_needs_a_fresh_guard_after_the_plant() -> void:
+	var at: Vector2 = Vector2.RIGHT * 1.8
+	_fight.begin(_spec.attacks[SparMoves.KNOCK], at)
+	var on_plant: ParryTiming = ParryTiming.new(StanceTable.shipped())
+	var after: ParryTiming = ParryTiming.new(StanceTable.shipped())
+	for t: int in range(1, 35):
+		on_plant.step(t >= 24)
+		after.step(t >= 27)
+		var damage: float = _fight.step(t, at, 0.5)
+		assert_eq(_fight.locked, t >= 24)
+		assert_eq(damage > 0.0, t == 34)
+	assert_false(on_plant.open())
+	assert_true(after.open())
+
+
+func test_catch_drop_leaves_time_to_roll_after_the_plant() -> void:
+	var at: Vector2 = Vector2.RIGHT * 1.8
+	_fight.begin(_spec.attacks[SparMoves.HOLD], at)
+	var motion: PlayerMotion = PlayerMotion.shipped()
+	var actions: PlayerActions = PlayerActions.shipped()
+	var c: PlayerCommand = PlayerCommand.new()
+	c.move = Vector2.DOWN
+	for t: int in range(1, 62):
+		c.pressed = (1 << actions.bit(&"roll")) if t == 59 else 0
+		c.held = c.pressed
+		at += motion.step(c, 0.0, actions)
+		var damage: float = _fight.step(t, at, 0.5, not motion.invulnerable())
+		assert_eq(_fight.locked, t >= 48)
+		assert_eq(motion.invulnerable(), t == 61)
+		assert_eq(damage, 0.0)
+	assert_true(_fight.met)
+
+
 func test_diagonal_step_pivots_about_the_inked_boot_in_both_pitches() -> void:
 	var card: SparBody.GateCard = autofree(SparBody.GateCard.new())
 	var pose: CastCardPose = CastCardPose.new()
