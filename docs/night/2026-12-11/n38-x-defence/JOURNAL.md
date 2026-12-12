@@ -116,3 +116,20 @@ error in the new test, then 12 focused, 2435 changed and full lint 22 passed. Re
 Completed Torque and King. Duel beats human on all 15 seeds across five bosses and pressure
 loses 15/15 after winning 15/15 on the control. Human still dies 14 times and earned no rolls
 on Torque. Next watch the whole fight with audio, including the moment after a riposte.
+
+## Cycle 7 — reserve the bright split for success
+
+07:54. The 12-second take has audio, the roll at 106 and the parry at 302. Torque hides a
+tucked Rivet briefly at 119 but I can see him stand to strike at 135. The bigger problem is
+the opposite outcome. In the pressure take at 948 Rivet lies dead and the closed shield
+has turned bright, as if he got through. Every deflection has five bright frames, and a
+perfect guard starts with the same bright closed shape. Keep deflections dark with a short
+recoil, split immediately on success and let the halves draw in as the opportunity expires.
+
+08:19. The dark shield now compresses and springs back over six ticks. The earned split starts
+half open, spreads for six ticks and draws together over the last 18. The spin at 948 now
+shows a closed black shield over a fallen Rivet. At t310 the two bright halves leave the jab
+and the counter visible. Kept it. Both updated takes have byte-identical probes to the prior
+takes, the explicit off take matches the original base, and the full Kronk film reaches the
+win at frame 3128 with 26.6 HP left. All five masters have audio. 14 focused, 2437 changed,
+lint 22 passed. Render only. Next check a missed opportunity and the minimal flags.

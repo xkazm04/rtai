@@ -31,3 +31,19 @@ func test_unlayered_fight_keeps_the_cue_on_the_body() -> void:
 	assert_eq(root.get_child_count(), 1)
 	var cue: BossDefenceView = body.get_child(0) as BossDefenceView
 	assert_gt(cue.z_index, BossParryFlash.OVER_RIGS)
+
+
+func test_shield_is_already_split_on_contact_and_draws_in_before_expiry() -> void:
+	assert_eq(BossDefenceView.opening(0, 60), 0.5)
+	assert_eq(BossDefenceView.opening(3, 57), 0.75)
+	assert_eq(BossDefenceView.opening(6, 54), 1.0)
+	assert_eq(BossDefenceView.opening(42, 18), 1.0)
+	assert_eq(BossDefenceView.opening(51, 9), 0.75)
+	assert_eq(BossDefenceView.opening(60, 0), 0.5)
+
+
+func test_closed_shield_springs_back_in_six_ticks() -> void:
+	assert_eq(BossDefenceView.compression(0), 0.8)
+	assert_eq(BossDefenceView.compression(3), 0.9)
+	assert_eq(BossDefenceView.compression(6), 1.0)
+	assert_eq(BossDefenceView.compression(99), 1.0)

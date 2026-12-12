@@ -7,6 +7,8 @@ const PX: float = BossView.INK_PX_PER_M
 const INK: Color = BossView.INK_INK
 const PAPER: Color = BossView.INK_CREAM
 const BURST: int = 12
+const SNAP: int = 6
+const CLOSING: int = 18
 
 var fight: BossFight
 var defence: BossDefence
@@ -32,6 +34,17 @@ static func mount(body: BossView, cam: Callable) -> void:
 		body.add_child(v)
 
 
+## A brace stays ink even on impact. Only an earned opening splits and turns to paper.
+## Snap open, then give 0.3 seconds of warning before the boss stands up.
+static func opening(age: int, left: int) -> float:
+	var spread: float = minf(float(age) / SNAP, float(left) / CLOSING)
+	return 0.5 + 0.5 * clampf(spread, 0.0, 1.0)
+
+
+static func compression(age: int) -> float:
+	return 0.8 + 0.2 * clampf(float(age) / SNAP, 0.0, 1.0)
+
+
 func _process(_delta: float) -> void:
 	var latest: int = maxi(defence.earned, defence.struck)
 	if latest > _seen:
@@ -53,12 +66,12 @@ func _draw() -> void:
 	var now: int = fight.now()
 	var age: int = now - defence.earned
 	if defence.braced:
-		var shine: int = now - maxi(defence.raised, defence.glanced)
-		_shield(above, 0.0, shine < 5)
+		var since: int = now - maxi(defence.raised, defence.glanced)
+		_shield(above, 0.0, compression(since))
 	elif defence.riposte or age < BURST:
-		var split: float = clampf(float(age) / BURST, 0.0, 1.0)
-		_shield(above, split, true)
-		_spark(above, 0.34 + 0.18 * cos(age * 0.27))
+		var split: float = opening(age, defence.row.opening_ticks - age)
+		_shield(above, split, 1.0)
+		_spark(above, split * (0.34 + 0.14 * cos(age * 0.27)))
 		_burst(at, age)
 	elif now - defence.released < BURST:
 		var left: float = 1.0 - float(now - defence.released) / BURST
@@ -77,7 +90,7 @@ func _marker(at: Vector2) -> Vector2:
 	return at + Vector2(inward * (radius + 1.7), -radius) * PX
 
 
-func _shield(at: Vector2, gap: float, bright: bool) -> void:
+func _shield(at: Vector2, gap: float, height: float) -> void:
 	for side: int in [-1, 1]:
 		var shift: Vector2 = Vector2.RIGHT * side * PX * gap * 0.55
 		var half: PackedVector2Array = PackedVector2Array()
@@ -85,8 +98,8 @@ func _shield(at: Vector2, gap: float, bright: bool) -> void:
 			Vector2(0, -0.5), Vector2(0.5, -0.4), Vector2(0.4, 0.2), Vector2(0, 0.6)
 		]:
 			@warning_ignore("return_value_discarded")
-			half.append(at + shift + Vector2(side * p.x, p.y) * PX)
-		draw_colored_polygon(half, PAPER if bright else INK)
+			half.append(at + shift + Vector2(side * p.x, p.y * height) * PX)
+		draw_colored_polygon(half, PAPER if gap > 0.0 else INK)
 		@warning_ignore("return_value_discarded")
 		half.append(half[0])
 		draw_polyline(half, INK, PX * 0.16, true)
