@@ -17,6 +17,10 @@ func test_the_sheet_is_five_facings_by_three_poses() -> void:
 	assert_eq(tex.get_width(), 272 * KingPoseCard.COLS)
 	assert_eq(tex.get_height(), 320 * KingPoseCard.ROWS)
 	assert_null(KingPoseCard.sheet(90), "straight down there is no card, so no poses")
+	var reel: Texture2D = KingPoseCard.sheet(55, KingPoseCard.REEL_DIR)
+	assert_not_null(reel, "art/p55/king_bust_reel.png")
+	assert_eq(reel.get_width(), 272 * KingPoseCard.COLS)
+	assert_eq(reel.get_height(), 320)
 
 
 func test_each_beat_of_a_blow_has_its_pose() -> void:

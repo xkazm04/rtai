@@ -27,6 +27,8 @@ const ANCHOR: Vector2 = Vector2(136.0, 300.0)
 ## The poses' scale over the bust card's (their crown is drawn 0.9 of the card's; their body is
 ## wider, so 1.0 keeps him from puffing up when a blow starts).
 const POSE_K: float = 1.0
+## The reel row was cut 4 % smaller (crown 87.1 px against the pose rows' 91.1): drawn up to match.
+const REEL_K: float = 91.1 / 87.1
 ## The strike holds this many ticks into the recovery (the follow-through), then he sags.
 const FOLLOW_TICKS: int = 8
 
@@ -99,10 +101,11 @@ static func step(rig: CutRig, pose: Pose) -> void:
 	spr.vframes = 1 if reel != null else ROWS
 	var card_cell_h: float = card.texture.get_height()
 	var hem_below: float = card_cell_h + card.offset.y  # the card's hem under its origin (px)
-	spr.offset = -ANCHOR + Vector2(0.0, hem_below / POSE_K)
+	var k: float = POSE_K * (REEL_K if reel != null else 1.0)
+	spr.offset = -ANCHOR + Vector2(0.0, hem_below / k)
 	spr.position = card.position
 	spr.rotation = card.rotation
-	spr.scale = scale * POSE_K
+	spr.scale = scale * k
 	card.scale = Vector2.ZERO  # hidden: its print ignores alpha, and others read its `visible`
 	spr.flip_h = card.flip_h
 	spr.material = card.material  # the print look (and the hit flash) as the card's

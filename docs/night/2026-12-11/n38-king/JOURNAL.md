@@ -170,3 +170,6 @@ faster) and `hug` (should lose more).
 - Filmed the decree (seed 2): the megaphone's arcs show; under them his old countdown ring still ran round his
   feet: a floor zone by another name. It now asks `zones_shown()` like the engine's zones. Still:
   `gtai-masters/n38/king/c7-hands/`.
+- 05:40: the reel row landed (art sub-agent: 2 images, 9 of 15 in all; reel B kept, A clipped its cell). Filmed a
+  parried jab at 64 px/m: he is thrown sideways with the crown sliding and coins popping, and Rivet's hits land in
+  it; the ordinary recovery keeps the slump. Scenarios (`--changed`) at 05:30: 19 passed.
