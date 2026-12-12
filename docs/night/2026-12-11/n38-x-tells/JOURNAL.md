@@ -178,3 +178,42 @@ Changed units 2,277 passed, lint 22/22. All five holds still play.
 Next investigate a suspicious 67.7 picks/min on turtle 4–5. There are 172
 wind-ups against 24 completed phrases in seed 4, far too many for a boss
 who fights in twos and threes. Check for repeated pulls before judging it.
+
+## C6 • 05:21 • Stop rehearsing punches at a wall
+
+Turtle 4, 6,000 frames. He gets the bot down, then at 3598, 3629, 3680,
+3711 he starts four different blows in under two seconds and abandons
+all four. A total of 50 pulls, 41 commits. This teaches the player not
+to trust the body. Sight is checked at the plant but neither the opener,
+chain nor reaction checks it at selection. Try holding the rows that
+require sight for just the blind tick. Keep his existing walk and the
+wall-kick that actually jumps cover. No change to the bot.
+
+05:47. The first C6a batch printed results even though a Variant passed
+to maxi had stopped the script compiling. Discarded and reran after fixing
+the type. 18 focused tests green and no SCRIPT ERROR in those four reruns.
+In turtle 4's first 6,000 frames, pulled tells 50 → 16, committed 41 → 51,
+commits across the north wall 10 → 0. I see a chase and a fresh fight in
+front of the car at frames 3456–3900. At frame 4140 both are outside again.
+There are still 1,719 ticks behind the wall vs 36 before. Confirm the
+human film and watch for long standoffs before keeping this.
+
+06:07. C6a human 1 kept moving (32.8 m after the first death) but you lose
+his arms behind the wall at 2554. 2,850 ticks at that edge. Three human
+wins but kite 3 gets a 146.6 s idle stretch. Reject. C6b tries suppressing
+only the stationary cones and lines that would be pulled if he stays blind.
+
+06:34. C6b unblocked the kiter but turtle 4 made him spin 45 times
+in 73 starts. Human 1 went from 78.2 to 131.7 s. C6c restricted the
+selection rule to 6 m, leaving the wall-kick available and letting his
+existing detour work on a close Rivet hidden by cover. 23 focused tests
+passed. The kiter's longest idle fell to 2.4 s but turtle still produced
+117.9 s. Rejected all three. Returned the five experiment paths to C5.
+Keep checking at the plant. Chasing a bot that will not walk around
+a respawn wall is the wrong problem for his animation. Revisit with
+the core lane's spawn fix. No changes to the bot or arena.
+
+06:54. Restored code, then changed units 2,277 passed, lint 22/22,
+changed scenarios 44/44. The next visual problem is his recoveries.
+In the C5 seed 1 fight the hit drawing hides most of a long parry opening.
+Check how many ticks of follow-through actually survive contact.
