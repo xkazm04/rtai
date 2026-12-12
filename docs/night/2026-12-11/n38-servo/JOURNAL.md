@@ -320,3 +320,13 @@ a close hit, 94 locks led Rivet's motion, 7 pivots, 1 tell dropped.
 - Snapshots used for measuring (`%TEMP%/gtai-n38s*`) removed at the end.
 - REPORT.md: the harness refused to let me write it; the report is my final message.
 
+## After the close-out (07:10-07:30): more seeds for the human bot
+
+The seed-3 duel runs lost with the c11 batch, rerun alone (`build/bosses/n38-c11s3`): c11 over seeds 1-3 is duel
+64.7 s, taken 74, 0 deaths; humanduel 89.4 s, 280, 7 deaths (= cycle 9). And seeds 4-6 of the human bot on the final
+build and on the true base (`4b54d4c75`, a snapshot): base 81.4 s, taken 230, 5 deaths; final 80.5 s, taken 178,
+3 deaths. Over six seeds the human bot dies 9 times on the base and 10 times on the final build, in 81 s against
+85 s: the fight is about as hard for a sloppy player as before. The three-seed reads along the night (4 -> 7 deaths)
+were mostly seed noise; the n37 report's call for 5-6 seeds was right. Also a 27 s close take
+(`final_close_humanduel_64.mp4`).
+

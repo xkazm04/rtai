@@ -340,7 +340,8 @@ were lost, so their final row is seeds 1-2 and the 3-seed row is cycle 9, which 
 |---|---|---|
 | duel (1-3, c9) | 3/3, 64.3 s, taken 108, 1 death, still in tell 36 % | 3/3, 64.8 s, taken 74, 0 deaths, still in tell 31 % |
 | humanduel (1-3, c9) | 3/3, 79.9 s, taken 214, 4 deaths, still in tell 42 % | 3/3, 90.6 s, taken 297, 7 deaths, still in tell 33 % |
-| duel / humanduel (1-2, c11) | - | 64.6 s, 72, 0 / 84.7 s, 232, 4 |
+| duel / humanduel (1-3, c11; seed 3 rerun alone) | - | 64.7 s, 74, 0 deaths / 89.4 s, 280, 7 deaths |
+| humanduel (4-6) | 3/3, 81.4 s, taken 230, 5 deaths | 3/3, 80.5 s, taken 178, 3 deaths |
 | orbit | 0/2 (1-2), taken 303, 5 deaths | 1/6 (1-6) at 198 s, 18 deaths in 6 fights |
 | hug (1-2) | 2/2 at 203 s, 407, 6 deaths | 1/2 at 203 s, 572, 10 deaths |
 | kite (1-2) | 1/2 at 237 s, 263, 4 deaths | 0/2, 328, 6 deaths |
