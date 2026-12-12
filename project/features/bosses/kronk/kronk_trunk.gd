@@ -19,6 +19,10 @@ const SHEET_CELL: float = 288.0
 ## columns x 8 walk frames, nothing above the hip row); each optional.
 const TORSO: String = "res://features/bosses/kronk/art/kronk_trunk.png"
 const LEGS: String = "res://features/bosses/kronk/art/kronk_legs.png"
+## n39 (--boss-poses; generated: gtai-art/n39-bossart-kronk): the same five views BROKEN: the
+## trunk listing, its lamps out, a shoulder plate hanging, steam off the turret ring. Drawn in
+## place of his own trunk while his stance is broken or a parry has him reeling.
+const BROKEN: String = "res://features/bosses/kronk/art/kronk_trunk_broken.png"
 
 var lean_px: Vector2 = Vector2.ZERO
 var feet_px: Vector2 = Vector2.ZERO
@@ -32,6 +36,8 @@ var flip: bool = false
 ## over the legs in place of the sheet's trunk when it is there; `view` is the column.
 var torso: Texture2D = null
 var view: int = 0
+var torso_broken: Texture2D = null
+var broken: bool = false
 ## His own legs (with his own trunk only): drawn in place of the sheet's, in their own colours.
 var legs: Texture2D = null
 
@@ -42,6 +48,17 @@ func load_art() -> void:
 		torso = load(TORSO) as Texture2D
 	if torso != null and ResourceLoader.exists(LEGS):
 		legs = load(LEGS) as Texture2D
+	if torso != null and ResourceLoader.exists(BROKEN):
+		torso_broken = load(BROKEN) as Texture2D
+
+
+## n39: Rivet's defence has paid and Kronk should look it: his stance is broken (DOWN), a parry
+## has his recovery running long (KronkPress.reel: t under 0), or the parry is fresh (BossHurt).
+static func is_broken(f: BossFight, stance: BossStance) -> bool:
+	if f == null or not BossPoseFlag.on():
+		return false
+	var reeling: bool = f.state == BossFight.State.RECOVER and f.t < 0
+	return f.state == BossFight.State.DOWN or reeling or BossHurt.parried(f, stance)
 
 
 ## `src` is the cell in the sheet (px), `dst` where it goes.
@@ -90,7 +107,8 @@ func _torso(ci: CanvasItem, hip: Vector2, k: float) -> void:
 	var cols: PackedColorArray = PackedColorArray([shade, shade, shade, shade])
 	var tl: Vector2 = hip - TORSO_HIP * k
 	var side: float = TORSO_CELL * k
-	var n: float = torso.get_size().x / TORSO_CELL
+	var art: Texture2D = torso_broken if broken and torso_broken != null else torso
+	var n: float = art.get_size().x / TORSO_CELL
 	var u0: float = (float(view) + (1.0 if flip else 0.0)) / n
 	var u1: float = (float(view) + (0.0 if flip else 1.0)) / n
 	ci.draw_polygon(
@@ -106,5 +124,5 @@ func _torso(ci: CanvasItem, hip: Vector2, k: float) -> void:
 		PackedVector2Array(
 			[Vector2(u0, 0.0), Vector2(u1, 0.0), Vector2(u1, 1.0), Vector2(u0, 1.0)]
 		),
-		torso
+		art
 	)

@@ -12,10 +12,10 @@
     2,
     3
    ],
-   "windup_idle": 0.309,
-   "strike_windup": 0.519,
+   "windup_idle": 0.293,
+   "strike_windup": 0.509,
    "recover_idle": 0.25,
-   "recover_strike": 0.517
+   "recover_strike": 0.52
   },
   {
    "id": "backhand",
@@ -77,10 +77,10 @@
     2,
     3
    ],
-   "windup_idle": 0.575,
-   "strike_windup": 0.549,
-   "recover_idle": 0.546,
-   "recover_strike": 0.381
+   "windup_idle": 0.545,
+   "strike_windup": 0.655,
+   "recover_idle": 0.696,
+   "recover_strike": 0.439
   },
   {
    "id": "sabre_cut",
@@ -119,7 +119,7 @@
    "windup_idle": 0.399,
    "strike_windup": 0.562,
    "recover_idle": 0.457,
-   "recover_strike": 0.572
+   "recover_strike": 0.571
   },
   {
    "id": "sidearm",
@@ -143,7 +143,7 @@
     3
    ],
    "windup_idle": 0.357,
-   "strike_windup": 0.664,
+   "strike_windup": 0.663,
    "recover_idle": 0.196,
    "recover_strike": 0.617
   }
@@ -151,9 +151,9 @@
  "pairs": [
   {
    "a": "sabre_back",
-   "b": "sabre_cut",
-   "mean": 0.008,
-   "min": 0
+   "b": "sidearm",
+   "mean": 0.271,
+   "min": 0.237
   },
   {
    "a": "backhand",
@@ -168,28 +168,34 @@
    "min": 0.298
   },
   {
+   "a": "airstrike",
+   "b": "megaphone",
+   "mean": 0.329,
+   "min": 0.29
+  },
+  {
+   "a": "airstrike",
+   "b": "backhand",
+   "mean": 0.336,
+   "min": 0.281
+  },
+  {
    "a": "fist_jab",
    "b": "megaphone",
    "mean": 0.338,
    "min": 0.266
   },
   {
-   "a": "airstrike",
-   "b": "megaphone",
-   "mean": 0.34,
-   "min": 0.298
+   "a": "sabre_back",
+   "b": "sabre_cut",
+   "mean": 0.338,
+   "min": 0.288
   },
   {
    "a": "backhand",
    "b": "shield_charge",
    "mean": 0.342,
    "min": 0.289
-  },
-  {
-   "a": "airstrike",
-   "b": "backhand",
-   "mean": 0.35,
-   "min": 0.319
   },
   {
    "a": "sabre_cut",
@@ -200,20 +206,14 @@
   {
    "a": "airstrike",
    "b": "stomp",
-   "mean": 0.353,
-   "min": 0.245
-  },
-  {
-   "a": "sabre_back",
-   "b": "sidearm",
-   "mean": 0.353,
-   "min": 0.274
+   "mean": 0.361,
+   "min": 0.276
   },
   {
    "a": "airstrike",
    "b": "fist_jab",
-   "mean": 0.379,
-   "min": 0.348
+   "mean": 0.391,
+   "min": 0.288
   },
   {
    "a": "fist_jab",
@@ -246,27 +246,27 @@
    "min": 0.351
   },
   {
+   "a": "airstrike",
+   "b": "shield_charge",
+   "mean": 0.426,
+   "min": 0.366
+  },
+  {
+   "a": "sabre_back",
+   "b": "sabre_lunge",
+   "mean": 0.433,
+   "min": 0.296
+  },
+  {
    "a": "sabre_lunge",
    "b": "sidearm",
    "mean": 0.448,
    "min": 0.319
   },
   {
-   "a": "airstrike",
-   "b": "shield_charge",
-   "mean": 0.453,
-   "min": 0.401
-  },
-  {
    "a": "sabre_cut",
    "b": "sabre_lunge",
    "mean": 0.463,
-   "min": 0.368
-  },
-  {
-   "a": "sabre_back",
-   "b": "sabre_lunge",
-   "mean": 0.464,
    "min": 0.368
   },
   {
@@ -276,8 +276,8 @@
    "min": 0.382
   }
  ],
- "pair_mean": 0.37,
- "pair_min": 0,
- "windup_idle_mean": 0.433,
- "windup_idle_min": 0.309
+ "pair_mean": 0.379,
+ "pair_min": 0.165,
+ "windup_idle_mean": 0.428,
+ "windup_idle_min": 0.293
 }

@@ -125,6 +125,7 @@ func _draw() -> void:
 		top_left.y -= HOP_PX * _hop  # the lurch leaves the ground
 		_trunk.view = col
 		_trunk.flip = fight.body.facing.x < -0.3
+		_trunk.broken = KronkTrunk.is_broken(fight, stance)  # n39: he looks broken
 		var carry: Vector3 = carriage()
 		_trunk.shade = KronkCarriage.shade(fight, hides_rivet())
 		_trunk.tint = RUST * _trunk.shade

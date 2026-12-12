@@ -145,3 +145,27 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
   Servo 0.280 / 0.056 -> 0.388 / 0.133; Krump 0.329 / 0 -> 0.370 / 0 (before the general's sheet:
   the 0 was his two sabre cuts); Kronk 0.463 / 0.082 and Torque 0.592 / 0.390 unchanged (no work
   on them). Reports kept in `docs/night/2026-12-12/n39-bossart/poses/`.
+
+## Cycle 5 (23:50-00:20): Kronk looks broken, King's last gestures, game zoom
+
+- Kronk, reward body language. In code he already dips on a broken stance and reels off a parried
+  blow, but on a giant a dip of the same trunk card is a small change and his lamps stay lit. One
+  image (14 of 40, `gtai-art/n39-bossart-kronk`, ref: the n37 trunk row): the same five views
+  BROKEN (listing 20 degrees, the three lamps out, a shoulder plate hanging from one bolt, the
+  chains slack and long, steam off the turret ring). `KronkTrunk.is_broken` (DOWN, the parry's
+  long recovery, or a fresh parry) swaps the trunk texture. Cut: a fixed split into fifths clipped
+  a plate, so figures are taken by connected islands (the King cutter's) and scaled so the body is
+  as wide as the shipped trunk's. Filmed (seed 1, tick ~560): on a broken stance the whole upper
+  body sags and goes dark; it is the clearest hurt read of the five.
+- King on the throne: the cannon's single shots and the gang's leap get the volley's and the
+  swat's gesture (one gesture per family: cannon, ram, shunt, spin, gang).
+- Game zoom check (32 px/m, boss camera, zones off, poses on, whole duels of all five filmed;
+  mosaics of the lock frame looked at half size): King's throne gestures and the slam read; the
+  megaphone is the clearest; Servo's wing shapes separate the dash, the spin and the vault;
+  Krump's cells are the biggest and clearest of all.
+- Final all-rows meter after the general's sheet: Krump 0.329 -> 0.379, closest 0 -> 0.165, pairs
+  under 0.25: 3 -> 0 of 21. King 0.192 -> 0.300, pairs under 0.25: 39 -> 13 of 56 (the 13 left are
+  the cannon's three rows against each other, the jab's two hands, the car's spin / volley /
+  leap and shunt / ram, and toss / decree at 0.238). Servo 0.280 -> 0.388, under 0.25: 13 -> 2 of 35.
+- A test of mine failed to parse (`assert_eq(seen.get(...))`, an untyped Variant): fixed before the
+  commit; the unit run that caught it is `build/n39/unit8.txt`.

@@ -35,15 +35,18 @@ const STYLE: Dictionary[StringName, StringName] = {
 	&"coin_toss": &"toss",
 	&"coin_fan": &"toss",
 }
-## On the throne the car's rows show on him too: he throws an arm up for the cannon's volley,
-## ducks behind his crown before the ram, braces wide for the shunt, coils with the spin and
-## bellows the gang off the running boards.
+## On the throne the car's rows show on him too: he throws an arm up for the cannon (a volley or
+## a shot), ducks behind his crown before the ram, braces wide for the shunt, coils with the spin
+## and bellows his gang into their blow (off the running boards, or the leap).
 const RIDE_STYLE: Dictionary[StringName, StringName] = {
 	&"coin_volley": &"toss",
+	&"coin_shot": &"toss",
+	&"coin_shot_b": &"toss",
 	&"hunt_ram": &"ram",
 	&"bumper_shunt": &"crush",
 	&"car_spin": &"sweep",
 	&"board_swat": &"decree",
+	&"gang_leap": &"decree",
 }
 ## A blow that strikes in another family's row: the shrug (his break-out shove after a stream of
 ## hits) coils as in n38 and then throws both arms wide, the crush's T.

@@ -101,12 +101,17 @@ func test_on_the_throne_each_car_blow_has_his_gesture() -> void:
 	f.state = BossFight.State.WINDUP
 	var seen: Dictionary[int, StringName] = {}
 	for id: StringName in KingBlowPoses.RIDE_STYLE:
+		if not f.spec.attacks.has(id):
+			continue
 		f.attack = f.spec.attacks[id]
 		var row: int = KingBlowPoses.row_of(f, true)
+		var family: StringName = KingBlowPoses.RIDE_STYLE[id]
 		assert_gte(row, 0, "%s has a gesture" % id)
-		assert_false(seen.has(row), "%s shares a gesture with %s" % [id, seen.get(row, &"")])
-		seen[row] = id
+		var was: StringName = seen.get(row, family)
+		assert_eq(was, family, "%s: one gesture per family" % id)
+		seen[row] = family
 		assert_eq(KingBlowPoses.row_of(f, false), -1, "%s is the car's, not his feet's" % id)
+	assert_eq(seen.size(), 5, "the cannon, the ram, the shunt, the spin, the gang")
 	f.attack = f.spec.attacks[&"car_spin"]
 	f.state = BossFight.State.RECOVER
 	f.t = 1
