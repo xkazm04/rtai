@@ -117,6 +117,10 @@ func test_rivet_hurt_sprays_along_the_blow() -> void:
 	assert_eq(_got.size(), 1)
 	assert_eq(_got[0], HitSpray.RIVET)
 	assert_almost_eq(_dirs[0].y, 1.0, 0.001)
+	arena.tick += 30
+	var hard: float = HitSpray.HARD_SHARE * arena.rivet.max_hp
+	arena.damaged.emit(arena.rivet, hard, &"robo-tazer", arena.rivet.pos, 1.0)
+	assert_eq(_got[1], HitSpray.RIVET_HARD, "a hit of 15 % of his hp is a hard one")
 	assert_not_null(s)
 
 

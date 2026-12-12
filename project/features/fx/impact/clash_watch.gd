@@ -3,7 +3,8 @@ extends RefCounted
 ## n39 impact: names the earned contacts of a duel from the signals the duel already sends (view
 ## only, nothing written back). A parry is `perfect` when the boss's defence earned an opening on
 ## that very blow (BossDefence.earned moved before Duel.parried went out); an opening earned with
-## no parry is a perfect roll (`slip`); StanceTally.finished is the counter-strike landing.
+## no parry is a perfect roll (`slip`); StanceTally.finished is the counter-strike landing on a
+## boss, a finisher on a street enemy.
 ## The duel can be made after the view (BossDefence.enrol at the boss's mount), so bind() is
 ## called every frame and connects once per duel and per tally.
 
@@ -14,6 +15,8 @@ const PERFECT: StringName = &"perfect"
 const SLIP: StringName = &"slip"
 const RIPOSTE: StringName = &"riposte"
 const OPENING: StringName = &"opening"
+const FINISHER_ROBOT: StringName = &"finisher_robot"
+const FINISHER_HUMAN: StringName = &"finisher_human"
 
 var arena: CombatArena
 var _duel: Duel = null
@@ -90,7 +93,16 @@ func _open(foe: Fighter) -> void:
 func _on_finished(foe: Fighter, at: Vector2) -> void:
 	_opened = null
 	var dir: Vector2 = arena.rivet.pos.direction_to(foe.pos)
-	clashed.emit(RIPOSTE, at, dir if dir != Vector2.ZERO else Vector2.RIGHT)
+	clashed.emit(finish_kind(foe), at, dir if dir != Vector2.ZERO else Vector2.RIGHT)
+
+
+## A boss's opening answered is the counter-strike (the long held frame). A street finisher can
+## chain every few ticks, so it gets a shorter answer inside the camera's own caps: sparks and
+## plating off a robot, a flare and a ring only off a human (humans bleed, they do not spark).
+static func finish_kind(foe: Fighter) -> StringName:
+	if foe.kind == Fighter.Kind.BOSS:
+		return RIPOSTE
+	return FINISHER_ROBOT if foe.machine else FINISHER_HUMAN
 
 
 ## True once per opening the defence earned.

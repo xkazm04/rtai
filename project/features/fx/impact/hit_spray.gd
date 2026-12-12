@@ -14,6 +14,9 @@ const PLAIN: StringName = &"robot_hit"
 const HEAVY: StringName = &"robot_hit_heavy"
 const KILL: StringName = &"robot_kill"
 const RIVET: StringName = &"rivet_hit"
+const RIVET_HARD: StringName = &"rivet_hit_hard"
+## A hit that costs Rivet this share of his hp or more is a hard one (FeelCam shakes from here).
+const HARD_SHARE: float = 0.15
 const CLAW: StringName = &"claw"
 ## A body sprays at most once per this many ticks (the gatling and the saw land every few).
 const GAP_TICKS: int = 5
@@ -79,11 +82,13 @@ static func follows(weapon: StringName) -> bool:
 	return RobotHitJolt.shipped().melee_class.has(weapon)
 
 
-func _on_damaged(v: Fighter, _amount: float, weapon: StringName, _at: Vector2, k: float) -> void:
+func _on_damaged(v: Fighter, amount: float, weapon: StringName, _at: Vector2, k: float) -> void:
 	var mine: bool = v == arena.rivet
 	if not (mine or robot(v)):
 		return
-	var kind: StringName = RIVET if mine else (tier(weapon, k) if v.alive() else kill_of(weapon))
+	var kind: StringName = tier(weapon, k) if v.alive() else kill_of(weapon)
+	if mine:
+		kind = RIVET_HARD if amount >= HARD_SHARE * v.max_hp else RIVET
 	var row: ImpactTable.Row = table.rows.get(kind)
 	if row == null or arena.tick - _last.get(v.id, -GAP_TICKS) < GAP_TICKS:
 		return

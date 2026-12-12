@@ -126,3 +126,16 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   first run (my own two tests were FLAKY). Own edge detection instead (`down & ~_was_down`): deterministic.
 - Tests: a tap inside a hold arrives once when the hold ends; a closed input (menu) drops the latch; off, the
   base's polling is unchanged. Not verified with a hand on a pad: nobody is awake to press one.
+
+## Cycle 6 (23:57-00:10): street finishers, Rivet's hard hits
+
+- `StanceTally.finished` is also a street finisher, and finishers chain (`note_finish` counts the chain): my
+  10-tick counter-strike hold on each would stutter a squad fight. `ClashWatch.finish_kind`: a boss gets the
+  counter-strike; a street robot `finisher_robot` (sparks, plating, the camera's own melee_heavy inside its caps,
+  no topped-up hold); a human `finisher_human` (a flare and a ring only: humans bleed, they do not spark). Not
+  filmed: no bot of mine lands street finishers; unit-tested only.
+- Filmed Rivet taking Krump's airstrike (26 hp, tick 323, 48 px/m). Base: nothing on his body at all (the cream
+  blast disc under him, the hud). My `rivet_hit` gave it the same 8 sparks as a 3 hp graze. Built
+  `rivet_hit_hard` for a hit of 15 % of his hp or more (FeelCam's own shake threshold): a flare on his chest, 18
+  sparks along the blow, a ring off his feet, four of his own plates on the ground. On film it reads as "that one
+  hurt" within two frames. `rivet_hard_hit_before_after.png`.
