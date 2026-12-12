@@ -273,3 +273,13 @@ with his fists down, one cop thrown. `n39-dent.mp4` (the press at tick 739, bowl
 third man, outside the lane, falls with a hit star and a tan dust puff; zoomed 2x in
 `dent-n39-bowl-zoom.png`. At normal speed the puff is there if you know where to look. Honest
 verdict on the bowl's frame: better than nothing, still a detail.
+
+Committed `9bef84d29` (00:41). The umbrella alone (`--n39=on`, no lane flag) filmed as
+`build/n39/takes/n39-umbrella-kerf.mp4`: the chain at tick 560 and the paid parry at tick 1015,
+the same ticks as with `--souls-n39=on`, no script error.
+
+## Close (00:42-)
+
+On `9bef84d29`: `run_unit.mjs --changed=main` 849 passed, 0 failed; `run_scenarios.mjs
+--changed=main` 43 of 43 passed with the flag off (no digest moved). Full lint ran 22/22 in
+the hooks of the first two commits, the staged-scope lint in the last two.
