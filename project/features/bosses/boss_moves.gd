@@ -61,6 +61,12 @@ func pick_k(_id: StringName) -> float:
 	return 1.0
 
 
+## n38 (opt-in): where a tell whose aim still tracks looks this tick (King leads a moving Rivet).
+## Default: Rivet himself, as it always did.
+func track_target(_f: BossFight, target: Vector2) -> Vector2:
+	return target
+
+
 ## Each tick of the active window. Return true when the target is struck this tick (the fight
 ## lands the damage once per attack).
 func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:

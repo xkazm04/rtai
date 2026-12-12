@@ -14,7 +14,9 @@ const HOP_SPOT_K: float = 0.65
 ## The leap's height now (m): the arc a jump of its length needs, smaller for a short step.
 static func hop_of(f: BossFight) -> float:
 	var a: BossAttack = f.attack
-	var from: int = 0 if a.lead > 0 else a.windup - a.lock
+	var km: KingMoves = f.moves as KingMoves
+	var tracks: bool = km != null and km.track.on  # n38: a led tell tracks until its lock
+	var from: int = KingTrack.set_at(f) if tracks else 0 if a.lead > 0 else a.windup - a.lock
 	var span: float = float(maxi(a.windup - from, 1))
 	var u: float = clampf(float(f.t - from) / span, 0.0, 1.0)
 	var top: float = minf(GRAVITY * pow(span * SimClock.TICK_DT, 2.0) / 8.0, HOP_MAX_M)

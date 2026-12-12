@@ -46,8 +46,13 @@ func _on_windup(_id: StringName) -> void:
 	var a: BossAttack = f.attack
 	if f.brain == null or a == null or a.lead <= 0 or km == null or km.car_at == Vector2.INF:
 		return
-	if f.brain.habits.level(BossHabits.ORBIT) < f.brain.table.level_floor:
+	if not circling(f):
 		return
 	var s: BossRead = f.brain.seen
 	BossTurn.track(f, aim_at(f.body.pos + s.rel, s.rel, s.vel, a.windup, a.lead, orbit_k))
 	led += 1
+
+
+## The orbit habit counts (boss_brain.json `floor`): Rivet is circling him.
+func circling(f: BossFight) -> bool:
+	return f.brain != null and f.brain.habits.level(BossHabits.ORBIT) >= f.brain.table.level_floor

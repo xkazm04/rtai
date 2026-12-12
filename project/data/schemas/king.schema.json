@@ -642,6 +642,34 @@
         "arrive_floor_mps"
       ],
       "type": "object"
+    },
+    "track": {
+      "additionalProperties": false,
+      "properties": {
+        "lock_s": {
+          "maximum": 1,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "reach_k": {
+          "maximum": 3,
+          "minimum": 1,
+          "type": "number"
+        },
+        "rows": {
+          "additionalProperties": {
+            "maximum": 1,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "lock_s",
+        "reach_k"
+      ],
+      "type": "object"
     }
   },
   "required": [

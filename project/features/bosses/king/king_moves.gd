@@ -31,6 +31,7 @@ var drive: KingCarDrive = KingCarDrive.new()  # n37: the car drives on its own h
 var wits: KingWits = KingWits.new()  # n37: rhythm, memory, per-phase reactions; inert until armed
 var steps: KingSteps = KingSteps.new()  # n37: the sidestep and the cut-off
 var detour: KingDetour = KingDetour.new()  # n37: he walks round his stalled car
+var track: KingTrack = KingTrack.new()  # n38: a tell tracks Rivet until its lock
 var _spin_from: Vector2 = Vector2.RIGHT
 
 
@@ -52,6 +53,7 @@ func arm(f: BossFight, d: KingDuel) -> void:
 	drive = KingCarDrive.new(d.car, d.turn)
 	wits = KingWits.new(d)
 	steps = KingSteps.new(d.steps)
+	track = KingTrack.new(d.track)
 	drive.heading = f.body.facing
 
 
@@ -155,11 +157,13 @@ func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 func tick(f: BossFight, target: Vector2, target_r: float) -> float:
 	var a: BossAttack = f.attack
 	wits.watch(f)
+	if car_at != Vector2.INF:
+		track.tick(f)
 	if f.state != BossFight.State.IDLE and a != null:
 		var charged: bool = a.shape == BossAttack.Shape.CHARGE
 		var skid: bool = charged and f.state == BossFight.State.RECOVER
-		if car_at == Vector2.INF:
-			_car_tick(f, charged, skid)
+		if car_at == Vector2.INF and drive.on() and f.phase < foot_phase:
+			drive.through_blow(f, charged, skid, duel.shunt)
 		elif skid:
 			f.body.pos += stride.coast(true, INF) / KingStride.STUMBLE_K
 		else:
@@ -168,17 +172,9 @@ func tick(f: BossFight, target: Vector2, target_r: float) -> float:
 	return super.tick(f, target, target_r)
 
 
-## n37, the car through a blow: it rolls to a stop (hard: under a metre from TELL_MPS), a ram's
-## tell turns the nose onto its lane, and the ram ends in a skid past the lane's end.
-func _car_tick(f: BossFight, charged: bool, skid: bool) -> void:
-	if not drive.on() or f.phase >= foot_phase:
-		return
-	if skid or f.state != BossFight.State.ACTIVE:
-		f.body.pos = drive.roll(f.body.pos, 0.0, KingCarDrive.SKID_K)  # it rolls to a stop
-	if charged and f.state == BossFight.State.WINDUP and f.attack.id == duel.shunt:
-		drive.steer_axis(f.aim)
-	elif charged and f.state == BossFight.State.WINDUP:
-		drive.steer(f.aim)
+## n38: on foot a tracking tell looks where Rivet is going (KingTrack).
+func track_target(f: BossFight, target: Vector2) -> Vector2:
+	return track.target(f, target, wits.lead) if car_at != Vector2.INF else target
 
 
 func write_state(out: StreamPeerBuffer) -> void:
@@ -190,6 +186,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 		steps.write_state(out)
 		out.put_float(_spin_from.angle())
 		detour.write_state(out)
+		track.write_state(out)
 
 
 func telemetry() -> Dictionary:
@@ -197,4 +194,5 @@ func telemetry() -> Dictionary:
 		return {}
 	var out: Dictionary = wits.telemetry()
 	out.merge(steps.telemetry())
+	out.merge(track.telemetry())
 	return out

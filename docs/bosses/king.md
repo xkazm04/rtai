@@ -326,3 +326,24 @@ whole tell x orbit_lead_k; the part toward or away from him keeps the row's lead
 the tell's first tick, so a circling player sees it ahead of him and can stop or turn back. Orbit bot, seeds 1-3:
 taken 75.3 -> 90.0 in the same 144 s, almost all of it the coin toss (3 -> 9 landed in 13-14): his melee rows still
 miss a circler who stays outside their 3-4 m reach.
+
+## n38: he tells with his body and answers where Rivet goes (night run 2026-12-12, lane n38-king)
+
+Owner, after n37: the floor zones did the telling, the boss did not answer Rivet. Every fight of this night is judged
+with the zones off (`--tell-zones=auto` under `--boss-brain`).
+
+### Attack poses (gap 1)
+| What | Where | Numbers |
+|---|---|---|
+| Pose card | `king_pose_card.gd`, `art/p55/king_bust_poses.png` | generated (gtai-art/king-n38, 7 of 15 images): the bust card's 5 facings x wind-up (deep squat, collar hunched, piston elbows cocked back), strike (lunge along his facing, pistons driven forward, cape streaming), recovery (slumped, crown askew, steam off the shoulders). Through a shaped blow on foot it stands in for the bust card (same column and flip, so the sweep's spin turns it; the strike holds 8 ticks into the recovery); a broken stance and the defeat show the recovery. Drawn at the card's scale; only at the 55 pitch |
+| The coil | `king_coil.gd` (KingMotion's springs) | through the tell he leans back off the aim (to 9 degrees) and crouches (to 0.9); at his lock he is set: crouched to 0.84, leaned back 13 degrees, trembling 2.2 degrees; the blow stretches him (1.08) and throws his weight in (14 degrees); the recovery sags (0.9) and leans over the spent blow (7 degrees), rising over its first half |
+
+### He tracks Rivet until the lock (gap 2)
+Verified in the base: bosses.json `aim_lock_at_windup` sets every row's lock to its whole windup, and `BossBrain.idle`
+locks led rows on the tell's first tick, so every blow of his on foot was committed 0.5-0.95 s before it landed.
+
+| What | Where | Numbers |
+|---|---|---|
+| Tracking | `king_track.gd`, `king.json` `track` | a led tell's aim follows Rivet + his velocity x the row's lead (round a circler, the round-him part over the rest of the tell: KingLead's factor) at his turn rate (240 deg/s) until `lock_s` 0.3 s before the blow (`rows`: duel_slam 0.45, frenzy_slam 0.4: the hop onto the fixed ring starts at the lock and is the last tell); fixed from there (d8). Each tracking tick unlocks the fight before its step (the engine tracks through `BossMoves.track_target`) |
+| Dropping a blow | same | a Rivet farther than the blow's reach (a ring: leap + radius; else its range) x `reach_k` 1.2 before the lock: the tell is dropped and he is on his feet again (chase, dash, another pick) |
+| The gauge | same, telemetry `stand_reach`, `stand_away` | ticks idle and still (under 0.5 m/s) with Rivet within 4.4 m, or past 9 m |

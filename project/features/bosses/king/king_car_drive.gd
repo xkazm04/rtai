@@ -108,3 +108,14 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_float(speed)
 	out.put_float(vel.x)
 	out.put_float(vel.y)
+
+
+## n37, the car through a blow: it rolls to a stop (hard: under a metre from TELL_MPS), a ram's
+## tell turns the nose onto its lane (`shunt`: either end), the ram ends in a skid past its end.
+func through_blow(f: BossFight, charged: bool, skid: bool, shunt: StringName) -> void:
+	if skid or f.state != BossFight.State.ACTIVE:
+		f.body.pos = roll(f.body.pos, 0.0, SKID_K)  # it rolls to a stop
+	if charged and f.state == BossFight.State.WINDUP and f.attack.id == shunt:
+		steer_axis(f.aim)
+	elif charged and f.state == BossFight.State.WINDUP:
+		steer(f.aim)
