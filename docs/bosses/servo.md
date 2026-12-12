@@ -355,3 +355,10 @@ At 32 px/m with the zones off the swipe, the thrust and the led dash all read as
   vanished under his body), and the body leans back 0.7 m (other tells 0.25).
 - **The led dash tucks.** Both pads come 0.9 m in to the body and the body leans 0.35 m into the lane, on top of
   the crouch and the pads' wash.
+
+### 10.8 Where things land, without a floor ring (n38 c13, `ServoGlint`, render only)
+
+- **A hop, the bay hop and the vault are aimed by his visor:** a thin vermilion scan line from him to where he comes
+  down, firming through the crouch (the swarm call's own beam). The vault's appears at its lock, when it is placed.
+- **A carrying drone's latch** blinks vermilion over the drop point through the last 0.4 s of its hover and holds
+  for the last 8 ticks: the parcel falls straight down under the drone, and the latch says when.

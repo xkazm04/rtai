@@ -347,3 +347,14 @@ each tell): before, the dash and the swipe were the same two-pads-apart shape an
 the dash is a compact block with both pads at its head, the swipe a twisted body with one pad far out, the thrust a
 pad cocked back at his side. Tests: `test_servo_windups` (3).
 
+## Cycle 13 (08:01-08:12): the hop and the drone drop tell where they land (director's second item)
+
+Design idea: keep one vocabulary for "something will come down there": his visor's vermilion scan line, which the
+swarm calls already use. A hop, the bay hop and the vault now draw it from him to the landing point, firming through
+the crouch (the vault's only once its landing is placed at the lock). For the drones: the parcel falls straight
+down under the drone, so the drone is the spot; what was missing is WHEN, so a carrying drone's latch light blinks
+vermilion through the last 0.4 s of its hover and holds for the last 8 ticks. Seen (`hop_landing_line_32.png`, the
+kite bot in rush hour, seed 1): the hop's violet rims plus the line to its landing; the latch did not land in a
+sampled frame (a 24-tick window), so it is pinned by `test_servo_glint` and its radius raised 0.14 -> 0.24 m.
+Rejected: a shadow growing at the landing point before he is over it (nothing casts it).
+

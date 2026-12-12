@@ -122,7 +122,9 @@ func tells(c: CanvasItem, f: BossFight, m: ServoMoves) -> void:
 			_dashed_ring(c, m.mark, 1.0, verm, 4.0)
 		if call == ServoDuel.CARPET:
 			_lane(c, m, f.aim, f.locked)
-	elif f.attack.id == &"bay_hop" and zones:
+	elif not zones:
+		ServoGlint.leap(c, f, m.mark, px, verm)
+	elif f.attack.id == &"bay_hop":
 		_dashed_ring(c, m.mark, f.attack.range_m, verm if not saw else DuelParry.UNPARRYABLE, w)
 		if saw:
 			_saw_ring(c, m.mark, f.attack.range_m, w)
@@ -153,7 +155,7 @@ func drones(c: CanvasItem, s: ServoSwarm) -> void:
 		if d.dive:  # the broken rack's drones spark (danger)
 			var spark: Vector2 = Vector2.from_angle(float(d.age) * 2.3) * px * 0.3
 			c.draw_circle(p + spark, px * 0.07, pal.color(&"vermilion"))
-		if d.dive and not zones:  # it16's cream-square parcel branch went here (n38)
+		if not zones:  # the drone's own tells (ServoGlint; it16's cream-square parcel went here)
 			ServoGlint.draw(c, s, d, px, pal.color(&"vermilion"))
 
 
