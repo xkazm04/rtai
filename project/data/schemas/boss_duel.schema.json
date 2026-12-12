@@ -1,0 +1,120 @@
+{
+  "$defs": {
+    "row": {
+      "additionalProperties": false,
+      "properties": {
+        "between": {
+          "enum": [
+            "own",
+            "shared"
+          ],
+          "type": "string"
+        },
+        "check": {
+          "enum": [
+            "own",
+            "shared"
+          ],
+          "type": "string"
+        },
+        "id": {
+          "enum": [
+            "king",
+            "kronk",
+            "krump",
+            "servo",
+            "torque"
+          ],
+          "type": "string"
+        },
+        "perfect": {
+          "enum": [
+            "opening",
+            "own"
+          ],
+          "type": "string"
+        },
+        "perfect_hold_s": {
+          "maximum": 1.5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "perfect_k": {
+          "maximum": 4,
+          "minimum": 1,
+          "type": "number"
+        },
+        "stream": {
+          "enum": [
+            "brace",
+            "own"
+          ],
+          "type": "string"
+        },
+        "windup": {
+          "enum": [
+            "own",
+            "shared"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "between",
+        "check",
+        "id",
+        "perfect",
+        "perfect_hold_s",
+        "perfect_k",
+        "stream",
+        "windup"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "bosses": {
+      "additionalProperties": false,
+      "properties": {
+        "king": {
+          "$ref": "#/$defs/row"
+        },
+        "kronk": {
+          "$ref": "#/$defs/row"
+        },
+        "krump": {
+          "$ref": "#/$defs/row"
+        },
+        "servo": {
+          "$ref": "#/$defs/row"
+        },
+        "torque": {
+          "$ref": "#/$defs/row"
+        }
+      },
+      "required": [
+        "king",
+        "kronk",
+        "krump",
+        "servo",
+        "torque"
+      ],
+      "type": "object"
+    },
+    "doc": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "gtai.boss_duel/1"
+    }
+  },
+  "required": [
+    "bosses",
+    "doc",
+    "schema"
+  ],
+  "title": "gtai.boss_duel/1",
+  "type": "object"
+}

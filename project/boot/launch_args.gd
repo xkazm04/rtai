@@ -76,6 +76,7 @@ func parse(args: PackedStringArray = OS.get_cmdline_user_args()) -> void:
 			_unknown.append(arg)
 			continue
 		_values[flag] = arg.substr(flag.length() + 1) if arg.contains("=") else ""
+	DuelStack.imply(args, _values)  # n39 unify: --duel-stack / --n39 imply the boss duel flags
 
 
 func has(flag: String) -> bool:

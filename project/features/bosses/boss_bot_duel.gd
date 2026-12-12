@@ -167,7 +167,7 @@ func _pick(f: BossFight, g: PlayerGuard) -> Answer:
 		var perfect: bool = stance.defence != null and human == null
 		if (_waived or _down + wait >= _rearm) and (perfect or _rng.randf() < PARRY_P):
 			return Answer.PARRY
-	if human == null and stance != null and stance.defence != null:
+	if human == null and stance != null and BossDefenceOwn.opens(stance.defence):
 		return Answer.DODGE
 	if a.blockable and f.brain != null:
 		var cost: float = BossGuard.drain(a, f.brain.table) / maxf(g.tuning.meter_max, 1.0)

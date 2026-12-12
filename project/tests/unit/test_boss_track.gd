@@ -1,14 +1,8 @@
 extends GutTest
 ## Check the live flag paths and the actual boss scripts, including first-tick lock writers.
 
-## n38 merge: true while --boss-track and KronkPress both steer the slam ring
-## (see the two pending tests).
-const SKIP_KRONK: String = (
-	"n38 merge: Kronk tracks his own ring (KronkPress); --boss-track must skip"
-	+ " bosses that track themselves before this holds"
-)
-
-var _kronk_owns_ring: bool = true
+## The two Kronk ring tests (pending after the n38 merge) live in test_duel_stack.gd: under
+## --duel-stack his crane alone owns the slam ring.
 
 
 func after_each() -> void:
@@ -127,18 +121,6 @@ func _check_plant(f: BossFight, id: StringName) -> void:
 	assert_false(f.landed, id)
 
 
-func test_crane_respects_the_actual_boom_length() -> void:
-	if _kronk_owns_ring:
-		pending(SKIP_KRONK)
-		return
-	var f: BossFight = _tracked(&"kronk")
-	f.begin(f.spec.attacks[&"magnet_slam"], Vector2.RIGHT * 30.0)
-	_step(f, Vector2.RIGHT * 30.0)
-	assert_eq(f.origin, Vector2.RIGHT * 12.0)
-	_step(f, Vector2.RIGHT * 1.0)
-	assert_almost_eq(f.origin.x, 3.2, 0.001)
-
-
 func test_checked_swing_has_a_short_punishable_step_and_no_completion_signal() -> void:
 	var f: BossFight = _tracked(&"king")
 	f.moves = BossMoves.new()
@@ -181,20 +163,6 @@ func test_charge_reach_is_swept_contact_limited_by_active_ticks() -> void:
 	assert_false(BossTrackCheck.reaches(f, Vector2(2.0, 2.01), 0.5))
 	a.active = 120
 	assert_false(BossTrackCheck.reaches(f, Vector2(15.1, 0.0), 0.5))
-
-
-func test_aborted_slam_cannot_leave_a_stuck_magnet() -> void:
-	if _kronk_owns_ring:
-		pending(SKIP_KRONK)
-		return
-	var f: BossFight = _tracked(&"kronk")
-	var crane: KronkMoves = f.moves as KronkMoves
-	f.begin(f.spec.attacks[&"magnet_slam"], Vector2.RIGHT * 6.0)
-	while f.state == BossFight.State.WINDUP:
-		_step(f, Vector2.RIGHT * 21.0)
-	assert_eq(f.state, BossFight.State.CHECK)
-	_step(f, Vector2.RIGHT * 21.0)
-	assert_false(crane.magnet.stuck)
 
 
 func test_a_feint_or_drone_call_can_still_play_out_of_range() -> void:

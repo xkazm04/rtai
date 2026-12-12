@@ -138,7 +138,7 @@ func idle(f: BossFight, target: Vector2) -> void:
 	_fresh = false
 	var before: Vector2 = f.body.pos
 	f.moves.brain_step(f, self)
-	if f.track != null and f.state == BossFight.State.IDLE:
+	if f.track != null and f.track.owns_between() and f.state == BossFight.State.IDLE:
 		f.track.walk.idle(f, before, target)
 	if mover.dashing() or f.moves.holds_pick(f, self):
 		return
