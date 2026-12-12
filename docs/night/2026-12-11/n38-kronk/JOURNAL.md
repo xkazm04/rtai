@@ -318,3 +318,24 @@ BossHook routes the loss).
   - humanduel: ttk 69.0 (71.2), taken 161 (193.2), 3 deaths (4).
   - The defender is now the fastest winner by 7 s.
 - hug (c13f): identical to finalf, because the hug bot never parries.
+
+## 06:10 final numbers and films of the build with the counter
+
+- n38-final2 (duel, humanduel seeds 1-5), n38-finalf (hug), n38-final2f (kite, orbit seeds 1-2). These are the
+  final numbers. The flank bots never parry, so they are identical with and without the counter.
+- Keepers in `gtai-masters/n38/kronk/` with `frames.json`, best first:
+  - `a0_final_full_fight_humanbot_32ppm_zones_off.mp4`: down at about 70 s, 1 death, 4 breaks, 3 finishers.
+  - `a1_before_after_humanbot_32ppm_same_seed.mp4`: base and final side by side, same seed.
+  - `b0`-`b6`: stills of the parry reel, the ghost fix, the stomp, the legs, the hunting slam, the pull and the
+    sweep.
+- The full checks (unit, scenarios, lint) were started at 06:22 on `ea60c8cd4`.
+
+## 06:45 full checks on ea60c8cd4
+
+- Unit: 6543 passed, 4 failed, 2 skipped. Three are the known native-DLL city tests (`test_city_cop_fire`,
+  `test_city_police_run` x2). The fourth was mine: the shared `test_boss_turn.gd` "aim stays put after the
+  lock" begins Kronk's jab on a target 10 m away, past the jab's reach, and the press now drops such a tell
+  before its lock. The test now stands the target at 5 m, inside the reach; what it asserts (the aim is fixed
+  after the lock) is unchanged. A shared test file edit, listed in the report. 10 of 10 pass.
+- Scenarios: 71 of 71 pass, no digest moved.
+- Lint: all 22 checks pass.
