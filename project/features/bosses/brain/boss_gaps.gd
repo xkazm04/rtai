@@ -9,7 +9,9 @@ extends RefCounted
 ## - lost target: Rivet outside every band and the boss not closing on him (CLOSE_MPS): Rivet is
 ##   getting away and nothing follows. The share is of the free ticks with Rivet out of reach.
 ## - longest lock: the longest run of hits on the boss, each within LOCK_GAP ticks of the last,
-##   during which he begins no tell (any state): a stream of hits he cannot answer, in seconds.
+##   with Rivet inside one of his attacks' bands, during which he begins no tell (any state): a
+##   stream of hits he cannot answer, in seconds. Rivet out of every band ends it (a kiter's rounds
+##   while the boss closes are a chase, not a lock).
 
 const MOVE_MPS: float = 0.5
 const TURN_DPS: float = 30.0
@@ -40,12 +42,13 @@ func step(f: BossFight, r: Fighter) -> void:
 	)
 	_pos = f.body.pos
 	_facing = f.body.facing
-	_lock(f)
+	var to: Vector2 = r.pos - f.body.pos
+	var near: bool = in_reach(f, to.length())
+	_lock(f, near)
 	if f.state != BossFight.State.IDLE:
 		return
-	var to: Vector2 = r.pos - f.body.pos
 	var mps: float = moved.length() / SimClock.TICK_DT
-	if in_reach(f, to.length()):
+	if near:
 		free_in += 1
 		var still: bool = mps < MOVE_MPS and turned / SimClock.TICK_DT < TURN_DPS
 		idle_in += 1 if still else 0
@@ -68,13 +71,15 @@ static func in_reach(f: BossFight, dist: float) -> bool:
 	return false
 
 
-## A hit (his hp fell) extends or starts a lock; a tell begun ends it.
-func _lock(f: BossFight) -> void:
+## A hit (his hp fell) with Rivet `near` extends or starts a lock; a tell begun, a gap past
+## LOCK_GAP or Rivet out of every band ends it.
+func _lock(f: BossFight, near: bool) -> void:
 	var hit: bool = _hp >= 0.0 and f.body.hp < _hp - 0.0001
 	_hp = f.body.hp
-	if f.state == BossFight.State.WINDUP or (_last_hit >= 0 and _tick - _last_hit > LOCK_GAP):
+	var gap: bool = _last_hit >= 0 and _tick - _last_hit > LOCK_GAP
+	if f.state == BossFight.State.WINDUP or gap or not near:
 		_close()
-	if not hit:
+	if not hit or not near:
 		return
 	if _lock_from < 0 and f.state != BossFight.State.WINDUP:
 		_lock_from = _tick

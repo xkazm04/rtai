@@ -63,7 +63,7 @@ func test_out_of_reach_and_not_closing_is_lost() -> void:
 
 func test_a_stream_of_hits_without_a_tell_is_one_lock() -> void:
 	var g: BossGaps = BossGaps.new()
-	rivet.pos = Vector2(far_m, 0.0)
+	rivet.pos = Vector2(near_m, 0.0)
 	g.step(f, rivet)
 	for i: int in 200:  # a hit every 20 ticks for 200 ticks
 		if i % 20 == 0:
@@ -97,3 +97,15 @@ func test_the_brain_sees_a_shot_from_the_stage_count() -> void:
 		seen.append(b.seen.shooting)
 	assert_eq(seen, [false, false, true, false, true, false] as Array[bool])
 	assert_eq(b.shots_seen, 2)
+
+
+func test_rounds_from_out_of_reach_are_a_chase_not_a_lock() -> void:
+	var g: BossGaps = BossGaps.new()
+	rivet.pos = Vector2(far_m, 0.0)
+	g.step(f, rivet)
+	for i: int in 200:
+		if i % 20 == 0:
+			f.body.hp -= 1.0
+		g.step(f, rivet)
+	assert_eq(g.lock_longest, 0)
+	assert_eq(g.locks_over_2s, 0)

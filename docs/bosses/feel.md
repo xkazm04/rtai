@@ -12,7 +12,7 @@ telemetry only, never hashed, on with `--boss-brain` on or off) measures it:
 | dead time | calm stretches (no tell, no active blow, no late hazard on Rivet, no dash) bucketed < 0.5 s / 0.5-1 s / 1-2 s / >= 2 s |
 | `idle in reach` (n38) | of the ticks the boss is free to act (IDLE: no tell, blow, recovery, break or phase change) with Rivet inside the band of one of the phase's attacks (`BossAttack.fits`, cooldowns aside), the share in which he neither moves (>= 0.5 m/s) nor turns (>= 30 deg/s): he stands while he could strike (gap 2) |
 | `lost target` (n38) | of the free ticks with Rivet outside every band, the share in which the boss does not close on him at 0.5 m/s or more: Rivet gets away and nothing follows (gap 2) |
-| `longest lock s`, `locks > 2 s` (n38) | the longest run of hits on the boss, each within 0.5 s of the last, in which he begins no tell (a break or phase change ends it): a stream he cannot answer (gap 4); and how many such runs passed 2 s |
+| `longest lock s`, `locks > 2 s` (n38) | the longest run of hits on the boss, each within 0.5 s of the last and with Rivet inside one of his attack bands (rounds from out of reach are a chase), in which he begins no tell (a break or phase change ends it): a stream he cannot answer (gap 4); and how many such runs passed 2 s |
 
 `BossGaps` (`project/features/bosses/brain/boss_gaps.gd`) counts the three, `tools/bosses/feel.mjs`
 aggregates them over runs (the shares weighted by each run's own denominator, the lock as the max and mean).

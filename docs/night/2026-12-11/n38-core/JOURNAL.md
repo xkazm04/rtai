@@ -53,3 +53,30 @@ by its own number, then film.
 - Servo 0.17 and the Krump suit 0.19: no n37 measurement exists for them; the share falls with the footprint
   (0.35 x (1.1 / r)^2 from King; the same rule gives Kronk 0.11 against his measured 0.12).
 - Unit: 40/40 on the touched suites. Lint green after gdformat, JSON canonical, a debt line for dev/bosses.
+
+### C1 measured and filmed, 02:05-02:25
+
+Base (`n38-base`, int-n38 + the gauges, seeds 1-2, zones off) is in `evidence/bosses/n38-base-*.json`; the table
+is `node tools/bosses/regress.mjs --labels=n38-base`. What the new gauges say about the base:
+- **Torque against a kiter: lost target 92 %.** Out of his reach he does not follow (gap 2 in its purest form);
+  his hugger keeps him in a 4 s lock ten times in two fights (gap 4). Kronk's kiter: 4.4 s locks; Servo's
+  kiter 3.6 s (his long bands count the kiter as in reach).
+- Idle in reach: King 7 %, Krump 11 %, Servo 15 %, Kronk 32 %, Torque 35 % (humanduel). Kronk and Torque
+  stand most while they could strike.
+- The King/Servo base lock figures came from the first lock definition (any hit stream; a King chasing a kiter
+  read as 11 "locks"); the band rule was added at 01:30 and copied to the base worktree mid-Servo. Read the
+  King/Servo base lock column as an upper bound.
+
+Films (zones off, `gtai-masters/n38/core/`):
+- Respawn, King, human bot, seed 1 (death at tick 1549 in both): before he respawns at the hub and 8 s later is
+  still at the plaza's edge with the King alone on screen; after he is back 22 m off and trading blows in 5 s.
+  Clearly better; it is the change a player would feel first.
+- Kronk at 64 px/m: before his face and lights sit under the boss bar; after his whole trunk shows under it.
+  Better; the crane mast's tip still touches the bar.
+- Servo push share (probe rows, metres he travels away from Rivet in the 10 ticks after each hit): 0.31 m a hit
+  -> 0.003 m a hit (34.8 m of 92.8 m travel was being pushed). Kronk unchanged (0.021 -> 0.017, same 0.12).
+  In the film the rack no longer skids onto the dumpster under a string. `ground.mjs` cannot see this for
+  Servo/Kronk/King (their cards report no walk sheet; it is Torque's tool), so the probe proxy is
+  `recoil.py`-style arithmetic, written into this entry, not a tool.
+
+Gauge fix: the lock now needs Rivet inside one of the boss's attack bands (rounds from out of reach are a chase).
