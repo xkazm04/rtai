@@ -110,7 +110,9 @@ func _draw_body() -> void:
 	var flash: bool = fight.now() - m.shield.last_tick <= FLASH_FRAMES
 	if b.facing.y < 0.0:  # his back to the camera: the shield is behind the body
 		_paint.shield(_body, b, SUIT_CELL_M, up, flash)
-	_suit.draw(_body, b.pos, b.facing, KrumpSuitSheet.cell(fight, m.gait.frame()), _tint)
+	var parried: bool = BossHurt.parried(fight, stance)  # n39: a turned blow staggers him
+	var cell: Vector2i = KrumpSuitSheet.cell(fight, m.gait.frame(), parried)
+	_suit.draw(_body, b.pos, b.facing, cell, _tint)
 	if b.facing.y >= 0.0:
 		_paint.shield(_body, b, SUIT_CELL_M, up, flash)
 	if flash:

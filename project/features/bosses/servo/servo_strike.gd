@@ -47,6 +47,40 @@ const LEANS: Dictionary[StringName, float] = {
 	&"rotor_lance": -0.7, &"rotor_dash_lead": 0.35, &"rotor_dash": 0.35
 }
 const LEAN_M: float = -0.25
+## n39 bossart (--boss-poses): the tells are STRUCK, then held. A pose that grows over a 0.9 s
+## wind-up has barely begun at 150 ms (the pose meter's tick 9: the led dash and the vault shared
+## 87 % of their outline there), so the whole pull-back is reached in SNAP_TICKS and held.
+const SNAP_TICKS: int = 12
+## The vault's own tell: both pads swing back and out like arms before a jump, the body crouches
+## back; the dash leans further into its lane. And the rack wings, his biggest shape, move:
+## radians swept BACK (+) or cocked FORWARD (-) at the tell's end and in the active window.
+const VAULT_BACK_M: float = 1.5
+const VAULT_OUT_M: float = 0.5
+const POSE_LEANS: Dictionary[StringName, float] = {
+	&"rotor_vault": -0.6, &"rotor_hop": -0.6, &"rotor_dash_lead": 0.6, &"rotor_dash": 0.6
+}
+const WING_TELL: Dictionary[StringName, float] = {
+	&"rotor_dash_lead": 0.6,
+	&"rotor_dash": 0.6,
+	&"rotor_dash_hot": 0.6,
+	&"rotor_vault": -0.45,
+	&"rotor_hop": -0.45,
+	&"pad_slam": -0.35,
+}
+const WING_HIT: Dictionary[StringName, float] = {
+	&"rotor_dash_lead": 0.75,
+	&"rotor_dash": 0.75,
+	&"rotor_dash_hot": 0.75,
+	&"rotor_vault": 0.6,
+	&"rotor_hop": 0.6,
+	&"pad_slam": 0.3,
+}
+## A one-pad blow (the swipe, the backhand, the thrust) sweeps only its own side's wing back
+## with the drawn pad, then throws it forward with the blow.
+## The spin winds the wings like a pinwheel: one back, one forward, the way he will turn.
+const SPIN_TWIST: float = 0.4
+const WING_LEAD_TELL: float = 0.5
+const WING_LEAD_HIT: float = -0.35
 const BUSY: Array[BossFight.State] = [
 	BossFight.State.WINDUP, BossFight.State.ACTIVE, BossFight.State.RECOVER
 ]
@@ -67,6 +101,8 @@ static func reach(f: BossFight, s: float, fwd: Vector2, side: Vector2) -> Vector
 	if f.attack.id == SPIN:
 		return side * s * SPIN_OUT_M * maxf(k, hit) - fwd * BACK_M * maxf(k, hit)
 	if f.attack.id == HOP or f.attack.id == VAULT:
+		if BossPoseFlag.on():
+			return (-fwd * VAULT_BACK_M + side * s * VAULT_OUT_M) * k
 		return -side * s * HOP_IN_M * k
 	if f.attack.id == SLAM:
 		return _slam(f, s, fwd, side, k, hit)
@@ -120,7 +156,10 @@ static func turn(f: BossFight, fwd: Vector2) -> Vector2:
 static func _tell_k(f: BossFight) -> float:
 	if f.state != BossFight.State.WINDUP:
 		return 0.0
-	return sqrt(clampf(float(f.t) / float(maxi(f.attack.windup, 1)), 0.0, 1.0))
+	var span: int = maxi(f.attack.windup, 1)
+	if BossPoseFlag.on():
+		span = mini(span, SNAP_TICKS)
+	return sqrt(clampf(float(f.t) / float(span), 0.0, 1.0))
 
 
 ## 1 in the active window, easing back to 0 over the recovery.
@@ -134,4 +173,26 @@ static func _hit_k(f: BossFight) -> float:
 
 ## The tell's lean along the facing (m) at share `k` of it (ServoRig._lean).
 static func lean(f: BossFight, k: float) -> float:
+	if BossPoseFlag.on():
+		var own: float = POSE_LEANS.get(f.attack.id, LEANS.get(f.attack.id, LEAN_M))
+		return own * _tell_k(f)
 	return LEANS.get(f.attack.id, LEAN_M) * k
+
+
+## n39 (--boss-poses): how far the rack wing on side `s` (-1 / +1) is swept back (+ radians) or
+## cocked forward (-) by the blow now; 0 between blows and with the flag off.
+static func sweep(f: BossFight, s: float) -> float:
+	if f == null or f.attack == null or f.state not in BUSY or not BossPoseFlag.on():
+		return 0.0
+	var id: StringName = f.attack.id
+	var tell: float = WING_TELL.get(id, 0.0)
+	var hit: float = WING_HIT.get(id, 0.0)
+	var lead: float = LEAD.get(id, 1.0 if id == LANCE else 0.0)
+	if lead != 0.0:
+		tell = WING_LEAD_TELL if lead == s else 0.0
+		hit = WING_LEAD_HIT if lead == s else 0.0
+	elif id == SPIN:
+		tell = SPIN_TWIST * s
+	if f.state == BossFight.State.WINDUP:
+		return tell * _tell_k(f)
+	return hit * _hit_k(f)

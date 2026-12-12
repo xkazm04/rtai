@@ -29,11 +29,36 @@ func draw(c: CanvasItem, o: Vector2, fwd: Vector2) -> void:
 		var at: Vector2 = o + side * s * (1.305 + rack.spine_m() * 0.5) - fwd * 0.765
 		at += ServoShift.shake(f) if s > 0.0 else Vector2.ZERO
 		var flip: float = -1.0 if s > 0.0 else 1.0
-		c.draw_set_transform(at * px, rot, Vector2(flip, 1.0) * k * px / ServoRig.ART_PPM)
+		var turn: float = _turn(fwd, s)  # n39: a blow sweeps the wing about its root
+		at = _root(o, fwd, s) + (at - _root(o, fwd, s)).rotated(turn)
+		var scale: Vector2 = Vector2(flip, 1.0) * k * px / ServoRig.ART_PPM
+		c.draw_set_transform(at * px, rot + turn, scale)
 		_wing_art(c, wing)
 		ServoWingBand.draw(c, wing.get_height() * 0.5, wing.get_width() * 0.5, tint)
 	c.draw_set_transform(Vector2.ZERO)
-	_bay_cells(c, points(o, fwd), rot)
+	_bay_cells(c, _swept(points(o, fwd), o, fwd), rot)
+
+
+## The wing's root on side `s`: where it meets the spine (its sweep's pivot).
+func _root(o: Vector2, fwd: Vector2, s: float) -> Vector2:
+	return o + fwd.orthogonal() * s * rack.spine_m() * 0.5 - fwd * 0.765
+
+
+## The canvas angle a wing on side `s` turns by now (ServoStrike.sweep: + is swept back).
+func _turn(fwd: Vector2, s: float) -> float:
+	var out: Vector2 = fwd.orthogonal() * s
+	return ServoStrike.sweep(fight, s) * signf(out.cross(-fwd))
+
+
+## The bays ride their wing's sweep.
+func _swept(pts: Array[Vector2], o: Vector2, fwd: Vector2) -> Array[Vector2]:
+	if ServoStrike.sweep(fight, -1.0) == 0.0 and ServoStrike.sweep(fight, 1.0) == 0.0:
+		return pts
+	var out: Array[Vector2] = []
+	for p: Vector2 in pts:
+		var s: float = 1.0 if (p - o).dot(fwd.orthogonal()) > 0.0 else -1.0
+		out.append(_root(o, fwd, s) + (p - _root(o, fwd, s)).rotated(_turn(fwd, s)))
+	return out
 
 
 ## Where each cell's bay is drawn: on the rack art's bays (ServoBays), else the sim's cells.

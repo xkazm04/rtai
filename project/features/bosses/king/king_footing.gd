@@ -65,7 +65,7 @@ func drive(host: Node2D, king: CutRig, fight: BossFight, riding: bool, steps: in
 		fx.take(car.marks, fight.now())
 	if riding:
 		king.set_meta(KingLegsCard.META_FORCE, -1)
-		KingPoseCard.step(king, KingPoseCard.pose_of(fight, true))
+		KingPoseCard.show(king, fight, true)
 		fx.take(motion.marks, fight.now())  # coins off the car
 		_rode = true
 		return

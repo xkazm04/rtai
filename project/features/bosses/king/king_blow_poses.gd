@@ -35,6 +35,19 @@ const STYLE: Dictionary[StringName, StringName] = {
 	&"coin_toss": &"toss",
 	&"coin_fan": &"toss",
 }
+## On the throne the car's rows show on him too: he throws an arm up for the cannon's volley,
+## ducks behind his crown before the ram, braces wide for the shunt, coils with the spin and
+## bellows the gang off the running boards.
+const RIDE_STYLE: Dictionary[StringName, StringName] = {
+	&"coin_volley": &"toss",
+	&"hunt_ram": &"ram",
+	&"bumper_shunt": &"crush",
+	&"car_spin": &"sweep",
+	&"board_swat": &"decree",
+}
+## A blow that strikes in another family's row: the shrug (his break-out shove after a stream of
+## hits) coils as in n38 and then throws both arms wide, the crush's T.
+const STRIKES_AS: Dictionary[StringName, String] = {&"royal_shrug": "crush/windup"}
 ## The sheet's rows, top to bottom: (family, pose).
 const ROWS: Array[String] = [
 	"slam/windup",
@@ -54,23 +67,24 @@ const SLAM_STUCK_K: float = 0.6
 
 ## The row of the blows sheet the fight shows now, or -1: the n38 pose (or no pose at all).
 static func row_of(f: BossFight, riding: bool) -> int:
-	if f == null or riding or f.attack == null or not BossPoseFlag.on():
+	if f == null or f.attack == null or not BossPoseFlag.on():
 		return -1
 	var km: KingMoves = f.moves as KingMoves
-	if f.state == BossFight.State.DOWN or km != null and km.wits.stagger.reeling():
+	var reeling: bool = km != null and km.wits != null and km.wits.stagger.reeling()
+	if f.state == BossFight.State.DOWN or reeling:
 		return -1  # the reel wins
-	var style: StringName = STYLE.get(f.attack.id, &"")
-	if style == &"":
+	var striking: bool = f.state == BossFight.State.ACTIVE
+	if not riding and STRIKES_AS.has(f.attack.id):
+		striking = striking or f.state == BossFight.State.RECOVER and f.t <= _follow(f, &"")
+		return ROWS.find(STRIKES_AS[f.attack.id]) if striking else -1
+	var style: StringName = (RIDE_STYLE if riding else STYLE).get(f.attack.id, &"")
+	if style == &"" or riding and not KingFooting.armed(f):
 		return -1
-	match f.state:
-		BossFight.State.WINDUP:
-			return ROWS.find("%s/windup" % style)
-		BossFight.State.ACTIVE:
-			return ROWS.find("%s/strike" % style)
-		BossFight.State.RECOVER:
-			if f.t <= _follow(f, style):
-				return ROWS.find("%s/strike" % style)
-	return -1
+	if f.state == BossFight.State.WINDUP:
+		return ROWS.find("%s/windup" % style)
+	if not riding and f.state == BossFight.State.RECOVER:
+		striking = f.t <= _follow(f, style)
+	return ROWS.find("%s/strike" % style) if striking else -1
 
 
 static func _follow(f: BossFight, style: StringName) -> int:

@@ -75,7 +75,39 @@ func test_riding_and_reeling_never_take_a_blow_row() -> void:
 	var f: BossFight = _fight()
 	f.attack = f.spec.attacks[&"duel_slam"]
 	f.state = BossFight.State.WINDUP
-	assert_eq(KingBlowPoses.row_of(f, true), -1, "on the throne the car tells")
+	assert_eq(KingBlowPoses.row_of(f, true), -1, "a blow of his feet is not thrown from the throne")
 	f.state = BossFight.State.DOWN
 	assert_eq(KingBlowPoses.row_of(f, false), -1, "a broken stance reels")
 	assert_eq(KingBlowPoses.row_of(null, false), -1)
+
+
+func test_the_shrug_coils_as_before_then_throws_both_arms_wide() -> void:
+	BossPoseFlag.forced = 1
+	var f: BossFight = _fight()
+	if not f.spec.attacks.has(&"royal_shrug"):
+		pass_test("no shrug row in this duel table")
+		return
+	assert_eq(_row(f, &"royal_shrug", BossFight.State.WINDUP), -1, "the n38 coil")
+	var wide: int = KingBlowPoses.ROWS.find("crush/windup")
+	assert_eq(_row(f, &"royal_shrug", BossFight.State.ACTIVE), wide)
+	assert_eq(_row(f, &"royal_shrug", BossFight.State.RECOVER, 2), wide, "the follow-through")
+	var late: int = KingPoseCard.FOLLOW_TICKS + 1
+	assert_eq(_row(f, &"royal_shrug", BossFight.State.RECOVER, late), -1)
+
+
+func test_on_the_throne_each_car_blow_has_his_gesture() -> void:
+	BossPoseFlag.forced = 1
+	var f: BossFight = _fight()
+	f.state = BossFight.State.WINDUP
+	var seen: Dictionary[int, StringName] = {}
+	for id: StringName in KingBlowPoses.RIDE_STYLE:
+		f.attack = f.spec.attacks[id]
+		var row: int = KingBlowPoses.row_of(f, true)
+		assert_gte(row, 0, "%s has a gesture" % id)
+		assert_false(seen.has(row), "%s shares a gesture with %s" % [id, seen.get(row, &"")])
+		seen[row] = id
+		assert_eq(KingBlowPoses.row_of(f, false), -1, "%s is the car's, not his feet's" % id)
+	f.attack = f.spec.attacks[&"car_spin"]
+	f.state = BossFight.State.RECOVER
+	f.t = 1
+	assert_eq(KingBlowPoses.row_of(f, true), -1, "on the throne he sits back at once")

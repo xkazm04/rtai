@@ -75,3 +75,36 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
 - Meter, King on foot, the six pairs of four filmed blows: mean 0.112 -> 0.331; closest 0.041
   (toss / crush) -> 0.181.
 - Tests: `test_king_blow_poses` (5), `test_king_pose_card` still green.
+
+## Cycle 3 (23:05-23:25): Krump's shared cell, Servo's shared start, a parry shows
+
+- Krump. Worst: the jab and the shield charge wind up in the same cocked-fist cell (pair 0.046);
+  the cross (phase 2) uses it too; a blow has no recovery pose, he just walks again. One image
+  (`gtai-art/n39-bossart-krump`, the n38 suit refs and layout, 5 facing bands x 3 poses, kept at
+  first try, packed with the n38 packer and column factors): BRACE (crouched low behind a dropped
+  shoulder: the charge), HAMMER (a fist straight up: the cross), SPENT (bent double, the fist stuck
+  in the floor: the rest of a jab's, cross's, backhand's or charge's recovery after the held
+  blow). `KrumpSuitSheet.cell` picks them under the flag. Meter: pairs 0.347 -> 0.409, closest
+  0.027 -> 0.289; jab / charge 0.046 -> 0.412.
+- A parry shows on the suit: `BossHurt` (new, `features/bosses/poses/`) reads the stance's last
+  perfect parry; for 0.6 s after it the suit is drawn in its STAGGER cell. Before, only the cross
+  and the backhand (KrumpReel -> DOWN) staggered him; a parried jab left him walking.
+  Checked the other four in code: King (reel row on stagger and DOWN), Torque (reel), Servo
+  (thrown back, the choked pad smoking, kneel on DOWN) and Kronk (reels back off the blow, kneels
+  on DOWN) already draw it.
+- Servo. Worst: the led dash and the vault both tuck the pads (pair 0.108 at tick 9), and every
+  tell grows over the whole 0.9 s wind-up (sqrt easing), so at 150 ms a pose has hardly begun.
+  Code poses (he is a rig; no image can help): the tell is struck in 12 ticks and held; the
+  vault swings both pads back and out and crouches back; the dash leans further in; and the rack
+  wings, his biggest shape, now sweep about their roots: back like a dart for the dash, cocked
+  forward for the vault and the slam, one wing back with the drawn pad for the swipe, backhand
+  and thrust, wound like a pinwheel for the spin. The docked drones ride the wing.
+  Meter: pairs 0.252 -> 0.377, closest 0.133 -> 0.261; wind-up against idle 0.237 -> 0.401.
+- Filmed off | on at seed 1: Krump and Servo fights are tick for tick the same with the flag on.
+  What I see. Krump: the brace is the best new cell (he gets low and you know the charge is
+  coming); the hammer reads; the spent cell makes the opening obvious. Servo: the dash's swept
+  wings are the clearest change of the night on him; the vault's forward wings read; the thrust's
+  single wing is small.
+- King again: on the throne each car blow now has his gesture from the same sheet (arm up for
+  the volley, the bull for the ram, the T for the shunt, the coil for the spin, the megaphone for
+  the running-board swat), and the shrug throws both arms wide when it bursts.

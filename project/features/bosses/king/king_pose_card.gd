@@ -75,9 +75,9 @@ static func sheet(pitch: int, dir: String = DIR) -> Texture2D:
 	return _tex[path]
 
 
-## On foot: the n38 pose of the fight's beat, or under --boss-poses the blow's own row (n39).
-static func show(rig: CutRig, f: BossFight) -> void:
-	step(rig, pose_of(f, false), KingBlowPoses.row_of(f, false))
+## The n38 pose of the fight's beat, or under --boss-poses the blow's own row (n39).
+static func show(rig: CutRig, f: BossFight, riding: bool = false) -> void:
+	step(rig, pose_of(f, riding), KingBlowPoses.row_of(f, riding))
 
 
 ## After the bust card is placed, dressed and posed (KingFooting.drive): the pose card over it.
