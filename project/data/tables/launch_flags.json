@@ -442,7 +442,8 @@
         "duel",
         "orbit",
         "turtle",
-        "hug"
+        "hug",
+        "press"
       ]
     },
     "bot_switch": {

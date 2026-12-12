@@ -17,7 +17,7 @@ import { feel, feelSummary, writeFeel, feelLines } from './feel.mjs';
 
 // humanduel: the duel style read like a person (BossBotRead: some tells unread, the rest late, aim sways).
 export const BOTS = { dodge: [], human: ['--bot-human'], humanduel: ['--bot-human', '--bot-style=duel'], stand: ['--bot-stand'], parry: ['--bot-parry'] };
-export const STYLES = ['kite', 'orbit', 'turtle', 'hug', 'duel'];
+export const STYLES = ['kite', 'orbit', 'turtle', 'hug', 'duel', 'press'];
 for (const s of STYLES) BOTS[s] = [`--bot-style=${s}`];
 export const QUIT = { king: 18000, servo: 14400 };
 const DEFAULT_QUIT = 14400;

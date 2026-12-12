@@ -44,7 +44,7 @@ var _bits: int = 0
 ## `--bot-parry`: the guard's button while a blow he parries arrives.
 var _parry: bool = LaunchArgs.has(BossBotParry.FLAG)
 var _guard: int = 0
-## `--bot-style=kite|orbit|turtle|hug|duel` (BossBotStyle); null = the bot above.
+## Null for the default bot.
 var _style: BossBotStyle = null
 
 
@@ -60,6 +60,8 @@ func sample(tick: int) -> TickInput:
 	if hook == null or hook.fight == null:
 		return TickInput.new(actions.draw_sidearm(tick))  # wk03 CB-12: draw on tick 0 (a01c1e530)
 	var f: BossFight = hook.fight
+	if _style != null and _style.id == BossBotStyle.PRESS:
+		return BossBotPress.sample(stage.arena.rivet, f.body, actions, tick, stage.walls)
 	var me: Vector2 = stage.arena.rivet.pos
 	var to_boss: Vector2 = f.body.pos - me
 	var foe: Vector2 = _target(me, f.body.pos) - me  # the nearest add inside ADD_M, else King
@@ -91,9 +93,7 @@ func sample(tick: int) -> TickInput:
 		if off_floor:  # wk03 CB-12: round the inward side, or the edge pull-back deadlocks it
 			_side = 1.0 if across.dot(hook.bounds.get_center() - me) >= 0.0 else -1.0
 		move = _unblock(across * _side, me) + to_boss.normalized() * 0.25  # wk03: round the open side
-	if off_floor:  # drifting off the floor: head back in
-		move = _home(me)
-	return _input(move, aim, fire, false, false)
+	return _input(_home(me) if off_floor else move, aim, fire, false, false)
 
 
 ## How far the bot shoots from: the style's, and none at all while a style holds its fire.
