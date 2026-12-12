@@ -2199,6 +2199,24 @@
       "sim": false,
       "status": "live"
     },
+    "n39": {
+      "added": "2026-12-12",
+      "area": "tools",
+      "before": "off",
+      "decision": "2026-12-12 DECISION night n39 umbrella",
+      "default": "off",
+      "flag": "--n39",
+      "kind": "experiment",
+      "lane": "n39",
+      "note": "night n39 umbrella: on = every n39 lane upgrade at once (each lane also has its own flag); off = the game as on e363c5b36",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "no_cover": {
       "added": "2026-12-01",
       "area": "03",
