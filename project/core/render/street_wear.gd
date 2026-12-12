@@ -19,6 +19,7 @@ var _mat: ShaderMaterial = ShaderMaterial.new()
 static func mount(parent: Node) -> StreetWear:
 	if not LookN39.on() or not ResourceLoader.exists(SHADER):
 		return null
+	wet = SkyN39.wet_of(SkyN39.id())
 	var s: StreetWear = StreetWear.new()
 	s._build()
 	parent.add_child(s)
@@ -56,22 +57,30 @@ func _exit_tree() -> void:
 		RenderingServer.frame_pre_draw.disconnect(_lock)
 
 
-## Just before the frame draws: FRAGCOORD -> world px for the camera as it stands now.
+## Just before the frame draws: the world lock for the camera as it stands now.
 func _lock() -> void:
 	var vp: Viewport = get_viewport()
 	if vp == null:
 		return
-	var inv: Transform2D = frag_to_world(vp.get_final_transform(), vp.canvas_transform)
+	var fc: Transform2D = vp.get_final_transform() * vp.canvas_transform
+	var inv: Transform2D = fc.affine_inverse()
 	_mat.set_shader_parameter(&"inv_x", inv.x)
 	_mat.set_shader_parameter(&"inv_y", inv.y)
-	_mat.set_shader_parameter(&"inv_o", inv.origin)
+	_mat.set_shader_parameter(&"world_px", lock_px(fc))
 	_mat.set_shader_parameter(&"px_per_m", px_per_m(inv))
 	_mat.set_shader_parameter(&"wet", clampf(wet, 0.0, 1.0))
+	_mat.set_shader_parameter(&"rain", 1.0 if SkyN39.raining() else 0.0)
 
 
-## The transform from a fragment (render px) to the world canvas (world px).
-static func frag_to_world(final_xf: Transform2D, canvas_xf: Transform2D) -> Transform2D:
-	return (final_xf * canvas_xf).affine_inverse()
+## The print shaders' lock under `fc` (world canvas -> fragment): FRAGCOORD + this is the world
+## point in screen px, and `fc`'s inverse basis turns that into world px.
+static func lock_px(fc: Transform2D) -> Vector2:
+	return -fc.origin
+
+
+## The world px of fragment `frag` under `fc` (what the shader computes).
+static func world_of(frag: Vector2, fc: Transform2D) -> Vector2:
+	return fc.affine_inverse().basis_xform(frag + lock_px(fc))
 
 
 ## Render px per world metre along x under `inv` (line widths and the flatness radius).

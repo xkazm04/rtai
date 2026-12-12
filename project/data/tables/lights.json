@@ -2,6 +2,7 @@
   "car_lights": {
     "doc": "features/city/view/city_headlights.gd: on these grades the max_cars cars nearest the focus within radius_m carry a headlight cone per lamps_m offset (car frame, metres, nose along +x) and police cars a siren at siren_m; held lights, moved once per sim tick. Day holds none.",
     "grades": [
+      "dusk",
       "night"
     ],
     "lamps_m": [
@@ -36,6 +37,13 @@
       "gamma": 1,
       "id": "day",
       "paper_level": 1
+    },
+    {
+      "accent_keep": 0.9,
+      "doc": "n39 gfx (--sky-n39=dusk|rain): the hour the lamps come on - the paper drops to paper_level, the mids sink a little faster (gamma), accents keep 90 % of their value; lighter than night so a fight still reads everywhere, dark enough that a lamp pool, a headlight cone or a muzzle flash cuts visible paper out of it",
+      "gamma": 1.22,
+      "id": "dusk",
+      "paper_level": 0.74
     },
     {
       "accent_keep": 0.85,
@@ -122,6 +130,7 @@
   "prop_lights": {
     "doc": "features/city/view/city_prop_lights.gd: on these grades the max_props light-carrying props nearest the focus within radius_m hold a `kind` light at their row's at_m (the prop sprite's frame, metres from its centre, +x along the sprite: the lamp head). Day holds none.",
     "grades": [
+      "dusk",
       "night"
     ],
     "kind": "street_lamp",

@@ -52,3 +52,44 @@ flag table directly (shared edit, dev only).
 - Quest 1 city street (48 px/m): little changes, the baked asphalt texture already carries cracks and its
   noise fails the flatness test in places. Honest: the gain is the gauntlet and the arena, not the city.
 - Tests: `test_street_wear.gd` 8 pass (flag rule, mount off / on, the fragment -> world lock, px per metre).
+
+## Perf, street wear (22:28-22:44)
+
+`node tools/perf/ab.mjs --scenes=king,riotc --arms=base:,look:--look-n39=on --pairs=2` (1920x1080, d3d12, fixed
+fps 60, vsync off, ABBA order; nine other builders on the machine, so p50 is contended):
+
+| scene | arm | p50 ms | p99 ms | gpu ms | draws |
+|---|---|---|---|---|---|
+| king (arena boss fight, combo) | base | 11.19 +-0.48 | 18.54 | 0.65 | 638.6 |
+| king | look | 9.54 +-0.67 | 18.94 | 0.70 | 639.2 |
+| riotc (city riot, 400 actors) | base | 4.21 +-0.02 | 10.28 | 0.34 | 654.6 |
+| riotc | look | 4.40 +-0.46 | 10.52 | 0.37 | 655.6 |
+
+The wear costs one draw and 0.03-0.05 ms of GPU; frame time moves inside the run-to-run noise (king even reads
+faster under the look, which is contention, not a gain). `ab.mjs` waited 10 minutes for a lock whose folder
+(`gtai-n5`) no longer exists before it ran: tooling friction, noted for the report.
+
+## Cycle 2 (22:44-22:50): actors stand on pen work
+
+- Cause checked in the code: every actor contact shadow is `ContactInk.RINGS`, eight nested soft ellipses
+  (n31), drawn by `RigCastShadows` (rigs, Rivet) and `CardContactShadow` (card foes). The owner's n11 note
+  ("no long cast shadows") stands, so the shape stays; only the ink changes.
+- `ContactHatch` + `contact_hatch.gdshader`: one shared material on those two nodes turns each ring's soft alpha
+  into pressure on world-locked 45-degree strokes (the prop / car shadow family), and the contact slides 2.5x
+  further down-light so it sits beside the feet like the poster's. Null material when the flag is off.
+- Arena t600, flag on: every cop, SWAT and Rivet stands on a short hatched shadow leaning down-right, the same
+  hand as the car and crate shadows. This is the frame that moved closest to the poster so far. The city
+  crowd's MultiMesh blobs are NOT converted (their mesh has no per-instance world position in the shader).
+
+## Cycle 3 (22:50-23:00): dusk and rain (`--sky-n39=dusk|rain`, opt-in, not under `--n39`)
+
+- The light model was all there (grades, lamp props, headlights, combat lights) but no game mode ever left
+  `day`. Added a `dusk` grade row (paper 0.74, gamma 1.22, accents keep 0.9), lamps and headlights lit on it,
+  `SkyN39` (the flag), `RainLayer` + `rain_ink.gdshader` (two families of slanted strokes, paper on the
+  charcoal and ink on the pavement, time = sim tick), `StreetWear.wet` 0.55 in the rain plus drop rings, and
+  `StreetLampPools` (the gauntlet has no lamp props: a pool every 14 m along both kerbs, staggered).
+- First rain frame: the drop rings were one per cell all at once (bubble wrap). Now a cell is struck one beat
+  in three (two in three on water) and the ring fades quadratically.
+- Rain frame, gauntlet after wave 1: reads as a wet evening street; blood stays the only red and the brightest
+  thing on the page; Rivet is clear. Honest: the lamp pools print as flat grey discs with a hatched rim, more
+  fog than light, and they lift the kerb strip harder than the road.

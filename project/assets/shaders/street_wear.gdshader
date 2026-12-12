@@ -4,7 +4,7 @@ shader_type canvas_item;
 // floor were one flat charcoal field. This pass finds that field by tone (the charcoal density band, neutral chroma)
 // plus a flatness test (four taps flat_m away must be charcoal too, so the wear stops short of every prop, wall,
 // marking and drawn line) and prints the wear into it.
-//  - anchored in world METRES (inv_x / inv_y / inv_o: FRAGCOORD -> world px), so nothing swims or rescales when the
+//  - anchored in world METRES (world_px locks the fragment, inv_x / inv_y turn it into world px), so nothing swims or rescales when the
 //    camera moves, zooms or tilts; line widths are in screen px (px_per_m)
 //  - ink and paper only: every term mixes toward ink_tone / paper_tone or multiplies by a neutral, so the colour law
 //    (red = blood, teal = souls) cannot move
@@ -14,10 +14,11 @@ uniform sampler2D screen_tex : hint_screen_texture, filter_nearest;
 uniform sampler2D grime_tex : filter_linear, repeat_enable; // GrimeLattice, 128 x 128 value lattice
 uniform vec2 inv_x = vec2(1.0, 0.0);
 uniform vec2 inv_y = vec2(0.0, 1.0);
-uniform vec2 inv_o = vec2(0.0);
+uniform vec2 world_px = vec2(0.0); // the lock: FRAGCOORD.xy + world_px is the world point in screen px (as every print shader)
 uniform float px_per_m = 32.0;   // render px per world metre
 uniform float amount = 1.0;
 uniform float wet = 0.0;
+uniform float rain = 0.0;        // 1 while it rains: drop rings on the street, more of them on standing water
 uniform float band_lo = 0.52;    // the charcoal's print density band (dens(): street 0.71-0.86, arena floor 0.6-0.72)
 uniform float band_hi = 0.93;
 uniform float flat_m = 0.22;     // the flatness taps' reach in metres
@@ -114,7 +115,8 @@ void fragment() {
 		float k = b0 * smoothstep(0.7, 0.98, flatness);
 		vec3 o = c;
 		if (k > 0.0) {
-			vec2 m = (inv_x * FRAGCOORD.x + inv_y * FRAGCOORD.y + inv_o) / 32.0;
+			vec2 fw = FRAGCOORD.xy + world_px;
+			vec2 m = (inv_x * fw.x + inv_y * fw.y) / 32.0;
 			float px = 1.0 / px_per_m;
 			o = mix(o, clamp(o * warm, 0.0, 1.0), k);
 			// repair patches: a darker, cooler slab in a broken ink outline
@@ -135,8 +137,9 @@ void fragment() {
 			// puddles: a calm darker sheet, a paper rim on the lit (up-left) side, an ink rim opposite, short glints
 			float cut = mix(0.76, 0.46, wet);
 			float p = vnoise(m * 0.22 + 50.3) * 0.7 + vnoise(m * 0.6 + 9.1) * 0.3;
+			float inside = 0.0;
 			if (p > cut - 0.02) {
-				float inside = smoothstep(cut, cut + 0.006, p);
+				inside = smoothstep(cut, cut + 0.006, p);
 				float rim = inside * (1.0 - smoothstep(cut + 0.006, cut + 0.022, p));
 				vec2 m2 = m + vec2(0.2, 0.2);
 				float p2 = vnoise(m2 * 0.22 + 50.3) * 0.7 + vnoise(m2 * 0.6 + 9.1) * 0.3;
@@ -147,6 +150,18 @@ void fragment() {
 				float row = floor(m.y * 3.2);
 				float glint = step(0.72, vnoise(vec2(m.x * 1.4, row * 5.7))) * (1.0 - smoothstep(0.0, 1.5 * px * 3.2, abs(fract(m.y * 3.2) - 0.5)));
 				o = mix(o, paper_tone, glint * inside * (1.0 - rim) * 0.3 * puddle_k * k);
+			}
+			// rain: one drop ring per 0.9 m cell, born on its own phase, widening and fading; bolder on water
+			if (rain > 0.0) {
+				vec2 rc = floor(m / 0.9);
+				vec2 ctr = 0.25 + 0.5 * vec2(cellv(rc, 13.0), cellv(rc, 14.0));
+				float beat = TIME * 1.1 + cellv(rc, 12.0) * 7.0;
+				float age = fract(beat);
+				// a cell is struck on one beat in three (on water: two in three), never all cells at once
+				float struck = step(mix(0.68, 0.36, inside), cellv(rc + floor(beat) * vec2(5.0, 9.0), 15.0));
+				float dist = length(m / 0.9 - rc - ctr) * 0.9;
+				float ring = 1.0 - smoothstep(0.004, 0.004 + 1.5 * px, abs(dist - 0.03 - age * 0.27));
+				o = mix(o, paper_tone, ring * struck * (1.0 - age) * (1.0 - age) * (0.3 + 0.45 * inside) * rain * k);
 			}
 			// grit: sparse light and dark specks, one per 6 cm cell
 			float hv = cellv(floor(m * 16.0), 11.0);

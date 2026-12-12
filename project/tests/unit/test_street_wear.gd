@@ -40,18 +40,28 @@ func test_the_layer_mounts_under_the_host_when_the_look_is_on() -> void:
 
 
 func test_a_fragment_maps_back_to_its_world_point() -> void:
-	# a camera at 48 px/m (zoom 1.5) looking at world px (640, 320), the window stretched x2
-	var origin: Vector2 = Vector2(-320.0, -80.0)
-	var canvas: Transform2D = Transform2D(0.0, Vector2(1.5, 1.5), 0.0, origin)
-	var final_xf: Transform2D = Transform2D(0.0, Vector2(2.0, 2.0), 0.0, Vector2.ZERO)
-	var inv: Transform2D = StreetWear.frag_to_world(final_xf, canvas)
+	# a camera at 48 px/m (zoom 1.5), the window stretched x2, a tilt squashing y
+	var canvas: Transform2D = Transform2D(
+		Vector2(1.5, 0.0), Vector2(0.0, 1.2), Vector2(-320.0, -80.0)
+	)
+	var final_xf: Transform2D = Transform2D(0.0, Vector2(2.0, 2.0), 0.0, Vector2(4.0, 6.0))
+	var fc: Transform2D = final_xf * canvas
 	var world: Vector2 = Vector2(700.0, 300.0)
-	var frag: Vector2 = final_xf * (canvas * world)
-	assert_almost_eq(inv * frag, world, Vector2(0.001, 0.001))
+	assert_almost_eq(StreetWear.world_of(fc * world, fc), world, Vector2(0.001, 0.001))
+
+
+func test_the_lock_is_the_print_shaders_world_px() -> void:
+	# FRAGCOORD + lock is the same value for one world point wherever the camera stands
+	var a: Transform2D = Transform2D(0.0, Vector2(1.5, 1.5), 0.0, Vector2(-320.0, -80.0))
+	var b: Transform2D = Transform2D(0.0, Vector2(1.5, 1.5), 0.0, Vector2(500.0, 40.0))
+	var world: Vector2 = Vector2(700.0, 300.0)
+	assert_almost_eq(
+		a * world + StreetWear.lock_px(a), b * world + StreetWear.lock_px(b), Vector2(0.001, 0.001)
+	)
 
 
 func test_px_per_m_follows_zoom_and_stretch() -> void:
 	var canvas: Transform2D = Transform2D(0.0, Vector2(1.5, 1.5), 0.0, Vector2.ZERO)
 	var final_xf: Transform2D = Transform2D(0.0, Vector2(2.0, 2.0), 0.0, Vector2.ZERO)
-	var inv: Transform2D = StreetWear.frag_to_world(final_xf, canvas)
+	var inv: Transform2D = (final_xf * canvas).affine_inverse()
 	assert_almost_eq(StreetWear.px_per_m(inv), FxPool.PX_PER_M * 3.0, 0.001)

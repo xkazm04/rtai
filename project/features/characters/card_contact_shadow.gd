@@ -18,6 +18,7 @@ var radius: float = 0.0
 static func mount(card: Sprite2D) -> CardContactShadow:
 	var s: CardContactShadow = CardContactShadow.new()
 	s.show_behind_parent = true
+	s.material = ContactHatch.material()  # n39 gfx: pen strokes under --look-n39, else null
 	card.add_child(s)
 	return s
 
