@@ -21,7 +21,12 @@ func read(f: BossFight) -> void:
 	lean = 0.0
 	width = 1.0
 	height = 1.0
-	if f.brain == null or f.attack == null:
+	if f.brain == null:
+		return
+	if f.state == BossFight.State.IDLE:
+		_wait(f, f.moves as TorqueMoves)
+		return
+	if f.attack == null:
 		return
 	var side: float = -1.0 if RigHeadCard.frame_of(f.aim.angle()).y == 1 else 1.0
 	match f.state:
@@ -52,6 +57,19 @@ static func base_row(f: BossFight) -> int:
 		BossFight.State.RECOVER:
 			return CastCardPose.attack_frame(0, 0, f.t + 1)
 	return -1
+
+
+## Between blows he leans back, bringing his guard up to his chin.
+## Ease down before he may pick another blow. No fake plant, even under a hit.
+func _wait(f: BossFight, moves: TorqueMoves) -> void:
+	if moves == null or moves.phrase == null or moves.phrase.hold <= 0:
+		return
+	if moves.squaring_up(f) or moves.heat.state == TorqueHeat.State.VENT:
+		return
+	var side: float = -1.0 if RigHeadCard.frame_of(f.body.facing.angle()).y == 1 else 1.0
+	var rise: float = smoothstep(0.0, 4.0, float(f.t))
+	var brace: float = rise * smoothstep(0.0, 6.0, float(moves.phrase.hold))
+	_load_weight(TorqueCard.TUCK, side, brace, -0.17, 1.19)
 
 
 func _wind(f: BossFight, side: float) -> void:

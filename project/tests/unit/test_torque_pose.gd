@@ -128,3 +128,46 @@ func test_a_wall_redrawn_over_rivet_does_not_hide_torque_on_the_near_side() -> v
 	assert_eq(TorqueBodyView.depth(near, Vector2(11, 7.9), walls), front)
 	assert_eq(TorqueBodyView.depth(near, Vector2(22, 6), walls), front)
 	assert_eq(TorqueBodyView.depth(Vector2(22, 8), far, walls), front)
+
+
+func test_the_hold_shows_a_high_guard_and_eases_down_before_he_can_pick() -> void:
+	var moves: TorqueMoves = _f.moves as TorqueMoves
+	var rng: RngRegistry = RngRegistry.new(4)
+	moves.phrase = TorquePhrase.new(moves.tuning, rng.stream(&"delay"))
+	_f.body.facing = Vector2.LEFT
+	moves.phrase.hold = 18
+	_pose.read(_f)
+	assert_eq(_pose.height, 1.0)
+	_f.t = 2
+	_pose.read(_f)
+	assert_almost_eq(_pose.height, 1.095, 0.0001)
+	_f.t = 4
+	_pose.read(_f)
+	assert_eq(_pose.row, TorqueCard.TUCK)
+	assert_almost_eq(_pose.height, 1.19, 0.0001)
+	assert_almost_eq(_pose.lean, 0.17, 0.0001)
+	assert_eq(TorqueGlint.pulse(_f), 0.0)
+	moves.phrase.hold = 3
+	_pose.read(_f)
+	assert_almost_eq(_pose.height, 1.095, 0.0001)
+	assert_almost_eq(_pose.lean, 0.085, 0.0001)
+	moves.phrase.hold = 0
+	_pose.read(_f)
+	assert_eq(_pose.row, -1)
+	assert_eq(_pose.height, 1.0)
+
+
+func test_the_hold_cannot_mask_a_transition_or_the_next_tell() -> void:
+	var moves: TorqueMoves = _f.moves as TorqueMoves
+	var rng: RngRegistry = RngRegistry.new(4)
+	moves.phrase = TorquePhrase.new(moves.tuning, rng.stream(&"delay"))
+	moves.phrase.hold = 20
+	_f.state = BossFight.State.TRANSITION
+	_pose.read(_f)
+	assert_eq(_pose.row, -1)
+	_f.state = BossFight.State.IDLE
+	moves.heat.state = TorqueHeat.State.VENT
+	_pose.read(_f)
+	assert_eq(_pose.row, -1)
+	_wind(&"jab", 7)
+	assert_eq(_pose.row, TorqueCard.TUCK)

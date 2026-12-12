@@ -17,8 +17,12 @@ func _sample(f: BossFight, card: TorqueCard, id: StringName, facing: Vector2) ->
 	f.begin(_spec.attacks[id], facing * 2.0)
 	f.t = SAMPLE
 	f.locked = f.tell_left() <= f.attack.lock
+	return _mask(f, card)
+
+
+func _mask(f: BossFight, card: TorqueCard) -> PackedByteArray:
 	card.update_boss(f, f.moves as TorqueMoves)
-	assert_eq(card.texture.resource_path, _sheet.attack, String(id))
+	assert_eq(card.texture.resource_path, _sheet.attack)
 	var inverse: Transform2D = card.transform.affine_inverse()
 	var cell: Vector2 = card.get_rect().size
 	var start: Vector2 = Vector2(card.frame_coords) * cell
@@ -78,3 +82,32 @@ func _measure(brain: bool) -> float:
 func test_all_nine_tells_separate_in_every_octant() -> void:
 	assert_eq(_measure(false), 0.0, "legacy shared draw-back")
 	assert_gte(_measure(true), MIN_DIFFERENCE)
+
+
+func test_the_held_beat_has_its_own_outline_in_all_eight_facings() -> void:
+	var rng: RngRegistry = RngRegistry.new(5)
+	var f: BossFight = BossFight.new(_spec, rng.stream(_spec.rng), Vector2.ZERO)
+	f.brain = BossBrain.new(f, rng.stream(&"pose"))
+	f.start()
+	var moves: TorqueMoves = f.moves as TorqueMoves
+	moves.phrase = TorquePhrase.new(moves.tuning, rng.stream(&"pause"))
+	var card: TorqueCard = autofree(TorqueCard.new())
+	card.pose.sheets = _sheet
+	card.size_k = moves.tuning.card_k * TorqueWardrobe.OWN_K
+	var least: float = 1.0
+	var worst: String = ""
+	for octant: int in 8:
+		var face: Vector2 = Vector2.from_angle(PI * 0.25 * octant)
+		f.body.facing = face
+		f.state = BossFight.State.IDLE
+		f.t = SAMPLE
+		moves.phrase.hold = 12
+		var waiting: PackedByteArray = _mask(f, card)
+		moves.phrase.hold = 0
+		for id: StringName in _spec.attacks:
+			var d: float = _difference(waiting, _sample(f, card, id, face))
+			if d < least:
+				least = d
+				worst = "%s at %d" % [id, octant]
+	Log.info("torque", "hold / attack tick 9, 72 pairs, min %.4f (%s)" % [least, worst])
+	assert_gte(least, MIN_DIFFERENCE)

@@ -156,3 +156,25 @@ lint 22/22. No sim or digest edits.
 04:42. Re-shot 5,400 frames. At 2476 and 2480 only grit and contact shadow
 remain at his feet. The hold before the next punch at 4456 still looks
 like he is loading a jab. Next separate that pause from the wind-ups.
+
+## C5 • 04:43 • The held breath
+
+All 112 delayed ticks across five holds in C4 use the tuck. In the film he
+hops for 37 of them, but the arm has the same outline as the quick parryable
+hand. By frame 4456 I expect a jab. Instead he winds up a heavy. Keep his
+feet, rolls and duration exactly as they are. Try an unmistakable low brace
+and let him rise in the last six ticks before he may choose his next blow.
+
+05:21. In seeds 4–5 human finished in 56.9 and 76.9 s, one death. Hug and
+turtle both 0/2 at 160 s. No sim edit. Before touching the pose I added a
+72-pair hold vs attack comparison, using the C1 sampler. C4 minimum was
+0.2342 vs a jab facing right. Low brace 0.2939 vs lunge. At frames 4150–4160
+he has already put out his arm and looks about to rush. Rejected. Held
+high guard instead, minimum 0.2853 vs wall-kick. Four ticks up and six ticks
+down. At 3374 and 4443 you can see his chest above Rivet even behind a wall,
+then he folds into the actual attack. I prefer it despite the smaller number.
+Changed units 2,277 passed, lint 22/22. All five holds still play.
+
+Next investigate a suspicious 67.7 picks/min on turtle 4–5. There are 172
+wind-ups against 24 completed phrases in seed 4, far too many for a boss
+who fights in twos and threes. Check for repeated pulls before judging it.
