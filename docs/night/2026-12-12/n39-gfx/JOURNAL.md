@@ -137,3 +137,40 @@ faster under the look, which is contention, not a gain). `ab.mjs` waited 10 minu
   drawn disc of light; a cop inside one reads better than one outside. `street_lamp` (city lamp props) untouched.
 - Tests: lamp spots stagger across both kerbs; nothing held by day, seven at dusk on a 42 m road, none again
   by day; no pools object under a day sky.
+
+## Perf, the whole look and the rain sky (23:44-23:57)
+
+`node tools/perf/ab.mjs --scenes=king,riotc,reel --arms="base:,look:--look-n39=on,rain:--look-n39=on --sky-n39=rain"
+--pairs=2 --no-lock` (1920x1080, d3d12, fixed 60, vsync off; every run stamped CONTENDED(2): other lanes' Godots):
+
+| scene | arm | p50 ms | p99 ms | gpu ms | render cpu ms | draws |
+|---|---|---|---|---|---|---|
+| king (arena boss fight) | base | 9.68 +-0.91 | 19.38 | 0.40 | 0.63 | 641.5 |
+| king | look | 10.52 +-1.52 | 20.07 | 0.67 | 0.70 | 642.7 |
+| king | rain | 7.38 +-0.40 | 14.21 | 0.68 | 0.51 | 641.2 |
+| riotc (city riot, 400 actors) | base | 4.08 +-0.22 | 13.36 | 0.32 | 0.64 | 654.6 |
+| riotc | look | 4.68 +-0.15 | 12.30 | 0.41 | 0.73 | 655.5 |
+| riotc | rain | 5.00 +-0.24 | 10.14 | 0.44 | 0.76 | 656.5 |
+| reel (arena showcase, tilt70) | base | 8.40 +-0.67 | 27.01 | 0.68 | 0.62 | 582.7 |
+| reel | look | 9.15 +-0.34 | 23.39 | 0.49 | 0.61 | 581.8 |
+| reel | rain | 9.63 +-0.66 | 19.36 | 0.69 | 0.64 | 584.1 |
+
+Read honestly: p50 on this machine tonight swings +-1 ms between runs of the SAME arm (king rain reads 2.3 ms
+faster than king base), so p50 cannot carry a "few percent" claim. The stable columns say the look costs about
++0.1 ms GPU and +0.1 ms render CPU on the densest scene (riotc), one or two draws; that is 4 % of a 4.1 ms
+frame and 1 % of a 16.7 ms one. The riot's p50 does read +0.6 ms (15 %) under the look in this run and +0.2 ms
+(wash) in the first; a quiet-machine re-run is on the owner list before the look becomes the default.
+
+## Cycle 6 (23:57-00:12): dirty joints on the pavement
+
+- Poster | game still differed on the pavement: the poster's tile joints and cracks carry dirt, the game's
+  tiles are clean with a few scattered blots.
+- Same pass, a paper branch: two rings of four taps ask whether ink is within reach of a paper pixel; where
+  it is, a world-anchored blotch lattice lays a hard-edged grey-brown wash (multiply 0.77, 0.74, 0.70).
+- Try 1 (soft band, only real ink counted): invisible; the joints are pale grey lines, not ink. Try 2 (pale
+  lines count, tone 0.70): clearly the poster's dirty tiles, but heavy. Kept the middle (tone 0.77, cut 0.46).
+- Frame (city block, 48 px/m): joints, cracks and the foot of every wall and crate carry dirt; tile centres
+  stay clean; the fighters read as before (their outlines are ink, the dirt is a light wash). On the gauntlet
+  at 32 px/m the pavement strip and the roofs get a little busier; roofs are scenery, accepted.
+- Known weakness, written down: with no blur pass "near a line" is eight discrete taps, so beside a long
+  straight joint the dirt can echo the line at the tap distance before the lattice breaks it up.

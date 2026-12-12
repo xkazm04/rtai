@@ -9,6 +9,7 @@ shader_type canvas_item;
 //  - ink and paper only: every term mixes toward ink_tone / paper_tone or multiplies by a neutral, so the colour law
 //    (red = blood, teal = souls) cannot move
 //  - wet (0..1): the share of the street under water (a rain look raises it; 0 = a few standing puddles)
+//  - the pavement gets the poster's dirty joints in the same pass: a grey-brown wash along every ink line on the paper
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_nearest;
 uniform sampler2D grime_tex : filter_linear, repeat_enable; // GrimeLattice, 128 x 128 value lattice
@@ -29,6 +30,12 @@ uniform float tyre_k = 0.7;
 uniform float oil_k = 0.6;
 uniform float puddle_k = 0.7;
 uniform float grit_k = 0.4;
+uniform float grime_k = 0.85;      // dirt along the ink lines on the paper (0 = the clean pavement)
+uniform float paper_hi = 0.2;      // print density below which a pixel is paper (the pavement reads 0.05-0.07)
+uniform float grime_near_m = 0.06; // the near ring's reach in metres
+uniform float grime_far = 3.4;     // the far ring's reach, x the near one (diagonal)
+uniform float grime_cut = 0.46;    // the blotch lattice threshold: lower = more of each line is dirty
+uniform vec3 grime_tone = vec3(0.77, 0.74, 0.7); // the dirt's multiply: a neutral grey-brown, never a red
 uniform vec3 paper_tone = vec3(0.949, 0.910, 0.835);
 uniform vec3 ink_tone = vec3(0.090, 0.075, 0.106);
 
@@ -102,7 +109,31 @@ void fragment() {
 	vec2 uv = SCREEN_UV;
 	vec3 c = texture(screen_tex, uv).rgb;
 	float b0 = band(c) * amount;
-	if (b0 <= 0.0) {
+	float d0 = dens(c);
+	if (d0 < paper_hi && grime_k > 0.0) {
+		// the pavement: dirt gathers along what is drawn on the paper (tile joints, cracks, the foot of a prop or a
+		// wall). A ring of near taps and a ring of far taps ask "is ink within reach?"; where it is, a blotchy
+		// world-anchored lattice lays a neutral grey-brown wash, heaviest right at the line.
+		vec2 r = SCREEN_PIXEL_SIZE * grime_near_m * px_per_m;
+		float near = max(max(dens(texture(screen_tex, uv + vec2(r.x, 0.0)).rgb), dens(texture(screen_tex, uv - vec2(r.x, 0.0)).rgb)),
+			max(dens(texture(screen_tex, uv + vec2(0.0, r.y)).rgb), dens(texture(screen_tex, uv - vec2(0.0, r.y)).rgb)));
+		vec2 q = r * grime_far;
+		float far = max(max(dens(texture(screen_tex, uv + q).rgb), dens(texture(screen_tex, uv - q).rgb)),
+			max(dens(texture(screen_tex, uv + vec2(q.x, -q.y)).rgb), dens(texture(screen_tex, uv + vec2(-q.x, q.y)).rgb)));
+		float e_near = smoothstep(0.24, 0.5, near);
+		float edge = max(e_near, smoothstep(0.24, 0.5, far));
+		vec3 o = c;
+		if (edge > 0.0) {
+			vec2 fw = FRAGCOORD.xy + world_px;
+			vec2 m = (inv_x * fw.x + inv_y * fw.y) / 32.0;
+			float n = vnoise(m * 1.9 + 13.0) * 0.6 + vnoise(m * 6.5 + 4.0) * 0.4;
+			// hard-edged blots: the lattice passes its threshold easily at the line, hardly a hand's width away
+			float blot = smoothstep(grime_cut, grime_cut + 0.04, n - 0.2 * (1.0 - e_near));
+			float dirt = edge * blot * (1.0 - smoothstep(paper_hi - 0.06, paper_hi, d0));
+			o = mix(c, c * grime_tone, dirt * grime_k * amount);
+		}
+		COLOR = vec4(o, 1.0);
+	} else if (b0 <= 0.0) {
 		COLOR = vec4(c, 1.0);
 	} else {
 		// flatness: the four neighbours flat_m away are charcoal too (else this is a line, a prop or an edge)
