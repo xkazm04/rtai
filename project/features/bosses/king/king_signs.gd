@@ -23,6 +23,10 @@ const FLIP_SIDE_M: float = 1.7
 const FLIP_FROM_M: float = 2.6
 const FLIP_UP_M: float = 3.4
 const FLIP_TICKS: int = 30
+## n38: the glint off a plate as his aim locks (the beat to leave the blow), its ticks and size.
+const GLINT_TICKS: int = 10
+const GLINT_PX: float = 30.0
+const GLINT: Color = Color("#FFF6D8")
 
 
 static func stars(ci: CanvasItem, fight: BossFight, at: Vector2, on_foot: bool = false) -> void:
@@ -59,3 +63,20 @@ static func coin_flip(ci: CanvasItem, at: Vector2, t: int) -> void:
 	ci.draw_circle(Vector2.ZERO, 8.0, GOLD)
 	ci.draw_circle(Vector2(-2.4, -2.4), 2.6, GOLD_HI)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## n38 gap 1: a four-pointed glint on a thrown plate at `at` for GLINT_TICKS from his lock (the
+## body's "now": what is locked is coming), shrinking as it fades. Cream, never red.
+static func glint(ci: CanvasItem, at: Vector2, fight: BossFight) -> void:
+	if fight == null or fight.state != BossFight.State.WINDUP:
+		return
+	var d: int = fight.t - KingTrack.set_at(fight)
+	if d < 0 or d >= GLINT_TICKS:
+		return
+	var r: float = GLINT_PX * (1.0 - float(d) / float(GLINT_TICKS))
+	for rot: float in [0.0, PI * 0.5]:
+		var a: Vector2 = Vector2.from_angle(rot) * r
+		var n: Vector2 = a.orthogonal() * 0.14
+		var star: PackedVector2Array = PackedVector2Array([at + a, at + n, at - a, at - n])
+		ci.draw_colored_polygon(star, GLINT)
+	ci.draw_circle(at, r * 0.22, Color.WHITE)

@@ -1,7 +1,6 @@
 class_name KingPlates
 extends Node2D
-## n37 visual (render only, on the fight's ticks, no RNG): the King's blows on his body. His card
-## is one drawing per facing, so a jab, the crush and the sweep were only a zone on the street.
+## n37 visual (render only, on the fight's ticks, no RNG): the King's blows on his body.
 ## He is a press: two piston arms ending in engraved gold plates. Each blow now throws them:
 ## - jab: one plate draws back beside his shoulder through the tell, punches out along the aim
 ##   to the blow's reach on its piston, and comes back over the recovery;
@@ -194,7 +193,8 @@ func plate(from: Vector2, to: Vector2, h_m: float, scale_k: float, from_h: float
 	var art: Texture2D = KingArt.part("press_plate")
 	if art != null:
 		draw_texture_rect(art, Rect2(b - half, half * 2.0), false)
-		return
-	draw_rect(Rect2(b - half - Vector2(3, 3), half * 2.0 + Vector2(6, 6)), BossView.INK_INK)
-	draw_rect(Rect2(b - half, half * 2.0), GOLD)
-	draw_rect(Rect2(b - half * 0.6, half * 0.7), GOLD_HI)
+	else:
+		draw_rect(Rect2(b - half - Vector2(3, 3), half * 2.0 + Vector2(6, 6)), BossView.INK_INK)
+		draw_rect(Rect2(b - half, half * 2.0), GOLD)
+		draw_rect(Rect2(b - half * 0.6, half * 0.7), GOLD_HI)
+	KingSigns.glint(self, b, fight)  # n38: the plate flashes as his aim locks

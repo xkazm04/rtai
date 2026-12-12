@@ -155,3 +155,10 @@ faster) and `hug` (should lose more).
 - The stand gauge had started counting the car's keep-distance standing (orbit 330 ticks "standing away"); it is the
   duel on foot's gauge again (c8 commit), so the c8 stand numbers are not comparable.
 - Close-up still of a parried jab and the stagger at 64 px/m: `gtai-masters/n38/king/c2-stagger/`.
+
+### Cycle 9 (05:05-05:30): the lock is seen
+- Full unit suite at 05:10: 6544 passed, the 3 known native-path failures only.
+- With tracking, the lock is the beat that decides a dodge, and its only tells were the set crouch and a 2.2 degree
+  tremble. A weapon glint is a body tell: a cream four-pointed glint flashes on the thrown plate(s) for 10 ticks
+  from his lock. Filmed at 64 px/m (jab, seed 1): `gtai-masters/n38/king/c9-glint/`.
+- Kept the first whole human-bot fight of the night (seed 1, 70 s, king cam): `gtai-masters/n38/king/c9-full/`.
