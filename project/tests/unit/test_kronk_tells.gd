@@ -113,3 +113,13 @@ func test_the_hitch_is_heard_once_and_he_tugs_at_the_stuck_magnet() -> void:
 	var tug: Vector3 = KronkCarriage.of(_fight, Vector2.LEFT)
 	var to: Vector2 = (_fight.origin - _fight.body.pos).normalized()
 	assert_gt(Vector2(tug.x, tug.y).dot(to), 0.0, "he leans after the magnet")
+
+
+func test_the_stomp_hoists_the_magnet_out_of_the_way_and_never_drops_it_on_his_feet() -> void:
+	_tell(&"stomp", Vector2(2.0, 0.0))
+	while _fight.state == BossFight.State.WINDUP:
+		_step(Vector2(2.0, 0.0))
+	var m: Vector3 = KronkPoses.magnet(_fight)
+	assert_eq(_fight.state, BossFight.State.ACTIVE)
+	assert_almost_eq(m.z, KronkPoses.REST_H_M + KronkPoses.STOMP_HOIST_M, 0.001, "up, not down")
+	assert_gt(Vector2(m.x, m.y).distance_to(_fight.body.pos), 3.0, "at his side, not over his feet")

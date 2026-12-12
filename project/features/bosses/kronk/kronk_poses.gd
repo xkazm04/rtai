@@ -18,6 +18,8 @@ const HUNT_H_M: float = 3.4
 const HITCH_M: float = 3.2
 const HITCH_TICKS: float = 6.0
 const SHUDDER_M: float = 0.12
+## The stomp hoists the magnet this far up (m) out of the way of his feet.
+const STOMP_HOIST_M: float = 2.4
 ## The backhand's wind-up: the claw goes across his body to the far side, behind his shoulder
 ## (radians off the aim, toward the side it swings from) and this far out (m).
 const BACKHAND_WIND: float = 2.1
@@ -39,6 +41,8 @@ static func magnet(f: BossFight) -> Vector3:
 		return Vector3(rest.x, rest.y, REST_H_M)
 	var k: float = clampf(float(f.t) / float(maxi(a.windup, 1)), 0.0, 1.0)
 	var back: float = clampf(float(f.t) / float(maxi(a.recovery, 1)), 0.0, 1.0)
+	if a.shape == BossAttack.Shape.CIRCLE and f.origin.distance_to(f.body.pos) < 0.5:
+		return _stomp(rest, k, s)  # the stomp: his feet do it, the magnet goes up out of the way
 	if a.shape == BossAttack.Shape.CIRCLE:  # the slam: over the ring, then down on it
 		if s == BossFight.State.WINDUP and hitch_at(f) > 0:
 			return _hunt(f, rest, k, hitch_at(f))
@@ -85,6 +89,16 @@ static func claw_at(f: BossFight) -> Vector2:
 	if f.state == BossFight.State.ACTIVE:
 		return out
 	return out.lerp(rest, clampf(float(f.t) / float(maxi(a.recovery, 1)), 0.0, 1.0))
+
+
+## The stomp (n38): the magnet is hoisted up over his shoulder through the tell and swings
+## down to its rest as his feet come down; it never marks the ground (it did: the stomp read as the
+## magnet dropped on his own feet).
+static func _stomp(rest: Vector2, k: float, s: BossFight.State) -> Vector3:
+	var up: float = k if s == BossFight.State.WINDUP else 1.0
+	if s == BossFight.State.RECOVER:
+		up = 0.0
+	return Vector3(rest.x, rest.y, REST_H_M + STOMP_HOIST_M * up)
 
 
 ## The tell tick (f.t) a hunting ring stops following Rivet on (KronkPress), -1 = it does not

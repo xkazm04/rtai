@@ -9,8 +9,8 @@ extends RefCounted
 
 const REAR_PX: float = 20.0
 const THROW_PX: float = 30.0
-const RISE_PX: float = 26.0
-const DROP_PX: float = 34.0
+const RISE_PX: float = 50.0  # n38: was 26, the stomp's rear-up did not read at 32 px/m
+const DROP_PX: float = 44.0
 const TWIST_PX: float = 22.0
 const HURT_PX: float = 12.0
 ## A parried blow's stagger (KronkPress.reel): he rocks back this far and sinks this much (px).
