@@ -153,3 +153,31 @@ car combat as far as the night goes.
 - A hunting cruiser's roof bar flashes police blue against paper, 2.5 swaps a second (under the
   three-a-second cap), drawn by `VehicleMotion`: it tells the cruisers that are after Rivet from the sim's
   parked police cars. The bar is the car's own light; no light-layer glow (that pool is the gfx lane's).
+- Reverted the roof bar after looking at it: in three tight crops of a cruiser turning through a junction
+  the police card already shows its own lit bar when it moves (blue and amber, per rotation), my paper half
+  is invisible on the cream roof and the blue half adds a few pixels. Not better: removed.
+- The refilmed chase (`chase_on2`: 4 cruisers sent, 4 fuses blown, Rivet's car at 36 hp lost and moving at
+  the end) shows a cruiser nose to tail on the sedan and the sedan turned about 25 degrees by the shunt
+  twelve frames later. I cannot tell on film whether that cruiser is one of mine or one of the sim's own
+  dispatch cars (the same card): the base take never got that far because its bot wrecked at the first
+  junction, so "the base has no ramming police car" is not proven; what is proven by the tests is that mine
+  follow, close, hit and pin.
+- Blast and bystanders: a burning cruiser that blows at the roadblock kills the officers standing by it
+  (blood in the take), and each of those deaths goes through `pedestrian_struck`, which raises Rivet's heat.
+  Left as is (a blast is a blast); written into the report as a call.
+
+## Cycle 7 (00:40-01:00): a fair base chase, and cruisers that survive their own corners
+
+- A slower take (`chase_slow`, the block at 8 / 10 m/s entries, which the shipped car makes) settles the
+  open question: in the base, 30 s at heat 3, the sedan loses 0 hp and no police car touches it; two
+  police cars park at the kerb in the last frames and officers walk. So nothing hunts a car in the base.
+- The same take with the flag showed my cruisers were bad at it: 3 sent, 1 blown, 0 contact (and in the
+  fast take 4 sent, 4 blown): they took the trail's corners flat out and wrecked themselves.
+- Fix 1: a bend within 20 m of trail (5 points more than 0.3 off the nose) is entered at 9 m/s. Both takes:
+  2 sent, 0 blown, and they catch him: the slow take then ended with Rivet's car at 100 hp lost in 30 s,
+  rammed without pause.
+- Fix 2: after a ram (gap under 5 m) a cruiser eases off for 80 ticks, then comes again. Slow take: 34 hp
+  lost in 30 s, a 43 degree spin from one hit (the rear-quarter aim does turn him), still driving at
+  12.5 m/s. Fast take: 51 hp lost, slowed to 1.6 m/s at the end.
+- So the earlier sentence "the ram is a shunt, not a PIT" is half out of date: one hit in the slow take
+  turned the sedan 43 degrees. It is still a bot that does not dodge.

@@ -124,12 +124,3 @@ func test_a_scrape_sparks_and_a_badly_hurt_engine_smokes() -> void:
 		fx.advance(cars)
 	assert_eq(fx.live(VehicleCrashFx.Kind.SPARK), 0)
 	assert_eq(fx.live(VehicleCrashFx.Kind.SOOT), 4, "a puff every fifth frame off the nose")
-
-
-func test_the_roof_bar_swaps_sides_under_the_flash_cap() -> void:
-	var swaps_a_second: float = VehicleMotion.BAR_HZ * 2.0
-	assert_lte(
-		VehicleMotion.BAR_HZ, 3.0, "at most three flashes a second (lights.json max_flash_hz)"
-	)
-	assert_eq(floori(0 * swaps_a_second / 60.0) % 2, 0)
-	assert_eq(floori(12 * swaps_a_second / 60.0) % 2, 1, "the other half is lit 0.2 s later")

@@ -9,7 +9,8 @@ extends Node
 ##   power      brake to 19 m/s, then full lock with the throttle floored, wheel centred at the exit
 ##   crash      aim at the north-west block's wall at speed
 ##   bootleg    the handbrake held until the nose points back east, floor it
-##   chase      the heat raised to 3 after a second, the autopilot round the block (no traffic)
+##   chase      the heat raised to 3 after a second, the autopilot round the block (no traffic);
+##              chase_slow = the same at 8 / 10 m/s entries (the shipped car makes those)
 ## People walk; traffic only in the `traffic` take (a jam would stop a scripted corner).
 ## Film with Godot's --write-movie; the log ends with one `reel:` line of numbers.
 
@@ -56,6 +57,7 @@ const TAKES: Dictionary[String, Array] = {
 		{"aim": WEST, "until": ["never"]},
 	],
 	"chase": [],
+	"chase_slow": [],
 	"bootleg":
 	[
 		{"aim": WEST, "until": ["x_lt", 950.0]},
@@ -101,11 +103,21 @@ func _ready() -> void:
 	@warning_ignore("return_value_discarded")
 	svc.try_enter(car.pos)
 	_input = CarReelInput.new(svc, TAKES[take])
-	if take == "chase":
-		_input.loop_route(BLOCK)
+	if take == "chase" or take == "chase_slow":
+		_input.loop_route(BLOCK if take == "chase" else slow_block())
 		_input.at_tick[HEAT_TICK] = _raise_heat.bind(world, svc)
 	world.loop().set_input(_input)
 	Log.info("car-reel", "take %s, cars n39 %s" % [take, CarsN39.on()])
+
+
+## The block at drive_take's entry speeds (8 and 10 m/s): slow enough for the shipped handling,
+## so the before arm of a chase does not end at the first junction.
+static func slow_block() -> Array[Array]:
+	var rows: Array[Array] = []
+	for row: Array in BLOCK:
+		var entry: float = row[1]
+		rows.append([row[0], entry - 4.0])
+	return rows
 
 
 func _raise_heat(world: World, svc: VehicleService) -> void:

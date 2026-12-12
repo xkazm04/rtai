@@ -583,7 +583,7 @@
       "flag": "--car-reel",
       "kind": "dev",
       "lane": "n39-vehicles",
-      "note": "n39 vehicles: the take of dev/n39_vehicles/car_reel.tscn (corner, handbrake, power, crash, bootleg, traffic, chase)",
+      "note": "n39 vehicles: the take of dev/n39_vehicles/car_reel.tscn (corner, handbrake, power, crash, bootleg, traffic, chase, chase_slow)",
       "retire": "keep: dev",
       "sim": false,
       "status": "live"
