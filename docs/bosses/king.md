@@ -359,3 +359,22 @@ locks led rows on the tell's first tick, so every blow of his on foot was commit
 | The hand tells (gap 1) | `king_hand_tells.gd` (drawn by KingPlates) | the coin toss: 1 to 7 coins gather at his throwing hand (4.2 m of drawn height, 1.1 m out), swirling in from 0.9 m, fanned and still once his aim is set; the decree blast: three vermilion sound arcs grow off his megaphone along his aim and burst wide as he shouts. Before, both were told only by the wind-up pose the plate jab also uses |
 | The lock glint (gap 1) | `king_signs.gd` `glint`, drawn on every thrown plate | from his lock for 10 ticks a cream four-pointed glint (30 px, shrinking) flashes on the plate(s) of the blow: the moment the aim is fixed, the beat to leave it |
 | The reel (gap 4's window, seen) | `king_pose_card.gd`, `art/p55/king_bust_reel.png` (generated, 2 more images: 9 of 15) | dazed, thrown sideways, the crown sliding off, the arm stubs splayed, coins popping off his chains: the pose of his stagger and of a broken stance (the recovery row is for an ordinary recovery). The row was cut 4 % smaller and is drawn up by 91.1 / 87.1 |
+
+### How each blow tells with the zones off (the n38 final build)
+Every blow on foot: the wind-up pose and the coil from the tell's first tick, the aim (and so his facing) following
+Rivet until his lock, the set (lowest crouch, a tremble) and a glint on the plate at the lock, the strike pose as it
+lands, then the recovery pose (or the reel if it was parried).
+
+| Blow | What is his own on top of that |
+|---|---|
+| `press_jab` / `press_jab_b` | one plate drawn back beside him on its piston from his elbow, then punched out |
+| `press_crush` | both plates drawn back wide, trembling, then driven through |
+| `duel_slam` / `frenzy_slam` | both plates rise over his crown; at his lock (0.45 / 0.4 s out) he hops onto the fixed ring |
+| `turn_sweep` | both plates stand out at his sides; he and the pose card spin one full turn |
+| `royal_charge` | he rocks back off the aim and shakes, one plate held out in front as he runs |
+| `coin_toss` | coins gather and swirl in at his throwing hand, fanned and still once set |
+| `decree_blast` | vermilion sound arcs grow off his megaphone along his aim |
+| `royal_shrug` | the quick wind-up pose (a hunch), no plates |
+| the car: coin rows | the hood cannon recoils and its muzzle glows amber, a flash as it fires; the King hunches on the throne |
+| the car: `car_spin` | the car rocks on its wheels, faster as the tell runs |
+| the car: `hunt_ram`, `bumper_shunt` | the nose turns onto the lane (tracking until the lock), the car backs and shakes |
