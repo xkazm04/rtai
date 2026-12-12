@@ -290,3 +290,6 @@ darkening shadow through the 1.15 s tell, and bursts on landing (render only).
   `test_city_police_run` x2, "Out of bounds get index 6"), not mine. Scenarios: 71/71 passed. Lint: 22/22 over 3240 files.
 - The report is the lane's final message (the harness refuses a sub-agent's report file); the director saves it.
 - The clean base checkout `build/base` (a detached git worktree with copied caches) is removed at the end.
+- Hug seeds 3-4 (final build): downed at 170.6 / 171.2 s, 3 deaths each: the hugger takes 170-179 s and 3 deaths a fight
+  over four seeds (base: 156 s, 2.5).
+- 06:25 nothing of mine is running; `build/base` removed; masters at `gtai-masters/n38/krump/` (frames.json, 237 MB).
