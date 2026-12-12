@@ -8,7 +8,7 @@
 // `build/lint-cache/` (git-ignored, per worktree); GTAI_LINT_CACHE_DIR points the pre-commit hook's
 // index export at its worktree's cache. Delete the folder, or pass `--no-cache`, to judge everything.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const sha1 = (...parts) => { const h = createHash('sha1'); for (const p of parts) h.update(p); return h.digest('hex'); };
@@ -52,3 +52,17 @@ export function partition(files, passed, root, read = readFileSync) {
 
 /** The bytes of the rc files a check reads, '' for one that is not there. */
 export const rcBytes = (root, names) => names.map((n) => (existsSync(join(root, n)) ? readFileSync(join(root, n), 'utf8') : ''));
+
+/** Gives the checkout at `toRoot` the gdformat/gdlint pass caches of `fromRoot` where it has none. A cache
+ *  is keyed by file bytes, tool version and rc bytes, so it is as true in another checkout of the repo:
+ *  a new lane, or the integration worktree at merge time, does not re-judge 3330 files on its first lint
+ *  (about 3 min). Never the tool-test record (that one is about a tree). Returns the names copied. */
+export function copyPassCache(fromRoot, toRoot) {
+  const [from, to] = [cacheDir(fromRoot, {}), cacheDir(toRoot, {})];
+  const copied = [];
+  for (const name of ['gdformat.json', 'gdlint.json']) {
+    if (!existsSync(join(from, name)) || existsSync(join(to, name))) continue;
+    try { mkdirSync(to, { recursive: true }); copyFileSync(join(from, name), join(to, name)); copied.push(name); } catch { /* the first lint there then starts cold */ }
+  }
+  return copied;
+}

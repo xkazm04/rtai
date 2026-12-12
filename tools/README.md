@@ -711,7 +711,8 @@ node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
 
 - **setup** keeps a lane that exists (fast-forwarding a clean one with no commits), re-points its folder or a
   `--reuse` worktree to the new branch (the 1 GB checkout and import cache stay), adds the rest, then runs
-  `wt_init` on each and copies fresh DLLs in. It only adds, switches and fast-forwards.
+  `wt_init` on each, copies fresh DLLs in and gives the lane this worktree's gdformat/gdlint pass cache (its
+  first lint does not re-judge every script). It only adds, switches and fast-forwards.
 - **status** defaults `--base` to `int-<night>`, so a merged lane reads 0 ahead. `--json` for a page.
 - **collect** gathers what each lane left for the morning page: its REPORT, its commits since the lanes
   forked, the flag rows it added, and the takes its `frames.json` lists in `gtai-masters/<night>/<lane>/`

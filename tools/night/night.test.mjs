@@ -298,11 +298,15 @@ test('night.mjs: routes to a command, and an unknown or missing one is usage', a
 test('setup: a new lane gets the donor\'s fresh DLLs before wt_init looks, so a stale sibling cannot leave it without', (t) => {
   const r = repo(t);
   const order = [];
+  for (const f of ['gdformat.json', 'gdlint.json', 'tool-tests.json']) write(r.main, `build/lint-cache/${f}`, '{}');
   const log = say();
   const code = setup(['--night=n5', '--lanes=a'], { ...log, here: r.main,
     native: (path) => { order.push(`native ${existsSync(path)}`); return 'synced'; }, init: () => { order.push('wt_init'); return 0; } });
   assert.equal(code, 0);
   assert.deepEqual(order, ['native true', 'wt_init']);
+  const made = worktrees(r.main).find((w) => w.branch === 'n5-a').path;
+  assert.equal(existsSync(join(made, 'build/lint-cache/gdlint.json')), true, 'the lane starts with this worktree\'s pass cache');
+  assert.equal(existsSync(join(made, 'build/lint-cache/tool-tests.json')), false, 'never the tool-test record: that one is about a tree');
   assert.ok(log.lines.some((l) => /^a +n5-a +add .* ready +synced /.test(l)), log.lines.join('\n'));
 });
 

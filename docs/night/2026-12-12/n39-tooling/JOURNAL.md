@@ -200,3 +200,6 @@ Order: 1 (the build runs in the background, -j4, alone), 2, 3, 4, 5.
   committed" and now uses the helper too.
 - The rehearsal's verdict for "everything merges, only the merged debt is over" now reads
   `NEEDS --debt-reason`, not `WOULD STOP`: the merge folds it when given a reason.
+- 00:50 commit 33e5210c9. Its hook ran the fast tool tier (README edited after the lint began): 59.6 s.
+- `night setup` gives each lane this worktree's gdformat/gdlint pass cache (one helper, `copyPassCache`, shared
+  with the merge): a new lane's first lint and first commit hook do not start by judging 3330 files.

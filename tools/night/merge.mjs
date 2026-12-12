@@ -16,11 +16,11 @@
 //   debt    the ratchet; a rise needs --debt-reason (09 CH-06: the merge step folds and tightens).
 // --dry-run changes nothing: it prints the plan and what `git merge-tree` says each lane would conflict on.
 // Logs: <int>/build/merge/logs/<step>.log. Exit: 0 done, 1 stopped at a red step (fix, commit, --resume), 2 refused.
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { filmedRoot } from '../film/side.mjs';
-import { cacheDir } from '../lint/pass_cache.mjs';
+import { copyPassCache } from '../lint/pass_cache.mjs';
 import { STEP_RUNNERS, main as morning, mergeLane } from '../merge/morning.mjs';
 import { gitIn, main as preview } from '../merge/preview.mjs';
 import { freshness, readStamp } from '../native/stamp.mjs';
@@ -102,20 +102,8 @@ export function nightRunners({ lint = 'scoped', trees = [], fresh = freshness, c
   };
 }
 
-/** Gives the integration worktree this worktree's gdformat/gdlint pass cache when it has none: the cache
- *  is keyed by file bytes, tool version and rc bytes, so it is as true there, and the first lane's lint
- *  does not re-judge 3330 files (3 min of the merge window). Returns the files copied. */
-export function warmLintCache(here, int) {
-  const [from, to] = [cacheDir(here, {}), cacheDir(int, {})];
-  const copied = [];
-  for (const name of ['gdformat.json', 'gdlint.json']) {
-    if (!existsSync(join(from, name)) || existsSync(join(to, name))) continue;
-    mkdirSync(to, { recursive: true });
-    cpSync(join(from, name), join(to, name));
-    copied.push(name);
-  }
-  return copied;
-}
+/** The integration worktree starts with this worktree's gdformat/gdlint pass cache (pass_cache.mjs). */
+export const warmLintCache = copyPassCache;
 
 const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 

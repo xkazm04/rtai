@@ -9,7 +9,8 @@
 //            is switched to the new branch (keeps its 1 GB checkout and import cache). Only when clean.
 //   add      `git worktree add <root>/<night>-<lane> -b <branch> <base>`
 // then, when the donor's DLLs are fresh and the lane's are not, tools/native/sync.mjs's copy, and
-// tools/dev/wt_init.mjs (bake, import cache, godot-cpp, hooks; it refuses a stale donor DLL). --root defaults to the folder the
+// tools/dev/wt_init.mjs (bake, import cache, godot-cpp, hooks; it refuses a stale donor DLL), and this
+// worktree's gdformat/gdlint pass cache, so the lane's first lint does not re-judge every script. --root defaults to the folder the
 // existing lane worktrees sit in. It only ever adds, switches and fast-forwards: nothing is reset,
 // removed or overwritten, and the main worktree and main/master are never touched.
 // Exit: 0 every lane ready, 1 a lane is not ready, 2 usage or a refused plan (nothing changed).
@@ -18,6 +19,7 @@ import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { filmedRoot } from '../film/side.mjs';
 import { main as wtInit } from '../dev/wt_init.mjs';
+import { copyPassCache } from '../lint/pass_cache.mjs';
 import { freshness, readStamp } from '../native/stamp.mjs';
 import { copyInto, planOne } from '../native/sync.mjs';
 import { git, intBranch, laneBranch, parseFlags, table, worktrees } from './lib.mjs';
@@ -109,6 +111,8 @@ export function main(argv, { out = console.log, err = console.error, here = film
     const dll = native(r.path, f.donor ? resolve(f.donor) : here);
     const lines = [];
     const code = init([r.path, ...(f.donor ? [`--donor=${resolve(f.donor)}`] : [])], { out: (l) => lines.push(l), err: (l) => lines.push(l) });
+    // A new lane's first lint (and first commit hook) starts from this worktree's pass cache, not from nothing.
+    copyPassCache(here, r.path);
     return [r, step, code === 0 ? 'ready' : (lines.at(-1) ?? '').replace(/^wt_init: /, '').slice(0, 70), dll];
   });
   for (const l of table(['lane', 'branch', 'did', 'head', 'wt_init', 'native', 'worktree', 'note'], done.map(([r, step, init_, dll]) => [r.lane, r.branch,
