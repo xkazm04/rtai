@@ -209,3 +209,30 @@ He keeps 8 m of headroom at the street's far edge so the body stays under the bo
   one fits Rivet and is off its cooldown, the pick made on the landing is one of them.
 - **Plates knocked off him go flat and dusty on the yard** and are gone after 9 s (6 kept), so the floating
   halo chunks (which stop shots) are the only bright scrap. **A hit flashes him cream**, not orange.
+
+## n38 (2026-12-11 night): he keeps at you through his blows, his body tells (all under `--boss-brain`)
+
+**The crane hunts** (`KronkPress`, `kronk.json press`). A slam's ring follows Rivet over the floor through the
+wind-up, at 9 m/s and led by his motion for the time left to the drop, until `lock_s` before the drop: slam
+0.7 s, delayed slam 0.85 s, twin 0.55 s. From then on it is fixed (d8 at the lock). The magnet hangs low over
+the hunting ring with its shadow exactly under it. On the lock tick it hitches 3.2 m up its cable and shudders
+until it drops: that is the "move now". The jab and the sweep aim at Rivet until 0.3 / 0.35 s before their
+blow; bosses.json's `aim_lock_at_windup` froze them on the first tick. A tell whose target got 1.5 m past its
+reach before the lock is dropped, and he goes on to his walk, lurch or pull. Through a tell (before its lock) he
+walks on at half his pace while Rivet is beyond keep_m. In a recovery he turns to Rivet at half his rate, and
+walks on once the magnet is out of the ground. Against the human bot he stood still 0.67 of his live time
+before (`press.on: false`, the meter only) and 0.33 after.
+
+**He answers what you do once he is free** (`press.fresh`: `windup`, `reload`). A jab or sweep trigger seen
+while he is mid-blow is let go, with no miss and no cooldown. A swing still running when his recovery ends is
+answered on that tick by the jab (mean latency 18 -> 1 tick, misses 58 -> 43 against the human bot). The
+recovery is your window; overstaying it is told and costs you, unless you parry the jab.
+
+**Body tells with the zones off.** The jab draws the claw straight back. The backhand winds it across his body
+to the far side and swings back across the fan. The storm lurch's landing ring and the pull's 30 m fan of rings
+are floor zones: with the zones off neither is drawn. The pull's rings run in round the magnet disc where it
+hangs.
+
+**His own legs** (`art/kronk_legs.png`, generated, `steam/ai-provenance/2026-12.jsonl`): heavy riveted pillars
+with striped stamp feet, in the war machine sheet's layout. The planted foot is within 0.5 px of the old
+sheet's, so the measured stride (`KronkGait`) still holds. They are drawn in their own colours.

@@ -81,6 +81,14 @@
             "type": "object"
           },
           "type": "object"
+        },
+        "stance": {
+          "additionalProperties": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "type": "object"
         }
       },
       "required": [
