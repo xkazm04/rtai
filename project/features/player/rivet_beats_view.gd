@@ -67,10 +67,8 @@ func _process(_delta: float) -> void:
 		for i: int in elapsed - int(_fresh):
 			feel.step()
 		_fresh = false
-	feel.swinging = _swinging()
-	feel.posed = (
-		rig != null and rig.speed_now < 0.4 and rig.clips.strike_t < 0.0 and not feel.swinging
-	)
+	feel.swinging = _swinging(rig)
+	feel.posed = rig != null and rig.speed_now < 0.4 and not feel.swinging
 
 
 ## The duel is made late in a boss arena (BossDefence.enrol), so the signals are looked up live.
@@ -147,7 +145,7 @@ func _on_parried(_at: Vector2, back: Vector2) -> void:
 
 func _on_broke(foe: Fighter) -> void:
 	var before: RivetBeats.Beat = feel.beat
-	feel.on_opening(_rolling_now(), _screen(foe.pos - _arena.rivet.pos))
+	feel.on_opening(_rolling, _screen(foe.pos - _arena.rivet.pos))
 	_fresh = _fresh or feel.beat != before
 
 
@@ -156,16 +154,18 @@ func _on_finished(_foe: Fighter, at: Vector2) -> void:
 	_fresh = true
 
 
-func _rolling_now() -> bool:
-	return _motion != null and _motion.phase == PlayerMotion.Phase.ROLL
-
-
 func _guard_hits() -> int:
 	return _guard.melee_blocks + _guard.deflects if _guard != null else 0
 
 
-func _swinging() -> bool:
-	return _melee != null and _melee.combo != null and _melee.combo.phase() != MeleeCombo.Phase.NONE
+## A swing of the combo, or any strike clip his rig still shows (the claw, the shock).
+func _swinging(rig: CutRig) -> bool:
+	var combo: bool = (
+		_melee != null and _melee.combo != null and _melee.combo.phase() != MeleeCombo.Phase.NONE
+	)
+	if rig == null:
+		return combo
+	return combo or rig.clips.strike_t >= 0.0 or rig.clips.active() == RigClips.Clip.PUNCH
 
 
 ## His acceleration over the tick, from where the sim put him (a respawn or a warp is no motion).

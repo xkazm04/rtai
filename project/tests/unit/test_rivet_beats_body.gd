@@ -22,7 +22,12 @@ func test_a_heavy_blow_flings_his_arms_unless_he_is_swinging() -> void:
 	assert_eq(feel.guard_phase(-1), 3)
 	feel.swinging = true
 	assert_eq(feel.guard_phase(-1), -1, "the swing keeps its cells")
+	feel.on_guard(true, true, Vector2.RIGHT)
+	assert_eq(feel.guard_phase(-1), -1, "nor does a parry's cross-block draw over a strike")
+	assert_eq(feel.guard_phase(3), -1, "nor the broken guard's own row")
 	feel.swinging = false
+	assert_eq(feel.guard_phase(-1), 2)
+	feel.on_hurt(Vector2.RIGHT, 1.0)
 	_run(feel, RivetBeats.STAGGER_TICKS)
 	assert_eq(feel.guard_phase(-1), -1)
 	feel.on_hurt(Vector2.RIGHT, 0.35)

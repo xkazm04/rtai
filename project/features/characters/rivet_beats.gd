@@ -49,7 +49,7 @@ var dir: Vector2 = Vector2.RIGHT
 var weight: float = 1.0
 ## The lean of his own weight: into a start, back off a stop, into a turn (drift()).
 var sway: Vector2 = Vector2.ZERO
-## The view: one of his own swings is playing (a heavy blow then tips him but keeps the swing).
+## The view: one of his own strikes is playing or showing (its cells keep the figure).
 var swinging: bool = false
 ## The view: he stands still with no clip playing, so READY may take the crouch.
 var posed: bool = false
@@ -159,10 +159,13 @@ func drop_ready() -> void:
 
 ## The guard sheet's row this beat forces (PlayerGuardPose.Phase as int), else `base`.
 func guard_phase(base: int) -> int:
+	if swinging:
+		return -1  # REST. A strike's cells are his: a guard row with them draws him twice (a
+		# broken guard's row under a swing did on the base, hidden only by its 2/3 size)
 	if beat in [Beat.BLOCK, Beat.PARRY, Beat.PERFECT]:
 		return 2  # HELD: the cross-block, at once, however late the guard came up
 	if beat == Beat.READY and posed:
 		return 1  # MID: crouched, claws forward
-	if beat == Beat.HURT and weight >= HEAVY and age < STAGGER_TICKS and not swinging:
+	if beat == Beat.HURT and weight >= HEAVY and age < STAGGER_TICKS:
 		return 3  # STAGGER: arms flung wide by a heavy blow
 	return base

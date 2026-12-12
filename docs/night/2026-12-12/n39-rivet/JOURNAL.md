@@ -106,7 +106,7 @@ Gates after it, flag off: `run_scenarios.mjs --changed` 40 passed (no digest mov
   the guard), so a before | after at one seed no longer matched tick for tick. `--rivet-feel=draw`
   plays the body without the input half: before = off, after = draw, one tape.
 
-## Cycle 5 (23:20 - 23:45): the answer is the swing that lands; death
+## Cycle 5 (23:20 - 23:36): the answer is the swing that lands; death
 
 - Paired the riposte frame by frame (kronk seed 1, off | draw, t112-139). The wind-up and lunge
   played on the blade chain's FIRST cut (t117, 1 hp), and the cut that takes the opening (t129,
@@ -124,3 +124,22 @@ Gates after it, flag off: `run_scenarios.mjs --changed` 40 passed (no digest mov
   standing still after a perfect parry.
 - Still there on the base and with the flag: one frame of the idle / walk cell between two chained
   claw swings (t117, t125, t134).
+
+## Cycle 6 (23:36 - 00:05): masters, and a ghost that was not one
+
+- The first hit-reaction master showed a pale figure behind Rivet at t392-399. I took it for a
+  second drawing of him and chased it: logged what the rig shows (nothing but the card after the
+  first tick), then paired the frames at 4x. It is Kronk's claw, lying behind him, uncovered when
+  the blow tips him (the base hides it behind his upright body). No defect; the caption says so.
+- What the log did show: on the hit's own tick the broken guard's STAGGER row and a strike card
+  can both draw (the guard view shows the row, the strike path writes the card's alpha back).
+  One frame here, the whole stagger if the swing starts first. Under the flag no guard row is
+  drawn while one of his strikes shows (the combo, or the rig's strike / punch clip).
+- Lesson kept: pair the frame against the base at 4x before naming a cause; a sheet at 0.3
+  scale had me fix the wrong thing twice.
+- Masters built (gtai-masters/n39/rivet, frames.json): the perfect parry and the answer (normal
+  and 1/6 speed, plus two contact stills), the 22 hp slam (normal, 1/6, still), a riot baton
+  parried in the street (normal, 1/6), 20 s of the melee yard with the whole flag on.
+- The 20 s street take, looked at in crops every 6 frames: nothing breaks; the cross-block at the
+  parry (f616) reads at 32 px/m; his own weight in the turns is small there (a 3-4 px shift of
+  the helmet), I could not call it out by eye at normal zoom.
