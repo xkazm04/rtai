@@ -246,3 +246,7 @@ should often lose" is not met for the human bot; "defending pays" is.
   never block and their seeds replay identically. The human bot now takes 167 with 4 deaths (152.5 / 3 before the
   fix); the perfect parrier still wins fastest (57.2 s against 71.4 s) but takes 30 (21.9 before the fix, 25.1 at
   the base): his memory now steers away from the jabs it blocks. The seeds 4-6 table above is the pre-fix build.
+- Close (08:45): scenarios `--changed` 19 passed; King and boss-engine unit tests 185 passed; full lint at 07:47
+  passed (22 checks); the full unit suite at 06:55: 6548 passed, the 3 known native-path failures only; the full
+  scenario suite at 06:50: 71 passed. Everything after those runs was the blocked-outcome fix (its own tests, the
+  scoped lint of its commit, the changed scenarios) and docs.
