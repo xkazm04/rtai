@@ -10,6 +10,11 @@
           ],
           "type": "string"
         },
+        "brace_hits": {
+          "maximum": 12,
+          "minimum": 2,
+          "type": "integer"
+        },
         "check": {
           "enum": [
             "own",
@@ -61,6 +66,7 @@
       },
       "required": [
         "between",
+        "brace_hits",
         "check",
         "id",
         "perfect",

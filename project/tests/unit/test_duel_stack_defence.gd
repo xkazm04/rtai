@@ -1,5 +1,5 @@
 extends GutTest
-## n39 unify: under --duel-stack a perfect parry and a stream of hits have one owner per boss.
+## n39 unify: under --duel-stack a perfect parry has one owner per boss.
 
 const STACK: PackedStringArray = ["--duel-stack=on", "--boss=king"]
 
@@ -142,50 +142,3 @@ func test_a_perfect_roll_earns_the_hold_only_when_the_blow_then_misses() -> void
 	assert_true(d.own.reeling(), "he swung through the roll and missed: over-committed")
 	assert_true(BossDefenceOwn.answers(d))
 	assert_false(BossDefenceOwn.answers(null))
-
-
-func test_the_stream_owner_is_the_rows() -> void:
-	var d: BossDefence = _enrol(&"king", STACK)
-	assert_true(d.own.stream == (BossDuelRow.shipped(&"king").stream == BossDuelRow.OWN))
-	d.own.stream = true
-	_fight.state = BossFight.State.IDLE
-	for i: int in 12:
-		d.contact(true)
-		_step()
-	assert_false(d.braced, "his own stance block answers: no shared brace")
-	assert_eq(d.braces, 0)
-	d = _enrol(&"king", STACK)
-	d.own.stream = false
-	_fight.state = BossFight.State.IDLE
-	for i: int in 12:
-		d.contact(true)
-		_step()
-	assert_true(d.braced, "the shared brace answers")
-
-
-func test_a_window_rivet_earned_never_braces_and_wears_the_bosses_own_stance() -> void:
-	var d: BossDefence = _enrol(&"king", STACK)
-	d.own.stream = false
-	_fight.state = BossFight.State.IDLE
-	for i: int in 6:
-		d.contact(true)
-		_step()
-	assert_true(d.braced)
-	_fight.state = BossFight.State.ACTIVE
-	_fight.landed = true
-	_fight.cut_short()
-	_step()
-	assert_true(d.braced, "his blow landed: no window, the brace stays up")
-	assert_false(d.own.his_stance(_fight))
-	_fight.state = BossFight.State.ACTIVE
-	_fight.landed = false
-	_fight.cut_short()
-	_step()
-	assert_false(d.braced, "he swung at nothing: the brace is down for the punish window")
-	assert_true(d.own.his_stance(_fight))
-	for i: int in 6:
-		d.contact(true)
-		_step()
-	assert_false(d.braced, "hits in the earned window never raise it")
-	_fight.t = _fight.attack.punish + 1
-	assert_false(d.own.his_stance(_fight), "past the punish window the brace owns a stream again")

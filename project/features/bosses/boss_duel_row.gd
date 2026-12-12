@@ -26,8 +26,10 @@ var perfect: StringName = OPENING
 ## stance cost of a perfectly timed parry.
 var perfect_hold: int = 0
 var perfect_k: float = 1.0
-## Who answers a stream of hits: OWN (his poise or break-out) or BRACE (BossDefence).
+## Who answers a stream of hits: OWN (his poise or break-out) or BRACE (BossDefence), and
+## the contacts in a row that raise the brace on THIS boss (his own number, not a global).
 var stream: StringName = BRACE
+var brace_hits: int = 3
 
 
 ## The boss's row under the stack; null with the stack off or for a boss without a row (the
@@ -56,6 +58,7 @@ static func read(t: DataTable) -> Dictionary[StringName, BossDuelRow]:
 		row.perfect_hold = BossAttack.ticks(t.num(data, "perfect_hold_s"))
 		row.perfect_k = t.num(data, "perfect_k")
 		row.stream = _one(t, data, "stream", [OWN, BRACE])
+		row.brace_hits = t.integer(data, "brace_hits")
 		if String(row.id) != key:
 			Log.warn("bosses", "boss_duel.json: row %s carries id %s" % [key, row.id])
 			return {}

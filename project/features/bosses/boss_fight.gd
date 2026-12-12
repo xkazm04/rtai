@@ -123,7 +123,7 @@ func step(tick: int, target: Vector2, target_r: float, open: bool = true) -> flo
 
 ## A stun can interrupt a tell, never an active attack, a recovery, a transition or a brace.
 func daze(ticks: int) -> bool:
-	if brain != null and brain.defence != null and brain.defence.braced:
+	if BossDefenceOwn.shrugs(self, ticks):
 		return false
 	if state != State.IDLE and state != State.WINDUP:
 		return false

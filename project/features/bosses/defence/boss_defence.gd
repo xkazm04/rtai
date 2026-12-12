@@ -132,15 +132,15 @@ func step(arena: CombatArena, f: BossFight) -> float:
 	if braced:
 		glanced = f.now()
 		deflections += 1
-	else:
+	elif own == null or own.counts(f):
 		_contacts = _contacts + 1 if f.now() - _last <= row.gap_ticks else 1
-		if _contacts >= row.brace_hits:
+		if _contacts >= (own.row.brace_hits if own != null else row.brace_hits):
 			braced = true
 			raised = f.now()
 			braces += 1
 			f.dazed = 0
 	_last = f.now()
-	return row.wear
+	return row.wear if own == null or braced or own.counts(f) else 0.0
 
 
 func finish(arena: CombatArena, f: BossFight) -> void:

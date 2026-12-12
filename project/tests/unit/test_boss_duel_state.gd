@@ -72,12 +72,14 @@ func test_a_landed_blow_recovers_and_a_parried_one_staggers() -> void:
 	_fight.cut_short()
 	_step()
 	assert_eq(BossDuelState.of(_fight), BossDuelState.RECOVERING)
+	assert_false(BossParryFlash.perfect(_stance))
 	assert_eq(BossDuelState.window_left(_fight), 0)
 	_fight.state = BossFight.State.ACTIVE
 	for i: int in 4:
 		_guard.step(true, true)
 	assert_eq(_stance.meet(_arena, _fight, 10.0), 0.0)
 	assert_eq(BossDuelState.perfect_age(_fight), 0, "the tick of the perfect parry")
+	assert_true(BossParryFlash.perfect(_stance), "the full star")
 	_step()
 	assert_eq(BossDuelState.of(_fight), BossDuelState.STAGGERED)
 	assert_eq(BossDuelState.window_left(_fight), _fight.attack.punish - _fight.t)
@@ -94,7 +96,8 @@ func test_a_landed_blow_recovers_and_a_parried_one_staggers() -> void:
 
 func test_down_is_guard_broken_and_the_brace_overlays() -> void:
 	var d: BossDefence = _enrol(["--duel-stack=on", "--boss=krump"])
-	_fight.state = BossFight.State.IDLE
+	_fight.attack.windup = 600
+	_fight.state = BossFight.State.WINDUP
 	for i: int in 6:
 		d.contact(true)
 		_step()

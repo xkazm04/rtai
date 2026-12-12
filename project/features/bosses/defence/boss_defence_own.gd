@@ -10,9 +10,11 @@ extends RefCounted
 ## A boss that owns a reel has it lengthened (_reel_more: the pose stays the reel's); otherwise
 ## the recovery's clock is held, as the King's stagger holds it.
 ## A stream of hits (`stream`): own = his own stance block and break-out answer it, no shared
-## brace at all; brace = the shared brace, except in a window Rivet earned (a blow of his that
-## was parried or hit nothing, through its punish window and his reel): there the brace is
-## down and each hit wears his stance by his own stance block, as in his lane.
+## brace at all; brace = the shared brace, as poise through his own blows: only a hit that lands
+## while he tells or strikes counts toward it (Rivet trading through the tell), a hit between
+## his blows is fair and wears his stance by his own stance block as in his lane, and in a
+## window Rivet earned (a blow of his that was parried or hit nothing, through its punish window
+## and his reel) the brace is down. Once up it glances everything until Rivet defends.
 
 const NEVER: int = -1000000
 
@@ -70,7 +72,7 @@ func take_k() -> float:
 
 ## Before the fight's step. The reel is handed over once his own answer has begun (his script
 ## judges the blow on the recovery's first tick), or dropped when the blow never recovers.
-## True: Rivet's hits are the boss's own to answer this tick (no shared brace).
+## True: no shared brace this tick (he answers a stream himself, or Rivet earned this window).
 func step(f: BossFight) -> bool:
 	if f.state != BossFight.State.RECOVER:
 		won = false
@@ -90,22 +92,39 @@ func step(f: BossFight) -> bool:
 	elif _held > 0 and f.t >= 3:
 		_held -= 1
 		f.t -= 1  # the clock stands: the punish window stays open while he reels
-	return his_stance(f)
+	return stream or earned(f)
 
 
-## Rivet's hit wears the boss's own stance block (BossStance): always when he answers a stream
-## himself, else in the window Rivet earned (the punish window, his reel).
-func his_stance(f: BossFight) -> bool:
-	if stream:
-		return true
+## The window Rivet earned: the punish window of a blow that was parried or hit nothing, and
+## his reel.
+func earned(f: BossFight) -> bool:
 	var open: bool = f.t < 0 or (f.attack != null and f.t <= f.attack.punish)
 	return won and f.state == BossFight.State.RECOVER and open
+
+
+## A contact counts toward the shared brace: Rivet hit him through his tell or his strike.
+func counts(f: BossFight) -> bool:
+	return f.state in [BossFight.State.WINDUP, BossFight.State.ACTIVE]
+
+
+## Rivet's unbraced hit wears the boss's own stance block (BossStance), as in his lane: always
+## when he answers a stream himself, else between his blows and in a window Rivet earned.
+func his_stance(f: BossFight) -> bool:
+	return stream or earned(f) or not counts(f)
 
 
 ## The bots: this boss answers a perfect parry himself, so there is no shared opening to play
 ## for (no roll into the blow, a block is an answer again).
 static func answers(d: BossDefence) -> bool:
 	return d != null and d.own != null and d.own.perfect
+
+
+## BossFight.daze: a braced boss shrugs a stun. Under the stack he can still drop his own tell
+## (his script's daze(0) when Rivet has left the blow): the brace never pins him to a swing at
+## empty ground.
+static func shrugs(f: BossFight, ticks: int) -> bool:
+	var d: BossDefence = f.brain.defence if f.brain != null else null
+	return d != null and d.braced and (ticks > 0 or d.own == null)
 
 
 ## The shared opening is there to play for (the n38 bot habits: never block, roll late).

@@ -105,6 +105,8 @@ func test_a_boss_that_owns_its_tell_winds_up_exactly_as_in_its_lane() -> void:
 		var lane: Array[Vector3] = _tell(_fight(id, LANE), cases[id])
 		var f: BossFight = _fight(id, ["--boss=%s" % id, "--duel-stack=on"])
 		assert_false(f.track.owns_windup(), id)
+		var far: BossAttack = f.spec.attacks[cases[id]]
+		assert_eq(BossTrackCheck.fits(f, far, far.max_m), far.fits(far.max_m), "his lane's picks")
 		var stack: Array[Vector3] = _tell(f, cases[id])
 		assert_eq(stack, lane, "%s %s" % [id, cases[id]])
 
