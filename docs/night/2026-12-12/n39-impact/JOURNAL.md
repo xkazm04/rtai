@@ -1,0 +1,63 @@
+# n39 impact: journal
+
+## Design note (22:20, before the first build)
+
+What I filmed on the base (a333ec634): a Torque duel with the duel bot (`tools/bosses/take.mjs --boss=torque
+--bot=duel -- --defence-pays=on`, stills 299-333 around the perfect parry at tick 302 and the riposte at 317), the
+gauntlet's first wave at 1080p60 (`tools/fight_n33/gauntlet_take.mjs --seed=1`), and the reaction matrix at 64 px/m
+for claw / katana / pistol / rocket on a patrol cop, a robot thug and a shield robot
+(`tools/fight_n33/react_matrix.mjs`, hit strip +0 +2 +6 +12 +24, kill strip +0 .. +90).
+
+The worst three, as a player meets them:
+1. **A perfect parry.** At the blades: one 10 px spark. The reward is drawn above the boss's head (a split shield
+   icon) and around him (thin radial lines); the stop is the same `melee_heavy` 4 ticks any heavy hit gets. The
+   owner's standing complaint, and the film agrees: the eye is sent to an icon.
+2. **The counter-strike it opens.** 19 hp off Torque and it looks like any claw hit: a cream flash on the body, the
+   same radial lines. Its stop is refused outright: it lands 15 ticks after the parry, inside the camera's 16-tick
+   stop cooldown.
+3. **A hit on a robot that does not kill** (claw, katana, pistol): a small cream star on the chest, a few chips at
+   the feet by +6, and the body does not move in any of the five sampled frames.
+Kills and explosions are already strong (splits, gibs, blood trails, the rocket's ink burst): not tonight's problem.
+
+Approaches weighed for 1 and 2: (a) grow the existing icon and lines (rejected: still an icon); (b) a boss recoil
+pose (rejected: poses are the bossart lane's, and five bosses); (c) answer at the contact point with the classic
+set: a held frame on a clash flare, a directional spark spray, a ground ring, focus lines outside the bodies, a
+camera kick, plating that lands and stays, layered existing cues. Chosen: (c), as one data-driven layer
+(`features/fx/impact`, `fx_impact.json`) fed by the duel's own signals, so it also answers squad parries and
+finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
+
+## Cycle 1 (22:00-22:35): the perfect parry and the counter-strike
+
+- Cause checked in code: `BossDefenceView._process` asks `cam.hit(melee_heavy)` for both beats; `CameraRig.hitstop`
+  refuses the second inside `hitstop_cooldown_ticks` 16. `BossParryFlash` draws its star at Rivet's feet and at 0.45
+  size under the defence flag.
+- Built: `ClashWatch` (names parry / perfect / slip / riposte from `Duel.parried`, `StanceTally.broke/finished` and
+  `BossDefence.earned`, reached through `Duel.brace`), `ClashBurst` + `ClashArt` (flare, sparks, ring, focus lines,
+  chips; a fixed function of row and age, no RNG), `ImpactFx` (the layer under the fx view), `ImpactSound`,
+  the held frame topped up in `ImpactFx._feel`, two `hit_feel.json` classes, four layered cues, flag `--impact`.
+- First film: the flare sat at Rivet's feet (the parry point is a ground point), the focus lines covered the scene
+  and faded to grey smears, the sparks were 2 px at 32 px/m. Fixed: `lift_m`, lines fewer / shorter / opaque and
+  retracting, the ring thins instead of fading, sparks 5 px with ink casing.
+- Second film (same seed, ticks 302-324): the frame holds on a four-point flare between the two bodies, a spray
+  goes toward Torque, a thin ring leaves the feet; on the riposte the flare is on Torque, a fan of sparks with
+  amber heads leaves the far side and steel chips land behind him and stay. The run took 76 more frames for the
+  same 324 ticks: the holds are real.
+
+## Cycle 2 (22:27-22:45): a hit on a robot that does not kill
+
+- Cause checked: the only answers are `TypeSparks` (a typed ping or bite, nothing when `TypeStagger.read` is 0) and
+  `RobotHitAnswer`'s plate warp of 0.13 of a cell with a cream notch. Nothing leaves the body along the blow.
+  Boss bodies are `Kind.BOSS` and not `machine`, so nothing robot-specific ever fired on a boss.
+- Built: `HitSpray` on `CombatArena.damaged`: rows `robot_hit_light` / `robot_hit` / `robot_hit_heavy` by
+  `RobotHitJolt.class_of(weapon)` (the claw is plain, other blades heavy, fire nothing), a round's sparks glance
+  back toward the shooter, a blade's follow the cut; `rivet_hit` for Rivet's own hurt; bosses count as robots.
+- First film (matrix, 64 px/m): the flare stood a metre left of the robot, on Rivet's blade (the katana's on his
+  head). The sim point is not where the card is drawn (SparkBody's own note). Fixed: the burst is seated on
+  `SparkBody.plate()` at draw time for its first two ticks, like `TypeSparks.follow_plate`.
+- Second film: claw: a flare on the chest plate at +0, a fan through the body at +2 and past it at +6. Pistol: a
+  glint and four sparks back toward the muzzle. Katana: a flare the size of the head, a long fan, three grey plates
+  in the air at +6, on the ground at +12 and still there at +24. Base, same frames: one small cream X.
+- Hooks moved off the two files past the soft cap (`collect_call_view.gd`, `feel_cam.gd`: debt ratchet): the layer
+  is mounted from `TypeSparks.draw` (the fx view's own draw, lane-owned) and the camera is offered by
+  `MeleeFeel.attach` (lane-owned). One shared edit left: `features/audio/stage_audio.gd`, one line.
+- `run_unit.mjs --changed`: 763 passed, 0 failed.
