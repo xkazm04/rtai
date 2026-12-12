@@ -81,3 +81,10 @@ func test_the_storm_crouch_is_longer_and_leans_toward_the_landing() -> void:
 	st.land_at = _fight.body.pos + Vector2(5.0, 0.0)
 	var lean: Vector3 = KronkCarriage.of(_fight, Vector2.LEFT)
 	assert_almost_eq(lean.x, KronkCarriage.CROUCH_LEAN_PX, 0.01, "his weight goes where he lands")
+
+
+func test_a_rivet_behind_him_leaves_the_giant_near_solid() -> void:
+	assert_almost_eq(
+		KronkCarriage.shade(_fight, 1.0).a, 0.75, 0.001, "KronkXray draws Rivet over him"
+	)
+	assert_almost_eq(KronkCarriage.shade(_fight, 0.0).a, 1.0, 0.001)

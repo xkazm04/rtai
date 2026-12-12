@@ -60,6 +60,7 @@ func _ready() -> void:
 	_beats.steps = _steps
 	_beats.view = self
 	_beats.sound = KronkSound.attach(self)
+	KronkXray.attach(self)  # Rivet behind him: a silhouette over a near-solid giant
 	_ground.z_index = -1
 	_air.z_index = 2
 	add_child(_ground)

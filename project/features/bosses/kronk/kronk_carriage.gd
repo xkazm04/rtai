@@ -28,7 +28,7 @@ const ROAR_TICKS: float = 110.0
 ## A Rivet behind the body (within this half-width and this far up the floor, m) shows through
 ## it: the body is drawn this much lighter.
 const BEHIND_M: Vector2 = Vector2(2.8, 8.0)
-const SEE_THROUGH: float = 0.55
+const SEE_THROUGH: float = 0.25  # n38: was 0.55; KronkXray draws Rivet over him
 const HURT_FLASH: int = 5
 ## A hit lights him cream, not warm: a warm gain on his rust read as an orange (fire) glow that
 ## stayed on under steady fire.
