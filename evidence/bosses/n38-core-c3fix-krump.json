@@ -1,0 +1,73 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "krump",
+  "label": "n38-core-c3fix",
+  "seeds": [
+    1,
+    2
+  ],
+  "quit_after": 14400,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on",
+    "--quit-on-down=120",
+    "--weapon=gloria"
+  ],
+  "bots": {
+    "hug": {
+      "n": 2,
+      "downed": 2,
+      "ttk_mean_s": 150.8,
+      "taken_mean": 257.5,
+      "deaths": 5,
+      "script_errors": 0,
+      "idle_share": 0.5,
+      "idle_longest_mean_s": 2.9,
+      "far_share": 0.045,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 29.1,
+        "repeat_share": 0.071,
+        "entropy_bits": 2.728,
+        "react_mean_ticks": 58.2,
+        "react_p50_ticks": 54,
+        "react_samples": 94,
+        "instant_n": 0,
+        "instant_missed": 4,
+        "instant_mean_ticks": null,
+        "instant_p50_ticks": null,
+        "dead_hist": {
+          "lt_0.5s": 51,
+          "0.5-1s": 59,
+          "1-2s": 43,
+          "ge_2s": 12
+        },
+        "dead_ge_2s_share": 0.073,
+        "idle_in_reach": 0.145,
+        "lost_target": null,
+        "longest_lock_s": 2.38,
+        "longest_lock_mean_s": 2.19,
+        "locks_over_2s": 2,
+        "free_out_ticks": 0,
+        "idle_why": {
+          "cooldown": 574,
+          "free": 0,
+          "gap": 190
+        },
+        "picks": {
+          "airstrike": 1,
+          "backhand": 38,
+          "fist_cross": 9,
+          "fist_jab": 30,
+          "megaphone": 1,
+          "sabre_back": 16,
+          "sabre_cut": 18,
+          "sabre_lunge": 6,
+          "shield_charge": 2,
+          "stomp": 23
+        }
+      }
+    }
+  }
+}

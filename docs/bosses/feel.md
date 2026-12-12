@@ -10,6 +10,20 @@ telemetry only, never hashed, on with `--boss-brain` on or off) measures it:
 | `entropy bits` | Shannon entropy of the picks by attack id (0 = one move, log2 n = even over n moves) |
 | `react ticks` | ticks from Rivet's latest action (a swing start, a roll, the first shot of a burst) to the boss's next pick; sampled only when an action came since the previous pick and within 120 ticks. Read it for the duel bots; the shooting styles act continuously so theirs mostly measures the pick period |
 | dead time | calm stretches (no tell, no active blow, no late hazard on Rivet, no dash) bucketed < 0.5 s / 0.5-1 s / 1-2 s / >= 2 s |
+| `idle in reach` (n38) | of the ticks the boss is free to act (IDLE: no tell, blow, recovery, break or phase change) with Rivet inside the band of one of the phase's attacks (`BossAttack.fits`, cooldowns aside), the share in which he neither moves (>= 0.5 m/s) nor turns (>= 30 deg/s): he stands while he could strike (gap 2) |
+| `lost target` (n38) | of the free ticks with Rivet outside every band, the share in which the boss does not close on him at 0.5 m/s or more: Rivet gets away and nothing follows (gap 2) |
+| `longest lock s`, `locks > 2 s` (n38) | the longest run of hits on the boss, each within 0.5 s of the last and with Rivet inside one of his attack bands (rounds from out of reach are a chase), in which he begins no tell (a break or phase change ends it): a stream he cannot answer (gap 4); and how many such runs passed 2 s |
+
+`idle why` (n38) splits the idle-in-reach ticks by cause: `gap` (the picker's gap after a blow is not over),
+`cooldown` (every row that fits Rivet's distance is cooling down), `held` (a row was free but the boss script's
+`holds_pick`, the mover's turn or a dash held the pick), `free` (a row was free and nothing started). It says which lever a boss lane should pull:
+footwork during the gap, more rows for that band, or the script's own hold.
+
+`BossGaps` (`project/features/bosses/brain/boss_gaps.gd`) counts them, `tools/bosses/feel.mjs`
+aggregates them over runs (the shares weighted by each run's own denominator, the lock as the max and mean).
+Since n38 the react ticks count a shot by the stage's own count (`ArenaStage.shots_fired`): the arena's Gloria
+fires without a `GunHand`, so before n38 no bot's shot was ever an action here, and the brain's `seen.shooting`
+never fired for a bot either (`BossBrain._shot`).
 
 The `humanduel` bot is the duel style read like a person: `--bot-human --bot-style=duel`. Its dodge
 and its parry/block answers go through `BossBotRead` (about 70 % of tells read, the rest late by 0.3-0.55 s,
@@ -21,6 +35,11 @@ node tools/bosses/numbers.mjs --boss=<id> --bots=duel,humanduel,orbit,hug,kite -
   --game-flag=--boss-brain=on --game-flag=--duel-kit=on --game-flag=--stance=on \
   --feel-out=evidence/bosses/<label>-<id>.json --label=<label>
 ```
+
+**Which gun.** The dev arena's Rivet fires the legacy `combat.json` Gloria (no `GunHand`: no FightShove flinch,
+no HitLink knock). Quest 1 and the gauntlet hand him the table Gloria. Add `--game-flag=--weapon=gloria` to measure
+the duel against the gun the game uses (n38: before `boss_body.json shrug_s` it dazed King, Servo, Krump and Torque
+on every round and they landed almost nothing; `--quit-on-down=120` ends a won run early).
 
 `--feel-out` writes the small committed summary (`gtai.boss-feel/1`: the headline numbers and the feel
 block per bot, no logs; a second call with the same boss and label adds its bots to the file).

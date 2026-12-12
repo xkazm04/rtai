@@ -36,6 +36,11 @@ const FOOT_PX: float = 198.0
 ## throne-car reaches ~4 m. The top margin is kept round that lifted top (n8 it7: at 64 px/m the
 ## bust rose into the boss bar). Straight down the lift is 0 (today's frame, exact).
 const BOSS_TOP_M: float = 4.0
+## n38: under --boss-brain the lift is the boss's own drawn height (BossBody `drawn_h_m`, Kronk's
+## 8 m) and, when the screen cannot hold both, the top wins until FEET_MIN_M is left under the feet,
+## counted from the screen's bottom edge, not FOOT_PX's band (the card it kept clear is gone since
+## n11; the body's wind-up is the tell, his feet need only a step of floor).
+const FEET_MIN_M: float = 1.0
 ## Kept above that lifted top (the crown's air under the bar). 3 m (BOSS_MARGIN_M) round the
 ## ground point plus 3 m over a 2.8 m lift did not fit 12.5 m of screen at 64 px/m.
 const TOP_MARGIN_M: float = 1.0
@@ -55,6 +60,10 @@ var hook: BossHook = null
 var _follow: CamFollow = CamFollow.new()
 var _tick: int = -1
 var _accel_px: float = 0.0 if _has(EASE_OFF) else ACCEL_PX
+var _tall: bool = LaunchArgs.on(BossBrain.FLAG)
+## n38: `--duel-zoom=on` closes the view in on the duel (DuelZoom); null = the zoom as set.
+var _zoom: DuelZoom = DuelZoom.new() if DuelZoom.wanted() else null
+var _zoomer: Node = null
 
 
 ## The dev flag, or a device row with `boss_cam` (the handheld rows: DeviceProfile.boss_cam).
@@ -104,31 +113,71 @@ func _process(_delta: float) -> void:
 		return
 	var r: Vector2 = hook.rivet_pos()
 	var b: Vector2 = hook.fight.body.pos
+	if _zoom != null:
+		_set_ppm(_zoom.step(_ppm(), r.distance_to(b)))
 	var at: Vector2 = aim(r, b)
 	var half: Vector2 = _half_m()
 	var m_per_px: float = half.y / maxf(view.get_viewport_rect().size.y * 0.5, 1.0)
 	var hud_m: float = HUD_PX * m_per_px
-	var on_floor: Vector2 = clamp_focus(at, half, hook.bounds.grow_side(SIDE_TOP, hud_m))
+	var floor_r: Rect2 = hook.bounds.grow(DuelZoom.OFF_FLOOR_M) if _zoom != null else hook.bounds
+	var on_floor: Vector2 = clamp_focus(at, half, floor_r.grow_side(SIDE_TOP, hud_m))
 	var bands: Vector2 = Vector2(hud_m, FOOT_PX * m_per_px)
 	var with_r: Vector2 = keep_in(on_floor, half, r, RIVET_MARGIN_M, bands)
 	var held_x: Vector2 = keep_in(with_r, half, b, BOSS_MARGIN_X_M, bands)
 	var y: float = keep_in(with_r, half, b, BOSS_MARGIN_M, bands).y
-	var framed: Vector2 = Vector2(held_x.x, hold_top(Vector2(held_x.x, y), half, b, bands))
+	var top_m: float = _top_m()
+	var framed: Vector2 = Vector2(held_x.x, hold_top(Vector2(held_x.x, y), half, b, bands, top_m))
 	var now: int = hook.fight.now()
 	var ticks: int = now - _tick if _tick >= 0 and now >= _tick else 1
 	_tick = now
 	view.focus = _follow.advance(framed, ticks, _accel_px * m_per_px, SNAP_M)
 
 
-## The focus y that keeps the boss's lifted top (BOSS_TOP_M up the screen under a tilt) and
-## TOP_MARGIN_M above it under the boss bar; the ground point's bottom margin is kept first.
-static func hold_top(focus: Vector2, half_m: Vector2, b: Vector2, bands: Vector2) -> float:
-	var top: Vector2 = b + ViewMode.shared().lift_px(BOSS_TOP_M) / SimConst.PX_PER_M
+## The focus y that keeps the boss's lifted top (`top_m` up the screen under a tilt) and
+## TOP_MARGIN_M above it under the boss bar; the ground point's bottom margin is kept first. A
+## top above BOSS_TOP_M (n38: a tall boss) wins over the bottom margin down to FEET_MIN_M.
+static func hold_top(
+	focus: Vector2, half_m: Vector2, b: Vector2, bands: Vector2, top_m: float = BOSS_TOP_M
+) -> float:
+	var top: Vector2 = b + ViewMode.shared().lift_px(top_m) / SimConst.PX_PER_M
 	if top.is_equal_approx(b):
 		return focus.y
 	var lo: float = b.y + BOSS_MARGIN_M - half_m.y + bands.y
 	var hi: float = top.y - TOP_MARGIN_M + half_m.y - bands.x
-	return clampf(focus.y, lo, hi) if lo <= hi else focus.y
+	if lo <= hi:
+		return clampf(focus.y, lo, hi)
+	if top_m <= BOSS_TOP_M:
+		return focus.y
+	return maxf(hi, b.y + FEET_MIN_M - half_m.y)
+
+
+## The boss's drawn height now: its BossBody line under --boss-brain, else BOSS_TOP_M.
+func _top_m() -> float:
+	if not _tall:
+		return BOSS_TOP_M
+	var f: BossFight = hook.fight
+	return BossBody.shipped().drawn_h_m(f.spec.id, BossBody.phase_of(f), BOSS_TOP_M)
+
+
+## The view's zoom now, px per m.
+func _ppm() -> float:
+	return view.print_stage.zoom * SimConst.PX_PER_M if view.print_stage != null else view.px_per_m
+
+
+## Applies a zoom through the scene's own setter (the dev arena's set_zoom keeps its HUD and the
+## mouse aim on the same px/m); without one, the print stage's zoom alone.
+func _set_ppm(ppm: float) -> void:
+	if is_equal_approx(ppm, _ppm()):
+		return
+	if _zoomer == null:
+		var n: Node = get_parent()
+		while n != null and not n.has_method(&"set_zoom"):
+			n = n.get_parent()
+		_zoomer = n if n != null else self
+	if _zoomer != self:
+		_zoomer.call(&"set_zoom", ppm)
+	elif view.print_stage != null:
+		view.print_stage.zoom = ppm / SimConst.PX_PER_M
 
 
 ## Half the screen in metres at the view's zoom now.

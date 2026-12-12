@@ -45,11 +45,6 @@
           "minimum": 0,
           "type": "number"
         },
-        "shove_k": {
-          "maximum": 1,
-          "minimum": 0,
-          "type": "number"
-        },
         "shunt": {
           "pattern": "^[a-z][a-z0-9_]*$",
           "type": "string"
@@ -628,11 +623,6 @@
         "brake_mps2": {
           "maximum": 500,
           "minimum": 1,
-          "type": "number"
-        },
-        "shove_k": {
-          "maximum": 1,
-          "minimum": 0,
           "type": "number"
         }
       },

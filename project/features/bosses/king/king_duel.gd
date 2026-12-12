@@ -29,9 +29,6 @@ var memory: Dictionary = {}
 var steps: Dictionary = {}
 ## n37: how he aims at a circling Rivet (KingLead); empty = as the rows say.
 var aim: Dictionary = {}
-## n37: the share of Rivet's blade shove he takes on foot, and his throne-car (Fighter.shove_k).
-var shove_foot: float = 1.0
-var shove_car: float = 1.0
 ## The turn keys of bosses.json's brain block (BossTurn), laid over the on foot phases' blocks (the
 ## throne-car keeps its own `car.turn_dps`), and the phase he is on foot from.
 var foot_turn: Dictionary = {}
@@ -62,8 +59,6 @@ static func from_table(t: DataTable) -> KingDuel:
 	d.memory = BossAttack.opt_object(t.raw, "memory")
 	d.steps = BossAttack.opt_object(t.raw, "steps")
 	d.aim = BossAttack.opt_object(t.raw, "aim")
-	d.shove_foot = BossAttack.opt(d.stride, "shove_k", 1.0)
-	d.shove_car = BossAttack.opt(d.car, "shove_k", 1.0)
 	var rows: Dictionary = t.object(t.raw, "phases")
 	for k: Variant in rows.keys():
 		var row: Dictionary = t.object(rows, str(k))

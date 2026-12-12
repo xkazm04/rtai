@@ -1,0 +1,69 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "torque",
+  "label": "n38-core-c4-katana",
+  "seeds": [
+    1
+  ],
+  "quit_after": 14400,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on",
+    "--quit-on-down=120",
+    "--loadout=pistol",
+    "--boss-blade=katana"
+  ],
+  "bots": {
+    "dodge": {
+      "n": 1,
+      "downed": 1,
+      "ttk_mean_s": 64,
+      "taken_mean": 360,
+      "deaths": 3,
+      "script_errors": 0,
+      "idle_share": 0.405,
+      "idle_longest_mean_s": 2,
+      "far_share": 0.079,
+      "feel": {
+        "runs": 1,
+        "picks_per_min": 46.2,
+        "repeat_share": 0.109,
+        "entropy_bits": 2.117,
+        "react_mean_ticks": 6.7,
+        "react_p50_ticks": 5,
+        "react_samples": 42,
+        "instant_n": 9,
+        "instant_missed": 11,
+        "instant_mean_ticks": 19.9,
+        "instant_p50_ticks": 22,
+        "dead_hist": {
+          "lt_0.5s": 32,
+          "0.5-1s": 7,
+          "1-2s": 8,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "idle_in_reach": 0.335,
+        "lost_target": 0.286,
+        "longest_lock_s": 1.95,
+        "longest_lock_mean_s": 1.95,
+        "locks_over_2s": 0,
+        "free_out_ticks": 7,
+        "idle_why": {
+          "cooldown": 0,
+          "free": 170,
+          "gap": 85
+        },
+        "picks": {
+          "cross": 6,
+          "hook": 2,
+          "jab": 23,
+          "lunge": 4,
+          "rivet_punch": 4,
+          "spin_kick": 8
+        }
+      }
+    }
+  }
+}

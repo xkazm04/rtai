@@ -22,6 +22,8 @@ var reactions: BossReactions
 var hands: RivetRead = RivetRead.new()
 ## A landed blow throws Rivet (rows with `knock_m`; none = inert).
 var knock: BossKnock = BossKnock.new()
+## n38: a destroyed Rivet comes back near the boss, not at the arena's hub.
+var respawn: BossRespawn = BossRespawn.new()
 ## Why the last pick was made (BossPicker).
 var why: StringName = &""
 ## The attack that just recovered (a chain may follow it), &"" once it is spent.
@@ -31,10 +33,13 @@ var chains: int = 0
 var openings_punished: int = 0
 var blocked: int = 0
 var guard_breaks: int = 0
+## Ticks a shot of Rivet's was seen leaving his hand (telemetry: the bots' shots read too, n38).
+var shots_seen: int = 0
 var _rng: RandomNumberGenerator
 var _fresh: bool = false
 var _at: Vector2 = Vector2.INF
 var _open_left: int = 0
+var _shots: int = -1
 
 
 func _init(
@@ -60,6 +65,8 @@ static func tick(stage: ArenaStage, hook: BossHook) -> void:
 	hook.meter.step(f, stage.arena.rivet)
 	if f.brain == null:
 		return
+	f.brain.respawn.step(stage, hook)
+	BossBody.apply(f)
 	f.brain.knock.step(f, stage.arena.rivet, stage.walls)
 	@warning_ignore("return_value_discarded")
 	f.brain.read(stage, f)
@@ -75,6 +82,7 @@ func read(stage: ArenaStage, f: BossFight) -> BossRead:
 	seen.los_blocked = stage.walls != null and stage.walls.blocks(f.body.pos, r.pos)
 	if stage.pilot != null:
 		_hands(stage.arena, stage.pilot.motion, stage.pilot.melee)
+	_shot(stage.shots_fired)
 	if f.state in [BossFight.State.DOWN, BossFight.State.TRANSITION]:
 		chain_from = &""
 	settle()
@@ -144,6 +152,8 @@ func telemetry() -> Dictionary:
 		"guard_breaks": guard_breaks,
 		"finishers": finish.count,
 		"reactions": reactions.telemetry(),
+		"respawns_near": respawn.moved,
+		"shots_seen": shots_seen,
 	}
 
 
@@ -155,6 +165,14 @@ func write_state(out: StreamPeerBuffer) -> void:
 	knock.write_state(out)
 	out.put_32(_open_left)
 	out.put_32(chains + openings_punished)
+
+
+## n38: a shot left Rivet's hand this tick by the stage's count, which every fire path keeps (the
+## arena's own Gloria fires without a GunHand, so `hands.shooting` never saw a bot's shot).
+func _shot(fired: int) -> void:
+	seen.shooting = seen.shooting or (_shots >= 0 and fired != _shots)
+	_shots = fired
+	shots_seen += 1 if seen.shooting else 0
 
 
 ## What Rivet's hands and feet do this tick (the shared RivetRead), and the openings they leave.

@@ -6,7 +6,10 @@ data in `bosses.json` and, when it needs its own movement, overrides one method 
 
 ## What runs each tick
 
-1. `BossHook.step` calls `BossBrain.tick(stage, hook)`: the meter (always), then `brain.read(stage, fight)`
+1. `BossHook.step` calls `BossBrain.tick(stage, hook)`: the meter (always), then (n38) `BossRespawn` (a
+   death since the last tick puts Rivet back 22 m from the boss on open ground, facing him, not at the
+   arena's hub ~98 m away; the gauntlet's embedded fight keeps its own respawn) and `BossBody.apply` (the
+   body's share of every push, `data/tables/boss_body.json`), then `brain.read(stage, fight)`
    fills `brain.seen` (`BossRead`) and steps `brain.habits` (`BossHabits`), then the finisher.
 2. `BossFight.step`, state IDLE, calls `brain.idle(fight, target)`:
    `fight.moves.brain_step(fight, brain)` moves the body, then `BossPicker.pick(...)` may start an attack
@@ -18,6 +21,8 @@ data in `bosses.json` and, when it needs its own movement, overrides one method 
 `dist`, `rel` (Rivet - boss), `vel`, `closing` (m/s, + = coming in), `orbit_dps` (signed), `behind`,
 `guarding`, `rolling`, `rolled`, `sprinting`, `los_blocked`, `shooting`, `swinging`, `hp_frac` (Rivet's),
 `opening` (`&""`, `&"whiff"`, `&"roll_end"`, `&"reload"`, `&"guard_broken"`; readable for `opening_s`).
+`shooting` is true on the tick a shot leaves Rivet's hand by the stage's own count (n38: the arena's Gloria
+fires without a `GunHand`, so the measuring bots' shots were never seen before).
 
 Habits (`brain.habits.level(id)` 0..1, `top()`): `kite` (beyond 12 m), `orbit` (circling at 4-13 m),
 `turtle` (guard up), `hide` (no line of sight), `roll_spam`, `hug` (inside 3.4 m), `rush` (closing fast).

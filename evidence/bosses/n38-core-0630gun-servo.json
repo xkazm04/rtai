@@ -1,0 +1,190 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "servo",
+  "label": "n38-core-0630gun",
+  "seeds": [
+    1,
+    2
+  ],
+  "quit_after": 14400,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on",
+    "--quit-on-down=120",
+    "--weapon=gloria"
+  ],
+  "bots": {
+    "humanduel": {
+      "n": 2,
+      "downed": 2,
+      "ttk_mean_s": 62.7,
+      "taken_mean": 153.1,
+      "deaths": 2,
+      "script_errors": 0,
+      "idle_share": 0.39,
+      "idle_longest_mean_s": 1.8,
+      "far_share": 0.032,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 34,
+        "repeat_share": 0,
+        "entropy_bits": 2.825,
+        "react_mean_ticks": 13.6,
+        "react_p50_ticks": 9.5,
+        "react_samples": 68,
+        "instant_n": 9,
+        "instant_missed": 31,
+        "instant_mean_ticks": 12.4,
+        "instant_p50_ticks": 12.5,
+        "dead_hist": {
+          "lt_0.5s": 38,
+          "0.5-1s": 29,
+          "1-2s": 12,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "idle_in_reach": 0.204,
+        "lost_target": null,
+        "longest_lock_s": 2,
+        "longest_lock_mean_s": 1.82,
+        "locks_over_2s": 0,
+        "free_out_ticks": 0,
+        "idle_why": {
+          "cooldown": 194,
+          "free": 0,
+          "gap": 103,
+          "held": 0
+        },
+        "picks": {
+          "pad_slam": 4,
+          "rack_spit": 3,
+          "rotor_backhand": 10,
+          "rotor_backstep": 3,
+          "rotor_dash_lead": 1,
+          "rotor_lance": 5,
+          "rotor_spin": 14,
+          "rotor_swipe": 21,
+          "rotor_vault": 6,
+          "rotor_hop": 1,
+          "swarm_call": 2
+        }
+      }
+    },
+    "hug": {
+      "n": 2,
+      "downed": 2,
+      "ttk_mean_s": 189.4,
+      "taken_mean": 344.5,
+      "deaths": 6,
+      "script_errors": 0,
+      "idle_share": 0.418,
+      "idle_longest_mean_s": 1.8,
+      "far_share": 0.015,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 30.7,
+        "repeat_share": 0.011,
+        "entropy_bits": 2.893,
+        "react_mean_ticks": 68,
+        "react_p50_ticks": 73.5,
+        "react_samples": 123,
+        "instant_n": 0,
+        "instant_missed": 25,
+        "instant_mean_ticks": null,
+        "instant_p50_ticks": null,
+        "dead_hist": {
+          "lt_0.5s": 85,
+          "0.5-1s": 76,
+          "1-2s": 57,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "idle_in_reach": 0.115,
+        "lost_target": null,
+        "longest_lock_s": 2.22,
+        "longest_lock_mean_s": 2.11,
+        "locks_over_2s": 1,
+        "free_out_ticks": 0,
+        "idle_why": {
+          "cooldown": 377,
+          "free": 0,
+          "gap": 263,
+          "held": 0
+        },
+        "picks": {
+          "dive_call": 1,
+          "pad_slam": 20,
+          "rack_spit": 7,
+          "rotor_backhand": 60,
+          "rotor_backstep": 9,
+          "rotor_dash_lead": 4,
+          "rotor_lance": 18,
+          "rotor_spin": 17,
+          "rotor_swipe": 27,
+          "rotor_vault": 25,
+          "swarm_call": 3
+        }
+      }
+    },
+    "kite": {
+      "n": 2,
+      "downed": 1,
+      "ttk_mean_s": 208.2,
+      "taken_mean": 264,
+      "deaths": 4,
+      "script_errors": 0,
+      "idle_share": 0.412,
+      "idle_longest_mean_s": 3,
+      "far_share": 0.118,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 28.6,
+        "repeat_share": 0,
+        "entropy_bits": 3.2,
+        "react_mean_ticks": 62.6,
+        "react_p50_ticks": 69.5,
+        "react_samples": 147,
+        "instant_n": 3,
+        "instant_missed": 16,
+        "instant_mean_ticks": 16.3,
+        "instant_p50_ticks": 18,
+        "dead_hist": {
+          "lt_0.5s": 117,
+          "0.5-1s": 107,
+          "1-2s": 44,
+          "ge_2s": 3
+        },
+        "dead_ge_2s_share": 0.011,
+        "idle_in_reach": 0.107,
+        "lost_target": null,
+        "longest_lock_s": 2.55,
+        "longest_lock_mean_s": 2.29,
+        "locks_over_2s": 4,
+        "free_out_ticks": 0,
+        "idle_why": {
+          "cooldown": 326,
+          "free": 0,
+          "gap": 314,
+          "held": 25
+        },
+        "picks": {
+          "pad_slam": 15,
+          "rack_spit": 6,
+          "rotor_backhand": 45,
+          "rotor_dash_lead": 27,
+          "rotor_hop": 9,
+          "rotor_lance": 17,
+          "rotor_spin": 13,
+          "rotor_swipe": 40,
+          "rotor_vault": 22,
+          "scan_drop": 3,
+          "swarm_call": 10,
+          "carpet_call": 1,
+          "dive_call": 2,
+          "rotor_backstep": 1
+        }
+      }
+    }
+  }
+}

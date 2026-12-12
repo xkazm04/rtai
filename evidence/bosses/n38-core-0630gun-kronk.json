@@ -1,0 +1,181 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "kronk",
+  "label": "n38-core-0630gun",
+  "seeds": [
+    1,
+    2
+  ],
+  "quit_after": 14400,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on",
+    "--quit-on-down=120",
+    "--weapon=gloria"
+  ],
+  "bots": {
+    "humanduel": {
+      "n": 2,
+      "downed": 2,
+      "ttk_mean_s": 59.8,
+      "taken_mean": 159.4,
+      "deaths": 2,
+      "script_errors": 0,
+      "idle_share": 0.384,
+      "idle_longest_mean_s": 1,
+      "far_share": 0.029,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 34.2,
+        "repeat_share": 0,
+        "entropy_bits": 2.383,
+        "react_mean_ticks": 11.9,
+        "react_p50_ticks": 7,
+        "react_samples": 67,
+        "instant_n": 16,
+        "instant_missed": 31,
+        "instant_mean_ticks": 20.1,
+        "instant_p50_ticks": 14,
+        "dead_hist": {
+          "lt_0.5s": 28,
+          "0.5-1s": 44,
+          "1-2s": 0,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "idle_in_reach": 0.256,
+        "lost_target": null,
+        "longest_lock_s": 1.12,
+        "longest_lock_mean_s": 1.08,
+        "locks_over_2s": 0,
+        "free_out_ticks": 0,
+        "idle_why": {
+          "cooldown": 0,
+          "free": 0,
+          "gap": 124,
+          "held": 8
+        },
+        "picks": {
+          "claw_back": 17,
+          "claw_jab": 16,
+          "crane_sweep": 7,
+          "magnet_slam": 19,
+          "scrap_hurl": 1,
+          "stomp": 4,
+          "magnet_pull": 1,
+          "magnet_slam_slow": 1,
+          "magnet_slam_twin": 1
+        }
+      }
+    },
+    "hug": {
+      "n": 2,
+      "downed": 2,
+      "ttk_mean_s": 170.6,
+      "taken_mean": 332,
+      "deaths": 5,
+      "script_errors": 0,
+      "idle_share": 0.39,
+      "idle_longest_mean_s": 1,
+      "far_share": 0.022,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 28.9,
+        "repeat_share": 0.013,
+        "entropy_bits": 2.458,
+        "react_mean_ticks": 60.9,
+        "react_p50_ticks": 54,
+        "react_samples": 103,
+        "instant_n": 19,
+        "instant_missed": 80,
+        "instant_mean_ticks": 44.8,
+        "instant_p50_ticks": 55,
+        "dead_hist": {
+          "lt_0.5s": 24,
+          "0.5-1s": 144,
+          "1-2s": 1,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "idle_in_reach": 0.091,
+        "lost_target": null,
+        "longest_lock_s": 1.97,
+        "longest_lock_mean_s": 1.96,
+        "locks_over_2s": 0,
+        "free_out_ticks": 0,
+        "idle_why": {
+          "cooldown": 0,
+          "free": 0,
+          "gap": 155,
+          "held": 16
+        },
+        "picks": {
+          "claw_back": 60,
+          "claw_jab": 7,
+          "crane_sweep": 20,
+          "magnet_pull": 2,
+          "magnet_slam": 41,
+          "magnet_slam_slow": 5,
+          "magnet_slam_twin": 13,
+          "scrap_hurl": 2,
+          "stomp": 12
+        }
+      }
+    },
+    "kite": {
+      "n": 2,
+      "downed": 2,
+      "ttk_mean_s": 202.9,
+      "taken_mean": 202.5,
+      "deaths": 3,
+      "script_errors": 0,
+      "idle_share": 0.312,
+      "idle_longest_mean_s": 1,
+      "far_share": 0.405,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 23.8,
+        "repeat_share": 0.006,
+        "entropy_bits": 2.727,
+        "react_mean_ticks": 71.8,
+        "react_p50_ticks": 75,
+        "react_samples": 83,
+        "instant_n": 23,
+        "instant_missed": 79,
+        "instant_mean_ticks": 44.2,
+        "instant_p50_ticks": 43,
+        "dead_hist": {
+          "lt_0.5s": 31,
+          "0.5-1s": 139,
+          "1-2s": 1,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "idle_in_reach": 0.243,
+        "lost_target": 1,
+        "longest_lock_s": 1.62,
+        "longest_lock_mean_s": 1.55,
+        "locks_over_2s": 0,
+        "free_out_ticks": 1,
+        "idle_why": {
+          "cooldown": 62,
+          "free": 0,
+          "gap": 258,
+          "held": 558
+        },
+        "picks": {
+          "claw_back": 5,
+          "claw_jab": 15,
+          "crane_sweep": 32,
+          "magnet_pull": 44,
+          "magnet_slam": 26,
+          "magnet_slam_slow": 6,
+          "magnet_slam_twin": 12,
+          "scrap_hurl": 19,
+          "stomp": 1
+        }
+      }
+    }
+  }
+}

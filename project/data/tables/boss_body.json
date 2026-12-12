@@ -1,0 +1,41 @@
+{
+  "bosses": {
+    "king": {
+      "drawn_h_m": 4,
+      "phases": {
+        "procession": {
+          "shove_k": 0
+        }
+      },
+      "shove_k": 0.35,
+      "shrug_s": 0.4
+    },
+    "kronk": {
+      "drawn_h_m": 8,
+      "shove_k": 0.12,
+      "shrug_s": 0.4
+    },
+    "krump": {
+      "drawn_h_m": 4.5,
+      "phases": {
+        "last_stand": {
+          "drawn_h_m": 2.5,
+          "shove_k": 1
+        }
+      },
+      "shove_k": 0.19,
+      "shrug_s": 0.4
+    },
+    "servo": {
+      "drawn_h_m": 4,
+      "shove_k": 0.17,
+      "shrug_s": 0.4
+    },
+    "torque": {
+      "drawn_h_m": 2.5,
+      "shrug_s": 0.4
+    }
+  },
+  "doc": "n38 core: each boss's body against Rivet's hands and the boss camera (features/bosses/boss_body.gd, BossBody). shove_k: the share of every push his body takes under --boss-brain (Fighter.shove_k: Rivet's melee shove, a round's recoil in FightShove, HitLink's knock); 1 = all of it, as any body (absent = 1); a boss bigger than Rivet takes less so his fists do not slide him across the floor. drawn_h_m: how far up the screen his drawing reaches above his ground point, in metres of height (ViewMode.lift_px); the boss camera keeps that top under the boss bar (BossCam, absent = BossCam.BOSS_TOP_M). phases.<phase id>: either key for that phase only (King's throne-car takes no shove; the Krump general out of his suit is Rivet's size). Replaces n37's King stride.shove_k / car.shove_k and Kronk's weight.shoved_k. The shares not set by n37 (Servo 0.17, the Krump suit 0.19) follow its two: a body's share falls with its footprint, 0.35 x (1.1 m / radius)^2 from King on foot (Kronk by the same rule 0.11, kept at his measured 0.12); each checked with tools/bosses/ground.mjs (the drawn body's no-step share while Rivet's blows land). shrug_s (n38): under --boss-brain a stun on his body shorter than this does not daze him (BossHook's daze check, BossBody.shrugs): a gun round's flinch (FightShove's stagger hold: Kronk, who shrugs under 0.4 s, shrugged all 314 Gloria flinches of a hug fight) no longer stops a tell, so a stream of rounds cannot lock a boss; Ohm's bolt and the electro gun's longer stuns still daze. Generalises Kronk's own kronk.json weight.shrug_s; a boss script's shrugs() still counts.",
+  "schema": "gtai.boss_body/1"
+}

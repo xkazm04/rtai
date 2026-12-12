@@ -8,7 +8,6 @@
     "grip_mps2": 38,
     "pivot_k": 0.5,
     "reverse_mps": 4,
-    "shove_k": 0,
     "shunt": "bumper_shunt",
     "spin": "car_spin",
     "turn_dps": 200
@@ -241,7 +240,6 @@
   "stride": {
     "accel_mps2": 70,
     "arrive_floor_mps": 4,
-    "brake_mps2": 55,
-    "shove_k": 0.35
+    "brake_mps2": 55
   }
 }
