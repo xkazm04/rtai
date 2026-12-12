@@ -181,3 +181,13 @@ car combat as far as the night goes.
   12.5 m/s. Fast take: 51 hp lost, slowed to 1.6 m/s at the end.
 - So the earlier sentence "the ram is a shunt, not a PIT" is half out of date: one hit in the slow take
   turned the sedan 43 degrees. It is still a bot that does not dodge.
+
+## Close (00:55-01:05)
+
+- Final tree: the seven car and city scenarios again (7 passed), the five n39 unit files (28 passed), the
+  umbrella check (`--n39=on` puts the preset in force; `--n39=on --cars-n39=off` is the base: the handbrake
+  take loses 52 hp again).
+- Masters in `gtai-masters/n39/vehicles/` (103 MB): four before | after pairs (handbrake, chase, crash,
+  corner), the bootleg and power-slide clips, the faster chase, five stills, the numbers table,
+  `frames.json`. Superseded takes deleted from the scratch folder; no `.avi` left.
+- `REPORT.md` written beside this journal.
