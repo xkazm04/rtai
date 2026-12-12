@@ -49,13 +49,13 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if _line.size() < 2:
 		return
-	draw_polyline(_line, CABLE_INK, 5.0 if _taut else 4.0)
-	draw_polyline(_line, CABLE_STEEL, 1.6)
+	draw_polyline(_line, CABLE_INK, 7.0 if _taut else 6.0)
+	draw_polyline(_line, CABLE_STEEL, 2.6)
 	var tip: Vector2 = _line[_line.size() - 1]
 	var dir: Vector2 = (tip - _line[_line.size() - 2]).normalized()
 	var side: Vector2 = dir.orthogonal()
 	for spread: float in [-0.9, 0.0, 0.9]:
-		var prong: Vector2 = tip + (dir * 9.0 + side * spread * 8.0)
-		var back: Vector2 = prong - dir.rotated(spread * 0.8) * 6.0 + side * spread * 4.0
-		draw_polyline(PackedVector2Array([tip, prong, back]), CABLE_INK, 5.0)
-		draw_polyline(PackedVector2Array([tip, prong, back]), CABLE_STEEL, 2.0)
+		var prong: Vector2 = tip + (dir * 13.0 + side * spread * 11.0)
+		var back: Vector2 = prong - dir.rotated(spread * 0.8) * 8.0 + side * spread * 5.0
+		draw_polyline(PackedVector2Array([tip, prong, back]), CABLE_INK, 7.0)
+		draw_polyline(PackedVector2Array([tip, prong, back]), CABLE_STEEL, 3.0)

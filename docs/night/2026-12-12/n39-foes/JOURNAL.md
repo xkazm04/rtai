@@ -51,3 +51,51 @@ Rejected: a third kind before these two are filmed.
 - Tests: 24 pass (`test_new_foe_pouncer`, `test_new_foe_winch`, `test_new_foes`).
 - Shared hook lines: `arena_squad.gd` (2), `arena_robot_rigs.gd` (1), `robot_deaths.gd` (1),
   `gauntlet_composer.gd` (1).
+
+## Cycle 2 (22:30 - 23:25): played, measured, fixed what the lab showed
+
+The lab (`node tools/dev/run.mjs foe_lab --lab=<kind> --answer=<what Rivet does> --fire=punish`)
+puts a scripted Rivet on the real gauntlet street. Worst things it showed, in order, and the fix:
+
+1. **A lone pouncer never reached a Rivet with a pistol** (7 dead in 30 s, 0 tells). Cause: it
+   walked a straight line into 2.5 shots a second with 4 hp. Fix: it hops 1.4 m off the line of a
+   round coming at it, once per 0.9 s, never while folded, in the air or landed. The fold and the
+   landing are now the moments to shoot it. Rejected: more hp.
+2. **Both kinds walked into props and stuck** (a winch stood inside a cover box for 15 s). Cause:
+   my roam used only a line test. Fix: `NewFoeBrain.slide` (along the prop's face) and `keep_out`
+   (pushed out of nearby boxes; the read hands its count back to the squad's planning budget).
+3. **A held guard was a free answer to both** (0 hp lost in 40 s). Fix: a blocked pounce strains
+   the guard by 40 more (two break it), the punch that follows a reel lands through a guard that is
+   merely held. Against one pouncer a held guard is still a stalemate (he cannot attack either);
+   two pouncers come from two sides of the guard arc.
+4. A dead zone between the winch's punch (2.3 m) and its shortest throw (3.0 m): both are 2.6 m now.
+5. A parried pouncer stood inside Rivet: it is thrown 0.9 m back along its own line.
+6. The cards were half Rivet's height (he draws at about 2.3 m): 2.0 m and 2.2 m now.
+7. Their blows were silent: the launch and rake take the claw's cue, the throw the catcher pole's,
+   the punch the shield slab's (`NewFoeSound`; no new audio tonight).
+
+**Lab numbers** (seed 3, pistol, Rivet attacks only a kind that is open, 40 s; `build/n39/labs.txt`):
+
+| kind | Rivet's answer | tells | hits taken | hp lost | kills |
+|---|---|---|---|---|---|
+| pouncer | ignores it | 9 | 9 | 54 (81 / min) | 2 |
+| pouncer | walks across the locked line | 5 | 0 | 0 | 2 |
+| pouncer | rolls across it | 8 | 0 | 0 | 3 |
+| pouncer | holds the guard up | 9 | 0 | 0 | 0 |
+| pouncer | parries (`--stance=on`) | 2 | 0 | 0 | 1 at 4.2 s |
+| winch | ignores it | 9 hooks | 9 | 72 (108 / min), 4.0 s on the hook | 2 |
+| winch | walks across the locked line | 7 hooks | 0 | 0 | 0 (it fires 2 shots per missed hook) |
+| winch | rolls | 5 hooks | 0 | 0 | 0 |
+| winch | holds the guard up | 10 hooks | 9 | 72 | 0 |
+| winch | parries (`--stance=on`) | 7 hooks | 0 | 0 | 3 |
+
+**The game's own bot** (average, greedy picks, 6 waves, flag off -> on; it does not know the new
+tells, so it is the player who ignores them): seed 1 survives both (138 -> 130 hp lost); seed 2
+dies in wave 6 -> dies in wave 3 (85 hp in the wave with the first winch and five riot cops);
+seed 3 survives -> dies in wave 5. Three seeds: an indication, not a measurement.
+
+**What I see in the takes** (`gtai-masters/n39/foes/`): the fold, the arc with the shadow left on
+the ground, and the skid past read at 64 px/m; the parry take ends in the robot type death that
+exists (parts, oil, a wreck). The winch's arm goes up and back, the cable sags while it flies and
+goes taut on a catch. At 32 px/m in the mixed wave the two read as dark machines among the blue
+cops but their poses are small; the pouncer's cream is duller in game than on the sheet.

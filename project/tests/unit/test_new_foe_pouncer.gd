@@ -136,3 +136,5 @@ func test_a_timed_parry_drops_it_for_the_long_stagger() -> void:
 	assert_eq(_brain().phase, NewFoeBrain.P_STAGGER)
 	assert_eq(_brain().pose, NewFoeBrain.STAGGER)
 	assert_eq(_brain().until - _brain().began, row.ticks("parry_stagger_s"))
+	var gap: float = foe.pos.distance_to(arena.rivet.pos)
+	assert_gt(gap, 1.5, "thrown back off his arm, not left standing in him")

@@ -91,3 +91,23 @@ func test_the_card_draws_the_pose_the_brain_is_in() -> void:
 	brain.pose = NewFoeBrain.TELL_A
 	assert_eq(card.lock_shake(brain, 105), 0.0, "still while the aim follows")
 	assert_ne(card.lock_shake(brain, 140), 0.0, "the springs tremble once it is locked")
+
+
+func test_each_blow_has_a_sound_on_the_tick_it_is_let_go() -> void:
+	var roster: EnemyRoster = EnemyRoster.shipped(EnemyRoster.TABLE, true)
+	var h: Fighter = Fighter.make(Fighter.Kind.GUARD, 7, Vector2.ZERO, 8.0)
+	var mind: SquadMind = SquadMind.new(h, roster.archetype(NewFoes.WINCH), roster)
+	var brain: WinchBrain = NewFoes.brain_of(mind) as WinchBrain
+	mind.agent.shot_tick = 50
+	brain.phase = WinchBrain.P_THROW
+	assert_eq(NewFoeSound.released(mind, 49, 50), NewFoeSound.THROW)
+	assert_eq(NewFoeSound.released(mind, 50, 51), &"", "once, not every tick after")
+	brain.phase = NewFoeBrain.P_RECOVER
+	assert_eq(NewFoeSound.released(mind, 49, 50), NewFoeSound.PUNCH)
+	var cues: DataTable = DataTable.open("res://data/tables/audio_cues.json", "gtai.audio-cues/1")
+	assert_true(cues.ok())
+	var ids: Array = cues.array(cues.raw, "cues").map(func(c: Dictionary) -> String: return c["id"])
+	for cue: StringName in [
+		NewFoeSound.LEAP, NewFoeSound.RAKE, NewFoeSound.THROW, NewFoeSound.PUNCH
+	]:
+		assert_true(ids.has(String(cue)), "%s is a shipped cue" % cue)

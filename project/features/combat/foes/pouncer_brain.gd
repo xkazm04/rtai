@@ -11,6 +11,8 @@ const P_LEAP: int = 11
 const P_RAKE: int = 12
 ## A provoked leap is forgotten when no clear line opens within this many ticks.
 const PROVOKE_KEEP: int = 2 * SimClock.TICK_RATE
+## Metres a parried or blocked leap is thrown back along its own line.
+const BOUNCE_M: float = 0.9
 
 var leap_left_m: float = 0.0
 var landed: NewFoeStrike.Result = NewFoeStrike.Result.MISS
@@ -135,12 +137,15 @@ func _leap(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) 
 	if not _touched and h.pos.distance_to(arena.rivet.pos) <= reach:
 		_touched = true
 		landed = NewFoeStrike.land(e, arena, map, e.arch.weapon, e.arch.production_damage)
-		if landed == NewFoeStrike.Result.PARRIED:
-			_end(P_STAGGER, STAGGER, "parry_stagger_s", mind, h)
-			return
-		if landed == NewFoeStrike.Result.BLOCKED:
-			arena.guard.strain(row.num("block_strain"), false)  # the whole body lands on the guard
-			_end(P_RECOVER, RECOVER, "land_block_s", mind, h)
+		if landed == NewFoeStrike.Result.PARRIED or landed == NewFoeStrike.Result.BLOCKED:
+			var parried: bool = landed == NewFoeStrike.Result.PARRIED
+			h.pos = slide(map, h.pos, h.pos - aim * BOUNCE_M, 1.0)  # thrown back off his arm
+			e.pos = h.pos
+			if not parried:
+				arena.guard.strain(row.num("block_strain"), false)  # the whole body on the guard
+			var rest_as: int = P_STAGGER if parried else P_RECOVER
+			var key: String = "parry_stagger_s" if parried else "land_block_s"
+			_end(rest_as, STAGGER if parried else RECOVER, key, mind, h)
 			return
 	if blocked or leap_left_m <= 0.0:
 		h.pos = keep_out(map, h.pos, h.radius_m, true)
