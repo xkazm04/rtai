@@ -93,3 +93,16 @@ func test_the_handbrake_swings_past_ninety_degrees() -> void:
 	CarsN39.override = "on"
 	var on: VehicleBody = _car(20.0)
 	assert_gt(_swing(on, 60, 0.0, 1.0, true), 150.0, "a bootleg turn in a second")
+
+
+func test_a_scripted_driver_lifts_in_a_corner_only_at_night() -> void:
+	var pilot: VehicleAutopilot = VehicleAutopilot.new()
+	var b: VehicleBody = _car(12.0)
+	var off: Vector2 = pilot.steer_throttle(b, Vector2(5.0, 40.0), 99.0)
+	assert_eq(off, Vector2(1.0, 1.0), "the shipped pilot floors it at full lock")
+	CarsN39.override = "on"
+	var on: Vector2 = pilot.steer_throttle(b, Vector2(5.0, 40.0), 99.0)
+	assert_eq(
+		on, Vector2(1.0, VehicleAutopilot.CORNER_GAS), "no power slide for arrivals and cruisers"
+	)
+	assert_eq(pilot.steer_throttle(b, Vector2(40.0, 1.0), 99.0).y, 1.0, "flat out on the straight")

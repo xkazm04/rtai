@@ -1,11 +1,12 @@
 class_name VehicleMotion
 extends Node2D
 ## Night n39 motion cues on the service cars (render only, VehicleView's child, only under
-## CarsN39.on()): tyre smoke off both rear wheels while a car slides or pulls away hard, and
-## brake lamps at the tail while it brakes. Smoke is a ring of flat paper puffs that grow and
-## thin over PUFF_LIFE frames and drift with a share of the car's speed; a puff is stamped
-## every STEP_M the wheel travels, so a faster slide smokes thicker. Ages count drawn frames:
-## no frame delta, no clock, no RNG, nothing goes back to the sim.
+## CarsN39.on()): tyre smoke off both rear wheels while a car slides or pulls away hard,
+## brake lamps at the tail while it brakes, and the roof bar of a cruiser that hunts. Smoke is
+## a ring of flat paper puffs that grow and thin over PUFF_LIFE frames and drift with a share
+## of the car's speed; a puff is stamped every STEP_M the wheel travels, so a faster slide
+## smokes thicker. Ages count drawn frames: no frame delta, no clock, no RNG, nothing goes back
+## to the sim.
 
 const CAP: int = 160
 const MIN_V: float = 5.0
@@ -31,6 +32,13 @@ const LAMP_GLOW: Color = Color(0.91, 0.314, 0.165, 0.3)
 ## The tail lamps in the car frame (m, nose along +x) and their size.
 const LAMP_AT: Vector2 = Vector2(-2.22, 0.62)
 const LAMP_SIZE_M: Vector2 = Vector2(0.16, 0.42)
+
+## A hunting cruiser's roof bar (car frame, m): palette.json `cop_blue_hi` against `paper`.
+const BAR_AT: Vector2 = Vector2(-0.1, 0.42)
+const BAR_SIZE_M: Vector2 = Vector2(0.3, 0.62)
+const BAR_HZ: float = 2.5
+const BAR_BLUE: Color = Color("#4F86E0")
+const BAR_PAPER: Color = Color(0.949, 0.91, 0.835, 1.0)
 
 var service: VehicleService = null
 var _at: PackedVector2Array = PackedVector2Array()
@@ -122,9 +130,29 @@ func _draw() -> void:
 		draw_circle(at * ppm, lerpf(PUFF_R0_M, PUFF_R1_M, sqrt(t)) * ppm, c)
 	if service == null:
 		return
+	var hunting: Dictionary[int, int] = (
+		service.night.pursuit.cursor if service.night != null else {}
+	)
 	for b: VehicleBody in service.cars:
 		if b.braking and b.state != VehicleBody.State.WRECK:
 			_lamps(b, ppm)
+		if hunting.has(b.id) and b.state != VehicleBody.State.WRECK:
+			_light_bar(b, ppm)
+
+
+## A hunting cruiser's roof bar: one half police blue, the other paper, swapping BAR_HZ times a
+## second (under the three-flashes-a-second cap), each with a thin halo.
+func _light_bar(b: VehicleBody, ppm: float) -> void:
+	var right: Vector2 = Vector2(-b.head.y, b.head.x)
+	var flip: bool = floori(_frame * BAR_HZ * 2.0 / 60.0) % 2 == 0
+	draw_set_transform_matrix(Transform2D(b.head, right, b.pos * ppm))
+	for side: float in [-1.0, 1.0]:
+		var c: Vector2 = Vector2(BAR_AT.x, BAR_AT.y * side) * ppm
+		var half: Vector2 = BAR_SIZE_M * ppm * 0.5
+		var lit: Color = BAR_BLUE if (side > 0.0) == flip else BAR_PAPER
+		draw_rect(Rect2(c - half * 2.4, half * 4.8), Color(lit, 0.28))
+		draw_rect(Rect2(c - half, half * 2.0), lit)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 func _lamps(b: VehicleBody, ppm: float) -> void:

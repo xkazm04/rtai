@@ -141,3 +141,15 @@ car combat as far as the night goes.
 - Frame time, 1280x720, vsync off, the `traffic` take, two runs each with nine other lanes loading the
   machine: off 482 and 713 fps, on 558 and 517 fps. No cost that shows over the noise (the wider speed
   camera draws about 3.4 times the street area and is the only real addition).
+
+## Cycle 6 (00:10-00:45): close-out checks, scripted drivers, the roof bar
+
+- `run_unit.mjs --changed=main` ran the whole suite (a boot file is in the diff): 6756 passed, 4 skipped,
+  3 failed: `test_city_cop_fire` and two `test_city_police_run` tests, the three the brief names as known
+  on every lane (the older native DLL: `flow_stats` has no index 6).
+- Scripted drivers under the flag: `VehicleArrival` (the squad lane's car arrivals) and my cruisers steer
+  with `VehicleAutopilot`, which floors it at full lock; under the n39 preset that is the power slide.
+  The pilot now holds the throttle at 0.85 above 0.6 of wheel when the flag is on (off: unchanged, tested).
+- A hunting cruiser's roof bar flashes police blue against paper, 2.5 swaps a second (under the
+  three-a-second cap), drawn by `VehicleMotion`: it tells the cruisers that are after Rivet from the sim's
+  parked police cars. The bar is the car's own light; no light-layer glow (that pool is the gfx lane's).
