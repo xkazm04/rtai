@@ -65,6 +65,22 @@ func test_linear_lead_and_close_range_cap() -> void:
 	assert_almost_eq(f.aim.angle(), atan2(0.5, 1.0), 0.0001)
 
 
+func test_torque_leads_a_runner_for_twelve_ticks_then_holds_the_lunge() -> void:
+	var f: BossFight = _tracked(&"torque")
+	var a: BossAttack = f.spec.attacks[&"lunge"]
+	var at: Vector2 = Vector2(6.0, -0.1 * (a.windup - 18))
+	f.brain.feed(f, at)
+	f.begin(a, at)
+	while f.tell_left() > 18:
+		at.y += 0.1
+		_step(f, at)
+	assert_true(f.locked)
+	assert_almost_eq(f.aim.angle(), atan2(1.2, 6.0), 0.0001)
+	var aim: Vector2 = f.aim
+	_step(f, Vector2(6.0, -1.0))
+	assert_eq(f.aim, aim)
+
+
 func test_every_placement_keeps_aim_and_origin_from_the_exact_plant() -> void:
 	var cases: Dictionary[StringName, StringName] = {
 		&"hunt_ram": &"king",

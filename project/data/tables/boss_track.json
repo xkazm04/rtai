@@ -35,7 +35,7 @@
     "torque": {
       "check_s": 0.25,
       "cut_s": 0.39,
-      "lead_s": 0.12,
+      "lead_s": 0.2,
       "lock_s": 0.3,
       "reset_mps": 4.2,
       "turn_dps": 420

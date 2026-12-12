@@ -213,3 +213,36 @@ example in the lane folder. Zero snapshot changes after plant. The 16 losses
 on Servo all belonged to rotor_vault. Changed unit 2285, lint 22, scenarios
 44 green. Next exercise the early hand reads and the other two bosses at
 the same revision. Check the baseline still plays identically.
+
+### Cycle 9 — read a runner before the kick
+
+08:39. Torque orbit at 300, Rivet rolls away as the lunge finishes by the
+yellow car. At 390 his spin is short again. Rivet travelled 2.73 m between
+the plant at 356 and activation at 374. Orbit steps outside 120 of 208 direct
+attacks by activation with none already outside at commitment. The spin
+already subtracts its authored spacing from the leap and the shared lead is
+only 0.12 s. Test 0.20 s just for Torque. Keep the same plant and spacing.
+Reject if he checks more often without enough improvement, or if it hurts
+human play.
+
+08:52. Keeping 0.20 s. On the second take Torque is already past the
+first lunge at 270 and steps in above the left car. His plant at 300
+leaves him short again by the time the spin starts. Rivet escapes every
+one of the opening attacks on both takes. The longer runs show a gain.
+In orbit he opens empty 120 → 99 times out of 208, checks 48 → 41,
+answers in 17.86 → 12.13 ticks and closes back to 6 m in 32.64 → 24.06.
+Kite checks worsen 33 → 46 but whiffs drop 155 → 128. Human still wins
+both, 5 deaths, 325 → 286 taken, with 10 whiffs instead of 6. No human
+departures in the new pair. Added a moving lunge test for the 1.2 m
+lead at 6 m/s and the locked aim after a reversal.
+
+Krump also finishes both human duels (55.5 s mean and two deaths both
+off and on). His empty openings rise from 1.75 to 5.36 percent against
+human but fall from 74 / 77 to 8 / 9 against kite / orbit. Neither
+ranged style wins on either version. Tracking costs them 24 / 26 deaths
+against 12 / 11. No pre-plant losses or drift on either tracked boss.
+
+08:56. Ten focused cases in test_boss_track, 2286 changed unit tests, all
+22 lint checks and 44 changed scenarios passed. Next check the off path
+against the original runs and see how much of the remaining miss rate a
+runner already earned against Torque on the base.
