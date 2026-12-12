@@ -218,16 +218,21 @@ the dome and the megaphone is on it, so the code-drawn cockpit is gone; the meda
 | stomp | the one-leg balance, the sole raised at Rivet, arms out | the slam (flat, dust ring) |
 | megaphone | the general bellowing into the horn at the dome | the same, rings down the cone |
 | shield charge | braced, weight back (coil) | the jets |
+| airstrike | the bellow (he shouts the strike in) and the shell seen falling onto its spot | the burst |
 | a stance break or a reel | the stagger, slumped | |
 
 The wreck is the empty suit with its dome open. A Rivet more than the suit's radius north of it is drawn behind it.
+
+On foot (`KrumpGeneral`, generated `krump_general_tells.png`): the cut and back-cut are told with the sabre raised over
+his shoulder (the held beat holds it there, glinting), the lunge by the crouch with the point aimed, the sidearm by the
+pistol aimed; before n38 every wind-up was drawn en garde.
 
 ### Zones off (`KrumpTells`)
 
 Krump's own floor marks are zones and draw only when `BossTellView.zones_shown()`: the megaphone's rings marching
 down the cone during its tell, the backhand's second-beat outline, the shells' rings. Without them the shells are seen
-falling onto a darkening ink shadow, the second beat is the shield arm whipping back, and the megaphone's rings show
-only in the blast itself.
+falling onto a darkening ink shadow (the airstrike's own first shell too), the second beat is the shield arm whipping
+back, and the megaphone's rings show only in the blast itself.
 
 ### The suit walks with weight and answers (`KrumpSuit`: `KrumpStride`, `KrumpWindup`; krump.json `stride`)
 
@@ -266,7 +271,14 @@ bots' alike), the blade bats the gun aside: Rivet's rounds still that close are 
 punishes `whiff`); once per 3 s, never mid-blow or mid-hop. The first point-blank round lands: the stage makes, flies and
 lands it inside one tick, before any hook runs.
 
-### Measured (night n38, bots only; tables in the lane report)
+### A Rivet wedged out of his sight (KrumpHook `HUNT_TICKS`)
 
-Human bot (s1-3): base 53.2 s, 168 hp, 1 death a fight -> 59-61 s, about 160 hp, 1.3 deaths; perfect duel bot: base
-65.3 s, 18 hp -> about 60 s, 16 hp, 0 deaths; hug: base 156 s, 2.5 deaths -> 176 s, 3 deaths.
+A Rivet out of his sight for 3 s while on the floor (not at the hub) is hunted: KrumpSight's home becomes Rivet's spot
+and he walks round the cover to him (a duel bot wedged between the wreck and a crate stalled a fight for 2 minutes while
+he waited in the middle of the floor).
+
+### Measured (night n38, bots only, all flags on, 180 s cap)
+
+Ten seeds: human bot 55.3 s, 133 hp, 0.8 deaths a fight (base) -> 58.0 s, 136 hp, 1.0; perfect duel bot 63.7 s, 18.7 hp,
+0 -> 58.3 s, 24 hp, 0 (`evidence/bosses/n38-final10-krump.json`). Two seeds: hug 156 s, 2.5 deaths -> 177 s, 3; kite
+0/2 downed, 8 deaths -> 0/2, 10; orbit 0/2, 7 -> 0/2, 8 (`evidence/bosses/n38-final-krump.json`).
