@@ -103,3 +103,49 @@ Rivet's hp loss about the same (-9 %, inside the seed noise). Not filmed on its 
 scattered through the run; the final side-by-side has them. Three seeds are noisy (surround moved 0.25 ->
 0.13 between two runs of the same slots code); the final table uses eight.
 Tests: `tests/unit/test_squad_parry.gd` (4).
+
+## Cycle 3 (23:05-23:35): the city police as a unit
+
+Measured the base first (`tools/police/police_run.mjs`, heat 3 forced, Rivet on the probe's scripted
+route for 90 s, four seeds; `--backend=ref` because this slot's native DLL is older than the probe: the
+native run dies on `flow_stats()[FS_BODY_STOPS]`). Base: a cop sees Rivet 7-10 % of the chase, a police
+car is within 15 m 7 % of it, the one roadblock stands in 4 of 4 car runs but only 3 of 4 foot runs and
+then 12 s in. My own probe (`project/dev/n39_squad/cordon_probe.tscn`: the same episode stepped tick by
+tick) adds what the brief asked about, does the block cut the road he is on:
+
+| run (3 seeds x 90 s) | mode | roadblocks set | roadblocks Rivet ran into | cars sent | seen % | police car within 15 m % | rounds fired |
+|---|---|---|---|---|---|---|---|
+| base | car (2 runs, one crashed at exit) | 2 | 2 | 6 | 5.7 | 6.0 | 16 |
+| base | foot | 2 | 0 | 9 | 9.0 | 7.4 | 35 |
+| cordon | car | 12 | 12 | 9 | 12.8 | 20.2 | 64 |
+| cordon | foot | 12 | 8 | 9 | 13.0 | 15.5 | 44 |
+
+Causes, verified in `city_roadblock.gd` / `city_dispatch.gd`:
+- ONE block an episode (`placed > 0` returns for good): after the first turn the roadblock is scenery.
+- The junction is looked for along a line through Rivet himself. On foot he is on the sidewalk, off the
+  8 m road tiles, so the line never crosses a junction tile: no block, or a late one somewhere else.
+- The dispatcher spawns its cars at ANY bearing round the last-seen point; nothing ties them to where he
+  runs, and nothing ties the three systems (patrol, dispatch, roadblock) to each other.
+
+Built `features/police/city_cordon.gd` (CityCordon, behind `--squad-tactics`), hook lines in roadblock,
+dispatch and heat:
+- the block follows the chase: a block more than 40 m off that is behind him or off his road is given
+  up and the next is set ahead of where he runs now (at most 4 an episode, 8 s apart at the least);
+- it is found from the road beside him (scan 12 m either side), so a man on the sidewalk gets one;
+- it is manned: a foot cop on each sidewalk beside the cruisers, so walking round the cars means
+  walking past the unit (the patrol's own count covers them: no extra cops in the bubble);
+- the dispatcher's cars close both ends: the first comes in ahead of the heading a cop last saw him on,
+  the next behind, and so on (0.5 rad either side). Unseen, the unit works from what it saw.
+
+Honest: nothing here was filmed (the heat clip scene needs the native renderer and this slot's DLL is
+stale); the numbers and the unit tests (`test_city_cordon.gd`, 10) carry it. Four blocks in 90 s at heat
+3 may be too many in play: a call for the owner. The foot cops themselves are the native sim's and still
+walk at the last-seen point one by one; I cannot change `native/`.
+
+## Cycle 4 (23:35-): slots that hold still
+
+The slot match was recomputed from scratch every 12 ticks. Two faults found by a failing test, not by
+the gauge: the members were sorted by raw angle, so a clump straddling the 0 / 2 pi seam was split and a
+half-metre step of Rivet's handed a member another slot; and nothing preferred the slot a member already
+had, so a runner half-way round could be turned back when a mate fell. Now the order starts after the
+widest gap between members and a changed slot costs as much as walking it (`KEEP_GAIN`).

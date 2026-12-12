@@ -22,6 +22,8 @@ var delay_ticks: int = 180
 var ring_m: Vector2 = Vector2(60.0, 110.0)
 ## Cars sent this episode.
 var sent: int = 0
+## n39 --squad-tactics: the unit that picks the cars' bearings (null = any bearing).
+var cordon: CityCordon = null
 var _owed: int = 0
 var _due: int = 0
 var _level: int = 0
@@ -55,6 +57,8 @@ func step(sim: CitySimBackend, tick: int, level: int, point: Vector2, cam: Vecto
 
 func _try(sim: CitySimBackend, point: Vector2, cam: Vector2) -> bool:
 	var a: float = _rng.randf() * TAU
+	if cordon != null:  # n39: ahead of his heading, then behind
+		a = cordon.bearing(sent, a / TAU)
 	var r: float = lerpf(ring_m.x, ring_m.y, _rng.randf())
 	var x: float = point.x + cos(a) * r
 	var y: float = point.y + sin(a) * r

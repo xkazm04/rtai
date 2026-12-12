@@ -80,6 +80,8 @@ func setup(ctx: WorldContext) -> void:
 	roadblock.delay_ticks = tune.roadblock_delay_ticks
 	roadblock.ahead_m = tune.roadblock_ahead_m
 	roadblock.past_m = tune.roadblock_past_m
+	roadblock.follow = CityCordon.shipped()  # n39 --squad-tactics (null = off)
+	dispatch.cordon = roadblock.follow
 	@warning_ignore("return_value_discarded")
 	ctx.events.pedestrian_struck.connect(_on_struck)
 	@warning_ignore("return_value_discarded")
@@ -115,6 +117,8 @@ func _step(tick: int) -> void:
 	@warning_ignore("return_value_discarded")
 	patrol.tick(city.sim, city.focus)
 	var lv: int = heard if tune.living else 0
+	if roadblock.follow != null:
+		roadblock.follow.note(lv, roadblock.heading(), seen)
 	@warning_ignore("return_value_discarded")
 	dispatch.step(city.sim, tick, lv, last_seen, city.focus)
 	@warning_ignore("return_value_discarded")

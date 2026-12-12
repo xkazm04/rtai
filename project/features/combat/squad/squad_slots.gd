@@ -19,6 +19,9 @@ const RUN_RAD: float = 0.6
 const ARRIVED_RAD: float = 0.3
 const RUN_STEP_RAD: float = 0.8
 const RUN_MIN_M: float = 5.0
+## What a change of a member's slot costs in the match, per radian, next to a radian of walking:
+## a runner half-way round is not turned back because a mate fell or Rivet took two steps.
+const KEEP_GAIN: float = 1.0
 
 var _bearing: Dictionary[int, float] = {}
 var _runs: Dictionary[int, bool] = {}
@@ -31,28 +34,23 @@ func bearing(id: int) -> float:
 func plan(pit: EnemyPit, map: GuardRouteMap) -> void:
 	if pit.tick % PLAN_TICKS != 0:
 		return
-	var members: Array[EnemyAgent] = []
-	for e: EnemyAgent in pit.agents:
-		if e.alive() and e.sees and e.pos.distance_to(pit.rivet_pos) <= RANGE_M:
-			members.append(e)
+	var before: Dictionary[int, float] = _bearing.duplicate()
 	_bearing.clear()
+	var at: Dictionary[int, float] = {}
+	var members: Array[EnemyAgent] = _members(pit, at)
 	var open: PackedFloat32Array = open_bearings(pit, map)
 	if members.size() < 2 or open.is_empty():
 		_runs.clear()
 		return
-	var at: Dictionary[int, float] = {}
-	for e: EnemyAgent in members:
-		at[e.id] = fposmod((e.pos - pit.rivet_pos).angle(), TAU)
-	members.sort_custom(
-		func(a: EnemyAgent, b: EnemyAgent) -> bool:
-			return at[a.id] < at[b.id] or (at[a.id] == at[b.id] and a.id < b.id)
-	)
 	var best: int = 0
 	var best_cost: float = INF
 	for r: int in open.size():
 		var cost: float = 0.0
 		for k: int in members.size():
-			cost += absf(angle_difference(at[members[k].id], _pick(open, r, k, members.size())))
+			var slot: float = _pick(open, r, k, members.size())
+			cost += absf(angle_difference(at[members[k].id], slot))
+			if before.has(members[k].id):
+				cost += KEEP_GAIN * absf(angle_difference(before[members[k].id], slot))
 		if cost < best_cost - 0.0001:
 			best_cost = cost
 			best = r
@@ -102,6 +100,32 @@ func waypoint(e: EnemyAgent, pit: EnemyPit) -> Vector2:
 	var a: float = out.angle() + clampf(err, -RUN_STEP_RAD, RUN_STEP_RAD)
 	var r: float = clampf(out.length(), RUN_MIN_M, maxf(RUN_MIN_M, e.arch.preferred_m))
 	return pit.rivet_pos + Vector2.from_angle(a) * r
+
+
+## The members that see Rivet from inside RANGE_M, in their order round him, starting after the
+## widest gap between two of them (a clump is never split by where the angle wraps). `at` gets
+## each one's bearing from him.
+static func _members(pit: EnemyPit, at: Dictionary[int, float]) -> Array[EnemyAgent]:
+	var found: Array[EnemyAgent] = []
+	for e: EnemyAgent in pit.agents:
+		if e.alive() and e.sees and e.pos.distance_to(pit.rivet_pos) <= RANGE_M:
+			found.append(e)
+			at[e.id] = fposmod((e.pos - pit.rivet_pos).angle(), TAU)
+	found.sort_custom(
+		func(a: EnemyAgent, b: EnemyAgent) -> bool:
+			return at[a.id] < at[b.id] or (at[a.id] == at[b.id] and a.id < b.id)
+	)
+	var start: int = 0
+	var widest: float = -1.0
+	for i: int in found.size():
+		var gap: float = fposmod(at[found[i].id] - at[found[i - 1].id], TAU)
+		if gap > widest + 0.0001:
+			widest = gap
+			start = i
+	var out: Array[EnemyAgent] = []
+	for i: int in found.size():
+		out.append(found[(start + i) % found.size()])
+	return out
 
 
 static func _pick(open: PackedFloat32Array, r: int, k: int, n: int) -> float:
