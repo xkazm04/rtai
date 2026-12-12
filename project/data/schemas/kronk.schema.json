@@ -301,6 +301,11 @@
         "on": {
           "type": "boolean"
         },
+        "reel_s": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
         "ring_mps": {
           "maximum": 100,
           "minimum": 0,
@@ -328,6 +333,7 @@
         "fresh",
         "lock_s",
         "on",
+        "reel_s",
         "ring_mps",
         "turn_k",
         "walk_from_k",
@@ -428,6 +434,11 @@
     "storm": {
       "additionalProperties": false,
       "properties": {
+        "crouch_s": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
         "halo_spin_k": {
           "maximum": 10,
           "minimum": 0.1,
@@ -455,6 +466,7 @@
         }
       },
       "required": [
+        "crouch_s",
         "halo_spin_k",
         "lurch_cd_k",
         "phase",

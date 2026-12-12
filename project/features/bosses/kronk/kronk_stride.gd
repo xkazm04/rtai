@@ -27,6 +27,9 @@ var land_at: Vector2 = Vector2.ZERO
 ## the lurch's cooldown is scaled by cd_k.
 var quake_r: float = 0.0
 var cd_k: float = 1.0
+## The storm's crouch (ticks), 0 = weight.crouch_s: he gathers himself longer before a bound that
+## lands as a quake, so the body tells it (the quake's ring is a floor zone, off by default).
+var storm_crouch: int = 0
 ## The floor's far edge (its smallest y; KronkHook sets it): he keeps headroom_m below it, so
 ## the 9 m of him drawn up the screen stays under the boss bar.
 var top_y: float = -INF
@@ -109,7 +112,7 @@ func _lurch(f: BossFight, w: KronkTuning) -> void:
 		Lurch.CROUCH:
 			speed = move_toward(speed, 0.0, w.brake_mps2 * SimClock.TICK_DT)
 			f.body.pos += _dir * speed * SimClock.TICK_DT
-			if beat >= w.crouch_ticks:
+			if beat >= crouch_for(w):
 				_dir = (land_at - f.body.pos).normalized()
 				_left_m = land_at.distance_to(f.body.pos)
 				_push_m = _left_m
@@ -145,18 +148,9 @@ func _begin(f: BossFight, brain: BossBrain, w: KronkTuning, keep: float) -> void
 	brain.mover.dashes += 1
 
 
-## The landing of a storm lurch shakes the ground round it: true on the tick after he lands
-## for a body of radius `r` at `at` inside quake_r of his feet.
-func quake_hits(now: int, feet: Vector2, at: Vector2, r: float) -> bool:
-	return quake_r > 0.0 and now == landed_tick + 1 and feet.distance_to(at) <= quake_r + r
-
-
-## The way out of the coming landing's quake for a body at `at` (radius `r`), or zero.
-func quake_away(at: Vector2, r: float) -> Vector2:
-	var coming: bool = lurch == Lurch.CROUCH or lurch == Lurch.PUSH
-	if quake_r <= 0.0 or not coming or land_at.distance_to(at) > quake_r + r:
-		return Vector2.ZERO
-	return (at - land_at).normalized() if at.distance_to(land_at) > 0.05 else Vector2.UP
+## The crouch's length now (ticks).
+func crouch_for(w: KronkTuning) -> int:
+	return storm_crouch if storm_crouch > 0 else w.crouch_ticks
 
 
 ## 0..1..0 through the push of a lurch long enough to leave the ground (the view's hop: the

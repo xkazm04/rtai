@@ -19,6 +19,8 @@ var _struck_by: Array[StringName] = []
 var _magnet: Fighter = null
 ## BossHook's landed counts as last seen, by attack id (a new one is a blow that cost Rivet hp).
 var _landed: Dictionary[StringName, int] = {}
+## The stance's last parry seen (a new one staggers him).
+var _parried: int = -1000000
 
 
 func step(stage: ArenaStage, tick: int) -> void:
@@ -38,6 +40,7 @@ func step(stage: ArenaStage, tick: int) -> void:
 		if stage.arena.areas != null:  # a punch does not push a giant across the yard
 			stage.arena.areas.shove.mass_k[_boss.fight.body.id] = moves.tuning.shoved_k
 		_throw(moves, stage.arena.rivet, stage.walls, tick)
+		_reel(moves)
 	var landed: int = _boss.landed.get(moves.tuning.pull_attack, 0)
 	if landed > _seen:
 		moves.grab()
@@ -69,6 +72,17 @@ func _throw(moves: KronkMoves, rivet: Fighter, walls: ArenaWalls, tick: int) -> 
 	var want: Vector2 = rivet.pos + moves.shove_dir * go
 	rivet.pos = walls.push_out(want, rivet.radius_m) if walls != null else want
 	moves.shove_left -= go
+
+
+## A parried blow staggers the giant (kronk.json press.reel_s, n38 gap 4): his recovery runs that
+## much longer, all of it inside the punish window (BossFight.hurt counts t <= punish). A perfect
+## parry is the fast way to beat him.
+func _reel(moves: KronkMoves) -> void:
+	var st: BossStance = _boss.stance
+	if st == null or st.parry_tick <= _parried:
+		return
+	_parried = st.parry_tick
+	moves.press.reel(_boss.fight)
 
 
 ## What the stuck magnet took goes on to Kronk through the arena's own chokepoint (his stance

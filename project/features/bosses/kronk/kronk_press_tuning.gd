@@ -27,6 +27,8 @@ var turn_k: float = 0.5
 var walk_from_k: float = 0.5
 ## The reaction triggers (BossReactions `on`) he answers only from what he sees once he is free.
 var fresh: Array[StringName] = []
+## A parried blow sets his recovery back this long (s): the stagger.
+var reel_s: float = 0.0
 var errors: Array[String] = []
 
 
@@ -49,6 +51,7 @@ static func from_table(t: DataTable) -> KronkPressTuning:
 	s.walk_k = t.num(p, "walk_k")
 	s.turn_k = t.num(p, "turn_k")
 	s.walk_from_k = t.num(p, "walk_from_k")
+	s.reel_s = t.num(p, "reel_s")
 	for row: Variant in t.array(p, "fresh"):
 		s.fresh.append(StringName(str(row)))
 	s.errors = t.errors()

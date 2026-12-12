@@ -68,3 +68,16 @@ func test_the_jab_draws_back_and_the_backhand_winds_across_him() -> void:
 	var back: Vector2 = KronkPoses.claw_at(_fight) - _fight.body.pos
 	assert_ne(signf(_fight.aim.cross(back)), rest_side, "wound across to the far side")
 	assert_gt(back.length(), 2.0, "out wide, not tucked in")
+
+
+func test_the_storm_crouch_is_longer_and_leans_toward_the_landing() -> void:
+	var st: KronkStride = _moves.stride
+	var w: KronkTuning = _moves.tuning
+	assert_eq(st.crouch_for(w), w.crouch_ticks, "the yard's crouch")
+	KronkQuake.storm(st, w)
+	assert_eq(st.crouch_for(w), roundi(0.35 * 60.0), "the storm's")
+	st.lurch = KronkStride.Lurch.CROUCH
+	st.beat = st.crouch_for(w)
+	st.land_at = _fight.body.pos + Vector2(5.0, 0.0)
+	var lean: Vector3 = KronkCarriage.of(_fight, Vector2.LEFT)
+	assert_almost_eq(lean.x, KronkCarriage.CROUCH_LEAN_PX, 0.01, "his weight goes where he lands")

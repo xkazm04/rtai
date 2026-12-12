@@ -13,6 +13,9 @@ const RISE_PX: float = 26.0
 const DROP_PX: float = 34.0
 const TWIST_PX: float = 22.0
 const HURT_PX: float = 12.0
+## A parried blow's stagger (KronkPress.reel): he rocks back this far and sinks this much (px).
+const REEL_PX: float = 30.0
+const REEL_SINK_PX: float = 16.0
 const HURT_TICKS: int = 9
 const KNEEL_PX: float = 62.0
 const KNEEL_LEAN_PX: float = 34.0
@@ -30,16 +33,29 @@ const HURT_FLASH: int = 5
 ## A hit lights him cream, not warm: a warm gain on his rust read as an orange (fire) glow that
 ## stayed on under steady fire.
 const FLASH: Color = Color(1.32, 1.3, 1.26)
+## Through a lurch's crouch he leans this far (px) toward where he will land (n38: with the floor
+## zones off the bound is told by his body).
+const CROUCH_LEAN_PX: float = 34.0
 
 
 ## The trunk's lean (x, y) and sink (z) for `f` now; `from_rivet` is the unit vector Rivet -> him.
 static func of(f: BossFight, from_rivet: Vector2) -> Vector3:
-	var out: Vector3 = _state(f)
+	var out: Vector3 = _state(f) + _crouch(f)
 	var since: int = f.now() - f.body.hurt_tick
 	if since >= 0 and since < HURT_TICKS and f.state != BossFight.State.DEFEATED:
 		var k: float = 1.0 - float(since) / float(HURT_TICKS)
 		out += Vector3(from_rivet.x, from_rivet.y, 0.0) * HURT_PX * k
 	return out
+
+
+## The lurch's crouch (KronkStride): his weight goes toward the landing spot.
+static func _crouch(f: BossFight) -> Vector3:
+	var m: KronkMoves = f.moves as KronkMoves
+	if m == null or m.stride.lurch != KronkStride.Lurch.CROUCH:
+		return Vector3.ZERO
+	var k: float = float(m.stride.beat) / float(maxi(m.stride.crouch_for(m.tuning), 1))
+	var to: Vector2 = (m.stride.land_at - f.body.pos).normalized()
+	return _v(to * CROUCH_LEAN_PX * clampf(k, 0.0, 1.0), 0.0)
 
 
 static func _state(f: BossFight) -> Vector3:
@@ -57,6 +73,9 @@ static func _state(f: BossFight) -> Vector3:
 	var a: BossAttack = f.attack
 	if a == null or f.state == BossFight.State.IDLE:
 		return Vector3.ZERO
+	if f.state == BossFight.State.RECOVER and f.t < 0:  # parried: he reels back off his blow
+		var shake: float = sin(float(f.t) * 1.7) * 5.0
+		return _v(-f.aim * REEL_PX + f.aim.orthogonal() * shake, REEL_SINK_PX)
 	var tell: float = clampf(float(f.t) / float(maxi(a.windup, 1)), 0.0, 1.0)
 	var back: float = 1.0 - clampf(float(f.t) / float(maxi(a.recovery, 1)) * 2.5, 0.0, 1.0)
 	if a.shape == BossAttack.Shape.CIRCLE and f.origin.distance_to(f.body.pos) < 0.5:

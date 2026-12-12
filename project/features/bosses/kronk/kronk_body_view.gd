@@ -162,7 +162,7 @@ func dip_px() -> float:
 		dip = DIP_PX * last.y * (1.0 - age / float(DIP_TICKS))
 	var st: KronkStride = moves().stride if moves() != null else null
 	if st != null and st.lurch == KronkStride.Lurch.CROUCH:  # he gathers himself for the lurch
-		dip = maxf(dip, CROUCH_PX * float(st.beat) / float(maxi(moves().tuning.crouch_ticks, 1)))
+		dip = maxf(dip, CROUCH_PX * float(st.beat) / float(maxi(st.crouch_for(moves().tuning), 1)))
 	return dip
 
 

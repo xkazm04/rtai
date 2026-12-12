@@ -67,7 +67,7 @@ func tick(f: BossFight, target: Vector2, target_r: float) -> float:
 	halo.step(f.body.pos)
 	magnet.step(f)
 	var quake: float = 0.0
-	if stride.quake_hits(f.now(), f.body.pos, target, target_r):
+	if KronkQuake.hits(stride, f.now(), f.body.pos, target, target_r):
 		quake = tuning.quake_damage  # the storm lurch came down beside him
 	if halo.count() < tuning.hurl_min and tuning.hurl_attack != &"":
 		var ready: int = f.ready_at.get(tuning.hurl_attack, 0)
@@ -142,14 +142,13 @@ func release(why: StringName) -> void:
 func phase_entered(f: BossFight, phase: int) -> void:
 	if f.brain == null or phase < tuning.storm_phase:
 		return
-	stride.quake_r = tuning.quake_radius_m
-	stride.cd_k = tuning.storm_lurch_cd_k
+	KronkQuake.storm(stride, tuning)
 	halo.spin_k = tuning.storm_spin_k
 
 
 ## The way out of a storm lurch's coming landing (the bot reads it like a tell).
 func threat_away(at: Vector2, r: float) -> Vector2:
-	return stride.quake_away(at, r)
+	return KronkQuake.away(stride, at, r)
 
 
 func solids() -> Array[Rect2]:

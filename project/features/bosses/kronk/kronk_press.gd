@@ -22,17 +22,12 @@ var ring: Vector2 = Vector2.ZERO
 var lock_t: int = -1
 var speed: float = 0.0
 var cancels: int = 0
-## Triggers let go while he was busy (telemetry).
+## Ticks a trigger was let go while he was busy, and parried blows that staggered him (telemetry).
 var unseen: int = 0
+var reels: int = 0
 var used: bool = false
-## The meter (telemetry only, never hashed): live ticks, the ticks of them he neither moved nor
-## turned, slams dropped and the sum of Rivet's distance from the ring's centre at each drop.
-var live_ticks: int = 0
-var still_ticks: int = 0
-var drops: int = 0
-var miss_m: float = 0.0
-var _was: Vector2 = Vector2.INF
-var _was_face: Vector2 = Vector2.ZERO
+## The turret meter (telemetry only).
+var meter: KronkStill = KronkStill.new()
 
 
 func _init(p_tuning: KronkPressTuning = KronkPressTuning.shipped()) -> void:
@@ -42,7 +37,7 @@ func _init(p_tuning: KronkPressTuning = KronkPressTuning.shipped()) -> void:
 ## KronkMoves.tick under the flag, every tick before the fight steps its state.
 func step(f: BossFight, moves: KronkMoves, target: Vector2) -> void:
 	used = true
-	_meter(f)
+	meter.step(f)
 	if not tuning.on:
 		return
 	if f.state != BossFight.State.IDLE:
@@ -54,8 +49,7 @@ func step(f: BossFight, moves: KronkMoves, target: Vector2) -> void:
 			_recover(f, moves, target)
 		BossFight.State.ACTIVE:
 			if f.t == 1 and f.attack.id in moves.tuning.reach_attacks:
-				drops += 1
-				miss_m += target.distance_to(f.origin)
+				meter.drop(target, f.origin)
 			speed = 0.0
 		_:
 			speed = 0.0
@@ -69,6 +63,15 @@ func _unsee(r: BossReactions) -> void:
 		if row.seen >= 0 and row.on in tuning.fresh:
 			row.seen = -1
 			unseen += 1
+
+
+## KronkHook: his blow was just parried and cut short. The recovery is set back by reel_s: he
+## reels (the view's stagger) and the whole of it is the punish window.
+func reel(f: BossFight) -> void:
+	if not tuning.on or f.brain == null or f.state != BossFight.State.RECOVER:
+		return
+	f.t -= BossAttack.ticks(tuning.reel_s)
+	reels += 1
 
 
 ## Ticks of a row's tell left after its ring (a reach row) or its aim stops following.
@@ -118,6 +121,9 @@ func _begin(f: BossFight, moves: KronkMoves, target: Vector2, reach: bool) -> vo
 
 
 func _recover(f: BossFight, moves: KronkMoves, target: Vector2) -> void:
+	if f.t < 0:  # reeling from a parry: he neither turns nor walks
+		_brake(moves.tuning)
+		return
 	var to: Vector2 = target - f.body.pos
 	if to.length() > 0.01:
 		var rate: float = BossTurn.dps(f) * tuning.turn_k
@@ -157,33 +163,10 @@ func _cancel(f: BossFight) -> void:
 	cancels += 1
 
 
-func _meter(f: BossFight) -> void:
-	var live: bool = (
-		f.state
-		in [
-			BossFight.State.IDLE,
-			BossFight.State.WINDUP,
-			BossFight.State.ACTIVE,
-			BossFight.State.RECOVER
-		]
-	)
-	if live and _was != Vector2.INF:
-		live_ticks += 1
-		var turned: bool = absf(_was_face.angle_to(f.body.facing)) > 0.002
-		if f.body.pos.distance_to(_was) < 0.002 and not turned:
-			still_ticks += 1
-	_was = f.body.pos
-	_was_face = f.body.facing
-
-
 func telemetry() -> Dictionary:
-	return {
-		"still_share": snappedf(float(still_ticks) / float(maxi(live_ticks, 1)), 0.001),
-		"cancels": cancels,
-		"unseen": unseen,
-		"drops": drops,
-		"drop_miss_m": snappedf(miss_m / float(maxi(drops, 1)), 0.01),
-	}
+	var out: Dictionary = meter.telemetry()
+	out.merge({"cancels": cancels, "unseen": unseen, "reels": reels})
+	return out
 
 
 func write_state(out: StreamPeerBuffer) -> void:

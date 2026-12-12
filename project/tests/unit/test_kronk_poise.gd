@@ -1,7 +1,8 @@
 extends GutTest
 ## Kronk's stance in the duel (kronk.json duel.stance, n38 gap 4): laid over bosses.json's row on
 ## the fight's first tick under --boss-brain only, so a stream of hits wears it down slowly and a
-## parry and the hits in the punish window after it are what break him.
+## parry and the hits in the punish window after it are what break him; a parried blow staggers
+## him (press.reel_s) inside the punish window.
 
 var _t: KronkTuning = KronkTuning.shipped()
 
@@ -40,3 +41,32 @@ func test_without_the_brain_the_stance_is_the_bases() -> void:
 	var f: BossFight = _fight(false)
 	var base: BossSpec = BossSpec.shipped(&"kronk")
 	assert_eq(f.spec.stance, base.stance)
+
+
+func test_a_parried_blow_staggers_him_inside_the_punish_window() -> void:
+	var f: BossFight = _fight(true)
+	var p: KronkPress = (f.moves as KronkMoves).press
+	f.begin(f.spec.attacks[&"claw_jab"], Vector2(4.0, 0.0))
+	var tick: int = 1
+	while f.state != BossFight.State.ACTIVE:
+		tick += 1
+		@warning_ignore("return_value_discarded")
+		f.step(tick, Vector2(4.0, 0.0), 0.6)
+	f.cut_short()  # the parry (BossStance.meet)
+	p.reel(f)
+	var reel: int = roundi(p.tuning.reel_s * 60.0)
+	assert_eq(f.t, -reel, "set back by reel_s")
+	assert_eq(p.reels, 1)
+	var ticks: int = 0
+	while f.state == BossFight.State.RECOVER:
+		tick += 1
+		ticks += 1
+		@warning_ignore("return_value_discarded")
+		f.step(tick, Vector2(4.0, 0.0), 0.6)
+	assert_eq(ticks, f.attack.recovery + reel, "he reels, then recovers")
+	f.state = BossFight.State.RECOVER
+	f.t = -10
+	var hp: float = f.body.hp
+	@warning_ignore("return_value_discarded")
+	f.hurt(10.0)
+	assert_almost_eq(hp - f.body.hp, 10.0 * f.attack.punish_k, 0.001, "all of it is the punish")

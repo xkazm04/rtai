@@ -157,8 +157,12 @@ func test_off_the_ring_is_fixed_at_the_pick_and_he_stands() -> void:
 		_step(at)
 	assert_eq(_fight.origin, first)
 	assert_eq(_fight.body.pos, Vector2.ZERO)
-	assert_gt(_moves.press.live_ticks, 0, "the meter still counts")
-	assert_eq(_moves.press.still_ticks, _moves.press.live_ticks, "he neither walked nor turned")
+	assert_gt(_moves.press.meter.live_ticks, 0, "the meter still counts")
+	assert_eq(
+		_moves.press.meter.still_ticks,
+		_moves.press.meter.live_ticks,
+		"he neither walked nor turned"
+	)
 
 
 func test_a_swing_seen_mid_blow_is_let_go_so_he_answers_what_he_sees_once_free() -> void:

@@ -76,6 +76,7 @@ var quake_radius_m: float = 4.6
 var quake_damage: float = 8.0
 var storm_lurch_cd_k: float = 0.6
 var storm_spin_k: float = 2.0
+var storm_crouch_ticks: int = 0
 ## A blow that cost Rivet hp throws him (`shove`): how far for a heavy and a quick one, how fast.
 var shove_heavy_m: float = 3.0
 var shove_quick_m: float = 1.2
@@ -123,6 +124,7 @@ static func from_table(t: DataTable) -> KronkTuning:
 	s.quake_damage = t.num(st, "quake_damage")
 	s.storm_lurch_cd_k = t.num(st, "lurch_cd_k")
 	s.storm_spin_k = t.num(st, "halo_spin_k")
+	s.storm_crouch_ticks = BossAttack.ticks(t.num(st, "crouch_s"))
 	var a: Dictionary = t.object(t.raw, "adapt")
 	s.adapt_gain = t.num(a, "gain")
 	s.adapt_loss = t.num(a, "loss")
