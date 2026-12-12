@@ -126,3 +126,26 @@ shortens the time to the same break; it is not an event a player feels the momen
   for 1.4 s. On foot, a hugging shooter at 1.6 m gets the general's blade across his muzzle (the parry pose, sparks),
   then the cut. Both read at normal speed.
 - Draw order: the suit now draws over a Rivet who is north of it (z +RigDepthSort.STEP; render only).
+- Shooters (c2, kite / orbit s1-2, regression check): kite 0/2, 265 hp, 9 deaths (n37 final 210, 8); orbit 0/2, 225.5,
+  8 (213.5, 7). They still lose, a little harder (the dash lands moving; the shield rounds are the same). Scenarios
+  --changed: 37 ran, all ok; corpse_horde's step budget "not judged" (machine never went quiet; not mine).
+
+## Cycle 3 (02:25-) the suit keeps room off the wall; the backhand has its own tell
+
+Design idea, from the c2 contact sheet (one frame every 2 s of a human-bot fight): the fight keeps ending up pressed
+against the parade wall at the top of the floor (KrumpSight keeps him 4 m inside the floor's bounds, but those bounds
+include the hub strip behind the wall, so the wall face is inside). And the jab, the cross and the backhand all showed
+the same cocked-fist tell: the backhand (170 degrees, the answer to a Rivet at his side or back) could not be told from
+the jab (80 degrees in front). Built: `KrumpStride.room_from` (cover within 2.5 m of the suit's skin pushes his walk and
+breath off it, up to 0.8 of his pace; KrumpHook feeds it the arena's boxes), and the backhand's tell is the sweep pose
+(the shield arm flung out wide). Rejected: shrinking `inner` by the wall (arena-specific, and it would not move him off
+the crates in the middle either).
+- unit 132/132 krump.
+- c3 numbers (`evidence/bosses/n38-c3-krump.json`): humanduel 3/3, 46.1 s, 129.9 hp, 2 deaths, entropy 2.769, react 6.9 t,
+  dead 35/29/16/2; duel 3/3, 46.8 s, 13.3 hp, 0. Reels 2-4 a fight on both.
+- Film (`build/film/c3-room`, human bot seed 2, contact sheet every 2 s): the opening still happens under the parade wall
+  (he spawns there and is in a blow most of the time, so the room push rarely acts), but the middle and end of the fight
+  are now on open floor (in c2 at the same seed the last 8 s were pinned to the wall). Small, kept. The backhand's tell is
+  now the arm flung out, a different shape from the jab's cocked fist.
+- NEW worst thing (numbers): the human-bot fight is down to 46 s (brief: keep 50-65 s, add no health). The reel's 1.5x on
+  top of its free window shortens every fight. Next cycle: the reel stays an event, its damage factor goes.

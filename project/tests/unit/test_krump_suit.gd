@@ -138,3 +138,19 @@ func test_after_the_lock_nothing_moves() -> void:
 func test_led_and_heavy_blows_are_not_tracked() -> void:
 	_tell(&"stomp", Vector2(6, 0))
 	assert_false(_moves.suit.windup.tracks(_fight), "the stomp keeps its tell")
+
+
+func test_cover_close_by_pushes_his_walk_off_it() -> void:
+	var wall: Array[Rect2] = [Rect2(Vector2(-10, -3), Vector2(20, 1))]  # its face at y -2
+	var room_m: float = BossAttack.opt(_table.stride, "room_m", 0.0)
+	var r: float = _fight.body.radius_m
+	var push: Vector2 = _stride.room_from(wall, Vector2(0, -2 + r + room_m * 0.5), r)
+	assert_almost_eq(push, Vector2(0, 0.5), Vector2(0.001, 0.001), "half way into room_m: half")
+	var far: Vector2 = _stride.room_from(wall, Vector2(0, -2 + r + room_m + 0.1), r)
+	assert_eq(far, Vector2.ZERO, "beyond room_m nothing")
+	_stride.room = Vector2(0, 1)
+	var r2: BossRead = BossRead.new()
+	r2.dist = 12.0
+	r2.rel = Vector2(12, 0)
+	var want: Vector2 = _stride.wanted(_fight, r2, 3.2)
+	assert_gt(want.y, 0.0, "his walk bends off the wall")

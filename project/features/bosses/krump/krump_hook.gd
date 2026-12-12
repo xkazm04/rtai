@@ -59,14 +59,7 @@ func step(stage: ArenaStage, _tick: int) -> void:
 	_moves.sight.home_way = (
 		KrumpSight.route(stage.walls, b.pos, _boss.origin, b.radius_m) if lost else Vector2.ZERO
 	)
-	if not _moves.ejected:  # n38: a parried cross or a slipped stomp makes the suit reel
-		var parry: int = _boss.stance.parry_tick if _boss.stance != null else -1
-		@warning_ignore("return_value_discarded")
-		_moves.suit.reel.step(_fight, parry)
-	if _moves.ejected and _landed:  # n38: a point-blank gun is batted aside
-		@warning_ignore("return_value_discarded")
-		_moves.fence.deflect.step(stage.arena, _fight, _moves.fence, stage.shots_fired != _shots)
-	_shots = stage.shots_fired
+	_n38(stage, duel)
 	if _moves.fence.covered():  # his blade takes what comes at his front this tick
 		_fight.body.exposed = false
 	if _moves.ejected and not _landed and duel:
@@ -74,6 +67,22 @@ func step(stage: ArenaStage, _tick: int) -> void:
 		var floor: Rect2 = _boss.bounds
 		_fight.body.pos = KrumpLanding.pick(_moves, _fight.body, stage.walls, floor, _rivet.pos)
 		_prev = _fight.body.pos
+
+
+## n38: the suit keeps off cover and reels from perfect defence; on foot a point-blank gun is
+## batted aside.
+func _n38(stage: ArenaStage, duel: bool) -> void:
+	var b: Fighter = _fight.body
+	if not _moves.ejected and duel and stage.walls != null:
+		_moves.suit.stride.room = _moves.suit.stride.room_from(stage.walls.boxes, b.pos, b.radius_m)
+	if not _moves.ejected:
+		var parry: int = _boss.stance.parry_tick if _boss.stance != null else -1
+		@warning_ignore("return_value_discarded")
+		_moves.suit.reel.step(_fight, parry)
+	if _moves.ejected and _landed:
+		@warning_ignore("return_value_discarded")
+		_moves.fence.deflect.step(stage.arena, _fight, _moves.fence, stage.shots_fired != _shots)
+	_shots = stage.shots_fired
 
 
 func telemetry() -> Dictionary:

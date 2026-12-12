@@ -743,6 +743,16 @@
           ],
           "type": "object"
         },
+        "room_k": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "room_m": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        },
         "stalk_k": {
           "maximum": 2,
           "minimum": 0,

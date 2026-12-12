@@ -42,7 +42,9 @@ func back(f: BossFight, brain: BossBrain, tempo: KrumpTempo, ejected: bool) -> v
 	if ejected or not stride.on():
 		tempo.step_back(f, brain)
 		return
-	stride.drive(f, tempo.back_vel(f, brain))
+	var mps: float = BossAttack.opt(f.spec.brain, "move_mps", f.spec.move_mps)
+	var room: Vector2 = stride.room * stride.num("room_k", 0.0) * mps
+	stride.drive(f, tempo.back_vel(f, brain) + room)
 	breath_ticks += 1
 
 

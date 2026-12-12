@@ -37,6 +37,8 @@ func test_each_tell_has_its_own_body() -> void:
 	assert_eq(_in(&"stomp", w), Vector2i(moves, KrumpSuitSheet.Move.STOMP), "the raised foot")
 	assert_eq(_in(&"fist_jab", w), Vector2i(hurt, KrumpSuitSheet.Hurt.COIL), "the cocked fist")
 	assert_eq(_in(&"megaphone", w), Vector2i(moves, KrumpSuitSheet.Move.BELLOW))
+	var arm: Vector2i = Vector2i(moves, KrumpSuitSheet.Move.SWEEP)
+	assert_eq(_in(&"backhand", w), arm, "the arm flung wide: not the jab's fist")
 
 
 func test_the_blow_and_its_opening() -> void:

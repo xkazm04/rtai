@@ -6,8 +6,10 @@ extends RefCounted
 ## stop is a plant. It CUTS OFF: it walks at where Rivet will be (his velocity x the time to get
 ## there, at most lead_s), so a circle round it is met ahead, not followed. It changes GEAR: inside
 ## stalk_m it stalks (stalk_k of its walk, sliding to the side Rivet circles to, cut_k), a Rivet
-## getting away (closing faster than away_mps) gets a surge (surge_k), else it strides. The jet
-## dash stays the shared mover's. Sim state: hashed through KrumpMoves.write_state.
+## getting away (closing faster than away_mps) gets a surge (surge_k), else it strides. It keeps
+## ROOM: cover within room_m of its skin pushes its walk off it (room_k of its pace), so the duel
+## is not fought pinned to the parade wall. The jet dash stays the shared mover's. Sim state:
+## hashed through KrumpMoves.write_state.
 
 enum Gear { STALK, STRIDE, SURGE }
 
@@ -16,6 +18,8 @@ var gear: Gear = Gear.STRIDE
 ## Telemetry: ticks in each gear, and the metres the cut-off led him off the straight line.
 var ticks_by: Array[int] = [0, 0, 0]
 var cut_m: float = 0.0
+## The push off nearby cover this tick (length 0..1; KrumpHook sets it from the arena's boxes).
+var room: Vector2 = Vector2.ZERO
 var _cfg: Dictionary = {}
 var _side: float = 1.0
 
@@ -70,7 +74,7 @@ func wanted(f: BossFight, read: BossRead, keep: float) -> Vector2:
 		if absf(read.orbit_dps) >= num("cut_dps", 30.0):
 			_side = signf(read.orbit_dps)
 		move += (read.rel / maxf(read.dist, 0.01)).orthogonal() * _side * num("cut_k", 0.0)
-	return move.limit_length(1.0) * mps * k
+	return (move + room * num("room_k", 0.0)).limit_length(1.0) * mps * k
 
 
 ## STALK inside stalk_m (unless he is getting away), SURGE on a Rivet getting away, else STRIDE.
@@ -87,6 +91,21 @@ func pick_gear(read: BossRead) -> Gear:
 func cut_off(read: BossRead, mps: float) -> Vector2:
 	var t: float = minf(read.dist / maxf(mps, 0.5), num("lead_s", 0.0))
 	return read.rel + read.vel * t
+
+
+## The push off `boxes` for a body at `at` with `radius` (m): away from each box nearer than
+## room_m to its skin, stronger the nearer, at most 1.
+func room_from(boxes: Array[Rect2], at: Vector2, radius: float) -> Vector2:
+	var room_m: float = num("room_m", 0.0)
+	var push: Vector2 = Vector2.ZERO
+	if room_m <= 0.0:
+		return push
+	for box: Rect2 in boxes:
+		var off: Vector2 = at - at.clamp(box.position, box.end)
+		var gap: float = off.length() - radius
+		if off.length() > 0.01 and gap < room_m:
+			push += off.normalized() * (1.0 - maxf(gap, 0.0) / room_m)
+	return push.limit_length(1.0)
 
 
 func num(key: String, fallback: float) -> float:
