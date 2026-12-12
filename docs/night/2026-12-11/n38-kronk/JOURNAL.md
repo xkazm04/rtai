@@ -271,3 +271,19 @@ before).
 - n38-c10f, kite seeds 1-2: still_share 0.45 -> 0.34-0.37; taken 244 (c6f 255, base 245); 4 deaths (3); 1 of 2
   downed (1 of 2). Kiting stays the slow way.
 - n38-c10, humanduel seeds 1-3: ttk 72.8, taken 186.9, 3 deaths, still_share 0.35-0.36 (noise against c6).
+
+## 04:30 cycle 10: a parried giant stumbles (commit after 2db9b9ffc)
+
+Seen in a duel take (`build/take/duel2`, a jab parried at t466, Kronk seen from behind): the reel barely
+showed. A 30 px lean away from Rivet is hard to see on a body facing away. Design idea: a stagger is a step, not
+a lean. `press.stumble_m` 0.8: over the first quarter second of the reel he stumbles 0.8 m back off Rivet in the
+sim, so the legs take a heavy step. The trunk now rocks 40 px, sinks 24 px and shakes 9 px. The parrier has to
+step in after him to punish, which is the follow-up the brief asks for.
+- n38-c11 (duel, humanduel seeds 1-3), c6 in brackets: duel ttk 68.4 (67.5), taken 37.1 (32.2), 0 deaths;
+  humanduel ttk 71.2 (70.4), taken 193.2 (174.5), 4 deaths (4). Within noise.
+
+Considered and not built: a roll straight through a melee blow (`was_met` and not landed) earning the same reel
+as a parry. It would answer gap 4's "perfect dodge opens a window". But the bots roll frame-exact (the orbit bot
+rolled 143 of 161 sweeps at n37), so roll spam would become the strongest style. Lane x-defence is building the
+shared perfect-dodge reward behind `--defence-pays`, and a Kronk copy would double it at the merge. Left for the
+owner (calls).
