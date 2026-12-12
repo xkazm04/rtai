@@ -25,7 +25,9 @@ var _vel: Vector3 = Vector3.ZERO
 var _set: bool = false
 
 
-func step(pose: Vector3, ticks: int, rigid: bool) -> void:
+## `pinned`: over the floor it is exactly at the pose (a hunting ring: its shadow must be where
+## the blow will land), only its height swings on the cable.
+func step(pose: Vector3, ticks: int, rigid: bool, pinned: bool = false) -> void:
 	if rigid or not _set:
 		at = pose
 		_vel = Vector3.ZERO
@@ -34,6 +36,9 @@ func step(pose: Vector3, ticks: int, rigid: bool) -> void:
 	for i: int in ticks:
 		_vel = _vel * KEEP + (pose - at) * STIFF
 		at += _vel
+	if pinned:
+		at = Vector3(pose.x, pose.y, at.z)
+		_vel = Vector3(0.0, 0.0, _vel.z)
 
 
 ## One view frame of `f` (`ticks` sim ticks on): where the magnet `m` has swung to and how it
@@ -41,7 +46,8 @@ func step(pose: Vector3, ticks: int, rigid: bool) -> void:
 func follow(f: BossFight, m: KronkMagnet, ticks: int) -> void:
 	dead = m != null and m.jammed(f.now())
 	var rigid: bool = f.state == BossFight.State.ACTIVE or (m != null and m.stuck)
-	step(KronkPoses.limp(f) if dead else KronkPoses.magnet(f), ticks, rigid)
+	var hunting: bool = f.state == BossFight.State.WINDUP and KronkPoses.hitch_at(f) > 0
+	step(KronkPoses.limp(f) if dead else KronkPoses.magnet(f), ticks, rigid, hunting and not dead)
 	flash = 0.0
 	if m != null and m.hit_tick >= 0:
 		flash = clampf(1.0 - float(f.now() - m.hit_tick) / 8.0, 0.0, 1.0)

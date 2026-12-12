@@ -118,7 +118,11 @@ func test_the_stride_and_the_magnet_are_hashed_only_under_the_brain() -> void:
 	_run(Vector2(9.0, 0.0), 1)
 	var used: StreamPeerBuffer = StreamPeerBuffer.new()
 	_moves.write_state(used)
-	assert_eq(used.get_size() - fresh.get_size(), 32 + 12, "the stride's 32 bytes, the magnet's 12")
+	assert_eq(
+		used.get_size() - fresh.get_size(),
+		32 + 12 + 20,
+		"the stride's 32 bytes, the magnet's 12, the press's 20 (n38)"
+	)
 
 
 func test_after_a_heavy_blow_the_next_pick_waits_only_the_heavy_gap() -> void:

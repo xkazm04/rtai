@@ -22,6 +22,7 @@ func before_each() -> void:
 
 ## Plays `id` to the end of its recovery on a Rivet who stays at `stand`.
 func _play(id: StringName, aim: Vector2, stand: Vector2) -> void:
+	_fight.body.pos = Vector2.ZERO  # n38: he walks on through a tell; each play starts here
 	_fight.begin(_fight.spec.attacks[id], aim)
 	while _fight.state != BossFight.State.IDLE:
 		_tick += 1
@@ -57,10 +58,11 @@ func test_with_the_hook_a_parried_blow_does_not_count() -> void:
 func test_a_blow_he_got_out_of_is_dropped_but_never_gone() -> void:
 	var jab: BossAttack = _fight.spec.attacks[&"claw_jab"]
 	var base: float = jab.weight
-	_play(&"claw_jab", Vector2(4.0, 0.0), Vector2(0.0, 30.0))
+	var out: Vector2 = Vector2(0.0, 7.6)  # past the lane's end, near enough not to be let go (n38)
+	_play(&"claw_jab", Vector2(4.0, 0.0), out)
 	assert_almost_eq(jab.weight, base * (1.0 - _t.adapt_loss), 0.0001)
 	for i: int in 6:
-		_play(&"claw_jab", Vector2(4.0, 0.0), Vector2(0.0, 30.0))
+		_play(&"claw_jab", Vector2(4.0, 0.0), out)
 	assert_almost_eq(jab.weight, base * _t.adapt_least, 0.0001, "never under `least`")
 
 

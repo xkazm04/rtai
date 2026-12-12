@@ -262,6 +262,63 @@
       ],
       "type": "object"
     },
+    "press": {
+      "additionalProperties": false,
+      "properties": {
+        "cancel_cd_s": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
+        "cancel_m": {
+          "maximum": 50,
+          "minimum": 0,
+          "type": "number"
+        },
+        "lock_s": {
+          "additionalProperties": {
+            "maximum": 5,
+            "minimum": 0,
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "on": {
+          "type": "boolean"
+        },
+        "ring_mps": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "turn_k": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "walk_from_k": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "walk_k": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "cancel_cd_s",
+        "cancel_m",
+        "lock_s",
+        "on",
+        "ring_mps",
+        "turn_k",
+        "walk_from_k",
+        "walk_k"
+      ],
+      "type": "object"
+    },
     "pull": {
       "additionalProperties": false,
       "properties": {
@@ -508,6 +565,7 @@
     "heaps",
     "lasting",
     "magnet",
+    "press",
     "pull",
     "reach",
     "schema",
