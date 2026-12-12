@@ -149,3 +149,49 @@ the gauge: the members were sorted by raw angle, so a clump straddling the 0 / 2
 half-metre step of Rivet's handed a member another slot; and nothing preferred the slot a member already
 had, so a runner half-way round could be turned back when a mate fell. Now the order starts after the
 widest gap between members and a changed slot costs as much as walking it (`KEEP_GAIN`).
+Film (`gtai-masters/n39/squad/02_before_after_wave3_s39.mp4`, seed 39, the same 19 s of wave 3, base |
+on): on, a cop is west of Rivet 3 s into the wave, and from 7 s there are cops west, north, east and
+south-east with crossing aim lines; base, the wave stays north-east of him (the one man west is the SWAT
+pair's flanker). Stills `04_pair_wave3_7s.png`, `05_pair_wave3_9s.png`.
+
+## Cycle 5 (23:45-00:00): a broken member falls back behind its mates. REVERTED
+
+Base: a member whose morale breaks (`EnemyBrain.break_morale`, PANIC) runs 4 m straight away from Rivet
+every plan, each on its own line; the patrol cops (morale 0.5) all break in the same second. Tried
+`SquadRegroup`: under the flag it ran to 2 m behind the middle of the unbroken mates standing deeper than
+it, and as before when nobody was behind it. Measured over eight seeds (gauge: a panicking member's
+distance to its nearest mate that still fights): base 5.08 m, with regroup 4.96 m. Nothing: by the time the
+cops break, the mates that have not broken are in FRONT of them (thugs, riot wall), so the rule almost
+never finds anyone to fall back behind. Not visible, not better: the file, its three tests and the line in
+`SquadMind.velocity` are gone again, and the gauge's counter with them (the numbers are here). What would work is a wave-level rally
+point (everyone who breaks runs to one spot up the street and comes again together); not built.
+
+## Eight seeds, five waves each (39 2026 11 7 404 77 1234 555), base against cycles 1-4 (+ the reverted regroup)
+
+| run | idle | idle 1 s streak | arcs of 8 | surround | lane blocked | rounds through mate | rounds | rounds per 100 armed ticks | deflects | rounds into the guard after | Rivet hp lost |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| base | 0.095 | 0.031 | 2.72 | 0.087 | 0.246 | 0.266 | 1641 | 1.48 | 193 | 120 | 1040 |
+| cycles 1-4 (+ regroup) | 0.096 | 0.027 | 3.05 | 0.147 | 0.222 | 0.115 | 1258 | 1.23 | 136 | 3 | 906 |
+
+Read honestly: the surround is 1.7 times the base and still only 15 % of the time three or more foes are
+near; the wave fires 17 % fewer rounds per armed tick and the bot loses 13 % less hp, so with the flag on
+the street is a little EASIER on hp while it is harder to keep everyone in front. The generic "answered"
+share after a parry is 0.33 against 0.40 with no event: only the members in the arc change, and a sidestep
+is not a turn of 69 degrees, so that column does not see it; the rounds-into-the-guard column does.
+
+## Cycle 6 (00:00-00:15): only members that go to a slot take one
+
+Cause of the thin ring (motion histogram, eight seeds): 36 % of the in-sight foe-ticks belong to
+signature kinds that never look at their slot (the riot wall, the SWAT pair, the planted gunner, the
+shield screen, turrets), yet each of them was handed a bearing, so the ring had holes exactly where it
+was meant to close. Now `SquadSlots.steerable` gives slots only to members that go there: the strafers,
+the thug's waiting circle and the contractor, whose 40 degree shift between bursts (`FoeSigShift`) now
+goes the way round that leads to its slot instead of by id parity. The others keep their own ground.
+
+| run (8 seeds x 5 waves) | idle | idle 1 s streak | arcs of 8 | surround | lane blocked | rounds through mate | rounds per 100 armed ticks | deflects | rounds into the guard after | parry answered / control | Rivet hp lost |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| base | 0.095 | 0.031 | 2.72 | 0.087 | 0.246 | 0.266 | 1.48 | 193 | 120 | 0.29 / 0.40 | 1040 |
+| final (cycles 1-4, 6) | 0.090 | 0.020 | 3.09 | 0.171 | 0.210 | 0.106 | 1.22 | 155 | 8 | 0.37 / 0.36 | 869 |
+
+Quest 1 with the flag on: `tests/integration/test_quest1_squad_tactics.gd` plays collect-call with the bot
+from the dumpster to "paid", every quest check holds (19308 ticks).

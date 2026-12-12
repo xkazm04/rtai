@@ -44,6 +44,8 @@ static func _next_spot(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> Vect
 	var ring: float = e.arch.preferred_m
 	var arm: Vector2 = offset.normalized() * clampf(offset.length(), ring - 1.0, ring + 1.0)
 	var angle: float = deg_to_rad(e.arch.sig.shift_deg) * e.strafe_sign
+	if pit.tactics != null:  # n39 --squad-tactics: shift toward its slot
+		angle = absf(angle) * pit.tactics.slots.side(e, pit)
 	for turn: float in [angle, -angle]:
 		var spot: Vector2 = pit.rivet_pos + arm.rotated(turn)
 		if pit.bounds.has_point(spot) and map.clear_line(spot, pit.rivet_pos):

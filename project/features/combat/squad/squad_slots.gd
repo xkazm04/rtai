@@ -22,6 +22,8 @@ const RUN_MIN_M: float = 5.0
 ## What a change of a member's slot costs in the match, per radian, next to a radian of walking:
 ## a runner half-way round is not turned back because a mate fell or Rivet took two steps.
 const KEEP_GAIN: float = 1.0
+## Weapons whose carrier is driven by its own step (FoeRocket, FoeTurret, FoeWalker).
+const OWN_GROUND: Array[StringName] = [&"rocket", &"turret_gun", &"war_cannon"]
 
 var _bearing: Dictionary[int, float] = {}
 var _runs: Dictionary[int, bool] = {}
@@ -102,13 +104,36 @@ func waypoint(e: EnemyAgent, pit: EnemyPit) -> Vector2:
 	return pit.rivet_pos + Vector2.from_angle(a) * r
 
 
+## A member that goes where its slot is: it strafes (no signature of its own), or its signature
+## asks the slots (the thug's waiting circle, the contractor's shift). The planted, walled,
+## paired and mounted kinds keep their own ground and take no slot from the others.
+static func steerable(e: EnemyAgent, roster: EnemyRoster) -> bool:
+	var a: EnemyRoster.Archetype = e.arch
+	if a.speed_mps <= 0.0 or a.id == &"shield_robot" or a.weapon.id in OWN_GROUND:
+		return false
+	if a.sig == null or not FoeSig.on(roster, a.id):
+		return true
+	return a.sig.kind == &"charge" or a.sig.kind == &"shift"
+
+
+## +1 or -1: the way round Rivet (the bearing grows or shrinks) that leads `e` to its slot; its
+## own strafe side when it has no slot or stands on it.
+func side(e: EnemyAgent, pit: EnemyPit) -> float:
+	if not _bearing.has(e.id):
+		return e.strafe_sign
+	var err: float = angle_difference((e.pos - pit.rivet_pos).angle(), _bearing[e.id])
+	return e.strafe_sign if absf(err) < WEAVE_RAD else signf(err)
+
+
 ## The members that see Rivet from inside RANGE_M, in their order round him, starting after the
 ## widest gap between two of them (a clump is never split by where the angle wraps). `at` gets
 ## each one's bearing from him.
 static func _members(pit: EnemyPit, at: Dictionary[int, float]) -> Array[EnemyAgent]:
 	var found: Array[EnemyAgent] = []
 	for e: EnemyAgent in pit.agents:
-		if e.alive() and e.sees and e.pos.distance_to(pit.rivet_pos) <= RANGE_M:
+		if not e.alive() or not e.sees or not steerable(e, pit.roster):
+			continue
+		if e.pos.distance_to(pit.rivet_pos) <= RANGE_M:
 			found.append(e)
 			at[e.id] = fposmod((e.pos - pit.rivet_pos).angle(), TAU)
 	found.sort_custom(
