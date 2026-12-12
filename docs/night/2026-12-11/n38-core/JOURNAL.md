@@ -56,8 +56,8 @@ by its own number, then film.
 
 ### C1 measured and filmed, 02:05-02:25
 
-Base (`n38-base`, int-n38 + the gauges, seeds 1-2, zones off) is in `evidence/bosses/n38-base-*.json`; the table
-is `node tools/bosses/regress.mjs --labels=n38-base`. What the new gauges say about the base:
+Base (`n38-core-base`, int-n38 + the gauges, seeds 1-2, zones off) is in `evidence/bosses/n38-core-base-*.json`; the table
+is `node tools/bosses/regress.mjs --labels=n38-core-base`. What the new gauges say about the base:
 - **Torque against a kiter: lost target 92 %.** Out of his reach he does not follow (gap 2 in its purest form);
   his hugger keeps him in a 4 s lock ten times in two fights (gap 4). Kronk's kiter: 4.4 s locks; Servo's
   kiter 3.6 s (his long bands count the kiter as in reach).

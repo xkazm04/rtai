@@ -1,7 +1,7 @@
 {
   "schema": "gtai.boss-feel/1",
   "boss": "krump",
-  "label": "n38-base",
+  "label": "n38-core-base",
   "seeds": [
     1,
     2
