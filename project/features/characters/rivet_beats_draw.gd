@@ -9,6 +9,14 @@ extends RefCounted
 const GLOW: NodePath = ^"feel_glow"
 const SHAPE: StringName = &"beat_shape"
 const NO_SHAPE: Vector3 = Vector3(0.0, 1.0, 1.0)
+## The boss pitch's unarmed walk, run and knock grids are painted 27 % brighter and pinker than
+## every other sheet of his (means (117, 76, 59) against (92, 63, 44)): filmed, he turned pink
+## copper whenever he walked with the claw out. The factor per channel that levels the means.
+const GRADE: Dictionary[String, Color] = {
+	"p55/rivet_walk8.png": Color(0.79, 0.83, 0.75),
+	"p55/rivet_run8.png": Color(0.78, 0.83, 0.75),
+	"p55/rivet_knock.png": Color(0.78, 0.82, 0.73),
+}
 const SHADER: Shader = preload("res://features/characters/rivet_collar_glow.gdshader")
 
 static var _mat: ShaderMaterial = null
@@ -32,10 +40,20 @@ static func card(rig: CutRig, item: Sprite2D) -> void:
 	var feel: RivetBeats = of(rig)
 	if feel == null:
 		return
+	grade(item)
+	lean(rig, item)
 	if feel.beat != RivetBeats.Beat.NONE and not rig.dead:
-		lean(rig, item)
 		item.global_position += RivetBeatPose.slide(feel) * CharacterRigs.PX_PER_M
 	glow(item, RivetBeatPose.glow(feel) if item.self_modulate.a > 0.0 and not rig.dead else 0.0)
+
+
+## Levels a sheet painted off his colours (GRADE); the alpha is the guard pose's and stays.
+static func grade(item: Sprite2D) -> void:
+	var path: String = str(item.get_meta(RivetFrames.ON, ""))
+	var tint: Color = GRADE.get(path.trim_prefix(RivetStrips.DIR), Color.WHITE)
+	var now: Color = item.self_modulate
+	if now.r != tint.r or now.g != tint.g or now.b != tint.b:
+		item.self_modulate = Color(tint.r, tint.g, tint.b, now.a)
 
 
 ## Shears and sizes `item` (placed, its origin on the boot line) by the beat.
@@ -43,15 +61,18 @@ static func lean(rig: CutRig, item: Node2D) -> void:
 	reshape(item, shape(rig))
 
 
-## The beat as (shear in radians, x factor, y factor); NO_SHAPE while nothing plays.
+## The beat and his sway as (shear in radians, x factor, y factor); NO_SHAPE at rest.
 static func shape(rig: CutRig) -> Vector3:
 	var feel: RivetBeats = of(rig)
-	if feel == null or feel.beat == RivetBeats.Beat.NONE or rig.dead:
+	if feel == null or rig.dead:
 		return NO_SHAPE
 	var size: Vector2 = RivetBeatPose.scale(feel)
 	if rig.clips.rolling():  # the roll ball only pops: a shear would bend its spin
 		return Vector3(0.0, size.x, size.x)
-	var d: Vector2 = RivetBeatPose.push(feel) / maxf(RivetLean.SNAP_REF * height_m(), 0.01)
+	var push: Vector2 = RivetBeatPose.push(feel)
+	if rig.clips.strike_t < 0.0:  # a strike has its own lean (RivetLean) and the beat's
+		push += feel.sway
+	var d: Vector2 = push / maxf(RivetLean.SNAP_REF * height_m(), 0.01)
 	var shear: float = atan(clampf(d.x, -0.6, 0.6))
 	var tall: float = size.x * size.y * (1.0 - clampf(d.y, -0.5, 0.5)) / cos(shear)
 	return Vector3(shear, size.x, tall)

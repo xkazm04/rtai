@@ -63,6 +63,15 @@ func test_flag_on_a_new_guard_press_blocks_again_and_cuts_the_swing() -> void:
 	assert_eq(_stage.pilot.melee.combo.phase(), MeleeCombo.Phase.NONE, "and is cut short")
 
 
+func test_draw_only_keeps_the_input_as_before() -> void:
+	LaunchArgs.parse(["--rivet-feel=draw"])
+	assert_true(RivetBeats.on(), "the body plays")
+	_drive(_guard)
+	_drive(_guard | _strike)
+	assert_eq(_stage.pilot.melee.combo.starts, 0, "the press is lost, as on the base")
+	assert_true(_stage.pilot.guard.up())
+
+
 func test_the_umbrella_turns_it_on_and_the_lane_flag_can_turn_it_off() -> void:
 	LaunchArgs.parse(["--n39=on"])
 	assert_true(RivetBeats.on())

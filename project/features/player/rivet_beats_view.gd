@@ -7,6 +7,8 @@ extends Node
 ## A blow that costs this much hp tips him all the way; a round tips him LIGHT of that.
 const HEAVY_HP: float = 20.0
 const LIGHT: float = 0.35
+## A step longer than this in one tick is a respawn or a warp, not motion (m).
+const WARP_M: float = 1.0
 
 var feel: RivetBeats = RivetBeats.new()
 var _arena: CombatArena
@@ -23,6 +25,8 @@ var _melee_blocks: int = 0
 var _starts: int = 0
 var _hp: float = 0.0
 var _rolling: bool = false
+var _pos: Vector2 = Vector2.ZERO
+var _step: Vector2 = Vector2.ZERO
 ## A signal started a beat inside this tick: it draws its first tick before it ages.
 var _fresh: bool = false
 
@@ -35,6 +39,7 @@ static func attach(layer: Node, arena: CombatArena, rigs: CharacterRigs) -> Rive
 	view._arena = arena
 	view._rigs = rigs
 	view._hp = arena.rivet.hp
+	view._pos = arena.rivet.pos
 	view.process_priority = 10  # before PlayerGuardView (11) asks for the guard's row
 	layer.add_child(view)
 	return view
@@ -57,10 +62,14 @@ func _process(_delta: float) -> void:
 	_tick = _arena.tick
 	if elapsed > 0:
 		_poll()
+		_drift(_arena.rivet, elapsed)
 		for i: int in elapsed - int(_fresh):
 			feel.step()
 		_fresh = false
-	feel.posed = rig != null and _standing(rig)
+	feel.swinging = _swinging()
+	feel.posed = (
+		rig != null and rig.speed_now < 0.4 and rig.clips.strike_t < 0.0 and not feel.swinging
+	)
 
 
 ## The duel is made late in a boss arena (BossDefence.enrol), so the signals are looked up live.
@@ -146,12 +155,22 @@ func _guard_hits() -> int:
 	return _guard.melee_blocks + _guard.deflects if _guard != null else 0
 
 
-## He stands with nothing else to show, so READY may take the crouch.
-func _standing(rig: CutRig) -> bool:
-	var swinging: bool = (
-		_melee != null and _melee.combo != null and _melee.combo.phase() != MeleeCombo.Phase.NONE
-	)
-	return rig.speed_now < 0.4 and rig.clips.strike_t < 0.0 and not swinging
+func _swinging() -> bool:
+	return _melee != null and _melee.combo != null and _melee.combo.phase() != MeleeCombo.Phase.NONE
+
+
+## His acceleration over the tick, from where the sim put him (a respawn or a warp is no motion).
+func _drift(rivet: Fighter, ticks: int) -> void:
+	var step: Vector2 = (rivet.pos - _pos) / float(ticks)
+	_pos = rivet.pos
+	if step.length() > WARP_M:
+		step = Vector2.ZERO
+		_step = Vector2.ZERO
+	var acc: Vector2 = (step - _step) / (SimClock.TICK_DT * SimClock.TICK_DT)
+	_step = step
+	var k: float = ViewMode.shared().ground_k()
+	for i: int in ticks:
+		feel.drift(Vector2(acc.x, acc.y * k))
 
 
 ## A ground direction (m) as a screen direction of at most unit length.

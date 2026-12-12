@@ -91,3 +91,17 @@ Tests: `test_guard_strike` (off: lost; on: swings, stays down 90 ticks, re-press
 umbrella on / lane flag off wins; flag-off hash size).
 Gates after it, flag off: `run_scenarios.mjs --changed` 40 passed (no digest moved),
 `run_unit.mjs --changed` 2459 passed, 0 failed.
+
+## Cycle 4 (23:12 - 23:30): his weight, a heavy blow, the pink walk; one tape for before | after
+
+- Sheet grade: the three bright p55 grids are multiplied to the other sheets' mean (per channel
+  0.79 / 0.83 / 0.75). Filmed (t388-391, t966-976): he no longer turns pink when he walks with the
+  claw out; the walk is still a little lighter in its highlights (paint style, not a tint).
+- A blow of 15 hp or more flings his arms wide (the guard sheet's STAGGER row) for 10 ticks, unless
+  one of his own swings is playing (the sim keeps that swing, so the cells keep it too).
+- His weight: the figure leans the way he accelerates (into a start, back off a stop, into a
+  turn), eased 22 % a tick, capped at 0.20 m at 0.6 of his height (about 8 degrees). Strikes and
+  the roll keep their own shapes.
+- The flag turned out to move the fight once the input half landed (the bots press attack under
+  the guard), so a before | after at one seed no longer matched tick for tick. `--rivet-feel=draw`
+  plays the body without the input half: before = off, after = draw, one tape.

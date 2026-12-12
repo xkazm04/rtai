@@ -48,7 +48,7 @@ static func _finishes(pilot: StagePilot, arena: CombatArena, c: PlayerCommand) -
 static func _strikes(pilot: StagePilot, c: PlayerCommand) -> bool:
 	var g: PlayerGuard = pilot.guard
 	var held: bool = c.is_held(pilot.actions, &"guard")
-	if not held or c.was_pressed(pilot.actions, &"guard") or not RivetBeats.on():
+	if not held or c.was_pressed(pilot.actions, &"guard") or not RivetBeats.strikes():
 		g.struck = false
 	elif g.up() and _melee_press(pilot, c):
 		g.struck = true

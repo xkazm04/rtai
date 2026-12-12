@@ -2888,13 +2888,14 @@
       "flag": "--rivet-feel",
       "kind": "experiment",
       "lane": "n39-rivet",
-      "note": "n39 rivet: =on Rivet's body plays the defence loop (block recoil, parry snap and collar flare, perfect-parry pop, the counter stance, a heavier answering swing, a lean with the blow that lands) and a melee press out of the raised guard swings; off = before. Also on under --n39",
+      "note": "n39 rivet: =on Rivet's body plays the defence loop (block recoil, parry snap and collar flare, perfect-parry pop, the counter stance, a heavier answering swing, a lean with the blow that lands, his weight in a start, stop and turn) and a melee press out of the raised guard swings; =draw the body only (no input change: a before | after on one tape); off = before. Also on under --n39",
       "retire": "owner verdict",
       "sim": true,
       "status": "live",
       "values": [
         "off",
-        "on"
+        "on",
+        "draw"
       ]
     },
     "rivet_fire_turn": {

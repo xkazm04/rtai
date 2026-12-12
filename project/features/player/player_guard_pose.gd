@@ -50,6 +50,8 @@ static func apply(card: Sprite2D, art: String, phase: Phase, octant: int) -> voi
 	if not pose.visible or card.self_modulate.a != 0.0:
 		pose.self_modulate = card.self_modulate
 		card.self_modulate.a = 0.0
+	if late:  # n39: the card's sheet grade (RivetBeatsDraw.GRADE) is not this sheet's
+		pose.self_modulate = Color(1.0, 1.0, 1.0, pose.self_modulate.a)
 	pose.show()
 	pose.frame = phase * RigHeadCard.FRAMES + RigHeadCard.OCT_FRAME[octant]
 	pose.flip_h = RigHeadCard.OCT_FLIP[octant] == 1
