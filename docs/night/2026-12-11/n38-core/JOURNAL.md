@@ -349,3 +349,13 @@ gauge): nothing after 03:30 changes a fight with the arena's legacy gun, as pred
 (it was added after 03:30). `node tools/bosses/regress.mjs --labels=n38-core-base,n38-core-0330,n38-core-close`.
 The report could not be written to REPORT.md (the harness refuses report files from a sub-agent); it is the
 lane's final message.
+
+### Close, 07:20-08:00
+- Full unit suite: 6547 passed, 3 failed, 2 skipped. The 3 are the known DLL ones (`test_city_cop_fire`
+  bit-exact native, `test_city_police_run` x2), not mine.
+- Full scenarios: 71/71 ran ok; `rig_stress`'s time budget was not judged (the machine never went quiet in 5 min:
+  9 builders), digests unchanged.
+- Full lint: all 22 checks pass over 3235 GDScript files.
+- The base worktree `../n38-core-base` is removed. `evidence/bosses/n38-core-c4-*-torque.json` are the C3/C4 weapon
+  checks (hand cannon, shotgun, electro gun, electro baton, katana), committed for the record.
+- Final take: Servo, human bot, seed 2, the whole fight at 32 px/m, zones off, with the near respawn at 40 s.

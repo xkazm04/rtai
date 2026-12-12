@@ -1,0 +1,68 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "torque",
+  "label": "n38-core-c4-hand_cannon",
+  "seeds": [
+    1
+  ],
+  "quit_after": 14400,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on",
+    "--quit-on-down=120",
+    "--weapon=hand_cannon"
+  ],
+  "bots": {
+    "hug": {
+      "n": 1,
+      "downed": 1,
+      "ttk_mean_s": 106.3,
+      "taken_mean": 10,
+      "deaths": 0,
+      "script_errors": 0,
+      "idle_share": 0.413,
+      "idle_longest_mean_s": 1.9,
+      "far_share": 0.009,
+      "feel": {
+        "runs": 1,
+        "picks_per_min": 37.2,
+        "repeat_share": 0.015,
+        "entropy_bits": 2.236,
+        "react_mean_ticks": 25.5,
+        "react_p50_ticks": 24,
+        "react_samples": 66,
+        "instant_n": 13,
+        "instant_missed": 32,
+        "instant_mean_ticks": 12,
+        "instant_p50_ticks": 8,
+        "dead_hist": {
+          "lt_0.5s": 54,
+          "0.5-1s": 18,
+          "1-2s": 9,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "idle_in_reach": 0.145,
+        "lost_target": null,
+        "longest_lock_s": 0.45,
+        "longest_lock_mean_s": 0.45,
+        "locks_over_2s": 0,
+        "free_out_ticks": 0,
+        "idle_why": {
+          "cooldown": 0,
+          "free": 141,
+          "gap": 90
+        },
+        "picks": {
+          "cross": 14,
+          "hook": 4,
+          "jab": 20,
+          "lunge": 1,
+          "rivet_punch": 9,
+          "spin_kick": 18
+        }
+      }
+    }
+  }
+}
