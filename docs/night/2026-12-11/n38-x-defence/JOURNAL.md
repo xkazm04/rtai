@@ -83,3 +83,21 @@ and first recovery tick are covered by tests. Duel converted 45/45 openings and 
 33.1 s, human 40/42 and 3/3 in 58.3 s. Press lost 3/3 with Kronk still at 61/58/66%.
 No change to the damage or reach table. Focused 19, changed 2432, lint 22 and changed
 scenarios 45 passed. Next look at Krump's suit and Servo to check what the guard hides.
+
+## Cycle 5 — don't mistake a stuck bot for a failed defence
+
+05:53. The Krump baseline is upside down. Duel takes 65.3 s, human 54.2 and press 57.4.
+With defence the first two duel seeds win in under 30 s. The third spends the last 214.9 s
+idle at 27% boss HP. The film at t1790 shows why. Rivet is running into the corner formed
+by the ejected suit and a crate. He has been at (23.20, 14.99) since t1470. Both sides of the
+bot's short wall probe are blocked, so it never switches. Give all three test styles a way
+to try the other side after half a second pinned behind cover. No change to a human's fight.
+
+06:48. The same t1790 frame now shows the blade meeting the general again. He goes down at
+t1863. All three styles try the opposite side for up to one second if pinned behind cover for
+30 ticks. Cleared sight hands back the walk immediately. No buttons changed. Krump duel 3/3
+in 29.8 s, human 3/3 in 56.5 s, press 0/3 with 25 deaths. Repeated all nine Kronk runs and
+the committed feel summary is unchanged. The bot tests passed 16/16, changed suite 2433/2433,
+changed scenarios 45/45. First lint lost a series of unrelated Node test files at the session
+boundary, no assertion output. Unchanged retry passed 22/22. Next check Servo, King and Torque
+and whether the guard reads at the normal camera scale.

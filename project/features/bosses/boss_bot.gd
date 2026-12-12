@@ -1,14 +1,8 @@
 class_name BossBot
 extends InputSource
-## `--bot=boss --boss=<id>`: a scripted player for boss clips and numbers (deterministic: it reads
-## only the sim). It holds a band of HOLD_M from the boss and fires at it once the boss is in
-## FIRE_M. The dodging bot reads the tell like a player: REACT_TICKS after a windup begins it
-## checks whether it stands in the attack's zone (BossZone, the same numbers that land the hit)
-## and, if so, sprints out sideways of the aim, and rolls if it is still in the zone ROLL_LEFT
-## ticks before the active window. `--bot-stand` is the standing bot: the same band, but it never
-## strafes or dodges (the other end of each attack's hit rate). `--bot-human` is the middle
-## (BossBotRead). With cover between it and the boss (BossMoves.solids, the arena's props) the
-## dodging bot walks round it sideways for a line of sight.
+## `--bot=boss --boss=<id>` reads only the sim. The default bot holds HOLD_M, shoots within
+## FIRE_M and sprints sideways out of danger. --bot-stand never strafes or dodges.
+## --bot-human uses BossBotRead. BossBotStyle supplies the other walks and answers.
 
 const HOLD_M: float = 8.0
 const FIRE_M: float = 16.0
@@ -27,7 +21,6 @@ const EDGE_M: float = 3.0
 const BLOCK_M: float = 1.5
 ## An add (or a boss script's body: a drone) this close is shot before the boss.
 const ADD_M: float = 7.0
-## The sideways share of the default bot's walk.
 const STRAFE: float = 0.35
 
 var stage: ArenaStage
@@ -44,6 +37,7 @@ var _bits: int = 0
 var _parry: bool = LaunchArgs.has(BossBotParry.FLAG)
 var _guard: int = 0
 var _style: BossBotStyle = null
+var _detour: BossBotDetour = BossBotDetour.new()
 
 
 func _init(p_stage: ArenaStage, p_actions: PlayerActions) -> void:
@@ -58,6 +52,13 @@ func sample(tick: int) -> TickInput:
 	if hook == null or hook.fight == null:
 		return TickInput.new(actions.draw_sidearm(tick))  # wk03 CB-12: draw on tick 0 (a01c1e530)
 	var f: BossFight = hook.fight
+	var cmd: TickInput = _sample(tick, f)
+	if _style != null and f.brain != null and f.brain.defence != null and not standing:
+		_detour.steer(cmd, stage, f, _style)
+	return cmd
+
+
+func _sample(tick: int, f: BossFight) -> TickInput:
 	if _style != null and _style.id == BossBotStyle.PRESS:
 		return BossBotPress.sample(stage.arena.rivet, f.body, actions, tick, stage.walls)
 	var me: Vector2 = stage.arena.rivet.pos
@@ -199,7 +200,6 @@ func _dodge(f: BossFight, me: Vector2) -> Vector2:
 	return f.aim.orthogonal() * _side
 
 
-## A sidestep into cover turns to the open side.
 func _unblock(dodge: Vector2, me: Vector2) -> Vector2:
 	var out: Vector2 = sidestep(stage.walls, me, dodge)
 	_side = -_side if out != dodge else _side
