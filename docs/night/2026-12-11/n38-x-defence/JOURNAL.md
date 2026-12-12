@@ -133,3 +133,19 @@ and the counter visible. Kept it. Both updated takes have byte-identical probes 
 takes, the explicit off take matches the original base, and the full Kronk film reaches the
 win at frame 3128 with 26.6 HP left. All five masters have audio. 14 focused, 2437 changed,
 lint 22 passed. Render only. Next check a missed opportunity and the minimal flags.
+
+## Cycle 8 — show when a strike can reach
+
+08:43. Without either --stance or --duel-kit, just brain and defence, Torque duel still wins
+3/3 in 39.7 s, human 3/3 in 92.7 s and pressure loses 3/3 with 42 deaths. In the main
+measurements 19 perfect answers went unconverted. In the Kronk human seed 3 take Rivet
+parries at 212, swings at air over seven metres out at 240 and takes a scrap hit by 270.
+The centre spark is lit anyway. Keep the two pale halves while time remains. Light the spark
+between them on facing and reach, or once the swing has actually committed.
+
+08:55. At t240 the opening is hollow. At t383 the spark is there and the finisher lands a
+tick later. The player has a reason to close and turn. It is still a small cue in the flying
+scrap. The change is only in the view. Kept it after checking the probes for the missed
+strike, full fight and comparison were each byte identical. Replaced the affected masters.
+Added kronk-reach.mp4 to show this pair of parries at normal speed. Changed tests 2438,
+lint 22 passed. Next check the exact off path and the hand-off to a player before close.

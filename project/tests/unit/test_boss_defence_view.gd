@@ -47,3 +47,20 @@ func test_closed_shield_springs_back_in_six_ticks() -> void:
 	assert_eq(BossDefenceView.compression(3), 0.9)
 	assert_eq(BossDefenceView.compression(6), 1.0)
 	assert_eq(BossDefenceView.compression(99), 1.0)
+
+
+func test_centre_spark_uses_finisher_reach_and_facing_until_committed() -> void:
+	var r: Fighter = Fighter.make(Fighter.Kind.RIVET, 1, Vector2.ZERO, 100.0)
+	var boss: Fighter = Fighter.make(Fighter.Kind.BOSS, 2, Vector2(4, 0), 100.0)
+	boss.radius_m = 1.0
+	r.facing = Vector2.RIGHT
+	assert_true(BossDefenceView.lit(r, boss, false))
+	boss.pos.x = 4.01
+	assert_false(BossDefenceView.lit(r, boss, false))
+	boss.pos.x = 2.0
+	r.facing = Vector2.LEFT
+	assert_false(BossDefenceView.lit(r, boss, false))
+	assert_true(BossDefenceView.lit(r, boss, true))
+	r.hp = 0.0
+	assert_false(BossDefenceView.lit(r, boss, true))
+	assert_false(BossDefenceView.lit(null, boss, false))

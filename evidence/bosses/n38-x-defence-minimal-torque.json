@@ -1,0 +1,138 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "torque",
+  "label": "n38-x-defence-minimal",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "quit_after": 14400,
+  "game_flags": [
+    "--boss-brain=on",
+    "--tell-zones=off",
+    "--defence-pays=on"
+  ],
+  "bots": {
+    "duel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 39.7,
+      "taken_mean": 0,
+      "deaths": 0,
+      "script_errors": 0,
+      "idle_share": 0.298,
+      "idle_longest_mean_s": 1.6,
+      "far_share": 0.024,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 31.2,
+        "repeat_share": 0.085,
+        "entropy_bits": 2.408,
+        "react_mean_ticks": 17.5,
+        "react_p50_ticks": 21.3,
+        "react_samples": 59,
+        "instant_n": 9,
+        "instant_missed": 29,
+        "instant_mean_ticks": 11.6,
+        "instant_p50_ticks": 5,
+        "dead_hist": {
+          "lt_0.5s": 77,
+          "0.5-1s": 4,
+          "1-2s": 18,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "picks": {
+          "cross": 8,
+          "feint": 7,
+          "hook": 3,
+          "jab": 19,
+          "rivet_punch": 9,
+          "spin_kick": 15,
+          "lunge": 1
+        }
+      }
+    },
+    "humanduel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 92.7,
+      "taken_mean": 204.5,
+      "deaths": 4,
+      "script_errors": 0,
+      "idle_share": 0.436,
+      "idle_longest_mean_s": 2.3,
+      "far_share": 0.023,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 36.3,
+        "repeat_share": 0.262,
+        "entropy_bits": 2.09,
+        "react_mean_ticks": 15.3,
+        "react_p50_ticks": 11.3,
+        "react_samples": 156,
+        "instant_n": 28,
+        "instant_missed": 55,
+        "instant_mean_ticks": 14.5,
+        "instant_p50_ticks": 10.3,
+        "dead_hist": {
+          "lt_0.5s": 152,
+          "0.5-1s": 24,
+          "1-2s": 45,
+          "ge_2s": 4
+        },
+        "dead_ge_2s_share": 0.018,
+        "picks": {
+          "cross": 17,
+          "feint": 7,
+          "hook": 3,
+          "jab": 89,
+          "lunge": 4,
+          "rivet_punch": 19,
+          "spin_kick": 23,
+          "wall_kick": 4
+        }
+      }
+    },
+    "press": {
+      "n": 3,
+      "downed": 0,
+      "ttk_mean_s": null,
+      "taken_mean": 1532.7,
+      "deaths": 42,
+      "script_errors": 0,
+      "idle_share": 0.474,
+      "idle_longest_mean_s": 2.5,
+      "far_share": 0.022,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 44.4,
+        "repeat_share": 0.098,
+        "entropy_bits": 1.998,
+        "react_mean_ticks": 11.2,
+        "react_p50_ticks": 8,
+        "react_samples": 486,
+        "instant_n": 56,
+        "instant_missed": 164,
+        "instant_mean_ticks": 20.8,
+        "instant_p50_ticks": 19,
+        "dead_hist": {
+          "lt_0.5s": 320,
+          "0.5-1s": 82,
+          "1-2s": 102,
+          "ge_2s": 7
+        },
+        "dead_ge_2s_share": 0.014,
+        "picks": {
+          "cross": 110,
+          "jab": 221,
+          "lunge": 30,
+          "rivet_burst": 1,
+          "rivet_punch": 41,
+          "spin_kick": 97
+        }
+      }
+    }
+  }
+}

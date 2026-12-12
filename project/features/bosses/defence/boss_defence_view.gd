@@ -13,6 +13,7 @@ const CLOSING: int = 18
 var fight: BossFight
 var defence: BossDefence
 var camera: Callable
+var _rivet: Fighter
 var _seen: int = BossDefence.NEVER
 
 
@@ -23,6 +24,7 @@ static func mount(body: BossView, cam: Callable) -> void:
 	v.fight = body.fight
 	v.defence = body.stance.defence
 	v.camera = cam
+	v._rivet = body.arena.rivet if body.arena != null else null
 	# In print the shield must clear vehicles too. Use the same world transform as the rig.
 	var layer: CanvasLayer = body.get_parent() as CanvasLayer
 	if layer != null:
@@ -43,6 +45,13 @@ static func opening(age: int, left: int) -> float:
 
 static func compression(age: int) -> float:
 	return 0.8 + 0.2 * clampf(float(age) / SNAP, 0.0, 1.0)
+
+
+## The gap shows time left. Its spark says a swing here can reach the exposed boss.
+static func lit(rivet: Fighter, boss: Fighter, committed: bool) -> bool:
+	if rivet == null or not rivet.alive():
+		return false
+	return committed or BossFinish.in_reach(rivet, boss)
 
 
 func _process(_delta: float) -> void:
@@ -71,7 +80,8 @@ func _draw() -> void:
 	elif defence.riposte or age < BURST:
 		var split: float = opening(age, defence.row.opening_ticks - age)
 		_shield(above, split, 1.0)
-		_spark(above, split * (0.34 + 0.14 * cos(age * 0.27)))
+		if lit(_rivet, fight.body, fight.brain.finish.active()):
+			_spark(above, split * (0.42 + 0.08 * cos(age * 0.27)))
 		_burst(at, age)
 	elif now - defence.released < BURST:
 		var left: float = 1.0 - float(now - defence.released) / BURST
