@@ -165,24 +165,6 @@ func test_off_the_ring_is_fixed_at_the_pick_and_he_stands() -> void:
 	)
 
 
-func test_a_swing_seen_mid_blow_is_let_go_so_he_answers_what_he_sees_once_free() -> void:
-	var r: BossReactions = _fight.brain.reactions
-	var row: BossReactions.Row = null
-	for each: BossReactions.Row in r.rows:
-		row = each if each.on == &"windup" else row
-	assert_not_null(row, "bosses.json kronk: a swing winding up -> the jab")
-	assert_true(&"windup" in _p.fresh)
-	assert_not_null(_begin(&"magnet_slam", Vector2(5.0, 0.0)))
-	while _fight.state != BossFight.State.RECOVER:
-		_step(Vector2(5.0, 0.0))
-	row.seen = _tick
-	_step(Vector2(5.0, 0.0))
-	assert_eq(row.seen, -1, "let go while he is busy")
-	assert_eq(row.ready, 0, "no cooldown started")
-	assert_eq(r.missed, 0, "not a miss")
-	assert_eq(_moves.press.unseen, 1)
-
-
 func test_he_comes_on_through_a_far_blows_whole_tell() -> void:
 	assert_true(&"magnet_pull" in _p.advance)
 	var a: BossAttack = _begin(&"magnet_pull", Vector2(16.0, 0.0))

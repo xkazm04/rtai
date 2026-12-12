@@ -129,6 +129,7 @@
     "counter_k": 1.6,
     "fresh": [
       "reload",
+      "sprint",
       "windup"
     ],
     "lock_s": {

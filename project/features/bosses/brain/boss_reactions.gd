@@ -39,6 +39,8 @@ var rows: Array[Row] = []
 var latencies: Array[int] = []
 var fired: Dictionary[StringName, int] = {}
 var missed: int = 0
+## Misses by trigger (telemetry only; n38 kronk).
+var missed_by: Dictionary[StringName, int] = {}
 
 
 func _init(cfg: Dictionary = {}) -> void:
@@ -68,6 +70,7 @@ func step(read: BossRead, now: int, habits: BossHabits = null) -> void:
 			r.seen = -1
 			r.ready = now + r.cooldown
 			missed += 1
+			missed_by[r.on] = missed_by.get(r.on, 0) + 1
 		if r.seen < 0 and now >= r.ready and holds(r, read, habits):
 			r.seen = now
 
@@ -127,6 +130,7 @@ func telemetry() -> Dictionary:
 		"instant_mean_ticks": snappedf(float(sum) / float(maxi(sorted.size(), 1)), 0.1),
 		"instant_p50_ticks": sorted[sorted.size() / 2] if not sorted.is_empty() else -1,
 		"instant_by": fired.duplicate(),
+		"instant_missed_by": missed_by.duplicate(),
 	}
 
 

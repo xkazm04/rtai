@@ -368,3 +368,17 @@ Reverted. Reading them needs per-trigger miss telemetry in the shared `BossReact
 The press is the whole of it. The hunting slam and the tracked jab cost the orbiter about 100 hp a fight, and
 walking on through the pull and the hurl another 90. Orbiting is an exploit, and it is now answered by his own
 moves, so I keep it and put it to the owner.
+
+## 07:15 cycle 12: which reactions miss, and a sprint seen mid-blow is let go (commit after this entry)
+
+- Shared telemetry, 4 lines in `BossReactions`: `instant_missed_by`, the misses counted by trigger. Telemetry
+  only; behaviour is unchanged.
+- n38-c15 (seeds 1-3) shows where the misses are:
+  - duel: fired windup 28; missed sprint 45, windup 2.
+  - humanduel: fired windup 30, sprint 2; missed sprint 18, low_hp 11, windup 1.
+  - The jab answer to a swing almost never misses now. The misses are sprints (a sprint seen while he is
+    mid-blow expires) and low hp (the pull does not fit a Rivet inside 7 m).
+- `press.fresh` gets `sprint`: a sprint seen mid-blow is let go like the swing and the reload. n38-c16: duel
+  misses 47 -> 29 with an identical fight. The behaviour matches the rule: he answers what he sees once free.
+- Tried and reverted: a `low_hp -> magnet_slam` fallback row in his bosses.json reactions. It fired once in 3
+  fights, and low_hp still missed 14.
