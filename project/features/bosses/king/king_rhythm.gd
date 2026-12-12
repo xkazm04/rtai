@@ -7,12 +7,15 @@ extends RefCounted
 ## in), then comes again. He does not breathe while Rivet is hurt under `press_hp`: then he
 ## presses. A breath is a longer gap, not a hold: an opening (a broken guard, a whiff) or a
 ## trigger of Rivet's hands is still answered at once. Sim state: hashed by KingMoves.
+## n38 gap 4: with `landed_free` a blow that lands does not count toward the burst: a Rivet who
+## neither blocks, parries nor dodges is pressed on without a breath; one who defends gets them.
 
 var string_max: int = 0
 var breath: int = 0
 var breath_keep_m: float = 0.0
 var breath_mps: float = 0.0
 var press_hp: float = 0.0
+var landed_free: bool = false
 ## Blows in the string so far, and the ticks of breath left.
 var string: int = 0
 var left: int = 0
@@ -30,6 +33,7 @@ func set_from(cfg: Dictionary) -> void:
 	breath_keep_m = BossAttack.opt(cfg, "breath_keep_m", breath_keep_m)
 	breath_mps = BossAttack.opt(cfg, "breath_mps", breath_mps)
 	press_hp = BossAttack.opt(cfg, "press_hp", press_hp)
+	landed_free = cfg.get("landed_free", landed_free) == true
 
 
 func on() -> bool:
@@ -41,6 +45,12 @@ func on() -> bool:
 func blow() -> void:
 	string += 1
 	left = 0
+
+
+## n38: the blow just ended landed (KingWits): it gives back its place in the burst.
+func landed() -> void:
+	if landed_free:
+		string = maxi(string - 1, 0)
 
 
 ## His first free tick after a blow. True when the string ends here: no chain, and a breath

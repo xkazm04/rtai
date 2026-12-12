@@ -1,15 +1,13 @@
 class_name KingPlates
 extends Node2D
-## n37 visual (render only, on the fight's ticks, no RNG): the King's blows on his body. His card
-## is one drawing per facing, so a jab, the crush and the sweep were only a zone on the street.
+## n37 visual (render only, on the fight's ticks, no RNG): the King's blows on his body.
 ## He is a press: two piston arms ending in engraved gold plates. Each blow now throws them:
 ## - jab: one plate draws back beside his shoulder through the tell, punches out along the aim
 ##   to the blow's reach on its piston, and comes back over the recovery;
 ## - crush: both plates draw back wide and tremble through the long tell, then drive through;
 ## - sweep: both plates stand out at his sides and whip one full turn with his spin;
 ## - slam: the tell's raised plates (KingAccents) come down flat on the ring; ram: one in front.
-## DOWN (the stance broke), three coins circle his crown. The plate is the court's art for this
-## view's pitch (KingArt.part), else a gold slab.
+## DOWN, coins circle his crown. The plate is the court's art (KingArt.part), else a gold slab.
 
 const GOLD: Color = Color("#D9A933")
 const GOLD_HI: Color = Color("#F6D678")
@@ -19,6 +17,9 @@ const OVER_Z: int = 900  # over every rig, whatever its depth level
 const PLATE_M: Vector2 = Vector2(1.05, 0.95)
 const SHOULDER_M: float = 0.6
 const CHEST_M: float = 1.05
+## n38: under a card the pistons start at his elbow sockets (drawn m up, m out), not his hem.
+const SOCKET_M: float = 5.0
+const SOCKET_SIDE_M: float = 0.9
 const BACK_M: float = 0.45
 const RAISE_M: float = 7.2
 const REACH_K: float = 0.82
@@ -74,8 +75,7 @@ func _draw() -> void:
 	if fight == null or fight.state == BossFight.State.DEFEATED:
 		return
 	var at: Vector2 = BossView.ink_px(fight.body.pos) + ViewMode.shared().lift_px(hop_m)
-	if fight.state == BossFight.State.DOWN:
-		KingSigns.stars(self, fight, at + (_roof() if riding else Vector2.ZERO))
+	_stars(at)
 	if riding or fight.state == BossFight.State.DOWN:
 		return
 	if fight.state == BossFight.State.TRANSITION:
@@ -88,6 +88,7 @@ func _draw() -> void:
 	)
 	if not busy and _breathing() > 0:
 		KingSigns.coin_flip(self, at, fight.t)
+	KingHandTells.draw(self, fight, at)  # n38: the coin toss's and the decree's own tells
 	if style == &"" or not busy:
 		return
 	var k: float = _progress(a)
@@ -112,6 +113,14 @@ func _draw() -> void:
 					_throw(at, t, hand, k)
 
 
+## Coins circle over his crown while he is down, or reeling from a parry (n38).
+func _stars(at: Vector2) -> void:
+	var km: KingMoves = fight.moves as KingMoves
+	var reeling: bool = km != null and km.wits.stagger.reeling()
+	if fight.state == BossFight.State.DOWN or reeling:
+		KingSigns.stars(self, fight, at + (_roof() if riding else Vector2.ZERO), not riding)
+
+
 ## Ticks of breath he has left (KingRhythm): he flips a coin through it, and over a beaten Rivet.
 func _breathing() -> int:
 	var km: KingMoves = fight.moves as KingMoves
@@ -132,8 +141,9 @@ func _knocked(at: Vector2, reach: float, hand: float, k: float) -> void:
 	var p: float = BossView.INK_PX_PER_M
 	var off: float = hand * TURNED_RAD * (1.0 - (1.0 - k) * (1.0 - k))
 	var dir: Vector2 = fight.aim.rotated(off)
-	var shoulder: Vector2 = at + fight.aim.orthogonal() * hand * SHOULDER_M * p
-	plate(shoulder, at + dir * reach * lerpf(1.0, 0.45, k) * p, CHEST_M * (1.0 - 0.5 * k), 1.0)
+	var shoulder: Vector2 = at + fight.aim.orthogonal() * hand * _side() * p
+	var to: Vector2 = at + dir * reach * lerpf(1.0, 0.45, k) * p
+	plate(shoulder, to, CHEST_M * (1.0 - 0.5 * k), 1.0, _socket_h())
 
 
 func _roof() -> Vector2:
@@ -153,11 +163,21 @@ func _progress(a: BossAttack) -> float:
 func _throw(at: Vector2, t: Vector2, hand: float, k: float) -> void:
 	var p: float = BossView.INK_PX_PER_M
 	var aim: Vector2 = fight.aim
-	var shoulder: Vector2 = at + aim.orthogonal() * hand * SHOULDER_M * p
+	var shoulder: Vector2 = at + aim.orthogonal() * hand * _side() * p
 	var to: Vector2 = at + (aim * t.x + aim.orthogonal() * hand * t.y) * p
 	if fight.state == BossFight.State.WINDUP and k > 0.6:  # it strains before it goes
 		to += aim.orthogonal() * sin(float(fight.t) * 2.3) * 1.5
-	plate(shoulder, to, CHEST_M, 1.0 + 0.15 * k if fight.state == BossFight.State.WINDUP else 1.0)
+	var grow: float = 1.0 + 0.15 * k if fight.state == BossFight.State.WINDUP else 1.0
+	plate(shoulder, to, CHEST_M, grow, _socket_h())
+
+
+## Where his pistons start: the elbow sockets under a card, else his shoulders at chest height.
+static func _socket_h() -> float:
+	return SOCKET_M if ViewMode.shared().cards else -1.0
+
+
+static func _side() -> float:
+	return SOCKET_SIDE_M if ViewMode.shared().cards else SHOULDER_M
 
 
 ## A plate at `to` (ground px) drawn `h_m` up, on a piston from `from` (`from_h` m up).
@@ -173,7 +193,8 @@ func plate(from: Vector2, to: Vector2, h_m: float, scale_k: float, from_h: float
 	var art: Texture2D = KingArt.part("press_plate")
 	if art != null:
 		draw_texture_rect(art, Rect2(b - half, half * 2.0), false)
-		return
-	draw_rect(Rect2(b - half - Vector2(3, 3), half * 2.0 + Vector2(6, 6)), BossView.INK_INK)
-	draw_rect(Rect2(b - half, half * 2.0), GOLD)
-	draw_rect(Rect2(b - half * 0.6, half * 0.7), GOLD_HI)
+	else:
+		draw_rect(Rect2(b - half - Vector2(3, 3), half * 2.0 + Vector2(6, 6)), BossView.INK_INK)
+		draw_rect(Rect2(b - half, half * 2.0), GOLD)
+		draw_rect(Rect2(b - half * 0.6, half * 0.7), GOLD_HI)
+	KingSigns.glint(self, b, fight)  # n38: the plate flashes as his aim locks

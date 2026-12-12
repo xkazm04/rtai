@@ -326,3 +326,55 @@ whole tell x orbit_lead_k; the part toward or away from him keeps the row's lead
 the tell's first tick, so a circling player sees it ahead of him and can stop or turn back. Orbit bot, seeds 1-3:
 taken 75.3 -> 90.0 in the same 144 s, almost all of it the coin toss (3 -> 9 landed in 13-14): his melee rows still
 miss a circler who stays outside their 3-4 m reach.
+
+## n38: he tells with his body and answers where Rivet goes (night run 2026-12-12, lane n38-king)
+
+Owner, after n37: the floor zones did the telling, the boss did not answer Rivet. Every fight of this night is judged
+with the zones off (`--tell-zones=auto` under `--boss-brain`).
+
+### Attack poses (gap 1)
+| What | Where | Numbers |
+|---|---|---|
+| Pose card | `king_pose_card.gd`, `art/p55/king_bust_poses.png` | generated (gtai-art/king-n38, 7 of 15 images): the bust card's 5 facings x wind-up (deep squat, collar hunched, piston elbows cocked back), strike (lunge along his facing, pistons driven forward, cape streaming), recovery (slumped, crown askew, steam off the shoulders). Through a shaped blow on foot it stands in for the bust card (same column and flip, so the sweep's spin turns it; the strike holds 8 ticks into the recovery); a broken stance and the defeat show the recovery. Drawn at the card's scale; only at the 55 pitch |
+| The coil | `king_coil.gd` (KingMotion's springs) | through the tell he leans back off the aim (to 9 degrees) and crouches (to 0.9); at his lock he is set: crouched to 0.84, leaned back 13 degrees, trembling 2.2 degrees; the blow stretches him (1.08) and throws his weight in (14 degrees); the recovery sags (0.9) and leans over the spent blow (7 degrees), rising over its first half |
+
+### He tracks Rivet until the lock (gap 2)
+Verified in the base: bosses.json `aim_lock_at_windup` sets every row's lock to its whole windup, and `BossBrain.idle`
+locks led rows on the tell's first tick, so every blow of his on foot was committed 0.5-0.95 s before it landed.
+
+| What | Where | Numbers |
+|---|---|---|
+| Tracking | `king_track.gd`, `king.json` `aim.track` | (c8: on the throne-car too, `car`) a led tell's aim follows Rivet + his velocity x the row's lead (round a circler, the round-him part over the rest of the tell: KingLead's factor) at his turn rate (240 deg/s) until `lock_s` 0.3 s before the blow (`rows`: duel_slam 0.45, frenzy_slam 0.4: the hop onto the fixed ring starts at the lock and is the last tell); fixed from there (d8). Each tracking tick unlocks the fight before its step (the engine tracks through `BossMoves.track_target`) |
+| Dropping a blow | same | a Rivet farther than the blow's reach (a ring: leap + radius; else its range) x `reach_k` 1.2 before the lock: the tell is dropped and he is on his feet again (chase, dash, another pick) |
+| The gauge | same, telemetry `stand_reach`, `stand_away` | ticks idle and still (under 0.5 m/s) with Rivet within 4.4 m, or past 9 m |
+
+### Defending him pays (gap 4, the King's side)
+| What | Where | Numbers |
+|---|---|---|
+| Stagger | `king_stagger.gd`, `king.json` `defence.stagger` | a parried blow: his recovery clock stands on its 2nd tick for `parried_s` 0.8 s, all of it the row's punish window (punish_k 1.0-1.5 on every hit); the recovery pose, the plate knocked wide, three coins over his crown. A blow whose active window met Rivet's i-frames and did not land: `rolled_s` 0.4 s the same way |
+| Break-out | `king_shrug.gd`, `king.json` `defence.shrug`, bosses.json `royal_shrug` | `hits` 4 hits with Rivet within `near_m` 3.5 m inside `within_s` 1.5 s between his blows (c3: hits in his recovery are the player's punish and never count): he begins `royal_shrug` (quick: 0.5 s tell, a 2.8 m ring round him, 6 hp, knock 2.8 m, the guard takes it, a parry turns it). Once per `cd_s` 5 s |
+| Pistons from his elbows | `king_plates.gd` | under a card the plates' pistons start at his elbow sockets (`SOCKET_M` 5.0 m of drawn height, 0.9 m out), the pose cells' arm stubs, not at his hem |
+| The car tells (gap 1) | `king_car_tells.gd`, `king_pose_card.gd` | a coin row: the hood cannon recoils 0.35 m into its mount through the tell and its muzzle glows amber (an ink-rimmed disc from 4 to 20 px, pulsing once set), a flash as it fires; the spin: the car rocks across its heading, up to 9 px, faster as the tell runs; on the throne he takes the wind-up pose through every car tell and the strike pose as it lands, then sits back |
+| He presses a Rivet who does not defend | `king_rhythm.gd`, `king.json` `rhythm.landed_free` | a blow that lands gives back its place in the burst (string - 1), so a Rivet who neither blocks, parries nor dodges meets the next blow instead of his breath; one who defends gets the breaths as before |
+| The hand tells (gap 1) | `king_hand_tells.gd` (drawn by KingPlates) | the coin toss: 1 to 7 coins gather at his throwing hand (4.2 m of drawn height, 1.1 m out), swirling in from 0.9 m, fanned and still once his aim is set; the decree blast: three vermilion sound arcs grow off his megaphone along his aim and burst wide as he shouts. Before, both were told only by the wind-up pose the plate jab also uses |
+| The lock glint (gap 1) | `king_signs.gd` `glint`, drawn on every thrown plate | from his lock for 10 ticks a cream four-pointed glint (30 px, shrinking) flashes on the plate(s) of the blow: the moment the aim is fixed, the beat to leave it |
+| The reel (gap 4's window, seen) | `king_pose_card.gd`, `art/p55/king_bust_reel.png` (generated, 2 more images: 9 of 15) | dazed, thrown sideways, the crown sliding off, the arm stubs splayed, coins popping off his chains: the pose of his stagger and of a broken stance (the recovery row is for an ordinary recovery). The row was cut 4 % smaller and is drawn up by 91.1 / 87.1 |
+
+### How each blow tells with the zones off (the n38 final build)
+Every blow on foot: the wind-up pose and the coil from the tell's first tick, the aim (and so his facing) following
+Rivet until his lock, the set (lowest crouch, a tremble) and a glint on the plate at the lock, the strike pose as it
+lands, then the recovery pose (or the reel if it was parried).
+
+| Blow | What is his own on top of that |
+|---|---|
+| `press_jab` / `press_jab_b` | one plate drawn back beside him on its piston from his elbow, then punched out |
+| `press_crush` | both plates drawn back wide, trembling, then driven through |
+| `duel_slam` / `frenzy_slam` | both plates rise over his crown; at his lock (0.45 / 0.4 s out) he hops onto the fixed ring |
+| `turn_sweep` | both plates stand out at his sides; he and the pose card spin one full turn |
+| `royal_charge` | he rocks back off the aim and shakes, one plate held out in front as he runs |
+| `coin_toss` | coins gather and swirl in at his throwing hand, fanned and still once set |
+| `decree_blast` | vermilion sound arcs grow off his megaphone along his aim |
+| `royal_shrug` | the quick wind-up pose (a hunch), no plates |
+| the car: coin rows | the hood cannon recoils and its muzzle glows amber, a flash as it fires; the King hunches on the throne |
+| the car: `car_spin` | the car rocks on its wheels, faster as the tell runs |
+| the car: `hunt_ram`, `bumper_shunt` | the nose turns onto the lane (tracking until the lock), the car backs and shakes |

@@ -129,14 +129,15 @@ func test_the_slams_leap_is_an_arc_and_lands() -> void:
 		m.step(f)
 		top = maxf(top, m.hop_m)
 		assert_eq(m.mode, KingMotion.Mode.HOP)
-	var want: float = KingHop.GRAVITY * pow(float(a.windup) * DT, 2.0) / 8.0
-	assert_almost_eq(top, minf(want, KingHop.HOP_MAX_M), 0.03, "the height a 0.9 s jump needs")
+	var set_at: int = (f.moves as KingMoves).track.lock_at(a)  # n38: he leaps at the lock
+	var want: float = KingHop.GRAVITY * pow(float(a.windup - set_at) * DT, 2.0) / 8.0
+	assert_almost_eq(top, minf(want, KingHop.HOP_MAX_M), 0.03, "the height a 0.45 s jump needs")
 	var spot: BossFight = _fight()
 	spot.attack = a
 	spot.state = BossFight.State.WINDUP
 	spot.locked = true
 	spot.origin = spot.body.pos
-	spot.t = a.windup / 2
+	spot.t = set_at + (a.windup - set_at) / 2
 	assert_almost_eq(
 		KingHop.hop_of(spot), top * KingHop.HOP_SPOT_K, 0.03, "a slam on the spot still jumps"
 	)

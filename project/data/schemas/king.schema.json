@@ -10,6 +10,37 @@
           "maximum": 1.5,
           "minimum": 0,
           "type": "number"
+        },
+        "track": {
+          "additionalProperties": false,
+          "properties": {
+            "car": {
+              "type": "boolean"
+            },
+            "lock_s": {
+              "maximum": 1,
+              "minimum": 0.1,
+              "type": "number"
+            },
+            "reach_k": {
+              "maximum": 3,
+              "minimum": 1,
+              "type": "number"
+            },
+            "rows": {
+              "additionalProperties": {
+                "maximum": 1,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "type": "object"
+            }
+          },
+          "required": [
+            "lock_s",
+            "reach_k"
+          ],
+          "type": "object"
         }
       },
       "required": [
@@ -63,6 +94,67 @@
         "turn_dps",
         "spin"
       ],
+      "type": "object"
+    },
+    "defence": {
+      "additionalProperties": false,
+      "properties": {
+        "shrug": {
+          "additionalProperties": false,
+          "properties": {
+            "cd_s": {
+              "maximum": 30,
+              "minimum": 0,
+              "type": "number"
+            },
+            "hits": {
+              "maximum": 20,
+              "minimum": 1,
+              "type": "number"
+            },
+            "near_m": {
+              "maximum": 10,
+              "minimum": 0.5,
+              "type": "number"
+            },
+            "row": {
+              "type": "string"
+            },
+            "within_s": {
+              "maximum": 10,
+              "minimum": 0.1,
+              "type": "number"
+            }
+          },
+          "required": [
+            "cd_s",
+            "hits",
+            "row",
+            "within_s"
+          ],
+          "type": "object"
+        },
+        "stagger": {
+          "additionalProperties": false,
+          "properties": {
+            "parried_s": {
+              "maximum": 3,
+              "minimum": 0,
+              "type": "number"
+            },
+            "rolled_s": {
+              "maximum": 3,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "parried_s",
+            "rolled_s"
+          ],
+          "type": "object"
+        }
+      },
       "type": "object"
     },
     "doc": {
@@ -385,6 +477,9 @@
           "maximum": 5,
           "minimum": 0.1,
           "type": "number"
+        },
+        "landed_free": {
+          "type": "boolean"
         },
         "press_hp": {
           "maximum": 1,

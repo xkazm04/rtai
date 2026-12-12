@@ -229,7 +229,7 @@ func begin(a: BossAttack, target: Vector2) -> void:
 
 func _step_windup(target: Vector2) -> void:
 	if not locked:
-		BossTurn.track(self, target)
+		BossTurn.track(self, moves.track_target(self, target))
 		locked = t >= attack.windup - attack.lock and not plant_no_lock
 	elif attack.leap_m > 0.0:  # the hop onto the locked ring, landing as the windup ends
 		body.pos += (origin - body.pos) / float(maxi(attack.windup - t, 1))

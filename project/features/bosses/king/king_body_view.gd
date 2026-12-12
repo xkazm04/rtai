@@ -14,17 +14,15 @@ const STEEL: Color = Color("#8E8B86")
 const CAR_LEN_M: float = 6.6
 const CAR_W_M: float = 2.5
 const WINDUP_BACK_M: float = 0.6
-## it10: 48 coins (was 30) in staggered launches over the first LAUNCH_SPREAD of the window; the
-## R2 sequence constants (1/g and 1/g^2, g = 1.3247, the plastic number) scatter them in 2D.
+## it10: 48 coins (was 30), staggered over the first LAUNCH_SPREAD of the window, scattered in 2D
+## by the R2 sequence constants (1/g and 1/g^2, g = 1.3247, the plastic number).
 const COINS: int = 48
 const LAUNCH_SPREAD: float = 0.45
 const R2_A1: float = 0.7548777
 const R2_A2: float = 0.5698403
 const GOLD_HI: Color = Color("#F6D678")
-## View lab: the hood cannon's barrel height over the roof under a tilt (m).
-const BARREL_M: float = 0.45
-## The cape on the throne-car spreads near the car's width (the target's fur-trimmed fan).
-const CAPE_ON_CAR_K: float = 1.3
+const BARREL_M: float = 0.45  # view lab: the hood cannon's barrel over the roof under a tilt (m)
+const CAPE_ON_CAR_K: float = 1.3  # the cape on the throne-car spreads near the car's width
 
 var _rigs: KingRigs = null
 ## The hood cannon's swivel off the car's heading (the stalled car aims only its cannon).
@@ -90,7 +88,7 @@ func windup_px() -> Vector2:
 func _windup_px() -> Vector2:
 	var a: BossAttack = fight.attack
 	if a == null or fight.state != BossFight.State.WINDUP or a.shape != BossAttack.Shape.CHARGE:
-		return Vector2.ZERO
+		return KingCarTells.spin_rock(fight)  # n38: the spin rocks the car up to speed
 	var k: float = float(fight.t) / float(maxi(a.windup, 1))
 	var shake: Vector2 = fight.aim.orthogonal() * sin(float(fight.t) * 1.9) * 2.5 * k
 	return Ink.px(-fight.aim * WINDUP_BACK_M * k) + shake
@@ -172,12 +170,14 @@ func _wreck() -> void:
 ## The hood cannon about its mount `p` (car px), swivelled `rot` off the car's nose.
 func _cannon(p: Vector2, l: float, rot: float) -> void:
 	var a: Vector2 = Vector2.from_angle(rot)
-	var tail: Vector2 = p - a * l * 0.08
-	var tip: Vector2 = p + a * l * 0.22
+	var tail: Vector2 = KingCarTells.recoiled(p - a * l * 0.08, a, l, fight)  # n38: it recoils
+	var tip: Vector2 = KingCarTells.recoiled(p + a * l * 0.22, a, l, fight)
 	if _car_up != Vector2.ZERO:  # view lab: a barrel on a mount, BARREL_M above the roof
 		_cannon_raised(p, tail, tip, a.orthogonal() * 10.0)
+		KingCarTells.muzzle(self, tip + _car_up * BARREL_M, fight)  # n38: the muzzle glows
 		return
 	KingCarTrim.cannon(self, tail, tip)
+	KingCarTells.muzzle(self, tip, fight)
 
 
 ## Under a tilt: the barrel's shadow on the roof, the mount post, then KingCarTrim's barrel lifted.

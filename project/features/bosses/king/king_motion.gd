@@ -22,8 +22,6 @@ const BOUND_M: float = 1.9  # metres between footfalls of the bounding run; the 
 const LEAN_WALK_DEG: float = 4.0
 const LEAN_RUN_DEG: float = 15.0
 const LEAN_SKID_DEG: float = 11.0
-const LEAN_TELL_DEG: float = 8.0
-const LEAN_BLOW_DEG: float = 10.0
 ## The lean's and the squash's springs (stiffness, damping): under-damped on purpose.
 const LEAN_K: float = 240.0
 const LEAN_D: float = 17.0
@@ -62,6 +60,8 @@ var _speed: float = 0.0
 var _bound: float = 0.0
 var _skid_t: int = 0
 var _kicked: int = 0
+## n38: where the squash rests through a blow (KingCoil: the crouch, the stretch, the sag).
+var _rest: float = 1.0
 
 
 ## The fight as it stands now, `ticks` sim ticks after the last call (a frame may span several).
@@ -88,6 +88,7 @@ func step(f: BossFight, ticks: int = 1) -> void:
 		else KingHop.bound_hop(_bound) if mode == Mode.BOUND else 0.0
 	)
 	legs_row = _legs_row()
+	_rest = KingCoil.rest(f) if mode in [Mode.STAND, Mode.WALK] else 1.0
 	_settle(deg_to_rad(lean_deg(f, mode, vel)), maxi(ticks, 1))
 	_speed = speed
 
@@ -109,7 +110,7 @@ func _settle(want: float, ticks: int) -> void:
 	for _i: int in ticks:
 		_lean_v += ((want - lean) * LEAN_K - _lean_v * LEAN_D) * dt
 		lean += _lean_v * dt
-		var rest: float = sag if slump else 1.0
+		var rest: float = sag if slump else _rest
 		_squash_v += ((rest - squash) * SQUASH_K - _squash_v * SQUASH_D) * dt
 		squash = clampf(squash + _squash_v * dt, SQUASH_MIN, SQUASH_MAX)
 
@@ -118,21 +119,22 @@ func _settle(want: float, ticks: int) -> void:
 ## other travel is somebody else's doing (a shove).
 static func mode_of(f: BossFight, speed: float) -> Mode:
 	var a: BossAttack = f.attack
-	if f.state == BossFight.State.WINDUP and a != null and a.leap_m > 0.0 and f.locked:
+	var leaping: bool = a != null and a.leap_m > 0.0 and not KingTrack.tracking(f)
+	if f.state == BossFight.State.WINDUP and leaping:
 		return Mode.HOP  # the slam is a jump even when its ring is at his own feet
 	if speed <= MOVING_MPS:
 		return Mode.STAND
 	var charging: bool = a != null and a.shape == BossAttack.Shape.CHARGE
 	var own: bool = f.state == BossFight.State.IDLE
 	own = own or (charging and f.state in [BossFight.State.ACTIVE, BossFight.State.RECOVER])
-	own = own or (f.state == BossFight.State.WINDUP and not f.locked)
+	own = own or KingTrack.tracking(f)  # n38: he plants and turns while the tell tracks
 	if not own:
 		return Mode.SKID
 	return Mode.BOUND if speed > RUN_MPS else Mode.WALK
 
 
 ## The lean he wants (degrees, + = right on screen): into his travel, back off the aim through a
-## charging tell, into the blow while it is live.
+## tell, into the blow while it is live (KingCoil).
 static func lean_deg(f: BossFight, m: Mode, vel: Vector2) -> float:
 	var speed: float = vel.length()
 	var side: float = vel.x / speed if speed > 0.01 else 0.0
@@ -143,14 +145,7 @@ static func lean_deg(f: BossFight, m: Mode, vel: Vector2) -> float:
 			return side * LEAN_RUN_DEG
 		Mode.SKID:
 			return side * LEAN_SKID_DEG * minf(speed / RUN_MPS, 1.0)
-	var a: BossAttack = f.attack
-	if a == null:
-		return 0.0
-	if f.state == BossFight.State.WINDUP and KingPoses.CHARGING.has(a.id):
-		return -f.aim.x * LEAN_TELL_DEG * float(f.t) / float(maxi(a.windup, 1))
-	if f.state == BossFight.State.ACTIVE and a.shape != BossAttack.Shape.NONE:
-		return f.aim.x * LEAN_BLOW_DEG
-	return 0.0
+	return KingCoil.lean_deg(f)  # n38: every blow coils, sets, strikes and sags
 
 
 func _bound_step(speed: float, dir: Vector2, at: Vector2) -> void:

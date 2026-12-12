@@ -8,6 +8,9 @@ extends RefCounted
 var rhythm: KingRhythm = KingRhythm.new()
 var memory: KingMemory = KingMemory.new()
 var lead: KingLead = KingLead.new()  # he aims where a circling Rivet will be
+## n38 gap 4: a parried or rolled blow leaves him open; a stream of hits is broken out of.
+var stagger: KingStagger = KingStagger.new()
+var shrug: KingShrug = KingShrug.new()
 ## How the blow he is recovering from was met (KingMemory's outcome; &"" before any): the view
 ## shows a parried plate knocked aside.
 var met: StringName = &""
@@ -28,6 +31,8 @@ func _init(d: KingDuel = null) -> void:
 		_base = d.rhythm
 		memory = KingMemory.new(d.memory)
 		lead = KingLead.new(d.aim)
+		stagger = KingStagger.new(BossAttack.opt_object(d.defence, "stagger"))
+		shrug = KingShrug.new(BossAttack.opt_object(d.defence, "shrug"))
 
 
 ## A phase begins: its rhythm over the fight's, and its own reactions.
@@ -54,13 +59,20 @@ func watch(f: BossFight) -> void:
 	if f.state == BossFight.State.WINDUP and f.t == 1:
 		rhythm.blow()
 		_relax(f)
+		_blocked = brain.blocked if brain != null else 0  # n38: the blow's blocks are counted from here
 	if f.state == BossFight.State.RECOVER and f.t == 1 and a != null:
 		var parried: bool = _was_state == BossFight.State.ACTIVE and _was_t < a.active
 		var blocked: bool = brain != null and brain.blocked > _blocked
 		met = KingMemory.outcome(f.landed, parried, blocked)
 		memory.note(f.spec, a, met)
+		if met == KingMemory.LANDED or met == KingMemory.BLOCKED:
+			rhythm.landed()  # n38: he presses on a Rivet who did not parry or dodge
 		_adapt(brain)
-	_blocked = brain.blocked if brain != null else 0
+	stagger.tick(f, met, f.was_met and not f.landed)
+	var km: KingMoves = f.moves as KingMoves
+	if km != null and km.car_at != Vector2.INF:  # on foot
+		@warning_ignore("return_value_discarded")
+		shrug.tick(f, stagger.reeling())
 	_freed = _freed or (f.state == BossFight.State.IDLE and _was_state != BossFight.State.IDLE)
 	_was_state = f.state
 	_was_t = f.t
@@ -126,7 +138,10 @@ func telemetry() -> Dictionary:
 		"breaths": rhythm.breaths,
 		"memory": memory.tally.duplicate(),
 		"swaps": swaps,
-		"led": lead.led
+		"led": lead.led,
+		"staggers": stagger.staggers,
+		"overcommits": stagger.overcommits,
+		"breakouts": shrug.breakouts,
 	}
 
 
@@ -135,3 +150,5 @@ func write_state(out: StreamPeerBuffer) -> void:
 	memory.write_state(out)
 	out.put_32(_blocked)
 	out.put_32(int(_freed))
+	stagger.write_state(out)
+	shrug.write_state(out)
