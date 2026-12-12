@@ -354,3 +354,9 @@ stepped in both parts; its reel rows still name suit blows only). One-line hook 
 - c10 (`evidence/bosses/n38-c10-krump.json`, s1-6): humanduel 6/6, 63.4 s, 133 hp, 5 deaths; duel 6/6, **55.1 s**, 17.5 hp,
   0. The perfect defender's lead grows from 6.1 to 8.3 s (c9b: 61.8 / 55.7). Seed 1 of the human bot runs 78.6 s
   (c9b: 67.1), the rest 52-66 s. Kept. unit 144/144 krump tests; scenarios --changed 37/37.
+
+## Close-out (08:40)
+- `evidence/bosses/n38-final-krump.json`: humanduel and duel from c10 (s1-6), hug / kite / orbit from c9 (c10 only touches
+  parried blows on foot, which those bots never make).
+- Full unit suite on c9: 6563 passed, 3 known native failures, 2 skipped; krump tests on c10 144/144; scenarios 71/71
+  (c9) and --changed 37/37 (c10); full lint on c10 22/22. Nothing of mine is running.
