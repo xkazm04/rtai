@@ -1,7 +1,8 @@
 class_name NewFoeMarks
 extends Node2D
 ## The code-drawn marks under and beside a new kind's card: its contact shadow (which stays on
-## the ground while a pouncer is in the air) and the winch's cable and hook. Drawn in the card's
+## the ground while a pouncer is in the air), the winch's cable and hook and the lobber's canister
+## with its own shadow. Drawn in the card's
 ## parent space (the card hands it the inverse of its own transform).
 
 const SHADOW: Color = Color(0.05, 0.05, 0.06, 0.28)
@@ -13,10 +14,16 @@ const CATCH_LIFT_M: float = 0.7
 ## Slack of a flying or returning cable, as a share of its length.
 const SAG: float = 0.08
 const SEGMENTS: int = 10
+const SHELL_CREAM: Color = Color("#e4d8b4")
+const SHELL_R: float = 10.0
+## The top of the canister's arc over the ground.
+const SHELL_LIFT_M: float = 3.2
 
 var shadow_r: float = 0.0
 var _line: PackedVector2Array = PackedVector2Array()
 var _taut: bool = false
+## The lobber's canister in the air: its ground point (px), its height (px), z < 0 = none.
+var _shell: Vector3 = Vector3(0.0, 0.0, -1.0)
 
 
 ## Reads the winch's hook this frame (no cable for any other kind, or with the hook home).
@@ -42,7 +49,35 @@ func cable(card: Sprite2D, h: Fighter, brain: WinchBrain) -> void:
 		queue_redraw()
 
 
+## Reads the lobber's canister this frame: a point on the ground and how high over it.
+func shell(card: Sprite2D, brain: LobberBrain, tick: int) -> void:
+	var had: bool = _shell.z >= 0.0
+	_shell.z = -1.0
+	if brain != null and card.visible:
+		var at: Vector3 = brain.shell_at(tick)
+		if at.z >= 0.0:
+			var ppm: float = SimConst.PX_PER_M
+			_shell = Vector3(
+				at.x * ppm, at.y * ppm, sin(PI * at.z) * SHELL_LIFT_M * ppm + 0.6 * ppm
+			)
+	if had or _shell.z >= 0.0:
+		queue_redraw()
+
+
+func _draw_shell() -> void:
+	var ground: Vector2 = Vector2(_shell.x, _shell.y)
+	var at: Vector2 = ground - Vector2(0.0, _shell.z)
+	draw_set_transform(ground, 0.0, Vector2(1.0, 0.5))
+	draw_circle(Vector2.ZERO, SHELL_R * 1.3, SHADOW)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_circle(at, SHELL_R + 2.0, CABLE_INK)
+	draw_circle(at, SHELL_R, SHELL_CREAM)
+	draw_line(at - Vector2(SHELL_R, 0.0), at + Vector2(SHELL_R, 0.0), CABLE_INK, 3.0)
+
+
 func _draw() -> void:
+	if _shell.z >= 0.0:
+		_draw_shell()
 	if shadow_r > 0.0:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
 		draw_circle(Vector2.ZERO, shadow_r, SHADOW)

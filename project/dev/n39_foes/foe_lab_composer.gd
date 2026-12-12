@@ -6,7 +6,8 @@ const LABS: Dictionary[String, Array] = {
 	"pouncer": [&"pouncer"],
 	"pouncers": [&"pouncer", &"pouncer"],
 	"winch": [&"winch"],
-	"mixed": [&"pouncer", &"winch", &"riot_cop", &"patrol_cop", &"patrol_cop", &"pouncer"],
+	"lobber": [&"lobber"],
+	"mixed": [&"pouncer", &"winch", &"lobber", &"riot_cop", &"patrol_cop", &"patrol_cop"],
 }
 
 var roster: Array[StringName] = []

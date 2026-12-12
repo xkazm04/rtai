@@ -16,6 +16,8 @@ static func cue_for(brain: NewFoeBrain) -> StringName:
 		return LEAP if brain.phase == PouncerBrain.P_LEAP else RAKE
 	if brain is WinchBrain:
 		return THROW if brain.phase == WinchBrain.P_THROW else PUNCH
+	if brain is LobberBrain:
+		return THROW if brain.struck_pose == NewFoeBrain.STRIKE_A else PUNCH
 	return &""
 
 

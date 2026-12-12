@@ -1,6 +1,6 @@
 class_name NewFoes
 extends RefCounted
-## n39 foes: the two new street kinds behind --new-foes (also on under the night's umbrella
+## n39 foes: the three new street kinds behind --new-foes (also on under the night's umbrella
 ## --n39; an explicit --new-foes=off wins). ArenaSquad hands each of their fighters to its own
 ## brain here; with the flag off nothing spawns them, so nothing here runs.
 
@@ -8,7 +8,8 @@ const FLAG: String = "--new-foes"
 const UMBRELLA: String = "--n39"
 const POUNCER: StringName = &"pouncer"
 const WINCH: StringName = &"winch"
-const KINDS: Array[StringName] = [POUNCER, WINCH]
+const LOBBER: StringName = &"lobber"
+const KINDS: Array[StringName] = [POUNCER, WINCH, LOBBER]
 const BRAIN: StringName = &"new_foe_brain"
 
 
@@ -19,7 +20,7 @@ static func on() -> bool:
 
 
 static func is_kind(id: StringName) -> bool:
-	return id == POUNCER or id == WINCH
+	return id == POUNCER or id == WINCH or id == LOBBER
 
 
 ## The brain of squad member `mind` (made on first use; null for every other kind).
@@ -27,12 +28,19 @@ static func brain_of(mind: SquadMind) -> NewFoeBrain:
 	if mind == null or not is_kind(mind.agent.arch.id):
 		return null
 	if not mind.has_meta(BRAIN):
-		var brain: NewFoeBrain = (
-			PouncerBrain.new() if mind.agent.arch.id == POUNCER else WinchBrain.new()
-		)
+		var brain: NewFoeBrain = _make(mind.agent.arch.id)
 		brain.row = NewFoeTable.shipped().row(mind.agent.arch.id)
 		mind.set_meta(BRAIN, brain)
 	return mind.get_meta(BRAIN)
+
+
+static func _make(id: StringName) -> NewFoeBrain:
+	match id:
+		POUNCER:
+			return PouncerBrain.new()
+		WINCH:
+			return WinchBrain.new()
+	return LobberBrain.new()
 
 
 ## The brain of fighter `h` in `arena` as the views read it (null when it has none yet).

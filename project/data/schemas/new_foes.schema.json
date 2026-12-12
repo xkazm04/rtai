@@ -6,6 +6,94 @@
     "doc": {
       "type": "string"
     },
+    "lobber": {
+      "additionalProperties": false,
+      "properties": {
+        "bat_back_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "bat_damage": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "camp_cooldown_k": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "camp_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "flight_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "lob_max_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "lob_min_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "lock_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "parry_stagger_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "recover_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "ring_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "swat_damage": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "swat_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "swat_recover_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "swat_tell_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "windup_s": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "bat_back_s",
+        "bat_damage",
+        "camp_cooldown_k",
+        "camp_s",
+        "flight_s",
+        "lob_max_m",
+        "lob_min_m",
+        "lock_s",
+        "parry_stagger_s",
+        "recover_s",
+        "ring_m",
+        "swat_damage",
+        "swat_m",
+        "swat_recover_s",
+        "swat_tell_s",
+        "windup_s"
+      ],
+      "type": "object"
+    },
     "pouncer": {
       "additionalProperties": false,
       "properties": {
@@ -233,6 +321,7 @@
   },
   "required": [
     "doc",
+    "lobber",
     "pouncer",
     "schema",
     "winch"

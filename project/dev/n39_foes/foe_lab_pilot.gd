@@ -16,6 +16,8 @@ const REACT_TICKS: int = 4
 const DODGE_TICKS: int = 34
 ## The parry is raised when the blow is this many ticks away (the window is 8).
 const PARRY_LEAD: int = 3
+## He walks until he is this far from where a canister will land.
+const LEAVE_M: float = 3.4
 
 var answer: String = "ignore"
 ## always | punish (only while the new kind is open: landed, staggered, reeling in) | never.
@@ -75,7 +77,14 @@ func _evade(brain: NewFoeBrain, me: Vector2, move: Vector2) -> Vector2:
 		return move
 	var locked: bool = brain.attacking() and brain.pose == NewFoeBrain.TELL_A
 	locked = locked and brain.until - _arena.tick <= brain.row.ticks("lock_s") + REACT_TICKS
-	var close: bool = brain.pose == NewFoeBrain.TELL_B and brain.phase != WinchBrain.P_REEL
+	var close: bool = brain.pose == NewFoeBrain.TELL_B and not _reeling(brain)
+	var lobber: LobberBrain = brain as LobberBrain
+	if lobber != null:  # the answer to a canister: walk straight off its landing spot
+		var flying: bool = lobber.shell_lands >= 0 and not lobber.shell_back
+		if flying and lobber.shell_to.distance_to(me) < LEAVE_M:
+			var away: Vector2 = me - lobber.shell_to
+			return away.normalized() if away.length() > 0.05 else brain.aim.orthogonal()
+		locked = false
 	if _dodge_left == 0 and (locked or close):
 		_dodge_left = DODGE_TICKS
 		_side = brain.aim.orthogonal() if locked else brain.aim
@@ -85,6 +94,10 @@ func _evade(brain: NewFoeBrain, me: Vector2, move: Vector2) -> Vector2:
 		_dodge_left -= 1
 		return _side
 	return move
+
+
+func _reeling(brain: NewFoeBrain) -> bool:
+	return brain is WinchBrain and brain.phase == WinchBrain.P_REEL
 
 
 ## Ticks until `brain`'s blow reaches Rivet (a large number when none is on its way).
@@ -101,10 +114,10 @@ func _blow_in(brain: NewFoeBrain, foe: Fighter, me: Vector2) -> int:
 			winch.hook_at.distance_to(me) - brain.row.num("hook_r_m") - _arena.rivet.radius_m
 		)
 		return ceili(gap / (brain.row.num("hook_mps") * SimClock.TICK_DT))
-	if (
-		brain.phase in [PouncerBrain.P_RAKE, WinchBrain.P_PUNCH]
-		and brain.pose == NewFoeBrain.TELL_B
-	):
+	var lobber: LobberBrain = brain as LobberBrain
+	if lobber != null and lobber.shell_lands >= 0 and not lobber.shell_back:
+		return lobber.shell_lands - _arena.tick
+	if brain.pose == NewFoeBrain.TELL_B and not _reeling(brain):
 		return brain.until - _arena.tick
 	return 1000
 

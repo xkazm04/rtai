@@ -34,6 +34,7 @@
   },
   "roster_exclude": [
     "appliance_warden",
+    "lobber",
     "pouncer",
     "sergeant_mulroney",
     "winch"

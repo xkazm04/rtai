@@ -24,19 +24,18 @@ static func mix(roster: Array[StringName], wave: int) -> Array[StringName]:
 	return out
 
 
-## Wave 2 meets one pouncer alone, wave 3 one winch, wave 4 both; one more every third wave.
+## Each kind is met alone first (wave 2 a pouncer, 3 a winch, 4 a lobber); from wave 5 they come
+## together, two and one more every third wave, taking turns.
 static func plan(wave: int) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if wave < FIRST_WAVE:
 		return out
-	if wave == 2:
-		return [NewFoes.POUNCER]
-	if wave == 3:
-		return [NewFoes.WINCH]
+	if wave < FIRST_WAVE + NewFoes.KINDS.size():
+		return [NewFoes.KINDS[wave - FIRST_WAVE]]
 	@warning_ignore("integer_division")
-	var n: int = mini(2 + (wave - 4) / 3, MAX_NEW)
+	var n: int = mini(2 + (wave - 5) / 3, MAX_NEW)
 	for k: int in n:
-		out.append(NewFoes.POUNCER if k % 2 == 0 else NewFoes.WINCH)
+		out.append(NewFoes.KINDS[(wave + k) % NewFoes.KINDS.size()])
 	return out
 
 

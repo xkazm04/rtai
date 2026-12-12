@@ -2226,7 +2226,7 @@
       "flag": "--new-foes",
       "kind": "experiment",
       "lane": "n39-foes",
-      "note": "n39 foes: two new street enemy kinds (pouncer: a leap to sidestep and punish; winch: a hook that reels Rivet in) join the gauntlet waves; on also under --n39=on, an explicit --new-foes=off wins; off = the waves as composed",
+      "note": "n39 foes: three new street enemy kinds (pouncer: a leap to sidestep and punish; winch: a hook that reels Rivet in; lobber: a canister lobbed over cover) join the gauntlet waves; on also under --n39=on, an explicit --new-foes=off wins; off = the waves as composed",
       "retire": "owner verdict",
       "sim": true,
       "status": "live",

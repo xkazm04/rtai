@@ -1,8 +1,8 @@
 extends "res://dev/gauntlet/gauntlet.gd"
 ## n39 foes: the new kinds on the real gauntlet street, alone or mixed, against a scripted Rivet.
 ##   node tools/dev/run.mjs foe_lab --lab=pouncer --answer=dodge --seed=3
-##   --lab=pouncer|pouncers|winch|mixed (FoeLabComposer.LABS) or wave (the game's own waves; add
-##     --new-foes=on and --lab-wave=<n> to stop after that wave)
+##   --lab=pouncer|pouncers|winch|lobber|mixed (FoeLabComposer.LABS) or wave (the game's own
+##     waves; add --new-foes=on and --lab-wave=<n> to stop after that wave)
 ##   --answer=ignore|dodge|roll|guard|parry (FoeLabPilot; parry needs --stance=on)
 ##   --fire=always|punish|never (punish: he only attacks a new kind that is open)
 ##   --lab-s=<seconds> the run's length from the first new kind's spawn (default 40)

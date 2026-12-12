@@ -30,7 +30,7 @@ test('--kinds may name any enemies.json kind; the default stays the gauntlet ros
   assert.ok(!parseArgs([], catalog).kinds.includes('sergeant_mulroney'));
   assert.equal(catalog.groups.appliance_warden, 'human');
   assert.equal(catalog.groups.sergeant_mulroney, 'human');
-  assert.equal(catalog.known.length, 14); // n39 foes: + pouncer, winch
+  assert.equal(catalog.known.length, 15); // n39 foes: + pouncer, winch, lobber
   assert.throws(() => parseArgs(['--kinds=warden'], catalog));
   assert.throws(() => parseArgs(['--kinds=swat,swat'], catalog));
   assert.match(parseArgs(['--out=evidence/n35/coverage/matrix/m'], catalog).out, /evidence[/\\]n35/);

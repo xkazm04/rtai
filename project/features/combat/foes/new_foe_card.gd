@@ -1,9 +1,9 @@
 class_name NewFoeCard
 extends CastFarCard
-## A pouncer or a winch drawn as one whole-figure card at its robot rig's ground point (the rig
-## stays the body: sim, hit flash, power-down). The card is 5 facings by 8 poses (stand, walk a,
-## walk b, hit, tell a, strike a, tell b, strike b: tools/art/new_foe_pack.py); the pose comes
-## from the kind's brain, so the wind-up on screen is the wind-up the sim is counting.
+## A pouncer, a winch or a lobber drawn as one whole-figure card at its robot rig's ground point
+## (the rig stays the body: sim, hit flash, power-down). The card is 5 facings by 8 poses (stand,
+## walk a, walk b, hit, tell a, strike a, tell b, strike b: tools/art/new_foe_pack.py); the pose
+## comes from the kind's brain, so the wind-up on screen is the wind-up the sim is counting.
 
 const CARD: StringName = &"new_foe_card"
 const ART: String = "res://features/combat/foes/art/%s.png"
@@ -11,14 +11,15 @@ const CELL: Vector2 = Vector2(512.0, 288.0)
 const FOOT: Vector2 = Vector2(256.0, 264.0)
 ## The standing figure's height in the card, and in metres per kind.
 const STAND_PX: float = 190.0
-const HEIGHT_M: Dictionary[StringName, float] = {&"pouncer": 2.0, &"winch": 2.2}
+const HEIGHT_M: Dictionary[StringName, float] = {&"pouncer": 2.0, &"winch": 2.2, &"lobber": 2.1}
 const ROWS: int = 8
 const ROW_HIT: int = 3
 const POSE_ROW: Dictionary[StringName, int] = {
 	&"tell_a": 4, &"strike_a": 5, &"tell_b": 6, &"strike_b": 7, &"stagger": ROW_HIT
 }
-## The drawing a kind rests in after an attack: the pouncer folded low, the winch's arm still out.
-const RECOVER_ROW: Dictionary[StringName, int] = {&"pouncer": 4, &"winch": 7}
+## The drawing a kind rests in after an attack: the pouncer folded low, the winch's arm still
+## out, the lobber's arm still up from the throw.
+const RECOVER_ROW: Dictionary[StringName, int] = {&"pouncer": 4, &"winch": 7, &"lobber": 5}
 const HIT_TICKS: int = 12
 const STRIDE_M: float = 0.55
 const LEAP_LIFT_M: float = 0.9
@@ -84,6 +85,7 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	_shadow.transform = inv * Transform2D(0.0, ground)
 	_marks.transform = inv
 	_marks.cable(self, h, brain as WinchBrain)
+	_marks.shell(self, brain as LobberBrain, arena.tick)
 
 
 ## The card row of fighter `h` now.

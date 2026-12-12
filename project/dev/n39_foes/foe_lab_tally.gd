@@ -49,7 +49,7 @@ func observe(arena: CombatArena) -> void:
 func _enter(h: Fighter, brain: NewFoeBrain) -> void:
 	if brain.phase == NewFoeBrain.P_STAGGER:
 		staggers += 1
-	elif brain.phase in [PouncerBrain.P_CROUCH, PouncerBrain.P_RAKE, WinchBrain.P_PUNCH]:
+	elif brain.attacking() and brain.pose in [NewFoeBrain.TELL_A, NewFoeBrain.TELL_B]:
 		var key: String = "%s:%s" % [h.archetype, brain.pose]
 		tells[key] = tells.get(key, 0) + 1
 

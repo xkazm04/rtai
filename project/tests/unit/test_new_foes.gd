@@ -35,6 +35,7 @@ func test_the_table_reads_clean_and_every_kind_has_a_row_everywhere() -> void:
 		assert_true(StanceTable.shipped().foes.has(id), "%s has a stance row" % id)
 	assert_gt(table.row(NewFoes.POUNCER).ticks("crouch_s"), 30, "a tell a player can read")
 	assert_gt(table.row(NewFoes.WINCH).ticks("windup_s"), 30)
+	assert_gt(table.row(NewFoes.LOBBER).ticks("windup_s"), 30)
 
 
 func test_the_default_waves_never_hold_a_new_kind() -> void:
@@ -64,7 +65,8 @@ func test_the_flag_gives_them_places_and_keeps_the_wave_its_size() -> void:
 	assert_eq(NewFoeWaves.plan(1), [] as Array[StringName])
 	assert_eq(NewFoeWaves.plan(2), [NewFoes.POUNCER] as Array[StringName])
 	assert_eq(NewFoeWaves.plan(3), [NewFoes.WINCH] as Array[StringName])
-	assert_eq(NewFoeWaves.plan(4).size(), 2)
+	assert_eq(NewFoeWaves.plan(4), [NewFoes.LOBBER] as Array[StringName])
+	assert_eq(NewFoeWaves.plan(5).size(), 2)
 	assert_eq(NewFoeWaves.plan(40).size(), NewFoeWaves.MAX_NEW)
 
 
