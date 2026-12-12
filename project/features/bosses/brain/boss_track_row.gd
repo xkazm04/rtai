@@ -11,6 +11,7 @@ var turn_dps: float
 var lead_s: float
 var lock_ticks: int
 var check_ticks: int
+var cut_s: float
 
 
 static func shipped(id: StringName) -> BossTrackRow:
@@ -29,6 +30,7 @@ static func read(t: DataTable) -> Dictionary[StringName, BossTrackRow]:
 		cfg.lead_s = t.num(row, "lead_s")
 		cfg.lock_ticks = BossAttack.ticks(t.num(row, "lock_s"))
 		cfg.check_ticks = BossAttack.ticks(t.num(row, "check_s"))
+		cfg.cut_s = t.num(row, "cut_s")
 		result[StringName(key)] = cfg
 	if not t.ok():
 		Log.warn("bosses", "boss_track.json: %s" % ", ".join(t.errors()))

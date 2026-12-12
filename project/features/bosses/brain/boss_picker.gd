@@ -69,7 +69,11 @@ static func _ready(fight: BossFight, dist: float) -> Array[BossAttack]:
 	var out: Array[BossAttack] = []
 	for id: StringName in fight.spec.phases[fight.phase].attacks:
 		var a: BossAttack = fight.spec.attacks.get(id)
-		if a != null and a.fits(dist) and fight.now() >= fight.ready_at.get(id, 0):
+		if (
+			a != null
+			and BossTrackCheck.fits(fight, a, dist)
+			and fight.now() >= fight.ready_at.get(id, 0)
+		):
 			out.append(a)
 	return out
 

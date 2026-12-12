@@ -11,6 +11,11 @@
             "minimum": 0.15,
             "type": "number"
           },
+          "cut_s": {
+            "maximum": 1,
+            "minimum": 0.1,
+            "type": "number"
+          },
           "lead_s": {
             "maximum": 0.6,
             "minimum": 0,
@@ -29,6 +34,7 @@
         },
         "required": [
           "check_s",
+          "cut_s",
           "lead_s",
           "lock_s",
           "turn_dps"

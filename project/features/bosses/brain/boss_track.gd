@@ -8,6 +8,8 @@ const FLAG: String = "--boss-track"
 var row: BossTrackRow
 var planted: bool = false
 var lost: bool = false
+var walk: BossTrackWalk = BossTrackWalk.new()
+var target_r: float = 0.0
 var _point: Vector2 = Vector2.ZERO
 var _aim: Vector2 = Vector2.RIGHT
 var _began: int = -1
@@ -48,6 +50,7 @@ static func moves_tick(f: BossFight, target: Vector2, radius: float) -> float:
 ## Runs the normal moves tick exactly once. On the plant tick a script that places a
 ## lunge relative to the locked aim must see that aim before it chooses the destination.
 func tick(f: BossFight, target: Vector2, radius: float) -> float:
+	target_r = radius
 	var following: bool = f.state == BossFight.State.WINDUP and not planted
 	var reach: float = 0.0
 	if following:
@@ -70,6 +73,7 @@ func tick(f: BossFight, target: Vector2, radius: float) -> float:
 
 
 func write_state(out: StreamPeerBuffer) -> void:
+	walk.write_state(out)
 	out.put_32(_began)
 	out.put_8(int(planted))
 	out.put_8(int(lost))

@@ -2,30 +2,35 @@
   "bosses": {
     "king": {
       "check_s": 0.35,
+      "cut_s": 0.6,
       "lead_s": 0.19,
       "lock_s": 0.3,
       "turn_dps": 300
     },
     "kronk": {
       "check_s": 0.45,
+      "cut_s": 0.63,
       "lead_s": 0.23,
       "lock_s": 0.3,
       "turn_dps": 210
     },
     "krump": {
       "check_s": 0.4,
+      "cut_s": 0.5,
       "lead_s": 0.16,
       "lock_s": 0.3,
       "turn_dps": 260
     },
     "servo": {
       "check_s": 0.3,
+      "cut_s": 0.55,
       "lead_s": 0.18,
       "lock_s": 0.3,
       "turn_dps": 290
     },
     "torque": {
       "check_s": 0.25,
+      "cut_s": 0.39,
       "lead_s": 0.12,
       "lock_s": 0.3,
       "turn_dps": 420

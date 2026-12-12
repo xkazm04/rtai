@@ -32,3 +32,8 @@ static func riding(f: BossFight) -> bool:
 static func vault(f: BossFight) -> bool:
 	var m: ServoMoves = f.moves as ServoMoves
 	return m != null and m.duel != null and m.duel.kit.kind(f.attack.id) == ServoKit.VAULT
+
+
+static func slide(f: BossFight, a: BossAttack) -> float:
+	var m: ServoMoves = f.moves as ServoMoves
+	return m.duel.lunge.get(a.id, 0.0) if m != null and m.duel != null else 0.0

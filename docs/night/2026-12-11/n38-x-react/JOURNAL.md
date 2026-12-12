@@ -70,3 +70,23 @@ No observed post-plant drift on King, Torque or Krump. A bad result on Krump
 humanduel seed 1 was more urgent. HP stuck at .27 after ejection, 11,903 ticks
 of calm through the cap. Investigate with a take before writing the movement.
 No assumption yet that this is a regression.
+
+### Cycle 3 — make pursuit spend the distance
+
+03:04. Reproduced the Krump freeze on film. At 2610 and 2850 the pilot stands
+at (13.7,18.4), Rivet at (5.5,13.9) on the far side of the empty suit. The
+script falls back to the middle after 60 blind ticks and then waits. With
+tracking off both seed 1 and 2 finished (longest calm 113 and 111 ticks).
+New movement must be able to escape an on-floor standoff. Let authored steps
+run first, route around a blocker after a sustained loss of sight, cut across a
+moving runner, and refuse a direct pick that cannot even reach his current band.
+
+03:54. Kept the cut and pick filter. In the new seed 1 take both are already
+on the same side of the wreck at 2490. The sabre is back in play by 2515.
+Earlier movement changed the ejection site. The blocked path itself is covered
+by a separate static-target unit test. Seed 1 now finishes at 3344 with a longest
+calm of 114. Across the two Krump seeds, orbit / kite returns inside six metres
+within three seconds rose 32 / 41 → 42 / 61 percent. Still a cost. Empty kite
+activations rose 4.9 → 11.2 percent even with zero misses at the plant.
+Changed unit 2260, lint 22, scenarios 44 passed. Next tackle the dead feet
+in recovery (Krump kite 96.6 percent still) while leaving punish time intact.

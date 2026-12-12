@@ -66,6 +66,8 @@ static func tick(stage: ArenaStage, hook: BossHook) -> void:
 	f.brain.knock.step(f, stage.arena.rivet, stage.walls)
 	@warning_ignore("return_value_discarded")
 	f.brain.read(stage, f)
+	if f.track != null:
+		f.track.walk.observe(f, stage.walls, hook.bounds)
 	if stage.pilot != null:
 		f.brain.finish.step(stage.arena, f, stage.pilot.melee)
 
@@ -122,7 +124,10 @@ func idle(f: BossFight, target: Vector2) -> void:
 		settle()
 		reactions.step(seen, f.now(), habits)
 	_fresh = false
+	var before: Vector2 = f.body.pos
 	f.moves.brain_step(f, self)
+	if f.track != null and f.state == BossFight.State.IDLE:
+		f.track.walk.idle(f, before, target)
 	if mover.dashing() or f.moves.holds_pick(f, self):
 		return
 	var a: BossAttack = BossPicker.pick(f, seen, habits, _rng)

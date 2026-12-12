@@ -4,13 +4,40 @@ extends RefCounted
 ## a parry, a follow-up signal or any of the side effects of a completed blow.
 
 
+## A pick band can be much wider than the actual blow. Keep the band and cooldown,
+## but don't waste a tell outside contact distance unless Rivet is running into it.
+static func fits(f: BossFight, a: BossAttack, distance: float) -> bool:
+	if not a.fits(distance):
+		return false
+	if f.track == null or a.damage <= 0.0:
+		return true
+	var approaching: float = maxf(0.0, f.brain.seen.closing)
+	var seconds: float = maxf(0.0, (a.windup - f.track.row.lock_ticks) * SimClock.TICK_DT)
+	var near: float = distance - approaching * minf(f.track.row.lead_s, seconds)
+	var radius: float = f.track.target_r
+	match a.shape:
+		BossAttack.Shape.CHARGE:
+			return near <= travel(a) + f.body.radius_m + a.width_m * 0.5 + radius
+		BossAttack.Shape.LINE:
+			return near <= a.range_m + BossTrackSpot.slide(f, a)
+		BossAttack.Shape.CONE:
+			return near <= a.range_m + radius + BossTrackSpot.slide(f, a)
+		BossAttack.Shape.CIRCLE:
+			if a.leap_m > 0.0:
+				return near <= a.leap_m + a.radius_m + radius
+	return true
+
+
+static func travel(a: BossAttack) -> float:
+	return minf(a.range_m, a.move_mps * a.active * SimClock.TICK_DT)
+
+
 static func reaches(f: BossFight, at: Vector2, radius: float) -> bool:
 	var a: BossAttack = f.attack
 	if a.damage <= 0.0 or a.shape == BossAttack.Shape.NONE:
 		return true  # movement, feints and calls do not strike with this geometry
 	if a.shape == BossAttack.Shape.CHARGE:
-		var distance: float = minf(a.range_m, a.move_mps * a.active * SimClock.TICK_DT)
-		var along: float = clampf((at - f.origin).dot(f.aim), 0.0, distance)
+		var along: float = clampf((at - f.origin).dot(f.aim), 0.0, travel(a))
 		var nearest: Vector2 = f.origin + f.aim * along
 		return BossZone.body_hits(nearest, f.body.radius_m, a, at, radius)
 	if BossTrackSpot.vault(f):
