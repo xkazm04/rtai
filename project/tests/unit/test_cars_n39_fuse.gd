@@ -56,7 +56,7 @@ func test_without_the_flag_the_wall_wrecks_at_once() -> void:
 	var svc: VehicleService = _service(false, BlastWorld.new())
 	@warning_ignore("return_value_discarded")
 	svc.spawn_parked(&"sedan", Vector2(20, 0), Vector2.RIGHT)
-	assert_null(svc.fuse)
+	assert_null(svc.night)
 	var car: VehicleBody = _ram_the_wall(svc, 30)
 	assert_eq(car.state, VehicleBody.State.WRECK)
 	assert_null(svc.driving, "thrown out of the wreck")
@@ -68,10 +68,10 @@ func test_a_wrecking_crash_lights_the_fuse_and_the_car_still_drives() -> void:
 	svc.spawn_parked(&"sedan", Vector2(20, 0), Vector2.RIGHT)
 	var car: VehicleBody = _ram_the_wall(svc, 30)
 	assert_eq(car.state, VehicleBody.State.D2, "burning, not wrecked")
-	assert_true(svc.fuse.blast.fuses.has(car.id))
+	assert_true(svc.night.fuse.blast.fuses.has(car.id))
 	assert_between(car.fire_t, 0.0, 0.5, "the fire the view draws")
 	assert_eq(svc.driving, car, "Rivet is still in it")
-	assert_eq(svc.fuse.blown, 0)
+	assert_eq(svc.night.fuse.blown, 0)
 
 
 func test_the_fuse_blows_and_the_blast_chains_and_kills() -> void:
@@ -84,21 +84,23 @@ func test_the_fuse_blows_and_the_blast_chains_and_kills() -> void:
 	near.hp_lost = 50.0
 	var car: VehicleBody = _ram_the_wall(svc, 30)
 	world.person = car.pos + Vector2(0, -3)
-	var fuse_ticks: int = svc.fuse.blast.fuse_ticks
+	var fuse_ticks: int = svc.night.fuse.blast.fuse_ticks
 	@warning_ignore("return_value_discarded")
 	_ram_the_wall(svc, fuse_ticks + 5)
 	assert_eq(car.state, VehicleBody.State.WRECK, "blown after the fuse")
-	assert_eq(svc.fuse.blown, 1)
+	assert_eq(svc.night.fuse.blown, 1)
 	assert_null(svc.driving)
 	assert_eq(world.struck, [7], "the bystander inside blast_m")
-	assert_true(svc.fuse.blast.fuses.has(near.id), "the hurt neighbour is pushed over and lit")
+	assert_true(
+		svc.night.fuse.blast.fuses.has(near.id), "the hurt neighbour is pushed over and lit"
+	)
 	assert_eq(near.state, VehicleBody.State.D2)
 	assert_gt(near.pos.distance_to(Vector2(28.5, 3.2)), 0.3, "and shoved off its spot")
 	assert_eq(far.hp_lost, 0.0, "out of reach: untouched")
 	for t: int in fuse_ticks + 5:
 		svc.step(1000 + t, TickInput.new())
 	assert_eq(near.state, VehicleBody.State.WRECK, "the ripple: one fuse later")
-	assert_eq(svc.fuse.blown, 2)
+	assert_eq(svc.night.fuse.blown, 2)
 
 
 func test_the_fuse_is_hashed_only_with_the_flag() -> void:

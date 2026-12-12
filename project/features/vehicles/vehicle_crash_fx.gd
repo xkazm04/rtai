@@ -131,7 +131,10 @@ func _draw() -> void:
 				var c: Color = GLASS
 				c.a *= clampf(float(life - age) / float(GLASS_FADE), 0.0, 1.0)
 				var p: Vector2 = (_at[k] + _vel[k] * slid) * ppm
-				var r: Vector2 = _fan(k, 0.11 * ppm)
+				var h: int = (k * 2654435761) & 0xFFFF
+				var r: Vector2 = (
+					Vector2.from_angle(float(h) * 0.01) * (0.07 + 0.05 * (h & 3) / 3.0) * ppm
+				)
 				draw_colored_polygon(PackedVector2Array([p + r, p - r.orthogonal(), p - r]), c)
 			Kind.SPARK:
 				var p: Vector2 = (_at[k] + _vel[k] * float(age)) * ppm

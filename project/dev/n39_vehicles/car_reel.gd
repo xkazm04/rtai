@@ -9,7 +9,7 @@ extends Node
 ##   power      brake to 19 m/s, then full lock with the throttle floored, wheel centred at the exit
 ##   crash      aim at the north-west block's wall at speed
 ##   bootleg    the handbrake held until the nose points back east, floor it
-##   chase      traffic on, the heat raised to 3 after a second, the autopilot round the block
+##   chase      the heat raised to 3 after a second, the autopilot round the block (no traffic)
 ## People walk; traffic only in the `traffic` take (a jam would stop a scripted corner).
 ## Film with Godot's --write-movie; the log ends with one `reel:` line of numbers.
 
@@ -93,7 +93,7 @@ func _ready() -> void:
 	add_child(main)
 	var world: World = main.get_node("World") as World
 	var svc: VehicleService = world.vehicles
-	if take != "traffic" and take != "chase":
+	if take != "traffic":
 		for sys: WorldSystem in world.loop()._systems:
 			if sys is CitySystem:
 				(sys as CitySystem).spawner.targets = CityTargets.street(80, 0, 0)

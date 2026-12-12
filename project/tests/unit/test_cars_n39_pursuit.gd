@@ -1,0 +1,114 @@
+extends GutTest
+## Night n39 police cruisers (sim, under CarsN39.on()): none without the flag or the heat; from
+## wanted level 2 a cruiser joins on Rivet's trail behind him, follows it round a corner, closes
+## and hits his car; when he gets out it brakes; a second one follows after the gap.
+
+
+func after_each() -> void:
+	CarsN39.override = ""
+
+
+func _service(night: bool, bus: EventBus) -> VehicleService:
+	CarsN39.override = "on" if night else "off"
+	var svc: VehicleService = VehicleService.new()
+	svc.setup(World.build_context(bus, DataStore.new(), 1))
+	return svc
+
+
+## Rivet drives east at a steady 16 m/s for `ticks` (the throttle holds it).
+func _cruise(svc: VehicleService, from: int, ticks: int) -> void:
+	for t: int in ticks:
+		var gas: float = clampf(16.0 - svc.driving.speed(), 0.0, 1.0)
+		svc.step(from + t, TickInput.new(0, 0, -roundi(gas * TickInput.AXIS_MAX)))
+
+
+func _seated(svc: VehicleService) -> VehicleBody:
+	var car: VehicleBody = svc.spawn_parked(&"sedan", Vector2.ZERO, Vector2.RIGHT)
+	@warning_ignore("return_value_discarded")
+	svc.try_enter(car.pos)
+	return car
+
+
+func test_no_cruiser_without_the_flag_or_the_heat() -> void:
+	var bus: EventBus = autofree(EventBus.new())
+	var off: VehicleService = _service(false, bus)
+	assert_null(off.night)
+	var on: VehicleService = _service(true, bus)
+	@warning_ignore("return_value_discarded")
+	_seated(on)
+	_cruise(on, 0, 400)
+	assert_eq(on.night.pursuit.sent, 0, "driving unwanted: nobody comes")
+	assert_eq(on.cars.size(), 1)
+
+
+func test_a_cruiser_joins_behind_closes_and_rams() -> void:
+	var bus: EventBus = autofree(EventBus.new())
+	var svc: VehicleService = _service(true, bus)
+	var car: VehicleBody = _seated(svc)
+	bus.wanted_changed.emit(2)
+	_cruise(svc, 0, 240)
+	var pursuit: VehiclePursuit = svc.night.pursuit
+	assert_eq(pursuit.sent, 1, "one cruiser once there is 44 m of trail")
+	var cop: VehicleBody = svc.cars[1]
+	assert_eq(cop.profile.id, &"police_cruiser")
+	assert_lt(cop.pos.x, car.pos.x - 10.0, "it joins behind him")
+	var gap: float = car.pos.distance_to(cop.pos)
+	_cruise(svc, 240, 240)
+	assert_lt(car.pos.distance_to(cop.pos), gap, "and closes")
+	_cruise(svc, 480, 420)
+	assert_gt(car.hp_lost + cop.hp_lost, 0.0, "until it hits his car")
+	assert_gt(pursuit.sent, 1, "more follow after the gap")
+	assert_lte(pursuit.cars.size(), VehiclePursuit.MAX_CARS, "never more than two at once")
+
+
+func test_the_cruiser_brakes_when_rivet_gets_out() -> void:
+	var bus: EventBus = autofree(EventBus.new())
+	var svc: VehicleService = _service(true, bus)
+	@warning_ignore("return_value_discarded")
+	_seated(svc)
+	bus.wanted_changed.emit(3)
+	_cruise(svc, 0, 260)
+	var cop: VehicleBody = svc.cars[1]
+	assert_gt(cop.speed(), 8.0)
+	svc.driving.vel = Vector2.ZERO
+	@warning_ignore("return_value_discarded")
+	svc.exit()
+	for t: int in 240:
+		svc.step(1000 + t, TickInput.new())
+	assert_lt(cop.speed(), 0.5, "nobody to hunt: it stops")
+
+
+## One bystander standing in the cruiser's way, counted when struck.
+class WalkWorld:
+	extends VehicleWorld
+	var struck: int = 0
+
+	func people_near(at: Vector2, _radius: float) -> PackedFloat64Array:
+		return PackedFloat64Array([3.0, at.x, at.y, 0.0])
+
+	func strike_person(_slot: int, _vel: Vector2, kill: bool) -> bool:
+		struck += 1
+		return kill
+
+
+func test_a_cruiser_runs_nobody_over() -> void:
+	var bus: EventBus = autofree(EventBus.new())
+	var svc: VehicleService = _service(true, bus)
+	var world: WalkWorld = WalkWorld.new()
+	svc.world = world
+	@warning_ignore("return_value_discarded")
+	_seated(svc)
+	_cruise(svc, 0, 60)
+	var mine: int = world.struck
+	assert_gt(mine, 0, "Rivet's car does strike the person in its footprint")
+	bus.wanted_changed.emit(2)
+	svc.world = VehicleWorld.new()
+	_cruise(svc, 60, 240)
+	assert_eq(svc.night.pursuit.cars.size(), 1)
+	var cop: VehicleBody = svc.cars[1]
+	var contacts: VehicleContacts = svc._contacts
+	contacts.begin()
+	svc.world = world
+	world.struck = 0
+	svc._collide(cop)
+	assert_eq(world.struck, 0, "the cruiser strikes nobody")

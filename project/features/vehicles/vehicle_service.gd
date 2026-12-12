@@ -25,8 +25,8 @@ var cues: VehicleCues = VehicleCues.new()
 ## The tick input decoded per car, and wreck aging (w07 VC-01 seams).
 var controls: VehicleControls = VehicleControls.new()
 var wrecks: VehicleWrecks = VehicleWrecks.new()
-## Night n39 (CarsN39.on()): a crash wreck burns on a fuse first (null = the before).
-var fuse: VehicleFuse = null
+## Night n39 (CarsN39.on()): the crash fuse and the police cruisers (null = the before).
+var night: VehicleNight = null
 var last_us: int = 0  ## the last step() in us, and max_us the worst (bench only, not sim state)
 var max_us: int = 0
 var _contacts: VehicleContacts = null
@@ -41,7 +41,7 @@ func setup(ctx: WorldContext) -> void:
 	rules = VehicleDamage.load_rules()
 	_contacts = VehicleContacts.new(rules, profiles)
 	traffic = VehicleTraffic.new(rules)
-	fuse = VehicleFuse.new() if CarsN39.on() else null
+	night = VehicleNight.new(ctx.events) if CarsN39.on() else null
 
 
 ## An empty car parked at `at` (missions and tests place them).
@@ -141,15 +141,17 @@ func _step(input: TickInput) -> void:
 			exit()
 	_use_was = use
 	_contacts.begin()
-	if fuse != null:
-		fuse.begin(cars)
+	if night != null:
+		night.begin(cars)
 	for b: VehicleBody in cars:
 		controls.read(input, b, world, b == driving and b != doors.car)
+		if night != null:
+			night.drive(b, self)
 		b.step(SimClock.TICK_DT, controls.throttle, controls.steer, controls.handbrake)
 		_collide(b)
 		controls.after_step(b, world)
-	if fuse != null:
-		fuse.settle(self, _contacts)
+	if night != null:
+		night.settle(self, _contacts)
 	wrecks.age(cars, driving, rules.wreck_s)
 	world.set_obstacles(VehicleContacts.hull_points(cars))
 	for slot: int in traffic.settle(_contacts.traffic_hits, _contacts.traffic_art, world):
@@ -176,8 +178,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_32(b.state)
 	doors.write_state(out)
 	wrecks.write_state(out)
-	if fuse != null:
-		fuse.write_state(out)
+	if night != null:
+		night.write_state(out)
 
 
 ## A standing car (parked, a wreck) still meets traffic: it is shoved and both cars take damage.
@@ -188,7 +190,8 @@ func _collide(b: VehicleBody) -> void:
 		return
 	_contacts.props(b, world)  # w07 VC-16: before hull, so a knocked prop's cells are open
 	_contacts.hull(b, world)
-	_contacts.people(b, world)
+	if night == null or not night.pursuit.cursor.has(b.id):  # a cruiser runs nobody over
+		_contacts.people(b, world)
 	for o: VehicleBody in cars:
 		if o != b:
 			_contacts.pair(b, o)

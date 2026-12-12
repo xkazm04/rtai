@@ -87,3 +87,25 @@ car combat as far as the night goes.
   still pushes; `crash_off` at the same stick: one explosion the tick it dies. The glass is small at
   26 px/m: it reads as grit, not shards; kept, noted.
 - A shared scratchpad: another lane overwrote my `film.sh`; my scripts and takes moved to a private folder.
+
+## Cycle 4 (23:15-23:35): police cars that hunt
+
+- Filmed the base chase (`chase_off`, heat forced to 3, the autopilot round the block): no police car ever
+  comes for the car. Cause in `features/police/city_dispatch.gd`: dispatched cars drive to the last-seen
+  point, stop within `car_stop_m` and let the crew out; nothing follows a moving car, and the native sim
+  that drives them is not mine to change.
+- Built `VehiclePursuit` (sim, flag): from wanted level 2, while Rivet drives, up to two cruisers join one
+  by one on the trail he drove, 44 m behind (out of view), as service cars with the police card. They
+  follow his trail (so no cutting through a block), and inside 14 m aim at his rear quarter, led by his
+  speed, and ram (the pair contact's lever spins him); when he is under 5 m/s they drive for his nose and
+  stop across it. They brake when he gets out or the heat is gone, and leave the street 110 m behind. They
+  crash, burn on the fuse and blow like any car. `VehicleNight` bundles fuse + pursuit for the service.
+- Looked at `chase_on` (30 s, 20 frames + a 12-frame close-up of the middle): one cruiser, then two, sit on
+  the sedan's tail through three corners; with the sim's own dispatch cars it becomes a column of four at
+  the roadblock. First version ploughed through the riot line there (blood, and each one raised Rivet's
+  heat): cruisers now strike nobody (`_collide` skips `people` for them), with a test. The sedan lost 31 hp
+  in 30 s and was still moving.
+- Not good yet: the ram is a shunt from behind more often than a PIT (the autopilot Rivet barely steers
+  away, so it is untested against a player who dodges); the pin was never reached in the take because the
+  bot never slowed under 5 m/s; cruisers have no siren light or sound (gfx / audio lanes); no officer gets
+  out of a stopped cruiser.
