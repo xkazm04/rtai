@@ -42,13 +42,20 @@ export function readStamp(tree) {
   } catch { return null; }
 }
 
-/** Writes the stamp for the DLLs now in `tree`. Only a build (or a sync of a built stamp) calls this. */
+/** Writes the stamp for the DLLs just built in `tree` (`targets`). Only a build calls this. A target
+ *  that was not built now keeps its record only when the old stamp was for this same clean `native/`
+ *  and its DLL is still the stamped file: `just native` builds one target, and the other must not
+ *  become "fresh" by being on disk. */
 export function writeStamp(tree, { git = realGit, now = new Date(), targets = TARGETS } = {}) {
+  const old = readStamp(tree);
   const stamp = { schema: SCHEMA, native_tree: nativeTree(tree, git), commit: git(tree, 'rev-parse', 'HEAD'), dirty: nativeDirty(tree, git),
     built_at: now.toISOString(), targets: {} };
-  for (const t of targets) {
+  const carry = old && old.native_tree === stamp.native_tree && !old.dirty && !stamp.dirty;
+  for (const t of TARGETS) {
     const f = join(tree, BIN, dllName(t));
-    if (existsSync(f)) stamp.targets[t] = { sha1: sha1Of(f), bytes: statSync(f).size };
+    if (!existsSync(f)) continue;
+    const rec = { sha1: sha1Of(f), bytes: statSync(f).size };
+    if (targets.includes(t) || (carry && old.targets?.[t]?.sha1 === rec.sha1)) stamp.targets[t] = rec;
   }
   writeFileSync(join(tree, STAMP), `${JSON.stringify(stamp, null, 1)}\n`);
   return stamp;

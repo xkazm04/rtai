@@ -95,3 +95,18 @@ Order: 1 (the build runs in the background, -j4, alone), 2, 3, 4, 5.
 - 22:58 `tools/lint/tool_test_stamp.mjs`: the full lint does not re-run the tool tests when nothing they
   read changed since they passed (the hook's `narrow()` over the diff since the green run). All 203 tool
   test files green before this (176 s).
+- 23:08 commit 1d3303f08 (inner loop + play page). Full lint with nothing changed: 5 min 35 s -> 6.8 s; the
+  hook on that tooling commit, lint green just before: 3 min 54 s -> 10.1 s (masters `16`, `18`).
+  Fast tool tier alone (what a tooling commit pays with no green lint before it): 52 s, 187 files.
+
+## Cycle 5 (23:08 - ): what the 02:00 merge will hit
+
+- `just native` built with scons directly and would leave an unstamped DLL beside a stamp: it now goes
+  through `build.mjs --force --targets=<t>`; a one-target build stamps that target only and carries the
+  other's record over only when it is still the stamped file of the same `native/` (shared edit: justfile).
+- The flag rule makes all ten lanes add rows to `launch_flags.json`. Rows added into the same gap of the
+  sorted file conflict as text. `tools/merge/json_merge.mjs`: a key-wise three-way merge, canonical output,
+  a value both sides changed is named and stops. Wired into `morning.mjs` `mergeLane` (so `night merge`),
+  the preview (`--dry-run` builds the merged table into its preview tree with a throwaway index, so the
+  third lane is judged on the first two's rows), and `clash.mjs` (no commit-time warning for a row-only
+  conflict). Tests: 6 pure, 2 end to end on real repos (three lanes into one gap; same value two ways), 1 clash.

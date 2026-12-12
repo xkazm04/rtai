@@ -69,6 +69,7 @@ export function main(argv, { out = console.log, err = console.error, git = realG
   if (o.error) { err(`${o.error}\n${USAGE}`); return 2; }
   const tree = o.tree ?? here;
   if (!existsSync(join(tree, 'native', 'SConstruct'))) { err(`native: ${tree} has no native/SConstruct\n${USAGE}`); return 2; }
+  // Judged on what was asked for: `--targets=template_debug` is done when the debug DLL is this tree's.
   const before = freshness(tree, { git, targets: o.targets });
   if (o.check) { out(freshLine(tree, before)); return CHECK_EXIT[before.state]; }
   if (before.state === 'fresh' && !o.force) { out(`native: FRESH in ${tree}: ${before.why}; nothing to build (--force builds anyway)`); return 0; }

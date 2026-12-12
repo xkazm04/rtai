@@ -708,6 +708,10 @@ node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
   that touched `tools/` gets the full lint), then `native` (sync fresh DLLs in, build only if no worktree has
   them), `gates` (`run_unit` + `run_scenarios`, once), `debt` (the fold). Red: fix, commit, `--resume`.
   `--dry-run` prints `git merge-tree`'s conflicts per lane and lane pair.
+  A data table (`project/data/tables/*.json`) that conflicts only as text, as when two lanes each added a
+  flag row into the same gap of `launch_flags.json`, is merged key by key (`tools/merge/json_merge.mjs`) and
+  written canonical; a value both sides changed stops the merge and is named (`flags.alpha.default`). The
+  dry run and the commit hook's merge-clash warning judge tables the same way.
 - **clean** lists (and with `--apply` ends) the Godot runs the ledger knows in the integration worktree,
   runs the Temp sweep, and lists raw `.avi` under the night's `build/` folders.
 
@@ -761,7 +765,10 @@ when nothing they could read changed since they last passed in this worktree
 differs from that green tree: a path outside project/ (tools/, AGENTS.md, ...), `project/project.godot`,
 `project/data/`, `project/dev/` or a `join(ROOT, '<path>')` literal of a test runs them and is named;
 feature code, tests and docs do not. The check line says `ok   tool-tests (not run: <why>)`. `--no-cache`
-runs them; the gates and the commit hook are unchanged (the hook already narrows by its staged paths).
+runs them, and the gates always do. The commit hook still narrows by its staged paths; when it widens to the
+full lint (a path outside project/ is staged) and lints the worktree in place, the same record applies, so
+a lint that was green on these very bytes a minute before the commit is not paid twice (measured on a
+tooling commit: 3 min 54 s -> 10 s).
 
 ## `run_unit` imports only when an import would read the change (`tools/tests/import_stamp.mjs`, n39)
 
@@ -780,7 +787,7 @@ Moved from AGENTS.md on 2026-12-02 (09 CH-11) to keep AGENTS.md short; the rows 
 | Command | `just` recipe | What it does |
 |---|---|---|
 | `node tools/achievements/gen.mjs validate\|emit\|--check` | `just ach` | achievements schema + ACH-04 rules; emits `AchIds` and runtime JSON |
-| `cd native && scons platform=windows arch=x86_64 target=template_debug` (and `template_release`, `tests`) | `just native` | builds the CitySim GDExtension (+ `scons tests`: the standalone core tests); then `--import` once so Godot registers it |
+| `node tools/native/build.mjs --force --targets=template_debug` (scons underneath, plus the build stamp; `cd native && scons ... tests` for the core tests) | `just native` | builds the CitySim GDExtension (+ `scons tests`: the standalone core tests); then `--import` once so Godot registers it |
 | `node tools/native/build.mjs [--check] [--jobs=4] [--targets=<a,b>] [--force] [--dry-run]` | | builds the DLLs from this tree's `native/` only when they are not fresh, waits for the governor (cpu and ram under 70 %), writes the build stamp; `--check` is one line and exit 0 fresh / 1 stale / 3 unstamped or missing |
 | `node tools/native/sync.mjs [--from=<worktree>] [--to=<worktree,...>] [--dry-run]` | | copies fresh DLLs + stamp into every worktree on the same `native/` (skips other code, reports `IN USE`); exit 3 when the source is not fresh |
 | `node tools/night/night.mjs setup\|status\|merge\|clean --night=<name> ...` | | the night run: lane worktrees from a base, the lanes' table, the ordered merge with lint per lane + unit/scenario gate + debt fold, and the cleanup (section above) |

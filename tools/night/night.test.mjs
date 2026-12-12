@@ -299,3 +299,54 @@ test('setup: a new lane gets the donor\'s fresh DLLs before wt_init looks, so a 
   assert.deepEqual(order, ['native true', 'wt_init']);
   assert.ok(log.lines.some((l) => /^a +n5-a +add .* ready +synced /.test(l)), log.lines.join('\n'));
 });
+
+// n39: every lane adds its row to the flag registry; rows added into the same gap conflict as text only.
+const registryText = (rows) => `${JSON.stringify({ flags: Object.fromEntries(Object.keys(rows).sort().map((k) => [k, rows[k]])), schema: 'gtai.launch-flags/1' }, null, 2)}\n`;
+const flagRow = (lane, extra = {}) => ({ default: 'off', flag: `--${lane}`, lane, ...extra });
+
+test('merge: two lanes that each added a flag row merge without a person; the table holds both rows and stays canonical', (t) => {
+  const r = repo(t);
+  const T = 'project/data/tables/launch_flags.json';
+  commit(r.main, T, registryText({ alpha: flagRow('a'), omega: flagRow('z') }), 'registry');
+  const int = join(r.dir, 'n3-int');
+  git(r.main, 'worktree', 'add', '-q', '-b', 'int-n3', int);
+  const [gfx, foes] = [lane(r, 'n3', 'gfx'), lane(r, 'n3', 'foes')];
+  commit(gfx, T, registryText({ alpha: flagRow('a'), gfx_rim: flagRow('gfx'), omega: flagRow('z') }), 'n3(gfx): flag');
+  commit(foes, T, registryText({ alpha: flagRow('a'), foes_shield: flagRow('foes'), omega: flagRow('z') }), 'n3(foes): flag');
+  const cars = lane(r, 'n3', 'cars');
+  commit(cars, T, registryText({ alpha: flagRow('a'), cars_horn: flagRow('cars'), omega: flagRow('z') }), 'n3(cars): flag');
+  const before = say();
+  assert.equal(merge(['--night=n3', '--lanes=gfx,foes,cars', '--dry-run'], { ...before, here: r.main }), 0, before.lines.join('\n'));
+  assert.ok(before.lines.includes('preview: + n3-foes: merges project/data/tables/launch_flags.json row by row'), before.lines.join('\n'));
+  assert.ok(before.lines.includes('preview: + n3-cars: merges project/data/tables/launch_flags.json row by row'), 'the third lane is judged on the table with both earlier rows in it');
+  assert.ok(!before.lines.some((l) => /conflict on code/.test(l)), 'a pair that only adds rows is no code conflict');
+  assert.equal(git(int, 'status', '--porcelain'), '', 'the dry run left the integration worktree alone');
+  const log = say();
+  const code = merge(['--night=n3', '--lanes=gfx,foes', '--lint=off', '--steps=merge'], { ...log, here: r.main, runner: runner({}), env: { GTAI_CAP_STATUS: 'x' } });
+  assert.equal(code, 0, log.lines.join('\n'));
+  assert.ok(log.lines.some((l) => /launch_flags\.json conflicted merging n3-foes as text only: merged row by row/.test(l)), log.lines.join('\n'));
+  const text = readFileSync(join(int, T), 'utf8');
+  assert.deepEqual(Object.keys(JSON.parse(text).flags), ['alpha', 'foes_shield', 'gfx_rim', 'omega']);
+  assert.equal(text, registryText({ alpha: flagRow('a'), foes_shield: flagRow('foes'), gfx_rim: flagRow('gfx'), omega: flagRow('z') }), 'canonical: what lint requires of a table');
+  assert.equal(git(int, 'status', '--porcelain'), '');
+  const dry = say();
+  assert.equal(merge(['--night=n3', '--lanes=gfx,foes', '--dry-run'], { ...dry, here: r.main }), 0, dry.lines.join('\n'));
+});
+
+test('merge: two lanes that changed the same value of a row stop, and the value is named', (t) => {
+  const r = repo(t);
+  const T = 'project/data/tables/launch_flags.json';
+  commit(r.main, T, registryText({ alpha: flagRow('a') }), 'registry');
+  const int = join(r.dir, 'n3-int');
+  git(r.main, 'worktree', 'add', '-q', '-b', 'int-n3', int);
+  const [gfx, foes] = [lane(r, 'n3', 'gfx'), lane(r, 'n3', 'foes')];
+  commit(gfx, T, registryText({ alpha: flagRow('a', { default: 'on' }) }), 'n3(gfx): on');
+  commit(foes, T, registryText({ alpha: flagRow('a', { default: 'stop' }) }), 'n3(foes): stop');
+  const log = say();
+  assert.equal(merge(['--night=n3', '--lanes=gfx,foes', '--lint=off', '--steps=merge'], { ...log, here: r.main, runner: runner({}), env: { GTAI_CAP_STATUS: 'x' } }), 1);
+  assert.ok(log.lines.some((l) => /^STOPPED: project\/data\/tables\/launch_flags\.json conflicted merging n3-foes and both sides changed the same value: flags\.alpha\.default$/.test(l)), log.lines.join('\n'));
+  const dry = say();
+  git(int, 'merge', '--abort');
+  assert.equal(merge(['--night=n3', '--lanes=gfx,foes', '--dry-run'], { ...dry, here: r.main }), 1);
+  assert.ok(dry.lines.some((l) => /STOP on .*launch_flags\.json \(both sides changed flags\.alpha\.default\)/.test(l)), dry.lines.join('\n'));
+});

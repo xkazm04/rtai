@@ -174,3 +174,21 @@ test('staleNote: null for fresh and unstamped DLLs, one line naming the rebuild 
   write(root, `${BIN}/${dllName('template_debug')}`, 'swapped');
   assert.match(staleNote(root), /^the native DLLs are STALE /);
 });
+
+test('a one-target build stamps that target only: the other DLL does not become fresh by being on disk, and keeps its record when it was', (t) => {
+  const root = repo(t);
+  dlls(root, 'old');
+  const s1 = writeStamp(root, { targets: ['template_debug'] });
+  assert.deepEqual(Object.keys(s1.targets), ['template_debug'], 'the release DLL on disk was not built now and has no earlier record');
+  assert.equal(freshness(root, { targets: ['template_debug'] }).state, 'fresh');
+  assert.match(freshness(root).why, /template_release.*is not the file the stamp describes/);
+  writeStamp(root);
+  write(root, `${BIN}/${dllName('template_debug')}`, 'rebuilt debug');
+  const s2 = writeStamp(root, { targets: ['template_debug'] });
+  assert.deepEqual(Object.keys(s2.targets).sort(), ['template_debug', 'template_release'], 'the release record of the same native/ is carried over');
+  assert.equal(freshness(root).state, 'fresh');
+  write(root, 'native/sim_core/src/flow.cpp', 'int changed;');
+  git(root, 'add', 'native'); git(root, 'commit', '-q', '-m', 'native moves');
+  const s3 = writeStamp(root, { targets: ['template_debug'] });
+  assert.deepEqual(Object.keys(s3.targets), ['template_debug'], 'a record for another native/ is not carried over');
+});
