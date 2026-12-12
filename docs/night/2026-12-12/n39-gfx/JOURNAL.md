@@ -174,3 +174,17 @@ frame and 1 % of a 16.7 ms one. The riot's p50 does read +0.6 ms (15 %) under th
   at 32 px/m the pavement strip and the roofs get a little busier; roofs are scenery, accepted.
 - Known weakness, written down: with no blur pass "near a line" is eight discrete taps, so beside a long
   straight joint the dirt can echo the line at the tap distance before the lattice breaks it up.
+
+## 00:14-00:30: masters, a guard, and a perf run I stopped
+
+- Masters rebuilt from the final look (`gtai-masters/n39/gfx`, 12 entries in `frames.json`): poster | game,
+  three places before | after at the same frame, the 20 s fight, the same fight split off | on, the rain clip.
+- Accent recount on the final PNG stills: blood, vermilion, teal +0 px everywhere.
+- Guard added to the pavement dirt: only NEUTRAL ink counts as a line that gathers dirt (`inkd()`: density x
+  a chroma gate), so no grey wash can sit against a blood pool, a vermilion cue or a teal soul printed on the
+  world canvas. On the city block frame it changes 0 px (no accent lies on the world canvas there).
+- Second perf A/B (with the dirt, 3 pairs) started 00:14. The machine went to 100 % CPU (status.json), the
+  governor held my launches for minutes at a time and the one run that got through read p99 256 ms, worst
+  812 ms. Stopped it at 00:26: numbers taken under that are not measurements, and my runs only added load
+  above the owner's cap. So the frame-time table in the report is the 23:44 run (wear + hatch + rain), and
+  the pavement dirt's cost (eight screen taps on paper pixels) is NOT measured. Said so in the report.

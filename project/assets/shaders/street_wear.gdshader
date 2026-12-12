@@ -51,6 +51,13 @@ float cellv(vec2 cell, float k) {
 
 float dens(vec3 c) { return clamp((0.93 - dot(c, vec3(0.299, 0.587, 0.114))) * 1.2, 0.0, 1.0); }
 
+// the density of NEUTRAL ink only: a blood pool, a vermilion cue, a teal soul or an amber crate is not a line that
+// gathers dirt, so no grey wash ever sits against an accent's edge
+float inkd(vec3 c) {
+	float ch = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+	return dens(c) * (1.0 - smoothstep(0.26, 0.36, ch));
+}
+
 float band(vec3 c) {
 	float d = dens(c);
 	float ch = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
@@ -115,11 +122,11 @@ void fragment() {
 		// wall). A ring of near taps and a ring of far taps ask "is ink within reach?"; where it is, a blotchy
 		// world-anchored lattice lays a neutral grey-brown wash, heaviest right at the line.
 		vec2 r = SCREEN_PIXEL_SIZE * grime_near_m * px_per_m;
-		float near = max(max(dens(texture(screen_tex, uv + vec2(r.x, 0.0)).rgb), dens(texture(screen_tex, uv - vec2(r.x, 0.0)).rgb)),
-			max(dens(texture(screen_tex, uv + vec2(0.0, r.y)).rgb), dens(texture(screen_tex, uv - vec2(0.0, r.y)).rgb)));
+		float near = max(max(inkd(texture(screen_tex, uv + vec2(r.x, 0.0)).rgb), inkd(texture(screen_tex, uv - vec2(r.x, 0.0)).rgb)),
+			max(inkd(texture(screen_tex, uv + vec2(0.0, r.y)).rgb), inkd(texture(screen_tex, uv - vec2(0.0, r.y)).rgb)));
 		vec2 q = r * grime_far;
-		float far = max(max(dens(texture(screen_tex, uv + q).rgb), dens(texture(screen_tex, uv - q).rgb)),
-			max(dens(texture(screen_tex, uv + vec2(q.x, -q.y)).rgb), dens(texture(screen_tex, uv + vec2(-q.x, q.y)).rgb)));
+		float far = max(max(inkd(texture(screen_tex, uv + q).rgb), inkd(texture(screen_tex, uv - q).rgb)),
+			max(inkd(texture(screen_tex, uv + vec2(q.x, -q.y)).rgb), inkd(texture(screen_tex, uv + vec2(-q.x, q.y)).rgb)));
 		float e_near = smoothstep(0.24, 0.5, near);
 		float edge = max(e_near, smoothstep(0.24, 0.5, far));
 		vec3 o = c;
