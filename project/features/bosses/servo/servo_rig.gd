@@ -64,7 +64,7 @@ func _ready() -> void:
 func _sync_art() -> void:  # n8: the view's parts, again on an art key change (combo's swap)
 	if _parts.sync():
 		_pad.tex = _parts.tex[ServoParts.PAD]
-		_spine.cap = _parts.tex[&"head"]
+		_spine.cap = _parts.tex[&"cap"]  # n38: its own art (the head's visor read as a back face)
 		_fall.drone_tex = _parts.tex[&"drone"]
 
 

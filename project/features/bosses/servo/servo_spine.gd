@@ -56,7 +56,7 @@ const LOOP_COPPER: Color = Color8(208, 116, 56)
 var px: float = 32.0
 ## The wings' extra gap (servo.json rack.spine_m): the column widens by it to fill the gap.
 var gap_m: float = 0.0
-## The cap art (ServoRig's head part).
+## The cap art (ServoRig's cap part; the head's until n38).
 var cap: Texture2D = null
 var _tint: Color = Color.WHITE
 

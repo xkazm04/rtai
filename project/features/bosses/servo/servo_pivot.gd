@@ -97,7 +97,7 @@ static func wash(f: BossFight, s: float) -> float:
 
 static func _of(f: BossFight) -> ServoPivot:
 	var m: ServoMoves = f.moves as ServoMoves
-	return m.duel.pivot if m != null and m.duel != null else null
+	return m.duel.answer.pivot if m != null and m.duel != null else null
 
 
 func write_state(out: StreamPeerBuffer) -> void:

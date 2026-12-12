@@ -17,7 +17,8 @@ const NAMES: Array[StringName] = [
 	&"shin",
 	&"arm",
 	PAD,
-	&"drone"
+	&"drone",
+	&"cap",
 ]
 
 var tex: Dictionary[StringName, Texture2D] = {}

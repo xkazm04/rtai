@@ -159,3 +159,15 @@ the breath (near_m 2.1), carrying the opening away. The catch fired on GUNFIRE t
 held his breath from range and the 2 s dead gaps jumped (2-3 -> 12-16). Two fixes for c4: no back steps in an
 opening (`ServoFootwork.way(read, open)`), and only a hit from within 5 m catches the vent (`ServoBreath.CATCH_M`).
 
+## Cycle 5 (02:50-03:15): his own part art, and a front that reads
+
+The opus art sub-agent made 5 sheets (cap 10), all cut cleanly; it recommended E. In the fight (`build/film/artE-64`
+vs `artold-64`, seed 1 human, 64 px/m) E alone was mixed: cleaner pads with a rotor disc and a head whose dark visor
+says "front", BUT the rig draws the head art a second time as the spine's back cap, so E showed a dark visor at his
+back too: a face on both ends. Fix: the cap is its own part (`ServoParts` `cap`, `art/p55/cap.png` = the old orange
+head box). Now the dark visor is only at the front and the orange box at the back: his facing reads at a glance,
+which the old art never gave (the same orange box at both ends). Landed (decision line). Also found by the take: a
+render SCRIPT ERROR every tick since c2 (`ServoPivot._of` read `m.duel.pivot`, the air-turn METHOD, not
+`m.duel.answer.pivot`); render only, the sim numbers stand, but every numbers log since c2 carries 28802 errors.
+Lesson: a short take after every render change. Note: the p55 pngs are Git LFS; `git show` gives the pointer.
+
