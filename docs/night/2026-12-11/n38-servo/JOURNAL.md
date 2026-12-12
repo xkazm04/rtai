@@ -193,3 +193,47 @@ caught them. It made the fight longer and harder for both, the human bot most: t
 idea was right on paper (do not carry the opening away) and wrong in play: the opening ends, he is still on top
 of Rivet. Reverted (a) in cycle 6; (b) stays.
 
+## Cycle 6 (03:20-03:30, commit 50d9c7b25): the revert, and an A/B on the reel
+
+Design question: does the parry's reel pay? At c3 the duel bot got SLOWER (66 -> 71 s) with fewer parries, which
+reads as "a reel means fewer blows to parry, so the stance economy turns slower". Measuring c6 as committed and the
+same tree with `stutter.reel_s` 0 (in the snapshot only) side by side.
+
+c6 measured (`evidence/bosses/n38-c6-servo.json`), and a CORRECTION of the cycle-4 read above:
+
+| bot (1-3) | c3 | c5 (c4 sim) | c6 (c4 minus the hold) |
+|---|---|---|---|
+| humanduel | 93.6 s, 307, 7 deaths | 115.5 s, 365, 9 | **115.5 s, 365, 9** (identical to c5) |
+| duel | 71.2 s, 84, 1 | 77.7 s, 98, 2 | **71.2 s, 84, 1** (identical to c3) |
+
+The runs are deterministic, so this splits the two c4 changes cleanly: the hold-ground cost the DUEL bot (71 -> 78 s;
+it hugs inside near_m) and never touched the human bot; the human bot's 7 -> 9 deaths came from the close-hit-only
+breath catch. My c4 attribution was wrong; the revert is still right (it only made the parrier slower). Open
+question for c7: the breath catch from range was what eased the human bot. Telemetry now exports reels, breaths
+and catches (`moves.answer`) so the next run can say how often each fires.
+
+c6 flank (`n38-c6flank-servo.json`): orbit **2/2 at 222 s** (taken 233, 4 deaths), hug 0/2 (568, 10 deaths), kite
+1/2 at 211 s (326, 5). Dead gaps >= 2 s back down (orbit 16 -> 3, kite 12 -> 9): the close-hit catch did that.
+The circler wins again, though slowly. Premise checked: with the first-tick lock his led rows aimed `lead_s` ahead
+of Rivet's motion; my tracked tells aim at Rivet's position at the lock and drop the lead, so against a Rivet
+circling at 6.75 m/s the blow lands 2 m behind him. Cycle 7: lead the aim on the lock tick by the row's own lead
+(at most 30 degrees), then fixed as before.
+
+The reel A/B (c6 tree, `stutter.reel_s` 0 in the snapshot only, `build/bosses/n38-c6noreel`):
+
+| bot (1-3) | c6, reel 0.8 s | c6, no reel |
+|---|---|---|
+| duel | 71.2 s, taken 84, 1 death, 35 parries | 66.2 s, taken 129, 2 deaths, 39 parries |
+| humanduel | 115.5 s, taken 365, 9 deaths | 98.5 s, taken 284, 6 deaths |
+
+Read: the reel protected the perfect parrier (a third less damage) but slowed it, and it hurt the sloppy player
+most: after the reel his next blow is a fresh pick from the whole kit (heavies, unblockable ones too) instead of
+the blockable quick chain the parry cut. A window that makes the next blow worse is not a reward.
+
+## Cycle 7 (04:00-04:10): the lock leads a circler; the reel's wait goes, its rock stays
+
+Design idea: the first-tick lock had one virtue I threw away in c1: it aimed `lead_s` ahead of Rivet's motion. The
+tracked lock now leads by the same row value on its lock tick (at most 30 degrees), so tracking AND leading. And the
+parry keeps its visible rock and the n37 choke but no sim wait (decision line). Tests: `test_the_lock_leads_a_
+circling_rivet`, the reel test now sets its own reel.
+

@@ -28,9 +28,13 @@ func pivots(f: BossFight, read: BossRead) -> bool:
 	return pivot.step(f, read)
 
 
-func telemetry() -> Dictionary:
+## His answers and openings over the fight (ServoMoves.telemetry).
+func telemetry(duel: ServoDuel) -> Dictionary:
 	var out: Dictionary = track.telemetry()
 	out["pivots"] = pivot.count
+	out["reels"] = duel.stutter.reels
+	out["breaths"] = duel.breath.count
+	out["caught"] = duel.breath.caught
 	out["still"] = still.telemetry()
 	return out
 

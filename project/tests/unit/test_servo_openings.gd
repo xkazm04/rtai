@@ -40,18 +40,19 @@ func _parried(f: BossFight, id: StringName) -> int:
 	return tick
 
 
-func test_a_parry_reels_him_past_every_chain_window() -> void:
+func test_a_parry_rocks_him_and_with_a_reel_every_row_waits() -> void:
 	var f: BossFight = _servo()
 	var st: ServoStutter = _duel(f).stutter
+	assert_eq(st.reel_ticks, 0, "shipped: the rock only (n38 c7)")
+	st.reel_ticks = 48
 	var swipe: BossAttack = f.spec.attacks[&"rotor_swipe"]
 	var at: int = _parried(f, &"rotor_swipe")
-	assert_eq(st.reels, 1)
-	assert_eq(st.reel_ticks, 48, "0.8 s")
+	assert_eq(st.reels, 1, "the rig throws him back on the parry")
 	for id: StringName in f.spec.phases[0].attacks:
 		var ready: int = f.ready_at.get(id, 0)
 		assert_gte(ready, at + st.reel_ticks, "%s waits" % id)
 	var chain_end: int = at + swipe.recovery + swipe.follows[&"rotor_backhand"]
-	assert_gt(at + st.reel_ticks, chain_end, "no blow chains out of a parried one")
+	assert_gt(at + st.reel_ticks, chain_end, "0.8 s outlasts every chain window")
 
 
 ## Caught breaths after a breath begins and two hits land on him, Rivet `m` metres off.

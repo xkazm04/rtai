@@ -275,6 +275,9 @@ the boss must follow Rivet until the lock and never stand while Rivet is in reac
 
 ### 10.1 Tracked tells (`ServoTrack`, `servo.json duel.track`)
 
+On the lock tick the aim leads Rivet's motion by the row's own `lead_s` (at most 30 degrees), as the first-tick
+lock used to: without it a circling Rivet was always 2 m past the blow (n38 c7).
+
 `bosses.json aim_lock_at_windup` (the d8 call) freezes every tell on its first tick, and his close rows are led, so
 until n38 his aim, his body and the blow's zone were fixed on where Rivet stood when the wind-up began. For the
 swipe, backhand, thrust, slam and vault the lock now comes `lock_s` before the blow (0.3 s the quick blows, 0.45 s
@@ -299,10 +302,11 @@ a 1.4 m vermilion sight-beam off its nose (`ServoGlint`).
 
 ### 10.4 His openings pay (gap 4: `duel.stutter.reel_s`, `duel.breath.catch_s`)
 
-- **A parry reels him.** Any parried blow (the stance cuts it short) makes every row of his phase wait 0.8 s from the
-  parry: longer than the recovery plus any chain window, so nothing chains out of a parried blow and Rivet gets a
-  free follow-up. The drawn body is thrown back on the lean spring (`ServoHover.REEL_M`, bigger than any hit). The
-  n37 choke stays (the parried pad's rows wait 3 s).
+- **A parry rocks him.** Any parried blow throws the drawn body back on the lean spring (`ServoHover.REEL_M`, bigger
+  than any hit), and the n37 choke stays (the parried pad's rows wait 3 s). A sim reel (every row waiting
+  `stutter.reel_s` 0.8 s) was built and measured in n38 c3-c6, then set to 0: it made the parrier safer (taken
+  129 -> 84) but slower (66 -> 71 s), and it turned his chained quick blows into fresh picks, heavies among them, so
+  the human bot died more (6 -> 9 in 3 fights).
 - **A choked pad cannot fire the pivot.** After a parry his burst pivot toward that pad's side is gone until the
   rotor clears: the side of the parried pad is his slow side, a flank Rivet can take.
 - **A hit in the breath catches him venting.** The breath (0.9 s after each string) runs 0.4 s longer when a hit
@@ -311,4 +315,4 @@ a 1.4 m vermilion sight-beam off its nose (`ServoGlint`).
   glow the duel kit's no-parry violet (`DuelParry.UNPARRYABLE`, `ServoPad.hot`), brighter toward the blow: the
   body's own version of the floor zone's saw edge.
 - Tried and reverted (n38 c6): holding his ground through the breath and the reel (no back step out of a hug).
-  He stayed in point-blank range for his next string and the human bot's deaths went 7 -> 9 in 3 fights.
+  He stayed in point-blank range for his next string and the duel bot got slower (71 -> 78 s).

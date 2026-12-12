@@ -161,7 +161,7 @@ func telemetry() -> Dictionary:
 		"crates_smashed": swarm.parcels.smashed_total if _armed else 0,
 		"windups": windups,
 		"shoves": duel.shoves if duel != null else 0,
-		"answer": duel.answer.telemetry() if duel != null else {},
+		"answer": duel.answer.telemetry(duel) if duel != null else {},
 	}
 
 

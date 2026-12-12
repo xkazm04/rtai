@@ -10,12 +10,17 @@ extends RefCounted
 ## him (inside that margin the lunge still reaches). From the lock nothing moves the blow (d8).
 ## No `track` block: every row locks as before.
 
+## The most the lock's lead turns the aim (degrees).
+const LEAD_DEG: float = 30.0
+
 ## Row id -> ticks before the blow its aim locks, and how close he walks in meanwhile (m).
 var lock: Dictionary[StringName, int] = {}
 var stand: Dictionary[StringName, float] = {}
 var stalk_mps: float = 0.0
 var cut_dps: float = 0.0
 var drop_m: float = 0.0
+## Locks that led Rivet's motion (telemetry).
+var leads: int = 0
 ## Telemetry: tells that tracked, tells he dropped, metres he stalked in.
 var tracked: int = 0
 var dropped: int = 0
@@ -47,6 +52,7 @@ func tracking(f: BossFight) -> bool:
 ## Every tick, first thing in ServoDuel.step (before the lunge and the kit read the lock).
 func step(f: BossFight, target: Vector2) -> void:
 	if not tracking(f):
+		_lead(f, target)
 		return
 	tracked += 1 if f.t == 1 else 0
 	f.locked = false  # the engine tracks him once more this tick
@@ -77,6 +83,23 @@ func stalk(f: BossFight, rel: Vector2) -> Vector2:
 	return move.limit_length(most)
 
 
+## On the lock tick the aim leads Rivet's motion by the row's own `lead_s` (as the first-tick lock
+## did, so a circling Rivet is still met), turned at most LEAD_DEG; from then on it never moves.
+func _lead(f: BossFight, target: Vector2) -> void:
+	var a: BossAttack = f.attack
+	if a == null or not lock.has(a.id) or f.state != BossFight.State.WINDUP:
+		return
+	if f.t != a.windup - lock[a.id] or a.lead <= 0 or f.brain == null:
+		return
+	var led: Vector2 = target + f.brain.seen.vel * (a.lead * SimClock.TICK_DT) - f.body.pos
+	if led.length() <= 0.01:
+		return
+	var turn: float = clampf(f.aim.angle_to(led), -deg_to_rad(LEAD_DEG), deg_to_rad(LEAD_DEG))
+	f.aim = f.aim.rotated(turn)
+	f.body.facing = f.aim
+	leads += 1
+
+
 ## The aim of `f`'s tell is fixed (render: the visor flares at the lock, ServoRig).
 static func locked(f: BossFight) -> bool:
 	var m: ServoMoves = f.moves as ServoMoves
@@ -96,4 +119,6 @@ func _drop(f: BossFight) -> void:
 
 
 func telemetry() -> Dictionary:
-	return {"tracked": tracked, "dropped": dropped, "stalked_m": snappedf(stalked_m, 0.1)}
+	var out: Dictionary = {"tracked": tracked, "dropped": dropped, "leads": leads}
+	out["stalked_m"] = snappedf(stalked_m, 0.1)
+	return out

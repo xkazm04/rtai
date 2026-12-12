@@ -5,8 +5,9 @@ extends RefCounted
 ## stutter s: every row it leads waits that long (its cooldown is pushed out), so the parry takes a
 ## part of his kit away for a while and the fight turns on what the other pad can still do. The rig
 ## draws the choked pad slowed, jerking and smoking. No `stutter` block: a parry is as before.
-## n38 (gap 4): any parried blow also reels him: every row of his phase waits `reel_s`, which
-## outlasts the recovery and the chain windows, so a parry is a free follow-up, not a trade.
+## n38 (gap 4): any parried blow also reels him: the rig throws him back, and with `reel_s` every
+## row of his phase waits that long (0 since n38 c7: measured, the wait turned his chained quick
+## blows into fresh heavies and the human bot died more).
 
 ## Pad side (+1 right, -1 left) -> its choked-until tick (0 = turning freely).
 var until: Dictionary[int, int] = {1: 0, -1: 0}
@@ -46,8 +47,8 @@ func step(f: BossFight) -> void:
 	)
 	_last_state = f.state
 	_last_t = f.t
-	if cut and reel_ticks > 0:
-		reels += 1
+	if cut:
+		reels += 1  # the rig throws the drawn body back on every parry (ServoHover.REEL_M)
 		reel_until = f.now() + reel_ticks
 		_wait(f, f.spec.phases[f.phase].attacks, reel_until)
 	if not cut or ticks <= 0 or not pads.has(f.attack.id):

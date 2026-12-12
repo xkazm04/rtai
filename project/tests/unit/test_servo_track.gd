@@ -166,3 +166,19 @@ func test_the_spin_walks_him_into_a_rivet_who_stepped_off() -> void:
 		f.step(1 + i, at, RIVET_R)
 	assert_gt(p.distance_to(f.body.pos), 0.5, "he closed in before the lock")
 	assert_almost_eq(f.origin, f.body.pos, Vector2(0.001, 0.001), "the ring is round him")
+
+
+func test_the_lock_leads_a_circling_rivet() -> void:
+	var f: BossFight = _servo()
+	var p: Vector2 = f.body.pos
+	var at: Vector2 = p + Vector2(-3.0, 0.0)
+	var a: BossAttack = _begin(f, &"rotor_swipe", at)
+	var vel: Vector2 = Vector2(0.0, 6.0)
+	f.brain.seen.vel = vel  # circling him
+	var track: ServoTrack = _answer(f).track
+	for i: int in a.windup - track.lock[a.id]:
+		@warning_ignore("return_value_discarded")
+		f.step(1 + i, at, RIVET_R)
+	var led: Vector2 = (at + vel * (a.lead * SimClock.TICK_DT) - f.body.pos).normalized()
+	assert_gt(f.aim.dot(led), 0.999, "it locks where his motion takes him (the row's lead)")
+	assert_eq(track.leads, 1)
