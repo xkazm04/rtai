@@ -223,7 +223,7 @@ walks on at half his pace while Rivet is beyond keep_m. In a recovery he turns t
 walks on once the magnet is out of the ground. Against the human bot he stood still 0.67 of his live time
 before (`press.on: false`, the meter only) and 0.33 after.
 
-**He answers what you do once he is free** (`press.fresh`: `windup`, `reload`). A jab or sweep trigger seen
+**He answers what you do once he is free** (`press.fresh`: `windup`, `reload`, `sprint`). A jab or sweep trigger seen
 while he is mid-blow is let go, with no miss and no cooldown. A swing still running when his recovery ends is
 answered on that tick by the jab (mean latency 18 -> 1 tick, misses 58 -> 43 against the human bot). The
 recovery is your window; overstaying it is told and costs you, unless you parry the jab.
@@ -256,3 +256,20 @@ is 0.35 s (`storm.crouch_s`; the yard's is 0.2 s), and his trunk leans 34 px tow
 **Rivet behind him** (`KronkXray`): the 8 m body no longer turns into a ghost when Rivet is up the floor
 behind it (it faded 55 %; now 25 %). Rivet is drawn over him as the arena's occlusion silhouette (ink with a
 cream rim).
+
+**Walking on through the far blows** (`press.advance`: the pull, the hurl): he comes on at half pace through
+their whole tell; the zone stays where the tell began.
+
+**Measured** (n38-final3, `--boss-brain=on --duel-kit=on --stance=on`, cap 240 s, zones off):
+
+| bot | downed | ttk s | taken | deaths |
+|---|---|---|---|---|
+| duel (seeds 1-5) | 5/5 | 64.0 | 27.6 | 0 |
+| humanduel (1-5) | 5/5 | 69.4 | 169.9 | 6 |
+| hug (1-2) | 2/2 | 210.4 | 455 | 8 |
+| kite (1-2) | 2/2 | 229.0 | 244 | 3 |
+| orbit (1-2) | 2/2 | 212.4 | 228.5 | 2 |
+
+Known limits (n38): no person has played the hunting slam or the reel yet; per-trigger misses
+(`instant_missed_by`) are now mostly sprints and low hp; the fight at his feet is cluttered at 32 px/m; at range
+the boss camera still cuts him off under the bar (the core lane's drawn height).
