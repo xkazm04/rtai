@@ -28,6 +28,8 @@ var cancels: int = 0
 ## Ticks a trigger was let go while he was busy, and parried blows that staggered him (telemetry).
 var unseen: int = 0
 var reels: int = 0
+## The extra hp the counters in a reel took (KronkHook._counter, telemetry).
+var countered: float = 0.0
 var used: bool = false
 ## The turret meter (telemetry only).
 var meter: KronkStill = KronkStill.new()
@@ -180,7 +182,10 @@ func _cancel(f: BossFight) -> void:
 
 func telemetry() -> Dictionary:
 	var out: Dictionary = meter.telemetry()
-	out.merge({"cancels": cancels, "unseen": unseen, "reels": reels})
+	out["cancels"] = cancels
+	out["unseen"] = unseen
+	out["reels"] = reels
+	out["countered"] = snappedf(countered, 0.1)
 	return out
 
 

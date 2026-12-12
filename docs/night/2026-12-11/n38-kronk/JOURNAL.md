@@ -306,3 +306,15 @@ while he is free, so both duel bots slow down by the same 13 s and the defender 
 It is +18 % time-to-kill for everyone, which gap 5 rules out. Reverted (`git restore`, the file deleted); the
 numbers are kept in `evidence/bosses/n38-c12*-kronk.json`. Put to the owner as a call: armour that makes the
 hug bot lose costs every fight time.
+
+## 05:25 cycle 11: the counter after a parry (commit after this entry)
+
+Design idea (gap 4: "a counter that deals more"): armour slowed everyone, so the reward goes where only the
+defender gets it. A hit that lands while he reels from a parry bites 1.6 times as deep (`press.counter_k`), and
+then the punish window's own factor applies on top (`KronkHook._counter`, on the arena's damaged signal before
+BossHook routes the loss).
+- n38-c13, seeds 1-3, c11 in brackets:
+  - duel: ttk **62.1** (68.4), taken 29.4 (37.1), counters worth 22-30 hp a fight.
+  - humanduel: ttk 69.0 (71.2), taken 161 (193.2), 3 deaths (4).
+  - The defender is now the fastest winner by 7 s.
+- hug (c13f): identical to finalf, because the hug bot never parries.

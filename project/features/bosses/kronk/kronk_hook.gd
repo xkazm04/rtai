@@ -85,6 +85,19 @@ func _reel(moves: KronkMoves) -> void:
 	moves.press.reel(_boss.fight)
 
 
+## A hit while he reels from a parry is a counter (press.counter_k, n38 gap 4): it bites that much
+## deeper before BossHook routes the loss (and the punish window's own factor) to his hp.
+func _counter(body: Fighter, amount: float) -> void:
+	var f: BossFight = _boss.fight
+	var p: KronkPress = (f.moves as KronkMoves).press
+	if f.brain == null or f.state != BossFight.State.RECOVER or f.t >= 0 or body.hp <= 0.0:
+		return
+	var extra: float = minf(amount * (p.tuning.counter_k - 1.0), body.hp - 1.0)
+	if extra > 0.0:
+		body.hp -= extra
+		p.countered += extra
+
+
 ## What the stuck magnet took goes on to Kronk through the arena's own chokepoint (his stance
 ## and BossHook's routing see it like any hit on him).
 func _pass_on(arena: CombatArena, moves: KronkMoves, tick: int) -> void:
@@ -108,6 +121,8 @@ func _on_damaged(
 	if victim == _magnet:
 		_struck.append(amount)
 		_struck_by.append(weapon)
+	elif _boss != null and _boss.fight != null and victim == _boss.fight.body:
+		_counter(victim, amount)
 
 
 ## The arena's hostiles hold exactly the halo's live chunks (every weapon hits them).

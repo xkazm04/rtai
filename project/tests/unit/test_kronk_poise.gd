@@ -91,3 +91,20 @@ func test_a_parried_giant_stumbles_a_step_back_off_rivet() -> void:
 	assert_almost_eq(
 		from.x - f.body.pos.x, p.tuning.stumble_m, 0.001, "one step back, away from him"
 	)
+
+
+func test_a_hit_in_the_reel_is_a_counter_that_bites_deeper() -> void:
+	var f: BossFight = _fight(true)
+	var p: KronkPress = (f.moves as KronkMoves).press
+	assert_almost_eq(p.tuning.counter_k, 1.6, 0.0001)
+	var hook: KronkHook = KronkHook.new()
+	hook._boss = BossHook.new()
+	hook._boss.fight = f
+	f.state = BossFight.State.RECOVER
+	f.t = -10
+	f.body.hp = 300.0
+	hook._counter(f.body, 10.0)
+	assert_almost_eq(f.body.hp, 294.0, 0.001, "0.6 more of the hit")
+	f.t = 5
+	hook._counter(f.body, 10.0)
+	assert_almost_eq(f.body.hp, 294.0, 0.001, "an ordinary recovery: no counter")

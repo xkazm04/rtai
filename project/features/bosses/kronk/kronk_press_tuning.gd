@@ -34,6 +34,8 @@ var advance: Array[StringName] = []
 var reel_s: float = 0.0
 ## and stumbles him this far (m) back off Rivet.
 var stumble_m: float = 0.0
+## A hit while he reels takes this many times its hp (the counter after a parry; 1 = none).
+var counter_k: float = 1.0
 var errors: Array[String] = []
 
 
@@ -58,6 +60,7 @@ static func from_table(t: DataTable) -> KronkPressTuning:
 	s.walk_from_k = t.num(p, "walk_from_k")
 	s.reel_s = t.num(p, "reel_s")
 	s.stumble_m = t.num(p, "stumble_m")
+	s.counter_k = t.num(p, "counter_k")
 	for row: Variant in t.array(p, "advance"):
 		s.advance.append(StringName(str(row)))
 	for row: Variant in t.array(p, "fresh"):

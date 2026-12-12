@@ -290,6 +290,11 @@
           "minimum": 0,
           "type": "number"
         },
+        "counter_k": {
+          "maximum": 5,
+          "minimum": 1,
+          "type": "number"
+        },
         "fresh": {
           "items": {
             "pattern": "^[a-z][a-z0-9_]*$",
@@ -343,6 +348,7 @@
         "advance",
         "cancel_cd_s",
         "cancel_m",
+        "counter_k",
         "fresh",
         "lock_s",
         "on",
