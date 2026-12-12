@@ -347,3 +347,9 @@ locks led rows on the tell's first tick, so every blow of his on foot was commit
 | Tracking | `king_track.gd`, `king.json` `aim.track` | a led tell's aim follows Rivet + his velocity x the row's lead (round a circler, the round-him part over the rest of the tell: KingLead's factor) at his turn rate (240 deg/s) until `lock_s` 0.3 s before the blow (`rows`: duel_slam 0.45, frenzy_slam 0.4: the hop onto the fixed ring starts at the lock and is the last tell); fixed from there (d8). Each tracking tick unlocks the fight before its step (the engine tracks through `BossMoves.track_target`) |
 | Dropping a blow | same | a Rivet farther than the blow's reach (a ring: leap + radius; else its range) x `reach_k` 1.2 before the lock: the tell is dropped and he is on his feet again (chase, dash, another pick) |
 | The gauge | same, telemetry `stand_reach`, `stand_away` | ticks idle and still (under 0.5 m/s) with Rivet within 4.4 m, or past 9 m |
+
+### Defending him pays (gap 4, the King's side)
+| What | Where | Numbers |
+|---|---|---|
+| Stagger | `king_stagger.gd`, `king.json` `defence.stagger` | a parried blow: his recovery clock stands on its 2nd tick for `parried_s` 0.8 s, all of it the row's punish window (punish_k 1.0-1.5 on every hit); the recovery pose, the plate knocked wide, three coins over his crown. A blow whose active window met Rivet's i-frames and did not land: `rolled_s` 0.4 s the same way |
+| Break-out | `king_shrug.gd`, `king.json` `defence.shrug`, bosses.json `royal_shrug` | `hits` 4 hits with Rivet within `near_m` 3.5 m inside `within_s` 1.5 s while he is free (idle, or a recovery past its punish window, not staggered, not down): he begins `royal_shrug` (quick: 0.5 s tell, a 2.8 m ring round him, 6 hp, knock 2.8 m, the guard takes it, a parry turns it). Once per `cd_s` 4 s |

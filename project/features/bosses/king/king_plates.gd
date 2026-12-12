@@ -74,8 +74,7 @@ func _draw() -> void:
 	if fight == null or fight.state == BossFight.State.DEFEATED:
 		return
 	var at: Vector2 = BossView.ink_px(fight.body.pos) + ViewMode.shared().lift_px(hop_m)
-	if fight.state == BossFight.State.DOWN:
-		KingSigns.stars(self, fight, at + (_roof() if riding else Vector2.ZERO))
+	_stars(at)
 	if riding or fight.state == BossFight.State.DOWN:
 		return
 	if fight.state == BossFight.State.TRANSITION:
@@ -110,6 +109,14 @@ func _draw() -> void:
 					_knocked(at, reach, hand, k / TURNED_K)
 				elif mine and (fight.state != BossFight.State.RECOVER or k < RETRACT_K):
 					_throw(at, t, hand, k)
+
+
+## Coins circle over his crown while he is down, or reeling from a parry (n38).
+func _stars(at: Vector2) -> void:
+	var km: KingMoves = fight.moves as KingMoves
+	var reeling: bool = km != null and km.wits.stagger.reeling()
+	if fight.state == BossFight.State.DOWN or reeling:
+		KingSigns.stars(self, fight, at + (_roof() if riding else Vector2.ZERO), not riding)
 
 
 ## Ticks of breath he has left (KingRhythm): he flips a coin through it, and over a beaten Rivet.

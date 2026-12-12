@@ -11,6 +11,11 @@ const GOLD_HI: Color = Color("#F6D678")
 const STARS: int = 3
 const STAR_M: float = 0.55
 const CROWN_M: float = 2.5
+## n38: on foot over the 2.0x card's crown, on a wider ring, bigger (at 2.5 m they sat on his gold
+## chain, at 5.6 and 6.8 m inside his crown: unseen; the 2.0x card is 8.2 m tall at 55 degrees).
+const FOOT_CROWN_M: float = 9.0
+const FOOT_STAR_K: float = 1.5
+const FOOT_RING_K: float = 2.0
 const ROAR_RINGS: int = 3
 const ROAR_M: float = 4.5
 ## The flipped coin: its hand beside him (m), how high it goes (drawn m), a flip's ticks.
@@ -20,15 +25,17 @@ const FLIP_UP_M: float = 3.4
 const FLIP_TICKS: int = 30
 
 
-static func stars(ci: CanvasItem, fight: BossFight, at: Vector2) -> void:
+static func stars(ci: CanvasItem, fight: BossFight, at: Vector2, on_foot: bool = false) -> void:
 	var p: float = BossView.INK_PX_PER_M
-	var up: Vector2 = ViewMode.shared().lift_px(CROWN_M)
+	var up: Vector2 = ViewMode.shared().lift_px(FOOT_CROWN_M if on_foot else CROWN_M)
+	var k: float = FOOT_STAR_K if on_foot else 1.0
 	for i: int in STARS:
 		var ang: float = float(fight.now()) * 0.14 + TAU * float(i) / float(STARS)
-		var c: Vector2 = at + up + Vector2(cos(ang), sin(ang) * 0.4) * STAR_M * p
-		ci.draw_circle(c, 6.0, BossView.INK_INK)
-		ci.draw_circle(c, 4.6, GOLD)
-		ci.draw_circle(c + Vector2(-1.4, -1.4), 1.6, GOLD_HI)
+		var ring: float = STAR_M * p * (FOOT_RING_K if on_foot else 1.0)
+		var c: Vector2 = at + up + Vector2(cos(ang), sin(ang) * 0.4) * ring
+		ci.draw_circle(c, 6.0 * k, BossView.INK_INK)
+		ci.draw_circle(c, 4.6 * k, GOLD)
+		ci.draw_circle(c + Vector2(-1.4, -1.4) * k, 1.6 * k, GOLD_HI)
 
 
 static func roar(ci: CanvasItem, fight: BossFight, at: Vector2) -> void:

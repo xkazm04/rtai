@@ -64,3 +64,29 @@ faster) and `hug` (should lose more).
   streaming, sags with steam off his shoulders, and the sweep spins the pose. First take showed two crowns in the
   recovery (the bust card's print ignores alpha); fixed by hiding the card by scale.
 - Next: orbit and kite numbers for the tracking, then gap 4 (a parried blow staggers him; a stream of hits is broken).
+- Orbit bot, seeds 1-3, tracking build (`build/bosses/n38-c1-orbit`): taken 90.0 -> 144.7, deaths 1 -> 2, ttk 144.3
+  -> 147.7; 101 tells tracked, 32 turned, 3 dropped. Seed 1: the coin toss lands 5 of 5 (n37: 9 of 14 over three
+  seeds); his melee still misses a gunner circling at 7-10 m (slam 1 of 11, jab 0 of 9). The kite run was stopped
+  (I chose to measure kite on the next build: its stagger and shrug cannot touch a kiter).
+
+### Cycle 2 (01:35-): defending him pays, a stream of hits does not hold him (gap 4, boss side)
+- Design idea: the window must come from HIS body, not from a global reward: a parried blow leaves him reeling
+  (recovery clock stopped on its 2nd tick for 0.8 s: all of it the row's punish window, stars over his crown, the
+  recovery pose); a roll through the blow at the last moment leaves him over-committed 0.4 s. Against the masher:
+  4 close hits in 1.5 s while he is free and he shrugs them off with `royal_shrug` (a quick 0.5 s told ring of
+  2.8 m round him, 6 hp, throws 2.8 m; the guard takes it, a parry turns it and staggers HIM). Hits inside an
+  earned window (his stagger, a broken stance) never count, so defending well is never punished.
+- Candidates rejected: (1) poise that halves damage after N hits: invisible to the player, and it pays the masher
+  in time, not in a read; (2) a stun on Rivet after a stream: a lock-down the doctrine forbids; (3) a longer
+  punish window for every blow: pays the masher as much as the parrier.
+- Numbers, seeds 1-3, base (n37-final) -> this build (`build/bosses/n38-c2-*`):
+  - duel (the perfect parrier): ttk 58.8 -> 51.6, taken 25.1 -> 20.1, 27 staggers, 11 break-outs. It now wins
+    fastest of all bots, as gap 4 asks.
+  - humanduel: ttk 61.4 -> 67.4, taken 143.2 -> 176.1, deaths 3 -> 4, entropy 3.13 -> 3.31; 26 staggers, 17
+    break-outs. Still wins 3 of 3.
+  - hug: ttk 146.8 -> 160.2, taken 252.7 -> 302.0, deaths 5 -> 8; 16 break-outs. Still wins 3 of 3 (8 deaths).
+  - dead time grew in the 1-2 s bucket for duel (29 -> 43): the staggers are windows where he stands reeling.
+- Film (`gtai-masters/n38/king/c2-stagger/`): the duel bot parries a jab at second 4.5; he reels 0.8 s with the
+  recovery pose and the plate knocked wide. Three tries to make the stance coins visible: at n37's 2.5 m they sat on
+  his gold chain, at 5.6 / 6.8 m inside his crown; at 9 m they circle his head. Seen on film: the duel bot does not
+  use the window in that take (it rolls off after the parry); its faster win comes from the windows it does use.

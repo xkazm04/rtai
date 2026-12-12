@@ -36,6 +36,9 @@ static func pose_of(f: BossFight, riding: bool) -> Pose:
 		return Pose.NONE
 	if f.state == BossFight.State.DOWN or f.state == BossFight.State.DEFEATED:
 		return Pose.RECOVER
+	var km: KingMoves = f.moves as KingMoves
+	if km != null and km.wits.stagger.reeling():
+		return Pose.RECOVER  # n38: a parry staggered him
 	var a: BossAttack = f.attack
 	if a == null or a.shape == BossAttack.Shape.NONE:
 		return Pose.NONE
