@@ -130,7 +130,10 @@ He no longer throws an even stream of blows. He fights in PHRASES and breathes b
 - A parry does not stop the string: the next beat still comes, parry that too. But a phrase in which
   Rivet turned a blow leaves him REBUFFED: he holds his ground inside Rivet's reach for the whole
   breath (at least 1.2 s), cannot hop away and cannot punish a whiff. That is the opening a parry earns.
-  It shows: his guard is down, he sways, and three pale stars go round his head.
+  His guard hangs low and three pale stars circle his head. He straightens in the
+  last 12 ticks. A follow-up still flashes and shoves him. During this opening or
+  recovery from a damaging attack he rocks along the hit for six ticks, keeping
+  the open posture visible. The same hit elsewhere uses the regular hurt drawing.
 - From `running_hot` on a string's next beat is sometimes DELAYED (25 % of them, 35 % in the fever):
   he raises his guard over four ticks and leans away. His legs can still hop.
   In the last six ticks of this 0.3–0.45 s pause he settles back down. No plant,

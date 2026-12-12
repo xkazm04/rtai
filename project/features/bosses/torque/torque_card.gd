@@ -65,7 +65,7 @@ func _select_pose(f: BossFight, moves: TorqueMoves, down: int) -> void:
 	pose.opens_on_hit = false
 	var coiled: bool = moves.phrase != null and moves.phrase.hold > 0
 	var busy: bool = coiled or f.state in [BossFight.State.WINDUP, BossFight.State.ACTIVE]
-	pose.hit_hold = 0.0 if f.brain != null and busy else HIT_HOLD_S
+	pose.hit_hold = 0.0 if f.brain != null and (busy or tell.showing_opening) else HIT_HOLD_S
 	pose.attack = pose_row(f, gait.kind, coiled or f.now() - moves.ward.turn_tick < WARD_TICKS)
 	if tell.row >= 0:
 		pose.attack = tell.row

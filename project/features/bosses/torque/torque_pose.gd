@@ -13,10 +13,12 @@ var turn: float = 0.0
 var height: float = 1.0
 var width: float = 1.0
 var lean: float = 0.0
+var showing_opening: bool = false
 
 
 func read(f: BossFight) -> void:
 	row = -1
+	showing_opening = false
 	turn = 0.0
 	lean = 0.0
 	width = 1.0
@@ -24,7 +26,12 @@ func read(f: BossFight) -> void:
 	if f.brain == null:
 		return
 	if f.state == BossFight.State.IDLE:
-		_wait(f, f.moves as TorqueMoves)
+		var m: TorqueMoves = f.moves as TorqueMoves
+		if m != null and m.reeling():
+			height -= 0.14 * smoothstep(0.0, 12.0, float(m.phrase.left))
+			_rock(f)
+		else:
+			_wait(f, m)
 		return
 	if f.attack == null:
 		return
@@ -38,6 +45,18 @@ func read(f: BossFight) -> void:
 			_strike(f, side)
 		BossFight.State.RECOVER:
 			_recover(f, side)
+			if f.attack.damage > 0.0:
+				_rock(f)
+
+
+## The held-out arm in the hurt drawing looks like another strike. Keep the
+## opening visible and throw his weight along the hit instead.
+func _rock(f: BossFight) -> void:
+	showing_opening = true
+	var age: int = f.now() - f.body.hurt_tick
+	var kick: float = 1.0 - smoothstep(0.0, 6.0, float(age))
+	lean += 0.14 * f.body.hurt_dir.x * kick
+	height *= 1.0 - 0.08 * kick
 
 
 func bend() -> Transform2D:
@@ -144,8 +163,7 @@ func _strike(f: BossFight, side: float) -> void:
 		lean -= side * 0.12 * sin(PI * float(f.t) / 3.0)
 
 
-## Leave the arm low and the chest open for the punish window. Getting hit still
-## interrupts this animation. A whiff folds deeper than a blow that found a mark.
+## Leave the arm low and the chest open. A whiff folds deeper than a hit.
 func _recover(f: BossFight, side: float) -> void:
 	var t: float = float(f.t) / float(maxi(f.attack.recovery, 1))
 	var reset: float = smoothstep(0.52, 1.0, t)

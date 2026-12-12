@@ -217,3 +217,31 @@ the core lane's spawn fix. No changes to the bot or arena.
 changed scenarios 44/44. The next visual problem is his recoveries.
 In the C5 seed 1 fight the hit drawing hides most of a long parry opening.
 Check how many ticks of follow-through actually survive contact.
+
+## C7 • 06:54 • See the opening through the hit
+
+The worst part of the zones-off read is now seeing when it is safe to
+press. Frames 255, 276 and 783 of C5 seed 1 look like the start of
+another strike. They are a parry opening. The cast's 0.20 s hurt pose
+wins over the open arm on 526/972 recovery ticks and 348/576 reel ticks.
+Keep the shove, skid, hit flash and the head stars. Try rocking him away
+from the actual blow for six ticks without swapping the drawing. Let him
+straighten before the opening closes. Leave all combat values alone.
+
+07:24. C7a vs C5 seed 1 at 48 px/m. At 255 and 276 the weight rocks
+under the pack and his head hangs. At 783 the blow still pushes him
+sideways, but his lowered hand no longer points up into another hit.
+Hit cells during recovery 526 → 7 (all seven in a feint, no opening)
+and during the reel 348 → 0. All 4,959 probe rows agree outside the
+card data. Focused units 19 passed. No change to damage or defence timers.
+
+Ran the five-bot 14,400-frame comparison on the final combat code
+before this visual change. All 15 runs clean. The human bot averaged
+80.5 s with four deaths. All three of the huggers won eventually, from
+170.8 to 173.9 s. The n37 cutoff result stands without a shove.
+
+07:38. The complete 5,400-frame on/off pair has identical probe hashes.
+Changed units 2,280 green and lint 22/22. Kept the recoil. Wrote the three
+kick poses I would want next into ART-BRIEF.md. The spin makes a clear
+turn now but his extended tool still does the work of a shin. Next check
+the alternate camera and the rare burst, missed by the human film.
