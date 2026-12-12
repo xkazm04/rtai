@@ -65,9 +65,9 @@ With `--stance=off` nothing breaks and the fight is the same blows without parri
 
 ## Body
 
-`KrumpBodyView`: the suit is still a placeholder, the war machine's walk sheet at suit size in
-parade olive, a glass dome with his cap, the brass medal shield carried on his arm (it drops and
-darkens when it is down, flashes cream when it turns a round), megaphone rings down the cone.
+`KrumpBodyView`: the suit has its own generated sheets since n38 (`KrumpSuitSheet`, see the n38
+section: walk, attack poses, stagger, wreck), the brass medal shield carried on his arm (it drops and
+darkens when it is down, flashes cream when it turns a round or a blade), megaphone rings down the cone.
 The general on foot has his own generated sheets since n37 (`KrumpGeneral`,
 `krump/art/krump_general_walk.png` and `krump_general_fence.png`, provenance in
 `steam/ai-provenance/2026-12.jsonl`): peaked cap, walrus moustache, epaulettes, medals and a
@@ -209,10 +209,18 @@ there (`--tell-zones`), so the body is the tell.
 Three sheets replace the war machine placeholder: WALK (5 facings x 4 frames, 288 px cells, soles on row 259), MOVES
 (stomp, punch, sweep, bellow; 576 px wide cells so a full blow fits) and HURT (stagger, coil, wreck). The general sits in
 the dome and the megaphone is on it, so the code-drawn cockpit is gone; the medal shield is still drawn on his arm
-(it drops and flashes). `KrumpSuitSheet.cell` picks the pose from the fight: the stomp's tell is the one-leg balance with
-the arms out, the jab / cross / backhand tell is the cocked fist, the megaphone is the general bellowing into the horn;
-the blow is the punch or the sweep, held 10 ticks into the recovery (the arm is still out: that is the opening); a
-broken stance or a reel is the stagger; the wreck is the empty suit with its dome open.
+(it drops and flashes). `KrumpSuitSheet.cell` picks the pose from the fight, and with the zones off the pose IS the tell:
+
+| blow | tell (windup) | blow (active, held 10 ticks into the recovery) |
+|---|---|---|
+| jab, cross | the cocked fist (coil) | the punch |
+| backhand | the shield arm flung out wide (sweep) | the sweep, then the arm whipping back (second beat) |
+| stomp | the one-leg balance, the sole raised at Rivet, arms out | the slam (flat, dust ring) |
+| megaphone | the general bellowing into the horn at the dome | the same, rings down the cone |
+| shield charge | braced, weight back (coil) | the jets |
+| a stance break or a reel | the stagger, slumped | |
+
+The wreck is the empty suit with its dome open. A Rivet more than the suit's radius north of it is drawn behind it.
 
 ### Zones off (`KrumpTells`)
 
@@ -228,21 +236,37 @@ only in the blast itself.
 - CUT-OFF: it walks at where Rivet will be when it could get there (his velocity x the time, at most `lead_s` 0.8 s).
 - GEARS: inside `stalk_m` 7 it stalks at 0.6x, sliding toward the side Rivet circles to; a Rivet moving away faster than
   1.5 m/s gets a surge (1.35x); otherwise it strides.
+- ROOM: cover within `room_m` 2.5 of its skin pushes its walk and breath off it (it does not fight pinned to the wall).
 - THROUGH A TELL: the jab and the cross name their own `aim_lock_s` in `duel_rows` (0.25 / 0.22 s), which KrumpDuelRows
   honours over the global `aim_lock_at_windup`; until that lock the aim tracks Rivet and the suit shuffles in at 2.4 m/s
   toward a Rivet beyond 0.8 of the blow's reach, and it DROPS the blow (back to its walk; the row is ready in 0.5 s) when
-  Rivet gets beyond the blow's max_m + 1 m moving away. After the lock nothing moves (d8). The stomp, backhand,
-  megaphone, charge and airstrike keep the freeze at their tell's start.
+  Rivet gets beyond the blow's max_m + 1 m moving away. The led backhand and megaphone (`windup.led`) are unlocked on
+  their first tick and turn with Rivet until their own locks (0.25 / 0.4 s before the blow), no step-in. After a lock
+  nothing moves (d8). The stomp, charge and airstrike keep the freeze at their tell's start.
 
-### Perfect defence pays: the suit reels (`KrumpReel`, krump.json `stride.reel`)
+The suit is in a blow most of the time against a duellist (about 22 blows in 35-40 s), so most of what a player sees
+of gap 2 is in the tells: the fist tracking and shuffling in, the horn and the arm following him round.
 
-The suit's equivalent of the parried lunge: a parry of the cross or the backhand (the arm is batted wide), or a stomp
-whose window closed on Rivet's roll i-frames without landing (the slam lands on nothing), knocks the suit down for
-`down_s` with every hit worth `down_k`, at most once per `cd_s`. A held guard or a roll at random does not.
+### Defence pays (`KrumpReel`, `KrumpMedal`; krump.json `stride.reel`, `stride.medal`)
+
+- THE REEL, the suit's equivalent of the parried lunge: a parry of the cross or the backhand (the arm is batted wide), or
+  a stomp whose window closed on Rivet's roll i-frames without landing, the roll begun 0.8 s or more after the one
+  before (a read, not spam) and in front of him, knocks the suit down for 1.4 s (the stagger pose), once per 6 s. A free
+  window, no damage factor.
+- THE MEDAL turns a blade too: through each of the suit's blows (tell and active window) a Rivet within 2.5 m of its skin
+  inside 140 degrees of its facing cannot hurt it; his swing clangs off the medal (it flashes). Trading into the tells
+  does not pay; the openings are the gaps between blows, the recoveries (the medal drops), the breath (he vents), a reel,
+  a stance break and his back.
 
 ### The general bats a point-blank gun aside (`KrumpDeflect`, krump.json `fence.deflect`)
 
-A round of Rivet's fired from within `reach_m` 3 of the general's front that would reach him next tick meets his blade:
-the round is knocked away, Rivet's gun cannot fire for `jam_s` 0.7, the blade covers his front for 0.3 s (the parry pose
-and sparks) and his riposte cut follows (it punishes `whiff`); once per 3 s, never mid-blow or mid-hop. It reads the
-rounds from the arena, so it works for a player's gun and for the bots alike.
+When Rivet fires from within 3 m of the general's front (the stage's shot count rising this tick: a player's gun and the
+bots' alike), the blade bats the gun aside: Rivet's rounds still that close are knocked away, his gun cannot fire for
+0.7 s, the blade covers the general's front for 0.3 s (the parry pose and sparks) and the riposte cut follows (it
+punishes `whiff`); once per 3 s, never mid-blow or mid-hop. The first point-blank round lands: the stage makes, flies and
+lands it inside one tick, before any hook runs.
+
+### Measured (night n38, bots only; tables in the lane report)
+
+Human bot (s1-3): base 53.2 s, 168 hp, 1 death a fight -> 59-61 s, about 160 hp, 1.3 deaths; perfect duel bot: base
+65.3 s, 18 hp -> about 60 s, 16 hp, 0 deaths; hug: base 156 s, 2.5 deaths -> 176 s, 3 deaths.

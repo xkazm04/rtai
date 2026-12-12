@@ -812,6 +812,12 @@
               "minimum": 0,
               "type": "number"
             },
+            "led": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
             "step_mps": {
               "maximum": 20,
               "minimum": 0,

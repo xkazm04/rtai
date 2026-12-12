@@ -205,3 +205,22 @@ arc), the hook clears `exposed` for the next tick like the general's parry does.
   Rivet's claw into the tell flashes on the suit (the clang), then the punch lands on his raised guard (the block star).
   Seen: at 64 px/m the suit drew over a Rivet standing level with its shoulder (the c2 draw-order rule: any Rivet north
   of its feet). Now only a Rivet more than the suit's radius north is drawn behind it.
+
+## Cycle 6 (03:55-) the backhand and the megaphone turn with Rivet until they lock
+
+Design idea (gap 2, "re-aims late"): the led blows were locked by the brain at the pick (`f.locked = a.lead > 0`) on top
+of `aim_lock_at_windup`, so the megaphone's 1 s bellow and the backhand's 0.5 s sweep stayed aimed where Rivet was going
+to be at the tell's first tick: a circler walked out of them with no answer from the suit. Now `stride.windup.led` unlocks
+them on their first tell tick, and their duel rows name their own locks (backhand 0.25 s, megaphone 0.4 s before the
+blow): the horn and the arm turn with Rivet at the suit's turn rate, then freeze (d8 at the lock). No step-in for them.
+Rejected: the same for the stomp (its ring is centred on him; a step-in or a late lock only adds to the human bot's top
+killer) and for the charge and airstrike (their lead IS the read: he aims where you are going).
+- unit 21/21 (suit, duel rows, echo).
+- c6 (s1-3): humanduel 3/3, 58.8 s, 168 hp, 4 deaths in 3; duel 3/3, 54.9 s, 14.6 hp, 0 (the perfect bot is ahead again).
+  21-23 led tells unlocked per orbit fight, 5-7 per human fight.
+- orbit (s1-2): 0/2, 433 hp (c2: 225), 12 deaths (8): the megaphone landed 29 of 37 (574 hp). A circler at 8 m cannot
+  walk out of a 64 degree cone that turned with him until 0.4 s before the shout. Too much: "every blow answerable".
+  The megaphone now locks 0.6 s before (turns for its first 0.4 s only). Re-running orbit.
+- orbit with the 0.6 s lock (s1-2): 0/2, 226 hp, 8 deaths (c2 225.5 / 8): the megaphone lands 13 of 37 (35 %), the horn
+  still swings onto a circler for the first 0.4 s of the bellow and then holds. Kept. The c6 humanduel/duel set above ran
+  with the 0.4 s lock (megaphone picked once in 3 human fights: no effect there). `evidence/bosses/n38-c6-krump.json`.

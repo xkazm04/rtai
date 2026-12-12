@@ -154,3 +154,33 @@ func test_cover_close_by_pushes_his_walk_off_it() -> void:
 	r2.rel = Vector2(12, 0)
 	var want: Vector2 = _stride.wanted(_fight, r2, 3.2)
 	assert_gt(want.y, 0.0, "his walk bends off the wall")
+
+
+func test_a_led_megaphone_turns_with_rivet_until_its_own_lock() -> void:
+	var a: BossAttack = _fight.spec.attacks[&"megaphone"]
+	assert_eq(a.lock, 36, "duel_rows: aim_lock_s 0.6")
+	_tell(&"megaphone", Vector2(6, 0))
+	_fight.locked = true  # the brain locks a led blow at its pick
+	var rivet: Vector2 = Vector2(6, 0)
+	var ticks: int = 0
+	while _fight.state == BossFight.State.WINDUP and ticks < a.windup - a.lock - 1:
+		rivet = rivet.rotated(0.02)  # he circles round the suit
+		_brain.feed(_fight, rivet)
+		@warning_ignore("return_value_discarded")
+		_fight.step(_fight.now() + 1, rivet, 0.4)
+		ticks += 1
+	assert_false(_fight.locked, "still turning before its lock")
+	assert_gt(_fight.aim.angle(), 0.05, "the horn followed him round")
+	assert_eq(_fight.body.pos, Vector2.ZERO, "a led blow does not step in")
+	while _fight.state == BossFight.State.WINDUP:
+		_brain.feed(_fight, rivet)
+		@warning_ignore("return_value_discarded")
+		_fight.step(_fight.now() + 1, rivet, 0.4)
+		if _fight.locked:
+			break
+	var at_lock: Vector2 = _fight.aim
+	rivet = rivet.rotated(0.5)
+	_brain.feed(_fight, rivet)
+	@warning_ignore("return_value_discarded")
+	_fight.step(_fight.now() + 1, rivet, 0.4)
+	assert_eq(_fight.aim, at_lock, "after the lock it holds (d8)")

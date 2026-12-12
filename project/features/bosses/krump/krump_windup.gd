@@ -7,28 +7,31 @@ extends RefCounted
 ## STEPS IN, a heavy shuffle of step_mps toward a Rivet beyond in_k of the blow's reach, so one
 ## step back is not a free dodge; and a Rivet who gets clear (beyond the blow's max_m + leave_m,
 ## moving away) makes him DROP the blow: back to his walk at once (the row waits cancel_cd_s),
-## never a whiff he stands through. After the lock nothing moves: the d8 rule holds.
+## never a whiff he stands through. After the lock nothing moves: the d8 rule holds. The LED
+## blows in `led` (the backhand, the megaphone: the brain locks a led blow at its first tick) are
+## unlocked on their first tick and turn with Rivet until their own later lock too, no step-in.
 ## Sim state: hashed through KrumpMoves.write_state.
 
 var cancels: int = 0
 var step_ticks: int = 0
+var unlocked: int = 0
 ## The velocity the step-in gave him this tick (KrumpStride carries it on), m/s.
 var vel: Vector2 = Vector2.ZERO
 var _cfg: Dictionary = {}
 var _ids: Array[StringName] = []
+var _led: Array[StringName] = []
 
 
 func setup(cfg: Dictionary) -> void:
 	_cfg = cfg
-	_ids.clear()
-	var ids: Array = cfg.get("ids", [])
-	for id: Variant in ids:
-		_ids.append(StringName(str(id)))
+	_ids = _names(cfg, "ids")
+	_led = _names(cfg, "led")
 
 
 ## Every tick before the fight's own step: true when he dropped the blow this tick.
 func step(f: BossFight, read: BossRead) -> bool:
 	vel = Vector2.ZERO
+	unlock(f)
 	if not tracks(f):
 		return false
 	var a: BossAttack = f.attack
@@ -50,6 +53,25 @@ func tracks(f: BossFight) -> bool:
 	return f.attack.id in _ids
 
 
+## A led blow in `led` on its first tell tick, locked by the brain at the pick but with a later
+## lock of its own: it tracks until that lock (BossFight turns its aim with BossTurn).
+func unlock(f: BossFight) -> void:
+	var a: BossAttack = f.attack
+	if f.state != BossFight.State.WINDUP or f.t != 1 or not f.locked or a == null:
+		return
+	if a.id in _led and a.lock < a.windup:
+		f.locked = false
+		unlocked += 1
+
+
+static func _names(cfg: Dictionary, key: String) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var ids: Array = cfg.get(key, [])
+	for id: Variant in ids:
+		out.append(StringName(str(id)))
+	return out
+
+
 ## He drops the tell: back to IDLE (his walk), the row ready again after cancel_cd_s.
 func drop(f: BossFight) -> void:
 	var cd: int = BossAttack.ticks(BossAttack.opt(_cfg, "cancel_cd_s", 0.5))
@@ -65,9 +87,10 @@ static func reach(a: BossAttack) -> float:
 
 
 func telemetry() -> Dictionary:
-	return {"cancels": cancels, "step_s": snappedf(step_ticks / 60.0, 0.1)}
+	return {"cancels": cancels, "step_s": snappedf(step_ticks / 60.0, 0.1), "unlocked": unlocked}
 
 
 func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(cancels)
 	out.put_32(step_ticks)
+	out.put_32(unlocked)
