@@ -14,6 +14,8 @@ const CATCH_LIFT_M: float = 0.7
 ## Slack of a flying or returning cable, as a share of its length.
 const SAG: float = 0.08
 const SEGMENTS: int = 10
+const GLINT: Color = Color("#f4ecd2")
+const GLINT_R: float = 11.0
 const SHELL_CREAM: Color = Color("#e4d8b4")
 const SHELL_R: float = 10.0
 ## The top of the canister's arc over the ground.
@@ -22,6 +24,8 @@ const SHELL_LIFT_M: float = 3.2
 var shadow_r: float = 0.0
 var _line: PackedVector2Array = PackedVector2Array()
 var _taut: bool = false
+var _glint_r: float = 0.0
+var _glint_at: Vector2 = Vector2.ZERO
 ## The lobber's canister in the air: its ground point (px), its height (px), z < 0 = none.
 var _shell: Vector3 = Vector3(0.0, 0.0, -1.0)
 
@@ -75,7 +79,30 @@ func _draw_shell() -> void:
 	draw_line(at - Vector2(SHELL_R, 0.0), at + Vector2(SHELL_R, 0.0), CABLE_INK, 3.0)
 
 
+## The lock glint: a cream four-point star on the body (never on the floor) for the ticks the aim
+## is locked, as the guns' muzzle glint does; `at` is the head in the card's parent space.
+func glint(at: Vector2, on: bool, tick: int) -> void:
+	var had: bool = _glint_r > 0.0
+	_glint_r = (GLINT_R + 2.5 * sin(tick * 0.9)) if on else 0.0
+	_glint_at = at
+	if had or on:
+		queue_redraw()
+
+
+func _draw_glint() -> void:
+	var star: PackedVector2Array = PackedVector2Array()
+	@warning_ignore("return_value_discarded")
+	star.resize(9)
+	for i: int in 9:
+		var r: float = _glint_r if i % 2 == 0 else _glint_r * 0.3
+		star[i] = _glint_at + Vector2.UP.rotated(i * PI / 4.0) * r
+	draw_colored_polygon(star.slice(0, 8), GLINT)
+	draw_polyline(star, CABLE_INK, 1.5)
+
+
 func _draw() -> void:
+	if _glint_r > 0.0:
+		_draw_glint()
 	if _shell.z >= 0.0:
 		_draw_shell()
 	if shadow_r > 0.0:

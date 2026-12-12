@@ -40,6 +40,8 @@ static func kinds(roster: EnemyRoster) -> Array[StringName]:
 static func of_body(roster: EnemyRoster, robot: bool) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for id: StringName in roster.archetypes:
+		if NewFoes.is_kind(id) and not NewFoes.on():
+			continue  # n39 foes: on the range only with --new-foes (the row stays in the rig bubble)
 		if (roster.archetypes[id].body == &"robot") == robot:
 			out.append(id)
 	return out

@@ -25,6 +25,8 @@ const STRIDE_M: float = 0.55
 const LEAP_LIFT_M: float = 0.9
 ## Sideways tremble (px) of the loaded springs once the leap is locked.
 const LOCK_SHAKE_PX: float = 1.6
+## The lock glint sits this share of the kind's height above its feet.
+const HEAD_K: float = 0.8
 
 var kind: StringName = &""
 var _k: float = 1.0
@@ -86,6 +88,8 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	_marks.transform = inv
 	_marks.cable(self, h, brain as WinchBrain)
 	_marks.shell(self, brain as LobberBrain, arena.tick)
+	var head: Vector2 = at - Vector2(0.0, HEIGHT_M[kind] * HEAD_K * SimConst.PX_PER_M)
+	_marks.glint(head, locked(brain, arena.tick), arena.tick)
 
 
 ## The card row of fighter `h` now.
@@ -106,6 +110,13 @@ func lift_px(brain: NewFoeBrain, tick: int) -> float:
 	if brain == null or kind != NewFoes.POUNCER or brain.phase != PouncerBrain.P_LEAP:
 		return 0.0
 	return sin(PI * brain.progress(tick)) * LEAP_LIFT_M * SimConst.PX_PER_M
+
+
+## True for the ticks a first attack's aim is locked: the moment a sidestep starts to work.
+func locked(brain: NewFoeBrain, tick: int) -> bool:
+	if brain == null or not brain.attacking() or brain.pose != NewFoeBrain.TELL_A:
+		return false
+	return brain.until - tick <= brain.row.ticks("lock_s")
 
 
 func lock_shake(brain: NewFoeBrain, tick: int) -> float:

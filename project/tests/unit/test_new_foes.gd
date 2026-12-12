@@ -93,6 +93,10 @@ func test_the_card_draws_the_pose_the_brain_is_in() -> void:
 	brain.pose = NewFoeBrain.TELL_A
 	assert_eq(card.lock_shake(brain, 105), 0.0, "still while the aim follows")
 	assert_ne(card.lock_shake(brain, 140), 0.0, "the springs tremble once it is locked")
+	assert_false(card.locked(brain, 105), "no glint while the aim follows")
+	assert_true(card.locked(brain, 140), "the glint marks the lock")
+	brain.pose = NewFoeBrain.TELL_B
+	assert_false(card.locked(brain, 140), "only the long attacks lock")
 
 
 func test_each_blow_has_a_sound_on_the_tick_it_is_let_go() -> void:

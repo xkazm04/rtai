@@ -99,3 +99,60 @@ the ground, and the skid past read at 64 px/m; the parry take ends in the robot 
 exists (parts, oil, a wreck). The winch's arm goes up and back, the cable sags while it flies and
 goes taut on a catch. At 32 px/m in the mixed wave the two read as dark machines among the blue
 cops but their poses are small; the pouncer's cream is duller in game than on the sheet.
+
+## Cycle 3 (23:25 - 23:50): a third kind, the lobber
+
+The two kinds were filmed, so the third went in. What was left over after them: standing behind
+cover still answered everything. The lobber (catapult robot, 2 more generated sheets, both kept
+first try; 6 of 16 images used tonight) swings a long sling arm back (0.9 s) and lobs a canister
+over anything at where Rivet stood when the arm locked; it lands 1 s later and bursts with the
+blast drawing that exists. It needs no line of sight, lobs twice as often at a Rivet who has
+stood still for a second, and swats a rush away. A parry of the landing bats the canister back
+onto the lobber (2 hp and the 1.6 s stagger).
+
+Scenarios with the flag off, on the two-kind tree: 47 of 47 pass (no digest moved).
+
+**Lab numbers, lobber** (seed 3, pistol, 40 s):
+
+| Rivet's answer | lobs | hits taken | hp lost | kills |
+|---|---|---|---|---|
+| walks in and attacks only when it is open (never minds the canister) | 9 | 3 | 28.6 (43 / min) | 3 |
+| stands still with the guard up | 11 | 10 | 100, dead at 37.9 s | 0 |
+| walks off the landing spot | 10 | 0 | 0 | 3 |
+| rolls | 9 | 0 | 0 | 1 |
+| parries it back (`--stance=on`) | 8 | 0 | 0 | 4 |
+
+The first row is the honest weak spot: a Rivet who is simply walking toward it is missed 6 times
+in 9, because the canister goes where he stood at the lock. That is the design (it punishes
+standing, not moving), but it means the lobber alone is the mildest of the three; it earns its
+place beside the other two and the shooters, who make him want to stand behind something.
+
+Found on the way: my lab pilot's sidestep flipped sides on the street's centre line and walked
+back into the burst (6 hits in 10); it now walks straight off the landing spot. A production
+row's `uses_cover` is overwritten from `cover_bias` (EnemyRoster line 122), so the lobber carries
+`cover_bias` 0.05 to be offered an attack token without sight; its own brain never reads it.
+
+## Cycle 4 (23:50 - ): films, the bot on the final build, the closing gate
+
+Masters in `gtai-masters/n39/foes/` (10 clips, 7 stills, `frames.json`). Looked at contact sheets
+of every clip before listing it. What they show: the parry clips are the best of the night (the
+pouncer is thrown back off Rivet and dies in the robot type death; the lobber is blown up by its
+own canister); in the mixed fight at 48 px/m all three read by silhouette (hook blades, cable
+drum, sling arm). Not good: in game the three palettes pull together (the scene's print look
+turns bone-cream, chocolate and mustard into neighbouring olive-greys); at 32 px/m the poses are
+small.
+
+**The game's own bot on the final build** (average, greedy picks, 6 waves; hp lost per wave, the
+new kinds in that wave): 
+
+| seed | flag off | flag on |
+|---|---|---|
+| 1 | 6 waves, 138 hp | 6 waves, 132 hp |
+| 2 | dies in wave 6, 219 hp | dies in wave 3 (85 hp in the wave with the first winch and 5 riot cops) |
+| 3 | 6 waves, 159 hp | 6 waves, 117 hp |
+
+Three seeds. The bot does not read the new tells (BotArenaFoe lists the kinds whose wind-up it
+rolls from), so it is the player who ignores them; even so it loses no more hp on two seeds of
+three. The one death is the winch doing its job (reeled into five riot cops). Read: in a mixed
+wave one new kind among a dozen cops changes little for a player who is already shooting
+everything; the lab is where the questions show.
