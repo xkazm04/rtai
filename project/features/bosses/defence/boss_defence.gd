@@ -1,0 +1,168 @@
+class_name BossDefence
+extends RefCounted
+## One guard per main duel. Only real contact can earn a riposte. The next swing still has to
+## face and reach the boss (BossFinish). A bruise to poise counts once per tick, even for pellets.
+
+const FLAG: String = "--defence-pays"
+const NEVER: int = -1000000
+
+var row: BossDefenceTable.Row
+var braced: bool = false
+var earned: int = NEVER
+var glanced: int = NEVER
+var raised: int = NEVER
+var struck: int = NEVER
+var riposte: bool = false
+var perfect_parries: int = 0
+var perfect_dodges: int = 0
+var ripostes: int = 0
+var braces: int = 0
+var deflections: int = 0
+var _id: int
+var _contacts: int = 0
+var _last: int = NEVER
+var _touch: bool = false
+var _pending: bool = false
+var _roll_age: int = -1
+var _dodge: bool = false
+
+
+## A boss-only arena may not have asked for the global stance experiment. Give it the same
+## guard timing and finishers locally. No effect on ordinary encounters or brain-off runs.
+static func enrol(arena: CombatArena, f: BossFight) -> void:
+	if f.brain == null or not LaunchArgs.on(BossBrain.FLAG) or not LaunchArgs.on(FLAG):
+		return
+	var cfg: BossDefenceTable.Row = BossDefenceTable.shipped().rows.get(f.spec.id)
+	if cfg == null:
+		return
+	if arena.duel == null:
+		arena.duel = Duel.make(true, false)
+	elif arena.duel.stance == null:
+		arena.duel.stance = StanceBook.new()
+	f.brain.defence = BossDefence.new(cfg, f.body.id)
+	arena.duel.brace = f.brain.defence.absorb
+
+
+func _init(cfg: BossDefenceTable.Row, id: int) -> void:
+	row = cfg
+	_id = id
+
+
+## The first tick of recovery still reaches the boss's own parry listeners.
+static func rebuffed(f: BossFight) -> bool:
+	return f.brain != null and f.brain.defence != null and f.brain.defence._pending
+
+
+## The duel asks before a contact can deal damage, stun or push.
+func absorb(id: int) -> bool:
+	if id != _id or not braced:
+		return false
+	_touch = true
+	return true
+
+
+func contact() -> void:
+	_touch = true
+
+
+func watch(motion: PlayerMotion) -> void:
+	var tick: int = roundi(motion.roll_progress() * motion.roll_ticks) - 1
+	_roll_age = tick - motion.iframe_from if tick <= motion.iframe_to else -1
+
+
+## BossBlow calls only on the first frame a live attack touches an invulnerable body.
+func evaded(f: BossFight) -> void:
+	if _roll_age < 0 or f.brain.finish.active():
+		return
+	_lower()
+	if _roll_age < row.dodge_ticks:
+		perfect_dodges += 1
+		_earn(f, true)
+
+
+## A normal parry still costs the boss stance and lowers his guard.
+func parried(f: BossFight, timing: ParryTiming) -> bool:
+	_lower()
+	if timing == null or not timing.fresh(row.parry_ticks):
+		return false
+	perfect_parries += 1
+	_earn(f, false)
+	return true
+
+
+## Before stance settles, after the arena's contacts. Return the wear for the stance book.
+func step(arena: CombatArena, f: BossFight) -> float:
+	var touched: bool = _touch
+	_touch = false
+	if _pending:
+		if _dodge or f.now() > earned:
+			_open(arena, f)
+		return 0.0
+	if f.state in [BossFight.State.DOWN, BossFight.State.DEFEATED, BossFight.State.TRANSITION]:
+		_lower()
+		return 0.0
+	riposte = false
+	if f.now() - _last > row.gap_ticks and BossFinish.in_reach(arena.rivet, f.body):
+		_lower()
+	if not touched:
+		return 0.0
+	if braced:
+		glanced = f.now()
+		deflections += 1
+	else:
+		_contacts = _contacts + 1 if f.now() - _last <= row.gap_ticks else 1
+		if _contacts >= row.brace_hits:
+			braced = true
+			raised = f.now()
+			braces += 1
+			f.dazed = 0
+	_last = f.now()
+	return row.wear
+
+
+func finish(arena: CombatArena, f: BossFight) -> void:
+	if not riposte:
+		return
+	riposte = false
+	struck = f.now()
+	ripostes += 1
+	arena.duel.stance.tally.finished.emit(f.body, f.body.pos)
+
+
+func telemetry() -> Dictionary:
+	return {
+		"perfect_parries": perfect_parries,
+		"perfect_dodges": perfect_dodges,
+		"ripostes": ripostes,
+		"braces": braces,
+		"deflections": deflections,
+	}
+
+
+func write_state(out: StreamPeerBuffer) -> void:
+	out.put_32(_contacts)
+	out.put_32(_last)
+	out.put_32(earned)
+	out.put_u8(int(_pending) | int(_dodge) << 1 | int(braced) << 2)
+	out.put_u8(int(_touch) | int(riposte) << 1)
+
+
+func _lower() -> void:
+	braced = false
+	_contacts = 0
+
+
+func _earn(f: BossFight, dodge: bool) -> void:
+	earned = f.now()
+	_pending = true
+	_dodge = dodge
+
+
+func _open(arena: CombatArena, f: BossFight) -> void:
+	_pending = false
+	riposte = f.knock_down(row.opening_ticks, 1.0)
+	if riposte:
+		arena.duel.stance.tally.broke.emit(f.body)
+		Log.info(
+			"bosses", "%s perfect %s at %d" % [f.spec.id, "roll" if _dodge else "parry", earned]
+		)

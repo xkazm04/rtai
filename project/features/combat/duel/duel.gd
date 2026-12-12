@@ -19,6 +19,8 @@ const HURT: StringName = &"hurt"
 var stance: StanceBook = null
 ## Null unless --overclock=on.
 var clock: Overclock = null
+## An enrolled opponent can turn a contact before damage is applied.
+var brace: Callable
 
 
 static func from_flags() -> Duel:
@@ -45,6 +47,8 @@ func step(arena: CombatArena) -> void:
 func parries(
 	arena: CombatArena, victim: Fighter, killer_id: int, weapon: StringName, kind: StringName
 ) -> bool:
+	if brace.is_valid() and brace.call(victim.id):
+		return true
 	if stance == null or victim != arena.rivet or kind != &"melee":
 		return false
 	if not DuelParry.takes(arena, killer_id, weapon):

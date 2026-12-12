@@ -880,6 +880,24 @@
       "sim": true,
       "status": "live"
     },
+    "defence_pays": {
+      "added": "2026-12-12",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-12 DECISION bosses x-defence",
+      "default": "off",
+      "flag": "--defence-pays",
+      "kind": "experiment",
+      "lane": "n38-x-defence",
+      "note": "Boss brain duels: precise parries and rolls earn a riposte. Repeated hits meet a brace.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "delta_smooth": {
       "added": "2026-12-01",
       "area": "08",

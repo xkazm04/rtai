@@ -33,3 +33,19 @@ Player deaths do not reset boss progress here. Score failure by boss still stand
 180 changed tests and 37 changed scenarios passed. Fixed the blade's float boundary in the bot
 and kept BossBot at 248 lines. Full lint then passed 22/22. Base film exits with the existing
 resource warnings. Next, earn a knee and try the same press on the guard.
+
+## Cycle 2 — earn the follow-up
+
+02:07. King baseline, zones off, seeds 1–3. Press wins 3/3 in 62 s despite 7 deaths, duel in
+58.8 s with none, human in 61.4 s with three. Give a clean defence a brief DOWN state and the
+existing finisher, keep the roll answer close, and replace contact damage to stance with slow wear.
+Moved both Torque evidence files under n38-x-defence names to avoid the hook's merge warning.
+
+02:57. Torque seed 1 now wins in 31.6 s for duel, 95.5 s for human, boss standing at 80%
+for press after 240 s. King 30.7 / 57.4 / still at 88% after 300 s. In the film a through-roll
+catches the spin at 106, he slumps and Rivet has time to stand, turn and cut at 147. The jab
+parry at 302 pays at 315. Reduced the old star. The new closed shield was covering his face
+(t99), so I lifted the marker and offset the burst. Need to check again. The brace may still be
+too sticky (903 deflections in each of the two pressure takes). Next, check its exit, especially
+for someone holding off and waiting for the boss to miss. Changed tests 2426 green, scenarios
+45 green, fixed formatting, order and returns after first lint. The commit hook runs full lint.

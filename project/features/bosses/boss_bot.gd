@@ -8,8 +8,7 @@ extends InputSource
 ## ticks before the active window. `--bot-stand` is the standing bot: the same band, but it never
 ## strafes or dodges (the other end of each attack's hit rate). `--bot-human` is the middle
 ## (BossBotRead). With cover between it and the boss (BossMoves.solids, the arena's props) the
-## dodging bot walks round it sideways for a line of sight, as a player would; a sidestep into
-## cover turns to the open side, and walled on both sides in an active attack it rolls.
+## dodging bot walks round it sideways for a line of sight.
 
 const HOLD_M: float = 8.0
 const FIRE_M: float = 16.0
@@ -44,7 +43,6 @@ var _bits: int = 0
 ## `--bot-parry`: the guard's button while a blow he parries arrives.
 var _parry: bool = LaunchArgs.has(BossBotParry.FLAG)
 var _guard: int = 0
-## Null for the default bot.
 var _style: BossBotStyle = null
 
 
@@ -182,9 +180,8 @@ func _dodge(f: BossFight, me: Vector2) -> Vector2:
 	if stands or (_parry and BossBotParry.answers(f)):
 		return Vector2.ZERO
 	var reading: bool = f.state == BossFight.State.WINDUP and f.t >= REACT_TICKS
-	if not reading and f.state != BossFight.State.ACTIVE:
-		return Vector2.ZERO
-	if _human != null and not _human.reacts(f):
+	var live: bool = reading or f.state == BossFight.State.ACTIVE
+	if not live or (_human != null and not _human.reacts(f)):
 		return Vector2.ZERO
 	var a: BossAttack = f.attack
 	var r: float = stage.arena.rivet.radius_m + CLEAR_M
@@ -193,6 +190,8 @@ func _dodge(f: BossFight, me: Vector2) -> Vector2:
 		in_zone = in_zone or BossZone.body_hits(f.body.pos, f.body.radius_m, a, me, r)
 	if not in_zone:
 		return Vector2.ZERO
+	if BossBotRiposte.wants(f, _style):
+		return BossBotRiposte.roll(f, stage.arena.rivet)
 	if a.shape == BossAttack.Shape.CIRCLE:
 		return (me - f.origin).normalized()  # out of the ring
 	var across: float = (me - f.origin).dot(f.aim.orthogonal())
@@ -200,8 +199,7 @@ func _dodge(f: BossFight, me: Vector2) -> Vector2:
 	return f.aim.orthogonal() * _side
 
 
-## A sidestep into cover (a wall, a crate, the wreck) turns to the other side when that is open
-## (servo's ask: the crate-slowed dodging bot).
+## A sidestep into cover turns to the open side.
 func _unblock(dodge: Vector2, me: Vector2) -> Vector2:
 	var out: Vector2 = sidestep(stage.walls, me, dodge)
 	_side = -_side if out != dodge else _side
@@ -209,9 +207,10 @@ func _unblock(dodge: Vector2, me: Vector2) -> Vector2:
 
 
 ## Roll: still in the zone just before the active window, or walled in on an active attack.
-## A charge is rolled on its body, CHARGE_ROLL_TICKS away along the lane (a dash crosses 14 m:
-## the tell's end is too early).
+## A charge is rolled on its body, CHARGE_ROLL_TICKS away along the lane.
 func _rolls(f: BossFight, me: Vector2, dodge: Vector2) -> bool:
+	if BossBotRiposte.wants(f, _style):
+		return true
 	var charge: bool = f.attack.shape == BossAttack.Shape.CHARGE
 	if f.state == BossFight.State.WINDUP:
 		return not charge and f.tell_left() <= ROLL_LEFT

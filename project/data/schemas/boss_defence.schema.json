@@ -1,0 +1,105 @@
+{
+  "$defs": {
+    "row": {
+      "additionalProperties": false,
+      "properties": {
+        "brace_hits": {
+          "maximum": 12,
+          "minimum": 2,
+          "type": "integer"
+        },
+        "dodge_ticks": {
+          "maximum": 8,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "gap_ticks": {
+          "maximum": 240,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "id": {
+          "enum": [
+            "king",
+            "kronk",
+            "krump",
+            "servo",
+            "torque"
+          ],
+          "type": "string"
+        },
+        "opening_ticks": {
+          "maximum": 180,
+          "minimum": 36,
+          "type": "integer"
+        },
+        "parry_ticks": {
+          "maximum": 8,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "wear": {
+          "maximum": 5,
+          "minimum": 0.01,
+          "type": "number"
+        }
+      },
+      "required": [
+        "brace_hits",
+        "dodge_ticks",
+        "gap_ticks",
+        "id",
+        "opening_ticks",
+        "parry_ticks",
+        "wear"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "bosses": {
+      "additionalProperties": false,
+      "properties": {
+        "king": {
+          "$ref": "#/$defs/row"
+        },
+        "kronk": {
+          "$ref": "#/$defs/row"
+        },
+        "krump": {
+          "$ref": "#/$defs/row"
+        },
+        "servo": {
+          "$ref": "#/$defs/row"
+        },
+        "torque": {
+          "$ref": "#/$defs/row"
+        }
+      },
+      "required": [
+        "king",
+        "kronk",
+        "krump",
+        "servo",
+        "torque"
+      ],
+      "type": "object"
+    },
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema": {
+      "const": "gtai.boss_defence/1"
+    }
+  },
+  "required": [
+    "bosses",
+    "doc",
+    "schema"
+  ],
+  "title": "gtai.boss_defence/1",
+  "type": "object"
+}

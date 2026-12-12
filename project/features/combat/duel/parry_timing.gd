@@ -36,6 +36,11 @@ func open() -> bool:
 	return _left > 0
 
 
+## First ticks of an armed raise, starting with the tick the guard came up.
+func fresh(ticks: int) -> bool:
+	return open() and window_ticks - _left < ticks
+
+
 ## The parry landed: the next raise opens its window at once.
 func landed() -> void:
 	_waived = true

@@ -21,6 +21,8 @@ static func blocks(arena: CombatArena) -> Blocks:
 func land(
 	arena: CombatArena, f: Fighter, combo: MeleeCombo, dir: Vector2, outcome: MeleeLethal.Contact
 ) -> bool:
+	if arena.duel != null and arena.duel.brace.is_valid() and arena.duel.brace.call(f.id):
+		return false
 	if MeleeShutdown.land(arena, f, combo):
 		return false
 	match outcome:
