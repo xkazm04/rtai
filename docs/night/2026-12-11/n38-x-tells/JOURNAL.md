@@ -340,3 +340,18 @@ eight pulled to idle at the plant and two interrupted by a stance break.
 of heading in those 100. No gameplay or rendering change this cycle.
 2,285 changed units passed, lint 22/22. All twelve files including the
 new timing.png opened with ffprobe. Next close with the full suites.
+
+## Close • 09:15–09:43
+
+All cycle work committed before the cutoff. The final film check found
+37/40 completed tells in human 1 turning more than one degree by the
+plant, up from 3/53 over the same initial part of each attack at base.
+Still zero late turns in the three clips. A player needs to see this in
+motion. The mask check alone cannot show where the aim stopped.
+
+Full lint 22/22. Full units once with automatic rerun disabled, 6,550
+passed, three failed and two skipped. All 99 Torque tests passed. The
+three failures are the known old DLL cases in test_city_cop_fire and
+test_city_police_run. No native changes. Full scenarios 71/71, no digest
+edits. The governed runners all exited. Saved the final results, keeper
+index and remaining issues in REPORT.md.
