@@ -149,3 +149,19 @@ the crates in the middle either).
   now the arm flung out, a different shape from the jab's cocked fist.
 - NEW worst thing (numbers): the human-bot fight is down to 46 s (brief: keep 50-65 s, add no health). The reel's 1.5x on
   top of its free window shortens every fight. Next cycle: the reel stays an event, its damage factor goes.
+
+## Cycle 4 (02:45-) the reel is a window, not a damage bonus; the charge is told by a brace
+
+Design idea: gap 5 says don't tune damage, and the brief wants 50-65 s fights with about one death. The reel's 1.5x on
+hits is a damage number; the event itself (the suit lurching over, a free 1.4 s for the follow-up) is the reward a player
+feels. So `stride.reel.down_k` 1.5 -> 1.0. Also: the shield charge's tell was the walk frame; it is now the coil pose
+(braced, weight back) like the fists, which distance tells apart (the charge starts at 6-22 m, the fists inside 4.6 m).
+- c4a (s1-3, down_k 1.0): humanduel 3/3, 49.1 s, 150 hp, 3 deaths (1 a fight); duel 3/3, 50.5 s, 15.6 hp, 0. Three
+  seeds cannot separate duel from humanduel by 1-3 s (c2: 48.8 vs 51.8, c3: 46.8 vs 46.1, c4a: 50.5 vs 49.1); seeds 4-6
+  run next.
+- c4b (s4-6, same build): humanduel 3/3, 46.1 s, 64 hp, 1 death; duel 3/3, 51.7 s, 13.3 hp, 0. Six seeds together:
+  humanduel 47.6 s, 107 hp, 4 deaths in 6; duel 51.1 s, 14.5 hp, 0. So with the bonus gone the perfect defender is the
+  SAFE way (no deaths, a tenth of the damage) but not the fast one; the human bot, which trades, finishes 3.5 s sooner.
+  With 1.5x the two were level (c3: 46.8 / 46.1). I keep 1.0 (no damage numbers, gap 5) and report the gap-4 target
+  "the perfect bot wins fastest" as NOT met on bots; the fights are at the low edge of 50-65 s (47.6 s).
+- unit 14/14 (sheet + reel); `evidence/bosses/n38-c4-krump.json` = c4a (s1-3).

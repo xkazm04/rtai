@@ -139,7 +139,7 @@
     "reel": {
       "calm_s": 0.8,
       "cd_s": 6,
-      "down_k": 1.5,
+      "down_k": 1,
       "down_s": 1.4,
       "parried": [
         "backhand",

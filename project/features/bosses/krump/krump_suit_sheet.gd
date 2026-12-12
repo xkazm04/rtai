@@ -44,8 +44,8 @@ static func cell(f: BossFight, frame: int) -> Vector2i:
 	if f.state == BossFight.State.WINDUP:
 		if KrumpPose.stomps(a):
 			return Vector2i(Sheet.MOVES, Move.STOMP)  # the raised foot: the stomp's tell
-		if a.id in FISTS:
-			return Vector2i(Sheet.HURT, Hurt.COIL)  # the cocked fist
+		if a.id in FISTS or KrumpPose.charges(a):
+			return Vector2i(Sheet.HURT, Hurt.COIL)  # the cocked fist; braced for the charge
 		if a.id == &"backhand":
 			return Vector2i(Sheet.MOVES, Move.SWEEP)  # the shield arm flung out wide
 		return walk
