@@ -328,3 +328,10 @@ floor clamp kept a duel at the floor's top edge at the very top of a zoomed scre
 (C6's film); after, the pair sits in the upper third with the wall and the yard beyond in view
 (`c6_duel_zoom_11s.png`; the c6 film is re-cut from this build). Off by default, view only. Unit 14/14 (BossCam
 suites, DuelZoom).
+
+### C8, 06:50-07:00: the push number as a tool (`tools/bosses/recoil.mjs`)
+ground.mjs reads drawn feet and sees only Torque; `recoil.mjs <take dir>` reads the body from any take's probe rows:
+per hit, the metres the boss travels away from Rivet in the next 10 ticks (moves toward him count 0, overlapping
+windows once). Re-measured with it: Servo 0.351 m a hit, 43 % of his travel being pushed -> 0.068 m a hit, 18 %
+(0.19 of before, his 0.17 share); Kronk 0.044 -> 0.037 m (unchanged share). **Correction:** my C1 figure
+"0.003 m a hit" summed signed motion, so his own steps toward Rivet cancelled the slide; 0.068 is the honest one.
