@@ -14,6 +14,9 @@
         "track": {
           "additionalProperties": false,
           "properties": {
+            "car": {
+              "type": "boolean"
+            },
             "lock_s": {
               "maximum": 1,
               "minimum": 0.1,

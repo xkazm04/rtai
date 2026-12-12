@@ -157,7 +157,7 @@ func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 func tick(f: BossFight, target: Vector2, target_r: float) -> float:
 	var a: BossAttack = f.attack
 	wits.watch(f)
-	if car_at != Vector2.INF:
+	if car_at != Vector2.INF or track.car:
 		track.tick(f)
 	if f.state != BossFight.State.IDLE and a != null:
 		var charged: bool = a.shape == BossAttack.Shape.CHARGE
@@ -172,9 +172,10 @@ func tick(f: BossFight, target: Vector2, target_r: float) -> float:
 	return super.tick(f, target, target_r)
 
 
-## n38: on foot a tracking tell looks where Rivet is going (KingTrack).
+## n38: a tracking tell looks where Rivet is going (KingTrack; on the car with `track.car`).
 func track_target(f: BossFight, target: Vector2) -> Vector2:
-	return track.target(f, target, wits.lead) if car_at != Vector2.INF else target
+	var on: bool = car_at != Vector2.INF or track.car
+	return track.target(f, target, wits.lead) if on else target
 
 
 func write_state(out: StreamPeerBuffer) -> void:

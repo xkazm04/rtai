@@ -2,6 +2,7 @@
   "aim": {
     "orbit_lead_k": 1,
     "track": {
+      "car": true,
       "lock_s": 0.3,
       "reach_k": 1.2,
       "rows": {

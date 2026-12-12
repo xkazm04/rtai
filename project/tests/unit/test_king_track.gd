@@ -144,3 +144,20 @@ func test_the_stand_gauge_counts_still_idle_ticks_by_distance() -> void:
 	assert_gt(near.distance_to(far), 8.0)
 	assert_eq(tr.stand_reach, 2, "the first tick has no speed yet: still")
 	assert_eq(tr.stand_away, 1)
+
+
+func test_on_the_throne_car_the_led_tells_track_too() -> void:
+	var spec: BossSpec = BossSpec.shipped(&"king")
+	var f: BossFight = BossFight.new(spec, RngRegistry.new(9).stream(spec.rng), Vector2(10, 4))
+	var km: KingMoves = f.moves as KingMoves
+	km.arm(f, KingDuel.shipped())
+	f.brain = BossBrain.new(f, RngRegistry.new(9).stream(&"king_track_car"))
+	f.start(0)  # the hunt
+	assert_true(km.track.car)
+	var a: BossAttack = _begin(f, &"coin_volley", _seen(f, Vector2(12, 0)))
+	var rivet: Vector2 = _seen(f, Vector2(0, 12))
+	var tick: int = 100
+	while f.t < km.track.lock_at(a):
+		tick += 1
+		_step(f, tick, rivet)
+	assert_gt(f.aim.y, 0.5, "the cannon followed him round")

@@ -146,3 +146,12 @@ faster) and `hug` (should lose more).
 - Built (render only): coins gather and swirl in at his throwing hand through the coin toss's tell, fanned and still
   once his aim is set; vermilion sound arcs grow off his megaphone through the decree's tell. Filmed the toss (kite
   bot, seed 1): visible at 40 px/m, small. The decree did not come up in that take: not seen on film.
+
+### Cycle 8 (04:30-05:05): the car tracks too
+- The hunt's tells (the ram, the coin shots and the volley) still locked on their first tick: gap 2 on the throne.
+  `aim.track.car` lets KingTrack run there too: the ram's nose and the cannon follow Rivet until the lock.
+- Seeds 1-3 (`build/bosses/n38-c8`), against c3/c6: orbit taken 110 -> 143, deaths 1 -> 3; kite 190 -> 168,
+  deaths 5 -> 3; humanduel 159 -> 153, ttk 62 -> 68 (fewer parries: 23 -> 14 staggers). Mixed; kept for the rule.
+- The stand gauge had started counting the car's keep-distance standing (orbit 330 ticks "standing away"); it is the
+  duel on foot's gauge again (c8 commit), so the c8 stand numbers are not comparable.
+- Close-up still of a parried jab and the stagger at 64 px/m: `gtai-masters/n38/king/c2-stagger/`.

@@ -23,6 +23,8 @@ const AWAY_M: float = 9.0
 const TURNED_RAD: float = 0.35
 
 var on: bool = false
+## n38 c8: the throne-car's led tells track too (the ram's nose and the cannon follow Rivet).
+var car: bool = false
 ## The lock (ticks before the blow), and per-row locks (id -> ticks).
 var lock_t: int = 18
 var rows: Dictionary[StringName, int] = {}
@@ -41,6 +43,7 @@ var _was_at: Vector2 = Vector2.INF
 func _init(cfg: Dictionary = {}) -> void:
 	on = not cfg.is_empty()
 	reach_k = BossAttack.opt(cfg, "reach_k", reach_k)
+	car = cfg.get("car", false) == true
 	lock_t = BossAttack.ticks(BossAttack.opt(cfg, "lock_s", 0.3))
 	var per: Dictionary = BossAttack.opt_object(cfg, "rows")
 	for id: Variant in per:
@@ -126,7 +129,9 @@ func _gauge(f: BossFight) -> void:
 	var at: Vector2 = f.body.pos
 	var mps: float = at.distance_to(_was_at) / SimClock.TICK_DT if _was_at != Vector2.INF else 0.0
 	_was_at = at
-	if f.brain == null or f.state != BossFight.State.IDLE or mps >= STILL_MPS:
+	var km: KingMoves = f.moves as KingMoves
+	var riding: bool = km == null or km.car_at == Vector2.INF  # the gauge is the duel on foot's
+	if riding or f.brain == null or f.state != BossFight.State.IDLE or mps >= STILL_MPS:
 		return
 	var dist: float = f.brain.seen.dist
 	stand_reach += 1 if dist <= REACH_M else 0

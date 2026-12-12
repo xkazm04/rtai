@@ -344,7 +344,7 @@ locks led rows on the tell's first tick, so every blow of his on foot was commit
 
 | What | Where | Numbers |
 |---|---|---|
-| Tracking | `king_track.gd`, `king.json` `aim.track` | a led tell's aim follows Rivet + his velocity x the row's lead (round a circler, the round-him part over the rest of the tell: KingLead's factor) at his turn rate (240 deg/s) until `lock_s` 0.3 s before the blow (`rows`: duel_slam 0.45, frenzy_slam 0.4: the hop onto the fixed ring starts at the lock and is the last tell); fixed from there (d8). Each tracking tick unlocks the fight before its step (the engine tracks through `BossMoves.track_target`) |
+| Tracking | `king_track.gd`, `king.json` `aim.track` | (c8: on the throne-car too, `car`) a led tell's aim follows Rivet + his velocity x the row's lead (round a circler, the round-him part over the rest of the tell: KingLead's factor) at his turn rate (240 deg/s) until `lock_s` 0.3 s before the blow (`rows`: duel_slam 0.45, frenzy_slam 0.4: the hop onto the fixed ring starts at the lock and is the last tell); fixed from there (d8). Each tracking tick unlocks the fight before its step (the engine tracks through `BossMoves.track_target`) |
 | Dropping a blow | same | a Rivet farther than the blow's reach (a ring: leap + radius; else its range) x `reach_k` 1.2 before the lock: the tell is dropped and he is on his feet again (chase, dash, another pick) |
 | The gauge | same, telemetry `stand_reach`, `stand_away` | ticks idle and still (under 0.5 m/s) with Rivet within 4.4 m, or past 9 m |
 
