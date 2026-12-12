@@ -162,3 +162,11 @@ faster) and `hug` (should lose more).
   tremble. A weapon glint is a body tell: a cream four-pointed glint flashes on the thrown plate(s) for 10 ticks
   from his lock. Filmed at 64 px/m (jab, seed 1): `gtai-masters/n38/king/c9-glint/`.
 - Kept the first whole human-bot fight of the night (seed 1, 70 s, king cam): `gtai-masters/n38/king/c9-full/`.
+
+### Cycle 10 (05:15-05:40): a reel pose in the works; the last floor tell on him goes
+- Resumed the same art sub-agent for one more row, "reel" (dazed, thrown sideways) for his stagger and a broken
+  stance, cap 4 images. KingPoseCard has the slot; until the sheet lands the recovery stands in.
+- He drops a blow Rivet left with a stamp (squash and a dust ring), so the drop reads as his choice, not a glitch.
+- Filmed the decree (seed 2): the megaphone's arcs show; under them his old countdown ring still ran round his
+  feet: a floor zone by another name. It now asks `zones_shown()` like the engine's zones. Still:
+  `gtai-masters/n38/king/c7-hands/`.

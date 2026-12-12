@@ -109,8 +109,8 @@ func _chain(c: Vector2, a: float) -> void:
 ## (the enemy-ai windup-arc rule), then the shout bursts in full rings. The it2-it9 tell was
 ## half-alpha 3 px pulses, a faint ring at 48 px/m (SHOUT_ARC = false brings it back).
 func _shout(f: BossFight, at: Vector2) -> void:
-	if f.attack == null or f.attack.buff_ticks <= 0:
-		return
+	if f.attack == null or f.attack.buff_ticks <= 0 or not BossTellView.zones_shown():
+		return  # n38: the countdown ring at his feet is a floor zone (KingHandTells has the arcs)
 	if f.state != BossFight.State.WINDUP and f.state != BossFight.State.ACTIVE:
 		return
 	var loud: float = 1.0 if f.state == BossFight.State.ACTIVE else 0.5
