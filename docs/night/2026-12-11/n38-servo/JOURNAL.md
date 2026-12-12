@@ -259,3 +259,36 @@ c8 flank (`n38-c8flank-servo.json`): hug 0/2 (552 taken, 10 deaths), orbit 1/2 a
 in through the tracked part), where its lead is 12-15 degrees. Cycle 9: a cap that depends on range (10 degrees
 inside 3.5 m, 30 beyond).
 
+## Cycle 9 (04:58-05:05, commit 5f0a7ba93): the lead cap by range
+
+c8 duel (`n38-c8-servo.json`): duel 67.1 s, taken 82, 1 death; humanduel 90.6 s, taken 297, 7 deaths.
+c9 flank (`n38-c9flank-servo.json`): hug 0/2 (542, 10 deaths), orbit **2/2** at 223 s (327, 5), kite 1/2 at 238 s.
+The circler across c7/c8/c9 went 0/2 -> 1/2 -> 2/2 with deaths 9 -> 5 -> 5, and c9 equals c7 beyond 3.5 m: two seeds
+are too few to rank these. An A/B on new seeds (3-6, orbit only) of c9 against the c8 cap follows.
+
+c9 duel (`n38-c9-servo.json`): duel 64.8 s, taken 74, 0 deaths (= c7); humanduel 90.6 s, taken 297, 7 deaths (= c8).
+
+Orbit A/B on new seeds 3-6 (`build/bosses/n38-c9orbit`, `n38-c8orbit`; the c8 cap set in the snapshot only):
+
+| cap | downed | ttk | taken | deaths |
+|---|---|---|---|---|
+| c9 (10 deg inside 3.5 m, 30 beyond) | 2/4 | 224.8 s | 360 | 12 |
+| c8 (10 deg everywhere) | 2/4 | 197.3 s | 291 | 9 |
+
+Read: the same win rate, but under the c9 cap the circler pays more (3 lives a fight against 2.25) and takes
+longer, so c9 stays. Over seeds 1-6 the circler downs him in 4 of 6 fights, each at 215-235 s of the 240 s the
+harness allows and at about 3 lives a fight; on the base it ran out the clock at 2.5 lives a fight (seeds 1-2 only).
+I read that as "circling is the slow, expensive way", not an exploit win, but it is weaker than the base's 0/2 and
+I say so in the report.
+
+## Cycle 10 (05:40-05:55): the pad that strikes glints at the lock (gap 1)
+
+Looked at a tell sheet of the final fight at 32 px/m (`gtai-masters/n38/servo/tells_zones_off_32.png`, one frame at
+75 % of each blow's tell, zones off). What reads: the spin and the vault (violet rims, pads wide or tucked), the slam
+(pads up), the visor flare at the lock. What does not: the swipe, the thrust and the led dash look alike at a glance
+(one pad drawn out), and nothing on the body says WHEN to parry or WHICH pad comes, which the zone's thick lock
+outline used to say. Built (render only): from the lock of a parryable blow the rim of its leading pad glints cream,
+growing to the blow (`ServoPad.glint`; the dash: both pads). Violet = move, cream = parry this pad. Seen at 64 px/m
+(`pad_tells_glint_violet_64.png`): the swipe's right pad rimmed cream while the visor flares; the spin's two violet
+rims. Tests: `test_servo_pad_tells` (2).
+

@@ -316,3 +316,7 @@ a 1.4 m vermilion sight-beam off its nose (`ServoGlint`).
   body's own version of the floor zone's saw edge.
 - Tried and reverted (n38 c6): holding his ground through the breath and the reel (no back step out of a hug).
   He stayed in point-blank range for his next string and the duel bot got slower (71 -> 78 s).
+- **A parryable blow glints cream.** From the lock of a blow a parry takes, the rim of the pad that leads it (the
+  right pad for the swipe and the thrust, the left for the backhand, both for the dash) glints cream, brighter toward
+  the blow (`ServoPad.glint`): with the zones off it is the "parry now" beat the zone's lock gave. Violet = do not
+  parry (move); cream = parry this pad.
