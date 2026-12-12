@@ -101,3 +101,18 @@ the committed feel summary is unchanged. The bot tests passed 16/16, changed sui
 changed scenarios 45/45. First lint lost a series of unrelated Node test files at the session
 boundary, no assertion output. Unchanged retry passed 22/22. Next check Servo, King and Torque
 and whether the guard reads at the normal camera scale.
+
+## Cycle 6 — keep the opening in view
+
+07:05. Servo duel 35.1 s, human 64.7, press 0/3 with 39 deaths. At human seed 1 t98 I see
+both shield halves. At t193 the van covers the right half and cuts through the star. The cue
+is attached inside the actors band below vehicles. Draw it on the existing FX band, still
+anchored to the boss and under the HUD. The cream circle is ServoKneel's recovery clock,
+not a telegraph. Leave his own rig alone.
+
+07:49. At t193 I can now see both halves against the van. Matched probes are byte identical.
+The centre spark is small and the boss can still cover Rivet at point blank. Cleared a typing
+error in the new test, then 12 focused, 2435 changed and full lint 22 passed. Render only.
+Completed Torque and King. Duel beats human on all 15 seeds across five bosses and pressure
+loses 15/15 after winning 15/15 on the control. Human still dies 14 times and earned no rolls
+on Torque. Next watch the whole fight with audio, including the moment after a riposte.

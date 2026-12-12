@@ -21,8 +21,15 @@ static func mount(body: BossView, cam: Callable) -> void:
 	v.fight = body.fight
 	v.defence = body.stance.defence
 	v.camera = cam
-	v.z_index = BossParryFlash.OVER_RIGS + 1
-	body.add_child(v)
+	# In print the shield must clear vehicles too. Use the same world transform as the rig.
+	var layer: CanvasLayer = body.get_parent() as CanvasLayer
+	if layer != null:
+		v.transform = body.transform
+		v.z_index = RenderLayers.z(&"fx")
+		layer.add_child(v)
+	else:
+		v.z_index = BossParryFlash.OVER_RIGS + 1
+		body.add_child(v)
 
 
 func _process(_delta: float) -> void:
