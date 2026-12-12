@@ -279,3 +279,25 @@ part of Catch. Looked closer at frames around 2358, 3417 and the last blow.
 Those two locked moments show the roll crossing under the plate. The last
 parry goes straight from flash to collapse. Earlier rolls leave a rigid
 tilted drawing until he suddenly stands up. That is the next rough edge.
+
+## 08:38 / cycle 9 / Show the window closing
+
+05770e2b8. Full human seed 1 and hug seed 1 above, plus all three seeds in
+the latest table. Looked at the first return in close frames and at the long
+opening after the roll around 39 s. When the door is down the pose helpers
+use a fixed height, angle and facing regardless of time left. Then it pops
+upright in one drawing. Show the final 12 ticks as a rise. Read time left
+from the actual down state so a successful finisher can bring the rise
+forward. The whole window still pays.
+
+08:48. Kept the rise. The plate comes round from the exposed back across
+the last 12 ticks of DOWN, even if a finisher trims its tail. In the first
+second after the parry I can see the edge rise, then the face of the gate
+before he steps. The new comparison rise.mp4 shows it twice. It still
+pivots through the five existing facings. The flash can hide the halfway
+point. Watched samples over all 75 s with close checks on the two late
+rolls and the end. Compared every probe row with cycle 8 excluding the
+card data. All 4,029 identical. Replaced the full keeper. Split the pose
+tests out, 62/62 changed GUT, 22/22 lint. No simulation edits. Next,
+verify the drill through its public dev command and the held return against
+a guard. Across the 24 runs the turtle never reached that phase.

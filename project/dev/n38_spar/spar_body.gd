@@ -86,7 +86,7 @@ static func row(f: BossFight) -> int:
 static func turn(f: BossFight) -> float:
 	var spring: SparMoves = f.moves as SparMoves
 	if f.state == BossFight.State.DOWN:
-		return spring.side * PI * 0.72
+		return spring.side * PI * 0.72 * fold(f)
 	if f.attack == null or f.attack.id != SparMoves.HINGE:
 		return 0.0
 	if f.state == BossFight.State.WINDUP:
@@ -94,6 +94,11 @@ static func turn(f: BossFight) -> float:
 	if f.state == BossFight.State.ACTIVE:
 		return spring.side * PI * (0.5 - float(f.t) / float(f.attack.active))
 	return 0.0
+
+
+## A finisher can shorten DOWN. Read the actual remaining time for the return.
+static func fold(f: BossFight) -> float:
+	return smoothstep(0.0, 12.0, f.down_ticks - f.t)
 
 
 ## Gather on the same beat as Knock. Rise, hang, then pitch forward from the plant.
@@ -126,8 +131,8 @@ func _shape() -> void:
 		if fight.locked:
 			tint = tint.lerp(INK_VERMILION, 0.4)
 	elif fight.state == BossFight.State.DOWN:
-		k = 0.64
-		lean = 0.33 * (fight.moves as SparMoves).side
+		k -= 0.36 * fold(fight)
+		lean = 0.33 * (fight.moves as SparMoves).side * fold(fight)
 	elif fight.state == BossFight.State.ACTIVE:
 		lean = 0.24 * b.facing.x
 	_card.rotation = lean

@@ -56,7 +56,8 @@ check is now a full lift. The height and colour change before the release.
 On a successful answer the shield folds sideways, the phrase ends and the
 ordinary stance finisher is available for up to 72 ticks. Face Latch, stay in
 reach and start a fresh melee swing. The shared finisher can end the opening
-early. Even if you miss the swing you already cancelled the next stroke.
+early. The door starts to swing upright with 12 ticks left. It remains open
+through that motion. Even a missed follow-up cancels the next stroke.
 Hitting the braced front buys little and cannot stun him. The back, the spent
 breath and the fold give full purchase.
 
