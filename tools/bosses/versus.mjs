@@ -2,7 +2,8 @@
 // n39 unify: two flag sets side by side, per boss and bot, from numbers.mjs output folders.
 // Reads every <dir>/<boss>-<label>-<bots>/boss-numbers.json under the roots given (a folder name is
 // <boss>-<label>-<anything>, as the night's queue writes them) and prints one markdown table per boss:
-// wins, time to down, Rivet's deaths and the hp he took, for label A and label B.
+// wins, mean time to down, Rivet's deaths (summed) and the hp he took (mean per fight), for label A and label B;
+// the same boss, bot and label in several folders is pooled.
 //   node tools/bosses/versus.mjs --a=lane --b=uni [--bots=duel,humanduel,press,hug,kite] <dir>...
 // A fight not won inside the run's --quit counts as not won; its row shows the boss hp left instead.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -12,19 +13,27 @@ import { pathToFileURL } from 'node:url';
 export const BOSSES = ['king', 'servo', 'torque', 'kronk', 'krump'];
 export const BOTS = ['duel', 'humanduel', 'press', 'hug', 'kite'];
 
-/** One cell from a bot's summary and runs (numbers.mjs): what the report's table shows. */
-export function cell(summary, runs) {
-  const left = runs.length ? runs.reduce((a, r) => a + (r.hp_left ?? 0), 0) / runs.length : 0;
-  return { wins: `${summary.downed}/${summary.n}`, ttk: summary.ttk_mean_s, deaths: summary.deaths, taken: summary.taken_mean,
-    left: +(left * 100).toFixed(0), errors: summary.script_errors ?? 0 };
+const mean = (xs) => (xs.length ? +(xs.reduce((a, c) => a + c, 0) / xs.length).toFixed(1) : null);
+
+/** One cell from a bot's runs (numbers.mjs runRow rows, any number of folders): what the report's table shows. */
+export function cell(runs) {
+  const won = runs.filter((r) => r.down_s !== null && r.down_s !== undefined);
+  return { wins: `${won.length}/${runs.length}`, ttk: mean(won.map((r) => r.down_s)), deaths: runs.reduce((a, r) => a + (r.deaths ?? 0), 0),
+    taken: mean(runs.map((r) => r.taken ?? 0)), left: Math.round((mean(runs.map((r) => (r.hp_left ?? 0) * 100)) ?? 0)),
+    errors: runs.reduce((a, r) => a + (r.script_errors ?? 0), 0) };
 }
 
-/** { boss: { bot: { label: cell } } } from parsed boss-numbers.json files, each with its folder's label. */
+/** { boss: { bot: { label: cell } } } from parsed boss-numbers.json files, each with its folder's label; the same
+ * boss, bot and label in two folders (seeds 1-2 here, seed 3 there) is one cell over all their runs. */
 export function collect(files) {
-  const out = {};
+  const runs = {};
   for (const { label, json } of files) {
-    for (const [bot, s] of Object.entries(json.summary ?? {})) {
-      ((out[json.boss] ||= {})[bot] ||= {})[label] = cell(s, json.runs?.[bot] ?? []);
+    for (const [bot, rs] of Object.entries(json.runs ?? {})) (((runs[json.boss] ||= {})[bot] ||= {})[label] ||= []).push(...rs);
+  }
+  const out = {};
+  for (const [boss, bots] of Object.entries(runs)) {
+    for (const [bot, labels] of Object.entries(bots)) {
+      for (const [label, rs] of Object.entries(labels)) ((out[boss] ||= {})[bot] ||= {})[label] = cell(rs);
     }
   }
   return out;

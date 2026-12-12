@@ -129,3 +129,63 @@ Also this cycle: the shared pick filter (`BossTrackCheck.fits`) steps aside for 
 own tells (his lane's picks), and a perfect parry on a boss that answers it himself keeps the full
 parry star (`BossParryFlash.perfect`): with no shield splitting above him it is the one cue besides his
 longer reel. `tools/bosses/versus.mjs` prints the lane | unified table from the numbers folders.
+
+## Cycle 4 (23:20-00:10): films, and what they show
+
+Scenarios with every flag off: 71 ran, all ok, no digest moved (`city_chase.nav_max_us` could not be
+judged: six other runs on the machine; a wall-clock budget, not a digest). Commit 163e5cae9.
+
+Takes (25 s each, 32 px/m, zones off, same seed left and right; stills looked at as 3 s contact sheets):
+- `01_king_duel_all_on_vs_unified.mp4`, the worst clash, `duel` bot. Left (the n38 layers simply on): the
+  split shield opens above King after nearly every blow, he folds, a finisher lands; his bar is nearly
+  empty at 15 s and he is off the car by 18 s. Right (unified): the full parry star at Rivet's guard on a
+  perfect parry, King reels on his own stagger and fights on; a third of his bar is gone at 24 s.
+- `02..06_<boss>_humanbot_lane_vs_unified.mp4`. The take tool's own count of ticks the boss moved:
+  Servo 322 -> 747 of ~1370, Torque 584 -> 807, Kronk **127 -> 456** (he stood 90 % of the lane take),
+  Krump 315 -> 684. That is the shared walk between blows (`between` = shared), the one thing no boss
+  lane wrote. Kronk's row went from own to shared after this (his lane's idle-in-reach was 33-40 %).
+- Seen and not fixed: Torque's `sole slide` goes 2.3 -> 2.7 with the shared walk (his gait does not step
+  on every shared step: the view's job); Krump's fight sits against the top wall in both takes, half
+  under the roof line; in the Torque pair the fight leaves my centre crop after 12 s (re-filmed with the
+  camera on the pair's middle).
+
+King `humanduel` on the final code, brace at 5 (seeds 1-2): 61.5 s / 2 deaths / 165 taken against the
+lane's 55.2 / 2 / 123; 5-9 braces and 35-54 glanced hits a fight (the late reader trades with the car's
+snap blows). Trial: King's `brace_hits` 7.
+
+## Cycle 5 (00:10-00:45): the rows, boss by boss
+
+Final-code cells, seeds 1-2 (lane-best -> unified; time to down / Rivet's deaths over both fights / hp
+taken per fight):
+- **Servo**, brace at 5: `duel` 60.1 s / 1 / 92 -> 49.1 / 0 / 25; `humanduel` 59.7 / 3 / 192 -> 70.6 / 4 /
+  249 with 15 braces: the late reader is still braced too often. `brace_hits` 5 -> 8 on four bosses, 9 on
+  Kronk ("about three of his blows traded through with no defence between them").
+- **Kronk**, shared walk between blows, brace at 9: `duel` 65.4 / 0 / 31 -> 50.5 / 0 / 1; `humanduel` 56.3 /
+  2 / 145 -> 56.5 / 2 / 127; idle-in-reach 33-40 % -> 2-3 %. Kept.
+- **Krump**, brace at 8: `duel` 59.0 / 0 / 17 -> 45.0 / 0 / 0; `humanduel` 63.7 / 3 / 183 -> 56.3 / 2 / 165;
+  idle-in-reach 10 % -> 2-3 %.
+- **King**, brace 7 -> 8: `duel` 56.8 / 0 / 22 -> 50.1 / 0 / 30; `humanduel` 55.2 / 2 / 123 -> 51.6 / 2 / 120
+  (at 5 it was 61.5 / 2 / 165); `press` down in 52.6 s with 3 deaths -> not down in 150 s, 55 % hp left,
+  9 deaths.
+- **Torque** is the one that did not come out ahead. Brace 8, shared walk: `duel` 60.5 -> 68.7 s (the
+  defender SLOWER than in the lane and slower than `humanduel`), 10 dead gaps of 2 s or more against 5.
+  Trial 1, his own footwork between blows: 65.3 s, `humanduel` 63.5 / 2 / 142 (lane 62.5 / 2 / 180). Still
+  5 s behind. With 14-17 perfect parries a fight, each holding his recovery 0.4 s longer, the fight grew
+  by about the held time: his own answer to a parry is a breath he stands through (`phrase.rebuffed`),
+  not a reel, and the bot does not land more in the hold. Trial 2 (his final row): no hold,
+  `perfect_k` 3 (the perfect parry pays through his stance only), own footwork.
+
+Process slip: the queue's PAUSE wait is capped at 20 minutes and the film batch took 22, so one
+measuring cell (Servo, later re-run) overlapped the last film for two minutes. And two queue lines I
+added with `sed -i` never ran (the queue reads the old file): the Torque and Servo cells were run by
+hand afterwards.
+
+Torque, trial 2 result (no hold, `perfect_k` 3, own footwork): `duel` 68.6 s, `humanduel` 76.4 s / 3
+deaths / 244 taken, 9 stance breaks in two fights. More breaks made his fight longer (2 s on the floor
+each, and a downed boss's hp stops at the half-way line of his next phase). Final row: no hold,
+`perfect_k` 1, own footwork: `duel` 59.3 s / 0 / 19 (lane 60.5 / 0 / 24), `humanduel` 68.1 s / 2 / 200
+(lane 62.5 / 2 / 180), `press` not down in 150 s (37 % hp left, 7 deaths; lane: down in 64.6 s with 4).
+Torque is the lane fight plus the brace: the perfect parry has nothing of his own to pay through.
+
+Servo at brace 8: `duel` 46.8 s / 0 / 49, `humanduel` 63.2 s / 3 / 206 (lane 59.7 / 3 / 192), `press` not
+down (42 % left, 8 deaths).

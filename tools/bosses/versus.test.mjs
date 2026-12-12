@@ -2,23 +2,24 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cell, collect, table } from './versus.mjs';
 
-const summary = (downed, n, ttk, deaths, taken) => ({ downed, n, ttk_mean_s: ttk, deaths, taken_mean: taken, script_errors: 0 });
+const run = (down, deaths, taken, left = 0) => ({ down_s: down, deaths, taken, hp_left: left, script_errors: 0 });
 
-test('a cell keeps wins, time, deaths, hp taken and the boss hp left', () => {
-  const c = cell(summary(1, 2, 45, 3, 120.5), [{ hp_left: 0 }, { hp_left: 0.5 }]);
-  assert.deepEqual(c, { wins: '1/2', ttk: 45, deaths: 3, taken: 120.5, left: 25, errors: 0 });
+test('a cell pools its runs: wins, mean time of the won fights, deaths summed, mean hp taken and boss hp left', () => {
+  const c = cell([run(40, 1, 100), run(null, 2, 141, 0.5), run(50, 0, 20)]);
+  assert.deepEqual(c, { wins: '2/3', ttk: 45, deaths: 3, taken: 87, left: 17, errors: 0 });
 });
 
-test('collect groups by boss, bot and label, and the table puts label A beside label B', () => {
+test('collect pools a label across folders and the table puts label A beside label B', () => {
   const files = [
-    { label: 'lane', json: { boss: 'king', summary: { duel: summary(2, 2, 56.8, 0, 22.2) }, runs: { duel: [{ hp_left: 0 }] } } },
-    { label: 'uni', json: { boss: 'king', summary: { duel: summary(2, 2, 45, 0, 25.8), press: summary(0, 1, null, 9, 1047) },
-      runs: { duel: [{ hp_left: 0 }], press: [{ hp_left: 0.85 }] } } },
+    { label: 'lane', json: { boss: 'king', runs: { duel: [run(60.9, 0, 31.6), run(52.7, 0, 12.8)] } } },
+    { label: 'lane', json: { boss: 'king', runs: { duel: [run(55, 1, 40)] } } },
+    { label: 'uni', json: { boss: 'king', runs: { duel: [run(45, 0, 25.8)], press: [run(null, 9, 1047, 0.85)] } } },
   ];
   const all = collect(files);
-  assert.equal(all.king.duel.lane.ttk, 56.8);
+  assert.equal(all.king.duel.lane.wins, '3/3');
+  assert.equal(all.king.duel.lane.deaths, 1);
   const t = table('king', all.king, 'lane', 'uni').split('\n');
   assert.equal(t.length, 4);
-  assert.equal(t[2], 'duel | 2/2 | 56.8 s | 0 | 22.2 | 2/2 | 45 s | 0 | 25.8');
+  assert.equal(t[2], 'duel | 3/3 | 56.2 s | 1 | 28.1 | 1/1 | 45 s | 0 | 25.8');
   assert.equal(t[3], 'press | - | - | - | - | 0/1 | - (85 % left) | 9 | 1047');
 });
