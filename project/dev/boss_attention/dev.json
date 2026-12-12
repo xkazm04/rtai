@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-31",
+  "owner_area": "03",
+  "purpose": "Measure boss attention in the real arena sim before and after --boss-track.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/bosses/attention.mjs"
+  ]
+}

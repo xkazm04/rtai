@@ -48,6 +48,9 @@ static func aim(f: BossFight, want: Vector2) -> Vector2:
 
 ## A tell tracks `target`: the aim follows (BossTurn.aim), the leap ring is set from it.
 static func track(f: BossFight, target: Vector2) -> void:
+	if f.track != null:
+		f.track.begin(f, target)
+		return
 	var d: Vector2 = target - f.body.pos
 	if d.length() > 0.01:
 		f.aim = aim(f, d.normalized())

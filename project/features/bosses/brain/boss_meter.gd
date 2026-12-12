@@ -3,6 +3,12 @@ extends RefCounted
 ## Telemetry only, with --boss-brain on or off (so the two can be compared): how long the boss
 ## left Rivet alone and how much of the fight Rivet spent far away. Never hashed, reads only.
 
+const BETWEEN: Array[BossFight.State] = [
+	BossFight.State.IDLE,
+	BossFight.State.RECOVER,
+	BossFight.State.CHECK,
+]
+
 var ticks: int = 0
 ## Ticks Rivet stood beyond boss_brain.json meter.far_m.
 var far: int = 0
@@ -26,7 +32,7 @@ func step(f: BossFight, r: Fighter) -> void:
 		return
 	ticks += 1
 	far += 1 if f.body.pos.distance_to(r.pos) > BossBrainTable.shipped().far_m else 0
-	var calm: bool = f.state == BossFight.State.IDLE or f.state == BossFight.State.RECOVER
+	var calm: bool = f.state in BETWEEN
 	calm = calm and f.moves.threat_away(r.pos, r.radius_m) == Vector2.ZERO
 	calm = calm and not (f.brain != null and f.brain.mover.dashing())
 	if f.state == BossFight.State.TRANSITION or f.state == BossFight.State.DOWN:

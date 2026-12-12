@@ -36,6 +36,8 @@ static func attach(view: Node, hook: BossHook, p_arena: CombatArena = null) -> v
 	body.blood = v.blood
 	body.arena = p_arena
 	body.stance = hook.stance
+	if hook.fight.track != null:
+		body.add_child(BossTrackGlint.of(hook.fight))
 	if hook.stance != null:
 		body.add_child(BossParryFlash.of(hook.stance, hook.fight, Ink.PX_PER_M))
 	BossDressing.attach(v.stage_view, String(hook.fight.spec.arena.id), hook.origin)  # n8 city

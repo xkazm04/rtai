@@ -353,6 +353,24 @@
       "sim": false,
       "status": "live"
     },
+    "boss_track": {
+      "added": "2026-12-12",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-12 DECISION bosses x-react",
+      "default": "off",
+      "flag": "--boss-track",
+      "kind": "experiment",
+      "lane": "n38-x-react",
+      "note": "Under --boss-brain, follow Rivet up to the plant, check lost swings and move between attacks.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "boss_tune": {
       "added": "2026-12-02",
       "area": "03",

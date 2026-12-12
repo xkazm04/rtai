@@ -56,7 +56,10 @@ func _init(
 
 ## The fight's brain, or null with --boss-brain off.
 static func enrol(f: BossFight, rng: RandomNumberGenerator) -> BossBrain:
-	return BossBrain.new(f, rng) if LaunchArgs.on(FLAG) else null
+	if not LaunchArgs.on(FLAG):
+		return null
+	f.track = BossTrack.enrol(f.spec.id)
+	return BossBrain.new(f, rng)
 
 
 ## BossHook, once per tick before the fight steps: the meter always, the read and the finisher
@@ -71,6 +74,9 @@ static func tick(stage: ArenaStage, hook: BossHook) -> void:
 	f.brain.knock.step(f, stage.arena.rivet, stage.walls)
 	@warning_ignore("return_value_discarded")
 	f.brain.read(stage, f)
+	if f.track != null:
+		f.track.walk.observe(f, stage.walls, hook.bounds)
+		f.track.reflex.shots(stage.shots_fired)
 	if stage.pilot != null:
 		if f.brain.defence != null:
 			f.brain.defence.watch(stage.pilot.motion)
@@ -130,7 +136,10 @@ func idle(f: BossFight, target: Vector2) -> void:
 		settle()
 		reactions.step(seen, f.now(), habits)
 	_fresh = false
+	var before: Vector2 = f.body.pos
 	f.moves.brain_step(f, self)
+	if f.track != null and f.state == BossFight.State.IDLE:
+		f.track.walk.idle(f, before, target)
 	if mover.dashing() or f.moves.holds_pick(f, self):
 		return
 	var a: BossAttack = BossPicker.pick(f, seen, habits, _rng)

@@ -100,7 +100,11 @@ func take(fight: BossFight, read: BossRead) -> BossAttack:
 		if r.seen < 0:
 			continue
 		var a: BossAttack = fight.spec.attacks.get(r.move)
-		if a == null or not a.fits(read.dist) or now < fight.ready_at.get(r.move, 0):
+		if (
+			a == null
+			or not BossTrackCheck.fits(fight, a, read.dist)
+			or now < fight.ready_at.get(r.move, 0)
+		):
 			continue
 		latencies.append(now - r.seen)
 		fired[r.on] = fired.get(r.on, 0) + 1

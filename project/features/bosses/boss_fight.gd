@@ -15,7 +15,7 @@ signal attack_recovered(attack: StringName)
 signal adds_wanted(archetype: StringName, count: int)
 signal defeated
 
-enum State { IDLE, WINDUP, ACTIVE, RECOVER, TRANSITION, DEFEATED, DOWN }
+enum State { IDLE, WINDUP, ACTIVE, RECOVER, TRANSITION, DEFEATED, DOWN, CHECK }
 
 ## A stun dazes a boss this many ticks at most (0.6 s: a read, never a lock-down).
 const DAZE_MAX: int = 36
@@ -31,7 +31,11 @@ var attack: BossAttack = null
 ## The aim (unit) and origin; frozen at the lock.
 var aim: Vector2 = Vector2.RIGHT
 var origin: Vector2 = Vector2.ZERO
-var locked: bool = false
+## Scripted moves can ask for a first-tick lock. With tracking, only the plant commits.
+var locked: bool = false:
+	get:
+		return track.planted if track != null else locked
+var track: BossTrack = null
 ## Fault plant for the tests: the aim never locks (it tracks through the whole tell).
 var plant_no_lock: bool = false
 ## Ticks of daze left (a stun: the boss stands, no walk, no new attack).
@@ -84,7 +88,7 @@ func step(tick: int, target: Vector2, target_r: float, open: bool = true) -> flo
 	t += 1
 	if state != State.TRANSITION:
 		_call(_adds.step(spec.phases[phase]))
-	var extra: float = moves.tick(self, target, target_r)  # late hits (parcels, falling coins)
+	var extra: float = BossTrack.moves_tick(self, target, target_r)
 	late_hit = extra
 	if dazed > 0:
 		dazed -= 1
@@ -105,8 +109,8 @@ func step(tick: int, target: Vector2, target_r: float, open: bool = true) -> flo
 			if t >= attack.recovery or BossDefence.rebuffed(self):
 				attack_recovered.emit(attack.id)
 				_after_attack()
-		State.DOWN:
-			if t >= down_ticks:
+		State.DOWN, State.CHECK:
+			if t >= (down_ticks if state == State.DOWN else track.row.check_ticks):
 				_after_attack()
 		State.TRANSITION:
 			if t >= spec.phases[_pending].transition:
@@ -150,7 +154,7 @@ func cut_short() -> void:
 func hurt(amount: float) -> float:
 	if state == State.TRANSITION or state == State.DEFEATED or amount <= 0.0:
 		return 0.0
-	if state == State.RECOVER and t <= attack.punish:
+	if state in [State.RECOVER, State.CHECK] and t <= attack.punish:
 		amount *= attack.punish_k
 	elif state == State.DOWN:
 		amount *= down_k
@@ -199,6 +203,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(hits)
 	out.put_32(_adds.asked)
 	moves.write_state(out)
+	if track != null:
+		track.write_state(out)
 
 
 ## The hp the next phase begins at; `past` (0-1) is how far into that phase a blow may bite.
@@ -228,10 +234,13 @@ func begin(a: BossAttack, target: Vector2) -> void:
 
 
 func _step_windup(target: Vector2) -> void:
-	if not locked:
+	if track != null and track.lost:
+		_enter(State.CHECK)
+		return
+	if not locked and track == null:
 		moves.track_windup(self, target)
 		locked = t >= attack.windup - attack.lock and not plant_no_lock
-	elif attack.leap_m > 0.0:  # the hop onto the locked ring, landing as the windup ends
+	elif locked and attack.leap_m > 0.0:  # hop onto the planted ring
 		body.pos += (origin - body.pos) / float(maxi(attack.windup - t, 1))
 	if t >= attack.windup:
 		if plant_no_lock:
