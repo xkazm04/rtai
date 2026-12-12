@@ -755,7 +755,12 @@ are stale or missing. Measured 2026-12-12: both targets with a cold godot-cpp, `
 **Temp.** `node tools/merge/sweep.mjs [--older=<minutes>] [--apply]` lists every `gtai-*` leftover with age,
 size and verdict. Stale = older than `--older` (default 360) and owned by no live process (run ledger,
 locked worktree, mutate lock, snapshot lease, or a running process whose command line names the folder).
-Snapshots themselves now go when their last user exits (see compare's **Disk** note above).
+Snapshots themselves now go when their last user exits (see compare's **Disk** note above). The mutation
+worktree (`gtai-mutate-<hash>`, about 2 GB, one per checkout root) is kept between runs on purpose (a fresh
+one paid a 277 s baseline for one test); `--remove-worktree` on the last run removes it, on any way out of
+the run, and the sweep takes an idle one. Tools with their own temp folder
+(precommit's index export, merge-clash, release-compile, the gauntlet takes) remove it in a `finally`; what
+a kill leaves is the sweep's.
 
 ## tools/play/play.mjs: how to play this build, one page (n39)
 

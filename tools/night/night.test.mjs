@@ -290,6 +290,9 @@ test('night.mjs: routes to a command, and an unknown or missing one is usage', a
   assert.match(log.lines[0], /unknown command nope/);
   assert.equal(await night([], say()), 2);
   assert.equal(await night(['status'], say()), 2, 'the command saw its own (missing) flags');
+  const help = say();
+  assert.equal(await night(['help'], help), 0);
+  for (const c of ['setup', 'status', 'collect', 'rehearse', 'merge', 'clean']) assert.ok(help.lines[0].includes(`\n  ${c} `), `help lists ${c}`);
 });
 
 test('setup: a new lane gets the donor\'s fresh DLLs before wt_init looks, so a stale sibling cannot leave it without', (t) => {

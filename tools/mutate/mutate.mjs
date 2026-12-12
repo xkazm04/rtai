@@ -96,6 +96,15 @@ export function checkFilePath(file) {
 
 const note = (s) => console.error(`mutate: ${s}`);
 
+/** Does this run remove its Temp worktree when it ends? Only when asked (--remove-worktree). Keeping stays
+ *  the default on a measurement (n39, 2026-12-13): a fresh mutation worktree paid a 277 s baseline for one
+ *  small test (the import), a kept one pays seconds; the copy is about 2 GB per checkout root, has a pid lock,
+ *  and the startup sweep, `tools/merge/sweep.mjs` and `night clean` remove it once idle. What n39 changed: the
+ *  removal now also happens when the run ends on an error or Ctrl-C. A --scratch copy has its own release. */
+export function removeAtEnd(o) {
+  return !o.scratch && o.remove === true;
+}
+
 /** The tests to run: --tests, else the test_map mapping (from the worktree copy), slow tier dropped. */
 export async function pickTests(o, wt) {
   if (o.tests.length) return o.tests;
@@ -145,13 +154,18 @@ export async function withMutationFile(o, run) {
   const target = join(wt, 'project', ...o.file.split('/'));
   let original = null;
   let sidecar = null;
+  let removed = false;
   const cleanup = () => {
     try {
       if (sidecar) {
         restoreFile(target, original);
         unlinkSync(sidecar);
       }
-    } finally { wtInfo.release(); }
+    } finally {
+      wtInfo.release();
+      // n39: --remove-worktree holds on every way out of the run, not only a clean end.
+      if (removeAtEnd(o) && !removed) { removed = true; try { removeWorktree({ root: ROOT, path: wt }); } catch { /* the startup sweep takes it */ } }
+    }
   };
   const interrupt = () => process.exit(130);
   process.once('exit', cleanup);
@@ -196,7 +210,8 @@ export async function main(argv) {
     }
     return wt;
   });
-  if (o.remove) { removeWorktree({ root: ROOT, path: wt }); note(`removed ${wt}`); }
+  if (removeAtEnd(o)) note(`removed ${wt}`);
+  else note(`kept ${wt} for the next run (about 2 GB; --remove-worktree on the last run of the night, or node tools/merge/sweep.mjs)`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

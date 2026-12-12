@@ -10,10 +10,20 @@
 import { pathToFileURL } from 'node:url';
 
 export const COMMANDS = ['setup', 'status', 'collect', 'rehearse', 'merge', 'clean'];
-const USAGE = `usage: node tools/night/night.mjs <${COMMANDS.join('|')}> --night=<name> ... (each command's header lists its flags)`;
+const ABOUT = {
+  setup: '--lanes=<a,b,c> [--base=main] [--int] [--reuse=<worktree,...>] [--dry-run]   lane worktrees from a base, able to run the game',
+  status: '[--base=<ref>] [--json]                                                   per lane: ahead, last commit, dirty, REPORT, DLLs, live runs',
+  collect: '[--masters=<dir>] [--out=<file.md>] [--json]                              what each lane left: REPORT, flags, takes; missing ones named',
+  rehearse: '[--lanes=<a,b,c>] [--lint=scoped|full|off] [--keep]                       the merge on a throwaway worktree: every stop it would hit',
+  merge: '--lanes=<a,b,c> [--debt-reason="<why>"] [--dry-run] [--resume]             lanes into int: lint per lane, gates once, debt fold',
+  clean: '[--older=<minutes>] [--lanes] [--apply]                                    runs left behind, Temp leftovers, raw avi',
+};
+const USAGE = ['usage: node tools/night/night.mjs <command> --night=<name> ...', ...COMMANDS.map((c) => `  ${c.padEnd(9)}${ABOUT[c]}`),
+  'Each command ends with one verdict line; its header (tools/night/<command>.mjs) has every flag.'].join('\n');
 
 export async function main(argv, deps = {}) {
   const [cmd, ...rest] = argv;
+  if (cmd === 'help' || cmd === '--help') { (deps.out ?? console.log)(USAGE); return 0; }
   if (!COMMANDS.includes(cmd)) { (deps.err ?? console.error)(`night: ${cmd ? `unknown command ${cmd}` : 'a command is required'}\n${USAGE}`); return 2; }
   const mod = await import(`./${cmd}.mjs`);
   return mod.main(rest, deps);

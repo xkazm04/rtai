@@ -168,3 +168,23 @@ Order: 1 (the build runs in the background, -j4, alone), 2, 3, 4, 5.
   lanes, three times), merge (three lanes on a scratch int), clean (dry run only: nothing of mine to remove).
 - `merge` and `rehearse` now say which lanes hold uncommitted work (a builder cut off mid-step leaves that,
   and only committed work is merged); `rehearse` without `--lanes` takes every lane, tooling first.
+- 00:21 commit 7b7cf9487 (dirty-lane notes, rehearse's default lanes). Hook 9.6 s.
+
+## Cycle 8 (00:22 - ): the last snapshot maker
+
+- The brief names mutate among the tools that leave folders in Temp; I had left it ("bounded, swept"). Checked
+  again: keeping was its DEFAULT (`--keep-worktree` "is the default"), one worktree of about 2 GB per
+  checkout root, removed only by a later run's 2 h sweep, and nothing sweeps after the last run of a night.
+  Now the run removes its worktree as it ends (in the same `finally` that restores the mutated file, so also
+  on an error or Ctrl-C) unless `--keep-worktree` or `GTAI_SNAPSHOT_KEEP_MIN > 0`. Unit test for the rule;
+  one real mutation run for the path (masters `28`).
+- 00:28 the real run (masters `28`): the worktree was removed at the end as built, and the run showed why
+  that is the wrong default: **baseline green in 276.7 s** for one small test in the fresh worktree (the
+  import), then the mutant in 31 s. A kept worktree pays seconds. REVERTED the default: mutate keeps its
+  worktree as before; what stays is that `--remove-worktree` now removes on every way out (error, Ctrl-C).
+  The copy is 2 GB per checkout root, locked, and the sweep / `night clean` take an idle one.
+- 00:31 the same question for film snapshots, measured (masters `29`): in a fresh snapshot the first Godot
+  run of a scene takes 27.6 s, the second 12.4 s, so the hidden cost is 15 s, not minutes. A `--rev` take on
+  a fresh snapshot costs about 30 s create + 15 s first run + 10 s remove. They stay removed at exit; the
+  keep switch is one environment line.
+- Also: `run_scenarios` prints the same stale-DLL note as `run_unit`; `night help` lists the six commands.

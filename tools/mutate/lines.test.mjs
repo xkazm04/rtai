@@ -26,3 +26,13 @@ test('unmatched lines report the requested ranges and their nearest populated ne
     { name: 'Error', message: /--lines=1,52-58,130 matches no mutants; nearest mutant lines: 10, 50, 60, 120$/ });
   assert.throws(() => filterMutantsByLines([], [[9, 9]]), UsageError);
 });
+
+// n39: tried removing the worktree by default; a fresh one paid a 277 s baseline, so keeping stays the default.
+test('the Temp worktree is removed at the end only when the run asks for it; a scratch copy has its own release', async () => {
+  const { removeAtEnd } = await import('./mutate.mjs');
+  assert.equal(removeAtEnd(options()), false, 'the default keeps it for the next run');
+  assert.equal(removeAtEnd(options('--keep-worktree')), false);
+  assert.equal(removeAtEnd(options('--remove-worktree')), true);
+  assert.equal(removeAtEnd(options('--scratch')), false);
+  assert.equal(removeAtEnd({ file: 'a.gd' }), false, 'a caller without the flag (controls.mjs) keeps it');
+});

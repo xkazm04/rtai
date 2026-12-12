@@ -19,8 +19,8 @@ tonight's merge on a throwaway worktree, and they change what the 02:00 merge wi
 | # | item | state | evidence (masters `gtai-masters/n39/tooling/`) |
 |---|---|---|---|
 | 1 | the three red tests, stale DLLs | **done** | `01` before: 3 failed on `Out of bounds get index '6'`. `02` after the rebuild: 4 passed. `24`: the whole unit suite, **6780 passed, 0 failed, 4 skipped**. `04`: sync dry run, 11 worktrees. `17`: `wt_init` on a lane with the old pair says STALE, exit 3 |
-| 2 | Temp filled by snapshots | **done** | `06`: a real snapshot is created (40.6 s), released (9.6 s), nothing left. `05`: the sweep's dry run. 8 lease tests incl. a child killed with SIGKILL |
-| 3 | the night by hand | **done**, and two commands past the brief | `07` status (3.8 s), `08` merge dry run, `23` rehearsal of all ten lanes (3 min 36 s), `25` the real merge on a scratch integration worktree (3 lanes, 40.7 s), `26` collect, `09` clean dry run, `10` setup dry run. 22 tests on real throwaway repos. `setup` itself has only run in tests and as a dry run |
+| 2 | Temp filled by snapshots | **done** for film and gate; mutate looked at and left as it was, on a measurement | `06`: a real snapshot is created (40.6 s), released (9.6 s), nothing left. `29`: what the first run in a fresh snapshot costs (+15 s). `05`: the sweep's dry run. 8 lease tests incl. a child killed with SIGKILL. `28`: the mutate measurement |
+| 3 | the night by hand | **done**, and two commands past the brief | `07` status (3.8 s), `08` merge dry run, `23` rehearsal of all ten lanes (3 min 36 s), `25` the real merge on a scratch integration worktree (3 lanes, 40.7 s), `27` the real setup of a scratch one-lane night (32.9 s, DLLs FRESH), `26` collect, `09` clean (dry run only: nothing of mine to remove). 23 tests on real throwaway repos |
 | 4 | the inner loop | **done**, three cuts | `00-timing-table.txt`; `12`, `14`, `16`, `18` |
 | 5 | how to play tonight's build | **done** | `PLAY-n39-tooling-lane.md`, `19`, `20` (three lines smoke-run headless) |
 
@@ -46,12 +46,18 @@ with `--clean`, nothing else ever removed a `gtai-film-<sha>`: about 2 GB per fi
 
 - `tools/lib/snapshot.mjs`: every process that uses a snapshot holds a lease; the last one out removes it at
   exit (also Ctrl-C). A killed owner leaves a dead lease, reaped by the next snapshot of any commit or the sweep.
-- The price, measured: 40.6 s to create + 9.6 s to remove per `--rev` take. `GTAI_SNAPSHOT_KEEP_MIN=<n>` keeps
-  an idle snapshot n minutes for a queue of films of one commit. Default 0, as tonight's rule says.
+- The price, measured: 30-40 s to create, +15 s for the first Godot run in it (27.6 s against 12.4 s for the
+  second), 10 s to remove: about a minute per `--rev` take. `GTAI_SNAPSHOT_KEEP_MIN=<n>` keeps an idle
+  snapshot n minutes for a queue of films of one commit. Default 0, as tonight's rule says.
 - `tools/merge/sweep.mjs [--older=<min>] [--apply]`: age, size, owner (run ledger, locked worktree, mutate
   lock, lease, or a running process whose command line names the folder), orphan markers, one verdict line.
-- Not changed: `tools/bosses/take.mjs` (unify's; it makes no snapshot and deletes its avi). Mutate keeps one
-  reusable worktree per lane root by design; it is locked, swept after 2 h idle, and `night clean` takes it.
+- `tools/bosses/take.mjs`: unify's file; it makes no snapshot and deletes its avi. Not touched.
+- Mutate: I made it remove its worktree at the end, ran it for real, and **reverted**: the fresh worktree paid
+  a 277 s baseline for one small test (the import), a kept one pays seconds. It keeps one 2 GB worktree per
+  checkout root as before (pid lock; the sweep and `night clean` take an idle one). What stayed:
+  `--remove-worktree` now removes on every way out of the run, not only a clean end.
+- Other temp makers (the hook's index export, merge-clash, release-compile, the gauntlet takes) already remove
+  theirs in a `finally`; what a kill leaves is the sweep's.
 
 ### 3. `tools/night/`
 
@@ -129,17 +135,19 @@ known failures. The gates are the tool tests, the unit suite (7 min here under l
 | `bd58621d0` | data tables merge row by row; `just native` stamped |
 | `2b8896f52` | `night rehearse`; per-lane lint without the tool tests; tool tests off the hook's cache |
 | `8772b8358` | a debt-only red lint does not stop the merge; int starts with a warm lint cache |
-| (close) | `night collect`, stale lint spill files removed, this report |
+| `c2314f0c2` | `night collect`; stale lint spill files removed |
+| `7b7cf9487` | merge and rehearse name lanes with uncommitted work; rehearse takes every lane by default |
+| (close) | `--remove-worktree` on every way out of a mutate run; `run_scenarios` notes stale DLLs; `night help`; this report |
 
 Tried and dropped: junctions or hard links to the donor's import cache for snapshots (a snapshot run would
 rewrite a live lane's cache); a lint check that fails commits on a stale DLL (it would block nine lanes for an
-artifact they cannot build quickly); my first probe file for the inner loop (`sim_clock.gd`, reached by 267
-files, so "one file" ran 4678 tests).
+artifact they cannot build quickly); removing mutate's worktree by default (277 s baseline in a fresh one);
+my first probe file for the inner loop (`sim_clock.gd`, reached by 267 files, so "one file" ran 4678 tests).
 
 ## Shared edits
 
 - `justfile`: the `native` recipe, one line, so a hand build is stamped.
-- `docs/decisions.md`: five DECISION lines.
+- `docs/decisions.md`: seven DECISION lines.
 - `tools/merge/morning.mjs`, `preview.mjs`, `clash.mjs` (in my row): `mergeLane` exported, table merge, the
   native step through `build.mjs`.
 - No file under `project/`. Probe edits to two scripts were reverted (`git status project` is clean).
@@ -159,13 +167,13 @@ CLOSE_PLACEHOLDER
 ## Calls for the owner
 
 None about how the game plays or looks. One for the director, with my recommendation: snapshots are now
-removed when their last user exits, which costs 50 s per `--rev` take. If the lanes film queues of one
-commit, put `export GTAI_SNAPSHOT_KEEP_MIN=15` in `gtai-cap/gov/env.sh`: idle snapshots then live 15 minutes
-and are still reaped. I would set it.
+removed when their last user exits, which costs about a minute per `--rev` take (create, first-run import
+check, remove). If the lanes film queues of one commit, put `export GTAI_SNAPSHOT_KEEP_MIN=15` in
+`gtai-cap/gov/env.sh`: idle snapshots then live 15 minutes and are still reaped. I would set it.
 
 ## What I would do next
 
-- Run `night setup` for real on the next night and fix what it meets; it is the one command only tests have run.
+- `night setup` has made one scratch lane for real; ten lanes with `--reuse` is the next night's first test of it.
 - The hook exports the index (13.6 k files, about 8 s) whenever the tree has unstaged edits: half of the
   17 s a one-script commit costs.
 - The tool tests are 3 to 4 minutes sequential under the governor; the twenty slowest files are most of it.
