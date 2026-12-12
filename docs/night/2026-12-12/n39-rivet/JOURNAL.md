@@ -125,16 +125,16 @@ Gates after it, flag off: `run_scenarios.mjs --changed` 40 passed (no digest mov
 - Still there on the base and with the flag: one frame of the idle / walk cell between two chained
   claw swings (t117, t125, t134).
 
-## Cycle 6 (23:36 - 00:05): masters, and a ghost that was not one
+## Cycle 6 (23:36 - 00:04): masters, and a ghost that was not one
 
 - The first hit-reaction master showed a pale figure behind Rivet at t392-399. I took it for a
   second drawing of him and chased it: logged what the rig shows (nothing but the card after the
   first tick), then paired the frames at 4x. It is Kronk's claw, lying behind him, uncovered when
   the blow tips him (the base hides it behind his upright body). No defect; the caption says so.
 - What the log did show: on the hit's own tick the broken guard's STAGGER row and a strike card
-  can both draw (the guard view shows the row, the strike path writes the card's alpha back).
-  One frame here, the whole stagger if the swing starts first. Under the flag no guard row is
-  drawn while one of his strikes shows (the combo, or the rig's strike / punch clip).
+  are both visible in the tree. I did not check the card's alpha, so whether the base ever draws
+  him twice is NOT established. Under the flag no guard row is drawn while one of his swings runs
+  (first cut: the rig's strike clip; corrected in cycle 9 to the combo's phase).
 - Lesson kept: pair the frame against the base at 4x before naming a cause; a sheet at 0.3
   scale had me fix the wrong thing twice.
 - Masters built (gtai-masters/n39/rivet, frames.json): the perfect parry and the answer (normal
@@ -144,7 +144,7 @@ Gates after it, flag off: `run_scenarios.mjs --changed` 40 passed (no digest mov
   parry (f616) reads at 32 px/m; his own weight in the turns is small there (a 3-4 px shift of
   the helmet), I could not call it out by eye at normal zoom.
 
-## Cycle 7 (00:05 - 00:12): the dodge roll's ends; the umbrella
+## Cycle 7 (00:04 - 00:08): the dodge roll's ends; the umbrella
 
 - The roll popped in as a full-size ball and popped out as a standing cell. Now the ball starts
   14 % small and grows over 5 ticks (he tucks in), and he lands 16 % low and 6 % wide, upright in
@@ -155,7 +155,7 @@ Gates after it, flag off: `run_scenarios.mjs --changed` 40 passed (no digest mov
 - `--n39=on` alone turns the lane on (that take: 0 script errors, perfect roll logged at 254; the
   fight differs from the draw-only tape because the bot's attack-under-guard presses now swing).
 
-## Cycle 8 (00:12 - 00:22): no guard needed; the claw chain's idle frame
+## Cycle 8 (00:08 - 00:21): no guard needed; the claw chain's idle frame
 
 - The beats view hung off the guard view, so a pilot without a guard (legacy controls) got none
   of it. Attached for every pilot now: a hit, a roll, his death and his weight are his body's
@@ -173,7 +173,7 @@ Gates after it, flag off: `run_scenarios.mjs --changed` 40 passed (no digest mov
   one try ("Identifier not found: LaunchArgs" in dev/frames/quest1_clip.gd, a -s script): not
   mine, not chased; quest 1 itself goes through the same ArenaRigs attach as the gauntlet.
 
-## Cycle 9 (00:22 - 00:58): looked at normal zoom, found my own regression
+## Cycle 9 (00:21 - 00:41): looked at normal zoom, found my own regression
 
 - The READY crouch: tried to force it onto film with a throwaway local patch; the bot's swing
   starts inside the PERFECT beat, so READY never held. Still not on film.

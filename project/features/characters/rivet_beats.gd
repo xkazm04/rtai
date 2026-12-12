@@ -173,8 +173,7 @@ func drop_ready() -> void:
 ## The guard sheet's row this beat forces (PlayerGuardPose.Phase as int), else `base`.
 func guard_phase(base: int) -> int:
 	if swinging:
-		return -1  # REST. A strike's cells are his: a guard row with them draws him twice (a
-		# broken guard's row under a swing did on the base, hidden only by its 2/3 size)
+		return -1  # REST: a swing's cells are his, and a guard row over them could draw him twice
 	if beat in [Beat.BLOCK, Beat.PARRY, Beat.PERFECT]:
 		return 2  # HELD: the cross-block, at once, however late the guard came up
 	if beat == Beat.READY and posed:

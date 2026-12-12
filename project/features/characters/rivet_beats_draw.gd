@@ -108,7 +108,9 @@ static func reshape(item: Node2D, by: Vector3) -> void:
 ## The guard sheet's row for `rig` this frame: the beat's, else `base` (PlayerGuardPose.Phase).
 static func phase(rig: CutRig, base: int) -> int:
 	var feel: RivetBeats = of(rig)
-	return feel.guard_phase(base) if feel != null else base
+	if feel == null or not RivetFrames.drawn(rig):  # a ghost form or the parts rig: as before
+		return base
+	return feel.guard_phase(base)
 
 
 ## The guard pose PlayerGuardView just placed over the card: the same lean, and the collar.
