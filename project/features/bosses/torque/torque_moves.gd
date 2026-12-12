@@ -1,13 +1,7 @@
 class_name TorqueMoves
 extends BossMoves
-## Torque on the shared boss framework (docs/bosses/torque.md): the pure duellist. His attacks
-## are bosses.json rows; what is his own lives here. The dash in ZIGZAGS (a kiter's rounds miss
-## a weaving body). With Rivet's blade swinging in his face he HOPS back out of its reach, so
-## the chain's next hit is a whiff his lunge punishes. The wall-kick's tell darts to the nearest
-## parked car first and leaps from there. The rivet burst needs a line of sight; a roll never
-## spends a blow whose window is still live (the spin catches a roll's end). The lot's
-## parked cars are solid (solids()). His HEAT is TorqueHeat. Numbers: data/tables/torque.json.
-## Under --boss-brain: phrases and breaths (TorquePhrase) on his own feet (TorqueFootwork).
+## Torque's duel (docs/bosses/torque.md). His attack rows live in bosses.json, his own
+## moves in torque.json. Under the brain his feet, aim and breath follow the phrase.
 
 const WALL_KICK: StringName = &"wall_kick"
 const BURST: StringName = &"rivet_burst"
@@ -15,11 +9,11 @@ const SPIN: StringName = &"spin_kick"
 const PHRASE_STREAM: StringName = &"boss_torque_phrase"
 
 var tuning: TorqueTuning = TorqueTuning.shipped()
+var sight: TorqueAim = TorqueAim.new()
 var heat: TorqueHeat = TorqueHeat.new(tuning)
 var hop: TorqueHop = TorqueHop.new(tuning)
 var car_kicks: int = 0
 var bursts_stopped: int = 0
-## --boss-brain: the rhythm (null with the flag off) and his feet.
 var phrase: TorquePhrase = null
 var feet: TorqueFootwork = TorqueFootwork.new(tuning)
 var ward: TorqueWard = TorqueWard.new(tuning)
@@ -56,7 +50,15 @@ func solids() -> Array[Rect2]:
 	return lot.cars
 
 
-## Every tick, every state: the heat, and the wall-kick's dart to its car.
+func phase_entered(f: BossFight, _phase: int) -> void:
+	if f.brain != null:
+		sight.configure(f)
+
+
+func track_windup(f: BossFight, target: Vector2) -> void:
+	sight.follow(f, target, tuning.spin_short_m)
+
+
 func tick(f: BossFight, _target: Vector2, _target_r: float) -> float:
 	heat.step(f)
 	if f.state == BossFight.State.ACTIVE:
@@ -110,8 +112,6 @@ func pick_k(id: StringName) -> float:
 	return mind.fade(id)
 
 
-## The rivet burst is stopped by cover: no line of sight, no hit. (A ring catching the roll's end
-## is the fight's own rule now: BossFight.step holds any blow met by i-frames.)
 func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 	var struck: bool = super.active_step(f, target, target_r)
 	if not struck or f.brain == null:
@@ -122,7 +122,6 @@ func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
 	return true
 
 
-## Rebuffed: a phrase Rivet turned has left him open (views: guard down, a sway, stars).
 func reeling() -> bool:
 	return phrase != null and phrase.breathing() and phrase.rebuffed
 
@@ -190,9 +189,8 @@ func _on_recovered(attack: StringName, f: BossFight) -> void:
 func _on_windup(attack: StringName, f: BossFight) -> void:
 	heat.add(tuning.heat_per_attack, f.phase)
 	kick_at = Vector2.INF
-	if attack == SPIN:  # he comes down beside Rivet, not on him: the ring is drawn where he lands
-		var to: Vector2 = f.origin - f.body.pos
-		f.origin -= to.limit_length(tuning.spin_short_m)
+	if attack == SPIN:
+		TorqueAim.land_short(f, tuning.spin_short_m)
 	if attack != WALL_KICK:
 		return
 	_kick_from = f.body.pos

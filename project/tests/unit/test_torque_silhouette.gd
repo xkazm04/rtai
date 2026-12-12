@@ -16,7 +16,7 @@ func _sample(f: BossFight, card: TorqueCard, id: StringName, facing: Vector2) ->
 	f.body.facing = facing
 	f.begin(_spec.attacks[id], facing * 2.0)
 	f.t = SAMPLE
-	f.locked = f.attack.lead > 0
+	f.locked = f.tell_left() <= f.attack.lock
 	card.update_boss(f, f.moves as TorqueMoves)
 	assert_eq(card.texture.resource_path, _sheet.attack, String(id))
 	var inverse: Transform2D = card.transform.affine_inverse()
@@ -47,9 +47,9 @@ func _difference(a: PackedByteArray, b: PackedByteArray) -> float:
 func _measure(brain: bool) -> float:
 	var rng: RngRegistry = RngRegistry.new(5)
 	var f: BossFight = BossFight.new(_spec, rng.stream(_spec.rng), Vector2.ZERO)
-	f.start()
 	if brain:
 		f.brain = BossBrain.new(f, rng.stream(&"pose"))
+	f.start()
 	var card: TorqueCard = autofree(TorqueCard.new())
 	card.pose.sheets = _sheet
 	card.size_k = TorqueTuning.shipped().card_k * TorqueWardrobe.OWN_K

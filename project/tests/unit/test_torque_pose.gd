@@ -8,8 +8,8 @@ func before_each() -> void:
 	var spec: BossSpec = BossSpec.shipped(&"torque")
 	var rng: RngRegistry = RngRegistry.new(11)
 	_f = BossFight.new(spec, rng.stream(spec.rng), Vector2.ZERO)
-	_f.start()
 	_f.brain = BossBrain.new(_f, rng.stream(&"pose"))
+	_f.start()
 	_pose = TorquePose.new()
 
 
@@ -74,3 +74,43 @@ func test_the_pose_does_not_leak_into_a_break_or_a_legacy_fight() -> void:
 	_wind(&"cross", 9)
 	assert_eq(_pose.row, -1)
 	assert_eq(_pose.bend(), Transform2D.IDENTITY)
+
+
+func test_the_plant_is_on_the_lock_and_the_arm_releases_into_contact() -> void:
+	_wind(&"cross", 10)
+	var high: float = _pose.height
+	var lean: float = _pose.lean
+	_f.locked = true
+	_pose.read(_f)
+	assert_almost_eq(_pose.height, high - 0.09, 0.0001)
+	assert_almost_eq(_pose.lean, lean - 0.06, 0.0001)
+	_f.t = _f.attack.windup - 4
+	_pose.read(_f)
+	assert_eq(_pose.row, TorquePose.LOW)
+	_f.t = 0
+	_f.state = BossFight.State.ACTIVE
+	_pose.read(_f)
+	assert_eq(_pose.row, TorqueCard.REACH)
+	assert_eq(_pose.lean, 0.23)
+
+
+func test_the_pull_never_extends_and_a_missed_heavy_folds_over() -> void:
+	_wind(&"feint", 15)
+	_f.state = BossFight.State.ACTIVE
+	_f.t = 0
+	_pose.read(_f)
+	assert_eq(_pose.row, TorqueCard.TUCK)
+	assert_eq(_pose.bend(), Transform2D.IDENTITY)
+	_wind(&"rivet_punch", 20)
+	_f.state = BossFight.State.RECOVER
+	_pose.read(_f)
+	assert_eq(_pose.row, TorquePose.LOW)
+	assert_almost_eq(_pose.height, 0.79, 0.0001)
+	assert_eq(_pose.lean, 0.23)
+	_f.landed = true
+	_pose.read(_f)
+	assert_eq(_pose.lean, 0.12)
+	_f.t = _f.attack.recovery - 1
+	_pose.read(_f)
+	assert_eq(_pose.row, TorqueCard.TUCK)
+	assert_gt(_pose.height, 0.99)

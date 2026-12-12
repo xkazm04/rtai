@@ -61,6 +61,11 @@ func pick_k(_id: StringName) -> float:
 	return 1.0
 
 
+## Only while the tell can still turn. A boss may lead a moving target or offset its landing.
+func track_windup(f: BossFight, target: Vector2) -> void:
+	BossTurn.track(f, target)
+
+
 ## Each tick of the active window. Return true when the target is struck this tick (the fight
 ## lands the damage once per attack).
 func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:

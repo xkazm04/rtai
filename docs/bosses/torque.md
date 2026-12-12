@@ -20,9 +20,9 @@ node tools/dev/run.mjs arena --windowed --boss=torque --boss-brain=on --duel-kit
 
 He is in Rivet's face from the first second, in bursts: two or three chained blows, then a short
 breath in which he circles at the edge of Rivet's reach (see Rhythm). He opens with a jab, chains a
-cross, and ends the combo with a heavy rivet punch or a spin; every blow is told (a cone, a ring, a lane) and the
-target is fixed when the tell starts. Parry the jab, take the cross and the spin on the guard or get out of
-them (no parry turns those two: violet edge), side-step or parry the punch and hit him while he
+cross, and can end the combo with a heavy rivet punch or a spin. His shoulders track Rivet
+until he plants. Parry the jab, take the cross and the spin on the guard or get out of
+them (no parry turns those two), side-step or parry the punch and hit him while he
 recovers. Swing a blade in his face too long and he
 hops back out of its reach and lunges in on the whiff. Back off and he zigzags in (rounds miss a
 weaving body), lunges down a lane locked ahead of where Rivet runs, or levels both forearms for a
@@ -31,19 +31,34 @@ down on a ring ahead of Rivet. As he works he heats up: overheated he is faster 
 halve, but every hit and parry drains his stance much faster, and when the fever runs out he
 stands venting steam. Break his stance and finish him.
 
+## Reading the body with the floor bare (n38)
+
+With `--boss-brain=on`, watch the outside hand. A jab tucks it close. A cross stretches
+it out behind him. The heavy sinks onto both heels. He winds the spin in the opposite
+direction to the kick. At the plant his shoulders drop sharply. Now he cannot turn.
+Move on the plant, or wait for the hand to start forward to parry. Raising the guard
+right at the plant is too early for the eight-tick parry. A lunge still has to reach you.
+
+The rows below give ticks of **fixed aim left** after the plant, at 60 ticks/s.
+TorqueAim restores the authored `aim_lock_s` on this fight's instance at phase entry.
+It leads the four travelling or ranged moves while he tracks, capping Rivet's projected
+speed at Torque's 6 m/s walk so a roll cannot throw the line across the screen.
+BossFight locks the target once. The wall-kick plants on the car when one is in reach.
+Legacy fights keep the global lock rule. `--tell-zones=on` shows the optional floor read.
+
 ## Attacks (tells: quick 0.45-0.6 s, heavy 0.9 s or more)
 
 | Row | Tier | Shape | Answer it | He uses it against |
 |---|---|---|---|---|
-| `jab` | quick | cone 2.6 m, led 0.3 s | parry or block | the opener; a body circling him close; a whiff, a reload |
-| `cross` | quick | cone 2.9 m, led 0.3 s | block (not parryable) or step back | chains from the jab |
-| `rivet_punch` | heavy | lane 3.8 m | parry or side-step; it breaks a raised guard | a turtle, a roller (it lands late), a broken guard |
-| `spin_kick` | quick | ring 2.7 m, darts up to 5 m onto it, led 0.35 s, live 0.4 s | block (not parryable), or roll OUT of the ring | a body at his back or flank, a roller, a kiter, a circler |
-| `lunge` | quick | charge 11 m, led 0.45 s | parry, block or side-step | a kiter, a circler, a whiff from range, a reload |
-| `rivet_burst` | quick | lane 18 m, led 0.3 s | block, or stand behind a car | a kiter (his only reach; phases 1-2) |
-| `wall_kick` | heavy | ring 2.3 m, leaps up to 13 m, led 0.35 s | step out of the ring | a circler, a hider (phase 2 on) |
-| `feint` | - | a jab's cone, no blow | do not roll | a roller, a turtle (phase 2 on) |
-| `hook` | quick | cone 2.8 m, 100 degrees, told 0.6 s (the jab's is 0.45), led 0.3 s | wait for it: parry, block or step back | opens a phrase against a parrier (phase 2 on); never a string's second beat |
+| `jab` | quick | cone 2.6 m, 17 ticks | parry or block | opener, circling close, a whiff or reload |
+| `cross` | quick | cone 2.9 m, 17 ticks | block or step back | chains from the jab |
+| `rivet_punch` | heavy | lane 3.8 m, 24 ticks | parry or side-step, breaks guard | a turtle, a roller, a broken guard |
+| `spin_kick` | quick | ring 2.7 m, darts up to 5 m, 20 ticks, live 0.4 s | block or roll OUT | back, flank, roller, kiter, circler |
+| `lunge` | quick | charge 11 m, 19 ticks | parry, block or side-step | kiter, circler, distant whiff, reload |
+| `rivet_burst` | quick | lane 18 m, 19 ticks | block or find cover | kiter, phases 1–2 |
+| `wall_kick` | heavy | ring 2.3 m, leaps up to 13 m, 28 ticks | step out | circler, hider from phase 2 |
+| `feint` | - | 14 ticks, no blow | hand drops early, save the roll | roller, turtle from phase 2 |
+| `hook` | quick | wide cone 2.8 m, 0.6 s tell, 17 ticks | wait for the high hand, parry or block | opens against a parrier from phase 2 |
 
 Combos (`follows`): jab -> cross / rivet punch / spin; cross -> rivet punch / spin / jab;
 spin -> jab; lunge -> jab / spin; feint -> spin / rivet punch / jab; hook -> cross / spin.

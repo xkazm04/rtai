@@ -66,3 +66,33 @@ tracking clock and carry it through recovery. No sim edit in C1.
 cap. Moved the old attack-row selection to TorquePose and repeated both checks. 60/60
 and all 22 lint checks green. Earlier test caught a reserved _set method name, now
 _load_weight. Zone on/off films saved as before_on.mp4 and before_off.mp4.
+
+## C2 • 01:35 • Plant, then let go
+
+C1 at the 160 s cap, seeds 1–2, had 2/2 human wins and no hug or kite wins. Frames 847,
+856 and 868 held the cross out behind him until suddenly it was over. BossSpec's global
+aim_lock_at_windup also overrides aim_lock_s for rows without a lead. Use the authored
+row timings on Torque's own duel instance, chase the runner only up to the plant,
+then move the body without moving the target. Leave telegraph lengths intact.
+
+01:57. C2a tried 12 ticks of lock for the hands, 18 for punch and spin, 15 for lunge
+and burst, 28 for wall. 80 Torque tests passed. Human seeds 1–2 went from 2 wins in 84 s
+and 4 deaths to only one in 123.6 s, 6 deaths. Seed 1 landed 25 parries yet still timed
+out on 2% hp. In the film frames 491–542 the punch now follows the step (−2° to 18°)
+and lands where it used to miss. Later it plays out over a respawn, clearly a whiff.
+The hand compresses and releases but the charge spark sits BELOW his actual hand.
+Rejected the late plant. C2b gives the two quick hands 17 ticks of fixed aim, giving the
+player an extra five ticks to act. Unchanged tell lengths.
+
+02:37. Kept C2b. Human 3/3, 89.5 s, 241 taken, five deaths, duel 3/3 in 70 s.
+Hug and kite both 0/3 at 160 s. Tests 2,266/2,266 changed, lint 22/22, scenarios
+44/44 changed. The seed 1 movie shows the rear hand at 845, a sharp dip at the plant
+(848), extension at 864 and an open arm low on recovery. I can pick the cross out
+earlier than at base. The timing cue is still quiet in hit flash.
+
+Important finding in that 117 s seed. At frames 2274–4829 the boss's chest is hidden
+behind the black pit wall. Rivet respawned on the other side. There are nine one-tick
+reels, even on parries at under 3 m, and the middle stance break spends 119 ticks out of
+reach. Check the fight at the wall before attributing this to the defence economy.
+Shared edits only to BossMoves (default track_windup calls BossTurn.track) and BossFight
+(one call to that method while unlocked). No edited digest. Next, fix this blind fight.

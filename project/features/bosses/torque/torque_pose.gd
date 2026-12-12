@@ -23,8 +23,16 @@ func read(f: BossFight) -> void:
 	height = 1.0
 	if f.brain == null or f.attack == null:
 		return
-	if f.state == BossFight.State.WINDUP:
-		_wind(f)
+	var side: float = -1.0 if RigHeadCard.frame_of(f.aim.angle()).y == 1 else 1.0
+	match f.state:
+		BossFight.State.WINDUP:
+			_wind(f, side)
+			if f.locked:
+				_commit(f, side)
+		BossFight.State.ACTIVE:
+			_strike(f, side)
+		BossFight.State.RECOVER:
+			_recover(f, side)
 
 
 func bend() -> Transform2D:
@@ -46,12 +54,11 @@ static func base_row(f: BossFight) -> int:
 	return -1
 
 
-func _wind(f: BossFight) -> void:
+func _wind(f: BossFight, side: float) -> void:
 	var a: BossAttack = f.attack
 	var set_k: float = smoothstep(0.0, float(SET_TICKS), float(f.t))
 	var tension: float = float(f.t) / float(a.windup)
 	var load_k: float = 0.25 + 0.55 * set_k + 0.2 * tension
-	var side: float = -1.0 if RigHeadCard.frame_of(f.aim.angle()).y == 1 else 1.0
 	match a.id:
 		&"jab":  # small and high, elbow in
 			_load_weight(TorqueCard.TUCK, side, load_k, 0.12, 1.07)
@@ -80,3 +87,74 @@ func _load_weight(cell: int, side: float, k: float, tilt: float, tall: float) ->
 	lean = side * tilt * k
 	height = lerpf(1.0, tall, k)
 	width = 1.0 + (1.0 - height) * 0.52
+
+
+## At lock his weight catches for a beat. The hand starts travelling only in the last
+## few ticks. A pulled jab never gets either the plant or the extension.
+func _commit(f: BossFight, side: float) -> void:
+	var left: int = f.tell_left()
+	var age: int = f.attack.lock - left
+	if f.attack.id == &"feint":
+		_load_weight(LOW, side, float(left) / float(f.attack.lock), -0.38, 0.98)
+		return
+	var catch_k: float = 1.0 - smoothstep(0.0, 5.0, float(age))
+	var release: float = 1.0 - smoothstep(0.0, 7.0, float(left))
+	height -= 0.09 * catch_k
+	width += 0.045 * catch_k
+	lean -= side * 0.06 * catch_k
+	if f.attack.id == TorqueMoves.SPIN:
+		turn *= smoothstep(0.0, 12.0, float(left))
+	else:
+		turn *= 1.0 - release
+	lean = lerpf(lean, side * _drive(f.attack.id), release)
+	height = lerpf(height, _reach(f.attack.id), release)
+	width = lerpf(width, 1.0, release)
+	if left <= 4 and f.attack.id in [&"cross", &"hook", &"rivet_punch"]:
+		row = LOW
+
+
+## Extend through the first active frame, settle into the stance while the blow lives.
+func _strike(f: BossFight, side: float) -> void:
+	if f.attack.id == &"feint":
+		row = TorqueCard.TUCK
+		return
+	var peak: float = 1.0 - smoothstep(0.0, float(f.attack.active), float(f.t))
+	row = TorqueCard.REACH
+	lean = side * _drive(f.attack.id) * (0.45 + 0.55 * peak)
+	height = lerpf(1.0, _reach(f.attack.id), peak)
+	if f.attack.id == TorqueMoves.BURST:
+		lean -= side * 0.12 * sin(PI * float(f.t) / 3.0)
+
+
+## Leave the arm low and the chest open for the punish window. Getting hit still
+## interrupts this animation. A whiff folds deeper than a blow that found a mark.
+func _recover(f: BossFight, side: float) -> void:
+	var t: float = float(f.t) / float(maxi(f.attack.recovery, 1))
+	var reset: float = smoothstep(0.52, 1.0, t)
+	var dip: float = smoothstep(0.0, 0.25, t) * (1.0 - reset)
+	var heavy: bool = f.attack.tier == &"heavy"
+	row = LOW if reset < 0.5 and f.attack.damage > 0.0 else TorqueCard.TUCK
+	height -= (0.21 if heavy else 0.12) * dip
+	lean = side * (0.12 if f.landed else 0.23) * (1.0 - reset)
+
+
+static func _drive(id: StringName) -> float:
+	match id:
+		&"rivet_punch":
+			return 0.34
+		TorqueMoves.SPIN, TorqueMoves.WALL_KICK, TorqueMoves.BURST:
+			return 0.0
+		&"lunge":
+			return 0.14
+	return 0.23
+
+
+static func _reach(id: StringName) -> float:
+	match id:
+		TorqueMoves.WALL_KICK:
+			return 0.72
+		&"lunge", TorqueMoves.SPIN:
+			return 0.86
+		&"rivet_punch":
+			return 1.09
+	return 1.0
