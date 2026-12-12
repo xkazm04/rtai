@@ -9,11 +9,15 @@ extends RefCounted
 ## at random does not do it: only the parry window, or i-frames on the blow's own tick from a roll
 ## begun `calm_s` or more after the one before it, in FRONT of him (through the slam he aimed at
 ## you; a hugger rolling about at his back is the backhand's, not a read).
+## Defence buys time too (n38 c9, no damage factor): ANY parried suit blow leaves his arm batted
+## wide for `parry_beat_s` (no blow of his starts: a free beat), and a reel is followed by
+## `after_s` more before his next blow (a deeper opening than the stagger alone).
 ## Sim state: hashed through KrumpMoves.write_state (only while on).
 
 var reels: int = 0
 var by_parry: int = 0
 var by_roll: int = 0
+var beats: int = 0
 var _cfg: Dictionary = {}
 var _ready: int = 0
 var _parry_seen: int = -1
@@ -42,6 +46,9 @@ func step(f: BossFight, parry_tick: int) -> bool:
 	var parried: bool = parry_tick == f.now() and parry_tick != _parry_seen
 	_parry_seen = parry_tick
 	var id: String = String(f.attack.id)
+	if parried:
+		hold(f, BossAttack.ticks(BossAttack.opt(_cfg, "parry_beat_s", 0.0)))
+		beats += 1
 	var by: StringName = &""
 	if parried and id in _ids("parried"):
 		by = &"parry"
@@ -50,13 +57,24 @@ func step(f: BossFight, parry_tick: int) -> bool:
 	if by == &"" or f.now() < _ready:
 		return false
 	var k: float = BossAttack.opt(_cfg, "down_k", 1.0)
-	if not f.knock_down(BossAttack.ticks(BossAttack.opt(_cfg, "down_s", 1.0)), k):
+	var down: int = BossAttack.ticks(BossAttack.opt(_cfg, "down_s", 1.0))
+	if not f.knock_down(down, k):
 		return false
+	hold(f, down + BossAttack.ticks(BossAttack.opt(_cfg, "after_s", 0.0)))
 	_ready = f.now() + BossAttack.ticks(BossAttack.opt(_cfg, "cd_s", 0.0))
 	reels += 1
 	by_parry += 1 if by == &"parry" else 0
 	by_roll += 1 if by == &"roll" else 0
 	return true
+
+
+## No blow of his phase starts for `ticks` from now (each row's cooldown runs at least so long).
+static func hold(f: BossFight, ticks: int) -> void:
+	if ticks <= 0:
+		return
+	for id: StringName in f.spec.phases[f.phase].attacks:
+		var was: int = f.ready_at.get(id, 0)
+		f.ready_at[id] = maxi(was, f.now() + ticks)
 
 
 ## The blow's window closed this tick having met Rivet's i-frames and never landed.
@@ -80,7 +98,7 @@ func _ids(key: String) -> Array:
 
 
 func telemetry() -> Dictionary:
-	return {"reels": reels, "by_parry": by_parry, "by_roll": by_roll}
+	return {"reels": reels, "by_parry": by_parry, "by_roll": by_roll, "beats": beats}
 
 
 func write_state(out: StreamPeerBuffer) -> void:

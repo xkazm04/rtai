@@ -293,3 +293,46 @@ darkening shadow through the 1.15 s tell, and bursts on landing (render only).
 - Hug seeds 3-4 (final build): downed at 170.6 / 171.2 s, 3 deaths each: the hugger takes 170-179 s and 3 deaths a fight
   over four seeds (base: 156 s, 2.5).
 - 06:25 nothing of mine is running; `build/base` removed; masters at `gtai-masters/n38/krump/` (frames.json, 237 MB).
+
+## Resumed at 06:30 on the director's word: back to the loop until 09:15
+
+Priorities given: (1) the perfect defender should win fastest, without a damage factor; (2) answer the hug bot's perfect
+rolls with the suit's own moves without breaking the human bot; (3) regenerate the facing-away stomp cell; (4) the next
+worst thing with the zones off.
+
+## Cycle 9 (06:30-) defence buys time; the held slam
+
+Design ideas:
+- (1) A parry is the trader's and the defender's alike, but the defender parries more and reels him more. Make each of
+  those buy TIME, not damage: any parried suit blow leaves his arm batted wide for 0.6 s (no blow of his starts: a free
+  beat), and a reel is followed by 0.6 s more before his next blow (a deeper opening). The medal is down between blows,
+  so those beats are free hits. `KrumpReel.hold`, krump.json `stride.reel.parry_beat_s` / `after_s`.
+- (2) Read in the bot code: BossBot rolls when `tell_left() <= 8`, so its roll's i-frames (roll ticks 2-14) are timed off
+  the tell's CLOCK. The hug bot rolls every slam from in front that way. The suit's own answer, told by its body: when
+  0.07 s of a stomp's tell is left and Rivet is ALREADY rolling in front inside the ring, the raised foot stays up 0.3 s
+  more (KrumpSlam, `stride.slam`): the clock-roller's i-frames are spent when it falls. A Rivet who waits for the foot
+  to come down and rolls on the slam passes as before; one who walks out of the ring is untouched. Rejected: a random
+  held stomp like the general's held cut (it would also catch the walker and the human bot's late reads), an aftershock
+  (tried in n37: 2 hits a fight).
+- (3) sent to the art helper (one cell, the away stomp).
+- unit 25/25 (slam, reel, suit).
+- c9a (s1-6 humanduel/duel, s1-4 hug): hug 3/4 downed (169-180 s; one not), 3.5 deaths, 279 hp: closer to losing. But
+  humanduel 55.6 s, 129 hp; duel 58.5 s, **52 hp**, 1 death in 6: the held slam caught the PERFECT bot (1.2 slams worked a
+  fight): it rolls on the clock exactly like the hug bot (BossBot rolls at tell_left <= 8, the duel style too). And the
+  free beats (10.7 a duel fight, 7.5 a human one) did not make the perfect bot faster.
+  Premise check in BossBotDuel: both duel bots swing at every chance (SWING_EVERY 4 ticks in reach); the human one
+  misreads, so it keeps swinging through blows it should have dodged and trades hits; the perfect one stops swinging to
+  dodge. Free beats help both. What a failed read costs the trader is only hp, and hp costs no time.
+- c9b: (a) the held slam is only for a gunner at his feet (no blade swung for 2 s: the hug bot, not a duellist);
+  (b) a landed suit blow THROWS Rivet out of reach (`knock_m` in duel_rows, the shared BossKnock: jab 1.2 m, cross and
+  backhand 2 m, megaphone 3 m, stomp 3.5 m; a parried or rolled blow throws nothing, a blocked one 30 % at least).
+  A failed read now costs time and spacing, not more damage.
+- The away stomp cell came back (1 image, 6 of 10): the raised boot swung out beside the body, sole showing. Shipped;
+  masters `c9_away_stomp_cell_before_after.png`.
+- c9b numbers (`evidence/bosses/n38-c9-krump.json`, s1-6): humanduel 6/6, 61.8 s, 129 hp, 5 deaths in 6; duel 6/6,
+  **55.7 s**, 18 hp, 0. The perfect defender now wins FASTEST, by 6 s (c7 ten seeds: 58.3 vs 58.0; base 63.7 vs 55.3),
+  with no damage number: the trader loses time being thrown out of reach and walking back in. Hug s1-4: **0/4 downed**
+  (93.8 % of his hp dealt), 4.75 deaths, 372 hp; slams held 9-15 a fight, 2-5 of them land; no roll reels for the hug
+  bot any more. The duel bot is not caught by the slam any more (it swings a blade).
+- Film (`build/film/c9-knock`, human bot seed 1, 40 px/m; masters `c9_stomp_lands_and_throws_*`): the foot up, the slam,
+  Rivet thrown ~3 m clear of the suit and walking back in. It reads as the weight of the suit.

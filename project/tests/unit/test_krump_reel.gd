@@ -5,11 +5,13 @@ extends GutTest
 var _fight: BossFight
 var _reel: KrumpReel
 var _cfg: Dictionary = {
+	"after_s": 0.5,
 	"calm_s": 0.8,
 	"cd_s": 5.0,
 	"down_k": 1.5,
 	"down_s": 1.0,
 	"parried": ["fist_cross"],
+	"parry_beat_s": 0.6,
 	"rolled": ["stomp"],
 }
 
@@ -55,6 +57,16 @@ func test_a_parry_seen_once() -> void:
 func test_a_parried_jab_does_not() -> void:
 	_after(&"fist_jab", 100)
 	assert_false(_reel.step(_fight, 100), "only the committed blows in `parried`")
+	assert_eq(_reel.beats, 1, "but any parry buys a beat")
+	for id: StringName in _fight.spec.phases[_fight.phase].attacks:
+		assert_gte(_fight.ready_at[id], 100 + 36, "parry_beat_s 0.6: no blow of his for 36 ticks")
+
+
+func test_a_reel_is_followed_by_a_free_beat() -> void:
+	_after(&"fist_cross", 100)
+	assert_true(_reel.step(_fight, 100))
+	for id: StringName in _fight.spec.phases[_fight.phase].attacks:
+		assert_gte(_fight.ready_at[id], 100 + 60 + 30, "down_s 1.0 + after_s 0.5")
 
 
 ## Rivet's roll began on tick `at` (the reel reads it from the brain's read).

@@ -721,6 +721,11 @@
         "reel": {
           "additionalProperties": false,
           "properties": {
+            "after_s": {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "number"
+            },
             "calm_s": {
               "maximum": 10,
               "minimum": 0,
@@ -747,6 +752,11 @@
               },
               "type": "array"
             },
+            "parry_beat_s": {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "number"
+            },
             "rolled": {
               "items": {
                 "type": "string"
@@ -772,6 +782,44 @@
           "maximum": 20,
           "minimum": 0,
           "type": "number"
+        },
+        "slam": {
+          "additionalProperties": false,
+          "properties": {
+            "at_s": {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            "hold_s": {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            "ids": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "near_m": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            },
+            "quiet_s": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "at_s",
+            "hold_s",
+            "ids",
+            "near_m"
+          ],
+          "type": "object"
         },
         "stalk_k": {
           "maximum": 2,

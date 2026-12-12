@@ -11,6 +11,7 @@ var stride: KrumpStride = KrumpStride.new()
 var windup: KrumpWindup = KrumpWindup.new()
 var reel: KrumpReel = KrumpReel.new()
 var medal: KrumpMedal = KrumpMedal.new()
+var slam: KrumpSlam = KrumpSlam.new()
 var breath_ticks: int = 0
 
 
@@ -19,6 +20,7 @@ func setup(cfg: Dictionary) -> void:
 	windup.setup(BossAttack.opt_object(cfg, "windup"))
 	reel.setup(BossAttack.opt_object(cfg, "reel"))
 	medal.setup(BossAttack.opt_object(cfg, "medal"))
+	slam.setup(BossAttack.opt_object(cfg, "slam"))
 
 
 ## Every tick, before the fight's own step (KrumpMoves.tick): the tell's step-in or drop. Outside
@@ -28,6 +30,7 @@ func tick(f: BossFight, ejected: bool) -> void:
 		return
 	@warning_ignore("return_value_discarded")
 	windup.step(f, f.brain.seen)
+	slam.step(f, f.brain.seen)
 	if f.state != BossFight.State.IDLE:
 		stride.vel = windup.vel
 
@@ -57,6 +60,7 @@ func telemetry() -> Dictionary:
 	out.merge(windup.telemetry())
 	out.merge(reel.telemetry())
 	out.merge(medal.telemetry())
+	out.merge(slam.telemetry())
 	return out
 
 
@@ -67,3 +71,4 @@ func write_state(out: StreamPeerBuffer) -> void:
 	windup.write_state(out)
 	reel.write_state(out)
 	medal.write_state(out)
+	slam.write_state(out)
