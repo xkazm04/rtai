@@ -53,12 +53,13 @@ hang high on the return and snap shut on three. Guarding through tells or rollin
 repeatedly can bring the hold forward. The same tilt that looked like a quick
 check is now a full lift. The height and colour change before the release.
 
-On a successful answer the shield folds sideways, the phrase ends and the
-ordinary stance finisher is available for up to 72 ticks. Face Latch, stay in
-reach and start a fresh melee swing. The shared finisher can end the opening
-early. The door starts to swing upright with 12 ticks left. It remains open
-through that motion. The defence cancels the next stroke even if you miss
-the follow-up.
+On a successful answer the shield folds sideways and the phrase ends.
+You get up to 72 ticks of exposure. **Come back before the door rises.**
+Face Latch within 3.55 m of his centre and start a fresh melee swing.
+The finisher takes 12 ticks to land. When the door starts turning upright
+there are only 12 ticks left. Ordinary damage still works, but a fresh
+finisher can miss the window. Landing one can shorten the opening.
+The defence cancels the next stroke even if you miss the follow-up.
 Hitting the braced front buys little and cannot stun him. The back, the spent
 breath and the fold give full purchase.
 
@@ -138,10 +139,16 @@ The human-like bot cashed 64 of 69 openings. The hug bot earned 195 and
 cashed none. It shoots through an opening. It also reads the simulation
 and rolls 65 of 66 attacks each run. It survives and leaves Latch at 41%
 health after 160 s. Sustained perfect evasion with a gun remains a weakness.
-Blind rolling with constant
-swings earned 66 openings and still lost all three runs. That difference
+Blind rolling with constant swings earned 66 openings and still lost
+all three runs. That difference
 matters more than the win time. A player can make a real decision after
 defending. A perfect read matters more than a fixed roll cadence.
+
+Watch the human-like bot after its three Catch rolls in seed 1. Twice
+it runs sideways and gets back in range with only 10 or 11 ticks left.
+On the third roll it runs straight back, gets there with 38 ticks of
+the recorded opening left and lands the finisher. The return route
+matters even when you get the timing right.
 
 These controls are deterministic. Only the two duel bots varied across these
 seeds. Reaction time measures the interval from a recent action to a pick.

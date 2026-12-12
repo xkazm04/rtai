@@ -349,3 +349,25 @@ back in and swing. Two earlier rolls in the same fight left the bot
 too far away to cash in before Latch stood up. Worth testing with
 people. Same game and same evidence, no sim edit. 64/64 changed GUT
 and 22/22 lint. Closing with full gates from 09:15.
+
+## 09:11 / cycle 12 / Come back before the door rises
+
+d65974430. Two of seed 1's three Catch rolls got no finish. The guide
+tells people the plate is open throughout the rise. True of damage,
+but can the finisher still arrive? BossFinish checks a new swing within
+3.55 m and a facing dot of at least 0.2. The blow itself checks DOWN
+again 12 ticks later. Compare the three returns. Check the last start
+against the step order before teaching it.
+
+09:13. Watch back.mp4. Both rolls earn DOWN at the one-second mark.
+The left Rivet runs across the bottom and swings as the plate turns.
+On the right the player is already back on top of it. Measured from
+the first tick back inside 3.55 m to the last DOWN tick inclusive.
+Two failed returns had 10 and 11 ticks, the third had 38 and finished.
+BossBrain.tick processes the blow before the boss steps. Start it
+before the rise so the 12-tick delay can fit. I corrected the playing
+advice, leaving damage, reward and inputs alone. Same films and game
+as cycle 11. Changed GUT 64/64. Lint on this code was 22/22, running
+it again for close. Checked the keeper manifest against all 14 files.
+All nine films 60 fps. The first five recommended in the report run
+120 s together.
