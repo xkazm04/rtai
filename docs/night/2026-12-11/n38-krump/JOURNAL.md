@@ -341,3 +341,6 @@ Design ideas:
   and duel s1-6, hug s1-4, kite and orbit s1-2); the c7 gauge kept as `n38-c7gauge-krump.json`.
 - Final film of the c9 build replaces the masters' `final_full_fight_humanbot_s3_40ppm.mp4` (68.6 s, downed; contact
   sheet updated).
+- Suites on the c9 build: unit 6563 passed, 3 failed (the known native-DLL cases), 2 skipped; scenarios 71/71; lint
+  22/22. Masters frames.json updated (19 entries).
+- c9 human-bot death chains (s1-6): fist strings (jab, cross, backhand), no longer the stomp; the stomp lands 6 of 29.
