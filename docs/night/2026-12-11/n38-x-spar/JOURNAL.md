@@ -301,3 +301,31 @@ card data. All 4,029 identical. Replaced the full keeper. Split the pose
 tests out, 62/62 changed GUT, 22/22 lint. No simulation edits. Next,
 verify the drill through its public dev command and the held return against
 a guard. Across the 24 runs the turtle never reached that phase.
+
+## 08:51 / cycle 10 / Test the advice about holding guard
+
+d24e0364a. The guide says Catch breaks a facing guard but none of the 24
+standard fights has a heavy guard break. Turtle deals too little damage to
+bring him to 55% health. The player who holds guard through the lift needs
+a reliable answer about that risk. Check the real dev command and isolate
+the second phase with the same bots, tells off. Look for an actual break,
+compare the human-like response and put the result in the playing guide.
+
+09:04. The guard logic counts a heavy through a facing guard separately
+from a full hit on an exhausted player. In three 40 s phase-two starts
+turtle ate 36 high returns, 24 through guard, and died six times. The
+human-like bot earned 31 windows, took all 31 and died twice. No script
+errors. In guard.mp4 at 2.1 s the left Rivet takes 18 after blocking a
+Drive for 2.4. At 14.25 s on the right I see the roll clear the falling
+gate and Rivet turn round and take the finisher. Looked through the
+20 s samples and checked the turn and first break in close frames.
+
+Matched the third pick of Double and Catch on the current build, human
+seed 1 at 64 px/m. Both start at t185. The same white swing clears the
+stripe as the right plate lifts in read.mp4. At t205 the drawings part,
+14 ticks before Knock takes health, 41 before Catch does. The lean starts
+earlier. That still asks a lot of a first-time player. Added the drill
+and its separate feel gauge to the guide. No game change. The public
+command finished 4,800 frames, exit 0, no script or argument errors.
+Changed GUT 62/62, lint 22/22. Next, check timing advice against the
+actual guard and dodge inputs, especially the last point to wait.

@@ -57,7 +57,8 @@ On a successful answer the shield folds sideways, the phrase ends and the
 ordinary stance finisher is available for up to 72 ticks. Face Latch, stay in
 reach and start a fresh melee swing. The shared finisher can end the opening
 early. The door starts to swing upright with 12 ticks left. It remains open
-through that motion. Even a missed follow-up cancels the next stroke.
+through that motion. The defence cancels the next stroke even if you miss
+the follow-up.
 Hitting the braced front buys little and cannot stun him. The back, the spent
 breath and the fold give full purchase.
 
@@ -157,3 +158,32 @@ node tools/bosses/numbers.mjs --jobs=1 --timeout=900 --boss=spar --bots=duel,hum
 The feel summaries are in `evidence/bosses/n38-first-spar.json` and
 `evidence/bosses/n38-return-spar.json`. The counters for the second table
 come from each run's `boss_fight`, including `moves` and `brain`.
+
+### Practising the high return
+
+The zero breaks above hide a risk. Turtle never reaches the second phase.
+Start there with `--phase=2` and watch the corner of the shield. Keep
+guard up through the opening Drive and in seed 1 you lose 2.4 health.
+The next stroke looks like Knock until the stripe lifts. Keep holding
+and Catch takes 18. Wait through the lift, roll across the drop and
+come straight back to swing. In the comparison film the human-like bot
+on the right eats two of these before getting the third at 14.25 s.
+
+Try the same third exchange in both phases. Human-like seed 1 starts
+both gathers at tick 185. The held plate changes drawing at 205 while
+Knock stays low. Knock hits at 219 and Catch at 246. Learn the low
+timing first, then wait when you see the stripe rise. Counting from
+the drawing change alone gives you just 14 ticks to answer Knock.
+
+These are separate 40 s trials. Damage is a mean. Breaks, deaths,
+openings and finishes are totals across seeds 1-3.
+
+| Style | Down /3 | Taken | Deaths | Guard breaks | Parry | Roll | Finishes |
+|---|---|---|---|---|---|---|---|
+| turtle | 0 | 290.4 | 6 | 24 | 0 | 0 | 0 |
+| humanduel | 1 | 133.2 | 2 | 0 | 20 | 11 | 31 |
+
+For `evidence/bosses/n38-guard-spar.json` use the batch command above
+with `--bots=turtle,humanduel`, `--quit=2400`, `--label=n38-guard`,
+separate output paths and `--game-flag=--phase=2`. Count guard breaks
+from each run's `boss_fight.brain.guard_breaks`.
