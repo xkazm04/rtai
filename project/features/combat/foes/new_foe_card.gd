@@ -11,7 +11,7 @@ const CELL: Vector2 = Vector2(512.0, 288.0)
 const FOOT: Vector2 = Vector2(256.0, 264.0)
 ## The standing figure's height in the card, and in metres per kind.
 const STAND_PX: float = 190.0
-const HEIGHT_M: Dictionary[StringName, float] = {&"pouncer": 1.5, &"winch": 1.6}
+const HEIGHT_M: Dictionary[StringName, float] = {&"pouncer": 2.0, &"winch": 2.2}
 const ROWS: int = 8
 const ROW_HIT: int = 3
 const POSE_ROW: Dictionary[StringName, int] = {
