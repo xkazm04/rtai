@@ -382,3 +382,18 @@ moves, so I keep it and put it to the owner.
   misses 47 -> 29 with an identical fight. The behaviour matches the rule: he answers what he sees once free.
 - Tried and reverted: a `low_hp -> magnet_slam` fallback row in his bosses.json reactions. It fired once in 3
   fights, and low_hp still missed 14.
+
+## 07:35 final numbers on 21b0b1c18 (n38-final3 seeds 1-5, n38-final3f seeds 1-2)
+
+- duel and humanduel: the same fights as final2 (the sprint let-go changes only the miss count). Misses: duel
+  85 -> 53, humanduel 72 -> 61.
+- The flank bots sprint, so they changed. Fewer of their sprints are answered with a slam the moment he is free.
+
+| bot | final2/finalf | final3f | base |
+|---|---|---|---|
+| hug | 2/2, 199.5 s, 372, 6 deaths | 2/2, 210.4 s, 455, 8 | 2/2, 199.5, 425, 7 |
+| kite | 1/2, 222.3, 244, 4 | 2/2, 229.0, 244, 3 | 1/2, 233.8, 245, 3 |
+| orbit | 1/2, 227.9, 361, 6 | 2/2, 212.4, 228.5, 2 | 2/2, 197.6, 187.5, 1 |
+
+Orbiting is back near the base: the sprint answers were most of its extra cost. Kiting is the slow way (229 s).
+Hugging stays expensive. These are the report's final numbers. The full checks run next.
