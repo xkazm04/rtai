@@ -69,3 +69,32 @@ Changed GUT 47/47, changed scenarios 37/37, tool subset 9/9. Full lint passed
 21 checks and identified the requested dev directory and 496 lines. Recorded
 both via the acceptance ledger, checked the ratchet green. Heavy queue time
 made this cycle 93 min. The worktree also selects the base tell-zones diff.
+
+## 01:55 ? cycle 2 ? The spring must rewind
+
+5ccc03cc3 passed all 22 hook checks. The hook warned about the n38-base-torque
+filename also used by two lanes. Renamed that evidence to n38-spar-reference-torque
+and left its n38-base run label intact. Watched the first take again against
+its probe. Hinge at 345, 412, 479, 569, 636, 729, 796 and 863. No open breath
+between 412 and 479. Verified why in choice() and settle(): a pair of hits
+overrode a link, skipped the gap AND kept the shield up. Give the counter
+the timing of a reply and keep the order of the strokes. A hinge has to
+close before it can swing again. Retain a protected minimum breath.
+
+02:50. Replaced the forced sweep with an 18-tick reply after the final
+recovery. Pressure can bring the next pair forward, never spend the recovery.
+Phase one alternates the face and edge. Phase two catches high after the edge.
+Seed 1 at 64 px/m, same 18 s, now has a square check at 185 then a sweep at
+237. The 4?6 s beat resolves with a distinct change in facing and a parry.
+Across three runs human repeat 90.5% ? 0, entropy 0.322 ? 1.684, quiet buckets
+118/0/0/0 ? 98/19/0/0, deaths 4 ? 4. Perfect wins three without dying, four
+moves seen. Hug 12 ? 60 taken, still no deaths. Orbit now gets 100 drives per
+seed and little else. Keep the improvement up close. All 24 runs script-clean,
+49/49 changed GUT, lint 22/22, scenarios 37/37.
+
+Worst thing left on film: the held door disappears behind Rivet. Counted a
+proxy for this in the probes: within 3 m while both live, abs(dx) < 1.15 m
+and abs(dy) < 2.2 m. This is potential overlap, not an occlusion test.
+First ? second opening film 223/427 ? 198/426 close tell ticks overlapping.
+The 15 s phase-two take, also seed 1, has 275/366. Look at t696 or the
+last row of the sampled frames. Next: use the space alongside Rivet.

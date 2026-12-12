@@ -97,6 +97,7 @@ func test_shield_answers_a_stream_and_yields_on_a_parry() -> void:
 	assert_false(_moves.counter)
 	_moves.impact(37)
 	assert_true(_moves.counter)
+	_fight.t = 18
 	_moves.brain_step(_fight, _brain)
 	assert_eq(_fight.attack.id, SparMoves.HINGE)
 	assert_eq(_moves.counters, 1)
@@ -145,6 +146,42 @@ func test_hinge_pose_loads_sideways_without_steering_the_blow() -> void:
 	assert_eq(_fight.aim, Vector2.RIGHT)
 	_fight.state = BossFight.State.ACTIVE
 	assert_eq(SparBody.row(_fight), 2)
+
+
+func test_a_stream_accelerates_the_reply_but_preserves_the_link_and_breath() -> void:
+	_fight.t = 39
+	_moves.brain_step(_fight, _brain)
+	assert_eq(_fight.attack.id, SparMoves.KNOCK)
+	_fight.state = BossFight.State.IDLE
+	_fight.t = 1
+	_moves.counter = true
+	_moves.brain_step(_fight, _brain)
+	assert_eq(_fight.attack.id, SparMoves.HINGE)
+	assert_eq(_brain.chains, 1)
+	_fight.state = BossFight.State.IDLE
+	_moves.counter = true
+	_moves.settle(_fight, false, false)
+	assert_false(_moves.braced)
+	_fight.t = 17
+	_moves.brain_step(_fight, _brain)
+	assert_eq(_fight.state, BossFight.State.IDLE)
+	_fight.t = 18
+	_moves.brain_step(_fight, _brain)
+	assert_eq(_fight.attack.id, SparMoves.KNOCK)
+	assert_eq(_moves.beat, 1)
+
+
+func test_catch_opens_edge_first_then_holds_then_knocks_under_pressure() -> void:
+	_fight.start(1)
+	_fight.t = 39
+	for move: StringName in [SparMoves.HINGE, SparMoves.HOLD, SparMoves.KNOCK]:
+		_moves.counter = true
+		_moves.brain_step(_fight, _brain)
+		assert_eq(_fight.attack.id, move)
+		_fight.state = BossFight.State.IDLE
+		_fight.t = 1
+	assert_eq(_moves.beat, 3)
+	assert_eq(_brain.chains, 2)
 
 
 func _step(t: int, pos: Vector2) -> void:

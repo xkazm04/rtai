@@ -10,6 +10,7 @@ const DRIVE: StringName = &"drive"
 const BRACE_K: float = 0.15
 const RETURN_TICKS: int = 72
 const STREAM_TICKS: int = 36
+const REPLY_TICKS: int = 18
 const INTERCEPT_S: float = 0.18
 
 var beat: int = 0
@@ -21,14 +22,12 @@ var counters: int = 0
 var escapes: int = 0
 var dodges: int = 0
 var parries: int = 0
-var _turn: int = 0
 var _prev: StringName = &""
 var _last_pick: int = -1000
 
 
 func phase_entered(f: BossFight, _phase: int) -> void:
 	beat = 0
-	_turn = 0
 	_prev = &""
 	f.body.shove_k = BRACE_K
 
@@ -86,7 +85,8 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 	if dist > f.spec.attacks[DRIVE].max_m or read.hp_frac <= 0.0:
 		return
 	var chain: bool = beat > 0 and beat < 2 + f.phase
-	if not chain and not remote and not counter and f.t < phase.gap:
+	var wait: int = mini(REPLY_TICKS, phase.gap) if counter else phase.gap
+	if not chain and not remote and f.t < wait:
 		return
 	var id: StringName = choice(f, brain, chain, remote)
 	if not f.spec.attacks[id].fits(dist):
@@ -94,7 +94,6 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 	if not chain:
 		beat = 0
 		side *= -1.0
-		_turn += 1
 	brain.why = BossPicker.CHAIN if chain else brain.habits.top()
 	brain.chains += int(chain)
 	brain.picks[brain.why] = brain.picks.get(brain.why, 0) + 1
@@ -114,16 +113,17 @@ func choice(f: BossFight, brain: BossBrain, chain: bool, remote: bool) -> String
 	if f.phase > 0 and _prev != HOLD:
 		var habit: BossHabits = brain.habits
 		var delayed: float = maxf(habit.level(BossHabits.TURTLE), habit.level(BossHabits.ROLL_SPAM))
-		if delayed >= brain.table.level_floor:
+		if delayed >= brain.table.level_floor or _prev == HINGE:
 			return HOLD
-	if counter or brain.seen.behind or absf(brain.seen.orbit_dps) > 100.0:
-		return HINGE
 	if chain:
 		for next: StringName in f.spec.attacks[_prev].follows:
 			if next in phase.attacks:
 				return next
 		return KNOCK
-	return HOLD if f.phase > 0 and _turn % 2 == 1 else phase.attacks[0]
+	if _prev in [HINGE, HOLD]:
+		return KNOCK
+	var crowd: bool = counter or brain.seen.behind or absf(brain.seen.orbit_dps) > 100.0
+	return HINGE if crowd or _prev == KNOCK else phase.attacks[0]
 
 
 func holds_pick(_f: BossFight, _brain: BossBrain) -> bool:
@@ -155,7 +155,7 @@ func settle(f: BossFight, parry: bool, dodge: bool) -> void:
 		last_impact = -1000
 	var open: bool = f.state in [BossFight.State.DOWN, BossFight.State.DEFEATED]
 	var free: bool = f.state in [BossFight.State.RECOVER, BossFight.State.IDLE]
-	var rests: bool = free and beat >= 2 + f.phase and not counter
+	var rests: bool = free and beat >= 2 + f.phase
 	var front: bool = f.body.facing.dot(f.brain.seen.rel) >= 0.0
 	braced = not open and not rests and front
 	f.body.damage_k = BRACE_K if braced else 1.0
@@ -185,5 +185,4 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(int(counter))
 	out.put_32(last_impact)
 	out.put_32(_last_pick)
-	out.put_32(_turn)
 	out.put_utf8_string(String(_prev))
