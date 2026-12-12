@@ -287,3 +287,22 @@ as a parry. It would answer gap 4's "perfect dodge opens a window". But the bots
 rolled 143 of 161 sweeps at n37), so roll spam would become the strongest style. Lane x-defence is building the
 shared perfect-dodge reward behind `--defence-pays`, and a Kronk copy would double it at the merge. Left for the
 owner (calls).
+
+## 04:45 final numbers of the frozen build (n38-final: duel, humanduel seeds 1-5; n38-finalf: hug, kite, orbit 1-2)
+
+Committed as evidence. Seeds 1-3 of n38-final are identical to n38-c11: the sim is deterministic.
+
+## 05:05 tried and reverted: armour on his plates (n38-c12, c12f)
+
+Design idea (gap 4 names "armour or poise that a stream wears down only slowly"): a hit while he is free (idle,
+telling, striking) takes 0.6 of its hp. His openings (a recovery, the reel, a stance break) and the stuck
+magnet take all of it. It was `KronkArmour`, refunded on the arena's damaged signal. Against c11, seeds 1-3:
+- duel: ttk 68.4 -> 81.5, taken 37.1 -> 47.1.
+- humanduel: ttk 71.2 -> 83.9, taken 185.2.
+- hug (1-2): **0/2 downed** (final: 2/2 at 199.5 s), taken 496.5, 8 deaths.
+
+It does what gap 4 says about the streamer: hugging and mashing now loses. But the duel bot also hits him mostly
+while he is free, so both duel bots slow down by the same 13 s and the defender is still not the fast winner.
+It is +18 % time-to-kill for everyone, which gap 5 rules out. Reverted (`git restore`, the file deleted); the
+numbers are kept in `evidence/bosses/n38-c12*-kronk.json`. Put to the owner as a call: armour that makes the
+hug bot lose costs every fight time.
