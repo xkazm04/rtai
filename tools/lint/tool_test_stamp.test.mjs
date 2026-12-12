@@ -47,6 +47,11 @@ test('a path under tools/, a root file, a data table, a dev script or a literal 
   assert.deepEqual(ask(), [false, 'tools/a.mjs changed since they passed']);
   git('add', '.'); git('commit', '-qm', 'tool');
   assert.deepEqual(ask(), [false, 'tools/a.mjs changed since they passed'], 'committed since the green run');
+  write('tools/b.mjs', 'export const b = 1;\n');
+  green();
+  git('add', '.'); git('commit', '-qm', 'the bytes the tests passed on');
+  assert.equal(ask()[0], true, 'committing what they passed on is no change');
+  assert.match(ask()[1], /^nothing a tool test reads changed/);
   green();
   write('AGENTS.md', 'rows\n');
   assert.deepEqual(ask(), [false, 'AGENTS.md changed since they passed']);

@@ -12,6 +12,7 @@ import { main as status } from './status.mjs';
 import { main as setup, plan } from './setup.mjs';
 import { main as merge } from './merge.mjs';
 import { main as clean, rawCaptures } from './clean.mjs';
+import { main as rehearse } from './rehearse.mjs';
 
 const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const write = (root, rel, text) => { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), text); };
@@ -161,8 +162,9 @@ test('merge: lanes merge in order with a scoped lint after each, then DLLs, unit
   const log = say();
   const code = merge(['--night=n3', '--lanes=gfx,foes'], { ...log, here: r.main, runner: run, env: { GTAI_CAP_STATUS: 'x' }, deps: { fresh: () => ({ state: 'fresh' }) } });
   assert.equal(code, 0, log.lines.join('\n'));
-  assert.deepEqual(run.seen.map((s) => s.split(' ')[0]), ['lint-n3-gfx', 'lint-n3-foes', 'unit', 'scenarios', 'debt-check']);
-  assert.match(run.seen[0], /tools\/lint\/lint\.mjs --scope=.*scope-n3-gfx\.txt$/);
+  assert.deepEqual(run.seen.map((s) => s.split(' ')[0]), ['lint-n3-gfx', 'lint-n3-foes', 'tool-tests', 'unit', 'scenarios', 'debt-check'], 'lint after each lane, every gate once');
+  assert.match(run.seen[0], /tools\/lint\/lint\.mjs --no-tool-tests --scope=.*scope-n3-gfx\.txt$/);
+  assert.equal(run.seen[2], 'tool-tests tools/tests/run_tools.mjs --all');
   assert.equal(readFileSync(join(r.int, 'build/merge/scope-n3-foes.txt'), 'utf8'), 'project/b.gd\ntools/x.mjs\n');
   assert.ok(existsSync(join(r.int, 'project/a.gd')) && existsSync(join(r.int, 'tools/x.mjs')));
   assert.ok(log.lines.includes('merge: unit-tests: 9 passed, 0 failed, 0 skipped (GUT, headless)'));
@@ -199,12 +201,12 @@ test('merge: a red lint after a lane names that lane and stops; --resume lints i
   assert.ok(log.lines.some((l) => /^STOPPED: lint is red after merging n3-gfx \(it was green before this lane\); log lint-n3-gfx\.log$/.test(l)), log.lines.join('\n'));
   assert.ok(log.lines.includes('  FAIL gdlint'));
   assert.equal(existsSync(join(r.int, 'project/b.gd')), false, 'the next lane waits');
-  assert.equal(run.seen[0], 'lint-n3-gfx tools/lint/lint.mjs', '--lint=full passes no scope');
+  assert.equal(run.seen[0], 'lint-n3-gfx tools/lint/lint.mjs --no-tool-tests', '--lint=full passes no scope');
   delete script['lint-n3-gfx'];
   script.unit = { status: 1, out: 'unit-tests: 1 failing (8 passed, 1 failed, 0 skipped)\n  FAIL res://tests/unit/test_x.gd:3 test_it - no\n' };
   const again = say();
   assert.equal(merge(['--night=n3', '--lanes=gfx,foes', '--lint=full', '--resume'], { ...again, ...base }), 1);
-  assert.deepEqual(run.seen.slice(1).map((s) => s.split(' ')[0]), ['lint-n3-gfx', 'lint-n3-foes', 'unit']);
+  assert.deepEqual(run.seen.slice(1).map((s) => s.split(' ')[0]), ['lint-n3-gfx', 'lint-n3-foes', 'tool-tests', 'unit']);
   assert.ok(again.lines.some((l) => /^STOPPED: the unit gate is red; log unit\.log$/.test(l)));
   assert.ok(again.lines.includes('  FAIL res://tests/unit/test_x.gd:3 test_it - no'));
   assert.match(again.lines.at(-1), /^merge: STOPPED at gates /);
@@ -349,4 +351,58 @@ test('merge: two lanes that changed the same value of a row stop, and the value 
   git(int, 'merge', '--abort');
   assert.equal(merge(['--night=n3', '--lanes=gfx,foes', '--dry-run'], { ...dry, here: r.main }), 1);
   assert.ok(dry.lines.some((l) => /STOP on .*launch_flags\.json \(both sides changed flags\.alpha\.default\)/.test(l)), dry.lines.join('\n'));
+});
+
+// The rehearsal: the real merges and lints on a throwaway worktree, without stopping at the first red.
+test('rehearse: a conflicting lane is left out and named, a red lint is recorded, later lanes still merge; nothing is left behind', (t) => {
+  const r = nightRepo(t, { gfx: { 'project/same.gd': 'gfx side', 'project/g.gd': 'g' }, foes: { 'project/same.gd': 'foes side' }, cars: { 'project/c.gd': 'c' }, rivet: { 'project/r.gd': 'r' } });
+  const intHead = git(r.int, 'rev-parse', 'HEAD');
+  const tmp = join(r.dir, 'tmp');
+  mkdirSync(tmp);
+  const lints = [];
+  const toolRuns = [];
+  const run = (cwd, args) => {
+    if (args[0] === 'tools/debt/debt.mjs') return { status: 1, out: 'debt-ratchet: gd_over_200 project/c.gd 0 -> 1\n' };
+    if (args[0] === 'tools/tests/run_tools.mjs') { toolRuns.push(args.join(' ')); return { status: 0, out: 'run_tools: fast: 3 file(s), exit 0\n' }; }
+    assert.equal(args[1], '--no-tool-tests', 'the tool tests are not run after every lane');
+    lints.push(readFileSync(args[2].slice('--scope='.length), 'utf8').trim());
+    return lints.length === 2 ? { status: 1, out: 'ok   layers\nFAIL gd-size\n     project/c.gd: 301 lines\n' } : { status: 0, out: 'lint: all pass\n' };
+  };
+  const log = say();
+  const code = rehearse(['--night=n3', '--lanes=gfx,foes,cars,rivet'], { ...log, here: r.main, run, tmp, pid: 77, env: {} });
+  assert.equal(code, 1, log.lines.join('\n'));
+  assert.ok(log.lines.includes('rehearse: n3-gfx: merge clean, lint green'), log.lines.join('\n'));
+  assert.ok(log.lines.includes('rehearse: n3-foes: merge CONFLICT (on project/same.gd)'));
+  assert.ok(log.lines.includes('rehearse: n3-cars: merge clean, lint RED (lint: gd-size: project/c.gd: 301 lines)'), log.lines.join('\n'));
+  assert.deepEqual(toolRuns, ['tools/tests/run_tools.mjs --fast'], 'once, on the merged tree');
+  assert.ok(log.lines.includes('rehearse: n3-rivet: merge clean, lint green'));
+  assert.deepEqual(lints, ['project/g.gd\nproject/same.gd', 'project/c.gd', 'project/r.gd'], 'each lint is scoped to what its lane brought');
+  assert.ok(log.lines.includes('rehearse: debt: debt-ratchet: gd_over_200 project/c.gd 0 -> 1'));
+  assert.match(log.lines.at(-1), /^rehearse: WOULD STOP: 3 of 4 lane\(s\) merge; conflict: n3-foes \(project\/same\.gd\); lint red after: n3-cars \(gd-size\); tool tests: green; debt: OVER the baseline \(the merge needs --debt-reason, or shrink what it names\); the rehearsal worktree and branch are removed$/);
+  assert.equal(existsSync(join(tmp, 'gtai-rehearse-n3-77')), false);
+  assert.equal(git(r.main, 'branch', '--list', 'rehearse-*'), '');
+  assert.equal(worktrees(r.main).some((w) => /rehearse/.test(w.path)), false);
+  assert.equal(git(r.int, 'rev-parse', 'HEAD'), intHead, 'the integration branch did not move');
+});
+
+test('rehearse: all green is exit 0; --keep leaves the worktree on its branch; clean lists and removes a rehearsal branch nobody is on', (t) => {
+  const r = nightRepo(t, { gfx: { 'project/g.gd': 'g' } });
+  const tmp = join(r.dir, 'tmp');
+  mkdirSync(tmp);
+  const run = () => ({ status: 0, out: '' });
+  const log = say();
+  assert.equal(rehearse(['--night=n3', '--lanes=gfx', '--lint=off', '--keep'], { ...log, here: r.main, run, tmp, pid: 5, env: {} }), 0, log.lines.join('\n'));
+  assert.match(log.lines.at(-1), /^rehearse: OK: 1 of 1 lane\(s\) merge; tool tests: green; debt: green; kept .*gtai-rehearse-n3-5 on rehearse-n3-5$/);
+  assert.ok(existsSync(join(tmp, 'gtai-rehearse-n3-5', 'project', 'g.gd')));
+  git(r.main, 'worktree', 'remove', '--force', join(tmp, 'gtai-rehearse-n3-5'));
+  const deps = { here: r.main, runs: [], sweepMain: (argv, d) => { d.out('sweep: 0 gtai-* leftover(s), 0 MB, 0 stale'); return 0; } };
+  const dry = say();
+  assert.equal(clean(['--night=n3'], { ...dry, ...deps }), 0);
+  assert.ok(dry.lines.includes("clean: branch rehearse-n3-5 (a rehearsal's, no worktree is on it)"), dry.lines.join('\n'));
+  assert.notEqual(git(r.main, 'branch', '--list', 'rehearse-n3-5'), '');
+  assert.equal(clean(['--night=n3', '--apply'], { ...say(), ...deps }), 0);
+  assert.equal(git(r.main, 'branch', '--list', 'rehearse-n3-5'), '');
+  for (const argv of [[], ['--night=n3'], ['--night=n3', '--lanes=nope'], ['--night=n3', '--lanes=gfx', '--lint=maybe'], ['--night=n3', '--lanes=gfx', '--base=nope']]) {
+    assert.equal(rehearse(argv, { ...say(), here: r.main, run, tmp, pid: 6, env: {} }), 2, argv.join(' '));
+  }
 });

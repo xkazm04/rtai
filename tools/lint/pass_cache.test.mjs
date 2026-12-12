@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { cacheDir, configKey, fileKey, load, partition, save } from './pass_cache.mjs';
-import { cachedTool, skipNote } from './lint.mjs';
+import { cachedTool, skipNote, toolTestEnv } from './lint.mjs';
 
 function root(t, files) {
   const dir = mkdtempSync(join(tmpdir(), 'gtai-test-lintcache-'));
@@ -54,7 +54,8 @@ test('cachedTool: a green run is not repeated; an edit judges that file alone; a
     const red = list.filter((f) => bad.has(f));
     return { name, ok: !red.length, issues: red.map((f) => `${f}:1: Error`) };
   };
-  const opts = (version = 'gdlint 4.5.0') => ({ root: dir, version: () => version, runTool });
+  // `dir` is given: the default follows GTAI_LINT_CACHE_DIR, which the commit hook sets for its lint child.
+  const opts = (version = 'gdlint 4.5.0') => ({ root: dir, dir: join(dir, 'build', 'lint-cache'), version: () => version, runTool });
   const first = cachedTool('gdlint', 'gdlint', [], files, ['gdlintrc'], opts());
   assert.deepEqual([first.ok, first.cached, judged.at(-1)], [true, 0, files]);
   assert.ok(existsSync(join(dir, 'build', 'lint-cache', 'gdlint.json')));
@@ -86,4 +87,9 @@ test('skipNote: says how many files each cached check skipped, and nothing when 
   assert.equal(skipNote([{ name: 'gdformat', cached: 0 }, { name: 'layers' }]), '');
   assert.equal(skipNote([{ name: 'gdformat', cached: 3329 }, { name: 'tool-tests', note: 'not run: nothing a tool test reads changed since they passed at abc' }]),
     ' (gdformat: 3329 file(s) unchanged since they passed; tool-tests not run: nothing a tool test reads changed since they passed at abc; --no-cache judges everything)');
+});
+
+test('the tool tests never inherit the hook\'s lint cache or its GIT_* variables', () => {
+  const env = toolTestEnv({ PATH: 'p', GIT_DIR: 'x', git_index_file: 'y', GTAI_LINT_CACHE_DIR: 'C:/lane/build/lint-cache', GTAI_CAP_STATUS: 's' });
+  assert.deepEqual(env, { PATH: 'p', GTAI_CAP_STATUS: 's' });
 });

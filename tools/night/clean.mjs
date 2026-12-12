@@ -5,6 +5,7 @@
 //          them); with --lanes also those in the lane worktrees. --apply ends each process tree.
 //   temp   the gtai-* leftovers in Temp (tools/merge/sweep.mjs): stale = older than --older (default 60
 //          min) and owned by no live process; --apply removes them and prunes git's worktree list.
+//   branch `rehearse-<night>-*` branches no worktree is on (a killed `night rehearse`); --apply deletes them.
 //   avi    raw captures (*.avi) under the night worktrees' build/ folders, older than --older: a film
 //          deletes its avi after a good encode, a killed one leaves gigabytes. --apply deletes them.
 // Without --apply nothing is changed (a dry run is the default). Only pids from the ledger are ended,
@@ -76,6 +77,10 @@ export function main(argv, { out = console.log, err = console.error, here = film
     if (apply) { try { rmSync(c.path, { force: true }); aviGone++; done = ' REMOVED'; } catch (e) { done = ` NOT REMOVED (${e.code ?? e.message})`; } }
     out(`clean: avi   ${String(mb).padStart(6)} MB ${ago(c.ageMin * 60000)} old ${c.path}${done}`);
   }
+  // A rehearsal that was killed leaves its branch (its worktree is a Temp leftover the sweep takes).
+  const held = new Set(trees.all.map((w) => w.branch));
+  const stale = run(here, ['for-each-ref', '--format=%(refname:short)', `refs/heads/rehearse-${f.night}-*`]).stdout.split('\n').filter((b) => b && !held.has(b));
+  for (const b of stale) out(`clean: branch ${b} (a rehearsal's, no worktree is on it)${apply ? (run(here, ['branch', '-D', b]).ok ? ' REMOVED' : ' NOT REMOVED') : ''}`);
   const temp = (sweepLines.at(-1) ?? 'sweep: nothing').replace(/^sweep: /, '');
   out(`clean: ${apply ? 'DONE' : 'DRY RUN'}: ${inTree(mine).length} Godot run(s)${apply ? ` (${ended} ended)` : ''}; temp: ${temp}; `
     + `${captures.length} raw avi older than ${older} min, ${aviMb} MB${apply ? ` (${aviGone} removed)` : ''}${apply ? '' : '; --apply removes what is listed as stale'}`);

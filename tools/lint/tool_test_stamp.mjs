@@ -35,16 +35,24 @@ export function treeState(root) {
   } catch { return null; }
 }
 
-/** Paths that differ between two states (committed between the HEADs, or dirty with other bytes), or null. */
+const sha1File = (root, p) => { try { return createHash('sha1').update(readFileSync(join(root, p))).digest('hex'); } catch { return 'gone'; } };
+
+/** Paths that differ between two states (committed between the HEADs, or dirty with other bytes), or null.
+ *  A file that was dirty then and is committed now with the very same bytes is no change: committing
+ *  what the tests passed on must not make them run again. */
 export function changedSince(saved, now, root) {
   if (!saved?.dirty || !now?.dirty) return null;
-  const out = new Set();
+  const seen = new Set([...Object.keys(saved.dirty), ...Object.keys(now.dirty)]);
   if (saved.head !== now.head) {
-    try { for (const p of gitIn(root)('diff', '--name-only', saved.head, now.head).split('\n')) if (p.trim()) out.add(p.trim()); }
+    try { for (const p of gitIn(root)('diff', '--name-only', saved.head, now.head).split('\n')) if (p.trim()) seen.add(p.trim()); }
     catch { return null; }
   }
-  for (const p of new Set([...Object.keys(saved.dirty), ...Object.keys(now.dirty)])) if (saved.dirty[p] !== now.dirty[p]) out.add(p);
-  return [...out].sort();
+  const changed = (p) => {
+    const then = saved.dirty[p];
+    if (then === undefined) return true; // clean then: it is dirty now, or a commit since changed it
+    return then !== (now.dirty[p] ?? sha1File(root, p));
+  };
+  return [...seen].filter(changed).sort();
 }
 
 /** {skip, reason, state}: `state` is the tree as it is now, to save if the tests then pass. */

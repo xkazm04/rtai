@@ -689,12 +689,13 @@ Use `node tools/film/ghost_films.mjs --all --look=spectral --out=build/ghosts --
 ## The night run: `tools/night/`, `tools/native/`, the Temp sweep (n39)
 
 A night is a name (`n40`): lanes are the worktrees on `<night>-<lane>` branches, the integration worktree
-is the one on `int-<night>`. Four commands replace the director's hand work; each ends with one verdict
+is the one on `int-<night>`. Five commands replace the director's hand work; each ends with one verdict
 line, changes nothing under `--dry-run` (clean: without `--apply`), and never touches `main`.
 
 ```
 node tools/night/night.mjs setup  --night=n40 --lanes=unify,gfx,foes --int [--base=main] [--reuse=<idle worktree,...>] [--donor=<worktree>] [--dry-run]
 node tools/night/night.mjs status --night=n40                 # per lane: ahead, behind, last commit, dirty, REPORT, DLLs, live runs
+node tools/night/night.mjs rehearse --night=n40 --lanes=unify,gfx,foes [--lint=scoped|full|off] [--keep]   # the merge, on a throwaway worktree
 node tools/night/night.mjs merge  --night=n40 --lanes=unify,gfx,foes [--lint=scoped|full|off] [--debt-reason="<why>"] [--dry-run] [--resume]
 node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
 ```
@@ -703,6 +704,11 @@ node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
   `--reuse` worktree to the new branch (the 1 GB checkout and import cache stay), adds the rest, then runs
   `wt_init` on each and copies fresh DLLs in. It only adds, switches and fast-forwards.
 - **status** defaults `--base` to `int-<night>`, so a merged lane reads 0 ahead. `--json` for a page.
+- **rehearse** really merges every lane, in order, into a throwaway worktree in Temp (branch
+  `rehearse-<night>-<pid>`, both removed at the end) and runs the per-lane lint and the debt check there. It
+  does not stop: a conflicting lane is left out and named, a red lint is recorded, the next lane goes on. One
+  run before the merge window lists everything a person will have to settle; `merge --dry-run` is the 6 s
+  version that sees textual conflicts only.
 - **merge** is `tools/merge/morning.mjs` with the night's steps: per lane `git merge --no-ff`, a conflict stops
   with the files named, then lint (`scoped`: whole-tree checks + gdformat/gdlint on the lane's files; a lane
   that touched `tools/` gets the full lint), then `native` (sync fresh DLLs in, build only if no worktree has
@@ -790,7 +796,7 @@ Moved from AGENTS.md on 2026-12-02 (09 CH-11) to keep AGENTS.md short; the rows 
 | `node tools/native/build.mjs --force --targets=template_debug` (scons underneath, plus the build stamp; `cd native && scons ... tests` for the core tests) | `just native` | builds the CitySim GDExtension (+ `scons tests`: the standalone core tests); then `--import` once so Godot registers it |
 | `node tools/native/build.mjs [--check] [--jobs=4] [--targets=<a,b>] [--force] [--dry-run]` | | builds the DLLs from this tree's `native/` only when they are not fresh, waits for the governor (cpu and ram under 70 %), writes the build stamp; `--check` is one line and exit 0 fresh / 1 stale / 3 unstamped or missing |
 | `node tools/native/sync.mjs [--from=<worktree>] [--to=<worktree,...>] [--dry-run]` | | copies fresh DLLs + stamp into every worktree on the same `native/` (skips other code, reports `IN USE`); exit 3 when the source is not fresh |
-| `node tools/night/night.mjs setup\|status\|merge\|clean --night=<name> ...` | | the night run: lane worktrees from a base, the lanes' table, the ordered merge with lint per lane + unit/scenario gate + debt fold, and the cleanup (section above) |
+| `node tools/night/night.mjs setup\|status\|rehearse\|merge\|clean --night=<name> ...` | | the night run: lane worktrees from a base, the lanes' table, a rehearsal of the merge on a throwaway worktree, the ordered merge with lint per lane + unit/scenario gate + debt fold, and the cleanup (section above) |
 | `node tools/merge/sweep.mjs [--older=<minutes>] [--apply]` | | `gtai-*` Temp leftovers with age, size, owner and verdict; `--apply` removes the stale ones (no live owner, older than `--older`, default 360 min) |
 | `node tools/play/play.mjs [--out=<file.md>] [--shell=powershell\|bash] [--with=<flags>] [--all] [--check]` | | "how to play this build": launch lines for every mode (one per boss), the night's switches, every dev entry, generated from `modes.json`, the flag registry, `bosses.json` and the entries' `KNOWN_FLAGS`; writes `build/play/PLAY.md` |
 | `node tools/tests/run_parity.mjs` | `just parity` | NAT-06 gate: native vs GDScript reference, 1200 steps exact + a planted mutation caught |

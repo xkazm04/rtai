@@ -6,11 +6,12 @@
 //   node tools/night/night.mjs merge --night=n39 --lanes=a,b,c [--int=<worktree>] [--lint=scoped|full|off]
 //     [--steps=merge,native,gates,debt] [--debt-reason="<why>"] [--date=<yyyy-mm-dd>] [--timeout=<min>] [--resume] [--dry-run]
 // --lanes are lane names or branches, in merge order. --int defaults to the worktree on int-<night>.
-//   merge   per lane: `git merge --no-ff`; a conflict STOPS with the files named and what to do with each;
-//           then lint: `scoped` (default) runs the whole-tree checks and gdformat/gdlint on the files the
-//           lane changed (a lane that touched tools/ gets the full lint), `full` the whole lint, `off` none.
+//   merge   per lane: `git merge --no-ff`; a conflict STOPS with the files named and what to do with each
+//           (a data table that conflicts only as text is merged row by row); then lint without the tool
+//           tests: `scoped` (default) runs the whole-tree checks and gdformat/gdlint on the files the
+//           lane changed (a lane that touched tools/ gets every file), `full` the whole lint, `off` none.
 //   native  DLLs that are not this tree's are synced from a worktree that has them fresh, else built.
-//   gates   `run_unit.mjs` then `run_scenarios.mjs`, once.
+//   gates   the tool tests (`run_tools.mjs --all`), `run_unit.mjs`, `run_scenarios.mjs`: each once.
 //   debt    the ratchet; a rise needs --debt-reason (09 CH-06: the merge step folds and tightens).
 // --dry-run changes nothing: it prints the plan and what `git merge-tree` says each lane would conflict on.
 // Logs: <int>/build/merge/logs/<step>.log. Exit: 0 done, 1 stopped at a red step (fix, commit, --resume), 2 refused.
@@ -32,7 +33,8 @@ const red = (text, re) => String(text).split(/\r?\n/).filter((l) => re.test(l)).
 
 /** The lint after one lane's merge: {ok} or {ok: false, advice}. `paths` are what the merge changed. */
 export function lintAfter(ctx, lane, mode, paths) {
-  const args = ['tools/lint/lint.mjs'];
+  // The tool tests run once, in the gates: after every lane they were 2 to 3 minutes each (ten lanes, 25 min).
+  const args = ['tools/lint/lint.mjs', '--no-tool-tests'];
   if (mode === 'scoped') {
     const scope = join(ctx.cwd, 'build', 'merge', `scope-${lane}.txt`);
     // On --resume the lane's merge is already in HEAD's history: the scope written then is the one to re-lint.
@@ -78,12 +80,13 @@ export function nightRunners({ lint = 'scoped', trees = [], fresh = freshness, c
       return STEP_RUNNERS.native(ctx);
     },
     gates: (ctx) => {
-      for (const [name, script, again] of [['unit', 'tools/tests/run_unit.mjs', 'node tools/tests/run_unit.mjs --failed'], ['scenarios', 'tools/tests/run_scenarios.mjs', 'node tools/tests/run_scenarios.mjs --only=<names>']]) {
+      for (const [name, script, again] of [['tool-tests', 'tools/tests/run_tools.mjs', 'node --test <the file named>'], ['unit', 'tools/tests/run_unit.mjs', 'node tools/tests/run_unit.mjs --failed'],
+        ['scenarios', 'tools/tests/run_scenarios.mjs', 'node tools/tests/run_scenarios.mjs --only=<names>']]) {
         if (ctx.done.includes(`gate:${name}`)) continue;
-        const r = ctx.run(name, 'node', [script]);
-        const verdict = red(r.out, /^(unit-tests|scenario-tests):/).at(-1) ?? `${name}: exit ${r.status}`;
+        const r = ctx.run(name, 'node', name === 'tool-tests' ? [script, '--all'] : [script]);
+        const verdict = red(r.out, /^(run_tools|unit-tests|scenario-tests):/).at(-1) ?? `${name}: exit ${r.status}`;
         ctx.out(`merge: ${verdict}`);
-        if (r.status !== 0) return { ok: false, advice: [`STOPPED: the ${name} gate is red; log ${r.log}`, ...red(r.out, /^\s+FAIL /).map((l) => `  ${l.trim()}`),
+        if (r.status !== 0) return { ok: false, advice: [`STOPPED: the ${name} gate is red; log ${r.log}`, ...red(r.out, /^\s+FAIL |^✖ /).map((l) => `  ${l.trim()}`),
           `Re-run the red ones in the integration worktree (${again}); fix, commit, and run again with --resume.`] };
         ctx.mark(`gate:${name}`);
       }

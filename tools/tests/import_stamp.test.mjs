@@ -27,7 +27,9 @@ test('the import is skipped only while HEAD and project/ match the last successf
   assert.match(decide(out, { root, cacheStale: fresh }).reason, /project\/ changed/);
   save(out, root);
   git('add', '.'); git('commit', '-qm', 'b');
-  assert.match(decide(out, { root, cacheStale: fresh }).reason, /project\/ changed since the last import \(project\/b\.png\)/, 'a committed asset is still a changed asset');
+  assert.match(decide(out, { root, cacheStale: fresh }).reason, /^import skipped \(HEAD moved to [0-9a-f]{9}, the files are as the last import left them\)$/, 'committing what was imported is no reason to import again');
+  writeFileSync(join(root, 'project', 'b.png'), 'another asset');
+  assert.match(decide(out, { root, cacheStale: fresh }).reason, /project\/ changed since the last import \(project\/b\.png\)/);
 });
 
 // n39: an import reads assets and the class list, not script bodies or data tables. Measured on a leaf

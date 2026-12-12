@@ -110,3 +110,26 @@ Order: 1 (the build runs in the background, -j4, alone), 2, 3, 4, 5.
   the preview (`--dry-run` builds the merged table into its preview tree with a throwaway index, so the
   third lane is judged on the first two's rows), and `clash.mjs` (no commit-time warning for a row-only
   conflict). Tests: 6 pure, 2 end to end on real repos (three lanes into one gap; same value two ways), 1 clash.
+- 23:21 commit bd58621d0 (table merge, `just native`). Hook 10.4 s.
+- 23:22 smoke of three generated play lines through the dev front door, headless, 240 frames: survival exit
+  0; the gauntlet launches with 0 script errors and exits 1 on its own "headless tick cap reached" (nobody
+  played); the arena line is refused by the front door in THIS lane only, because no script here reads
+  `--n39` yet (masters `20`). The page prints direct Godot lines, which the game accepts.
+- 23:23 lanes now have commits (22 ahead of int). `merge --dry-run`: every lane merges without a person, 6 s.
+
+## Cycle 6 (23:24 - ): rehearse the merge
+
+- `night rehearse`: the real merges, in order, on a throwaway worktree in Temp (branch `rehearse-<night>-<pid>`,
+  not an `n39-*` name so the lanes' commit-time clash check does not see it), the per-lane lint, then the
+  debt check; it goes on past a conflict (lane left out, named) and past a red lint. 2 tests.
+- 23:27 first real run, and it found two things in MY work within two lanes; stopped it by hand (pid 10300,
+  mine), removed its worktree and branch:
+  1. every lane's lint ran the fast tool tier (a data table is a tool-test input and every lane adds a flag
+     row): about 3 min per lane, 25-30 min of a 45 min merge. Now `lint --no-tool-tests` after each lane and
+     the tool tests once in the gates (merge) / once at the end (rehearse).
+  2. `pass_cache.test.mjs` failed inside the rehearsal: it inherited `GTAI_LINT_CACHE_DIR` and wrote into the
+     caller's cache instead of its temp folder. The commit hook sets the same variable, so the next tooling
+     commit whose hook really ran the tool tests would have gone red on my own test. The test now names its
+     folder, and lint strips the variable from the tool tests' environment (`toolTestEnv`, tested).
+- Also: a file committed with the bytes the tool tests passed on (or the size/mtime the import saw) no longer
+  counts as changed in either stamp: a commit after a green lint does not cost the next lint its tool tests.

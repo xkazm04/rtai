@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // The lint job (TST-04 job 1): every check runs; exit 1 if any fails.
-//   node tools/lint/lint.mjs [--json] [--timing] [--no-cache] [--scope=<file of staged paths>]   (--scope: tools/lint/scope.mjs)
+//   node tools/lint/lint.mjs [--json] [--timing] [--no-cache] [--no-tool-tests] [--scope=<file of staged paths>]   (--scope: tools/lint/scope.mjs)
+// --no-tool-tests is for a caller that runs them itself, once (the night merge lints after every lane).
 // gdformat and gdlint skip a file that passed with the same bytes, tool version and rc files
 // (tools/lint/pass_cache.mjs, n39); --no-cache judges every file. The gates (runLint() from
 // tools/evidence/run.mjs) never use the cache.
@@ -187,6 +188,9 @@ function autoloadBudget() {
  *  GIT_INDEX_FILE, so a tool test running `git -C <tmp>` would commit into THIS repo and re-init its
  *  shared config (it did, n11 tools 01:39: core.bare=true broke the main checkout). */
 export const withoutGitEnv = (env = process.env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^GIT_/i.test(k)));
+/** The tool tests' environment: no GIT_* of a hook, and not the caller's lint cache (a test that lints must
+ *  use its own temp folder: with the hook's GTAI_LINT_CACHE_DIR inherited, pass_cache.test.mjs wrote into the real one). */
+export const toolTestEnv = (env = process.env) => Object.fromEntries(Object.entries(withoutGitEnv(env)).filter(([k]) => k !== 'GTAI_LINT_CACHE_DIR'));
 
 /** The tool tests lint runs (09 CH-05b): EVERY tools/**\/*.test.mjs, tiered by tools/tests/tool_tiers.json.
  *  The commit hook (a --scope run) takes the fast tier; a full lint (gates, evidence) takes fast + slow. */
@@ -222,7 +226,7 @@ export const skipNote = (checks) => {
   return notes.length ? ` (${notes.join('; ')}; --no-cache judges everything)` : '';
 };
 
-export function runLint(scope = null, { toolTier = 'all', cache = false } = {}) {
+export function runLint(scope = null, { toolTier = 'all', cache = false, toolTests = true } = {}) {
   const all = ownGdFiles().map(rel);
   const gd = scope ? scope.gd : all;
   const node = process.execPath;
@@ -247,12 +251,13 @@ export function runLint(scope = null, { toolTier = 'all', cache = false } = {}) 
     () => tool('achievements-drift', node, [gen, '--check']),
     () => runPlugins(PLUGINS, { scope, root: ROOT }),
     ...(scope && !scope.toolTests ? [] : [() => {
+      if (!toolTests) return { name: 'tool-tests', ok: true, issues: [], note: 'not run: --no-tool-tests' };
       const files = toolTestFiles(toolTier);
       // Only the full lint asks the stamp: a scoped (hook) run was already narrowed by its staged paths.
       const d = cache && !scope ? toolStamp.decide(cacheDir(ROOT), { root: ROOT, tier: toolTier, allGd: all,
         inputs: toolTestInputs(files.map((f) => readFileSync(join(ROOT, f), 'utf8'))) }) : null;
       if (d?.skip) return { name: 'tool-tests', ok: true, issues: [], note: `not run: ${d.reason}` };
-      const r = tool('tool-tests', node, ['--test', '--test-reporter=spec', ...conc, ...files], null, withoutGitEnv());
+      const r = tool('tool-tests', node, ['--test', '--test-reporter=spec', ...conc, ...files], null, toolTestEnv());
       if (d && r.ok) toolStamp.save(cacheDir(ROOT), d.state, toolTier);
       return r;
     }]),
@@ -268,7 +273,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { scope, line } = scopeOf(process.argv);
   if (line) console.log(line);
   // the commit hook always passes --scope (even when it widens to a full lint): it runs the fast tier
-  const result = runLint(scope, { toolTier: process.argv.some((a) => a.startsWith('--scope=')) ? 'fast' : 'all', cache: !process.argv.includes('--no-cache') });
+  const result = runLint(scope, { toolTier: process.argv.some((a) => a.startsWith('--scope=')) ? 'fast' : 'all', cache: !process.argv.includes('--no-cache'),
+    toolTests: !process.argv.includes('--no-tool-tests') });
   if (process.argv.includes('--json')) {
     console.log(JSON.stringify(result, null, 2));
   } else {

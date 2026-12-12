@@ -46,17 +46,25 @@ export function currentStamp(root = ROOT) {
   }
 }
 
+const statOf = (root, p) => { try { const st = statSync(join(root, p)); return `${st.size}:${Math.round(st.mtimeMs)}`; } catch { return '-'; } };
+const sizeTime = (entry) => String(entry).slice(3);
+
 /** The project/ paths that differ between two stamps (committed between their HEADs, or dirty in one
- *  and not the same in the other), or null when that cannot be known. */
+ *  and not the same in the other), or null when that cannot be known. A file that was dirty at the last
+ *  import and is committed now with the same size and mtime is no change (a commit does not rewrite it). */
 export function changedSince(saved, now, root = ROOT) {
   if (!saved?.dirty || !now?.dirty) return null;
-  const out = new Set();
+  const seen = new Set([...Object.keys(saved.dirty), ...Object.keys(now.dirty)]);
   if (saved.head !== now.head) {
-    try { for (const p of gitIn(root)('diff', '--name-only', saved.head, now.head, '--', 'project').split('\n')) if (p.trim()) out.add(p.trim()); }
+    try { for (const p of gitIn(root)('diff', '--name-only', saved.head, now.head, '--', 'project').split('\n')) if (p.trim()) seen.add(p.trim()); }
     catch { return null; }
   }
-  for (const p of new Set([...Object.keys(saved.dirty), ...Object.keys(now.dirty)])) if (saved.dirty[p] !== now.dirty[p]) out.add(p);
-  return [...out].sort();
+  const changed = (p) => {
+    const then = saved.dirty[p];
+    if (then === undefined) return true; // clean at the last import: dirty now, or a commit since changed it
+    return sizeTime(then) !== (now.dirty[p] === undefined ? statOf(root, p) : sizeTime(now.dirty[p]));
+  };
+  return [...seen].filter(changed).sort();
 }
 
 /** {skip, reason}: skip when the saved stamp equals the current one, or differs only by paths an import
@@ -82,6 +90,7 @@ export function decide(outDir, { root = ROOT, project = PROJECT, force = false, 
   }
   const cache = cacheStale();
   if (cache.stale) return { skip: false, reason: `class cache stale: ${cache.reason}` };
+  if (blind?.length === 0) return { skip: true, reason: `import skipped (HEAD moved to ${now.head.slice(0, 9)}, the files are as the last import left them)` };
   if (blind) return { skip: true, reason: `import skipped (only scripts and data tables changed since the last import: ${blind.length} file(s); class cache fresh)` };
   return { skip: true, reason: `import skipped (stamp ${now.head.slice(0, 9)}, tree unchanged)` };
 }
