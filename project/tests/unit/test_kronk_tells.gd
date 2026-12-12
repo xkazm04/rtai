@@ -97,3 +97,19 @@ func test_a_reaction_snaps_his_trunk_at_rivet_at_the_tell_start() -> void:
 	var snap: Vector3 = KronkCarriage.of(_fight, Vector2.LEFT)
 	var k: float = 1.0 - 1.0 / KronkCarriage.NOTICE_TICKS
 	assert_almost_eq((snap - plain).x, KronkCarriage.NOTICE_PX * k, 0.01, "at Rivet: I saw that")
+
+
+func test_the_hitch_is_heard_once_and_he_tugs_at_the_stuck_magnet() -> void:
+	var beats: KronkBeats = KronkBeats.new()
+	beats.sound = autofree(KronkSound.new())  # no service: it only counts what was asked
+	_tell(&"magnet_slam", Vector2(8.0, 0.0))
+	while _fight.state == BossFight.State.WINDUP:
+		beats.watch(_fight, _moves)
+		_step(Vector2(8.0, 0.0))
+	var clanks: int = beats.sound.asked.get(KronkSound.HITCH, 0)
+	assert_eq(clanks, 1, "one clank at the lock")
+	while not _moves.magnet.stuck:
+		_step(Vector2(20.0, 0.0))
+	var tug: Vector3 = KronkCarriage.of(_fight, Vector2.LEFT)
+	var to: Vector2 = (_fight.origin - _fight.body.pos).normalized()
+	assert_gt(Vector2(tug.x, tug.y).dot(to), 0.0, "he leans after the magnet")

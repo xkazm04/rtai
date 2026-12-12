@@ -22,6 +22,8 @@ var _landed: int = -1
 var _hit: int = -1
 var _jams: int = 0
 var _blow: int = -1
+## The tell whose hitch was heard (its start tick), so it clanks once.
+var _hitched: int = -1
 
 
 func watch(f: BossFight, moves: KronkMoves) -> void:
@@ -33,6 +35,7 @@ func watch(f: BossFight, moves: KronkMoves) -> void:
 	_state = f.state
 	if moves == null:
 		return
+	_hitch(f, now)
 	if moves.stride.landed_tick > _landed:  # the lurch comes down on both feet
 		_landed = moves.stride.landed_tick
 		var heavy: float = STOMP if moves.stride.quake_r > 0.0 else KronkSteps.HEAVY
@@ -49,6 +52,18 @@ func watch(f: BossFight, moves: KronkMoves) -> void:
 	if moves.magnet.jams > _jams:
 		_jams = moves.magnet.jams
 		_cue(KronkSound.JAM, moves.magnet.body.pos, now)
+
+
+## The hunting ring stops following Rivet (KronkPoses.hitch_at): the cable clanks once, at the
+## magnet.
+func _hitch(f: BossFight, now: int) -> void:
+	var lock: int = KronkPoses.hitch_at(f)
+	var start: int = now - f.t
+	if f.state != BossFight.State.WINDUP or lock <= 0 or f.t < lock or _hitched == start:
+		return
+	_hitched = start
+	var m: Vector3 = KronkPoses.magnet(f)
+	_cue(KronkSound.HITCH, Vector2(m.x, m.y), now)
 
 
 ## One footfall of the walk at `at`.

@@ -216,8 +216,8 @@ He keeps 8 m of headroom at the street's far edge so the body stays under the bo
 wind-up, at 9 m/s and led by his motion for the time left to the drop, until `lock_s` before the drop: slam
 0.7 s, delayed slam 0.85 s, twin 0.55 s. From then on it is fixed (d8 at the lock). The magnet hangs low over
 the hunting ring with its shadow exactly under it. On the lock tick it hitches 3.2 m up its cable and shudders
-until it drops: that is the "move now". The jab and the sweep aim at Rivet until 0.3 / 0.35 s before their
-blow; bosses.json's `aim_lock_at_windup` froze them on the first tick. A tell whose target got 1.5 m past its
+until it drops: that is the "move now". The jab aims at Rivet until 0.3 s before its blow; bosses.json's `aim_lock_at_windup` froze them on the first tick. (The sweep tracked too for one cycle:
+it then landed 28 of 31 times on the kite bot and the orbit bot stopped winning, so it keeps its n37 led aim.) A tell whose target got 1.5 m past its
 reach before the lock is dropped, and he goes on to his walk, lurch or pull. Through a tell (before its lock) he
 walks on at half his pace while Rivet is beyond keep_m. In a recovery he turns to Rivet at half his rate, and
 walks on once the magnet is out of the ground. Against the human bot he stood still 0.67 of his live time
@@ -236,3 +236,20 @@ hangs.
 **His own legs** (`art/kronk_legs.png`, generated, `steam/ai-provenance/2026-12.jsonl`): heavy riveted pillars
 with striped stamp feet, in the war machine sheet's layout. The planted foot is within 0.5 px of the old
 sheet's, so the measured stride (`KronkGait`) still holds. They are drawn in their own colours.
+
+**Defence pays on him** (gap 4). The duel's stance (`kronk.json duel.stance`, laid over his bosses.json row
+under the brain only): a free blade hit drains 0.6 of its damage, a hit in the punish window 2.5 times that,
+and a parry 22 of his 44. Two parries break him; a stream of hits wears him down slowly. A parried blow
+staggers him (`press.reel_s` 0.8): his recovery is set back 0.8 s, all of it the punish window. He rocks back
+off the blow and neither turns nor walks while he reels. With this the perfect duel bot beats him fastest
+(66.6 s against the human bot's 80.1 s). Before this, the two were within 3 s of each other in every build.
+
+**His reads show.** A tell picked as an instant reaction starts with his trunk snapping 26 px at Rivet over
+0.2 s ("I saw that") before it draws back into the blow.
+
+**The storm bound is told by his body.** With the floor zones off there is no landing ring. The storm's crouch
+is 0.35 s (`storm.crouch_s`; the yard's is 0.2 s), and his trunk leans 34 px toward the landing spot through it.
+
+**Rivet behind him** (`KronkXray`): the 8 m body no longer turns into a ghost when Rivet is up the floor
+behind it (it faded 55 %; now 25 %). Rivet is drawn over him as the arena's occlusion silhouette (ink with a
+cream rim).

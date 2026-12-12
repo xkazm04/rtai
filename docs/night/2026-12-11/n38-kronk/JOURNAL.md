@@ -182,3 +182,38 @@ Design idea: use the arena's own occlusion language instead of erasing the boss.
 Rivet over the giant as `PropOcclusion`'s ink silhouette with its cream rim, as strong as he is hidden. The body
 now fades only 25 % (`KronkCarriage.SEE_THROUGH` 0.55 -> 0.25). Rejected: cutting a hole in the body around
 Rivet. It reads as a bug, and it would need a mask the two-quad drawing does not have.
+
+Film `build/film/c5-duel` against `c4-duel` at the same seed (`gtai-masters/n38/kronk/b1_...png`): at t444 the
+giant was a pale ghost. Now he is solid, and Rivet is drawn over him. Kept. The first c5 film failed on a parse
+error in `KronkXray` (two discarded return values): the unit tests never load the body view. Fixed in the next
+commit. From here on, every view change gets a film before its numbers.
+
+## 03:00 flank bots on the current build, and what costs a kiter (n38-c5f, n38-c5foff, seeds 1-2)
+
+| bot | base (n37-finalf) | c5f (press on) | c5foff (press off) |
+|---|---|---|---|
+| kite | 1/2, 245 taken, 3 deaths | 1/2, 395, 6 | 1/2, 318.5, 5 |
+| orbit | 2/2, 187.5, 1 | **0/2**, 460, 7 | - |
+
+The press's share is the sweep: against the kiter it landed 28 of 31 with the press on and 13 of 31 with it off.
+Tracking a 200-degree, 9.5 m fan until 0.35 s before the blow makes it nearly certain against anyone in range,
+and the orbit bot (whose habit raises the sweep's weight) stopped winning. That breaks "kiting is the slow way",
+and orbiting became a death trap instead of a weak strategy. The rest of the kite cost (245 -> 318.5 with the
+press off) is the stance and seed noise. I did not chase it further.
+
+## 03:10 cycle 6: his reads show; the sweep keeps its led aim (commit d1630a818)
+
+- `crane_sweep` is out of `press.lock_s`: it keeps its n37 led aim, fixed at the pick. The jab still tracks.
+- Design idea for gap 2's "reads show on screen": when a tell is picked as an instant reaction
+  (`BossBrain.why == REACTION`), his trunk snaps 26 px at Rivet over 0.2 s and then draws back into the blow
+  (`KronkCarriage._notice`). It is a flinch of attention you can learn to read: "he saw that".
+- Numbers n38-c6, c4 in brackets:
+  - duel: ttk 67.5 (66.6), taken 32.2.
+  - humanduel: ttk 70.4 (80.1), taken 174.5 (193.1), 4 deaths.
+  - Part of c4's 13.5 s gap between the defender and the human bot was the tracked sweep punishing the human
+    bot. Now the defender is faster by 3 s, which is within seed noise on 3 seeds. Honest result: defence pays in
+    stance and in damage taken (32 against 175), but not clearly in time.
+  - Flank bots n38-c6f, base in brackets:
+    - kite: 1/2, taken 255 (245), 3 deaths (3). Back to the slow way.
+    - orbit: 2/2, ttk 223 (197.6), taken 269 (187.5), 3 deaths (1). Harder, but it wins again.
+- Film `build/film/c6-human` passes (the reaction snap parses and draws).
