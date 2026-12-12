@@ -301,3 +301,22 @@ Servo (4/12 picks answer a Rivet behind, want >= 7): the c2 pivot whipped him ro
 answer. Fix: the pivot fires at the flank only (`read.behind` -> no pivot), 10/12. The other 3 failures are the
 known city tests (native DLLs).
 
+c11 orbit, seeds 1-6 (`n38-c11orbit-servo.json`): **1/6 downed** (197.6 s), taken 366, 18 deaths (3 a fight).
+c9 on the same seeds: 4/6 downed, about 2.8 deaths a fight. The circler is answered by his own moves again.
+
+c11 hug and kite (`n38-c11flank-servo.json`, seeds 1-2): hug 1/2 at 203 s (572 taken, 10 deaths), kite **0/2** (328,
+6 deaths). c11 duel bots (seeds 1-2 only: the seed-3 runs died with the batch's shell, no feel file written;
+`build/bosses/n38-c11`): duel 64.6 s, taken 72, 0 deaths; humanduel 84.7 s, taken 232, 4 deaths (c9 on seeds 1-2:
+86.5 s, 258, 4). Answer telemetry over those 4 fights: 27 parries rocked him, 33 breaths of which 28 were caught by
+a close hit, 94 locks led Rivet's motion, 7 pivots, 1 tell dropped.
+
+## Close-out (06:40-07:15)
+
+- Final films (cycle 11 build): `gtai-masters/n38/servo/final_full_fight_humanduel_32.mp4` (seed 1, to his defeat,
+  zones off) and `orbit_before_after_32.mp4` (base | final, seed 1 circler). `frames.json` lists every keeper.
+- Scenarios: 71 of 71 pass (no digest moved; everything is under `--boss-brain` or render only).
+- Full unit suite: 6543 passed, 3 failed, 2 skipped. The 3 are the known city tests (`test_city_cop_fire`
+  told-rounds parity, `test_city_police_run` x2): the slot's native DLLs are older than `native/` (common.md).
+- Snapshots used for measuring (`%TEMP%/gtai-n38s*`) removed at the end.
+- REPORT.md: the harness refused to let me write it; the report is my final message.
+

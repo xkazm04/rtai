@@ -328,3 +328,19 @@ Over every n38 run against the circling bot the swipe landed 0 of 50-97 tries an
 told in front and a Rivet circling at 8.5 m is never there. They now get rarer as the `orbit` habit rises
 (`answers.orbit` -0.7 each); the vault's weight against it doubles (1 -> 2: it lands about one try in three), and
 the led dash's falls (2 -> 0.5: 0-4 of 13-47).
+
+### 10.6 Measured (n38, `node tools/bosses/numbers.mjs`, `--boss-brain=on --duel-kit=on --stance=on`, zones off)
+
+Base = the n37 final (`evidence/bosses/n38-base-servo.json`; its flank rows are the n37 c4 evidence, the same code).
+Final = cycle 11 (`evidence/bosses/n38-c11orbit-servo.json`, `n38-c11flank-servo.json`; the duel bots' seed-3 runs
+were lost, so their final row is seeds 1-2 and the 3-seed row is cycle 9, which matches cycle 11 on seeds 1-2).
+"Still in tell" is `ServoStill`: the share of close-in tell ticks his body did not move.
+
+| bot | base | final |
+|---|---|---|
+| duel (1-3, c9) | 3/3, 64.3 s, taken 108, 1 death, still in tell 36 % | 3/3, 64.8 s, taken 74, 0 deaths, still in tell 31 % |
+| humanduel (1-3, c9) | 3/3, 79.9 s, taken 214, 4 deaths, still in tell 42 % | 3/3, 90.6 s, taken 297, 7 deaths, still in tell 33 % |
+| duel / humanduel (1-2, c11) | - | 64.6 s, 72, 0 / 84.7 s, 232, 4 |
+| orbit | 0/2 (1-2), taken 303, 5 deaths | 1/6 (1-6) at 198 s, 18 deaths in 6 fights |
+| hug (1-2) | 2/2 at 203 s, 407, 6 deaths | 1/2 at 203 s, 572, 10 deaths |
+| kite (1-2) | 1/2 at 237 s, 263, 4 deaths | 0/2, 328, 6 deaths |
