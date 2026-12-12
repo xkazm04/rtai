@@ -26,9 +26,10 @@ var lost_out: int = 0
 var lock_longest: int = 0
 var locks_over_2s: int = 0
 ## Why each idle-in-reach tick stood: the picker's gap after a blow not over yet (`gap`), every row
-## that fits Rivet's distance still on its cooldown (`cooldown`), or a row was free and nothing
-## started (`free`: the boss script held the pick, a dash, or the roll gave nothing).
-var idle_why: Dictionary[StringName, int] = {&"gap": 0, &"cooldown": 0, &"free": 0}
+## that fits Rivet's distance still on its cooldown (`cooldown`), a row free but the pick held
+## (`held`: the boss script's holds_pick, a turn or a dash of the mover), or a row free and nothing
+## started (`free`: the roll gave nothing).
+var idle_why: Dictionary[StringName, int] = {&"gap": 0, &"cooldown": 0, &"held": 0, &"free": 0}
 var _pos: Vector2 = Vector2.INF
 var _facing: Vector2 = Vector2.ZERO
 var _hp: float = -1.0
@@ -84,8 +85,13 @@ static func why_idle(f: BossFight, dist: float) -> StringName:
 	for id: StringName in f.spec.phases[f.phase].attacks:
 		var a: BossAttack = f.spec.attacks.get(id)
 		if a != null and a.fits(dist) and f.now() >= f.ready_at.get(id, 0):
-			return &"free"
+			return &"held" if held(f) else &"free"
 	return &"cooldown"
+
+
+## The pick is held this tick: the boss script's own hold, or the mover's turn or dash (pure reads).
+static func held(f: BossFight) -> bool:
+	return f.brain != null and (f.brain.mover.dashing() or f.moves.holds_pick(f, f.brain))
 
 
 ## A hit (his hp fell) with Rivet `near` extends or starts a lock; a tell begun, a gap past

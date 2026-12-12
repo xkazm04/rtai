@@ -15,8 +15,8 @@ telemetry only, never hashed, on with `--boss-brain` on or off) measures it:
 | `longest lock s`, `locks > 2 s` (n38) | the longest run of hits on the boss, each within 0.5 s of the last and with Rivet inside one of his attack bands (rounds from out of reach are a chase), in which he begins no tell (a break or phase change ends it): a stream he cannot answer (gap 4); and how many such runs passed 2 s |
 
 `idle why` (n38) splits the idle-in-reach ticks by cause: `gap` (the picker's gap after a blow is not over),
-`cooldown` (every row that fits Rivet's distance is cooling down), `free` (a row was free and nothing started:
-the boss script held the pick, a dash, or the roll gave nothing). It says which lever a boss lane should pull:
+`cooldown` (every row that fits Rivet's distance is cooling down), `held` (a row was free but the boss script's
+`holds_pick`, the mover's turn or a dash held the pick), `free` (a row was free and nothing started). It says which lever a boss lane should pull:
 footwork during the gap, more rows for that band, or the script's own hold.
 
 `BossGaps` (`project/features/bosses/brain/boss_gaps.gd`) counts them, `tools/bosses/feel.mjs`

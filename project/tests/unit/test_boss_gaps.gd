@@ -128,5 +128,13 @@ func test_idle_ticks_are_split_by_why() -> void:
 	f.t = 100000
 	for i: int in 5:
 		g.step(f, rivet)
-	assert_eq(g.idle_why[&"free"], 5)
+	assert_eq(g.idle_why[&"free"] + g.idle_why[&"held"], 5)
 	assert_eq(g.idle_in, 5)
+
+
+func test_a_held_pick_is_told_from_a_free_one() -> void:
+	f.brain = BossBrain.new(f, RngRegistry.new(3).stream(&"t"))
+	f.t = 100000
+	assert_eq(BossGaps.why_idle(f, near_m), &"free")
+	f.brain.mover.hold = true
+	assert_eq(BossGaps.why_idle(f, near_m), &"held")
