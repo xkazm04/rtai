@@ -144,3 +144,26 @@ next pick still waits to 144. The film runner reports resource leaks on exit
 both before and after, no script error. New read-only probe counters took
 dev_loc 168 → 205 in the ledger. Unit 2280, lint 22, scenarios 44 green.
 Next, 4620 of Servo's 5557 in-band still kite ticks had blocked sight.
+
+### Cycle 6 — spend a blind recovery looking for a way round
+
+05:40. Servo kite seed 1 at 132–186, backed up to the crates under bay one.
+The nose turns from −170 to −43 but the body stays at (3,15) the whole time.
+Rechecked both seeds with a split. Of 4620 blind still ticks, 3183 are on
+the floor, 1437 outside. The route code only runs during IDLE. Recovery
+explicitly stands when blind. Keep the floor guard, take the recovery step
+towards an available corner and give the player space to return otherwise.
+Clamp the correction when a previous committed move ended against cover.
+
+06:24. Kept the turn around cover. Same 132–186, Servo now walks 2.5 m
+along the face of the crates and still starts the swipe at 187. In-band still
+time in the three styles (two seeds) 24 / 38 / 20 → 3 / 8 / 9 percent. Kite
+returns 86 → 93 percent. Human wins twice with 6 deaths total, return ticks
+45 → 75 and prompt 27 → 6 percent in only 16 departures. There is still a
+price to chasing a player off the floor. The distinction between hand and
+machine matters here. Neither ranged bot won this pair.
+Moved routing and its tests out of walk to keep file sizes down. Identical
+960-frame probe before and after the split. Corrected an exact float comparison
+on a crate edge. All 27 focused, 2283 changed tests, 22 lint checks and 44
+scenarios passed. Next look for the worst remaining wait and whether the
+human still gets a real chance to change the outcome after seeing a turn.

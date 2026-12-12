@@ -48,7 +48,7 @@ func step(stage: ArenaStage, tick: int) -> void:
 	var d: Vector2 = r.pos - f.body.pos
 	if _pos != Vector2.INF:
 		_action(f, hand, shot)
-		_wait(f, d.length())
+		_wait(f, d.length(), r.pos)
 		_flight(f, d, tick)
 	_move = f.body.pos - _pos if _pos != Vector2.INF else Vector2.ZERO
 	_blow(f, r)
@@ -80,7 +80,7 @@ func _action(f: BossFight, hand: bool, shot: bool) -> void:
 			_add("quick")
 
 
-func _wait(f: BossFight, dist: float) -> void:
+func _wait(f: BossFight, dist: float, at: Vector2) -> void:
 	if f.dazed > 0 or f.state not in BossMeter.BETWEEN:
 		return
 	for id: StringName in f.spec.phases[f.phase].attacks:
@@ -91,7 +91,7 @@ func _wait(f: BossFight, dist: float) -> void:
 			if f.body.pos.distance_to(_pos) < STEP_M and absf(_face.angle_to(f.body.facing)) < TURN:
 				_add(kind + "_still")
 				if f.brain.seen.los_blocked:
-					_add("blind_still")
+					_add("blind_floor" if boss.bounds.has_point(at) else "blind_outside")
 				elif f.brain.mover.hold:
 					_add("held_still")
 				elif BossTrackSpot.riding(f):
