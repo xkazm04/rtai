@@ -12,6 +12,18 @@ const DISC_M: float = 1.5
 ## The claw arm's rest reach and side angle.
 const CLAW_REST_M: float = 2.8
 const CLAW_SIDE: float = 0.9
+## The hunting magnet (KronkPress): how high it hangs over the ring while it follows Rivet, how
+## far its cable hitches it up at the lock and over how many ticks, and its shudder (m).
+const HUNT_H_M: float = 3.4
+const HITCH_M: float = 3.2
+const HITCH_TICKS: float = 6.0
+const SHUDDER_M: float = 0.12
+## The stomp hoists the magnet this far up (m) out of the way of his feet.
+const STOMP_HOIST_M: float = 2.4
+## The backhand's wind-up: the claw goes across his body to the far side, behind his shoulder
+## (radians off the aim, toward the side it swings from) and this far out (m).
+const BACKHAND_WIND: float = 2.1
+const BACKHAND_M: float = 2.6
 
 
 ## Where the magnet hangs now: ground x, y (m) and its height (m), from the attack's tell.
@@ -29,7 +41,11 @@ static func magnet(f: BossFight) -> Vector3:
 		return Vector3(rest.x, rest.y, REST_H_M)
 	var k: float = clampf(float(f.t) / float(maxi(a.windup, 1)), 0.0, 1.0)
 	var back: float = clampf(float(f.t) / float(maxi(a.recovery, 1)), 0.0, 1.0)
+	if a.shape == BossAttack.Shape.CIRCLE and f.origin.distance_to(f.body.pos) < 0.5:
+		return _stomp(rest, k, s)  # the stomp: his feet do it, the magnet goes up out of the way
 	if a.shape == BossAttack.Shape.CIRCLE:  # the slam: over the ring, then down on it
+		if s == BossFight.State.WINDUP and hitch_at(f) > 0:
+			return _hunt(f, rest, k, hitch_at(f))
 		if s == BossFight.State.WINDUP:
 			var over: Vector2 = rest.lerp(f.origin, smoothstep(0.0, 0.6, k))
 			return Vector3(over.x, over.y, REST_H_M + 1.2 * k)
@@ -58,15 +74,50 @@ static func claw_at(f: BossFight) -> Vector2:
 	if a == null or a.tier != &"quick" or f.state == BossFight.State.IDLE:
 		return rest
 	var out: Vector2 = f.body.pos + f.aim * (a.range_m - 0.4)
-	if a.shape == BossAttack.Shape.CONE and f.state == BossFight.State.ACTIVE:
-		var half: float = deg_to_rad(a.arc_deg) * 0.5
-		var swing: float = lerpf(-half, half, float(f.t) / float(maxi(a.active, 1)))
+	var back: bool = a.shape == BossAttack.Shape.CONE  # the backhand: wound across, swung back
+	var half: float = deg_to_rad(a.arc_deg) * 0.5
+	if back and f.state == BossFight.State.ACTIVE:
+		var swing: float = lerpf(half, -half, float(f.t) / float(maxi(a.active, 1)))
 		out = f.body.pos + f.aim.rotated(swing) * (a.range_m - 0.4)
-	if f.state == BossFight.State.WINDUP:
-		return rest.lerp(f.body.pos - f.aim * 0.8, float(f.t) / float(maxi(a.windup, 1)))
+	elif back:
+		out = f.body.pos + f.aim.rotated(-half) * (a.range_m - 0.4)
+	if f.state == BossFight.State.WINDUP:  # the jab draws straight back, the backhand across him
+		var wind: Vector2 = f.body.pos - f.aim * 0.8
+		if back:
+			wind = f.body.pos + f.aim.rotated(BACKHAND_WIND) * BACKHAND_M
+		return rest.lerp(wind, smoothstep(0.0, 0.8, float(f.t) / float(maxi(a.windup, 1))))
 	if f.state == BossFight.State.ACTIVE:
 		return out
 	return out.lerp(rest, clampf(float(f.t) / float(maxi(a.recovery, 1)), 0.0, 1.0))
+
+
+## The stomp (n38): the magnet is hoisted up over his shoulder through the tell and swings
+## down to its rest as his feet come down; it never marks the ground (it did: the stomp read as the
+## magnet dropped on his own feet).
+static func _stomp(rest: Vector2, k: float, s: BossFight.State) -> Vector3:
+	var up: float = k if s == BossFight.State.WINDUP else 1.0
+	if s == BossFight.State.RECOVER:
+		up = 0.0
+	return Vector3(rest.x, rest.y, REST_H_M + STOMP_HOIST_M * up)
+
+
+## The tell tick (f.t) a hunting ring stops following Rivet on (KronkPress), -1 = it does not
+## hunt (the flag off, or press off: the magnet swings straight to its ring as before).
+static func hitch_at(f: BossFight) -> int:
+	var m: KronkMoves = f.moves as KronkMoves
+	if f.brain == null or m == null or not m.press.tuning.on:
+		return -1
+	return m.press.lock_t
+
+
+## The crane hunts: the magnet swings out low over the ring and hangs over it while it follows
+## Rivet; on the lock it hitches up its cable (HITCH_M over HITCH_TICKS) and shudders there until
+## it drops. The rise is the "move now".
+static func _hunt(f: BossFight, rest: Vector2, k: float, lock: int) -> Vector3:
+	var over: Vector2 = rest.lerp(f.origin, smoothstep(0.0, 0.3, k))
+	var up: float = smoothstep(float(lock), float(lock + HITCH_TICKS), float(f.t))
+	var shake: float = sin(float(f.t) * 2.3) * SHUDDER_M * up
+	return Vector3(over.x + shake, over.y, HUNT_H_M + HITCH_M * up)
 
 
 ## The jammed magnet: dead on its cable, low in front of him.

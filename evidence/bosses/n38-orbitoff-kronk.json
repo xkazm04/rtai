@@ -1,0 +1,58 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "kronk",
+  "label": "n38-orbitoff",
+  "seeds": [
+    1,
+    2
+  ],
+  "quit_after": 14400,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on"
+  ],
+  "bots": {
+    "orbit": {
+      "n": 2,
+      "downed": 2,
+      "ttk_mean_s": 205.2,
+      "taken_mean": 165.5,
+      "deaths": 1,
+      "script_errors": 0,
+      "idle_share": 0.35,
+      "idle_longest_mean_s": 2.1,
+      "far_share": 0.1,
+      "feel": {
+        "runs": 2,
+        "picks_per_min": 23.6,
+        "repeat_share": 0,
+        "entropy_bits": 2.55,
+        "react_mean_ticks": 80.7,
+        "react_p50_ticks": 81,
+        "react_samples": 74,
+        "instant_n": 7,
+        "instant_missed": 33,
+        "instant_mean_ticks": 44.5,
+        "instant_p50_ticks": 45,
+        "dead_hist": {
+          "lt_0.5s": 20,
+          "0.5-1s": 151,
+          "1-2s": 2,
+          "ge_2s": 1
+        },
+        "dead_ge_2s_share": 0.006,
+        "picks": {
+          "claw_back": 1,
+          "claw_jab": 6,
+          "crane_sweep": 50,
+          "magnet_pull": 27,
+          "magnet_slam": 35,
+          "magnet_slam_slow": 16,
+          "magnet_slam_twin": 11,
+          "scrap_hurl": 15
+        }
+      }
+    }
+  }
+}

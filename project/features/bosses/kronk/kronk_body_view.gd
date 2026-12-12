@@ -7,8 +7,6 @@ extends BossView
 ## Render only (SIM-03): reads the fight each frame.
 
 const SHEET: String = "res://features/characters/art/view/p55/war_machine_planted8_armed_walk.png"
-## His own trunk, five views in a row (optional: without it the sheet's trunk shows).
-const TORSO: String = "res://features/bosses/kronk/art/kronk_trunk.png"
 const CELL: int = 288
 const FRAMES: int = 8
 ## The sheet's columns: front, front three-quarter, side, back three-quarter, back.
@@ -57,12 +55,12 @@ var _sway: KronkSway = KronkSway.new()
 func _ready() -> void:
 	if ResourceLoader.exists(SHEET):
 		_sheet = load(SHEET) as Texture2D
-	if ResourceLoader.exists(TORSO):
-		_trunk.torso = load(TORSO) as Texture2D
+	_trunk.load_art()
 	_gait.scale_k = BODY_SCALE / KronkGait.SHEET_SCALE
 	_beats.steps = _steps
 	_beats.view = self
 	_beats.sound = KronkSound.attach(self)
+	KronkXray.attach(self)  # Rivet behind him: a silhouette over a near-solid giant
 	_ground.z_index = -1
 	_air.z_index = 2
 	add_child(_ground)
@@ -165,7 +163,7 @@ func dip_px() -> float:
 		dip = DIP_PX * last.y * (1.0 - age / float(DIP_TICKS))
 	var st: KronkStride = moves().stride if moves() != null else null
 	if st != null and st.lurch == KronkStride.Lurch.CROUCH:  # he gathers himself for the lurch
-		dip = maxf(dip, CROUCH_PX * float(st.beat) / float(maxi(moves().tuning.crouch_ticks, 1)))
+		dip = maxf(dip, CROUCH_PX * float(st.beat) / float(maxi(st.crouch_for(moves().tuning), 1)))
 	return dip
 
 

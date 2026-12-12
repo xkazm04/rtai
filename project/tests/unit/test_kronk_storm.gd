@@ -64,7 +64,7 @@ func test_the_landing_spot_is_told_from_the_crouch_and_the_quake_lands_there() -
 	assert_eq(_moves.threat_away(rivet, 0.6), Vector2.ZERO, "12 m is outside the 4.6 m ring")
 	var near: Vector2 = Vector2(8.0, 0.0)
 	assert_eq(_moves.threat_away(near, 0.6), Vector2.RIGHT, "3 m from the spot: get out, away")
-	var dealt: float = _run(near, _t.crouch_ticks + 27)
+	var dealt: float = _run(near, _moves.stride.crouch_for(_t) + 27)  # n38: the storm crouches longer
 	assert_eq(_moves.stride.lurch, KronkStride.Lurch.LAND)
 	assert_almost_eq(_fight.body.pos, Vector2(5.0, 0.0), Vector2(0.001, 0.001))
 	assert_eq(dealt, 0.0, "not before he is down")

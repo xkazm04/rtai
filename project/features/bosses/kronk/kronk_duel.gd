@@ -7,6 +7,8 @@ extends RefCounted
 
 
 static func apply(f: BossFight, t: KronkTuning) -> void:
+	for key: Variant in t.duel_stance:  # in place: BossStance reads the row it was given live
+		f.spec.stance[key] = t.duel_stance[key]
 	for id: StringName in t.duel_rows:
 		var a: BossAttack = f.spec.attacks.get(id)
 		var row: Dictionary = t.duel_rows[id]

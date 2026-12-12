@@ -74,6 +74,7 @@ var quake_radius_m: float = 4.6
 var quake_damage: float = 8.0
 var storm_lurch_cd_k: float = 0.6
 var storm_spin_k: float = 2.0
+var storm_crouch_ticks: int = 0
 ## A blow that cost Rivet hp throws him (`shove`): how far for a heavy and a quick one, how fast.
 var shove_heavy_m: float = 3.0
 var shove_quick_m: float = 1.2
@@ -82,6 +83,8 @@ var shove_mps: float = 14.0
 var duel_rows: Dictionary[StringName, Dictionary] = {}
 var duel_extra: Array[StringName] = []
 var duel_after: StringName = &""
+## The duel's stance numbers laid over bosses.json's (`duel.stance`, n38): what breaks him.
+var duel_stance: Dictionary = {}
 ## The solid scrap heaps, as rects round the arena's centre.
 var heaps: Array[Rect2] = []
 var errors: Array[String] = []
@@ -119,6 +122,7 @@ static func from_table(t: DataTable) -> KronkTuning:
 	s.quake_damage = t.num(st, "quake_damage")
 	s.storm_lurch_cd_k = t.num(st, "lurch_cd_k")
 	s.storm_spin_k = t.num(st, "halo_spin_k")
+	s.storm_crouch_ticks = BossAttack.ticks(t.num(st, "crouch_s"))
 	var a: Dictionary = t.object(t.raw, "adapt")
 	s.adapt_gain = t.num(a, "gain")
 	s.adapt_loss = t.num(a, "loss")
@@ -183,6 +187,7 @@ static func _read_magnet(t: DataTable, s: KronkTuning) -> void:
 static func _read_duel(t: DataTable, s: KronkTuning) -> void:
 	var du: Dictionary = t.object(t.raw, "duel")
 	s.duel_after = StringName(t.text(du, "after"))
+	s.duel_stance = t.object(du, "stance")
 	for id: Variant in t.array(du, "extra"):
 		s.duel_extra.append(StringName(str(id)))
 	var rows: Dictionary = t.object(du, "rows")

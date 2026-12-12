@@ -70,8 +70,9 @@ func test_a_snap_row_aims_at_rivet_wherever_he_stands() -> void:
 
 func test_the_aim_stays_put_after_the_lock() -> void:
 	var a: BossAttack = _fight.spec.attacks[&"claw_jab"]
-	_fight.begin(a, Vector2(10, 0).rotated(deg_to_rad(10.0)))
-	var at: Vector2 = Vector2(10, 0).rotated(deg_to_rad(10.0))
+	# n38: inside the jab's reach (Kronk drops a jab whose target is past it before the lock)
+	_fight.begin(a, Vector2(5, 0).rotated(deg_to_rad(10.0)))
+	var at: Vector2 = Vector2(5, 0).rotated(deg_to_rad(10.0))
 	for i: int in a.windup - 1:
 		@warning_ignore("return_value_discarded")
 		_fight.step(i + 1, at.rotated(deg_to_rad(float(i))), 0.5)

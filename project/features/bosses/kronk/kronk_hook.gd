@@ -19,6 +19,8 @@ var _struck_by: Array[StringName] = []
 var _magnet: Fighter = null
 ## BossHook's landed counts as last seen, by attack id (a new one is a blow that cost Rivet hp).
 var _landed: Dictionary[StringName, int] = {}
+## The stance's last parry seen (a new one staggers him).
+var _parried: int = -1000000
 
 
 func step(stage: ArenaStage, tick: int) -> void:
@@ -36,6 +38,7 @@ func step(stage: ArenaStage, tick: int) -> void:
 	_pass_on(stage.arena, moves, tick)
 	if _boss.fight.brain != null:
 		_throw(moves, stage.arena.rivet, stage.walls, tick)
+		_reel(moves)
 	var landed: int = _boss.landed.get(moves.tuning.pull_attack, 0)
 	if landed > _seen:
 		moves.grab()
@@ -69,6 +72,30 @@ func _throw(moves: KronkMoves, rivet: Fighter, walls: ArenaWalls, tick: int) -> 
 	moves.shove_left -= go
 
 
+## A parried blow staggers the giant (kronk.json press.reel_s, n38 gap 4): his recovery runs that
+## much longer, all of it inside the punish window (BossFight.hurt counts t <= punish). A perfect
+## parry is the fast way to beat him.
+func _reel(moves: KronkMoves) -> void:
+	var st: BossStance = _boss.stance
+	if st == null or st.parry_tick <= _parried:
+		return
+	_parried = st.parry_tick
+	moves.press.reel(_boss.fight)
+
+
+## A hit while he reels from a parry is a counter (press.counter_k, n38 gap 4): it bites that much
+## deeper before BossHook routes the loss (and the punish window's own factor) to his hp.
+func _counter(body: Fighter, amount: float) -> void:
+	var f: BossFight = _boss.fight
+	var p: KronkPress = (f.moves as KronkMoves).press
+	if f.brain == null or f.state != BossFight.State.RECOVER or f.t >= 0 or body.hp <= 0.0:
+		return
+	var extra: float = minf(amount * (p.tuning.counter_k - 1.0), body.hp - 1.0)
+	if extra > 0.0:
+		body.hp -= extra
+		p.countered += extra
+
+
 ## What the stuck magnet took goes on to Kronk through the arena's own chokepoint (his stance
 ## and BossHook's routing see it like any hit on him).
 func _pass_on(arena: CombatArena, moves: KronkMoves, tick: int) -> void:
@@ -92,6 +119,8 @@ func _on_damaged(
 	if victim == _magnet:
 		_struck.append(amount)
 		_struck_by.append(weapon)
+	elif _boss != null and _boss.fight != null and victim == _boss.fight.body:
+		_counter(victim, amount)
 
 
 ## The arena's hostiles hold exactly the halo's live chunks (every weapon hits them).

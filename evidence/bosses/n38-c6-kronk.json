@@ -1,0 +1,99 @@
+{
+  "schema": "gtai.boss-feel/1",
+  "boss": "kronk",
+  "label": "n38-c6",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "quit_after": 14400,
+  "game_flags": [
+    "--boss-brain=on",
+    "--duel-kit=on",
+    "--stance=on"
+  ],
+  "bots": {
+    "duel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 67.5,
+      "taken_mean": 32.2,
+      "deaths": 0,
+      "script_errors": 0,
+      "idle_share": 0.467,
+      "idle_longest_mean_s": 1.7,
+      "far_share": 0.006,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 29.7,
+        "repeat_share": 0.021,
+        "entropy_bits": 2.31,
+        "react_mean_ticks": 11.8,
+        "react_p50_ticks": 9,
+        "react_samples": 97,
+        "instant_n": 33,
+        "instant_missed": 35,
+        "instant_mean_ticks": 1,
+        "instant_p50_ticks": 1,
+        "dead_hist": {
+          "lt_0.5s": 28,
+          "0.5-1s": 45,
+          "1-2s": 34,
+          "ge_2s": 0
+        },
+        "dead_ge_2s_share": 0,
+        "picks": {
+          "claw_back": 19,
+          "claw_jab": 33,
+          "crane_sweep": 10,
+          "magnet_slam": 24,
+          "magnet_slam_twin": 10,
+          "stomp": 4
+        }
+      }
+    },
+    "humanduel": {
+      "n": 3,
+      "downed": 3,
+      "ttk_mean_s": 70.4,
+      "taken_mean": 174.5,
+      "deaths": 4,
+      "script_errors": 0,
+      "idle_share": 0.445,
+      "idle_longest_mean_s": 2.6,
+      "far_share": 0.143,
+      "feel": {
+        "runs": 3,
+        "picks_per_min": 29.1,
+        "repeat_share": 0.01,
+        "entropy_bits": 2.477,
+        "react_mean_ticks": 9.1,
+        "react_p50_ticks": 5.3,
+        "react_samples": 90,
+        "instant_n": 30,
+        "instant_missed": 41,
+        "instant_mean_ticks": 2.2,
+        "instant_p50_ticks": 1,
+        "dead_hist": {
+          "lt_0.5s": 32,
+          "0.5-1s": 52,
+          "1-2s": 21,
+          "ge_2s": 3
+        },
+        "dead_ge_2s_share": 0.028,
+        "picks": {
+          "claw_back": 19,
+          "claw_jab": 31,
+          "crane_sweep": 12,
+          "magnet_pull": 4,
+          "magnet_slam": 25,
+          "magnet_slam_twin": 4,
+          "scrap_hurl": 3,
+          "magnet_slam_slow": 1,
+          "stomp": 2
+        }
+      }
+    }
+  }
+}

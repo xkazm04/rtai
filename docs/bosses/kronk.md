@@ -209,3 +209,67 @@ He keeps 8 m of headroom at the street's far edge so the body stays under the bo
   one fits Rivet and is off its cooldown, the pick made on the landing is one of them.
 - **Plates knocked off him go flat and dusty on the yard** and are gone after 9 s (6 kept), so the floating
   halo chunks (which stop shots) are the only bright scrap. **A hit flashes him cream**, not orange.
+
+## n38 (2026-12-11 night): he keeps at you through his blows, his body tells (all under `--boss-brain`)
+
+**The crane hunts** (`KronkPress`, `kronk.json press`). A slam's ring follows Rivet over the floor through the
+wind-up, at 9 m/s and led by his motion for the time left to the drop, until `lock_s` before the drop: slam
+0.7 s, delayed slam 0.85 s, twin 0.55 s. From then on it is fixed (d8 at the lock). The magnet hangs low over
+the hunting ring with its shadow exactly under it. On the lock tick it hitches 3.2 m up its cable and shudders
+until it drops: that is the "move now". The jab aims at Rivet until 0.3 s before its blow; bosses.json's `aim_lock_at_windup` froze them on the first tick. (The sweep tracked too for one cycle:
+it then landed 28 of 31 times on the kite bot and the orbit bot stopped winning, so it keeps its n37 led aim.) A tell whose target got 1.5 m past its
+reach before the lock is dropped, and he goes on to his walk, lurch or pull. Through a tell (before its lock) he
+walks on at half his pace while Rivet is beyond keep_m. In a recovery he turns to Rivet at half his rate, and
+walks on once the magnet is out of the ground. Against the human bot he stood still 0.67 of his live time
+before (`press.on: false`, the meter only) and 0.33 after.
+
+**He answers what you do once he is free** (`press.fresh`: `windup`, `reload`, `sprint`). A jab or sweep trigger seen
+while he is mid-blow is let go, with no miss and no cooldown. A swing still running when his recovery ends is
+answered on that tick by the jab (mean latency 18 -> 1 tick, misses 58 -> 43 against the human bot). The
+recovery is your window; overstaying it is told and costs you, unless you parry the jab.
+
+**Body tells with the zones off.** The jab draws the claw straight back. The backhand winds it across his body
+to the far side and swings back across the fan. The storm lurch's landing ring and the pull's 30 m fan of rings
+are floor zones: with the zones off neither is drawn. The pull's rings run in round the magnet disc where it
+hangs.
+
+**His own legs** (`art/kronk_legs.png`, generated, `steam/ai-provenance/2026-12.jsonl`): heavy riveted pillars
+with striped stamp feet, in the war machine sheet's layout. The planted foot is within 0.5 px of the old
+sheet's, so the measured stride (`KronkGait`) still holds. They are drawn in their own colours.
+
+**Defence pays on him** (gap 4). The duel's stance (`kronk.json duel.stance`, laid over his bosses.json row
+under the brain only): a free blade hit drains 0.6 of its damage, a hit in the punish window 2.5 times that,
+and a parry 22 of his 44. Two parries break him; a stream of hits wears him down slowly. A parried blow
+staggers him (`press.reel_s` 0.8): his recovery is set back 0.8 s, all of it the punish window. He stumbles
+0.8 m back off Rivet (`press.stumble_m`), rocks back off the blow, and neither turns nor walks while he reels.
+A hit in the reel is a counter: it takes 1.6 times its hp (`press.counter_k`), then the punish window's factor.
+With this the perfect duel bot beats him fastest (seeds 1-3: 62.1 s against the human bot's 69.0 s; at the
+base they were 69.8 and 74.5). Tried and dropped: armour while he is free (everyone 13 s slower) and a 1.2 s
+reel (only more calm).
+
+**His reads show.** A tell picked as an instant reaction starts with his trunk snapping 26 px at Rivet over
+0.2 s ("I saw that") before it draws back into the blow.
+
+**The storm bound is told by his body.** With the floor zones off there is no landing ring. The storm's crouch
+is 0.35 s (`storm.crouch_s`; the yard's is 0.2 s), and his trunk leans 34 px toward the landing spot through it.
+
+**Rivet behind him** (`KronkXray`): the 8 m body no longer turns into a ghost when Rivet is up the floor
+behind it (it faded 55 %; now 25 %). Rivet is drawn over him as the arena's occlusion silhouette (ink with a
+cream rim).
+
+**Walking on through the far blows** (`press.advance`: the pull, the hurl): he comes on at half pace through
+their whole tell; the zone stays where the tell began.
+
+**Measured** (n38-final3, `--boss-brain=on --duel-kit=on --stance=on`, cap 240 s, zones off):
+
+| bot | downed | ttk s | taken | deaths |
+|---|---|---|---|---|
+| duel (seeds 1-5) | 5/5 | 64.0 | 27.6 | 0 |
+| humanduel (1-5) | 5/5 | 69.4 | 169.9 | 6 |
+| hug (1-2) | 2/2 | 210.4 | 455 | 8 |
+| kite (1-2) | 2/2 | 229.0 | 244 | 3 |
+| orbit (1-2) | 2/2 | 212.4 | 228.5 | 2 |
+
+Known limits (n38): no person has played the hunting slam or the reel yet; per-trigger misses
+(`instant_missed_by`) are now mostly sprints and low hp; the fight at his feet is cluttered at 32 px/m; at range
+the boss camera still cuts him off under the bar (the core lane's drawn height).

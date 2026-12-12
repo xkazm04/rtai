@@ -38,7 +38,8 @@ func test_the_magnet_hitting_the_ground_is_one_heavy_mark_and_a_crash() -> void:
 	assert_eq(_beats.impacts, 1)
 	assert_eq(_beats.steps.count(), 1)
 	assert_almost_eq(_beats.steps.last().y, KronkBeats.SLAM, 0.001)
-	assert_eq(_beats.sound.asked, {KronkSound.SLAM: 1} as Dictionary[StringName, int])
+	var heard: Dictionary[StringName, int] = {KronkSound.SLAM: 1, KronkSound.HITCH: 1}
+	assert_eq(_beats.sound.asked, heard, "n38: the cable clanks at the lock, the magnet crashes")
 
 
 func test_the_stomp_lands_under_his_own_feet() -> void:

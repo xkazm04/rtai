@@ -1176,6 +1176,21 @@
     },
     {
       "bus": "sfx",
+      "cooldown_ticks": 20,
+      "doc": "n38 Kronk: the hunting magnet hitches up its cable at the slam's lock (the move-now beat): metal on metal, high and short",
+      "gain_db": -6,
+      "id": "kronk_hitch",
+      "loop": false,
+      "max_m": 70,
+      "max_voices": 1,
+      "pitch": 1.25,
+      "pitch_jitter": 0.04,
+      "priority": 5,
+      "sound": "impact_metal",
+      "takes": 2
+    },
+    {
+      "bus": "sfx",
       "cooldown_ticks": 30,
       "doc": "n37 Kronk: the magnet jams (enough damage while it was stuck): the crackle, low and long",
       "gain_db": -3,

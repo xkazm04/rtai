@@ -11,6 +11,8 @@ const LAND: StringName = &"kronk_land"
 const SLAM: StringName = &"kronk_slam"
 const CLANG: StringName = &"kronk_clang"
 const JAM: StringName = &"kronk_jam"
+## n38: the hunting magnet hitches up its cable at the lock (the "move now" is heard too).
+const HITCH: StringName = &"kronk_hitch"
 
 var service: AudioService = null
 ## Cues asked for, by id (the tests' and the films' count; a culled cue still counts as asked).

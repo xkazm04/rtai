@@ -21,6 +21,8 @@ var stride: KronkStride = KronkStride.new()
 var magnet: KronkMagnet = KronkMagnet.new(tuning)
 ## What works on this Rivet comes back, what he reads is dropped.
 var adapt: KronkAdapt = KronkAdapt.new(tuning)
+## Through his own blows: the slam's ring hunts Rivet until its lock, he walks on and turns.
+var press: KronkPress = KronkPress.new()
 ## The arena record's centre (the heaps lie round it): set once by bind().
 var yard_origin: Vector2 = Vector2.ZERO
 ## A blow that cost Rivet hp throws him (KronkHook): the way, and the metres still to go.
@@ -60,10 +62,12 @@ func tick(f: BossFight, target: Vector2, target_r: float) -> float:
 	if f.brain != null and not _duel:  # the duel's own row numbers, once, before any pick
 		_duel = true
 		KronkDuel.apply(f, tuning)
+	if f.brain != null:
+		press.step(f, self, target)
 	halo.step(f.body.pos)
 	magnet.step(f)
 	var quake: float = 0.0
-	if stride.quake_hits(f.now(), f.body.pos, target, target_r):
+	if KronkQuake.hits(stride, f.now(), f.body.pos, target, target_r):
 		quake = tuning.quake_damage  # the storm lurch came down beside him
 	if halo.count() < tuning.hurl_min and tuning.hurl_attack != &"":
 		var ready: int = f.ready_at.get(tuning.hurl_attack, 0)
@@ -105,11 +109,17 @@ func shrugs(ticks: int) -> bool:
 
 ## Where the boom drops the magnet for the tell that just began: on Rivet (led by his motion
 ## under --boss-brain), clamped into the boom's reach from the body's centre.
-func reach_spot(f: BossFight, target: Vector2) -> Vector2:
+## `lead` ticks of Rivet's motion (-1 = the row's own lead).
+func reach_spot(f: BossFight, target: Vector2, lead: int = -1) -> Vector2:
 	var led: Vector2 = target
 	if f.brain != null:
-		led += f.brain.seen.vel * (f.attack.lead * SimClock.TICK_DT)
-	var d: Vector2 = led - f.body.pos
+		led += f.brain.seen.vel * ((f.attack.lead if lead < 0 else lead) * SimClock.TICK_DT)
+	return clamp_reach(f, led)
+
+
+## `at` brought into the boom's reach from the body's centre.
+func clamp_reach(f: BossFight, at: Vector2) -> Vector2:
+	var d: Vector2 = at - f.body.pos
 	var dir: Vector2 = d.normalized() if d.length() > 0.01 else f.aim
 	return f.body.pos + dir * clampf(d.length(), tuning.reach_min_m, tuning.reach_max_m)
 
@@ -132,14 +142,13 @@ func release(why: StringName) -> void:
 func phase_entered(f: BossFight, phase: int) -> void:
 	if f.brain == null or phase < tuning.storm_phase:
 		return
-	stride.quake_r = tuning.quake_radius_m
-	stride.cd_k = tuning.storm_lurch_cd_k
+	KronkQuake.storm(stride, tuning)
 	halo.spin_k = tuning.storm_spin_k
 
 
 ## The way out of a storm lurch's coming landing (the bot reads it like a tell).
 func threat_away(at: Vector2, r: float) -> Vector2:
-	return stride.quake_away(at, r)
+	return KronkQuake.away(stride, at, r)
 
 
 func solids() -> Array[Rect2]:
@@ -159,6 +168,7 @@ func telemetry() -> Dictionary:
 		"magnet_taken": magnet.taken,
 		"jams": magnet.jams,
 		"adapt": adapt.k.duplicate(),
+		"press": press.telemetry(),
 	}
 
 
@@ -175,6 +185,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 		adapt.write_state(out)
 		out.put_float(shove_left)
 		out.put_32(int(_heavy_done))
+	if press.used:
+		press.write_state(out)
 
 
 func _on_recovered(id: StringName, f: BossFight) -> void:

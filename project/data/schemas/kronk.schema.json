@@ -81,6 +81,14 @@
             "type": "object"
           },
           "type": "object"
+        },
+        "stance": {
+          "additionalProperties": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "type": "object"
         }
       },
       "required": [
@@ -262,6 +270,97 @@
       ],
       "type": "object"
     },
+    "press": {
+      "additionalProperties": false,
+      "properties": {
+        "advance": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "cancel_cd_s": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "number"
+        },
+        "cancel_m": {
+          "maximum": 50,
+          "minimum": 0,
+          "type": "number"
+        },
+        "counter_k": {
+          "maximum": 5,
+          "minimum": 1,
+          "type": "number"
+        },
+        "fresh": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "lock_s": {
+          "additionalProperties": {
+            "maximum": 5,
+            "minimum": 0,
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "on": {
+          "type": "boolean"
+        },
+        "reel_s": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "ring_mps": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "stumble_m": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "turn_k": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "walk_from_k": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "walk_k": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "advance",
+        "cancel_cd_s",
+        "cancel_m",
+        "counter_k",
+        "fresh",
+        "lock_s",
+        "on",
+        "reel_s",
+        "ring_mps",
+        "stumble_m",
+        "turn_k",
+        "walk_from_k",
+        "walk_k"
+      ],
+      "type": "object"
+    },
     "pull": {
       "additionalProperties": false,
       "properties": {
@@ -355,6 +454,11 @@
     "storm": {
       "additionalProperties": false,
       "properties": {
+        "crouch_s": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
         "halo_spin_k": {
           "maximum": 10,
           "minimum": 0.1,
@@ -382,6 +486,7 @@
         }
       },
       "required": [
+        "crouch_s",
         "halo_spin_k",
         "lurch_cd_k",
         "phase",
@@ -502,6 +607,7 @@
     "heaps",
     "lasting",
     "magnet",
+    "press",
     "pull",
     "reach",
     "schema",

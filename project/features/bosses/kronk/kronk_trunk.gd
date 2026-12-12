@@ -15,6 +15,10 @@ const SOLE_K: float = 0.885
 const TORSO_CELL: float = 320.0
 const TORSO_HIP: Vector2 = Vector2(160.0, 250.0)
 const SHEET_CELL: float = 288.0
+## His own trunk, five views in a row, and his own legs (n38: the war machine's sheet layout, 5
+## columns x 8 walk frames, nothing above the hip row); each optional.
+const TORSO: String = "res://features/bosses/kronk/art/kronk_trunk.png"
+const LEGS: String = "res://features/bosses/kronk/art/kronk_legs.png"
 
 var lean_px: Vector2 = Vector2.ZERO
 var feet_px: Vector2 = Vector2.ZERO
@@ -28,10 +32,21 @@ var flip: bool = false
 ## over the legs in place of the sheet's trunk when it is there; `view` is the column.
 var torso: Texture2D = null
 var view: int = 0
+## His own legs (with his own trunk only): drawn in place of the sheet's, in their own colours.
+var legs: Texture2D = null
+
+
+## Loads his own trunk and legs where they exist.
+func load_art() -> void:
+	if ResourceLoader.exists(TORSO):
+		torso = load(TORSO) as Texture2D
+	if torso != null and ResourceLoader.exists(LEGS):
+		legs = load(LEGS) as Texture2D
 
 
 ## `src` is the cell in the sheet (px), `dst` where it goes.
-func draw(ci: CanvasItem, sheet: Texture2D, src: Rect2, dst: Rect2) -> void:
+func draw(ci: CanvasItem, sheet_in: Texture2D, src: Rect2, dst: Rect2) -> void:
+	var sheet: Texture2D = legs if legs != null else sheet_in
 	var tex: Vector2 = sheet.get_size()
 	var u0: float = (src.end.x if flip else src.position.x) / tex.x
 	var u1: float = (src.position.x if flip else src.end.x) / tex.x
@@ -45,7 +60,8 @@ func draw(ci: CanvasItem, sheet: Texture2D, src: Rect2, dst: Rect2) -> void:
 	var yh: float = lerpf(y0, y1, HIP_K) + dip_px
 	var top: Vector2 = lean_px + Vector2(0.0, dip_px)
 	var foot: Vector2 = feet_px * ((1.0 - HIP_K) / (SOLE_K - HIP_K))
-	var cols: PackedColorArray = PackedColorArray([tint, tint, tint, tint])
+	var c: Color = shade if legs != null else tint
+	var cols: PackedColorArray = PackedColorArray([c, c, c, c])
 	ci.draw_polygon(
 		PackedVector2Array(
 			[Vector2(x0, yh), Vector2(x1, yh), Vector2(x1, y1) + foot, Vector2(x0, y1) + foot]
