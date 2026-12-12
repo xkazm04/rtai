@@ -345,3 +345,13 @@ were lost, so their final row is seeds 1-2 and the 3-seed row is cycle 9, which 
 | orbit (1-6; base 3-6 run at close) | 2/6 at 222 s, 13 deaths in 6 fights | 1/6 at 198 s, 18 deaths in 6 fights |
 | hug (1-4) | 4/4 at 203-222 s, 12 deaths in 4 fights | 2/4 at 203-207 s, 19 deaths in 4 fights |
 | kite (1-2) | 1/2 at 237 s, 263, 4 deaths | 0/2, 328, 6 deaths |
+
+### 10.7 Three wind-ups a player can tell apart (n38 c12, `ServoStrike`, render only)
+
+At 32 px/m with the zones off the swipe, the thrust and the led dash all read as "one pad drawn out". Now:
+- **The swipe and backhand coil.** The body twists away from the leading pad (0.45 rad by the end of the tell) and
+  that pad swings wide (1.5 m out); the twist snaps back as the blow lands, which IS the swing.
+- **The thrust draws back.** The right pad pulls 1.2 m straight back at his side, in front of the wing (inward it
+  vanished under his body), and the body leans back 0.7 m (other tells 0.25).
+- **The led dash tucks.** Both pads come 0.9 m in to the body and the body leans 0.35 m into the lane, on top of
+  the crouch and the pads' wash.

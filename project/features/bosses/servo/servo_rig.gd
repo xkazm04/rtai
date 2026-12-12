@@ -215,7 +215,7 @@ func _lean() -> float:
 		return 0.0
 	var a: BossAttack = fight.attack
 	if fight.state == BossFight.State.WINDUP:
-		return -0.25 * minf(float(fight.t) / maxi(a.windup, 1), 1.0)
+		return ServoStrike.lean(fight, minf(float(fight.t) / maxi(a.windup, 1), 1.0))
 	if fight.state == BossFight.State.ACTIVE:
 		return 0.3
 	if fight.state == BossFight.State.RECOVER:

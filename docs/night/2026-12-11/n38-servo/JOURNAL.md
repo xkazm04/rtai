@@ -335,3 +335,15 @@ More seeds for the exploits (07:30-07:46; true base `4b54d4c75` in a snapshot): 
 3-4: base 2/2 (6 deaths), final 1/2 (9 deaths); over four seeds base 4/4 with 12 deaths, final 2/4 with 19. The
 exploits pay more than on the base and win less often; two-seed reads along the night were noise-prone.
 
+## Cycle 12 (07:50-08:02): three wind-ups a player can tell apart (director's top item)
+
+Design idea: give each a shape word a player can learn: the swipe COILS (the body twists away from the pad that
+will strike and that pad swings wide; the twist snapping back is the swing), the thrust DRAWS BACK (pad straight back
+at his side, body leaning back), the led dash TUCKS (both pads in tight, body leaning into the lane). Render only
+(`ServoStrike.turn`, `reach`, `lean`; `ServoRig._lean` asks it). First try pulled the thrust's pad inward as before:
+the film showed it vanishing under his body, so it now stays out at his side in front of the wing. Seen in the same
+fight at the same ticks, base build | this one (`gtai-masters/n38/servo/windups_before_after_32.png`, seed 1, 80 % of
+each tell): before, the dash and the swipe were the same two-pads-apart shape and the thrust's pad was hidden; after,
+the dash is a compact block with both pads at its head, the swipe a twisted body with one pad far out, the thrust a
+pad cocked back at his side. Tests: `test_servo_windups` (3).
+
