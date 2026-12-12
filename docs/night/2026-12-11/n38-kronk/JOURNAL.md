@@ -339,3 +339,19 @@ BossHook routes the loss).
   after the lock) is unchanged. A shared test file edit, listed in the report. 10 of 10 pass.
 - Scenarios: 71 of 71 pass, no digest moved.
 - Lint: all 22 checks pass.
+
+## 06:50 view: a cultist's swipe is told by its hook (commit 3a17b29e1)
+
+With the zones off, the painted cultist showed nothing through its 0.9 s tell: the drawn hook existed only
+without the art. `KronkCultistView` (moved out of `KronkDraw`, which was past 200 lines) draws the hook over the
+art too. It is carried short at rest, drawn back over the shoulder in the tell, and thrown 1.4 m out in the
+blow, and the figure lunges with it. A take (`build/take/cult`) shows no script error. At 32 px/m the cultists
+are small, so this is a minor gain.
+
+## 06:55 tried and reverted: a fallback reaction row (n38-c14)
+
+All of his answered reactions are the jab on a swing (`instant_by`: windup 49 for duel, 50 + 2 sprint for
+humanduel), and the misses still outnumber the answers. I added a `windup -> claw_back` row after the jab in
+his bosses.json reactions, so a swing seen while the jab is on cooldown still gets an answer. Seeds 1-5 came out
+identical to final2 except +3 misses (the extra row is counted). The misses are not the jab's cooldown.
+Reverted. Reading them needs per-trigger miss telemetry in the shared `BossReactions` (left as a next step).
