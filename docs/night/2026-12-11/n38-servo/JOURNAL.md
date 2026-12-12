@@ -91,3 +91,39 @@ of facing. The change shows only when Rivet moves in the wind-up: the circling a
 Next: he must also MOVE in the tracked part (walk in to each row's distance, step across with a circler), and the
 burst pivot; film the orbit bot.
 
+## Cycle 2 (01:20-02:10): he walks through his wind-ups, the burst pivot, no floor drawings (commit ee0bc1233)
+
+Design idea: the tracked part of a tell is footwork, not a pause: he walks in to the row's own distance (swipe and
+backhand 3 m, thrust 3.5, slam 3.6, spin 2.2: the spin now tracks too) and steps across with a circling Rivet
+(the n37 cut-off, now inside the tell). Between blows a Rivet 70 degrees off his facing meets the burst pivot.
+Gap 1: `ServoDraw` asks `zones_shown()`; dive drones tell their own dive (`ServoGlint`). Tests: `test_servo_track`
+(walk, cut-off, spin), `test_servo_pivot`.
+
+| bot (1-3) | base | c1 | c2 |
+|---|---|---|---|
+| humanduel | 79.9 s, 214, 4 deaths | 93.6 s, 290, 6 | 98.8 s, 297, 7 deaths, 50 parries, 22 breaks |
+| duel | 64.3 s, 108, 1 death | 63.9 s, 70, 0 | 66.5 s, 70, 0 deaths |
+| still in tell (human / duel) | 42 % / 36 % | 45 % / 41 % | 31 % / 33 % |
+| pivots (3 fights) | - | - | human 9, duel 5 |
+
+Read: the stillness in his tells fell by a quarter (42 -> 31 % against the human bot), the perfect bot is unchanged
+(it stays in front, so the pivot and the cut-off rarely fire), and the human bot pays more again: 7 deaths in 3
+fights, 99 s. Decision: the approved strings 3/3/4 do NOT go in; the brief's condition ("if he plays easy") no
+longer holds after the tracking (the human bot dies 2-3 times a fight). Next: gap 4, make his openings pay, which
+should also give the human bot's parries (50 in 3 fights) something back.
+
+Flank bots, c2 (`evidence/bosses/n38-c2flank-servo.json`, seeds 1-2) against the base (= the n37 final, whose
+numbers are the n37 c4 row; the code is identical, the duel rows reproduced exactly):
+
+| bot | base (n37 c4) | c2 |
+|---|---|---|
+| orbit | 0/2, taken 303, 5 deaths | **2/2 at 219.5 s**, taken 368, 6 deaths, 13 tells dropped, 13 pivots |
+| hug | 2/2 at 203 s, taken 407.5, 6 deaths | **0/2**, taken 517, 8 deaths, 45 pivots |
+| kite | 1/2 at 237 s, taken 263, 4 deaths | 2/2 at 218 s, taken 278, 4 deaths, 16 dropped |
+
+Read: the hugger now loses (the pivot and the walk-in keep it in front of the pads: gap 4 wants exactly that). The
+circler now downs him, slowly and at 3 lives a fight. Premise checked: the orbit bot holds 8.5 m, just past the
+swipe's (8) and the vault's (7) band; a tracked tell DROPS the moment Rivet is outside the band, where before the
+locked swipe lunged 4.5 m after him and caught him. My drop was too eager. Fix (c3): drop only 2 m past the band
+(`track.drop_m`), inside it the lunge still reaches.
+

@@ -50,6 +50,7 @@
   "duel": {
     "air_turn_dps": 420,
     "breath": {
+      "catch_s": 0.4,
       "s": 0.9,
       "strings": [
         2,
@@ -165,6 +166,7 @@
         "rotor_lance": 1,
         "rotor_swipe": 1
       },
+      "reel_s": 0.8,
       "s": 3
     },
     "sustained": [
@@ -173,6 +175,7 @@
     ],
     "track": {
       "cut_dps": 20,
+      "drop_m": 2,
       "lock_s": {
         "pad_slam": 0.55,
         "rotor_backhand": 0.3,

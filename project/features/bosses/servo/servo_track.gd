@@ -6,14 +6,16 @@ extends RefCounted
 ## comes `lock_s` before the blow: until then the engine turns his aim and body after Rivet each
 ## tick (BossFight._step_windup -> BossTurn.track) and he walks (stalk_mps, a walk his legs
 ## carry): in to the row's `stand_m`, and across with a Rivet circling faster than cut_dps. A
-## Rivet who leaves the row's band drops the tell: he lets the blow go and goes after him. From
-## the lock nothing moves the blow (d8). No `track` block: every row locks as before.
+## Rivet who gets `drop_m` past the row's band drops the tell: he lets the blow go and goes after
+## him (inside that margin the lunge still reaches). From the lock nothing moves the blow (d8).
+## No `track` block: every row locks as before.
 
 ## Row id -> ticks before the blow its aim locks, and how close he walks in meanwhile (m).
 var lock: Dictionary[StringName, int] = {}
 var stand: Dictionary[StringName, float] = {}
 var stalk_mps: float = 0.0
 var cut_dps: float = 0.0
+var drop_m: float = 0.0
 ## Telemetry: tells that tracked, tells he dropped, metres he stalked in.
 var tracked: int = 0
 var dropped: int = 0
@@ -31,6 +33,7 @@ static func from_row(duel: Dictionary) -> ServoTrack:
 		k.stand[StringName(str(id))] = BossAttack.opt(near, str(id), 0.0)
 	k.stalk_mps = BossAttack.opt(row, "stalk_mps", 0.0)
 	k.cut_dps = BossAttack.opt(row, "cut_dps", 0.0)
+	k.drop_m = BossAttack.opt(row, "drop_m", 0.0)
 	return k
 
 
@@ -48,7 +51,8 @@ func step(f: BossFight, target: Vector2) -> void:
 	tracked += 1 if f.t == 1 else 0
 	f.locked = false  # the engine tracks him once more this tick
 	var rel: Vector2 = target - f.body.pos
-	if not f.attack.fits(rel.length()):
+	var d: float = rel.length()
+	if d < f.attack.min_m - drop_m or d > f.attack.max_m + drop_m:
 		_drop(f)
 		return
 	var move: Vector2 = stalk(f, rel)

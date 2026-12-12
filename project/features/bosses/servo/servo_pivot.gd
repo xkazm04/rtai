@@ -5,7 +5,8 @@ extends RefCounted
 ## the cone a blow starts from for as long as he kept moving. Now, between blows, once Rivet is
 ## `deg` or more off his facing, the outer pad fires: in `s` he whips round at `dps` on top of his
 ## turn and hops up to `hop_m` in or out to stand at `stand_m` from Rivet, and the next blow can
-## start at once. Then `cd_s` before the next: he out-turns Rivet once, then has to commit.
+## start at once. Then `cd_s` before the next: he out-turns Rivet once, then has to commit. A pad a
+## parry choked cannot fire it: after a parry his turn toward that side is his slow one.
 ## No `pivot` block: he turns as before.
 
 var deg: float = 0.0
@@ -55,6 +56,8 @@ func step(f: BossFight, read: BossRead) -> bool:
 		var off: float = f.body.facing.angle_to(to)
 		if f.now() < _ready or absf(off) < deg_to_rad(deg):
 			return false
+		if ServoStutter.of(f, signf(off)) > 0.0:
+			return false  # n38 gap 4: the pad that would fire it is choked by a parry
 		_start(f, read, off)
 	_left -= 1
 	f.body.facing = BossTurn.rotate(f.body.facing, to, dps)

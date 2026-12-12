@@ -296,3 +296,17 @@ With `BossTellView.zones_shown()` false his drop rings, dive lines, the mark's r
 ring are not drawn. What stays is what has a body: the drones over their shadows, the slung parcel falling into its
 growing shadow, the visor's scan beam to the mark, and on a dive drone a swelling spark and, once its strike locks,
 a 1.4 m vermilion sight-beam off its nose (`ServoGlint`).
+
+### 10.4 His openings pay (gap 4: `duel.stutter.reel_s`, `duel.breath.catch_s`)
+
+- **A parry reels him.** Any parried blow (the stance cuts it short) makes every row of his phase wait 0.8 s from the
+  parry: longer than the recovery plus any chain window, so nothing chains out of a parried blow and Rivet gets a
+  free follow-up. The drawn body is thrown back on the lean spring (`ServoHover.REEL_M`, bigger than any hit). The
+  n37 choke stays (the parried pad's rows wait 3 s).
+- **A choked pad cannot fire the pivot.** After a parry his burst pivot toward that pad's side is gone until the
+  rotor clears: the side of the parried pad is his slow side, a flank Rivet can take.
+- **A hit in the breath catches him venting.** The breath (0.9 s after each string) runs 0.4 s longer when a hit
+  lands in it, once a breath, so a stream of hits never holds him.
+- **No-parry blows glow violet.** Through the tell of a blow no parry takes (slam, spin, vault, hop) both pad rims
+  glow the duel kit's no-parry violet (`DuelParry.UNPARRYABLE`, `ServoPad.hot`), brighter toward the blow: the
+  body's own version of the floor zone's saw edge.

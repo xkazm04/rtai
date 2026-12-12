@@ -37,6 +37,8 @@ const DAMP: float = 0.72
 const KICK_M: float = 0.12
 const KICK_PER_HP: float = 0.01
 const KICK_MAX: float = 0.35
+## n38: a parry reels him (ServoStutter.reels): the spring takes this much speed away from Rivet.
+const REEL_M: float = 0.5
 ## Rows whose tell is a spin-up on the spot.
 const LAUNCHES: Array[StringName] = [
 	&"rotor_dash",
@@ -61,6 +63,7 @@ var _last: Vector2 = Vector2.ZERO
 var _lean_v: Vector2 = Vector2.ZERO
 var _set: bool = false
 var _hp: float = -1.0
+var _reels: int = 0
 
 
 func step(f: BossFight, tick: int) -> void:
@@ -79,6 +82,16 @@ func step(f: BossFight, tick: int) -> void:
 	var to: Vector2 = (moved / SimClock.TICK_DT * LEAN_S).limit_length(LEAN_MAX_M)
 	_lean_v = (_lean_v + (to - lean) * SPRING) * DAMP
 	lean += _lean_v
+	_reel(f)
+
+
+## A parried blow throws the drawn body back from Rivet, a bigger rock than any hit.
+func _reel(f: BossFight) -> void:
+	var m: ServoMoves = f.moves as ServoMoves
+	if m == null or m.duel == null or m.duel.stutter.reels == _reels:
+		return
+	_reels = m.duel.stutter.reels
+	_lean_v += _away(f) * REEL_M
 
 
 ## The rotors carry him this tick: he is too fast for legs, or a told hop or long lunge began.
@@ -142,7 +155,10 @@ func draw_wash(c: CanvasItem, at: Vector2, px: float, f: BossFight, s: float) ->
 func kick(f: BossFight) -> void:
 	var lost: float = maxf((_hp if _hp >= 0.0 else f.body.max_hp) - f.body.hp, 0.0)
 	_hp = f.body.hp
-	var away: Vector2 = -f.body.facing
+	_lean_v += _away(f) * minf(KICK_M + KICK_PER_HP * lost, KICK_MAX)
+
+
+static func _away(f: BossFight) -> Vector2:
 	if f.brain != null and f.brain.seen.dist > 0.01:
-		away = -f.brain.seen.rel / f.brain.seen.dist
-	_lean_v += away * minf(KICK_M + KICK_PER_HP * lost, KICK_MAX)
+		return -f.brain.seen.rel / f.brain.seen.dist
+	return -f.body.facing

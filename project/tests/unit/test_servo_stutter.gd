@@ -14,6 +14,7 @@ func _servo() -> BossFight:
 	m.duel = ServoDuel.shipped()
 	m.duel.apply(f)
 	m.duel.answer.track = ServoTrack.new()  # n38: the tracked tells are test_servo_track's
+	m.duel.stutter.reel_ticks = 0  # n38: the parry's reel is test_servo_openings'
 	f.start(0)
 	f.body.facing = Vector2.LEFT
 	return f

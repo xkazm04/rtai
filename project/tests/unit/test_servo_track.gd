@@ -78,9 +78,12 @@ func test_a_rivet_who_leaves_its_band_before_the_lock_drops_the_tell() -> void:
 	assert_true(_answer(f).track.tracking(f), "tracking")
 	@warning_ignore("return_value_discarded")
 	f.step(2, p + Vector2(-(a.max_m + 0.5), 0.0), RIVET_R)
+	assert_eq(f.state, BossFight.State.WINDUP, "just past the band the lunge still reaches")
+	@warning_ignore("return_value_discarded")
+	f.step(3, p + Vector2(-(a.max_m + _answer(f).track.drop_m + 0.5), 0.0), RIVET_R)
 	assert_eq(f.state, BossFight.State.IDLE, "he lets it go")
 	assert_eq(f.dazed, 0, "no daze: he is free to go after Rivet")
-	assert_eq(f.ready_at[a.id], 2 + a.windup, "the row is back a tell's length later")
+	assert_eq(f.ready_at[a.id], 3 + a.windup, "the row is back a tell's length later")
 	assert_eq(_answer(f).track.dropped, 1)
 
 

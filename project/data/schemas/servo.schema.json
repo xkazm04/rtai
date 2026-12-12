@@ -153,6 +153,11 @@
         "breath": {
           "additionalProperties": false,
           "properties": {
+            "catch_s": {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "number"
+            },
             "s": {
               "maximum": 5,
               "minimum": 0,
@@ -481,6 +486,11 @@
               },
               "type": "object"
             },
+            "reel_s": {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "number"
+            },
             "s": {
               "maximum": 10,
               "minimum": 0,
@@ -505,6 +515,11 @@
           "properties": {
             "cut_dps": {
               "maximum": 720,
+              "minimum": 0,
+              "type": "number"
+            },
+            "drop_m": {
+              "maximum": 20,
               "minimum": 0,
               "type": "number"
             },

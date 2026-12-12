@@ -144,7 +144,7 @@ func _pads(o: Vector2, fwd: Vector2, low: int) -> void:
 		var pad_at: Vector2 = o + ServoStrike.pad(fight, s * pad_w, fwd, side)
 		hover.draw_wash(self, pad_at, px, fight, s)
 		var pad: Vector2 = pad_at + up * 0.5 + up1 / ServoArt.STAND_M * high
-		_pad.choke = ServoStutter.of(fight, s)
+		_pad.read(fight, s)
 		strut(&"arm", o + up + side * s * 0.9 + fwd * 0.2, pad, _tint_now, ARM_W_K)
 		_pad.draw(self, pad, fwd.angle() - PI / 2, s, pad_k)
 		if _stage(&"recovery", false) or ServoBreath.of(fight):
