@@ -336,3 +336,8 @@ Design ideas:
   bot any more. The duel bot is not caught by the slam any more (it swings a blade).
 - Film (`build/film/c9-knock`, human bot seed 1, 40 px/m; masters `c9_stomp_lands_and_throws_*`): the foot up, the slam,
   Rivet thrown ~3 m clear of the suit and walking back in. It reads as the weight of the suit.
+- c9 build, ten seeds (c9b s1-6 + s7-10): humanduel 10/10, 62.3 s, 140 hp, 9 deaths; duel 10/10, **57.8 s**, 25 hp, 0.
+  Kite 0/2, 292.5 hp, 9 deaths; orbit 0/2, 202.5, 7. `evidence/bosses/n38-final-krump.json` is now the c9 build (humanduel
+  and duel s1-6, hug s1-4, kite and orbit s1-2); the c7 gauge kept as `n38-c7gauge-krump.json`.
+- Final film of the c9 build replaces the masters' `final_full_fight_humanbot_s3_40ppm.mp4` (68.6 s, downed; contact
+  sheet updated).

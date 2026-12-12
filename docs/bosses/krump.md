@@ -263,6 +263,18 @@ of gap 2 is in the tells: the fist tracking and shuffling in, the horn and the a
   does not pay; the openings are the gaps between blows, the recoveries (the medal drops), the breath (he vents), a reel,
   a stance break and his back.
 
+### Defence buys time; a failed read throws Rivet clear (n38 c9)
+
+- A parried suit blow leaves the suit's arm batted wide: no blow of his for 0.6 s (`stride.reel.parry_beat_s`); a reel
+  is followed by 0.6 s more (`after_s`). No damage factor.
+- The suit's landed blows throw Rivet out of reach (`knock_m` in `duel_rows`, the shared BossKnock): jab 1.2 m, cross and
+  backhand 2 m, megaphone 3 m, stomp 3.5 m. A parried or rolled blow throws nothing. A missed read costs time and
+  spacing, so the defender who reads him wins fastest.
+- THE HELD SLAM (`KrumpSlam`, `stride.slam`), the answer to the gun at his feet: when 0.07 s of a stomp's tell is left
+  and a Rivet who has not swung a blade for 2 s is already rolling in front inside the ring, the raised foot stays up
+  0.3 s more (told by the body: the sole stays up) and his roll's i-frames are spent when it falls. A roll on the slam,
+  or a walk out of the ring, passes as before.
+
 ### The general bats a point-blank gun aside (`KrumpDeflect`, krump.json `fence.deflect`)
 
 When Rivet fires from within 3 m of the general's front (the stage's shot count rising this tick: a player's gun and the
@@ -278,6 +290,9 @@ and he walks round the cover to him (a duel bot wedged between the wreck and a c
 he waited in the middle of the floor).
 
 ### Measured (night n38, bots only, all flags on, 180 s cap)
+
+After c9 (six seeds, `evidence/bosses/n38-c9-krump.json`): human bot 61.8 s, 129 hp, 5 deaths in 6; perfect duel bot
+55.7 s, 18 hp, 0; hug 0/4 downed, 4.75 deaths. Before c9 (the c7 build):
 
 Ten seeds: human bot 55.3 s, 133 hp, 0.8 deaths a fight (base) -> 58.0 s, 136 hp, 1.0; perfect duel bot 63.7 s, 18.7 hp,
 0 -> 58.3 s, 24 hp, 0 (`evidence/bosses/n38-final10-krump.json`). Two seeds: hug 156 s, 2.5 deaths -> 177 s, 3; kite
