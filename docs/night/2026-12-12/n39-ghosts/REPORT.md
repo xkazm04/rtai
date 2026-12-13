@@ -54,6 +54,13 @@ runs out on its own still opens its ring. Filmed: street, seed 3, `--n39=on`, ti
 the paid parry at tick 3013 whose refund brings a soul back. The frames differ only by that
 inner ring (`r4-one-ring-before-after.mp4`). Commit `f52b641b5`.
 
+**3b. Follow-up: one ring in a duel too.** On Kronk's paid parry the director still saw two
+rings. The second was the duel hold's dashed chain at the boss's feet (`SoulDuelView`), which
+starts on the same tick as Rivet's closing ring. When a payment begins a hold
+(`SoulAnswer.paid_held`), Rivet's ring is now skipped, so the chain is that parry's one ring. The
+chain itself is unchanged: it is the approved hold, and it lasts while his clock stands. Filmed
+before and after on Kronk (`r4-kronk-one-ring-stills.png`). Commit: see the journal's follow-up.
+
 **4. Kept as approved, unchanged:** the one definition of "perfect" (4 ticks), Tonnage's circle,
 Ohm's line, the hold in a duel, and the rule that the last soul to strike answers.
 

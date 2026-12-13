@@ -19,13 +19,19 @@ var host: GhostDeployView
 
 func _process(_delta: float) -> void:
 	var answer: SoulAnswer = host.stage.pilot.ghosts.answer
-	var ring: bool = ring_k(host.stage.tick - answer.paid_tick) > 0.0 and answer.paid_tick >= 0
+	var ring: bool = shows_ring(answer.paid_tick, answer.paid_held, host.stage.tick)
 	var stroke: bool = (
 		stroke_k(host.stage.tick - answer.answer_tick) > 0.0 and answer.answer_tick >= 0
 	)
 	visible = ring or stroke
 	if visible:
 		queue_redraw()
+
+
+## Round 4: the paid ring on Rivet, unless the payment began a duel hold: then the chain closing
+## round the boss (SoulDuelView) is the one teal ring of that parry.
+static func shows_ring(paid_tick: int, held: bool, tick: int) -> bool:
+	return paid_tick >= 0 and not held and ring_k(tick - paid_tick) > 0.0
 
 
 ## 1 at the paid tick, 0 after RING_TICKS.
@@ -59,7 +65,7 @@ func _draw() -> void:
 	var teal: Color = KerfView.TEAL
 	var ink: Color = KerfView.INK
 	var k: float = ring_k(host.stage.tick - answer.paid_tick)
-	if answer.paid_tick >= 0 and k > 0.0:
+	if shows_ring(answer.paid_tick, answer.paid_held, host.stage.tick):
 		var at: Vector2 = host.stage.arena.rivet.pos * ppm
 		var radius: float = lerpf(host.stage.arena.rivet.radius_m + 0.15, RING_FROM_M, k * k) * ppm
 		draw_arc(at, radius, 0.0, TAU, 48, Color(ink, 0.7 - 0.4 * k), 9.0, true)

@@ -106,6 +106,15 @@ func test_a_hold_is_lost_when_the_recovery_ends_or_never_comes() -> void:
 	assert_eq(_duel.left, 0, "the soul does not wait for ever")
 
 
+func test_a_paid_parry_that_holds_the_boss_shows_one_teal_ring() -> void:
+	# Round 4: in a duel the chain round the boss is that parry's ring; Rivet's ring stays away.
+	assert_true(SoulAnswerView.shows_ring(100, false, 100), "the street: Rivet's closing ring")
+	assert_false(SoulAnswerView.shows_ring(100, true, 100), "a hold began: the chain only")
+	assert_false(SoulAnswerView.shows_ring(100, true, 110))
+	assert_false(SoulAnswerView.shows_ring(-1, false, 5), "never paid")
+	assert_false(SoulAnswerView.shows_ring(100, false, 100 + SoulAnswerView.RING_TICKS))
+
+
 func test_the_chain_closes_holds_and_springs_open() -> void:
 	assert_eq(SoulDuelView.chain(0, -1), Vector2(1.0, 1.0))
 	assert_eq(SoulDuelView.chain(SoulDuelView.CLOSE_TICKS, -1), Vector2(0.0, 1.0))

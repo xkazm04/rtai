@@ -870,3 +870,16 @@ it goes to the report as a finding with the numbers.
 - `run_scenarios --changed=int-n39`, flags off: 71 of 71, no digest moved.
 - The REPORT has a `## Round 4` section; `frames.json` has the round-4 takes on top. Raw takes in
   `build/n39/r4` deleted. Nothing of mine is running.
+
+## R4 follow-up (the director: two teal rings on Kronk's paid parry)
+
+Merged int-n39 (fast-forward to `bff70e2ff`). The impact lane's still: Rivet's closing ring plus
+a dashed teal ring at Kronk's feet. That dashed ring is `SoulDuelView`'s chain (10 teal links
+round the boss), the duel hold's picture, which starts on the paid tick, the same beat as
+`SoulAnswerView`'s closing ring. The chain is the approved hold and lasts while the boss's clock
+stands, so it stays; in a duel it is the one ring. `SoulAnswer.pay` latches `paid_held` when the
+payment began a hold (view only, never read by the sim), and `SoulAnswerView.shows_ring` skips
+Rivet's ring then. On the street (no hold) Rivet's ring is unchanged. Tests: `test_soul_duel.gd`
+(shows_ring), `test_soul_answer_pay.gd` (a street payment holds nothing). Filmed Kronk, duel bot,
+`--n39=on`, ticks 440-508, before | after: before, the spiked ring on Rivet and the chain on one
+beat; after, the chain alone (`r4-kronk-one-ring-stills.png`).
