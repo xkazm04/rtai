@@ -8,8 +8,8 @@ extends Control
 ## move), under the actors (nothing a fight needs is covered). Only mounted when LookN39.on().
 
 const SHADER: String = "res://assets/shaders/street_wear.gdshader"
-const GRIME_FROM_PPM: float = 36.0
-const GRIME_FULL_PPM: float = 46.0
+const GRIME_FROM_PPM: float = 16.0
+const GRIME_FULL_PPM: float = 44.0
 ## The road's multiply (round 2): a slightly cool charcoal. Rivet and most machines are warm
 ## (orange-brown to olive); round 1's warm road moved the ground into their hue.
 const ROAD_TINT: Vector3 = Vector3(0.97, 1.0, 1.05)
@@ -131,9 +131,12 @@ func set_wake(left: PackedVector4Array, right: PackedVector4Array) -> void:
 	_mat.set_shader_parameter(&"wake_r", r)
 
 
-## The pavement dirt's share at `ppm` render px per metre: none at the 32 px/m gameplay zoom (it
-## is too fine to read there and the paper is most of the screen: measured +0.6 ms on the city
-## riot), all of it from GRIME_FULL_PPM up (quest 1 and the arena at 48 px/m).
+## The pavement dirt's share at `ppm` render px per metre: about 0.6 at the 32 px/m gameplay zoom,
+## all of it from GRIME_FULL_PPM up (quest 1 and the arena at 48 px/m), none far out. Round 1 gated
+## it off at 32 px/m after a +1 ms frame on the city riot; that run also carried a flag read per
+## rig per frame, which was the CPU cost. Round 2, dirt on at 32 px/m, three pairs on a busy
+## machine: GPU 0.30 -> 0.34 ms (inside the spread), and the gauntlet's pavement has the poster's
+## dirty joints instead of clean tiles.
 static func grime_at(ppm: float) -> float:
 	return smoothstep(GRIME_FROM_PPM, GRIME_FULL_PPM, ppm)
 

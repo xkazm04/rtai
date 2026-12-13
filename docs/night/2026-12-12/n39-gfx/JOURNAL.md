@@ -439,3 +439,18 @@ Read honestly:
 - Tried a neutral-cool road (76,72,74) against the violet lean of (78,70,74), computed against the bodies'
   means: Rivet the same, the three machines 0.5 to 1.4 dE worse, cops 1.3 better. Kept the round's tint: the
   machines were the director's ask.
+
+## 04:00-04:12: the pavement at the gameplay zoom (the poster's difference 5)
+
+- A mixed wave of the new machines at 32 px/m (foe lab `--lab=wave`, day and dusk): the kiosk plaza block puts
+  the whole fight on a cream square, the poster's own composition, and its tiles were clean (round 1's gate).
+- Why the gate existed: round 1's quiet run read +1.0 ms on the city riot with the dirt ungated, but that
+  build also read the flag registry once per rig per frame (400 rigs), fixed in the same commit; which of the
+  two cost the millisecond was never separated. Ran it apart now: dirt on at 32 px/m (gate lowered), riotc,
+  3 pairs, busy machine (cpu about 60 %): GPU 0.30 +-0.08 -> 0.34 +-0.07 ms, p50 runs 6.14 / 5.78 / 4.81
+  against 4.93 / 3.63 / 5.69. Nothing the noise does not cover; the flag read was the cost.
+- So the dirt is on at the gameplay zoom at about 0.6 of its strength (`GRIME_FROM_PPM` 16, `GRIME_FULL_PPM`
+  44; none far out). Frame pair (the plaza under wave 2): joints, cracks and the foot of the planters carry
+  dirt; the cops and the blood read as before (blue and red on cream are the strongest pairs on the page).
+- The wave at dusk on the same block: four shop pools lift the square's edges, the lamp post of the next
+  block cuts its own disc, the fight in the middle sits in the dimmer part and still reads. Kept as a master.

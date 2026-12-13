@@ -194,7 +194,7 @@ Night n39 gfx, all behind launch flags, render only (docs/night/2026-12-12/n39-g
     the table overlays in both hosts (PrintStage, CityView). It reads the printed frame, finds the flat
     charcoal field (density band + neutral chroma + four taps 0.22 m away) and draws cracks, repair patches
     (a seam on the two shaded sides), tyre arcs, oil blots, puddles and grit; on the paper it lays dirt along
-    the drawn lines (above 36 px/m only). World metres come from the canvas transform (`world_px` = the print
+    the drawn lines (about 0.6 of it at 32 px/m, all from 44). World metres come from the canvas transform (`world_px` = the print
     lock, `inv_x` / `inv_y` its inverse basis), so nothing swims under zoom or tilt. Ink, paper and neutral
     multiplies only: the accent counts cannot move. `StreetWear.ROAD_TINT` is a slightly COOL charcoal: measured,
     a warm road moved the ground into the fighters' hue.

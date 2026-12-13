@@ -35,8 +35,8 @@ uniform float puddle_k = 0.7;
 uniform float puddle_day = 0.0;  // the share of a puddle drawn under a dry sky (0 = none)
 uniform float grit_k = 0.4;
 uniform float grime_k = 0.85;      // dirt along the ink lines on the paper (0 = the clean pavement)
-uniform float grime_amt = 1.0;     // its share at this zoom (StreetWear.grime_at: 0 at 32 px/m, 1 from 46 px/m): the
-                                   // whole paper branch, eight taps a pixel, is skipped at 0
+uniform float grime_amt = 1.0;     // its share at this zoom (StreetWear.grime_at: about 0.6 at 32 px/m, 1 from 44 px/m);
+                                   // the eight taps a pixel are skipped at 0
 uniform vec3 wet_paper = vec3(0.86, 0.87, 0.9); // wet paper's multiply at wet = 1
 uniform float paper_hi = 0.2;      // print density below which a pixel is paper (the pavement reads 0.05-0.07)
 uniform float grime_near_m = 0.06; // the near ring's reach in metres

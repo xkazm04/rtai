@@ -67,12 +67,12 @@ func test_px_per_m_follows_zoom_and_stretch() -> void:
 	assert_almost_eq(StreetWear.px_per_m(inv), FxPool.PX_PER_M * 3.0, 0.001)
 
 
-func test_the_pavement_dirt_is_off_at_the_gameplay_zoom_and_full_up_close() -> void:
-	assert_eq(StreetWear.grime_at(32.0), 0.0)
+func test_the_pavement_dirt_is_lighter_at_the_gameplay_zoom_and_gone_far_out() -> void:
+	assert_almost_eq(StreetWear.grime_at(32.0), 0.6, 0.08)
 	assert_eq(StreetWear.grime_at(48.0), 1.0)
 	assert_eq(StreetWear.grime_at(64.0), 1.0)
-	assert_gt(StreetWear.grime_at(41.0), 0.0)
-	assert_lt(StreetWear.grime_at(41.0), 1.0)
+	assert_eq(StreetWear.grime_at(16.0), 0.0)
+	assert_gt(StreetWear.grime_at(41.0), StreetWear.grime_at(32.0))
 
 
 func test_the_road_tint_moves_the_charcoal_away_from_warm_bodies() -> void:
