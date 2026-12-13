@@ -205,3 +205,9 @@ frame and 1 % of a 16.7 ms one. The riot's p50 does read +0.6 ms (15 %) under th
   4.35 / 4.48 / 4.43 ms; GPU 0.30 -> 0.39; render CPU 0.73 -> 0.71. Inside the spread.
 - Consequence for the picture: at 32 px/m (the gauntlet stills, the fight clip) the pavement is clean again,
   at 48 px/m (quest 1, arena, city block) it is dirty as filmed. Gauntlet stills and all three clips re-shot.
+
+# Round 2
+
+## 01:25: round 1 REPORT.md written from the journal
+
+Round 1 was cut before its report; `REPORT.md` now holds it (from the journal and the commits, nothing re-measured).
