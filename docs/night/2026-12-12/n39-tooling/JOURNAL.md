@@ -494,3 +494,28 @@ The merged tree is mine to look at first (the lanes merge only at the end). What
   ticking "Play first" on its first call and typing a note, then "Copy verdict": 6383 characters, the lane's
   name, the call with `-> Play first`, the other calls `(no answer)`, the note, and the status line "Copied.
   Paste it into the session." So the buttons work in a browser, not only in the markup tests.
+
+# Round 3 (Opus, finish)
+
+13:05. Fresh Opus 5.5 session. The tree was clean (the cut-off came after 372f39795, before the whole-night report):
+nothing of the predecessor's to finish or revert. Items 2-6 of round 2 are done per the journal (6 as an offer).
+Left: item 1's final run (rehearse all ten heads once the lanes close round 3, smoke off / on / on+stance / each
+boss, `gtai-n39/reports/smoke-final.md`), the page draft rebuilt from the final masters, item 4's two slow test
+files, and the whole-night report. `smoke-0500.md` stayed INTERIM: the windowed pass and the gates of that run
+were cut off with the session at about 04:50.
+
+13:04 `night status`: every lane's round-3 session began at 13:05; 7 dirty, 5 conflict with another.
+
+## Cycle 1 (13:05 - 13:30): "finished" as a column; a lane's scratch merge is not the lane
+
+- Item 1 says to wait until every lane has closed round 3 (REPORT rewritten since 13:05, tree clean). That was ten
+  journals to open per look. `night status --since=13:05`: a report committed before the time reads `old`, and a
+  lane whose report was committed since and whose tree is clean is `finished`; the verdict line names the rest.
+- The first such look found `impact-mergecheck` as an eleventh lane, 122 commits ahead: the impact lane checked
+  its merge on a side branch `n39-impact-mergecheck` in its own worktree, with scratch merges of eight lanes in
+  it. Every night command found lanes by the worktree's branch, so a bare `night merge`, `rehearse` or `smoke
+  --night` would have merged that branch as "impact", and with it the eight lanes' scratch merges (one marked
+  "(ours)"). Now a worktree on `<night>-<lane>-<x>` where `<night>-<lane>` exists stands for the lane: its
+  branch is the lane's (the side one is shown, `n39-impact (tree on n39-impact-mergecheck)`), the counts read
+  the lane's branch, and it is never `finished`; beside the lane's own worktree it is not a lane at all.
+  Tests: 2 new (64 in tools/night green).

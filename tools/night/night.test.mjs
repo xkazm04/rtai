@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { ago, defaultOrder, dirtyLanes, nightTrees, parseFlags, porcelainPath, reportOf, table, worktrees } from './lib.mjs';
 import { main as night } from './night.mjs';
-import { conflictsOf, main as status } from './status.mjs';
+import { conflictsOf, sinceMs, main as status } from './status.mjs';
 import { main as setup, plan } from './setup.mjs';
 import { main as merge, warmLintCache } from './merge.mjs';
 import { main as clean, rawCaptures } from './clean.mjs';
@@ -56,6 +56,24 @@ test('lib: flags, table, ago, and a night\'s lanes and integration worktree by b
   assert.match(reportOf(a, 'n1-gfx'), /REPORT\.md$/);
 });
 
+test('lib: a worktree on a lane\'s side branch stands for the lane (its branch, not the side one); beside the lane\'s own tree it is nothing', (t) => {
+  const r = repo(t);
+  const impact = lane(r, 'n5', 'impact');
+  lane(r, 'n5', 'gfx');
+  commit(impact, 'i.gd', 'i', 'n5(impact): hit');
+  git(impact, 'checkout', '-q', '-b', 'n5-impact-mergecheck');
+  git(impact, 'merge', '-q', '--no-ff', '-m', 'scratch', 'n5-gfx');
+  const trees = nightTrees(r.main, 'n5');
+  assert.deepEqual(trees.lanes.map((w) => [w.lane, w.branch, w.side ?? null]), [['gfx', 'n5-gfx', null], ['impact', 'n5-impact', 'n5-impact-mergecheck']]);
+  assert.deepEqual(defaultOrder(trees), ['n5-gfx', 'n5-impact'], 'the merge takes the lane\'s branch, never the scratch merge');
+  const log = say();
+  assert.equal(status(['--night=n5', '--json', '--since=00:00'], { ...log, here: r.main, runs: [], fresh: () => ({ state: 'fresh' }) }), 0);
+  const row = JSON.parse(log.lines.join('\n')).lanes.find((l) => l.lane === 'impact');
+  assert.deepEqual([row.side, row.ahead, row.subject, row.finished], ['n5-impact-mergecheck', 1, 'n5(impact): hit', false]);
+  git(r.main, 'worktree', 'add', '-q', join(r.dir, 'n5-impact-2'), 'n5-impact');
+  assert.deepEqual(nightTrees(r.main, 'n5').lanes.map((w) => [w.lane, w.path.endsWith('n5-impact-2') || w.lane === 'gfx']), [['gfx', true], ['impact', true]]);
+});
+
 test('status: one row per lane with commits ahead, dirty files and the report state; a merged lane reads 0 ahead', (t) => {
   const r = repo(t);
   const [gfx, foes] = [lane(r, 'n1', 'gfx'), lane(r, 'n1', 'foes')];
@@ -79,6 +97,28 @@ test('status: one row per lane with commits ahead, dirty files and the report st
   assert.match(text.lines.at(-1), /^status: n1: 2 lane\(s\), 0 with commits \(0 ahead of int-n1\), 1 dirty, 1 report\(s\) committed, 0 with fresh DLLs, 1 live Godot run\(s\), 0 lane\(s\) whose head conflicts with another's$/);
   assert.equal(status(['--night=n9'], { ...say(), ...deps }), 2);
   assert.equal(status([], { ...say(), ...deps }), 2);
+});
+
+test('status --since: a report committed before the round reads old, a clean lane with a fresh report is finished', (t) => {
+  const r = repo(t);
+  const [gfx, foes] = [lane(r, 'n4', 'gfx'), lane(r, 'n4', 'foes')];
+  commit(gfx, 'docs/night/2026-12-12/n4-gfx/REPORT.md', 'r1', 'n4(gfx): report');
+  commit(foes, 'docs/night/2026-12-12/n4-foes/REPORT.md', 'r1', 'n4(foes): report');
+  const deps = { here: r.main, runs: [], fresh: () => ({ state: 'fresh' }) };
+  const future = new Date(Date.now() + 3600000).toISOString();
+  const before = say();
+  assert.equal(status(['--night=n4', '--json', `--since=${future}`], { ...before, ...deps }), 0);
+  const old = Object.fromEntries(JSON.parse(before.lines.join('\n')).lanes.map((l) => [l.lane, l]));
+  assert.deepEqual([old.gfx.report, old.gfx.finished, old.foes.report], ['old', false, 'old']);
+  const past = new Date(Date.now() - 3600000).toISOString();
+  write(foes, 'c.gd', 'wip');
+  const text = say();
+  assert.equal(status(['--night=n4', `--since=${past}`], { ...text, ...deps }), 0);
+  assert.ok(text.lines.at(-1).endsWith(`, 1 finished since ${past} (report committed since then, tree clean): not yet foes`), text.lines.at(-1));
+  assert.equal(status(['--night=n4', '--since=25:00'], { ...say(), ...deps }), 2, 'not a time');
+  const morning = new Date(2026, 11, 13, 9, 0).getTime();
+  assert.equal(sinceMs('13:05', morning), new Date(2026, 11, 13, 13, 5).getTime());
+  assert.ok(Number.isNaN(sinceMs('soon')));
 });
 
 test('setup plan: keep a lane that exists, re-point its folder or a --reuse worktree, add the rest; refuse main, dirt and a plain folder', () => {

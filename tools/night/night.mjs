@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The night run's front door: what the director did by hand around ten lanes, as eight commands.
 //   node tools/night/night.mjs setup  --night=n40 --lanes=a,b,c [--base=main] [--int] [--reuse=<worktree,...>] [--donor=<worktree>] [--dry-run]
-//   node tools/night/night.mjs status --night=n40 [--base=main] [--json]
+//   node tools/night/night.mjs status --night=n40 [--base=main] [--since=13:05] [--json]
 //   node tools/night/night.mjs collect --night=n40 [--masters=<dir>] [--out=<file.md>] [--json]
 //   node tools/night/night.mjs rehearse --night=n40 --lanes=a,b,c [--lint=scoped|full|off] [--keep]
 //   node tools/night/night.mjs merge  --night=n40 --lanes=a,b,c [--int=<worktree>] [--lint=scoped|full|off] [--debt-reason="<why>"] [--resume] [--dry-run]
@@ -14,7 +14,7 @@ import { pathToFileURL } from 'node:url';
 export const COMMANDS = ['setup', 'status', 'collect', 'rehearse', 'merge', 'clean', 'smoke', 'page'];
 const ABOUT = {
   setup: '--lanes=<a,b,c> [--base=main] [--int] [--reuse=<worktree,...>] [--dry-run]   lane worktrees from a base, able to run the game',
-  status: '[--base=<ref>] [--json]                                                   per lane: ahead, last commit, dirty, REPORT, DLLs, live runs',
+  status: '[--base=<ref>] [--since=<HH:MM>] [--json]                                per lane: ahead, last commit, dirty, REPORT, DLLs, live runs, conflicts; finished since a time',
   collect: '[--masters=<dir>] [--out=<file.md>] [--json]                              what each lane left: REPORT, flags, takes; missing ones named',
   rehearse: '[--lanes=<a,b,c>] [--lint=scoped|full|off] [--keep]                       the merge on a throwaway worktree: every stop it would hit',
   merge: '--lanes=<a,b,c> [--debt-reason="<why>"] [--dry-run] [--resume]             lanes into int: lint per lane, gates once, debt fold',

@@ -26,11 +26,23 @@ export function worktrees(root, run = git) {
 export const laneBranch = (night, lane) => (lane.startsWith(`${night}-`) ? lane : `${night}-${lane}`);
 export const intBranch = (night) => `int-${night}`;
 
-/** The night's lane worktrees (by branch name, in name order) and its integration worktree (or null). */
+/** The night's lane worktrees (by branch name, in name order) and its integration worktree (or null).
+ *  A worktree on a SIDE branch of a lane (`n39-impact-mergecheck` while `n39-impact` exists: a lane trying a
+ *  merge on the side) stands for that lane: `branch` is the lane's, `side` the one checked out. Merging the
+ *  side branch would bring in whatever the lane merged into it. When the lane's own branch is checked out in
+ *  another worktree, the side worktree is not a lane at all. */
 export function nightTrees(root, night, run = git) {
   const all = worktrees(root, run);
-  const lanes = all.filter((w) => w.branch?.startsWith(`${night}-`)).map((w) => ({ ...w, lane: w.branch.slice(night.length + 1) }))
-    .sort((a, b) => a.lane.localeCompare(b.lane));
+  const mine = all.filter((w) => w.branch?.startsWith(`${night}-`));
+  const known = new Set(run(root, ['for-each-ref', '--format=%(refname:short)', `refs/heads/${night}-*`]).stdout.split('\n').map((b) => b.trim()).filter(Boolean));
+  const parent = (b) => { const parts = b.split('-'); for (let i = parts.length - 1; i > 1; i--) { const p = parts.slice(0, i).join('-'); if (known.has(p)) return p; } return null; };
+  const lanes = [];
+  for (const w of mine) {
+    const p = parent(w.branch);
+    if (!p) lanes.push({ ...w, lane: w.branch.slice(night.length + 1) });
+    else if (!mine.some((o) => o.branch === p)) lanes.push({ ...w, branch: p, side: w.branch, lane: p.slice(night.length + 1) });
+  }
+  lanes.sort((a, b) => a.lane.localeCompare(b.lane));
   return { lanes, int: all.find((w) => w.branch === intBranch(night)) ?? null, all };
 }
 

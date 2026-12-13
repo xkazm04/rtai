@@ -763,7 +763,7 @@ line, changes nothing under `--dry-run` (clean: without `--apply`), and never to
 
 ```
 node tools/night/night.mjs setup  --night=n40 --lanes=unify,gfx,foes --int [--base=main] [--reuse=<idle worktree,...>] [--donor=<worktree>] [--dry-run]
-node tools/night/night.mjs status --night=n40                 # per lane: ahead, behind, last commit, dirty, REPORT, DLLs, live runs
+node tools/night/night.mjs status --night=n40 [--since=13:05]  # per lane: ahead, behind, last commit, dirty, REPORT, DLLs, live runs, conflicts; `finished` = report committed since, tree clean
 node tools/night/night.mjs collect --night=n40 [--masters=<dir>] [--out=<file.md>] [--json]   # reports, flags and takes per lane, checked
 node tools/night/night.mjs rehearse --night=n40 [--lanes=unify,gfx,foes] [--lint=scoped|full|off] [--keep]   # the merge, on a throwaway worktree
 node tools/night/night.mjs merge  --night=n40 [--lanes=unify,gfx,foes] [--lint=scoped|full|off] [--steps=...] [--debt-reason="<why>"] [--dry-run] [--resume]
