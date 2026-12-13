@@ -20,7 +20,13 @@ func test_an_explicit_off_wins_over_the_umbrella() -> void:
 
 func test_both_off_is_the_base_game() -> void:
 	assert_false(LookN39.decide(false, false, false, ""))
-	assert_false(LookN39.on(), "no flag on the test run's command line")
+
+
+func test_the_look_is_on_by_default_but_not_asked() -> void:
+	assert_true(LookN39.on(), "round-4 verdict: the row is an arm, default on")
+	assert_false(LookN39.asked(), "no --look-n39 or --n39 on the test run's command line")
+	LookN39.forced = 1
+	assert_true(LookN39.asked())
 
 
 func test_no_layer_is_mounted_when_the_look_is_off() -> void:

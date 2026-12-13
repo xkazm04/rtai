@@ -564,3 +564,23 @@ Owner approved every recommended call. Mine, in order: (1) look default by day a
   swaps to the hit flash and back gets it; Rivet's figure card (RigHeadCard creation, RivetRecoilDraw's rest).
   It is its own flag, not under the look, so the look's default flip does not carry it.
 - Tests: `test_card_keyline.gd`, `test_sky_places.gd`; with `test_sky_n39`, `test_street_wear`: 40 passed.
+
+## R4 18:45-19:00: the frame-time run with the tree frozen, and the flip
+
+`ab.mjs ... --out=build/evidence/perf/n39r4b`, 3 ABBA pairs, errors 0 in every run; the governor read cpu
+31-87 %, 10 of 12 runs CONTENDED.
+
+| scene | arm | gpu ms (3 runs) | gpu median | p50 ms (3 runs) |
+|---|---|---|---|---|
+| riotc (32 px/m) | base | 0.302 / 0.337 / 0.342 | 0.337 | 4.57 / 5.05 / 5.45 |
+| riotc | look | 0.395 / 0.383 / 0.359 | 0.383 | 5.58 / 5.31 / 3.69 |
+| drive70 (48 px/m) | base | 0.202 / 0.217 / 0.220 | 0.217 | 1.81 / 2.28 / 1.78 |
+| drive70 | look | 0.273 / 0.264 / 0.271 | 0.271 | 2.31 / 2.87 / 2.06 |
+
+GPU: +0.046 / +0.054 ms, the third time the same. The p50 at 48 px/m reads +0.3 to +0.6 ms in every pair,
+but every other CPU system in those runs moved with it (rig script +26 %, blood +18 %, stream spawn +20 %:
+nothing the look touches), so the pairs carry the machine. Read against the rig script's ms as a control,
+frame/rig look:base = 0.96 / 1.02 (median of 3 pairs at 32 / 48 px/m). A few percent at most: flipped.
+`look_n39` is an arm, default on, before off; `LookN39.asked()` (named or umbrella) gates round-4 additions.
+Quiet-machine CPU pairs: cpu never went under 30 in this hour (31 lowest); still watching. The Deck: not here.
+Unit, the 80 test scripts that reach the print stage, city view, light layer, shadows and cards: 546 passed.
