@@ -223,3 +223,21 @@ same test. Pair of pouncers, same lab, before -> after: held guard 2 leaps, 0 hp
 **What this does to tonight's earlier numbers.** Any earlier run could have had a kind frozen at
 a prop. The single-kind lab tables above are superseded by the rerun below; the bot's gauntlet
 numbers were taken before the fix and are marked so in the report.
+
+**Rerun on the fixed build** (`b2a61b2e7`; seed 3, pistol, 40 s; `build/n39/labs_final.txt`; the
+tally's count of tells was doubled by its own phase test and is fixed too):
+
+| kind | ignores | sidestep / leave | roll | holds guard | parries |
+|---|---|---|---|---|---|
+| pouncer | 9 leaps, 9 hits, 54 hp | 0 hp, 4 kills | 0 hp, 3 kills | 1 leap and 9 rakes, 0 hp, 0 kills | 0 hp, 7 kills |
+| two pouncers | 14 leaps, 5 hits, 30 hp | 18 leaps, 2 hits, 12 hp, 4 kills | - | 36 leaps, 8 hits, 48 hp | - |
+| winch | 9 hooks, 9 hits, 72 hp | 0 hp, 2 kills | 0 hp, 2 kills | 9 hooks, 9 hits, 72 hp | 0 hp, 3 kills |
+| lobber | 9 lobs, 6 hits, 57.5 hp | 0 hp, 3 kills | 0 hp, 3 kills | 11 lobs, 11 hits, dead at 37.9 s | 0 hp, 7 kills |
+
+The game's bot, 6 waves, flag off -> on at `b2a61b2e7`: seed 1 138 -> 100 hp; seed 2 dies in wave
+6 -> dies in wave 3; seed 3 159 -> 203. No clear direction over three seeds.
+
+## Close (01:10)
+
+`run_unit.mjs --changed=main` after the fix (`b2a61b2e7`): 2265 passed, 0 failed. Masters were filmed one commit before the
+fix; the contact sheets I looked at show no frozen kind. Not re-filmed after it.

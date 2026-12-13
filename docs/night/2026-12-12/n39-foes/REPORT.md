@@ -44,10 +44,19 @@ rocket trooper already makes Rivet leave a spot, even though it cannot reach beh
 | `f7bc43ac7` | the lobber; each kind is met alone first (waves 2, 3, 4) and together from wave 5 |
 | `f94086553` | a cream glint on the body marks the ticks an aim is locked; the kinds stay off the dev range with the flag off |
 | `425f2b6d2` | the lobber leads a walking Rivet (a straight walk was an answer: 3 hits of 9 -> 6 of 9) |
+| `b2a61b2e7` | the new kinds no longer freeze at a prop's face; a pair of pouncers breaks a held guard |
 
 Fixed after the lab showed them: a lone pouncer never reached a Rivet with a pistol (now the hop);
-both kinds walked into props and stuck; a held guard was a free answer to both; a dead zone
-between the winch's punch and its shortest throw; a parried pouncer stood inside Rivet.
+a held guard was a free answer to both; a dead zone between the winch's punch and its shortest
+throw; a parried pouncer stood inside Rivet.
+
+**The freeze (found at 00:45 by measuring a claim of my own).** I had written that two pouncers
+beat a held guard. The lab said they made 2 leaps in 40 s and then stood still. Cause: my kinds
+tested each step against the route map's lines, which carry a margin; the stage pushes a body to a
+prop's face, inside that margin, and from there every step was refused. They now test the stage's
+own boxes and never refuse a step outright. Same lab, before -> after: 2 leaps and 0 hp lost ->
+36 leaps, 8 hits, 48 hp lost. Any run before that commit could have held a frozen kind; the lab
+table below is from after it.
 
 **Tried and reverted:** one line in `BotArenaFoe` that made the game's bot treat the new wind-ups
 as tells to roll from. Same three seeds, flag on: 132 -> 162 hp lost, dies in wave 3 both, survives
@@ -74,19 +83,21 @@ Cells are hp lost.
 
 | kind | ignores it | sidestep / leave | roll | holds the guard up | parries (`--stance=on`) |
 |---|---|---|---|---|---|
-| pouncer | 54 (9 hits of 9 leaps) | 0 | 0 | 0, and 0 kills: a stalemate | 0, 6 kills |
-| winch | 72 (9 of 9 hooks; 4.0 s on the hook) | 0 | 0 | 72 | 0, 3 kills |
-| lobber | 57.5 walking in (6 hits of 9) | 0 | 0 | 100: dead at 37.9 s (before the lead) | 0, 7 kills |
+| pouncer | 54 (9 hits of 9 leaps) | 0, 4 kills | 0, 3 kills | 0, and 0 kills: a stalemate | 0, 7 kills |
+| two pouncers | 30 (5 hits of 14 leaps) | 12 (2 hits of 18), 4 kills | not run | 48 (8 hits of 36 leaps) | not run |
+| winch | 72 (9 of 9 hooks; 4.0 s on the hook) | 0, 2 kills | 0, 2 kills | 72 | 0, 3 kills |
+| lobber | 57.5 walking in (6 hits of 9 lobs) | 0, 3 kills | 0, 3 kills | 100: dead at 37.9 s | 0, 7 kills |
 
 Baseline -> final for the fixes: a lone pouncer against a pistol, 0 tells and 7 dead in 30 s ->
 9 leaps in 40 s; hp lost holding the guard up against the winch, 0 -> 72; hp lost walking at the
 lobber, 28.6 -> 57.5.
 
-The game's own average bot, 6 waves, flag off -> on (three seeds, before the lobber's lead): seed 1
-138 -> 132 hp lost, both survive; seed 2 dies in wave 6 -> dies in wave 3 (85 hp in the wave with
-the first winch); seed 3 159 -> 117, both survive. In mixed waves the bot is not hurt more on two
-seeds of three: one new kind among a dozen cops changes little for a player already shooting
-everything.
+The game's own average bot, 6 waves, greedy picks, flag off -> on at the final build (three seeds;
+the bot does not read the new tells): seed 1 138 -> 100 hp lost, both survive; seed 2 dies in wave
+6 -> dies in wave 3 (85 hp in the wave with the first winch and five riot cops); seed 3 159 -> 203,
+both survive. No clear direction over three seeds: in a mixed wave one new kind among a dozen cops
+changes little for a player who is already shooting everything. The lab is where the questions
+show.
 
 ## Shared edits
 
@@ -100,8 +111,8 @@ everything.
 | `project/dev/range/range_dummies.gd` | 2 | the new kinds stand on the dev range only with the flag |
 | `project/data/tables/enemies.json`, `enemy_register.json`, `stance.json`, `gauntlet.json` (`roster_exclude`), `launch_flags.json` | rows | 3 archetypes, 6 weapons, 3 stance rows, 3 register rows, the flag |
 | `tools/enemy/stages.test.mjs`, `tools/fight_n33/react_matrix.test.mjs`, `project/tests/unit/test_damage_factor_seam.gd`, `project/tests/unit/test_range_dummies.gd` | 1-4 each | they count the kinds of `enemies.json` (12 -> 15) |
-| `tools/debt/accepted.jsonl` | 5 | the dev folder the brief names, 2 lines in `arena_squad.gd`, 2 in the range |
-| `docs/decisions.md`, `docs/enemies/register.md`, `steam/ai-provenance/2026-12.jsonl` | lines | 6 decisions, the generated register page, 3 provenance lines |
+| `tools/debt/accepted.jsonl` | 6 | the dev folder the brief names, 2 lines in `arena_squad.gd`, 2 in the range |
+| `docs/decisions.md`, `docs/enemies/register.md`, `steam/ai-provenance/2026-12.jsonl` | lines | 8 decisions, the generated register page, 3 provenance lines |
 
 New files: `project/features/combat/foes/` (three brains, the base brain, card, marks, sound, strike,
 table, art), `project/features/gauntlet/new_foe_waves.gd`, `project/data/tables/new_foes.json` and
@@ -115,20 +126,24 @@ them: they are in `roster_exclude` and `in_pipeline`.
 
 - **Digests:** none moved. `node tools/tests/run_scenarios.mjs --changed=main` on the three-kind
   tree, flag off: 49 of 49 pass (and 47 of 47 on the two-kind tree before it). The two commits
-  after that run touch only the new kinds' own card, marks and lobber brain, and the dev range.
-- **Unit:** `node tools/tests/run_unit.mjs --changed=main` on the final tree (`425f2b6d2`):
-  2265 passed, 0 failed. (The same run at `f7bc43ac7` had 2 failures, both mine:
+  after that run touch only the new kinds' own card, marks and brains, the dev range and the lab;
+  none of that code runs with the flag off, and the scenarios were not run again after them.
+- **Unit:** `node tools/tests/run_unit.mjs --changed=main` at `425f2b6d2`: 2265 passed, 0 failed;
+  again on the final code (`b2a61b2e7`): 2265 passed, 0 failed. (The same run at `f7bc43ac7` had 2 failures, both mine:
   `test_damage_factor_seam` and `test_range_dummies` count the kinds of `enemies.json`; fixed in
   `f94086553`.) The lane-wide known failures (`test_city_cop_fire`, two in
   `test_city_police_run`) were not in the changed set. The full suite was not run.
 - **Lint:** `node tools/lint/lint.mjs`: all 22 checks pass (the commit hook's full run at
-  `f94086553`; 22 of 22 again on the staged files of `425f2b6d2`).
-- **Debt:** five accepted rises in `tools/debt/accepted.jsonl` (the dev lab folder and its name,
+  `f94086553`; 22 of 22 again on the staged files of `425f2b6d2` and `b2a61b2e7`).
+- **Debt:** six accepted rises in `tools/debt/accepted.jsonl` (the dev lab folder and its name,
   two lines in `arena_squad.gd`, two in the dev range); `baseline.json` untouched.
 - **Register:** `node tools/enemy/register.mjs --check` exits 0 with 0 issues; the three kinds are
   `in_pipeline` with 1 of 14 stages passing (data), the waivers stay at 17.
 
 ## Takes worth two minutes (`C:\Users\kazda\kiro\gtai-masters\n39\foes\`, best first)
+
+All filmed on `425f2b6d2`, one commit before the freeze fix. In the contact sheets I looked at
+(every per-kind take and the mixed fight) no kind stands frozen.
 
 1. `pouncer_parry.mp4`: fold, glint, leap, parry, thrown back, killed (9 s).
 2. `winch_dodge_punish.mp4`: arm back, hook thrown past Rivet, shot while it reels the cable in.
@@ -146,7 +161,7 @@ them: they are in `roster_exclude` and `in_pipeline`.
 2. **Parry on the street.** The best answers to all three need `--stance=on`. I recommend playing
    them with it on, and deciding the street's parry on that.
 3. **A held guard against one pouncer is a stalemate** (no damage either way, and he cannot
-   attack). I recommend leaving it: two pouncers come from two sides of the guard arc.
+   attack). I recommend leaving it: a pair breaks the guard (48 hp lost in 40 s in the lab).
 4. **Their look in game.** The print look pulls the three palettes into neighbouring olive-greys;
    on the sheets they are bone-cream, chocolate and mustard. I recommend a brighter pass on the
    three cards before they ship, judged at 32 px/m.
