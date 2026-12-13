@@ -256,6 +256,14 @@ Seams with other lanes, as built:
 - Entering a car is answered only on a stage with `--car-seat=on` (a flag the umbrella does not turn
   on), and only by getting out of the way. Nobody shoots the tyres. The first shot is not answered.
 
+## Follow-up: the smoke's 42-66 ms hiccup at gauntlet tick 458
+
+Not the squad's. It is the wave's first kill: the base decodes the death strips and cards on the main
+thread on first use. Flag off, the same hiccup lands at the off arm's first kill (tick 402, 44.8 ms
+game); the squad flag only moves the first kill to tick 458. With `--warm-kills=on` (`FightWarm`, off
+by default) tick 458 falls from 65.1 to 14.8 ms of game time (wall 82.4 -> 30.2). Probe: `squad_gauge
+--gauge-timing[=ms]` logs slow steps and kills; the windowed runs used `--hitch-log`. Journal: "Follow-up".
+
 ## Lint, unit, scenarios, digests
 
 Round 3 close, on `245d40c44` (the last code commit of the night; 2026-12-13 afternoon):

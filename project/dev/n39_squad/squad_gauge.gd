@@ -8,6 +8,8 @@ const Turtle = preload("res://dev/n39_squad/turtle_pilot.gd")
 const OUT_FLAG: String = "--gauge-out"
 const TURTLE_FLAG: String = "--turtle"
 const TRACE_FLAG: String = "--gauge-trace"
+## --gauge-timing[=<ms>]: a log line for every game step slower than <ms> (default 8).
+const TIMING_FLAG: String = "--gauge-timing"
 
 var _out_path: String = ""
 var _tally: Tally = Tally.new()
@@ -15,6 +17,8 @@ var _stood: Tally = Tally.new()
 var _turtle: bool = false
 var _stand: bool = false
 var _trace: bool = false
+var _slow_ms: float = 0.0
+var _kills: int = 0
 
 
 func _invalid_arg(args: ArenaArgs) -> String:
@@ -28,6 +32,9 @@ func _invalid_arg(args: ArenaArgs) -> String:
 			_stand = args.text(TURTLE_FLAG) == "stand"
 		elif flag == TRACE_FLAG:
 			_trace = true
+		elif flag == TIMING_FLAG:
+			_slow_ms = maxf(args.text(TIMING_FLAG).to_float(), 0.0)
+			_slow_ms = _slow_ms if _slow_ms > 0.0 else 8.0
 		elif flag != OUT_FLAG:
 			rest.values[flag] = args.values[flag]
 	return super._invalid_arg(rest)
@@ -35,7 +42,14 @@ func _invalid_arg(args: ArenaArgs) -> String:
 
 func _run_headless() -> void:
 	while not waves.done and session.tick() < RUN_TICKS:
+		var t0: int = Time.get_ticks_usec()
 		session.step()
+		var ms: float = (Time.get_ticks_usec() - t0) / 1000.0
+		if _slow_ms > 0.0 and ms > _slow_ms:
+			Log.info("gauge-timing", "tick %d step %.1f ms" % [session.tick(), ms])
+		if _slow_ms > 0.0 and session.stage.arena.kills > _kills:
+			_kills = session.stage.arena.kills
+			Log.info("gauge-timing", "tick %d kill %d" % [session.tick(), _kills])
 		_tally.observe(session.stage)
 		if _trace and session.tick() % 30 == 0:
 			_trace_line(session.stage.arena)
