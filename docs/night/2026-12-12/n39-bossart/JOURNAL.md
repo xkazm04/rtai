@@ -192,3 +192,8 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
   unit `--changed=main` 307 passed (00:47); the full unit suite 6806 passed, 3 failed, 4 skipped
   (01:05; the 3 known old-DLL city tests and no others); full lint 22 of 22 (00:50).
 - Takes and meter sheets deleted from `build/n39` (1.7 GB -> 0.3 GB); keepers are in masters.
+- 01:06-01:12: the parry looks seen in film (they were only unit-tested and seen on DOWN before):
+  Krump, Servo and Kronk against the perfect-parry bot (`take.mjs --bot=duel`, 900 ticks, flag on),
+  a frame 8 ticks after each blow's window. Where the parry star shows: the suit is in its stagger
+  cell, Servo's wings are slapped back into a V, Kronk's trunk is the listing, steaming one. No
+  code change. Three stills added to masters (26 files indexed).

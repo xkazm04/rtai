@@ -165,16 +165,21 @@ All on the final code tree (c13e2742e):
   tests of `tools/bossart/` run in its tool-tests.
 - Filmed with the flag on and off at the same seed: King (from phase 2), Krump, Servo, the
   general: the same blows, hp and Rivet hp at the last tick on both sides.
+- The parry looks were checked in film, not only in tests: Krump, Servo and Kronk against the
+  perfect-parry bot (`--bot=duel`, 900 ticks each, 01:08), frames 8 ticks after each blow.
 - The machine sat at 94-100 % CPU from 00:17 to 00:44 (ten lanes closing): Godot launches waited
   minutes for the governor, which is why the last two changes were verified by select runs first.
 
-## Takes worth two minutes (`C:\Users\kazda\kiro\gtai-masters\n39\bossart\`, best first; `frames.json` indexes all 23)
+## Takes worth two minutes (`C:\Users\kazda\kiro\gtai-masters\n39\bossart\`, best first; `frames.json` indexes all 26)
 
 1. `king_foot_before_LEFT_after_RIGHT_slam_sweep_crush_toss_shrug_48ppm.mp4` (13 s).
 2. `krump_before_LEFT_after_RIGHT_charge_cross_stomp_48ppm.mp4` (8 s).
 3. `servo_before_LEFT_after_RIGHT_dash_vault_spin_swipe_48ppm.mp4` (9 s).
 4. `kronk_before_LEFT_after_RIGHT_stance_broken_48ppm.mp4` (3 s) and
-   `krump_general_before_LEFT_after_RIGHT_backhand_and_reel_64ppm.mp4` (3 s): the hurt poses.
+   `krump_general_before_LEFT_after_RIGHT_backhand_and_reel_64ppm.mp4` (3 s): the hurt poses;
+   and three stills against the perfect-parry bot (`krump|servo|kronk_after_each_blow_vs_perfect_parry_bot.png`):
+   where the parry star shows, the suit staggers, Servo's wings are slapped back, Kronk's trunk
+   lists and steams.
 5. `king_game_zoom_six_windups.png`: what a player sees at 32 px/m.
 6. `king_throne_before_LEFT_after_RIGHT_spin_shunt_swat_48ppm.mp4` (7 s): the weakest phase.
 7. Contact sheets of every new pose: `king_blow_poses_contact.png`, `krump_suit_tells_contact.png`,
