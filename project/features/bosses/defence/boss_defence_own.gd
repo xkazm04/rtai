@@ -28,11 +28,17 @@ var paid: int = 0
 var won: bool = false
 ## The tick of the last perfect answer that paid (BossDuelState.perfect_age).
 var perfect_at: int = NEVER
+## A perfect answer holds him open right now: from the tick it paid to the end of his recovery.
+var opened: bool = false
+## The tick Rivet's first hit landed in a window a perfect answer opened (the counter).
+var counter_at: int = NEVER
 var _owed: int = 0
 var _at: int = NEVER
 var _held: int = 0
 var _k: float = 1.0
 var _must_miss: bool = false
+## Ticks of the parried reel's floor still to run.
+var _reel: int = 0
 
 
 func _init(config: BossDuelRow) -> void:
@@ -58,6 +64,7 @@ func pays(f: BossFight, dodge: bool) -> bool:
 	_k = 1.0 if dodge else row.perfect_k
 	if not dodge:
 		perfect_at = _at  # a roll is judged when the blow has missed
+		opened = true
 	return true
 
 
@@ -73,9 +80,10 @@ func take_k() -> float:
 ## Before the fight's step. The reel is handed over once his own answer has begun (his script
 ## judges the blow on the recovery's first tick), or dropped when the blow never recovers.
 ## True: no shared brace this tick (he answers a stream himself, or Rivet earned this window).
-func step(f: BossFight) -> bool:
+func step(f: BossFight, d: BossDefence = null, touched: bool = false) -> bool:
 	if f.state != BossFight.State.RECOVER:
 		won = false
+		opened = false
 	elif f.t <= 1 and not f.landed and f.attack.damage > 0.0:
 		won = true  # he swung at nothing
 	if _owed > 0 and f.now() > _at + 1:
@@ -83,6 +91,7 @@ func step(f: BossFight) -> bool:
 			if not (_must_miss and f.landed):
 				paid += 1
 				perfect_at = _at
+				opened = true
 				_held = 0 if _reel_more(f, _owed) else _owed
 			_owed = 0
 		elif f.state not in [BossFight.State.ACTIVE, BossFight.State.RECOVER]:
@@ -92,7 +101,26 @@ func step(f: BossFight) -> bool:
 	elif _held > 0 and f.t >= 3:
 		_held -= 1
 		f.t -= 1  # the clock stands: the punish window stays open while he reels
+	if touched and opened and counter_at < perfect_at:
+		counter_at = f.now()
+	if d != null:
+		_reel_floor(f, d.turned)
 	return stream or earned(f)
+
+
+## Every boss reels BossDuelState.PARRIED_TICKS (0.6 s) from a timed parry: his recovery does
+## not end inside it (a quick jab's is 0.25 s), so no new tell begins while a view still draws
+## him parried. A longer recovery or a reel of his own (the King's stagger) is not touched; the
+## hold a perfect parry earns comes on top (its ticks do not count toward the floor).
+func _reel_floor(f: BossFight, turned: int) -> void:
+	if f.state != BossFight.State.RECOVER or f.attack == null:
+		_reel = 0
+		return
+	if turned == f.now():
+		_reel = BossDuelState.PARRIED_TICKS
+	_reel = maxi(_reel - (0 if _held > 0 else 1), 0)
+	if _reel > 0 and f.t >= f.attack.recovery - 1:
+		f.t -= 1
 
 
 ## The window Rivet earned: the punish window of a blow that was parried or hit nothing, and
@@ -162,3 +190,4 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(_owed)
 	out.put_32(_held)
 	out.put_32(_at)
+	out.put_32(_reel)

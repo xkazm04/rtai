@@ -240,3 +240,43 @@ flag-off run reads has changed since. Full lint passed at d40b09238, scoped lint
 One commit of mine (d40b09238) carried two failing tests of my own for ten minutes (the hook does not
 run GUT; fixed in bd2b82b11). Report written from the final-rows cells (`build/unify/m/a` lane-best,
 `build/unify/m/f` unified). Nothing of mine is left running.
+
+# Round 2 (2026-12-13, 01:24 to 09:30; base d71fe9fec, all ten lanes merged)
+
+## Cycle 1 (01:24-02:00): the stack next to the other nine lanes, and the seams
+
+Read before filming (the three lanes that draw on my state): bossart's `BossHurt` (Krump, Servo, Kronk
+reel 36 ticks from `BossStance.parry_tick`; King and Torque do not use it), impact's `ClashWatch` and
+rivet's `RivetBeatsView`.
+
+The clash, found in the code and not in a film: impact and rivet hear a duel through three things the
+SHARED opening sends: `BossDefence.earned` moving (a perfect parry), `StanceTally.broke` (an opening)
+and `StanceTally.finished` (the counter-strike). Under the stack every boss answers a perfect parry
+himself, so `earned` never moved, nothing "broke" and nothing "finished": with `--n39=on` impact's
+perfect-parry flare, its roll answer and its counter-strike frame, and Rivet's "now" crouch, can only
+fire on a real stance break. Each lane ran `--n39=on` on its own branch, where the stack did not exist.
+
+Built (seam decisions of round2.md):
+- `BossDefence.perfect(timing, dodge)`: the ONE function that judges a perfectly timed parry or roll in
+  a boss duel (was two inline tests). The rivet lane's single definition replaces its body.
+- `BossDefence.turned`: the tick of Rivet's last timed parry. `BossDuelState.parried_age(f)` /
+  `parried_k(f)` / `PARRIED_TICKS` (36): the same 0.6 s "he was just parried" read for all five, from the
+  fight alone (no BossStance needed), with or without the stack.
+- The reel floor (`BossDefenceOwn._reel_floor`, stack only): a parried boss's recovery never ends inside
+  those 36 ticks. Verified cause: Torque's jab recovers in 15 ticks and his hook in 21, the King's jab in
+  18 (his stagger then holds 48), Krump's jab in 21: a view drawing 0.6 s of "parried" on Torque would
+  have drawn it over his next tell. A longer recovery or reel is not touched; the perfect hold comes on
+  top (its ticks do not count toward the floor). This is also Torque's missing reel (round 1, call 5).
+- `BossDuelState.opened(f)`: he is held open by a PERFECT parry or roll right now (his own reel under
+  the stack, or the shared riposte). `BossDuelState.counter_age(f)`: ticks since Rivet's first hit in
+  that opening (or the riposte's blow); -1 = none.
+- `BossDefence.earned` now also moves on a perfect PARRY the boss answers himself, so impact's flare
+  fires today without a change on its side (a roll is judged later and stays on `own.perfect_at`:
+  moving `earned` there would make impact call the NEXT ordinary parry perfect). My own shield view
+  ignores it for such a boss (no split shield, no burst: he is not laid open).
+- The parry star is not touched. `boss_defence.gd` stays at its accepted 214 lines (telemetry moved to
+  `BossDuelState.stats`).
+
+Process slip (01:35): I edited boss scripts while the film queue ran; the Kronk take loaded a half-made
+class and logged 263 script errors. Thrown away. Rule for the rest of the night: no `.gd` edit while a
+run of mine is going; reading, tools and the journal only.
