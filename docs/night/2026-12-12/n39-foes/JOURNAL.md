@@ -512,3 +512,30 @@ own now, but the judge reads round cues), feet (own measure: soles planted, the 
 jump 7.2 px; the lobber's up-right walk 22 px, over the bar), silhouette and dots (need fresh
 judges; a builder spawns none), ttk band (no type rows, left alone on purpose).
 `register.mjs --check`: 0 issues, 17 waivers (unchanged).
+
+# Round 3 (Opus, finish)
+
+## R3 step 1 (13:05): the cut-off session's tree was the snapper, finished
+
+The tree held 34 uncommitted files: not a refactor and not the paint, but item 5, the fourth
+kind of the 03:55 design note, built almost to the end (round 2's items 1-3 were filmed by then,
+so it was allowed). Read the diff against the note: brain (`snapper_brain.gd`: stalk with the
+jaw armed, a told strike, a catch that follows a roll begun inside `watch_m`, a hold, a
+re-cock), the clamp on lazy tongs drawn by code (`snapper_neck.gd`), its card (2 generated
+sheets kept + 1 rejected, provenance line present, sha matches), rows in `enemies.json` (archetype
+and the `snap` / `snap_catch` weapons), `enemy_register.json`, `stance.json`, `new_foes.json`
+(+ schema), `audio_cues.json` (two cues on existing sounds), `gauntlet.json` roster_exclude,
+the waves (met in wave 6 beside a pair; from wave 7 units in turn of four), the lab
+(`--lab=snapper|snapper_pair`, `--answer=reader-reflex`: a reader who rolls near an armed
+snapper as near anything else; the default reader is wary), two test files (15 tests) and the
+kind counts in three tests. Nothing was missing in the hooks the last words named (NewFoes,
+card, sound, waves, lab, tally, reader are all in the diff). Finished rather than reverted:
+- the batch tool knows the snapper (`reflex` config, `snap` / `snap_catch` counted as the new
+  kinds' blows) and its test says so;
+- two `.uid` files the import had not made (`godot --import`);
+- `run_unit --changed` (it ran the full suite, launch_args is in the diff to main): 7049 passed,
+  0 failed, 2 skipped; the 15 snapper tests among them.
+- lint: 20 of 22 at first; `debt-ratchet` was the lab folder's growth (817 lines; accepted with
+  a reason), `tool-tests` is `tools/lib/snapshot.test.mjs` (tooling lane), red only under the
+  governor env (`GTAI_SNAPSHOT_KEEP_MIN=15` leaks into its expectation; 8 of 8 pass without it).
+Committed as the snapper's landing; filming and the batch next.

@@ -88,7 +88,8 @@ func _enter(h: Fighter, brain: NewFoeBrain) -> void:
 	if brain.phase == NewFoeBrain.P_STAGGER:
 		staggers += 1
 	elif _winding(brain):
-		var key: String = "%s:%s" % [h.archetype, brain.pose]
+		var catch: bool = brain is SnapperBrain and brain.phase == SnapperBrain.P_CATCH
+		var key: String = "%s:%s" % [h.archetype, "catch" if catch else String(brain.pose)]
 		tells[key] = tells.get(key, 0) + 1
 
 
@@ -98,6 +99,8 @@ static func _winding(brain: NewFoeBrain) -> bool:
 		return brain.phase in [PouncerBrain.P_CROUCH, PouncerBrain.P_RAKE]
 	if brain is WinchBrain:
 		return brain.phase in [WinchBrain.P_WINDUP, WinchBrain.P_PUNCH]
+	if brain is SnapperBrain:  # "snapper:catch" counts the rolls it went after
+		return brain.phase in [SnapperBrain.P_WIND, SnapperBrain.P_CATCH]
 	return brain.phase in [LobberBrain.P_WIND, LobberBrain.P_SWAT]
 
 

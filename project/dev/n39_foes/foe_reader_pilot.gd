@@ -24,6 +24,8 @@ const PARRY_HOLD: int = 6
 
 var inner: GauntletPilot
 var mode: String = "dodge"
+## True: he has learned the snapper and does not roll inside the watch of an armed one.
+var wary: bool = true
 var stats: Dictionary[String, int] = {"seen": 0, "answered": 0, "missed": 0}
 var _arena: CombatArena
 var _actions: PlayerActions
@@ -37,6 +39,16 @@ var _leave: Vector2 = Vector2.INF
 var _guard_from: int = -1
 var _guard_until: int = -1
 var _roll: bool = false
+
+
+## The reader over the game's bot `p_inner` for lab answer "reader", "reader-parry" or
+## "reader-reflex" (he rolls near an armed snapper as near anything else).
+static func over(p_inner: GauntletPilot, answer: String) -> FoeReaderPilot:
+	var reader: FoeReaderPilot = FoeReaderPilot.new()
+	reader.inner = p_inner
+	reader.mode = "parry" if answer == "reader-parry" else "dodge"
+	reader.wary = answer != "reader-reflex"
+	return reader
 
 
 func configure(p_profile: StringName, pick_policy: StringName, seed: int) -> void:
@@ -132,13 +144,27 @@ func _answer(input: TickInput, me: Vector2, tick: int) -> TickInput:
 			move = (me - _leave).normalized() if me.distance_to(_leave) > 0.05 else Vector2.UP
 	if tick < _move_until:
 		move = _dir
-	if _roll:
+	if wary and _jaw_set(me, tick):
+		buttons &= ~_bit(&"roll")  # the bot's own rolls too: not under an open jaw
+	elif _roll:
 		buttons |= _bit(&"roll")
 	if tick >= _guard_from and tick <= _guard_until:
 		buttons = (buttons | _bit(&"guard")) & ~_bit(&"fire") & ~_bit(&"melee")
 	return TickInput.new(
 		buttons, roundi(move.x * TickInput.AXIS_MAX), roundi(move.y * TickInput.AXIS_MAX)
 	)
+
+
+func _jaw_set(me: Vector2, tick: int) -> bool:
+	for h: Fighter in _arena.hostiles:
+		var snapper: SnapperBrain = NewFoes.brain_for(_arena, h) as SnapperBrain
+		var out: bool = (
+			snapper != null and snapper.phase in [SnapperBrain.P_WIND, SnapperBrain.P_LUNGE]
+		)
+		if snapper != null and h.alive() and (snapper.armed(tick) or out):
+			if h.pos.distance_to(me) <= snapper.row.num("watch_m"):
+				return true
+	return false
 
 
 func _shell_flies() -> bool:

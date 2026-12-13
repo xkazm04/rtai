@@ -7,7 +7,7 @@
 // appended to --out, and a (config, seed) already in the file is skipped, so a cut batch resumes.
 // Game flags default to --n39=on --stance=on --bot=average. Configs: off = --new-foes=off with the game's bot;
 // ignore = the kinds on, the game's bot (it reads none of their tells); reader = the bot that sidesteps or rolls
-// late; parry = the bot that parries late.
+// late; parry = the bot that parries late; reflex = the reader who rolls near an armed snapper as near anything else.
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
@@ -19,8 +19,9 @@ export const CONFIGS = {
   ignore: ['--answer=bot'],
   reader: ['--answer=reader'],
   parry: ['--answer=reader-parry'],
+  reflex: ['--answer=reader-reflex'],
 };
-const NEW_WEAPONS = ['pounce', 'rake', 'hook', 'haul_punch', 'lob', 'swat'];
+const NEW_WEAPONS = ['pounce', 'rake', 'hook', 'haul_punch', 'lob', 'swat', 'snap', 'snap_catch'];
 
 /** {out, seeds: number[], waves, configs: string[], table, flags} or throws. */
 export function parse(argv) {

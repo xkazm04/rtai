@@ -115,6 +115,10 @@ func _blow_in(brain: NewFoeBrain, foe: Fighter, me: Vector2) -> int:
 			winch.hook_at.distance_to(me) - brain.row.num("hook_r_m") - _arena.rivet.radius_m
 		)
 		return ceili(gap / (brain.row.num("hook_mps") * SimClock.TICK_DT))
+	var snapper: SnapperBrain = brain as SnapperBrain
+	if snapper != null and snapper.jaw_out and not snapper.holding:
+		var gap: float = snapper.jaw_at.distance_to(me) - brain.row.num("bite_r_m")
+		return ceili((gap - _arena.rivet.radius_m) / (brain.row.num("jaw_mps") * SimClock.TICK_DT))
 	var lobber: LobberBrain = brain as LobberBrain
 	if lobber != null and lobber.shell_lands >= 0 and not lobber.shell_back:
 		return lobber.shell_lands - _arena.tick

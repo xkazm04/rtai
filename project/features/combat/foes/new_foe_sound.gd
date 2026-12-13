@@ -11,6 +11,8 @@ const THROW: StringName = &"foe_winch_throw"
 const PUNCH: StringName = &"foe_winch_punch"
 const LOB: StringName = &"foe_lob"
 const SWAT: StringName = &"foe_lob_swat"
+const SNAP: StringName = &"foe_snap"
+const CATCH: StringName = &"foe_snap_catch"
 
 
 ## The cue of the blow `brain` let go on its agent's shot_tick ("" = none of ours).
@@ -19,6 +21,8 @@ static func cue_for(brain: NewFoeBrain) -> StringName:
 		return LEAP if brain.phase == PouncerBrain.P_LEAP else RAKE
 	if brain is WinchBrain:
 		return THROW if brain.phase == WinchBrain.P_THROW else PUNCH
+	if brain is SnapperBrain:
+		return CATCH if brain.phase == SnapperBrain.P_CATCH else SNAP
 	if brain is LobberBrain:
 		return LOB if brain.struck_pose == NewFoeBrain.STRIKE_A else SWAT
 	return &""

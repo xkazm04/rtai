@@ -34,7 +34,7 @@ const KNOWN: PackedStringArray = [
 const OWN_FIRST: int = 8
 const FRAME: Vector2i = Vector2i(1920, 1080)
 const ANSWERS: PackedStringArray = [
-	"ignore", "dodge", "roll", "guard", "parry", "bot", "reader", "reader-parry"
+	"ignore", "dodge", "roll", "guard", "parry", "bot", "reader", "reader-parry", "reader-reflex"
 ]
 
 var _lab: String = "pouncer"
@@ -76,10 +76,7 @@ func _bot() -> GauntletPilot:
 	if _answer == "bot":
 		return super._bot()
 	if _answer.begins_with("reader"):  # the game's bot with a person's late eyes for the tells
-		var reader: FoeReaderPilot = FoeReaderPilot.new()
-		reader.inner = super._bot()
-		reader.mode = "parry" if _answer == "reader-parry" else "dodge"
-		return reader
+		return FoeReaderPilot.over(super._bot(), _answer)
 	var scripted: FoeLabPilot = FoeLabPilot.new()
 	scripted.answer = _answer
 	scripted.fire = _fire

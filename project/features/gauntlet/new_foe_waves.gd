@@ -1,12 +1,12 @@
 class_name NewFoeWaves
 extends RefCounted
 ## With --new-foes on the new kinds take places in the gauntlet's composed waves, each where its
-## question matters: pouncers come as a pair, the winch comes with a melee line to drag Rivet
-## into (it keeps the wave's batons and turns gunmen into riot cops until there are LINE), the
-## lobber comes with gunmen who make cover attractive (it takes a melee member's place first and
-## keeps GUNS shooters). A wave keeps its size, a boss wave is left alone, and with the flag off
-## the roster is the one composed. The kinds stay in gauntlet.json roster_exclude: the composer
-## never picks them itself.
+## question matters: pouncers come as a pair, the snapper comes with a pair to roll from, the
+## winch comes with a melee line to drag Rivet into (it keeps the wave's batons and turns gunmen
+## into riot cops until there are LINE), the lobber comes with gunmen who make cover attractive
+## (it takes a melee member's place first and keeps GUNS shooters). A wave keeps its size, a boss
+## wave is left alone, and with the flag off the roster is the one composed. The kinds stay in
+## gauntlet.json roster_exclude: the composer never picks them itself.
 
 const FIRST_WAVE: int = 2
 const MAX_NEW: int = 6
@@ -17,9 +17,11 @@ const LINE_KIND: StringName = &"riot_cop"
 const GUN_KIND: StringName = &"patrol_cop"
 const MELEE: Array[StringName] = [&"riot_cop", &"robot_thug", &"shield_robot"]
 ## What a kill of each pays (its enemies.json tier; they are not in the composer's tier_map).
-const TIERS: Dictionary[StringName, int] = {&"pouncer": 2, &"winch": 3, &"lobber": 3}
-## The units a wave is given, in turn: a pair of pouncers, a winch, a lobber.
-const UNITS: Array[Array] = [[&"pouncer", &"pouncer"], [&"winch"], [&"lobber"]]
+const TIERS: Dictionary[StringName, int] = {&"pouncer": 2, &"winch": 3, &"lobber": 3, &"snapper": 3}
+## The units a wave is given, in turn: a pair of pouncers, a winch, a lobber, a snapper.
+const UNITS: Array[Array] = [[&"pouncer", &"pouncer"], [&"winch"], [&"lobber"], [&"snapper"]]
+## The wave the snapper is first met in, beside a pair (its question needs something to roll from).
+const SNAPPER_WAVE: int = 6
 
 
 static func mix(roster: Array[StringName], wave: int) -> Array[StringName]:
@@ -35,15 +37,21 @@ static func mix(roster: Array[StringName], wave: int) -> Array[StringName]:
 	return out
 
 
-## Each unit is met alone first (wave 2 the pair, 3 the winch, 4 the lobber). From wave 6 two
-## units come together, taking turns; from wave 9 all three; a second pair from wave 12.
+## A unit is met alone first (wave 2 the pair, 3 the winch, 4 the lobber), the snapper in wave 6
+## beside a pair. From wave 7 two units come together, taking turns; from wave 9 three; a second
+## pair from wave 12.
 static func plan(wave: int) -> Array[StringName]:
 	var out: Array[StringName] = []
 	if wave < FIRST_WAVE:
 		return out
-	var units: int = 1 if wave < 6 else (2 if wave < 9 else 3)
-	for k: int in units:
-		out.append_array(UNITS[(wave - FIRST_WAVE + k) % UNITS.size()])
+	if wave < SNAPPER_WAVE:
+		out.append_array(UNITS[mini(wave - FIRST_WAVE, 2)])
+		return out
+	if wave == SNAPPER_WAVE:
+		out.append_array(UNITS[3] + UNITS[0])
+		return out
+	for k: int in 2 if wave < 9 else 3:
+		out.append_array(UNITS[(wave + k) % UNITS.size()])
 	if wave >= 12:
 		out.append_array(UNITS[0])
 	return out.slice(0, MAX_NEW)

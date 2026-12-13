@@ -16,12 +16,13 @@ test('labArgs: the game\'s waves to the asked wave, the config\'s answer, off tu
   const a = parse(['--out=x.jsonl', '--waves=6']);
   assert.deepEqual(labArgs(a, 'off', 4), ['--lab=wave', '--lab-wave=6', '--lab-s=900', '--seed=4', '--answer=bot', '--new-foes=off', '--n39=on', '--stance=on', '--bot=average']);
   assert.ok(labArgs(a, 'parry', 1).includes('--answer=reader-parry'));
+  assert.ok(labArgs(a, 'reflex', 1).includes('--answer=reader-reflex'));
 });
 
 test('summarize: survivors, deaths by wave, the hp the new kinds\' own blows took, the reader\'s cues', () => {
   const rows = [
     { config: 'ignore', seed: 1, hp_lost: 100, rivet_alive: false, wave: 3, kills: 1, by: { pounce: 36, haul_punch: 24, pistol: 40 } },
-    { config: 'ignore', seed: 2, hp_lost: 60, rivet_alive: true, wave: 7, kills: 5, by: { lob: 10, baton: 50 } },
+    { config: 'ignore', seed: 2, hp_lost: 60, rivet_alive: true, wave: 7, kills: 5, by: { lob: 4, snap_catch: 6, baton: 50 } },
     { config: 'reader', seed: 1, hp_lost: 30, rivet_alive: true, wave: 7, kills: 6, by: { pistol: 30 }, reader: { seen: 10, answered: 8, missed: 2 } },
   ];
   const s = summarize(rows);

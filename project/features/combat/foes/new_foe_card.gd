@@ -11,7 +11,9 @@ const CELL: Vector2 = Vector2(512.0, 288.0)
 const FOOT: Vector2 = Vector2(256.0, 264.0)
 ## The standing figure's height in the card, and in metres per kind.
 const STAND_PX: float = 190.0
-const HEIGHT_M: Dictionary[StringName, float] = {&"pouncer": 2.0, &"winch": 2.2, &"lobber": 2.1}
+const HEIGHT_M: Dictionary[StringName, float] = {
+	&"pouncer": 2.0, &"winch": 2.2, &"lobber": 2.1, &"snapper": 2.3
+}
 const ROWS: int = 8
 const ROW_HIT: int = 3
 const POSE_ROW: Dictionary[StringName, int] = {
@@ -19,7 +21,9 @@ const POSE_ROW: Dictionary[StringName, int] = {
 }
 ## The drawing a kind rests in after an attack: the pouncer folded low, the winch's arm still
 ## out, the lobber's arm still up from the throw.
-const RECOVER_ROW: Dictionary[StringName, int] = {&"pouncer": 4, &"winch": 7, &"lobber": 5}
+const RECOVER_ROW: Dictionary[StringName, int] = {
+	&"pouncer": 4, &"winch": 7, &"lobber": 5, &"snapper": 6
+}
 const HIT_TICKS: int = 12
 const STRIDE_M: float = 0.55
 const LEAP_LIFT_M: float = 0.9
@@ -34,6 +38,7 @@ var _walked: float = 0.0
 var _last: Vector2 = Vector2.INF
 var _marks: NewFoeMarks
 var _shadow: NewFoeMarks
+var _neck: SnapperNeck
 
 
 ## Called for every machine each frame: false hides the articulated rig under the card.
@@ -68,6 +73,9 @@ func setup(p_kind: StringName) -> void:
 	add_child(_shadow)
 	_marks = NewFoeMarks.new()
 	add_child(_marks)
+	if kind == NewFoes.SNAPPER:
+		_neck = SnapperNeck.new()
+		add_child(_neck)
 
 
 func update_fighter(h: Fighter, arena: CombatArena) -> void:
@@ -88,6 +96,9 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	_marks.transform = inv
 	_marks.cable(self, h, brain as WinchBrain)
 	_marks.shell(self, brain as LobberBrain, arena.tick)
+	if _neck != null:
+		_neck.transform = inv
+		_neck.read(self, h, brain as SnapperBrain)
 	var head: Vector2 = at - Vector2(0.0, HEIGHT_M[kind] * HEAD_K * SimConst.PX_PER_M)
 	_marks.glint(head, locked(brain, arena.tick), arena.tick)
 

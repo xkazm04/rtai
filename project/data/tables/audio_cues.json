@@ -1353,6 +1353,36 @@
       "priority": 3,
       "sound": "foe_baton",
       "takes": 1
+    },
+    {
+      "bus": "sfx",
+      "cooldown_ticks": 2,
+      "doc": "n39 snapper strike: the neck shoots out (the baton's draw, lower).",
+      "gain_db": -2,
+      "id": "foe_snap",
+      "loop": false,
+      "max_m": 34,
+      "max_voices": 4,
+      "pitch": 0.8,
+      "pitch_jitter": 0.035,
+      "priority": 3,
+      "sound": "foe_baton_draw",
+      "takes": 1
+    },
+    {
+      "bus": "sfx",
+      "cooldown_ticks": 2,
+      "doc": "n39 snapper catch: the jaw let go after a roll (a steel clap).",
+      "gain_db": -1,
+      "id": "foe_snap_catch",
+      "loop": false,
+      "max_m": 34,
+      "max_voices": 4,
+      "pitch": 1.2,
+      "pitch_jitter": 0.035,
+      "priority": 3,
+      "sound": "impact_metal",
+      "takes": 1
     }
   ],
   "doc": "Sound cues as data (features/audio/README.md). A cue id is an FX trigger id (data/tables/fx_triggers.json: shot, projectile_end, death, player_hit, ...), an F-04 Events signal, or an id a lane fires itself (hit_flesh, horn, crash, tyre_screech). sound/takes: res://assets/audio/sfx/<sound>_<01..takes>.wav (.ogg when longer than 3 s). gain_db trims the cue before the bus. pitch is the base pitch scale, pitch_jitter the +/- fraction drawn per play from the audio dice (seeded from the RNG registry's master seed, never a registry stream: render-side draws must not enter the replay hash). max_m: hearing distance in metres, 0 = not positional. cooldown_ticks: min sim ticks between two plays of the cue. max_voices: simultaneous players for the cue. priority: who may steal a pool voice when it is full (0 lowest). hits: n7-melee, a hit by weapon `id` (CombatArena.wounded or kill_landed: Rivet's melee and the ghost attacks) plays `cue` where the victim stands, on the hit tick (HitCues; `--hit-cues=off` = none, the before). A weapon without a row plays nothing of its own.",

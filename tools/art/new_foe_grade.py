@@ -1,11 +1,12 @@
 """n39 foes: the paint job of a packed new-kind card, so the three read apart at street scale.
 
-  python -I tools/art/new_foe_grade.py <packed card.png> <pouncer|winch|lobber> <out.png>
+  python -I tools/art/new_foe_grade.py <packed card.png> <pouncer|winch|lobber|snapper> <out.png>
 
 The generated sheets came back as three warm, dull bodies (bone, chocolate, mustard: hue 15-60,
 saturation about 0.35) that the scene's print look pulls into one olive-grey. This re-paints the
 warm body plates only (the ink lines, the steel and the bright hazard marks stay as drawn):
-pouncer = bone white with lifted steel limbs, winch = machine yellow, lobber = green. Run it on a
+pouncer = bone white with lifted steel limbs, winch = machine yellow, lobber = green, snapper =
+its black plates lifted to a dark iron (its teeth stay the brightest thing on it). Run it on a
 FRESH pack (tools/art/new_foe_pack.py), never on a card that is already painted. A grade of the
 generated art, not a drawing: no shape changes.
 """
@@ -21,7 +22,11 @@ PAINT = {
     'pouncer': (None, 0.45, 0.0, 0.16, 0.95, 1.45, 0.14, 0.24),
     'winch': (50.0, 1.0, 0.82, 0.24, 1.55, 1.15, 0.14, 0.24),
     'lobber': (100.0, 1.05, 0.0, 0.02, 1.0, 1.15, 0.25, 0.33),
+    'snapper': (None, 1.0, 0.0, 0.0, 1.0, 1.45, 0.14, 0.24),
 }
+# The value a grey must have to count as steel (ramp from, to): the snapper's plates are near
+# black, lifted from lower down so its body is a shape and not a hole in the street.
+STEEL_FROM = {'snapper': (0.05, 0.12)}
 
 
 def ramp(x, lo, hi):
@@ -52,7 +57,8 @@ def grade(rgba, kind):
     v2 = np.clip(v_off + v * v_gain, 0.0, 1.0)
     painted = to_rgb(h2, s2, v2)
     # The steel: grey, mid value. Lifted so the body is not a dark blob on a charcoal street.
-    steel = (1.0 - ramp(s, 0.14, 0.24)) * ramp(v, 0.12, 0.22)
+    lo, hi = STEEL_FROM.get(kind, (0.12, 0.22))
+    steel = (1.0 - ramp(s, 0.14, 0.24)) * ramp(v, lo, hi)
     lifted = np.clip(rgb.astype(np.float32) * lift, 0.0, 255.0)
     out = rgb.astype(np.float32)
     out = out + (lifted - out) * steel[..., None]

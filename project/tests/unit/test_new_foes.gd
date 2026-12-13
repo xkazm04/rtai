@@ -64,9 +64,10 @@ func test_the_flag_gives_them_places_and_keeps_the_wave_its_size() -> void:
 	assert_eq(NewFoeWaves.plan(2), [NewFoes.POUNCER, NewFoes.POUNCER] as Array[StringName])
 	assert_eq(NewFoeWaves.plan(3), [NewFoes.WINCH] as Array[StringName])
 	assert_eq(NewFoeWaves.plan(4), [NewFoes.LOBBER] as Array[StringName])
-	assert_eq(NewFoeWaves.plan(6), [NewFoes.WINCH, NewFoes.LOBBER] as Array[StringName])
-	assert_eq(NewFoeWaves.plan(7).size(), 3, "two units from wave 6: the lobber and a pair")
-	assert_eq(NewFoeWaves.plan(9).size(), 4, "all three from wave 9")
+	var first_snap: Array[StringName] = [NewFoes.SNAPPER, NewFoes.POUNCER, NewFoes.POUNCER]
+	assert_eq(NewFoeWaves.plan(6), first_snap, "the snapper is met beside a pair to roll from")
+	assert_eq(NewFoeWaves.plan(8), [NewFoes.POUNCER, NewFoes.POUNCER, NewFoes.WINCH])
+	assert_eq(NewFoeWaves.plan(9), [NewFoes.WINCH, NewFoes.LOBBER, NewFoes.SNAPPER], "three units")
 	assert_eq(NewFoeWaves.plan(40).size(), NewFoeWaves.MAX_NEW)
 
 
