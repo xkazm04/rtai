@@ -51,17 +51,17 @@ func interrupt(tick: int, h: Fighter, mind: SquadMind) -> void:
 func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -> void:
 	var e: EnemyAgent = mind.agent
 	var pit: EnemyPit = arena.squad_ai.pit
-	var spot: Vector2 = Vector2.INF
-	if e.sees:  # behind the melee line, so the reel drags him into it
-		spot = NewFoeGround.behind_line(e, pit, row.num("ring_m"), row.num("throw_max_m") - 1.0)
-	if spot.is_finite():
+	var spot: Vector2 = NewFoeGround.behind_line(e, pit, row)  # the reel drags him into the line
+	if NewFoePace.faces(self, mind, h, arena, row.num("punch_m")):
+		pass
+	elif spot.is_finite():
 		walk(mind, h, arena, map, NewFoeGround.to_spot(e, pit, spot))
 	else:
 		roam(mind, h, arena, map, row.num("ring_m"))
 	if not e.sees or not arena.rivet.alive():
 		return
 	var dist: float = h.pos.distance_to(arena.rivet.pos)
-	if dist <= row.num("punch_m"):
+	if NewFoePace.close_ready(self, e, arena.tick, dist <= row.num("punch_m")):
 		_rear_back(row.ticks("punch_tell_s"), mind, h, arena)
 		_hauled = false
 	elif arena.tick >= cooldown_until and e.token:
@@ -185,7 +185,7 @@ func _punch(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap)
 	var to: Vector2 = arena.rivet.pos - h.pos
 	var parried: bool = false
 	if w.strikes(aim, to, arena.rivet.radius_m) and map.sight_line(h.pos, arena.rivet.pos):
-		var amount: float = e.arch.production_damage
+		var amount: float = e.arch.production_damage if _hauled else row.num("punch_damage")
 		var got: NewFoeStrike.Result = (
 			NewFoeStrike.land_past_guard(e, arena, map, w, amount)
 			if _hauled

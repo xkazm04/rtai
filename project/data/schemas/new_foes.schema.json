@@ -279,6 +279,10 @@
           "minimum": 0,
           "type": "number"
         },
+        "punch_damage": {
+          "minimum": 0,
+          "type": "number"
+        },
         "punch_m": {
           "minimum": 0,
           "type": "number"
@@ -332,6 +336,7 @@
         "hook_reach_m",
         "lock_s",
         "parry_stagger_s",
+        "punch_damage",
         "punch_m",
         "punch_recover_s",
         "punch_tell_s",

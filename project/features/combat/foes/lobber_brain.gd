@@ -67,14 +67,16 @@ func _watch(rivet: Fighter) -> void:
 func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -> void:
 	var e: EnemyAgent = mind.agent
 	var dist: float = h.pos.distance_to(arena.rivet.pos)
-	if not _denned(mind, h, arena, map):
+	if NewFoePace.faces(self, mind, h, arena, row.num("swat_m")):
+		pass
+	elif not _denned(mind, h, arena, map):
 		if e.sees or dist > row.num("ring_m") + 1.0:
 			roam(mind, h, arena, map, row.num("ring_m"))
 		else:
 			stand(mind, h, arena)
 	if not arena.rivet.alive():
 		return
-	if e.sees and dist <= row.num("swat_m"):
+	if NewFoePace.close_ready(self, e, arena.tick, e.sees and dist <= row.num("swat_m")):
 		wind_up(P_SWAT, row.ticks("swat_tell_s"), mind, h, arena)
 		pose = TELL_B
 		arena.announce_tell(e.arch.alt_weapon.id)

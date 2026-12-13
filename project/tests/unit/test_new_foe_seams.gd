@@ -121,3 +121,26 @@ func test_the_parry_test_is_shut_without_stance_and_open_inside_the_window() -> 
 	for i: int in 60:
 		_tick(true)
 	assert_false(NewFoeStrike.parry_open(arena, Vector2.ZERO), "a held guard is no parry")
+
+
+func test_a_close_answer_waits_the_kinds_reaction_beat_and_starts_it_again_after_a_blow() -> void:
+	_open(["--new-foes=on"], false)
+	arena.rivet.pos = Vector2(1.8, 0)
+	arena.rivet.hp = 100000.0
+	var winch: Fighter = _spawn(NewFoes.WINCH, Vector2.ZERO)
+	var beat: int = arena.squad_ai.pit.roster.archetype(NewFoes.WINCH).reaction_ticks
+	var tells: Array[int] = []
+	var ends: Array[int] = []
+	var was: int = NewFoeBrain.P_STALK
+	for i: int in 400:
+		_tick()
+		arena.rivet.pos = Vector2(1.8, 0)  # he stays in its face
+		var phase: int = NewFoes.brain_for(arena, winch).phase
+		if phase == WinchBrain.P_PUNCH and was != WinchBrain.P_PUNCH:
+			tells.append(now)
+		if phase == NewFoeBrain.P_STALK and was == NewFoeBrain.P_RECOVER:
+			ends.append(now)
+		was = phase
+	assert_gt(tells.size(), 2, "it keeps answering a Rivet who stays")
+	assert_gte(tells[0], beat, "the first punch waits the beat (%d ticks)" % beat)
+	assert_gte(tells[1] - ends[0], beat - 1, "and so does the next, after its recovery")

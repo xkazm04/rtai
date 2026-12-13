@@ -48,7 +48,7 @@ func interrupt(tick: int, h: Fighter, mind: SquadMind) -> void:
 func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -> void:
 	var e: EnemyAgent = mind.agent
 	var tick: int = arena.tick
-	if not _juke(h, arena, map):
+	if not _juke(h, arena, map) and not NewFoePace.faces(self, mind, h, arena, row.num("rake_m")):
 		roam(mind, h, arena, map, row.num("ring_m"))
 	e.pos = h.pos
 	if h.hurt_tick > _hurt_seen:
@@ -60,7 +60,7 @@ func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap)
 	if tick < cooldown_until or not e.sees or not arena.rivet.alive():
 		return
 	var dist: float = h.pos.distance_to(arena.rivet.pos)
-	if dist <= row.num("rake_m"):
+	if NewFoePace.close_ready(self, e, tick, dist <= row.num("rake_m")):
 		wind_up(P_RAKE, row.ticks("rake_tell_s"), mind, h, arena)
 		pose = TELL_B
 		arena.announce_tell(e.arch.alt_weapon.id)

@@ -10,12 +10,10 @@ const TELL_B: StringName = &"tell_b"
 const STRIKE_B: StringName = &"strike_b"
 const RECOVER: StringName = &"recover"
 const STAGGER: StringName = &"stagger"
-## Phases every kind has; a kind's own start at 10.
-const P_STALK: int = 0
+const P_STALK: int = 0  # the phases every kind has; a kind's own start at 10
 const P_RECOVER: int = 1
 const P_STAGGER: int = 2
-## Ticks the strike drawing stays up after the blow.
-const STRIKE_HOLD: int = 10
+const STRIKE_HOLD: int = 10  # ticks the strike drawing stays up after the blow
 
 var row: NewFoeTable.Row
 var phase: int = P_STALK
@@ -28,6 +26,7 @@ var cooldown_until: int = 0
 var struck_pose: StringName = &""
 var lands_at: int = -1  # the tick its first attack is due to reach Rivet (NewFoePace)
 var attack_no: int = 0  # counts its wind-ups, so a watcher can tell two attacks apart
+var close_since: int = -1  # the tick Rivet came inside its close range (NewFoePace.close_ready)
 ## The tick being stepped (resync writes it before every step).
 var now: int = -1
 
@@ -110,6 +109,7 @@ func winding(
 ## Stand still and open until `ticks` from now: after a miss, a blow, or a parry (STAGGER).
 func rest(next: int, pose_name: StringName, ticks: int, mind: SquadMind, h: Fighter) -> void:
 	begin(next, now, ticks)
+	close_since = -1
 	pose = struck_pose if struck_pose != &"" and next == P_RECOVER else pose_name
 	h.swing_left = 0
 	mind.agent.vel = Vector2.ZERO

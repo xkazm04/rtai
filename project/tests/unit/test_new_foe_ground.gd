@@ -64,7 +64,8 @@ func test_the_winch_alone_just_holds_its_ring() -> void:
 	var pit: EnemyPit = arena.squad_ai.pit
 	_run(2)
 	var e: EnemyAgent = arena.squad_ai.minds[winch.id].agent
-	assert_false(NewFoeGround.behind_line(e, pit, 7.0, 8.5).is_finite(), "no line, no spot")
+	var row: NewFoeTable.Row = NewFoeTable.shipped().row(NewFoes.WINCH)
+	assert_false(NewFoeGround.behind_line(e, pit, row).is_finite(), "no line, no spot")
 
 
 func test_the_lobber_goes_behind_a_prop_and_lobs_from_there() -> void:

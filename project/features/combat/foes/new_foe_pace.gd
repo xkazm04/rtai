@@ -2,7 +2,8 @@ class_name NewFoePace
 extends RefCounted
 ## n39 foes: combined pressure that stays fair. Two of the new kinds never make their first
 ## attacks arrive inside gap_s of each other (each blow can be read and answered on its own; the
-## close answers to a rush, rake / punch / swat, are not paced: he chose to stand there), and a
+## close answers to a rush, rake / punch / swat, are not paced: he chose to stand there, and they
+## wait the kind's reaction beat), and a
 ## pair of pouncers comes from two sides: one waits for its mate to stand pair_rad round Rivet
 ## from it (pair_wait_s at most) before it leaps of its own accord. new_foes.json pace.
 
@@ -24,6 +25,29 @@ static func clear(arena: CombatArena, h: Fighter, lands: int) -> bool:
 		var b: NewFoeBrain = NewFoes.brain_for(arena, o)
 		if b != null and b.lands_at >= arena.tick and absi(b.lands_at - lands) < gap:
 			return false
+	return true
+
+
+## True when `brain` may wind up its close answer (rake, punch, swat) on a Rivet `inside` its
+## close range: he has stood there for the kind's reaction beat, as with the cast's melee robots
+## (the beat starts again after each of its attacks), so walking up to it is not a blow at once.
+static func close_ready(brain: NewFoeBrain, e: EnemyAgent, tick: int, inside: bool) -> bool:
+	if not inside:
+		brain.close_since = -1
+		return false
+	if brain.close_since < 0:
+		brain.close_since = tick
+	return tick - brain.close_since >= e.arch.reaction_ticks
+
+
+## Rivet inside `reach` of a kind between its attacks: it plants and faces him (the beat a
+## player reads) instead of walking off to its ring. True when it did.
+static func faces(
+	brain: NewFoeBrain, mind: SquadMind, h: Fighter, arena: CombatArena, reach: float
+) -> bool:
+	if not mind.agent.sees or h.pos.distance_to(arena.rivet.pos) > reach:
+		return false
+	brain.stand(mind, h, arena)
 	return true
 
 

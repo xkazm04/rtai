@@ -70,8 +70,8 @@ func _stand(arena: CombatArena, h: Fighter, brain: NewFoeBrain) -> void:
 		ground["hidden"] += int(not arena.guard_map.sight_line(h.pos, arena.rivet.pos))
 		return
 	var spot: Vector2 = Vector2.INF
-	if brain is WinchBrain and e.sees:
-		spot = NewFoeGround.behind_line(e, pit, brain.row.num("ring_m"), 99.0)
+	if brain is WinchBrain:
+		spot = NewFoeGround.behind_line(e, pit, brain.row)
 	if spot.is_finite():
 		var off: float = (h.pos - pit.rivet_pos).angle_to(spot - pit.rivet_pos)
 		ground["line"] += 1

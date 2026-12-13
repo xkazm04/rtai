@@ -339,3 +339,34 @@ at the launch (the leap's and the hook's real length), so the parry bot times th
 sees, not the one booked at the wind-up.
 `tools/film/foe_lab_batch.mjs` runs the waves on many seeds (off | ignore | reader | parry),
 one run at a time, resumable.
+
+**First nine runs of the batch (seeds 1-3) named the worst thing.** The winch's wave killed the
+bot on seeds 2 and 3, with and without the reader: 85-94 hp of the 100 went to `haul_punch` with
+0-1 hooks thrown. It was the rush punch, not the reel: under `--stance` the bot walks up to an
+8 hp robot to hit it and the punch costs 8 x 3 = 24 a time. The pouncer's rake and the lobber's
+swat cost 3.6; the winch's close answer was the outlier (round 1 set one figure for both of its
+punches). Now the rush punch is `punch_damage` 3.6 and pushes him 1.6 m off, the punch after a
+reel keeps the full 8. The batch was stopped and restarted on that build; the nine old rows are
+kept as `build/n39/r2/batch_before_punch.jsonl`.
+
+Reader, mixed lab, seed 3, 40 s, `--n39=on --stance=on` (before the punch change): the game's
+bot dead at 10.2 s; the reader alive with 4 kills (19 cues seen, 13 answered, 4 missed); the
+parry reader alive with 7 kills (27 seen, 18 answered).
+
+Kills pay the kinds' own tier under the flag (`NewFoeWaves.score`: pouncer 2, winch 3, lobber 3;
+they paid as tier 1 because the composer's tier map does not hold them).
+
+Outline check of the three cards at 32 px/m (flat black, feet aligned; the share of the union
+only one outline covers): standing 0.49-0.70 between any two kinds, in the first tell 0.54-0.72;
+a kind's own tell changes 1565-1804 px against its standing cell. My own measure, not the
+register's judges.
+
+**Second partial batch (21 runs, seeds 1-7, after the punch's cost) named the next thing.** Still
+3 of 7 dead in the winch's wave: seed 2, nine rush punches in a row and not one hook. Verified in
+the brain: the close answer wound up on the tick Rivet came into reach and again on the tick its
+recovery ended (no beat, no cooldown): a 1.3 s loop, where the robot thug waits 0.6 s and then
+tells for 0.8. `NewFoePace.close_ready` / `faces`: the three kinds' close answers now wait the
+kind's own reaction beat, planted and facing him, and the beat starts over after every attack
+(tell 0.5, blow, recovery 0.8, beat 0.6). First try of it broke six tests, rightly: during the
+beat the kind walked off to its ring and never answered at all; it has to stand. The 21 rows are
+kept as `build/n39/r2/batch_before_close_beat.jsonl`; the batch runs again on this build.

@@ -15,8 +15,11 @@ const ARC_GAIN: float = 2.0
 
 
 ## Where the winch wants to stand: on the bearing of the melee mates still walking at Rivet,
-## behind them, `ring`..`far` metres from him. INF with no such line.
-static func behind_line(e: EnemyAgent, pit: EnemyPit, ring: float, far: float) -> Vector2:
+## behind them, between its ring and a metre inside its longest throw. INF with no such line,
+## or while it does not see him.
+static func behind_line(e: EnemyAgent, pit: EnemyPit, row: NewFoeTable.Row) -> Vector2:
+	if not e.sees:
+		return Vector2.INF
 	var sum: Vector2 = Vector2.ZERO
 	var n: int = 0
 	for o: EnemyAgent in pit.agents:
@@ -30,7 +33,10 @@ static func behind_line(e: EnemyAgent, pit: EnemyPit, ring: float, far: float) -
 	var to: Vector2 = sum / n - pit.rivet_pos
 	if to.length() < 0.5:
 		return Vector2.INF
-	return pit.rivet_pos + to.normalized() * clampf(to.length() + LINE_BACK_M, ring, far)
+	var far: float = row.num("throw_max_m") - 1.0
+	return (
+		pit.rivet_pos + to.normalized() * clampf(to.length() + LINE_BACK_M, row.num("ring_m"), far)
+	)
 
 
 ## The velocity that takes `e` to `spot` round Rivet: along the ring to the spot's bearing and in
