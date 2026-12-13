@@ -172,6 +172,8 @@ static func make_view(svc: VehicleService, view: CityView) -> VehicleView:
 		view.fx.glow.get_parent().add_child(v.fire)
 		v.fire.z_index = view.fx.glow.z_index - 1
 	v.fire.lights = view.lights
+	@warning_ignore("return_value_discarded")
+	CarLamps.attach(v, svc, view.lights)  # n39 gfx: the driven car's headlights at dusk (--look-n39)
 	return v
 
 

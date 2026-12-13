@@ -44,16 +44,8 @@ uniform vec3 grime_tone = vec3(0.77, 0.74, 0.7); // the dirt's multiply: a neutr
 uniform vec3 paper_tone = vec3(0.949, 0.910, 0.835);
 uniform vec3 ink_tone = vec3(0.090, 0.075, 0.106);
 
-// round 2: the lights of the 2D light model, printed into the ground (core/render/ground_light.gd). One row per live
-// light: a = (x m, y m, radius m, strength), b = (heading rad, cone half-angle rad or 0, bands, rim), c = (ink rgb,
-// packed alt ink). The same bands and world-locked hatched fringe as light_ink.gdshader, but mixed INTO the world frame
-// under the actors: a body in a lamp pool or beside a muzzle flash keeps its ink and stands on lit ground.
-uniform int light_n = 0;
-uniform vec4 light_a[40];
-uniform vec4 light_b[40];
-uniform vec4 light_c[40];
-uniform float light_k = 1.5;        // gain on a light's strength (its share of the ground, clamped at 1 per light)
-uniform float light_hatch_px = 5.0; // the band-edge hatch period in screen px
+// round 2: the light model's lights, printed into the ground under the actors (ground_light.gdshaderinc)
+#include "res://assets/shaders/ground_light.gdshaderinc"
 
 float vnoise(vec2 p) {
 	vec2 i = floor(p), f = fract(p);
@@ -140,27 +132,16 @@ vec3 lit(vec3 o, vec2 fw) {
 		return o;
 	}
 	vec2 m = (inv_x * fw.x + inv_y * fw.y) / 32.0;
-	float hatch = abs(fract((fw.x - fw.y) / light_hatch_px) - 0.5) * 2.0;
+	float hatch = light_hatch(fw);
 	for (int i = 0; i < light_n; i++) {
-		vec4 a = light_a[i];
-		vec2 d = m - a.xy;
-		float r2 = dot(d, d);
-		if (r2 >= a.z * a.z) {
+		float band = light_band(i, m, hatch);
+		if (band <= 0.0) {
 			continue;
 		}
-		vec4 b = light_b[i];
-		float v = 1.0 - sqrt(r2) / a.z;
-		if (b.y > 0.0) {
-			float cs = cos(b.x), sn = sin(b.x);
-			float ang = abs(atan(d.y * cs - d.x * sn, d.x * cs + d.y * sn));
-			v *= 1.0 - smoothstep(b.y * 0.8, b.y, ang);
-		}
-		float k = v * b.z;
-		float band = floor(k) + step(hatch, smoothstep(0.6, 1.0, fract(k)));
 		vec4 cc = light_c[i];
 		vec3 alt = vec3(floor(cc.w / 65536.0), mod(floor(cc.w / 256.0), 256.0), mod(cc.w, 256.0)) / 255.0;
-		vec3 ink = mix(cc.rgb, alt, b.w * step(band, 1.0));
-		o = mix(o, ink, clamp(band / b.z * a.w * light_k, 0.0, 1.0) * keep);
+		vec3 ink = mix(cc.rgb, alt, light_b[i].w * step(band, 1.0));
+		o = mix(o, ink, light_share(i, band) * keep);
 	}
 	return o;
 }

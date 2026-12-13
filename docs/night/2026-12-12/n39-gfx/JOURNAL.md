@@ -304,3 +304,26 @@ the city's cars. It is a small thing per prop and the frame reads less pasted fo
   48 px/m on a 1280 px frame, under the 21,800 px2 general-flash area.
 - Honest: by day a muzzle pool is a small pale fan for a tenth of a second, once a second. It is right and it
   is not much. The gain of this cycle is dusk.
+
+## R2 cycle 4 (02:42-02:55): a pool is the day page showing through the dusk; the driven car has lamps
+
+- Chase reel and quest 1 at dusk with the ground lights: the cruisers' sirens are blue pools on the road and
+  their headlights hatched cones (good), but a lamp post on the cream pavement lit nothing you could see (paper
+  mixed toward paper), and the car Rivet drives had no lamps at all (`CityHeadlights` reads the sim snapshot;
+  a taken car is a `VehicleBody` outside it; the vehicles lane's report names the gap).
+- The grade lifts inside the lights: `grade_ink.gdshader` includes the same light rows
+  (`ground_light.gdshaderinc`, shared with the wear pass; `StreetWear` writes the rows and its per-frame world
+  lock to both materials) and lets `light_relief` 0.85 of the grade go inside each pool. So a pool is drawn on
+  the ground by the wear pass AND is the day page showing through: the pavement under a lamp is day-bright,
+  and a body in the light keeps its day values and full ink. With no lights (`light_n` 0) the grade is as it was.
+- `CarLamps` (features/city/view, new; one hook line in `boot/city_vehicle_world.gd`): the driven body holds
+  two `headlight` cones at the table's lamp offsets on a lit grade, released when he gets out or it wrecks.
+- Frame (chase at dusk, the junction): the sedan throws two printed cones across the zebra, the stripes inside
+  them day-bright; the roadblock's cruisers sit in blue hatched pools. Gauntlet at dusk: the shop blocks' kerbs
+  glow and the cops in them are the crispest figures on the page.
+- Not built: brake lamps lighting the ground. A vermilion pool on the road breaks the accent recount (+0) and
+  a dull red one reads as blood, which is the one thing red may mean. The lamps themselves (the vehicles
+  lane's) stay the only red on the car.
+- Bug caught by the take, not by the tests: `set_lights` with zero lights assigned an untyped `[]` to a typed
+  array (script error on the first frame of a scene with no light yet). Fixed, and a test now steps a layer
+  down to zero lights.

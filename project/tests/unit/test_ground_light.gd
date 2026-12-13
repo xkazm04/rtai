@@ -79,6 +79,25 @@ func test_under_the_look_the_ground_takes_the_lights_and_the_quads_hide() -> voi
 	assert_eq(wear.lights, 1)
 	var n: int = wear._mat.get_shader_parameter(&"light_n")
 	assert_eq(n, 1)
+	var grade: ShaderMaterial = layer._grade.material
+	var graded: int = grade.get_shader_parameter(&"light_n")
+	assert_eq(graded, 1, "the grade lifts inside the same lights")
 	host.remove_child(wear)
 	wear.free()
 	assert_null(StreetWear.live, "a freed layer lets go")
+
+
+func test_a_tick_with_no_light_clears_the_ground_and_the_grade() -> void:
+	LookN39.forced = 1
+	var host: Node = Node.new()
+	add_child_autofree(host)
+	var wear: StreetWear = StreetWear.mount(host)
+	var layer: LightLayer = _layer()
+	var h: int = layer.add(&"fire", Vector2.ZERO, 0.0, 0)
+	layer.step(1, Vector2.ZERO)
+	layer.remove(h)
+	layer.step(2, Vector2.ZERO)
+	assert_eq(wear.lights, 0)
+	var grade: ShaderMaterial = layer._grade.material
+	var graded: int = grade.get_shader_parameter(&"light_n")
+	assert_eq(graded, 0)
