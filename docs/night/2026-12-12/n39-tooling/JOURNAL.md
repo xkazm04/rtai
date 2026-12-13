@@ -521,3 +521,18 @@ were cut off with the session at about 04:50.
   Tests: 2 new (64 in tools/night green).
 - The hook's `merge-clash` (every commit of every lane) had the same blind spot: it listed
   `n39-impact-mergecheck` as a sibling. It now compares the lane's own branch, once (`siblings`, 1 test).
+
+## Cycle 2 (13:35 - 14:05): the second of the two slow test files
+
+- `kill_reel_scout.break.test.mjs`: one test was 22.6 s of 32.8. Profiled (`--cpu-prof`): not images. `film.plan()`
+  checks its flags against the tree twice (`knownFlags`: every `"--flag` literal of 3.5 k .gd files, 400-700 ms;
+  `projectIndex`, 200 ms), and the reel calls `plan()` about four times a film: 8 films, ~64 whole-project reads.
+  The real reel pays the same (~20 s of reading per 8 films, before any Godot).
+- Landed: `perTreeState(kind, tree, compute)` in `film/shots.mjs`: the scan is kept per tree and redone when any
+  .gd file's path, size or mtime differs (a stat walk, ~100 ms). Test: the same tree scans once; an edited
+  script and a new script are seen at once. The test 22.6 s -> 6.9 s, its file 32.8 s -> 13.1 s alone (18.4 s in
+  the loaded census). What is left in it is the fingerprint, which is the price of never serving a stale scan.
+- `night.test.mjs` (47.6 s in today's census, 27 tests of 1-5 s, every one real git): no outlier to take. Splitting
+  the file would run its halves in parallel, but `run_tools` runs one file at a time under the governor env
+  (`--test-concurrency=1`), which is every run on this machine: no gain here. Left as it is, said in the report.
+- Census after (`run_tools --all --times`, machine at ~50 %): 213 files, 218 s, red 0 (masters `49`).

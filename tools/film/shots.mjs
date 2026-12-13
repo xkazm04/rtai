@@ -1,7 +1,8 @@
 // The named shots of tools/film: each one knows its scene, its bot and its loadout, so a film can
 // never again boot the title because the scene path or --loadout was left off (FRICTION, 9 lanes).
 // Every id a shot takes is checked against the tree being filmed before anything launches.
-import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { didYouMean } from '../dev/entries.mjs';
@@ -85,8 +86,32 @@ export function checkId(kind, value, tree) {
   return `unknown ${kind} ${value} in ${tree}: ${near ? `did you mean ${near}?` : `known: ${known.join(' ')}`}`;
 }
 
-/** Every `"--flag` literal the tree's game code reads: the arena has no central flag list. */
+const scans = new Map();
+
+/** `compute(tree)` once per state of the tree's .gd files (path, size and mtime of each: about 100 ms on
+ *  3.5 k files, against 200-700 ms for a scan that reads them). A reel plans each film about four times on one
+ *  tree, and every plan read the whole project twice (n39: 22 s of the reel scout test, ~20 s of a real reel). */
+export function perTreeState(kind, tree, compute) {
+  const h = createHash('sha1');
+  for (const file of walk(join(tree, 'project'), (n) => n.endsWith('.gd'))) {
+    const st = statSync(file, { throwIfNoEntry: false });
+    h.update(`${file}\0${st?.size ?? -1}\0${st?.mtimeMs ?? -1}\n`);
+  }
+  const stamp = h.digest('hex');
+  const key = `${kind}\0${tree}`;
+  const hit = scans.get(key);
+  if (hit?.stamp === stamp) return hit.value;
+  const value = compute(tree);
+  scans.set(key, { stamp, value });
+  return value;
+}
+
+/** Every `"--flag` literal the tree's game code reads: the arena has no central flag list. Shared: do not mutate. */
 export function knownFlags(tree) {
+  return perTreeState('flags', tree, scanFlags);
+}
+
+function scanFlags(tree) {
   const flags = new Set();
   for (const f of walk(join(tree, 'project'), (n) => n.endsWith('.gd'))) {
     if (/[\\/](addons|\.godot)[\\/]/.test(f)) continue;
@@ -101,7 +126,7 @@ export function knownFlags(tree) {
  *  known): the dev runner's index (tools/dev/flag_index.mjs). */
 export function checkFlags(extra, tree) {
   if (!extra.some((a) => a.startsWith('--'))) return [];
-  return unreadFlags(extra, projectIndex(join(tree, 'project'))).map((p) =>
+  return unreadFlags(extra, perTreeState('index', tree, (t) => projectIndex(join(t, 'project')))).map((p) =>
     `no script in ${tree} reads ${p.flag}${p.suggestion ? `: did you mean ${p.suggestion}?` : ''}`);
 }
 

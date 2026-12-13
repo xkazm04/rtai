@@ -8,7 +8,7 @@ import { decide, main, stagedPaths } from './precommit.mjs';
 import { isInert } from '../evidence/scope.mjs';
 import { withoutGitEnv } from '../lint/lint.mjs';
 import { judge, parseArgv, plan } from '../film/film.mjs';
-import { checkVictim, godotArgs, parseShot, victimKinds, victimSaid } from '../film/shots.mjs';
+import { checkVictim, godotArgs, parseShot, perTreeState, victimKinds, victimSaid } from '../film/shots.mjs';
 
 function temporary(t, prefix) {
   const dir = mkdtempSync(join(tmpdir(), prefix));
@@ -232,6 +232,18 @@ for (const [name, text] of [
     assert.deepEqual(new Set(victimKinds(root)), new Set(['thug', 'cop/head_swat']));
   });
 }
+
+test('the flag scans are reused on an unchanged tree and redone the moment a script changes (a reel plans each film four times)', (t) => {
+  const root = filmTree(t, table, '# not yet\n');
+  let scans = 0;
+  const count = (kind) => perTreeState(kind, root, () => ++scans);
+  assert.deepEqual([count('t'), count('t'), scans], [1, 1, 1], 'same tree, same state: one scan');
+  assert.ok(checkVictim('thug', parseShot('weapon:pistol'), root), 'nothing reads --victim yet');
+  put(root, 'project/features/hook.gd', 'var victim = args.text("--victim")\n');
+  assert.equal(checkVictim('thug', parseShot('weapon:pistol'), root), null, 'the edited script is seen, not the cached scan');
+  put(root, 'project/features/new_hook.gd', '');
+  assert.deepEqual([count('t'), scans], [2, 2], 'a new script is a new state');
+});
 
 test('checkVictim and plan reject a victim for every non-weapon shot', (t) => {
   const root = filmTree(t);
