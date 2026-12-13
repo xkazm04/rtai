@@ -194,3 +194,4 @@ car combat as far as the night goes.
 - 01:00: two tests added for the rules cycle 7 left untested (a cruiser brakes for a bend 14 m ahead on
   the trail and stays on the throttle on a straight one; it lifts bumper to bumper, keeps dropping back
   for 80 ticks, then comes again), in their own file (the pursuit test file had passed the 200-line soft cap). The six n39 files: 30 passed.
+- 01:08: the full lint on the final tree: all 22 checks pass. Nothing new started after this.

@@ -40,7 +40,7 @@ filmed takes I looked at. That is the main limit of this report.
 | `e00576495` | the fuse and the cruisers act only in the free-roam city (quest stages and arenas keep theirs) |
 | `0d6047b12` | scripted drivers (arrivals, cruisers) lift in a corner under the flag; a roof bar (reverted in the next) |
 | `82894c984` | cruisers slow for a bend on the trail and ease off after a ram; the roof bar removed; a slower chase take |
-| the closing commits | this report; tests for the cruisers' bend and ease-off rules |
+| `f6a096fec`, `268d12114`, the last | this report; tests for the cruisers' bend and ease-off rules |
 
 Tried and changed or reverted:
 
@@ -123,8 +123,7 @@ is the before with the same stick). To drive it: the game with `--drive-start=to
   (`test_told_rounds_are_bit_exact_native_vs_reference`) and `test_city_police_run` (two tests), the ones the
   brief names as known on every lane (the older native DLL). After the last sim commit the n39 test files
   were run again: 28 passed, and 30 with the two tests added last (the bend and the ease-off). The ghosts lane's Dent tests are in the suite and pass.
-- Lint: all 22 checks pass (the full lint ran in the commit hook of `82894c984`, the last code commit
-  before the tests-only one; the closing commits' scoped lint passes).
+- Lint: `node tools/lint/lint.mjs` on the final tree (`268d12114`): all 22 checks pass over 3347 GDScript files.
 - With the flag on there is no digest baseline: the n39 behaviour is covered by 30 unit tests in six files
   (`test_cars_n39_handling`, `_motion`, `_crash`, `_fuse`, `_pursuit`, `_pursuit_rules`), not by a scenario.
 
