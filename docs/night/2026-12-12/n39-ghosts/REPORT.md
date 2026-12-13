@@ -65,7 +65,8 @@ rules have not changed since.) Used: yes, 3 to 6 times a minute by bots that do 
 mashing or holding: no (mashing about 200 times rarer than the average bot, holding about 30). The novice earns most because his profile raises the
 guard 5 ticks before a round lands, which is the timed parry; the expert raises 18 ticks early
 and holds, which is blocking and by the rules does not pay. Not shown: that it makes a run go
-further (waves reached, average bot, all four souls: 5, 5, 3 off and 3, 5, 3 on).
+further. Waves reached, average bot, all four souls, six seeds (3-8, the last three on the
+final code): 5, 5, 3, 3, 6, 5 off and 3, 5, 3, 5, 6, 5 on. The same sum.
 
 ## What landed
 
@@ -101,12 +102,12 @@ first paid parry at tick 1015). The same headless prints the soul log. To play i
 the gauntlet with `--n39=on`, pick a soul card, keys 1-4, raise the guard late or roll through
 a round.
 
-## Numbers, baseline -> final (average bot, seeds 3 4 5, six waves, one soul owned)
+## Numbers, baseline -> final (average bot, seeds 3 4 5 unless said, six waves, one soul owned)
 
 | | base | flag on |
 |---|---|---|
-| Kerf kills per press | 1.0 | 1.6 (any body), 2.5 (the bot waits for a file) |
-| Kerf alone, waves reached | 3, 3, 3 | 6, 6, 3 |
+| Kerf kills per press | 1.0 (six seeds: 0.9) | 1.6 (any body), 2.5 (the bot waits for a file; six seeds: 2.2) |
+| Kerf alone, waves reached (six seeds 3-8) | 3, 3, 3, 3, 4, 5 | 3, 6, 3, 3, 6, 6 (bot waits for a file) |
 | Dent kills per press | 2.4 | 2.5 (0.68 bodies bowled a press) |
 | Ohm kills per press | 3.7 | 3.9 |
 | Tonnage kills per press | 4.8 | 4.1 |

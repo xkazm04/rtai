@@ -300,3 +300,15 @@ Committed `213949bfe` (01:10). Final check on it: `run_unit.mjs --changed=main` 
 0 failed (01:12). The scenarios were not run again: the only code change since `9bef84d29`
 (43 of 43, flag off) is the view-only `dent_bowl_view.gd`. None of my processes is left running;
 no raw `.avi` remains in `build/n39/takes` (330 MB of mp4, stills and logs).
+
+## Three more seeds (01:13-01:16, on the final code)
+
+Seeds 6 7 8, average bot, six waves, headless:
+- Kerf alone, flag off (bot presses on any body): 18 kills in 20 presses, waves 3, 4, 5.
+  Flag on (bot waits for a file): 35 kills in 18 presses, waves 3, 6, 6.
+  Six seeds together: 0.9 -> 2.2 kills a press; waves 3, 3, 3, 3, 4, 5 -> 3, 6, 3, 3, 6, 6.
+- All four souls, flag off: waves 3, 6, 5. Flag on: waves 5, 6, 5, with 11 / 4 / 5 perfect
+  defences, 9 / 3 / 3 paid, 9 / 1 / 2 answers, 450 / 491 / 300 ticks refunded.
+  Six seeds together: waves 5, 5, 3, 3, 6, 5 off and 3, 5, 3, 5, 6, 5 on: the same sum (27).
+  The mechanic fires 28 times in 22006 ticks (4.6 a minute, 21 paid) and does not carry the
+  average bot further.
