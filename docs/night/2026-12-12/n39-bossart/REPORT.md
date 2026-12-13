@@ -59,7 +59,8 @@ duel ran tick for tick the same as with it off. Journal: `docs/night/2026-12-12/
 - b569cbfd3 Servo's drone calls open the racks (`ServoWingPose`, split out of `ServoStrike`).
 - c13e2742e on the throne King rises into his gesture.
 - 5d18ce274, fcf42fb2c the report's status; the parry looks checked in film.
-- The last commit: the general's acts sheet in wider cells (the wide cut no longer shifts him).
+- 74a58c509 the general's acts sheet in wider cells (the wide cut no longer shifts him).
+- The last commit: this report's last status line.
 
 Tried and replaced:
 - King's slam wind-up at full scale drew him 1.6 times his standing height: re-packed at 0.88.
@@ -156,9 +157,10 @@ built), and a later run leaked Krump's phase 3 into phase 1; the fixes are in th
 
 ## Digests, lint, unit, scenarios
 
-On c13e2742e, the last tree with a script change (after it only the general's acts sheet was
-re-packed in wider cells and its layout test updated: `--select=test_krump_general,test_krump_suit_sheet`
-16 passed at 01:11, and the cut filmed):
+On c13e2742e, the last tree with a script change. After it only the general's acts sheet was
+re-packed in wider cells and its layout test updated (74a58c509): on that last tree
+`run_unit.mjs --changed=main` again gave 307 passed, 0 failed (01:14), its hook's staged lint
+21 of 21, and the cut was filmed.
 - Digests: none moved. `node tools/tests/run_scenarios.mjs --changed=main`: 37 scenarios, 37
   passed (00:57; the same 37 of 37 at 00:33 on 9e417ac75).
 - Unit: `node tools/tests/run_unit.mjs --changed=main`: 307 passed, 0 failed (00:47).
