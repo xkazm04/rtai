@@ -1,4 +1,4 @@
-# n39 rivet: REPORT (rounds 1 and 2)
+# n39 rivet: REPORT (rounds 1, 2 and 3)
 
 Nobody has played any of this by hand. Every judgement below is from film I looked at, frame by
 frame and at the game's own zoom, and from bot runs.
@@ -9,7 +9,9 @@ Filmed on the base, a perfect parry changed nothing on Rivet (the reward was the
 icon), a timed parry showed less than a held block, a blow that landed did not move him and he
 died in one frame. Round 1 put what the sim does to him on his own body with the cells he had
 (`RivetBeats`); round 2 made "perfect" one rule for every lane, made it pay in the street, and
-drew the four cells the parts could not make.
+drew the four cells the parts could not make. Round 3 (Opus, finish) closed the list: a weapon
+in his hand no longer blinks out when he is hit, and his boots' dust, which had never fired in
+play, now answers a real stop, reversal and start.
 
 **How it plays now against the base (`--n39=off` | `--n39=on`).** A parry is a pose: the
 cross-block snaps up on the contact tick and the collar flares. A PERFECT parry is a different
@@ -113,7 +115,7 @@ a round arrives).
 |---|---|---|---|---|
 | 1 | Perfect parry | nothing on his body; the icon is the reward | its own cell: arms thrown open, popped, collar white, on the contact tick; held 9 frames by the impact layer with the flare beside him | the cell is generated: a slightly softer ink line than his painted sheets |
 | 2 | Death | standing, then the sprawl, in one frame | 5 ticks toppling, 7 on his back, then the sprawl settles; drawn facing the blow; collar gutters out | filmed staged in the boss pitch (the film tool deals the blow); the street pitch's two cells are NOT on film falling (the gauntlet and the yard end a dev take two frames after his death) |
-| 3 | Heavy hit (15 hp or more) | no reaction | from his front: a hit cell that bends away from the blow, drawn facing it; from behind: thrown forward, arms flung; the impact layer's flare on the struck side | while he swings only the lean shows (the sim keeps his swing); a light hit only tips him |
+| 3 | Heavy hit (15 hp or more) | no reaction | bare-handed, from his front: a hit cell that bends away from the blow, drawn facing it; from behind: thrown forward, arms flung; the impact layer's flare on the struck side. **With a gun or a blade out (round 3):** his armed cell keeps the weapon and the lean and slide carry the blow | while he swings, and while armed, only the lean shows; a light hit only tips him |
 | 4 | Timed parry | less than a held block | cross-block on the contact tick, pop, collar flare; holds 3 ticks even if attack is pressed on that tick | - |
 | 5 | Counter (the swing that takes an opening) | an ordinary swing | pulls back, comes through 8 % bigger, hangs 5 ticks on its contact; now also against a boss that reels by himself | same cells as any swing |
 | 6 | Street perfect parry | did not exist | deflect cell (drawn over the flares for its first ticks), attacker opened, the impact layer's and the souls' answers | against gunfire about one a wave for a late bot; against batons the duel-style bot landed 5 in 33 s in the melee yard. In a clinch the base's 8-point parry star still sits on his legs (the impact lane's switch to the small star is its round-2 work) |
@@ -123,12 +125,18 @@ a round arrives).
 | 10 | Dodge roll | a full ball pops in and out | tucks in over 5 ticks with a puff where he pushed off; lands 24 % low and wide for 8 ticks in his own dust | small at the arena's zoom: weight, not an effect |
 | 11 | Counter stance | none | collar pulses, he leans at the foe; standing with bare hands he crouches | the crouch is filmed staged only (the bots hold a gun or swing) |
 | 12 | Held block | no recoil | rocks back, slides, squashes; a round weighs 0.35 of a slab | - |
-| 13 | Start, stop, turn | no weight | leans the way he accelerates; a start kicks a dust puff off his heel; a sprint that stops dead or reverses skids | the lean is small (3-5 px); the skid is tested, not filmed (no bot sprints) |
+| 13 | Start, stop, turn | no weight | leans the way he accelerates; a start kicks a dust puff off his heel; a sprint that stops dead or reverses skids, on film (round 3: the rule never fired in play before, see below) | the lean is small (3-5 px); the dust is small and grey at the game's zoom; no footfall bob by decision (the owner asked twice for less bounce) |
 | 14 | Walk in the boss pitch | three grids 27 % brighter (pink copper) | levelled | his head still grows 15 % when he starts to walk there: every standing strip against the 8-direction grids (found in round 2, not fixed: it needs a repack) |
 | 15 | Claw chain | one frame of the walk cell between every two chained swings | the strike cell holds from swing to swing, with a gun in the other hand too, and through an answer's hang | round 1's fix never held (the claw's reel-in ended the clip); found by a cell log in round 2 |
-| 16 | Blades and guns under the beats | not filmed | guard, hit and deflect rows draw bare claws: a held gun or blade is gone for those ticks (as the base's guard pose always did) | not judged with a blade in hand |
+| 16 | Blades and guns under the beats | not filmed | filmed with a pistol (round 3): a heavy hit keeps the pistol and his facing (it vanished for 16 ticks and his facing snapped to his back); the guard and deflect rows still draw bare claws, as the base's guard pose always did | a blade not filmed (the same `gun_out` switch covers it); the guard rows have no armed version |
 
 ## What landed
+
+Round 3 (Opus, finish):
+- `d6541fd56` the cut-off session's journal times and the report's last hash (the pose fit for
+  the fall and the staged-hit tool were already in `fef658b69`)
+- (this commit) a gun or a blade stays in his hand when a heavy hit lands; his boots' skid and
+  start fire on the sim's real stop, reversal and start; the frame grabber stages the stick
 
 Round 2:
 - `259c80e06` one meaning of "perfect" (the row, the function, five consumers re-pointed), the
@@ -153,6 +161,23 @@ Tried and dropped: a pay on the returned round instead of at once (it can miss: 
 the waive after a landed parry (a mashed guard is then fresh on every raise); a slide of the
 corpse along the killing blow (it left its cast shadow behind); the first p70 sheet (his head a
 fifth too small).
+
+## Round 3: what the finish found
+
+- **A weapon blinked out on every heavy hit.** Staged in the gauntlet with a pistol (`--start-
+  loadout=weapon_pistol`, a 22 hp blow from behind while he walked and shot): the arms-flung row
+  is bare-handed, so the pistol vanished for 16 ticks and his facing snapped from profile to his
+  back, then both came back. With a weapon out the hit now keeps his armed cell; the lean, the
+  slide and the impact layer's flare carry it. A weaker picture of the hit than the flung arms,
+  but one body (`r3_armed_hit_slow_before_after.mp4`).
+- **The skid had never fired.** Round 2 tested it with step changes. A staged sprint (the frame
+  grabber now holds the stick: `GTAI_GRAB_STEER`) logged his position every tick: a dead stop
+  sheds 0.6 m/s a tick, a reversal and a sprint start 0.4. The old rule (all but 35 % of the
+  speed gone in 6 ticks; 3 m/s from standing in 6) needed 11 ticks and 7.5: skids 0, starts 0 in
+  the staged run. Now: a sprint that sheds 3 m/s within 8 ticks, or turns round, skids; 2 m/s from
+  standing within 8 is a start; letting go of sprint with the stick held is not a skid. Re-filmed:
+  start, stop, start, reversal, each with its dust (`r3_skid_stop_and_reversal.mp4`).
+- **No footfall bob**, by decision: the owner asked twice (n11, n31) for less bounce.
 
 ## What clashed under `--n39=on`, and what was done
 
@@ -201,7 +226,10 @@ take (in `gtai-masters/n39/rivet/art/`).
 | `features/combat/duel/duel.gd`, `duel_parry.gd`, `parry_timing.gd` | 2, 2, 9 | Rivet's side of the duel: the contact point, the street pay, the shared `PerfectTiming` |
 | `data/tables/ghost_n39.json` | 1 value | answer.window_ticks 12 -> 4 (mirror) |
 | tests of other lanes | 3 lines | see above |
-| `tools/debt/accepted.jsonl` | 5 lines in round 2 | dev lines of mine; one line carries the squad lane's `arena_squad.gd` (named in round2.md) so my commit hook passes |
+| `tools/debt/accepted.jsonl` | 5 lines in round 2, 1 in round 3 | dev lines of mine (`project/dev/rivet_motion`); one line carries the squad lane's `arena_squad.gd` (named in round2.md) so my commit hook passes |
+
+Round 3 touched no file outside my row (`features/player/`, `features/characters/rivet_*`, my
+dev folder, my tests).
 
 ## Digests and gates
 
@@ -225,6 +253,10 @@ main menu, the gauntlet (two control sets), the arena (Servo, Torque), the melee
 SCRIPT ERROR 0.
 
 ## Takes worth two minutes (`gtai-masters/n39/rivet`, `frames.json` best first)
+
+Round 3: `r3_armed_hit_slow_before_after.mp4` (the pistol stays in his hand when he is hit),
+`r3_skid_stop_and_reversal.mp4` and `r3_skid_cells.png` (his boots on a dead stop and a
+reversal, staged).
 
 1. `r2_perfect_parry_boss_slow_before_after.mp4`: the perfect parry against Kronk, base | n39.
 2. `r2_street_perfect_slow_before_after.mp4`: the street pays: a round met by a fresh guard.
@@ -254,7 +286,9 @@ the guard rows at the wrong x1.5 were removed; four round-1 clips remain, marked
    (round 1). Recommendation: keep.
 5. **The collar** goes white on a perfect parry and pulses while an opening is live.
    Recommendation: keep it this loud in duels; say if it is too much in a street crowd.
-6. **His head in the boss pitch** is 15 % bigger in the walk, run and strike grids than in every
+6. **A heavy hit with a weapon out** keeps the weapon and shows as a lean and a slide, not the
+   flung arms you get bare-handed. Recommendation: keep (the weapon blinking out read worse).
+7. **His head in the boss pitch** is 15 % bigger in the walk, run and strike grids than in every
    standing strip. I fitted the guard and the new cells to the grids. The strips need a repack
    (or the grids do): which is his size?
 
@@ -263,5 +297,6 @@ the guard rows at the wrong x1.5 were removed; four round-1 clips remain, marked
 - Repack the boss-pitch standing strips (bare and armed) to the grids' head size.
 - A perfect DODGE that pays in the street (today only the parry does), detected once for the
   souls, the impact layer and his beats.
-- Blade and gun versions of the guard, hit and deflect rows (he drops his weapon for them).
+- Armed versions of the guard and deflect rows, if the owner wants the weapon seen while he
+  guards (one generated sheet per grip class: one hand, two hand long, shoulder).
 - A reading bot that guards blows in the gauntlet, so the street measure covers batons.

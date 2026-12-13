@@ -26,6 +26,29 @@ func test_a_reversal_out_of_a_run_skids() -> void:
 	assert_eq(sway.skids, 1)
 
 
+## The sim's own curves (round 3, a staged sprint in the hub, his position every tick).
+func test_the_games_own_dead_stop_and_sprint_start_kick_dust() -> void:
+	var sway: RivetSway = RivetSway.new()
+	_run(sway, Vector2.ZERO, 10)
+	for i: int in 24:
+		sway.boots(Vector2(minf(0.4 * i, 9.3), 0.0))
+	assert_eq(sway.starts, 1, "a sprint out of standing gains 0.4 m/s a tick")
+	_run(sway, Vector2(9.3, 0.0), 20)
+	for i: int in 16:
+		sway.boots(Vector2(maxf(9.3 - 0.6 * i, 0.0), 0.0))
+	assert_eq(sway.skids, 1, "a dead stop sheds 0.6 m/s a tick")
+	var walk: RivetSway = RivetSway.new()
+	_run(walk, Vector2(9.3, 0.0), 30)
+	for i: int in 16:
+		walk.boots(Vector2(maxf(9.3 - 0.6 * i, 6.75), 0.0))
+	assert_eq(walk.skids, 0, "sprint let go, the stick held: he slows to the walk")
+	var back: RivetSway = RivetSway.new()
+	_run(back, Vector2(-9.3, 0.0), 30)
+	for i: int in 12:
+		back.boots(Vector2(-9.3 + 0.4 * i, 0.0))
+	assert_eq(back.skids, 1, "the stick thrown the other way brakes 0.4 m/s a tick")
+
+
 func test_a_walk_that_stops_and_a_slow_stop_do_not() -> void:
 	var sway: RivetSway = RivetSway.new()
 	_run(sway, Vector2(6.75, 0.0), 30)

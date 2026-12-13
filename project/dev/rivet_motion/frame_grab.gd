@@ -12,6 +12,9 @@ extends Node
 ##                                    travelling along <x>,<y> (ground axes); 999 kills him
 ##   GTAI_GRAB_OPEN=<frame>           staging: at this frame Rivet is told a foe was opened (the
 ##                                    counter stance, which no bot ever stands still for)
+##   GTAI_GRAB_STEER=<a>-<b>:<x>,<y>[:<action>...];...  staging: from frame a to b the stick
+##                                    is held along x,y with the named actions (sprint, roll);
+##                                    outside every span nothing is (a sprint that stops dead)
 
 const NEEDS_WINDOW: bool = true
 
@@ -20,6 +23,7 @@ var _from: int = 0
 var _to: int = -1
 var _every: int = 1
 var _frame: int = 0
+var _held: PackedStringArray = PackedStringArray()
 
 
 func _ready() -> void:
@@ -43,6 +47,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_frame += 1
+	_steer(OS.get_environment("GTAI_GRAB_STEER"))
 	if _frame == OS.get_environment("GTAI_GRAB_OPEN").to_int():
 		for n: Node in find_children("*", "RivetBeatsView", true, false):
 			(n as RivetBeatsView).feel.on_opening(false, Vector2.RIGHT)
@@ -58,6 +63,37 @@ func _process(_delta: float) -> void:
 			arena.damage(arena.rivet, hit[1].to_float(), 0, &"cannon")
 
 
+func _steer(spec: String) -> void:
+	if spec == "":
+		return
+	var move: Vector2 = Vector2.ZERO
+	var held: PackedStringArray = PackedStringArray()
+	for part: String in spec.split(";", false):
+		var bits: PackedStringArray = part.split(":")
+		var span: String = bits[0]
+		if bits.size() < 2 or _frame < span.get_slice("-", 0).to_int():
+			continue
+		if _frame > span.get_slice("-", 1).to_int():
+			continue
+		move = Vector2(bits[1].get_slice(",", 0).to_float(), bits[1].get_slice(",", 1).to_float())
+		held = bits.slice(2)
+	_axis(&"move_left", &"move_right", move.x)
+	_axis(&"move_up", &"move_down", move.y)
+	for action: String in _held:
+		if not held.has(action):
+			Input.action_release(StringName(action))
+	for action: String in held:
+		Input.action_press(StringName(action))
+	_held = held
+
+
+func _axis(neg: StringName, pos: StringName, v: float) -> void:
+	Input.action_release(neg)
+	Input.action_release(pos)
+	if v != 0.0:
+		Input.action_press(pos if v > 0.0 else neg, absf(v))
+
+
 func _drawn() -> void:
 	if out_dir == "" or _frame < _from or _frame > _to or (_frame - _from) % _every != 0:
 		return
@@ -69,8 +105,17 @@ func _drawn() -> void:
 		Log.error("grab", "frame %d: %s" % [_frame, error_string(err)])
 
 
-## One line per visible Rivet card and guard pose: the sheet it draws from, the cell, its scale.
+## One line per visible Rivet card and guard pose: the sheet it draws from, the cell, its scale;
+## and where he stands, with the skids and starts his boots kicked so far.
 func _cells() -> void:
+	for n: Node in find_children("*", "RivetBeatsView", true, false):
+		@warning_ignore_start("unsafe_cast")
+		var sway: RivetSway = n.get(&"_sway") as RivetSway
+		var arena: CombatArena = n.get(&"_arena") as CombatArena
+		@warning_ignore_restore("unsafe_cast")
+		var at: Vector2 = arena.rivet.pos if arena != null else Vector2.ZERO
+		var kicks: Vector2i = Vector2i(sway.skids, sway.starts)
+		Log.info("grab", "f=%d at=%.2f,%.2f skids,starts=%s" % [_frame, at.x, at.y, kicks])
 	for n: Node in find_children("*", "Sprite2D", true, false):
 		var card: Sprite2D = n as Sprite2D
 		var path: String = str(card.get_meta(RivetFrames.ON, ""))

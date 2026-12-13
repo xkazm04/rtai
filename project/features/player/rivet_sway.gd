@@ -8,12 +8,15 @@ extends RefCounted
 ## A step longer than this in one tick is a respawn or a warp, not motion (m).
 const WARP_M: float = 1.0
 ## The skid: he was sprinting (m/s; his walk is 6.75, his sprint 9.3) LOOK ticks ago and has since
-## lost all but STOP_K of that speed, or goes the other way. The start: from standing to
-## START_MPS inside LOOK ticks.
+## shed BRAKE_MPS of that speed, or goes the other way. The start: from standing to START_MPS
+## inside LOOK ticks. Round 3 measured the sim (a staged sprint in the hub): a dead stop sheds
+## 0.6 m/s a tick (9.3 to 0 in 15 ticks), a reversal and a sprint start 0.4 a tick, so round
+## 2's "all but 35 % in 6 ticks" and "3 m/s in 6" never fired outside the tests. Letting go of
+## sprint with the stick held drops 2.55 (to the walk): no skid.
 const RUN_MPS: float = 8.0
-const STOP_K: float = 0.35
-const START_MPS: float = 3.0
-const LOOK: int = 6
+const BRAKE_MPS: float = 3.0
+const START_MPS: float = 2.0
+const LOOK: int = 8
 const TOP_MPS: float = 9.0
 ## The dust of a roll's push-off and of its landing (RivetDust strength, 0..1).
 const ROLL_OFF: float = 0.5
@@ -64,7 +67,7 @@ func boots(vel: Vector2) -> void:
 	var then: Vector2 = _past.pop_front()
 	var was: float = then.length()
 	var now: float = vel.length()
-	var skid: bool = was >= RUN_MPS and (now <= was * STOP_K or vel.dot(then) < 0.0)
+	var skid: bool = was >= RUN_MPS and (was - now >= BRAKE_MPS or vel.dot(then) < 0.0)
 	var start: bool = was <= 0.5 and now >= START_MPS
 	if (skid or start) and not _kicked:
 		skids += int(skid)

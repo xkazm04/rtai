@@ -55,6 +55,8 @@ var sway: Vector2 = Vector2.ZERO
 var swinging: bool = false
 ## The view: he stands still with no clip playing, so READY may take the crouch.
 var posed: bool = false
+## The view: a gun or a blade is in his hand (the hit rows draw bare claws, so a hit stays his).
+var armed: bool = false
 ## Ticks the opening he earned is still live: every swing of his in it is an answer.
 var open_left: int = 0
 ## The cell the contact froze on (RivetBeatsDraw holds it through IMPACT_HOLD); -1 = not taken.

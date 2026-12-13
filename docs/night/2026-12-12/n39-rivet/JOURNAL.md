@@ -560,3 +560,30 @@ Round-2 list against the journal: 1 done (R2 cycles 1, 5, 10; counter stance sta
 (`f7f828567`), the p55 guard scale (x1.15, `00b99049d`), lean and skid (round 1-2) are done.
 Open: blades and guns under the beats (never judged; the rows draw bare claws), a footfall bob
 (not built), the skid on film. Those three, in that order.
+
+## R3 cycle 1 (13:04 - 13:40): a weapon in his hand, his boots on film, no bob
+
+- **Blades and guns under the beats.** Staged in the gauntlet (`--start-loadout=weapon_pistol`,
+  bot average seed 5, the frame grabber's 22 hp at frame 541 from behind while he walked and
+  shot): f542-557 the arms-flung guard row, bare-handed: the pistol vanished for 16 ticks and his
+  facing snapped from profile to the back, then both came back. Now, while a weapon is out
+  (`rig.gun_out`, any gun or blade), a heavy hit keeps his armed cell and the lean, slide and
+  the impact flare carry it. Re-filmed: the pistol stays in his hand, he is thrown forward along
+  the blow in profile. A weaker picture of the hit than the arms-flung row, but one body. The
+  deflect keeps its row (the base's guard pose drops the weapon already), the fall too (he drops
+  it). Test: `test_rivet_beat_rows` (an armed heavy hit keeps his cells, the push stays, the fall
+  still plays).
+- **The skid on film, and it had never fired.** A new staging hook, `GTAI_GRAB_STEER` (the
+  frame grabber holds the stick and named actions over frame spans), and a position log per
+  saved frame. A staged sprint right, a dead stop, a sprint left, a reversal: skids 0, starts 0.
+  His position tick by tick: a dead stop sheds 0.6 m/s a tick (9.3 to 0 in 15), the reversal
+  and the sprint start 0.4 a tick. Round 2's rule wanted all but 35 % of a sprint gone in 6
+  ticks (it needs 11) and 3 m/s in 6 ticks from standing (2.4): its unit tests fed step changes
+  the sim never makes. Now: a sprint that sheds 3 m/s within 8 ticks or turns round skids; 2 m/s
+  from standing within 8 is a start; letting go of sprint with the stick held (to the 6.75 walk)
+  is not a skid. Re-filmed: start f105, stop f156, start f196, reversal f244, each kicks its
+  dust. The streaks are small and grey at the game's zoom: weight, not an effect. Test:
+  `test_rivet_boots` gets the measured curves (stop, start, reversal, sprint let go).
+- **Footfall bob: not built** (decision line): the owner asked twice for less bounce (n11, n31).
+- Masters: `r3_armed_hit_slow_before_after.mp4`, `r3_skid_stop_and_reversal.mp4`,
+  `r3_skid_cells.png`.

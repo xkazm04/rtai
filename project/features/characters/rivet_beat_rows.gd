@@ -35,7 +35,7 @@ static func row(f: RivetBeats, base: int) -> int:
 	if f.beat == RivetBeats.Beat.READY and f.posed:
 		return CROUCH
 	if f.beat == RivetBeats.Beat.HURT and f.weight >= HEAVY and f.age < STAGGER_TICKS:
-		return HIT
+		return REST if f.armed else HIT  # the rows have no gun or blade: armed, the lean carries it
 	return base
 
 

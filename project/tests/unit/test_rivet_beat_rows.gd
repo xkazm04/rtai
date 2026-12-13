@@ -63,3 +63,13 @@ func test_with_the_fall_drawn_the_squash_waits_for_the_sprawl() -> void:
 	assert_lt(RivetBeatPose.scale(feel).y, 0.9, "the sprawl lands")
 	_run(feel, 20)
 	assert_almost_eq(RivetBeatPose.scale(feel).y, 1.0, 0.001, "and settles")
+
+
+func test_with_a_gun_or_a_blade_in_hand_a_heavy_hit_keeps_his_own_cells() -> void:
+	var feel: RivetBeats = RivetBeats.new()
+	feel.armed = true
+	feel.on_hurt(Vector2.LEFT, 1.0, RivetBeatRows.facing(Vector2.LEFT))
+	assert_eq(feel.guard_phase(-1), -1, "the rows draw bare claws: the weapon would blink out")
+	assert_ne(RivetBeatPose.push(feel), Vector2.ZERO, "the lean still throws him")
+	feel.on_death(Vector2.LEFT, RivetBeatRows.facing(Vector2.LEFT))
+	assert_eq(feel.guard_phase(-1), RivetBeatRows.FALL, "he drops it when he dies")
