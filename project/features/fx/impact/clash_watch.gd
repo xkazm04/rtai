@@ -103,7 +103,7 @@ func _on_parried(at: Vector2, back: Vector2) -> void:
 	var earned: bool = _fresh_earn()
 	var perfect: bool = earned or Perfect.parry(t)  # n39 rivet: Perfect, not only an opening
 	_landed = t.landed if t != null else 0
-	if earned or (perfect and _parried != null and _parried.kind != Fighter.Kind.BOSS):
+	if earned or (perfect and _parried != null and not ClashKind.act_boss(_parried)):
 		_open(_parried)
 	clashed.emit(PERFECT if perfect else PARRY, at, back)
 
