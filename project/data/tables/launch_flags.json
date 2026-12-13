@@ -2366,6 +2366,24 @@
         "on"
       ]
     },
+    "n40": {
+      "added": "2026-12-14",
+      "area": "tools",
+      "before": "off",
+      "decision": "2026-12-14 DECISION night n40 umbrella",
+      "default": "off",
+      "flag": "--n40",
+      "kind": "experiment",
+      "lane": "n40",
+      "note": "night n40 umbrella: on = every n40 lane upgrade at once, and the shipped n39 night (--n39=on) unless --n39 is given; off = the game as on a12aa6fcd",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "new_foes": {
       "added": "2026-12-12",
       "area": "04",

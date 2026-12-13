@@ -68,6 +68,7 @@ func engine_fixed_fps() -> bool:
 
 
 func parse(args: PackedStringArray = OS.get_cmdline_user_args()) -> void:
+	args = NightUmbrella.expand(args)  # n40: --n40=on also turns the shipped n39 night on
 	_values.clear()
 	_unknown.clear()
 	for arg: String in args:
