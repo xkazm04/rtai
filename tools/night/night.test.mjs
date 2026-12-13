@@ -355,6 +355,11 @@ test('status names, for each lane, the lanes its head would conflict with and th
   assert.match(text.lines.find((l) => l.startsWith('squad')), / rivet: squad_parry\.gd +n3\(squad\)/);
   assert.match(text.lines.at(-1), /2 lane\(s\) whose head conflicts with another's$/);
   assert.deepEqual(conflictsOf(r.main, ['n3-gfx'], 'n3', () => { throw new Error('git is gone'); }), { 'n3-gfx': [] }, 'git cannot say: no claim');
+  git(r.int, 'merge', '-q', '--no-ff', '-m', 'merge rivet', 'n3-rivet');
+  const after = say();
+  assert.equal(status(['--night=n3', '--json'], { ...after, here: r.main, runs: [], fresh: () => ({ state: 'fresh' }) }), 0);
+  const merged = Object.fromEntries(JSON.parse(after.lines[0]).lanes.map((l) => [l.lane, l.conflicts]));
+  assert.deepEqual(merged, { gfx: [], rivet: [], squad: ['int-n3: squad_parry.gd'], '(int)': [] }, 'a merged lane is out of it; the open one conflicts with the base that holds it');
 });
 
 test('clean: lists runs in the int worktree, the sweep\'s leftovers and old raw avi; nothing changes without --apply', (t) => {
