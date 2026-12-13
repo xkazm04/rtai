@@ -1,8 +1,10 @@
-# n39 gfx: REPORT (the whole night, rounds 1 and 2)
+# n39 gfx: REPORT (the whole night: rounds 1, 2 and 3)
 
 The city's look sits behind `--look-n39=on` (also on under `--n39=on`; an explicit `--look-n39=off`
 wins), render only. The sky is a separate opt-in, `--sky-n39=day|dusk|rain`, never switched by `--n39`.
 Nobody has played any of this by hand; everything below is from filmed takes and stills I looked at.
+Round 3 (Opus, finish) found the round-2 list done except the last cut-off step (lit windows in the
+baked city), finished that, and re-ran the frame-time table; items marked **R3** below are its work.
 
 ## Design note in three lines, and how it looks now
 
@@ -19,7 +21,8 @@ fighter, machine, prop, rail and shopfront on a short hatched shadow thrown down
 lights a three-band fan on the ground under the muzzle; a parry lights the floor under both bodies.
 With `--sky-n39=dusk`: light is printed INTO the ground and is the day page showing through the dusk:
 shop windows spill over the kerb, lamp posts and headlights cut drawn pools, sirens lie blue on the
-road, and a body in the light keeps full ink. With `--sky-n39=rain`: the same, on a soaked page, with
+road, the baked city's buildings have lit and dark windows (**R3**), and a body in the light keeps
+full ink. With `--sky-n39=rain`: the same, on a soaked page, with
 lights breaking into printed dashes on the wet road and the driven car leaving a tyre wake.
 
 ## The poster: differences, base -> round 1 -> final
@@ -70,6 +73,8 @@ lane's. One frame, one seed: read the direction, not the decimals.
 | `136a28ebe` | no standing water by day |
 | `24b530cc0` | the gauntlet's pavement carries dirty joints at the gameplay zoom |
 | `22df264b9` | a burning wreck lights the ground by day |
+| `021a8b63d` | the city's lamp posts cut drawn discs at dusk (the three-band pool, not the faint glow ring) |
+| **R3** `300a0385b` | the baked city's buildings light their windows at dusk and in the rain: lit and dark fronts, the pavement under a lit one shows the day page, people standing there keep full ink |
 
 Tried and not kept:
 - Round 1: hatching flat prop shadows in the screen pass (it never sees them). Round 2 draws them
@@ -77,6 +82,10 @@ Tried and not kept:
 - A paper keyline round every body on dark ground (mocked offline, it does lift Rivet and the
   winch): not built, the owner halved the sticker rim on 2026-11-03. On the call list with the mock.
 - Shop light centred on the facade's foot at 0.4: invisible on the road. Moved to the kerb, 0.6.
+- R3: one window pool per wall, at its middle: the six held pools lay 12-15 m off, off screen. Walls
+  are cut into 6 m windows, each lit one in two by its place.
+- R3: lighting quest 1's Toner Room street, the reason for the window step. Its two fronts are dark
+  by the hash and would light under the dialog box; I did not tune the hash to one still.
 - Rivet's first muzzle pool: a half-disc a tick's flight ahead of the gun. Moved under the muzzle.
 - Facade shade straight across the viaduct deck (the first frame showed it): cut at the deck.
 - Brake-lamp pools, mirrored bodies in puddles, sun patches on the road: weighed, not built
@@ -122,6 +131,26 @@ between 01:30 and 04:30.
   The Deck is not measured, and both light passes are per-pixel work (one distance test per light):
   that is the number to get before anything becomes a default.
 
+**R3: the same table again** at `300a0385b` (the dusk arm now carries the window pools),
+`--out=build/evidence/perf/n39r3`. Busier than round 2: the other round-3 lanes ran scenarios and takes
+beside it, the governor read cpu 92-99 % most of the time, RAM sat at the 75 % gate; one run timed
+out while loading, one dusk riot run stalled 554 ms.
+
+| scene | arm | p50 ms, the runs | p50 median | p99 median | gpu ms median (runs) |
+|---|---|---|---|---|---|
+| riotc (32 px/m) | base | 4.18 / 4.00 / 3.92 | 4.00 | 10.37 | 0.30 (0.29 / 0.33 / 0.30) |
+| riotc | look | 4.14 / 4.42 / 3.48 | 4.14 | 9.88 | 0.36 (0.38 / 0.36 / 0.34) |
+| riotc | look + dusk | 3.60 / 5.60 / 4.86 | 4.86 | 15.59 | 0.46 (0.34 / 0.46 / 1.07) |
+| drive70 (48 px/m) | base | 2.24 / 2.22 / 2.31 | 2.24 | 4.24 | 0.21 (0.21 / 0.22 / 0.21) |
+| drive70 | look | 2.75 / 2.09 (one timed out) | 2.42 | 4.95 | 0.27 (0.27 / 0.27) |
+| drive70 | look + dusk | 2.50 / 3.01 / 2.50 | 2.50 | 4.33 | 0.37 (0.35 / 0.37 / 0.37) |
+
+The GPU column holds under CPU contention and repeats round 2 at 48 px/m: the look **+0.06 ms**,
+look + dusk **+0.16 ms** (round 2: +0.14; the window pools cost 0.02 ms at most, inside the noise).
+p50 at 48 px/m: dusk +0.26 ms (round 2 +0.37); the look's two runs straddle the base. Baseline ->
+final over the night, 48 px/m GPU: 0.21 -> 0.27 (look) and 0.37 (look + dusk). **A quiet machine
+never happened** (round 2 or 3: ten lanes share it); that run and the Deck are still owed.
+
 Accent recount (`PaletteTokens.classify` on PNG stills, same sim, look off -> on):
 
 | still | blood | vermilion | teal | cop blue |
@@ -157,6 +186,7 @@ second through; before, 5 lights in 700 frames, all the cops'. A Torque duel wit
 | `features/combat/weapons/arena_combat_lights.gd` | 12 | Rivet's pool and priority; attaches the clash light |
 | `features/combat/weapons/rivet_muzzle_pool.gd`, `clash_ground_light.gd` | new | the two light feeders |
 | `boot/city_vehicle_world.gd` | 4 | attaches `CarLamps` and `CarWake` to the vehicle view |
+| `features/city/view/city_view.gd` (R3) | 1 | hands the lamp posts the window lights (`prop_lights.windows = CityWindowLights.make(...)`) |
 | `features/vehicles/vehicle_fire.gd` | 2 | a wreck's fire light is held by day too while the ground takes light |
 | `tools/debt/accepted.jsonl` | 1 | the squad lane's open line (`arena_squad.gd` 203 -> 211) blocked every commit hook on this branch; accepted here with that reason |
 | round 1 | | `print_stage.gd`, `city_view.gd`, `rig_cast_shadows.gd`, `card_contact_shadow.gd`, `city_crowd_contact.gd`, `gauntlet_view.gd`, `light_layer.gd`, `dev/frames/quest1_clip.gd` (as in the round-1 report) |
@@ -200,7 +230,6 @@ PENDING (lint, `run_unit.mjs --changed=main`, `run_scenarios.mjs --changed=main`
 
 - Light on the Deck: the two light loops are one distance test per pixel per light; measure there
   and cap `max_lights` if needed.
-- Shop windows and lamp pools in the baked city (today only its lamp-post props and cars light).
 - A wake for the cruisers and a splash ring under running feet in the rain.
 
 ## Where it is still mediocre

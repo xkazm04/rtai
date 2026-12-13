@@ -508,3 +508,25 @@ Read honestly:
   three pedestrians on it go from dim grey to full ink; Rivet, the car and the crates are unchanged.
   Masters: `r3/pair_dock9_dusk_windows.png`, `r3/pair_payphone_dusk_windows.png`.
 - Budget: lamps 8 + cars up to 18 + windows 6 = 32 held of `max_lights` 40, eight left for timed lights.
+
+## 13:30-13:45: frame time again, round 3 (still not a quiet machine)
+
+Same command as round 2 at `300a0385b` (now with the window pools in the dusk arm), `--out=build/evidence/perf/n39r3`.
+The machine was busier than in round 2: the other round-3 lanes ran scenarios and movie takes beside it,
+the governor read cpu 92-99 % for most of it, RAM sat at the 75 % gate (launches waited), one run
+(drive70 look, round 0) timed out loading textures and one dusk riot run stalled 554 ms.
+
+| scene | arm | p50 ms, the runs | p50 median | p99 median | gpu ms, the runs | gpu median |
+|---|---|---|---|---|---|---|
+| riotc (32 px/m) | base | 4.18 / 4.00 / 3.92 | 4.00 | 10.37 | 0.29 / 0.33 / 0.30 | 0.30 |
+| riotc | look | 4.14 / 4.42 / 3.48 | 4.14 | 9.88 | 0.38 / 0.36 / 0.34 | 0.36 |
+| riotc | look + dusk | 3.60 / 5.60 / 4.86 | 4.86 | 15.59 | 0.34 / 0.46 / 1.07 | 0.46 |
+| drive70 (48 px/m) | base | 2.24 / 2.22 / 2.31 | 2.24 | 4.24 | 0.21 / 0.22 / 0.21 | 0.21 |
+| drive70 | look | 2.75 / 2.09 (one timed out) | 2.42 | 4.95 | 0.27 / 0.27 | 0.27 |
+| drive70 | look + dusk | 2.50 / 3.01 / 2.50 | 2.50 | 4.33 | 0.35 / 0.37 / 0.37 | 0.37 |
+
+Read: the GPU column is the one that holds under CPU contention, and it repeats round 2 at 48 px/m: look
++0.06 ms (round 2 +0.06), look + dusk +0.16 ms (round 2 +0.14): the window pools cost at most 0.02 ms, inside
+the noise. p50 at 48 px/m: dusk +0.26 ms against round 2's +0.37; the look's two runs straddle the base.
+The riot's p50 carries no claim (its dusk arm has the stall). A quiet machine did not happen in either round;
+that number, and the Deck, are still owed before a default.
