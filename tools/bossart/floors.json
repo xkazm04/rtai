@@ -1,7 +1,7 @@
 {
   "bosses": {
     "king": {
-      "floor": 0.17,
+      "floor": 0.2,
       "pairs_under": 4,
       "same": [
         [
