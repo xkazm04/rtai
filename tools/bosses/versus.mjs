@@ -6,8 +6,12 @@
 // the same boss, bot and label in several folders is pooled.
 //   node tools/bosses/versus.mjs --a=lane --b=uni [--c=n39] [--bots=duel,humanduel,press,hug,kite] <dir>...
 // --c adds a third label (round 2: the umbrella --n39=on beside lane-best and the stack alone). Each cell also
-// carries `life`: the share of the boss's hp one Rivet life removed (a boss keeps his damage when the bot
-// respawns, so a "win" with deaths is not one a player would have; `life` is what a single attempt is worth).
+// carries `life`: the share of the boss's hp one Rivet life removed, counting what a death gave back.
+// What a win means (round 4, the owner's verdict): under the stack a death gives the boss back the hp his phase
+// began at (BossPhaseBack, telemetry brain.hp_given_back), so a win with deaths is no longer a free chip: the
+// last life took the phase it died in from its start. Without the stack (lane-best) he keeps his damage, so
+// there a win with deaths is still the chip a player would not count. `clean` counts the wins with no death and
+// shows beside the wins whenever a won fight had one; `back` is the mean boss hp (%) given back per fight.
 // A fight not won inside the run's --quit counts as not won; its row shows the boss hp left instead.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,11 +25,15 @@ const mean = (xs) => (xs.length ? +(xs.reduce((a, c) => a + c, 0) / xs.length).t
 /** One cell from a bot's runs (numbers.mjs runRow rows, any number of folders): what the report's table shows. */
 export function cell(runs) {
   const won = runs.filter((r) => r.down_s !== null && r.down_s !== undefined);
-  return { wins: `${won.length}/${runs.length}`, ttk: mean(won.map((r) => r.down_s)), deaths: runs.reduce((a, r) => a + (r.deaths ?? 0), 0),
-    taken: mean(runs.map((r) => r.taken ?? 0)),
-    life: mean(runs.map((r) => ((1 - (r.hp_left ?? 0)) * 100) / ((r.deaths ?? 0) + 1))), left: Math.round((mean(runs.map((r) => (r.hp_left ?? 0) * 100)) ?? 0)),
-    errors: runs.reduce((a, r) => a + (r.script_errors ?? 0), 0) };
+  const back = (r) => r.brain?.hp_given_back ?? 0;
+  return { wins: `${won.length}/${runs.length}`, clean: won.filter((r) => !r.deaths).length, ttk: mean(won.map((r) => r.down_s)),
+    deaths: runs.reduce((a, r) => a + (r.deaths ?? 0), 0), taken: mean(runs.map((r) => r.taken ?? 0)),
+    life: mean(runs.map((r) => ((1 - (r.hp_left ?? 0) + back(r)) * 100) / ((r.deaths ?? 0) + 1))), left: Math.round((mean(runs.map((r) => (r.hp_left ?? 0) * 100)) ?? 0)),
+    back: mean(runs.map((r) => back(r) * 100)), errors: runs.reduce((a, r) => a + (r.script_errors ?? 0), 0) };
 }
+
+/** The wins, with the clean ones named when a won fight had a death. */
+const wins = (c) => (c.clean !== undefined && c.clean < Number(c.wins.split('/')[0]) ? `${c.wins} (${c.clean} clean)` : c.wins);
 
 /** { boss: { bot: { label: cell } } } from parsed boss-numbers.json files, each with its folder's label; the same
  * boss, bot and label in two folders (seeds 1-2 here, seed 3 there) is one cell over all their runs. */
@@ -43,7 +51,7 @@ export function collect(files) {
   return out;
 }
 
-const show = (c) => (c ? `${c.wins} | ${c.ttk === null ? `- (${c.left} % left)` : `${c.ttk} s`} | ${c.deaths} | ${c.taken}${c.errors ? ` (!${c.errors} errors)` : ''}` : '- | - | - | -');
+const show = (c) => (c ? `${wins(c)} | ${c.ttk === null ? `- (${c.left} % left)` : `${c.ttk} s`} | ${c.deaths} | ${c.taken}${c.errors ? ` (!${c.errors} errors)` : ''}` : '- | - | - | -');
 
 /** The markdown table of one boss: a row per bot, label A then label B (then C when given). */
 export function table(boss, rows, a, b, bots = BOTS, c = '') {

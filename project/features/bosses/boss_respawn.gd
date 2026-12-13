@@ -17,6 +17,8 @@ const EDGE_M: float = 1.5
 const STEP_DEG: float = 22.5
 
 var moved: int = 0
+## n39 unify round 4: a death gives the boss back his phase's hp (the stack only).
+var back: BossPhaseBack = BossPhaseBack.new()
 var _deaths: int = 0
 
 
@@ -25,6 +27,8 @@ func step(stage: ArenaStage, hook: BossHook) -> void:
 	if stage.deaths == _deaths:
 		return
 	_deaths = stage.deaths
+	@warning_ignore("return_value_discarded")
+	back.apply(hook.fight)
 	if hook.embedded or not stage.arena.rivet.alive():
 		return
 	var r: Fighter = stage.arena.rivet

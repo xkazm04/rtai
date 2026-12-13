@@ -503,3 +503,17 @@ quest 1's collect-call stage, survival) builds its `duel` from `Duel.from_flags(
 Gauntlet bot, `--bot-style=duel`, average, seed 1, 3 waves, `--entry-flags="--n39=on"`: the run's
 `style.stance` block exists (it is written only when the book is on) and reads 1 parry, 1 break,
 1 finisher by wave 3. `test_duel_stack`: 9 passed.
+
+## 2. A death gives the boss back his phase (18:25-18:45)
+
+`BossPhaseBack` (new, `features/bosses/boss_phase_back.gd`), owned by `BossRespawn` and stepped on
+the tick a death is counted (the arena's respawn; before the embedded check, so the gauntlet's boss
+wave gets it too). Under the stack only: the boss's hp goes back to `spec.hp * phases[phase].hp_below`,
+the hp his current phase began at (phase 1: all of it). A line already crossed stays crossed (held
+at the next line, changing phase, defeated: nothing given). Nothing tuned: the value is the phase
+table's own. Telemetry rides the brain block (`BossMeter.telemetry`: `phase_resets`,
+`hp_given_back` as a share of his bar). Tests: `test_boss_phase_back.gd` (5).
+The bots' meaning of a win: `versus.mjs` cells now carry `clean` (wins with no death, shown beside
+the wins when a won fight had one) and `back` (boss hp % given back a fight), and `life` counts what
+a death gave back; `numbers.mjs` adds `clean_downs` and `given_back_mean`. Under the stack a win with
+deaths means the last life took his phase from its start; in the lane column he keeps his damage.
