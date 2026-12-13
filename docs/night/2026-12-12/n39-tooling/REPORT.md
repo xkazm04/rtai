@@ -112,7 +112,8 @@ named, `--resume` after a fix went on, the tool-tests gate ran as its own step, 
 | a window opened by a tool | where the OS put it, for about half of forty tools | the second screen, placed by the launcher |
 
 Not done: `night.test.mjs` (36 s, mine) and `film/kill_reel_scout.break.test.mjs` (27 s, one 20 s test) are a
-third of the slow tier. `node tools/tests/run_tools.mjs --all --times` prints the twenty slowest.
+third of the slow tier. A shared base repo for the first was tried and reverted (37.7 s: the time is the
+commands under test, not the fixture). `node tools/tests/run_tools.mjs --all --times` prints the twenty slowest.
 
 ### 5. Film cost
 
@@ -174,7 +175,7 @@ None about how the game plays or looks. Two for the director, each with my recom
 ## What I would do next
 
 - Put the three bot families on `BotHand` and re-run the lanes' numbers with `average` and `novice`.
-- `night.test.mjs` on a shared repo fixture (about 8 s of its 36).
+- The slow tier's two outliers need a different idea than a shared fixture (tried at 04:00: no gain).
 - A kept, incrementally updated snapshot for the hook (the only way under 1 s), once someone has a day for it.
 - The page: read "what the player gets" from a fixed heading the lanes are told to write.
 

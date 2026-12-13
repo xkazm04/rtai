@@ -444,3 +444,19 @@ The merged tree is mine to look at first (the lanes merge only at the end). What
   Checked that goldens do not care where the window is: `node tools/selftest/run.mjs` with the windows on the
   1920x1080 second screen: look goldens 11/11 within mean 4 (worst 2.06).
 - 03:40 REPORT.md rewritten as a draft of the whole night (the session can be cut): the 09:30 commands first.
+
+## Cycle 10 (03:40 - 04:25): early gates, a second look at my own slowest test
+
+- `smoke --night=<n> --gates`: after the smoke, the merge's two long gates (`run_unit.mjs`, `run_scenarios.mjs`)
+  on the same merged tree, their verdict lines in the report. A clash between two lanes' tests, or a digest
+  that moves with every flag off, is then known at 05:00 with the lanes awake and not at 09:30. It is one
+  suite from one lane under the governor; the round-2 rule against full suites is about ten at the close.
+- Tried and reverted: `night.test.mjs` on a shared base repo (a copy instead of seven git calls a test):
+  37.7 s and 38.4 s against 36 to 39 s before. The time is the commands under test (worktree add, merge, lint
+  doubles) on a loaded machine, not the fixture. Left as it is; the "8 s" I estimated in the report was wrong.
+- `take.mjs` on two more kinds of scene (not only the gauntlet): the King duel from tick 600, 600 frames in
+  56 s; quest 1 under `--n39=on --sky-n39=rain`, 300 frames in 30 s. Looked at the quest frame: the opening
+  dialogue over a wet street with lamp pools and rain strokes, the HUD in place.
+- The page prints, lane by lane, what each part of a card was drafted from (`page: draft foes verdict <- the
+  first sentence of "Design note, ..."`), so the person editing `lanes.json` sees where the draft is weakest.
+- Nine DECISION lines for round 2 in `docs/decisions.md`.
