@@ -10,6 +10,9 @@ const LOCATION = /(res:\/\/[^\s():]+):(\d+)/;
 /** Lines every run prints that are not the build's fault: the smoke's own cut-off. */
 const EXPECTED = [/headless tick cap reached/];
 
+/** What every Godot exit prints in this project: not an error of a run. */
+const EXIT_NOISE = /still in use at exit|Pages in use exist at exit|were leaked at exit|was leaked\./;
+
 /** The runs of a smoke: one per case and arm, in the order they run (a case's arms together). */
 export function plan({ modes, cfg, eachValues = () => [], only = null, arms = null, dev = true }) {
   const out = [];
@@ -92,7 +95,10 @@ export function compare(results, { hitchMs = 50 } = {}) {
   for (const r of results) {
     const off = r.arm === 'off' ? null : base.get(r.id);
     const seen = (list) => new Set((list ?? []).map(norm));
-    const fresh = (mine, theirs) => (off ? mine.filter((l) => !seen(theirs).has(norm(l))) : []);
+    // With no `off` arm in the plan (a scene that only exists with the night on) nothing excuses an error
+    // line: every one that is not exit noise is new. The `off` arm itself has nothing to be compared with.
+    const alone = r.arm !== 'off' && !base.has(r.id);
+    const fresh = (mine, theirs) => (off ? mine.filter((l) => !seen(theirs).has(norm(l))) : alone ? mine.filter((l) => !EXIT_NOISE.test(l)) : []);
     const newErrors = fresh(r.errors ?? [], off?.errors);
     const newWarnings = fresh(r.warnings ?? [], off?.warnings);
     const worst = r.hitches?.worst?.ms ?? 0;
@@ -102,9 +108,6 @@ export function compare(results, { hitchMs = 50 } = {}) {
   }
   return out;
 }
-
-/** What every Godot exit prints in this project: not an error of a run. */
-const EXIT_NOISE = /still in use at exit|Pages in use exist at exit|were leaked at exit|was leaked\./;
 
 /** The error lines a run with the night OFF prints (exit noise aside), one entry a distinct line and place:
  *  [{line, at, runs: [keys]}]. They are not new, so `compare` passes them: either the base's own (said, with its

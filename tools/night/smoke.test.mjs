@@ -33,7 +33,7 @@ test('the guard: every planned line is a scene this tree has, with flags its ent
 });
 
 test('plan: three arms a mode, the arena once per boss off and on, --only and --arms narrow, dev entries last', () => {
-  const cfg = { arms: CFG.arms, modes: { arena: { arms: ['off', 'on'], bot: ['--bot=boss'] }, gauntlet: { bot: ['--bot=average'] } }, dev: [{ id: 'pit', entry: 'res://dev/arena/arena.tscn', flags: ['--bot=pit'], arms: ['on'] }] };
+  const cfg = { arms: { off: ['--n39=off'], on: ['--n39=on'], 'on+stance': ['--n39=on', '--stance=on'] }, modes: { arena: { arms: ['off', 'on'], bot: ['--bot=boss'] }, gauntlet: { bot: ['--bot=average'] } }, dev: [{ id: 'pit', entry: 'res://dev/arena/arena.tscn', flags: ['--bot=pit'], arms: ['on'] }] };
   const modes = [{ id: 'gauntlet', scene: 'res://g.tscn', title: 'G', flags: [] }, { id: 'arena', scene: 'res://a.tscn', title: 'A', flags: ['--stance=on'], each: { flag: '--boss' } }];
   const all = plan({ modes, cfg, eachValues: (each) => (each ? ['king', 'servo'] : []) });
   assert.deepEqual(all.map((c) => c.key), ['gauntlet@off', 'gauntlet@on', 'gauntlet@on+stance', 'arena:king@off', 'arena:king@on', 'arena:servo@off', 'arena:servo@on', 'pit@on']);
@@ -96,6 +96,8 @@ test('compare: an error line only the night prints is new (numbers aside); the b
   const both = compare([{ ...off, state: 'SCRIPT ERROR' }, { ...on, state: 'SCRIPT ERROR', errors: [] }]);
   assert.equal(both['g@on'].baseFails, true);
   assert.equal(compare([off, { ...on, hitches: { settled: 2, worst: { ms: 45 } } }], { hitchMs: 50 })['g@on'].slow, false, 'under the threshold is not an outlier');
+  const alone = compare([{ ...on, id: 'lab', key: 'lab@on', errors: ['ERROR: 137 resources still in use at exit', 'ERROR: Condition "!x" is true.'] }]);
+  assert.deepEqual(alone['lab@on'].newErrors, ['ERROR: Condition "!x" is true.'], 'a case with no off arm: every error line but the exit noise is new');
 });
 
 test('sharedErrors: an error line the night-off arm prints is the base\'s, unless a lane of the night wrote the line: then it is not gated and the smoke fails', () => {
@@ -182,7 +184,8 @@ test('the CLI: --list launches nothing; --windowed opens on the second screen; a
   const none = async () => { throw new Error('launched'); };
   assert.equal(await main(['--list', '--only=gauntlet'], { ...log, runner: none }), 0);
   assert.match(log.lines[0], /^gauntlet@off\s+res:\/\/dev\/gauntlet\/gauntlet\.tscn -- --bot=average --waves=1 --seed=1 --n39=off$/);
-  assert.match(log.lines.at(-1), /^smoke: 3 run\(s\) planned, nothing launched$/);
+  assert.match(log.lines.at(-1), /^smoke: 4 run\(s\) planned, nothing launched$/);
+  assert.match(log.lines[3], /^gauntlet@on\+rain\s+res:\/\/dev\/gauntlet\/gauntlet\.tscn -- --bot=average --waves=1 --seed=1 --n39=on --sky-n39=rain$/, 'the sky the umbrella does not turn on');
   assert.equal(await main(['--only=no_such_mode'], { ...say(), runner: none }), 2);
   assert.equal(await main(['--arms=sideways'], { ...say(), runner: none }), 2);
   assert.equal(await main(['--tree=x', '--rev=y'], { ...say(), runner: none }), 2);

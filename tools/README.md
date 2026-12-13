@@ -814,13 +814,23 @@ node tools/night/smoke.mjs --only=arena,gauntlet --arms=on --frames=300 --list  
 
 - The cases are the play page's modes (`tools/play/modes.json`, the arena once per boss) plus what
   `tools/night/smoke.json` adds: the flags that put a bot on a mode, the arms (`off` = `--n39=off`, `on` =
-  `--n39=on`, `on+stance`), the main dev entries, and the folder-to-lane table. A new night edits `arms` there.
+  `--n39=on`, `on+stance`, and `on+rain` = the `--sky-n39` the umbrella does not turn on, for the modes that
+  draw the city), the dev entries (the arena's pit, gunplay and city fights, and each lane's own showcase
+  scene: the foes lab, the soul take, the crowded street, the drive reel), and the folder-to-lane table. A
+  new night edits `arms` and `dev` there; 51 runs as of n39.
 - A run fails on a crash (a crash handler line or an NTSTATUS exit code), a timeout, a `SCRIPT ERROR` / parse /
   compile error (warnings are errors here, so a script warning is a parse error), a flag the game refuses, a
-  non-zero exit, or an `ERROR` line its `off` arm does not print (numbers aside). Warnings only the night
+  non-zero exit, or an `ERROR` line its `off` arm does not print (numbers aside; a case with no `off` arm
+  has nothing to excuse an error line). Warnings only the night
   prints are listed, not failed. The headless tick cap of the gauntlet is the smoke's own cut-off.
+- An `ERROR` line the `off` arm prints too is listed with its owner and fails nothing, unless the commit
+  that last wrote that line is one of the night's (`n39(<lane>): ...`): then the night's code runs with the
+  night off, the line is "not gated", and the smoke fails.
 - Frame times are the game's own hitch log (`--hitch-log`, every frame over 25 ms with its tick and cause),
   read after a 120-frame warm-up. An outlier is a worst frame over 50 ms that is also twice the `off` arm's.
+  Frames the recorder blames on `present` or `outside` (the compositor, the whole machine: the neighbours on
+  a shared night) are counted apart and never called the build's. `--again=<dir>` judges a finished run's
+  files again without launching anything.
 - The owner of a failing line is the lane named by the commit that last wrote it (`git blame`: `n39(<lane>):`
   or `Merge n39-<lane>`), else the folder's lane, else `base`.
 - **Headless builds few views**: `World` skips its own, and the gauntlet and survival step the whole run
