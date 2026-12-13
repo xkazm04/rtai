@@ -39,7 +39,7 @@ static func open(arena: CombatArena, foe: Fighter) -> bool:
 	var book: StanceBook = arena.duel.stance if arena.duel != null else null
 	if book != null and book.broken(foe.id):
 		return true
-	if d == null or foe.kind != Fighter.Kind.BOSS:
+	if d == null or not ClashKind.act_boss(foe):  # not his add: the window is the boss's
 		return false
 	var booked: Variant = _own(arena, &"opened")
 	if booked != null:

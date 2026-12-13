@@ -485,3 +485,21 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   add's death held the King's 12-tick defeat frame with 40 sparks and 14 plates. `ClashKind.add` (body_class
   `robot`): an add is a robot (sparks, robot kill, robot break and finisher), never the act boss. Test with
   the real `king_gang` row through `BossAdds.spawn`.
+
+## Cycle 20 (13:45-14:00): the fixes on the merged tree, and which star is on his legs
+
+- `f4c816972` merged into the throwaway tree, refilmed. The King (duel bot, 1800 ticks): `boss_down` gone, the
+  two gang deaths are `robot_kill_blade: 2`, held frames 8 -> 6, cost mean 132 us. Stills 256-262: the perfect
+  parry's flare toward him, the small star, then the answer at 258-262 on his car's flank with sparks out the
+  far side. It reads, and it is crowded: the souls' two teal rings and the rivet lane's deflect land on the
+  same beat (their layers, not mine to cut).
+- The street clinch again: the 8-point star on Rivet's legs is still there at the same size. It is not
+  StanceMarks' (an outline); it is `DeflectMarks` (a filled 8-ray burst for a round turned by his guard, the
+  rivet lane places it at arm's length with `clash_at`). The StanceMarks switch stays (it is the melee parry's
+  star and the seam's twin), but the star the rivet lane named is this one, and I leave it: it is the only mark
+  a PLAIN turned round gets (the layer answers no plain deflect). Decision line written.
+- Two more places of mine where an add passed for the boss: `ClashWatch.sized` (a perfect parry of a King gang
+  bot got the boss's full row; its own comment said it should be the street's) and `PerfectRead.open` (an add
+  read the boss's open window, so it would drip). Both ask `ClashKind.act_boss` now. The rivet lane's own hook
+  line in `_on_parried` (`_parried.kind != Fighter.Kind.BOSS`, on their branch) has the same shape: a perfect
+  parry of an add does not open him for the drip. Theirs; left for the merge, named in the report.

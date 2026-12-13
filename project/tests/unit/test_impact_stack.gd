@@ -144,6 +144,11 @@ func test_a_perfect_parry_of_a_street_enemy_gets_the_crowd_sized_answer() -> voi
 	assert_eq(_seen, [ClashWatch.PERFECT] as Array[StringName], "named perfect")
 	assert_eq(w.sized(ClashWatch.PERFECT), ClashWatch.PERFECT_STREET, "sized for a crowd")
 	assert_eq(w.sized(ClashWatch.PARRY), ClashWatch.PARRY)
+	var gang: Fighter = _boss(arena)
+	gang.body_class = &"robot"  # a boss's add (the King's gang): a street-sized answer
+	_parry(arena, gang)
+	assert_eq(w.sized(ClashWatch.PERFECT), ClashWatch.PERFECT_STREET, "his add is not the boss")
+	assert_false(PerfectRead.open(arena, gang), "the boss's window is not his add's")
 	_parry(arena, _boss(arena))
 	assert_eq(w.sized(ClashWatch.PERFECT), ClashWatch.PERFECT, "a boss gets the whole answer")
 

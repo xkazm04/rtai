@@ -96,7 +96,7 @@ func _on_parried(at: Vector2, back: Vector2) -> void:
 func sized(kind: StringName) -> StringName:
 	if kind != PERFECT:
 		return kind
-	var street: bool = _parried != null and _parried.kind != Fighter.Kind.BOSS
+	var street: bool = _parried != null and not ClashKind.act_boss(_parried)
 	return PERFECT_STREET if street or PerfectRead.defence(arena) == null else PERFECT
 
 
