@@ -29,8 +29,9 @@ const SOUL_ROUTED: int = 2
 const AGAIN_TICKS: int = 10 * SimClock.TICK_RATE
 
 var spot: Vector2 = Vector2.INF
-## Fallbacks ordered so far (the gauge and the tests read it).
+## Fallbacks ordered so far, and the tick of the last one (the gauge, SquadMarksView).
 var calls: int = 0
+var ordered_tick: int = -1
 var _place: Dictionary[int, Vector2] = {}
 var _until: int = -1
 var _hold_until: int = -1
@@ -125,6 +126,7 @@ func _order(pit: EnemyPit, map: GuardRouteMap) -> void:
 		_marked[who[k].id] = true
 	_until = pit.tick + MAX_TICKS
 	_hold_until = -1
+	ordered_tick = pit.tick
 	calls += 1
 	Log.info("squad", "fall back: %d to %s at tick %d" % [who.size(), spot.round(), pit.tick])
 

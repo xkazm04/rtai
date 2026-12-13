@@ -95,6 +95,15 @@ func test_no_street_behind_him_and_small_waves_send_nobody() -> void:
 	assert_eq(_flank(_wave(arena, _cops(3)), arena), 0, "three cops are not a wave")
 
 
+func test_an_arena_and_a_mode_with_its_own_spawn_ring_send_nobody() -> void:
+	var arena: CombatArena = _arena(true)
+	var ring: GauntletLiveWave = _wave(arena, _cops(8))
+	ring.spawn_point = func(_i: int) -> Vector2: return Vector2(24, 0)
+	assert_eq(_flank(ring, arena), 0, "survival places its own waves")
+	arena.squad_ai.pit.bounds = Rect2(-30, -30, 60, 60)
+	assert_eq(_flank(_wave(arena, _cops(8)), arena), 0, "a square arena has no street behind him")
+
+
 func test_members_spawned_later_are_counted_on() -> void:
 	var arena: CombatArena = _arena(true)
 	var wave: GauntletLiveWave = GauntletLiveWave.new(_cops(6), 6)

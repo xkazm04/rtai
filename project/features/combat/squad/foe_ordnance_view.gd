@@ -45,6 +45,7 @@ func _draw() -> void:
 		if stunned:
 			FoeStunView.arcs(self, h, arena.squad_ai.minds[h.id], arena.tick)
 	MoveCarryView.paint(self, arena)
+	SquadMarksView.paint(self, arena)  # n39 --squad-tactics: a fallback's and a search's mark
 
 
 func _mount_launchers() -> void:

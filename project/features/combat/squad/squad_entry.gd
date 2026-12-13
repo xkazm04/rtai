@@ -63,6 +63,8 @@ static func flank(wave: GauntletLiveWave, arena: CombatArena) -> void:
 	var squad: ArenaSquad = arena.squad_ai
 	if squad == null or squad.pit.tactics == null or wave.kinds().size() < MIN_WAVE:
 		return
+	if wave.spawn_point.is_valid() or not SquadApproach.street(squad.pit):
+		return  # a mode with its own spawn ring (survival), an arena: no street behind him
 	var seen: int = wave.get_meta(SEEN, 0)
 	var sent: int = wave.get_meta(SENT, 0)
 	var takers: int = wave.get_meta(TAKERS, 0)

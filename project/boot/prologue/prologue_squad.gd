@@ -32,6 +32,7 @@ func step(h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
 
 
 func configure(arena: CombatArena, data: DataTable) -> void:
+	pit.tactics = null  # n39 --squad-tactics: the prologue's beats stay as they were staged
 	var roster: EnemyRoster = pit.roster
 	var row: Dictionary = data.object(data.raw, "arrival")
 	(arena as PrologueCombat).pin_ticks = CombatTuning.ticks(data.num(row, "pole_pin_s"))
