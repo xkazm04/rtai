@@ -75,13 +75,13 @@ func test_next_to_the_hunting_cruisers_a_passed_block_opens_sooner_and_the_next_
 	var c: CityCordon = CityCordon.new()
 	var rivet: Vector2 = Vector2(200.0, 324.0)
 	var passed: Vector2 = Vector2(170.0, 324.0)  # 30 m behind him on his road
-	CarsN39.override = "off"
-	assert_false(c.gives_up(passed, rivet, 0), "alone, the block stands until he is 40 m past")
-	assert_eq(CityCordon.reblock_ticks(), CityCordon.REBLOCK_TICKS)
 	CarsN39.override = "on"
+	assert_false(c.gives_up(passed, rivet, 0), "on foot the block stands until he is 40 m past")
+	assert_eq(c.reblock_ticks(), CityCordon.REBLOCK_TICKS)
+	for i: int in CityCordon.PACE_TICKS:
+		c.pace(rivet + Vector2(0.3 * i, 0.0))  # 18 m/s: a car
 	assert_true(c.gives_up(passed, rivet, 0), "the road behind him opens for the cars on his trail")
-	assert_eq(CityCordon.reblock_ticks(), CityCordon.CRUISER_REBLOCK_TICKS)
-	assert_gt(CityCordon.CRUISER_REBLOCK_TICKS, CityCordon.REBLOCK_TICKS)
+	assert_eq(c.reblock_ticks(), CityCordon.CRUISER_REBLOCK_TICKS)
 
 
 func test_without_the_cordon_one_block_is_all_the_episode_gets() -> void:

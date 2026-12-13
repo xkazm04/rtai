@@ -16,8 +16,9 @@ extends RefCounted
 ##   him, and so on, SPREAD_RAD either side.
 ## Round 2, next to the vehicles lane's cruisers (--cars-n39: two cars that hunt the car he
 ## drives along his own trail): the block must not stop them, and two systems must not add up to
-## a wall. With them in the game a block is given up CRUISER_ESCAPED_M past (the road behind him
-## is open again before they reach it) and the next waits CRUISER_REBLOCK_TICKS.
+## a wall. While he DRIVES with them in the game a block is given up CRUISER_ESCAPED_M past (the
+## road behind him is open again before they reach it) and the next waits CRUISER_REBLOCK_TICKS.
+## On foot nothing hunts him but this unit, and its pace is round 1's.
 ## Deterministic: no draws of its own (the dispatcher's draw is passed in).
 
 const FLAG: String = "--squad-tactics"
@@ -27,6 +28,9 @@ const REBLOCK_TICKS: int = 8 * SimClock.TICK_RATE
 const ESCAPED_M: float = 40.0
 const CRUISER_ESCAPED_M: float = 24.0
 const CRUISER_REBLOCK_TICKS: int = 14 * SimClock.TICK_RATE
+## He drives when he covers more than this in a straight line over PACE_TICKS (a sprint is 7.5).
+const DRIVE_MPS: float = 9.0
+const PACE_TICKS: int = 30
 const OFF_ROAD_M: float = 20.0
 const SPREAD_RAD: float = 0.5
 const ART_COP: int = 7
@@ -41,6 +45,10 @@ const DY: Array[float] = [0.0, 1.0, 0.0, -1.0]
 var blocks: int = 0
 ## The street direction (0..3) Rivet ran when a cop last saw him; -1 until then.
 var heading: int = -1
+## True while Rivet moves at a car's pace (`pace`).
+var drives: bool = false
+var _pace_at: Vector2 = Vector2.INF
+var _pace_n: int = 0
 
 
 ## Null when the flag is off: every hook is `if cordon != null`.
@@ -68,16 +76,32 @@ func gives_up(at: Vector2, rivet: Vector2, dir: int) -> bool:
 	if blocks >= MAX_BLOCKS or dir < 0:
 		return false
 	var to: Vector2 = at - rivet
-	if to.length() < (CRUISER_ESCAPED_M if CarsN39.on() else ESCAPED_M):
+	if to.length() < (CRUISER_ESCAPED_M if hunted() else ESCAPED_M):
 		return false
 	var ahead: float = to.x * DX[dir] + to.y * DY[dir]
 	var off: float = absf(to.x * DY[dir] - to.y * DX[dir])
 	return ahead < 0.0 or off > OFF_ROAD_M
 
 
+## Once a tick from the roadblock: is he driving?
+func pace(rivet: Vector2) -> void:
+	if _pace_at == Vector2.INF:
+		_pace_at = rivet
+	_pace_n += 1
+	if _pace_n >= PACE_TICKS:
+		drives = _pace_at.distance_to(rivet) > DRIVE_MPS * PACE_TICKS * SimClock.TICK_DT
+		_pace_at = rivet
+		_pace_n = 0
+
+
+## True while the vehicles lane's cruisers hunt the car he drives.
+func hunted() -> bool:
+	return drives and CarsN39.on()
+
+
 ## Ticks before the next block may be set.
-static func reblock_ticks() -> int:
-	return CRUISER_REBLOCK_TICKS if CarsN39.on() else REBLOCK_TICKS
+func reblock_ticks() -> int:
+	return CRUISER_REBLOCK_TICKS if hunted() else REBLOCK_TICKS
 
 
 ## Where the junction search starts: Rivet's own spot when he is on a road tile along `dir`, else

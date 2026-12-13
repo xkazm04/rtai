@@ -33,6 +33,8 @@ var _dir: int = -1
 ## One tick. Returns the cars placed this tick.
 func step(sim: CitySimBackend, tick: int, level: int, rivet: Vector2) -> int:
 	_track(rivet)
+	if follow != null:
+		follow.pace(rivet)
 	if level <= 0:
 		placed = 0
 		_due = -1
@@ -40,7 +42,7 @@ func step(sim: CitySimBackend, tick: int, level: int, rivet: Vector2) -> int:
 	var n: int = cars[mini(level, cars.size() - 1)]
 	if placed > 0 and follow != null and follow.gives_up(at, rivet, _dir):
 		placed = 0  # n39: the block follows the chase
-		_due = tick + maxi(delay_ticks, CityCordon.reblock_ticks())
+		_due = tick + maxi(delay_ticks, follow.reblock_ticks())
 	if placed > 0 or n <= 0:
 		return 0
 	if _due < 0:

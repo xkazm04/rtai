@@ -132,7 +132,16 @@ one foe-tick in six and the ring went down:
 The city police (`cordon_probe`: heat 3 forced, Rivet on the police probe's scripted route, 3 seeds x
 90 s; the probe has no hunting cruisers in it):
 
-POLICE_TABLE
+| what | base, car | squad flag alone, car | `--n39=on`, car | base, foot | squad flag alone, foot | `--n39=on`, foot |
+|---|---|---|---|---|---|---|
+| roadblocks set | 2 (2 runs) | 12 | 12 | 2 | 10 | 9 |
+| roadblocks Rivet ran into (within 12 m) | 2 | 11 | 12 | 0 | 7 | 5 |
+| a cop sees him, % of the chase | 5.7 | 12.7 | 13.4 | 9.0 | 10.9 | 9.4 |
+| a police car within 15 m, % | 6.0 | 15.6 | 17.0 | 7.4 | 15.8 | 12.2 |
+| rounds fired at him / crossing him | 16 / 1 | 72 / 14 | 85 / 16 | 35 / 12 | 37 / 11 | 37 / 7 |
+
+The base columns are round 1's. Under the umbrella the foot chase is a little thinner than with the
+squad flag alone (the other lanes change the same street); by car it is the same unit.
 
 One chase with both police systems (`chase_probe`, the vehicles lane's reel: heat 3, the sedan on its
 autopilot round one block, 35 s): the two hunting cruisers trail 40-65 m behind the autopilot in both
@@ -140,7 +149,7 @@ arms, to the second the same until 24 s, so the cordon does not hold them off. T
 4 s (given up a second later: he turned off that road) and the next at 33 s: on a car that turns every
 few seconds the junction search finds nothing ahead. The reel's hull numbers (the autopilot rams what
 stands in its way): squad off 51 hp lost; cordon at round 1's pace 100; with the pace it now takes next
-to the cruisers (a block given up 24 m past, the next after 14 s) 65.
+to the cruisers (a block given up 24 m past, the next after 14 s; only while he drives) 65.
 
 Not measured: the car scatter (no bot drives on a combat stage; unit tests only), the search in quest 1
 (unit tests and the quest integration test only), anything a hand on the pad would feel.
