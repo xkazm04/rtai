@@ -849,3 +849,4 @@
 {"branch":"n39-squad","date":"2026-12-12","file":"project/dev/n39_squad","from":0,"metric":"dev_loc","reason":"n39 squad: the group gauge grew a parry counter and Rivet hp lost (project/dev/n39_squad)","to":428}
 {"branch":"n39-squad","date":"2026-12-12","file":"project/dev/n39_squad","from":0,"metric":"dev_loc","reason":"n39 squad: the cordon probe joins the group gauge (project/dev/n39_squad)","to":495}
 {"branch":"n39-squad","date":"2026-12-13","file":"project/dev/n39_squad","from":0,"metric":"dev_loc","reason":"n39 squad: the group gauge's per-kind table (project/dev/n39_squad/gauge_kinds.gd)","to":518}
+{"branch":"n39-rivet","date":"2026-12-12","file":"project/dev/rivet_motion","from":2603,"metric":"dev_loc","reason":"n39 rivet: frame_grab (48 dev lines) films any dev scene as one png per frame; a movie writes 1.5 fps here, and the before|after clips of Rivet's moves need 20 s takes","to":2651}

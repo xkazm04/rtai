@@ -10,6 +10,7 @@ static func prepare(pilot: StagePilot, stage: CollectCallStage, c: PlayerCommand
 	DuelParry.arm(arena, g)
 	var roll: bool = pilot.motion.can_roll() and c.was_pressed(pilot.actions, &"roll")
 	var free: bool = available(pilot, arena) and not roll and not _finishes(pilot, arena, c)
+	free = free and not _strikes(pilot, c)
 	g.step(c.is_held(pilot.actions, &"guard"), free)
 	if not g.blocks_attack():
 		return
@@ -37,11 +38,28 @@ static func _finishes(pilot: StagePilot, arena: CombatArena, c: PlayerCommand) -
 		return false
 	if f.playing(pilot.melee.combo):
 		return pilot.melee.combo.phase() != MeleeCombo.Phase.RECOVERY
+	var aim: Vector2 = c.aim if c.aim != Vector2.ZERO else arena.rivet.facing
+	return _melee_press(pilot, c) and StanceFinish.pick(arena, aim) != null
+
+
+## n39 (--rivet-feel): a melee press under the raised guard is a swing, not a lost input. The
+## guard gives way to it and stays down while its button is only held; he blocks again on a new
+## guard press (which cuts the swing short, as a guard press always did).
+static func _strikes(pilot: StagePilot, c: PlayerCommand) -> bool:
+	var g: PlayerGuard = pilot.guard
+	var held: bool = c.is_held(pilot.actions, &"guard")
+	if not held or c.was_pressed(pilot.actions, &"guard") or not RivetBeats.strikes():
+		g.struck = false
+	elif g.up() and _melee_press(pilot, c):
+		g.struck = true
+	return g.struck
+
+
+static func _melee_press(pilot: StagePilot, c: PlayerCommand) -> bool:
 	var press: bool = c.was_pressed(pilot.actions, &"melee")
 	if pilot.wheel != null and pilot.wheel.melee_selected():
 		press = press or c.was_pressed(pilot.actions, &"fire")
-	var aim: Vector2 = c.aim if c.aim != Vector2.ZERO else arena.rivet.facing
-	return press and StanceFinish.pick(arena, aim) != null
+	return press
 
 
 static func available(pilot: StagePilot, arena: CombatArena) -> bool:

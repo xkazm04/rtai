@@ -11,9 +11,18 @@ const CHILD: NodePath = ^"guard_pose"
 const STRIP: String = "rivet_guard.png"
 const PHASES: int = 4
 const SOLE_PAD: int = 2
+## n39: filmed at 64 px/m in the boss pitch (kronk seed 1, t110 -> t111) the guard's helmet came
+## out 46 px wide where the strike and walk cells he switches from draw it 67 to 71: a robot 2/3
+## his size. The factor that puts the helmets level; the street pitch's sheet already matches.
+const FIT: Dictionary[String, float] = {"p55": 1.5}
+
+## n39 (--rivet-feel): the pose places itself once more after every other node of the frame (a
+## card re-posed after PlayerGuardView would carry its child along), and takes FIT.
+static var late: bool = false
 
 var _art: String
 var _px: float
+var _size_k: float = 0.0
 
 
 static func apply(card: Sprite2D, art: String, phase: Phase, octant: int) -> void:
@@ -41,11 +50,30 @@ static func apply(card: Sprite2D, art: String, phase: Phase, octant: int) -> voi
 	if not pose.visible or card.self_modulate.a != 0.0:
 		pose.self_modulate = card.self_modulate
 		card.self_modulate.a = 0.0
+	if late:  # n39: the card's sheet grade (RivetBeatsDraw.GRADE) is not this sheet's
+		pose.self_modulate = Color(1.0, 1.0, 1.0, pose.self_modulate.a)
 	pose.show()
 	pose.frame = phase * RigHeadCard.FRAMES + RigHeadCard.OCT_FRAME[octant]
 	pose.flip_h = RigHeadCard.OCT_FLIP[octant] == 1
-	var size_k: float = pose._px * RivetFrames.height_k * PlayerScale.k()
-	pose.global_transform = Transform2D(0.0, Vector2.ONE * size_k, 0.0, card.global_position)
+	pose._size_k = pose._px * RivetFrames.height_k * PlayerScale.k()
+	pose._size_k *= FIT.get(art, 1.0) if late else 1.0
+	pose._place(card)
+
+
+func _ready() -> void:
+	process_priority = 1000
+
+
+func _process(_delta: float) -> void:
+	var card: Sprite2D = get_parent() as Sprite2D
+	if late and visible and card != null and _size_k > 0.0:
+		var by: Vector3 = get_meta(RivetBeatsDraw.SHAPE, RivetBeatsDraw.NO_SHAPE)
+		_place(card)
+		RivetBeatsDraw.reshape(self, by)
+
+
+func _place(card: Sprite2D) -> void:
+	global_transform = Transform2D(0.0, Vector2.ONE * _size_k, 0.0, card.global_position)
 
 
 func _set_strip(art: String) -> void:

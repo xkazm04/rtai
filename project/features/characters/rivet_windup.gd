@@ -37,6 +37,7 @@ const BLADE_LEFT: Array[StringName] = [&"katana", &"plasma_sword", &"chainsaw"]
 ## the strike, not from one upright facing frame (the boss blade film's t308). View only.
 ## --rivet-strike-hold=off (CastFlags) = the clip ends with its recovery (the before).
 const HOLD_TICKS: int = 6
+const CLAW_HOLD_TICKS: int = 3
 ## n33 fight 04h (the drawing follows the sim): a blade's drawn strike cell eases to the facing's
 ## guard this many clip ticks past the last cut tick, whatever the clip's own hold does.
 const FOLLOW_KEEP: int = 6
@@ -99,7 +100,11 @@ static func _strikes_left(rig: CutRig, weapon: StringName) -> bool:
 
 
 ## Seconds `rig`'s strike holds past its recovery: HOLD_TICKS for a blade out, else 0.
+## n39 (--rivet-feel): the bare claw holds CLAW_HOLD_TICKS too. Its chain's next swing reaches the
+## rig a tick after the last one's clip ends, and for that frame he stood in his walk cell.
 static func hold_s(rig: CutRig) -> float:
+	if RivetFrames.weapon_of(rig) == &"" and RivetBeatsDraw.of(rig) != null:
+		return float(CLAW_HOLD_TICKS) * SimClock.TICK_DT
 	if not hold or not BLADE_LEFT.has(RivetFrames.weapon_of(rig)):
 		return 0.0
 	return float(HOLD_TICKS) * SimClock.TICK_DT

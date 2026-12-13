@@ -19,6 +19,14 @@ var meter_k: float = 1.0:
 		if _charge == 0.0:
 			lower()
 
+## n39 (--rivet-feel): a melee press went through the raised guard (PlayerGuardInput); the guard
+## stays down until its button is released or pressed again.
+var struck: bool = false:
+	set(value):
+		struck = value
+		_struck_seen = _struck_seen or value
+
+var _struck_seen: bool = false
 var _touched: bool = false
 var _charge: float
 var _up: bool = false
@@ -127,6 +135,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(deflects)
 	out.put_32(breaks)
 	out.put_32(melee_blocks)
+	if _struck_seen:  # never set with the flag off: those tapes hash as before
+		out.put_u8(int(struck))
 
 
 func _capacity() -> float:
