@@ -55,26 +55,26 @@ func test_a_cruiser_slows_for_a_bend_on_the_trail() -> void:
 	cop.vel = Vector2.RIGHT * 25.0
 	pursuit.cursor[cop.id] = 6  # the trail point just ahead of it
 	assert_true(pursuit.drive(cop, svc))
-	assert_gt(pursuit.throttle, 0.5, "a straight trail ahead: on the throttle")
+	assert_gt(pursuit.drive_by.throttle, 0.5, "a straight trail ahead: on the throttle")
 	cop.pos = Vector2(86, 0)
 	pursuit.cursor[cop.id] = 22
 	assert_true(pursuit.drive(cop, svc))
-	assert_lt(pursuit.throttle, 0.0, "the corner 14 m ahead: braking down to its speed")
+	assert_lt(pursuit.drive_by.throttle, 0.0, "the corner 14 m ahead: braking down to its speed")
 
 
 func test_a_cruiser_eases_off_after_a_ram_then_comes_again() -> void:
 	var bus: EventBus = autofree(EventBus.new())
 	var svc: VehicleService = _service(bus)
-	var cop: VehicleBody = _hunt(svc, bus, Vector2(50, 0), Vector2.RIGHT * 15.0)
+	var cop: VehicleBody = _hunt(svc, bus, Vector2(50, 0), Vector2.RIGHT * 8.0)
 	var pursuit: VehiclePursuit = svc.night.pursuit
 	cop.pos = Vector2(45.5, 0)
-	cop.vel = Vector2.RIGHT * 16.0
+	cop.vel = Vector2.RIGHT * 9.0
 	assert_true(pursuit.drive(cop, svc))
-	assert_lte(pursuit.throttle, -0.3, "bumper to bumper: it lifts")
+	assert_lte(pursuit.drive_by.throttle, -0.3, "bumper to bumper: it lifts")
 	cop.pos = Vector2(38, 0)
 	assert_true(pursuit.drive(cop, svc))
-	assert_lte(pursuit.throttle, -0.3, "and keeps dropping back for the beat")
-	for t: int in VehiclePursuit.BACKOFF_TICKS + 1:
+	assert_lte(pursuit.drive_by.throttle, -0.3, "and keeps dropping back for the beat")
+	for t: int in VehiclePursuitDrive.BACKOFF_TICKS + 1:
 		pursuit.track(svc)
 	assert_true(pursuit.drive(cop, svc))
-	assert_gt(pursuit.throttle, 0.0, "then it comes again")
+	assert_gt(pursuit.drive_by.throttle, 0.0, "then it comes again")

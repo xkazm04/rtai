@@ -120,6 +120,7 @@ func pair(a: VehicleBody, b: VehicleBody) -> void:
 	var dv: Vector2 = _rules.collide(a, b.vel, b.profile.mass, n, b)
 	a.kick(_lever_a, n, dv.x)
 	b.kick(_lever_b, -n, dv.y)
+	VehicleTwist.pair(a, b, Vector2(_lever_a, _lever_b), n, dv)  # n39: the PIT (flag inside)
 	@warning_ignore("return_value_discarded")
 	_rules.hurt(a, dv.x, true)
 	@warning_ignore("return_value_discarded")
@@ -148,9 +149,8 @@ static func hull_points(cars: Array[VehicleBody]) -> PackedFloat64Array:
 	return xy
 
 
-## The contact normal (unit, from a to b) when the cars' circle chains (nose, waist, tail)
-## overlap, else zero.
-## Separates a by the deepest overlap.
+## The contact normal (unit, from a to b) of the deepest overlap of the cars' circle chains
+## (nose, waist, tail), else zero.
 func _overlap(pa: Vector2, ha: Vector2, pb: Vector2, hb: Vector2) -> Vector2:
 	var best: float = 0.0
 	var n: Vector2 = Vector2.ZERO

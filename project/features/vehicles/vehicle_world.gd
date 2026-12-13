@@ -92,6 +92,12 @@ func open_city() -> bool:
 	return false
 
 
+## Night n39: the crew of a police cruiser stopped at `at` (heading `head`) gets out on the side
+## facing `toward` (`squad`: wanted level 3). Returns the officers let out. Base: nobody.
+func crew_out(_at: Vector2, _head: Vector2, _toward: Vector2, _squad: bool) -> int:
+	return 0
+
+
 ## Where the player stands on foot.
 func player_pos() -> Vector2:
 	return Vector2.ZERO

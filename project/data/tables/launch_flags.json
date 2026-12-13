@@ -724,6 +724,18 @@
       "sim": false,
       "status": "live"
     },
+    "chase_probe": {
+      "added": "2026-12-13",
+      "area": "07",
+      "family": true,
+      "flag": "--chase-",
+      "kind": "dev",
+      "lane": "n39-vehicles",
+      "note": "n39 vehicles: the flags of dev/n39_vehicles/chase_probe.tscn (--chase-out=<abs json>, --chase-seconds, --chase-heat, --chase-hold=on, --chase-traffic=off, --chase-driver)",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
     "city_bases": {
       "added": "2026-12-02",
       "area": "05",

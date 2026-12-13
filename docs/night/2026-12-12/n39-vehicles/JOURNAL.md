@@ -195,3 +195,57 @@ car combat as far as the night goes.
   the trail and stays on the throttle on a straight one; it lifts bumper to bumper, keeps dropping back
   for 80 ticks, then comes again), in their own file (the pursuit test file had passed the 200-line soft cap). The six n39 files: 30 passed.
 - 01:08: the full lint on the final tree: all 22 checks pass. Nothing new started after this.
+
+# Round 2 (01:25 - 09:00)
+
+Fresh session; memory = this journal and the round-1 report. Base is the ten-lane merge `d71fe9fec`.
+Order: (1) the cars next to the other nine lanes under `--n39=on`, (2) a test driver that escapes like a
+person, (3) the chase as a game (overtake, box, PIT, a crew that gets out; Rivet's answers), (4) a burning
+car that reads as burning, (5) what the car emits (headlights, lamp glow, a siren bar), (6) weight.
+
+## R2 cycle 1 (01:25-02:00): the cars next to the other nine lanes
+
+- First film under `--n39=on` died on 328 script errors: the worktree's class cache was older than the
+  merge (ten lanes of new `class_name`s). A headless `--import` fixed it; not a clash.
+- Filmed `chase_slow`, `chase` at dusk, `crash` in rain, `handbrake` at dusk, all `--n39=on`, 0 script errors.
+  - **Cordon + cruisers: one chase, but a lethal one.** The slow chase that cost 34 hp in round 1 (my flag
+    alone) now ends with Rivet's car burning at 24 s: the squad lane's dispatched cars come in ahead and
+    behind (3 sent, 2 roadblocks in 30 s) while my two cruisers ram from behind, in a street full of
+    traffic. On film it is a scrum of four police cars round the sedan. They do not hit each other more
+    than they hit him; the look is one unit. What is wrong is that nothing ever ends it: no crew gets out,
+    the cruisers keep pushing a pinned car (tyre smoke for 15 s in one take).
+  - Dusk: the sim's police cars carry the gfx lane's headlight cones; Rivet's car and my cruisers carry
+    none and read as dull tan / navy cards. Brake lamps and tyre smoke read well on the darker road.
+  - Rain: paper smoke and the blast read; the fuse flame reads vermilion-red rather than amber (colour
+    law: fire is amber) and the burning body is a black card: nothing counts down.
+  - Dent seizes cars on arena stages only; the fuse and the cruisers are city only (`open_city()`), so the
+    two never meet. His tests are run at each close.
+  - The impact layer's hit-stop and my 4-tick crash hold did not stack visibly in the crash take.
+- Wanted level and cruisers, read in `city_heat.gd`: heat drains unless a FOOT cop within 10 m sees Rivet.
+  Two cruisers on his bumper do not count as sight, so a chase by car cools by itself after 20 s a level.
+  Round 1 never saw it (heat was forced once, takes were 30 s).
+
+## R2 cycle 2 (02:00-02:35): a test driver that escapes like a person, and the round-1 cruisers against it
+
+- Built `dev/n39_vehicles/chase_probe.tscn` (flags `--chase-*`, one family row): the free-roam game, Rivet
+  in the sedan, wanted level 3 at second 1, and `CarEscapeDriver`: it reads the streets off the sim's tile
+  map and draws its way at every junction (a turn likelier with police close), flat out on straights,
+  brakes late (its own late metres, a misjudged corner one in eight), cuts the corner, takes some corners on
+  the handbrake and floors others, rates five lines across the road by the seconds each stays free (other
+  cars carried forward on their own speed, a cruiser across the road shuts it; kerb strip and sidewalk only
+  in a jam), backs out when stuck, and answers police cars it reads 9-16 ticks late and misses 15 % of the
+  time: brake-check, a jink away, a ram. `CarChaseTally` books who took each hp, rams, spins, pins, what
+  each answer paid, the cruisers' own losses, and how it ended. One `chase:` line and a JSON per run.
+- Three bugs on the way, all in the bot, each found by a film or a trace, not by thought: it re-read the
+  junction it had just turned in and turned again at 26 m/s; it judged a cruiser across the road as narrow
+  as one along it and hit the roadblock at 27 m/s; it drove the kerb strip flat out.
+- **Round-1 cruisers, `--n39=on`, 10 seeds x 60 s** (traffic on, the cordon on, heat left to the game):
+  wrecked 8, caught (pinned 5 s) 1, still running 1, escaped 0; the chase lasts 37 s on average.
+  Per chase: 2.8 rams, 6.4 spins of Rivet's car, 2.3 pins. His 100 hp go to traffic 50, cruisers 20, the
+  sim's police cars 17, walls 4. **The cruisers lose 170 hp a chase on their own** (3.6 sent, 1.1 burn):
+  they plough into the backs of traffic. Answers: brake-check 1 (paid 0), dodge 20 (6), ram 3 (2).
+- Read honestly: the bot is a careless person (half its hp goes into traffic), and one chase in ten it sits
+  in a jam at the first junction. It is far better than the autopilot of round 1 (which never met
+  traffic, never dodged) and it is what the rest of the night is measured against.
+- The pin, filmed for the first time (`bot1`, seed 1 of the first draft): the sedan boxed against a
+  building corner by two cruisers that go on pushing it, wheels smoking, for 15 s. Nobody gets out.

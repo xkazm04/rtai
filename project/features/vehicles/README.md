@@ -30,11 +30,28 @@ Night n39 (`--cars-n39=on`, also under `--n39=on`; an explicit `=off` wins; off 
 | `vehicle_crash_fx.gd` | render: glass off a hard hit, amber sparks off a wall scrape, soot off a D2 engine |
 | `vehicle_night.gd` | the sim additions the service calls: fuse + pursuit |
 | `vehicle_fuse.gd` | sim: a crash wreck burns `blast.fuse_s` first, still driving, then blasts cars, traffic and people near it |
-| `vehicle_pursuit.gd` | sim: up to two police cruisers on Rivet's trail from wanted level 2: follow, ram the rear quarter, pin a slow car |
+| `vehicle_pursuit.gd` | sim: up to two police cruisers on Rivet's trail from wanted level 2 (4 an episode, 6 at level 3); sight that keeps the heat (`sees`), the stall |
+| `vehicle_pursuit_drive.gd` | sim: a cruiser's stick: the tail follows and PITs, the flank passes and boxes, both pin; `vehicle_pursuit_avoid.gd`: round sim traffic |
+| `vehicle_pursuit_crew.gd` | sim: a cruiser stopped by a pinned Rivet (or by Rivet on foot) lets its crew out (`VehicleWorld.crew_out`) and stands parked |
+| `vehicle_twist.gd` | sim: the PIT: a moving car struck on its rear quarter from the side is turned 2.4 times as far (both ways) |
+| `vehicle_burn_look.gd` | render: a car on its fuse: the first damage card with a burn line that crawls nose to tail (the countdown) |
+| `vehicle_lamps.gd` | render: headlight cones (dusk, night), the siren strobe of a hunting cruiser (every grade), the fuse's flicker, on the light layer |
 
 Also under the flag: a hull corner that clips a wall is turned off it (`VehicleContacts.WALL_SPIN`), a
 22+ hp hit fires `crash_hard` (a 4-tick hold of the clock), the car camera defaults to `speed`.
-Numbers and takes: `dev/n39_vehicles/car_numbers.gd` (handling numbers of a profile, `--cars=off|on`),
+
+The chase, and Rivet's answers (wanted level 2 and up, the free-roam city only):
+
+| the police do | what it looks like | Rivet's answer | what it pays |
+|---|---|---|---|
+| the tail comes up beside his rear quarter and turns in (the PIT, from 10 m/s) | a cruiser level with his boot, then its nose swings into his tail and his car comes round | a jink away as it draws level (the slot is 1.5 m long); or brake: it overshoots and its own rear quarter is in front of his nose | no spin; his nose into its quarter spins the cruiser instead |
+| a cruiser sits on his bumper | lights in the mirror, closing | brake-check: stand on the brake | its nose loses 4.5 m/s or more in a tick: it stalls 1.8 s, steaming, siren dark |
+| the flank passes and pulls in front, then slows (the box) | a cruiser alongside on the open side, then ahead of his nose, brake lamps lit | ram its rear quarter as it pulls in, or a handbrake turn into the side street | it spins; or it is on the wrong street: cruisers take a bend at 9 m/s |
+| both stop a slow car: one across the nose (the pin), then the crews get out | cruisers still, sirens strobing, officers on foot | reverse out before the second arrives, or get out and fight on foot | a parked cruiser hunts no more; a new one comes only once he is 45 m away |
+| a cruiser in sight keeps the wanted level | - | break the line: a corner, then distance (45 m) | the level drains as on foot (20 s a level) |
+
+Numbers and takes: `dev/n39_vehicles/chase_probe.tscn` (one chase with the escape driver, `--seed=<n>
+--chase-seconds=60 [--chase-traffic=off] [--chase-out=<abs json>]`), `dev/n39_vehicles/car_numbers.gd` (handling numbers of a profile, `--cars=off|on`),
 `dev/n39_vehicles/car_reel.tscn` (`--car-reel=corner|handbrake|power|crash|bootleg|traffic|chase`).
 
 Input (TickInput): bit `BIT_USE` (0) enter/exit on the press, bit `BIT_HANDBRAKE` (1), `move_y < 0`
