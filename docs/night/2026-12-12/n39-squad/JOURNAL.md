@@ -575,3 +575,12 @@ Item 6 again, for the record: the vehicles lane's round-2 crews (`VehiclePursuit
 `CityChase.crew_out` -> `sim.spawn`) are native sim officers with the dispatch's flags; they are in
 that lane's branch, not in this tree, and no hook of this lane steers native officers. The squad side
 of "cops spawned mid-fight join" is the street's (`test_squad_join`).
+
+## Close (round 3)
+
+On `245d40c44`: the hook's full lint 22 of 22; `run_unit --changed=int-n39` fell through to the full
+suite (int-n39 moved past this branch; a boss file no test names), 7081 passed, 0 failed, 2 skipped;
+`run_scenarios --changed=main`, flags off, 63 of 63. REPORT.md rewritten for the three rounds;
+`gtai-masters/n39/squad/frames.json` has the round-3 push second, after round 2's before | after.
+The round-2 list: 1-4 done; 5 done except the station guard's search, which no bot run reaches; 6
+done for the street, the city crews are native sim officers. The turtle stays at round 2's result.
