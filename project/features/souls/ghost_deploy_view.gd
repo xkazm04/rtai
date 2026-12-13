@@ -59,6 +59,8 @@ func _n39_views() -> void:
 		DentBowlView.new(),
 		DentAimView.new(),
 		DentFuseView.new(),
+		OhmCircuitView.new(),
+		TonnagePinView.new(),
 		SoulReadyView.new(),
 	]
 	for view: Node2D in lines:

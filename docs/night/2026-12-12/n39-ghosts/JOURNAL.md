@@ -431,3 +431,60 @@ flame; it does not blow a second time. No clash found.
 
 Also seen, not mine: `WeaponFxDebris._slab` logs "Invalid polygon data, triangulation failed"
 on Dent's blast with the flags off too (2 lines off, 4 on).
+
+Committed `99f3d11e5` (02:25, full lint 22/22 in the hook).
+
+## R2 cycle 3 (02:25-03:10): Ohm and Tonnage get something to aim
+
+Both were buttons: a circle so large that where it lands hardly matters. No table number of
+theirs is touched; each got one rule with its own row in `ghost_n39.json`.
+
+**Ohm: the current runs through Rivet** (`OhmCircuit`, ohm_circuit half_m 0.9). On the
+discharge the current also runs along the straight line from Ohm to Rivet and as far again
+behind him, and takes every body within 0.9 m of it that the ring does not already hold, as
+the ring takes its own. So there is an axis to choose: the ring on one knot, the line through
+the men at your back. The line is read from where Rivet stands on the discharge tick, so a
+step during the 0.3 s charge swings it. And the preview he never had (`OhmCircuitView`): in
+the charge a thin teal dashed ring at the discharge's reach, the thread through Rivet, and
+corner brackets on the bodies the thread will take.
+- First version: the line only from Ohm to Rivet. Census with the eager bot (seeds 3 4 5,
+  `--n39=on --stance=on`): 0 line hits in 26 presses. The ring is 5 m and Ohm stands at most
+  9 m out, so only 4 m of that line lay outside the ring. Replaced by the line through him.
+- Second version, same census: still 0 in 26. The bot keeps every enemy on one side of itself
+  (it backs away from the wave), so nobody stands behind it on the axis. The bot values the
+  line now (`GhostDeployBotSpot._on_circuit`) and still never finds one.
+- Staged (`dev/n39_ghosts/soul_stage.tscn --case=ohm`: a knot of five 7 m ahead, three cops
+  4.6-6.9 m behind Rivet, free brains): flag off 5 kills (the knot), the three behind keep
+  shooting; flag on 7 kills, the bolt runs through Rivet to the two who were still on the
+  line (the third had stepped off it and his bracket was gone before the discharge: the
+  preview told the truth).
+- Honest: it reads at a glance and it pays when Rivet is between two groups, which is what
+  the squad's surround is for. The game's bot never stands like that, so I have no number
+  from a real wave. If the owner does not find himself using it, cut the line and keep the
+  ring preview.
+
+**Tonnage: he pins what he lands on** (`TonnagePin`, tonnage_pin hold_ticks 90). A body that
+lives through the dump with its centre inside his own crush circle (the tonnage block's
+crush_m, 2 m) is held 1.5 s and its attack is ended. Cops die anywhere in the 7 m circle; a
+machine with more than 3 hp (pouncer 4, lobber 5, thug 6, winch 8) only stops when he lands on
+it. In the charge the body that will be pinned carries heavy teal brackets closing in; after
+the dump it wears a clamp that opens as the hold runs out (`TonnagePinView`).
+- Census (average bot, seeds 3 4 5, Tonnage alone, `--n39=on --stance=on`): 0 pins in 5
+  presses until the bot was told a pin is worth two bodies (`_pin_worth`); then 1, 2, 3 pins
+  in 10, 6, 9 presses, waves 6, 5, 6.
+- Staged (`--case=tonnage`, a winch in a knot of five): 5 kills both ways; with the flag on
+  the winch is clamped. It did NOT save hp in that take (flag on: 24 hp lost later, off: 0):
+  the winch's own rule already staggers it when a hit cuts its cable, and the scripted Rivet
+  stands still, so after the pin it simply attacked again inside the filmed window. Against
+  a pouncer or a thug (no such rule of their own) the 1.5 s is a free finish; I did not stage
+  that.
+- Honest: the smallest change of the round. It gives the centre of his circle a meaning and
+  it does not make Tonnage less of a button: the 7 m circle still ends the wave.
+
+Under `--n39=on --stance=on` one soul alone now carries the average bot to wave 5-6 on seeds
+3 4 5 (Tonnage 6, 5, 6; Ohm with the eager switch 6, 5, 5), with 3 to 13 perfect defences a
+run (the stance's parry counts since cycle 1).
+
+Dev: `soul_stage` is the staged take (one drop, named case), because the wave bot never makes
+either situation. A body with `brain_owned` is not drawn by the arena rigs any more, so the
+staged cops think for themselves and the press comes at tick 50.

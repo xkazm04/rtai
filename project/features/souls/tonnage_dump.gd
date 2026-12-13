@@ -16,6 +16,8 @@ var kerf: KerfDrop = KerfDrop.new()
 var stage_now: CollectCallStage = null
 var dread: SoulDread = SoulDread.new()
 var bowl: DentBowl = DentBowl.new()
+var circuit: OhmCircuit = OhmCircuit.new()
+var pin: TonnagePin = TonnagePin.new()
 
 
 func pending() -> bool:
@@ -92,7 +94,8 @@ func _land(ghost: GhostDeploy, stage: CollectCallStage, forms: GhostForms) -> vo
 	var strike: GhostDeployStrike = ghost.strike
 	dread.watch(stage.arena)
 	strike.land(stage, ghost)
-	strike.release_kills += bowl.run(ghost)
+	strike.release_kills += bowl.run(ghost) + circuit.run(ghost)
+	pin.run(ghost)
 	forms.bond.record(
 		ghost.form, strike.release_kills, strike.release_stuns, strike.release_boss_cuts
 	)
