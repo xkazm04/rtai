@@ -12,7 +12,6 @@ const UMBRELLA: String = "--n39"
 const BOSS_ARG: String = "--boss"
 const BOSS_SIDE: Array[String] = ["--boss-brain", "--boss-track", "--defence-pays"]
 const RIVET_SIDE: Array[String] = ["--duel-kit", "--stance"]
-const STREET_CARS: String = "--street-cars"
 
 
 ## The stack is live for this run.
@@ -36,9 +35,6 @@ static func rivet_side(args: PackedStringArray) -> bool:
 ## LaunchArgs.parse, after the args are read: the flags the stack implies, each only when the
 ## command line did not name it.
 static func imply(args: PackedStringArray, values: Dictionary[String, String]) -> void:
-	# n39 ghosts r4 (owner verdict): the umbrella parks the gauntlet's street cars too.
-	if _arg(args, UMBRELLA) == "on" and not values.has(STREET_CARS):
-		values[STREET_CARS] = "on"
 	if not wanted(args):
 		return
 	var flags: Array[String] = [FLAG]

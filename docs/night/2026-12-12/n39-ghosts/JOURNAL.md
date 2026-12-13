@@ -825,3 +825,9 @@ Landed: `DuelStack.imply` (the unify lane's file) parks the cars under `--n39=on
 Smoke, windowed, 420 frames, `--n39=on --stance=on --warm-kills=on` (cars implied): quest 1,
 prologue, survival, gauntlet: SCRIPT ERROR 0 in all four; each prints the two exit-time leak
 notices the base gauntlet prints too.
+Seam: the commit hook's merge-clash check said my lines in `duel_stack.gd` conflict with
+`n39-unify`, which rewrote `imply` this round (an `UMBRELLA_SIDE` list that turns the stance book
+on under the umbrella). Moved off their lines: `duel_stack.gd` is back to int-n39, the rule is a
+new souls file `SoulsStreetCars.imply`, called by one line in `LaunchArgs.parse` right after
+`DuelStack.imply`. The director can later fold `--street-cars` into unify's `UMBRELLA_SIDE` and
+drop the line.
