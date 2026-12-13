@@ -401,3 +401,41 @@ the wear pass or fed to it:
   body over it one level more teal. Round 1's warm road had this line at +0.
 - The prologue under `--n39=on` against off (frame 500): its warm yard floor is outside the charcoal band, so
   nothing of the wear lands; cops and Rivet stand on hatched shadows; its own amber pools look the same.
+
+## 03:42-03:50: frame time, round 2 (not a quiet machine)
+
+`node tools/perf/ab.mjs --scenes=riotc,drive70 --arms="base:,look:--look-n39=on,dusk:--look-n39=on --sky-n39=dusk"
+--pairs=3 --no-lock` at `db787e127` (1920x1080 window, d3d12, fixed 60, vsync off, ABBA order). The machine was
+NOT quiet: `status.json` sampled every 10 s over the run read cpu 33 / 59 / 80 % (min / median / max), every
+run is stamped CONTENDED(4), and the governor held two launches for RAM. It was the quietest it got.
+
+| scene | arm | p50 ms, the three runs | p50 median | p99 | gpu ms | render cpu ms | draws |
+|---|---|---|---|---|---|---|---|
+| riotc (city riot, 400 actors, 32 px/m) | base | 4.19 / 5.31 / 5.10 | 5.10 | 11.26 | 0.28 +-0.01 | 0.81 | 654.4 |
+| riotc | look | 4.41 / 4.27 / 3.81 | 4.27 | 11.09 | 0.36 +-0.01 | 0.67 | 654.6 |
+| riotc | look + dusk | 4.24 / 5.01 / 4.13 | 4.24 | 10.27 | 0.36 +-0.02 | 0.64 | 654.5 |
+| drive70 (dense city drive, 48 px/m) | base | 2.28 / 2.26 / 2.30 | 2.28 | 4.21 | 0.21 +-0.00 | 0.27 | 272.1 |
+| drive70 | look | 2.63 / 2.35 / 2.39 | 2.39 | 4.38 | 0.27 +-0.01 | 0.28 | 273.1 |
+| drive70 | look + dusk | 2.79 / 2.65 / 2.54 | 2.65 | 4.80 | 0.35 +-0.01 | 0.29 | 273.1 |
+
+Read honestly:
+- At 32 px/m the base alone swings 4.19 to 5.31 ms between its own runs, so its p50 cannot carry a claim
+  either way (the look reads FASTER, which is contention). The stable column: GPU +0.08 ms, one draw.
+- At 48 px/m the base repeats within 0.04 ms, so this row can be read: the look costs **+0.11 ms p50 (+5 %)**
+  and +0.06 ms GPU. This is the first measurement with the pavement dirt's eight taps ON (round 1 never
+  measured above 46 px/m). Dusk with its ground lights and the grade pass: **+0.37 ms (+16 %)**, +0.14 ms GPU.
+- Against a 16.7 ms frame that is 0.7 % (look) and 2.2 % (look + dusk) on this GPU (RTX 4090). The Deck is not
+  measured and the two light loops are per-pixel work: that is the number to get before a default.
+
+## 03:50-04:00: no water by day; the poster again
+
+- Looking at wave 1 under `--n39=on` for the next worst thing: the day puddles. Cycle 1 had taken their dark
+  sheet away, and what was left was a pale rim: an unexplained loop on the road under the fight, which a player
+  reads as a zone. By day there is now no standing water at all (`puddle_day` 0; the wear's puddles come with
+  `wet`). Frame 700 again: cracks, arcs, patch seams, shadows; nothing pale on the road that is not a marking.
+- Poster | game for the final list: the chase's junction by day at 32 px/m (`r2/poster_vs_game_final.png`).
+  What still differs is in the report's table; the two a stranger sees first are the poster's warm paper and
+  confident dirty joints against our cooler page and thin joints at this zoom.
+- Tried a neutral-cool road (76,72,74) against the violet lean of (78,70,74), computed against the bodies'
+  means: Rivet the same, the three machines 0.5 to 1.4 dE worse, cops 1.3 better. Kept the round's tint: the
+  machines were the director's ask.

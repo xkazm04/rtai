@@ -32,6 +32,7 @@ uniform float patch_k = 0.75;
 uniform float tyre_k = 0.7;
 uniform float oil_k = 0.6;
 uniform float puddle_k = 0.7;
+uniform float puddle_day = 0.0;  // the share of a puddle drawn under a dry sky (0 = none)
 uniform float grit_k = 0.4;
 uniform float grime_k = 0.85;      // dirt along the ink lines on the paper (0 = the clean pavement)
 uniform float grime_amt = 1.0;     // its share at this zoom (StreetWear.grime_at: 0 at 32 px/m, 1 from 46 px/m): the
@@ -254,7 +255,10 @@ void fragment() {
 			float cut = mix(0.8, 0.46, wet);
 			float p = vnoise(m * 0.22 + 50.3) * 0.7 + vnoise(m * 0.6 + 9.1) * 0.3;
 			float inside = 0.0;
-			if (p > cut - 0.02) {
+			// by day (wet 0) there is no standing water at all: round 2 filmed the day puddle's pale rim as an unexplained
+			// loop on the road under a fight (a zone, to a player). Water comes with the rain (puddle_day is the dial).
+			float pk = puddle_k * mix(puddle_day, 1.0, smoothstep(0.0, 0.3, wet));
+			if (pk > 0.0 && p > cut - 0.02) {
 				inside = smoothstep(cut, cut + 0.006, p);
 				float rim = inside * (1.0 - smoothstep(cut + 0.006, cut + 0.022, p));
 				vec2 m2 = m + vec2(0.2, 0.2);
@@ -263,11 +267,11 @@ void fragment() {
 				vec3 calm = (c + n1 + n2 + n3 + n4) * 0.2 * road_tint;
 				// by day the sheet is hardly darker than the road (a body-sized dark blob under a fight hid the dark machines);
 				// the wet street keeps its darker water
-				o = mix(o, calm * mix(0.93, 0.82, wet), inside * puddle_k * k);
-				o = mix(o, mix(ink_tone, paper_tone, lit), rim * mix(0.6, 0.3 + 0.2 * wet, lit) * puddle_k * k);
+				o = mix(o, calm * mix(0.93, 0.82, wet), inside * pk * k);
+				o = mix(o, mix(ink_tone, paper_tone, lit), rim * mix(0.6, 0.3 + 0.2 * wet, lit) * pk * k);
 				float row = floor(m.y * 3.2);
 				float glint = step(0.72, vnoise(vec2(m.x * 1.4, row * 5.7))) * (1.0 - smoothstep(0.0, 1.5 * px * 3.2, abs(fract(m.y * 3.2) - 0.5)));
-				o = mix(o, paper_tone, glint * inside * (1.0 - rim) * 0.22 * puddle_k * k);
+				o = mix(o, paper_tone, glint * inside * (1.0 - rim) * 0.22 * pk * k);
 			}
 			sheen = k * max(wet * 0.6, inside * (0.4 + 0.6 * wet));
 			// rain: one drop ring per 0.9 m cell, born on its own phase, widening and fading; bolder on water
