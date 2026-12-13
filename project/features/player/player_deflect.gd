@@ -62,7 +62,7 @@ static func send_back(
 	s.origin = s.pos
 	s.set_meta(TURNED, true)
 	_spark(arena, s.pos, back)
-	arena.deflected.emit(s.pos, back)
+	arena.deflected.emit(RivetBeatPose.clash_at(arena.rivet, s.pos), back)
 	return true
 
 

@@ -70,10 +70,13 @@ func phase_at(guard: PlayerGuard, tick: int) -> PlayerGuardPose.Phase:
 
 static func pose(rig: CutRig, phase: PlayerGuardPose.Phase) -> void:
 	phase = RivetBeatsDraw.phase(rig, phase) as PlayerGuardPose.Phase  # n39: the beat's row
-	if rig.dead or rig.clips.rolling() or (rig.react != null and rig.react.dying):
+	var falls: bool = phase >= PlayerGuardPose.Phase.FALL  # n39: his fall has its own cells
+	var gone: bool = rig.dead or (rig.react != null and rig.react.dying)
+	if rig.clips.rolling() or (gone and not falls):
 		phase = PlayerGuardPose.Phase.REST
 	if RivetFrames.drawn(rig):
-		PlayerGuardPose.apply(rig.head_card, ViewMode.shared().art, phase, RivetFrames.oct_of(rig))
+		var oct: int = RivetBeatsDraw.oct(rig, phase)
+		PlayerGuardPose.apply(rig.head_card, ViewMode.shared().art, phase, oct)
 		RivetBeatsDraw.guard(rig)
 	elif phase != PlayerGuardPose.Phase.REST:
 		_flat(rig, phase)

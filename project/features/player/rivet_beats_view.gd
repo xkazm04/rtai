@@ -1,14 +1,12 @@
 class_name RivetBeatsView
 extends Node
 ## n39 rivet (`--rivet-feel`): tells RivetBeats what the sim did to Rivet, once per arena tick.
-## Signals carry the defence loop (the duel's parry, a stance that broke, the finisher's landing),
-## counters carry the rest (blocked blows, hp lost, his own swings). Reads the sim, writes none.
+## Signals carry the defence loop (a parry, a broken stance, the finisher), counters the rest
+## (turned contacts, hp lost, his own swings). Reads the sim, writes none.
 
 ## A blow that costs this much hp tips him all the way; a round tips him LIGHT of that.
 const HEAVY_HP: float = 20.0
-const LIGHT: float = 0.35
-## A step longer than this in one tick is a respawn or a warp, not motion (m).
-const WARP_M: float = 1.0
+const LIGHT: float = RivetBeatGuard.LIGHT
 
 var feel: RivetBeats = RivetBeats.new()
 var _arena: CombatArena
@@ -20,16 +18,14 @@ var _duel: Duel = null
 var _tally: StanceTally = null
 var _combo: MeleeCombo = null
 var _tick: int = -1
-var _blocks: int = 0
-var _melee_blocks: int = 0
+var _def: RivetBeatGuard = RivetBeatGuard.new()
 var _starts: int = 0
 var _hp: float = 0.0
 var _rolling: bool = false
 var _alive: bool = true
-var _pos: Vector2 = Vector2.ZERO
-var _step: Vector2 = Vector2.ZERO
-## A signal started a beat inside this tick: it draws its first tick before it ages.
+var _sway: RivetSway = RivetSway.new()
 var _fresh: bool = false
+var _logged: RivetBeats.Beat = RivetBeats.Beat.NONE
 
 
 ## Null with the flag off: nothing is added and nothing is drawn differently.
@@ -40,7 +36,9 @@ static func attach(layer: Node, arena: CombatArena, rigs: CharacterRigs) -> Rive
 	view._arena = arena
 	view._rigs = rigs
 	view._hp = arena.rivet.hp
-	view._pos = arena.rivet.pos
+	view._sway.bind(layer, arena, rigs.z_index + 1)
+	@warning_ignore("return_value_discarded")
+	arena.damaged.connect(view._on_damaged)
 	view.process_priority = 10  # before PlayerGuardView (11) asks for the guard's row
 	layer.add_child(view)
 	return view
@@ -50,8 +48,7 @@ func bind(guard: PlayerGuard, melee: PlayerMelee, motion: PlayerMotion) -> void:
 	_guard = guard
 	_melee = melee
 	_motion = motion
-	_blocks = _guard_hits()
-	_melee_blocks = guard.melee_blocks if guard != null else 0
+	_def.bind(guard)
 
 
 func _process(_delta: float) -> void:
@@ -63,12 +60,16 @@ func _process(_delta: float) -> void:
 	_tick = _arena.tick
 	if elapsed > 0:
 		_poll()
-		_drift(_arena.rivet, elapsed)
+		_sway.step(feel, _arena.rivet, elapsed)
 		for i: int in elapsed - int(_fresh):
 			feel.step()
 		_fresh = false
+	if feel.beat != _logged:  # a take's log names the tick of every beat (how the films find them)
+		_logged = feel.beat
+		Log.info("rivet", "beat %s at %d" % [RivetBeats.Beat.find_key(_logged), _tick])
 	feel.swinging = _swinging()
 	var bare: bool = rig != null and not rig.gun_out  # the guard rows draw bare claws
+	feel.armed = rig != null and rig.gun_out
 	feel.posed = bare and rig.speed_now < 0.4 and not feel.swinging
 
 
@@ -83,37 +84,35 @@ func _listen() -> void:
 	if tally != _tally:
 		_tally = tally
 		if _tally != null:
-			@warning_ignore("return_value_discarded")
+			@warning_ignore_start("return_value_discarded")
 			_tally.broke.connect(_on_broke)
-			@warning_ignore("return_value_discarded")
 			_tally.finished.connect(_on_finished)
+			@warning_ignore_restore("return_value_discarded")
 
 
 func _poll() -> void:
 	var rivet: Fighter = _arena.rivet
+	var blow: Vector2 = rivet.hurt_dir if rivet.hurt_dir != Vector2.ZERO else -rivet.facing
 	if rivet.alive() != _alive:
 		_alive = rivet.alive()
-		var blow: Vector2 = rivet.hurt_dir if rivet.hurt_dir != Vector2.ZERO else -rivet.facing
 		if _alive:
 			feel.start(RivetBeats.Beat.NONE)
 		else:
-			feel.on_death(_screen(blow))
+			feel.on_death(_screen(blow), RivetBeatRows.facing(blow))
 		_fresh = true
 	if rivet.hp < _hp - 0.001 and rivet.alive():
-		var along: Vector2 = rivet.hurt_dir if rivet.hurt_dir != Vector2.ZERO else -rivet.facing
-		feel.on_hurt(_screen(along), clampf((_hp - rivet.hp) / HEAVY_HP, LIGHT, 1.0))
+		var hard: float = clampf((_hp - rivet.hp) / HEAVY_HP, LIGHT, 1.0)
+		feel.on_hurt(_screen(blow), hard, RivetBeatRows.facing(blow))
 		_fresh = true
 	_hp = rivet.hp
-	var blocks: int = _guard_hits()
-	if blocks != _blocks and feel.beat not in [RivetBeats.Beat.PARRY, RivetBeats.Beat.PERFECT]:
-		var slab: bool = _guard.melee_blocks != _melee_blocks
-		feel.on_guard(false, false, _screen(rivet.facing), 1.0 if slab else LIGHT)
-		_fresh = true
-	_blocks = blocks
-	_melee_blocks = _guard.melee_blocks if _guard != null else 0
+	if _guard != null:
+		_fresh = _def.poll(feel, _guard, _screen(rivet.facing)) or _fresh
+	if _duel != null:  # a perfect roll through a boss's blow (he may answer it himself)
+		_fresh = _def.rolled(feel, _duel, _screen(rivet.facing)) or _fresh
 	var rolling: bool = _motion != null and _motion.phase == PlayerMotion.Phase.ROLL
 	if rolling != _rolling:
 		feel.on_roll(rolling)
+		_sway.rolled(rolling, _motion.roll_dir)
 		_fresh = true
 	_rolling = rolling
 	_poll_swing(rivet)
@@ -137,12 +136,8 @@ func _poll_swing(rivet: Fighter) -> void:
 
 
 func _on_parried(_at: Vector2, back: Vector2) -> void:
-	var fresh: bool = (
-		_guard != null and _guard.parry != null and _guard.parry.fresh(RivetBeats.PERFECT_TICKS)
-	)
-	feel.on_guard(true, fresh, _screen(back))
+	_def.parried(feel, _guard, _screen(back))
 	_fresh = true
-	_blocks = _guard_hits()
 
 
 func _on_broke(foe: Fighter) -> void:
@@ -156,28 +151,17 @@ func _on_finished(_foe: Fighter, at: Vector2) -> void:
 	_fresh = true
 
 
-func _guard_hits() -> int:
-	return _guard.melee_blocks + _guard.deflects if _guard != null else 0
+## His swing landed inside an opening he earned: the answer (--duel-stack sends no finisher).
+func _on_damaged(victim: Fighter, _lost: float, _w: StringName, _at: Vector2, _k: float) -> void:
+	var answer: bool = feel.beat in [RivetBeats.Beat.WIND, RivetBeats.Beat.LUNGE]
+	if victim != _arena.rivet and feel.open_left > 0 and answer:
+		_on_finished(victim, victim.pos)
 
 
 ## One of his combo's swings is running in the sim. Not the rig's strike clip: a swing the guard
 ## cancelled leaves its clip running, and the parry that follows must still show its row.
 func _swinging() -> bool:
 	return _melee != null and _melee.combo != null and _melee.combo.phase() != MeleeCombo.Phase.NONE
-
-
-## His acceleration over the tick, from where the sim put him (a respawn or a warp is no motion).
-func _drift(rivet: Fighter, ticks: int) -> void:
-	var step: Vector2 = (rivet.pos - _pos) / float(ticks)
-	_pos = rivet.pos
-	if step.length() > WARP_M:
-		step = Vector2.ZERO
-		_step = Vector2.ZERO
-	var acc: Vector2 = (step - _step) / (SimClock.TICK_DT * SimClock.TICK_DT)
-	_step = step
-	var k: float = ViewMode.shared().ground_k()
-	for i: int in ticks:
-		feel.drift(Vector2(acc.x, acc.y * k))
 
 
 ## A ground direction (m) as a screen direction of at most unit length.

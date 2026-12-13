@@ -32,6 +32,8 @@ var _parried: Fighter = null
 ## The foe a perfect answer opened, while his opening lasts.
 var _opened: Fighter = null
 var _open_tick: int = 0
+## n39 rivet: the guard's perfect parries already answered (PerfectTiming.landed).
+var _landed: int = 0
 
 
 func _init(p_arena: CombatArena) -> void:
@@ -40,6 +42,7 @@ func _init(p_arena: CombatArena) -> void:
 
 ## Connects to the arena's duel and its tally when either is new. Cheap: two identity checks.
 func bind() -> void:
+	_street()
 	var duel: Duel = arena.duel
 	if duel == null:
 		return
@@ -78,9 +81,23 @@ func open_foe() -> Fighter:
 	return _opened
 
 
+## n39 rivet: a perfect parry nobody signalled (a round deflected, a blow blocked with --stance
+## off: the street has no duel to say it). Perfect is the one definition; the guard counted it.
+func _street() -> void:
+	var t: PerfectTiming = arena.guard.perfect if arena.guard != null else null
+	if t == null or t.landed == _landed:
+		return
+	_landed = t.landed
+	var r: Fighter = arena.rivet
+	clashed.emit(PERFECT, RivetBeatPose.clash_at(r, r.pos + r.facing * r.radius_m), r.facing)
+
+
 func _on_parried(at: Vector2, back: Vector2) -> void:
-	var perfect: bool = _fresh_earn()
-	if perfect:
+	var t: PerfectTiming = arena.guard.perfect if arena.guard != null else null
+	var earned: bool = _fresh_earn()
+	var perfect: bool = earned or Perfect.parry(t)  # n39 rivet: Perfect, not only an opening
+	_landed = t.landed if t != null else 0
+	if earned or (perfect and _parried != null and _parried.kind != Fighter.Kind.BOSS):
 		_open(_parried)
 	clashed.emit(PERFECT if perfect else PARRY, at, back)
 

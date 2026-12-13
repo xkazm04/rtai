@@ -9,6 +9,8 @@ const X15: PackedStringArray = [
 	"p55/rivet_frames.png",
 	"p70/rivet_guard.png",
 	"p55/rivet_guard.png",
+	"p70/rivet_beat.png",  # n39: packed at the guard sheet's figure scale (tools/art/rivet_beat.py)
+	"p55/rivet_beat.png",
 	"p70/rivet_eq_assault_rifle.png",
 	"p70/rivet_eq_assault_rifle_diag.png",
 	"p70/rivet_eq_assault_rifle_left.png",

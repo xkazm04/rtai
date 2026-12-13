@@ -15,8 +15,6 @@ enum Beat { NONE, BLOCK, PARRY, PERFECT, READY, WIND, LUNGE, IMPACT, HURT, DEATH
 const FLAG: String = "--rivet-feel"
 const UMBRELLA: String = "--n39"
 const META: StringName = &"rivet_beats"
-## A parry this early in its window is a perfect one (boss_defence.json parry_ticks, every row).
-const PERFECT_TICKS: int = 4
 ## Ticks a beat plays before it ends by itself (READY: the longest he holds the stance).
 const LENGTH: Dictionary[int, int] = {
 	Beat.BLOCK: 12,
@@ -31,9 +29,8 @@ const LENGTH: Dictionary[int, int] = {
 	Beat.TUCK: 5,
 	Beat.LAND: 8,
 }
-## A blow at least this heavy (RivetBeats.weight) flings his arms wide for STAGGER_TICKS.
-const HEAVY: float = 0.75
-const STAGGER_TICKS: int = 10
+const HEAVY: float = RivetBeatRows.HEAVY
+const STAGGER_TICKS: int = RivetBeatRows.STAGGER_TICKS
 ## His weight in motion: the lean per m/s2 he gains or loses (m at RivetLean.SNAP_REF), its cap,
 ## and how much of the way to it he goes each tick.
 const SWAY_PER_ACC: float = 0.006
@@ -41,6 +38,9 @@ const SWAY_MAX: float = 0.20
 const SWAY_EASE: float = 0.22
 ## The contact's hold inside IMPACT: his weight stays through the blow this long, then eases.
 const IMPACT_HOLD: int = 5
+## The cross-block stays this long even when he swings at once (the answer's wind-up waits
+## behind it): pressing attack on the parry's own tick must not erase the parry.
+const BRACE: Dictionary[int, int] = {Beat.PARRY: 3, Beat.PERFECT: 5}
 
 var beat: Beat = Beat.NONE
 var age: int = 0
@@ -55,12 +55,20 @@ var sway: Vector2 = Vector2.ZERO
 var swinging: bool = false
 ## The view: he stands still with no clip playing, so READY may take the crouch.
 var posed: bool = false
+## The view: a gun or a blade is in his hand (the hit rows draw bare claws, so a hit stays his).
+var armed: bool = false
 ## Ticks the opening he earned is still live: every swing of his in it is an answer.
 var open_left: int = 0
 ## The cell the contact froze on (RivetBeatsDraw holds it through IMPACT_HOLD); -1 = not taken.
 var held_frame: int = -1
 var held_cells: int = 0
 var held_flip: bool = false
+## HURT, DEATH: the octant that faces where the blow came from (RivetBeatRows.facing), -1 none.
+var blow_oct: int = -1
+## The view: the drawn fall cells are on this figure (DEATH's squash waits for the sprawl).
+var falls: bool = false
+## An answer began behind the brace: its wind-up starts when the brace lets go.
+var _wind: bool = false
 
 
 ## The flag: on with `--rivet-feel=on`, or under the umbrella unless `--rivet-feel=off` is given.
@@ -79,6 +87,7 @@ func start(next: Beat, toward: Vector2 = Vector2.ZERO) -> void:
 	beat = next
 	age = 0
 	held_frame = -1
+	_wind = false
 	if toward.length_squared() > 0.0001:
 		dir = toward.limit_length(1.0)
 
@@ -89,6 +98,8 @@ func step() -> void:
 	if beat == Beat.NONE:
 		return
 	age += 1
+	if _wind and not bracing():
+		start(Beat.WIND)
 	if age < LENGTH[beat]:
 		return
 	if open_left > 0 and beat in [Beat.PERFECT, Beat.WIND, Beat.LUNGE]:
@@ -119,7 +130,9 @@ func on_opening(evaded: bool, toward: Vector2) -> void:
 ## swing while the opening is live is an answer (a blade chain's first cut may not be the one that
 ## lands it).
 func on_swing(began: bool, cutting: bool, toward: Vector2) -> void:
-	if began and open_left > 0 and beat not in [Beat.IMPACT, Beat.HURT]:
+	if began and open_left > 0 and bracing():
+		_wind = true
+	elif began and open_left > 0 and beat not in [Beat.IMPACT, Beat.HURT]:
 		start(Beat.WIND, toward)
 	elif cutting and beat == Beat.WIND:
 		start(Beat.LUNGE, toward)
@@ -132,9 +145,10 @@ func on_finish(toward: Vector2) -> void:
 
 
 ## A blow cost him hp; `along` is the way it travelled, `hard` its weight (0..1).
-func on_hurt(along: Vector2, hard: float = 1.0) -> void:
+func on_hurt(along: Vector2, hard: float = 1.0, facing: int = -1) -> void:
 	weight = hard
 	open_left = 0
+	blow_oct = facing
 	start(Beat.HURT, along)
 
 
@@ -148,8 +162,9 @@ func drift(acc: Vector2) -> void:
 
 ## The blow that killed him: he drops with a bounce and the collar flickers out. Holds until the
 ## view sees him alive again.
-func on_death(along: Vector2) -> void:
+func on_death(along: Vector2, facing: int = -1) -> void:
 	open_left = 0
+	blow_oct = facing
 	start(Beat.DEATH, along)
 
 
@@ -164,20 +179,17 @@ func on_roll(began: bool) -> void:
 		start(Beat.LAND)
 
 
+## The parry's first ticks: the cross-block is up whatever else he does.
+func bracing() -> bool:
+	return age < BRACE.get(beat, 0)
+
+
 ## READY ends early (he rolled, raised the guard again, walked off, the foe got up).
 func drop_ready() -> void:
 	if beat == Beat.READY:
 		start(Beat.NONE)
 
 
-## The guard sheet's row this beat forces (PlayerGuardPose.Phase as int), else `base`.
+## The drawn row this beat forces (PlayerGuardPose.Phase as int), else `base`.
 func guard_phase(base: int) -> int:
-	if swinging:
-		return -1  # REST: a swing's cells are his, and a guard row over them could draw him twice
-	if beat in [Beat.BLOCK, Beat.PARRY, Beat.PERFECT]:
-		return 2  # HELD: the cross-block, at once, however late the guard came up
-	if beat == Beat.READY and posed:
-		return 1  # MID: crouched, claws forward
-	if beat == Beat.HURT and weight >= HEAVY and age < STAGGER_TICKS:
-		return 3  # STAGGER: arms flung wide by a heavy blow
-	return base
+	return RivetBeatRows.row(self, base)

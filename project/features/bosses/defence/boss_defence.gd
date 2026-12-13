@@ -87,8 +87,7 @@ func follow_up(swung: bool, aimed: bool) -> bool:
 
 
 func watch(motion: PlayerMotion) -> void:
-	var tick: int = roundi(motion.roll_progress() * motion.roll_ticks) - 1
-	_roll_age = tick - motion.iframe_from if tick <= motion.iframe_to else -1
+	_roll_age = motion.iframe_age()  # n39 rivet: Perfect is the one definition (perfect.json)
 
 
 ## BossBlow calls only on the first frame a live attack touches an invulnerable body.
@@ -116,8 +115,8 @@ func parried(f: BossFight, timing: ParryTiming) -> bool:
 ## (n39: the rivet lane points this at the single definition; nothing else here judges it).
 func perfect(timing: ParryTiming, dodge: bool) -> bool:
 	if dodge:
-		return _roll_age >= 0 and _roll_age < row.dodge_ticks
-	return timing != null and timing.fresh(row.parry_ticks)
+		return Perfect.timed(Perfect.DODGE, _roll_age)  # n39 rivet: the one definition (perfect.json)
+	return timing != null and Perfect.parry(timing.perfect.asked())
 
 
 ## Before stance settles, after the arena's contacts. Return the wear for the stance book.

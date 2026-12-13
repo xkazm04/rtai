@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "type": "string"
+    },
+    "rows": {
+      "additionalProperties": false,
+      "properties": {
+        "defence": {
+          "additionalProperties": false,
+          "properties": {
+            "dodge_ticks": {
+              "maximum": 13,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "id": {
+              "const": "defence"
+            },
+            "parry_ticks": {
+              "maximum": 8,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "rearm_ticks": {
+              "maximum": 120,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "street_reach_m": {
+              "maximum": 40,
+              "minimum": 0,
+              "type": "number"
+            },
+            "street_stagger_ticks": {
+              "maximum": 240,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "whiff_max_ticks": {
+              "maximum": 600,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "dodge_ticks",
+            "id",
+            "parry_ticks",
+            "rearm_ticks",
+            "street_reach_m",
+            "street_stagger_ticks",
+            "whiff_max_ticks"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "defence"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.perfect/1"
+    }
+  },
+  "required": [
+    "doc",
+    "rows",
+    "schema"
+  ],
+  "title": "gtai.perfect/1",
+  "type": "object"
+}

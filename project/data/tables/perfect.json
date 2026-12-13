@@ -1,0 +1,15 @@
+{
+  "doc": "THE definition of a perfect defence (night n39; Perfect.timed is the one function, every lane asks it). parry: a round or a blow met inside the first parry_ticks ticks of a FRESH guard, counting the tick it came up. A raise is fresh when the guard was down for at least rearm_ticks before it and did not break since its last raise; a guard that is held, mashed or tapped faster than that is blocking, never parrying perfectly, and a landed parry does not waive the wait. One raise gives one perfect parry (contacts of that same tick share it). A fresh raise that turns nothing at all (a whiff) doubles the wait before the next fresh one, up to whiff_max_ticks, until the guard turns a round or a blow again: a blind rhythm of taps at the rule's edge stops being fresh, a read that lands keeps the wait at rearm_ticks. dodge: a round or a blow that crosses Rivet inside the first dodge_ticks ticks of the roll's invulnerable frames. street (--rivet-feel): what a perfect parry of a street enemy's blow or round does to the attacker: he is held open for stagger_ticks (his swing, tell and burst end; one free heavy strike), when he stands within reach_m; with --stance on his stance breaks outright instead and the finisher is on. Bosses pay through boss_defence.json / boss_duel.json, the souls through ghost_n39.json answer; those tables keep mirror columns (parry_ticks, dodge_ticks, window_ticks, rearm_ticks) that their loaders overwrite from this row.",
+  "rows": {
+    "defence": {
+      "dodge_ticks": 5,
+      "id": "defence",
+      "parry_ticks": 4,
+      "rearm_ticks": 24,
+      "street_reach_m": 16,
+      "street_stagger_ticks": 72,
+      "whiff_max_ticks": 96
+    }
+  },
+  "schema": "gtai.perfect/1"
+}

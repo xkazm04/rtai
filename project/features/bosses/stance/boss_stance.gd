@@ -96,7 +96,7 @@ func _tell_parry(arena: CombatArena, f: BossFight) -> void:
 		arena.guard.parry.landed()
 	_book.tally.note_parry(f.body, arena.tick)
 	var r: Fighter = arena.rivet
-	parry_at = r.pos + r.facing * r.radius_m
+	parry_at = RivetBeatPose.clash_at(r, r.pos + r.facing * r.radius_m)  # n39 rivet
 	arena.duel.parried.emit(parry_at, r.facing)
 	arena.duel.beat(arena, Duel.PARRY)
 

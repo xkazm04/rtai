@@ -1,8 +1,7 @@
 class_name PlayerMotion
 extends RefCounted
-## Held sprint clears the 7.5 m/s tackle line and turns more slowly toward travel. A roll press
-## eases out with i-frames and recovery, or vaults a low obstacle. Station cover owns the snap,
-## slide and corner peek. A dash press commits to a burst along the ground direction.
+## Held sprint clears the 7.5 m/s tackle line and turns slowly. A roll press eases out with
+## i-frames and recovery, or vaults a low obstacle. Cover snaps, slides, peeks. A dash bursts.
 
 enum Phase { FREE, ROLL, RECOVER, VAULT, DASH }
 
@@ -30,14 +29,12 @@ var recovery_ticks: int = 10
 var recovery_move_scale: float = 0.35
 var cooldown_ticks: int = 8
 var exit_speed_k: float = 0.5
-## n11 (the owner's "direction of player should follow cursor"; rivet_motion.json face_aim): the
-## look is the aim wherever a device aims, a sprint included; false = the turned, walking facing.
+## n11 (rivet_motion.json face_aim): the look is the aim wherever a device aims, a sprint too.
 var face_aim: bool = true
 var errors: Array[String] = []
 var _phase_tick: int = 0
 var _cooldown: int = 0
-## The roll tick executed by the last step (-1 outside a roll): the i-frame window reads it.
-var _roll_tick: int = -1
+var _roll_tick: int = -1  # the roll tick the last step ran, -1 outside a roll
 
 
 static func shipped() -> PlayerMotion:
@@ -102,9 +99,13 @@ func can_roll() -> bool:
 	return phase == Phase.FREE and _cooldown == 0
 
 
-## True on the roll's invulnerable ticks (iframe_from..iframe_to, inclusive).
+## Ticks into the roll's invulnerable frames (iframe_from..iframe_to; 0 on the first), else -1.
+func iframe_age() -> int:
+	return _roll_tick - iframe_from if _roll_tick >= iframe_from and _roll_tick <= iframe_to else -1
+
+
 func invulnerable() -> bool:
-	return vault.invulnerable() or (_roll_tick >= iframe_from and _roll_tick <= iframe_to)
+	return vault.invulnerable() or iframe_age() >= 0
 
 
 ## 0..1 through the roll (for the rig's tuck), 0 outside it.
@@ -116,8 +117,7 @@ func facing() -> Vector2:
 	return mover.facing
 
 
-## The look: the aim while a device aims (not during a roll, which faces its roll), else the turned
-## facing. Turning and the sprint's own heading stay in the mover (speed, strafe).
+## The look: the aim while a device aims (a roll faces its roll), else the turned facing.
 func heading(aim: Vector2) -> Vector2:
 	if face_aim and aim != Vector2.ZERO and phase != Phase.ROLL and vault.frame < 0:
 		return aim.normalized()

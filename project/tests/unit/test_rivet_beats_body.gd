@@ -19,14 +19,15 @@ func test_a_round_tips_him_less_than_a_slab() -> void:
 func test_a_heavy_blow_flings_his_arms_unless_he_is_swinging() -> void:
 	var feel: RivetBeats = RivetBeats.new()
 	feel.on_hurt(Vector2.RIGHT, 1.0)
-	assert_eq(feel.guard_phase(-1), 3)
+	assert_eq(feel.guard_phase(-1), RivetBeatRows.HIT)
 	feel.swinging = true
 	assert_eq(feel.guard_phase(-1), -1, "the swing keeps its cells")
 	feel.on_guard(true, true, Vector2.RIGHT)
-	assert_eq(feel.guard_phase(-1), -1, "nor does a parry's cross-block draw over a strike")
+	_run(feel, RivetBeats.BRACE[RivetBeats.Beat.PERFECT])
+	assert_eq(feel.guard_phase(-1), -1, "nor a parry's cross-block, once its brace let go")
 	assert_eq(feel.guard_phase(3), -1, "nor the broken guard's own row")
 	feel.swinging = false
-	assert_eq(feel.guard_phase(-1), 2)
+	assert_eq(feel.guard_phase(-1), RivetBeatRows.DEFLECT)
 	feel.on_hurt(Vector2.RIGHT, 1.0)
 	_run(feel, RivetBeats.STAGGER_TICKS)
 	assert_eq(feel.guard_phase(-1), -1)
@@ -101,3 +102,44 @@ func test_a_roll_keeps_what_it_earned() -> void:
 	assert_eq(feel.beat, RivetBeats.Beat.READY, "the landing does not cut the stance")
 	feel.on_roll(true)
 	assert_eq(feel.beat, RivetBeats.Beat.TUCK, "a new roll drops it")
+
+
+func test_the_brace_holds_through_a_swing_pressed_on_the_parry() -> void:
+	var feel: RivetBeats = RivetBeats.new()
+	feel.on_guard(true, false, Vector2.RIGHT)
+	feel.swinging = true
+	assert_eq(feel.guard_phase(-1), 2, "attack on the parry's own tick: the cross-block shows")
+	_run(feel, RivetBeats.BRACE[RivetBeats.Beat.PARRY] - 1)
+	assert_eq(feel.guard_phase(-1), 2)
+	_run(feel, 1)
+	assert_eq(feel.guard_phase(-1), -1, "then the swing has him")
+
+
+func test_an_answer_pressed_behind_the_brace_winds_up_when_it_lets_go() -> void:
+	var feel: RivetBeats = RivetBeats.new()
+	feel.on_guard(true, true, Vector2.RIGHT)
+	feel.on_opening(false, Vector2.RIGHT)
+	feel.on_swing(true, false, Vector2.RIGHT)
+	assert_eq(feel.beat, RivetBeats.Beat.PERFECT, "the brace is not cut by the answer")
+	_run(feel, RivetBeats.BRACE[RivetBeats.Beat.PERFECT] - 1)
+	assert_eq(feel.beat, RivetBeats.Beat.PERFECT)
+	_run(feel, 1)
+	assert_eq(feel.beat, RivetBeats.Beat.WIND)
+	feel.on_swing(false, true, Vector2.RIGHT)
+	assert_eq(feel.beat, RivetBeats.Beat.LUNGE)
+
+
+func test_the_clash_point_is_at_arms_length_only_under_the_flag() -> void:
+	var r: Fighter = Fighter.new()
+	r.pos = Vector2(3.0, 4.0)
+	r.radius_m = 0.4
+	r.facing = Vector2.RIGHT
+	var edge: Vector2 = r.pos + Vector2(0.0, 0.4)
+	assert_eq(RivetBeatPose.clash_at(r, edge), edge, "flag off: where the duel put it")
+	LaunchArgs.parse(["--rivet-feel=draw"])
+	var out: Vector2 = RivetBeatPose.clash_at(r, edge)
+	assert_almost_eq(out.y - r.pos.y, 0.4 + RivetBeatPose.CLASH_OUT_M, 0.001)
+	assert_almost_eq(out.x, r.pos.x, 0.001, "along the line from him to the contact")
+	var reach: float = 0.4 + RivetBeatPose.CLASH_OUT_M
+	assert_eq(RivetBeatPose.clash_at(r, r.pos), r.pos + r.facing * reach, "no line: his facing")
+	LaunchArgs.parse([])

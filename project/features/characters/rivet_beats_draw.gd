@@ -110,7 +110,15 @@ static func phase(rig: CutRig, base: int) -> int:
 	var feel: RivetBeats = of(rig)
 	if feel == null or not RivetFrames.drawn(rig):  # a ghost form or the parts rig: as before
 		return base
-	return feel.guard_phase(base)
+	feel.falls = ViewMode.shared().art in ["p55", "p70"]
+	return RivetBeatRows.fitted(feel, feel.guard_phase(base), RivetFrames.oct_of(rig))
+
+
+## The facing the row is drawn in: his own, or the one that faces the blow (a hit, the fall).
+static func oct(rig: CutRig, row: int) -> int:
+	var feel: RivetBeats = of(rig)
+	var own: int = RivetFrames.oct_of(rig)
+	return RivetBeatRows.oct(feel, row, own) if feel != null else own
 
 
 ## The guard pose PlayerGuardView just placed over the card: the same lean, and the collar.
@@ -122,6 +130,11 @@ static func guard(rig: CutRig) -> void:
 	var by: Vector3 = shape(rig) if pose.visible else NO_SHAPE
 	pose.set_meta(SHAPE, by)  # PlayerGuardPose places itself again, last in the frame
 	reshape(pose, by)
+	# A perfect parry's first ticks: the deflect is drawn over the flares that answer it (in a
+	# clinch the star, the impact flare and the sparks all sat on him: filmed in the melee yard).
+	var front: bool = pose.visible and feel.beat == RivetBeats.Beat.PERFECT and feel.bracing()
+	pose.z_as_relative = not front
+	pose.z_index = RenderingServer.CANVAS_ITEM_Z_MAX if front else 0
 	glow(pose, RivetBeatPose.glow(feel) if pose.visible else 0.0)
 
 

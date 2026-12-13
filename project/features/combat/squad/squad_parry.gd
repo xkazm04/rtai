@@ -21,7 +21,7 @@ func note(arena: CombatArena) -> void:
 	_facing = Vector2.ZERO
 	if g == null:
 		return
-	var turned: int = g.deflects + g.melee_blocks
+	var turned: int = g.turned()  # n39 rivet: every turned contact, a timed parry too
 	if turned > _turned:
 		_until = arena.tick + HOLD_TICKS
 		_half = deg_to_rad(g.tuning.arc_deg * 0.5) + EDGE_PAD_RAD
