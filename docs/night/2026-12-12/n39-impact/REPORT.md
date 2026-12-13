@@ -107,8 +107,7 @@ Round 2 (on `d71fe9fec`):
   (`ClashKind.act_boss`); the quartermaster bleeds, and his death is not a boss's defeat (test).
 - **Cars.** A ram or a car's blast on a robot: sparks only (the vehicles lane's crash frame speaks).
 - **New foes.** All three are machines: they spark, no red on any of them (359 robot sprays in one run).
-- **Merge state at 03:25:** `git merge-tree` of this branch against each of the nine lane branches: no
-  conflict.
+- **Merge state:** see the status section; the pairwise check is `git merge-tree --write-tree HEAD n39-<lane>`.
 
 ## Numbers
 
@@ -212,7 +211,9 @@ Lane-owned files that carry a hook: `project/features/combat/hit_feel/type_spark
   merged): the thirteen impact test files, 98 passed, 0 failed, 0 skipped (GUT, headless) at `d480d6d6d`.
 - Under `--n39=on`: Torque (to his defeat), Krump, King, Servo, Kronk duels, the real gauntlet (seeds 1 and
   2, waves 1-7), the foe lab with `--stance=on`, `film.mjs quest1`: 0 script errors each.
-- `git merge-tree` of this branch against each of the nine lane branches (04:38, at `d480d6d6d`): no conflict.
+- `git merge-tree` of this branch against each of the nine lane branches, one at a time (04:39, at `2b266d3bc`): no conflict.
+  (At 04:38 the foes lane and this one had both appended cues at the end of `audio_cues.json`: mine moved up
+  beside the layer's other cues.)
 <!-- /status -->
 
 ## Takes worth two minutes, best first (`gtai-masters/n39/impact/`)

@@ -416,3 +416,19 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   ring is faint there.
 - Masters refilmed on the final build: the duel pair and its stills, the deaths-by-kind sheet (plating
   under the wrecks). `frames.json` lists 22 items, best first, the first twelve round 2.
+
+## Close, first pass (04:17-04:40; the session can be cut, so the checks were run early and are re-run if code moves)
+
+- `node tools/lint/lint.mjs` (full, 04:17): 21 of 22 checks pass; `tool-tests` fails on 5 tests of
+  `tools/lib/snapshot.test.mjs`. Checked: the file passes 8 of 8 run alone and fails only with the
+  governor's env loaded (`GTAI_SNAPSHOT_KEEP_MIN=15`). The tooling lane's test against the machine rules'
+  env, not this lane's code.
+- `node tools/tests/run_unit.mjs --changed=main` (04:20, at `efcfaf92a`): the full suite by the map: 7069
+  passed, 0 failed, 2 skipped, 1 FLAKY green on rerun (`test_rivet_strip_warm`, the rivet lane's).
+- `node tools/tests/run_scenarios.mjs --changed=main` (04:26-04:37): 63 passed, no digest moved.
+- The members my code names on other lanes' classes (`BossDefenceOwn.won / perfect_at / reeling / answers`,
+  `BossDefence.own / earned / riposte`) all still exist on the unify and rivet branches; one of my tests
+  asserted the pre-merge path of the answer and would have failed on the merged tree: it now passes on both.
+- `merge-tree` at 04:38: a conflict with the foes lane in `audio_cues.json` (both appended at the table's
+  end). My two wreck cues moved up beside the layer's other cues; all nine pairwise merges are clean at
+  `2b266d3bc`, and the merged cue table parses with 92 unique ids.
