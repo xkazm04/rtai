@@ -59,6 +59,24 @@ static func perfect_age(f: BossFight) -> int:
 	return age if age >= 0 and age < PARRY_TICKS else -1
 
 
+## Ticks since the perfect answer while it still holds him open (unify's BossDuelState.opened:
+## his own reel with the window still open, or the shared riposte), else -1. Keyed on the duel's
+## own state, so a longer reel shows for as long as it lasts (round 4).
+static func opened_age(f: BossFight) -> int:
+	if f == null or not BossPoseFlag.on() or not BossDuelState.opened(f):
+		return -1
+	return maxi(BossDuelState.perfect_age(f), 0)
+
+
+## Ticks since a timed parry turned his blow, perfect or not (the duel's own read,
+## BossDuelState.parried_age; with no duel layer the stance's), or -1 (round 4).
+static func turned_age(f: BossFight) -> int:
+	if f == null or not BossPoseFlag.on():
+		return -1
+	var age: int = BossDuelState.parried_age(f)
+	return age if age >= 0 else parry_age(f, null)
+
+
 ## How hard the body is thrown back from Rivet's guard now, 0..1: a perfect answer 1 at its
 ## tick, a plain timed parry PLAIN_K, both easing home over PARRY_TICKS.
 static func recoil_k(f: BossFight, stance: BossStance) -> float:

@@ -109,3 +109,26 @@ func test_struck_kneeling_and_covering_up_have_their_own_rows() -> void:
 	BossPoseFlag.forced = 0
 	assert_lt(_row(&"sabre_cut", BossFight.State.DOWN, knock), KrumpGeneral.FIRST_ACT, "off: n38")
 	BossPoseFlag.forced = -1
+
+
+## Round 4: a perfect answer that still holds him open keeps him reeling as long as the duel's
+## reel lasts, the counter's fold wins over it, and his next tell is never hidden under it.
+func test_an_opened_general_reels_until_the_duel_lets_him_go() -> void:
+	BossPoseFlag.forced = 1
+	var cfg: BossDefenceTable.Row = BossDefenceTable.shipped().rows.get(_fight.spec.id)
+	_fight.brain.defence = BossDefence.new(cfg, _fight.body.id)
+	_fight.brain.defence.riposte = true
+	_fight.brain.defence.earned = _fight.now() - 3 * BossHurt.PARRY_TICKS
+	@warning_ignore("return_value_discarded")
+	_row(&"sabre_cut", BossFight.State.RECOVER, 40)
+	var guard: int = KrumpGeneral.Row.GUARD
+	assert_eq(KrumpGeneral.hurt_row(_fight, null, guard), KrumpGeneral.Row.REEL, "past 0.6 s")
+	var struck: int = KrumpGeneral.Row.STRUCK
+	assert_eq(KrumpGeneral.hurt_row(_fight, null, struck), struck, "the counter wins")
+	_fight.state = BossFight.State.WINDUP
+	assert_eq(KrumpGeneral.hurt_row(_fight, null, guard), guard, "his tell stands")
+	_fight.state = BossFight.State.RECOVER
+	_fight.brain.defence.riposte = false
+	assert_eq(KrumpGeneral.hurt_row(_fight, null, guard), guard, "let go: his own pose")
+	assert_true(KrumpGeneral.RIM_ROWS.has(KrumpGeneral.Row.REEL), "the reel is rimmed in ink")
+	BossPoseFlag.forced = -1

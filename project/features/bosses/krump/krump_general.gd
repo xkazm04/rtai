@@ -54,6 +54,11 @@ const GUARD_M: float = 6.0
 ## Ticks of a blow's recovery he holds its last pose (a lunge's: its full extension).
 const HOLD_TICKS: int = 14
 const NO_ROW: int = -1
+## Round 4 (render only): what the duel does to him is drawn inside a brush-ink rim this thick
+## (canvas px at Ink's 48 px/m), so the man of Rivet's size reads over the contact's white flare,
+## sparks and rings at game zoom; and the cells it rims.
+const RIM_PX: float = 4.0
+const RIM_ROWS: Array[int] = [Row.REEL, Row.STRUCK, Row.KNEEL, Row.COVER]
 
 ## n39 r2: the next draw's shear about the feet (BossRecoilPose.bend: thrown by a parry, folded
 ## by the counter-strike); the body view sets it each frame.
@@ -117,6 +122,16 @@ static func _own(f: BossFight) -> int:
 	return Row.CUT_BACK if f.state == BossFight.State.ACTIVE or held else NO_ROW
 
 
+## Round 4: the duel's answer over `pose`: the counter-strike's fold and a broken stance win;
+## else a turned blow, or a perfect answer that still holds him open (BossHurt.opened_age: as
+## long as the duel's reel lasts), knocks him back on his heels (REEL).
+static func hurt_row(f: BossFight, stance: BossStance, pose: int) -> int:
+	if pose == Row.STRUCK or f.state == BossFight.State.DOWN or not BossPoseFlag.on():
+		return pose
+	var open: bool = BossHurt.opened_age(f) >= 0 and f.state != BossFight.State.WINDUP
+	return Row.REEL if BossHurt.parried(f, stance) or open else pose
+
+
 ## The sheet and its line for fence pose `pose` (a missing later sheet falls back a sheet).
 func _sheet_of(pose: int) -> Array:
 	if pose >= FIRST_REEL and _reels != null:
@@ -153,7 +168,17 @@ func draw(ci: CanvasItem, at: Vector2, facing: Vector2, cell_of: Vector2i, tint:
 			* Transform2D(Vector2(flip, 0.0), Vector2.DOWN, Vector2.ZERO)
 		)
 	)
-	ci.draw_texture_rect_region(
-		sheet, Rect2(Vector2(-w * 0.5, -h * FEET_K), Vector2(w, h)), src, tint
-	)
+	var dst: Rect2 = Rect2(Vector2(-w * 0.5, -h * FEET_K), Vector2(w, h))
+	if pose in RIM_ROWS and BossPoseFlag.on():
+		_rim(ci, sheet, dst, src, tint.a)
+	ci.draw_texture_rect_region(sheet, dst, src, tint)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The cell's silhouette in ink, RIM_PX out on eight sides, under the cell itself.
+static func _rim(ci: CanvasItem, sheet: Texture2D, dst: Rect2, src: Rect2, alpha: float) -> void:
+	var ink: Color = BossView.INK_INK
+	ink.a = alpha
+	for i: int in 8:
+		var off: Vector2 = Vector2.from_angle(TAU * float(i) / 8.0) * RIM_PX
+		ci.draw_texture_rect_region(sheet, Rect2(dst.position + off, dst.size), src, ink)

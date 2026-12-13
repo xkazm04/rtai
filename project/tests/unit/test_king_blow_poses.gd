@@ -148,11 +148,17 @@ func test_on_the_throne_each_car_blow_has_his_gesture() -> void:
 		assert_eq(was, family, "%s: a gesture belongs to one family" % id)
 		seen[row] = family
 		assert_eq(KingBlowPoses.row_of(f, false), -1, "%s is the car's, not his feet's" % id)
-	assert_eq(seen.size(), 6, "a shot, the volley, the ram, the shunt, the spin, the gang")
+	assert_eq(seen.size(), 7, "a shot, the volley, the ram, the shunt, the spin, swat, leap")
 	f.attack = f.spec.attacks[&"coin_volley"]
 	var volley: int = KingBlowPoses.row_of(f, true)
 	f.attack = f.spec.attacks[&"coin_shot"]
-	assert_ne(volley, KingBlowPoses.row_of(f, true), "the wide volley is not a single shot")
+	var shot: int = KingBlowPoses.row_of(f, true)
+	assert_ne(volley, shot, "the wide volley is not a single shot")
+	f.attack = f.spec.attacks[&"gang_leap"]
+	var leap: int = KingBlowPoses.row_of(f, true)
+	assert_ne(leap, shot, "round 4: the leap is not a shot")
+	f.attack = f.spec.attacks[&"board_swat"]
+	assert_ne(leap, KingBlowPoses.row_of(f, true), "nor the swat's bellow")
 	f.attack = f.spec.attacks[&"car_spin"]
 	f.state = BossFight.State.RECOVER
 	f.t = 1
