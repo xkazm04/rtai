@@ -197,17 +197,22 @@ Lane-owned files that carry a hook: `project/features/combat/hit_feel/type_spark
 ## Status at the end, stated exactly
 
 <!-- status -->
-This section is a draft written at 04:05 (the session can be cut at any minute); the close replaces it.
-
-- `node tools/tests/run_unit.mjs --changed=main` (03:14, at `b39b5b16b`): the map asks for the full suite (the
-  branch's diff against main holds the LaunchArgs autoload): **7057 passed, 0 failed, 2 skipped**, 265 s.
-  After it: the twelve impact test files, 91 passed, at `5afb2269b`.
-- `node tools/tests/run_scenarios.mjs --changed=main` (03:40, the tree of `0c58ba978`): all 63 scenarios are
-  mapped: **63 passed** (headless). Digests moved: none.
-- `node tools/lint/lint.mjs`: the commit hook's lint passed on every commit (all 21-22 checks); a full lint
-  is run at the close.
+- `node tools/tests/run_unit.mjs --changed=main` (04:20-04:26, at `efcfaf92a`): the map asks for the full suite
+  (the branch's diff against main holds the LaunchArgs autoload): **7069 passed, 0 failed, 2 skipped**; one
+  test FLAKY and green on its rerun, `test_rivet_strip_warm.gd test_a_flat_view_fetches_no_strip` (the rivet
+  lane's; nothing of this lane is in its path). An earlier full run at 03:14: 7057 passed, 0 failed.
+- `node tools/tests/run_scenarios.mjs --changed=main` (04:26-04:37, at `efcfaf92a`): all 63 scenarios are mapped:
+  **63 passed** (headless). Digests moved: none (an earlier run at 03:40: 63 passed).
+- `node tools/lint/lint.mjs` (full, 04:17-04:20): **21 of 22 checks pass. `tool-tests` fails** on 5 tests of
+  `tools/lib/snapshot.test.mjs` (the tooling lane's snapshot leases). Not this lane's and not the code's: the
+  file passes 8 of 8 run alone and fails only under the governor's env (`GTAI_SNAPSHOT_KEEP_MIN=15`, which
+  the machine rules make every runner load). The commit hook's lint (scoped, fast tool tier) passed on every
+  commit of the round.
+- After those runs one test file changed (a guard so `test_impact_stack` also holds once unify's round 2 is
+  merged): the thirteen impact test files, 98 passed, 0 failed, 0 skipped (GUT, headless) at `d480d6d6d`.
 - Under `--n39=on`: Torque (to his defeat), Krump, King, Servo, Kronk duels, the real gauntlet (seeds 1 and
-  2), the foe lab with `--stance=on`: 0 script errors each.
+  2, waves 1-7), the foe lab with `--stance=on`, `film.mjs quest1`: 0 script errors each.
+- `git merge-tree` of this branch against each of the nine lane branches (04:38, at `d480d6d6d`): no conflict.
 <!-- /status -->
 
 ## Takes worth two minutes, best first (`gtai-masters/n39/impact/`)
