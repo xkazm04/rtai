@@ -103,8 +103,8 @@
     2,
     3
    ],
-   "windup_idle": 0.702,
-   "strike_windup": 0.562,
+   "windup_idle": 0.605,
+   "strike_windup": 0.433,
    "recover_idle": 0.742,
    "recover_strike": 0.627
   },
@@ -148,18 +148,6 @@
    "best": 0.493
   },
   {
-   "a": "rivet_punch",
-   "b": "spin_kick",
-   "mean": 0.493,
-   "min": 0.389,
-   "at": [
-    0.493,
-    0.588,
-    0.603
-   ],
-   "best": 0.603
-  },
-  {
    "a": "cross",
    "b": "jab",
    "mean": 0.518,
@@ -170,6 +158,18 @@
     0.351
    ],
    "best": 0.537
+  },
+  {
+   "a": "cross",
+   "b": "spin_kick",
+   "mean": 0.526,
+   "min": 0.409,
+   "at": [
+    0.526,
+    0.614,
+    0.508
+   ],
+   "best": 0.614
   },
   {
    "a": "jab",
@@ -184,16 +184,16 @@
    "best": 0.571
   },
   {
-   "a": "cross",
+   "a": "jab",
    "b": "spin_kick",
-   "mean": 0.573,
-   "min": 0.471,
+   "mean": 0.567,
+   "min": 0.395,
    "at": [
-    0.573,
-    0.576,
-    0.554
+    0.567,
+    0.601,
+    0.415
    ],
-   "best": 0.576
+   "best": 0.601
   },
   {
    "a": "cross",
@@ -208,16 +208,28 @@
    "best": 0.578
   },
   {
-   "a": "jab",
+   "a": "rivet_punch",
    "b": "spin_kick",
-   "mean": 0.611,
-   "min": 0.508,
+   "mean": 0.578,
+   "min": 0.477,
    "at": [
-    0.611,
-    0.609,
-    0.445
+    0.578,
+    0.672,
+    0.581
    ],
-   "best": 0.611
+   "best": 0.672
+  },
+  {
+   "a": "rivet_burst",
+   "b": "spin_kick",
+   "mean": 0.61,
+   "min": 0.463,
+   "at": [
+    0.61,
+    0.6,
+    0.442
+   ],
+   "best": 0.61
   },
   {
    "a": "jab",
@@ -244,18 +256,6 @@
    "best": 0.641
   },
   {
-   "a": "lunge",
-   "b": "spin_kick",
-   "mean": 0.641,
-   "min": 0.473,
-   "at": [
-    0.641,
-    0.735,
-    0.506
-   ],
-   "best": 0.735
-  },
-  {
    "a": "rivet_burst",
    "b": "rivet_punch",
    "mean": 0.641,
@@ -278,18 +278,6 @@
     0.437
    ],
    "best": 0.659
-  },
-  {
-   "a": "rivet_burst",
-   "b": "spin_kick",
-   "mean": 0.69,
-   "min": 0.589,
-   "at": [
-    0.69,
-    0.663,
-    0.513
-   ],
-   "best": 0.69
   },
   {
    "a": "lunge",
@@ -316,6 +304,18 @@
    "best": 0.71
   },
   {
+   "a": "lunge",
+   "b": "spin_kick",
+   "mean": 0.728,
+   "min": 0.515,
+   "at": [
+    0.728,
+    0.803,
+    0.503
+   ],
+   "best": 0.803
+  },
+  {
    "a": "hook",
    "b": "wall_kick",
    "mean": 0.753,
@@ -330,22 +330,22 @@
   {
    "a": "feint",
    "b": "wall_kick",
-   "mean": 0.762,
+   "mean": 0.763,
    "min": 0.718,
    "at": [
-    0.762,
+    0.763,
     0.754,
     0.637
    ],
-   "best": 0.762
+   "best": 0.763
   }
  ],
  "ticks": 3,
  "pair_mean": 0.618,
- "pair_min": 0.389,
- "pair_best_mean": 0.633,
+ "pair_min": 0.395,
+ "pair_best_mean": 0.638,
  "pair_floor": 0.488,
  "pairs_under": 0,
- "windup_idle_mean": 0.684,
- "windup_idle_min": 0.616
+ "windup_idle_mean": 0.673,
+ "windup_idle_min": 0.605
 }

@@ -1,8 +1,8 @@
 {
   "bosses": {
     "king": {
-      "floor": 0.15,
-      "pairs_under": 5,
+      "floor": 0.17,
+      "pairs_under": 4,
       "same": [
         [
           "coin_shot",
@@ -23,7 +23,7 @@
       "pairs_under": 0
     },
     "torque": {
-      "floor": 0.33,
+      "floor": 0.45,
       "pairs_under": 0
     }
   },

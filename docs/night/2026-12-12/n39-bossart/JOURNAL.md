@@ -378,3 +378,14 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
   shoulder plates flown up like wings, the lamps blown white. STRUCK: caved in and folded
   forward, the turret ring knocked off-centre, lamps out, rivets in the air. They win over
   the broken trunk, which stays for a plain parry and a broken stance.
+- Torque's third brief row (image 33, one image for all five facings, a fifth row of the acts
+  sheet): the spin BEFORE the plant, a crane stance on one loaded leg with the other knee out
+  and both elbows tucked. The n38 code pressed the wind to 0.76 of his height, which flattened
+  the new cell (filmed); under the flag it is 0.93. In the meter's clean cells the wind is now
+  a compact coil, the one tell of his that shows no arm.
+- Final meter on the last tree, all five, three ticks (`poses/r2/`): King 0.340 at tick 9
+  (0.416 by the best tick, 5 of 56 under 0.25, least pair 0.20), Servo 0.411, Krump 0.379,
+  Kronk 0.523, Torque 0.618. `floors.json` tightened to it; `floor.mjs` passes all five.
+- Later phases filmed with a strip per blow (Krump 2, Servo 3, Kronk 2, Torque 2 and 3,
+  `humanduel`, `--n39=on`): every row draws, nothing broken. Servo's dive and carpet calls did
+  not come up in those takes: their looks are tested and metered, not filmed.

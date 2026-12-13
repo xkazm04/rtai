@@ -40,7 +40,7 @@ func test_the_sheet_is_the_attack_sheets_grid() -> void:
 
 func test_the_kicks_show_a_leg() -> void:
 	assert_eq(_in(TorqueMoves.SPIN, BossFight.State.ACTIVE), TorqueActs.Act.SPIN_KICK)
-	assert_eq(_in(TorqueMoves.SPIN, BossFight.State.WINDUP), TorqueActs.Act.NONE, "the n38 wind")
+	assert_eq(_in(TorqueMoves.SPIN, BossFight.State.WINDUP), TorqueActs.Act.SPIN_WIND, "a crane")
 	assert_eq(_in(TorqueMoves.WALL_KICK, BossFight.State.ACTIVE), TorqueActs.Act.DIVE_KICK)
 	assert_eq(
 		_in(&"jab", BossFight.State.ACTIVE), TorqueActs.Act.NONE, "a punch is the sheet's own"
@@ -74,7 +74,7 @@ func test_a_cell_is_only_dressed_over_his_own_attack_sheet() -> void:
 	TorqueActs.dress(card, path, TorqueActs.Act.STRUCK)
 	assert_eq(card.texture, TorqueActs.sheet())
 	assert_eq(card.frame_coords, Vector2i(2, int(TorqueActs.Act.STRUCK)), "the same facing column")
-	var room: float = TorqueActs.sheet().get_height() / 4.0 - 256.0
+	var room: float = TorqueActs.sheet().get_height() / float(TorqueActs.ROWS) - 256.0
 	assert_eq(card.offset, Vector2(-190.0, -200.0 - room), "the feet stay on the foot point")
 
 

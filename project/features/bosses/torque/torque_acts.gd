@@ -10,13 +10,16 @@ extends RefCounted
 ## - SPIN_KICK: the spin's live frames, one long straight shin out (the n38 x-tells brief: his
 ##   kicks were drawn with the forearms only);
 ## - DIVE_KICK: the wall-kick coming down, both arms over his head, one hoof pointed at the floor;
-## - STRUCK: the counter-strike folds him double, the pack the highest point.
+## - STRUCK: the counter-strike folds him double, the pack the highest point;
+## - SPIN_WIND: the spin before the plant (the brief's third row): a crane stance on one loaded
+##   leg, the other knee lifted high and out, both elbows tucked over the pack. The n38 code
+##   still turns him to show the pack; this is the body it turns.
 ## No sheet, the thug's placeholder sheets, or the flag off: the n38 cells as before.
 
-enum Act { NONE = -1, RECOIL, SPIN_KICK, DIVE_KICK, STRUCK }
+enum Act { NONE = -1, RECOIL, SPIN_KICK, DIVE_KICK, STRUCK, SPIN_WIND }
 
 const SHEET: String = "res://features/bosses/torque/art/p70/torque_acts.png"
-const ROWS: int = 4
+const ROWS: int = 5
 
 static var _tex: Texture2D = null
 static var _asked: bool = false
@@ -34,6 +37,8 @@ static func act_of(f: BossFight, moves: TorqueMoves) -> Act:
 		return Act.NONE
 	if f.attack.id == TorqueMoves.SPIN and f.state == BossFight.State.ACTIVE:
 		return Act.SPIN_KICK
+	if f.attack.id == TorqueMoves.SPIN and f.state == BossFight.State.WINDUP:
+		return Act.SPIN_WIND
 	if f.attack.id == TorqueMoves.WALL_KICK:
 		var falling: bool = f.state == BossFight.State.WINDUP and moves.kick_leaping(f)
 		return Act.DIVE_KICK if falling or f.state == BossFight.State.ACTIVE else Act.NONE
