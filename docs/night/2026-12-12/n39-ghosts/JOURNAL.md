@@ -284,7 +284,7 @@ On `9bef84d29`: `run_unit.mjs --changed=main` 849 passed, 0 failed; `run_scenari
 --changed=main` 43 of 43 passed with the flag off (no digest moved). Full lint ran 22/22 in
 the hooks of the first two commits, the staged-scope lint in the last two.
 
-## Cycle 7 (00:54-01:12): smoke with the umbrella in other modes, and the bowl's frame again
+## Cycle 7 (00:54-01:10): smoke with the umbrella in other modes, and the bowl's frame again
 
 - Smoke, headless, 240 s each, `--n39=on` alone: `arena --bot=ghosts --ghost=kerf`, `arena
   --bot=ghosts --ghost=dent`, and a boss duel `arena --boss=torque --boss-brain=on --duel-kit=on
@@ -295,3 +295,8 @@ the hooks of the first two commits, the staged-scope lint in the last two.
   Re-filmed (`n39-dent.mp4`, zoom in `dent-n39-bowl-zoom.png`): the third man now carries a
   mark the lane's own victims do not have. It reads at 2x; at 32 px/m and full speed it is a
   flash, which is what an impact should be.
+
+Committed `213949bfe` (01:10). Final check on it: `run_unit.mjs --changed=main` 849 passed,
+0 failed (01:12). The scenarios were not run again: the only code change since `9bef84d29`
+(43 of 43, flag off) is the view-only `dent_bowl_view.gd`. None of my processes is left running;
+no raw `.avi` remains in `build/n39/takes` (330 MB of mp4, stills and logs).

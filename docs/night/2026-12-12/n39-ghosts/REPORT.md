@@ -1,6 +1,7 @@
 # REPORT - n39 lane ghosts (branch `n39-ghosts`, worktree `gtai-wt/n39-ghosts`)
 
-Night n39, 2026-12-12 21:58 to 2026-12-13 01:30. Base `a333ec634`. Everything is behind
+Night n39, 2026-12-12 21:58 to 2026-12-13 01:15. Base `a333ec634`. Head `213949bfe` plus a
+docs-only commit. Everything is behind
 `--souls-n39=on` (off by default, on under `--n39=on`, an explicit `--souls-n39=off` wins).
 
 ## Design note in three lines
@@ -80,7 +81,7 @@ further (waves reached, average bot, all four souls: 5, 5, 3 off and 3, 5, 3 on)
 - `9bef84d29` a soul's answer is one strike: Ohm's forks hold instead of kill; the answering
   body stays solid until its last 10 ticks.
 - `68ecd79f5` this report, the journal, three decision lines.
-- the last commit (see `git log`): the bowl's impact frame made visible (a cream ring on the
+- `213949bfe` the bowl's impact frame made visible (a cream ring on the
   bowled man), and the smoke runs with `--n39=on` in the arena ghost reel and a Torque duel.
 
 Tried and replaced or reduced:
@@ -128,14 +129,15 @@ the squad's existing PANIC (`SquadMind.motion`, `EnemyAgent.enter`, `SquadMind.w
 - Digests moved with the flag off: none. `node tools/tests/run_scenarios.mjs --changed=main`
   on `9bef84d29` (00:43-00:53): 43 of 43 scenarios passed (ghost_attacks, city_replay,
   moves_replay, react_line and the smoke set among them); the same 43 passed on `028575db6`.
+  Not run again on `213949bfe`: the only code change after it is the view-only `dent_bowl_view.gd`.
   With the flag on the sim changes (the row is `sim: true`); no scenario runs flag on.
-- Unit: `node tools/tests/run_unit.mjs --changed=main` on `9bef84d29` (00:42): 849 passed,
-  0 failed, 0 skipped (24 leak-allowlisted scripts, none mine). The lane's own tests: 8 files,
+- Unit: `node tools/tests/run_unit.mjs --changed=main` on `213949bfe` (01:12, and the same on
+  `9bef84d29` at 00:42): 849 passed, 0 failed, 0 skipped (24 leak-allowlisted scripts, none mine). The lane's own tests: 8 files,
   56 tests (`test_kerf_chain`, `test_kerf_chain_plan`, `test_soul_dread`, `test_soul_answer`,
   `test_soul_answer_pay`, `test_dent_bowl`, `test_souls_n39`, `test_soul_ready_view`). The full
   suite was not run (no 20 quiet minutes: the machine sat above its memory cap from 00:26).
 - Lint: full lint 22 of 22 in the pre-commit hook of `c102c23a5` and `028575db6`; the hook's
-  staged-scope lint passed on `2f7c3e26a` and `9bef84d29` (21 and 22 checks).
+  staged-scope lint passed on `2f7c3e26a`, `9bef84d29` and `213949bfe` (21, 22 and 21 checks).
 - Debt: four accepted lines in `tools/debt/accepted.jsonl` (dev code only: `dev_loc` for
   `project/dev/n39_ghosts` and `project/dev/bots`, `lane_named_dev_dirs` for
   `project/dev/n39_ghosts`). No file of the lane is past the 200 line soft cap.
