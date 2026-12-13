@@ -58,6 +58,8 @@ Ranked weakest first on the base. "Stop" is the hit-stop in ticks, "kick" the ca
 | `ed90f46b0` | a boss's stance break holds the frame and he sparks until he is up |
 | `ea14aa48c` | the struck robot's body bends away from the blow |
 | `dceca2afe` | a blade kill keeps its own slash streak under a smaller flare |
+| `1accb97c7` | the plating cap trims only bursts that hold plating (found in the closing review) |
+| (last) | a boss's rows lift with his size: Krump's counter-strike flare sat at his shins, now on his body |
 
 ## Tried and reverted (each is a result)
 
@@ -96,13 +98,29 @@ fx view's own draw), `project/features/combat/react/melee_feel.gd` (offers the v
 `project/features/combat/react/robot_hit_answer.gd` (the plate snap), `project/data/tables/hit_feel.json`
 (3 classes), `project/data/tables/audio_cues.json` (4 cues).
 
+## Status at the end, stated exactly
+
+- `node tools/lint/lint.mjs` (full, 00:56, at `1accb97c7`): all 22 checks pass over 3346 GDScript files.
+- `node tools/tests/run_unit.mjs --changed=main` (00:38, at `dceca2afe`): 1222 passed, 0 failed, 0 skipped (62
+  leak-allowlisted scripts, none mine). After the one later code change (the plating cap) the six impact test
+  files: 36 passed, 0 failed; after the last one (a boss's rows lift with his size, 01:08): 37 passed, 0
+  failed, and the Torque and Krump duels refilmed with 0 script errors. Lint's hook passed on that commit; the
+  full lint and the scenario run were not repeated for it (view-only, flag-gated lines). The full unit suite was not run (no 20 quiet minutes: the governor queued every
+  launch behind a machine at 86-99 % CPU).
+- `node tools/tests/run_scenarios.mjs --changed=main` (00:50, at `1accb97c7`): 49 passed (headless). Digests moved: none.
+- Final tree under `--n39=on` alone, windowed, stage audio attached: Torque duel (4 perfect answers), Krump duel
+  (4), the gauntlet's plain play path and the crowded street take: 0 script errors each.
+- Known-not-mine failures named in the common brief (`test_city_cop_fire`, two `test_city_police_run`) were not
+  reached by `--changed`.
+
 ## Takes worth two minutes, best first (`gtai-masters/n39/impact/`, listed in `frames.json`)
 
 1. `parry_counter_before_after.mp4`: the perfect parry and the counter, at speed and then at quarter speed.
 2. `roll_counter_before_after.mp4`: the perfect roll, the opened boss shorting out, the counter.
 3. `street_crowd_before_after.mp4`: 20 s, 11 robots on Rivet, the same fight frame for frame, 32 px/m.
 4. `robot_hits_before_after.png`, `robot_kills_before_after.png`: claw / pistol / katana on a robot, frames 0-24.
-5. `parry_counter_stills.png`, `stance_break_before_after.png`, `rivet_hard_hit_before_after.png`.
+5. `parry_counter_stills.png`, `stance_break_before_after.png`, `rivet_hard_hit_before_after.png`,
+   `krump_parry_counter_after.png` (the same two beats on a much bigger boss).
 
 ## Calls for the owner
 

@@ -170,3 +170,22 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   frame 0, and the ring's first frame was a thick donut. A blade or claw kill now uses `robot_kill_blade` (flare
   0.75 m for 4 ticks: the streak stays the statement), a round's kill keeps the big one (1.25 m), the ring starts
   thinner. Refilmed: the streak is whole, the fan and the plates follow the cut.
+
+## Close (from 00:33)
+
+- Review of the layer before the last runs: the plating cap trimmed every older burst once it was passed, live
+  chip-less sprays included. It now trims only bursts that hold plating (test added).
+- `node tools/tests/run_unit.mjs --changed=main` at `dceca2afe`: 1222 passed, 0 failed, 0 skipped. After the trim
+  fix the six impact test files again: 36 passed.
+- `node tools/tests/run_scenarios.mjs --changed=main` at `1accb97c7`: 49 passed (headless), no digest moved.
+- `node tools/lint/lint.mjs` (full) at `1accb97c7`: all 22 checks pass over 3346 GDScript files.
+- Final tree under `--n39=on` alone, windowed with the stage audio attached: the Torque duel, a Krump duel (seed
+  2), the gauntlet's plain play path (not the film view) and the crowded street take: 0 script errors each. The
+  street pair's after arm was refilmed on the final build and recut.
+- Krump on film (a much bigger body than Torque): the perfect parry's flare sits at Rivet's guard as it should;
+  the counter-strike's flare is low on him (the contact point is his feet plus 0.9 m). It reads as on him; a lift
+  by the body's size would seat it on the chest.
+- Did it after all (01:07): `ClashWatch.chest` lifts a boss's rows by 0.6 of his radius on top of the row's own
+  lift. Refilmed Krump (tick 521) and Torque (317): the counter's flare is on the body of both. Impact tests: 37
+  passed.
+- `node tools/evidence/cites.mjs` on the report: 14 paths, 14 ok.

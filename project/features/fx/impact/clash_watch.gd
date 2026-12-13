@@ -15,6 +15,8 @@ const PERFECT: StringName = &"perfect"
 const SLIP: StringName = &"slip"
 const RIPOSTE: StringName = &"riposte"
 const OPENING: StringName = &"opening"
+## How far up a boss's body (in radii) his rows lift on top of their own lift_m.
+const BODY_UP: float = 0.6
 const BREAK_BOSS: StringName = &"break_boss"
 const BREAK_ROBOT: StringName = &"break_robot"
 const BREAK_HUMAN: StringName = &"break_human"
@@ -92,7 +94,14 @@ func _on_broke(foe: Fighter) -> void:
 	elif foe != _opened:  # an ordinary stance break (a perfect parry answered a tick ago)
 		if foe.kind == Fighter.Kind.BOSS:
 			_open(foe)
-		clashed.emit(break_kind(foe), foe.pos, dir)
+		clashed.emit(break_kind(foe), chest(foe), dir)
+
+
+## A boss's contact point for a row that lifts from the feet: a big body's chest is higher than
+## a row's fixed lift (Krump's counter-strike flare sat at his shins). Street bodies: their feet.
+static func chest(foe: Fighter) -> Vector2:
+	var up: float = foe.radius_m * BODY_UP if foe.kind == Fighter.Kind.BOSS else 0.0
+	return foe.pos - Vector2(0.0, up)
 
 
 ## What a stance broken by ordinary parries and hits gives: the boss's is the duel's big beat when
@@ -111,7 +120,8 @@ func _open(foe: Fighter) -> void:
 func _on_finished(foe: Fighter, at: Vector2) -> void:
 	_opened = null
 	var dir: Vector2 = arena.rivet.pos.direction_to(foe.pos)
-	clashed.emit(finish_kind(foe), at, dir if dir != Vector2.ZERO else Vector2.RIGHT)
+	var where: Vector2 = chest(foe) if foe.kind == Fighter.Kind.BOSS else at
+	clashed.emit(finish_kind(foe), where, dir if dir != Vector2.ZERO else Vector2.RIGHT)
 
 
 ## A boss's opening answered is the counter-strike (the long held frame). A street finisher can

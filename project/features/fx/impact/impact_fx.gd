@@ -144,7 +144,7 @@ func _drip(now: int) -> void:
 	_drip_tick = now
 	var foe: Fighter = watch.open_foe()
 	if foe != null:
-		land(ClashWatch.OPENING, foe.pos, Vector2.UP.rotated(sin(now * 1.7) * 0.6))
+		land(ClashWatch.OPENING, ClashWatch.chest(foe), Vector2.UP.rotated(sin(now * 1.7) * 0.6))
 
 
 func _on_sprayed(kind: StringName, at: Vector2, dir: Vector2) -> void:

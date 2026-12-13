@@ -126,3 +126,11 @@ func test_a_broken_boss_drips_while_the_stance_book_holds_him_down() -> void:
 	arena.duel.stance.restore(boss.id)  # he is up again
 	arena.tick += 10
 	assert_null(w.open_foe())
+
+
+func test_a_bosss_rows_lift_with_his_size() -> void:
+	var boss: Fighter = Fighter.make(Fighter.Kind.BOSS, 900, Vector2(2.0, 5.0), 300.0)
+	boss.radius_m = 1.5
+	assert_almost_eq(ClashWatch.chest(boss).y, 5.0 - 1.5 * ClashWatch.BODY_UP, 0.001)
+	var guard: Fighter = Fighter.make(Fighter.Kind.GUARD, 3, Vector2(2.0, 5.0), 8.0)
+	assert_eq(ClashWatch.chest(guard), guard.pos, "a street body keeps its own point")
