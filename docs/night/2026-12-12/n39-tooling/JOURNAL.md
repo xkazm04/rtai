@@ -536,3 +536,13 @@ were cut off with the session at about 04:50.
   the file would run its halves in parallel, but `run_tools` runs one file at a time under the governor env
   (`--test-concurrency=1`), which is every run on this machine: no gain here. Left as it is, said in the report.
 - Census after (`run_tools --all --times`, machine at ~50 %): 213 files, 218 s, red 0 (masters `49`).
+
+## 14:00: the director's note on `snapshot.test.mjs`
+
+- Unify and vehicles reported five `tools/lib/snapshot.test.mjs` tests red in a full lint under the governor env
+  (`GTAI_SNAPSHOT_KEEP_MIN=15`). Already fixed on this branch in round 2 (600380e48: the file deletes the variable
+  at load); checked again now with the variable set: 8/8 green. It is red on their trees because `int-n39` does
+  not hold `n39-tooling` yet; merging it fixes every later lane. Answered the director, nothing new to commit.
+- The director is merging into `int-n39` now (unify, vehicles in at 3d3b68fc8). Impact's worktree is back on
+  `n39-impact`. 13:59: 4 finished (rivet, tooling, unify, vehicles); waiting on bossart, foes, gfx, ghosts,
+  impact, squad.
