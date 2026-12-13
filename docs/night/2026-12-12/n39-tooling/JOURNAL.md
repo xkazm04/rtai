@@ -433,3 +433,14 @@ The merged tree is mine to look at first (the lanes merge only at the end). What
 - The third time tonight a variable set for the hook would have reached tests that must not see it
   (`GTAI_DEBT_WORKTREE` after `GTAI_LINT_CACHE_DIR` and `GTAI_SNAPSHOT_KEEP_MIN`): stripped from the tool tests'
   environment before it could bite, and the fixtures now say `own: null` instead of relying on where they run.
+- 03:32 checked what I had written in the debt README ("nine lanes signed"): `git show n39-<lane>:tools/debt/
+  accepted.jsonl` has a 2026-12-13 line for `arena_squad.gd` in bossart, foes, gfx, ghosts, impact, rivet,
+  unify, vehicles and tooling (some two or three), none in squad, which trimmed the file to 200 lines. So nine
+  acceptances for a rise that no longer exists.
+- 03:34 the owner's standing rule is "a Godot window always on the second screen"; forty tools open a window
+  through the launcher and about half did not place it (`dev/run.mjs --windowed`, `film.mjs` for every shot but
+  one). The launcher places it now (`placed`: own `--position`, fullscreen and non-windows left alone;
+  `GTAI_WINDOW_POSITION` for another machine). The bench opts out: its baseline was measured where it opens.
+  Checked that goldens do not care where the window is: `node tools/selftest/run.mjs` with the windows on the
+  1920x1080 second screen: look goldens 11/11 within mean 4 (worst 2.06).
+- 03:40 REPORT.md rewritten as a draft of the whole night (the session can be cut): the 09:30 commands first.
