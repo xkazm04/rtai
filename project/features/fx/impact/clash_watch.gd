@@ -5,7 +5,8 @@ extends RefCounted
 ## (before Duel.parried went out); a perfect answer with no parry is a perfect roll (`slip`);
 ## StanceTally.finished is the counter-strike landing on a boss, a finisher on a street enemy.
 ## Under --duel-stack a boss answers a perfect parry himself (no knock-down, no finisher): the
-## first hit Rivet lands in the window it earned is the `answer`.
+## first hit Rivet lands in the window it earned is the `answer`. A perfect parry outside a boss
+## duel is sized for a crowd (sized()).
 ## The duel can be made after the view (BossDefence.enrol at the boss's mount), so bind() is
 ## called every frame and connects once per duel and per tally.
 
@@ -21,13 +22,6 @@ const RIPOSTE: StringName = &"riposte"
 const OPENING: StringName = &"opening"
 ## How far up a boss's body (in radii) his rows lift on top of their own lift_m.
 const BODY_UP: float = 0.6
-## Rivet's card as drawn (m; about 2.3 m tall in the street view, 2.8 in the boss pitch): its
-## middle above his feet and its half extents plus a margin. A parry's flare sits on its edge
-## toward the attacker (guard_edge), not on his chest.
-const RIVET_MID_M: float = 1.15
-const RIVET_EDGE_M: Vector2 = Vector2(0.9, 1.5)
-## The half extents of the card itself (no margin): on_rivet.
-const RIVET_HALF_M: Vector2 = Vector2(0.6, 1.3)
 const BREAK_BOSS: StringName = &"break_boss"
 const BREAK_ROBOT: StringName = &"break_robot"
 const BREAK_HUMAN: StringName = &"break_human"
@@ -37,14 +31,14 @@ const FINISHER_HUMAN: StringName = &"finisher_human"
 var arena: CombatArena
 var _duel: Duel = null
 var _tally: StanceTally = null
-var _perfect_seen: int = PerfectRead.NEVER
+## The opening came from a perfect answer and its first hit has not landed yet (answers()).
+var _owed: bool = false
+var _earned_seen: int = -1000000
 ## The foe whose blow was last parried (StanceTally.parried comes before Duel.parried).
 var _parried: Fighter = null
 ## The foe a perfect answer opened, while his opening lasts.
 var _opened: Fighter = null
 var _open_tick: int = 0
-## The opening came from a perfect answer and its first hit has not landed yet (answers()).
-var _owed: bool = false
 
 
 func _init(p_arena: CombatArena) -> void:
@@ -68,7 +62,7 @@ func bind() -> void:
 		tally.broke.connect(_on_broke)
 		tally.finished.connect(_on_finished)
 		@warning_ignore_restore("return_value_discarded")
-	if PerfectRead.own_answer(arena) and _fresh_perfect():
+	if PerfectRead.own_answer(arena) and _fresh_earn():
 		_slipped()  # a perfect roll the boss answers himself: no signal, the date moved
 
 
@@ -78,11 +72,27 @@ func bind() -> void:
 func open_foe() -> Fighter:
 	if _opened == null:
 		return null
-	var open: bool = PerfectRead.open(arena, _opened) or arena.tick - _open_tick <= 2
-	if not (_opened.alive() and open):
+	var down: bool = PerfectRead.open(arena, _opened)
+	if not _opened.alive() or not (down or arena.tick - _open_tick <= 2):
 		_opened = null
 		_owed = false
 	return _opened
+
+
+func _on_parried(at: Vector2, back: Vector2) -> void:
+	var perfect: bool = _fresh_earn()
+	if perfect:
+		_open(_parried)
+	clashed.emit(PERFECT if perfect else PARRY, at, back)
+
+
+## The row a parry answers with: a perfect one outside a boss duel (the street's perfect window,
+## or a boss's add) gets the crowd-sized answer.
+func sized(kind: StringName) -> StringName:
+	if kind != PERFECT:
+		return kind
+	var street: bool = _parried != null and _parried.kind != Fighter.Kind.BOSS
+	return PERFECT_STREET if street or PerfectRead.defence(arena) == null else PERFECT
 
 
 ## True once per perfect opening, for the first hit Rivet lands on the foe it opened: the
@@ -95,21 +105,12 @@ func answers(foe: Fighter) -> bool:
 	return true
 
 
-func _on_parried(at: Vector2, back: Vector2) -> void:
-	var perfect: bool = _fresh_perfect()
-	var street: bool = _parried != null and _parried.kind != Fighter.Kind.BOSS
-	if perfect and not street:
-		_open(_parried, true)
-	clashed.emit((PERFECT_STREET if street else PERFECT) if perfect else PARRY, at, back)
-	_parried = null
-
-
 ## A perfect roll with no stance signal behind it (bind's poll): the ring off Rivet's heel.
 func _slipped() -> void:
 	var foe: Fighter = arena.boss
 	if foe == null or not foe.alive():
 		return
-	_open(foe, true)
+	_open(foe)
 	clashed.emit(SLIP, arena.rivet.pos, arena.rivet.pos.direction_to(foe.pos))
 
 
@@ -117,12 +118,13 @@ func _on_broke(foe: Fighter) -> void:
 	var from: Vector2 = arena.rivet.pos
 	var dir: Vector2 = from.direction_to(foe.pos)
 	var own: bool = PerfectRead.own_answer(arena)
-	if not own and _fresh_perfect():  # a perfect roll into the shared opening: no blades met
-		_open(foe, true)
+	if not own and _fresh_earn():  # a perfect roll into the shared opening: no blades met
+		_open(foe)
 		clashed.emit(SLIP, from, dir)
 	elif own or foe != _opened:  # an ordinary break (not the shared opening's own knock-down)
 		if foe.kind == Fighter.Kind.BOSS:
-			_open(foe, false)
+			_open(foe)
+			_owed = false  # a broken stance owes the finisher, not the answer
 		clashed.emit(break_kind(foe), chest(foe), dir)
 
 
@@ -133,25 +135,6 @@ static func chest(foe: Fighter) -> Vector2:
 	return foe.pos - Vector2(0.0, up)
 
 
-## Where a parry's flare is drawn: the edge of Rivet's card toward the attacker (`toward`, unit).
-## The guard point itself is a ground point half a body from his feet: lifted to chest height
-## it is ON his card whenever the attacker stands north of him in the tilted view.
-static func guard_edge(rivet: Fighter, toward: Vector2) -> Vector2:
-	return rivet.pos - Vector2(0.0, RIVET_MID_M) + toward * RIVET_EDGE_M
-
-
-## True when `point` (m, as drawn) lies on Rivet's card: a mark that is not his own does not
-## belong there (a wreck he is standing on shorts under his boots, not on his chest).
-static func on_rivet(rivet: Fighter, point: Vector2) -> bool:
-	var off: Vector2 = (point - rivet.pos + Vector2(0.0, RIVET_MID_M)).abs()
-	return off.x < RIVET_HALF_M.x and off.y < RIVET_HALF_M.y
-
-
-## The contact is met at Rivet's guard (a parry of any timing): its flare goes to guard_edge.
-static func at_guard(kind: StringName) -> bool:
-	return kind in [PARRY, PERFECT, PERFECT_STREET]
-
-
 ## What a stance broken by ordinary parries and hits gives: the boss's is the duel's big beat when
 ## perfect answers are not in play; a street enemy's is small (the finisher is the big one).
 static func break_kind(foe: Fighter) -> StringName:
@@ -160,10 +143,11 @@ static func break_kind(foe: Fighter) -> StringName:
 	return BREAK_ROBOT if foe.machine else BREAK_HUMAN
 
 
-func _open(foe: Fighter, perfect: bool) -> void:
+## Every caller but a plain stance break opens him by a perfect answer: the answer is owed.
+func _open(foe: Fighter) -> void:
 	_opened = foe
 	_open_tick = arena.tick
-	_owed = perfect
+	_owed = true
 
 
 func _on_finished(foe: Fighter, at: Vector2) -> void:
@@ -184,9 +168,9 @@ static func finish_kind(foe: Fighter) -> StringName:
 
 
 ## True once per perfect answer: PerfectRead's date moved since the last one seen.
-func _fresh_perfect() -> bool:
+func _fresh_earn() -> bool:
 	var at: int = PerfectRead.at(arena)
-	if at <= _perfect_seen:
+	if at <= _earned_seen:
 		return false
-	_perfect_seen = at
+	_earned_seen = at
 	return true

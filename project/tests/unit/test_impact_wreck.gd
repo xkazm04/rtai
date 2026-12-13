@@ -166,9 +166,9 @@ func test_a_beat_that_would_sit_on_rivet_s_card_is_dropped() -> void:
 	var host: Node2D = autofree(Node2D.new())
 	var fx: ImpactFx = ImpactFx.attach(host, arena, 32.0)
 	var r: Fighter = arena.rivet
-	assert_true(ClashWatch.on_rivet(r, r.pos + Vector2(0.0, -1.2)), "his chest")
-	assert_false(ClashWatch.on_rivet(r, r.pos + Vector2(1.0, -1.2)), "beside him")
-	assert_false(ClashWatch.on_rivet(r, r.pos + Vector2(0.0, 0.5)), "in front of his boots")
+	assert_true(RivetCard.on_rivet(r, r.pos + Vector2(0.0, -1.2)), "his chest")
+	assert_false(RivetCard.on_rivet(r, r.pos + Vector2(1.0, -1.2)), "beside him")
+	assert_false(RivetCard.on_rivet(r, r.pos + Vector2(0.0, 0.5)), "in front of his boots")
 	fx._on_wreck(&"wreck_short", r.pos + Vector2(0.1, -0.6), Vector2.UP)  # he stands on it
 	assert_eq(fx.bursts.size(), 0)
 	fx._on_wreck(&"wreck_short", r.pos + Vector2(1.4, 0.2), Vector2.UP)

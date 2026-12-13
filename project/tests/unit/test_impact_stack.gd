@@ -138,7 +138,36 @@ func test_a_perfect_parry_of_a_street_enemy_gets_the_crowd_sized_answer() -> voi
 	var w: ClashWatch = _watch(arena)
 	d.own.perfect_at = 12
 	_parry(arena, cop)
-	assert_eq(_seen, [ClashWatch.PERFECT_STREET] as Array[StringName])
-	assert_null(w.open_foe(), "no opening drip in a crowd")
-	_parry(arena, cop)
-	assert_eq(_seen[-1], ClashWatch.PARRY)
+	assert_eq(_seen, [ClashWatch.PERFECT] as Array[StringName], "named perfect")
+	assert_eq(w.sized(ClashWatch.PERFECT), ClashWatch.PERFECT_STREET, "sized for a crowd")
+	assert_eq(w.sized(ClashWatch.PARRY), ClashWatch.PARRY)
+	_parry(arena, _boss(arena))
+	assert_eq(w.sized(ClashWatch.PERFECT), ClashWatch.PERFECT, "a boss gets the whole answer")
+
+
+func test_a_perfect_parry_with_no_boss_duel_at_all_is_the_street_s() -> void:
+	var arena: CombatArena = _arena()
+	var w: ClashWatch = _watch(arena)
+	assert_eq(w.sized(ClashWatch.PERFECT), ClashWatch.PERFECT_STREET)
+	var host: Node2D = autofree(Node2D.new())
+	var fx: ImpactFx = ImpactFx.attach(host, arena, 32.0)
+	fx.watch.bind()
+	fx.watch.clashed.emit(ClashWatch.PERFECT, arena.rivet.pos, Vector2.RIGHT)  # the rivet lane's
+	assert_eq(fx.bursts[0].row.id, ClashWatch.PERFECT_STREET)
+
+
+func test_a_human_held_open_does_not_drip_sparks() -> void:
+	var arena: CombatArena = _arena()
+	var host: Node2D = autofree(Node2D.new())
+	var fx: ImpactFx = ImpactFx.attach(host, arena, 32.0)
+	fx.watch.bind()
+	var cop: Fighter = arena.spawn_guard(arena.rivet.pos + Vector2(1.5, 0.0))
+	arena.tick = ImpactFx.DRIP_TICKS
+	fx.watch._open(cop)
+	fx._drip(arena.tick)
+	assert_false(fx.answered.has(ClashWatch.OPENING))
+	cop.machine = true
+	arena.tick = ImpactFx.DRIP_TICKS * 2
+	fx.watch._open(cop)
+	fx._drip(arena.tick)
+	assert_eq(fx.answered[ClashWatch.OPENING], 1)
