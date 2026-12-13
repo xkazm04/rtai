@@ -473,3 +473,92 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
   `run_scenarios --changed=main` 63 of 63. REPORT.md rewritten for rounds 1-3, `frames.json`
   with round 3's clip and two stills near the top. Nothing of mine running; scratch takes in
   `build/n39/r3/` removed after the keepers were cut.
+
+# Round 4 (verdict)
+
+## Start (18:10)
+
+- Tree clean at `79fecb14a` (int-n39). Approved calls for this lane were all "keep" (the crown,
+  the throw, the cover-up, the hop, King's own chain): nothing of those changes.
+- Round 4 list: (1) Torque's reel and stumble keyed on `BossDuelState.parried_age` / `opened`
+  (unify builds a longer reel in parallel; keyed on `opened` it keeps showing when that lands),
+  read over the parry effects with `--impact`'s small star; (2) King on the throne: the swat vs
+  idle 0.18 and the shot vs leap 0.20; (3) Krump's general small under contact effects; (4)
+  Kronk's head under the HUD bar. Images: 8 for round 4.
+
+## Cycle r4-1 (18:10-): Torque's reel and stumble; the throne's swat and leap; the general
+
+- Filmed Torque under `--n39=on --stance=on --warm-kills=on` (`take.mjs`, `duel` seed 1 and
+  `humanduel` seed 3). Every perfect parry is countered 4-7 ticks later by both bots, so the
+  RECOIL cell (arms flung up in an X) shows 4-7 ticks and STRUCK takes the rest; the duel holds
+  him `opened` 39-56 ticks. The impact lane's star under `--impact` is the small one now: on the
+  held frames his recoil (both arms, head and shoulders) stands clear above the white flare.
+  What covers him is the souls' teal rings during the counter (ghosts lane, not mine).
+- Found while reading the probe: the counter's STRUCK cell and the LOW row ran 42 ticks
+  whatever the fight did, so twice in the `humanduel` take they stood over the first 6-8 ticks
+  of his NEXT tell (states 0 -> 1 at ticks 965, 1115). The doctrine says a tell is never hidden.
+- Built: images 1-3 of 8 (gtai-art/n39-bossart-r4-torque, one row of five facings each, edited
+  from his own recovery cells; all three kept at first try): REEL_A (back on one leg, one gun
+  up, one low behind, a long diagonal), REEL_B (sagging low and wide, knock-kneed, guns
+  dangling to the floor), STUMBLE (a half step back, both guns swung out to one side, the chest
+  open). Acts sheet 5 -> 8 rows (1900 x 2816). `TorqueActs.hurt_act`: through a tell or a blow
+  nothing; counter STRUCK for 24 ticks; a perfect parry RECOIL for 12; then while the duel
+  holds him open (`BossHurt.opened_age`, from `BossDuelState.opened`) or the counter is still
+  on, the reel's two beats of 9 ticks; a plain parry (`BossHurt.turned_age`, from
+  `BossDuelState.parried_age`) the stumble. Keyed on `opened`, not a length: unify's longer
+  reel shows to its end.
+- King on the throne: the swat's car now slews broadside (`KingCarLean.slew`, one hook in
+  `KingBeats.car_dir`: up to 0.6 rad toward the heading that puts the boards' side on Rivet,
+  struck in 12 ticks, home in the recovery). Meter: swat vs idle 0.18 -> 0.295. The leap gets
+  the charge's comet row on the throne (`RIDE_ROW`), so it no longer shares King's bellow with
+  the swat nor his raised arm's outline with a shot, and the car SINKS on its springs under
+  the crouching gang (20 px, springs up as they go). Meter, shot vs leap: 0.183 -> 0.215 (the
+  comet) -> 0.236 (the sink; 0.249 at its best tick; least facing 0.144, an away facing where
+  the comet's cape is short). Swat vs idle 0.295. Pairs under 0.25 by best tick: 5 of 56 (the
+  same shot twice, the shot / volley pair twice, and the shot / leap now 0.249).
+- The general: `KrumpGeneral.hurt_row` (a turned blow or an `opened` hold is REEL; the
+  counter's STRUCK and a broken stance win; never over a tell) and a 4 px brush-ink rim round
+  his REEL, STRUCK, KNEEL and COVER cells so the man of Rivet's size stands out of the white
+  contact flare (film pending).
+- Torque filmed after, same seed (render only: the probe's ticks, states and positions match
+  the base take), then again boss-centred at 48 px/m with `--boss-poses` off | on under
+  `--n39=on`. What shows: on the held frame his RECOIL X stands over the small star where the
+  base has the low cell; after the counter's fold he sprawls in REEL_B and leans in REEL_A
+  where the base stood in an attack cell; the plain parry's stumble swings both guns off to
+  one side; and at the tell after a counter his tell cell shows (the base had him folded).
+  Honest: at this zoom Rivet stands in front of him in most contact frames (they are the same
+  size and the camera looks down Rivet's back), so a good part of every reel is behind Rivet.
+  The images are right; the framing of a clinch is the limit.
+- Debt: the round-4 car test pushed `test_king_car_lean.gd` past 200 lines: moved to its own
+  file (`test_king_car_slew.gd`), no debt line.
+- The general filmed at game zoom (32 px/m, boss-centred, `humanduel` seed 3, `--phase=3`,
+  `--n39=on`, poses off | on; render only, same ticks). One perfect parry in the take (tick
+  525) and its counter. Off: a small green man under the flare. On: thrown back in his REEL
+  inside a dark ink rim, then folded in STRUCK; the rim keeps his outline whole against the
+  white flare and the souls' teal rings (still partly behind Rivet: same size, same clinch).
+  No broken stance came up in the take, so the KNEEL's rim is seen only in tests. Scale left
+  alone: a body that grows when hit reads as a size change, not a reel (DECISION below).
+- King filmed on the throne (`humanduel` seed 3, 1500 ticks, the boss camera, `--n39=on`,
+  poses off | on; same ticks). Three swats, two cannon shots, no leap in this take. Each swat:
+  the car swings from square to a steep diagonal across the street as the chains start to
+  whirl, so the tell has a body the size of the car from its first ticks; it slides home in
+  the recovery. At speed it reads as the driver throwing the car into a drift. The leap's
+  comet and sink are seen in the meter cells only (`poses/r4/`), not in a take.
+- `tools/bossart/floors.json`: King's floor 0.17 -> 0.20 (least pair now 0.23, the shot /
+  volley; the margin of 0.03 as before). `floor.mjs` passes.
+- Kronk's head under the HUD bar (item 4): NOT reproduced on today's tree. Three takes looked at
+  with a strip of the screen's top 200-260 px every 30 frames: the boss camera phase 1, and the
+  owner's desktop arena (no boss camera: desktop's device row has `boss_cam` false, so the view
+  follows Rivet) phase 1 and phase 2, 1500 ticks each, `humanduel` seed 3, `--n39=on`. His head
+  never enters the bar's band; the closest is his crane arm's tip at the start of phase 2,
+  about 10 px under it. Kronk keeps `headroom_m` 6.5 m below the floor's far edge and the boss
+  camera holds `drawn_h_m` 8 m under the bar (`BossCam.hold_top`). The round-2 note came from
+  Krump's suit standing at the top wall. No code change. If it comes back, the owners are
+  unify (`features/bosses/boss_cam.gd`, `boss_body.json`'s `drawn_h_m`, `kronk_tuning.gd`'s
+  `headroom_m`); this lane draws inside the height those give.
+
+## Close (r4)
+
+- Lint 23 of 23 (commit hook, full); `run_unit --changed=int-n39` 190 passed, 0 failed;
+  `run_scenarios --changed=int-n39` 71 of 71. REPORT.md has a `## Round 4` section; round-4
+  takes at the top of `frames.json`. Scratch takes in `build/n39/r4/` deleted; nothing running.

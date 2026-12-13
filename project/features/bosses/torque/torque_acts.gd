@@ -14,12 +14,23 @@ extends RefCounted
 ## - SPIN_WIND: the spin before the plant (the brief's third row): a crane stance on one loaded
 ##   leg, the other knee lifted high and out, both elbows tucked over the pack. The n38 code
 ##   still turns him to show the pack; this is the body it turns.
+## Round 4, the reel (gtai-art/n39-bossart-r4-torque), keyed on the duel's state, not a length:
+## - REEL_A / REEL_B: while a perfect answer still holds him open (BossHurt.opened_age), after
+##   the recoil's first beat or the counter's fold, he staggers: back on one leg windmilling, then
+##   sagging knock-kneed with his guns dangling, a beat each. A longer reel shows as long as it is;
+## - STUMBLE: a plain timed parry knocks him a half step back with his guard thrown open.
+## The hurt cells never stand over a tell or a live blow: those are the fight's information.
 ## No sheet, the thug's placeholder sheets, or the flag off: the n38 cells as before.
 
-enum Act { NONE = -1, RECOIL, SPIN_KICK, DIVE_KICK, STRUCK, SPIN_WIND }
+enum Act { NONE = -1, RECOIL, SPIN_KICK, DIVE_KICK, STRUCK, SPIN_WIND, REEL_A, REEL_B, STUMBLE }
 
 const SHEET: String = "res://features/bosses/torque/art/p70/torque_acts.png"
-const ROWS: int = 5
+const ROWS: int = 8
+## The recoil's beat after a perfect parry, and the counter's fold, before the reel (ticks).
+const RECOIL_TICKS: int = 12
+const STRUCK_TICKS: int = 24
+## Each beat of the reel (ticks): back on one leg, then sagging.
+const REEL_BEAT: int = 9
 
 static var _tex: Texture2D = null
 static var _asked: bool = false
@@ -29,10 +40,9 @@ static var _asked: bool = false
 static func act_of(f: BossFight, moves: TorqueMoves) -> Act:
 	if f == null or not BossPoseFlag.on():
 		return Act.NONE
-	if BossHurt.counter_age(f) >= 0:
-		return Act.STRUCK
-	if BossHurt.perfect_age(f) >= 0:
-		return Act.RECOIL
+	var hurt: Act = hurt_act(f)
+	if hurt != Act.NONE:
+		return hurt
 	if f.attack == null or moves == null:
 		return Act.NONE
 	if f.attack.id == TorqueMoves.SPIN and f.state == BossFight.State.ACTIVE:
@@ -45,11 +55,33 @@ static func act_of(f: BossFight, moves: TorqueMoves) -> Act:
 	return Act.NONE
 
 
+## What the duel's answer does to him now: the counter's fold, the recoil, the reel while a
+## perfect answer holds him open, the stumble of a plain parry; NONE through a tell or a blow.
+static func hurt_act(f: BossFight) -> Act:
+	if f.state == BossFight.State.WINDUP or f.state == BossFight.State.ACTIVE:
+		return Act.NONE
+	var struck: int = BossHurt.counter_age(f)
+	if struck >= 0 and struck < STRUCK_TICKS:
+		return Act.STRUCK
+	var perfect: int = BossHurt.perfect_age(f)
+	if perfect >= 0 and perfect < RECOIL_TICKS:
+		return Act.RECOIL
+	if f.state == BossFight.State.DOWN:
+		return Act.STRUCK if struck >= 0 else (Act.RECOIL if perfect >= 0 else Act.NONE)
+	var open: int = BossHurt.opened_age(f)
+	if struck >= 0 or open >= 0 or perfect >= 0:
+		var age: int = struck - STRUCK_TICKS if struck >= 0 else maxi(open, perfect) - RECOIL_TICKS
+		return Act.REEL_A if (maxi(age, 0) / REEL_BEAT) % 2 == 0 else Act.REEL_B
+	return Act.STUMBLE if BossHurt.turned_age(f) >= 0 else Act.NONE
+
+
 ## The attack sheet's row the duel puts him in, else `row`: the chest open (the low cell) for
 ## the 0.6 s after a turned blow and through the counter-strike (the act cells then take its
 ## place); the tuck when a hit has just glanced off his brace (his guard comes up).
 static func hurt_row(f: BossFight, row: int) -> int:
-	if BossHurt.parried(f, null) or BossHurt.counter_age(f) >= 0:
+	if f.state == BossFight.State.WINDUP or f.state == BossFight.State.ACTIVE:
+		return row  # round 4: his tell is never hidden under a hurt cell
+	if BossHurt.parried(f, null) or BossHurt.counter_age(f) >= 0 or BossHurt.opened_age(f) >= 0:
 		return TorquePose.LOW
 	return TorqueCard.TUCK if BossHurt.guarding(f) else row
 

@@ -89,3 +89,13 @@ func test_a_warmed_kind_is_not_warmed_twice() -> void:
 	w._warm(&"contractor")
 	assert_true(w._warmed.has(&"contractor"))
 	w.free()
+
+
+func test_the_warm_is_on_by_default_and_off_is_the_before() -> void:
+	LaunchArgs.parse([])
+	assert_true(FightWarm.enabled(), "n39 owner verdict: --warm-kills is on by default")
+	LaunchArgs.parse(["--warm-kills=off"])
+	assert_false(FightWarm.enabled())
+	LaunchArgs.parse(["--warm-kills=on"])
+	assert_true(FightWarm.enabled())
+	LaunchArgs.parse()

@@ -1,0 +1,22 @@
+{
+  "doc": "n39 gfx round 4: the sky by place (owner verdict 2026-12-13: dusk per place, day stays the game's default). A place's sky applies under --sky-n39=place or --n39=on when --sky-n39 names no sky of its own (an explicit day|dusk|rain wins). from_block: the gauntlet street block index (0 = the first) from which the place's sky falls; fade_s: how long the grade takes to fall.",
+  "places": [
+    {
+      "doc": "the gauntlet street from its sixth block on (after the first boss wave): night falls as the run pushes east; shop windows and lamp posts light, warehouse blocks stay dark",
+      "fade_s": 4,
+      "from_block": 5,
+      "id": "gauntlet_late",
+      "mode": "gauntlet",
+      "sky": "dusk"
+    },
+    {
+      "doc": "a car chase in the city (today the car reel's chase takes; a mode or quest beat that starts a chase enters this place before the world mounts)",
+      "fade_s": 0,
+      "from_block": 0,
+      "id": "city_chase",
+      "mode": "city",
+      "sky": "dusk"
+    }
+  ],
+  "schema": "gtai.sky_places/1"
+}

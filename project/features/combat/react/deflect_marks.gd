@@ -42,9 +42,18 @@ static func attach(p_arena: CombatArena, path: String = TABLE) -> DeflectMarks:
 func _on_deflected(at: Vector2, back: Vector2) -> void:
 	if not enabled or flash_ticks <= 0:
 		return
-	marks.append(Vector4(at.x, at.y, back.angle(), arena.tick))
+	var on: Vector2 = anchor(at)
+	marks.append(Vector4(on.x, on.y, back.angle(), arena.tick))
 	if marks.size() > KEEP:
 		marks.remove_at(0)
+
+
+## n39 round 4 (`--impact` / `--n39`): the star keeps its size and moves off Rivet's card, out
+## along the round's line (in a clinch it sat on his boots and legs). `at` with the pass off.
+func anchor(at: Vector2) -> Vector2:
+	if not ImpactFlag.on() or arena.rivet == null:
+		return at
+	return RivetCard.clear_of(arena.rivet, at, burst_m * 0.5, ClashKind.boss_of(arena) != null)
 
 
 func draw(ci: CanvasItem, tick: int) -> void:

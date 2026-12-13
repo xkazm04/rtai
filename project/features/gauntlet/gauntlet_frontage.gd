@@ -53,12 +53,12 @@ static func _building(ci: CanvasItem, face: Rect2, front: String, lower: float) 
 	var top: Rect2 = Rect2(face.position - Vector2(0.0, depth), Vector2(face.size.x, depth))
 	var bottom: Rect2 = Rect2(face.position.x, lower, face.size.x, depth)
 	while top.end.y > -34.0:
-		ci.draw_texture_rect(roof, px(top), false, Color(0.83, 0.83, 0.83))
+		ci.draw_texture_rect(roof, px(top), false, RoofLift.roof_grey(0.83))
 		top.position.y -= depth
 	while bottom.position.y < 34.0:
-		ci.draw_texture_rect(roof, px(bottom), false, Color(0.76, 0.76, 0.76))
+		ci.draw_texture_rect(roof, px(bottom), false, RoofLift.roof_grey(0.76))
 		bottom.position.y += depth
-	ci.draw_texture_rect(FRONTS[front], px(face), false)
+	ci.draw_texture_rect(FRONTS[front], px(face), false, RoofLift.front_tone())
 	ci.draw_line(
 		Ink.px(face.position), Ink.px(Vector2(face.end.x, face.position.y)), Ink.CREAM, 3.0
 	)

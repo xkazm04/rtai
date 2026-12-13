@@ -10,7 +10,8 @@ extends RefCounted
 ## - the shunt pitches FORWARD, nose down, and hops on its springs (body_px lifts the whole car);
 ## - the spin rolls from SIDE to SIDE, faster as it winds, then hangs out of the turn;
 ## - the cannon (a shot or the volley) kicks the body back AWAY from where the barrel points;
-## - the gang's swat or leap heels it over TOWARD Rivet, the side they hang off.
+## - the gang's swat or leap heels it over TOWARD Rivet, the side they hang off; round 4: the
+##   swat also slews the car broadside on him (slew), the leap sinks it on its springs.
 ## KingRiderTells poses the gang with it. ZERO with the flag off or off the car.
 
 const SET_TICKS: float = 12.0
@@ -35,6 +36,15 @@ const RECOIL_PX: float = 30.0
 const RAM_SMOKE: float = 0.9
 ## The blow's lean stays through its strike and eases home over this share of the recovery.
 const HOME_K: float = 0.5
+## Round 4, the swat: the driver throws the car broadside, the running boards round to Rivet,
+## this far at most (rad). It stood square through its tell (0.18 against the idle car by the
+## meter): the gang's blow now turns the car's whole body, not only their chains.
+const SWAT_YAW: float = 0.6
+## Round 4, the leap: as the gang crouch to jump the body sinks on its springs under them (the
+## roof drawn this much lower over the wheels, px), and springs up as they go. It shared most of
+## its outline with a single shot (0.20): the shot kicks back, the leap sinks.
+const LEAP: StringName = &"gang_leap"
+const LEAP_SINK_PX: float = 20.0
 
 
 ## The family of the car blow being told, thrown or recovered from now (&"": none).
@@ -82,7 +92,20 @@ static func of(f: BossFight) -> Vector2:
 		&"toss":  # the cannon kicks the body back off its aim, a single shot half as far
 			var wide: float = 1.0 if f.attack.id == VOLLEY else SHOT_K
 			return -f.aim * CANNON_PX * wide * k * (1.4 if live else 1.0)
+	if f.attack.id == LEAP:  # r4: the gang loads its legs, the body sinks; they go, it springs
+		return f.aim * GANG_PX * k + Vector2(0.0, LEAP_SINK_PX * k * (-0.6 if live else 1.0))
 	return f.aim * GANG_PX * k  # the gang's blow: heeled over toward Rivet
+
+
+## The car's drawn heading (`dir`, unit): through the swat it slews toward broadside on Rivet
+## (the side the gang hangs off faces him), up in SET_TICKS, home in the recovery; else `dir`.
+static func slew(f: BossFight, dir: Vector2) -> Vector2:
+	if family(f) != &"decree" or f.attack.id != KingRiderTells.SWAT or f.aim == Vector2.ZERO:
+		return dir
+	var a: float = dir.angle_to(f.aim)  # rotating dir by t leaves a - t
+	var to_side: float = absf(PI * 0.5 - absf(a))
+	var way: float = signf(a) if absf(a) > PI * 0.5 else -signf(a)
+	return dir.rotated((way if way != 0.0 else 1.0) * minf(SWAT_YAW, to_side) * set_k(f))
 
 
 ## The whole car's lift off the street (world px, up the screen): the shunt hops on its springs

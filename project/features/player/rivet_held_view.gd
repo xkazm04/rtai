@@ -80,7 +80,7 @@ func _process(_delta: float) -> void:
 		_back_tank(rig, grip != null and ON_BACK.has(grip.id) and not RivetFrames.owns_weapon(rig))
 	if rig != null and not rig.gun_out:
 		rig.held_shift = Vector2.ZERO
-	if rig == null or not rig.gun_out or not art.has(id) or RivetStrips.hides_held(rig):
+	if rig == null or not rig.gun_out or not art.has(id) or RivetGuardProp.hides(rig):
 		if _sprite != null:
 			_sprite.visible = false
 		if _rag != null:
@@ -101,7 +101,7 @@ func _process(_delta: float) -> void:
 	_feed_smear(rig)
 	_sprite.visible = rig.grip != RigGrip.Kind.THROWN or rig.reload_k < 0.0 or rig.reload_k >= 1.0
 	_sprite.visible = _sprite.visible or RigThrow.lag_frame(rig)  # n7-ranged: cocked, then out
-	_sprite.visible = _sprite.visible and not RivetFrames.owns_weapon(rig)  # d9: the smear only
+	RivetGuardProp.place(rig, _sprite)  # d9: hidden under a drawn weapon; n39: the guard's pincer
 	_light_rag(rig, id)
 	HeldPitchArt.publish_muzzle(_sprite, art.muzzle_px(id))  # the flash (n7), the 55 part faced (d8)
 

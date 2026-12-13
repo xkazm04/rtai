@@ -19,7 +19,8 @@ func step(stage: ArenaStage, tick: int) -> void:
 		_start = deploy.start_tick
 		if _start >= 0:
 			presses[deploy.form] = presses.get(deploy.form, 0) + 1
-			_log(tick, "press %s near=%d alive=%d" % [deploy.form, _near(stage), _alive(stage)])
+			var row: Array = [deploy.form, _near(stage), _alive(stage), _cars(stage)]
+			_log(tick, "press %s near=%d alive=%d %s" % row)
 	_defence(stage.pilot.ghosts.answer, tick)
 	var strike: GhostDeployStrike = deploy.strike
 	if strike.release_tick == tick:
@@ -74,6 +75,27 @@ func _near(stage: ArenaStage) -> int:
 		if foe.alive() and foe.pos.distance_to(spot) <= NEAR_M:
 			n += 1
 	return n
+
+
+## The live car nearest Rivet: its distance, and the hostiles a car bomb there would reach
+## (Dent's blast_radius_m). "car=-" on a stage without cars.
+func _cars(stage: ArenaStage) -> String:
+	if stage.vehicles == null:
+		return "car=-"
+	var rivet: Vector2 = stage.arena.rivet.pos
+	var best: VehicleBody = null
+	for car: VehicleBody in stage.cars():
+		if car.state == VehicleBody.State.WRECK:
+			continue
+		if best == null or car.pos.distance_to(rivet) < best.pos.distance_to(rivet):
+			best = car
+	if best == null:
+		return "car=none"
+	var r: float = stage.pilot.ghosts.deploy.strike.attacks.num(DentStage.GHOST, &"blast_radius_m")
+	var by: int = 0
+	for foe: Fighter in stage.arena.hostiles:
+		by += int(foe.alive() and foe.pos.distance_to(best.pos) <= r)
+	return "car=%.1fm by_car=%d" % [best.pos.distance_to(rivet), by]
 
 
 func _alive(stage: ArenaStage) -> int:

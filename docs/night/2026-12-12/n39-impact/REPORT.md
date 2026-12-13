@@ -333,3 +333,94 @@ street's perfect parry is smaller than a boss's.
    filmed now).
 4. A spin-down sound (a servo whine that falls in pitch needs a new sample or a pitch ramp in the cue player).
 5. Give the gauntlet bot a parry habit (late reads, missed ones), so the street's defence loop is on film.
+
+## Round 4 (owner verdict; Opus 5.5, 2026-12-13 18:10-20:30)
+
+Fresh session on `int-n39` `79fecb14a`. Nobody has played any of this by hand; the films are bots.
+
+### Approved actions
+
+1. **`--warm-kills` on by default** (`8861f11a6`). The row was an `experiment`, and an experiment is on only
+   when it is passed (`FlagRegistry.on` ignores `default`), so the flip is `kind: arm`, `default: on`, and
+   `FightWarm.enabled()` now reads `LaunchArgs.on` (it used to compare the value to "on"). The squad lane's
+   check, rerun (windowed gauntlet, seed 1, wave 1, `--squad-tactics=on --hitch-log`, two runs per arm). The
+   first kill (tick 458) took **43.6 / 50.8 ms game time (wall 53 / 61) with it off**. With it on, two runs
+   stayed under the 25 ms hitch line and a third took 15.7 ms game / 32 ms wall. So the gain holds.
+   - **The "remaining shader compile" is not a compile.** Both arms then hitched at tick 466 (flush 25-43 ms)
+     and tick 574 (flush 30-40 ms). The cause is a dropped rifle being laid beside the settled body:
+     `GroundDropShowcase` measures the body's outline from the kill strip's pixels, read back from the GPU
+     inside the draw. That costs 25 ms for `cop_patrol_smg_stitch.png` (3690 x 2410), and it happened again
+     for the strip's next cell.
+   - **The fix:** `StripReadback` (kills folder) keeps the last strip read under the same flag, with one hook
+     line in `_outline`. A second death on the same strip now reads no pixels, so the tick-574-style hitch is
+     gone. The first read of each strip (about 30 ms) is still there. The real fix is a baked outline table
+     (next).
+2. **One amber fire** (`4715ab222`). I checked the hue of every fire, burn, flame and fx sheet.
+   - **The only vermilion fire left** was the car fire's base sheets (`vehicles/art/p55|p70/fx_fire.png`).
+     `amber_fire.py` is applied in place to those and to `fx/art/fx_fire.png`. That flat sheet was already
+     amber, but it sat exactly on the palette's vermilion gate (r - max(g, b) = 0.314, now 0.302). All three
+     are now pixel-identical to the vehicles lane's `*_amber.png` copies, so `--cars-n39` swaps identical
+     pictures.
+   - **Left alone:** the burn-hit and molotov character strips (their flames are yellow-orange; the vermilion
+     in them is hair and clothing, which the script would turn amber). The code-drawn fires were already
+     `#E9A23B`.
+   - **On film:** amber reads apart from a vermilion aim line and ring, where the old vermilion fire merged
+     into them. The crash reel's car fire with `--cars-n39=off` is amber now, and its ink rim holds on the
+     pavement.
+3. **Held frames and sound:** play first / listen first. I changed nothing.
+4. **One teal ring on a perfect parry.** The ghosts lane has landed it (`f52b641b5` on `n39-ghosts`). I
+   applied that one file for one Kronk take only, then reverted it.
+   - **Two teal rings still land on the perfect beat:** Rivet's closing "paid" ring (with slot ticks) and a
+     dashed teal ring at Kronk's feet. The second is another souls view, not the refund ring the ghosts lane
+     cut.
+   - The King's beat was not refilmed this round.
+
+### Still-weak list
+
+- **The round-turn star (`DeflectMarks`) in a clinch** (`943eca519`). It keeps its 0.7 m size. With
+  `--impact` / `--n39` on, it now moves out along the round's line until it clears Rivet's card plus its
+  margin (`RivetCard.clear_of`, EDGE_M). The streak starts there too.
+  - The foe lab spawns nothing on this tree (every lab, every flag), so I filmed in the gauntlet instead
+    (seed 1, owner's line). At tick 2071, with a cop in a clinch, the star sat on Rivet's hip and collar.
+    Now it sits on the cop's side, where the round came from.
+  - Deflects that were already clear (ticks 1576-1671) are unchanged.
+  - My first try, clearing only the bare card, still touched his arm on film, so I widened it to the
+    margin and refilmed.
+- **The answer on Kronk, filmed** (duel bot, 1800 ticks, 48 px/m): perfect parries at 112, 187, 454, 791,
+  1254 and 1418, answers at 458 and 1258, one boss break at 704, 0 script errors.
+  - The answer reads as a second, heavier cream burst with plates on his chest, four ticks after the flare.
+  - But Kronk stands right behind Rivet in this view, so the answer lands over Rivet's own body. On the King
+    it lands on the car's flank. Not fixed this round.
+
+### Flags, numbers, shared edits, status
+
+- **One command:** `node tools/play/play.mjs`, or the gauntlet with
+  `-- --bot=average --seed=1 --n39=on --stance=on` (`--warm-kills` is now on without the flag; `=off` is the
+  before).
+- **Numbers:** first kill 43.6-50.8 ms -> at most 15.7 ms game time. A second death on the same kill strip:
+  30-35 ms -> no readback. The first readback of a strip: unchanged, about 30 ms.
+- **Shared edits:**
+  - `project/data/tables/launch_flags.json`: the warm_kills row (the approved flip).
+  - `features/combat/weapons/art/ground_drop_showcase.gd`: one hook line; the file is 3 lines shorter.
+  - `features/vehicles/art/p55|p70/fx_fire.png`: the approved recolour.
+  - `tests/unit/test_cars_n39_look.gd`: "amber with the flag only" became "amber by default", with a
+    BC7-texel bound measured from the sheets.
+  - `dev/bench/fight_frames.gd`: a comment.
+- **Digests:** no scenario digest moves (render only; `--warm-kills` is `sim: false`). Close (20:30): `node tools/lint/lint.mjs` all 23 checks pass; `run_unit --changed=int-n39` reached the whole suite (the flag table changed): 7359 passed, 0 failed, 2 skipped; `run_scenarios --changed=int-n39` 71 passed, no digest moved.
+
+### Still weak after round 4
+
+- The first kill-strip readback per strip (about 30 ms when a dropped rifle first lands beside a body). Fix
+  with an outline table baked by a tool.
+- The answer on Kronk lands over Rivet when Kronk is right behind him. `RivetCard.clear_of` could move it
+  too, but the burst follows the struck body, so it needs care.
+- Two teal rings on a boss perfect parry even with the ghosts lane's cut (the dashed ring at the boss's feet
+  is a different souls view). That is the ghosts lane's call.
+- The foe lab spawns nothing on `int-n39` (`seconds: 0` for every lab). That is the foes lane's tool, but it
+  blocks the street clinch take.
+
+### Takes (top of `gtai-masters/n39/impact/frames.json`)
+
+1. `r4_deflect_star_off_rivet_before_after.png`
+2. `r4_kronk_perfect_answer_halfspeed.mp4` (and `r4_kronk_perfect_and_answer_stills.png`)
+3. `r4_one_amber_fire_vs_vermilion.png`

@@ -1,0 +1,29 @@
+king (poses on, 8 facings): wind-up pairs mean 0.346, closest 0; wind-up vs idle mean 0.35, least 0.197
+  by each pair's best of 3 wind-up ticks: mean 0.422, floor 0, pairs under 0.25: 5 of 56
+  blow                 ph  windup/idle  strike/windup  recover/idle  recover/strike
+  board_swat           1   0.295        0.226          0.072         0.332
+  bumper_shunt         1   0.393        0.3            0.391         0.21
+  car_spin             1   0.416        0.436          0.361         0.402
+  coin_shot            1   0.377        0.149          0.341         0.12
+  coin_shot_b          1   0.377        0.149          0.341         0.12
+  coin_toss            2   0.284        0.487          0.313         0.466
+  coin_volley          1   0.419        0.245          0.341         0.179
+  decree_blast         2   0.197        0.492          0.311         0.392
+  duel_slam            2   0.379        0.504          0.397         0.381
+  frenzy_slam          3   0.382        0.489          0.386         0.352
+  gang_leap            1   0.409        0.199          0.335         0.185
+  hunt_ram             1   0.439        0.358          0.359         0.245
+  press_crush          2   0.262        0.43           0.312         0.421
+  press_jab            2   0.331        0.379          0.354         0.284
+  press_jab_b          2   0.246        0.358          0.348         0.28
+  royal_charge         2   0.319        0.478          0.311         0.542
+  turn_sweep           2   0.422        0.663          0.352         0.509
+  closest wind-up pairs (mean over facings at tick 9, least facing, then each sampled tick):
+  coin_shot / coin_shot_b                  0       0       0 0 0
+  press_crush / press_jab_b                0.213   0.172   0.213 0.301 0.254
+  press_jab / press_jab_b                  0.227   0.201   0.227 0.248 0.274
+  coin_shot / coin_volley                  0.229   0.175   0.229 0.23 0.23
+  coin_shot_b / coin_volley                0.229   0.175   0.229 0.23 0.23
+  coin_shot / gang_leap                    0.236   0.144   0.236 0.249 0.247
+  coin_shot_b / gang_leap                  0.236   0.144   0.236 0.249 0.247
+  press_crush / press_jab                  0.239   0.183   0.239 0.364 0.245

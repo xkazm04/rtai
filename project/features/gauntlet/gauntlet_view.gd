@@ -5,6 +5,7 @@ extends CollectCallView
 
 var _street: GauntletStreet
 var _lamps: StreetLampPools = null
+var _sky: StreetSky = null
 
 
 func _init(street: GauntletStreet) -> void:
@@ -20,6 +21,7 @@ func _ready() -> void:
 	_attach_kills()
 	if print_stage != null:  # n39 gfx: lamp pools under --sky-n39=dusk|rain, nothing by day
 		_lamps = StreetLampPools.follow(print_stage.lights, _street)
+		_sky = StreetSky.follow(print_stage.lights, _street, _lamps)  # n39 gfx: dusk by place
 	if blood != null:
 		# The quest's pool hook reads the victim again before the fighter is moved.
 		# With no second lookup, both human blood and machine oil use _locate's free point.

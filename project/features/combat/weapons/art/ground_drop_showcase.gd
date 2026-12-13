@@ -89,10 +89,7 @@ static func sign_x(shot: Vector2) -> float:
 static func _outline(tex: Texture2D, grid: Vector2i, frame: Vector2i) -> PackedVector2Array:
 	var key: String = "%s:%s:%s" % [tex.get_rid(), grid, frame]
 	if not _outlines.has(key):
-		var image: Image = tex.get_image()
-		if image.is_compressed():
-			@warning_ignore("return_value_discarded")
-			image.decompress()
+		var image: Image = StripReadback.image(tex)  # n39 impact: one GPU read a strip (PF-06b)
 		@warning_ignore("integer_division")
 		var size: Vector2i = image.get_size() / grid
 		var bits: BitMap = BitMap.new()

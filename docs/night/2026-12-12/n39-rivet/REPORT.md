@@ -1,4 +1,72 @@
-# n39 rivet: REPORT (rounds 1, 2 and 3)
+# n39 rivet: REPORT (rounds 1 to 4)
+
+## Round 4 (verdict)
+
+The owner approved every call of mine as "keep" (the souls' strike out of duels, 4-tick perfect
+until played, the whiff line, attack out of a held block, the loud collar, the armed heavy-hit
+lean): none of those numbers moved. Round 4 worked my ranked weaknesses, worst first. All new work
+is behind `--rivet-feel` (on under `--n39=on`, `--rivet-feel=off` wins) and render-only. Every
+judgement is from film I looked at; nobody has played it by hand.
+
+| # | Weakness | Before | After (round 4) | Commit |
+|---|---|---|---|---|
+| 1 | His head in the boss pitch | the standing, armed, reload and guard strips drew a slimmer build: helmet 17 % narrower, silhouette 20 % smaller than his walk, run and strike grids at nearly one height; his head grew whenever he moved | every p55 one-row card is drawn x1.15 about its soles (`RivetFit`): one head standing, guarding, walking, striking; the guard's own x1.15 and the fall rows take the same number | `7e71707c4` |
+| 2 | Guard and deflect with a weapon out | the weapon vanished for the bare-claw guard (the arena stows any weapon while the guard blocks) | a **blade** stays: its own painted part rides the guard pose's pincer (lift, crouch, cross-block raised, perfect deflect thrown out); a **gun** is still stowed (see below) | `f2744ea30` |
+| 3 | Counter stance and blades under the beats, never filmed | - | filmed in the street, staged: bare stance and heavy hit read; with a katana the stance was only a collar glow, now the crouch holds the blade raised; the heavy hit keeps his katana cell | `d8c243ef7` |
+| 4 | The claw chain's idle frame after a finisher; the guard sheet's own scale | with a gun carried, the gun's aim cell came back for 15 frames between two chained finishers (a finisher cuts the sim's swing short while his drawn claw runs on) | the claw keeps the stage while its drawn strike runs: follow-through, run, next finisher. The guard's own factor went in #1 | `6e927e83a` |
+| 5 | `--n39=on` implies `--stance=on`: a real wave | - | two real gauntlet runs (the shipped bot, guard on blows, seeds 3 and 5) under `--n39=on --stance=on --warm-kills=on`: 2 and 4 perfect parries, the deflect row reads under the impact layer's held frames, a perfect parry opened a cop and a finisher chain followed | (film only) |
+
+**1. Which size is his (DECISION).** A census of every sheet (helmet = the 90th-percentile chord of
+the top fifth of each figure; silhouette = the square root of its area; sheet px at one drawn
+scale): p55 standing strip helmet 50 / silhouette 81, guard 50, armed strips 51-56; walk8 59 / 97,
+run8 58, armed walk grids 60; heights 159 against 165. In the street (p70) every sheet agrees
+(helmet 73-78). Converted to one unit, the p55 grids sit 5 % over the street, the p55 strips 13 %
+under. So the grids are his size (and most of a duel's screen time); the strips come up x1.15
+(previewed at 1.0 / 1.10 / 1.14 / 1.17 beside the walk cell: the helmet within 2 %, the strips'
+longer legs then stand about 10 % taller, which reads as one robot on film). Implemented as a draw
+scale on the card, not as a texel density: `RivetRes.of` also maps the muzzle, foot-pad and recoil
+tables in sheet px, and every published point is card-local. Rejected: shrinking the grids (smaller
+than the street), an anisotropic stretch (an oval helmet), regenerating ~100 strips (no budget).
+
+**2. Why a blade keeps its weapon and a gun does not.** Tried first, his own armed cells (code poses
+on existing parts): a gun's reload pose reads as a reload and is a paler, taller sheet; a blade's
+wind-up cell reads as the strike's tell and snaps his facing from his back to profile. Both filmed
+worse than the bare guard and were reverted. What works is the held part (the weapon's painted
+sprite in `RivetHeldView`) in the guard pose's pincer, from a table per pitch, row and facing read
+off the sheets, with its paper rim hidden and a rust tint (the parts are painted pale for the old
+top-down look). For a gun, the street's held part is a top-down view: raised in the pincer it read
+as a canister. The guard also holds his fire, so a stowed gun says "no shooting now". No images
+generated (0 of 8): armed gun cells would be one generated sheet per grip class; that is a call.
+
+**Takes** (`gtai-masters/n39/rivet`, `frames.json` round 4 first): `r4_one_size_boss_pitch_slow_before_after.mp4`,
+`r4_blade_guard_slow_before_after.mp4`, `r4_street_wave_perfect_to_finisher.mp4`,
+`r4_counter_stance_and_hit_street.mp4`, plus four stills.
+
+**Shared edits (round 4).** `features/arena/arena_rigs.gd`: `_gun_shown` asks `RivetGuardProp.stows`
+(a raised guard keeps a wielded blade; 2 lines replaced by 2), and one added line keeps the claw
+pose while his drawn claw strike runs (`RivetGuardProp.claw_clip`); the file went 296 -> 297
+lines (accepted in `tools/debt/accepted.jsonl`, 3 lines short of the cap). Everything else is in my
+row: `features/characters/rivet_fit.gd`, `rivet_guard_prop.gd` (new), `rivet_frames.gd` and
+`rivet_thrust.gd` (the card scale lines), `features/player/move_cells.gd`, `player_guard_pose.gd`,
+`rivet_held_view.gd`, `rivet_beats_view.gd`, `project/dev/rivet_motion/frame_grab.gd` (new staging:
+`GTAI_GRAB_PERFECT`, and a cell log without pngs).
+
+**Gates (round 4).** On the tree at `6e927e83a` (only this report and the journal changed after): `node tools/lint/lint.mjs` 23 of 23; `node tools/tests/run_unit.mjs --changed=int-n39` 7362 passed, 0 failed, 2 skipped; `node tools/tests/run_scenarios.mjs --changed=int-n39` 71 passed with flags off, **no digest moved** (round 4 is render-only and off by default). Full unit suite not run (the director runs it on the merge).
+
+**Still weak.**
+- Guns under the guard: still stowed (the base's behaviour). Armed guard cells for guns need
+  generated art per grip class (one hand, long gun, shoulder); I did not spend the 8 images on it
+  because three cells per gun class still would not match each weapon's look.
+- The blade in the pincer is a part over a painted cell: no ink line of its own, and it is
+  thinner and flatter than the blades his eq cells draw. It reads at play zoom; close up it is a prop.
+- The p55 pincer anchors are measured off the sheets but not filmed (the arena take runs its own
+  Rivet bot and the loadout did not come out in the staged run).
+- The standing strips are about 10 % taller than the grids now (their legs are longer): a true
+  repack would need regenerated strips.
+- In a real wave the perfect parry is crowded: the base's 8-point parry star on his legs (the
+  impact lane's seam), the souls' ring, debris passing over him.
+- After an ordinary claw swing he shows his idle cell while the sim's recovery runs (n33's reel-in:
+  the drawing follows the sim). Left as decided.
 
 Nobody has played any of this by hand. Every judgement below is from film I looked at, frame by
 frame and at the game's own zoom, and from bot runs.

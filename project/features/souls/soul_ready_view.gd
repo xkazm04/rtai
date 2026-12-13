@@ -4,6 +4,8 @@ extends Node2D
 ## soul's drop cooldown ends a teal ring opens out from him (the paid defence's ring closes in:
 ## in = the souls took it, out = one is back), with one short tick mark per slot of the soul
 ## that returned, so two returning together read as two. View only; a child of GhostDeployView.
+## Round 4 (the impact lane's ask, approved): a soul brought back by a paid defence's refund opens
+## no ring; that tick keeps one teal ring, the paid one closing in ("the souls paid").
 
 const RING_TICKS: int = 22
 const RING_TO_M: float = 1.5
@@ -20,8 +22,9 @@ var _seen: int = -1
 func _process(_delta: float) -> void:
 	var tick: int = host.stage.tick
 	if tick != _seen:
+		var refund: bool = by_refund(host.stage.pilot.ghosts.answer.paid_tick, _seen, tick)
 		_seen = tick
-		_watch(host.stage.pilot.ghosts.deploy.cooldowns, tick)
+		_watch(host.stage.pilot.ghosts.deploy.cooldowns, tick, refund)
 	visible = _back_tick >= 0 and ring_k(tick - _back_tick) > 0.0
 	if visible:
 		queue_redraw()
@@ -30,6 +33,11 @@ func _process(_delta: float) -> void:
 ## 1 on the tick a soul came back, 0 after RING_TICKS.
 static func ring_k(age: int) -> float:
 	return clampf(1.0 - float(age) / RING_TICKS, 0.0, 1.0) if age >= 0 else 0.0
+
+
+## True when a paid defence (its refund) fell in the ticks since the last look (seen, tick].
+static func by_refund(paid_tick: int, seen: int, tick: int) -> bool:
+	return paid_tick >= 0 and paid_tick > seen and paid_tick <= tick
 
 
 ## The slots (0-3, GhostAttacks.GHOSTS order) whose cooldown ended since the last look.
@@ -45,9 +53,9 @@ static func returned(
 	return out
 
 
-func _watch(cooldowns: Dictionary[StringName, int], tick: int) -> void:
+func _watch(cooldowns: Dictionary[StringName, int], tick: int, refund: bool) -> void:
 	var back: PackedInt32Array = returned(_cooling, cooldowns)
-	if not back.is_empty():
+	if not back.is_empty() and not refund:
 		_back_tick = tick
 		_slots = back
 	_cooling.clear()

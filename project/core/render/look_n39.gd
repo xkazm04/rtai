@@ -1,8 +1,9 @@
 class_name LookN39
 extends RefCounted
-## Night n39 gfx: the one switch of the lane's look work (`--look-n39=on`, also on under the
-## umbrella `--n39=on` unless `--look-n39=off` says otherwise). Render only: nothing behind it
-## reads or changes sim state. Off (the default) is the game as it was.
+## Night n39 gfx: the one switch of the lane's look work. Default ON since the round-4 verdict
+## (2026-12-13, the row is an arm): `--look-n39=off` is the before, and wins over `--n39=on`.
+## Render only: nothing behind it reads or changes sim state. asked(): the round-4 additions,
+## which need the look asked for by name (`--look-n39=on`) or by the umbrella `--n39=on`.
 
 const FLAG: String = "--look-n39"
 const UMBRELLA: String = "--n39"
@@ -11,6 +12,7 @@ const UMBRELLA: String = "--n39"
 static var forced: int = -1
 ## The launch flags' answer, read once (flags do not change in a run; shadows ask every frame).
 static var _read: int = -1
+static var _asked: int = -1
 
 
 static func on() -> bool:
@@ -22,6 +24,19 @@ static func on() -> bool:
 			decide(own, LaunchArgs.on(UMBRELLA), LaunchArgs.has(FLAG), LaunchArgs.value(FLAG))
 		)
 	return _read == 1
+
+
+## The look asked for by name or by the umbrella (not only by its default): the gate of work
+## added after the default flip, so the default stays what was measured.
+static func asked() -> bool:
+	if forced >= 0:
+		return forced == 1
+	if _asked < 0:
+		var named: bool = LaunchArgs.has(FLAG)
+		var value: String = LaunchArgs.value(FLAG)
+		var own: bool = named and value != "off"
+		_asked = int(decide(own, LaunchArgs.on(UMBRELLA), named, value))
+	return _asked == 1
 
 
 ## The rule on plain values: the lane flag on, or the umbrella on and no explicit `=off`.

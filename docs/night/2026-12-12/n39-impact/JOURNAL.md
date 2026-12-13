@@ -522,3 +522,69 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   digest moved. `merge-tree` against all nine lanes: clean. REPORT rewritten for the whole night,
   `frames.json` rewritten best first (26 entries, round 3 marked). Nothing of mine running; tree clean after
   this commit.
+
+# Round 4 (verdict)
+
+Opus 5.5, fresh session, 2026-12-13 18:10, on `int-n39` `79fecb14a`, tree clean. Approved for this lane:
+(1) `--warm-kills` on by default, (2) one amber fire for the whole game, (3) held frames and sound: play /
+listen first, change nothing, (4) one teal ring on a perfect parry is the ghosts lane's cut; I keep the flare
+and the deflect. Then the still-weak list: `DeflectMarks` on Rivet's legs in a clinch (move the anchor, keep
+the size), the answer on Kronk unfilmed.
+
+## R4 cycle 1 (18:10-18:55): `--warm-kills` on, the second stutter found, one amber fire
+
+- **Warm kills on.** The row's `default` was "off" and its kind `experiment`; `FlagRegistry.on` answers an
+  experiment only when passed and ignores `default`, and `FightWarm.enabled()` compared the value to "on".
+  So the flip is: row `kind: arm`, `default: on`, and `enabled()` reads `LaunchArgs.on`. Measured with the
+  squad lane's line (windowed gauntlet, seed 1, wave 1, `--squad-tactics=on --hitch-log`), two runs an arm:
+  the first kill, tick 458: off 43.6 / 50.8 ms game (wall 53 / 61) -> on: not over the 25 ms hitch line in
+  two runs, 15.7 ms game / 32 ms wall in a third. Holds.
+- **The "shader compile" of the first death's draw is not one.** Both arms then hitch at tick 466 (flush 25-43
+  ms, 1 pipeline) and tick 574 (flush 30-40 ms). A probe in `GroundDropShowcase._outline`: the dropped rifle
+  is laid beside the settled body, whose outline is measured from the kill strip's PIXELS, read back from
+  the GPU in the draw: `cop_patrol_smg_stitch.png` (3690 x 2410) `get_image` 25 ms, outline 30 ms, at frame
+  471; the same strip again for its next cell at frame 585. `StripReadback` (kills folder) keeps the last
+  strip read under `--warm-kills` (one image), hooked in `_outline` with one line (the shared file shrinks by
+  three). The first read stays: the full fix is a baked outline table (named in the report). Rejected: a
+  worker-thread read (not thread-safe here), reading every kill strip at load (25 ms each).
+- **One amber fire.** Hue survey of every fire / burn / flame / fx sheet: the only vermilion fire left is
+  the car's base pitch sheets (`vehicles/art/p55|p70/fx_fire.png`, hue 10). `features/fx/art/fx_fire.png` was
+  already amber (255,175,48), but exactly on the palette's vermilion gate (r - max(g, b) = 0.314); the
+  script moves it to 178 (0.302). `amber_fire.py` applied in place to the three: each is now pixel-identical
+  to the vehicles lane's `*_amber.png` copy, so `--cars-n39` swaps identical pictures. The vehicles test
+  "amber with the flag only" became "amber by default". Burn-hit / molotov character strips left: their
+  flames are yellow-orange, the vermilion there is auburn hair and a maroon jacket the script would shift.
+  Code-drawn fires were already `#E9A23B`.
+- Tools note: `foe_lab` spawns nothing on this tree (every lab, warm on or off, `--new-foes=on` too:
+  `seconds: 0`, no tells): the R3 clinch take cannot be repeated with it. The foes lane's tool, not mine;
+  filmed the round turns in the gauntlet instead (seed 1, deflects at ticks 1078, 1576, 1584, 1623, 1671, 2071).
+
+## R4 cycle 2 (19:00-19:45): the round-turn star off Rivet in a clinch
+
+- Gauntlet seed 1 under the owner's line (`--n39=on --stance=on --warm-kills=on`), deflects found with a
+  probe at ticks 1078, 1576, 1584, 1623, 1671, 2071. At 1576-1671 the cream star is already ~2 m east,
+  clear of him (unchanged by the fix, checked frame for frame). At 2071 a cop is in a clinch north-west:
+  the star lay on Rivet's hip and collar edge.
+- `RivetCard.clear_of(rivet, point, radius, tall)`: walks the point out from his feet in 5 cm steps until the
+  star's disk clears his card plus margin (EDGE_M; HALF_M alone left it touching his arm on film, so the
+  first try was refilmed). `DeflectMarks.anchor` uses it with the pass on; the streak starts there too, so
+  the return still runs along the round's line. Same size.
+- Film (before = the anchor forced off, same build): `r4_deflect_star_off_rivet_before_after.png` (top before,
+  bottom after, ticks 2071-2077): the star now sits on the cop's side, where the round came from, and
+  Rivet's body is clear. The small amber outline star on his legs in those frames is another mark (the
+  stance parry star, already the small one with the pass on).
+- Amber still: `r4_one_amber_fire_vs_vermilion.png`: the old vermilion car fire against a vermilion aim line
+  and ring (they merge), the amber one against the same (it reads apart), and the crash reel's burning car
+  with `--cars-n39=off` (amber now; the ink rim holds on the pale pavement).
+
+## R4 cycle 3 (19:45-20:30): Kronk's answer on film, and the close
+
+- Kronk, duel bot, 1800 ticks, 48 px/m, `--n39=on --warm-kills=on`, with the ghosts lane's one-ring file
+  (`f52b641b5`) applied for this take only (reverted after): perfect 112/187/454/791/1254/1418, answer 458 and
+  1258, break_boss 704, 0 script errors. The answer reads (a heavier cream burst with plates on his chest
+  four ticks after the flare), but he stands right behind Rivet, so it lands over Rivet's own body. Two teal
+  rings still come on the perfect beat: Rivet's closing "paid" ring and a dashed ring at Kronk's feet (a
+  different souls view). Masters: `r4_kronk_perfect_answer_halfspeed.mp4`, `r4_kronk_perfect_and_answer_stills.png`.
+- Close: lint 23/23; `run_unit --changed=int-n39` 7359 passed, 0 failed, 2 skipped (it reached the whole
+  suite through the flag table); `run_scenarios --changed=int-n39` 71 passed, no digest moved. Takes,
+  frame dumps and staged copies deleted. REPORT has a `## Round 4` section; frames.json has round 4 on top.
