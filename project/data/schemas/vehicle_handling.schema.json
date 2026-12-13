@@ -93,6 +93,11 @@
       "additionalProperties": {
         "additionalProperties": false,
         "properties": {
+          "brake_yaw": {
+            "maximum": 1.5,
+            "minimum": 1,
+            "type": "number"
+          },
           "corner_grip": {
             "maximum": 4,
             "minimum": 0.5,

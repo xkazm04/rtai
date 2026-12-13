@@ -28,11 +28,18 @@ const SMOKE: Color = Color(0.949, 0.91, 0.835, 0.5)
 ## palette.json `vermilion` (#E8502A): a braking car is a hazard (red is blood only).
 const LAMP: Color = Color(0.91, 0.314, 0.165, 1.0)
 const LAMP_GLOW: Color = Color(0.91, 0.314, 0.165, 0.3)
+## The lamp's glow prints as two flat discs behind it (inner, outer radius in m; no gradient).
+const GLOW_R_M: Vector2 = Vector2(0.3, 0.62)
+const GLOW_BACK_M: float = 0.26
+## A stalled cruiser steams off its bonnet: a pair of puffs every STEAM_EVERY frames.
+const STEAM_EVERY: int = 5
 ## The tail lamps in the car frame (m, nose along +x) and their size.
 const LAMP_AT: Vector2 = Vector2(-2.22, 0.62)
 const LAMP_SIZE_M: Vector2 = Vector2(0.16, 0.42)
 
 var service: VehicleService = null
+## What the cars cast on the light layer (headlights, sirens, the fuse's flicker).
+var lamps: VehicleLamps = VehicleLamps.new()
 var _at: PackedVector2Array = PackedVector2Array()
 var _vel: PackedVector2Array = PackedVector2Array()
 var _born: PackedInt32Array = PackedInt32Array()
@@ -74,6 +81,9 @@ func _process(_delta: float) -> void:
 	if service == null:
 		return
 	advance(service.cars)
+	if lamps.lights == null and get_parent() is VehicleView:
+		lamps.lights = (get_parent() as VehicleView).fire.lights
+	lamps.observe(service)
 	queue_redraw()
 
 
@@ -85,6 +95,10 @@ func advance(cars: Array[VehicleBody]) -> void:
 		var gain: float = v - _was_v.get(b.id, v)
 		_was_v[b.id] = v
 		var rear: Vector2 = b.pos - b.head * REAR_M
+		if _stalled(b):
+			if _frame % STEAM_EVERY == 0:
+				_puffs(b, b.pos + b.head * 1.9, Vector2(0.0, -0.012))
+			continue
 		if b.state != VehicleBody.State.WRECK and v < LAUNCH_V and gain > LAUNCH_GAIN:
 			if _frame % LAUNCH_EVERY == 0:  # pulling away hard: the rear tyres smoke
 				_puffs(b, rear, -b.head * LAUNCH_DRIFT)
@@ -97,6 +111,10 @@ func advance(cars: Array[VehicleBody]) -> void:
 			continue
 		_last[b.id] = rear
 		_puffs(b, rear, b.vel * DRIFT)
+
+
+func _stalled(b: VehicleBody) -> bool:
+	return service != null and service.night != null and service.night.pursuit.stalled(b.id)
 
 
 ## One puff off each rear wheel of `b`, drifting at `vel` metres a frame.
@@ -133,6 +151,7 @@ func _lamps(b: VehicleBody, ppm: float) -> void:
 	for side: float in [-1.0, 1.0]:
 		var c: Vector2 = Vector2(LAMP_AT.x, LAMP_AT.y * side) * ppm
 		var half: Vector2 = LAMP_SIZE_M * ppm * 0.5
-		draw_rect(Rect2(c - half * 2.2, half * 4.4), LAMP_GLOW)
+		draw_circle(c - Vector2(GLOW_BACK_M, 0.0) * ppm, GLOW_R_M.y * ppm, LAMP_GLOW)
+		draw_circle(c - Vector2(GLOW_BACK_M * 0.5, 0.0) * ppm, GLOW_R_M.x * ppm, LAMP_GLOW)
 		draw_rect(Rect2(c - half, half * 2.0), LAMP)
 	draw_set_transform_matrix(Transform2D.IDENTITY)

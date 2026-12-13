@@ -6,8 +6,9 @@ extends RefCounted
 ## the quarter instead. The FLANK passes him on the open side, pulls in BOX_M ahead of his nose
 ## and slows (the box). Either rounds a slow car's flank and stops across its nose (the pin),
 ## and stops pushing once it stands jammed against his stopped car. Each eases off after a hit,
-## brakes for a bend on the trail, keeps its closing speed to what the gap allows and steers
-## round traffic (VehiclePursuitAvoid). No trig in the state, no draws: a replay reproduces it.
+## follows the trail (VehiclePursuitTrail), keeps its closing speed to what the gap allows and
+## steers round traffic (VehiclePursuitAvoid). No trig in the state, no draws: a replay
+## reproduces it. It leaves the trail only for a car it can see on its own street.
 
 enum Role { TAIL, FLANK }
 
@@ -24,9 +25,7 @@ const CLOSE_PER_M: float = 0.35
 const TOUCH_M: float = 5.0
 const BACKOFF_TICKS: int = 80
 const REACH_M: float = 5.0
-const BEND_AHEAD: int = 5
-const BEND_CROSS: float = 0.3
-const BEND_MPS: float = 9.0
+const ALIGN_COS: float = 0.7
 ## The PIT: from PIT_FROM m/s the tail takes the slot PIT_BACK_M behind his centre and
 ## PIT_SIDE_M out, and once in it (SLOT_M along) turns in for PIT_TICKS.
 const PIT_FROM: float = 10.0
@@ -34,6 +33,7 @@ const PIT_BACK_M: float = 2.0
 const PIT_SIDE_M: float = 2.3
 const SLOT_M: float = 1.5
 const PIT_TICKS: int = 26
+const PIT_EASE: int = 45  ## after a PIT it drops back this long even from a car it has stopped
 ## The box: the flank passes PASS_SIDE_M out, pulls in BOX_M ahead and drives BOX_SLOW slower.
 const PASS_SIDE_M: float = 3.0
 const BOX_M: float = 8.0
@@ -78,17 +78,19 @@ func stick(
 		throttle = 0.0
 		handbrake = true
 		return
+	if b.speed() - p.speed() > CLOSE_MPS + gap * CLOSE_PER_M:
+		throttle = -1.0  # closing too fast for the gap (he braked, he spun): never a T-bone
+		return
 	if tick < _pit_until.get(b.id, 0):
-		throttle = 1.0  # turning in on his tail: nothing eases it
+		throttle = 1.0  # turning in on his tail
 		return
 	if absf(steer) > 0.9 and vf > 15.0:
 		throttle = -0.4  # a corner on the trail: slow for it
-	if b.speed() - p.speed() > CLOSE_MPS + gap * CLOSE_PER_M:
-		throttle = -0.6  # closing too fast for the gap: a shunt, not a wreck
 	var shunt: bool = role == Role.TAIL and p.speed() >= PIN_MPS and p.speed() < PIT_FROM
 	if shunt and gap < TOUCH_M and tick >= _backoff.get(b.id, 0):
 		_backoff[b.id] = tick + BACKOFF_TICKS  # it hit him: drop back before the next one
-	if tick < _backoff.get(b.id, 0) and p.speed() >= PIN_MPS:
+	var since_pit: int = tick - _pit_until.get(b.id, -PIT_EASE)
+	if tick < _backoff.get(b.id, 0) and (p.speed() >= PIN_MPS or since_pit < PIT_EASE):
 		throttle = minf(throttle, -0.3)
 	var around: Vector2 = VehiclePursuitAvoid.around(b, svc, Vector2(steer, throttle))
 	steer = around.x
@@ -113,9 +115,18 @@ func _aim(
 	var d: float = to.length()
 	var near: float = FLANK_M if role == Role.FLANK else RAM_M
 	var pitting: bool = pu.tick < _pit_until.get(b.id, 0)
-	var easing: bool = pu.tick < _backoff.get(b.id, 0) and p.speed() >= PIN_MPS
-	if not pitting and (d > near or easing):
-		return _on_trail(pu, b, p)
+	var since_pit: int = pu.tick - _pit_until.get(b.id, -PIT_EASE)
+	var easing: bool = (
+		pu.tick < _backoff.get(b.id, 0) and (p.speed() >= PIN_MPS or since_pit < PIT_EASE)
+	)
+	# it leaves the trail only for a car it can see on its own street (never through a block)
+	var same_street: bool = p.speed() < PIN_MPS or b.head.dot(p.head) > ALIGN_COS
+	var open: bool = d <= near and same_street and VehiclePursuit.clear(svc, b.pos, p.pos)
+	if not pitting and (not open or easing):
+		var next: Vector4 = VehiclePursuitTrail.next(pu, b, p, svc)
+		_entry = next.z
+		_pilot.reach_m = next.w
+		return Vector2(next.x, next.y)
 	pu.cursor[b.id] = pu.trail_end()
 	var right: Vector2 = Vector2(-p.head.y, p.head.x)
 	if p.speed() < PIN_MPS:
@@ -127,20 +138,6 @@ func _aim(
 	var side: float = 1.0 if p.head.cross(-to) >= 0.0 else -1.0
 	var lead: float = d / maxf(b.speed(), 8.0)
 	return p.pos + p.vel * lead - p.head * 1.6 + right * side * 0.9
-
-
-## The next point of his trail (his own position past its end), slowing for a bend.
-func _on_trail(pu: VehiclePursuit, b: VehicleBody, p: VehicleBody) -> Vector2:
-	var i: int = pu.cursor[b.id] - pu.dropped
-	while i < pu.trail.size() and (i < 0 or pu.trail[i].distance_to(b.pos) < REACH_M):
-		i += 1
-	pu.cursor[b.id] = i + pu.dropped
-	if i >= pu.trail.size():
-		return p.pos
-	var far: Vector2 = pu.trail[mini(i + BEND_AHEAD, pu.trail.size() - 1)] - b.pos
-	if far.length() > 1.0 and absf(b.head.cross(far.normalized())) > BEND_CROSS:
-		_entry = BEND_MPS
-	return pu.trail[i]
 
 
 ## The pin: round his flank first, then across his nose, arriving stopped.

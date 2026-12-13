@@ -3,6 +3,10 @@ shader_type canvas_item;
 // is its cell (art id * cols + view), custom.y > 0.5 mirrors the cell about its centre (the three
 // mirrored views), custom.z the wear (VehicleCards.wear: level 0 intact, 1 dented, 2 smashed,
 // 3 burnt wreck, + 4 x a per-car seed). COLOR carries the tint and the blend weight (alpha).
+// custom.z >= burn_bit (night n39, VehicleBurnLook: steps of burn_bit, burn_steps = the whole
+// fuse): the share of its crash fuse the car has burned. A
+// burn line crawls from the nose to the tail, charred ahead of it, and in the last quarter the
+// unburnt paint flashes amber (3 Hz, the flash cap).
 // The wear is painted in the card's own space (value noise on the cell UV): soot-dark dents in
 // the print's ink, pale scratches, and for a wreck a burnt, desaturated body with dim embers.
 // custom.z >= siren_bit (VehicleCards.SIREN): the light bar flashes, its blue and amber lenses
@@ -24,6 +28,11 @@ uniform float siren_hz = 2.2;
 uniform float lens_band = 0.45;
 uniform float glow_px = 16.0;
 uniform float glow_k = 0.9;
+uniform float burn_span = 0.34;
+uniform float burn_end = -0.2;
+uniform vec3 char = vec3(0.3, 0.25, 0.24);
+uniform float burn_bit = 1024.0;
+uniform float burn_steps = 63.0;
 
 varying vec2 local;
 varying vec2 nose;
@@ -31,6 +40,7 @@ varying float level;
 varying float seed;
 varying float siren;
 varying float soul;
+varying float burn;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -86,6 +96,8 @@ void vertex() {
 	float a = radians(c < 4.5 ? 90.0 - 45.0 * c : 67.5 - 45.0 * (c - 5.0));
 	nose = vec2(cos(a) * (INSTANCE_CUSTOM.y > 0.5 ? -1.0 : 1.0), sin(a));
 	float w = floor(INSTANCE_CUSTOM.z + 0.5);
+	burn = floor(w / burn_bit) / burn_steps;
+	w = mod(w, burn_bit);
 	soul = w >= soul_bit ? 1.0 : 0.0;
 	w = mod(w, soul_bit);
 	siren = w >= siren_bit ? 1.0 : 0.0;
@@ -123,6 +135,21 @@ void fragment() {
 		} else {
 			float e = smoothstep(0.78, 0.84, fbm(local * 40.0 + o.yx));
 			col.rgb = mix(col.rgb, ember, e * 0.6);
+		}
+	}
+	if (burn > 0.001 && col.a > 0.0) {
+		vec2 bp = local - 0.5;
+		float f = dot(bp, nose);
+		float line = mix(burn_span, burn_end, burn) + (vnoise(local * 26.0 + seed) - 0.5) * 0.05;
+		float charred = smoothstep(line - 0.004, line + 0.004, f);
+		// behind the line the paint is char with live coals in it (they breathe), not a black card
+		float breath = 0.75 + 0.25 * sin(TIME * 7.0 + seed);
+		float coal = smoothstep(0.56, 0.66, fbm(local * 34.0 + seed)) * breath;
+		col.rgb = mix(col.rgb, mix(char, ember, coal), charred * 0.78);
+		float edge = 1.0 - smoothstep(0.0, 0.04, abs(f - line));
+		col.rgb = mix(col.rgb, mix(ember, vec3(1.0, 0.93, 0.8), edge * edge), edge);
+		if (burn > 0.75 && fract(TIME * 3.0) < 0.5) {
+			col.rgb = mix(col.rgb, ember, 0.35 * (1.0 - charred));
 		}
 	}
 	if (soul > 0.5) {

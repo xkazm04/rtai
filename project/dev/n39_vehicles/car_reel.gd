@@ -11,6 +11,8 @@ extends Node
 ##   bootleg    the handbrake held until the nose points back east, floor it
 ##   chase      the heat raised to 3 after a second, the autopilot round the block (no traffic);
 ##              chase_slow = the same at 8 / 10 m/s entries (the shipped car makes those)
+##   pit        the heat raised to 2 (no roadblock), a steady 16 m/s west along the street
+##              (the tail's PIT, the flank's box), then the handbrake (the pin, the crews)
 ## People walk; traffic only in the `traffic` take (a jam would stop a scripted corner).
 ## Film with Godot's --write-movie; the log ends with one `reel:` line of numbers.
 
@@ -57,6 +59,11 @@ const TAKES: Dictionary[String, Array] = {
 		{"aim": WEST, "until": ["never"]},
 	],
 	"chase": [],
+	"pit":
+	[
+		{"aim": Vector2(800, 1036), "mps": 16.0, "until": ["x_lt", 800.0]},
+		STOP,
+	],
 	"chase_slow": [],
 	"bootleg":
 	[
@@ -105,7 +112,8 @@ func _ready() -> void:
 	_input = CarReelInput.new(svc, TAKES[take])
 	if take == "chase" or take == "chase_slow":
 		_input.loop_route(BLOCK if take == "chase" else slow_block())
-		_input.at_tick[HEAT_TICK] = _raise_heat.bind(world, svc)
+	if take == "chase" or take == "chase_slow" or take == "pit":
+		_input.at_tick[HEAT_TICK] = _raise_heat.bind(world, svc, 2 if take == "pit" else HEAT_LEVEL)
 	world.loop().set_input(_input)
 	Log.info("car-reel", "take %s, cars n39 %s" % [take, CarsN39.on()])
 
@@ -120,14 +128,14 @@ static func slow_block() -> Array[Array]:
 	return rows
 
 
-func _raise_heat(world: World, svc: VehicleService) -> void:
+func _raise_heat(world: World, svc: VehicleService, level: int) -> void:
 	for sys: WorldSystem in world.loop()._systems:
 		if sys is CityHeat and svc.driving != null:
 			var heat: CityHeat = sys
 			heat.last_seen = svc.driving.pos
 			heat.ever_seen = true
-			heat.meter.set_level(HEAT_LEVEL)
-			Log.info("car-reel", "heat raised to %d" % HEAT_LEVEL)
+			heat.meter.set_level(level)
+			Log.info("car-reel", "heat raised to %d" % level)
 
 
 func _exit_tree() -> void:

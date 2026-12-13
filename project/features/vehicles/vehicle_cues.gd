@@ -15,6 +15,7 @@ const CRASH_HP: float = 8.0
 const HARD_HP: float = 22.0
 const SCREECH_V: float = 7.0
 const COOLDOWN: int = 12
+const SPIN_CUE: float = 1.5  ## night n39: a spin gained in one tick (rad/s) that sounds as a crash
 const HORN_GAP: int = 45
 ## A wreck smokes (`wreck_smoke`) every SMOKE_GAP ticks for as long as it stays.
 const SMOKE_GAP: int = 75
@@ -35,6 +36,7 @@ var _state: Dictionary[int, int] = {}
 var _slide: Dictionary[int, bool] = {}
 var _quiet_until: Dictionary[int, int] = {}
 var _horn_until: int = 0
+var _spin: Dictionary[int, float] = {}
 var _queued: Dictionary[int, int] = {}
 
 
@@ -64,6 +66,8 @@ func observe(
 			_fire(&"wreck_smoke", b, tick, b.head * NOSE_M)
 		if b == driving and b.sliding and not _slide.get(b.id, false) and b.speed() > SCREECH_V:
 			_fire(&"tyre_screech", b, tick)
+		if CarsN39.on():
+			_n39(b, driving, tick)
 		_lost[b.id] = b.hp_lost
 		_state[b.id] = b.state
 		_slide[b.id] = b.sliding
@@ -100,6 +104,20 @@ static func queued_behind(b: VehicleBody, world: VehicleWorld) -> PackedFloat64A
 		if f > 0.0 and f < 13.0 and absf(rel.cross(head)) < 2.0:
 			return PackedFloat64Array([at.x, at.y, head.x, head.y])
 	return PackedFloat64Array()
+
+
+## Night n39: a car spun by a hit sounds and sparks as a crash even when the hit cost no hp (a
+## PIT is a shove from the side), and a police cruiser's slide screeches like Rivet's own.
+func _n39(b: VehicleBody, driving: VehicleBody, tick: int) -> void:
+	var was: float = _spin.get(b.id, 0.0)
+	var jump: float = absf(b.spin) - absf(was)
+	_spin[b.id] = b.spin
+	if jump >= SPIN_CUE and tick >= _quiet_until.get(b.id, 0):
+		_fire(&"crash", b, tick)
+		_quiet_until[b.id] = tick + COOLDOWN
+	var police: bool = b != driving and b.art == VehicleCards.POLICE_ART
+	if police and b.sliding and not _slide.get(b.id, false) and b.speed() > SCREECH_V:
+		_fire(&"tyre_screech", b, tick)
 
 
 func _fire(id: StringName, b: VehicleBody, tick: int, off: Vector2 = Vector2.ZERO) -> void:

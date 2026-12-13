@@ -40,7 +40,10 @@ var peak_heat: int = 0
 var hits: Array[Array] = []
 ## What the driver was doing last tick (it writes this; a hit keeps it).
 var note: String = ""
+## The cruisers' first HITS_CAP losses of 4 hp or more: [id, hp, near / alone, speed, x, y].
+var cruiser_hits: Array[Array] = []
 var _was_v: float = 0.0
+var _cruiser_v: Dictionary[int, float] = {}
 var _hp: Dictionary[int, float] = {}
 var _car: VehicleBody = null
 var _last_ram: int = -1000
@@ -104,6 +107,7 @@ func to_dict() -> Dictionary:
 		"answers_paid": paid,
 		"peak_heat": peak_heat,
 		"hits": hits,
+		"cruiser_hits": cruiser_hits,
 	}
 	for cause: String in hp_by:
 		out["hp_by_" + cause] = snappedf(hp_by[cause], 0.1)
@@ -157,10 +161,19 @@ func _cruisers(svc: VehicleService, car: VehicleBody) -> void:
 			continue
 		var lost: float = b.hp_lost - _hp.get(b.id, b.hp_lost)
 		_hp[b.id] = b.hp_lost
-		if b.pos.distance_to(car.pos) < 6.5:
+		var near: bool = b.pos.distance_to(car.pos) < 6.5
+		if near:
 			cruiser_hp_near += lost
 		else:
 			cruiser_hp_alone += lost
+		if lost >= 4.0 and cruiser_hits.size() < HITS_CAP:
+			var at: Vector2 = b.pos.round()
+			var v_was: float = _cruiser_v.get(b.id, 0.0)
+			var was: float = snappedf(v_was, 0.1)
+			cruiser_hits.append(
+				[b.id, snappedf(lost, 0.1), "near" if near else "alone", was, at.x, at.y]
+			)
+		_cruiser_v[b.id] = b.speed()
 		if b.fire_t >= 0.0:
 			cruisers_lit[b.id] = true
 

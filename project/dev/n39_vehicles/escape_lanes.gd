@@ -79,7 +79,8 @@ func _free_s(car: VehicleBody, line: float, others: PackedVector2Array, v: float
 	return t_free
 
 
-## Every car near that is not a hunting police car (those are the threat's): pos, vel, head.
+## Every car near but the police cars hunting from behind or beside (those are the threat's; one
+## ahead, stalled or across the road, is an obstacle like any other): pos, vel, head.
 func _others(car: VehicleBody, reach: float) -> PackedVector2Array:
 	var out: PackedVector2Array = PackedVector2Array()
 	var recs: PackedFloat64Array = service.world.cars_near(car.pos, reach)
@@ -88,6 +89,7 @@ func _others(car: VehicleBody, reach: float) -> PackedVector2Array:
 		out.append_array([Vector2(recs[r + 2], recs[r + 3]), head * recs[r + 6], head])
 	for b: VehicleBody in service.cars:
 		var hunter: bool = service.night != null and service.night.pursuit.cursor.has(b.id)
-		if b != car and not hunter and b.pos.distance_to(car.pos) < reach:
+		var ahead: bool = (b.pos - car.pos).dot(car.head) > 3.0
+		if b != car and (ahead or not hunter) and b.pos.distance_to(car.pos) < reach:
 			out.append_array([b.pos, b.vel, b.head])
 	return out

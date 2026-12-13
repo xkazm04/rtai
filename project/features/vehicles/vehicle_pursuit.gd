@@ -156,17 +156,20 @@ func _read(b: VehicleBody, svc: VehicleService, rivet: Vector2) -> void:
 	_was_vf[b.id] = vf
 	if sees or stalled(b.id):
 		return
-	var to: Vector2 = rivet - b.pos
+	sees = b.pos.distance_to(rivet) <= SIGHT_M and clear(svc, b.pos, rivet)
+
+
+## No solid cell on the line from `a` to `b` (sampled every SIGHT_STEP_M, the ends left out).
+static func clear(svc: VehicleService, a: Vector2, b: Vector2) -> bool:
+	var to: Vector2 = b - a
 	var d: float = to.length()
-	if d > SIGHT_M:
-		return
 	var s: float = 3.0
 	while s < d - 2.0:
-		var q: Vector2 = b.pos + to * (s / d)
+		var q: Vector2 = a + to * (s / d)
 		if svc.world.solid(q.x, q.y):
-			return
+			return false
 		s += SIGHT_STEP_M
-	sees = true
+	return true
 
 
 func _send(svc: VehicleService, p: VehicleBody) -> void:
