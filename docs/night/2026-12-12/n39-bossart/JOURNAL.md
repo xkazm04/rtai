@@ -466,3 +466,10 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
 - Keepers: `r3_n39_on_king_swat_whirl_blur_and_king_swings_it_himself_before_LEFT_after_RIGHT_third_speed.mp4`
   and two same-tick stills. `king_rigs.gd` was 201 lines with the hook: the header doc rewrapped
   to 200 rather than a debt line.
+
+## Close (r3)
+
+- Lint 22 of 22; `run_unit --changed=main` 7052 passed, 0 failed, 2 skipped;
+  `run_scenarios --changed=main` 63 of 63. REPORT.md rewritten for rounds 1-3, `frames.json`
+  with round 3's clip and two stills near the top. Nothing of mine running; scratch takes in
+  `build/n39/r3/` removed after the keepers were cut.

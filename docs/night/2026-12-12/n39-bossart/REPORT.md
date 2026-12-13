@@ -1,4 +1,4 @@
-# n39 bossart: the boss's body tells the attack (rounds 1 and 2)
+# n39 bossart: the boss's body tells the attack (rounds 1, 2 and 3)
 
 Branch `n39-bossart`. Flag `--boss-poses=on` (experiment, default off, sim false; also on under
 `--n39=on` unless `--boss-poses=off`). Render only: every take filmed with the flag on ran tick
@@ -19,6 +19,9 @@ looked at, and from the outline meter.
   boss's own view, full on the very tick the frame is held.
 - Then my own round-1 ranking, top down: the throne car, Servo's calls, King's hands, Kronk's
   trunk, Torque's kicks; and the meter at three ticks of the wind-up instead of one.
+- Round 3 (Opus, finish): round 2's five items were all done in the journal; nothing was left
+  generated and unwired. I filmed the five under `--n39=on` with the person-like bot and fixed the
+  one hole found: once the gang is stripped off the boards, the swat came with no body at all.
 
 ## How it looks now against the base (`--n39=off` | `--n39=on`)
 
@@ -52,7 +55,12 @@ looked at, and from the outline meter.
   pose with it: they duck under the volley, throw their hands up on the shunt, the two on the
   boards hang out and the two pushers step back off the tail before the spin, and the swat has
   a weapon: the two on the boards whirl their gold chains over their heads through the tell (a
-  loop growing to three metres across) and lash them out round the car on the blow. King's own gesture: both arms straight up for the volley,
+  loop growing to three metres across, with a pale blur band and trails so it reads as spinning
+  from tick 9, round 3) and lash them out round the car on the blow. **Round 3:** the riders on
+  the boards are shaken off as the car wears, and the swat keeps coming; with both gone (in the
+  round-3 take, three swats of five) King whirls his own chain from the throne, out on Rivet's
+  side and over his head, and lashes it round. Before, that swat had no body: only the
+  megaphone row the decree also uses. King's own gesture: both arms straight up for the volley,
   a javelin thrower's diagonal for a shot. A parried swat throws him in his seat and rocks the
   whole car.
 - **King on foot.** Round 1's rows (slam, sweep, charge, crush, decree) plus: the two jabs wind
@@ -98,8 +106,18 @@ Round 2:
   film: traced, the rule widened); Torque's redrawn flinch sheet, worn under the flag only.
 - 3e2511edb Kronk's recoil and struck trunks. a3b84d7db Torque's spin wind-up row; the floors.
 - 9a341c777 the gang whirl and lash their gold chains for the swat.
-- King's strike rows for the crush, the charge and the coin toss.
-- the last commits: the report, the journal, the meter's reports.
+- ed0e7877e King's strike rows for the crush, the charge and the coin toss.
+- fe8e46c7c the report, the journal, the meter's reports.
+
+Round 3 (Opus, finish):
+- d518dcf67 the swat's whirl is a spinning blur from tick 9, and with the boards stripped King
+  swings the chain himself (`KingRiderTells.king_swings`, one hook line in `king_rigs.gd`).
+
+Tried and replaced, round 3:
+- The whirl's blur as a filled disc: the far rider's disc lay over King's robe as a muddy smear.
+  Now a band round the inside of the loop with a clear centre.
+- King's own whirl 0.9 m out from his body: it sat on his belt like a ring. 1.5 m out, at
+  shoulder height, it overhangs the street and Rivet's head.
 
 Tried and replaced, round 2:
 - Shear 0.24 + 0.32 added together smeared the 8 m suit into a parallelogram: now 0.16 / 0.22,
@@ -124,7 +142,7 @@ Tried and replaced, round 2:
   the tell already show it their own way (King's coil sets, Servo's visor flares, Torque's
   pose catches). There is no uniform moment to draw.
 
-Images: 36 of 40 (round 1: 14, 13 kept; round 2: 22, all kept at first try: King 9, Krump 1,
+Images: 36 of 40 (round 3 used none: the chain is code; round 1: 14, 13 kept; round 2: 22, all kept at first try: King 9, Krump 1,
 the general 1, Kronk 6, Torque 5; one round-1 King row replaced; the coins the generator
 painted beside the coin release were keyed out, the game throws its own). Provenance: one line per kept image in
 `steam/ai-provenance/2026-12.jsonl`.
@@ -182,20 +200,23 @@ Pairs that were the problem (tick 9; round 1 -> final unless marked):
 | Kronk | magnet pull / scrap hurl | 0.273 | 0.369 |
 
 What the measure is and is not: outlines only, the body alone, three ticks. It cannot see
-colour, glints or sparks. For King's swat, shots and leap the meter's car stands parked (the
+colour, glints, sparks or anything translucent. For King's swat, shots and leap the meter's car stands parked (the
 drive is off when the meter mounts him), where in a duel it is driving; his throne numbers are
 a floor, not the duel. King's five pairs still under 0.25: the same shot twice, a shot
 against the leap (0.20, two rows), a shot against the volley (0.23, two rows). The swat
-against the idle car is 0.18: the weakest tell of the five bosses. The floor check
+against the idle car is 0.18: the weakest tell of the five bosses by outline (round 3
+re-measured it after the chains and the blur: 0.178 -> 0.18; the chains are thin loops over the
+car and the blur is translucent, so the measure cannot see what the film shows). The floor check
 (`tools/bossart/floors.json`, measured on the last tree): King 0.17 with 4 pairs allowed under
 0.25, Krump 0.25, Servo 0.31, Kronk 0.33, Torque 0.45, none allowed; all five hold.
 
 ## Honest ranking: who still cannot be read without zones
 
 1. **King on the throne.** Better (the spin and the volley are now unmistakable in film, the
-   swat has its whirling chains) and still the weakest by the meter: the car is most of the
-   outline. The swat against idle was 0.18 before the chains (not re-measured after them); a
-   single cannon shot against the gang's leap is 0.20.
+   swat has its whirling chains, and King swings it himself once the boards are bare) and still
+   the weakest by the meter: the car is most of the outline. The swat against idle is 0.18 by
+   outline (round 3, after chains and blur); a single cannon shot against the gang's leap is
+   0.20. The swat is now readable in film by its weapon, not by the body's outline.
 2. **Torque at the parry**, not for his art: he is Rivet's size, and the base's 1.9 m parry
    star covers all of him for 16 ticks. His recoil shows over it only as the X of his arms.
    The director gave the star to the impact lane (0.45 under `--impact`); until that is in,
@@ -226,8 +247,9 @@ against the idle car is 0.18: the weakest tell of the five bosses. The floor che
 ## Shared edits
 
 - `project/data/tables/launch_flags.json`: the `boss_poses` row (round 1).
-- `docs/decisions.md`: round 1 four lines, round 2 eight. `steam/ai-provenance/2026-12.jsonl`:
-  35 lines.
+- `docs/decisions.md`: round 1 four lines, round 2 eight (the file's diff against `int-n39` is
+  nine lines), round 3 one. `steam/ai-provenance/2026-12.jsonl`: 38 lines for the 36 images
+  (two sheets carry a line per cut).
 - `tools/debt/accepted.jsonl`: round 1 two lines (the meter scene); round 2 two: the meter
   scene's two more lines, and **`arena_squad.gd` 203 -> 211, which is the squad lane's open
   line on the round-2 base, not mine**: the commit hook fails every lane on it, so I accepted
@@ -238,21 +260,34 @@ against the idle car is 0.18: the weakest tell of the five bosses. The floor che
 - No file of `features/bosses/*.gd`, `brain/`, `stance/`, `defence/`, any `*_moves.gd`, the
   cast (`features/characters/`) or the impact layer was edited. `king_footing.gd`,
   `king_rigs.gd`, `king_body_view.gd`, `servo_rig.gd`, `torque_card.gd`, `kronk_carriage.gd`
-  are boss view files (mine) and got hook lines.
+  are boss view files (mine) and got hook lines (round 3: one more in `king_rigs.gd`, its
+  header doc rewrapped to keep it at 200 lines).
 
 ## Digests, lint, unit, scenarios
 
-STATUS_BLOCK
+At the round-3 close (d518dcf67 plus this report), under the governor env:
+- `node tools/lint/lint.mjs`: all 22 checks pass.
+- `node tools/tests/run_unit.mjs --changed=main`: 7052 passed, 0 failed, 2 skipped.
+- `node tools/tests/run_scenarios.mjs --changed=main`: 63 of 63 passed. No digest moved:
+  everything is render-only behind the flag, and every take filmed with it on ran tick for tick
+  like the same take with it off (round 3 checked positions and states on all 1382 ticks).
+- Round 2's open note stands: with `GTAI_SNAPSHOT_KEEP_MIN=15` inherited from the governor env,
+  `tools/lib/snapshot.test.mjs` (the tooling lane's) failed 5 of 8 in round 2; round 3's lint
+  did not re-run the tool tests (no path under `tools/` changed).
+- No debt line added in round 3 (`king_rigs.gd` kept at 200 lines).
 
 ## Takes worth two minutes (`C:\Users\kazda\kiro\gtai-masters\n39\bossart\`, best first)
 
-See `frames.json` (round 2 items first). The first five:
+See `frames.json` (best first, round 3 item marked). The first six:
 1. `r2_same_tick_perfect_parry_krump_TOP_king_throne_BOTTOM_before_LEFT_after_RIGHT.png`: one
    still, the same tick of the same fight with the poses off and on.
-2. `r2_krump_perfect_parry_and_counter_before_LEFT_after_RIGHT_third_speed.mp4` (9 s).
-3. `r2_king_throne_volley_swat_spin_shunt_before_LEFT_after_RIGHT_half_speed.mp4` (10 s).
-4. `r2_kronk_a_trunk_per_blow_before_LEFT_after_RIGHT_half_speed.mp4` (10 s).
-5. `r2_torque_spin_kick_and_recoil_before_LEFT_after_RIGHT_third_speed.mp4` (11 s).
+2. `r3_n39_on_king_swat_whirl_blur_and_king_swings_it_himself_before_LEFT_after_RIGHT_third_speed.mp4`
+   (10 s, round 3): the first swat (riders on), then a swat on the stripped car; left round 2's
+   look, right round 3's, both under `--n39=on` at the same seed and ticks.
+3. `r2_krump_perfect_parry_and_counter_before_LEFT_after_RIGHT_third_speed.mp4` (9 s).
+4. `r2_king_throne_volley_swat_spin_shunt_before_LEFT_after_RIGHT_half_speed.mp4` (10 s).
+5. `r2_kronk_a_trunk_per_blow_before_LEFT_after_RIGHT_half_speed.mp4` (10 s).
+6. `r2_torque_spin_kick_and_recoil_before_LEFT_after_RIGHT_third_speed.mp4` (11 s).
 
 ## Calls for the owner
 
@@ -265,7 +300,11 @@ See `frames.json` (round 2 items first). The first five:
    it also makes the brace look like a block you should wait out. Recommend: keep.
 4. **The throne car hops like a lowrider before the shunt.** It is the clearest of the car's
    tells and a change of tone. Recommend: keep.
-5. Round 1's calls stand: the slam's stretch (keep), Servo's racks swinging like arms (keep,
+5. **King swats with his own chain once his gang is gone** (round 3). The fight logic keeps the
+   swat after the riders fall off; the body now tells it, but the blow's story ("the gang on the
+   boards swat at you") no longer holds. Recommend: keep the look; unify (or the owner) may
+   rather drop `board_swat` from the pool once both riders are off.
+6. Round 1's calls stand: the slam's stretch (keep), Servo's racks swinging like arms (keep,
    drop the own-sheet follow-up), one 0.6 s for all five (kept).
 
 ## What I would do next
