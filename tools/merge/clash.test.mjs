@@ -48,6 +48,9 @@ test('siblings: worktree branches with the same prefix; the env names or switche
     assert.deepEqual(siblings(git, 'n9-a', { GTAI_MERGE_LANES: 'x9-c,n9-a' }), ['x9-c']);
     assert.deepEqual(siblings(git, 'n9-a', { GTAI_MERGE_LANES: 'off' }), []);
     assert.deepEqual(siblings(git, 'main', {}), []);
+    f.ok(f.gitAt(f.wt['n9-b']), 'checkout', '-q', '-b', 'n9-b-mergecheck');
+    assert.deepEqual(siblings(git, 'n9-a', {}), ['n9-b'], 'a lane trying a merge on a side branch is still the lane');
+    assert.deepEqual(siblings(f.gitAt(f.wt['n9-b']), 'n9-b-mergecheck', {}), ['n9-a'], 'and from the side branch, its own lane is not a sibling');
   } finally { f.done(); }
 });
 

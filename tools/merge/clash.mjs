@@ -6,7 +6,8 @@
 // line clashed with combat's and was found 40 minutes later by a hand-run merge-tree).
 // Siblings: every branch checked out in a worktree of this repo that shares the current branch's
 // prefix up to its first "-" (n15-tools -> n15-hero, n15-combat); GTAI_MERGE_LANES=<a,b> names them
-// instead, GTAI_MERGE_LANES=off skips the check. Writes git objects only (no ref, index or worktree).
+// instead, GTAI_MERGE_LANES=off skips the check. A worktree on a lane's side branch (n39-impact-mergecheck
+// while n39-impact exists) is that lane: the lane's own branch is compared, once. Writes git objects only (no ref, index or worktree).
 //   node tools/merge/clash.mjs [--repo=<worktree>]   (also run by tools/gate/precommit.mjs)
 // --repo checks another worktree's staged index with this copy of the tool (a lane without it yet),
 // on a temp COPY of that index: write-tree may rewrite an index (its cache-tree), and that file is theirs.
@@ -31,8 +32,12 @@ export function siblings(git, branch, env = process.env) {
   const prefix = branch.slice(0, dash + 1);
   const r = git(['worktree', 'list', '--porcelain']);
   if (r.status !== 0) return [];
-  return [...r.stdout.matchAll(/^branch refs\/heads\/(\S+)$/gm)].map((m) => m[1])
-    .filter((b) => b !== branch && b.startsWith(prefix));
+  const refs = git(['for-each-ref', '--format=%(refname:short)', `refs/heads/${prefix}*`]);
+  const known = new Set(refs.status === 0 ? refs.stdout.split('\n').map((b) => b.trim()).filter(Boolean) : []);
+  const laneOf = (b) => { const p = b.split('-'); for (let i = p.length - 1; i > 1; i--) { if (known.has(p.slice(0, i).join('-'))) return p.slice(0, i).join('-'); } return b; };
+  const mine = laneOf(branch);
+  const out = [...r.stdout.matchAll(/^branch refs\/heads\/(\S+)$/gm)].map((m) => laneOf(m[1])).filter((b) => b !== mine && b.startsWith(prefix));
+  return [...new Set(out)];
 }
 
 /** The files of a merge a person must resolve. A data table that conflicts only as text (each side added

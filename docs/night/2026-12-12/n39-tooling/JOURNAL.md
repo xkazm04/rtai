@@ -519,3 +519,5 @@ were cut off with the session at about 04:50.
   branch is the lane's (the side one is shown, `n39-impact (tree on n39-impact-mergecheck)`), the counts read
   the lane's branch, and it is never `finished`; beside the lane's own worktree it is not a lane at all.
   Tests: 2 new (64 in tools/night green).
+- The hook's `merge-clash` (every commit of every lane) had the same blind spot: it listed
+  `n39-impact-mergecheck` as a sibling. It now compares the lane's own branch, once (`siblings`, 1 test).
