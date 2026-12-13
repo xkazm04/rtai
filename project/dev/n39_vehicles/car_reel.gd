@@ -1,3 +1,4 @@
+class_name CarReel
 extends Node
 ## n39 vehicles drive reel (dev, windowed films; before | after = --cars-n39=off | on with the
 ## same --car-reel=<take>): the free-roam World at the drive start (toner_room), Rivet seated in

@@ -422,3 +422,60 @@ car that reads as burning, (5) what the car emits (headlights, lamp glow, a sire
   `r3_pit_siren_sound.mp4`.
 - The round-2 list is done. What is left is larger than a finish (a box that holds, cruisers that come in
   ahead through the cordon's dispatch): written as next steps, not started. Closing.
+
+# Round 4 (verdict)
+
+Approved for this lane (VERDICT.md, round4 brief): (1) a pinned car with a crew at the door is a fight on
+foot, not "busted": make sure it happens and reads, film it; (2) traffic thins or parts at wanted 2+ near an
+active chase, deterministic, behind the flag, measured on 10 seeds (hp to traffic, catches, self-wrecks);
+(3) amber fire game-wide is the impact lane's (nothing here unless asked); (4) keep PIT strength, the sight
+rule, the crew cap, the slide, the siren. Still weak: the box that holds; cruisers' own hp losses; the burn
+countdown on the flat top view; a careful driver profile on `BotHand` if cheap.
+
+## R4 cycle 1 (18:10-): the pin with a crew at the door
+
+- New probe `dev/n39_vehicles/pin_probe.tscn` (`CarPinInput`): the reel's `pit` take until a crew has
+  been out a second, then `--chase-pin=stay|out|reverse` (`--chase-stop=<x>`: where he stops; 800 = after
+  the PIT threw him into the kerb, 920 = on open road). Logs seated or not, car hp, officers near by
+  mode, knockdowns, rounds near.
+- What happened (verified, `--n39=on`): the crew of two cruisers (4 officers, wanted 2) gets out at 17 s
+  and stands 6-7 m off firing at the car every ~1.6 s (their t2 cycles; `cop_tell_s` is not in force, so
+  no M_AIM tell). In the free-roam World Rivet has no hp and no weapon: the rounds stop on his body when
+  he is on foot and fly THROUGH the car when he sits in it. So:
+  - stay: nothing ever happens. The crew fires at the car for as long as he sits there (13 s in the take,
+    car hp unchanged). That is the "busted" stalemate the call was about, with no card: it reads as
+    nothing.
+  - out: key 1 gets him out in the same tick (doors are off by default), and running at them knocks the
+    crew down: 24 knockdowns in 12 s; they get up and fire again. That is the free-roam fight (the tackle).
+  - reverse (wedged, stop 800): the car cannot move at all: its nose is in the kerb's solid cell (the hull
+    reflects every forward tick, v 0.03 m/s) and a parked cruiser sits on its tail. A real pin: get out.
+  - drive out on open road (stop 920): pinned at 10 s, crew out at 12.6 s, he drives off forward at 14 s
+    (the cruisers were behind) and is away at 20 m/s.
+- Built: `VehicleRoundHits` (sim, under the flag, free-roam only): a police round inside the hull of his
+  car while it is under `PIN_MPS` (2.5 m/s) hits it once, as the cop pistol (`weapons.json` pistol at the
+  fight's hp scale 0.01 -> 1.0 fighter hp, through `VehicleCombatRules`: 12.5 car hp a round typed damage
+  off, 6.25 on), before the fuse settles, so a round that would wreck the car lights the fuse (the burn
+  countdown). Rounds stay in the city's hands (the world only reads them: `rounds_near`, from the
+  snapshot's projectile records). A small hp loss on a still car pings 4 amber sparks at the mark
+  (`VehicleCrashFx`, render only).
+- After: stay (stop 800): crew out 17 s, the car lights at ~18 s, blows at ~23 s and throws him out
+  beside the wreck; one officer dies in the blast, the level goes to 3. Sitting in a pinned car is a 6 s
+  countdown, not a stalemate: get out and fight, or drive out while you can.
+- Tests: `test_cars_n39_round_hits` (6): a round in a still car's hull hits once; the round is the pistol
+  at the hp scale; a moving car and a round outside the hull are missed; a round that would wreck lights
+  the fuse and he is still seated; flag off has no night layer; the snapshot parse.
+
+## R4 cycle 2: traffic that thins at wanted 2+
+
+- The street's traffic is the native sim's (`native/` is not mine): no sim car can be told to pull over
+  without native code. What the lane can reach: the spawner's car target (`CityTargets.cars`, 120 in the
+  free-roam bubble) and `sim.kill(slot)` (the hijack's way to take a sim car away).
+- Built: `VehicleTrafficThin` (sim, flag, free-roam only): at wanted 2+ while he drives, the world keeps
+  0.4 of its traffic (`VehicleWorld.thin_traffic`; `CityChase.thin`): the target drops, and while more
+  cars live than that, the nearest traffic car past 45 m (off screen at the speed camera; never a police
+  car) leaves, one a tick. On foot or below 2: the target comes back once, the bubble refills from its
+  edge. Tests: `test_cars_n39_traffic_thin` (3).
+- The measurement: `chase_probe --chase-thin=<share>` (1.0 = the round-3 street) and a second driver
+  profile, `--chase-driver=careful` (`CarEscapeDriver.careful` on BotHand `average`: 20 m/s cap, brakes
+  early, almost no handbrake or flat-out corners, reads the police 21 ticks late and 30 % of the time not
+  at all). The careful driver is the still-weak list's "careful profile on BotHand".

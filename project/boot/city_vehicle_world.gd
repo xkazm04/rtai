@@ -18,6 +18,7 @@ var _city: CitySystem
 var _snap: PackedFloat64Array = PackedFloat64Array()
 var _stale: bool = true
 var _recs: Array[int] = []
+var _thin_base: int = -1  # night n39: the city's car target while the chase thins it
 
 
 func _init(city: CitySystem) -> void:
@@ -68,6 +69,15 @@ func people_near(at: Vector2, radius: float) -> PackedFloat64Array:
 		var dead: float = 1.0 if int(_snap[r + 2]) == SimConst.M_DEAD else 0.0
 		out.append_array([_snap[r], _snap[r + 4], _snap[r + 5], dead])
 	return out
+
+
+func thin_traffic(share: float, at: Vector2) -> void:
+	_thin_base = CityChase.thin(_city, _thin_base, share, at)
+	_stale = true
+
+
+func rounds_near(at: Vector2, radius: float) -> PackedFloat64Array:
+	return CityChase.rounds_near(_city.sim.snapshot(), at, radius)
 
 
 func solid(x: float, y: float) -> bool:

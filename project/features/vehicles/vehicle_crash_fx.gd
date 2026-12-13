@@ -3,7 +3,8 @@ extends Node2D
 ## Night n39 crash cues on the service cars (render only, VehicleView's child, only under
 ## CarsN39.on()): a hard hit (HARD_HP lost between two drawn frames) throws a fan of glass off
 ## the end that hit, which skids to a stop and lies on the street; a hull dragged along a wall
-## above SCRAPE_V throws amber sparks back off the contact point; a car at its second damage
+## above SCRAPE_V throws amber sparks back off the contact point (a round on a car standing still
+## pings a few off its mark); a car at its second damage
 ## state trails dark engine smoke off the nose (the warning before the wreck). Every particle is
 ## placed by a hash of its index: no RNG, no frame delta, no clock, nothing goes back to the sim.
 
@@ -19,6 +20,10 @@ const SPARK_LIFE: int = 12
 const SMOKE_LIFE: int = 46
 const SMOKE_EVERY: int = 5
 const SCRAPE_V: float = 6.0
+## Round 4: a small hp loss on a car standing still (a police round, VehicleRoundHits) pings
+## PING_N sparks off the mark.
+const PING_V: float = 2.5
+const PING_N: int = 4
 const NOSE_M: float = 2.0
 ## palette.json `paper` (#F2E8D5): glass prints as paper chips.
 const GLASS: Color = Color(0.949, 0.91, 0.835, 0.95)
@@ -102,6 +107,9 @@ func advance(cars: Array[VehicleBody]) -> void:
 			_glass(b, was)
 		if b.scrape > SCRAPE_V and b.state != VehicleBody.State.WRECK:
 			_emit(Kind.SPARK, b.scrape_at, -b.vel * 0.006 + _fan(_head, 0.09))
+		elif lost > 0.0 and lost < HARD_HP and b.speed() < PING_V:  # a round on a still car
+			for _k: int in PING_N:
+				_emit(Kind.SPARK, b.scrape_at, _fan(_head, 0.07))
 		if b.state == VehicleBody.State.D2 and (_frame + b.id) % SMOKE_EVERY == 0:
 			_emit(Kind.SOOT, b.pos + b.head * NOSE_M, b.vel * 0.004 + _fan(_head, 0.012))
 		_lost[b.id] = b.hp_lost

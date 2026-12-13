@@ -8,7 +8,8 @@ extends Node
 ## (CarChaseTally) to --chase-out and logs it as one `chase:` line.
 ## Usage: node tools/dev/run.mjs project/dev/n39_vehicles/chase_probe.tscn -- --seed=3
 ##   --n39=on [--chase-out=<abs .json>] [--chase-seconds=60] [--chase-heat=3]
-##   [--chase-hold=on] [--chase-traffic=off] [--chase-trace=on]
+##   [--chase-hold=on] [--chase-traffic=off] [--chase-trace=on] [--chase-thin=<share 0..1>]
+##   [--chase-driver=careful] (the careful profile: CarEscapeDriver.careful on BotHand `average`)
 
 const KNOWN_FLAGS: PackedStringArray = []
 const WORLD: String = "res://boot/main.tscn"
@@ -21,6 +22,7 @@ var _world: World = null
 var _args: ArenaArgs = null
 var _end_tick: int = 0
 var _done: bool = false
+var _city: CitySystem = null
 
 
 func _ready() -> void:
@@ -36,13 +38,17 @@ func _ready() -> void:
 			city = sys
 		if sys is CityHeat:
 			_heat = sys
+	_city = city
 	if _args.text("--chase-traffic", "on") == "off":
 		city.spawner.targets = CityTargets.street(80, 0, 0)
 	var parked: VehicleBody = svc.cars.back()
 	@warning_ignore("return_value_discarded")
 	svc.try_enter(parked.pos)
+	VehicleTrafficThin.override_share = _args.number("--chase-thin", -1.0)
 	var seed_n: int = int(_args.number("--seed", 1.0))
 	_driver = CarEscapeDriver.new(svc, city.sim, _world._ctx.rng.stream(&"escape_driver"))
+	if _args.text("--chase-driver", "escape") == "careful":
+		_driver.careful(BotHand.named(&"average", _world._ctx.rng.stream(&"bot_hand")))
 	_driver.tally = CarChaseTally.new()
 	_driver.tally.heat = func() -> int: return _heat.meter.level
 	_driver.at_tick[HEAT_TICK] = _raise
@@ -105,9 +111,12 @@ func result() -> Dictionary:
 	if svc.night != null:
 		var pu: VehiclePursuit = svc.night.pursuit
 		out["crew_out"] = pu.crew.out
+		out["round_hits"] = svc.night.rounds.hits
+		out["traffic_cars_end"] = _city.sim.get_counters()[SimConst.CN_CARS]
 		out["stalls"] = pu.stalls
 		out["pits"] = pu.drive_by.pits
 		out["box_s"] = snappedf(pu.drive_by.box_ticks * SimClock.TICK_DT, 0.1)
+	out["driver"] = _args.text("--chase-driver", "escape")
 	out["turns"] = _driver.nav.turns
 	out["u_turns"] = _driver.nav.u_turns
 	return out
@@ -115,5 +124,6 @@ func result() -> Dictionary:
 
 func _exit_tree() -> void:
 	DriveStart.place_override = ""
+	VehicleTrafficThin.override_share = -1.0
 	if not _done and _driver != null:
 		Log.info("chase", "chase: %s" % JSON.stringify(result()))
