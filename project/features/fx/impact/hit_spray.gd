@@ -100,9 +100,10 @@ static func kill_of(weapon: StringName) -> StringName:
 	return KILL_BLADE if follows(weapon) else KILL
 
 
-## A machine, or an act boss (a robot: sparks, never red). Not quest 1's human quartermaster.
+## A machine, an act boss or his add (a robot: sparks, never red). Not quest 1's human
+## quartermaster.
 static func robot(v: Fighter) -> bool:
-	return v.machine or ClashKind.act_boss(v)
+	return ClashKind.robot(v)
 
 
 ## True when a blade or a fist dealt it: its sparks follow the blow; a round's glance back.

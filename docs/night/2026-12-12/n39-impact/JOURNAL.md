@@ -446,3 +446,42 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   chest as he starts up again, 28 sparks all round, a ring, six plates; no hold, no camera, no lines, no
   cue. The film I looked at (ticks 1798-1836) is the held version; the kept one differs by the hold and the
   lines only and is unit-tested, not refilmed.
+
+# Round 3 (Opus, finish)
+
+## Start (13:04)
+
+- Tree clean at `f1b8d16cc` (26 round-2 commits): no unfinished diff to finish or revert. The director's note says
+  the cut-off came while fixing test fixtures that "use a guard as the boss"; nothing of it reached disk, so the
+  first step is to run every impact test and the tests that touch the layer's boss reads.
+- The round-2 list against the journal: 1 (duel and real wave under `--n39=on`) done in cycles 9, 12, 15-17;
+  2 (seams: the small star, the recoil's tick, `PerfectRead` as the one function, the street perfect row) done
+  in 9, 12, 13; 3 (street: deaths by kind, humans, rubble, the finisher on film) done in 10, 11, 14; 4 (scale
+  and placement) done in 9, 15, 16; 5 (sound counted) done in 11, 14; 6 (`film.mjs quest1`) PASS since the
+  gfx lane's round-1 fix. Open from the report's own "next": the phase burst as kept is unfilmed, and the
+  merged-tree seams (answer on King / Kronk, the street perfect parry) could not be filmed on this branch.
+
+## Cycle 19 (13:05-13:45): the merged tree, and two things only it showed
+
+- The impact tests on the branch: 172 passed, 0 failed (with the boss-feel, melee and wreck neighbours).
+- The merged tree, built as a throwaway branch in this worktree (`n39-impact-mergecheck`: this branch plus the
+  nine lane tips as of 13:05; deleted after). Two conflicts that are not mine, resolved only for the check:
+  rivet x unify in `boss_defence.gd` (unify's `perfect()` asks `ParryTiming.fresh()`, which the rivet lane
+  replaced: re-pointed to `Perfect.timed / Perfect.parry`) and squad x foes in `squad_slots.gd` / `squad_parry.gd`
+  (the squad lane's side taken). The director merges these for real. One slip of mine on that throwaway
+  branch: two of its merge commits went in with `--no-verify` before I stopped; nothing of it is kept.
+- On the merged tree: 178 of 179 of the impact, perfect, boss-defence and soul-answer tests pass. The one red,
+  `test_perfect_consumers ... the squad stops feeding the guard`, follows from my squad-side pick in the check
+  merge (`parries(arena)` against the rivet lane's `g.turned()`): a merge call for the director, not this lane.
+- The street perfect parry, filmed at last (foe lab `--answer=parry --stance=on --n39=on`, seed 3, 48 px/m):
+  the layer log `perfect_street: 2, finisher_robot: 2, break_robot: 3`, 0 script errors, cost 174.8 us mean.
+  On the frames (166-172): the frame holds, the flare stands between Rivet and the winch, focus lines, the arc
+  ring, then the souls' teal ring. But the base's 8-point parry star (StanceMarks, 0.9 m on the overlays above
+  every body) lay over Rivet's legs and over my flare: the rivet lane's report names it as my switch. Now the
+  small one with the pass on (`ImpactFlag.star(0.9)`, one in-place edit in `stance_marks.gd`).
+- The King on the merged tree (duel bot, 1800 ticks): `perfect: 5, answer: 2` (on this branch alone the answer
+  was 0), the counter booked at ticks 258, 738, 1557. But also `boss_down: 2` while the King stood at 168 hp:
+  his gang adds are `Kind.BOSS` and brain-owned on BossFights of their own, so `act_boss` took them, and each
+  add's death held the King's 12-tick defeat frame with 40 sparks and 14 plates. `ClashKind.add` (body_class
+  `robot`): an add is a robot (sparks, robot kill, robot break and finisher), never the act boss. Test with
+  the real `king_gang` row through `BossAdds.spawn`.

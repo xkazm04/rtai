@@ -25,6 +25,12 @@ static func small_star() -> bool:
 	return on()
 
 
+## The same seam in the street: StanceMarks' parry star (0.9 m, drawn on the overlays above every
+## body) sat over Rivet's legs in a clinch; with the pass on it is the small one too (x0.45).
+static func star(size_m: float) -> float:
+	return size_m * (0.45 if small_star() else 1.0)
+
+
 ## The layer hears a boss change phase (BossStance.enrol calls this at the boss's mount; the
 ## fight has no arena-level event for it): the phase index and the tick go on the arena as a
 ## meta. Nothing with the pass off. View side: a meta is not sim state, and the listener only

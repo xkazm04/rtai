@@ -85,8 +85,10 @@ func test_another_lane_s_longer_stop_on_the_same_tick_is_not_added_to() -> void:
 
 func test_the_boss_s_parry_star_is_the_small_one_with_the_pass_on() -> void:
 	assert_true(ImpactFlag.small_star())
+	assert_almost_eq(ImpactFlag.star(0.9), 0.405, 1e-6, "the street's StanceMarks star too")
 	ImpactFlag.mode = &"off"
 	assert_false(ImpactFlag.small_star())
+	assert_eq(ImpactFlag.star(0.9), 0.9, "the base's 0.9 m street star")
 
 
 func test_the_blow_that_takes_rivet_s_last_hp_is_his_heaviest_answer() -> void:
@@ -154,3 +156,28 @@ func test_a_boss_coming_back_in_his_next_phase_sheds_sparks_once() -> void:
 	ImpactFlag.mode = &"off"
 	ImpactFlag.phase(arena, 2)
 	assert_eq(ImpactFlag.phase_of(arena).x, 1, "nothing is noted with the pass off")
+
+
+func test_a_boss_s_add_dies_a_robot_s_death_not_a_boss_s_defeat() -> void:
+	var arena: CombatArena = _arena()
+	var clock: SimClock = SimClock.new()
+	var fx: ImpactFx = _fx(arena, clock)
+	var gang: BossSpec = BossSpec.shipped(&"king_gang")
+	var adds: BossAdds = BossAdds.new()
+	var pts: Array[Vector2] = [arena.rivet.pos + Vector2(2.0, 0.0)]
+	assert_eq(adds.spawn(arena, gang, RngRegistry.new(3).stream(gang.rng), pts, 1), 1)
+	var add: Fighter = arena.hostiles[0]
+	assert_eq(add.kind, Fighter.Kind.BOSS, "an add runs on a BossFight of its own")
+	assert_false(ClashKind.act_boss(add))
+	assert_true(HitSpray.robot(add), "the King's gang are bots: sparks, never red")
+	assert_null(ClashKind.boss_of(arena))
+	assert_eq(ClashKind.of_break(add), ClashWatch.BREAK_ROBOT)
+	assert_eq(ClashKind.of_finish(add), ClashWatch.FINISHER_ROBOT)
+	arena.hit_dir = Vector2.RIGHT
+	arena.tick = 80
+	add.hp = 0.0
+	arena.damaged.emit(add, 2.0, &"claw", add.pos, 1.0)
+	assert_false(fx.answered.has(HitSpray.BOSS_DOWN), "the King's 12-tick defeat stays his")
+	var kills: int = fx.answered.get(HitSpray.KILL_BLADE, 0)
+	assert_eq(kills, 1)
+	assert_lt(clock.held(), fx.table.rows[HitSpray.BOSS_DOWN].stop_ticks * SimClock.TICK_DT)

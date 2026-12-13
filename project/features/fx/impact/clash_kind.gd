@@ -10,8 +10,20 @@ const BODY_UP: float = 0.6
 ## An act boss: a robot run by its own script (BossHook: Torque, Krump, the King, Servo, Kronk).
 ## Quest 1's quartermaster is Kind.BOSS too and a HUMAN: he bleeds, he never sparks, and his
 ## death is not a boss's defeat.
+## A boss's add (the King's gang, Kronk's cultists: bosses.json rows with body_class `robot`, run
+## on a BossFight of their own) is not: its death is a robot's, not a boss's defeat.
 static func act_boss(v: Fighter) -> bool:
-	return v != null and v.kind == Fighter.Kind.BOSS and v.brain_owned
+	return v != null and v.kind == Fighter.Kind.BOSS and v.brain_owned and not add(v)
+
+
+## A boss's add: a one-phase BossFight body that names itself a robot (BossAdds).
+static func add(v: Fighter) -> bool:
+	return v != null and v.kind == Fighter.Kind.BOSS and v.body_class == &"robot"
+
+
+## A machine, an act boss or a boss's add: it sparks and sheds plating, it never bleeds.
+static func robot(v: Fighter) -> bool:
+	return v.machine or act_boss(v) or add(v)
 
 
 ## The living act boss of this fight, or null (CombatArena.boss is only the quest's human one).
@@ -34,7 +46,7 @@ static func chest(foe: Fighter) -> Vector2:
 static func of_break(foe: Fighter) -> StringName:
 	if act_boss(foe):
 		return ClashWatch.BREAK_BOSS
-	return ClashWatch.BREAK_ROBOT if foe.machine else ClashWatch.BREAK_HUMAN
+	return ClashWatch.BREAK_ROBOT if robot(foe) else ClashWatch.BREAK_HUMAN
 
 
 ## A boss's opening answered is the counter-strike (the long held frame). A street finisher can
@@ -43,4 +55,4 @@ static func of_break(foe: Fighter) -> StringName:
 static func of_finish(foe: Fighter) -> StringName:
 	if act_boss(foe):
 		return ClashWatch.RIPOSTE
-	return ClashWatch.FINISHER_ROBOT if foe.machine else ClashWatch.FINISHER_HUMAN
+	return ClashWatch.FINISHER_ROBOT if robot(foe) else ClashWatch.FINISHER_HUMAN
