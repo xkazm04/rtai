@@ -12,11 +12,11 @@ func after_each() -> void:
 	LaunchArgs.parse()
 
 
-func _enrol(flags: PackedStringArray) -> BossDefence:
+func _enrol(flags: PackedStringArray, id: StringName = &"krump") -> BossDefence:
 	var bus: EventBus = autofree(EventBus.new())
 	var rng: RngRegistry = RngRegistry.new(3)
 	_arena = CombatArena.new(CombatTuning.shipped(), bus, rng.stream(&"combat"))
-	var spec: BossSpec = BossSpec.shipped(&"krump")
+	var spec: BossSpec = BossSpec.shipped(id)
 	_fight = BossFight.new(spec, rng.stream(spec.rng), Vector2(2, 0))
 	_fight.start()
 	_fight.moves = BossMoves.new()
@@ -109,3 +109,80 @@ func test_down_is_guard_broken_and_the_brace_overlays() -> void:
 	assert_false(BossDuelState.braced(_fight), "a broken guard is never braced")
 	_fight.state = BossFight.State.CHECK
 	assert_eq(BossDuelState.of(_fight), BossDuelState.CHECKED)
+
+
+func _parry(guard_ticks: int) -> void:
+	_fight.state = BossFight.State.ACTIVE
+	for i: int in guard_ticks:
+		_guard.step(true, true)
+	assert_eq(_stance.meet(_arena, _fight, 10.0), 0.0)
+
+
+func test_every_parried_boss_reads_parried_for_the_same_ticks_and_tells_nothing_inside() -> void:
+	for id: StringName in BossDefenceTable.IDS:
+		var d: BossDefence = _enrol(["--duel-stack=on", "--boss=%s" % id], id)
+		_fight.attack.recovery = 15  # a jab: shorter than the read
+		_fight.attack.punish = 18
+		_parry(8)
+		assert_eq(d.perfect_parries, 0, "an ordinary timed parry")
+		assert_eq(BossDuelState.parried_age(_fight), 0, id)
+		assert_almost_eq(BossDuelState.parried_k(_fight), 1.0, 0.001)
+		var n: int = 0
+		while _fight.state == BossFight.State.RECOVER and n < 200:
+			_step()
+			n += 1
+		assert_between(n, BossDuelState.PARRIED_TICKS, BossDuelState.PARRIED_TICKS + 1, id)
+		assert_eq(BossDuelState.parried_age(_fight), -1, "%s: the read is over as he is free" % id)
+		assert_eq(BossDuelState.parried_k(_fight), 0.0)
+
+
+func test_a_long_recovery_is_not_stretched_and_the_base_layers_keep_their_length() -> void:
+	var d: BossDefence = _enrol(["--duel-stack=on", "--boss=krump"])
+	_fight.attack.recovery = 50
+	_parry(8)
+	var n: int = 0
+	while _fight.state == BossFight.State.RECOVER and n < 200:
+		_step()
+		n += 1
+	assert_eq(n, 50, "longer than the read already: his own length")
+	d = _enrol(["--boss-brain=on", "--defence-pays=on", "--stance=on"])
+	assert_null(d.own)
+	_fight.attack.recovery = 15
+	_parry(8)
+	assert_eq(BossDuelState.parried_age(_fight), 0, "the read exists without the stack")
+	n = 0
+	while _fight.state == BossFight.State.RECOVER and n < 200:
+		_step()
+		n += 1
+	assert_eq(n, 15, "no floor without the stack")
+
+
+func test_opened_is_a_perfect_parry_only_and_the_counter_is_the_first_hit_in_it() -> void:
+	var d: BossDefence = _enrol(["--duel-stack=on", "--boss=krump"])
+	_parry(8)
+	assert_false(d.perfect(_guard.parry, false), "eight ticks into the guard is not perfect")
+	assert_false(BossDuelState.opened(_fight), "an ordinary parry staggers, it does not open")
+	assert_eq(d.earned, BossDefence.NEVER)
+	d.contact(true)
+	_step()
+	assert_eq(BossDuelState.counter_age(_fight), -1, "no counter without an opening")
+	d = _enrol(["--duel-stack=on", "--boss=krump"])
+	_fight.state = BossFight.State.ACTIVE
+	for i: int in 4:
+		_guard.step(true, true)
+	assert_true(d.perfect(_guard.parry, false), "the one function that judges it")
+	assert_eq(_stance.meet(_arena, _fight, 10.0), 0.0)
+	assert_true(BossDuelState.opened(_fight), "from the tick of the perfect parry")
+	assert_eq(d.earned, _fight.now(), "the views' perfect tick moves for his own answer too")
+	_step()
+	assert_true(BossDuelState.opened(_fight))
+	assert_eq(BossDuelState.counter_age(_fight), -1)
+	d.contact(true)
+	_step()
+	assert_eq(BossDuelState.counter_age(_fight), 1, "Rivet's first hit in the opening")
+	d.contact(true)
+	_step()
+	assert_eq(BossDuelState.counter_age(_fight), 2, "one counter per opening")
+	while _fight.state == BossFight.State.RECOVER:
+		_step()
+	assert_false(BossDuelState.opened(_fight), "closed when he is free again")

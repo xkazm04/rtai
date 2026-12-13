@@ -15,6 +15,8 @@ var glanced: int = NEVER
 var raised: int = NEVER
 var released: int = NEVER
 var struck: int = NEVER
+## The tick of Rivet's last timed parry of his blow, perfect or not (BossDuelState.parried_age).
+var turned: int = NEVER
 var riposte: bool = false
 var perfect_parries: int = 0
 var perfect_dodges: int = 0
@@ -94,7 +96,7 @@ func evaded(f: BossFight) -> void:
 	if _roll_age < 0 or f.brain.finish.active():
 		return
 	lower(f)
-	if _roll_age < row.dodge_ticks:
+	if perfect(null, true):
 		perfect_dodges += 1
 		@warning_ignore("return_value_discarded")
 		_earn(f, true)
@@ -103,17 +105,26 @@ func evaded(f: BossFight) -> void:
 ## A normal parry still costs the boss stance and lowers his guard.
 func parried(f: BossFight, timing: ParryTiming) -> bool:
 	lower(f)
-	if timing == null or not timing.fresh(row.parry_ticks):
+	turned = f.now()
+	if not perfect(timing, false):
 		return false
 	perfect_parries += 1
 	return _earn(f, false)
+
+
+## THE one place a boss duel decides that a parry (`timing`) or a roll was perfectly timed
+## (n39: the rivet lane points this at the single definition; nothing else here judges it).
+func perfect(timing: ParryTiming, dodge: bool) -> bool:
+	if dodge:
+		return _roll_age >= 0 and _roll_age < row.dodge_ticks
+	return timing != null and timing.fresh(row.parry_ticks)
 
 
 ## Before stance settles, after the arena's contacts. Return the wear for the stance book.
 func step(arena: CombatArena, f: BossFight) -> float:
 	var touched: bool = _touch
 	_touch = false
-	var theirs: bool = own != null and own.step(f)
+	var theirs: bool = own != null and own.step(f, self, touched)
 	if _pending:
 		if _dodge or f.now() > earned:
 			_open(arena, f)
@@ -152,17 +163,6 @@ func finish(arena: CombatArena, f: BossFight) -> void:
 	arena.duel.stance.tally.finished.emit(f.body, f.body.pos)
 
 
-func telemetry() -> Dictionary:
-	return {
-		"perfect_parries": perfect_parries,
-		"perfect_dodges": perfect_dodges,
-		"ripostes": ripostes,
-		"braces": braces,
-		"deflections": deflections,
-		"own_reels": own.paid if own != null else 0,
-	}
-
-
 func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(_contacts)
 	out.put_32(_last)
@@ -195,6 +195,7 @@ func _clean_miss(r: Fighter, f: BossFight) -> bool:
 ## False: the boss answers a perfect parry or roll himself (BossDefenceOwn).
 func _earn(f: BossFight, dodge: bool) -> bool:
 	if own != null and own.pays(f, dodge):
+		earned = earned if dodge else f.now()  # views: a perfect parry (a roll is judged later)
 		return false
 	_fresh = false
 	_cut = false
@@ -210,5 +211,4 @@ func _open(arena: CombatArena, f: BossFight) -> void:
 	riposte = f.knock_down(row.opening_ticks, 1.0)
 	if riposte:
 		arena.duel.stance.tally.broke.emit(f.body)
-		var kind: String = "roll" if _dodge else "parry"
-		Log.info("bosses", "%s perfect %s at %d" % [f.spec.id, kind, earned])
+		Log.info("bosses", "%s perfect %s" % [f.spec.id, "roll" if _dodge else "parry"])

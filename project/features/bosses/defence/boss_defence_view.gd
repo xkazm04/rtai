@@ -55,7 +55,7 @@ static func lit(rivet: Fighter, boss: Fighter, committed: bool) -> bool:
 
 
 func _process(_delta: float) -> void:
-	var latest: int = maxi(defence.earned, defence.struck)
+	var latest: int = maxi(_earned(), defence.struck)
 	if latest > _seen:
 		_seen = latest
 		var cam: FeelCam = camera.call()
@@ -73,7 +73,7 @@ func _draw() -> void:
 	var above: Vector2 = _marker(at)
 	at.y -= PX * (1.3 + fight.body.radius_m * 0.4)
 	var now: int = fight.now()
-	var age: int = now - defence.earned
+	var age: int = now - _earned()
 	if defence.braced:
 		var since: int = now - maxi(defence.raised, defence.glanced)
 		_shield(above, 0.0, compression(since))
@@ -87,6 +87,12 @@ func _draw() -> void:
 		var left: float = 1.0 - float(now - defence.released) / BURST
 		_spark(above, 0.45 * left)
 	_burst(at, now - defence.struck)
+
+
+## The tick the shared opening was earned. A boss who answers a perfect parry himself
+## (n39 --duel-stack) is never laid open by it: no split shield, no burst, no kick from here.
+func _earned() -> int:
+	return BossDefence.NEVER if BossDefenceOwn.answers(defence) else defence.earned
 
 
 ## Keep the body tell clear. At the top of the frame move beside the shoulder, below the HUD.

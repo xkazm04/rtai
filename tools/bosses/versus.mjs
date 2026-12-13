@@ -4,7 +4,10 @@
 // <boss>-<label>-<anything>, as the night's queue writes them) and prints one markdown table per boss:
 // wins, mean time to down, Rivet's deaths (summed) and the hp he took (mean per fight), for label A and label B;
 // the same boss, bot and label in several folders is pooled.
-//   node tools/bosses/versus.mjs --a=lane --b=uni [--bots=duel,humanduel,press,hug,kite] <dir>...
+//   node tools/bosses/versus.mjs --a=lane --b=uni [--c=n39] [--bots=duel,humanduel,press,hug,kite] <dir>...
+// --c adds a third label (round 2: the umbrella --n39=on beside lane-best and the stack alone). Each cell also
+// carries `life`: the share of the boss's hp one Rivet life removed (a boss keeps his damage when the bot
+// respawns, so a "win" with deaths is not one a player would have; `life` is what a single attempt is worth).
 // A fight not won inside the run's --quit counts as not won; its row shows the boss hp left instead.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -19,7 +22,8 @@ const mean = (xs) => (xs.length ? +(xs.reduce((a, c) => a + c, 0) / xs.length).t
 export function cell(runs) {
   const won = runs.filter((r) => r.down_s !== null && r.down_s !== undefined);
   return { wins: `${won.length}/${runs.length}`, ttk: mean(won.map((r) => r.down_s)), deaths: runs.reduce((a, r) => a + (r.deaths ?? 0), 0),
-    taken: mean(runs.map((r) => r.taken ?? 0)), left: Math.round((mean(runs.map((r) => (r.hp_left ?? 0) * 100)) ?? 0)),
+    taken: mean(runs.map((r) => r.taken ?? 0)),
+    life: mean(runs.map((r) => ((1 - (r.hp_left ?? 0)) * 100) / ((r.deaths ?? 0) + 1))), left: Math.round((mean(runs.map((r) => (r.hp_left ?? 0) * 100)) ?? 0)),
     errors: runs.reduce((a, r) => a + (r.script_errors ?? 0), 0) };
 }
 
@@ -41,10 +45,18 @@ export function collect(files) {
 
 const show = (c) => (c ? `${c.wins} | ${c.ttk === null ? `- (${c.left} % left)` : `${c.ttk} s`} | ${c.deaths} | ${c.taken}${c.errors ? ` (!${c.errors} errors)` : ''}` : '- | - | - | -');
 
-/** The markdown table of one boss: a row per bot, label A then label B. */
-export function table(boss, rows, a, b, bots = BOTS) {
-  const lines = [`**${boss}** | ${a}: wins | ttk | deaths | taken | ${b}: wins | ttk | deaths | taken`, '---|---|---|---|---|---|---|---|---'];
-  for (const bot of bots) if (rows?.[bot]) lines.push(`${bot} | ${show(rows[bot][a])} | ${show(rows[bot][b])}`);
+/** The markdown table of one boss: a row per bot, label A then label B (then C when given). */
+export function table(boss, rows, a, b, bots = BOTS, c = '') {
+  const labels = c ? [a, b, c] : [a, b];
+  const lines = [`**${boss}** | ${labels.map((l) => `${l}: wins | ttk | deaths | taken`).join(' | ')}`, Array(1 + 4 * labels.length).fill('---').join('|')];
+  for (const bot of bots) if (rows?.[bot]) lines.push(`${bot} | ${labels.map((l) => show(rows[bot][l])).join(' | ')}`);
+  return lines.join('\n');
+}
+
+/** One line per bot: the boss hp (%) a single Rivet life removed, per label. */
+export function lives(boss, rows, labels, bots = BOTS) {
+  const lines = [`**${boss}**, boss hp % per Rivet life | ${labels.join(' | ')}`, Array(1 + labels.length).fill('---').join('|')];
+  for (const bot of bots) if (rows?.[bot]) lines.push(`${bot} | ${labels.map((l) => rows[bot][l]?.life ?? '-').join(' | ')}`);
   return lines.join('\n');
 }
 
@@ -66,7 +78,9 @@ function main(argv) {
   if (!roots.length) { console.error('versus: give at least one folder of numbers.mjs outputs'); return 2; }
   const all = collect(readRoots(roots));
   const bots = one('bots', BOTS.join(',')).split(',');
-  for (const boss of BOSSES) if (all[boss]) console.log(`${table(boss, all[boss], one('a', 'lane'), one('b', 'uni'), bots)}\n`);
+  const [a, b, c] = [one('a', 'lane'), one('b', 'uni'), one('c', '')];
+  for (const boss of BOSSES) if (all[boss]) console.log(`${table(boss, all[boss], a, b, bots, c)}\n`);
+  if (argv.includes('--lives')) for (const boss of BOSSES) if (all[boss]) console.log(`${lives(boss, all[boss], c ? [a, b, c] : [a, b], bots)}\n`);
   return 0;
 }
 

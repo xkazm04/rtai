@@ -19,6 +19,8 @@ import { feel, feelSummary, writeFeel, feelLines } from './feel.mjs';
 export const BOTS = { dodge: [], human: ['--bot-human'], humanduel: ['--bot-human', '--bot-style=duel'], stand: ['--bot-stand'], parry: ['--bot-parry'] };
 export const STYLES = ['kite', 'orbit', 'turtle', 'hug', 'duel', 'press'];
 for (const s of STYLES) BOTS[s] = [`--bot-style=${s}`];
+// n39 round 2: the exploit styles read like a person too (late reads, unread tells: BossBotRead).
+for (const s of ['hug', 'kite']) BOTS[`human${s}`] = ['--bot-human', `--bot-style=${s}`];
 export const QUIT = { king: 18000, servo: 14400 };
 const DEFAULT_QUIT = 14400;
 export const QUIT_ON_DOWN = '--quit-on-down=120';

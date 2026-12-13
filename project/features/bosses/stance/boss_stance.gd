@@ -113,7 +113,7 @@ func share() -> float:
 
 
 func telemetry() -> Dictionary:
-	var stats: Dictionary = defence.telemetry() if defence != null else {}
+	var stats: Dictionary = BossDuelState.stats(defence) if defence != null else {}
 	stats.merge({"breaks": breaks, "parries": parries})
 	return stats
 

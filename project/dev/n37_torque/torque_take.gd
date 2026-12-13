@@ -83,6 +83,7 @@ func _row(tick: int) -> Dictionary:
 		"rivet_hp": rivet.hp,
 		"dash": f.brain != null and f.brain.mover.lunging(),
 		"moves": _view_row(),
+		"duel": _duel_row(f),
 	}
 	var card: Sprite2D = _card()
 	if card != null and card.texture != null and card.is_visible_in_tree():
@@ -97,6 +98,19 @@ func _row(tick: int) -> Dictionary:
 	var ground: Vector2 = get_viewport().get_canvas_transform() * Vector2.ZERO
 	row["cam"] = [ground.x, ground.y]
 	return row
+
+
+## n39 unify: the duel's state this tick as the views read it (BossDuelState), for the takes.
+func _duel_row(f: BossFight) -> Dictionary:
+	return {
+		"word": String(BossDuelState.of(f)),
+		"braced": BossDuelState.braced(f),
+		"parried": BossDuelState.parried_age(f),
+		"opened": BossDuelState.opened(f),
+		"counter": BossDuelState.counter_age(f),
+		"perfect": BossDuelState.perfect_age(f),
+		"behind": f.brain != null and f.brain.seen.behind,
+	}
 
 
 ## The registered sole of the walk drawing on screen, in the card's parent space as metres (the

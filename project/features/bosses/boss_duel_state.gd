@@ -24,6 +24,9 @@ const GUARD_BROKEN: StringName = &"guard_broken"
 const DAZED: StringName = &"dazed"
 const CHANGING: StringName = &"changing"
 const DEFEATED: StringName = &"defeated"
+## A parried boss reads "parried" this long on all five (0.6 s; under --duel-stack his recovery
+## never ends inside it: BossDefenceOwn's reel floor). One length, so the player learns one read.
+const PARRIED_TICKS: int = 36
 
 
 static func of(f: BossFight) -> StringName:
@@ -71,6 +74,53 @@ static func perfect_age(f: BossFight) -> int:
 	var own: BossDefenceOwn = _own(f)
 	var at: int = maxi(f.brain.defence.earned, own.perfect_at if own != null else BossDefence.NEVER)
 	return f.now() - at if at > BossDefence.NEVER else -1
+
+
+## Ticks since Rivet's last timed parry of his blow (perfect or not), for PARRIED_TICKS; -1 =
+## no parry to show. The one "he was just parried" read for every boss's body.
+static func parried_age(f: BossFight) -> int:
+	if f.brain == null or f.brain.defence == null:
+		return -1
+	var age: int = f.now() - f.brain.defence.turned
+	return age if age >= 0 and age < PARRIED_TICKS else -1
+
+
+## 1 on the parry easing to 0 over PARRIED_TICKS (a recoil: fast out, slow back); 0 = none.
+static func parried_k(f: BossFight) -> float:
+	var age: int = parried_age(f)
+	return 0.0 if age < 0 else pow(1.0 - float(age) / float(PARRIED_TICKS), 2.0)
+
+
+## He is opened by a perfect parry or roll right now: on his own reel with the window still
+## open (the stack), or lying down for the shared riposte. False for an ordinary parry, a whiff
+## or a broken stance (those are STAGGERED / GUARD_BROKEN without this).
+static func opened(f: BossFight) -> bool:
+	if f.brain == null or f.brain.defence == null:
+		return false
+	var own: BossDefenceOwn = _own(f)
+	return f.brain.defence.riposte or (own != null and own.opened and window_left(f) > 0)
+
+
+## Ticks since Rivet's counter landed: his first hit in the window a perfect answer opened (the
+## stack), or the riposte's blow (the shared opening); -1 = none yet. 0 on the tick after the hit.
+static func counter_age(f: BossFight) -> int:
+	if f.brain == null or f.brain.defence == null:
+		return -1
+	var own: BossDefenceOwn = _own(f)
+	var at: int = maxi(f.brain.defence.struck, own.counter_at if own != null else BossDefence.NEVER)
+	return f.now() - at if at > BossDefence.NEVER else -1
+
+
+## The defence layer's counts for the fight's telemetry (BossStance).
+static func stats(d: BossDefence) -> Dictionary:
+	return {
+		"perfect_parries": d.perfect_parries,
+		"perfect_dodges": d.perfect_dodges,
+		"ripostes": d.ripostes,
+		"braces": d.braces,
+		"deflections": d.deflections,
+		"own_reels": d.own.paid if d.own != null else 0,
+	}
 
 
 static func _own(f: BossFight) -> BossDefenceOwn:

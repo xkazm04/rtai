@@ -32,6 +32,11 @@
           ],
           "type": "string"
         },
+        "parried_s": {
+          "maximum": 1.2,
+          "minimum": 0,
+          "type": "number"
+        },
         "perfect": {
           "enum": [
             "opening",
@@ -69,6 +74,7 @@
         "brace_hits",
         "check",
         "id",
+        "parried_s",
         "perfect",
         "perfect_hold_s",
         "perfect_k",
