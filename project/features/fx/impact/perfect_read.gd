@@ -41,4 +41,34 @@ static func open(arena: CombatArena, foe: Fighter) -> bool:
 		return true
 	if d == null or foe.kind != Fighter.Kind.BOSS:
 		return false
+	var booked: Variant = _own(arena, &"opened")
+	if booked != null:
+		var is_open: bool = booked
+		return d.riposte or is_open
 	return d.riposte or (d.own != null and (d.own.won or d.own.reeling()))
+
+
+## The tick Rivet's counter landed by the duel's own book: his first hit in the window a perfect
+## answer opened. NEVER when none has, or when the duel keeps no such book (books_counter).
+static func counter_at(arena: CombatArena) -> int:
+	var booked: Variant = _own(arena, &"counter_at")
+	if booked == null:
+		return NEVER
+	var tick: int = booked
+	return tick
+
+
+## True when the duel books the counter itself: the layer then answers on that tick (the tick the
+## boss's recoil pose starts from), not on its own reading of the first hit.
+static func books_counter(arena: CombatArena) -> bool:
+	return _own(arena, &"counter_at") != null
+
+
+## A field of the boss's own defence read by NAME. Round 2 of the unify lane books the two
+## states this layer answers there (BossDefenceOwn.opened: a perfect answer holds him open right
+## now; counter_at: the tick of Rivet's counter) and the boss lanes draw his recoil from them.
+## This file has to parse on either side of the night's merge: null = no such book yet, and the
+## layer falls back to its own reading (won / reeling; the first spray on the opened boss).
+static func _own(arena: CombatArena, field: StringName) -> Variant:
+	var d: BossDefence = defence(arena)
+	return d.own.get(field) if d != null and d.own != null else null

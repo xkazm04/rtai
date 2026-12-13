@@ -320,3 +320,24 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
 - Masters filmed: the duel `--n39=off | --n39=on` (the perfect parry and the answer), the real wave 6
   `--n39=off | --n39=on`, the street parry / break / finisher with the pass off | on (the same fight), the
   claw kill before | after the far-side rule, the soul stomp before | after, Rivet's death, Krump's parry.
+
+## Cycle 13 (03:15-03:40): the other three bosses, and the duel's own book for the opening and the counter
+
+- `run_unit.mjs --changed=main` at `b39b5b16b` (03:14): the map calls for the FULL suite (the branch's diff
+  against main holds the LaunchArgs autoload): 7057 passed, 0 failed, 2 skipped, 265 s.
+- King, Servo, Kronk under `--n39=on` (duel bot, 1800 ticks each): 0 script errors; 2 / 4 / 7 perfect parries
+  answered; cost 100 / 94 / 259 us mean a frame. But `answer: 0` on all three and the drip only after a
+  stance break. Cause: my "is he still open" read `BossDefenceOwn.won / reeling()`, which is Torque's and
+  Krump's path; the King's stagger and Kronk's stumble are reels of their own.
+- The unify lane's round 2 (on its branch) books exactly these two states for every boss:
+  `BossDefenceOwn.opened` (a perfect answer holds him open) and `counter_at` (the tick Rivet's first hit
+  landed in that window), and `BossDuelState.opened / counter_age` are what the boss lanes draw the recoil
+  from. So the layer now answers on that book: `PerfectRead.open` and `PerfectRead.counter_at` read the two
+  fields BY NAME (the file must parse on both sides of the merge; on this branch alone the fields are not
+  there and the layer falls back to its own reading). With the book the `answer` lands on the tick
+  `counter_at` is set, which is the tick the recoil pose starts from: the held frame then holds the pose's
+  first frame, not the frame before it.
+- Tests run on either side of the merge: where the real class has no such fields a stand-in with exactly
+  those two is compiled in the test.
+- `ClashKind` took the three static row pickers out of `ClashWatch` (167 lines now, 186 once the rivet
+  lane's hooks merge in).

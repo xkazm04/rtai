@@ -173,7 +173,7 @@ func _drip(now: int) -> void:
 	_drip_tick = now
 	var foe: Fighter = watch.open_foe()
 	if foe != null and HitSpray.robot(foe):  # a human held open does not spark
-		land(ClashWatch.OPENING, ClashWatch.chest(foe), Vector2.UP.rotated(sin(now * 1.7) * 0.6))
+		land(ClashWatch.OPENING, ClashKind.chest(foe), Vector2.UP.rotated(sin(now * 1.7) * 0.6))
 
 
 ## An earned contact (ClashWatch): its direction is the way from Rivet through the contact.

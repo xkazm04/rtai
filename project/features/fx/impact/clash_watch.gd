@@ -20,8 +20,6 @@ const ANSWER: StringName = &"answer"
 const SLIP: StringName = &"slip"
 const RIPOSTE: StringName = &"riposte"
 const OPENING: StringName = &"opening"
-## How far up a boss's body (in radii) his rows lift on top of their own lift_m.
-const BODY_UP: float = 0.6
 const BREAK_BOSS: StringName = &"break_boss"
 const BREAK_ROBOT: StringName = &"break_robot"
 const BREAK_HUMAN: StringName = &"break_human"
@@ -33,6 +31,7 @@ var _duel: Duel = null
 var _tally: StanceTally = null
 ## The opening came from a perfect answer and its first hit has not landed yet (answers()).
 var _owed: bool = false
+var _counter_seen: int = PerfectRead.NEVER
 var _earned_seen: int = -1000000
 ## The foe whose blow was last parried (StanceTally.parried comes before Duel.parried).
 var _parried: Fighter = null
@@ -62,8 +61,10 @@ func bind() -> void:
 		tally.broke.connect(_on_broke)
 		tally.finished.connect(_on_finished)
 		@warning_ignore_restore("return_value_discarded")
-	if PerfectRead.own_answer(arena) and _fresh_earn():
-		_slipped()  # a perfect roll the boss answers himself: no signal, the date moved
+	if PerfectRead.own_answer(arena):
+		if _fresh_earn():
+			_slipped()  # a perfect roll the boss answers himself: no signal, the date moved
+		_counter()
 
 
 ## The foe a perfect answer or a stance break opened, while the opening lasts (BossDefence.riposte,
@@ -96,13 +97,27 @@ func sized(kind: StringName) -> StringName:
 
 
 ## True once per perfect opening, for the first hit Rivet lands on the foe it opened: the
-## answering blow. Only where the boss answers a perfect parry himself; with the shared opening
-## that hit is the finisher (StanceTally.finished: the counter-strike).
+## answering blow. Only where the boss answers a perfect parry himself (with the shared opening
+## that hit is the finisher: StanceTally.finished) and the duel does not book the counter.
 func answers(foe: Fighter) -> bool:
-	if not _owed or foe == null or foe != open_foe() or not PerfectRead.own_answer(arena):
+	var mine: bool = PerfectRead.own_answer(arena) and not PerfectRead.books_counter(arena)
+	if not _owed or foe == null or foe != open_foe() or not mine:
 		return false
 	_owed = false
 	return true
+
+
+## The duel booked Rivet's counter (PerfectRead.counter_at moved): the answer lands on that tick,
+## the one the boss's recoil pose starts from.
+func _counter() -> void:
+	var at: int = PerfectRead.counter_at(arena)
+	if at <= _counter_seen:
+		return
+	_counter_seen = at
+	_owed = false
+	var foe: Fighter = arena.boss
+	if foe != null and foe.alive():
+		clashed.emit(ANSWER, ClashKind.chest(foe), arena.rivet.pos.direction_to(foe.pos))
 
 
 ## A perfect roll with no stance signal behind it (bind's poll): the ring off Rivet's heel.
@@ -125,22 +140,7 @@ func _on_broke(foe: Fighter) -> void:
 		if foe.kind == Fighter.Kind.BOSS:
 			_open(foe)
 			_owed = false  # a broken stance owes the finisher, not the answer
-		clashed.emit(break_kind(foe), chest(foe), dir)
-
-
-## A boss's contact point for a row that lifts from the feet: a big body's chest is higher than
-## a row's fixed lift (Krump's counter-strike flare sat at his shins). Street bodies: their feet.
-static func chest(foe: Fighter) -> Vector2:
-	var up: float = foe.radius_m * BODY_UP if foe.kind == Fighter.Kind.BOSS else 0.0
-	return foe.pos - Vector2(0.0, up)
-
-
-## What a stance broken by ordinary parries and hits gives: the boss's is the duel's big beat when
-## perfect answers are not in play; a street enemy's is small (the finisher is the big one).
-static func break_kind(foe: Fighter) -> StringName:
-	if foe.kind == Fighter.Kind.BOSS:
-		return BREAK_BOSS
-	return BREAK_ROBOT if foe.machine else BREAK_HUMAN
+		clashed.emit(ClashKind.of_break(foe), ClashKind.chest(foe), dir)
 
 
 ## Every caller but a plain stance break opens him by a perfect answer: the answer is owed.
@@ -154,17 +154,8 @@ func _on_finished(foe: Fighter, at: Vector2) -> void:
 	_opened = null
 	_owed = false
 	var dir: Vector2 = arena.rivet.pos.direction_to(foe.pos)
-	var where: Vector2 = chest(foe) if foe.kind == Fighter.Kind.BOSS else at
-	clashed.emit(finish_kind(foe), where, dir if dir != Vector2.ZERO else Vector2.RIGHT)
-
-
-## A boss's opening answered is the counter-strike (the long held frame). A street finisher can
-## chain every few ticks, so it gets a shorter answer inside the camera's own caps: sparks and
-## plating off a robot, a flare and a ring only off a human (humans bleed, they do not spark).
-static func finish_kind(foe: Fighter) -> StringName:
-	if foe.kind == Fighter.Kind.BOSS:
-		return RIPOSTE
-	return FINISHER_ROBOT if foe.machine else FINISHER_HUMAN
+	var where: Vector2 = ClashKind.chest(foe) if foe.kind == Fighter.Kind.BOSS else at
+	clashed.emit(ClashKind.of_finish(foe), where, dir if dir != Vector2.ZERO else Vector2.RIGHT)
 
 
 ## True once per perfect answer: PerfectRead's date moved since the last one seen.
