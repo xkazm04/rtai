@@ -6,22 +6,30 @@ extends RefCounted
 ## stands behind his guard most of the front sits at the barricades (sticky cover), so the three
 ## or four that strafe were planned into the same half of the ring: flanked, not circled. Now a
 ## cover holder's bearing counts as held: the bearings near it are not offered to the strafers,
-## who spread over the rest of the ring, and the holder takes no slot of its own.
+## who spread over the rest of the ring, and the holder takes no slot of its own. Only round a
+## Rivet who has stood as long as SquadSpin waits: round one who moves the ring is as before (an
+## eight-seed run with the rule always on measured both sides 0.232 -> 0.198).
 
 ## A member in cover this close to Rivet holds its bearing.
 const HELD_M: float = 16.0
 ## Open bearings this close to a held bearing (each side) are not offered to the strafers.
 const HELD_RAD: float = 0.5
+## Ticks Rivet stands (SquadSpin's pace and wait) before the cover holders hold their arc.
+const STAND_TICKS: int = SquadSpin.STILL_PLANS * SquadSlots.PLAN_TICKS
 
 ## The ids of the cover holders and their bearings from Rivet (this plan).
 var ids: Dictionary[int, bool] = {}
 var bearings: PackedFloat32Array = PackedFloat32Array()
+var _still: int = 0
 
 
-## Every member in cover within HELD_M of Rivet, from the squad's minds.
+## Once a tick: every member in cover within HELD_M of a Rivet who stands, from the minds.
 func note(squad: ArenaSquad, pit: EnemyPit) -> void:
 	ids.clear()
 	bearings = PackedFloat32Array()
+	_still = _still + 1 if pit.rivet_vel.length() < SquadSpin.STILL_MPS else 0
+	if _still <= STAND_TICKS:
+		return
 	for mind: SquadMind in squad.minds.values():
 		var e: EnemyAgent = mind.agent
 		if mind.motion != EnemyAgent.State.COVER or e.pos.distance_to(pit.rivet_pos) > HELD_M:

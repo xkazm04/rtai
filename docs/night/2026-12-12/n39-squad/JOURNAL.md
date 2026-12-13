@@ -708,3 +708,34 @@ kinds', the rocket's, the turret's sweep) looked at where the mates stood on the
 is slow and crosses the most. Change: `SquadLanes.blocker` and `on_ray` also test where each mate will
 stand when the round reaches him (his walk times the round's flight to him, `speed_mps` of the weapon).
 Test `test_squad_lead` (2). Measuring as `L4b`.
+
+`L4b` (the same three fourteen-wave runs with the lead in both checks): turret rounds crossing a mate in
+flight 41/710 = 0.058 -> 17/518 = 0.033 (the gauge's old line-to-Rivet reading 0.093 -> 0.055), rockets
+0.429 -> 0.311 (63 and 61 rounds), pistols 0.099 -> 0.089, but rifles 0.107 -> 0.149 and all guns
+together 0.095 -> 0.100; turret idle in sight 0.601 -> 0.581. Kept the lead for the turret's sweep only;
+the general lane lead is reverted (not better). What is left for the rifles and pistols is a mate who
+changes his walk after the round left; the rocket is the gun that crosses most.
+
+## Cycle R4-5 (19:20-19:35): the turtle's ring counts the men in cover (item 3); `--bot-hand` (item 7)
+
+`SquadRing`: every member in cover within 16 m of Rivet holds its bearing. `SquadSlots` no longer offers
+the strafers the open bearings within 0.5 rad of a held one (unless that leaves fewer bearings than
+strafers), and a cover holder takes no slot of its own (before: one hidden behind a box that saw Rivet
+took a slot it never walked to). So round a Rivet who stands behind his guard with the front at the two
+east barricades, the three or four that strafe are spread over north, west and south instead of half of
+them being planned into the east arc the barricades already hold. Test `test_squad_ring` (2).
+`--bot-hand=on` (row `bot_hand`, lane n39-squad, off, sim true; NOT under the umbrella: it is the bot):
+`BotDefence` reads each tell through `BotHand` named after its `--bot` profile (`BotDefenceHand`: the
+reaction's spread, a fumbled roll, panic below its health share). Five hook lines in `bot_defence.gd`,
+the rest in a new file. Off: no hand, no RNG stream drawn (the 72 bot tests unchanged). Test
+`test_bot_defence_hand` (2). Job C running: the turtle with the ring (`T4c`), eight seeds with the ring
+(`R4c`), and the same with the hand (`R4h`).
+
+The ring, always on (`T4c`, `R4c`): the turtle's both sides while he stands 9 / 14 / 19 m 0.421 / 0.678 /
+0.921 -> 0.538 / 0.746 / 0.907 (seeds 39 and 2026 up, 7 down 0.418 -> 0.369), idle in sight there 0.143 ->
+0.117, sectors covered 3.50 -> 3.65. But in the ordinary eight-seed run both sides 0.232 / 0.264 / 0.319
+-> 0.198 / 0.224 / 0.265 and hp lost 1003 -> 1167 (the runs scatter about 0.03, the lean is the wrong
+way). So the ring now holds the cover arcs only round a Rivet who has stood as long as SquadSpin waits
+(48 ticks under 0.6 m/s); round one who moves it is as before. My slip: I made that edit while job C's
+`--bot-hand` arm was still reading the tree, so I stopped job C (TaskStop on my own task; no squad gauge
+of mine was left running), threw its `R4h` files away and run it again in job D after `T4d` and `R4d`.

@@ -47,6 +47,9 @@ func test_the_strafers_are_spread_round_the_arc_the_cover_holders_keep() -> void
 		strafers.append(_member(arena, at))
 	var slots: SquadSlots = pit.tactics.slots
 	slots.held.note(arena.squad_ai, pit)
+	assert_eq(slots.held.ids.size(), 0, "he has not stood yet: the ring as before")
+	for _k: int in SquadRing.STAND_TICKS:
+		slots.held.note(arena.squad_ai, pit)
 	assert_eq(slots.held.ids.size(), 2)
 	slots.plan(pit, map)
 	for mind: SquadMind in held:
