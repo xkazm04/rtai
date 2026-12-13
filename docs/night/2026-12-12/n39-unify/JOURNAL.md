@@ -200,3 +200,43 @@ nothing was reliably better, and the report says so.
 
 Umbrella check: `--n39=on --boss=king`, `duel` seed 1, gives the same fight as `--duel-stack=on` to the
 tick (51.5 s, 5.2 hp taken, 3208 ticks, same stance block).
+
+## Cycle 6 (00:45-01:30): the last cells, and a hole found late
+
+Final-rows cells (seed 1): `press` not down in 150 s on King (55 % hp left, 9 deaths), Servo (42 %, 8),
+Torque (37 %, 7), Kronk (51 %, 9). But **Krump: down in 99.8 s with 6 deaths** (lane 85.6 s, 5 deaths),
+the brace up once. `hug`: 0 braces on all five; King still down in 139.9 s with 3 deaths (lane 134.6 s,
+2), Torque's hugger takes no damage in either configuration. `kite`: as in the lanes (0 braces; King
+down in 145 s, the others not in 150 s; Kronk 36 % left against the lane's 37 %).
+
+Cause, read in my own rule: `BossDefenceOwn.step` called ANY blow that hit nothing a window Rivet
+earned. A presser Krump's blows miss, and a hugger every boss's blows miss, so the count reset each
+time. n38's clean-miss rule had the condition I dropped: no hit of Rivet's during the live frames.
+Fix written at 01:05 (uncommitted while it is measured): a miss is earned only when Rivet's last
+contact is older than the strike's live frames, and a hit counts toward the brace only from inside
+3.5 m of his body (the King's own shrug distance), so a kiter's shots never armour a boss. Two new
+assertions; the stack's tests pass (28). Measuring `press` and `hug` on all five, then `duel` and
+`humanduel`. If it is not clearly better by 01:30 it is reverted and the committed report stands.
+
+Process slip, found at 01:03: queue 2 (started 22:47, the first unified pass) was never stopped when I
+started queue 3 at 23:34. Both obeyed the same PAUSE file, so from 23:34 to 01:03 there were at times
+two of my fights running at once, against the "one heavy job" rule. The cells in the report's table are
+from queue 3 and from cells run by hand on the final rows; queue 2's own unified cells (`m/u3`) are
+stale-row runs and are not used. Its lane cells (`hug`, `kite`) are used: lane-best does not read my rows.
+
+Result of the late fix (01:07-01:14, `press` on five bosses, `hug` on King and Torque, seed 1): Krump's
+presser fight identical to the tick (99.8 s, 6 deaths, 1 brace); King's hugger still wins (135.4 s, 3
+deaths, 0 braces; before 139.9 s); Torque's hugger still takes 0; the pressed bosses kept 58 % (King,
+before 55), 61 % (Servo, 41), 47 % (Torque, 37), 34 % (Kronk, 51). Not the cause on Krump, not the cause
+for the hugger, mixed on the rest. **Reverted** (it was never committed); the committed rows and table
+stand. Open: why the brace never builds on a hugger, and Krump's gaps against a presser (idle 50 %,
+one gap of 5.2 s).
+
+Close (01:15): `run_unit.mjs --changed` against main, then the report.
+
+Close (01:20): `run_unit.mjs --changed` against main on the final tree: 6748 passed, 3 failed (the three
+known native-DLL tests), 2 skipped. Scenarios (71, flags off, all ok) were run on 163e5cae9; nothing a
+flag-off run reads has changed since. Full lint passed at d40b09238, scoped lint at every commit after.
+One commit of mine (d40b09238) carried two failing tests of my own for ten minutes (the hook does not
+run GUT; fixed in bd2b82b11). Report written from the final-rows cells (`build/unify/m/a` lane-best,
+`build/unify/m/f` unified). Nothing of mine is left running.
