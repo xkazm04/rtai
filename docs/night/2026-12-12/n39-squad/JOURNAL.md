@@ -469,3 +469,45 @@ places its own ring of spawns), so `SquadEntry` now sends nobody when the wave h
 or the pit is not a street; and the prologue's `PrologueSquad` is an `ArenaSquad`, so under `--n39=on`
 the staged arrival would have been given slots and a fallback: one line in `prologue_squad.gd` keeps it
 as staged (test in `test_prologue_game.gd`).
+
+## Cycle 13 (04:20-05:00): the police numbers, the turret, three seeds of late waves
+
+The police probe under `--n39=on` gave a runner LESS police than the squad flag alone (a cop sees him
+6.1 % of the chase against 10.9): the pace I had just given the cordon next to the hunting cruisers
+applied on foot too, where nothing hunts him but this unit. It now applies only while he drives (the
+cordon measures his pace itself: more than 9 m/s in a straight line over half a second). On foot under
+the umbrella again: 9 blocks set, 5 met, seen 9.4 %, a police car within 15 m 12.2 %; by car 12 set, 12
+met, 13.4 %, 17.0 %.
+
+The late waves on three seeds (5 7 11, 42 waves an arm; the table is in REPORT.md): foes on both sides
+inside 9 m base 0.106, `--n39=on` squad off 0.182, on 0.224; rounds through a mate 0.213 / 0.266 / 0.063;
+rounds into the guard after a deflect 276 of 270 deflects / 156 of 175 / 29 of 163. The turret was the
+kind left behind (0.13 through a mate, standing 0.59 of its ticks): a sweep now skips the round that
+would go through a mate (`SquadLanes.on_ray` along the barrel, not along the line to Rivet). Seed 5
+alone: 0.21 -> 0.12 for the turret, 0.10 -> 0.05 for all kinds.
+
+## Close (05:00)
+
+On the last code commit `9bc9bb46b`: the unit selection (this lane's 19 test files, the tests of the
+kinds it hooks, the prologue, the souls' dread, the new foes, quest 1 with the flag on) and
+`run_scenarios --changed=main` (63 scenarios, flags off); results in REPORT.md. The full unit suite ran
+once tonight (02:41: 7064 passed, the one failure this lane's own new test, fixed) and not again.
+Stopped before 09:00: the session's context was nearly used up, and a report that does not get written
+is worth less than the last cycle. What is left for the next hand is in REPORT.md under "Next".
+
+# Round 3 (Opus, finish)
+
+A fresh Claude Opus 5.5 session (13:03, 2026-12-13). The cut-off session had left only this journal's
+cycle 13 and close uncommitted; no code was open. Its close checks, run now on the last code commit
+`9bc9bb46b`: `run_unit --changed=bfb2ea150` (the turret commit's reach) 867 passed, 0 failed, 0 skipped;
+`run_scenarios --changed=main` (flags off) 63 selected, 63 passed. (The scenario run overlapped the
+first round-3 edits in the tree; those are behind the flag and the flag was off.)
+
+The round-2 list against the journal: 1 (debt, the n39 foes, the souls' fear, the cruisers) done;
+2 (the turtle) done, 0.475 against the base's 0.056, but flanked rather than circled; 3 (the arrival)
+done; 4 (the signature kinds) done; 5 fallback, search and the car done, the soul's answer is the
+regroup; the fallback reads weakly and the line it forms breaks up the tick it is released;
+6 (cops spawned mid-fight) done for the street (`test_squad_join`); the vehicles lane's cruiser crews in
+the city are native sim cops (`CityChase.crew_out` spawns through `sim.spawn`), which no hook of this
+lane steers. Left to finish: the fallback's second half (the regroup comes on as a line), the turtle
+circled and not only flanked, and the guard's search filmed in quest 1.
