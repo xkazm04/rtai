@@ -831,3 +831,17 @@ on under the umbrella). Moved off their lines: `duel_stack.gd` is back to int-n3
 new souls file `SoulsStreetCars.imply`, called by one line in `LaunchArgs.parse` right after
 `DuelStack.imply`. The director can later fold `--street-cars` into unify's `UMBRELLA_SIDE` and
 drop the line.
+
+## R4 step 3 (18:50-19:05): one teal ring on a parry that pays
+
+The two rings on the paid tick: `SoulAnswerView`'s ring closing onto Rivet (the souls paid) and
+`SoulReadyView`'s ring opening out (a soul is back), which the refund itself set off when it
+brought a cooling soul back on that tick. Kept the closing one; `SoulReadyView` now skips a return
+that falls in the same step as a payment (`by_refund(paid_tick, seen, tick)`), so a cooldown the
+refund ends opens no second ring; one that runs out on its own still rings. Test added to
+`test_soul_ready_view.gd`. Filmed (street, seed 3, `--guard-bot=timed`, `--n39=on`, the paid
+parry at tick 3013 whose refund brings a soul back): before, a thinner teal ring inside the
+closing one for the first frames; after, only the closing ring (frames diverge from the paid
+tick on, by that ring only). `r4-one-ring-before-after.mp4` (crop, half speed),
+`r4-one-ring-stills.png`. In a duel the same rule holds (the duel beat's second ring was this
+one when a refund brought a soul back); the chain round the boss is not a ring on Rivet and stays.
