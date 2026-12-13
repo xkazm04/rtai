@@ -77,6 +77,8 @@ Round 2 (on `d71fe9fec`):
 | `0c58ba978` | the drip and the answer follow the duel's own book of the opening and the counter |
 | `fae1d1755` | a rocket's blast leaves rubble that stays; a wreck's short and its landing have a quiet sound |
 | `5afb2269b` | the blow that defeats a boss is the heaviest contact of the fight; resting plating lies under the bodies, a parry sheds none |
+| `dbbd334a0` | quest 1's human quartermaster no longer sparks or dies a boss's death (a round 1 bug: "every boss is a robot"); the parry flare clears Rivet's taller card in a boss arena |
+| `efcfaf92a` | a car that rams or blows up a robot keeps its own crash frame |
 
 ## The seams, as built
 
@@ -100,6 +102,10 @@ Round 2 (on `d71fe9fec`):
 - **Plating and the bodies.** Resting plating was drawn over Torque and Rivet as they walked across it. The
   ground node now sits where the other floor marks sit (`RenderLayers.z(actors) - 1 + RigDepthSort.ground_dz()`):
   over the cast shadows, under every body, in the duel and in the street.
+- **Who is a boss.** `CombatArena.boss` is quest 1's quartermaster: `Kind.BOSS` and a human. Round 1's "every
+  boss is a robot" made him spark. An act boss is `Kind.BOSS` and run by its own script
+  (`ClashKind.act_boss`); the quartermaster bleeds, and his death is not a boss's defeat (test).
+- **Cars.** A ram or a car's blast on a robot: sparks only (the vehicles lane's crash frame speaks).
 - **New foes.** All three are machines: they spark, no red on any of them (359 robot sprays in one run).
 - **Merge state at 03:25:** `git merge-tree` of this branch against each of the nine lane branches: no
   conflict.
@@ -111,7 +117,7 @@ Round 2 (on `d71fe9fec`):
 | perfect parry held frame | 4 -> 9 -> 9 ticks (3 under `--n39=on` before the fix) |
 | counter held frame | 0 (refused) -> 10 (finisher) -> 6 (answer, the stack) / 10 (finisher on a broken stance) |
 | perfect parries answered under `--n39=on`, 1500-1800 ticks, duel bot | Torque 0 -> 4, Krump 0 -> 3; King 2, Servo 4, Kronk 7 (measured on the final build only) |
-| the layer's own CPU time a frame (`ImpactMeter`, its `_process` and draws) | real gauntlet waves 1-7 under `--n39=on`, 7322 frames: mean 100.9 us, worst 2462 us (0.6 % of a 60 Hz frame on average). Duels: King 100, Servo 94, Kronk 259 us mean; a whole Torque duel to his defeat (5400 frames, 17 perfect parries) 199 us mean, worst 1774 us |
+| the layer's own CPU time a frame (`ImpactMeter`, its `_process` and draws) | real gauntlet waves 1-7 under `--n39=on`, final build, 8175 frames: mean 191.9 us, worst 2823 us (1.2 % of a 60 Hz frame on average; 100.9 us before the wrecks, the rubble and the ground node under the bodies). Duels: King 100, Servo 94, Kronk 259 us mean; a whole Torque duel to his defeat (5400 frames, 17 perfect parries) 199 us mean, worst 1774 us |
 | layer draw, worst cases (`tools/dev/run.mjs impact_cost`, headless) | 12 live bursts (a gatling on a robot crowd) 0.34 ms mean; 28 counter-strikes at once (cannot happen) 4.9 ms |
 | filming a real gauntlet wave | 18 min of Movie Maker for one window (round 1, stopped) -> 3 min for waves 1-7 with seven windows (`street_take`: nothing rendered outside the tick windows) |
 | cues on one tick of one contact, the game's own included | 4 (round 1, the counter) -> 3 at most, 2 plays of one sample at most (a test) |
@@ -220,21 +226,21 @@ This section is a draft written at 04:05 (the session can be cut at any minute);
 
 ## Calls for the owner
 
-1. **The held frames: 9 (perfect parry), 6 (answer), 7 (stance break), 10 (finisher on a boss), 12 (the blow
-   that defeats a boss), 8 (Rivet's death), 5 (street perfect).** On film each reads as a beat; in the hand three parries in a row may feel
-   sticky. Recommendation: play first; if it drags, take 3 off the first two (`stop_ticks` in `fx_impact.json`).
-2. **The kill flare.** A round's kill puts a cream star as tall as the robot on the kill frame for 5 ticks. It
-   is the statement of the frame, and it hides the body for that frame. Recommendation: keep it for the first
-   play; if kills in a crowd read as flashes rather than hits, `robot_kill.flash_m` 1.25 -> 0.9.
-3. **Focus lines.** The most manga and least Inked Grime thing in the layer; 5 ticks, outside the bodies, on
-   the perfect parry, the answer, the break, the finisher, Rivet's death. Recommendation: keep on the perfect
-   parry and the finisher, cut from the answer (`answer.lines` 0) if the duel feels busy.
-4. **A wreck that coughs for a second.** Sparks, a thud ring and plating by robot kind after every robot kill.
-   It is aftermath, not a statement, and it leaves more on the street. Recommendation: keep; it is what tells
-   a gunner's wreck from a pouncer's.
-5. **The street's perfect parry is smaller than a boss's** (5 ticks, one held frame per 40 ticks).
-   Recommendation: yes: three cops can feed parries faster than a boss, and the next tell stands beside the flare.
-6. **Sound**: the four listening questions above.
+1. **The held frames in the hand: 9 (perfect parry), 6 (answer), 7 (stance break), 10 (finisher on a boss), 12
+   (the blow that defeats a boss), 8 (Rivet's death), 5 (street perfect).** On film each reads as a beat; in
+   the hand three parries in a row may feel sticky. Recommendation: play first; if it drags, take 3 off the
+   first two (`stop_ticks` in `fx_impact.json`). A tap made inside a held frame is kept (the round 1 latch),
+   but nobody has pressed it.
+2. **Should `--n39=on` turn the stance book on in the street?** Today the gauntlet under the umbrella alone has
+   no timed parry, no stance break and no finisher (`--stance` is implied only with `--boss`): rows 7, 11 and
+   most of 13 of the table above never happen there unless you add `--stance=on`. Recommendation: yes, for
+   the morning play at least add `--stance=on`; whether it ships on is yours and the rivet lane's.
+3. **The sound**: the four listening questions in the sound section. Recommendation: listen to the perfect
+   parry and the boss's defeat first; everything else is quiet by construction.
+
+FX values I decided and wrote down (`docs/decisions.md`), yours to overrule: the round's kill flare stays as
+tall as the robot for 5 ticks; focus lines stay on the six big beats; a wreck coughs for a second by kind; the
+street's perfect parry is smaller than a boss's.
 
 ## Where it is still mediocre, and why
 

@@ -402,3 +402,17 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   stance rows are the human ones.
 - `node tools/film/film.mjs quest1 --stills=600,1200 -- --n39=on`: PASS (the tool works again since the gfx
   lane's round-1 fix; 0 script errors with the layer on in the quest's own view).
+
+## Cycle 17 (04:10-04:30): masters on the final build, cars, the cost again
+
+- The rivet lane hooks the line `var at: Vector2 = v.pos` in `HitSpray`; I had rewritten it for the boss's
+  chest and `merge-tree` showed the conflict within minutes. The line is theirs again, the chest is two
+  lines below it. All nine lane branches merge clean at 04:10.
+- A car that rams or blows up a robot (`car_ram`, `car_blast`, the soul's thrown `dent_car`) keeps its own
+  crash frame: sparks and plating only, as a soul's strike.
+- The real waves 1-7 again on the final build (8175 frames): the layer's own cost is mean 191.9 us, worst
+  2823 us a frame (it was 100.9 us before the wrecks, the rubble and the ground node under the bodies):
+  1.2 % of a 60 Hz frame. A claw kill on the pale pavement: the ink edge carries the cream sparks; the arc
+  ring is faint there.
+- Masters refilmed on the final build: the duel pair and its stills, the deaths-by-kind sheet (plating
+  under the wrecks). `frames.json` lists 22 items, best first, the first twelve round 2.
