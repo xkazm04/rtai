@@ -548,3 +548,9 @@ countdown on the flat top view; a careful driver profile on `BotHand` if cheap.
 - So the wall hits are not the trail's corners; the likely places are the avoid swerve and the off-trail
   run at his car (`_aim` leaves the trail on his street), at speeds the emptier street now allows. Not
   found tonight: still weak, now with numbers that say where to look.
+
+## R4 close
+
+- lint 23/23; `run_unit --changed=int-n39` ran the full suite: 7363 passed, 0 failed, 2 skipped;
+  `run_scenarios --changed=int-n39` 58/58, no digest moved. REPORT has a `## Round 4` section; round-4
+  takes on top of `frames.json`. Closed.

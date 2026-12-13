@@ -1,4 +1,4 @@
-# n39 vehicles: report (rounds 1, 2 and 3)
+# n39 vehicles: report (rounds 1 to 4; round 4 at the end)
 
 Flag: `--cars-n39=on` (default off, sim; also on under `--n39=on`, an explicit `--cars-n39=off` wins).
 Nobody has played any of this by hand: every statement about feel comes from a scripted stick, a seeded
@@ -263,3 +263,149 @@ To drive it: the game with `--drive-start=toner_room --n39=on` (key 1 gets in).
   cruiser, not a positional sound per cruiser.
 - Next: play it; a careful driver profile; a real box (two cruisers front and side); cruisers that come in
   ahead through the cordon's dispatch instead of only on his trail; the burn on the flat atlases.
+
+## Round 4 (the owner's verdict; Claude Opus 5.5)
+
+Flag unchanged: everything below is under `--cars-n39=on` / `--n39=on`; with both off the game is the
+base (no digest moved). Nobody has held the stick; the feel statements come from a scripted stick, two
+seeded drivers and films I looked at.
+
+### Approved action 1: a pinned car with a crew at the door is a fight on foot
+
+What I found, at `--n39=on` (new probe `dev/n39_vehicles/pin_probe.tscn`, the reel's PIT take until a
+crew is out, then `--chase-pin=stay|out|reverse`):
+- The crew of two cruisers (four officers at wanted 2) got out and stood 6-7 m off, firing at the car
+  every ~1.6 s. In the free-roam World Rivet has no hp and no weapon: their rounds stop on his body when
+  he is on foot and flew straight THROUGH the car while he sat in it. So sitting still in a pinned car was
+  safe forever: 13 s of fire in the take, car hp unchanged. That was the stalemate.
+- Getting out worked already (key 1, the same tick: car doors are off by default), and running into the
+  crew knocks them down (24 knockdowns in 12 s; they get up and fire again).
+- Driving out works on open road (pinned at 10 s, crew out at 12.6 s, away at 20 m/s by 18 s). Wedged
+  nose-first into a kerb's solid cell with a parked cruiser on the tail, the car cannot move at all: a real
+  pin, the answer is to get out.
+
+Built (`ca24e2917`, scoped in `9d83cda81`): `VehicleRoundHits`. A police round inside the hull of his car,
+while it is under 2.5 m/s AND a cruiser that let its crew out stands within 14 m, hits it once as the cop
+pistol through the existing car rules (8 to 16 rounds a sedan), inside the service step, so the hit that
+would wreck it lights the crash fuse: the burn line is the countdown. A small hit pings four amber sparks
+at the mark. Before -> after (stay, same take): crew out at 17 s and nothing, ever -> the car lights at
+~18 s, blows at ~23 s and throws him out beside the wreck (one officer dies in the blast, the level goes to
+3). Films: `r4_pin_stay_burns.mp4`, `r4_pin_get_out_fight.mp4`.
+
+A mistake caught by the numbers: the first build hit ANY still car. On ten seeds every chase ended wrecked
+at 23 s (a car in a jam is still often, and the city's foot cops fire at it). That rewrote the whole chase,
+not the pin; the crew-at-the-door condition went in before anything was measured or filmed for the report.
+
+Still weak: in the free-roam World the tackle IS the fight on foot (no hp, no weapon there), so it looks
+like a scrum; their rounds cannot hurt him on foot. A real fight there needs Rivet's combat in free roam,
+which is not this lane.
+
+### Approved action 2: the traffic thins at wanted 2+
+
+The sim's traffic is native code, so no car can be told to pull over from this lane. Built instead
+(`ca24e2917`): `VehicleTrafficThin`. At wanted 2+ while he drives, the city keeps 0.4 of its traffic: the
+spawner's car target drops (120 -> 48 in the free-roam bubble) and the nearest surplus traffic car past
+45 m (off screen at the speed camera), never a police car, leaves, one a tick. On foot or below level 2
+the number comes back and the street refills from the bubble's edge. Deterministic (reads only the level
+and the seat).
+
+Ten seeds x 60 s, `--n39=on`, wanted 3, `--chase-thin=1.0` (the round-3 street) -> 0.4 (now):
+
+| per chase | escape driver (careless) | careful driver (BotHand `average`) |
+|---|---|---|
+| Rivet's hp to traffic | 48.8 -> 22.8 | 59.9 -> 3.8 |
+| to the police (cruisers + parked cruisers + the sim's police cars) | 45.7 -> 54.8 | 37.4 -> 69.2 |
+| to walls (self-wrecks) | 4.6 -> 17.2 | 0.8 -> 22.4 |
+| ends: wrecked / caught / still running | 8 / 0 / 2 -> 9 / 0 / 1 | 8 / 1 / 1 -> 8 / 2 / 0 |
+| seconds until it ends (the ended ones) | 20.1 -> 33.4 | 31.5 -> 32.6 |
+| his mean speed | 9.8 -> 14.9 m/s | 8.4 -> 12.2 m/s |
+| PITs a chase | 0.0 -> 0.7 | 0.2 -> 0.7 |
+| pins / round hits | 0.7 / 9.8 -> 0.0 / 1.6 | 0.4 / 9.2 -> 0.4 / 7.2 |
+| the cruisers' own losses | 90 -> 182 hp | 154 -> 132 hp |
+
+The police now decide the chase more than the traffic does, for both drivers, and the PIT finally happens
+in traffic. The price: on an emptier street both drivers go faster and hit more kerbs, and the careless
+driver's chases last longer (fewer jams to end them). "Caught" is rare because a pinned car with a crew by
+it now burns: the bots never get out, a player would. Film: `r4_traffic_thin_before_after.mp4` (seed 2, the
+same driver: the full street ends in a five-car knot and a wreck at 25.5 s; the thinned one is still
+running at 29 s).
+
+### Approved 3 and 4
+
+3. One amber fire: the impact lane's; nothing asked of this lane, nothing done.
+4. PIT strength, the sight rule, the crew cap, the slide, the siren: unchanged.
+
+### The still-weak list
+
+- A box that holds: tried and REVERTED. `box_s` was 0.0 in 45 of 46 runs (0.5 s once): the flank cruiser
+  almost never gets in front of him at all, so its one-second brake-check was not the problem. A squeeze
+  instead of the brake-check (1.5 m/s slower at 8 m, giving back 0.3 m/s per m) gave runs identical to
+  the metre on six open-road seeds. The real gap is earlier: the flank never overtakes. Next round.
+- The cruisers' own losses: the tally now names what they hit (`c671f9f86`): on the thinned street 218 hp
+  a chase over five seeds, walls 141 (12-20 m/s mostly), traffic 54. One guess (the trail's bend look
+  starting 20 m out) measured 219 and was reverted. Still weak, and worse on the thinned street (faster).
+- The burn countdown on the flat top view: not done. The game's default view is `combo` (tilted cards),
+  where the countdown shows; flat is only `--view=top`.
+- A careful test driver on `BotHand`: done (`--chase-driver=careful`, dev): 20 m/s cap, brakes early,
+  almost no handbrake or flat-out corners, reads the police on BotHand `average`'s reaction (21 ticks) and
+  read chance (70 %). It brackets the careless driver in the table above.
+
+### Round 4 commits
+
+| commit | what |
+|---|---|
+| `ca24e2917` | the pin's rounds (first build), the thinned street, pin_probe, `--chase-thin`, the careful driver |
+| `9d83cda81` | the rounds only at a pinned car with a crew at its door (tests), the numbers and films |
+| `c671f9f86` | the tally names what a cruiser hit on its own; the bend guess reverted |
+| this report | REPORT, journal, frames |
+
+### See it
+
+```
+node tools/dev/run.mjs project/dev/n39_vehicles/pin_probe.tscn --windowed -- --n39=on --chase-pin=stay
+node tools/dev/run.mjs project/dev/n39_vehicles/chase_probe.tscn --windowed -- --seed=2 --n39=on [--chase-thin=1.0]
+```
+In the game: `--drive-start=toner_room --n39=on --stance=on --warm-kills=on`, key 1 gets in.
+
+### Shared edits (round 4)
+
+- `project/boot/city_vehicle_world.gd`: two world hooks, `rounds_near` and `thin_traffic` (10 lines; debt
+  accepted 201 -> 211).
+- `project/boot/city_chase.gd` (this lane's glue from round 2): the snapshot's rounds, the thinning and
+  the nearest surplus car.
+- `project/data/tables/launch_flags.json`: the `--chase-` family note (`--chase-pin`, `--chase-stop`,
+  `--chase-thin`, `--chase-driver`); no new row.
+- `docs/decisions.md`: two DECISION lines. `tools/debt/accepted.jsonl`: four lines (the boot hooks and the
+  dev probe's lines).
+
+### Digests and checks at the round-4 close
+
+- `node tools/lint/lint.mjs`: all 23 checks pass (debt-ratchet green after four accepted lines).
+- `node tools/tests/run_unit.mjs --changed=int-n39`: the diff reaches widely, so it ran the full suite:
+  7363 passed, 0 failed, 2 skipped (73 allowlisted leaking scripts, as before).
+- `node tools/tests/run_scenarios.mjs --changed=int-n39`: 58 of 58 passed. No digest moved with the flags
+  off.
+- New tests: `test_cars_n39_round_hits` (7), `test_cars_n39_traffic_thin` (3).
+- Nothing of mine is left running; the tree is clean after this commit.
+
+### Takes (`C:\Users\kazda\kiro\gtai-masters\n39\vehicles\`, round 4 on top of `frames.json`)
+
+1. `r4_pin_stay_burns.mp4`: sit in a pinned car and the crew sets it alight (still: `r4_pin_stay_sequence.png`).
+2. `r4_traffic_thin_before_after.mp4`: the full street | the thinned one, same seed (`r4_traffic_thin_still.png`).
+3. `r4_pin_get_out_fight.mp4`: or get out and take the crew on foot (`r4_pin_out_sequence.png`).
+
+### Calls for the owner (round 4)
+
+1. **How fast should a pinned car burn?** With four officers at the door a sedan lights within about a
+   second and blows four seconds later: the fuse is the warning. Recommendation: play one pin; if it is too
+   quick to read, give the rule a short grace (the crew's first second does not hit), not a damage change.
+2. **The thinned street is faster and hits more kerbs** (walls 5 -> 17 hp for the careless driver, 1 -> 22
+   for the careful one). Recommendation: keep 0.4 and play; `VehicleTrafficThin.SHARE` is the dial (0.6 is
+   the halfway house).
+3. **The free-roam fight on foot is a tackle.** Recommendation: if the pin should end in a real fight, the
+   free-roam World needs Rivet's combat (the quest's), a scope call outside this lane.
+
+### Next
+
+The flank that overtakes (then a box can hold); where the cruisers' wall hits are (avoid swerve or the
+off-trail run); a short grace on the pin's rounds if the owner finds it quick; play it.
