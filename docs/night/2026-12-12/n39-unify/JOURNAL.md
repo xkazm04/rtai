@@ -613,3 +613,14 @@ King 54.5 s / 1 death -> 83.0 / 3; Servo 85.3 / 3 -> 82.8 / 3; Torque 72.4 / 3 -
 sooner (16-26 ticks against 18-32) and still dies more: the duel bot's answers were tuned around the
 old lateness (a roll that starts sooner ends before the blow). The shared "average" is a harder
 player for the duels than the duel's own hand was; numbers before this commit used the old hand.
+
+## Round 4 close (20:35-20:50)
+
+Torque under `--n39=on` (seed 1): `duel` 69.9 s, 14 reels; `humanduel` 67.9 s, 1 death, 8 reels;
+0 script errors. Film: `r4_torque_duel_n39_before_vs_reel.mp4` (before = this round's tree before the
+reel was applied, after = final, both under the owner's play line, duel seed 1) and the reel strip.
+Full lint: 23/23. `run_unit --changed=int-n39` (whole suite): 7365 passed, 0 failed, 2 skipped.
+`run_scenarios --changed=int-n39`: 56 passed, flags off, no digest moved. REPORT `## Round 4`
+written; `frames.json` has the round-4 takes on top. Nothing of mine is running.
+Process note: one queue (`q9`) was started with a shell `&` instead of the tool's background
+mode; it ran alone (nothing else of mine at the time) and finished.
