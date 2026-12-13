@@ -72,6 +72,8 @@ func _process(_delta: float) -> void:
 		var by: Vector3 = get_meta(RivetBeatsDraw.SHAPE, RivetBeatsDraw.NO_SHAPE)
 		_place(card)
 		RivetBeatsDraw.reshape(self, by)
+	if late:
+		RivetGuardProp.follow(self)  # n39 round 4: a held weapon rides the pose placed just now
 
 
 func _place(card: Sprite2D) -> void:

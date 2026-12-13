@@ -285,7 +285,7 @@ func _rivet_clips(f: RigFeed) -> void:
 
 ## The gun is in the claw from halfway through the draw until halfway through the stow.
 static func _gun_shown(pilot: StagePilot) -> bool:
-	if pilot.guard != null and pilot.guard.blocks_attack():
+	if RivetGuardProp.stows(pilot.guard, pilot.wielding()):  # n39 rivet: a blade stays out
 		return false
 	var h: WeaponHold = pilot.hold
 	match h.state:

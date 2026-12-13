@@ -905,3 +905,4 @@
 {"branch":"n39-foes","date":"2026-12-13","file":"project/dev/fight_n33","from":2732,"metric":"dev_loc","reason":"n39 foes: the react matrix primes the new machine kinds (1 line) and the tell studio runs the snapper (1 line)","to":2733}
 {"branch":"n39-foes","date":"2026-12-13","file":"project/dev/n39_foes","from":0,"metric":"dev_loc","reason":"n39 foes: the react matrix primes the new machine kinds (1 line) and the tell studio runs the snapper (1 line)","to":834}
 {"branch":"n39-squad","date":"2026-12-13","file":"project/dev/n39_squad","from":742,"metric":"dev_loc","reason":"n39 squad: a step timer and kill log in the dev gauge (--gauge-timing), the tick-458 hiccup probe","to":756}
+{"branch":"n39-rivet","date":"2026-12-13","file":"project/dev/rivet_motion","from":2891,"metric":"dev_loc","reason":"n39 rivet: the frame grabber stages a perfect parry (GTAI_GRAB_PERFECT) for the armed guard film","to":2896}

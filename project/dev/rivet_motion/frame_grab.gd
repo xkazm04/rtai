@@ -12,6 +12,8 @@ extends Node
 ##                                    travelling along <x>,<y> (ground axes); 999 kills him
 ##   GTAI_GRAB_OPEN=<frame>           staging: at this frame Rivet is told a foe was opened (the
 ##                                    counter stance, which no bot ever stands still for)
+##   GTAI_GRAB_PERFECT=<frame>        staging: at this frame his view is told a perfect parry
+##                                    landed (the deflect row, with a weapon out too)
 ##   GTAI_GRAB_STEER=<a>-<b>:<x>,<y>[:<action>...];...  staging: from frame a to b the stick
 ##                                    is held along x,y with the named actions (sprint, roll);
 ##                                    outside every span nothing is (a sprint that stops dead)
@@ -51,6 +53,9 @@ func _process(_delta: float) -> void:
 	if _frame == OS.get_environment("GTAI_GRAB_OPEN").to_int():
 		for n: Node in find_children("*", "RivetBeatsView", true, false):
 			(n as RivetBeatsView).feel.on_opening(false, Vector2.RIGHT)
+	if _frame == OS.get_environment("GTAI_GRAB_PERFECT").to_int():
+		for n: Node in find_children("*", "RivetBeatsView", true, false):
+			(n as RivetBeatsView).feel.on_guard(true, true, Vector2.RIGHT)
 	var hit: PackedStringArray = OS.get_environment("GTAI_GRAB_HIT").split(":")
 	if hit.size() == 3 and _frame == hit[0].to_int():
 		var along: Vector2 = Vector2(

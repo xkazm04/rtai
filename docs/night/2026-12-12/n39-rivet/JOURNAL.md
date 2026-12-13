@@ -629,3 +629,30 @@ scale factor; 5. `--n39=on` now implies `--stance=on`: a gauntlet wave under the
   `r4_one_size_boss_pitch_slow_before_after.mp4`, `r4_one_size_boss_pitch_cells.png`.
 - Test: `test_rivet_fit` (base 1.0; p55 1.15 under the flag and the umbrella; explicit off wins;
   a grid keeps its size). Selected tests 30/30.
+
+## R4 cycle 2 (18:30 - 19:25): a guard that keeps a blade
+
+- Staged in the gauntlet (no bot): `--start-loadout=weapon_<w>`, the frame grabber presses
+  `weapon_next` at f200 and holds `guard` f300-440 (`GTAI_GRAB_STEER`), and a new staging hook
+  `GTAI_GRAB_PERFECT=<frame>` tells his view a perfect parry landed. Base: the weapon goes the
+  moment the guard comes up, not in the beats: `ArenaRigs._gun_shown` stows any weapon while the
+  guard blocks attack, and the rows draw bare claws.
+- Tried first, his own armed cells (round4.md: code poses on existing parts first). A gun's
+  reload strip (gun tucked at the chest): reads as a reload, and it is a paler, taller sheet
+  than his eq cells. A blade's wind-up cell: reads as the strike's tell and snaps his facing from
+  his back to profile. Both filmed worse than the bare guard; reverted.
+- Then the held part (the weapon's own painted sprite in RivetHeldView, hidden while the card owns
+  the weapon) placed in the guard pose's pincer: a table per pitch, row (lift, crouch, cross-block,
+  deflect) and facing, read off the sheets on a 20 px grid; the angle from the row and the side
+  the pincer is on; drawn over the pose. Three fixes on film: the part's cream paper rim (child
+  sprites) hidden; its print material dropped (a pale cut-out); a rust tint (the parts are painted
+  pale for the old top-down look). A 1.6x size took the katana past his helmet: back to 1.0.
+- Guns: the street pitch's held part is a top-down view; raised in the pincer it read as a canister.
+  So guns keep the base (stowed under the guard, which also holds his fire); blades keep the blade
+  (`pilot.wielding()`). Filmed katana and chainsaw at p70: the blade goes down (lift), across
+  (crouch), up (cross-block); the staged perfect deflect throws it out with the collar white.
+  p55 anchors are measured but not filmed (the arena take runs its own Rivet bot; the loadout
+  did not come out in the staged run).
+- Masters: `r4_blade_guard_slow_before_after.mp4`, `r4_blade_guard_cells.png`.
+- Test: `test_rivet_guard_prop` (rows, the pincer and its mirror, drawn over the pose, the part's
+  own look back off the guard, flag off inert).
