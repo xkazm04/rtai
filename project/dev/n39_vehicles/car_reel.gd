@@ -98,6 +98,9 @@ func _ready() -> void:
 		Log.warn("car-reel", "unknown take %s: corner" % take)
 		take = "corner"
 	DriveStart.place_override = "toner_room"
+	if take == "chase" or take == "chase_slow":
+		@warning_ignore("return_value_discarded")
+		SkyN39.enter(&"city_chase")  # n39 gfx: the chase's own sky (sky_places.json), before the world
 	var main: Node = (load(WORLD) as PackedScene).instantiate()
 	add_child(main)
 	var world: World = main.get_node("World") as World

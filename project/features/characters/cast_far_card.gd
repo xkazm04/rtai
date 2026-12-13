@@ -51,7 +51,7 @@ func sync_tint(on: bool) -> void:
 ## The one hit-flash rule every card view shares: the card's own drawing lifted toward cream while
 ## lit (InkHit.flash_material; n33 03i: the parts' print pass posterised a raw card), null after.
 static func tint_of(on: bool) -> Material:
-	return InkHit.flash_material() if on else null
+	return InkHit.flash_material() if on else CardKeyline.material()  # n39 gfx: null when off
 
 
 func draw_pose(pose: CastCardPose, h: Fighter, moving: bool, tick: int) -> void:

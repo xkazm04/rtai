@@ -541,3 +541,26 @@ that number, and the Deck, are still owed before a default.
 - REPORT.md rewritten for the whole night; `frames.json` has the two round-3 pairs near the top (31 entries).
 - The round-2 list is done as far as it can be: items 1-4 in round 2, the window step and the second
   frame-time table in round 3. Still owed and not mine to make happen tonight: a quiet machine, and the Deck.
+
+# Round 4 (verdict)
+
+Owner approved every recommended call. Mine, in order: (1) look default by day after a frame-time run (GPU first, CPU pairs when cpu < 30; Deck not possible here); (2) dusk per place in data (a gauntlet block row, the city chase) behind the flag, day the default; (3) one-pixel paper keyline on actor cards only, keep if it lifts Rivet and the dark machines in film; (4) keep the cool road and dark warehouse blocks. Then: facade/roof weight, Toner Room street at dusk.
+
+## R4 18:10-18:45: first frame-time pairs, the place sky and the keyline built
+
+- `ab.mjs --scenes=riotc,drive70 --arms="base:,look:--look-n39=on" --pairs=3 --no-lock --out=build/evidence/perf/n39r4a`.
+  **Half of it is void**: I edited `core/render` in the same tree while it ran, so drive70 base r1, both r2
+  runs of both scenes and drive70 look r2 loaded half-written scripts (27-37 k script errors, draws 343/800
+  instead of 272/654). The clean runs (errors 0): riotc base 0.280 / 0.286 ms GPU, look 0.358 / 0.333; drive70
+  base 0.219, look 0.276 / 0.263. Look +0.05-0.07 ms GPU, as in rounds 2 and 3. To be re-run with the tree
+  frozen. Lesson: no project edits while a bench reads the tree.
+- Place sky: `sky_places.json` (`gauntlet_late`: dusk from block index 5, a 4 s fall; `city_chase`: dusk),
+  `SkyN39.places_on()` (`--sky-n39=place`, or `--n39=on` with no `--sky-n39`; an explicit day|dusk|rain
+  wins), `SkyN39.enter/leave` for a place that starts in its sky (the car reel's chase takes call it before
+  the world mounts), `GradeFade` + `LightLayer.fade_grade` (lamps answer at once, the page falls over the
+  ticks), `StreetSky` (the gauntlet hook: falls once when the street reaches the block; re-lays the lamp pools).
+- Keyline: `card_keyline.gdshader` (8 taps one screen pixel out, `fwidth(UV)`, branchless), `CardKeyline`
+  (`--keyline-n39`, on under `--n39=on`), handed out by `CastFarCard.tint_of(false)`, so every card view that
+  swaps to the hit flash and back gets it; Rivet's figure card (RigHeadCard creation, RivetRecoilDraw's rest).
+  It is its own flag, not under the look, so the look's default flip does not carry it.
+- Tests: `test_card_keyline.gd`, `test_sky_places.gd`; with `test_sky_n39`, `test_street_wear`: 40 passed.

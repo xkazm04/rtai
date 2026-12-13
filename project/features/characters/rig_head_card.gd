@@ -152,8 +152,8 @@ static func _build(rig: CutRig) -> void:
 	card.offset = Vector2(-cell.x * 0.5, -cell.y * anchor_y)
 	if row[4] != true:
 		card.material = PartMaterials.get_mat(PartMaterials.PartKind.PART, rig.is_tinted(), 0)
-	elif rig.is_tinted():
-		card.material = CastFarCard.tint_of(true)
+	else:  # n39 gfx: an untinted raw card takes CardKeyline (null when off, as before)
+		card.material = CastFarCard.tint_of(rig.is_tinted())
 	card.z_index = rig.plan.head_z
 	card.set_meta(&"art", ViewMode.shared().art)
 	rig.head.add_child(card)
