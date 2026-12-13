@@ -24,7 +24,6 @@ var kinds: SquadKinds = SquadKinds.new()
 var rally: SquadRally = SquadRally.new()
 var sight: SquadSight = SquadSight.new()
 var car: SquadCar = SquadCar.new()
-var cover: SquadCover = SquadCover.new()
 
 
 ## Null when the flag is off: every hook is `if tactics != null`.
@@ -48,7 +47,6 @@ func plan(pit: EnemyPit, map: GuardRouteMap, arena: CombatArena) -> void:
 	rally.note(pit, map, squad.fallen(), rally.routed(squad))
 	kinds.covering = rally.active()
 	car.note(arena)
-	cover.note(pit)
 	slots.plan(pit, map)
 
 
@@ -73,7 +71,6 @@ func counts() -> Dictionary:
 		"reel_hold_ticks": allies.reel_ticks,
 		"lob_close_ticks": allies.lob_ticks,
 		"car_scatter_ticks": car.scatter_ticks,
-		"turtle_cover_left": cover.released,
 	}
 
 

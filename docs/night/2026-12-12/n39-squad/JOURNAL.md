@@ -511,3 +511,51 @@ regroup; the fallback reads weakly and the line it forms breaks up the tick it i
 the city are native sim cops (`CityChase.crew_out` spawns through `sim.spawn`), which no hook of this
 lane steers. Left to finish: the fallback's second half (the regroup comes on as a line), the turtle
 circled and not only flanked, and the guard's search filmed in quest 1.
+
+## Cycle 14 (13:15-13:50): the regroup comes on as a line
+
+The fallback's second half was missing. Round 2's line held a second and was released: every member
+went back to its own slot at its own pace, so "they come again together" read as a trickle. Now
+`SquadPush`: when the hold ends, the line walks at Rivet as a line (its centre at 2 m/s, each member
+keeps its place across it and the line turns to face him, gun up, firing as it walks) until it is 8 m
+from him, 4 s have passed or fewer than two are left on it. The same blue chevrons that sent them back
+now point at Rivet over each head for 1.2 s. Hooks: three lines in `SquadRally` (the file is still 200),
+`busy()` in `SquadTactics` (a member on the push takes no slot), one branch in `SquadMarksView`.
+
+The first gauge run (eight seeds x five waves, `--n39=on`) found 1 push in 15 fallbacks: the hold waited
+for EVERY ordered member to stand on its place, and one straggler (or the rearguard still backing off)
+was enough to run the order out of time. A log line at the end of each fallback says why (`fall back
+ends: N of M on the line`): of 18 fallbacks, 7 ended with nobody left on the line (the bot chases the
+men who fall back and kills them on the way), the rest with one or two short. Now the line forms when
+all but one stand on it (two at least), the straggler walks with the push, and an order that runs out
+of time pushes too when two stand. Eight seeds again: 6 pushes in 18 fallbacks; both sides inside
+9 / 14 / 19 m 0.153 / 0.195 / 0.271 (round 2 final 0.169 / 0.191 / 0.250, noise: the runs part ways at
+the first fallback), rounds through a mate 0.044, Rivet hp lost 993 (955).
+
+Filmed (seed 39 is not a push seed; seed 404, wave 2, `r3_01_push_wave2_s404.mp4`, `r3_02_push_sheet.png`):
+four cops back at the box on the north kerb, chevrons pointing west at Rivet over three heads, then the
+four walk west together. Honest: at 33 px a metre four men 1.4 m apart read as a group that advances,
+not as a drilled line; the chevrons do most of the telling.
+
+## Cycle 15 (13:50-14:25): a turtle's front off the barricades. REVERTED
+
+Round 2's honest note: round a Rivet who stands behind his guard, most of the front sits at the
+block's two barricades (sticky cover, n32) and only three or four men circle. `SquadCover` tried the
+obvious answer: once he has stood 0.8 s, a cover hold in an arc round him that two mates already hold
+(0.45 rad) is let go, a holder whose peek ended does not walk back into such an arc, and new cover is
+taken only in an open arc (none near: it strafes to its slot like the rest). The first version hooked
+only the hold's reasons and fired twice in twelve waves: the barricade men are peekers, and a peek
+ends with a walk back to the remembered hide by another path (`walks_back`). With that hooked too it
+fired 33 times.
+
+Turtle gauge (`--turtle=stand`, three seeds x four waves, `--n39=on`), foes on both sides inside
+9 / 14 / 19 m while he stands: round 2 final 0.475 / 0.681 / 0.860; cover rule, first 0.447 / 0.660 /
+0.808; with the walk back 0.462 / 0.664 / 0.859; idle in sight 0.121 -> 0.140. Filmed at the round-2
+take's seed and ticks (`build/n39/takes/r3_turtle_pairs.png`, `tp_1184.png`): the east front loosens
+from two knots at the barricades into one column 6-8 m east of him, three or four men west, as in
+round 2. Nobody new goes round him: the men who leave cover stand at the same bearings, a few metres
+out of it. Not better on the gauge, not better on film: reverted (the file, its test, three hook lines
+in `SquadMind`, three in `SquadTactics`). The turtle stays at round 2's result. What would work is
+probably a slot plan that counts cover holders in (today a member hidden behind a box takes no slot,
+so the ring is planned for the strafers only); that is a change to the slot match, not a hook, and
+the gain on the gauge is unproven.
