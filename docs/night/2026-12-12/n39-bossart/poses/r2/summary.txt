@@ -1,0 +1,15 @@
+king: tick 9 pairs mean 0.192 -> 0.303 -> 0.34; closest facing 0 -> 0 -> 0; vs idle 0.335 -> 0.327 -> 0.341; under 0.25 at tick 9: 39 -> 13 -> 9 of 56
+   best of 3 ticks: mean 0.33 -> 0.416; floor 0 -> 0; under 0.25: 17 -> 5 of 56
+   strike vs wind-up mean 0.344 -> 0.344 -> 0.367
+servo: tick 9 pairs mean 0.28 -> 0.406 -> 0.411; closest facing 0.056 -> 0.174 -> 0.261; vs idle 0.243 -> 0.383 -> 0.386; under 0.25 at tick 9: 13 -> 1 -> 0 of 35
+   best of 3 ticks: mean 0.398 -> 0.473; floor 0.247 -> 0.344; under 0.25: 1 -> 0 of 35
+   strike vs wind-up mean 0.388 -> 0.463 -> 0.462
+krump: tick 9 pairs mean 0.329 -> 0.379 -> 0.379; closest facing 0 -> 0.165 -> 0.165; vs idle 0.432 -> 0.428 -> 0.428; under 0.25 at tick 9: 3 -> 0 -> 0 of 21
+   best of 3 ticks: mean 0.41 -> 0.454; floor 0.029 -> 0.278; under 0.25: 3 -> 0 of 21
+   strike vs wind-up mean 0.505 -> 0.528 -> 0.523
+kronk: tick 9 pairs mean 0.464 -> 0.463 -> 0.523; closest facing 0.082 -> 0.082 -> 0.214; vs idle 0.479 -> 0.478 -> 0.531; under 0.25 at tick 9: 0 -> 0 -> 0 of 21
+   best of 3 ticks: mean 0.486 -> 0.55; floor 0.273 -> 0.369; under 0.25: 0 -> 0 of 21
+   strike vs wind-up mean 0.474 -> 0.474 -> 0.543
+torque: tick 9 pairs mean 0.592 -> 0.592 -> 0.618; closest facing 0.387 -> 0.39 -> 0.395; vs idle 0.662 -> 0.662 -> 0.673; under 0.25 at tick 9: 0 -> 0 -> 0 of 18
+   best of 3 ticks: mean 0.612 -> 0.638; floor 0.488 -> 0.488; under 0.25: 0 -> 0 of 18
+   strike vs wind-up mean 0.542 -> 0.542 -> 0.542

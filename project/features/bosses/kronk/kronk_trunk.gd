@@ -23,6 +23,38 @@ const LEGS: String = "res://features/bosses/kronk/art/kronk_legs.png"
 ## trunk listing, its lamps out, a shoulder plate hanging, steam off the turret ring. Drawn in
 ## place of his own trunk while his stance is broken or a parry has him reeling.
 const BROKEN: String = "res://features/bosses/kronk/art/kronk_trunk_broken.png"
+## n39 round 2 (generated, the same cells): the trunk has a POSE per blow family, so his body
+## says which blow it is before the boom does (the jab against the magnet's pull measured 0.08
+## on one facing). REACH: pitched forward behind a leading shoulder. REAR: stretched up tall,
+## both shoulder plates raised like peaks. WIND: wound round and leaning, the cloth streaming.
+## BRACE: squat and wide, hunched, hauling back.
+const POSE_DIR: String = "res://features/bosses/kronk/art/kronk_trunk_%s.png"
+const POSES: Array[StringName] = [&"reach", &"rear", &"wind", &"brace", &"recoil", &"struck"]
+## What Rivet's defence does to him has rows too (as on the other four): RECOIL, thrown back
+## off a perfect parry with both shoulder plates flown up; STRUCK, caved in and folded by the
+## counter-strike. They win over the broken trunk (a plain parry, a broken stance).
+const HURT_POSES: Array[StringName] = [&"recoil", &"struck"]
+## The pose a blow's tell shows, and the pose its strike shows (held HOLD_TICKS into the
+## recovery). The jab coils low and lunges; the pull throws the magnet out and hauls; the slams
+## and the stomp rear up and drop; the sweep and the backhand wind; the hurl only lunges.
+const TELL_POSE: Dictionary[StringName, StringName] = {
+	&"claw_jab": &"brace",
+	&"magnet_pull": &"reach",
+	&"magnet_slam": &"rear",
+	&"magnet_slam_twin": &"rear",
+	&"stomp": &"rear",
+	&"crane_sweep": &"wind",
+	&"claw_back": &"wind",
+}
+const BLOW_POSE: Dictionary[StringName, StringName] = {
+	&"claw_jab": &"reach",
+	&"magnet_pull": &"brace",
+	&"magnet_slam": &"brace",
+	&"magnet_slam_twin": &"brace",
+	&"stomp": &"brace",
+	&"scrap_hurl": &"reach",
+}
+const HOLD_TICKS: int = 10
 
 var lean_px: Vector2 = Vector2.ZERO
 var feet_px: Vector2 = Vector2.ZERO
@@ -38,6 +70,9 @@ var torso: Texture2D = null
 var view: int = 0
 var torso_broken: Texture2D = null
 var broken: bool = false
+## n39 r2: the blow's pose sheets by name, and the one to draw now (&"": his own trunk).
+var poses: Dictionary[StringName, Texture2D] = {}
+var pose: StringName = &""
 ## His own legs (with his own trunk only): drawn in place of the sheet's, in their own colours.
 var legs: Texture2D = null
 
@@ -50,6 +85,29 @@ func load_art() -> void:
 		legs = load(LEGS) as Texture2D
 	if torso != null and ResourceLoader.exists(BROKEN):
 		torso_broken = load(BROKEN) as Texture2D
+	for id: StringName in POSES if torso != null else []:
+		if ResourceLoader.exists(POSE_DIR % id):
+			poses[id] = load(POSE_DIR % id) as Texture2D
+
+
+## n39 r2: the trunk pose the fight shows now (&"": his own trunk; also with the flag off).
+static func pose_of(f: BossFight) -> StringName:
+	if f == null or not BossPoseFlag.on():
+		return &""
+	if BossHurt.counter_age(f) >= 0:
+		return &"struck"
+	if BossHurt.perfect_age(f) >= 0:
+		return &"recoil"
+	if BossHurt.guarding(f):
+		return &"brace"  # a hit glanced off his brace: he hunches behind his shoulders
+	if f.attack == null:
+		return &""
+	if f.state == BossFight.State.WINDUP:
+		return TELL_POSE.get(f.attack.id, &"")
+	var held: bool = f.state == BossFight.State.RECOVER and f.t >= 0 and f.t <= HOLD_TICKS
+	if f.state == BossFight.State.ACTIVE or held:
+		return BLOW_POSE.get(f.attack.id, &"")
+	return &""
 
 
 ## n39: Rivet's defence has paid and Kronk should look it: his stance is broken (DOWN), a parry
@@ -107,7 +165,9 @@ func _torso(ci: CanvasItem, hip: Vector2, k: float) -> void:
 	var cols: PackedColorArray = PackedColorArray([shade, shade, shade, shade])
 	var tl: Vector2 = hip - TORSO_HIP * k
 	var side: float = TORSO_CELL * k
-	var art: Texture2D = torso_broken if broken and torso_broken != null else torso
+	var art: Texture2D = poses.get(pose, torso)
+	if broken and torso_broken != null and not (pose in HURT_POSES and poses.has(pose)):
+		art = torso_broken
 	var n: float = art.get_size().x / TORSO_CELL
 	var u0: float = (float(view) + (1.0 if flip else 0.0)) / n
 	var u1: float = (float(view) + (0.0 if flip else 1.0)) / n

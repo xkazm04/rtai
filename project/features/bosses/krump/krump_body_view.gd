@@ -112,7 +112,8 @@ func _draw_body() -> void:
 		_paint.shield(_body, b, SUIT_CELL_M, up, flash)
 	var parried: bool = BossHurt.parried(fight, stance)  # n39: a turned blow staggers him
 	var cell: Vector2i = KrumpSuitSheet.cell(fight, m.gait.frame(), parried)
-	_suit.draw(_body, b.pos, b.facing, cell, _tint)
+	_suit.bend = BossRecoilPose.bend(fight, stance)  # n39 r2: thrown back, folded by the counter
+	_suit.draw(_body, b.pos + BossRecoilPose.shove_m(fight, stance), b.facing, cell, _tint)
 	if b.facing.y >= 0.0:
 		_paint.shield(_body, b, SUIT_CELL_M, up, flash)
 	if flash:
@@ -137,7 +138,8 @@ func _draw_general(m: KrumpMoves, b: Fighter) -> void:
 	if BossHurt.parried(fight, stance):  # n39: a turned blow knocks him back on his heels
 		pose = KrumpGeneral.Row.REEL
 	var cell: Vector2i = Vector2i(pose if fly == Vector2.ZERO else -1, m.gait.frame())
-	_man.draw(_body, b.pos + fly, b.facing, cell, _tint)
+	_man.bend = BossRecoilPose.bend(fight, stance)
+	_man.draw(_body, b.pos + fly + BossRecoilPose.shove_m(fight, stance), b.facing, cell, _tint)
 	if _eject >= KrumpEject.FRAMES:
 		_paint.sabre(_body, fight, m.fence)
 	if m.tempo.left > 0 and m.tempo.gloating:

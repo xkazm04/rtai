@@ -56,6 +56,8 @@ func update_boss(f: BossFight, moves: TorqueMoves) -> void:
 	_select_pose(f, moves, down)
 	draw_pose(pose, h, moved, f.now())
 	_hold_stop(moved, h)
+	if own:  # n39 r2: a pose the attack sheet never had (TorqueActs), in its own grid
+		TorqueActs.dress(self, pose.sheets.attack, TorqueActs.act_of(f, moves))
 	if air and pose.attack < 0 and texture.resource_path == pose.sheets.walk:
 		frame_coords.y = STRIDES[gait.bounds % STRIDES.size()]
 	_place_card(f, moves, down)
@@ -69,6 +71,9 @@ func _select_pose(f: BossFight, moves: TorqueMoves, down: int) -> void:
 	pose.attack = pose_row(f, gait.kind, coiled or f.now() - moves.ward.turn_tick < WARD_TICKS)
 	if tell.row >= 0:
 		pose.attack = tell.row
+	var hurt: int = TorqueActs.hurt_row(f, pose.attack)  # n39 r2: parried, struck, covered up
+	pose.hit_hold = pose.hit_hold if hurt == pose.attack else 0.0  # never the pale hit sheet
+	pose.attack = hurt
 	if moves.reeling() and f.state == BossFight.State.IDLE:
 		pose.attack = -1  # rebuffed: the guard is down (the walk sheet's standing drawing)
 	pose.attack = rest_row(f, moves.heat.state == TorqueHeat.State.VENT, pose.attack)
@@ -85,9 +90,11 @@ func _place_card(f: BossFight, moves: TorqueMoves, down: int) -> void:
 	if moves.reeling():
 		gait.lean = REEL_LEAN * sin(float(f.now()) * REEL_RATE)
 	var bend: Vector2 = Vector2(2.0 - gait.squash, gait.squash * sag)
+	var thrown: Vector2 = BossRecoilPose.shove_m(f, null) * SimConst.PX_PER_M  # n39 r2
 	transform = (
-		Transform2D(gait.lean + _topple.angle_now(down), bend, 0.0, ground + up)
+		Transform2D(gait.lean + _topple.angle_now(down), bend, 0.0, ground + up + thrown)
 		* tell.bend()
+		* BossRecoilPose.bend(f, null, 2.0)
 		* Transform2D(0.0, -ground)
 		* transform
 	)

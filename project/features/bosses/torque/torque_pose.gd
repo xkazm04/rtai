@@ -7,6 +7,9 @@ extends RefCounted
 const LOCK_SHARE: float = 0.5
 const SET_TICKS: int = 7
 const LOW: int = 1
+## The spin wind's squash: the n38 rear cell is pressed to 0.76; under --boss-poses the wind has
+## a cell of its own (TorqueActs.SPIN_WIND, a crane stance) that the squash flattened: 0.93.
+const SPIN_TALL: Array[float] = [0.76, 0.93]
 
 var row: int = -1
 var turn: float = 0.0
@@ -111,7 +114,7 @@ func _wind(f: BossFight, side: float) -> void:
 		&"rivet_burst":  # upright, barrel already levelled
 			_load_weight(TorqueCard.REACH, side, load_k, -0.09, 1.12)
 		TorqueMoves.SPIN:  # show the pack, winding against the live whirl
-			_load_weight(TorqueCard.REAR, side, load_k, 0.07, 0.76)
+			_load_weight(TorqueCard.REAR, side, load_k, 0.07, SPIN_TALL[int(BossPoseFlag.on())])
 			turn = -PI * (0.53 * set_k + 0.41 * tension)
 		TorqueMoves.WALL_KICK:  # reach up, legs long
 			_load_weight(LOW, side, load_k, -0.24, 1.19)

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // n39 bossart: the silhouette measure of every boss's blows (the n38 x-tells measure, test_torque_silhouette,
 // made general). Runs project/dev/boss_poses/pose_meter.tscn windowed on the secondary screen: the boss's own
-// body view alone on a clear canvas at 32 px/m in the boss view (--view=tilt: 55 degrees, what combo eases to), per blow and facing a cell at tick 9 of the wind-up, the middle
-// of the strike and of the recovery, and the idle stand. Then per facing: the pixels that belong to only one of
+// body view alone on a clear canvas at 32 px/m in the boss view (--view=tilt: 55 degrees, what combo eases to), per blow and facing a cell at ticks 9 and 18 of the
+// wind-up and at its last tick (round 2: one tick hid a tell that moves; a pair is told apart by its BEST tick), the middle of the strike and of the recovery, and the idle stand. Then per facing: the pixels that belong to only one of
 // two outlines over their union (0 = the same outline, 1 = nothing shared). No colour, FX, floor or travel.
 //   node tools/bossart/poses.mjs --boss=<id> --out=<dir> [--probe=<take dir or probe.json>] [--facings=8]
 //     [--timeout=<s>] [--measure-only] [-- extra game flags, e.g. --boss-poses=on]
-// Out: windup.png, strike.png, recover.png, idle.png (rows = blows, columns = facings), cells.json, poses.json
+// Out: windup.png (tick 9), windup_b.png (18), windup_c.png (the last), strike.png, recover.png, idle.png (rows = blows, columns = facings), cells.json, poses.json
 // (gtai.boss-poses-report/1) and the table on stdout. The duel flags are always passed; an extra flag wins.
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -17,6 +17,9 @@ import { readPng } from '../film/png.mjs';
 const SCENE = 'res://dev/boss_poses/pose_meter.tscn';
 const DUEL = ['--boss-brain=on', '--duel-kit=on', '--stance=on'];
 export const SCHEMA = 'gtai.boss-poses-report/1';
+/** The later wind-up samples' sheets (tick 18, the last tick), and the difference under which a pair counts as one shape. */
+export const WINDUP_MORE = ['windup_b', 'windup_c'];
+export const UNDER = 0.25;
 
 export function parseArgs(argv) {
   const dash = argv.indexOf('--');
@@ -60,6 +63,8 @@ const r3 = (x) => Math.round(x * 1000) / 1000;
 export function measure(dir) {
   const cells = JSON.parse(readFileSync(join(dir, 'cells.json'), 'utf8'));
   const sheets = Object.fromEntries(['windup', 'strike', 'recover', 'idle'].map((n) => [n, readPng(join(dir, `${n}.png`))]));
+  const ticks = ['windup', ...WINDUP_MORE.filter((n) => existsSync(join(dir, `${n}.png`)))]; // a round-1 dir has tick 9 only
+  for (const n of ticks.slice(1)) sheets[n] = readPng(join(dir, `${n}.png`));
   const { cell, facings, blows } = cells;
   const at = (sheet, row, o) => mask(sheets[sheet], cell, row, o);
   const rows = blows.map((b, i) => {
@@ -78,23 +83,26 @@ export function measure(dir) {
   for (let i = 0; i < blows.length; i += 1) {
     for (let j = i + 1; j < blows.length; j += 1) {
       if (blows[i].phase !== blows[j].phase) continue; // a player only has to tell apart what one phase throws
-      const ds = [];
-      for (let o = 0; o < facings; o += 1) ds.push(difference(at('windup', i, o), at('windup', j, o)));
-      pairs.push({ a: blows[i].id, b: blows[j].id, mean: r3(mean(ds)), min: r3(Math.min(...ds)) });
+      const per = ticks.map((sheet) => { const ds = []; for (let o = 0; o < facings; o += 1) ds.push(difference(at(sheet, i, o), at(sheet, j, o))); return ds; });
+      const means = per.map((ds) => r3(mean(ds)));
+      pairs.push({ a: blows[i].id, b: blows[j].id, mean: means[0], min: r3(Math.min(...per[0])), at: means, best: Math.max(...means) });
     }
   }
   pairs.sort((x, y) => x.mean - y.mean);
-  return { schema: SCHEMA, boss: cells.boss, poses_on: cells.poses_on, facings, blows: rows, pairs,
+  const best = pairs.map((p) => p.best);
+  return { schema: SCHEMA, boss: cells.boss, poses_on: cells.poses_on, facings, blows: rows, pairs, ticks: ticks.length,
     pair_mean: r3(mean(pairs.map((p) => p.mean))), pair_min: pairs.length ? r3(Math.min(...pairs.map((p) => p.min))) : 0,
+    pair_best_mean: r3(mean(best)), pair_floor: best.length ? r3(Math.min(...best)) : 0, pairs_under: best.filter((b) => b < UNDER).length,
     windup_idle_mean: r3(mean(rows.map((r) => r.windup_idle))), windup_idle_min: rows.length ? Math.min(...rows.map((r) => r.windup_idle)) : 0 };
 }
 
 export function table(rep) {
   const lines = [`${rep.boss} (poses ${rep.poses_on ? 'on' : 'off'}, ${rep.facings} facings): wind-up pairs mean ${rep.pair_mean}, closest ${rep.pair_min}; wind-up vs idle mean ${rep.windup_idle_mean}, least ${rep.windup_idle_min}`];
+  if (rep.ticks > 1) lines.push(`  by each pair's best of ${rep.ticks} wind-up ticks: mean ${rep.pair_best_mean}, floor ${rep.pair_floor}, pairs under ${UNDER}: ${rep.pairs_under} of ${rep.pairs.length}`);
   lines.push('  blow                 ph  windup/idle  strike/windup  recover/idle  recover/strike');
   for (const r of rep.blows) lines.push(`  ${r.id.padEnd(20)} ${String(r.phase + 1).padEnd(3)} ${String(r.windup_idle).padEnd(12)} ${String(r.strike_windup).padEnd(14)} ${String(r.recover_idle).padEnd(13)} ${r.recover_strike}`);
-  lines.push('  closest wind-up pairs (mean over facings, least facing):');
-  for (const p of rep.pairs.slice(0, 6)) lines.push(`  ${`${p.a} / ${p.b}`.padEnd(40)} ${String(p.mean).padEnd(7)} ${p.min}`);
+  lines.push('  closest wind-up pairs (mean over facings at tick 9, least facing, then each sampled tick):');
+  for (const p of rep.pairs.slice(0, 8)) lines.push(`  ${`${p.a} / ${p.b}`.padEnd(40)} ${String(p.mean).padEnd(7)} ${String(p.min).padEnd(7)} ${(p.at ?? []).join(' ')}`);
   return lines.join('\n');
 }
 

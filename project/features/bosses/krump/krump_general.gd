@@ -8,7 +8,21 @@ extends RefCounted
 ## TELLS sheet (same cells; the sabre raised for a cut, the point aimed for a lunge, the pistol
 ## aimed) is his body through each wind-up, so with the floor zones off the tell is the pose.
 
-enum Row { GUARD, CUT, LUNGE, PARRY, WIND_CUT, WIND_LUNGE, AIM, WIND_BACK, CUT_BACK, REEL }
+enum Row {
+	GUARD,
+	CUT,
+	LUNGE,
+	PARRY,
+	WIND_CUT,
+	WIND_LUNGE,
+	AIM,
+	WIND_BACK,
+	CUT_BACK,
+	REEL,
+	STRUCK,
+	KNEEL,
+	COVER
+}
 
 const WALK: String = "res://features/bosses/krump/art/krump_general_walk.png"
 const FENCE: String = "res://features/bosses/krump/art/krump_general_fence.png"
@@ -18,10 +32,18 @@ const TELLS: String = "res://features/bosses/krump/art/krump_general_tells.png"
 ## both cuts) and its swing out wide, and the REEL of a turned blow or a broken stance. Its cells
 ## are 420 px wide (the fence and tells sheets' are 308): the wide cut stays on his feet.
 const ACTS: String = "res://features/bosses/krump/art/krump_general_acts.png"
+## n39 round 2 (generated, the acts sheet's cells): what the duel does to him. STRUCK (the
+## counter-strike: folded over his belly, the sabre's point dropped), KNEEL (his stance broken:
+## on one knee, leaning on the planted sabre) and COVER (a hit has glanced off his brace: the
+## blade held flat over his ducked head).
+const REELS: String = "res://features/bosses/krump/art/krump_general_reels.png"
 const BACK: StringName = &"sabre_back"
-## The first Row drawn from the TELLS sheet, and from the ACTS sheet.
+## The first Row drawn from the TELLS sheet, from the ACTS sheet and from the REELS sheet.
 const FIRST_TELL: int = Row.WIND_CUT
 const FIRST_ACT: int = Row.WIND_BACK
+const FIRST_REEL: int = Row.STRUCK
+## A broken stance knocks him back (REEL) this long, then he is down on his knee.
+const KNOCK_TICKS: int = 20
 const COLS: int = 5
 const ROWS: int = 4
 ## A cell's drawn height (m), and where the soles sit in it (share of its height, as packed).
@@ -33,10 +55,14 @@ const GUARD_M: float = 6.0
 const HOLD_TICKS: int = 14
 const NO_ROW: int = -1
 
+## n39 r2: the next draw's shear about the feet (BossRecoilPose.bend: thrown by a parry, folded
+## by the counter-strike); the body view sets it each frame.
+var bend: Transform2D = Transform2D.IDENTITY
 var _walk: Texture2D = null
 var _fence: Texture2D = null
 var _tells: Texture2D = null
 var _acts: Texture2D = null
+var _reels: Texture2D = null
 
 
 func _init() -> void:
@@ -46,6 +72,8 @@ func _init() -> void:
 		_tells = load(TELLS) as Texture2D
 	if ResourceLoader.exists(ACTS):
 		_acts = load(ACTS) as Texture2D
+	if ResourceLoader.exists(REELS):
+		_reels = load(REELS) as Texture2D
 
 
 ## The fence pose of fight `f` now, or NO_ROW = he walks (or stands at ease). `near`: Rivet's
@@ -75,8 +103,12 @@ static func row(f: BossFight, fence: KrumpFence, near: float, moving: bool) -> i
 ## n39: the acts sheet's row for this beat (a broken stance reels; the backhand cut winds up
 ## and swings in its own cells), or NO_ROW.
 static func _own(f: BossFight) -> int:
+	if BossHurt.counter_age(f) >= 0:
+		return Row.STRUCK
 	if f.state == BossFight.State.DOWN:
-		return Row.REEL
+		return Row.REEL if f.t < KNOCK_TICKS else Row.KNEEL
+	if BossHurt.guarding(f):
+		return Row.COVER
 	if f.attack == null or f.attack.id != BACK:
 		return NO_ROW
 	if f.state == BossFight.State.WINDUP:
@@ -87,8 +119,12 @@ static func _own(f: BossFight) -> int:
 
 ## The sheet and its line for fence pose `pose` (a missing later sheet falls back a sheet).
 func _sheet_of(pose: int) -> Array:
+	if pose >= FIRST_REEL and _reels != null:
+		return [_reels, pose - FIRST_REEL, Row.size() - FIRST_REEL]
+	if pose >= FIRST_REEL:  # no reels sheet: he reels, or parries
+		pose = Row.PARRY if pose == Row.COVER else Row.REEL
 	if pose >= FIRST_ACT and _acts != null:
-		return [_acts, pose - FIRST_ACT, Row.size() - FIRST_ACT]
+		return [_acts, pose - FIRST_ACT, FIRST_REEL - FIRST_ACT]
 	if pose >= FIRST_ACT:  # no acts sheet: the n38 cells
 		pose = [Row.WIND_CUT, Row.CUT, Row.GUARD][pose - FIRST_ACT]
 	if pose >= FIRST_TELL and _tells != null:
@@ -109,7 +145,14 @@ func draw(ci: CanvasItem, at: Vector2, facing: Vector2, cell_of: Vector2i, tint:
 	var h: float = CELL_M * KrumpDraw.PX
 	var w: float = h * cell.x / cell.y
 	var src: Rect2 = Rect2(Vector2(KrumpBodyView.column(facing), line) * cell, cell)
-	ci.draw_set_transform(KrumpDraw.px(at), 0.0, Vector2(-1.0 if facing.x < 0.0 else 1.0, 1.0))
+	var flip: float = -1.0 if facing.x < 0.0 else 1.0
+	ci.draw_set_transform_matrix(
+		(
+			Transform2D(0.0, KrumpDraw.px(at))
+			* bend
+			* Transform2D(Vector2(flip, 0.0), Vector2.DOWN, Vector2.ZERO)
+		)
+	)
 	ci.draw_texture_rect_region(
 		sheet, Rect2(Vector2(-w * 0.5, -h * FEET_K), Vector2(w, h)), src, tint
 	)

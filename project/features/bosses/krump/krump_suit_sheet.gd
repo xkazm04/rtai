@@ -7,7 +7,7 @@ extends RefCounted
 ## coil, wreck). The general sits in the dome and the megaphone is on it: no drawn cockpit. `cell`
 ## says which pose the fight is in: with the floor zones off, this pose IS the tell (n38 gap 1).
 
-enum Sheet { WALK, MOVES, HURT, TELLS, ACTS }
+enum Sheet { WALK, MOVES, HURT, TELLS, ACTS, REELS }
 enum Move { STOMP, PUNCH, SWEEP, BELLOW }
 enum Hurt { STAGGER, COIL, WRECK }
 ## n39 (--boss-poses; generated: gtai-art/n39-bossart-krump): the charge's own brace (crouched
@@ -18,12 +18,18 @@ enum Tell { BRACE, HAMMER, SPENT }
 ## megaphone's bellow), STOMP_DOWN (the foot driven into the floor, crouched over it) and CHARGE
 ## (sprinting shoulder first): the stomp and the charge had no strike cell, he walked through them.
 enum Act { POINT, STOMP_DOWN, CHARGE }
+## n39 round 2, a third sheet: what Rivet's defence does to the suit. RECOIL (a perfect parry:
+## thrown back on its heels, both arms flung up and wide), STRUCK (the counter-strike: folded
+## double over the belly, a knee buckling) and GUARD (covered up behind crossed forearms: a hit
+## has just glanced off his brace).
+enum Reel { RECOIL, STRUCK, GUARD }
 
 const WALK: String = "res://features/bosses/krump/art/krump_suit_walk.png"
 const MOVES: String = "res://features/bosses/krump/art/krump_suit_moves.png"
 const HURT: String = "res://features/bosses/krump/art/krump_suit_hurt.png"
 const TELLS: String = "res://features/bosses/krump/art/krump_suit_tells.png"
 const ACTS: String = "res://features/bosses/krump/art/krump_suit_acts.png"
+const REELS: String = "res://features/bosses/krump/art/krump_suit_reels.png"
 const COLS: int = 5
 ## A walk cell's drawn height (m, about three Rivets), and where the soles sit (row 259 of 288).
 const CELL_M: float = 8.0
@@ -36,18 +42,24 @@ const NO_CELL: Vector2i = Vector2i(-1, -1)
 ## The blows whose arm ends up in the floor (SPENT after the held pose).
 const SPENDS: Array[StringName] = [&"fist_jab", &"fist_cross", &"backhand"]
 
+## n39 r2: the next draw's shear about the feet (BossRecoilPose.bend: thrown by a parry, folded
+## by the counter-strike); the body view sets it each frame.
+var bend: Transform2D = Transform2D.IDENTITY
 var _sheets: Array[Texture2D] = []
 
 
 func _init() -> void:
-	for path: String in [WALK, MOVES, HURT, TELLS, ACTS]:
-		_sheets.append(load(path) as Texture2D)
+	for path: String in [WALK, MOVES, HURT, TELLS, ACTS, REELS]:
+		_sheets.append(load(path) as Texture2D if ResourceLoader.exists(path) else null)
 
 
 ## The (sheet, row) the suit of fight `f` is drawn in now; `frame` = the gait's walk frame.
 ## `parried` (n39): Rivet has just turned a blow of his (BossHurt): he staggers.
 static func cell(f: BossFight, frame: int, parried: bool = false) -> Vector2i:
 	var walk: Vector2i = Vector2i(Sheet.WALK, frame)
+	var reel: Vector2i = _reel(f) if BossPoseFlag.on() else NO_CELL
+	if reel != NO_CELL:
+		return reel
 	if f.state == BossFight.State.DOWN or parried:
 		return Vector2i(Sheet.HURT, Hurt.STAGGER)
 	var a: BossAttack = f.attack
@@ -77,6 +89,15 @@ static func cell(f: BossFight, frame: int, parried: bool = false) -> Vector2i:
 	return walk
 
 
+## n39 r2: the reels sheet's cell for what Rivet's defence has just done to him, or NO_CELL.
+static func _reel(f: BossFight) -> Vector2i:
+	if BossHurt.counter_age(f) >= 0:
+		return Vector2i(Sheet.REELS, Reel.STRUCK)
+	if BossHurt.perfect_age(f) >= 0:
+		return Vector2i(Sheet.REELS, Reel.RECOIL)
+	return Vector2i(Sheet.REELS, Reel.GUARD) if BossHurt.guarding(f) else NO_CELL
+
+
 ## n39: the cell of the tells or acts sheet this beat of blow `a` has, or NO_CELL.
 static func _own(f: BossFight, a: BossAttack) -> Vector2i:
 	var held: bool = f.state == BossFight.State.RECOVER and f.t <= HOLD_TICKS
@@ -101,6 +122,9 @@ static func _own(f: BossFight, a: BossAttack) -> Vector2i:
 ## One cell standing on `at` (m) facing `facing`.
 func draw(ci: CanvasItem, at: Vector2, facing: Vector2, of: Vector2i, tint: Color) -> void:
 	var sheet: Texture2D = _sheets[of.x]
+	if sheet == null and of.x == Sheet.REELS:  # no reels sheet: the n38 stagger
+		of = Vector2i(Sheet.HURT, Hurt.STAGGER)
+		sheet = _sheets[of.x]
 	if sheet == null:
 		return
 	var rows: int = 4 if of.x in [Sheet.WALK, Sheet.MOVES] else 3
@@ -111,7 +135,13 @@ func draw(ci: CanvasItem, at: Vector2, facing: Vector2, of: Vector2i, tint: Colo
 	var w: float = h * cell_px.x / cell_px.y
 	var src: Rect2 = Rect2(Vector2(KrumpBodyView.column(facing), of.y) * cell_px, cell_px)
 	var flip: float = -1.0 if facing.x < 0.0 else 1.0
-	ci.draw_set_transform(KrumpDraw.px(at), 0.0, Vector2(flip, 1.0))
+	ci.draw_set_transform_matrix(
+		(
+			Transform2D(0.0, KrumpDraw.px(at))
+			* bend
+			* Transform2D(Vector2(flip, 0.0), Vector2.DOWN, Vector2.ZERO)
+		)
+	)
 	var dest: Rect2 = Rect2(Vector2(-w * 0.5, -h * FEET_K), Vector2(w, h))
 	ci.draw_texture_rect_region(sheet, dest, src, tint)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

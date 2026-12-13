@@ -1,0 +1,911 @@
+{
+ "schema": "gtai.boss-poses-report/1",
+ "boss": "king",
+ "poses_on": false,
+ "facings": 8,
+ "blows": [
+  {
+   "id": "board_swat",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.086,
+   "strike_windup": 0.132,
+   "recover_idle": 0.044,
+   "recover_strike": 0.141
+  },
+  {
+   "id": "bumper_shunt",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.417,
+   "strike_windup": 0.292,
+   "recover_idle": 0.384,
+   "recover_strike": 0.175
+  },
+  {
+   "id": "car_spin",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.377,
+   "strike_windup": 0.268,
+   "recover_idle": 0.359,
+   "recover_strike": 0.254
+  },
+  {
+   "id": "coin_shot",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.368,
+   "strike_windup": 0.128,
+   "recover_idle": 0.341,
+   "recover_strike": 0.116
+  },
+  {
+   "id": "coin_shot_b",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.368,
+   "strike_windup": 0.128,
+   "recover_idle": 0.341,
+   "recover_strike": 0.116
+  },
+  {
+   "id": "coin_toss",
+   "phase": 1,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.269,
+   "strike_windup": 0.511,
+   "recover_idle": 0.313,
+   "recover_strike": 0.377
+  },
+  {
+   "id": "coin_volley",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.368,
+   "strike_windup": 0.141,
+   "recover_idle": 0.341,
+   "recover_strike": 0.13
+  },
+  {
+   "id": "decree_blast",
+   "phase": 1,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.264,
+   "strike_windup": 0.508,
+   "recover_idle": 0.311,
+   "recover_strike": 0.362
+  },
+  {
+   "id": "duel_slam",
+   "phase": 1,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.348,
+   "strike_windup": 0.551,
+   "recover_idle": 0.403,
+   "recover_strike": 0.381
+  },
+  {
+   "id": "frenzy_slam",
+   "phase": 2,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.347,
+   "strike_windup": 0.535,
+   "recover_idle": 0.391,
+   "recover_strike": 0.354
+  },
+  {
+   "id": "gang_leap",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.341,
+   "strike_windup": 0.014,
+   "recover_idle": 0.335,
+   "recover_strike": 0.013
+  },
+  {
+   "id": "hunt_ram",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.411,
+   "strike_windup": 0.307,
+   "recover_idle": 0.359,
+   "recover_strike": 0.149
+  },
+  {
+   "id": "press_crush",
+   "phase": 1,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.3,
+   "strike_windup": 0.428,
+   "recover_idle": 0.312,
+   "recover_strike": 0.3
+  },
+  {
+   "id": "press_jab",
+   "phase": 1,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.355,
+   "strike_windup": 0.388,
+   "recover_idle": 0.354,
+   "recover_strike": 0.284
+  },
+  {
+   "id": "press_jab_b",
+   "phase": 1,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.356,
+   "strike_windup": 0.391,
+   "recover_idle": 0.348,
+   "recover_strike": 0.28
+  },
+  {
+   "id": "royal_charge",
+   "phase": 1,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.345,
+   "strike_windup": 0.529,
+   "recover_idle": 0.311,
+   "recover_strike": 0.379
+  },
+  {
+   "id": "turn_sweep",
+   "phase": 1,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.378,
+   "strike_windup": 0.601,
+   "recover_idle": 0.352,
+   "recover_strike": 0.519
+  }
+ ],
+ "pairs": [
+  {
+   "a": "coin_shot",
+   "b": "coin_shot_b",
+   "mean": 0,
+   "min": 0,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "best": 0
+  },
+  {
+   "a": "coin_shot",
+   "b": "coin_volley",
+   "mean": 0,
+   "min": 0,
+   "at": [
+    0,
+    0.001,
+    0.002
+   ],
+   "best": 0.002
+  },
+  {
+   "a": "coin_shot_b",
+   "b": "coin_volley",
+   "mean": 0,
+   "min": 0,
+   "at": [
+    0,
+    0.001,
+    0.002
+   ],
+   "best": 0.002
+  },
+  {
+   "a": "coin_toss",
+   "b": "decree_blast",
+   "mean": 0.025,
+   "min": 0.007,
+   "at": [
+    0.025,
+    0.021,
+    0.044
+   ],
+   "best": 0.044
+  },
+  {
+   "a": "press_jab",
+   "b": "press_jab_b",
+   "mean": 0.036,
+   "min": 0.013,
+   "at": [
+    0.036,
+    0.143,
+    0.209
+   ],
+   "best": 0.209
+  },
+  {
+   "a": "decree_blast",
+   "b": "press_crush",
+   "mean": 0.061,
+   "min": 0.036,
+   "at": [
+    0.061,
+    0.093,
+    0.193
+   ],
+   "best": 0.193
+  },
+  {
+   "a": "coin_toss",
+   "b": "press_crush",
+   "mean": 0.075,
+   "min": 0.043,
+   "at": [
+    0.075,
+    0.078,
+    0.163
+   ],
+   "best": 0.163
+  },
+  {
+   "a": "car_spin",
+   "b": "coin_volley",
+   "mean": 0.082,
+   "min": 0.014,
+   "at": [
+    0.082,
+    0.065,
+    0.114
+   ],
+   "best": 0.114
+  },
+  {
+   "a": "car_spin",
+   "b": "coin_shot",
+   "mean": 0.083,
+   "min": 0.014,
+   "at": [
+    0.083,
+    0.065,
+    0.115
+   ],
+   "best": 0.115
+  },
+  {
+   "a": "car_spin",
+   "b": "coin_shot_b",
+   "mean": 0.083,
+   "min": 0.014,
+   "at": [
+    0.083,
+    0.065,
+    0.115
+   ],
+   "best": 0.115
+  },
+  {
+   "a": "coin_shot",
+   "b": "gang_leap",
+   "mean": 0.083,
+   "min": 0.06,
+   "at": [
+    0.083,
+    0.083,
+    0.085
+   ],
+   "best": 0.085
+  },
+  {
+   "a": "coin_shot_b",
+   "b": "gang_leap",
+   "mean": 0.083,
+   "min": 0.06,
+   "at": [
+    0.083,
+    0.083,
+    0.085
+   ],
+   "best": 0.085
+  },
+  {
+   "a": "coin_volley",
+   "b": "gang_leap",
+   "mean": 0.083,
+   "min": 0.06,
+   "at": [
+    0.083,
+    0.083,
+    0.084
+   ],
+   "best": 0.084
+  },
+  {
+   "a": "press_jab_b",
+   "b": "royal_charge",
+   "mean": 0.107,
+   "min": 0.071,
+   "at": [
+    0.107,
+    0.314,
+    0.35
+   ],
+   "best": 0.35
+  },
+  {
+   "a": "press_jab",
+   "b": "royal_charge",
+   "mean": 0.109,
+   "min": 0.065,
+   "at": [
+    0.109,
+    0.315,
+    0.339
+   ],
+   "best": 0.339
+  },
+  {
+   "a": "press_jab",
+   "b": "turn_sweep",
+   "mean": 0.116,
+   "min": 0.086,
+   "at": [
+    0.116,
+    0.174,
+    0.239
+   ],
+   "best": 0.239
+  },
+  {
+   "a": "press_jab_b",
+   "b": "turn_sweep",
+   "mean": 0.118,
+   "min": 0.089,
+   "at": [
+    0.118,
+    0.176,
+    0.238
+   ],
+   "best": 0.238
+  },
+  {
+   "a": "bumper_shunt",
+   "b": "hunt_ram",
+   "mean": 0.119,
+   "min": 0.079,
+   "at": [
+    0.119,
+    0.144,
+    0.08
+   ],
+   "best": 0.144
+  },
+  {
+   "a": "duel_slam",
+   "b": "press_jab",
+   "mean": 0.119,
+   "min": 0.074,
+   "at": [
+    0.119,
+    0.303,
+    0.571
+   ],
+   "best": 0.571
+  },
+  {
+   "a": "duel_slam",
+   "b": "press_jab_b",
+   "mean": 0.12,
+   "min": 0.094,
+   "at": [
+    0.12,
+    0.304,
+    0.572
+   ],
+   "best": 0.572
+  },
+  {
+   "a": "car_spin",
+   "b": "gang_leap",
+   "mean": 0.124,
+   "min": 0.073,
+   "at": [
+    0.124,
+    0.135,
+    0.168
+   ],
+   "best": 0.168
+  },
+  {
+   "a": "duel_slam",
+   "b": "press_crush",
+   "mean": 0.127,
+   "min": 0.048,
+   "at": [
+    0.127,
+    0.105,
+    0.582
+   ],
+   "best": 0.582
+  },
+  {
+   "a": "duel_slam",
+   "b": "royal_charge",
+   "mean": 0.134,
+   "min": 0.093,
+   "at": [
+    0.134,
+    0.139,
+    0.666
+   ],
+   "best": 0.666
+  },
+  {
+   "a": "press_crush",
+   "b": "press_jab",
+   "mean": 0.143,
+   "min": 0.103,
+   "at": [
+    0.143,
+    0.326,
+    0.149
+   ],
+   "best": 0.326
+  },
+  {
+   "a": "duel_slam",
+   "b": "turn_sweep",
+   "mean": 0.144,
+   "min": 0.087,
+   "at": [
+    0.144,
+    0.353,
+    0.598
+   ],
+   "best": 0.598
+  },
+  {
+   "a": "press_crush",
+   "b": "press_jab_b",
+   "mean": 0.145,
+   "min": 0.101,
+   "at": [
+    0.145,
+    0.325,
+    0.144
+   ],
+   "best": 0.325
+  },
+  {
+   "a": "press_crush",
+   "b": "royal_charge",
+   "mean": 0.155,
+   "min": 0.112,
+   "at": [
+    0.155,
+    0.171,
+    0.35
+   ],
+   "best": 0.35
+  },
+  {
+   "a": "decree_blast",
+   "b": "duel_slam",
+   "mean": 0.161,
+   "min": 0.09,
+   "at": [
+    0.161,
+    0.129,
+    0.553
+   ],
+   "best": 0.553
+  },
+  {
+   "a": "decree_blast",
+   "b": "royal_charge",
+   "mean": 0.161,
+   "min": 0.114,
+   "at": [
+    0.161,
+    0.183,
+    0.38
+   ],
+   "best": 0.38
+  },
+  {
+   "a": "coin_toss",
+   "b": "royal_charge",
+   "mean": 0.163,
+   "min": 0.12,
+   "at": [
+    0.163,
+    0.178,
+    0.357
+   ],
+   "best": 0.357
+  },
+  {
+   "a": "royal_charge",
+   "b": "turn_sweep",
+   "mean": 0.165,
+   "min": 0.124,
+   "at": [
+    0.165,
+    0.368,
+    0.412
+   ],
+   "best": 0.412
+  },
+  {
+   "a": "press_crush",
+   "b": "turn_sweep",
+   "mean": 0.167,
+   "min": 0.133,
+   "at": [
+    0.167,
+    0.379,
+    0.192
+   ],
+   "best": 0.379
+  },
+  {
+   "a": "decree_blast",
+   "b": "press_jab",
+   "mean": 0.169,
+   "min": 0.126,
+   "at": [
+    0.169,
+    0.369,
+    0.233
+   ],
+   "best": 0.369
+  },
+  {
+   "a": "decree_blast",
+   "b": "press_jab_b",
+   "mean": 0.171,
+   "min": 0.13,
+   "at": [
+    0.171,
+    0.37,
+    0.073
+   ],
+   "best": 0.37
+  },
+  {
+   "a": "coin_toss",
+   "b": "duel_slam",
+   "mean": 0.175,
+   "min": 0.123,
+   "at": [
+    0.175,
+    0.115,
+    0.568
+   ],
+   "best": 0.568
+  },
+  {
+   "a": "coin_toss",
+   "b": "press_jab",
+   "mean": 0.176,
+   "min": 0.132,
+   "at": [
+    0.176,
+    0.361,
+    0.204
+   ],
+   "best": 0.361
+  },
+  {
+   "a": "coin_toss",
+   "b": "press_jab_b",
+   "mean": 0.178,
+   "min": 0.135,
+   "at": [
+    0.178,
+    0.362,
+    0.034
+   ],
+   "best": 0.362
+  },
+  {
+   "a": "decree_blast",
+   "b": "turn_sweep",
+   "mean": 0.196,
+   "min": 0.155,
+   "at": [
+    0.196,
+    0.414,
+    0.259
+   ],
+   "best": 0.414
+  },
+  {
+   "a": "coin_toss",
+   "b": "turn_sweep",
+   "mean": 0.201,
+   "min": 0.159,
+   "at": [
+    0.201,
+    0.407,
+    0.235
+   ],
+   "best": 0.407
+  },
+  {
+   "a": "coin_shot",
+   "b": "hunt_ram",
+   "mean": 0.331,
+   "min": 0.173,
+   "at": [
+    0.331,
+    0.341,
+    0.4
+   ],
+   "best": 0.4
+  },
+  {
+   "a": "coin_shot_b",
+   "b": "hunt_ram",
+   "mean": 0.331,
+   "min": 0.173,
+   "at": [
+    0.331,
+    0.341,
+    0.4
+   ],
+   "best": 0.4
+  },
+  {
+   "a": "coin_volley",
+   "b": "hunt_ram",
+   "mean": 0.331,
+   "min": 0.173,
+   "at": [
+    0.331,
+    0.341,
+    0.4
+   ],
+   "best": 0.4
+  },
+  {
+   "a": "board_swat",
+   "b": "coin_shot",
+   "mean": 0.336,
+   "min": 0.331,
+   "at": [
+    0.336,
+    0.337,
+    0.337
+   ],
+   "best": 0.337
+  },
+  {
+   "a": "board_swat",
+   "b": "coin_shot_b",
+   "mean": 0.336,
+   "min": 0.331,
+   "at": [
+    0.336,
+    0.337,
+    0.337
+   ],
+   "best": 0.337
+  },
+  {
+   "a": "board_swat",
+   "b": "coin_volley",
+   "mean": 0.336,
+   "min": 0.331,
+   "at": [
+    0.336,
+    0.337,
+    0.337
+   ],
+   "best": 0.337
+  },
+  {
+   "a": "board_swat",
+   "b": "car_spin",
+   "mean": 0.358,
+   "min": 0.331,
+   "at": [
+    0.358,
+    0.347,
+    0.335
+   ],
+   "best": 0.358
+  },
+  {
+   "a": "car_spin",
+   "b": "hunt_ram",
+   "mean": 0.363,
+   "min": 0.17,
+   "at": [
+    0.363,
+    0.359,
+    0.418
+   ],
+   "best": 0.418
+  },
+  {
+   "a": "board_swat",
+   "b": "gang_leap",
+   "mean": 0.365,
+   "min": 0.338,
+   "at": [
+    0.365,
+    0.366,
+    0.366
+   ],
+   "best": 0.366
+  },
+  {
+   "a": "gang_leap",
+   "b": "hunt_ram",
+   "mean": 0.365,
+   "min": 0.222,
+   "at": [
+    0.365,
+    0.375,
+    0.429
+   ],
+   "best": 0.429
+  },
+  {
+   "a": "board_swat",
+   "b": "hunt_ram",
+   "mean": 0.38,
+   "min": 0.216,
+   "at": [
+    0.38,
+    0.375,
+    0.431
+   ],
+   "best": 0.431
+  },
+  {
+   "a": "board_swat",
+   "b": "bumper_shunt",
+   "mean": 0.385,
+   "min": 0.106,
+   "at": [
+    0.385,
+    0.415,
+    0.443
+   ],
+   "best": 0.443
+  },
+  {
+   "a": "bumper_shunt",
+   "b": "coin_shot",
+   "mean": 0.385,
+   "min": 0.228,
+   "at": [
+    0.385,
+    0.407,
+    0.437
+   ],
+   "best": 0.437
+  },
+  {
+   "a": "bumper_shunt",
+   "b": "coin_shot_b",
+   "mean": 0.385,
+   "min": 0.228,
+   "at": [
+    0.385,
+    0.407,
+    0.437
+   ],
+   "best": 0.437
+  },
+  {
+   "a": "bumper_shunt",
+   "b": "coin_volley",
+   "mean": 0.385,
+   "min": 0.228,
+   "at": [
+    0.385,
+    0.407,
+    0.437
+   ],
+   "best": 0.437
+  },
+  {
+   "a": "bumper_shunt",
+   "b": "car_spin",
+   "mean": 0.412,
+   "min": 0.226,
+   "at": [
+    0.412,
+    0.421,
+    0.452
+   ],
+   "best": 0.452
+  },
+  {
+   "a": "bumper_shunt",
+   "b": "gang_leap",
+   "mean": 0.418,
+   "min": 0.283,
+   "at": [
+    0.418,
+    0.438,
+    0.466
+   ],
+   "best": 0.466
+  }
+ ],
+ "ticks": 3,
+ "pair_mean": 0.192,
+ "pair_min": 0,
+ "pair_best_mean": 0.33,
+ "pair_floor": 0,
+ "pairs_under": 17,
+ "windup_idle_mean": 0.335,
+ "windup_idle_min": 0.086
+}

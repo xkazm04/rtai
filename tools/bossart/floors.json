@@ -1,0 +1,33 @@
+{
+  "bosses": {
+    "king": {
+      "floor": 0.17,
+      "pairs_under": 4,
+      "same": [
+        [
+          "coin_shot",
+          "coin_shot_b"
+        ]
+      ]
+    },
+    "kronk": {
+      "floor": 0.33,
+      "pairs_under": 0
+    },
+    "krump": {
+      "floor": 0.25,
+      "pairs_under": 0
+    },
+    "servo": {
+      "floor": 0.31,
+      "pairs_under": 0
+    },
+    "torque": {
+      "floor": 0.45,
+      "pairs_under": 0
+    }
+  },
+  "doc": "The pose meter's floor per boss (tools/bossart/floor.mjs): with --boss-poses=on the least wind-up pair, by each pair's best of the three sampled wind-up ticks, may not fall under `floor`, and no more than `pairs_under` pairs may sit under `under`. Measured at the end of night n39 (docs/night/2026-12-12/n39-bossart/poses/), minus a margin of about 0.03. `same`: pairs that are one shape on purpose.",
+  "schema": "gtai.boss-pose-floors/1",
+  "under": 0.25
+}

@@ -1,0 +1,413 @@
+{
+ "schema": "gtai.boss-poses-report/1",
+ "boss": "krump",
+ "poses_on": false,
+ "facings": 8,
+ "blows": [
+  {
+   "id": "airstrike",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.321,
+   "strike_windup": 0.568,
+   "recover_idle": 0.25,
+   "recover_strike": 0.487
+  },
+  {
+   "id": "backhand",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.349,
+   "strike_windup": 0.436,
+   "recover_idle": 0.25,
+   "recover_strike": 0.441
+  },
+  {
+   "id": "fist_cross",
+   "phase": 1,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.364,
+   "strike_windup": 0.467,
+   "recover_idle": 0.256,
+   "recover_strike": 0.349
+  },
+  {
+   "id": "fist_jab",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.361,
+   "strike_windup": 0.461,
+   "recover_idle": 0.331,
+   "recover_strike": 0.267
+  },
+  {
+   "id": "megaphone",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.322,
+   "strike_windup": 0.407,
+   "recover_idle": 0.25,
+   "recover_strike": 0.418
+  },
+  {
+   "id": "sabre_back",
+   "phase": 2,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.575,
+   "strike_windup": 0.549,
+   "recover_idle": 0.546,
+   "recover_strike": 0.381
+  },
+  {
+   "id": "sabre_cut",
+   "phase": 2,
+   "states": [
+    1,
+    1,
+    1
+   ],
+   "windup_idle": 0.575,
+   "strike_windup": 0.492,
+   "recover_idle": 0.585,
+   "recover_strike": 0.261
+  },
+  {
+   "id": "sabre_lunge",
+   "phase": 2,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.599,
+   "strike_windup": 0.591,
+   "recover_idle": 0.528,
+   "recover_strike": 0.494
+  },
+  {
+   "id": "shield_charge",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.351,
+   "strike_windup": 0.444,
+   "recover_idle": 0.056,
+   "recover_strike": 0.329
+  },
+  {
+   "id": "sidearm",
+   "phase": 2,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.578,
+   "strike_windup": 0.594,
+   "recover_idle": 0.557,
+   "recover_strike": 0.377
+  },
+  {
+   "id": "stomp",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.357,
+   "strike_windup": 0.541,
+   "recover_idle": 0.196,
+   "recover_strike": 0.378
+  }
+ ],
+ "pairs": [
+  {
+   "a": "airstrike",
+   "b": "megaphone",
+   "mean": 0.005,
+   "min": 0.003,
+   "at": [
+    0.005,
+    0.019,
+    0.194
+   ],
+   "best": 0.194
+  },
+  {
+   "a": "sabre_back",
+   "b": "sabre_cut",
+   "mean": 0.008,
+   "min": 0,
+   "at": [
+    0.008,
+    0.003,
+    0.029
+   ],
+   "best": 0.029
+  },
+  {
+   "a": "fist_jab",
+   "b": "shield_charge",
+   "mean": 0.046,
+   "min": 0.027,
+   "at": [
+    0.046,
+    0.113,
+    0.001
+   ],
+   "best": 0.113
+  },
+  {
+   "a": "airstrike",
+   "b": "backhand",
+   "mean": 0.286,
+   "min": 0.166,
+   "at": [
+    0.286,
+    0.293,
+    0.406
+   ],
+   "best": 0.406
+  },
+  {
+   "a": "backhand",
+   "b": "megaphone",
+   "mean": 0.286,
+   "min": 0.165,
+   "at": [
+    0.286,
+    0.291,
+    0.286
+   ],
+   "best": 0.291
+  },
+  {
+   "a": "airstrike",
+   "b": "shield_charge",
+   "mean": 0.334,
+   "min": 0.261,
+   "at": [
+    0.334,
+    0.337,
+    0.412
+   ],
+   "best": 0.412
+  },
+  {
+   "a": "megaphone",
+   "b": "shield_charge",
+   "mean": 0.334,
+   "min": 0.261,
+   "at": [
+    0.334,
+    0.333,
+    0.332
+   ],
+   "best": 0.334
+  },
+  {
+   "a": "airstrike",
+   "b": "fist_jab",
+   "mean": 0.338,
+   "min": 0.267,
+   "at": [
+    0.338,
+    0.354,
+    0.412
+   ],
+   "best": 0.412
+  },
+  {
+   "a": "fist_jab",
+   "b": "megaphone",
+   "mean": 0.338,
+   "min": 0.266,
+   "at": [
+    0.338,
+    0.349,
+    0.332
+   ],
+   "best": 0.349
+  },
+  {
+   "a": "sabre_cut",
+   "b": "sidearm",
+   "mean": 0.35,
+   "min": 0.274,
+   "at": [
+    0.35,
+    0.351,
+    0.352
+   ],
+   "best": 0.352
+  },
+  {
+   "a": "sabre_back",
+   "b": "sidearm",
+   "mean": 0.353,
+   "min": 0.274,
+   "at": [
+    0.353,
+    0.352,
+    0.354
+   ],
+   "best": 0.354
+  },
+  {
+   "a": "shield_charge",
+   "b": "stomp",
+   "mean": 0.402,
+   "min": 0.345,
+   "at": [
+    0.402,
+    0.42,
+    0.614
+   ],
+   "best": 0.614
+  },
+  {
+   "a": "backhand",
+   "b": "shield_charge",
+   "mean": 0.405,
+   "min": 0.374,
+   "at": [
+    0.405,
+    0.404,
+    0.406
+   ],
+   "best": 0.406
+  },
+  {
+   "a": "fist_jab",
+   "b": "stomp",
+   "mean": 0.406,
+   "min": 0.342,
+   "at": [
+    0.406,
+    0.449,
+    0.613
+   ],
+   "best": 0.613
+  },
+  {
+   "a": "backhand",
+   "b": "fist_jab",
+   "mean": 0.407,
+   "min": 0.369,
+   "at": [
+    0.407,
+    0.407,
+    0.406
+   ],
+   "best": 0.407
+  },
+  {
+   "a": "airstrike",
+   "b": "stomp",
+   "mean": 0.409,
+   "min": 0.367,
+   "at": [
+    0.409,
+    0.446,
+    0.681
+   ],
+   "best": 0.681
+  },
+  {
+   "a": "megaphone",
+   "b": "stomp",
+   "mean": 0.41,
+   "min": 0.367,
+   "at": [
+    0.41,
+    0.446,
+    0.627
+   ],
+   "best": 0.627
+  },
+  {
+   "a": "backhand",
+   "b": "stomp",
+   "mean": 0.415,
+   "min": 0.351,
+   "at": [
+    0.415,
+    0.458,
+    0.606
+   ],
+   "best": 0.606
+  },
+  {
+   "a": "sabre_lunge",
+   "b": "sidearm",
+   "mean": 0.448,
+   "min": 0.319,
+   "at": [
+    0.448,
+    0.455,
+    0.445
+   ],
+   "best": 0.455
+  },
+  {
+   "a": "sabre_cut",
+   "b": "sabre_lunge",
+   "mean": 0.463,
+   "min": 0.368,
+   "at": [
+    0.463,
+    0.475,
+    0.458
+   ],
+   "best": 0.475
+  },
+  {
+   "a": "sabre_back",
+   "b": "sabre_lunge",
+   "mean": 0.464,
+   "min": 0.368,
+   "at": [
+    0.464,
+    0.475,
+    0.457
+   ],
+   "best": 0.475
+  }
+ ],
+ "ticks": 3,
+ "pair_mean": 0.329,
+ "pair_min": 0,
+ "pair_best_mean": 0.41,
+ "pair_floor": 0.029,
+ "pairs_under": 3,
+ "windup_idle_mean": 0.432,
+ "windup_idle_min": 0.321
+}

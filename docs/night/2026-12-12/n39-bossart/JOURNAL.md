@@ -202,3 +202,274 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
   no longer steps half a metre for that pose. `KrumpGeneral.draw` takes the cell width from the
   sheet, so no code moved. Test 16 of 16; filmed from phase 3: the cut swings over planted boots.
 - 01:14: `run_unit.mjs --changed=main` on the last tree (74a58c509): 307 passed, 0 failed. Done.
+
+# Round 2 (01:25-09:00)
+
+## Cycle r2-1 (01:25-02:20): the five duels under `--n39=on`, and the recoil in the body
+
+- Filmed all five against the perfect-parry bot under `--n39=on` (`take.mjs --bot=duel`, seed 1,
+  1200-1500 ticks, in `build/n39/r2/`), cut mosaics round every parry and counter, looked at them.
+  What meets in the drawing: unify's stack (a perfect parry is answered by the boss's own reel on
+  most blows, the shared knock-down on others), impact's flare, ring, focus lines and 9-tick held
+  frame at the contact, the base's 1.9 m parry star. Nothing of mine is drawn at a wrong depth or
+  scale next to Rivet's guard pose, and no pose is lost to another lane's code. What hides the
+  body at the parry is the base star (it covers Torque whole: he is Rivet's size) and the ring;
+  the director already gave the star to the impact lane (0.45 under `--impact`), so no edit here.
+  The honest finding is the impact lane's: on the held frame the boss stands in the same cell as
+  a tick before. Krump and Servo show their round-1 stagger, Kronk his broken trunk, King his
+  n38 reel, Torque nothing but a shake. The answer was round him.
+- Seam, verified in code: under the stack a boss that answers a perfect parry himself never
+  moves `BossDefence.earned`, and `StanceTally.finished` only fires for the shared finisher. So
+  "perfect" is read from unify's `BossDuelState.perfect_age` (one function of mine,
+  `BossHurt.perfect_age`: the single definition reaches every body through that line), and
+  "the counter-strike landed" has NO word in the duel: `BossHurtMark` watches for the first hit
+  on an open boss (a broken stance, or up to 1.5 s after a perfect answer until his next tell).
+  Note for unify: a `counter_tick` on BossDuelState would replace that watcher.
+- Built (render only, `--boss-poses` / `--n39`): `BossHurt` now has three reads of one length
+  on all five (parried 0.6 s; perfect: the recoil; counter: 0.7 s), `BossRecoilPose` turns them
+  into one motion scaled by the boss's size and full on the very tick it happens (the tick the
+  impact layer holds): the drawn body slides back off the guard and an upright card shears over
+  its planted feet; the counter slides further along the blow, shears harder, squashes and
+  shudders. Wired into all five: King's pose card (skew about the hem, the legs stay), Krump's
+  suit and the general, Kronk's carriage (the trunk leans 70 px, 96 on the counter, and sinks),
+  Torque's card (and his chest-open cell for the 0.6 s), Servo's rig (`ServoRecoil`: the pads
+  flung back and wide, the head snapped back, wings slapped to 1.25 rad; struck, the whole rig
+  twists with the blow, shrinks, the wings whip forward).
+- Images 15-18 of 40 (King, kept at first try, packed with round 1's packer at hand-set
+  scales): `hurt/recoil` (thrown back, arms in a V, the crown jumped off his head),
+  `hurt/struck` (folded double, the crown flying upside down), and the two one-arm jab wind-ups
+  (`jab_a` the megaphone's side for `press_jab_b`, `jab_b` the other for `press_jab`): item 3 of
+  the round-1 ranking, the two hands were one shape.
+- Filmed King on foot (`--phase=2 --n39=on`, duel bot): on the held frame he is leaning back
+  off Rivet with his crown in the air over the impact flare, then folds with the crown spinning
+  when the counter lands. It reads at 48 px/m through the ring and the lines.
+- Krump (image 19 of 40, kept at first try, the n38 packer; two touching figures parted by a
+  keyed 3 px gap first): a reels sheet. RECOIL (thrown back on his heels, both arms flung wide),
+  STRUCK (folded over the belly on one knee), GUARD (covered up behind crossed forearms: shown
+  for 14 ticks between blows when a hit glances off unify's brace, never through a tell).
+  Filmed: the perfect parry on the jab throws the whole suit open; the frame after the counter
+  he is on his knee. The clearest of the five.
+- First pass shear (0.24 + 0.32, added) smeared the 8 m suit into a parallelogram: now 0.16 /
+  0.22, the stronger wins, a gain per boss (Krump 1, King 1.5, Torque 2). The slide has a floor
+  in metres: Torque is Rivet's size and a share of his radius was nothing.
+- Servo filmed: the wings fold to a dart and the pads fly wide at the parry, the rig twists and
+  shrinks at the counter. Kronk filmed: the dark trunk leans 70 px off Rivet, over the legs.
+  Torque filmed and NOT judged: the base's parry star covers all of him for 16 ticks; his recoil
+  can only be seen once the impact lane's small star is in. He has no recoil cell of his own.
+- Lint found what the pose tests could not: the King sheet at 13 rows was 5460 px tall (AST-05,
+  4096). Round 2's rows moved to a second sheet (`king_bust_blows_b.png`), the round-1 sheet is
+  byte for byte the committed one.
+
+## Cycle r2-2 (02:00-02:20): the throne phase
+
+- Worst thing (round 1's own ranking): on the car a shunt, a ram, a spin and a volley are one
+  outline with a small gesture on top. Verified in code: the gang riders are part rigs that
+  `KingRigs` only places (no clip, no pose), so the swat, their own blow, was told by nobody; and
+  the car has one spring (`KingCarSway`, 7 px at most) fed by the drive only.
+- Built: `KingCarLean` adds a lean per blow family to that spring's output, struck in 12 ticks
+  and held: ram back (and it trembles, and the tail pipes smoke), shunt nose down with a hop of
+  the whole car, spin side to side then out of the turn, cannon back off its aim, the gang's
+  blow toward Rivet. `KingRiderTells` poses the four riders: duck (ram, cannon), hands up
+  (shunt), the two on the boards hang out and the pushers step back (spin), the swat's swing on
+  the row's own timing, a deep crouch before the leap.
+- Filmed twice at the same seed against the round's first take (the fight is tick for tick the
+  same). First pass (14-16 px, riders 0.55 m): the spin changed, the rest could not be seen
+  under King's bust. Second pass (20-24 px, riders 0.9-1.0 m): the spin is unmistakable (the
+  gang scatters off the car), the volley pushes the whole body back off the barrel and the gang
+  ducks, the shunt bounces. The swat is still mostly King's megaphone: the rider who swings is
+  behind his card from most sides. Riders are small at 32 px/m; the car carries the read.
+
+## Cycle r2-3 (02:15-02:50): the rest of the ranking, and the meter at three ticks
+
+- The meter (item 5): `pose_meter` now samples the wind-up at ticks 9 and 18 and at its last
+  tick; `poses.mjs` reports every pair at each and by its BEST tick (a pair is told apart when
+  it differs at some moment the player sees), `pair_floor` and the count under 0.25. The single
+  tick 9 hid what moves: Servo's swipe against the vault is 0.30 at tick 9 and 0.44 at the lock.
+  `tools/bossart/floor.mjs` + `floors.json`: a floor per boss (the measured least pair minus
+  0.03) and the pairs allowed under 0.25; `--run` measures the five first. It needs a window
+  and ten minutes, so it is a tool with tests, not a lint check; one line in the evidence
+  runner (the tooling lane's file) when the director wants it gated.
+- What the meter itself taught: for King's swat, shots and leap its car stands still (the drive
+  is off when the meter mounts him), and `KingCarLean` was only applied while the car rolled.
+  The lean now applies whenever he rides. Honest note: the round-1 throne numbers and this
+  round's are measured on a parked car for those rows.
+- Servo's calls (ranking item 2): each call has its own wings and pads (`ServoWingPose`): the
+  swarm a shallow V with the pads wide, the carpet run banked (left wing far back, right cocked
+  forward, right pad out along the run), the dive both wings forward and the pads together, the
+  spit folded back with the pads out ahead like a barrel. Carpet against spit 0.235 -> off the
+  list; Servo has no pair under 0.25 at any tick; closest facing 0.174 -> 0.261.
+- King (ranking items 1 and 3): the wide volley is no longer a single shot (both arms straight
+  up where a shot raises one, a full kick of the car against half, the gang ducks only for the
+  volley): shot against volley 0 -> 0.23. The coin toss got a new row (image 24, the round-1
+  row is in masters `art/` as replaced): a javelin thrower at full draw, one long diagonal with
+  the cape a flag. It is also the shot's gesture on the throne.
+- Kronk (ranking item 4; images 20-23, all four kept at first try, cut with `cut_row.py` at the
+  ref row's scale x 0.93 into the shipped 320 px cells): a trunk per blow family. REACH (pitched
+  forward behind a leading shoulder), REAR (stretched tall, both shoulder plates raised like
+  peaks), WIND (wound round and leaning, the cloth streaming), BRACE (squat, hunched). The jab
+  coils low (brace) and lunges (reach); the pull throws the magnet out (reach) and hauls
+  (brace); the slams and the stomp rear up and drop; the sweep and the backhand wind.
+  Meter: pairs 0.463 -> 0.523, the worst facing of any pair 0.082 -> 0.214, jab against pull
+  0.313 -> 0.454.
+- Torque (ranking's last item; images 25-27): his kicks were drawn with the forearms only (the
+  n38 x-tells art brief). Generated from his OWN attack cells as edit references, so the robot
+  is the sheet's: per facing a RECOIL (arms flung up in an X), a SPIN KICK (one long straight
+  shin), a DIVING KICK (arms over his head, one hoof pointed at the floor) and a STRUCK (folded,
+  the pack the highest point). `TorqueActs` draws a cell in place of an attack cell (the same
+  grid, so the attack sheet's foot point holds). The brief's third row (the spin BEFORE the
+  plant) was left: the n38 code wind already shows the pack and measures 0.59.
+- His own defence reads too: `BossHurt.guarding` (unify's brace up and a hit just glanced, 14
+  ticks, never through a tell): Krump covers up (GUARD cell), Kronk hunches (the brace trunk),
+  Torque's tuck comes up, Servo's racks swing forward. King has no cell for it (his answer to a
+  stream is the shrug).
+- Filmed (02:39-02:45, duel bot, `--n39=on`). Torque: the spin now has a leg in every frame
+  of the whirl, and the parried jab throws his arms up in an X that stands out over the base
+  star. Kronk against the round's first take, same ticks: the trunk winds for the sweep, rears
+  into a tall goblet for the slam and drops squat as it lands, hunches for the jab and lunges.
+  It is the biggest change to how he moves since his legs.
+- Images 28-29: King's guard row (covered up behind crossed arms, a closed mound; the first
+  pack at 0.42 drew him a third small, 0.54 matches the crown) and the general's reels (STRUCK,
+  KNEEL for a broken stance after the first 20 ticks of the reel, COVER for the brace).
+- On the throne a turned blow now shows too: King's recoil and struck rows in his seat, the
+  whole car rocked 20 px off Rivet, the gang's hands up.
+
+## Cycle r2-4 (02:55-03:25): the throne again, the leap, keepers, and a reverted idea
+
+- The meter's cells showed two things. (1) The lean constants are px on the 48 px/m ink
+  canvas, not 32: my 20-24 px was 10-16 px at game zoom. Now 22-36 (the ram 0.75 m of roof
+  travel on a 1.45 m body); filmed against the round's first take, the volley, the spin and
+  the shunt's nose-down pitch are plain. (2) The gang's leap never showed the megaphone row
+  round 1 gave it: the row has no shape, and `KingPoseCard._riding` hid the pose card for a
+  shapeless row. Fixed (81b9b6759) with a test that names the row.
+- Keepers cut: same-tick pairs (the round's first take against the last, both under
+  `--n39=on`: only the poses differ) and `--n39=off` | `--n39=on` reels aligned on the event
+  (the fights differ, the blows are the same). A still of one tick, Krump's parried jab over
+  King's parried swat, is the one picture of the round.
+- Game zoom (32 px/m, the boss camera, `humanduel`, all five filmed under `--n39=on`): King's
+  gestures carry across half the street (the volley's two arms, the megaphone, the crown in
+  the air); Krump's cells are big and clear, but when he stands at the arena's top wall his
+  dome is under the HUD bar (a camera matter, also Kronk's).
+- REVERTED: a "lock catch" (the body dips 8 % for 8 ticks when the aim plants, read from
+  `BossFight.locked`). Filmed on Krump against the take before: the frames are identical. A
+  trace line showed why: his stomp locks at tick 1 and the charge at tick 0. Under the stack
+  every boss owns his tell; the three with a lock inside it already show it (King's coil,
+  Servo's visor, Torque's pose). No uniform moment exists, so nothing to draw. Code restored.
+
+## Cycle r2-5 (03:20-03:50): is the guard ever seen, and Torque's flinch
+
+- The guard poses had only been unit-tested. Filmed all five against the hit-stream bot
+  (`hug`) with a trace line in `BossHurt.guarding`: it never fired, on any boss, in 13 s each.
+  unify's report says why (the brace never builds on the hugger). Against the pressing bot
+  (`press`) the trace on Torque showed the brace up in all four states with a glance every
+  3-9 ticks, and my rule ("between blows only") threw away the recovery, where a braced boss's
+  spent pose reads as an opening that is not one. Rule now: between blows and through a
+  recovery, never a tell or a live blow. Filmed: Kronk sits hunched in the brace trunk beside
+  unify's shield icon and still rears up for his slam; King is a closed mound with the crown
+  low between his blows; Torque holds his tuck. **Not seen in film:** Krump's GUARD cell and
+  the general's COVER: in 40 s of pressing his brace never came up (unify: once in 100 s).
+- Torque's flinch (image 30). In the pressing takes he flickered between two robots: his hit
+  sheet was drawn (n37) as a paler, thinner machine than his attack sheet. Regenerated from his
+  own attack cells; it lives in `art/p70/n39/` and `TorqueWardrobe` wears it only under the
+  flag (the file name is kept, so the cast's anchors hold; flag off the shipped sheet). First
+  cut drew him a tenth bigger than he walks: 0.9. A changed png needs an import before a take
+  (the first re-film showed the old cut): `run_unit --select` does it.
+- Kronk's recoil and struck trunks (images 31-32, kept at first try, `cut_row.py`): he was the
+  one painted body with a single hurt look for all three reads. RECOIL: flung back, both
+  shoulder plates flown up like wings, the lamps blown white. STRUCK: caved in and folded
+  forward, the turret ring knocked off-centre, lamps out, rivets in the air. They win over
+  the broken trunk, which stays for a plain parry and a broken stance.
+- Torque's third brief row (image 33, one image for all five facings, a fifth row of the acts
+  sheet): the spin BEFORE the plant, a crane stance on one loaded leg with the other knee out
+  and both elbows tucked. The n38 code pressed the wind to 0.76 of his height, which flattened
+  the new cell (filmed); under the flag it is 0.93. In the meter's clean cells the wind is now
+  a compact coil, the one tell of his that shows no arm.
+- Final meter on the last tree, all five, three ticks (`poses/r2/`): King 0.340 at tick 9
+  (0.416 by the best tick, 5 of 56 under 0.25, least pair 0.20), Servo 0.411, Krump 0.379,
+  Kronk 0.523, Torque 0.618. `floors.json` tightened to it; `floor.mjs` passes all five.
+- Later phases filmed with a strip per blow (Krump 2, Servo 3, Kronk 2, Torque 2 and 3,
+  `humanduel`, `--n39=on`): every row draws, nothing broken. Servo's dive and carpet calls did
+  not come up in those takes: their looks are tested and metered, not filmed.
+
+## Cycle r2-6 (04:15-04:40): the swat gets a weapon
+
+- The worst thing left by my own measure: the swat, King's weakest tell (0.18 against the idle
+  car), thrown by riders too small to read. A generated rider pose is not possible tonight
+  (the gang's card is a head; their bodies are part rigs). But `KingAccents` already draws the
+  gang's gold chains in code, so the weapon can be code too: each rider on the boards whirls
+  his chain over his head through the tell (a loop growing from 1 to 3 m across, an ink rim)
+  and lashes it out round the car on the blow (`KingRiderTells`, now a node under `KingRigs`).
+  First pass invisible (I gave `lift_px` pixels, it takes metres: drawn 90 m up); second pass a
+  4 px gold line on a gold car; third pass 7 px pale gold with a 5 px ink rim and a weight on
+  the end: two growing loops beside the car, plain in the frames. It is an FX on the body, in
+  the air, never a shape on the floor.
+
+## Cycle r2-7 (04:27-04:45): King's missing strikes; flag combinations; the full lint
+
+- Images 34-36 (King, kept at first try): strike rows for the three blows that still threw the
+  one n38 lunge. The crush CLAPS (both arms together ahead, a narrow wedge after the T), the
+  charge is a COMET (crown leading, the cape a tail twice his length; packed with `fit` so the
+  tail is never clipped: the figure gives way along his facing), the coin toss RELEASES (the
+  javelin's diagonal tipped the other way). The generator painted coins beside the release;
+  they were keyed out as small islands (the game throws its own, and they dragged the hem
+  anchor). Filmed on foot: wind-up and release read as one throw; the clap lines up with the
+  code-drawn plates on their pistons.
+- Smoke runs, 300 ticks each, script errors 0 in all four: `--n39=on --boss-poses=off` (King,
+  Torque), `--n39=off` (Kronk), `--n39=off --boss-poses=on` (Krump).
+- Full lint under the governor's env: 21 of 22. The one failure is `tools/lib/snapshot.test.mjs`
+  (the tooling lane's): 5 of its 8 tests fail when `GTAI_SNAPSHOT_KEEP_MIN=15` is inherited
+  from the governor env, 8 of 8 pass without it. Not this lane's; noted for the tooling lane.
+
+# Round 3 (Opus, finish)
+
+## Start (13:03)
+
+- Tree clean at `ed0e7877e`; no uncommitted step to finish or revert. The cut-off session's last
+  words ("the Kronk trunk code, and look at the new King toss") were cycle r2-3's work, which
+  landed (30bc116f6, 3e2511edb, ed0e7877e). Checked on disk: every image the generator made
+  tonight (`gtai-art/n39-bossart*/out/`, 36 generated plus two derived cuts) is in a committed
+  sheet; none is generated and unwired. Images: 36 of 40.
+- Round 2's list against the journal: 1 (five duels under `--n39=on`) r2-1; 2 (one 0.6 s
+  parried read, recoil and counter poses on every boss) r2-1, r2-3, r2-5; 3 (the throne) r2-2,
+  r2-4, r2-6; 4 (King's jabs, toss / decree, Kronk's trunks, Torque's three rows, Servo's calls)
+  r2-1, r2-3, r2-5, r2-7; 5 (meter at three ticks, floors) r2-3, r2-5 as a tool, not a lint
+  check. Open: the swat was never re-measured after the chains; REPORT has a placeholder for
+  the close status. Round 3: re-measure King, film the five under `--n39=on`, fix the single
+  worst thing, close.
+
+## Cycle r3-1 (13:05-13:50): filmed the five under `--n39=on`; the swat
+
+- King meter re-run on the last tree (`build/n39/r3/poses_king`): swat against the idle car
+  0.178, unchanged by round 2's chains. The meter's cells show why: the chains are thin loops
+  lying over the car, and an outline measure counts a loop's stroke, not its area.
+- Filmed all five, `humanduel` (a person-like bot), seed 3, 1500 ticks, `--n39=on`, a strip per
+  take (`build/n39/r3/strip_*.png`), looked at every row. Krump, Servo and Kronk: every tell and
+  reel draws, nothing hidden or broken. Torque goes pale in contact cells: traced in the probe,
+  the redrawn hit sheet is the one worn (33 ticks, `art/p70/n39/`); the paleness is a contact
+  flash on BOTH fighters (Rivet whitens with him), the impact layer's, not a sheet. Kronk's rust
+  and Rivet's brown run together in a clinch (colour of Rivet / the look pass, not mine).
+- The worst thing found, King: the board riders are shaken off as the car wears (`KingBeats.
+  rider_on`, 35 % and 70 %), and the swat keeps coming. With both gone it had NO body: no rider,
+  no chain, only King's megaphone row, which is also the decree's. In this take that was three
+  of five swats.
+- Built (render only, flag): (1) the whirl is a blur: a pale gold band round the inside of the
+  loop and two fading trails behind the weight, from 0.9 m radius as it sets (was 0.5), 2.2 m up
+  (was 1.9). First pass filled the whole disc: the far rider's disc lay over King's robe as a
+  muddy smear; a band with a clear centre reads as a spinning chain. (2) `king_swings`: when no
+  rider on the boards swings, King whirls his own chain from the throne, 1.5 m out on Rivet's
+  side, a quarter bigger, at shoulder height, and lashes it round on the blow. First pass at
+  0.9 m out sat on his belt like a ring; at 1.5 m it overhangs the street and Rivet's head.
+- Filmed against the take before at the same seed (render only: positions and states equal on
+  all 1382 ticks): the first swat's tell shows two spinning rings from tick 9 where there were
+  thin lines; the stripped car's swats show King's chain whirling out at Rivet where there was
+  nothing. Meter after: swat against idle 0.18 (the blur is translucent; outlines cannot see
+  it). King's floor holds (least pair 0.20).
+- Keepers: `r3_n39_on_king_swat_whirl_blur_and_king_swings_it_himself_before_LEFT_after_RIGHT_third_speed.mp4`
+  and two same-tick stills. `king_rigs.gd` was 201 lines with the hook: the header doc rewrapped
+  to 200 rather than a debt line.
+
+## Close (r3)
+
+- Lint 22 of 22; `run_unit --changed=main` 7052 passed, 0 failed, 2 skipped;
+  `run_scenarios --changed=main` 63 of 63. REPORT.md rewritten for rounds 1-3, `frames.json`
+  with round 3's clip and two stills near the top. Nothing of mine running; scratch takes in
+  `build/n39/r3/` removed after the keepers were cut.

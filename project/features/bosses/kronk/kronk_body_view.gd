@@ -126,6 +126,7 @@ func _draw() -> void:
 		_trunk.view = col
 		_trunk.flip = fight.body.facing.x < -0.3
 		_trunk.broken = KronkTrunk.is_broken(fight, stance)  # n39: he looks broken
+		_trunk.pose = KronkTrunk.pose_of(fight)  # n39 r2: a trunk per blow family
 		var carry: Vector3 = carriage()
 		_trunk.shade = KronkCarriage.shade(fight, hides_rivet())
 		_trunk.tint = RUST * _trunk.shade
@@ -146,7 +147,7 @@ func carriage() -> Vector3:
 	var from: Vector2 = Vector2.ZERO
 	if arena != null:
 		from = (fight.body.pos - arena.rivet.pos).normalized()
-	return KronkCarriage.of(fight, from)
+	return KronkCarriage.of(fight, from) + KronkCarriage.recoil(fight, stance)
 
 
 ## The trunk's lean (px): it hangs back as he starts, carries on as he stops, tips into a walk.

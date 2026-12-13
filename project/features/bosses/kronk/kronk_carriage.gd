@@ -43,6 +43,13 @@ const CROUCH_LEAN_PX: float = 34.0
 ## over NOTICE_TICKS, before the tell draws it back into the blow.
 const NOTICE_PX: float = 26.0
 const NOTICE_TICKS: float = 12.0
+## n39 r2 (--boss-poses): a perfect parry throws the trunk back off Rivet's guard this far (a
+## plain parry BossHurt.PLAIN_K of it) and the counter-strike folds it further, shuddering (px).
+const RECOIL_PX: float = 40.0  # was 70 before his recoil trunk: the row leans by itself
+const RECOIL_SINK_PX: float = 18.0
+const BLOW_PX: float = 56.0
+const BLOW_SINK_PX: float = 46.0
+const BLOW_SHAKE_PX: float = 12.0
 
 
 ## The trunk's lean (x, y) and sink (z) for `f` now; `from_rivet` is the unit vector Rivet -> him.
@@ -53,6 +60,20 @@ static func of(f: BossFight, from_rivet: Vector2) -> Vector3:
 		var k: float = 1.0 - float(since) / float(HURT_TICKS)
 		out += Vector3(from_rivet.x, from_rivet.y, 0.0) * HURT_PX * k
 	return out
+
+
+## n39 r2: what Rivet's defence does to the trunk on top of his own reel (BossHurt): thrown back
+## from the guard, then driven down and along the counter-strike. ZERO with the flag off.
+static func recoil(f: BossFight, stance: BossStance) -> Vector3:
+	var rk: float = BossHurt.recoil_k(f, stance)
+	var ck: float = BossHurt.counter_k(f)
+	if rk <= 0.0 and ck <= 0.0:
+		return Vector3.ZERO
+	var dir: Vector2 = BossHurt.away(f, stance)
+	var shake: float = sin(float(BossHurt.counter_age(f)) * BossRecoilPose.SHUDDER_RATE) * ck
+	var lean: Vector2 = dir * (RECOIL_PX * rk + BLOW_PX * ck)
+	lean += dir.orthogonal() * shake * BLOW_SHAKE_PX
+	return _v(lean, RECOIL_SINK_PX * rk + BLOW_SINK_PX * ck)
 
 
 ## A tell picked as an instant reaction (BossBrain.why): the "I saw that" snap at its start.

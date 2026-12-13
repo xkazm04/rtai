@@ -88,4 +88,24 @@ func test_the_acts_sheet_is_five_facings_by_three_rows() -> void:
 	assert_not_null(acts, KrumpGeneral.ACTS)
 	assert_eq(acts.get_width() / KrumpGeneral.COLS, 420, "wider cells: the wide cut stays centred")
 	assert_eq(acts.get_height() / 3, 192)
-	assert_eq(KrumpGeneral.Row.size() - KrumpGeneral.FIRST_ACT, 3)
+	assert_eq(KrumpGeneral.FIRST_REEL - KrumpGeneral.FIRST_ACT, 3)
+
+
+## n39 round 2: what the duel does to him has cells of its own (the reels sheet).
+func test_struck_kneeling_and_covering_up_have_their_own_rows() -> void:
+	BossPoseFlag.forced = 1
+	var reels: Texture2D = load(KrumpGeneral.REELS) as Texture2D
+	assert_not_null(reels, KrumpGeneral.REELS)
+	assert_eq(reels.get_width() / KrumpGeneral.COLS, 420, "the acts sheet's cells")
+	assert_eq(reels.get_height() / 3, 192)
+	assert_eq(KrumpGeneral.Row.size() - KrumpGeneral.FIRST_REEL, 3)
+	var knock: int = KrumpGeneral.KNOCK_TICKS
+	assert_eq(_row(&"sabre_cut", BossFight.State.DOWN, knock - 1), KrumpGeneral.Row.REEL)
+	assert_eq(_row(&"sabre_cut", BossFight.State.DOWN, knock), KrumpGeneral.Row.KNEEL, "then down")
+	_fight.body.hurt_tick = _fight.now()
+	assert_eq(
+		_row(&"sabre_cut", BossFight.State.DOWN, knock), KrumpGeneral.Row.STRUCK, "the counter"
+	)
+	BossPoseFlag.forced = 0
+	assert_lt(_row(&"sabre_cut", BossFight.State.DOWN, knock), KrumpGeneral.FIRST_ACT, "off: n38")
+	BossPoseFlag.forced = -1

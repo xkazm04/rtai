@@ -1,19 +1,16 @@
 class_name KingRigs
 extends Node2D
 ## King and his gang on the cutout rigs (render only, SIM-03: posed from the fights every frame).
-## King is KingPlan (Rivet's skeleton, King's parts, art/d5/king) at boss size: enthroned on the
-## car in phases 1-2 (seated: no stride, facing the car's nose), on foot in phase 3. The gang is the
-## robot thug's rig in the rich dress (GangPlan): two push the throne-car, two ride its sides in
-## phase 1 (they stride with the car), then the adds fight on foot. A hit shoves the frame (never
-## cancels an attack); the active window plays the strike; a downed add powers down on its rig.
-## Child of KingBodyView, so it draws over the car (the parent's own _draw).
+## King is KingPlan (Rivet's skeleton, King's parts) at boss size: enthroned on the car in phases
+## 1-2 (seated, facing its nose), on foot in phase 3. The gang is the robot thug's rig in the rich
+## dress (GangPlan): two push the car, two ride its sides in phase 1, then the adds fight on foot.
+## A hit shoves, a strike plays its window, a downed add powers down. KingBodyView's child: on top.
 
 ## King's boss scale over Rivet's skeleton (target: about 1.6x Rivet's bulk; KingPlan.SIZE_K 1.3).
 const KING_SIZE_K: float = 1.55
 const HIT_SHOVE: float = 30.0
 ## The gang's places on the car in phase 1, metres from its centre along (nose, right): two push
-## from the back corners (they stride with the car), two ride the running boards mid-car, still and
-## facing out to the street (the target's gang hanging off the sides).
+## from the back corners, two ride the running boards mid-car, still and facing out.
 const RIDERS: Array[Vector2] = [
 	Vector2(-2.9, -1.55), Vector2(-2.9, 1.55), Vector2(0.7, -1.6), Vector2(0.7, 1.6)
 ]
@@ -28,8 +25,7 @@ const GOLD_SWAP: int = 5
 ## The target's flat press plates (tools/art/king_press_parts.py): the left hand cell and the right
 ## forearm's end. false = Rivet's claw (left) and the megaphone forearm (right), iterations 1-7.
 const PRESS_PLATES: bool = true
-## The target's shoulder megaphone (the horn cut from the old megaphone forearm), on the right
-## shoulder pointing forward and a touch out, over the arms: rig px, radians, scale, z.
+## The shoulder megaphone (cut from the old megaphone forearm): rig px, radians, scale, z.
 const HORN_AT: Vector2 = Vector2(10.0, 215.0)
 const HORN_TURN: float = 0.35
 ## n7-king it12: 2.2 (was 1.6, a dark smudge under the plate at 32 px/m; 2.6 covers the plate).
@@ -40,10 +36,10 @@ const RAISE_IN_TELL: Array[StringName] = KingPoses.RAISE_IN_TELL
 ## arena's CorpseFade look: never alpha, the part print discards it), then leaves the floor.
 const ADD_LINGER_S: float = 6.0
 const ADD_FADE_S: float = 1.5
-## Pose steps caught up in one frame at most (a hitch never fast-forwards a long clip).
-const MAX_STEPS: int = 4
+const MAX_STEPS: int = 4  # pose steps caught up in one frame at most
 
 var footing: KingFooting = KingFooting.new()  # n37: his lean, hop, skid and dust on foot
+var _riders: KingRiderTells = KingRiderTells.new()
 var _rigs: Dictionary[int, CutRig] = {}
 var _last: Dictionary[int, Vector2] = {}
 var _hurt_seen: Dictionary[int, int] = {}
@@ -55,6 +51,8 @@ var _steps: int = 0
 
 ## Poses every body: one drive step per sim tick since the last frame; `windup_px` = car tell.
 func pose(fight: BossFight, adds: BossAdds, windup_px: Vector2) -> void:
+	if _riders.get_parent() == null:
+		add_child(_riders)  # n39 r2: it draws the swat's chains over the rigs
 	_steps = 0 if _tick < 0 else clampi(fight.now() - _tick, 0, MAX_STEPS)
 	_tick = fight.now()
 	var b: Fighter = fight.body
@@ -77,6 +75,8 @@ func pose(fight: BossFight, adds: BossAdds, windup_px: Vector2) -> void:
 		var r: CutRig = _rig(id, false, r_at, r_face)
 		r.visible = KingBeats.rider_on(fight, i)
 		_place(r, id, r_at, r_face, Vector2.ZERO if RIDING[i] else Vector2.INF)
+		_riders.pose(r, fight, i, r_at, out)  # n39 r2: the gang tells the car's blow
+	_riders.king_swings(fight, at)  # n39 r3: the boards stripped, King swings the swat himself
 	for f: BossFight in adds.fights if adds != null else []:
 		var g: CutRig = _rig(f.body.id, false, Ink.px(f.body.pos), f.body.facing)
 		_place(g, f.body.id, Ink.px(f.body.pos), f.body.facing, Vector2.INF)
