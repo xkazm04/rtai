@@ -14,7 +14,7 @@ const KNOWN: PackedStringArray = [
 	"--guard-bot",
 ]
 
-## --guard-bot=mash|hold: the bot's guard hand follows that pattern (SoulGuardBot).
+## --guard-bot=mash|hold|timed: the bot's guard hand follows that pattern (SoulGuardBot).
 var _guard_bot: StringName = &""
 
 
@@ -28,7 +28,7 @@ func _invalid_arg(args: ArenaArgs) -> String:
 		_guard_bot = StringName(args.text("--guard-bot"))
 		@warning_ignore("return_value_discarded")
 		args.values.erase("--guard-bot")
-		if _guard_bot not in [&"mash", &"hold"]:
+		if _guard_bot not in [&"mash", &"hold", &"timed"]:
 			return "--guard-bot=" + _guard_bot
 	return super._invalid_arg(args)
 

@@ -1,215 +1,236 @@
 # REPORT - n39 lane ghosts (branch `n39-ghosts`, worktree `gtai-wt/n39-ghosts`)
 
-Night n39, 2026-12-12 21:58 to 2026-12-13 01:15. Base `a333ec634`. Head `213949bfe` plus a
-docs-only commit. Everything is behind
-`--souls-n39=on` (off by default, on under `--n39=on`, an explicit `--souls-n39=off` wins).
+One report for the whole night: round 1 (2026-12-12 21:58 to 01:15, base `a333ec634`) and round 2
+(2026-12-13 01:26 to 09:00, on the merge `d71fe9fec`). Everything is behind `--souls-n39=on` (off by
+default, on under `--n39=on`, an explicit `--souls-n39=off` wins). Nobody has played any of this
+by hand: every claim below is a bot run, a staged take or a unit test, and says which.
+
+STATUS-LINE: interim, written 03:10 in round 2 so that a cut session leaves a report; the
+sections marked (pending) are filled at the close.
 
 ## Design note in three lines
 
 - In the gauntlet a soul is a one-press drop. Filmed in real waves, Kerf was the weakest (one cop
-  per 10 s cooldown, the cops beside the victim carried on), nobody reacted to any soul, and
-  defence had nothing to do with the souls.
-- Chosen: Kerf's own idea (cut through a file of three), fear as the squad's existing panic
-  entered from the souls' side, and a mechanic where a perfect parry or dodge pays the souls.
-- Rejected: more damage or shorter cooldowns (table tuning), a new fear state inside the squad
-  brains (the `squad` lane owns them), a HUD icon for the mechanic.
+  per 10 s cooldown), nobody reacted to any soul, and defence had nothing to do with the souls.
+- Round 1 chose Kerf's own idea (cut through a file of three), fear as the squad's existing panic,
+  and a mechanic where a perfect parry or dodge pays the souls. Round 2 put the souls next to the
+  other nine lanes, gave Dent's car a fuse to ride and a lane preview, gave Ohm and Tonnage
+  something to aim, and decided what a soul does in a boss duel (it holds, it never strikes).
+- Rejected all night: more damage, shorter cooldowns, smaller circles (table tuning), a HUD icon
+  for the mechanic, a new fear state inside the squad's brains.
 
-How it plays now against the base: Kerf is worth aiming (he shows the three bodies he will take
-and takes them in a quarter of a second), a knot of cops breaks when a soul kills beside it, the
-crowd under Tonnage turns and runs just before the dump, and a well-timed guard or roll brings
-the souls back sooner and makes the last soul step out and strike back by itself. Ohm and
-Tonnage are the same powers as before. Dent gained little.
+How it plays now against the base: Kerf is worth aiming (he shows the three bodies he will take),
+a knot of cops breaks when a soul kills beside it, Ohm shows his reach before he fires and his
+current runs on through Rivet to the men at his back, Tonnage clamps the machine he lands on,
+Dent's seized car has a fuse that grows from a 2.7 m to a 6.75 m blast while its bonnet pulses,
+a timed parry or roll brings the souls back sooner and makes the last soul step out and strike
+back, and in a boss duel that soul chains the boss for 0.4 s more of the window Rivet earned.
+Next to the new foes the souls are what carries the bot past wave 2 (below).
 
-## Ranking of the four as mechanics (weakest first)
+## Ranking of the four as mechanics, weakest first (base -> round 1 -> final)
 
-Before: 1 Kerf, 2 Dent, 3 Ohm, 4 Tonnage. After: 1 Dent, 2 Ohm, 3 Kerf, 4 Tonnage.
+Base: 1 Kerf, 2 Dent, 3 Ohm, 4 Tonnage. Round 1: 1 Dent, 2 Ohm, 3 Kerf, 4 Tonnage.
+Final: 1 Dent (in the gauntlet), 2 Tonnage, 3 Ohm, 4 Kerf.
 
-| Soul | Before (base) | After (flag on) |
-|---|---|---|
-| Kerf | bracket and line on one body; one small split; neighbours carry on; no reason to pick him over the claw; skill: picking the target | the line runs on through up to three brackets; three cuts 7 ticks apart with a teal streak; the knot runs; 2.5 kills a press when given a file; skill: where Rivet stands |
-| Dent | a skid shows the lane; a shove, 2 kills; the shoved stagger | the bodies he throws hit the men they land on (0.68 a press) with an ink and dust burst; still about 2.5 kills a press |
-| Ohm | no preview; ring and X-ray kills; machines short out; a button | unchanged; the humans at the rim run |
-| Tonnage | cracks spread in the charge; the strongest; nobody reacts; a button | the crowd breaks 13 ticks before the dump, the rim gets clear; still a button |
+| Soul | Base | Round 1 | Final (round 2) |
+|---|---|---|---|
+| Kerf | one cut, one cop, neighbours carry on; no reason to pick him over the claw | cuts through a file of three with brackets in the wind-up; the knot flinches; 0.9 -> 2.2 kills a press when the bot gives him a file | unchanged in round 2; the one soul whose result depends on where Rivet stands at every press: the strongest as a mechanic (not in kills) |
+| Ohm | a 5 m ring with no preview; a button with the best look | the humans at the rim run | a teal dashed ring shows the reach through the charge; the current runs from Ohm through Rivet and as far again behind him and takes what stands on that line (staged: 5 -> 7 kills); the answer to a pouncer or a winch (it frees Rivet from the cable on that tick) |
+| Tonnage | a 7 m circle that ends waves; nobody reacts | the crowd breaks 13 ticks before the dump, the rim gets clear | he pins for 1.5 s the body that survives inside his 2 m crush circle (brackets in the charge, a clamp after); still the strongest in kills and still mostly a button |
+| Dent | a ram lane, 2 kills; in the full form a car that blows at one size on its first contact | thrown bodies hit the men they land on (0.68 a press) | the full form: brackets on the car a seize will take, the lane the car will drive, a fuse to ride (2.7 m -> 6.75 m), a pulsing bonnet. The gauntlet drop is round 1's, and the gauntlet has no cars: where the owner will meet him he is still the weakest |
 
-## The new mechanic in five lines (`SoulAnswer`, table `ghost_n39.json` answer)
+## The mechanic's rules (`SoulAnswer`, table `ghost_n39.json` answer and duel)
 
-1. A perfect parry is a round deflected or a blow blocked inside the first 12 ticks of a guard
-   that was down for at least 24 ticks; a perfect dodge is a round or a landing blow crossing
-   Rivet during the roll's invulnerable ticks (once per roll).
+1. A perfect parry or dodge is the night's ONE definition (`Perfect`, `perfect.json`, the rivet
+   lane): a round or a blow met in the first 4 ticks of a fresh guard (down 24 ticks before the
+   raise, not broken since); a round or a blow that crosses Rivet in the first 5 ticks of the
+   roll's invulnerable frames (for the souls once per roll). Round 1's own rule (12 ticks after
+   24 down) is gone; this lane merged the rivet lane's commit to adopt it (see Git).
 2. At most one perfect defence per 150 ticks (2.5 s) is paid.
 3. Pay one: every cooling soul comes back 150 ticks sooner.
-4. Pay two: the soul that struck last steps out and answers the attacker with its own strike
-   (Kerf one cut, Ohm a bolt whose two forks hold the men beside him, Dent a shove, Tonnage a
-   stamp on everything within 2.6 m). Never a boss.
-5. A held or mashed guard never opens the window, and a broken guard coming back does not.
+4. Pay two, on the street: the soul that struck last steps out and answers the attacker with its
+   own strike (Kerf one cut, Ohm a bolt whose two forks only hold the men beside him, Dent a
+   shove, Tonnage a stamp on everything within 2.6 m). Never a boss.
+5. Pay two, in a boss fight (`SoulDuel`): when the boss's own blow is the one that was parried,
+   the soul holds his recovery clock for 24 more ticks inside the punish window, after the boss's
+   own hold has run out. No hp. A blocked blow, a roll, an add's round: nothing.
+6. A held or mashed guard never arms the window, and a broken guard coming back does not.
 
 Seen without a HUD icon: a teal ring closes onto Rivet when it is paid, the soul's own body
-stands where its strike lands with a teal stroke back to Rivet, and a ring opens out from him
-when a soul is back. Design question it answers: can defence be the way a soul comes back,
-with the soul itself as the reward the player sees?
+stands where its strike lands with a teal stroke back to Rivet, a ring opens out from him when a
+soul is back; on a boss a chain of teal links closes round him while his clock stands.
 
-How it was measured (bots: the shipped gauntlet bot, and `project/dev/bots/soul_guard_bot.gd`
-which replaces its guard hand with a fixed pattern and takes its roll away). All four souls
-owned, six waves, seeds 3 4 5, headless:
+## The farm measurement
 
-| arm | perfect defences | per minute | paid | answers | ticks refunded |
-|---|---|---|---|---|---|
-| average bot | 8 in 8979 ticks | 3.2 | 6 | 6 | 538 |
-| expert bot | 11 in 14397 ticks | 2.8 | 8 | 6 | 817 |
-| novice bot | 18 in 10720 ticks | 6.0 | 13 | 12 | 1169 |
-| guard mashed (4 up, 4 down), no roll | 1 in 235718 ticks | 0.015 | 1 | 1 | 0 |
-| guard held all run, no roll | 1 in 32116 ticks | 0.11 | 1 | 1 | 150 |
+Round 1, on the lane's own 12 tick rule (all four souls, six waves, seeds 3 4 5, headless,
+`--souls-n39=on`):
 
-(Measured at `028575db6`, before Ohm's answer was cut to one wounding bolt; the detection
-rules have not changed since.) Used: yes, 3 to 6 times a minute by bots that do not play for it. Degenerate by guard
-mashing or holding: no (mashing about 200 times rarer than the average bot, holding about 30). The novice earns most because his profile raises the
-guard 5 ticks before a round lands, which is the timed parry; the expert raises 18 ticks early
-and holds, which is blocking and by the rules does not pay. Not shown: that it makes a run go
-further. Waves reached, average bot, all four souls, six seeds (3-8, the last three on the
-final code): 5, 5, 3, 3, 6, 5 off and 3, 5, 3, 5, 6, 5 on. The same sum.
+| arm | perfect defences | per minute | paid | answers |
+|---|---|---|---|---|
+| average bot | 8 in 8979 ticks | 3.2 | 6 | 6 |
+| expert bot | 11 in 14397 ticks | 2.8 | 8 | 6 |
+| novice bot | 18 in 10720 ticks | 6.0 | 13 | 12 |
+| guard mashed (4 up, 4 down), no roll | 1 in 235718 ticks | 0.015 | 1 | 1 |
+| guard held all run, no roll | 1 in 32116 ticks | 0.11 | 1 | 1 |
+
+FARM-FINAL (pending: the same arms on the single definition, plus `--guard-bot=timed`)
+
+First numbers on the single definition (average bot, all four souls, seeds 3 4 5):
+`--n39=on --stance=on` 2 perfect defences in 11452 ticks (0.6 a minute); `--souls-n39=on` alone 6
+in 13870 (1.6 a minute); a bot that raises the guard 3 ticks before a round lands
+(`--guard-bot=timed`, under the umbrella) 12 in 8485 (5.1 a minute, 10 paid, 8 answers), and it
+reaches waves 3, 5, 3 where the shipped average bot reaches 5, 5, 3. Read: the mechanic now pays
+a truly timed parry and nothing else; the shipped bots raise 5 to 18 ticks early and almost
+never earn it; the bot that plays for it gets shot more. Not shown, in either round: that the
+mechanic makes a run go further.
+
+## The souls next to the other nine lanes (`--n39=on --stance=on`)
+
+- **The new foes end the shipped bot's run in wave 2** (4 of 4 seeds; isolated: `--new-foes`
+  alone does it; the bot stands beside a pouncer and rests). With one line of this lane (the bot
+  spends Ohm on a lone pouncer, winch or lobber) the same seeds reach wave 5. With one soul
+  alone the bot reaches waves 6, 5, 6 (Tonnage) and 6, 5, 5 (Ohm). The souls are what answers
+  the new kinds for the bot; that is worth knowing before anyone tunes the kinds or the souls.
+- A pouncer in the air: Kerf's cut kills it; a shove or a stamp ends the leap where it is.
+- A winch hauling Rivet: any soul's hit cuts the cable. Clash fixed: Ohm's short circuit did
+  not (the stun skipped the winch's step, the cable stayed taut on Rivet until it ran out). Now
+  a soul that holds a new kind ends its attack on that tick (`SoulFoes.drop`).
+- A canister in flight: nothing of the souls touches it (it is state in the lobber's brain).
+- Fear and the squad's slots: a routed cop keeps his slot for the 0.8 s he runs and walks back
+  to it; nothing fills the gap and nothing needs to at that length.
+- Not fixed, the rivet lane's to decide: a roll through a pounce or through a canister's
+  landing is not a perfect dodge for the souls (they look at rounds and at a swing's last tick
+  within 2.4 m).
+- The impact lane's cream flare and damage number sit on every body a soul strikes: six "1" on
+  one Tonnage dump. Teal against the print look reads; the numbers are the busiest thing there.
+- The vehicles lane: Dent's car steers by `GearboxLink`, not by the handling preset, and the
+  crash fuse acts only in the free-roam city, so a blown car is a wreck at once in the arena and
+  in a quest stage; under `--n39=on` the wreck carries their flame. No clash.
 
 ## What landed
 
+Round 1:
 - `c102c23a5` Kerf cuts through a file of three (`KerfChain`, `KerfChainView`); humans run from
-  a soul (`SoulDread`); a perfect parry or dodge pays the souls (`SoulAnswer`,
-  `SoulAnswerStrike`, `SoulAnswerView`); dev entry `soul_take` (the gauntlet bot film with a
-  soul log).
-- `028575db6` Dent's thrown bodies hit the men they land on (`DentBowl`); a returning soul
-  shows on Rivet (`SoulReadyView`); a broken guard never opens the parry window; the guard
-  pattern bot (`project/dev/bots/soul_guard_bot.gd`).
-- `2f7c3e26a` the answering soul itself steps out and strikes (`SoulAnswerBody`); the bowl's
-  impact frame (`DentBowlView`); `docs/ghosts/ghost-attacks.md`.
-- `9bef84d29` a soul's answer is one strike: Ohm's forks hold instead of kill; the answering
-  body stays solid until its last 10 ticks.
-- `68ecd79f5` this report, the journal, three decision lines.
-- `213949bfe` the bowl's impact frame made visible (a cream ring on the
-  bowled man), and the smoke runs with `--n39=on` in the arena ghost reel and a Torque duel.
+  a soul (`SoulDread`); a perfect parry or dodge pays the souls (`SoulAnswer`); dev `soul_take`.
+- `028575db6` Dent's thrown bodies hit the men they land on (`DentBowl`); a returning soul shows
+  on Rivet (`SoulReadyView`); the guard pattern bot.
+- `2f7c3e26a`, `9bef84d29`, `213949bfe` the answering soul's own body, the bowl's impact frame,
+  one strike per answer (Ohm's forks hold).
 
-Tried and replaced or reduced:
-- Fear as a stun plus a scripted recoil: on film the frightened cops wore the squad's yellow
-  electric stun marks. Replaced by the squad's own PANIC run.
-- The rout on the press tick: the whole rim outran Tonnage's dump (seed 3: 9 and 10 kill dumps
-  became 7 and 3). Now they need 14 ticks to take it in.
-- Dent's bowl at 0.9 m reach: 0.32 bodies a press, not felt. Raised to 1.4 m: 0.68.
-- No images were generated (cap 8, used 0): no soul form in the drops is a placeholder.
+Round 2:
+- `7adce5c87` the souls next to the new foes (`SoulFoes`), the detection behind one call, the bot
+  spends Ohm on a lone new machine, `test_souls_meet_foes`.
+- `99f3d11e5` Dent's fuse (`DentFuse`, `DentFuseView`), the seize brackets and the lane preview
+  (`DentAimView`), the reel's `--ghost=dent-early|dent-ride`.
+- `07e87644d` Ohm's circuit and reach preview (`OhmCircuit`, `OhmCircuitView`), Tonnage's pin
+  (`TonnagePin`, `TonnagePinView`), the staged take `soul_stage`.
+- `14fdeb3d6` the merge of `n39-rivet@259c80e06`: the souls ask the single definition.
+- LANDED-LATE (pending)
+
+Tried and replaced or reduced (both rounds):
+- Fear as a stun plus a recoil: the cops wore Ohm's yellow stun marks. Replaced by the squad's
+  own PANIC run. The rout on the press tick let the rim outrun Tonnage: now 14 ticks later.
+- Dent's bowl at 0.9 m reach: 0.32 bodies a press. Raised to 1.4 m: 0.68.
+- `SoulPerfect` (round 2, my own single function): deleted an hour later for the night's.
+- Dent's fuse with "a body still sets it off": in a street the car reaches any body in 1.5 s, so
+  the fuse could only be ridden by missing on purpose. Replaced by the plough.
+- Ohm's line only from Ohm to Rivet: 0 hits in 26 bot presses. Replaced by the line through him.
+- No images were generated in either round (cap 8, used 0): no soul form is a placeholder.
 
 ## Flag and one command
 
-`--souls-n39=on` (row `souls_n39` in `launch_flags.json`, sim true).
-See it: `node tools/dev/run.mjs soul_take --windowed --pick-view --bot=average --seed=3
---start-loadout=ghost_kerf --pick-filter=ghost --souls-n39=on` (the chain at tick 560, the
-first paid parry at tick 1015). The same headless prints the soul log. To play it:
-the gauntlet with `--n39=on`, pick a soul card, keys 1-4, raise the guard late or roll through
-a round.
+`--souls-n39=on` (row `souls_n39` in `launch_flags.json`, sim true), or `--n39=on`.
+- The gauntlet with the bot and the soul log: `node tools/dev/run.mjs soul_take --windowed
+  --pick-view --bot=average --seed=3 --start-loadout=ghost_kerf,ghost_ohm,ghost_dent,ghost_tonnage
+  --pick-filter=ghost --n39=on --stance=on`.
+- Dent's car and its fuse: `node tools/dev/run.mjs arena --windowed --any-flag --bot=ghosts
+  --ghost=dent-ride --arena=city --cam=car --n39=on` (`dent-early` blows it on the first armed
+  tick; `dent` is the old beat).
+- Ohm's line and Tonnage's pin, staged: `node tools/dev/run.mjs soul_stage --windowed
+  --case=ohm --n39=on` (`--case=tonnage`).
+- To play: the gauntlet with `--n39=on --stance=on`, pick a soul card, keys 1-4; raise the guard
+  as the round arrives, or roll through it.
 
-## Numbers, baseline -> final (average bot, seeds 3 4 5 unless said, six waves, one soul owned)
+## Numbers, baseline -> final
 
-| | base | flag on |
-|---|---|---|
-| Kerf kills per press | 1.0 (six seeds: 0.9) | 1.6 (any body), 2.5 (the bot waits for a file; six seeds: 2.2) |
-| Kerf alone, waves reached (six seeds 3-8) | 3, 3, 3, 3, 4, 5 | 3, 6, 3, 3, 6, 6 (bot waits for a file) |
-| Dent kills per press | 2.4 | 2.5 (0.68 bodies bowled a press) |
-| Ohm kills per press | 3.7 | 3.9 |
-| Tonnage kills per press | 4.8 | 4.1 |
-| humans routed per run | 0 | Kerf 6-15, Dent 21-24, Ohm 28-29, Tonnage 33-37 |
-| perfect defences paid per minute (all four souls owned) | - | 2.4 (average), 2.0 (expert), 4.4 (novice) |
+| | base | round 1 | final |
+|---|---|---|---|
+| Kerf kills per press (six seeds) | 0.9 | 2.2 (the bot waits for a file) | as round 1 |
+| Dent's drop, kills per press | 2.4 | 2.5 (0.68 bowled a press) | as round 1 |
+| Ohm's drop, kills per press | 3.7 | 3.9 | staged, two knots on one axis: 5 -> 7 |
+| Tonnage's drop, kills per press | 4.8 | 4.1 | 1 to 3 pins in 6 to 10 presses when the bot values a pin |
+| Dent's car, reel on the city block (10 cops, 3 riot cops, a pair) | blast 4.5 m on the first contact | - | blown early: 2.7 m, 9 of 12 down, 26 hp lost; fuse ridden: 6.75 m, 10 of 12 down, 37 hp lost |
+| average bot, all four souls, `--n39=on --stance=on`, waves | - | 2, 2, 2, 2 (seeds 3 4 5 6, before the bot's Ohm line) | 5, 5, 3 (seeds 3 4 5) |
+
+DUEL-TABLE (pending)
 
 ## Shared edits
 
-No file outside my row was edited except: `project/data/tables/launch_flags.json` (my flag
-row), `project/data/schemas/ghost_n39.schema.json` (my table's schema),
-`project/dev/n39_ghosts/` and `project/dev/bots/soul_guard_bot.gd` (dev), unit tests,
-`tools/debt/accepted.jsonl` (four lines appended by `debt.mjs --accept-regression` for the dev
-code), `docs/decisions.md`.
-Reaching into another lane's state without editing its files: `SoulDread` sets a squad mind to
-the squad's existing PANIC (`SquadMind.motion`, `EnemyAgent.enter`, `SquadMind.walk_to`). The
-`squad` lane may want to own that call.
+Outside `features/souls/`, `ghost_n39.json` and its schema, `docs/ghosts/`:
+`project/data/tables/launch_flags.json` (the lane's flag row, round 1), unit tests,
+`project/dev/n39_ghosts/` (dev: `soul_take`, `soul_stage`), `project/dev/bots/soul_guard_bot.gd`
+(dev), `project/dev/ghost-powers/dent_beat.gd` and `ghost_reel.gd` (the ghosts' own dev reel: the
+fuse variants), `tools/debt/accepted.jsonl` (accepted lines: the lane's dev code, and the squad
+lane's open `arena_squad.gd` 203 -> 211, which failed every lane's hook; it is theirs to trim),
+`docs/decisions.md`.
+Reaching into another lane's state without editing its files: `SoulDread` sets the squad's
+PANIC; `SoulFoes.drop` calls `NewFoeBrain.interrupt`; `SoulDuel` reads `BossFight` and
+`BossDefenceOwn` and holds `BossFight.t` (as `BossDefenceOwn` does for the boss's own hold).
 
-## Digests, lint, unit, scenarios at the end
+## Git: one thing the director should know
 
-- Digests moved with the flag off: none. `node tools/tests/run_scenarios.mjs --changed=main`
-  on `9bef84d29` (00:43-00:53): 43 of 43 scenarios passed (ghost_attacks, city_replay,
-  moves_replay, react_line and the smoke set among them); the same 43 passed on `028575db6`.
-  Not run again on `213949bfe`: the only code change after it is the view-only `dent_bowl_view.gd`.
-  With the flag on the sim changes (the row is `sim: true`); no scenario runs flag on.
-- Unit: `node tools/tests/run_unit.mjs --changed=main` on `213949bfe` (01:12, and the same on
-  `9bef84d29` at 00:42): 849 passed, 0 failed, 0 skipped (24 leak-allowlisted scripts, none mine). The lane's own tests: 8 files,
-  56 tests (`test_kerf_chain`, `test_kerf_chain_plan`, `test_soul_dread`, `test_soul_answer`,
-  `test_soul_answer_pay`, `test_dent_bowl`, `test_souls_n39`, `test_soul_ready_view`). The full
-  suite was not run (no 20 quiet minutes: the machine sat above its memory cap from 00:26).
-- Lint: full lint 22 of 22 in the pre-commit hook of `c102c23a5` and `028575db6`; the hook's
-  staged-scope lint passed on `2f7c3e26a`, `9bef84d29` and `213949bfe` (21, 22 and 21 checks).
-- Debt: four accepted lines in `tools/debt/accepted.jsonl` (dev code only: `dev_loc` for
-  `project/dev/n39_ghosts` and `project/dev/bots`, `lane_named_dev_dirs` for
-  `project/dev/n39_ghosts`). No file of the lane is past the 200 line soft cap.
-- Smoke with `--n39=on` alone, headless, 240 s each: the arena ghost reel as Kerf and as
-  Dent, and a Torque duel with the boss bot and Kerf (`--stance=on`): SCRIPT ERROR 0 in all three.
-- Not done: no scenario exercises the flag-on paths (unit tests do); nothing was run next to
-  another n39 lane.
+`14fdeb3d6` is a merge of `n39-rivet@259c80e06` into this branch. That commit re-points
+`soul_answer.gd` in place and this lane had restructured the same lines; the conflict was in
+this lane's file and is resolved here. It brings the rivet lane's commit into this branch, and
+with it that commit's two conflicts with `n39-impact` (`clash_watch.gd`) and `n39-unify`
+(`boss_defence.gd`): the director meets them once, with whichever of the two branches comes
+first. `git diff main...n39-ghosts` therefore also shows the rivet lane's files.
 
-## Takes worth two minutes (in `C:\Users\kazda\kiro\gtai-masters\n39\ghosts\`, best first)
+## Digests, lint, unit, scenarios
 
-1. `n39-answer-kerf.mp4` (10 s): the new mechanic. Guard raised late into a volley, the rings
-   on Rivet, Kerf himself behind the cop he cut, his chip lighting up, the next drop at once.
-2. `kerf-before-after.mp4` (10 s): one cut | a file of three, with the brackets in the wind-up.
-3. `tonnage-before-after.mp4` (10 s): nobody reacts | the crowd breaks before the dump.
-4. `n39-answer-ohm.mp4`, `n39-answer-tonnage.mp4`, `n39-answer-dent.mp4`: the other three souls
-   answering.
-5. `dent-before-after.mp4`, `ohm-before-after.mp4`: the smaller changes.
-Stills: `kerf-n39-preview.png`, `kerf-n39-cut.png` | `kerf-base-cut.png`, `answer-kerf.png`,
-`tonnage-n39-crowd-breaks.png` | `tonnage-base-nobody-reacts.png`. `frames.json` lists all.
-The before | after pairs are the same seed, not the same moment: a run diverges after its
-first soul press.
+CLOSE-STATUS (pending)
+
+## Takes (in `C:\Users\kazda\kiro\gtai-masters\n39\ghosts\`)
+
+TAKES (pending: `frames.json` at the close)
 
 ## Calls for the owner
 
-1. **Tonnage is a button that ends waves** (7 m circle, 4.8 kills a press in the base). With
-   the flag on the rim runs clear (4.1). Do you want him to stay the "press to win" soul?
-   My recommendation: keep his damage, let the crowd react sooner (the `react_ticks` number,
-   14 now) so where he lands matters; do not shrink the circle before you have played it.
-2. **Which soul answers a perfect defence.** Built: the soul that struck last. The alternative
-   is the soul selected with RB. Recommendation: last struck. It needs no extra input and the
-   player always knows who it is (he just used him).
-3. **How long humans run from a soul.** 48 ticks (0.8 s) reads as a flinch of the knot, not a
-   rout, and they come straight back. A 2-3 s rout would change how a wave breathes.
-   Recommendation: keep it short for the drops; let a full transformation (when mastered)
-   cause the long rout. That one belongs with the `squad` lane.
-4. **Answers against bosses.** Off tonight: a boss duel pays defence with `--defence-pays`.
-   Recommendation: one rule for both, decided with the boss work: Kerf's capped cut as the
-   boss answer would fit.
-5. **Kerf's chain takes three bodies.** Your brief's own number. With three he is the third
-   strongest drop; with four or five he would pass Ohm. Recommendation: stay at three.
-6. **The parry window.** 12 ticks after 24 down here; the stance lab uses 8 after 18.
-   Recommendation: one table for both when the stance lab is judged; until then the street
-   window stays the wider one because rounds are harder to read than a baton.
+1. **Where do you meet Dent's car?** The form with the car runs only in the dev arena; the
+   gauntlet has no cars and quest 1 locks him. Recommendation: let the gauntlet park its street
+   cars for a run that owns Dent (`--street-cars` exists) and let his one-press drop throw the
+   car on the lane: his idea in the place you play. It crosses the vehicles and gauntlet lanes.
+2. **The perfect window is 4 ticks now** (67 ms) for everything, the souls too. The shipped bots
+   hardly ever earn the souls' answer with it. Recommendation: keep one definition; play it, and
+   if you cannot earn it by hand either, widen the ONE row, not the souls' copy.
+3. **Tonnage still ends waves.** The pin gives his centre a meaning; it does not change the 7 m
+   circle. Recommendation as in round 1: do not shrink it before you have played it.
+4. **Ohm's line through Rivet.** It reads and it pays when you stand between two groups; the bot
+   never stands like that. Recommendation: keep it one night; cut it if you never use it.
+5. **The hold in a boss duel is 24 ticks**, the same as the duel stack's own bonus for a perfect
+   parry. Recommendation: keep it that small until the duel stack is judged by hand.
+6. **Which soul answers.** The one that struck last (no extra input). Unchanged from round 1.
 
 ## What I would cut
 
-- `DentBowl` if you do not feel it: the smallest effect of the night (0.68 bodies a press),
-  and even with its impact frame it is a detail inside a bloody ram.
-- `SoulReadyView` (the ring that opens out when a soul is back) if two rings on Rivet at a paid
-  parry are noise: the HUD chip already lights up.
-- The appearance rout for Ohm: his charge is 18 ticks, the humans react at 14, so they run for
-  4 ticks before the discharge. It does nothing a player can see. It is one rule for both area
-  souls; Tonnage's is the one that shows.
-- The `--soul-eager` dev switch once the takes are no longer needed.
+- `DentBowl` if you do not feel it (0.68 bodies a press, a detail inside a bloody ram).
+- The rattle marks at the possessed car's corners: nobody will see them at 32 px/m.
+- Ohm's circuit line if call 4 goes against it (keep the reach ring).
+- `SoulReadyView` if two rings on Rivet at a paid parry are noise.
+- The appearance rout for Ohm (the humans run for 4 ticks before the discharge: invisible).
 
 ## Where it is still mediocre
 
-- Dent. Still the soul I would not pick in the gauntlet. His identity is cars and the gauntlet
-  drop has none; the `vehicles` lane's street cars are the place to give it to him.
-- Ohm and Tonnage are unchanged as powers: buttons with a good look.
-- The mechanic was measured with bots that do not play for it. Nobody has shown that a player
-  who parries on purpose gets a better run, only that it fires 3 to 6 times a minute and
-  cannot be mashed.
-- The readiness of a perfect parry is not telegraphed: a player learns the 12 tick window by
-  feel. I did not find a body tell for "the souls are listening" that was not a HUD icon.
+- Dent in the gauntlet: the drop is round 1's.
+- Tonnage is still a button with a big circle.
+- The mechanic's pay is rare on the single definition and nothing shows it wins waves.
+- Dent's fuse is a real decision against heavies and nearly free against cops: the car kills a
+  cop on touch, so riding costs 11 hp and buys one body in a crowd.
 
 ## What I would do next
 
-1. Play it by hand for an hour and tune `window_ticks`, `gap_ticks` and `refund_ticks` by feel;
-   then a bot that parries on purpose, to measure the ceiling.
-2. Give Dent a street car in the gauntlet (with the `vehicles` lane): seize, steer, overload.
-3. The full transformations (mastered souls) have none of tonight's reactions: a human should
-   run from a three metre Tonnage walking at him. The rout hook is one call.
-4. Move `SoulDread`'s panic entry behind an interface the `squad` lane owns.
+1. Play it by hand for an hour: the 4 tick window with souls owned, Ohm between two groups, the
+   fuse on a street with machines.
+2. Dent's car in the gauntlet (call 1).
+3. The full transformations have none of the reactions (a human should run from a 3 m Tonnage).
+4. A scenario that runs the lane's flag on (unit tests do; no digest covers it).

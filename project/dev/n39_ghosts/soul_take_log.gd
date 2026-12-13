@@ -30,7 +30,7 @@ func step(stage: ArenaStage, tick: int) -> void:
 			(
 				(
 					"release %s kills=%d stuns=%d near=%d alive=%d hp=%.0f chained=%d"
-					+ " dread=%d bowled=%d line=%d pins=%d"
+					+ " dread=%d bowled=%d line=%d pins=%d cars=%d"
 				)
 				% [
 					form,
@@ -43,7 +43,8 @@ func step(stage: ArenaStage, tick: int) -> void:
 					deploy.dump.dread.routs,
 					deploy.dump.bowl.hits,
 					deploy.dump.circuit.hits,
-					deploy.dump.pin.pins
+					deploy.dump.pin.pins,
+					deploy.dump.car_bomb.blasts
 				]
 			)
 		)

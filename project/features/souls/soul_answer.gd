@@ -28,6 +28,8 @@ var answer_from: Vector2 = Vector2.ZERO
 var answer_to: PackedVector2Array = PackedVector2Array()
 ## The body whose round or blow the dodge slipped (0 = unknown: a parry).
 var from_id: int = 0
+## n39 round 2: in a boss duel the riding soul holds the boss's open window (no strike).
+var duel: SoulDuel = SoulDuel.new()
 var _strikes: SoulAnswerStrike = SoulAnswerStrike.new()
 ## The guard's perfect parries seen so far (PerfectTiming.landed).
 var _blocks: int = 0
@@ -41,6 +43,7 @@ func step(ghosts: GhostPilot) -> void:
 	if not enabled:
 		return
 	_gap = maxi(0, _gap - 1)
+	duel.step(ghosts)
 	var arena: CombatArena = ghosts.deploy.dump.stage_now.arena
 	from_id = 0
 	var kind: StringName = &""
@@ -108,6 +111,12 @@ func pay(ghosts: GhostPilot, kind: StringName) -> void:
 			@warning_ignore("return_value_discarded")
 			cooldowns.erase(id)
 	var form: StringName = riding(ghosts)
+	if form != &"" and kind == PARRY and duel.begin(ghosts, tuning):
+		answer_tick = paid_tick  # the views: the soul stands at the boss, a stroke from Rivet
+		answer_form = form
+		answer_from = arena.rivet.pos
+		answer_to = PackedVector2Array([arena.boss.pos if arena.boss != null else answer_from])
+		return  # his own blow was parried: the soul holds him, it answers no add
 	var foe: Fighter = _strikes.attacker(ghosts, from_id, tuning.answer_reach_m)
 	if form == &"" or foe == null:
 		return
@@ -118,6 +127,11 @@ func pay(ghosts: GhostPilot, kind: StringName) -> void:
 	var before: int = arena.kills
 	answer_to = _strikes.strike(ghosts, form, foe, tuning)
 	answer_kills += arena.kills - before
+
+
+## True while a perfect defence would be paid and a soul would act on it (the view's mote).
+func listening(ghosts: GhostPilot) -> bool:
+	return _gap == 0 and riding(ghosts) != &""
 
 
 ## The soul that answers: the last one that struck, else the selected one, else the first owned.
@@ -143,3 +157,4 @@ func write_state(ghosts: GhostPilot, out: StreamPeerBuffer) -> void:
 	out.put_8(int(_roll_paid))
 	ghosts.deploy.dump.kerf.chain.write_state(out)
 	ghosts.deploy.dump.dread.write_state(out)
+	duel.write_state(out)

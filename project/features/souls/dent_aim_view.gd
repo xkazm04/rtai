@@ -6,6 +6,7 @@ extends Node2D
 ## is on the line (the press would miss). A car held: the lane it drives in the next
 ## lane_ticks (the link's own turn and speed stepped ahead toward the aim point), its two edges
 ## car_reach_m apart ending in a chevron, with a small bracket on every body the lane crosses.
+## The one-press drop: through its wind-up, brackets on the car the ram will set off (DentCarBomb).
 ## View only; a child of GhostDeployView.
 
 const TEAL: Color = HaulerLook.TEAL
@@ -34,6 +35,11 @@ func _process(_delta: float) -> void:
 		elif dent.link.linked():
 			_lane = lane(dent.link, dent.link.order(), dent.fuse.tuning.fuse_lane_ticks)
 			_marked = crossed(arena.hostiles, _lane, dent.num(&"car_reach_m"))
+	var ghost: GhostDeploy = ghosts.deploy
+	var ram: bool = ghost.phase == GhostDeploy.Phase.ACTIVE and ghost.form == DentStage.GHOST
+	if host.stage.vehicles != null and ram and ghost.dump.pending() and ghost.dump.dread.enabled:
+		var reach: float = ghost.dump.dread.tuning.car_reach_m  # the drop: the car it will blow
+		_car = DentCarBomb.pick(host.stage.cars(), ghost.origin, ghost.spot, reach)
 	visible = _car != null or _lane.size() >= 2
 	queue_redraw()
 

@@ -48,6 +48,17 @@ func sets_off(dent: DentStage, body: bool, wall: bool) -> bool:
 	return wall
 
 
+## View only: how the held car bucks on tick `tick` (x, y = a sideways shudder in metres, z = a
+## wobble of its heading in radians); nothing with the flag off, no car, or reduced motion.
+func buck(dent: DentStage, tick: int, calm: bool) -> Vector3:
+	if not enabled or dent.car == null or calm:
+		return Vector3.ZERO
+	var heat: float = clampf(dent.heat, 0.0, 1.0)
+	var side: Vector2 = dent.car.head.orthogonal() * sin(tick * 1.9) * lerpf(0.01, 0.07, heat)
+	var wobble: float = sin(tick * (0.7 + heat)) * deg_to_rad(lerpf(0.6, 5.0, heat))
+	return Vector3(side.x, side.y, wobble)
+
+
 ## The blast goes off: its radius (m), remembered for the views.
 func blow(dent: DentStage) -> float:
 	blast_m = radius_m(dent)

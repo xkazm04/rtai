@@ -56,7 +56,7 @@ func _process(_delta: float) -> void:
 	):
 		_top_car = DentCarTop.new(self)
 	if _top_car != null:
-		_top_car.sync(stage.cars(), ppm)
+		_top_car.sync(stage.cars(), ppm, dent.fuse.buck(dent, stage.tick, reduced_motion))
 	if _tether != null:
 		_tether.strap.advance(dent.car, stage.tick, dent.link.speed, dent.blast_tick)
 	if _overload != null:

@@ -107,9 +107,22 @@ func _score(face: Vector2, spot: Vector2) -> int:
 		bodies += 1
 		machines += int(foe.robot)
 		special = special or _special(foe)
+	bodies += _car_worth(side, spot)
 	if _require_fit and not _fits(bodies, machines, special):
 		return 0
 	return bodies + (10 * machines if _form == OhmStage.GHOST else 0)
+
+
+## n39: the bodies the car on Dent's lane would take when the ram sets it off (DentCarBomb).
+func _car_worth(from: Vector2, spot: Vector2) -> int:
+	if _form != DentStage.GHOST or not SoulsN39.on() or _stage.vehicles == null:
+		return 0
+	var reach: float = SoulsN39.shipped().car_reach_m
+	var car: VehicleBody = DentCarBomb.pick(_stage.cars(), from, spot, reach)
+	var worth: int = 0
+	for foe: BotView.Hostile in _nearby if car != null else ([] as Array[BotView.Hostile]):
+		worth += int(foe.pos.distance_to(car.pos) <= _attacks.num(_form, &"blast_radius_m"))
+	return worth
 
 
 ## n39: a body on the line from Ohm at `spot` through Rivet is struck too (OhmCircuit).

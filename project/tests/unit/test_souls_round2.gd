@@ -8,6 +8,7 @@ var arena: CombatArena
 var squad: ArenaSquad
 var pilot: StagePilot
 var ghost: GhostDeploy
+var ctx: WorldContext
 
 
 func before_each() -> void:
@@ -23,7 +24,8 @@ func _build(flag: int) -> void:
 	var bus: EventBus = autofree(EventBus.new())
 	var data: DataStore = autofree(DataStore.new())
 	stage = CollectCallStage.new(StageLayout.shipped(false))
-	stage.setup(World.build_context(bus, data, 24))
+	ctx = World.build_context(bus, data, 24)
+	stage.setup(ctx)
 	arena = stage.arena
 	arena.rivet.pos = Vector2.ZERO
 	arena.guard_map = GuardRouteMap.new(Rect2(-30, -30, 60, 60), [], null, 0.45)
@@ -130,3 +132,52 @@ func test_the_views_fade_on_their_own_clocks() -> void:
 	assert_eq(line[line.size() - 1], Vector2(320, 0))
 	for p: Vector2 in line:
 		assert_lte(absf(p.y), 6.0, "a kink never leaves the swing")
+
+
+## A sedan parked beside Dent's lane (+x, 8 m) and a man in cover behind it, off the lane.
+func _car_and_a_man_behind_it() -> Array:
+	var svc: VehicleService = autofree(VehicleService.new())
+	svc.setup(ctx)
+	stage.vehicles = svc
+	var car: VehicleBody = svc.spawn_parked(&"sedan", Vector2(5.0, 2.0), Vector2.RIGHT)
+	var man: Fighter = _spawn(Vector2(5.0, 4.5))
+	return [car, man]
+
+
+func test_dents_ram_sets_off_the_car_on_its_lane_and_takes_the_man_behind_it() -> void:
+	var set_up: Array = _car_and_a_man_behind_it()
+	var car: VehicleBody = set_up[0]
+	var man: Fighter = set_up[1]
+	_drop(&"dent", 8.0)
+	var dent: DentStage = pilot.ghosts.dent
+	assert_eq(car.state, VehicleBody.State.WRECK, "the car went up")
+	assert_almost_eq(man.hp, 50.0 - dent.num(&"blast_damage"), 0.001, "the blast, not the ram")
+	assert_eq(ghost.dump.car_bomb.last_tick, stage.tick, "the fireball is drawn at the car")
+	assert_eq(ghost.dump.car_bomb.last_at, car.pos)
+	assert_eq(ghost.dump.car_bomb.blasts, 1)
+	assert_eq(DentCarBombView.burst_k(0), 0.0)
+	assert_eq(DentCarBombView.burst_k(DentCarBombView.BURST_TICKS), 1.0)
+	assert_eq(arena.rivet.hp, arena.rivet.max_hp, "his blast never hurts Rivet")
+
+
+func test_a_car_out_of_the_lanes_reach_or_a_wreck_is_left_alone() -> void:
+	var cars: Array[VehicleBody] = []
+	var far: VehicleBody = VehicleBody.new(1, null, Vector2(5.0, 6.0), Vector2.RIGHT)
+	var wreck: VehicleBody = VehicleBody.new(2, null, Vector2(5.0, 1.0), Vector2.RIGHT)
+	wreck.state = VehicleBody.State.WRECK
+	var near: VehicleBody = VehicleBody.new(3, null, Vector2(3.0, -2.0), Vector2.RIGHT)
+	cars.append_array([far, wreck])
+	var reach: float = SoulsN39.shipped().car_reach_m
+	assert_null(DentCarBomb.pick(cars, Vector2.ZERO, Vector2(8.0, 0.0), reach))
+	cars.append(near)
+	assert_eq(DentCarBomb.pick(cars, Vector2.ZERO, Vector2(8.0, 0.0), reach), near)
+
+
+func test_no_car_bomb_with_the_flag_off() -> void:
+	_build(0)
+	var set_up: Array = _car_and_a_man_behind_it()
+	var car: VehicleBody = set_up[0]
+	var man: Fighter = set_up[1]
+	_drop(&"dent", 8.0)
+	assert_ne(car.state, VehicleBody.State.WRECK)
+	assert_eq(man.hp, 50.0)

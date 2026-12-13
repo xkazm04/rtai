@@ -146,3 +146,18 @@ func test_the_lane_bends_toward_the_aim_point_and_marks_only_the_bodies_it_cross
 func test_the_fuse_view_beats_faster_and_rattles_harder_as_it_grows() -> void:
 	assert_gt(DentFuseView.pulse_ticks(0.0), DentFuseView.pulse_ticks(1.0) * 3)
 	assert_gt(DentFuseView.rattle_m(1.0), DentFuseView.rattle_m(0.0) * 3.0)
+
+
+func test_the_held_car_bucks_harder_as_the_fuse_grows_and_not_at_all_when_calm() -> void:
+	assert_eq(_dent.fuse.buck(_dent, 7, false), Vector3.ZERO, "no car held")
+	@warning_ignore("return_value_discarded")
+	_armed_car_and_a_body(0.1)
+	var most_cold: float = 0.0
+	var most_hot: float = 0.0
+	for tick: int in 120:
+		_dent.heat = 0.1
+		most_cold = maxf(most_cold, absf(_dent.fuse.buck(_dent, tick, false).z))
+		_dent.heat = 0.95
+		most_hot = maxf(most_hot, absf(_dent.fuse.buck(_dent, tick, false).z))
+	assert_gt(most_hot, most_cold * 3.0)
+	assert_eq(_dent.fuse.buck(_dent, 7, true), Vector3.ZERO, "reduced motion")

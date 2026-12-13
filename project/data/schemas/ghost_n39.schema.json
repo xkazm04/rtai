@@ -115,6 +115,20 @@
       ],
       "type": "object"
     },
+    "dent_car": {
+      "additionalProperties": false,
+      "properties": {
+        "reach_m": {
+          "maximum": 6,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "reach_m"
+      ],
+      "type": "object"
+    },
     "dent_fuse": {
       "additionalProperties": false,
       "properties": {
@@ -179,6 +193,26 @@
         "flee_ticks",
         "reach_m",
         "react_ticks"
+      ],
+      "type": "object"
+    },
+    "duel": {
+      "additionalProperties": false,
+      "properties": {
+        "hold_ticks": {
+          "maximum": 120,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "wait_ticks": {
+          "maximum": 600,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hold_ticks",
+        "wait_ticks"
       ],
       "type": "object"
     },
@@ -255,9 +289,11 @@
   "required": [
     "answer",
     "dent_bowl",
+    "dent_car",
     "dent_fuse",
     "doc",
     "dread",
+    "duel",
     "kerf_chain",
     "ohm_circuit",
     "schema",

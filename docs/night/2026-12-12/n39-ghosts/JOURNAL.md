@@ -488,3 +488,116 @@ run (the stance's parry counts since cycle 1).
 Dev: `soul_stage` is the staged take (one drop, named case), because the wave bot never makes
 either situation. A body with `brain_owned` is not drawn by the arena rigs any more, so the
 staged cops think for themselves and the press comes at tick 50.
+
+Committed `07e87644d` (02:45, full lint 22/22 in the hook).
+
+## R2 cycle 4 (02:45-03:00): one meaning of "perfect", adopted
+
+The hook's merge preview said `1 known` clash: `git merge-tree` against each sibling named
+`n39-rivet` and my own `soul_answer.gd`. The rivet lane had landed the night's single
+definition at 02:29 (`259c80e06`: `Perfect`, `perfect.json`, a contact in the first 4 ticks of
+a fresh guard, a crossing in the first 5 ticks of the roll's invulnerable frames) and re-pointed
+`SoulAnswer.parried` and `dodged` in place, on the lines I had moved into `SoulPerfect` at
+02:10. The conflict is in my file, so it is mine to resolve, and round 2's duel work needs the
+final definition. Decision (in `docs/decisions.md`): merge `n39-rivet@259c80e06` into this
+branch, take their detection whole, delete `SoulPerfect`. Merge commit `14fdeb3d6` (02:50,
+lint 22/22). My stance seam test is rewritten on their rule: a pounce parried two ticks after
+the raise pays the souls, a guard held up 30 ticks early blocks it and pays nothing. Their
+definition also closes the clash I found in cycle 1 (a stance parry never reached the guard's
+block count): `PlayerGuard.turned` adds the timed parries.
+
+Carried with that commit, not mine: the hook warns that it conflicts with `n39-impact`
+(`features/fx/impact/clash_watch.gd`) and `n39-unify` (`features/bosses/defence/boss_defence.gd`).
+Those are the rivet lane's own re-pointing hooks meeting those lanes' round-2 edits; they are the
+same two conflicts the director meets when merging `n39-rivet`, once, whichever branch brings
+the commit first.
+
+**The mechanic on the single definition** (average bot, all four souls, six waves, headless):
+| arm | perfect / paid / answers per run (seeds 3 4 5) | waves |
+|---|---|---|
+| `--n39=on --stance=on` | 1/1/1, 0/0/0, 1/1/1 | 5, 5, 3 |
+| `--souls-n39=on` alone | 0/0/0, 3/2/1, 3/3/3 | 5, 5, 6 |
+| `--n39=on --stance=on`, guard raised 3 ticks before a round (`--guard-bot=timed`) | 3/3/3, 3/3/1, 6/4/4 | 3, 5, 3 |
+With a 4 tick window the shipped bots (they raise the guard 5 to 18 ticks early) almost never
+earn it: 2 in 11452 ticks under the umbrella (0.6 a minute; it was 3 to 6 with my 12 ticks). A
+bot that parries on purpose (`SoulGuardBot` pattern `timed`, the new arm) earns 12 in 8485
+ticks (5.1 a minute, 10 paid, 8 answers) and goes LESS far (waves 3, 5, 3): raising late is
+what a perfect parry asks, and late is where this bot gets shot. So the claim stands as in
+round 1 and is now sharper: the mechanic pays a timed parry and nothing else, and nothing
+shows that playing for it wins more waves.
+
+## R2 cycle 5 (03:00-): a soul in a boss duel
+
+Rule kept: a soul never strikes a boss. What can it do that fits "defence pays, no damage
+tuning"? The duel stack (unify) pays a perfect parry through the boss's own body: his stance
+costs double and his reel is held 0.4 s longer with the punish window open. The smallest thing
+a soul can add in the same language: more of that window, and only there.
+
+Built (`SoulDuel`, ghost_n39.json duel hold_ticks 24, wait_ticks 150): when a perfect parry is
+paid in a boss fight (the same 150 tick gap as the street's answer, the same refund) and the
+boss's blow is the one that was parried (he is striking, or his recovery is at most 2 ticks
+old), the soul that rode last holds his recovery clock for 24 more ticks: inside the punish
+window, after the ticks his script judges the blow on, only in a window Rivet earned, and only
+once the boss's own hold (his reel, the King's stagger, Kronk's set-back) has run out, so the
+two never count the same tick. A blocked blow, a roll, a parry of an add's round, a blow that
+landed: nothing. `SoulDuelView`: a chain of teal links closes round the boss, stays shut while
+the clock stands and springs open; the soul's own body stands at the boss with a teal stroke
+from Rivet (the street answer's views).
+
+Measured with the duel bots (`tools/bosses/numbers.mjs`, `--n39=on` with the arena's duel
+flags, seeds 1 2, souls on against `--souls-n39=off`; `versus.mjs` table; time to down, Rivet's
+deaths, hp taken per fight):
+
+| boss | bot | souls on | souls off |
+|---|---|---|---|
+| Torque | duel (perfect defender) | 3/3, 76.7 s, 7 deaths in 3, 296 hp | 2/2, 78.0 s, 4 deaths, 253 hp |
+| Torque | humanduel (reads late) | 2/2, 95.5 s, 7 deaths, 442 hp | 2/2, 80.8 s, 6 deaths, 350 hp |
+| Torque | press (never defends) | 0/2, boss at 14 %, 25 deaths | 0/2, boss at 14 %, 25 deaths (the same fights tick for tick) |
+| King | duel | 2/2, 58.3 s, 2 deaths, 156 hp | 2/2, 60.0 s, 2 deaths, 180 hp |
+| King | humanduel | 2/2, 69.0 s, 5 deaths, 270 hp | 2/2, 61.3 s, 4 deaths, 256 hp |
+| King | press | 1/2, 273.1 s, 38 deaths | 1/2, 273.1 s, 38 deaths (identical) |
+
+Holds per fight: the perfect defender 10-12 on Torque (216-240 ticks of standing clock) and
+5-6 on the King; humanduel 9-11 and 4-6; press 0.
+- **It is not a way to win without defending**: a bot that never defends earns no hold and its
+  fights are identical with the souls on and off.
+- For the perfect defender it is worth 1.3 to 1.7 s of a 60 to 78 s fight: nothing.
+- **The late-reading defender is 8 to 15 s slower with the souls on, on both bosses** (two
+  seeds each: four fights against four). I do not know why. A longer recovery also means the
+  boss's next blow comes later, and a bot that wins through his blows (parry, stance break)
+  gets fewer of them a minute; or it is the noise of two seeds, since one hold shifts every
+  later roll of the boss's brain. More seeds are queued; until they say otherwise the honest
+  line is: the hold is a feeling, not an advantage, and it may cost a sloppy defender time.
+
+Also in this cycle:
+- The hold comes before a street answer when the boss's own blow was parried (an add standing
+  near no longer takes the soul away from the boss).
+- `SoulRideView`: a small teal mote circles Rivet while a soul would answer a perfect defence
+  (one rides and the gap has run out); it is gone for the 2.5 s after a paid one and drifts
+  back in. That is the body tell for "the souls are listening" that round 1 could not find.
+- `DentFuse.buck`: the held car itself shudders and wobbles harder as the fuse grows (the
+  rattle marks were not visible; the car's own body is).
+- `--guard-bot=timed` (the timed-parry arm of `SoulGuardBot`).
+
+## R2 cycle 6 (03:25-03:40): Dent where the owner plays: a car on his lane goes up
+
+The gauntlet's street parks two cars a segment under `--street-cars=on` (w07; static, each a
+low cover box). Dent's one-press drop had nothing to do with them. Built (`DentCarBomb`,
+ghost_n39.json dent_car reach_m 2.8, behind `--souls-n39`): the live car nearest his ram lane
+with its centre within 2.8 m of it goes up on the ram tick: the dent block's own blast (4.5 m,
+6 damage, hostiles only) at the car, and the car is a wreck (it stays where it is, so its
+cover box stays true). One car a ram. In the wind-up the car carries teal brackets
+(`DentAimView`); the blast is `DentCarBombView` (amber star, cream core, an ink ring to the
+blast's reach). The men who took cover behind a parked car are the ones it takes: aim the lane
+along the car, not at a man.
+- First version wrote the blast into `DentStage.blast_tick` so that `DentView` would draw it:
+  nothing showed, the gauntlet's view never mounts the full forms' views. Own view instead.
+- Staged (`soul_stage --case=dent --street-cars=on`: a sedan 2.1 m beside the lane, three cops
+  behind it, two in the lane): flag off 2 kills and Rivet ends at 88 hp; flag on 5 kills, 100 hp.
+- In real waves the bot almost never does it (1 car in 21 presses over seeds 3 4 5, after I
+  taught it that a car is worth the men around it): it fights in the middle of the street and
+  the cars stand at the kerbs. A person who sees three cops behind a taxi will.
+- The owner only sees it with `--street-cars=on` beside `--n39=on`: the umbrella does not park
+  the cars, and switching them on for every lane is not this lane's call (it changes the
+  street's cover for the squad and the new foes). `--n39=on --stance=on --street-cars=on` ran
+  three seeds with no script error (waves 5, 5, 3).

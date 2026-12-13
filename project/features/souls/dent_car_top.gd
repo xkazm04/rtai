@@ -28,7 +28,8 @@ static func covers(floor_view: CanvasItem, stage: CollectCallStage, car: Vehicle
 	return false
 
 
-func sync(cars: Array[VehicleBody], ppm: float) -> void:
+## `buck` (n39, DentFuse.buck): the held car's shudder (x, y metres) and wobble (z radians).
+func sync(cars: Array[VehicleBody], ppm: float, buck: Vector3 = Vector3.ZERO) -> void:
 	var count: int = 0
 	if ViewMode.shared().is_flat():
 		node.scale = Vector2.ONE * ppm / SimConst.PX_PER_M
@@ -38,7 +39,8 @@ func sync(cars: Array[VehicleBody], ppm: float) -> void:
 		for car: VehicleBody in cars:
 			if car.state != VehicleBody.State.HIJACKED:
 				continue
-			mesh.set_instance_transform_2d(count, VehicleView.car_xf(car.pos, car.head))
+			var at: Vector2 = car.pos + Vector2(buck.x, buck.y)
+			mesh.set_instance_transform_2d(count, VehicleView.car_xf(at, car.head.rotated(buck.z)))
 			mesh.set_instance_color(count, Color.WHITE)
 			mesh.set_instance_custom_data(count, _cell(car))
 			count += 1
