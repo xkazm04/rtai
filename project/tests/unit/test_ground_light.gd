@@ -125,3 +125,13 @@ func test_a_burning_wreck_lights_the_ground_by_day_only_while_the_ground_takes_l
 	wear.free()
 	fire._process(0.0)
 	assert_eq(fire._lit.size(), 0)
+
+
+func test_a_city_lamp_post_holds_the_drawn_pool_under_the_look_and_the_table_kind_without() -> void:
+	var layer: LightLayer = _layer()
+	var lamps: CityPropLights = CityPropLights.new(layer, CityGen.read_json(CitySystem.TEXTURES))
+	LookN39.forced = 0
+	assert_eq(lamps.pool_kind(), lamps.kind)
+	LookN39.forced = 1
+	assert_eq(lamps.pool_kind(), CityPropLights.LOOK_KIND)
+	assert_true(layer.kinds.has(CityPropLights.LOOK_KIND))

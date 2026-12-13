@@ -465,3 +465,16 @@ Read honestly:
   ring; on the road it would be a clear pool. The blast did not come inside the 25 s I filmed.
 - `run_unit.mjs --changed` at this point reaches 7053 tests (core/render is under everything): 7053 passed,
   0 failed, 2 skipped. That is in effect the full suite, so I will not repeat it at the 09:00 close.
+
+## 04:25-04:50: masters, and the city's lamp posts at dusk
+
+- Final takes filmed with the right aspect (my earlier clips were 1280x800 squeezed to 720p): the gauntlet off,
+  on, dusk (look off and on), rain; the chase by day, dusk, rain. Two side-by-side clips built with ffmpeg:
+  `--n39=off | on` by day, and dusk with the lights added over the page against printed into the ground.
+  `frames.json` rewritten, 29 entries, best first.
+- Quest 1 at dusk at six moments: the city's lamp posts held the table's `street_lamp` (two bands, 0.38, tuned
+  as an additive glow), which printed into the ground is a faint ring. Under the look a lamp post now holds
+  the three-band `lamp_pool` (`CityPropLights.pool_kind`). Chase at dusk again: each post on the avenue sits in
+  a day-bright disc of pavement; the sedan and the cruiser throw their cones along the road between them.
+- Honest about quest 1 at dusk: the Toner Room street has no lamp post and no car light, and its line-drawn
+  NPC ghosts are faint on the dark road. Dusk is a sky for places with light in them; that scene is not one.

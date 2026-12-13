@@ -10,6 +10,7 @@ extends RefCounted
 
 const TABLE: String = "res://data/tables/lights.json"
 const REPICK_M: float = 2.0
+const LOOK_KIND: StringName = &"lamp_pool"
 
 var lights: LightLayer
 var grades: PackedStringArray = PackedStringArray()
@@ -124,10 +125,17 @@ func _hold(c: int, p: Vector3, tick: int) -> void:
 		return
 	var pos_px: Vector2 = Vector2(p.x, p.y) * SimConst.PX_PER_M
 	if _h[c] < 0:
-		_h[c] = lights.add(kind, pos_px, 0.0, tick)
+		_h[c] = lights.add(pool_kind(), pos_px, 0.0, tick)
 	else:
 		lights.move(_h[c], pos_px, 0.0)
 	held += 1 if _h[c] >= 0 else 0
+
+
+## The light a lamp holds: the table's `kind`, or under --look-n39 the tighter three-band
+## `lamp_pool` (n39 gfx: printed into the ground it reads as a drawn disc; the two-band
+## `street_lamp` was tuned as an additive glow and prints as a faint ring on the pavement).
+func pool_kind() -> StringName:
+	return LOOK_KIND if LookN39.on() and lights.kinds.has(LOOK_KIND) else kind
 
 
 ## Under an angled view a lamp standing as a card (city_facades.json props `light_m`) lights the
