@@ -4,6 +4,10 @@ extends GutTest
 ## squat off the line; headlights on a lit grade only, the siren of a hunting cruiser by day
 ## too, everything released with the car.
 
+## A fire sheet reads amber below this many sampled vermilion texels: BC7 edge texels only. The
+## vermilion sheets had 2274 (flat), 2729 (p55) and 3495 (p70); the amber ones keep 75-218.
+const AMBER_TEXELS: int = 400
+
 
 ## An empty free-roam city.
 class City:
@@ -119,16 +123,14 @@ func _vermilion(path: String) -> int:
 	return n
 
 
-func test_a_cars_fire_prints_amber_with_the_flag_only() -> void:
-	# BC7 leaves a few ink-edge texels over the gate: the amber sheet is held to an eighth of the base
-	var flat: int = _vermilion(VehicleFire.SHEET)
-	assert_lt(_vermilion(VehicleFire.AMBER_FLAT), float(flat) / 8.0, "the flat burst: amber")
+func test_a_cars_fire_prints_amber_by_default() -> void:
+	# n39 round 4 (owner verdict: one amber fire for the whole game): the shipped sheets are the
+	# amber recolour now, flag or not. BC7 leaves a few ink-edge texels over the gate.
+	for path: String in [VehicleFire.SHEET, VehicleFire.AMBER_FLAT]:
+		assert_lt(_vermilion(path), AMBER_TEXELS, path + ": the flat burst is amber")
 	for art: String in ["p55", "p70"]:
-		var base: int = _vermilion(VehicleFire.PITCH_SHEET % art)
-		assert_gt(base, 500, "the base sheet: vermilion tongues")
-		assert_lt(
-			_vermilion(VehicleFire.AMBER_SHEET % art), float(base) / 8.0, art + ": fire is amber"
-		)
+		assert_lt(_vermilion(VehicleFire.PITCH_SHEET % art), AMBER_TEXELS, art + ": fire is amber")
+		assert_lt(_vermilion(VehicleFire.AMBER_SHEET % art), AMBER_TEXELS, art + ": the flag's too")
 	if ViewMode.shared().art == "":
 		return
 	CarsN39.override = "off"
