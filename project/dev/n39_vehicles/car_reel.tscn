@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/n39_vehicles/car_reel.gd" id="1_reel"]
+
+[node name="CarReel" type="Node"]
+script = ExtResource("1_reel")

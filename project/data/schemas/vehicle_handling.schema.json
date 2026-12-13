@@ -93,6 +93,11 @@
       "additionalProperties": {
         "additionalProperties": false,
         "properties": {
+          "corner_grip": {
+            "maximum": 4,
+            "minimum": 0.5,
+            "type": "number"
+          },
           "grip_yaw": {
             "maximum": 4,
             "minimum": 0.1,
@@ -108,10 +113,28 @@
             "minimum": 0.5,
             "type": "number"
           },
+          "hb_spin": {
+            "type": "boolean"
+          },
           "kerb_bump": {
             "type": "boolean"
           },
+          "power_yaw": {
+            "maximum": 2,
+            "minimum": 1,
+            "type": "number"
+          },
           "restore": {
+            "maximum": 10,
+            "minimum": 0,
+            "type": "number"
+          },
+          "restore_slide": {
+            "maximum": 10,
+            "minimum": 0,
+            "type": "number"
+          },
+          "slide_visc": {
             "maximum": 10,
             "minimum": 0,
             "type": "number"

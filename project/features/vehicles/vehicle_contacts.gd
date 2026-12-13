@@ -10,6 +10,7 @@ const HALF_W: float = 0.95
 const CIRCLE_OFF: float = 1.25
 const CIRCLE_R: float = 1.05
 const WALL_E: float = 0.2
+const WALL_SPIN: float = 0.35  ## n39: the share of a wall bounce that turns the car off it
 ## A wreck burns BURN_S seconds; its fire sits NOSE_M ahead of the centre and kills within FIRE_R.
 const BURN_S: float = 24.0
 const NOSE_M: float = 1.5
@@ -56,10 +57,13 @@ func hull(b: VehicleBody, world: VehicleWorld) -> void:
 			continue
 		var n: Vector2 = _push_axis(q)
 		b.pos += n * (_depth(q, n) + 0.01)
+		b.mark_scrape(q)
 		var vn: float = b.vel.dot(n)
 		if vn < 0.0:
 			b.vel -= n * vn * (1.0 + WALL_E)
 			worst = maxf(worst, -vn)
+			if CarsN39.on():  # n39: a corner that clips a wall is turned off it (head-on: no lever)
+				b.kick(f, -n, -vn * (1.0 + WALL_E) * WALL_SPIN)
 	if worst > 0.0:
 		@warning_ignore("return_value_discarded")
 		_rules.hurt(b, worst)

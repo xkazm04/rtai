@@ -8,6 +8,11 @@ extends RefCounted
 ## `screen` (VehicleControls' --car-steer=screen) the stick points where to go, or straight back
 ## to brake.
 
+## Night n39: above this much wheel the throttle stays under CORNER_GAS (the n39 preset slides
+## a car that is floored at full lock; arrivals and cruisers should not).
+const CORNER_STEER: float = 0.6
+const CORNER_GAS: float = 0.85
+
 ## A point counts as passed this close (m).
 var reach_m: float = 5.0
 ## The braking the planner assumes (m/s2; under every profile's brake, so it arrives slow enough).
@@ -65,4 +70,7 @@ func steer_throttle(car: VehicleBody, to: Vector2, entry_mps: float) -> Vector2:
 	var room: float = maxf(dist - reach_m, 0.0)  # the point counts as passed reach_m early
 	var want: float = minf(cruise_mps, sqrt(entry_mps * entry_mps + 2.0 * plan_brake * room))
 	var vf: float = car.vel.dot(car.head)
-	return Vector2(steer, clampf((want - vf) * throttle_gain, -1.0, 1.0))
+	var gas: float = clampf((want - vf) * throttle_gain, -1.0, 1.0)
+	if absf(steer) > CORNER_STEER and CarsN39.on():
+		gas = minf(gas, CORNER_GAS)  # n39: a scripted driver lifts in a corner (no power slide)
+	return Vector2(steer, gas)

@@ -62,7 +62,18 @@ static func lead_at(per_mps: float, cap_m: float, speed: float) -> float:
 ## mode_override wins.
 static func block_id() -> String:
 	var v: String = mode_override if mode_override != "" else LaunchArgs.value("--car-cam")
+	if v == "" and night_cars():
+		v = "speed"  # n39 vehicles: the speed camera is the night's default (an explicit fixed wins)
 	return v if v == "speed" or v == "wide" else ""
+
+
+## Night n39's car upgrade is on (`--cars-n39=on`, or the umbrella `--n39=on` without an explicit
+## `--cars-n39=off`): the same rule as the vehicles feature's own switch, read here because core
+## names no feature.
+static func night_cars() -> bool:
+	if LaunchArgs.has("--cars-n39"):
+		return LaunchArgs.value("--cars-n39") != "off"
+	return LaunchArgs.on("--n39")
 
 
 static func speed_on() -> bool:

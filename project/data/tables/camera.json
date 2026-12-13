@@ -11,6 +11,10 @@
       "ticks": 6
     },
     {
+      "id": "car_crash",
+      "ticks": 4
+    },
+    {
       "id": "boss_hit",
       "ticks": 8
     },

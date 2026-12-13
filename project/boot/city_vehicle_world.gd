@@ -137,6 +137,10 @@ func set_car_state(slot: int, state: int) -> void:
 	_city.sim.set_car_state(slot, state)
 
 
+func open_city() -> bool:
+	return true
+
+
 func set_focus(at: Vector2, in_car: bool) -> void:
 	_city.steer_by_input = not in_car
 	_city.focus = at

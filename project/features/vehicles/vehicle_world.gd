@@ -86,6 +86,12 @@ func set_focus(_at: Vector2, _in_car: bool) -> void:
 	pass
 
 
+## Night n39: true for the free-roam city (the crash fuse and the police cruisers act only
+## there; a quest stage, an arena and a bare test world keep the before).
+func open_city() -> bool:
+	return false
+
+
 ## Where the player stands on foot.
 func player_pos() -> Vector2:
 	return Vector2.ZERO
