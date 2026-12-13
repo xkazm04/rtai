@@ -1,0 +1,243 @@
+# n39 foes: JOURNAL
+
+## Design note (2026-12-12 22:10)
+
+**What I saw.** Filmed the base gauntlet (seed 3, average bot, wave 4, 20 s at 32 px/m:
+`gtai-masters/n39/foes/base_wave4_before.mp4`). Riot cops and patrol cops walk in, Rivet stands in
+the middle of the lane and shoots; his health goes 106 -> 100 over 15 s and he never has to move.
+
+**The questions the cast asks today** (`enemies.json` docs, the n33 signatures, the take):
+patrol cop / contractor / SWAT = "shoot me before my burst, use cover"; riot cop and shield robot =
+"get round my front"; robot thug = "keep your distance from a slow claw"; robot gunner / rocket
+trooper / turret / war machine = "step off a slow, announced round". Every one of them is answered
+by standing off and shooting, or by one sidestep with no follow-up.
+
+**The worst three things a player would notice.**
+1. Nothing closes the distance suddenly, so backing up and shooting answers the whole street.
+2. Nothing moves Rivet against his will, so where he stands never matters.
+3. No street attack rewards a timed dodge or parry with a window: defence only avoids damage.
+
+**Approaches weighed.** A shield-bearer (the riot cop and the shield robot already ask it); a
+lobber (the rocket trooper already asks "leave the spot"); an elite duellist (the richest, but it
+is a boss in small and the unify lane is rewriting boss logic tonight); a leaper; a hook unit.
+
+**Chosen.** Two machines, each a new question, both drawn from generated sheets:
+- **Pouncer** (question 1 and 3): circles at 6 m, folds down (0.7 s, the body is the tell, the aim
+  locks for the last 0.22 s), leaps the locked line and skids past. Sidestep in the lock = a 0.9 s
+  open landing; roll = it passes through; raised guard = it bounces (0.6 s); perfect parry = 1.6 s
+  on its back. Shooting it while it circles provokes the leap (the answer to kiting); a rush is
+  answered with a told rake.
+- **Winch** (question 2 and 3): holds 7 m, winds the hook arm back (0.8 s, locked for the last
+  0.25 s), throws, and reels a caught Rivet in to a piston punch. Roll or sidestep the throw = it
+  stands reeling its cable in (0.9 s); parry the hook = 1.6 s open; hit it during the reel = the
+  cable is cut; parry the punch on arrival = 1.6 s open. A raised guard does not stop the hook
+  (the answer to turtling); a rush meets the punch and its knockback.
+Machines, so their deaths are the robot type deaths that exist. Damage rows sit beside their
+neighbours (pounce 6, rake 3.6, punch 8, hook 0; claw is 3.6, the shield's slab 28): nobody knows
+Rivet's final weapons, the kinds are dangerous by position and tempo, not by a big number.
+Rejected: a third kind before these two are filmed.
+
+## Cycle 1 (22:00 - 22:30): the two kinds exist
+
+- Art: 4 generated sheets (`gtai-art/foes-n39`, 2 per kind: move = stand / walk a / walk b / hit,
+  attack = tell a / strike a / tell b / strike b; five facing bands each). All four kept first
+  try. `tools/art/new_foe_pack.py` keys the green, finds the 20 figures, and packs a 5 x 8 card per
+  kind on one foot point and one scale (`project/features/combat/foes/art/`).
+- Sim: `NewFoes` (flag, hand-off), `NewFoeBrain` (phases on absolute ticks), `PouncerBrain`,
+  `WinchBrain`, `NewFoeStrike` (hit / parried / blocked / missed), `new_foes.json` + schema.
+- View: `NewFoeCard` (the pose row is the brain's pose), `NewFoeMarks` (shadow, cable and hook).
+- Gauntlet: `NewFoeWaves.mix` replaces the composer's last picks under the flag (wave 2 one
+  pouncer, wave 3 one winch, wave 4 both, one more every third wave, 5 at most).
+- Tests: 24 pass (`test_new_foe_pouncer`, `test_new_foe_winch`, `test_new_foes`).
+- Shared hook lines: `arena_squad.gd` (2), `arena_robot_rigs.gd` (1), `robot_deaths.gd` (1),
+  `gauntlet_composer.gd` (1).
+
+## Cycle 2 (22:30 - 23:25): played, measured, fixed what the lab showed
+
+The lab (`node tools/dev/run.mjs foe_lab --lab=<kind> --answer=<what Rivet does> --fire=punish`)
+puts a scripted Rivet on the real gauntlet street. Worst things it showed, in order, and the fix:
+
+1. **A lone pouncer never reached a Rivet with a pistol** (7 dead in 30 s, 0 tells). Cause: it
+   walked a straight line into 2.5 shots a second with 4 hp. Fix: it hops 1.4 m off the line of a
+   round coming at it, once per 0.9 s, never while folded, in the air or landed. The fold and the
+   landing are now the moments to shoot it. Rejected: more hp.
+2. **Both kinds walked into props and stuck** (a winch stood inside a cover box for 15 s). Cause:
+   my roam used only a line test. Fix: `NewFoeBrain.slide` (along the prop's face) and `keep_out`
+   (pushed out of nearby boxes; the read hands its count back to the squad's planning budget).
+3. **A held guard was a free answer to both** (0 hp lost in 40 s). Fix: a blocked pounce strains
+   the guard by 40 more (two break it), the punch that follows a reel lands through a guard that is
+   merely held. Against one pouncer a held guard is still a stalemate (he cannot attack either);
+   two pouncers come from two sides of the guard arc.
+4. A dead zone between the winch's punch (2.3 m) and its shortest throw (3.0 m): both are 2.6 m now.
+5. A parried pouncer stood inside Rivet: it is thrown 0.9 m back along its own line.
+6. The cards were half Rivet's height (he draws at about 2.3 m): 2.0 m and 2.2 m now.
+7. Their blows were silent: the launch and rake take the claw's cue, the throw the catcher pole's,
+   the punch the shield slab's (`NewFoeSound`; no new audio tonight).
+
+**Lab numbers** (seed 3, pistol, Rivet attacks only a kind that is open, 40 s; `build/n39/labs.txt`):
+
+| kind | Rivet's answer | tells | hits taken | hp lost | kills |
+|---|---|---|---|---|---|
+| pouncer | ignores it | 9 | 9 | 54 (81 / min) | 2 |
+| pouncer | walks across the locked line | 5 | 0 | 0 | 2 |
+| pouncer | rolls across it | 8 | 0 | 0 | 3 |
+| pouncer | holds the guard up | 9 | 0 | 0 | 0 |
+| pouncer | parries (`--stance=on`) | 2 | 0 | 0 | 1 at 4.2 s |
+| winch | ignores it | 9 hooks | 9 | 72 (108 / min), 4.0 s on the hook | 2 |
+| winch | walks across the locked line | 7 hooks | 0 | 0 | 0 (it fires 2 shots per missed hook) |
+| winch | rolls | 5 hooks | 0 | 0 | 0 |
+| winch | holds the guard up | 10 hooks | 9 | 72 | 0 |
+| winch | parries (`--stance=on`) | 7 hooks | 0 | 0 | 3 |
+
+**The game's own bot** (average, greedy picks, 6 waves, flag off -> on; it does not know the new
+tells, so it is the player who ignores them): seed 1 survives both (138 -> 130 hp lost); seed 2
+dies in wave 6 -> dies in wave 3 (85 hp in the wave with the first winch and five riot cops);
+seed 3 survives -> dies in wave 5. Three seeds: an indication, not a measurement.
+
+**What I see in the takes** (`gtai-masters/n39/foes/`): the fold, the arc with the shadow left on
+the ground, and the skid past read at 64 px/m; the parry take ends in the robot type death that
+exists (parts, oil, a wreck). The winch's arm goes up and back, the cable sags while it flies and
+goes taut on a catch. At 32 px/m in the mixed wave the two read as dark machines among the blue
+cops but their poses are small; the pouncer's cream is duller in game than on the sheet.
+
+## Cycle 3 (23:25 - 23:50): a third kind, the lobber
+
+The two kinds were filmed, so the third went in. What was left over after them: standing behind
+cover still answered everything. The lobber (catapult robot, 2 more generated sheets, both kept
+first try; 6 of 16 images used tonight) swings a long sling arm back (0.9 s) and lobs a canister
+over anything at where Rivet stood when the arm locked; it lands 1 s later and bursts with the
+blast drawing that exists. It needs no line of sight, lobs twice as often at a Rivet who has
+stood still for a second, and swats a rush away. A parry of the landing bats the canister back
+onto the lobber (2 hp and the 1.6 s stagger).
+
+Scenarios with the flag off, on the two-kind tree: 47 of 47 pass (no digest moved).
+
+**Lab numbers, lobber** (seed 3, pistol, 40 s):
+
+| Rivet's answer | lobs | hits taken | hp lost | kills |
+|---|---|---|---|---|
+| walks in and attacks only when it is open (never minds the canister) | 9 | 3 | 28.6 (43 / min) | 3 |
+| stands still with the guard up | 11 | 10 | 100, dead at 37.9 s | 0 |
+| walks off the landing spot | 10 | 0 | 0 | 3 |
+| rolls | 9 | 0 | 0 | 1 |
+| parries it back (`--stance=on`) | 8 | 0 | 0 | 4 |
+
+The first row is the honest weak spot: a Rivet who is simply walking toward it is missed 6 times
+in 9, because the canister goes where he stood at the lock. That is the design (it punishes
+standing, not moving), but it means the lobber alone is the mildest of the three; it earns its
+place beside the other two and the shooters, who make him want to stand behind something.
+
+Found on the way: my lab pilot's sidestep flipped sides on the street's centre line and walked
+back into the burst (6 hits in 10); it now walks straight off the landing spot. A production
+row's `uses_cover` is overwritten from `cover_bias` (EnemyRoster line 122), so the lobber carries
+`cover_bias` 0.05 to be offered an attack token without sight; its own brain never reads it.
+
+## Cycle 4 (23:50 - ): films, the bot on the final build, the closing gate
+
+Masters in `gtai-masters/n39/foes/` (10 clips, 7 stills, `frames.json`). Looked at contact sheets
+of every clip before listing it. What they show: the parry clips are the best of the night (the
+pouncer is thrown back off Rivet and dies in the robot type death; the lobber is blown up by its
+own canister); in the mixed fight at 48 px/m all three read by silhouette (hook blades, cable
+drum, sling arm). Not good: in game the three palettes pull together (the scene's print look
+turns bone-cream, chocolate and mustard into neighbouring olive-greys); at 32 px/m the poses are
+small.
+
+**The game's own bot on the final build** (average, greedy picks, 6 waves; hp lost per wave, the
+new kinds in that wave): 
+
+| seed | flag off | flag on |
+|---|---|---|
+| 1 | 6 waves, 138 hp | 6 waves, 132 hp |
+| 2 | dies in wave 6, 219 hp | dies in wave 3 (85 hp in the wave with the first winch and 5 riot cops) |
+| 3 | 6 waves, 159 hp | 6 waves, 117 hp |
+
+Three seeds. The bot does not read the new tells (BotArenaFoe lists the kinds whose wind-up it
+rolls from), so it is the player who ignores them; even so it loses no more hp on two seeds of
+three. The one death is the winch doing its job (reeled into five riot cops). Read: in a mixed
+wave one new kind among a dozen cops changes little for a player who is already shooting
+everything; the lab is where the questions show.
+
+## Cycle 5 (00:00 - 00:15): the lock glint; a bot change tried and reverted
+
+- **Lock glint (kept).** At the street's 32 px/m the fold and the arm are small. For the ticks a
+  first attack's aim is locked a cream four-point star sits on the kind's head (on the body, never
+  on the floor; the guns' muzzle glint is the precedent). Looked at it in the re-filmed
+  `pouncer_dodge_punish.mp4`: it shows over the folded pouncer for the lock's 13 frames.
+- **The dev range** listed every `enemies.json` kind, so three more dummies pushed the robot row
+  out of the rig bubble (`test_range_dummies` failed: 13.7 m > 13). The new kinds now stand on the
+  range only with `--new-foes`; flag off it keeps its 12 posts.
+- **Teaching the game's bot the tells: tried, measured, reverted.** One line in `BotArenaFoe` made
+  the new kinds' wind-ups "large" tells, which the bot rolls from or takes cover from as soon as
+  it notices them. Same three seeds, flag on, before -> after: seed 1 132 -> 162 hp lost; seed 2
+  dies in wave 3 both; seed 3 survives 6 waves (117 hp) -> dies in wave 5 (203 hp). Worse: it
+  rolls while the aim is still following, so the roll is spent before the lock. The right bot
+  answer waits for the lock (as the lab's scripted Rivet does); that is a bot change of its own,
+  not a list entry. Reverted with `git checkout`.
+- Closing gate on the three-kind tree: `run_unit.mjs --changed=main` 2262 passed, 2 failed, both
+  mine and both fixed after it (they count the kinds of `enemies.json`); the 46 tests of the new
+  kinds and those two pass on the final tree. `run_scenarios.mjs --changed=main` 49 of 49 pass
+  with the flag off (no digest moved). Full lint: 22 of 22 checks pass (the commit hook's run).
+
+## Cycle 6 (00:15 - 00:45): the lobber's lead, masters re-filmed on the final build
+
+- **The lobber leads a walking Rivet** (`425f2b6d2`). The lab's Rivet who simply walked at it was
+  missed 6 times in 9. The canister is now aimed 0.6 of the way ahead of his walk over its 1 s
+  flight. Same lab, before -> after: 3 hits and 28.6 hp -> 6 hits and 57.5 hp in 40 s; leaving the
+  spot, a roll and a parry still cost 0; the parry answer kills 4 -> 7 lobbers (they stand under
+  their own canisters more often). One seed.
+- Every master was filmed again on `425f2b6d2` (the glint and the lead are in all of them) and the
+  stills cut from the new clips. Looked at the lobber sheet: arm back with the glint, the parry
+  star on Rivet, the burst on the lobber with its damage number.
+- `node tools/enemy/register.mjs --check`: exit 0, 0 issues, 17 waivers (unchanged); the three
+  kinds stand at `in_pipeline`, 1 of 14 stages.
+
+## Close (00:45)
+
+- `node tools/tests/run_unit.mjs --changed=main` on the final tree: 2265 passed, 0 failed.
+- `node tools/tests/run_scenarios.mjs --changed=main`, flag off: 49 of 49 (three-kind tree).
+- Lint: 22 of 22 checks pass at the last code commit's hook.
+- Smoke with the umbrella: gauntlet `--n39=on --stance=on --squad-reads=on` seed 4 and the mixed lab
+  with the same flags: 0 script errors.
+- Masters: 10 clips, 9 stills, `frames.json` (19 rows), 51 MB. No raw frames left under `build/n39`.
+- Not done: the register's evidence stages; a bot that answers the tells; quest 1 placement.
+
+## Cycle 7 (00:45 - 01:10): a freeze found by measuring a claim, and fixed
+
+I had written that two pouncers beat a held guard without measuring it. The lab said the
+opposite: a pair made 2 leaps in 40 s and then both stood still in their walk pose for the rest
+of the run. Traced it (`--lab-trace`): phase 0, positions frozen, one of them 3.3 m from Rivet.
+
+**Cause, verified in code.** My kinds tested every step with `GuardRouteMap.clear_line`, whose
+boxes carry the route margin. `ArenaStage` pushes every body out of the real boxes each tick
+(`arena_stage.gd:139`), which leaves a body at a prop's face, inside that margin: from there
+every line is "blocked", `slide` returned the same spot, and the kind froze. The squad's own
+members never test a line at all, which is why they never showed it. My earlier "keep out of
+props" fix (cycle 2) treated the symptom with the wrong list of boxes.
+
+**Fix.** `NewFoeBrain.blocked` asks the stage's own boxes (`arena.walls.blocks`), `slide` never
+refuses a step outright, `keep_out` is the stage's own push. Leap, hook flight and reel use the
+same test. Pair of pouncers, same lab, before -> after: held guard 2 leaps, 0 hp lost -> 36 leaps,
+8 hits, 48 hp lost; ignored 12 leaps, 4 hits -> 14 leaps, 5 hits; sidestepped 22 leaps, 3 hits ->
+18 leaps, 2 hits and 4 kills both.
+
+**What this does to tonight's earlier numbers.** Any earlier run could have had a kind frozen at
+a prop. The single-kind lab tables above are superseded by the rerun below; the bot's gauntlet
+numbers were taken before the fix and are marked so in the report.
+
+**Rerun on the fixed build** (`b2a61b2e7`; seed 3, pistol, 40 s; `build/n39/labs_final.txt`; the
+tally's count of tells was doubled by its own phase test and is fixed too):
+
+| kind | ignores | sidestep / leave | roll | holds guard | parries |
+|---|---|---|---|---|---|
+| pouncer | 9 leaps, 9 hits, 54 hp | 0 hp, 4 kills | 0 hp, 3 kills | 1 leap and 9 rakes, 0 hp, 0 kills | 0 hp, 7 kills |
+| two pouncers | 14 leaps, 5 hits, 30 hp | 18 leaps, 2 hits, 12 hp, 4 kills | - | 36 leaps, 8 hits, 48 hp | - |
+| winch | 9 hooks, 9 hits, 72 hp | 0 hp, 2 kills | 0 hp, 2 kills | 9 hooks, 9 hits, 72 hp | 0 hp, 3 kills |
+| lobber | 9 lobs, 6 hits, 57.5 hp | 0 hp, 3 kills | 0 hp, 3 kills | 11 lobs, 11 hits, dead at 37.9 s | 0 hp, 7 kills |
+
+The game's bot, 6 waves, flag off -> on at `b2a61b2e7`: seed 1 138 -> 100 hp; seed 2 dies in wave
+6 -> dies in wave 3; seed 3 159 -> 203. No clear direction over three seeds.
+
+## Close (01:10)
+
+`run_unit.mjs --changed=main` after the fix (`b2a61b2e7`): 2265 passed, 0 failed. Masters were filmed one commit before the
+fix; the contact sheets I looked at show no frozen kind. Not re-filmed after it.

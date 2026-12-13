@@ -98,4 +98,4 @@ func compose(wave: int) -> Array[StringName]:
 		var id: StringName = affordable[rng.randi_range(0, affordable.size() - 1)]
 		selected.append(id)
 		remaining -= costs[id]
-	return selected
+	return NewFoeWaves.mix(selected, wave)  # n39 foes: --new-foes; off = selected

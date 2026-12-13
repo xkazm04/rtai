@@ -42,7 +42,8 @@ func _hit(post: RangePost, amount: float, weapon: StringName) -> void:
 
 func test_humans_stand_north_robots_south_inside_the_rig_bubble() -> void:
 	var roster: EnemyRoster = yard.stage.arena.squad_ai.pit.roster
-	assert_eq(dummies.posts.size(), roster.archetypes.size())
+	assert_eq(dummies.posts.size(), RangeDummies.kinds(roster).size())
+	assert_eq(dummies.posts.size(), 12, "the n39 kinds stay off the range with their flag off")
 	assert_eq(dummies.posts[0].kind, &"patrol_cop")
 	assert_eq(dummies.posts[-1].kind, &"war_machine")
 	for i: int in dummies.posts.size():

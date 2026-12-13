@@ -103,6 +103,12 @@ func _squad_attacks(arena: CombatArena) -> void:
 		if mind == null or not h.alive():
 			continue
 		var e: EnemyAgent = mind.agent
+		if NewFoes.is_kind(h.archetype):  # n39 foes: their brains keep their own clocks
+			var strike: StringName = NewFoeSound.released(mind, _squad_tick, now)
+			if strike != &"":
+				@warning_ignore("return_value_discarded")
+				service.cue(strike, h.pos, now)
+			continue
 		if not e.melee() or e.cooldown <= 0 or h.swing_tick < 0:
 			continue
 		var release: int = h.swing_tick + e.arch.telegraph_ticks

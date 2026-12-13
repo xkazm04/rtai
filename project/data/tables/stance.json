@@ -30,11 +30,23 @@
       "refill_per_s": 12,
       "size": 40
     },
+    "lobber": {
+      "broken_ticks": 130,
+      "finish_share": 1,
+      "refill_per_s": 10,
+      "size": 80
+    },
     "patrol_cop": {
       "broken_ticks": 120,
       "finish_share": 1,
       "refill_per_s": 12,
       "size": 40
+    },
+    "pouncer": {
+      "broken_ticks": 120,
+      "finish_share": 1,
+      "refill_per_s": 12,
+      "size": 60
     },
     "riot_cop": {
       "broken_ticks": 120,
@@ -89,6 +101,12 @@
       "finish_share": 0.35,
       "refill_per_s": 12,
       "size": 260
+    },
+    "winch": {
+      "broken_ticks": 140,
+      "finish_share": 1,
+      "refill_per_s": 8,
+      "size": 100
     }
   },
   "parry": {

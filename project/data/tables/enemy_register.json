@@ -646,6 +646,192 @@
         }
       },
       "status": "deployed"
+    },
+    {
+      "art": "pouncer",
+      "id": "pouncer",
+      "stages": {
+        "audio": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "behaviour": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "data": {
+          "state": "pass"
+        },
+        "deaths_by_type": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "dots": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "facings": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "fatality": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "feet_scale": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "hit_react": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "react_matrix": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "sheets": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "silhouette": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "tells": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "ttk_band": {
+          "note": "not started",
+          "state": "fail"
+        }
+      },
+      "status": "in_pipeline"
+    },
+    {
+      "art": "winch",
+      "id": "winch",
+      "stages": {
+        "audio": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "behaviour": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "data": {
+          "state": "pass"
+        },
+        "deaths_by_type": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "dots": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "facings": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "fatality": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "feet_scale": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "hit_react": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "react_matrix": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "sheets": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "silhouette": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "tells": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "ttk_band": {
+          "note": "not started",
+          "state": "fail"
+        }
+      },
+      "status": "in_pipeline"
+    },
+    {
+      "art": "lobber",
+      "id": "lobber",
+      "stages": {
+        "audio": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "behaviour": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "data": {
+          "state": "pass"
+        },
+        "deaths_by_type": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "dots": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "facings": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "fatality": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "feet_scale": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "hit_react": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "react_matrix": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "sheets": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "silhouette": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "tells": {
+          "note": "not started",
+          "state": "fail"
+        },
+        "ttk_band": {
+          "note": "not started",
+          "state": "fail"
+        }
+      },
+      "status": "in_pipeline"
     }
   ],
   "route_types": {
