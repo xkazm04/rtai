@@ -56,3 +56,31 @@ func test_a_real_deflect_emits() -> void:
 	arena.shots.append(s)
 	assert_eq(PlayerDeflect.bat(arena, Vector2.RIGHT, 1.6), 1)
 	assert_eq(m.marks.size(), 1, "PlayerDeflect.bat -> deflected -> a mark")
+
+
+func test_with_the_impact_pass_the_star_moves_off_his_card_and_keeps_its_size() -> void:
+	var arena: CombatArena = _arena()
+	var m: DeflectMarks = DeflectMarks.attach(arena)
+	var r: Fighter = arena.rivet
+	var boots: Vector2 = r.pos + Vector2(0.6, 0.0)  # a round met at his body's edge, east
+	LaunchArgs.parse(["--impact=on"])
+	var size: float = m.burst_m
+	arena.deflected.emit(boots, Vector2.RIGHT)
+	var at: Vector2 = Vector2(m.marks[0].x, m.marks[0].y)
+	assert_gt(at.x - r.pos.x, RivetCard.EDGE_M.x + m.burst_m * 0.5 - 0.001, "clear of his card")
+	assert_almost_eq(at.y, boots.y, 0.001, "out along the round's line")
+	assert_eq(m.burst_m, size, "the same star")
+	var south: Vector2 = r.pos + Vector2(0.0, 1.2)  # in front of his boots: already clear
+	assert_eq(m.anchor(south), south)
+	LaunchArgs.parse(["--impact=off"])
+	assert_eq(m.anchor(boots), boots, "the before")
+	LaunchArgs.parse()
+
+
+func test_clear_of_walks_out_of_the_card_from_the_north() -> void:
+	var r: Fighter = _arena().rivet
+	var chest: Vector2 = r.pos + Vector2(0.0, -0.6)
+	var out: Vector2 = RivetCard.clear_of(r, chest, 0.35)
+	assert_false(RivetCard.on_rivet(r, out))
+	assert_lt(out.y - r.pos.y, -(RivetCard.MID_M + RivetCard.EDGE_M.y + 0.35) + 0.051)
+	assert_almost_eq(out.x, r.pos.x, 0.001)

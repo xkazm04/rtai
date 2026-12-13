@@ -558,3 +558,21 @@ the size), the answer on Kronk unfilmed.
 - Tools note: `foe_lab` spawns nothing on this tree (every lab, warm on or off, `--new-foes=on` too:
   `seconds: 0`, no tells): the R3 clinch take cannot be repeated with it. The foes lane's tool, not mine;
   filmed the round turns in the gauntlet instead (seed 1, deflects at ticks 1078, 1576, 1584, 1623, 1671, 2071).
+
+## R4 cycle 2 (19:00-19:45): the round-turn star off Rivet in a clinch
+
+- Gauntlet seed 1 under the owner's line (`--n39=on --stance=on --warm-kills=on`), deflects found with a
+  probe at ticks 1078, 1576, 1584, 1623, 1671, 2071. At 1576-1671 the cream star is already ~2 m east,
+  clear of him (unchanged by the fix, checked frame for frame). At 2071 a cop is in a clinch north-west:
+  the star lay on Rivet's hip and collar edge.
+- `RivetCard.clear_of(rivet, point, radius, tall)`: walks the point out from his feet in 5 cm steps until the
+  star's disk clears his card plus margin (EDGE_M; HALF_M alone left it touching his arm on film, so the
+  first try was refilmed). `DeflectMarks.anchor` uses it with the pass on; the streak starts there too, so
+  the return still runs along the round's line. Same size.
+- Film (before = the anchor forced off, same build): `r4_deflect_star_off_rivet_before_after.png` (top before,
+  bottom after, ticks 2071-2077): the star now sits on the cop's side, where the round came from, and
+  Rivet's body is clear. The small amber outline star on his legs in those frames is another mark (the
+  stance parry star, already the small one with the pass on).
+- Amber still: `r4_one_amber_fire_vs_vermilion.png`: the old vermilion car fire against a vermilion aim line
+  and ring (they merge), the amber one against the same (it reads apart), and the crash reel's burning car
+  with `--cars-n39=off` (amber now; the ink rim holds on the pale pavement).
