@@ -440,3 +440,36 @@ and 51.0; `humanduel` 53.7 s / 170 taken on seed 2 against 56.3 / 148). The cana
 under `--n39=on` as under the stack alone before and after (they never guard).
 For the owner's hands this means: under `--n39=on` a press of attack while the guard is held is a
 swing and the guard is gone until guard is pressed again. Parry first, then swing.
+
+# Round 3 (Opus, finish; 2026-12-13 from 13:05, base 25659b72c)
+
+The cut-off session left one edit: `boss_duel.json` Torque `brace_hits` 8 -> 10, with no journal line. Its
+cells exist (`build/unify/r2/m7`, 04:55): it was the next step of item 3 ("Torque, the weakest duel"): his
+person-like defender was braced 3-6 times a fight under the stack and needed 72.2 s against the lane's 63.5.
+On those cells (humanduel seeds 1-4, press seed 1) brace 10 gives humanduel 72.2 -> 64.7 s, 4 -> 2 deaths,
+139 -> 110 hp taken, braces 15 -> 9 in four fights; the presser still fails (66 -> 56 % left, 8 -> 7
+deaths). The perfect defender is never braced on Torque (0 in every fight), so his cells cannot move.
+Finishing it: the hugger with a person's reads and the `--n39=on` column at 10, then keep or revert.
+
+Item 1 (films per boss under `--n39=on`): the round-2 takes exist in the masters (`r2_<boss>_humanbot_base_vs_n39`,
+`r2_krump_press_`, `r2_king_humanhug_`, filmed 04:05-04:36 after the bot-guard fix, 0 script errors each) but
+were never written up. Looked at as contact sheets (a pair every 4 s) and at the perfect-parry strip on
+Torque: bossart's poses, impact's flare and ring, rivet's crouch and my brace shield sit together with no
+layer drawn over another and no frozen or doubled body. Nothing in my area to fix from them.
+
+Torque at brace 10, `humanhug` seed 1: 31 % left, 4 deaths, 522 taken, 5 braces (at 8: 32 %, 4, 471, 5):
+the same fight; hugging is still the worse way for a person. `kite`, `hug`, `humankite` and `duel` never
+brace on Torque (0 in every fight), so 10 cannot move them.
+
+`--n39=on` at brace 10 (Torque, seeds 1-2): `duel` 59.7 / 60.4 s, 0 deaths (identical to brace 8, never
+braced); `humanduel` 57.9 / 69.8 s, 0 + 1 deaths, 83 / 179 hp, 1 + 3 braces (at 8: 76.5 / 77.3 s, 1 + 2
+deaths, 130 / 227 hp, 3 + 6 braces). `press` 56 % left, 7 deaths; `humanhug` 31 % left, 4 deaths: the
+same fights as the stack alone. **Kept: Torque's `brace_hits` is 10.** With it Torque's person-like duel
+is as long as in his lane (64.7 s against 63.5, four seeds) with fewer deaths (2 against 5) and 41 % less
+hp taken, and the presser still cannot down him. Round 2's item 3 for Torque ends here: the 0.6 s reel
+floor (round 2) is his reel after a parry, the brace no longer taxes the late reader, the hugger is the
+worse way for a person. What stays weak on him is listed in the report.
+
+Checks for this step: `run_unit.mjs --changed` (it ran the suite): 7028 passed, 0 failed, 2 skipped.
+Full lint: 21 of 22 checks pass; `tool-tests` failed on five `tools/lib/snapshot.test.mjs` tests (the
+tooling lane's snapshot leases, timing under load); the same file alone: 8 pass, 0 fail. Not mine.
