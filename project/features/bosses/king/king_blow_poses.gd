@@ -16,6 +16,7 @@ extends RefCounted
 ##   side (press_jab_b, his right plate), jab_b the other (press_jab), so the two hands differ;
 ##   hurt (round 2): thrown back off a perfect parry, the crown jumped off his head (recoil), and
 ##   folded double round the counter-strike, the crown flying (struck). KingPoseCard shears them.
+##   And guard: covered up behind crossed arms when a hit glances off his brace between blows.
 ## A blow with no row here, or a pitch with no sheet, shows the n38 pose as before.
 
 const DIR: String = "res://features/bosses/king/art/p%d/king_bust_blows.png"
@@ -57,6 +58,9 @@ const RIDE_STYLE: Dictionary[StringName, StringName] = {
 	&"board_swat": &"decree",
 	&"gang_leap": &"decree",
 }
+## Round 2: the wide volley is not a single shot. Its tell is his biggest gesture, both arms
+## straight up (the slam's row), where a shot raises one; its family (the car's lean) stays.
+const RIDE_ROW: Dictionary[StringName, String] = {&"coin_volley": "slam/windup"}
 ## On the throne he RISES into his gesture: the row is drawn this much bigger from the hem up
 ## (the car is most of his outline there, so the gesture has to be seen over it).
 const RIDE_GROW: float = 1.18
@@ -78,6 +82,7 @@ const ROWS: Array[String] = [
 	"hurt/struck",
 	"jab_a/windup",
 	"jab_b/windup",
+	"hurt/guard",
 ]
 ## The slam's strike (bent double, the plates in the floor) is held this share of its recovery:
 ## stuck in the ground IS the opening. Other blows follow through KingPoseCard.FOLLOW_TICKS.
@@ -89,7 +94,7 @@ const NO_HURT: int = -2
 static func row_of(f: BossFight, riding: bool) -> int:
 	if f == null or not BossPoseFlag.on():
 		return -1
-	var hurt: int = NO_HURT if riding else _hurt(f)
+	var hurt: int = _hurt(f)
 	if hurt != NO_HURT or f.attack == null:
 		return maxi(hurt, -1)
 	var km: KingMoves = f.moves as KingMoves
@@ -104,7 +109,9 @@ static func row_of(f: BossFight, riding: bool) -> int:
 	if style == &"" or riding and not KingFooting.armed(f):
 		return -1
 	if f.state == BossFight.State.WINDUP:
-		return ROWS.find("%s/windup" % style)
+		return ROWS.find(
+			RIDE_ROW.get(f.attack.id, "%s/windup" % style) if riding else "%s/windup" % style
+		)
 	if not riding and f.state == BossFight.State.RECOVER:
 		striking = f.t <= _follow(f, style)
 	return ROWS.find("%s/strike" % style) if striking else -1
@@ -115,7 +122,9 @@ static func row_of(f: BossFight, riding: bool) -> int:
 static func _hurt(f: BossFight) -> int:
 	if BossHurt.counter_age(f) >= 0:
 		return ROWS.find("hurt/struck")
-	return ROWS.find("hurt/recoil") if BossHurt.perfect_age(f) >= 0 else NO_HURT
+	if BossHurt.perfect_age(f) >= 0:
+		return ROWS.find("hurt/recoil")
+	return ROWS.find("hurt/guard") if BossHurt.guarding(f) else NO_HURT
 
 
 ## The scale of row `row` over the n38 poses': he rises on the throne, stands as drawn on foot.

@@ -159,3 +159,27 @@ func test_a_mark_never_keeps_a_fight_or_its_stance_alive() -> void:
 	stance = null
 	assert_true(seen.get_ref() == null, "the mark held it weakly")
 	assert_false(BossHurt.parried(f, null))
+
+
+func test_he_covers_up_when_a_hit_glances_off_his_brace_between_blows() -> void:
+	BossPoseFlag.forced = 1
+	var f: BossFight = _fight(500)
+	assert_false(BossHurt.guarding(f), "no brain, no brace")
+	_perfect(f, BossHurt.NEVER)
+	var d: BossDefence = f.brain.defence
+	f.state = BossFight.State.IDLE
+	assert_false(BossHurt.guarding(f), "not braced")
+	d.braced = true
+	d.glanced = 500
+	assert_true(BossHurt.guarding(f), "the hit glanced off")
+	assert_eq(KronkTrunk.pose_of(f), &"brace", "Kronk hunches behind his shoulders")
+	assert_eq(TorqueActs.hurt_row(f, -1), TorqueCard.TUCK, "Torque's guard comes up")
+	assert_lt(ServoRecoil.wings(f, null, 0.8), 0.0, "Servo's racks close in front of him")
+	f.state = BossFight.State.WINDUP
+	assert_false(BossHurt.guarding(f), "a tell is never hidden by the guard")
+	f.state = BossFight.State.IDLE
+	d.glanced = 500 - BossHurt.GUARD_TICKS
+	assert_false(BossHurt.guarding(f), "and he opens up again")
+	BossPoseFlag.forced = 0
+	d.glanced = 500
+	assert_false(BossHurt.guarding(f), "flag off")

@@ -24,6 +24,8 @@ const HEAD_FWD_M: float = 0.3
 ## parry's), the counter-strike throws them this far forward.
 const WING_BACK: float = 1.25
 const WING_FWD: float = 0.7
+## A hit glanced off his brace between blows: both wings swing this far forward, a shield.
+const WING_GUARD: float = 0.55
 
 
 ## The body's facing as drawn: twisted by the counter-strike.
@@ -55,4 +57,5 @@ static func wings(f: BossFight, stance: BossStance, plain_flop: float) -> float:
 	var back: float = maxf(
 		plain_flop * BossHurt.parry_k(f, stance), WING_BACK * BossHurt.recoil_k(f, stance)
 	)
+	back -= WING_GUARD if BossHurt.guarding(f) else 0.0  # a hit glanced: the racks close in front
 	return back - WING_FWD * BossHurt.counter_k(f)

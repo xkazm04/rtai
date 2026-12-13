@@ -1,11 +1,12 @@
 extends Node
 ## n39 bossart: the n38 x-tells silhouette measure (test_torque_silhouette) for EVERY boss. The
 ## boss's own body view is drawn alone on a clear canvas at 32 px/m, the fight stepped by hand:
-## per blow and facing a cell at tick 9 of the wind-up, the middle of the strike and the middle of
-## the recovery, plus the idle stand per phase. tools/bossart/poses.mjs thresholds the alpha and
+## per blow and facing a cell at ticks 9 and 18 of the wind-up and at its last tick (round 2: one
+## tick hid a tell that moves), the middle of the strike and the middle of the recovery, plus the
+## idle stand per phase. tools/bossart/poses.mjs thresholds the alpha and
 ## counts the pixels that belong to only one of two outlines over their union. No floor, no
 ## Rivet, no FX layer, no camera: what is measured is the body. Environment:
-##   GTAI_POSE_OUT=<abs dir>      windup.png, strike.png, recover.png, idle.png, cells.json
+##   GTAI_POSE_OUT=<abs dir>      windup(_b, _c).png, strike.png, recover.png, idle.png, cells.json
 ##   GTAI_POSE_PROBE=<probe.json> a take's probe: measure the blows that fight threw (else every
 ##                                 row of the boss's phase pools)
 ##   GTAI_POSE_FACINGS=<n>        facings round the compass (8)
@@ -24,7 +25,7 @@ const REACH_M: float = 2.5
 const STAND: Vector2 = Vector2(60.0, 0.0)
 const SETTLE: int = 240
 const IDLE_FRAMES: int = 10
-const STAGES: Array[String] = ["windup", "strike", "recover"]
+const STAGES: Array[String] = ["windup", "windup_b", "windup_c", "strike", "recover"]
 
 var _vp: SubViewport = SubViewport.new()
 var _f: BossFight = null
@@ -141,15 +142,16 @@ func _blow(blow: PoseBlows.Blow, row: int, o: int) -> void:
 	_reset(blow.phase, o)
 	var target: Vector2 = STAND + _face(o) * REACH_M
 	_f.begin(a, target)
-	var at: int = mini(SAMPLE, maxi(a.windup - 1, 0))
-	var steps: Array[int] = [
-		at, a.windup - at + a.active / 2, a.active - a.active / 2 + maxi(a.recovery / 2, 1)
-	]
+	var last: int = maxi(a.windup - 1, 0)
+	var at: int = mini(SAMPLE, last)
+	var mid: int = mini(SAMPLE * 2, last)
+	var steps: Array[int] = [at, mid - at, last - mid, a.windup - last + a.active / 2]
+	steps.append(a.active - a.active / 2 + maxi(a.recovery / 2, 1))
 	for s: int in STAGES.size():
 		for i: int in steps[s]:
 			_step(target)
 			await get_tree().process_frame
-		if o == 0:
+		if o == 0 and not STAGES[s].contains("_"):
 			blow.states.append(int(_f.state))
 		await _shot(STAGES[s], row, o)
 

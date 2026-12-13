@@ -75,8 +75,8 @@ static func reach(f: BossFight, s: float, fwd: Vector2, side: Vector2) -> Vector
 		return Vector2.ZERO
 	var k: float = _tell_k(f)
 	var hit: float = _hit_k(f)
-	if ServoWingPose.call_out(f) > 0.0:  # n39: a drone call spreads both pads wide
-		return side * s * ServoWingPose.call_out(f)
+	if ServoWingPose.calling(f):  # n39: a drone call has its own pads (round 2: one per call)
+		return ServoWingPose.call_pad(f, s, fwd, side)
 	if f.attack.id == SPIN:
 		return side * s * SPIN_OUT_M * maxf(k, hit) - fwd * BACK_M * maxf(k, hit)
 	if f.attack.id == HOP or f.attack.id == VAULT:

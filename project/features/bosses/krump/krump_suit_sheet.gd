@@ -30,8 +30,6 @@ const HURT: String = "res://features/bosses/krump/art/krump_suit_hurt.png"
 const TELLS: String = "res://features/bosses/krump/art/krump_suit_tells.png"
 const ACTS: String = "res://features/bosses/krump/art/krump_suit_acts.png"
 const REELS: String = "res://features/bosses/krump/art/krump_suit_reels.png"
-## He stays covered up this long after a hit glanced off his brace, or after it came up.
-const GUARD_TICKS: int = 14
 const COLS: int = 5
 ## A walk cell's drawn height (m, about three Rivets), and where the soles sit (row 259 of 288).
 const CELL_M: float = 8.0
@@ -97,16 +95,7 @@ static func _reel(f: BossFight) -> Vector2i:
 		return Vector2i(Sheet.REELS, Reel.STRUCK)
 	if BossHurt.perfect_age(f) >= 0:
 		return Vector2i(Sheet.REELS, Reel.RECOIL)
-	return Vector2i(Sheet.REELS, Reel.GUARD) if guarding(f) else NO_CELL
-
-
-## Between his blows a hit has just glanced off his brace (or it has just come up): he covers
-## up. Never through a tell or a blow: those poses are the fight's information.
-static func guarding(f: BossFight) -> bool:
-	var d: BossDefence = f.brain.defence if f.brain != null else null
-	if d == null or not d.braced or f.state != BossFight.State.IDLE:
-		return false
-	return f.now() - maxi(d.glanced, d.raised) < GUARD_TICKS
+	return Vector2i(Sheet.REELS, Reel.GUARD) if BossHurt.guarding(f) else NO_CELL
 
 
 ## n39: the cell of the tells or acts sheet this beat of blow `a` has, or NO_CELL.

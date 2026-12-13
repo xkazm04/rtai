@@ -278,3 +278,57 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
   gang scatters off the car), the volley pushes the whole body back off the barrel and the gang
   ducks, the shunt bounces. The swat is still mostly King's megaphone: the rider who swings is
   behind his card from most sides. Riders are small at 32 px/m; the car carries the read.
+
+## Cycle r2-3 (02:15-02:50): the rest of the ranking, and the meter at three ticks
+
+- The meter (item 5): `pose_meter` now samples the wind-up at ticks 9 and 18 and at its last
+  tick; `poses.mjs` reports every pair at each and by its BEST tick (a pair is told apart when
+  it differs at some moment the player sees), `pair_floor` and the count under 0.25. The single
+  tick 9 hid what moves: Servo's swipe against the vault is 0.30 at tick 9 and 0.44 at the lock.
+  `tools/bossart/floor.mjs` + `floors.json`: a floor per boss (the measured least pair minus
+  0.03) and the pairs allowed under 0.25; `--run` measures the five first. It needs a window
+  and ten minutes, so it is a tool with tests, not a lint check; one line in the evidence
+  runner (the tooling lane's file) when the director wants it gated.
+- What the meter itself taught: for King's swat, shots and leap its car stands still (the drive
+  is off when the meter mounts him), and `KingCarLean` was only applied while the car rolled.
+  The lean now applies whenever he rides. Honest note: the round-1 throne numbers and this
+  round's are measured on a parked car for those rows.
+- Servo's calls (ranking item 2): each call has its own wings and pads (`ServoWingPose`): the
+  swarm a shallow V with the pads wide, the carpet run banked (left wing far back, right cocked
+  forward, right pad out along the run), the dive both wings forward and the pads together, the
+  spit folded back with the pads out ahead like a barrel. Carpet against spit 0.235 -> off the
+  list; Servo has no pair under 0.25 at any tick; closest facing 0.174 -> 0.261.
+- King (ranking items 1 and 3): the wide volley is no longer a single shot (both arms straight
+  up where a shot raises one, a full kick of the car against half, the gang ducks only for the
+  volley): shot against volley 0 -> 0.23. The coin toss got a new row (image 24, the round-1
+  row is in masters `art/` as replaced): a javelin thrower at full draw, one long diagonal with
+  the cape a flag. It is also the shot's gesture on the throne.
+- Kronk (ranking item 4; images 20-23, all four kept at first try, cut with `cut_row.py` at the
+  ref row's scale x 0.93 into the shipped 320 px cells): a trunk per blow family. REACH (pitched
+  forward behind a leading shoulder), REAR (stretched tall, both shoulder plates raised like
+  peaks), WIND (wound round and leaning, the cloth streaming), BRACE (squat, hunched). The jab
+  coils low (brace) and lunges (reach); the pull throws the magnet out (reach) and hauls
+  (brace); the slams and the stomp rear up and drop; the sweep and the backhand wind.
+  Meter: pairs 0.463 -> 0.523, the worst facing of any pair 0.082 -> 0.214, jab against pull
+  0.313 -> 0.454.
+- Torque (ranking's last item; images 25-27): his kicks were drawn with the forearms only (the
+  n38 x-tells art brief). Generated from his OWN attack cells as edit references, so the robot
+  is the sheet's: per facing a RECOIL (arms flung up in an X), a SPIN KICK (one long straight
+  shin), a DIVING KICK (arms over his head, one hoof pointed at the floor) and a STRUCK (folded,
+  the pack the highest point). `TorqueActs` draws a cell in place of an attack cell (the same
+  grid, so the attack sheet's foot point holds). The brief's third row (the spin BEFORE the
+  plant) was left: the n38 code wind already shows the pack and measures 0.59.
+- His own defence reads too: `BossHurt.guarding` (unify's brace up and a hit just glanced, 14
+  ticks, never through a tell): Krump covers up (GUARD cell), Kronk hunches (the brace trunk),
+  Torque's tuck comes up, Servo's racks swing forward. King has no cell for it (his answer to a
+  stream is the shrug).
+- Filmed (02:39-02:45, duel bot, `--n39=on`). Torque: the spin now has a leg in every frame
+  of the whirl, and the parried jab throws his arms up in an X that stands out over the base
+  star. Kronk against the round's first take, same ticks: the trunk winds for the sweep, rears
+  into a tall goblet for the slam and drops squat as it lands, hunches for the jab and lunges.
+  It is the biggest change to how he moves since his legs.
+- Images 28-29: King's guard row (covered up behind crossed arms, a closed mound; the first
+  pack at 0.42 drew him a third small, 0.54 matches the crown) and the general's reels (STRUCK,
+  KNEEL for a broken stance after the first 20 ticks of the reel, COVER for the brace).
+- On the throne a turned blow now shows too: King's recoil and struck rows in his seat, the
+  whole car rocked 20 px off Rivet, the gang's hands up.

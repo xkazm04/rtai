@@ -56,6 +56,8 @@ func update_boss(f: BossFight, moves: TorqueMoves) -> void:
 	_select_pose(f, moves, down)
 	draw_pose(pose, h, moved, f.now())
 	_hold_stop(moved, h)
+	if own:  # n39 r2: a pose the attack sheet never had (TorqueActs), in its own grid
+		TorqueActs.dress(self, pose.sheets.attack, TorqueActs.act_of(f, moves))
 	if air and pose.attack < 0 and texture.resource_path == pose.sheets.walk:
 		frame_coords.y = STRIDES[gait.bounds % STRIDES.size()]
 	_place_card(f, moves, down)
@@ -69,8 +71,9 @@ func _select_pose(f: BossFight, moves: TorqueMoves, down: int) -> void:
 	pose.attack = pose_row(f, gait.kind, coiled or f.now() - moves.ward.turn_tick < WARD_TICKS)
 	if tell.row >= 0:
 		pose.attack = tell.row
-	if BossHurt.parried(f, null) or BossHurt.counter_age(f) >= 0:
-		pose.attack = TorquePose.LOW  # n39 r2: a turned blow shows 0.6 s, the chest open
+	var hurt: int = TorqueActs.hurt_row(f, pose.attack)  # n39 r2: parried, struck, covered up
+	pose.hit_hold = pose.hit_hold if hurt == pose.attack else 0.0  # never the pale hit sheet
+	pose.attack = hurt
 	if moves.reeling() and f.state == BossFight.State.IDLE:
 		pose.attack = -1  # rebuffed: the guard is down (the walk sheet's standing drawing)
 	pose.attack = rest_row(f, moves.heat.state == TorqueHeat.State.VENT, pose.attack)

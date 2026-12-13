@@ -86,7 +86,7 @@ func test_a_perfect_parry_and_the_counter_strike_have_their_own_rows() -> void:
 	f.body.hurt_tick = f.now()
 	var struck: int = KingBlowPoses.row_of(f, false)
 	assert_eq(struck, KingBlowPoses.ROWS.find("hurt/struck"), "the counter-strike folds him")
-	assert_eq(KingBlowPoses.row_of(f, true), -1, "on the throne the car's rows stand")
+	assert_eq(KingBlowPoses.row_of(f, true), struck, "on the throne he is folded in his seat too")
 
 
 func test_the_slam_strikes_and_stays_stuck_in_the_floor() -> void:
@@ -139,10 +139,14 @@ func test_on_the_throne_each_car_blow_has_his_gesture() -> void:
 		var family: StringName = KingBlowPoses.RIDE_STYLE[id]
 		assert_gte(row, 0, "%s has a gesture" % id)
 		var was: StringName = seen.get(row, family)
-		assert_eq(was, family, "%s: one gesture per family" % id)
+		assert_eq(was, family, "%s: a gesture belongs to one family" % id)
 		seen[row] = family
 		assert_eq(KingBlowPoses.row_of(f, false), -1, "%s is the car's, not his feet's" % id)
-	assert_eq(seen.size(), 5, "the cannon, the ram, the shunt, the spin, the gang")
+	assert_eq(seen.size(), 6, "a shot, the volley, the ram, the shunt, the spin, the gang")
+	f.attack = f.spec.attacks[&"coin_volley"]
+	var volley: int = KingBlowPoses.row_of(f, true)
+	f.attack = f.spec.attacks[&"coin_shot"]
+	assert_ne(volley, KingBlowPoses.row_of(f, true), "the wide volley is not a single shot")
 	f.attack = f.spec.attacks[&"car_spin"]
 	f.state = BossFight.State.RECOVER
 	f.t = 1

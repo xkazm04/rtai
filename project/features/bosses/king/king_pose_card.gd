@@ -50,6 +50,8 @@ static func pose_of(f: BossFight, riding: bool) -> Pose:
 		return Pose.REEL  # n38: a parry staggered him, or his stance broke
 	if BossHurt.parried(f, null) or BossHurt.counter_age(f) >= 0:
 		return Pose.REEL  # n39 r2: a turned blow shows 0.6 s on him as on the other four
+	if BossHurt.guarding(f):
+		return Pose.WINDUP  # n39 r2: a hit glanced off his brace (the guard row, else the coil)
 	var a: BossAttack = f.attack
 	if a == null or a.shape == BossAttack.Shape.NONE:
 		return Pose.NONE
@@ -64,6 +66,8 @@ static func pose_of(f: BossFight, riding: bool) -> Pose:
 
 
 static func _riding(f: BossFight) -> Pose:
+	if BossHurt.parried(f, null) or BossHurt.counter_age(f) >= 0:
+		return Pose.REEL  # n39 r2: a turned swat or the counter shows on him on the throne too
 	var shaped: bool = f.attack != null and f.attack.shape != BossAttack.Shape.NONE
 	if not shaped or not KingFooting.armed(f):
 		return Pose.NONE
@@ -83,13 +87,12 @@ static func sheet(pitch: int, dir: String = DIR) -> Texture2D:
 static func show(rig: CutRig, f: BossFight, riding: bool = false) -> void:
 	var row: int = KingBlowPoses.row_of(f, riding)
 	step(rig, pose_of(f, riding), row, KingBlowPoses.grow_of(row, riding))
-	if not riding:
-		_recoil(rig, f)
+	_recoil(rig, f, riding)
 
 
 ## n39 r2: the shown pose card is thrown back off Rivet's guard and folded by the counter-strike
 ## (BossRecoilPose): sheared over its hem, which stays on the legs, and slid with the blow.
-static func _recoil(rig: CutRig, f: BossFight) -> void:
+static func _recoil(rig: CutRig, f: BossFight, riding: bool) -> void:
 	var card: Sprite2D = rig.head_card
 	if card == null:
 		return
@@ -106,6 +109,7 @@ static func _recoil(rig: CutRig, f: BossFight) -> void:
 	spr.scale *= Vector2(bend.x.x, bend.y.length())
 	var held: Vector2 = Vector2(-bend.y.x, 1.0 - bend.y.y) * hem  # the hem stays where it was
 	var slide: Vector2 = BossView.ink_px(BossRecoilPose.shove_m(f, null))
+	slide = Vector2.ZERO if riding else slide  # on the throne he is thrown in his seat
 	var from: Node2D = rig.get_parent() as Node2D
 	var into: Node2D = spr.get_parent() as Node2D
 	if from != null and into != null:

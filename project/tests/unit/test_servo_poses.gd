@@ -91,11 +91,40 @@ func test_a_drone_call_opens_the_racks() -> void:
 	var side: Vector2 = summon.body.facing.orthogonal()
 	assert_almost_eq(ServoStrike.sweep(summon, 1.0), 0.3, 0.001, "both wings ease back")
 	assert_eq(ServoStrike.sweep(summon, -1.0), ServoStrike.sweep(summon, 1.0))
-	assert_almost_eq(_pad(summon, 1.0).dot(side), ServoWingPose.CALL_OUT_M, 0.001, "pads wide")
-	assert_almost_eq(_pad(summon, -1.0).dot(side), -ServoWingPose.CALL_OUT_M, 0.001)
+	var out: float = ServoWingPose.CALL_PADS[&"swarm_call"].x
+	assert_almost_eq(_pad(summon, 1.0).dot(side), out, 0.001, "pads wide")
+	assert_almost_eq(_pad(summon, -1.0).dot(side), -out, 0.001)
 	BossPoseFlag.forced = 0
 	var plain: BossFight = _told(&"swarm_call", ServoStrike.SNAP_TICKS)
 	assert_eq(_pad(plain, 1.0), Vector2.ZERO, "off: a call never moved a pad")
+
+
+func test_each_drone_call_has_its_own_look() -> void:
+	BossPoseFlag.forced = 1
+	var seen: Array[Array] = []
+	for id: StringName in ServoWingPose.CALL_WINGS:
+		var f: BossFight = _told(id, ServoStrike.SNAP_TICKS)
+		var fwd: Vector2 = f.body.facing
+		var look: Array = [
+			snappedf(ServoStrike.sweep(f, -1.0), 0.01),
+			snappedf(ServoStrike.sweep(f, 1.0), 0.01),
+			snappedf(_pad(f, 1.0).dot(fwd), 0.01),
+			snappedf(_pad(f, 1.0).dot(fwd.orthogonal()), 0.01),
+		]
+		assert_false(seen.has(look), "%s shares its pose with another call" % id)
+		seen.append(look)
+	var carpet: BossFight = _told(&"carpet_call", ServoStrike.SNAP_TICKS)
+	assert_gt(ServoStrike.sweep(carpet, -1.0), 0.5, "the carpet run banks: his left wing far back")
+	assert_lt(ServoStrike.sweep(carpet, 1.0), -0.3, "and his right cocked forward")
+	var ahead: Vector2 = carpet.body.facing
+	assert_gt(_pad(carpet, 1.0).dot(ahead), 0.5, "the right pad out along the run")
+	assert_lt(_pad(carpet, -1.0).dot(ahead), -0.5, "the left pulled in behind")
+	var dive: BossFight = _told(&"dive_call", ServoStrike.SNAP_TICKS)
+	assert_lt(ServoStrike.sweep(dive, 1.0), -0.5, "the dive: both wings forward, a pincer")
+	assert_eq(ServoStrike.sweep(dive, -1.0), ServoStrike.sweep(dive, 1.0))
+	var spit: BossFight = _told(&"rack_spit", ServoStrike.SNAP_TICKS)
+	assert_gt(ServoStrike.sweep(spit, 1.0), 0.8, "the spit: folded back into a barrel")
+	assert_gt(_pad(spit, 1.0).dot(spit.body.facing), 1.0, "the pads out ahead, side by side")
 
 
 func test_off_the_wings_never_move() -> void:

@@ -157,6 +157,6 @@ func test_he_covers_up_when_a_hit_glances_off_his_brace_between_blows() -> void:
 	assert_eq(KrumpSuitSheet.cell(_fight, 2), guard, "the hit glanced off: covered up")
 	assert_ne(_in(&"stomp", BossFight.State.WINDUP), guard, "a tell is never hidden by the guard")
 	_fight.state = BossFight.State.IDLE
-	d.glanced = _fight.now() - KrumpSuitSheet.GUARD_TICKS
+	d.glanced = _fight.now() - BossHurt.GUARD_TICKS
 	assert_ne(KrumpSuitSheet.cell(_fight, 2), guard, "and he opens up again")
 	BossPoseFlag.forced = -1

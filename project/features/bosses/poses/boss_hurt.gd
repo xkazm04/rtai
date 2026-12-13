@@ -8,6 +8,7 @@ extends RefCounted
 ## - that parry, or a roll, was PERFECT (perfect_age): the recoil, thrown back from the guard;
 ## - the counter-strike landed (counter_age): the first hit on him while the opening a perfect
 ##   answer or a broken stance bought is still open. The heaviest: folded round the hit.
+## And the opposite read, when it is HIS defence that paid: guarding (a hit glanced off).
 
 ## A parry shows on the body this long (0.6 s: longer than the flash, shorter than the free
 ## beat it buys), whether it was perfect or not: one length for all five bosses.
@@ -17,6 +18,8 @@ const COUNTER_TICKS: int = 42
 ## How long after a perfect answer a hit still counts as its counter-strike (his longest reel
 ## with the perfect hold is under this).
 const OPEN_TICKS: int = 90
+## He stays covered up this long after a hit glanced off his brace, or after it came up.
+const GUARD_TICKS: int = 14
 ## How much of a perfect parry's recoil a plain timed parry gets.
 const PLAIN_K: float = 0.45
 const NEVER: int = -1000000
@@ -86,6 +89,16 @@ static func opening(f: BossFight) -> int:
 	)
 	var age: int = BossDuelState.perfect_age(f)
 	return f.now() - age if open and age >= 0 and age <= OPEN_TICKS else NEVER
+
+
+## Between his blows a hit has just glanced off his brace (the duel stack's poise), or it has
+## just come up: he covers up, and the player sees why the hit did not count. Never through a
+## tell or a blow: those poses are the fight's information.
+static func guarding(f: BossFight) -> bool:
+	if f == null or f.brain == null or f.state != BossFight.State.IDLE or not BossPoseFlag.on():
+		return false
+	var d: BossDefence = f.brain.defence
+	return d != null and d.braced and f.now() - maxi(d.glanced, d.raised) < GUARD_TICKS
 
 
 ## Which way he is thrown (unit, the sim's axes): along the counter-strike while it shows, else

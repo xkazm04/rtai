@@ -25,6 +25,11 @@ const SPIN_PX: float = 22.0
 const SPIN_RATE: float = 0.55
 const CANNON_PX: float = 14.0
 const GANG_PX: float = 15.0
+## The wide volley against a single shot of the same cannon: the shot kicks this share.
+const VOLLEY: StringName = &"coin_volley"
+const SHOT_K: float = 0.5
+## A parried blow or the counter-strike rocks the body away from Rivet (BossHurt), easing home.
+const RECOIL_PX: float = 20.0
 ## The ram's engine held on the brake: how hard the tail smokes through its tell (KingBeats.smoke).
 const RAM_SMOKE: float = 0.9
 ## The blow's lean stays through its strike and eases home over this share of the recovery.
@@ -54,6 +59,9 @@ static func set_k(f: BossFight) -> float:
 
 ## The roof's shift over the wheels (world px, added to KingCarSway's).
 static func of(f: BossFight) -> Vector2:
+	var thrown: float = maxf(BossHurt.recoil_k(f, null), BossHurt.counter_k(f))
+	if thrown > 0.0 and KingBeats.riding(f):  # a turned blow rocks the whole car off Rivet
+		return BossHurt.away(f, null) * RECOIL_PX * thrown
 	var kind: StringName = family(f)
 	if kind == &"":
 		return Vector2.ZERO
@@ -70,8 +78,9 @@ static func of(f: BossFight) -> Vector2:
 		&"sweep":  # the spin: side to side, then out of the turn
 			var roll: float = 1.0 if live else sin(t * SPIN_RATE * (0.6 + wind_k(f)))
 			return nose.orthogonal() * SPIN_PX * roll * k
-		&"toss":  # the cannon kicks the body back off its aim
-			return -f.aim * CANNON_PX * k * (1.4 if live else 1.0)
+		&"toss":  # the cannon kicks the body back off its aim, a single shot half as far
+			var wide: float = 1.0 if f.attack.id == VOLLEY else SHOT_K
+			return -f.aim * CANNON_PX * wide * k * (1.4 if live else 1.0)
 	return f.aim * GANG_PX * k  # the gang's blow: heeled over toward Rivet
 
 

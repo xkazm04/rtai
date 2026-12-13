@@ -126,6 +126,7 @@ func _draw() -> void:
 		_trunk.view = col
 		_trunk.flip = fight.body.facing.x < -0.3
 		_trunk.broken = KronkTrunk.is_broken(fight, stance)  # n39: he looks broken
+		_trunk.pose = KronkTrunk.pose_of(fight)  # n39 r2: a trunk per blow family
 		var carry: Vector3 = carriage()
 		_trunk.shade = KronkCarriage.shade(fight, hides_rivet())
 		_trunk.tint = RUST * _trunk.shade
