@@ -10,6 +10,9 @@ extends RefCounted
 const LINE_NEAR_M: float = 2.5
 ## The winch stands this far behind the line's middle.
 const LINE_BACK_M: float = 1.6
+## A lobber looks this far for a prop, and a prop is no longer than this (a building is no den).
+const DEN_SEARCH_M: float = 14.0
+const DEN_SIDE_M: float = 6.0
 ## How hard a kind walks the arc to a bearing (its full walk from half a radian off).
 const ARC_GAIN: float = 2.0
 
@@ -53,27 +56,43 @@ static func to_spot(e: EnemyAgent, pit: EnemyPit, spot: Vector2) -> Vector2:
 	return (out * radial + Vector2(-out.y, out.x) * along).limit_length(1.0) * e.arch.speed_mps
 
 
-## The spot behind `box` that hides a lobber from Rivet, `lo`..`hi` metres from him (INF when
-## the box does not hide it or stands outside that band).
-static func den_spot(box: Rect2, e: EnemyAgent, pit: EnemyPit, lo: float, hi: float) -> Vector2:
+## The props near `e` a lobber could hide behind: the route map's raw faces, a prop's size (a
+## building is no den). The read is handed back to the squad's cover-search count.
+static func props(e: EnemyAgent, map: GuardRouteMap) -> Array[Rect2]:
+	var spent: int = map.cover_searches
+	var out: Array[Rect2] = []
+	for box: Rect2 in map.boxes_near(e.pos, DEN_SEARCH_M):
+		if maxf(box.size.x, box.size.y) <= DEN_SIDE_M:
+			out.append(box)
+	map.cover_searches = spent
+	return out
+
+
+## The spot behind `box` that hides a lobber from Rivet, `lo`..`hi` metres from him and inside
+## the street (INF when the box does not hide it or stands outside that band).
+static func den_spot(
+	box: Rect2, e: EnemyAgent, pit: EnemyPit, band: Vector2, near: Array[Rect2]
+) -> Vector2:
 	var spot: Vector2 = EnemySenses.cover_spot(box, pit.rivet_pos, e.radius())
-	if not spot.is_finite() or not EnemySenses.covers(spot, pit.rivet_pos, box, pit.cover):
+	if not spot.is_finite() or not pit.bounds.has_point(spot):
+		return Vector2.INF
+	if not EnemySenses.covers(spot, pit.rivet_pos, box, near):
 		return Vector2.INF
 	var range_m: float = spot.distance_to(pit.rivet_pos)
-	return spot if range_m >= lo and range_m <= hi else Vector2.INF
+	return spot if range_m >= band.x and range_m <= band.y else Vector2.INF
 
 
-## The lobber's den: the prop with the nearest such spot that no mate holds (a cop in cover, or
-## anything standing on it). An empty Rect2 when the street offers none.
-static func den_box(e: EnemyAgent, pit: EnemyPit, lo: float, hi: float) -> Rect2:
+## The lobber's den: the prop of `near` with the nearest such spot that no mate stands on. An
+## empty Rect2 when the street offers none.
+static func den_box(e: EnemyAgent, pit: EnemyPit, band: Vector2, near: Array[Rect2]) -> Rect2:
 	var best: Rect2 = Rect2()
 	var best_d: float = INF
 	var taken: Array[Vector2] = pit.claims(e)
 	for o: EnemyAgent in pit.agents:
 		if o != e and o.alive():
 			taken.append(o.pos)
-	for box: Rect2 in pit.cover:
-		var spot: Vector2 = den_spot(box, e, pit, lo, hi)
+	for box: Rect2 in near:
+		var spot: Vector2 = den_spot(box, e, pit, band, near)
 		var d: float = e.pos.distance_to(spot) if spot.is_finite() else INF
 		if d < best_d and not _claimed(spot, taken):
 			best = box

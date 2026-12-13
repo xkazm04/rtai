@@ -153,7 +153,12 @@ func test_each_blow_has_a_sound_on_the_tick_it_is_let_go() -> void:
 	var cues: DataTable = DataTable.open("res://data/tables/audio_cues.json", "gtai.audio-cues/1")
 	assert_true(cues.ok())
 	var ids: Array = cues.array(cues.raw, "cues").map(func(c: Dictionary) -> String: return c["id"])
-	for cue: StringName in [
-		NewFoeSound.LEAP, NewFoeSound.RAKE, NewFoeSound.THROW, NewFoeSound.PUNCH
-	]:
+	var own: Array[StringName] = [NewFoeSound.LEAP, NewFoeSound.RAKE, NewFoeSound.THROW]
+	own.append_array([NewFoeSound.PUNCH, NewFoeSound.LOB, NewFoeSound.SWAT])
+	var seen: Dictionary[StringName, bool] = {}
+	for cue: StringName in own:
 		assert_true(ids.has(String(cue)), "%s is a shipped cue" % cue)
+		assert_false(seen.has(cue), "%s is no other blow's cue" % cue)
+		seen[cue] = true
+	for cue: StringName in [&"foe_claw", &"foe_warden", &"foe_shield"]:
+		assert_false(own.has(cue), "no blow of theirs plays another kind's cue (%s)" % cue)

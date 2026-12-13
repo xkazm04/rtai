@@ -5,9 +5,10 @@ extends GauntletPilot
 ## of a leap or a hook, the canister leaving the scoop, a close blow's wind-up, the hook biting),
 ## reacts REACT_MIN..REACT_MAX ticks after it, and misses MISS of them outright. mode "dodge":
 ## steps off the locked line (keeping his side), rolls when the blow is under a third of a second
-## away, walks off a canister's landing, rolls out of a reel. mode "parry" (--stance): raises the
-## guard about PARRY_AIM ticks before a blow lands, PARRY_ERR ticks early or late, so some become
-## plain blocks and some land. stats says what he saw, answered and missed.
+## away, walks off a canister's landing, rolls out of a reel, and gets his guard up against a
+## close blow (a block; a parry when he happens to be late enough). mode "parry" (--stance):
+## raises the guard about PARRY_AIM ticks before any blow lands, PARRY_ERR ticks early or late,
+## so some become plain blocks and some land. stats says what he saw, answered and missed.
 
 const REACT_MIN: int = 10
 const REACT_MAX: int = 20
@@ -97,6 +98,9 @@ func _read(cue: FoeReaderCue, brain: NewFoeBrain, me: Vector2, was: Vector2, tic
 	if mode == "parry" and cue.blow_at >= 0:
 		_guard_from = cue.blow_at - PARRY_AIM + _rng.randi_range(-PARRY_ERR, PARRY_ERR)
 		_guard_until = maxi(_guard_from, cue.blow_at) + PARRY_HOLD
+	elif cue.kind == FoeReaderCue.CLOSE:  # a blow at arm's length: he gets the guard up
+		_guard_from = tick
+		_guard_until = cue.blow_at + PARRY_HOLD
 	elif cue.kind == FoeReaderCue.SHELL:
 		_leave = cue.spot
 	elif cue.kind == FoeReaderCue.REEL:

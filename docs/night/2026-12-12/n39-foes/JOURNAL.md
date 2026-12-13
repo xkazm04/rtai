@@ -399,3 +399,87 @@ The batch runs again with these (ignore, reader, and the parry reader).
 Where they stood over the 40 flag-on runs of that batch: the winch behind its melee line on 65 %
 of the ticks it had one; the lobber out of Rivet's sight on 36 % of its ticks (it walks to its
 prop at 1.6 m/s and the street does not always have one in range).
+
+## R2 cycle 6 (03:35 - 03:55): the mixed waves on 20 seeds, final build
+
+`node tools/film/foe_lab_batch.mjs --out=build/n39/r2/batch_d.jsonl --seeds=1-20 --waves=6
+--configs=off,ignore,reader,parry` (waves 1-6, `--n39=on --stance=on --bot=average`, greedy
+picks; 80 runs, 0 script errors; rows kept in `gtai-masters/n39/foes/r2_waves_20_seeds.jsonl`):
+
+| config | survived | died in wave | hp lost median (mean) | hp to the new kinds (mean) | cues seen / answered / missed |
+|---|---|---|---|---|---|
+| off (`--new-foes=off`) | 10 of 20 | w3 1, w4 1, w5 8 | 136 (144) | 0 | - |
+| ignore (the game's bot) | 10 | w3 5, w5 3, w6 2 | 149 (172) | 52 | - |
+| reader (answers late) | 16 | w2 1, w3 3 | 128 (138) | 29 | 333 / 270 / 40 |
+| parry reader | 9 | w3 4, w4 1, w5 4, w6 2 | 151 (163) | 26 | 277 / 206 / 43 |
+
+Per seed: the reader loses less hp to the new kinds than the ignoring bot on 16 seeds of 20
+(median 28 hp less) and less hp in all on 14 of 20. Flag on against off for the bot that ignores
+them: more hp lost on 12 seeds of 20 (median +27), the same 10 survivors, but the deaths move
+from the boss wave to wave 3. By weapon (hp a run, ignore -> reader): pounce 20.7 -> 12.6, the
+haul punch 22.0 -> 6.1, the canister 7.4 -> 3.5; the hook itself costs no hp.
+
+**What it says.** There is a direction now: answering the tells pays (16 survivors against 10),
+which the three-seed runs of round 1 could not show. The winch's wave is the dangerous one for
+a player who ignores it: 5 of 20 die in wave 3 (1 of 20 with the kinds off), and in those runs
+the hp went to the batons he was dragged into (50-94) and to rush punches, not to the hook. The
+parry reader takes as little from the kinds as the dodge reader but survives no better than the
+bot: its guard is up for 6-11 ticks around every cue with the wave's rounds still coming, and
+nine of its deaths are in waves where the kinds played no part. I did not chase that further.
+The winch stood behind its melee line on 69 % of the ticks it had one; the lobber was out of
+Rivet's sight on 35 % of its ticks.
+
+## Design note for a fourth kind (written 03:55, built only after items 1-4 are filmed)
+
+**The question still missing.** The three kinds ask "are you watching me", "where are you
+standing", "are you standing still". All three are answered by a roll: it passes through the
+leap, lets the hook through, clears the canister's landing. With the late reader the roll is in
+fact the answer a person falls back on (it fires whenever a blow is under a third of a second
+away). Nothing in the street makes the roll a decision.
+
+**Weighed.** (a) A guard for another kind (a robot that stands in front of the lobber and takes
+his rounds): the shield robot already stands in front of the guns, and it asks nothing of the
+player's hands. (b) A long sweep that outlasts the roll's 13 safe ticks: a floor-time trick, and
+it teaches "roll later", not "do not roll". (c) A trap that follows a roll and bites as it ends.
+
+**Chosen: the snapper** (c). A tall stilt-legged robot whose head is a bear-trap jaw on a crane
+neck; matte black with bone-white teeth (the dark one beside white, yellow and green). It
+stands close (4.5 m) with the jaw held open: armed, and the open jaw is the standing tell.
+- Its strike is told (the neck coils back for 0.75 s, the aim locked for the last 0.3 s): step
+  off the line or parry it. A raised guard is strained, not held.
+- While armed it watches. A roll begun inside 5.5 m of it, for any reason, is followed by the
+  jaw and bitten on the first tick the roll's safe frames end; a roll through its own strike
+  turns the strike into that. So its strike is the bait and the reflex roll is the one wrong
+  answer; beside pouncers it turns "roll the leap" into "step off the leap or parry it".
+- A bite costs what a rake costs and holds him where he stands for 0.7 s (a hit on the snapper
+  or a roll lets go): the price is being pinned among the others.
+- After every snap, hit or miss, the jaw hangs shut while it cranks its spring (1.4 s): disarmed
+  and planted. That is when rolling is free and when to kill it (5 hp, no close answer of its
+  own: walk up to it, do not roll up to it).
+The neck's reach is drawn as struts by code, like the winch's cable; the body and its eight
+poses are a generated card (2 sheets; a third replaced the attack sheet, whose front and back
+bands had turned the figure sideways). Rejected: a floor marker for its watch range (the body
+tells: jaw open or shut), more damage for the bite.
+
+## R2 cycle 7 (03:55 - 04:25): the takes, and two things they showed
+
+Twelve takes filmed on `1cbeef17c` (all `--n39=on --stance=on`, seed 3), looked at as contact
+sheets: the pair (two white pouncers from two sides, the fold with the glint, robot deaths with
+sparks and plating), the winch with its line (yellow, unmistakable at 32 px/m; Rivet reeled into
+two riot cops, 98 hp gone in 12 s when he ignores it), wave 3 off | on at one seed (the winch is
+the one yellow body in a dozen blue ones).
+
+1. **The lobber's den did not exist in the game.** The den take showed it standing in the open:
+   hidden on 0 of 788 ticks. Verified: the gauntlet's `pit.cover` is empty (the street's props
+   live in the route map), and my unit test had filled `pit.cover` by hand, so it tested my
+   assumption and not the game. (The 35 % "out of sight" of the batch was props getting in the
+   way by chance.) `NewFoeGround.props` now reads the route map's raw faces near the lobber, a
+   prop's size only, and hands the read back to the squad's cover-search count; the test builds
+   its box into the map. Measured after it: out of sight on 36 %, 0.4 % and 10 % of its ticks in
+   three lab runs, 16 % in its wave at seed 1. It takes a prop when Rivet is busy elsewhere and
+   cannot when he hunts it (the spot swings round the prop faster than 1.6 m/s can follow).
+   Kept, as a small thing: it is not the lobber's main trait.
+2. **The reader ate close blows** (7 of 10 swats in one run): stepping out of a 0.45 s tell at
+   arm's length is not what a person does. It now gets its guard up for a close blow (a block,
+   sometimes a parry): 1 of 4 swats landed in the same lab.
+Both change what the 20-seed batch measured for the flag-on rows; it is rerun at the end.

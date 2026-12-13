@@ -15,7 +15,6 @@ func _open(boxes: Array[Rect2]) -> void:
 	arena = CombatArena.new(CombatTuning.shipped(), bus, RngRegistry.new(22).stream(&"combat"))
 	arena.guard_map = GuardRouteMap.new(Rect2(-30, -20, 60, 40), boxes, null, 0.45)
 	arena.squad_ai = ArenaSquad.new(arena.guard_map)
-	arena.squad_ai.pit.cover = boxes
 	arena.guard = PlayerGuard.new()
 	arena.rivet.pos = Vector2(10, 0)
 	arena.rivet.hp = 100000.0

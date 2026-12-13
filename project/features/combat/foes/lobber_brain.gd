@@ -95,14 +95,14 @@ func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap)
 func _denned(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -> bool:
 	var pit: EnemyPit = arena.squad_ai.pit
 	var e: EnemyAgent = mind.agent
-	var lo: float = row.num("lob_min_m") + 1.0
-	var hi: float = row.num("lob_max_m") - 1.0
+	var band: Vector2 = Vector2(row.num("lob_min_m") + 1.0, row.num("lob_max_m") - 1.0)
+	var near: Array[Rect2] = NewFoeGround.props(e, map)
 	var spot: Vector2 = Vector2.INF
 	if den.has_area():
-		spot = NewFoeGround.den_spot(den, e, pit, lo, hi)
+		spot = NewFoeGround.den_spot(den, e, pit, band, near)
 	if not spot.is_finite():
-		den = NewFoeGround.den_box(e, pit, lo, hi)
-		spot = NewFoeGround.den_spot(den, e, pit, lo, hi) if den.has_area() else Vector2.INF
+		den = NewFoeGround.den_box(e, pit, band, near)
+		spot = NewFoeGround.den_spot(den, e, pit, band, near) if den.has_area() else Vector2.INF
 	if not spot.is_finite():
 		return false
 	if h.pos.distance_to(spot) > DEN_STOP_M:
