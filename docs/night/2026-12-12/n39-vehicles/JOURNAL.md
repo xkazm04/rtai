@@ -410,3 +410,15 @@ car that reads as burning, (5) what the car emits (headlights, lamp glow, a sire
   within 20 m, falling to -10 dB at 120 m and with none hunting; its pitch rises up to 8 % while the
   nearest closes and falls while it drops back (0.4 % per m/s, smoothed). Render only. Tests: the trim
   and pitch curves, the nearest-hunter rule, nothing mounted with the flag off.
+- Committed `d213acee8` (BC7 import like the folder's other art; the test holds the amber sheet to an
+  eighth of the base's vermilion texels, as BC7 leaves a few ink-edge texels over the gate).
+- Filmed `car_reel crash`, round-2 take against now, same frames (`r3_fire_amber_before_after.png`): the
+  bonnet flame and the wreck fire are amber with the cream core, the ink outline holds on the paper
+  pavement; the burn line and coals were amber already and now match the flame.
+- The siren, heard through the movie writer's audio (`car_reel pit`, wanted level 2, 25 s, both arms),
+  energy in the siren's band (700-1600 Hz) per second: with the flag 3-4 dB quieter in seconds 3-6 (no
+  cruiser near yet: the far trim), 8-9 dB louder in seconds 12-14 (the cruiser alongside, the PIT), level
+  after (the crewed cruiser parked beside him against the base's constant bed). Take with sound:
+  `r3_pit_siren_sound.mp4`.
+- The round-2 list is done. What is left is larger than a finish (a box that holds, cruisers that come in
+  ahead through the cordon's dispatch): written as next steps, not started. Closing.
