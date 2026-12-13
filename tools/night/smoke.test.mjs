@@ -255,7 +255,12 @@ test('the CLI: --soak plays the fights on, windowed, the night on: 5400 frames, 
   const all = say();
   assert.equal(await main(['--soak', '--list'], { ...all, runner }), 0);
   assert.ok(all.lines.some((l) => /^arena:torque@on /.test(l)) && !all.lines.some((l) => /^(test_menu|range|game)@/.test(l)) && !all.lines.some((l) => /@off /.test(l)), all.lines.join('\n'));
-  assert.equal(await main(['--soak', '--both'], { ...say(), runner }), 2);
+  assert.equal(await main(['--soak', '--windowed'], { ...say(), runner }), 2);
+  const three = say();
+  const seen = [];
+  assert.equal(await main(['--both', '--soak', '--only=quest1', `--out=${join(dir, 'three')}`], { ...three, runner: async (args, opts) => { seen.push([opts.headless, args[args.indexOf('--quit-after') + 1]]); return run(CLEAN); } }), 0);
+  assert.deepEqual(seen.map((x) => x.join(' ')), ['true 600', 'true 600', 'true 600', 'true 600', 'false 900', 'false 900', 'false 900', 'false 5400'], 'headless every arm, windowed three arms, then the soak');
+  assert.equal(three.lines.at(-1), 'smoke: PASS: all three passes: headless PASS, windowed PASS, soak PASS');
 });
 
 test('the CLI: --again judges a saved run again from its files and launches nothing', async (t) => {

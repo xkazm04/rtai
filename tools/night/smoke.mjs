@@ -22,7 +22,8 @@
 // each boss, survival, quest 1, the city, the lanes' fight scenes), windowed, the night ON, 90 seconds each with
 // the bot (smoke.json `soak`: 5400 frames, five waves instead of one). It reaches a boss's second phase and the
 // third wave, where the short passes stop after a few blows. About 20 minutes for 12 runs; no `off` arm, so a
-// base error line is told from the night's by its commit, as for any case with no `off` arm.
+// base error line is told from the night's by its commit, as for any case with no `off` arm. `--both --soak`
+// is all three passes on one tree.
 // --rev=<ref> runs a throwaway snapshot of that commit (tools/lib/snapshot.mjs: removed when this process ends).
 // --night=<name> runs what the night's merge WOULD produce now: every lane's committed head merged, tooling
 // first, onto int-<name> in a throwaway worktree (branch rehearse-<name>-smoke<pid>, both removed at the end)
@@ -123,7 +124,7 @@ export async function main(argv, deps = {}) {
   const { flags, error } = parseFlags(argv, SPEC, 'smoke');
   if (error || [flags.tree, flags.rev, flags.night].filter(Boolean).length > 1) { err(`${error ?? 'smoke: one of --tree, --rev, --night'}\n${USAGE}`); return 2; }
   if (flags.again) return again(flags, deps);
-  if ([flags.both, flags.windowed, flags.soak].filter(Boolean).length > 1) { err(`smoke: one of --windowed, --both, --soak\n${USAGE}`); return 2; }
+  if (flags.windowed && (flags.both || flags.soak)) { err(`smoke: --windowed is one pass; --both and --soak bring their own (and go together: --both --soak is all three)\n${USAGE}`); return 2; }
   if (flags.gates && !flags.night) { err(`smoke: --gates runs the merge's gates on the merged lanes: it needs --night=<name>\n${USAGE}`); return 2; }
   const go = flags.both && !flags.list ? both : run;
   if (!flags.night || flags.list) return go(flags, deps, {});
@@ -167,12 +168,15 @@ async function both(flags, deps, given) {
   const base = resolvePath(flags.out ?? join(root, 'build', 'night', 'smoke', stamp(now())));
   const lines = [];
   const say = { ...deps, out: (l) => { lines.push(l); out(l); } };
-  const a = await run({ ...flags, both: false, out: join(base, 'headless') }, say, given);
+  const a = await run({ ...flags, both: false, soak: false, out: join(base, 'headless') }, say, given);
   if (a === 2) return 2;
-  const b = await run({ ...flags, both: false, windowed: true, arms: flags.arms ?? cfg.windowed.arms.join(','), frames: String(cfg.windowed.frames), out: join(base, 'windowed'), append: Boolean(flags.report) }, say, given);
+  const b = await run({ ...flags, both: false, soak: false, windowed: true, arms: flags.arms ?? cfg.windowed.arms.join(','), frames: String(cfg.windowed.frames), out: join(base, 'windowed'), append: Boolean(flags.report) }, say, given);
+  // --both --soak: the long pass last, on the same tree.
+  const c = flags.soak ? await run({ ...flags, both: false, out: join(base, 'soak'), append: Boolean(flags.report) }, say, given) : null;
   const word = (code) => (code === 0 ? 'PASS' : 'FAIL');
-  out(`smoke: ${word(Math.max(a, b))}: both passes: headless ${word(a)}, windowed ${word(b)}${a || b ? `; ${lines.filter((l) => /^smoke: FAIL/.test(l)).map((l) => l.replace(/^smoke: FAIL: /, '')).join(' | ')}` : ''}`);
-  return Math.max(a, b);
+  const worst = Math.max(a, b, c ?? 0);
+  out(`smoke: ${word(worst)}: ${c === null ? 'both' : 'all three'} passes: headless ${word(a)}, windowed ${word(b)}${c === null ? '' : `, soak ${word(c)}`}${worst ? `; ${lines.filter((l) => /^smoke: FAIL/.test(l)).map((l) => l.replace(/^smoke: FAIL: /, '')).join(' | ')}` : ''}`);
+  return worst;
 }
 
 /** --again: the saved results of <dir> with their hitch files read again, compared and reported; no Godot. */
