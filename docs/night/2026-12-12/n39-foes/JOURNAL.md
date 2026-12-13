@@ -653,3 +653,75 @@ stages are named in the register's notes); 5 done (the snapper, finished, tuned 
 filmed). Gate: lint 22 of 22 (commit hook), unit `--changed=main` 7050 / 0 / 2 skipped, scenarios
 `--changed=main` 63 passed, register 0 issues. REPORT.md rewritten for the whole night;
 `frames.json` rewritten best first.
+
+# Round 4 (verdict)
+
+Approved: keep the snapper's rule (first met in wave 6); keep all four until the owner has played.
+Round 4 list: (1) the late reader's drop (16 -> 12 of 20 past wave 5): bot or game; (2) a tell and a
+strike sound of each kind's own, and the snapper's armed-jaw cue; (3) the register for the winch and
+the snapper as far as it goes honestly; (4) a reward tier for their kills if it is a data row;
+(5) the reader on the shared `BotHand` if cheap. Play line: `--n39=on --stance=on --warm-kills=on`.
+
+## R4 step 1 (18:10 - ): the reader's drop, measured again on today's tree
+
+The same reader, unchanged, over waves 1-5 on 20 seeds (`--n39=on --stance=on --warm-kills=on
+--bot=average`, `build/n39/r4/w5_reader_now.jsonl`): **17 of 20** past wave 5 (dead w3, w4, w5 one
+each), hp lost median 124 (mean 127), 16 hp a run to the new kinds. Round 3 measured 12 with the
+same bot code (dead w3 x4, w5 x4; mean 125), round 2 16. Per seed: seed 1 the same run, the other
+19 differ: the game under the reader changed between round 3 and today (the other lanes' round 3
+is merged into int-n39), not the reader. Mean hp lost hardly moved (125 -> 127); what moved is how
+many runs cross Rivet's health in the boss wave, a threshold on 20 seeds that swings 12 to 17 on a
+shift of a few hp. By weapon (round 3 -> today, hp a run): rocket 18.7 -> 12.8, rifle 8.5 -> 13.6,
+pistol 20.2 -> 24.1, haul punch 0.5 -> 4.0, pounce 13.5 -> 10.8; stomp and the war cannon alike.
+So the round-3 drop was not the guard's alone; to know what the guard costs, an A/B on today's
+tree: the reader against the same reader backing off a close blow while still firing (round 2's
+answer, lab answer `reader-backoff`, batch config `backoff`), with two new counters on the reader:
+`guard_ticks` (ticks his guard was up) and `fire_held` (of those, ticks the bot wanted to fire).
+
+**The A/B** (`build/n39/r4/w5_ab.jsonl`, waves 1-5, 20 seeds, today's tree, play line flags). The
+reader re-run repeats the first batch exactly on all 20 seeds (deterministic).
+
+| reader | past wave 5 | died | hp lost median (mean) | close-blow hp a run | guard up, ticks a run (max) | ticks a shot was held back, all 20 runs |
+|---|---|---|---|---|---|---|
+| guards a close blow (as shipped) | 17 of 20 | w3, w4, w5 | 124 (127) | 4.0 | 24.7 (82) | 17 |
+| backs off firing (round 2's answer) | 16 of 20 | w3 x2, w5 x2 | 143 (129) | 8.8 | 0 | 0 |
+
+Per seed the backoff reader loses more on 7, less on 7, the same on 6 (median 0). **It is neither
+the bot's guard nor the game's guard rule**: the guard is up 0.4 s a run on average, and in all 20
+runs the game's bot wanted to fire on 17 of those ticks (it is usually swinging or closing at arm's
+length then, not shooting). The guard halves what the close blows cost (8.8 -> 4.0 hp a run), so a
+block of a rake, a punch or a swat pays a little, as a defence should. Round 3's 12 of 20 was the
+game as it stood at round 3 (the other lanes' round-3 work has moved the street since: same mean
+hp lost, fewer runs over the line) plus a threshold on 20 seeds; not the reader. Nothing to fix in
+the bot; the guard stays. `reader-backoff` / `backoff` stay as the A/B arm. A real player cannot
+fire while guarding either; this measured that it costs him next to nothing against these kinds.
+
+## R4 step 2: their own sounds (item 2), the kill tier (item 4), the register's audio (item 3), BotHand (item 5)
+
+- **Sounds.** Every cue of theirs was another kind's sample (the warden's hinge for the leap, the
+  thug's tines for the rake, the shield's sheet metal for the lob, the baton for the swat, the
+  riot cop's baton draw for the snap). Now each kind has a tell cue the tick its first attack starts
+  winding and strikes of its own (decisions.md); `NewFoeTells` (render side, a hook line in
+  StageAudio) plays the tells and the snapper's armed-jaw tick (every 0.4 s while its jaw is set and
+  Rivet is inside 6 m; silent while it re-cocks). `test_new_foe_tells` holds: one tell per kind,
+  once a wind-up, none for a close blow, the tick only while armed and in its watch, no sample of
+  another kind, and no cue of theirs within 0.15 pitch of any other cue on its sample. No sound was
+  heard here (no speakers on a builder): the takes in step 3 carry the audio for the owner.
+- **Kill tier.** Already paid since round 2 (pouncer tier 2, the others 3: 2 / 4 / 4 / 4 scrap); the
+  tiers were a copy in code. `NewFoeWaves.kill_tiers()` reads enemies.json's `tier` now. No pay
+  changed; the existing test checks the tiers against enemies.json.
+- **Register audio.** The stage looked only for a hostile branch in `StageAudio.shot_cue` (their
+  blows are not Shots). It now also reads `NewFoeSound.WEAPON_CUES`, the map the game plays from.
+  All four pass audio: 3 of 14 stages. `register.mjs --check`: 0 issues, 17 waivers.
+- **BotHand.** The reader asks `BotHand.named(<its --bot profile>)`: `sees` on first sight of a cue,
+  `reacts` before he answers, `presses` before a roll or a guard (a fumble is counted), `feel` once
+  a tick. Its own REACT_MIN/MAX (10-20 ticks) and MISS (0.15) are gone; under `--bot=average` he is
+  now 16-26 ticks late, notices 70 % and fumbles 8 % (the shared average person), so he is a slower
+  reader than rounds 2-3's. `missed` now counts every cue seen and never answered (unnoticed, or
+  over before he reacted). The snapper / lobber queries moved into `FoeReaderCue` to keep the pilot
+  at 200 lines. `test_new_foe_reader_hand`: the row follows the profile (unknown = average), the
+  perfect hand answers on sight and once, the average one in its window or not at all (~70 %), a
+  novice fumbles about 20 %.
+- Gate: 43 tests of the touched files pass; lint 22 of 23 (`tool-tests`: `tools/lib/godot.test.mjs`'s
+  tree-kill timing test failed under a machine at 84-100 % CPU and passes 19 of 19 alone: not this
+  lane). Debt: the lab folder 834 -> 868 lines, accepted with a reason.

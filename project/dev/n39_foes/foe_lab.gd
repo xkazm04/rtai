@@ -6,7 +6,8 @@ extends "res://dev/gauntlet/gauntlet.gd"
 ##   --answer=ignore|dodge|roll|guard|parry (FoeLabPilot; parry needs --stance=on), bot (the
 ##     game's own bot, which reads none of their tells), reader | reader-parry (that bot with a
 ##     person's late eyes for the tells: FoeReaderPilot), reader-reflex (that reader, but he rolls
-##     near an armed snapper as near anything else)
+##     near an armed snapper as near anything else), reader-backoff (that reader, but he backs off
+##     a close blow still firing instead of raising his guard: round 4's A/B arm)
 ##   --fire=always|punish|never (punish: he only attacks a new kind that is open)
 ##   --lab-s=<seconds> the run's length from the first new kind's spawn (default 40)
 ##   --lab-from=<wave> (with --lab=wave) starts a take with that wave; --lab-trace logs positions
@@ -34,9 +35,8 @@ const KNOWN: PackedStringArray = [
 ]
 const OWN_FIRST: int = 8
 const FRAME: Vector2i = Vector2i(1920, 1080)
-const ANSWERS: PackedStringArray = [
-	"ignore", "dodge", "roll", "guard", "parry", "bot", "reader", "reader-parry", "reader-reflex"
-]
+const ANSWERS: PackedStringArray = ["ignore", "dodge", "roll", "guard", "parry", "bot"]
+const READERS: PackedStringArray = ["reader", "reader-parry", "reader-reflex", "reader-backoff"]
 
 var _lab: String = "pouncer"
 var _answer: String = "ignore"
@@ -68,7 +68,7 @@ func _invalid_arg(args: ArenaArgs) -> String:
 	camera_ppm = args.text("--zoom-ppm", "48").to_float()
 	if _lab != "wave" and not FoeLabComposer.LABS.has(_lab):
 		return "--lab=%s" % _lab
-	if not ANSWERS.has(_answer) or _ticks <= 0:
+	if not (ANSWERS.has(_answer) or READERS.has(_answer)) or _ticks <= 0:
 		return "--answer=%s" % _answer
 	return super._invalid_arg(rest)
 

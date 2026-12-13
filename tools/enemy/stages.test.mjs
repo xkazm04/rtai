@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { inputs, register } from './fixture.mjs';
 import { compute, judgesNaming, robotDeathTypes, routeTypes, TELL_MIN_PX } from './stages.mjs';
 import { ROOT } from '../lib/repo.mjs';
-import { hostileCueWeapons, loadTables } from './sources.mjs';
+import { hostileCueWeapons, loadTables, ownCueWeapons } from './sources.mjs';
 
 const reg = (id) => register().kinds.find((k) => k.id === id);
 const run = (stage, kind, inp = inputs(), ev = null) => compute(stage, kind, reg(kind), inp, ev);
@@ -157,6 +157,16 @@ test('audio: hostile cues parse from StageAudio.shot_cue and gate the kind weapo
   assert.deepEqual([...hostileCueWeapons(src)], ['pistol', 'cannon']);
   assert.equal(run('audio', 'cop').state, 'pass');
   assert.equal(run('audio', 'bot', inputs({ audioWeapons: new Set(['pistol']) })).detail, 'claw: no attack sound of its own (StageAudio.shot_cue)');
+});
+
+test('audio: an n39 kind passes on a strike cue of its own in NewFoeSound.WEAPON_CUES', () => {
+  const src = 'const WEAPON_CUES: Dictionary[StringName, StringName] = {\n\t&"pounce": LEAP,\n\t&"hook": THROW,\n}\nvar x = {&"other": 1}';
+  assert.deepEqual([...ownCueWeapons(src)], ['pounce', 'hook']);
+  const inp = inputs({ audioWeapons: new Set(['pistol']), ownCueWeapons: new Set(['claw']) });
+  assert.equal(run('audio', 'bot', inp).state, 'pass');
+  assert.match(run('audio', 'bot', inp).detail, /claw has its own strike cue \(NewFoeSound\)/);
+  const shipped = loadTables(ROOT).ownCueWeapons;
+  for (const w of ['pounce', 'hook', 'lob', 'snap']) assert.ok(shipped.has(w), `${w} is in the shipped map`);
 });
 
 const matrix = {

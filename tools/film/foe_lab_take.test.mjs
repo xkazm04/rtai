@@ -35,3 +35,15 @@ test('encodeArgs: 720p, 60 fps, into <out>/<name>.mp4', () => {
   assert.ok(args.includes('scale=1280:720'));
   assert.match(args.at(-1), /mixed\.mp4$/);
 });
+
+test('--audio: the engine writes a movie with the Dummy driver, and the mp4 is cut from it with its sound', () => {
+  const a = parse(['--out=' + OUT, '--name=tells', '--audio', '--', '--lab=snapper']);
+  assert.equal(a.audio, true);
+  const args = takeArgs(a, 'frames');
+  assert.deepEqual(args.slice(args.indexOf('--audio-driver'), args.indexOf('--audio-driver') + 2), ['--audio-driver', 'Dummy']);
+  assert.ok(args.indexOf('--write-movie') < args.indexOf('--'), 'an engine flag');
+  const enc = encodeArgs(a, 'frames');
+  assert.match(enc[enc.indexOf('-i') + 1], /take\.avi$/);
+  assert.deepEqual(enc.slice(enc.indexOf('-c:a'), enc.indexOf('-c:a') + 2), ['-c:a', 'aac']);
+  assert.equal(parse(['--out=' + OUT, '--name=a']).audio, false);
+});

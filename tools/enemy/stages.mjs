@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSets } from './spawn.mjs';
 import { ROOT } from '../lib/repo.mjs';
-import { ENEMIES, KILLS, PITCHES, STAGE_AUDIO } from './sources.mjs';
+import { ENEMIES, KILLS, NEW_FOE_SOUND, PITCHES, STAGE_AUDIO } from './sources.mjs';
 
 /** A score of this much or more reads (react matrix 0-3: 2 = reads at play speed). */
 export const READ_MIN = 2;
@@ -181,6 +181,7 @@ function fatality(kind, _reg, inp) {
 
 function audio(kind, _reg, inp) {
   const weapon = enemyRow(kind, inp)?.weapon;
+  if (inp.ownCueWeapons?.has(weapon)) return pass(`${weapon} has its own strike cue (NewFoeSound)`, NEW_FOE_SOUND);
   return inp.audioWeapons.has(weapon)
     ? pass(`${weapon} has its own shot cue`, STAGE_AUDIO)
     : fail(`${weapon}: no attack sound of its own (StageAudio.shot_cue)`, STAGE_AUDIO);

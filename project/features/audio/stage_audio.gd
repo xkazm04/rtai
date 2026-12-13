@@ -22,6 +22,8 @@ var end_cues: bool = not OS.get_cmdline_user_args().has("--end-cue=off")
 var _stage: CollectCallStage
 var _shots: Dictionary[Shot, Vector2] = {}
 var _squad_tick: int = -1
+## n39 foes: the new kinds' tell sounds and the snapper's armed jaw (render side).
+var _foe_tells: NewFoeTells = NewFoeTells.new()
 
 
 class StageHooks:
@@ -104,6 +106,7 @@ func _squad_attacks(arena: CombatArena) -> void:
 			continue
 		var e: EnemyAgent = mind.agent
 		if NewFoes.is_kind(h.archetype):  # n39 foes: their brains keep their own clocks
+			_foe_tells.play(service.cue, NewFoes.brain_of(mind), h, arena.rivet.pos, now)
 			var strike: StringName = NewFoeSound.released(mind, _squad_tick, now)
 			if strike != &"":
 				@warning_ignore("return_value_discarded")
