@@ -161,3 +161,39 @@ Still weak (the lane's own report):
 - `GTAI_SNAPSHOT_KEEP_MIN=15`, which I asked for in round 1, reached five of my own tests: every lane's full lint under the governor env was red on them until this lane's fix is merged (`tooling-note-0215.md`).
 - I ran a 40 s unit test while my film-cost run was still going: two Godot jobs of mine at once.
 - My first "not gated" rule blamed the folder's lane for a line from November; my first budget for the page took three encode rounds; my first "no off arm" rule failed a run I had narrowed myself. Each is fixed and has a test.
+
+## Round 4 (2026-12-14): every recommendation accepted
+
+The owner accepted every recommendation on the round-4 page (https://claude.ai/artifact/TQi9vvuGQQEDivA7aRzgaa) and shipped int-n39 to main. Where a recommendation says "play first", nothing changes until the owner plays.
+
+### Calls for the whole night
+
+1. Does the look default (on since this round) cost too much on a quiet machine or a Steam Deck? It was +0.05 ms GPU here, but there were no quiet-machine CPU pairs and no Deck run.
+   **Accepted:** Keep it on. Measure once on a quiet machine before any release build.
+2. Should Rivet draw his guns in guard, the way his blade now stays out?
+   **Accepted:** Keep the guns stowed; a blade in guard reads as defence, a gun reads as attack.
+3. A car seat for the squad (`--car-seat`) was not added: it belongs with street cars. Should squad mates ride along?
+   **Accepted:** Leave it for a street-cars night with the vehicles lane.
+
+### foes
+
+1. Is the armed jaw's tick loud enough to learn from, and quiet enough to live with?
+   **Accepted:** Playing wave 6 with sound on. If you never notice the tick, raise its row's `gain_db` (-15) rather than add a floor mark.
+2. (unchanged) Keep all four through your play, then cut the one you notice least.
+   **Accepted:** (no recommendation; unchanged)
+
+### unify
+
+1. Torque's reel does not shorten his fight for the bots. Should a perfect parry on him buy fight time at all, or is a longer open window enough?
+   **Accepted:** Play him under `--n39=on` first. If the reel reads but feels like nothing, let the next lever be his stance (breaks per phase), not hp.
+2. The shared "average" hand dies more in boss duels than the duel bot's old hand (1-2 more deaths a fight, every fight still won). Which one is the player we balance for?
+   **Accepted:** Keep the shared row and judge it against your own play.
+
+### vehicles
+
+1. How fast should a pinned car burn? With four officers at the door a sedan lights within about a second and blows four seconds later: the fuse is the warning.
+   **Accepted:** Play one pin; if it is too quick to read, give the rule a short grace (the crew's first second does not hit), not a damage change.
+2. The thinned street is faster and hits more kerbs (walls 5 -> 17 hp for the careless driver, 1 -> 22 for the careful one).
+   **Accepted:** Keep 0.4 and play; `VehicleTrafficThin.SHARE` is the dial (0.6 is the halfway house).
+3. The free-roam fight on foot is a tackle.
+   **Accepted:** If the pin should end in a real fight, the free-roam World needs Rivet's combat (the quest's), a scope call outside this lane.
