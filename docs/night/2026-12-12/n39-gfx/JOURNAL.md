@@ -613,3 +613,15 @@ Unit, the 80 test scripts that reach the print stage, city view, light layer, sh
   window; the darkest bodies on the street in it were Rivet and the cops.
 - Masters: `r4/pair_keyline_rivet_cops_2x.png`, `r4/pair_keyline_pouncer_snapper_2x.png` (2x crops),
   `r4/pair_keyline_full_frame.jpg` (normal size, off over on).
+
+## R4 19:55-20:20: the chase at dusk by place, and the roof lift
+
+- Car reel chase with only `--n39=on`: the place sky makes it dusk from the first frame (headlight fans,
+  lamp-post discs, lit and dark fronts). `r4/chase_place_dusk.mp4` (15 s), `r4/chase_place_dusk_4frames.jpg`.
+- Roof lift (`RoofLift`, `roof_lift.gdshader`, behind `LookN39.asked()`). First try in the gauntlet (roofs
+  toward white by 0.6, fronts x 1.12) moved the east block 79 -> 84 and the fronts 64 -> 68: still darker
+  than the road (70). Second: roofs 1.15, fronts 1.35: 79 -> 93, 64 -> 75, roof 86 -> 104, road 70 -> 70.
+  Kept. City (car reel, same sim flags, day): the facade strip 83 -> 99, line work kept, dark shop glass
+  still dark. Quest 1's two stills and the city fight shot have no roof in frame (48 px/m, plazas).
+  Masters `r4/pair_gauntlet_roof_lift.jpg`, `r4/pair_city_facade_lift.jpg`.
+- My first car-reel pair was void: its base arm had `--cars-n39=on` and the lift arm not (a different sim).

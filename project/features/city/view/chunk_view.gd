@@ -176,7 +176,8 @@ func _take_items() -> Array:
 			)
 		RenderingServer.canvas_item_set_default_texture_filter(item, MIPMAP_FILTER)
 		var shadowed: bool = band == SHADOW_BAND and _shadow_mat != null
-		RenderingServer.canvas_item_set_material(item, _shadow_mat.get_rid() if shadowed else RID())
+		var mat: RID = _shadow_mat.get_rid() if shadowed else RoofLift.band_rid(band == 4)  # n39
+		RenderingServer.canvas_item_set_material(item, mat)
 		items.append(item)
 	return items
 
