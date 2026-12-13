@@ -5,7 +5,7 @@
 // has one, once per arm: the night off (`--n39=off`), on (`--n39=on`) and on with `--stance=on`. One Godot at a
 // time, through the one launcher (governor, run ledger, tree-kill timeout).
 //   node tools/night/smoke.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--arms=off,on,on+stance]
-//     [--frames=<n>] [--windowed|--both] [--gates] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]
+//     [--frames=<n>] [--windowed|--both|--soak] [--gates] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]
 // What a run is judged on: a crash (a crash handler line or an NTSTATUS exit), a timeout, SCRIPT ERROR / Parse
 // Error / Compile Error lines (warnings are errors in this project, so a warning in a script is a parse error),
 // a flag the game refuses, a non-zero exit, every ERROR / WARNING line the `off` arm of the same case does not
@@ -18,6 +18,11 @@
 // the frame times include the render.
 // --both is the whole check in one command and on ONE tree: the headless pass, then the windowed pass (the arms
 // and frames of smoke.json `windowed`), one report with both, a last line that sums them.
+// --soak is the long look the short passes cannot take: the fights a person will actually play (the gauntlet,
+// each boss, survival, quest 1, the city, the lanes' fight scenes), windowed, the night ON, 90 seconds each with
+// the bot (smoke.json `soak`: 5400 frames, five waves instead of one). It reaches a boss's second phase and the
+// third wave, where the short passes stop after a few blows. About 20 minutes for 12 runs; no `off` arm, so a
+// base error line is told from the night's by its commit, as for any case with no `off` arm.
 // --rev=<ref> runs a throwaway snapshot of that commit (tools/lib/snapshot.mjs: removed when this process ends).
 // --night=<name> runs what the night's merge WOULD produce now: every lane's committed head merged, tooling
 // first, onto int-<name> in a throwaway worktree (branch rehearse-<name>-smoke<pid>, both removed at the end)
@@ -46,8 +51,8 @@ import { defaultOrder, dirtyLanes, git as nightGit, intBranch, nightTrees, parse
 import { nodeIn, rehearseLane } from './rehearse.mjs';
 import { adoptNewErrors, compare, frameCost, hitchSummary, judge, ownerOf, plan, report, sharedErrors, verdict } from './smoke_lib.mjs';
 
-const USAGE = 'usage: node tools/night/smoke.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--arms=off,on,on+stance] [--frames=<n>] [--windowed|--both] [--gates] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]';
-const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', arms: 'value', frames: 'value', windowed: 'switch', both: 'switch', gates: 'switch', 'no-dev': 'switch', report: 'value', append: 'switch', out: 'value', list: 'switch', again: 'value' };
+const USAGE = 'usage: node tools/night/smoke.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--arms=off,on,on+stance] [--frames=<n>] [--windowed|--both|--soak] [--gates] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]';
+const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', arms: 'value', frames: 'value', windowed: 'switch', both: 'switch', soak: 'switch', gates: 'switch', 'no-dev': 'switch', report: 'value', append: 'switch', out: 'value', list: 'switch', again: 'value' };
 const here = (name) => fileURLToPath(new URL(name, import.meta.url));
 const SCREEN = ['--position', '0,1440'];
 
@@ -118,7 +123,7 @@ export async function main(argv, deps = {}) {
   const { flags, error } = parseFlags(argv, SPEC, 'smoke');
   if (error || [flags.tree, flags.rev, flags.night].filter(Boolean).length > 1) { err(`${error ?? 'smoke: one of --tree, --rev, --night'}\n${USAGE}`); return 2; }
   if (flags.again) return again(flags, deps);
-  if (flags.both && flags.windowed) { err(`smoke: --both already has the windowed pass\n${USAGE}`); return 2; }
+  if ([flags.both, flags.windowed, flags.soak].filter(Boolean).length > 1) { err(`smoke: one of --windowed, --both, --soak\n${USAGE}`); return 2; }
   if (flags.gates && !flags.night) { err(`smoke: --gates runs the merge's gates on the merged lanes: it needs --night=<name>\n${USAGE}`); return 2; }
   const go = flags.both && !flags.list ? both : run;
   if (!flags.night || flags.list) return go(flags, deps, {});
@@ -188,7 +193,7 @@ function finish({ flags, cfg, results, head, outDir, covers, out, err, blameTree
   const owners = new Map();
   const owner = (at) => { if (!owners.has(at)) owners.set(at, ownerOf(at, { owners: cfg.owners, blame: (file, line) => blameSubject(blameTree, file, line) })); return owners.get(at); };
   // A line with a known place whose last commit is not the night's is the base's, also where no `off` arm ran.
-  const isBase = (at) => Boolean(at) && owner(at).by !== 'commit';
+  const isBase = (at) => Boolean(at) && owner(at).older === true;
   const diff = compare(results, { hitchMs: cfg.hitch_ms, isBase });
   adoptNewErrors(results, diff);
   for (const r of results) if (r.state !== 'ok' || diff[r.key].newErrors.length) r.owner = owner(r.at);
@@ -217,10 +222,13 @@ async function run(flags, { out = console.log, err = console.error, runner = run
     err(`smoke: ${snap.created ? 'made' : 'reusing'} the snapshot of ${flags.rev} (${snap.sha.slice(0, 9)}) at ${tree}; it is removed when this run ends`);
   }
   if (!existsSync(join(tree, 'project', 'project.godot'))) { err(`smoke: no project at ${tree}\n${USAGE}`); return 2; }
-  const frames = Number(flags.frames ?? cfg.frames);
-  const arms = flags.arms?.split(',').filter(Boolean) ?? null;
+  const soak = flags.soak ? cfg.soak : null;
+  const frames = Number(flags.frames ?? soak?.frames ?? cfg.frames);
+  const arms = flags.arms?.split(',').filter(Boolean) ?? soak?.arms ?? null;
   if (!(frames > 0) || arms?.some((a) => !cfg.arms[a])) { err(`smoke: --frames takes a count, --arms any of ${Object.keys(cfg.arms).join(',')}\n${USAGE}`); return 2; }
-  const cases = plan({ modes, cfg, eachValues: (each) => eachValues(tree, each), only: flags.only?.split(',').filter(Boolean) ?? null, arms, dev: !flags['no-dev'] });
+  const cases = plan({ modes, cfg, eachValues: (each) => eachValues(tree, each), only: flags.only?.split(',').filter(Boolean) ?? soak?.only ?? null, arms, dev: !flags['no-dev'] })
+    // a soak has no `off` arm of its own, and plays on: the flags that end a short run early are swapped
+    .map((c) => (soak ? { ...c, based: false, flags: c.flags.map((f) => soak.swap?.[f] ?? f) } : c));
   if (!cases.length) { err(`smoke: nothing matches --only=${flags.only}; ids: ${[...new Set(plan({ modes, cfg, eachValues: (each) => eachValues(tree, each) }).map((c) => c.id))].join(', ')}`); return 2; }
   if (flags.list) { for (const c of cases) out(`${c.key.padEnd(28)} ${c.scene} -- ${c.flags.join(' ')}`); out(`smoke: ${cases.length} run(s) planned, nothing launched`); return 0; }
   const t0 = now();
@@ -228,14 +236,14 @@ async function run(flags, { out = console.log, err = console.error, runner = run
   mkdirSync(outDir, { recursive: true });
   const results = [];
   for (const c of cases) {
-    const r = await runCase(c, { tree, outDir, frames, timeoutMs: cfg.timeout_s * 1000, windowed: Boolean(flags.windowed), warmup: cfg.warmup_frames, runner });
+    const r = await runCase(c, { tree, outDir, frames, timeoutMs: (soak?.timeout_s ?? cfg.timeout_s) * 1000, windowed: Boolean(flags.windowed || soak), warmup: cfg.warmup_frames, runner });
     results.push(r);
     err(`smoke: ${String(results.length).padStart(2)}/${cases.length} ${r.key.padEnd(28)} ${r.state}${r.first ? `: ${r.first.slice(0, 110)}` : ''} (${r.seconds} s)`);
   }
   const head = { when: `${t0.toTimeString().slice(0, 5)}, ${new Date(t0.getTime() - t0.getTimezoneOffset() * 60000).toISOString().slice(0, 10)}`, tree, branch: gitOut(tree, ['rev-parse', '--abbrev-ref', 'HEAD']) ?? '?', sha: gitOut(tree, ['rev-parse', '--short', 'HEAD']) ?? '?',
-    display: flags.windowed ? 'WINDOWED (views built, draw code runs, frame times include the render)' : 'HEADLESS (World builds no views and the gauntlet steps inside _ready: the sim, the tables, every script that loads; little drawing code)',
+    display: soak ? 'SOAK: WINDOWED, the night on, the bot playing on (no off arm: an error line is the night\'s unless its commit is older)' : flags.windowed ? 'WINDOWED (views built, draw code runs, frame times include the render)' : 'HEADLESS (World builds no views and the gauntlet steps inside _ready: the sim, the tables, every script that loads; little drawing code)',
     frames, seconds: Math.round((now() - t0) / 1000) };
-  const covers = [...(given.covers ?? []), ...(flags.windowed ? [] : Object.entries(cfg.modes).filter(([, m]) => m.ends).map(([id, m]) => `${id}: ${m.ends}`))];
+  const covers = [...(given.covers ?? []), ...(flags.windowed || soak ? [] : Object.entries(cfg.modes).filter(([, m]) => m.ends).map(([id, m]) => `${id}: ${m.ends}`))];
   return finish({ flags, cfg, results, head, outDir, covers, out, err, blameTree: tree });
 }
 

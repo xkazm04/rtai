@@ -823,6 +823,7 @@ node tools/night/smoke.mjs [--report=<file.md>]            # the headless pass a
 node tools/night/smoke.mjs --windowed --report=<file.md> --append   # the windowed pass alone, on the second screen
 node tools/night/smoke.mjs --rev=int-n39 --report=<file.md>         # a throwaway snapshot of that commit (removed at exit)
 node tools/night/smoke.mjs --night=n39 --both --gates --report=<file.md>   # what the merge WOULD produce now: every lane's head merged, throwaway; then its unit and scenario gates
+node tools/night/smoke.mjs --soak --report=<file.md> --append        # 90 s a fight, windowed, the night on: a boss's second phase, the third wave (12 runs, about 20 min)
 node tools/night/smoke.mjs --only=arena,gauntlet --arms=on --frames=300 --list   # narrow it; --list launches nothing
 # smoke: FAIL: 40 run(s), 1 failed (1 only with the night on), 0 with a frame-time outlier against the base; first: arena:king@on SCRIPT ERROR at res://features/bosses/king/king_duel.gd:5 (unify)
 ```
@@ -864,6 +865,11 @@ node tools/night/smoke.mjs --only=arena,gauntlet --arms=on --frames=300 --list  
   `run_unit.mjs` and `run_scenarios.mjs` (about 16 min), and adds their verdict lines to the report: a clash
   between two lanes' tests, or a digest that moves with every flag off, is known while the lanes are still
   awake and not in the merge window. One suite, run by one lane; the lanes' own closes stay `--changed`.
+- `--soak` is the long look: the fights a person will play (the gauntlet, each boss, survival, quest 1, the
+  city, the lanes' fight scenes) windowed with the night on, 5400 frames with the bot and five waves instead
+  of one (`smoke.json` `soak`). The short passes stop after a few blows; this one reaches a boss's second
+  phase and the third wave. It has no `off` arm: an error line is the night's unless git names an older
+  commit for its line.
 - Logs: `build/night/smoke/<stamp>/<case>_<arm>.log` and `smoke.json` beside them.
 
 **The morning page** (`tools/night/page.mjs`, also `night.mjs page`; n39 round 2). The owner's verdict page

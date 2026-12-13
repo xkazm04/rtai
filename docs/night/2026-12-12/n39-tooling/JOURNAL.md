@@ -489,3 +489,8 @@ The merged tree is mine to look at first (the lanes merge only at the end). What
   morning shows them without a second one. 04:13 on the real lanes: 5 lanes conflict with another.
 - The page takes `.gif`, `.avi` and `.ogv` takes as clips too (ffmpeg reads them); the lanes' current lists
   are all mp4 and png, none missing.
+- 04:30 the page draft driven in headless Chrome (a harness page with the draft in a frame, its own throwaway
+  profile): 10 cards; clicking the second media tab of the first card leaves exactly one figure visible;
+  ticking "Play first" on its first call and typing a note, then "Copy verdict": 6383 characters, the lane's
+  name, the call with `-> Play first`, the other calls `(no answer)`, the note, and the status line "Copied.
+  Paste it into the session." So the buttons work in a browser, not only in the markup tests.

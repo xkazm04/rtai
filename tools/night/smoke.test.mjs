@@ -144,6 +144,7 @@ test('ownerOf: the lane of the commit that last wrote the line, else the folder\
   assert.equal(ownerOf('res://features/combat/fighter.gd:12', { owners, blame: () => 'Merge n39-squad: night n39, round 1' }).lane, 'squad');
   assert.equal(ownerOf('res://features/fx/impact/a.gd:47', { owners, blame: () => 'n33 fight: last kill hold' }).lane, 'impact');
   assert.equal(ownerOf('res://features/vehicles/car.gd:3', { owners }).lane, 'vehicles');
+  assert.deepEqual([ownerOf('res://features/vehicles/car.gd:3', { owners }).older, ownerOf('res://features/fx/impact/a.gd:47', { owners, blame: () => 'n33 fight: last kill hold' }).older], [false, true], 'only a commit git names makes a line older than the night');
   assert.equal(ownerOf('res://boot/main.gd:3', { owners, blame: () => 'd9: boot' }).lane, 'base');
   assert.equal(ownerOf(null, { owners }).lane, null);
 });
@@ -234,6 +235,27 @@ test('the CLI: --both is the headless pass then the windowed one on the same tre
   assert.equal(await main(['--both', '--only=test_menu', `--out=${join(dir, 'g')}`], { ...green, runner: async () => run(CLEAN) }), 0);
   assert.equal(green.lines.at(-1), 'smoke: PASS: both passes: headless PASS, windowed PASS');
   assert.equal(await main(['--both', '--windowed'], { ...say(), runner }), 2);
+});
+
+test('the CLI: --soak plays the fights on, windowed, the night on: 5400 frames, five waves, no off arm', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'gtai-test-smoke-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const calls = [];
+  const runner = async (args, opts) => { calls.push({ args, opts }); return run(args.includes('--boss=king') ? `${CLEAN}ERROR: Condition "!x" is true.\n   at: f (res://features/bosses/king/king_phase.gd:9)\n` : CLEAN); };
+  const log = say();
+  const code = await main(['--soak', '--only=gauntlet,arena:king', `--out=${dir}`, `--report=${join(dir, 'soak.md')}`], { ...log, runner });
+  assert.equal(calls.length, 2, 'one run a case: the night on');
+  assert.ok(calls.every((c) => c.opts.headless === false && c.opts.timeoutMs === CFG.soak.timeout_s * 1000 && c.args.includes('--n39=on')));
+  const gauntlet = calls.find((c) => c.args.some((a) => a.includes('gauntlet.tscn'))).args;
+  assert.ok(gauntlet.includes('--waves=5') && !gauntlet.includes('--waves=1'));
+  assert.equal(gauntlet[gauntlet.indexOf('--quit-after') + 1], String(CFG.soak.frames));
+  assert.equal(code, 1, 'with no off arm an error line on a file with no older commit is the night\'s');
+  assert.match(log.lines.at(-1), /^smoke: FAIL: 2 run\(s\), 1 failed \(1 only with the night on\), .*first: arena:king@on NEW ERROR at res:\/\/features\/bosses\/king\/king_phase\.gd:9/);
+  assert.match(readFileSync(join(dir, 'soak.md'), 'utf8'), /SOAK: WINDOWED, the night on/);
+  const all = say();
+  assert.equal(await main(['--soak', '--list'], { ...all, runner }), 0);
+  assert.ok(all.lines.some((l) => /^arena:torque@on /.test(l)) && !all.lines.some((l) => /^(test_menu|range|game)@/.test(l)) && !all.lines.some((l) => /@off /.test(l)), all.lines.join('\n'));
+  assert.equal(await main(['--soak', '--both'], { ...say(), runner }), 2);
 });
 
 test('the CLI: --again judges a saved run again from its files and launches nothing', async (t) => {

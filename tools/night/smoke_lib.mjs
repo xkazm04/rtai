@@ -175,8 +175,10 @@ export function ownerOf(at, { owners = [], blame = () => null, night = 'n39' } =
   const m = subject && new RegExp(`\\b${night}\\(([a-z0-9-]+)\\)|\\b${night}-([a-z0-9]+)\\b`).exec(subject);
   if (m) return { ...loc, lane: m[1] ?? m[2], by: 'commit', how: `the line's last commit: ${subject.slice(0, 80)}` };
   const row = owners.find(([re]) => new RegExp(re).test(loc.file));
-  if (row) return { ...loc, lane: row[1], by: 'folder', how: `its folder; the line is older than the night (${subject ? `last commit: ${subject.slice(0, 60)}` : 'no commit found'})` };
-  return { ...loc, lane: 'base', by: null, how: subject ? `not a ${night} line (${subject.slice(0, 60)})` : 'no lane pattern matches' };
+  // `older`: git names a commit for the line and it is not the night's. With no commit found (a file git does
+  // not know, a line not committed yet) nothing says the line is old.
+  if (row) return { ...loc, lane: row[1], by: 'folder', older: Boolean(subject), how: subject ? `its folder; the line is older than the night (last commit: ${subject.slice(0, 60)})` : 'its folder; git names no commit for the line' };
+  return { ...loc, lane: 'base', by: null, older: Boolean(subject), how: subject ? `not a ${night} line (${subject.slice(0, 60)})` : 'no lane pattern matches' };
 }
 
 /** A run that is green on its own but prints an error line its `off` arm does not: the line becomes its
