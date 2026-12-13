@@ -38,7 +38,7 @@
     "leap_max_m": 8,
     "leap_min_m": 2.5,
     "leap_mps": 15,
-    "lock_s": 0.22,
+    "lock_s": 0.34,
     "overshoot_m": 1.6,
     "parry_stagger_s": 1.6,
     "provoke_s": 0.15,

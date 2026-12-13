@@ -120,14 +120,14 @@ func _incoming(h: Fighter, arena: CombatArena) -> Vector2:
 func _crouch(mind: SquadMind, h: Fighter, arena: CombatArena) -> void:
 	var e: EnemyAgent = mind.agent
 	var lock: int = row.ticks("lock_s")
+	var step_m: float = row.num("leap_mps") * SimClock.TICK_DT
 	if until - arena.tick > lock:
 		var reach: float = minf(h.pos.distance_to(arena.rivet.pos), row.num("leap_max_m"))
 		leap_left_m = reach + row.num("overshoot_m")
+		lands_at = until + ceili(_gap(arena, reach) / step_m)  # he may have closed in since
 	if winding(TELL_A, lock, mind, h, arena):
 		return
-	var step_m: float = row.num("leap_mps") * SimClock.TICK_DT
 	begin(P_LEAP, arena.tick, ceili(leap_left_m / step_m))
-	lands_at = arena.tick + ceili(_gap(arena, leap_left_m - row.num("overshoot_m")) / step_m)
 	_touched = false
 	landed = NewFoeStrike.Result.MISS
 	e.enter(EnemyAgent.State.FIRE, until - began)

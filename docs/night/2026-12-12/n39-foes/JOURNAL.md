@@ -370,3 +370,32 @@ kind's own reaction beat, planted and facing him, and the beat starts over after
 (tell 0.5, blow, recovery 0.8, beat 0.6). First try of it broke six tests, rightly: during the
 beat the kind walked off to its ring and never answered at all; it has to stand. The 21 rows are
 kept as `build/n39/r2/batch_before_close_beat.jsonl`; the batch runs again on this build.
+
+## R2 cycle 5 (03:00 - 03:35): the batch says the leap is not answerable by a late person; fixed
+
+First full batch (20 seeds, waves 1-6, `--n39=on --stance=on`, the game's average bot;
+`build/n39/r2/batch_final_lock022.jsonl`):
+
+| config | survived | died in wave | hp lost median | hp to the new kinds (mean) |
+|---|---|---|---|---|
+| off (`--new-foes=off`) | 10 of 20 | w3 1, w4 1, w5 8 | 136 | 0 |
+| ignore (the game's bot) | 12 | w3 2, w4 1, w5 4, w6 1 | 177 | 68 |
+| reader (answers late) | 13 | w3 3, w5 3, w6 1 | 163 | 45 |
+
+Two things in it. (1) The kinds make a run cost about 40 hp more over six waves and do not make
+it deadlier: more runs survive with them on (the boss wave kills fewer; my guess, not measured,
+is the purse: their kills pay tier 2 and 3 now). (2) Answering barely helped against the
+pouncer: 28.8 hp a run against 31.5 for ignoring it, while the haul punch halved (21.7 -> 11.7).
+
+Traced one seed tick by tick (a temporary log in the reader, removed). Two causes: his walk
+takes about 10 ticks to turn and 13 more to clear the line, and the lock gave 13 before the
+leap; and the reader's panic roll never fired, because the leap's arrival tick was booked at the
+wind-up and went stale when he closed in (it said 29 ticks, the blow came in 7). Fixed both
+sides: the lock is 0.34 s, the brain keeps `lands_at` true through the crouch, the reader rolls
+when under 20 ticks are left. Pair against the reader, 4 seeds, hits of cues: 20 of 37 ->
+12 of 32 (lock alone) -> 6 of 36; the 4 cues it missed outright are most of what still lands.
+The batch runs again with these (ignore, reader, and the parry reader).
+
+Where they stood over the 40 flag-on runs of that batch: the winch behind its melee line on 65 %
+of the ticks it had one; the lobber out of Rivet's sight on 36 % of its ticks (it walks to its
+prop at 1.6 m/s and the street does not always have one in range).

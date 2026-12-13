@@ -4,18 +4,18 @@ extends GauntletPilot
 ## answers a tell the way a player would: it waits for the cue a player can see (the lock glint
 ## of a leap or a hook, the canister leaving the scoop, a close blow's wind-up, the hook biting),
 ## reacts REACT_MIN..REACT_MAX ticks after it, and misses MISS of them outright. mode "dodge":
-## steps off the locked line (keeping the side he was already moving to), rolls when the blow is
-## nearly on him, walks off a canister's landing, rolls out of a reel. mode "parry" (--stance):
-## raises the guard for a blow at about PARRY_AIM ticks before it lands, PARRY_ERR ticks early or
-## late, so some become plain blocks and some land. stats says what he saw, answered and missed.
+## steps off the locked line (keeping his side), rolls when the blow is under a third of a second
+## away, walks off a canister's landing, rolls out of a reel. mode "parry" (--stance): raises the
+## guard about PARRY_AIM ticks before a blow lands, PARRY_ERR ticks early or late, so some become
+## plain blocks and some land. stats says what he saw, answered and missed.
 
 const REACT_MIN: int = 10
 const REACT_MAX: int = 20
 const MISS: float = 0.15
 const HOLD_MIN: int = 16
 const HOLD_MAX: int = 30
-## With fewer ticks than this before the blow he rolls instead of walking.
-const PANIC_TICKS: int = 9
+## With fewer ticks before the blow he rolls: turning his walk takes about 10, the line 13 more.
+const PANIC_TICKS: int = 20
 const LEAVE_M: float = 3.2
 const PARRY_AIM: int = 4
 const PARRY_ERR: int = 5
