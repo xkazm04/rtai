@@ -67,6 +67,10 @@ func test_the_cops_volley_does_not_take_the_light_from_a_shooting_rivet() -> voi
 	_shot(arena, true)
 	cl.step(10)
 	assert_eq(_lights._pool.kind[0], RivetMuzzlePool.KIND, "his round lit his own pool")
+	var back: Vector2 = (
+		(arena.rivet.pos - Vector2.RIGHT * 30.0 * SimClock.TICK_DT) * SimConst.PX_PER_M
+	)
+	assert_almost_eq(_lights._pool.xf[0].origin, back, Vector2(0.01, 0.01), "under the muzzle")
 	arena.shots.clear()
 	cl.budget.step_ticks(70)  # the budget is free again
 	_shot(arena, false)

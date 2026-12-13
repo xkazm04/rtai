@@ -347,3 +347,12 @@ the wear pass or fed to it:
 - Not built: mirrored bodies in the puddles. The wear pass sees the world canvas, not the actors, and a
   mirrored prop needs its base line; a ghost copy at a fixed offset looked like a printing error in my head
   and I did not spend the hour.
+
+## 03:05-03:12: Rivet's muzzle pool, looked at frame by frame
+
+- Six consecutive frames of a pistol round by day (foe lab, 48 px/m): the first build printed a half-disc a
+  tick's flight AHEAD of the gun (the light is started at the round's position when it is first seen), flat
+  side toward Rivet: a shape lying on the road beside the flash, not under it.
+- `RivetMuzzlePool`: the pool's origin is the round's position minus one tick of flight (under the muzzle), a
+  100-degree half-angle fan, 2.4 m, three bands. Same six frames: two bands with hatched fringes open under and
+  round the muzzle star and close in a tenth of a second. It reads as the flash touching the ground.

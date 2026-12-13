@@ -101,7 +101,10 @@ func step(tick: int) -> void:
 				_rivet_tick = tick
 			elif RivetMuzzlePool.yields(tick, _rivet_tick):  # n39 gfx: the light is the player's
 				continue
-			_light(kind, s.pos * SimConst.PX_PER_M, s.vel.angle(), tick)
+			var at: Vector2 = (
+				RivetMuzzlePool.origin(s.pos, s.vel) if kind == RivetMuzzlePool.KIND else s.pos
+			)
+			_light(kind, at * SimConst.PX_PER_M, s.vel.angle(), tick)
 	_seen = live
 	var areas: FightAreas = arena.areas
 	if areas == null:
