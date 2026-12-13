@@ -742,3 +742,40 @@ The round-2 list against this journal:
 5. One function: done (cycle 4, the rivet lane's `Perfect` merged).
 So the list is done. Round 3 does what the brief says for a done list: film the area under
 `--n39=on`, fix the single worst thing a player would notice, then the close.
+
+## R3 cycle 1 (13:05-13:45): the area under the umbrella, filmed again
+
+Run: the gauntlet, average bot, all four souls owned, seed 3, `--n39=on --stance=on
+--street-cars=on`. Headless: six waves cleared, SCRIPT ERROR 0, 13 soul presses (Kerf chained
+three in one press once, Ohm's line took a body once, Dent's drop 6 kills in a knot), one paid
+perfect dodge (Tonnage answered, 0 kills). Filmed windowed to tick 2800 and looked at the four
+moments (Ohm wave 2, Dent wave 2, Ohm wave 3, Kerf wave 4) frame by frame. Keeper:
+`r3-umbrella-four-souls.mp4` (7 s: Ohm then Dent in the plaza, Ohm on the street, Kerf's chain).
+
+What I saw, next to the other lanes: Ohm's reach ring, thread and brackets read; the discharge
+lands with the impact lane's flares and numbers on top; Dent's drop is a faint teal body, the
+dark ram lane and bodies thrown, under a vermilion target ring of another lane's on a cop;
+Kerf's file of three reads. No clash in my area that a player would see as broken.
+
+The single worst thing on screen was not a clash: on Ohm's drop a bundle of four or five wide,
+wavy, translucent teal bands runs from his head 25 m across the screen and over Rivet for half
+a second. I spent this cycle finding its owner with throwaway probes (each reverted at once,
+none committed): it is NOT my circuit thread (view hidden: bands stay), NOT his deploy body or
+its subviewport (body hidden: bands stay), NOT the ghost tail or its wisps (draw disabled: bands
+stay), no GhostFlight jumps, and no node is visible at the second drop that was not at the
+first. Then the deciding look: round 1's `base-ohm.mp4` (all flags off) shows the same bands at
+6.0 s. So it is the base's (n31) look of Ohm arriving, the same with `--n39=off`, and not a
+lane clash. I did not find the drawing node and I am not rebuilding a base look with no brief
+for it: it goes to the report as a finding for the owner. (Machine note: the load hit cpu 99 %
+from other lanes at 13:41; my probe runs waited it out; nothing of mine ran in parallel.)
+
+## Close (round 3, 13:45-14:15)
+
+- Lint: 22 of 22. The first run failed `tool-tests` on 5 tests in `tools/lib/snapshot.test.mjs`
+  (tooling lane): the governor's `GTAI_SNAPSHOT_KEEP_MIN=15` leaks into them. Without it the
+  file passes 8 of 8 and lint passes clean. Not mine; written in the report.
+- `run_unit --changed=main`: 7082 passed, 0 failed, 2 skipped.
+- `run_scenarios --changed=main`: 64 of 64, no digest moved.
+- Masters: `r3-umbrella-four-souls.mp4` added to `frames.json` (39 entries, 7th place); the
+  raw AVI deleted; the probe frames stay in the git-ignored `build/n39/r3/` (62 MB).
+- REPORT.md rewritten as one report for rounds 1-3. Nothing of mine is running.

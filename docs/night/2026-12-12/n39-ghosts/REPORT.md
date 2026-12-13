@@ -1,12 +1,14 @@
 # REPORT - n39 lane ghosts (branch `n39-ghosts`, worktree `gtai-wt/n39-ghosts`)
 
-One report for the whole night: round 1 (2026-12-12 21:58 to 01:15, base `a333ec634`) and round 2
-(2026-12-13 01:26 to 09:00, on the merge `d71fe9fec`). Everything is behind `--souls-n39=on` (off by
+One report for the whole night: round 1 (2026-12-12 21:58 to 01:15, base `a333ec634`), round 2
+(2026-12-13 01:26 to about 04:50, on the merge `d71fe9fec`, cut off by the usage limit) and round 3
+(2026-12-13 13:05 on, a fresh session that finished the round-2 plan and closed the lane). Everything is behind `--souls-n39=on` (off by
 default, on under `--n39=on`, an explicit `--souls-n39=off` wins). Nobody has played any of this
 by hand: every claim below is a bot run, a staged take or a unit test, and says which.
 
-STATUS-LINE: interim, written 03:10 in round 2 so that a cut session leaves a report; the
-sections marked (pending) are filled at the close.
+Status: closed in round 3. All five round-2 items were already landed when round 2 was cut
+off (the journal shows each); round 3 committed the report and journal that session left,
+filmed the area once more under the umbrella, found no lane clash, and ran the close.
 
 ## Design note in three lines
 
@@ -121,6 +123,13 @@ it is also where a bot gets shot.
   (`SoulFoes.crossing`); the winch's hook is not in it (a rolled hook takes no hp either way).
 - The impact lane's cream flare and damage number sit on every body a soul strikes: six "1" on
   one Tonnage dump. Teal against the print look reads; the numbers are the busiest thing there.
+- Round 3, filmed again (seed 3, `--n39=on --stance=on --street-cars=on`, six waves cleared,
+  SCRIPT ERROR 0, 13 soul presses): Ohm's reach ring, thread and brackets read next to the
+  impact lane's flares; Dent's drop takes 6 in a knot; Kerf chains three. The worst thing on
+  screen is not a clash: on Ohm's drop a bundle of wide teal bands runs 25 m from him across
+  the screen and over Rivet for half a second. It is the base (n31) look of his arrival: round
+  1's `base-ohm.mp4`, all flags off, shows it too. Throwaway probes ruled out this lane's views,
+  his deploy body and the ghost tail; the drawing node is not found.
 - The vehicles lane: Dent's car steers by `GearboxLink`, not by the handling preset, and the
   crash fuse acts only in the free-roam city, so a blown car is a wreck at once in the arena and
   in a quest stage; under `--n39=on` the wreck carries their flame. No clash.
@@ -150,7 +159,11 @@ Round 2:
   (`SoulFoes.crossing`), humans run from a full form's strike, the pin only on a squad body,
   no boss in the car bomb, `tests/integration/test_souls_n39_replay.gd`, the ghosts doc.
 
-Tried and replaced or reduced (both rounds):
+Round 3 (finish):
+- `40ba53122` the round-2 report and journal the cut session left (finished text, committed as
+  it stood). No game code changed in round 3: the umbrella take showed no clash to fix (below).
+
+Tried and replaced or reduced (all rounds):
 - Fear as a stun plus a recoil: the cops wore Ohm's yellow stun marks. Replaced by the squad's
   own PANIC run. The rout on the press tick let the rim outrun Tonnage: now 14 ticks later.
 - Dent's bowl at 0.9 m reach: 0.32 bodies a press. Raised to 1.4 m: 0.68.
@@ -236,11 +249,22 @@ first. `git diff main...n39-ghosts` therefore also shows the rivet lane's files.
 
 ## Digests, lint, unit, scenarios
 
-CLOSE-STATUS (pending)
+At the close (round 3, on `40ba53122`; no game code changed after round 2's `ff66d27d0`):
+- `node tools/lint/lint.mjs`: all 22 checks pass. With the governor env sourced, `tool-tests`
+  fails 5 tests in `tools/lib/snapshot.test.mjs` (the tooling lane's): the governor sets
+  `GTAI_SNAPSHOT_KEEP_MIN=15`, which keeps the snapshots those tests expect removed. Without
+  that variable the file passes 8 of 8 and lint passes 22 of 22. Not this lane's code; the
+  tooling lane or the governor should isolate the test from the variable.
+- `node tools/tests/run_unit.mjs --changed=main`: 7082 passed, 0 failed, 2 skipped (the diff
+  reaches the `LaunchArgs` autoload, so the map ran the whole suite).
+- `node tools/tests/run_scenarios.mjs --changed=main`, flags off: 64 of 64 passed, no digest
+  moved.
+- Determinism with the lane's flag on: `tests/integration/test_souls_n39_replay.gd` (in the
+  unit run above).
 
 ## Takes (in `C:\Users\kazda\kiro\gtai-masters\n39\ghosts\`)
 
-Best first; `frames.json` lists all 38 with a line each. A pair is `--n39=off | --n39=on` at
+Best first; `frames.json` lists all 39 with a line each. A pair is `--n39=off | --n39=on` at
 the same staged set-up or seed unless its label says otherwise.
 1. `r2-dent-carbomb-before-after.mp4` (5 s): Dent's ram | the car on his lane goes up.
 2. `r2-ohm-circuit-before-after.mp4` (5 s): a ring with no preview | the reach shown, the bolt
@@ -248,8 +272,10 @@ the same staged set-up or seed unless its label says otherwise.
 3. `r2-dent-fuse-early-vs-ride.mp4` (9 s): the seized car blown early | the fuse ridden.
 4. `r2-duel-hold-torque.mp4` (10 s): a perfect parry on Torque, the streak, the chain, the mote.
 5. `n39-answer-kerf.mp4` and `kerf-before-after.mp4` (round 1): the answer; Kerf's file of three.
-6. `r2-umbrella-wave2-souls-and-foes.mp4` (25 s): all ten lanes on, four souls among the new foes.
-7. `r2-tonnage-pin-before-after.mp4`, `r2-dent-before-after.mp4`, `tonnage-before-after.mp4`.
+6. `r3-umbrella-four-souls.mp4` (7 s, round 3): all ten lanes and the street cars on, the four
+   souls in one run: Ohm twice, Dent through a knot, Kerf's chain.
+7. `r2-umbrella-wave2-souls-and-foes.mp4` (25 s): all ten lanes on, four souls among the new foes.
+8. `r2-tonnage-pin-before-after.mp4`, `r2-dent-before-after.mp4`, `tonnage-before-after.mp4`.
 Stills: `r2-dent-carbomb-stills.png`, `r2-ohm-circuit-stills.png`, `r2-dent-fuse-stills.png`,
 `r2-duel-hold-stills.png`, `r2-tonnage-pin-stills.png`, and round 1's.
 
@@ -288,6 +314,9 @@ Stills: `r2-dent-carbomb-stills.png`, `r2-ohm-circuit-stills.png`, `r2-dent-fuse
 
 ## Where it is still mediocre
 
+- Ohm's drop arrives with a 25 m bundle of teal bands across the screen and over Rivet (base,
+  n31; not from this lane, drawing node not found).
+
 - Dent in the gauntlet as launched by `--n39=on`: no cars, so the drop is round 1's.
 - The three aimed rules (Ohm's line, Tonnage's pin, Dent's car) pay in staged takes and the wave
   bot finds none of them by itself: 0 line hits in 26 presses, 1 car in 21, 1 to 3 pins in 6 to
@@ -299,6 +328,9 @@ Stills: `r2-dent-carbomb-stills.png`, `r2-ohm-circuit-stills.png`, `r2-dent-fuse
   cop on touch, so riding costs 11 hp and buys one body in a crowd.
 
 ## What I would do next
+
+0. Find what draws Ohm's arrival bands (base n31) and cut them to his body's length: on a
+   second drop they cover Rivet for half a second.
 
 1. Play it by hand for an hour: the 4 tick window with souls owned, Ohm between two groups, the
    fuse on a street with machines, Dent's ram along a parked car.
