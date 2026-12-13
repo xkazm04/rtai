@@ -380,3 +380,24 @@ the wear pass or fed to it:
 - Correction to earlier entries: my gauntlet takes are 1280x800 (the project's viewport), not 1080p.
 - Pairs for the morning page, `--n39=off | --n39=on`, same seed and frame: the empty street (frame 200) and
   wave 1 (frame 700; the fights differ, other lanes change the sim).
+
+## 03:35-03:45: flag proof, the accent recount, the prologue
+
+- **Flag off is the base.** Quest 1's scripted stills (`film.mjs quest1 --stills=4000,13700`, PNG) at HEAD
+  against the round's base `d71fe9fec` (`--rev`): 0 px differ on both.
+- **Accent recount** (`PaletteTokens.classify` gates on PNG stills, same sim, `--look-n39` off -> on):
+
+  | still | blood | vermilion | teal | cop blue |
+  |---|---|---|---|---|
+  | arena reel t300 / t600 / t900 | +0 / +0 / +0 | +0 / +0 / +0 | +0 / +0 / +0 | +19 / +17 / +6 |
+  | city street fight t300 / t600 / t900 | +0 / +0 / +0 | +0 / +0 / +0 | +0 / +0 / +0 | +2 / +7 / +6 |
+  | quest 1 payphone t4000 | +0 | +0 | +0 | +0 |
+  | quest 1 Dock 9 t13700 | +3 | -3 | +14 (15 gained, 1 lost, of 699) | +0 |
+
+  The Dock 9 line is not +0 and I looked at every pixel of it: the teal ones are Tonnage's translucent body
+  over the road, each changed by one level in one channel (131 -> 132) and tipped over the gate because the
+  road under it is cooler now; the three blood ones are vermilion pixels under a hatched shadow stroke
+  (167,33,33 -> 161,27,27). No pass of mine prints an accent ink; the cool road does make a translucent teal
+  body over it one level more teal. Round 1's warm road had this line at +0.
+- The prologue under `--n39=on` against off (frame 500): its warm yard floor is outside the charcoal band, so
+  nothing of the wear lands; cops and Rivet stand on hatched shadows; its own amber pools look the same.
