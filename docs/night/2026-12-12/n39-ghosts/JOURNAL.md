@@ -779,3 +779,33 @@ from other lanes at 13:41; my probe runs waited it out; nothing of mine ran in p
 - Masters: `r3-umbrella-four-souls.mp4` added to `frames.json` (39 entries, 7th place); the
   raw AVI deleted; the probe frames stay in the git-ignored `build/n39/r3/` (62 MB).
 - REPORT.md rewritten as one report for rounds 1-3. Nothing of mine is running.
+
+# Round 4 (verdict)
+
+18:10. Fresh Opus session. The owner approved every recommended call. Mine, in order:
+1. Find and fix Ohm's 25 m teal bands on his drop (the first thing a player sees of Ohm).
+2. Play one run `--n39=on --stance=on --street-cars=on`; if the street reads well and the smoke
+   modes stay clean, make `--n39=on` imply `--street-cars=on` through `DuelStack.imply` (hook line).
+3. One teal ring on a parry that pays (impact's ask): drop one of the souls' two rings.
+4. Keep (no change): one perfect definition, Tonnage's circle, Ohm's line, the duel hold, the
+   last-struck soul answers.
+5. Then the next weakness in the report; the cut list stays a list.
+
+## R4 step 1 (18:10-18:25): Ohm's teal bands found and fixed
+
+Looked first at round 1's `base-ohm.mp4` frame by frame: the bands are 5 jagged inked teal
+strokes from off-screen left into the arriving Ohm, during his fade-in, before his discharge.
+A throwaway probe in `GhostDeployEffects._bolt` (start, target, body, fade per tick), the base
+(`soul_take`, seed 3, Ohm alone, `--soul-eager`, windowed): the third press at tick 1200 drew
+bolts at age 463 from Ohm at x 2534 px to targets at x 1620-1730 px, i.e. the previous drop's
+victims (release 737) 25-28 m back. Cause: the strike's `release_tick` still names the last
+release while the next drop charges (18 ticks), and the draw only checked `_hit_tick ==
+release`, which the old hits satisfy. Ohm's bolt fade holds a floor (`glow_age` cap) times the
+body's alpha, so the stale bolts faded IN with his body; Kerf's cut and Dent's ram marks were
+already faded at that age (same bug, invisible). The predecessor's probes missed it because the
+drawing node is this file's own `_fx`, not the body, flight or tail.
+Fix: `GhostDeployEffects.shows_hits(hit_tick, release, start_tick)`: hits show only when they
+landed on this deploy's own release (`release >= start_tick`). Unconditional (a base bug, view
+only). Test `test_ghost_deploy_stale_hits.gd` (4). Filmed before | after at the same tick
+(`r4-ohm-bands-before-after.mp4`, `r4-ohm-bands-stills.png`): the bands are gone, the drop's own
+discharge is the same frame for frame.
