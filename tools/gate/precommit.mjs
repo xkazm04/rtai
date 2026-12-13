@@ -21,7 +21,7 @@ import { pathToFileURL } from 'node:url';
 import { isInert } from '../evidence/scope.mjs';
 import { ROOT } from '../lib/repo.mjs';
 import { withoutGitEnv } from '../lint/lint.mjs';
-import { driftPaths, exportIndex, removeExport, sample } from './staged_tree.mjs';
+import { discardExport, driftPaths, exportIndex, sample } from './staged_tree.mjs';
 import { lines as clashLines, newClashes } from '../merge/clash.mjs';
 
 /** The merge-clash warning lines for the commit being made, through the hook's own git runner. */
@@ -51,7 +51,7 @@ export function stagedPaths(cwd = ROOT, git = spawnSync) {
 
 /** Where lint should run: {dir, line, cleanup}. The tree when it holds exactly the commit, else an
  *  export of the index; when neither can be known, the tree, saying it is not the commit. */
-export function lintTarget(cwd, { git = spawnSync, exporter = exportIndex, remover = removeExport } = {}) {
+export function lintTarget(cwd, { git = spawnSync, exporter = exportIndex, remover = discardExport } = {}) {
   const drift = driftPaths(cwd, git);
   if (drift && !drift.length) return { dir: cwd, line: null, cleanup: () => {} };
   const tries = [];
@@ -61,7 +61,8 @@ export function lintTarget(cwd, { git = spawnSync, exporter = exportIndex, remov
   // unstaged paths lint then reads, so a failure on one of them is not mistaken for the commit's.
   for (let i = 0; drift && i < 2; i++) {
     try {
-      const { dir, count } = exporter(cwd, git);
+      // The drift is passed on: the export need not ask git for it a second time (0.5 s).
+      const { dir, count } = exporter(cwd, git, undefined, drift);
       const again = tries.length ? ` (export retried after: ${tries[0]})` : '';
       const line = `pre-commit: ${drift.length} path(s) in your tree differ from what you commit (${sample(drift)}): linting the staged snapshot (${count} files) in ${dir}${again}`;
       return { dir, line, cleanup: () => remover(dir) };

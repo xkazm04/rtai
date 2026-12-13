@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { main, ownCommits, playLines } from './page.mjs';
-import { externalRequests, firstSentence, html, items, kindOf, pickMedia, plain, readReport, sectionOf, sections, sentences, splitCall, squeeze, stillArgs, tableRows, trim, videoArgs } from './page_lib.mjs';
+import { externalRequests, firstSentence, html, items, kindOf, pickMedia, plain, nextCrf, readReport, sectionOf, sections, sentences, splitCall, startCrf, stillArgs, tableRows, trim, videoArgs } from './page_lib.mjs';
 
 const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const write = (root, rel, text) => { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), text); };
@@ -135,11 +135,22 @@ test('ffmpeg lines: a clip inside 1280x720 at 30 fps, H.264, no audio, 30 s at m
   assert.equal(stillArgs('in.png', 'out.jpg').at(-1), 'out.jpg');
 });
 
-test('squeeze: nothing when the page fits; else the clips over the mean, largest first, four CRF harder, never past 35', () => {
+test('nextCrf: null when the page fits; else one CRF for every clip from the size of the miss, never past 38', () => {
   const files = [{ id: 'a', type: 'video', bytes: 900, crf: 27 }, { id: 'b', type: 'video', bytes: 300, crf: 27 }, { id: 'c', type: 'img', bytes: 500, crf: 27 }, { id: 'd', type: 'video', bytes: 700, crf: 27 }];
-  assert.deepEqual(squeeze(files, 5000), []);
-  assert.deepEqual(squeeze(files, 2000), [{ id: 'a', crf: 31 }, { id: 'd', crf: 31 }]);
-  assert.deepEqual(squeeze(files.map((f) => ({ ...f, crf: 35 })), 2000), [], 'nothing left to squeeze: the command then fails over the cap');
+  assert.equal(nextCrf(files, 5000), null);
+  assert.equal(nextCrf(files, 1450), 27 + 7, 'clips are twice their room (1900 of 950): one halving is 6, plus one');
+  assert.equal(nextCrf(files, 2300), 27 + 2, 'a small miss is a small step');
+  assert.equal(nextCrf(files, 600), 38, 'the stills alone nearly fill it: the step is capped');
+  assert.equal(nextCrf(files.map((f) => ({ ...f, crf: 38 })), 600), null, 'nothing left to squeeze: the command then fails over the cap');
+  assert.equal(nextCrf([{ id: 'c', type: 'img', bytes: 500, crf: 27 }], 100), null);
+});
+
+test('startCrf: 27 when the cap leaves 2.2 Mbit a second of film; 6 CRF harder for every halving below that', () => {
+  assert.equal(startCrf(100, 40e6), 27);
+  assert.equal(startCrf(285, 36e6), 34, 'n39: 285 s for 36 MB is 1.0 Mbit/s');
+  assert.equal(startCrf(145, 20e6), 33);
+  assert.equal(startCrf(3000, 10e6), 36, 'capped');
+  assert.equal(startCrf(0, 10e6), 27);
 });
 
 const PAGE = { schema: 'gtai.night-page/1', night: 'n9', title: 'Night n9 <ten> lanes', lede: 'See `--n9=on`.', small: '', how_to_play: ['& "godot.exe" --path C:\\x res://a.tscn -- --n9=on'], shared_calls: [['Merge into main?', 'After you played.']],
@@ -237,20 +248,20 @@ test('the command: lanes.json, index.html and v/ from the reports and the master
   assert.equal(JSON.parse(readFileSync(join(out, 'lanes.json'), 'utf8')).lanes[0].id, 'squad', '--from leaves the edited file as it is');
 });
 
-test('the command: over the cap the big clips are encoded harder; still over is a FAIL that says so; usage errors are exit 2', async (t) => {
+test('the command: over the cap every clip is encoded again at one harder CRF; still over is a FAIL that says so; usage errors are exit 2', async (t) => {
   const n = night(t);
   const out = join(n.dir, 'page');
   const calls = [];
   const log = say();
-  const tools = { run: fakeFfmpeg(calls, 200000), probe: () => 10, wait: async () => {} };
-  // one clip: 13 * 200 kB = 2.6 MB at CRF 27, 1.8 MB at 31, 1.0 MB at 35
+  const tools = { run: fakeFfmpeg(calls, 200000), probe: () => 0, wait: async () => {} };
+  // one clip: 13 * 200 kB = 2.6 MB at CRF 27 against 1.75 MB of room: 6 * log2(1.49) = 3.4, up to 4, plus 1 = CRF 32 (1.6 MB)
   assert.equal(await main(['--night=n9', `--out=${out}`, `--masters=${n.masters}`, '--cap-mb=2'], { ...log, here: n.root, tools, howToPlay: () => [] }), 0, log.lines.join('\n'));
-  assert.deepEqual(calls.filter((c) => c.includes('-crf')).map((c) => c[c.indexOf('-crf') + 1]), ['27', '31']);
-  assert.ok(log.lines.some((l) => /^page: 2\.\d MB is over the cap: 1 clip\(s\) again at CRF 31$/.test(l)));
+  assert.deepEqual(calls.filter((c) => c.includes('-crf')).map((c) => c[c.indexOf('-crf') + 1]), ['27', '32']);
+  assert.ok(log.lines.some((l) => /^page: 2\.\d MB is over the cap: every clip again at CRF 32$/.test(l)), log.lines.join('\n'));
   const tight = say();
-  assert.equal(await main(['--night=n9', `--out=${join(n.dir, 'tight')}`, `--masters=${n.masters}`, '--cap-mb=0.5'], { ...tight, here: n.root, tools, howToPlay: () => [] }), 1);
+  assert.equal(await main(['--night=n9', `--out=${join(n.dir, 'tight')}`, `--masters=${n.masters}`, '--cap-mb=0.3'], { ...tight, here: n.root, tools, howToPlay: () => [] }), 1);
   assert.match(tight.lines.at(-1), /^page: FAIL: n9: /);
-  assert.ok(tight.lines.some((l) => /^page: 1\.\d MB is over the 0\.5 MB cap$/.test(l)));
+  assert.ok(tight.lines.some((l) => /^page: 0\.4 MB is over the 0\.3 MB cap$/.test(l)), tight.lines.join('\n'));
   assert.equal(await main(['--out=x'], { ...say(), here: n.root }), 2);
   assert.equal(await main(['--night=n9'], { ...say(), here: n.root }), 2);
   assert.equal(await main(['--night=nope', `--out=${out}`], { ...say(), here: n.root }), 2);

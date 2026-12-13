@@ -160,14 +160,28 @@ export const videoArgs = (src, dst, { crf = 27, seconds = 30 } = {}) => ['-y', '
 export const posterArgs = (video, dst, at = 1) => ['-y', '-v', 'error', '-ss', String(at), '-i', video, '-frames:v', '1', '-q:v', '4', dst];
 export const stillArgs = (src, dst) => ['-y', '-v', 'error', '-i', src, '-vf', "scale='min(1600,iw)':-2:flags=lanczos", '-frames:v', '1', '-q:v', '3', dst];
 
-/** The clips to encode again, harder, when the page is over its cap: the ones above the mean clip size, largest
- *  first. [] when it fits or nothing is left to squeeze. `files`: [{id, type, bytes, crf}]. */
-export function squeeze(files, capBytes, { maxCrf = 35, step = 4 } = {}) {
+/** The CRF of the first pass, from what the cap leaves a second of film: measured on n39's 21 clips (285 s of
+ *  inked top-down fights), 720p30 x264 `slow` needs about 2.2 Mbit/s at CRF 27 and half that every 6 CRF. A
+ *  page that would not fit at 27 starts where it should fit, so the clips are encoded once, not twice. */
+export function startCrf(seconds, capBytes, { at27 = 2.2e6, maxCrf = 36 } = {}) {
+  if (!(seconds > 0)) return 27;
+  const have = (capBytes * 8) / seconds;
+  return have >= at27 ? 27 : Math.min(maxCrf, 27 + Math.ceil(6 * Math.log2(at27 / have)));
+}
+
+/** The CRF every clip is encoded at again when the page is over its cap, or null when it fits (or no clip is
+ *  left to squeeze). One quality for the whole page: x264 halves its bitrate about every 6 CRF, so the step is
+ *  6 * log2(clip bytes / the bytes the clips may have), rounded up, plus one for the miss. `files`:
+ *  [{id, type, bytes, crf}]. */
+export function nextCrf(files, capBytes, { maxCrf = 38 } = {}) {
   const total = files.reduce((a, f) => a + f.bytes, 0);
-  if (total <= capBytes) return [];
-  const clips = files.filter((f) => f.type === 'video' && f.crf + step <= maxCrf);
-  const mean = clips.reduce((a, f) => a + f.bytes, 0) / (clips.length || 1);
-  return clips.filter((f) => f.bytes >= mean).sort((a, b) => b.bytes - a.bytes).map((f) => ({ id: f.id, crf: f.crf + step }));
+  const clips = files.filter((f) => f.type === 'video');
+  if (total <= capBytes || !clips.length) return null;
+  const clipBytes = clips.reduce((a, f) => a + f.bytes, 0);
+  const room = Math.max(capBytes - (total - clipBytes), clipBytes / 8);
+  const now = Math.max(...clips.map((f) => f.crf));
+  const crf = Math.min(maxCrf, now + Math.max(1, Math.ceil(6 * Math.log2(clipBytes / room)) + 1));
+  return crf > now ? crf : null;
 }
 
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

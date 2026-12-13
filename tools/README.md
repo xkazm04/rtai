@@ -318,7 +318,11 @@ inside a hook git points `GIT_DIR` at your repo, and a test's `git -C <tmp>` onc
 
 **It lints the commit, not your tree** (`tools/gate/staged_tree.mjs`). When a path lint could read has
 an unstaged edit, or an untracked file sits in the tree, the hook writes the index out to
-`%TEMP%/gtai-precommit-*` (text files only, about 2 s) and lints that, then removes it:
+`%TEMP%/gtai-precommit-*` and lints that, then removes it (13.9 k files with their binaries: 8.3 s until
+n39, 3.2 s now: the text is checked out on git's four parallel workers, a binary the tree holds unchanged is
+a hard link to the tree's file and not a copy of 1 GB of art, and the finished export is renamed to
+`gtai-precommit-*.gone` and removed by a detached process the commit does not wait for; the export is only
+ever read):
 `pre-commit: 2 path(s) in your tree differ from what you commit (project/x.gd, project/y.gd): linting
 the staged snapshot (5064 files) in ...`. So a half-edited file you did not stage no longer blocks
 the commit, and a broken staged file no longer passes because its fixed copy is unstaged. A clean tree
@@ -803,9 +807,11 @@ node tools/night/page.mjs --night=n39 --out=<dir> --no-media    # only the text,
   report's subtitle or the first sentence of what the player gets: **drafted, meant to be rewritten**.
   `sources` in `lanes.json` says where each field came from.
 - Media: the first `--max` (3) takes of `gtai-masters/<night>/<lane>/frames.json` that exist. Clips are
-  re-encoded inside 1280x720, 30 fps, H.264 CRF 27, no audio, 30 s at most, with a poster jpg; stills become
-  jpg (1600 px wide at most); a `.txt` take is shown as a table. Over `--cap-mb` (40) the clips above the
-  mean are encoded again at CRF 31, then 35; still over is a FAIL that says by how much.
+  re-encoded inside 1280x720, 30 fps, H.264, no audio, 30 s at most, with a poster jpg; stills become
+  jpg (1600 px wide at most); a `.txt` take is shown as a table. The first pass starts at the CRF the cap
+  allows for that much film (n39: 285 s for 40 MB starts at CRF 34; measured 2.2 Mbit/s at CRF 27, half that
+  every 6 CRF), so the clips are encoded once; a page still over `--cap-mb` gets every clip again at one
+  harder CRF computed from the miss, and a page that cannot fit is a FAIL that says by how much.
 - The page is one `index.html` beside `v/`: relative paths only, system fonts, no request to anywhere (the
   command checks every `src` / `href` / `poster` / `url()` and fails on an outside one). Its structure and
   style are the director's hand-made page (lane cards, the calls as radios, a copy-verdict button that also
@@ -872,6 +878,17 @@ runs them, and the gates always do. The commit hook still narrows by its staged 
 full lint (a path outside project/ is staged) and lints the worktree in place, the same record applies, so
 a lint that was green on these very bytes a minute before the commit is not paid twice (measured on a
 tooling commit: 3 min 54 s -> 10 s).
+
+When they do run (n39 round 2): the fast tier, 193 of the 212 files, runs in ONE node process
+(`--test-isolation=none`): most of those files cost more to start than to test (median 151 ms a file under
+load). Measured, the same 1595 tests: 64.7 s a process a file under the night's load and 44 s idle, against
+39 s and 35 s in one process. One process shares globals between files, so a red run there proves nothing
+alone: the tier is run again a process per file and only that verdict counts (a green run is never run
+twice). The slow tier (process trees, timers, real git) keeps a process per file. `node
+tools/tests/run_tools.mjs --all --times` runs every file alone and prints the twenty slowest. At 02:20 on
+2026-12-13 they were 150 s of the 210 s: `night.test.mjs` 36 s and `film/kill_reel_scout.break.test.mjs`
+27 s (one test of it is 20 s), then `film/kill_reel.test.mjs` 9 s and eight files between 5 and 7 s that
+each spawn real git or a process tree.
 
 ## `run_unit` imports only when an import would read the change (`tools/tests/import_stamp.mjs`, n39)
 

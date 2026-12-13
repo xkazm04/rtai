@@ -14,7 +14,7 @@
 // Second run: --from=<dir>/lanes.json builds the page from the edited file; a medium that is already encoded
 // from the same source is not encoded again, so a pass on the wording takes seconds.
 // The page fetches nothing from anywhere else (checked: every src / href / poster is a relative path) and the
-// folder stays under --cap-mb (default 40): clips over the mean are encoded again at a higher CRF until it fits.
+// folder stays under --cap-mb (default 40): over it, every clip is encoded again at one higher CRF computed from the miss.
 // Nothing is published or uploaded. ffmpeg waits while the governor's status shows cpu or ram at 70 or more.
 // Exit: 0 written, 1 the page is over the cap, names an outside URL or a medium failed (each named), 2 usage.
 import { execFileSync } from 'node:child_process';
@@ -27,7 +27,7 @@ import { readStatus } from '../lib/mem_budget.mjs';
 import { eachValues, launchLine, playExe, registry, tonight } from '../play/play.mjs';
 import { laneLeft } from './collect.mjs';
 import { git, nightTrees, parseFlags } from './lib.mjs';
-import { externalRequests, html, pickMedia, posterArgs, readReport, squeeze, stillArgs, videoArgs } from './page_lib.mjs';
+import { externalRequests, html, nextCrf, pickMedia, posterArgs, readReport, startCrf, stillArgs, videoArgs } from './page_lib.mjs';
 
 const USAGE = 'usage: node tools/night/page.mjs (--night=<name> | --from=<lanes.json>) --out=<dir> [--masters=<dir>] [--max=3] [--cap-mb=40] [--title="..."] [--no-media]';
 const SPEC = { night: 'value', out: 'value', from: 'value', masters: 'value', max: 'value', 'cap-mb': 'value', title: 'value', 'no-media': 'switch' };
@@ -132,16 +132,22 @@ export async function encode(page, outDir, { capBytes, err = console.error, run 
       manifest[m.id] = { src: m.src, stamp, crf, type: m.type };
     } catch (e) { failed.push(`${m.id}: ffmpeg failed on ${m.src} (${String(e.stderr ?? e.message).trim().split('\n').pop().slice(0, 160)})`); delete manifest[m.id]; }
   };
-  for (const m of all) if (m.type !== 'text') await one(m, manifest[m.id]?.src === m.src ? manifest[m.id].crf : 27);
+  // The first pass starts at the CRF the cap allows for this much film (a still is given 0.4 MB of it).
+  const clips = all.filter((m) => m.type === 'video');
+  const fresh = clips.some((m) => manifest[m.id]?.src !== m.src);
+  const seconds = fresh ? clips.reduce((a, m) => a + Math.min(30, existsSync(m.src) ? probe(m.src) : 0), 0) : 0;
+  const first = startCrf(seconds, capBytes - all.filter((m) => m.type === 'img').length * 400000);
+  if (fresh && first > 27) err(`page: ${Math.round(seconds)} s of film for ${(capBytes / 1048576).toFixed(0)} MB: the clips start at CRF ${first}`);
+  for (const m of all) if (m.type !== 'text') await one(m, manifest[m.id]?.src === m.src ? manifest[m.id].crf : first);
   const sizes = () => all.filter((m) => m.type !== 'text' && manifest[m.id]).map((m) => {
     const names = m.type === 'video' ? [`${m.id}.mp4`, `${m.id}.jpg`] : [`${m.id}.jpg`];
     return { id: m.id, type: m.type, crf: manifest[m.id].crf, bytes: names.reduce((a, n) => a + (existsSync(join(vDir, n)) ? statSync(join(vDir, n)).size : 0), 0) };
   });
   for (let round = 0; round < 3; round++) {
-    const again = squeeze(sizes(), capBytes);
-    if (!again.length) break;
-    err(`page: ${(sizes().reduce((a, f) => a + f.bytes, 0) / 1048576).toFixed(1)} MB is over the cap: ${again.length} clip(s) again at CRF ${again[0].crf}`);
-    for (const a of again) await one(all.find((m) => m.id === a.id), a.crf);
+    const crf = nextCrf(sizes(), capBytes);
+    if (crf === null) break;
+    err(`page: ${(sizes().reduce((a, f) => a + f.bytes, 0) / 1048576).toFixed(1)} MB is over the cap: every clip again at CRF ${crf}`);
+    for (const m of all) if (m.type === 'video' && manifest[m.id]) await one(m, crf);
   }
   // Files of an earlier run that no card shows any more (only ones this tool wrote: they are in its manifest).
   for (const id of Object.keys(manifest)) {

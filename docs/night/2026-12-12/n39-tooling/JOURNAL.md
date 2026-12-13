@@ -284,3 +284,50 @@ The merged tree is mine to look at first (the lanes merge only at the end). What
   check names. Fixed with `DevFlagRows.is_known` (`project/dev/flag_rows.gd`: reads the table itself, by
   `FlagRegistry.is_known`'s rule; unit test compares it with the registry on every row). After: 0 script errors,
   each reaches its own usage check (masters `41`).
+- 02:12 the first commit of round 2 was REFUSED by the hook, twice, on things that are not this lane's and
+  that every lane meets on the merged base. (1) The debt ratchet: `arena_squad.gd 203 -> 211`, the merge's one
+  open line, is in `d71fe9fec`, so every lane's commit is red until that lane accepts it. Accepted here with a
+  reason that says so. (`--accept-regression` takes every open line under one reason: my first try put the
+  squad's line under the DevFlagRows reason; taken out and accepted apart.) (2) The full lint: five tests of
+  my own `snapshot.test.mjs` are red under the governor env, because `GTAI_SNAPSHOT_KEEP_MIN=15` (which I
+  asked for in round 1) reaches tests that are about the default. The test file now clears it. Both written to
+  the director as `gtai-n39/reports/tooling-note-0215.md`.
+- 02:14 commit 600380e48. Hook 50 s (the fast tool tier ran: tools changed).
+
+## Cycle 3 (02:15 - ): the hook's index export
+
+- Measured in parts on this tree (13.9 k files; 2510 of them binaries, 982 MB): drift 0.5 s, `git
+  checkout-index` of 11.4 k text files 3.8-4.2 s, copying the binaries 2.0 s, removing it all 1.7 s: 8.3 s.
+- Tried: hard links for text too (no gain: 0.4 ms a name either way, NTFS metadata is the cost); a kept export
+  updated by index diff (the only way under 1 s, but a stale export would lint the wrong bytes and it parks
+  1 GB a worktree in Temp: not tonight); junctions per unchanged folder (rejected as in round 1: a recursive
+  remove through a junction can eat the tree).
+- Landed: `-c checkout.workers=4` on the checkout (3.8 s -> 1.8 s, the same 11,414 files), a hard link for a
+  binary the tree holds unchanged (2.0 s -> 1.0 s and 1 GB less written per commit; a copy when the link is
+  refused), the finished export renamed and removed by a detached process (1.7 s the commit does not wait
+  for), the drift passed on instead of asked twice. **8.3 s -> 3.2 s** (two runs: 3182, 3364 ms). The tree's
+  binaries are untouched after (`git status` clean, link count back to 1); Temp is empty 4 s later.
+  3 new tests (the link, the parallel flag, the detached remover and its two fallbacks), 165 in tools/gate green.
+
+## Cycle 4 (02:20 - ): the tool tests, the page
+
+- Every tool test file alone, one at a time (`build/night/tool-test-times-before.txt`, under the night's load):
+  212 files, 210 s: fast tier 193 files 64.7 s, slow 19 files 145 s. The twenty slowest are 150 s. The fast
+  tier's median file is 151 ms, i.e. node starting up.
+- Landed: the fast tier in one node process (`--test-isolation=none`), in lint and in `run_tools`: the same 1595
+  tests, 44.2 s -> 35.2 s idle and 64.7 s -> 39 s at 85 % machine load. Because one process shares globals, a
+  red one-process run is run again a process per file and only that counts (tested with two files where the
+  second fails only after the first in the same process). `run_tools --times` is the measurement as a command.
+- Not done, said plainly: the two outliers. `night.test.mjs` is 36 s of real git (23 tests, mine) and
+  `kill_reel_scout.break.test.mjs` 27 s (one 20 s test, another area's). Both are slow tier, so they cost a
+  full lint and the merge gate, not a commit. A shared repo fixture would take about 8 s off the first.
+- Found on the way: a `node --test` started from inside a test inherits `NODE_TEST_CONTEXT` and exits 0 whatever
+  happens in it. My new test strips it; the older `runFiles(...).status === 0` assertion in the same file was
+  true for that reason.
+- The page, first real build from round 1's masters (02:14 - 02:23, most of it waiting for cpu under 70):
+  `page: OK: 10 lane card(s), 40 call(s), 21 clip(s) and 6 still(s), 36.1 MB of 40, 0 outside request(s)`.
+  It took three encode rounds (78.5 MB at CRF 27, 51.3 MB, then under) and left a mix of CRF 27 / 31 / 35.
+  Changed: the first pass starts at the CRF the cap allows for that much film (2.2 Mbit/s at CRF 27 measured
+  here, half every 6 CRF: 285 s for 40 MB starts at 34), and a page still over gets EVERY clip again at one
+  CRF from the size of the miss. Looked at the page in headless Chrome (build/night/look/page-top.png): the
+  page-ref's layout holds without its two Google font links; at CRF 35 the hatching is soft but a fight reads.
