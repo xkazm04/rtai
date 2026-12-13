@@ -57,7 +57,8 @@ duel ran tick for tick the same as with it off. Journal: `docs/night/2026-12-12/
   the gang's leap; decisions; the per-boss outline reports.
 - 099579144 this report and the journal's close.
 - b569cbfd3 Servo's drone calls open the racks (`ServoWingPose`, split out of `ServoStrike`).
-- The last commit: on the throne King rises into his gesture; the report's final numbers.
+- c13e2742e on the throne King rises into his gesture.
+- The last commit: the report's final status.
 
 Tried and replaced:
 - King's slam wind-up at full scale drew him 1.6 times his standing height: re-packed at 0.88.
@@ -152,20 +153,22 @@ built), and a later run leaked Krump's phase 3 into phase 1; the fixes are in th
 
 ## Digests, lint, unit, scenarios
 
+All on the final code tree (c13e2742e):
 - Digests: none moved. `node tools/tests/run_scenarios.mjs --changed=main`: 37 scenarios, 37
-  passed (00:33, tree 9e417ac75). The full 71-scenario suite was not run: the machine sat at
-  94-100 % CPU through the close and each Godot launch waited minutes for a slot.
-- Unit: `node tools/tests/run_unit.mjs --changed=main`: 305 passed, 0 failed (00:19, tree
-  9e417ac75). The full suite was not run, so the three known city DLL failures were not in the set.
-  After that run only Servo's call pose and a parameter of King's pose placement changed:
-  `--select=test_servo_poses,test_servo_windups,test_king_blow_poses,test_king_pose_card`
-  19 passed, 0 failed (00:37); after the throne rise the two King files again, 11 passed (00:42).
-- Lint: all 22 checks pass (the full lint in the hook of abce4c066; the staged lint of 9e417ac75:
-  21 of 21). Tool tests: the 8 tests of `tools/bossart/` run in lint's tool-tests.
+  passed (00:57; the same 37 of 37 at 00:33 on 9e417ac75).
+- Unit: `node tools/tests/run_unit.mjs --changed=main`: 307 passed, 0 failed (00:47).
+  The full suite, `node tools/tests/run_unit.mjs`: 6806 passed, 3 failed, 4 skipped (01:05). The 3
+  are the known old-DLL failures and no others: `test_city_cop_fire`
+  (`test_told_rounds_are_bit_exact_native_vs_reference`) and two of `test_city_police_run`
+  (`test_600_ticks_write_a_valid_file`, `test_the_same_seed_gives_the_same_record`).
+- Lint: `node tools/lint/lint.mjs`: all 22 checks pass over 3341 GDScript files (00:50); the 8
+  tests of `tools/bossart/` run in its tool-tests.
 - Filmed with the flag on and off at the same seed: King (from phase 2), Krump, Servo, the
   general: the same blows, hp and Rivet hp at the last tick on both sides.
+- The machine sat at 94-100 % CPU from 00:17 to 00:44 (ten lanes closing): Godot launches waited
+  minutes for the governor, which is why the last two changes were verified by select runs first.
 
-## Takes worth two minutes (`C:\Users\kazda\kiro\gtai-masters\n39\bossart\`, best first; `frames.json` indexes all 21)
+## Takes worth two minutes (`C:\Users\kazda\kiro\gtai-masters\n39\bossart\`, best first; `frames.json` indexes all 23)
 
 1. `king_foot_before_LEFT_after_RIGHT_slam_sweep_crush_toss_shrug_48ppm.mp4` (13 s).
 2. `krump_before_LEFT_after_RIGHT_charge_cross_stomp_48ppm.mp4` (8 s).

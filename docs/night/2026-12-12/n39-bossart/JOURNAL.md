@@ -188,3 +188,7 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
   bigger from the hem up (`KingBlowPoses.RIDE_GROW`): he rises into it. Filmed from phase 1
   (700 ticks, seed 1): the megaphone, the T and the raised arm now clear the car's roof line.
   Meter: shunt / ram 0.156 -> 0.169, spin / volley 0.112 -> 0.142. Still the weakest phase.
+- Final checks on the last code tree (c13e2742e): scenarios `--changed=main` 37 of 37 (00:57);
+  unit `--changed=main` 307 passed (00:47); the full unit suite 6806 passed, 3 failed, 4 skipped
+  (01:05; the 3 known old-DLL city tests and no others); full lint 22 of 22 (00:50).
+- Takes and meter sheets deleted from `build/n39` (1.7 GB -> 0.3 GB); keepers are in masters.
