@@ -26,6 +26,8 @@ var aim: Vector2 = Vector2.RIGHT
 var cooldown_until: int = 0
 ## The strike drawing to hold through the first ticks of a recovery ("" = none).
 var struck_pose: StringName = &""
+var lands_at: int = -1  # the tick its first attack is due to reach Rivet (NewFoePace)
+var attack_no: int = 0  # counts its wind-ups, so a watcher can tell two attacks apart
 ## The tick being stepped (resync writes it before every step).
 var now: int = -1
 
@@ -48,7 +50,17 @@ func interrupt(tick: int, h: Fighter, mind: SquadMind) -> void:
 	mind.agent.enter(EnemyAgent.State.ENGAGE)
 	phase = P_STALK
 	pose = WALK
+	lands_at = -1
 	cooldown_until = maxi(cooldown_until, tick + SimClock.TICK_RATE / 2)
+
+
+## True (and booked) when a first attack arriving `eta` ticks from now keeps the new kinds'
+## gap from each other's blows (NewFoePace).
+func book(arena: CombatArena, h: Fighter, eta: int) -> bool:
+	if not NewFoePace.clear(arena, h, arena.tick + eta):
+		return false
+	lands_at = arena.tick + eta
+	return true
 
 
 func attacking() -> bool:
@@ -69,6 +81,7 @@ func begin(next: int, tick: int, ticks: int) -> void:
 ## The wind-up every attack starts with: planted, the squad's WINDUP state, the tell announced.
 func wind_up(next: int, ticks: int, mind: SquadMind, h: Fighter, arena: CombatArena) -> void:
 	begin(next, arena.tick, ticks)
+	attack_no += 1
 	aim = h.pos.direction_to(arena.rivet.pos)
 	mind.agent.vel = Vector2.ZERO
 	mind.agent.enter(EnemyAgent.State.WINDUP, ticks)
@@ -123,11 +136,31 @@ func wait_out(mind: SquadMind, tick: int) -> void:
 func roam(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap, ring: float) -> void:
 	var pit: EnemyPit = arena.squad_ai.pit
 	var e: EnemyAgent = mind.agent
+	var want: Vector2
+	if not e.sees:
+		want = mind.walk_to(pit.rivet_pos, map)
+	elif pit.tactics != null and NewFoes.takes_slot(e.arch.id):
+		want = pit.tactics.strafe(e, pit, ring)  # n39 squad: its slot round Rivet
+	else:
+		want = EnemyBrain.strafe(e, pit.rivet_pos, ring)
+	walk(mind, h, arena, map, want)
+
+
+## Between attacks, with nowhere to go: stands and faces Rivet.
+func stand(mind: SquadMind, h: Fighter, arena: CombatArena) -> void:
+	pose = WALK
+	mind.agent.vel = Vector2.ZERO
+	mind.agent.state = EnemyAgent.State.ENGAGE
+	h.facing = h.pos.direction_to(arena.rivet.pos)
+
+
+## One tick of walking at velocity `want` (kept off its mates and out of the props).
+func walk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap, v: Vector2) -> void:
+	var pit: EnemyPit = arena.squad_ai.pit
+	var e: EnemyAgent = mind.agent
+	var want: Vector2 = v
 	pose = WALK
 	e.state = EnemyAgent.State.ENGAGE
-	var want: Vector2 = (
-		EnemyBrain.strafe(e, pit.rivet_pos, ring) if e.sees else mind.walk_to(pit.rivet_pos, map)
-	)
 	want += EnemyMotor.separation(e, pit.agents, pit, EnemyMotor.SEPARATION_GAP_M, true)
 	EnemyMotor.steer(e, want, pit.rivet_pos, pit)
 	h.pos = keep_out(arena, slide(arena, map, h.pos, e.pos), h.radius_m)

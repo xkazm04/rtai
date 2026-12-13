@@ -99,6 +99,29 @@
       ],
       "type": "object"
     },
+    "pace": {
+      "additionalProperties": false,
+      "properties": {
+        "gap_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "pair_rad": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "pair_wait_s": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "gap_s",
+        "pair_rad",
+        "pair_wait_s"
+      ],
+      "type": "object"
+    },
     "pouncer": {
       "additionalProperties": false,
       "properties": {
@@ -327,6 +350,7 @@
   "required": [
     "doc",
     "lobber",
+    "pace",
     "pouncer",
     "schema",
     "winch"

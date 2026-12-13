@@ -241,3 +241,101 @@ The game's bot, 6 waves, flag off -> on at `b2a61b2e7`: seed 1 138 -> 100 hp; se
 
 `run_unit.mjs --changed=main` after the fix (`b2a61b2e7`): 2265 passed, 0 failed. Masters were filmed one commit before the
 fix; the contact sheets I looked at show no frozen kind. Not re-filmed after it.
+
+# Round 2
+
+## R2 cycle 1 (01:25 - 02:15): the kinds next to the other nine lanes
+
+Ran and filmed the gauntlet and the mixed lab under `--n39=on --stance=on` (32 and 48 px/m).
+
+**What holds.** The impact layer treats the kinds as the robots they are (`HitSpray.robot` asks
+`machine`): a round on a pouncer throws the flare and the spark fan, the kill is the robot type
+death with plating left on the ground. The souls' fear leaves them alone (`SoulDread.fears`
+skips machines) and a soul answer after a perfect parry lands on a pouncer and kills it like any
+foe (seen at 4.2 s in the parry take: Tonnage's stamp under Rivet, the pouncer in pieces). Rivet's
+parry beat plays on their blows: they go through `FoeAttacks.strike_hit`, so `duel.parried` fires.
+
+**What broke, verified in code, and the fix.**
+1. *The squad's slots and my brains did fight over a body.* `SquadSlots.steerable` is true for
+   every kind without a signature, so all three were given a bearing round Rivet that none of
+   them walked to: a place on the circle taken from a cop. Now only the pouncer takes a slot and
+   walks to it (`pit.tactics.strafe`); the winch and the lobber are left out (one hook line in
+   `squad_slots.gd`).
+2. *Under `--stance` a blow costs three times its row* (`stance.json blow_k` 3 for every
+   parryable blow: the lab's rule that a blow he fails to read hurts). Round 1 measured without
+   it. A pounce is 18 hp and the punch 24 of his 100. The game's bot, which reads none of the
+   tells, died in the mixed lab in 12 s (haul punch 48, swat 21, pounce 18 of the 100) and in
+   wave 3 of the gauntlet at seed 3 (with `--new-foes=off` it clears 5 waves for 116 hp). Not
+   tuned tonight: the rows keep their ratio to the cast (claw 3.6, baton 2.4 before the factor);
+   whether it is fair is item 3's question (a bot that answers late).
+3. *Two blows could arrive on the same tick* (two pouncers on one token each). `NewFoePace`: no
+   two first attacks are due inside 0.65 s of each other; a pouncer with a mate circles away
+   from it and holds its leap until the two stand 1 rad apart (2.5 s at most).
+4. The lab pilot watched only the nearest new kind; it now answers the blow that is due first.
+   The tally says who hurt him (`by`: hp per weapon id).
+
+**Lab, pair of pouncers, seed 3, `--n39=on --stance=on`, 40 s** (hits of leaps):
+
+| answer | before the pace (0.45 s gap, pilot on the nearest) | now (0.65 s, pilot on the most urgent) |
+|---|---|---|
+| ignores | dead at 14 s (6 of 6) | not rerun |
+| holds the guard up | dead at 30 s (6 of 14) | dead at 31 s (6 of 14) |
+| sidesteps the lock | 6 of 13, 108 hp | 1 of 12, 18 hp, 5 kills |
+| rolls | 5 of 12, 90 hp | 1 of 12, 18 hp, 5 kills |
+| parries | 0 of 7, 6 kills | 0 of 7, 6 kills |
+
+## R2 cycle 2 (02:00 - 02:15): the paint
+
+The director's decision: brighten the cards. Measured the three bodies first: all warm (hue
+15-60), saturation about 0.35, the winch's median value 0.28. `tools/art/new_foe_grade.py`
+re-paints the warm body plates only (ink lines, steel and shapes untouched): **pouncer white,
+winch yellow, lobber green**. Looked at the cells (the first green was neon and took the
+canisters and the arm: narrowed to the saturated plates and toned down) and at a 32 px/m take
+under `--n39=on` (`c2_paint_32`): each kind is told from the blue cops, from copper Rivet and
+from the other two at a glance. The first take showed no change at all: a game run does not
+re-import a changed png; `godot --headless --import` first. The unpainted round-1 cards are in
+`gtai-masters/n39/foes/art/`.
+
+## R2 cycle 3 (02:15 - 02:45): a place in the wave, and ground of their own
+
+**Verified first.** `NewFoeWaves.mix` replaced the composer's last picks whatever they were, so a
+winch could arrive in a wave of pistols only (nothing to be dragged into) and a lone pouncer was
+one more body. Both brains took any ground: the winch strafed its ring, the lobber stopped
+wherever it lost sight of Rivet.
+
+**Built.**
+- *Waves* (`new_foe_waves.gd`): pouncers come as a pair (wave 2); the winch (wave 3) takes a
+  gunman's place, keeps the batons and turns gunmen into riot cops until the wave has 2 melee
+  members; the lobber (wave 4) takes a melee member's place and keeps 3 shooters. From wave 6 two
+  units come together in turn, from wave 9 all three, a second pair from wave 12, 6 bodies at
+  most. A boss wave is left alone (round 1 put two kinds beside Torque in wave 5).
+- *The winch's ground* (`NewFoeGround.behind_line`): behind the melee members still walking at
+  Rivet, on their bearing, so the reel drags him into the batons. Alone it holds its ring as
+  before. It is slow (1.8 m/s): it keeps a place behind a line it arrived with, it does not
+  race round the street to one.
+- *The lobber's den* (`NewFoeGround.den_box`): the nearest prop that hides it from Rivet inside
+  its range; it shuffles round the prop as he moves and lobs over it. Cover is no answer to it
+  and a gun is no answer to it: he has to walk round. No prop in range: its ring as before.
+- *Pace* (cycle 1) is what keeps the three fair together.
+
+Tests: `test_new_foe_ground` (4), `test_new_foe_seams` (5), the wave tests in `test_new_foes`
+(pairs, a line for every winch, gunmen for every lobber on 3 seeds x 13 waves, boss rosters
+untouched). 55 tests of the new kinds pass.
+
+First look at the result (seed 3, the game's bot, `--n39=on --stance=on`): it clears waves 1-4
+(before: dead in wave 3) for 104 hp, 36 of it two pounces. One seed: the 20-seed batch is next.
+
+## R2 cycle 4 (02:45 - ): a bot that answers late, like a person
+
+Round 1's one-line attempt made the game's bot roll on the wind-up, before the lock, and play
+worse. `FoeReaderPilot` wraps the game's bot instead: it plays as that bot plays and lays an
+answer over its input only when a cue a player can see has shown (`FoeReaderCue`: the lock of a
+leap or a hook, a canister leaving the scoop, a close blow's wind-up, the hook biting). It reacts
+10-20 ticks after the cue (0.17-0.33 s), misses 15 % of cues outright, steps off the line
+keeping the side it was already moving to, rolls when the blow is under 9 ticks away, walks off
+a landing spot, rolls out of a reel. `reader-parry` raises the guard about 4 ticks before the
+blow, 5 early or late (so some are plain blocks and some land). The brains now refine `lands_at`
+at the launch (the leap's and the hook's real length), so the parry bot times the blow a player
+sees, not the one booked at the wind-up.
+`tools/film/foe_lab_batch.mjs` runs the waves on many seeds (off | ignore | reader | parry),
+one run at a time, resumable.

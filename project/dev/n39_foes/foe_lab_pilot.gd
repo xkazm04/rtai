@@ -48,10 +48,11 @@ func sample(tick: int) -> TickInput:
 	var armed: bool = _arena.gun != null and _arena.rivet.weapon != &""
 	var stand: float = STAND_M if armed else MELEE_M
 	var move: Vector2 = to.normalized() if to.length() > stand else Vector2.ZERO
-	var brain: NewFoeBrain = NewFoes.brain_for(_arena, foe)
+	var threat: Fighter = _urgent(foe)
+	var brain: NewFoeBrain = NewFoes.brain_for(_arena, threat)
 	var guard_up: bool = answer == "guard"
 	if brain != null:
-		guard_up = guard_up or (answer == "parry" and _blow_in(brain, foe, me) <= PARRY_LEAD)
+		guard_up = guard_up or (answer == "parry" and _blow_in(brain, threat, me) <= PARRY_LEAD)
 		move = _evade(brain, me, move)
 		if answer == "roll" and _dodge_left == DODGE_TICKS - 1:
 			buttons |= _bit(&"roll")
@@ -120,6 +121,18 @@ func _blow_in(brain: NewFoeBrain, foe: Fighter, me: Vector2) -> int:
 	if brain.pose == NewFoeBrain.TELL_B and not _reeling(brain):
 		return brain.until - _arena.tick
 	return 1000
+
+
+## The new kind whose first attack is due soonest (the one to answer now); `foe` when none is.
+func _urgent(foe: Fighter) -> Fighter:
+	var best: Fighter = foe
+	var soonest: int = 1 << 30
+	for h: Fighter in _arena.hostiles:
+		var brain: NewFoeBrain = NewFoes.brain_for(_arena, h) if h.alive() else null
+		if brain != null and brain.lands_at >= _arena.tick and brain.lands_at < soonest:
+			soonest = brain.lands_at
+			best = h
+	return best
 
 
 func _nearest(me: Vector2) -> Fighter:

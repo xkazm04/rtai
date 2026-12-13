@@ -47,27 +47,67 @@ func test_the_default_waves_never_hold_a_new_kind() -> void:
 
 func test_the_flag_gives_them_places_and_keeps_the_wave_its_size() -> void:
 	var composer: GauntletComposer = GauntletComposer.shipped(RngRegistry.new(5))
-	var sizes: Array[int] = []
-	var firsts: Array[StringName] = []
-	for wave: int in range(1, 13):
-		var composed: Array[StringName] = composer.compose(wave)
-		sizes.append(composed.size())
-		firsts.append(composed[0])
+	var base: Array[Array] = []
+	for wave: int in range(1, 15):
+		base.append(composer.compose(wave))
 	LaunchArgs.parse(["--new-foes=on"])
-	for wave: int in range(1, 13):
+	for wave: int in range(1, 15):
 		var roster: Array[StringName] = composer.compose(wave)
 		var plan: Array[StringName] = NewFoeWaves.plan(wave)
-		assert_eq(roster.size(), sizes[wave - 1], "wave %d size" % wave)
+		assert_eq(roster.size(), base[wave - 1].size(), "wave %d size" % wave)
+		if wave % composer.boss_every == 0:
+			assert_eq(roster, base[wave - 1], "a boss wave is left alone (wave %d)" % wave)
+			continue
 		for id: StringName in NewFoes.KINDS:
 			assert_eq(roster.count(id), plan.count(id), "wave %d %s" % [wave, id])
-		if wave % composer.boss_every == 0:
-			assert_eq(roster[0], firsts[wave - 1], "the boss keeps its place")
 	assert_eq(NewFoeWaves.plan(1), [] as Array[StringName])
-	assert_eq(NewFoeWaves.plan(2), [NewFoes.POUNCER] as Array[StringName])
+	assert_eq(NewFoeWaves.plan(2), [NewFoes.POUNCER, NewFoes.POUNCER] as Array[StringName])
 	assert_eq(NewFoeWaves.plan(3), [NewFoes.WINCH] as Array[StringName])
 	assert_eq(NewFoeWaves.plan(4), [NewFoes.LOBBER] as Array[StringName])
-	assert_eq(NewFoeWaves.plan(5).size(), 2)
+	assert_eq(NewFoeWaves.plan(6), [NewFoes.WINCH, NewFoes.LOBBER] as Array[StringName])
+	assert_eq(NewFoeWaves.plan(7).size(), 3, "two units from wave 6: the lobber and a pair")
+	assert_eq(NewFoeWaves.plan(9).size(), 4, "all three from wave 9")
 	assert_eq(NewFoeWaves.plan(40).size(), NewFoeWaves.MAX_NEW)
+
+
+func test_each_kind_arrives_with_the_company_its_question_needs() -> void:
+	var roster: EnemyRoster = EnemyRoster.shipped(EnemyRoster.TABLE, true)
+	for id: StringName in NewFoeWaves.MELEE:
+		assert_true(roster.archetype(id).weapon.melee, "%s is a melee kind" % id)
+	assert_false(roster.archetype(NewFoeWaves.GUN_KIND).weapon.melee)
+	LaunchArgs.parse(["--new-foes=on"])
+	for seed: int in [1, 5, 9]:
+		var composer: GauntletComposer = GauntletComposer.shipped(RngRegistry.new(seed))
+		for wave: int in range(2, 15):
+			var got: Array[StringName] = composer.compose(wave)
+			var melee: int = 0
+			var guns: int = 0
+			for id: StringName in got:
+				melee += int(NewFoeWaves.MELEE.has(id))
+				guns += int(not NewFoeWaves.MELEE.has(id) and not NewFoes.is_kind(id))
+			var where: String = "seed %d wave %d: %s" % [seed, wave, got]
+			assert_ne(got.count(NewFoes.POUNCER), 1, "pouncers come in pairs, " + where)
+			if got.has(NewFoes.WINCH):
+				assert_gte(melee, NewFoeWaves.LINE, "a line for the winch, " + where)
+			if got.has(NewFoes.LOBBER):
+				assert_gte(guns, NewFoeWaves.GUNS, "gunmen with the lobber, " + where)
+
+
+func test_a_kill_pays_the_kinds_own_tier_under_the_flag() -> void:
+	var composer: GauntletComposer = GauntletComposer.shipped(RngRegistry.new(5))
+	assert_false(composer.scoring_tiers().has(NewFoes.WINCH), "flag off: the tiers as they were")
+	LaunchArgs.parse(["--new-foes=on"])
+	var tiers: Dictionary[StringName, int] = composer.scoring_tiers()
+	var roster: EnemyRoster = EnemyRoster.shipped(EnemyRoster.TABLE, true)
+	for id: StringName in NewFoes.KINDS:
+		assert_eq(tiers[id], roster.archetype(id).tier, "%s pays its enemies.json tier" % id)
+	assert_gt(tiers[NewFoes.WINCH], tiers[&"patrol_cop"])
+
+
+func test_a_roster_with_a_boss_is_never_touched() -> void:
+	LaunchArgs.parse(["--new-foes=on"])
+	var roster: Array[StringName] = [GauntletComposer.BOSS, &"patrol_cop", &"patrol_cop"]
+	assert_eq(NewFoeWaves.mix(roster, 7), roster)
 
 
 func test_the_card_draws_the_pose_the_brain_is_in() -> void:

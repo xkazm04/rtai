@@ -23,6 +23,13 @@ static func is_kind(id: StringName) -> bool:
 	return id == POUNCER or id == WINCH or id == LOBBER
 
 
+## True for a kind that walks to the squad's slot round Rivet (--squad-tactics): the pouncer, so
+## a pair comes from two sides. The winch and the lobber choose their own ground and take no
+## bearing from the cops.
+static func takes_slot(id: StringName) -> bool:
+	return id == POUNCER
+
+
 ## The brain of squad member `mind` (made on first use; null for every other kind).
 static func brain_of(mind: SquadMind) -> NewFoeBrain:
 	if mind == null or not is_kind(mind.agent.arch.id):

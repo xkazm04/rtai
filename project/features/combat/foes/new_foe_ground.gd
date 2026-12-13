@@ -1,0 +1,82 @@
+class_name NewFoeGround
+extends RefCounted
+## n39 foes: the ground the winch and the lobber choose, so each stands where its question
+## matters. The winch stands behind the wave's melee line as Rivet sees it: the reel drags him
+## into the batons that are walking at him. The lobber stands behind a prop that hides it from
+## him, inside its range: the arc needs no sight, so cover is no answer to it and he has to come
+## round. Neither takes a slot from the squad (NewFoes.takes_slot).
+
+## A melee mate closer to Rivet than this is on him already: no line to stand behind.
+const LINE_NEAR_M: float = 2.5
+## The winch stands this far behind the line's middle.
+const LINE_BACK_M: float = 1.6
+## How hard a kind walks the arc to a bearing (its full walk from half a radian off).
+const ARC_GAIN: float = 2.0
+
+
+## Where the winch wants to stand: on the bearing of the melee mates still walking at Rivet,
+## behind them, `ring`..`far` metres from him. INF with no such line.
+static func behind_line(e: EnemyAgent, pit: EnemyPit, ring: float, far: float) -> Vector2:
+	var sum: Vector2 = Vector2.ZERO
+	var n: int = 0
+	for o: EnemyAgent in pit.agents:
+		if o == e or not o.alive() or not o.melee() or NewFoes.is_kind(o.arch.id):
+			continue
+		if o.pos.distance_to(pit.rivet_pos) > LINE_NEAR_M:
+			sum += o.pos
+			n += 1
+	if n == 0:
+		return Vector2.INF
+	var to: Vector2 = sum / n - pit.rivet_pos
+	if to.length() < 0.5:
+		return Vector2.INF
+	return pit.rivet_pos + to.normalized() * clampf(to.length() + LINE_BACK_M, ring, far)
+
+
+## The velocity that takes `e` to `spot` round Rivet: along the ring to the spot's bearing and in
+## or out to its distance (a smooth arc, never through him).
+static func to_spot(e: EnemyAgent, pit: EnemyPit, spot: Vector2) -> Vector2:
+	var from: Vector2 = e.pos - pit.rivet_pos
+	var want: Vector2 = spot - pit.rivet_pos
+	if from.length() < 0.01:
+		return Vector2.ZERO
+	var out: Vector2 = from.normalized()
+	var radial: float = clampf(want.length() - from.length(), -1.0, 1.0)
+	var turn: float = angle_difference(from.angle(), want.angle())
+	var along: float = clampf(turn * ARC_GAIN, -1.0, 1.0)
+	return (out * radial + Vector2(-out.y, out.x) * along).limit_length(1.0) * e.arch.speed_mps
+
+
+## The spot behind `box` that hides a lobber from Rivet, `lo`..`hi` metres from him (INF when
+## the box does not hide it or stands outside that band).
+static func den_spot(box: Rect2, e: EnemyAgent, pit: EnemyPit, lo: float, hi: float) -> Vector2:
+	var spot: Vector2 = EnemySenses.cover_spot(box, pit.rivet_pos, e.radius())
+	if not spot.is_finite() or not EnemySenses.covers(spot, pit.rivet_pos, box, pit.cover):
+		return Vector2.INF
+	var range_m: float = spot.distance_to(pit.rivet_pos)
+	return spot if range_m >= lo and range_m <= hi else Vector2.INF
+
+
+## The lobber's den: the prop with the nearest such spot that no mate holds (a cop in cover, or
+## anything standing on it). An empty Rect2 when the street offers none.
+static func den_box(e: EnemyAgent, pit: EnemyPit, lo: float, hi: float) -> Rect2:
+	var best: Rect2 = Rect2()
+	var best_d: float = INF
+	var taken: Array[Vector2] = pit.claims(e)
+	for o: EnemyAgent in pit.agents:
+		if o != e and o.alive():
+			taken.append(o.pos)
+	for box: Rect2 in pit.cover:
+		var spot: Vector2 = den_spot(box, e, pit, lo, hi)
+		var d: float = e.pos.distance_to(spot) if spot.is_finite() else INF
+		if d < best_d and not _claimed(spot, taken):
+			best = box
+			best_d = d
+	return best
+
+
+static func _claimed(spot: Vector2, taken: Array[Vector2]) -> bool:
+	for t: Vector2 in taken:
+		if t.distance_to(spot) < 1.0:
+			return true
+	return false

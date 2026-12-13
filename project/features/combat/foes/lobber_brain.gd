@@ -13,6 +13,8 @@ const P_SWAT: int = 11
 const SCOOP_M: float = 0.6
 ## Rivet counts as standing still under this many metres a tick.
 const STILL_M: float = 0.02
+## It stands once it is this close to its den spot.
+const DEN_STOP_M: float = 0.35
 
 var target: Vector2 = Vector2.ZERO
 ## The canister in the air: from, to, and the ticks it left and lands (-1 = none).
@@ -22,6 +24,8 @@ var shell_began: int = -1
 var shell_lands: int = -1
 ## It was parried and is on its way back to the lobber.
 var shell_back: bool = false
+## The prop it hides behind (no area = none chosen; NewFoeGround).
+var den: Rect2 = Rect2()
 var _still: int = 0
 var _rivet_was: Vector2 = Vector2.INF
 
@@ -63,13 +67,11 @@ func _watch(rivet: Fighter) -> void:
 func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -> void:
 	var e: EnemyAgent = mind.agent
 	var dist: float = h.pos.distance_to(arena.rivet.pos)
-	if e.sees or dist > row.num("ring_m") + 1.0:
-		roam(mind, h, arena, map, row.num("ring_m"))
-	else:
-		pose = WALK
-		e.vel = Vector2.ZERO
-		e.state = EnemyAgent.State.ENGAGE
-		h.facing = h.pos.direction_to(arena.rivet.pos)
+	if not _denned(mind, h, arena, map):
+		if e.sees or dist > row.num("ring_m") + 1.0:
+			roam(mind, h, arena, map, row.num("ring_m"))
+		else:
+			stand(mind, h, arena)
 	if not arena.rivet.alive():
 		return
 	if e.sees and dist <= row.num("swat_m"):
@@ -77,11 +79,35 @@ func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap)
 		pose = TELL_B
 		arena.announce_tell(e.arch.alt_weapon.id)
 	elif e.token and shell_lands < 0 and arena.tick >= _ready_at(e):
-		if dist >= row.num("lob_min_m") and dist <= row.num("lob_max_m"):
+		var eta: int = row.ticks("windup_s") + row.ticks("flight_s")
+		var in_range: bool = dist >= row.num("lob_min_m") and dist <= row.num("lob_max_m")
+		if in_range and book(arena, h, eta):
 			wind_up(P_WIND, row.ticks("windup_s"), mind, h, arena)
 			pose = TELL_A
 			target = _lead(arena)
 			arena.announce_tell(e.arch.weapon.id)
+
+
+## Walks to (or stands in) its den behind a prop: true when the street offers one. It keeps the
+## prop it chose while that prop still hides it inside its range.
+func _denned(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -> bool:
+	var pit: EnemyPit = arena.squad_ai.pit
+	var e: EnemyAgent = mind.agent
+	var lo: float = row.num("lob_min_m") + 1.0
+	var hi: float = row.num("lob_max_m") - 1.0
+	var spot: Vector2 = Vector2.INF
+	if den.has_area():
+		spot = NewFoeGround.den_spot(den, e, pit, lo, hi)
+	if not spot.is_finite():
+		den = NewFoeGround.den_box(e, pit, lo, hi)
+		spot = NewFoeGround.den_spot(den, e, pit, lo, hi) if den.has_area() else Vector2.INF
+	if not spot.is_finite():
+		return false
+	if h.pos.distance_to(spot) > DEN_STOP_M:
+		walk(mind, h, arena, map, mind.walk_to(spot, map))
+	else:
+		stand(mind, h, arena)
+	return true
 
 
 ## Where the canister is meant to land: lead_k of the way Rivet will have walked by then, so a
@@ -134,7 +160,7 @@ func _shell(mind: SquadMind, h: Fighter, arena: CombatArena) -> void:
 			if h.alive():
 				rest(P_STAGGER, STAGGER, row.ticks("parry_stagger_s"), mind, h)
 		return
-	if _batted(e, h, arena, radius):
+	if NewFoeStrike.bat(e, h, arena, shell_to, radius):
 		shell_back = true
 		shell_from = shell_to
 		shell_to = h.pos
@@ -144,20 +170,6 @@ func _shell(mind: SquadMind, h: Fighter, arena: CombatArena) -> void:
 	shell_lands = -1
 	@warning_ignore("return_value_discarded")
 	RivetBlast.burst(arena, shell_to, e.arch.weapon.id, h.id)
-
-
-## True when Rivet's parry (--stance) met the landing: he must be in the burst and face the lobber.
-func _batted(e: EnemyAgent, h: Fighter, arena: CombatArena, radius: float) -> bool:
-	var rivet: Fighter = arena.rivet
-	if not rivet.alive() or not rivet.exposed or not DuelParry.on(arena):
-		return false
-	if rivet.pos.distance_to(shell_to) > radius or not DuelParry.window_open(arena, h.pos):
-		return false
-	e.aim = h.pos.direction_to(rivet.pos)
-	arena.hit_dir = e.aim
-	arena.hit_at = rivet.pos
-	arena.damage(rivet, 0.0, e.id, e.arch.weapon.id, &"melee")
-	return DuelParry.turned(arena, e.id)
 
 
 ## The close answer to a rush: the arm cocks out to the side, then sweeps him away.

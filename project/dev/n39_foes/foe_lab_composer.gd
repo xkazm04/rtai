@@ -7,6 +7,8 @@ const LABS: Dictionary[String, Array] = {
 	"pouncers": [&"pouncer", &"pouncer"],
 	"winch": [&"winch"],
 	"lobber": [&"lobber"],
+	"winch_line": [&"winch", &"riot_cop", &"riot_cop"],
+	"lobber_guns": [&"lobber", &"patrol_cop", &"patrol_cop", &"patrol_cop"],
 	"mixed": [&"pouncer", &"winch", &"lobber", &"riot_cop", &"patrol_cop", &"patrol_cop"],
 }
 

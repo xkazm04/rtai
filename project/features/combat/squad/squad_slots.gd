@@ -111,6 +111,8 @@ static func steerable(e: EnemyAgent, roster: EnemyRoster) -> bool:
 	var a: EnemyRoster.Archetype = e.arch
 	if a.speed_mps <= 0.0 or a.id == &"shield_robot" or a.weapon.id in OWN_GROUND:
 		return false
+	if NewFoes.is_kind(a.id):  # n39 foes: only the pouncer walks to a slot
+		return NewFoes.takes_slot(a.id)
 	if a.sig == null or not FoeSig.on(roster, a.id):
 		return true
 	return a.sig.kind == &"charge" or a.sig.kind == &"shift"
