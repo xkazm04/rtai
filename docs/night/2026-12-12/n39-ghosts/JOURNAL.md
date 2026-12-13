@@ -845,3 +845,18 @@ closing one for the first frames; after, only the closing ring (frames diverge f
 tick on, by that ring only). `r4-one-ring-before-after.mp4` (crop, half speed),
 `r4-one-ring-stills.png`. In a duel the same rule holds (the duel beat's second ring was this
 one when a refund brought a soul back); the chain round the boss is not a ring on Rivet and stays.
+
+## R4 step 5 (19:05-19:40): the next weakness, Dent's car bomb in real waves
+
+With the cars now under the umbrella, Dent alone (`--soul-eager`, `--n39=on --stance=on
+--warm-kills=on`, cars implied), seeds 3, 4, 5: 14, 13, 17 presses, **0 cars blown** (round 2
+without the umbrella's cars: 1 in 21). The bot already values a car on the lane
+(`GhostDeployBotSpot._car_worth`), so I asked the street, not the bot: the soul log's press line
+now carries the nearest live car's distance from Rivet and the hostiles within Dent's blast
+radius (4.5 m) of it (`SoulTakeLog._cars`, dev). Seeds 3 and 4, 27 presses: a car within his
+8 m reach on 7 presses, with nobody beside it every time; bodies by a car on 2 presses (4 and
+3), both times that car 11.4 m away. So the cars sit at the curbs (two a segment, y 4.7-4.9 m,
+none in some segments) and the fights in the road: the car bomb needs a player who takes the
+fight to a car on purpose, and the bot does not. Not this lane's to change: more cars is the
+vehicles lane's `street_cars` table, men holding a car as cover is the squad's. No game change;
+it goes to the report as a finding with the numbers.
