@@ -606,3 +606,50 @@ mid-tell 1818 px changed against the standing cell at 32 px/m (bar 300); idle (j
 (neck back, jaw up) and strike (tongs out) are three drawings. The row is merged into
 `evidence/n36/tells/tells.json`; `register.mjs --sync`: the snapper's `tells` passes (2 of 14,
 like the other three). `register.mjs --check`: 0 issues, 17 waivers (unchanged).
+
+## R3 step 4: the mixed waves on 20 seeds, final build (item 3's rerun)
+
+`node tools/film/foe_lab_batch.mjs --out=build/n39/r3/batch_r3.jsonl --seeds=1-20 --waves=6
+--configs=off,ignore,reader,reflex,parry` (waves 1-6, `--n39=on --stance=on --bot=average`;
+100 runs, 0 script errors; rows in `gtai-masters/n39/foes/r3_waves_20_seeds.jsonl`). The `off`
+rows were first checked against round 2's on two seeds: identical, as they must be.
+
+| config | survived | died in wave | hp lost median (mean) | hp to the new kinds (mean) | cues seen / answered / missed |
+|---|---|---|---|---|---|
+| off (`--new-foes=off`) | 10 of 20 | w3 1, w4 1, w5 8 | 136 (144) | 0 | - |
+| ignore (the game's bot) | 6 | w3 5, w5 4, w6 5 | 178 (179) | 70 | - |
+| reader (answers late, wary of the jaw) | 10 | w3 4, w5 4, w6 2 | 152 (156) | 35 | 326 / 264 / 50 |
+| reflex (the reader, rolls by the jaw) | 8 | w3 4, w5 4, w6 4 | 154 (161) | 38 | 314 / 252 / 46 |
+| parry reader | 6 | w3 4, w5 5, w6 5 | 171 (173) | 44 | 307 / 240 / 43 |
+
+Per seed: the reader loses less to the new kinds than the ignoring bot on 16 of 20 seeds
+(median 29 hp less) and less in all on 14 of 20. Flag on against off for the ignoring bot: more
+hp lost on 14 of 20 (median +39), 6 survivors against 10. By weapon (ignore -> reader, hp a run):
+pounce 38.5 -> 24.3, haul punch 15.1 -> 0.5, canister 4.1 -> 1.0, the snapper's strike 6.0 ->
+4.9 and its catch 4.3 -> 1.9; the reflex reader's catch is 8.4 (the snapper takes 10.6 a run from
+him against 6.8 from the wary one) and 4 of them die in wave 6 against 2.
+
+**What it says.** A late person who answers the tells ends six waves as often as with the kinds
+off (10 of 20), for about 16 hp more; one who ignores them dies more (6 of 20) and earlier (wave 3
+is the winch's, wave 6 the snapper's beside a pair). The snapper's question shows, modestly: the
+reflex reader takes 1.6 times its toll and dies twice as often in its wave. The parry reader again
+does no better than the bot overall (its guard is up with the wave's rounds still coming).
+
+**Against round 2's batch** (16 reader survivors, 10 ignoring): round 2's numbers predate its
+own last cycle (the lobber's den on real props, the reader's guard against close blows). A
+reader run over waves 1-5 only (`batch_r3_w5.jsonl`: 12 of 20 survive; dead in w3 x4, w5 x4;
+pounce 13.5 a run against round 2's 12.6) puts the drop before the snapper's wave: the extra deaths
+are in the winch's wave and the boss wave, with only 16 hp a run to the kinds, so most likely the
+reader's held guard (no fire while it is up) costs it time against the cops. Not chased: it is
+the bot's model of a person, not the game; noted in the report. The doubled pounce share of the
+six-wave run is wave 6's new pair.
+
+## R3 close
+
+Round-2 list: 1 done (round 2); 2 done (round 2); 3 done (round 2's bot, round 3's rerun on
+the final build); 4 as far as it goes honestly (tells pass for all four kinds; the matrix is
+captured for all four on all 14 weapons but unscored, since it needs a fresh judge; the other
+stages are named in the register's notes); 5 done (the snapper, finished, tuned to be steppable,
+filmed). Gate: lint 22 of 22 (commit hook), unit `--changed=main` 7050 / 0 / 2 skipped, scenarios
+`--changed=main` 63 passed, register 0 issues. REPORT.md rewritten for the whole night;
+`frames.json` rewritten best first.
