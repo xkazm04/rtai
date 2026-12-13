@@ -754,3 +754,12 @@ Fixed in `foe_lab.gd`: a named lab refuses to run with its kinds off (exit 2, "i
 --lab=pouncer needs --new-foes=on or --n39=on"), and `--bot` defaults to `average`. Checked: no flag
 -> exit 2 with that line; `--new-foes=on` alone (no `--bot`) -> the pouncers fight (12 hp of pounces
 in 10 s). `--lab=wave` with the kinds off stays valid (the batch's `off` config).
+
+## R4 close
+
+Final batch on the BotHand reader (six waves, 20 seeds, `r4_waves_20_seeds.jsonl`): off 14,
+ignore 9, reader 14, reflex 12 survive. The reader gives the kinds 50 hp a run against the ignoring
+bot's 80 (lower on 14 of 20). The snapper takes 17.1 a run from the reflex reader against 10.8, and
+wave-6 deaths are 4 against 2. Gate: lint 23/23; unit `--changed=int-n39` 7409 / 0 / 2 skipped;
+scenarios `--changed=int-n39` 45 passed; register 0 issues. REPORT.md has a `## Round 4` section,
+and frames.json has the round-4 takes on top.
