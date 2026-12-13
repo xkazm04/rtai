@@ -335,3 +335,14 @@ test('a later round\'s page: --section reads only that section of each report, -
   assert.equal(sectionText('# R\n## Round 3\n', /^Round 4\b/), null);
   assert.equal(await main(['--night=n9', `--out=${out}`, '--since=later'], { ...say(), here: n.root, tools }), 2);
 });
+
+test('readReport on round sections: an inline "Still weak:" list, a "still-weak" heading, sub-section titles as the gets, meta lines left out', () => {
+  const inline = readReport('# Round 4 (verdict)\n\nFresh session on `int-n39`. The owner approved every call. The parry lands on every boss now. The reel reads.\n\n**1. A thing.** Text.\n\n**Still weak:**\n- The King is slow.\n- The rim is thin.\n\n**Takes:** none\n');
+  assert.deepEqual(inline.weak, ['The King is slow.', 'The rim is thin.']);
+  assert.equal(inline.sources.weak, 'the "Still weak" list in the text');
+  const opening = readReport('# Round 4\n\nFresh session on `int-n39`. The owner approved every call. The parry lands on every boss now. The reel reads at play speed.\n');
+  assert.deepEqual(opening.got, ['The parry lands on every boss now.', 'The reel reads at play speed.'], 'who wrote it and the approvals are not what the player gets');
+  const subs = readReport('# Round 4 (the verdict)\n\n### Approved action 1: a pinned car is a fight on foot\n\ntext\n\n### Approved action 2: the traffic thins\n\ntext\n\n### The still-weak list\n\n- A box that holds.\n\n### See it\n\nx\n');
+  assert.deepEqual(subs.got, ['Approved action 1: a pinned car is a fight on foot', 'Approved action 2: the traffic thins']);
+  assert.deepEqual(subs.weak, ['A box that holds.']);
+});

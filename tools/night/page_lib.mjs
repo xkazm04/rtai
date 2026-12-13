@@ -102,11 +102,22 @@ export function splitCall(item) {
 
 const TITLE = {
   plays: /how\b.*\b(plays?|looks?|drives?|fights?)\b.*\bnow\b|\bnow against the base\b|against the base$/i,
-  weak: [/still (mediocre|wrong|weak|feels? wrong|looks? stupid)|feels wrong/i, /cannot be read|weakest|honest/i, /got wrong/i],
+  weak: [/still[- ](mediocre|wrong|weak|feels? wrong|looks? stupid)|feels wrong/i, /cannot be read|weakest|honest/i, /got wrong/i],
   calls: /^calls for the owner/i,
   design: /design note/i,
   landed: /^what landed/i,
 };
+
+/** The list after an inline "Still weak:" lead line (`**Still weak:**`, `Still weak, honestly ranked:`), for a
+ *  section that keeps it in its body; [] when there is none. */
+export function inlineWeak(md) {
+  const lines = String(md ?? '').replace(/\r\n/g, '\n').split('\n');
+  const i = lines.findIndex((l) => /^\s*\**\s*still[- ]weak\b[^\n]*[:.]\**\s*$/i.test(l));
+  if (i < 0) return [];
+  const rest = [];
+  for (const l of lines.slice(i + 1)) { if (/^#|^\*\*[^*]+\*\*/.test(l.trim()) && rest.some((x) => x.trim())) break; rest.push(l); }
+  return items(rest.join('\n'));
+}
 
 /** A bold lead-in paragraph (`**How it plays now against the base** (...): text`), for reports that keep it inline. */
 function boldBlock(md, re) {
@@ -121,7 +132,8 @@ export function tableRows(body) {
   return rows.slice(1).filter((r) => !r.every((c) => /^:?-+:?$/.test(c))).map((r) => plain(r.at(-1))).filter(Boolean);
 }
 
-const META = /^(Night n\d+|Head\b|Lane\b|Branch\b|Worktree\b|Flag\b|See it\b|Everything is behind|Round \d|Gate status|What is still mediocre is said)/i;
+// Who wrote it and on what, the approvals, the standing disclaimers: true of every lane, so never what the player gets.
+const META = /^(Night n\d+|Head\b|Lane\b|Branch\b|Worktree\b|Flag\b|See it\b|Everything (is behind|below is under)|Round \d|Gate status|What is still mediocre is said|Fresh session|A Claude|(Claude )?Opus \d|The owner approved|(Still )?nobody has played|Four approved actions|Seam:|Tooling, no game flag|and\b|\(|\d+\))/i;
 
 /** What a REPORT.md gives the page: {title, verdict, got, weak, calls, sources}. Verbatim but trimmed; `sources`
  *  says where each field came from, so the person editing lanes.json knows what to check. */
@@ -134,6 +146,7 @@ export function readReport(md, { maxItems = 4 } = {}) {
   const design = sectionOf(secs, TITLE.design);
   const landed = sectionOf(secs, TITLE.landed);
   const weak = TITLE.weak.map((re) => sectionOf(secs, re)).find(Boolean) ?? null;
+  const weakInline = weak ? [] : inlineWeak(md);
   const calls = sectionOf(secs, TITLE.calls);
   const sources = {};
   let got = [];
@@ -145,17 +158,23 @@ export function readReport(md, { maxItems = 4 } = {}) {
   else if (intro.length >= 2) { got = intro; sources.got = 'the report\'s opening paragraph'; }
   else if (design && items(design.body).length) { got = items(design.body); sources.got = `"${design.title}"`; }
   else if (landed) { got = tableRows(landed.body).length ? tableRows(landed.body) : items(landed.body); sources.got = `"${landed.title}"`; }
+  else {
+    // A section made only of sub-sections, one per approved action or weakness: their titles say what was done.
+    const heads = secs.filter((x) => x.level > 1 && /^(approved|weakness|\d+[.)]?\s)/i.test(x.title)).map((x) => plain(x.title));
+    if (heads.length) { got = heads; sources.got = 'the titles of the sub-sections'; }
+  }
   const subtitle = /^.*[:\u00b7]\s*(.+)$/.exec(h1)?.[1] ?? '';
   let verdict = '';
   if (subtitle && !/^(the )?report\b/i.test(subtitle.trim())) { verdict = plain(subtitle); sources.verdict = 'the report\'s title'; }
   else if (got.length) { verdict = firstSentence(got[0]); sources.verdict = `the first sentence of ${sources.got}`; }
   else if (design) { verdict = firstSentence(items(design.body)[0] ?? ''); sources.verdict = `"${design.title}"`; }
   if (weak) sources.weak = `"${weak.title}"`;
+  else if (weakInline.length) sources.weak = 'the "Still weak" list in the text';
   if (calls) sources.calls = `"${calls.title}"`;
   return {
     title: plain(h1), verdict,
     got: got.slice(0, maxItems).map((g) => trim(g, 300)),
-    weak: (weak ? items(weak.body) : []).slice(0, maxItems).map((g) => trim(g, 260)),
+    weak: (weak ? items(weak.body) : weakInline).slice(0, maxItems).map((g) => trim(g, 260)),
     calls: (calls ? items(calls.body) : []).filter((c) => !/^none\b/i.test(c)).map(splitCall).map(([q, r]) => [trim(q, 320), trim(r, 260)]),
     sources,
   };
