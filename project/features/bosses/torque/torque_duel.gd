@@ -18,6 +18,9 @@ static func watch(m: TorqueMoves, f: BossFight) -> void:
 	m.hurt_seen = f.body.hurt_tick
 	if f.brain != null:
 		m.ward.step(f, f.brain.seen, m.phrase.rebuffed or m.hopping(), venting)
+	m.reel.step(f)
+	@warning_ignore("return_value_discarded")
+	TorqueVentWalk.step(m, f)
 
 
 ## The breath and the step-in out of it (true = his feet were moved here this tick).

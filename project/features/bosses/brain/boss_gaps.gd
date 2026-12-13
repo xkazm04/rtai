@@ -29,7 +29,9 @@ var locks_over_2s: int = 0
 ## that fits Rivet's distance still on its cooldown (`cooldown`), a row free but the pick held
 ## (`held`: the boss script's holds_pick, a turn or a dash of the mover), or a row free and nothing
 ## started (`free`: the roll gave nothing).
-var idle_why: Dictionary[StringName, int] = {&"gap": 0, &"cooldown": 0, &"held": 0, &"free": 0}
+var idle_why: Dictionary[StringName, int] = {
+	&"gap": 0, &"cooldown": 0, &"held": 0, &"free": 0, &"dazed": 0
+}
 var _pos: Vector2 = Vector2.INF
 var _facing: Vector2 = Vector2.ZERO
 var _hp: float = -1.0
@@ -80,6 +82,8 @@ static func in_reach(f: BossFight, dist: float) -> bool:
 
 ## Why a boss free to act with Rivet at `dist` started nothing (see idle_why).
 static func why_idle(f: BossFight, dist: float) -> StringName:
+	if f.dazed > 0:
+		return &"dazed"  # n39 unify: a daze, Torque's vent, the intro's squaring up
 	if f.brain != null and f.t < BossPicker.gap(f):
 		return &"gap"
 	for id: StringName in f.spec.phases[f.phase].attacks:

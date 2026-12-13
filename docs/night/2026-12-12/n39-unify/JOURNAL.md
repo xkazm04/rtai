@@ -517,3 +517,81 @@ The bots' meaning of a win: `versus.mjs` cells now carry `clean` (wins with no d
 the wins when a won fight had one) and `back` (boss hp % given back a fight), and `life` counts what
 a death gave back; `numbers.mjs` adds `clean_downs` and `given_back_mean`. Under the stack a win with
 deaths means the last life took his phase from its start; in the lane column he keeps his damage.
+
+Re-measured once under the stack (`build/unify/r4/m1`, 18:28-19:11; `duel` and `humanduel` seeds 1-2,
+Torque seeds 1-4, `press` seed 1; all wins kept, 0 script errors), against round 3's stack column:
+
+| boss | `duel` r3 -> r4 | `humanduel` r3 -> r4 (wins, clean, ttk, deaths, taken) | `press` boss hp left r3 -> r4 |
+|---|---|---|---|
+| King | 50.1 -> 50.1 s | 2/2 (1 clean) 54.3 s 1 109 -> 2/2 (1 clean) 54.5 s 1 111 | 71 -> 100 % |
+| Servo | 49.5 -> 49.5 s | 2/2 (0 clean) 63.0 s 2 135 -> 2/2 (0 clean) 85.3 s 3 217 | 48 -> 100 % |
+| Torque | 61.5 -> 61.5 s | 4/4 (2 clean) 64.7 s 2 111 -> 4/4 (2 clean) 71.5 s 3 136 | 56 -> 87 % |
+| Kronk | 50.5 -> 50.5 s | 2/2 (1 clean) 54.0 s 1 93 -> 2/2 (1 clean) 75.3 s 2 148 | 56 -> 100 % |
+| Krump | 58.8 -> 58.8 s (seeds 1-2) | 2/2 (1 clean) 53.3 s 1 102 (r3 n39, s1-2) -> 2/2 (1 clean) 58.1 s 1 125 | 18 -> 95 % |
+
+The perfect defender never dies, so nothing moves for him. A person-like fight with a death now costs
+that phase again: Servo +22 s, Kronk +21 s, Torque +7 s; the resets gave back 12-28 % of his bar a
+death. The presser, who dies 7-9 times, now leaves the boss at 87-100 % (each death undoes his chip):
+the "win by attrition" is gone. Every `humanduel` fight is still won.
+
+## 3. Torque's reel and his sway (19:10-)
+
+Built (`features/bosses/torque/torque_reel.gd`, `torque_sway.gd`, hook lines in `torque_moves.gd`,
+`torque_duel.gd`, `boss_defence_own.gd`; Torque's row `perfect_hold_s` 0 -> 0.7):
+- `TorqueReel`: a perfect parry's hand-over (`BossDefenceOwn._reel_more`, as Kronk's) starts it. For
+  the row's 0.7 s his recovery is set back (RECOVER, punish window open, `BossDuelState` STAGGERED /
+  opened); the first 14 ticks he is driven back along the throw, facing frozen; no ward, no breath,
+  no hop and no tell can start inside a recovery anyway.
+- `TorqueSway`: in IDLE with Rivet within his keep + 1 m and nothing else moving him, he rocks
+  across the line at 1.1 m/s, swapping sides every 0.4 s (no drift; stateless).
+- `BossGaps.idle_why` gains `dazed` (telemetry only): a daze, his vent, the intro's squaring up were
+  counted as `free` before.
+
+Measured (stack, perfect defender `duel`, mean of seeds 1-4; base = round 4's reset cells, 61.5 s):
+- A, reel 0.9 m + the breath after it cut by the reel: 75.0 s, idle in reach 27-35 %; the person-like
+  bot 109.6 / 101.8 s on seeds 1-2. Worse: the rebuffed breath (he holds his ground and takes every
+  hit) was the bot's best window, and cutting it let him hop away sooner.
+- B, reel 0.5 m, no cut: 68.0 s. In a 21 s take the opening after a perfect parry grew 50 -> 76 ticks
+  and the boss lost 7.2 -> 10.8 hp in it, but the fight still lengthened.
+- C, B with his perfect parry costing stance x2: 62.7 s (breaks stay 3 a fight: one a phase).
+- The split of idle in reach (B): almost all of it is now `dazed` (his vent: 1.4 s x 3-5 overheats,
+  every hit x1.5 there, and the intro); standing with nothing to do (`free` + `gap` + `held`) is
+  18-45 ticks, 1.5-3 % of his free ticks in reach. The sway does what it should.
+- F, B plus "his breath step spent": from the reel until his next tell begins he cannot hop out of
+  Rivet's chain (`TorqueReel.winded`): 59.5 s (52.3 / 68.1 / 63.3 / 54.1), hp taken 13.8 (base 19.3).
+  This reads the brief's "breath step suppressed" as the hop back he takes to breathe. Extending to
+  seeds 1-8 and measuring a sway-only base (reel off) to decide.
+
+F over 8 seeds against a base measured the same way (reel off, `build/unify/r4/m7`): `duel` 61.8 ->
+59.2 s, hp taken 20.2 -> 16.4; `humanduel` seeds 1-4: 71.5 -> 77.0 s, 3 -> 3 deaths (noise-sized,
+a little worse for the late reader). The base run with the sway built in was tick-identical to the
+cells without it: **the sway never fired**. Between blows the brain's walk always strafes him (strafe
+0.7 at 7.5 m/s inside 7 m), so he is never still for the walk's reason; it is reverted (deleted).
+What does stand: with the `dazed` reason split out, his idle in reach is 23.4 % = 16.3 % dazed (his
+vent, 1.4 s x 3-5 a fight, and the 2 s intro) + 7.1 % standing (pinned on cover while strafing, the
+phrase's delayed beat, a turn). The vent is the big one, so his own move goes there:
+`TorqueVentWalk`: in the vent, with Rivet in reach, he staggers back out of his steam at 0.8 m/s,
+facing Rivet, still open to x1.5 hits; Rivet steps after him. Measuring F + the vent walk on 8 + 4
+seeds.
+
+F + the vent walk inside his reach band only (keep + 1 m): the dazed share fell 14.4 -> 12.1 %; the
+meter's "in reach" is any of his blows' bands (the cross reaches 3.8 m), so the walk now runs while
+Rivet is inside one of them (`BossGaps.in_reach`). Final cells (`m9`, duel seeds 1-8, humanduel 1-4)
+against the reel-off base (`m7`):
+
+| | base `duel` | final `duel` | base `humanduel` | final `humanduel` |
+|---|---|---|---|---|
+| ttk | 61.8 s | 61.3 s | 71.5 s | 72.4 s |
+| deaths | 0 | 0 | 3 | 3 |
+| hp taken | 20.2 | 16.3 | 135.6 | 154.1 |
+| idle in reach (stand + dazed) | 7.1 + 16.3 = 23.4 % | 6.8 + 9.4 = 16.2 % | 11.8 + 14.3 = 26.2 % | 2.4 + 9.1 = 11.5 % |
+
+Queued: humanduel seeds 5-8 for the final, and the reel off (vent walk on) over 8 + 8 seeds, to
+judge the reel alone.
+
+The reel alone (both arms with the vent walk, 8 + 8 seeds; off = `m11`, on = `m9` + `m10`):
+`duel` 62.2 -> 61.3 s, hp taken 19.9 -> 16.3; `humanduel` 76.3 -> 79.4 s, 7 -> 8 deaths, 157.9 ->
+162.7 taken. **The reel does not buy time** for either bot: about a second for the perfect defender,
+three seconds the other way for the late reader, both inside the seed spread (52-73 s, 57-110 s).
+It buys the perfect defender 18 % less hp taken. Kept because it is the approved design and the state
+the bossart lane draws from, and it costs nothing measurable; judged by hand next.
