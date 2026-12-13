@@ -25,6 +25,9 @@ const BOSS_DOWN: StringName = &"boss_down"
 ## rocket's ink burst and slabs), so the struck robot only throws sparks and plating.
 const SOUL: StringName = &"robot_hit_soul"
 const KILL_SOUL: StringName = &"robot_kill_soul"
+## Hit ids of a car that rams or blows up (vehicle_combat.json; a soul's thrown car): the crash
+## has its own frame too (the vehicles lane's sparks, smoke and hold), so sparks only.
+const CAR_HITS: Array[StringName] = [&"car_ram", &"car_blast", &"dent_car"]
 ## The attacker stands this close (m): the contact goes to the body's far side (the row's far_m),
 ## because in the tilted view the near side is under the attacker's own card.
 const NEAR_M: float = 2.6
@@ -57,7 +60,7 @@ static func attach(p_arena: CombatArena, p_table: ImpactTable) -> HitSpray:
 
 ## The row a surviving hit by `weapon` on a robot asks for (&"" = none: fire does not spark).
 static func kind_of(weapon: StringName) -> StringName:
-	if DamageTypes.GHOSTS.has(weapon):
+	if DamageTypes.GHOSTS.has(weapon) or CAR_HITS.has(weapon):
 		return SOUL
 	var cls: StringName = RobotHitJolt.shipped().class_of(weapon)
 	if cls == &"burn":
@@ -89,7 +92,7 @@ static func tier(weapon: StringName, k: float) -> StringName:
 ## The row a killing hit by `weapon` on a robot asks for: one answer bigger than any surviving hit,
 ## so the last blow never reads smaller than the ones before it. Fire and blasts have their own.
 static func kill_of(weapon: StringName) -> StringName:
-	if DamageTypes.GHOSTS.has(weapon):
+	if DamageTypes.GHOSTS.has(weapon) or CAR_HITS.has(weapon):
 		return KILL_SOUL
 	var cls: StringName = RobotHitJolt.shipped().class_of(weapon)
 	if cls in [&"burn", &"blast"]:

@@ -105,6 +105,8 @@ func test_a_soul_s_strike_only_throws_sparks() -> void:
 	assert_eq(HitSpray.kill_of(&"ram"), HitSpray.KILL_SOUL)
 	assert_eq(HitSpray.kill_of(&"dent_blast"), HitSpray.KILL_SOUL)
 	assert_eq(HitSpray.kind_of(&"rocket_launcher"), HitSpray.SOUL, "a blast has its own burst")
+	assert_eq(HitSpray.kind_of(&"car_ram"), HitSpray.SOUL, "a crash has its own frame")
+	assert_eq(HitSpray.kill_of(&"car_blast"), HitSpray.KILL_SOUL)
 	assert_eq(HitSpray.kill_of(&"rocket_launcher"), &"", "and its own death (blown apart)")
 	var t: ImpactTable = ImpactTable.shipped()
 	for id: StringName in [HitSpray.SOUL, HitSpray.KILL_SOUL]:
