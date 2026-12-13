@@ -1,14 +1,16 @@
 class_name FoeReaderCue
 extends RefCounted
 ## What a player can see of a new kind's attack right now, as FoeReaderPilot reads it: the lock
-## of a line attack (leap, hook), a canister in the air, a close blow winding up, or the hook's
-## bite. `key` names the one attack (a cue is reacted to once), `blow_at` is the tick the blow
-## reaches him (-1 when a guard is no answer: a canister's landing counts, a reel does not).
+## of a line attack (leap, hook), a canister in the air, a close blow winding up, the hook's
+## bite, or a snapper's neck coiling back (he stops walking into it). `key` names the one
+## attack (a cue is reacted to once), `blow_at` is the tick the blow reaches him (-1 when a guard
+## is no answer: a canister's landing counts, a reel does not).
 
 const LINE: int = 0
 const SHELL: int = 1
 const CLOSE: int = 2
 const REEL: int = 3
+const COIL: int = 4
 
 var kind: int = LINE
 var key: String = ""
@@ -36,11 +38,15 @@ static func of(brain: NewFoeBrain, h: Fighter, tick: int) -> FoeReaderCue:
 		return make(REEL, h.id, brain.attack_no, -1)
 	if winch != null and winch.phase == WinchBrain.P_REEL:
 		return null
+	if brain is SnapperBrain and brain.phase == SnapperBrain.P_WIND and not _locked(brain, tick):
+		return make(COIL, h.id, brain.attack_no, brain.lands_at)  # the neck coiled back: a trap set
 	if brain.attacking() and brain.pose == NewFoeBrain.TELL_B:
 		return make(CLOSE, h.id, brain.attack_no, brain.until)
 	var first: bool = brain.attacking() and brain.lands_at >= tick and lobber == null
-	var locked: bool = brain.pose != NewFoeBrain.TELL_A
-	locked = locked or brain.until - tick <= brain.row.ticks("lock_s")
-	if first and locked:
+	if first and _locked(brain, tick):
 		return make(LINE, h.id, brain.attack_no, brain.lands_at)
 	return null
+
+
+static func _locked(brain: NewFoeBrain, tick: int) -> bool:
+	return brain.pose != NewFoeBrain.TELL_A or brain.until - tick <= brain.row.ticks("lock_s")

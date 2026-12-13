@@ -6,7 +6,8 @@ extends GauntletPilot
 ## reacts REACT_MIN..REACT_MAX ticks after it, and misses MISS of them outright. mode "dodge":
 ## steps off the locked line (keeping his side), rolls when the blow is under a third of a second
 ## away, walks off a canister's landing, rolls out of a reel, and gets his guard up against a
-## close blow (a block; a parry when he happens to be late enough). mode "parry" (--stance):
+## close blow (a block; a parry when he happens to be late enough), and stops walking into a
+## snapper whose neck is coiled. mode "parry" (--stance):
 ## raises the guard about PARRY_AIM ticks before any blow lands, PARRY_ERR ticks early or late,
 ## so some become plain blocks and some land. stats says what he saw, answered and missed.
 
@@ -39,6 +40,9 @@ var _leave: Vector2 = Vector2.INF
 var _guard_from: int = -1
 var _guard_until: int = -1
 var _roll: bool = false
+## A coiled snapper he will not walk into (its line toward him), until its strike has come.
+var _coil_dir: Vector2 = Vector2.ZERO
+var _coil_until: int = -1
 
 
 ## The reader over the game's bot `p_inner` for lab answer "reader", "reader-parry" or
@@ -107,7 +111,10 @@ func _read(cue: FoeReaderCue, brain: NewFoeBrain, me: Vector2, was: Vector2, tic
 		return
 	_done[cue.key] = true
 	stats["answered"] += 1
-	if mode == "parry" and cue.blow_at >= 0:
+	if cue.kind == FoeReaderCue.COIL:
+		_coil_dir = brain.aim
+		_coil_until = cue.blow_at + PARRY_HOLD
+	elif mode == "parry" and cue.blow_at >= 0:
 		_guard_from = cue.blow_at - PARRY_AIM + _rng.randi_range(-PARRY_ERR, PARRY_ERR)
 		_guard_until = maxi(_guard_from, cue.blow_at) + PARRY_HOLD
 	elif cue.kind == FoeReaderCue.CLOSE:  # a blow at arm's length: he gets the guard up
@@ -144,6 +151,8 @@ func _answer(input: TickInput, me: Vector2, tick: int) -> TickInput:
 			move = (me - _leave).normalized() if me.distance_to(_leave) > 0.05 else Vector2.UP
 	if tick < _move_until:
 		move = _dir
+	if tick < _coil_until and move.dot(-_coil_dir) > 0.0:
+		move -= -_coil_dir * move.dot(-_coil_dir)  # not one step closer to a set trap
 	if wary and _jaw_set(me, tick):
 		buttons &= ~_bit(&"roll")  # the bot's own rolls too: not under an open jaw
 	elif _roll:

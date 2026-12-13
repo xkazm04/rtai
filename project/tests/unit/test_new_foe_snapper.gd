@@ -63,3 +63,14 @@ func test_a_hit_on_the_snapper_makes_it_let_go() -> void:
 	arena.rivet.pos += Vector2(0.4, 0)
 	_tick()
 	assert_ne(arena.rivet.pos, at, "he is free")
+
+
+func test_a_rivet_who_walks_into_the_coil_is_told_the_blow_is_nearer() -> void:
+	_until(SnapperBrain.P_WIND)
+	_tick()
+	var booked: int = _brain().lands_at
+	arena.rivet.pos = Vector2(1.2, 0)
+	_tick()
+	assert_lt(_brain().lands_at, booked, "the arrival follows him in, not a stale tick")
+	var cue: FoeReaderCue = FoeReaderCue.of(_brain(), foe, now)
+	assert_eq(cue.kind, FoeReaderCue.COIL, "before the lock the coil is what a person sees")

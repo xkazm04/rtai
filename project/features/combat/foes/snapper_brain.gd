@@ -1,14 +1,12 @@
 class_name SnapperBrain
 extends NewFoeBrain
-## The snapper asks: did you roll on reflex? It stands close with its trap jaw held open (armed)
-## and does two things. It strikes along a locked line (the tell: the neck coils back, the jaw
-## gapes; locked for the last lock_s): he answers by stepping off the line or parrying. And while
-## armed it watches: a roll begun inside watch_m, for any reason, is followed by the jaw and
-## bitten as it ends, and a roll under its tell or through its strike turns into that. A bite
-## holds him where he stands for hold_s (a hit on the snapper or a roll lets go; a raised guard
-## saves the hp, not the hold: the jaw shuts on the arm). After every snap, hit
-## or miss, the jaw hangs shut while it re-cocks (recock_s): disarmed, planted, the time to roll
-## and to kill it. It has no close answer: walk up to it, do not roll up to it.
+## The snapper asks: did you roll on reflex? It stands close, trap jaw held open (armed). It
+## strikes along a locked line (the neck coils back, the jaw gapes; locked for the last lock_s):
+## he steps off the line or parries. While armed it watches: a roll begun inside watch_m, under
+## its tell or through its strike too, is followed and bitten as it ends. A bite holds him for
+## hold_s (a hit on it or a roll lets go; a raised guard saves the hp, not the hold). After every
+## snap the jaw hangs shut while it re-cocks (recock_s): disarmed, planted, the time to roll and
+## to kill it. It has no close answer: walk up to it, do not roll up to it.
 
 const P_WIND: int = 10
 const P_LUNGE: int = 11
@@ -93,6 +91,8 @@ func _wind(mind: SquadMind, h: Fighter, arena: CombatArena) -> void:
 		aim = h.pos.direction_to(arena.rivet.pos)
 		_loose(P_CATCH, row.ticks("snap_s"), mind, h, arena)
 		return
+	var gap: float = maxf(h.pos.distance_to(arena.rivet.pos) - HEAD_M, 0.0)
+	lands_at = until + ceili(gap / _step_m())  # he may have walked in since the coil began
 	if winding(TELL_A, row.ticks("lock_s"), mind, h, arena):
 		return
 	_loose(P_LUNGE, ceili(row.num("jaw_reach_m") / _step_m()), mind, h, arena)

@@ -539,3 +539,38 @@ card, sound, waves, lab, tally, reader are all in the diff). Finished rather tha
   a reason), `tool-tests` is `tools/lib/snapshot.test.mjs` (tooling lane), red only under the
   governor env (`GTAI_SNAPSHOT_KEEP_MIN=15` leaks into its expectation; 8 of 8 pass without it).
 Committed as the snapper's landing; filming and the batch next.
+
+## R3 step 2: the snapper's strike could not be stepped by a late person; fixed
+
+First look (snapper_pair lab: one snapper and a pair of pouncers, seed 3, `--n39=on --stance=on`):
+the wary reader (who never rolls by an armed jaw) was hit by 3 of 3 told strikes, and did no
+better than the reflex one. A tick trace (temporary log, removed) named it: the game's bot walks
+*into* the coiled snapper during its 0.75 s tell (5.5 m -> 1.0 m), so at release the jaw starts
+on top of him; and the arrival tick booked at the coil's start stayed stale (the reader was told
+27 ticks left when 1 was). Also, lock 0.3 s + a 22 m/s jaw gave 28 ticks from lock to contact,
+where the pouncer gives about 44 and a late person needs 33-43 to turn and clear a line.
+Fixed, as the pouncer was in round 2:
+- `new_foes.json` snapper: `lock_s` 0.3 -> 0.4, `jaw_mps` 22 -> 15 (lock to contact at 4.5 m:
+  28 -> 39 ticks; the clamp's flight is also easier to see). Timings, not damage.
+- the brain keeps `lands_at` true through the coil (he may walk in), like the pouncer's crouch.
+- the reader sees the coil itself (`FoeReaderCue.COIL`, before the lock) and, after his
+  reaction, stops walking toward that snapper until its strike has come; at the lock he steps
+  off the line as before. Both readers do this; only the roll differs. (Coil cues now count in
+  the reader's seen / answered / missed.)
+Test: `test_a_rivet_who_walks_into_the_coil_is_told_the_blow_is_nearer` (arrival follows him in,
+the cue before the lock is COIL). 21 snapper / new-foe tests and 9 reader-cue / seam tests pass.
+
+snapper_pair lab, 40 s, `--n39=on --stance=on`, hp lost (of it, the snapper's: strike + catch):
+
+| seed | game's bot | wary reader | reflex reader | parry reader |
+|---|---|---|---|---|
+| 3 | 144 (43 + 0) | 54 (0) | 54 (0) | 86 (22 + 11) |
+| 1 | - | 29 (11 + 0) | 40 (0 + 22) | - |
+| 2 | - | 58 (11 + 11) | 90 (11 + 43) | - |
+| 4 | - | 83 (11 + 0) | 65 (0 + 11) | - |
+| 5 | - | 65 (11 + 0) | 65 (11 + 0) | - |
+
+Five seeds: the snapper takes 54 hp from the wary reader and 97 from the reflex one (catches 1 vs
+8); in all 288 against 313. The roll it taxes is the pouncer's answer: on seed 4 the wary reader
+lost more to leaps it would not roll (72 vs 54) than the reflex one lost to the jaw. That is the
+designed tension (step or parry the leap beside it), and a late person does not always win it.
