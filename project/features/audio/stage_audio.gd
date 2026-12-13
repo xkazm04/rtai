@@ -55,6 +55,7 @@ static func attach(
 	if TellCues.enabled():
 		a.tell_cues = TellCues.make(a.service.cue)
 	StanceSound.attach(stage.arena, a.service.cue)
+	ImpactSound.offer(stage.arena, a.service.cue)  # n39 impact (--impact)
 	var radio: CarRadio = CarRadio.new()
 	a.add_child(radio)
 	radio.listen(bus)

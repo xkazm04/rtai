@@ -1,0 +1,191 @@
+# n39 impact: journal
+
+## Design note (22:20, before the first build)
+
+What I filmed on the base (a333ec634): a Torque duel with the duel bot (`tools/bosses/take.mjs --boss=torque
+--bot=duel -- --defence-pays=on`, stills 299-333 around the perfect parry at tick 302 and the riposte at 317), the
+gauntlet's first wave at 1080p60 (`tools/fight_n33/gauntlet_take.mjs --seed=1`), and the reaction matrix at 64 px/m
+for claw / katana / pistol / rocket on a patrol cop, a robot thug and a shield robot
+(`tools/fight_n33/react_matrix.mjs`, hit strip +0 +2 +6 +12 +24, kill strip +0 .. +90).
+
+The worst three, as a player meets them:
+1. **A perfect parry.** At the blades: one 10 px spark. The reward is drawn above the boss's head (a split shield
+   icon) and around him (thin radial lines); the stop is the same `melee_heavy` 4 ticks any heavy hit gets. The
+   owner's standing complaint, and the film agrees: the eye is sent to an icon.
+2. **The counter-strike it opens.** 19 hp off Torque and it looks like any claw hit: a cream flash on the body, the
+   same radial lines. Its stop is refused outright: it lands 15 ticks after the parry, inside the camera's 16-tick
+   stop cooldown.
+3. **A hit on a robot that does not kill** (claw, katana, pistol): a small cream star on the chest, a few chips at
+   the feet by +6, and the body does not move in any of the five sampled frames.
+Kills and explosions are already strong (splits, gibs, blood trails, the rocket's ink burst): not tonight's problem.
+
+Approaches weighed for 1 and 2: (a) grow the existing icon and lines (rejected: still an icon); (b) a boss recoil
+pose (rejected: poses are the bossart lane's, and five bosses); (c) answer at the contact point with the classic
+set: a held frame on a clash flare, a directional spark spray, a ground ring, focus lines outside the bodies, a
+camera kick, plating that lands and stays, layered existing cues. Chosen: (c), as one data-driven layer
+(`features/fx/impact`, `fx_impact.json`) fed by the duel's own signals, so it also answers squad parries and
+finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
+
+## Cycle 1 (22:00-22:35): the perfect parry and the counter-strike
+
+- Cause checked in code: `BossDefenceView._process` asks `cam.hit(melee_heavy)` for both beats; `CameraRig.hitstop`
+  refuses the second inside `hitstop_cooldown_ticks` 16. `BossParryFlash` draws its star at Rivet's feet and at 0.45
+  size under the defence flag.
+- Built: `ClashWatch` (names parry / perfect / slip / riposte from `Duel.parried`, `StanceTally.broke/finished` and
+  `BossDefence.earned`, reached through `Duel.brace`), `ClashBurst` + `ClashArt` (flare, sparks, ring, focus lines,
+  chips; a fixed function of row and age, no RNG), `ImpactFx` (the layer under the fx view), `ImpactSound`,
+  the held frame topped up in `ImpactFx._feel`, two `hit_feel.json` classes, four layered cues, flag `--impact`.
+- First film: the flare sat at Rivet's feet (the parry point is a ground point), the focus lines covered the scene
+  and faded to grey smears, the sparks were 2 px at 32 px/m. Fixed: `lift_m`, lines fewer / shorter / opaque and
+  retracting, the ring thins instead of fading, sparks 5 px with ink casing.
+- Second film (same seed, ticks 302-324): the frame holds on a four-point flare between the two bodies, a spray
+  goes toward Torque, a thin ring leaves the feet; on the riposte the flare is on Torque, a fan of sparks with
+  amber heads leaves the far side and steel chips land behind him and stay. The run took 76 more frames for the
+  same 324 ticks: the holds are real.
+
+## Cycle 2 (22:27-22:45): a hit on a robot that does not kill
+
+- Cause checked: the only answers are `TypeSparks` (a typed ping or bite, nothing when `TypeStagger.read` is 0) and
+  `RobotHitAnswer`'s plate warp of 0.13 of a cell with a cream notch. Nothing leaves the body along the blow.
+  Boss bodies are `Kind.BOSS` and not `machine`, so nothing robot-specific ever fired on a boss.
+- Built: `HitSpray` on `CombatArena.damaged`: rows `robot_hit_light` / `robot_hit` / `robot_hit_heavy` by
+  `RobotHitJolt.class_of(weapon)` (the claw is plain, other blades heavy, fire nothing), a round's sparks glance
+  back toward the shooter, a blade's follow the cut; `rivet_hit` for Rivet's own hurt; bosses count as robots.
+- First film (matrix, 64 px/m): the flare stood a metre left of the robot, on Rivet's blade (the katana's on his
+  head). The sim point is not where the card is drawn (SparkBody's own note). Fixed: the burst is seated on
+  `SparkBody.plate()` at draw time for its first two ticks, like `TypeSparks.follow_plate`.
+- Second film: claw: a flare on the chest plate at +0, a fan through the body at +2 and past it at +6. Pistol: a
+  glint and four sparks back toward the muzzle. Katana: a flare the size of the head, a long fan, three grey plates
+  in the air at +6, on the ground at +12 and still there at +24. Base, same frames: one small cream X.
+- Hooks moved off the two files past the soft cap (`collect_call_view.gd`, `feel_cam.gd`: debt ratchet): the layer
+  is mounted from `TypeSparks.draw` (the fx view's own draw, lane-owned) and the camera is offered by
+  `MeleeFeel.attach` (lane-owned). One shared edit left: `features/audio/stage_audio.gd`, one line.
+- `run_unit.mjs --changed`: 763 passed, 0 failed.
+
+## Cycle 3 (22:42-22:57): the killing hit, the plain parry, the layer's cost
+
+- Seen on the cycle 2 film: with sprays on surviving hits, the hit that killed a robot was now the smallest one
+  (HitSpray skipped the dead). Built `robot_kill`: one row bigger than any surviving hit (flare 1.05 m, 18 sparks,
+  a short ring, 4 plates), for every lethal hit on a robot except fire and blasts (they have their own bursts).
+- A timed parry that is not a perfect one had no camera answer at all on the base (only the star at the feet):
+  new `hit_feel.json` class `parry` (3-tick stop, 3.5 px kick along the repel, the hit shake), 12 sparks.
+- Cost probe `node tools/dev/run.mjs impact_cost` (headless, CPU side of the draw, machine at 86-93 % load):
+  first run 4.9 ms a frame with all 28 slots a counter-strike. Cut: three- and four-corner shapes through
+  `draw_primitive` (no triangulation, no antialiased outline: an ink shape under a cream one), chips on their own
+  canvas item redrawn only while one flies or fades, spark constants cast once per burst. Now: a gatling on a
+  robot crowd (12 live bursts, all inside their first 20 ticks) 0.34 ms mean a frame; the 28-counter-strike case
+  (cannot happen: one a second at most) 4.3 ms. Real play holds 1-4 live bursts.
+- `run_scenarios.mjs --changed` on the cycle 1+2 tree: 42 passed, no digest moved (flag off).
+- Matrix film: the kill frame of a pistol and a claw kill now carries the biggest flare of the exchange, a ring
+  leaves the feet, four plates rest by the wreck. The first ring frame drew as a cream donut (radius 0): it now
+  starts at 30 % of its radius. Chips were uniform lavender squares: now uneven three/four-corner shards, darker.
+
+## Cycle 4 (23:00-23:30): the reward on the body, hits by what they did, a crowded fight
+
+- Masters filmed at 48 px/m: `parry_counter_before_after.mp4` (same seed, ticks 280-345 at speed, then the parry
+  and the counter at quarter speed). At speed the base's parry is a blink; with the flag the frame visibly stops
+  on the flare, the lines pull back and the counter reads as a second, heavier beat with debris.
+- The perfect roll's hold stacked on the duel's own 4-tick stop (10 frames frozen): `slip.stop_ticks` 6 -> 4.
+- The reward still lived on the icon once the flare was gone. Built the opening drip: while the opening a perfect
+  answer earned lasts (`BossDefence.riposte`), the opened boss shorts out: every 7 ticks a glint and a few sparks
+  pop off his chest (`opening` row). It ends when he gets up or the counter lands. First film: three 2 px dashes
+  inside his silhouette. Row grown (7 sparks, 2.3 m reach, lift 1.2 m) so they leave the body.
+- A blocked hit on a shield robot (damage 0.1) sprayed like a clean one. `HitSpray.tier`: the hit's whole factor
+  (`CombatArena.damaged` k, what the damage number shows) moves the row: resisted = the light glance, effective
+  = a tier harder.
+- A crowded robot fight in real play is wave 6 (tick 4909, 80 s in): an 18-minute Movie Maker take a side, stopped
+  after 2 minutes. Instead `project/dev/n39_impact/street_take` (extends the gauntlet entry): the real gauntlet,
+  seed 1, the average bot, plus 6 robots dropped round Rivet at tick 2 and 5 more at tick 620 through the squad
+  AI. Note for whoever reuses it: without `--pick-view` the gauntlet steps in `World._process`, a subclass's
+  `_physics_process` never runs and nothing is dropped (two wasted takes).
+- Street film, 32 px/m (the game's own scale): the two arms are the same fight frame for frame (same positions,
+  same hp at frames 60 and 300), so the pair is honest. The plain spray was a 15 px smudge at that scale, sitting
+  on Rivet (in the tilted view the struck robot's chest overlaps him). Rows grown about 1.35x (plain: flare
+  0.85 m, 10 sparks, 2.4 m): the flare and the fan now read at speed. `street_crowd_before_after.mp4`.
+- Opening drip refilmed: sparks with amber heads leave Torque's silhouette every 7 ticks from the perfect roll to
+  the counter. It reads as "he is shorting out", not as a new tell.
+- Frame time, same crowded take (1500 frames, 11 robots, Movie Maker's own counters): CPU render 0.57 ms a frame
+  off, 0.57 / 0.57 / 0.56 on; GPU 2.28 ms off, 2.27 / 3.65 / 2.70 on across three runs: the GPU figure moves more
+  between two identical runs than between the arms (nine other lanes film on the same card), so it resolves
+  nothing; the CPU side shows no cost.
+
+## Cycle 5 (23:35-23:50): the stop must not eat the counter's tap
+
+- Guard rail checked in code, not assumed: `LiveInput.sample()` polls `Input.is_action_pressed` once per sim
+  tick, and `SimClock.hold` samples no tick. A tap that starts and ends inside a hold never reaches the sim. The
+  base has the hole for its own stops (4-8 ticks); my 9- and 10-tick holds sit exactly where the player taps
+  for the counter-strike, so the reward would have swallowed the answer to it.
+- Built `LiveInput.latch_presses` under the flag: a button that went down since the last process frame is
+  latched, like the wheel notch already is, and rides the next sampled tick once. Shared edit:
+  `features/player/live_input.gd` (the rivet lane's), about 30 lines, gated.
+- First wiring, reverted: the LiveInput connected itself to `SceneTree.process_frame`. `run_unit --changed` came
+  back with 13 FLAKY tests in files after mine: a LiveInput is never freed (its own lambdas capture it), so every
+  one a test made kept polling the InputMap for the rest of the run. Now the impact layer calls
+  `LiveInput.latch_latest()` once a frame through a weak reference: no layer in the tree, no polling.
+- Second dead end: `Input.is_action_just_pressed` missed a press made right after `InputMap.add_action` on a
+  first run (my own two tests were FLAKY). Own edge detection instead (`down & ~_was_down`): deterministic.
+- Tests: a tap inside a hold arrives once when the hold ends; a closed input (menu) drops the latch; off, the
+  base's polling is unchanged. Not verified with a hand on a pad: nobody is awake to press one.
+
+## Cycle 6 (23:57-00:10): street finishers, Rivet's hard hits
+
+- `StanceTally.finished` is also a street finisher, and finishers chain (`note_finish` counts the chain): my
+  10-tick counter-strike hold on each would stutter a squad fight. `ClashWatch.finish_kind`: a boss gets the
+  counter-strike; a street robot `finisher_robot` (sparks, plating, the camera's own melee_heavy inside its caps,
+  no topped-up hold); a human `finisher_human` (a flare and a ring only: humans bleed, they do not spark). Not
+  filmed: no bot of mine lands street finishers; unit-tested only.
+- Filmed Rivet taking Krump's airstrike (26 hp, tick 323, 48 px/m). Base: nothing on his body at all (the cream
+  blast disc under him, the hud). My `rivet_hit` gave it the same 8 sparks as a 3 hp graze. Built
+  `rivet_hit_hard` for a hit of 15 % of his hp or more (FeelCam's own shake threshold): a flare on his chest, 18
+  sparks along the blow, a ring off his feet, four of his own plates on the ground. On film it reads as "that one
+  hurt" within two frames. `rivet_hard_hit_before_after.png`.
+
+## Cycle 7 (00:05-00:25): checks, and the duel without --defence-pays
+
+- The sim is the same tick for tick with the flag off and on: Torque duel 471 ticks and Krump duel 380 ticks,
+  probe rows compared (boss and Rivet position, hp, state, attack, facing): 0 differing ticks. `--n39=on` alone
+  turns the layer on (328 ticks in 400 frames: the holds), `--n39=on --impact=off` is the base (366 ticks).
+- Smoke with the flag on: the city arena fight (`film.mjs city`, humans and a crowd) PASS, 0 script errors; the
+  duel with the stage audio attached (Dummy driver, so the layered cues are asked for): 0 script errors. I cannot
+  hear them: the mix is unjudged. `film.mjs quest1` fails on the base too (`dev/frames/quest1_clip.gd:47` names
+  the LaunchArgs autoload in a `-s` script): not mine, for the tooling lane.
+- The brief's own duel command has no `--defence-pays`: there the reward of defence is the STANCE BREAK, and my
+  layer answered it with nothing (`_on_broke` only knew the perfect roll). Built `break_boss` (held 7 ticks, a
+  flare on his chest, sparks all round, ring, focus lines, plating; then the drip while the stance book holds
+  him down), `break_robot` and `break_human` for street enemies (small, no camera; a human never sparks).
+- Filmed (Torque, duel bot, plain stance, break at tick 917): base = the bar empties and he sags; with the flag
+  the frame holds on the burst and he sparks until he is up. `stance_break_before_after.png`.
+
+## Cycle 8 (00:15-00:35): the plain parry on film, the plate snap
+
+- Filmed a plain timed parry in plain `--stance` (Torque, tick 311), off and on: the base's own star there is
+  1.9 m and sits over the boss for 16 ticks; my flare and sparks are mostly under it. What the flag adds there is
+  the 3-tick stop and the kick. Left as is, and raised as a call (shrink the base star): the file is unify's.
+- The struck robot still did not move on film: `RobotHitAnswer` warps the plate 0.13 of its cell. Under the flag
+  the extent is x1.7 (`IMPACT_SNAP`). Matrix film, three arms (base / sprays / sprays + snap): with the snap the
+  torso visibly bends away from a claw at +2 and from a katana at +2 and +6, and is back by +12. Kept.
+- The machine sat at 99 % CPU and 100 GB from 00:22: every Godot launch of mine queued behind the governor for
+  minutes. From here: verification first, no new work that needs a film.
+- Looking at the final kill sheet: my 1.4 m kill flare sat on top of the claw kill's own diagonal slash streak on
+  frame 0, and the ring's first frame was a thick donut. A blade or claw kill now uses `robot_kill_blade` (flare
+  0.75 m for 4 ticks: the streak stays the statement), a round's kill keeps the big one (1.25 m), the ring starts
+  thinner. Refilmed: the streak is whole, the fan and the plates follow the cut.
+
+## Close (from 00:33)
+
+- Review of the layer before the last runs: the plating cap trimmed every older burst once it was passed, live
+  chip-less sprays included. It now trims only bursts that hold plating (test added).
+- `node tools/tests/run_unit.mjs --changed=main` at `dceca2afe`: 1222 passed, 0 failed, 0 skipped. After the trim
+  fix the six impact test files again: 36 passed.
+- `node tools/tests/run_scenarios.mjs --changed=main` at `1accb97c7`: 49 passed (headless), no digest moved.
+- `node tools/lint/lint.mjs` (full) at `1accb97c7`: all 22 checks pass over 3346 GDScript files.
+- Final tree under `--n39=on` alone, windowed with the stage audio attached: the Torque duel, a Krump duel (seed
+  2), the gauntlet's plain play path (not the film view) and the crowded street take: 0 script errors each. The
+  street pair's after arm was refilmed on the final build and recut.
+- Krump on film (a much bigger body than Torque): the perfect parry's flare sits at Rivet's guard as it should;
+  the counter-strike's flare is low on him (the contact point is his feet plus 0.9 m). It reads as on him; a lift
+  by the body's size would seat it on the chest.
+- Did it after all (01:07): `ClashWatch.chest` lifts a boss's rows by 0.6 of his radius on top of the row's own
+  lift. Refilmed Krump (tick 521) and Torque (317): the counter's flare is on the body of both. Impact tests: 37
+  passed.
+- `node tools/evidence/cites.mjs` on the report: 14 paths, 14 ok.

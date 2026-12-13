@@ -23,6 +23,7 @@ static func attach(p_cam: FeelCam, arena: CombatArena) -> MeleeFeel:
 	var m: MeleeFeel = MeleeFeel.new()
 	m.cam = p_cam
 	m._arena = arena
+	ImpactFx.offer_cam(arena, p_cam)  # n39 impact (--impact): its held frame and kick
 	@warning_ignore("return_value_discarded")
 	arena.kill_landed.connect(m._on_kill)
 	@warning_ignore("return_value_discarded")

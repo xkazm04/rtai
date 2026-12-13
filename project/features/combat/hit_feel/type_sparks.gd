@@ -110,6 +110,7 @@ func locate(victim: Fighter) -> Vector3:
 
 
 func draw(ci: CanvasItem, tick: int) -> void:
+	ImpactFx.ensure(ci, arena, Ink.PX_PER_M)  # n39 impact (--impact): its layer, mounted once
 	for i: int in marks.size():
 		var t: float = progress(i, tick)
 		if t < 0.0:

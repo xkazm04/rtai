@@ -1,0 +1,155 @@
+{
+  "$defs": {
+    "row": {
+      "additionalProperties": false,
+      "properties": {
+        "chip_reach_m": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "number"
+        },
+        "chip_stay_ticks": {
+          "maximum": 3600,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "chips": {
+          "maximum": 24,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "cues": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 3,
+          "type": "array"
+        },
+        "doc": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "feel_class": {
+          "type": "string"
+        },
+        "flash_m": {
+          "maximum": 3,
+          "minimum": 0,
+          "type": "number"
+        },
+        "flash_ticks": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "lift_m": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "lines": {
+          "maximum": 40,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "lines_ticks": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "ring_m": {
+          "maximum": 6,
+          "minimum": 0,
+          "type": "number"
+        },
+        "ring_ticks": {
+          "maximum": 60,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "spark_cone_deg": {
+          "maximum": 360,
+          "minimum": 0,
+          "type": "number"
+        },
+        "spark_reach_m": {
+          "maximum": 6,
+          "minimum": 0,
+          "type": "number"
+        },
+        "spark_ticks": {
+          "maximum": 60,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sparks": {
+          "maximum": 48,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "stop_ticks": {
+          "maximum": 12,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "chip_reach_m",
+        "chip_stay_ticks",
+        "chips",
+        "cues",
+        "doc",
+        "feel_class",
+        "flash_m",
+        "flash_ticks",
+        "id",
+        "lift_m",
+        "lines",
+        "lines_ticks",
+        "ring_m",
+        "ring_ticks",
+        "spark_cone_deg",
+        "spark_reach_m",
+        "spark_ticks",
+        "sparks",
+        "stop_ticks"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "gtai.fx_impact/1",
+  "additionalProperties": false,
+  "properties": {
+    "chip_cap": {
+      "maximum": 96,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "rows": {
+      "additionalProperties": {
+        "$ref": "#/$defs/row"
+      },
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.fx_impact/1"
+    }
+  },
+  "required": [
+    "chip_cap",
+    "doc",
+    "rows",
+    "schema"
+  ],
+  "title": "gtai.fx_impact/1",
+  "type": "object"
+}

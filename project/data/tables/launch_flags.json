@@ -1949,6 +1949,24 @@
         "on"
       ]
     },
+    "impact": {
+      "added": "2026-12-12",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-12 DECISION n39 impact",
+      "default": "off",
+      "flag": "--impact",
+      "kind": "experiment",
+      "lane": "n39-impact",
+      "note": "n39 impact: what a contact gives the player in its first frames (features/fx/impact, fx_impact.json): a perfect parry, the counter it opens and a hit on a robot answer with a directional spark burst, a held frame, a camera kick and pieces that land and stay; also on under --n39=on (--impact=off wins); off = the contacts as on e363c5b36. View only: nothing here is read by the sim",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "impact_follow": {
       "added": "2026-12-02",
       "area": "03",
